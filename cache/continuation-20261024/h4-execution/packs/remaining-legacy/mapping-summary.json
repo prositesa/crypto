@@ -1,9 +1,15 @@
 {
   "status": "STATIC_PROPOSAL_COMPLETE_EXECUTION_HOLD",
-  "source_head": "b9096e80e6332ed7c37cd08ca5c6979001ea9a80",
-  "source_manifest_sha256": "263112db2bc975272ea21b1a0829203e5a757dc6a8b70b917b885ce6e8230255",
-  "source_archive_sha256": "b9fa9711968ec2b6d7258564ee974a37e6e8896dd80a8c17604504f87738dd60",
-  "source_binding": "HOLD: do not run against the bad-glossary b909 archive; later root-approved corrected archive binding required.",
+  "source_head": "0431127aa1b6b7889d03898bb63f9b39ac77c50a",
+  "source_manifest_sha256": "efd6797be804bd34b48c1dc3e067d61d723ac0d56acfd7f2e7fcdff0d914ac12",
+  "source_archive_sha256": "f8b3537aebe0bc35a5c46a6a552796ddf3750af65fd042527e1382c954793756",
+  "source_binding": "Corrected immutable 0431127/1257files bound. Execution remains HOLD pending root review/release; no fresh mutation credit.",
+  "source_files": 1257,
+  "previous_source_provenance": {
+    "head": "b9096e80e6332ed7c37cd08ca5c6979001ea9a80",
+    "manifest_sha256": "263112db2bc975272ea21b1a0829203e5a757dc6a8b70b917b885ce6e8230255",
+    "archive_sha256": "b9fa9711968ec2b6d7258564ee974a37e6e8896dd80a8c17604504f87738dd60"
+  },
   "main_rows": 102,
   "main_states": {
     "READY": 98,
@@ -19,7 +25,7 @@
         "READY": 22
       },
       "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\remaining-legacy\\R13-static-catalogue.json",
-      "sha256": "670f2a665d7f942d37314d0f4f7110678022c921fd1a1388d42e2fcbc316fba0"
+      "sha256": "6fdd04468b028fd563a1de10f27f5071eb65b4b46e6cb172eb1a093897910c22"
     },
     {
       "task": "MV14",
@@ -28,7 +34,7 @@
         "READY": 8
       },
       "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\remaining-legacy\\MV14-static-catalogue.json",
-      "sha256": "b245c85a704dd82f999d2e0f4527364d439ee17755be3e48e3fe974987142ab3"
+      "sha256": "14dcd99318e35ffbc9b5a219d36531ea3a88c7c004540a4a39ec8604c99d02d8"
     },
     {
       "task": "MV14b",
@@ -37,7 +43,7 @@
         "READY": 52
       },
       "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\remaining-legacy\\MV14b-static-catalogue.json",
-      "sha256": "f62cf2a34c57608a5bd8aa72cd2b820786273546dcbffcbf407aa6ba22a8b16e"
+      "sha256": "3c6acd59fa7d2495d5c68b026ca53c780bfb0c3b279952bae8ca0f0c886eb279"
     },
     {
       "task": "KR1-second",
@@ -47,7 +53,7 @@
         "BLOCKED": 4
       },
       "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\remaining-legacy\\KR1-second-static-catalogue.json",
-      "sha256": "0edf483d370b33911ea387fa3b9d98ca80c7ff60e03e9ee50cb4a30afb54dd20"
+      "sha256": "9a62906038ee1b6264f1535a5e9a1f750d1154f7f731a79c0be97157db26fc3a"
     },
     {
       "task": "MV14c-witnesses",
@@ -56,7 +62,7 @@
         "EQUIVALENT": 8
       },
       "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\remaining-legacy\\MV14c-witnesses-static-catalogue.json",
-      "sha256": "9a6d7652b4bc0d4b55bf0d20c624f173e2d1b6ca23957e0ca4cd04d651d51f30"
+      "sha256": "c6e00140bd4cbdab16e91e4ec93665df174644324a92b72bc4efe30acbc9ecdf"
     }
   ],
   "same_payload_groups": [
@@ -167,9 +173,10 @@
     "product_or_git_edits": 0
   },
   "next_steps": [
-    "Root-approved corrected immutable source binding, never merely relabel the old source head.",
+    "Root review/release of static mappings bound to corrected0431127; every referenced file pin rechecked, not merely a relabeled source head.",
     "Root review of CTX1..4 exact decimal.Inexact semantic witnesses versus assertion-only classifier; no test rewriting or donated old credit.",
     "Review exact payload groups before any de-duplication. MV14c8 are exact report copies; other shared-payload rows retain distinct named oracles.",
     "Run only after explicit root release using strict fresh-child baseline/origin/JUnit/restoration/primary-cause protocol."
-  ]
+  ],
+  "referenced_pins_identical_to_old_source": true
 }

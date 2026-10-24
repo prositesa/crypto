@@ -12,7 +12,9 @@ assert result['exit'] == 0 and result['source_unchanged'] and result['exact_coun
 assert result['native_report']['outcomes'] == {'passed': 234}
 peer_raw = (out / 'native-independent-review.json').read_bytes()
 peer = json.loads(peer_raw)
-assert peer.get('status') in {'CLOSED', 'PASS', 'CLOSED_NO_FINDINGS'}, peer
+assert hashlib.sha256(peer_raw).hexdigest() == '9566072d7dbe54b6ad5799d9c5ac1928e8bd7db60f9a05b73e3a8bc9b1a059bb'
+assert peer.get('status') == 'CLOSED_INDEPENDENT_FOCUSED_NATIVE234_GREEN_NO_PHASE_ACCEPTANCE'
+assert peer['source_and_raw_unchanged_during_audit'] and peer['source']['files'] == 1257
 
 harness = cache / 'h4-execution/harness'
 static_raw = (harness / 'static-verification.json').read_bytes()

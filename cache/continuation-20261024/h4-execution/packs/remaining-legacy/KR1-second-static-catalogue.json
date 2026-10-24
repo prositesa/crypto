@@ -1,9 +1,9 @@
 {
   "schema": "h4-pack-v1",
   "pack_id": "remaining-legacy-KR1-second",
-  "source_head": "b9096e80e6332ed7c37cd08ca5c6979001ea9a80",
-  "source_manifest_sha256": "263112db2bc975272ea21b1a0829203e5a757dc6a8b70b917b885ce6e8230255",
-  "source_archive_sha256": "b9fa9711968ec2b6d7258564ee974a37e6e8896dd80a8c17604504f87738dd60",
+  "source_head": "0431127aa1b6b7889d03898bb63f9b39ac77c50a",
+  "source_manifest_sha256": "efd6797be804bd34b48c1dc3e067d61d723ac0d56acfd7f2e7fcdff0d914ac12",
+  "source_archive_sha256": "f8b3537aebe0bc35a5c46a6a552796ddf3750af65fd042527e1382c954793756",
   "mutations": [
     {
       "id": "H4-KR1-second-K1-1",
@@ -3060,7 +3060,13 @@
       "classifier_decision": "BLOCKED_ONLY_PENDING_ROOT_NARROW_SEMANTIC_POLICY_REVIEW"
     }
   ],
-  "execution": "HOLD: b909 is a pre-closure archive with a bad glossary. Refresh source binding only after root freezes the corrected archive; no imports/tests/mutants performed.",
+  "execution": "HOLD pending root mapping/classifier review and explicit execution release. Corrected 0431127 source is bound; no imports/tests/mutants performed.",
+  "previous_source_provenance": {
+    "head": "b9096e80e6332ed7c37cd08ca5c6979001ea9a80",
+    "manifest_sha256": "263112db2bc975272ea21b1a0829203e5a757dc6a8b70b917b885ce6e8230255",
+    "archive_sha256": "b9fa9711968ec2b6d7258564ee974a37e6e8896dd80a8c17604504f87738dd60",
+    "note": "Pre-closure b909 was never executed by this mapping. Every referenced source/test pin is independently checked unchanged in corrected0431127."
+  },
   "input_rows_preserved": 20,
   "original_table": {
     "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\kr1\\mutate.py",

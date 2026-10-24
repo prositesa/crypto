@@ -1,0 +1,2477 @@
+{
+  "schema": "h4-pack-v1",
+  "pack_id": "remaining-legacy-R13",
+  "source_head": "0431127aa1b6b7889d03898bb63f9b39ac77c50a",
+  "source_manifest_sha256": "efd6797be804bd34b48c1dc3e067d61d723ac0d56acfd7f2e7fcdff0d914ac12",
+  "source_archive_sha256": "f8b3537aebe0bc35a5c46a6a552796ddf3750af65fd042527e1382c954793756",
+  "mutations": [
+    {
+      "id": "H4-R13-R13-M1",
+      "origin": {
+        "task": "R13",
+        "id": "R13-M1",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\p4-impl\\R13\\mutations.json",
+        "sha256": "6e9e253ba1116bbbe6e5530364d1e6310351c85458f34f6884fa89abe8fefaa1",
+        "row_index": 0
+      },
+      "description": "a flat symbol judged: every symbol in scope is treated as open",
+      "requirement": "P4 PLAN.md:1432-1436 every task list; original R13 row R13-M1",
+      "path": "src/trader/sys/preflight/checks.py",
+      "base_sha256": "83dfd0ff76956bd2363502305660260c5413cd488e5ce94dd534aab54b17e78d",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_leverage_seen",
+        "old": "        is_open = None if opened is None else symbol in opened\n",
+        "new": "        is_open = None if opened is None else True\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/ctl/test_preflight_checks.py::test_a_flat_symbol_above_the_cap_is_information_and_never_a_verdict",
+        "tests/unit/ctl/test_exchange_commands.py::test_a_flat_symbol_is_information_and_never_fails_the_command",
+        "tests/unit/ctl/test_preflight_checks.py::test_a_position_row_with_no_quantity_is_flat_for_the_leverage_cap"
+      ],
+      "primary_nodes": [
+        "tests/unit/ctl/test_preflight_checks.py::test_a_flat_symbol_above_the_cap_is_information_and_never_a_verdict",
+        "tests/unit/ctl/test_exchange_commands.py::test_a_flat_symbol_is_information_and_never_fails_the_command",
+        "tests/unit/ctl/test_preflight_checks.py::test_a_position_row_with_no_quantity_is_flat_for_the_leverage_cap"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/ctl/test_preflight_checks.py::test_a_flat_symbol_above_the_cap_is_information_and_never_a_verdict",
+        "tests/unit/ctl/test_exchange_commands.py::test_a_flat_symbol_is_information_and_never_fails_the_command",
+        "tests/unit/ctl/test_preflight_checks.py::test_a_position_row_with_no_quantity_is_flat_for_the_leverage_cap"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static application and named assertion oracle mapped only; actual source freeze/baseline/primary-cause review/native execution remain HOLD.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "original_row": {
+        "id": "R13-M1",
+        "edit": "a flat symbol judged: every symbol in scope is treated as open",
+        "path": "src/trader/sys/preflight/checks.py",
+        "old": "        is_open = None if opened is None else symbol in opened\n",
+        "new": "        is_open = None if opened is None else True\n",
+        "tests": [
+          "tests/unit/ctl/test_preflight_checks.py::test_a_flat_symbol_above_the_cap_is_information_and_never_a_verdict",
+          "tests/unit/ctl/test_exchange_commands.py::test_a_flat_symbol_is_information_and_never_fails_the_command",
+          "tests/unit/ctl/test_preflight_checks.py::test_a_position_row_with_no_quantity_is_flat_for_the_leverage_cap"
+        ]
+      },
+      "original_tests": [
+        "tests/unit/ctl/test_preflight_checks.py::test_a_flat_symbol_above_the_cap_is_information_and_never_a_verdict",
+        "tests/unit/ctl/test_exchange_commands.py::test_a_flat_symbol_is_information_and_never_fails_the_command",
+        "tests/unit/ctl/test_preflight_checks.py::test_a_position_row_with_no_quantity_is_flat_for_the_leverage_cap"
+      ],
+      "application_mapping": "Exact original payload; current AST scope is named, never a broad file exemption.",
+      "static_anchor_matches": 1,
+      "whole_file_current_anchor_matches": 1,
+      "scope_AST": {
+        "line": 764,
+        "end_line": 792,
+        "sha256": "ef8ff5901d8b048d026f1a65a7f2493892ea0ec6a5895bcc54f1594a3f3a98a1"
+      },
+      "test_oracles": [
+        {
+          "selector": "tests/unit/ctl/test_preflight_checks.py::test_a_flat_symbol_above_the_cap_is_information_and_never_a_verdict",
+          "original_selector": "tests/unit/ctl/test_preflight_checks.py::test_a_flat_symbol_above_the_cap_is_information_and_never_a_verdict",
+          "parameter_id_normalization": null,
+          "test_path_sha256": "4dad1e75eec604f07c31011e388f06cdec52e4e40c1bd01c6578014e3c15c6d1",
+          "line": 575,
+          "function_ast_sha256": "17c699a3d2e2fc2f1b6dca28b914bbdc70bb379cabe92ff0574938ebfd581dc4",
+          "decorators": [],
+          "assertions": [
+            "assert flat.status is CheckStatus.PASS",
+            "assert \"flat (information): BTCUSDT 125x\" in flat.observed",
+            "assert \"open within the cap: ETHUSDT 3x (cap 5x)\" in flat.observed",
+            "assert nothing_open.status is CheckStatus.PASS",
+            "assert nothing_open.observed == (\n        \"no open position; flat (information): BTCUSDT 125x, ETHUSDT 125x\"\n    )",
+            "assert held.status is CheckStatus.FAIL",
+            "assert \"flat (information): ETHUSDT 3x\" in held.observed"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_held",
+            "_leverages",
+            "_listing",
+            "test_a_flat_symbol_above_the_cap_is_information_and_never_a_verdict"
+          ],
+          "expected_real_oracle": "Designated primary call-phase assertion/DID NOT RAISE, with GREEN current exact selector baseline and no import/collection/setup error; historical exit1 alone is never fresh kill credit."
+        },
+        {
+          "selector": "tests/unit/ctl/test_exchange_commands.py::test_a_flat_symbol_is_information_and_never_fails_the_command",
+          "original_selector": "tests/unit/ctl/test_exchange_commands.py::test_a_flat_symbol_is_information_and_never_fails_the_command",
+          "parameter_id_normalization": null,
+          "test_path_sha256": "98ab720765a63dab9090fc3116fb433dd827c1c5a59f60c8145407d0644df83f",
+          "line": 413,
+          "function_ast_sha256": "59573216afab762a4ccdf18c9ffaa43d4cdc44e6140585337f30c1c8af74c09c",
+          "decorators": [],
+          "assertions": [
+            "assert result.code == EXIT_OK",
+            "assert _leverage_line(result).startswith(\"[PASS]\")",
+            "assert \"no open position; flat (information): BTCUSDT 125x, ETHUSDT 20x\" in text",
+            "assert \"Binance app\" not in text"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_flat",
+            "_leverage_line",
+            "_leverage_text",
+            "_wiring",
+            "test_a_flat_symbol_is_information_and_never_fails_the_command"
+          ],
+          "expected_real_oracle": "Designated primary call-phase assertion/DID NOT RAISE, with GREEN current exact selector baseline and no import/collection/setup error; historical exit1 alone is never fresh kill credit."
+        },
+        {
+          "selector": "tests/unit/ctl/test_preflight_checks.py::test_a_position_row_with_no_quantity_is_flat_for_the_leverage_cap",
+          "original_selector": "tests/unit/ctl/test_preflight_checks.py::test_a_position_row_with_no_quantity_is_flat_for_the_leverage_cap",
+          "parameter_id_normalization": null,
+          "test_path_sha256": "4dad1e75eec604f07c31011e388f06cdec52e4e40c1bd01c6578014e3c15c6d1",
+          "line": 592,
+          "function_ast_sha256": "02db220a86f135995d461abe236b358c517c6fadf3516953c9a8131a47abc8b6",
+          "decorators": [],
+          "assertions": [
+            "assert flat.status is CheckStatus.PASS",
+            "assert flat.observed == \"no open position; flat (information): BTCUSDT 125x, ETHUSDT 3x\"",
+            "assert held.status is CheckStatus.FAIL",
+            "assert held.observed == (\n        \"open above the cap: BTCUSDT 125x (cap 5x); flat (information): ETHUSDT 3x\"\n    )"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_leverages",
+            "_listing",
+            "test_a_position_row_with_no_quantity_is_flat_for_the_leverage_cap"
+          ],
+          "expected_real_oracle": "Designated primary call-phase assertion/DID NOT RAISE, with GREEN current exact selector baseline and no import/collection/setup error; historical exit1 alone is never fresh kill credit."
+        }
+      ],
+      "static_syntax": {
+        "parsed": true,
+        "execution": false,
+        "candidate_text_sha256": "5ec53dfe4d0f2cea637f5deec16e1cc6fed4951be2e59b8aa1fe9bbd34916e4a"
+      },
+      "historical_evidence": {
+        "log": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-b\\.cache\\p4-impl\\R13\\mutations.log",
+        "summary": "R13-M1 | a flat symbol judged: every symbol in scope is treated as open | KILLED | exit 1 | failed: tests/unit/ctl/test_preflight_checks.py::test_a_flat_symbol_above_the_cap_is_information_and_never_a_verdict; failed: tests/unit/ctl/test_exchange_commands.py::test_a_flat_symbol_is_information_and_never_fails_the_command; failed: tests/unit/ctl/test_preflight_checks.py::test_a_position_row_with_no_quantity_is_flat_for_the_leverage_cap",
+        "credit": "Historical receipt only, not reclassified or donated to H4."
+      },
+      "fresh_execution_credit": 0,
+      "actual_execution": false
+    },
+    {
+      "id": "H4-R13-R13-M1b",
+      "origin": {
+        "task": "R13",
+        "id": "R13-M1b",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\p4-impl\\R13\\mutations.json",
+        "sha256": "6e9e253ba1116bbbe6e5530364d1e6310351c85458f34f6884fa89abe8fefaa1",
+        "row_index": 1
+      },
+      "description": "a flat symbol judged: the flat branch is skipped, so a flat symbol above its cap is not information",
+      "requirement": "P4 PLAN.md:1432-1436 every task list; original R13 row R13-M1b",
+      "path": "src/trader/sys/preflight/checks.py",
+      "base_sha256": "83dfd0ff76956bd2363502305660260c5413cd488e5ce94dd534aab54b17e78d",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_leverage_seen",
+        "old": "        if is_open is False:\n",
+        "new": "        if False:\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/ctl/test_preflight_checks.py::test_a_flat_symbol_above_the_cap_is_information_and_never_a_verdict",
+        "tests/unit/ctl/test_exchange_commands.py::test_a_flat_symbol_is_information_and_never_fails_the_command"
+      ],
+      "primary_nodes": [
+        "tests/unit/ctl/test_preflight_checks.py::test_a_flat_symbol_above_the_cap_is_information_and_never_a_verdict",
+        "tests/unit/ctl/test_exchange_commands.py::test_a_flat_symbol_is_information_and_never_fails_the_command"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/ctl/test_preflight_checks.py::test_a_flat_symbol_above_the_cap_is_information_and_never_a_verdict",
+        "tests/unit/ctl/test_exchange_commands.py::test_a_flat_symbol_is_information_and_never_fails_the_command"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static application and named assertion oracle mapped only; actual source freeze/baseline/primary-cause review/native execution remain HOLD.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "original_row": {
+        "id": "R13-M1b",
+        "edit": "a flat symbol judged: the flat branch is skipped, so a flat symbol above its cap is not information",
+        "path": "src/trader/sys/preflight/checks.py",
+        "old": "        if is_open is False:\n",
+        "new": "        if False:\n",
+        "tests": [
+          "tests/unit/ctl/test_preflight_checks.py::test_a_flat_symbol_above_the_cap_is_information_and_never_a_verdict",
+          "tests/unit/ctl/test_exchange_commands.py::test_a_flat_symbol_is_information_and_never_fails_the_command"
+        ]
+      },
+      "original_tests": [
+        "tests/unit/ctl/test_preflight_checks.py::test_a_flat_symbol_above_the_cap_is_information_and_never_a_verdict",
+        "tests/unit/ctl/test_exchange_commands.py::test_a_flat_symbol_is_information_and_never_fails_the_command"
+      ],
+      "application_mapping": "Exact original payload; current AST scope is named, never a broad file exemption.",
+      "static_anchor_matches": 1,
+      "whole_file_current_anchor_matches": 1,
+      "scope_AST": {
+        "line": 764,
+        "end_line": 792,
+        "sha256": "ef8ff5901d8b048d026f1a65a7f2493892ea0ec6a5895bcc54f1594a3f3a98a1"
+      },
+      "test_oracles": [
+        {
+          "selector": "tests/unit/ctl/test_preflight_checks.py::test_a_flat_symbol_above_the_cap_is_information_and_never_a_verdict",
+          "original_selector": "tests/unit/ctl/test_preflight_checks.py::test_a_flat_symbol_above_the_cap_is_information_and_never_a_verdict",
+          "parameter_id_normalization": null,
+          "test_path_sha256": "4dad1e75eec604f07c31011e388f06cdec52e4e40c1bd01c6578014e3c15c6d1",
+          "line": 575,
+          "function_ast_sha256": "17c699a3d2e2fc2f1b6dca28b914bbdc70bb379cabe92ff0574938ebfd581dc4",
+          "decorators": [],
+          "assertions": [
+            "assert flat.status is CheckStatus.PASS",
+            "assert \"flat (information): BTCUSDT 125x\" in flat.observed",
+            "assert \"open within the cap: ETHUSDT 3x (cap 5x)\" in flat.observed",
+            "assert nothing_open.status is CheckStatus.PASS",
+            "assert nothing_open.observed == (\n        \"no open position; flat (information): BTCUSDT 125x, ETHUSDT 125x\"\n    )",
+            "assert held.status is CheckStatus.FAIL",
+            "assert \"flat (information): ETHUSDT 3x\" in held.observed"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_held",
+            "_leverages",
+            "_listing",
+            "test_a_flat_symbol_above_the_cap_is_information_and_never_a_verdict"
+          ],
+          "expected_real_oracle": "Designated primary call-phase assertion/DID NOT RAISE, with GREEN current exact selector baseline and no import/collection/setup error; historical exit1 alone is never fresh kill credit."
+        },
+        {
+          "selector": "tests/unit/ctl/test_exchange_commands.py::test_a_flat_symbol_is_information_and_never_fails_the_command",
+          "original_selector": "tests/unit/ctl/test_exchange_commands.py::test_a_flat_symbol_is_information_and_never_fails_the_command",
+          "parameter_id_normalization": null,
+          "test_path_sha256": "98ab720765a63dab9090fc3116fb433dd827c1c5a59f60c8145407d0644df83f",
+          "line": 413,
+          "function_ast_sha256": "59573216afab762a4ccdf18c9ffaa43d4cdc44e6140585337f30c1c8af74c09c",
+          "decorators": [],
+          "assertions": [
+            "assert result.code == EXIT_OK",
+            "assert _leverage_line(result).startswith(\"[PASS]\")",
+            "assert \"no open position; flat (information): BTCUSDT 125x, ETHUSDT 20x\" in text",
+            "assert \"Binance app\" not in text"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_flat",
+            "_leverage_line",
+            "_leverage_text",
+            "_wiring",
+            "test_a_flat_symbol_is_information_and_never_fails_the_command"
+          ],
+          "expected_real_oracle": "Designated primary call-phase assertion/DID NOT RAISE, with GREEN current exact selector baseline and no import/collection/setup error; historical exit1 alone is never fresh kill credit."
+        }
+      ],
+      "static_syntax": {
+        "parsed": true,
+        "execution": false,
+        "candidate_text_sha256": "b987409e749570eff4acc915b76ec900bd6591c68cc855c305c178f806447f6d"
+      },
+      "historical_evidence": {
+        "log": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-b\\.cache\\p4-impl\\R13\\mutations.log",
+        "summary": "R13-M1b | a flat symbol judged: the flat branch is skipped, so a flat symbol above its cap is not information | KILLED | exit 1 | failed: tests/unit/ctl/test_preflight_checks.py::test_a_flat_symbol_above_the_cap_is_information_and_never_a_verdict; failed: tests/unit/ctl/test_exchange_commands.py::test_a_flat_symbol_is_information_and_never_fails_the_command",
+        "credit": "Historical receipt only, not reclassified or donated to H4."
+      },
+      "fresh_execution_credit": 0,
+      "actual_execution": false
+    },
+    {
+      "id": "H4-R13-R13-M2",
+      "origin": {
+        "task": "R13",
+        "id": "R13-M2",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\p4-impl\\R13\\mutations.json",
+        "sha256": "6e9e253ba1116bbbe6e5530364d1e6310351c85458f34f6884fa89abe8fefaa1",
+        "row_index": 2
+      },
+      "description": "the family cap ignored: every family gets the global cap",
+      "requirement": "P4 PLAN.md:1432-1436 every task list; original R13 row R13-M2",
+      "path": "src/trader/sys/preflight/checks.py",
+      "base_sha256": "83dfd0ff76956bd2363502305660260c5413cd488e5ce94dd534aab54b17e78d",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "LeverageCaps.bounds",
+        "old": "            cap = min(self.global_cap, self.family_caps.get(family, self.global_cap))\n",
+        "new": "            cap = self.global_cap\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/ctl/test_preflight_checks.py::test_the_cap_of_an_open_position_is_the_cap_of_its_family",
+        "tests/unit/ctl/test_exchange_commands.py::test_the_family_cap_of_the_limit_set_binds_an_open_position"
+      ],
+      "primary_nodes": [
+        "tests/unit/ctl/test_preflight_checks.py::test_the_cap_of_an_open_position_is_the_cap_of_its_family",
+        "tests/unit/ctl/test_exchange_commands.py::test_the_family_cap_of_the_limit_set_binds_an_open_position"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/ctl/test_preflight_checks.py::test_the_cap_of_an_open_position_is_the_cap_of_its_family",
+        "tests/unit/ctl/test_exchange_commands.py::test_the_family_cap_of_the_limit_set_binds_an_open_position"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static application and named assertion oracle mapped only; actual source freeze/baseline/primary-cause review/native execution remain HOLD.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "original_row": {
+        "id": "R13-M2",
+        "edit": "the family cap ignored: every family gets the global cap",
+        "path": "src/trader/sys/preflight/checks.py",
+        "old": "            cap = min(self.global_cap, self.family_caps.get(family, self.global_cap))\n",
+        "new": "            cap = self.global_cap\n",
+        "tests": [
+          "tests/unit/ctl/test_preflight_checks.py::test_the_cap_of_an_open_position_is_the_cap_of_its_family",
+          "tests/unit/ctl/test_exchange_commands.py::test_the_family_cap_of_the_limit_set_binds_an_open_position"
+        ]
+      },
+      "original_tests": [
+        "tests/unit/ctl/test_preflight_checks.py::test_the_cap_of_an_open_position_is_the_cap_of_its_family",
+        "tests/unit/ctl/test_exchange_commands.py::test_the_family_cap_of_the_limit_set_binds_an_open_position"
+      ],
+      "application_mapping": "Exact original payload; current AST scope is named, never a broad file exemption.",
+      "static_anchor_matches": 1,
+      "whole_file_current_anchor_matches": 1,
+      "scope_AST": {
+        "line": 687,
+        "end_line": 697,
+        "sha256": "67734caeea2f2a857536e5e0481101f863aeb0449422a9811931384f541c1bee"
+      },
+      "test_oracles": [
+        {
+          "selector": "tests/unit/ctl/test_preflight_checks.py::test_the_cap_of_an_open_position_is_the_cap_of_its_family",
+          "original_selector": "tests/unit/ctl/test_preflight_checks.py::test_the_cap_of_an_open_position_is_the_cap_of_its_family",
+          "parameter_id_normalization": null,
+          "test_path_sha256": "4dad1e75eec604f07c31011e388f06cdec52e4e40c1bd01c6578014e3c15c6d1",
+          "line": 630,
+          "function_ast_sha256": "5d9cd5a95e2c5b44c4c94e2bbe7faba84a5a08211afe40becf353eb43ea9cdbd",
+          "decorators": [],
+          "assertions": [
+            "assert judged(\"BTCUSDT\", 4).status is CheckStatus.PASS",
+            "assert tradfi.status is CheckStatus.FAIL",
+            "assert \"TSLAUSDT 4x (cap 3x)\" in tradfi.observed",
+            "assert judged(\"TSLAUSDT\", 3).status is CheckStatus.PASS",
+            "assert checks.check_leverage_cap(facts, loose).status is CheckStatus.FAIL",
+            "assert loose.bounds(ContractFamily.CRYPTO_PERPETUAL) == (5, 5)",
+            "assert loose.bounds(ContractFamily.TRADIFI_PERPETUAL) == (5, 5)"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_held",
+            "_leverages",
+            "_listing",
+            "test_the_cap_of_an_open_position_is_the_cap_of_its_family"
+          ],
+          "expected_real_oracle": "Designated primary call-phase assertion/DID NOT RAISE, with GREEN current exact selector baseline and no import/collection/setup error; historical exit1 alone is never fresh kill credit."
+        },
+        {
+          "selector": "tests/unit/ctl/test_exchange_commands.py::test_the_family_cap_of_the_limit_set_binds_an_open_position",
+          "original_selector": "tests/unit/ctl/test_exchange_commands.py::test_the_family_cap_of_the_limit_set_binds_an_open_position",
+          "parameter_id_normalization": null,
+          "test_path_sha256": "98ab720765a63dab9090fc3116fb433dd827c1c5a59f60c8145407d0644df83f",
+          "line": 402,
+          "function_ast_sha256": "7b411b300e79dcdf7601c23108c0703af3bfc907d5217d980749789e7501a800",
+          "decorators": [],
+          "assertions": [
+            "assert _leverage_line(tradfi).startswith(\"[FAIL]\")",
+            "assert \"open above the cap: TSLAUSDT 4x (cap 3x)\" in _leverage_text(tradfi)",
+            "assert _leverage_line(crypto).startswith(\"[PASS]\")",
+            "assert \"open within the cap: TSLAUSDT 4x (cap 5x)\" in _leverage_text(crypto)"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_flat",
+            "_holding",
+            "_leverage_line",
+            "_leverage_text",
+            "_wiring",
+            "test_the_family_cap_of_the_limit_set_binds_an_open_position"
+          ],
+          "expected_real_oracle": "Designated primary call-phase assertion/DID NOT RAISE, with GREEN current exact selector baseline and no import/collection/setup error; historical exit1 alone is never fresh kill credit."
+        }
+      ],
+      "static_syntax": {
+        "parsed": true,
+        "execution": false,
+        "candidate_text_sha256": "621436e31c27e7638069e6b6f7ff998f09989fb6739665576418c2cadd4dcfbb"
+      },
+      "historical_evidence": {
+        "log": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-b\\.cache\\p4-impl\\R13\\mutations.log",
+        "summary": "R13-M2 | the family cap ignored: every family gets the global cap | KILLED | exit 1 | failed: tests/unit/ctl/test_preflight_checks.py::test_the_cap_of_an_open_position_is_the_cap_of_its_family; failed: tests/unit/ctl/test_exchange_commands.py::test_the_family_cap_of_the_limit_set_binds_an_open_position",
+        "credit": "Historical receipt only, not reclassified or donated to H4."
+      },
+      "fresh_execution_credit": 0,
+      "actual_execution": false
+    },
+    {
+      "id": "H4-R13-R13-M2b",
+      "origin": {
+        "task": "R13",
+        "id": "R13-M2b",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\p4-impl\\R13\\mutations.json",
+        "sha256": "6e9e253ba1116bbbe6e5530364d1e6310351c85458f34f6884fa89abe8fefaa1",
+        "row_index": 3
+      },
+      "description": "the family cap ignored: the ctl hands no family keys to the caps",
+      "requirement": "P4 PLAN.md:1432-1436 every task list; original R13 row R13-M2b",
+      "path": "src/trader/admin/ctl/exchange.py",
+      "base_sha256": "0b3b08774531f9a33111c7cdce338ff54aa7ec2142e6012dee0a80f7beeb02ec",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_leverage_caps",
+        "old": "        family_caps={\n            family: values.get(by_name[family_limit_name(family, _FAMILY_LEVERAGE_LIMIT)])\n            for family in RISK_FAMILIES\n        },\n",
+        "new": "        family_caps={},\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/ctl/test_exchange_commands.py::test_the_family_cap_of_the_limit_set_binds_an_open_position",
+        "tests/unit/ctl/test_exchange_commands.py::test_the_caps_of_the_limit_set_are_the_registry_leverage_keys"
+      ],
+      "primary_nodes": [
+        "tests/unit/ctl/test_exchange_commands.py::test_the_family_cap_of_the_limit_set_binds_an_open_position",
+        "tests/unit/ctl/test_exchange_commands.py::test_the_caps_of_the_limit_set_are_the_registry_leverage_keys"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/ctl/test_exchange_commands.py::test_the_family_cap_of_the_limit_set_binds_an_open_position",
+        "tests/unit/ctl/test_exchange_commands.py::test_the_caps_of_the_limit_set_are_the_registry_leverage_keys"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static application and named assertion oracle mapped only; actual source freeze/baseline/primary-cause review/native execution remain HOLD.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "original_row": {
+        "id": "R13-M2b",
+        "edit": "the family cap ignored: the ctl hands no family keys to the caps",
+        "path": "src/trader/admin/ctl/exchange.py",
+        "old": "        family_caps={\n            family: values.get(by_name[family_limit_name(family, _FAMILY_LEVERAGE_LIMIT)])\n            for family in RISK_FAMILIES\n        },\n",
+        "new": "        family_caps={},\n",
+        "tests": [
+          "tests/unit/ctl/test_exchange_commands.py::test_the_family_cap_of_the_limit_set_binds_an_open_position",
+          "tests/unit/ctl/test_exchange_commands.py::test_the_caps_of_the_limit_set_are_the_registry_leverage_keys"
+        ]
+      },
+      "original_tests": [
+        "tests/unit/ctl/test_exchange_commands.py::test_the_family_cap_of_the_limit_set_binds_an_open_position",
+        "tests/unit/ctl/test_exchange_commands.py::test_the_caps_of_the_limit_set_are_the_registry_leverage_keys"
+      ],
+      "application_mapping": "Exact original payload; current AST scope is named, never a broad file exemption.",
+      "static_anchor_matches": 1,
+      "whole_file_current_anchor_matches": 1,
+      "scope_AST": {
+        "line": 248,
+        "end_line": 258,
+        "sha256": "1bb2a12c44c8e283a217db998dc82fae904b9cb5b7bc52f77895eabb49586d7f"
+      },
+      "test_oracles": [
+        {
+          "selector": "tests/unit/ctl/test_exchange_commands.py::test_the_family_cap_of_the_limit_set_binds_an_open_position",
+          "original_selector": "tests/unit/ctl/test_exchange_commands.py::test_the_family_cap_of_the_limit_set_binds_an_open_position",
+          "parameter_id_normalization": null,
+          "test_path_sha256": "98ab720765a63dab9090fc3116fb433dd827c1c5a59f60c8145407d0644df83f",
+          "line": 402,
+          "function_ast_sha256": "7b411b300e79dcdf7601c23108c0703af3bfc907d5217d980749789e7501a800",
+          "decorators": [],
+          "assertions": [
+            "assert _leverage_line(tradfi).startswith(\"[FAIL]\")",
+            "assert \"open above the cap: TSLAUSDT 4x (cap 3x)\" in _leverage_text(tradfi)",
+            "assert _leverage_line(crypto).startswith(\"[PASS]\")",
+            "assert \"open within the cap: TSLAUSDT 4x (cap 5x)\" in _leverage_text(crypto)"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_flat",
+            "_holding",
+            "_leverage_line",
+            "_leverage_text",
+            "_wiring",
+            "test_the_family_cap_of_the_limit_set_binds_an_open_position"
+          ],
+          "expected_real_oracle": "Designated primary call-phase assertion/DID NOT RAISE, with GREEN current exact selector baseline and no import/collection/setup error; historical exit1 alone is never fresh kill credit."
+        },
+        {
+          "selector": "tests/unit/ctl/test_exchange_commands.py::test_the_caps_of_the_limit_set_are_the_registry_leverage_keys",
+          "original_selector": "tests/unit/ctl/test_exchange_commands.py::test_the_caps_of_the_limit_set_are_the_registry_leverage_keys",
+          "parameter_id_normalization": null,
+          "test_path_sha256": "98ab720765a63dab9090fc3116fb433dd827c1c5a59f60c8145407d0644df83f",
+          "line": 479,
+          "function_ast_sha256": "6a901adbcfd243b76b61f0c23cc366b76ceb0b684e8743fdf98b15f332ebe90d",
+          "decorators": [],
+          "assertions": [
+            "assert caps.source == exchange.LIMIT_SET_SOURCE",
+            "assert caps.global_cap == 5",
+            "assert dict(caps.family_caps) == {\n        ContractFamily.CRYPTO_PERPETUAL: 5,\n        ContractFamily.QUARTERLY_DELIVERY: 5,\n        ContractFamily.TRADIFI_PERPETUAL: 3,\n        ContractFamily.COIN_M_PERPETUAL: 3,\n        ContractFamily.COIN_M_DELIVERY: 3,\n    }"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "test_the_caps_of_the_limit_set_are_the_registry_leverage_keys"
+          ],
+          "expected_real_oracle": "Designated primary call-phase assertion/DID NOT RAISE, with GREEN current exact selector baseline and no import/collection/setup error; historical exit1 alone is never fresh kill credit."
+        }
+      ],
+      "static_syntax": {
+        "parsed": true,
+        "execution": false,
+        "candidate_text_sha256": "14960c8187e1305fc4cf61b6fdcda01cf18acfbfcb5616dbbe8fcdc3687b4f10"
+      },
+      "historical_evidence": {
+        "log": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-b\\.cache\\p4-impl\\R13\\mutations.log",
+        "summary": "R13-M2b | the family cap ignored: the ctl hands no family keys to the caps | KILLED | exit 1 | failed: tests/unit/ctl/test_exchange_commands.py::test_the_family_cap_of_the_limit_set_binds_an_open_position; failed: tests/unit/ctl/test_exchange_commands.py::test_the_caps_of_the_limit_set_are_the_registry_leverage_keys",
+        "credit": "Historical receipt only, not reclassified or donated to H4."
+      },
+      "fresh_execution_credit": 0,
+      "actual_execution": false
+    },
+    {
+      "id": "H4-R13-R13-M3",
+      "origin": {
+        "task": "R13",
+        "id": "R13-M3",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\p4-impl\\R13\\mutations.json",
+        "sha256": "6e9e253ba1116bbbe6e5530364d1e6310351c85458f34f6884fa89abe8fefaa1",
+        "row_index": 4
+      },
+      "description": "his LEVERAGE ceiling does not bound the global cap (D11 lost)",
+      "requirement": "P4 PLAN.md:1432-1436 every task list; original R13 row R13-M3",
+      "path": "src/trader/admin/ctl/exchange.py",
+      "base_sha256": "0b3b08774531f9a33111c7cdce338ff54aa7ec2142e6012dee0a80f7beeb02ec",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_leverage_caps",
+        "old": "        global_cap=min(values.get(RISK_MAX_LEVERAGE), ceiling),\n",
+        "new": "        global_cap=values.get(RISK_MAX_LEVERAGE),\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/ctl/test_exchange_commands.py::test_his_leverage_ceiling_bounds_every_cap_and_never_raises_one",
+        "tests/unit/ctl/test_exchange_commands.py::test_his_mirrored_leverage_ceiling_bounds_the_caps_and_never_raises_one"
+      ],
+      "primary_nodes": [
+        "tests/unit/ctl/test_exchange_commands.py::test_his_leverage_ceiling_bounds_every_cap_and_never_raises_one",
+        "tests/unit/ctl/test_exchange_commands.py::test_his_mirrored_leverage_ceiling_bounds_the_caps_and_never_raises_one"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/ctl/test_exchange_commands.py::test_his_leverage_ceiling_bounds_every_cap_and_never_raises_one",
+        "tests/unit/ctl/test_exchange_commands.py::test_his_mirrored_leverage_ceiling_bounds_the_caps_and_never_raises_one"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static application and named assertion oracle mapped only; actual source freeze/baseline/primary-cause review/native execution remain HOLD.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "original_row": {
+        "id": "R13-M3",
+        "edit": "his LEVERAGE ceiling does not bound the global cap (D11 lost)",
+        "path": "src/trader/admin/ctl/exchange.py",
+        "old": "        global_cap=min(values.get(RISK_MAX_LEVERAGE), ceiling),\n",
+        "new": "        global_cap=values.get(RISK_MAX_LEVERAGE),\n",
+        "tests": [
+          "tests/unit/ctl/test_exchange_commands.py::test_his_leverage_ceiling_bounds_every_cap_and_never_raises_one",
+          "tests/unit/ctl/test_exchange_commands.py::test_his_mirrored_leverage_ceiling_bounds_the_caps_and_never_raises_one"
+        ]
+      },
+      "original_tests": [
+        "tests/unit/ctl/test_exchange_commands.py::test_his_leverage_ceiling_bounds_every_cap_and_never_raises_one",
+        "tests/unit/ctl/test_exchange_commands.py::test_his_mirrored_leverage_ceiling_bounds_the_caps_and_never_raises_one"
+      ],
+      "application_mapping": "Exact original payload; current AST scope is named, never a broad file exemption.",
+      "static_anchor_matches": 1,
+      "whole_file_current_anchor_matches": 1,
+      "scope_AST": {
+        "line": 248,
+        "end_line": 258,
+        "sha256": "1bb2a12c44c8e283a217db998dc82fae904b9cb5b7bc52f77895eabb49586d7f"
+      },
+      "test_oracles": [
+        {
+          "selector": "tests/unit/ctl/test_exchange_commands.py::test_his_leverage_ceiling_bounds_every_cap_and_never_raises_one",
+          "original_selector": "tests/unit/ctl/test_exchange_commands.py::test_his_leverage_ceiling_bounds_every_cap_and_never_raises_one",
+          "parameter_id_normalization": null,
+          "test_path_sha256": "98ab720765a63dab9090fc3116fb433dd827c1c5a59f60c8145407d0644df83f",
+          "line": 502,
+          "function_ast_sha256": "7429a965b53225e0c88da69c62e63f094b8aadd29e0cc4ae274e5c8475740784",
+          "decorators": [],
+          "assertions": [
+            "assert loose.global_cap == exchange.OFFLINE_CEILING_LEVERAGE == 50",
+            "assert loose.bounds(ContractFamily.CRYPTO_PERPETUAL) == (50, 50)",
+            "assert loose.bounds(ContractFamily.TRADIFI_PERPETUAL) == (3, 3)",
+            "assert \"CRYPTO_PERPETUAL 50x\" in loose.text()",
+            "assert \"80x\" not in loose.text()"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "test_his_leverage_ceiling_bounds_every_cap_and_never_raises_one"
+          ],
+          "expected_real_oracle": "Designated primary call-phase assertion/DID NOT RAISE, with GREEN current exact selector baseline and no import/collection/setup error; historical exit1 alone is never fresh kill credit."
+        },
+        {
+          "selector": "tests/unit/ctl/test_exchange_commands.py::test_his_mirrored_leverage_ceiling_bounds_the_caps_and_never_raises_one",
+          "original_selector": "tests/unit/ctl/test_exchange_commands.py::test_his_mirrored_leverage_ceiling_bounds_the_caps_and_never_raises_one",
+          "parameter_id_normalization": null,
+          "test_path_sha256": "98ab720765a63dab9090fc3116fb433dd827c1c5a59f60c8145407d0644df83f",
+          "line": 555,
+          "function_ast_sha256": "4fbb9ef821c10d181c329b31fb3055234a19f735d1adaf5f82bbaf14078c7867",
+          "decorators": [],
+          "assertions": [
+            "assert tight is not None",
+            "assert tight.source == \"the limit set, safe-box ceiling version 7\"",
+            "assert tight.global_cap == 3",
+            "assert tight.bounds(ContractFamily.CRYPTO_PERPETUAL) == (3, 3)",
+            "assert tight.bounds(ContractFamily.TRADIFI_PERPETUAL) == (3, 3)",
+            "assert loose is not None",
+            "assert loose.source == \"the limit set, safe-box ceiling version 9\"",
+            "assert (loose.global_cap, dict(loose.family_caps)) == (\n        exchange.effective_leverage_caps().global_cap,\n        dict(exchange.effective_leverage_caps().family_caps),\n    )",
+            "assert configured is not None",
+            "assert configured.bounds(ContractFamily.TRADIFI_PERPETUAL) == (2, 2)",
+            "assert configured.bounds(ContractFamily.CRYPTO_PERPETUAL) == (4, 4)"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_view",
+            "test_his_mirrored_leverage_ceiling_bounds_the_caps_and_never_raises_one"
+          ],
+          "expected_real_oracle": "Designated primary call-phase assertion/DID NOT RAISE, with GREEN current exact selector baseline and no import/collection/setup error; historical exit1 alone is never fresh kill credit."
+        }
+      ],
+      "static_syntax": {
+        "parsed": true,
+        "execution": false,
+        "candidate_text_sha256": "e971586f1eb12825a7379d74e0580712b07bde141d933d4aee2d378c8042b60d"
+      },
+      "historical_evidence": {
+        "log": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-b\\.cache\\p4-impl\\R13\\mutations.log",
+        "summary": "R13-M3 | his LEVERAGE ceiling does not bound the global cap (D11 lost) | KILLED | exit 1 | failed: tests/unit/ctl/test_exchange_commands.py::test_his_leverage_ceiling_bounds_every_cap_and_never_raises_one; failed: tests/unit/ctl/test_exchange_commands.py::test_his_mirrored_leverage_ceiling_bounds_the_caps_and_never_raises_one",
+        "credit": "Historical receipt only, not reclassified or donated to H4."
+      },
+      "fresh_execution_credit": 0,
+      "actual_execution": false
+    },
+    {
+      "id": "H4-R13-R13-M4",
+      "origin": {
+        "task": "R13",
+        "id": "R13-M4",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\p4-impl\\R13\\mutations.json",
+        "sha256": "6e9e253ba1116bbbe6e5530364d1e6310351c85458f34f6884fa89abe8fefaa1",
+        "row_index": 5
+      },
+      "description": "a family cap above the global cap raises the cap (min with the global cap dropped)",
+      "requirement": "P4 PLAN.md:1432-1436 every task list; original R13 row R13-M4",
+      "path": "src/trader/sys/preflight/checks.py",
+      "base_sha256": "83dfd0ff76956bd2363502305660260c5413cd488e5ce94dd534aab54b17e78d",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "LeverageCaps.bounds",
+        "old": "            cap = min(self.global_cap, self.family_caps.get(family, self.global_cap))\n",
+        "new": "            cap = self.family_caps.get(family, self.global_cap)\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/ctl/test_preflight_checks.py::test_the_cap_of_an_open_position_is_the_cap_of_its_family",
+        "tests/unit/ctl/test_exchange_commands.py::test_each_family_key_and_the_global_key_reach_the_caps"
+      ],
+      "primary_nodes": [
+        "tests/unit/ctl/test_preflight_checks.py::test_the_cap_of_an_open_position_is_the_cap_of_its_family",
+        "tests/unit/ctl/test_exchange_commands.py::test_each_family_key_and_the_global_key_reach_the_caps"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/ctl/test_preflight_checks.py::test_the_cap_of_an_open_position_is_the_cap_of_its_family",
+        "tests/unit/ctl/test_exchange_commands.py::test_each_family_key_and_the_global_key_reach_the_caps"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static application and named assertion oracle mapped only; actual source freeze/baseline/primary-cause review/native execution remain HOLD.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "original_row": {
+        "id": "R13-M4",
+        "edit": "a family cap above the global cap raises the cap (min with the global cap dropped)",
+        "path": "src/trader/sys/preflight/checks.py",
+        "old": "            cap = min(self.global_cap, self.family_caps.get(family, self.global_cap))\n",
+        "new": "            cap = self.family_caps.get(family, self.global_cap)\n",
+        "tests": [
+          "tests/unit/ctl/test_preflight_checks.py::test_the_cap_of_an_open_position_is_the_cap_of_its_family",
+          "tests/unit/ctl/test_exchange_commands.py::test_each_family_key_and_the_global_key_reach_the_caps"
+        ]
+      },
+      "original_tests": [
+        "tests/unit/ctl/test_preflight_checks.py::test_the_cap_of_an_open_position_is_the_cap_of_its_family",
+        "tests/unit/ctl/test_exchange_commands.py::test_each_family_key_and_the_global_key_reach_the_caps"
+      ],
+      "application_mapping": "Exact original payload; current AST scope is named, never a broad file exemption.",
+      "static_anchor_matches": 1,
+      "whole_file_current_anchor_matches": 1,
+      "scope_AST": {
+        "line": 687,
+        "end_line": 697,
+        "sha256": "67734caeea2f2a857536e5e0481101f863aeb0449422a9811931384f541c1bee"
+      },
+      "test_oracles": [
+        {
+          "selector": "tests/unit/ctl/test_preflight_checks.py::test_the_cap_of_an_open_position_is_the_cap_of_its_family",
+          "original_selector": "tests/unit/ctl/test_preflight_checks.py::test_the_cap_of_an_open_position_is_the_cap_of_its_family",
+          "parameter_id_normalization": null,
+          "test_path_sha256": "4dad1e75eec604f07c31011e388f06cdec52e4e40c1bd01c6578014e3c15c6d1",
+          "line": 630,
+          "function_ast_sha256": "5d9cd5a95e2c5b44c4c94e2bbe7faba84a5a08211afe40becf353eb43ea9cdbd",
+          "decorators": [],
+          "assertions": [
+            "assert judged(\"BTCUSDT\", 4).status is CheckStatus.PASS",
+            "assert tradfi.status is CheckStatus.FAIL",
+            "assert \"TSLAUSDT 4x (cap 3x)\" in tradfi.observed",
+            "assert judged(\"TSLAUSDT\", 3).status is CheckStatus.PASS",
+            "assert checks.check_leverage_cap(facts, loose).status is CheckStatus.FAIL",
+            "assert loose.bounds(ContractFamily.CRYPTO_PERPETUAL) == (5, 5)",
+            "assert loose.bounds(ContractFamily.TRADIFI_PERPETUAL) == (5, 5)"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_held",
+            "_leverages",
+            "_listing",
+            "test_the_cap_of_an_open_position_is_the_cap_of_its_family"
+          ],
+          "expected_real_oracle": "Designated primary call-phase assertion/DID NOT RAISE, with GREEN current exact selector baseline and no import/collection/setup error; historical exit1 alone is never fresh kill credit."
+        },
+        {
+          "selector": "tests/unit/ctl/test_exchange_commands.py::test_each_family_key_and_the_global_key_reach_the_caps",
+          "original_selector": "tests/unit/ctl/test_exchange_commands.py::test_each_family_key_and_the_global_key_reach_the_caps",
+          "parameter_id_normalization": null,
+          "test_path_sha256": "98ab720765a63dab9090fc3116fb433dd827c1c5a59f60c8145407d0644df83f",
+          "line": 492,
+          "function_ast_sha256": "40295dedb79811875e354f840b5fc925967ccb87bbfb4275cc12f925e5a6c07b",
+          "decorators": [],
+          "assertions": [
+            "assert caps.bounds(ContractFamily.TRADIFI_PERPETUAL) == (2, 2)",
+            "assert caps.bounds(ContractFamily.CRYPTO_PERPETUAL) == (5, 5)",
+            "assert tighter.global_cap == 4",
+            "assert tighter.bounds(ContractFamily.CRYPTO_PERPETUAL) == (4, 4)"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "test_each_family_key_and_the_global_key_reach_the_caps"
+          ],
+          "expected_real_oracle": "Designated primary call-phase assertion/DID NOT RAISE, with GREEN current exact selector baseline and no import/collection/setup error; historical exit1 alone is never fresh kill credit."
+        }
+      ],
+      "static_syntax": {
+        "parsed": true,
+        "execution": false,
+        "candidate_text_sha256": "0f14c8ce792dd41481651bc9879a132e1c12d96e77b09ff11d26a83b82e23537"
+      },
+      "historical_evidence": {
+        "log": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-b\\.cache\\p4-impl\\R13\\mutations.log",
+        "summary": "R13-M4 | a family cap above the global cap raises the cap (min with the global cap dropped) | KILLED | exit 1 | failed: tests/unit/ctl/test_preflight_checks.py::test_the_cap_of_an_open_position_is_the_cap_of_its_family; failed: tests/unit/ctl/test_exchange_commands.py::test_each_family_key_and_the_global_key_reach_the_caps",
+        "credit": "Historical receipt only, not reclassified or donated to H4."
+      },
+      "fresh_execution_credit": 0,
+      "actual_execution": false
+    },
+    {
+      "id": "H4-R13-R13-M5",
+      "origin": {
+        "task": "R13",
+        "id": "R13-M5",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\p4-impl\\R13\\mutations.json",
+        "sha256": "6e9e253ba1116bbbe6e5530364d1e6310351c85458f34f6884fa89abe8fefaa1",
+        "row_index": 6
+      },
+      "description": "the limit set wins over the --max-leverage flag in the report",
+      "requirement": "P4 PLAN.md:1432-1436 every task list; original R13 row R13-M5",
+      "path": "src/trader/sys/preflight/report.py",
+      "base_sha256": "57d75f58224d5dd709337dc958776dabf5ffd1e5f832a83600616272a2f6f1d2",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "leverage_caps_in_force",
+        "old": "    if options.max_leverage is not None:\n        return checks.LeverageCaps.flag(options.max_leverage)\n    if isinstance(options, ConfiguredStatusOptions):\n        return options.leverage_caps\n",
+        "new": "    if isinstance(options, ConfiguredStatusOptions):\n        return options.leverage_caps\n    if options.max_leverage is not None:\n        return checks.LeverageCaps.flag(options.max_leverage)\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/ctl/test_exchange_commands.py::test_the_report_takes_the_flag_first_then_the_limit_set_then_nothing"
+      ],
+      "primary_nodes": [
+        "tests/unit/ctl/test_exchange_commands.py::test_the_report_takes_the_flag_first_then_the_limit_set_then_nothing"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/ctl/test_exchange_commands.py::test_the_report_takes_the_flag_first_then_the_limit_set_then_nothing"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static application and named assertion oracle mapped only; actual source freeze/baseline/primary-cause review/native execution remain HOLD.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "original_row": {
+        "id": "R13-M5",
+        "edit": "the limit set wins over the --max-leverage flag in the report",
+        "path": "src/trader/sys/preflight/report.py",
+        "old": "    if options.max_leverage is not None:\n        return checks.LeverageCaps.flag(options.max_leverage)\n    if isinstance(options, ConfiguredStatusOptions):\n        return options.leverage_caps\n",
+        "new": "    if isinstance(options, ConfiguredStatusOptions):\n        return options.leverage_caps\n    if options.max_leverage is not None:\n        return checks.LeverageCaps.flag(options.max_leverage)\n",
+        "tests": [
+          "tests/unit/ctl/test_exchange_commands.py::test_the_report_takes_the_flag_first_then_the_limit_set_then_nothing"
+        ]
+      },
+      "original_tests": [
+        "tests/unit/ctl/test_exchange_commands.py::test_the_report_takes_the_flag_first_then_the_limit_set_then_nothing"
+      ],
+      "application_mapping": "Exact original payload; current AST scope is named, never a broad file exemption.",
+      "static_anchor_matches": 1,
+      "whole_file_current_anchor_matches": 1,
+      "scope_AST": {
+        "line": 94,
+        "end_line": 104,
+        "sha256": "2c8441656c96e0c7308262ea8c613cd25c1c4648a57c7e4766b2fca44a250806"
+      },
+      "test_oracles": [
+        {
+          "selector": "tests/unit/ctl/test_exchange_commands.py::test_the_report_takes_the_flag_first_then_the_limit_set_then_nothing",
+          "original_selector": "tests/unit/ctl/test_exchange_commands.py::test_the_report_takes_the_flag_first_then_the_limit_set_then_nothing",
+          "parameter_id_normalization": null,
+          "test_path_sha256": "98ab720765a63dab9090fc3116fb433dd827c1c5a59f60c8145407d0644df83f",
+          "line": 632,
+          "function_ast_sha256": "03297d62f6c8074b46f2b6451fae275715d8c54956181b0ca10fb34e8baa39d9",
+          "decorators": [],
+          "assertions": [
+            "assert judged(flagged) is CheckStatus.PASS",
+            "assert judged(ConfiguredStatusOptions(symbols=(\"BTCUSDT\",), leverage_caps=caps)) is (\n        CheckStatus.FAIL\n    )",
+            "assert judged(StatusOptions(symbols=(\"BTCUSDT\",))) is CheckStatus.UNKNOWN",
+            "assert leverage_caps_in_force(flagged) == LeverageCaps.flag(10)"
+          ],
+          "pytest_raises": [
+            "pytest.raises(ValidationError)"
+          ],
+          "local_test_helper_closure": [
+            "test_the_report_takes_the_flag_first_then_the_limit_set_then_nothing"
+          ],
+          "expected_real_oracle": "Designated primary call-phase assertion/DID NOT RAISE, with GREEN current exact selector baseline and no import/collection/setup error; historical exit1 alone is never fresh kill credit."
+        }
+      ],
+      "static_syntax": {
+        "parsed": true,
+        "execution": false,
+        "candidate_text_sha256": "8996e38cbb81c7f3a34b7e1112abcde5ae590974272181281b275900d4399f65"
+      },
+      "historical_evidence": {
+        "log": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-b\\.cache\\p4-impl\\R13\\mutations.log",
+        "summary": "R13-M5 | the limit set wins over the --max-leverage flag in the report | KILLED | exit 1 | failed: tests/unit/ctl/test_exchange_commands.py::test_the_report_takes_the_flag_first_then_the_limit_set_then_nothing",
+        "credit": "Historical receipt only, not reclassified or donated to H4."
+      },
+      "fresh_execution_credit": 0,
+      "actual_execution": false
+    },
+    {
+      "id": "H4-R13-R13-M6",
+      "origin": {
+        "task": "R13",
+        "id": "R13-M6",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\p4-impl\\R13\\mutations.json",
+        "sha256": "6e9e253ba1116bbbe6e5530364d1e6310351c85458f34f6884fa89abe8fefaa1",
+        "row_index": 7
+      },
+      "description": "exchange status without the flag hands no caps (the leverage stays UNKNOWN as in Phase 2)",
+      "requirement": "P4 PLAN.md:1432-1436 every task list; original R13 row R13-M6",
+      "path": "src/trader/admin/ctl/exchange.py",
+      "base_sha256": "0b3b08774531f9a33111c7cdce338ff54aa7ec2142e6012dee0a80f7beeb02ec",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_status",
+        "old": "    if options.max_leverage is None:\n",
+        "new": "    if False:\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/ctl/test_exchange_commands.py::test_a_clean_account_is_exit_zero_because_every_mandatory_check_is_judged",
+        "tests/unit/ctl/test_exchange_commands.py::test_without_the_flag_the_caps_come_from_the_limit_set"
+      ],
+      "primary_nodes": [
+        "tests/unit/ctl/test_exchange_commands.py::test_a_clean_account_is_exit_zero_because_every_mandatory_check_is_judged",
+        "tests/unit/ctl/test_exchange_commands.py::test_without_the_flag_the_caps_come_from_the_limit_set"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/ctl/test_exchange_commands.py::test_a_clean_account_is_exit_zero_because_every_mandatory_check_is_judged",
+        "tests/unit/ctl/test_exchange_commands.py::test_without_the_flag_the_caps_come_from_the_limit_set"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static application and named assertion oracle mapped only; actual source freeze/baseline/primary-cause review/native execution remain HOLD.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "original_row": {
+        "id": "R13-M6",
+        "edit": "exchange status without the flag hands no caps (the leverage stays UNKNOWN as in Phase 2)",
+        "path": "src/trader/admin/ctl/exchange.py",
+        "old": "    if options.max_leverage is None:\n",
+        "new": "    if False:\n",
+        "tests": [
+          "tests/unit/ctl/test_exchange_commands.py::test_a_clean_account_is_exit_zero_because_every_mandatory_check_is_judged",
+          "tests/unit/ctl/test_exchange_commands.py::test_without_the_flag_the_caps_come_from_the_limit_set"
+        ]
+      },
+      "original_tests": [
+        "tests/unit/ctl/test_exchange_commands.py::test_a_clean_account_is_exit_zero_because_every_mandatory_check_is_judged",
+        "tests/unit/ctl/test_exchange_commands.py::test_without_the_flag_the_caps_come_from_the_limit_set"
+      ],
+      "application_mapping": "Exact original payload; current AST scope is named, never a broad file exemption.",
+      "static_anchor_matches": 1,
+      "whole_file_current_anchor_matches": 1,
+      "scope_AST": {
+        "line": 358,
+        "end_line": 380,
+        "sha256": "400cf4d9fb13d533a352603d7828b147496ec04af30fbdc2d5c3496d0b185d7f"
+      },
+      "test_oracles": [
+        {
+          "selector": "tests/unit/ctl/test_exchange_commands.py::test_a_clean_account_is_exit_zero_because_every_mandatory_check_is_judged",
+          "original_selector": "tests/unit/ctl/test_exchange_commands.py::test_a_clean_account_is_exit_zero_because_every_mandatory_check_is_judged",
+          "parameter_id_normalization": null,
+          "test_path_sha256": "98ab720765a63dab9090fc3116fb433dd827c1c5a59f60c8145407d0644df83f",
+          "line": 223,
+          "function_ast_sha256": "7e971a82aa03bcba3e0a0fb5635b12c0e25894575828d3e96735072fae1ec5de",
+          "decorators": [],
+          "assertions": [
+            "assert result.code == EXIT_OK",
+            "assert unknown_check_ids(result.stdout) == NO_READ_IN_PHASE_2 == frozenset()",
+            "assert \"[FAIL]\" not in result.stdout",
+            "assert \"[PASS]    BX-DC-13.leverage_cap\" in result.stdout",
+            "assert \"[PASS]    BX-DC-13.coinm_flat\" in result.stdout",
+            "assert \"NOT VERIFIED: nothing failed\" not in result.stdout"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_wiring",
+            "test_a_clean_account_is_exit_zero_because_every_mandatory_check_is_judged"
+          ],
+          "expected_real_oracle": "Designated primary call-phase assertion/DID NOT RAISE, with GREEN current exact selector baseline and no import/collection/setup error; historical exit1 alone is never fresh kill credit."
+        },
+        {
+          "selector": "tests/unit/ctl/test_exchange_commands.py::test_without_the_flag_the_caps_come_from_the_limit_set",
+          "original_selector": "tests/unit/ctl/test_exchange_commands.py::test_without_the_flag_the_caps_come_from_the_limit_set",
+          "parameter_id_normalization": null,
+          "test_path_sha256": "98ab720765a63dab9090fc3116fb433dd827c1c5a59f60c8145407d0644df83f",
+          "line": 387,
+          "function_ast_sha256": "2046ae46dc159e0332bd31af9923ca7c43dab13bfe01cb1c78258e5fe06a24f4",
+          "decorators": [],
+          "assertions": [
+            "assert over.code == EXIT_CHECK_FAILED",
+            "assert _leverage_line(over).startswith(\"[FAIL]\")",
+            "assert \"open above the cap: BTCUSDT 6x (cap 5x)\" in text",
+            "assert f\"({exchange.LIMIT_SET_SOURCE}): CRYPTO_PERPETUAL 5x\" in text",
+            "assert \"Binance app\" not in text",
+            "assert \"Lower the leverage\" not in over.stdout",
+            "assert _leverage_line(at_cap).startswith(\"[PASS]\")",
+            "assert \"open within the cap: BTCUSDT 5x (cap 5x)\" in _leverage_text(at_cap)"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_flat",
+            "_holding",
+            "_leverage_line",
+            "_leverage_text",
+            "_wiring",
+            "test_without_the_flag_the_caps_come_from_the_limit_set"
+          ],
+          "expected_real_oracle": "Designated primary call-phase assertion/DID NOT RAISE, with GREEN current exact selector baseline and no import/collection/setup error; historical exit1 alone is never fresh kill credit."
+        }
+      ],
+      "static_syntax": {
+        "parsed": true,
+        "execution": false,
+        "candidate_text_sha256": "b09c2238455e4d0fc72d9e5607b10da13061168662af02d7b2f5647235b3618b"
+      },
+      "historical_evidence": {
+        "log": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-b\\.cache\\p4-impl\\R13\\mutations.log",
+        "summary": "R13-M6 | exchange status without the flag hands no caps (the leverage stays UNKNOWN as in Phase 2) | KILLED | exit 1 | failed: tests/unit/ctl/test_exchange_commands.py::test_a_clean_account_is_exit_zero_because_every_mandatory_check_is_judged; failed: tests/unit/ctl/test_exchange_commands.py::test_without_the_flag_the_caps_come_from_the_limit_set",
+        "credit": "Historical receipt only, not reclassified or donated to H4."
+      },
+      "fresh_execution_credit": 0,
+      "actual_execution": false
+    },
+    {
+      "id": "H4-R13-R13-M7",
+      "origin": {
+        "task": "R13",
+        "id": "R13-M7",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\p4-impl\\R13\\mutations.json",
+        "sha256": "6e9e253ba1116bbbe6e5530364d1e6310351c85458f34f6884fa89abe8fefaa1",
+        "row_index": 8
+      },
+      "description": "an unknown family is judged against the global cap alone",
+      "requirement": "P4 PLAN.md:1432-1436 every task list; original R13 row R13-M7",
+      "path": "src/trader/sys/preflight/checks.py",
+      "base_sha256": "83dfd0ff76956bd2363502305660260c5413cd488e5ce94dd534aab54b17e78d",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "LeverageCaps.bounds",
+        "old": "        return min((self.global_cap, *self.family_caps.values())), self.global_cap\n",
+        "new": "        return self.global_cap, self.global_cap\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_of_an_unknown_family_is_judged_only_when_every_family_agrees"
+      ],
+      "primary_nodes": [
+        "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_of_an_unknown_family_is_judged_only_when_every_family_agrees"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_of_an_unknown_family_is_judged_only_when_every_family_agrees"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static application and named assertion oracle mapped only; actual source freeze/baseline/primary-cause review/native execution remain HOLD.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "original_row": {
+        "id": "R13-M7",
+        "edit": "an unknown family is judged against the global cap alone",
+        "path": "src/trader/sys/preflight/checks.py",
+        "old": "        return min((self.global_cap, *self.family_caps.values())), self.global_cap\n",
+        "new": "        return self.global_cap, self.global_cap\n",
+        "tests": [
+          "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_of_an_unknown_family_is_judged_only_when_every_family_agrees"
+        ]
+      },
+      "original_tests": [
+        "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_of_an_unknown_family_is_judged_only_when_every_family_agrees"
+      ],
+      "application_mapping": "Exact original payload; current AST scope is named, never a broad file exemption.",
+      "static_anchor_matches": 1,
+      "whole_file_current_anchor_matches": 1,
+      "scope_AST": {
+        "line": 687,
+        "end_line": 697,
+        "sha256": "67734caeea2f2a857536e5e0481101f863aeb0449422a9811931384f541c1bee"
+      },
+      "test_oracles": [
+        {
+          "selector": "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_of_an_unknown_family_is_judged_only_when_every_family_agrees",
+          "original_selector": "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_of_an_unknown_family_is_judged_only_when_every_family_agrees",
+          "parameter_id_normalization": null,
+          "test_path_sha256": "4dad1e75eec604f07c31011e388f06cdec52e4e40c1bd01c6578014e3c15c6d1",
+          "line": 705,
+          "function_ast_sha256": "1b0f4f0c341d24f24e137b69a02651a1f93ad628a1bb0f323d6d61ed54585c84",
+          "decorators": [],
+          "assertions": [
+            "assert judged(3, unlisted).status is CheckStatus.PASS",
+            "assert judged(6, unlisted).status is CheckStatus.FAIL",
+            "assert between.status is CheckStatus.UNKNOWN",
+            "assert \"ETHUSDT 4x, family not known (cap 3x to 5x)\" in between.observed",
+            "assert at_global.status is CheckStatus.UNKNOWN",
+            "assert \"ETHUSDT 5x, family not known (cap 3x to 5x)\" in at_global.observed",
+            "assert unread.status is CheckStatus.UNKNOWN",
+            "assert f\"exchange_info: {UNREAD}\" in unread.detail"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_configs",
+            "_listing",
+            "test_an_open_position_of_an_unknown_family_is_judged_only_when_every_family_agrees"
+          ],
+          "expected_real_oracle": "Designated primary call-phase assertion/DID NOT RAISE, with GREEN current exact selector baseline and no import/collection/setup error; historical exit1 alone is never fresh kill credit."
+        }
+      ],
+      "static_syntax": {
+        "parsed": true,
+        "execution": false,
+        "candidate_text_sha256": "c938f5a53bb23f92f71f22ab1306da7799e8e3a5676f97a3964e65a6d0d96929"
+      },
+      "historical_evidence": {
+        "log": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-b\\.cache\\p4-impl\\R13\\mutations.log",
+        "summary": "R13-M7 | an unknown family is judged against the global cap alone | KILLED | exit 1 | failed: tests/unit/ctl/test_preflight_checks.py::test_an_open_position_of_an_unknown_family_is_judged_only_when_every_family_agrees",
+        "credit": "Historical receipt only, not reclassified or donated to H4."
+      },
+      "fresh_execution_credit": 0,
+      "actual_execution": false
+    },
+    {
+      "id": "H4-R13-R13-M8",
+      "origin": {
+        "task": "R13",
+        "id": "R13-M8",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\p4-impl\\R13\\mutations.json",
+        "sha256": "6e9e253ba1116bbbe6e5530364d1e6310351c85458f34f6884fa89abe8fefaa1",
+        "row_index": 9
+      },
+      "description": "positions that were not read are taken as flat",
+      "requirement": "P4 PLAN.md:1432-1436 every task list; original R13 row R13-M8",
+      "path": "src/trader/sys/preflight/checks.py",
+      "base_sha256": "83dfd0ff76956bd2363502305660260c5413cd488e5ce94dd534aab54b17e78d",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_leverage_seen",
+        "old": "    opened = None if facts.positions is None else {p.symbol for p in facts.positions if p.is_open}\n",
+        "new": "    opened = set() if facts.positions is None else {p.symbol for p in facts.positions if p.is_open}\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/ctl/test_preflight_checks.py::test_positions_that_were_not_read_are_never_judged_flat"
+      ],
+      "primary_nodes": [
+        "tests/unit/ctl/test_preflight_checks.py::test_positions_that_were_not_read_are_never_judged_flat"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/ctl/test_preflight_checks.py::test_positions_that_were_not_read_are_never_judged_flat"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static application and named assertion oracle mapped only; actual source freeze/baseline/primary-cause review/native execution remain HOLD.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "original_row": {
+        "id": "R13-M8",
+        "edit": "positions that were not read are taken as flat",
+        "path": "src/trader/sys/preflight/checks.py",
+        "old": "    opened = None if facts.positions is None else {p.symbol for p in facts.positions if p.is_open}\n",
+        "new": "    opened = set() if facts.positions is None else {p.symbol for p in facts.positions if p.is_open}\n",
+        "tests": [
+          "tests/unit/ctl/test_preflight_checks.py::test_positions_that_were_not_read_are_never_judged_flat"
+        ]
+      },
+      "original_tests": [
+        "tests/unit/ctl/test_preflight_checks.py::test_positions_that_were_not_read_are_never_judged_flat"
+      ],
+      "application_mapping": "Exact original payload; current AST scope is named, never a broad file exemption.",
+      "static_anchor_matches": 1,
+      "whole_file_current_anchor_matches": 1,
+      "scope_AST": {
+        "line": 764,
+        "end_line": 792,
+        "sha256": "ef8ff5901d8b048d026f1a65a7f2493892ea0ec6a5895bcc54f1594a3f3a98a1"
+      },
+      "test_oracles": [
+        {
+          "selector": "tests/unit/ctl/test_preflight_checks.py::test_positions_that_were_not_read_are_never_judged_flat",
+          "original_selector": "tests/unit/ctl/test_preflight_checks.py::test_positions_that_were_not_read_are_never_judged_flat",
+          "parameter_id_normalization": null,
+          "test_path_sha256": "4dad1e75eec604f07c31011e388f06cdec52e4e40c1bd01c6578014e3c15c6d1",
+          "line": 732,
+          "function_ast_sha256": "9bace1262b9ac5cc18c1bf1ce200bcd6fe8471534f7edd71545fc6a992d56f10",
+          "decorators": [],
+          "assertions": [
+            "assert above.status is CheckStatus.UNKNOWN",
+            "assert \"BTCUSDT 20x above the cap 5x, open or flat not read\" in above.observed",
+            "assert f\"positions: {UNREAD}\" in above.detail",
+            "assert within.status is CheckStatus.PASS",
+            "assert within.observed.startswith(\"open or flat not read, within the cap: BTCUSDT 3x\")"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_configs",
+            "test_positions_that_were_not_read_are_never_judged_flat"
+          ],
+          "expected_real_oracle": "Designated primary call-phase assertion/DID NOT RAISE, with GREEN current exact selector baseline and no import/collection/setup error; historical exit1 alone is never fresh kill credit."
+        }
+      ],
+      "static_syntax": {
+        "parsed": true,
+        "execution": false,
+        "candidate_text_sha256": "5f8e2ba56a0eb33aa5fb467316b4c890d56f66c6b96bb0d7400ba5301829f770"
+      },
+      "historical_evidence": {
+        "log": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-b\\.cache\\p4-impl\\R13\\mutations.log",
+        "summary": "R13-M8 | positions that were not read are taken as flat | KILLED | exit 1 | failed: tests/unit/ctl/test_preflight_checks.py::test_positions_that_were_not_read_are_never_judged_flat",
+        "credit": "Historical receipt only, not reclassified or donated to H4."
+      },
+      "fresh_execution_credit": 0,
+      "actual_execution": false
+    },
+    {
+      "id": "H4-R13-R13-M9",
+      "origin": {
+        "task": "R13",
+        "id": "R13-M9",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\p4-impl\\R13\\mutations.json",
+        "sha256": "6e9e253ba1116bbbe6e5530364d1e6310351c85458f34f6884fa89abe8fefaa1",
+        "row_index": 10
+      },
+      "description": "a TradFi perpetual is classified as a crypto perpetual",
+      "requirement": "P4 PLAN.md:1432-1436 every task list; original R13 row R13-M9",
+      "path": "src/trader/sys/preflight/checks.py",
+      "base_sha256": "83dfd0ff76956bd2363502305660260c5413cd488e5ce94dd534aab54b17e78d",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": null,
+        "old": "        ContractType.TRADIFI_PERPETUAL: ContractFamily.TRADIFI_PERPETUAL,\n",
+        "new": "        ContractType.TRADIFI_PERPETUAL: ContractFamily.CRYPTO_PERPETUAL,\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/ctl/test_preflight_checks.py::test_the_family_comes_from_the_contract_type_of_the_listing",
+        "tests/unit/ctl/test_exchange_commands.py::test_the_family_cap_of_the_limit_set_binds_an_open_position"
+      ],
+      "primary_nodes": [
+        "tests/unit/ctl/test_preflight_checks.py::test_the_family_comes_from_the_contract_type_of_the_listing",
+        "tests/unit/ctl/test_exchange_commands.py::test_the_family_cap_of_the_limit_set_binds_an_open_position"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/ctl/test_preflight_checks.py::test_the_family_comes_from_the_contract_type_of_the_listing",
+        "tests/unit/ctl/test_exchange_commands.py::test_the_family_cap_of_the_limit_set_binds_an_open_position"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static application and named assertion oracle mapped only; actual source freeze/baseline/primary-cause review/native execution remain HOLD.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "original_row": {
+        "id": "R13-M9",
+        "edit": "a TradFi perpetual is classified as a crypto perpetual",
+        "path": "src/trader/sys/preflight/checks.py",
+        "old": "        ContractType.TRADIFI_PERPETUAL: ContractFamily.TRADIFI_PERPETUAL,\n",
+        "new": "        ContractType.TRADIFI_PERPETUAL: ContractFamily.CRYPTO_PERPETUAL,\n",
+        "tests": [
+          "tests/unit/ctl/test_preflight_checks.py::test_the_family_comes_from_the_contract_type_of_the_listing",
+          "tests/unit/ctl/test_exchange_commands.py::test_the_family_cap_of_the_limit_set_binds_an_open_position"
+        ]
+      },
+      "original_tests": [
+        "tests/unit/ctl/test_preflight_checks.py::test_the_family_comes_from_the_contract_type_of_the_listing",
+        "tests/unit/ctl/test_exchange_commands.py::test_the_family_cap_of_the_limit_set_binds_an_open_position"
+      ],
+      "application_mapping": "Exact original payload; current AST scope is named, never a broad file exemption.",
+      "static_anchor_matches": 1,
+      "whole_file_current_anchor_matches": 1,
+      "scope_AST": null,
+      "test_oracles": [
+        {
+          "selector": "tests/unit/ctl/test_preflight_checks.py::test_the_family_comes_from_the_contract_type_of_the_listing",
+          "original_selector": "tests/unit/ctl/test_preflight_checks.py::test_the_family_comes_from_the_contract_type_of_the_listing",
+          "parameter_id_normalization": null,
+          "test_path_sha256": "4dad1e75eec604f07c31011e388f06cdec52e4e40c1bd01c6578014e3c15c6d1",
+          "line": 681,
+          "function_ast_sha256": "ce89365978c94d87602af5532d9c79c529366d8c8f677bc49243542fd4dadd7a",
+          "decorators": [
+            "pytest.mark.parametrize(\n    (\"kind\", \"family\"),\n    [\n        (\"PERPETUAL\", ContractFamily.CRYPTO_PERPETUAL),\n        (\"TRADIFI_PERPETUAL\", ContractFamily.TRADIFI_PERPETUAL),\n        (\"CURRENT_QUARTER\", ContractFamily.QUARTERLY_DELIVERY),\n        (\"NEXT_QUARTER\", ContractFamily.QUARTERLY_DELIVERY),\n        (\"CURRENT_MONTH\", ContractFamily.UNKNOWN),\n        (\"PERPETUAL_DELIVERING\", ContractFamily.UNKNOWN),\n    ],\n)"
+          ],
+          "assertions": [
+            "assert result.status is CheckStatus.FAIL",
+            "assert \"BTCUSDT 8x (cap 7x)\" in result.observed",
+            "assert result.status is CheckStatus.UNKNOWN",
+            "assert \"BTCUSDT 8x, family not known (cap 7x to 50x)\" in result.observed"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_configs",
+            "_listing",
+            "test_the_family_comes_from_the_contract_type_of_the_listing"
+          ],
+          "expected_real_oracle": "Designated primary call-phase assertion/DID NOT RAISE, with GREEN current exact selector baseline and no import/collection/setup error; historical exit1 alone is never fresh kill credit."
+        },
+        {
+          "selector": "tests/unit/ctl/test_exchange_commands.py::test_the_family_cap_of_the_limit_set_binds_an_open_position",
+          "original_selector": "tests/unit/ctl/test_exchange_commands.py::test_the_family_cap_of_the_limit_set_binds_an_open_position",
+          "parameter_id_normalization": null,
+          "test_path_sha256": "98ab720765a63dab9090fc3116fb433dd827c1c5a59f60c8145407d0644df83f",
+          "line": 402,
+          "function_ast_sha256": "7b411b300e79dcdf7601c23108c0703af3bfc907d5217d980749789e7501a800",
+          "decorators": [],
+          "assertions": [
+            "assert _leverage_line(tradfi).startswith(\"[FAIL]\")",
+            "assert \"open above the cap: TSLAUSDT 4x (cap 3x)\" in _leverage_text(tradfi)",
+            "assert _leverage_line(crypto).startswith(\"[PASS]\")",
+            "assert \"open within the cap: TSLAUSDT 4x (cap 5x)\" in _leverage_text(crypto)"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_flat",
+            "_holding",
+            "_leverage_line",
+            "_leverage_text",
+            "_wiring",
+            "test_the_family_cap_of_the_limit_set_binds_an_open_position"
+          ],
+          "expected_real_oracle": "Designated primary call-phase assertion/DID NOT RAISE, with GREEN current exact selector baseline and no import/collection/setup error; historical exit1 alone is never fresh kill credit."
+        }
+      ],
+      "static_syntax": {
+        "parsed": true,
+        "execution": false,
+        "candidate_text_sha256": "4dc8e360ce80c4287f460f36ad55b0f03565588f59282346528ea50c0d5a4cca"
+      },
+      "historical_evidence": {
+        "log": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-b\\.cache\\p4-impl\\R13\\mutations.log",
+        "summary": "R13-M9 | a TradFi perpetual is classified as a crypto perpetual | KILLED | exit 1 | failed: tests/unit/ctl/test_preflight_checks.py::test_the_family_comes_from_the_contract_type_of_the_listing[TRADIFI_PERPETUAL-TRADIFI_PERPETUAL]; failed: tests/unit/ctl/test_exchange_commands.py::test_the_family_cap_of_the_limit_set_binds_an_open_position",
+        "credit": "Historical receipt only, not reclassified or donated to H4."
+      },
+      "fresh_execution_credit": 0,
+      "actual_execution": false
+    },
+    {
+      "id": "H4-R13-R13-M10",
+      "origin": {
+        "task": "R13",
+        "id": "R13-M10",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\p4-impl\\R13\\mutations.json",
+        "sha256": "6e9e253ba1116bbbe6e5530364d1e6310351c85458f34f6884fa89abe8fefaa1",
+        "row_index": 11
+      },
+      "description": "an open position exactly at its cap fails",
+      "requirement": "P4 PLAN.md:1432-1436 every task list; original R13 row R13-M10",
+      "path": "src/trader/sys/preflight/checks.py",
+      "base_sha256": "83dfd0ff76956bd2363502305660260c5413cd488e5ce94dd534aab54b17e78d",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_leverage_seen",
+        "old": "            if config.leverage <= low:\n",
+        "new": "            if config.leverage < low:\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_at_its_cap_passes_and_one_above_fails",
+        "tests/unit/ctl/test_exchange_commands.py::test_without_the_flag_the_caps_come_from_the_limit_set"
+      ],
+      "primary_nodes": [
+        "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_at_its_cap_passes_and_one_above_fails",
+        "tests/unit/ctl/test_exchange_commands.py::test_without_the_flag_the_caps_come_from_the_limit_set"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_at_its_cap_passes_and_one_above_fails",
+        "tests/unit/ctl/test_exchange_commands.py::test_without_the_flag_the_caps_come_from_the_limit_set"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static application and named assertion oracle mapped only; actual source freeze/baseline/primary-cause review/native execution remain HOLD.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "original_row": {
+        "id": "R13-M10",
+        "edit": "an open position exactly at its cap fails",
+        "path": "src/trader/sys/preflight/checks.py",
+        "old": "            if config.leverage <= low:\n",
+        "new": "            if config.leverage < low:\n",
+        "tests": [
+          "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_at_its_cap_passes_and_one_above_fails",
+          "tests/unit/ctl/test_exchange_commands.py::test_without_the_flag_the_caps_come_from_the_limit_set"
+        ]
+      },
+      "original_tests": [
+        "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_at_its_cap_passes_and_one_above_fails",
+        "tests/unit/ctl/test_exchange_commands.py::test_without_the_flag_the_caps_come_from_the_limit_set"
+      ],
+      "application_mapping": "Exact original payload; current AST scope is named, never a broad file exemption.",
+      "static_anchor_matches": 1,
+      "whole_file_current_anchor_matches": 1,
+      "scope_AST": {
+        "line": 764,
+        "end_line": 792,
+        "sha256": "ef8ff5901d8b048d026f1a65a7f2493892ea0ec6a5895bcc54f1594a3f3a98a1"
+      },
+      "test_oracles": [
+        {
+          "selector": "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_at_its_cap_passes_and_one_above_fails",
+          "original_selector": "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_at_its_cap_passes_and_one_above_fails",
+          "parameter_id_normalization": null,
+          "test_path_sha256": "4dad1e75eec604f07c31011e388f06cdec52e4e40c1bd01c6578014e3c15c6d1",
+          "line": 563,
+          "function_ast_sha256": "4853b8038d8f789be205ec6cbad0c4d7e51dbf8edaade9027fdd0338916a9171",
+          "decorators": [],
+          "assertions": [
+            "assert at_cap.status is CheckStatus.PASS",
+            "assert \"open within the cap: BTCUSDT 5x (cap 5x)\" in at_cap.observed",
+            "assert over.status is CheckStatus.FAIL",
+            "assert over.observed.startswith(\"open above the cap: BTCUSDT 6x (cap 5x)\")",
+            "assert \"CRYPTO_PERPETUAL 5x\" in over.required",
+            "assert \"the limit set (test)\" in over.required",
+            "assert over.required.endswith(\"; the family from the listing's contractType alone\")"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_held",
+            "_leverages",
+            "_listing",
+            "test_an_open_position_at_its_cap_passes_and_one_above_fails"
+          ],
+          "expected_real_oracle": "Designated primary call-phase assertion/DID NOT RAISE, with GREEN current exact selector baseline and no import/collection/setup error; historical exit1 alone is never fresh kill credit."
+        },
+        {
+          "selector": "tests/unit/ctl/test_exchange_commands.py::test_without_the_flag_the_caps_come_from_the_limit_set",
+          "original_selector": "tests/unit/ctl/test_exchange_commands.py::test_without_the_flag_the_caps_come_from_the_limit_set",
+          "parameter_id_normalization": null,
+          "test_path_sha256": "98ab720765a63dab9090fc3116fb433dd827c1c5a59f60c8145407d0644df83f",
+          "line": 387,
+          "function_ast_sha256": "2046ae46dc159e0332bd31af9923ca7c43dab13bfe01cb1c78258e5fe06a24f4",
+          "decorators": [],
+          "assertions": [
+            "assert over.code == EXIT_CHECK_FAILED",
+            "assert _leverage_line(over).startswith(\"[FAIL]\")",
+            "assert \"open above the cap: BTCUSDT 6x (cap 5x)\" in text",
+            "assert f\"({exchange.LIMIT_SET_SOURCE}): CRYPTO_PERPETUAL 5x\" in text",
+            "assert \"Binance app\" not in text",
+            "assert \"Lower the leverage\" not in over.stdout",
+            "assert _leverage_line(at_cap).startswith(\"[PASS]\")",
+            "assert \"open within the cap: BTCUSDT 5x (cap 5x)\" in _leverage_text(at_cap)"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_flat",
+            "_holding",
+            "_leverage_line",
+            "_leverage_text",
+            "_wiring",
+            "test_without_the_flag_the_caps_come_from_the_limit_set"
+          ],
+          "expected_real_oracle": "Designated primary call-phase assertion/DID NOT RAISE, with GREEN current exact selector baseline and no import/collection/setup error; historical exit1 alone is never fresh kill credit."
+        }
+      ],
+      "static_syntax": {
+        "parsed": true,
+        "execution": false,
+        "candidate_text_sha256": "e923230111f6f93c2f4e938106906902e714a29e26522381dcaeea19255a0d31"
+      },
+      "historical_evidence": {
+        "log": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-b\\.cache\\p4-impl\\R13\\mutations.log",
+        "summary": "R13-M10 | an open position exactly at its cap fails | KILLED | exit 1 | failed: tests/unit/ctl/test_preflight_checks.py::test_an_open_position_at_its_cap_passes_and_one_above_fails; failed: tests/unit/ctl/test_exchange_commands.py::test_without_the_flag_the_caps_come_from_the_limit_set",
+        "credit": "Historical receipt only, not reclassified or donated to H4."
+      },
+      "fresh_execution_credit": 0,
+      "actual_execution": false
+    },
+    {
+      "id": "H4-R13-R13-M11",
+      "origin": {
+        "task": "R13",
+        "id": "R13-M11",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\p4-impl\\R13\\mutations.json",
+        "sha256": "6e9e253ba1116bbbe6e5530364d1e6310351c85458f34f6884fa89abe8fefaa1",
+        "row_index": 12
+      },
+      "description": "a symbol above the cap whose positions were not read is a FAIL instead of UNKNOWN",
+      "requirement": "P4 PLAN.md:1432-1436 every task list; original R13 row R13-M11",
+      "path": "src/trader/sys/preflight/checks.py",
+      "base_sha256": "83dfd0ff76956bd2363502305660260c5413cd488e5ce94dd534aab54b17e78d",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_leverage_seen",
+        "old": "            elif config.leverage > high and is_open:\n",
+        "new": "            elif config.leverage > high and is_open is not False:\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/ctl/test_preflight_checks.py::test_positions_that_were_not_read_are_never_judged_flat"
+      ],
+      "primary_nodes": [
+        "tests/unit/ctl/test_preflight_checks.py::test_positions_that_were_not_read_are_never_judged_flat"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/ctl/test_preflight_checks.py::test_positions_that_were_not_read_are_never_judged_flat"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static application and named assertion oracle mapped only; actual source freeze/baseline/primary-cause review/native execution remain HOLD.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "original_row": {
+        "id": "R13-M11",
+        "edit": "a symbol above the cap whose positions were not read is a FAIL instead of UNKNOWN",
+        "path": "src/trader/sys/preflight/checks.py",
+        "old": "            elif config.leverage > high and is_open:\n",
+        "new": "            elif config.leverage > high and is_open is not False:\n",
+        "tests": [
+          "tests/unit/ctl/test_preflight_checks.py::test_positions_that_were_not_read_are_never_judged_flat"
+        ]
+      },
+      "original_tests": [
+        "tests/unit/ctl/test_preflight_checks.py::test_positions_that_were_not_read_are_never_judged_flat"
+      ],
+      "application_mapping": "Exact original payload; current AST scope is named, never a broad file exemption.",
+      "static_anchor_matches": 1,
+      "whole_file_current_anchor_matches": 1,
+      "scope_AST": {
+        "line": 764,
+        "end_line": 792,
+        "sha256": "ef8ff5901d8b048d026f1a65a7f2493892ea0ec6a5895bcc54f1594a3f3a98a1"
+      },
+      "test_oracles": [
+        {
+          "selector": "tests/unit/ctl/test_preflight_checks.py::test_positions_that_were_not_read_are_never_judged_flat",
+          "original_selector": "tests/unit/ctl/test_preflight_checks.py::test_positions_that_were_not_read_are_never_judged_flat",
+          "parameter_id_normalization": null,
+          "test_path_sha256": "4dad1e75eec604f07c31011e388f06cdec52e4e40c1bd01c6578014e3c15c6d1",
+          "line": 732,
+          "function_ast_sha256": "9bace1262b9ac5cc18c1bf1ce200bcd6fe8471534f7edd71545fc6a992d56f10",
+          "decorators": [],
+          "assertions": [
+            "assert above.status is CheckStatus.UNKNOWN",
+            "assert \"BTCUSDT 20x above the cap 5x, open or flat not read\" in above.observed",
+            "assert f\"positions: {UNREAD}\" in above.detail",
+            "assert within.status is CheckStatus.PASS",
+            "assert within.observed.startswith(\"open or flat not read, within the cap: BTCUSDT 3x\")"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_configs",
+            "test_positions_that_were_not_read_are_never_judged_flat"
+          ],
+          "expected_real_oracle": "Designated primary call-phase assertion/DID NOT RAISE, with GREEN current exact selector baseline and no import/collection/setup error; historical exit1 alone is never fresh kill credit."
+        }
+      ],
+      "static_syntax": {
+        "parsed": true,
+        "execution": false,
+        "candidate_text_sha256": "41d778f5a130d79b38fd9108a25d61ebb44403b1dcba7c68c6d5ca1d78ceb1b0"
+      },
+      "historical_evidence": {
+        "log": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-b\\.cache\\p4-impl\\R13\\mutations.log",
+        "summary": "R13-M11 | a symbol above the cap whose positions were not read is a FAIL instead of UNKNOWN | KILLED | exit 1 | failed: tests/unit/ctl/test_preflight_checks.py::test_positions_that_were_not_read_are_never_judged_flat",
+        "credit": "Historical receipt only, not reclassified or donated to H4."
+      },
+      "fresh_execution_credit": 0,
+      "actual_execution": false
+    },
+    {
+      "id": "H4-R13-R13-M12",
+      "origin": {
+        "task": "R13",
+        "id": "R13-M12",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\p4-impl\\R13\\mutations.json",
+        "sha256": "6e9e253ba1116bbbe6e5530364d1e6310351c85458f34f6884fa89abe8fefaa1",
+        "row_index": 13
+      },
+      "description": "a flat symbol judged: a position row with no quantity makes its symbol open",
+      "requirement": "P4 PLAN.md:1432-1436 every task list; original R13 row R13-M12",
+      "path": "src/trader/sys/preflight/checks.py",
+      "base_sha256": "83dfd0ff76956bd2363502305660260c5413cd488e5ce94dd534aab54b17e78d",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_leverage_seen",
+        "old": "    opened = None if facts.positions is None else {p.symbol for p in facts.positions if p.is_open}\n",
+        "new": "    opened = None if facts.positions is None else {p.symbol for p in facts.positions}\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/ctl/test_preflight_checks.py::test_a_position_row_with_no_quantity_is_flat_for_the_leverage_cap",
+        "tests/unit/ctl/test_exchange_commands.py::test_a_position_row_with_no_quantity_never_fails_the_command"
+      ],
+      "primary_nodes": [
+        "tests/unit/ctl/test_preflight_checks.py::test_a_position_row_with_no_quantity_is_flat_for_the_leverage_cap",
+        "tests/unit/ctl/test_exchange_commands.py::test_a_position_row_with_no_quantity_never_fails_the_command"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/ctl/test_preflight_checks.py::test_a_position_row_with_no_quantity_is_flat_for_the_leverage_cap",
+        "tests/unit/ctl/test_exchange_commands.py::test_a_position_row_with_no_quantity_never_fails_the_command"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static application and named assertion oracle mapped only; actual source freeze/baseline/primary-cause review/native execution remain HOLD.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "original_row": {
+        "id": "R13-M12",
+        "edit": "a flat symbol judged: a position row with no quantity makes its symbol open",
+        "path": "src/trader/sys/preflight/checks.py",
+        "old": "    opened = None if facts.positions is None else {p.symbol for p in facts.positions if p.is_open}\n",
+        "new": "    opened = None if facts.positions is None else {p.symbol for p in facts.positions}\n",
+        "tests": [
+          "tests/unit/ctl/test_preflight_checks.py::test_a_position_row_with_no_quantity_is_flat_for_the_leverage_cap",
+          "tests/unit/ctl/test_exchange_commands.py::test_a_position_row_with_no_quantity_never_fails_the_command"
+        ]
+      },
+      "original_tests": [
+        "tests/unit/ctl/test_preflight_checks.py::test_a_position_row_with_no_quantity_is_flat_for_the_leverage_cap",
+        "tests/unit/ctl/test_exchange_commands.py::test_a_position_row_with_no_quantity_never_fails_the_command"
+      ],
+      "application_mapping": "Exact original payload; current AST scope is named, never a broad file exemption.",
+      "static_anchor_matches": 1,
+      "whole_file_current_anchor_matches": 1,
+      "scope_AST": {
+        "line": 764,
+        "end_line": 792,
+        "sha256": "ef8ff5901d8b048d026f1a65a7f2493892ea0ec6a5895bcc54f1594a3f3a98a1"
+      },
+      "test_oracles": [
+        {
+          "selector": "tests/unit/ctl/test_preflight_checks.py::test_a_position_row_with_no_quantity_is_flat_for_the_leverage_cap",
+          "original_selector": "tests/unit/ctl/test_preflight_checks.py::test_a_position_row_with_no_quantity_is_flat_for_the_leverage_cap",
+          "parameter_id_normalization": null,
+          "test_path_sha256": "4dad1e75eec604f07c31011e388f06cdec52e4e40c1bd01c6578014e3c15c6d1",
+          "line": 592,
+          "function_ast_sha256": "02db220a86f135995d461abe236b358c517c6fadf3516953c9a8131a47abc8b6",
+          "decorators": [],
+          "assertions": [
+            "assert flat.status is CheckStatus.PASS",
+            "assert flat.observed == \"no open position; flat (information): BTCUSDT 125x, ETHUSDT 3x\"",
+            "assert held.status is CheckStatus.FAIL",
+            "assert held.observed == (\n        \"open above the cap: BTCUSDT 125x (cap 5x); flat (information): ETHUSDT 3x\"\n    )"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_leverages",
+            "_listing",
+            "test_a_position_row_with_no_quantity_is_flat_for_the_leverage_cap"
+          ],
+          "expected_real_oracle": "Designated primary call-phase assertion/DID NOT RAISE, with GREEN current exact selector baseline and no import/collection/setup error; historical exit1 alone is never fresh kill credit."
+        },
+        {
+          "selector": "tests/unit/ctl/test_exchange_commands.py::test_a_position_row_with_no_quantity_never_fails_the_command",
+          "original_selector": "tests/unit/ctl/test_exchange_commands.py::test_a_position_row_with_no_quantity_never_fails_the_command",
+          "parameter_id_normalization": null,
+          "test_path_sha256": "98ab720765a63dab9090fc3116fb433dd827c1c5a59f60c8145407d0644df83f",
+          "line": 427,
+          "function_ast_sha256": "996fe431523b08af8b1b84d4ba1364091100e6fae2e5ff480c8a55f9f4b668f3",
+          "decorators": [],
+          "assertions": [
+            "assert result.code == EXIT_OK, result.stdout",
+            "assert _leverage_line(result).startswith(\"[PASS]\")",
+            "assert \"no open position; flat (information): BTCUSDT 125x\" in _leverage_text(result)"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_flat",
+            "_holding",
+            "_leverage_line",
+            "_leverage_text",
+            "_wiring",
+            "test_a_position_row_with_no_quantity_never_fails_the_command"
+          ],
+          "expected_real_oracle": "Designated primary call-phase assertion/DID NOT RAISE, with GREEN current exact selector baseline and no import/collection/setup error; historical exit1 alone is never fresh kill credit."
+        }
+      ],
+      "static_syntax": {
+        "parsed": true,
+        "execution": false,
+        "candidate_text_sha256": "7f2ce30790a6d50bffe376bd53423dd6a827ad53460dffdc9a85a7a884976ed6"
+      },
+      "historical_evidence": {
+        "log": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-b\\.cache\\p4-impl\\R13\\mutations.log",
+        "summary": "R13-M12 | a flat symbol judged: a position row with no quantity makes its symbol open | KILLED | exit 1 | failed: tests/unit/ctl/test_preflight_checks.py::test_a_position_row_with_no_quantity_is_flat_for_the_leverage_cap; failed: tests/unit/ctl/test_exchange_commands.py::test_a_position_row_with_no_quantity_never_fails_the_command",
+        "credit": "Historical receipt only, not reclassified or donated to H4."
+      },
+      "fresh_execution_credit": 0,
+      "actual_execution": false
+    },
+    {
+      "id": "H4-R13-R13-M13",
+      "origin": {
+        "task": "R13",
+        "id": "R13-M13",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\p4-impl\\R13\\mutations.json",
+        "sha256": "6e9e253ba1116bbbe6e5530364d1e6310351c85458f34f6884fa89abe8fefaa1",
+        "row_index": 14
+      },
+      "description": "an unjudged open position hides one above its cap (UNKNOWN outranks FAIL)",
+      "requirement": "P4 PLAN.md:1432-1436 every task list; original R13 row R13-M13",
+      "path": "src/trader/sys/preflight/checks.py",
+      "base_sha256": "83dfd0ff76956bd2363502305660260c5413cd488e5ce94dd534aab54b17e78d",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "check_leverage_cap",
+        "old": "    if seen.above:\n",
+        "new": "    if seen.above and not seen.unjudged:\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_above_its_cap_fails_even_when_another_open_one_is_unjudged"
+      ],
+      "primary_nodes": [
+        "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_above_its_cap_fails_even_when_another_open_one_is_unjudged"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_above_its_cap_fails_even_when_another_open_one_is_unjudged"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static application and named assertion oracle mapped only; actual source freeze/baseline/primary-cause review/native execution remain HOLD.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "original_row": {
+        "id": "R13-M13",
+        "edit": "an unjudged open position hides one above its cap (UNKNOWN outranks FAIL)",
+        "path": "src/trader/sys/preflight/checks.py",
+        "old": "    if seen.above:\n",
+        "new": "    if seen.above and not seen.unjudged:\n",
+        "tests": [
+          "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_above_its_cap_fails_even_when_another_open_one_is_unjudged"
+        ]
+      },
+      "original_tests": [
+        "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_above_its_cap_fails_even_when_another_open_one_is_unjudged"
+      ],
+      "application_mapping": "Exact original payload; current AST scope is named, never a broad file exemption.",
+      "static_anchor_matches": 1,
+      "whole_file_current_anchor_matches": 1,
+      "scope_AST": {
+        "line": 809,
+        "end_line": 868,
+        "sha256": "c219bcfed5f78feffa7902269592bda96959c5b6fd71429896966feb11fb0c05"
+      },
+      "test_oracles": [
+        {
+          "selector": "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_above_its_cap_fails_even_when_another_open_one_is_unjudged",
+          "original_selector": "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_above_its_cap_fails_even_when_another_open_one_is_unjudged",
+          "parameter_id_normalization": null,
+          "test_path_sha256": "4dad1e75eec604f07c31011e388f06cdec52e4e40c1bd01c6578014e3c15c6d1",
+          "line": 617,
+          "function_ast_sha256": "656b08887b380d5f0e87e38306486d0028c48b7d75b33f26c3968db0b8dc9d72",
+          "decorators": [],
+          "assertions": [
+            "assert result.status is CheckStatus.FAIL",
+            "assert result.observed == \"open above the cap: BTCUSDT 6x (cap 5x)\"",
+            "assert result.detail == checks._LEVERAGE_ABOVE_NOTE"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_leverages",
+            "_listing",
+            "test_an_open_position_above_its_cap_fails_even_when_another_open_one_is_unjudged"
+          ],
+          "expected_real_oracle": "Designated primary call-phase assertion/DID NOT RAISE, with GREEN current exact selector baseline and no import/collection/setup error; historical exit1 alone is never fresh kill credit."
+        }
+      ],
+      "static_syntax": {
+        "parsed": true,
+        "execution": false,
+        "candidate_text_sha256": "f36ef2cd007d08c6cb1f26657c89cdad062e7c33fe0d1c4a013928849c124ccf"
+      },
+      "historical_evidence": {
+        "log": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-b\\.cache\\p4-impl\\R13\\mutations.log",
+        "summary": "R13-M13 | an unjudged open position hides one above its cap (UNKNOWN outranks FAIL) | KILLED | exit 1 | failed: tests/unit/ctl/test_preflight_checks.py::test_an_open_position_above_its_cap_fails_even_when_another_open_one_is_unjudged",
+        "credit": "Historical receipt only, not reclassified or donated to H4."
+      },
+      "fresh_execution_credit": 0,
+      "actual_execution": false
+    },
+    {
+      "id": "H4-R13-R13-M14",
+      "origin": {
+        "task": "R13",
+        "id": "R13-M14",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\p4-impl\\R13\\mutations.json",
+        "sha256": "6e9e253ba1116bbbe6e5530364d1e6310351c85458f34f6884fa89abe8fefaa1",
+        "row_index": 15
+      },
+      "description": "an open position of unknown family exactly at the global cap fails",
+      "requirement": "P4 PLAN.md:1432-1436 every task list; original R13 row R13-M14",
+      "path": "src/trader/sys/preflight/checks.py",
+      "base_sha256": "83dfd0ff76956bd2363502305660260c5413cd488e5ce94dd534aab54b17e78d",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "_leverage_seen",
+        "old": "            elif config.leverage > high and is_open:\n",
+        "new": "            elif config.leverage >= high and is_open:\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_of_an_unknown_family_is_judged_only_when_every_family_agrees"
+      ],
+      "primary_nodes": [
+        "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_of_an_unknown_family_is_judged_only_when_every_family_agrees"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_of_an_unknown_family_is_judged_only_when_every_family_agrees"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static application and named assertion oracle mapped only; actual source freeze/baseline/primary-cause review/native execution remain HOLD.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "original_row": {
+        "id": "R13-M14",
+        "edit": "an open position of unknown family exactly at the global cap fails",
+        "path": "src/trader/sys/preflight/checks.py",
+        "old": "            elif config.leverage > high and is_open:\n",
+        "new": "            elif config.leverage >= high and is_open:\n",
+        "tests": [
+          "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_of_an_unknown_family_is_judged_only_when_every_family_agrees"
+        ]
+      },
+      "original_tests": [
+        "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_of_an_unknown_family_is_judged_only_when_every_family_agrees"
+      ],
+      "application_mapping": "Exact original payload; current AST scope is named, never a broad file exemption.",
+      "static_anchor_matches": 1,
+      "whole_file_current_anchor_matches": 1,
+      "scope_AST": {
+        "line": 764,
+        "end_line": 792,
+        "sha256": "ef8ff5901d8b048d026f1a65a7f2493892ea0ec6a5895bcc54f1594a3f3a98a1"
+      },
+      "test_oracles": [
+        {
+          "selector": "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_of_an_unknown_family_is_judged_only_when_every_family_agrees",
+          "original_selector": "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_of_an_unknown_family_is_judged_only_when_every_family_agrees",
+          "parameter_id_normalization": null,
+          "test_path_sha256": "4dad1e75eec604f07c31011e388f06cdec52e4e40c1bd01c6578014e3c15c6d1",
+          "line": 705,
+          "function_ast_sha256": "1b0f4f0c341d24f24e137b69a02651a1f93ad628a1bb0f323d6d61ed54585c84",
+          "decorators": [],
+          "assertions": [
+            "assert judged(3, unlisted).status is CheckStatus.PASS",
+            "assert judged(6, unlisted).status is CheckStatus.FAIL",
+            "assert between.status is CheckStatus.UNKNOWN",
+            "assert \"ETHUSDT 4x, family not known (cap 3x to 5x)\" in between.observed",
+            "assert at_global.status is CheckStatus.UNKNOWN",
+            "assert \"ETHUSDT 5x, family not known (cap 3x to 5x)\" in at_global.observed",
+            "assert unread.status is CheckStatus.UNKNOWN",
+            "assert f\"exchange_info: {UNREAD}\" in unread.detail"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_configs",
+            "_listing",
+            "test_an_open_position_of_an_unknown_family_is_judged_only_when_every_family_agrees"
+          ],
+          "expected_real_oracle": "Designated primary call-phase assertion/DID NOT RAISE, with GREEN current exact selector baseline and no import/collection/setup error; historical exit1 alone is never fresh kill credit."
+        }
+      ],
+      "static_syntax": {
+        "parsed": true,
+        "execution": false,
+        "candidate_text_sha256": "ca41016b2bfb149b5dece52d8368a04cf023f6fdbeff2c4e0eab33d6be424b9b"
+      },
+      "historical_evidence": {
+        "log": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-b\\.cache\\p4-impl\\R13\\mutations.log",
+        "summary": "R13-M14 | an open position of unknown family exactly at the global cap fails | KILLED | exit 1 | failed: tests/unit/ctl/test_preflight_checks.py::test_an_open_position_of_an_unknown_family_is_judged_only_when_every_family_agrees",
+        "credit": "Historical receipt only, not reclassified or donated to H4."
+      },
+      "fresh_execution_credit": 0,
+      "actual_execution": false
+    },
+    {
+      "id": "H4-R13-R13-M15",
+      "origin": {
+        "task": "R13",
+        "id": "R13-M15",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\p4-impl\\R13\\mutations.json",
+        "sha256": "6e9e253ba1116bbbe6e5530364d1e6310351c85458f34f6884fa89abe8fefaa1",
+        "row_index": 16
+      },
+      "description": "the printed family cap is the raw family key, not the cap in force",
+      "requirement": "P4 PLAN.md:1432-1436 every task list; original R13 row R13-M15",
+      "path": "src/trader/sys/preflight/checks.py",
+      "base_sha256": "83dfd0ff76956bd2363502305660260c5413cd488e5ce94dd534aab54b17e78d",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "LeverageCaps.text",
+        "old": "            f\"{family.value} {self.bounds(family)[0]}x\" for family in self.family_caps\n",
+        "new": "            f\"{family.value} {self.family_caps[family]}x\" for family in self.family_caps\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/ctl/test_preflight_checks.py::test_the_printed_caps_are_the_caps_in_force",
+        "tests/unit/ctl/test_exchange_commands.py::test_his_leverage_ceiling_bounds_every_cap_and_never_raises_one"
+      ],
+      "primary_nodes": [
+        "tests/unit/ctl/test_preflight_checks.py::test_the_printed_caps_are_the_caps_in_force",
+        "tests/unit/ctl/test_exchange_commands.py::test_his_leverage_ceiling_bounds_every_cap_and_never_raises_one"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/ctl/test_preflight_checks.py::test_the_printed_caps_are_the_caps_in_force",
+        "tests/unit/ctl/test_exchange_commands.py::test_his_leverage_ceiling_bounds_every_cap_and_never_raises_one"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static application and named assertion oracle mapped only; actual source freeze/baseline/primary-cause review/native execution remain HOLD.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "original_row": {
+        "id": "R13-M15",
+        "edit": "the printed family cap is the raw family key, not the cap in force",
+        "path": "src/trader/sys/preflight/checks.py",
+        "old": "            f\"{family.value} {self.bounds(family)[0]}x\" for family in self.family_caps\n",
+        "new": "            f\"{family.value} {self.family_caps[family]}x\" for family in self.family_caps\n",
+        "tests": [
+          "tests/unit/ctl/test_preflight_checks.py::test_the_printed_caps_are_the_caps_in_force",
+          "tests/unit/ctl/test_exchange_commands.py::test_his_leverage_ceiling_bounds_every_cap_and_never_raises_one"
+        ]
+      },
+      "original_tests": [
+        "tests/unit/ctl/test_preflight_checks.py::test_the_printed_caps_are_the_caps_in_force",
+        "tests/unit/ctl/test_exchange_commands.py::test_his_leverage_ceiling_bounds_every_cap_and_never_raises_one"
+      ],
+      "application_mapping": "Exact original payload; current AST scope is named, never a broad file exemption.",
+      "static_anchor_matches": 1,
+      "whole_file_current_anchor_matches": 1,
+      "scope_AST": {
+        "line": 699,
+        "end_line": 706,
+        "sha256": "53228cf1b663394840fd54bb9c7045b65046af3f5c84e0ea85afb9d8e48c129d"
+      },
+      "test_oracles": [
+        {
+          "selector": "tests/unit/ctl/test_preflight_checks.py::test_the_printed_caps_are_the_caps_in_force",
+          "original_selector": "tests/unit/ctl/test_preflight_checks.py::test_the_printed_caps_are_the_caps_in_force",
+          "parameter_id_normalization": null,
+          "test_path_sha256": "4dad1e75eec604f07c31011e388f06cdec52e4e40c1bd01c6578014e3c15c6d1",
+          "line": 659,
+          "function_ast_sha256": "2eb2144c752d7e517de2901cd940f029e70b25d7e13dfde5022640d220bedac8",
+          "decorators": [],
+          "assertions": [
+            "assert caps.text() == \"CRYPTO_PERPETUAL 5x, TRADIFI_PERPETUAL 3x (global 5x)\"",
+            "assert checks.LeverageCaps.flag(7).text() == \"7x\""
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "test_the_printed_caps_are_the_caps_in_force"
+          ],
+          "expected_real_oracle": "Designated primary call-phase assertion/DID NOT RAISE, with GREEN current exact selector baseline and no import/collection/setup error; historical exit1 alone is never fresh kill credit."
+        },
+        {
+          "selector": "tests/unit/ctl/test_exchange_commands.py::test_his_leverage_ceiling_bounds_every_cap_and_never_raises_one",
+          "original_selector": "tests/unit/ctl/test_exchange_commands.py::test_his_leverage_ceiling_bounds_every_cap_and_never_raises_one",
+          "parameter_id_normalization": null,
+          "test_path_sha256": "98ab720765a63dab9090fc3116fb433dd827c1c5a59f60c8145407d0644df83f",
+          "line": 502,
+          "function_ast_sha256": "7429a965b53225e0c88da69c62e63f094b8aadd29e0cc4ae274e5c8475740784",
+          "decorators": [],
+          "assertions": [
+            "assert loose.global_cap == exchange.OFFLINE_CEILING_LEVERAGE == 50",
+            "assert loose.bounds(ContractFamily.CRYPTO_PERPETUAL) == (50, 50)",
+            "assert loose.bounds(ContractFamily.TRADIFI_PERPETUAL) == (3, 3)",
+            "assert \"CRYPTO_PERPETUAL 50x\" in loose.text()",
+            "assert \"80x\" not in loose.text()"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "test_his_leverage_ceiling_bounds_every_cap_and_never_raises_one"
+          ],
+          "expected_real_oracle": "Designated primary call-phase assertion/DID NOT RAISE, with GREEN current exact selector baseline and no import/collection/setup error; historical exit1 alone is never fresh kill credit."
+        }
+      ],
+      "static_syntax": {
+        "parsed": true,
+        "execution": false,
+        "candidate_text_sha256": "2a0169c84b7660f4b929e2039402be7419a3646a8bf0fc6bc31285280f233211"
+      },
+      "historical_evidence": {
+        "log": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-b\\.cache\\p4-impl\\R13\\mutations.log",
+        "summary": "R13-M15 | the printed family cap is the raw family key, not the cap in force | KILLED | exit 1 | failed: tests/unit/ctl/test_preflight_checks.py::test_the_printed_caps_are_the_caps_in_force; failed: tests/unit/ctl/test_exchange_commands.py::test_his_leverage_ceiling_bounds_every_cap_and_never_raises_one",
+        "credit": "Historical receipt only, not reclassified or donated to H4."
+      },
+      "fresh_execution_credit": 0,
+      "actual_execution": false
+    },
+    {
+      "id": "H4-R13-R13-M16",
+      "origin": {
+        "task": "R13",
+        "id": "R13-M16",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\p4-impl\\R13\\mutations.json",
+        "sha256": "6e9e253ba1116bbbe6e5530364d1e6310351c85458f34f6884fa89abe8fefaa1",
+        "row_index": 17
+      },
+      "description": "the mirrored LEVERAGE ceiling ignored (the offline copy used instead)",
+      "requirement": "P4 PLAN.md:1432-1436 every task list; original R13 row R13-M16",
+      "path": "src/trader/admin/ctl/exchange.py",
+      "base_sha256": "0b3b08774531f9a33111c7cdce338ff54aa7ec2142e6012dee0a80f7beeb02ec",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "mirrored_leverage_caps",
+        "old": "    return _leverage_caps(config, int(leverage), MIRROR_SOURCE.format(version=view.version))\n",
+        "new": "    return _leverage_caps(config, OFFLINE_CEILING_LEVERAGE, MIRROR_SOURCE.format(version=view.version))\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/ctl/test_exchange_commands.py::test_his_mirrored_leverage_ceiling_bounds_the_caps_and_never_raises_one",
+        "tests/unit/ctl/test_exchange_commands.py::test_the_report_judges_an_open_position_against_his_mirrored_ceiling"
+      ],
+      "primary_nodes": [
+        "tests/unit/ctl/test_exchange_commands.py::test_his_mirrored_leverage_ceiling_bounds_the_caps_and_never_raises_one",
+        "tests/unit/ctl/test_exchange_commands.py::test_the_report_judges_an_open_position_against_his_mirrored_ceiling"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/ctl/test_exchange_commands.py::test_his_mirrored_leverage_ceiling_bounds_the_caps_and_never_raises_one",
+        "tests/unit/ctl/test_exchange_commands.py::test_the_report_judges_an_open_position_against_his_mirrored_ceiling"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static application and named assertion oracle mapped only; actual source freeze/baseline/primary-cause review/native execution remain HOLD.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "original_row": {
+        "id": "R13-M16",
+        "edit": "the mirrored LEVERAGE ceiling ignored (the offline copy used instead)",
+        "path": "src/trader/admin/ctl/exchange.py",
+        "old": "    return _leverage_caps(config, int(leverage), MIRROR_SOURCE.format(version=view.version))\n",
+        "new": "    return _leverage_caps(config, OFFLINE_CEILING_LEVERAGE, MIRROR_SOURCE.format(version=view.version))\n",
+        "tests": [
+          "tests/unit/ctl/test_exchange_commands.py::test_his_mirrored_leverage_ceiling_bounds_the_caps_and_never_raises_one",
+          "tests/unit/ctl/test_exchange_commands.py::test_the_report_judges_an_open_position_against_his_mirrored_ceiling"
+        ]
+      },
+      "original_tests": [
+        "tests/unit/ctl/test_exchange_commands.py::test_his_mirrored_leverage_ceiling_bounds_the_caps_and_never_raises_one",
+        "tests/unit/ctl/test_exchange_commands.py::test_the_report_judges_an_open_position_against_his_mirrored_ceiling"
+      ],
+      "application_mapping": "Exact original payload; current AST scope is named, never a broad file exemption.",
+      "static_anchor_matches": 1,
+      "whole_file_current_anchor_matches": 1,
+      "scope_AST": {
+        "line": 276,
+        "end_line": 307,
+        "sha256": "c8983252bccf6323d46d76a93b1390b9c65325ff958911e10b1a5b454efe925f"
+      },
+      "test_oracles": [
+        {
+          "selector": "tests/unit/ctl/test_exchange_commands.py::test_his_mirrored_leverage_ceiling_bounds_the_caps_and_never_raises_one",
+          "original_selector": "tests/unit/ctl/test_exchange_commands.py::test_his_mirrored_leverage_ceiling_bounds_the_caps_and_never_raises_one",
+          "parameter_id_normalization": null,
+          "test_path_sha256": "98ab720765a63dab9090fc3116fb433dd827c1c5a59f60c8145407d0644df83f",
+          "line": 555,
+          "function_ast_sha256": "4fbb9ef821c10d181c329b31fb3055234a19f735d1adaf5f82bbaf14078c7867",
+          "decorators": [],
+          "assertions": [
+            "assert tight is not None",
+            "assert tight.source == \"the limit set, safe-box ceiling version 7\"",
+            "assert tight.global_cap == 3",
+            "assert tight.bounds(ContractFamily.CRYPTO_PERPETUAL) == (3, 3)",
+            "assert tight.bounds(ContractFamily.TRADIFI_PERPETUAL) == (3, 3)",
+            "assert loose is not None",
+            "assert loose.source == \"the limit set, safe-box ceiling version 9\"",
+            "assert (loose.global_cap, dict(loose.family_caps)) == (\n        exchange.effective_leverage_caps().global_cap,\n        dict(exchange.effective_leverage_caps().family_caps),\n    )",
+            "assert configured is not None",
+            "assert configured.bounds(ContractFamily.TRADIFI_PERPETUAL) == (2, 2)",
+            "assert configured.bounds(ContractFamily.CRYPTO_PERPETUAL) == (4, 4)"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_view",
+            "test_his_mirrored_leverage_ceiling_bounds_the_caps_and_never_raises_one"
+          ],
+          "expected_real_oracle": "Designated primary call-phase assertion/DID NOT RAISE, with GREEN current exact selector baseline and no import/collection/setup error; historical exit1 alone is never fresh kill credit."
+        },
+        {
+          "selector": "tests/unit/ctl/test_exchange_commands.py::test_the_report_judges_an_open_position_against_his_mirrored_ceiling",
+          "original_selector": "tests/unit/ctl/test_exchange_commands.py::test_the_report_judges_an_open_position_against_his_mirrored_ceiling",
+          "parameter_id_normalization": null,
+          "test_path_sha256": "98ab720765a63dab9090fc3116fb433dd827c1c5a59f60c8145407d0644df83f",
+          "line": 607,
+          "function_ast_sha256": "c9ccf534e995416463a26264b76abddef5335efe639d7ac8e9eccb5d51ed93e5",
+          "decorators": [],
+          "assertions": [
+            "assert mirrored is not None",
+            "assert judged(exchange.effective_leverage_caps()) is CheckStatus.PASS",
+            "assert judged(mirrored) is CheckStatus.FAIL"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_view",
+            "test_the_report_judges_an_open_position_against_his_mirrored_ceiling"
+          ],
+          "expected_real_oracle": "Designated primary call-phase assertion/DID NOT RAISE, with GREEN current exact selector baseline and no import/collection/setup error; historical exit1 alone is never fresh kill credit."
+        }
+      ],
+      "static_syntax": {
+        "parsed": true,
+        "execution": false,
+        "candidate_text_sha256": "2f87ed6cfa8e02cd4b07ebf19d01dafc4da450370ef5ff682e2a5deb6aed9b0e"
+      },
+      "historical_evidence": {
+        "log": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-b\\.cache\\p4-impl\\R13\\mutations.log",
+        "summary": "R13-M16 | the mirrored LEVERAGE ceiling ignored (the offline copy used instead) | KILLED | exit 1 | failed: tests/unit/ctl/test_exchange_commands.py::test_his_mirrored_leverage_ceiling_bounds_the_caps_and_never_raises_one; failed: tests/unit/ctl/test_exchange_commands.py::test_the_report_judges_an_open_position_against_his_mirrored_ceiling",
+        "credit": "Historical receipt only, not reclassified or donated to H4."
+      },
+      "fresh_execution_credit": 0,
+      "actual_execution": false
+    },
+    {
+      "id": "H4-R13-R13-M17",
+      "origin": {
+        "task": "R13",
+        "id": "R13-M17",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\p4-impl\\R13\\mutations.json",
+        "sha256": "6e9e253ba1116bbbe6e5530364d1e6310351c85458f34f6884fa89abe8fefaa1",
+        "row_index": 18
+      },
+      "description": "an unreadable mirror falls back to the offline copy",
+      "requirement": "P4 PLAN.md:1432-1436 every task list; original R13 row R13-M17",
+      "path": "src/trader/admin/ctl/exchange.py",
+      "base_sha256": "0b3b08774531f9a33111c7cdce338ff54aa7ec2142e6012dee0a80f7beeb02ec",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "mirrored_leverage_caps",
+        "old": "    except GuardUnavailable:\n        return None\n",
+        "new": "    except GuardUnavailable:\n        return effective_leverage_caps(config)\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/ctl/test_exchange_commands.py::test_a_mirror_that_cannot_be_read_gives_no_caps_never_the_offline_copy"
+      ],
+      "primary_nodes": [
+        "tests/unit/ctl/test_exchange_commands.py::test_a_mirror_that_cannot_be_read_gives_no_caps_never_the_offline_copy"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/ctl/test_exchange_commands.py::test_a_mirror_that_cannot_be_read_gives_no_caps_never_the_offline_copy"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static application and named assertion oracle mapped only; actual source freeze/baseline/primary-cause review/native execution remain HOLD.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "original_row": {
+        "id": "R13-M17",
+        "edit": "an unreadable mirror falls back to the offline copy",
+        "path": "src/trader/admin/ctl/exchange.py",
+        "old": "    except GuardUnavailable:\n        return None\n",
+        "new": "    except GuardUnavailable:\n        return effective_leverage_caps(config)\n",
+        "tests": [
+          "tests/unit/ctl/test_exchange_commands.py::test_a_mirror_that_cannot_be_read_gives_no_caps_never_the_offline_copy"
+        ]
+      },
+      "original_tests": [
+        "tests/unit/ctl/test_exchange_commands.py::test_a_mirror_that_cannot_be_read_gives_no_caps_never_the_offline_copy"
+      ],
+      "application_mapping": "Exact original payload; current AST scope is named, never a broad file exemption.",
+      "static_anchor_matches": 1,
+      "whole_file_current_anchor_matches": 1,
+      "scope_AST": {
+        "line": 276,
+        "end_line": 307,
+        "sha256": "c8983252bccf6323d46d76a93b1390b9c65325ff958911e10b1a5b454efe925f"
+      },
+      "test_oracles": [
+        {
+          "selector": "tests/unit/ctl/test_exchange_commands.py::test_a_mirror_that_cannot_be_read_gives_no_caps_never_the_offline_copy",
+          "original_selector": "tests/unit/ctl/test_exchange_commands.py::test_a_mirror_that_cannot_be_read_gives_no_caps_never_the_offline_copy",
+          "parameter_id_normalization": null,
+          "test_path_sha256": "98ab720765a63dab9090fc3116fb433dd827c1c5a59f60c8145407d0644df83f",
+          "line": 590,
+          "function_ast_sha256": "bea9474e291c7adf4d8efeffc2e8cb569b9eacec09b53190960274538f141e28",
+          "decorators": [
+            "pytest.mark.parametrize(\n    \"answer\",\n    [\n        GuardUnavailable(\"the mirror has no view\"),\n        \"not a view\",\n        _view(Decimal(\"2.5\")),\n        _view(Decimal(0)),\n        _view(Decimal(\"Infinity\")),\n        _view(Decimal(\"NaN\")),\n        _view(3),\n    ],\n    ids=[\"unavailable\", \"not-a-view\", \"fraction\", \"zero\", \"infinite\", \"nan\", \"not-a-decimal\"],\n)"
+          ],
+          "assertions": [
+            "assert exchange.mirrored_leverage_caps(mirror) is None",
+            "assert mirror.reads == 1"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_view",
+            "test_a_mirror_that_cannot_be_read_gives_no_caps_never_the_offline_copy"
+          ],
+          "expected_real_oracle": "Designated primary call-phase assertion/DID NOT RAISE, with GREEN current exact selector baseline and no import/collection/setup error; historical exit1 alone is never fresh kill credit."
+        }
+      ],
+      "static_syntax": {
+        "parsed": true,
+        "execution": false,
+        "candidate_text_sha256": "85ba7d9bc1bd142462a10ede7cb7d3bf4fb2b46a79e0cde03398e56097259d90"
+      },
+      "historical_evidence": {
+        "log": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-b\\.cache\\p4-impl\\R13\\mutations.log",
+        "summary": "R13-M17 | an unreadable mirror falls back to the offline copy | KILLED | exit 1 | failed: tests/unit/ctl/test_exchange_commands.py::test_a_mirror_that_cannot_be_read_gives_no_caps_never_the_offline_copy[unavailable]",
+        "credit": "Historical receipt only, not reclassified or donated to H4."
+      },
+      "fresh_execution_credit": 0,
+      "actual_execution": false
+    },
+    {
+      "id": "H4-R13-R13-M18",
+      "origin": {
+        "task": "R13",
+        "id": "R13-M18",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\p4-impl\\R13\\mutations.json",
+        "sha256": "6e9e253ba1116bbbe6e5530364d1e6310351c85458f34f6884fa89abe8fefaa1",
+        "row_index": 19
+      },
+      "description": "a fractional mirrored LEVERAGE is truncated instead of refused",
+      "requirement": "P4 PLAN.md:1432-1436 every task list; original R13 row R13-M18",
+      "path": "src/trader/admin/ctl/exchange.py",
+      "base_sha256": "0b3b08774531f9a33111c7cdce338ff54aa7ec2142e6012dee0a80f7beeb02ec",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "mirrored_leverage_caps",
+        "old": "        or leverage != leverage.to_integral_value()\n",
+        "new": "",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/ctl/test_exchange_commands.py::test_a_mirror_that_cannot_be_read_gives_no_caps_never_the_offline_copy"
+      ],
+      "primary_nodes": [
+        "tests/unit/ctl/test_exchange_commands.py::test_a_mirror_that_cannot_be_read_gives_no_caps_never_the_offline_copy"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/ctl/test_exchange_commands.py::test_a_mirror_that_cannot_be_read_gives_no_caps_never_the_offline_copy"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static application and named assertion oracle mapped only; actual source freeze/baseline/primary-cause review/native execution remain HOLD.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "original_row": {
+        "id": "R13-M18",
+        "edit": "a fractional mirrored LEVERAGE is truncated instead of refused",
+        "path": "src/trader/admin/ctl/exchange.py",
+        "old": "        or leverage != leverage.to_integral_value()\n",
+        "new": "",
+        "tests": [
+          "tests/unit/ctl/test_exchange_commands.py::test_a_mirror_that_cannot_be_read_gives_no_caps_never_the_offline_copy"
+        ]
+      },
+      "original_tests": [
+        "tests/unit/ctl/test_exchange_commands.py::test_a_mirror_that_cannot_be_read_gives_no_caps_never_the_offline_copy"
+      ],
+      "application_mapping": "Exact original payload; current AST scope is named, never a broad file exemption.",
+      "static_anchor_matches": 1,
+      "whole_file_current_anchor_matches": 1,
+      "scope_AST": {
+        "line": 276,
+        "end_line": 307,
+        "sha256": "c8983252bccf6323d46d76a93b1390b9c65325ff958911e10b1a5b454efe925f"
+      },
+      "test_oracles": [
+        {
+          "selector": "tests/unit/ctl/test_exchange_commands.py::test_a_mirror_that_cannot_be_read_gives_no_caps_never_the_offline_copy",
+          "original_selector": "tests/unit/ctl/test_exchange_commands.py::test_a_mirror_that_cannot_be_read_gives_no_caps_never_the_offline_copy",
+          "parameter_id_normalization": null,
+          "test_path_sha256": "98ab720765a63dab9090fc3116fb433dd827c1c5a59f60c8145407d0644df83f",
+          "line": 590,
+          "function_ast_sha256": "bea9474e291c7adf4d8efeffc2e8cb569b9eacec09b53190960274538f141e28",
+          "decorators": [
+            "pytest.mark.parametrize(\n    \"answer\",\n    [\n        GuardUnavailable(\"the mirror has no view\"),\n        \"not a view\",\n        _view(Decimal(\"2.5\")),\n        _view(Decimal(0)),\n        _view(Decimal(\"Infinity\")),\n        _view(Decimal(\"NaN\")),\n        _view(3),\n    ],\n    ids=[\"unavailable\", \"not-a-view\", \"fraction\", \"zero\", \"infinite\", \"nan\", \"not-a-decimal\"],\n)"
+          ],
+          "assertions": [
+            "assert exchange.mirrored_leverage_caps(mirror) is None",
+            "assert mirror.reads == 1"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_view",
+            "test_a_mirror_that_cannot_be_read_gives_no_caps_never_the_offline_copy"
+          ],
+          "expected_real_oracle": "Designated primary call-phase assertion/DID NOT RAISE, with GREEN current exact selector baseline and no import/collection/setup error; historical exit1 alone is never fresh kill credit."
+        }
+      ],
+      "static_syntax": {
+        "parsed": true,
+        "execution": false,
+        "candidate_text_sha256": "42bc9bb24895bb619dbe200e54876d6b64bc1c93311d9f338b6cb37e4227d059"
+      },
+      "historical_evidence": {
+        "log": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-b\\.cache\\p4-impl\\R13\\mutations.log",
+        "summary": "R13-M18 | a fractional mirrored LEVERAGE is truncated instead of refused | KILLED | exit 1 | failed: tests/unit/ctl/test_exchange_commands.py::test_a_mirror_that_cannot_be_read_gives_no_caps_never_the_offline_copy[fraction]",
+        "credit": "Historical receipt only, not reclassified or donated to H4."
+      },
+      "fresh_execution_credit": 0,
+      "actual_execution": false
+    },
+    {
+      "id": "H4-R13-R13-M19",
+      "origin": {
+        "task": "R13",
+        "id": "R13-M19",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\p4-impl\\R13\\mutations.json",
+        "sha256": "6e9e253ba1116bbbe6e5530364d1e6310351c85458f34f6884fa89abe8fefaa1",
+        "row_index": 20
+      },
+      "description": "the type-only family note is dropped from the required text",
+      "requirement": "P4 PLAN.md:1432-1436 every task list; original R13 row R13-M19",
+      "path": "src/trader/sys/preflight/checks.py",
+      "base_sha256": "83dfd0ff76956bd2363502305660260c5413cd488e5ce94dd534aab54b17e78d",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "check_leverage_cap",
+        "old": "    if caps.family_caps:\n        required += _FAMILY_BY_TYPE\n",
+        "new": "",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_at_its_cap_passes_and_one_above_fails"
+      ],
+      "primary_nodes": [
+        "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_at_its_cap_passes_and_one_above_fails"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_at_its_cap_passes_and_one_above_fails"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static application and named assertion oracle mapped only; actual source freeze/baseline/primary-cause review/native execution remain HOLD.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "original_row": {
+        "id": "R13-M19",
+        "edit": "the type-only family note is dropped from the required text",
+        "path": "src/trader/sys/preflight/checks.py",
+        "old": "    if caps.family_caps:\n        required += _FAMILY_BY_TYPE\n",
+        "new": "",
+        "tests": [
+          "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_at_its_cap_passes_and_one_above_fails"
+        ]
+      },
+      "original_tests": [
+        "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_at_its_cap_passes_and_one_above_fails"
+      ],
+      "application_mapping": "Exact original payload; current AST scope is named, never a broad file exemption.",
+      "static_anchor_matches": 1,
+      "whole_file_current_anchor_matches": 1,
+      "scope_AST": {
+        "line": 809,
+        "end_line": 868,
+        "sha256": "c219bcfed5f78feffa7902269592bda96959c5b6fd71429896966feb11fb0c05"
+      },
+      "test_oracles": [
+        {
+          "selector": "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_at_its_cap_passes_and_one_above_fails",
+          "original_selector": "tests/unit/ctl/test_preflight_checks.py::test_an_open_position_at_its_cap_passes_and_one_above_fails",
+          "parameter_id_normalization": null,
+          "test_path_sha256": "4dad1e75eec604f07c31011e388f06cdec52e4e40c1bd01c6578014e3c15c6d1",
+          "line": 563,
+          "function_ast_sha256": "4853b8038d8f789be205ec6cbad0c4d7e51dbf8edaade9027fdd0338916a9171",
+          "decorators": [],
+          "assertions": [
+            "assert at_cap.status is CheckStatus.PASS",
+            "assert \"open within the cap: BTCUSDT 5x (cap 5x)\" in at_cap.observed",
+            "assert over.status is CheckStatus.FAIL",
+            "assert over.observed.startswith(\"open above the cap: BTCUSDT 6x (cap 5x)\")",
+            "assert \"CRYPTO_PERPETUAL 5x\" in over.required",
+            "assert \"the limit set (test)\" in over.required",
+            "assert over.required.endswith(\"; the family from the listing's contractType alone\")"
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "_held",
+            "_leverages",
+            "_listing",
+            "test_an_open_position_at_its_cap_passes_and_one_above_fails"
+          ],
+          "expected_real_oracle": "Designated primary call-phase assertion/DID NOT RAISE, with GREEN current exact selector baseline and no import/collection/setup error; historical exit1 alone is never fresh kill credit."
+        }
+      ],
+      "static_syntax": {
+        "parsed": true,
+        "execution": false,
+        "candidate_text_sha256": "10d4ae8241d06dfe02437c27acfa9eab76659f351bc72599e02c2faaf6087af2"
+      },
+      "historical_evidence": {
+        "log": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-b\\.cache\\p4-impl\\R13\\mutations.log",
+        "summary": "R13-M19 | the type-only family note is dropped from the required text | KILLED | exit 1 | failed: tests/unit/ctl/test_preflight_checks.py::test_an_open_position_at_its_cap_passes_and_one_above_fails",
+        "credit": "Historical receipt only, not reclassified or donated to H4."
+      },
+      "fresh_execution_credit": 0,
+      "actual_execution": false
+    },
+    {
+      "id": "H4-R13-R13-M20",
+      "origin": {
+        "task": "R13",
+        "id": "R13-M20",
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\p4-impl\\R13\\mutations.json",
+        "sha256": "6e9e253ba1116bbbe6e5530364d1e6310351c85458f34f6884fa89abe8fefaa1",
+        "row_index": 21
+      },
+      "description": "the type-only family note is printed for the --max-leverage flag too",
+      "requirement": "P4 PLAN.md:1432-1436 every task list; original R13 row R13-M20",
+      "path": "src/trader/sys/preflight/checks.py",
+      "base_sha256": "83dfd0ff76956bd2363502305660260c5413cd488e5ce94dd534aab54b17e78d",
+      "application": {
+        "kind": "scoped_replace",
+        "scope": "check_leverage_cap",
+        "old": "    if caps.family_caps:\n        required += _FAMILY_BY_TYPE\n",
+        "new": "    if True:\n        required += _FAMILY_BY_TYPE\n",
+        "expected_matches": 1
+      },
+      "tests": [
+        "tests/unit/ctl/test_preflight_checks.py::test_the_leverage_check_without_a_cap_is_unknown_and_names_the_flag"
+      ],
+      "primary_nodes": [
+        "tests/unit/ctl/test_preflight_checks.py::test_the_leverage_check_without_a_cap_is_unknown_and_names_the_flag"
+      ],
+      "namedprimary_nodes": [
+        "tests/unit/ctl/test_preflight_checks.py::test_the_leverage_check_without_a_cap_is_unknown_and_names_the_flag"
+      ],
+      "target_kind": "python_module",
+      "status": "READY",
+      "disposition": "Static application and named assertion oracle mapped only; actual source freeze/baseline/primary-cause review/native execution remain HOLD.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "original_row": {
+        "id": "R13-M20",
+        "edit": "the type-only family note is printed for the --max-leverage flag too",
+        "path": "src/trader/sys/preflight/checks.py",
+        "old": "    if caps.family_caps:\n        required += _FAMILY_BY_TYPE\n",
+        "new": "    if True:\n        required += _FAMILY_BY_TYPE\n",
+        "tests": [
+          "tests/unit/ctl/test_preflight_checks.py::test_the_leverage_check_without_a_cap_is_unknown_and_names_the_flag"
+        ]
+      },
+      "original_tests": [
+        "tests/unit/ctl/test_preflight_checks.py::test_the_leverage_check_without_a_cap_is_unknown_and_names_the_flag"
+      ],
+      "application_mapping": "Exact original payload; current AST scope is named, never a broad file exemption.",
+      "static_anchor_matches": 1,
+      "whole_file_current_anchor_matches": 1,
+      "scope_AST": {
+        "line": 809,
+        "end_line": 868,
+        "sha256": "c219bcfed5f78feffa7902269592bda96959c5b6fd71429896966feb11fb0c05"
+      },
+      "test_oracles": [
+        {
+          "selector": "tests/unit/ctl/test_preflight_checks.py::test_the_leverage_check_without_a_cap_is_unknown_and_names_the_flag",
+          "original_selector": "tests/unit/ctl/test_preflight_checks.py::test_the_leverage_check_without_a_cap_is_unknown_and_names_the_flag",
+          "parameter_id_normalization": null,
+          "test_path_sha256": "4dad1e75eec604f07c31011e388f06cdec52e4e40c1bd01c6578014e3c15c6d1",
+          "line": 1021,
+          "function_ast_sha256": "074b1e1fc72cacc6e0e87e7c395c97d76bb0a1807f5587a9366c14875ba1e4a6",
+          "decorators": [],
+          "assertions": [
+            "assert result.status is CheckStatus.UNKNOWN",
+            "assert \"--max-leverage\" in result.detail",
+            "assert \"RK-L09\" in result.required",
+            "assert flagged.status is CheckStatus.PASS",
+            "assert flagged.required == \"every open position at most its cap (--max-leverage): 5x\""
+          ],
+          "pytest_raises": [],
+          "local_test_helper_closure": [
+            "test_the_leverage_check_without_a_cap_is_unknown_and_names_the_flag"
+          ],
+          "expected_real_oracle": "Designated primary call-phase assertion/DID NOT RAISE, with GREEN current exact selector baseline and no import/collection/setup error; historical exit1 alone is never fresh kill credit."
+        }
+      ],
+      "static_syntax": {
+        "parsed": true,
+        "execution": false,
+        "candidate_text_sha256": "0c5c1076e19b53fd8ce565e0421712bbe78f399f5a896e4e0502e464193b5cee"
+      },
+      "historical_evidence": {
+        "log": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\claude-85437152\\mutroot-b\\.cache\\p4-impl\\R13\\mutations.log",
+        "summary": "R13-M20 | the type-only family note is printed for the --max-leverage flag too | KILLED | exit 1 | failed: tests/unit/ctl/test_preflight_checks.py::test_the_leverage_check_without_a_cap_is_unknown_and_names_the_flag",
+        "credit": "Historical receipt only, not reclassified or donated to H4."
+      },
+      "fresh_execution_credit": 0,
+      "actual_execution": false
+    }
+  ],
+  "execution": "HOLD pending root mapping/classifier review and explicit execution release. Corrected 0431127 source is bound; no imports/tests/mutants performed.",
+  "previous_source_provenance": {
+    "head": "b9096e80e6332ed7c37cd08ca5c6979001ea9a80",
+    "manifest_sha256": "263112db2bc975272ea21b1a0829203e5a757dc6a8b70b917b885ce6e8230255",
+    "archive_sha256": "b9fa9711968ec2b6d7258564ee974a37e6e8896dd80a8c17604504f87738dd60",
+    "note": "Pre-closure b909 was never executed by this mapping. Every referenced source/test pin is independently checked unchanged in corrected0431127."
+  },
+  "input_rows_preserved": 22,
+  "original_table": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\project-status-remaining-dd262f\\.cache\\p4-impl\\R13\\mutations.json",
+    "sha256": "6e9e253ba1116bbbe6e5530364d1e6310351c85458f34f6884fa89abe8fefaa1",
+    "bytes": 11409
+  },
+  "legacy_non_mutant_metadata": {
+    "fresh_kill_credit": 0
+  }
+}

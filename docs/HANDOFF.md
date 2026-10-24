@@ -5,6 +5,8 @@ commit. History stays in git; this file says only what is true now.
 
 ## ملخص للمستخدم (Arabic summary for the user)
 
+- 2026-10-24، الحالي المرحلة4 وتوسعات المنصات؛ المراحل1-3 منجزة حسب الخطة.اعتمدت أدلة302تحويرًا مختلفًا دون تضخيم المكرر، وأُغلقت كل عمليات الفحص المذكورة.تُحفظ النجاحات ولا تُعاد إلا لتغيّر محدد أو بوابة قبول لازمة.بقيةH4والقبول النهائي مفتوحان؛ لا موعد أو نسبة مكتملة مختلقة.
+
 - 2026-10-24، تقدمH4 فعلي:اعتمدت مراجعة مستقلة كشف20تحويرًا جديدًا و56من تحويراتR10 المطلوبة بالخطة، مع استعادة الملفات كاملة.إصلاحات التكامل السابقة234نجاحًا محفوظة ولا تُعاد.حزمةR9 جارية؛بقيةH4والقبول النهائي للمرحلة4مفتوحان.
 
 - 2026-10-24، أُغلق إصلاح التكامل المحدد:234نجاحًا على Linux بلا فشل أو تخطٍّ، تغطي كل126إخفاقًا جديدًا سابقًا وضوابطها. حُفظت النتائج الحمراء الأصلية؛ المرحلة الحالية4وتوسعات المنصات، وليست المرحلة2. التالي تحقق أداةH4 ثم تنفيذ المتبقي؛ لا قبول كامل ولا موعد أو نسبة مختلقة.
@@ -156,6 +158,57 @@ commit. History stays in git; this file says only what is true now.
 - سجلات المحادثات لا تُرفع لأنها تحتوي مفاتيح لصقتها سابقاً في المحادثة؛ تبقى على جهازك وعلى claude.ai.
 
 ## Now (latest checkpoint first; assistant/session ownership is on the work board)
+
+- 2026-10-24, Codex01a16a93 / win-naji: H4 FIRST302 BOUNDED CAUSAL KILLS ACCEPTED.
+  All six native jobs are TERMINAL; none of their previous running checkpoints is current.
+  Exact acceptance/first302.json extends immutable first76 and first299 without overwriting
+  their history:20 genuinely new OWN,56 R10,130 R9,94 unique remaining and2 original R11 C3.
+  All302 IDs and complete changed-target hashes are distinct; aliases add zero extra credit.
+  R9 exec66056 EXIT0:129 actual named AssertionError kills,80 green baseline groups,
+  145 executions/132 distinct baseline cases,210 fresh processes; independent1ce0004c CLOSED.
+  Original041 genuinely passed15 cases and remains raw SURVIVED0; its separate CEF witness
+  now proves exact same mutant at equality: pristine3PASS,mutant2PASS+1callAssertionError,
+  restored3PASS,3 distinct new cases/9 executions. Exec90864/PID12428 EXIT0, peerdbd2009a CLOSED,
+  raw launcherfb948921. Prior129 original bodies and production pins unchanged, never rerun.
+  Added test only on PR9 commitcef0f2a9; old18664-byte prefix/39 function ASTs retained.
+  R9 ten original equivalents remain0.071/076 proof4480e0f5 is accepted only on supported
+  native builder/caller same-uses lineage; arbitrary inconsistent manual DTOs are outside
+  that proof. No invented ZeroDivisionError kill or broad type-only equivalence claim.
+  Remaining exec44180/PID19548 TERMINAL launcherEXIT3 (hostEXIT0):93 genuine causal candidates,
+  68 GREEN groups/360 baseline executions,1257 exact source/private restores; peer2243c6ea.
+  Old COLLECT-VENUES mixed call CollectorUnavailable+AssertionError stays INFRA0credit.
+  Its valid two-venue original second test separately fails the exact refusal-reason assertion;
+  no source/test rewrite or uncaught-exception policy widening. All12 report/payload aliases'
+  original named oracles actually fail; aliases0extra credit. Four CTX Inexact rows BLOCKED.
+  SMALL-CONTRACTS-CEF exec20987/PID36648 TERMINAL EXIT0: that single collector assertion plus
+  original C3-M1/M22 give3 causal kills with fresh valid baselines and restored green rechecks.
+  C3 explicit pytest.fail uses exact native pytest.fail.Exception; ValueError/IndexError/Inexact
+  remain excluded. M1 both selected tests fail in valid positive _bound calls; its previous-root
+  forgery branch is not the failing oracle, and pytrace=False does not expose the sequential
+  loop index. Do not invent an exact iteration or mutant negative-control reachability.
+  M22 final valid SBOX commit fails after its forged-CIJ negative completes; collector remains
+  safely REJECTED with an extra CALC_FAILURE reason. SourceCEF/1257 and full private inventory
+  restored, no product/profile/limit edit.
+  Cache harness-v2 peer ef14190b reviews only exact pytest.fail identity and opt-in restored
+  recheck. Source-tested unchanged paths reuse prior v1 validation; old campaigns not replayed.
+  Own20/R10 prior accepted76, focused residual234, H3/PR11 property evidence retain their
+  original bounded scopes; old full180 gate stays RED. No phase acceptance is inferred.
+
+  NEXT continue only unexecuted obligations: R0-R8 original206 (174 eligible/32 review holds),
+  R11 original468 less2 now accepted plus41 historical exclusions0; frozen extension-v2 has
+  37 eligible unexecuted. New25 C4 source-only review FROZEN in extension-v3 (catalogueaeefb8de,
+  review07e42c98):20 additional eligible,5 BLOCKED (stale selectors or semantic ValueError/
+  AttributeError); totals57 eligible unexecuted,401 original rows still unreviewed. This is
+  author static eligibility, not root native acceptance. Inspect its exact25 delta and
+  obligations/current-inventory.json before launching another pack. Distinct earlier KR1
+  first-table authority remains UNKNOWN if no original table supports that historical wording;
+  current author CASES20 and independent20 describe the same16K1+4CTX universe, not40mutants.
+  Neither static READY nor historical468 is fresh H4 acceptance.
+  H4 full obligation table/remaining native reapplications/gate, final V twice on same tree,
+  ARM/thorough/scope, SI1 adoption, three production facts and user public commands remain OPEN.
+  PR4..12 stay open/unmerged; user merges main. Canonical checkout/shared Claude memory stay
+  the same; no new provider memory, no router deploy. Exact closed source/log/review pins live
+  in the acceptance receipt and retained cache, not in transcripts.
 
 - 2026-10-24, Codex01a16a93 ROOT / win-naji: CLAIM H4 survivor041 witness BEFORE source edit.
   NativeR9 exec66056/PID23456 TERMINAL EXIT0:129candidate kills+1SURVIVED041,80green groups,
@@ -6879,7 +6932,7 @@ also answers U-KR-4 and half of U-KR-1).
 |---|---|---|
 | H4 R9 economic depth equality witness041 | win-naji; Codex01a16a93 ROOT; PR9 | CLAIMED before edit: ONLY tests/unit/risk/test_engine_boundaries.py new3case conservative policy boundary; original15 unchanged, source/defaults/limits untouched. Sync then native3 baseline/041kill/restore3, no whole replay. |
 | Integrated180 residual gate closure | win-naji; Codex01a16a93 ROOT / kr4_review / handoff_audit / mv14c_review; PR9 | Focused delivery CLOSED: native234PASS0fail/skip, all1257 source0431127 pins unchanged; all126 old new failures covered once, independent review closed. Whole180RED preserved; no phase acceptance. |
-| P4 H4 final mutation campaign | win-naji; Codex01a16a93 ROOT / handoff_audit / kr4_review / mv14c_review; PR9 | Bounded76 accepted (20new+56R10), independent runtime reviews/source1257 unchanged. Own20/R10 terminalclosed; R9 PID23456/exec66056 active130rows. Other reviewed packs notrun; blockers/full kill table/H4 gate/V pending. |
+| P4 H4 final mutation campaign | win-naji; Codex01a16a93 ROOT / handoff_audit / kr4_review / mv14c_review; PR9 | 302 distinct complete target edits causally accepted, six native jobs terminal. Old survivor/mixed INFRA retained0; alias0extra. Only unexecuted R0-R8/R11 and explicit policy/obligation debts next; full H4/V pending. |
 | R14 three finite property domains | win-naji; Codex01a16a93 ROOT / kr4_review; PR11 | Focused delivery GREEN: exact3x10000 native PASS, all1255 pins unchanged, static and independent reviews closed. Old33/P5 retained; final phase V remains open. |
 | P4 H3 paused gate hardening recovery | win-naji; Codex01a16a93 ROOT / handoff_audit; PR12 | Focused delivery GREEN: 177 native PASS, unchanged1256 pins; Windows causal union177, D17 fixed, seven causal kills restored and two reviews closed. H4/final acceptance pending. |
 | KR6 public-read foundation, offline preparation | win-naji; Codex01a16a93 ROOT / kr4_review; codex/kr6-public-foundation PR10 | Published5ad6572;117Windows+117Linux same117unique cases,static5PASS,1causalmutantkill,independentreviewsCLOSED,5Gitfixturesbyteexact. FullKR6/runtime/dependencies/ARM pending; no duplicatefullgate. |

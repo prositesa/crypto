@@ -116,16 +116,29 @@ commit. History stays in git; this file says only what is true now.
   no specificP5report/taskpointer. No broadercache/transcripts/credentials/history scan.
   M5-14/15/21/87 remainUNKNOWN/no inventeddefinitions orkillcredit. Currentlookupb3ba and
   historysources preserved; continue independentP5/P6 work, acceptance debt stays explicit.
-- **NEXT:** propagateacceptedmain intoexistingP5E0/P5E1/P6/KR6branches viaordinarymerges,
-  preserveuniquechanges/resolveactualconflicts/updateeachclaimwithsource/evidence. Source
-  checks/finalgates aftertheir realdependencies, no unchangedcohortreplay. Audit IMAGE
-  honestqualified15source-order+actualLAST1d065 union, thenfreeze boundedPR13scope forone
-  independentfinalreview. No newroot16PASSmetadata/fakeIDs. Router/accounts/LIVE deferred.
+- **Acceptedmain feature propagation: actual conflicts preserved and CLAIMED.** Original now
+  runs on mainc5661b82 afternormalfastforward/refswitch; formercoordbranch retained.
+  Fourmerges --no-ff/--no-commit fromacceptedmainc566 are open, no lostwork. PR13 conflicts
+  tripwires+docs; PR15/PR14 conflicts fivearchitecture/configfiles+docs; PR10docsonly.
+  ROOT owns HANDOFF/readmeanswers forALL4 +PR10docmerge/Git/native; KR4 owns ONLYPR13
+  test_tripwires.py; MV owns ONLYPR15 listed5files; handoff_audit ONLYPR14 listed5files.
+  Absoluteownership/newclaimfeature-linux-merge-resolution-claim/claim.json; publishfirst.
+  Agents maywriteONLYtheirlistedbranchfiles/cache, noGitstage/native/docs/memory. Combine
+  actualfeaturecontracts withacceptedLinuxfences, nooracle/grant weakening/blindours/theirs.
+  Protecteduniquefeaturebytepins +beforeHEADs savedpr18-accepted-main-feature-propagation.
+- **NEXT:** resolveactualconflicts inparallel, ROOTaudit/preserveuniquehashes/updateHANDOFF
+  inSAMEordinarymergecommit, push existingPRbranches. Thenfinalindependentreviews/gates on
+  integratedscope. KeepoldcompletedPhase4/L6/L7/nonce/ARM/component proofs, no reruns.
+  IMAGEactualLAST1d065PASS +old15source-orderqualification pendingboundedunionaudit.
+  Router/accounts/LIVE deferred; no returntooldclosedPR18 taskbranch.
 
 ## Work board (claim before you start; one line per task)
 
 | Task | Machine | State |
 |---|---|---|
+| PR13 Linux dependency conflict resolution | win-naji; Codex01a16a93 kr4_review / ROOTcoord; SAMEPR13 | CLAIMED ONLY tests/architecture/test_tripwires.py in C:\Users\NSDAA\CRYPTO\.claude\worktrees\kimi-p6-chatgpt. ROOTownsdocs/Git/native; combineacceptedLinux+featurecontracts, preserveuniqueoriginals. No weakening/sourcebroadening/oldgatesreplay. |
+| PR15 Linux dependency conflict resolution | win-naji; Codex01a16a93 mv14c_review / ROOTcoord; SAMEPR15 | CLAIMED ONLY pyproject.toml, tests/architecture/rules/contracts.py, tests/architecture/rules/linter.py, tests/architecture/test_import_contracts.py, tests/architecture/test_tripwires.py in C:\Users\NSDAA\CRYPTO\.claude\worktrees\codex-p5-e1-vocabulary. ROOTownsdocs/Git/native; combineacceptedLinux+featurecontracts, preserveuniqueoriginals. No weakening/sourcebroadening/oldgatesreplay. |
+| PR14 Linux dependency conflict resolution | win-naji; Codex01a16a93 handoff_audit / ROOTcoord; SAMEPR14 | CLAIMED ONLY pyproject.toml, tests/architecture/rules/contracts.py, tests/architecture/rules/linter.py, tests/architecture/test_import_contracts.py, tests/architecture/test_tripwires.py in C:\Users\NSDAA\CRYPTO\.claude\worktrees\codex-p5-e0-guardrails. ROOTownsdocs/Git/native; combineacceptedLinux+featurecontracts, preserveuniqueoriginals. No weakening/sourcebroadening/oldgatesreplay. |
 | P5 E1 original mutation definition recovery | win-naji; Codex01a16a93 handoff_audit/ROOTcoord; SAMEPR15 | BOUNDED HISTORY COMPLETE/UNRESOLVED75efd810: sixP5commits/3PLANblobs name-only1077; wf37metadata no specificoriginalteststrategy pointer. M5-14/15/21/87 UNKNOWN/no guesses/kills; originalcurrentlookupb3ba unchanged. Continueindependentwork; explicitE1acceptancedebt. |
 | L6 10000 actual writes / nonce acceptance | win-naji; Codex01a16a93 ROOT; PR18 sourcee137 | CLOSED actual10000publicstores/e137/all1296/raw234ae4a8, g1..10001/authindexes+indexnonces10001/entrynonces10000/publicreopen+cleanup/sourcepinsPASS; originalUID/image/limits/realentropyIO. Independentfinalresolutionbdb550bd closesP2/review0a4f6350; no rerun. |
 | Direct active work / ten-minute automation | win-naji; Codex01a16a93 ROOT | App automation automation PAUSED11:26UTC afteruserresponse; API+savedstatus verified. Continue active work/checks/handoffs; CRYPTOsync watcher unaffected. Resume only later userrequest. |

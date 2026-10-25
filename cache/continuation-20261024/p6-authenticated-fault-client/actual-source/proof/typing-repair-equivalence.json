@@ -1,0 +1,19 @@
+{
+  "actual_initial_mypy": "7 diagnostics in client/test only; raw preserved static-initial/3.log",
+  "casts_Any_ignores_mirrors": false,
+  "client_only_delta": [
+    "private pure bool identity helper",
+    "same enum singleton identity predicate via helper",
+    "same context object identity predicate via helper; avoids Any|None narrowing"
+  ],
+  "client_whole_module_inverse_exact": true,
+  "guards_removed_or_relaxed": false,
+  "old_all_assertions_preserved_by_exact_helper_unfolding": true,
+  "old_runner_inverse_and_brain_cli_prefix": "V2 files byte-exact; reuse frozen V2 proof",
+  "status": "EXACT_AST_INVERSE_PASS",
+  "test_only_delta": [
+    "runtime isinstance helper retains same negative predicate",
+    "explicit test asyncio import patches identical native consumer module, guarded by new real identity assertion"
+  ],
+  "test_whole_module_inverse_exact": true
+}

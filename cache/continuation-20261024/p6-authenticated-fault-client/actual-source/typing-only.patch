@@ -1,0 +1,68 @@
+--- V2/src/trader_harness/supervisor/attest_client.py
++++ actual/src/trader_harness/supervisor/attest_client.py
+@@ -56,6 +56,11 @@
+ )
+ 
+ 
++def _same_identity(left: object, right: object) -> bool:
++    """Runtime identity validation without narrowing a validated value to Any."""
++    return left is right
++
++
+ class ClientHeldError(ValueError):
+     """A fixed local refusal, never raw peer data or a transport exception."""
+ 
+@@ -132,7 +137,7 @@
+             type(self.provider_id) is not ProviderId
+             or type(self.kind) is not CallKind
+             or type(self.code) is not FaultCode
+-            or self.code is not FaultCode.TOOL_EVENT
++            or not _same_identity(self.code, FaultCode.TOOL_EVENT)
+             or _ROLE.fullmatch(_text(self.role, _MAX_ROLE_BYTES)) is None
+         ):
+             raise ClientHeldError("invalid fault fields")
+@@ -478,7 +483,7 @@
+             or type(consumed) is not bool
+             or consumed
+             or type(context) is not CallContext
+-            or context is not getattr(self, "_context", None)
++            or not _same_identity(context, getattr(self, "_context", None))
+             or type(fault) is not FaultReply
+             or type(peer) is not tuple
+         ):
+--- V2/tests/unit/brain/test_attest_client.py
++++ actual/tests/unit/brain/test_attest_client.py
+@@ -45,6 +45,14 @@
+ )
+ 
+ 
++def _runtime_is_receipt(value: object) -> bool:
++    return isinstance(value, AuthenticatedCallFault)
++
++
++def _same_identity(left: object, right: object) -> bool:
++    return left is right
++
++
+ def context() -> CallContext:
+     request = call_request(
+         role=Role.FINAL,
+@@ -61,7 +69,7 @@
+     assert encode_call_payload(ctx, ctx.request) == CALL
+     raw = decode_fault_payload(FAULT)
+     assert type(raw) is FaultReply
+-    assert not isinstance(raw, AuthenticatedCallFault)
++    assert not _runtime_is_receipt(raw)
+     ctx.require_fault(raw)
+     assert raw.provider_id is ProviderId.GROK_CLI
+     assert (raw.call_id, raw.episode_id, raw.runner_uid) == ("call1", "episode1", 1134)
+@@ -190,7 +198,8 @@
+         calls.append(path)
+         raise AssertionError("must not connect")
+ 
+-    monkeypatch.setattr(attest_client.asyncio, "open_unix_connection", forbidden)
++    assert _same_identity(vars(attest_client).get("asyncio"), asyncio)
++    monkeypatch.setattr(asyncio, "open_unix_connection", forbidden)
+ 
+     async def run() -> None:
+         ctx = context()

@@ -1,0 +1,29 @@
+{
+  "Root_metadata_only_exact_two_NET_rows": true,
+  "hygiene": {
+    "src/trader_domain/brain_cli.py": [],
+    "src/trader_harness/supervisor/attest_client.py": [],
+    "src/trader_harness/supervisor/runner.py": []
+  },
+  "product_runtime_imports": [],
+  "raw_scope": {
+    "src/trader_domain/brain_cli.py": [],
+    "src/trader_harness/supervisor/attest_client.py": [
+      {
+        "detail": "imports socket",
+        "line": 17,
+        "path": "src/trader_harness/supervisor/attest_client.py",
+        "rule": "SCOPE-NET"
+      },
+      {
+        "detail": "calls open_unix_connection",
+        "line": 436,
+        "path": "src/trader_harness/supervisor/attest_client.py",
+        "rule": "SCOPE-NET"
+      }
+    ],
+    "src/trader_harness/supervisor/runner.py": []
+  },
+  "source_grants_or_Finals_allowlists_ignores_written": false,
+  "unchanged_rules": true
+}

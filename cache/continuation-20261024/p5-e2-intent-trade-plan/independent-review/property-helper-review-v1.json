@@ -1,0 +1,63 @@
+{
+  "findings": [
+    {
+      "fix": "Include the captured post-run ZIP equality in final success predicate, consistently with result.source_unchanged and required_valid_10000_each_proven; preserve nonzero subprocess exit. No run or fault injection needed before correction.",
+      "id": "E2-PROPERTY-HELPER-01-ZIP-EXIT-BINDING",
+      "lines": [
+        99,
+        114
+      ],
+      "priority": "P2",
+      "problem": "result.zip_unchanged can beFalse while subprocess exit0 +proven+intact yields process exit0. Strict committed archive binding is recorded but not required for success.",
+      "static_witness": "Native process exits0, each statistics node proves10000, all listed sourcepins remain intact, but source.zip differs after run. Line103 recordsFalse; line113 stillreturns0."
+    },
+    {
+      "fix": "Require a nonempty failing_examples list and all captured counts zero (while retaining actual passing list/count>=10000 per selected node). Do not count a missing statistic aszero.",
+      "id": "E2-PROPERTY-HELPER-02-MISSING-FAILING-STATISTICS",
+      "lines": [
+        92,
+        98
+      ],
+      "priority": "P2",
+      "problem": "Absent failing-example statistics are accepted aszero because not any([]) isTrue. The contract requires explicit zero failing examples, not unknown/missing data.",
+      "static_witness": "A selected node has passing_examples=[10000], failing_examples=[]; all current conjuncts pass. This doesnot prove an actual reported0failing count."
+    }
+  ],
+  "native_executions": 0,
+  "new_tests": 0,
+  "next": "ROOT V2 then exact frozen OP1/OP2 source+selection; actual per-node10000 passing+explicit0failing and strict archive/ZIP binding must all hold. No replaybyreviewer.",
+  "product_imports": 0,
+  "required_V2": "Retain fdcV1 historical evidence, patch only two strict acceptance predicates, freeze newhash and return for SAMEreview resolution before firstnative. Preserve no-source-worktree claim and unchanged official resource/profile settings.",
+  "reviewer": "e1_guard_final_review",
+  "reviewer_actions": {
+    "helper_edits": 0,
+    "new_inventory": 0,
+    "product_docs_Git": 0,
+    "pytest_native": 0,
+    "spawn": 0,
+    "writes": "Only this cache review JSON"
+  },
+  "schema": "p5-e2-required-property-helper-independent-source-review-v1",
+  "sound_bounds": {
+    "archive": "All manifestlisted sourcepins and ZIP checked before execution, output directory must notexist, selection/head/pins/ZIP/gate/conftest/profile recorded. No current-worktree identity claim.",
+    "existing_profile": {
+      "conftest_sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+      "custom_profile_added": false,
+      "database": null,
+      "deadline": null,
+      "qualification": "Existing conftest thorough profile reused; actual statistics are required to prevent profile/decorator effective-count assumptions.",
+      "thorough_examples": 10000
+    },
+    "official_runner": "Subprocess invokes exact archived scripts/linux_gate.py pytestB, no resource/image/lock changes or runtime setup bypass. Nodes only are selected, no whole gate requested.",
+    "source_scope": "Helper parameter accepts named tests generically; exact2 OP1/OP2 selectors must be frozen/reviewed when actual source is ready. This review doesnot authorize OP4 or repeat an old/fullcohort.",
+    "stats": "Per-node exact Hypothesis header key required; passing>=10000, no summed duplicate/invalid counts used. Erroring subprocess status preserved."
+  },
+  "source": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\run_pinned_required_properties.py",
+    "sha256": "fdc9ca77391b0b0486020bf9cb5b7fb6376b1830e2e49f6ea89123a4f4709176"
+  },
+  "source_review_closed": false,
+  "status": "CHANGES_REQUESTED_TWO_SMALL_ACCEPTANCE_BINDING_FINDINGS_BEFORE_FIRST_NATIVE",
+  "utc": "2026-10-25T23:18:50.056478+00:00",
+  "wholeE2_or_Phase5_acceptance": false
+}

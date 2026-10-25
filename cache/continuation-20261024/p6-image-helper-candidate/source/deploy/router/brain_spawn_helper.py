@@ -45,6 +45,7 @@ _INPUT_MODE: Final = 0o750
 _PRIVATE_MODE: Final = 0o700
 _RUN_MODE: Final = 0o711
 _OWNER_MODE: Final = 0o600
+_CHILD_UMASK: Final = 0o077
 _MAX_CONTEXT: Final = 2 * 1024 * 1024
 _PIPE_COUNT: Final = 3
 _PIN_LENGTH: Final = 64
@@ -432,6 +433,7 @@ def _child_wrapper(launch: Launch, descriptors: tuple[int, ...], bridge: Path) -
     stdin_read, stdout_write, stderr_write, context, notice = descriptors
     try:
         os.setpgid(0, 0)
+        os.umask(_CHILD_UMASK)
         for source, target in zip((stdin_read, stdout_write, stderr_write), (0, 1, 2), strict=True):
             os.dup2(source, target, inheritable=True)
         _close_except({0, 1, 2, context, notice})
@@ -601,8 +603,10 @@ def _context_environment(value: object) -> dict[str, str]:
 def _context_plan(context: int) -> _ExecPlan:
     details = os.fstat(context)
     if (
-        details.st_uid != 0 or stat.S_IMODE(details.st_mode) != _OWNER_MODE
-        or not stat.S_ISREG(details.st_mode) or details.st_size > _MAX_CONTEXT
+        details.st_uid != 0
+        or stat.S_IMODE(details.st_mode) != _OWNER_MODE
+        or not stat.S_ISREG(details.st_mode)
+        or details.st_size > _MAX_CONTEXT
         or fcntl.fcntl(context, fcntl.F_GET_SEALS) & _SEALS != _SEALS
     ):
         raise HelperError("private execution context refused")
@@ -611,9 +615,12 @@ def _context_plan(context: int) -> _ExecPlan:
     if type(value) is not dict or set(value) != {"parent", "uid", "binary", "argv", "env", "cwd"}:
         raise HelperError("private context shape refused")
     return _ExecPlan(
-        _context_integer(value["parent"]), _context_integer(value["uid"]),
-        _context_text(value["binary"]), _context_arguments(value["argv"]),
-        _context_environment(value["env"]), _context_text(value["cwd"]),
+        _context_integer(value["parent"]),
+        _context_integer(value["uid"]),
+        _context_text(value["binary"]),
+        _context_arguments(value["argv"]),
+        _context_environment(value["env"]),
+        _context_text(value["cwd"]),
     )
 
 
@@ -693,6 +700,18 @@ def _terminate(pid: int, clock: ClockPort) -> int:
     return os.waitpid(pid, 0)[1]
 
 
+def _control_reason(connection: socket.socket) -> str:
+    data, ancillary, flags, _ = connection.recvmsg(
+        1, socket.CMSG_SPACE(_REQUEST_RIGHTS_BYTES), socket.MSG_CMSG_CLOEXEC
+    )
+    _close(_extract_rights(ancillary))
+    if ancillary or flags & (socket.MSG_CTRUNC | socket.MSG_TRUNC):
+        return "INVALID_CONTROL"
+    if data == _CANCEL:
+        return "CANCELLED"
+    return "DISCONNECTED" if not data else "INVALID_CONTROL"
+
+
 def _monitor(child: _Child, connection: socket.socket, clock: ClockPort) -> Exit:
     peak = 0
     while True:
@@ -708,12 +727,11 @@ def _monitor(child: _Child, connection: socket.socket, clock: ClockPort) -> Exit
         readable = select.select([connection], [], [], _seconds(min(remaining, RSS_INTERVAL_NS)))[0]
         if readable:
             # Only an explicit cancel or EOF is valid after descriptor handoff.
-            data = connection.recv(1)
-            reason = "CANCELLED" if data == _CANCEL else "DISCONNECTED"
+            reason = _control_reason(connection)
             return Exit(reason, _terminate(child.pid, clock), peak)
 
 
-def serve_connection(
+def _serve_connection(
     connection: socket.socket,
     *,
     policy: RootPolicy | None = None,
@@ -762,6 +780,31 @@ def serve_connection(
             if not completed:
                 _terminate(child.pid, clock)
         shutil.rmtree(paths.run)
+
+
+def serve_connection(
+    connection: socket.socket,
+    *,
+    policy: RootPolicy | None = None,
+    clock: ClockPort | None = None,
+    run_root: Path | None = None,
+    request_timeout_ms: int | None = None,
+) -> Exit:
+    """Consume/close one connection, including queued rights on every refusal.
+
+    All keyword arguments are root composition only. No socket payload can
+    supply them. Missing production SF1/policy/Clock wiring remains HELD.
+    """
+    try:
+        return _serve_connection(
+            connection,
+            policy=policy,
+            clock=clock,
+            run_root=run_root,
+            request_timeout_ms=request_timeout_ms,
+        )
+    finally:
+        connection.close()
 
 
 def _main() -> None:

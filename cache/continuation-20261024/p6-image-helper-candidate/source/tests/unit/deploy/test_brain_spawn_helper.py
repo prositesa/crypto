@@ -273,6 +273,7 @@ def _fake_cli_text() -> str:
         "import ctypes,json,os,resource,select,signal,sys\n"
         "from pathlib import Path\n"
         "mode,inputs,marker=sys.argv[1:]\n"
+        "initial_umask=os.umask(0o077)\n"
         "Path(marker).write_text('entered',encoding='ascii')\n"
         "if mode in ('timeout','cancel','parent-death','rss'):\n"
         " signal.signal(signal.SIGTERM,signal.SIG_IGN)\n"
@@ -288,7 +289,8 @@ def _fake_cli_text() -> str:
         "except PermissionError: blocked=True\n"
         "status=dict(x.split(':',1) for x in Path('/proc/self/status').read_tex"
         "t().splitlines() if ':' in x)\n"
-        "result={'uid':os.getuid(),'gid':os.getgid(),'groups':os.getgroups(),'pgid':os.getpgrp(),\n"
+        "result={'umask':initial_umask,'uid':os.getuid(),'gid':os.getgid(),'gro"
+        "ups':os.getgroups(),'pgid':os.getpgrp(),\n"
         " 'pid':os.getpid(),'nnp':status['NoNewPrivs'].strip(),'caps':[status[k].strip() for k in\n"
         " ('CapInh','CapPrm','CapEff','CapBnd','CapAmb')],'fds':sorted(owned),'"
         "env':dict(os.environ),\n"
@@ -403,8 +405,11 @@ def _run_native(
                 elif uid != _CLIENT_UID:
                     with pytest.raises(helper.HelperError, match="attestd peer required"):
                         helper.serve_connection(
-                            connection, policy=_SyntheticPolicy(fixture, mode), clock=fixture.clock,
-                            run_root=fixture.runs, request_timeout_ms=5000,
+                            connection,
+                            policy=_SyntheticPolicy(fixture, mode),
+                            clock=fixture.clock,
+                            run_root=fixture.runs,
+                            request_timeout_ms=5000,
                         )
                 else:
                     policy = _SyntheticPolicy(
@@ -452,6 +457,7 @@ def _inspect_native(fixture: _Fixture) -> None:
     assert data["gid"] == _CLI_UID
     assert data["groups"] == []
     assert data["pid"] == data["pgid"]
+    assert data["umask"] == 0o077
     assert data["nnp"] == "1"
     assert all(int(value, 16) == 0 for value in data["caps"])
     assert data["fds"] == [0, 1, 2], "CLI inherited an authority descriptor"

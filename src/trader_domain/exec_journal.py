@@ -14,7 +14,6 @@ fills/positions/protection. No replay result may authorize a resend (EX17/18).
 """
 
 import hashlib
-import json
 import re
 from collections.abc import Iterable
 from dataclasses import dataclass, fields, replace
@@ -81,6 +80,10 @@ _SECRET_FIELDS = frozenset(
 )
 _CONTROL_START = 32
 _DELETE_CONTROL = 127
+_HIGH_SURROGATE_START = 0xD800
+_HIGH_SURROGATE_END = 0xDBFF
+_LOW_SURROGATE_START = 0xDC00
+_LOW_SURROGATE_END = 0xDFFF
 _MERGE_FIELDS = frozenset({"ej_file", "ej_seq", "ej_row_hash", "original_ts_utc_ns"})
 
 
@@ -592,6 +595,57 @@ class EjVerification:
     problems: tuple[str, ...]
 
 
+def _own_client_ids(value: object) -> set[str]:
+    if type(value) is str and OWN_CLIENT_ID_RE.fullmatch(value) is not None:
+        return {value}
+    return set()
+
+
+def _snapshot_client_ids(value: object) -> set[str]:
+    found: set[str] = set()
+    rows = value if type(value) is list else [value]
+    for row in rows:
+        if type(row) is dict:
+            found.update(_own_client_ids(row.get("client_id")))
+    return found
+
+
+def _result_client_ids(value: object) -> set[str]:
+    if type(value) is dict:
+        return _snapshot_client_ids(value.get("snapshot"))
+    return set()
+
+
+def _observation_client_ids(value: object) -> set[str]:
+    if type(value) is dict:
+        return _own_client_ids(value.get("client_id")) | _result_client_ids(value.get("result"))
+    return set()
+
+
+def _structured_note_client_ids(value: object) -> set[str]:
+    """EX17: native identity fields, never arbitrary text or a key-derived guess."""
+    if type(value) is not dict:
+        return set()
+    found = _own_client_ids(value.get("client_id"))
+    event = value.get("event")
+    if type(event) is dict:
+        found.update(_own_client_ids(event.get("client_id")))
+        found.update(_own_client_ids(event.get("client_algo_id")))
+    found.update(_result_client_ids(value.get("result")))
+    for field in (
+        "observation",
+        "position",
+        "cover_fills",
+        "not_found_first",
+        "not_found_second",
+        "open_orders",
+        "all_orders",
+        "trades",
+    ):
+        found.update(_observation_client_ids(value.get(field)))
+    return found
+
+
 def _readable_identities(data: bytes) -> tuple[set[DispatchKey], set[str]]:
     keys: set[DispatchKey] = set()
     clients: set[str] = set()
@@ -601,6 +655,7 @@ def _readable_identities(data: bytes) -> tuple[set[DispatchKey], set[str]]:
         return keys, clients
     values = [payload.get("key")]
     client_values = [payload.get("client_id")]
+    clients.update(_structured_note_client_ids(payload.get("evidence")))
     record = payload.get("record")
     if type(record) is dict:
         values.append(record.get("key"))
@@ -616,13 +671,170 @@ def _readable_identities(data: bytes) -> tuple[set[DispatchKey], set[str]]:
     return keys, clients
 
 
+class _PrefixEndError(ValueError):
+    """A valid canonical JSON prefix needs more bytes."""
+
+
+class _PrefixInvalidError(ValueError):
+    """Already-seen bytes cannot belong to a canonical JSON value."""
+
+
+class _CanonicalPrefix:
+    """Bounded JSON prefix grammar, independent of decoder error wording.
+
+    Actual canonical bytes are ASCII without insignificant whitespace, fractions
+    or exponents. Complete string tokens are checked by the same canonical format;
+    incomplete tokens are admitted only while a valid continuation remains.
+    """
+
+    def __init__(self, text: str) -> None:
+        self.text = text
+        self.offset = 0
+
+    def _take(self) -> str:
+        if self.offset == len(self.text):
+            raise _PrefixEndError
+        char = self.text[self.offset]
+        self.offset += 1
+        return char
+
+    def _peek(self) -> str:
+        if self.offset == len(self.text):
+            raise _PrefixEndError
+        return self.text[self.offset]
+
+    def _expect(self, expected: str) -> None:
+        if self._take() != expected:
+            raise _PrefixInvalidError
+
+    def value(self, depth: int) -> None:
+        if depth > MAX_NESTING:
+            raise _PrefixInvalidError
+        char = self._peek()
+        if char == "{":
+            self._object(depth)
+        elif char == "[":
+            self._array(depth)
+        elif char == '"':
+            self._string()
+        elif char in "-0123456789":
+            self._integer()
+        elif char == "t":
+            self._literal("true")
+        elif char == "f":
+            self._literal("false")
+        elif char == "n":
+            self._literal("null")
+        else:
+            raise _PrefixInvalidError
+
+    def _literal(self, token: str) -> None:
+        for expected in token:
+            self._expect(expected)
+
+    def _integer(self) -> None:
+        negative = self._peek() == "-"
+        if negative:
+            self._take()
+        first = self._take()
+        if first == "0":
+            if negative:  # Canonical integer zero is 0, never -0.
+                raise _PrefixInvalidError
+            return
+        if first not in "123456789":
+            raise _PrefixInvalidError
+        while self.offset < len(self.text) and self.text[self.offset] in "0123456789":
+            self.offset += 1
+
+    def _hex_unit(self) -> int:
+        digits = ""
+        for _ in range(4):
+            char = self._take()
+            if char not in "0123456789abcdef":
+                raise _PrefixInvalidError
+            digits += char
+        return int(digits, 16)
+
+    def _unicode(self) -> None:
+        codepoint = self._hex_unit()
+        if _HIGH_SURROGATE_START <= codepoint <= _HIGH_SURROGATE_END:
+            self._expect("\\")
+            self._expect("u")
+            low = self._hex_unit()
+            if not _LOW_SURROGATE_START <= low <= _LOW_SURROGATE_END:
+                raise _PrefixInvalidError
+        elif (
+            _LOW_SURROGATE_START <= codepoint <= _LOW_SURROGATE_END
+            or _CONTROL_START <= codepoint < _DELETE_CONTROL
+            or codepoint in {8, 9, 10, 12, 13}
+        ):  # Native JSON uses the short escapes.
+            raise _PrefixInvalidError
+
+    def _string(self) -> str:
+        start = self.offset
+        self._expect('"')
+        while True:
+            char = self._take()
+            if char == '"':
+                token = self.text[start : self.offset].encode("utf-8")
+                try:
+                    value = loads_strict(token)
+                    if type(value) is not str or canonical_bytes(value) != token:
+                        raise _PrefixInvalidError
+                except CanonicalJsonError:
+                    raise _PrefixInvalidError from None
+                return value
+            if char == "\\":
+                escape = self._take()
+                if escape == "u":
+                    self._unicode()
+                elif escape not in '"\\bfnrt':
+                    raise _PrefixInvalidError
+            elif ord(char) < _CONTROL_START or ord(char) >= _DELETE_CONTROL:
+                raise _PrefixInvalidError
+
+    def _object(self, depth: int) -> None:
+        self._expect("{")
+        if self._peek() == "}":
+            self._take()
+            return
+        previous: str | None = None
+        while True:
+            key = self._string()
+            if previous is not None and key <= previous:
+                raise _PrefixInvalidError
+            previous = key
+            self._expect(":")
+            self.value(depth + 1)
+            delimiter = self._take()
+            if delimiter == "}":
+                return
+            if delimiter != ",":
+                raise _PrefixInvalidError
+
+    def _array(self, depth: int) -> None:
+        self._expect("[")
+        if self._peek() == "]":
+            self._take()
+            return
+        while True:
+            self.value(depth + 1)
+            delimiter = self._take()
+            if delimiter == "]":
+                return
+            if delimiter != ",":
+                raise _PrefixInvalidError
+
+
 def _incomplete_json(raw: bytes) -> bool:
     try:
-        json.loads(raw.decode("utf-8"))
-    except UnicodeError:
+        parser = _CanonicalPrefix(raw.decode("utf-8"))
+        parser.value(0)
+    except _PrefixEndError:
+        return True
+    except (UnicodeError, _PrefixInvalidError):
         return False
-    except json.JSONDecodeError as error:
-        return error.pos >= len(error.doc.rstrip()) or error.msg.startswith("Unterminated string")
+    # A complete value, even one with a bad row schema, is never a torn append.
     return False
 
 

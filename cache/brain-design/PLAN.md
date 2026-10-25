@@ -1145,6 +1145,7 @@ Stages:
 **Brains tile (Linux plan Amendment 2, :758):**
 - a pastel band and an original line icon; the name;
 - chips: role, state (متصل / الحصة منتهية حتى hh:mm UTC / يلزم تسجيل الدخول / معطّل / خطأ مؤقت / جارٍ الفحص / غير مثبت / غير متاح), terms (section 4, with source and date, and WARN when stale), weight with its basis (EQUAL, SHRUNK, MEASURED, EXCLUDED), active account label;
+- User amendment2026-10-25: each brain/account row also displays the linked account email, sourced from official account metadata and bound to the active provider/account/execution-context generation. Keep email KNOWN/ABSENT/UNKNOWN separate from reported sign-in and inference readiness; missing or unsupported metadata is UNKNOWN, never a guessed email from account labels, usernames, token files or JWTs. Clear/reject stale identity after an account/context switch. This is authenticated portal-only display, escaped and bidi-isolated with no-store; do not put real email into prompts, logs, source, evidence captures, general SSE or brain journals. Reuse B6/B7/B11 account/process owners; no second account book, credential reader or model call for refresh. FN8/P17 reuses the same projection.
 - "n_eff X of 150, ETA";
 - calls today against the cap; p50 latency; measured overhead tokens; the age of the last call.
 - UNAVAILABLE tiles show the exact English M§80 sentence, with an Arabic line below it.

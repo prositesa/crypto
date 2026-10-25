@@ -1,6 +1,6 @@
 ---
 
-## Current20261025: E0MERGED; observerboundedCLOSED; Kimiloginconfirmed/userhandlesClaude
+## Current20261025: E0MERGED/E1actual8candidates; fiveauthconfirmed/Grokheld; next2sourceclaims
 
 ## Now (single current state; 2026-10-25; owners remain on the work board)
 
@@ -59,8 +59,8 @@
   strictDecimal/untrustedSnapshot faults, minimum8. M5-14/15/21/87 still UNRECOVERED/UNKNOWN;
   recovery b3ba/75efd810 stays, no aliases/equivalence/recovered meanings/kills invented.
   Product laws/gates unchanged; call AssertionError or exact pytest.fail.Exception only;
-  import/collection/setup/type/timeout/unexpectedruntime/INFRA zero credit. Campaign native0.
-  handoff_audit CLAIMED cache-only immutable builder/preparation, strict existing scratch
+  import/collection/setup/type/timeout/unexpectedruntime/INFRA zero credit. Campaignfirst8terminalcandidatesbelow; initialpreparationnative0historical.
+  handoff_audit completedcache-only immutable builder/preparation, strict existing scratch
   driver unchanged. ROOT releases only after accepted E0 and exact committed archive pins.
 - **P6 retained components:** server65/7d379cc0/all1360 +prior149/8/70/145/97/2327 retained.
   IMAGE producer1e00/testbe7 unchanged in6f90; ordinary22/e2b64524 retained. ROOT-qualified
@@ -89,11 +89,12 @@
   replay/fresh109/fullgateclaim. Read/Writemechanics usable; orphanmaintenance/consumeruidgid/
   actualtrust/signatureloader/approval/seq/authority andfullP6 remainOPEN. PRbranchsource is
   preserved; requiredwholegate waitscoherentacceptedE0+realS09dependency, no knownREDreplay.
-- **E1 eightcampaign preparation COMPLETE e74fd7d5 (native0):** cache builder59885027 and
-  savedresultsauditor4dca2e95/strict4driverbytesexact/static8PASS. No archivebound untilactual
-  acceptedE0. ROOTrelease pins actualhead/manifest/ZIP/image/gate/profile/locks/adoption and
-  acceptedE0receipt; onlythen unchangeddriverprepare and firstcausal8trials/restoredchecks.
-  Old100valid remains100, missing4historicalIDsUNKNOWN/no aliases orkillcredit.
+- **E1 firstcausal8 TERMINAL candidates, primaryauditpending:** source4d91c8c9/all1324/
+  ZIPd06eb6da includesacceptedE0actual32df6+PR10a63. Existingbuilder598850/auditor4dca reused;
+  ROOTpreparerelease04bc andnative301360 bindbundle1563/imageb04/profile500/locks/adoption.
+  Firstnative22462CONSUMED exit0/8KILLED_CANDIDATE/allrestorevalid, no repeatedtrial. Original
+  missing4IDsUNKNOWN/known4+NEW4noaliases. KR4auditsactualCALLcauses/rawproofs; ROOTacceptance,
+  onefinalsourcebatchlinux_final_review andofficialfinalwholegate remainOPEN. No E1completionyet.
 - **PR10 CLOSED/MERGED actualGitHub2026-10-25 14:35:58UTC:** expected09f64e9f ordinary
   mergeda63bcc48cbc3d7108b2dd7af389e4b56eeb4fcfa; GitHubmerged=true/stateclosed/headexact,
   readback pr10-final-acceptance-and-merge/GitHub-merged-readback.json. Accepted sourced513/
@@ -124,13 +125,30 @@
 - **Plan update applied narrowly:** exact19lineuserfile read, sourceplanbrain/p5/Linux hashes
   unchanged; observercontract unaffected. handoff_audit NEW2implementation resumed onexisting
   claim aftershortplan-check hold688b, no lostedits/no repeatedhistory oroldgates.
-- **AI account status current / userrunslogincommands:** CodexChatGPTconfirmedrouter+Windows;
-  Claudeauthstatusfalseboth beforeuserlogin. KimiNOWofficialloginreturned
-  Logged in to managed:kimi-code/exit0; receiptai-account-status-20261025/kimi-official-result.json.
-  Grok/Copilot/AGYcurrentUNKNOWN; historicalall6connected20261024notfreshproof. Userfirstasked
-  activationcodes thenclarifiedCOMMANDSforhimtorun. ROOTcancelledownClaude64501/exit1, no
-  codetyped/authsuccess ormodelcalls; usergetsWindowsSSH->trader->claudeauthlogin--claudeai.
-  No furtherassistantlogin/accountswitch; awaitusercompletionthenofficialstatuscheck.
+- **AI account status current FIVECONFIRMED:** routertraderClaudeofficialstatusloggedIntrue/
+  claude.ai/max/emailpresent; CodexChatGPTloginstatus; KimiManagedlogin. AGYofficialUIemail+
+  GoogleAIPlus/session51547closedexit0; Copilot/user show activeGitHubprositesa/99196closed0,
+  session-onlyfoldertrustexplicituserapproved. No realemailsinrepo/evidence ormodelcalls.
+  GrokcurrentUNKNOWN/banneraloneinsufficient; own41634openNO prompt becauseautoreviewrejected
+  unverifiedslashmenuandCtrlQclose; closeapprovalpending, no bypass. Auth/UIisnotfreshpaid
+  canary/entitlement orplannedproductionai-*contextacceptance. Evidencecurrent-five-provider-
+  auth-and-next-claims/. PriorClaudefalse/otherUNKNOWN receipts historicalsuperseded.
+- **E1 acceptedE0dependency SOURCE integrated:** ordinarymerge acceptedmain18179/E0actual32df6
+  +PR10a63 intoSAMEPR15. Worker12b4 resolves2metadatafilesexactacceptedmain; ROOTonlydedup
+  contract_types to2exactentries/28contracts. AlluniqueE1source/tests/Glossarybyteexact;
+  18historicalprotectedpaths exact, 2oldE0signerbaselines deliberatelyadvance toaccepteda61/d3,
+  notstale20exactclaim. Ruff/format/syntax/mypy2GREEN; no oldcohort/native replay.
+  ROOTfreezescommittedsource thenbindsactualE0acceptance14627ef1/image/profile/locks/adoption
+  intoexisting8campaignbuilder. Causal8firstnative/finalE1gate/batchreview remainOPEN.
+- **New userrequest / NEXT SOURCE CLAIMED in SAMEPR13:** finishallreadyrouterworkthrough
+  sync_state.py deploy only; currentdryrun25956LOCK_BUSY/no writes, watcher/lockpreserved.
+  B11PLANamendedinplace foractiveaccountEMAIL officialmetadata/KNOWN-ABSENT-UNKNOWN, separate
+  fromlabel/signin; safecontext/generationbinding/privacy, no token/JWTreader ornewaccountbook.
+  handoff_audit OWNSprotocol.py/server.py/NEWcall_fault_execution.py+NEWtest_call_fault.py;
+  provider_final_review OWNSNEWbrain_identity.py+NEWtest_account_identity.py ONLY. ROOTowns
+  manifest/exactscopegrants/docs/Git/native. Claimcurrent-five-provider-auth-and-next-claims/
+  claim.json mustpublishremote-before-sourceedits. Backend/authclient/fullS09 andactualportal
+  producer/consumer/composition remainOPEN; do notfabricatefixture/AttestFrame/accountmetadata.
 - **Workflow / NEXT:** userdirectscontinuethroughallremainingstages, documentingeachmeaningful
   result inthisoneHANDOFF/currentrow/sharedmemory. Routineclaimedfixesadvancewithoutmicroreview;
   oneintegratedbatch+requiredauthoritativegates beforeeachverifiedmerge. PR14actuallyMERGED32df6; continue

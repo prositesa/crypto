@@ -9,7 +9,7 @@ commit. History stays in git; this file says only what is true now.
 - الرابعة مكتملة ومنشورة ومدموجة عبر PR9. إصلاح تشغيل Linux مكتمل ضمن نطاق PR18 ومدموج رسميًا؛ لا تعاد فحوصهما المنتهية.
 - الخامسة: نتائج UserEvent133 والنطاق56 وماسحه وواجهة الأحداث2 محفوظة. أُصلح ربط حارس E0 ونجحت حالاته المتأثرة الـ18 وبقي قبوله الكامل، وتجارب E1 الثماني والبوابات النهائية؛ هذه ليست مرحلة مكتملة بعد.
 - السادسة: مكونات الخادم وIMAGE المنجزة محفوظة، ومراجعة مصدر الأساسات مغلقة. SF1 والتوثيق السلطوي والتوصيل وبقية المرحلة مفتوحة؛ الحسابات والاشتراكات مؤجلة.
-- ثلاث بوابات على النسخ المدمجة مع Linux جارية. PR10 دُمج رسميًا بعد نجاح البوابة الكاملة ومراجعة المصدر؛ PR14 لديه إصلاح محدد، وPR13 لديه خانة GrokS09 غير مكتملة. لا يثبت القبول بفحص مركز أو CI فارغ.
+- اكتملت بوابة PR10؛ بوابتا E0 القديمة وأساسات السادسة تواصلان العمل على نسختيهما المجمدتين. PR10 دُمج رسميًا بعد نجاح البوابة الكاملة ومراجعة المصدر؛ PR14 لديه إصلاح محدد، وPR13 لديه خانة GrokS09 غير مكتملة. لا يثبت القبول بفحص مركز أو CI فارغ.
 - متابعة العشر دقائق متوقفة؛ العمل المباشر والمتوازي ومزامنة GitHub والأدلة مستمرة.
 
 ## Now (single current state; 2026-10-25; owners remain on the work board)
@@ -108,6 +108,13 @@ commit. History stays in git; this file says only what is true now.
   finalhead09f differsONLYHANDOFF. Canonicalmain receivedactuala63 (whole non-doc sourceexact
   acceptedd513). This follow-up recordsresults only. ClosedPR10tasktree09f is frozen reviewcopy,
   do notadvanceclosedbranch. FullKR6/runtime/registry/router/accounts/LIVE separateOPEN.
+- **PR14 accepted PR10 dependency integrated:** currenthead d744f6490375ea4ed86c404dc20843b025f906ae ordinarymerge
+  actualmain d1294b37/verifiedPR10a63. All1298 preexisting E0 blobs outside accepted13sourcepaths+
+  HANDOFF unchanged; guard24718/test332245 and359riskpredicates exact. Original5captureCRLF
+  bytes remainexactacceptedmain, defaultdiffwarningretained/CRLFawarecheckPASS/no normalization.
+  Oldgate52643 immutable1f90 finishesnaturally; thenONErequiredcorrected-sourcegate onthis
+  dependencyintegratedsource. Actualaffected18/1d1aad3d staysqualified/no rerun. PR13 oldscope
+  archive/gate intact; remainingdependencypropagation atcoherenttaskcheckpoints.
 - **Workflow / NEXT:** claimed routine fixes and necessary checks advance without micro-review
   blocking (user893-907, AGENTS2d5161fb). One final integrated independent review per actual PR
   plus required source gates before merge; never infer acceptance from mergeable/emptyCI.
@@ -125,7 +132,7 @@ commit. History stays in git; this file says only what is true now.
 |---|---|---|
 | Phase6 SF1 verified READ kernel | win-naji; Codex01a16a93 provider_final_review/ROOTcoord; codex/p6-sf1-read | CURRENTscopeEXTENDED READ+WRITE beforefirstcoherentsourcecommit/native. READ12cd4779/e115/c6ba STATICGREEN+1314protectedbytes exact/23oldtestAST retained. SameproviderNEW2only; exclusive-temp/fsync/rename+nativeatomicity tests next. ROOTmanifest2newrows/docs/Git/native; actualtrust/fullP6 OPEN. |
 | P5 E1 adopted mutation campaign preparation | win-naji; Codex01a16a93 handoff_audit/ROOTcoord | COMPLETEe74fd7d5/builder59885027/auditor4dca2e95/strict4driverbyteexact/static8PASS; native0/noarchivebound. ROOTrelease onlyafteractualacceptedE0/frozenhead+archive+runtimepins. Missing4UNKNOWN/new4explicit, noprofile/oraclechanges. |
-| P5 E0 native phase-gate identity repair | win-naji; Codex01a16a93 kr4_review/ROOTcoord; PR14 | COMMITTED5bea/rule24718/test332245/static2GREEN/335srcunchanged; finalsourceCLOSED19407040. ActualLinux18PASS0skip/raw1d1aad3d/all1300/WTatstart exact. Oldgate52643on1f90 continues; integrateacceptedPR10 then requiredcorrectedsourcegate. |
+| P5 E0 native phase-gate identity repair | win-naji; Codex01a16a93 kr4_review/ROOTcoord; PR14 | CORRECTEDSOURCE d744f6490375ea4ed86c404dc20843b025f906ae afterordinaryacceptedPR10main; 1298protectedoldblobs exact/5capturebytes originalCRLF unchanged. Rule24718/test332245/sourcefinal19407040/native18PASS1d1aad3d retained. Oldgate52643on1f90 thenrequirednewscopegate. |
 | P5 E1 verification clarification independent review | win-naji; Codex01a16a93 foundation_final_review/ROOTcoord | CLOSED independentb643ec6b APPROVED exact verification-onlyerratum/8distinctcurrentfaults/oracles, originalmissing4 UNKNOWN/no equivalence. ROOTadopted explicitreceipt, native0/kill0. |
 | Phase6 next disjoint programming plan | win-naji; Codex01a16a93 provider_final_review/ROOTcoord | CLOSED proposalee890804/sourceproof18b71f02; primarySF1 READ firstboundedtask, retainedSI3/SI11materials intact. ROOTaccepted separatetaskbranch/sourceclaim; no source/native byinventory. |
 | PR10+PR14 final independent integrated reviews | win-naji; Codex01a16a93 NEWfoundation_final_review/ROOTcoord | PR10source50924602+actualfull35199eachGREENd9b49ade/MERGED09f->a63 GitHubverified. PR14samebatchsourceCLOSED19407040 afterfix5bea+actual18PASS1d1aad3d; requiredcorrectedsourcegate pending. |

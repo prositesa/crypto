@@ -115,15 +115,17 @@ commit. History stays in git; this file says only what is true now.
   refused BEFOREnative/0tests. Historicalenumh4 names reusable runner, not Phase4 replay.
 - **NEXT:** CORE10000 witnessV1 nlink1 assumption caught BEFOREnative: product intentionally
   hardlinks eachmanagedbackup. KR4V2 corrects witness-only regular/owner600/nlink>=1 plusfinal
-  exactmanagedinode/path-count check; nonce/domain/generation/10000 unchanged. Runonce afterready.
-  Freeze V5 IMAGE andrun failedroot16 aftercausalfixturefix. Keepstrict60586; ARM1321,
+  exactmanagedinode/path-count check; nonce/domain/generation/10000 unchanged. SourceV2ready071a060d/1159f621; actual10000 native60339 nowRUNNINGonce.
+  V5 IMAGE frozenf35ea266/all1362/ZIP655fe0b5/rootpland82600a4; ROOT16run63056RUNNING.
+  Handoff_audit claimed originalP5Git-history-only M5definition recovery below; no guessedkills. Keepstrict60586; ARM1321,
   required2actualmutations,ordinary22+previous components acceptedqualified, no replay.
 
 ## Work board (claim before you start; one line per task)
 
 | Task | Machine | State |
 |---|---|---|
-| L6 10000 actual writes / nonce acceptance | win-naji; Codex01a16a93 ROOT; PR18 sourcee137 | Claimfbcc26ae RELEASED9af96d60; KR4witnessV1f65c/staticGREEN/native0 preserved. ROOTcaught wrongnlink1 testassumption beforeexecution (legitimateproductmanagedhardlinks); V2witness-only correctionACTIVE. Full10000/nonce/generation/readback unchanged, no oldproof donation/sourcefixclaim. |
+| P5 E1 original mutation definition recovery | win-naji; Codex01a16a93 handoff_audit/ROOTcoord; SAMEPR15 | CLAIMED cache-only history-recovery/ underexistingE1-remaining-obligations. Recover M5-14/15/21/87 from originalP5authority/sync-state Git path history only; currentlookupb3ba preserved, no fullcache/transcripts/credential search, no checkout/merge sync-state or invented meanings/kills. Publishclaimthenreadonly work. |
+| L6 10000 actual writes / nonce acceptance | win-naji; Codex01a16a93 ROOT; PR18 sourcee137 | Claimfbcc26ae RELEASED9af96d60; KR4witnessV1f65c/staticGREEN/native0 preserved. ROOTcaught wrongnlink1 testassumption beforeexecution (legitimateproductmanagedhardlinks); V2witness-only correctionCLOSED1159f621/ready071a060d; actual60339RUNNING. Full10000/nonce/generation/readback unchanged, no oldproof donation/sourcefixclaim. |
 | Direct active work / ten-minute automation | win-naji; Codex01a16a93 ROOT | App automation automation PAUSED11:26UTC afteruserresponse; API+savedstatus verified. Continue active work/checks/handoffs; CRYPTOsync watcher unaffected. Resume only later userrequest. |
 | PR18 final integrated independent review | win-naji; Codex01a16a93 linux_final_review / ROOTcoord | TERMINAL70file-sourceaudit8e6eff02/e137/all1296+ZIP: oneP2missing10000write/nonceproof, noadditionalconfirmedproductdefect. Reviewerfinding OPEN untilactualwitness; wholeacceptance also strict60586/required2. No sourcereviewreplay. |
 | L7 required causal controls | win-naji; Codex01a16a93 handoff_audit / ROOTcoord | ACCEPTED actualrequired2 e137/all1296+ZIPunchanged; ROOTprimaryreporta652178a/rawcontainer9aa6b13a/bundle87d26c3f. Designatedrealcallassert274win32cred and504secondGrantlen2,2baselinePASS+2mutantFAIL+2restoredPASS/6freshPIDs/profileexact/privatecopiesrestored. NoPhase4replay/optional5mandatorycount. |

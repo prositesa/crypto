@@ -1,0 +1,63 @@
+{
+  "E4_E5_durability_accepted": false,
+  "Phase5_accepted": false,
+  "findings": [
+    {
+      "basis": "Decoder-message heuristic replaced by recursive bounded prefix grammar with Unicode escape/pair, literal and integer handling matching actual ASCII serializer. Completed strings are validated by original loads_strict/canonical_bytes. Unchanged ej_chain_verify permits torn only on no-LF final row; complete malformed/nonfinal rows still break.",
+      "id": "E2-JOURNAL-01-TORN-UNICODE-ESCAPE",
+      "lines": [
+        674,
+        838
+      ],
+      "native_after": "PENDING_ROOT",
+      "oracles": "Original4 actual writer Unicode-prefix failures preserved; new generated sealed-row every-proper-prefix loop and8 corrupt/complete-schema negatives independently inspect classification.",
+      "source_disposition": "CLOSED"
+    },
+    {
+      "basis": "One additive structured evidence identity call; removing it restores old extractor exactly. Recover OWN IDs from native direct evidence, Order/Algo event, result.snapshot and ReadObservation branches including position/fills/absence. No arbitrary text traversal, key-derived ID or send/fill inference. Replay/merge exact; damaged files remain HALTED/UNVERIFIED.",
+      "id": "E2-JOURNAL-02-NOTE-CLIENT-ID-FENCE",
+      "lines": [
+        598,
+        671
+      ],
+      "native_after": "PENDING_ROOT",
+      "oracles": "Original3 native ALGO/engine/position failures plus free-text/unowned control preserved; new native OrderEvent/VenueOrder/VenueFill cases isolate nested identity paths from external direct IDs.",
+      "source_disposition": "CLOSED"
+    }
+  ],
+  "fresh_native_status": "Not run by reviewer; source resolution distinct from functional acceptance. ROOT owns exact affected23/30 selection and coherent ALGO/metadata qualification.",
+  "fullE2_accepted": false,
+  "independent_proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-metadata-final-review\\source-proof.json",
+    "sha256": "64ef678399dbafcef12d363ae2e1d09fbcb4ad693d29a67e83dcec56ddf1eb74"
+  },
+  "native_baseline": {
+    "ALGO_initial_witness_correction_separate": true,
+    "Journal_actual_CALL_failed": 7,
+    "controls_passed": 4,
+    "raw_sha256": "67c4c0e541f8d33a277929fcd97d855b87691ceeb0ad321b654d31094d3760ff",
+    "whole_baseline_failed": 10
+  },
+  "original_review_immutable": true,
+  "original_review_sha256": "7500e72cd6f838a3b620404386f8f725308471043b51703180fcae4b2df5fb0b",
+  "remaining": [
+    "ROOT fresh native on exact coherent source",
+    "Metadata3 native and actual _algo_binance_queries finalpin verification",
+    "E4/E5 and remaining fullE2/Phase5 work"
+  ],
+  "repair_ready": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-journal-model\\review-two\\repair\\source-ready.json",
+    "sha256": "5f2a4143741da82405177a801948fd8dbe2db821607cd37471a26e5b7c8744b6"
+  },
+  "reuse": "Original76 not replayed; all old30defs108asserts/sink exact. Selected old tail/middle/complete-invalid controls belong affected selection; unchanged serializer/hash/merge/replay types retain review.",
+  "same_integrated_batch": true,
+  "schema": "p5-e2-journal-same-batch-resolution-v1",
+  "source_findings_remaining": [],
+  "source_pins": {
+    "src/trader_domain/exec_journal.py": "bad48502e7b8f837ac770eb4a235630a91adb45883c5a2f44ef325b97c218dd0",
+    "tests/unit/execution/test_journal_model.py": "b9054780bf0aa2e8e18182fb0e74788ae0d7f3b2110422fb5639fdbb995a2bf0",
+    "tests/unit/execution/test_journal_sink_contract.py": "53ba5dd3240055a1c9d2e526f2f139544afffa349fd68287afdd61f718a4b96c"
+  },
+  "source_review_closed": true,
+  "status": "SOURCE_CLOSED_TWO_FINDINGS_RESOLVED_FRESH_NATIVE_PENDING"
+}

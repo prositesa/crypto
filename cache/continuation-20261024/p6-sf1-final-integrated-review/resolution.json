@@ -1,0 +1,145 @@
+{
+  "schema": "p6-sf1-same-final-integrated-review-resolution-v1",
+  "reviewer": "Codex /root/linux_final_review; independent of original author and bounded repair",
+  "status": "FINAL_INTEGRATED_READ_WRITE_SOURCE_REVIEW_CLOSED_NO_OPEN_FINDINGS",
+  "current_disposition_supersedes_initial_hold": true,
+  "original_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-sf1-final-integrated-review\\review.json",
+    "sha256": "6da3e7de04c00e72d682f07d218123bc6deb88b41ec32f40fb3f1cd6f6236de8",
+    "original_markdown_sha256": "c5ff9acda3e8aeda2715afffb7e33765cc63c538219c4f694b99ec8896ab3668",
+    "both_original_files_byteexact_unchanged": true
+  },
+  "scope": "Same one complete SF1 READ+WRITE producer/frozen tests/ROOT2manifest-row integrated batch. Initial whole source audit reused; inspected bounded correction independently, not a new source audit or per-slice blocking requirement.",
+  "source": {
+    "original_head": "c9a6bace3a24b5243291c603a1d7c334580398a4",
+    "corrected_head": "e0709df7ef9ea74e5e201b56bef19ce93d99ee5e",
+    "pins": {
+      "src/trader_safebox/fsio.py": "8fdecaec4de8eba6573ebb2a96b181f94b9421cdaafea1092970ceb75265cbf4",
+      "tests/safebox/frozen/test_fsio.py": "1287de046d506c9a8b78c14050743ef51cf6b5c965d957c390cb1a1b20cedd45",
+      "src/trader_safebox/data/MANIFEST.toml": "5f442e165242cb87912615a00794a0ff0f82a3a5edc12ac02bef555f0daed475"
+    },
+    "archive_files": 1393,
+    "archive_manifest_sha256": "5afc051bb205794a58f9a25f7606c7d5ff2377977c69ac2c8cbdea46d2e66e53",
+    "archive_zip_sha256": "d08b7de50c977e57a56af9bf29b60c6041ac871b5f3cd7b0e55965d2e86edd10",
+    "source_ready_sha256": "d8d7d5b0183b204a43e8454ccc93ff386f6e1ea8c8bb8f35d936a41cfe25fd28"
+  },
+  "findings": [],
+  "resolved_findings": [
+    {
+      "id": "SF1-WRITE-HARDLINK-NOOP-TEMP-TRUTH",
+      "priority": 2,
+      "status": "CLOSED_SOURCE_AND_ACTUAL_AFFECTED_NATIVE",
+      "actual_resolution": "Temporary uncertainty stays true after a returned rename. The existing postcheck fstat may clear it when st_nlink==0, proving the original held inode has no name; successful full postcheck then clears it for normal publication. Hardlink no-op st_nlink2 retains true and refuses, while the unchanged old post-swap nlink0 oracle still retains false. published=True continues to mean the native rename returned success, not pathname immutability.",
+      "independent_delta_audit": "Only _same_written_file and _publish differ after reversing the exact private cleanup alpha rename. No additional native I/O, retry, unlink, rollback, scope grant or scanner change is added.",
+      "regression_adequacy": "New test creates the actual same-inode hardlink immediately before native os.replace and observes both names with nlink2; it requires PUBLICATION_CHANGED, published=True, directory_synced=False, retained=True, both names/same inode/data preserved, no unlink and unchanged FD inventory.",
+      "native_result": "Actual named new hardlink control passes as one of the seven terminal cases."
+    }
+  ],
+  "known_SCOPE_failure": {
+    "status": "CLOSED_SOURCE_ALPHA_RENAME_AND_ACTUAL_WHOLE_SOURCE_NODE_PASS",
+    "resolution": "Only private _close_all definition/reference renamed to _close_owned_descriptors; reversed alpha normalization leaves original READ bodies identical. Scanner/grants and original tests are unchanged. Whole-source SCOPE node passes in actual7."
+  },
+  "independent_preservation": {
+    "old_test_file_prefix_byteexact": true,
+    "all49_old_top_definitions_AST_exact": true,
+    "all42_old_test_definitions_AST_exact": true,
+    "all142_old_assert_nodes_retained": true,
+    "new_test_definitions": 1,
+    "new_assert_nodes": 8,
+    "READ_behavior_alpha_equivalent": true,
+    "manifest_old50rows_exact": true,
+    "all52manifest_path_kind_pairs_unchanged": true,
+    "only2_owned_manifest_sha256_values_updated": true
+  },
+  "actual_affected_native": {
+    "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-SF1-FINAL-REPAIR-SOURCE\\P6-SF1-FINAL-AFFECTED7\\result.json",
+    "result_sha256": "7eb1f5c5c77b407a5529143b52bae2dc67ca0456eea1c3a502e55daf517a0963",
+    "raw_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-SF1-FINAL-REPAIR-SOURCE\\P6-SF1-FINAL-AFFECTED7\\run.log",
+    "raw_sha256": "920f009286144900eba7ce8380ce07e75e67c47371a22a5d7b34fe914e691c41",
+    "selection_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-SF1-FINAL-REPAIR-SOURCE\\P6-SF1-FINAL-AFFECTED7\\selection.json",
+    "selection_sha256": "59a49c61f90892cf4dd75f632e901a58141e4bce78de604eaf3041752572c085",
+    "saved_result": {
+      "source": "e0709df7ef9ea74e5e201b56bef19ce93d99ee5e",
+      "exit": 0,
+      "source_unchanged": true,
+      "actualWT_atstart_byteexact": true,
+      "pins": 1393,
+      "leg": "B",
+      "log_sha256": "920f009286144900eba7ce8380ce07e75e67c47371a22a5d7b34fe914e691c41",
+      "autoretry": false
+    },
+    "native_result_document": {
+      "started_utc": "2026-10-25T15:57:42.556420+00:00",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "max_rss_kib": 75912,
+      "steps": {
+        "snapshot": {
+          "exit": 0,
+          "seconds": 25.8,
+          "tail": "{\"files\": 1393, \"directories\": 145, \"skipped\": 0}",
+          "files": 1393,
+          "directories": 145,
+          "skipped": 0
+        },
+        "install": {
+          "exit": 0,
+          "seconds": 3.8,
+          "tail": ""
+        },
+        "pytest-B": {
+          "exit": 0,
+          "seconds": 24.0,
+          "tail": "",
+          "report": {
+            "exit_status": 0,
+            "outcomes": {
+              "passed": 7
+            },
+            "deselected": 0,
+            "failures": [],
+            "skips": {}
+          }
+        }
+      }
+    },
+    "selected_nodes": [
+      "tests/safebox/frozen/test_fsio.py::test_write_hardlink_noop_retains_temporary_truth_without_unlink_or_fd_leak",
+      "tests/safebox/frozen/test_fsio.py::test_write_observed_postrename_swap_is_published_refusal_without_rollback",
+      "tests/safebox/frozen/test_fsio.py::test_write_real_bytes_atomic_replace_and_explicit_folder_mode",
+      "tests/safebox/frozen/test_fsio.py::test_write_faults_preserve_publication_truth_without_false_rollback[directory_fsync]",
+      "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"
+    ],
+    "case_mapping": {
+      "new_hardlink_noop": 1,
+      "old_observed_postrename_swap": 1,
+      "native_write_positive_600_640_644": 3,
+      "directory_fsync_fault": 1,
+      "whole_source_SCOPE": 1
+    }
+  },
+  "retained_original_evidence": {
+    "original_result": "c9a/all1393 actual107PASS+1SCOPEFAIL/rawfa219387",
+    "qualification": "Original107 passes remain their original source-qualified evidence. Five previously passing affected cases are rechecked for the concrete repair, the one old failed SCOPE case now passes, and one new case passes. No fresh107,109 or whole-gate result is claimed and no count is formed by summing overlapping executions. Original RED/raw/report remain unchanged."
+  },
+  "independent_review_closed": true,
+  "bounded_source_acceptance": true,
+  "full_phase6_complete": false,
+  "full_SF1_production_integration_complete": false,
+  "merge_eligible": false,
+  "remaining_acceptance_limits": [
+    "Any required actual broader PR/phase authoritative gate is still required; known PR13 whole-gate REDaa41/GrokS09 is not waived.",
+    "Actual signed release/hash/signature trust data, loader, approval pins, production RootPolicy, consumer UID/GID/ownership and safe orphan maintenance remain separate explicit work; no invented release or trustedconsumer/pin.",
+    "Router/accounts/paidcalls/captures/LIVE remain deferred or separately unauthorized."
+  ],
+  "actions_by_reviewer": {
+    "source_edits": 0,
+    "tracked_docs_edits": 0,
+    "Git_mutations": 0,
+    "product_imports": 0,
+    "tests_native_Docker_runs": 0,
+    "passed_cohort_replay": 0,
+    "cache_report_only": true
+  },
+  "next": "ROOT records this same-batch closure and actual7 in HANDOFF/current rows with source/result, preserving original107/RED and all other open Phase6 scope. No repeat of completed native cohorts or LinuxPR18."
+}

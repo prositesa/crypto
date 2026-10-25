@@ -1,0 +1,55 @@
+{
+  "status": "INDEPENDENT_CLI_V4_FOUR_FILE_SOURCE_REVIEW_CLOSED",
+  "issues": [],
+  "source_ready": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\v4\\source-ready.json",
+    "sha256": "faf668a0b6e0bde4ae972c654d792cab3239facb9e57ab7a45db309d82480dc4"
+  },
+  "files": [
+    {
+      "path": "tests/unit/ctl/test_entry.py",
+      "before_sha256": "5aec70b530c3cee8a36306a760713fa2471e0e12200fc25b7e7e809269640a2b",
+      "sha256": "76130bc392e4387c880e383e7daff1fff65aaca8a3e80777a6f305e154267971",
+      "actual_WT_preimage_exact": true,
+      "old_assertions_retained": 38,
+      "all_other_executable_AST_exact_after_only_declared_reversals": true
+    },
+    {
+      "path": "tests/unit/ctl/test_key_model_wiring.py",
+      "before_sha256": "bac86ce4c8de6a7781c783c1a87afeb33ad60c4c7f2214e4e31ebf1d305288ec",
+      "sha256": "f59c22b7d1fa070b0151a69abf9b7062ec7c6603dbbd432062b23c64f913da64",
+      "actual_WT_preimage_exact": true,
+      "old_assertions_retained": 41,
+      "all_other_executable_AST_exact_after_only_declared_reversals": true
+    },
+    {
+      "path": "tests/unit/vault/test_commands.py",
+      "before_sha256": "0f5c122c2e4990497e2245466dfaf6b478683110ce958c7ba6909725d6fa28c9",
+      "sha256": "019656482370c518bd1a0f2e8933bf47d9426c12c08dcef4704e39c2b16a8580",
+      "actual_WT_preimage_exact": true,
+      "old_assertions_retained": 201,
+      "all_other_executable_AST_exact_after_only_declared_reversals": true
+    },
+    {
+      "path": "src/trader/admin/vault/console.py",
+      "before_sha256": "3c1f0511ac9d5fa7801f8d51e7f8e2ed025b5e04a6a3553f945c6b464dcef190",
+      "sha256": "04b82fe1eab43d34c33853ef8335ce6b41c6952935f168114c1ce1d1bdcf958d",
+      "actual_WT_preimage_exact": true,
+      "old_assertions_retained": 0,
+      "all_other_executable_AST_exact_after_only_declared_reversals": true
+    }
+  ],
+  "proof": {
+    "all_original_assertion_nodes_AST_exact": 280,
+    "new_console_boundary_assertions": 3,
+    "typed_missing_key_fixture_corrections": 4,
+    "all_other_executable_AST_exact_after_only_declared_reversals": true,
+    "native_selection": "Exactly12 actual raw failed nodes plus1 approved formerly false-cause pass; no133 replay. Raw failure log hash verified, no new tests run."
+  },
+  "semantics": "KEY_MISSING is an actual typed FileKeys intake diagnostic for absent current/next keys, not a relaxation of FileKeys/native vault validation. Only fake composition fixtures change. Console retains the same terminal predicate/refusal class/exit/custody behavior and Linux remedy; restores original run-it-yourself wording. New assertions ensure actual interactive-console refusal rather than unrelated composition failure. Only false-current Windows documentation/null-device prose changes; Windows development/browser encoding controls remain.",
+  "bounds": "Source peer only; native13 and actualWT typecheck remain ROOT-owned. No fullL6/L7, deployment, custody or account acceptance is claimed.",
+  "actions": {
+    "imports_tests_native_mypy_mirrors": 0,
+    "source_Git_docs_edits": 0
+  }
+}

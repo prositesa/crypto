@@ -1,0 +1,61 @@
+{
+  "checked_utc": "2026-10-25T17:32:14.979780+00:00",
+  "scope": "officialCLIstatus only; no credentialfiles/login/logout/inference",
+  "router_context": "trader@172.31.0.2",
+  "laptop_context": "WindowsuserNSDAA",
+  "current_confirmed": {
+    "codex": {
+      "router_trader": "Logged in using ChatGPT; exit0",
+      "laptop_NSDAA": "Logged in using ChatGPT; exit0"
+    },
+    "claude": {
+      "router_trader": {
+        "loggedIn": false,
+        "authMethod": "none",
+        "exit": 1
+      },
+      "laptop_NSDAA": {
+        "loggedIn": false,
+        "authMethod": "none",
+        "apiProvider": "firstParty",
+        "exit": 1
+      }
+    }
+  },
+  "official_status_argv": {
+    "router_claude": [
+      "/home/trader/.local/bin/claude",
+      "auth",
+      "status"
+    ],
+    "router_codex": [
+      "/home/trader/.local/bin/codex",
+      "login",
+      "status"
+    ],
+    "laptop_claude": [
+      "C:/Users/NSDAA/.local/bin/claude.exe",
+      "auth",
+      "status"
+    ],
+    "laptop_codex": [
+      "C:/Users/NSDAA/AppData/Local/OpenAI/Codex/bin/2993767bd1dfb009/codex.exe",
+      "login",
+      "status"
+    ]
+  },
+  "current_unconfirmed": [
+    "grok_cli",
+    "kimi",
+    "copilot",
+    "agy"
+  ],
+  "unconfirmed_reason": "No independent safeauthstatusentrypoint confirmedfromofficialinstalledhelp;models/providerlist/configdoctor/daemonstatus/persistedsessionusage notauthenticationproof. Copilot/user onlyinteractive; -i/-pstartprompts so notused. No repeatedcanaries.",
+  "historical_evidence": {
+    "path": ".cache/brain-design/provider-status-20261024.md",
+    "status": "All6recordedconnected2026-10-24; historicalnotcurrent",
+    "context": "trader@172.31.0.2 cd~/ai-probe/empty",
+    "sha256": "7bd7d9bdfc066d5d5cf31220f2671eb7490fb30a2efd8cc6c3db6de6342dc927"
+  },
+  "remaining": "Claude sign-in absent incheckedcontexts, othercontextsunknown; fourproviderscurrentstatusrequiresofficialinteractiveaccountview orfuturepermittedgatedlivecheck. Productruntime integration/phaseacceptance separate."
+}

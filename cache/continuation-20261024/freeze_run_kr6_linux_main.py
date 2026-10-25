@@ -1,0 +1,3 @@
+from pathlib import Path
+import subprocess,sys
+root=Path('C:/Users/NSDAA/CRYPTO');base=root/'.cache/continuation-20261024';tree=root/'.claude/worktrees/codex-kr6-public-foundation';head=subprocess.check_output(['git','rev-parse','HEAD'],cwd=tree,text=True).strip();assert head=='d51333b4320ba9bfad1ec0c77d618d188b1744d5';assert not subprocess.check_output(['git','-c','core.fsmonitor=false','status','--porcelain'],cwd=tree,text=True).strip();label='KR6-LINUX-MAIN-SOURCE';subprocess.run([sys.executable,'-I','-X','utf8',str(base/'freeze_committed_source.py'),str(tree),label],check=True);raise SystemExit(subprocess.run([sys.executable,'-I','-X','utf8',str(base/'run_pinned_gate.py'),str(base/'linux-archives'/label),'gate','KR6-LINUX-MAIN-ACCEPTANCE']).returncode)

@@ -1,0 +1,85 @@
+{
+  "status": "PROPOSAL_SOURCE_ELIGIBILITY_SELF_CHECK_CLOSED_NO_CONCRETE_API_BLOCKER_INDEPENDENT_SIGNOFF_STILL_REQUIRED",
+  "reviewer": "Codex /root/mv14c_review",
+  "independence": "This same agent authored retained97534 proposal under earlier ROOT task. This is an honest bounded self-check, not independent author/reviewer separation. ROOT or another reviewer must provide independent disposition before source adoption.",
+  "proposal": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-user-events-implementation\\scope-and-events-proposal\\venue-events-port-proposal.json",
+    "sha256": "97534bb05bda5f552a863029abce21064a950d692895ca86ea4f9cde41060db1",
+    "bytes": 4783
+  },
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-user-events-implementation\\scope-and-events-proposal\\venue-events-proposed.patch",
+    "sha256": "014625882dc43bbb579cff7b5f037f6ed7ce39edc7d40808ab80c9138f655152",
+    "bytes": 4273
+  },
+  "files": [
+    {
+      "path": "src/trader_domain/venue_ports.py",
+      "current": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary\\src\\trader_domain\\venue_ports.py",
+        "sha256": "7827b846ace4ea76a24eed94916495de7143af90ccddc28e9ee1819caa1e8e30",
+        "bytes": 5737
+      },
+      "proposed_cache": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-user-events-implementation\\scope-and-events-proposal\\port-candidate\\src\\trader_domain\\venue_ports.py",
+        "sha256": "dfa4bcaee343214cdb55a7d5187ef6ec046aea078972cd26079c634372aa9466",
+        "bytes": 6077
+      }
+    },
+    {
+      "path": "tests/unit/execution/test_venue_ports.py",
+      "current": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary\\tests\\unit\\execution\\test_venue_ports.py",
+        "sha256": "b2c5c985b450ae0ec167e4b32a2533c171798b74870dcbc0af002477daf20833",
+        "bytes": 6732
+      },
+      "proposed_cache": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-user-events-implementation\\scope-and-events-proposal\\port-candidate\\tests\\unit\\execution\\test_venue_ports.py",
+        "sha256": "7abf8df51c11e78c33572de7daa62d574427b8070abee6be8573037185881fac",
+        "bytes": 8025
+      }
+    }
+  ],
+  "findings": [],
+  "independent_preservation_not_independent_author_review": {
+    "producer_whole_AST_exact_after_new_class_docstring_imports_and_export_reversal": true,
+    "existing_DispatchToken_VenueReads_VenueWrites_exact": true,
+    "Read18_Write7_token_first_deadline_and_capability_oracles_retained": true,
+    "test_whole_AST_exact_after_only_absence_control_replacement_and_declared_import_reversal": true,
+    "no_other_old_test_predicate_change": true
+  },
+  "API_review": {
+    "declaration": "VenueEvents(Protocol): readonly scope:VenueScope; ordinary def events(self)->AsyncIterator[UserEvent] with exact ellipsis body.",
+    "async_contract": "Ordinary def returns asynchronous iterator; no coroutine wrapper to await, no empty Event or Any payload. New test checks actual signature/type identity/get_origin/property and exact class AST; protocol-negative instantiation is explicitly intentional.",
+    "native_union": "Single actual UserEvent imported from trader_domain.user_events and checked by identity, not copied or redefined. UserEvent source remains c46eb815... and imports models without importing ports, so new ports->events->models introduces no ports cycle.",
+    "authority": "No backend/lifecycle implementation, credential/network IO, reconciliation, fill confirmation, dispatch grant or second classifier. Existing token/write methods stay exact."
+  },
+  "current_evidence_qualification": {
+    "UserEvent_first_native": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-USEREVENT-SOURCE\\P5-USEREVENT133\\native-verification.json",
+      "sha256": "3a082637fc3288286842884bb734f519f969366b38e0c8e8751672018436f7ab",
+      "bytes": 3741
+    },
+    "UserEvent_actual": "133PASS; no repeat needed because c46 event schema and its dependencies are unchanged.",
+    "scope_actual_ROOT_report": "V3metadata56PASS source56a28555/rawf0743da1, all1294pins unchanged; this is retained parent evidence, not re-executed/re-audited here.",
+    "old_proposal_pending_text": "The proposal was sealed before133 and56. Those pending-status sentences are historical, not current debt; preserve old bytes and record updated status in future source-ready/HANDOFF.",
+    "still_open": "VenueEvents new two-path application/static/native ABI/import-fence controls and full E1 acceptance remain open."
+  },
+  "eligibility": {
+    "ready_for_ROUTINE_authoring_after_exact_two_path_claim_sync": true,
+    "tracked_apply_now_authorized_by_this_review": false,
+    "current_source_unchanged": true,
+    "ROOT_or_other_independent_source_signoff_required": true,
+    "native_plan": "After claim/authoring/format/type freeze, run new events ABI and directly affected import-fence/metadata selectors only as ROOT records. Do not replay133/56/old Read18/Write7/models/IDs/outcomes cohorts.",
+    "no_new_scope_grant_requested": "Proposed imports/classes contain no new private-token implementation; ROOT must verify source/context scanner on final authored bytes, without relaxing existing fences."
+  },
+  "actions": {
+    "product_framework_imports": 0,
+    "source_edits": 0,
+    "Git": 0,
+    "tests_native": 0,
+    "mypy_statics_replayed": 0,
+    "proof_write_only": true
+  },
+  "exact_NEXT": "ROOT supplies independent disposition and claims/syncs exactvenue_ports/test_venue_ports before authoring or application. Final author freezes actual formatted/typechecked two-file source and bounded native plan; retained schema133 and metadata56 stay intact."
+}

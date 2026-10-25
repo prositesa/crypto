@@ -1,0 +1,11 @@
+--- a/src/trader_domain/exec_machine.py
++++ b/src/trader_domain/exec_machine.py
+@@ -491,7 +491,7 @@
+ 
+ def _fills(order: OrderRecord, native: _Native) -> tuple[Decimal, tuple[OrderEffect, ...]]:
+     quantity = order.cumulative_quantity
+-    if native.quantity is not None and native.quantity > quantity:
++    if native.quantity is not None and native.quantity != quantity:
+         return native.quantity, (
+             OrderEffect(EffectKind.PROTECT_FILL, _difference(native.quantity, quantity)),
+         )

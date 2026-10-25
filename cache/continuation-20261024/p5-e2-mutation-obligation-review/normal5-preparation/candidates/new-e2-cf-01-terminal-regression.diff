@@ -1,0 +1,11 @@
+--- a/src/trader_domain/exec_machine.py
++++ b/src/trader_domain/exec_machine.py
+@@ -556,7 +556,7 @@
+     candidate: OrderState,
+     effects: tuple[OrderEffect, ...],
+ ) -> tuple[OrderRecord, tuple[OrderEffect, ...]] | None:
+-    if order.state not in TERMINAL:
++    if order.state not in TERMINAL or order.state in {OrderState.CANCELED, OrderState.EXPIRED}:
+         return None
+     if order.state is not OrderState.ABSENT:
+         conflict = candidate is not order.state or quantity != order.cumulative_quantity

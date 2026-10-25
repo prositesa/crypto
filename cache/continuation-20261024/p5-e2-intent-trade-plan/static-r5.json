@@ -1,0 +1,76 @@
+{
+  "imports": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--fix",
+      "--select",
+      "I,F401",
+      "src/trader_domain/exec_machine.py",
+      "src/trader_domain/exec_plan.py",
+      "tests/unit/execution/test_intent_table.py",
+      "tests/unit/execution/test_trade_table.py",
+      "tests/unit/execution/test_plan.py"
+    ],
+    "exit": 0,
+    "stdout": "Found 4 errors (4 fixed, 0 remaining).\n",
+    "stderr": ""
+  },
+  "format_apply": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--no-cache",
+      "src/trader_domain/exec_machine.py",
+      "src/trader_domain/exec_plan.py",
+      "tests/unit/execution/test_intent_table.py",
+      "tests/unit/execution/test_trade_table.py",
+      "tests/unit/execution/test_plan.py",
+      "tests/unit/execution/test_oms_properties.py"
+    ],
+    "exit": 0,
+    "stdout": "5 files reformatted, 1 file left unchanged\n",
+    "stderr": ""
+  },
+  "ruff": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--output-format",
+      "json",
+      "src/trader_domain/exec_machine.py",
+      "src/trader_domain/exec_plan.py",
+      "tests/unit/execution/test_intent_table.py",
+      "tests/unit/execution/test_trade_table.py",
+      "tests/unit/execution/test_plan.py",
+      "tests/unit/execution/test_oms_properties.py"
+    ],
+    "exit": 0,
+    "stdout": "[]",
+    "stderr": ""
+  },
+  "mypy": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-X",
+      "utf8",
+      "-m",
+      "mypy",
+      "--no-incremental",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\mypy-cache",
+      "src/trader_domain/exec_machine.py",
+      "src/trader_domain/exec_plan.py",
+      "tests/unit/execution/test_intent_table.py",
+      "tests/unit/execution/test_trade_table.py",
+      "tests/unit/execution/test_plan.py",
+      "tests/unit/execution/test_oms_properties.py"
+    ],
+    "exit": 1,
+    "stdout": "src\\trader_domain\\exec_machine.py:2345: error: Incompatible types in assignment (expression has type \"bool\", variable has type \"Decimal\")  [assignment]\nFound 1 error in 1 file (checked 6 source files)\n",
+    "stderr": ""
+  }
+}

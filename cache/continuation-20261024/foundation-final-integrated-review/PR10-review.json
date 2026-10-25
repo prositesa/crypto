@@ -1,0 +1,188 @@
+{
+  "schema": "independent-final-integrated-review-v1",
+  "created_utc": "2026-10-25T13:37:44.881183+00:00",
+  "reviewer": "foundation_final_review; new independent reviewer; authored none of reviewed source",
+  "claim_main": "76f6d433d5a7573bf7240eebe5b1388a0173aef7",
+  "pr": 10,
+  "head": "d51333b4320ba9bfad1ec0c77d618d188b1744d5",
+  "accepted_base": "c5661b82808cfd735e65d2aef3b673e831b73be5",
+  "scope": "Actual complete PR delta: offline Kraken PUBLIC read envelope/error classification and monotonic shared request-budget foundations, retained fixtures/tests, failure-only Stage A diagnostic test change, coordination HANDOFF. Not full KR6 or venue runtime integration.",
+  "disposition": "SOURCE_REVIEW_CLOSED_NO_ACTIONABLE_FINDINGS; AUTHORITATIVE_ACCEPTANCE_PENDING_ROOT",
+  "findings": [],
+  "actual_diff_paths": [
+    "docs/HANDOFF.md",
+    "src/trader/adapters/kraken/budget.py",
+    "src/trader/adapters/kraken/outcomes.py",
+    "tests/unit/adapters/kraken/__init__.py",
+    "tests/unit/adapters/kraken/data/.gitattributes",
+    "tests/unit/adapters/kraken/data/README.md",
+    "tests/unit/adapters/kraken/data/error_candles_bad_resolution.json",
+    "tests/unit/adapters/kraken/data/error_funding_hist_not_perp.json",
+    "tests/unit/adapters/kraken/data/error_orderbook_unknown_symbol.json",
+    "tests/unit/adapters/kraken/data/error_unknown_path.json",
+    "tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json",
+    "tests/unit/adapters/kraken/test_budget.py",
+    "tests/unit/adapters/kraken/test_outcomes.py",
+    "tests/unit/ctl/test_stage_a_wiring.py"
+  ],
+  "diff_sha256": "f5188935185c47906f588837819946250a8a688d48955d5b8ca114bd94344c21",
+  "frozen_manifest_sha256": "522f903c223075e73759886a80f4d7fcd5266f57a0098c89d7f855c2b4ee6e67",
+  "frozen_zip_sha256": "2444b55df0606e3aa3f9636fc63cd37981d3213c79f76c00b7c28b9c2ee259c9",
+  "source_identity": [
+    {
+      "path": "src/trader/adapters/kraken/budget.py",
+      "sha256": "c8842fb8fa9e1a85dbfcd49ea1c08a472d2b9262096ca1fad6cb4926da3642ce",
+      "archive_manifest_and_commit_exact": true
+    },
+    {
+      "path": "src/trader/adapters/kraken/outcomes.py",
+      "sha256": "23493b38f18cab035d0812fdb8c855c8ccc325515acb26582b8f6b4b43bf9e1e",
+      "archive_manifest_and_commit_exact": true
+    },
+    {
+      "path": "tests/unit/adapters/kraken/__init__.py",
+      "sha256": "1fabce90249a860604f9b0b940cded25956f6ff59c76819bf7d9bf9164d107d1",
+      "archive_manifest_and_commit_exact": true
+    },
+    {
+      "path": "tests/unit/adapters/kraken/data/.gitattributes",
+      "sha256": "af00c1f8621be819855137f9d88c88c6c3a9b6f333334e7275d463809e62b433",
+      "archive_manifest_and_commit_exact": true
+    },
+    {
+      "path": "tests/unit/adapters/kraken/data/README.md",
+      "sha256": "054ad71f748873f393f6ef1ec6a23169e81c0e3caeaa0fb1e028d35a4e6e2e76",
+      "archive_manifest_and_commit_exact": true
+    },
+    {
+      "path": "tests/unit/adapters/kraken/data/error_candles_bad_resolution.json",
+      "sha256": "874ae234c744fb31e48c54499fba5925c5dad1ba9df4665f2cd6a694d644825d",
+      "archive_manifest_and_commit_exact": true
+    },
+    {
+      "path": "tests/unit/adapters/kraken/data/error_funding_hist_not_perp.json",
+      "sha256": "ef3e82262d5db474e68aeddf6181b74b9758167f4b81b2eb4f3c6e6ca78495e3",
+      "archive_manifest_and_commit_exact": true
+    },
+    {
+      "path": "tests/unit/adapters/kraken/data/error_orderbook_unknown_symbol.json",
+      "sha256": "ac743908d2278615bfc316251e11b3ac62ec94697d9ba3f4375f0faee7cc51b3",
+      "archive_manifest_and_commit_exact": true
+    },
+    {
+      "path": "tests/unit/adapters/kraken/data/error_unknown_path.json",
+      "sha256": "17b17acd7a20c618f3c238030ad0d735cba8c35bd0769c83651228e98572cee6",
+      "archive_manifest_and_commit_exact": true
+    },
+    {
+      "path": "tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json",
+      "sha256": "8cab6b065122300863370b07c020e71ea771ab629baaad2e0921e85e28e020e7",
+      "archive_manifest_and_commit_exact": true
+    },
+    {
+      "path": "tests/unit/adapters/kraken/test_budget.py",
+      "sha256": "3c456b2f940f76e8219f3190f7388bb6181b5b758360e44b8739d8bbd2199b16",
+      "archive_manifest_and_commit_exact": true
+    },
+    {
+      "path": "tests/unit/adapters/kraken/test_outcomes.py",
+      "sha256": "e84ce1d4631eb0ef84b7a23068ac3c13c6e02cfcb65264a01af4152680caf16b",
+      "archive_manifest_and_commit_exact": true
+    },
+    {
+      "path": "tests/unit/ctl/test_stage_a_wiring.py",
+      "sha256": "a535939cbcae90bbec09e391b1e069f4e3baac1dcfc10f4104c52ed78f273975",
+      "archive_manifest_and_commit_exact": true
+    }
+  ],
+  "fixture_identity": [
+    {
+      "path": "tests/unit/adapters/kraken/data/error_candles_bad_resolution.json",
+      "capture_bytes_exact": true,
+      "bytes": 290
+    },
+    {
+      "path": "tests/unit/adapters/kraken/data/error_funding_hist_not_perp.json",
+      "capture_bytes_exact": true,
+      "bytes": 516
+    },
+    {
+      "path": "tests/unit/adapters/kraken/data/error_orderbook_unknown_symbol.json",
+      "capture_bytes_exact": true,
+      "bytes": 415
+    },
+    {
+      "path": "tests/unit/adapters/kraken/data/error_unknown_path.json",
+      "capture_bytes_exact": true,
+      "bytes": 464
+    },
+    {
+      "path": "tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json",
+      "capture_bytes_exact": true,
+      "bytes": 10624
+    }
+  ],
+  "semantic_assessment": {
+    "budget": "Injected monotonic integer clock; nondecreasing validation; rolling interval (now-1s,now], at most 2 admissions (or configured 1); no clock UTC/sleep/network/retry. Expiry is exact. Local refusal does not consume another admission.",
+    "stop_policy": "Native ClassifiedOutcome required. HTTP403/429 or RATE_LIMITED plus exact CF1015 rule set max(existing, now+max(600, valid_reset_seconds)); later shorter outcomes cannot shorten the stop. Ordinary API_LIMIT only honors explicit positive reset, with no invented600 stop. No recorder flag, entry/WS authority or other venue state is read.",
+    "classification": "Exact native HTTP integer/status guards; five retained shape policies and fixed WS rejection patterns; unknown/malformed/incomplete/5xx remain indeterminate. Only explicit HTTP200 v3 success envelope accepted; payload admission expressly remains future. Safe fixed rules prevent raw response text entering outcome/exception fields.",
+    "boundaries": "No request send, URL grant, signer, private endpoint, execution/risk bypass, retry loop or runtime owner creation. Single-owner pool sharing is a future integration obligation, clearly documented. Repeated observation cannot clear active monotonic deadlines.",
+    "stage_a_diagnostics": "Complete base-to-head diff changes no assertion predicate, product clock, timeout, limit or production path. Existing assertion count preserved. History context is evaluated only on failed assert; configuration context reads exact native OffsetBracketObservation fields from the existing traceback; after-heavy-work diagnostic strings occur only on failed changed assertion. No arbitrary config/body/local dump or source authority is added.",
+    "docs": "HANDOFF delta records dependency propagation and explicitly distinguishes originalRED/diagnostic nonreproduction from acceptance. Production remains Linux on CCR2116; no deployment/account/LIVE authority added."
+  },
+  "stage_a_assert_counts": {
+    "base": 199,
+    "reviewed": 199
+  },
+  "evidence_qualification": {
+    "native117": "Retained native focused proof on old source5ad6572d, exit0/unchanged/result c4a91c91; own classifier/budget/tests/fixtures remain exact. No fresh117 run by reviewer.",
+    "required_K6_5": "Retained actual429-drop mutation: baselinePASS, native mutantFAIL (no BudgetRefusal), restoredPASS, original/restored budget bytes exact. Reused proof, no new kill credit.",
+    "historical_whole_gate": "Original b3dd4a80 whole gate raw02377b77 remains historical RED with six unique StageA failures. No cause inferred from absence of Kraken frames.",
+    "focused_nonreproduction": "Six focused passes on5c918ba6/rawda5b9e7a did not trigger failure-only diagnostics and prove no cause or product fix.",
+    "current_scope_gate": "KR6-LINUX-MAIN-ACCEPTANCE/session33790 on frozen d513/all1308/ZIP2444b55d is ROOT-owned. Reviewer did not poll/restart/retry; claim reported running. Tools964/Ruff/format/contracts/lock GREEN is reported by ROOT, not a whole-gate pass.",
+    "review_scope": "This is the one final integrated source review for actual PR10, not another per-slice review. Accepted Linux core/Phase4 are reused and not reopened."
+  },
+  "evidence_files": [
+    {
+      "path": ".cache/continuation-20261024/kr6-foundation/independent-review.json",
+      "sha256": "814b854e023e52f418cf8c2d175a4bdb02ec34220e372c73fda954fb65396fb2"
+    },
+    {
+      "path": ".cache/continuation-20261024/kr6-foundation/independent-preservation-review.json",
+      "sha256": "f2308824ea7d1cae57849ca14c4a86c4f0657d5183173167855151926d178ef7"
+    },
+    {
+      "path": ".cache/continuation-20261024/kr6-foundation/final-source-binding/mv14-source-binding-review.json",
+      "sha256": "2fd95a9637de2f04f9d6671303c068fef7a3fe71e3951528c261749527a1a962"
+    },
+    {
+      "path": ".cache/continuation-20261024/kr6-foundation/K6-5/receipt.json",
+      "sha256": "e0eb678751a605dc015bdf1b183961548c85ac2a54e0ab1de89d3fa32c3fa401"
+    },
+    {
+      "path": ".cache/continuation-20261024/linux-archives/KR6-FOUNDATION/result.json",
+      "sha256": "c4a91c91de14e220576cdeaca15747fcba5748020eccdf0349280a0d8c6cd149"
+    },
+    {
+      "path": ".cache/continuation-20261024/kr6-foundation/final-gate-integrated/terminal-review.json",
+      "sha256": "2fc2b6fa249708ffae7f980b1412659923dc4da0cc1f5812ee62f1461fb11d98"
+    },
+    {
+      "path": ".cache/continuation-20261024/kr6-foundation/stage-a-diagnostic-native-review/receipt.json",
+      "sha256": "ac1d35f76001a88f708b1a4df535b63d922609e9873a57d1bd893ffd9f10b78b"
+    }
+  ],
+  "remaining_acceptance": [
+    "ROOT must consume and bind the actual authoritative strict gate terminal verdict to exact reviewed source before any merge.",
+    "If gate exposes concrete failures, retain original RED and diagnose changed/failed scope without automatic retry or weakening.",
+    "Full KR6 settings/endpoints/clients/parser/codec/registry/runtime adoption remain separately open; not requirements invented for this bounded PR."
+  ],
+  "reviewer_execution": {
+    "project_imports": 0,
+    "tests_or_mutants_or_native_or_docker_runs": 0,
+    "gate_polls": 0,
+    "source_or_tracked_or_git_writes": 0,
+    "network_calls": 0,
+    "writes": "Only assigned report cache directory"
+  }
+}

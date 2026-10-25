@@ -7,7 +7,7 @@ commit. History stays in git; this file says only what is true now.
 
 - التشغيل المعتمد كله على Linux في حاويات الراوتر؛ اللابتوب للتطوير والفحوص والمزامنة والتصفح فقط.
 - أُجّل النشر ومزامنة ملفات الراوتر بطلب المستخدم، وعُطّل auto_deploy؛ الكود وأدلة الفحوص مستمران مع GitHub.
-- تصحيح المعلومات مدموج PR17. ربط خزنة Linux في PR18 اجتاز13حالة أوامر و33عقدًا و8حالات إصلاح وضبط؛ نجاحات63و167محفوظة. فحص الأنواع الفعلي47ملفًا بلا أخطاء؛ حُذفت استثناءات L6 المثبتة واجتازت11حالة، وأُضيفت تغطية ARM بخمسة مسارات مراجَعة؛ نجح ARM الموسع1278حالة بلا تخطٍ على النسخة الحالية والبوابة القديمة أظهرت7حالات جديدة قيد الإصلاح؛ نجح ARM للمصدر المصحح1321حالة؛ بقيت نتيجة البوابة الكاملة ومعالجة حالة PAPER. طُبق إصلاحا تأكيد الاستعادة وإعادة التهيئة مع الأرشفة بعد مراجعتين مستقلتين؛ اجتازت70حالة فعلية تشمل6انقطاعات SIGKILL. تصحيح الأنواع المراجَع مطبق وفحصه49هو التالي؛ لا دمج قبل البوابة المطلوبة للمصدر النهائي.
+- PR17 مدموج. في PR18 أُصلحت الاستعادة وإعادة التهيئة:70حالة ناجحة، وفحص الأنواع51ملفًا بلا أخطاء، وARM1321بلا تخطٍ. البوابة القديمة RED؛ فحص إصلاحاتها7نجاح وحالة نصية واحدة صُححت بعد المراجعة وتنتظر التحقق. حالة PAPER لم تُعد الظهور في التشخيص، وسببها القديم غير مثبت. البوابة الكاملة للمصدر السابق ما زالت جارية؛ لا دمج قبل قبول المصدر النهائي.
 - UserEvent في الخامسة اجتاز133حالة فعلية؛ منح STREAM وربط VenueEvents باقيان، فلا قبول كامل لـE1 بعد.
 - الرابعة مكتملة وPR9 مدموج. الخامسة والسادسة محفوظتان؛ PR10 وPR14 ما زالا RED. بوابات نقل Linux الكاملة وإزالة البقايا باقية.
 
@@ -102,7 +102,7 @@ commit. History stays in git; this file says only what is true now.
 - **P5/P6 preserved:** PR13 server65LinuxPASS/1360pins and earlier components retained;
   IMAGE/SF1/charter/attestation/authority ledger/toolobserver/context/fullP6 OPEN. PR15
   models qualified148union(143retained+5fixed),IDs94,write426+2OP4x10k retained; UserEvent2
-  c46eb815/a574dfb6 frozen/static/peer,133expected/native0; STREAM78c4b21f/VenueEvents97534bb0
+  c46eb815/a574dfb6 committed971245/native133PASS below; STREAM78c4b21f/VenueEvents97534bb0
   proposals unapplied; fullP5 OPEN. Accounts/subscriptions deferred, no credentials/login/LIVE.
 - **Required L6 recovery features are now reviewed and SOURCE-APPLIED, not accepted yet:**
   Source4 uses CLIready8c3e0f5f/ROOTpeera1d74258 plus ownerready1568025b/MVpeer06dc24c1;
@@ -120,11 +120,11 @@ commit. History stays in git; this file says only what is true now.
   rawb7065605ab4d742db0f65a57fec9f94e7c8135a8ab4c8de038e5184ad88ac8c1.
   Type-onlyV2/5dde3913 peerb52133ed now APPLIED: local list annotation, defining imports with
   true owner consumer identity, fixed same sentinel Path. Coherentactual-context shadowmypy2PASS/
-  raw0c37c415,50pins unchanged; fresh actualWT49 NEXT. Reuse70 with explicit type-delta
+  raw0c37c415,50pins unchanged; actualWT49 f713 is GREEN below; Reuse70 with explicit type-delta
   qualification, no new exactbyte native credit/70replay. No production-runtime behavior change.
   Fresh actualWT49 onf713 GREEN0errors/all49pins unchanged,
   rawb1fdd8413863455c6896d811c9ab42dc9256d679a668643bb18df2318c3bc875.
-  Old924A/B gate continues naturally; ARM1278on924 is valid pre-repair proof, not acceptance
+  Old924A/B gate is terminal RED below; ARM1278on924 is valid pre-repair proof, not acceptance
   of this changed owner/CLI. No merge before required repaired-source verification.
   H1kill200 is later (L6requires50); crossUIDexport/custody is L9/H1. Existing bounded
   corrupt-current restore works; oversized/symlink refusal is required safety, not a recovery gap.
@@ -154,7 +154,7 @@ commit. History stays in git; this file says only what is true now.
   processguard. No direct skip/xfail/Windowsfixture consumers; actualARM no-skip still required.
   Entire gate AST besides tuple exact; baseline/ledger/compare/limits/resources/timeouts/floor
   unchanged. Old P4ARM does not prove new vault source; transportRSA is not a new full
-  encryptedRSA integration proof. Native gate/ARM execution NEXT, no acceptance yet.
+  encryptedRSA integration proof. ARM1321 on recovery source PASS below; fullL6 gate remains open.
 - **L6 authoritative check status:** frozen source924887c1786a967808e4b7865ea29e4e2b501a70,
   archive9768edf6/all1301pins; official gate L6-CLOSURE plus arm64 L6-VAULT-ARM.
   Process/log/result files live in .cache/continuation-20261024/linux-archives/L6-CLOSURE-SOURCE.
@@ -162,7 +162,7 @@ commit. History stays in git; this file says only what is true now.
   Tools component FINISHED: Ruff/format,23importcontracts and lock verification PASS; whole
   native mypy963sourcefiles has only4retained L7 diagnostics in test_windows_real.py (unreachable1,
   unused-ignore3), no new errors. Rawtools logc33b21871acd4b2dc8fc3daffcfec5ba415deb42017ed064f75f531b964a7462.
-  NativeA/B still RUNNING; ARM finished1278PASS as above. Tools alone is not full acceptance.
+  NativeA/B finished RED below; ARM1278PASS is historical pre-recovery. Tools alone is not full acceptance.
 - **L7 legacy backend cleanup exact21 paths CLAIMED for cache preparation only:**
   claim .cache/continuation-20261024/linux-runtime-reconciliation/l7-claim-source-preparation/claim.json.
   ROOT/handoff_audit author, MV independent portable-oracle mapping/review; cache-source release
@@ -208,33 +208,41 @@ commit. History stays in git; this file says only what is true now.
   ROOT5ready90fd77b6/MVpeer83a8a92e CLOSED plus paperready a66d3ffa/ROOTpeere76168a2 CLOSED
   now applied. Claims+extension byteexactsync62060e19. Six deterministic fixes preserve all old
   production rules/assertions; paper is diagnostic only, original CALC_FAILURE causeUNKNOWN.
-  Next6failed+directlyaffectednote/GLreverse controls only; originalSIMULATIONA diagnostic once.
+  Actual59e STATIC8 finished7PASS/1FAIL/all1301pins, raw39ee96985080786ea311b2468c39002e816de2719ca704ac6d9285773875f25f.
+  Only publicSAFE09 note lacks literal-----BEGIN. NOTEvalue-onlyV2 ready4c5063a8/peer0e299e7f
+  now SOURCE-APPLIED5009a9e7: spell -----BEGIN/-----END; wholemoduleAST exceptvalue exact.
+  Native NEXT only that failed public-note node; seven passes retained, no test weakening.
+  ActualWT51 on59e GREEN/all51pins/raw918734ea957dd4753b8d4ca0aba97793773f2fcb1fa479a6e2953922f26612f8.
+  Retain51/ARM1321 with explicit NOTEdata-only delta qualification; no repeat or newbyte credit.
+  OriginalSIMULATION/A diagnostic once PASS/all1301pins/raw178825fca580cef9033cd7775c64f11dfc17fac89acf2b66fc84db2dbd2111dd:
+  NONREPRODUCTION ONLY, no causal product fix or oldfailure erasure. Failure-only diagnostic remains.
   No whole-gate restart before actual repair results and complete current findings disposition.
   Follow-up scope-extension.json adds SECURITY and exactly5misclassifiedtimewindows marker
   removals (GL381/401/1113/1161, SECURITY251), preserving all following text/numbers/authority.
   Other genuine platform-history markers stay; this does not reinstate separately superseded rules.
   No production SB/risk rule, numeric limit, clock freshness, success predicate or original
-  SAFE09 safeguard removal. Native next only failed/directlyaffected scope, no oldpasses replay.
+  SAFE09 safeguard removal. Only failed public-note node remains in this deterministic scope.
 - **P5 UserEvent schema scope exact2 CLAIMED:** only PR15 scope.py/test_tripwires.py,
   pins/proposal05ec31f3 in l6-924-followups-source-checkpoint/p5-userevent-scope-claim.json.
   KR4 cache author/MV independentpeer, source AFTERclaimsync. Three exactSTREAM schema rows
   plus canonical-binding/exact4ASTroles/class/base/stamp/8typeunion guards and negative controls;
   old5TRADErows/rawscanner/apply/unused unchanged. No actuallistenKey access/payload permission,
   no UserEvent producer/133replay/VenueEvents change; fullE1 remainsOPEN.
-- **NEXT:** check the6followups/onepaperdiagnostic and collect finalL6 result without duplicate runs; retainARM1321/prepare strictgate3/sourceL721
-  cache in parallel and preserve first P5UserEvent133PASS with genuine source pins. No L7
-  product apply/PR merge before required L6 acceptance; no fake SCOPE waiver or router deploy.
+- **NEXT:** run only repaired publicSAFE09 node, collect running f713 full-gate disposition,
+  and review P5 scope2 candidate when frozen. L7legacy21+guardV2+docsV3/strict3 peers CLOSED
+  in cache; no reauthoring. Preserve70/51/ARM1321/UserEvent133 and all earlier valid passes.
+  No productL7 apply/merge before required acceptance, no fake SCOPE waiver/router deploy.
 
 ## Work board (claim before you start; one line per task)
 
 | Task | Machine | State |
 |---|---|---|
 | P5 UserEvent STREAM schema scope | win-naji; Codex01a16a93 ROOT / kr4_review author / MVpeer; SAME PR15 | CLAIMED exact2 scope.py400c6d92/test_tripwires3a7b1c8f via proposal05ec/old78c4. Source AFTERsync; append3schemaGRANTS +literal8pin andexact4ASTrole/canonicalshape guards. Realrawsecretpayload/read/write remainsRED; noUserEvent2change/133replay/VenueEvents/wholeE1claim. |
-| Linux L6 924 deterministic integration failures | win-naji; Codex01a16a93 ROOT; PR18 | SOURCE APPLIED ROOT5ready90fd77b6/MVpeer83a8a92e: SBexpectedpair/UTF8literal/5falseOSmarkers(GL4+SEC1)/CLIPBOARD_NOTEexplicitWindowsCLIENTsafeguards+Linuxservertext. Alloldasserts/fixturebytes/numbers/rules preserved. Native6failed+directlyaffectedcontrols NEXT; no wholeGREENyet. |
-| Linux L6 paper SIMULATION diagnostic | win-naji; Codex01a16a93 ROOT / handoff_audit; PR18 | SOURCE APPLIED diagnostic1a050bd1d/readya66d/ROOTpeere761; onlyoriginalassertmessage actualnotes+originalscalarvalues, no newclock/packet/configcalls, oldpredicate/successASTexact. OriginalCALC_FAILUREcauseUNKNOWN; nextoriginalSIMULATIONlegA once, no product/clock/limitfixclaim. |
+| Linux L6 924 deterministic integration failures | win-naji; Codex01a16a93 ROOT; PR18 | ACTUAL59e STATIC8 7PASS1FAIL/raw39ee/all1301pins. Only publicSAFE09 missing-----BEGIN; NOTEvalueV2ready4c5063a8/independentpeer0e299e7f SOURCE-APPLIED5009a9e7, allfunctions/tests exact. Next ONLY failedpublicnode; seven passes/type51 retainedwithdata-onlyqualification. No fullgateGREEN. |
+| Linux L6 paper SIMULATION diagnostic | win-naji; Codex01a16a93 ROOT / handoff_audit; PR18 | ACTUAL originalSIMULATION/A1PASS59e/all1301pins/raw178825fc NONREPRODUCTIONONLY. Failure-onlydiagnostic1a050bd1d retained/readya66d/ROOTpeere761; originalCALC_FAILURE causeUNKNOWN. No product/clock/risklimitchange or autoretry. |
 | Linux L7 strict gate retirement | win-naji; Codex01a16a93 ROOT / handoff_audit; independent KR4/MVpeer | CACHE AUTHORING RELEASED exact3 gate/scriptledger/scaffoldtests claim8e7f91e4 byteexact sync-state43e74fa2; manual34536LOCK_BUSYkept. Handoffauthor/rootapply/KR4peer; no applybeforeL6. Preserve nonledgeroracles/floor15800/resources/slots/locks/strictnoexceptions. |
-| Linux L6 restore human confirmation | win-naji; Codex01a16a93 ROOT / mv14c_review; PR18 | BOUNDED actual70PASSd7/1301pins/rawfac04f7f +finalactual49GREENf713/allpins/rawb1fdd841. CLIbd38/peera1d7 exactRESTORE/REPLACE guard,70oldasserts retained. Finalauthoritativegate/ARMRUNNINGf713; no mergebeforeacceptance. |
-| Linux L6 lost-key replacement archive | win-naji; Codex01a16a93 ROOT / kr4_review; PR18 | BOUNDED owner43within70PASSd7/rawfac04f7f incl6SIGKILL; typeV23886/a32c/peerb521 applied, actual49GREENf713/b1fdd841. Old32kernels/create preserved. Finalgate/ARM f713RUNNING; no70replay/pre-repairARMdonation. |
+| Linux L6 restore human confirmation | win-naji; Codex01a16a93 ROOT / mv14c_review; PR18 | BOUNDED70PASSd7/rawfac04f7f +actual49GREENf713/b1fdd841 +current51GREEN59e/918734ea +ARM1321PASSf713/610a50c0. CLIbd38/peera1d7 exactRESTORE/REPLACE,70oldasserts retained. Fullgate14717 stillrunning onf713; no merge beforecorrectsourceacceptance. |
+| Linux L6 lost-key replacement archive | win-naji; Codex01a16a93 ROOT / kr4_review; PR18 | BOUNDED owner43within70PASSd7/fac04f7f incl6SIGKILL; typeV23886/a32c peerb521 applied; actual51GREEN59e/918734ea +ARM1321PASSf713/610a50c0. Old32kernels/create exact. Fullgate14717pending; no70/ARMreplay. |
 | Linux L7 legacy backend retirement | win-naji; Codex01a16a93 ROOT / handoff_audit; MV independent reviewer; PR18 continuation | SOURCE PEER CLOSED cache21ready5aae+V2guardeed4+V3DOCONLYb1e7/ROOTpeer4d4c71fb. Allportableoldoracles+9commandflow retained, new24guardcontrols unexecuted. No trackedapply/type/native before repairedL6acceptance; strictgate3separatelyclaimed. |
 | Linux ARM vault spot coverage | win-naji; Codex01a16a93 ROOT / kr4_review; PR18 | ACTUALARM1321PASS/0skip/all1301pins f713/raw610a50c0 afterrecovery/typedfix; previous1278on924 retainedhistorical. Allspot18modules/limitsunchanged; forthcomingtestUTF8literalonlydoesnotrewritecrypto. FullL6gateacceptance stillOPEN. |
 | Router synchronization deferral | win-naji; Codex01a16a93 ROOT | User deferred all router file sync/deploy; auto_deploy=false, complete manifest preserved in cache/router-deferral-20261025. No router writes; local Linux and GitHub/cache continue. Read-only unreachable inventory is not GitHub failure. Resume only on later user instruction. |
@@ -249,7 +257,7 @@ commit. History stays in git; this file says only what is true now.
 | Linux runtime import-contract guidance | win-naji; Codex01a16a93 ROOT; codex/linux-runtime-reconciliation | CLOSED bounded metadata correction: pyproject4a8dfab9; parsed TOML identical except1name+3guidance strings; fixture AST identical except matching name. No module lists, settings, dependencies, grants or bans changed. Independentpeer971fd1c9; Published/merged PR17 main1fecfae8; received here without runtime-source changes. |
 | Linux L6 CORE format/key reuse (A3) | win-naji; Codex01a16a93 ROOT / kr4_review; codex/linux-runtime-reconciliation | CORE source12/35623568 peer971061ea retained. Original2e89/1296pins1190P4opaqueF/raw59158804; repairedopaque4 ACTUALPASS in8fc133P12F/rawdcfafc5c. Purecrypto unchanged; qualifiedreuse explicit, no fresh1194whole-run claim/no1429donation. Metadataexactgrant nowapplied; fullL6 OPEN. |
 | Linux runtime secondary documentation | win-naji; Codex01a16a93 ROOT / mv14c_review; codex/linux-runtime-reconciliation | CLOSED bounded docs: SECURITYf3a899a5/DEPLOYMENTb387bc20/GLOSSARYf23e33fd from MVv3faad866a, ROOT reviewed corrections. Original DP header17lines and protectedGLfinancial/code/ID/tool sections exact; current Linux/A3/IPC/recovery target, retired Windows recipes historical. Backend/deployment OPEN; Published/merged PR17 main1fecfae8; received here without runtime-source changes. |
-| Linux-only runtime reconciliation (Windows remnants) | win-naji; Codex01a16a93 ROOT / mv14c_review / kr4_review / handoff_audit; codex/linux-runtime-reconciliation | ACTIVE PR18: recovery70PASS/type49GREENf713; finalgate14717+ARM68444runningf713. Old924wholegateRED13newlegfindings(6deterministicboth+paperA), raw4a07, allpassesretained; exact5followupclaimed/sourceafterSync. No ledgerwaiver/fullacceptance/merge/deploy. L7cacheprepared, routerDEFERRED. |
+| Linux-only runtime reconciliation (Windows remnants) | win-naji; Codex01a16a93 ROOT / mv14c_review / kr4_review / handoff_audit; codex/linux-runtime-reconciliation | ACTIVE PR18: recovery70PASS/type51GREEN59e/ARM1321PASSf713. Old924RED13newlegfindings retained; followupSTATIC8 7PASS1FAIL, reviewedNOTE5009 applied/failedpublic1NEXT. PAPER A1PASS NONREPRODUCTIONONLY, originalcauseUNKNOWN. Fullf713gate14717 running; L7sourcepeersCLOSEDcacheonly/routerDEFERRED. |
 | KR6 final-gate Stage A failure diagnostics | win-naji; Codex01a16a93 ROOT / kr4_review; SAME PR10 | READONLY sourceaudit3ee5: original6StageA/raw02377 remainsRED, diagnostic6PASSda5b NONREPRODUCTION. Freshpools/noheaders/nohubrefresh; local20refusals/page notquota, clock_unusable mappingknown butexactclockterm unproved. Minimalfuture1after-derive-active undernatural load then scalarowned-clocktraceifneeded; no6/wholegate replay/timeoutrelax. PrioritizedL6recoverynow. |
 | P5 E1/E3 pure UserEvent projections | win-naji; Codex01a16a93 ROOT / mv14c_review; SAME PR15 | BOUNDED FIRST NATIVE133PASS/0FAIL/ERROR/SKIP/DESELECTED971245a1/all1294pins/rawb8bbad93/receipt3a082637. Original2c46/a574unchanged/ready9c0276/peer58054 retained. SCOPE4occ3uniqueRED; STREAM78c4/VenueEvents9753unapplied/fullE1OPEN. No repeatednative/oldcohort. |
 | Phase 6 B13 provider programming (Codex retained, Grok continuation) | win-naji; Codex01a16a93 ROOT / mv14c_review / handoff_audit; SAME PR13 | ACTIVE SAME PR13 head7083411d. Grok145/corpus97/B6component70/SI6Aprotocol149/B5migration8 retained; server component CLOSED actual65LinuxPASS (53new+12affected),1360pins unchanged/raw7d379cc0/ROOTpeer39d5c4c8. S09/IMAGE/trusted execution/release/custody/ledger/remainingproviders/fullPhase6 OPEN; accounts deferred. |

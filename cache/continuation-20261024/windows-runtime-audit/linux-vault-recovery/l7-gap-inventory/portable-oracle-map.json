@@ -1,0 +1,1979 @@
+{
+  "status": "READ_ONLY_L7_PORTABLE_ORACLE_PRESERVATION_MAP_NO_IMPLEMENTATION",
+  "reviewer": "/root/mv14c_review",
+  "previous_scope_inventory": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\l7-gap-inventory\\receipt.json",
+    "sha256": "d88f76f995594e4b0f49a15d78277f18228c01cef6eea9c592382a1536c3e41d",
+    "bytes": 25691
+  },
+  "portable_groups": [
+    {
+      "id": "PUBLIC_LAZINESS_ALL11",
+      "old_oracles": [
+        {
+          "node": "tests/unit/vault/test_private_half.py::test_these_operations_never_read_the_blob_of_the_private_key",
+          "line": 104,
+          "AST_sha256": "a11aa4712debbbc2951d948ab74c43c588bf1facb67d96d7e4228af0599b0cf2",
+          "assertions": [
+            "assert pair.backend.private_reads() == []"
+          ],
+          "raises": []
+        }
+      ],
+      "portable_obligation": "Keep all11 old public/key-command actions, privateplaintext neverread and completepairgenerate refuses.",
+      "retained_generic": [
+        "tests/unit/vault/test_keypairs.py::test_listing_showing_and_setting_the_id_never_fetch_the_private_key",
+        "tests/unit/vault/test_keypairs.py::test_generate_over_a_complete_pair_and_delete_do_not_test_the_private_entry"
+      ],
+      "existing_native": [
+        "tests/unit/vault/test_private_half.py::test_native_file_public_paths_never_decrypt_the_private_entry"
+      ],
+      "native_preservation_gap": "Native7case matrix lacks api_key_id getter, generatecomplete and commandpublic/list/set-id/delete. Extend only missing native parameters; keep current7and oldgeneric oracles.",
+      "retired_Windows_mechanism_only": "CredRead/target backend recorder becomes actual filevault consumer entry-opener recorder."
+    },
+    {
+      "id": "MULTI_LABEL_EXACT_META_SET",
+      "old_oracles": [
+        {
+          "node": "tests/unit/vault/test_private_half.py::test_listing_reads_the_record_entries_and_nothing_else",
+          "line": 109,
+          "AST_sha256": "e7b5525e849c3a820d20cde27b5532e1c31d2eb5ecf92d445f8496c856bc254c",
+          "assertions": [
+            "assert set(pair.backend.reads) == {pair.record_target(), pair.record_target(OTHER_LABEL)}",
+            "assert pair.backend.enumerations == [f'{pair.vault.namespace}/key_']"
+          ],
+          "raises": []
+        }
+      ],
+      "portable_obligation": "Two-label listing decrypts exactly each metadata record and no private/unrelatedentry.",
+      "retained_generic": [
+        "tests/unit/vault/test_keypairs.py::test_the_list_has_one_row_per_label_with_status_and_fingerprint",
+        "tests/unit/vault/test_keypairs.py::test_foreign_entries_and_secrets_are_not_listed_as_keys"
+      ],
+      "existing_native": [
+        "tests/unit/vault/test_private_half.py::test_native_file_public_paths_never_decrypt_the_private_entry"
+      ],
+      "native_preservation_gap": "Existing native list has only1pair, checks its meta present. Port old exacttwo-record set oracle.",
+      "retired_Windows_mechanism_only": "ExactCredEnumerate filter argument is OS-specific; portable names/prefix and entryprivacy remain."
+    },
+    {
+      "id": "PRIVATE_POSITIVES_COMMAND_VERIFY",
+      "old_oracles": [
+        {
+          "node": "tests/unit/vault/test_private_half.py::test_these_operations_do_read_the_blob_of_the_private_key",
+          "line": 128,
+          "AST_sha256": "063efef145de1e4c6fb17f9a4181fb9781a65d03923ee59c6998d93b98e2d72c",
+          "assertions": [
+            "assert pair.private_target() in pair.backend.private_reads()"
+          ],
+          "raises": []
+        }
+      ],
+      "portable_obligation": "verify/signer/commandverify really consume privateentry; recorder must have a positive witness.",
+      "retained_generic": [
+        "tests/unit/vault/test_keypairs.py::test_verify_and_signer_do_read_the_private_key_and_say_so"
+      ],
+      "existing_native": [
+        "tests/unit/vault/test_private_half.py::test_native_file_private_operations_decrypt_exactly_once_as_a_positive_control"
+      ],
+      "native_preservation_gap": "Nativeverify/signer exactone already exist; commandkeyverify is absent from native2positive matrix. Preserve only missing command witness.",
+      "retired_Windows_mechanism_only": "Vault.exists necessarily returning fullCredRead blob is Windows-only; nativeexists correctly decrypts0entry."
+    },
+    {
+      "id": "GENERATE_NEW_LABEL_READBACK",
+      "old_oracles": [
+        {
+          "node": "tests/unit/vault/test_private_half.py::test_generate_reads_back_only_the_private_key_it_has_just_written",
+          "line": 133,
+          "AST_sha256": "eb6b2874d1950930527b30cb80979506ac5ebc4bbc12828e13a60ead0841300d",
+          "assertions": [
+            "assert set(pair.backend.private_reads()) == {pair.private_target(OTHER_LABEL)}"
+          ],
+          "raises": []
+        }
+      ],
+      "portable_obligation": "Secondlabelgenerate reads back only newlywritten privatekey, never existinglabelprivate.",
+      "retained_generic": [
+        "tests/unit/vault/test_keypairs.py::test_a_failed_read_back_rolls_back",
+        "tests/unit/vault/test_keypairs.py::test_a_read_back_that_does_not_match_is_caught"
+      ],
+      "existing_native": [
+        "tests/unit/vault/test_no_secret_leak.py::test_native_file_flow_masks_delivered_master_and_private_material_on_success_and_error"
+      ],
+      "native_preservation_gap": "Nativegenerate executes but exactopener newlabel-only readback oracle absent; port that old set oracle.",
+      "retired_Windows_mechanism_only": ""
+    },
+    {
+      "id": "LEFTOVER_GENERATION_REFUSAL",
+      "old_oracles": [
+        {
+          "node": "tests/unit/vault/test_private_half.py::test_a_leftover_private_entry_without_a_record_is_the_one_case_where_generate_reads_it",
+          "line": 138,
+          "AST_sha256": "360be23940657bab5bb57aa39efb6fe7a7edba6037b794092a97fde12100e8b7",
+          "assertions": [
+            "assert pair.backend.private_reads() == [pair.private_target('left_over')]"
+          ],
+          "raises": [
+            "pytest.raises(KeyExistsError)"
+          ]
+        }
+      ],
+      "portable_obligation": "Private-only or record-only leftover blocks generation with KeyExistsError, preservedvalue/names and no newentry.",
+      "retained_generic": [
+        "tests/unit/vault/test_keypairs.py::test_a_half_pair_also_blocks_generation",
+        "tests/unit/vault/test_keypairs.py::test_generation_never_overwrites"
+      ],
+      "existing_native": [],
+      "native_preservation_gap": "Port native leftover/no-overwrite state+generation+entryprivacy witness. GenericInMemory tests remain unchanged.",
+      "retired_Windows_mechanism_only": "Do notport exactoneprivate CredRead: nativeexists checks authenticatedindex without entrydecryption, so refusal should be nativeprivate0."
+    },
+    {
+      "id": "SET_ID_MISSING_PRIVATE",
+      "old_oracles": [
+        {
+          "node": "tests/unit/vault/test_private_half.py::test_a_pair_without_its_private_half_takes_an_id_and_is_flagged_where_the_key_is_needed",
+          "line": 152,
+          "AST_sha256": "d89d8a60c4ee2b4bc09798a5acc07a23ef947cd1ca08f1d47375c606051be929",
+          "assertions": [
+            "assert pair.keys.api_key_id(LABEL) == API_KEY_ID",
+            "assert pair.backend.private_reads() == []",
+            "assert summary.status is KeyStatus.MISSING_PRIVATE"
+          ],
+          "raises": [
+            "pytest.raises(KeyNotFoundError, match='private')",
+            "pytest.raises(KeyNotFoundError, match='private')"
+          ]
+        }
+      ],
+      "portable_obligation": "set-id on intactmeta/privateabsent succeeds; getter returnsid; listing MISSING_PRIVATE; verify AND signer raise private KeyNotFoundError.",
+      "retained_generic": [
+        "tests/unit/vault/test_keypairs.py::test_setting_an_id_does_not_look_at_the_private_half_so_a_half_made_pair_is_caught_later",
+        "tests/unit/vault/test_keypairs.py::test_the_list_flags_incomplete_and_damaged_pairs"
+      ],
+      "existing_native": [],
+      "native_preservation_gap": "Native set-id happycase is completepair only. Port all oldbehavior assertions with actualmetadata-only decrypt spy; lockedvault refusal is different and cannot substitute.",
+      "retired_Windows_mechanism_only": ""
+    },
+    {
+      "id": "SET_ID_MISSING_RECORD_NO_MUTATION",
+      "old_oracles": [
+        {
+          "node": "tests/unit/vault/test_private_half.py::test_an_id_is_never_stored_for_a_label_that_has_no_record",
+          "line": 168,
+          "AST_sha256": "98589ad047df0bed1b44416c88feece3b5766f375e7b7233ecbc9e4d066e6056",
+          "assertions": [
+            "assert pair.backend.private_reads() == []",
+            "assert pair.vault.names() == (record_entry(LABEL), private_entry(LABEL))"
+          ],
+          "raises": [
+            "pytest.raises(KeyNotFoundError)"
+          ]
+        }
+      ],
+      "portable_obligation": "Missingrecord set-id refuses, preexisting validpair names/value unchanged, no privateentry touched.",
+      "retained_generic": [
+        "tests/unit/vault/test_keypairs.py::test_setting_an_id_for_a_label_without_a_record_is_refused"
+      ],
+      "existing_native": [],
+      "native_preservation_gap": "Port old names equality/no-private-entry oracle to native initializedcase; do not accept silent no-op.",
+      "retired_Windows_mechanism_only": ""
+    },
+    {
+      "id": "COMMAND_DELETE_ORPHAN",
+      "old_oracles": [
+        {
+          "node": "tests/unit/vault/test_private_half.py::test_key_delete_of_a_record_less_leftover_still_cleans_it",
+          "line": 175,
+          "AST_sha256": "5802a157903e51e9dd4c8309dd98bed78d6f7d63612758ebe1c8f0399a218cc4",
+          "assertions": [
+            "assert result.code == 0",
+            "assert pair.vault.names() == ()"
+          ],
+          "raises": []
+        }
+      ],
+      "portable_obligation": "Humanconfirmed commandkeydelete removes private-only orphan, exit0 and emptyvault.",
+      "retained_generic": [
+        "tests/unit/vault/test_keypairs.py::test_delete_removes_a_half_pair_too",
+        "tests/unit/vault/test_commands.py::test_delete_also_cleans_a_half_pair"
+      ],
+      "existing_native": [
+        "tests/unit/vault/test_private_half.py::test_native_file_public_paths_never_decrypt_the_private_entry"
+      ],
+      "native_preservation_gap": "Native delete is directKeyManager/completepair only. Port command+orphan cleanup with actualentrydecrypt0; preserve V5correctdelete0 branch.",
+      "retired_Windows_mechanism_only": ""
+    },
+    {
+      "id": "READ_KEY_ADAPTER_OPEN_POSITIVE",
+      "old_oracles": [
+        {
+          "node": "tests/unit/ctl/test_real_wiring.py::test_the_key_check_never_reads_the_blob_of_the_private_key_on_the_windows_vault",
+          "line": 175,
+          "AST_sha256": "67f44f77fa310f308dad19d01e755d9f19c4251a97ec9e0b6c162b8ea201dcaa",
+          "assertions": [
+            "assert backend.private_reads() == []",
+            "assert backend.reads == [vault.target_name(record_entry(LABEL))]",
+            "assert vault.target_name(private_entry(LABEL)) in backend.private_reads()"
+          ],
+          "raises": []
+        }
+      ],
+      "portable_obligation": "read_key reads publicmeta only; actualread_adapter then consumes privateentry, positive proves liveobserver.",
+      "retained_generic": [
+        "tests/unit/ctl/test_real_wiring.py::test_the_key_check_never_fetches_the_private_key",
+        "tests/unit/ctl/test_real_wiring.py::test_read_adapter_is_a_read_only_binance_adapter",
+        "tests/unit/ctl/test_real_wiring.py::test_the_record_check_does_not_decide_whether_the_private_key_is_there",
+        "tests/unit/ctl/test_real_wiring.py::test_a_missing_private_key_is_refused_where_the_signer_is_loaded_and_the_fix_is_named"
+      ],
+      "existing_native": [
+        "tests/unit/ctl/test_real_wiring.py::test_every_locked_native_file_state_refuses_keys_and_real_wiring_before_any_loopback_request"
+      ],
+      "native_preservation_gap": "Existing native8lockedstates are negativeonly. Preserve old open-native read_key\u2192actualadapter contrast; close adapter, no externalnetwork/signedrequest.",
+      "retired_Windows_mechanism_only": ""
+    },
+    {
+      "id": "LOCKED_NATIVE_STATES",
+      "old_oracles": [],
+      "portable_obligation": "All8 actualnative lockedstates refuse signer/read_key/read_adapter with zero futures/spot/coinM loopbackrequests.",
+      "retained_generic": [],
+      "existing_native": [
+        "tests/unit/ctl/test_real_wiring.py::test_every_locked_native_file_state_refuses_keys_and_real_wiring_before_any_loopback_request",
+        "tests/unit/vault/test_vault_states.py::test_every_assessment_state_is_real_and_only_the_two_open_states_allow_signing"
+      ],
+      "native_preservation_gap": null,
+      "retired_Windows_mechanism_only": ""
+    },
+    {
+      "id": "RSA_STORAGE_VERIFY_SIGN_DELETE",
+      "old_oracles": [
+        {
+          "node": "tests/unit/vault/test_keypairs_rsa.py::test_a_vault_without_an_overflow_directory_refuses_the_rsa_key_and_keeps_nothing",
+          "line": 420,
+          "AST_sha256": "2e231b53ff89a1f68018257c6c46a52f52ab4cded7bd297d6ff366678b1d3d52",
+          "assertions": [
+            "assert backend.blobs == {}",
+            "assert vault.names() == ()"
+          ],
+          "raises": [
+            "pytest.raises(SecretTooLargeError)"
+          ]
+        },
+        {
+          "node": "tests/unit/vault/test_keypairs_rsa.py::test_with_an_overflow_directory_the_rsa_pair_is_stored_and_signs",
+          "line": 435,
+          "AST_sha256": "d32c200c1e89e79194c7b416d89d3be6f7f1d60ec702474801fbd7dfbb68acb4",
+          "assertions": [
+            "assert list(backend.blobs) == [f'{test_namespace}/{record_entry(LABEL)}']",
+            "assert vault.exists(private_entry(LABEL))",
+            "assert manager.delete(LABEL) is True",
+            "assert vault.names() == ()"
+          ],
+          "raises": []
+        }
+      ],
+      "portable_obligation": "RSA privateDER exactroundtrip, encryptedatrest, publicalgorithm, verify, actualPKCS1v15signature, bothhalves and deletecleanup.",
+      "retained_generic": [],
+      "existing_native": [
+        "tests/unit/vault/test_keypairs_rsa.py::test_rsa_pair_uses_native_encrypted_file_storage_without_the_windows_overflow"
+      ],
+      "native_preservation_gap": null,
+      "retired_Windows_mechanism_only": "RejectRSA1300bytes withoutDPAPIoverflow and splitcredential/.dpapi storage are retiredWindows limits; native64KiB remains unchanged."
+    },
+    {
+      "id": "WHOLE_DURABLE_COMMAND_LEAK_FLOW",
+      "old_oracles": [
+        {
+          "node": "tests/unit/vault/test_no_secret_leak.py::test_the_whole_flow_on_the_real_credential_manager_leaks_nothing",
+          "line": 465,
+          "AST_sha256": "5219d2512b77a942b8752a7c29357f5f496c56d28a66ea903bfdba4343efb9b0",
+          "assertions": [
+            "assert 'BEGIN PUBLIC KEY' in '\\n'.join(outcome.text)",
+            "assert real_vault.names() == ()"
+          ],
+          "raises": []
+        }
+      ],
+      "portable_obligation": "secretset,keygenerate,keysetid,keylist/public/verify,secretlist,keydelete/secretdelete: alloutput/logscanarysafe, publicPEM visible, finalvaultempty.",
+      "retained_generic": [
+        "tests/unit/vault/test_no_secret_leak.py::test_no_secret_reaches_stdout_stderr_or_the_log"
+      ],
+      "existing_native": [
+        "tests/unit/vault/test_no_secret_leak.py::test_native_file_flow_masks_delivered_master_and_private_material_on_success_and_error"
+      ],
+      "native_preservation_gap": "Native2case covers generate success/fault+master/private, not old full9command persistentflow. Port existing wholeflow assertions into real linux_case/productioncontext, independent assert_no_leak and cleanup intact.",
+      "retired_Windows_mechanism_only": ""
+    }
+  ],
+  "retired_OS_module_function_inventory": [
+    {
+      "node": "tests/unit/vault/test_windows_vault.py::test_the_blob_limit_is_the_one_of_the_research_note",
+      "line": 33,
+      "AST_sha256": "d2df1d134e78eeb55f937ec1f54c635931b22dcbaf7f8dca49dd2cf45dbfdc50",
+      "assertions": [
+        "assert CRED_BLOB_LIMIT_BYTES == 2560"
+      ],
+      "raises": [],
+      "disposition": "RETIRE_OS_ONLY",
+      "reason": "CRED-01blobconstant.",
+      "portable_matrix_references": [
+        "tests/unit/vault/test_vault_contract.py::test_a_stored_value_comes_back_unchanged",
+        "tests/unit/vault/test_vault_contract.py::test_store_replaces_an_existing_entry",
+        "tests/unit/vault/test_vault_contract.py::test_replacing_a_small_value_by_a_large_one_and_back_leaves_one_entry",
+        "tests/unit/vault/test_vault_contract.py::test_exists_and_delete",
+        "tests/unit/vault/test_vault_contract.py::test_names_are_sorted_and_filtered_by_prefix",
+        "tests/unit/vault/test_vault_contract.py::test_a_missing_entry_is_a_named_refusal",
+        "tests/unit/vault/test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported",
+        "tests/unit/vault/test_vault_contract.py::test_a_message_and_a_repr_never_carry_a_value"
+      ],
+      "native_context_references": [
+        "tests/unit/vault/test_entry_payload.py::test_wrong_context_is_corrupt",
+        "tests/unit/vault/test_entry_payload.py::test_every_bit_of_nonce_cipher_and_tag_is_authenticated",
+        "tests/unit/vault/test_entry_payload.py::test_authenticated_empty_plaintext_is_corrupt",
+        "tests/unit/vault/test_file_composition.py::test_expected_namespace_only_after_successful_auth",
+        "tests/unit/vault/test_file_composition.py::test_private_auth_context_refusal_is_not_key_routing",
+        "tests/unit/vault/test_file_composition.py::test_authenticated_bad_index_is_corrupt_without_entry_open"
+      ]
+    },
+    {
+      "node": "tests/unit/vault/test_windows_vault.py::test_the_target_is_namespace_slash_name_and_the_blob_is_base64_text",
+      "line": 59,
+      "AST_sha256": "69aa82607819c112cb76b2d09d98817f1846d7852b26b2d3f3855bc2f46d9ab5",
+      "assertions": [
+        "assert list(backend.blobs) == [f'{test_namespace}/binance_read']",
+        "assert base64.b64decode(blob, validate=True) == value",
+        "assert value.hex() not in blob",
+        "assert value not in blob.encode('latin-1', errors='ignore')"
+      ],
+      "raises": [],
+      "disposition": "MIXED_PORTABLE_MATRIX_PRESERVED",
+      "reason": "OSstorage/encoding/routingdetail retires; same roundtrip/replace/delete/exists/prefix/missing/no-leak portableassertions retained in nativecontract/cryptoIO controls.",
+      "portable_matrix_references": [
+        "tests/unit/vault/test_vault_contract.py::test_a_stored_value_comes_back_unchanged",
+        "tests/unit/vault/test_vault_contract.py::test_store_replaces_an_existing_entry",
+        "tests/unit/vault/test_vault_contract.py::test_replacing_a_small_value_by_a_large_one_and_back_leaves_one_entry",
+        "tests/unit/vault/test_vault_contract.py::test_exists_and_delete",
+        "tests/unit/vault/test_vault_contract.py::test_names_are_sorted_and_filtered_by_prefix",
+        "tests/unit/vault/test_vault_contract.py::test_a_missing_entry_is_a_named_refusal",
+        "tests/unit/vault/test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported",
+        "tests/unit/vault/test_vault_contract.py::test_a_message_and_a_repr_never_carry_a_value"
+      ],
+      "native_context_references": [
+        "tests/unit/vault/test_entry_payload.py::test_wrong_context_is_corrupt",
+        "tests/unit/vault/test_entry_payload.py::test_every_bit_of_nonce_cipher_and_tag_is_authenticated",
+        "tests/unit/vault/test_entry_payload.py::test_authenticated_empty_plaintext_is_corrupt",
+        "tests/unit/vault/test_file_composition.py::test_expected_namespace_only_after_successful_auth",
+        "tests/unit/vault/test_file_composition.py::test_private_auth_context_refusal_is_not_key_routing",
+        "tests/unit/vault/test_file_composition.py::test_authenticated_bad_index_is_corrupt_without_entry_open"
+      ]
+    },
+    {
+      "node": "tests/unit/vault/test_windows_vault.py::test_the_largest_value_that_fits_a_blob_goes_to_the_credential_manager",
+      "line": 72,
+      "AST_sha256": "5aef5306cc6e9fb5f76ae2cd7654e7b92868efed79481c43fde28de83dbeeeeb",
+      "assertions": [
+        "assert len(blob) * 2 == 2560",
+        "assert not overflow_dir.exists()"
+      ],
+      "raises": [],
+      "disposition": "RETIRE_OS_ONLY",
+      "reason": "2560UTF16/base64 routing; samebytepoints remain in portablecontract VALUES.",
+      "portable_matrix_references": [
+        "tests/unit/vault/test_vault_contract.py::test_a_stored_value_comes_back_unchanged",
+        "tests/unit/vault/test_vault_contract.py::test_store_replaces_an_existing_entry",
+        "tests/unit/vault/test_vault_contract.py::test_replacing_a_small_value_by_a_large_one_and_back_leaves_one_entry",
+        "tests/unit/vault/test_vault_contract.py::test_exists_and_delete",
+        "tests/unit/vault/test_vault_contract.py::test_names_are_sorted_and_filtered_by_prefix",
+        "tests/unit/vault/test_vault_contract.py::test_a_missing_entry_is_a_named_refusal",
+        "tests/unit/vault/test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported",
+        "tests/unit/vault/test_vault_contract.py::test_a_message_and_a_repr_never_carry_a_value"
+      ],
+      "native_context_references": [
+        "tests/unit/vault/test_entry_payload.py::test_wrong_context_is_corrupt",
+        "tests/unit/vault/test_entry_payload.py::test_every_bit_of_nonce_cipher_and_tag_is_authenticated",
+        "tests/unit/vault/test_entry_payload.py::test_authenticated_empty_plaintext_is_corrupt",
+        "tests/unit/vault/test_file_composition.py::test_expected_namespace_only_after_successful_auth",
+        "tests/unit/vault/test_file_composition.py::test_private_auth_context_refusal_is_not_key_routing",
+        "tests/unit/vault/test_file_composition.py::test_authenticated_bad_index_is_corrupt_without_entry_open"
+      ]
+    },
+    {
+      "node": "tests/unit/vault/test_windows_vault.py::test_one_byte_more_goes_to_the_dpapi_file_and_never_in_plaintext",
+      "line": 82,
+      "AST_sha256": "bdde29ab1ce605b3b51c034af65b658c4cb5757c0e5b21af477cce8b2862209a",
+      "assertions": [
+        "assert backend.blobs == {}",
+        "assert [file.suffix for file in files] == ['.dpapi']",
+        "assert value[:16] not in files[0].read_bytes()",
+        "assert base64.b64encode(value)[:16] not in files[0].read_bytes()",
+        "assert fetched.reveal() == value"
+      ],
+      "raises": [],
+      "disposition": "MIXED_PORTABLE_MATRIX_PRESERVED",
+      "reason": "OSstorage/encoding/routingdetail retires; same roundtrip/replace/delete/exists/prefix/missing/no-leak portableassertions retained in nativecontract/cryptoIO controls.",
+      "portable_matrix_references": [
+        "tests/unit/vault/test_vault_contract.py::test_a_stored_value_comes_back_unchanged",
+        "tests/unit/vault/test_vault_contract.py::test_store_replaces_an_existing_entry",
+        "tests/unit/vault/test_vault_contract.py::test_replacing_a_small_value_by_a_large_one_and_back_leaves_one_entry",
+        "tests/unit/vault/test_vault_contract.py::test_exists_and_delete",
+        "tests/unit/vault/test_vault_contract.py::test_names_are_sorted_and_filtered_by_prefix",
+        "tests/unit/vault/test_vault_contract.py::test_a_missing_entry_is_a_named_refusal",
+        "tests/unit/vault/test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported",
+        "tests/unit/vault/test_vault_contract.py::test_a_message_and_a_repr_never_carry_a_value"
+      ],
+      "native_context_references": [
+        "tests/unit/vault/test_entry_payload.py::test_wrong_context_is_corrupt",
+        "tests/unit/vault/test_entry_payload.py::test_every_bit_of_nonce_cipher_and_tag_is_authenticated",
+        "tests/unit/vault/test_entry_payload.py::test_authenticated_empty_plaintext_is_corrupt",
+        "tests/unit/vault/test_file_composition.py::test_expected_namespace_only_after_successful_auth",
+        "tests/unit/vault/test_file_composition.py::test_private_auth_context_refusal_is_not_key_routing",
+        "tests/unit/vault/test_file_composition.py::test_authenticated_bad_index_is_corrupt_without_entry_open"
+      ]
+    },
+    {
+      "node": "tests/unit/vault/test_windows_vault.py::test_a_value_that_does_not_fit_is_refused_when_no_overflow_directory_is_set",
+      "line": 97,
+      "AST_sha256": "1242f634056b4a05af5456d0175d6870e8ee474b23743de24ca54366e9a773e0",
+      "assertions": [
+        "assert backend.blobs == {}"
+      ],
+      "raises": [
+        "pytest.raises(SecretTooLargeError)"
+      ],
+      "disposition": "RETIRE_OS_ONLY",
+      "reason": "DPAPIoverflowpresence960byteconstraint; do nottransfer to Linuxpolicy.",
+      "portable_matrix_references": [
+        "tests/unit/vault/test_vault_contract.py::test_a_stored_value_comes_back_unchanged",
+        "tests/unit/vault/test_vault_contract.py::test_store_replaces_an_existing_entry",
+        "tests/unit/vault/test_vault_contract.py::test_replacing_a_small_value_by_a_large_one_and_back_leaves_one_entry",
+        "tests/unit/vault/test_vault_contract.py::test_exists_and_delete",
+        "tests/unit/vault/test_vault_contract.py::test_names_are_sorted_and_filtered_by_prefix",
+        "tests/unit/vault/test_vault_contract.py::test_a_missing_entry_is_a_named_refusal",
+        "tests/unit/vault/test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported",
+        "tests/unit/vault/test_vault_contract.py::test_a_message_and_a_repr_never_carry_a_value"
+      ],
+      "native_context_references": [
+        "tests/unit/vault/test_entry_payload.py::test_wrong_context_is_corrupt",
+        "tests/unit/vault/test_entry_payload.py::test_every_bit_of_nonce_cipher_and_tag_is_authenticated",
+        "tests/unit/vault/test_entry_payload.py::test_authenticated_empty_plaintext_is_corrupt",
+        "tests/unit/vault/test_file_composition.py::test_expected_namespace_only_after_successful_auth",
+        "tests/unit/vault/test_file_composition.py::test_private_auth_context_refusal_is_not_key_routing",
+        "tests/unit/vault/test_file_composition.py::test_authenticated_bad_index_is_corrupt_without_entry_open"
+      ]
+    },
+    {
+      "node": "tests/unit/vault/test_windows_vault.py::test_moving_between_blob_and_file_removes_the_other_copy",
+      "line": 106,
+      "AST_sha256": "193281a274ad88f09e478b9cd07932efb887d535712f13b6992108ea01fd05d9",
+      "assertions": [
+        "assert len(backend.blobs) == 1",
+        "assert backend.blobs == {}",
+        "assert len(list(overflow_dir.iterdir())) == 1",
+        "assert len(backend.blobs) == 1",
+        "assert list(overflow_dir.iterdir()) == []",
+        "assert vault.names() == ('moving',)"
+      ],
+      "raises": [],
+      "disposition": "MIXED_PORTABLE_MATRIX_PRESERVED",
+      "reason": "OSstorage/encoding/routingdetail retires; same roundtrip/replace/delete/exists/prefix/missing/no-leak portableassertions retained in nativecontract/cryptoIO controls.",
+      "portable_matrix_references": [
+        "tests/unit/vault/test_vault_contract.py::test_a_stored_value_comes_back_unchanged",
+        "tests/unit/vault/test_vault_contract.py::test_store_replaces_an_existing_entry",
+        "tests/unit/vault/test_vault_contract.py::test_replacing_a_small_value_by_a_large_one_and_back_leaves_one_entry",
+        "tests/unit/vault/test_vault_contract.py::test_exists_and_delete",
+        "tests/unit/vault/test_vault_contract.py::test_names_are_sorted_and_filtered_by_prefix",
+        "tests/unit/vault/test_vault_contract.py::test_a_missing_entry_is_a_named_refusal",
+        "tests/unit/vault/test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported",
+        "tests/unit/vault/test_vault_contract.py::test_a_message_and_a_repr_never_carry_a_value"
+      ],
+      "native_context_references": [
+        "tests/unit/vault/test_entry_payload.py::test_wrong_context_is_corrupt",
+        "tests/unit/vault/test_entry_payload.py::test_every_bit_of_nonce_cipher_and_tag_is_authenticated",
+        "tests/unit/vault/test_entry_payload.py::test_authenticated_empty_plaintext_is_corrupt",
+        "tests/unit/vault/test_file_composition.py::test_expected_namespace_only_after_successful_auth",
+        "tests/unit/vault/test_file_composition.py::test_private_auth_context_refusal_is_not_key_routing",
+        "tests/unit/vault/test_file_composition.py::test_authenticated_bad_index_is_corrupt_without_entry_open"
+      ]
+    },
+    {
+      "node": "tests/unit/vault/test_windows_vault.py::test_delete_removes_the_blob_and_the_file",
+      "line": 121,
+      "AST_sha256": "4ab52edfd206d1fc2aa7b3f1326e728c4da84fcb587357c072e0f7d13b0d0cc6",
+      "assertions": [
+        "assert vault.names() == ('large_one', 'small_one')",
+        "assert vault.delete('large_one') is True",
+        "assert vault.delete('small_one') is True",
+        "assert vault.names() == ()",
+        "assert backend.blobs == {}",
+        "assert list(overflow_dir.iterdir()) == []"
+      ],
+      "raises": [],
+      "disposition": "MIXED_PORTABLE_MATRIX_PRESERVED",
+      "reason": "OSstorage/encoding/routingdetail retires; same roundtrip/replace/delete/exists/prefix/missing/no-leak portableassertions retained in nativecontract/cryptoIO controls.",
+      "portable_matrix_references": [
+        "tests/unit/vault/test_vault_contract.py::test_a_stored_value_comes_back_unchanged",
+        "tests/unit/vault/test_vault_contract.py::test_store_replaces_an_existing_entry",
+        "tests/unit/vault/test_vault_contract.py::test_replacing_a_small_value_by_a_large_one_and_back_leaves_one_entry",
+        "tests/unit/vault/test_vault_contract.py::test_exists_and_delete",
+        "tests/unit/vault/test_vault_contract.py::test_names_are_sorted_and_filtered_by_prefix",
+        "tests/unit/vault/test_vault_contract.py::test_a_missing_entry_is_a_named_refusal",
+        "tests/unit/vault/test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported",
+        "tests/unit/vault/test_vault_contract.py::test_a_message_and_a_repr_never_carry_a_value"
+      ],
+      "native_context_references": [
+        "tests/unit/vault/test_entry_payload.py::test_wrong_context_is_corrupt",
+        "tests/unit/vault/test_entry_payload.py::test_every_bit_of_nonce_cipher_and_tag_is_authenticated",
+        "tests/unit/vault/test_entry_payload.py::test_authenticated_empty_plaintext_is_corrupt",
+        "tests/unit/vault/test_file_composition.py::test_expected_namespace_only_after_successful_auth",
+        "tests/unit/vault/test_file_composition.py::test_private_auth_context_refusal_is_not_key_routing",
+        "tests/unit/vault/test_file_composition.py::test_authenticated_bad_index_is_corrupt_without_entry_open"
+      ]
+    },
+    {
+      "node": "tests/unit/vault/test_windows_vault.py::test_exists_sees_a_file_only_entry",
+      "line": 135,
+      "AST_sha256": "a2ffad25d71b0125bd25fe66bc563b26d3aa23c8769e4542ecdeb829e1e3908e",
+      "assertions": [
+        "assert vault.exists('large_one') is True",
+        "assert vault.exists('other_one') is False"
+      ],
+      "raises": [],
+      "disposition": "MIXED_PORTABLE_MATRIX_PRESERVED",
+      "reason": "OSstorage/encoding/routingdetail retires; same roundtrip/replace/delete/exists/prefix/missing/no-leak portableassertions retained in nativecontract/cryptoIO controls.",
+      "portable_matrix_references": [
+        "tests/unit/vault/test_vault_contract.py::test_a_stored_value_comes_back_unchanged",
+        "tests/unit/vault/test_vault_contract.py::test_store_replaces_an_existing_entry",
+        "tests/unit/vault/test_vault_contract.py::test_replacing_a_small_value_by_a_large_one_and_back_leaves_one_entry",
+        "tests/unit/vault/test_vault_contract.py::test_exists_and_delete",
+        "tests/unit/vault/test_vault_contract.py::test_names_are_sorted_and_filtered_by_prefix",
+        "tests/unit/vault/test_vault_contract.py::test_a_missing_entry_is_a_named_refusal",
+        "tests/unit/vault/test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported",
+        "tests/unit/vault/test_vault_contract.py::test_a_message_and_a_repr_never_carry_a_value"
+      ],
+      "native_context_references": [
+        "tests/unit/vault/test_entry_payload.py::test_wrong_context_is_corrupt",
+        "tests/unit/vault/test_entry_payload.py::test_every_bit_of_nonce_cipher_and_tag_is_authenticated",
+        "tests/unit/vault/test_entry_payload.py::test_authenticated_empty_plaintext_is_corrupt",
+        "tests/unit/vault/test_file_composition.py::test_expected_namespace_only_after_successful_auth",
+        "tests/unit/vault/test_file_composition.py::test_private_auth_context_refusal_is_not_key_routing",
+        "tests/unit/vault/test_file_composition.py::test_authenticated_bad_index_is_corrupt_without_entry_open"
+      ]
+    },
+    {
+      "node": "tests/unit/vault/test_windows_vault.py::test_the_prefix_is_part_of_the_enumeration_filter",
+      "line": 144,
+      "AST_sha256": "dbdb3a3e4da31bf881ef75769ddf4d52c7951109458ff11aece627052032fb72",
+      "assertions": [
+        "assert vault.names('key_') == ('key_one_private',)",
+        "assert backend.enumerations == [f'{test_namespace}/key_']",
+        "assert backend.enumerations[-1] == f'{test_namespace}/'"
+      ],
+      "raises": [],
+      "disposition": "MIXED_PORTABLE_MATRIX_PRESERVED",
+      "reason": "OSstorage/encoding/routingdetail retires; same roundtrip/replace/delete/exists/prefix/missing/no-leak portableassertions retained in nativecontract/cryptoIO controls.",
+      "portable_matrix_references": [
+        "tests/unit/vault/test_vault_contract.py::test_a_stored_value_comes_back_unchanged",
+        "tests/unit/vault/test_vault_contract.py::test_store_replaces_an_existing_entry",
+        "tests/unit/vault/test_vault_contract.py::test_replacing_a_small_value_by_a_large_one_and_back_leaves_one_entry",
+        "tests/unit/vault/test_vault_contract.py::test_exists_and_delete",
+        "tests/unit/vault/test_vault_contract.py::test_names_are_sorted_and_filtered_by_prefix",
+        "tests/unit/vault/test_vault_contract.py::test_a_missing_entry_is_a_named_refusal",
+        "tests/unit/vault/test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported",
+        "tests/unit/vault/test_vault_contract.py::test_a_message_and_a_repr_never_carry_a_value"
+      ],
+      "native_context_references": [
+        "tests/unit/vault/test_entry_payload.py::test_wrong_context_is_corrupt",
+        "tests/unit/vault/test_entry_payload.py::test_every_bit_of_nonce_cipher_and_tag_is_authenticated",
+        "tests/unit/vault/test_entry_payload.py::test_authenticated_empty_plaintext_is_corrupt",
+        "tests/unit/vault/test_file_composition.py::test_expected_namespace_only_after_successful_auth",
+        "tests/unit/vault/test_file_composition.py::test_private_auth_context_refusal_is_not_key_routing",
+        "tests/unit/vault/test_file_composition.py::test_authenticated_bad_index_is_corrupt_without_entry_open"
+      ]
+    },
+    {
+      "node": "tests/unit/vault/test_windows_vault.py::test_names_ignore_foreign_and_malformed_targets",
+      "line": 157,
+      "AST_sha256": "70d2839a9d7159aaebea1d23e6d16942ff223e13e0bb78b7516c3836ccc668e5",
+      "assertions": [
+        "assert vault.names() == ('mine_one',)"
+      ],
+      "raises": [],
+      "disposition": "MIXED_PRESERVE_PORTABLE",
+      "reason": "CredManager globalfilter retires; nativeauthnamespace/index rejectsforeign/malformed rather than silentlyignores.",
+      "portable_matrix_references": [
+        "tests/unit/vault/test_vault_contract.py::test_a_stored_value_comes_back_unchanged",
+        "tests/unit/vault/test_vault_contract.py::test_store_replaces_an_existing_entry",
+        "tests/unit/vault/test_vault_contract.py::test_replacing_a_small_value_by_a_large_one_and_back_leaves_one_entry",
+        "tests/unit/vault/test_vault_contract.py::test_exists_and_delete",
+        "tests/unit/vault/test_vault_contract.py::test_names_are_sorted_and_filtered_by_prefix",
+        "tests/unit/vault/test_vault_contract.py::test_a_missing_entry_is_a_named_refusal",
+        "tests/unit/vault/test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported",
+        "tests/unit/vault/test_vault_contract.py::test_a_message_and_a_repr_never_carry_a_value"
+      ],
+      "native_context_references": [
+        "tests/unit/vault/test_entry_payload.py::test_wrong_context_is_corrupt",
+        "tests/unit/vault/test_entry_payload.py::test_every_bit_of_nonce_cipher_and_tag_is_authenticated",
+        "tests/unit/vault/test_entry_payload.py::test_authenticated_empty_plaintext_is_corrupt",
+        "tests/unit/vault/test_file_composition.py::test_expected_namespace_only_after_successful_auth",
+        "tests/unit/vault/test_file_composition.py::test_private_auth_context_refusal_is_not_key_routing",
+        "tests/unit/vault/test_file_composition.py::test_authenticated_bad_index_is_corrupt_without_entry_open"
+      ]
+    },
+    {
+      "node": "tests/unit/vault/test_windows_vault.py::test_namespaces_do_not_share_entries",
+      "line": 168,
+      "AST_sha256": "f4cbeae9b75f9e75aaa722c093a1a60d34a53b61833ee612cb846d3ad5122577",
+      "assertions": [
+        "assert first.names() == second.names() == ('same_name',)",
+        "assert second.exists('same_name') is True",
+        "assert one.reveal() == b'value-of-first'",
+        "assert two.reveal() == b'value-of-second'"
+      ],
+      "raises": [],
+      "disposition": "MIXED_PRESERVE_PORTABLE",
+      "reason": "GenericInMemory isolation retained; nativeAAD/expectednamespace refusal coversconfidentiality. Do notrequiretwo namespaces in same nativeprimary.",
+      "portable_matrix_references": [
+        "tests/unit/vault/test_vault_contract.py::test_a_stored_value_comes_back_unchanged",
+        "tests/unit/vault/test_vault_contract.py::test_store_replaces_an_existing_entry",
+        "tests/unit/vault/test_vault_contract.py::test_replacing_a_small_value_by_a_large_one_and_back_leaves_one_entry",
+        "tests/unit/vault/test_vault_contract.py::test_exists_and_delete",
+        "tests/unit/vault/test_vault_contract.py::test_names_are_sorted_and_filtered_by_prefix",
+        "tests/unit/vault/test_vault_contract.py::test_a_missing_entry_is_a_named_refusal",
+        "tests/unit/vault/test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported",
+        "tests/unit/vault/test_vault_contract.py::test_a_message_and_a_repr_never_carry_a_value"
+      ],
+      "native_context_references": [
+        "tests/unit/vault/test_entry_payload.py::test_wrong_context_is_corrupt",
+        "tests/unit/vault/test_entry_payload.py::test_every_bit_of_nonce_cipher_and_tag_is_authenticated",
+        "tests/unit/vault/test_entry_payload.py::test_authenticated_empty_plaintext_is_corrupt",
+        "tests/unit/vault/test_file_composition.py::test_expected_namespace_only_after_successful_auth",
+        "tests/unit/vault/test_file_composition.py::test_private_auth_context_refusal_is_not_key_routing",
+        "tests/unit/vault/test_file_composition.py::test_authenticated_bad_index_is_corrupt_without_entry_open"
+      ]
+    },
+    {
+      "node": "tests/unit/vault/test_windows_vault.py::test_a_backend_failure_is_a_vault_error_without_a_value",
+      "line": 184,
+      "AST_sha256": "8a0945550e1a41c8df60414d462c9647fd3967bc1a41598c0ba615dd116530db",
+      "assertions": [
+        "assert value not in str(caught.value)"
+      ],
+      "raises": [
+        "pytest.raises(VaultUnavailableError)"
+      ],
+      "disposition": "MIXED_PRESERVE_PORTABLE",
+      "reason": "Win32faultadapter retires; nativeclosederror/fault/leak tests preserve VaultError/no-value semantics.",
+      "portable_matrix_references": [
+        "tests/unit/vault/test_vault_contract.py::test_a_stored_value_comes_back_unchanged",
+        "tests/unit/vault/test_vault_contract.py::test_store_replaces_an_existing_entry",
+        "tests/unit/vault/test_vault_contract.py::test_replacing_a_small_value_by_a_large_one_and_back_leaves_one_entry",
+        "tests/unit/vault/test_vault_contract.py::test_exists_and_delete",
+        "tests/unit/vault/test_vault_contract.py::test_names_are_sorted_and_filtered_by_prefix",
+        "tests/unit/vault/test_vault_contract.py::test_a_missing_entry_is_a_named_refusal",
+        "tests/unit/vault/test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported",
+        "tests/unit/vault/test_vault_contract.py::test_a_message_and_a_repr_never_carry_a_value"
+      ],
+      "native_context_references": [
+        "tests/unit/vault/test_entry_payload.py::test_wrong_context_is_corrupt",
+        "tests/unit/vault/test_entry_payload.py::test_every_bit_of_nonce_cipher_and_tag_is_authenticated",
+        "tests/unit/vault/test_entry_payload.py::test_authenticated_empty_plaintext_is_corrupt",
+        "tests/unit/vault/test_file_composition.py::test_expected_namespace_only_after_successful_auth",
+        "tests/unit/vault/test_file_composition.py::test_private_auth_context_refusal_is_not_key_routing",
+        "tests/unit/vault/test_file_composition.py::test_authenticated_bad_index_is_corrupt_without_entry_open"
+      ]
+    },
+    {
+      "node": "tests/unit/vault/test_windows_vault.py::test_a_stored_entry_that_is_not_base64_is_reported_not_trusted",
+      "line": 202,
+      "AST_sha256": "b2e38e7e86c4d7e77b0a160d7772bad261b6d442b74dc6766b1dfe8460125fc1",
+      "assertions": [],
+      "raises": [
+        "pytest.raises(VaultUnavailableError, match='not in the vault format')"
+      ],
+      "disposition": "MIXED_PRESERVE_PORTABLE",
+      "reason": "Base64textvalidation retires; malformednativecipher/index refuses.",
+      "portable_matrix_references": [
+        "tests/unit/vault/test_vault_contract.py::test_a_stored_value_comes_back_unchanged",
+        "tests/unit/vault/test_vault_contract.py::test_store_replaces_an_existing_entry",
+        "tests/unit/vault/test_vault_contract.py::test_replacing_a_small_value_by_a_large_one_and_back_leaves_one_entry",
+        "tests/unit/vault/test_vault_contract.py::test_exists_and_delete",
+        "tests/unit/vault/test_vault_contract.py::test_names_are_sorted_and_filtered_by_prefix",
+        "tests/unit/vault/test_vault_contract.py::test_a_missing_entry_is_a_named_refusal",
+        "tests/unit/vault/test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported",
+        "tests/unit/vault/test_vault_contract.py::test_a_message_and_a_repr_never_carry_a_value"
+      ],
+      "native_context_references": [
+        "tests/unit/vault/test_entry_payload.py::test_wrong_context_is_corrupt",
+        "tests/unit/vault/test_entry_payload.py::test_every_bit_of_nonce_cipher_and_tag_is_authenticated",
+        "tests/unit/vault/test_entry_payload.py::test_authenticated_empty_plaintext_is_corrupt",
+        "tests/unit/vault/test_file_composition.py::test_expected_namespace_only_after_successful_auth",
+        "tests/unit/vault/test_file_composition.py::test_private_auth_context_refusal_is_not_key_routing",
+        "tests/unit/vault/test_file_composition.py::test_authenticated_bad_index_is_corrupt_without_entry_open"
+      ]
+    },
+    {
+      "node": "tests/unit/vault/test_windows_vault.py::test_an_empty_stored_entry_is_refused_not_returned_as_a_secret",
+      "line": 211,
+      "AST_sha256": "a541a517bd8af0a1d3dcda5f1d171ce13d4d1c5733a4dd46f346c34abf335b6d",
+      "assertions": [],
+      "raises": [
+        "pytest.raises(ValueError, match='empty')"
+      ],
+      "disposition": "PORTABLE_COVERED_NATIVE",
+      "reason": "Authenticatednativeemptyplaintext rejects explicitly.",
+      "portable_matrix_references": [
+        "tests/unit/vault/test_vault_contract.py::test_a_stored_value_comes_back_unchanged",
+        "tests/unit/vault/test_vault_contract.py::test_store_replaces_an_existing_entry",
+        "tests/unit/vault/test_vault_contract.py::test_replacing_a_small_value_by_a_large_one_and_back_leaves_one_entry",
+        "tests/unit/vault/test_vault_contract.py::test_exists_and_delete",
+        "tests/unit/vault/test_vault_contract.py::test_names_are_sorted_and_filtered_by_prefix",
+        "tests/unit/vault/test_vault_contract.py::test_a_missing_entry_is_a_named_refusal",
+        "tests/unit/vault/test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported",
+        "tests/unit/vault/test_vault_contract.py::test_a_message_and_a_repr_never_carry_a_value"
+      ],
+      "native_context_references": [
+        "tests/unit/vault/test_entry_payload.py::test_wrong_context_is_corrupt",
+        "tests/unit/vault/test_entry_payload.py::test_every_bit_of_nonce_cipher_and_tag_is_authenticated",
+        "tests/unit/vault/test_entry_payload.py::test_authenticated_empty_plaintext_is_corrupt",
+        "tests/unit/vault/test_file_composition.py::test_expected_namespace_only_after_successful_auth",
+        "tests/unit/vault/test_file_composition.py::test_private_auth_context_refusal_is_not_key_routing",
+        "tests/unit/vault/test_file_composition.py::test_authenticated_bad_index_is_corrupt_without_entry_open"
+      ]
+    },
+    {
+      "node": "tests/unit/vault/test_windows_vault.py::test_a_dpapi_file_copied_under_another_name_does_not_decrypt",
+      "line": 220,
+      "AST_sha256": "ff6347f880d5e7c2076c7a2bb421b1dfe470275feab52b4dbbe47a5b9eb529fc",
+      "assertions": [
+        "assert vault.exists('second_big') is True"
+      ],
+      "raises": [
+        "pytest.raises(VaultUnavailableError, match='CryptUnprotectData failed')"
+      ],
+      "disposition": "PORTABLE_COVERED_NATIVE",
+      "reason": "Nativeperentry nameAAD refusal.",
+      "portable_matrix_references": [
+        "tests/unit/vault/test_vault_contract.py::test_a_stored_value_comes_back_unchanged",
+        "tests/unit/vault/test_vault_contract.py::test_store_replaces_an_existing_entry",
+        "tests/unit/vault/test_vault_contract.py::test_replacing_a_small_value_by_a_large_one_and_back_leaves_one_entry",
+        "tests/unit/vault/test_vault_contract.py::test_exists_and_delete",
+        "tests/unit/vault/test_vault_contract.py::test_names_are_sorted_and_filtered_by_prefix",
+        "tests/unit/vault/test_vault_contract.py::test_a_missing_entry_is_a_named_refusal",
+        "tests/unit/vault/test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported",
+        "tests/unit/vault/test_vault_contract.py::test_a_message_and_a_repr_never_carry_a_value"
+      ],
+      "native_context_references": [
+        "tests/unit/vault/test_entry_payload.py::test_wrong_context_is_corrupt",
+        "tests/unit/vault/test_entry_payload.py::test_every_bit_of_nonce_cipher_and_tag_is_authenticated",
+        "tests/unit/vault/test_entry_payload.py::test_authenticated_empty_plaintext_is_corrupt",
+        "tests/unit/vault/test_file_composition.py::test_expected_namespace_only_after_successful_auth",
+        "tests/unit/vault/test_file_composition.py::test_private_auth_context_refusal_is_not_key_routing",
+        "tests/unit/vault/test_file_composition.py::test_authenticated_bad_index_is_corrupt_without_entry_open"
+      ]
+    },
+    {
+      "node": "tests/unit/vault/test_windows_vault.py::test_a_dpapi_file_copied_into_another_namespace_does_not_decrypt",
+      "line": 233,
+      "AST_sha256": "cef7615364531db954e4e640ce348bc2ea45b6b876fe85b479acbc03221a7c1c",
+      "assertions": [],
+      "raises": [
+        "pytest.raises(VaultUnavailableError, match='CryptUnprotectData failed')"
+      ],
+      "disposition": "PORTABLE_COVERED_NATIVE",
+      "reason": "Native namespaceAAD/expectednamespace refusal.",
+      "portable_matrix_references": [
+        "tests/unit/vault/test_vault_contract.py::test_a_stored_value_comes_back_unchanged",
+        "tests/unit/vault/test_vault_contract.py::test_store_replaces_an_existing_entry",
+        "tests/unit/vault/test_vault_contract.py::test_replacing_a_small_value_by_a_large_one_and_back_leaves_one_entry",
+        "tests/unit/vault/test_vault_contract.py::test_exists_and_delete",
+        "tests/unit/vault/test_vault_contract.py::test_names_are_sorted_and_filtered_by_prefix",
+        "tests/unit/vault/test_vault_contract.py::test_a_missing_entry_is_a_named_refusal",
+        "tests/unit/vault/test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported",
+        "tests/unit/vault/test_vault_contract.py::test_a_message_and_a_repr_never_carry_a_value"
+      ],
+      "native_context_references": [
+        "tests/unit/vault/test_entry_payload.py::test_wrong_context_is_corrupt",
+        "tests/unit/vault/test_entry_payload.py::test_every_bit_of_nonce_cipher_and_tag_is_authenticated",
+        "tests/unit/vault/test_entry_payload.py::test_authenticated_empty_plaintext_is_corrupt",
+        "tests/unit/vault/test_file_composition.py::test_expected_namespace_only_after_successful_auth",
+        "tests/unit/vault/test_file_composition.py::test_private_auth_context_refusal_is_not_key_routing",
+        "tests/unit/vault/test_file_composition.py::test_authenticated_bad_index_is_corrupt_without_entry_open"
+      ]
+    },
+    {
+      "node": "tests/unit/vault/test_windows_vault.py::test_a_damaged_dpapi_file_is_a_vault_error",
+      "line": 247,
+      "AST_sha256": "d22936ea38c86f901c0d0498a8247ec2b4ed58a3171aa8e73f985935888d93f8",
+      "assertions": [],
+      "raises": [
+        "pytest.raises(VaultUnavailableError)"
+      ],
+      "disposition": "PORTABLE_COVERED_NATIVE",
+      "reason": "Nativebitflip/truncation/corruptrecord tests.",
+      "portable_matrix_references": [
+        "tests/unit/vault/test_vault_contract.py::test_a_stored_value_comes_back_unchanged",
+        "tests/unit/vault/test_vault_contract.py::test_store_replaces_an_existing_entry",
+        "tests/unit/vault/test_vault_contract.py::test_replacing_a_small_value_by_a_large_one_and_back_leaves_one_entry",
+        "tests/unit/vault/test_vault_contract.py::test_exists_and_delete",
+        "tests/unit/vault/test_vault_contract.py::test_names_are_sorted_and_filtered_by_prefix",
+        "tests/unit/vault/test_vault_contract.py::test_a_missing_entry_is_a_named_refusal",
+        "tests/unit/vault/test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported",
+        "tests/unit/vault/test_vault_contract.py::test_a_message_and_a_repr_never_carry_a_value"
+      ],
+      "native_context_references": [
+        "tests/unit/vault/test_entry_payload.py::test_wrong_context_is_corrupt",
+        "tests/unit/vault/test_entry_payload.py::test_every_bit_of_nonce_cipher_and_tag_is_authenticated",
+        "tests/unit/vault/test_entry_payload.py::test_authenticated_empty_plaintext_is_corrupt",
+        "tests/unit/vault/test_file_composition.py::test_expected_namespace_only_after_successful_auth",
+        "tests/unit/vault/test_file_composition.py::test_private_auth_context_refusal_is_not_key_routing",
+        "tests/unit/vault/test_file_composition.py::test_authenticated_bad_index_is_corrupt_without_entry_open"
+      ]
+    },
+    {
+      "node": "tests/unit/vault/test_windows_vault.py::test_an_unwritable_overflow_directory_is_a_vault_error",
+      "line": 260,
+      "AST_sha256": "37608b2f62886fc84d7be585fd5b8fa5bd3d4262cdc3e085ca01a6e5962b68ce",
+      "assertions": [
+        "assert backend.blobs == {}"
+      ],
+      "raises": [
+        "pytest.raises(VaultUnavailableError, match='could not be written')"
+      ],
+      "disposition": "MIXED_PRESERVE_PORTABLE",
+      "reason": "DPAPIpath retires; nativeunsafeparent/mode/prepublicationfixederror/immutableprimary tests remain.",
+      "portable_matrix_references": [
+        "tests/unit/vault/test_vault_contract.py::test_a_stored_value_comes_back_unchanged",
+        "tests/unit/vault/test_vault_contract.py::test_store_replaces_an_existing_entry",
+        "tests/unit/vault/test_vault_contract.py::test_replacing_a_small_value_by_a_large_one_and_back_leaves_one_entry",
+        "tests/unit/vault/test_vault_contract.py::test_exists_and_delete",
+        "tests/unit/vault/test_vault_contract.py::test_names_are_sorted_and_filtered_by_prefix",
+        "tests/unit/vault/test_vault_contract.py::test_a_missing_entry_is_a_named_refusal",
+        "tests/unit/vault/test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported",
+        "tests/unit/vault/test_vault_contract.py::test_a_message_and_a_repr_never_carry_a_value"
+      ],
+      "native_context_references": [
+        "tests/unit/vault/test_entry_payload.py::test_wrong_context_is_corrupt",
+        "tests/unit/vault/test_entry_payload.py::test_every_bit_of_nonce_cipher_and_tag_is_authenticated",
+        "tests/unit/vault/test_entry_payload.py::test_authenticated_empty_plaintext_is_corrupt",
+        "tests/unit/vault/test_file_composition.py::test_expected_namespace_only_after_successful_auth",
+        "tests/unit/vault/test_file_composition.py::test_private_auth_context_refusal_is_not_key_routing",
+        "tests/unit/vault/test_file_composition.py::test_authenticated_bad_index_is_corrupt_without_entry_open"
+      ]
+    },
+    {
+      "node": "tests/unit/vault/test_windows_vault.py::test_a_missing_entry_is_not_found_in_both_places",
+      "line": 271,
+      "AST_sha256": "6ab6d6ac1e224ff609ba6417701b62586753781968f87d678f12f7cde573177e",
+      "assertions": [],
+      "raises": [
+        "pytest.raises(SecretNotFoundError)"
+      ],
+      "disposition": "MIXED_PORTABLE_MATRIX_PRESERVED",
+      "reason": "OSstorage/encoding/routingdetail retires; same roundtrip/replace/delete/exists/prefix/missing/no-leak portableassertions retained in nativecontract/cryptoIO controls.",
+      "portable_matrix_references": [
+        "tests/unit/vault/test_vault_contract.py::test_a_stored_value_comes_back_unchanged",
+        "tests/unit/vault/test_vault_contract.py::test_store_replaces_an_existing_entry",
+        "tests/unit/vault/test_vault_contract.py::test_replacing_a_small_value_by_a_large_one_and_back_leaves_one_entry",
+        "tests/unit/vault/test_vault_contract.py::test_exists_and_delete",
+        "tests/unit/vault/test_vault_contract.py::test_names_are_sorted_and_filtered_by_prefix",
+        "tests/unit/vault/test_vault_contract.py::test_a_missing_entry_is_a_named_refusal",
+        "tests/unit/vault/test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported",
+        "tests/unit/vault/test_vault_contract.py::test_a_message_and_a_repr_never_carry_a_value"
+      ],
+      "native_context_references": [
+        "tests/unit/vault/test_entry_payload.py::test_wrong_context_is_corrupt",
+        "tests/unit/vault/test_entry_payload.py::test_every_bit_of_nonce_cipher_and_tag_is_authenticated",
+        "tests/unit/vault/test_entry_payload.py::test_authenticated_empty_plaintext_is_corrupt",
+        "tests/unit/vault/test_file_composition.py::test_expected_namespace_only_after_successful_auth",
+        "tests/unit/vault/test_file_composition.py::test_private_auth_context_refusal_is_not_key_routing",
+        "tests/unit/vault/test_file_composition.py::test_authenticated_bad_index_is_corrupt_without_entry_open"
+      ]
+    },
+    {
+      "node": "tests/unit/vault/test_windows_vault.py::test_the_repr_names_the_namespace_and_the_overflow_state_only",
+      "line": 279,
+      "AST_sha256": "8c457bf3a17686f3050a6bd63d63e08c007b26c41801789f6960e314230d55e3",
+      "assertions": [
+        "assert repr(vault) == f\"WindowsVault(namespace='{test_namespace}', overflow=on)\"",
+        "assert repr(make_vault(test_namespace, backend, None)).endswith('overflow=off)')"
+      ],
+      "raises": [],
+      "disposition": "MIXED_PRESERVE_PORTABLE",
+      "reason": "ExactWindowsrepr/overflowflag retires; nativeopaque/no-secret repr persists.",
+      "portable_matrix_references": [
+        "tests/unit/vault/test_vault_contract.py::test_a_stored_value_comes_back_unchanged",
+        "tests/unit/vault/test_vault_contract.py::test_store_replaces_an_existing_entry",
+        "tests/unit/vault/test_vault_contract.py::test_replacing_a_small_value_by_a_large_one_and_back_leaves_one_entry",
+        "tests/unit/vault/test_vault_contract.py::test_exists_and_delete",
+        "tests/unit/vault/test_vault_contract.py::test_names_are_sorted_and_filtered_by_prefix",
+        "tests/unit/vault/test_vault_contract.py::test_a_missing_entry_is_a_named_refusal",
+        "tests/unit/vault/test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported",
+        "tests/unit/vault/test_vault_contract.py::test_a_message_and_a_repr_never_carry_a_value"
+      ],
+      "native_context_references": [
+        "tests/unit/vault/test_entry_payload.py::test_wrong_context_is_corrupt",
+        "tests/unit/vault/test_entry_payload.py::test_every_bit_of_nonce_cipher_and_tag_is_authenticated",
+        "tests/unit/vault/test_entry_payload.py::test_authenticated_empty_plaintext_is_corrupt",
+        "tests/unit/vault/test_file_composition.py::test_expected_namespace_only_after_successful_auth",
+        "tests/unit/vault/test_file_composition.py::test_private_auth_context_refusal_is_not_key_routing",
+        "tests/unit/vault/test_file_composition.py::test_authenticated_bad_index_is_corrupt_without_entry_open"
+      ]
+    },
+    {
+      "node": "tests/unit/vault/test_windows_real.py::test_the_named_constant_is_the_windows_error_number",
+      "line": 39,
+      "AST_sha256": "4c3991299f4fdea621223a9423f8f57912b9651c1860d4053ff14f1384ffbb46",
+      "assertions": [
+        "assert windows.ERROR_NOT_FOUND == winerror.ERROR_NOT_FOUND == 1168"
+      ],
+      "raises": [],
+      "disposition": "RETIRE_OS_ONLY",
+      "reason": "Win32notfound1168constant.",
+      "portable_matrix_references": [
+        "tests/unit/vault/test_vault_contract.py::test_a_stored_value_comes_back_unchanged",
+        "tests/unit/vault/test_vault_contract.py::test_store_replaces_an_existing_entry",
+        "tests/unit/vault/test_vault_contract.py::test_replacing_a_small_value_by_a_large_one_and_back_leaves_one_entry",
+        "tests/unit/vault/test_vault_contract.py::test_exists_and_delete",
+        "tests/unit/vault/test_vault_contract.py::test_names_are_sorted_and_filtered_by_prefix",
+        "tests/unit/vault/test_vault_contract.py::test_a_missing_entry_is_a_named_refusal",
+        "tests/unit/vault/test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported",
+        "tests/unit/vault/test_vault_contract.py::test_a_message_and_a_repr_never_carry_a_value"
+      ],
+      "native_context_references": [
+        "tests/unit/vault/test_entry_payload.py::test_wrong_context_is_corrupt",
+        "tests/unit/vault/test_entry_payload.py::test_every_bit_of_nonce_cipher_and_tag_is_authenticated",
+        "tests/unit/vault/test_entry_payload.py::test_authenticated_empty_plaintext_is_corrupt",
+        "tests/unit/vault/test_file_composition.py::test_expected_namespace_only_after_successful_auth",
+        "tests/unit/vault/test_file_composition.py::test_private_auth_context_refusal_is_not_key_routing",
+        "tests/unit/vault/test_file_composition.py::test_authenticated_bad_index_is_corrupt_without_entry_open"
+      ]
+    },
+    {
+      "node": "tests/unit/vault/test_windows_real.py::test_the_credential_is_generic_machine_persistent_and_namespaced",
+      "line": 49,
+      "AST_sha256": "593c5cf0c5721fe1279fe5d9edf0a672f8f53ea5bbc31ed44ddadc325f787579",
+      "assertions": [
+        "assert credential['Type'] == win32cred.CRED_TYPE_GENERIC",
+        "assert credential['Persist'] == win32cred.CRED_PERSIST_LOCAL_MACHINE",
+        "assert credential['TargetName'] == f'{test_namespace}/binance_read'",
+        "assert credential['UserName'] == 'trader-desktop'",
+        "assert 'SECURITY.md' in str(credential['Comment'])"
+      ],
+      "raises": [],
+      "disposition": "MIXED_PORTABLE_MATRIX_PRESERVED",
+      "reason": "OSstorage/encoding/routingdetail retires; same roundtrip/replace/delete/exists/prefix/missing/no-leak portableassertions retained in nativecontract/cryptoIO controls.",
+      "portable_matrix_references": [
+        "tests/unit/vault/test_vault_contract.py::test_a_stored_value_comes_back_unchanged",
+        "tests/unit/vault/test_vault_contract.py::test_store_replaces_an_existing_entry",
+        "tests/unit/vault/test_vault_contract.py::test_replacing_a_small_value_by_a_large_one_and_back_leaves_one_entry",
+        "tests/unit/vault/test_vault_contract.py::test_exists_and_delete",
+        "tests/unit/vault/test_vault_contract.py::test_names_are_sorted_and_filtered_by_prefix",
+        "tests/unit/vault/test_vault_contract.py::test_a_missing_entry_is_a_named_refusal",
+        "tests/unit/vault/test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported",
+        "tests/unit/vault/test_vault_contract.py::test_a_message_and_a_repr_never_carry_a_value"
+      ],
+      "native_context_references": [
+        "tests/unit/vault/test_entry_payload.py::test_wrong_context_is_corrupt",
+        "tests/unit/vault/test_entry_payload.py::test_every_bit_of_nonce_cipher_and_tag_is_authenticated",
+        "tests/unit/vault/test_entry_payload.py::test_authenticated_empty_plaintext_is_corrupt",
+        "tests/unit/vault/test_file_composition.py::test_expected_namespace_only_after_successful_auth",
+        "tests/unit/vault/test_file_composition.py::test_private_auth_context_refusal_is_not_key_routing",
+        "tests/unit/vault/test_file_composition.py::test_authenticated_bad_index_is_corrupt_without_entry_open"
+      ]
+    },
+    {
+      "node": "tests/unit/vault/test_windows_real.py::test_the_stored_blob_is_the_value_in_base64_never_the_raw_value",
+      "line": 62,
+      "AST_sha256": "6eceb504fe1c9a058bc21ad44d54f4b9d844f7248999909adc245fa59fdfe0f2",
+      "assertions": [
+        "assert base64.b64decode(blob.decode('utf-16-le'), validate=True) == value",
+        "assert value not in blob"
+      ],
+      "raises": [],
+      "disposition": "MIXED_PORTABLE_MATRIX_PRESERVED",
+      "reason": "OSstorage/encoding/routingdetail retires; same roundtrip/replace/delete/exists/prefix/missing/no-leak portableassertions retained in nativecontract/cryptoIO controls.",
+      "portable_matrix_references": [
+        "tests/unit/vault/test_vault_contract.py::test_a_stored_value_comes_back_unchanged",
+        "tests/unit/vault/test_vault_contract.py::test_store_replaces_an_existing_entry",
+        "tests/unit/vault/test_vault_contract.py::test_replacing_a_small_value_by_a_large_one_and_back_leaves_one_entry",
+        "tests/unit/vault/test_vault_contract.py::test_exists_and_delete",
+        "tests/unit/vault/test_vault_contract.py::test_names_are_sorted_and_filtered_by_prefix",
+        "tests/unit/vault/test_vault_contract.py::test_a_missing_entry_is_a_named_refusal",
+        "tests/unit/vault/test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported",
+        "tests/unit/vault/test_vault_contract.py::test_a_message_and_a_repr_never_carry_a_value"
+      ],
+      "native_context_references": [
+        "tests/unit/vault/test_entry_payload.py::test_wrong_context_is_corrupt",
+        "tests/unit/vault/test_entry_payload.py::test_every_bit_of_nonce_cipher_and_tag_is_authenticated",
+        "tests/unit/vault/test_entry_payload.py::test_authenticated_empty_plaintext_is_corrupt",
+        "tests/unit/vault/test_file_composition.py::test_expected_namespace_only_after_successful_auth",
+        "tests/unit/vault/test_file_composition.py::test_private_auth_context_refusal_is_not_key_routing",
+        "tests/unit/vault/test_file_composition.py::test_authenticated_bad_index_is_corrupt_without_entry_open"
+      ]
+    },
+    {
+      "node": "tests/unit/vault/test_windows_real.py::test_the_blob_limit_of_the_code_is_the_limit_of_windows",
+      "line": 72,
+      "AST_sha256": "916e27f6b841d489584631b2ec2d1e98734138f77bcb5b473e3bd6a0850178af",
+      "assertions": [
+        "assert backend.targets(f'{test_namespace}/') == ()",
+        "assert backend.read(target) == 'A' * chars_at_limit"
+      ],
+      "raises": [
+        "pytest.raises(VaultUnavailableError, match='CredWrite failed with Windows error')"
+      ],
+      "disposition": "RETIRE_OS_ONLY",
+      "reason": "WindowsCredentialManager exactbloblimit.",
+      "portable_matrix_references": [
+        "tests/unit/vault/test_vault_contract.py::test_a_stored_value_comes_back_unchanged",
+        "tests/unit/vault/test_vault_contract.py::test_store_replaces_an_existing_entry",
+        "tests/unit/vault/test_vault_contract.py::test_replacing_a_small_value_by_a_large_one_and_back_leaves_one_entry",
+        "tests/unit/vault/test_vault_contract.py::test_exists_and_delete",
+        "tests/unit/vault/test_vault_contract.py::test_names_are_sorted_and_filtered_by_prefix",
+        "tests/unit/vault/test_vault_contract.py::test_a_missing_entry_is_a_named_refusal",
+        "tests/unit/vault/test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported",
+        "tests/unit/vault/test_vault_contract.py::test_a_message_and_a_repr_never_carry_a_value"
+      ],
+      "native_context_references": [
+        "tests/unit/vault/test_entry_payload.py::test_wrong_context_is_corrupt",
+        "tests/unit/vault/test_entry_payload.py::test_every_bit_of_nonce_cipher_and_tag_is_authenticated",
+        "tests/unit/vault/test_entry_payload.py::test_authenticated_empty_plaintext_is_corrupt",
+        "tests/unit/vault/test_file_composition.py::test_expected_namespace_only_after_successful_auth",
+        "tests/unit/vault/test_file_composition.py::test_private_auth_context_refusal_is_not_key_routing",
+        "tests/unit/vault/test_file_composition.py::test_authenticated_bad_index_is_corrupt_without_entry_open"
+      ]
+    },
+    {
+      "node": "tests/unit/vault/test_windows_real.py::test_names_see_only_the_own_namespace",
+      "line": 88,
+      "AST_sha256": "1f32695e9fb24b8b8aa8fdf411d5645a64e71fa4a65fc2e92115a0dff8d727bf",
+      "assertions": [
+        "assert other.names() == ()",
+        "assert real_vault.names() == ('own_entry',)",
+        "assert other.names() == ('other_entry',)",
+        "assert real_vault.exists('other_entry') is False"
+      ],
+      "raises": [],
+      "disposition": "MIXED_PORTABLE_MATRIX_PRESERVED",
+      "reason": "OSstorage/encoding/routingdetail retires; same roundtrip/replace/delete/exists/prefix/missing/no-leak portableassertions retained in nativecontract/cryptoIO controls.",
+      "portable_matrix_references": [
+        "tests/unit/vault/test_vault_contract.py::test_a_stored_value_comes_back_unchanged",
+        "tests/unit/vault/test_vault_contract.py::test_store_replaces_an_existing_entry",
+        "tests/unit/vault/test_vault_contract.py::test_replacing_a_small_value_by_a_large_one_and_back_leaves_one_entry",
+        "tests/unit/vault/test_vault_contract.py::test_exists_and_delete",
+        "tests/unit/vault/test_vault_contract.py::test_names_are_sorted_and_filtered_by_prefix",
+        "tests/unit/vault/test_vault_contract.py::test_a_missing_entry_is_a_named_refusal",
+        "tests/unit/vault/test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported",
+        "tests/unit/vault/test_vault_contract.py::test_a_message_and_a_repr_never_carry_a_value"
+      ],
+      "native_context_references": [
+        "tests/unit/vault/test_entry_payload.py::test_wrong_context_is_corrupt",
+        "tests/unit/vault/test_entry_payload.py::test_every_bit_of_nonce_cipher_and_tag_is_authenticated",
+        "tests/unit/vault/test_entry_payload.py::test_authenticated_empty_plaintext_is_corrupt",
+        "tests/unit/vault/test_file_composition.py::test_expected_namespace_only_after_successful_auth",
+        "tests/unit/vault/test_file_composition.py::test_private_auth_context_refusal_is_not_key_routing",
+        "tests/unit/vault/test_file_composition.py::test_authenticated_bad_index_is_corrupt_without_entry_open"
+      ]
+    },
+    {
+      "node": "tests/unit/vault/test_windows_real.py::test_a_fresh_namespace_lists_nothing_whatever_else_the_user_stored",
+      "line": 102,
+      "AST_sha256": "df6449a2da535a0617d831a294550bcabd8faf00c6ac3295b29b86a2524953cc",
+      "assertions": [
+        "assert real_vault.names() == ()",
+        "assert real_vault.names('key_') == ()"
+      ],
+      "raises": [],
+      "disposition": "MIXED_PORTABLE_MATRIX_PRESERVED",
+      "reason": "OSstorage/encoding/routingdetail retires; same roundtrip/replace/delete/exists/prefix/missing/no-leak portableassertions retained in nativecontract/cryptoIO controls.",
+      "portable_matrix_references": [
+        "tests/unit/vault/test_vault_contract.py::test_a_stored_value_comes_back_unchanged",
+        "tests/unit/vault/test_vault_contract.py::test_store_replaces_an_existing_entry",
+        "tests/unit/vault/test_vault_contract.py::test_replacing_a_small_value_by_a_large_one_and_back_leaves_one_entry",
+        "tests/unit/vault/test_vault_contract.py::test_exists_and_delete",
+        "tests/unit/vault/test_vault_contract.py::test_names_are_sorted_and_filtered_by_prefix",
+        "tests/unit/vault/test_vault_contract.py::test_a_missing_entry_is_a_named_refusal",
+        "tests/unit/vault/test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported",
+        "tests/unit/vault/test_vault_contract.py::test_a_message_and_a_repr_never_carry_a_value"
+      ],
+      "native_context_references": [
+        "tests/unit/vault/test_entry_payload.py::test_wrong_context_is_corrupt",
+        "tests/unit/vault/test_entry_payload.py::test_every_bit_of_nonce_cipher_and_tag_is_authenticated",
+        "tests/unit/vault/test_entry_payload.py::test_authenticated_empty_plaintext_is_corrupt",
+        "tests/unit/vault/test_file_composition.py::test_expected_namespace_only_after_successful_auth",
+        "tests/unit/vault/test_file_composition.py::test_private_auth_context_refusal_is_not_key_routing",
+        "tests/unit/vault/test_file_composition.py::test_authenticated_bad_index_is_corrupt_without_entry_open"
+      ]
+    },
+    {
+      "node": "tests/unit/vault/test_windows_real.py::test_a_missing_credential_is_none_not_an_error",
+      "line": 109,
+      "AST_sha256": "b6f98bef2e18ef1785364bfb680c07608ae3c432fa046323cbabdc736c69c547",
+      "assertions": [
+        "assert backend.read(f'{real_vault.namespace}/never_written') is None",
+        "assert backend.delete(f'{real_vault.namespace}/never_written') is False",
+        "assert backend.targets(f'{real_vault.namespace}/') == ()"
+      ],
+      "raises": [],
+      "disposition": "RETIRE_OS_ONLY",
+      "reason": "PrivateWin32backend.read None API differs from publicVault.fetch namedrefusal; genericVault laws stay.",
+      "portable_matrix_references": [
+        "tests/unit/vault/test_vault_contract.py::test_a_stored_value_comes_back_unchanged",
+        "tests/unit/vault/test_vault_contract.py::test_store_replaces_an_existing_entry",
+        "tests/unit/vault/test_vault_contract.py::test_replacing_a_small_value_by_a_large_one_and_back_leaves_one_entry",
+        "tests/unit/vault/test_vault_contract.py::test_exists_and_delete",
+        "tests/unit/vault/test_vault_contract.py::test_names_are_sorted_and_filtered_by_prefix",
+        "tests/unit/vault/test_vault_contract.py::test_a_missing_entry_is_a_named_refusal",
+        "tests/unit/vault/test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported",
+        "tests/unit/vault/test_vault_contract.py::test_a_message_and_a_repr_never_carry_a_value"
+      ],
+      "native_context_references": [
+        "tests/unit/vault/test_entry_payload.py::test_wrong_context_is_corrupt",
+        "tests/unit/vault/test_entry_payload.py::test_every_bit_of_nonce_cipher_and_tag_is_authenticated",
+        "tests/unit/vault/test_entry_payload.py::test_authenticated_empty_plaintext_is_corrupt",
+        "tests/unit/vault/test_file_composition.py::test_expected_namespace_only_after_successful_auth",
+        "tests/unit/vault/test_file_composition.py::test_private_auth_context_refusal_is_not_key_routing",
+        "tests/unit/vault/test_file_composition.py::test_authenticated_bad_index_is_corrupt_without_entry_open"
+      ]
+    },
+    {
+      "node": "tests/unit/vault/test_windows_real.py::test_the_overflow_file_round_trips_on_the_real_dpapi",
+      "line": 116,
+      "AST_sha256": "391eb53efa91248d0dc83b4e29e8d8af2e87643401e1ea6cd158f89b22230216",
+      "assertions": [
+        "assert len(files) == 1",
+        "assert value[:16] not in files[0].read_bytes()",
+        "assert real_vault.delete('rsa_sized') is True",
+        "assert list((tmp_path / 'overflow').iterdir()) == []",
+        "assert fetched.reveal() == value"
+      ],
+      "raises": [],
+      "disposition": "MIXED_PORTABLE_MATRIX_PRESERVED",
+      "reason": "OSstorage/encoding/routingdetail retires; same roundtrip/replace/delete/exists/prefix/missing/no-leak portableassertions retained in nativecontract/cryptoIO controls.",
+      "portable_matrix_references": [
+        "tests/unit/vault/test_vault_contract.py::test_a_stored_value_comes_back_unchanged",
+        "tests/unit/vault/test_vault_contract.py::test_store_replaces_an_existing_entry",
+        "tests/unit/vault/test_vault_contract.py::test_replacing_a_small_value_by_a_large_one_and_back_leaves_one_entry",
+        "tests/unit/vault/test_vault_contract.py::test_exists_and_delete",
+        "tests/unit/vault/test_vault_contract.py::test_names_are_sorted_and_filtered_by_prefix",
+        "tests/unit/vault/test_vault_contract.py::test_a_missing_entry_is_a_named_refusal",
+        "tests/unit/vault/test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported",
+        "tests/unit/vault/test_vault_contract.py::test_a_message_and_a_repr_never_carry_a_value"
+      ],
+      "native_context_references": [
+        "tests/unit/vault/test_entry_payload.py::test_wrong_context_is_corrupt",
+        "tests/unit/vault/test_entry_payload.py::test_every_bit_of_nonce_cipher_and_tag_is_authenticated",
+        "tests/unit/vault/test_entry_payload.py::test_authenticated_empty_plaintext_is_corrupt",
+        "tests/unit/vault/test_file_composition.py::test_expected_namespace_only_after_successful_auth",
+        "tests/unit/vault/test_file_composition.py::test_private_auth_context_refusal_is_not_key_routing",
+        "tests/unit/vault/test_file_composition.py::test_authenticated_bad_index_is_corrupt_without_entry_open"
+      ]
+    },
+    {
+      "node": "tests/unit/vault/test_windows_real.py::test_replacing_does_not_leave_a_second_credential",
+      "line": 130,
+      "AST_sha256": "2374eb7b771baad829995205fd54c955e2e2a298dac24b321e4ff9223f708987",
+      "assertions": [
+        "assert Win32CredentialBackend().targets(f'{test_namespace}/') == (f'{test_namespace}/same_entry',)"
+      ],
+      "raises": [],
+      "disposition": "MIXED_PORTABLE_MATRIX_PRESERVED",
+      "reason": "OSstorage/encoding/routingdetail retires; same roundtrip/replace/delete/exists/prefix/missing/no-leak portableassertions retained in nativecontract/cryptoIO controls.",
+      "portable_matrix_references": [
+        "tests/unit/vault/test_vault_contract.py::test_a_stored_value_comes_back_unchanged",
+        "tests/unit/vault/test_vault_contract.py::test_store_replaces_an_existing_entry",
+        "tests/unit/vault/test_vault_contract.py::test_replacing_a_small_value_by_a_large_one_and_back_leaves_one_entry",
+        "tests/unit/vault/test_vault_contract.py::test_exists_and_delete",
+        "tests/unit/vault/test_vault_contract.py::test_names_are_sorted_and_filtered_by_prefix",
+        "tests/unit/vault/test_vault_contract.py::test_a_missing_entry_is_a_named_refusal",
+        "tests/unit/vault/test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported",
+        "tests/unit/vault/test_vault_contract.py::test_a_message_and_a_repr_never_carry_a_value"
+      ],
+      "native_context_references": [
+        "tests/unit/vault/test_entry_payload.py::test_wrong_context_is_corrupt",
+        "tests/unit/vault/test_entry_payload.py::test_every_bit_of_nonce_cipher_and_tag_is_authenticated",
+        "tests/unit/vault/test_entry_payload.py::test_authenticated_empty_plaintext_is_corrupt",
+        "tests/unit/vault/test_file_composition.py::test_expected_namespace_only_after_successful_auth",
+        "tests/unit/vault/test_file_composition.py::test_private_auth_context_refusal_is_not_key_routing",
+        "tests/unit/vault/test_file_composition.py::test_authenticated_bad_index_is_corrupt_without_entry_open"
+      ]
+    },
+    {
+      "node": "tests/unit/vault/test_windows_real.py::test_fetching_a_credential_not_written_by_the_vault_is_refused_not_misread",
+      "line": 140,
+      "AST_sha256": "ca739ba4a9605bd6a378ab94dc5ef244d46ceea653962609a79e1e970641fd31",
+      "assertions": [],
+      "raises": [
+        "pytest.raises(VaultUnavailableError, match='not in the vault format')"
+      ],
+      "disposition": "MIXED_PORTABLE_MATRIX_PRESERVED",
+      "reason": "OSstorage/encoding/routingdetail retires; same roundtrip/replace/delete/exists/prefix/missing/no-leak portableassertions retained in nativecontract/cryptoIO controls.",
+      "portable_matrix_references": [
+        "tests/unit/vault/test_vault_contract.py::test_a_stored_value_comes_back_unchanged",
+        "tests/unit/vault/test_vault_contract.py::test_store_replaces_an_existing_entry",
+        "tests/unit/vault/test_vault_contract.py::test_replacing_a_small_value_by_a_large_one_and_back_leaves_one_entry",
+        "tests/unit/vault/test_vault_contract.py::test_exists_and_delete",
+        "tests/unit/vault/test_vault_contract.py::test_names_are_sorted_and_filtered_by_prefix",
+        "tests/unit/vault/test_vault_contract.py::test_a_missing_entry_is_a_named_refusal",
+        "tests/unit/vault/test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported",
+        "tests/unit/vault/test_vault_contract.py::test_a_message_and_a_repr_never_carry_a_value"
+      ],
+      "native_context_references": [
+        "tests/unit/vault/test_entry_payload.py::test_wrong_context_is_corrupt",
+        "tests/unit/vault/test_entry_payload.py::test_every_bit_of_nonce_cipher_and_tag_is_authenticated",
+        "tests/unit/vault/test_entry_payload.py::test_authenticated_empty_plaintext_is_corrupt",
+        "tests/unit/vault/test_file_composition.py::test_expected_namespace_only_after_successful_auth",
+        "tests/unit/vault/test_file_composition.py::test_private_auth_context_refusal_is_not_key_routing",
+        "tests/unit/vault/test_file_composition.py::test_authenticated_bad_index_is_corrupt_without_entry_open"
+      ]
+    },
+    {
+      "node": "tests/unit/vault/test_windows_real.py::test_deleting_everything_leaves_nothing_behind",
+      "line": 149,
+      "AST_sha256": "79ce4ff2b0976dcb5f7cd2337caabdd3b6aa94834eb36d42487f052c14f7d4ea",
+      "assertions": [
+        "assert len(real_vault.names()) == 5",
+        "assert Win32CredentialBackend().targets(f'{test_namespace}/') == ()",
+        "assert real_vault.delete(name) is True"
+      ],
+      "raises": [
+        "pytest.raises(SecretNotFoundError)"
+      ],
+      "disposition": "MIXED_PORTABLE_MATRIX_PRESERVED",
+      "reason": "OSstorage/encoding/routingdetail retires; same roundtrip/replace/delete/exists/prefix/missing/no-leak portableassertions retained in nativecontract/cryptoIO controls.",
+      "portable_matrix_references": [
+        "tests/unit/vault/test_vault_contract.py::test_a_stored_value_comes_back_unchanged",
+        "tests/unit/vault/test_vault_contract.py::test_store_replaces_an_existing_entry",
+        "tests/unit/vault/test_vault_contract.py::test_replacing_a_small_value_by_a_large_one_and_back_leaves_one_entry",
+        "tests/unit/vault/test_vault_contract.py::test_exists_and_delete",
+        "tests/unit/vault/test_vault_contract.py::test_names_are_sorted_and_filtered_by_prefix",
+        "tests/unit/vault/test_vault_contract.py::test_a_missing_entry_is_a_named_refusal",
+        "tests/unit/vault/test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported",
+        "tests/unit/vault/test_vault_contract.py::test_a_message_and_a_repr_never_carry_a_value"
+      ],
+      "native_context_references": [
+        "tests/unit/vault/test_entry_payload.py::test_wrong_context_is_corrupt",
+        "tests/unit/vault/test_entry_payload.py::test_every_bit_of_nonce_cipher_and_tag_is_authenticated",
+        "tests/unit/vault/test_entry_payload.py::test_authenticated_empty_plaintext_is_corrupt",
+        "tests/unit/vault/test_file_composition.py::test_expected_namespace_only_after_successful_auth",
+        "tests/unit/vault/test_file_composition.py::test_private_auth_context_refusal_is_not_key_routing",
+        "tests/unit/vault/test_file_composition.py::test_authenticated_bad_index_is_corrupt_without_entry_open"
+      ]
+    },
+    {
+      "node": "tests/unit/vault/test_windows_real.py::test_access_denied_is_reported_with_the_call_and_the_number_only",
+      "line": 179,
+      "AST_sha256": "86cf3c3209b1aabce3dd3b345b0f90b40485cf480b7deb4dd37f5e6fc9759d35",
+      "assertions": [
+        "assert str(caught.value) == f'{function} failed with Windows error 5'",
+        "assert secret_in_message not in str(caught.value)",
+        "assert caught.value.__cause__ is None",
+        "assert caught.value.__suppress_context__"
+      ],
+      "raises": [
+        "pytest.raises(VaultUnavailableError)"
+      ],
+      "disposition": "MIXED_PRESERVE_PORTABLE",
+      "reason": "Windowsfunction/error5 exactmessage retires; nativefixederror/no foreigncanary/cause/privacy preserved.",
+      "portable_matrix_references": [
+        "tests/unit/vault/test_vault_contract.py::test_a_stored_value_comes_back_unchanged",
+        "tests/unit/vault/test_vault_contract.py::test_store_replaces_an_existing_entry",
+        "tests/unit/vault/test_vault_contract.py::test_replacing_a_small_value_by_a_large_one_and_back_leaves_one_entry",
+        "tests/unit/vault/test_vault_contract.py::test_exists_and_delete",
+        "tests/unit/vault/test_vault_contract.py::test_names_are_sorted_and_filtered_by_prefix",
+        "tests/unit/vault/test_vault_contract.py::test_a_missing_entry_is_a_named_refusal",
+        "tests/unit/vault/test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported",
+        "tests/unit/vault/test_vault_contract.py::test_a_message_and_a_repr_never_carry_a_value"
+      ],
+      "native_context_references": [
+        "tests/unit/vault/test_entry_payload.py::test_wrong_context_is_corrupt",
+        "tests/unit/vault/test_entry_payload.py::test_every_bit_of_nonce_cipher_and_tag_is_authenticated",
+        "tests/unit/vault/test_entry_payload.py::test_authenticated_empty_plaintext_is_corrupt",
+        "tests/unit/vault/test_file_composition.py::test_expected_namespace_only_after_successful_auth",
+        "tests/unit/vault/test_file_composition.py::test_private_auth_context_refusal_is_not_key_routing",
+        "tests/unit/vault/test_file_composition.py::test_authenticated_bad_index_is_corrupt_without_entry_open"
+      ]
+    },
+    {
+      "node": "tests/unit/vault/test_windows_real.py::test_element_not_found_is_an_ordinary_answer",
+      "line": 204,
+      "AST_sha256": "59713cc7b94aa9d884e619840e315d6c6cc92241a66ec87fcaa308d80f4182e8",
+      "assertions": [
+        "assert call(Win32CredentialBackend()) == expected"
+      ],
+      "raises": [],
+      "disposition": "RETIRE_OS_ONLY",
+      "reason": "CredRead/Delete/Enumerate notfoundmapping; publicVault laws stay.",
+      "portable_matrix_references": [
+        "tests/unit/vault/test_vault_contract.py::test_a_stored_value_comes_back_unchanged",
+        "tests/unit/vault/test_vault_contract.py::test_store_replaces_an_existing_entry",
+        "tests/unit/vault/test_vault_contract.py::test_replacing_a_small_value_by_a_large_one_and_back_leaves_one_entry",
+        "tests/unit/vault/test_vault_contract.py::test_exists_and_delete",
+        "tests/unit/vault/test_vault_contract.py::test_names_are_sorted_and_filtered_by_prefix",
+        "tests/unit/vault/test_vault_contract.py::test_a_missing_entry_is_a_named_refusal",
+        "tests/unit/vault/test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported",
+        "tests/unit/vault/test_vault_contract.py::test_a_message_and_a_repr_never_carry_a_value"
+      ],
+      "native_context_references": [
+        "tests/unit/vault/test_entry_payload.py::test_wrong_context_is_corrupt",
+        "tests/unit/vault/test_entry_payload.py::test_every_bit_of_nonce_cipher_and_tag_is_authenticated",
+        "tests/unit/vault/test_entry_payload.py::test_authenticated_empty_plaintext_is_corrupt",
+        "tests/unit/vault/test_file_composition.py::test_expected_namespace_only_after_successful_auth",
+        "tests/unit/vault/test_file_composition.py::test_private_auth_context_refusal_is_not_key_routing",
+        "tests/unit/vault/test_file_composition.py::test_authenticated_bad_index_is_corrupt_without_entry_open"
+      ]
+    },
+    {
+      "node": "tests/unit/vault/test_credman_requirement.py::test_the_switch_is_the_documented_variable",
+      "line": 24,
+      "AST_sha256": "4b6edaa9fe79ddcfa52ecf1ab5f6763bc4bdd7d21a9f36acbd534d59f59c0a19",
+      "assertions": [
+        "assert REQUIRE_CREDMAN_ENV == 'RUN_REQUIRE_CREDMAN'"
+      ],
+      "raises": [],
+      "disposition": "RETIRE_OS_TEST_HARNESS",
+      "reason": "RUN_REQUIRE_CREDMAN/platform/skip requirements are exclusive to retired CredManager testharness; preserve honestnativegate failure policy elsewhere.",
+      "portable_matrix_references": [
+        "tests/unit/vault/test_vault_contract.py::test_a_stored_value_comes_back_unchanged",
+        "tests/unit/vault/test_vault_contract.py::test_store_replaces_an_existing_entry",
+        "tests/unit/vault/test_vault_contract.py::test_replacing_a_small_value_by_a_large_one_and_back_leaves_one_entry",
+        "tests/unit/vault/test_vault_contract.py::test_exists_and_delete",
+        "tests/unit/vault/test_vault_contract.py::test_names_are_sorted_and_filtered_by_prefix",
+        "tests/unit/vault/test_vault_contract.py::test_a_missing_entry_is_a_named_refusal",
+        "tests/unit/vault/test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported",
+        "tests/unit/vault/test_vault_contract.py::test_a_message_and_a_repr_never_carry_a_value"
+      ],
+      "native_context_references": [
+        "tests/unit/vault/test_entry_payload.py::test_wrong_context_is_corrupt",
+        "tests/unit/vault/test_entry_payload.py::test_every_bit_of_nonce_cipher_and_tag_is_authenticated",
+        "tests/unit/vault/test_entry_payload.py::test_authenticated_empty_plaintext_is_corrupt",
+        "tests/unit/vault/test_file_composition.py::test_expected_namespace_only_after_successful_auth",
+        "tests/unit/vault/test_file_composition.py::test_private_auth_context_refusal_is_not_key_routing",
+        "tests/unit/vault/test_file_composition.py::test_authenticated_bad_index_is_corrupt_without_entry_open"
+      ]
+    },
+    {
+      "node": "tests/unit/vault/test_credman_requirement.py::test_only_the_exact_value_one_requires_the_real_store",
+      "line": 29,
+      "AST_sha256": "7db9ff6e925d8b662d228ffc2cf356c490f149d8a73d670ed78f932a7ecaf5d2",
+      "assertions": [
+        "assert credman_required() is False"
+      ],
+      "raises": [],
+      "disposition": "RETIRE_OS_TEST_HARNESS",
+      "reason": "RUN_REQUIRE_CREDMAN/platform/skip requirements are exclusive to retired CredManager testharness; preserve honestnativegate failure policy elsewhere.",
+      "portable_matrix_references": [
+        "tests/unit/vault/test_vault_contract.py::test_a_stored_value_comes_back_unchanged",
+        "tests/unit/vault/test_vault_contract.py::test_store_replaces_an_existing_entry",
+        "tests/unit/vault/test_vault_contract.py::test_replacing_a_small_value_by_a_large_one_and_back_leaves_one_entry",
+        "tests/unit/vault/test_vault_contract.py::test_exists_and_delete",
+        "tests/unit/vault/test_vault_contract.py::test_names_are_sorted_and_filtered_by_prefix",
+        "tests/unit/vault/test_vault_contract.py::test_a_missing_entry_is_a_named_refusal",
+        "tests/unit/vault/test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported",
+        "tests/unit/vault/test_vault_contract.py::test_a_message_and_a_repr_never_carry_a_value"
+      ],
+      "native_context_references": [
+        "tests/unit/vault/test_entry_payload.py::test_wrong_context_is_corrupt",
+        "tests/unit/vault/test_entry_payload.py::test_every_bit_of_nonce_cipher_and_tag_is_authenticated",
+        "tests/unit/vault/test_entry_payload.py::test_authenticated_empty_plaintext_is_corrupt",
+        "tests/unit/vault/test_file_composition.py::test_expected_namespace_only_after_successful_auth",
+        "tests/unit/vault/test_file_composition.py::test_private_auth_context_refusal_is_not_key_routing",
+        "tests/unit/vault/test_file_composition.py::test_authenticated_bad_index_is_corrupt_without_entry_open"
+      ]
+    },
+    {
+      "node": "tests/unit/vault/test_credman_requirement.py::test_one_requires_the_real_store_and_so_does_one_with_blanks",
+      "line": 36,
+      "AST_sha256": "9749d25f7127be67f55675a3b918d38e4b392dac742743c41c8ce2bfdc44c1ce",
+      "assertions": [
+        "assert credman_required() is True",
+        "assert credman_required() is True"
+      ],
+      "raises": [],
+      "disposition": "RETIRE_OS_TEST_HARNESS",
+      "reason": "RUN_REQUIRE_CREDMAN/platform/skip requirements are exclusive to retired CredManager testharness; preserve honestnativegate failure policy elsewhere.",
+      "portable_matrix_references": [
+        "tests/unit/vault/test_vault_contract.py::test_a_stored_value_comes_back_unchanged",
+        "tests/unit/vault/test_vault_contract.py::test_store_replaces_an_existing_entry",
+        "tests/unit/vault/test_vault_contract.py::test_replacing_a_small_value_by_a_large_one_and_back_leaves_one_entry",
+        "tests/unit/vault/test_vault_contract.py::test_exists_and_delete",
+        "tests/unit/vault/test_vault_contract.py::test_names_are_sorted_and_filtered_by_prefix",
+        "tests/unit/vault/test_vault_contract.py::test_a_missing_entry_is_a_named_refusal",
+        "tests/unit/vault/test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported",
+        "tests/unit/vault/test_vault_contract.py::test_a_message_and_a_repr_never_carry_a_value"
+      ],
+      "native_context_references": [
+        "tests/unit/vault/test_entry_payload.py::test_wrong_context_is_corrupt",
+        "tests/unit/vault/test_entry_payload.py::test_every_bit_of_nonce_cipher_and_tag_is_authenticated",
+        "tests/unit/vault/test_entry_payload.py::test_authenticated_empty_plaintext_is_corrupt",
+        "tests/unit/vault/test_file_composition.py::test_expected_namespace_only_after_successful_auth",
+        "tests/unit/vault/test_file_composition.py::test_private_auth_context_refusal_is_not_key_routing",
+        "tests/unit/vault/test_file_composition.py::test_authenticated_bad_index_is_corrupt_without_entry_open"
+      ]
+    },
+    {
+      "node": "tests/unit/vault/test_credman_requirement.py::test_without_the_variable_nothing_is_required",
+      "line": 45,
+      "AST_sha256": "fe47438f9469c191d32d215b0389ee4ab0f52444799e84de2cf131d48efecaaa",
+      "assertions": [
+        "assert credman_required() is False"
+      ],
+      "raises": [],
+      "disposition": "RETIRE_OS_TEST_HARNESS",
+      "reason": "RUN_REQUIRE_CREDMAN/platform/skip requirements are exclusive to retired CredManager testharness; preserve honestnativegate failure policy elsewhere.",
+      "portable_matrix_references": [
+        "tests/unit/vault/test_vault_contract.py::test_a_stored_value_comes_back_unchanged",
+        "tests/unit/vault/test_vault_contract.py::test_store_replaces_an_existing_entry",
+        "tests/unit/vault/test_vault_contract.py::test_replacing_a_small_value_by_a_large_one_and_back_leaves_one_entry",
+        "tests/unit/vault/test_vault_contract.py::test_exists_and_delete",
+        "tests/unit/vault/test_vault_contract.py::test_names_are_sorted_and_filtered_by_prefix",
+        "tests/unit/vault/test_vault_contract.py::test_a_missing_entry_is_a_named_refusal",
+        "tests/unit/vault/test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported",
+        "tests/unit/vault/test_vault_contract.py::test_a_message_and_a_repr_never_carry_a_value"
+      ],
+      "native_context_references": [
+        "tests/unit/vault/test_entry_payload.py::test_wrong_context_is_corrupt",
+        "tests/unit/vault/test_entry_payload.py::test_every_bit_of_nonce_cipher_and_tag_is_authenticated",
+        "tests/unit/vault/test_entry_payload.py::test_authenticated_empty_plaintext_is_corrupt",
+        "tests/unit/vault/test_file_composition.py::test_expected_namespace_only_after_successful_auth",
+        "tests/unit/vault/test_file_composition.py::test_private_auth_context_refusal_is_not_key_routing",
+        "tests/unit/vault/test_file_composition.py::test_authenticated_bad_index_is_corrupt_without_entry_open"
+      ]
+    },
+    {
+      "node": "tests/unit/vault/test_credman_requirement.py::test_an_unusable_store_is_a_skip_when_it_is_not_required",
+      "line": 50,
+      "AST_sha256": "04b03dfbfde9268b6b0b694913602fe07c09c07b432bd93585c599d122333107",
+      "assertions": [],
+      "raises": [
+        "pytest.raises(pytest.skip.Exception, match=REASON)"
+      ],
+      "disposition": "RETIRE_OS_TEST_HARNESS",
+      "reason": "RUN_REQUIRE_CREDMAN/platform/skip requirements are exclusive to retired CredManager testharness; preserve honestnativegate failure policy elsewhere.",
+      "portable_matrix_references": [
+        "tests/unit/vault/test_vault_contract.py::test_a_stored_value_comes_back_unchanged",
+        "tests/unit/vault/test_vault_contract.py::test_store_replaces_an_existing_entry",
+        "tests/unit/vault/test_vault_contract.py::test_replacing_a_small_value_by_a_large_one_and_back_leaves_one_entry",
+        "tests/unit/vault/test_vault_contract.py::test_exists_and_delete",
+        "tests/unit/vault/test_vault_contract.py::test_names_are_sorted_and_filtered_by_prefix",
+        "tests/unit/vault/test_vault_contract.py::test_a_missing_entry_is_a_named_refusal",
+        "tests/unit/vault/test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported",
+        "tests/unit/vault/test_vault_contract.py::test_a_message_and_a_repr_never_carry_a_value"
+      ],
+      "native_context_references": [
+        "tests/unit/vault/test_entry_payload.py::test_wrong_context_is_corrupt",
+        "tests/unit/vault/test_entry_payload.py::test_every_bit_of_nonce_cipher_and_tag_is_authenticated",
+        "tests/unit/vault/test_entry_payload.py::test_authenticated_empty_plaintext_is_corrupt",
+        "tests/unit/vault/test_file_composition.py::test_expected_namespace_only_after_successful_auth",
+        "tests/unit/vault/test_file_composition.py::test_private_auth_context_refusal_is_not_key_routing",
+        "tests/unit/vault/test_file_composition.py::test_authenticated_bad_index_is_corrupt_without_entry_open"
+      ]
+    },
+    {
+      "node": "tests/unit/vault/test_credman_requirement.py::test_an_unusable_store_is_a_failure_when_it_is_required",
+      "line": 58,
+      "AST_sha256": "40ad46be022558fe4a1b5b9a2099859ca8cb74c89d9c814b02115346a1491ec6",
+      "assertions": [
+        "assert REQUIRE_CREDMAN_ENV in message",
+        "assert REASON in message"
+      ],
+      "raises": [
+        "pytest.raises(pytest.fail.Exception)"
+      ],
+      "disposition": "RETIRE_OS_TEST_HARNESS",
+      "reason": "RUN_REQUIRE_CREDMAN/platform/skip requirements are exclusive to retired CredManager testharness; preserve honestnativegate failure policy elsewhere.",
+      "portable_matrix_references": [
+        "tests/unit/vault/test_vault_contract.py::test_a_stored_value_comes_back_unchanged",
+        "tests/unit/vault/test_vault_contract.py::test_store_replaces_an_existing_entry",
+        "tests/unit/vault/test_vault_contract.py::test_replacing_a_small_value_by_a_large_one_and_back_leaves_one_entry",
+        "tests/unit/vault/test_vault_contract.py::test_exists_and_delete",
+        "tests/unit/vault/test_vault_contract.py::test_names_are_sorted_and_filtered_by_prefix",
+        "tests/unit/vault/test_vault_contract.py::test_a_missing_entry_is_a_named_refusal",
+        "tests/unit/vault/test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported",
+        "tests/unit/vault/test_vault_contract.py::test_a_message_and_a_repr_never_carry_a_value"
+      ],
+      "native_context_references": [
+        "tests/unit/vault/test_entry_payload.py::test_wrong_context_is_corrupt",
+        "tests/unit/vault/test_entry_payload.py::test_every_bit_of_nonce_cipher_and_tag_is_authenticated",
+        "tests/unit/vault/test_entry_payload.py::test_authenticated_empty_plaintext_is_corrupt",
+        "tests/unit/vault/test_file_composition.py::test_expected_namespace_only_after_successful_auth",
+        "tests/unit/vault/test_file_composition.py::test_private_auth_context_refusal_is_not_key_routing",
+        "tests/unit/vault/test_file_composition.py::test_authenticated_bad_index_is_corrupt_without_entry_open"
+      ]
+    },
+    {
+      "node": "tests/unit/vault/test_credman_requirement.py::test_a_platform_other_than_windows_skips_or_fails_by_the_switch",
+      "line": 69,
+      "AST_sha256": "29f7554a32f918dcbd785f4a59f1d9b994813be945dbcc685135c76c7bd19519",
+      "assertions": [],
+      "raises": [
+        "pytest.raises(pytest.skip.Exception, match='exists on Windows only')",
+        "pytest.raises(pytest.fail.Exception, match='exists on Windows only')"
+      ],
+      "disposition": "RETIRE_OS_TEST_HARNESS",
+      "reason": "RUN_REQUIRE_CREDMAN/platform/skip requirements are exclusive to retired CredManager testharness; preserve honestnativegate failure policy elsewhere.",
+      "portable_matrix_references": [
+        "tests/unit/vault/test_vault_contract.py::test_a_stored_value_comes_back_unchanged",
+        "tests/unit/vault/test_vault_contract.py::test_store_replaces_an_existing_entry",
+        "tests/unit/vault/test_vault_contract.py::test_replacing_a_small_value_by_a_large_one_and_back_leaves_one_entry",
+        "tests/unit/vault/test_vault_contract.py::test_exists_and_delete",
+        "tests/unit/vault/test_vault_contract.py::test_names_are_sorted_and_filtered_by_prefix",
+        "tests/unit/vault/test_vault_contract.py::test_a_missing_entry_is_a_named_refusal",
+        "tests/unit/vault/test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported",
+        "tests/unit/vault/test_vault_contract.py::test_a_message_and_a_repr_never_carry_a_value"
+      ],
+      "native_context_references": [
+        "tests/unit/vault/test_entry_payload.py::test_wrong_context_is_corrupt",
+        "tests/unit/vault/test_entry_payload.py::test_every_bit_of_nonce_cipher_and_tag_is_authenticated",
+        "tests/unit/vault/test_entry_payload.py::test_authenticated_empty_plaintext_is_corrupt",
+        "tests/unit/vault/test_file_composition.py::test_expected_namespace_only_after_successful_auth",
+        "tests/unit/vault/test_file_composition.py::test_private_auth_context_refusal_is_not_key_routing",
+        "tests/unit/vault/test_file_composition.py::test_authenticated_bad_index_is_corrupt_without_entry_open"
+      ]
+    },
+    {
+      "node": "tests/unit/vault/test_credman_requirement.py::test_a_store_that_cannot_be_enumerated_skips_or_fails_by_the_switch",
+      "line": 81,
+      "AST_sha256": "6ae126baad993a6919d6c7ab5906726a74e0e2c5973bdc72eaf4ceed13665005",
+      "assertions": [],
+      "raises": [
+        "pytest.raises(pytest.skip.Exception, match='cannot be used in this session')",
+        "pytest.raises(pytest.fail.Exception, match='cannot be used in this session')"
+      ],
+      "disposition": "RETIRE_OS_TEST_HARNESS",
+      "reason": "RUN_REQUIRE_CREDMAN/platform/skip requirements are exclusive to retired CredManager testharness; preserve honestnativegate failure policy elsewhere.",
+      "portable_matrix_references": [
+        "tests/unit/vault/test_vault_contract.py::test_a_stored_value_comes_back_unchanged",
+        "tests/unit/vault/test_vault_contract.py::test_store_replaces_an_existing_entry",
+        "tests/unit/vault/test_vault_contract.py::test_replacing_a_small_value_by_a_large_one_and_back_leaves_one_entry",
+        "tests/unit/vault/test_vault_contract.py::test_exists_and_delete",
+        "tests/unit/vault/test_vault_contract.py::test_names_are_sorted_and_filtered_by_prefix",
+        "tests/unit/vault/test_vault_contract.py::test_a_missing_entry_is_a_named_refusal",
+        "tests/unit/vault/test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported",
+        "tests/unit/vault/test_vault_contract.py::test_a_message_and_a_repr_never_carry_a_value"
+      ],
+      "native_context_references": [
+        "tests/unit/vault/test_entry_payload.py::test_wrong_context_is_corrupt",
+        "tests/unit/vault/test_entry_payload.py::test_every_bit_of_nonce_cipher_and_tag_is_authenticated",
+        "tests/unit/vault/test_entry_payload.py::test_authenticated_empty_plaintext_is_corrupt",
+        "tests/unit/vault/test_file_composition.py::test_expected_namespace_only_after_successful_auth",
+        "tests/unit/vault/test_file_composition.py::test_private_auth_context_refusal_is_not_key_routing",
+        "tests/unit/vault/test_file_composition.py::test_authenticated_bad_index_is_corrupt_without_entry_open"
+      ]
+    },
+    {
+      "node": "tests/unit/vault/test_credman_requirement.py::test_a_store_that_can_be_enumerated_is_neither_skipped_nor_failed",
+      "line": 94,
+      "AST_sha256": "f1201035a15f704f248eff96cbe095f0c92f6e31268206cdbb2f6915124d2d6e",
+      "assertions": [],
+      "raises": [],
+      "disposition": "RETIRE_OS_TEST_HARNESS",
+      "reason": "RUN_REQUIRE_CREDMAN/platform/skip requirements are exclusive to retired CredManager testharness; preserve honestnativegate failure policy elsewhere.",
+      "portable_matrix_references": [
+        "tests/unit/vault/test_vault_contract.py::test_a_stored_value_comes_back_unchanged",
+        "tests/unit/vault/test_vault_contract.py::test_store_replaces_an_existing_entry",
+        "tests/unit/vault/test_vault_contract.py::test_replacing_a_small_value_by_a_large_one_and_back_leaves_one_entry",
+        "tests/unit/vault/test_vault_contract.py::test_exists_and_delete",
+        "tests/unit/vault/test_vault_contract.py::test_names_are_sorted_and_filtered_by_prefix",
+        "tests/unit/vault/test_vault_contract.py::test_a_missing_entry_is_a_named_refusal",
+        "tests/unit/vault/test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported",
+        "tests/unit/vault/test_vault_contract.py::test_a_message_and_a_repr_never_carry_a_value"
+      ],
+      "native_context_references": [
+        "tests/unit/vault/test_entry_payload.py::test_wrong_context_is_corrupt",
+        "tests/unit/vault/test_entry_payload.py::test_every_bit_of_nonce_cipher_and_tag_is_authenticated",
+        "tests/unit/vault/test_entry_payload.py::test_authenticated_empty_plaintext_is_corrupt",
+        "tests/unit/vault/test_file_composition.py::test_expected_namespace_only_after_successful_auth",
+        "tests/unit/vault/test_file_composition.py::test_private_auth_context_refusal_is_not_key_routing",
+        "tests/unit/vault/test_file_composition.py::test_authenticated_bad_index_is_corrupt_without_entry_open"
+      ]
+    }
+  ],
+  "keep_portable_function_catalogues": [
+    {
+      "path": "tests/unit/vault/test_keypairs.py",
+      "source": {
+        "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO\\tests\\unit\\vault\\test_keypairs.py",
+        "sha256": "b968ee938fb455eb0b243bf9299ce01edbfd9f30ec47bbdbaa3411d8a230ebad",
+        "bytes": 26634
+      },
+      "portable_functions": [
+        {
+          "node": "tests/unit/vault/test_keypairs.py::test_known_answer_pem_and_fingerprint",
+          "AST_sha256": "413f947bb085864fd6da43deeed28c4c2379dfd509c56506aef79f1fbe718ff1"
+        },
+        {
+          "node": "tests/unit/vault/test_keypairs.py::test_the_fingerprint_is_sha256_of_the_der_public_key_not_of_the_pem_or_the_raw_key",
+          "AST_sha256": "6e0e39ca3a552056254d4f537b41c040cac5ec14d0d3764b3b342aa1f68fc04d"
+        },
+        {
+          "node": "tests/unit/vault/test_keypairs.py::test_a_random_key_exports_a_well_formed_spki_pem",
+          "AST_sha256": "9e4ef9ff2b8c0410a87443a4c9e8e1eec5f456a37b4df3b10cec196e363f8d04"
+        },
+        {
+          "node": "tests/unit/vault/test_keypairs.py::test_only_the_public_key_is_exported",
+          "AST_sha256": "dcf91ed4c9dc361a6fdb4a75c25687fb6c1cb02cddc9fa8f1eb50b530988b3b8"
+        },
+        {
+          "node": "tests/unit/vault/test_keypairs.py::test_two_generated_keys_differ_and_the_labels_are_independent",
+          "AST_sha256": "72c36fbd441b09ebca513ea5519cc9e104c292dd88780fe434c5d25f89e95edf"
+        },
+        {
+          "node": "tests/unit/vault/test_keypairs.py::test_the_default_source_is_a_fresh_key_every_time",
+          "AST_sha256": "51405403ea961e74d4c88d288e91d22bbfae55e2b0c8a90d150decda0a08e8b3"
+        },
+        {
+          "node": "tests/unit/vault/test_keypairs.py::test_the_private_key_is_stored_in_the_vault_as_pkcs8_der_and_matches",
+          "AST_sha256": "efe64185cae1fb8ec0ef06aa00c243e1e519c9cfc4541b88428fcd709de95c96"
+        },
+        {
+          "node": "tests/unit/vault/test_keypairs.py::test_the_public_record_holds_no_private_material",
+          "AST_sha256": "f09a25e92477ea330ff74d6fadc9809b67863e7ffefdb4c740c043e58e9499cc"
+        },
+        {
+          "node": "tests/unit/vault/test_keypairs.py::test_the_creation_time_comes_from_the_injected_clock",
+          "AST_sha256": "07fbd3cab99b8292b803b7763dc67f540262bf4c0f75d2aedc61eed1e9dc1698"
+        },
+        {
+          "node": "tests/unit/vault/test_keypairs.py::test_generation_never_overwrites",
+          "AST_sha256": "a76e2713e045b31d4af91848216aba890ea84faca8c432f638baaf05c3bf4c56"
+        },
+        {
+          "node": "tests/unit/vault/test_keypairs.py::test_a_half_pair_also_blocks_generation",
+          "AST_sha256": "c33c57c1635acfeda357c9d13bb7c1c94f049227d749599ecb68706cf40d705d"
+        },
+        {
+          "node": "tests/unit/vault/test_keypairs.py::test_bad_labels_are_refused_everywhere",
+          "AST_sha256": "93112a32debafdb78d2522d5780c2f34f25ae83e6b87ba23564ad2c2c1c306ba"
+        },
+        {
+          "node": "tests/unit/vault/test_keypairs.py::test_the_longest_label_still_fits_a_target_name",
+          "AST_sha256": "513cfa260e23604a3e6c7e639c360c8640f9e519b24ad15e6aaf0a67be495c55"
+        },
+        {
+          "node": "tests/unit/vault/test_keypairs.py::test_a_failed_store_leaves_no_entry_behind",
+          "AST_sha256": "fc60da5b36a43753c1117f5475bd83f25d7f3f8b914e857a7d6baa6c26b6395f"
+        },
+        {
+          "node": "tests/unit/vault/test_keypairs.py::test_an_interrupt_during_generation_also_rolls_back",
+          "AST_sha256": "0fd30f52df8f475939a4bfb5387f5b3b43b9276f71c7d43791118d1d9e4e19cb"
+        },
+        {
+          "node": "tests/unit/vault/test_keypairs.py::test_a_failed_read_back_rolls_back",
+          "AST_sha256": "42532b623e2ef10a8b7287994388018ff18b274479c805a4638526809dc2e27f"
+        },
+        {
+          "node": "tests/unit/vault/test_keypairs.py::test_a_failing_rollback_does_not_hide_the_first_error",
+          "AST_sha256": "c450aa26613a5d588959b4e4c53d923d4a2727831985a18e7ff3ddd10d3adb4a"
+        },
+        {
+          "node": "tests/unit/vault/test_keypairs.py::test_a_read_back_that_does_not_match_is_caught",
+          "AST_sha256": "ce71792fb24473911304e8e1caaeeffaec3c9298f7a04d11080a4bf2ab3dfe0c"
+        },
+        {
+          "node": "tests/unit/vault/test_keypairs.py::test_listing_showing_and_setting_the_id_never_fetch_the_private_key",
+          "AST_sha256": "f9374405e82682481e4be3b85c5f4215699c862ed18d90ec0d66a79f54994676"
+        },
+        {
+          "node": "tests/unit/vault/test_keypairs.py::test_generate_over_a_complete_pair_and_delete_do_not_test_the_private_entry",
+          "AST_sha256": "72a11a844ec6c99cb258153ebb649731cb3ed5d822f907e12bd8d4537bb9c5be"
+        },
+        {
+          "node": "tests/unit/vault/test_keypairs.py::test_verify_and_signer_do_read_the_private_key_and_say_so",
+          "AST_sha256": "7769d108ccbb365204f1953a7634c75261c66d8b5d589a4178ec8bb201cc2963"
+        },
+        {
+          "node": "tests/unit/vault/test_keypairs.py::test_the_list_has_one_row_per_label_with_status_and_fingerprint",
+          "AST_sha256": "f78a202406fc486170a129fd00d580f5f76a5381aef208d700166759cec364ba"
+        },
+        {
+          "node": "tests/unit/vault/test_keypairs.py::test_the_list_flags_incomplete_and_damaged_pairs",
+          "AST_sha256": "1b3b28b2479a2a6afd014cbdabb5ce638f28f206151f870060654e30d48214b5"
+        },
+        {
+          "node": "tests/unit/vault/test_keypairs.py::test_foreign_entries_and_secrets_are_not_listed_as_keys",
+          "AST_sha256": "2c0e7898ad4814740c2fd5f43a3420fdf01e5e08e41ec6fc0b3a390102a6ae60"
+        },
+        {
+          "node": "tests/unit/vault/test_keypairs.py::test_the_api_key_id_is_stored_with_the_key_and_changes_nothing_else",
+          "AST_sha256": "984d5dfd42a57906f8ef38880049aade74f13a0ca7151dbded50114355296f2a"
+        },
+        {
+          "node": "tests/unit/vault/test_keypairs.py::test_the_api_key_id_never_appears_in_a_repr_or_in_the_listing",
+          "AST_sha256": "fc70ff8ab8775c37dd77395ad33ab4c979bddbfa16b65c0970c206189f65924c"
+        },
+        {
+          "node": "tests/unit/vault/test_keypairs.py::test_the_api_key_id_can_be_replaced",
+          "AST_sha256": "5bcb45769dc13c89d0ab45ce38e262c89d7c1b7dce0eb5b7fc01f6dbc5236bf9"
+        },
+        {
+          "node": "tests/unit/vault/test_keypairs.py::test_a_malformed_api_key_id_is_refused_and_not_echoed",
+          "AST_sha256": "79fb0c4f48290975d6b9f45cf805c908cd3d56aa410c5d94060c905df1de2bce"
+        },
+        {
+          "node": "tests/unit/vault/test_keypairs.py::test_the_bounds_of_the_api_key_id",
+          "AST_sha256": "2f08035e09209ab221604fc58967de84f614c9ee65cce4589154f2744df19ae3"
+        },
+        {
+          "node": "tests/unit/vault/test_keypairs.py::test_setting_an_id_for_a_label_without_a_record_is_refused",
+          "AST_sha256": "0308fd119ea673fae4d57141e458dfc6e9f9ce7c65fdb4c9902344de3fd19a50"
+        },
+        {
+          "node": "tests/unit/vault/test_keypairs.py::test_setting_an_id_does_not_look_at_the_private_half_so_a_half_made_pair_is_caught_later",
+          "AST_sha256": "1ee484b07c2e8b7e52fb86584b310e1dd84c8cb751489d320fdd0e1afa15dcf9"
+        },
+        {
+          "node": "tests/unit/vault/test_keypairs.py::test_verify_accepts_a_matching_pair",
+          "AST_sha256": "777f4f2da97eb53fc810f468dfc44258844ff17015e5529a1ce87acd977fabf1"
+        },
+        {
+          "node": "tests/unit/vault/test_keypairs.py::test_verify_detects_a_private_key_from_another_pair",
+          "AST_sha256": "62df057f09555d4abcc82d8dd5ca20df80d0edf8884314b51cc5f45bae7de5d4"
+        },
+        {
+          "node": "tests/unit/vault/test_keypairs.py::test_verify_detects_an_unreadable_private_key",
+          "AST_sha256": "7d54a22a439bbd28941b711011aa951812cd35ccebf6023995e6fe30d0fec31c"
+        },
+        {
+          "node": "tests/unit/vault/test_keypairs.py::test_verify_detects_a_private_key_of_another_algorithm",
+          "AST_sha256": "bdccda9c5c5f157631572a9a214523e25f36ed82af9872ae0be0268797e61174"
+        },
+        {
+          "node": "tests/unit/vault/test_keypairs.py::test_verify_reports_a_missing_half",
+          "AST_sha256": "b4fab7b2d3dbbb27e8c7f5830e7c2db5fc9ebf76a8804927bbf0e36aee173e96"
+        },
+        {
+          "node": "tests/unit/vault/test_keypairs.py::test_the_signer_signs_what_the_public_key_verifies",
+          "AST_sha256": "a4c03cc80395ab3f28ee7d34cda874c560e619f763b6f58c87328fbb84ef4de7"
+        },
+        {
+          "node": "tests/unit/vault/test_keypairs.py::test_the_signer_never_shows_the_key",
+          "AST_sha256": "c7da965c135797f9664051c8200ecd50592657f9a24bc912263e405828a0a112"
+        },
+        {
+          "node": "tests/unit/vault/test_keypairs.py::test_a_damaged_record_is_corrupt_and_the_message_does_not_echo_it",
+          "AST_sha256": "6a56c21717fefc584e2c2f7c0ef66db35d8582c3f5930c3ed23eee74e5188af6"
+        },
+        {
+          "node": "tests/unit/vault/test_keypairs.py::test_a_record_that_is_not_an_ed25519_key_is_corrupt",
+          "AST_sha256": "4d9ae6865f7f8eb27dc64acd91bcbce96199cce46671138294a84281662aab4b"
+        },
+        {
+          "node": "tests/unit/vault/test_keypairs.py::test_delete_removes_both_halves",
+          "AST_sha256": "79bb497a1e10c28214eec55131a952a1422ba9f64d08d4688e3dbda7fbbdd123"
+        },
+        {
+          "node": "tests/unit/vault/test_keypairs.py::test_delete_removes_a_half_pair_too",
+          "AST_sha256": "03d249ee94e6aedcfb241b72fc69c00ef6e190195cef77242d19f7cb9dc2246e"
+        },
+        {
+          "node": "tests/unit/vault/test_keypairs.py::test_the_observer_sees_the_private_key_before_it_is_stored",
+          "AST_sha256": "6a02d7cd3ea1323fabee17e8257cb16b40ffc3aa198bab0404a16ff7eca1856b"
+        },
+        {
+          "node": "tests/unit/vault/test_keypairs.py::test_a_masker_used_as_observer_masks_every_rendering_of_the_private_key",
+          "AST_sha256": "c173b0a0c41a7ef386776bd8e3886bca67d6b3ea2c6d751562a1c0fe96271bba"
+        }
+      ],
+      "rule": "Keep all functionbodies/errors/values/limits; only remove Windows fixturematrix branches in contract. test_keypairs.py portablelaws are unchanged and are not deleted."
+    },
+    {
+      "path": "tests/unit/vault/test_vault_contract.py",
+      "source": {
+        "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO\\tests\\unit\\vault\\test_vault_contract.py",
+        "sha256": "724f19d119ba1f874147807dd101c2b03c689220e47bdbc76278d6c756f160b4",
+        "bytes": 8437
+      },
+      "portable_functions": [
+        {
+          "node": "tests/unit/vault/test_vault_contract.py::test_a_stored_value_comes_back_unchanged",
+          "AST_sha256": "b859ce8b51947583d8e0076ee1ca2ba947c1e47eeb6dc9691e60b4cd8edbca79"
+        },
+        {
+          "node": "tests/unit/vault/test_vault_contract.py::test_store_replaces_an_existing_entry",
+          "AST_sha256": "984ce248126255dcf8b08c167134a948d8788ba471b331232274da6a2fe71d94"
+        },
+        {
+          "node": "tests/unit/vault/test_vault_contract.py::test_replacing_a_small_value_by_a_large_one_and_back_leaves_one_entry",
+          "AST_sha256": "57f4cd4ca9a19ca89a18a159843125e0d3dcf72aa31b5817b3dc5ebf90238ee9"
+        },
+        {
+          "node": "tests/unit/vault/test_vault_contract.py::test_a_missing_entry_is_a_named_refusal",
+          "AST_sha256": "42a0757c9374c56e539c5bd29437d05ee2ff41042e8e25d65cd8af852614f7d5"
+        },
+        {
+          "node": "tests/unit/vault/test_vault_contract.py::test_exists_and_delete",
+          "AST_sha256": "c83f3f3d24f3218b0078183370ed872513a2089b7a30a6544a60c60dc3bab7ce"
+        },
+        {
+          "node": "tests/unit/vault/test_vault_contract.py::test_names_are_sorted_and_filtered_by_prefix",
+          "AST_sha256": "3b4615cf9f6c5d07c91c69a2ca5f7723895088574211ce55aabbc2f7b2aecfaa"
+        },
+        {
+          "node": "tests/unit/vault/test_vault_contract.py::test_names_refuses_a_prefix_that_is_not_the_start_of_a_name",
+          "AST_sha256": "979d51c4bfe582fffbcaddf53c48f55be30b5e5dd7d666c122aec05545d25e93"
+        },
+        {
+          "node": "tests/unit/vault/test_vault_contract.py::test_an_empty_vault_lists_nothing",
+          "AST_sha256": "9accaaccd953a1aec3f159aac47b0e392aaa282303e7628ed8d43a352b64183c"
+        },
+        {
+          "node": "tests/unit/vault/test_vault_contract.py::test_the_vault_keeps_its_own_copy",
+          "AST_sha256": "b966455e73ba65e1025838869aca52507f32d2d25660ed1ba043b9ce7ce0617b"
+        },
+        {
+          "node": "tests/unit/vault/test_vault_contract.py::test_a_fetched_secret_is_independent_of_the_stored_one",
+          "AST_sha256": "bb17ab9f9c0a83a9ce35c48f45b8ab69545787c91ba32bbf9cd6321bf7b5fd86"
+        },
+        {
+          "node": "tests/unit/vault/test_vault_contract.py::test_a_wiped_secret_cannot_be_stored",
+          "AST_sha256": "08a9f7725ebd71aa7b7aa4cc6c7e8c636022864760cc78947300addba177812a"
+        },
+        {
+          "node": "tests/unit/vault/test_vault_contract.py::test_every_operation_refuses_a_bad_name",
+          "AST_sha256": "c5068a3272931fb1e36fddc544684b0a84dbfeb9a24477922124a3ee93f3db14"
+        },
+        {
+          "node": "tests/unit/vault/test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported",
+          "AST_sha256": "4aa7ed9e7efe602735151175c1b7f17fc6edf2008f50addeb38e1f0659ae87cb"
+        },
+        {
+          "node": "tests/unit/vault/test_vault_contract.py::test_a_message_and_a_repr_never_carry_a_value",
+          "AST_sha256": "8dcb56ff93b89d73b8ed139e6697dd2b0c03dcc3f996604a9e476225f8dc9c81"
+        },
+        {
+          "node": "tests/unit/vault/test_vault_contract.py::test_two_in_memory_vaults_with_different_namespaces_do_not_see_each_other",
+          "AST_sha256": "c12cde54e28bfec2ce9090489d09c56262ab81a7a6ecdbff6367c34213302388"
+        }
+      ],
+      "rule": "Keep all functionbodies/errors/values/limits; only remove Windows fixturematrix branches in contract. test_keypairs.py portablelaws are unchanged and are not deleted."
+    }
+  ],
+  "native_preservation_gaps": [
+    "PUBLIC_LAZINESS_ALL11",
+    "MULTI_LABEL_EXACT_META_SET",
+    "PRIVATE_POSITIVES_COMMAND_VERIFY",
+    "GENERATE_NEW_LABEL_READBACK",
+    "LEFTOVER_GENERATION_REFUSAL",
+    "SET_ID_MISSING_PRIVATE",
+    "SET_ID_MISSING_RECORD_NO_MUTATION",
+    "COMMAND_DELETE_ORPHAN",
+    "READ_KEY_ADAPTER_OPEN_POSITIVE",
+    "WHOLE_DURABLE_COMMAND_LEAK_FLOW"
+  ],
+  "native_new_or_retargeted_witness_paths": [
+    "tests/unit/vault/test_private_half.py",
+    "tests/unit/ctl/test_real_wiring.py",
+    "tests/unit/vault/test_no_secret_leak.py"
+  ],
+  "migration_boundary": "Keep originalportable behaviorassertions and independent genericoracles. Retarget old Pair-backed portablecases to real linux_case/file_pair and actual native consumeropener recorder; do not rewrite producer/helpers or keep an in-memorystandin while claiming native. Do notcopy WindowsCredRead counts/DPAPIlimits as Linuxrules. Preserve alreadyproved native7+2/lockedstates/RSA/fault/master controls; ROOTlaterexecutes onlygenuinelynewchangedcases.",
+  "contracts_fixture_decision": {
+    "source": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO\\tests\\architecture\\rules\\contracts.py",
+      "sha256": "ec17ecc65edba22ac49976cb35b122151e45bb8d03034c9aeeed8368eeb98bb5",
+      "bytes": 25439
+    },
+    "syntheticbanfixtures": [
+      {
+        "contract": "AR-B-01-NOCRED",
+        "path": "trader_domain/keys.py",
+        "payload": "import win32cred\n",
+        "depends_on_windows_backend": false
+      },
+      {
+        "contract": "AR-B-01-VAULT",
+        "path": "trader/adapters/binance/leak.py",
+        "payload": "import win32crypt\n",
+        "depends_on_windows_backend": false
+      },
+      {
+        "contract": "AR-T-NOKEYRING",
+        "path": "trader/admin/leak.py",
+        "payload": "import keyring\n",
+        "depends_on_windows_backend": false
+      }
+    ],
+    "current_repoint_required": false,
+    "reason": "PLANoldlinepositions predate currentlayout. Currentfixtures create intentionally forbidden imports in generatedmini src tree; none imports or requires trader.admin.vault.windows/realWin32runtime. They remain meaningful permanentban negatives afterbackenddeletion. Supportedprimitiveplugin has separateAEADfixture. Keep these literalpayloads as explicitallowed fixturecontexts in future noWindowsguard; actualruntimeimports stayforbidden.",
+    "supported_loader_priorproof": "functional-metadata-candidate-v2/proof/mv14-independent-review.json fb014da0; no167native replay."
+  },
+  "coverage_qualification": "Existingnative sourcecontrols identified; no newruntimeacceptance or nativecredit. GenericInMemory coverage remains valuable but is not donated as nativeFileVault privacy/edgecase proof. Nativepreservationgaps explicit before anyoldportablecase deletion.",
+  "source_pins": [
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO\\tests\\architecture\\rules\\contracts.py",
+      "sha256": "ec17ecc65edba22ac49976cb35b122151e45bb8d03034c9aeeed8368eeb98bb5",
+      "bytes": 25439
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO\\tests\\unit\\ctl\\test_real_wiring.py",
+      "sha256": "6b3b5f906e2b19cdf6e2f65d6f735b70d26cf07d3cebe062cd182b5bd4036c9a",
+      "bytes": 21124
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO\\tests\\unit\\vault\\test_commands.py",
+      "sha256": "019656482370c518bd1a0f2e8933bf47d9426c12c08dcef4704e39c2b16a8580",
+      "bytes": 34743
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO\\tests\\unit\\vault\\test_credman_requirement.py",
+      "sha256": "c337e18a4edf72b3bfd582075f4b5b5699bbdd12597b7657163177af71d52adc",
+      "bytes": 3655
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO\\tests\\unit\\vault\\test_entry_payload.py",
+      "sha256": "4c7e8b380b64e28fd80cc4ffb240f75bbf67e7eb0f1d6a2c6f2ff4e6797de6ee",
+      "bytes": 22054
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO\\tests\\unit\\vault\\test_file_composition.py",
+      "sha256": "2ec62a41c5c979689b37b609d91e649d8c67850f1f389a6bb39a11cb0dbda014",
+      "bytes": 25340
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO\\tests\\unit\\vault\\test_keypairs.py",
+      "sha256": "b968ee938fb455eb0b243bf9299ce01edbfd9f30ec47bbdbaa3411d8a230ebad",
+      "bytes": 26634
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO\\tests\\unit\\vault\\test_keypairs_rsa.py",
+      "sha256": "8578d49ee5db1ae373e88718c0c6dd9112812b4ef202d770d5ee6dd7d995d95f",
+      "bytes": 19765
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO\\tests\\unit\\vault\\test_no_secret_leak.py",
+      "sha256": "9ed1e59fdffe8baa3208bef35e1e500a9d52d94c4c6570d4dd925d2f11e1d36c",
+      "bytes": 23095
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO\\tests\\unit\\vault\\test_private_half.py",
+      "sha256": "c0ad1a59d8b652ba364a696c564dbd0561b0269233bf2ed0a16f087903306889",
+      "bytes": 10110
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO\\tests\\unit\\vault\\test_vault_contract.py",
+      "sha256": "724f19d119ba1f874147807dd101c2b03c689220e47bdbc76278d6c756f160b4",
+      "bytes": 8437
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO\\tests\\unit\\vault\\test_vault_states.py",
+      "sha256": "624fa8d69796017fbbf0265f0f629d740ca33ed42b06f182c27371d2e0fb24eb",
+      "bytes": 5712
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO\\tests\\unit\\vault\\test_windows_real.py",
+      "sha256": "4f56c5e08c0d83cae0534cda20703fd8172776a17af28cd6baadae88a3fa9107",
+      "bytes": 8685
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO\\tests\\unit\\vault\\test_windows_vault.py",
+      "sha256": "c99b604480946be1f35a57054c10872f73585ae940edd1420edb5dd11754c8c1",
+      "bytes": 11555
+    }
+  ],
+  "actions": {
+    "AST_source_read_only": true,
+    "project_framework_imports": 0,
+    "tests_native_mypy_Ruff_executed": 0,
+    "source_docs_Git_gate_changes": 0
+  },
+  "next": "ROOTclaimsfutureL7 scope preserving/porting missingportablewitnesses in existing3testpaths before deleting oldfixtures; keep contracts.py syntheticbanfixtures with this reason. No sourceauthorship released here."
+}

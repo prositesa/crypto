@@ -1,0 +1,334 @@
+{
+  "author": "handoff_audit",
+  "authority": [
+    {
+      "bytes": 25691,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\l7-gap-inventory\\receipt.json",
+      "reference": "shortest_useful_next_source_slice (21), legitimate_Windows_development_support, plan_interpretation_boundaries",
+      "sha256": "d88f76f995594e4b0f49a15d78277f18228c01cef6eea9c592382a1536c3e41d"
+    },
+    {
+      "bytes": 75802,
+      "lines": "358-386; especially 376 and 382",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-design\\PLAN.md",
+      "sha256": "e6e503bad214e0a9ef69984a7ab83d5e0b631719f5b97d20308ca73fd033ddd1"
+    },
+    {
+      "lines": "45-49",
+      "path": "docs/spec/RULES-PRECEDENCE.md",
+      "sha256": "3bd96d2f9e0322338815bb4e3f45de412a7a49e6ae355b3519021afc90fb5f8d"
+    },
+    {
+      "authority": "User 2026-10-25 / current AGENTS: all product runtime Linux/router; Windows dev/build/test/sync/browser remains supported. Later user decision governs interpretation of the older raw zero-word wording."
+    }
+  ],
+  "coverage_reuse": [
+    {
+      "existing": "AR-B-01-VAULT forbids win32cred/win32crypt outside trader.admin; permanent bans preserved.",
+      "lines": "379-389",
+      "path": "pyproject.toml",
+      "remaining_gap": "admin backend, an unreachable orphan, and Windows runtime branch semantics are not excluded by that contract."
+    },
+    {
+      "existing": "Credential import scanner/grant identity controls, including exact old Windows grants and sole Linux crypto grant.",
+      "path": "tests/architecture/rules/scope.py",
+      "remaining_gap": "L7 removes only two old grants; keep existing raw scanner/second Linux grant controls rather than reimplement them here."
+    },
+    {
+      "existing": "Fresh native public roots and actual entry/python-m routes load zero custody/signing/read_adapter modules and do not read key fd.",
+      "lines": "36-96",
+      "path": "tests/unit/ctl/test_public_composition.py",
+      "proposal": "Retain exact cold-import tests; no second subprocess import suite in new test."
+    },
+    {
+      "existing": "Satellite/domain fresh import ban names and core/peer boundaries.",
+      "lines": "48,130-163",
+      "path": "tests/architecture/test_process_boundaries.py",
+      "proposal": "Retain; ROOT separately owns exact dotted-prefix satellite AEAD change in the inventory."
+    },
+    {
+      "existing": "Actual Windows distribution/drop/lock rejection controls and negative fixtures.",
+      "path": "scripts/lock.py and tests/unit/scaffold/test_lock.py",
+      "proposal": "Retain all ban strings and fixture literals; no duplicate package resolver test."
+    },
+    {
+      "existing": "Native filesystem/crypto/public-render rules including V5 exact Masker call pin.",
+      "path": "tests/unit/vault/test_static_rules.py",
+      "proposal": "Keep all native guards and negatives; retiring old Windows-only assertions is a separate existing path in the 21-slice."
+    }
+  ],
+  "meaningful_mutations_after_claim": [
+    "Reintroduce import win32cred in a new admin production module: real named source assertion must fail with no import/setup error. Existing L7 plan mutation, do not count an old payload again as a new fault.",
+    "Change native Linux-only refusal into a Windows backend branch, without any new import: runtime-branch named assertion must fail.",
+    "Reintroduce a real retired marker consumer/registration: marker assertion fails; a negative source-string fixture with the same spelling remains allowed.",
+    "Attempt the same prohibited backend import under sync_state.py: must still fail, proving no developer filename waiver.",
+    "Second LINUX_PORT_GRANTS row remains ROOT/existing independent scope-control obligation; reuse its valid proof, not a new mutation here."
+  ],
+  "minimal_boundary_design": [
+    {
+      "deny": [
+        "Win32 credential/backend imports by exact root or prefix: win32cred, win32crypt, pywintypes; all production Win32-only API roots winreg, msvcrt, _winapi",
+        "trader.admin.vault.windows direct/from import and literal dynamic import",
+        "Native Windows API use via ctypes.windll/wintypes, os.O_BINARY, Windows st_file_attributes in production; resolve direct import and native aliases",
+        "A defined/re-exported WindowsVault, Win32CredentialBackend or DpapiFileStore production backend identity; explicit old backend path must be absent."
+      ],
+      "id": "L7-WIN-IMPORT",
+      "no_exception": "No src filename exception, including admin, process_guard or tools. No permitted dev filename may import or recreate the product Windows credential backend.",
+      "resolution": "AST code only, not string-literal snippets/docstrings. Resolve direct/module aliases, qualified from-imports, simple alias chains and literal __import__/importlib.import_module. Never execute/import the inspected modules. Source error or unresolved relevant Windows operand is a real scanner diagnostic, not an empty result.",
+      "universe": "Every actual Python file under src (all packages, all AST depths, including deferred imports). Also reject imports of the retired product backend under tests/scripts/tools so tooling paths cannot smuggle that backend back."
+    },
+    {
+      "allow": "Linux/posix enforcement such as FileVault sys.platform != linux or os.name != posix -> refusal, and native _write_shape requiring linux AND posix. Mere platform access is not a violation. No arbitrary str annotations or path-word exemption.",
+      "bounded_limit": "A static source boundary does not prove arbitrary computed strings, eval, reflection or downloaded code. Existing scope/import contracts still apply. Do not claim dynamic-program equivalence or complete router/deployment acceptance.",
+      "deny": "Explicit Windows-selected runtime path: os.name nt, sys.platform win32/cygwin, platform.system Windows or equivalent positive startswith, aliases/from-imports; reversed/negated conditions must retain which side chooses Windows. Win-only exec/backend is forbidden even behind a Linux-default else.",
+      "id": "L7-WIN-RUNTIME",
+      "universe": "Executable production src AST, including nested functions, If/IfExp/Match control flow and module dispatch."
+    },
+    {
+      "allow": "Windows host development tests and Linux-only native-test prerequisites remain permitted when they are not consumers of the retired product backend/markers. Negative source strings that demonstrate forbidden syntax remain data; inspect them only through the deliberate scanner unit cases.",
+      "deny": "The retired windows_only/windows_credman marker definitions and actual mark consumers, including imported pytest/mark aliases or get_closest_marker/pytestmark expressions with the exact retired names. Actual tests importing the retired vault backend remain forbidden.",
+      "id": "L7-WIN-MARKER",
+      "universe": "Actual Python consumers in tests plus registered pyproject pytest markers."
+    },
+    {
+      "anti_bypass": "Do not skip whole named files. Backend-import/identity denial still applies to development code, and product src never gets a platform-branch exception. If a future tool embeds a product runtime/entrypoint, classify that executable body under production rules rather than inherit permission from its filename. Only actual development operations are retained; no generic Windows subprocess/network grant.",
+      "id": "L7-DEVELOPMENT-SUPPORT",
+      "preserve": "Windows TaskScheduler/path handling and Windows OpenSSH selection for sync; Docker-host tool paths; distribution ban tables; client encoding warnings; historical docs.",
+      "universe": "scripts/tools/tests/config development and client support"
+    }
+  ],
+  "observed_head": "590b5854a9d141009a5e67e8ea6d3f2905da8782",
+  "observed_source": {
+    "actual_platform_operands": [
+      {
+        "expression": "sys.platform",
+        "line": 107,
+        "path": "src/trader/admin/vault/filevault.py"
+      },
+      {
+        "expression": "os.name",
+        "line": 108,
+        "path": "src/trader/admin/vault/filevault.py"
+      },
+      {
+        "expression": "sys.platform",
+        "line": 400,
+        "path": "src/trader/admin/vault/filevault.py"
+      },
+      {
+        "expression": "os.name",
+        "line": 401,
+        "path": "src/trader/admin/vault/filevault.py"
+      }
+    ],
+    "actual_win32_imports": [
+      {
+        "line": 54,
+        "path": "src/trader/admin/vault/windows.py",
+        "statement": "import pywintypes"
+      },
+      {
+        "line": 55,
+        "path": "src/trader/admin/vault/windows.py",
+        "statement": "import win32cred"
+      },
+      {
+        "line": 56,
+        "path": "src/trader/admin/vault/windows.py",
+        "statement": "import win32crypt"
+      }
+    ],
+    "interpretation": "Only retained windows.py imports Win32 roots. Four FileVault linux/posix operands are valid Linux enforcement, not Windows fallback. The new boundary will intentionally be RED until the orphan backend and corresponding legacy consumers/markers are retired.",
+    "production_inventory_sha256": "6d86d34117804cf38d4f318a0a11db9418fd8d9fcc880045adb085e5e8af2624",
+    "production_python_files": 321,
+    "scan_kind": "stdlib ast parse/read only; no project imports, execution or tests"
+  },
+  "observed_worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO",
+  "proposed_causal_controls": [
+    {
+      "expected": "scanner named assertion, without importing win32cred; closes present AR-B admin hole",
+      "id": "P01",
+      "placement": "src/trader/admin/new_backend.py",
+      "source": "import win32cred\n"
+    },
+    {
+      "expected": "deferred alias import violation",
+      "id": "P02",
+      "placement": "src/trader/admin/new_backend.py",
+      "source": "def read():\n    from win32crypt import CryptUnprotectData as decrypt\n    return decrypt\n"
+    },
+    {
+      "expected": "literal dynamic import violation",
+      "id": "P03",
+      "placement": "src/trader_domain/renamed.py",
+      "source": "import importlib as loader\nbackend = loader.import_module(\"win32cred\")\n"
+    },
+    {
+      "expected": "Windows production branch/backend violation",
+      "id": "P04",
+      "placement": "src/trader/admin/native.py",
+      "source": "import sys as host\nif host.platform == \"win32\":\n    backend = WindowsVault()\nelse:\n    backend = FileVault()\n"
+    },
+    {
+      "expected": "Windows selected match branch violation",
+      "id": "P05",
+      "placement": "src/trader/admin/native.py",
+      "source": "from os import name as host\nmatch host:\n    case \"nt\":\n        start_windows()\n"
+    },
+    {
+      "expected": "native Windows API violation",
+      "id": "P06",
+      "placement": "src/trader/admin/native.py",
+      "source": "from ctypes import windll as windows_api\nwindows_api.crypt32\n"
+    },
+    {
+      "expected": "violation even at an approved development-tool filename; no filename-wide exemption",
+      "id": "P07",
+      "placement": "scripts/sync_state.py synthetic snippet",
+      "source": "from trader.admin.vault.windows import WindowsVault\n"
+    },
+    {
+      "expected": "actual retired marker consumer violation",
+      "id": "P08",
+      "placement": "tests/unit/example.py",
+      "source": "import pytest as check\n@check.mark.windows_credman\ndef test_example():\n    pass\n"
+    },
+    {
+      "expected": "actual retired marker definition violation",
+      "id": "P09",
+      "placement": "pyproject.toml synthetic parsed marker entry",
+      "source": "windows_only: legacy backend test"
+    },
+    {
+      "expected": "allowed Linux fail-closed enforcement; also allow current positive linux AND posix native write-shape predicate",
+      "id": "N01",
+      "placement": "src/trader/admin/vault/filevault.py exact source AST",
+      "source": "if sys.platform != \"linux\" or os.name != \"posix\":\n    return None\n"
+    },
+    {
+      "expected": "allowed development operation, with complete function AST pinned for initial proof; not a whole-file exemption",
+      "id": "N02",
+      "placement": "scripts/sync_state.py openssh_tool exact current AST",
+      "source": "Windows System32/OpenSSH executable selection for the synchronization client"
+    },
+    {
+      "expected": "allowed safety data",
+      "id": "N03",
+      "placement": "scripts/lock.py / tests/unit/scaffold/test_lock.py actual ban tables and negative fixtures",
+      "source": "WINDOWS_ONLY_NAMES = frozenset({\"pywin32\", \"pywin32-ctypes\", \"pypiwin32\"})\n"
+    },
+    {
+      "expected": "allowed negative fixture string; only its intentional scanner test interprets it as code",
+      "id": "N04",
+      "placement": "tests/architecture/rules/contracts.py fixture source string",
+      "source": "fixture = {\"trader/adapters/binance/leak.py\": \"import win32crypt\\n\"}\n"
+    },
+    {
+      "expected": "allowed client/build operations and documentation, not product runtime fallback",
+      "id": "N05",
+      "placement": "scripts/linux_gate.py development launcher / browser client encoding guidance",
+      "source": "development .venv/Scripts path and Windows public-key display encoding explanation"
+    },
+    {
+      "expected": "outside executable AST boundary; do not erase history or financial clauses",
+      "id": "N06",
+      "placement": "docs historical text",
+      "source": "historical Windows checkpoint or superseded deployment record"
+    }
+  ],
+  "schema": "l7-no-windows-boundary-proposal-v1",
+  "scope": {
+    "excluded_owned_work": [
+      "linux_ledger retirement/baselines",
+      "linux_gate modifications",
+      "other source retirement or tests in the 21-path slice",
+      "ARM/full-gate execution",
+      "router/deploy/credentials"
+    ],
+    "only_future_tracked_path": "tests/unit/scaffold/test_no_windows.py",
+    "other_20_path_retirement": "ROOT must coordinate the existing shortest_useful_next_source_slice; this proposal does not release or modify any of it.",
+    "preimage": "ABSENT"
+  },
+  "source_pins": {
+    "docs/spec/RULES-PRECEDENCE.md": {
+      "bytes": 13122,
+      "sha256": "3bd96d2f9e0322338815bb4e3f45de412a7a49e6ae355b3519021afc90fb5f8d"
+    },
+    "pyproject.toml": {
+      "bytes": 32471,
+      "sha256": "0db0c12824a25ac78fcf6daaff1b45c3b431f1dd84689a2246c1136937ed9f81"
+    },
+    "scripts/consolidate_laptop.py": {
+      "bytes": 16136,
+      "sha256": "bfdc4c2d846c715757e4cbff7b8b81619d317b94afd4144636df890e2cf9d888"
+    },
+    "scripts/linux_gate.py": {
+      "bytes": 87055,
+      "sha256": "bee9a16cf0aad73ab0bc8010b2655d5386c96fdcff49f611f1f0f6fecb163390"
+    },
+    "scripts/lock.py": {
+      "bytes": 48719,
+      "sha256": "29eb3253995a9ed261b211d5363d7cfc96223e5af54784499db15a97c4ac9dda"
+    },
+    "scripts/sync_state.py": {
+      "bytes": 152684,
+      "sha256": "8248ff092981e572f5d6c012b1e56d6a23b5a96c59e5a9be72957ea5e9f6addc"
+    },
+    "src/trader/admin/ctl/entry.py": {
+      "bytes": 5202,
+      "sha256": "c8b5b6c3d003057483fc33fa22393057370258c74af0f4935428a9cdc226aa41"
+    },
+    "src/trader/admin/ctl/real_wiring.py": {
+      "bytes": 12519,
+      "sha256": "b9128ea68df4cadbf88794c359f146b527efc669acc2cff860aa18eafaf51b17"
+    },
+    "src/trader/admin/vault/filevault.py": {
+      "bytes": 65196,
+      "sha256": "49ceafe569b9961e6f13085cb7f9ccafbba97812241d71fbdd8045aba69a33b7"
+    },
+    "src/trader/admin/vault/windows.py": {
+      "bytes": 16684,
+      "sha256": "393f4bffda11b37779cc417442f138f6df507a1f53d785228ae2459f0ee0d9e6"
+    },
+    "tests/architecture/rules/contracts.py": {
+      "bytes": 25439,
+      "sha256": "ec17ecc65edba22ac49976cb35b122151e45bb8d03034c9aeeed8368eeb98bb5"
+    },
+    "tests/architecture/rules/scope.py": {
+      "bytes": 63625,
+      "sha256": "2b056cdd995d95f15753e8f9345e2477b4c4d11d33421a01fc2572844e6dc898"
+    },
+    "tests/architecture/test_process_boundaries.py": {
+      "bytes": 6617,
+      "sha256": "89fea1428e4382874bc6df95738c29adb75d3ff422c35ecc752c8b6ba0f5f3d5"
+    },
+    "tests/unit/ctl/test_public_composition.py": {
+      "bytes": 10711,
+      "sha256": "3a19b0e5cfa3db7ca68f87adfcf6822ddf28ddeff943a6a52c935377c8f5a38a"
+    },
+    "tests/unit/scaffold/test_layout.py": {
+      "bytes": 12542,
+      "sha256": "81858261bb220311936338907815024bc06366c361a244aa3155499b7cbf546d"
+    },
+    "tests/unit/scaffold/test_lock.py": {
+      "bytes": 44760,
+      "sha256": "88e2e7acdd8bddd2dbb6015a63ae1c216a77ec6019f7901b005f925bc2c643c6"
+    },
+    "tests/unit/vault/test_static_rules.py": {
+      "bytes": 28509,
+      "sha256": "4ca81615e658b928e14d7babebd456cd76242b65b2cec37b128abb054835c1cf"
+    }
+  },
+  "status": "PROPOSAL_ONLY_WAIT_ROOT_CLAIM_AND_SYNC",
+  "suggested_future_test_nodes": [
+    "test_product_source_contains_no_windows_runtime_backend_or_api",
+    "test_retired_windows_markers_have_no_real_definition_or_consumer",
+    "test_windows_boundary_detects_runtime_code_and_preserves_development_data[case]"
+  ],
+  "verification_policy": {
+    "acceptance": false,
+    "after_claim": "Implement only the new path, small deterministic AST/TOML helpers and named fixture controls; source-scope controls must fail at test call assertion, never compile/import failure. ROOT coordinates the remaining 20 paths and an actual native selection, then authoritative L7 gates/ARM. Do not run a broad old cohort solely for this proposal.",
+    "complete_L7": false,
+    "now": "Source proposal only. No producer/test source authoring, project imports, pytest, mypy, native, Docker, SSH, Git mutation or changed metadata. Existing V5 native8 and V6 actual47 checks are retained unchanged."
+  }
+}

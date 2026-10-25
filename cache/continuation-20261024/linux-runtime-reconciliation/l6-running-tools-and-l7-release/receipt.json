@@ -1,0 +1,45 @@
+{
+  "source": "924887c1786a967808e4b7865ea29e4e2b501a70",
+  "log_sha256": "c33b21871acd4b2dc8fc3daffcfec5ba415deb42017ed064f75f531b964a7462",
+  "tools_finished": true,
+  "ruff_format_contract23_locks": "PASS",
+  "mypy": "Only4retainedL7diagnostics in oldWindows-realtests; fullgate verdict PENDING nativeA/B",
+  "errors": [
+    {
+      "file": "tests/unit/vault/test_windows_real.py",
+      "line": 23,
+      "code": "unreachable",
+      "message": "Statement is unreachable"
+    },
+    {
+      "file": "tests/unit/vault/test_windows_real.py",
+      "line": 67,
+      "code": "unused-ignore",
+      "message": "Unused \"type: ignore\" comment"
+    },
+    {
+      "file": "tests/unit/vault/test_windows_real.py",
+      "line": 189,
+      "code": "unused-ignore",
+      "message": "Unused \"type: ignore\" comment"
+    },
+    {
+      "file": "tests/unit/vault/test_windows_real.py",
+      "line": 211,
+      "code": "unused-ignore",
+      "message": "Unused \"type: ignore\" comment"
+    }
+  ],
+  "claim_release_sync": {
+    "session": 64207,
+    "head": "3798cf4e",
+    "exit": 0,
+    "up": 0,
+    "down": 0,
+    "conflicts": 0,
+    "wip": 2,
+    "backup": 4
+  },
+  "L7authoring": "Releasedexact21 cacheonly; no productapply beforeL6acceptance",
+  "runtime_sources_changed": false
+}

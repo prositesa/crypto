@@ -1,0 +1,61 @@
+{
+  "schema": "p6-s09-exactfive-independent-integrated-source-review-v1",
+  "status": "CHANGES_REQUESTED_ONE_P2_VERIFICATION_FINDING",
+  "same_PR13_integrated_batch": true,
+  "reviewer": "e1_guard_final_review independent of handoff_audit S09author",
+  "source_ready": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-grok-s09-owned-fault\\proof\\source-ready.json",
+  "source_ready_sha256": "ee397e597bfb7bd1fd862e505a40a3face1f6b5f0faf22330e3c73c2b6e32f5f",
+  "source_pins": {
+    "tests/unit/brain/cli_fixtures.py": "8df9594015982bb437f4413c519127ba235f53929a8b792ee353685996ab53a1",
+    "tests/unit/brain/owned_fault_fixture.py": "f8d6f02efc15a39718f013980d1022d9837aa7e01718e5cf8006688558a6c330",
+    "tests/unit/brain/test_fixture_conformance.py": "4e2f622b05c99e05b867f3b9451315ad556981d42338169610d179e113df2ead",
+    "tests/fixtures/brain/grok_cli/s09-documented-tool-event.json": "435c397e37d31659553174ec106f12ea2ad28a8a7733cc93b750b73df0effec0",
+    "tests/fixtures/brain/README.md": "7ac603f5344a593020eb0300886512dfc3c83e6e002b293b0641b4fa0b619794"
+  },
+  "proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-grok-s09-final-review\\source-proof.json",
+  "proof_sha256": "35862c13dcc5a94ef91397198f1192af3d3964ce580475b453537eb1a59e3145",
+  "findings": [
+    {
+      "id": "S09-01-EXPECTED-METADATA-INVARIANCE-ORACLE",
+      "priority": "P2",
+      "path": "tests/unit/brain/test_fixture_conformance.py",
+      "line": 296,
+      "scope": "new owned-S09 evaluator tests",
+      "problem": "The required independent oracle proving expected metadata cannot determine the observed outcome is absent. Current tests would not catch evaluate(owned_tool_fault) returning fixture.expect_reason/detail/output instead of the observed classifier outcome.",
+      "basis": "Accepted next-programming proposal4106103300419a3809a3dc8ff59ed13e9da7923d5dcff8061ad05e6485d051ce explicitly requires expectedreason mutations not to generatefault. This is an independent boundary oracle, not an implementation-mirroring test.",
+      "current_code_disposition": "The actual evaluate branch correctly uses actual observed.decoded provider/code and does not read expect*. This is a concrete verification gap, not a claim that a shortcut currently exists.",
+      "why_existing17_are_insufficient": "One conformance case checks actualOutcome against the same fixture expected values; declaration test checksthose literals; pipe/codec test separately provesrealobservation but doesnot constrain howevaluate choosesOutcome. A narrow donatedexpect shortcut inonlyownedkind would survive them. Inputdonation/non-events controls do notmutate expectedmetadata.",
+      "minimal_fix": "Add ONE focused parameterized test replacing ONLY expect_reason/expect_detail/expect_quota_until/expect_output_json while holding the loaded nativefixture input constant. Use2 independently chosen valid metadata tuples, including None and wrongCLIreason/detail/non-nulloutput/quota. Assert observed literal PROV.LOCKDOWN_VIOLATION/tool_use:attestd_tool_event/None/None, and parseNone, regardless of expectedmetadata. Do not just compare two product runs or read an oracle back from the fixture.",
+      "witness": "dataclasses.replace(loaded_s09,expect_reason=None,expect_detail=\"donated\",expect_quota_until=\"2026-10-24T16:00:00Z\",expect_output_json=\"{\"not\":\"an observed answer\"}\") then evaluate must still produce the independent negative literals. No vendor/nativeUIDcontrol replay required.",
+      "after_fix_source_binding": "Conformancefilehash andsource-readySHA change. Regenerate/freeze5pins and update root-route S09_READY/harnessready pins BEFORE newarchive/native route; keep originalee397/3fed artifacts historical. Fixture435c/stdouta996 andproductioncode remainunchanged."
+    }
+  ],
+  "reviewed_sound_bounds": [
+    "S09is SYNTHETIC perprimaryB5/B13; captured minimaonlyS01/S02/S10orS11 unchanged. No vendorcapture, loggedinaccount, paidcall or productionpin invented.",
+    "Only5claimedpaths; all110retainedJSONs and productioncode unchanged. Independentmatrix/census111/oldconformanceAST retained.",
+    "Loader-ownedkind restrictedtoGrokS09/SYNTHETIC/noexit/signal/stop/stderr/modelgrammar, notdonatabletootherprovider/status/cell. Unknownkind remainsunsupported.",
+    "Actualcontrolledbytes passownedpipe/controlEOF/completionTask through nativeToolFaultExecution andpayload_for, independentlydecodedasUNTRUSTEDDATA then pureexistingclassifier. Noexpectedreasoninput, mintedreceipt, fakepeer, AttestFrame/BrainCallResult/successanswer.",
+    "Helpercodehash explicitlysyntheticprofile, not vendor/releasepin; ordinaryuid1000 component alone cannot closeS09.",
+    "NewROOT-harnessonecontrol source binds exacttracked435c and reconstructedstdouta996 plusall5sourcepins; actualsamefixtureUID1120/1134route remainsPENDING. Acceptedgeneric4UIDcontrols andordinary60 remainqualified andmustnotbedonatedasnewS09proof."
+  ],
+  "harness_review": {
+    "ready_sha256": "3fed63b496b3cbe37f526f83a05f48edeb1d68d9e378c1d2bf17e2b7530038ab",
+    "source_only": true,
+    "control_count": 1,
+    "current_binding_correct_for_ee397": true,
+    "native_run_or_acceptance_claimed": false,
+    "after_source_correction_rebind_required": true
+  },
+  "source_review_closed": false,
+  "S09_accepted": false,
+  "full_Phase6_accepted": false,
+  "productionIMAGE_Routercrossnamespace_accepted": false,
+  "next": "Author adds the singleindependentexpectedmetadataoracle, updates staticproof/sourcepin+harnessreadybinding; ROOT freezes coherentnewsource andruns onlynewneededunitselection +oneexactfixturegenuineUIDroute. Then SAMEreviewresolution andrequiredwholePR13gate/expectedheadmerge as allobligationsallow. No old4/60/110 cohort replay.",
+  "reviewer_actions": {
+    "source_docs_Git_mutations": 0,
+    "product_imports": 0,
+    "pytest_Docker_native": 0,
+    "spawn": 0,
+    "writes": "Onlyp6-grok-s09-final-review/source-proof.json andsource-review.json"
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "actual_collection_count": null,
+  "designated_nodes": [
+    {
+      "assertions": 5,
+      "selector": "tests/unit/execution/test_journal_model.py::test_writer_produced_unicode_escape_cut_at_eof_is_torn_without_halting",
+      "source_expected_cases": 4
+    },
+    {
+      "assertions": 4,
+      "selector": "tests/unit/execution/test_journal_model.py::test_malformed_or_nonfinal_unicode_row_is_a_break_instead_of_a_torn_tail",
+      "source_expected_cases": 2
+    },
+    {
+      "assertions": 10,
+      "selector": "tests/unit/execution/test_journal_model.py::test_native_note_identities_survive_a_damaged_dispatch_without_inference",
+      "source_expected_cases": 3
+    },
+    {
+      "assertions": 4,
+      "selector": "tests/unit/execution/test_journal_model.py::test_note_identity_salvage_ignores_unowned_ids_and_owned_looking_free_text",
+      "source_expected_cases": 1
+    },
+    {
+      "assertions": 1,
+      "selector": "tests/unit/execution/test_journal_model.py::test_sensitive_field_in_a_valid_native_params_map_is_still_refused",
+      "source_expected_cases": 1
+    }
+  ],
+  "forecast_only": {
+    "native_note_identities": {
+      "expected_before_refusal": 3,
+      "new_cases": 3
+    },
+    "negative_and_scope_controls": {
+      "expected_before_pass": 4,
+      "new_cases": 4
+    },
+    "torn_unicode": {
+      "expected_before_refusal": 4,
+      "new_cases": 4
+    }
+  },
+  "must_preserve": "Baseline is actual ROOT native once; predictions are not RED/PASS evidence. Keep actual named call causes and0collection/import/setuperrors/skips.",
+  "native_executions": 0,
+  "old76_replay": false,
+  "selectors": [
+    "tests/unit/execution/test_journal_model.py::test_writer_produced_unicode_escape_cut_at_eof_is_torn_without_halting",
+    "tests/unit/execution/test_journal_model.py::test_malformed_or_nonfinal_unicode_row_is_a_break_instead_of_a_torn_tail",
+    "tests/unit/execution/test_journal_model.py::test_native_note_identities_survive_a_damaged_dispatch_without_inference",
+    "tests/unit/execution/test_journal_model.py::test_note_identity_salvage_ignores_unowned_ids_and_owned_looking_free_text",
+    "tests/unit/execution/test_journal_model.py::test_sensitive_field_in_a_valid_native_params_map_is_still_refused"
+  ],
+  "source_expected_cases": 11
+}

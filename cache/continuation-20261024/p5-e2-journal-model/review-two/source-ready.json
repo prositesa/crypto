@@ -1,0 +1,27 @@
+{
+  "actual_new_native_cases": null,
+  "expected_new_cases": 11,
+  "native_plan_sha256": "b10190243afb60947efc3c74af50023d4c81fc350c79cfd68d82ba55fb942813",
+  "next": "ROOT commit test-only+HANDOFF/common archive; run only new selectors plus disjoint ALGO3 before ONE batched source repair. Journal producer stays frozen90b until release.",
+  "old76_not_replayed": true,
+  "patch_sha256": "95e8e679fb1ba1dde44f41a669ba3021bed7c4e2c3f450b97ab5008703101099",
+  "proof_sha256": "575b39f33a80fba34835122fc0ed090cacc59b8fe2bce3f0de9a87f25d5b6651",
+  "schema": "p5-e2-journal-review-two-test-ready-v1",
+  "scope_proposal_sha256": "c93e728acfdc1c7631701b0ce793c85d99d1c515ba08cd9b559e947b9038d2ba",
+  "source": {
+    "src/trader_domain/exec_journal.py": {
+      "sha256": "90b973c8a07fbae18667261b3a262a2f1bc3bc61466bc84cafba105f8cfa66c4",
+      "unchanged": true
+    },
+    "tests/unit/execution/test_journal_model.py": {
+      "sha256": "32a3ecb8777f2dca1e80d92a6476664df403d1b6f4562f28b5efe75c68bb34f9",
+      "snapshot": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-journal-model\\review-two\\source\\tests\\unit\\execution\\test_journal_model.py"
+    },
+    "tests/unit/execution/test_journal_sink_contract.py": {
+      "sha256": "53ba5dd3240055a1c9d2e526f2f139544afffa349fd68287afdd61f718a4b96c",
+      "unchanged": true
+    }
+  },
+  "static_sha256": "c7af0ada8e09bb27bf2baf501ad81fbfeb0685139208f18d35061b6e0ee5c284",
+  "status": "TEST_ONLY_FROZEN_RUFF_FORMAT_MYPY1_GREEN_NATIVE_PENDING"
+}

@@ -1,0 +1,203 @@
+--- a/tests/unit/execution/test_journal_model.py
++++ b/tests/unit/execution/test_journal_model.py
+@@ -24,10 +24,10 @@
+     LocalEvidence,
+     ReadObservation,
+ )
+-from trader_domain.guard_wire import GateOrigin
++from trader_domain.guard_wire import GateOrigin, WriteRequest, decode
+ from trader_domain.outcomes import ClassifiedOutcome, OutcomeClass
+ from trader_domain.risk_intent import RiskBook
+-from trader_domain.venue_models import VenuePosition, VenueResult, VenueScope
++from trader_domain.venue_models import VenueFill, VenuePosition, VenueResult, VenueScope
+ from trader_domain.venues import InstrumentKey, VenueId
+ 
+ 
+@@ -536,3 +536,187 @@
+     else:
+         assert body["event"] is None
+         assert body["result"] is None
++
++
++def _sealed_unicode_tail() -> tuple[journal.EjRow, journal.EjRow, bytes, int]:
++    first = journal.EjRow.seal(
++        ej_seq=1,
++        ts_utc_ns=123,
++        kind=journal.EjKind.STEP,
++        actor="SYSTEM",
++        ref="first",
++        payload=wire_json({"key": key_body(make_key()), "step": "before-tail"}),
++        prev_hash="0" * 64,
++    )
++    second = journal.EjRow.seal(
++        ej_seq=2,
++        ts_utc_ns=124,
++        kind=journal.EjKind.STEP,
++        actor="\u0627",
++        ref="second",
++        payload=wire_json({"key": key_body(make_key(1)), "step": "unicode-tail"}),
++        prev_hash=first.row_hash,
++    )
++    encoded = second.encode()
++    return first, second, encoded, encoded.index(rb"\u0627")
++
++
++@pytest.mark.parametrize("hex_digits", [0, 1, 2, 3])
++def test_writer_produced_unicode_escape_cut_at_eof_is_torn_without_halting(hex_digits: int) -> None:
++    first, _, encoded, escape_at = _sealed_unicode_tail()
++    prefix = encoded[: escape_at + 2 + hex_digits]
++    data = first.encode() + b"\n" + prefix
++    checked = journal.ej_chain_verify(data)
++    assert checked.verified
++    assert checked.torn_tail
++    assert checked.rows == (first,)
++    assert checked.problems == ()
++    assert not journal.ej_replay(data).halted
++
++
++@pytest.mark.parametrize("damage", ["complete-bad-hex", "nonfinal-cut"])
++def test_malformed_or_nonfinal_unicode_row_is_a_break_instead_of_a_torn_tail(damage: str) -> None:
++    first, second, encoded, escape_at = _sealed_unicode_tail()
++    if damage == "complete-bad-hex":
++        tail = encoded[:escape_at] + rb"\u06x7" + encoded[escape_at + 6 :] + b"\n"
++    else:
++        later = journal.EjRow.seal(
++            ej_seq=3,
++            ts_utc_ns=125,
++            kind=journal.EjKind.STEP,
++            actor="SYSTEM",
++            ref="later",
++            payload=wire_json({"key": key_body(make_key(2)), "step": "after-corruption"}),
++            prev_hash=second.row_hash,
++        )
++        tail = encoded[: escape_at + 4] + b"\n" + later.encode() + b"\n"
++    checked = journal.ej_chain_verify(first.encode() + b"\n" + tail)
++    assert not checked.verified
++    assert not checked.torn_tail
++    assert journal.ej_replay(first.encode() + b"\n" + tail).halted
++    if damage == "nonfinal-cut":
++        assert make_key(2) in checked.readable_keys
++
++
++def _native_note_evidence(kind: str) -> tuple[journal.JournalEvidence, frozenset[str]]:
++    record = make_record()
++    direct_id = "entL00" + "1" * 26
++    position_id = "entL00" + "2" * 26
++    fills_id = "entL00" + "3" * 26
++    position = ReadObservation[VenuePosition](
++        record.scope,
++        record.instrument,
++        record.family,
++        position_id,
++        9,
++        VenueResult[VenuePosition](
++            ClassifiedOutcome(OutcomeClass.INDETERMINATE, "SYNTHETIC_UNAVAILABLE"), None
++        ),
++    )
++    if kind == "algo":
++        fills = ReadObservation[tuple[VenueFill, ...]](
++            record.scope,
++            record.instrument,
++            record.family,
++            fills_id,
++            9,
++            VenueResult[tuple[VenueFill, ...]](
++                ClassifiedOutcome(OutcomeClass.INDETERMINATE, "SYNTHETIC_UNAVAILABLE"), None
++            ),
++        )
++        evidence: journal.JournalEvidence = AlgoEvidence(
++            EvidenceSource.STREAM,
++            record.scope,
++            record.instrument,
++            record.family,
++            direct_id,
++            9,
++            position=position,
++            cover_fills=fills,
++        )
++        expected = frozenset({direct_id, position_id, fills_id})
++    elif kind == "engine":
++        evidence = AlgoEngineEvidence(
++            EvidenceSource.STREAM, record.scope, record.instrument, record.family, direct_id, 9
++        )
++        expected = frozenset({direct_id})
++    else:
++        evidence = AlgoPositionEvidence(position, 9)
++        expected = frozenset({position_id})
++    return evidence, expected
++
++
++@pytest.mark.parametrize("kind", ["algo", "engine", "position"])
++def test_native_note_identities_survive_a_damaged_dispatch_without_inference(kind: str) -> None:
++    evidence, expected_ids = _native_note_evidence(kind)
++    payload = journal.note_payload(make_key(), evidence)
++    note = journal.EjRow.seal(
++        ej_seq=2,
++        ts_utc_ns=124,
++        kind=journal.EjKind.OUTCOME,
++        actor="SYSTEM",
++        ref="note",
++        payload=payload,
++        prev_hash="f" * 64,
++    )
++    data = b'{"kind":"INTENT","payload":\n' + note.encode() + b"\n"
++    checked = journal.ej_chain_verify(data)
++    assert not checked.verified
++    assert checked.readable_keys == frozenset({make_key()})
++    assert checked.readable_client_ids == expected_ids
++    replay = journal.ej_replay(data)
++    assert replay.halted
++    assert replay.keys == frozenset({make_key()})
++    assert replay.client_ids == expected_ids
++    assert "entL00" + "0" * 26 not in replay.client_ids
++    assert replay.dispatches[0].record is None
++    merged = journal.ej_merge("broken-notes.ejl", data, (), merge_ts_utc_ns=200)
++    assert len(merged) == 1
++    assert not merged[0].verified
++
++
++def test_note_identity_salvage_ignores_unowned_ids_and_owned_looking_free_text() -> None:
++    record = make_record()
++    free_text = "entL00" + "7" * 26
++    position = ReadObservation[VenuePosition](
++        record.scope,
++        record.instrument,
++        record.family,
++        "foreign-manual-order",
++        9,
++        VenueResult[VenuePosition](ClassifiedOutcome(OutcomeClass.INDETERMINATE, free_text), None),
++    )
++    evidence = AlgoEvidence(
++        EvidenceSource.STREAM,
++        record.scope,
++        record.instrument,
++        record.family,
++        "external-native-id",
++        9,
++        position=position,
++    )
++    note = journal.EjRow.seal(
++        ej_seq=2,
++        ts_utc_ns=124,
++        kind=journal.EjKind.OUTCOME,
++        actor="SYSTEM",
++        ref="negative",
++        payload=journal.note_payload(record.key, evidence),
++        prev_hash="f" * 64,
++    )
++    data = b"broken-intent\n" + note.encode() + b"\n"
++    assert journal.ej_chain_verify(data).readable_client_ids == frozenset()
++    replay = journal.ej_replay(data)
++    assert replay.halted
++    assert replay.keys == frozenset({record.key})
++    assert replay.client_ids == frozenset()
++
++
++def test_sensitive_field_in_a_valid_native_params_map_is_still_refused() -> None:
++    request = json.loads(make_record().canonical_request)
++    request["params"]["listenKey"] = "synthetic-sensitive-canary"
++    encoded = wire_json(request)
++    native = decode(WriteRequest, encoded)
++    assert native.params["listenKey"] == "synthetic-sensitive-canary"
++    with pytest.raises(journal.JournalModelError, match="SENSITIVE_FIELD"):
++        make_record(canonical_request=encoded)

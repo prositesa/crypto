@@ -1,0 +1,62 @@
+{
+  "authority_refs": [
+    {
+      "lines": "1171 pure domain boundary;1217 canonicalrequest excludes signing fields",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md",
+      "sha256": "0a380b4986c5e625a0b721fb7aeb5c2b52b5b23047d5697431a6be4730b0cf2c"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\docs\\SECURITY.md",
+      "sections": "credential/secrecy rules; SC9.2 journal cannot become a secret store",
+      "sha256": "58cb66a5bac65b410ea82ae62ab09aaac37dfdf0d7495ad623ec669bed34ec3c"
+    }
+  ],
+  "closed_codec_is_not_an_equivalent_replacement": {
+    "conclusion": true,
+    "native_guard_wire_sha256": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654",
+    "native_nodes": {
+      "WriteRequest": {
+        "ast_sha256": "80bfd28612247ca97f90c6659097449e257be5640761617ce4c8229fdb23d6ed",
+        "end_line": 626,
+        "line": 616
+      },
+      "_build": {
+        "ast_sha256": "f09050832bb1ce2cf734198d716f45832583f2cb3559f220489762622655fdbe",
+        "end_line": 983,
+        "line": 958
+      },
+      "_plain": {
+        "ast_sha256": "bdd04f115c2fe85bc4cfb24e3de46fe9b7db1464e57a96bfe7eff60a0b2234c2",
+        "end_line": 842,
+        "line": 811
+      },
+      "_record_from": {
+        "ast_sha256": "61746ddbbcc4520f907d81c414f9ab02708ce81d625e8db4aa3ae52dc686b0a6",
+        "end_line": 943,
+        "line": 932
+      },
+      "decode": {
+        "ast_sha256": "a73b5548048c923adc54e70069d472f3668e084a6efae6589729769625c08c1a",
+        "end_line": 1002,
+        "line": 986
+      }
+    },
+    "new_independent_refusal_selector": "tests/unit/execution/test_journal_model.py::test_sensitive_field_in_a_valid_native_params_map_is_still_refused",
+    "reason": "guard_wire closes dataclass field names, but WriteRequest.params is Mapping[str,str]; mapping codec checks scalar key/value types without an endpoint parameter-name allowlist. Thus a fully native canonical WriteRequest can carry params.listenKey. Deleting the denial would permit hashing/storing its value."
+  },
+  "existing_native_public_denylist_reuse": "Bounded rg across actual src/trader_domain found no shared public sensitive-field denylist; only UserEvent kind and Journal literal. No broader claim outside the domain boundary.",
+  "global_failure": "SCOPE-STREAM literal listenkey at exec_journal.py78; actual first run53362/source004901f2/raw e0e420ec preserved by ROOT",
+  "minimal_followup_proposal": "Preserve literal and refusal behavior. If ROOT authorizes semantic registration, add a role-specific context proof ONLY for exact immutable denylist membership used by recursive _safe to raise JOURNAL_SENSITIVE_FIELD, plus direct negatives for usage as read/store/call/payload or copied foreign path. This is not implemented here; metadata/source ownership and primary scope authority must be recorded by ROOT before any change.",
+  "native_status": "test source only, no execution; all previous76 remain valid on unchanged producer/sink and exact old25defs/84asserts",
+  "rejected": [
+    "delete required literal and rely on top-level closed schema",
+    "split/encode/derive literal to hide from scanner",
+    "import effectful trader-layer credential tooling",
+    "broad package/path STREAM grant or weakening raw scanner"
+  ],
+  "source_pin": {
+    "path": "src/trader_domain/exec_journal.py",
+    "sha256": "90b973c8a07fbae18667261b3a262a2f1bc3bc61466bc84cafba105f8cfa66c4"
+  },
+  "status": "DIAGNOSED_NO_PRODUCER_EDIT_OR_SCOPE_WAIVER"
+}

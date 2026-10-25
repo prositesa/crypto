@@ -1,0 +1,170 @@
+{
+  "status": "SOURCE_ONLY_MINIMAL_APPEND_FIVE_PROPOSAL_NO_ARM_EXECUTION",
+  "source_path": "scripts/linux_gate.py",
+  "preimage_sha256": "a01f90bc9b835033b50db3c74d33c92b1b4328fad7a0983bac1c122fe34ecc24",
+  "claim_release": "ROOT task06e5074ac/canonicalebb02; manual18449 actualEXIT0/up5/down0/conflicts0. Cache candidate only, no tracked application.",
+  "plan": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-design\\PLAN.md",
+    "sha256": "e6e503bad214e0a9ef69984a7ab83d5e0b631719f5b97d20308ca73fd033ddd1",
+    "lines": [
+      86,
+      183
+    ],
+    "meaning": "Tasks touching vault/crypto require ARM and fixed list gains vault/signing modules."
+  },
+  "original13_prefix": [
+    "tests/unit/scaffold/test_lock.py",
+    "tests/unit/store/test_volume.py",
+    "tests/unit/store/test_database_names.py",
+    "tests/unit/store/test_database_aliases.py",
+    "tests/unit/store/test_writer_lock.py",
+    "tests/unit/store/test_fault_kill.py",
+    "tests/unit/transport/test_wire_and_tls.py",
+    "tests/contract/stream/test_ws_transport_live.py",
+    "tests/unit/risk/test_risk_math_golden.py",
+    "tests/unit/risk/test_risk_math_properties.py",
+    "tests/unit/risk/test_determinism.py",
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py"
+  ],
+  "append_only_paths": [
+    "tests/unit/vault/test_linux_vault_vectors.py",
+    "tests/unit/vault/test_file_vault_io.py",
+    "tests/unit/vault/test_linux_cli.py",
+    "tests/unit/transport/test_signing_rsa.py",
+    "tests/unit/vault/test_process_guard.py"
+  ],
+  "module_guards": [
+    {
+      "path": "tests/unit/vault/test_linux_vault_vectors.py",
+      "sha256": "41e33986c5b7250b9ffc6be68e03199cd205263c6c4ca9bb503c84320f6da325",
+      "bytes": 12047,
+      "top_level_test_functions": 12,
+      "skip_xfail_calls": 0,
+      "module_skip_mark": false,
+      "Hypothesis_settings_changes_or_draws": false
+    },
+    {
+      "path": "tests/unit/vault/test_file_vault_io.py",
+      "sha256": "bef5d8223c4cef600c5dfe616ddcecd4f6a7c6eac7f470704a0dbb9f36866212",
+      "bytes": 32949,
+      "top_level_test_functions": 32,
+      "skip_xfail_calls": 0,
+      "module_skip_mark": false,
+      "Hypothesis_settings_changes_or_draws": false
+    },
+    {
+      "path": "tests/unit/vault/test_linux_cli.py",
+      "sha256": "d751ad365af99d9bfca5f5ea4e6d548f3e6515e5e9c9daa448b53a2bcba6ee9b",
+      "bytes": 13992,
+      "top_level_test_functions": 11,
+      "skip_xfail_calls": 0,
+      "module_skip_mark": false,
+      "Hypothesis_settings_changes_or_draws": false
+    },
+    {
+      "path": "tests/unit/transport/test_signing_rsa.py",
+      "sha256": "efb24590455a7b721bb14bb41300105a96759b50c44597a555e1c2a30c7d7083",
+      "bytes": 9815,
+      "top_level_test_functions": 11,
+      "skip_xfail_calls": 0,
+      "module_skip_mark": false,
+      "Hypothesis_settings_changes_or_draws": false
+    },
+    {
+      "path": "tests/unit/vault/test_process_guard.py",
+      "sha256": "de8aa832a5bb35e983242dbe47d2f4beeb5c04fd3b1c4dc24cce1a8de789e603",
+      "bytes": 3999,
+      "top_level_test_functions": 2,
+      "skip_xfail_calls": 0,
+      "module_skip_mark": false,
+      "Hypothesis_settings_changes_or_draws": false
+    }
+  ],
+  "coverage": {
+    "tests/unit/vault/test_linux_vault_vectors.py": {
+      "axis": "KAT/format",
+      "witnesses": [
+        "test_shared_tvk1_vector_is_literal_parse_and_render",
+        "test_shared_structural_header_does_not_claim_authentication",
+        "test_shared_opaque_envelope_vector_and_native_selected_owner",
+        "test_shared_empty_index_file_vector",
+        "test_shared_entry_vector",
+        "test_derived_roles_preserve_current_first_identity_and_caller_master_ownership"
+      ],
+      "meaning": "The same public fixture reaches native header/endian layout, HKDF/AEAD opaque/index/entry and key-role composition; no old1429 suite replay needed just to select this architecture frontier."
+    },
+    "tests/unit/vault/test_file_vault_io.py": {
+      "axis": "native IO/flock/publication/rotation",
+      "witnesses": [
+        "test_real_busy_path_observes_the_original_five_second_deadline",
+        "test_two_processes_open_independent_lock_descriptions_and_lose_no_update",
+        "test_sigkill_during_each_publication_stage_keeps_a_complete_primary",
+        "test_ten_generation_backups_and_interrupted_prune_are_recoverable",
+        "test_rotation_reseals_all_entries_and_removes_managed_old_key_history",
+        "test_rotation_authenticates_its_complete_next_key_candidate_before_publication"
+      ],
+      "work": "Existing whole module necessarily includes50 fork/SIGKILL cases and the genuine5s busy case. Child poll/join limits remain10s and do not become more lenient under emulation. No new iterations or timeout override."
+    },
+    "tests/unit/vault/test_linux_cli.py": {
+      "axis": "FIFO intake and actual Linux CLI composition",
+      "witnesses": [
+        "test_real_fifo_factory_closes_fd_wipes_both_masters_and_never_initializes",
+        "test_registered_masker_is_the_context_and_keymanager_output_owner",
+        "test_actual_ctl_factory_routes_guard_then_fifo_then_native_initialization",
+        "test_public_prefix_refusal_keeps_key_fd_owned_by_caller",
+        "test_derivation_cannot_swap_which_original_masters_are_registered_and_wiped"
+      ],
+      "meaning": "Real POSIX FIFO descriptor intake, native FileVault initialization/ctl composition, master ownership and public-route isolation; no secret/credential file or live account is read."
+    },
+    "tests/unit/transport/test_signing_rsa.py": {
+      "axis": "native signing primitives and wire encoding",
+      "witnesses": [
+        "test_the_signature_equals_an_independent_rfc_8017_computation",
+        "test_the_documented_pkcs8_forms_load_and_sign_the_same",
+        "test_a_signed_read_carries_a_signature_that_verifies_over_the_transmitted_string",
+        "test_the_rsa_and_the_ed25519_flows_differ_only_in_the_key"
+      ],
+      "meaning": "Native cryptography RSA/PKCS8/SHA256/base64 and Ed25519 calls with an independent integer RFC8017 oracle. It builds requests only; no transport or exchange operation. One module-scoped RSA2048 fixture, not paid/account work. This is primitive/encoding ARM coverage, not a new claim of integrated encrypted-RSA or remote acceptance."
+    },
+    "tests/unit/vault/test_process_guard.py": {
+      "axis": "native Linux process guard",
+      "witnesses": [
+        "test_native_kernel_state_is_protected_and_repeated_setup_is_safe",
+        "test_each_native_failure_refuses_without_foreign_error_or_retained_detail"
+      ],
+      "work": "Two real kernel positive subprocesses plus nine existing causal failure subprocesses; child bound30s. Host pytest process settings are unchanged."
+    }
+  },
+  "why_five": "One public KAT/format module, one native transactional owner IO module, one real FIFO/CLI composition module, one signature/encoding module covering RSA and Ed25519, and one Linux guard module. Each adds a requested independent portability frontier. Extra full format/header/intake/cohort files would duplicate these spot boundaries; their x86 acceptance and broader L6 completion are retained separately.",
+  "explicit_exclusions": [
+    "tests/unit/vault/test_vault_contract.py retains Windows parameters",
+    "tests/unit/vault/test_private_half.py retains a Windows-only fixture",
+    "tests/unit/vault/test_keypairs_rsa.py retains Windows-only cases",
+    "tests/unit/vault/test_windows_vault.py and test_windows_real.py are Windows-specific",
+    "No new selector syntax such as file::node because the existing module-existence guard takes actual paths."
+  ],
+  "work_size": {
+    "top_level_new_test_functions": 68,
+    "known_crash_parameters": 50,
+    "known_guard_subprocesses": 11,
+    "known_real_busy_seconds": 5,
+    "new_actual_collected_count": null,
+    "duration": "Unknown until official ARM run. Do not promise a wall time or change5400s/slots/profile to fit. Existing approved13 entries necessarily rerun as the unchanged authoritative spot prefix on changed Linux-vault source; no new unique-credit donation from earlier1102."
+  },
+  "affected_scaffold_conditions": [
+    {
+      "node": "tests/unit/scaffold/test_linux_gate.py::test_the_arm64_spot_tests_exist",
+      "effect": "Now checks all18 real module paths; no test change needed."
+    },
+    {
+      "node": "tests/unit/scaffold/test_linux_gate.py::test_the_arm64_spot_check_needs_a_report_and_refuses_any_skip",
+      "effect": "Unchanged: every selected test must run with no skips, actual report/exit agreement. Preserve this assertion and all generic reporting checks."
+    }
+  ],
+  "no_other_source_scope": [
+    "No baseline, ledger, quotas, resources, slots, timeouts, PASSED_FLOOR, profiles, settings, test producer or dependency changes.",
+    "Shared vault conftest real_vault is not autouse and none of the five consumes it. Windows-only helper declarations are not invoked. Static marker inspection is not runtime proof; any actual ARM skip/failure remains RED."
+  ],
+  "next": "Independent source peer/apply/checkpoint then unchanged official linux_gate.py arm64 on immutable source. Required full strict/L6/L7/deployment acceptance remains separate."
+}

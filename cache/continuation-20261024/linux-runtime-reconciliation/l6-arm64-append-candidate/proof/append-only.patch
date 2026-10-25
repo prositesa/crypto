@@ -1,0 +1,14 @@
+--- a/scripts/linux_gate.py
++++ b/scripts/linux_gate.py
+@@ -206,6 +206,11 @@
+     "tests/unit/risk/test_determinism.py",
+     "tests/safebox/test_guard_rules.py",
+     "tests/safebox/frozen/test_guard_properties.py",
++    "tests/unit/vault/test_linux_vault_vectors.py",
++    "tests/unit/vault/test_file_vault_io.py",
++    "tests/unit/vault/test_linux_cli.py",
++    "tests/unit/transport/test_signing_rsa.py",
++    "tests/unit/vault/test_process_guard.py",
+ )
+ 
+ # --- time budgets (subprocess timeouts; no clock is read by this module) -------------------------

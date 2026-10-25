@@ -20,11 +20,11 @@ from tests.architecture.rules.sources import SRC_ROOT
 from tests.conftest import PROJECT_ROOT
 
 _DRIVER = """import hashlib
-import os
 import importlib.machinery
 import importlib.util
 import json
 from pathlib import Path
+import os
 import sys
 import tomllib
 with open("pyproject.toml", "rb") as config_file:

@@ -1,9 +1,15 @@
 """Independent breaking fixtures for the first P5 E0 static guardrail component."""
 
+import ast
+import hashlib
+from inspect import getsourcefile
+from pathlib import Path
+
 import pytest
 
 from tests.architecture.rules.exec_static import (
     AUTHORITY,
+    CORE_A3_VAULT_AST,
     DISPATCH,
     EXECUTION_ROOTS,
     LEGACY_SIGNING_AST,
@@ -22,6 +28,7 @@ from tests.architecture.rules.sources import (
     python_files,
     scan_text,
 )
+from trader.config.phase_gate import live_lock_open as native_live_lock_open
 
 ENGINE = "src/trader/execution/engine.py"
 
@@ -141,9 +148,10 @@ def test_capabilities_are_constructed_only_by_their_owner(constructor: str, owne
     owned_source = source
     if constructor == "LiveLockOpen":
         owned_source = (
-            "from example import LiveLockOpen\nfrom trader_domain import phase_gate\n"
+            "from example import LiveLockOpen\nfrom trader.config import phase_gate\n"
             "from trader.config import keys\n"
-            "LiveLockOpen(phase_gate.live_lock_open(passed, keys.PHASE_LIVE_REQUIRES))"
+            "LiveLockOpen(phase_gate.live_lock_open("
+            "passed, settings.get(keys.PHASE_LIVE_REQUIRES)))"
         )
     assert scan_text(scan_exec_boundaries, owned_source, owner) == []
     assert scan_text(scan_exec_boundaries, source, "src/trader/sys/service_extra/trade_wiring.py")
@@ -158,9 +166,9 @@ def test_dispatch_owner_is_an_exact_file() -> None:
     [
         "LiveLockOpen(True)",
         "from example import live_lock_open\nLiveLockOpen(live_lock_open(passed, requires))",
-        "from trader_domain import phase_gate\nLiveLockOpen(phase_gate.live_lock_open(passed, ()))",
+        "from trader.config import phase_gate\nLiveLockOpen(phase_gate.live_lock_open(passed, ()))",
         (
-            "from trader_domain import phase_gate\n"
+            "from trader.config import phase_gate\n"
             "phase_gate.live_lock_open(passed, requires)\nLiveLockOpen()"
         ),
     ],
@@ -168,6 +176,58 @@ def test_dispatch_owner_is_an_exact_file() -> None:
 def test_live_lock_requires_the_native_gate_and_the_configured_phase_requirements(
     source: str,
 ) -> None:
+    assert scan_text(scan_exec_boundaries, source, LICENSE)
+
+
+def test_native_live_lock_origin_is_the_independently_named_config_module() -> None:
+    """Bind the real function independently of the static rule's accepted-name literal."""
+    assert native_live_lock_open.__module__ == "trader.config.phase_gate"
+    assert native_live_lock_open.__qualname__ == "live_lock_open"
+    source_file = getsourcefile(native_live_lock_open)
+    assert source_file is not None
+    assert Path(source_file).resolve() == (SRC_ROOT / "trader/config/phase_gate.py").resolve()
+
+
+@pytest.mark.parametrize(
+    ("module_import", "gate_name"),
+    [
+        ("from trader.config import phase_gate", "phase_gate.live_lock_open"),
+        ("from trader.config import phase_gate as pg", "pg.live_lock_open"),
+        ("import trader.config.phase_gate as pg", "pg.live_lock_open"),
+        ("import trader.config.phase_gate", "trader.config.phase_gate.live_lock_open"),
+        ("from trader.config.phase_gate import live_lock_open", "live_lock_open"),
+        ("from trader.config.phase_gate import live_lock_open as gate", "gate"),
+    ],
+)
+def test_live_lock_accepts_the_real_native_module_and_aliases(
+    module_import: str, gate_name: str
+) -> None:
+    # Settings.get(Key[int]) supplies live_requires: int, rather than the key descriptor.
+    source = (
+        f"{module_import}\nfrom trader.config import keys\n"
+        f"LiveLockOpen({gate_name}(passed, settings.get(keys.PHASE_LIVE_REQUIRES)))"
+    )
+    assert scan_text(scan_exec_boundaries, source, LICENSE) == []
+
+
+@pytest.mark.parametrize(
+    ("module_import", "gate_name"),
+    [
+        ("from trader_domain import phase_gate", "phase_gate.live_lock_open"),
+        ("from trader_domain.phase_gate import live_lock_open as gate", "gate"),
+        ("from example import phase_gate", "phase_gate.live_lock_open"),
+        ("from trader.config_extra import phase_gate", "phase_gate.live_lock_open"),
+        ("from trader.config import phase_gate_extra as pg", "pg.live_lock_open"),
+        ("from trader.config.phase_gate import live_lock_open_extra as gate", "gate"),
+    ],
+)
+def test_live_lock_refuses_the_old_namespace_and_native_name_lookalikes(
+    module_import: str, gate_name: str
+) -> None:
+    source = (
+        f"{module_import}\nfrom trader.config import keys\n"
+        f"LiveLockOpen({gate_name}(passed, settings.get(keys.PHASE_LIVE_REQUIRES)))"
+    )
     assert scan_text(scan_exec_boundaries, source, LICENSE)
 
 
@@ -218,8 +278,18 @@ def test_inherited_read_signers_are_explicit_frozen_migration_debt() -> None:
     assert set(LEGACY_SIGNING_AST) == {
         "src/trader/adapters/base/transport/signing.py",
         "src/trader/adapters/base/transport/hmac_key.py",
-        "src/trader/admin/vault/keypairs.py",
         "src/trader/adapters/binance/client.py",
+    }
+    assert LEGACY_SIGNING_AST == {
+        "src/trader/adapters/base/transport/signing.py": (
+            "4466a4c7e648a8a18913a4764379d3ea3547b6b7ef59205d6ce762c68b9f0f1f"
+        ),
+        "src/trader/adapters/base/transport/hmac_key.py": (
+            "1b44aa7ad2fc8ca7f6bb87da3f1c3bc18f40ec341244bc902bfa6295abfb00de"
+        ),
+        "src/trader/adapters/binance/client.py": (
+            "3a1c2a121ea0f427fffd9f8f969cea44d3828b2222a0e48b094b227e110ff32f"
+        ),
     }
     for label in LEGACY_SIGNING_AST:
         path = SRC_ROOT.parent / label
@@ -232,9 +302,58 @@ def test_inherited_read_signers_are_explicit_frozen_migration_debt() -> None:
         assert scan_signing_boundary(changed, label), label
 
 
+def test_a3_program_vault_pins_are_exact_and_separate_from_read_signing_debt() -> None:
+    """Independent literals bind the two Linux sources accepted in PR18 under user A3."""
+    assert CORE_A3_VAULT_AST == {
+        "src/trader/admin/vault/keypairs.py": (
+            "aa740cd94fd70590172f24d1f4af698fb6e95eb9b2db10af36f1fd46fba76646"
+        ),
+        "src/trader/admin/vault/fileformat.py": (
+            "f606699cadf5d4b38a15d6dc86c64c35547d8decd31ae6bce6115dac1a6d771c"
+        ),
+    }
+    assert not CORE_A3_VAULT_AST.keys() & LEGACY_SIGNING_AST.keys()
+
+
+@pytest.mark.parametrize(
+    ("label", "accepted_ast"),
+    [
+        (
+            "src/trader/admin/vault/keypairs.py",
+            "aa740cd94fd70590172f24d1f4af698fb6e95eb9b2db10af36f1fd46fba76646",
+        ),
+        (
+            "src/trader/admin/vault/fileformat.py",
+            "f606699cadf5d4b38a15d6dc86c64c35547d8decd31ae6bce6115dac1a6d771c",
+        ),
+    ],
+)
+def test_a3_program_vault_allows_only_its_accepted_source_at_its_exact_path(
+    label: str, accepted_ast: str
+) -> None:
+    path = SRC_ROOT.parent / label
+    assert path.is_file()
+    tree = parse_source(path.read_bytes(), label)
+    actual_ast = hashlib.sha256(
+        ast.dump(tree, include_attributes=False).encode("utf-8")
+    ).hexdigest()
+    assert actual_ast == accepted_ast, label
+    assert signing_findings(tree, label), label
+    assert scan_signing_boundary(tree, label) == [], label
+    copied = "src/trader/execution/copied.py"
+    assert scan_signing_boundary(tree, copied), label
+    for lookalike in (label.removesuffix(".py") + "_copy.py", label + ".backup.py"):
+        assert scan_signing_boundary(tree, lookalike), lookalike
+    changed = parse_source(path.read_bytes() + b"\nunused = 1\n", label)
+    assert scan_signing_boundary(changed, label), label
+    other_holder = parse_source("import cryptography\n", label)
+    assert signing_findings(other_holder, label), label
+    assert scan_signing_boundary(other_holder, label), label
+
+
 def test_the_real_core_has_no_new_signer_or_secret_header_builder() -> None:
     paths = python_files("src")
-    assert len(paths) > len(LEGACY_SIGNING_AST)
+    assert len(paths) > len(LEGACY_SIGNING_AST) + len(CORE_A3_VAULT_AST)
     findings = []
     for path in paths:
         label = label_of(path)

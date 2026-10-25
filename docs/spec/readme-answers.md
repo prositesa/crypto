@@ -1043,3 +1043,45 @@ Continue the authorized active work and record handoffs after meaningful steps. 
 This only pauses that recurring continuation schedule; active Linux checks and the existing
 CRYPTO sync watcher continue. Resume this recurring schedule only on a later user request.
 No phase gate, router deferral, production placement or account-activation decision changes.
+
+
+## 2026-10-25 — Portal subscription and trading-credential entry
+
+User explicitly confirmed the recorded decision in
+[user-decision-2026-10-25-portal-secrets.md](user-decision-2026-10-25-portal-secrets.md),
+committed62c5ea6a. Provider subscription/sign-in information and trading/exchange API
+credentials may be entered and updated directly through the project portal. Actual API-key
+rotation remains on the exchange website. This supersedes DP-03's blanket prohibition on
+typing secrets in the browser for this portal flow. Use local HTTPS, access control and the
+existing encrypted vault protections; no secret goes to AI/chat/source/logs. Official vendor
+mechanisms and phase gates still apply; this authorizes no LIVE or paid calls before gates,
+no present account activation request and no new vault/cross-import/LOCKED exception.
+
+The user also reported returning to the home-router network. Actual read-only SSH now
+answers Linux aarch64. All12 registered deployment files match: the bulk inventory's five
+apparent differences were disproved by direct destination hashes, so no recopy or restart
+was needed. auto_deploy remainsfalse; any future router changes use sync_state.py deploy.
+
+
+## 2026-10-25 — Continue all remaining stages and verify linked accounts
+
+User directs continuation beyond phases5/6 through the remaining project plan, with each
+completed result, exact evidence, owner, remaining debt and next step recorded in the existing
+HANDOFF/shared memory so successors do not repeat completed work. User reports linking AI
+accounts and requests verification even though the sign-in location is unknown. Check official
+CLI status on router and development host without reading credential files, changing accounts
+or sending model requests. An installed CLI or provider catalogue is not authentication proof.
+LIVE means real-money trading and its hold is temporary until required readiness/phase gates;
+paid inference consumes subscription quota or credit and also waits its required gates.
+This is not a permanent ban on the planned trading or provider capabilities.
+
+
+## 2026-10-25 — User runs Claude and Kimi sign-in commands
+
+After requesting activation codes, user clarified that he wants the commands to link Claude
+and Kimi himself. Provide official commands under trader on the router; no further assistant
+login/account-switch flow is requested. The already-started Kimi command returned official
+managed:kimi-code login success without inference. The pending assistant Claude flow was
+cancelled without a code or authentication success. User will complete his own terminal/browser
+flow; verify official status after he reports completion. Never copy authorization codes,
+tokens or OAuth URLs into project evidence; record only the bounded result.

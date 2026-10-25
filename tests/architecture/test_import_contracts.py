@@ -331,12 +331,12 @@ def test_the_exact_optional_contract_names_only_the_six_owned_future_leaves() ->
     } == ExactOptionalSourcesForbiddenContract.OPTIONAL_SOURCES
     assert _configuration()["contract_types"] == [
         (
-            "exact_optional_forbidden: "
-            "tests.architecture.rules.exec_static.ExactOptionalSourcesForbiddenContract"
-        ),
-        (
             "vault_primitive_imports: "
             "tests.architecture.rules.vault_crypto.VaultPrimitiveImportContract"
+        ),
+        (
+            "exact_optional_forbidden: "
+            "tests.architecture.rules.exec_static.ExactOptionalSourcesForbiddenContract"
         ),
     ]
     custom = {
@@ -632,12 +632,12 @@ def test_the_primitive_contract_has_exact_scope_and_a_supported_registered_plugi
     config = _configuration()
     assert config["contract_types"] == [
         (
-            "exact_optional_forbidden: "
-            "tests.architecture.rules.exec_static.ExactOptionalSourcesForbiddenContract"
-        ),
-        (
             "vault_primitive_imports: "
             "tests.architecture.rules.vault_crypto.VaultPrimitiveImportContract"
+        ),
+        (
+            "exact_optional_forbidden: "
+            "tests.architecture.rules.exec_static.ExactOptionalSourcesForbiddenContract"
         ),
     ]
     contract = _configured_contracts()[PRIMITIVE_CONTRACT_ID]

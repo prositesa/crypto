@@ -297,8 +297,8 @@ root_packages = [
 ]
 include_external_packages = true
 contract_types = [
-  "exact_optional_forbidden: tests.architecture.rules.exec_static.ExactOptionalSourcesForbiddenContract",
   "vault_primitive_imports: tests.architecture.rules.vault_crypto.VaultPrimitiveImportContract",
+  "exact_optional_forbidden: tests.architecture.rules.exec_static.ExactOptionalSourcesForbiddenContract",
 ]
 
 # BEGIN IMPORT-LINTER CONTRACTS (owner: boundary agent)

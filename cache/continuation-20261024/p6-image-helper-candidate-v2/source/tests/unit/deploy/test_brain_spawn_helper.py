@@ -498,8 +498,11 @@ def _run_native(
                         faulty_clock = _GraceFaultClock(fixture.clock, fixture.runs)
                         with pytest.raises(_ClockObservationError, match="post-ready grace clock"):
                             helper.serve_connection(
-                                connection, policy=policy, clock=faulty_clock,
-                                run_root=fixture.runs, request_timeout_ms=5000,
+                                connection,
+                                policy=policy,
+                                clock=faulty_clock,
+                                run_root=fixture.runs,
+                                request_timeout_ms=5000,
                             )
                         assert faulty_clock.child_pid is not None
                         # Actual waitpid ownership: the same helper parent already reaped it.

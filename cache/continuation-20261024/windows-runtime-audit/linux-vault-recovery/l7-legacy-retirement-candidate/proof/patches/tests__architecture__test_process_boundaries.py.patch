@@ -1,0 +1,67 @@
+--- a/tests/architecture/test_process_boundaries.py
++++ b/tests/architecture/test_process_boundaries.py
+@@ -45,7 +45,15 @@
+ CLOCK_MODULE = SRC_ROOT / "trader_domain" / "clock.py"
+ 
+ # Modules whose presence in sys.modules after `import <satellite>` is a boundary breach.
+-FORBIDDEN_AT_RUNTIME = ("sqlalchemy", "alembic", "apsw", "win32cred", "win32crypt", "keyring")
++FORBIDDEN_AT_RUNTIME = (
++    "sqlalchemy",
++    "alembic",
++    "apsw",
++    "win32cred",
++    "win32crypt",
++    "keyring",
++    "cryptography.hazmat.primitives.ciphers",
++)
+ # The safe box (.cache/si-design/PLAN.md task SI0) has its own lock without the base set.
+ SAFEBOX = "trader_safebox"
+ 
+@@ -153,11 +161,45 @@
+     loaded = _modules_loaded_by(package)
+     peers = set(SATELLITES) - {package}
+     assert not {name for name in loaded if name.split(".")[0] in {"trader", *peers}}
+-    assert not {name for name in loaded if name.split(".")[0] in FORBIDDEN_AT_RUNTIME}
++    assert not _forbidden_runtime_modules(loaded)
+ 
+ 
+ def test_importing_the_domain_loads_no_other_project_package() -> None:
+     loaded = _modules_loaded_by(DOMAIN)
+     others = set(PROJECT_PACKAGES) - {DOMAIN}
+     assert not {name for name in loaded if name.split(".")[0] in others}
+-    assert not {name for name in loaded if name.split(".")[0] in FORBIDDEN_AT_RUNTIME}
++    assert not _forbidden_runtime_modules(loaded)
++
++
++def _forbidden_runtime_modules(loaded: set[str]) -> set[str]:
++    return {
++        name
++        for name in loaded
++        if any(name == prefix or name.startswith(f"{prefix}.") for prefix in FORBIDDEN_AT_RUNTIME)
++    }
++
++
++def test_runtime_bans_match_dotted_children_without_confusing_near_prefixes() -> None:
++    assert _forbidden_runtime_modules(
++        {
++            "win32cred",
++            "win32crypt.child",
++            "cryptography.hazmat.primitives.ciphers",
++            "cryptography.hazmat.primitives.ciphers.aead",
++        }
++    ) == {
++        "win32cred",
++        "win32crypt.child",
++        "cryptography.hazmat.primitives.ciphers",
++        "cryptography.hazmat.primitives.ciphers.aead",
++    }
++    assert (
++        _forbidden_runtime_modules(
++            {
++                "cryptography.hazmat.primitives.ciphers_near",
++                "win32credential",
++                "trader_domain",
++            }
++        )
++        == set()
++    )

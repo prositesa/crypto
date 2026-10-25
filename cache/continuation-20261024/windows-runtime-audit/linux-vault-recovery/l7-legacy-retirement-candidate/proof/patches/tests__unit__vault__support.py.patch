@@ -1,0 +1,121 @@
+--- a/tests/unit/vault/support.py
++++ b/tests/unit/vault/support.py
+@@ -8,18 +8,13 @@
+ import base64
+ import binascii
+ import io
+-import os
+ import secrets
+-import sys
+ from collections.abc import Iterable, Sequence
+ from dataclasses import dataclass, field
+-from typing import NoReturn, Protocol
+ from urllib.parse import quote
+ 
+-import pytest
+-
+ from trader.admin.vault.commands import CommandContext, run_command
+-from trader.admin.vault.errors import ConsoleUnavailableError, VaultUnavailableError
++from trader.admin.vault.errors import ConsoleUnavailableError
+ from trader.admin.vault.memory import InMemoryVault
+ from trader.admin.vault.secret import Secret
+ from trader.admin.vault.vault import Vault
+@@ -29,54 +24,6 @@
+ STEP_1B_NS = 1_791_504_000 * NS_PER_S
+ FRAGMENT_CHARS = 10  # a leak of 10 consecutive characters of a value counts as a leak
+ CANARY_RANDOM_BYTES = 16
+-
+-REQUIRE_CREDMAN_ENV = "RUN_REQUIRE_CREDMAN"
+-REQUIRE_CREDMAN_VALUE = "1"
+-WINDOWS_PLATFORM = "win32"
+-
+-
+-class _HasTargets(Protocol):
+-    def targets(self, prefix: str) -> tuple[str, ...]: ...
+-
+-
+-def credman_required() -> bool:
+-    """True when the run must exercise the REAL Credential Manager (``RUN_REQUIRE_CREDMAN=1``).
+-
+-    The gate run sets it. Exactly the value ``1`` counts: any other text, or no variable, leaves
+-    the real-store tests skippable on a machine that cannot run them (a developer laptop in a
+-    remote session, a non-Windows CI worker).
+-    """
+-    return os.environ.get(REQUIRE_CREDMAN_ENV, "").strip() == REQUIRE_CREDMAN_VALUE
+-
+-
+-def credman_unavailable(reason: str) -> NoReturn:
+-    """The real Credential Manager cannot be used here: FAIL when it is required, else skip.
+-
+-    A skip is silent in a summary (``1 skipped``); a gate that relies on the 52 real-store tests
+-    must not pass without them, so with ``RUN_REQUIRE_CREDMAN=1`` this is a failure (an error at
+-    collection time when called at module level).
+-    """
+-    if credman_required():
+-        pytest.fail(
+-            f"{REQUIRE_CREDMAN_ENV}={REQUIRE_CREDMAN_VALUE} but the real Credential Manager "
+-            f"cannot be used: {reason}",
+-            pytrace=False,
+-        )
+-    pytest.skip(reason, allow_module_level=True)
+-
+-
+-def require_windows_credential_manager(platform: str = sys.platform) -> None:
+-    """Return on Windows; elsewhere skip, or fail when the real store is required."""
+-    if platform != WINDOWS_PLATFORM:
+-        credman_unavailable("the Windows Credential Manager exists on Windows only")
+-
+-
+-def ensure_credman_usable(backend: _HasTargets, head: str) -> None:
+-    """Return if ``backend`` can enumerate ``head``; else skip, or fail when it is required."""
+-    try:
+-        backend.targets(head)
+-    except VaultUnavailableError as error:
+-        credman_unavailable(f"the Credential Manager cannot be used in this session: {error}")
+ 
+ 
+ def canary(prefix: str = "CANARY") -> str:
+@@ -113,43 +60,6 @@
+             windows = (form[i : i + FRAGMENT_CHARS] for i in range(len(form) - FRAGMENT_CHARS + 1))
+             found.extend(window for window in windows if window in output)
+     return found
+-
+-
+-class FakeCredentialBackend:
+-    """A dictionary standing in for the Credential Manager (for logic tests of WindowsVault)."""
+-
+-    def __init__(self) -> None:
+-        """Start empty."""
+-        self.blobs: dict[str, str] = {}
+-        self.writes: list[tuple[str, str]] = []
+-        self.enumerations: list[str] = []
+-        self.fail_on: set[str] = set()
+-
+-    def _maybe_fail(self, operation: str) -> None:
+-        if operation in self.fail_on:
+-            raise VaultUnavailableError(f"{operation} failed with Windows error 5")
+-
+-    def write(self, target: str, text: str) -> None:
+-        """Store ``text`` under ``target``."""
+-        self._maybe_fail("write")
+-        self.writes.append((target, text))
+-        self.blobs[target] = text
+-
+-    def read(self, target: str) -> str | None:
+-        """The stored text, or None."""
+-        self._maybe_fail("read")
+-        return self.blobs.get(target)
+-
+-    def delete(self, target: str) -> bool:
+-        """Remove ``target``; True if it existed."""
+-        self._maybe_fail("delete")
+-        return self.blobs.pop(target, None) is not None
+-
+-    def targets(self, prefix: str) -> tuple[str, ...]:
+-        """The targets that start with ``prefix``."""
+-        self._maybe_fail("targets")
+-        self.enumerations.append(prefix)
+-        return tuple(sorted(t for t in self.blobs if t.startswith(prefix)))
+ 
+ 
+ class FaultyVault:

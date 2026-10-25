@@ -1,0 +1,1294 @@
+{
+  "all_other_scope_tables_and_functions_exact": true,
+  "credential_path_pin_AST_equal_after_one_removed_literal": true,
+  "docs_only": [
+    {
+      "executable_AST_equal": true,
+      "only_changed_docstring": "module",
+      "path": "src/trader/admin/vault/__init__.py"
+    },
+    {
+      "executable_AST_equal": true,
+      "only_changed_docstring": "module",
+      "path": "src/trader/admin/vault/memory.py"
+    },
+    {
+      "executable_AST_equal": true,
+      "only_changed_docstring": "Vault",
+      "path": "src/trader/admin/vault/vault.py"
+    }
+  ],
+  "generic_keypairs_unmodified": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO\\tests\\unit\\vault\\test_keypairs.py",
+    "sha256": "b968ee938fb455eb0b243bf9299ce01edbfd9f30ec47bbdbaa3411d8a230ebad"
+  },
+  "group_to_native_nodes": {
+    "COMMAND_DELETE_ORPHAN": [
+      "tests/unit/vault/test_private_half.py::test_key_delete_of_a_record_less_leftover_still_cleans_it"
+    ],
+    "GENERATE_NEW_LABEL_READBACK": [
+      "tests/unit/vault/test_private_half.py::test_generate_reads_back_only_the_private_key_it_has_just_written"
+    ],
+    "LEFTOVER_GENERATION_REFUSAL": [
+      "tests/unit/vault/test_private_half.py::test_a_leftover_private_entry_without_a_record_refuses_generation_without_decrypting",
+      "tests/unit/vault/test_private_half.py::test_a_record_only_leftover_blocks_generation_without_changing_the_native_vault"
+    ],
+    "LOCKED_NATIVE_STATES": [
+      "tests/unit/ctl/test_real_wiring.py::test_every_locked_native_file_state_refuses_keys_and_real_wiring_before_any_loopback_request"
+    ],
+    "MULTI_LABEL_EXACT_META_SET": [
+      "tests/unit/vault/test_private_half.py::test_listing_reads_the_record_entries_and_nothing_else"
+    ],
+    "PRIVATE_POSITIVES_COMMAND_VERIFY": [
+      "tests/unit/vault/test_private_half.py::test_these_operations_do_read_the_blob_of_the_private_key"
+    ],
+    "PUBLIC_LAZINESS_ALL11": [
+      "tests/unit/vault/test_private_half.py::test_these_operations_never_read_the_blob_of_the_private_key"
+    ],
+    "READ_KEY_ADAPTER_OPEN_POSITIVE": [
+      "tests/unit/ctl/test_real_wiring.py::test_the_key_check_never_decrypts_the_private_entry_on_the_native_file_vault"
+    ],
+    "RSA_STORAGE_VERIFY_SIGN_DELETE": [
+      "tests/unit/vault/test_keypairs_rsa.py::test_rsa_pair_uses_native_encrypted_file_storage_without_the_windows_overflow"
+    ],
+    "SET_ID_MISSING_PRIVATE": [
+      "tests/unit/vault/test_private_half.py::test_a_pair_without_its_private_half_takes_an_id_and_is_flagged_where_the_key_is_needed"
+    ],
+    "SET_ID_MISSING_RECORD_NO_MUTATION": [
+      "tests/unit/vault/test_private_half.py::test_an_id_is_never_stored_for_a_label_that_has_no_record"
+    ],
+    "WHOLE_DURABLE_COMMAND_LEAK_FLOW": [
+      "tests/unit/vault/test_no_secret_leak.py::test_the_whole_flow_on_the_native_file_vault_leaks_nothing"
+    ]
+  },
+  "mechanisms_retired_not_ported": [
+    "CredRead positive from Vault.exists; native authenticated index requires zero private entry decrypt",
+    "Credential Manager enumeration counter; exact native two-label metadata decrypt-set retained",
+    "960-byte/base64/UTF16 blob constants, DPAPI overflow refusal/files, Credman required/skip policy; existing native full RSA storage/sign/delete preserved",
+    "Two DPAPI-specific static tests; native sole-writer/AEAD owner tests retained and old Windows writer exemption removed"
+  ],
+  "module_lineage": [
+    {
+      "added_definitions": [],
+      "explicit_port_or_retirement_boundaries": [
+        "real_vault"
+      ],
+      "path": "tests/unit/vault/conftest.py",
+      "unchanged_definitions": [
+        {
+          "AST_sha256": "dc92e284698cb63d2c435aa621ad0e75513085c885f69f698164945d05adab6b",
+          "name": "clock"
+        },
+        {
+          "AST_sha256": "8cea11c9acb5525afba5fd819fb203969a0cbbc04a3d840aa8477779025a03e2",
+          "name": "test_namespace"
+        }
+      ]
+    },
+    {
+      "added_definitions": [],
+      "explicit_port_or_retirement_boundaries": [
+        "FakeCredentialBackend",
+        "_HasTargets",
+        "credman_required",
+        "credman_unavailable",
+        "ensure_credman_usable",
+        "require_windows_credential_manager"
+      ],
+      "path": "tests/unit/vault/support.py",
+      "unchanged_definitions": [
+        {
+          "AST_sha256": "5a4f6d911abdcf900a39536401ea05d9debce6532c69df4db2eb9b040bc4788f",
+          "name": "canary"
+        },
+        {
+          "AST_sha256": "fd2535234258e7cd0f422924c0d5ab0c00afe3610885b45094e3e97c285791cd",
+          "name": "renderings"
+        },
+        {
+          "AST_sha256": "a74708fffa9db4ef62675531fd939862af0a25a9f05dde7593c829ff1381b1c8",
+          "name": "leaked_fragments"
+        },
+        {
+          "AST_sha256": "b427d8e92a55c8b34f4db986dc5218c7e0c694ea30c3150cebfe0adc316499c5",
+          "name": "FaultyVault"
+        },
+        {
+          "AST_sha256": "b4be72469548a5f0eb891a57c8b0c7f440060ccfc4e3e6b50f8fcf0d2cc5139c",
+          "name": "FakeConsole"
+        },
+        {
+          "AST_sha256": "6b9cb5a8c5bf33824bbafe2ee6e3244261730651f8288908a946287a21a8e80b",
+          "name": "RunResult"
+        },
+        {
+          "AST_sha256": "5c86486ec3470e3de6ff6aae3534089076a029b9d0778c0e058bdd14fd91d0a9",
+          "name": "run"
+        }
+      ]
+    },
+    {
+      "added_definitions": [],
+      "explicit_port_or_retirement_boundaries": [
+        "vault"
+      ],
+      "path": "tests/unit/vault/test_vault_contract.py",
+      "unchanged_definitions": [
+        {
+          "AST_sha256": "b859ce8b51947583d8e0076ee1ca2ba947c1e47eeb6dc9691e60b4cd8edbca79",
+          "name": "test_a_stored_value_comes_back_unchanged"
+        },
+        {
+          "AST_sha256": "984ce248126255dcf8b08c167134a948d8788ba471b331232274da6a2fe71d94",
+          "name": "test_store_replaces_an_existing_entry"
+        },
+        {
+          "AST_sha256": "57f4cd4ca9a19ca89a18a159843125e0d3dcf72aa31b5817b3dc5ebf90238ee9",
+          "name": "test_replacing_a_small_value_by_a_large_one_and_back_leaves_one_entry"
+        },
+        {
+          "AST_sha256": "42a0757c9374c56e539c5bd29437d05ee2ff41042e8e25d65cd8af852614f7d5",
+          "name": "test_a_missing_entry_is_a_named_refusal"
+        },
+        {
+          "AST_sha256": "c83f3f3d24f3218b0078183370ed872513a2089b7a30a6544a60c60dc3bab7ce",
+          "name": "test_exists_and_delete"
+        },
+        {
+          "AST_sha256": "3b4615cf9f6c5d07c91c69a2ca5f7723895088574211ce55aabbc2f7b2aecfaa",
+          "name": "test_names_are_sorted_and_filtered_by_prefix"
+        },
+        {
+          "AST_sha256": "979d51c4bfe582fffbcaddf53c48f55be30b5e5dd7d666c122aec05545d25e93",
+          "name": "test_names_refuses_a_prefix_that_is_not_the_start_of_a_name"
+        },
+        {
+          "AST_sha256": "9accaaccd953a1aec3f159aac47b0e392aaa282303e7628ed8d43a352b64183c",
+          "name": "test_an_empty_vault_lists_nothing"
+        },
+        {
+          "AST_sha256": "b966455e73ba65e1025838869aca52507f32d2d25660ed1ba043b9ce7ce0617b",
+          "name": "test_the_vault_keeps_its_own_copy"
+        },
+        {
+          "AST_sha256": "bb17ab9f9c0a83a9ce35c48f45b8ab69545787c91ba32bbf9cd6321bf7b5fd86",
+          "name": "test_a_fetched_secret_is_independent_of_the_stored_one"
+        },
+        {
+          "AST_sha256": "08a9f7725ebd71aa7b7aa4cc6c7e8c636022864760cc78947300addba177812a",
+          "name": "test_a_wiped_secret_cannot_be_stored"
+        },
+        {
+          "AST_sha256": "c5068a3272931fb1e36fddc544684b0a84dbfeb9a24477922124a3ee93f3db14",
+          "name": "test_every_operation_refuses_a_bad_name"
+        },
+        {
+          "AST_sha256": "4aa7ed9e7efe602735151175c1b7f17fc6edf2008f50addeb38e1f0659ae87cb",
+          "name": "test_the_target_is_namespaced_and_the_namespace_is_reported"
+        },
+        {
+          "AST_sha256": "8dcb56ff93b89d73b8ed139e6697dd2b0c03dcc3f996604a9e476225f8dc9c81",
+          "name": "test_a_message_and_a_repr_never_carry_a_value"
+        },
+        {
+          "AST_sha256": "c12cde54e28bfec2ce9090489d09c56262ab81a7a6ecdbff6367c34213302388",
+          "name": "test_two_in_memory_vaults_with_different_namespaces_do_not_see_each_other"
+        },
+        {
+          "AST_sha256": "1df54e958e0f5fa9acf80ebbfbe5a1943e4077863af5c5245a34b015957ea872",
+          "name": "LinuxVaultCase"
+        },
+        {
+          "AST_sha256": "82f2cc0b9e626722a154345235926e85abd90798a6319189c1e62a047cb738a2",
+          "name": "linux_case"
+        }
+      ]
+    },
+    {
+      "added_definitions": [
+        "test_a_leftover_private_entry_without_a_record_refuses_generation_without_decrypting",
+        "test_a_record_only_leftover_blocks_generation_without_changing_the_native_vault"
+      ],
+      "explicit_port_or_retirement_boundaries": [
+        "Pair",
+        "pair",
+        "test_a_leftover_private_entry_without_a_record_is_the_one_case_where_generate_reads_it",
+        "test_a_pair_without_its_private_half_takes_an_id_and_is_flagged_where_the_key_is_needed",
+        "test_an_id_is_never_stored_for_a_label_that_has_no_record",
+        "test_generate_reads_back_only_the_private_key_it_has_just_written",
+        "test_listing_reads_the_record_entries_and_nothing_else",
+        "test_these_operations_do_read_the_blob_of_the_private_key",
+        "test_these_operations_never_read_the_blob_of_the_private_key"
+      ],
+      "path": "tests/unit/vault/test_private_half.py",
+      "unchanged_definitions": [
+        {
+          "AST_sha256": "70ab426cf3e9502525330b4e8bc4a3a688579c984b5fcd981c088406b7f22873",
+          "name": "_command"
+        },
+        {
+          "AST_sha256": "35d420caaa2d3f21f21af971d6a124765eddfe8ba584ed580537ed49b95b0c91",
+          "name": "_generate_again"
+        },
+        {
+          "AST_sha256": "5802a157903e51e9dd4c8309dd98bed78d6f7d63612758ebe1c8f0399a218cc4",
+          "name": "test_key_delete_of_a_record_less_leftover_still_cleans_it"
+        },
+        {
+          "AST_sha256": "dfc9a72470d70f6384933584f1b6e1e176cf5736829dfa411730e990122c4e31",
+          "name": "file_pair"
+        },
+        {
+          "AST_sha256": "78618a2611616821d7c304d78927d8bbad40a1a7e7be3aaeb9a4cee817cdaa0b",
+          "name": "_file_operation"
+        },
+        {
+          "AST_sha256": "2b3da793480bcf4fbe04e636f3498da3ab39a54d752739782edf4bcd79063fb8",
+          "name": "test_native_file_public_paths_never_decrypt_the_private_entry"
+        },
+        {
+          "AST_sha256": "fd779ea0750fed7387dd8f3806ddf554b1f3234d04a059edb62d75c58da29480",
+          "name": "test_native_file_private_operations_decrypt_exactly_once_as_a_positive_control"
+        },
+        {
+          "AST_sha256": "109009f991071a21763656f7e33c09d3cd4345666c0b8a1fc5583bd5926a6182",
+          "name": "_same_entry_opener"
+        }
+      ]
+    },
+    {
+      "added_definitions": [],
+      "explicit_port_or_retirement_boundaries": [
+        "test_a_vault_without_an_overflow_directory_refuses_the_rsa_key_and_keeps_nothing",
+        "test_with_an_overflow_directory_the_rsa_pair_is_stored_and_signs"
+      ],
+      "path": "tests/unit/vault/test_keypairs_rsa.py",
+      "unchanged_definitions": [
+        {
+          "AST_sha256": "79d8d611e347d640ff2f347b19edb51ed67d9ce70797215ccdc05be39d8f6d05",
+          "name": "rsa_key"
+        },
+        {
+          "AST_sha256": "012aa01b0bb6d3b45a2b6d222e1643c75c1c888d6a8dac62761ae87f6c4e8734",
+          "name": "other_rsa_key"
+        },
+        {
+          "AST_sha256": "3ebf37f57e760cbc4a8dc668ca6c5d57f098e70ecdbf3e1de07711afb5450e11",
+          "name": "vault"
+        },
+        {
+          "AST_sha256": "37c2640010fd31f397536801cc8ef865abf5faa7a96d5caa8146642964ce99a7",
+          "name": "manager"
+        },
+        {
+          "AST_sha256": "e63854f3d0718a4d886c76c3a04ff9545f674cef51cbef556080dac5f365da98",
+          "name": "der_of"
+        },
+        {
+          "AST_sha256": "1e37c0529c398018af543e3649e95b8700a2d276c0c9c4f12e21b1120c63644b",
+          "name": "stored_private"
+        },
+        {
+          "AST_sha256": "feafcfec0e195f90980e4d5546a49bae29335b2b9c51067bb8bd3ff053702139",
+          "name": "FixedTime"
+        },
+        {
+          "AST_sha256": "41622ad0d75855649c2937eccfd737451faa35b0fdc3ff41603404a1405e39af",
+          "name": "test_generate_rsa_makes_an_rsa_2048_pair"
+        },
+        {
+          "AST_sha256": "20289d41f974ce9f1f27185dbc6df4202546bbea24d43933583c81ef5a830717",
+          "name": "test_the_public_key_is_a_pem_spki_block_that_loads_as_the_same_rsa_key"
+        },
+        {
+          "AST_sha256": "1e8ddcafdd54371e136b91745caf7446380df5cc60788a0a2de641cbb43a33bb",
+          "name": "test_the_default_key_source_makes_a_fresh_2048_bit_key"
+        },
+        {
+          "AST_sha256": "a144b33b679808e76f917777fef6405167f1bd8384bdd618e75d39c8aa25d569",
+          "name": "test_the_default_algorithm_stays_ed25519"
+        },
+        {
+          "AST_sha256": "097e5557b4dcaf92fbed8eeddd7b63963bede68328f790702605c2a3a4256445",
+          "name": "test_a_listing_and_a_verify_know_the_algorithm"
+        },
+        {
+          "AST_sha256": "80b4f728722953c000ea00d0a6335b541bd6eab0cf90ac5d2e8b5423121acb32",
+          "name": "test_the_fingerprint_is_the_sha256_of_the_der_public_key"
+        },
+        {
+          "AST_sha256": "296bd3cf27716683fb798cc0096101650df4769866971ff6a5cd4a78f6be931e",
+          "name": "test_the_private_key_is_offered_to_the_observer_before_anything_is_stored"
+        },
+        {
+          "AST_sha256": "aa28847c3af8670f3d4e40b4553b3c7bddc4f2d972f3797ab71697811ca7d5a6",
+          "name": "test_a_masker_used_as_observer_masks_every_rendering_of_the_rsa_private_key"
+        },
+        {
+          "AST_sha256": "8ab1a9264a3f00b0ce4baa5621aa466c5a7db16c16526b6b30ba9b92f0708702",
+          "name": "test_a_key_source_of_another_algorithm_is_refused_and_nothing_is_stored"
+        },
+        {
+          "AST_sha256": "c5e6d19c95d8482cc942fa0bb9509419d3d8cb50be3a12f4434024beaa38d53b",
+          "name": "CountingVault"
+        },
+        {
+          "AST_sha256": "67a492a493c9802e7efa92c55002bb1a42f7c1647ea9a90fbf93c686e1285797",
+          "name": "test_a_wrong_key_is_refused_before_the_observer_or_the_vault_sees_a_byte"
+        },
+        {
+          "AST_sha256": "edc97920e4013c5c5596e0fd532694fe60e92603b5ee95f5b68727ae65665b80",
+          "name": "test_an_rsa_key_of_the_wrong_size_from_the_source_is_refused"
+        },
+        {
+          "AST_sha256": "eee0f3791ba369e4dd6dfc51816dc04b59cdce6683c66562563337107ebcc1a0",
+          "name": "test_the_signer_is_an_rsa_signer_and_its_signature_verifies"
+        },
+        {
+          "AST_sha256": "8d5c4bbb9bb1b8ed70232294e94bfc2dda715546d4eaeb189694dd42a8e72041",
+          "name": "test_the_vault_signer_and_the_transport_key_make_the_same_text"
+        },
+        {
+          "AST_sha256": "c7b676bb1721fb10a3a986d379eea3d8cfc8f80b6629ece00af4dec49dddd41b",
+          "name": "test_a_signed_read_made_with_the_vault_signer_verifies_end_to_end"
+        },
+        {
+          "AST_sha256": "bb4e48b82a5fbc01e755a5ae41cf6ba6f7045cb22663096d6d9c1454abce5d3b",
+          "name": "test_the_signer_never_shows_the_key"
+        },
+        {
+          "AST_sha256": "cbbfa0f9ddab749499630f3090282180613963aa09673f574606fb27c2a13a62",
+          "name": "test_an_ed25519_private_key_under_an_rsa_record_is_a_mismatch"
+        },
+        {
+          "AST_sha256": "245bbc33f36cc26792467f9a91564137f8bddb341fa36a234c5d2a54efbe82c6",
+          "name": "test_an_rsa_private_key_under_an_ed25519_record_is_a_mismatch"
+        },
+        {
+          "AST_sha256": "a48f9a3e114c3071712e731c15aa7426433f98cf7e78e1c9e6bae7a8d4543740",
+          "name": "test_another_rsa_key_under_the_record_is_a_mismatch"
+        },
+        {
+          "AST_sha256": "44154b7a2adb089cce527d9b59d0e2e71af650a604b701f83798026593367744",
+          "name": "test_an_rsa_key_of_the_wrong_size_in_the_vault_is_a_mismatch"
+        },
+        {
+          "AST_sha256": "4ce4a78d0130e24c05434072ec0f16f4787b9e57258ba7b12204bfe33c103128",
+          "name": "test_a_record_whose_algorithm_was_changed_is_refused_not_trusted"
+        },
+        {
+          "AST_sha256": "8807906b88a51e68b5d239b5626525aee3e53a6955b7c3b99dcf34351e0cd1b3",
+          "name": "test_the_public_key_function_checks_the_algorithm_it_is_given"
+        },
+        {
+          "AST_sha256": "3a12b2c9899d3ac67f4b419e1fb650025302847b23bb227ec9a748d3d6455b55",
+          "name": "test_rsa_pair_uses_native_encrypted_file_storage_without_the_windows_overflow"
+        }
+      ]
+    },
+    {
+      "added_definitions": [
+        "test_the_whole_flow_on_the_native_file_vault_leaks_nothing"
+      ],
+      "explicit_port_or_retirement_boundaries": [
+        "test_the_whole_flow_on_the_real_credential_manager_leaks_nothing"
+      ],
+      "path": "tests/unit/vault/test_no_secret_leak.py",
+      "unchanged_definitions": [
+        {
+          "AST_sha256": "ae977e35a281e37da0ef4f7f4b642c8a16bf8482c9581fbc95b7c2f79fffaede",
+          "name": "rfc_key"
+        },
+        {
+          "AST_sha256": "8458c91fc7c587f7d72a7a30cc28615c8c7a49980d166e4ae49d96b870fd6f99",
+          "name": "Outcome"
+        },
+        {
+          "AST_sha256": "8b70dd0075921b76a4147538c445159ca624b0eecc631f36500cdf3084f38db8",
+          "name": "key_context"
+        },
+        {
+          "AST_sha256": "7a350b7ff920b9f0b40543dbf0270c7f71776b192c7d268b19e56a80f18a7137",
+          "name": "run_in"
+        },
+        {
+          "AST_sha256": "0d641a2d8862fa1ce459aae1ca6bc0b6075c24f8f116d06303636ca6f9ae29b3",
+          "name": "secret_set_ok"
+        },
+        {
+          "AST_sha256": "24dfa802e8378016efb86a36e422d5aba4d12a178a0a852c14d11016bba55e84",
+          "name": "secret_set_then_list_replace_delete"
+        },
+        {
+          "AST_sha256": "a9633d629adc20a4991299aa99118067864280019ad1af2b7a021167ece2f957",
+          "name": "secret_set_mismatch"
+        },
+        {
+          "AST_sha256": "26598198d1fdf7697070b9013ecaa992265255b7d8d52fbfbd5499a433c7b9b0",
+          "name": "secret_set_with_white_space"
+        },
+        {
+          "AST_sha256": "3b7f5dd9399eb6c717f5df03a44e4acab20edfcc28ddb3eea00160783e2ce5f9",
+          "name": "secret_set_too_short"
+        },
+        {
+          "AST_sha256": "93d769450fc56f32e04da9b4ba7774f4a698a0be8cdf7b90f54875cdb80cb01a",
+          "name": "secret_given_as_an_argument"
+        },
+        {
+          "AST_sha256": "7568089e5e4164f3edbe6d0b5e4257ab36d3c05479653c88059d8ec75e3710e7",
+          "name": "secret_given_as_the_name"
+        },
+        {
+          "AST_sha256": "523f7f6c5ba1d438852656563eb899850f1e6248a0f3e7e05f0d8ed2eadbf906",
+          "name": "secret_given_to_an_unknown_command"
+        },
+        {
+          "AST_sha256": "1cd555c9550c2aab084d6f86afa46180cc15fdcb299493cefa9a8fb3c0ce1a69",
+          "name": "vault_store_raises_with_the_value"
+        },
+        {
+          "AST_sha256": "e45821800d6c45153a33ca53f44fca29c41aa2782b0b5c45f9b914357d5b833b",
+          "name": "vault_exists_raises_with_the_value"
+        },
+        {
+          "AST_sha256": "c1ed51bf11cf02855ddb76da254664bc06fee0c20eefe63f51b21baa9d3450a3",
+          "name": "input_ends_after_the_first_entry"
+        },
+        {
+          "AST_sha256": "298984300655da7d62fa64a4ca545c00884ea33d1867c53bc8fb22b70f085581",
+          "name": "key_generate_and_the_whole_life_of_a_pair"
+        },
+        {
+          "AST_sha256": "77ed4ea1326ddb7e2c972ed905d2f2b80815fb4a6d79dc3622798e5130e201d2",
+          "name": "key_generate_when_the_store_raises_with_the_private_key"
+        },
+        {
+          "AST_sha256": "39c4b769218990ddd70196c0256ad4c9d4deadb30bd504709bbd57963a75a0cb",
+          "name": "key_generate_when_the_read_back_raises_with_the_private_key"
+        },
+        {
+          "AST_sha256": "12bc1db0f4ac02465cdb9e5590d067d121b8bd6135704d4e1400a2d1a6c45d5f",
+          "name": "key_set_id_when_the_store_raises_with_the_id"
+        },
+        {
+          "AST_sha256": "c80b3d951d34da3f5d478b8674e625d166adb5f53aeb03fb1c29aec69e9de1c7",
+          "name": "key_set_id_with_an_invalid_id"
+        },
+        {
+          "AST_sha256": "b257439e675ed20624311435ae56621cd98595809deb36545b29ce10053785cd",
+          "name": "key_verify_with_a_foreign_private_key"
+        },
+        {
+          "AST_sha256": "f43e6ded12af77a9a74a447e986cac120eb2d816c103c2922a16cf71efb8ce9d",
+          "name": "key_verify_with_a_garbage_private_key"
+        },
+        {
+          "AST_sha256": "a1c521c112fa3413f5145881a89d068f3e57510e07ba6fe95083cd273d5b9015",
+          "name": "a_vault_that_fails_while_listing"
+        },
+        {
+          "AST_sha256": "effb68a562f8b291f46dc1bf799fddc5150d527032b436d61866302edfbdf374",
+          "name": "an_unexpected_failure_inside_a_handler"
+        },
+        {
+          "AST_sha256": "d932fe59580dacd19de14079eeef76e247c4179452439e2e8943e58453595a62",
+          "name": "assert_no_leak"
+        },
+        {
+          "AST_sha256": "d570c4a071b6aa4e05f7c951c2b759baa95d4ff1caea362bcf4c72d480635f40",
+          "name": "test_no_secret_reaches_stdout_stderr_or_the_log"
+        },
+        {
+          "AST_sha256": "f393230f143219237da97d959e4a10524f2cb26aa57b1ab179900f618730cce4",
+          "name": "test_the_commands_are_clean_by_themselves_without_the_masker"
+        },
+        {
+          "AST_sha256": "7d8c4f1d181fedde89c1a02f4b1a09d09a895e22311a3f7108e6b3d9b2a66902",
+          "name": "test_the_second_wall_is_what_stops_a_rogue_vault_that_puts_a_value_in_a_vault_error"
+        },
+        {
+          "AST_sha256": "3f2780a18f0758bc6e59d3867326f02e1f14792535517b4294e20736941ae108",
+          "name": "test_no_secret_reaches_the_output_when_a_handler_fails_unexpectedly"
+        },
+        {
+          "AST_sha256": "36741e63fe1b2ded9aeb62033fe44279a6042073ed7ef30af22a89658a4f6fc6",
+          "name": "test_the_scenarios_really_exercise_the_failure_paths"
+        },
+        {
+          "AST_sha256": "4959d3d85f817d4432491ff205f816c1c42845c6b9cebe69c915d0fece0d4e36",
+          "name": "test_the_leak_check_itself_can_fail"
+        },
+        {
+          "AST_sha256": "c816c12d052fe619b28c3b55416793a0bcffabeba6a661665b90beb41711e7d0",
+          "name": "test_no_exception_raised_by_the_api_carries_a_value"
+        },
+        {
+          "AST_sha256": "c1d3abe73ad279a777bb42ca397600b11219d4967588f69be2dd71d6973b0d86",
+          "name": "test_native_file_flow_masks_delivered_master_and_private_material_on_success_and_error"
+        }
+      ]
+    },
+    {
+      "added_definitions": [
+        "_same_native_opener",
+        "test_the_key_check_never_decrypts_the_private_entry_on_the_native_file_vault"
+      ],
+      "explicit_port_or_retirement_boundaries": [
+        "test_the_key_check_never_reads_the_blob_of_the_private_key_on_the_windows_vault"
+      ],
+      "path": "tests/unit/ctl/test_real_wiring.py",
+      "unchanged_definitions": [
+        {
+          "AST_sha256": "5b92277754cadbb9f9d5a8c94ceb9553a0f4191266809c8c0e572be180a44b70",
+          "name": "_wiring"
+        },
+        {
+          "AST_sha256": "81f0c3d8252f48d0522d97244cb12253a355e6bf52696661a6494624834e89ce",
+          "name": "_ready"
+        },
+        {
+          "AST_sha256": "536f5d574ce5669753615c4a5990a3ff2810c34768827316aa6cd51e9f6ef296",
+          "name": "test_a_complete_key_pair_gives_its_public_facts"
+        },
+        {
+          "AST_sha256": "ead072d004fc2c754e7bb29cda886a19a322d470b42447c97f176f5d31fd30c7",
+          "name": "test_a_missing_pair_names_the_command_that_makes_one"
+        },
+        {
+          "AST_sha256": "a4a7ebecf935c592ebc3f87a0cbab1c1614b1abf8b125ee0dd31e0be5c5f314d",
+          "name": "test_a_pair_without_an_api_key_id_names_the_command_that_stores_it"
+        },
+        {
+          "AST_sha256": "4f5b034e077d5722503d2d180ab06c351111fc93151f02adf7a9331a43749bcb",
+          "name": "test_the_record_check_does_not_decide_whether_the_private_key_is_there"
+        },
+        {
+          "AST_sha256": "1286fa6558b4bd47b03bf60b5ff39f7f055b02827f328f80c48b120cc0d0000d",
+          "name": "test_a_missing_private_key_is_refused_where_the_signer_is_loaded_and_the_fix_is_named"
+        },
+        {
+          "AST_sha256": "457cd9322f1b5f28e6eebe15649a36a3d2dca8fd4d12859d5e8068c22b2c916a",
+          "name": "test_a_damaged_record_is_refused_and_says_so"
+        },
+        {
+          "AST_sha256": "1f2133dfbf95b037a2f0b9aed85e6ca48f28e63bd9b20ff6ca30a472e26f9c81",
+          "name": "test_a_vault_that_refuses_is_not_turned_into_a_missing_key"
+        },
+        {
+          "AST_sha256": "a755c33a6e8f6bdd8d279703307e01f92f5ff9fbd75721ecbe686fd2016f1d67",
+          "name": "test_the_key_check_never_fetches_the_private_key"
+        },
+        {
+          "AST_sha256": "85cdfd248f92fc11bd4c7696e8005d587ded003c9832cc90d08b32bd0e465eb3",
+          "name": "test_read_adapter_is_a_read_only_binance_adapter"
+        },
+        {
+          "AST_sha256": "1b98a200468f6908c32ef9b73981886e7ae11c886c10aad8a7f20b39b37cfea0",
+          "name": "test_read_adapter_refuses_a_private_key_that_does_not_match_the_record"
+        },
+        {
+          "AST_sha256": "f88096452625b0b565902ded395e68760c3fb41a8f53858b75819d75242d3670",
+          "name": "test_read_adapter_needs_a_complete_key"
+        },
+        {
+          "AST_sha256": "9904dd68af12f5dac6aa56e49a4f2bb3ed1019042e6018c7847ea0602b51ff20",
+          "name": "test_the_public_adapter_has_no_credentials_and_sends_nothing_for_a_signed_read"
+        },
+        {
+          "AST_sha256": "0d223a97e8c93ac941fa36c743a5bd2a008f41bd60a983a0248c7eb8052f7baa",
+          "name": "test_the_public_adapter_cannot_name_the_coin_m_host_either"
+        },
+        {
+          "AST_sha256": "66421bbcdb7bfc8317dec930ec64b3e2958ac1ee70106a8a19afe53c138d31fa",
+          "name": "test_only_the_keyed_adapter_knows_the_spot_origin"
+        },
+        {
+          "AST_sha256": "a78094644806c45eb0e9cc497d9fd96a2ac9c566e389bcaa445a4e2d04d6ac01",
+          "name": "test_the_grade_is_the_real_release_grade_and_opens_no_file"
+        },
+        {
+          "AST_sha256": "eaf367a15be84a6284d157f7b1988ceaa8e069daaa5480b11b6eb0cbd6565cbf",
+          "name": "test_the_production_settings_name_the_documented_hosts_and_nothing_plain"
+        },
+        {
+          "AST_sha256": "cd6821f929e2f65a57264ce9ff3554aee28d7f2fbce87dd7734ea24fa6862abd",
+          "name": "test_the_wiring_never_allows_plaintext_unless_the_test_asks"
+        },
+        {
+          "AST_sha256": "abd3250dc9a4f0e5da3527fa5ed312abd2ceef9df1804785781f681e0ae4314b",
+          "name": "test_the_transport_scrubber_knows_the_secrets_of_the_output_masker_and_the_given_ones"
+        },
+        {
+          "AST_sha256": "36cc55a696b09949f0a46743afb9f03c08c91fd726f8bec3f01d214000176e78",
+          "name": "_config_with"
+        },
+        {
+          "AST_sha256": "3e6f78679eb8f36340d858a3b0607d871017c8e7c3a1ab273fa664ce2091cec5",
+          "name": "test_the_production_settings_take_their_numbers_from_the_registry_defaults"
+        },
+        {
+          "AST_sha256": "d158482f3017bc913e3b178e1ad53f12219b37c3946d79aba0f8dce37880b318",
+          "name": "test_a_configured_value_reaches_the_read_settings"
+        },
+        {
+          "AST_sha256": "bc85c30368f3c56bfe3e9413c0045e72a860680e6f9ba1b9652b75ad513378ee",
+          "name": "test_a_configured_value_changes_what_the_adapter_signs_and_spends"
+        },
+        {
+          "AST_sha256": "64eb10207c935c7bf1dc023d7ae1ccea9ee5e773190f087e784bdaeacfc439e5",
+          "name": "test_original_settings_cannot_be_repaired_by_public_diagnostic_replacement_before_resource"
+        },
+        {
+          "AST_sha256": "bbe34a18b9b8f565d6c35afa97a0f120d36dd0a56e98a62aa0adfd288bae1968",
+          "name": "test_registry_defaults_refuse_a_key_that_has_no_default_value"
+        },
+        {
+          "AST_sha256": "1332f7d0da63767a6762e835ad86843acad8b134563c77763e5ae107980288ad",
+          "name": "test_an_out_of_range_stored_value_is_refused_by_the_loader_not_by_the_adapter"
+        },
+        {
+          "AST_sha256": "003e5d25972a35f6943a57043021df459aade313647ea2ee982bfd0b8727c5d7",
+          "name": "_locked_file_vault"
+        },
+        {
+          "AST_sha256": "fac55a7fa919b2b68b5a4b512740a81bdb00f77ded4be0fb1a92a6fa7d1a9799",
+          "name": "test_every_locked_native_file_state_refuses_keys_and_real_wiring_before_any_loopback_request"
+        }
+      ]
+    },
+    {
+      "added_definitions": [
+        "test_no_module_imports_the_retired_credential_manager_apis"
+      ],
+      "explicit_port_or_retirement_boundaries": [
+        "test_linux_filevault_is_the_only_new_native_filesystem_writer",
+        "test_only_the_dpapi_store_writes_files",
+        "test_only_the_windows_module_imports_the_credential_manager_apis",
+        "test_the_only_file_the_package_writes_holds_dpapi_output",
+        "test_the_scan_sees_the_package"
+      ],
+      "path": "tests/unit/vault/test_static_rules.py",
+      "unchanged_definitions": [
+        {
+          "AST_sha256": "07e6e1c3e4f08cc9d7e7e0ba5676851367f924431205948a4ff2c2ed8e6fe09e",
+          "name": "package_files"
+        },
+        {
+          "AST_sha256": "3f17b71131a91988c41aaa4d4e58bfdcd95b275b5e0294ec471be18f98fb961e",
+          "name": "imported_modules"
+        },
+        {
+          "AST_sha256": "8c19d8f3631526107db16bca66d27fb87a4cc9f7902f62e729289b0a05b32191",
+          "name": "banned_imports"
+        },
+        {
+          "AST_sha256": "8006e7f404c37c2ea70978a6123b692883fd5800a7d325b16d5a6c8874979efb",
+          "name": "call_names"
+        },
+        {
+          "AST_sha256": "ef44fa18bb52bf6515995980e01c8031b5500cb776c25a642e214b5f71c99d60",
+          "name": "private_bytes_calls"
+        },
+        {
+          "AST_sha256": "56c0b0424a1df0b42183ed41115dff54a47abe3f706fb35e440e30a252534de4",
+          "name": "environment_reads"
+        },
+        {
+          "AST_sha256": "68bd7268215ddc2fcd59900d3294fc6a4b3e4a0ce8de9f3cf0db3d30f0ac5fc8",
+          "name": "encodings_of_private_bytes"
+        },
+        {
+          "AST_sha256": "775d5bc8e8efd38a168befe482aeef277575188e83ca6d202209bde1f14daf34",
+          "name": "test_no_module_of_the_package_touches_the_network_or_starts_a_process"
+        },
+        {
+          "AST_sha256": "00dcb71d1510f9775056bf823d96e2478b71451b6156c33aac514f87d1581e8f",
+          "name": "test_nothing_in_the_package_prints"
+        },
+        {
+          "AST_sha256": "6ed80e8393b12be83d49bbc6230f7843fc534a9baee353a67b8d5290af021f33",
+          "name": "test_no_secret_is_read_from_the_environment"
+        },
+        {
+          "AST_sha256": "c28a9ac22415d6d9348a9b6aea144e81e055dee914b413de17fa2052707fed83",
+          "name": "test_a_private_key_is_serialised_only_as_der_pkcs8_and_only_to_memory"
+        },
+        {
+          "AST_sha256": "831e74ff4396e1004ee61fa958e3ff459149eed0e60fc55922c96c017eeb8da0",
+          "name": "test_no_function_is_named_like_an_export_of_a_private_key_or_a_trade"
+        },
+        {
+          "AST_sha256": "3c5d0711d33462ea26afb4069002486ae280894e4c1191a6d1ba800e789f5e05",
+          "name": "test_every_module_names_its_owner_document_and_phase"
+        },
+        {
+          "AST_sha256": "4972d281d03aeeabb2b9b4f24d31ff12a03588abb61a0b4fbdd227c2572aa2be",
+          "name": "test_the_import_scan_flags_a_network_import"
+        },
+        {
+          "AST_sha256": "1e9418320990c13b6273ed55737dceeffff0677c50995982bc36190020d0493a",
+          "name": "test_the_call_scan_flags_print_and_writes"
+        },
+        {
+          "AST_sha256": "6aa4e2f433d0e4bf278cc2820dbda5da8bbcd23586278a3993e88012132809ed",
+          "name": "test_the_environment_scan_flags_a_read"
+        },
+        {
+          "AST_sha256": "703074b66a8f755a7e026faf36a86759529c0dfba0b50447ffac9d9743f29f4f",
+          "name": "test_the_private_bytes_scan_flags_a_pem_export"
+        },
+        {
+          "AST_sha256": "54aa98aef82172725c755e6de04ac794ed5dba0d35716779a37070771486d94d",
+          "name": "test_the_importer_scan_flags_both_apis"
+        },
+        {
+          "AST_sha256": "50976a6c450a794b090aba5a0df091f14e99220b6c459fdcf995abdaddaa01ef",
+          "name": "_qualified"
+        },
+        {
+          "AST_sha256": "928dfed178a7612a3a68e047d7ada8a26439bd0753c4560b60c754c4b1a102ff",
+          "name": "_scope_nodes"
+        },
+        {
+          "AST_sha256": "7392f2df152621ca814bb293c65264e7ad64866beee1bc30e9436fbf0f1143f2",
+          "name": "_assigned_aliases"
+        },
+        {
+          "AST_sha256": "b04dc863fc2c731c2ea5a6c353ffe8ac60f40b1fafa67a4127fab93d21d5b66d",
+          "name": "_bound_names"
+        },
+        {
+          "AST_sha256": "db32af17e30b5d57ddf011923f560957a89655ef83ec5f2795256d78b84a5695",
+          "name": "_import_bindings"
+        },
+        {
+          "AST_sha256": "3978c879f066f584d35c8675a5d40516601333e3e3ec69950860226a9cfb3acc",
+          "name": "_local_bindings"
+        },
+        {
+          "AST_sha256": "e486fd8a72587e58e0475e64a33a24ce81ee8910d26d3c6d213aa6bc316639a3",
+          "name": "_alias_equations"
+        },
+        {
+          "AST_sha256": "84cca94e8a751bb7c5c1f9e109483a9877587c1de22f875b958a690e0bfd2fcb",
+          "name": "_declared_origins"
+        },
+        {
+          "AST_sha256": "6618db3d8e65ac3252653f8abb23cc634996b9ee55c5d440f83ede4f119a43c8",
+          "name": "_scope_uses"
+        },
+        {
+          "AST_sha256": "df8df229738256df9ef5d653bd691d82a88c7ff72c03da6790c11c9c42c0a02b",
+          "name": "_io_bindings"
+        },
+        {
+          "AST_sha256": "2db3a68852f4d1672fe7b5c83b24ab0197cf16a611f25514de8406a8cf28b7a1",
+          "name": "_verified_masker_replacements"
+        },
+        {
+          "AST_sha256": "69518448677bb0bf4811add9bc9f04f1496aa215f0ff6edc7de23dec351807c4",
+          "name": "linux_file_writes"
+        },
+        {
+          "AST_sha256": "f42ccebdd20ec01fb9d614dafee65193bac8b2b44c80cf4228dbe6914f1ffb82",
+          "name": "linux_forbidden_uses"
+        },
+        {
+          "AST_sha256": "428cf31bede51aa807be26c75612e2554ffd5f11cdff30206e14b20f64489985",
+          "name": "documented_vault_owner"
+        },
+        {
+          "AST_sha256": "4dba6787828944f7b0269ded47b15df7ab492cd6edd1566a263e676fc2c69994",
+          "name": "linux_crypto_imports"
+        },
+        {
+          "AST_sha256": "f571739923a37af721c8f1845b3917aab66827f7266d215cd041e7e62d17b68e",
+          "name": "test_only_the_linux_fileformat_facade_imports_aead_and_kdf"
+        },
+        {
+          "AST_sha256": "5d3a941d66a5ea108c41aeb16dd3306e58c65e8ae3e67ead14002613471f3170",
+          "name": "test_only_the_explicit_new_key_handler_exports_vault_key_text"
+        },
+        {
+          "AST_sha256": "a36d3d6d56de101900cec14ebdedc671996a9b180d9455d0d463bea06ac5c3ff",
+          "name": "test_linux_vault_does_not_read_environment_or_spawn_or_open_a_network"
+        },
+        {
+          "AST_sha256": "cd0fc3cc7d813c84e72f715e21fbaeaa35474eb350f38a5c705dff6174c602a4",
+          "name": "test_linux_write_fence_catches_direct_alias_and_path_writes"
+        },
+        {
+          "AST_sha256": "a1d1ba6d97e49e5c7dce0b0ea2cfdacc00103205cccb18a9cfc5589938235c6c",
+          "name": "test_linux_crypto_fence_rejects_each_family_and_preserves_near_prefixes"
+        },
+        {
+          "AST_sha256": "f244b0d2399dfd518480e98dd769c4b2b974b89a5dafed72029fd625f46ca89a",
+          "name": "test_linux_write_fence_catches_local_and_deferred_aliases"
+        },
+        {
+          "AST_sha256": "8c7a662132c3daa9255c7f5b89290d42dff0194522f8d9f7c5ee5093e9609c3e",
+          "name": "test_linux_environment_fence_catches_local_aliases_independently"
+        },
+        {
+          "AST_sha256": "d96639f1abd7872da9163e0163ad4f25bee9effc2de06ae0b6aedaf87d95c11a",
+          "name": "test_linux_fences_preserve_native_readers_and_lexical_parameter_shadowing"
+        },
+        {
+          "AST_sha256": "f563a62ee9c583d9ecab84050b28168994be97d8bf06ca840214845c3c5c2829",
+          "name": "test_sibling_scope_alias_cannot_erase_a_deferred_native_writer"
+        },
+        {
+          "AST_sha256": "50722330466c75236185fa1ee21200596816e6494676521974064835f53e8a08",
+          "name": "test_linux_module_ownership_requires_both_owner_and_documented_stage"
+        },
+        {
+          "AST_sha256": "c91d55017ee27b6c699168ce8407aeb2b71b54b5c5007f766bf1594328649bb4",
+          "name": "test_linux_module_owner_keeps_phase2_and_exact_a3_interim_authority"
+        },
+        {
+          "AST_sha256": "98709f51d338ba1fbabb8328381357252558b5fc0255138e7392f1ede141854c",
+          "name": "test_declared_global_and_nonlocal_native_writers_keep_their_inherited_origin"
+        },
+        {
+          "AST_sha256": "4477f3b5eae90457fd4407d095026c78073eae49f020aa5700255ba108192fa7",
+          "name": "test_declared_global_and_nonlocal_environment_reads_keep_their_origin"
+        },
+        {
+          "AST_sha256": "d9d21dc4e259e0365e431ce4ef39dc5fd31a2f27fea4f8d12faa05a0e0709bab",
+          "name": "test_explicit_global_uses_module_origin_instead_of_an_enclosing_parameter"
+        },
+        {
+          "AST_sha256": "e4dd2af48320aefc76a3aaf1b1c78c6118c9d2dcdc41bfc5098285ebcf5927a9",
+          "name": "test_verified_native_masker_string_replacement_is_not_a_filesystem_write"
+        },
+        {
+          "AST_sha256": "4478d80289ee7f3095c57a67490baa648a5fad507d4fbc67ee6a79bdfc3d4a5a",
+          "name": "test_masker_call_exception_cannot_hide_another_native_or_path_writer"
+        },
+        {
+          "AST_sha256": "328fb52bc93a0feb5053f9ee03444f7474eca43edad42aec11044092635ccb20",
+          "name": "test_changing_the_verified_masker_method_revokes_its_single_call_exception"
+        },
+        {
+          "AST_sha256": "e54fbd7c1153e266f383c30155c94efd2573e3961079745a8e8eb66a73281237",
+          "name": "test_an_arbitrary_string_annotation_does_not_grant_a_replace_exception"
+        }
+      ]
+    },
+    {
+      "added_definitions": [],
+      "explicit_port_or_retirement_boundaries": [
+        "test_phase_2_credential_libraries_are_granted_in_the_vault_and_the_signer_only"
+      ],
+      "path": "tests/unit/boundary/test_scope_rule.py",
+      "unchanged_definitions": [
+        {
+          "AST_sha256": "8ec484649994c17ad3156a8d6e003b5d08c793c2c8f5223501bfa76965ac8256",
+          "name": "test_violating_snippet_is_flagged"
+        },
+        {
+          "AST_sha256": "9900fd180932a1e932a215b6ec696cb5fbb60de2b44af9f4af4be1b5a28c237f",
+          "name": "test_clean_snippet_is_not_flagged"
+        },
+        {
+          "AST_sha256": "8e3d6f361b3e1c0e727b8753f55e553d748255ac0a156ae25c91ae97814d06d3",
+          "name": "test_the_rules_named_in_the_module_are_all_exercised"
+        },
+        {
+          "AST_sha256": "fbd6b3bc1ebd31cf636959f5066492fb19997dc65b62b2b3f6e81fe7a44052c9",
+          "name": "_flagged_as_trade"
+        },
+        {
+          "AST_sha256": "492a301d8fb08ebc35f585ca5a7d1cb24831818e955c220d2ee8207185992384",
+          "name": "test_the_trade_tables_are_the_pinned_ones"
+        },
+        {
+          "AST_sha256": "9e162693d2d98d021ae6311bfdd4ee99995cce5fc87dcdce800273454f6db198",
+          "name": "test_every_trade_verb_with_every_trade_noun_is_a_trade_name"
+        },
+        {
+          "AST_sha256": "152f75fc5abfa93074985ca9e8a0e8b150afd6cfc798392b1f6a61fef0c263b2",
+          "name": "test_every_trade_noun_followed_by_a_write_verb_is_a_trade_name"
+        },
+        {
+          "AST_sha256": "4129abdf68c1db287bed3d095698695ff0e427cf12b1661b35f0ab8696cd69c3",
+          "name": "test_every_bulk_verb_with_every_bulk_word_is_a_trade_name"
+        },
+        {
+          "AST_sha256": "c9b86adda76a85403186f74c117db03dad926df0ef21093601bf8222c7777115",
+          "name": "test_every_setting_verb_with_every_setting_phrase_is_a_trade_name"
+        },
+        {
+          "AST_sha256": "81335d2b1ec33ead1c02324db34396cdf13606e6a83e63ca3abc13265484b0cb",
+          "name": "test_the_windows_end_where_they_are_documented_to_end"
+        },
+        {
+          "AST_sha256": "ea3985c273dcdf4a8d16d9194a5f8d3980811d72a64d9e28aa90034a91043807",
+          "name": "test_open_close_enter_and_exit_after_a_noun_describe_state_and_stay_clean"
+        },
+        {
+          "AST_sha256": "2752efed109aae6312096648025654806bcda5d1b043bc6e2f88af10cd3ddd82",
+          "name": "test_a_plain_cancel_or_close_is_not_a_bulk_write_until_it_names_everything"
+        },
+        {
+          "AST_sha256": "249d50f68856c6dad6b4b95a4fc96f74c613a45c6123ea589142bad9f1c4e9c5",
+          "name": "test_a_stream_snippet_is_flagged_by_the_stream_rule_alone"
+        },
+        {
+          "AST_sha256": "bd503c2d657a513a93988af9e98157be4831e6a356f3710c7a6a9e6b2409a478",
+          "name": "test_a_stream_look_alike_is_not_flagged"
+        },
+        {
+          "AST_sha256": "907225febf478c08ba7b9b64057d7c54c67da3a45aa03bbd7fd2fab9eeb9387e",
+          "name": "test_a_stream_finding_names_the_token_and_the_line"
+        },
+        {
+          "AST_sha256": "9b5181d463938df967c80721cf3bd59a76c533188ed2cc66e8bb65fb4f1fb550",
+          "name": "test_a_stream_literal_is_shortened_in_the_finding"
+        },
+        {
+          "AST_sha256": "78d32b90cc18a9232537364278ec5a44769dcea5453108575d1434ed423792a1",
+          "name": "test_a_nested_docstring_is_prose_but_the_same_token_in_code_is_not"
+        },
+        {
+          "AST_sha256": "3fa1e4c92cd96cf3feef36a2d8d5cf12ce830f56f8bd84e5941eaf95bc561d7e",
+          "name": "test_a_string_statement_that_is_not_a_docstring_is_scanned"
+        },
+        {
+          "AST_sha256": "411d634b19ddfa96e77c913eea246963602b6a2021e3046a1fcfbc9e7b0f9892",
+          "name": "test_the_stream_rule_leaves_the_network_url_and_trade_tables_alone"
+        },
+        {
+          "AST_sha256": "fb2512488639800d5928ae67c15eee922c35e1a46547d63471d8a405f7a8de2b",
+          "name": "test_mv8_origin_grants_cannot_hide_a_different_owner_or_private_route"
+        },
+        {
+          "AST_sha256": "eb586405f104ee2a8f4e077073e993a45dd059887ed0065c1b219b80e0eeb898",
+          "name": "test_the_network_tables_hold_the_names_of_the_phase_3_review"
+        },
+        {
+          "AST_sha256": "4f861351b9d3e5142f9ff73835e1715ddd0abb255f2168d3be34f041ac10642f",
+          "name": "test_ctypes_is_barred_in_the_phase_3_packages"
+        },
+        {
+          "AST_sha256": "7ba39f5f957cb9265fc6eb4ba112c97a012e63ce36524c554fd8d495829e0472",
+          "name": "test_ctypes_stays_allowed_outside_the_phase_3_packages"
+        },
+        {
+          "AST_sha256": "a423b765f7b2cecdc174c835baf332ef1fcc7b69758b7ea9bc91ba07a1107311",
+          "name": "test_a_project_module_named_by_string_is_a_dynamic_import_finding"
+        },
+        {
+          "AST_sha256": "721cb8cc05b3d8400a7cde37baa042f4ff872ef5a1a7a09b544a8e547af5fda6",
+          "name": "test_an_f_string_url_is_a_finding_with_the_glued_text"
+        },
+        {
+          "AST_sha256": "b5755448dba23d9dae2589e63425abe21619f7a77f8c4bf217bc104bce40258f",
+          "name": "_docstring"
+        },
+        {
+          "AST_sha256": "284967dbe232d85f023743720153ec99dd347a321751d3416b7f719b349ae07b",
+          "name": "test_names_phase_one_reads_only_the_filled_in_paragraph"
+        },
+        {
+          "AST_sha256": "6f35a959a654132316d36290a34b2dfa513744c727de52854637317e9cae828e",
+          "name": "test_the_closing_sentence_about_phase_one_does_not_count"
+        },
+        {
+          "AST_sha256": "102bb5ca59545d5336db973084820c23e3f6766f870ccfe99d78023196a5485f",
+          "name": "test_a_module_without_a_docstring_names_no_phase"
+        },
+        {
+          "AST_sha256": "0fbf65eb7be3317d4ec173187419c88cf265d2db06d777978a7caa70e96920db",
+          "name": "_package"
+        },
+        {
+          "AST_sha256": "2680f36afad0ba85873f3c1e83e6ffd04b960e12008d2145878bf65ba703627d",
+          "name": "test_a_docstring_only_package_is_empty"
+        },
+        {
+          "AST_sha256": "c91011c9f466d4a1e044c4f03e38590ba00282eb1298785b7d8711d5d712bc1c",
+          "name": "test_a_package_without_any_docstring_or_code_is_empty"
+        },
+        {
+          "AST_sha256": "ee10cf0c67d4d4dda45f15c2d6a00391e88c0a403bf96ce2bdba31ede87f6e88",
+          "name": "test_a_statement_in_init_is_content"
+        },
+        {
+          "AST_sha256": "cc62865846d39d045ebe7a4c0ae99ada224bf23152b5eee2d5b9e52ca05d6213",
+          "name": "test_an_import_in_init_is_content"
+        },
+        {
+          "AST_sha256": "a2c998befc9f0f1c23092901fa88853562ba93f75faa6a5d02bd82c29d7e1c92",
+          "name": "test_a_module_in_the_package_is_content"
+        },
+        {
+          "AST_sha256": "3080ae10fef541c799800454929adacbcfe268d0a8f840e84ffe1af29279adc3",
+          "name": "_finding"
+        },
+        {
+          "AST_sha256": "0e6bc1e7124a2b3186232199d8015f75ed4ce5548dd4e9312d4f5e9dac35c4ca",
+          "name": "test_a_grant_removes_exactly_the_finding_it_names_whatever_the_line"
+        },
+        {
+          "AST_sha256": "442f35c17ad379182c7183ae67b94407c116f2f6465b592c9ff7e619fe807c0e",
+          "name": "test_a_grant_does_not_cover_a_different_file_rule_or_text"
+        },
+        {
+          "AST_sha256": "33f8f63ce9e4203fde956a38d6655bf41bbf617d5953a2e5a58a6a97dc23b02c",
+          "name": "test_a_breach_in_a_granted_file_is_still_a_finding"
+        },
+        {
+          "AST_sha256": "67f1be5ae8a5a0074a245f5111802c00e9cf3d220e7c3f7a242c5851faf8be26",
+          "name": "test_a_grant_that_matches_nothing_is_reported_as_stale"
+        },
+        {
+          "AST_sha256": "1b99223d04ec7383799f167d815d406fb10b22b85fc0575c291891c88c8aa08a",
+          "name": "test_the_grants_apply_in_order_and_keep_the_order_of_the_findings"
+        },
+        {
+          "AST_sha256": "efad61bb8261f3ee58cb90ebfdaf6b9eb579c6d5c56e05ef46bbb3f64fbecdd6",
+          "name": "test_the_phase_2_table_has_no_duplicate_and_every_row_is_explained"
+        },
+        {
+          "AST_sha256": "1fbdeebda54d92b82d96c639fb4a0761bb6935dd4b0e8beb4029c1e596c37bc7",
+          "name": "test_phase_2_grants_allow_no_process_no_dynamic_import_and_no_other_rule"
+        },
+        {
+          "AST_sha256": "1008de8fb66bb0d0f12e258994eae24de00e7387f6f77d51b4b3fd761838b03f",
+          "name": "test_phase_2_network_clients_are_granted_inside_the_transport_package_only"
+        },
+        {
+          "AST_sha256": "c1701d25acfee0d424b7a73b8d56a7034510fc04c61fe68da6e15b9da4a8c2d2",
+          "name": "test_phase_2_url_literals_are_granted_in_the_composition_root_only"
+        },
+        {
+          "AST_sha256": "e76e5fbd737e6d69586d1a4fc6ac869e68569d7e145cea8cd54eaa0535b7dcc9",
+          "name": "test_phase_2_packages_are_sub_packages_not_their_parents"
+        },
+        {
+          "AST_sha256": "9506a061e2ea636b2f7d678dfbfecd084626b7dab1f446bbde6cbf5819086d40",
+          "name": "test_phase_3_packages_are_the_two_named_ones"
+        },
+        {
+          "AST_sha256": "cc0378aa5367926b27ec0ba7ccdb187f58e94bae5c160fafba95f9f67b31f1f6",
+          "name": "test_phase_3_packages_are_sub_packages_and_new"
+        },
+        {
+          "AST_sha256": "b4748bed48f6a6a4eb46a733aaf41ebddfb2e766e6ed75ab3c49cb6b71cc4751",
+          "name": "test_the_phase_3_table_has_no_duplicate_and_every_row_is_explained"
+        },
+        {
+          "AST_sha256": "c7bf98ee76ed02da94e1f9e4addd3338283a7dc5b72b9541d5b8b8db8fd5dbf4",
+          "name": "test_phase_3_grants_are_exactly_the_three_rows_of_the_plan"
+        },
+        {
+          "AST_sha256": "9b7055ba2660f1f9683cc329c6eaff52544e3b43a80253faf5e131f27641009a",
+          "name": "test_phase_3_network_grants_are_the_websocket_module_and_nothing_else"
+        },
+        {
+          "AST_sha256": "ec28842e9edcf3e8323d0bbac0a2a3aa50ff8d02da5e6bff5fbae2d2e38b266f",
+          "name": "test_phase_3_url_grants_are_the_two_stream_hosts_of_the_market_composition_root"
+        },
+        {
+          "AST_sha256": "b99ee7aad3498f11c8622430aaa15d893de5488ae9881e159f7919384f320d85",
+          "name": "test_phase_3_grants_use_no_rule_but_the_network_and_url_rules"
+        },
+        {
+          "AST_sha256": "731f476128a61edcd5f05c1aafc27e692118fbebc309247d2100988304dfc8cf",
+          "name": "test_phase_3_grants_never_use_a_restricted_rule_and_are_not_phase_2_rows"
+        },
+        {
+          "AST_sha256": "75a43bb98b4cc12100c26484c827857e898af1a62e8b9e3622df91ebcbbe367f",
+          "name": "test_the_restricted_rules_are_the_five_that_phase_3_never_grants"
+        },
+        {
+          "AST_sha256": "022a88764b6869149425bf07b0a609c66e2b98a283657a6ca16925b1d1a6b4e4",
+          "name": "test_a_new_grant_of_a_restricted_rule_is_reported"
+        },
+        {
+          "AST_sha256": "388b5256807a7d499a9bfce3145125ed47380375574e76f62a7b94e0eede1c7c",
+          "name": "test_a_new_grant_of_another_rule_is_not_reported"
+        },
+        {
+          "AST_sha256": "904750698144cf3d6e5fcd646d7fbff0632ee0d9e1d6910e813f52e35849a653",
+          "name": "test_an_old_restricted_grant_is_not_reported_but_an_equal_copy_is"
+        },
+        {
+          "AST_sha256": "458bf70ef1a5bac6a629e77fc0109d51bce8e8a4e4c1d7e1a37c460a50a7f338",
+          "name": "test_the_phase_2_tables_are_the_only_restricted_rows_that_exist"
+        },
+        {
+          "AST_sha256": "9b87bf43748da225843d29e953e6541386e39fce0f7cd7c89d7f09d59ccfe3ec",
+          "name": "test_names_phase_reads_the_number_not_a_prefix_of_it"
+        },
+        {
+          "AST_sha256": "20a34e3f9a5f6ba874accd30be3ccd3725b49f75f73230d494d16a4eae0d26f8",
+          "name": "_stream_findings_before_native_empty_bypass"
+        },
+        {
+          "AST_sha256": "6982028ff5cdf77cfb8e2cebe7de6886b2ec49ea6107950965046b881ae75d22",
+          "name": "_before_native_empty_bypass"
+        },
+        {
+          "AST_sha256": "847f7710e0bb3710a82d10f3e81c4c4aacc8e65c0e63c2a6af94dfc95007d42f",
+          "name": "_native_empty_bypass_identifiers"
+        },
+        {
+          "AST_sha256": "c4a4821ed5c520e8086d9da146d9bd642f5d5e04272b75fa373051115d10c918",
+          "name": "test_native_empty_bypass_preserves_iterator_protocol_and_order"
+        },
+        {
+          "AST_sha256": "a3fcadeb9318d50b6b42ffdcf5600be728089ed69196874895e9d042794820e0",
+          "name": "test_native_empty_bypass_keeps_custom_class_and_live_ast_alias_behavior"
+        },
+        {
+          "AST_sha256": "51b7b203899fb075b79872cdc61656a1d868b8311dbadaec2f3cb1cecc5071a7",
+          "name": "test_native_empty_bypass_retains_getter_donation_before_predicate"
+        },
+        {
+          "AST_sha256": "e379221b40704f34db8811a53c3b5483950431621da5b8568786ae9fb7cd6fe2",
+          "name": "test_native_empty_bypass_retains_generator_stopiteration_translation"
+        },
+        {
+          "AST_sha256": "19e52ec6ad7a7f0f387750b5ebc8b06d0f792c6b68f04957666d2edca0cedd3f",
+          "name": "test_native_empty_bypass_does_not_wrap_helper_stopiteration"
+        },
+        {
+          "AST_sha256": "b6a21b9bfe8ecd667080c96fac4742a186ce06ae3f22f6f689fa3c0c9b5f2aed",
+          "name": "test_native_empty_bypass_does_not_extend_fresh_name_lifetimes"
+        },
+        {
+          "AST_sha256": "4cd8f4a4c03541b324ece76dd29594e6cd70347400c9317c42520fd718b55fc3",
+          "name": "_assert_exact_linux_port_rows"
+        },
+        {
+          "AST_sha256": "6982d779907427ce25de7939c3d1e3a1f447d42f28ea43c0b2abde0aeb664119",
+          "name": "test_linux_port_table_has_only_its_literal_owned_crypto_row"
+        },
+        {
+          "AST_sha256": "7804fd0aa67346f14c08ff5ea3b7d736e67257015613913e5fa3742adc361605",
+          "name": "test_a_second_linux_port_grant_cannot_pass_the_literal_pin"
+        },
+        {
+          "AST_sha256": "b59f91530916d461f279e385f7d3962132c1173a21516e1deeacfa7b514b812c",
+          "name": "test_linux_port_grant_matches_the_original_raw_crypto_finding"
+        },
+        {
+          "AST_sha256": "2eb586ecd2c6da9d4d17fe5b61f214e8c6b2adcf670cb5b13cebd003a30f80fe",
+          "name": "test_linux_port_grant_does_not_authorize_crypto_in_another_file"
+        },
+        {
+          "AST_sha256": "7a0c48f6f5c7ac00ae0b3b98c23f5b66e4004057ca1bcea8e2255d4d9823a214",
+          "name": "test_linux_port_crypto_grant_does_not_hide_other_restricted_imports"
+        },
+        {
+          "AST_sha256": "a51f8681ef6e472cd7daa52a6d6abb0a952cde3b9b805cf2f919b2ade352fcfd",
+          "name": "test_linux_port_identity_does_not_forgive_a_new_equal_restricted_row"
+        }
+      ]
+    },
+    {
+      "added_definitions": [
+        "_forbidden_runtime_modules",
+        "test_runtime_bans_match_dotted_children_without_confusing_near_prefixes"
+      ],
+      "explicit_port_or_retirement_boundaries": [
+        "test_importing_a_satellite_loads_no_core_no_peer_no_database_no_credential_library",
+        "test_importing_the_domain_loads_no_other_project_package"
+      ],
+      "path": "tests/architecture/test_process_boundaries.py",
+      "unchanged_definitions": [
+        {
+          "AST_sha256": "1d36de4d041119d975f79ddb6ebe01fb9e3361d9b221fe1a08f7a6a05e8af5e9",
+          "name": "test_every_source_file_belongs_to_a_known_process"
+        },
+        {
+          "AST_sha256": "4ec62810fe738e08fc0fbab88f97b1cf62068b88f50460bc317a0b9a86f51fa6",
+          "name": "test_the_source_tree_is_not_empty"
+        },
+        {
+          "AST_sha256": "f3ab8918406a654784d89c5200ba20b778dfb95a348acca1764acb9af54f7ab7",
+          "name": "test_the_import_collector_reads_real_code"
+        },
+        {
+          "AST_sha256": "f6d89fb37770edd60314943cfac546f45f0d41a5b3ea3ab58771d848d716965f",
+          "name": "test_every_process_has_a_lock_closure"
+        },
+        {
+          "AST_sha256": "432a6578e8282867d1d1f883221febb7febe6a2db3e6ba3a7428c3d6820b1865",
+          "name": "test_the_safe_box_closure_is_its_four_packages_and_nothing_else"
+        },
+        {
+          "AST_sha256": "91d69acadc7dcd21c1ceb86de04f6be3db3979cbe4f67ee765890709c88a8b36",
+          "name": "test_the_base_closure_is_the_pydantic_set_and_nothing_else"
+        },
+        {
+          "AST_sha256": "15b6aa4cc336bb7314898a5584df89de638e6a390567ca4765aef1e9a7100ef5",
+          "name": "test_the_shim_closure_has_no_database_array_or_exchange_library"
+        },
+        {
+          "AST_sha256": "dc77b12b7391cdb10df4c26f079716e3c64acabe0b253774913e83c353138be5",
+          "name": "test_every_import_respects_the_process_boundaries"
+        },
+        {
+          "AST_sha256": "653a5d58a414bfe499358cddf82ffbb2b3e569e79f91abd6bfdb03bf70f25358",
+          "name": "test_the_domain_and_each_satellite_keep_their_boundary_on_their_own"
+        },
+        {
+          "AST_sha256": "d78d7b4ee1b91ac976824908e7ab19e7ff2b18143966b32a7edef1b56d6b6076",
+          "name": "_modules_loaded_by"
+        }
+      ]
+    }
+  ],
+  "new_boundary_fixture_source_count_valid_AST": 21,
+  "no_native_or_import_or_mypy_execution": true,
+  "old_whole_nine_command_body_AST_exact_after_only_appended_secret_corpus": true,
+  "portable_contract_tests_exact": [
+    "test_a_stored_value_comes_back_unchanged",
+    "test_store_replaces_an_existing_entry",
+    "test_replacing_a_small_value_by_a_large_one_and_back_leaves_one_entry",
+    "test_a_missing_entry_is_a_named_refusal",
+    "test_exists_and_delete",
+    "test_names_are_sorted_and_filtered_by_prefix",
+    "test_names_refuses_a_prefix_that_is_not_the_start_of_a_name",
+    "test_an_empty_vault_lists_nothing",
+    "test_the_vault_keeps_its_own_copy",
+    "test_a_fetched_secret_is_independent_of_the_stored_one",
+    "test_a_wiped_secret_cannot_be_stored",
+    "test_every_operation_refuses_a_bad_name",
+    "test_the_target_is_namespaced_and_the_namespace_is_reported",
+    "test_a_message_and_a_repr_never_carry_a_value",
+    "test_two_in_memory_vaults_with_different_namespaces_do_not_see_each_other"
+  ],
+  "portable_map_authority": {
+    "disposition_counts": {
+      "MIXED_PORTABLE_MATRIX_PRESERVED": 15,
+      "MIXED_PRESERVE_PORTABLE": 7,
+      "PORTABLE_COVERED_NATIVE": 4,
+      "RETIRE_OS_ONLY": 7,
+      "RETIRE_OS_TEST_HARNESS": 9
+    },
+    "original_OS_functions": 42,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\l7-gap-inventory\\portable-oracle-map.json",
+    "sha256": "677ccf64d5885b392bcd2d23f1ab13ef9eadd25ccdf2d39c1793a8641753ca32"
+  },
+  "pyproject_semantics_equal_after_only_two_marker_removal": true,
+  "removed_grant_AST_sha256": [
+    "37b65a0d0b85b766c8cbd7b3b394d92bad5b5a18f93b79b54683cb4fec9338a9",
+    "463ee5834bcc9b9a0aea9542ab5d7ab1504c9a1535ed6b680fad885f5c51378b"
+  ],
+  "retained_native_private9_case_helpers_AST_exact": [
+    "file_pair",
+    "_file_operation",
+    "test_native_file_public_paths_never_decrypt_the_private_entry",
+    "test_native_file_private_operations_decrypt_exactly_once_as_a_positive_control",
+    "_same_entry_opener"
+  ],
+  "scope_module_AST_equal_after_exact_two_grant_removal": true,
+  "status": "STATIC_LINEAGE_CLOSED_RUNTIME_UNVERIFIED",
+  "whole_flow_commands": 9,
+  "whole_flow_new_native_setup": "production_vault + production.create_context; actual master intake and same native Masker; every command code==0; old output/log/PEM/final cleanup assertions exact"
+}

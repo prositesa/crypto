@@ -1,0 +1,59 @@
+--- a/tests/unit/vault/test_vault_contract.py
++++ b/tests/unit/vault/test_vault_contract.py
+@@ -1,5 +1,4 @@
+-"""One contract for every Vault: the in-memory fake, the Windows vault on a fake backend, and the
+-Windows vault on the REAL Credential Manager (marker ``windows_credman``, random namespace)."""
++"""One unchanged portable Vault contract for the in-memory fake and native encrypted FileVault."""
+ 
+ import os
+ import secrets
+@@ -9,7 +8,7 @@
+ 
+ import pytest
+ 
+-from tests.unit.vault.support import FakeCredentialBackend, canary
++from tests.unit.vault.support import canary
+ from trader.admin.vault.errors import (
+     InvalidNameError,
+     SecretNotFoundError,
+@@ -23,35 +22,17 @@
+ from trader.admin.vault.vaultkey import VaultKey
+ from trader_domain.clock import ManualClock
+ 
+-windows_only = pytest.mark.skipif(os.name != "nt", reason="needs the Windows APIs")
+-
+-# A value of this size does not fit a credential blob (the limit is 960 bytes once base64 and
+-# UTF-16 are applied) and goes to the DPAPI file: the size of an RSA-2048 PKCS#8 private key.
++# Preserve the original RSA-sized contract value, independently of the retired blob limit.
+ RSA_SIZED_VALUE_BYTES = 1300
+ 
+ 
+-@pytest.fixture(
+-    params=[
+-        "memory",
+-        "linux_file",
+-        pytest.param("windows_fake_backend", marks=windows_only),
+-        pytest.param("windows_real", marks=[windows_only, pytest.mark.windows_credman]),
+-    ]
+-)
++@pytest.fixture(params=["memory", "linux_file"])
+ def vault(request: pytest.FixtureRequest, test_namespace: str, tmp_path: Path) -> Vault:
+-    """Each implementation of the interface, with a namespace of its own."""
++    """Each portable implementation, with a namespace of its own."""
+     if request.param == "memory":
+         return InMemoryVault(test_namespace)
+-    if request.param == "linux_file":
+-        return linux_case(tmp_path, test_namespace).vault
+-    if request.param == "windows_fake_backend":
+-        from trader.admin.vault.windows import WindowsVault  # noqa: PLC0415
+-
+-        return WindowsVault(
+-            test_namespace, overflow_dir=tmp_path / "overflow", backend=FakeCredentialBackend()
+-        )
+-    real: Vault = request.getfixturevalue("real_vault")
+-    return real
++    assert request.param == "linux_file"
++    return linux_case(tmp_path, test_namespace).vault
+ 
+ 
+ VALUES = [

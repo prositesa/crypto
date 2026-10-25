@@ -1,0 +1,10 @@
+--- a/tests/unit/boundary/test_scope_rule.py
++++ b/tests/unit/boundary/test_scope_rule.py
+@@ -919,7 +919,6 @@
+     paths = {grant.path for grant in PHASE_2_GRANTS if grant.rule == "SCOPE-CRED"}
+     assert paths == {
+         "src/trader/adapters/base/transport/signing.py",
+-        "src/trader/admin/vault/windows.py",
+         "src/trader/admin/vault/keypairs.py",
+         "src/trader/admin/vault/console.py",
+     }

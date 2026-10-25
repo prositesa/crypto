@@ -1,0 +1,24 @@
+{
+  "full_L7_gate_ARM_still_required": true,
+  "reused_unchanged": "old native private7+2, RSA native full storage/sign/delete, locked8, memory+file portable contract bodies, generic test_keypairs laws; no old1190/133/8/11 replays by author",
+  "selectors": [
+    "tests/unit/vault/test_private_half.py::test_these_operations_never_read_the_blob_of_the_private_key",
+    "tests/unit/vault/test_private_half.py::test_listing_reads_the_record_entries_and_nothing_else",
+    "tests/unit/vault/test_private_half.py::test_these_operations_do_read_the_blob_of_the_private_key",
+    "tests/unit/vault/test_private_half.py::test_generate_reads_back_only_the_private_key_it_has_just_written",
+    "tests/unit/vault/test_private_half.py::test_a_leftover_private_entry_without_a_record_refuses_generation_without_decrypting",
+    "tests/unit/vault/test_private_half.py::test_a_pair_without_its_private_half_takes_an_id_and_is_flagged_where_the_key_is_needed",
+    "tests/unit/vault/test_private_half.py::test_an_id_is_never_stored_for_a_label_that_has_no_record",
+    "tests/unit/vault/test_private_half.py::test_key_delete_of_a_record_less_leftover_still_cleans_it",
+    "tests/unit/ctl/test_real_wiring.py::test_the_key_check_never_decrypts_the_private_entry_on_the_native_file_vault",
+    "tests/unit/vault/test_no_secret_leak.py::test_the_whole_flow_on_the_native_file_vault_leaks_nothing",
+    "tests/unit/vault/test_private_half.py::test_a_record_only_leftover_blocks_generation_without_changing_the_native_vault",
+    "tests/unit/scaffold/test_no_windows.py",
+    "tests/architecture/test_process_boundaries.py::test_runtime_bans_match_dotted_children_without_confusing_near_prefixes",
+    "tests/unit/vault/test_static_rules.py::test_the_scan_sees_the_package",
+    "tests/unit/vault/test_static_rules.py::test_no_module_imports_the_retired_credential_manager_apis",
+    "tests/unit/vault/test_static_rules.py::test_linux_filevault_is_the_only_new_native_filesystem_writer",
+    "tests/unit/boundary/test_scope_rule.py::test_phase_2_credential_libraries_are_granted_in_the_vault_and_the_signer_only"
+  ],
+  "status": "PROPOSED_NOT_EXECUTED_ROOT_COORDINATES_AFTER_L6_ACCEPTANCE"
+}

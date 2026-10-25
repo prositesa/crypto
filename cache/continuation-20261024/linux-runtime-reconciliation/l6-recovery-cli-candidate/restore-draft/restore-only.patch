@@ -1,0 +1,136 @@
+--- a/src/trader/admin/vault/vault_commands.py
++++ b/src/trader/admin/vault/vault_commands.py
+@@ -134,6 +134,10 @@
+     vault = production.vault
+     if type(vault) is not FileVault:
+         raise VaultUnavailableError("native Linux vault composition required")
++    context.console.require_interactive("restoring a vault replaces its current encrypted data")
++    if context.console.read_visible("Type RESTORE to restore the selected backup: ") != "RESTORE":
++        context.err.line("not confirmed; vault was not restored")
++        return EXIT_FAILURE
+     result = vault.restore(BackupSelector(generation))
+     context.out.line(
+         f"vault restore complete: generation {result.generation}; committed={result.committed}"
+--- a/tests/unit/vault/test_vault_commands.py
++++ b/tests/unit/vault/test_vault_commands.py
+@@ -238,6 +238,9 @@
+     assert backup.read_bytes() == old_ciphertext
+     assert b"OLD-synthetic-secret-value" not in backup.read_bytes()
+     world.store(b"NEW-synthetic-secret-value")
++    world.context = production.create_context(
++        world.bundle, FakeConsole(visible=["RESTORE"]), world.out, world.err
++    )
+     assert world.run("restore", "2") == 0
+     assert world.fetch() == b"OLD-synthetic-secret-value"
+     assert "generation 4" in world.out.getvalue()
+@@ -300,6 +303,9 @@
+     else:
+         primary.symlink_to(backup)
+     before = backup.read_bytes()
++    world.context = production.create_context(
++        world.bundle, FakeConsole(visible=["RESTORE"]), world.out, world.err
++    )
+     assert world.run("restore", "1") == 1
+     assert backup.read_bytes() == before
+     assert "restore complete" not in world.out.getvalue()
+@@ -340,3 +346,100 @@
+     assert world.run("restore", bad) == 2
+     assert (world.directory / "vault.tv1").read_bytes() == before
+     assert bad not in world.out.getvalue() + world.err.getvalue()
++
++
++@pytest.mark.parametrize(
++    ("interactive", "answers"),
++    [
++        (False, ["RESTORE"]),
++        (True, []),
++        (True, ["restore"]),
++        (True, ["RESTORE "]),
++        (True, [" RESTORE"]),
++        (True, ["SYNTHETIC-UNCONFIRMED-ANSWER"]),
++    ],
++)
++def test_restore_requires_exact_visible_confirmation_before_any_native_operation(
++    world: World,
++    monkeypatch: pytest.MonkeyPatch,
++    interactive: bool,
++    answers: list[str],
++) -> None:
++    world.initialize()
++    world.store(b"synthetic-confirmation-original")
++    assert world.run("backup") == 0
++    world.store(b"synthetic-confirmation-current")
++    before = {
++        str(path.relative_to(world.directory)): path.read_bytes()
++        for path in world.directory.rglob("*")
++        if path.is_file()
++    }
++    calls = 0
++
++    def forbidden(self: FileVault, selector: owner.BackupSelector) -> Any:
++        nonlocal calls
++        calls += 1
++        raise AssertionError("restore reached its owner before exact confirmation")
++
++    monkeypatch.setattr(FileVault, "restore", forbidden)
++    console = FakeConsole(visible=list(answers), interactive=interactive)
++    world.context = production.create_context(world.bundle, console, world.out, world.err)
++    assert world.run("restore", "2") == 1
++    assert calls == 0
++    assert len(console.interactive_checks) == 1
++    assert console.prompts == (
++        [("visible", "Type RESTORE to restore the selected backup: ")] if interactive else []
++    )
++    after = {
++        str(path.relative_to(world.directory)): path.read_bytes()
++        for path in world.directory.rglob("*")
++        if path.is_file()
++    }
++    assert after == before
++    assert "restore complete" not in world.out.getvalue()
++    assert "SYNTHETIC-UNCONFIRMED-ANSWER" not in world.out.getvalue() + world.err.getvalue()
++
++
++def test_restore_prev_confirmation_precedes_actual_authenticated_recovery(world: World) -> None:
++    world.initialize()
++    world.store(b"synthetic-previous-recovery-value")
++    world.store(b"synthetic-current-recovery-value")
++    console = FakeConsole(visible=["RESTORE"])
++    world.context = production.create_context(world.bundle, console, world.out, world.err)
++    assert world.run("restore", "prev") == 0
++    assert world.fetch() == b"synthetic-previous-recovery-value"
++    assert len(console.interactive_checks) == 1
++    assert console.prompts == [("visible", "Type RESTORE to restore the selected backup: ")]
++    assert "vault restore complete:" in world.out.getvalue()
++    assert "committed=True" in world.out.getvalue()
++    assert "synthetic-" not in world.out.getvalue() + world.err.getvalue()
++
++
++@pytest.mark.parametrize("error_type", [VaultCommitUncertainError, VaultCommittedCleanupError])
++def test_restore_postpublication_error_is_unverified_and_never_retried(
++    world: World,
++    monkeypatch: pytest.MonkeyPatch,
++    error_type: type[VaultUnavailableError],
++) -> None:
++    world.initialize()
++    world.store(b"synthetic-before-restore")
++    assert world.run("backup") == 0
++    world.store(b"synthetic-after-backup")
++    actual = FileVault.restore
++    calls = 0
++
++    def published(self: FileVault, selector: owner.BackupSelector) -> Any:
++        nonlocal calls
++        calls += 1
++        actual(self, selector)
++        raise error_type
++
++    monkeypatch.setattr(FileVault, "restore", published)
++    console = FakeConsole(visible=["RESTORE"])
++    world.context = production.create_context(world.bundle, console, world.out, world.err)
++    assert world.run("restore", "2") == 1
++    assert calls == 1
++    assert world.fetch() == b"synthetic-before-restore"
++    assert str(error_type()) in world.err.getvalue()
++    assert "restore complete" not in world.out.getvalue()
++    assert "nothing was changed" not in world.err.getvalue()

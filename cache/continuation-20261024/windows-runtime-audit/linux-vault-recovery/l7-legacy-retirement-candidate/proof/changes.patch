@@ -1,0 +1,2245 @@
+--- a/src/trader/admin/vault/windows.py
++++ b/src/trader/admin/vault/windows.py
+@@ -1,374 +0,0 @@
+-"""``WindowsVault``: the Vault on the Windows Credential Manager, with a DPAPI overflow file.
+-
+-Owner document: SECURITY.md section 4 (secrets table: "Credential Manager generic credentials,
+-    ``CRED_PERSIST_LOCAL_MACHINE``, target names namespaced in ``sec.target.*``; a private key above
+-    the 2,560-byte blob limit goes to a DPAPI file with entropy; ``keyring`` unused"), SC-D03;
+-    research/runtime.md CRED-01 (blob limit, persistence), CRED-02 (any process of the same logon
+-    session reads by name), CRED-03 (DPAPI, entropy adds little), CRED-04 (``keyring`` unused:
+-    pywin32 is called directly).
+-Filled in: Phase 2 (AR-P-02, Vault).
+-
+-This is the ONLY module of the project that imports ``win32cred`` and ``win32crypt`` (the
+-import-linter contract AR-B-01-VAULT allows them in ``trader.admin`` and nowhere else).
+-
+-How a value is stored
+-    * A generic credential (``CRED_TYPE_GENERIC``) with ``CRED_PERSIST_LOCAL_MACHINE`` whose target
+-      is ``<namespace>/<name>`` and whose blob is the value in base64. pywin32's ``CredWrite``
+-      accepts the blob only as text, which Windows stores as UTF-16, so the stored blob is
+-      ``2 * len(base64)`` bytes and the limit of CRED-01 (2,560 bytes) allows a value of 960 bytes.
+-      An Ed25519 private key (PKCS#8 DER, 48 bytes) needs 128; an RSA-2048 key (about 1,220 bytes)
+-      does not fit and goes to the DPAPI overflow file when a directory for it is configured, and is
+-      refused (``SecretTooLargeError``) when none is.
+-    * The DPAPI overflow file holds ``CryptProtectData`` output with an entropy value that names the
+-      namespace and the entry. No plaintext is ever written to disk. Entropy adds little against
+-      code that runs as the same user (CRED-03); it keeps a file copied under another name from
+-      decrypting.
+-
+-What reads a value into memory. Every call that touches a credential's blob puts a copy of it in
+-this process that cannot be wiped, and three of them do so although the caller wants no value:
+-
+-    * ``fetch`` returns the value as a ``Secret`` (wipeable), but the base64 text that the backend
+-      returns (a ``str``) and the UTF-16 ``bytes`` it was decoded from are immutable copies;
+-    * ``exists`` calls ``CredRead``, which has no existence-only form: it returns the whole blob,
+-      so asking whether a private key exists puts its base64 text in the heap exactly as ``fetch``
+-      does, only without a ``Secret`` around it;
+-    * ``names`` calls ``CredEnumerate``, which returns the blob of every credential that matches the
+-      prefix together with its name. ``targets`` drops the blobs without decoding them, but the
+-      operating system call has already copied them into this process.
+-
+-A caller that promises "this command does not load the private key" must therefore not call
+-``exists`` or ``names`` on the private entry; ``KeyManager`` is written that way (see its module
+-docstring) and ``tests/unit/vault/test_private_half.py`` fails when a path claimed to leave the
+-private entry alone reads it through the backend.
+-
+-What this does not protect against (SECURITY.md SC-T01, CRED-02, CRED-06): code running as the same
+-Windows user reads these entries by name and may read this process's memory. The USER DEPARTURE of
+-2026-10-09 (GO LIVE at L1) accepts that.
+-"""
+-
+-import base64
+-import binascii
+-from pathlib import Path
+-from typing import Final, Protocol
+-
+-import pywintypes  # type: ignore[import-untyped]
+-import win32cred  # type: ignore[import-untyped]
+-import win32crypt  # type: ignore[import-untyped]
+-
+-from trader.admin.vault.errors import (
+-    SecretNotFoundError,
+-    SecretTooLargeError,
+-    VaultUnavailableError,
+-)
+-from trader.admin.vault.secret import Secret
+-from trader.admin.vault.vault import (
+-    DEFAULT_NAMESPACE,
+-    TARGET_SEPARATOR,
+-    printable_name,
+-    target_name,
+-    validate_entry_name,
+-    validate_namespace,
+-    validate_prefix,
+-)
+-
+-# CRED-01: CredentialBlob is at most 5 * 512 = 2560 bytes.
+-CRED_BLOB_LIMIT_BYTES: Final = 5 * 512
+-BYTES_PER_UTF16_CHAR: Final = 2
+-BLOB_TEXT_ENCODING: Final = "utf-16-le"
+-CREDENTIAL_USER_NAME: Final = "trader-desktop"
+-CREDENTIAL_COMMENT: Final = "trader-desktop vault entry (SECURITY.md section 4)"
+-# wincrypt.h CRYPTPROTECT_UI_FORBIDDEN. The prompt-struct flow is deprecated (CRED-03): never used.
+-CRYPTPROTECT_UI_FORBIDDEN: Final = 0x1
+-# winerror.h ERROR_NOT_FOUND ("Element not found"): what CredRead, CredDelete and CredEnumerate
+-# answer when there is nothing to return. A constant here, not "import winerror": that module is
+-# not provided by a distribution the process-boundary scan can map.
+-ERROR_NOT_FOUND: Final = 1168
+-DPAPI_ENTROPY_PREFIX: Final = b"trader-desktop/vault/v1/"
+-OVERFLOW_FILE_PREFIX: Final = "vault~"
+-OVERFLOW_FILE_SUFFIX: Final = ".dpapi"
+-OVERFLOW_PART_SEPARATOR: Final = "~"
+-
+-
+-def _failure(operation: str, error: object) -> VaultUnavailableError:
+-    """A refusal that names the Windows call and error number, and nothing else."""
+-    code = getattr(error, "winerror", None)
+-    shown = code if isinstance(code, int) else "unknown"
+-    return VaultUnavailableError(f"{operation} failed with Windows error {shown}")
+-
+-
+-def _is_not_found(error: object) -> bool:
+-    return getattr(error, "winerror", None) == ERROR_NOT_FOUND
+-
+-
+-class CredentialBackend(Protocol):
+-    """What ``WindowsVault`` needs from the Credential Manager. One real and one fake exist."""
+-
+-    def write(self, target: str, text: str) -> None:
+-        """Create or replace the generic credential ``target`` with ``text`` as its blob."""
+-
+-    def read(self, target: str) -> str | None:
+-        """The blob of ``target`` as text, or None when there is no such credential."""
+-
+-    def delete(self, target: str) -> bool:
+-        """Delete ``target``; True if it existed."""
+-
+-    def targets(self, prefix: str) -> tuple[str, ...]:
+-        """The targets that start with ``prefix``."""
+-
+-
+-class Win32CredentialBackend:
+-    """The real Credential Manager, through ``win32cred``."""
+-
+-    def write(self, target: str, text: str) -> None:
+-        """``CredWrite`` a generic, machine-persistent credential."""
+-        credential = {
+-            "Type": win32cred.CRED_TYPE_GENERIC,
+-            "TargetName": target,
+-            "UserName": CREDENTIAL_USER_NAME,
+-            "Comment": CREDENTIAL_COMMENT,
+-            "CredentialBlob": text,
+-            "Persist": win32cred.CRED_PERSIST_LOCAL_MACHINE,
+-        }
+-        try:
+-            win32cred.CredWrite(credential, 0)
+-        except pywintypes.error as error:
+-            raise _failure("CredWrite", error) from None
+-
+-    def read(self, target: str) -> str | None:
+-        """``CredRead``; None when Windows reports ERROR_NOT_FOUND."""
+-        try:
+-            credential = win32cred.CredRead(target, win32cred.CRED_TYPE_GENERIC, 0)
+-        except pywintypes.error as error:
+-            if _is_not_found(error):
+-                return None
+-            raise _failure("CredRead", error) from None
+-        try:
+-            return bytes(credential["CredentialBlob"]).decode(BLOB_TEXT_ENCODING)
+-        except UnicodeDecodeError:
+-            raise VaultUnavailableError("a stored credential is not valid text") from None
+-
+-    def delete(self, target: str) -> bool:
+-        """``CredDelete``; False when Windows reports ERROR_NOT_FOUND."""
+-        try:
+-            win32cred.CredDelete(target, win32cred.CRED_TYPE_GENERIC, 0)
+-        except pywintypes.error as error:
+-            if _is_not_found(error):
+-                return False
+-            raise _failure("CredDelete", error) from None
+-        return True
+-
+-    def targets(self, prefix: str) -> tuple[str, ...]:
+-        """``CredEnumerate`` with a prefix filter.
+-
+-        Windows returns the blobs together with the names. They are dropped here without being
+-        decoded, but they have already been copied into this process by the call (module docstring).
+-        """
+-        try:
+-            credentials = win32cred.CredEnumerate(f"{prefix}*", 0)
+-        except pywintypes.error as error:
+-            if _is_not_found(error):
+-                return ()
+-            raise _failure("CredEnumerate", error) from None
+-        found = [
+-            str(credential["TargetName"])
+-            for credential in credentials
+-            if credential["Type"] == win32cred.CRED_TYPE_GENERIC
+-        ]
+-        return tuple(found)
+-
+-
+-class DpapiFileStore:
+-    """Files that hold ``CryptProtectData`` output: the overflow for values above the blob limit."""
+-
+-    def __init__(self, directory: Path, namespace: str) -> None:
+-        """Use ``directory`` (created on first write) for the entries of ``namespace``."""
+-        self._directory = directory
+-        self._namespace = validate_namespace(namespace)
+-
+-    def _path(self, name: str) -> Path:
+-        stem = f"{OVERFLOW_FILE_PREFIX}{self._namespace}{OVERFLOW_PART_SEPARATOR}{name}"
+-        return self._directory / f"{stem}{OVERFLOW_FILE_SUFFIX}"
+-
+-    def _entropy(self, name: str) -> bytes:
+-        return DPAPI_ENTROPY_PREFIX + target_name(self._namespace, name).encode("utf-8")
+-
+-    def write(self, name: str, value: bytes) -> None:
+-        """Encrypt ``value`` for the current Windows user and write it atomically."""
+-        validate_entry_name(name)
+-        description = target_name(self._namespace, name)
+-        try:
+-            blob = win32crypt.CryptProtectData(
+-                value, description, self._entropy(name), None, None, CRYPTPROTECT_UI_FORBIDDEN
+-            )
+-        except pywintypes.error as error:
+-            raise _failure("CryptProtectData", error) from None
+-        path = self._path(name)
+-        temporary = path.with_name(path.name + ".tmp")
+-        try:
+-            self._directory.mkdir(parents=True, exist_ok=True)
+-            temporary.write_bytes(bytes(blob))
+-            temporary.replace(path)
+-        except OSError:
+-            raise VaultUnavailableError("the DPAPI overflow file could not be written") from None
+-
+-    def read(self, name: str) -> bytes | None:
+-        """Decrypt and return the value, or None when there is no file for ``name``."""
+-        validate_entry_name(name)
+-        path = self._path(name)
+-        try:
+-            blob = path.read_bytes()
+-        except FileNotFoundError:
+-            return None
+-        except OSError:
+-            raise VaultUnavailableError("the DPAPI overflow file could not be read") from None
+-        try:
+-            _description, value = win32crypt.CryptUnprotectData(
+-                blob, self._entropy(name), None, None, CRYPTPROTECT_UI_FORBIDDEN
+-            )
+-        except pywintypes.error as error:
+-            raise _failure("CryptUnprotectData", error) from None
+-        return bytes(value)
+-
+-    def delete(self, name: str) -> bool:
+-        """Remove the file; True if it existed."""
+-        validate_entry_name(name)
+-        try:
+-            self._path(name).unlink()
+-        except FileNotFoundError:
+-            return False
+-        except OSError:
+-            raise VaultUnavailableError("the DPAPI overflow file could not be removed") from None
+-        return True
+-
+-    def names(self) -> tuple[str, ...]:
+-        """The entry names that have a file in the directory, for this namespace."""
+-        stem = f"{OVERFLOW_FILE_PREFIX}{self._namespace}{OVERFLOW_PART_SEPARATOR}"
+-        try:
+-            files = sorted(self._directory.glob(f"{stem}*{OVERFLOW_FILE_SUFFIX}"))
+-        except OSError:
+-            raise VaultUnavailableError(
+-                "the DPAPI overflow directory could not be listed"
+-            ) from None
+-        found: list[str] = []
+-        for file in files:
+-            name = file.name.removeprefix(stem).removesuffix(OVERFLOW_FILE_SUFFIX)
+-            try:
+-                found.append(validate_entry_name(name))
+-            except ValueError:
+-                continue
+-        return tuple(found)
+-
+-
+-class WindowsVault:
+-    """A ``Vault`` on the Credential Manager of the current Windows user."""
+-
+-    def __init__(
+-        self,
+-        namespace: str = DEFAULT_NAMESPACE,
+-        *,
+-        overflow_dir: Path | None = None,
+-        backend: CredentialBackend | None = None,
+-    ) -> None:
+-        """Create a vault under ``namespace``.
+-
+-        Args:
+-            namespace: first element of every target; tests pass a random one.
+-            overflow_dir: directory for DPAPI files that hold values above the blob limit; None
+-                means such a value is refused.
+-            backend: the Credential Manager access; None selects the real one.
+-        """
+-        self._namespace = validate_namespace(namespace)
+-        self._backend: CredentialBackend = (
+-            backend if backend is not None else Win32CredentialBackend()
+-        )
+-        self._overflow = (
+-            DpapiFileStore(overflow_dir, self._namespace) if overflow_dir is not None else None
+-        )
+-
+-    @property
+-    def namespace(self) -> str:
+-        """The namespace of this vault."""
+-        return self._namespace
+-
+-    def target_name(self, name: str) -> str:
+-        """The unique, namespaced Credential Manager target of an entry."""
+-        return target_name(self._namespace, name)
+-
+-    def store(self, name: str, secret: Secret) -> None:
+-        """Store ``secret`` under ``name`` (a credential, or a DPAPI file when it is too large)."""
+-        target = self.target_name(name)
+-        with secret.view() as window:
+-            text = base64.b64encode(window).decode("ascii")
+-            if len(text) * BYTES_PER_UTF16_CHAR <= CRED_BLOB_LIMIT_BYTES:
+-                self._backend.write(target, text)
+-                if self._overflow is not None:
+-                    self._overflow.delete(name)
+-                return
+-            if self._overflow is None:
+-                raise SecretTooLargeError(
+-                    "the value does not fit a Credential Manager blob and no DPAPI overflow "
+-                    "directory is configured"
+-                )
+-            self._overflow.write(name, bytes(window))
+-        self._backend.delete(target)
+-
+-    def fetch(self, name: str) -> Secret:
+-        """Return the stored value as a new ``Secret``."""
+-        target = self.target_name(name)
+-        text = self._backend.read(target)
+-        if text is not None:
+-            try:
+-                return Secret(base64.b64decode(text, validate=True))
+-            except binascii.Error:
+-                raise VaultUnavailableError("a stored entry is not in the vault format") from None
+-        if self._overflow is not None:
+-            value = self._overflow.read(name)
+-            if value is not None:
+-                return Secret(value)
+-        raise SecretNotFoundError(f"no entry named {printable_name(name)}")
+-
+-    def exists(self, name: str) -> bool:
+-        """True when a credential or an overflow file exists for ``name``.
+-
+-        This READS the credential: ``CredRead`` has no existence-only form, so the blob (for a
+-        private key, its base64 text) is loaded into an ordinary ``str`` that cannot be wiped and
+-        stays in the heap until the allocator reuses it. Do not call it for an entry whose value a
+-        command promises not to load; ask for a public record instead (``KeyManager`` does).
+-        """
+-        target = self.target_name(name)
+-        if self._backend.read(target) is not None:
+-            return True
+-        return self._overflow is not None and name in self._overflow.names()
+-
+-    def delete(self, name: str) -> bool:
+-        """Remove the credential and any overflow file of ``name``; True if either existed."""
+-        target = self.target_name(name)
+-        removed = self._backend.delete(target)
+-        if self._overflow is not None:
+-            removed = self._overflow.delete(name) or removed
+-        return removed
+-
+-    def names(self, prefix: str = "") -> tuple[str, ...]:
+-        """The entry names of this namespace that start with ``prefix``, sorted.
+-
+-        Entries of the namespace whose name is outside ``ENTRY_NAME_PATTERN`` are not listed.
+-        """
+-        head = f"{self._namespace}{TARGET_SEPARATOR}"
+-        found: set[str] = set()
+-        for target in self._backend.targets(f"{head}{validate_prefix(prefix)}"):
+-            if not target.startswith(head):
+-                continue
+-            try:
+-                found.add(validate_entry_name(target.removeprefix(head)))
+-            except ValueError:
+-                continue
+-        if self._overflow is not None:
+-            found.update(self._overflow.names())
+-        return tuple(sorted(name for name in found if name.startswith(prefix)))
+-
+-    def __repr__(self) -> str:
+-        """The namespace and whether the overflow is configured; never a value."""
+-        return (
+-            f"WindowsVault(namespace={self._namespace!r}, "
+-            f"overflow={'on' if self._overflow is not None else 'off'})"
+-        )
+--- a/tests/unit/vault/test_windows_vault.py
++++ b/tests/unit/vault/test_windows_vault.py
+@@ -1,285 +0,0 @@
+-"""``WindowsVault`` logic on a fake Credential Manager: routing, the blob limit, DPAPI overflow,
+-error mapping. Nothing here touches the real Credential Manager; the DPAPI file tests use a
+-temporary directory and the current Windows user's DPAPI."""
+-
+-import base64
+-import os
+-import secrets
+-from pathlib import Path
+-from typing import TYPE_CHECKING
+-
+-import pytest
+-
+-from tests.unit.vault.support import FakeCredentialBackend, canary
+-from trader.admin.vault.errors import (
+-    SecretNotFoundError,
+-    SecretTooLargeError,
+-    VaultUnavailableError,
+-)
+-from trader.admin.vault.secret import Secret
+-
+-if TYPE_CHECKING:
+-    from collections.abc import Callable
+-
+-    from trader.admin.vault.windows import WindowsVault
+-
+-pytestmark = pytest.mark.skipif(os.name != "nt", reason="needs the Windows APIs")
+-
+-# CRED-01: 5 * 512 bytes of blob, stored as UTF-16 text of the base64 form of the value.
+-LARGEST_VALUE_IN_A_BLOB = 960
+-ONE_BYTE_TOO_MANY = LARGEST_VALUE_IN_A_BLOB + 1
+-
+-
+-def test_the_blob_limit_is_the_one_of_the_research_note() -> None:
+-    from trader.admin.vault.windows import CRED_BLOB_LIMIT_BYTES  # noqa: PLC0415
+-
+-    assert CRED_BLOB_LIMIT_BYTES == 2560  # runtime.md CRED-01: 5 * 512 bytes
+-
+-
+-@pytest.fixture
+-def backend() -> FakeCredentialBackend:
+-    """A fake Credential Manager."""
+-    return FakeCredentialBackend()
+-
+-
+-@pytest.fixture
+-def overflow_dir(tmp_path: Path) -> Path:
+-    """Where DPAPI files go."""
+-    return tmp_path / "overflow"
+-
+-
+-def make_vault(
+-    namespace: str, backend: FakeCredentialBackend, overflow_dir: Path | None
+-) -> "WindowsVault":
+-    from trader.admin.vault.windows import WindowsVault  # noqa: PLC0415
+-
+-    return WindowsVault(namespace, backend=backend, overflow_dir=overflow_dir)
+-
+-
+-def test_the_target_is_namespace_slash_name_and_the_blob_is_base64_text(
+-    test_namespace: str, backend: FakeCredentialBackend
+-) -> None:
+-    vault = make_vault(test_namespace, backend, None)
+-    value = secrets.token_bytes(48)
+-    vault.store("binance_read", Secret(value))
+-    assert list(backend.blobs) == [f"{test_namespace}/binance_read"]
+-    blob = backend.blobs[f"{test_namespace}/binance_read"]
+-    assert base64.b64decode(blob, validate=True) == value
+-    assert value.hex() not in blob
+-    assert value not in blob.encode("latin-1", errors="ignore")
+-
+-
+-def test_the_largest_value_that_fits_a_blob_goes_to_the_credential_manager(
+-    test_namespace: str, backend: FakeCredentialBackend, overflow_dir: Path
+-) -> None:
+-    vault = make_vault(test_namespace, backend, overflow_dir)
+-    vault.store("big_but_fits", Secret(secrets.token_bytes(LARGEST_VALUE_IN_A_BLOB)))
+-    blob = backend.blobs[f"{test_namespace}/big_but_fits"]
+-    assert len(blob) * 2 == 2560  # exactly the limit of CRED-01, in UTF-16 bytes
+-    assert not overflow_dir.exists()
+-
+-
+-def test_one_byte_more_goes_to_the_dpapi_file_and_never_in_plaintext(
+-    test_namespace: str, backend: FakeCredentialBackend, overflow_dir: Path
+-) -> None:
+-    vault = make_vault(test_namespace, backend, overflow_dir)
+-    value = secrets.token_bytes(ONE_BYTE_TOO_MANY)
+-    vault.store("too_big", Secret(value))
+-    assert backend.blobs == {}
+-    files = sorted(overflow_dir.iterdir())
+-    assert [file.suffix for file in files] == [".dpapi"]
+-    assert value[:16] not in files[0].read_bytes()
+-    assert base64.b64encode(value)[:16] not in files[0].read_bytes()
+-    with vault.fetch("too_big") as fetched:
+-        assert fetched.reveal() == value
+-
+-
+-def test_a_value_that_does_not_fit_is_refused_when_no_overflow_directory_is_set(
+-    test_namespace: str, backend: FakeCredentialBackend
+-) -> None:
+-    vault = make_vault(test_namespace, backend, None)
+-    with pytest.raises(SecretTooLargeError):
+-        vault.store("too_big", Secret(secrets.token_bytes(ONE_BYTE_TOO_MANY)))
+-    assert backend.blobs == {}
+-
+-
+-def test_moving_between_blob_and_file_removes_the_other_copy(
+-    test_namespace: str, backend: FakeCredentialBackend, overflow_dir: Path
+-) -> None:
+-    vault = make_vault(test_namespace, backend, overflow_dir)
+-    vault.store("moving", Secret(b"small-value"))
+-    assert len(backend.blobs) == 1
+-    vault.store("moving", Secret(secrets.token_bytes(ONE_BYTE_TOO_MANY)))
+-    assert backend.blobs == {}
+-    assert len(list(overflow_dir.iterdir())) == 1
+-    vault.store("moving", Secret(b"small-value-again"))
+-    assert len(backend.blobs) == 1
+-    assert list(overflow_dir.iterdir()) == []
+-    assert vault.names() == ("moving",)
+-
+-
+-def test_delete_removes_the_blob_and_the_file(
+-    test_namespace: str, backend: FakeCredentialBackend, overflow_dir: Path
+-) -> None:
+-    vault = make_vault(test_namespace, backend, overflow_dir)
+-    vault.store("small_one", Secret(b"small-value"))
+-    vault.store("large_one", Secret(secrets.token_bytes(ONE_BYTE_TOO_MANY)))
+-    assert vault.names() == ("large_one", "small_one")
+-    assert vault.delete("large_one") is True
+-    assert vault.delete("small_one") is True
+-    assert vault.names() == ()
+-    assert backend.blobs == {}
+-    assert list(overflow_dir.iterdir()) == []
+-
+-
+-def test_exists_sees_a_file_only_entry(
+-    test_namespace: str, backend: FakeCredentialBackend, overflow_dir: Path
+-) -> None:
+-    vault = make_vault(test_namespace, backend, overflow_dir)
+-    vault.store("large_one", Secret(secrets.token_bytes(ONE_BYTE_TOO_MANY)))
+-    assert vault.exists("large_one") is True
+-    assert vault.exists("other_one") is False
+-
+-
+-def test_the_prefix_is_part_of_the_enumeration_filter(
+-    test_namespace: str, backend: FakeCredentialBackend
+-) -> None:
+-    """Listing the key pairs asks Windows for ``<namespace>/key_*`` only, not for everything."""
+-    vault = make_vault(test_namespace, backend, None)
+-    vault.store("key_one_private", Secret(b"a-value-here"))
+-    vault.store("fred_api_key", Secret(b"a-value-here"))
+-    assert vault.names("key_") == ("key_one_private",)
+-    assert backend.enumerations == [f"{test_namespace}/key_"]
+-    vault.names()
+-    assert backend.enumerations[-1] == f"{test_namespace}/"
+-
+-
+-def test_names_ignore_foreign_and_malformed_targets(
+-    test_namespace: str, backend: FakeCredentialBackend
+-) -> None:
+-    vault = make_vault(test_namespace, backend, None)
+-    vault.store("mine_one", Secret(b"a-value-here"))
+-    backend.blobs[f"{test_namespace}/Not A Valid Name"] = "x"
+-    backend.blobs[f"{test_namespace}-other/mine_two"] = "x"
+-    backend.blobs["somebody_else/mine_three"] = "x"
+-    assert vault.names() == ("mine_one",)
+-
+-
+-def test_namespaces_do_not_share_entries(
+-    test_namespace: str, backend: FakeCredentialBackend
+-) -> None:
+-    first = make_vault(test_namespace, backend, None)
+-    second = make_vault(f"{test_namespace}x", backend, None)
+-    first.store("same_name", Secret(b"value-of-first"))
+-    second.store("same_name", Secret(b"value-of-second"))
+-    assert first.names() == second.names() == ("same_name",)
+-    with first.fetch("same_name") as one, second.fetch("same_name") as two:
+-        assert one.reveal() == b"value-of-first"
+-        assert two.reveal() == b"value-of-second"
+-    first.delete("same_name")
+-    assert second.exists("same_name") is True
+-
+-
+-@pytest.mark.parametrize("operation", ["write", "read", "delete", "targets"])
+-def test_a_backend_failure_is_a_vault_error_without_a_value(
+-    test_namespace: str, backend: FakeCredentialBackend, operation: str
+-) -> None:
+-    vault = make_vault(test_namespace, backend, None)
+-    value = canary()
+-    vault.store("some_entry", Secret.from_text(value))
+-    backend.fail_on = {operation}
+-    calls: dict[str, Callable[[], object]] = {
+-        "write": lambda: vault.store("some_entry", Secret.from_text(value)),
+-        "read": lambda: vault.fetch("some_entry"),
+-        "delete": lambda: vault.delete("some_entry"),
+-        "targets": vault.names,
+-    }
+-    with pytest.raises(VaultUnavailableError) as caught:
+-        calls[operation]()
+-    assert value not in str(caught.value)
+-
+-
+-def test_a_stored_entry_that_is_not_base64_is_reported_not_trusted(
+-    test_namespace: str, backend: FakeCredentialBackend
+-) -> None:
+-    vault = make_vault(test_namespace, backend, None)
+-    backend.blobs[f"{test_namespace}/foreign_one"] = "this is not base64 !!"
+-    with pytest.raises(VaultUnavailableError, match="not in the vault format"):
+-        vault.fetch("foreign_one")
+-
+-
+-def test_an_empty_stored_entry_is_refused_not_returned_as_a_secret(
+-    test_namespace: str, backend: FakeCredentialBackend
+-) -> None:
+-    vault = make_vault(test_namespace, backend, None)
+-    backend.blobs[f"{test_namespace}/empty_one"] = ""
+-    with pytest.raises(ValueError, match="empty"):
+-        vault.fetch("empty_one")
+-
+-
+-def test_a_dpapi_file_copied_under_another_name_does_not_decrypt(
+-    test_namespace: str, backend: FakeCredentialBackend, overflow_dir: Path
+-) -> None:
+-    vault = make_vault(test_namespace, backend, overflow_dir)
+-    vault.store("first_big", Secret(secrets.token_bytes(ONE_BYTE_TOO_MANY)))
+-    (source,) = overflow_dir.iterdir()
+-    target = overflow_dir / source.name.replace("first_big", "second_big")
+-    target.write_bytes(source.read_bytes())
+-    assert vault.exists("second_big") is True
+-    with pytest.raises(VaultUnavailableError, match="CryptUnprotectData failed"):
+-        vault.fetch("second_big")
+-
+-
+-def test_a_dpapi_file_copied_into_another_namespace_does_not_decrypt(
+-    test_namespace: str, backend: FakeCredentialBackend, overflow_dir: Path
+-) -> None:
+-    first = make_vault(test_namespace, backend, overflow_dir)
+-    first.store("shared_big", Secret(secrets.token_bytes(ONE_BYTE_TOO_MANY)))
+-    (source,) = overflow_dir.iterdir()
+-    other_namespace = f"{test_namespace}-other"
+-    renamed = overflow_dir / source.name.replace(test_namespace, other_namespace)
+-    renamed.write_bytes(source.read_bytes())
+-    second = make_vault(other_namespace, backend, overflow_dir)
+-    with pytest.raises(VaultUnavailableError, match="CryptUnprotectData failed"):
+-        second.fetch("shared_big")
+-
+-
+-def test_a_damaged_dpapi_file_is_a_vault_error(
+-    test_namespace: str, backend: FakeCredentialBackend, overflow_dir: Path
+-) -> None:
+-    vault = make_vault(test_namespace, backend, overflow_dir)
+-    vault.store("damaged_big", Secret(secrets.token_bytes(ONE_BYTE_TOO_MANY)))
+-    (file,) = overflow_dir.iterdir()
+-    data = bytearray(file.read_bytes())
+-    data[len(data) // 2] ^= 0xFF
+-    file.write_bytes(bytes(data))
+-    with pytest.raises(VaultUnavailableError):
+-        vault.fetch("damaged_big")
+-
+-
+-def test_an_unwritable_overflow_directory_is_a_vault_error(
+-    test_namespace: str, backend: FakeCredentialBackend, tmp_path: Path
+-) -> None:
+-    blocker = tmp_path / "a_file_not_a_directory"
+-    blocker.write_bytes(b"x")
+-    vault = make_vault(test_namespace, backend, blocker / "overflow")
+-    with pytest.raises(VaultUnavailableError, match="could not be written"):
+-        vault.store("too_big", Secret(secrets.token_bytes(ONE_BYTE_TOO_MANY)))
+-    assert backend.blobs == {}
+-
+-
+-def test_a_missing_entry_is_not_found_in_both_places(
+-    test_namespace: str, backend: FakeCredentialBackend, overflow_dir: Path
+-) -> None:
+-    vault = make_vault(test_namespace, backend, overflow_dir)
+-    with pytest.raises(SecretNotFoundError):
+-        vault.fetch("nothing_here")
+-
+-
+-def test_the_repr_names_the_namespace_and_the_overflow_state_only(
+-    test_namespace: str, backend: FakeCredentialBackend, overflow_dir: Path
+-) -> None:
+-    vault = make_vault(test_namespace, backend, overflow_dir)
+-    vault.store("some_entry", Secret.from_text(canary()))
+-    assert repr(vault) == f"WindowsVault(namespace='{test_namespace}', overflow=on)"
+-    assert repr(make_vault(test_namespace, backend, None)).endswith("overflow=off)")
+--- a/tests/unit/vault/test_windows_real.py
++++ b/tests/unit/vault/test_windows_real.py
+@@ -1,211 +0,0 @@
+-"""The Windows vault on the REAL Credential Manager (marker ``windows_credman``).
+-
+-Every test uses the ``real_vault`` fixture: a random ``trader-test-<hex>`` namespace, removed in a
+-``finally`` and checked empty afterwards. A test that leaks an entry therefore fails (as a teardown
+-error) instead of leaving debris in the user's Credential Manager.
+-"""
+-
+-import base64
+-import secrets
+-import sys
+-from pathlib import Path
+-
+-import pytest
+-
+-from tests.unit.vault.support import canary, credman_unavailable
+-
+-# Off Windows this module is skipped, or FAILS when the run requires the real store
+-# (RUN_REQUIRE_CREDMAN=1). On Windows pywin32 is a locked dependency of the core group: the plain
+-# imports below must fail loudly if it is missing, never turn the 52 real-store tests into skips.
+-if sys.platform != "win32":
+-    credman_unavailable("the Windows Credential Manager exists on Windows only")
+-
+-import pywintypes  # type: ignore[import-untyped]
+-import win32cred  # type: ignore[import-untyped]
+-import winerror  # type: ignore[import-untyped]
+-
+-from trader.admin.vault import windows
+-from trader.admin.vault.errors import SecretNotFoundError, VaultUnavailableError
+-from trader.admin.vault.secret import Secret
+-from trader.admin.vault.windows import (
+-    CRED_BLOB_LIMIT_BYTES,
+-    Win32CredentialBackend,
+-    WindowsVault,
+-)
+-
+-pytestmark = pytest.mark.windows_credman
+-
+-
+-def test_the_named_constant_is_the_windows_error_number() -> None:
+-    assert windows.ERROR_NOT_FOUND == winerror.ERROR_NOT_FOUND == 1168
+-
+-
+-def raw_credential(target: str) -> dict[str, object]:
+-    """Read a credential straight from Windows, bypassing the code under test."""
+-    credential: dict[str, object] = win32cred.CredRead(target, win32cred.CRED_TYPE_GENERIC, 0)
+-    return credential
+-
+-
+-def test_the_credential_is_generic_machine_persistent_and_namespaced(
+-    real_vault: WindowsVault, test_namespace: str
+-) -> None:
+-    value = secrets.token_bytes(48)
+-    real_vault.store("binance_read", Secret(value))
+-    credential = raw_credential(f"{test_namespace}/binance_read")
+-    assert credential["Type"] == win32cred.CRED_TYPE_GENERIC
+-    assert credential["Persist"] == win32cred.CRED_PERSIST_LOCAL_MACHINE  # CRED-01
+-    assert credential["TargetName"] == f"{test_namespace}/binance_read"
+-    assert credential["UserName"] == "trader-desktop"
+-    assert "SECURITY.md" in str(credential["Comment"])
+-
+-
+-def test_the_stored_blob_is_the_value_in_base64_never_the_raw_value(
+-    real_vault: WindowsVault, test_namespace: str
+-) -> None:
+-    value = secrets.token_bytes(48)
+-    real_vault.store("binance_read", Secret(value))
+-    blob = bytes(raw_credential(f"{test_namespace}/binance_read")["CredentialBlob"])  # type: ignore[call-overload]
+-    assert base64.b64decode(blob.decode("utf-16-le"), validate=True) == value
+-    assert value not in blob
+-
+-
+-def test_the_blob_limit_of_the_code_is_the_limit_of_windows(test_namespace: str) -> None:
+-    """960 raw bytes is the largest value the code sends to Windows; Windows takes exactly that."""
+-    backend = Win32CredentialBackend()
+-    target = f"{test_namespace}/limit_probe"
+-    chars_at_limit = CRED_BLOB_LIMIT_BYTES // windows.BYTES_PER_UTF16_CHAR
+-    try:
+-        backend.write(target, "A" * chars_at_limit)
+-        assert backend.read(target) == "A" * chars_at_limit
+-        with pytest.raises(VaultUnavailableError, match="CredWrite failed with Windows error"):
+-            backend.write(f"{target}_over", "A" * (chars_at_limit + 1))
+-    finally:
+-        for stale in backend.targets(f"{test_namespace}/"):
+-            backend.delete(stale)
+-    assert backend.targets(f"{test_namespace}/") == ()
+-
+-
+-def test_names_see_only_the_own_namespace(real_vault: WindowsVault, test_namespace: str) -> None:
+-    other = WindowsVault(f"{test_namespace}-b")
+-    try:
+-        real_vault.store("own_entry", Secret(b"own-value-here"))
+-        other.store("other_entry", Secret(b"other-value-here"))
+-        assert real_vault.names() == ("own_entry",)
+-        assert other.names() == ("other_entry",)
+-        assert real_vault.exists("other_entry") is False
+-    finally:
+-        for name in other.names():
+-            other.delete(name)
+-    assert other.names() == ()
+-
+-
+-def test_a_fresh_namespace_lists_nothing_whatever_else_the_user_stored(
+-    real_vault: WindowsVault,
+-) -> None:
+-    assert real_vault.names() == ()
+-    assert real_vault.names("key_") == ()
+-
+-
+-def test_a_missing_credential_is_none_not_an_error(real_vault: WindowsVault) -> None:
+-    backend = Win32CredentialBackend()
+-    assert backend.read(f"{real_vault.namespace}/never_written") is None
+-    assert backend.delete(f"{real_vault.namespace}/never_written") is False
+-    assert backend.targets(f"{real_vault.namespace}/") == ()
+-
+-
+-def test_the_overflow_file_round_trips_on_the_real_dpapi(
+-    real_vault: WindowsVault, tmp_path: Path
+-) -> None:
+-    value = secrets.token_bytes(1300)
+-    real_vault.store("rsa_sized", Secret(value))
+-    files = list((tmp_path / "overflow").iterdir())
+-    assert len(files) == 1
+-    assert value[:16] not in files[0].read_bytes()
+-    with real_vault.fetch("rsa_sized") as fetched:
+-        assert fetched.reveal() == value
+-    assert real_vault.delete("rsa_sized") is True
+-    assert list((tmp_path / "overflow").iterdir()) == []
+-
+-
+-def test_replacing_does_not_leave_a_second_credential(
+-    real_vault: WindowsVault, test_namespace: str
+-) -> None:
+-    real_vault.store("same_entry", Secret(b"first-value-here"))
+-    real_vault.store("same_entry", Secret(b"second-value-here"))
+-    assert Win32CredentialBackend().targets(f"{test_namespace}/") == (
+-        f"{test_namespace}/same_entry",
+-    )
+-
+-
+-def test_fetching_a_credential_not_written_by_the_vault_is_refused_not_misread(
+-    real_vault: WindowsVault, test_namespace: str
+-) -> None:
+-    """A foreign credential in our namespace is not in the base64 format: refused, not returned."""
+-    Win32CredentialBackend().write(f"{test_namespace}/foreign_one", "not base64 at all!")
+-    with pytest.raises(VaultUnavailableError, match="not in the vault format"):
+-        real_vault.fetch("foreign_one")
+-
+-
+-def test_deleting_everything_leaves_nothing_behind(
+-    real_vault: WindowsVault, test_namespace: str
+-) -> None:
+-    for index in range(5):
+-        real_vault.store(f"entry_{index}", Secret(canary().encode()))
+-    assert len(real_vault.names()) == 5
+-    for name in real_vault.names():
+-        assert real_vault.delete(name) is True
+-    assert Win32CredentialBackend().targets(f"{test_namespace}/") == ()
+-    with pytest.raises(SecretNotFoundError):
+-        real_vault.fetch("entry_0")
+-
+-
+-# --- the mapping of Windows errors (no real failure needed: pywin32 is patched) --------------
+-
+-
+-def windows_error(code: int, function: str) -> pywintypes.error:
+-    """The exception pywin32 raises, with Windows' own message text."""
+-    return pywintypes.error(code, function, "text from Windows")
+-
+-
+-@pytest.mark.parametrize(
+-    ("function", "call"),
+-    [
+-        ("CredRead", lambda backend: backend.read("trader-test-x/some_entry")),
+-        ("CredWrite", lambda backend: backend.write("trader-test-x/some_entry", "abc")),
+-        ("CredDelete", lambda backend: backend.delete("trader-test-x/some_entry")),
+-        ("CredEnumerate", lambda backend: backend.targets("trader-test-x/")),
+-    ],
+-)
+-def test_access_denied_is_reported_with_the_call_and_the_number_only(
+-    monkeypatch: pytest.MonkeyPatch, function: str, call: object
+-) -> None:
+-    secret_in_message = canary()
+-
+-    def refuse(*_args: object, **_kwargs: object) -> object:
+-        raise pywintypes.error(5, function, f"Access is denied. {secret_in_message}")
+-
+-    monkeypatch.setattr(win32cred, function, refuse)
+-    with pytest.raises(VaultUnavailableError) as caught:
+-        call(Win32CredentialBackend())  # type: ignore[operator]
+-    assert str(caught.value) == f"{function} failed with Windows error 5"
+-    assert secret_in_message not in str(caught.value)
+-    assert caught.value.__cause__ is None
+-    assert caught.value.__suppress_context__
+-
+-
+-@pytest.mark.parametrize(
+-    ("function", "call", "expected"),
+-    [
+-        ("CredRead", lambda backend: backend.read("trader-test-x/some_entry"), None),
+-        ("CredDelete", lambda backend: backend.delete("trader-test-x/some_entry"), False),
+-        ("CredEnumerate", lambda backend: backend.targets("trader-test-x/"), ()),
+-    ],
+-)
+-def test_element_not_found_is_an_ordinary_answer(
+-    monkeypatch: pytest.MonkeyPatch, function: str, call: object, expected: object
+-) -> None:
+-    def not_found(*_args: object, **_kwargs: object) -> object:
+-        raise windows_error(1168, function)
+-
+-    monkeypatch.setattr(win32cred, function, not_found)
+-    assert call(Win32CredentialBackend()) == expected  # type: ignore[operator]
+--- a/tests/unit/vault/test_credman_requirement.py
++++ b/tests/unit/vault/test_credman_requirement.py
+@@ -1,99 +0,0 @@
+-"""The real-Credential-Manager tests cannot be skipped by a gate that requires them.
+-
+-``tests/unit/vault/test_windows_real.py`` (52 tests) is the only evidence that the Vault works on
+-the real Windows store. A skip is silent in a summary, so the gate run sets
+-``RUN_REQUIRE_CREDMAN=1`` and from then on every reason to skip (not Windows, a session that
+-cannot use the Credential Manager) is a FAILURE. These tests pin that switch; they touch no real
+-store.
+-"""
+-
+-import pytest
+-
+-from tests.unit.vault.support import (
+-    REQUIRE_CREDMAN_ENV,
+-    FakeCredentialBackend,
+-    credman_required,
+-    credman_unavailable,
+-    ensure_credman_usable,
+-    require_windows_credential_manager,
+-)
+-
+-REASON = "no credential manager in this session"
+-
+-
+-def test_the_switch_is_the_documented_variable() -> None:
+-    assert REQUIRE_CREDMAN_ENV == "RUN_REQUIRE_CREDMAN"
+-
+-
+-@pytest.mark.parametrize("value", ["", "0", "true", "yes", "11", "one"])
+-def test_only_the_exact_value_one_requires_the_real_store(
+-    monkeypatch: pytest.MonkeyPatch, value: str
+-) -> None:
+-    monkeypatch.setenv(REQUIRE_CREDMAN_ENV, value)
+-    assert credman_required() is False
+-
+-
+-def test_one_requires_the_real_store_and_so_does_one_with_blanks(
+-    monkeypatch: pytest.MonkeyPatch,
+-) -> None:
+-    monkeypatch.setenv(REQUIRE_CREDMAN_ENV, "1")
+-    assert credman_required() is True
+-    monkeypatch.setenv(REQUIRE_CREDMAN_ENV, " 1 ")
+-    assert credman_required() is True
+-
+-
+-def test_without_the_variable_nothing_is_required(monkeypatch: pytest.MonkeyPatch) -> None:
+-    monkeypatch.delenv(REQUIRE_CREDMAN_ENV, raising=False)
+-    assert credman_required() is False
+-
+-
+-def test_an_unusable_store_is_a_skip_when_it_is_not_required(
+-    monkeypatch: pytest.MonkeyPatch,
+-) -> None:
+-    monkeypatch.delenv(REQUIRE_CREDMAN_ENV, raising=False)
+-    with pytest.raises(pytest.skip.Exception, match=REASON):
+-        credman_unavailable(REASON)
+-
+-
+-def test_an_unusable_store_is_a_failure_when_it_is_required(
+-    monkeypatch: pytest.MonkeyPatch,
+-) -> None:
+-    monkeypatch.setenv(REQUIRE_CREDMAN_ENV, "1")
+-    with pytest.raises(pytest.fail.Exception) as caught:
+-        credman_unavailable(REASON)
+-    message = str(caught.value)
+-    assert REQUIRE_CREDMAN_ENV in message
+-    assert REASON in message
+-
+-
+-def test_a_platform_other_than_windows_skips_or_fails_by_the_switch(
+-    monkeypatch: pytest.MonkeyPatch,
+-) -> None:
+-    require_windows_credential_manager("win32")  # returns
+-    monkeypatch.delenv(REQUIRE_CREDMAN_ENV, raising=False)
+-    with pytest.raises(pytest.skip.Exception, match="exists on Windows only"):
+-        require_windows_credential_manager("linux")
+-    monkeypatch.setenv(REQUIRE_CREDMAN_ENV, "1")
+-    with pytest.raises(pytest.fail.Exception, match="exists on Windows only"):
+-        require_windows_credential_manager("linux")
+-
+-
+-def test_a_store_that_cannot_be_enumerated_skips_or_fails_by_the_switch(
+-    monkeypatch: pytest.MonkeyPatch,
+-) -> None:
+-    broken = FakeCredentialBackend()
+-    broken.fail_on.add("targets")
+-    monkeypatch.delenv(REQUIRE_CREDMAN_ENV, raising=False)
+-    with pytest.raises(pytest.skip.Exception, match="cannot be used in this session"):
+-        ensure_credman_usable(broken, "trader-test-x/")
+-    monkeypatch.setenv(REQUIRE_CREDMAN_ENV, "1")
+-    with pytest.raises(pytest.fail.Exception, match="cannot be used in this session"):
+-        ensure_credman_usable(broken, "trader-test-x/")
+-
+-
+-def test_a_store_that_can_be_enumerated_is_neither_skipped_nor_failed(
+-    monkeypatch: pytest.MonkeyPatch,
+-) -> None:
+-    for value in ("1", "0"):
+-        monkeypatch.setenv(REQUIRE_CREDMAN_ENV, value)
+-        ensure_credman_usable(FakeCredentialBackend(), "trader-test-x/")
+--- a/tests/unit/vault/recording_backend.py
++++ b/tests/unit/vault/recording_backend.py
+@@ -1,33 +0,0 @@
+-"""A fake Credential Manager that remembers which blobs were read, for the "private half" tests.
+-
+-A vault-level recorder that logs ``fetch`` cannot see ``WindowsVault.exists``: that method calls
+-``CredRead``, which returns the whole blob (SAFE-08, F7). The record is therefore taken one level
+-lower, at the backend, where every blob that the operating system hands over goes through ``read``.
+-"""
+-
+-from tests.unit.vault.support import FakeCredentialBackend
+-
+-PRIVATE_ENTRY_SUFFIX = "_private"
+-
+-
+-class RecordingBackend(FakeCredentialBackend):
+-    """``FakeCredentialBackend`` that remembers every target whose blob was read."""
+-
+-    def __init__(self) -> None:
+-        """Start empty, with nothing read yet."""
+-        super().__init__()
+-        self.reads: list[str] = []
+-
+-    def read(self, target: str) -> str | None:
+-        """Record the target, then answer as the fake does."""
+-        self.reads.append(target)
+-        return super().read(target)
+-
+-    def private_reads(self) -> list[str]:
+-        """The targets read so far that hold a private key (``<namespace>/key_<label>_private``)."""
+-        return [target for target in self.reads if target.endswith(PRIVATE_ENTRY_SUFFIX)]
+-
+-    def forget(self) -> None:
+-        """Forget what was read so far (call it between set-up and the operation under test)."""
+-        self.reads.clear()
+-        self.enumerations.clear()
+--- a/tests/unit/vault/conftest.py
++++ b/tests/unit/vault/conftest.py
+@@ -1,28 +1,11 @@
+-"""Fixtures of the Vault tests (Phase 2).
+-
+-``windows_credman`` marks the tests that touch the REAL Windows Credential Manager. They use a
+-random namespace (``trader-test-<16 hex>``), never the namespace of the installation, and the
+-``real_vault`` fixture removes every entry of that namespace in a ``finally`` and then fails the
+-test if anything is left. The marker is registered in pyproject.toml (``--strict-markers``).
+-"""
++"""Shared portable Vault fixtures: deterministic clock and isolated test namespaces."""
+ 
+ import secrets
+-from pathlib import Path
+-from typing import TYPE_CHECKING
+ 
+ import pytest
+ 
+-from tests.unit.vault.support import (
+-    STEP_1B_NS,
+-    ensure_credman_usable,
+-    require_windows_credential_manager,
+-)
++from tests.unit.vault.support import STEP_1B_NS
+ from trader_domain.clock import ManualClock
+-
+-if TYPE_CHECKING:
+-    from collections.abc import Iterator
+-
+-    from trader.admin.vault.windows import WindowsVault
+ 
+ TEST_NAMESPACE_PREFIX = "trader-test-"
+ NAMESPACE_RANDOM_BYTES = 8
+@@ -38,29 +21,3 @@
+ def test_namespace() -> str:
+     """A fresh random namespace that no real entry can share."""
+     return f"{TEST_NAMESPACE_PREFIX}{secrets.token_hex(NAMESPACE_RANDOM_BYTES)}"
+-
+-
+-@pytest.fixture
+-def real_vault(tmp_path: Path, test_namespace: str) -> "Iterator[WindowsVault]":
+-    """A ``WindowsVault`` on the real Credential Manager under a random namespace.
+-
+-    Skips (and says why) when the platform is not Windows or the Credential Manager cannot be used
+-    in this session, UNLESS ``RUN_REQUIRE_CREDMAN=1`` is set (the gate run): then it FAILS, so a
+-    green gate always includes the real-store tests (``tests/unit/vault/support.py``). Always
+-    removes what the test left and fails the test if something remains.
+-    """
+-    require_windows_credential_manager()
+-    from trader.admin.vault.windows import Win32CredentialBackend, WindowsVault  # noqa: PLC0415
+-
+-    assert test_namespace.startswith(TEST_NAMESPACE_PREFIX)
+-    backend = Win32CredentialBackend()
+-    head = f"{test_namespace}/"
+-    vault = WindowsVault(test_namespace, overflow_dir=tmp_path / "overflow", backend=backend)
+-    ensure_credman_usable(backend, head)
+-    try:
+-        yield vault
+-    finally:
+-        for target in backend.targets(head):
+-            backend.delete(target)
+-        leftovers = backend.targets(head)
+-        assert leftovers == (), "the test left Credential Manager entries behind"
+--- a/tests/unit/vault/support.py
++++ b/tests/unit/vault/support.py
+@@ -8,18 +8,13 @@
+ import base64
+ import binascii
+ import io
+-import os
+ import secrets
+-import sys
+ from collections.abc import Iterable, Sequence
+ from dataclasses import dataclass, field
+-from typing import NoReturn, Protocol
+ from urllib.parse import quote
+ 
+-import pytest
+-
+ from trader.admin.vault.commands import CommandContext, run_command
+-from trader.admin.vault.errors import ConsoleUnavailableError, VaultUnavailableError
++from trader.admin.vault.errors import ConsoleUnavailableError
+ from trader.admin.vault.memory import InMemoryVault
+ from trader.admin.vault.secret import Secret
+ from trader.admin.vault.vault import Vault
+@@ -29,54 +24,6 @@
+ STEP_1B_NS = 1_791_504_000 * NS_PER_S
+ FRAGMENT_CHARS = 10  # a leak of 10 consecutive characters of a value counts as a leak
+ CANARY_RANDOM_BYTES = 16
+-
+-REQUIRE_CREDMAN_ENV = "RUN_REQUIRE_CREDMAN"
+-REQUIRE_CREDMAN_VALUE = "1"
+-WINDOWS_PLATFORM = "win32"
+-
+-
+-class _HasTargets(Protocol):
+-    def targets(self, prefix: str) -> tuple[str, ...]: ...
+-
+-
+-def credman_required() -> bool:
+-    """True when the run must exercise the REAL Credential Manager (``RUN_REQUIRE_CREDMAN=1``).
+-
+-    The gate run sets it. Exactly the value ``1`` counts: any other text, or no variable, leaves
+-    the real-store tests skippable on a machine that cannot run them (a developer laptop in a
+-    remote session, a non-Windows CI worker).
+-    """
+-    return os.environ.get(REQUIRE_CREDMAN_ENV, "").strip() == REQUIRE_CREDMAN_VALUE
+-
+-
+-def credman_unavailable(reason: str) -> NoReturn:
+-    """The real Credential Manager cannot be used here: FAIL when it is required, else skip.
+-
+-    A skip is silent in a summary (``1 skipped``); a gate that relies on the 52 real-store tests
+-    must not pass without them, so with ``RUN_REQUIRE_CREDMAN=1`` this is a failure (an error at
+-    collection time when called at module level).
+-    """
+-    if credman_required():
+-        pytest.fail(
+-            f"{REQUIRE_CREDMAN_ENV}={REQUIRE_CREDMAN_VALUE} but the real Credential Manager "
+-            f"cannot be used: {reason}",
+-            pytrace=False,
+-        )
+-    pytest.skip(reason, allow_module_level=True)
+-
+-
+-def require_windows_credential_manager(platform: str = sys.platform) -> None:
+-    """Return on Windows; elsewhere skip, or fail when the real store is required."""
+-    if platform != WINDOWS_PLATFORM:
+-        credman_unavailable("the Windows Credential Manager exists on Windows only")
+-
+-
+-def ensure_credman_usable(backend: _HasTargets, head: str) -> None:
+-    """Return if ``backend`` can enumerate ``head``; else skip, or fail when it is required."""
+-    try:
+-        backend.targets(head)
+-    except VaultUnavailableError as error:
+-        credman_unavailable(f"the Credential Manager cannot be used in this session: {error}")
+ 
+ 
+ def canary(prefix: str = "CANARY") -> str:
+@@ -113,43 +60,6 @@
+             windows = (form[i : i + FRAGMENT_CHARS] for i in range(len(form) - FRAGMENT_CHARS + 1))
+             found.extend(window for window in windows if window in output)
+     return found
+-
+-
+-class FakeCredentialBackend:
+-    """A dictionary standing in for the Credential Manager (for logic tests of WindowsVault)."""
+-
+-    def __init__(self) -> None:
+-        """Start empty."""
+-        self.blobs: dict[str, str] = {}
+-        self.writes: list[tuple[str, str]] = []
+-        self.enumerations: list[str] = []
+-        self.fail_on: set[str] = set()
+-
+-    def _maybe_fail(self, operation: str) -> None:
+-        if operation in self.fail_on:
+-            raise VaultUnavailableError(f"{operation} failed with Windows error 5")
+-
+-    def write(self, target: str, text: str) -> None:
+-        """Store ``text`` under ``target``."""
+-        self._maybe_fail("write")
+-        self.writes.append((target, text))
+-        self.blobs[target] = text
+-
+-    def read(self, target: str) -> str | None:
+-        """The stored text, or None."""
+-        self._maybe_fail("read")
+-        return self.blobs.get(target)
+-
+-    def delete(self, target: str) -> bool:
+-        """Remove ``target``; True if it existed."""
+-        self._maybe_fail("delete")
+-        return self.blobs.pop(target, None) is not None
+-
+-    def targets(self, prefix: str) -> tuple[str, ...]:
+-        """The targets that start with ``prefix``."""
+-        self._maybe_fail("targets")
+-        self.enumerations.append(prefix)
+-        return tuple(sorted(t for t in self.blobs if t.startswith(prefix)))
+ 
+ 
+ class FaultyVault:
+--- a/tests/unit/vault/test_vault_contract.py
++++ b/tests/unit/vault/test_vault_contract.py
+@@ -1,5 +1,4 @@
+-"""One contract for every Vault: the in-memory fake, the Windows vault on a fake backend, and the
+-Windows vault on the REAL Credential Manager (marker ``windows_credman``, random namespace)."""
++"""One unchanged portable Vault contract for the in-memory fake and native encrypted FileVault."""
+ 
+ import os
+ import secrets
+@@ -9,7 +8,7 @@
+ 
+ import pytest
+ 
+-from tests.unit.vault.support import FakeCredentialBackend, canary
++from tests.unit.vault.support import canary
+ from trader.admin.vault.errors import (
+     InvalidNameError,
+     SecretNotFoundError,
+@@ -23,35 +22,17 @@
+ from trader.admin.vault.vaultkey import VaultKey
+ from trader_domain.clock import ManualClock
+ 
+-windows_only = pytest.mark.skipif(os.name != "nt", reason="needs the Windows APIs")
+-
+-# A value of this size does not fit a credential blob (the limit is 960 bytes once base64 and
+-# UTF-16 are applied) and goes to the DPAPI file: the size of an RSA-2048 PKCS#8 private key.
++# Preserve the original RSA-sized contract value, independently of the retired blob limit.
+ RSA_SIZED_VALUE_BYTES = 1300
+ 
+ 
+-@pytest.fixture(
+-    params=[
+-        "memory",
+-        "linux_file",
+-        pytest.param("windows_fake_backend", marks=windows_only),
+-        pytest.param("windows_real", marks=[windows_only, pytest.mark.windows_credman]),
+-    ]
+-)
++@pytest.fixture(params=["memory", "linux_file"])
+ def vault(request: pytest.FixtureRequest, test_namespace: str, tmp_path: Path) -> Vault:
+-    """Each implementation of the interface, with a namespace of its own."""
++    """Each portable implementation, with a namespace of its own."""
+     if request.param == "memory":
+         return InMemoryVault(test_namespace)
+-    if request.param == "linux_file":
+-        return linux_case(tmp_path, test_namespace).vault
+-    if request.param == "windows_fake_backend":
+-        from trader.admin.vault.windows import WindowsVault  # noqa: PLC0415
+-
+-        return WindowsVault(
+-            test_namespace, overflow_dir=tmp_path / "overflow", backend=FakeCredentialBackend()
+-        )
+-    real: Vault = request.getfixturevalue("real_vault")
+-    return real
++    assert request.param == "linux_file"
++    return linux_case(tmp_path, test_namespace).vault
+ 
+ 
+ VALUES = [
+--- a/tests/unit/vault/test_private_half.py
++++ b/tests/unit/vault/test_private_half.py
+@@ -1,38 +1,26 @@
+-"""Which operations load the private half of a key pair, checked at the Credential Manager backend.
+-
+-The claim of ``trader.admin.vault.keypairs`` is that only ``verify``, ``signer`` and ``generate``
+-(its read-back check, and the existence test of a record-less leftover) read the private entry; that
+-listing, showing, ``key set-id`` and ``key delete`` do not. A recorder around the VAULT cannot test
+-that: on Windows ``Vault.exists`` calls ``CredRead``, which returns the whole blob, and a recorder
+-that logs ``fetch`` does not see it (SAFE-08, F7). So these tests wrap the BACKEND under a real
+-``WindowsVault`` and fail when a blob of a private key is read in a path that is claimed not to read
+-one. They also prove the recorder can see a read (the "does read" tests), so an empty record means
+-something.
+-
+-Nothing here touches the real Credential Manager: the backend is a dictionary.
++"""Private-half access at the native authenticated FileVault entry-opener boundary.
++
++The portable command/key laws below retain the former backend witnesses. The spy wraps the
++actual held open_entry_record consumer, so metadata-only operations and private decrypts are
++distinguished. Native index-only exists/names/delete never decrypt an entry; only successful
++verify/signer/generate read-back decrypt the private entry. No Windows adapter or skip is used.
+ """
+ 
+-import os
+ from collections.abc import Callable
+ from dataclasses import dataclass
+ from pathlib import Path
+-from typing import TYPE_CHECKING
+ 
+ import pytest
+ 
+-from tests.unit.vault.recording_backend import RecordingBackend
+-from tests.unit.vault.support import STEP_1B_NS, run
++from tests.unit.vault.support import run
+ from tests.unit.vault.test_vault_contract import LinuxVaultCase, linux_case
+ from trader.admin.vault import fileformat as crypto
+ from trader.admin.vault import filevault as owner
+ from trader.admin.vault.errors import KeyExistsError, KeyNotFoundError
+ from trader.admin.vault.fileformat import open_entry_record
++from trader.admin.vault.filevault import FileVault
+ from trader.admin.vault.keypairs import KeyManager, KeyStatus, private_entry, record_entry
+ from trader.admin.vault.secret import Secret
+-from trader_domain.clock import ManualClock
+-
+-if TYPE_CHECKING:
+-    from trader.admin.vault.windows import WindowsVault
+ 
+ LABEL = "binance_read"
+ OTHER_LABEL = "binance_trade"
+@@ -41,31 +29,38 @@
+ 
+ @dataclass
+ class Pair:
+-    """A ``WindowsVault`` on a recording backend with one complete key pair already made."""
+-
+-    backend: RecordingBackend
+-    vault: "WindowsVault"
++    """A real native pair and the exact entries decrypted by its held opener."""
++
++    vault: FileVault
+     keys: KeyManager
++    decrypted: list[str]
++    directory: Path
+ 
+     def private_target(self, label: str = LABEL) -> str:
+-        return self.vault.target_name(private_entry(label))
++        return private_entry(label)
+ 
+     def record_target(self, label: str = LABEL) -> str:
+-        return self.vault.target_name(record_entry(label))
++        return record_entry(label)
++
++    def private_reads(self) -> list[str]:
++        return [name for name in self.decrypted if name.endswith("_private")]
+ 
+ 
+ @pytest.fixture
+-def pair(test_namespace: str) -> Pair:
+-    if os.name != "nt":
+-        pytest.skip("needs the Windows APIs")
+-    from trader.admin.vault.windows import WindowsVault  # noqa: PLC0415
+-
+-    backend = RecordingBackend()
+-    vault = WindowsVault(test_namespace, backend=backend)
+-    keys = KeyManager(vault, ManualClock(STEP_1B_NS))
++def pair(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Pair:
++    case = linux_case(tmp_path)
++    keys = KeyManager(case.vault, case.clock)
+     keys.generate(LABEL)
+-    backend.forget()
+-    return Pair(backend, vault, keys)
++    decrypted: list[str] = []
++    original = open_entry_record
++    assert _same_entry_opener(vars(owner)["open_entry_record"], original)
++
++    def observed(subkeys: crypto.Subkeys, namespace: str, record: crypto.EntryRecord) -> Secret:
++        decrypted.append(record.name)
++        return original(subkeys, namespace, record)
++
++    monkeypatch.setattr(owner, "open_entry_record", observed)
++    return Pair(case.vault, keys, decrypted, case.directory)
+ 
+ 
+ def _command(
+@@ -103,15 +98,14 @@
+ @pytest.mark.parametrize("name", list(NEVER_READ_THE_PRIVATE_ENTRY))
+ def test_these_operations_never_read_the_blob_of_the_private_key(pair: Pair, name: str) -> None:
+     NEVER_READ_THE_PRIVATE_ENTRY[name](pair)
+-    assert pair.backend.private_reads() == []
++    assert pair.private_reads() == []
+ 
+ 
+ def test_listing_reads_the_record_entries_and_nothing_else(pair: Pair) -> None:
+     pair.keys.generate(OTHER_LABEL)
+-    pair.backend.forget()
++    pair.decrypted.clear()
+     pair.keys.list_keys()
+-    assert set(pair.backend.reads) == {pair.record_target(), pair.record_target(OTHER_LABEL)}
+-    assert pair.backend.enumerations == [f"{pair.vault.namespace}/key_"]
++    assert set(pair.decrypted) == {pair.record_target(), pair.record_target(OTHER_LABEL)}
+ 
+ 
+ # -- operations that must read it (they prove the recorder can see a read) ---------------------
+@@ -120,30 +114,33 @@
+     "KeyManager.verify": lambda p: p.keys.verify(LABEL),
+     "KeyManager.signer": lambda p: p.keys.signer(LABEL),
+     "command key verify": _command("key", "verify", LABEL),
+-    "Vault.exists on the private entry": lambda p: p.vault.exists(private_entry(LABEL)),
+ }
+ 
+ 
+ @pytest.mark.parametrize("name", list(READ_THE_PRIVATE_ENTRY))
+ def test_these_operations_do_read_the_blob_of_the_private_key(pair: Pair, name: str) -> None:
+     READ_THE_PRIVATE_ENTRY[name](pair)
+-    assert pair.private_target() in pair.backend.private_reads()
++    assert pair.private_reads() == [pair.private_target()]
+ 
+ 
+ def test_generate_reads_back_only_the_private_key_it_has_just_written(pair: Pair) -> None:
+     pair.keys.generate(OTHER_LABEL)
+-    assert set(pair.backend.private_reads()) == {pair.private_target(OTHER_LABEL)}
+-
+-
+-def test_a_leftover_private_entry_without_a_record_is_the_one_case_where_generate_reads_it(
++    assert set(pair.private_reads()) == {pair.private_target(OTHER_LABEL)}
++
++
++def test_a_leftover_private_entry_without_a_record_refuses_generation_without_decrypting(
+     pair: Pair,
+ ) -> None:
+-    """The existence test of the private entry is kept for this case, and it is a read."""
++    """The native authenticated index proves existence without decrypting the leftover."""
+     pair.vault.store(private_entry("left_over"), Secret(b"left-over-value"))
+-    pair.backend.forget()
++    pair.decrypted.clear()
++    before = pair.vault.names()
++    sealed = (pair.directory / "vault.tv1").read_bytes()
+     with pytest.raises(KeyExistsError):
+         pair.keys.generate("left_over")
+-    assert pair.backend.private_reads() == [pair.private_target("left_over")]
++    assert pair.private_reads() == []
++    assert pair.vault.names() == before
++    assert (pair.directory / "vault.tv1").read_bytes() == sealed
+ 
+ 
+ # -- a pair that has lost its private half -----------------------------------------------------
+@@ -153,10 +150,10 @@
+     pair: Pair,
+ ) -> None:
+     pair.vault.delete(private_entry(LABEL))
+-    pair.backend.forget()
++    pair.decrypted.clear()
+     pair.keys.set_api_key_id(LABEL, API_KEY_ID)
+     assert pair.keys.api_key_id(LABEL) == API_KEY_ID
+-    assert pair.backend.private_reads() == []
++    assert pair.private_reads() == []
+     (summary,) = pair.keys.list_keys()
+     assert summary.status is KeyStatus.MISSING_PRIVATE
+     with pytest.raises(KeyNotFoundError, match="private"):
+@@ -166,10 +163,12 @@
+ 
+ 
+ def test_an_id_is_never_stored_for_a_label_that_has_no_record(pair: Pair) -> None:
++    sealed = (pair.directory / "vault.tv1").read_bytes()
+     with pytest.raises(KeyNotFoundError):
+         pair.keys.set_api_key_id("missing_key", API_KEY_ID)
+-    assert pair.backend.private_reads() == []
++    assert pair.private_reads() == []
+     assert pair.vault.names() == (record_entry(LABEL), private_entry(LABEL))
++    assert (pair.directory / "vault.tv1").read_bytes() == sealed
+ 
+ 
+ def test_key_delete_of_a_record_less_leftover_still_cleans_it(pair: Pair) -> None:
+@@ -254,3 +253,17 @@
+ def _same_entry_opener(consumer: object, original: object) -> bool:
+     """Keep exact identity comparison without narrowing a held callable to Any."""
+     return consumer is original
++
++
++def test_a_record_only_leftover_blocks_generation_without_changing_the_native_vault(
++    pair: Pair,
++) -> None:
++    assert pair.vault.delete(private_entry(LABEL))
++    pair.decrypted.clear()
++    names = pair.vault.names()
++    sealed = (pair.directory / "vault.tv1").read_bytes()
++    with pytest.raises(KeyExistsError):
++        pair.keys.generate(LABEL)
++    assert pair.decrypted == []
++    assert pair.vault.names() == names == (record_entry(LABEL),)
++    assert (pair.directory / "vault.tv1").read_bytes() == sealed
+--- a/tests/unit/vault/test_keypairs_rsa.py
++++ b/tests/unit/vault/test_keypairs_rsa.py
+@@ -13,7 +13,6 @@
+ 
+ import base64
+ import hashlib
+-import os
+ from pathlib import Path
+ from typing import TYPE_CHECKING, cast
+ from urllib.parse import unquote
+@@ -32,7 +31,6 @@
+     load_pem_public_key,
+ )
+ 
+-from tests.unit.vault.support import FakeCredentialBackend
+ from tests.unit.vault.test_vault_contract import linux_case
+ from trader.adapters.base.transport import Base64SigningKey, HttpRequest, RequestSigner
+ from trader.adapters.base.transport import Secret as TransportSecret
+@@ -40,7 +38,6 @@
+ from trader.admin.vault.errors import (
+     KeyMismatchError,
+     KeyRecordCorruptError,
+-    SecretTooLargeError,
+ )
+ from trader.admin.vault.keypairs import (
+     KeyAlgorithm,
+@@ -411,44 +408,7 @@
+         public_key_pem(b"junk", KeyAlgorithm.RSA_2048)
+ 
+ 
+-# -- the real Windows vault: the blob limit and the DPAPI overflow ----------------------------
+-
+-windows_only = pytest.mark.skipif(os.name != "nt", reason="needs the Windows APIs")
+-
+-
+-@windows_only
+-def test_a_vault_without_an_overflow_directory_refuses_the_rsa_key_and_keeps_nothing(
+-    test_namespace: str, clock: ManualClock, rsa_key: RSAPrivateKey
+-) -> None:
+-    from trader.admin.vault.windows import WindowsVault  # noqa: PLC0415
+-
+-    backend = FakeCredentialBackend()
+-    vault = WindowsVault(test_namespace, backend=backend, overflow_dir=None)
+-    manager = KeyManager(vault, clock, rsa_key_source=lambda: rsa_key)
+-    with pytest.raises(SecretTooLargeError):
+-        manager.generate(LABEL, KeyAlgorithm.RSA_2048)
+-    assert backend.blobs == {}
+-    assert vault.names() == ()
+-
+-
+-@windows_only
+-def test_with_an_overflow_directory_the_rsa_pair_is_stored_and_signs(
+-    test_namespace: str, clock: ManualClock, rsa_key: RSAPrivateKey, tmp_path: Path
+-) -> None:
+-    from trader.admin.vault.windows import WindowsVault  # noqa: PLC0415
+-
+-    backend = FakeCredentialBackend()
+-    vault = WindowsVault(test_namespace, backend=backend, overflow_dir=tmp_path / "overflow")
+-    manager = KeyManager(vault, clock, rsa_key_source=lambda: rsa_key)
+-    manager.generate(LABEL, KeyAlgorithm.RSA_2048)
+-    # The small public record is a credential; the large private key is a DPAPI file.
+-    assert list(backend.blobs) == [f"{test_namespace}/{record_entry(LABEL)}"]
+-    assert vault.exists(private_entry(LABEL))
+-    manager.verify(LABEL)
+-    signature = manager.signer(LABEL).sign(PAYLOAD)
+-    rsa_key.public_key().verify(signature, PAYLOAD, padding.PKCS1v15(), hashes.SHA256())
+-    assert manager.delete(LABEL) is True
+-    assert vault.names() == ()
++# -- native storage keeps the original RSA key/sign/delete law -------------------------------
+ 
+ 
+ def test_rsa_pair_uses_native_encrypted_file_storage_without_the_windows_overflow(
+--- a/tests/unit/vault/test_no_secret_leak.py
++++ b/tests/unit/vault/test_no_secret_leak.py
+@@ -14,7 +14,7 @@
+ import logging
+ import os
+ import traceback
+-from collections.abc import Callable
++from collections.abc import Callable, Sequence
+ from dataclasses import dataclass, field
+ from pathlib import Path
+ 
+@@ -458,17 +458,44 @@
+         assert isinstance(error, (VaultError, TypeError)), type(error).__name__
+ 
+ 
+-# -- the same, against the REAL Credential Manager -------------------------------------------------
+-
+-
+-@pytest.mark.windows_credman
+-def test_the_whole_flow_on_the_real_credential_manager_leaks_nothing(
+-    real_vault: Vault, caplog: pytest.LogCaptureFixture
++# -- the same complete command flow, against the native production composition --------------------
++
++
++def test_the_whole_flow_on_the_native_file_vault_leaks_nothing(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+ ) -> None:
++    case = linux_case(tmp_path, "trader")
++    with VaultKey(bytes(range(32))) as master:
++        master_text = master.render_text()
++    reader, writer = os.pipe()
++    try:
++        os.write(writer, f"current={master_text}\nnext=\n".encode("ascii"))
++    finally:
++        os.close(writer)
++    monkeypatch.setattr(production, "VAULT_DIRECTORY", str(case.directory))
++    composed = production.production_vault(case.clock, key_fd=reader)
++    real_vault: Vault = composed.vault
++
++    def run(
++        argv: Sequence[str],
++        *,
++        vault: Vault,
++        hidden: Sequence[str] = (),
++        visible: Sequence[str] = (),
++    ) -> RunResult:
++        assert vault is composed.vault
++        console = FakeConsole(hidden=list(hidden), visible=list(visible))
++        out, err = io.StringIO(), io.StringIO()
++        context = production.create_context(composed, console, out, err)
++        assert context.masker is composed.masker
++        code = run_command(context, list(argv))
++        assert code == 0
++        return RunResult(code, out.getvalue(), err.getvalue(), context, console)
++
+     caplog.set_level(logging.DEBUG)
+     outcome = Outcome()
+     value = canary()
+-    outcome.secrets += [value, API_KEY_ID]
++    outcome.secrets += [value, API_KEY_ID, master_text, bytes(range(32))]
+     outcome.record(run(["secret", "set", "fred_api_key"], vault=real_vault, hidden=[value, value]))
+     outcome.record(run(["key", "generate", "binance_read"], vault=real_vault))
+     with real_vault.fetch(private_entry("binance_read")) as private:
+--- a/tests/unit/ctl/test_real_wiring.py
++++ b/tests/unit/ctl/test_real_wiring.py
+@@ -27,7 +27,6 @@
+ from tests.unit.config.support import valid_bootstrap
+ from tests.unit.ctl.support import LABEL, new_clock
+ from tests.unit.ctl.world import world
+-from tests.unit.vault.recording_backend import RecordingBackend
+ from tests.unit.vault.support import FaultyVault, canary
+ from tests.unit.vault.test_vault_contract import LinuxVaultCase, linux_case
+ from trader.adapters.base import ExchangeAdapter, prove_read_only
+@@ -46,7 +45,7 @@
+ from trader.admin.ctl.wiring import KeyNotReadyError
+ from trader.admin.vault import filevault as file_owner
+ from trader.admin.vault.errors import KeyMismatchError, VaultError, VaultUnavailableError
+-from trader.admin.vault.fileformat import FileKeys, derive
++from trader.admin.vault.fileformat import EntryRecord, FileKeys, Subkeys, derive, open_entry_record
+ from trader.admin.vault.filevault import FileVault, VaultState
+ from trader.admin.vault.keypairs import KeyManager, private_entry, record_entry
+ from trader.admin.vault.memory import InMemoryVault
+@@ -171,32 +170,35 @@
+     assert fetched == [record_entry(LABEL)]
+ 
+ 
+-@pytest.mark.skipif(os.name != "nt", reason="needs the Windows APIs")
+-def test_the_key_check_never_reads_the_blob_of_the_private_key_on_the_windows_vault() -> None:
+-    """SAFE-08, F7: ``WindowsVault.exists`` reads the blob, so the record is taken at the backend.
+-
+-    Only ``read_adapter`` (through ``KeyManager.signer``) may read the private entry; the control
+-    at the end shows the recorder does see such a read.
+-    """
+-    from trader.admin.vault.windows import WindowsVault  # noqa: PLC0415
+-
+-    backend = RecordingBackend()
+-    vault = WindowsVault("trader-test-read-key-check", backend=backend)
++def test_the_key_check_never_decrypts_the_private_entry_on_the_native_file_vault(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    """read_key is metadata-only; the real adapter provides the private-read positive control."""
++    case = linux_case(tmp_path)
++    vault = case.vault
+     keys = KeyManager(vault, new_clock())
+     keys.generate(LABEL)
+     keys.set_api_key_id(LABEL, canary("KEYID"))
+     wiring = _wiring(vault, keys)
+-    backend.forget()
++    decrypted: list[str] = []
++    original = open_entry_record
++    assert _same_native_opener(vars(file_owner)["open_entry_record"], original)
++
++    def observed(subkeys: Subkeys, namespace: str, record: EntryRecord) -> Secret:
++        decrypted.append(record.name)
++        return original(subkeys, namespace, record)
++
++    monkeypatch.setattr(file_owner, "open_entry_record", observed)
+     wiring.read_key(LABEL)
+-    assert backend.private_reads() == []
+-    assert backend.reads == [vault.target_name(record_entry(LABEL))]
++    assert private_entry(LABEL) not in decrypted
++    assert decrypted == [record_entry(LABEL)]
+ 
+     async def build() -> None:
+         adapter = wiring.read_adapter(LABEL)
+         await adapter.close()
+ 
+     asyncio.run(build())
+-    assert vault.target_name(private_entry(LABEL)) in backend.private_reads()
++    assert decrypted.count(private_entry(LABEL)) == 1
+ 
+ 
+ # --- the adapters --------------------------------------------------------------------------------
+@@ -563,3 +565,8 @@
+         assert rig.futures.requests == []
+         assert rig.spot.requests == []
+         assert rig.coin_m.requests == []
++
++
++def _same_native_opener(consumer: object, original: object) -> bool:
++    """Keep actual consumer identity without narrowing the typed original to Any."""
++    return consumer is original
+--- a/tests/unit/vault/test_static_rules.py
++++ b/tests/unit/vault/test_static_rules.py
+@@ -14,7 +14,6 @@
+ 
+ SRC = PROJECT_ROOT / "src"
+ PACKAGE = SRC / "trader" / "admin" / "vault"
+-WINDOWS_MODULE = "windows.py"
+ LINUX_FILE_MODULE = "filevault.py"
+ LINUX_MIGRATED_DOCS = frozenset(
+     {
+@@ -108,17 +107,23 @@
+ 
+ def test_the_scan_sees_the_package() -> None:
+     names = {path.name for path in package_files()}
+-    assert {"secret.py", "vault.py", "windows.py", "keypairs.py", "commands.py"} <= names
+-
+-
+-def test_only_the_windows_module_imports_the_credential_manager_apis() -> None:
++    assert {
++        "secret.py",
++        "vault.py",
++        "filevault.py",
++        "fileformat.py",
++        "keypairs.py",
++        "commands.py",
++    } <= names
++
++
++def test_no_module_imports_the_retired_credential_manager_apis() -> None:
+     importers = {
+-        path.name
+-        for path in (SRC / "trader").rglob("*.py")
++        path.relative_to(SRC).as_posix()
++        for path in SRC.rglob("*.py")
+         if imported_modules(path.read_text(encoding="utf-8")) & {"win32cred", "win32crypt"}
+     }
+-    assert importers <= {WINDOWS_MODULE}, "AR-B-01-VAULT: only trader.admin may import win32cred"
+-    assert importers == {WINDOWS_MODULE}
++    assert importers == set(), "AR-B-01 / L7: no production Windows credential backend"
+ 
+ 
+ def test_no_module_of_the_package_touches_the_network_or_starts_a_process() -> None:
+@@ -131,47 +136,6 @@
+ def test_nothing_in_the_package_prints() -> None:
+     for path in package_files():
+         assert "print" not in call_names(path.read_text(encoding="utf-8")), path.name
+-
+-
+-def test_only_the_dpapi_store_writes_files() -> None:
+-    # Retain the original Windows rule; the new descriptor writer has its own exact fence below.
+-    writers = {
+-        path.name
+-        for path in package_files()
+-        if path.name != LINUX_FILE_MODULE
+-        and set(call_names(path.read_text(encoding="utf-8"))) & FILE_WRITE_CALLS
+-    }
+-    assert writers == {WINDOWS_MODULE}
+-    windows = ast.parse((PACKAGE / WINDOWS_MODULE).read_text(encoding="utf-8"))
+-    store = next(
+-        node
+-        for node in ast.walk(windows)
+-        if isinstance(node, ast.ClassDef) and node.name == "DpapiFileStore"
+-    )
+-    outside = [
+-        node.lineno
+-        for node in ast.walk(windows)
+-        if isinstance(node, ast.Call)
+-        and isinstance(node.func, ast.Attribute)
+-        and node.func.attr in {"write_bytes", "write_text", "open"}
+-        and not (store.lineno <= node.lineno <= (store.end_lineno or store.lineno))
+-    ]
+-    assert outside == []
+-
+-
+-def test_the_only_file_the_package_writes_holds_dpapi_output() -> None:
+-    source = (PACKAGE / WINDOWS_MODULE).read_text(encoding="utf-8")
+-    tree = ast.parse(source)
+-    writes = [
+-        node
+-        for node in ast.walk(tree)
+-        if isinstance(node, ast.Call)
+-        and isinstance(node.func, ast.Attribute)
+-        and node.func.attr == "write_bytes"
+-    ]
+-    assert len(writes) == 1
+-    assert ast.unparse(writes[0].args[0]) == "bytes(blob)"
+-    assert "CryptProtectData" in source.split("temporary.write_bytes")[0].rsplit("def write", 1)[1]
+ 
+ 
+ def test_no_secret_is_read_from_the_environment() -> None:
+@@ -573,9 +537,7 @@
+ 
+ def test_linux_filevault_is_the_only_new_native_filesystem_writer() -> None:
+     writers = {
+-        path.name
+-        for path in package_files()
+-        if path.name != WINDOWS_MODULE and linux_file_writes(path.read_text(encoding="utf-8"))
++        path.name for path in package_files() if linux_file_writes(path.read_text(encoding="utf-8"))
+     }
+     assert writers == {"filevault.py"}
+ 
+--- a/tests/architecture/rules/scope.py
++++ b/tests/architecture/rules/scope.py
+@@ -146,6 +146,7 @@
+ # import contract AR-D-06-WS bars the same module from ``trader.adapters.binance`` as well.
+ PHASE_3_BARRED_MODULES = frozenset({"ctypes"})
+ PHASE_3_PATH_PREFIXES = ("src/trader/marketdata/", "src/trader/sys/marketcheck/")
++# Win32 credential names remain permanent bans after L7 removes their two old grants.
+ CREDENTIAL_MODULES = frozenset(
+     {
+         "win32cred", "win32crypt", "keyring", "cryptography", "jwt", "nacl", "Crypto",
+@@ -618,14 +619,6 @@
+         "a property that reads the withdrawal flags an API key reports (no withdrawal exists)",
+     ),
+     # --- the Vault and its commands: the only place a secret is read or a key is made ---
+-    Grant(
+-        f"{_VAULT}/windows.py", "SCOPE-CRED", "imports win32cred",
+-        f"{_PHASE_2}; SECURITY section 4, CRED-01", "the Credential Manager backend of the Vault",
+-    ),
+-    Grant(
+-        f"{_VAULT}/windows.py", "SCOPE-CRED", "imports win32crypt",
+-        f"{_PHASE_2}; SECURITY section 4, CRED-03", "the DPAPI overflow file of the Vault",
+-    ),
+     Grant(
+         f"{_VAULT}/keypairs.py", "SCOPE-CRED", "imports cryptography",
+         f"{_PHASE_2}; SECURITY SC-D03, RD-Q-28", "local Ed25519 key generation (public key only)",
+--- a/tests/unit/boundary/test_scope_rule.py
++++ b/tests/unit/boundary/test_scope_rule.py
+@@ -919,7 +919,6 @@
+     paths = {grant.path for grant in PHASE_2_GRANTS if grant.rule == "SCOPE-CRED"}
+     assert paths == {
+         "src/trader/adapters/base/transport/signing.py",
+-        "src/trader/admin/vault/windows.py",
+         "src/trader/admin/vault/keypairs.py",
+         "src/trader/admin/vault/console.py",
+     }
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -255,8 +255,6 @@
+   "security: secret scans, tamper tests, isolation checks (tests/security)",
+   "soak: long-running soaks; never run by default (tests/soak)",
+   "architecture: import graph, boundary and static tripwire tests (tests/architecture)",
+-  "windows_only: needs Windows APIs; skipped elsewhere",
+-  "windows_credman: touches the real Windows Credential Manager under a random trader-test-<hex> namespace and always cleans up (tests/unit/vault)",
+ ]
+ 
+ # ---------------------------------------------------------------------------
+--- a/src/trader/admin/vault/__init__.py
++++ b/src/trader/admin/vault/__init__.py
+@@ -4,11 +4,11 @@
+     GLOSSARY.md 2.2 (``Vault``); DEPLOYMENT_DESKTOP.md DP-03 and DP-W2.
+ Filled in: Phase 2 (AR-P-02, Vault).
+ 
+-Platform-neutral API; the Windows implementation is ``trader.admin.vault.windows`` (it needs
+-pywin32) and is imported explicitly by the composition root, not from here.
++Platform-neutral API; Linux ``FileVault`` is selected by the production composition until SI9
++(Q-SI3-1/A3). The concrete backend is imported there, not from this interface package.
+ 
+     ``Secret``              a value that renders as ``***`` and can be wiped
+-    ``Vault``               the interface; ``InMemoryVault`` (tests) and ``WindowsVault``
++    ``Vault``               the interface; ``InMemoryVault`` (tests) and Linux ``FileVault``
+     ``KeyManager``          Ed25519 key pairs: private half in the Vault, public half exported
+     ``run_command``         the ``key`` and ``secret`` commands, with ``command_registry``
+ """
+--- a/src/trader/admin/vault/vault.py
++++ b/src/trader/admin/vault/vault.py
+@@ -94,8 +94,8 @@
+ class Vault(Protocol):
+     """Stores and returns named secrets. No method returns a secret in a printable form.
+ 
+-    Implementations: ``WindowsVault`` (Credential Manager, with a DPAPI file for a value that does
+-    not fit a credential blob) and ``InMemoryVault`` (tests). Every implementation applies the
++    Implementations: Linux ``FileVault`` (the authenticated encrypted local vault) and
++    ``InMemoryVault`` (tests). Every implementation applies the
+     same name rules and raises the refusals of ``trader.admin.vault.errors``.
+     """
+ 
+--- a/src/trader/admin/vault/memory.py
++++ b/src/trader/admin/vault/memory.py
+@@ -3,10 +3,10 @@
+ Owner document: SECURITY.md section 4 (the Vault interface), GLOSSARY.md 2.2.
+ Filled in: Phase 2 (AR-P-02, Vault).
+ 
+-It applies the same name and namespace rules and raises the same refusals as ``WindowsVault``, so a
++It applies the same name and namespace rules and raises the same refusals as ``FileVault``, so a
+ test that passes against this fake exercises the same contract. It is for tests and for dry runs;
+ it loses everything when the process ends, so no production composition may select it (the
+-Windows vault is chosen by the composition root of ``core``).
++Linux encrypted FileVault is chosen by the composition root of ``core``).
+ """
+ 
+ from threading import Lock
+--- a/tests/unit/scaffold/test_no_windows.py
++++ b/tests/unit/scaffold/test_no_windows.py
+@@ -0,0 +1,298 @@
++"""L7: executable Windows runtime dependencies stay out of the Linux product.
++
++Development sync/build/OpenSSH and browser encoding support remain legitimate. Ban tables,
++negative fixture strings and historical docs are data, so this guard inspects actual AST use
++rather than erasing every occurrence of a platform word. No filename grants a backend exception.
++"""
++
++import ast
++import tomllib
++
++import pytest
++
++from tests.architecture.rules.imports import collect_imports
++from tests.conftest import PROJECT_ROOT
++
++CREDENTIAL_BACKENDS = frozenset({"win32cred", "win32crypt", "pywintypes"})
++WINDOWS_API_MODULES = CREDENTIAL_BACKENDS | {"msvcrt", "_winapi", "winreg"}
++RETIRED_BACKEND = "trader.admin.vault.windows"
++RETIRED_TYPES = frozenset({"WindowsVault", "Win32CredentialBackend", "DpapiFileStore"})
++RETIRED_MARKERS = frozenset({"windows_only", "windows_credman"})
++PLATFORM_OPERANDS = frozenset({"sys.platform", "os.name", "platform.system()"})
++WINDOWS_VALUES = frozenset({"nt", "win32", "cygwin", "Windows"})
++WINDOWS_APIS = frozenset({"ctypes.windll", "ctypes.wintypes", "os.O_BINARY", "st_file_attributes"})
++DYNAMIC_LOADERS = frozenset({"__import__", "importlib.import_module"})
++WINDOWS_EXECUTABLES = frozenset({"powershell", "powershell.exe", "pwsh.exe", "cmd.exe"})
++
++
++def _origins(node: ast.AST, bindings: dict[str, set[str]]) -> set[str]:
++    if isinstance(node, ast.Name):
++        return bindings.get(node.id, {node.id})
++    if isinstance(node, ast.Attribute):
++        return {f"{base}.{node.attr}" for base in _origins(node.value, bindings)}
++    if isinstance(node, ast.Call):
++        return {f"{base}()" for base in _origins(node.func, bindings)}
++    return set()
++
++
++def _bindings(tree: ast.Module) -> dict[str, set[str]]:
++    """Retain all declared origins; a later alias cannot erase a Windows dependency."""
++    found: dict[str, set[str]] = {}
++    assignments: list[tuple[str, ast.expr]] = []
++    for node in ast.walk(tree):
++        if isinstance(node, ast.Import):
++            for alias in node.names:
++                top = alias.name.split(".")[0]
++                found.setdefault(alias.asname or top, set()).add(
++                    alias.name if alias.asname else top
++                )
++        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
++            for alias in node.names:
++                found.setdefault(alias.asname or alias.name, set()).add(
++                    f"{node.module}.{alias.name}"
++                )
++        elif isinstance(node, ast.Assign):
++            assignments.extend(
++                (target.id, node.value) for target in node.targets if isinstance(target, ast.Name)
++            )
++        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name) and node.value:
++            assignments.append((node.target.id, node.value))
++    for _ in range(len(assignments) + 1):
++        changed = False
++        for name, value in assignments:
++            origins = _origins(value, found)
++            before = set(found.get(name, set()))
++            found.setdefault(name, set()).update(origins)
++            changed |= before != found[name]
++        if not changed:
++            break
++    return found
++
++
++def _module_is_banned(module: str, *, product: bool) -> bool:
++    names = WINDOWS_API_MODULES if product else CREDENTIAL_BACKENDS
++    return (
++        module.partition(".")[0] in names
++        or module == RETIRED_BACKEND
++        or module.startswith(f"{RETIRED_BACKEND}.")
++    )
++
++
++def _windows_comparison(node: ast.Compare, bindings: dict[str, set[str]]) -> bool:
++    operands = [node.left, *node.comparators]
++    return any(_origins(value, bindings) & PLATFORM_OPERANDS for value in operands) and any(
++        isinstance(value, ast.Constant) and value.value in WINDOWS_VALUES
++        for value in operands
++        if isinstance(value, ast.Constant) and isinstance(value.value, str)
++    )
++
++
++def _windows_call(node: ast.Call, bindings: dict[str, set[str]]) -> bool:
++    origins = _origins(node.func, bindings)
++    first = node.args[0] if node.args else None
++    if not isinstance(first, ast.Constant) or not isinstance(first.value, str):
++        return False
++    return any(
++        name in {f"{platform}.startswith", f"{platform}.endswith"}
++        for name in origins
++        for platform in PLATFORM_OPERANDS
++    ) and first.value.lower().startswith(("win", "cygwin"))
++
++
++def _retired_marker(node: ast.AST, bindings: dict[str, set[str]]) -> str | None:
++    if (
++        isinstance(node, ast.Attribute)
++        and node.attr in RETIRED_MARKERS
++        and any(name.startswith("pytest.mark.") for name in _origins(node, bindings))
++    ):
++        return node.attr
++    if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.args:
++        first = node.args[0]
++        if (
++            node.func.attr in {"get_closest_marker", "add_marker"}
++            and isinstance(first, ast.Constant)
++            and isinstance(first.value, str)
++            and first.value in RETIRED_MARKERS
++        ):
++            return first.value
++    if (
++        isinstance(node, ast.Call)
++        and _origins(node.func, bindings) == {"getattr"}
++        and len(node.args) >= 2
++        and "pytest.mark" in _origins(node.args[0], bindings)
++    ):
++        marker = node.args[1]
++        if isinstance(marker, ast.Constant) and marker.value in RETIRED_MARKERS:
++            return str(marker.value)
++    return None
++
++
++def _shared_uses(node: ast.AST, bindings: dict[str, set[str]], *, product: bool) -> list[str]:
++    findings: list[str] = []
++    if isinstance(node, ast.Call) and _origins(node.func, bindings) & DYNAMIC_LOADERS:
++        first = node.args[0] if node.args else None
++        if (
++            isinstance(first, ast.Constant)
++            and isinstance(first.value, str)
++            and _module_is_banned(first.value, product=product)
++        ):
++            findings.append(f"{node.lineno}: imports {first.value}")
++    if isinstance(node, ast.ClassDef) and node.name in RETIRED_TYPES:
++        findings.append(f"{node.lineno}: retired backend {node.name}")
++    if isinstance(node, ast.Name) and node.id in RETIRED_TYPES:
++        findings.append(f"{node.lineno}: retired backend {node.id}")
++    marker = _retired_marker(node, bindings)
++    if marker is not None:
++        assert isinstance(node, (ast.Attribute, ast.Call))
++        findings.append(f"{node.lineno}: retired marker {marker}")
++    return findings
++
++
++def _windows_match(node: ast.Match, bindings: dict[str, set[str]]) -> bool:
++    if not _origins(node.subject, bindings) & PLATFORM_OPERANDS:
++        return False
++    return any(
++        isinstance(pattern, ast.MatchValue)
++        and isinstance(pattern.value, ast.Constant)
++        and pattern.value.value in WINDOWS_VALUES
++        for case in node.cases
++        for pattern in ast.walk(case.pattern)
++    )
++
++
++def _windows_executable(node: ast.Call) -> bool:
++    first = node.args[0] if node.args else None
++    if isinstance(first, (ast.List, ast.Tuple)) and first.elts:
++        first = first.elts[0]
++    return (
++        isinstance(first, ast.Constant)
++        and isinstance(first.value, str)
++        and first.value.replace("\\", "/").rsplit("/", 1)[-1].lower() in WINDOWS_EXECUTABLES
++    )
++
++
++def _product_uses(node: ast.AST, bindings: dict[str, set[str]]) -> list[str]:
++    findings: list[str] = []
++    if isinstance(node, (ast.Name, ast.Attribute)) and (
++        _origins(node, bindings) & WINDOWS_APIS
++        or (isinstance(node, ast.Attribute) and node.attr == "st_file_attributes")
++    ):
++        findings.append(f"{node.lineno}: Windows API")
++    if (
++        isinstance(node, ast.ImportFrom)
++        and node.module == "ctypes"
++        and any(alias.name in {"windll", "wintypes"} for alias in node.names)
++    ):
++        findings.append(f"{node.lineno}: Windows API")
++    if isinstance(node, ast.Compare) and _windows_comparison(node, bindings):
++        findings.append(f"{node.lineno}: Windows runtime branch")
++    if isinstance(node, ast.Match) and _windows_match(node, bindings):
++        findings.append(f"{node.lineno}: Windows runtime match")
++    if isinstance(node, ast.Call) and _windows_call(node, bindings):
++        findings.append(f"{node.lineno}: Windows runtime branch")
++    if isinstance(node, ast.Call) and _windows_executable(node):
++        findings.append(f"{node.lineno}: Windows runtime executable")
++    return findings
++
++
++def windows_uses(source: str, *, product: bool) -> list[str]:
++    """Inspect concrete code; unresolved dynamic imports retain the separate SCOPE guard."""
++    tree = ast.parse(source)
++    bindings = _bindings(tree)
++    imports, _unresolved = collect_imports(tree)
++    findings = {
++        f"{item.line}: imports {item.module}"
++        for item in imports
++        if _module_is_banned(item.module, product=product)
++    }
++    for node in ast.walk(tree):
++        findings.update(_shared_uses(node, bindings, product=product))
++        if product:
++            findings.update(_product_uses(node, bindings))
++    return sorted(findings)
++
++
++def test_product_and_actual_test_tool_code_has_no_windows_runtime_backend() -> None:
++    assert not (PROJECT_ROOT / "src/trader/admin/vault/windows.py").exists()
++    found: dict[str, list[str]] = {}
++    for directory in ("src", "tests", "scripts", "tools"):
++        root = PROJECT_ROOT / directory
++        for path in sorted(root.rglob("*.py")):
++            uses = windows_uses(path.read_text(encoding="utf-8"), product=directory == "src")
++            if uses:
++                found[path.relative_to(PROJECT_ROOT).as_posix()] = uses
++    assert found == {}
++
++
++def test_the_retired_windows_pytest_markers_are_not_registered() -> None:
++    data = tomllib.loads((PROJECT_ROOT / "pyproject.toml").read_text(encoding="utf-8"))
++    markers = data["tool"]["pytest"]["ini_options"]["markers"]
++    names = {marker.split(":", 1)[0].strip() for marker in markers}
++    assert names.isdisjoint(RETIRED_MARKERS)
++
++
++@pytest.mark.parametrize(
++    "source",
++    [
++        "import win32cred\n",
++        (
++            "def leak():\n"
++            "    from win32crypt import CryptUnprotectData as decrypt\n"
++            "    return decrypt\n"
++        ),
++        "import importlib as loader\nloader.import_module('win32cred')\n",
++        "import sys as host\nif host.platform == 'win32':\n    start()\n",
++        "from os import name as host\nmatch host:\n    case 'nt':\n        start()\n",
++        (
++            "import sys\nplatform_alias = sys.platform\n"
++            "if platform_alias.startswith('win'):\n    start()\n"
++        ),
++        "from ctypes import windll as native\nnative.crypt32\n",
++        "import os\nflags = os.O_BINARY\n",
++        "from os import O_BINARY as flag\nflags = flag\n",
++        "value = stat.st_file_attributes\n",
++        "launch(['powershell.exe', 'command'])\n",
++    ],
++)
++def test_windows_runtime_guard_rejects_actual_imports_aliases_branches_and_apis(
++    source: str,
++) -> None:
++    assert windows_uses(source, product=True)
++
++
++@pytest.mark.parametrize(
++    "source",
++    [
++        "from trader.admin.vault.windows import WindowsVault\n",
++        "import pytest as check\n@check.mark.windows_credman\ndef test_old(): pass\n",
++        "from pytest import mark as marker\n@marker.windows_only\ndef test_old(): pass\n",
++        "request.node.get_closest_marker('windows_credman')\n",
++        "class WindowsVault: pass\n",
++    ],
++)
++def test_development_filename_never_exempts_a_backend_or_retired_marker(source: str) -> None:
++    assert windows_uses(source, product=False)
++
++
++@pytest.mark.parametrize(
++    "source",
++    [
++        (
++            "if sys.platform != 'linux' or os.name != 'posix':\n"
++            "    raise RuntimeError('Linux required')\n"
++        ),
++        "native = sys.platform == 'linux' and os.name == 'posix'\n",
++        "fixture = {'leak.py': 'import win32crypt\\n'}\n",
++        "WINDOWS_ONLY_NAMES = {'pywin32', 'pywin32-ctypes'}\n",
++        'message = "Windows client public-key output encoding"\n',
++    ],
++)
++def test_linux_guards_and_negative_fixture_data_are_preserved(source: str) -> None:
++    assert windows_uses(source, product=True) == []
++
++
++def test_development_platform_selection_is_permitted_without_any_filename_grant() -> None:
++    source = "import os\nif os.name == 'nt':\n    client = 'System32/OpenSSH/ssh.exe'\n"
++    assert windows_uses(source, product=False) == []
++    assert windows_uses(source, product=True)
++    assert windows_uses(source + "import win32cred\n", product=False)
+--- a/tests/architecture/test_process_boundaries.py
++++ b/tests/architecture/test_process_boundaries.py
+@@ -45,7 +45,15 @@
+ CLOCK_MODULE = SRC_ROOT / "trader_domain" / "clock.py"
+ 
+ # Modules whose presence in sys.modules after `import <satellite>` is a boundary breach.
+-FORBIDDEN_AT_RUNTIME = ("sqlalchemy", "alembic", "apsw", "win32cred", "win32crypt", "keyring")
++FORBIDDEN_AT_RUNTIME = (
++    "sqlalchemy",
++    "alembic",
++    "apsw",
++    "win32cred",
++    "win32crypt",
++    "keyring",
++    "cryptography.hazmat.primitives.ciphers",
++)
+ # The safe box (.cache/si-design/PLAN.md task SI0) has its own lock without the base set.
+ SAFEBOX = "trader_safebox"
+ 
+@@ -153,11 +161,45 @@
+     loaded = _modules_loaded_by(package)
+     peers = set(SATELLITES) - {package}
+     assert not {name for name in loaded if name.split(".")[0] in {"trader", *peers}}
+-    assert not {name for name in loaded if name.split(".")[0] in FORBIDDEN_AT_RUNTIME}
++    assert not _forbidden_runtime_modules(loaded)
+ 
+ 
+ def test_importing_the_domain_loads_no_other_project_package() -> None:
+     loaded = _modules_loaded_by(DOMAIN)
+     others = set(PROJECT_PACKAGES) - {DOMAIN}
+     assert not {name for name in loaded if name.split(".")[0] in others}
+-    assert not {name for name in loaded if name.split(".")[0] in FORBIDDEN_AT_RUNTIME}
++    assert not _forbidden_runtime_modules(loaded)
++
++
++def _forbidden_runtime_modules(loaded: set[str]) -> set[str]:
++    return {
++        name
++        for name in loaded
++        if any(name == prefix or name.startswith(f"{prefix}.") for prefix in FORBIDDEN_AT_RUNTIME)
++    }
++
++
++def test_runtime_bans_match_dotted_children_without_confusing_near_prefixes() -> None:
++    assert _forbidden_runtime_modules(
++        {
++            "win32cred",
++            "win32crypt.child",
++            "cryptography.hazmat.primitives.ciphers",
++            "cryptography.hazmat.primitives.ciphers.aead",
++        }
++    ) == {
++        "win32cred",
++        "win32crypt.child",
++        "cryptography.hazmat.primitives.ciphers",
++        "cryptography.hazmat.primitives.ciphers.aead",
++    }
++    assert (
++        _forbidden_runtime_modules(
++            {
++                "cryptography.hazmat.primitives.ciphers_near",
++                "win32credential",
++                "trader_domain",
++            }
++        )
++        == set()
++    )

@@ -1,0 +1,79 @@
+--- a/tests/unit/ctl/test_real_wiring.py
++++ b/tests/unit/ctl/test_real_wiring.py
+@@ -27,7 +27,6 @@
+ from tests.unit.config.support import valid_bootstrap
+ from tests.unit.ctl.support import LABEL, new_clock
+ from tests.unit.ctl.world import world
+-from tests.unit.vault.recording_backend import RecordingBackend
+ from tests.unit.vault.support import FaultyVault, canary
+ from tests.unit.vault.test_vault_contract import LinuxVaultCase, linux_case
+ from trader.adapters.base import ExchangeAdapter, prove_read_only
+@@ -46,7 +45,7 @@
+ from trader.admin.ctl.wiring import KeyNotReadyError
+ from trader.admin.vault import filevault as file_owner
+ from trader.admin.vault.errors import KeyMismatchError, VaultError, VaultUnavailableError
+-from trader.admin.vault.fileformat import FileKeys, derive
++from trader.admin.vault.fileformat import EntryRecord, FileKeys, Subkeys, derive, open_entry_record
+ from trader.admin.vault.filevault import FileVault, VaultState
+ from trader.admin.vault.keypairs import KeyManager, private_entry, record_entry
+ from trader.admin.vault.memory import InMemoryVault
+@@ -171,32 +170,35 @@
+     assert fetched == [record_entry(LABEL)]
+ 
+ 
+-@pytest.mark.skipif(os.name != "nt", reason="needs the Windows APIs")
+-def test_the_key_check_never_reads_the_blob_of_the_private_key_on_the_windows_vault() -> None:
+-    """SAFE-08, F7: ``WindowsVault.exists`` reads the blob, so the record is taken at the backend.
+-
+-    Only ``read_adapter`` (through ``KeyManager.signer``) may read the private entry; the control
+-    at the end shows the recorder does see such a read.
+-    """
+-    from trader.admin.vault.windows import WindowsVault  # noqa: PLC0415
+-
+-    backend = RecordingBackend()
+-    vault = WindowsVault("trader-test-read-key-check", backend=backend)
++def test_the_key_check_never_decrypts_the_private_entry_on_the_native_file_vault(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    """read_key is metadata-only; the real adapter provides the private-read positive control."""
++    case = linux_case(tmp_path)
++    vault = case.vault
+     keys = KeyManager(vault, new_clock())
+     keys.generate(LABEL)
+     keys.set_api_key_id(LABEL, canary("KEYID"))
+     wiring = _wiring(vault, keys)
+-    backend.forget()
++    decrypted: list[str] = []
++    original = open_entry_record
++    assert _same_native_opener(vars(file_owner)["open_entry_record"], original)
++
++    def observed(subkeys: Subkeys, namespace: str, record: EntryRecord) -> Secret:
++        decrypted.append(record.name)
++        return original(subkeys, namespace, record)
++
++    monkeypatch.setattr(file_owner, "open_entry_record", observed)
+     wiring.read_key(LABEL)
+-    assert backend.private_reads() == []
+-    assert backend.reads == [vault.target_name(record_entry(LABEL))]
++    assert private_entry(LABEL) not in decrypted
++    assert decrypted == [record_entry(LABEL)]
+ 
+     async def build() -> None:
+         adapter = wiring.read_adapter(LABEL)
+         await adapter.close()
+ 
+     asyncio.run(build())
+-    assert vault.target_name(private_entry(LABEL)) in backend.private_reads()
++    assert decrypted.count(private_entry(LABEL)) == 1
+ 
+ 
+ # --- the adapters --------------------------------------------------------------------------------
+@@ -563,3 +565,8 @@
+         assert rig.futures.requests == []
+         assert rig.spot.requests == []
+         assert rig.coin_m.requests == []
++
++
++def _same_native_opener(consumer: object, original: object) -> bool:
++    """Keep actual consumer identity without narrowing the typed original to Any."""
++    return consumer is original

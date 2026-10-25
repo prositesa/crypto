@@ -1,0 +1,25 @@
+--- a/tests/architecture/rules/scope.py
++++ b/tests/architecture/rules/scope.py
+@@ -146,6 +146,7 @@
+ # import contract AR-D-06-WS bars the same module from ``trader.adapters.binance`` as well.
+ PHASE_3_BARRED_MODULES = frozenset({"ctypes"})
+ PHASE_3_PATH_PREFIXES = ("src/trader/marketdata/", "src/trader/sys/marketcheck/")
++# Win32 credential names remain permanent bans after L7 removes their two old grants.
+ CREDENTIAL_MODULES = frozenset(
+     {
+         "win32cred", "win32crypt", "keyring", "cryptography", "jwt", "nacl", "Crypto",
+@@ -618,14 +619,6 @@
+         "a property that reads the withdrawal flags an API key reports (no withdrawal exists)",
+     ),
+     # --- the Vault and its commands: the only place a secret is read or a key is made ---
+-    Grant(
+-        f"{_VAULT}/windows.py", "SCOPE-CRED", "imports win32cred",
+-        f"{_PHASE_2}; SECURITY section 4, CRED-01", "the Credential Manager backend of the Vault",
+-    ),
+-    Grant(
+-        f"{_VAULT}/windows.py", "SCOPE-CRED", "imports win32crypt",
+-        f"{_PHASE_2}; SECURITY section 4, CRED-03", "the DPAPI overflow file of the Vault",
+-    ),
+     Grant(
+         f"{_VAULT}/keypairs.py", "SCOPE-CRED", "imports cryptography",
+         f"{_PHASE_2}; SECURITY SC-D03, RD-Q-28", "local Ed25519 key generation (public key only)",

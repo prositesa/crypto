@@ -1,0 +1,64 @@
+{
+  "V3_source_ready": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-user-events-implementation\\scope-and-events-candidate-v3\\proof\\source-ready.json",
+    "sha256": "d51530a0848fa33a8a7d0d4609a82b34abef7f76d862e06b98508a17d11f97ed"
+  },
+  "acceptance_limits": [
+    "Source-only eligibility for ROOT apply/checkpoint and bounded actual metadata controls",
+    "45 static planned cases unexecuted by reviewer; no native or full Phase5/E1 acceptance",
+    "No UserEvent133, static/type or oldsource review replay; real streams/private IO/VenueEvents require separate owned scope"
+  ],
+  "actions": {
+    "Git": 0,
+    "mypy": 0,
+    "native": 0,
+    "project_imports": 0,
+    "scanner_guard_calls": 0,
+    "statics": 0,
+    "tests": 0,
+    "tracked_or_candidate_edits": 0
+  },
+  "closed_disposition": {
+    "P5-SCOPE-V1-01": "CLOSED on V2; reused exact frozen table and previous independent proof",
+    "P5-SCOPE-V1-02": "CLOSED: existing frontier plus exact six legitimate validator names excludes __init_subclass__ and other newly introduced automatic hook methods. Deferred validator bodies stay unchanged; no arbitrary Python-flow proof claimed."
+  },
+  "issues": [],
+  "pins": {
+    "native133test": "a574dfb622efb1c80cb13c4bb8a85257a7606be5335ca74c180773107e88d6b8",
+    "scope.py": "d1a49ec6dbb51ea9ac139c38e06330e251b98d8c6ff562eea3dba93081e549cb",
+    "tripwires.py": "f6e8bad6e2dc8336c3a3a68b6996715696861fdd0bf228ad0d08e533fed74d02",
+    "user_events.py": "c46eb8157b2a8704a78098c7dca3af20e1d839ef38104fdd08e3d9c452ee53d3"
+  },
+  "prior_receipts": {
+    "V1": {
+      "original_two_findings_preserved": true,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-user-events-implementation\\scope-and-events-candidate\\proof\\handoff-independent-review-v1.json",
+      "sha256": "2d3460a4bc0afc4de3e36f66075fbdda717d2413202b1fe305cc2dd5151c7d54"
+    },
+    "V2": {
+      "issue1_closed_reused_not_rereviewed": true,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-user-events-implementation\\scope-and-events-candidate-v2\\proof\\handoff-independent-review-v2.json",
+      "sha256": "5262bf904c6d81e3364ea588783b7a6daca79694e9a0be73643a867736304e6d"
+    }
+  },
+  "reviewer": "handoff_audit independent V3 finding-only followup",
+  "status": "CLOSED_FINDINGS_DELTA_ISSUES_EMPTY_SOURCE_ONLY",
+  "verified": {
+    "all_other_V2_definitions_tables_imports_and_predicates_exact": true,
+    "all_prior44controlcases_and_fault_bodies_exact_after_only_removing_new_hook_case": true,
+    "automatic_import_time_hooks_rejected_by_method_name_before_any_body_use": true,
+    "method_frontier_old_checks_exact_after_removing_only_new_set_and_name_assertion": true,
+    "native_method_bodies_not_changed_or_reinspected": true,
+    "one_direct_hook_counterexample_syntax_valid": true,
+    "scope_V2_byte_exact": true,
+    "six_literal_allowed_names_equal_actual_unchanged_producer_methods": [
+      "_detach_close_info",
+      "_detach_key",
+      "_no_invented_native_times",
+      "_position_scopes_match",
+      "_scope_matches_key",
+      "_symbol_scope_matches"
+    ],
+    "whole_tripwires_module_AST_reverse_exact_after_only3tinychanges": true
+  }
+}

@@ -14,6 +14,7 @@ from tests.architecture.rules.scope import (
     _STREAM_WRITE_VERBS,
     BULK_VERBS,
     BULK_WORDS,
+    LINUX_PORT_GRANTS,
     NETWORK_CALL_NAMES,
     NETWORK_MODULES,
     NOUN_FIRST_VERBS,
@@ -918,7 +919,6 @@ def test_phase_2_credential_libraries_are_granted_in_the_vault_and_the_signer_on
     paths = {grant.path for grant in PHASE_2_GRANTS if grant.rule == "SCOPE-CRED"}
     assert paths == {
         "src/trader/adapters/base/transport/signing.py",
-        "src/trader/admin/vault/windows.py",
         "src/trader/admin/vault/keypairs.py",
         "src/trader/admin/vault/console.py",
     }
@@ -1349,3 +1349,84 @@ def test_native_empty_bypass_does_not_extend_fresh_name_lifetimes(
         return events
 
     assert run(scope_rule._stream_findings) == run(_before_native_empty_bypass())
+
+
+# L6 adds a separate one-row table; the original Phase 2/3 tables above stay exact.
+def _assert_exact_linux_port_rows(rows: tuple[Grant, ...]) -> None:
+    assert len(rows) == 1
+    assert [(row.path, row.rule, row.detail, row.document, row.reason) for row in rows] == [
+        (
+            "src/trader/admin/vault/fileformat.py",
+            "SCOPE-CRED",
+            "imports cryptography",
+            (
+                "readme-answers 2026-10-15 'Windows dropped' and 'Linux port approvals'; "
+                "RULES-PRECEDENCE M§56 amendment; ARCHITECTURE AR-P-02"
+            ),
+            "AES-256-GCM sealing of the encrypted local vault",
+        )
+    ]
+
+
+def test_linux_port_table_has_only_its_literal_owned_crypto_row() -> None:
+    _assert_exact_linux_port_rows(LINUX_PORT_GRANTS)
+
+
+@pytest.mark.parametrize(
+    "path", ["src/trader/admin/vault/fileformat.py", "src/trader/admin/vault/filevault.py"]
+)
+def test_a_second_linux_port_grant_cannot_pass_the_literal_pin(path: str) -> None:
+    extra = Grant(path, "SCOPE-CRED", "imports cryptography", "unapproved", "unapproved")
+    with pytest.raises(AssertionError):
+        _assert_exact_linux_port_rows((*LINUX_PORT_GRANTS, extra))
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "from cryptography.hazmat.primitives.ciphers.aead import AESGCM\n",
+        "from cryptography.hazmat.primitives.kdf.hkdf import HKDF\n",
+    ],
+    ids=["AEAD", "HKDF"],
+)
+def test_linux_port_grant_matches_the_original_raw_crypto_finding(source: str) -> None:
+    found = scan_text(scan_scope_law, source, label="src/trader/admin/vault/fileformat.py")
+    assert [(row.rule, row.detail) for row in found] == [("SCOPE-CRED", "imports cryptography")]
+    assert apply_grants(found, LINUX_PORT_GRANTS) == []
+    assert unused_grants(found, LINUX_PORT_GRANTS) == []
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "src/trader/admin/vault/filevault.py",
+        "src/trader/admin/vault/vaultkey.py",
+        "src/trader/admin/vault/fileformat_extra.py",
+        "src/trader/risk/crypto.py",
+    ],
+)
+def test_linux_port_grant_does_not_authorize_crypto_in_another_file(path: str) -> None:
+    source = "from cryptography.hazmat.primitives.ciphers.aead import AESGCM\n"
+    found = scan_text(scan_scope_law, source, label=path)
+    assert [(row.rule, row.detail) for row in found] == [("SCOPE-CRED", "imports cryptography")]
+    assert apply_grants(found, LINUX_PORT_GRANTS) == found
+
+
+def test_linux_port_crypto_grant_does_not_hide_other_restricted_imports() -> None:
+    source = "import cryptography\nimport getpass\nimport subprocess\n"
+    found = scan_text(scan_scope_law, source, label="src/trader/admin/vault/fileformat.py")
+    remaining = apply_grants(found, LINUX_PORT_GRANTS)
+    assert {(row.rule, row.detail) for row in remaining} == {
+        ("SCOPE-CRED", "imports getpass"),
+        ("SCOPE-PROC", "imports subprocess"),
+    }
+
+
+def test_linux_port_identity_does_not_forgive_a_new_equal_restricted_row() -> None:
+    original = LINUX_PORT_GRANTS[0]
+    copied = Grant(
+        original.path, original.rule, original.detail, original.document, original.reason
+    )
+    assert copied == original
+    assert copied is not original
+    assert new_restricted_grants(PHASE_2_GRANTS + LINUX_PORT_GRANTS, (copied,)) == [copied]

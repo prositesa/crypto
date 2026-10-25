@@ -1,0 +1,62 @@
+--- stage-3/pyproject.toml
++++ resolved/pyproject.toml
+@@ -298,6 +298,7 @@
+ include_external_packages = true
+ contract_types = [
+   "vault_primitive_imports: tests.architecture.rules.vault_crypto.VaultPrimitiveImportContract",
++  "exact_optional_forbidden: tests.architecture.rules.exec_static.ExactOptionalSourcesForbiddenContract",
+ ]
+ 
+ # BEGIN IMPORT-LINTER CONTRACTS (owner: boundary agent)
+@@ -611,4 +612,51 @@
+ ]
+ broken_contract_guidance = "Q-SI3-1/A3 and Linux L6/L7: direct cipher and KDF primitive imports belong in trader.admin; the sole credential importer is separately pinned by the scope rule. Original Win32 and SAFE_BOX graph contracts remain in force."
+ 
++# P5 E0: only six exact absent future source leaves may be omitted by the custom contract;
++# present sources use ForbiddenContract unchanged. Independent pins/fixtures reject vacuity.
++[[tool.importlinter.contracts]]
++id = "AR-P-05-DISPATCH"
++name = "AR-P-05: dispatch and emergency never reach durable services or engines"
++type = "exact_optional_forbidden"
++source_modules = ["trader.execution.dispatch", "trader.execution.emergency", "trader.execution.ejournal", "trader.execution.volatile", "trader.sys.control.emergency_mode"]
++forbidden_modules = ["trader.store", "trader.execution.oms", "trader.bus", "trader.recon", "trader.risk", "trader.agent", "trader.tools", "trader.learn", "trader.admin.api", "trader_dash", "trader_ctl", "trader_harness", "trader_shim", "trader_lab"]
++allow_indirect_imports = false
++broken_contract_guidance = "P5 E0 / EX-T06 / RC-14: dispatch, emergency, ejournal, volatile and emergency_mode depend only on injected L0 ports; no durable services, risk, OMS, bus, recon, AI or satellites, even indirectly."
++
++[[tool.importlinter.contracts]]
++id = "AR-P-05-GUARD"
++name = "AR-P-05: protection and reconciliation never call the risk engine"
++type = "exact_optional_forbidden"
++source_modules = ["trader.execution.guard", "trader.recon"]
++forbidden_modules = ["trader.risk"]
++allow_indirect_imports = false
++broken_contract_guidance = "P5 E0 / P4 H5-06: protective Guard and Recon use the independent L0 reduce-only validity helper, never trader.risk or evaluate."
++
++[[tool.importlinter.contracts]]
++id = "AR-P-05-TRADEFACE"
++name = "AR-P-05: only the service composes the private Binance faces"
++type = "forbidden"
++source_modules = ["trader", "trader.config", "trader.store", "trader.bus", "trader.marketdata", "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.adapters", "trader.agent", "trader.tools", "trader.learn", "trader.admin", "trader.config.**", "trader.store.**", "trader.bus.**", "trader.marketdata.**", "trader.intel.**", "trader.risk.**", "trader.execution.**", "trader.recon.**", "trader.adapters.**", "trader.agent.**", "trader.tools.**", "trader.learn.**", "trader.admin.**", "trader.sys", "trader.sys.preflight", "trader.sys.marketcheck", "trader.sys.preflight.**", "trader.sys.marketcheck.**", "trader.sys.control.**"]
++forbidden_modules = ["trader.adapters.binance.trade_face", "trader.adapters.binance.trade_endpoints", "trader.adapters.binance.user_stream", "trader.adapters.binance.recon_reads", "trader.adapters.binance.license"]
++allow_indirect_imports = false
++as_packages = false
++broken_contract_guidance = "P5 E0 / AMENDMENT5: only trader.sys.service composes the private request builders and user stream; engines, ctl, preflight, market data and paper never reach them. The independent frontier test rejects any uncovered new core module."
++
++[[tool.importlinter.contracts]]
++id = "AR-P-05-VENUES"
++name = "AR-P-05: simulation and paper never reach Binance or a database"
++type = "forbidden"
++source_modules = ["trader.adapters.sim", "trader.adapters.paper"]
++forbidden_modules = ["trader.adapters.binance", "sqlite3", "sqlalchemy", "alembic"]
++allow_indirect_imports = false
++broken_contract_guidance = "P5 E0 / C-07 / C-28: SimExchange and PaperVenue use injected repositories and no Binance adapter or database library, directly or indirectly."
++
++[[tool.importlinter.contracts]]
++id = "AR-P-05-INV03"
++name = "AR-P-05: AI-facing code ends at an intent and never reaches execution"
++type = "forbidden"
++source_modules = ["trader.tools", "trader.agent", "trader.learn", "trader_dash", "trader_ctl", "trader_harness", "trader_shim"]
++forbidden_modules = ["trader.execution", "trader.adapters.binance.trade_face"]
++allow_indirect_imports = false
++broken_contract_guidance = "P5 E0 / INV-03: every AI-facing path ends at a typed TradeIntent; it never reaches execution or the private Binance face, including indirect paths."
+ # END IMPORT-LINTER CONTRACTS

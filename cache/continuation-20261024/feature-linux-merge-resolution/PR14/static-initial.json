@@ -1,0 +1,35 @@
+[
+  {
+    "name": "ruff",
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "tests/architecture/rules/contracts.py",
+      "tests/architecture/rules/linter.py",
+      "tests/architecture/test_import_contracts.py",
+      "tests/architecture/test_tripwires.py"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e0-guardrails",
+    "exit_code": 0,
+    "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "output": "All checks passed!\n"
+  },
+  {
+    "name": "format",
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--no-cache",
+      "tests/architecture/rules/contracts.py",
+      "tests/architecture/rules/linter.py",
+      "tests/architecture/test_import_contracts.py",
+      "tests/architecture/test_tripwires.py"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e0-guardrails",
+    "exit_code": 0,
+    "sha256": "177f260a5645724013185e4b140c7045cc39e56c0c97b120f5cb23599f85f0de",
+    "output": "4 files already formatted\n"
+  }
+]

@@ -1,0 +1,83 @@
+{
+  "absolute_owned_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt\\tests\\architecture\\test_tripwires.py",
+  "before_conflicted_sha256": "80579014e8e06174d9ad55c756a5a06deb25833c92b8f133c442384545c57b65",
+  "checks": {
+    "pytest_native_runs": 0,
+    "ruff_check": "PASS",
+    "ruff_format_check": "PASS",
+    "runtime_project_imports": 0,
+    "strict_mypy_actual_merged_context_one_file": "PASS",
+    "syntax_compile_ast": "PASS",
+    "whole_gate_acceptance": false
+  },
+  "evidence": {
+    "AST-union-inventory.json": "7565a0c8d19ce274e85eaac5ec0d5f03ba0b472bb2b36f192d310d7590c81bcf",
+    "before-conflicted.py": "80579014e8e06174d9ad55c756a5a06deb25833c92b8f133c442384545c57b65",
+    "mypy-result.json": "f441ca28de3077be7b0e50b74406f3f017aec88a4b83c088ca0e52b916f2b558",
+    "mypy.log": "5d4b6d285b77932e3d08212c3b4974d0a803f98ec60408ac6ccf6a063fa6c19e",
+    "protected-after.json": "308ee13584f1cc95622944dda0ab8db4659f809dfb529a5650958e5f8f651ce3",
+    "protected-before.json": "69923373e5affd6a89981e3862fd257dc3e9ba3ea1cf1b50c63c1bd0a5fc71e2",
+    "resolved.py": "15843ed4a65db36bcb4e74c29e6a27d17dccae2ffda2620793e9321a5a1d0dc5",
+    "ruff-check.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "ruff-format.log": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50",
+    "ruff-results.json": "24343c5b3f29aa4b896228216918e44c4d72f7ba294e27b5309ada1fd477c5b7",
+    "stage1.py": "1e0c5f8ddc1bbaf24442217e63f4b94106b6c0527f5bba87af6942cba8493530",
+    "stage2-to-resolved.patch": "1ef6ddb029011d488afd9321f5e704c87f011efe1a6fb4248195ffd531b6c433",
+    "stage2-to-stage3.patch": "9795b5a22ae10179f62c5610659248d53bb6aa9b570c667f5710eefe50f02214",
+    "stage2.py": "6911c229fd5ddd2432bfb36b0188b7cbd22e0ac7436c7d3aba9a700d2355ae6a",
+    "stage3-to-resolved.patch": "dbb10df8cca4e833d7ec6399e8c03d2872ee5fdcfecfcb9d69fe6fd82fe77c5e",
+    "stage3.py": "419bb56fe61b9e54bf5ef19ab0dcad38c04a1c2a7562a01097525deec9d53d94"
+  },
+  "exact_function_union": {
+    "all_import_member_unions_and_nondef_top_level_multiset_union_exact": true,
+    "excluded_assertions": 0,
+    "excluded_windows_rows": 0,
+    "new_linux_tests": 2,
+    "new_p6_tests": 3,
+    "only_stage2_difference": "G12 phase3 earlier identity tuple gains LINUX_PORT_GRANTS exactly as accepted main; assertion remains expected []",
+    "stage2_43_of44_definitions_ast_exact": true,
+    "stage3_all43_definitions_ast_exact": true
+  },
+  "git": {
+    "notes": "File intentionally remains UU until ROOT audit and staging; no Git index/ref writes by author.",
+    "owned_path_status": "UU tests/architecture/test_tripwires.py",
+    "owned_path_unmerged_stages": "100644 d8681e6766950073dfb702eadd191d233edc9f17 1\ttests/architecture/test_tripwires.py\n100644 952e61274cbbc51dc2469cf8d3387e08c2143d81 2\ttests/architecture/test_tripwires.py\n100644 4b121c091bcbba0e4b877c26b99aaf1276b387e2 3\ttests/architecture/test_tripwires.py",
+    "stage_or_commit_operations": 0
+  },
+  "head": "8cab3c334cdcf24b5903a1427c8c79c4b0aba418",
+  "inventory": {
+    "resolved_assertions": 115,
+    "resolved_definitions": 46,
+    "resolved_test_definitions": 43,
+    "stage1_definitions": 41,
+    "stage2_assertions": 107,
+    "stage2_definitions": 44,
+    "stage3_assertions": 103,
+    "stage3_definitions": 43
+  },
+  "issues": [],
+  "merge_head": "c5661b82808cfd735e65d2aef3b673e831b73be5",
+  "next": "ROOT audits cached exact-stage union and protected pins, stages this owned file with ROOT-resolved docs, records Now/row/summary in same ordinary merge commit, and selects integrated review/gates; no old component replay inferred.",
+  "owner": "kr4_review",
+  "protected_feature_paths_unchanged": 97,
+  "protected_src_files_unchanged": 347,
+  "resolution": "Keep early-brain exact package/grant registration, then append the separately pinned single L6 Linux port grant. Other automatically merged incoming L6 changes retained. No grants or scan rules authored or broadened.",
+  "resolved_bytes": 26465,
+  "resolved_sha256": "15843ed4a65db36bcb4e74c29e6a27d17dccae2ffda2620793e9321a5a1d0dc5",
+  "security_boundary": "All 97 protected unique feature blobs including IMAGE helper1e00/testbe7 and profiles/manifests/provider data are exact. All 347 current src bytes unchanged across this operation; no product, provider limit, frozen profile, credential fence or grant-scope edits.",
+  "source_release": {
+    "claim_sha256": "53452239ef10cc3971ffecd55c9df18fa93f6b353cacf6cb279cc678d0c6aeb0",
+    "verified_sync_state": "38956f2db9af724e75283feaa5bf295047b97ab2"
+  },
+  "stage_blobs": {
+    "1": "d8681e6766950073dfb702eadd191d233edc9f17",
+    "2": "952e61274cbbc51dc2469cf8d3387e08c2143d81",
+    "3": "4b121c091bcbba0e4b877c26b99aaf1276b387e2"
+  },
+  "stage_sha256": {
+    "1": "1e0c5f8ddc1bbaf24442217e63f4b94106b6c0527f5bba87af6942cba8493530",
+    "2": "6911c229fd5ddd2432bfb36b0188b7cbd22e0ac7436c7d3aba9a700d2355ae6a",
+    "3": "419bb56fe61b9e54bf5ef19ab0dcad38c04a1c2a7562a01097525deec9d53d94"
+  },
+  "status": "SOURCE_READY_SINGLE_FILE_CONFLICT_RESOLVED_UNSTAGED_STATIC_GREEN_NATIVE_NOT_RUN"
+}

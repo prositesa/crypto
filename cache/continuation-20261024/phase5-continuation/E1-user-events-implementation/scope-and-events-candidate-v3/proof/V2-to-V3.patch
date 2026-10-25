@@ -1,0 +1,41 @@
+--- V2/tests/architecture/test_tripwires.py
++++ V3/tests/architecture/test_tripwires.py
+@@ -854,6 +854,15 @@
+ 
+ def _assert_e1_expiry_method_frontier(method: ast.FunctionDef | ast.AsyncFunctionDef) -> None:
+     """Definition-time expressions only; frozen legal validator bodies remain unexamined."""
++    allowed = {
++        "_detach_key",
++        "_scope_matches_key",
++        "_position_scopes_match",
++        "_symbol_scope_matches",
++        "_detach_close_info",
++        "_no_invented_native_times",
++    }
++    assert method.name in allowed, "only frozen validator names; no definition-time class hooks"
+     assert not method.args.defaults, "no evaluated method defaults"
+     assert all(value is None for value in method.args.kw_defaults), "no evaluated keyword defaults"
+     for argument in (*method.args.posonlyargs, *method.args.args, *method.args.kwonlyargs):
+@@ -1134,6 +1143,14 @@
+         ),
+     }
+     class_changes = {
++        "class-init-subclass-hook": (
++            "class _InstrumentRecord(_EventRecord):",
++            (
++                "class _InstrumentRecord(_EventRecord):\n"
++                "    def __init_subclass__(cls):\n"
++                '        globals()["Field"] = lambda *args, **kwargs: None'
++            ),
++        ),
+         "existing-class-subscript": (
+             "class _InstrumentRecord(_EventRecord):",
+             (
+@@ -1264,6 +1281,7 @@
+         "except-shadow",
+         "match-shadow",
+         "dynamic-rebind",
++        "class-init-subclass-hook",
+         "class-global-field",
+         "class-model-config",
+         "class-call",

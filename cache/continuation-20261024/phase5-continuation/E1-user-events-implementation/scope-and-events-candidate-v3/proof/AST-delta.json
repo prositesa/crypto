@@ -1,0 +1,20 @@
+[
+  {
+    "path": "tests/architecture/rules/scope.py",
+    "V2_sha256": "d1a49ec6dbb51ea9ac139c38e06330e251b98d8c6ff562eea3dba93081e549cb",
+    "V3_sha256": "d1a49ec6dbb51ea9ac139c38e06330e251b98d8c6ff562eea3dba93081e549cb",
+    "changed_nodes": [],
+    "inverse_full_AST_exact_after_three_explicit_reversals": true
+  },
+  {
+    "path": "tests/architecture/test_tripwires.py",
+    "V2_sha256": "6a6846c90e0da5e00b49f000f9bf159f12d0ef7940d59f8a4c256e6e306d2e7c",
+    "V3_sha256": "f6e8bad6e2dc8336c3a3a68b6996715696861fdd0bf228ad0d08e533fed74d02",
+    "changed_nodes": [
+      "_assert_e1_expiry_method_frontier",
+      "_e1_expiry_fault",
+      "test_e1_expiry_name_grants_cannot_hide_payload_execution_or_type_shadowing"
+    ],
+    "inverse_full_AST_exact_after_three_explicit_reversals": true
+  }
+]

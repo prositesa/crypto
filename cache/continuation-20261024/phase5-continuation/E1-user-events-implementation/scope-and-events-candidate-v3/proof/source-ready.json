@@ -1,0 +1,64 @@
+{
+  "V2_frozen_sha256": "50f26799cb8d55172733b6bf0092cd3caadf902bb42c49178b62cf59215f77cf",
+  "V2_issue1_global_table": "CLOSED reused; byte/ASTunchanged inV3, no table re-review needed",
+  "V2_issue2": "same import-time mutation defect: Python invokes __init_subclass__ at the next native subclass declaration; V3 allows only exact six current frozen method names in addition to existing definition-time header/default/decorator controls",
+  "actual_frozen_validator_names": [
+    "_detach_close_info",
+    "_detach_key",
+    "_no_invented_native_times",
+    "_position_scopes_match",
+    "_scope_matches_key",
+    "_symbol_scope_matches"
+  ],
+  "candidate_root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-user-events-implementation\\scope-and-events-candidate-v3\\source",
+  "checks": {
+    "actual_PR15_target1_coherent2shadow_mypy": {
+      "context_pins_unchanged": true,
+      "elapsed_ns": 3828038500,
+      "exit": 0,
+      "log": "Success: no issues found in 1 source file\r\n",
+      "log_sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff"
+    },
+    "changed_tripwires_Ruff_format": "PASS",
+    "first_static_parentheses_issue_preserved": "static-r1.json",
+    "native_tests_production_imports": 0,
+    "scope_and_table": "unchanged/reused, not rechecked",
+    "syntax": "compile only"
+  },
+  "files": [
+    {
+      "V2_sha256": "d1a49ec6dbb51ea9ac139c38e06330e251b98d8c6ff562eea3dba93081e549cb",
+      "V3_sha256": "d1a49ec6dbb51ea9ac139c38e06330e251b98d8c6ff562eea3dba93081e549cb",
+      "changed_nodes": [],
+      "inverse_full_AST_exact_after_three_explicit_reversals": true,
+      "path": "tests/architecture/rules/scope.py"
+    },
+    {
+      "V2_sha256": "6a6846c90e0da5e00b49f000f9bf159f12d0ef7940d59f8a4c256e6e306d2e7c",
+      "V3_sha256": "f6e8bad6e2dc8336c3a3a68b6996715696861fdd0bf228ad0d08e533fed74d02",
+      "changed_nodes": [
+        "_assert_e1_expiry_method_frontier",
+        "_e1_expiry_fault",
+        "test_e1_expiry_name_grants_cannot_hide_payload_execution_or_type_shadowing"
+      ],
+      "inverse_full_AST_exact_after_three_explicit_reversals": true,
+      "path": "tests/architecture/test_tripwires.py"
+    }
+  ],
+  "next": "handoff samefinding2 tiny delta followup; ROOT apply/checkpoint+native only after review; Phase6next audit remains separate",
+  "preserved": "all production UserEvent/ports source, actual validator method bodies and prior44planned cases, scope table/global identity oracle and generic scanner unchanged; no universal Python-flow claim",
+  "proofs": {
+    "AST-delta.json": "8589fe92f3b39b602709fcf07882d57e703baafe6436d391ae11250c99385821",
+    "V2-to-V3.patch": "60f3f4f08e13104215d54f9ef6f991f71fbb7890b90136980c380a246f20de70",
+    "mypy-request.json": "2994d3d29f820be67774f3fc1ded4d81748244b140ea17071421c330738c35c8",
+    "mypy-result.json": "cd36eae727b1272430b931b11e9bd1712c9d429cd212e48bf298740a378f63ed",
+    "mypy.log": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+    "native-selection-proposed.json": "db1d54a8e64674158f20ca26c1eb7edd280f2577e9c83c9e4ed7c5859ffed92f",
+    "static-r1.json": "70a7057867731028831e8d1c60b0312c5290f35459fc68f51030c7d767f4449e",
+    "static.json": "0ae4aa4dd299ec5099ebb34c0b5b3f8ed8638c52eaa8e5870bc4a45ea172ae84"
+  },
+  "protected_native133test_sha256": "a574dfb622efb1c80cb13c4bb8a85257a7606be5335ca74c180773107e88d6b8",
+  "protected_userEvent_sha256": "c46eb8157b2a8704a78098c7dca3af20e1d839ef38104fdd08e3d9c452ee53d3",
+  "static_planned_controls": 45,
+  "status": "FROZEN_P5_SCOPE_V3_TINY_IMPORT_TIME_HOOK_CLOSURE"
+}

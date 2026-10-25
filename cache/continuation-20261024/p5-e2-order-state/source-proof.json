@@ -1,0 +1,137 @@
+{
+  "schema": "p5-e2-order-state-owned3-source-proof-v1",
+  "created_utc": "2026-10-25T19:58:45.311765+00:00",
+  "tree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+  "reported_head": "0832c36966d7cbbab658219a9ec7dca43fdc07cf",
+  "base_E1": "49f354c51451ad962d8c3940b02ce64e1cf0778e",
+  "claim_sha256": "f9cc35e9263220b5d86f4040adf2ea72caf5b2c192fdee272da9a23e6b1afc32",
+  "release_sha256": "10d895a5aec0579f40be4e10d574890a77349e1a27b3232f17981386e971fae0",
+  "source": {
+    "src/trader_domain/exec_machine.py": {
+      "sha256": "a1cb3fde6d3bf91ee94fcdf2f00ff96bdb8c843ac452da4f8162ccf771875618",
+      "bytes": 32407,
+      "lines": 844,
+      "test_defs": 0,
+      "assert_nodes": 0,
+      "imports": [
+        "dataclasses",
+        "decimal",
+        "enum",
+        "pydantic",
+        "trader_domain.contract_family",
+        "trader_domain.exchange_models",
+        "trader_domain.exec_ids",
+        "trader_domain.outcomes",
+        "trader_domain.risk_intent",
+        "trader_domain.user_events",
+        "trader_domain.venue_models",
+        "trader_domain.venues",
+        "typing"
+      ]
+    },
+    "tests/unit/execution/test_order_table.py": {
+      "sha256": "aa4e8fdedd0041a993fcdf9e6a152091cdd8fe44cbcf264b66f33d4d44419359",
+      "bytes": 32075,
+      "lines": 811,
+      "test_defs": 40,
+      "assert_nodes": 118,
+      "imports": [
+        "dataclasses",
+        "decimal",
+        "pytest",
+        "trader_domain",
+        "trader_domain.contract_family",
+        "trader_domain.exchange_models",
+        "trader_domain.exec_ids",
+        "trader_domain.outcomes",
+        "trader_domain.risk_intent",
+        "trader_domain.user_events",
+        "trader_domain.venue_models",
+        "trader_domain.venues",
+        "typing"
+      ]
+    },
+    "tests/unit/execution/test_oms_properties.py": {
+      "sha256": "60ce28aed193f5a6380127891856f193c532def19ac50a945e787c1a85a633f8",
+      "bytes": 9144,
+      "lines": 253,
+      "test_defs": 4,
+      "assert_nodes": 34,
+      "imports": [
+        "hypothesis",
+        "json",
+        "tests.unit.execution",
+        "trader_domain",
+        "trader_domain.contract_family",
+        "trader_domain.exchange_models",
+        "trader_domain.exec_ids",
+        "trader_domain.guard_wire",
+        "trader_domain.outcomes",
+        "typing"
+      ]
+    }
+  },
+  "protected": {
+    "count": 1257,
+    "changed": []
+  },
+  "property_preservation": {
+    "old_prefix_sha256": "1d211602257c1ad7df7e6871875332226ce9ae2d2b45abfe24bceee9d75773bd",
+    "old_prefix_bytes": 6451,
+    "entire_old_prefix_byteexact": true,
+    "old_definitions_AST_exact": 3,
+    "old_assert_nodes": 26,
+    "added_definition_names": [
+      "test_op1_normal_order_terminal_monotone_and_absence_rules"
+    ],
+    "old_profiles_examples_and_settings_unchanged": true
+  },
+  "public_names": [
+    "OrderState",
+    "EvidenceSource",
+    "LocalAction",
+    "PendingOp",
+    "EffectKind",
+    "OrderEffect",
+    "OrderRecord",
+    "LocalEvidence",
+    "OrderEvidence",
+    "ReadObservation",
+    "AbsenceFacts",
+    "TimerEvidence",
+    "apply_evidence"
+  ],
+  "pure_L0": {
+    "effectful_imports": [],
+    "effectful_builtin_calls": [],
+    "no_sender_store_network_accountbook_risk_call_or_other_machine_stub": true,
+    "syntax_compile_without_execution": "PASS3"
+  },
+  "E1_source_pins_unchanged": {
+    "src/trader_domain/venue_models.py": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985",
+    "src/trader_domain/venue_ports.py": "dfa4bcaee343214cdb55a7d5187ef6ec046aea078972cd26079c634372aa9466",
+    "src/trader_domain/exec_ids.py": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945",
+    "src/trader_domain/user_events.py": "c46eb8157b2a8704a78098c7dca3af20e1d839ef38104fdd08e3d9c452ee53d3",
+    "src/trader_domain/outcomes.py": "a718b650aead56222fa16acbd3b8de0b9c8d62c8f1e519bde9ed0486ae104333",
+    "src/trader_domain/exchange_models.py": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe",
+    "src/trader_domain/contract_family.py": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631"
+  },
+  "implemented_bounds": [
+    "O1-O19 normal-order state/effect data; no runtime transaction proof or effect consumer",
+    "R/S/Q source precedence with native own-order exchange-time only, receiver monotonic verification deadline separate, unknown native time not synthesized from E/T or receiver stamps",
+    "Cumulative quantities monotone; exact arithmetic in private decimal context; ACKED/partial/FILLED records require consistent quantities; unknown/contradictory late fill protects delta and requests verification",
+    "Native order/client/scope/key/family bindings checked; UNKNOWN family stays UNKNOWN; accepted async result without native state remains ACCEPTED_PENDING",
+    "O17 structured negative reads after horizon/settle and1s spacing, coverage/cursor/native empty reads and position facts; no positive-fill contradiction or foreign-venue Binance code borrowing; no verified boolean",
+    "Position unchanged compares signed quantity, entry price, quantity unit, margin type/asset and leverage; transient mark/unrealizedPnL/update time are not position changes",
+    "Only ABSENT may leave terminal on late S/Q native evidence; other terminal contradictions retain state and preserve any new fill protection",
+    "Readsets/effects are immutable facts/data; actual snapshot acquisition, coverage truth, producer authentication and stable-read/unfreeze consumption remain runtime/recon responsibilities"
+  ],
+  "author_actions": {
+    "Git": 0,
+    "pytest": 0,
+    "native": 0,
+    "product_imports": 0,
+    "credentials": 0,
+    "router": 0
+  }
+}

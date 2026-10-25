@@ -1,0 +1,161 @@
+{
+  "schema": "p5-e2-normal-order-state-source-ready-v1",
+  "status": "IMPLEMENTED_STATIC_GREEN; ROOT_NEW_TABLE_OP1_NATIVE_AND_BATCH_REVIEW_PENDING",
+  "owner": "provider_final_review NEW2+APPENDONLYproperty; ROOT docs/Git/native/review/scope",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+  "branch": "codex/p5-e2-order-state",
+  "base_E1": "49f354c51451ad962d8c3940b02ce64e1cf0778e",
+  "reported_start_head": "0832c36966d7cbbab658219a9ec7dca43fdc07cf",
+  "claim_sha256": "f9cc35e9263220b5d86f4040adf2ea72caf5b2c192fdee272da9a23e6b1afc32",
+  "source_release_sha256": "10d895a5aec0579f40be4e10d574890a77349e1a27b3232f17981386e971fae0",
+  "source": {
+    "src/trader_domain/exec_machine.py": {
+      "sha256": "a1cb3fde6d3bf91ee94fcdf2f00ff96bdb8c843ac452da4f8162ccf771875618",
+      "bytes": 32407,
+      "lines": 844,
+      "test_defs": 0,
+      "assert_nodes": 0,
+      "imports": [
+        "dataclasses",
+        "decimal",
+        "enum",
+        "pydantic",
+        "trader_domain.contract_family",
+        "trader_domain.exchange_models",
+        "trader_domain.exec_ids",
+        "trader_domain.outcomes",
+        "trader_domain.risk_intent",
+        "trader_domain.user_events",
+        "trader_domain.venue_models",
+        "trader_domain.venues",
+        "typing"
+      ]
+    },
+    "tests/unit/execution/test_order_table.py": {
+      "sha256": "aa4e8fdedd0041a993fcdf9e6a152091cdd8fe44cbcf264b66f33d4d44419359",
+      "bytes": 32075,
+      "lines": 811,
+      "test_defs": 40,
+      "assert_nodes": 118,
+      "imports": [
+        "dataclasses",
+        "decimal",
+        "pytest",
+        "trader_domain",
+        "trader_domain.contract_family",
+        "trader_domain.exchange_models",
+        "trader_domain.exec_ids",
+        "trader_domain.outcomes",
+        "trader_domain.risk_intent",
+        "trader_domain.user_events",
+        "trader_domain.venue_models",
+        "trader_domain.venues",
+        "typing"
+      ]
+    },
+    "tests/unit/execution/test_oms_properties.py": {
+      "sha256": "60ce28aed193f5a6380127891856f193c532def19ac50a945e787c1a85a633f8",
+      "bytes": 9144,
+      "lines": 253,
+      "test_defs": 4,
+      "assert_nodes": 34,
+      "imports": [
+        "hypothesis",
+        "json",
+        "tests.unit.execution",
+        "trader_domain",
+        "trader_domain.contract_family",
+        "trader_domain.exchange_models",
+        "trader_domain.exec_ids",
+        "trader_domain.guard_wire",
+        "trader_domain.outcomes",
+        "typing"
+      ]
+    }
+  },
+  "source_proof_sha256": "d2c08a0ff1b0270d6e8c85183d3b3365854334414ee103352a0aaee85748e4bf",
+  "patch_sha256": "8d23139e13b99e7aaa3c7edb8cf73a1dbec12852af08e9ba8f79ec1f8b81db5f",
+  "protected": {
+    "count": 1257,
+    "changed": []
+  },
+  "property_preservation": {
+    "old_prefix_sha256": "1d211602257c1ad7df7e6871875332226ce9ae2d2b45abfe24bceee9d75773bd",
+    "old_prefix_bytes": 6451,
+    "entire_old_prefix_byteexact": true,
+    "old_definitions_AST_exact": 3,
+    "old_assert_nodes": 26,
+    "added_definition_names": [
+      "test_op1_normal_order_terminal_monotone_and_absence_rules"
+    ],
+    "old_profiles_examples_and_settings_unchanged": true
+  },
+  "static": {
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader_domain/exec_machine.py",
+        "tests/unit/execution/test_order_table.py",
+        "tests/unit/execution/test_oms_properties.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+      "exit": 0,
+      "output": "All checks passed!\n"
+    },
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--no-cache",
+        "--check",
+        "src/trader_domain/exec_machine.py",
+        "tests/unit/execution/test_order_table.py",
+        "tests/unit/execution/test_oms_properties.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+      "exit": 0,
+      "output": "3 files already formatted\n"
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-X",
+        "utf8",
+        "-m",
+        "mypy",
+        "--no-incremental",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-order-state\\mypy-cache",
+        "src/trader_domain/exec_machine.py",
+        "tests/unit/execution/test_order_table.py",
+        "tests/unit/execution/test_oms_properties.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+      "exit": 0,
+      "output": "Success: no issues found in 3 source files\n"
+    }
+  },
+  "syntax_compile_without_execution": "PASS3",
+  "native_selection": {
+    "new_table": "tests/unit/execution/test_order_table.py",
+    "new_property": "tests/unit/execution/test_oms_properties.py::test_op1_normal_order_terminal_monotone_and_absence_rules",
+    "affected_only": "ROOT required architecture/import/scope/pure-L0 controls on committed/frozen owned3; no E1 old59/8mutants/OP4/cross-book/IDs94/UserEvent133/Phase4 replay",
+    "property_timing": "Existing dev target under1.5s remains, not measured by author. No profile/example override."
+  },
+  "qualifications": [
+    "Counts are AST inventory only, zero test executions by author; original static findings retained in r1/r2/r4 logs.",
+    "Partial E2 normal-order source slice only: no formal E2GREEN/Phase5 acceptance, no E1gate80149 terminal inference or PR15 merge claim.",
+    "No I/O/sender/effect consumer/journal persistence; other E2 machines/dispatch/protection/journal remain OPEN.",
+    "Only existing futures DTO family values retained; no FV product/wallet/transfer capability introduced. H-FV1 funding/E13 and H-FV6 conditional route remain their owners work.",
+    "Structured absence reports are not fabricated native acquisition; future read/recon owner supplies actual scoped coverage. No production or exchange approval claimed."
+  ],
+  "remaining": [
+    "ROOT coherent commit with Now/workboard, source freeze, new table+newOP1 native and affected metadata/scope checks",
+    "One integrated independent batch before merge; source author has not self-closed independent review",
+    "Other E2 tasks and required complete E2/fullPhase5 gates remain OPEN"
+  ],
+  "next": "ROOT adopt exact3 hashes, preserve original property prefix, commit/freeze and run the specified NEW tests plus justified affected controls. Do not advance original PR15 source49f frozen by80149."
+}

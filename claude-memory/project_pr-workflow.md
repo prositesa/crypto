@@ -1,6 +1,6 @@
 ---
 
-## Current20261025: E1fullgate80149/E2coding; P6identity121+73; SF1DOCconflictresolvedbc089d95
+## Current20261025: E1gate80149/E2coding; P6clientV2claim; identity121+73; SF1conflictresolved
 
 ## Now (single current state; 2026-10-25; owners remain on the work board)
 
@@ -203,6 +203,17 @@
   acceptance. GitHubDIRTYwasDOCmergeconflict, notnativefailure. PR19stillDRAFTbecauseits
   branchcarriesunmergedPR13foundation/corpusS09debt; finalcoherentgategreenness required.
   Newhead/readback storedsf1-accepted-e0-main-dependency/; no promiseofwholeSF1/P6closure.
+- **Authenticatedattestd faultclient SOURCECLAIMED / V2only:** handoff_audit ownsNEW
+  supervisor/attest_client.py +runner.py +domain/brain_cli.py +NEWtest_attest_client.py
+  inSAMEPR13/sourcebase99c3. CacheV2readya474c9a3/frozen4; b96moduleWeakSetmanualfinding
+  fixedbyclientinstance-ownedregistry/inlinemint, oldcheckerwas[]both(notfakeRED/GREEN).
+  ROOTonlyscope_brain.py exact2NETrows+test_prep_grok matchingfixture; noPROC/CRED/package/
+  restrictedrowchange. ExplicitCallContext+actualpre/postUID1120+EOF/fullrequest/account;
+  no rawcodec/fakeUID authority/versions/times/BrainCallResult/RunnerStop. RealUID1120/1134
+  fullpipe->server->client->runner proof+wrongpeer beforetext stillrequiredROOTsupplement.
+  Claimp6-authenticated-fault-client/source-claim/commit+remote-release beforetrackedapply;
+  actualcontextmypy4afternewmoduleexists, no package-mirror/ignore. Ordinary53planned(notPASS).
+  B7DISABLED/humanack/servicecomposition/actualfactory/S09/portal/fullP6stillOPEN.
 - **Workflow / NEXT:** userdirectscontinuethroughallremainingstages, documentingeachmeaningful
   result inthisoneHANDOFF/currentrow/sharedmemory. Routineclaimedfixesadvancewithoutmicroreview;
   oneintegratedbatch+requiredauthoritativegates beforeeachverifiedmerge. PR14actuallyMERGED32df6; continue

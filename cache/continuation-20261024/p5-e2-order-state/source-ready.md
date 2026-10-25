@@ -1,0 +1,13 @@
+E2 normal-order O1–O19 source جاهزSTATICفقط. لاأيnative/pytest/importproductبواسطةالمؤلف.
+
+- exec_machine.py: a1cb3fde6d3bf91ee94fcdf2f00ff96bdb8c843ac452da4f8162ccf771875618
+- test_order_table.py: aa4e8fdedd0041a993fcdf9e6a152091cdd8fe44cbcf264b66f33d4d44419359
+- APPENDONLYtest_oms_properties.py: 60ce28aed193f5a6380127891856f193c532def19ac50a945e787c1a85a633f8
+
+Ruff/format/actualcontextmypy3/syntax3 ناجحة. كل1257protectedexact؛oldOP4/crossbookprefix1d211602257c1ad7df7e6871875332226ce9ae2d2b45abfe24bceee9d75773bd كاملbytesexact،3olddefinitionsASTexact. جديدOP1فقط،لاprofiles/examplesتعديل.
+
+المنتجpureL0FrozenOrderRecord/EvidenceR/S/Q/L/T وeffectsبيانات. typedO17لاverifiedflag،noBinance-2013borrow،حسابالكميةمعزولعنDecimalhostcontext. Nativefamily/scope/key/cid محفوظة؛الدليلالمتناقضلايرفعUNKNOWNلنجاح،وقاعدةالterminalتستثنيABSENTlateفقط.
+
+الآثارلاتنفذحمايةأواستدعاءاتRiskGateوتسليمقراءة/تخزين/إرسالولافكfreeze. producer/readcoverage/authenticationوE3/E11مازالتOPEN. فصلpositionالفعليةعنmark/PnL/updateTimeموثقفيالمصدرلمراجعةROOT.
+
+التاليROOT:commit/Now/freeze ثمtest_order_table والجديدOP1والcontrolsالمتأثرةفقط؛لاold59/8mutants/OP4/IDs/UserEventreplay. لاE1/E2/Phase5GREENأودمجمبكر.

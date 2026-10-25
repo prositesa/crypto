@@ -1,0 +1,1730 @@
+--- /dev/null
++++ b/src/trader_domain/exec_machine.py
+@@ -0,0 +1,844 @@
++"""Pure normal-order machine, P5 table 5.1 O1-O19 and AMENDMENT4.
++
++Only a future OMS applies these immutable state/effect values. This module reads
++no clock, opens no store or connection, submits nothing and makes no transaction
++true. Local evidence reports the named committed journal step; adapters/queries
++supply existing E1 facts. Neither native status nor a success-shaped body alone
++is a dispatch authority. Algo/intent/trade machines and runtime consumers are
++separate E2/E11 work, with no placeholder implementation here.
++
++Exchange milliseconds order facts about the SAME order. Receiver monotonic
++nanoseconds bound provisional verification and acceptance; the domains are never
++compared or substituted. Missing native quantities/times stay missing. Family
++is carried from the bound original instrument, never inferred from its symbol.
++"""
++
++from dataclasses import dataclass, replace
++from decimal import Context, Decimal, localcontext
++from enum import StrEnum
++from typing import Final
++
++from pydantic import TypeAdapter, ValidationError
++
++from trader_domain.contract_family import ContractFamily, ContractVenue
++from trader_domain.exchange_models import DECIMAL_MAX_DIGITS, DECIMAL_MAX_EXPONENT, OrderStatus
++from trader_domain.exec_ids import OWN_CLIENT_ID_RE
++from trader_domain.outcomes import OutcomeClass
++from trader_domain.risk_intent import RiskBook
++from trader_domain.user_events import OrderEvent
++from trader_domain.venue_models import (
++    AckSemantics,
++    Nonnegative,
++    VenueFill,
++    VenueOrder,
++    VenuePosition,
++    VenueResult,
++    VenueScope,
++)
++from trader_domain.venues import InstrumentKey
++
++NS_PER_SECOND: Final = 1_000_000_000
++_QUANTITY: Final = TypeAdapter(Nonnegative)
++_ARITHMETIC: Final = Context(prec=2 * (DECIMAL_MAX_DIGITS + DECIMAL_MAX_EXPONENT) + 10)
++_NOT_FOUND: Final = -2013
++_CANCEL_UNKNOWN: Final = frozenset({-2011, -2013})
++_CLOCK_REFUSED: Final = -1021
++_ENTRY_ROLES: Final = frozenset({"ent", "add", "rpl", "man"})
++_BOOK_LETTER: Final = {
++    RiskBook.LIVE: "L",
++    RiskBook.PAPER: "P",
++    RiskBook.SIMULATION: "S",
++    RiskBook.BACKTEST: "B",
++}
++
++
++class OrderState(StrEnum):
++    CREATED = "CREATED"
++    SENT = "SENT"
++    ACKED = "ACKED"
++    PARTIALLY_FILLED = "PARTIALLY_FILLED"
++    FILLED = "FILLED"
++    CANCELED = "CANCELED"
++    EXPIRED = "EXPIRED"
++    REJECTED = "REJECTED"
++    UNKNOWN = "UNKNOWN"
++    ABSENT = "ABSENT"
++    ACCEPTED_PENDING = "ACCEPTED_PENDING"
++
++
++TERMINAL: Final = frozenset(
++    {
++        OrderState.FILLED,
++        OrderState.CANCELED,
++        OrderState.EXPIRED,
++        OrderState.REJECTED,
++        OrderState.ABSENT,
++    }
++)
++
++
++class EvidenceSource(StrEnum):
++    REST = "R"
++    STREAM = "S"
++    QUERY = "Q"
++    LOCAL = "L"
++    TIMER = "T"
++
++
++_PRIORITY: Final = {EvidenceSource.STREAM: 0, EvidenceSource.REST: 1, EvidenceSource.QUERY: 2}
++
++
++class LocalAction(StrEnum):
++    TX1_COMMITTED = "TX1_COMMITTED"
++    NOT_SENT = "NOT_SENT"
++    TX2_COMMITTED = "TX2_COMMITTED"
++    CANCEL_SENT = "CANCEL_SENT"
++    RESTART_NO_TX2 = "RESTART_NO_TX2"
++    RESTART_UNRESOLVED = "RESTART_UNRESOLVED"
++
++
++class PendingOp(StrEnum):
++    NONE = "NONE"
++    CANCEL = "CANCEL"
++
++
++class EffectKind(StrEnum):
++    HOLD_SYMBOL_LOCK = "HOLD_SYMBOL_LOCK"
++    RELEASE_RESERVATION = "RELEASE_RESERVATION"
++    RELEASE_UNFILLED = "RELEASE_UNFILLED"
++    KEEP_RESERVATION = "KEEP_RESERVATION"
++    FREEZE_ENTRY = "FREEZE_ENTRY"
++    PROTECT_FILL = "PROTECT_FILL"
++    VERIFY_ORDER = "VERIFY_ORDER"
++    TWO_STABLE_READS = "TWO_STABLE_READS"
++    ADOPT = "ADOPT"
++    INCIDENT = "INCIDENT"
++    INTENT_FAILED = "INTENT_FAILED"
++    QUARANTINE_ENTRY = "QUARANTINE_ENTRY"
++    CLOCK_RESYNC = "CLOCK_RESYNC"
++    CHECK_EXCESS = "CHECK_EXCESS"
++
++
++@dataclass(frozen=True, slots=True)
++class OrderEffect:
++    kind: EffectKind
++    quantity: Decimal | None = None
++
++
++def _uint(value: object) -> bool:
++    return type(value) is int and value >= 0
++
++
++def _decimal(value: object) -> bool:
++    if type(value) is not Decimal:
++        return False
++    try:
++        _QUANTITY.validate_python(value, strict=True)
++    except ValidationError:
++        return False
++    return True
++
++
++def _difference(left: Decimal, right: Decimal) -> Decimal:
++    with localcontext(_ARITHMETIC):
++        return left - right
++
++
++def _time(value: object) -> None:
++    if not _uint(value):
++        raise ValueError("E2_INVALID_TIME")
++
++
++def _position(value: VenuePosition) -> VenuePosition:
++    if type(value) is not VenuePosition:
++        raise ValueError("E2_INVALID_POSITION")
++    return VenuePosition.model_validate(value, strict=True)
++
++
++@dataclass(frozen=True, slots=True)
++class OrderRecord:
++    scope: VenueScope
++    key: InstrumentKey
++    family: ContractFamily
++    client_id: str
++    quantity: Decimal
++    settle_window_ns: int
++    fills_cursor: str | None
++    pre_dispatch_position: VenuePosition | None
++    state: OrderState | None = None
++    cumulative_quantity: Decimal = Decimal(0)
++    order_id: str | None = None
++    pending_op: PendingOp = PendingOp.NONE
++    sent_mono_ns: int | None = None
++    sent_exchange_ms: int | None = None
++    acceptance_horizon_mono_ns: int | None = None
++    last_source: EvidenceSource | None = None
++    last_exchange_ms: int | None = None
++    last_observed_mono_ns: int | None = None
++    verification_due_mono_ns: int | None = None
++    expiry_reason_raw: str | None = None
++
++    def __post_init__(self) -> None:
++        if (
++            type(self.scope) is not VenueScope
++            or type(self.key) is not InstrumentKey
++            or type(self.family) is not ContractFamily
++            or self.key.segment is not self.scope.segment
++            or type(self.client_id) is not str
++            or OWN_CLIENT_ID_RE.fullmatch(self.client_id) is None
++            or self.client_id[3] != _BOOK_LETTER[self.scope.book]
++            or not _decimal(self.quantity)
++            or self.quantity <= 0
++            or not _decimal(self.cumulative_quantity)
++            or not _uint(self.settle_window_ns)
++            or (self.state is not None and type(self.state) is not OrderState)
++            or type(self.pending_op) is not PendingOp
++        ):
++            raise ValueError("E2_INVALID_ORDER")
++        object.__setattr__(self, "scope", VenueScope.model_validate(self.scope, strict=True))
++        object.__setattr__(self, "key", InstrumentKey(self.key.segment, self.key.symbol))
++        for value in (
++            self.sent_mono_ns,
++            self.sent_exchange_ms,
++            self.acceptance_horizon_mono_ns,
++            self.last_exchange_ms,
++            self.last_observed_mono_ns,
++            self.verification_due_mono_ns,
++        ):
++            if value is not None:
++                _time(value)
++        if (
++            (self.state is OrderState.ACKED and self.cumulative_quantity != 0)
++            or (self.state is OrderState.FILLED and self.cumulative_quantity != self.quantity)
++            or (
++                self.state is OrderState.PARTIALLY_FILLED
++                and not 0 < self.cumulative_quantity < self.quantity
++            )
++        ):
++            raise ValueError("E2_INCONSISTENT_STATE")
++        if self.last_source is not None and type(self.last_source) is not EvidenceSource:
++            raise ValueError("E2_INVALID_SOURCE")
++        for label in (self.order_id, self.fills_cursor, self.expiry_reason_raw):
++            if label is not None and (type(label) is not str or not label or "\x00" in label):
++                raise ValueError("E2_INVALID_ORDER_TEXT")
++        if self.pre_dispatch_position is not None:
++            position = _position(self.pre_dispatch_position)
++            if (position.scope, position.key, position.family) != (
++                self.scope,
++                self.key,
++                self.family,
++            ):
++                raise ValueError("E2_SCOPE_MISMATCH")
++            object.__setattr__(self, "pre_dispatch_position", position)
++        if self.state in {None, OrderState.CREATED} and (
++            self.sent_mono_ns is not None
++            or self.sent_exchange_ms is not None
++            or self.acceptance_horizon_mono_ns is not None
++            or self.cumulative_quantity != 0
++        ):
++            raise ValueError("E2_PRE_SEND_FACTS")
++        if self.acceptance_horizon_mono_ns is not None and (
++            self.sent_mono_ns is None or self.acceptance_horizon_mono_ns < self.sent_mono_ns
++        ):
++            raise ValueError("E2_INVALID_HORIZON")
++
++
++@dataclass(frozen=True, slots=True)
++class LocalEvidence:
++    action: LocalAction
++    observed_mono_ns: int
++    sent_exchange_ms: int | None = None
++    acceptance_horizon_mono_ns: int | None = None
++
++
++@dataclass(frozen=True, slots=True)
++class OrderEvidence:
++    source: EvidenceSource
++    scope: VenueScope
++    key: InstrumentKey
++    family: ContractFamily
++    client_id: str
++    observed_mono_ns: int
++    result: VenueResult[VenueOrder] | None = None
++    event: OrderEvent | None = None
++    ack_semantics: AckSemantics | None = None
++
++
++@dataclass(frozen=True, slots=True)
++class ReadObservation[T]:
++    """One scoped completed read; provenance is supplied by the future collector."""
++
++    scope: VenueScope
++    key: InstrumentKey
++    family: ContractFamily
++    client_id: str
++    observed_mono_ns: int
++    result: VenueResult[T]
++
++
++@dataclass(frozen=True, slots=True)
++class AbsenceFacts:
++    not_found_first: ReadObservation[VenueOrder]
++    not_found_second: ReadObservation[VenueOrder]
++    open_orders: ReadObservation[tuple[VenueOrder, ...]]
++    all_orders: ReadObservation[tuple[VenueOrder, ...]]
++    trades: ReadObservation[tuple[VenueFill, ...]]
++    position: ReadObservation[VenuePosition]
++    all_orders_since_exchange_ms: int | None
++    fills_cursor: str | None
++    observed_mono_ns: int
++
++
++@dataclass(frozen=True, slots=True)
++class TimerEvidence:
++    observed_mono_ns: int
++
++
++Evidence = LocalEvidence | OrderEvidence | AbsenceFacts | TimerEvidence
++
++
++def _effect(*kinds: EffectKind) -> tuple[OrderEffect, ...]:
++    return tuple(OrderEffect(kind) for kind in kinds)
++
++
++def _uncertain(order: OrderRecord) -> tuple[OrderRecord, tuple[OrderEffect, ...]]:
++    return replace(order, state=OrderState.UNKNOWN), _effect(
++        EffectKind.FREEZE_ENTRY, EffectKind.KEEP_RESERVATION, EffectKind.VERIFY_ORDER
++    )
++
++
++def _local(
++    order: OrderRecord, evidence: LocalEvidence
++) -> tuple[OrderRecord, tuple[OrderEffect, ...]]:
++    _time(evidence.observed_mono_ns)
++    if type(evidence.action) is not LocalAction:
++        raise ValueError("E2_INVALID_LOCAL_ACTION")
++    action = evidence.action
++    if action is LocalAction.TX1_COMMITTED and order.state is None:
++        return replace(order, state=OrderState.CREATED), _effect(EffectKind.HOLD_SYMBOL_LOCK)
++    if (
++        action in {LocalAction.NOT_SENT, LocalAction.RESTART_NO_TX2}
++        and order.state is OrderState.CREATED
++    ):
++        return replace(order, state=OrderState.REJECTED), _effect(
++            EffectKind.INTENT_FAILED, EffectKind.RELEASE_RESERVATION
++        )
++    if action is LocalAction.TX2_COMMITTED and order.state is OrderState.CREATED:
++        if evidence.sent_exchange_ms is None or evidence.acceptance_horizon_mono_ns is None:
++            raise ValueError("E2_MISSING_DISPATCH_TIMING")
++        _time(evidence.sent_exchange_ms)
++        _time(evidence.acceptance_horizon_mono_ns)
++        return replace(
++            order,
++            state=OrderState.SENT,
++            sent_mono_ns=evidence.observed_mono_ns,
++            sent_exchange_ms=evidence.sent_exchange_ms,
++            acceptance_horizon_mono_ns=evidence.acceptance_horizon_mono_ns,
++        ), ()
++    if action is LocalAction.CANCEL_SENT and order.state in {
++        OrderState.ACKED,
++        OrderState.PARTIALLY_FILLED,
++    }:
++        return replace(order, pending_op=PendingOp.CANCEL), ()
++    if action is LocalAction.RESTART_UNRESOLVED and order.state in {
++        OrderState.SENT,
++        OrderState.ACCEPTED_PENDING,
++        OrderState.ACKED,
++        OrderState.PARTIALLY_FILLED,
++        OrderState.UNKNOWN,
++    }:
++        return _uncertain(order)
++    raise ValueError("E2_ILLEGAL_LOCAL_TRANSITION")
++
++
++def _scope[T](order: OrderRecord, evidence: OrderEvidence | ReadObservation[T]) -> None:
++    if (
++        type(evidence.scope) is not VenueScope
++        or type(evidence.key) is not InstrumentKey
++        or type(evidence.family) is not ContractFamily
++        or type(evidence.client_id) is not str
++    ):
++        raise ValueError("E2_SCOPE_MISMATCH")
++    if (evidence.scope, evidence.key, evidence.family, evidence.client_id) != (
++        order.scope,
++        order.key,
++        order.family,
++        order.client_id,
++    ):
++        raise ValueError("E2_SCOPE_MISMATCH")
++    _time(evidence.observed_mono_ns)
++
++
++def _result[T](value: VenueResult[T]) -> VenueResult[T]:
++    if type(value) is not VenueResult:
++        raise ValueError("E2_INVALID_RESULT")
++    return VenueResult(value.outcome, value.snapshot, native_code=value.native_code)
++
++
++def _order_snapshot(order: OrderRecord, snapshot: VenueOrder) -> VenueOrder:
++    if type(snapshot) is not VenueOrder:
++        raise ValueError("E2_INVALID_SNAPSHOT")
++    snapshot = VenueOrder.model_validate(snapshot, strict=True)
++    if (snapshot.scope, snapshot.key, snapshot.family) != (order.scope, order.key, order.family):
++        raise ValueError("E2_SCOPE_MISMATCH")
++    if snapshot.client_id is not None and snapshot.client_id != order.client_id:
++        raise ValueError("E2_ORDER_IDENTITY_MISMATCH")
++    if order.order_id is not None and snapshot.order_id != order.order_id:
++        raise ValueError("E2_ORDER_IDENTITY_MISMATCH")
++    if snapshot.client_id is None and order.order_id != snapshot.order_id:
++        raise ValueError("E2_UNBOUND_ORDER")
++    if snapshot.quantity != order.quantity:
++        raise ValueError("E2_QUANTITY_MISMATCH")
++    return snapshot
++
++
++@dataclass(frozen=True, slots=True)
++class _Native:
++    status: OrderStatus
++    quantity: Decimal | None
++    order_id: str
++    exchange_ms: int | None
++    expiry_reason: str | None
++
++
++def _native(order: OrderRecord, evidence: OrderEvidence) -> _Native | None:
++    if evidence.source is EvidenceSource.STREAM:
++        if type(evidence.event) is not OrderEvent or evidence.result is not None:
++            raise ValueError("E2_INVALID_STREAM_EVIDENCE")
++        event = OrderEvent.model_validate(evidence.event, strict=True)
++        if event.stamp.received_mono_ns != evidence.observed_mono_ns:
++            raise ValueError("E2_RECEIVER_TIME_MISMATCH")
++        if (event.stamp.scope, event.key) != (order.scope, order.key):
++            raise ValueError("E2_SCOPE_MISMATCH")
++        if event.client_id is not None and event.client_id != order.client_id:
++            raise ValueError("E2_ORDER_IDENTITY_MISMATCH")
++        if order.order_id is not None and event.order_id != order.order_id:
++            raise ValueError("E2_ORDER_IDENTITY_MISMATCH")
++        if event.client_id is None and event.order_id != order.order_id:
++            raise ValueError("E2_UNBOUND_ORDER")
++        if event.original_quantity is not None and event.original_quantity != order.quantity:
++            raise ValueError("E2_QUANTITY_MISMATCH")
++        return _Native(
++            event.status,
++            event.cumulative_quantity,
++            event.order_id,
++            event.order_trade_time_ms,
++            event.expiry_reason_raw,
++        )
++    if evidence.event is not None or evidence.result is None:
++        raise ValueError("E2_INVALID_READ_EVIDENCE")
++    result = _result(evidence.result)
++    if result.snapshot is None:
++        return None
++    snapshot = _order_snapshot(order, result.snapshot)
++    return _Native(
++        snapshot.status,
++        snapshot.executed_quantity,
++        snapshot.order_id,
++        snapshot.update_time_ms,
++        None,
++    )
++
++
++_STATE_OF: Final = {
++    OrderStatus.NEW: OrderState.ACKED,
++    OrderStatus.PARTIALLY_FILLED: OrderState.PARTIALLY_FILLED,
++    OrderStatus.FILLED: OrderState.FILLED,
++    OrderStatus.CANCELED: OrderState.CANCELED,
++    OrderStatus.EXPIRED: OrderState.EXPIRED,
++    OrderStatus.EXPIRED_IN_MATCH: OrderState.EXPIRED,
++    OrderStatus.REJECTED: OrderState.REJECTED,
++    OrderStatus.UNKNOWN: OrderState.UNKNOWN,
++}
++
++
++def _candidate(order: OrderRecord, native: _Native) -> OrderState:
++    candidate = _STATE_OF[native.status]
++    quantity = native.quantity
++    if (quantity is not None and quantity > order.quantity) or (
++        candidate in {OrderState.ACKED, OrderState.PARTIALLY_FILLED}
++        and quantity is None
++        and order.cumulative_quantity >= order.quantity
++    ):
++        return OrderState.UNKNOWN
++    if candidate is OrderState.FILLED:
++        return candidate if quantity == order.quantity else OrderState.UNKNOWN
++    if candidate in {OrderState.ACKED, OrderState.PARTIALLY_FILLED}:
++        if quantity is not None and quantity == order.quantity:
++            return OrderState.FILLED
++        if (quantity is not None and quantity > 0) or order.cumulative_quantity > 0:
++            return OrderState.PARTIALLY_FILLED
++        if candidate is OrderState.PARTIALLY_FILLED:
++            return OrderState.UNKNOWN
++    return candidate
++
++
++def _fills(order: OrderRecord, native: _Native) -> tuple[Decimal, tuple[OrderEffect, ...]]:
++    quantity = order.cumulative_quantity
++    if native.quantity is not None and native.quantity > quantity:
++        return native.quantity, (
++            OrderEffect(EffectKind.PROTECT_FILL, _difference(native.quantity, quantity)),
++        )
++    return quantity, ()
++
++
++def _older(order: OrderRecord, evidence: OrderEvidence, native: _Native) -> bool:
++    previous, incoming = order.last_exchange_ms, native.exchange_ms
++    if previous is not None and incoming is not None:
++        if incoming != previous:
++            return incoming < previous
++        if order.last_source in _PRIORITY:
++            return _PRIORITY[evidence.source] < _PRIORITY[order.last_source]
++    return False
++
++
++def _conflict(order: OrderRecord, candidate: OrderState, native: _Native) -> bool:
++    return (native.quantity is not None and native.quantity < order.cumulative_quantity) or (
++        order.state is OrderState.PARTIALLY_FILLED and candidate is OrderState.ACKED
++    )
++
++
++def _remember(
++    order: OrderRecord, evidence: OrderEvidence, native: _Native, candidate: OrderState
++) -> OrderRecord:
++    source, exchange_ms = order.last_source, order.last_exchange_ms
++    if native.exchange_ms is not None:
++        source, exchange_ms = evidence.source, native.exchange_ms
++    elif exchange_ms is None and (
++        source not in _PRIORITY or _PRIORITY[evidence.source] >= _PRIORITY[source]
++    ):
++        source = evidence.source
++    due = order.verification_due_mono_ns
++    if evidence.source is EvidenceSource.STREAM:
++        if due is None:
++            due = evidence.observed_mono_ns + order.settle_window_ns
++    else:
++        due = None
++    return replace(
++        order,
++        state=candidate,
++        order_id=native.order_id,
++        last_source=source,
++        last_exchange_ms=exchange_ms,
++        last_observed_mono_ns=evidence.observed_mono_ns,
++        verification_due_mono_ns=due,
++        expiry_reason_raw=native.expiry_reason or order.expiry_reason_raw,
++        pending_op=PendingOp.NONE if candidate in TERMINAL else order.pending_op,
++    )
++
++
++def _terminal_step(
++    order: OrderRecord,
++    updated: OrderRecord,
++    evidence: OrderEvidence,
++    native: _Native,
++    candidate: OrderState,
++    effects: tuple[OrderEffect, ...],
++) -> tuple[OrderRecord, tuple[OrderEffect, ...]] | None:
++    if order.state not in TERMINAL:
++        return None
++    if order.state is not OrderState.ABSENT:
++        conflict = (
++            candidate is not order.state or updated.cumulative_quantity != order.cumulative_quantity
++        )
++        return updated, effects + (_effect(EffectKind.INCIDENT) if conflict else ())
++    if (
++        evidence.source not in {EvidenceSource.STREAM, EvidenceSource.QUERY}
++        or candidate is OrderState.UNKNOWN
++    ):
++        return updated, effects + _effect(EffectKind.INCIDENT, EffectKind.VERIFY_ORDER)
++    return _remember(updated, evidence, native, candidate), effects + _effect(
++        EffectKind.ADOPT, EffectKind.INCIDENT, EffectKind.CHECK_EXCESS, EffectKind.TWO_STABLE_READS
++    )
++
++
++def _conflicting_step(
++    order: OrderRecord,
++    updated: OrderRecord,
++    evidence: OrderEvidence,
++    native: _Native,
++    candidate: OrderState,
++    effects: tuple[OrderEffect, ...],
++) -> tuple[OrderRecord, tuple[OrderEffect, ...]] | None:
++    if candidate is OrderState.UNKNOWN:
++        uncertain, requests = _uncertain(updated)
++        return uncertain, effects + requests
++    older = _older(order, evidence, native)
++    conflict = _conflict(order, candidate, native)
++    timeless_priority = (
++        order.last_source in _PRIORITY
++        and _PRIORITY[evidence.source] < _PRIORITY[order.last_source]
++        and (native.exchange_ms is None or order.last_exchange_ms is None)
++        and candidate is not order.state
++    )
++    if not (older or conflict or timeless_priority):
++        return None
++    if updated.cumulative_quantity > order.cumulative_quantity and (older or timeless_priority):
++        # Never leave ACKED/zero-fill semantics attached to a newly observed
++        # positive fill that conflicts with a stronger/newer native watermark.
++        # Protect the delta immediately; a query resolves the contradictory state.
++        uncertain, requests = _uncertain(updated)
++        return uncertain, effects + requests + _effect(EffectKind.INCIDENT)
++    if (conflict or timeless_priority) and _settled(order, evidence.observed_mono_ns):
++        uncertain, requests = _uncertain(updated)
++        return uncertain, effects + requests + _effect(EffectKind.INCIDENT)
++    return updated, effects + _effect(EffectKind.VERIFY_ORDER)
++
++
++def _native_step(
++    order: OrderRecord, evidence: OrderEvidence, native: _Native
++) -> tuple[OrderRecord, tuple[OrderEffect, ...]]:
++    quantity, effects = _fills(order, native)
++    updated = replace(order, cumulative_quantity=quantity)
++    candidate = _candidate(order, native)
++    terminal = _terminal_step(order, updated, evidence, native, candidate, effects)
++    if terminal is not None:
++        return terminal
++    conflicting = _conflicting_step(order, updated, evidence, native, candidate, effects)
++    if conflicting is not None:
++        return conflicting
++    result = _remember(updated, evidence, native, candidate)
++    if order.state is OrderState.UNKNOWN:
++        effects += _effect(EffectKind.ADOPT, EffectKind.TWO_STABLE_READS)
++    if candidate in {OrderState.CANCELED, OrderState.EXPIRED, OrderState.REJECTED}:
++        if native.quantity is None:
++            effects += _effect(EffectKind.KEEP_RESERVATION, EffectKind.VERIFY_ORDER)
++        else:
++            unfilled = max(Decimal(0), _difference(order.quantity, quantity))
++            effects += (OrderEffect(EffectKind.RELEASE_UNFILLED, unfilled),)
++    if evidence.source is EvidenceSource.STREAM:
++        effects += _effect(EffectKind.VERIFY_ORDER)
++    return result, effects
++
++
++def _settled(order: OrderRecord, now: int) -> bool:
++    due = order.verification_due_mono_ns
++    if due is None and order.last_observed_mono_ns is not None:
++        due = order.last_observed_mono_ns + order.settle_window_ns
++    return due is not None and now >= due
++
++
++def _without_snapshot(
++    order: OrderRecord, evidence: OrderEvidence
++) -> tuple[OrderRecord, tuple[OrderEffect, ...]]:
++    if evidence.result is None:
++        raise ValueError("E2_MISSING_RESULT")
++    result = _result(evidence.result)
++    if order.state in TERMINAL:
++        return order, _effect(EffectKind.INCIDENT, EffectKind.VERIFY_ORDER)
++    if order.pending_op is PendingOp.CANCEL or evidence.source is EvidenceSource.QUERY:
++        return order, _effect(EffectKind.VERIFY_ORDER)
++    outcome = result.outcome.outcome_class
++    if outcome is OutcomeClass.ACCEPTED and evidence.ack_semantics is AckSemantics.ASYNC_ACCEPT:
++        if order.state in {OrderState.SENT, OrderState.ACCEPTED_PENDING}:
++            return replace(order, state=OrderState.ACCEPTED_PENDING), _effect(
++                EffectKind.VERIFY_ORDER
++            )
++        return order, _effect(EffectKind.VERIFY_ORDER)
++    if outcome in {
++        OutcomeClass.REJECTED,
++        OutcomeClass.RETRYABLE_FAILURE,
++        OutcomeClass.AUTH_OR_CLOCK,
++        OutcomeClass.NOT_SENT,
++    } and order.state in {OrderState.SENT, OrderState.ACCEPTED_PENDING}:
++        effects = _effect(EffectKind.RELEASE_RESERVATION, EffectKind.INTENT_FAILED)
++        if result.outcome.exchange_code == _CLOCK_REFUSED:
++            effects += _effect(EffectKind.CLOCK_RESYNC)
++        return replace(order, state=OrderState.REJECTED), effects
++    return _uncertain(order)
++
++
++def _order_evidence(
++    order: OrderRecord, evidence: OrderEvidence
++) -> tuple[OrderRecord, tuple[OrderEffect, ...]]:
++    _scope(order, evidence)
++    if evidence.source not in _PRIORITY or type(evidence.source) is not EvidenceSource:
++        raise ValueError("E2_INVALID_NATIVE_SOURCE")
++    if evidence.ack_semantics is not None and type(evidence.ack_semantics) is not AckSemantics:
++        raise ValueError("E2_INVALID_ACK_SEMANTICS")
++    if order.state in {None, OrderState.CREATED}:
++        raise ValueError("E2_ILLEGAL_EVIDENCE_TRANSITION")
++    native = _native(order, evidence)
++    return (
++        _without_snapshot(order, evidence)
++        if native is None
++        else _native_step(order, evidence, native)
++    )
++
++
++def _matching_read[T](
++    order: OrderRecord, read: ReadObservation[T], cutoff: int, now: int
++) -> VenueResult[T]:
++    if type(read) is not ReadObservation:
++        raise ValueError("E2_INVALID_ABSENCE_READ")
++    _scope(order, read)
++    if not cutoff <= read.observed_mono_ns <= now:
++        raise ValueError("E2_STALE_ABSENCE_READ")
++    return _result(read.result)
++
++
++def _clear_orders(order: OrderRecord, rows: tuple[VenueOrder, ...]) -> bool:
++    if type(rows) is not tuple:
++        return False
++    for raw in rows:
++        if type(raw) is not VenueOrder:
++            return False
++        row = VenueOrder.model_validate(raw, strict=True)
++        if (row.scope, row.key, row.family) != (order.scope, order.key, order.family):
++            return False
++        if row.client_id == order.client_id or (
++            order.order_id is not None and row.order_id == order.order_id
++        ):
++            return False
++    return True
++
++
++def _clear_trades(order: OrderRecord, rows: tuple[VenueFill, ...]) -> bool:
++    if type(rows) is not tuple:
++        return False
++    for raw in rows:
++        if type(raw) is not VenueFill:
++            return False
++        row = VenueFill.model_validate(raw, strict=True)
++        if (row.scope, row.key) != (order.scope, order.key):
++            return False
++        if row.client_id == order.client_id or (
++            order.order_id is not None and row.order_id == order.order_id
++        ):
++            return False
++        if order.order_id is None and row.client_id is None:
++            return False
++    return True
++
++
++def _position_unchanged(order: OrderRecord, after: VenuePosition) -> bool:
++    before = order.pre_dispatch_position
++    if before is None:
++        return False
++    after = _position(after)
++    if (after.scope, after.key, after.family) != (order.scope, order.key, order.family):
++        return False
++    # Mark price, unrealized PnL and observation time naturally change while the
++    # position itself is unchanged. These are native exposure/configuration facts.
++    fields = (
++        "signed_quantity",
++        "entry_price",
++        "qty_unit",
++        "margin_type",
++        "margin_asset",
++        "leverage",
++    )
++    return all(getattr(before, field) == getattr(after, field) for field in fields)
++
++
++def _absence_cutoff(order: OrderRecord, facts: AbsenceFacts) -> int | None:
++    if order.scope.segment not in {ContractVenue.USD_M, ContractVenue.COIN_M}:
++        return None
++    if order.cumulative_quantity > 0:
++        return None
++    if (
++        order.sent_mono_ns is None
++        or order.acceptance_horizon_mono_ns is None
++        or order.sent_exchange_ms is None
++        or order.fills_cursor is None
++        or facts.fills_cursor != order.fills_cursor
++        or facts.all_orders_since_exchange_ms is None
++        or not _uint(facts.all_orders_since_exchange_ms)
++        or facts.all_orders_since_exchange_ms > order.sent_exchange_ms
++    ):
++        return None
++    cutoff = max(order.acceptance_horizon_mono_ns, order.sent_mono_ns + order.settle_window_ns)
++    return cutoff if facts.observed_mono_ns >= cutoff else None
++
++
++def _two_not_found(order: OrderRecord, facts: AbsenceFacts, cutoff: int) -> bool:
++    first = _matching_read(order, facts.not_found_first, cutoff, facts.observed_mono_ns)
++    second = _matching_read(order, facts.not_found_second, cutoff, facts.observed_mono_ns)
++    return (
++        facts.not_found_second.observed_mono_ns - facts.not_found_first.observed_mono_ns
++        >= NS_PER_SECOND
++        and first.outcome.outcome_class is OutcomeClass.STATE_CONFLICT
++        and second.outcome.outcome_class is OutcomeClass.STATE_CONFLICT
++        and first.outcome.exchange_code == _NOT_FOUND
++        and second.outcome.exchange_code == _NOT_FOUND
++        and first.snapshot is None
++        and second.snapshot is None
++    )
++
++
++def _absence_reads(order: OrderRecord, facts: AbsenceFacts, cutoff: int) -> bool:
++    open_orders = _matching_read(order, facts.open_orders, cutoff, facts.observed_mono_ns)
++    all_orders = _matching_read(order, facts.all_orders, cutoff, facts.observed_mono_ns)
++    trades = _matching_read(order, facts.trades, cutoff, facts.observed_mono_ns)
++    position = _matching_read(order, facts.position, cutoff, facts.observed_mono_ns)
++    if any(
++        not read.outcome.data_trustworthy for read in (open_orders, all_orders, trades, position)
++    ):
++        return False
++    open_rows, all_rows = open_orders.snapshot, all_orders.snapshot
++    trade_rows, position_row = trades.snapshot, position.snapshot
++    if open_rows is None or all_rows is None or trade_rows is None or position_row is None:
++        return False
++    return (
++        _clear_orders(order, open_rows)
++        and _clear_orders(order, all_rows)
++        and _clear_trades(order, trade_rows)
++        and _position_unchanged(order, position_row)
++    )
++
++
++def _absence(
++    order: OrderRecord, facts: AbsenceFacts
++) -> tuple[OrderRecord, tuple[OrderEffect, ...]]:
++    _time(facts.observed_mono_ns)
++    if order.state is not OrderState.UNKNOWN:
++        raise ValueError("E2_ABSENCE_REQUIRES_UNKNOWN")
++    cutoff = _absence_cutoff(order, facts)
++    if (
++        cutoff is None
++        or not _two_not_found(order, facts, cutoff)
++        or not _absence_reads(order, facts, cutoff)
++    ):
++        return order, _effect(EffectKind.VERIFY_ORDER)
++    effects = _effect(EffectKind.INTENT_FAILED)
++    if order.client_id[:3] in _ENTRY_ROLES:
++        effects += _effect(
++            EffectKind.FREEZE_ENTRY, EffectKind.KEEP_RESERVATION, EffectKind.QUARANTINE_ENTRY
++        )
++    else:
++        effects += _effect(EffectKind.RELEASE_RESERVATION)
++    return replace(order, state=OrderState.ABSENT, pending_op=PendingOp.NONE), effects
++
++
++def apply_evidence(
++    order: OrderRecord, evidence: Evidence
++) -> tuple[OrderRecord, tuple[OrderEffect, ...]]:
++    """Apply one table-derived fact and return DATA effects; never send or mutate.
++
++    UNKNOWN enum/data uncertainty never becomes a successful native fact. O17
++    requires every structured observation; the Binance negative code is not an
++    absence policy for other venues. Only O18 may leave terminal ABSENT. Terminal
++    conflicts still preserve a newly observed positive fill delta for protection.
++    """
++    if type(order) is not OrderRecord:
++        raise ValueError("E2_INVALID_ORDER")
++    try:
++        order = replace(order)
++        if type(evidence) is LocalEvidence:
++            return _local(order, evidence)
++        if type(evidence) is OrderEvidence:
++            return _order_evidence(order, evidence)
++        if type(evidence) is AbsenceFacts:
++            return _absence(order, evidence)
++        if type(evidence) is TimerEvidence:
++            _time(evidence.observed_mono_ns)
++            if (
++                order.state not in TERMINAL
++                and order.verification_due_mono_ns is not None
++                and evidence.observed_mono_ns >= order.verification_due_mono_ns
++            ):
++                return _uncertain(order)
++            return order, ()
++    except (ValidationError, TypeError, AttributeError):
++        raise ValueError("E2_INVALID_EVIDENCE") from None
++    raise ValueError("E2_INVALID_EVIDENCE")
+--- /dev/null
++++ b/tests/unit/execution/test_order_table.py
+@@ -0,0 +1,811 @@
++"""Independent normal-order table/evidence examples; synthetic native facts only.
++
++No sender, store, clock, account activation or exchange request is used. Existing
++E1 fixtures and properties are not replayed by this file. Each O row has a named
++case; absence tests remove individual native facts rather than flip verified.
++"""
++
++from dataclasses import replace
++from decimal import Decimal, localcontext
++from typing import Final, cast
++
++import pytest
++
++from trader_domain import exec_machine as machine
++from trader_domain.contract_family import ContractFamily, ContractVenue, quantity_unit_of
++from trader_domain.exchange_models import MarginType, OrderStatus, OrderType, PositionSide, Side
++from trader_domain.exec_ids import Ownership
++from trader_domain.outcomes import classify_read_outcome, classify_write_outcome
++from trader_domain.risk_intent import RiskBook
++from trader_domain.user_events import EventStamp, OrderEvent
++from trader_domain.venue_models import (
++    AckSemantics,
++    VenueFill,
++    VenueOrder,
++    VenuePosition,
++    VenueResult,
++    VenueScope,
++)
++from trader_domain.venues import InstrumentKey, venue_of
++
++D = Decimal
++ZERO: Final = D(0)
++S = machine.OrderState
++E = machine.EffectKind
++R = machine.EvidenceSource
++CID: Final = "entL00" + "0" * 26
++OTHER_CID: Final = "entL00" + "1" * 26
++ORDER_ID: Final = "order-001"
++SENT: Final = 10 * machine.NS_PER_SECOND
++SETTLE: Final = machine.NS_PER_SECOND
++HORIZON: Final = SENT + SETTLE
++READ1: Final = HORIZON
++READ2: Final = READ1 + machine.NS_PER_SECOND
++NOW: Final = READ2
++SIGN_MS: Final = 1000
++EXCHANGE_MS: Final = 1100
++
++
++def scope(segment: ContractVenue = ContractVenue.USD_M) -> VenueScope:
++    return VenueScope(book=RiskBook.LIVE, venue_id=venue_of(segment), segment=segment)
++
++
++def position(own_scope: VenueScope | None = None, **changes: object) -> VenuePosition:
++    own_scope = scope() if own_scope is None else own_scope
++    values: dict[str, object] = {
++        "scope": own_scope,
++        "key": InstrumentKey(own_scope.segment, "BTCUSDT"),
++        "family": ContractFamily.CRYPTO_PERPETUAL,
++        "signed_quantity": D(0),
++        "qty_unit": quantity_unit_of(own_scope.segment),
++        "entry_price": None,
++        "mark_price": None,
++        "liquidation_price": None,
++        "leverage": None,
++        "margin_type": MarginType.ISOLATED,
++        "margin_asset": "USDT",
++        "unrealized_pnl": None,
++        "update_time_ms": None,
++    }
++    values.update(changes)
++    return VenuePosition.model_validate(values, strict=True)
++
++
++def order(state: machine.OrderState | None = S.SENT, **changes: object) -> machine.OrderRecord:
++    own_scope = scope()
++    baseline = position(own_scope)
++    values: dict[str, object] = {
++        "scope": own_scope,
++        "key": InstrumentKey(own_scope.segment, "BTCUSDT"),
++        "family": ContractFamily.CRYPTO_PERPETUAL,
++        "client_id": CID,
++        "quantity": D(10),
++        "settle_window_ns": SETTLE,
++        "fills_cursor": "cursor-before-dispatch",
++        "pre_dispatch_position": baseline,
++        "state": state,
++        "sent_mono_ns": None if state in {None, S.CREATED} else SENT,
++        "sent_exchange_ms": None if state in {None, S.CREATED} else SIGN_MS,
++        "acceptance_horizon_mono_ns": None if state in {None, S.CREATED} else HORIZON,
++        "cumulative_quantity": D(10)
++        if state is S.FILLED
++        else D(1)
++        if state is S.PARTIALLY_FILLED
++        else D(0),
++        "order_id": None,
++        "pending_op": machine.PendingOp.NONE,
++        "last_source": None,
++        "last_exchange_ms": None,
++        "last_observed_mono_ns": None,
++        "verification_due_mono_ns": None,
++        "expiry_reason_raw": None,
++    }
++    values.update(changes)
++    return machine.OrderRecord(
++        scope=cast("VenueScope", values["scope"]),
++        key=cast("InstrumentKey", values["key"]),
++        family=cast("ContractFamily", values["family"]),
++        client_id=cast("str", values["client_id"]),
++        quantity=cast("Decimal", values["quantity"]),
++        settle_window_ns=cast("int", values["settle_window_ns"]),
++        fills_cursor=cast("str | None", values["fills_cursor"]),
++        pre_dispatch_position=cast("VenuePosition | None", values["pre_dispatch_position"]),
++        state=cast("machine.OrderState | None", values["state"]),
++        cumulative_quantity=cast("Decimal", values["cumulative_quantity"]),
++        order_id=cast("str | None", values["order_id"]),
++        pending_op=cast("machine.PendingOp", values["pending_op"]),
++        sent_mono_ns=cast("int | None", values["sent_mono_ns"]),
++        sent_exchange_ms=cast("int | None", values["sent_exchange_ms"]),
++        acceptance_horizon_mono_ns=cast("int | None", values["acceptance_horizon_mono_ns"]),
++        last_source=cast("machine.EvidenceSource | None", values["last_source"]),
++        last_exchange_ms=cast("int | None", values["last_exchange_ms"]),
++        last_observed_mono_ns=cast("int | None", values["last_observed_mono_ns"]),
++        verification_due_mono_ns=cast("int | None", values["verification_due_mono_ns"]),
++        expiry_reason_raw=cast("str | None", values["expiry_reason_raw"]),
++    )
++
++
++def snapshot(
++    own: machine.OrderRecord,
++    status: OrderStatus = OrderStatus.NEW,
++    cumulative: Decimal = ZERO,
++    **changes: object,
++) -> VenueOrder:
++    values: dict[str, object] = {
++        "scope": own.scope,
++        "key": own.key,
++        "family": own.family,
++        "order_id": ORDER_ID,
++        "client_id": own.client_id,
++        "side": Side.BUY,
++        "order_type": OrderType.LIMIT,
++        "status": status,
++        "quantity": own.quantity,
++        "executed_quantity": cumulative,
++        "price": D(100),
++        "average_price": None,
++        "tif": None,
++        "good_till_date_ms": None,
++        "reduce_only": False,
++        "update_time_ms": EXCHANGE_MS,
++        "ownership": Ownership.OWN,
++    }
++    values.update(changes)
++    return VenueOrder.model_validate(values, strict=True)
++
++
++def stream_event(
++    own: machine.OrderRecord,
++    status: OrderStatus,
++    cumulative: Decimal | None,
++    *,
++    observed: int = NOW,
++    **changes: object,
++) -> OrderEvent:
++    stamp = EventStamp(
++        scope=own.scope,
++        received_mono_ns=observed,
++        received_utc_ns=0,
++        event_time_ms=9000,
++        transaction_time_ms=8000,
++    )
++    values: dict[str, object] = {
++        "stamp": stamp,
++        "key": own.key,
++        "kind": "ORDER_TRADE_UPDATE",
++        "order_id": ORDER_ID,
++        "client_id": own.client_id,
++        "execution_type": "TRADE",
++        "status": status,
++        "exchange_status": status.value,
++        "original_quantity": own.quantity,
++        "last_quantity": None,
++        "cumulative_quantity": cumulative,
++        "last_price": None,
++        "order_price": None,
++        "average_price": None,
++        "trade_id": None,
++        "modification_id": None,
++        "order_trade_time_ms": EXCHANGE_MS,
++        "side": Side.BUY,
++        "order_type": OrderType.LIMIT,
++        "tif": None,
++        "position_side": PositionSide.BOTH,
++        "reduce_only": None,
++        "close_position": None,
++        "maker": None,
++        "working_type": None,
++        "stop_price": None,
++        "activation_price": None,
++        "callback_rate": None,
++        "price_protect": None,
++        "commission": None,
++        "commission_asset": None,
++        "margin_asset": None,
++        "realized_pnl": None,
++        "stp_raw": None,
++        "price_match_raw": None,
++        "good_till_date_ms": None,
++        "expiry_reason_raw": None,
++    }
++    values.update(changes)
++    return OrderEvent.model_validate(values, strict=True)
++
++
++def native(
++    own: machine.OrderRecord,
++    status: OrderStatus = OrderStatus.NEW,
++    cumulative: Decimal | None = ZERO,
++    *,
++    source: machine.EvidenceSource = R.QUERY,
++    observed: int = NOW,
++    exchange_ms: int | None = EXCHANGE_MS,
++    expiry_reason: str | None = None,
++) -> machine.OrderEvidence:
++    common = (source, own.scope, own.key, own.family, own.client_id, observed)
++    if source is R.STREAM:
++        event = stream_event(
++            own,
++            status,
++            cumulative,
++            observed=observed,
++            order_trade_time_ms=exchange_ms,
++            expiry_reason_raw=expiry_reason,
++        )
++        return machine.OrderEvidence(*common, event=event)
++    if cumulative is None:
++        raise ValueError("synthetic REST snapshots require native cumulative quantity")
++    read = classify_read_outcome(http_status=200)
++    result = VenueResult(read, snapshot(own, status, cumulative, update_time_ms=exchange_ms))
++    return machine.OrderEvidence(*common, result=result)
++
++
++def outcome(
++    own: machine.OrderRecord,
++    code: int | None,
++    *,
++    status: int = 400,
++    ack: AckSemantics | None = None,
++) -> machine.OrderEvidence:
++    classified = classify_write_outcome(
++        segment=own.scope.segment,
++        http_status=status,
++        exchange_code=code,
++        message=None,
++        fault_phase=None,
++        local_refused=False,
++    )
++    return machine.OrderEvidence(
++        R.REST,
++        own.scope,
++        own.key,
++        own.family,
++        own.client_id,
++        NOW,
++        result=VenueResult(classified, None),
++        ack_semantics=ack,
++    )
++
++
++def kinds(effects: tuple[machine.OrderEffect, ...]) -> tuple[machine.EffectKind, ...]:
++    return tuple(effect.kind for effect in effects)
++
++
++def absence(own: machine.OrderRecord, **changes: object) -> machine.AbsenceFacts:
++    accepted = classify_read_outcome(http_status=200)
++    missing = classify_read_outcome(http_status=400, exchange_code=-2013)
++
++    def read[T](at: int, result: VenueResult[T]) -> machine.ReadObservation[T]:
++        return machine.ReadObservation(own.scope, own.key, own.family, own.client_id, at, result)
++
++    values: dict[str, object] = {
++        "not_found_first": read(READ1, VenueResult(missing, None)),
++        "not_found_second": read(READ2, VenueResult(missing, None)),
++        "open_orders": read(NOW, VenueResult(accepted, ())),
++        "all_orders": read(NOW, VenueResult(accepted, ())),
++        "trades": read(NOW, VenueResult(accepted, ())),
++        "position": read(NOW, VenueResult(accepted, own.pre_dispatch_position)),
++        "all_orders_since_exchange_ms": SIGN_MS,
++        "fills_cursor": own.fills_cursor,
++        "observed_mono_ns": NOW,
++    }
++    values.update(changes)
++    return machine.AbsenceFacts(
++        not_found_first=cast("machine.ReadObservation[VenueOrder]", values["not_found_first"]),
++        not_found_second=cast("machine.ReadObservation[VenueOrder]", values["not_found_second"]),
++        open_orders=cast("machine.ReadObservation[tuple[VenueOrder, ...]]", values["open_orders"]),
++        all_orders=cast("machine.ReadObservation[tuple[VenueOrder, ...]]", values["all_orders"]),
++        trades=cast("machine.ReadObservation[tuple[VenueFill, ...]]", values["trades"]),
++        position=cast("machine.ReadObservation[VenuePosition]", values["position"]),
++        all_orders_since_exchange_ms=cast("int | None", values["all_orders_since_exchange_ms"]),
++        fills_cursor=cast("str | None", values["fills_cursor"]),
++        observed_mono_ns=cast("int", values["observed_mono_ns"]),
++    )
++
++
++def test_o1_tx1_is_the_only_start_transition_and_holds_symbol_lock() -> None:
++    original = order(None)
++    changed, effects = machine.apply_evidence(
++        original, machine.LocalEvidence(machine.LocalAction.TX1_COMMITTED, SENT)
++    )
++    assert original.state is None
++    assert changed.state is S.CREATED
++    assert kinds(effects) == (E.HOLD_SYMBOL_LOCK,)
++
++
++@pytest.mark.parametrize(
++    "action", [machine.LocalAction.NOT_SENT, machine.LocalAction.RESTART_NO_TX2]
++)
++def test_o2_local_refusal_or_restart_without_tx2_is_not_sent(action: machine.LocalAction) -> None:
++    changed, effects = machine.apply_evidence(order(S.CREATED), machine.LocalEvidence(action, NOW))
++    assert changed.state is S.REJECTED
++    assert E.INTENT_FAILED in kinds(effects)
++    assert E.RELEASE_RESERVATION in kinds(effects)
++
++
++def test_o3_tx2_records_each_clock_domain_before_sending_is_possible() -> None:
++    changed, effects = machine.apply_evidence(
++        order(S.CREATED),
++        machine.LocalEvidence(machine.LocalAction.TX2_COMMITTED, SENT, SIGN_MS, HORIZON),
++    )
++    assert changed.state is S.SENT
++    assert changed.sent_mono_ns == SENT
++    assert changed.sent_exchange_ms == SIGN_MS
++    assert changed.acceptance_horizon_mono_ns == HORIZON
++    assert effects == ()
++
++
++@pytest.mark.parametrize("source", [R.REST, R.STREAM, R.QUERY])
++def test_o4_native_new_acknowledges_but_does_not_fill(source: machine.EvidenceSource) -> None:
++    own = order()
++    changed, effects = machine.apply_evidence(own, native(own, source=source))
++    assert changed.state is S.ACKED
++    assert changed.cumulative_quantity == D(0)
++    assert E.PROTECT_FILL not in kinds(effects)
++    assert (E.VERIFY_ORDER in kinds(effects)) is (source is R.STREAM)
++
++
++@pytest.mark.parametrize(("quantity", "expected"), [(D(3), S.PARTIALLY_FILLED), (D(10), S.FILLED)])
++def test_o5_o6_fills_are_cumulative_and_protection_uses_only_the_new_delta(
++    quantity: Decimal,
++    expected: machine.OrderState,
++) -> None:
++    own = order(S.PARTIALLY_FILLED, cumulative_quantity=D(1))
++    status = OrderStatus.FILLED if quantity == D(10) else OrderStatus.PARTIALLY_FILLED
++    changed, effects = machine.apply_evidence(own, native(own, status, quantity))
++    assert changed.state is expected
++    assert changed.cumulative_quantity == quantity
++    assert effects[0] == machine.OrderEffect(E.PROTECT_FILL, quantity - D(1))
++    duplicate, repeated = machine.apply_evidence(changed, native(changed, status, quantity))
++    assert duplicate.cumulative_quantity == quantity
++    assert E.PROTECT_FILL not in kinds(repeated)
++
++
++@pytest.mark.parametrize("state", [S.SENT, S.ACKED, S.PARTIALLY_FILLED])
++def test_o7_expiry_retains_partial_and_releases_only_unfilled(state: machine.OrderState) -> None:
++    prior = D(2) if state is S.PARTIALLY_FILLED else D(0)
++    own = order(state, cumulative_quantity=prior)
++    changed, effects = machine.apply_evidence(own, native(own, OrderStatus.EXPIRED, D(3)))
++    assert changed.state is S.EXPIRED
++    assert changed.cumulative_quantity == D(3)
++    assert machine.OrderEffect(E.RELEASE_UNFILLED, D(7)) in effects
++    assert machine.OrderEffect(E.PROTECT_FILL, D(3) - prior) in effects
++
++
++@pytest.mark.parametrize("code", [-2010, -1008, -1021])
++def test_o8_definitive_rejection_releases_and_clock_refusal_requests_resync(code: int) -> None:
++    own = order()
++    changed, effects = machine.apply_evidence(own, outcome(own, code))
++    assert changed.state is S.REJECTED
++    assert E.RELEASE_RESERVATION in kinds(effects)
++    assert (E.CLOCK_RESYNC in kinds(effects)) is (code == -1021)
++
++
++@pytest.mark.parametrize(
++    ("code", "status"), [(-1006, 503), (-1007, 503), (-5028, 503), (-4116, 400)]
++)
++def test_o9_indeterminate_and_state_conflict_freeze_without_reservation_release(
++    code: int, status: int
++) -> None:
++    own = order()
++    changed, effects = machine.apply_evidence(own, outcome(own, code, status=status))
++    assert changed.state is S.UNKNOWN
++    assert E.FREEZE_ENTRY in kinds(effects)
++    assert E.KEEP_RESERVATION in kinds(effects)
++    assert E.RELEASE_RESERVATION not in kinds(effects)
++
++
++def test_o10_cancel_records_pending_without_changing_native_order_state() -> None:
++    own = order(S.ACKED)
++    changed, effects = machine.apply_evidence(
++        own, machine.LocalEvidence(machine.LocalAction.CANCEL_SENT, NOW)
++    )
++    assert changed.state is S.ACKED
++    assert changed.pending_op is machine.PendingOp.CANCEL
++    assert effects == ()
++
++
++def test_o11_o12_fill_wins_cancel_race_and_terminal_cancel_keeps_executed_quantity() -> None:
++    own = order(S.PARTIALLY_FILLED, cumulative_quantity=D(2), pending_op=machine.PendingOp.CANCEL)
++    filled, fill_effects = machine.apply_evidence(own, native(own, OrderStatus.FILLED, D(10)))
++    assert filled.state is S.FILLED
++    assert filled.pending_op is machine.PendingOp.NONE
++    assert machine.OrderEffect(E.PROTECT_FILL, D(8)) in fill_effects
++    canceled, cancel_effects = machine.apply_evidence(own, native(own, OrderStatus.CANCELED, D(3)))
++    assert canceled.state is S.CANCELED
++    assert canceled.cumulative_quantity == D(3)
++    assert machine.OrderEffect(E.RELEASE_UNFILLED, D(7)) in cancel_effects
++
++
++@pytest.mark.parametrize("code", [-2011, -2013])
++def test_o13_unknown_cancel_result_never_infers_cancel_or_absence(code: int) -> None:
++    own = order(S.ACKED, pending_op=machine.PendingOp.CANCEL)
++    changed, effects = machine.apply_evidence(own, outcome(own, code))
++    assert changed.state is S.ACKED
++    assert changed.pending_op is machine.PendingOp.CANCEL
++    assert kinds(effects) == (E.VERIFY_ORDER,)
++
++
++@pytest.mark.parametrize("reason", ["1", "3", "4", "5", "6", "7"])
++def test_o14_native_expiry_reason_is_preserved(reason: str) -> None:
++    own = order(S.ACKED)
++    changed, _effects = machine.apply_evidence(
++        own, native(own, OrderStatus.EXPIRED_IN_MATCH, D(0), source=R.STREAM, expiry_reason=reason)
++    )
++    assert changed.state is S.EXPIRED
++    assert changed.expiry_reason_raw == reason
++
++
++def test_o15_unknown_native_enum_is_unknown_not_success() -> None:
++    own = order(S.ACKED)
++    changed, effects = machine.apply_evidence(own, native(own, OrderStatus.UNKNOWN, D(0)))
++    assert changed.state is S.UNKNOWN
++    assert E.FREEZE_ENTRY in kinds(effects)
++
++
++def test_o16_found_order_is_adopted_but_unfreeze_requires_two_stable_reads() -> None:
++    own = order(S.UNKNOWN)
++    changed, effects = machine.apply_evidence(own, native(own, OrderStatus.PARTIALLY_FILLED, D(2)))
++    assert changed.state is S.PARTIALLY_FILLED
++    assert E.ADOPT in kinds(effects)
++    assert E.TWO_STABLE_READS in kinds(effects)
++    assert machine.OrderEffect(E.PROTECT_FILL, D(2)) in effects
++
++
++def test_o17_each_structured_query_condition_can_prove_absence_only_from_unknown() -> None:
++    own = order(S.UNKNOWN)
++    changed, effects = machine.apply_evidence(own, absence(own))
++    assert changed.state is S.ABSENT
++    assert E.INTENT_FAILED in kinds(effects)
++    assert E.QUARANTINE_ENTRY in kinds(effects)
++    assert E.KEEP_RESERVATION in kinds(effects)
++    assert E.RELEASE_RESERVATION not in kinds(effects)
++    with pytest.raises(ValueError, match="E2_ABSENCE_REQUIRES_UNKNOWN"):
++        machine.apply_evidence(order(S.ACKED), absence(own))
++
++
++def test_o18_late_absent_order_is_adopted_protected_and_incident_marked() -> None:
++    own = order(S.ABSENT)
++    changed, effects = machine.apply_evidence(own, native(own, OrderStatus.FILLED, D(10)))
++    assert changed.state is S.FILLED
++    assert machine.OrderEffect(E.PROTECT_FILL, D(10)) in effects
++    assert E.ADOPT in kinds(effects)
++    assert E.INCIDENT in kinds(effects)
++    assert E.CHECK_EXCESS in kinds(effects)
++
++
++@pytest.mark.parametrize("terminal", [S.FILLED, S.CANCELED, S.EXPIRED, S.REJECTED])
++def test_o19_other_terminal_states_do_not_regress_but_late_fill_still_needs_protection(
++    terminal: machine.OrderState,
++) -> None:
++    prior = D(10) if terminal is S.FILLED else D(2)
++    reported = D(10) if terminal is S.FILLED else D(3)
++    own = order(terminal, cumulative_quantity=prior)
++    changed, effects = machine.apply_evidence(
++        own, native(own, OrderStatus.NEW, reported, source=R.STREAM)
++    )
++    assert changed.state is terminal
++    assert changed.cumulative_quantity == reported
++    if terminal is S.FILLED:
++        assert E.PROTECT_FILL not in kinds(effects)
++    else:
++        assert machine.OrderEffect(E.PROTECT_FILL, D(1)) in effects
++        assert E.INCIDENT in kinds(effects)
++
++
++def test_async_acceptance_without_native_state_is_pending_and_sync_without_facts_is_unknown() -> (
++    None
++):
++    own = order()
++    pending, effects = machine.apply_evidence(
++        own, outcome(own, None, status=200, ack=AckSemantics.ASYNC_ACCEPT)
++    )
++    assert pending.state is S.ACCEPTED_PENDING
++    assert kinds(effects) == (E.VERIFY_ORDER,)
++    confirmed, _ = machine.apply_evidence(pending, native(pending))
++    assert confirmed.state is S.ACKED
++    unknown, _ = machine.apply_evidence(
++        own, outcome(own, None, status=200, ack=AckSemantics.SYNC_STATE)
++    )
++    assert unknown.state is S.UNKNOWN
++
++
++def test_provisional_stream_deadline_is_not_extended_by_more_stream_events() -> None:
++    own = order()
++    first, _ = machine.apply_evidence(own, native(own, source=R.STREAM, observed=SENT))
++    assert first.verification_due_mono_ns == HORIZON
++    second, _ = machine.apply_evidence(
++        first, native(first, source=R.STREAM, observed=SENT + 1, exchange_ms=EXCHANGE_MS + 1)
++    )
++    assert second.verification_due_mono_ns == HORIZON
++    before, _ = machine.apply_evidence(second, machine.TimerEvidence(HORIZON - 1))
++    assert before.state is S.ACKED
++    expired, _ = machine.apply_evidence(second, machine.TimerEvidence(HORIZON))
++    assert expired.state is S.UNKNOWN
++
++
++@pytest.mark.parametrize(
++    ("strong", "weak"), [(R.QUERY, R.REST), (R.QUERY, R.STREAM), (R.REST, R.STREAM)]
++)
++def test_q_r_s_priority_applies_at_equal_native_order_time(
++    strong: machine.EvidenceSource, weak: machine.EvidenceSource
++) -> None:
++    own = order()
++    stronger, _ = machine.apply_evidence(own, native(own, source=strong))
++    changed, _ = machine.apply_evidence(
++        stronger, native(stronger, OrderStatus.CANCELED, D(0), source=weak)
++    )
++    assert changed.state is S.ACKED
++
++
++def test_newer_stream_advances_but_top_level_times_are_not_order_timestamps() -> None:
++    own = order()
++    queried, _ = machine.apply_evidence(own, native(own))
++    newer, _ = machine.apply_evidence(
++        queried,
++        native(
++            queried,
++            OrderStatus.PARTIALLY_FILLED,
++            D(3),
++            source=R.STREAM,
++            exchange_ms=EXCHANGE_MS + 1,
++        ),
++    )
++    assert newer.state is S.PARTIALLY_FILLED
++    assert newer.last_exchange_ms == EXCHANGE_MS + 1
++    unknown_time, _ = machine.apply_evidence(
++        queried, native(queried, source=R.STREAM, exchange_ms=None)
++    )
++    assert unknown_time.last_exchange_ms == EXCHANGE_MS
++    assert unknown_time.last_exchange_ms != 9000
++    assert unknown_time.last_exchange_ms != 8000
++
++
++def test_stale_contradiction_after_settle_keeps_quantity_monotone_and_becomes_unknown() -> None:
++    own = order(
++        S.PARTIALLY_FILLED,
++        cumulative_quantity=D(3),
++        last_source=R.QUERY,
++        last_exchange_ms=EXCHANGE_MS,
++        last_observed_mono_ns=SENT,
++    )
++    changed, effects = machine.apply_evidence(
++        own, native(own, OrderStatus.NEW, D(0), observed=HORIZON, exchange_ms=EXCHANGE_MS - 1)
++    )
++    assert changed.state is S.UNKNOWN
++    assert changed.cumulative_quantity == D(3)
++    assert E.INCIDENT in kinds(effects)
++
++
++def test_missing_stream_quantity_never_means_zero_fill_or_filled_quantity() -> None:
++    own = order(S.PARTIALLY_FILLED, cumulative_quantity=D(2))
++    filled, _ = machine.apply_evidence(own, native(own, OrderStatus.FILLED, None, source=R.STREAM))
++    assert filled.state is S.UNKNOWN
++    assert filled.cumulative_quantity == D(2)
++    canceled, effects = machine.apply_evidence(
++        own, native(own, OrderStatus.CANCELED, None, source=R.STREAM)
++    )
++    assert canceled.state is S.CANCELED
++    assert canceled.cumulative_quantity == D(2)
++    assert E.RELEASE_UNFILLED not in kinds(effects)
++    assert E.KEEP_RESERVATION in kinds(effects)
++
++
++@pytest.mark.parametrize("family", list(ContractFamily))
++def test_family_is_carried_exactly_and_unknown_is_never_promoted(family: ContractFamily) -> None:
++    own = order(family=family, pre_dispatch_position=position(family=family))
++    changed, _ = machine.apply_evidence(own, native(own))
++    assert changed.family is family
++    assert changed.key == own.key
++
++
++@pytest.mark.parametrize("state", [None, S.CREATED])
++def test_native_evidence_cannot_skip_tx1_tx2_local_steps(state: machine.OrderState | None) -> None:
++    own = order(state)
++    with pytest.raises(ValueError, match="E2_ILLEGAL_EVIDENCE_TRANSITION"):
++        machine.apply_evidence(own, native(own))
++
++
++def test_scope_family_client_and_native_identity_mismatches_refuse() -> None:
++    own = order()
++    evidence = native(own)
++    wrong_family = replace(evidence, family=ContractFamily.COIN_M_DELIVERY)
++    wrong_client = replace(evidence, client_id=OTHER_CID)
++    for mismatch in (wrong_family, wrong_client):
++        with pytest.raises(ValueError, match="E2_SCOPE_MISMATCH"):
++            machine.apply_evidence(own, mismatch)
++    bad_snapshot = snapshot(own, client_id=OTHER_CID)
++    with pytest.raises(ValueError, match="E2_ORDER_IDENTITY_MISMATCH"):
++        machine.apply_evidence(
++            own,
++            replace(
++                evidence, result=VenueResult(classify_read_outcome(http_status=200), bad_snapshot)
++            ),
++        )
++
++
++def test_absence_does_not_borrow_binance_not_found_for_other_venues() -> None:
++    other_scope = scope(ContractVenue.BYBIT_LINEAR)
++    own = order(
++        S.UNKNOWN,
++        scope=other_scope,
++        key=InstrumentKey(other_scope.segment, "BTCUSDT"),
++        pre_dispatch_position=position(other_scope),
++    )
++    changed, effects = machine.apply_evidence(own, absence(own))
++    assert changed.state is S.UNKNOWN
++    assert kinds(effects) == (E.VERIFY_ORDER,)
++
++
++@pytest.mark.parametrize("field", ["open_orders", "all_orders", "trades", "position"])
++def test_each_failed_read_blocks_absence(field: str) -> None:
++    own = order(S.UNKNOWN)
++    facts = absence(own)
++    old = getattr(facts, field)
++    failed = replace(old, result=VenueResult(classify_read_outcome(http_status=503), None))
++    facts = replace(facts, **{field: failed})
++    changed, _ = machine.apply_evidence(own, facts)
++    assert changed.state is S.UNKNOWN
++
++
++@pytest.mark.parametrize("field", ["fills_cursor", "all_orders_since_exchange_ms"])
++def test_missing_coverage_or_cursor_never_proves_absence(field: str) -> None:
++    own = order(S.UNKNOWN)
++    changes = {field: None}
++    changed, _ = machine.apply_evidence(own, absence(own, **changes))
++    assert changed.state is S.UNKNOWN
++
++
++def test_absence_requires_horizon_and_two_distinct_reads_at_least_one_second_apart() -> None:
++    own = order(S.UNKNOWN)
++    facts = absence(own)
++    too_close = replace(
++        facts, not_found_second=replace(facts.not_found_second, observed_mono_ns=READ2 - 1)
++    )
++    changed, _ = machine.apply_evidence(own, too_close)
++    assert changed.state is S.UNKNOWN
++    no_horizon = replace(own, acceptance_horizon_mono_ns=NOW + 1)
++    changed, _ = machine.apply_evidence(no_horizon, facts)
++    assert changed.state is S.UNKNOWN
++    early_read = replace(
++        facts, not_found_first=replace(facts.not_found_first, observed_mono_ns=HORIZON - 1)
++    )
++    with pytest.raises(ValueError, match="E2_STALE_ABSENCE_READ"):
++        machine.apply_evidence(own, early_read)
++
++
++def test_native_order_or_changed_position_refutes_absence() -> None:
++    own = order(S.UNKNOWN)
++    facts = absence(own)
++    found = replace(
++        facts.open_orders,
++        result=VenueResult(classify_read_outcome(http_status=200), (snapshot(own),)),
++    )
++    changed, _ = machine.apply_evidence(own, replace(facts, open_orders=found))
++    assert changed.state is S.UNKNOWN
++    moved = replace(
++        facts.position,
++        result=VenueResult(classify_read_outcome(http_status=200), position(signed_quantity=D(1))),
++    )
++    changed, _ = machine.apply_evidence(own, replace(facts, position=moved))
++    assert changed.state is S.UNKNOWN
++
++
++def test_marks_and_pnl_can_change_without_claiming_a_position_trade() -> None:
++    own = order(S.UNKNOWN)
++    facts = absence(own)
++    observed = position(mark_price=D(100), unrealized_pnl=D(5), update_time_ms=EXCHANGE_MS)
++    refreshed = replace(
++        facts.position, result=VenueResult(classify_read_outcome(http_status=200), observed)
++    )
++    changed, _ = machine.apply_evidence(own, replace(facts, position=refreshed))
++    assert changed.state is S.ABSENT
++
++
++def test_record_and_snapshot_inputs_remain_immutable_and_effects_are_only_values() -> None:
++    own = order()
++    before = repr(own)
++    evidence = native(own, OrderStatus.PARTIALLY_FILLED, D(3))
++    changed, effects = machine.apply_evidence(own, evidence)
++    assert repr(own) == before
++    assert changed is not own
++    assert all(type(effect) is machine.OrderEffect for effect in effects)
++    assert changed.cumulative_quantity == D(3)
++
++
++def test_matching_native_fill_or_unbound_fill_identity_refutes_absence() -> None:
++    own = order(S.UNKNOWN)
++    facts = absence(own)
++    fill = VenueFill(
++        scope=own.scope,
++        key=own.key,
++        trade_id="trade-001",
++        order_id=ORDER_ID,
++        client_id=own.client_id,
++        side=Side.BUY,
++        quantity=D(1),
++        price=D(100),
++        commission=None,
++        commission_asset=None,
++        realized_pnl=None,
++        event_time_ms=EXCHANGE_MS,
++        ownership=Ownership.OWN,
++    )
++    for observed in (fill, fill.model_copy(update={"client_id": None})):
++        trades = replace(
++            facts.trades, result=VenueResult(classify_read_outcome(http_status=200), (observed,))
++        )
++        changed, _ = machine.apply_evidence(own, replace(facts, trades=trades))
++        assert changed.state is S.UNKNOWN
++
++
++def test_fill_and_unfilled_arithmetic_ignores_host_decimal_context() -> None:
++    own = order(S.PARTIALLY_FILLED, cumulative_quantity=D("0.00000000000000000001"))
++    with localcontext() as host:
++        host.prec = 1
++        changed, effects = machine.apply_evidence(
++            own, native(own, OrderStatus.EXPIRED, D("1.00000000000000000002"))
++        )
++    assert changed.cumulative_quantity == D("1.00000000000000000002")
++    assert machine.OrderEffect(E.PROTECT_FILL, D("1.00000000000000000001")) in effects
++    assert machine.OrderEffect(E.RELEASE_UNFILLED, D("8.99999999999999999998")) in effects
++
++
++def test_stream_receiver_stamp_must_match_bound_evidence_clock() -> None:
++    own = order()
++    evidence = native(own, source=R.STREAM)
++    with pytest.raises(ValueError, match="E2_RECEIVER_TIME_MISMATCH"):
++        machine.apply_evidence(own, replace(evidence, observed_mono_ns=NOW + 1))
++
++
++def test_previously_observed_positive_fill_refutes_an_empty_absence_readset() -> None:
++    own = order(S.UNKNOWN, cumulative_quantity=D(1))
++    changed, effects = machine.apply_evidence(own, absence(own))
++    assert changed.state is S.UNKNOWN
++    assert changed.cumulative_quantity == D(1)
++    assert kinds(effects) == (E.VERIFY_ORDER,)
++
++
++def test_older_positive_fill_is_protected_while_conflicting_state_stays_unknown() -> None:
++    own = order()
++    confirmed, _ = machine.apply_evidence(own, native(own, source=R.QUERY))
++    changed, effects = machine.apply_evidence(
++        confirmed,
++        native(
++            confirmed,
++            OrderStatus.PARTIALLY_FILLED,
++            D(3),
++            source=R.STREAM,
++            exchange_ms=EXCHANGE_MS - 1,
++        ),
++    )
++    assert changed.state is S.UNKNOWN
++    assert changed.cumulative_quantity == D(3)
++    assert machine.OrderEffect(E.PROTECT_FILL, D(3)) in effects
++    assert E.INCIDENT in kinds(effects)
++
++
++def test_untimed_compatible_stream_does_not_erase_stronger_query_provenance() -> None:
++    own = order()
++    queried, _ = machine.apply_evidence(own, native(own, source=R.QUERY, exchange_ms=None))
++    corroborated, _ = machine.apply_evidence(
++        queried, native(queried, source=R.STREAM, exchange_ms=None)
++    )
++    assert corroborated.last_source is R.QUERY
++    changed, effects = machine.apply_evidence(
++        corroborated,
++        native(corroborated, OrderStatus.CANCELED, D(0), source=R.REST, exchange_ms=None),
++    )
++    assert changed.state is S.ACKED
++    assert E.VERIFY_ORDER in kinds(effects)
++
++
++@pytest.mark.parametrize(
++    ("state", "quantity"),
++    [(S.ACKED, D(1)), (S.PARTIALLY_FILLED, D(0)), (S.PARTIALLY_FILLED, D(10)), (S.FILLED, D(9))],
++)
++def test_local_state_cannot_claim_ack_partial_or_full_with_inconsistent_quantity(
++    state: machine.OrderState, quantity: Decimal
++) -> None:
++    with pytest.raises(ValueError, match="E2_INCONSISTENT_STATE"):
++        order(state, cumulative_quantity=quantity)
+--- a/tests/unit/execution/test_oms_properties.py
++++ b/tests/unit/execution/test_oms_properties.py
+@@ -188,3 +188,66 @@
+     assert len(set(client_ids)) == 4
+     # AMEND4 has exactly role3 + book1 + attempt2 before its 26-character suffix.
+     assert len({value[6:] for value in client_ids}) == 4
++
++
++# E2 OP-1 suffix only. The qualified E1/OP-4 prefix above is byte-exact.
++# isort: off
++from tests.unit.execution import test_order_table as _op1_cases  # noqa: E402
++from trader_domain import exec_machine as _op1_machine  # noqa: E402
++from trader_domain.exchange_models import OrderStatus as _Op1Status  # noqa: E402
++# isort: on
++
++
++@given(
++    initial=st.sampled_from(["SENT", "ABSENT", "FILLED", "CANCELED", "EXPIRED", "REJECTED"]),
++    facts=st.lists(
++        st.tuples(
++            st.sampled_from(["R", "S", "Q"]),
++            st.sampled_from(
++                ["NEW", "PARTIALLY_FILLED", "FILLED", "CANCELED", "EXPIRED", "UNKNOWN"]
++            ),
++            st.integers(min_value=0, max_value=10),
++            st.one_of(st.none(), st.integers(min_value=0, max_value=20)),
++        ),
++        max_size=20,
++    ),
++)
++def test_op1_normal_order_terminal_monotone_and_absence_rules(
++    initial: str,
++    facts: list[tuple[str, str, int, int | None]],
++) -> None:
++    # The oracle's literal terminal set deliberately does not use product TERMINAL.
++    terminals = {"FILLED", "CANCELED", "EXPIRED", "REJECTED", "ABSENT"}
++    current = _op1_cases.order(_op1_machine.OrderState(initial))
++    for index, (source, status, quantity, timestamp) in enumerate(facts):
++        previous = current
++        evidence = _op1_cases.native(
++            previous,
++            _Op1Status(status),
++            _op1_cases.D(quantity),
++            source=_op1_machine.EvidenceSource(source),
++            observed=_op1_cases.NOW + index,
++            exchange_ms=timestamp,
++        )
++        current, effects = _op1_machine.apply_evidence(previous, evidence)
++        assert current.cumulative_quantity >= previous.cumulative_quantity
++        assert current.family is previous.family
++        assert current.scope == previous.scope
++        assert current.key == previous.key
++        if previous.state is not None and previous.state.value in terminals - {"ABSENT"}:
++            assert current.state is previous.state
++        # No R/S/Q status fact can manufacture ABSENT; only structured O17 can.
++        if current.state is _op1_machine.OrderState.ABSENT:
++            assert previous.state is _op1_machine.OrderState.ABSENT
++        if previous.state is _op1_machine.OrderState.ABSENT and source == "R":
++            assert current.state is previous.state
++        protected = sum(
++            (
++                effect.quantity
++                for effect in effects
++                if effect.kind is _op1_machine.EffectKind.PROTECT_FILL
++                and effect.quantity is not None
++            ),
++            _op1_cases.D(0),
++        )
++        assert protected == current.cumulative_quantity - previous.cumulative_quantity

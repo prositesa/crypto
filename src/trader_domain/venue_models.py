@@ -23,7 +23,12 @@ from pydantic import (
     model_validator,
 )
 
-from trader_domain.contract_family import ContractVenue, QuantityUnit, quantity_unit_of
+from trader_domain.contract_family import (
+    ContractFamily,
+    ContractVenue,
+    QuantityUnit,
+    quantity_unit_of,
+)
 from trader_domain.exchange_models import (
     AlgoStatus,
     ApiTradingStatus,
@@ -393,6 +398,7 @@ class SettingRequest(_DispatchRequest):
 class VenueOrder(_ScopedInstrument):
     """A native normal-order snapshot, not a local OMS state or durable adoption."""
 
+    family: ContractFamily
     order_id: Text
     client_id: Text | None
     side: OrderSide
@@ -455,6 +461,7 @@ class VenueFill(_ScopedInstrument):
 class VenuePosition(_ScopedInstrument):
     """A native signed position; flat zero and unknown None have distinct meanings."""
 
+    family: ContractFamily
     signed_quantity: Money
     qty_unit: QuantityUnit
     entry_price: Nonnegative | None

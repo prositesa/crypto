@@ -1,0 +1,40 @@
+{
+  "base_source": "d7a2ad00fd53f7ae08c7cd144cb8afc7a5e18158",
+  "CLI_expected": 27,
+  "owner_expected": 43,
+  "actual_count_from_native_only": true,
+  "selectors": [
+    "tests/unit/vault/test_vault_commands.py::test_restore_requires_exact_visible_confirmation_before_any_native_operation",
+    "tests/unit/vault/test_vault_commands.py::test_restore_prev_confirmation_precedes_actual_authenticated_recovery",
+    "tests/unit/vault/test_vault_commands.py::test_restore_postpublication_error_is_unverified_and_never_retried",
+    "tests/unit/vault/test_vault_commands.py::test_init_replace_requires_exact_visible_confirmation_before_native_reinitialize",
+    "tests/unit/vault/test_vault_commands.py::test_init_replace_delivers_new_current_key_and_retains_old_ciphertext",
+    "tests/unit/vault/test_vault_commands.py::test_init_replace_requires_delivered_current_key_even_after_confirmation",
+    "tests/unit/vault/test_vault_commands.py::test_init_replace_postpublication_error_is_unverified_and_never_retried",
+    "tests/unit/vault/test_vault_commands.py::test_init_rejects_unsupported_arguments_without_prompt_or_native_operation",
+    "tests/unit/vault/test_vault_commands.py::test_init_uses_delivered_key_and_never_replaces_existing_data",
+    "tests/unit/vault/test_vault_commands.py::test_backup_is_exact_ciphertext_and_restore_uses_managed_generation",
+    "tests/unit/vault/test_vault_commands.py::test_unsupported_unsafe_current_restore_is_a_real_refusal_not_a_success",
+    "tests/unit/vault/test_file_vault_io.py::test_normal_create_still_refuses_existing_state_without_creating_lost",
+    "tests/unit/vault/test_file_vault_io.py::test_reinitialize_archives_all_ten_generations_and_prev_without_old_key_reads",
+    "tests/unit/vault/test_file_vault_io.py::test_reinitialize_preserves_the_allowed_eleventh_interrupted_prune_member",
+    "tests/unit/vault/test_file_vault_io.py::test_reinitialize_preserves_safe_unopenable_ciphertext",
+    "tests/unit/vault/test_file_vault_io.py::test_reinitialize_requires_a_delivered_current_key_before_mutation",
+    "tests/unit/vault/test_file_vault_io.py::test_reinitialize_refuses_unsafe_ciphertext_without_replacing_primary",
+    "tests/unit/vault/test_file_vault_io.py::test_reinitialize_refuses_unknown_or_unsafe_archive_namespace",
+    "tests/unit/vault/test_file_vault_io.py::test_archive_link_failure_cannot_reinitialize_or_delete_old_ciphertext",
+    "tests/unit/vault/test_file_vault_io.py::test_archive_barrier_failure_refuses_before_primary_publication",
+    "tests/unit/vault/test_file_vault_io.py::test_reinitialize_preserves_uncertain_primary_publication_truth_and_durable_archive",
+    "tests/unit/vault/test_file_vault_io.py::test_reinitialize_reports_committed_cleanup_failure_without_removing_the_archive",
+    "tests/unit/vault/test_file_vault_io.py::test_reinitializing_again_never_prunes_or_modifies_an_earlier_archive",
+    "tests/unit/vault/test_file_vault_io.py::test_sigkill_reinitialization_never_loses_old_ciphertext",
+    "tests/unit/vault/test_file_vault_io.py::test_reinitialize_authenticates_new_candidate_before_archiving_or_publication",
+    "tests/unit/vault/test_file_vault_io.py::test_reinitialize_can_archive_retained_generations_when_the_primary_is_absent",
+    "tests/unit/vault/test_file_vault_io.py::test_reinitialize_of_no_retained_state_refuses_and_keeps_normal_init_explicit"
+  ],
+  "no_oldcohort_replay": true,
+  "selection_authority": {
+    "CLI": "8c3e0f5ff388f00d535105d8f50078685532abf99b7aa051be8125a871d991f5",
+    "owner": "befea3a13baa6527839c1f98df328938bf4888781a7a9359a8719200de46e625"
+  }
+}

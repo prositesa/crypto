@@ -25,13 +25,25 @@ from trader_domain.exchange_models import (
     AlgoStatus,
     OrderStatus,
 )
-from trader_domain.exec_ids import OWN_CLIENT_ID_RE, Ownership
+from trader_domain.exec_ids import OWN_CLIENT_ID_RE, DispatchKey, DispatchPurpose, Ownership
+from trader_domain.guard_wire import GateOrigin
 from trader_domain.outcomes import OutcomeClass
+from trader_domain.risk_codes import RiskCode
+from trader_domain.risk_intent import IntentEffect as RiskIntentEffect
 from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_verdict import (
+    ApprovedOrderIntent,
+    ApprovedProtectionIntent,
+    RiskVerdict,
+    StopPlan,
+    VerdictDecision,
+)
 from trader_domain.user_events import AlgoEvent, OrderEvent
 from trader_domain.venue_models import (
     AckSemantics,
     AlgoRequest,
+    CancelRequest,
+    OrderRequest,
     VenueAlgo,
     VenueFill,
     VenueOrder,
@@ -1782,3 +1794,252 @@ def apply_algo_evidence(
     except (TypeError, AttributeError):
         raise ValueError("E2_INVALID_ALGO_EVIDENCE") from None
     raise ValueError("E2_INVALID_ALGO_EVIDENCE")
+
+
+# P5 E2 tables 5.4/5.5. These immutable models neither commit nor send.
+
+
+class IntentState(StrEnum):
+    RECEIVED = "RECEIVED"
+    REJECTED = "REJECTED"
+    APPROVED = "APPROVED"
+    DISPATCHED = "DISPATCHED"
+    COMPLETED = "COMPLETED"
+    FAILED = "FAILED"
+    EXPIRED = "EXPIRED"
+
+
+class IntentEffectKind(StrEnum):
+    RELEASE_RESERVATION = "RELEASE_RESERVATION"
+    DISPATCH_RECORDED = "DISPATCH_RECORDED"
+    VERIFY_PROTECTION = "VERIFY_PROTECTION"
+    KEEP_FROZEN_RESERVATION = "KEEP_FROZEN_RESERVATION"
+
+
+type IntentApproval = ApprovedOrderIntent | ApprovedProtectionIntent
+type PlannedRequest = OrderRequest | AlgoRequest | CancelRequest
+_INTENT_TERMINAL: Final = frozenset(
+    {IntentState.REJECTED, IntentState.COMPLETED, IntentState.FAILED, IntentState.EXPIRED}
+)
+
+
+def _intent_request(request: PlannedRequest) -> PlannedRequest:
+    if type(request) not in {OrderRequest, AlgoRequest, CancelRequest}:
+        raise ValueError("E2_INVALID_REQUEST")
+    return type(request).model_validate(request, strict=True)
+
+
+def _safety_request(request: PlannedRequest) -> bool:
+    if type(request) is CancelRequest:
+        return True
+    if type(request) is OrderRequest:
+        return request.reduce_only
+    return request.reduce_only or request.close_position
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class IntentRecord:
+    intent_id: str
+    scope: VenueScope
+    key: InstrumentKey
+    family: ContractFamily
+    origin: GateOrigin
+    created_utc_ns: int
+    ttl_ns: int
+    state: IntentState
+    verdict: RiskVerdict | None
+    approval: IntentApproval | None
+    dispatch_keys: tuple[DispatchKey, ...]
+    request: PlannedRequest | None
+
+    def __post_init__(self) -> None:
+        DispatchKey(self.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+        if (
+            type(self.scope) is not VenueScope
+            or type(self.key) is not InstrumentKey
+            or self.key.segment is not self.scope.segment
+            or type(self.family) is not ContractFamily
+            or not self.family.is_known
+            or type(self.origin) is not GateOrigin
+            or type(self.state) is not IntentState
+            or not _uint(self.created_utc_ns)
+            or not _uint(self.ttl_ns)
+            or self.ttl_ns == 0
+            or type(self.dispatch_keys) is not tuple
+        ):
+            raise ValueError("E2_INVALID_INTENT")
+        if len(set(self.dispatch_keys)) != len(self.dispatch_keys):
+            raise ValueError("E2_DUPLICATE_DISPATCH_KEY")
+        for key in self.dispatch_keys:
+            if type(key) is not DispatchKey or key.intent_id != self.intent_id:
+                raise ValueError("E2_INTENT_IDENTITY_MISMATCH")
+        if self.verdict is not None:
+            verdict = RiskVerdict.model_validate(self.verdict, strict=True)
+            if (verdict.intent_id, verdict.book, verdict.venue) != (
+                self.intent_id, self.scope.book, self.scope.segment
+            ):
+                raise ValueError("E2_INTENT_IDENTITY_MISMATCH")
+            object.__setattr__(self, "verdict", verdict)
+        if self.approval is not None:
+            self.approval.verify()
+            if (
+                (self.approval.intent_id, self.approval.book, self.approval.key, self.approval.family)
+                != (self.intent_id, self.scope.book, self.key, self.family)
+                or self.verdict is None
+                or self.approval.verdict_hash != self.verdict.verdict_hash
+            ):
+                raise ValueError("E2_APPROVAL_BINDING_MISMATCH")
+        if self.request is not None:
+            request = _intent_request(self.request)
+            if (request.scope, request.key, request.dispatch_key.intent_id) != (
+                self.scope, self.key, self.intent_id
+            ):
+                raise ValueError("E2_INTENT_IDENTITY_MISMATCH")
+            object.__setattr__(self, "request", request)
+        if self.origin is GateOrigin.SYSTEM:
+            if self.request is None or not _safety_request(self.request):
+                raise ValueError("E2_SYSTEM_RISK_INCREASE")
+            if self.state is IntentState.RECEIVED:
+                raise ValueError("E2_SYSTEM_STARTS_APPROVED")
+        elif self.state in {IntentState.APPROVED, IntentState.DISPATCHED, IntentState.COMPLETED}:
+            if self.verdict is None or self.verdict.decision is VerdictDecision.REJECTED:
+                raise ValueError("E2_MISSING_RISK_VERDICT")
+            if self.verdict.effect is RiskIntentEffect.RISK_INCREASING and self.approval is None:
+                raise ValueError("E2_MISSING_APPROVAL")
+
+
+@dataclass(frozen=True, slots=True)
+class IntentDecisionEvidence:
+    observed_utc_ns: int
+    verdict: RiskVerdict
+    approval: IntentApproval | None
+
+
+@dataclass(frozen=True, slots=True)
+class IntentDispatchEvidence:
+    observed_utc_ns: int
+    verdict_observed_utc_ns: int
+    max_verdict_age_ns: int
+    recheck: RiskVerdict | None
+    request: PlannedRequest
+
+
+@dataclass(frozen=True, slots=True)
+class IntentTimeEvidence:
+    observed_utc_ns: int
+
+
+@dataclass(frozen=True, slots=True)
+class IntentOrderEvidence:
+    primary: OrderRecord
+    protection: "ProtectionEvidence | None"
+
+
+type IntentEvidence = (
+    IntentDecisionEvidence | IntentDispatchEvidence | IntentTimeEvidence | IntentOrderEvidence
+)
+
+
+def _intent_expired(record: IntentRecord, now: int) -> bool:
+    _time(now)
+    return (
+        now < record.created_utc_ns
+        or now - record.created_utc_ns >= record.ttl_ns
+        or (record.approval is not None and now > record.approval.valid_until_utc_ns)
+    )
+
+
+def _intent_dispatch(
+    record: IntentRecord, evidence: IntentDispatchEvidence
+) -> tuple[IntentRecord, tuple[IntentEffectKind | RiskCode, ...]]:
+    if record.state is not IntentState.APPROVED:
+        if record.state is IntentState.DISPATCHED or record.state in _INTENT_TERMINAL:
+            return record, (RiskCode.DUPLICATE_INTENT,)
+        raise ValueError("E2_ILLEGAL_INTENT_TRANSITION")
+    if record.origin is not GateOrigin.SYSTEM and _intent_expired(record, evidence.observed_utc_ns):
+        return replace(record, state=IntentState.EXPIRED), (IntentEffectKind.RELEASE_RESERVATION,)
+    request = _intent_request(evidence.request)
+    if (request.scope, request.key, request.dispatch_key.intent_id) != (
+        record.scope, record.key, record.intent_id
+    ):
+        raise ValueError("E2_INTENT_IDENTITY_MISMATCH")
+    _time(evidence.observed_utc_ns)
+    _time(evidence.verdict_observed_utc_ns)
+    _time(evidence.max_verdict_age_ns)
+    if record.origin is GateOrigin.SYSTEM:
+        if request != record.request or not _safety_request(request):
+            raise ValueError("E2_SYSTEM_REQUEST_CHANGED")
+    else:
+        recheck = evidence.recheck
+        if type(recheck) is not RiskVerdict:
+            raise ValueError("E2_MISSING_RECHECK")
+        recheck = RiskVerdict.model_validate(recheck, strict=True)
+        stale = not (
+            evidence.verdict_observed_utc_ns <= evidence.observed_utc_ns
+            <= evidence.verdict_observed_utc_ns + evidence.max_verdict_age_ns
+        )
+        changed = (
+            record.verdict is None
+            or (recheck.intent_id, recheck.book, recheck.venue)
+            != (record.intent_id, record.scope.book, record.scope.segment)
+            or recheck.limit_set_hash != record.verdict.limit_set_hash
+            or recheck.inputs_hash != record.verdict.inputs_hash
+        )
+        if stale or changed or recheck.dry_run or recheck.decision is VerdictDecision.REJECTED:
+            return replace(record, state=IntentState.REJECTED), (
+                IntentEffectKind.RELEASE_RESERVATION,
+            )
+        approval = record.approval
+        if approval is not None:
+            approval.verify()
+            if type(approval) is ApprovedOrderIntent and (
+                type(request) is not OrderRequest
+                or request.side is not approval.side
+                or request.quantity > approval.quantity
+                or request.reduce_only
+            ):
+                raise ValueError("E2_PLAN_EXCEEDS_APPROVAL")
+    return replace(
+        record, state=IntentState.DISPATCHED, dispatch_keys=(request.dispatch_key,), request=request
+    ), (IntentEffectKind.DISPATCH_RECORDED,)
+
+
+def intent_step(
+    record: IntentRecord, evidence: IntentEvidence
+) -> tuple[IntentRecord, tuple[IntentEffectKind | RiskCode, ...]]:
+    """Pure table5.4; tx1 evidence is supplied by its future transactional owner."""
+    if type(record) is not IntentRecord:
+        raise ValueError("E2_INVALID_INTENT")
+    record = replace(record)
+    if type(evidence) is IntentDispatchEvidence:
+        return _intent_dispatch(record, evidence)
+    if type(evidence) is IntentTimeEvidence:
+        if record.state in {IntentState.RECEIVED, IntentState.APPROVED} and _intent_expired(
+            record, evidence.observed_utc_ns
+        ):
+            return replace(record, state=IntentState.EXPIRED), (
+                IntentEffectKind.RELEASE_RESERVATION,
+            )
+        return record, ()
+    if type(evidence) is IntentDecisionEvidence:
+        if record.state is not IntentState.RECEIVED:
+            return record, (RiskCode.DUPLICATE_INTENT,)
+        if _intent_expired(record, evidence.observed_utc_ns):
+            return replace(record, state=IntentState.EXPIRED), (
+                IntentEffectKind.RELEASE_RESERVATION,
+            )
+        verdict = RiskVerdict.model_validate(evidence.verdict, strict=True)
+        state = (
+            IntentState.REJECTED
+            if verdict.decision is VerdictDecision.REJECTED
+            else IntentState.APPROVED
+        )
+        if verdict.dry_run:
+            raise ValueError("E2_DRY_RUN_NOT_DISPATCHABLE")
+        updated = replace(record, state=state, verdict=verdict, approval=evidence.approval)
+        return updated, (
+            (IntentEffectKind.RELEASE_RESERVATION,) if state is IntentState.REJECTED else ()
+        )
+    if type(evidence) is IntentOrderEvidence:
+        return _intent_order(record, evidence)
+    raise ValueError("E2_INVALID_INTENT_EVIDENCE")

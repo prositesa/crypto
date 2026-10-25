@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/vault/test_commands.py::test_main_runs_a_command_with_the_pieces_it_composes tests/unit/vault/test_commands.py::test_main_without_a_terminal_stores_nothing tests/unit/vault/test_commands.py::test_python_dash_m_refuses_a_secret_from_a_pipe_and_stores_nothing tests/unit/vault/test_commands.py::test_python_dash_m_without_arguments_prints_usage_and_exits_2
+....                                                                     [100%]
+4 passed in 1.36s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-25T06:43:42.960999+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 99208, "steps": {"snapshot": {"exit": 0, "seconds": 22.4, "tail": "{\"files\": 1301, \"directories\": 136, \"skipped\": 0}", "files": 1301, "directories": 136, "skipped": 0}, "install": {"exit": 0, "seconds": 2.1, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 3.1, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 4}, "deselected": 0, "failures": [], "skips": {}}}}}
+GREEN L6-COMMAND-A: pytest-A

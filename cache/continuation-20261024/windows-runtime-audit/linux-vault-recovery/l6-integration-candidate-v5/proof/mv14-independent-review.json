@@ -1,0 +1,113 @@
+{
+  "status": "CLOSED_V5_TWO_ACTUAL_FAILURE_SOURCE_REPAIRS_NATIVE8_PENDING",
+  "reviewer": "/root/mv14c_review",
+  "author_receipt": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\l6-integration-candidate-v5\\proof\\source-ready.json",
+    "sha256": "ce4b3361173416fd7e38fceb93bf8bda1997273cbf2211d212180ab52ff03a41",
+    "bytes": 3202
+  },
+  "files": [
+    {
+      "logical_path": "tests/unit/vault/test_static_rules.py",
+      "before": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\l6-integration-candidate-v4\\source\\tests\\unit\\vault\\test_static_rules.py",
+        "sha256": "034359808e8300a50c6ec67f8d34703390ffc8b7b387950a7f92905f2127befe",
+        "bytes": 25903
+      },
+      "candidate": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\l6-integration-candidate-v5\\source\\tests\\unit\\vault\\test_static_rules.py",
+        "sha256": "4ca81615e658b928e14d7babebd456cd76242b65b2cec37b128abb054835c1cf",
+        "bytes": 28509
+      },
+      "lineage": {
+        "only_old_function_changed": "linux_file_writes",
+        "new_helper": "_verified_masker_replacements",
+        "whole_module_AST_exact_after_only_declared_function_newhelper_newcontrols_and_hashlib_reversal": true,
+        "all_old_test_assertions_parameters_policies_AST_exact": true
+      }
+    },
+    {
+      "logical_path": "tests/unit/vault/test_private_half.py",
+      "before": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\l6-integration-candidate-v4\\source\\tests\\unit\\vault\\test_private_half.py",
+        "sha256": "e5c104d26e57f41127fefa8ffdd31eb3121351d357a5ade668f5475bcc366ac4",
+        "bytes": 9879
+      },
+      "candidate": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\l6-integration-candidate-v5\\source\\tests\\unit\\vault\\test_private_half.py",
+        "sha256": "d41022e28551fc60064b37495e44a0891900a47ac921d34dfb3b1fbcc8b69800",
+        "bytes": 9889
+      },
+      "lineage": {
+        "only_change": "delete joins existing exact-empty-decrypted branch",
+        "whole_module_AST_exact_after_only_delete_branch_reversal": true,
+        "private_zero_meta_other_branches_verify_one_signer_one_and_consumer_identity_AST_exact": true
+      }
+    }
+  ],
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\l6-integration-candidate-v5\\proof\\changes.patch",
+    "sha256": "4468e5b1f7cdb0a52b8921ced5bd3513f770b010f6c34a55d08b57714d408ace",
+    "bytes": 4081
+  },
+  "prior_type_only_peer_unchanged": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\l6-integration-candidate-v4\\proof\\mv14-independent-review.json",
+    "sha256": "8a4e9cba191acfd9e674f6d28dcb217bc8c2ff97fce967d21cbf4fc87b27e801",
+    "bytes": 4951
+  },
+  "findings": [],
+  "Masker_exception_review": {
+    "actual_native_scrub": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L6-INTEGRATION-V3-SOURCE\\source\\src\\trader\\admin\\vault\\scrub.py",
+      "sha256": "a73beb637655a9f95dcbf6a3f2e12255c12fe86e46b4351fa0ae5cce1f074c63",
+      "bytes": 4941
+    },
+    "actual_method_AST_sha256": "afc3e118974818e0f501ccc3b3e8f1fd038e6cc34ae7b11fdb889cb34338bfcc",
+    "exact_text_replace_calls": 1,
+    "source_semantics": "The native method first uses regex search on text, then pure text.replace for registered string needles. The new allowlist requires the exact complete original method AST and selects only the actual text.replace Call object in that method; the filename and a str/TextIO annotation do not grant a waiver. Every other call remains outside the allowlist; known native OS names are checked before/independently of the Path-method spelling exception. Any method change revokes its hash and old generic replace detection applies again. Emitter._stream.write is not the actual falsepositive and is not exempted by this change.",
+    "negative_controls": "Actualscrub positive; appended os.write, Path.write_bytes and unknownpath.replace remain findings; modified Masker.mask loses exception; unrelated strannotated replacement remains a finding. Sixnew source cases are separate from the oldfailed2."
+  },
+  "delete_oracle_review": {
+    "native_keypairs": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L6-INTEGRATION-V3-SOURCE\\source\\src\\trader\\admin\\vault\\keypairs.py",
+      "sha256": "1daa0eb98e657709f85d40618205ff8ee4bae67a7beb502fe18a5ba6243cdb5f",
+      "bytes": 25794
+    },
+    "delete_AST_sha256": "d8c68ab748be1f83700991a57a66f78f5bd52b07a9541188fdb62217a15ff645",
+    "source_semantics": "Actual KeyManager.delete calls Vault.delete(private_entry) and Vault.delete(record_entry), with no fetch/record/decrypt. FileVault deletes the ciphertext records in its index; entry AEAD open_entry_record is not required. Expecting metadata-entry decryption was false; changing delete to require exactly zero strengthens the correct lazy-private contract. Existing operation success assertion/private0 and nondelete metadata-read branches/verify1/signer1 controls remain exact."
+  },
+  "preserved_original_native_RED": {
+    "raw": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L6-INTEGRATION-V3-SOURCE\\L6-INTEGRATION-NEW\\run.log",
+      "sha256": "5f2feff2c6651e009f622089492e94710cfe65d2eacb39e3c44efddf897cecaf",
+      "bytes": 5589
+    },
+    "parent_reported_actual": {
+      "source": "74b613d9da0bf599b8462924914008a602a1db39",
+      "raw_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L6-INTEGRATION-V3-SOURCE\\L6-INTEGRATION-NEW\\run.log",
+      "raw_sha256": "5f2feff2c6651e009f622089492e94710cfe65d2eacb39e3c44efddf897cecaf",
+      "passed": 63,
+      "failed": 2,
+      "all1301_sourcepins_unchanged": true
+    },
+    "disposition": "Unchanged63PASS/2FAIL source74b evidence, not relabeled or replayed."
+  },
+  "focused_native_plan": {
+    "receipt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\l6-integration-candidate-v5\\proof\\native-selection.json",
+      "sha256": "4350aed4d2e2330f81374fc55c138aa1d4b151f26bc5218e65a162ac1fa98fb1",
+      "bytes": 1913
+    },
+    "failed2_plus_new6_only": true,
+    "actual_collection_or_execution": "PENDING_ROOT"
+  },
+  "actions": {
+    "AST_source_read_only": true,
+    "product_framework_imports": 0,
+    "scanner_helpers_or_tests_executed": 0,
+    "pytest_native": 0,
+    "mypy_Ruff_replay": 0,
+    "tracked_source_Git_docs_edits": 0
+  },
+  "qualification": "Source review closes only these two actual failures and preserves original raw RED. ROOT must bind the coherent source and execute the exact8 cases plus actualWTchecks. No completed63/33/13/167 replay or wholeL6 acceptance is claimed."
+}

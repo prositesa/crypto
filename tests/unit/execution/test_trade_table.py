@@ -1,0 +1,208 @@
+"""Literal GL2.11 trade edges using native position/order/algo query observations."""
+
+from dataclasses import replace
+from decimal import Decimal
+
+import pytest
+
+from tests.unit.execution import test_algo_table as algo
+from tests.unit.execution import test_order_table as normal
+from tests.unit.execution.test_plan import dispatch
+from trader_domain import exec_machine as m
+from trader_domain.exchange_models import Side
+from trader_domain.exec_ids import Ownership
+from trader_domain.outcomes import classify_read_outcome
+from trader_domain.risk_intent import WorkingType
+from trader_domain.risk_verdict import StopPlan
+from trader_domain.venue_models import OrderRequest, VenueFill, VenueResult
+
+D = Decimal
+NOW = 10_000
+DEADLINE = 20_000
+
+
+def trade(state: m.TradeState = m.TradeState.OPENING) -> m.TradeRecord:
+    own = normal.order()
+    return m.TradeRecord(
+        trade_id="trd_" + "0" * 26,
+        scope=own.scope,
+        key=own.key,
+        family=own.family,
+        state=state,
+        entry_client_id=own.client_id,
+        entry_side=Side.BUY,
+        reference_price=D(100),
+        stop=StopPlan(
+            order_type="STOP_MARKET",
+            trigger_price=D(90),
+            working_type=WorkingType.MARK_PRICE,
+            close_position=True,
+            quantity=None,
+        ),
+        filled_quantity=D(2),
+        fill_ids=(),
+        first_fill_mono_ns=NOW,
+        protection_deadline_mono_ns=DEADLINE,
+        protection_verified_mono_ns=None,
+        last_reconcile_mono_ns=None,
+        closing_client_id=None,
+        entry_to_stop_window_ns=None,
+        slippage_bps=None,
+        verification_latency_ns=None,
+    )
+
+
+def proof(
+    own: m.TradeRecord, *, protected: bool = True, flat: bool = False, now: int = NOW + 1
+) -> m.ProtectionEvidence:
+    position = normal.position(
+        own.scope,
+        key=own.key,
+        family=own.family,
+        signed_quantity=D(0) if flat else D(2),
+        mark_price=D(100),
+        liquidation_price=D(80),
+    )
+    native = algo.observation(algo.record(), observed=now)
+    assert native.result is not None
+    assert native.result.snapshot is not None
+    stop = native.result.snapshot
+    rows = (stop,) if protected and not flat else ()
+    accepted = classify_read_outcome(http_status=200)
+    return m.ProtectionEvidence(
+        m.ReadObservation(
+            own.scope,
+            own.key,
+            own.family,
+            own.entry_client_id,
+            now,
+            VenueResult(accepted, position),
+        ),
+        m.ReadObservation(
+            own.scope, own.key, own.family, own.entry_client_id, now, VenueResult(accepted, ())
+        ),
+        m.ReadObservation(
+            own.scope, own.key, own.family, own.entry_client_id, now, VenueResult(accepted, rows)
+        ),
+        position.signed_quantity,
+        now - 1,
+        now,
+    )
+
+
+def close_request(own: m.TradeRecord) -> OrderRequest:
+
+    native = dispatch().request
+    return type(native).model_validate(
+        native.model_copy(
+            update={
+                "scope": own.scope,
+                "key": own.key,
+                "client_id": "clsL00" + "2" * 26,
+                "quantity": D(2),
+                "reduce_only": True,
+            }
+        ),
+        strict=True,
+    )
+
+
+def test_verified_query_is_the_only_way_from_opening_to_protected() -> None:
+    own = trade()
+    changed, effects = m.trade_step(own, m.TradeReconcileEvidence(proof(own), None, None))
+    assert changed.state is m.TradeState.OPEN_PROTECTED
+    assert changed.entry_to_stop_window_ns == 1
+    assert changed.verification_latency_ns == 1
+    assert effects == ()
+
+
+@pytest.mark.parametrize(
+    "state", [m.TradeState.OPENING, m.TradeState.ADJUSTING, m.TradeState.OPEN_PROTECTED]
+)
+def test_actual_missing_stop_raises_alarm_and_deadline(state: m.TradeState) -> None:
+    own = trade(state)
+    changed, effects = m.trade_step(
+        own, m.TradeReconcileEvidence(proof(own, protected=False, now=DEADLINE), None, None)
+    )
+    assert changed.state is m.TradeState.OPEN_UNPROTECTED
+    assert m.TradeEffectKind.PROTECTION_MISSING in effects
+    assert m.TradeEffectKind.EMERGENCY_CLOSE in effects
+
+
+def test_unprotected_cannot_take_ordinary_close_or_adjust_exit() -> None:
+    own = trade(m.TradeState.OPEN_UNPROTECTED)
+    for action in (m.TradeAction.CLOSE, m.TradeAction.ADJUST):
+        with pytest.raises(ValueError, match="E2_ILLEGAL_TRADE_TRANSITION"):
+            m.trade_step(own, m.TradeCommandEvidence(action, close_request(own), NOW))
+    closing, _ = m.trade_step(
+        own, m.TradeCommandEvidence(m.TradeAction.EMERGENCY_CLOSE, close_request(own), NOW)
+    )
+    assert closing.state is m.TradeState.CLOSING
+    increasing = close_request(own).model_copy(update={"reduce_only": False})
+    with pytest.raises(ValueError, match="E2_CLOSE_REQUIRES_REDUCE_ONLY"):
+        m.trade_step(own, m.TradeCommandEvidence(m.TradeAction.EMERGENCY_CLOSE, increasing, NOW))
+
+
+def test_unknown_preserves_alarm_and_deadline_and_does_not_become_missing_on_read_failure() -> None:
+    own = trade(m.TradeState.OPEN_UNPROTECTED)
+    unknown, _ = m.trade_step(own, m.TradeCommandEvidence(m.TradeAction.UNCERTAIN, None, NOW))
+    assert unknown.state is m.TradeState.UNKNOWN
+    assert unknown.protection_deadline_mono_ns == DEADLINE
+    _, effects = m.trade_step(unknown, m.TimerEvidence(DEADLINE))
+    assert m.TradeEffectKind.EMERGENCY_CLOSE in effects
+    facts = proof(own)
+    failed = replace(
+        facts.position, result=VenueResult(classify_read_outcome(http_status=503), None)
+    )
+    result, effects = m.trade_step(
+        own, m.TradeReconcileEvidence(replace(facts, position=failed), None, None)
+    )
+    assert result.state is m.TradeState.UNKNOWN
+    assert effects == (m.TradeEffectKind.VERIFY,)
+
+
+def test_real_flat_and_ledger_and_cleanup_are_all_needed_for_closed() -> None:
+    own = trade(m.TradeState.CLOSING)
+    facts = proof(own, flat=True)
+    unknown, _ = m.trade_step(
+        own, m.TradeReconcileEvidence(replace(facts, ledger_quantity=D(2)), None, None)
+    )
+    assert unknown.state is m.TradeState.UNKNOWN
+    closed, effects = m.trade_step(own, m.TradeReconcileEvidence(facts, None, None))
+    assert closed.state is m.TradeState.CLOSED
+    assert effects == (m.TradeEffectKind.TRADE_COMPLETED,)
+    assert m.trade_step(closed, m.TimerEvidence(DEADLINE)) == (closed, ())
+
+
+def test_stale_flat_cannot_override_later_open_reconciliation() -> None:
+    own = trade()
+    protected, _ = m.trade_step(own, m.TradeReconcileEvidence(proof(own, now=NOW + 2), None, None))
+    with pytest.raises(ValueError, match="E2_STALE_PROTECTION_READ"):
+        m.trade_step(
+            protected, m.TradeReconcileEvidence(proof(own, flat=True, now=NOW + 1), None, None)
+        )
+
+
+def test_first_native_fill_is_protected_once_and_duplicates_do_not_add_quantity() -> None:
+    own = replace(trade(m.TradeState.PENDING_ENTRY), filled_quantity=D(0), first_fill_mono_ns=None)
+    fill = VenueFill(
+        scope=own.scope,
+        key=own.key,
+        trade_id="fill-1",
+        order_id="entry-1",
+        client_id=own.entry_client_id,
+        side=Side.BUY,
+        quantity=D(2),
+        price=D(101),
+        commission=None,
+        commission_asset=None,
+        realized_pnl=None,
+        event_time_ms=1,
+        ownership=Ownership.OWN,
+    )
+    opened, effects = m.trade_step(own, m.TradeFillEvidence((fill,), NOW))
+    assert opened.state is m.TradeState.OPENING
+    assert opened.filled_quantity == D(2)
+    assert opened.slippage_bps == D(100)
+    assert effects == (m.TradeEffectKind.PROTECT_FILL,)
+    assert m.trade_step(opened, m.TradeFillEvidence((fill,), NOW + 1)) == (opened, ())

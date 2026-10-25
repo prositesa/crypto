@@ -1,0 +1,75 @@
+{
+  "actual_collection_count": null,
+  "algo_dependency": {
+    "ready_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-algo-machine\\source-ready.json",
+    "ready_sha256": "0ff4da04e9adf39600b1dd486a5f4297c209b86065e4d70b14aa31dc84b9245e",
+    "source": {
+      "src/trader_domain/exec_machine.py": "6b0c6612909ad7d7a19b42be4e9732cbd2693c0233d343c9f1c7d68fc654159a",
+      "src/trader_domain/user_events.py": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f",
+      "tests/unit/execution/test_algo_table.py": "4865b0f39cfa67445dbe4f2c896a6dc52a2be80a49225aade57e958c64f43eb2",
+      "tests/unit/execution/test_user_events.py": "ceabcfd53418e59a5ffc692a4346fad73718e1e63a1485ce920d08692af2d71a"
+    }
+  },
+  "expected_native_cases": 76,
+  "fullE2_accepted": false,
+  "functional_acceptance": false,
+  "native_executions": 0,
+  "native_plan_sha256": "88e863961ecd56983699da108dd958a185466b7366372698a6899611c8235e60",
+  "next": "ROOT independently reads/adopts/commits Journal3+ALGO4 coherently, freezes exact source; run new journal2 modules once under official Linux gate with actual origins/profiles/full source pins. No old normal/IDs/outcome/user-event proof replay by default.",
+  "owner": "ROOT/KR4 Journal NEW3 only",
+  "patch_sha256": "1586a367ffbe83367e35ef0b8fd5801702a32b3b4fd7b6cfa1a322d7694b2fd7",
+  "phase5_accepted": false,
+  "protected_proof_sha256": "6a0e07cc4855a81b27909dca7a3aa80edccd7688477a069bbc4a04e1a1dc2887",
+  "public_api": {
+    "DispatchRecord": "explicit immutable native DispatchKey/VenueScope/InstrumentKey/ContractFamily and existing GateOrigin/OrderKind/Side; request bytes decode with actual guard_wire.WriteRequest, native scope/key/client bindings and independent SHA256 request_hash; no endpoint implementation or authorization",
+    "EjRow": "SC9.2 complete canonical metadata and payload; row digest SHA256(decoded previous32bytes || canonical complete body). Genesis32zeros; independent stdlib JSON/hash test oracle",
+    "JournalSink": "synchronous Protocol name/reserve/mark_sent/note/load_keys matching EX105-110; JournalEvidence = Evidence | actual frozen AlgoEvidenceInput",
+    "ej_chain_verify": "gap/hash/link/metadata/payload validation, no early stop after damage, native keys and client IDs fenced even if dispatch body invalid, zero spare tail only; syntactically incomplete final no-LF row classified torn; malformed complete record is a break",
+    "ej_merge": "calls actual verification, data-only EJ_REPLAY enrichment/original time/source retained, per(file,seq) identity conflict/no rewrite, explicit actual merge time monotone, all newly merged rows of broken file UNVERIFIED",
+    "ej_replay": "pure immutable stage projection/late-DB coalescing; damaged payloads retain readable identities and halt. Distinct reserve/mark_sent stages and notes never imply send, fill, position or protection",
+    "errors": "JournalModelError fixed local refusal; JournalConflictError is NOT SinkFailureError, so duplicate-key conflicts cannot be treated as unavailable-storage fallback",
+    "scope_boundary": "stdlib+existing domain only. No files/DB/clock/entropy/transport/writer/thread/runtime composition. No separate request/event DTO or model classifier."
+  },
+  "remaining": [
+    "E4/E5 actual storage, fsync/locking/allocation/durable checkpoints/crash/archival are not implemented or proven by the in-memory test fake.",
+    "Journal records safety_exit/origin/source as metadata only; future trusted Guard/Sys/emergency producer must enforce EX16 admission. No flag grants fallback here.",
+    "Pure replay records unresolved stages only. RC-D09 recovery/reconciliation must query unresolved records before entry reopens; this projection never infers a known send/fill/NOT_SENT or resends.",
+    "E4 mutable dispatch table state/outcome/exchange_id belong to writer/repository; the immutable reserved record plus typed notes are the E2 journal input, not an implemented DB schema.",
+    "No native/pytest/collection/product-import execution by this author. Expected76 are AST-derived only; ROOT actual results govern.",
+    "No full E2/Phase5 acceptance or independent batch-review closure claimed."
+  ],
+  "schema": "p5-e2-journal-source-ready-v1",
+  "source": {
+    "src/trader_domain/exec_journal.py": {
+      "assertions": 0,
+      "before": "ABSENT",
+      "bytes": 31283,
+      "lines": 885,
+      "sha256": "90b973c8a07fbae18667261b3a262a2f1bc3bc61466bc84cafba105f8cfa66c4",
+      "snapshot": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-journal-model\\source\\src\\trader_domain\\exec_journal.py",
+      "test_functions": 0
+    },
+    "tests/unit/execution/test_journal_model.py": {
+      "assertions": 84,
+      "before": "ABSENT",
+      "bytes": 20790,
+      "lines": 538,
+      "sha256": "9ec1f1c95f1c493aad535bd97354f0c33bd4e422f7466f2c05f9fd72a2f26321",
+      "snapshot": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-journal-model\\source\\tests\\unit\\execution\\test_journal_model.py",
+      "test_functions": 25
+    },
+    "tests/unit/execution/test_journal_sink_contract.py": {
+      "assertions": 15,
+      "before": "ABSENT",
+      "bytes": 6343,
+      "lines": 175,
+      "sha256": "53ba5dd3240055a1c9d2e526f2f139544afffa349fd68287afdd61f718a4b96c",
+      "snapshot": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-journal-model\\source\\tests\\unit\\execution\\test_journal_sink_contract.py",
+      "test_functions": 7
+    }
+  },
+  "source_proof_sha256": "f6b11bd8e495360b11553f80989f5fc68c5f6fcc8f1113d12b6a7b3569ae6f69",
+  "static_final_sha256": "edb1a27ab30681c863aeba9a5c5bef75e50c01978ba65fd41c6e44c50a9d25bc",
+  "status": "FROZEN_SOURCE_STATIC_GREEN_NATIVE_PENDING",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state"
+}

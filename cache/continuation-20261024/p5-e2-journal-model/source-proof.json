@@ -1,0 +1,136 @@
+{
+  "api": {
+    "DispatchRecord": "explicit immutable native DispatchKey/VenueScope/InstrumentKey/ContractFamily and existing GateOrigin/OrderKind/Side; request bytes decode with actual guard_wire.WriteRequest, native scope/key/client bindings and independent SHA256 request_hash; no endpoint implementation or authorization",
+    "EjRow": "SC9.2 complete canonical metadata and payload; row digest SHA256(decoded previous32bytes || canonical complete body). Genesis32zeros; independent stdlib JSON/hash test oracle",
+    "JournalSink": "synchronous Protocol name/reserve/mark_sent/note/load_keys matching EX105-110; JournalEvidence = Evidence | actual frozen AlgoEvidenceInput",
+    "ej_chain_verify": "gap/hash/link/metadata/payload validation, no early stop after damage, native keys and client IDs fenced even if dispatch body invalid, zero spare tail only; syntactically incomplete final no-LF row classified torn; malformed complete record is a break",
+    "ej_merge": "calls actual verification, data-only EJ_REPLAY enrichment/original time/source retained, per(file,seq) identity conflict/no rewrite, explicit actual merge time monotone, all newly merged rows of broken file UNVERIFIED",
+    "ej_replay": "pure immutable stage projection/late-DB coalescing; damaged payloads retain readable identities and halt. Distinct reserve/mark_sent stages and notes never imply send, fill, position or protection",
+    "errors": "JournalModelError fixed local refusal; JournalConflictError is NOT SinkFailureError, so duplicate-key conflicts cannot be treated as unavailable-storage fallback",
+    "scope_boundary": "stdlib+existing domain only. No files/DB/clock/entropy/transport/writer/thread/runtime composition. No separate request/event DTO or model classifier."
+  },
+  "direct_effectful_calls": [],
+  "imports": [
+    "hashlib",
+    "json",
+    "re",
+    "collections.abc",
+    "dataclasses",
+    "decimal",
+    "enum",
+    "typing",
+    "trader_domain.canonical_json",
+    "trader_domain.contract_family",
+    "trader_domain.exchange_models",
+    "trader_domain.exec_ids",
+    "trader_domain.exec_machine",
+    "trader_domain.guard_wire",
+    "trader_domain.guard_wire",
+    "trader_domain.outcomes",
+    "trader_domain.risk_intent",
+    "trader_domain.user_events",
+    "trader_domain.venue_models",
+    "trader_domain.venues"
+  ],
+  "limitations": [
+    "E4/E5 actual storage, fsync/locking/allocation/durable checkpoints/crash/archival are not implemented or proven by the in-memory test fake.",
+    "Journal records safety_exit/origin/source as metadata only; future trusted Guard/Sys/emergency producer must enforce EX16 admission. No flag grants fallback here.",
+    "Pure replay records unresolved stages only. RC-D09 recovery/reconciliation must query unresolved records before entry reopens; this projection never infers a known send/fill/NOT_SENT or resends.",
+    "E4 mutable dispatch table state/outcome/exchange_id belong to writer/repository; the immutable reserved record plus typed notes are the E2 journal input, not an implemented DB schema.",
+    "No native/pytest/collection/product-import execution by this author. Expected76 are AST-derived only; ROOT actual results govern.",
+    "No full E2/Phase5 acceptance or independent batch-review closure claimed."
+  ],
+  "native_executions": 0,
+  "owned_new3": {
+    "src/trader_domain/exec_journal.py": {
+      "assertions": 0,
+      "before": "ABSENT",
+      "bytes": 31283,
+      "lines": 885,
+      "sha256": "90b973c8a07fbae18667261b3a262a2f1bc3bc61466bc84cafba105f8cfa66c4",
+      "snapshot": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-journal-model\\source\\src\\trader_domain\\exec_journal.py",
+      "test_functions": 0
+    },
+    "tests/unit/execution/test_journal_model.py": {
+      "assertions": 84,
+      "before": "ABSENT",
+      "bytes": 20790,
+      "lines": 538,
+      "sha256": "9ec1f1c95f1c493aad535bd97354f0c33bd4e422f7466f2c05f9fd72a2f26321",
+      "snapshot": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-journal-model\\source\\tests\\unit\\execution\\test_journal_model.py",
+      "test_functions": 25
+    },
+    "tests/unit/execution/test_journal_sink_contract.py": {
+      "assertions": 15,
+      "before": "ABSENT",
+      "bytes": 6343,
+      "lines": 175,
+      "sha256": "53ba5dd3240055a1c9d2e526f2f139544afffa349fd68287afdd61f718a4b96c",
+      "snapshot": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-journal-model\\source\\tests\\unit\\execution\\test_journal_sink_contract.py",
+      "test_functions": 7
+    }
+  },
+  "ownership_and_authority": {
+    "claim": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-journal-claim\\claim.json",
+      "sections": [],
+      "sha256": "1a0571a2b8087311d7c74f9cb9401638efc3dd24fa4bd0e023da1aa92fb2c16d"
+    },
+    "execution": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\docs\\EXECUTION.md",
+      "sections": [
+        "100-141 EX15-19"
+      ],
+      "sha256": "5e3831a350b967da3ad2ebf76467be3f406d1c82b05ac99ff71aff0812b07295"
+    },
+    "plan": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md",
+      "sections": [
+        "311-317",
+        "1134-1171",
+        "1215-1235",
+        "1264-1282",
+        "2149-2167",
+        "2226"
+      ],
+      "sha256": "0a380b4986c5e625a0b721fb7aeb5c2b52b5b23047d5697431a6be4730b0cf2c"
+    },
+    "release": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-journal-claim\\code-claim-release.json",
+      "sections": [],
+      "sha256": "3d597614f92c6438b105d0a0179b46a85de2ce4e6fd77d369d3e96535ad2e1a2"
+    },
+    "security": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\docs\\SECURITY.md",
+      "sections": [
+        "311-336 SC9.2"
+      ],
+      "sha256": "58cb66a5bac65b410ea82ae62ab09aaac37dfdf0d7495ad623ec669bed34ec3c"
+    }
+  },
+  "patch_sha256": "1586a367ffbe83367e35ef0b8fd5801702a32b3b4fd7b6cfa1a322d7694b2fd7",
+  "protected_proof_sha256": "6a0e07cc4855a81b27909dca7a3aa80edccd7688477a069bbc4a04e1a1dc2887",
+  "schema": "p5-e2-journal-source-proof-v1",
+  "static": {
+    "moving_dependencies": [],
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-journal-model\\static-r4.json",
+    "ruff_format_mypy3_exit0": true,
+    "sha256": "edb1a27ab30681c863aeba9a5c5bef75e50c01978ba65fd41c6e44c50a9d25bc"
+  },
+  "stdlib_domain_roots_only": true,
+  "tests": {
+    "actual_collected": null,
+    "assertions": 99,
+    "functions": 32,
+    "independent_oracles": [
+      "stdlib canonical JSON and SHA256 complete-row formula, never producer codec as hash oracle",
+      "metadata/hash/seq/gap/tail/NUL/corruption controls",
+      "file/seq idempotence, original-time and late-commit coalescing",
+      "native WireRequest identities/schema and raw enum/bool/quantity/signing-field negatives",
+      "actual missing facts in all3 native ALGO evidence branches",
+      "reusable sink fake reserve\u2192mark_sent\u2192note and conflict/no-fallback/failure atomicity"
+    ],
+    "source_expected_cases": 76,
+    "test_only_fake_proves_durability": false
+  }
+}

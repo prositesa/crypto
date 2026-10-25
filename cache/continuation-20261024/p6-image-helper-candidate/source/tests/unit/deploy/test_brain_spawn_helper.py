@@ -283,15 +283,23 @@ def _fake_cli_text() -> str:
         "for name in os.listdir('/proc/self/fd'):\n"
         " try: os.fstat(int(name)); owned.append(int(name))\n"
         " except OSError: pass\n"
-        "status=dict(x.split(':',1) for x in Path('/proc/self/status').read_text().splitlines() if ':' in x)\n"
+        "blocked=False\n"
+        "try: Path(inputs,'system.txt').write_bytes(b'forbidden overwrite')\n"
+        "except PermissionError: blocked=True\n"
+        "status=dict(x.split(':',1) for x in Path('/proc/self/status').read_tex"
+        "t().splitlines() if ':' in x)\n"
         "result={'uid':os.getuid(),'gid':os.getgid(),'groups':os.getgroups(),'pgid':os.getpgrp(),\n"
         " 'pid':os.getpid(),'nnp':status['NoNewPrivs'].strip(),'caps':[status[k].strip() for k in\n"
-        " ('CapInh','CapPrm','CapEff','CapBnd','CapAmb')],'fds':sorted(owned),'env':dict(os.environ),\n"
+        " ('CapInh','CapPrm','CapEff','CapBnd','CapAmb')],'fds':sorted(owned),'"
+        "env':dict(os.environ),\n"
         " 'cwd':os.getcwd(),'limits':[resource.getrlimit(k) for k in\n"
-        " (resource.RLIMIT_CORE,resource.RLIMIT_NOFILE,resource.RLIMIT_NPROC,resource.RLIMIT_FSIZE)],\n"
-        " 'files':{p.name:[p.stat().st_uid,p.stat().st_gid,p.stat().st_mode&511] for p in Path(inputs).iterdir()},\n"
-        " 'dirs':{p.name:[p.stat().st_uid,p.stat().st_gid,p.stat().st_mode&511] for p in Path(inputs).parent.iterdir()},\n"
-        " 'stdin':sys.stdin.buffer.read().decode('ascii')}\n"
+        " (resource.RLIMIT_CORE,resource.RLIMIT_NOFILE,resource.RLIMIT_NPROC,re"
+        "source.RLIMIT_FSIZE)],\n"
+        " 'files':{p.name:[p.stat().st_uid,p.stat().st_gid,p.stat().st_mode&511"
+        "] for p in Path(inputs).iterdir()},\n"
+        " 'dirs':{p.name:[p.stat().st_uid,p.stat().st_gid,p.stat().st_mode&511]"
+        " for p in Path(inputs).parent.iterdir()},\n"
+        " 'blocked':blocked,'stdin':sys.stdin.buffer.read().decode('ascii')}\n"
         "print(json.dumps(result,sort_keys=True),flush=True)\n"
     )
 
@@ -389,9 +397,15 @@ def _run_native(
         try:
             connection, _ = listener.accept()
             with connection:
-                if held or uid != _CLIENT_UID:
-                    with pytest.raises(helper.HelperError):
+                if held:
+                    with pytest.raises(helper.HeldError, match="verified root composition"):
                         helper.serve_connection(connection)
+                elif uid != _CLIENT_UID:
+                    with pytest.raises(helper.HelperError, match="attestd peer required"):
+                        helper.serve_connection(
+                            connection, policy=_SyntheticPolicy(fixture, mode), clock=fixture.clock,
+                            run_root=fixture.runs, request_timeout_ms=5000,
+                        )
                 else:
                     policy = _SyntheticPolicy(
                         fixture,
@@ -442,6 +456,7 @@ def _inspect_native(fixture: _Fixture) -> None:
     assert all(int(value, 16) == 0 for value in data["caps"])
     assert data["fds"] == [0, 1, 2], "CLI inherited an authority descriptor"
     assert data["stdin"] == "real pipe bytes"
+    assert data["blocked"] is True, "CLI could mutate root-owned staged input"
     assert data["limits"] == [[0, 0], [1024, 1024], [512, 512], [67108864, 67108864]]
     assert set(data["env"]) == {"HOME", "TMPDIR", "PATH", "LANG", "LC_ALL", "PYTHONUTF8"}
     assert data["env"]["HOME"] == str(fixture.home)
@@ -559,7 +574,7 @@ def _native_main() -> None:
         findings.append("actual_post_exec_parent_death_KILL")
         _parent_death_native(fixture, race=True)
         findings.append("actual_pre_setpriv_parent_death_race_no_target_exec")
-        print(
+        print(  # noqa: T201 - explicit supplemental native report.
             json.dumps(
                 {
                     "status": "ROOT_KERNEL_FIXTURE_PASS",

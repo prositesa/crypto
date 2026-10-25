@@ -287,6 +287,16 @@ def _pipe_directions(descriptors: tuple[int, ...]) -> None:
         raise HelperError("duplicate pipe identity")
 
 
+def _rights_message(payload: bytes, ancillary: list[tuple[int, int, bytes]], flags: int) -> None:
+    if (
+        payload != _READY
+        or flags & (socket.MSG_CTRUNC | socket.MSG_TRUNC)
+        or len(ancillary) != 1
+        or ancillary[0][:2] != (socket.SOL_SOCKET, socket.SCM_RIGHTS)
+    ):
+        raise HelperError("invalid descriptor message")
+
+
 def receive_stdio(connection: socket.socket) -> tuple[int, int, int]:
     """Receive owned descriptors; every unexpected descriptor is closed.
 
@@ -298,13 +308,7 @@ def receive_stdio(connection: socket.socket) -> tuple[int, int, int]:
     )
     descriptors = _extract_rights(ancillary)
     try:
-        if (
-            payload != _READY
-            or flags & (socket.MSG_CTRUNC | socket.MSG_TRUNC)
-            or len(ancillary) != 1
-            or ancillary[0][:2] != (socket.SOL_SOCKET, socket.SCM_RIGHTS)
-        ):
-            raise HelperError("invalid descriptor message")
+        _rights_message(payload, ancillary, flags)
         _pipe_directions(tuple(descriptors))
         return descriptors[0], descriptors[1], descriptors[2]
     except BaseException:
@@ -560,30 +564,71 @@ def _validate_dropped(parent: int, uid: int) -> None:
         raise HelperError("post-drop parent or process group changed")
 
 
+@dataclass(frozen=True, slots=True)
+class _ExecPlan:
+    parent: int
+    uid: int
+    binary: str
+    argv: tuple[str, ...]
+    env: dict[str, str]
+    cwd: str
+
+
+def _context_text(value: object) -> str:
+    if type(value) is not str or "\x00" in value:
+        raise HelperError("private context text refused")
+    return value
+
+
+def _context_integer(value: object) -> int:
+    if type(value) is not int or value <= 1:
+        raise HelperError("private context integer refused")
+    return value
+
+
+def _context_arguments(value: object) -> tuple[str, ...]:
+    if type(value) is not list:
+        raise HelperError("private context arguments refused")
+    return tuple(_context_text(item) for item in value)
+
+
+def _context_environment(value: object) -> dict[str, str]:
+    if type(value) is not dict:
+        raise HelperError("private context environment refused")
+    return {_context_text(key): _context_text(item) for key, item in value.items()}
+
+
+def _context_plan(context: int) -> _ExecPlan:
+    details = os.fstat(context)
+    if (
+        details.st_uid != 0 or stat.S_IMODE(details.st_mode) != _OWNER_MODE
+        or not stat.S_ISREG(details.st_mode) or details.st_size > _MAX_CONTEXT
+        or fcntl.fcntl(context, fcntl.F_GET_SEALS) & _SEALS != _SEALS
+    ):
+        raise HelperError("private execution context refused")
+    with os.fdopen(context, "rb") as stream:
+        value: object = json.loads(stream.read(_MAX_CONTEXT + 1))
+    if type(value) is not dict or set(value) != {"parent", "uid", "binary", "argv", "env", "cwd"}:
+        raise HelperError("private context shape refused")
+    return _ExecPlan(
+        _context_integer(value["parent"]), _context_integer(value["uid"]),
+        _context_text(value["binary"]), _context_arguments(value["argv"]),
+        _context_environment(value["env"]), _context_text(value["cwd"]),
+    )
+
+
 def _bridge_main(context: int, notice: int) -> None:
     """Only a root-owned sealed inherited context authorizes this private bridge."""
     try:
         os.set_inheritable(context, inheritable=False)
         os.set_inheritable(notice, inheritable=False)
-        details = os.fstat(context)
-        if (
-            details.st_uid != 0
-            or stat.S_IMODE(details.st_mode) != _OWNER_MODE
-            or not stat.S_ISREG(details.st_mode)
-            or details.st_size > _MAX_CONTEXT
-            or fcntl.fcntl(context, fcntl.F_GET_SEALS) & _SEALS != _SEALS
-        ):
-            raise HelperError("private execution context refused")
-        with os.fdopen(context, "rb") as stream:
-            plan = json.loads(stream.read(_MAX_CONTEXT + 1))
-        if type(plan) is not dict or set(plan) != {"parent", "uid", "binary", "argv", "env", "cwd"}:
-            raise HelperError("private context shape refused")
-        _validate_dropped(plan["parent"], plan["uid"])
-        os.chdir(plan["cwd"])
+        plan = _context_plan(context)
+        _validate_dropped(plan.parent, plan.uid)
+        os.chdir(plan.cwd)
         _close_except({0, 1, 2, notice})
         os.write(notice, _READY)
         # This exact plan came from the root-owned sealed descriptor, not request argv.
-        os.execve(plan["binary"], (plan["binary"], *plan["argv"]), plan["env"])  # noqa: S606
+        os.execve(plan.binary, (plan.binary, *plan.argv), plan.env)  # noqa: S606
     except BaseException:  # noqa: BLE001 - fork/exec child must exit without root traceback/data.
         try:
             os.write(notice, _FAILED)

@@ -1,0 +1,59 @@
+{
+  "base_candidate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\l7-legacy-retirement-candidate",
+  "base_source_ready_sha256": "5aae815a98d71b2b0ba9a28009480610722acdd06448e298e47e7aca47a631f1",
+  "candidate_root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\l7-legacy-retirement-candidate-v3",
+  "executable_AST_constants_functions_grant_tables_exact": true,
+  "files": [
+    {
+      "action": "DOCSTRING_ONLY_OVERLAY",
+      "before_sha256": "174d19e0c1319e53d2c90a92e8b98189dea26a6a9da64cf27d00a80e56cff1ad",
+      "bytes": 63453,
+      "cache_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\l7-legacy-retirement-candidate-v3\\source\\tests\\architecture\\rules\\scope.py",
+      "format_exit": 0,
+      "module_AST_exact_after_only_docstring_reversal": true,
+      "path": "tests/architecture/rules/scope.py",
+      "preimage_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\l7-legacy-retirement-candidate-v3\\before\\tests\\architecture\\rules\\scope.py",
+      "ruff_exit": 0,
+      "sha256": "512bcef232ab0ed8b626b7674999965d42d6a02e685ac11dd994fe8b7a91acdf"
+    },
+    {
+      "action": "DOCSTRING_ONLY_OVERLAY",
+      "before_sha256": "73414146f2bae6a0c0955c1527e79f8547304345e612560426bb95e0d34e2fb5",
+      "bytes": 7585,
+      "cache_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\l7-legacy-retirement-candidate-v3\\source\\tests\\architecture\\test_process_boundaries.py",
+      "format_exit": 0,
+      "module_AST_exact_after_only_docstring_reversal": true,
+      "path": "tests/architecture/test_process_boundaries.py",
+      "preimage_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\l7-legacy-retirement-candidate-v3\\before\\tests\\architecture\\test_process_boundaries.py",
+      "ruff_exit": 0,
+      "sha256": "8fcdff3c3693221e674a88b2ea291014b9f1c9c6c0a5432f1e7781cbd1798bef"
+    }
+  ],
+  "independent_guard_v2_not_modified": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\l7-legacy-retirement-candidate-v2\\proof\\source-ready.json",
+    "sha256": "eed4ab2bf25a9be4999277ab78dd40ddcca8bc4ee6fc83dfc25cfef4ed5d8e47"
+  },
+  "no_other_paths_changed": true,
+  "only_changes": [
+    "scope module doc qualifies original Phase2 Win32 grants as historical and removed byL7; permanent bans retained",
+    "process-boundary module doc describes independent domain/satellite checks without asserting known current Windows imports or ledger failures"
+  ],
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\l7-legacy-retirement-candidate-v3\\proof\\changes.patch",
+    "sha256": "5f401486418a6f7adcd8cd1fcb93659cb7a910d058e647cd85f042a33e3261ba"
+  },
+  "runtime": {
+    "imports": 0,
+    "mypy": 0,
+    "native": 0,
+    "pytest": 0
+  },
+  "schema": "cache-source-overlay-v1",
+  "source_root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\l7-legacy-retirement-candidate-v3\\source",
+  "static": {
+    "format_pass": 2,
+    "ruff_pass": 2
+  },
+  "status": "FROZEN_DOCONLY2_V3_FOR_REVIEW",
+  "tracked_applied": false
+}

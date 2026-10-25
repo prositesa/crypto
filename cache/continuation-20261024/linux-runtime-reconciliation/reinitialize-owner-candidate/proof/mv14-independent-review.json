@@ -1,0 +1,130 @@
+{
+  "status": "CLOSED_INDEPENDENT_OWNER_TWO_FILE_SOURCE_PEER_NATIVE_PENDING",
+  "reviewer": "Codex /root/mv14c_review",
+  "author": "KR4 / ROOT sole tracked apply and Git",
+  "author_receipt": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\reinitialize-owner-candidate\\proof\\source-ready.json",
+    "sha256": "1568025b952af6412ce6726d3bb668e6234b82864200c17cd1053c2933352786",
+    "bytes": 5810
+  },
+  "API": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\reinitialize-owner-candidate\\proof\\API-contract.json",
+    "sha256": "2f0ccf68809208815ccd4bf0eb13429353591f0c2b98fbf90b54157e9dd73b82",
+    "bytes": 2271
+  },
+  "coherent_CLI_binding": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l6-recovery-cli-candidate\\v1\\source-ready.json",
+    "sha256": "8c3e0f5ff388f00d535105d8f50078685532abf99b7aa051be8125a871d991f5",
+    "bytes": 10066
+  },
+  "files": [
+    {
+      "relative_path": "src/trader/admin/vault/filevault.py",
+      "candidate": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\reinitialize-owner-candidate\\source\\src\\trader\\admin\\vault\\filevault.py",
+        "sha256": "5dca85765082a90c72b200535499d9c433a7eaf9a107ecec8f7a981e8c121c4e",
+        "bytes": 72453
+      },
+      "current_preimage": {
+        "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO\\src\\trader\\admin\\vault\\filevault.py",
+        "sha256": "49ceafe569b9961e6f13085cb7f9ccafbba97812241d71fbdd8045aba69a33b7",
+        "bytes": 65196
+      }
+    },
+    {
+      "relative_path": "tests/unit/vault/test_file_vault_io.py",
+      "candidate": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\reinitialize-owner-candidate\\source\\tests\\unit\\vault\\test_file_vault_io.py",
+        "sha256": "63d2cbb34c2c4923f122241c1048bfce449da9068a693e21d27ecfc6d3dce4ee",
+        "bytes": 51530
+      },
+      "current_preimage": {
+        "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO\\tests\\unit\\vault\\test_file_vault_io.py",
+        "sha256": "bef5d8223c4cef600c5dfe616ddcecd4f6a7c6eac7f470704a0dbb9f36866212",
+        "bytes": 32949
+      }
+    }
+  ],
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\reinitialize-owner-candidate\\proof\\implementation.patch",
+    "sha256": "44fdd6f33c5a8d9c5f3e0650d94a2ea210f0707c2265a38e363d42256bd6af37",
+    "bytes": 27569
+  },
+  "findings": [],
+  "independent_preservation": {
+    "whole_producer_inverse_AST_exact": true,
+    "only_existing_function_dispatch_addition": "_perform_owner leading reinitialize branch; all prior statements exact",
+    "original_create_signature_and_body_exact": true,
+    "new_reinitialize_signature_exactly_matches_create": true,
+    "original32_reader_atomic_kernels": "Covered by whole-module inverse equality, no kernel replacement",
+    "whole_test_module_inverse_AST_exact": true,
+    "old_test_functions": 32,
+    "old_assertions": 131,
+    "new_test_functions": 16,
+    "test_import_delta_only": "IntakeProblem from its native owner"
+  },
+  "reviewed_boundaries": [
+    {
+      "area": "new key and old ciphertext",
+      "result": "SOURCE_COHERENT",
+      "evidence": "Captured non-None delivered CURRENT target precedes entropy/sealing and filesystem acquisition; native sealer and candidate validator authenticate the new empty g1 only. Old current/prev/managed backups are opened for descriptor/metadata identity, not read/decrypted/authenticated. Native FileKeys validation remains unchanged."
+    },
+    {
+      "area": "safe bounded capture",
+      "result": "SOURCE_COHERENT",
+      "evidence": "Same checked parent and five-second cooperative flock; nofollow/nonblocking held file descriptors, regular expected uid0600 and <=1MiB; exact managed backup names and <=11 interrupted-prune members. Unsafe/unknown entries refuse before archive or primary replacement."
+    },
+    {
+      "area": "archive durability and identities",
+      "result": "SOURCE_COHERENT",
+      "evidence": "Private validated lost/ parent; exclusive reinit.<16hex> and private backup child; hardlink checks original held inode/signature before and after link. Source file fsync then archive backup/batch/lost/parent directory barriers all return before original publication. Hardlink-induced ctime/nlink changes are intentionally excluded while identity/size/mtime/uid/gid/mode remain checked."
+    },
+    {
+      "area": "publication then history cleanup",
+      "result": "SOURCE_COHERENT",
+      "evidence": "Original conditional publication kernels unchanged. Cleanup starts only after successful primary result; every source backup unlink uses captured fd identity. For old primary, .prev now identifies that held old primary; with absent primary, captured prior .prev is selected. Archive directory descriptors never flow to a delete/sweep path. New managed g1 backup is produced afterward."
+    },
+    {
+      "area": "failure truth and cleanup",
+      "result": "SOURCE_COHERENT",
+      "evidence": "Prepublication refusal retains original names and any partial archive. Existing _run_owner stage map reports attempted primary as COMMIT_UNCERTAIN and durable primary with failed history/close as COMMITTED_CLEANUP_FAILED. No automatic retry, archive deletion or invented rollback. Closed owner error boundary still removes context/config/value refs before raising fixed native errors."
+    },
+    {
+      "area": "CLI and API binding",
+      "result": "SOURCE_COHERENT",
+      "evidence": "Separate explicit reinitialize has exactly existing create typed kwargs -> Self; normal create remains unchanged. CLI8c3e exact REPLACE prompt occurs before this call; current bundle keys/uid/namespace/clock are passed without cloning or new raw-key retention. Success message does not invent a batch path."
+    }
+  ],
+  "oracle_review": {
+    "plan": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\reinitialize-owner-candidate\\proof\\native-selection-proposed.json",
+      "sha256": "befea3a13baa6527839c1f98df328938bf4888781a7a9359a8719200de46e625",
+      "bytes": 3081
+    },
+    "expected_static_cases": 43,
+    "actual_collected": 0,
+    "actual_executed": 0,
+    "new_controls": "16 named tests including actual post-recovery CRUD, ten/eleven generations+prev retained without old openers, invalid current/no entropy, physical unsafe12, unknown namespace5, link performed-then-raised2, archive-barrier before publication, attempted publication2, committed cleanup, prior-archive preservation, candidate wrong-key/corrupt2, primary-absent and no-retained-state boundaries.",
+    "SIGKILL_cases": 6,
+    "SIGKILL_qualification": "Controlled forked process death at archive/primary stages; independent ciphertext retention oracle plus old-or-new authenticated state. This is not physical power-loss or H1kill200 evidence.",
+    "independence": "Fixtures contain synthetic keys and private official scratch paths only; helper snapshots actual ciphertext and compares bytes. No copied encryption or owner decision algorithm in test oracle."
+  },
+  "limits": [
+    "Cooperative same-UID transaction model; no malicious-root/in-place-write immutability claim.",
+    "Hard links require same filesystem; link errors remain fixed prepublication refusal, no copy fallback.",
+    "Partial/failed archives remain; no automatic pruning, retry, resumption or physical power-loss proof.",
+    "Native43 and proposed coherent CLI27 remain unexecuted in this source review; ROOT must collect actual counts/outcomes and current-source type checks after apply/checkpoint.",
+    "Existing924 native/ARM evidence is pre-recovery; no final source acceptance or fullL6/L7/deployment closure from this peer."
+  ],
+  "actions": {
+    "product_framework_imports": 0,
+    "tests": 0,
+    "native": 0,
+    "mypy": 0,
+    "Git_mutations": 0,
+    "source_edits": 0,
+    "docs_edits": 0,
+    "proof_write_only": true
+  },
+  "exact_NEXT": "ROOT reviews/applies coherent four-file recovery candidate, freezes source and runs only new/directly affected focused native selection; preserve current924 gates naturally and all original raw outcomes. Final authoritative source applicability and required gates remain ROOT acceptance responsibility."
+}

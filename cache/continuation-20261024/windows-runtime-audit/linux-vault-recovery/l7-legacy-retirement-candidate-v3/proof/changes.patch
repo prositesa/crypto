@@ -1,0 +1,31 @@
+--- a/tests/architecture/rules/scope.py
++++ b/tests/architecture/rules/scope.py
+@@ -7,9 +7,10 @@
+ CLI, installer, dashboard, learning or strategy code.
+ 
+ These rules EXPIRE with the step. A later phase that legitimately owns one of these capabilities
+-(Phase 2: ``httpx2`` and ``websockets`` in ``trader.adapters``, ``win32cred`` in ``trader.admin``)
+-must narrow the tables below to its owning package in the same change, citing the phase and the
+-document id; widening a table silently is exactly what this module exists to catch.
++(Phase 2: ``httpx2`` and ``websockets`` in ``trader.adapters``) must narrow the tables below to its
++owning package in the same change, citing the phase and the document id; widening a table silently
++is exactly what this module exists to catch. The original Phase 2 Win32 credential grants were
++historical permissions, removed by L7; the Win32 credential names remain permanent bans.
+ 
+ Phase 2 (AR-P-02, read side, approved 2026-10-09) did it like this. The scanner ``scan_scope_law``
+ is unchanged and still finds everything, everywhere. ``PHASE_2_GRANTS`` then names, one by one,
+--- a/tests/architecture/test_process_boundaries.py
++++ b/tests/architecture/test_process_boundaries.py
+@@ -16,9 +16,9 @@
+   credential library.
+ 
+ The domain and each satellite are also judged on their own (IMP-1, IMP-2 and their IMP-3), so a
+-breach there is not hidden behind a known failure of the whole-tree test (the core's Windows-only
+-imports, scripts/linux_ledger.json, owner L7): the AR-D-01 boundary of L0 then has a second pin
+-that fails by itself, next to the import-linter contract AR-D-01-L0.
++whole-tree failure cannot mask a breach of an individual process boundary. The AR-D-01 boundary
++of L0 has an independent pin that fails by itself, alongside the import-linter contract AR-D-01-L0.
++This separation does not depend on any known failure or a platform-specific ledger.
+ """
+ 
+ import subprocess

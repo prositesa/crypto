@@ -1,0 +1,86 @@
+{
+  "schema": "bounded-native-failure-diagnostic-proposal-v1",
+  "date": "2026-10-25",
+  "owner": "/root/mv14c_review",
+  "status": "CACHE_DIAGNOSTIC_READY_NOT_EXECUTED",
+  "source": {
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-IMAGE-V4-SOURCE",
+    "head": "5068088e6e7e01913e811c7b003fa6392f279d19",
+    "manifest_sha256": "44b1343ec569756e5666a407c39f16daf0301f5949d779f11f7c07d3eb1073c1",
+    "file_count_metadata": 1362,
+    "two_source_pins_independently_checked": {
+      "deploy/router/brain_spawn_helper.py": "1e00ebf3cb8a516d9b808e6dc00adab9af3849f3936ae237aa5eaa9677de0b32",
+      "tests/unit/deploy/test_brain_spawn_helper.py": "3492895bca7b7efbfb8d623302499bc0dd239c7b9c59485ff9d8e36106968085"
+    },
+    "producer_changes": 0,
+    "test_source_changes": 0
+  },
+  "retained_actual_RED": {
+    "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-IMAGE-V4-SOURCE\\P6-IMAGE-V4-ROOT16\\run.log",
+    "raw_sha256": "5a6968e83777025bf3b07f88a128c16e5c3dcbe13a0f528ee9a037f9aa7db6a9",
+    "run_exit": 1,
+    "first_failing_assertion": "tests/unit/deploy/test_brain_spawn_helper.py:655 assert result.wait_status == 0",
+    "earlier_original_assertions_reached": [
+      "result is not None",
+      "result.reason == EXITED"
+    ],
+    "actual_wait_status_stdout_stderr": "NOT PRINTED BY ORIGINAL; UNKNOWN",
+    "terminal_root16_witnesses": 0,
+    "protected_import_previous_blocker": "CLOSED by actual progression to original first control"
+  },
+  "source_supported_candidate_not_native_verdict": {
+    "location": "_fake_cli_text dirs dictionary comprehension enumerates Path(inputs).parent.iterdir()",
+    "native_permission_facts": "_stage gives the root-owned run parent exact0711; actual1101 is not the owner and receives no directory-read bit. The input directory is separately0750 for actual1101 group, while tmp/cwd are actual1101-owned0700.",
+    "possible_error": "PermissionError from enumerating the root-owned0711 run parent, inside the synthetic CLI after successful restricted exec.",
+    "certainty_limit": "This is a direct source/permission-contract conflict, but the actual RED did not expose stderr; do not publish it as the observed causal exception until the one-control native diagnostic prints it.",
+    "if_confirmed_minimal_fixture_repair": "Stat the three declared known sibling paths in/tmp/cwd by explicit names rather than enumerate their protected parent. Preserve0711/no-read, actual UID/caps and all original directory/security assertions. No product permission relaxation."
+  },
+  "diagnostic": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-image-native-diagnostic\\first_control.py",
+    "sha256": "60a10c97983d9506ce8c2426874a12349eec1da6f8113a1a9261fffe96be1119",
+    "runtime_calls": "Exactly original _unicode_comm_native -> original _inspect_native -> delegated original _run_native once; the original assertion body is unchanged.",
+    "module_identity": "Exact original test SHA and helper SHA checked before observation; V4 real protected fixture import remains original; no __file__/UID/caps/clock/backend substitution.",
+    "observer": "One temporary wrapper around the private fixture call captures the returned native Exit and typed synthetic client report, returns them unchanged, and restores the original binding in finally.",
+    "failure_only_fields": [
+      "fixed control/exception class",
+      "native Exit.reason/native wait_status/derived exit_code",
+      "synthetic client ok/stdio_received",
+      "2048-byte UTF8 prefix and total/truncated flag for synthetic stdout and stderr",
+      "fixed source pins"
+    ],
+    "forbidden": [
+      "generic repr or packet/object dump",
+      "environment or credential read",
+      "account/provider/API/network call",
+      "changes to producer/test source or assertion conditions",
+      "full16 or ordinary21/22 or server65/149 replay"
+    ],
+    "packet_bound_bytes": 32768,
+    "prefix_bound_each_bytes": 2048,
+    "original_failure_exit_preserved": true,
+    "on_success": "FIRST_CONTROL_NONREPRODUCTION_ONLY, never original-cause or root16 acceptance"
+  },
+  "proposed_native_plan": {
+    "execute_by": "ROOT only after its review/release",
+    "command_shape": [
+      "PINNED_PYTHON",
+      "-I",
+      "-X",
+      "utf8",
+      "-c",
+      "EXACT first_control.py bytes supplied by existing root launcher"
+    ],
+    "same_archive_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-IMAGE-V4-SOURCE",
+    "same_pinned_gate_sha256": "a01f90bc9b835033b50db3c74d33c92b1b4328fad7a0983bac1c122fe34ecc24",
+    "ContainerSpec": "Same original root0:0 supplemental spec/image/locked install/memory/cpu/timeout/network-none/slot; no gate edits or resource increase. Official UID1000 gate unchanged.",
+    "expected_physical_native_calls": 1,
+    "full16_expected_witness": false,
+    "source_invariance": "Existing ROOT wrapper rehashes all1362 archive source pins before/after; retain original raw5a6968 and this diagnostic raw separately.",
+    "verdict": "A repeated failure remains RED with bounded actual cause fields; a pass is nonreproduction only."
+  },
+  "source_syntax": "ast.parse only; script not imported/executed",
+  "new_native_or_Docker_runs": 0,
+  "new_tests_or_kill_credit": 0,
+  "tracked_source_Git_HANDOFF_memory_edits": 0,
+  "next": "ROOT executes only the original first control using this narrow diagnostic, then assigns an evidence-based fixture correction if stderr confirms the candidate. Do not blindly repeat the remaining root16."
+}

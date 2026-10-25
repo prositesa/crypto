@@ -133,7 +133,7 @@ async def _close_writer(writer: asyncio.StreamWriter, seconds: float) -> None:
 
 
 class _FrameRate:
-    """One direction's rolling10frames/second; no wait/retry/provider budget."""
+    """Shared runner rolling10frames/second; no wait/retry/provider budget."""
 
     def __init__(self, clock: Clock) -> None:
         self._clock = clock
@@ -197,7 +197,7 @@ class BrainLinkClient:
         self._read_lock = asyncio.Lock()
         self._write_lock = asyncio.Lock()
         self._incoming = _FrameRate(clock)
-        self._outgoing = _FrameRate(clock)
+        self._outgoing = self._incoming
 
     @property
     def acknowledged(self) -> bool:

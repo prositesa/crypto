@@ -1,0 +1,52 @@
+{
+ "label": "L6-924-STATIC8",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/vault/test_commands.py::test_public_says_on_stderr_how_to_copy_the_key_and_not_to_save_it_with_a_redirect"
+ ],
+ "started_utc": "2026-10-25T08:53:47.427093+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 105424,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 11.8,
+   "tail": "{\"files\": 1301, \"directories\": 136, \"skipped\": 0}",
+   "files": 1301,
+   "directories": 136,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 8.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 7
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/vault/test_commands.py::test_public_says_on_stderr_how_to_copy_the_key_and_not_to_save_it_with_a_redirect",
+      "kind": "failed",
+      "fingerprint": "437751ef5b4f8facbd3094ca1fa95524bdd570a54d818b7062f55d2d4402a90d",
+      "lines": [
+       "E       assert '-----BEGIN' in \"Copy this PUBLIC key from the container terminal to the exchange. Keep its PEM lines unchanged, including BEGIN and END. A Linux redirect must use plain UTF-8/ASCII without a byte-order mark (BOM); never copy or export the private half (SAFE-09). On a Windows client, pipe it with '| clip'. Do not save it with '>' in Windows PowerShell: that client may write a byte-o"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,29 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_import_contracts_sb.py::test_each_door_breaks_exactly_the_safe_box_contracts_that_close_it[the risk engine seals] tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8 tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[intel.] tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[trigger.] tests/unit/vault/test_commands.py::test_generate_says_how_to_copy_the_key_and_not_to_save_it_with_a_redirect tests/unit/vault/test_commands.py::test_public_says_on_stderr_how_to_copy_the_key_and_not_to_save_it_with_a_redirect tests/unit/vault/test_commands.py::test_the_note_is_not_part_of_what_a_pipe_or_a_redirect_receives tests/unit/config/test_documented_names.py::test_every_row_of_gl_2_14_is_a_namespace_rule_of_the_registry
+.....F..                                                                 [100%]
+=================================== FAILURES ===================================
+_ test_public_says_on_stderr_how_to_copy_the_key_and_not_to_save_it_with_a_redirect _
+
+    def test_public_says_on_stderr_how_to_copy_the_key_and_not_to_save_it_with_a_redirect() -> None:
+        """SAFE-09: ``key public x > public.pem`` in Windows PowerShell writes a BOM or UTF-16."""
+        vault = InMemoryVault()
+        generated(vault)
+        result = run(["key", "public", "binance_read"], vault=vault)
+        note = " ".join(result.stderr.split())
+        assert "pipe it with '| clip'" in note
+        assert "Do not save it with '>' in Windows PowerShell" in note
+        assert "byte-order mark" in note
+        assert "UTF-16" in note
+>       assert "-----BEGIN" in note
+E       assert '-----BEGIN' in "Copy this PUBLIC key from the container terminal to the exchange. Keep its PEM lines unchanged, including BEGIN and END. A Linux redirect must use plain UTF-8/ASCII without a byte-order mark (BOM); never copy or export the private half (SAFE-09). On a Windows client, pipe it with '| clip'. Do not save it with '>' in Windows PowerShell: that client may write a byte-order mark or UTF-16."
+
+tests/unit/vault/test_commands.py:221: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/vault/test_commands.py::test_public_says_on_stderr_how_to_copy_the_key_and_not_to_save_it_with_a_redirect
+1 failed, 7 passed in 6.75s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-25T08:53:47.427093+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 105424, "steps": {"snapshot": {"exit": 0, "seconds": 11.8, "tail": "{\"files\": 1301, \"directories\": 136, \"skipped\": 0}", "files": 1301, "directories": 136, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 8.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 7}, "deselected": 0, "failures": [{"id": "tests/unit/vault/test_commands.py::test_public_says_on_stderr_how_to_copy_the_key_and_not_to_save_it_with_a_redirect", "kind": "failed", "fingerprint": "437751ef5b4f8facbd3094ca1fa95524bdd570a54d818b7062f55d2d4402a90d", "lines": ["E       assert '-----BEGIN' in \"Copy this PUBLIC key from the container terminal to the exchange. Keep its PEM lines unchanged, including BEGIN and END. A Linux redirect must use plain UTF-8/ASCII without a byte-order mark (BOM); never copy or export the private half (SAFE-09). On a Windows client, pipe it with '| clip'. Do not save it with '>' in Windows PowerShell: that client may write a byte-o"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/vault/test_commands.py::test_public_says_on_stderr_how_to_copy_the_key_and_not_to_save_it_with_a_redirect
+RED L6-924-STATIC8: pytest-B: 2 finding(s)

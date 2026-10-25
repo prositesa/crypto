@@ -14,7 +14,6 @@ from tests.conftest import PROJECT_ROOT
 
 SRC = PROJECT_ROOT / "src"
 PACKAGE = SRC / "trader" / "admin" / "vault"
-WINDOWS_MODULE = "windows.py"
 LINUX_FILE_MODULE = "filevault.py"
 LINUX_MIGRATED_DOCS = frozenset(
     {
@@ -108,17 +107,23 @@ def encodings_of_private_bytes(source: str) -> list[str]:
 
 def test_the_scan_sees_the_package() -> None:
     names = {path.name for path in package_files()}
-    assert {"secret.py", "vault.py", "windows.py", "keypairs.py", "commands.py"} <= names
+    assert {
+        "secret.py",
+        "vault.py",
+        "filevault.py",
+        "fileformat.py",
+        "keypairs.py",
+        "commands.py",
+    } <= names
 
 
-def test_only_the_windows_module_imports_the_credential_manager_apis() -> None:
+def test_no_module_imports_the_retired_credential_manager_apis() -> None:
     importers = {
-        path.name
-        for path in (SRC / "trader").rglob("*.py")
+        path.relative_to(SRC).as_posix()
+        for path in SRC.rglob("*.py")
         if imported_modules(path.read_text(encoding="utf-8")) & {"win32cred", "win32crypt"}
     }
-    assert importers <= {WINDOWS_MODULE}, "AR-B-01-VAULT: only trader.admin may import win32cred"
-    assert importers == {WINDOWS_MODULE}
+    assert importers == set(), "AR-B-01 / L7: no production Windows credential backend"
 
 
 def test_no_module_of_the_package_touches_the_network_or_starts_a_process() -> None:
@@ -131,47 +136,6 @@ def test_no_module_of_the_package_touches_the_network_or_starts_a_process() -> N
 def test_nothing_in_the_package_prints() -> None:
     for path in package_files():
         assert "print" not in call_names(path.read_text(encoding="utf-8")), path.name
-
-
-def test_only_the_dpapi_store_writes_files() -> None:
-    # Retain the original Windows rule; the new descriptor writer has its own exact fence below.
-    writers = {
-        path.name
-        for path in package_files()
-        if path.name != LINUX_FILE_MODULE
-        and set(call_names(path.read_text(encoding="utf-8"))) & FILE_WRITE_CALLS
-    }
-    assert writers == {WINDOWS_MODULE}
-    windows = ast.parse((PACKAGE / WINDOWS_MODULE).read_text(encoding="utf-8"))
-    store = next(
-        node
-        for node in ast.walk(windows)
-        if isinstance(node, ast.ClassDef) and node.name == "DpapiFileStore"
-    )
-    outside = [
-        node.lineno
-        for node in ast.walk(windows)
-        if isinstance(node, ast.Call)
-        and isinstance(node.func, ast.Attribute)
-        and node.func.attr in {"write_bytes", "write_text", "open"}
-        and not (store.lineno <= node.lineno <= (store.end_lineno or store.lineno))
-    ]
-    assert outside == []
-
-
-def test_the_only_file_the_package_writes_holds_dpapi_output() -> None:
-    source = (PACKAGE / WINDOWS_MODULE).read_text(encoding="utf-8")
-    tree = ast.parse(source)
-    writes = [
-        node
-        for node in ast.walk(tree)
-        if isinstance(node, ast.Call)
-        and isinstance(node.func, ast.Attribute)
-        and node.func.attr == "write_bytes"
-    ]
-    assert len(writes) == 1
-    assert ast.unparse(writes[0].args[0]) == "bytes(blob)"
-    assert "CryptProtectData" in source.split("temporary.write_bytes")[0].rsplit("def write", 1)[1]
 
 
 def test_no_secret_is_read_from_the_environment() -> None:
@@ -573,9 +537,7 @@ def linux_crypto_imports(source: str) -> set[str]:
 
 def test_linux_filevault_is_the_only_new_native_filesystem_writer() -> None:
     writers = {
-        path.name
-        for path in package_files()
-        if path.name != WINDOWS_MODULE and linux_file_writes(path.read_text(encoding="utf-8"))
+        path.name for path in package_files() if linux_file_writes(path.read_text(encoding="utf-8"))
     }
     assert writers == {"filevault.py"}
 

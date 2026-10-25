@@ -255,8 +255,6 @@ markers = [
   "security: secret scans, tamper tests, isolation checks (tests/security)",
   "soak: long-running soaks; never run by default (tests/soak)",
   "architecture: import graph, boundary and static tripwire tests (tests/architecture)",
-  "windows_only: needs Windows APIs; skipped elsewhere",
-  "windows_credman: touches the real Windows Credential Manager under a random trader-test-<hex> namespace and always cleans up (tests/unit/vault)",
 ]
 
 # ---------------------------------------------------------------------------

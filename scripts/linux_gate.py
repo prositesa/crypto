@@ -24,26 +24,17 @@ Subcommands (host side):
 * ``run -- CMD``  one command in the runner image WITH network and without any secret (for the
   public market checks of Phase 3).
 
-The transition ledger (scripts/linux_ledger.json, plan section 1): the exact Linux failures of the
-tree L1 started from, each with an owner task (L2..L7) and a reason. ``gate`` compares by SET
-EQUALITY: a failure that is not in the ledger is RED; a ledger entry that now passes is RED
-("delete this entry"); a skip count above its ceiling is RED, and so is a ceiling above the count
-(lower it); an entry owned by a task earlier than the label's task is RED. Each pytest entry also
-pins HOW its node fails (``fingerprint``: the normalised "E " lines of the failure), so a new
-failure inside a listed test is RED, not hidden by the entry (review finding RV-L1-01).
-
-The ledger only shrinks, and the gate enforces it (review findings RV-L1-02 and MUT-1): every
-entry must lie in ``LEDGER_BASELINE`` (the frozen L1 capture minus what L1..L5 fixed), with a
-count or ceiling at or below the baseline's; an owner moves only to a later task and a fingerprint
-is refreshed only with a 'changes' line of the ledger naming it. L7 deletes the ledger and the
-baseline, and without a ledger the gate is strict.
+L7 strict policy: every pytest failure or collection/setup/teardown error and every mypy error
+is RED. No transition exception, owner move or known-failure baseline is read. The explicit
+non-Windows skip allowset starts empty; every unapproved skip is RED. Nonzero diagnostic exits
+without matching diagnostics are also RED, while the containers still collect all diagnostics.
 
 A leg is judged only by the report it wrote (review finding RV-L1-03): a pytest step without a
 report, with a report whose exit status is not the process's, or with fewer passed tests than
 ``PASSED_FLOOR`` is RED; the arm64 spot check also refuses any skip.
 
-Every gate run writes ``observed-ledger.json`` (the failures it saw, in ledger form, with their
-fingerprints), ``failures.json`` (the normalised lines behind each fingerprint) and
+Every gate run writes ``observed-results.json`` (actual failure, mypy and skip observations),
+``failures.json`` (the normalised lines behind each fingerprint) and
 ``summary.json`` under ``.cache/linux-gate/<label>/run-NNNN/``. No clock is read here (the clock
 rule, GLOSSARY 0.5): the run directory is numbered, and the durations and the start time come
 from ``trader_domain.clock`` inside the container.
@@ -66,14 +57,13 @@ import sys
 import tempfile
 import threading
 from collections import Counter
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import IO, Any, Final, Protocol
 
 ROOT: Final = Path(__file__).resolve().parent.parent
 DOCKERFILE: Final = ROOT / "scripts" / "linux-runner.Dockerfile"
-LEDGER_PATH: Final = ROOT / "scripts" / "linux_ledger.json"
 LOG_ROOT: Final = ROOT / ".cache" / "linux-gate"
 LOCK_WORK: Final = ROOT / ".cache" / "linux-lock"
 IMAGE_LOCKS: Final = ("requirements.lock", "requirements-dev.lock")
@@ -174,7 +164,7 @@ INSTALL_COMMAND: Final = (
 PLUGIN_MODULE: Final = "scripts.linux_gate"
 REPORT_OPTION: Final = "--linux-gate-report"
 # A failed assertion prints its whole difference (pytest >= 8: verbosity_assertions), so that the
-# fingerprint of a listed whole-tree test (the process boundaries) covers every finding, not a
+# fingerprint of a whole-tree failure (the process boundaries) covers every finding, not a
 # truncated "N more items" summary (review finding RV-L1-01).
 ASSERTION_DETAIL: Final = ("-o", "verbosity_assertions=2")
 PYTEST_OK: Final = frozenset({0, 1})  # pytest: all passed / some failed
@@ -183,8 +173,8 @@ MYPY_OK: Final = frozenset({0, 1})  # mypy: clean / type errors (2 is a crash or
 # RV-L1-03: an interpreter that ends with status 0 during collection writes no report at all; a
 # conftest that drops a directory passes far fewer). Measured: 15822 passed per leg in the capture
 # run of the L5 fix round (.cache/linux-gate/L5-fix/run-0001, with the new baseline tests still
-# red there) and more in its final runs. Phase 1-3 tests are never deleted; only L7 removes
-# Windows-only tests together with their code, and lowers this with them.
+# red there) and more in its final runs. L7 retires only Windows-specific cases and ports their
+# portable laws; the fixed floor is not lowered by that retirement.
 PASSED_FLOOR: Final = 15_800
 # The one pytest step of the arm64 spot check; every one of its tests must run (no skip).
 SPOT_STEP: Final = "pytest-spot"
@@ -226,11 +216,8 @@ SLOT_WAIT_S: Final = 7200
 SLOT_POLL_S: Final = 10
 NS_PER_S: Final = 1_000_000_000
 
-# --- ledger -------------------------------------------------------------------------------------
-LEDGER_FORMAT: Final = 1
-OWNER_TASKS: Final = ("L2", "L3", "L4", "L5", "L6", "L7")
-UNOWNED: Final = "UNOWNED"
-KINDS: Final = ("collect", "error", "failed")
+# --- strict observation policy -----------------------------------------------------------------
+ALLOWED_NONWINDOWS_SKIPS: Final[frozenset[str]] = frozenset()
 TAIL_LINES: Final = 40
 SKIP_LONGREPR_PARTS: Final = 3
 
@@ -240,10 +227,8 @@ SKIP_LONGREPR_PARTS: Final = 3
 # failure gives the same fingerprint in every run: line numbers, object addresses, temporary
 # paths and process ids become placeholders.
 ERROR_LINE_PREFIX: Final = "E "
-FINGERPRINT_SHOWN: Final = 12  # hex digits of a fingerprint shown in a message
 FAILURE_LINES_KEPT: Final = 80  # normalised lines of one failure kept in the report
 FAILURE_LINE_CHARS: Final = 400  # characters of one kept line
-_FINGERPRINT_RE: Final = re.compile(r"[0-9a-f]{64}")
 _TEMPORARY_PATH: Final = rf"(?:{re.escape(SCRATCH)}|/tmp|/var/tmp)/[^\s'\"`,;:()\[\]{{}}]*"
 _NORMALISERS: Final = (
     (re.compile(r"0x[0-9a-fA-F]+"), "0x?"),
@@ -254,7 +239,6 @@ _NORMALISERS: Final = (
 )
 
 _LABEL_RE: Final = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
-_TASK_RE: Final = re.compile(r"^L(\d+)(?!\d)")
 _RUN_RE: Final = re.compile(r"^run-(\d{4,})$")
 _MYPY_RE: Final = re.compile(
     r"^(?P<file>[^:\s][^:]*):(?P<line>\d+):(?:\d+:)? error: (?P<message>.*?)"
@@ -374,7 +358,7 @@ def inner_command(mode: str, *options: str, rest: Sequence[str] = ()) -> tuple[s
 
 def leg_command(report: str, extra: Sequence[str]) -> list[str]:
     """The pytest command of one leg: the recorder plugin, the basetemp on the ext4 volume, every
-    test even when a module fails to import (the ledger lists collection errors), and the whole
+    test even when a module fails to import (collection errors are always RED), and the whole
     difference of a failed assertion (the fingerprints)."""
     return [
         VENV_PYTHON, "-m", "pytest", "-p", PLUGIN_MODULE, REPORT_OPTION, report,
@@ -393,12 +377,6 @@ def validate_label(label: str) -> str:
     if _LABEL_RE.fullmatch(label) is None:
         raise UsageError(f"label {label!r} must match {_LABEL_RE.pattern}")
     return label
-
-
-def task_number(label: str) -> int | None:
-    """The task number of a label such as ``L3`` or ``L3-fix``; None for other labels."""
-    match = _TASK_RE.match(label)
-    return None if match is None else int(match[1])
 
 
 def find_result(output: str) -> dict[str, Any] | None:
@@ -475,408 +453,6 @@ def combined_fingerprint(fingerprints: Sequence[str]) -> str:
     return fingerprint_of(sorted(fingerprints))
 
 
-# --- the ledger ---------------------------------------------------------------------------------
-
-
-@dataclass(frozen=True, slots=True)
-class PytestEntry:
-    """A pytest node that fails on Linux today: collected, erroring or failing, in one leg, with
-    the fingerprint of how it fails (``fingerprint_of``)."""
-
-    id: str
-    kind: str
-    leg: str
-    owner: str
-    reason: str
-    fingerprint: str = ""
-
-    @property
-    def key(self) -> tuple[str, str, str]:
-        """What set equality compares."""
-        return (self.id, self.kind, self.leg)
-
-
-@dataclass(frozen=True, slots=True)
-class MypyEntry:
-    """``count`` mypy errors in ``file`` with ``code`` whose message starts with ``message``."""
-
-    file: str
-    code: str
-    message: str
-    count: int
-    owner: str
-    reason: str
-
-
-@dataclass(frozen=True, slots=True)
-class SkipEntry:
-    """At most ``ceiling`` skips per leg with exactly this reason."""
-
-    reason: str
-    ceiling: int
-    owner: str
-    why: str
-
-
-@dataclass(frozen=True, slots=True)
-class Ledger:
-    """The transition ledger; ``changes`` is its log of what each task changed and why."""
-
-    pytest: tuple[PytestEntry, ...] = ()
-    mypy: tuple[MypyEntry, ...] = ()
-    skips: tuple[SkipEntry, ...] = ()
-    changes: tuple[str, ...] = ()
-
-    def owners(self) -> list[tuple[str, str]]:
-        """``(owner, description)`` of every entry."""
-        return [
-            *((e.owner, f"pytest {e.id} [{e.kind}, leg {e.leg}]") for e in self.pytest),
-            *((e.owner, f"mypy {e.file} [{e.code}] {e.message!r}") for e in self.mypy),
-            *((e.owner, f"skip {e.reason!r}") for e in self.skips),
-        ]
-
-
-def _text(entry: Mapping[str, object], name: str, problems: list[str], where: str) -> str:
-    value = entry.get(name)
-    if not isinstance(value, str) or not value.strip():
-        problems.append(f"{where}: '{name}' must be a non-empty string")
-        return ""
-    return value
-
-
-def _count(entry: Mapping[str, object], name: str, problems: list[str], where: str) -> int:
-    value = entry.get(name)
-    if not isinstance(value, int) or isinstance(value, bool) or value < 1:
-        problems.append(f"{where}: '{name}' must be a positive integer")
-        return 0
-    return value
-
-
-def _owner(entry: Mapping[str, object], problems: list[str], where: str) -> str:
-    owner = entry.get("owner")
-    if owner not in OWNER_TASKS:
-        problems.append(f"{where}: owner {owner!r} is not one of {list(OWNER_TASKS)}")
-        return ""
-    return str(owner)
-
-
-def _fingerprint(entry: Mapping[str, object], problems: list[str], where: str) -> str:
-    value = entry.get("fingerprint")
-    if not isinstance(value, str) or _FINGERPRINT_RE.fullmatch(value) is None:
-        problems.append(
-            f"{where}: 'fingerprint' must be the 64 lowercase hex digits of the failure "
-            "(observed-ledger.json of a gate run gives it)"
-        )
-        return ""
-    return value
-
-
-def _changes(document: Mapping[str, object], problems: list[str]) -> tuple[str, ...]:
-    value = document.get("changes", [])
-    if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
-        problems.append("ledger: 'changes' must be a list of strings")
-        return ()
-    return tuple(value)
-
-
-def _entries(document: Mapping[str, object], name: str, problems: list[str]) -> list[Any]:
-    value = document.get(name, [])
-    if not isinstance(value, list) or not all(isinstance(item, dict) for item in value):
-        problems.append(f"ledger: '{name}' must be a list of objects")
-        return []
-    return value
-
-
-def _pytest_entries(document: Mapping[str, object], problems: list[str]) -> list[PytestEntry]:
-    entries: list[PytestEntry] = []
-    for index, item in enumerate(_entries(document, "pytest", problems)):
-        where = f"ledger pytest[{index}]"
-        kind, leg = item.get("kind"), item.get("leg")
-        if kind not in KINDS:
-            problems.append(f"{where}: kind {kind!r} is not one of {list(KINDS)}")
-        if leg not in LEGS:
-            problems.append(f"{where}: leg {leg!r} is not one of {list(LEGS)}")
-        entries.append(
-            PytestEntry(
-                id=_text(item, "id", problems, where),
-                kind=str(kind),
-                leg=str(leg),
-                owner=_owner(item, problems, where),
-                reason=_text(item, "reason", problems, where),
-                fingerprint=_fingerprint(item, problems, where),
-            )
-        )
-    return entries
-
-
-def _mypy_entries(document: Mapping[str, object], problems: list[str]) -> list[MypyEntry]:
-    entries: list[MypyEntry] = []
-    for index, item in enumerate(_entries(document, "mypy", problems)):
-        where = f"ledger mypy[{index}]"
-        code = item.get("code")
-        if not isinstance(code, str):
-            problems.append(f"{where}: 'code' must be a string")
-        entries.append(
-            MypyEntry(
-                file=_text(item, "file", problems, where),
-                code=str(code),
-                message=_text(item, "message", problems, where),
-                count=_count(item, "count", problems, where),
-                owner=_owner(item, problems, where),
-                reason=_text(item, "reason", problems, where),
-            )
-        )
-    return entries
-
-
-def _skip_entries(document: Mapping[str, object], problems: list[str]) -> list[SkipEntry]:
-    entries: list[SkipEntry] = []
-    for index, item in enumerate(_entries(document, "skips", problems)):
-        where = f"ledger skips[{index}]"
-        entries.append(
-            SkipEntry(
-                reason=_text(item, "reason", problems, where),
-                ceiling=_count(item, "ceiling", problems, where),
-                owner=_owner(item, problems, where),
-                why=_text(item, "why", problems, where),
-            )
-        )
-    return entries
-
-
-def _duplicates(keys: Iterable[object]) -> list[object]:
-    return sorted((key for key, n in Counter(keys).items() if n > 1), key=repr)
-
-
-def parse_ledger(document: object) -> tuple[Ledger, list[str]]:
-    """The ledger and every structural problem of it (an unowned entry, a missing fingerprint
-    and a duplicated entry are problems). ``load_ledger`` adds the baseline's problems."""
-    if not isinstance(document, dict):
-        return Ledger(), ["ledger: the document is not a JSON object"]
-    problems: list[str] = []
-    if document.get("format") != LEDGER_FORMAT:
-        problems.append(f"ledger: 'format' must be {LEDGER_FORMAT}")
-    ledger = Ledger(
-        pytest=tuple(_pytest_entries(document, problems)),
-        mypy=tuple(_mypy_entries(document, problems)),
-        skips=tuple(_skip_entries(document, problems)),
-        changes=_changes(document, problems),
-    )
-    mypy_keys = ((e.file, e.code, e.message) for e in ledger.mypy)
-    problems += [
-        f"ledger: pytest entry {k} is listed twice"
-        for k in _duplicates(e.key for e in ledger.pytest)
-    ]
-    problems += [f"ledger: mypy entry {k} is listed twice" for k in _duplicates(mypy_keys)]
-    problems += [
-        f"ledger: skip reason {k!r} is listed twice"
-        for k in _duplicates(e.reason for e in ledger.skips)
-    ]
-    return ledger, problems
-
-
-# --- the frozen baseline (review findings RV-L1-02 and MUT-1) -----------------------------------
-
-
-@dataclass(frozen=True, slots=True)
-class Baseline:
-    """What the ledger may still hold. pytest rows ``(node id, kind, leg, owner, fingerprint)``,
-    mypy rows ``(file, code, message prefix, count, owner)``, skip rows
-    ``(reason, ceiling, owner)``."""
-
-    pytest: tuple[tuple[str, str, str, str, str], ...] = ()
-    mypy: tuple[tuple[str, str, str, int, str], ...] = ()
-    skips: tuple[tuple[str, int, str], ...] = ()
-
-
-# The ledger only shrinks (plan section 1). This is the L1 capture
-# (.cache/linux-gate/L1/run-0005/observed-ledger.json, HEAD f3d76a2: 38 pytest, 24 mypy and 4 skip
-# entries) minus every entry that L1..L5 fixed, frozen with the fingerprint of each failure as the
-# L5 fix round measured it (.cache/linux-gate/L5-fix). A ledger entry outside it, a count or a
-# ceiling above it, an owner moved to an earlier task, and an owner moved to a later task or a
-# fingerprint refreshed without a 'changes' line of the ledger that names it, are problems: the
-# gate is RED. tests/unit/scaffold/test_linux_gate.py pins the sha256 of this table, so widening it
-# takes three visible edits. L7 deletes it together with the ledger.
-_VAULT_TESTS: Final = "tests/unit/vault/test_commands.py::"
-_BOUNDARY_TEST: Final = (
-    "tests/architecture/test_process_boundaries.py::"
-    "test_every_import_respects_the_process_boundaries"
-)
-# "E   ModuleNotFoundError: No module named 'pywintypes'" (the Windows vault, imported on Linux).
-_FP_NO_PYWINTYPES: Final = "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
-# python -m trader.admin.vault fails on that import (the two subprocess tests of the vault).
-_FP_VAULT_PIPE: Final = "26afff6cfafc639ab2fc7dc5ff71460ac13a5f7cd7745b55f9d9a97588bf6b88"
-_FP_VAULT_USAGE: Final = "b3f2e8145e9a733f7d83bbf17f02de6b7d985296c576a951be5545d60aa4015a"
-# Exactly the three IMP-3 findings of windows.py (pywintypes, win32cred, win32crypt), no other.
-_FP_BOUNDARY: Final = "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47"
-# (node id, kind, owner, fingerprint): each listed in both legs, with the same fingerprint.
-_BASELINE_NODES: Final = (
-    ("tests/unit/ctl/test_entry.py", "collect", "L6", _FP_NO_PYWINTYPES),
-    ("tests/unit/ctl/test_key_model_wiring.py", "collect", "L6", _FP_NO_PYWINTYPES),
-    ("tests/unit/ctl/test_market_entry.py", "collect", "L6", _FP_NO_PYWINTYPES),
-    (f"{_VAULT_TESTS}test_main_runs_a_command_with_the_pieces_it_composes", "failed", "L6",
-     _FP_NO_PYWINTYPES),
-    (f"{_VAULT_TESTS}test_main_without_a_terminal_stores_nothing", "failed", "L6",
-     _FP_NO_PYWINTYPES),
-    (f"{_VAULT_TESTS}test_python_dash_m_refuses_a_secret_from_a_pipe_and_stores_nothing",
-     "failed", "L6", _FP_VAULT_PIPE),
-    (f"{_VAULT_TESTS}test_python_dash_m_without_arguments_prints_usage_and_exits_2", "failed",
-     "L6", _FP_VAULT_USAGE),
-    (_BOUNDARY_TEST, "failed", "L7", _FP_BOUNDARY),
-)  # fmt: skip
-LEDGER_BASELINE: Final = Baseline(
-    pytest=tuple(
-        (node, kind, leg, owner, fingerprint)
-        for node, kind, owner, fingerprint in _BASELINE_NODES
-        for leg in LEGS
-    ),
-    mypy=(
-        ("src/trader/admin/vault/console.py", "name-defined", 'Name "msvcrt" is not defined', 1,
-         "L6"),
-        ("src/trader/admin/vault/console.py", "unreachable", "Statement is unreachable", 1, "L6"),
-        ("tests/unit/vault/test_windows_real.py", "unreachable", "Statement is unreachable", 1,
-         "L7"),
-        ("tests/unit/vault/test_windows_real.py", "unused-ignore",
-         'Unused "type: ignore" comment', 3, "L7"),
-    ),
-    skips=(
-        ("needs the Windows APIs", 113, "L7"),
-        ("the Windows Credential Manager exists on Windows only", 2, "L7"),
-    ),
-)  # fmt: skip
-
-
-def baseline_of(ledger: Ledger) -> Baseline:
-    """The baseline that holds exactly ``ledger`` (how a capture is frozen; tests use it)."""
-    return Baseline(
-        pytest=tuple((e.id, e.kind, e.leg, e.owner, e.fingerprint) for e in ledger.pytest),
-        mypy=tuple((e.file, e.code, e.message, e.count, e.owner) for e in ledger.mypy),
-        skips=tuple((e.reason, e.ceiling, e.owner) for e in ledger.skips),
-    )
-
-
-def baseline_digest(baseline: Baseline) -> str:
-    """sha256 of the baseline in a canonical JSON form (pinned by the tests)."""
-    document = {
-        "pytest": sorted(list(row) for row in baseline.pytest),
-        "mypy": sorted([list(row) for row in baseline.mypy], key=repr),
-        "skips": sorted([list(row) for row in baseline.skips], key=repr),
-    }
-    text = json.dumps(document, sort_keys=True, ensure_ascii=True, separators=(",", ":"))
-    return hashlib.sha256(text.encode("ascii")).hexdigest()
-
-
-def _recorded(changes: Sequence[str], *tokens: str) -> bool:
-    """True when one line of ``changes`` names every token."""
-    return any(all(token in line for token in tokens) for line in changes)
-
-
-def _owner_move(
-    subject: str, token: str, owner: str, frozen: str, changes: Sequence[str]
-) -> list[str]:
-    """An owner may only move to a later task, and the move must be recorded in 'changes'."""
-    current, before = task_number(owner), task_number(frozen)
-    if owner == frozen or current is None or before is None:
-        return []  # same owner, or an owner the structural check already refuses
-    if current < before:
-        earlier = (
-            f"ledger: {subject}: owner {owner} is earlier than the baseline's {frozen} (an owner "
-            "only moves to a later task)"
-        )
-        return [earlier]
-    if _recorded(changes, token, owner):
-        return []
-    unrecorded = (
-        f"ledger: {subject}: owner moved from {frozen} to {owner} without a 'changes' line that "
-        f"names {token!r} and {owner}"
-    )
-    return [unrecorded]
-
-
-def _outside(subject: str) -> str:
-    return (f"ledger: {subject} is not in the frozen baseline: the ledger only shrinks (fix the "
-            "failure; a new one is never listed)")  # fmt: skip
-
-
-def _pytest_baseline_problems(ledger: Ledger, baseline: Baseline) -> list[str]:
-    frozen = {(i, k, leg): (owner, fp) for i, k, leg, owner, fp in baseline.pytest}
-    problems: list[str] = []
-    for entry in ledger.pytest:
-        subject = f"pytest entry {entry.id} [{entry.kind}, leg {entry.leg}]"
-        known = frozen.get(entry.key)
-        if known is None:
-            problems.append(_outside(subject))
-            continue
-        owner, fingerprint = known
-        problems += _owner_move(subject, entry.id, entry.owner, owner, ledger.changes)
-        shown = entry.fingerprint[:FINGERPRINT_SHOWN]
-        if entry.fingerprint != fingerprint and not _recorded(ledger.changes, entry.id, shown):
-            problems.append(
-                f"ledger: {subject}: fingerprint {shown} is not the baseline's "
-                f"{fingerprint[:FINGERPRINT_SHOWN]} and no 'changes' line names {entry.id} with "
-                f"{shown} (refresh a fingerprint only on purpose, with the reason)"
-            )
-    return problems
-
-
-def _mypy_baseline_problems(ledger: Ledger, baseline: Baseline) -> list[str]:
-    frozen = {(f, c, m): (count, owner) for f, c, m, count, owner in baseline.mypy}
-    problems: list[str] = []
-    for entry in ledger.mypy:
-        subject = f"mypy entry {entry.file} [{entry.code}] {entry.message!r}"
-        known = frozen.get((entry.file, entry.code, entry.message))
-        if known is None:
-            problems.append(_outside(subject))
-            continue
-        count, owner = known
-        if entry.count > count:
-            problems.append(f"ledger: {subject}: count {entry.count} is above the baseline's "
-                            f"{count}")  # fmt: skip
-        problems += _owner_move(subject, entry.file, entry.owner, owner, ledger.changes)
-    return problems
-
-
-def _skip_baseline_problems(ledger: Ledger, baseline: Baseline) -> list[str]:
-    frozen = {reason: (ceiling, owner) for reason, ceiling, owner in baseline.skips}
-    problems: list[str] = []
-    for entry in ledger.skips:
-        subject = f"skip entry {entry.reason!r}"
-        known = frozen.get(entry.reason)
-        if known is None:
-            problems.append(_outside(subject))
-            continue
-        ceiling, owner = known
-        if entry.ceiling > ceiling:
-            problems.append(f"ledger: {subject}: ceiling {entry.ceiling} is above the baseline's "
-                            f"{ceiling}")  # fmt: skip
-        problems += _owner_move(subject, entry.reason, entry.owner, owner, ledger.changes)
-    return problems
-
-
-def baseline_problems(ledger: Ledger, baseline: Baseline) -> list[str]:
-    """Every way ``ledger`` holds more than ``baseline`` allows (module docstring)."""
-    return [
-        *_pytest_baseline_problems(ledger, baseline),
-        *_mypy_baseline_problems(ledger, baseline),
-        *_skip_baseline_problems(ledger, baseline),
-    ]
-
-
-def load_ledger(path: Path, baseline: Baseline | None = None) -> tuple[Ledger, list[str]]:
-    """The ledger file and its problems: the structural ones and those against ``baseline``
-    (``LEDGER_BASELINE`` when None). A missing file is the empty ledger (the strict gate of L7
-    and later)."""
-    if not path.is_file():
-        return Ledger(), []
-    try:
-        document = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError) as exc:
-        return Ledger(), [f"ledger: {path.name} cannot be read ({exc})"]
-    ledger, problems = parse_ledger(document)
-    frozen = LEDGER_BASELINE if baseline is None else baseline
-    return ledger, [*problems, *baseline_problems(ledger, frozen)]
-
-
 @dataclass
 class Observed:
     """What one gate run saw. ``reports`` holds the pytest report of each leg (None when the leg
@@ -896,30 +472,10 @@ class Observed:
         return [leg for leg in LEGS if isinstance(self.reports.get(leg), Mapping)]
 
 
-def match_mypy(
-    entries: Sequence[MypyEntry], errors: Sequence[MypyError]
-) -> tuple[list[MypyError], dict[MypyEntry, int]]:
-    """Assign each error to the entry with the longest matching message prefix."""
-    counts = dict.fromkeys(entries, 0)
-    ordered = sorted(entries, key=lambda entry: (-len(entry.message), entry.file, entry.code))
-    unmatched: list[MypyError] = []
-    for error in errors:
-        for entry in ordered:
-            if (
-                entry.file == error.file
-                and entry.code == error.code
-                and error.message.startswith(entry.message)
-            ):
-                counts[entry] += 1
-                break
-        else:
-            unmatched.append(error)
-    return unmatched, counts
-
-
 def expected_steps() -> list[tuple[str, frozenset[int]]]:
     """Every step a gate run must report and the exit codes it may end with. The setup steps
-    and the tools other than mypy must pass outright; mypy and pytest are judged by the ledger."""
+    and tools must pass outright; mypy/pytest may finish their diagnostic collection before the
+    strict comparison rejects every reported error or nonzero exit without diagnostics."""
     steps = [(f"{c}:{s}", EXIT_ZERO) for c in GATE_CONTAINERS for s in SETUP_STEPS]
     steps += [(s, MYPY_OK if s == "mypy" else EXIT_ZERO) for s in TOOL_STEPS]
     steps += [(f"pytest-{leg}", PYTEST_OK) for leg in LEGS]
@@ -967,99 +523,76 @@ def _report_findings(observed: Observed) -> list[str]:
     return findings
 
 
-def _mypy_findings(ledger: Ledger, observed: Observed) -> list[str]:
-    unmatched, counts = match_mypy(ledger.mypy, observed.mypy_errors)
+def _mypy_findings(observed: Observed) -> list[str]:
     findings = [
-        f"new mypy error {e.file}:{e.line} [{e.code}] {e.message}" for e in sorted(unmatched)
+        f"new mypy error {e.file}:{e.line} [{e.code}] {e.message}"
+        for e in sorted(observed.mypy_errors)
     ]
-    for entry, seen in counts.items():
-        if seen == 0:
-            findings.append(f"mypy entry {entry.file} [{entry.code}] {entry.message!r} now "
-                            "passes: delete this entry")  # fmt: skip
-        elif seen != entry.count:
-            findings.append(f"mypy entry {entry.file} [{entry.code}] {entry.message!r}: the "
-                            f"ledger says {entry.count}, the run saw {seen}")  # fmt: skip
+    if observed.step_exits.get("mypy") == 1 and not observed.mypy_errors:
+        findings.append("step mypy failed with exit 1 without error diagnostics")
     return findings
 
 
-def _pytest_findings(ledger: Ledger, observed: Observed) -> list[str]:
-    """New failures; listed nodes that fail differently (fingerprint); listed nodes that pass in
-    a leg that wrote a report (a leg without one is judged by ``_report_findings``)."""
-    listed = {entry.key: entry for entry in ledger.pytest}
-    reported = set(observed.reported_legs())
+def _pytest_findings(observed: Observed) -> list[str]:
     findings = [
-        f"new pytest {kind} in leg {leg}: {node}"
-        for node, kind, leg in sorted(observed.failures - set(listed))
+        f"new pytest {kind} in leg {leg}: {node}" for node, kind, leg in sorted(observed.failures)
     ]
-    for key, entry in sorted(listed.items()):
-        node, kind, leg = key
-        if key in observed.failures:
-            seen = observed.fingerprints.get(key, "")
-            if seen != entry.fingerprint:
+    for leg in LEGS:
+        has_failure = any(found_leg == leg for _node, _kind, found_leg in observed.failures)
+        if observed.step_exits.get(f"pytest-{leg}") == 1 and not has_failure:
+            findings.append(f"step pytest-{leg} failed with exit 1 without failure diagnostics")
+        report = observed.reports.get(leg)
+        outcomes = report.get("outcomes") if isinstance(report, Mapping) else None
+        if not isinstance(outcomes, Mapping):
+            continue
+        for kind in ("failed", "error", "collect"):
+            count = outcomes.get(kind, 0)
+            if type(count) is not int or count < 0:
+                findings.append(f"pytest-{leg}: invalid {kind} outcome count {count!r}")
+            elif count and not any(k == kind and side == leg for _n, k, side in observed.failures):
                 findings.append(
-                    f"pytest entry {node} [{kind}, leg {leg}] fails differently now: fingerprint "
-                    f"{seen[:FINGERPRINT_SHOWN]}, the ledger says "
-                    f"{entry.fingerprint[:FINGERPRINT_SHOWN]} (failures.json of the run shows "
-                    "how it fails)"
+                    f"pytest-{leg} reports {count} {kind} outcomes without failure diagnostics"
                 )
-        elif leg in reported:
-            findings.append(
-                f"pytest entry {node} [{kind}, leg {leg}] now passes: delete this entry"
-            )
     return findings
 
 
-def _skip_findings(ledger: Ledger, observed: Observed) -> list[str]:
-    """Skip counts against the ceilings, in the legs that wrote a report: a count above its
-    ceiling, and a ceiling above the largest count (review finding MUT-1: a ceiling follows the
-    run exactly, like a pytest entry, so slack never hides new skips), are RED."""
-    legs = observed.reported_legs()
-    if not legs:
-        return []
+def _skip_findings(observed: Observed) -> list[str]:
+    """No unreviewed skip is accepted; the source-pinned non-Windows allowset starts empty."""
     findings: list[str] = []
-    ceilings = {entry.reason: entry.ceiling for entry in ledger.skips}
-    reasons = set(ceilings).union(*(set(observed.skips.get(leg, Counter())) for leg in legs))
-    for reason in sorted(reasons):
-        ceiling = ceilings.get(reason, 0)
-        seen = {leg: observed.skips.get(leg, Counter())[reason] for leg in legs}
-        for leg, count in seen.items():
-            if count > ceiling:
-                findings.append(f"skip {reason!r} in leg {leg}: {count} above the ceiling "
-                                f"{ceiling}")  # fmt: skip
-        most = max(seen.values())
-        if reason in ceilings and most == 0:
-            findings.append(f"skip entry {reason!r} now has no skip: delete this entry")
-        elif reason in ceilings and most < ceiling:
-            findings.append(f"skip entry {reason!r}: the ceiling {ceiling} is above the {most} "
-                            f"skips of this run: lower it to {most}")  # fmt: skip
+    for leg in observed.reported_legs():
+        counts = observed.skips.get(leg, Counter())
+        accounted = 0
+        for reason, count in sorted(counts.items()):
+            if type(count) is not int or count < 0:
+                findings.append(f"skip {reason!r} in leg {leg}: invalid count {count!r}")
+                continue
+            accounted += count
+            if count and reason not in ALLOWED_NONWINDOWS_SKIPS:
+                findings.append(f"skip {reason!r} in leg {leg}: {count} unapproved skips")
+        report = observed.reports[leg]
+        outcomes = report.get("outcomes") if isinstance(report, Mapping) else None
+        if isinstance(outcomes, Mapping):
+            skipped = outcomes.get("skipped", 0)
+            if type(skipped) is not int or skipped < 0:
+                findings.append(f"pytest-{leg}: invalid skipped outcome count {skipped!r}")
+            elif skipped > accounted:
+                findings.append(
+                    f"pytest-{leg}: {skipped - accounted} skipped outcomes have no reason"
+                )
+            if outcomes.get("xfailed", 0):
+                findings.append(f"pytest-{leg}: expected-failure skips have no approved reason")
     return findings
 
 
-def _owner_findings(ledger: Ledger, label: str) -> list[str]:
-    task = task_number(label)
-    if task is None:
-        return []
+def compare(observed: Observed) -> tuple[list[str], list[str]]:
+    """Strict RED findings and the stable notes field; no exceptions are loaded or matched."""
     return [
-        f"{description} is owned by {owner}, a task before {label}: fix it or move it"
-        for owner, description in ledger.owners()
-        if (number := task_number(owner)) is not None and number < task
-    ]
-
-
-def compare(ledger: Ledger, observed: Observed, label: str) -> tuple[list[str], list[str]]:
-    """The RED findings and the notes of one gate run (no finding means GREEN)."""
-    notes: list[str] = []
-    findings = [
         *_step_findings(observed),
         *_report_findings(observed),
-        *_mypy_findings(ledger, observed),
-        *_pytest_findings(ledger, observed),
-        *_skip_findings(ledger, observed),
-        *_owner_findings(ledger, label),
-    ]
-    if task_number(label) is None and ledger != Ledger():
-        notes.append(f"owner order not checked: {label!r} is not a task label (L<n>)")
-    return findings, notes
+        *_mypy_findings(observed),
+        *_pytest_findings(observed),
+        *_skip_findings(observed),
+    ], []
 
 
 def failure_evidence(observed: Observed) -> list[dict[str, Any]]:
@@ -1076,61 +609,20 @@ def failure_evidence(observed: Observed) -> list[dict[str, Any]]:
     ]
 
 
-def observed_ledger(ledger: Ledger, observed: Observed, about: Mapping[str, str]) -> dict[str, Any]:
-    """The failures a run saw in ledger form, with their fingerprints; owners and reasons copied
-    where the key matches."""
-    known_pytest = {entry.key: entry for entry in ledger.pytest}
-    known_skips = {entry.reason: entry for entry in ledger.skips}
-    pytest_rows = []
-    for node, kind, leg in sorted(observed.failures):
-        known = known_pytest.get((node, kind, leg))
-        pytest_rows.append(
-            {
-                "id": node,
-                "kind": kind,
-                "leg": leg,
-                "owner": known.owner if known else UNOWNED,
-                "reason": known.reason if known else "",
-                "fingerprint": observed.fingerprints.get((node, kind, leg), ""),
-            }
-        )
-    unmatched, counts = match_mypy(ledger.mypy, observed.mypy_errors)
-    grouped = Counter((e.file, e.code, e.message) for e in unmatched)
-    mypy_rows = [
-        {
-            "file": e.file,
-            "code": e.code,
-            "message": e.message,
-            "count": n,
-            "owner": e.owner,
-            "reason": e.reason,
-        }
-        for e, n in counts.items()
-        if n
-    ]
-    mypy_rows += [
-        {"file": f, "code": c, "message": m, "count": n, "owner": UNOWNED, "reason": ""}
-        for (f, c, m), n in sorted(grouped.items())
-    ]
-    reasons = set().union(*(set(counts) for counts in observed.skips.values()))
-    skip_rows = []
-    for reason in sorted(reasons):
-        ceiling = max(observed.skips.get(leg, Counter())[reason] for leg in LEGS)
-        known_skip = known_skips.get(reason)
-        skip_rows.append(
-            {
-                "reason": reason,
-                "ceiling": ceiling,
-                "owner": known_skip.owner if known_skip else UNOWNED,
-                "why": known_skip.why if known_skip else "",
-            }
-        )
+def observed_results(observed: Observed, about: Mapping[str, str]) -> dict[str, Any]:
+    """Actual observations only: diagnostic data never grants permission to ignore a finding."""
     return {
-        "format": LEDGER_FORMAT,
         **about,
-        "pytest": pytest_rows,
-        "mypy": mypy_rows,
-        "skips": skip_rows,
+        "schema": "linux-gate-observed-v1",
+        "pytest": failure_evidence(observed),
+        "mypy": [
+            {"file": error.file, "line": error.line, "code": error.code, "message": error.message}
+            for error in sorted(observed.mypy_errors)
+        ],
+        "skips": {
+            leg: dict(sorted(counts.items())) for leg, counts in sorted(observed.skips.items())
+        },
+        "step_exits": dict(sorted(observed.step_exits.items())),
     }
 
 
@@ -1761,8 +1253,7 @@ def _write_json(path: Path, document: Mapping[str, Any]) -> None:
 
 
 def gate_main(label: str) -> int:
-    """GATE(label): the tools and both legs against the ledger."""
-    ledger, ledger_problems = load_ledger(LEDGER_PATH)
+    """GATE(label): strict tools and both complete pytest legs, with no known-failure exceptions."""
     tag = ensure_image("amd64")
     run_dir = new_run_directory(label)
     print(f"gate {label}: image {tag}, logs {shown(run_dir)}", flush=True)
@@ -1775,8 +1266,7 @@ def gate_main(label: str) -> int:
         "head": git_head(),
         "image": {"tag": tag, "id": _image_id(tag)},
         "locks": {name: _sha256_of(ROOT / name) for name in IMAGE_LOCKS},
-        "ledger_sha256": _sha256_of(LEDGER_PATH),
-        "baseline_sha256": baseline_digest(LEDGER_BASELINE),
+        "policy": {"mode": "strict", "allowed_nonwindows_skips": sorted(ALLOWED_NONWINDOWS_SKIPS)},
     }
     infra = _infra_problems(outcomes)
     results = {
@@ -1799,10 +1289,9 @@ def gate_main(label: str) -> int:
               f"({shown(run_dir)})")  # fmt: skip
         return EXIT_INFRA
     observed = observe(results)
-    findings, notes = compare(ledger, observed, label)
-    findings = ledger_problems + findings
+    findings, notes = compare(observed)
     about = {"label": label, "run": run_dir.name, "head": summary["head"]}
-    _write_json(run_dir / "observed-ledger.json", observed_ledger(ledger, observed, about))
+    _write_json(run_dir / "observed-results.json", observed_results(observed, about))
     _write_json(run_dir / "failures.json", {**about, "failures": failure_evidence(observed)})
     verdict = "RED" if findings else "GREEN"
     summary |= {"verdict": verdict, "findings": findings, "notes": notes}
@@ -1814,10 +1303,9 @@ def gate_main(label: str) -> int:
     legs = "; ".join(f"{step} {dict(counts)}" for step, counts in summary["counts"].items())
     where = shown(run_dir)
     if findings:
-        print(f"RED {label}: {len(findings)} finding(s) against the ledger; {legs}; {where}")
+        print(f"RED {label}: {len(findings)} strict finding(s); {legs}; {where}")
         return EXIT_RED
-    print(f"GREEN {label}: ledger-exact ({len(ledger.pytest)} pytest, {len(ledger.mypy)} mypy, "
-          f"{len(ledger.skips)} skip entries); {legs}; {where}")  # fmt: skip
+    print(f"GREEN {label}: strict checks passed; {legs}; {where}")
     return EXIT_GREEN
 
 
@@ -1956,7 +1444,9 @@ def _parser() -> argparse.ArgumentParser:
     image = commands.add_parser("image", help="build the runner image if its key changed")
     image.add_argument("--rebuild", action="store_true")
     image.add_argument("--arch", choices=sorted(BASE_DIGESTS), default="amd64")
-    gate = commands.add_parser("gate", help="GATE(label): tools and both legs vs the ledger")
+    gate = commands.add_parser(
+        "gate", help="GATE(label): strict tools and both complete pytest legs"
+    )
     gate.add_argument("--label", required=True)
     pytest_parser = commands.add_parser("pytest", help="one pytest leg, no verdict")
     pytest_parser.add_argument("--leg", choices=LEGS, default="B")

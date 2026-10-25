@@ -919,7 +919,6 @@ def test_phase_2_credential_libraries_are_granted_in_the_vault_and_the_signer_on
     paths = {grant.path for grant in PHASE_2_GRANTS if grant.rule == "SCOPE-CRED"}
     assert paths == {
         "src/trader/adapters/base/transport/signing.py",
-        "src/trader/admin/vault/windows.py",
         "src/trader/admin/vault/keypairs.py",
         "src/trader/admin/vault/console.py",
     }

@@ -94,8 +94,8 @@ def printable_name(name: str) -> str:
 class Vault(Protocol):
     """Stores and returns named secrets. No method returns a secret in a printable form.
 
-    Implementations: ``WindowsVault`` (Credential Manager, with a DPAPI file for a value that does
-    not fit a credential blob) and ``InMemoryVault`` (tests). Every implementation applies the
+    Implementations: Linux ``FileVault`` (the authenticated encrypted local vault) and
+    ``InMemoryVault`` (tests). Every implementation applies the
     same name rules and raises the refusals of ``trader.admin.vault.errors``.
     """
 

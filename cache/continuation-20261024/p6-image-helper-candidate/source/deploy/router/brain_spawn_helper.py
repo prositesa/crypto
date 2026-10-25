@@ -329,7 +329,6 @@ def _stage(run_root: Path, uid: int) -> RunPaths:
         inputs, temporary, cwd = run / "in", run / "tmp", run / "cwd"
         for path in (inputs, temporary, cwd):
             path.mkdir(mode=_PRIVATE_MODE)
-        inputs.chown if False else None
         os.chown(inputs, 0, uid)
         inputs.chmod(_INPUT_MODE)
         for path in (temporary, cwd):
@@ -645,6 +644,7 @@ def serve_connection(
     paths = _stage(run_root, launch.cli_uid)
     child: _Child | None = None
     completed = False
+    handed_off = False
     try:
         invocation = policy.render(launch, paths)
         _invocation(invocation, launch, paths)
@@ -654,12 +654,15 @@ def serve_connection(
         _ready(child, connection, clock)
         _send_stdio(connection, child.stdio)
         _close(child.stdio)
+        handed_off = True
         result = _monitor(child, connection, clock)
         completed = True
         return result
     finally:
         if child is not None:
-            _close((*child.stdio, child.ready))
+            _close((child.ready,))
+            if not handed_off:
+                _close(child.stdio)
             if not completed:
                 _terminate(child.pid, clock)
         shutil.rmtree(paths.run)

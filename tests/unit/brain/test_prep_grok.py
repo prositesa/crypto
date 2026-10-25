@@ -200,7 +200,7 @@ def test_lstat_metadata_preserves_kind_mode_and_owner(
     )
 
 
-def test_scope_adds_only_grok_and_keeps_existing_grants_empty() -> None:
+def test_scope_adds_only_grok_and_the_exact_local_attestd_link() -> None:
     assert (
         frozenset(
             {
@@ -212,7 +212,16 @@ def test_scope_adds_only_grok_and_keeps_existing_grants_empty() -> None:
         == scope_brain.EARLY_BRAIN_PACKAGES
     )
     assert "trader_harness.providers.unknown" not in scope_brain.EARLY_BRAIN_PACKAGES
-    assert scope_brain.EARLY_BRAIN_GRANTS == ()
+    assert tuple(
+        (grant.path, grant.rule, grant.detail) for grant in scope_brain.EARLY_BRAIN_GRANTS
+    ) == (
+        ("src/trader_harness/supervisor/attest_client.py", "SCOPE-NET", "imports socket"),
+        (
+            "src/trader_harness/supervisor/attest_client.py",
+            "SCOPE-NET",
+            "calls open_unix_connection",
+        ),
+    )
     assert scope_brain.PINNED_BRAIN_RESTRICTED == ()
 
 

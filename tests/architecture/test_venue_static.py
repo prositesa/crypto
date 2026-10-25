@@ -69,7 +69,7 @@ from tests.architecture.rules.sources import (
     scan_text,
 )
 from tests.conftest import PROJECT_ROOT
-from trader_domain import contract_family, risk_inputs, venues
+from trader_domain import contract_family, outcomes, risk_inputs, venues
 from trader_domain.contract_family import ContractVenue, QuantityUnit
 from trader_domain.venues import (
     BINANCE_SEGMENTS,
@@ -89,6 +89,7 @@ _RESTMETER = "src/trader/marketdata/restmeter.py"
 _FACTS = "src/trader/sys/marketcheck/facts.py"
 _RISK_INPUTS = "src/trader_domain/risk_inputs.py"
 _RISK_VERIFY = "src/trader_domain/risk_verify.py"
+_OUTCOMES = "src/trader_domain/outcomes.py"
 
 # H2's independent cash primitive compares validated MarginModel.value, not ContractVenue.
 # Those two modeled values happen to share the enum's spelling. This exact row is not a
@@ -103,7 +104,7 @@ TYPED_MARGIN_MODEL_BRANCHES: Final = MappingProxyType(
     }
 )
 
-# VEN-1: original14 plan K1 sites plus funding-history's explicit COIN-M restriction, guarded first.
+# VEN-1: original14 K1 sites, funding-history, and E1 write rejection, all guarded first.
 GUARDED_BRANCHES: Final = frozenset(
     {
         (_MARKET_ENDPOINTS, "_host_of"),
@@ -121,6 +122,7 @@ GUARDED_BRANCHES: Final = frozenset(
         (_FACTS, "MarketFacts.book_of"),
         ("src/trader_domain/market_models.py", "stream_host_for"),
         ("src/trader_domain/funding_history.py", "_instrument"),
+        (_OUTCOMES, "_write_rejection"),
     }
 )
 # VEN-2: the vocabulary modules, where a total table may be built by iterating the enum.
@@ -141,6 +143,11 @@ BINANCE_SCOPED_MAPPINGS: Final = frozenset(
         ("src/trader/marketdata/book_sync.py", "_VENUE_TAGS"),
         ("src/trader/marketdata/state.py", "_VENUE_TAGS"),
         (_RESTMETER, "_HOSTS"),
+        (_OUTCOMES, "WRITE_REJECTED_EXTRA"),
+        (_OUTCOMES, "WRITE_INDETERMINATE_EXTRA"),
+        (_OUTCOMES, "_WRITE_CLOCK"),
+        (_OUTCOMES, "_WRITE_CONFLICT"),
+        (_OUTCOMES, "_WRITE_REJECTION_RULES"),
     }
 )
 # VEN-4 (the Kraken words, settlement.py and xv.py: Kraken task KR0).
@@ -1076,7 +1083,7 @@ def test_the_typed_margin_model_registry_is_exact_and_has_one_native_branch() ->
     found = _typed_margin_branches(tree, _RISK_VERIFY)
     assert len(found) == 1
     assert _margin_comparison(next(iter(found)), "model", frozenset({"BYBIT_LINEAR", "OKX_SWAP"}))
-    assert len(GUARDED_BRANCHES) == 15
+    assert len(GUARDED_BRANCHES) == 16
 
 
 def test_only_the_validated_margin_model_discriminator_is_clean() -> None:
@@ -1207,6 +1214,125 @@ def test_the_typed_model_identity_cannot_be_shadowed(old: str, new: str) -> None
     assert rules_of(scan_branches(ast.parse(source), _RISK_VERIFY)) == {"VEN-1"}
 
 
+_WRITE_BRANCH_SOURCE = (
+    "from trader_domain.contract_family import ContractVenue\n"
+    "from trader_domain.venues import require_binance_segment\n\n"
+    "def _write_rejection(segment, code):\n"
+    "    require_binance_segment(segment)\n"
+    "    return code if segment is ContractVenue.USD_M else None\n"
+)
+
+
+def test_e1_write_registration_preserves_all_fifteen_original_guarded_sites() -> None:
+    assert GUARDED_BRANCHES - {(_OUTCOMES, "_write_rejection")} == {
+        (_MARKET_ENDPOINTS, "_host_of"),
+        (_MARKET_ENDPOINTS, "exchange_info_endpoint"),
+        (_MARKET_ENDPOINTS, "book_ticker_endpoint"),
+        (_MARKET_ENDPOINTS, "premium_index_endpoint"),
+        ("src/trader/adapters/binance/parse_instrument_risk.py", "_spec"),
+        ("src/trader/adapters/binance/parse_market_rest.py", "_contract_record"),
+        ("src/trader/admin/ctl/market_render_history.py", "candles_lines"),
+        ("src/trader/admin/ctl/market_render_observe.py", "_depth_lines"),
+        (_RESTMETER, "MeteredRest.fetch_book_tickers"),
+        (_RESTMETER, "MeteredRest.fetch_mark_prices"),
+        ("src/trader/sys/marketcheck/checks_listing.py", "check_listing_cross"),
+        (_FACTS, "MarketFacts.listing_of"),
+        (_FACTS, "MarketFacts.book_of"),
+        ("src/trader_domain/market_models.py", "stream_host_for"),
+        ("src/trader_domain/funding_history.py", "_instrument"),
+    }
+    assert len(GUARDED_BRANCHES) == 16
+    assert {name for label, name in BINANCE_SCOPED_MAPPINGS if label == _OUTCOMES} == {
+        "WRITE_REJECTED_EXTRA",
+        "WRITE_INDETERMINATE_EXTRA",
+        "_WRITE_CLOCK",
+        "_WRITE_CONFLICT",
+        "_WRITE_REJECTION_RULES",
+    }
+    assert scan_branches(ast.parse(_WRITE_BRANCH_SOURCE), _OUTCOMES) == []
+
+
+@pytest.mark.parametrize(
+    ("label", "source", "detail"),
+    [
+        (
+            _OUTCOMES,
+            _WRITE_BRANCH_SOURCE.replace("    require_binance_segment(segment)\n", ""),
+            "unguarded branch in _write_rejection",
+        ),
+        (
+            _OUTCOMES,
+            _WRITE_BRANCH_SOURCE.replace(
+                "require_binance_segment(segment)", "require_binance_segment(other)"
+            ),
+            "unguarded branch in _write_rejection",
+        ),
+        (
+            _OUTCOMES,
+            _WRITE_BRANCH_SOURCE.replace("    require_binance_segment(segment)\n", "")
+            + "    require_binance_segment(segment)\n",
+            "unguarded branch in _write_rejection",
+        ),
+        (
+            "src/trader_domain/copied_outcomes.py",
+            _WRITE_BRANCH_SOURCE,
+            "unlisted branch in _write_rejection",
+        ),
+        (
+            _OUTCOMES,
+            _WRITE_BRANCH_SOURCE.replace("def _write_rejection", "def copied_write_rejection"),
+            "unlisted branch in copied_write_rejection",
+        ),
+    ],
+    ids=["missing-guard", "wrong-operand", "late-guard", "copied-file", "copied-function"],
+)
+def test_e1_write_branch_registration_still_requires_the_native_guard(
+    label: str, source: str, detail: str
+) -> None:
+    found = scan_branches(ast.parse(source), label)
+    assert len(found) == 1
+    assert found[0].rule == "VEN-1"
+    assert found[0].detail == detail
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "WRITE_REJECTED_EXTRA",
+        "WRITE_INDETERMINATE_EXTRA",
+        "_WRITE_CLOCK",
+        "_WRITE_CONFLICT",
+        "_WRITE_REJECTION_RULES",
+    ],
+)
+def test_e1_mapping_registration_is_exact_to_its_file_name_and_binance_keys(name: str) -> None:
+    source = f"{name} = {{ContractVenue.USD_M: 1, ContractVenue.COIN_M: 2}}\n"
+    assert scan_mappings(ast.parse(source), _OUTCOMES) == []
+    assert rules_of(scan_mappings(ast.parse(source), "src/trader_domain/copied_outcomes.py")) == {
+        "VEN-3"
+    }
+    assert rules_of(scan_mappings(ast.parse(source.replace(name, "copied_table")), _OUTCOMES)) == {
+        "VEN-3"
+    }
+    wider = source.replace("ContractVenue.COIN_M: 2", "ContractVenue.BYBIT_LINEAR: 2")
+    assert rules_of(scan_mappings(ast.parse(wider), _OUTCOMES)) == {"VEN-3"}
+
+
+@pytest.mark.parametrize(
+    "segment", [ContractVenue.BYBIT_LINEAR, ContractVenue.OKX_SWAP, ContractVenue.KRAKEN_PF]
+)
+def test_private_write_rejection_refuses_foreign_segments_before_any_lookup(
+    segment: ContractVenue, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class ForbiddenLookup:
+        def __getitem__(self, _key: object) -> object:
+            pytest.fail("foreign segment reached a Binance rejection lookup")
+
+    monkeypatch.setattr(outcomes, "WRITE_REJECTED_EXTRA", ForbiddenLookup())
+    with pytest.raises(ValueError, match="Binance"):
+        outcomes._write_rejection(segment, -2010)
+
+
 def test_every_listed_branch_still_exists_so_that_no_row_can_hide_a_new_one() -> None:
     seen: set[tuple[str, str]] = set()
     for path in SRC_CODE:
@@ -1214,7 +1340,7 @@ def test_every_listed_branch_still_exists_so_that_no_row_can_hide_a_new_one() ->
         tree = ast.parse(path.read_bytes())
         seen.update((label, scope) for scope, _, _ in _branches(tree))
     assert GUARDED_BRANCHES - seen == set()
-    assert len(GUARDED_BRANCHES) == 15  # original14 K1 sites + funding-history guard
+    assert len(GUARDED_BRANCHES) == 16  # original15 sites + E1 write-rejection guard
 
 
 def test_the_risk_inputs_branch_on_no_segment() -> None:

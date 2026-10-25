@@ -1,0 +1,33 @@
+{
+  "source4_unchanged_ready": "8af810d4b45ed1a42e62f404f61044a0a09dc989f10da531344e8765d12002bc",
+  "metadata": {
+    "tests/architecture/rules/scope_brain.py": "b0e55d76f11823016c773c7f560c3ccb06bf7d41c3bdf9ca9584ae1ca1ac780a",
+    "tests/unit/brain/test_prep_grok.py": "76feb1a01d6c5c35e786042508f9e91004c49d5cc862fbfb2f79a7c7f8954348"
+  },
+  "checks": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/architecture/rules/scope_brain.py",
+        "tests/unit/brain/test_prep_grok.py"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--no-cache",
+        "--check",
+        "tests/architecture/rules/scope_brain.py",
+        "tests/unit/brain/test_prep_grok.py"
+      ],
+      "exit": 0
+    }
+  ],
+  "two_exact_NET_only": true,
+  "packages_restricted_unchanged": true,
+  "native": 0
+}

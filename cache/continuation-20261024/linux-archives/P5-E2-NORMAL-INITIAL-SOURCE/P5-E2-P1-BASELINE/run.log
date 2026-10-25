@@ -1,0 +1,241 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_order_table.py::test_o5_o6_fills_are_cumulative_and_protection_uses_only_the_new_delta tests/unit/execution/test_order_table.py::test_o7_expiry_retains_partial_and_releases_only_unfilled tests/unit/execution/test_order_table.py::test_o11_o12_fill_wins_cancel_race_and_terminal_cancel_keeps_executed_quantity
+.F.F.F                                                                   [100%]
+=================================== FAILURES ===================================
+_ test_o5_o6_fills_are_cumulative_and_protection_uses_only_the_new_delta[quantity1-FILLED] _
+
+quantity = Decimal('10'), expected = <OrderState.FILLED: 'FILLED'>
+
+    @pytest.mark.parametrize(("quantity", "expected"), [(D(3), S.PARTIALLY_FILLED), (D(10), S.FILLED)])
+    def test_o5_o6_fills_are_cumulative_and_protection_uses_only_the_new_delta(
+        quantity: Decimal,
+        expected: machine.OrderState,
+    ) -> None:
+        own = order(S.PARTIALLY_FILLED, cumulative_quantity=D(1))
+        status = OrderStatus.FILLED if quantity == D(10) else OrderStatus.PARTIALLY_FILLED
+>       changed, effects = machine.apply_evidence(own, native(own, status, quantity))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_order_table.py:355: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_domain/exec_machine.py:830: in apply_evidence
+    return _order_evidence(order, evidence)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/exec_machine.py:665: in _order_evidence
+    else _native_step(order, evidence, native)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/exec_machine.py:592: in _native_step
+    updated = replace(order, cumulative_quantity=quantity)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:23: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.scope) is not VenueScope
+            or type(self.key) is not InstrumentKey
+            or type(self.family) is not ContractFamily
+            or self.key.segment is not self.scope.segment
+            or type(self.client_id) is not str
+            or OWN_CLIENT_ID_RE.fullmatch(self.client_id) is None
+            or self.client_id[3] != _BOOK_LETTER[self.scope.book]
+            or not _decimal(self.quantity)
+            or self.quantity <= 0
+            or not _decimal(self.cumulative_quantity)
+            or not _uint(self.settle_window_ns)
+            or (self.state is not None and type(self.state) is not OrderState)
+            or type(self.pending_op) is not PendingOp
+        ):
+            raise ValueError("E2_INVALID_ORDER")
+        object.__setattr__(self, "scope", VenueScope.model_validate(self.scope, strict=True))
+        object.__setattr__(self, "key", InstrumentKey(self.key.segment, self.key.symbol))
+        for value in (
+            self.sent_mono_ns,
+            self.sent_exchange_ms,
+            self.acceptance_horizon_mono_ns,
+            self.last_exchange_ms,
+            self.last_observed_mono_ns,
+            self.verification_due_mono_ns,
+        ):
+            if value is not None:
+                _time(value)
+        if (
+            (self.state is OrderState.ACKED and self.cumulative_quantity != 0)
+            or (self.state is OrderState.FILLED and self.cumulative_quantity != self.quantity)
+            or (
+                self.state is OrderState.PARTIALLY_FILLED
+                and not 0 < self.cumulative_quantity < self.quantity
+            )
+        ):
+>           raise ValueError("E2_INCONSISTENT_STATE")
+E           ValueError: E2_INCONSISTENT_STATE
+
+src/trader_domain/exec_machine.py:218: ValueError
+_______ test_o7_expiry_retains_partial_and_releases_only_unfilled[ACKED] _______
+
+state = <OrderState.ACKED: 'ACKED'>
+
+    @pytest.mark.parametrize("state", [S.SENT, S.ACKED, S.PARTIALLY_FILLED])
+    def test_o7_expiry_retains_partial_and_releases_only_unfilled(state: machine.OrderState) -> None:
+        prior = D(2) if state is S.PARTIALLY_FILLED else D(0)
+        own = order(state, cumulative_quantity=prior)
+>       changed, effects = machine.apply_evidence(own, native(own, OrderStatus.EXPIRED, D(3)))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_order_table.py:368: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_domain/exec_machine.py:830: in apply_evidence
+    return _order_evidence(order, evidence)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/exec_machine.py:665: in _order_evidence
+    else _native_step(order, evidence, native)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/exec_machine.py:592: in _native_step
+    updated = replace(order, cumulative_quantity=quantity)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:23: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.scope) is not VenueScope
+            or type(self.key) is not InstrumentKey
+            or type(self.family) is not ContractFamily
+            or self.key.segment is not self.scope.segment
+            or type(self.client_id) is not str
+            or OWN_CLIENT_ID_RE.fullmatch(self.client_id) is None
+            or self.client_id[3] != _BOOK_LETTER[self.scope.book]
+            or not _decimal(self.quantity)
+            or self.quantity <= 0
+            or not _decimal(self.cumulative_quantity)
+            or not _uint(self.settle_window_ns)
+            or (self.state is not None and type(self.state) is not OrderState)
+            or type(self.pending_op) is not PendingOp
+        ):
+            raise ValueError("E2_INVALID_ORDER")
+        object.__setattr__(self, "scope", VenueScope.model_validate(self.scope, strict=True))
+        object.__setattr__(self, "key", InstrumentKey(self.key.segment, self.key.symbol))
+        for value in (
+            self.sent_mono_ns,
+            self.sent_exchange_ms,
+            self.acceptance_horizon_mono_ns,
+            self.last_exchange_ms,
+            self.last_observed_mono_ns,
+            self.verification_due_mono_ns,
+        ):
+            if value is not None:
+                _time(value)
+        if (
+            (self.state is OrderState.ACKED and self.cumulative_quantity != 0)
+            or (self.state is OrderState.FILLED and self.cumulative_quantity != self.quantity)
+            or (
+                self.state is OrderState.PARTIALLY_FILLED
+                and not 0 < self.cumulative_quantity < self.quantity
+            )
+        ):
+>           raise ValueError("E2_INCONSISTENT_STATE")
+E           ValueError: E2_INCONSISTENT_STATE
+
+src/trader_domain/exec_machine.py:218: ValueError
+_ test_o11_o12_fill_wins_cancel_race_and_terminal_cancel_keeps_executed_quantity _
+
+    def test_o11_o12_fill_wins_cancel_race_and_terminal_cancel_keeps_executed_quantity() -> None:
+        own = order(S.PARTIALLY_FILLED, cumulative_quantity=D(2), pending_op=machine.PendingOp.CANCEL)
+>       filled, fill_effects = machine.apply_evidence(own, native(own, OrderStatus.FILLED, D(10)))
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_order_table.py:410: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_domain/exec_machine.py:830: in apply_evidence
+    return _order_evidence(order, evidence)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/exec_machine.py:665: in _order_evidence
+    else _native_step(order, evidence, native)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/exec_machine.py:592: in _native_step
+    updated = replace(order, cumulative_quantity=quantity)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:23: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.scope) is not VenueScope
+            or type(self.key) is not InstrumentKey
+            or type(self.family) is not ContractFamily
+            or self.key.segment is not self.scope.segment
+            or type(self.client_id) is not str
+            or OWN_CLIENT_ID_RE.fullmatch(self.client_id) is None
+            or self.client_id[3] != _BOOK_LETTER[self.scope.book]
+            or not _decimal(self.quantity)
+            or self.quantity <= 0
+            or not _decimal(self.cumulative_quantity)
+            or not _uint(self.settle_window_ns)
+            or (self.state is not None and type(self.state) is not OrderState)
+            or type(self.pending_op) is not PendingOp
+        ):
+            raise ValueError("E2_INVALID_ORDER")
+        object.__setattr__(self, "scope", VenueScope.model_validate(self.scope, strict=True))
+        object.__setattr__(self, "key", InstrumentKey(self.key.segment, self.key.symbol))
+        for value in (
+            self.sent_mono_ns,
+            self.sent_exchange_ms,
+            self.acceptance_horizon_mono_ns,
+            self.last_exchange_ms,
+            self.last_observed_mono_ns,
+            self.verification_due_mono_ns,
+        ):
+            if value is not None:
+                _time(value)
+        if (
+            (self.state is OrderState.ACKED and self.cumulative_quantity != 0)
+            or (self.state is OrderState.FILLED and self.cumulative_quantity != self.quantity)
+            or (
+                self.state is OrderState.PARTIALLY_FILLED
+                and not 0 < self.cumulative_quantity < self.quantity
+            )
+        ):
+>           raise ValueError("E2_INCONSISTENT_STATE")
+E           ValueError: E2_INCONSISTENT_STATE
+
+src/trader_domain/exec_machine.py:218: ValueError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_order_table.py::test_o5_o6_fills_are_cumulative_and_protection_uses_only_the_new_delta[quantity1-FILLED]
+FAILED tests/unit/execution/test_order_table.py::test_o7_expiry_retains_partial_and_releases_only_unfilled[ACKED]
+FAILED tests/unit/execution/test_order_table.py::test_o11_o12_fill_wins_cancel_race_and_terminal_cancel_keeps_executed_quantity
+3 failed, 3 passed in 0.64s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-25T20:18:36.412735+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 85784, "steps": {"snapshot": {"exit": 0, "seconds": 15.2, "tail": "{\"files\": 1326, \"directories\": 139, \"skipped\": 0}", "files": 1326, "directories": 139, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 3}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_order_table.py::test_o5_o6_fills_are_cumulative_and_protection_uses_only_the_new_delta[quantity1-FILLED]", "kind": "failed", "fingerprint": "6b42fe5dd14c4b7e0b68b332cced40573737875789e29a1bbd94c8c2bff18abf", "lines": ["E           ValueError: E2_INCONSISTENT_STATE"]}, {"id": "tests/unit/execution/test_order_table.py::test_o7_expiry_retains_partial_and_releases_only_unfilled[ACKED]", "kind": "failed", "fingerprint": "6b42fe5dd14c4b7e0b68b332cced40573737875789e29a1bbd94c8c2bff18abf", "lines": ["E           ValueError: E2_INCONSISTENT_STATE"]}, {"id": "tests/unit/execution/test_order_table.py::test_o11_o12_fill_wins_cancel_race_and_terminal_cancel_keeps_executed_quantity", "kind": "failed", "fingerprint": "6b42fe5dd14c4b7e0b68b332cced40573737875789e29a1bbd94c8c2bff18abf", "lines": ["E           ValueError: E2_INCONSISTENT_STATE"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/execution/test_order_table.py::test_o5_o6_fills_are_cumulative_and_protection_uses_only_the_new_delta[quantity1-FILLED]
+  - failed: tests/unit/execution/test_order_table.py::test_o7_expiry_retains_partial_and_releases_only_unfilled[ACKED]
+  - failed: tests/unit/execution/test_order_table.py::test_o11_o12_fill_wins_cancel_race_and_terminal_cancel_keeps_executed_quantity
+RED P5-E2-P1-BASELINE: pytest-B: 4 finding(s)

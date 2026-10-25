@@ -1,0 +1,26 @@
+{
+  "source": "42ecfe244c2f2a6bcde0bdd7ef4c8b5909b1721a",
+  "pins": 1326,
+  "actualWTbyteexact": true,
+  "leg": "B",
+  "nodes": [
+    "tests/unit/execution/test_order_table.py::test_o5_o6_fills_are_cumulative_and_protection_uses_only_the_new_delta",
+    "tests/unit/execution/test_order_table.py::test_o7_expiry_retains_partial_and_releases_only_unfilled",
+    "tests/unit/execution/test_order_table.py::test_o11_o12_fill_wins_cancel_race_and_terminal_cancel_keeps_executed_quantity"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E2-NORMAL-INITIAL-SOURCE\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-E2-P1-BASELINE",
+    "--",
+    "tests/unit/execution/test_order_table.py::test_o5_o6_fills_are_cumulative_and_protection_uses_only_the_new_delta",
+    "tests/unit/execution/test_order_table.py::test_o7_expiry_retains_partial_and_releases_only_unfilled",
+    "tests/unit/execution/test_order_table.py::test_o11_o12_fill_wins_cancel_race_and_terminal_cancel_keeps_executed_quantity"
+  ],
+  "autoretry": false
+}

@@ -63,13 +63,20 @@ commit. History stays in git; this file says only what is true now.
   identity/root/scope checks, product limits/clocks unchanged. Two old console type errors remain
   until accepted Linux prerequisite integration. No focused autoretries or fullE0 acceptance.
 - **Phase6 / PR13:** server65 actualLinuxPASS/all1360/raw7d379cc0 and prior149/8/70/145/97/2327
-  proofs retained. IMAGE helper exactNEW2 under released claimea070000/8c179b90; KR4 authors
-  V3 cache-only after ROOT found post-fork setup failure could orphan a child. V3 must own
-  positive pid through rollback, KILL/reap safely and preserve primary/cleanup truth; V2 clock
-  cleanup and binary proc parsing fixes stay. Ordered16 root-native controls forecast, native0.
-  No source applied or production IMAGE/SF1 claim yet. Root supplemental harnessdc4d5a6c ready,
-  exact head/pins/ordered IDs plan required; ordinary gate uid1000 unchanged. SF1/charter/
-  attestation/authorityledger/toolobserver/context/remaining providers/fullP6 OPEN.
+  proofs retained. IMAGE exactNEW2 V3 source-ready3e61c1f6 now SOURCE-APPLIED on SAMEPR13:
+  helper1e00ebf3/test1c1c320a, staticRuff/format2+coherentactualcontextmypy2GREEN.
+  Released claimea070000/8c179b90; ROOT adopted routine source after reading critical paths,
+  independent MV V3 delta in parallel. V2 clock cleanup/binary proc parsing fixes preserved.
+  Positive forkPID held unreaped by _spawn through group/PID/groupKILL+wait rollback;
+  primary/rollback errors retained, no helpergroup/PIDreuse. Real1101 postforkfault/1120
+  noSTDIO native control added; old21ordinary testAST/decorators exact. This is SOURCE ONLY:
+  native21+UTF8 and ordered16rootcontrols NEXT, no invented passed count.
+  Supplemental harnessdc4d5a6c uses same pinned image/resources/slots/network-none with
+  explicit user0:0 for root-only kernel proof; normal uid1000 gate unchanged. Root-frozen
+  image-root-plan must bind exacthead/gate/helper/test/ready/nativeplan/ordered16IDs.
+  Public entry stays HELD without actual frozen root SF1/policy composition; all4production
+  pins UNKNOWN. No existing server/manifest/profile/runner edits, accounts or router actions.
+  SF1/charter/attestation/authorityledger/toolobserver/context/fullIMAGE/P6 OPEN.
 - **PR10:** original whole gate six StageA failures/raw02377b77 remains RED; focused6PASS/
   rawda5b9e7a is NONREPRODUCTION only. No retry or invented clock fix.
 - **Workflow:** existing user decision893-907 cancels per-slice independent-review blocking.
@@ -95,7 +102,7 @@ commit. History stays in git; this file says only what is true now.
 | P5 E1 cross-book cid property | win-naji; Codex01a16a93 ROOTcoord / KR4cacheauthor; SAMEPR15 | BOUNDED nativepropertyPASS4d278a85/all1294/raw0b62f1bd,100valid0failing0invalid registeredmax_examples100; no customsettings or10kclaim. Newindependent4bookfullCID+suffixsets; oldOP4x2/IDs94 untouched/no replay. RequiredE1mutations/finalgate/ONEbatchOPEN. |
 | Per-slice review workflow rule clarification | win-naji; Codex01a16a93 ROOT coordination | SOURCE APPLIED AGENTS.md onexisting6branches afterbyteexactsyncclaimad0109a5/f58625250da9. Existinguser893-907 only: claimedroutinefixes/checks continuewithoutmicro-peerwait, explicitreviewdebtclosedbyONEintegratedbatchbeforemerge; allgates/sourceidentity/ownership unchanged. No testsneededfordoc-only clarification. |
 | P5 VenueEvents scoped iterator port | win-naji; Codex01a16a93 ROOTpeer/apply / MVcacheauthor; SAMEPR15 | BOUNDED CLOSED actual2LinuxPASS0skip/sourcef99ec4b5/all1294pins/raw45044f67; producerdfa4/testd8ba ready5a4e/staticshadow2GREEN/originalROOTproposalpeer5657 retained. Old7tests/Read18Write7/deadlines/133/56/SCOPE1 not replayed. ONEfinalbatch/E1mutations/fullgate/private lifecycle remainOPEN. |
-| Phase6 IMAGE privileged spawn helper | win-naji; Codex01a16a93 ROOT / KR4author / MVpeer; SAME PR13 | ACTIVE KR4V3 cache-only exactNEW2 claim ea070000/8c179b90; postforkpositivePID rollback+ordered16rootcontrols. V2cleanup/proc fixes preserved. Root harnessdc4d5a6c ready; source/native stillpending. Existing65/149unchanged, nofullIMAGE/SF1 acceptance. |
+| Phase6 IMAGE privileged spawn helper | win-naji; Codex01a16a93 ROOT / KR4author / MVpeer; SAME PR13 | SOURCE-APPLIED V3ready3e61c1f6/helper1e00ebf3/test1c1c320a onSAMEPR13; static2GREEN/old21ASTexact, positivePIDrollback retainedV2fixes. MVdelta parallel. Nativeordinary21+UTF8/rootexact16 NEXT, no actualcount/fullIMAGE/SF1 acceptance. |
 | P5 UserEvent STREAM schema scope | win-naji; Codex01a16a93 ROOT / kr4_review author / MVpeer; SAME PR15 | BOUNDED CLOSED: actual56metadataPASS0skip+originalwholeSCOPEscan1PASS/source56a28555/all1294pins/rawf0743da1+86bb0ea1. V3d515/peer384b/source d1a49+f6e8 after2originalreviewissuesfixed. UserEvent133/oldscanner/ReadWrite unchanged; no replay/fullE1claim. |
 | Linux L6 924 deterministic integration failures | win-naji; Codex01a16a93 ROOT; PR18 | BOUNDED sixcauses repaired59e+NOTEb29; qualified7+1focused proof thenactualL6transitionGREENdee4. Historical original924/f713RED preserved, no replay. Current strictL7source e137 independently running. |
 | Linux L6 paper SIMULATION diagnostic | win-naji; Codex01a16a93 ROOT / handoff_audit; PR18 | ACTUAL originalSIMULATION/A1PASS59e/all1301pins/raw178825fc NONREPRODUCTIONONLY. Failure-onlydiagnostic1a050bd1d retained/readya66d/ROOTpeere761; originalCALC_FAILURE causeUNKNOWN. No product/clock/risklimitchange or autoretry. |

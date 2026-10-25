@@ -1,0 +1,22 @@
+{
+  "head": "74b613d9da0bf599b8462924914008a602a1db39",
+  "leg": "A",
+  "mode": "commandA",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L6-INTEGRATION-V3-SOURCE\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "L6-COMMAND-A",
+    "--",
+    "tests/unit/vault/test_commands.py::test_main_runs_a_command_with_the_pieces_it_composes",
+    "tests/unit/vault/test_commands.py::test_main_without_a_terminal_stores_nothing",
+    "tests/unit/vault/test_commands.py::test_python_dash_m_refuses_a_secret_from_a_pipe_and_stores_nothing",
+    "tests/unit/vault/test_commands.py::test_python_dash_m_without_arguments_prints_usage_and_exits_2"
+  ],
+  "collection_only": false,
+  "unchanged_official_gate": true
+}

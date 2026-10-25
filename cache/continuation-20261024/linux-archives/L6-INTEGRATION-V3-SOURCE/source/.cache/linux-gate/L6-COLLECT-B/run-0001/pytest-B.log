@@ -1,0 +1,69 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q --collect-only tests/unit/ctl/test_entry.py tests/unit/ctl/test_key_model_wiring.py tests/unit/ctl/test_market_entry.py
+tests/unit/ctl/test_entry.py::test_main_without_arguments_prints_the_usage_and_exits_with_two
+tests/unit/ctl/test_entry.py::test_main_runs_a_key_command_against_the_vault
+tests/unit/ctl/test_entry.py::test_main_status_with_no_key_stops_before_any_request
+tests/unit/ctl/test_entry.py::test_status_without_an_interactive_console_loads_no_key_and_builds_no_transport[none]
+tests/unit/ctl/test_entry.py::test_status_without_an_interactive_console_loads_no_key_and_builds_no_transport[no-in]
+tests/unit/ctl/test_entry.py::test_status_without_an_interactive_console_loads_no_key_and_builds_no_transport[no-out]
+tests/unit/ctl/test_entry.py::test_status_with_stdin_on_the_null_device_is_refused_like_a_pipe
+tests/unit/ctl/test_entry.py::test_status_with_a_console_goes_on_to_load_the_key_and_ask_for_the_transport
+tests/unit/ctl/test_entry.py::test_ping_needs_no_console_and_loads_no_key
+tests/unit/ctl/test_entry.py::test_a_piped_answer_cannot_delete_a_key_or_a_secret[key]
+tests/unit/ctl/test_entry.py::test_a_piped_answer_cannot_delete_a_key_or_a_secret[secret]
+tests/unit/ctl/test_entry.py::test_a_person_at_a_console_can_still_delete_after_typing_the_label
+tests/unit/ctl/test_entry.py::test_main_reads_sys_argv_when_no_argument_is_given
+tests/unit/ctl/test_entry.py::test_the_module_prints_the_usage_and_exits_with_two[arguments0-None]
+tests/unit/ctl/test_entry.py::test_the_module_prints_the_usage_and_exits_with_two[arguments0-1]
+tests/unit/ctl/test_entry.py::test_the_module_prints_the_usage_and_exits_with_two[arguments1-None]
+tests/unit/ctl/test_entry.py::test_the_module_prints_the_usage_and_exits_with_two[arguments1-1]
+tests/unit/ctl/test_entry.py::test_the_module_prints_the_usage_and_exits_with_two[arguments2-None]
+tests/unit/ctl/test_entry.py::test_the_module_prints_the_usage_and_exits_with_two[arguments2-1]
+tests/unit/ctl/test_entry.py::test_the_module_prints_the_usage_and_exits_with_two[arguments3-None]
+tests/unit/ctl/test_entry.py::test_the_module_prints_the_usage_and_exits_with_two[arguments3-1]
+tests/unit/ctl/test_entry.py::test_the_module_prints_the_usage_and_exits_with_two[arguments4-None]
+tests/unit/ctl/test_entry.py::test_the_module_prints_the_usage_and_exits_with_two[arguments4-1]
+tests/unit/ctl/test_entry.py::test_the_module_is_importable_without_side_effects
+tests/unit/ctl/test_key_model_wiring.py::test_the_production_model_is_the_registry_default_which_is_the_users_decision
+tests/unit/ctl/test_key_model_wiring.py::test_a_stored_value_is_the_one_in_force[SEPARATE_READ_TRADE]
+tests/unit/ctl/test_key_model_wiring.py::test_a_stored_value_is_the_one_in_force[SINGLE_KEY_FUTURES]
+tests/unit/ctl/test_key_model_wiring.py::test_a_stored_value_is_the_one_in_force[SINGLE_KEY_FULL_TRADING]
+tests/unit/ctl/test_key_model_wiring.py::test_an_unknown_stored_value_never_reaches_the_wiring
+tests/unit/ctl/test_key_model_wiring.py::test_the_real_wiring_answers_with_the_model_it_was_given[SEPARATE_READ_TRADE]
+tests/unit/ctl/test_key_model_wiring.py::test_the_real_wiring_answers_with_the_model_it_was_given[SINGLE_KEY_FUTURES]
+tests/unit/ctl/test_key_model_wiring.py::test_the_real_wiring_answers_with_the_model_it_was_given[SINGLE_KEY_FULL_TRADING]
+tests/unit/ctl/test_key_model_wiring.py::test_the_wiring_has_no_default_model_so_a_caller_cannot_forget_it
+tests/unit/ctl/test_key_model_wiring.py::test_the_protocol_asks_for_the_model
+tests/unit/ctl/test_key_model_wiring.py::test_the_entry_point_wires_the_production_model
+tests/unit/ctl/test_key_model_wiring.py::test_the_docstring_gives_the_permissions_of_each_key_model_word_for_word
+tests/unit/ctl/test_key_model_wiring.py::test_the_docstring_says_the_default_is_in_force_until_phase_5_and_no_switch_exists
+tests/unit/ctl/test_key_model_wiring.py::test_the_reading_only_instruction_is_left_to_the_separate_design_alone
+tests/unit/ctl/test_key_model_wiring.py::test_the_usage_no_longer_calls_the_stored_key_a_read_key
+tests/unit/ctl/test_key_model_wiring.py::test_the_exit_code_notes_say_what_a_warn_does_and_does_not_do
+tests/unit/ctl/test_key_model_wiring.py::test_the_permission_note_is_exactly_these_lines
+tests/unit/ctl/test_key_model_wiring.py::test_the_futures_only_line_asks_for_reading_and_futures_and_nothing_else
+tests/unit/ctl/test_key_model_wiring.py::test_the_permission_note_says_the_default_is_in_force_until_phase_5_and_no_switch_exists
+tests/unit/ctl/test_key_model_wiring.py::test_the_key_generation_output_gives_permissions_by_key_model
+tests/unit/ctl/test_key_model_wiring.py::test_the_permission_note_fits_a_console_line
+tests/unit/ctl/test_market_entry.py::test_a_market_command_runs_without_the_vault_the_key_or_the_console
+tests/unit/ctl/test_market_entry.py::test_the_check_runs_the_same_way
+tests/unit/ctl/test_market_entry.py::test_a_usage_error_never_reaches_the_vault_either
+tests/unit/ctl/test_market_entry.py::test_the_real_market_wiring_is_built_from_the_registry_and_nothing_is_created_yet
+tests/unit/ctl/test_market_entry.py::test_the_real_market_wiring_creates_its_transports_only_when_a_command_runs
+tests/unit/ctl/test_market_entry.py::test_a_bad_configuration_is_exit_four_before_anything_is_printed_or_sent
+tests/unit/ctl/test_market_entry.py::test_the_market_group_is_routed_before_the_vault_is_built_in_the_source
+tests/unit/ctl/test_market_entry.py::test_python_dash_m_ctl_market_with_a_bad_word_prints_the_usage_and_builds_no_vault
+tests/unit/ctl/test_market_entry.py::test_the_new_market_commands_run_without_the_vault_the_key_or_the_console[argv0-MARKET WATCH]
+tests/unit/ctl/test_market_entry.py::test_the_new_market_commands_run_without_the_vault_the_key_or_the_console[argv1-MARKET BOOK]
+tests/unit/ctl/test_market_entry.py::test_the_new_market_commands_run_without_the_vault_the_key_or_the_console[argv2-MARKET CANDLES]
+tests/unit/ctl/test_market_entry.py::test_the_new_market_commands_run_without_the_vault_the_key_or_the_console[argv3-MARKET BOOTSTRAP]
+tests/unit/ctl/test_market_entry.py::test_a_usage_error_of_the_new_commands_never_reaches_the_vault_either[argv0]
+tests/unit/ctl/test_market_entry.py::test_a_usage_error_of_the_new_commands_never_reaches_the_vault_either[argv1]
+tests/unit/ctl/test_market_entry.py::test_a_usage_error_of_the_new_commands_never_reaches_the_vault_either[argv2]
+tests/unit/ctl/test_market_entry.py::test_a_usage_error_of_the_new_commands_never_reaches_the_vault_either[argv3]
+tests/unit/ctl/test_market_entry.py::test_python_dash_m_ctl_lists_the_six_market_commands_in_the_usage
+
+62 tests collected in 1.28s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-25T06:43:22.578199+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 120100, "steps": {"snapshot": {"exit": 0, "seconds": 18.6, "tail": "{\"files\": 1301, \"directories\": 136, \"skipped\": 0}", "files": 1301, "directories": 136, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 2.8, "tail": "", "report": {"exit_status": 0, "outcomes": {}, "deselected": 0, "failures": [], "skips": {}}}}}

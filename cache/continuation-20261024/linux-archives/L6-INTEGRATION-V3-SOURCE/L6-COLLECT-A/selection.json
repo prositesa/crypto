@@ -1,0 +1,22 @@
+{
+  "head": "74b613d9da0bf599b8462924914008a602a1db39",
+  "leg": "A",
+  "mode": "collectA",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L6-INTEGRATION-V3-SOURCE\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "L6-COLLECT-A",
+    "--",
+    "--collect-only",
+    "tests/unit/ctl/test_entry.py",
+    "tests/unit/ctl/test_key_model_wiring.py",
+    "tests/unit/ctl/test_market_entry.py"
+  ],
+  "collection_only": true,
+  "unchanged_official_gate": true
+}

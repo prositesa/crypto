@@ -1,0 +1,39 @@
+{
+ "label": "L6-COLLECT-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A passed 0 tests, fewer than 1: the suite did not run through"
+ ],
+ "started_utc": "2026-10-25T06:42:42.819793+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 120168,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 24.7,
+   "tail": "{\"files\": 1301, \"directories\": 136, \"skipped\": 0}",
+   "files": 1301,
+   "directories": 136,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 3.2,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {},
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

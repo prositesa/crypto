@@ -24,14 +24,27 @@ from trader_domain.exchange_models import (
     DECIMAL_MAX_EXPONENT,
     AlgoStatus,
     OrderStatus,
+    Side,
 )
-from trader_domain.exec_ids import OWN_CLIENT_ID_RE, Ownership
+from trader_domain.exec_ids import OWN_CLIENT_ID_RE, DispatchKey, DispatchPurpose, Ownership
+from trader_domain.guard_wire import GateOrigin
 from trader_domain.outcomes import OutcomeClass
+from trader_domain.risk_codes import RiskCode
+from trader_domain.risk_intent import IntentEffect as RiskIntentEffect
 from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_verdict import (
+    ApprovedOrderIntent,
+    ApprovedProtectionIntent,
+    RiskVerdict,
+    StopPlan,
+    VerdictDecision,
+)
 from trader_domain.user_events import AlgoEvent, OrderEvent
 from trader_domain.venue_models import (
     AckSemantics,
     AlgoRequest,
+    CancelRequest,
+    OrderRequest,
     VenueAlgo,
     VenueFill,
     VenueOrder,
@@ -1782,3 +1795,653 @@ def apply_algo_evidence(
     except (TypeError, AttributeError):
         raise ValueError("E2_INVALID_ALGO_EVIDENCE") from None
     raise ValueError("E2_INVALID_ALGO_EVIDENCE")
+
+
+# P5 E2 tables 5.4/5.5. These immutable models neither commit nor send.
+
+
+class IntentState(StrEnum):
+    RECEIVED = "RECEIVED"
+    REJECTED = "REJECTED"
+    APPROVED = "APPROVED"
+    DISPATCHED = "DISPATCHED"
+    COMPLETED = "COMPLETED"
+    FAILED = "FAILED"
+    EXPIRED = "EXPIRED"
+
+
+class IntentEffectKind(StrEnum):
+    RELEASE_RESERVATION = "RELEASE_RESERVATION"
+    DISPATCH_RECORDED = "DISPATCH_RECORDED"
+    VERIFY_PROTECTION = "VERIFY_PROTECTION"
+    KEEP_FROZEN_RESERVATION = "KEEP_FROZEN_RESERVATION"
+
+
+type IntentApproval = ApprovedOrderIntent | ApprovedProtectionIntent
+type PlannedRequest = OrderRequest | AlgoRequest | CancelRequest
+_INTENT_TERMINAL: Final = frozenset(
+    {IntentState.REJECTED, IntentState.COMPLETED, IntentState.FAILED, IntentState.EXPIRED}
+)
+
+
+def _intent_request(request: PlannedRequest) -> PlannedRequest:
+    if type(request) not in {OrderRequest, AlgoRequest, CancelRequest}:
+        raise ValueError("E2_INVALID_REQUEST")
+    return type(request).model_validate(request, strict=True)
+
+
+def _safety_request(request: PlannedRequest) -> bool:
+    if type(request) is CancelRequest:
+        return True
+    if type(request) is OrderRequest:
+        return request.reduce_only
+    return request.reduce_only or request.close_position
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class IntentRecord:
+    intent_id: str
+    scope: VenueScope
+    key: InstrumentKey
+    family: ContractFamily
+    origin: GateOrigin
+    created_utc_ns: int
+    ttl_ns: int
+    state: IntentState
+    verdict: RiskVerdict | None
+    approval: IntentApproval | None
+    dispatch_keys: tuple[DispatchKey, ...]
+    request: PlannedRequest | None
+    protected_quantity: Decimal
+
+    def __post_init__(self) -> None:
+        DispatchKey(self.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+        if (
+            type(self.scope) is not VenueScope
+            or type(self.key) is not InstrumentKey
+            or self.key.segment is not self.scope.segment
+            or type(self.family) is not ContractFamily
+            or not self.family.is_known
+            or type(self.origin) is not GateOrigin
+            or type(self.state) is not IntentState
+            or not _uint(self.created_utc_ns)
+            or not _uint(self.ttl_ns)
+            or self.ttl_ns == 0
+            or type(self.dispatch_keys) is not tuple
+            or not _decimal(self.protected_quantity)
+        ):
+            raise ValueError("E2_INVALID_INTENT")
+        if len(set(self.dispatch_keys)) != len(self.dispatch_keys):
+            raise ValueError("E2_DUPLICATE_DISPATCH_KEY")
+        for key in self.dispatch_keys:
+            if type(key) is not DispatchKey or key.intent_id != self.intent_id:
+                raise ValueError("E2_INTENT_IDENTITY_MISMATCH")
+        if self.verdict is not None:
+            verdict = RiskVerdict.model_validate(self.verdict, strict=True)
+            if (verdict.intent_id, verdict.book, verdict.venue) != (
+                self.intent_id, self.scope.book, self.scope.segment
+            ):
+                raise ValueError("E2_INTENT_IDENTITY_MISMATCH")
+            object.__setattr__(self, "verdict", verdict)
+        if self.approval is not None:
+            self.approval.verify()
+            if (
+                (self.approval.intent_id, self.approval.book, self.approval.key, self.approval.family)
+                != (self.intent_id, self.scope.book, self.key, self.family)
+                or self.verdict is None
+                or self.approval.verdict_hash != self.verdict.verdict_hash
+            ):
+                raise ValueError("E2_APPROVAL_BINDING_MISMATCH")
+        if self.request is not None:
+            request = _intent_request(self.request)
+            if (request.scope, request.key, request.dispatch_key.intent_id) != (
+                self.scope, self.key, self.intent_id
+            ):
+                raise ValueError("E2_INTENT_IDENTITY_MISMATCH")
+            object.__setattr__(self, "request", request)
+        if self.origin is GateOrigin.SYSTEM:
+            if self.request is None or not _safety_request(self.request):
+                raise ValueError("E2_SYSTEM_RISK_INCREASE")
+            if self.state is IntentState.RECEIVED:
+                raise ValueError("E2_SYSTEM_STARTS_APPROVED")
+        elif self.state in {IntentState.APPROVED, IntentState.DISPATCHED, IntentState.COMPLETED}:
+            if self.verdict is None or self.verdict.decision is VerdictDecision.REJECTED:
+                raise ValueError("E2_MISSING_RISK_VERDICT")
+            if self.verdict.effect is RiskIntentEffect.RISK_INCREASING and self.approval is None:
+                raise ValueError("E2_MISSING_APPROVAL")
+
+
+@dataclass(frozen=True, slots=True)
+class IntentDecisionEvidence:
+    observed_utc_ns: int
+    verdict: RiskVerdict
+    approval: IntentApproval | None
+
+
+@dataclass(frozen=True, slots=True)
+class IntentDispatchEvidence:
+    observed_utc_ns: int
+    verdict_observed_utc_ns: int
+    max_verdict_age_ns: int
+    recheck: RiskVerdict | None
+    request: PlannedRequest
+
+
+@dataclass(frozen=True, slots=True)
+class IntentTimeEvidence:
+    observed_utc_ns: int
+
+
+@dataclass(frozen=True, slots=True)
+class IntentOrderEvidence:
+    primary: OrderRecord
+    protection: "ProtectionEvidence | None"
+    required_stop: StopPlan
+
+
+type IntentEvidence = (
+    IntentDecisionEvidence | IntentDispatchEvidence | IntentTimeEvidence | IntentOrderEvidence
+)
+
+
+def _intent_expired(record: IntentRecord, now: int) -> bool:
+    _time(now)
+    return (
+        now < record.created_utc_ns
+        or now - record.created_utc_ns >= record.ttl_ns
+        or (record.approval is not None and now > record.approval.valid_until_utc_ns)
+    )
+
+
+def _intent_dispatch(
+    record: IntentRecord, evidence: IntentDispatchEvidence
+) -> tuple[IntentRecord, tuple[IntentEffectKind | RiskCode, ...]]:
+    if record.state is not IntentState.APPROVED:
+        if record.state is IntentState.DISPATCHED or record.state in _INTENT_TERMINAL:
+            return record, (RiskCode.DUPLICATE_INTENT,)
+        raise ValueError("E2_ILLEGAL_INTENT_TRANSITION")
+    if record.origin is not GateOrigin.SYSTEM and _intent_expired(record, evidence.observed_utc_ns):
+        return replace(record, state=IntentState.EXPIRED), (IntentEffectKind.RELEASE_RESERVATION,)
+    request = _intent_request(evidence.request)
+    if (request.scope, request.key, request.dispatch_key.intent_id) != (
+        record.scope, record.key, record.intent_id
+    ):
+        raise ValueError("E2_INTENT_IDENTITY_MISMATCH")
+    _time(evidence.observed_utc_ns)
+    _time(evidence.verdict_observed_utc_ns)
+    _time(evidence.max_verdict_age_ns)
+    if record.origin is GateOrigin.SYSTEM:
+        if request != record.request or not _safety_request(request):
+            raise ValueError("E2_SYSTEM_REQUEST_CHANGED")
+    else:
+        recheck = evidence.recheck
+        if type(recheck) is not RiskVerdict:
+            raise ValueError("E2_MISSING_RECHECK")
+        recheck = RiskVerdict.model_validate(recheck, strict=True)
+        stale = not (
+            evidence.verdict_observed_utc_ns <= evidence.observed_utc_ns
+            <= evidence.verdict_observed_utc_ns + evidence.max_verdict_age_ns
+        )
+        changed = (
+            record.verdict is None
+            or (recheck.intent_id, recheck.book, recheck.venue)
+            != (record.intent_id, record.scope.book, record.scope.segment)
+            or recheck.limit_set_hash != record.verdict.limit_set_hash
+            or recheck.inputs_hash != record.verdict.inputs_hash
+        )
+        if stale or changed or recheck.dry_run or recheck.decision is VerdictDecision.REJECTED:
+            return replace(record, state=IntentState.REJECTED), (
+                IntentEffectKind.RELEASE_RESERVATION,
+            )
+        approval = record.approval
+        if approval is not None:
+            approval.verify()
+            if type(approval) is ApprovedOrderIntent and (
+                type(request) is not OrderRequest
+                or request.side is not approval.side
+                or request.quantity > approval.quantity
+                or request.reduce_only
+            ):
+                raise ValueError("E2_PLAN_EXCEEDS_APPROVAL")
+    return replace(
+        record, state=IntentState.DISPATCHED, dispatch_keys=(request.dispatch_key,), request=request
+    ), (IntentEffectKind.DISPATCH_RECORDED,)
+
+
+def intent_step(
+    record: IntentRecord, evidence: IntentEvidence
+) -> tuple[IntentRecord, tuple[IntentEffectKind | RiskCode, ...]]:
+    """Pure table5.4; tx1 evidence is supplied by its future transactional owner."""
+    if type(record) is not IntentRecord:
+        raise ValueError("E2_INVALID_INTENT")
+    record = replace(record)
+    if type(evidence) is IntentDispatchEvidence:
+        return _intent_dispatch(record, evidence)
+    if type(evidence) is IntentTimeEvidence:
+        if record.state in {IntentState.RECEIVED, IntentState.APPROVED} and _intent_expired(
+            record, evidence.observed_utc_ns
+        ):
+            return replace(record, state=IntentState.EXPIRED), (
+                IntentEffectKind.RELEASE_RESERVATION,
+            )
+        return record, ()
+    if type(evidence) is IntentDecisionEvidence:
+        if record.state is not IntentState.RECEIVED:
+            return record, (RiskCode.DUPLICATE_INTENT,)
+        if _intent_expired(record, evidence.observed_utc_ns):
+            return replace(record, state=IntentState.EXPIRED), (
+                IntentEffectKind.RELEASE_RESERVATION,
+            )
+        verdict = RiskVerdict.model_validate(evidence.verdict, strict=True)
+        state = (
+            IntentState.REJECTED
+            if verdict.decision is VerdictDecision.REJECTED
+            else IntentState.APPROVED
+        )
+        if verdict.dry_run:
+            raise ValueError("E2_DRY_RUN_NOT_DISPATCHABLE")
+        updated = replace(record, state=state, verdict=verdict, approval=evidence.approval)
+        return updated, (
+            (IntentEffectKind.RELEASE_RESERVATION,) if state is IntentState.REJECTED else ()
+        )
+    if type(evidence) is IntentOrderEvidence:
+        return _intent_order(record, evidence)
+    raise ValueError("E2_INVALID_INTENT_EVIDENCE")
+
+
+class ProtectionReadState(StrEnum):
+    UNKNOWN = "UNKNOWN"
+    UNPROTECTED = "UNPROTECTED"
+    PROTECTED = "PROTECTED"
+    FLAT = "FLAT"
+
+
+@dataclass(frozen=True, slots=True)
+class ProtectionEvidence:
+    """Actual bound query observations; the result is derived, never caller-verified."""
+
+    position: ReadObservation[VenuePosition]
+    orders: ReadObservation[tuple[VenueOrder, ...]]
+    algos: ReadObservation[tuple[VenueAlgo, ...]]
+    ledger_quantity: Decimal
+    verification_started_mono_ns: int
+    observed_mono_ns: int
+
+
+def _protection_read[T](
+    read: ReadObservation[T], scope: VenueScope, key: InstrumentKey,
+    family: ContractFamily, client_id: str, minimum: int, now: int,
+) -> VenueResult[T]:
+    if type(read) is not ReadObservation or (
+        read.scope, read.key, read.family, read.client_id
+    ) != (scope, key, family, client_id):
+        raise ValueError("E2_PROTECTION_BINDING_MISMATCH")
+    _time(read.observed_mono_ns)
+    if not minimum <= read.observed_mono_ns <= now:
+        raise ValueError("E2_STALE_PROTECTION_READ")
+    return _result(read.result)
+
+
+def protection_read(
+    evidence: ProtectionEvidence, scope: VenueScope, key: InstrumentKey,
+    family: ContractFamily, client_id: str, stop: StopPlan, minimum: int,
+) -> tuple[ProtectionReadState, Decimal]:
+    """Pure query join. No native read failure becomes flat or missing protection."""
+    if type(evidence) is not ProtectionEvidence or type(stop) is not StopPlan:
+        raise ValueError("E2_INVALID_PROTECTION_EVIDENCE")
+    _time(evidence.observed_mono_ns)
+    _time(evidence.verification_started_mono_ns)
+    if evidence.verification_started_mono_ns > evidence.observed_mono_ns:
+        raise ValueError("E2_INVALID_VERIFICATION_TIME")
+    if not _decimal(abs(evidence.ledger_quantity)):
+        raise ValueError("E2_INVALID_LEDGER_QUANTITY")
+    position_result = _protection_read(
+        evidence.position, scope, key, family, client_id, minimum, evidence.observed_mono_ns
+    )
+    orders_result = _protection_read(
+        evidence.orders, scope, key, family, client_id, minimum, evidence.observed_mono_ns
+    )
+    algos_result = _protection_read(
+        evidence.algos, scope, key, family, client_id, minimum, evidence.observed_mono_ns
+    )
+    if any(
+        not result.outcome.data_trustworthy or result.snapshot is None
+        for result in (position_result, orders_result, algos_result)
+    ):
+        return ProtectionReadState.UNKNOWN, Decimal(0)
+    if type(orders_result.snapshot) is not tuple or type(algos_result.snapshot) is not tuple:
+        raise ValueError("E2_INVALID_PROTECTION_READ")
+    position = _position(position_result.snapshot)
+    if (position.scope, position.key, position.family) != (scope, key, family):
+        raise ValueError("E2_PROTECTION_BINDING_MISMATCH")
+    orders = tuple(VenueOrder.model_validate(row, strict=True) for row in orders_result.snapshot)
+    algos = tuple(VenueAlgo.model_validate(row, strict=True) for row in algos_result.snapshot)
+    for row in (*orders, *algos):
+        if (row.scope, row.key, row.family) != (scope, key, family):
+            raise ValueError("E2_PROTECTION_BINDING_MISMATCH")
+    own_orders = tuple(row for row in orders if row.ownership is Ownership.OWN)
+    own_algos = tuple(row for row in algos if row.ownership is Ownership.OWN)
+    if any(row.status is OrderStatus.UNKNOWN for row in own_orders) or any(
+        row.status is AlgoStatus.UNKNOWN for row in own_algos
+    ):
+        return ProtectionReadState.UNKNOWN, Decimal(0)
+    working = any(row.status not in {
+        OrderStatus.FILLED, OrderStatus.CANCELED, OrderStatus.EXPIRED, OrderStatus.REJECTED
+    } for row in own_orders) or any(row.status in {
+        AlgoStatus.NEW, AlgoStatus.TRIGGERING, AlgoStatus.TRIGGERED
+    } for row in own_algos)
+    quantity = abs(position.signed_quantity)
+    if quantity == 0:
+        if evidence.ledger_quantity == 0 and not working:
+            return ProtectionReadState.FLAT, Decimal(0)
+        return ProtectionReadState.UNKNOWN, Decimal(0)
+    if position.signed_quantity != evidence.ledger_quantity or position.mark_price is None:
+        return ProtectionReadState.UNKNOWN, Decimal(0)
+    long = position.signed_quantity > 0
+    side = Side.SELL if long else Side.BUY
+    cover = Decimal(0)
+    for row in own_algos:
+        trigger = row.trigger_price
+        if (
+            row.status is not AlgoStatus.NEW or row.algo_type.value != "STOP_MARKET"
+            or row.working_type.value != "MARK_PRICE" or row.side is not side
+            or trigger is None or trigger <= 0
+            or (long and not stop.trigger_price <= trigger < position.mark_price)
+            or (not long and not position.mark_price < trigger <= stop.trigger_price)
+        ):
+            continue
+        liquidation = position.liquidation_price
+        if liquidation is not None and liquidation > 0 and (
+            (long and trigger <= liquidation) or (not long and trigger >= liquidation)
+        ):
+            continue
+        if row.close_position is True and row.quantity is None and row.reduce_only is False:
+            return ProtectionReadState.PROTECTED, quantity
+        if row.reduce_only is True and row.close_position is False and row.quantity is not None:
+            with localcontext(_ARITHMETIC):
+                cover += row.quantity
+    return (
+        (ProtectionReadState.PROTECTED, cover)
+        if cover >= quantity else (ProtectionReadState.UNPROTECTED, cover)
+    )
+
+
+def _intent_order(
+    record: IntentRecord, evidence: IntentOrderEvidence
+) -> tuple[IntentRecord, tuple[IntentEffectKind | RiskCode, ...]]:
+    if record.state in _INTENT_TERMINAL:
+        return record, ()
+    if record.state is not IntentState.DISPATCHED or record.request is None:
+        raise ValueError("E2_ILLEGAL_INTENT_TRANSITION")
+    primary = replace(evidence.primary)
+    if (primary.scope, primary.key, primary.family, primary.client_id) != (
+        record.scope, record.key, record.family, getattr(record.request, "client_id", None)
+    ):
+        raise ValueError("E2_INTENT_IDENTITY_MISMATCH")
+    if primary.state is OrderState.UNKNOWN:
+        return record, (IntentEffectKind.KEEP_FROZEN_RESERVATION,)
+    if primary.cumulative_quantity == 0 and primary.state in {
+        OrderState.REJECTED, OrderState.ABSENT
+    }:
+        return replace(record, state=IntentState.FAILED), (IntentEffectKind.RELEASE_RESERVATION,)
+    protected = record.protected_quantity
+    if evidence.protection is not None:
+        stop = record.approval.stop if record.approval is not None else evidence.required_stop
+        status, covered = protection_read(
+            evidence.protection, record.scope, record.key, record.family,
+            primary.client_id, stop, 0,
+        )
+        if status is ProtectionReadState.PROTECTED and covered >= primary.cumulative_quantity:
+            protected = max(protected, primary.cumulative_quantity)
+    updated = replace(record, protected_quantity=protected)
+    if primary.state in TERMINAL and primary.last_source is EvidenceSource.QUERY and (
+        primary.cumulative_quantity == 0 or protected >= primary.cumulative_quantity
+    ):
+        return replace(updated, state=IntentState.COMPLETED), ()
+    return updated, (IntentEffectKind.VERIFY_PROTECTION,)
+
+
+class TradeState(StrEnum):
+    PENDING_ENTRY = "PENDING_ENTRY"
+    OPENING = "OPENING"
+    OPEN_PROTECTED = "OPEN_PROTECTED"
+    OPEN_UNPROTECTED = "OPEN_UNPROTECTED"
+    ADJUSTING = "ADJUSTING"
+    CLOSING = "CLOSING"
+    CLOSED = "CLOSED"
+    UNKNOWN = "UNKNOWN"
+
+
+class TradeAction(StrEnum):
+    ADJUST = "ADJUST"
+    CLOSE = "CLOSE"
+    EMERGENCY_CLOSE = "EMERGENCY_CLOSE"
+    UNCERTAIN = "UNCERTAIN"
+
+
+class TradeEffectKind(StrEnum):
+    PROTECT_FILL = "PROTECT_FILL"
+    VERIFY = "VERIFY"
+    PROTECTION_MISSING = "PROTECTION_MISSING"
+    EMERGENCY_CLOSE = "EMERGENCY_CLOSE"
+    TRADE_COMPLETED = "TRADE_COMPLETED"
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class TradeRecord:
+    trade_id: str
+    scope: VenueScope
+    key: InstrumentKey
+    family: ContractFamily
+    state: TradeState
+    entry_client_id: str
+    entry_side: Side
+    reference_price: Decimal
+    stop: StopPlan
+    filled_quantity: Decimal
+    fill_ids: tuple[tuple[str, str], ...]
+    first_fill_mono_ns: int | None
+    protection_deadline_mono_ns: int
+    protection_verified_mono_ns: int | None
+    last_reconcile_mono_ns: int | None
+    closing_client_id: str | None
+    entry_to_stop_window_ns: int | None
+    slippage_bps: Decimal | None
+    verification_latency_ns: int | None
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.trade_id) is not str or not self.trade_id.startswith("trd_")
+            or type(self.scope) is not VenueScope or type(self.key) is not InstrumentKey
+            or self.scope.segment is not self.key.segment
+            or type(self.family) is not ContractFamily or not self.family.is_known
+            or type(self.state) is not TradeState or type(self.entry_side) is not Side
+            or self.entry_side not in {Side.BUY, Side.SELL}
+            or not _decimal(self.reference_price) or self.reference_price == 0
+            or not _decimal(self.filled_quantity) or type(self.stop) is not StopPlan
+            or type(self.fill_ids) is not tuple or len(set(self.fill_ids)) != len(self.fill_ids)
+            or OWN_CLIENT_ID_RE.fullmatch(self.entry_client_id) is None
+        ):
+            raise ValueError("E2_INVALID_TRADE")
+        object.__setattr__(self, "stop", StopPlan.model_validate(self.stop, strict=True))
+        for value in (
+            self.first_fill_mono_ns, self.protection_deadline_mono_ns,
+            self.protection_verified_mono_ns, self.last_reconcile_mono_ns,
+            self.entry_to_stop_window_ns, self.verification_latency_ns,
+        ):
+            if value is not None:
+                _time(value)
+        if self.closing_client_id is not None and OWN_CLIENT_ID_RE.fullmatch(
+            self.closing_client_id
+        ) is None:
+            raise ValueError("E2_INVALID_TRADE")
+        if self.slippage_bps is not None and not _decimal(abs(self.slippage_bps)):
+            raise ValueError("E2_INVALID_TRADE")
+
+
+@dataclass(frozen=True, slots=True)
+class TradeFillEvidence:
+    fills: tuple[VenueFill, ...]
+    observed_mono_ns: int
+
+
+@dataclass(frozen=True, slots=True)
+class TradeReconcileEvidence:
+    protection: ProtectionEvidence
+    primary: OrderRecord | None
+    closing_order: VenueOrder | None
+
+
+@dataclass(frozen=True, slots=True)
+class TradeCommandEvidence:
+    action: TradeAction
+    request: OrderRequest | None
+    observed_mono_ns: int
+
+
+type TradeEvidence = TradeFillEvidence | TradeReconcileEvidence | TradeCommandEvidence | TimerEvidence
+
+
+def _trade_fills(
+    record: TradeRecord, evidence: TradeFillEvidence
+) -> tuple[TradeRecord, tuple[TradeEffectKind, ...]]:
+    if record.state is TradeState.CLOSED or type(evidence.fills) is not tuple:
+        raise ValueError("E2_ILLEGAL_TRADE_TRANSITION")
+    _time(evidence.observed_mono_ns)
+    seen = set(record.fill_ids)
+    quantity = Decimal(0)
+    cost = Decimal(0)
+    for raw in evidence.fills:
+        fill = VenueFill.model_validate(raw, strict=True)
+        if (fill.scope, fill.key, fill.client_id, fill.side, fill.ownership) != (
+            record.scope, record.key, record.entry_client_id, record.entry_side, Ownership.OWN
+        ):
+            raise ValueError("E2_TRADE_FILL_BINDING_MISMATCH")
+        identity = (fill.order_id, fill.trade_id)
+        if identity not in seen:
+            seen.add(identity)
+            with localcontext(_ARITHMETIC):
+                quantity += fill.quantity
+                cost += fill.quantity * fill.price
+    if quantity == 0:
+        return record, ()
+    first = record.first_fill_mono_ns
+    if first is None:
+        first = evidence.observed_mono_ns
+    with localcontext(_ARITHMETIC):
+        price = cost / quantity
+        slip = (price / record.reference_price - 1) * Decimal(10_000)
+        if record.entry_side is Side.SELL:
+            slip = -slip
+        total = record.filled_quantity + quantity
+    state = TradeState.OPENING if record.state is TradeState.PENDING_ENTRY else record.state
+    if state is TradeState.OPEN_PROTECTED:
+        state = TradeState.ADJUSTING
+    return replace(
+        record, state=state, filled_quantity=total, fill_ids=tuple(sorted(seen)),
+        first_fill_mono_ns=first, protection_verified_mono_ns=None, slippage_bps=slip,
+    ), (TradeEffectKind.PROTECT_FILL,)
+
+
+def _trade_reconcile(
+    record: TradeRecord, evidence: TradeReconcileEvidence
+) -> tuple[TradeRecord, tuple[TradeEffectKind, ...]]:
+    facts = evidence.protection
+    minimum = record.last_reconcile_mono_ns
+    status, _ = protection_read(
+        facts, record.scope, record.key, record.family, record.entry_client_id,
+        record.stop, 0 if minimum is None else minimum,
+    )
+    updated = replace(record, last_reconcile_mono_ns=facts.observed_mono_ns)
+    if status is ProtectionReadState.UNKNOWN:
+        return replace(updated, state=TradeState.UNKNOWN), (TradeEffectKind.VERIFY,)
+    if status is ProtectionReadState.FLAT:
+        primary = evidence.primary
+        empty_entry = (
+            record.state is TradeState.PENDING_ENTRY and primary is not None
+            and (primary.scope, primary.key, primary.family, primary.client_id) == (
+                record.scope, record.key, record.family, record.entry_client_id
+            ) and primary.state in TERMINAL and primary.cumulative_quantity == 0
+            and primary.last_source is EvidenceSource.QUERY
+        )
+        if record.state in {TradeState.CLOSING, TradeState.UNKNOWN} or empty_entry:
+            return replace(updated, state=TradeState.CLOSED), (TradeEffectKind.TRADE_COMPLETED,)
+        return replace(updated, state=TradeState.UNKNOWN), (TradeEffectKind.VERIFY,)
+    if status is ProtectionReadState.PROTECTED:
+        if record.state is TradeState.PENDING_ENTRY:
+            return updated, (TradeEffectKind.VERIFY,)
+        if record.state is TradeState.CLOSING:
+            close = evidence.closing_order
+            if close is None or (
+                close.scope, close.key, close.family, close.client_id, close.ownership
+            ) != (record.scope, record.key, record.family, record.closing_client_id, Ownership.OWN):
+                return updated, (TradeEffectKind.VERIFY,)
+            if close.status not in {OrderStatus.CANCELED, OrderStatus.EXPIRED}:
+                return updated, (TradeEffectKind.VERIFY,)
+        first = record.first_fill_mono_ns
+        window = None if first is None else facts.observed_mono_ns - first
+        if window is not None and window < 0:
+            raise ValueError("E2_STALE_PROTECTION_READ")
+        return replace(
+            updated, state=TradeState.OPEN_PROTECTED,
+            protection_verified_mono_ns=facts.observed_mono_ns,
+            entry_to_stop_window_ns=window,
+            verification_latency_ns=facts.observed_mono_ns - facts.verification_started_mono_ns,
+        ), ()
+    state = record.state
+    if state not in {TradeState.PENDING_ENTRY, TradeState.CLOSING}:
+        state = TradeState.OPEN_UNPROTECTED
+    effects = (TradeEffectKind.PROTECTION_MISSING,)
+    if facts.observed_mono_ns >= record.protection_deadline_mono_ns:
+        effects += (TradeEffectKind.EMERGENCY_CLOSE,)
+    return replace(updated, state=state, protection_verified_mono_ns=None), effects
+
+
+def trade_step(
+    record: TradeRecord, evidence: TradeEvidence
+) -> tuple[TradeRecord, tuple[TradeEffectKind, ...]]:
+    """GL2.11/EX-TT transitions; only a verified join discharges protection alarms."""
+    if type(record) is not TradeRecord:
+        raise ValueError("E2_INVALID_TRADE")
+    record = replace(record)
+    if record.state is TradeState.CLOSED:
+        return record, ()
+    if type(evidence) is TradeFillEvidence:
+        return _trade_fills(record, evidence)
+    if type(evidence) is TradeReconcileEvidence:
+        return _trade_reconcile(record, evidence)
+    if type(evidence) is TimerEvidence:
+        _time(evidence.observed_mono_ns)
+        if record.state in {TradeState.OPENING, TradeState.ADJUSTING,
+                            TradeState.OPEN_UNPROTECTED, TradeState.UNKNOWN} and (
+            evidence.observed_mono_ns >= record.protection_deadline_mono_ns
+            and record.protection_verified_mono_ns is None
+        ):
+            state = record.state if record.state is TradeState.UNKNOWN else TradeState.OPEN_UNPROTECTED
+            return replace(record, state=state), (
+                TradeEffectKind.PROTECTION_MISSING, TradeEffectKind.EMERGENCY_CLOSE
+            )
+        return record, ()
+    if type(evidence) is TradeCommandEvidence:
+        _time(evidence.observed_mono_ns)
+        if evidence.action is TradeAction.UNCERTAIN:
+            if evidence.request is not None:
+                raise ValueError("E2_INVALID_TRADE_COMMAND")
+            return replace(record, state=TradeState.UNKNOWN), (TradeEffectKind.VERIFY,)
+        request = evidence.request
+        if type(request) is not OrderRequest or (request.scope, request.key) != (
+            record.scope, record.key
+        ):
+            raise ValueError("E2_TRADE_COMMAND_BINDING_MISMATCH")
+        if evidence.action is TradeAction.ADJUST and record.state is TradeState.OPEN_PROTECTED:
+            return replace(record, state=TradeState.ADJUSTING), ()
+        if evidence.action in {TradeAction.CLOSE, TradeAction.EMERGENCY_CLOSE} and (
+            record.state is TradeState.OPEN_PROTECTED
+            or (record.state is TradeState.OPEN_UNPROTECTED
+                and evidence.action is TradeAction.EMERGENCY_CLOSE)
+        ):
+            if not request.reduce_only:
+                raise ValueError("E2_CLOSE_REQUIRES_REDUCE_ONLY")
+            return replace(record, state=TradeState.CLOSING, closing_client_id=request.client_id), ()
+        raise ValueError("E2_ILLEGAL_TRADE_TRANSITION")
+    raise ValueError("E2_INVALID_TRADE_EVIDENCE")

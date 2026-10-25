@@ -111,8 +111,8 @@ kind='CALL_DID_NOT_RAISE',case='Fourth decorator parameter venue_id=VenueId.KRAK
 baseline='All individual types are valid native enums; only account/listing relation is deliberately wrong.',
 cause='After-validator admits a typed scope attached to another venue account.'),
 dict(id='E1-CF-03-STRICT-DECIMAL-QUANTITY',legacy=None,path=paths[2],scope='OrderRequest',
-old='    quantity: Positive\n',
-new='    quantity: Annotated[Decimal, Field(strict=False, gt=0, allow_inf_nan=False)]\n',
+old='    quantity: Positive\n    price: Positive | None\n',
+new='    quantity: Annotated[Decimal, Field(strict=False, gt=0, allow_inf_nan=False)]\n    price: Positive | None\n',
 refs=['decimal','no_float','money'],test='tests/unit/execution/test_venue_models.py',
 fn='test_order_money_never_coerces_a_number_or_accepts_nonfinite_quantity',
 oracle='Existing negative gives literal float0.125/text0.125 to complete native order() and requires ValidationError.',
@@ -179,3 +179,120 @@ for rel in ['docs/spec/master-prompt.md','docs/spec/readme-answers.md','docs/spe
  hits=[{'line':i,'text':line} for i,line in enumerate(b.decode('utf8').splitlines(),1) if pattern.search(line)]
  assert not hits
  primary.append({'path':rel,'sha256':sha(b),'opaque_ID_occurrences':hits})
+authority={'schema':'e1-verification-erratum-authority-v1',
+ 'status':'CONDITIONALLY_LEGITIMATE_REVIEWABLE_VERIFICATION_PLAN_ERRATUM_NOT_ADOPTED',
+ 'primary_literal_label_audit':primary,
+ 'hierarchy':[ref('docs/spec/RULES-PRECEDENCE.md',3,'is the SOLE product specification.'),N['phase'],N['method']],
+ 'AI_plan_origin':[ref(P,2,'Planner, 2026-10-15'),ref(P,4,'Sources merged: the five investigator reports'),
+                   ref(P,1077,'Mutations: M5-13 (WRITE phase classed NOT_SENT), M5-14, M5-15, M5-21, M5-87')],
+ 'assessment':'Opaque IDs are planner/test-strategy labels, absent from primary user/master/rules. Product laws, mutation causality and phase gates remain binding. ROOT plus independent requirement/oracle review may adopt an explicit verification-only erratum within authorized implementation/validation work, retaining known4, at least8 and all product/gate requirements. This is not historical recovery, equivalence, waiver or adoption.',
+ 'adoption_conditions':['ROOT explicitly adopts exact amendment/catalogue and records source/evidence/status.',
+ 'Independent reviewer assesses product coverage, all known4, distinct meaningful faults and actual existing oracle flow.',
+ 'Before native release freeze committed archive and bind producer/test/AST/runtime/image/gate/locks/profile/inventory.',
+ 'Each trial needs baseline GREEN, exact complete fault, designated call AssertionError or exact pytest.fail.Exception/DID NOT RAISE, exact restore and fresh GREEN recheck.',
+ 'Syntax/import/collection/setup/type/timeout/unexpected-runtime/INFRA outcomes get zero kill credit; survivors/errors stay open.',
+ 'Original four labels remain UNKNOWN with immutable receipts; no aliases, equivalence, recovery or killed claims.',
+ 'E1 final source gate follows actual accepted E0. Other H5/fullP5/fullP6/router/LIVE requirements unchanged.'],
+ 'new_user_product_permission_required_for_this_verification_only_proposal':False,
+ 'qualification':'If review finds any changed product requirement, weakened gate or coverage shortfall, this proposal supplies no waiver: obtain concrete normative clarification. This author asks no user permission question.',
+ 'history_search_repeated':False,
+ 'history_receipt':{'path':str(R/'.cache/continuation-20261024/phase5-continuation/E1-remaining-obligations/history-recovery/report.json'),
+ 'sha256':'75efd810ab423344aac0d619024a7a915df6e1b74d2678cf2e6935d3630b3fe9'},
+ 'prior_current_lookup':'b3ba2443 unchanged/not repeated',
+ 'plan_pin_correction':{'P5_PLAN':sha(pb),'separate_linux_PLAN':'e6e503bad214e0a9ef69984a7ab83d5e0b631719f5b97d20308ca73fd033ddd1'}}
+ap=emit('authority-assessment.json',authority)
+amendment="""
+E1 VERIFICATION-PLAN CLARIFICATION (proposed 2026-10-25; NOT ADOPTED until ROOT
+records its disposition and the independent requirement/oracle review).
+
+The preceding original line stays verbatim as historical provenance. M5-14,
+M5-15, M5-21 and M5-87 remain UNRECOVERED/UNKNOWN after retained-plan and bounded
+original-path/workflow history recovery. NEW rows below are not their recovered
+definitions, aliases, equivalents or prior kills. Receipts b3ba2443/75efd810 stay.
+
+For this E1 source-fault campaign retain the four defined original faults and require
+at least eight DISTINCT complete producer faults:
+"""
+amendment+='\n| Required fault ID | Contract violation | Existing designated rejecting oracle |\n|---|---|---|\n'
+for s in specs:
+ label=('NEW ' if s['legacy'] is None else '')+s['id']
+ amendment+='| '+label+' | '+s['cause'].replace('|','/')+' | '+s['test']+'::'+s['fn']+' |\n'
+amendment+="""
+
+Exact scopes, before/after fragments, source/candidate/test/function hashes and
+normative references are in the adopted catalogue, initially proposed at
+.cache/continuation-20261024/phase5-continuation/E1-remaining-obligations/contract-based-clarification/catalogue-proposed8.json.
+After explicit adoption the four NEW IDs replace the four undocumented E1 verification
+slots only; historical traceability loss remains. For the E1 part of H5 cite these NEW
+adopted IDs/results explicitly, never unknown old IDs as recovered/equivalent/killed.
+Other H5 requirements/rows are unchanged. This clarification alone completes neither
+H5, E1, Phase5 nor any runtime integration.
+
+Each fault needs valid GREEN baseline, complete actual source mutation, named call
+AssertionError or exact pytest.fail.Exception/DID NOT RAISE from the existing oracle,
+byte/full-inventory restoration and fresh GREEN restored recheck with identical actual
+runtime/profile/collection settings. Syntax, import, collection, setup, type-check,
+timeout, unexpected runtime and infrastructure errors get ZERO kill credit. No arbitrary
+semantic-exception whitelist, custom Hypothesis settings, replacement generated goldens,
+budget/clock/risk-limit/oracle/grant changes or whole gate per fault. Keep actual errors
+and survivors, without retrying unfavorable results away.
+
+Count is not reduced: four defined original faults plus four explicit NEW contract
+faults, at least eight distinct complete payloads with actual native causality.
+All C-01/5.6/E1/AMEND4/5 product requirements, unchanged read-classifier tests, official
+E1 source gate after accepted E0 and later phase gates stay binding. Retained cross-book
+100-valid property, old OP4x2 actual10k, IDs94, writes426, models148, UserEvent133,
+scope56/scanner1 and VenueEvents2 retain exact source/setting qualifications; no new
+execution/pass/kill credit is created by this proposal.
+"""
+needle='Mutations: M5-13 (WRITE phase classed NOT_SENT), M5-14, M5-15, M5-21, M5-87, M5-88 (NOT_SENT inserted mid-enum), M5-89 (classify_read_outcome reused for writes), and a random cid.\n'
+assert pt.count(needle)==1
+proposed=pt.replace(needle,needle+amendment,1)
+assert proposed.replace(amendment,'',1)==pt
+patch=''.join(difflib.unified_diff(pt.splitlines(True),proposed.splitlines(True),fromfile='a/.cache/p5-design/PLAN.md',tofile='b/.cache/p5-design/PLAN.md'))
+emit('PLAN-amendment-text.md',amendment)
+pp=emit('PLAN-amendment-proposed.diff',patch)
+pproof=emit('PLAN-amendment-proof.json',{'original_path':str(R/P),'original_sha256':sha(pb),
+ 'proposed_whole_plan_sha256':sha(proposed.encode('utf8')),'single_insertion_after_line':1077,
+ 'original_mutation_line_verbatim_retained':True,'remove_inserted_block_restores_all_bytes':True,
+ 'actual_plan_written':False,'adopted':False})
+selectors=[r['existing_oracle']['selector'] for r in rows]
+assert len(set(selectors))==8
+runner={'schema':'e1-proposed8-native-plan-v1','status':'PROPOSAL_ONLY_NO_NATIVE_RELEASE','source_head':H,
+ 'producer_pins':{p:sha(b) for p,b in sources.items()},'oracle_file_pins':testpins,
+ 'row_order':[r['id'] for r in rows],'selectors':selectors,
+ 'driver':'Existing qualified strict single-target h4-execution/harness-v2-scratch-only/{host.py,common.py,inner.py,fresh_pytest.py}; preserve strict actual assertion/explicit pytest.fail.Exception classification. Existing h4 enum is legacy transport only; task E1, no Phase4 reapplication/new H4 credit.',
+ 'preconditions':['ROOT+independent adoption of exact proposal','Actual accepted E0 dependency','ROOT immutable archive/runtime/image/gate/locks/profile/full-inventory pins'],
+ 'per_row':['Fresh same-settings baseline collects intended actual IDs and passes with zero errors/skips.',
+ 'Apply one exact scoped replacement; pin whole candidate and actual imported producer origin/hash.',
+ 'Run same named function; review genuine designated call AssertionError/DID NOT RAISE.',
+ 'Restore exact bytes/full private inventory and fresh original recheck; retain raw logs/XML/requests/collection/profile/PIDs/import proofs.'],
+ 'scope':'Eight new E1 fault trials only; no prior whole cohort replay and no whole official gate per fault.',
+ 'profile_policy':'Use unchanged official/qualified driver settings, same profile across phases and unchanged strategies/examples. No custom settings; old100-valid property is not relabeled fresh10k.',
+ 'retained':['100-valid property1d211602','OP4x2 actual10k','IDs94','writes426','models148','UserEvent133','scope56','scanner1','VenueEvents2'],
+ 'native_executions':0,'kill_credit':0,'phase_acceptance':False}
+rp=emit('native-runner-plan-proposed.json',runner)
+sp=emit('static-source-mapping-proof.json',{'head':H,'producer_pins':{p:sha(b) for p,b in sources.items()},
+ 'oracle_file_pins':testpins,'rows':static,'distinct_complete_payloads':8,'product_imports':0,
+ 'runtime_tests':0,'native_mutant_trials':0,'classify_read_outcome_body_changed_by_any_payload':False,
+ 'actual_producer_test_plan_edits':0})
+report={'schema':'e1-contract-clarification-report-v1','status':'FROZEN_CACHE_PROPOSAL_PENDING_ROOT_INDEPENDENT_DISPOSITION',
+ 'head':H,'authority':ap,'catalogue':cp,'amendment_patch':pp,'amendment_proof':pproof,
+ 'runner_proposal':rp,'static_proof':sp,'unknown_historical_ids':['M5-14','M5-15','M5-21','M5-87'],
+ 'known_original_faults_retained':4,'new_clear_contract_faults':4,'distinct_payloads':8,
+ 'native_executions':0,'kill_credit':0,'product_plan_test_edits':0,'history_search_repeated':False,
+ 'summary':'A reviewed verification-only erratum can replace opaque AI test labels while preserving every product law, known4, count>=8, causality and gates. It neither recovers meanings nor asserts equivalence. Explicit ROOT+independent adoption is still pending.',
+ 'next':'ROOT+independent assess/adopt exact proposal or identify concrete gaps. Only after release/E0 acceptance freeze source, execute eight genuine focused causal trials/restored checks and required final E1 gate/review.'}
+rep=emit('report.json',report)
+ready={'schema':'e1-contract-clarification-ready-v1','status':report['status'],
+ 'claim_sha256':'797f4df5708b6aa2f85fd14bf67179288c3eb77a4dda2c295abf41f3820b3cca',
+ 'source_head':H,'report':rep,'catalogue':cp,'authority':ap,'amendment_patch':pp,'static_proof':sp,
+ 'native_proposal':rp,'files':{},'native_executions':0,'actual_plan_written':False}
+for p in sorted(O.rglob('*')):
+ if p.is_file():ready['files'][p.relative_to(O).as_posix()]={'sha256':sha(p.read_bytes()),'bytes':p.stat().st_size}
+assert (R/P).read_bytes()==pb
+for p,b in sources.items():assert (W/p).read_bytes()==b
+assert subprocess.check_output(['git','-c','core.fsmonitor=false','rev-parse','HEAD'],cwd=W,text=True).strip()==H
+r=emit('source-ready.json',ready)
+print('READY',json.dumps(r));print('CATALOGUE',json.dumps(cp));print('REPORT',json.dumps(rep))
+for x in rows:print(x['id'],x['source']['scope'],x['source']['anchor_line'],x['source']['candidate_mutant_sha256'])

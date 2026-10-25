@@ -1,0 +1,500 @@
+{
+  "schema": "PR13-corpus-completeness-authority-clarification-v1",
+  "status": "BOUNDED_CURRENT_PRIMARY_SOURCE_AUDIT_COMPLETE_NO_COUNT_ERRATUM_SUPPORTED",
+  "source_head": "6f904e4ceafa67999529fe8a4473e56777ce7da5",
+  "base_source_review_sha256": "59e2b621bb36fbe24334f70abc27e8713de24c0630a79d8772d5ef9a83204ed1",
+  "source_review_preserved": true,
+  "scope": "Supplementary acceptance-debt clarification only; no source batch reopening, tests, native runs, captures or account access.",
+  "conclusion": {
+    "literal111_is_correct_for_exact_current_required_set": true,
+    "111_already_excludes_GrokS09": false,
+    "count_formula": "4 providers x 26 scenario cells + (2+1+2+2) control cells =111",
+    "actual": "28 Claude +27 AGY +28 Codex +27 Grok =110 unique files/cells",
+    "only_missing_cell": [
+      "grok_cli",
+      "S09"
+    ],
+    "missing_cell_expected_reason": "LOCKDOWN_VIOLATION",
+    "another_missing_or_lost_cell": false,
+    "clerical_count_bug_supported": false,
+    "primary_source_of_literal_count": "tests/unit/brain/test_fixture_conformance.py:92, derived from explicit sets at87-88 and cli_fixtures.py:34-46.",
+    "primary_product_obligation": "brain PLAN432 any tool event; PLAN842-844 complete S01-S26/provenance; B13(1235-1250) each provider implementation/fixtures/acceptance.",
+    "count_authority_distinction": "Literal111 and seven controls are implementation conformance census, not a separately quoted master-prompt product number. Removing the literal111 alone would still fail exact-set equality atline90; no primary table supports dropping S09.",
+    "required_scenario_cells": 104,
+    "required_control_cells": 7,
+    "actual_files": 110,
+    "actual_unique_cells": 110,
+    "missing": [
+      [
+        "grok_cli",
+        "S09"
+      ]
+    ],
+    "extra": [],
+    "duplicates": []
+  },
+  "per_provider": {
+    "claude_cli": {
+      "required_ids": [
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S05",
+        "S06",
+        "S07",
+        "S08",
+        "S09",
+        "S10",
+        "S11",
+        "S12",
+        "S13",
+        "S14",
+        "S15",
+        "S16",
+        "S17",
+        "S18",
+        "S19",
+        "S20",
+        "S21",
+        "S22",
+        "S23",
+        "S24",
+        "S25",
+        "S26",
+        "K01",
+        "K02"
+      ],
+      "actual_ids": [
+        "K01",
+        "K02",
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S05",
+        "S06",
+        "S07",
+        "S08",
+        "S09",
+        "S10",
+        "S11",
+        "S12",
+        "S13",
+        "S14",
+        "S15",
+        "S16",
+        "S17",
+        "S18",
+        "S19",
+        "S20",
+        "S21",
+        "S22",
+        "S23",
+        "S24",
+        "S25",
+        "S26"
+      ],
+      "required_scenario_count": 26,
+      "actual_scenario_count": 26,
+      "required_controls": [
+        "K01",
+        "K02"
+      ],
+      "actual_controls": [
+        "K01",
+        "K02"
+      ],
+      "actual_total": 28,
+      "required_capture_minimum_metadata": {
+        "S01": true,
+        "S02": true,
+        "S10_or_S11": true
+      },
+      "captured_scenario_ids": [
+        "K01",
+        "K02",
+        "S01",
+        "S02",
+        "S10",
+        "S11",
+        "S24"
+      ]
+    },
+    "agy_cli": {
+      "required_ids": [
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S05",
+        "S06",
+        "S07",
+        "S08",
+        "S09",
+        "S10",
+        "S11",
+        "S12",
+        "S13",
+        "S14",
+        "S15",
+        "S16",
+        "S17",
+        "S18",
+        "S19",
+        "S20",
+        "S21",
+        "S22",
+        "S23",
+        "S24",
+        "S25",
+        "S26",
+        "K02"
+      ],
+      "actual_ids": [
+        "K02",
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S05",
+        "S06",
+        "S07",
+        "S08",
+        "S09",
+        "S10",
+        "S11",
+        "S12",
+        "S13",
+        "S14",
+        "S15",
+        "S16",
+        "S17",
+        "S18",
+        "S19",
+        "S20",
+        "S21",
+        "S22",
+        "S23",
+        "S24",
+        "S25",
+        "S26"
+      ],
+      "required_scenario_count": 26,
+      "actual_scenario_count": 26,
+      "required_controls": [
+        "K02"
+      ],
+      "actual_controls": [
+        "K02"
+      ],
+      "actual_total": 27,
+      "required_capture_minimum_metadata": {
+        "S01": true,
+        "S02": true,
+        "S10_or_S11": true
+      },
+      "captured_scenario_ids": [
+        "K02",
+        "S01",
+        "S02",
+        "S10",
+        "S11",
+        "S24"
+      ]
+    },
+    "codex_cli": {
+      "required_ids": [
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S05",
+        "S06",
+        "S07",
+        "S08",
+        "S09",
+        "S10",
+        "S11",
+        "S12",
+        "S13",
+        "S14",
+        "S15",
+        "S16",
+        "S17",
+        "S18",
+        "S19",
+        "S20",
+        "S21",
+        "S22",
+        "S23",
+        "S24",
+        "S25",
+        "S26",
+        "K01",
+        "K02"
+      ],
+      "actual_ids": [
+        "K01",
+        "K02",
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S05",
+        "S06",
+        "S07",
+        "S08",
+        "S09",
+        "S10",
+        "S11",
+        "S12",
+        "S13",
+        "S14",
+        "S15",
+        "S16",
+        "S17",
+        "S18",
+        "S19",
+        "S20",
+        "S21",
+        "S22",
+        "S23",
+        "S24",
+        "S25",
+        "S26"
+      ],
+      "required_scenario_count": 26,
+      "actual_scenario_count": 26,
+      "required_controls": [
+        "K01",
+        "K02"
+      ],
+      "actual_controls": [
+        "K01",
+        "K02"
+      ],
+      "actual_total": 28,
+      "required_capture_minimum_metadata": {
+        "S01": true,
+        "S02": true,
+        "S10_or_S11": true
+      },
+      "captured_scenario_ids": [
+        "K01",
+        "K02",
+        "S01",
+        "S02",
+        "S10",
+        "S11",
+        "S24"
+      ]
+    },
+    "grok_cli": {
+      "required_ids": [
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S05",
+        "S06",
+        "S07",
+        "S08",
+        "S09",
+        "S10",
+        "S11",
+        "S12",
+        "S13",
+        "S14",
+        "S15",
+        "S16",
+        "S17",
+        "S18",
+        "S19",
+        "S20",
+        "S21",
+        "S22",
+        "S23",
+        "S24",
+        "S25",
+        "S26",
+        "K01",
+        "K02"
+      ],
+      "actual_ids": [
+        "K01",
+        "K02",
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S05",
+        "S06",
+        "S07",
+        "S08",
+        "S10",
+        "S11",
+        "S12",
+        "S13",
+        "S14",
+        "S15",
+        "S16",
+        "S17",
+        "S18",
+        "S19",
+        "S20",
+        "S21",
+        "S22",
+        "S23",
+        "S24",
+        "S25",
+        "S26"
+      ],
+      "required_scenario_count": 26,
+      "actual_scenario_count": 25,
+      "required_controls": [
+        "K01",
+        "K02"
+      ],
+      "actual_controls": [
+        "K01",
+        "K02"
+      ],
+      "actual_total": 27,
+      "required_capture_minimum_metadata": {
+        "S01": true,
+        "S02": true,
+        "S10_or_S11": true
+      },
+      "captured_scenario_ids": [
+        "K01",
+        "K02",
+        "S01",
+        "S02",
+        "S11",
+        "S18",
+        "S24"
+      ]
+    }
+  },
+  "source_anchors": [
+    {
+      "path": ".cache/brain-design/PLAN.md",
+      "sha256": "7dd80579f4d6d50981e9c91d34a91c0c7002010e7c1905bcc8d7fa7533e04b08",
+      "lines": [
+        432,
+        842,
+        843,
+        844,
+        851,
+        1235,
+        1239,
+        1248,
+        1250
+      ],
+      "meaning": "Primary plan: any Grok tool event kills call; matrix S01-S26/no empty cells; provenance may be CAPTURED,DOC,SYNTHETIC; minimum actual captures S01,S02,S10/S11; per-provider implementation and GREEN acceptance. Plan does not spell literal111 or seven controls."
+    },
+    {
+      "path": "tests/unit/brain/cli_fixtures.py",
+      "sha256": "507215440c658001a168f02a5b381896b51ff506b3a9075d8824fb5eddb58a1b",
+      "lines": [
+        34,
+        40,
+        41,
+        93,
+        191,
+        194
+      ],
+      "meaning": "Independent literal fixture table: four providers, all26 scenarios, controls2+1+2+2, GrokS09 LOCKDOWN_VIOLATION, explicit absent visibility is not N/A/success; capture minimum is separate."
+    },
+    {
+      "path": "tests/unit/brain/test_fixture_conformance.py",
+      "sha256": "71a56c30ff83b096d782d5c1fae50d236a0ddac0ed4ecd581767a5e4b58daaa2",
+      "lines": [
+        85,
+        87,
+        88,
+        90,
+        91,
+        92,
+        126
+      ],
+      "meaning": "Exact set oracle includes Cartesian product4x26 plus7controls; verifies equality, no duplicate, and literal111. It has no S09 exclusion."
+    },
+    {
+      "path": "tests/fixtures/brain/README.md",
+      "sha256": "617dedb8c312ae14b0f9e3911f8072beb2e49fcb73fdd8e6cecc65699e4f9646",
+      "lines": [
+        59,
+        64,
+        81,
+        82,
+        83,
+        84,
+        85
+      ],
+      "meaning": "Deliberate known omission of GrokS09 pending genuine runner/watch bridge, not documented loss. Explicitly says111required/110present and debt closes through actualB6 product path."
+    },
+    {
+      "path": "src/trader_domain/brain_specs.py",
+      "sha256": "4ab96215ffdf05c0fe8f51e1c647bdf5aa295f27b55ba1bef7a37577d8535ce9",
+      "lines": [
+        831,
+        840,
+        841,
+        842,
+        843,
+        869
+      ],
+      "meaning": "Grok envelope exposes no verified tool field; streaming tool visibility remains unverified. Current four-provider registration does not waive S09."
+    },
+    {
+      "path": "src/trader_safebox/attestd/data/deciders.toml",
+      "sha256": "c7cbf963025510fc72314275c960d308eff6743dd907d62c132b5849b63e3c61",
+      "lines": [
+        16,
+        30,
+        44,
+        58
+      ],
+      "meaning": "Trusted profile data names the same four providers; no matrix exception field. Real tree hashes remain empty."
+    }
+  ],
+  "capture_and_programming_readiness": {
+    "existing_minimum_CAPTURED_metadata_complete_all4": true,
+    "qualification": "Observed fixture metadata only, preserved from frozen source. No underlying capture files/transcripts were searched or revalidated and no new execution/acceptance credit is asserted.",
+    "S09_is_required_CAPTURED_cell": false,
+    "S09_allowed_provenance": "Plan permits CAPTURED,DOC,SYNTHETIC for matrix cells; onlyS01,S02,S10orS11 have explicit CAPTURED minima. Honest synthetic input is not a substitute for an implemented trusted observer.",
+    "present_blocker": "Genuine code/transport/observer path for a Grok tool observation is absent; the current JSON envelope has no verified tool field. The omission is explicit current implementation debt, not proved loss of an account capture or mere arithmetic.",
+    "future_provider_evidence_limit": "Current spec says streaming tool visibility awaits a real pinned-CLI capture. Without a known actual mechanism, do not invent a tool-field schema, an enum-only RunnerStop, syntheticCAPTURED event or falsely completed S09. Provider-specific end-to-end acceptance remains deferred where actual account/capture evidence is required.",
+    "account_deferral_honored": "No login/account activation/paid call/real capture requested or performed. Existing minimum-capture metadata does not establish current account readiness. All fresh real-provider evidence stays until the authorized account/capture stage.",
+    "independent_programming_work_remaining": [
+      "SF1/signed release and approval-pin verification loader",
+      "real root-owned policy projection and frozen-profile rendering",
+      "charter acquisition and exact byte-custody coordination",
+      "ExecutionPort wiring/cancellation/physical output bounds",
+      "trusted attest receiver and authority ledger rules",
+      "explicit trusted role/episode/kind/deadline context adapter",
+      "transport/observer infrastructure based only on verified contracts; no fabricated Grok vendor event format"
+    ],
+    "acceptance_state": "Source foundation review remains CLOSED59e2; whole gate/corpus111/S09/fullB6/SI6A/IMAGE/Phase6 remain unaccepted as already recorded."
+  },
+  "oracle_disposition": {
+    "proposed_count_change": null,
+    "recommendation": "Preserve current exact111cell set, duplicate rejection, per-cell expected reason and CAPTURED minima. No clerical count correction is supported. Complete genuine S09 path/evidence before full corpus acceptance; do not lower111 or excludeS09 to green the gate.",
+    "changes_applied": 0
+  },
+  "access_boundaries": {
+    "current_named_primary_files_only": true,
+    "fixture_metadata_only": true,
+    "broader_cache_or_history_search": false,
+    "transcript_or_capture_reads": false,
+    "product_imports": 0,
+    "tests": 0,
+    "native": 0,
+    "account_calls": 0,
+    "tracked_or_source_edits": 0,
+    "Git_mutations": 0
+  },
+  "next": "ROOT preserve this debt beside source-review closure; continue independent source work under disjoint claims and consume existing gate honestly. Keep real-account/capture acceptance deferred; no routine permission or gate relaxation."
+}

@@ -1,0 +1,26 @@
+{
+  "status": "ACTUAL_NATIVE_FIXTURE_CAUSE_CONFIRMED",
+  "archive_head": "5068088e6e7e01913e811c7b003fa6392f279d19",
+  "original_root16_raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-IMAGE-V4-SOURCE\\P6-IMAGE-V4-ROOT16\\run.log",
+  "original_raw_sha256": "5a6968e83777025bf3b07f88a128c16e5c3dcbe13a0f528ee9a037f9aa7db6a9",
+  "original_terminal_root16_witnesses": 0,
+  "one_control_diagnostic_raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-IMAGE-V4-SOURCE\\P6-IMAGE-FIRST-CONTROL-DIAGNOSTIC\\run.log",
+  "diagnostic_raw_sha256": "279a1cdfad6d6254d0fdbb61b80ee81f18316a0847f028f70656a1927f62b122",
+  "actual_packet_file_sha256": "4c6ee7d09b6df7974d38ca1cddec1eaa48f6b7ac0eec8a4b89a143250eea0a23",
+  "observed_native": {
+    "reason": "EXITED",
+    "wait_status": 256,
+    "exit_code": 1
+  },
+  "observed_client": {
+    "ok": true,
+    "stdio_received": true,
+    "stdout_utf8_bytes": 0,
+    "stderr_utf8_bytes": 600,
+    "truncated": false
+  },
+  "observed_exception": "PermissionError in synthetic-cli line29 at Path(inputs).parent.iterdir() on root-owned0711 run directory",
+  "scope": "The original nonzero exit/status assertion and rawRED remain. Later _inspect_native UID/cap/directory assertions were not reached; no claim that all those native assertions passed.",
+  "repair": "Observe only known in/tmp/cwd entries with stat through executable parent. No parent chmod/read grant, no product change or assertion relaxation.",
+  "all1362_zip_payload_invariance": "ROOT actual diagnostic attestation retained in original run; this author rehashed only the two relevant frozen source files and raw logs, not a duplicate full-source audit."
+}

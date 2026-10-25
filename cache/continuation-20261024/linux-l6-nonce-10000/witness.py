@@ -50,16 +50,36 @@ _PRIVATE_MODE: Final = 0o700
 _FILE_MODE: Final = 0o600
 _B64URL: Final = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_")
 _SOURCE_PINS: Final[dict[str, str]] = {
-    "src/trader/admin/vault/__init__.py": "ecb368dd86d080368900614795be01f0af65599dd4e3e184e28ce5bbda6e5ea9",
-    "src/trader/admin/vault/errors.py": "86d558afded7f668ec0f49d782692fe92404e755a27187b89aae5d03a96a09fa",
-    "src/trader/admin/vault/fileformat.py": "48eda4f4afbaaaaf020c23d116e4dfc1d52984cbdcf2196dabaca0a001487da7",
-    "src/trader/admin/vault/filevault.py": "3886a60386080440b1b811069155b10de4c3d1e9cdbe44d6a5da86fd8cd5b331",
-    "src/trader/admin/vault/scrub.py": "a73beb637655a9f95dcbf6a3f2e12255c12fe86e46b4351fa0ae5cce1f074c63",
-    "src/trader/admin/vault/secret.py": "b71f7d32873aca6211ca2ec94947bcaaabd1217305448b383cbd69f510c27165",
-    "src/trader/admin/vault/vault.py": "04fd47406983ad57d35058dc75bfa6a8c6a837ebe393edbbf2e5cc7eb23be39d",
-    "src/trader/admin/vault/vaultkey.py": "6fb50dbb3e0b1733e9d353be7e07abfdc97f2ca358304e407919e362b2d99cde",
-    "src/trader/config/secret_scan.py": "4349f01e4eb533c8c8638f1c76830387d7c603c3785db8ea4dd92dbc9f654134",
-    "src/trader_domain/clock.py": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+    "src/trader/admin/vault/__init__.py": (
+        "ecb368dd86d080368900614795be01f0af65599dd4e3e184e28ce5bbda6e5ea9"
+    ),
+    "src/trader/admin/vault/errors.py": (
+        "86d558afded7f668ec0f49d782692fe92404e755a27187b89aae5d03a96a09fa"
+    ),
+    "src/trader/admin/vault/fileformat.py": (
+        "48eda4f4afbaaaaf020c23d116e4dfc1d52984cbdcf2196dabaca0a001487da7"
+    ),
+    "src/trader/admin/vault/filevault.py": (
+        "3886a60386080440b1b811069155b10de4c3d1e9cdbe44d6a5da86fd8cd5b331"
+    ),
+    "src/trader/admin/vault/scrub.py": (
+        "a73beb637655a9f95dcbf6a3f2e12255c12fe86e46b4351fa0ae5cce1f074c63"
+    ),
+    "src/trader/admin/vault/secret.py": (
+        "b71f7d32873aca6211ca2ec94947bcaaabd1217305448b383cbd69f510c27165"
+    ),
+    "src/trader/admin/vault/vault.py": (
+        "04fd47406983ad57d35058dc75bfa6a8c6a837ebe393edbbf2e5cc7eb23be39d"
+    ),
+    "src/trader/admin/vault/vaultkey.py": (
+        "6fb50dbb3e0b1733e9d353be7e07abfdc97f2ca358304e407919e362b2d99cde"
+    ),
+    "src/trader/config/secret_scan.py": (
+        "4349f01e4eb533c8c8638f1c76830387d7c603c3785db8ea4dd92dbc9f654134"
+    ),
+    "src/trader_domain/clock.py": (
+        "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+    ),
 }
 
 

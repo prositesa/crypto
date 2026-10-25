@@ -1,8 +1,8 @@
 ---
 
-## 2026-10-25 current: PR10MERGED; E0correctedgateactive; SF1boundedclosed; S09actualcodeclaimed
+## 2026-10-25 current: homeRouter12exact; portalentrydecision62c5; E0gateactive/SF1boundedclosed
 
-Canonicaloriginal C:/Users/NSDAA/CRYPTO ONmain; same existingmemory/cache. ClosedPR18Linuxdd7a andPR10KR609f tasktreesFROZEN reviewcopies. Do notuseoldcheckpoint_current.py sixrootwriter. AutomationautomationPAUSED; activework andCRYPTOsyncwatchercontinue. AllhostPython-I-Xutf8/explicitUTF8. Router/accounts/paidcalls/fakecaptures/attest/pins/LIVEdeferred.
+Canonicaloriginalsamecache/sharedmemory only. ClosedPR18+PR10 taskbranches frozen, oldsixrootcheckpoint writer prohibited. SourcekernelGrokNEW2claimed/resumed, no S09fixture untilactualauthenticatedfaultbridge.
 
 ## Now (single current state; 2026-10-25; owners remain on the work board)
 
@@ -10,11 +10,18 @@ Canonicaloriginal C:/Users/NSDAA/CRYPTO ONmain; same existingmemory/cache. Close
   existing shared Claude memory only. ROOT Codex01a16a93/win-naji owns docs/memory/Git/native.
   Automation automation PAUSED by user direction, active work and CRYPTOsync watcher continue.
   Host Python uses -I -X utf8 and explicit UTF8; re-read shared files before edits.
-- **Runtime / deferred actions:** product entirely Linux CCR2116 separate containers, laptop
-  dev/build/Linux-test/sync/browser only. Router file sync/deploy deferred, auto_deploy=false.
-  No router writes, account activation, paid calls, invented capture/attestation/pins or LIVE.
-  Q-SI3/A3 retains CORE Linux vault/KeyManager until SI9 beside SI3; common format/KAT DATA
-  only, no cross-import/TMP/LOCKED exceptions. Actual deployment/L8/SI9 remain separate work.
+- **Runtime / currenthome / credentialdecision:** product entirely LinuxCCR2116 separate
+  containers; laptopdev/build/Linux-test/sync/browser only. User returnedhome; actualSSH
+  Linuxaarch64. All12registeredrouterfiles matchcurrentexpectedbytes: bulkstatus5apparent
+  differences omittedbyfind-xdev/size filters, all5directSSHhashes exact. Evidence
+  portal-decision-and-home-router-readback/readback.json; no deploy/restarts needed,
+  auto_deployfalse unchanged, futurewrites onlysync_state.py deploy. Routerreachability
+  block isRESOLVED, notyetfullproductdeployment/L8/SI9. No credentialfiles read.
+  NEWuserdecision62c5/portal-secrets.md readandindexed inreadme-answers+RULES-PRECEDENCE:
+  subscription+tradingcredentialentry/update viaHTTPSportal allowed; rotationonexchange.
+  ReplacesDP03browserblanketbanonly; AInevergetssecrets/officialmechanisms/phasegates remain.
+  No LIVE/paidcalls/currentaccountactivation/fakecaptures/attest/pins. QSI3/A3 COREvaultuntil
+  SI9 besideSB/sharedformat-KATDATAonly/no cross-import/TMP/LOCKED exception unchanged.
 - **Phase4 and accepted Linux CLOSED:** PR9 merged bcdf167c247d69bc2fe3efba9015a9eb42b021dc;
   PR17 main1fecfae8. PR18 expected dd7a8e62 ordinary merged adffa3d8e29c4346436a2461e11c7c1bc230c9a1,
   actual GitHub merged=true/stateclosed 12:40:57UTC. Accepted e137/all1296: strict35082PASS each
@@ -117,6 +124,18 @@ Canonicaloriginal C:/Users/NSDAA/CRYPTO ONmain; same existingmemory/cache. Close
   stopped55029 remainhistorical. MergePR14onlyafterthisactualsourcegateGREEN, thenaccepted
   dependency/8E1campaign/finalgate. P6branches takereviewedE0dependencybeforetheirfuturefull
   gates (mergeonlyafterE0GREEN) toavoidingold-sourcewholegate replay.
+- **PR19 created/attached DRAFT forSF1:** github.com/prositesa/crypto/pull/19,
+  headea1fcf8925fd58ac3c9e18bcd08eb30704365328 differsONLYHANDOFF fromqualifiede070.
+  CompleteSF1new3-file scope/sourcefinala870/native7+qualified107closed; currentdiffalso
+  carriesunmergedPR13foundation. DependenciesPR13/S09andPR14/E0/requiredcoherentwholegate
+  explicit, no auto-mergequeue orwholephaseclaim. Readyonlyafteractualrequiredacceptance.
+- **Formal E0 remainingobligations AUDIT CLAIMED:** KR4 readonlyexact5mutations atoriginal
+  PLAN1006-1044 againstsaved E0receipts/sourcequalifications. No rerun5/oldcohorts/guessedkills.
+  FinalPR14source reviewscope isboundedguardrails, notautomaticformalE0/Phase5 acceptance;
+  actualfullgate53776andfiveoriginalmutations musteachbeaccountedbeforeformalclosure/E1.
+- **Plan update applied narrowly:** exact19lineuserfile read, sourceplanbrain/p5/Linux hashes
+  unchanged; observercontract unaffected. handoff_audit NEW2implementation resumed onexisting
+  claim aftershortplan-check hold688b, no lostedits/no repeatedhistory oroldgates.
 - **Workflow / NEXT:** claimed routine fixes and necessary checks advance without micro-review
   blocking (user893-907, AGENTS2d5161fb). One final integrated independent review per actual PR
   plus required source gates before merge; never infer acceptance from mergeable/emptyCI.
@@ -129,7 +148,7 @@ Canonicaloriginal C:/Users/NSDAA/CRYPTO ONmain; same existingmemory/cache. Close
   together and update existing shared memory before any pause.
 
 
-## Historical metadata/content (retained bytes)
+## Historical metadata/content retained bytes
 
 name: pr-workflow
 description: Since 2026-10-23 the user wants new work reviewed through GitHub pull requests; where the open PR is and how Claude/Codex continue it

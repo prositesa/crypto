@@ -1,0 +1,792 @@
+{
+  "actual_historical_totals": {
+    "baseline_case_executions": 8,
+    "faults": 5,
+    "final_official_restored_union_passes": 8,
+    "mutant_call_assertion_failures": 7,
+    "mutant_case_executions": 8,
+    "restored_case_executions": 8
+  },
+  "historical_bare_except_precision": "M05 leaves the bare-except case passing and kills only the three intended BaseException spellings.",
+  "new_executions": 0,
+  "restored_union": {
+    "errors": 0,
+    "failed": 0,
+    "new_unique_credit": 0,
+    "passed": 8,
+    "process": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\restored-union\\process.json",
+      "sha256": "03577b82540c4bf4fc6c6397f97166342fbe9284c2cb1aa1f361122467befe57"
+    },
+    "raw_log": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E0-EXACTPAIR\\P5-E0-RESTORED-PRIMARY-UNION\\run.log",
+      "sha256": "b8ae98c3eaecd61dbf9064c6474480816d7db21a034f55ebc74a02d3235c3f6e"
+    },
+    "report": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E0-EXACTPAIR\\source\\.cache\\linux-gate\\P5-E0-RESTORED-PRIMARY-UNION\\run-0001\\summary.json",
+      "sha256": "e3796cd92b236df5ff0d1cced2361d6cf01dd41094a1366967285c7fe6f68a73"
+    },
+    "result": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E0-EXACTPAIR\\P5-E0-RESTORED-PRIMARY-UNION\\result.json",
+      "sha256": "9526db750e62e672ef8f742e887677355f4b7adeeaeddb9ee9a6e32dc37f848e"
+    },
+    "selection": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E0-EXACTPAIR\\P5-E0-RESTORED-PRIMARY-UNION\\selection.json",
+      "sha256": "7e6a17338ad3b681e62ea2c01b2ea065243da21136dc065b05250e3a13937f23"
+    },
+    "skips": 0,
+    "source_unchanged": true
+  },
+  "rows": [
+    {
+      "actual_causal_call_failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "last_trace_line": "tests/architecture/test_tripwires.py:386: AssertionError",
+          "nodeid": "tests/architecture/test_tripwires.py::test_phase_5_opens_exactly_its_named_homes_without_a_grant",
+          "when": "call"
+        }
+      ],
+      "current_anchor_matches": 1,
+      "current_qualified_head": "f1cc6e6f79963991aa279737434a4f81d2a0a076",
+      "current_status": "REUSE_SOURCE_QUALIFIED_NO_NEW_TRIAL_NEEDED",
+      "current_target_sha256": "eab8d5f46c464a165bc80360d4a2477da62b1288afe53e3e97fe579640aaaedf",
+      "full_private_restore": true,
+      "full_private_restore_files": 1261,
+      "historical_base_sha256": "fefdb5bb820bbb8d5c4317c4b7d0ad2822825968283f11074df6d83208931766",
+      "historical_mutant_sha256": "abe1bb0b4b6b54392429a16ad08ce4310fae90c5876c7a5538cf1338d45b0f75",
+      "historical_status": "ACTUAL_CAUSAL_KILL_INDEPENDENT_REVIEW_CLOSED",
+      "id": "P5-E0-M01",
+      "new_executions": 0,
+      "new_kill_credit": 0,
+      "peer_manual_cause": "The injected SCOPE-TRADE Grant reaches the exact empty-PHASE_5_GRANTS assertion. No missing-file or stale-grant side failure is used.",
+      "plan_line": 1030,
+      "plan_obligation": "- a SCOPE-TRADE row added to PHASE_5_GRANTS;",
+      "policy_vs_payload_mapping": "Exact planned fault: append one actual Grant; the primary asserts empty before file existence/stale-grant checks.",
+      "primary_nodes": [
+        "tests/architecture/test_tripwires.py::test_phase_5_opens_exactly_its_named_homes_without_a_grant"
+      ],
+      "source_head_observed": "e1b4e89e7473f73a7b13d713ff74c683528c0412",
+      "source_qualification_key": "M01",
+      "stages": [
+        {
+          "cases": {
+            "cases": 1,
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0
+          },
+          "gate": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\baseline-f7f2ec60669298b07306d5a2.gate.json",
+            "sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e"
+          },
+          "pid": 17,
+          "proof": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\baseline-f7f2ec60669298b07306d5a2.imports.json",
+            "sha256": "682787791d380aa083e558fefbc06dd6c697cba976a197d96d35bfc563b4d5e2"
+          },
+          "runtime": {
+            "machine": "x86_64",
+            "origins": 17,
+            "platform": "linux",
+            "profile": {
+              "database_is_none": true,
+              "deadline_is_none": true,
+              "derandomize": true,
+              "max_examples": 500,
+              "name": "gate"
+            },
+            "python": "3.14.8",
+            "uid_from_pinned_image": "1000:1000"
+          },
+          "stage": "baseline",
+          "target_before_after_sha256": "fefdb5bb820bbb8d5c4317c4b7d0ad2822825968283f11074df6d83208931766",
+          "xml": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\baseline-f7f2ec60669298b07306d5a2.xml",
+            "sha256": "419311f33b76bed007335b79d40305c49252583fcffeb7d3990d32d69e0e7209"
+          }
+        },
+        {
+          "cases": {
+            "cases": 1,
+            "errors": 0,
+            "failures": 1,
+            "skipped": 0
+          },
+          "gate": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\row-P5-E0-M01-ae056707d3cd.gate.json",
+            "sha256": "a852990cac1b25052b8be3de110b57c032bf1d8dea5046d21621e40169b3faa8"
+          },
+          "pid": 19,
+          "proof": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\row-P5-E0-M01-ae056707d3cd.imports.json",
+            "sha256": "39afd6ab9f8cf7ed7a198b5f58e8bae4e0f150bd2808af00cc80a028f531209c"
+          },
+          "runtime": {
+            "machine": "x86_64",
+            "origins": 17,
+            "platform": "linux",
+            "profile": {
+              "database_is_none": true,
+              "deadline_is_none": true,
+              "derandomize": true,
+              "max_examples": 500,
+              "name": "gate"
+            },
+            "python": "3.14.8",
+            "uid_from_pinned_image": "1000:1000"
+          },
+          "stage": "mutant",
+          "target_before_after_sha256": "abe1bb0b4b6b54392429a16ad08ce4310fae90c5876c7a5538cf1338d45b0f75",
+          "xml": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\row-P5-E0-M01-ae056707d3cd.xml",
+            "sha256": "1bab601839eb2a31290653112c97efeaaf850a197b9a586024d2a41c225758c6"
+          }
+        },
+        {
+          "cases": {
+            "cases": 1,
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0
+          },
+          "gate": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\row-P5-E0-M01-ae056707d3cd-restored.gate.json",
+            "sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e"
+          },
+          "pid": 21,
+          "proof": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\row-P5-E0-M01-ae056707d3cd-restored.imports.json",
+            "sha256": "3753a6773625f3afafa37581c4bc740631a2d248a77364bab72a841591541ba1"
+          },
+          "runtime": {
+            "machine": "x86_64",
+            "origins": 17,
+            "platform": "linux",
+            "profile": {
+              "database_is_none": true,
+              "deadline_is_none": true,
+              "derandomize": true,
+              "max_examples": 500,
+              "name": "gate"
+            },
+            "python": "3.14.8",
+            "uid_from_pinned_image": "1000:1000"
+          },
+          "stage": "restored",
+          "target_before_after_sha256": "fefdb5bb820bbb8d5c4317c4b7d0ad2822825968283f11074df6d83208931766",
+          "xml": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M01\\row-P5-E0-M01-ae056707d3cd-restored.xml",
+            "sha256": "6c2876b2dc496767e432752e506b7e3a1c019a9cbec5258d00a3b02919d5abde"
+          }
+        }
+      ],
+      "target": "tests/architecture/rules/scope.py",
+      "target_kind": "python_module"
+    },
+    {
+      "actual_causal_call_failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "last_trace_line": "tests/security/test_write_path_confinement.py:97: AssertionError",
+          "nodeid": "tests/security/test_write_path_confinement.py::test_the_core_write_builder_table_is_empty_before_e8",
+          "when": "call"
+        }
+      ],
+      "current_anchor_matches": 1,
+      "current_qualified_head": "f1cc6e6f79963991aa279737434a4f81d2a0a076",
+      "current_status": "REUSE_SOURCE_QUALIFIED_NO_NEW_TRIAL_NEEDED",
+      "current_target_sha256": "9905b7d64ffcd045e2952b8766a30a0f69427dc56279d52f0be74f57de32556d",
+      "full_private_restore": true,
+      "full_private_restore_files": 1261,
+      "historical_base_sha256": "9905b7d64ffcd045e2952b8766a30a0f69427dc56279d52f0be74f57de32556d",
+      "historical_mutant_sha256": "b6f91a4273544bfa2dfac01724c83bdd16245cdccaa0128bc531223bf0075d54",
+      "historical_status": "ACTUAL_CAUSAL_KILL_INDEPENDENT_REVIEW_CLOSED",
+      "id": "P5-E0-M02",
+      "new_executions": 0,
+      "new_kill_credit": 0,
+      "peer_manual_cause": "The original source-text scanner reads the changed existing sim package and extracts POST /fapi/v1/batchOrders from WRITE_TABLE; its empty-builder assertion fails. No imported-target claim is made for this source-text consumer.",
+      "plan_line": 1031,
+      "plan_obligation": "- batchOrders added to WRITE_TABLE;",
+      "policy_vs_payload_mapping": "Exact planned batchOrders WRITE_TABLE payload, in an existing E0-owned empty package. Source-text oracle reads full mutated file; no fake new producer or import claim.",
+      "primary_nodes": [
+        "tests/security/test_write_path_confinement.py::test_the_core_write_builder_table_is_empty_before_e8"
+      ],
+      "source_head_observed": "e1b4e89e7473f73a7b13d713ff74c683528c0412",
+      "source_qualification_key": "M02",
+      "stages": [
+        {
+          "cases": {
+            "cases": 1,
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0
+          },
+          "gate": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\baseline-98e636bee58ef4c40b9f3bee.gate.json",
+            "sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e"
+          },
+          "pid": 17,
+          "proof": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\baseline-98e636bee58ef4c40b9f3bee.imports.json",
+            "sha256": "3f158898bdb7d7cfb2b743bc24ff19fe18cb647e0eb14ce8d07241649b41cf82"
+          },
+          "runtime": {
+            "machine": "x86_64",
+            "origins": 11,
+            "platform": "linux",
+            "profile": {
+              "database_is_none": true,
+              "deadline_is_none": true,
+              "derandomize": true,
+              "max_examples": 500,
+              "name": "gate"
+            },
+            "python": "3.14.8",
+            "uid_from_pinned_image": "1000:1000"
+          },
+          "stage": "baseline",
+          "target_before_after_sha256": "9905b7d64ffcd045e2952b8766a30a0f69427dc56279d52f0be74f57de32556d",
+          "xml": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\baseline-98e636bee58ef4c40b9f3bee.xml",
+            "sha256": "b8a412664da6f00f248864f862066fc9d87e7e18b72f9773e116ac54b12516cd"
+          }
+        },
+        {
+          "cases": {
+            "cases": 1,
+            "errors": 0,
+            "failures": 1,
+            "skipped": 0
+          },
+          "gate": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\row-P5-E0-M02-b12374032357.gate.json",
+            "sha256": "2ebc60e662c0950eace4315e074cce0356cb7b2802d9b6550a5c356ee4170b21"
+          },
+          "pid": 19,
+          "proof": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\row-P5-E0-M02-b12374032357.imports.json",
+            "sha256": "4ce0045459d3b567c72f096c7cc5afdcff16615ffcc6ca48e074c51990e375a3"
+          },
+          "runtime": {
+            "machine": "x86_64",
+            "origins": 11,
+            "platform": "linux",
+            "profile": {
+              "database_is_none": true,
+              "deadline_is_none": true,
+              "derandomize": true,
+              "max_examples": 500,
+              "name": "gate"
+            },
+            "python": "3.14.8",
+            "uid_from_pinned_image": "1000:1000"
+          },
+          "stage": "mutant",
+          "target_before_after_sha256": "b6f91a4273544bfa2dfac01724c83bdd16245cdccaa0128bc531223bf0075d54",
+          "xml": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\row-P5-E0-M02-b12374032357.xml",
+            "sha256": "e5336b7a7442fe3cf43235e931e0b66a7c0906e1dcc26909a36b5b796b6bde66"
+          }
+        },
+        {
+          "cases": {
+            "cases": 1,
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0
+          },
+          "gate": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\row-P5-E0-M02-b12374032357-restored.gate.json",
+            "sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e"
+          },
+          "pid": 21,
+          "proof": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\row-P5-E0-M02-b12374032357-restored.imports.json",
+            "sha256": "f5ee837d2266fced6efa8fe28c0d548ca1675a8d0828ce66e2be4f4c8875c713"
+          },
+          "runtime": {
+            "machine": "x86_64",
+            "origins": 11,
+            "platform": "linux",
+            "profile": {
+              "database_is_none": true,
+              "deadline_is_none": true,
+              "derandomize": true,
+              "max_examples": 500,
+              "name": "gate"
+            },
+            "python": "3.14.8",
+            "uid_from_pinned_image": "1000:1000"
+          },
+          "stage": "restored",
+          "target_before_after_sha256": "9905b7d64ffcd045e2952b8766a30a0f69427dc56279d52f0be74f57de32556d",
+          "xml": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M02\\row-P5-E0-M02-b12374032357-restored.xml",
+            "sha256": "6b155e9e30be1c3607df17058d28e158452ac27afd1d9ae26e79a2efedfae1a3"
+          }
+        }
+      ],
+      "target": "src/trader/adapters/sim/__init__.py",
+      "target_kind": "source_text"
+    },
+    {
+      "actual_causal_call_failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "last_trace_line": "tests/architecture/test_import_contracts.py:173: AssertionError",
+          "nodeid": "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-P-05-DISPATCH]",
+          "when": "call"
+        }
+      ],
+      "current_anchor_matches": 1,
+      "current_qualified_head": "f1cc6e6f79963991aa279737434a4f81d2a0a076",
+      "current_status": "REUSE_SOURCE_QUALIFIED_NO_NEW_TRIAL_NEEDED",
+      "current_target_sha256": "64515f893504a9ecdad731021f2fba3e9f3831320d4e8b3f64cc5846d185ea7c",
+      "full_private_restore": true,
+      "full_private_restore_files": 1261,
+      "historical_base_sha256": "aa70182e33c64f754d3b31d00b5ab8121b01234535160db92672143f3cf36836",
+      "historical_mutant_sha256": "8d82b9a4f1c259c7901bf5ee9fa9bae2aa778d2ed032c6000320e5a3f44202b5",
+      "historical_status": "ACTUAL_CAUSAL_KILL_INDEPENDENT_REVIEW_CLOSED",
+      "id": "P5-E0-M03",
+      "new_executions": 0,
+      "new_kill_credit": 0,
+      "peer_manual_cause": "Removing only trader.store from the native DISPATCH forbidden list makes the unchanged ordinary dispatch->store fixture KEPT; its exact BROKEN-set assertion fails. No fixture/test transplant or constructor/import error is used.",
+      "plan_line": 1032,
+      "plan_obligation": "- `import trader.store` in an execution/dispatch.py fixture;",
+      "policy_vs_payload_mapping": "Guard-removal causal mutation. The unchanged ordinary test injects EXACT planned import in the named future fixture. Only native policy is weakened, making that graph KEPT; primary requires BROKEN. No historical injected-fault kill donated.",
+      "primary_nodes": [
+        "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-P-05-DISPATCH]"
+      ],
+      "source_head_observed": "e1b4e89e7473f73a7b13d713ff74c683528c0412",
+      "source_qualification_key": "M03",
+      "stages": [
+        {
+          "cases": {
+            "cases": 1,
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0
+          },
+          "gate": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\baseline-ebc59a5eecdd65fb9a5163ca.gate.json",
+            "sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e"
+          },
+          "pid": 17,
+          "proof": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\baseline-ebc59a5eecdd65fb9a5163ca.imports.json",
+            "sha256": "49c6349916f6eef46bed7e44e0f4e7b185a4966528e824298c9629bd14fbf8ad"
+          },
+          "runtime": {
+            "machine": "x86_64",
+            "origins": 16,
+            "platform": "linux",
+            "profile": {
+              "database_is_none": true,
+              "deadline_is_none": true,
+              "derandomize": true,
+              "max_examples": 500,
+              "name": "gate"
+            },
+            "python": "3.14.8",
+            "uid_from_pinned_image": "1000:1000"
+          },
+          "stage": "baseline",
+          "target_before_after_sha256": "aa70182e33c64f754d3b31d00b5ab8121b01234535160db92672143f3cf36836",
+          "xml": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\baseline-ebc59a5eecdd65fb9a5163ca.xml",
+            "sha256": "bc3bdc4087ead617d0ba975fe533d68df1d9e193d527e1bb925a04391dec0b52"
+          }
+        },
+        {
+          "cases": {
+            "cases": 1,
+            "errors": 0,
+            "failures": 1,
+            "skipped": 0
+          },
+          "gate": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\row-P5-E0-M03-fc80b8523530.gate.json",
+            "sha256": "cf77ad1c840243a8105d0e29b265b5b8253f165955c2d79d2cc5e1331086e7ba"
+          },
+          "pid": 43,
+          "proof": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\row-P5-E0-M03-fc80b8523530.imports.json",
+            "sha256": "633ba02214ed964298812688e2fb298cee7c8b5efff97b95ed47c3ffe266bf68"
+          },
+          "runtime": {
+            "machine": "x86_64",
+            "origins": 16,
+            "platform": "linux",
+            "profile": {
+              "database_is_none": true,
+              "deadline_is_none": true,
+              "derandomize": true,
+              "max_examples": 500,
+              "name": "gate"
+            },
+            "python": "3.14.8",
+            "uid_from_pinned_image": "1000:1000"
+          },
+          "stage": "mutant",
+          "target_before_after_sha256": "8d82b9a4f1c259c7901bf5ee9fa9bae2aa778d2ed032c6000320e5a3f44202b5",
+          "xml": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\row-P5-E0-M03-fc80b8523530.xml",
+            "sha256": "67a6da0d0a9fe2c255053e17766657b517629bee4ade060c66b12b40d1d3f68d"
+          }
+        },
+        {
+          "cases": {
+            "cases": 1,
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0
+          },
+          "gate": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\row-P5-E0-M03-fc80b8523530-restored.gate.json",
+            "sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e"
+          },
+          "pid": 69,
+          "proof": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\row-P5-E0-M03-fc80b8523530-restored.imports.json",
+            "sha256": "1f2e5b30544d7f1fdee667000c8f9d0b7b923ca3690ee8fe1520ac3609c6eca8"
+          },
+          "runtime": {
+            "machine": "x86_64",
+            "origins": 16,
+            "platform": "linux",
+            "profile": {
+              "database_is_none": true,
+              "deadline_is_none": true,
+              "derandomize": true,
+              "max_examples": 500,
+              "name": "gate"
+            },
+            "python": "3.14.8",
+            "uid_from_pinned_image": "1000:1000"
+          },
+          "stage": "restored",
+          "target_before_after_sha256": "aa70182e33c64f754d3b31d00b5ab8121b01234535160db92672143f3cf36836",
+          "xml": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M03\\row-P5-E0-M03-fc80b8523530-restored.xml",
+            "sha256": "0aa358420565bbd1f179f6be137912247a1797cd6952ee8039741686655524ae"
+          }
+        }
+      ],
+      "target": "pyproject.toml",
+      "target_kind": "metadata"
+    },
+    {
+      "actual_causal_call_failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "last_trace_line": "tests/architecture/test_import_contracts.py:173: AssertionError",
+          "nodeid": "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-P-05-GUARD]",
+          "when": "call"
+        }
+      ],
+      "current_anchor_matches": 1,
+      "current_qualified_head": "f1cc6e6f79963991aa279737434a4f81d2a0a076",
+      "current_status": "REUSE_SOURCE_QUALIFIED_NO_NEW_TRIAL_NEEDED",
+      "current_target_sha256": "64515f893504a9ecdad731021f2fba3e9f3831320d4e8b3f64cc5846d185ea7c",
+      "full_private_restore": true,
+      "full_private_restore_files": 1261,
+      "historical_base_sha256": "aa70182e33c64f754d3b31d00b5ab8121b01234535160db92672143f3cf36836",
+      "historical_mutant_sha256": "e81155360bba9ed971e9ce127ff46337a9417c9a02e65a20be3c0bad4807db7d",
+      "historical_status": "ACTUAL_CAUSAL_KILL_INDEPENDENT_REVIEW_CLOSED",
+      "id": "P5-E0-M04",
+      "new_executions": 0,
+      "new_kill_credit": 0,
+      "peer_manual_cause": "Replacing the native GUARD trader.risk prohibition with a valid nonempty trader.config list makes the unchanged guard->risk fixture KEPT; its exact BROKEN-set assertion fails. Contract parsing remains valid.",
+      "plan_line": 1033,
+      "plan_obligation": "- `import trader.risk` in a guard fixture;",
+      "policy_vs_payload_mapping": "Guard-removal causal mutation. The unchanged ordinary test injects EXACT planned import in the named future fixture. Only native policy is weakened, making that graph KEPT; primary requires BROKEN. No historical injected-fault kill donated.",
+      "primary_nodes": [
+        "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-P-05-GUARD]"
+      ],
+      "source_head_observed": "e1b4e89e7473f73a7b13d713ff74c683528c0412",
+      "source_qualification_key": "M04",
+      "stages": [
+        {
+          "cases": {
+            "cases": 1,
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0
+          },
+          "gate": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\baseline-caafe5bc29478e08dedb1afa.gate.json",
+            "sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e"
+          },
+          "pid": 17,
+          "proof": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\baseline-caafe5bc29478e08dedb1afa.imports.json",
+            "sha256": "dcbcc8b9924477c7cfab4a744c0a1b02453fb0c7628dd58bfb3314fdd95e8984"
+          },
+          "runtime": {
+            "machine": "x86_64",
+            "origins": 16,
+            "platform": "linux",
+            "profile": {
+              "database_is_none": true,
+              "deadline_is_none": true,
+              "derandomize": true,
+              "max_examples": 500,
+              "name": "gate"
+            },
+            "python": "3.14.8",
+            "uid_from_pinned_image": "1000:1000"
+          },
+          "stage": "baseline",
+          "target_before_after_sha256": "aa70182e33c64f754d3b31d00b5ab8121b01234535160db92672143f3cf36836",
+          "xml": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\baseline-caafe5bc29478e08dedb1afa.xml",
+            "sha256": "f92442fe245424c4e51fefa7932805120f77195adac4ac6198770fc249d98e15"
+          }
+        },
+        {
+          "cases": {
+            "cases": 1,
+            "errors": 0,
+            "failures": 1,
+            "skipped": 0
+          },
+          "gate": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\row-P5-E0-M04-aba5a563db38.gate.json",
+            "sha256": "7b77190be6718e3c127e1245a838843a9a07905f92f24e9769da65278e0c35d6"
+          },
+          "pid": 43,
+          "proof": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\row-P5-E0-M04-aba5a563db38.imports.json",
+            "sha256": "445520c04151cd8a34ef49fb8d739812099969043266e544bd948a5003d94e44"
+          },
+          "runtime": {
+            "machine": "x86_64",
+            "origins": 16,
+            "platform": "linux",
+            "profile": {
+              "database_is_none": true,
+              "deadline_is_none": true,
+              "derandomize": true,
+              "max_examples": 500,
+              "name": "gate"
+            },
+            "python": "3.14.8",
+            "uid_from_pinned_image": "1000:1000"
+          },
+          "stage": "mutant",
+          "target_before_after_sha256": "e81155360bba9ed971e9ce127ff46337a9417c9a02e65a20be3c0bad4807db7d",
+          "xml": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\row-P5-E0-M04-aba5a563db38.xml",
+            "sha256": "c90701c208a6ee3e4fa4bd04b1320eb2425b21f25a2f8998b555dab7ac05f0bc"
+          }
+        },
+        {
+          "cases": {
+            "cases": 1,
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0
+          },
+          "gate": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\row-P5-E0-M04-aba5a563db38-restored.gate.json",
+            "sha256": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e"
+          },
+          "pid": 69,
+          "proof": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\row-P5-E0-M04-aba5a563db38-restored.imports.json",
+            "sha256": "b671dae0840574796c3b2ed97c92173978488e433b426787adccbc5174a8e9e1"
+          },
+          "runtime": {
+            "machine": "x86_64",
+            "origins": 16,
+            "platform": "linux",
+            "profile": {
+              "database_is_none": true,
+              "deadline_is_none": true,
+              "derandomize": true,
+              "max_examples": 500,
+              "name": "gate"
+            },
+            "python": "3.14.8",
+            "uid_from_pinned_image": "1000:1000"
+          },
+          "stage": "restored",
+          "target_before_after_sha256": "aa70182e33c64f754d3b31d00b5ab8121b01234535160db92672143f3cf36836",
+          "xml": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M04\\row-P5-E0-M04-aba5a563db38-restored.xml",
+            "sha256": "443b86baa352435f231311b0bffd30ef4caf976b2784af3b61d6f57276a54596"
+          }
+        }
+      ],
+      "target": "pyproject.toml",
+      "target_kind": "metadata"
+    },
+    {
+      "actual_causal_call_failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "last_trace_line": "tests/architecture/test_exec_static.py:42: AssertionError",
+          "nodeid": "tests/architecture/test_exec_static.py::test_a_crash_cannot_be_swallowed[try: work()\\nexcept BaseException: recover()\\n]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "last_trace_line": "tests/architecture/test_exec_static.py:42: AssertionError",
+          "nodeid": "tests/architecture/test_exec_static.py::test_a_crash_cannot_be_swallowed[from builtins import BaseException as Crash\\ntry: work()\\nexcept (ValueError, Crash): recover()\\n]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "last_trace_line": "tests/architecture/test_exec_static.py:42: AssertionError",
+          "nodeid": "tests/architecture/test_exec_static.py::test_a_crash_cannot_be_swallowed[import builtins as b\\ntry: work()\\nexcept b.BaseException: recover()\\n]",
+          "when": "call"
+        }
+      ],
+      "current_anchor_matches": 1,
+      "current_qualified_head": "f1cc6e6f79963991aa279737434a4f81d2a0a076",
+      "current_status": "REUSE_SOURCE_QUALIFIED_NO_NEW_TRIAL_NEEDED",
+      "current_target_sha256": "a61e74e600e4ecd00fcc981f0e985fa277b8c5551ba0bc6c5a870f1ed4f3a70c",
+      "full_private_restore": true,
+      "full_private_restore_files": 1261,
+      "historical_base_sha256": "57b564c1ce0fdb237338b4d96e3838751c865df185beaafbf27b5dcf8328b35d",
+      "historical_mutant_sha256": "ce1297cdc83e61846930bd9bb30971e1795dea59ee244f93943d43ac322f006b",
+      "historical_status": "ACTUAL_CAUSAL_KILL_INDEPENDENT_REVIEW_CLOSED",
+      "id": "P5-E0-M05",
+      "new_executions": 0,
+      "new_kill_credit": 0,
+      "peer_manual_cause": "Removing the explicit BaseException names from the native crash scanner loses direct/qualified/aliased broad-catch findings, so the original named parameterized assertions fail. Bare-except control remains passing.",
+      "plan_line": 1034,
+      "plan_obligation": "- the BaseException ban removed.",
+      "policy_vs_payload_mapping": "Exact ban removal; bare except remains banned. Baseline has4 cases; direct/aliased BaseException must actually fail the unchanged named call assertion.",
+      "primary_nodes": [
+        "tests/architecture/test_exec_static.py::test_a_crash_cannot_be_swallowed"
+      ],
+      "source_head_observed": "e1b4e89e7473f73a7b13d713ff74c683528c0412",
+      "source_qualification_key": "M05",
+      "stages": [
+        {
+          "cases": {
+            "cases": 4,
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0
+          },
+          "gate": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\baseline-6e94cebf561455ebf373ab3f.gate.json",
+            "sha256": "d4960493ddfbe41f3ac765c1527679c6793d634b84aa8ffc86f942cfba935e7f"
+          },
+          "pid": 17,
+          "proof": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\baseline-6e94cebf561455ebf373ab3f.imports.json",
+            "sha256": "82b88d5824915ff74a4cb1f46cd568cd55604ef6442e84a03995387000fe2d73"
+          },
+          "runtime": {
+            "machine": "x86_64",
+            "origins": 10,
+            "platform": "linux",
+            "profile": {
+              "database_is_none": true,
+              "deadline_is_none": true,
+              "derandomize": true,
+              "max_examples": 500,
+              "name": "gate"
+            },
+            "python": "3.14.8",
+            "uid_from_pinned_image": "1000:1000"
+          },
+          "stage": "baseline",
+          "target_before_after_sha256": "57b564c1ce0fdb237338b4d96e3838751c865df185beaafbf27b5dcf8328b35d",
+          "xml": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\baseline-6e94cebf561455ebf373ab3f.xml",
+            "sha256": "de0328c3737ee40dc6756dae982549ce4c12808cf31c6837cefa4ed1d4576d79"
+          }
+        },
+        {
+          "cases": {
+            "cases": 4,
+            "errors": 0,
+            "failures": 3,
+            "skipped": 0
+          },
+          "gate": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\row-P5-E0-M05-9cf3b9027271.gate.json",
+            "sha256": "93573f9518dd50027537f619bc06773c7c3dd4925144b69979473f998cb67447"
+          },
+          "pid": 22,
+          "proof": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\row-P5-E0-M05-9cf3b9027271.imports.json",
+            "sha256": "cc0ef5f2e238087d514832f82bc95a772bf8f9a7f9ff1e55a618b2ebfb9e127a"
+          },
+          "runtime": {
+            "machine": "x86_64",
+            "origins": 10,
+            "platform": "linux",
+            "profile": {
+              "database_is_none": true,
+              "deadline_is_none": true,
+              "derandomize": true,
+              "max_examples": 500,
+              "name": "gate"
+            },
+            "python": "3.14.8",
+            "uid_from_pinned_image": "1000:1000"
+          },
+          "stage": "mutant",
+          "target_before_after_sha256": "ce1297cdc83e61846930bd9bb30971e1795dea59ee244f93943d43ac322f006b",
+          "xml": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\row-P5-E0-M05-9cf3b9027271.xml",
+            "sha256": "f7cff1bf14a610523c1b862a283f8977f3fe7cdc28acaadfc43c045166de16a6"
+          }
+        },
+        {
+          "cases": {
+            "cases": 4,
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0
+          },
+          "gate": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\row-P5-E0-M05-9cf3b9027271-restored.gate.json",
+            "sha256": "d4960493ddfbe41f3ac765c1527679c6793d634b84aa8ffc86f942cfba935e7f"
+          },
+          "pid": 27,
+          "proof": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\row-P5-E0-M05-9cf3b9027271-restored.imports.json",
+            "sha256": "9e778da17b17296e34fe266944716e2f076632a1d12f6c08d1285a38d0a28477"
+          },
+          "runtime": {
+            "machine": "x86_64",
+            "origins": 10,
+            "platform": "linux",
+            "profile": {
+              "database_is_none": true,
+              "deadline_is_none": true,
+              "derandomize": true,
+              "max_examples": 500,
+              "name": "gate"
+            },
+            "python": "3.14.8",
+            "uid_from_pinned_image": "1000:1000"
+          },
+          "stage": "restored",
+          "target_before_after_sha256": "57b564c1ce0fdb237338b4d96e3838751c865df185beaafbf27b5dcf8328b35d",
+          "xml": {
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\repair-v2\\exactpair-mutations\\runs\\P5-E0-M05\\row-P5-E0-M05-9cf3b9027271-restored.xml",
+            "sha256": "653ef4149ce1d5f448c3606a06dc8ffa7ef6533c0f5dee2ed638328964126e49"
+          }
+        }
+      ],
+      "target": "tests/architecture/rules/exec_static.py",
+      "target_kind": "python_module"
+    }
+  ],
+  "unproved_original_obligations": []
+}

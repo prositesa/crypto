@@ -1,0 +1,213 @@
+if-else-block-instead-of-if-exp: Use ternary operator `result = self._begin(value) if not self._buffer else self._inside(value)` instead of `if`-`else`-block
+   --> src\trader_safebox\attestd\tool_watch.py:140:13
+    |
+138 |               return self._stop(StopReason.OUTPUT_LIMIT)
+139 |           for value in data:
+140 | /             if not self._buffer:
+141 | |                 result = self._begin(value)
+142 | |             else:
+143 | |                 result = self._inside(value)
+    | |____________________________________________^
+144 |               if result is not None:
+145 |                   return result
+    |
+help: Replace `if`-`else`-block with `result = self._begin(value) if not self._buffer else self._inside(value)`
+
+suppressible-exception: Use `contextlib.suppress(OSError)` instead of `try`-`except`-`pass`
+   --> src\trader_safebox\attestd\tool_watch.py:265:5
+    |
+264 |   def _request_eof(control: socket.socket) -> bool:
+265 | /     try:
+266 | |         control.shutdown(socket.SHUT_RDWR)
+267 | |     except OSError:
+268 | |         # A disconnected peer already has EOF; close still releases our endpoint.
+269 | |         pass
+    | |____________^
+270 |       try:
+271 |           control.close()
+    |
+help: Replace `try`-`except`-`pass` with `with contextlib.suppress(OSError): ...`
+
+missing-newline-at-end-of-file: [*] No newline at end of file
+   --> src\trader_safebox\attestd\tool_watch.py:319:86
+    |
+317 |         except OSError:
+318 |             stdout_failed = True
+319 |     return PipeObservation(observation, eof_requested, control_failed, stdout_failed)
+    |                                                                                      ^
+help: Add trailing newline
+    |
+318 |             stdout_failed = True
+    -     return PipeObservation(observation, eof_requested, control_failed, stdout_failed)
+319 +     return PipeObservation(observation, eof_requested, control_failed, stdout_failed)
+    |
+
+unnecessary-escaped-quote: [*] Unnecessary escape on inner quote character
+  --> tests\safebox\attestd\test_tool_watch.py:60:9
+   |
+58 |         b'{"type":"TOOL_CALL"}',
+59 |         b'{"type":"result","array":[{"type":"tool_call_update"}]}',
+60 |         b'{"type":"result","escaped":"} ] \\\" \\\\ {"}',
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+61 |     ],
+62 | )
+   |
+help: Remove backslash
+   |
+59 |         b'{"type":"result","array":[{"type":"tool_call_update"}]}',
+   -         b'{"type":"result","escaped":"} ] \\\" \\\\ {"}',
+60 +         b'{"type":"result","escaped":"} ] \\" \\\\ {"}',
+61 |     ],
+   |
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\safebox\attestd\test_tool_watch.py:141:42
+    |
+139 | )
+140 | def test_limits_are_explicit_plain_positive_integers(field: str, value: object) -> None:
+141 |     with pytest.raises(ValueError, match="^invalid watch limits$"):
+    |                                          ^^^^^^^^^^^^^^^^^^^^^^^^
+142 |         replace(LIMITS, **{field: cast(int, value)})
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+   --> tests\safebox\attestd\test_tool_watch.py:142:40
+    |
+140 | def test_limits_are_explicit_plain_positive_integers(field: str, value: object) -> None:
+141 |     with pytest.raises(ValueError, match="^invalid watch limits$"):
+142 |         replace(LIMITS, **{field: cast(int, value)})
+    |                                        ^^^
+help: Add quotes
+    |
+141 |     with pytest.raises(ValueError, match="^invalid watch limits$"):
+    -         replace(LIMITS, **{field: cast(int, value)})
+142 +         replace(LIMITS, **{field: cast("int", value)})
+143 |
+    |
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\safebox\attestd\test_tool_watch.py:146:42
+    |
+145 | def test_wrong_framing_and_mutable_feed_fail_closed() -> None:
+146 |     with pytest.raises(ValueError, match="^invalid watch configuration$"):
+    |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+147 |         GrokToolWatch(cast(Framing, "json"), LIMITS)
+148 |     watcher = GrokToolWatch(Framing.OBJECT, LIMITS)
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+   --> tests\safebox\attestd\test_tool_watch.py:147:28
+    |
+145 | def test_wrong_framing_and_mutable_feed_fail_closed() -> None:
+146 |     with pytest.raises(ValueError, match="^invalid watch configuration$"):
+147 |         GrokToolWatch(cast(Framing, "json"), LIMITS)
+    |                            ^^^^^^^
+148 |     watcher = GrokToolWatch(Framing.OBJECT, LIMITS)
+149 |     assert watcher.feed(cast(bytes, bytearray(b"{}"))) == Observation(
+    |
+help: Add quotes
+    |
+146 |     with pytest.raises(ValueError, match="^invalid watch configuration$"):
+    -         GrokToolWatch(cast(Framing, "json"), LIMITS)
+147 +         GrokToolWatch(cast("Framing", "json"), LIMITS)
+148 |     watcher = GrokToolWatch(Framing.OBJECT, LIMITS)
+    |
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+   --> tests\safebox\attestd\test_tool_watch.py:149:30
+    |
+147 |         GrokToolWatch(cast(Framing, "json"), LIMITS)
+148 |     watcher = GrokToolWatch(Framing.OBJECT, LIMITS)
+149 |     assert watcher.feed(cast(bytes, bytearray(b"{}"))) == Observation(
+    |                              ^^^^^
+150 |         StopReason.INVALID_OUTPUT, 0, 0
+151 |     )
+    |
+help: Add quotes
+    |
+148 |     watcher = GrokToolWatch(Framing.OBJECT, LIMITS)
+    -     assert watcher.feed(cast(bytes, bytearray(b"{}"))) == Observation(
+149 +     assert watcher.feed(cast("bytes", bytearray(b"{}"))) == Observation(
+150 |         StopReason.INVALID_OUTPUT, 0, 0
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\safebox\attestd\test_tool_watch.py:209:22
+    |
+208 | async def peer_eof(peer: socket.socket) -> bytes:
+209 |     peer.setblocking(False)
+    |                      ^^^^^
+210 |     return await asyncio.get_running_loop().sock_recv(peer, 1)
+    |
+
+pytest-raises-too-broad: `pytest.raises(OSError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\safebox\attestd\test_tool_watch.py:246:32
+    |
+244 |             assert await peer_eof(peer) == b""
+245 |             assert control.fileno() == -1
+246 |             with pytest.raises(OSError):
+    |                                ^^^^^^^
+247 |                 os.fstat(read_fd)
+248 |             assert len(calls) == 1
+    |
+
+pytest-raises-too-broad: `pytest.raises(OSError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\safebox\attestd\test_tool_watch.py:266:32
+    |
+264 |             control.sendall(b"x")
+265 |             assert peer.recv(1) == b"x"
+266 |             with pytest.raises(OSError):
+    |                                ^^^^^^^
+267 |                 os.fstat(read_fd)
+    |
+
+pytest-raises-too-broad: `pytest.raises(OSError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\safebox\attestd\test_tool_watch.py:305:32
+    |
+303 |                 await task
+304 |             assert await peer_eof(peer) == b""
+305 |             with pytest.raises(OSError):
+    |                                ^^^^^^^
+306 |                 os.fstat(read_fd)
+    |
+
+blocking-path-method-in-async-function: Async functions should not perform blocking pathlib.Path operations
+   --> tests\safebox\attestd\test_tool_watch.py:313:28
+    |
+311 | def test_no_descriptor_leak_across_clean_and_refused_real_pipes() -> None:
+312 |     async def run() -> None:
+313 |         before = len(tuple(Path("/proc/self/fd").iterdir()))
+    |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+314 |         for data in (b"{}", b'{"type":"tool_call"}', b'{"bad":'):
+315 |             with descriptors() as (read_fd, write_fd, control, _peer):
+    |
+
+blocking-path-method-in-async-function: Async functions should not perform blocking pathlib.Path operations
+   --> tests\safebox\attestd\test_tool_watch.py:326:26
+    |
+324 |                     StopReason.INVALID_OUTPUT,
+325 |                 }
+326 |         assert len(tuple(Path("/proc/self/fd").iterdir())) == before
+    |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+327 |
+328 |     asyncio.run(run())
+    |
+
+missing-newline-at-end-of-file: [*] No newline at end of file
+   --> tests\safebox\attestd\test_tool_watch.py:328:23
+    |
+326 |         assert len(tuple(Path("/proc/self/fd").iterdir())) == before
+327 |
+328 |     asyncio.run(run())
+    |                       ^
+help: Add trailing newline
+    |
+327 |
+    -     asyncio.run(run())
+328 +     asyncio.run(run())
+    |
+
+Found 16 errors.
+[*] 6 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

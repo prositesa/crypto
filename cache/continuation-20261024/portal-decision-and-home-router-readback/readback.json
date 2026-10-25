@@ -1,0 +1,102 @@
+{
+  "decision_path": "docs/spec/user-decision-2026-10-25-portal-secrets.md",
+  "decision_sha256": "1f65520706894e69812bb73a53b7529bd27ddfd7c83afec1c4add83ff33de255",
+  "source_commit": "62c5ea6a715c19724bea03f1abaeca15e3774599",
+  "user_confirmed_path_in_chat": true,
+  "interpreted_scope": "portal entry/update of provider subscriptions and trading/exchange credentials allowed; exchange-site rotation unchanged; no LIVE/paidcallsbeforegates; AIneverreceivessecrets, no credentialfiles read",
+  "router_actual_system": "Linux aarch64",
+  "source_of_router_system": "actualread-onlySSH uname-sm execfed543",
+  "direct_sha256_tool_output": "actualread-onlySSH sha256sum exec1c528c",
+  "auto_deploy_changed": false,
+  "router_writes": 0,
+  "router_registered_files": [
+    {
+      "name": "kraken_key_check",
+      "dst": "/home/trader/kraken_key_check.py",
+      "local_sha256": "05bfc3b87fbc4b17fc61724e0b08215ef7f34f01a93da1d3d58c030a2c9b5b59",
+      "router_sha256": "05bfc3b87fbc4b17fc61724e0b08215ef7f34f01a93da1d3d58c030a2c9b5b59",
+      "evidence": "actualbulkSSHinventory"
+    },
+    {
+      "name": "restart_venues",
+      "dst": "/data/archive/restart-venues.sh",
+      "local_sha256": "34b8861e13d8b3a64563f6cb281fb19657a402e416d55ad8c9d6b2201c6f869f",
+      "router_sha256": "34b8861e13d8b3a64563f6cb281fb19657a402e416d55ad8c9d6b2201c6f869f",
+      "evidence": "actualdirectSSH"
+    },
+    {
+      "name": "start_venues",
+      "dst": "/data/archive/start-venues.sh",
+      "local_sha256": "685b46ca56df8166c77b7b4e7aa51bb86b8e14ab9219072994e1caa88e9cd7ac",
+      "router_sha256": "685b46ca56df8166c77b7b4e7aa51bb86b8e14ab9219072994e1caa88e9cd7ac",
+      "evidence": "actualdirectSSH"
+    },
+    {
+      "name": "venues_enabled",
+      "dst": "/data/archive/venues.enabled",
+      "local_sha256": "9b7a7bd863194d84a583abb2ceebe5aea9835516e49296dc515b1bf3618f191c",
+      "router_sha256": "9b7a7bd863194d84a583abb2ceebe5aea9835516e49296dc515b1bf3618f191c",
+      "evidence": "actualdirectSSH"
+    },
+    {
+      "name": "venues",
+      "dst": "/data/archive/venues.py",
+      "local_sha256": "cb4dd7297ebaee15c5c2765fb2a86e68ee7a339a23b215262c225fd75d83527e",
+      "router_sha256": "cb4dd7297ebaee15c5c2765fb2a86e68ee7a339a23b215262c225fd75d83527e",
+      "evidence": "actualdirectSSH"
+    },
+    {
+      "name": "restart_recorder",
+      "dst": "/data/recorder/restart-recorder.sh",
+      "local_sha256": "22ac23259f3775fbe209c556aeeee58bd922402068c717f2009f3ecdbce267ee",
+      "router_sha256": "22ac23259f3775fbe209c556aeeee58bd922402068c717f2009f3ecdbce267ee",
+      "evidence": "actualbulkSSHinventory"
+    },
+    {
+      "name": "start_recorder",
+      "dst": "/data/recorder/start-recorder.sh",
+      "local_sha256": "10c11650d449c2c45570f05c20aa7766dd6ada3d33fbd0ab317e98024e4cf12a",
+      "router_sha256": "10c11650d449c2c45570f05c20aa7766dd6ada3d33fbd0ab317e98024e4cf12a",
+      "evidence": "actualbulkSSHinventory"
+    },
+    {
+      "name": "tape_recorder",
+      "dst": "/data/recorder/tape_recorder.py",
+      "local_sha256": "adc6e05314d3438db1e571e75fa71ae3ec87edfdca39ef09b07961525dc2ceca",
+      "router_sha256": "adc6e05314d3438db1e571e75fa71ae3ec87edfdca39ef09b07961525dc2ceca",
+      "evidence": "actualbulkSSHinventory"
+    },
+    {
+      "name": "xv_tops",
+      "dst": "/data/recorder/xv_tops.py",
+      "local_sha256": "11fcb86edca074988715b1220c178aac3abe9f1ad88d878cbeb4aa7d50a5001a",
+      "router_sha256": "11fcb86edca074988715b1220c178aac3abe9f1ad88d878cbeb4aa7d50a5001a",
+      "evidence": "actualbulkSSHinventory"
+    },
+    {
+      "name": "xv_replay_frames",
+      "dst": "/data/recorder/xv_replay_frames.json",
+      "local_sha256": "00b256ff8626431c1b7fac00c90cef3513b10e6d16d3e31bac5cb7a3ce1e8c7f",
+      "router_sha256": "00b256ff8626431c1b7fac00c90cef3513b10e6d16d3e31bac5cb7a3ce1e8c7f",
+      "evidence": "actualdirectSSH"
+    },
+    {
+      "name": "xv_replay",
+      "dst": "/data/recorder/xv_replay.py",
+      "local_sha256": "500c869ff85cc09b2b12a67e298313e22831fbeef09c7c7f338409c6a089c634",
+      "router_sha256": "500c869ff85cc09b2b12a67e298313e22831fbeef09c7c7f338409c6a089c634",
+      "evidence": "actualbulkSSHinventory"
+    },
+    {
+      "name": "xv_split_replay",
+      "dst": "/data/recorder/xv_split_replay.py",
+      "local_sha256": "a4550e2bf0d12fde53c083bcb12e075f653945bc763d44f226fe3bd201093a61",
+      "router_sha256": "a4550e2bf0d12fde53c083bcb12e075f653945bc763d44f226fe3bd201093a61",
+      "evidence": "actualbulkSSHinventory"
+    }
+  ],
+  "registered_all12_match": true,
+  "bulk_inventory_false_drift": 5,
+  "inventory_snapshot_sha256": "63885d709b0e6e067fde8c9d6951398adbc6455fee105e3e2ef3c8ab0af90167",
+  "bulk_limit_cause": "inventory_command uses find-xdev andsmalltextsize filters; excludes4archivepaths/large11.7MBreplay, directregisteredqueries match. deployremote_hashes already queriesexactdestinations. No recopy/restarts needed."
+}

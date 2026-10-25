@@ -1,0 +1,9 @@
+os-listdir: Use `pathlib.Path.iterdir()` instead.
+   --> tests\safebox\attestd\test_tool_watch.py:310:16
+    |
+309 | def descriptor_count() -> int:
+310 |     return len(os.listdir("/proc/self/fd"))
+    |                ^^^^^^^^^^
+help: Replace with `Path(...).iterdir()`
+
+Found 1 error.

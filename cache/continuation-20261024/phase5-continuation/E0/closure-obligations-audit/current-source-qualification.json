@@ -1,0 +1,335 @@
+{
+  "current_head": "f1cc6e6f79963991aa279737434a4f81d2a0a076",
+  "exact_contracts": {
+    "AR-P-05-DISPATCH": {
+      "exact_ContractSpec_ast": "ContractSpec(contract_id='AR-P-05-DISPATCH', name='AR-P-05: dispatch and emergency never reach durable services or engines', kind='exact_optional_forbidden', document='P5 PLAN 4.1(c), E0; EX-T06 / RC-14', options={'source_modules': P5_DISPATCH_SOURCES, 'forbidden_modules': P5_DISPATCH_FORBIDDEN}, fixture={'trader/execution/dispatch.py': 'import trader.store\\n'}, scalars={'allow_indirect_imports': False})",
+      "exact_toml_row": {
+        "allow_indirect_imports": false,
+        "broken_contract_guidance": "P5 E0 / EX-T06 / RC-14: dispatch, emergency, ejournal, volatile and emergency_mode depend only on injected L0 ports; no durable services, risk, OMS, bus, recon, AI or satellites, even indirectly.",
+        "forbidden_modules": [
+          "trader.store",
+          "trader.execution.oms",
+          "trader.bus",
+          "trader.recon",
+          "trader.risk",
+          "trader.agent",
+          "trader.tools",
+          "trader.learn",
+          "trader.admin.api",
+          "trader_dash",
+          "trader_ctl",
+          "trader_harness",
+          "trader_shim",
+          "trader_lab"
+        ],
+        "id": "AR-P-05-DISPATCH",
+        "name": "AR-P-05: dispatch and emergency never reach durable services or engines",
+        "source_modules": [
+          "trader.execution.dispatch",
+          "trader.execution.emergency",
+          "trader.execution.ejournal",
+          "trader.execution.volatile",
+          "trader.sys.control.emergency_mode"
+        ],
+        "type": "exact_optional_forbidden"
+      },
+      "fixture": {
+        "trader/execution/dispatch.py": "import trader.store\n"
+      }
+    },
+    "AR-P-05-GUARD": {
+      "exact_ContractSpec_ast": "ContractSpec(contract_id='AR-P-05-GUARD', name='AR-P-05: protection and reconciliation never call the risk engine', kind='exact_optional_forbidden', document='P5 PLAN 4.1(c), E0; P4 H5-06 / RK-17', options={'source_modules': frozenset({'trader.execution.guard', 'trader.recon'}), 'forbidden_modules': frozenset({'trader.risk'})}, fixture={'trader/execution/guard.py': 'import trader.risk\\n'}, scalars={'allow_indirect_imports': False})",
+      "exact_toml_row": {
+        "allow_indirect_imports": false,
+        "broken_contract_guidance": "P5 E0 / P4 H5-06: protective Guard and Recon use the independent L0 reduce-only validity helper, never trader.risk or evaluate.",
+        "forbidden_modules": [
+          "trader.risk"
+        ],
+        "id": "AR-P-05-GUARD",
+        "name": "AR-P-05: protection and reconciliation never call the risk engine",
+        "source_modules": [
+          "trader.execution.guard",
+          "trader.recon"
+        ],
+        "type": "exact_optional_forbidden"
+      },
+      "fixture": {
+        "trader/execution/guard.py": "import trader.risk\n"
+      }
+    }
+  },
+  "linter_delta_qualification": {
+    "added_primitive_contract": {
+      "broken_contract_guidance": "Q-SI3-1/A3 and Linux L6/L7: direct cipher and KDF primitive imports belong in trader.admin; the sole credential importer is separately pinned by the scope rule. Original Win32 and SAFE_BOX graph contracts remain in force.",
+      "forbidden_modules": [
+        "cryptography.hazmat.primitives.ciphers",
+        "cryptography.hazmat.primitives.kdf"
+      ],
+      "id": "AR-B-01-VAULT-PRIMITIVES",
+      "name": "AR-B-01: cipher and KDF primitives stay in admin",
+      "source_modules": [
+        "trader.config",
+        "trader.store",
+        "trader.bus",
+        "trader.sys",
+        "trader.marketdata",
+        "trader.intel",
+        "trader.risk",
+        "trader.execution",
+        "trader.recon",
+        "trader.adapters",
+        "trader.agent",
+        "trader.tools",
+        "trader.learn"
+      ],
+      "type": "vault_primitive_imports"
+    },
+    "exact_native_lint_invocation_parse_report_suffix_ast": true,
+    "fixture_builder_original_body_ast_exact_after_removing_regular_root_validation": true,
+    "native_policy_weakening_disclosed": "M03 removes only store from the DISPATCH policy; M04 replaces the risk ban with a valid config-only list. Original unchanged tests already inject the exact two planned forbidden imports; native output becomes KEPT and the required BROKEN assertion fails. No new fault/fixture/test mutation is claimed.",
+    "new_guard_effect": "Requires each configured regular root and fixture-producer origin to be the actual synthetic fixture path, plus actual repository primitive-plugin origin. Existing builder writes every current regular root and the exact named fixture files; no changed edge or assertion.",
+    "other_changes": "Accepted Linux credential contract changes do not add a store/risk prohibition that could mask these primary assertions. No crypto imports exist in either synthetic fault graph; new primitive contract remains irrelevant to the two edges.",
+    "primitive_imports_absent_in_exact_empty_mirror_and_two_payloads": true,
+    "run_import_linter_ast_exact_after_removing_two_preflight_only_arguments": true,
+    "two_fixture_import_payloads": [
+      "import trader.store\n",
+      "import trader.risk\n"
+    ]
+  },
+  "note": "Source qualification of actual historical proofs, never a claim of fresh f1cc mutant execution.",
+  "old_head": "e1b4e89e7473f73a7b13d713ff74c683528c0412",
+  "profile_file_byte_exact": true,
+  "requirements_locks_byte_exact": true,
+  "row_checks": {
+    "M01": [
+      {
+        "ast_sha256": "d262a879eebc260fc6d60309fc1f410aaacd1740eaabd2a85b435335e8868736",
+        "definition": "test_phase_5_opens_exactly_its_named_homes_without_a_grant",
+        "exact": true,
+        "path": "tests/architecture/test_tripwires.py"
+      },
+      {
+        "ast_sha256": "0a48ec210fe30bc769a9153d43ad3432d024a9542443b006cd8986d961b274aa",
+        "definition": "Grant",
+        "exact": true,
+        "path": "tests/architecture/rules/scope.py"
+      },
+      {
+        "assignment": "PHASE_5_GRANTS",
+        "ast_sha256": "f217ece579965832bd632d83e033cabe4f0e799efdf7da507335462b328c704e",
+        "exact": true,
+        "path": "tests/architecture/rules/scope.py"
+      },
+      {
+        "assignment": "PHASE_5_PACKAGES",
+        "ast_sha256": "65a566b3672fa7f68e5516d3b431c8bfef409430dada2a15fb7d196cbaefe2ff",
+        "exact": true,
+        "path": "tests/architecture/rules/scope.py"
+      }
+    ],
+    "M02": [
+      {
+        "byte_sha256": "9905b7d64ffcd045e2952b8766a30a0f69427dc56279d52f0be74f57de32556d",
+        "exact": true,
+        "path": "src/trader/adapters/sim/__init__.py"
+      },
+      {
+        "byte_sha256": "393a39858eb792f058eeedf59e1e0099c03ef4a5dc097343b60f846343ad9f7d",
+        "exact": true,
+        "path": "tests/security/test_write_path_confinement.py"
+      },
+      {
+        "byte_sha256": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d",
+        "exact": true,
+        "path": "tests/architecture/rules/sources.py"
+      },
+      {
+        "byte_sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+        "exact": true,
+        "path": "tests/conftest.py"
+      },
+      {
+        "byte_sha256": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+        "exact": true,
+        "path": "requirements.lock"
+      },
+      {
+        "byte_sha256": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+        "exact": true,
+        "path": "requirements-dev.lock"
+      }
+    ],
+    "M03": [
+      {
+        "ast_sha256": "47f60ee2889093c801a3d6f3d66d44a78cd204c40d3bccb9c3818cdbd53bc09c",
+        "definition": "test_violating_fixture_breaks_exactly_its_contract",
+        "exact": true,
+        "path": "tests/architecture/test_import_contracts.py"
+      },
+      {
+        "ast_sha256": "0dc9c198c647834e8d1573d18e41511c89e6b021ca3183b42557d888b28cfb82",
+        "definition": "ExactOptionalSourcesForbiddenContract",
+        "exact": true,
+        "path": "tests/architecture/rules/exec_static.py"
+      },
+      {
+        "ast_sha256": "f4be58f17faa82695445d1e9cdeb8b9cfb302915513acc3ce9f08d2d4b0fd8e9",
+        "definition": "ContractSpec",
+        "exact": true,
+        "path": "tests/architecture/rules/contracts.py"
+      },
+      {
+        "ast_sha256": "3bcd7583d25600180a84e7d54d975e4b50431fad8941587b50658430266cb960",
+        "definition": "LinterRun",
+        "exact": true,
+        "path": "tests/architecture/rules/linter.py"
+      },
+      {
+        "ast_sha256": "e288b148f37a758fcb845e28ec1a73ef2af3b99d4636f5684f562bd6ef46f975",
+        "definition": "parse_output",
+        "exact": true,
+        "path": "tests/architecture/rules/linter.py"
+      },
+      {
+        "assignment": "P5_DISPATCH_SOURCES",
+        "ast_sha256": "4e8e4e51e9e9d06a2d58689f6ae8e33ef979fa79583c9b521060a1964c6bc896",
+        "exact": true,
+        "path": "tests/architecture/rules/contracts.py"
+      },
+      {
+        "assignment": "P5_DISPATCH_FORBIDDEN",
+        "ast_sha256": "8fbd007596870698d767e3ea1dc3a90416dd95af97af54d9e51aba715c9a3af0",
+        "exact": true,
+        "path": "tests/architecture/rules/contracts.py"
+      }
+    ],
+    "M04": [
+      {
+        "ast_sha256": "47f60ee2889093c801a3d6f3d66d44a78cd204c40d3bccb9c3818cdbd53bc09c",
+        "definition": "test_violating_fixture_breaks_exactly_its_contract",
+        "exact": true,
+        "path": "tests/architecture/test_import_contracts.py"
+      },
+      {
+        "ast_sha256": "0dc9c198c647834e8d1573d18e41511c89e6b021ca3183b42557d888b28cfb82",
+        "definition": "ExactOptionalSourcesForbiddenContract",
+        "exact": true,
+        "path": "tests/architecture/rules/exec_static.py"
+      },
+      {
+        "ast_sha256": "f4be58f17faa82695445d1e9cdeb8b9cfb302915513acc3ce9f08d2d4b0fd8e9",
+        "definition": "ContractSpec",
+        "exact": true,
+        "path": "tests/architecture/rules/contracts.py"
+      },
+      {
+        "ast_sha256": "3bcd7583d25600180a84e7d54d975e4b50431fad8941587b50658430266cb960",
+        "definition": "LinterRun",
+        "exact": true,
+        "path": "tests/architecture/rules/linter.py"
+      },
+      {
+        "ast_sha256": "e288b148f37a758fcb845e28ec1a73ef2af3b99d4636f5684f562bd6ef46f975",
+        "definition": "parse_output",
+        "exact": true,
+        "path": "tests/architecture/rules/linter.py"
+      },
+      {
+        "assignment": "P5_DISPATCH_SOURCES",
+        "ast_sha256": "4e8e4e51e9e9d06a2d58689f6ae8e33ef979fa79583c9b521060a1964c6bc896",
+        "exact": true,
+        "path": "tests/architecture/rules/contracts.py"
+      },
+      {
+        "assignment": "P5_DISPATCH_FORBIDDEN",
+        "ast_sha256": "8fbd007596870698d767e3ea1dc3a90416dd95af97af54d9e51aba715c9a3af0",
+        "exact": true,
+        "path": "tests/architecture/rules/contracts.py"
+      }
+    ],
+    "M05": [
+      {
+        "ast_sha256": "0e8d2cf70d5b5a33ab9ea9f591cd59c53b5233c3784f941d921dba81d1703223",
+        "definition": "test_a_crash_cannot_be_swallowed",
+        "exact": true,
+        "path": "tests/architecture/test_exec_static.py"
+      },
+      {
+        "assignment": "_BROAD_EXCEPTIONS",
+        "ast_sha256": "5d02498c12682cb2d11a53de7e2396c21a3bbe4260a27371c3837ae3927e72a0",
+        "exact": true,
+        "path": "tests/architecture/rules/exec_static.py"
+      },
+      {
+        "ast_sha256": "81aa72917ea87f9b27ada8f307024f28d6ee282b11a33b7691ca4f9b7b4acb3d",
+        "definition": "_exception_findings",
+        "exact": true,
+        "path": "tests/architecture/rules/exec_static.py"
+      },
+      {
+        "ast_sha256": "03656d113d743d952dce22cdd224a98ac1231548567828b9b7cf180d69b314ea",
+        "definition": "_qualified",
+        "exact": true,
+        "path": "tests/architecture/rules/exec_static.py"
+      },
+      {
+        "ast_sha256": "4abf971d69388dc4eae3e6e73016d719d630761681ba90a532cab85900c748c1",
+        "definition": "_aliases",
+        "exact": true,
+        "path": "tests/architecture/rules/exec_static.py"
+      },
+      {
+        "ast_sha256": "aae9b9b750a48b3818b15c3c21b8ef8ee480ae79bb047d75b442257ebe9a4a85",
+        "definition": "_terminal",
+        "exact": true,
+        "path": "tests/architecture/rules/exec_static.py"
+      },
+      {
+        "ast_sha256": "86bbd617f7a861c40cef2657fa345bfc32343f24351e4a943f3825e13b2e930e",
+        "definition": "is_execution_source",
+        "exact": true,
+        "path": "tests/architecture/rules/exec_static.py"
+      },
+      {
+        "ast_sha256": "0d6eb1d96f85c1cdcf775cd486006076ea7503a4a38b22f2e4e717cd243fdd64",
+        "definition": "scan_exec_controls",
+        "exact": true,
+        "path": "tests/architecture/rules/exec_static.py"
+      },
+      {
+        "ast_sha256": "7e5291f7be1737a6a66cb3c45508f453b922d7aad0f1ef9d329d9680062b207d",
+        "definition": "_import_findings",
+        "exact": true,
+        "path": "tests/architecture/rules/exec_static.py"
+      },
+      {
+        "ast_sha256": "72f87b4c70b9368e0dcaab63a25b128936d2b510875a487e015d8965459648a0",
+        "definition": "_reference_findings",
+        "exact": true,
+        "path": "tests/architecture/rules/exec_static.py"
+      },
+      {
+        "assignment": "EXECUTION_ROOTS",
+        "ast_sha256": "dccc4451fd9613f4434423a46f69d702d076c9d2cd5b58a494036418825969e1",
+        "exact": true,
+        "path": "tests/architecture/rules/exec_static.py"
+      },
+      {
+        "assignment": "EXECUTION_L0",
+        "ast_sha256": "5156360896f7b1e9a976d0d95bc92582a2bc13d066bc555ef80e13ae6a7a42c9",
+        "exact": true,
+        "path": "tests/architecture/rules/exec_static.py"
+      },
+      {
+        "byte_sha256": "cc0a016f39094340c3983c883ba0fb8fc66a7e437eb891f716fe515a95193f60",
+        "exact": true,
+        "path": "tests/architecture/rules/clock.py"
+      },
+      {
+        "byte_sha256": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d",
+        "exact": true,
+        "path": "tests/architecture/rules/sources.py"
+      }
+    ]
+  }
+}

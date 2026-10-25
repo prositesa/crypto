@@ -1,0 +1,16 @@
+implicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection
+   --> tests\architecture\test_import_contracts.py:292:9
+    |
+290 |       config = _configuration()
+291 |       assert config["contract_types"] == [
+292 | /         "vault_primitive_imports: "
+293 | |         "tests.architecture.rules.vault_crypto.VaultPrimitiveImportContract"
+    | |____________________________________________________________________________^
+294 |       ]
+295 |       contract = _configured_contracts()[PRIMITIVE_CONTRACT_ID]
+    |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+
+Found 1 error.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

@@ -1,0 +1,66 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\architecture\test_import_contracts.py:14:1
+   |
+12 |   """
+13 |
+14 | / import json
+15 | | import tomllib
+16 | | from pathlib import Path
+17 | | from typing import Any
+18 | |
+19 | | import pytest
+20 | |
+21 | | from tests.architecture.rules.contracts import (
+22 | |     CONTRACTS,
+23 | |     NOT_YET_ENFORCED,
+24 | |     RISK_PACKAGE,
+25 | |     ROOT_PACKAGES,
+26 | |     ContractSpec,
+27 | | )
+28 | | from tests.architecture.rules.linter import (
+29 | |     BROKEN,
+30 | |     KEPT,
+31 | |     LinterRun,
+32 | |     build_fixture_project,
+33 | |     run_import_linter,
+34 | | )
+35 | | from importlinter.domain.contract import InvalidContractOptions
+36 | |
+37 | | from tests.architecture.rules.sources import python_files
+38 | | from tests.architecture.rules.vault_crypto import (
+39 | |     PrimitiveScanError,
+40 | |     VaultPrimitiveImportContract,
+41 | |     scan_primitive_imports,
+42 | |     scan_primitive_packages,
+43 | | )
+44 | | from tests.conftest import PROJECT_ROOT
+45 | | from tests.unit.scaffold.test_layout import EXPECTED_PACKAGES
+   | |_____________________________________________________________^
+46 |
+47 |   # The ids of the enforced contracts, typed in again (never derived from CONTRACTS): the second,
+   |
+help: Organize imports
+   |
+19 | import pytest
+20 + from importlinter.domain.contract import InvalidContractOptions
+21 |
+--------------------------------------------------------------------------------
+35 | )
+   - from importlinter.domain.contract import InvalidContractOptions
+   -
+36 | from tests.architecture.rules.sources import python_files
+   |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\architecture\test_import_contracts.py:293:101
+    |
+291 |     config = _configuration()
+292 |     assert config["contract_types"] == [
+293 |         "vault_primitive_imports: tests.architecture.rules.vault_crypto.VaultPrimitiveImportContract"
+    |                                                                                                     ^
+294 |     ]
+295 |     contract = _configured_contracts()[PRIMITIVE_CONTRACT_ID]
+    |
+
+Found 2 errors.
+[*] 1 fixable with the `--fix` option.

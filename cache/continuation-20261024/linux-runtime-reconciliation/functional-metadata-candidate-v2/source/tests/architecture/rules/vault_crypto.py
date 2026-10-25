@@ -6,10 +6,12 @@ leaving every original graph contract, including the Win32 rule, unchanged.
 """
 
 import ast
+import keyword
+import os
 from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from importlinter.application import output
 from importlinter.domain import fields
@@ -34,7 +36,9 @@ class PrimitiveImport:
 
 def _module_name(value: str) -> bool:
     parts = value.split(".")
-    return len(parts) >= 2 and all(part.isidentifier() for part in parts)
+    return len(parts) >= 2 and all(
+        part.isidentifier() and not keyword.iskeyword(part) for part in parts
+    )
 
 
 def _literal_names(values: Iterable[str], *, option: str) -> tuple[str, ...]:
@@ -67,6 +71,10 @@ def scan_primitive_imports(
     return tuple(sorted(findings, key=lambda row: (row.path, row.line, row.module)))
 
 
+def _walk_error(error: OSError) -> None:
+    raise PrimitiveScanError("cannot enumerate a configured source package") from error
+
+
 def scan_primitive_packages(
     project: Path, *, source_modules: Iterable[str], forbidden_modules: Iterable[str]
 ) -> tuple[PrimitiveImport, ...]:
@@ -80,9 +88,15 @@ def scan_primitive_packages(
     paths: set[Path] = set()
     for name in sources:
         package = root.joinpath(*name.split("."))
+        if not package.resolve().is_relative_to(root):
+            raise PrimitiveScanError("source package leaves this project's src directory")
         if not package.is_dir() or not (package / "__init__.py").is_file():
             raise PrimitiveScanError(f"source package is missing: {name}")
-        paths.update(package.rglob("*.py"))
+        for directory, subdirectories, filenames in os.walk(package, onerror=_walk_error):
+            parent = Path(directory)
+            if any((parent / child).is_symlink() for child in subdirectories):
+                raise PrimitiveScanError("source package contains a linked directory")
+            paths.update(parent / child for child in filenames if child.endswith(".py"))
     for path in sorted(paths):
         if not path.resolve().is_relative_to(root):
             raise PrimitiveScanError("source path leaves this project's src directory")
@@ -91,9 +105,7 @@ def scan_primitive_packages(
             source = path.read_text(encoding="utf-8")
         except (OSError, UnicodeError) as error:
             raise PrimitiveScanError(f"cannot read {label}") from error
-        findings.extend(
-            scan_primitive_imports(source, label=label, forbidden_modules=prefixes)
-        )
+        findings.extend(scan_primitive_imports(source, label=label, forbidden_modules=prefixes))
     return tuple(findings)
 
 
@@ -113,13 +125,13 @@ class VaultPrimitiveImportContract(Contract):
         if errors:
             raise InvalidContractOptions(errors)
 
-    def check(self, graph: ImportGraph, verbose: bool) -> ContractCheck:
+    def check(self, graph: "ImportGraph", verbose: bool) -> ContractCheck:
         del graph, verbose
         try:
             findings = scan_primitive_packages(
                 Path.cwd(),
-                source_modules=self.source_modules,
-                forbidden_modules=self.forbidden_modules,
+                source_modules=cast("Iterable[str]", self.source_modules),
+                forbidden_modules=cast("Iterable[str]", self.forbidden_modules),
             )
         except (OSError, PrimitiveScanError) as error:
             return ContractCheck(kept=False, metadata={"violations": [str(error)]})

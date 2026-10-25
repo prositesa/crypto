@@ -19,29 +19,49 @@ from pathlib import Path
 from tests.architecture.rules.sources import SRC_ROOT
 from tests.conftest import PROJECT_ROOT
 
-_DRIVER = (
-    "import importlib.util, json, pathlib, sys, tomllib\n"
-    "with open('pyproject.toml', 'rb') as config_file:\n"
-    "    config = tomllib.load(config_file)['tool']['importlinter']\n"
-    "source_root = pathlib.Path('src').resolve()\n"
-    "origins = {}\n"
-    "for name in config['root_packages']:\n"
-    "    spec = importlib.util.find_spec(name)\n"
-    "    expected = source_root / name / '__init__.py'\n"
-    "    if spec is None or spec.origin is None or pathlib.Path(spec.origin).resolve() != expected:\n"
-    "        raise RuntimeError('fixture package origin mismatch: ' + name)\n"
-    "    origins[name] = str(pathlib.Path(spec.origin).resolve())\n"
-    "plugin_name = 'tests.architecture.rules.vault_crypto'\n"
-    "plugin = importlib.util.find_spec(plugin_name)\n"
-    "expected_plugin = pathlib.Path(sys.argv[1]).resolve()\n"
-    "if plugin is None or plugin.origin is None or pathlib.Path(plugin.origin).resolve() != expected_plugin:\n"
-    "    raise RuntimeError('vault primitive contract origin mismatch')\n"
-    "origins[plugin_name] = str(expected_plugin)\n"
-    "print('IMPORT_LINTER_ORIGINS ' + json.dumps(origins, sort_keys=True), flush=True)\n"
-    "import sys\n"
-    "from importlinter.cli import lint_imports\n"
-    "sys.exit(lint_imports(no_cache=True, no_logo=True))\n"
-)
+_DRIVER = """import importlib.machinery
+import importlib.util
+import json
+from pathlib import Path
+import sys
+import tomllib
+with open("pyproject.toml", "rb") as config_file:
+    config = tomllib.load(config_file)["tool"]["importlinter"]
+source_root = Path("src").resolve()
+origins = {}
+for name in config["root_packages"]:
+    spec = importlib.util.find_spec(name)
+    expected = source_root / name / "__init__.py"
+    if spec is None or spec.origin is None or Path(spec.origin).resolve() != expected:
+        raise RuntimeError("fixture package origin mismatch: " + name)
+    origins[name] = str(Path(spec.origin).resolve())
+plugin_name = "tests.architecture.rules.vault_crypto"
+plugin = importlib.util.find_spec(plugin_name)
+expected_plugin = Path(sys.argv[1]).resolve()
+if plugin is None or plugin.origin is None or Path(plugin.origin).resolve() != expected_plugin:
+    raise RuntimeError("vault primitive contract origin mismatch")
+origins[plugin_name] = str(expected_plugin)
+print("IMPORT_LINTER_ORIGINS " + json.dumps(origins, sort_keys=True), flush=True)
+if sys.argv[2] == "fixture":
+    source_origins = {}
+    for path in sorted(source_root.rglob("*.py")):
+        if not path.read_bytes():
+            continue
+        relative = path.relative_to(source_root)
+        if path.name == "__init__.py":
+            module = ".".join(relative.parts[:-1])
+            search = path.parent.parent
+        else:
+            module = ".".join((*relative.parts[:-1], path.stem))
+            search = path.parent
+        spec = importlib.machinery.PathFinder.find_spec(module, [str(search)])
+        if spec is None or spec.origin is None or Path(spec.origin).resolve() != path.resolve():
+            raise RuntimeError("fixture producer origin mismatch: " + module)
+        source_origins[module] = str(path.resolve())
+    print("IMPORT_LINTER_SOURCES " + json.dumps(source_origins, sort_keys=True), flush=True)
+from importlinter.cli import lint_imports
+sys.exit(lint_imports(no_cache=True, no_logo=True))
+"""
 _VERDICT = re.compile(r"^(?P<name>.+) (?P<verdict>KEPT|BROKEN)\s*$")
 _ANALYZED = re.compile(r"^Analyzed (?P<files>\d+) files, (?P<edges>\d+) dependencies\.\s*$")
 KEPT = "KEPT"
@@ -93,6 +113,7 @@ def run_import_linter(project: Path) -> LinterRun:
             "-c",
             _DRIVER,
             str(PROJECT_ROOT / "tests/architecture/rules/vault_crypto.py"),
+            "real" if project.resolve() == PROJECT_ROOT.resolve() else "fixture",
         ],
         cwd=project,
         env=environment,

@@ -1,0 +1,41 @@
+{
+  "status": "FROZEN_V4_TWO_FILE_TYPE_ONLY_DELTA_STATIC_GREEN_PEER_PENDING",
+  "candidate_root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\l6-integration-candidate-v4\\source",
+  "files": [
+    {
+      "path": "tests/unit/vault/test_static_rules.py",
+      "before_sha256": "9408b650d2fe897508a3972eaecf88ba7729e5eec98ddd01e4716b71f2e33997",
+      "sha256": "034359808e8300a50c6ec67f8d34703390ffc8b7b387950a7f92905f2127befe",
+      "bytes": 25903,
+      "whole_AST_exact_after_declared_normalization": true,
+      "ruff_check": "PASS",
+      "format": "PASS"
+    },
+    {
+      "path": "tests/unit/vault/test_private_half.py",
+      "before_sha256": "c2de728294bef73e892436ce535e9fa873f894660627df1b355cddc9934b3569",
+      "sha256": "e5c104d26e57f41127fefa8ffdd31eb3121351d357a5ade668f5475bcc366ac4",
+      "bytes": 9879,
+      "whole_AST_exact_after_declared_normalization": true,
+      "ruff_check": "PASS",
+      "format": "PASS"
+    }
+  ],
+  "patch_sha256": "f6b4590b3b1f32e523043dbe0b50122f578eeaada976d60ea5de38db67626ff8",
+  "actual_WT_diagnostic": {
+    "source": "74b",
+    "raw_sha256": "81e644742a3eb124e6ba8bcacab92bbfa07df6442d6c0043b2295b062a1c0934",
+    "new_errors": 3
+  },
+  "delta": [
+    "calls list annotation is exactly list[tuple[str,str]], preserving empty value and collection logic.",
+    "Native original entry opener explicitly imported from fileformat; consumer module actual __dict__ binding identity checked via vars(owner), never a native-vs-native tautology; same owner monkeypatch target and every oracle/threshold preserved. FileVault source has no module __getattr__, so binding lookup tests the exact same native alias."
+  ],
+  "unmodified": "All other integration source/proofs stay frozen; V3 global/nonlocal/owner controls exact; no annotation ignore or producer API/grant change.",
+  "actions": {
+    "project_imports": 0,
+    "tests_mypy_native_mirror": 0,
+    "tracked_Git_docs": 0
+  },
+  "acceptance": "Type-only source proposal pending KR4 delta peer and ROOT actual WT checks; ongoing74b native jobs not replayed/canceled."
+}

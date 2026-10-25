@@ -1,0 +1,43 @@
+--- frozen/tests/unit/vault/test_static_rules.py
++++ v4/tests/unit/vault/test_static_rules.py
+@@ -556,7 +556,7 @@
+ 
+ 
+ def test_only_the_explicit_new_key_handler_exports_vault_key_text() -> None:
+-    calls = []
++    calls: list[tuple[str, str]] = []
+     for path in package_files():
+         tree = ast.parse(path.read_text(encoding="utf-8"))
+         for function in ast.walk(tree):
+--- frozen/tests/unit/vault/test_private_half.py
++++ v4/tests/unit/vault/test_private_half.py
+@@ -26,6 +26,7 @@
+ from trader.admin.vault import fileformat as crypto
+ from trader.admin.vault import filevault as owner
+ from trader.admin.vault.errors import KeyExistsError, KeyNotFoundError
++from trader.admin.vault.fileformat import open_entry_record
+ from trader.admin.vault.keypairs import KeyManager, KeyStatus, private_entry, record_entry
+ from trader.admin.vault.secret import Secret
+ from trader_domain.clock import ManualClock
+@@ -212,8 +213,8 @@
+ ) -> None:
+     case, keys = file_pair
+     decrypted: list[str] = []
+-    original = crypto.open_entry_record
+-    assert owner.open_entry_record is original
++    original = open_entry_record
++    assert vars(owner)["open_entry_record"] is original
+ 
+     def observed(subkeys: crypto.Subkeys, namespace: str, record: crypto.EntryRecord) -> Secret:
+         decrypted.append(record.name)
+@@ -234,8 +235,8 @@
+ ) -> None:
+     _, keys = file_pair
+     decrypted: list[str] = []
+-    original = crypto.open_entry_record
+-    assert owner.open_entry_record is original
++    original = open_entry_record
++    assert vars(owner)["open_entry_record"] is original
+ 
+     def observed(subkeys: crypto.Subkeys, namespace: str, record: crypto.EntryRecord) -> Secret:
+         decrypted.append(record.name)

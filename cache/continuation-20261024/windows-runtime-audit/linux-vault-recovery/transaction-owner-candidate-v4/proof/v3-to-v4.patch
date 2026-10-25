@@ -1,0 +1,108 @@
+--- v3/src/trader/admin/vault/filevault.py
++++ v4/src/trader/admin/vault/filevault.py
+@@ -27,6 +27,7 @@
+     InvalidNameError,
+     SecretNotFoundError,
+     SecretTooLargeError,
++    SecretWipedError,
+     VaultBusyError,
+     VaultCommittedCleanupError,
+     VaultCommitUncertainError,
+@@ -59,6 +60,7 @@
+ )
+ from trader.admin.vault.secret import Secret
+ from trader.admin.vault.vault import (
++    printable_name,
+     target_name,
+     validate_entry_name,
+     validate_namespace,
+@@ -791,6 +793,7 @@
+         SecretNotFoundError: "NOT_FOUND",
+         EmptySecretError: "EMPTY",
+         SecretTooLargeError: "TOO_LARGE",
++        SecretWipedError: "WIPED",
+         VaultFileAbsentError: "ABSENT",
+         VaultPermissionError: "PERMISSIONS",
+         VaultStorageError: "STORAGE",
+@@ -830,6 +833,8 @@
+         raise SecretNotFoundError("secret not found")
+     if reason == "EMPTY":
+         raise EmptySecretError("empty secret")
++    if reason == "WIPED":
++        raise SecretWipedError("the secret was wiped")
+     if reason == "TOO_LARGE":
+         raise SecretTooLargeError("secret exceeds vault bound")
+     _refuse_read(reason)
+@@ -1538,7 +1543,7 @@
+             if kind == "exists":
+                 value = record is not None
+             elif record is None:
+-                return _ReadResult("NOT_FOUND", None)
++                return _ReadResult("NOT_FOUND", name)
+             else:
+                 value = open_entry_record(opened[2], config.namespace, record)
+         elif kind == "check":
+@@ -1562,6 +1567,10 @@
+ 
+ 
+ def _finish_read(result: _ReadResult) -> object:
++    if result.reason == "NOT_FOUND" and type(result.value) is str:
++        safe_name = printable_name(result.value)
++        del result
++        raise SecretNotFoundError(f"no entry named {safe_name}")
+     if result.reason != "OK":
+         _raise_owner(result.reason)
+     return result.value
+--- v3/tests/unit/vault/test_file_vault_io.py
++++ v4/tests/unit/vault/test_file_vault_io.py
+@@ -25,6 +25,7 @@
+ from trader.admin.vault.errors import (
+     InvalidNameError,
+     SecretNotFoundError,
++    SecretWipedError,
+     VaultBusyError,
+     VaultCommittedCleanupError,
+     VaultCommitUncertainError,
+@@ -872,3 +873,42 @@
+     assert {
+         path.name: path.read_bytes() for path in (world.directory / "backup").iterdir()
+     } == backups
++
++
++def test_missing_fetch_preserves_the_named_refusal_without_retaining_owner_secrets(
++    world: World,
++) -> None:
++    with pytest.raises(SecretNotFoundError, match="no_such_entry") as caught:
++        world.vault.fetch("no_such_entry")
++    assert str(caught.value) == "no entry named no_such_entry"
++    _assert_closed_owner_frames(caught.value, "synthetic-private-canary-never-retained")
++
++
++def test_store_of_a_wiped_secret_preserves_its_class_without_entropy_or_mutation(
++    world: World, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    before = {
++        str(path.relative_to(world.directory)): path.read_bytes()
++        for path in world.directory.rglob("*")
++        if path.is_file()
++    }
++    generation = world.vault.generation()
++    secret = Secret(b"synthetic-private-canary-never-retained")
++    secret.wipe()
++
++    def forbidden(_: int) -> bytes:
++        pytest.fail("wiped secret consumed a nonce")
++
++    monkeypatch.setattr(owner, "_owner_nonce", forbidden)
++    with pytest.raises(SecretWipedError) as caught:
++        world.vault.store("alpha", secret)
++    assert str(caught.value) == "the secret was wiped"
++    assert secret.is_wiped
++    _assert_closed_owner_frames(caught.value, "synthetic-private-canary-never-retained")
++    assert world.vault.generation() == generation
++    assert not world.vault.exists("alpha")
++    assert {
++        str(path.relative_to(world.directory)): path.read_bytes()
++        for path in world.directory.rglob("*")
++        if path.is_file()
++    } == before

@@ -1,0 +1,39 @@
+{
+  "status": "V4_CACHE_SOURCE_DELTA_FROZEN_STATIC_PENDING_IF_NONZERO",
+  "candidate_root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\transaction-owner-candidate-v4\\source",
+  "files": [
+    {
+      "path": "src/trader/admin/vault/filevault.py",
+      "v3_sha256": "410ba32fbfbe8c8c0380f67964afb5adf939933fc4b3c21430922b9be40d180e",
+      "sha256": "f9f0827ab7a370c9d00160452dcca33e2f80f5105306101d177407ad6ed8ef01",
+      "bytes": 65048,
+      "ruff_check_exit": 0,
+      "format_exit": 0
+    },
+    {
+      "path": "tests/unit/vault/test_file_vault_io.py",
+      "v3_sha256": "c5668e625c349d8b9760f62c18ddead8a636489726bbfbe32917ab6feef851f8",
+      "sha256": "bef5d8223c4cef600c5dfe616ddcecd4f6a7c6eac7f470704a0dbb9f36866212",
+      "bytes": 32949,
+      "ruff_check_exit": 0,
+      "format_exit": 0
+    }
+  ],
+  "changed_producer_definitions": [
+    "_owner_reason",
+    "_raise_owner",
+    "_closed_read",
+    "_finish_read"
+  ],
+  "all_other_producer_definitions_AST_exact": true,
+  "all_existing_test_definitions_AST_exact": true,
+  "v3_source_ready_sha256": "19ac8783d1081e7ea52424e592a780930b5aa240549272907bc5314255b8c19e",
+  "patch_sha256": "4e72b3ffba3a340f3966816478d1ab8df3407cc8c18b86a2f65b87b1eb6cb0c5",
+  "semantics": "Named missing-entry text is produced only from validated canonical name through printable_name after raw owner frames close; native SecretWipedError maps to same fixed class. No invalid/raw name/secret/foreign exception retained. No other kernels or V2 repairs altered.",
+  "native_imports_mypy_tests": 0,
+  "tracked_Git_docs": 0,
+  "controls": [
+    "test_missing_fetch_preserves_the_named_refusal_without_retaining_owner_secrets",
+    "test_store_of_a_wiped_secret_preserves_its_class_without_entropy_or_mutation"
+  ]
+}

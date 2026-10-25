@@ -1,0 +1,42 @@
+{
+  "schema": "p5-e2-algo-review-three-repair-prepared-only-v1",
+  "status": "CACHE_PROPOSAL_ONLY_WAITING_ROOT_NATIVE_ENGINE_CONTROL",
+  "changed_functions_only": [
+    "_absence_cutoff",
+    "_algo_queries",
+    "_algo_position",
+    "_algo_remember",
+    "_algo_engine"
+  ],
+  "new_helpers_only": [
+    "_algo_binance_queries"
+  ],
+  "normal20cd_full_AST_restored_after_removing_ALGO_additions_and_import_aliases_AND_reversing_one_canonical_BINANCE_SEGMENTS_predicate": true,
+  "normal20cd_whole_AST_unchanged_claim": false,
+  "normal_predicate_qualification": "Only _absence_cutoff first condition canonicalizes literal USD_M/COIN_M set to public BINANCE_SEGMENTS tuple; remaining body and all other normal defs exact. Native enum equality membership has exact same two values; static vocabulary constants read, no product execution.",
+  "added_import_aliases": {
+    "trader_domain.exchange_models": [
+      "AlgoStatus"
+    ],
+    "trader_domain.exec_ids": [
+      "Ownership"
+    ],
+    "trader_domain.user_events": [
+      "AlgoEvent"
+    ],
+    "trader_domain.venue_models": [
+      "AlgoRequest",
+      "VenueAlgo"
+    ],
+    "trader_domain.venues": [
+      "BINANCE_SEGMENTS",
+      "require_binance_segment"
+    ]
+  },
+  "normal_baseline_sha256": "20cda39e294f2465f895e24a29665758a0fb0452fc61135db907598d2e18b0bb",
+  "ALGO_Record_and_Evidence_API_classes_AST_exact": true,
+  "old36_testdefs_complete_prefix_byte_exact_in_proposal": true,
+  "source_producer_still_6b0": true,
+  "syntax_only": true,
+  "tests_native_imports_by_author": 0
+}

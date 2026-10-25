@@ -1,11 +1,10 @@
 ---
 
-## 2026-10-25 current: direct work, final Linux acceptance and P5/P6 parallel
+## 2026-10-25 current: source-bound direct continuation
 
-SAMEcanonical/cache/existingmemory. Automation automationPAUSED peruserdirectwork answer;
-no scheduled10mincontinuations. CRYPTOsync watcher alive, no lockbreak/stop/cachedeletions.
-AllhostPython -I-Xutf8/explicitUTF8. Actualcurrent HANDOFF wins, oldhistoricalnotesbeloware
-notnewtodo/permissionblocks. No routerwrite/accountlogin/paidcalls/fakecaptures/attest/LIVE.
+SAME original CRYPTO/cache/shared memory. AutomationPAUSED; activework+CRYPTOsync continue.
+AllhostPython -I-Xutf8/explicitUTF8. Read actual current HANDOFF first; older notes historical.
+No routerwrite/accountactivation/paidcall/fakecapture/attest/LIVE.
 
 ## Now (single current state; 2026-10-25; owners remain on the work board)
 
@@ -26,15 +25,15 @@ notnewtodo/permissionblocks. No routerwrite/accountlogin/paidcalls/fakecaptures/
   CORE1190+4repaired, CLI13, contract33, import167, integration63+8repaired and ledger11
   retain their exact source qualifications. No repeated cohorts. Original failures remain saved.
   This accepts L6's transition scope, not L7, migration, deployment or a whole phase.
-- **L6 exact plan acceptance debt found by final reviewer:** PLAN316 requires10000 writes
-  with no nonce reuse. No exact source-bound CORE receipt recovered; oldSI31429 is not credit.
-  Prior L6 authoritative transitiongate/component proofs remain valid in their stated scope,
-  but the unproved stress obligation is OPEN. ROOT claimed cache-only native witness
-  linux-l6-nonce-10000 against unchanged e137, real publicstore10000/g1..g10001 and independent
-  rawindex/entrynonce uniqueness perkeydomain/finalreadback, UID1000/private scratch/SystemClock,
-  original image/resources/slots. No entropy/clock/IO mocks, no source/gate relaxation or replay.
-  Claim l6-nonce-10000-claim/claim.json RELEASED9af96d60/fbcc26ae; KR4cacheauthor
-  witness/plan/sourceprep ACTIVE; ROOT sole native/sourcecoord. No old COREproof donation.
+- **L6 exact plan nonce obligation CLOSED:** first actual witness on unchanged e137/all1296,
+  payload1159f621/native60339 CONSUMED PASS/raw234ae4a84c3f9579154f0efbe42a7ef4e307788d2eeff81c2590fb711c560e4e.
+  Exactly10000 real publicstores, g1..g10001/10001 authenticatedindexes/10001uniqueindexnonces,
+  10000uniqueentrynonces in separatekeydomains, finalpublicreopen/readback+cleanup PASS.
+  ActualUID1000/SystemClock/entropy/IO, sameimmutableb04image/resources/slots/networknone;
+  elapsed288732993512ns/RSS62896KiB. ALL1296+ZIP+manifest+payload unchanged beforeafter.
+  V1wrongnlink1 assumption caught BEFOREnative andpreserved; V2onlywitnesslinkgraph corrects
+  legitimate managedbackups, no productchange/relabelledRED/oldSI3donation. Source-review
+  adequacya9fb1b0b and actualfinalresolutionbdb550bd CLOSE the one P2; gate60586 stillOPEN.
 - **L7 actual source and focused results:** 24-action manifest1e859526 applied9a217d70 after
   L6GREEN. Windows backend/test helpers and transition ledger removed. Strict gate447923da,
   scaffold16e913c3, empty skip allowset/floor15800/limits/resources/locks retained. Strictjudge92
@@ -44,18 +43,13 @@ notnewtodo/permissionblocks. No routerwrite/accountlogin/paidcalls/fakecaptures/
   Actual guard60PASS0skip/raw02311c9c and other16selectors28PASS0skip/rawebb4fcc4 on e137/all1296
   pins unchanged; separate cohorts, no guard replay. Newguard shadowmypy1GREEN/347context pins
   qualifies the earlier17-target proof, rather than claiming a fresh17 run.
-- **L7 acceptance RUNNING:** SAME e137 archive `linux-archives/L7-ALIAS-FINITE-SOURCE`,1296pins,
-  ZIPd732073e. Official strict L7-STRICT-ACCEPTANCE session60586 (both legs, no old ledger)
-  continues; required L7-NATIVE-ARM session45423 is CONSUMED GREEN:1321PASS/0skip/0fail,
-  all1296pins unchanged/rawe511513cc4651b6985b2374eed32d2bb74930ee6de5e206ab1f8126acf3b6e1f.
-  Do not launch duplicate gates or replay this accepted ARM profile.
-  Required TWO causal controls now ACCEPTED below; finalreview oneP2/strictgate remain OPEN.
-  Claim `direct-work-l7-review-claims/claim.json` RELEASED byteexactsync-state70cc34d1;
-  linux_final_review source audit completed, conditional oneP2; report8e6eff02 owns cache-only
-  integrated source/evidence report; handoff_audit owns cache-only existing-control authority
-  and preparation. ROOT alone edits tracked files/coordinates native jobs.
-  Exact L7 plan378-382 requires TWO actualmutations: src importwin32cred and second
-  LINUX_PORT_GRANTS row. Strictjudge five proposedfaultfamilies are not five newmandatorygates.
+- **PR18 acceptance: ONLY official strict gate still RUNNING:** sourcee137/SAME1296archive/
+  ZIPd732073e, L7-STRICT-ACCEPTANCE60586. No duplicates/restarts; alltypes959/23contracts/
+  Ruff/format/lock terminalGREEN. RequiredARM1321PASS0skip/e511513c and TWO actualL7mutations
+  ACCEPTEDa652178a/9aa6b13a/bundle87d26c3f. Finalindependent70file integratedsource review
+  nowCLOSED/noopenfindings0a4f6350 after actual10000nonce witness, resolutionbdb550bd;
+  originalreview8e6eff02 retained byteexact. Merge onlyif strictgate actualGREEN onprotected
+  runtime source, expectedPRhead+GitHubmerged verified/ordinarymerge. EmptyCI/mergeable notacceptance.
 - **P5 / PR15:** models148 qualified143+5, IDs94, writes426 and oldOP4x2actual10k retained.
   UserEvent c46eb815/a574dfb6 committed971245a1; actual133PASS/rawb8bbad93. V3 scope56PASS/rawf0743da1
   plus whole scanner1PASS/raw86bb0ea1 on56a28555. VenueEvents dfa4bcae/d8ba78df appliedf99ec4b5:
@@ -70,21 +64,22 @@ notnewtodo/permissionblocks. No routerwrite/accountlogin/paidcalls/fakecaptures/
   all1283pins. NONREPRODUCTION ONLY; original cause remains UNKNOWN. Original359assertions,
   identity/root/scope checks, product limits/clocks unchanged. Two old console type errors remain
   until accepted Linux prerequisite integration. No focused autoretries or fullE0 acceptance.
-- **Phase6 / PR13:** existing server65/raw7d379cc0/all1360/prior149/8/70/145/97/2327 retained.
-  Actualordinary21+UTF8=22PASS0skip/21053ed5/all1362/rawe2b64524 retainedqualified.
-  V3root9a712326 protectedsource issue fixedV4; V4root5a6968e8 waitstatus failure diagnosed
-  by realfirstcontrol279a1cdf: syntheticCLI enumerated0711parent. V5fakeCLI exactknown3paths
-  fixd863aa5c/sourcef35ea266 applied, helper1e00 unchanged; no productpermission relaxation.
-  V5root actual63056 CONSUMED terminalINFRA/raw97c0d72d4d6886aa226a7ebd6231bdec55d4e03cb249bdb4f2c732e7db9e0e3f,
-  all1362+ZIP655fe0b5/planunchanged. It reaches main808 finalparentdeathrace then _read_all
-  pipe deadline. No unique16terminalwitness, no16PASS or fabricated15PASS credit.
-  MV owns V6 fixture-only prep: stopped pre-wrapper child inherits fixturePID writer;
-  parent waitsEOF before it can continue. Close onlythatfixturewriteFD beforeSIGSTOP,
-  originalrealwrapper/parentdeath/timing/limits unchanged. Propose last-only native plus
-  honestV5source-orderqualification of precedingassertions, not emitting16IDs from1run.
-  Existingdc4dharness/ordinary21AST/producthelper1e00 untouched, no blind15/22/65/149 replay.
-  FinalIMAGE/SF1/charter/attestation/authorityledger/toolobserver/context/P6 OPEN;
-  fourproductionpinsUNKNOWN/publicentryHELD/accounts/router/LIVE deferred.
+- **Phase6 / PR13:** retainedserver65/7d379cc0/all1360 andprior149/8/70/145/97/2327.
+  Actualordinary21+UTF8=22PASS0skip/21053ed5/all1362/e2b64524 retainedqualified.
+  V3root9a712326 protectedsource issue fixedV4; V4root5a6968e8 PermissionError diagnosed
+  by279a1cdf andfixedV5knownpathstats. V5root97c0d72d/sourcef35ea266/all1362+ZIP655fe0b5
+  remainsINFRA/0terminal16witness at finalrace PIDpipeEOF; no false16PASS. Source review
+  2df71458 proves prior15 sequentialassertion/control calls reached beforelasttrace808,
+  explicitlyNONTERMINAL source-order qualification, not fresh15reportedpasses.
+  V6testbe7e1c89/ready ae919441 nowSOURCE-APPLIED: onlyclose fixture's inheritedPIDreport
+  writer before realSIGSTOP; actualoriginalwrapper followsSIGCONT. Producthelper1e00/
+  limits/permissions/deadlines/other15controlAST/ordinary21AST/protectedloader unchanged.
+  Ruffformat1+actual354pinshadowmypy1GREEN. FreezeV6, then firstLAST1 actualvia payload
+ 65ad74a7; payload emitsONLYitsone realcompletedID/nativewait/optimize0, no manufactured16.
+  Qualifiedunion592d64c7 pendingROOTreview/actualLAST1; unchangeddc4d ROOT16validator retains
+  strict16packet rule andoldINFRA. No22/65/149 orunchanged15 blindreplay/fullIMAGEclaim.
+  SF1/charter/attestation/authorityledger/toolobserver/context/P6 OPEN; fourproductionpins
+  UNKNOWN/publicentryHELD/accounts/router/LIVE deferred.
 - **PR10:** original whole gate six StageA failures/raw02377b77 remains RED; focused6PASS/
   rawda5b9e7a is NONREPRODUCTION only. No retry or invented clock fix.
 - **Workflow:** existing user decision893-907 cancels per-slice independent-review blocking.
@@ -96,24 +91,24 @@ notnewtodo/permissionblocks. No routerwrite/accountlogin/paidcalls/fakecaptures/
   helper corrupted the previous Arabic summary; source bytes/native proofs unaffected.
   Six current summaries repaired with independent readback798196f8/historysuffixf3892898.
   Historical checkpoints below are not unfinished tasks or a reason to repeat passed checks.
-- **Integrated PR18 source review terminal:** report linux-pr18-final-review/review.json
-  8e6eff02cf621e4094c857d3ee9293eff59b782b04bc4d53e935717216b76b89 reviews whole70files/
-  sourcee137/all1296pins+ZIP. OneP2: exact10000write/nonce proof missing; no additional
-  confirmed product defect. Reviewer source-witnessV2 adequacy a9fb1b0b CLOSED; terminalnative notyetavailable.
-  Source review awaits actual witness to close its one finding;
-  whole acceptance also needs strict60586. Required2 actualmutations now ACCEPTED: report
-  a652178a/ROOT-required2-accepted.json, rawcontainer9aa6b13a/e137/all1296+ZIPunchanged.
-  Exact designated callAssertionErrors: actualentrywin32cred/guard274, actualsecondnative
-  Grant/len2/architecture504; twofreshbaselinePASS+twomutantFAIL+tworestoredPASS,
-  distinctPIDs17,19,21,23,25,27/profileunchanged/privatecopiesrestored. No Phase4/H4credit.
-  Required2 catalogueeea1817e/preparedbundle87d26c3f retained. Prior wronghost/bundlepath invocation
-  refused BEFOREnative/0tests. Historicalenumh4 names reusable runner, not Phase4 replay.
-- **NEXT:** CORE10000 witnessV1 nlink1 assumption caught BEFOREnative: product intentionally
-  hardlinks eachmanagedbackup. KR4V2 corrects witness-only regular/owner600/nlink>=1 plusfinal
-  exactmanagedinode/path-count check; nonce/domain/generation/10000 unchanged. SourceV2ready071a060d/1159f621; actual10000 native60339 nowRUNNINGonce.
-  V5 IMAGE frozenf35ea266/all1362/ZIP655fe0b5/rootpland82600a4; ROOT16run63056 CONSUMED terminalINFRA/97c0d72d atlastparentdeathrace control.
-  Handoff_audit claimed originalP5Git-history-only M5definition recovery below; no guessedkills. Keepstrict60586; ARM1321,
-  required2actualmutations,ordinary22+previous components acceptedqualified, no replay.
+- **Integrated PR18 review CLOSED:** currentreview0a4f63508b9ca4af170c7b7f9b42301a234c1a0d0793c05a25bdcc544941ac3d;
+  resolutionbdb550bd05817632915a3a8e4f675446fc9315274e1d99bd965b195dfa11a130 accepts actual
+  nonce10000 proof above. Whole70files/sourcee137 reviewed; zeroopenfindings, originalP2
+  and8e6eff02 reportbyteexact preserved. No additionalconfirmedproductdefect. ActualtwoL7
+  mutants/rootprimarya652178a verified bysameindependentreviewer, no micro-peer replay.
+  Strict60586 is the remainingPR18 acceptance condition; currentdocs-onlycommits do not
+  change runtime/test/gate pins. Gitmerge-tree main1fec/currentPRpreview clean/no conflicts;
+  preview is not GitHubMERGED or acceptance.
+- **E1 original-history recovery bounded/UNRESOLVED:** report75efd810ab423344aac0d619024a7a915df6e1b74d2678cf2e6935d3630b3fe9.
+  SixP5pathcommits/threePLANblobs allname-only1077. EarliestretainedPLAN mentionsfive
+  investigators butnooriginalteststrategy/reportpointer; authorizedwfmetadata37paths has
+  no specificP5report/taskpointer. No broadercache/transcripts/credentials/history scan.
+  M5-14/15/21/87 remainUNKNOWN/no inventeddefinitions orkillcredit. Currentlookupb3ba and
+  historysources preserved; continue independentP5/P6 work, acceptance debt stays explicit.
+- **NEXT:** officialstrict60586 finishesnaturally; ifGREEN verifyexpectedPR18head andmerge/
+  propagateacceptedLinux prerequisite beforeE0/E1finalgates. RunonlyIMAGE LAST1 onV6 then
+  audit honestqualifiedcomponentunion, continueexistingP5/P6 remaining scope. No successful
+  nonce10000/ARM1321/required2/22/65/149replay, no router/account/LIVE action.
 
 
 ---

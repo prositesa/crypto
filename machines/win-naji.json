@@ -7,7 +7,7 @@
  ],
  "branch": "claude/project-status-remaining-dd262f",
  "busy_reason": "",
- "commit": "c9b9109c437fa8bf80cb87746ecd34d99224c221",
+ "commit": "062d175ec2ceebc6f55bbc3bdc30bb0e74356b30",
  "conflicts": [],
  "dirty": false,
  "format": 1,
@@ -15578,6 +15578,146 @@
   {
    "bytes": 7211,
    "path": "cache/continuation-20261024/linux-archives/P6-IMAGE-V5-SOURCE/source/tests/unit/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 8038858,
+   "path": "cache/continuation-20261024/linux-archives/P6-IMAGE-V6-SOURCE/source.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 7258,
+   "path": "cache/continuation-20261024/linux-archives/P6-IMAGE-V6-SOURCE/source/tests/contract/transport/test_secret_hygiene.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2211,
+   "path": "cache/continuation-20261024/linux-archives/P6-IMAGE-V6-SOURCE/source/tests/integration/marketdata/data/exchange_info_dapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5131,
+   "path": "cache/continuation-20261024/linux-archives/P6-IMAGE-V6-SOURCE/source/tests/integration/marketdata/data/exchange_info_fapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4768,
+   "path": "cache/continuation-20261024/linux-archives/P6-IMAGE-V6-SOURCE/source/tests/integration/marketdata/data/klines_btcusdt.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 34393,
+   "path": "cache/continuation-20261024/linux-archives/P6-IMAGE-V6-SOURCE/source/tests/integration/marketdata/data/throttled_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 284982,
+   "path": "cache/continuation-20261024/linux-archives/P6-IMAGE-V6-SOURCE/source/tests/integration/marketdata/data/weekend.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 26925,
+   "path": "cache/continuation-20261024/linux-archives/P6-IMAGE-V6-SOURCE/source/tests/unit/binance_market/data/mark_arrays.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 13384,
+   "path": "cache/continuation-20261024/linux-archives/P6-IMAGE-V6-SOURCE/source/tests/unit/brain/test_runner.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 38066,
+   "path": "cache/continuation-20261024/linux-archives/P6-IMAGE-V6-SOURCE/source/tests/unit/config/test_bootstrap.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10931,
+   "path": "cache/continuation-20261024/linux-archives/P6-IMAGE-V6-SOURCE/source/tests/unit/config/test_export_and_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 31573,
+   "path": "cache/continuation-20261024/linux-archives/P6-IMAGE-V6-SOURCE/source/tests/unit/config/test_loader_fail_closed.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9010,
+   "path": "cache/continuation-20261024/linux-archives/P6-IMAGE-V6-SOURCE/source/tests/unit/config/test_secret_names_and_depth.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9044,
+   "path": "cache/continuation-20261024/linux-archives/P6-IMAGE-V6-SOURCE/source/tests/unit/ctl/test_public_composition.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 81643,
+   "path": "cache/continuation-20261024/linux-archives/P6-IMAGE-V6-SOURCE/source/tests/unit/ctl/test_risk_command.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 50557,
+   "path": "cache/continuation-20261024/linux-archives/P6-IMAGE-V6-SOURCE/source/tests/unit/risk/data/klines_1d.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 48992,
+   "path": "cache/continuation-20261024/linux-archives/P6-IMAGE-V6-SOURCE/source/tests/unit/risk/data/klines_1h.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 135976,
+   "path": "cache/continuation-20261024/linux-archives/P6-IMAGE-V6-SOURCE/source/tests/unit/scanner/data/fx1_scan.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 354335,
+   "path": "cache/continuation-20261024/linux-archives/P6-IMAGE-V6-SOURCE/source/tests/unit/scanner/data/fx4_crash.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5867,
+   "path": "cache/continuation-20261024/linux-archives/P6-IMAGE-V6-SOURCE/source/tests/unit/transport/test_hmac_key.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5136,
+   "path": "cache/continuation-20261024/linux-archives/P6-IMAGE-V6-SOURCE/source/tests/unit/transport/test_request_signer.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5737,
+   "path": "cache/continuation-20261024/linux-archives/P6-IMAGE-V6-SOURCE/source/tests/unit/transport/test_scrub_venue_headers.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5536,
+   "path": "cache/continuation-20261024/linux-archives/P6-IMAGE-V6-SOURCE/source/tests/unit/transport/test_scrubber.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15817,
+   "path": "cache/continuation-20261024/linux-archives/P6-IMAGE-V6-SOURCE/source/tests/unit/transport/test_signing.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9815,
+   "path": "cache/continuation-20261024/linux-archives/P6-IMAGE-V6-SOURCE/source/tests/unit/transport/test_signing_rsa.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5507,
+   "path": "cache/continuation-20261024/linux-archives/P6-IMAGE-V6-SOURCE/source/tests/unit/trigger/data/gt01_btc_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 18773,
+   "path": "cache/continuation-20261024/linux-archives/P6-IMAGE-V6-SOURCE/source/tests/unit/vault/test_keypairs_rsa.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7211,
+   "path": "cache/continuation-20261024/linux-archives/P6-IMAGE-V6-SOURCE/source/tests/unit/vault/test_scrub.py",
    "reason": "possible secret (private key)"
   },
   {
@@ -55072,13 +55212,13 @@
  "worktrees": [
   {
    "branch": "claude/project-status-remaining-dd262f",
-   "commit": "c9b9109c437fa8bf80cb87746ecd34d99224c221",
+   "commit": "062d175ec2ceebc6f55bbc3bdc30bb0e74356b30",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
   {
    "branch": "codex/linux-runtime-reconciliation",
-   "commit": "54fe63773754f4ecdb56705b258ea3c00eb395e1",
+   "commit": "011df22ffb8884c47c532794aa280d093fb58645",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO"
   },
@@ -55102,7 +55242,7 @@
   },
   {
    "branch": "codex/kr6-public-foundation",
-   "commit": "d2ed1f38ede0562bcbb70b4ecb7055a7f7214682",
+   "commit": "7dc9aae6784734b08c7cc242e6e8679fb2da1030",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-kr6-public-foundation"
   },
@@ -55126,13 +55266,13 @@
   },
   {
    "branch": "codex/p5-e0-guardrails",
-   "commit": "ad763a853c5010b9a169dbd7e72169d362f20bef",
+   "commit": "6adaa8d6050cd001e48045aeb3bbc8d2fce626f0",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e0-guardrails"
   },
   {
    "branch": "codex/p5-e1-vocabulary",
-   "commit": "a23212a77899db9761f4fe36ba991a8268354a49",
+   "commit": "e214f3813e7ed1a57ce68b94ec23bc82ec6ca42e",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary"
   },
@@ -55150,7 +55290,7 @@
   },
   {
    "branch": "kimi/p6-chatgpt-provider",
-   "commit": "12cba2ef8e473082f8db9f8914e89c7b4afd5841",
+   "commit": "e768e2870db20de926f8b14d2c56ec0692318245",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt"
   },

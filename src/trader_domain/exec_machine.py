@@ -618,6 +618,14 @@ def _conflicting_step(
 def _native_step(
     order: OrderRecord, evidence: OrderEvidence, native: _Native
 ) -> tuple[OrderRecord, tuple[OrderEffect, ...]]:
+    if (
+        order.state is OrderState.FILLED
+        and native.quantity is not None
+        and native.quantity > order.quantity
+    ):
+        # O19: an inconsistent cumulative report is a reconciliation incident,
+        # not a confirmed extra fill or permission to change the terminal record.
+        return order, _effect(EffectKind.INCIDENT, EffectKind.VERIFY_ORDER)
     quantity, effects = _fills(order, native)
     candidate = _candidate(order, native)
     # Keep the cumulative candidate as data until its final state is known.

@@ -1,0 +1,46 @@
+{
+  "status": "BOUNDED_SOURCE_PEER_CHANGES_REQUESTED_GUARD1_ONLY",
+  "ready_sha256": "5aae815a98d71b2b0ba9a28009480610722acdd06448e298e47e7aca47a631f1",
+  "guard_sha256": "c4f424c411dd4d906ce6fbdea109e5f8a260968c0ad26e52bc9b0ff6639e7f67",
+  "reviewer": "ROOT independent of handoff author",
+  "verified": {
+    "all21preimages_andcandidatepins": true,
+    "all_contract_test_bodies_exact": true,
+    "existing_native_private7plus2_andhelpers_exact": true,
+    "pyproject_only2markers_removed": true,
+    "doc3_executableAST_exact": true,
+    "manual_private_port_and9commandflow": "inspected; native realFileVault/opener/composition/Masker, no fake replacement or lost portable assertion observed",
+    "manual_process_boundary_prefix": "exact/dotprefix deny+near-prefix controls coherent"
+  },
+  "issues": [
+    {
+      "id": "L7-GUARD-01",
+      "path": "tests/unit/scaffold/test_no_windows.py",
+      "code": "_module_is_banned",
+      "counterexample": "import win32api\n",
+      "reason": "Product roots use exact WINDOWS_API_MODULES without win32api/win32process/win32job family; this new guard misses actual Win32 dependencies. Development mode can keep allowed non-credential tooling.",
+      "requested": "Ban product Win32 module family (including aliases/direct/dynamic literal import), retain development credential bans and near-prefix/context controls."
+    },
+    {
+      "id": "L7-GUARD-02",
+      "path": "tests/unit/scaffold/test_no_windows.py",
+      "code": "_windows_comparison",
+      "counterexample": "import sys\nif sys.platform in ('win32', 'cygwin'):\n    start()\n",
+      "reason": "Only direct ast.Constant operands are scanned; tuple/list/set membership branches evade the intended product Windows-runtime guard.",
+      "requested": "Recognize literal membership containers without treating unrelated fixture data as executable branches; positive Linux-only controls retained."
+    },
+    {
+      "id": "L7-GUARD-03",
+      "path": "tests/unit/scaffold/test_no_windows.py",
+      "code": "WINDOWS_APIS / ImportFrom",
+      "counterexample": "from ctypes import WinDLL\nWinDLL('kernel32')\n",
+      "reason": "WinDLL missing from both API-origin and from-ctypes check; ordinary Win32 API construction is missed.",
+      "requested": "Cover direct/aliased ctypes.WinDLL and from-import variants, with existing Linux ctypes/prctl controls preserved."
+    }
+  ],
+  "next": "Author only guard1 V2 overlay and new direct counterexamples; other20 frozen. ROOT continues bounded source review, actual candidate/native/type proof and L6 acceptance still required before apply.",
+  "actions": {
+    "imports_native_pytest_mypy": 0,
+    "tracked_edits": 0
+  }
+}

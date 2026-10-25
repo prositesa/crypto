@@ -1,0 +1,55 @@
+{
+  "updates": [
+    {
+      "branch": "codex/linux-runtime-reconciliation",
+      "head": "bfa5aeba5eb84c659c79e312ddeff774d117d887"
+    },
+    {
+      "branch": "claude/project-status-remaining-dd262f",
+      "head": "4283e5184c55c8601b2360d643779e0671fbf2a6"
+    },
+    {
+      "branch": "codex/p5-e1-vocabulary",
+      "head": "bb72adeadbae6dd2cb5b6da448c507e8f6d3d1e6"
+    }
+  ],
+  "f713_gate": {
+    "head": "f713c2c1801b84774ef95332b5ad70c86f00cbcb",
+    "exit": 1,
+    "source_unchanged": true,
+    "log_sha256": "fc7740bea8dddd9d3a259a68464db6d9e946dfb5bdb5ebcdc220aa31f058cde2"
+  },
+  "counts": {
+    "pytest-B": {
+      "failed": 7,
+      "passed": 35035,
+      "skipped": 115
+    },
+    "pytest-A": {
+      "failed": 7,
+      "passed": 35035,
+      "skipped": 115
+    }
+  },
+  "findings": [
+    "new pytest failed in leg A: tests/architecture/test_import_contracts_sb.py::test_each_door_breaks_exactly_the_safe_box_contracts_that_close_it[the risk engine seals]",
+    "new pytest failed in leg B: tests/architecture/test_import_contracts_sb.py::test_each_door_breaks_exactly_the_safe_box_contracts_that_close_it[the risk engine seals]",
+    "new pytest failed in leg A: tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+    "new pytest failed in leg B: tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+    "new pytest failed in leg A: tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[intel.]",
+    "new pytest failed in leg B: tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[intel.]",
+    "new pytest failed in leg A: tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[trigger.]",
+    "new pytest failed in leg B: tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[trigger.]",
+    "new pytest failed in leg A: tests/unit/vault/test_commands.py::test_generate_says_how_to_copy_the_key_and_not_to_save_it_with_a_redirect",
+    "new pytest failed in leg B: tests/unit/vault/test_commands.py::test_generate_says_how_to_copy_the_key_and_not_to_save_it_with_a_redirect",
+    "new pytest failed in leg A: tests/unit/vault/test_commands.py::test_public_says_on_stderr_how_to_copy_the_key_and_not_to_save_it_with_a_redirect",
+    "new pytest failed in leg B: tests/unit/vault/test_commands.py::test_public_says_on_stderr_how_to_copy_the_key_and_not_to_save_it_with_a_redirect"
+  ],
+  "nextgate": {
+    "source": "b29c9524d3b033c7f9d89d9656b10f8a2b034eee",
+    "archive": "L6-NOTE-LITERAL-SOURCE",
+    "label": "L6-REPAIRED-ACCEPTANCE",
+    "reason": "Six actualfailedcausesreviewedandboundedproved; requiredwholegateonchangedsource",
+    "status": "NOT_STARTED"
+  }
+}

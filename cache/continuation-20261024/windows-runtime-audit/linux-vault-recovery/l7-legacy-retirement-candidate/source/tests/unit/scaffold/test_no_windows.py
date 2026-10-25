@@ -100,9 +100,12 @@ def _windows_call(node: ast.Call, bindings: dict[str, set[str]]) -> bool:
 
 
 def _retired_marker(node: ast.AST, bindings: dict[str, set[str]]) -> str | None:
-    if isinstance(node, ast.Attribute) and node.attr in RETIRED_MARKERS:
-        if any(name.startswith("pytest.mark.") for name in _origins(node, bindings)):
-            return node.attr
+    if (
+        isinstance(node, ast.Attribute)
+        and node.attr in RETIRED_MARKERS
+        and any(name.startswith("pytest.mark.") for name in _origins(node, bindings))
+    ):
+        return node.attr
     if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.args:
         first = node.args[0]
         if (
@@ -112,11 +115,15 @@ def _retired_marker(node: ast.AST, bindings: dict[str, set[str]]) -> str | None:
             and first.value in RETIRED_MARKERS
         ):
             return first.value
-    if isinstance(node, ast.Call) and _origins(node.func, bindings) == {"getattr"}:
-        if len(node.args) >= 2 and "pytest.mark" in _origins(node.args[0], bindings):
-            marker = node.args[1]
-            if isinstance(marker, ast.Constant) and marker.value in RETIRED_MARKERS:
-                return str(marker.value)
+    if (
+        isinstance(node, ast.Call)
+        and _origins(node.func, bindings) == {"getattr"}
+        and len(node.args) >= 2
+        and "pytest.mark" in _origins(node.args[0], bindings)
+    ):
+        marker = node.args[1]
+        if isinstance(marker, ast.Constant) and marker.value in RETIRED_MARKERS:
+            return str(marker.value)
     return None
 
 
@@ -228,11 +235,18 @@ def test_the_retired_windows_pytest_markers_are_not_registered() -> None:
     "source",
     [
         "import win32cred\n",
-        "def leak():\n    from win32crypt import CryptUnprotectData as decrypt\n    return decrypt\n",
+        (
+            "def leak():\n"
+            "    from win32crypt import CryptUnprotectData as decrypt\n"
+            "    return decrypt\n"
+        ),
         "import importlib as loader\nloader.import_module('win32cred')\n",
         "import sys as host\nif host.platform == 'win32':\n    start()\n",
         "from os import name as host\nmatch host:\n    case 'nt':\n        start()\n",
-        "import sys\nplatform_alias = sys.platform\nif platform_alias.startswith('win'):\n    start()\n",
+        (
+            "import sys\nplatform_alias = sys.platform\n"
+            "if platform_alias.startswith('win'):\n    start()\n"
+        ),
         "from ctypes import windll as native\nnative.crypt32\n",
         "import os\nflags = os.O_BINARY\n",
         "from os import O_BINARY as flag\nflags = flag\n",
@@ -263,7 +277,10 @@ def test_development_filename_never_exempts_a_backend_or_retired_marker(source: 
 @pytest.mark.parametrize(
     "source",
     [
-        "if sys.platform != 'linux' or os.name != 'posix':\n    raise RuntimeError('Linux required')\n",
+        (
+            "if sys.platform != 'linux' or os.name != 'posix':\n"
+            "    raise RuntimeError('Linux required')\n"
+        ),
         "native = sys.platform == 'linux' and os.name == 'posix'\n",
         "fixture = {'leak.py': 'import win32crypt\\n'}\n",
         "WINDOWS_ONLY_NAMES = {'pywin32', 'pywin32-ctypes'}\n",

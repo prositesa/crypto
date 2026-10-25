@@ -1,0 +1,394 @@
+{
+  "status": "FINAL_SEAM_SOURCE_REVIEW_HOLD_TWO_REQUIRED_RECOVERY_FEATURES",
+  "reviewer": "Codex /root/mv14c_review",
+  "scope": "PR18 integrated runtime seams only; component peers reused, no component re-review or new native execution.",
+  "source": {
+    "head": "924887c1786a967808e4b7865ea29e4e2b501a70",
+    "manifest": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L6-CLOSURE-SOURCE\\manifest.json",
+      "sha256": "1fa8fbbcb24b3ee59cc7c12194432fe4669822dbc462360e418baeafb4272836",
+      "bytes": 149874
+    },
+    "archive": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L6-CLOSURE-SOURCE\\source.zip",
+      "sha256": "9768edf6c33e70699cbdbedc7447af5ab27c05b13b25afcde284b75b4b124d9a",
+      "bytes": 8003107
+    },
+    "manifest_file_count": 1301,
+    "selected_current_bindings": [
+      {
+        "relative_path": "src/trader/admin/ctl/entry.py",
+        "sha256": "c8b5b6c3d003057483fc33fa22393057370258c74af0f4935428a9cdc226aa41",
+        "archive_manifest_exact": true,
+        "current_worktree_exact": true
+      },
+      {
+        "relative_path": "src/trader/admin/vault/__main__.py",
+        "sha256": "0da4e83472f91db7b249507ccaa8a1f2d42e0d97e48df60737a8b3d8990869b5",
+        "archive_manifest_exact": true,
+        "current_worktree_exact": true
+      },
+      {
+        "relative_path": "src/trader/admin/vault/production.py",
+        "sha256": "ac283366f6c002396249a2f0eabfe7cf4b2fe274d98985cf856461e0edec036c",
+        "archive_manifest_exact": true,
+        "current_worktree_exact": true
+      },
+      {
+        "relative_path": "src/trader/admin/vault/vault_commands.py",
+        "sha256": "7c0f6f6b2ace6bf9a7956f00c4dde13d3a7908865ef748b894f53e30e868c317",
+        "archive_manifest_exact": true,
+        "current_worktree_exact": true
+      },
+      {
+        "relative_path": "src/trader/admin/vault/commands.py",
+        "sha256": "382f4d70dd0709cbe1f436dc4a65d01ba077adb2dd287d46fd7970698c50c483",
+        "archive_manifest_exact": true,
+        "current_worktree_exact": true
+      },
+      {
+        "relative_path": "src/trader/admin/vault/process_guard.py",
+        "sha256": "d0fb9498e96f6ef498b02ce1cc878649c9cbca244188017fc566dee22ee256e7",
+        "archive_manifest_exact": true,
+        "current_worktree_exact": true
+      },
+      {
+        "relative_path": "src/trader/admin/vault/vaultkey.py",
+        "sha256": "6fb50dbb3e0b1733e9d353be7e07abfdc97f2ca358304e407919e362b2d99cde",
+        "archive_manifest_exact": true,
+        "current_worktree_exact": true
+      },
+      {
+        "relative_path": "src/trader/admin/vault/fileformat.py",
+        "sha256": "48eda4f4afbaaaaf020c23d116e4dfc1d52984cbdcf2196dabaca0a001487da7",
+        "archive_manifest_exact": true,
+        "current_worktree_exact": true
+      },
+      {
+        "relative_path": "src/trader/admin/vault/filevault.py",
+        "sha256": "49ceafe569b9961e6f13085cb7f9ccafbba97812241d71fbdd8045aba69a33b7",
+        "archive_manifest_exact": true,
+        "current_worktree_exact": true
+      },
+      {
+        "relative_path": "src/trader/admin/vault/scrub.py",
+        "sha256": "a73beb637655a9f95dcbf6a3f2e12255c12fe86e46b4351fa0ae5cce1f074c63",
+        "archive_manifest_exact": true,
+        "current_worktree_exact": true
+      },
+      {
+        "relative_path": "scripts/linux_gate.py",
+        "sha256": "bee9a16cf0aad73ab0bc8010b2655d5386c96fdcff49f611f1f0f6fecb163390",
+        "archive_manifest_exact": true,
+        "current_worktree_exact": true
+      },
+      {
+        "relative_path": "scripts/linux_ledger.json",
+        "sha256": "d9757613bed854df9452de3f7964e9df21460f841b81557c71fd69f466f01c5a",
+        "archive_manifest_exact": true,
+        "current_worktree_exact": true
+      }
+    ],
+    "current_documentation_only_followup_reported_by_ROOT": "b93bba2ad; subsequent claim/docs commits are not runtime proof"
+  },
+  "reused_closed_peer_chain": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\format-key-candidate\\proof\\handoff-independent-review.json",
+      "sha256": "971061ea85c6630adcafd6a0e4a62b4d6c4913d616e929910d2778ec27801f3b",
+      "bytes": 6610,
+      "status": "CLOSED_SOURCE_ONLY_ISSUES_EMPTY_NATIVE_PENDING",
+      "findings": []
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\process-guard-candidate\\proof\\kr4-independent-review.json",
+      "sha256": "f20e665da9f8a8f0fc8830acdcb3f80a1205433558e0e6267ad998dd48bb2f43",
+      "bytes": 5630,
+      "status": "BOUNDED_INDEPENDENT_PROCESS_GUARD_SOURCE_REVIEW_CLOSED_NO_TWO_FILE_FINDINGS_NATIVE_PENDING",
+      "findings": []
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\transaction-owner-candidate-v4\\proof\\mv14-independent-review.json",
+      "sha256": "2964b94f7cc5bea52a5d2dc892af2308be41cd6c9e71c1be490c1b991f53e760",
+      "bytes": 7033,
+      "status": "CLOSED_SOURCE_DELTA_REVIEW_NO_RUNTIME_CREDIT",
+      "findings": []
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\transaction-owner-candidate-v5\\proof\\root-independent-review.json",
+      "sha256": "b6927f8beb73acac6c37109222990a828d36c560f946b503d2aa085f38ba68b6",
+      "bytes": 443,
+      "status": "ROOT_INDEPENDENT_DOC_ONLY_DELTA_CLOSED",
+      "findings": []
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\handoff-source-review-v1.json",
+      "sha256": "8538837861842cc39e698980f77c562302684a9dbfe79f6dd419e7e209bb951f",
+      "bytes": 14025,
+      "status": "HOLD_ONE_CONCRETE_MASTER_LIFETIME_FINDING",
+      "findings": [
+        {
+          "id": "CLI15-MASTER-CAPTURE",
+          "path": "src/trader/admin/vault/production.py",
+          "function": "production_vault",
+          "line_start": 91,
+          "line_end": 132,
+          "cause": "finally rereads intake.current/next after derive_intake callbacks. KeyIntake is frozen data, not immutable authority: already approved role-capture control explicitly object.__setattr__ mutates next/problems during derive. Clearing/replacing those fields here leaves the original delivered master unwiped or wipes a substituted key.",
+          "minimal_fix": "Capture both original native master references immediately after intake, before registration/derivation. Always wipe those held references in finally and clear all master/intake refs before outward error; do not reinterpret problems or change custody/roles/Masker ABI.",
+          "source_oracle": "format-key-candidate/source/tests/unit/vault/test_linux_vault_vectors.py::test_parser_roles_are_captured_before_the_first_derivation",
+          "required_control": "Within the factory's approved tests, mutate original intake fields during derivation; assert the two originally delivered master objects are both wiped on success and/or derivation failure. No native proof performed by this reviewer."
+        }
+      ]
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\v2\\handoff-independent-review.json",
+      "sha256": "c58f13010f823e4ae398a077fa19a6f32494a6cb3bc71d7ad5b46148703fee6f",
+      "bytes": 2669,
+      "status": "CLOSED_SOURCE_ONLY_ISSUES_EMPTY_NATIVE_PENDING",
+      "findings": []
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\v4\\kr4-independent-review.json",
+      "sha256": "3b212ca9125ea1b7a965b6d069872043d2c943dd49fe9cf4df4f01f985268558",
+      "bytes": 3200,
+      "status": "INDEPENDENT_CLI_V4_FOUR_FILE_SOURCE_REVIEW_CLOSED",
+      "findings": []
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\functional-metadata-candidate-v2\\proof\\mv14-independent-review.json",
+      "sha256": "fb014da0c98885f0f6fbb06d821037c8f8d96bd50eea6cc9857e5b78a85a713c",
+      "bytes": 12646,
+      "status": "CLOSED_BOUNDED_SOURCE_REVIEW_WITH_EXPLICIT_DIRECT_IMPORT_AND_PATH_LIMITS",
+      "findings": []
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\l6-integration-candidate-v3\\proof\\mv14-independent-review.json",
+      "sha256": "fd848d005869ee7f5366057a40c7bf09df891bc059fe8b312966138562c8569a",
+      "bytes": 5206,
+      "status": "CLOSED_FINDING_ONLY_V3_SOURCE_DELTA_NO_RUNTIME_CREDIT",
+      "findings": []
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\l6-integration-candidate-v4\\proof\\mv14-independent-review.json",
+      "sha256": "8a4e9cba191acfd9e674f6d28dcb217bc8c2ff97fce967d21cbf4fc87b27e801",
+      "bytes": 4951,
+      "status": "CLOSED_TINY_TWO_FILE_TYPE_ONLY_SOURCE_PEER_NO_RUNTIME_CREDIT",
+      "findings": []
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\l6-integration-candidate-v5\\proof\\mv14-independent-review.json",
+      "sha256": "365ad9bdba25c8e13c4b542d3a049a46b9978bed30b97ba4e99b7a58e757d646",
+      "bytes": 7200,
+      "status": "CLOSED_V5_TWO_ACTUAL_FAILURE_SOURCE_REPAIRS_NATIVE8_PENDING",
+      "findings": []
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\l6-integration-candidate-v6\\proof\\root-independent-review.json",
+      "sha256": "cfbb3f973ce6567d2bb0153c885e0b5c35e763bca8309481937ed1936ae2b917",
+      "bytes": 604,
+      "status": "BOUNDED_TYPE1_PEER_CLOSED",
+      "findings": []
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l6-ledger-retirement-candidate\\proof\\root-independent-review.json",
+      "sha256": "e70030be8f73c897d0bb9d069b94153a26462fb401aa73ef95bf890672adeee0",
+      "bytes": 908,
+      "status": "BOUNDED_TWO_PATH_SOURCE_PEER_CLOSED_APPLY_CONDITIONAL_FINAL_ACTUAL_MYPY",
+      "findings": []
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l6-arm64-append-candidate\\proof\\root-independent-review.json",
+      "sha256": "446aebcea4318a72029e0d28264b4eb2361763c23fe7be408e8460f2b0d9cfb2",
+      "bytes": 854,
+      "status": "BOUNDED_ARM_APPEND1_SOURCE_PEER_CLOSED_NATIVE_PENDING",
+      "findings": []
+    }
+  ],
+  "authority": {
+    "plan": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-design\\PLAN.md",
+      "sha256": "e6e503bad214e0a9ef69984a7ab83d5e0b631719f5b97d20308ca73fd033ddd1",
+      "bytes": 75802
+    },
+    "vault_research_container": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-design\\result.json",
+      "sha256": "74670db1d2d8f1757701e8186343ede6cd394ed0999f3ae587f25d70f9e1e1ad",
+      "bytes": 214776
+    },
+    "report_lines": {
+      "129": "  - lost/ (archive kept by init --replace)",
+      "140": "- Every open checks:",
+      "141": "  - lstat of the file and directory: not a symlink, regular file or directory, owner equals the expected uid, (mode & 0o077) == 0;",
+      "142": "  - the parent /data is not group- or other-writable;",
+      "143": "  - size within the limit.",
+      "144": "  Any failure gives PERMISSIONS (fail closed). A link count above 1 is allowed because of the backup links.",
+      "184": "- Off-device: `trader-vault vault backup --export` copies the ciphertext to /home/trader/vault-backups/ for scp. Giving trader ciphertext is acceptable because the 256-bit key is unreachable; it reveals the key id and the entry count.",
+      "185": "- `vault restore prev|g<N>` takes a typed confirmation, verifies the backup opens with the delivered key, and writes it as a new generation.",
+      "187": "- Losing the key (RouterOS reset or netinstall) makes the vault unrecoverable. Recovery: `vault init --replace` (archives to lost/), then a new Binance key pair. Advise the user to keep the tvk1 string in his phone's password manager."
+    },
+    "plan_L6_extract": [
+      {
+        "line": 305,
+        "text": "- New under src/trader/admin/vault: vaultkey.py (stdlib only), fileformat.py (the ONLY importer of cryptography AEAD and HKDF), filevault.py (the ONLY writer of files), vault_commands.py, process_guard.py (prctl PR_SET_DUMPABLE 0 through ctypes, RLIMIT_CORE 0, umask 077)."
+      },
+      {
+        "line": 318,
+        "text": "  - test_file_vault_io.py: modes under umask 0 and 077; owner, symlink and parent refusals; crash injection at every step; a kill -9 loop (50 in the gate, 200 in H1); flock busy; two forked writers lose no update; create never implicit; rotate; backup and restore;"
+      },
+      {
+        "line": 330,
+        "text": "Behaviour: the vault report's design."
+      },
+      {
+        "line": 341,
+        "text": "  6. 10 hard-linked generation backups."
+      },
+      {
+        "line": 345,
+        "text": "- Commands: `vault new-key` (prints once, writes nothing), init (with the DELIVERED key; refuses an existing file), status, check, rotate, backup [--export], restore."
+      },
+      {
+        "line": 346,
+        "text": "- Both composition roots call process_guard first."
+      },
+      {
+        "line": 349,
+        "text": "- GATE (a) and (b)."
+      }
+    ],
+    "A3_user_decisions": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO\\docs\\spec\\readme-answers.md",
+      "lines": [
+        "800-808",
+        "1010-1018"
+      ],
+      "meaning": "CORE own Linux vault/KeyManager until SI9, separate SI3 format/KAT data only; no cross-import, shim or frozen-boundary relaxation."
+    }
+  },
+  "seams_reviewed": [
+    {
+      "seam": "Public dispatch / secret composition",
+      "verdict": "SOURCE_COHERENT",
+      "details": "ctl market/risk dispatch occurs before private lazy imports and keyfd intake; guard refusal prevents real custody. Existing eager package reexport definitions are not claimed pre-import hardened. Actual public-cold native cases are retained, not replayed."
+    },
+    {
+      "seam": "Guard / FIFO intake / derivation / native FileVault",
+      "verdict": "SOURCE_COHERENT",
+      "details": "Both secret roots use guard_process before actual intake/derive/generate/FileVault operations, fixed /data/vault + euid + native Clock; no environment key fallback or success dummy."
+    },
+    {
+      "seam": "FileKeys / master lifetime / shared Masker",
+      "verdict": "SOURCE_COHERENT",
+      "details": "Factory holds original native masters before callbacks, registers same Masker, derives once, wipes held masters in finally; bundle retains only derived keys. CLI V2 peer closes V1 lifetime issue; historical V1 open receipt preserved."
+    },
+    {
+      "seam": "KeyManager / FileVault / lifecycle outcome",
+      "verdict": "SOURCE_COHERENT_EXCEPT_FINDINGS",
+      "details": "Actual native FileVault conforms to existing KeyManager private-entry API; validated named missing error/native wiped error are restored without exposing foreign references. Legacy nine handlers and seven native verbs are real; postpublication failure remains unverified with no automatic retry. Recovery findings below remain required."
+    },
+    {
+      "seam": "Primitive/static custody boundary",
+      "verdict": "SOURCE_COHERENT_BOUNDED",
+      "details": "Supported native import-linter Contract, direct AST fence exact13scopes/two prefixes, original22 contracts/exact CRED grant retained. No dynamic/transitive/universal-symlink claim. One original Masker.mask AST/call exemption does not permit OS/Path/unknown.replace."
+    }
+  ],
+  "findings": [
+    {
+      "id": "L6-RESTORE-TYPED-CONFIRMATION",
+      "status": "OPEN_REQUIRED_L6_FEATURE",
+      "path": "src/trader/admin/vault/vault_commands.py",
+      "function": "_restore",
+      "lines": [
+        117,
+        141
+      ],
+      "actual": "Direct native restore call follows selector parsing with no require_interactive/read_visible or typed confirmation.",
+      "authority": {
+        "research_report_line": 185,
+        "text": "- `vault restore prev|g<N>` takes a typed confirmation, verifies the backup opens with the delivered key, and writes it as a new generation."
+      },
+      "risk": "Recovery publication can be invoked from a pipe or without the operator confirmation required by the vault design.",
+      "exact_next": "Add native console gate plus exact visible challenge before any FileVault.restore call; preserve old argument/exit and real commit/unverified-outcome semantics; test pipe/EOF/mismatch => zero restore writes."
+    },
+    {
+      "id": "L6-INIT-REPLACE-LOST-ARCHIVE",
+      "status": "OPEN_REQUIRED_L6_FEATURE",
+      "path": "src/trader/admin/vault/vault_commands.py",
+      "function": "_init",
+      "lines": [
+        60,
+        72
+      ],
+      "actual": "_expect(args,0) rejects --replace; native owner does not yet provide the required durable lost archive reinitialization.",
+      "authority": {
+        "research_report_lines": {
+          "129": "  - lost/ (archive kept by init --replace)",
+          "187": "- Losing the key (RouterOS reset or netinstall) makes the vault unrecoverable. Recovery: `vault init --replace` (archives to lost/), then a new Binance key pair. Advise the user to keep the tvk1 string in his phone's password manager."
+        }
+      },
+      "risk": "Lost-key recovery specified by the L6 vault design is absent; truthful refusal does not complete this feature.",
+      "exact_next": "KR4 owns native FileVault/create-replace + I/O controls; after its frozen API, MV wires only explicit init --replace with operator confirmation and preserves default init no-overwrite. ROOT reviews coherent four-path repair then affected native proof."
+    }
+  ],
+  "debt_classification": [
+    {
+      "item": "bounded corrupt-current restore",
+      "classification": "IMPLEMENTED_EXISTING_PROOF",
+      "witness": "tests/unit/vault/test_file_vault_io.py::test_restore_authenticates_all_generation_operands_and_ignores_corrupt_header",
+      "qualification": "Authenticated generation operands are checked independently of corrupt header; absent restore also supported. A blanket corrupt-current-restore debt is inaccurate."
+    },
+    {
+      "item": "oversized/symlink current restore",
+      "classification": "REQUIRED_FAIL_CLOSED_SAFETY",
+      "witness": "tests/unit/vault/test_vault_commands.py::test_unsupported_unsafe_current_restore_is_a_real_refusal_not_a_success",
+      "qualification": "Fixed file size and no-symlink safety do not authorize overwriting unsafe current objects. Refusal preserves ciphertext and does not fabricate success."
+    },
+    {
+      "item": "sameUID encrypted export",
+      "classification": "IMPLEMENTED_BOUNDED_PRIMITIVE",
+      "qualification": "Actual safe sameUID ciphertext export and no-overwrite controls exist. This is not delivery or custody evidence for trader home."
+    },
+    {
+      "item": "crossUID export / root wrappers / environment and delivery custody",
+      "classification": "L9_AND_H1_DEPLOYMENT_EVIDENCE_OPEN",
+      "qualification": "Research report describes /home/trader/vault-backups; deployed UID/wrapper permissions and C1-C7 must be proven later. PR18 must not claim this was delivered."
+    },
+    {
+      "item": "kill200",
+      "classification": "H1_OPEN_NOT_L6_200_REQUIREMENT",
+      "qualification": "Authoritative PLAN318 explicitly splits50 in gate /200 in H1. Retained native owner50 controls are not200 and must not be relabeled."
+    },
+    {
+      "item": "legacy Windows backend and strict ledger removal",
+      "classification": "L7_OPEN_SEPARATE_CLAIM",
+      "qualification": "Source retirement21-path candidate is separately authored; no L7 apply or scope completion inferred from public-cold L6 composition."
+    },
+    {
+      "item": "CORE vault deletion / migration to safe-box",
+      "classification": "SI9_LATER_USER_A3",
+      "qualification": "Temporary separate CORE native vault is explicitly authorized; no cross-import or locked-boundary change."
+    }
+  ],
+  "evidence_qualifications": {
+    "focused_native_reuse": "Existing1190 plus repaired opaque4 in133, CLI63/cold cases in133, failed12+affected1=>13, native167, original contract33, integration63 plus repaired2+new6=>8, guard11, final actual47 typeGREEN; preserved original REDs and no replay. Counts are retained ROOT/closed-peer evidence, not new executions by reviewer.",
+    "ledger": "Reviewed two-path removal only14 proved L6 pytest rows+2 console mypy diagnostics; L7/skip/fingerprints/history/resources/baseline retained. Actual47GREEN closes type condition; selected11 scaffold nativePASS retained. Normalized ledger JSON exact; originalCRLF bytes preserved.",
+    "ARM_append": "Gate original13 tuple entries exact prefix, append only5 native vault/IO/CLI/RSA/guard modules; all other gate AST exact/resources unchanged. Parent now reports pre-recovery ARM1278PASS/no skip/all1301unchanged/raw809a9ba5e6b277be88c43cf0789004be2568dfee85358e407da25430af74165b. This is old924 source, not proof of pending recovery edits. Transport RSA is not a new whole encrypted-RSA proof.",
+    "whole_gate": "L6-CLOSURE on924 is still pre-recovery source evidence. Tools stage has only retained L7 mypy diagnostics, not a whole-task acceptance. No current gate cancellation/rerun/merge performed.",
+    "claim_release": "ROOT recovery four-path claim is published and released by successful watch after claim; source pair repair follows this receipt, no waiver or source acceptance implied."
+  },
+  "actions": {
+    "product_imports": 0,
+    "tests": 0,
+    "native_runs": 0,
+    "mutants": 0,
+    "source_edits": 0,
+    "docs_edits": 0,
+    "Git_mutations": 0
+  },
+  "acceptance": {
+    "merge_eligible": false,
+    "full_L6_closed": false,
+    "L7_closed": false,
+    "deployment_closed": false,
+    "next": "Implement/review two required recovery features in separately claimed four paths; actual focused causal proof, source applicability, and required authoritative gate outcomes before PR18 acceptance."
+  }
+}

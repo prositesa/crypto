@@ -1,0 +1,206 @@
+{
+  "source": "40e5dc022e0b9c6467372d69ea67bb9f7383e483",
+  "archive": "7c9ab8ccd08f53e07c2f50b757f20e4c4f6be776e8e693d481225e761e1ddefd",
+  "allpins": 1324,
+  "allarchivefiles_rehashed": true,
+  "worktree_differences": {
+    "docs/HANDOFF.md": {
+      "archive": "953a896ece76718b96a2961f2381049f5c6a15b9869e830bd643ac7fe4c6c5c7",
+      "worktree": "0e73200607f02a38bf46d2eba4cb3c33e1713a3a373e973fbfd819b5902f38b5"
+    }
+  },
+  "source_delta": {
+    "docs/HANDOFF.md": {
+      "old": "20f4620eebcacf515b3e8b0d3d81fdcb08837aeae0809280e7f4ea4f90c297cd",
+      "new": "953a896ece76718b96a2961f2381049f5c6a15b9869e830bd643ac7fe4c6c5c7"
+    },
+    "src/trader_domain/outcomes.py": {
+      "old": "a718b650aead56222fa16acbd3b8de0b9c8d62c8f1e519bde9ed0486ae104333",
+      "new": "4d891f64acda2d171994a9b00ee34ca43abf4c5be95617c88db7c8c6b5580985"
+    },
+    "tests/architecture/test_venue_static.py": {
+      "old": "087f1c4d6a50b973c0d38c2b9f03c1891209831fede66a76845ae4c1660d2ef3",
+      "new": "69771dcd1e084c962fcce0a7b4858ebe8422bb2645fc56ab06e14d4198fa5137"
+    }
+  },
+  "outcomes_whole_module_inverse_AST_exact": true,
+  "old_architecture_defs": 68,
+  "changed_old_defs_only": [
+    "test_the_typed_margin_model_registry_is_exact_and_has_one_native_branch",
+    "test_every_listed_branch_still_exists_so_that_no_row_can_hide_a_new_one"
+  ],
+  "changed_counts_inverse_AST_exact": true,
+  "added_registry_rows": {
+    "GUARDED_BRANCHES": [
+      "(_OUTCOMES, '_write_rejection')"
+    ],
+    "BINANCE_SCOPED_MAPPINGS": [
+      "(_OUTCOMES, 'WRITE_REJECTED_EXTRA')",
+      "(_OUTCOMES, 'WRITE_INDETERMINATE_EXTRA')",
+      "(_OUTCOMES, '_WRITE_CLOCK')",
+      "(_OUTCOMES, '_WRITE_CONFLICT')",
+      "(_OUTCOMES, '_WRITE_REJECTION_RULES')"
+    ]
+  },
+  "eight_scope_oracle_rows": [
+    {
+      "id": "M5-13",
+      "target": "src/trader_domain/outcomes.py",
+      "scope": "_write_fault",
+      "historical_file_sha256": "a718b650aead56222fa16acbd3b8de0b9c8d62c8f1e519bde9ed0486ae104333",
+      "current_file_sha256": "4d891f64acda2d171994a9b00ee34ca43abf4c5be95617c88db7c8c6b5580985",
+      "whole_target_byteexact": false,
+      "actual_target_scope_AST_exact": true,
+      "primary": [
+        {
+          "node": "tests/unit/execution/test_write_outcome.py::test_transport_fault_is_not_a_read_retry",
+          "historical_file": "38fc5e6d3847826d097789ffd84625b7e5689240445af3be485d94801129e171",
+          "current_file": "38fc5e6d3847826d097789ffd84625b7e5689240445af3be485d94801129e171",
+          "function_AST_exact": true,
+          "function_AST_sha256": "5c48d80c511121e47db054528e2e7a1442e7d2843bae38da8e44d073a8a2f069"
+        }
+      ],
+      "new_trials": 0
+    },
+    {
+      "id": "M5-88",
+      "target": "src/trader_domain/outcomes.py",
+      "scope": "OutcomeClass",
+      "historical_file_sha256": "a718b650aead56222fa16acbd3b8de0b9c8d62c8f1e519bde9ed0486ae104333",
+      "current_file_sha256": "4d891f64acda2d171994a9b00ee34ca43abf4c5be95617c88db7c8c6b5580985",
+      "whole_target_byteexact": false,
+      "actual_target_scope_AST_exact": true,
+      "primary": [
+        {
+          "node": "tests/unit/exchange_core/test_outcomes.py::test_the_seven_classes_of_the_table_in_order",
+          "historical_file": "988638bc84286810e0acc58c3fe535f5e726dff08ef6896df5790f21696a02b4",
+          "current_file": "988638bc84286810e0acc58c3fe535f5e726dff08ef6896df5790f21696a02b4",
+          "function_AST_exact": true,
+          "function_AST_sha256": "4bf3c3c51a6d2d44e2044dc3525c8b4a88eb3c9cd7e6ea1c8f7916cbb689ef83"
+        }
+      ],
+      "new_trials": 0
+    },
+    {
+      "id": "M5-89",
+      "target": "src/trader_domain/outcomes.py",
+      "scope": "_write_raw",
+      "historical_file_sha256": "a718b650aead56222fa16acbd3b8de0b9c8d62c8f1e519bde9ed0486ae104333",
+      "current_file_sha256": "4d891f64acda2d171994a9b00ee34ca43abf4c5be95617c88db7c8c6b5580985",
+      "whole_target_byteexact": false,
+      "actual_target_scope_AST_exact": true,
+      "primary": [
+        {
+          "node": "tests/unit/execution/test_write_outcome.py::test_write_mapping_is_immutable_and_never_calls_read_classifier",
+          "historical_file": "38fc5e6d3847826d097789ffd84625b7e5689240445af3be485d94801129e171",
+          "current_file": "38fc5e6d3847826d097789ffd84625b7e5689240445af3be485d94801129e171",
+          "function_AST_exact": true,
+          "function_AST_sha256": "35849518dbf1c3e6790ded7fcff93ecad326d95f8595b4f16c7ce7c091999106"
+        }
+      ],
+      "new_trials": 0
+    },
+    {
+      "id": "E1-KNOWN-RANDOM-CID",
+      "target": "src/trader_domain/exec_ids.py",
+      "scope": "client_id",
+      "historical_file_sha256": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945",
+      "current_file_sha256": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945",
+      "whole_target_byteexact": true,
+      "actual_target_scope_AST_exact": true,
+      "primary": [
+        {
+          "node": "tests/unit/execution/test_ids.py::test_literal_golden_vectors_match_the_independent_codec_and_wire_form",
+          "historical_file": "0cc2c144033f5c269a6e96aee073ea350a040a4a53f287ef4301d3c7dcdae5a3",
+          "current_file": "0cc2c144033f5c269a6e96aee073ea350a040a4a53f287ef4301d3c7dcdae5a3",
+          "function_AST_exact": true,
+          "function_AST_sha256": "b6acfe0349a9a5a26b7cd65e373b2d7b0dbbb86c423b965fc8f884b01015eb33"
+        }
+      ],
+      "new_trials": 0
+    },
+    {
+      "id": "E1-CF-01-BOOK-HASH-DOMAIN",
+      "target": "src/trader_domain/exec_ids.py",
+      "scope": "client_id",
+      "historical_file_sha256": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945",
+      "current_file_sha256": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945",
+      "whole_target_byteexact": true,
+      "actual_target_scope_AST_exact": true,
+      "primary": [
+        {
+          "node": "tests/unit/execution/test_oms_properties.py::test_cross_book_client_ids_have_distinct_full_ids_and_digest_suffixes",
+          "historical_file": "1d211602257c1ad7df7e6871875332226ce9ae2d2b45abfe24bceee9d75773bd",
+          "current_file": "1d211602257c1ad7df7e6871875332226ce9ae2d2b45abfe24bceee9d75773bd",
+          "function_AST_exact": true,
+          "function_AST_sha256": "fdaa540042434b270cb6e35167c376c81dd9f2ab6e119ff109eb9b1a74978c6f"
+        }
+      ],
+      "new_trials": 0
+    },
+    {
+      "id": "E1-CF-02-SCOPE-ACCOUNT-SEGMENT",
+      "target": "src/trader_domain/venue_models.py",
+      "scope": "VenueScope._account_matches_segment",
+      "historical_file_sha256": "0560bf01cd57c99f766b65e52aa39372944b9464390dcbdb6d27a917742e4612",
+      "current_file_sha256": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985",
+      "whole_target_byteexact": false,
+      "actual_target_scope_AST_exact": true,
+      "primary": [
+        {
+          "node": "tests/unit/execution/test_venue_models.py::test_scope_never_coerces_or_mixes_an_account_with_another_segment",
+          "historical_file": "2104dce0382eb7fffec16f72cabda263b836811da7f1eec9a1dffc512600a656",
+          "current_file": "ef6baa424060e81a40787b15cd106fa4c80c00fe39bb9ceaf51837742bfbd35e",
+          "function_AST_exact": true,
+          "function_AST_sha256": "1237a9b21606242dc020f06602e9ece3332f9443afefde33659708c350cee91d"
+        }
+      ],
+      "new_trials": 0
+    },
+    {
+      "id": "E1-CF-03-STRICT-DECIMAL-QUANTITY",
+      "target": "src/trader_domain/venue_models.py",
+      "scope": "OrderRequest",
+      "historical_file_sha256": "0560bf01cd57c99f766b65e52aa39372944b9464390dcbdb6d27a917742e4612",
+      "current_file_sha256": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985",
+      "whole_target_byteexact": false,
+      "actual_target_scope_AST_exact": true,
+      "primary": [
+        {
+          "node": "tests/unit/execution/test_venue_models.py::test_order_money_never_coerces_a_number_or_accepts_nonfinite_quantity",
+          "historical_file": "2104dce0382eb7fffec16f72cabda263b836811da7f1eec9a1dffc512600a656",
+          "current_file": "ef6baa424060e81a40787b15cd106fa4c80c00fe39bb9ceaf51837742bfbd35e",
+          "function_AST_exact": true,
+          "function_AST_sha256": "9634f3af027d4b29ca158d8ea9a4db00c81e7604a504b7b3b2d70f46726902ae"
+        }
+      ],
+      "new_trials": 0
+    },
+    {
+      "id": "E1-CF-04-UNTRUSTED-SNAPSHOT",
+      "target": "src/trader_domain/venue_models.py",
+      "scope": "VenueResult.__post_init__",
+      "historical_file_sha256": "0560bf01cd57c99f766b65e52aa39372944b9464390dcbdb6d27a917742e4612",
+      "current_file_sha256": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985",
+      "whole_target_byteexact": false,
+      "actual_target_scope_AST_exact": true,
+      "primary": [
+        {
+          "node": "tests/unit/execution/test_venue_models.py::test_only_an_accepted_result_can_carry_native_facts",
+          "historical_file": "2104dce0382eb7fffec16f72cabda263b836811da7f1eec9a1dffc512600a656",
+          "current_file": "ef6baa424060e81a40787b15cd106fa4c80c00fe39bb9ceaf51837742bfbd35e",
+          "function_AST_exact": true,
+          "function_AST_sha256": "b7d671aded1404b3a83236b71edca995c6db6eb59d537abac71263f6dffec9a0"
+        }
+      ],
+      "new_trials": 0
+    }
+  ],
+  "runtime_files_exact_to_49f": [
+    "tests/conftest.py",
+    "requirements.lock",
+    "requirements-dev.lock",
+    "pyproject.toml",
+    "scripts/linux_gate.py"
+  ]
+}

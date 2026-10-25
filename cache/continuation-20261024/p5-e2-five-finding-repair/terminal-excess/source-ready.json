@@ -1,0 +1,55 @@
+{
+  "schema": "p5-e2-terminal-excess-source-ready-v1",
+  "status": "SOURCE_MINIMAL_REPAIR_STATIC_GREEN; ROOT_AFFECTED_NATIVE_AND_SAME_FINDING01_INDEPENDENT_RESOLUTION_PENDING",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+  "owner": "e1_contract_spotcheck same OWN3 author; ROOT Git/docs/native; kr4 independent same integrated-batch finding closure",
+  "baseline_source": "e4389fd5f4c8f776b4f88431b3f3daa70962716b",
+  "source": {
+    "src/trader_domain/exec_machine.py": {
+      "sha256": "20cda39e294f2465f895e24a29665758a0fb0452fc61135db907598d2e18b0bb",
+      "bytes": 34423,
+      "lines": 892,
+      "test_defs": 0,
+      "assert_nodes": 0
+    },
+    "tests/unit/execution/test_order_table.py": {
+      "sha256": "a1366666a632f87ad429a0eb7edd9a62e494006a7015ebfa57ac33f2f447a388",
+      "bytes": 41109,
+      "lines": 1028,
+      "test_defs": 51,
+      "assert_nodes": 161
+    },
+    "tests/unit/execution/test_oms_properties.py": {
+      "sha256": "dcc696c85c411d47b5b745f7683c86584cbbf3f7915ee9a89022fafd09929a03",
+      "bytes": 12137,
+      "lines": 329,
+      "test_defs": 5,
+      "assert_nodes": 48
+    }
+  },
+  "source_proof_sha256": "067e8d046920e191499051d3e857ca739db70c8dcfcc8b5a3fd690d65ba527b1",
+  "primary_resolution_sha256": "f702c2d264566a4fcc6c2bef36cdec8bfa31fafe5a3fd3df10676f688087abea",
+  "producer_only_fix_patch_sha256": "8d2ad28e3d82f1b4ac48405def5e945b8809e5312ab917541197ec735ab70d15",
+  "combined_test_and_fix_patch_sha256": "5408963398f929f649e256e74e8826e6f0213e8511baad65ce79dc8d26f9c13d",
+  "static_final_sha256": "f08232d11b16a62f0313cab87a658a471d836e994d36ffac27d13718e5bac45f",
+  "native_selection": {
+    "new": "tests/unit/execution/test_order_table.py::test_o19_terminal_filled_preserves_canonical_quantity_on_inconsistent_stream_excess",
+    "new_param_cases": 2,
+    "relevant_old_O19_controls": "tests/unit/execution/test_order_table.py::test_o19_other_terminal_states_do_not_regress_but_late_fill_still_needs_protection",
+    "ordinary_FILLED_control": "ROOT choose existing FILLED parameter of tests/unit/execution/test_order_table.py::test_o5_o6_fills_are_cumulative_and_protection_uses_only_the_new_delta from actual saved IDs; no guessed collection ID",
+    "no_replay": [
+      "all122",
+      "OP1",
+      "old E1/OP4/crossbook",
+      "Phase4",
+      "failed baseline2"
+    ]
+  },
+  "qualifications": [
+    "Actual before2FAILED/0errorSkip preserved raw52515f3c; generic gate zero-pass strict finding is not collection/INFRA.",
+    "Prior122PASS/raw83e51229 remains source-qualified: source changed only new guard, tests unchanged except new2 appended. No fresh122 claim.",
+    "No QUERY-overfill witness claimed: VenueOrder query DTO refuses executed quantity above original; direct native typed STREAM OrderEvent alone covers remaining counterexample.",
+    "Original52fd/3034/3a5a/f702 and baselines immutable; no author self-close of independent finding.",
+    "Partial normal-order E2 only; other machines/planning/journal/fullE2/Phase5 remain open."
+  ]
+}

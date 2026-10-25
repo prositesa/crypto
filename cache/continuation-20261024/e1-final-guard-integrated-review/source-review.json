@@ -1,0 +1,99 @@
+{
+  "schema": "e1-same-integrated-batch-named-guard-extension-v1",
+  "reviewer": "e1_guard_final_review independent of kr4_review source author",
+  "status": "SOURCE_CLOSED_NO_OPEN_FINDINGS_ALL_EIGHT_CAUSAL_PROOFS_QUALIFIED",
+  "same_final_batch": true,
+  "reviewed_source": "40e5dc022e0b9c6467372d69ea67bb9f7383e483",
+  "source_identity": {
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E1-VEN-GUARD-REPAIR-SOURCE",
+    "allpins": 1324,
+    "zip_sha256": "7c9ab8ccd08f53e07c2f50b757f20e4c4f6be776e8e693d481225e761e1ddefd",
+    "all_pins_independently_rehashed": true,
+    "worktree_delta_docs_only": {
+      "docs/HANDOFF.md": {
+        "archive": "953a896ece76718b96a2961f2381049f5c6a15b9869e830bd643ac7fe4c6c5c7",
+        "worktree": "0e73200607f02a38bf46d2eba4cb3c33e1713a3a373e973fbfd819b5902f38b5"
+      }
+    },
+    "previous_closed_source": "49f354c51451ad962d8c3940b02ce64e1cf0778e",
+    "previous_original_review_sha256": "c4188caa1be1587967b319629bffe6551bdce3f67bb648694b81435fecbeaa63",
+    "previous_resolution_sha256": "ab47932c9372ba73700db895740938bb020d08d484ff3ce6c887c9d2e1af95a5",
+    "exact_delta_paths": [
+      "docs/HANDOFF.md",
+      "src/trader_domain/outcomes.py",
+      "tests/architecture/test_venue_static.py"
+    ]
+  },
+  "authority": {
+    "primary": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\mv-design\\PLAN.md",
+    "sha256": "c3cc2d539ea348e4609eec26bca2d2456b88f57e715566206673696d74024619",
+    "binding_lines": [
+      77,
+      817,
+      853,
+      856,
+      858
+    ],
+    "meaning": "Every binary Binance-only branch uses existing require_binance_segment before selection/lookup; exact total-or-Binance-scoped maps and guarded allowlist remain binding."
+  },
+  "delta_review": {
+    "outcomes": "Only one import and FIRST native guard call added. Removing both yields whole original module AST exactly; all tables, classifiers, arithmetic, public ABI and read behavior unchanged. Unsupported direct private calls now fail per MV853 before lookup; public non-Binance path still returns INDETERMINATE through _write_raw before helper. Valid Binance native segments pass unchanged existing guard. venues.py has no outcomes import; new import adds no product I/O or new cycle and actual26 validates collection/runtime.",
+    "architecture": "All scanner/guard/typed-lineage/mapping/source-collection functions AST exact. Original68 definitions retained; only2 old count assertions expand accurately15to16. Four new controls14parameter cases preserve old15 literals, validate exact new tables and reject guard removal/wrongoperand/late/copy plus foreign private lookup. One guarded row and5 exact table registrations; no source exclusion, pattern waiver, new grant or alternate AST fence.",
+    "independent_preservation_proof_sha256": "d41b200b224d52580ce2c4c0dd58cd6f3bb608e2292ac01338c1c436176702eb"
+  },
+  "findings": [],
+  "source_review_closed": true,
+  "retained_eight": {
+    "matrix": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\e1-final-guard-integrated-review\\source-qualification-matrix.json",
+    "matrix_sha256": "6a16d745f486448eb966c66a8228979ab11fed7f2b8f281ca6964dc1e68c75b6",
+    "all_eight_qualified": true,
+    "new_mutant_executions": 0,
+    "original_native_review_sha256": "184cb2ba7622ef615a74bb5969fcba27f68d7a980a2b71e50beff6273b2a9394",
+    "strict_auditor_sha256": "bb9dffec46936c055d40cf6f4ed2cc243b352d1ddbbc86d269d237ec29f950b8",
+    "missing_original_ids_still_UNKNOWN": [
+      "M5-14",
+      "M5-15",
+      "M5-21",
+      "M5-87"
+    ]
+  },
+  "functional_evidence": {
+    "P5-E1-VEN-GUARD-REPAIR-FIRST": {
+      "result_sha256": "2551237e369d6b76d2645c0e162f2d00d2650bb0303b89ff3ee55941c752d187",
+      "raw_sha256": "60772025c7c2a8b7bf2f930d9c213edf8ad2b3ba36e773145f9d412a4f848024",
+      "source_unchanged": true,
+      "passed": 26,
+      "failed": 0,
+      "error": 0,
+      "skip": 0,
+      "deselected": 0
+    }
+  },
+  "retained_family59": {
+    "raw_sha256": "8a7ff914789701df3e03ef281438dfd5fd154af8695b51da549fdf53112dec4b",
+    "actual_passed": 59,
+    "qualified_by_model_test_bytes_exact_to49f": true,
+    "not_replayed": true
+  },
+  "authoritative_gate": {
+    "label": "P5-E1-VEN-GUARD-FINAL",
+    "source": "40e5dc022e0b9c6467372d69ea67bb9f7383e483",
+    "owner": "ROOT",
+    "status": "RUNNING_AT_REVIEW_NOT_ACCEPTED_BY_SOURCE_REVIEW",
+    "no_rerun_by_reviewer": true
+  },
+  "formal_E1_accepted": false,
+  "full_Phase5_accepted": false,
+  "merge_eligible_from_this_report_alone": false,
+  "required_next": "ROOT wait actual authoritative whole gate; preserve expected head/code identity and dependency integration; only then formalE1 acceptance/verified merge if all obligations satisfied. FullPhase5/E2+later tasks remain open.",
+  "reviewer_actions": {
+    "source_edits": 0,
+    "product_imports": 0,
+    "tests": 0,
+    "native": 0,
+    "Git": 0,
+    "docs_memory_edits": 0,
+    "credential_reads": 0,
+    "writes": "ONLY additive e1-final-guard-integrated-review cache artifacts"
+  }
+}

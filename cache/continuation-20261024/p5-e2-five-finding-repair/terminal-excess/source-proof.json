@@ -1,0 +1,62 @@
+{
+  "schema": "p5-e2-terminal-excess-source-proof-v1",
+  "created_utc": "2026-10-25T20:46:56.601632+00:00",
+  "baseline_source": "e4389fd5f4c8f776b4f88431b3f3daa70962716b",
+  "baseline_zip_sha256": "883ab1a9597f0e23f55773ef554c0a21ff4a63061fbfaa9172a021166047effb",
+  "baseline_all_pins": 1326,
+  "baseline_raw_sha256": "52515f3c1a3c7f3203f28504abb5db011d0dd379a84d724fd5ffbd578a273f5c",
+  "baseline_actual_outcomes": {
+    "failed": 2
+  },
+  "baseline_receipt_sha256": "c9e634534edd1f307ed55ab95b0470efbd4445ddbff36325c2e22e73bb29c0dc",
+  "primary_resolution_sha256": "f702c2d264566a4fcc6c2bef36cdec8bfa31fafe5a3fd3df10676f688087abea",
+  "source": {
+    "src/trader_domain/exec_machine.py": {
+      "sha256": "20cda39e294f2465f895e24a29665758a0fb0452fc61135db907598d2e18b0bb",
+      "bytes": 34423,
+      "lines": 892,
+      "test_defs": 0,
+      "assert_nodes": 0
+    },
+    "tests/unit/execution/test_order_table.py": {
+      "sha256": "a1366666a632f87ad429a0eb7edd9a62e494006a7015ebfa57ac33f2f447a388",
+      "bytes": 41109,
+      "lines": 1028,
+      "test_defs": 51,
+      "assert_nodes": 161
+    },
+    "tests/unit/execution/test_oms_properties.py": {
+      "sha256": "dcc696c85c411d47b5b745f7683c86584cbbf3f7915ee9a89022fafd09929a03",
+      "bytes": 12137,
+      "lines": 329,
+      "test_defs": 5,
+      "assert_nodes": 48
+    }
+  },
+  "producer_only_fix_patch_sha256": "8d2ad28e3d82f1b4ac48405def5e945b8809e5312ab917541197ec735ab70d15",
+  "combined_test_and_fix_patch_sha256": "5408963398f929f649e256e74e8826e6f0213e8511baad65ce79dc8d26f9c13d",
+  "preservation": {
+    "old_producer_all_definitions_unchanged_except_native_step": true,
+    "native_step_inverse_guard_AST_exact": true,
+    "all_public_classes_and_invariants_AST_exact": true,
+    "test_and_property_exact_to_failed_baseline": true,
+    "old_122_table_definitions_AST_exact": 59,
+    "entire_OP1_property_file_byteexact_dcc6": true,
+    "old_property_prefix_bytes": 6451,
+    "old_property_prefix_sha256": "1d211602257c1ad7df7e6871875332226ce9ae2d2b45abfe24bceee9d75773bd",
+    "protected_count": 1257,
+    "protected_changed": [],
+    "no_new_fields_or_states_or_policies": true
+  },
+  "behavior": "Only FILLED with native cumulative > original quantity returns the canonical record unchanged plus INCIDENT,VERIFY_ORDER before _fills; this raw contradiction is not a confirmed extra fill. No inferred PROTECT_FILL/CHECK_EXCESS/new quantity; repeated same inconsistent input returns same canonical record and no duplicate protection. Ordinary FILLED and other terminal late-fill paths retain their exact old code.",
+  "static_final_sha256": "f08232d11b16a62f0313cab87a658a471d836e994d36ffac27d13718e5bac45f",
+  "execution": {
+    "pytest": 0,
+    "native": 0,
+    "product_imports": 0,
+    "Git": 0,
+    "docs": 0,
+    "router": 0
+  },
+  "status": "SOURCE_MINIMAL_REPAIR_STATIC_GREEN; ROOT_AFFECTED_NATIVE_AND_SAME_FINDING01_INDEPENDENT_RESOLUTION_PENDING"
+}

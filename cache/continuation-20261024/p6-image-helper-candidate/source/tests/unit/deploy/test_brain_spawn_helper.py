@@ -22,6 +22,7 @@ import signal
 import socket
 import stat
 import struct
+import subprocess
 import sys
 import tempfile
 from dataclasses import dataclass
@@ -277,13 +278,32 @@ def _root_fixture() -> _Fixture:
         details = ancestor.lstat()
         if not stat.S_ISDIR(details.st_mode) or details.st_uid != 0 or details.st_mode & 0o022:
             raise RuntimeError("ROOT_NATIVE_INFRA: unsafe /run ancestor")
-    for tool in helper._TOOLS:
+    for tool, required in zip(
+        helper._TOOLS,
+        (
+            ("--pdeathsig", "--no-new-privs", "--bounding-set", "--ambient-caps"),
+            ("--core", "--nofile", "--nproc", "--fsize"),
+        ),
+        strict=True,
+    ):
         if not tool.is_file() or not os.access(tool, os.X_OK):
             raise RuntimeError("ROOT_NATIVE_INFRA: required existing tool unavailable")
+        helper._root_file(tool.resolve())
+        help_result = subprocess.run(
+            [str(tool), "--help"],
+            capture_output=True,
+            check=False,
+            env={"PATH": "/usr/bin:/bin", "LC_ALL": "C"},
+            timeout=5,
+        )
+        text = help_result.stdout.decode("ascii")
+        if help_result.returncode != 0 or not all(option in text for option in required):
+            raise RuntimeError("ROOT_NATIVE_INFRA: required native wrapper feature missing")
     root = Path(tempfile.mkdtemp(prefix="brain-image-fixture-", dir="/run"))
     root.chmod(0o755)
     for name in ("image", "bin", "home"):
         (root / name).mkdir(mode=0o755)
+        (root / name).chmod(0o755)
     # Actual module source must already be protected; no writable-source workaround.
     helper._root_file(Path(helper.__file__).absolute())
     helper._root_file(Path(sys.executable).resolve())

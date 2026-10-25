@@ -1,0 +1,133 @@
+{
+  "qualification": "PROFILEDobservationsonly, originaluninstrumentedcauseUNKNOWN, no newnative/statecalls",
+  "native": {
+    "source": "a083b9801b96a3df398a12cf4882c5039a726e11",
+    "exit": 1,
+    "source_unchanged": true,
+    "actualWT_atstart_byteexact": true,
+    "pins": 1283,
+    "leg": "A",
+    "log_sha256": "d180e2da169d667dffd94bb1047ccee86adf3eea473aeda91a73f6f6322c3b65",
+    "autoretry": false
+  },
+  "observed": [
+    {
+      "account_none": [],
+      "actual_gate_operands": {
+        "accounts": [
+          [
+            "BINANCE",
+            1792922490783809734,
+            true,
+            0
+          ]
+        ],
+        "book": "PAPER",
+        "codes": [
+          "RISK.LIQUIDITY_UNKNOWN"
+        ],
+        "depth_at": 1792922490725549032,
+        "depth_band": "0.005",
+        "fees_at": 1792922477506874436,
+        "mark_at": 1792922489013940837,
+        "mark_funding_present": true,
+        "market_present": true,
+        "max_account_age_ns": 10000000000,
+        "max_depth_age_ns": 5000000000,
+        "max_fee_age_ns": null,
+        "max_operating_age_ns": 3000000000,
+        "max_price_age_ns": 4000000000,
+        "min_volume": "5000000",
+        "now_utc_ns": 1792922491458221260,
+        "onboard_ms": 1567965300000,
+        "operating_at": 1792922490811807736,
+        "policy_gate_codes": [],
+        "source": "MARKET_VIEW",
+        "spec_present": true,
+        "top_at": 1792922477991548614,
+        "volume_at": 1792922490810517604,
+        "volume_value": "1000000000"
+      },
+      "failed_requires": [
+        {
+          "code": "RISK.LIQUIDITY_UNKNOWN",
+          "function": "liquidity",
+          "line": 1594
+        }
+      ],
+      "timing_qualification": "Profile observer may affect timing; no original cause inferred.",
+      "derived_top_age_ns": 13466672646,
+      "derived_top_age_seconds": "13.466672646"
+    },
+    {
+      "account_none": [
+        {
+          "configured_book": "PAPER",
+          "function": "account",
+          "genesis_at": 1792922495689605025,
+          "line": 257,
+          "native_exception": null,
+          "now_local": null,
+          "project": {
+            "after_usable": false,
+            "before_usable": false,
+            "selected": null,
+            "selection_stable": false,
+            "state_reasons_stable": false
+          },
+          "requested_book": "PAPER",
+          "requested_venue": "BINANCE",
+          "virtual_type": "_OwnedVirtual"
+        }
+      ],
+      "actual_gate_operands": {
+        "accounts": [
+          [
+            "BINANCE",
+            1792922508152159586,
+            true,
+            4
+          ]
+        ],
+        "book": "PAPER",
+        "codes": [
+          "RISK.POSITION_CONFLICT",
+          "RISK.LIQUIDITY_UNKNOWN",
+          "NTC.STALE_MARKET_DATA",
+          "RISK.INSTRUMENT_UNMAPPED"
+        ],
+        "depth_at": 1792922508087516141,
+        "depth_band": "0.005",
+        "fees_at": 1792922496161977275,
+        "mark_at": 1792922508076232587,
+        "mark_funding_present": true,
+        "market_present": true,
+        "max_account_age_ns": 10000000000,
+        "max_depth_age_ns": 5000000000,
+        "max_fee_age_ns": null,
+        "max_operating_age_ns": 3000000000,
+        "max_price_age_ns": 4000000000,
+        "min_volume": "5000000",
+        "now_utc_ns": 1792922509096356976,
+        "onboard_ms": 1567965300000,
+        "operating_at": 1792922508228819356,
+        "policy_gate_codes": [],
+        "source": "MARKET_VIEW",
+        "spec_present": true,
+        "top_at": 1792922496743466379,
+        "volume_at": 1792922508196185723,
+        "volume_value": "1000000000"
+      },
+      "failed_requires": [
+        {
+          "code": "RISK.LIQUIDITY_UNKNOWN",
+          "function": "liquidity",
+          "line": 1594
+        }
+      ],
+      "timing_qualification": "Profile observer may affect timing; no original cause inferred.",
+      "derived_top_age_ns": 12352890597,
+      "derived_top_age_seconds": "12.352890597"
+    }
+  ]
+}

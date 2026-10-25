@@ -1,0 +1,9 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_algo_table.py tests/unit/execution/test_user_events.py::test_algo_native_failure_reason_is_required_nullable_and_lossless tests/unit/execution/test_user_events.py::test_algo_native_failure_reason_refuses_coercion_empty_and_nul tests/unit/execution/test_user_events.py::test_user_event_union_has_eight_real_discriminated_variants tests/unit/execution/test_user_events.py::test_every_event_field_is_required_closed_frozen_and_keyword_only tests/unit/execution/test_user_events.py::test_algo_child_absence_is_not_zero_execution_or_normal_store_adoption tests/unit/execution/test_order_table.py::test_o17_each_structured_query_condition_can_prove_absence_only_from_unknown tests/unit/execution/test_order_table.py::test_absence_does_not_borrow_binance_not_found_for_other_venues
+........................................................................ [ 59%]
+..................................................                       [100%]
+122 passed in 0.86s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-25T22:46:15.602571+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 90448, "steps": {"snapshot": {"exit": 0, "seconds": 12.1, "tail": "{\"files\": 1330, \"directories\": 139, \"skipped\": 0}", "files": 1330, "directories": 139, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-A": {"exit": 0, "seconds": 2.4, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 122}, "deselected": 0, "failures": [], "skips": {}}}}}
+GREEN P5-E2-ALGO-RM-FIRST: pytest-A

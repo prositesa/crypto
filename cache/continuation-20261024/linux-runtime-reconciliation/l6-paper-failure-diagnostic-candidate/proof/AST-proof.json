@@ -1,0 +1,26 @@
+{
+  "all_other_predicates_and_successpath_executable_AST_exact": true,
+  "allowed_fields": [
+    "diagnostic_scope",
+    "book",
+    "decision",
+    "reason_codes",
+    "binding_constraint",
+    "gate_notes",
+    "gate_codes",
+    "gates_open",
+    "fixture_now_utc_ns",
+    "intent_created_utc_ns",
+    "verdict_valid_until_utc_ns"
+  ],
+  "candidate_assertion_count": 38,
+  "failure_only_evaluation": "The sole new dictionary is Python Assert.msg; the original equality is evaluated first, and the message is evaluated only when it fails. No added setup/finally/provider callback changes.",
+  "new_clock_or_snapshot_or_packet_serialisation_calls": 0,
+  "no_full_packet_or_locals_or_credentials_or_config_dump": true,
+  "original_assertion_count": 38,
+  "original_exact_predicate": "verdict.reason_codes == (RiskCode.LIMIT_LIQUIDATION_BUFFER,)",
+  "root_cause": "UNRESOLVED; no generic load, clock, fixture or KR6 cause inferred.",
+  "status": "ASSERT_MESSAGE_ONLY_AST_PROOF_CLOSED",
+  "timing_provenance": "Timestamps are original fixture/intent/verdict DTO scalar fields. No post-failure native clock read exists, and they are not claimed as the failed evaluation current clock.",
+  "whole_module_AST_equal_after_only_removing_target_assert_message": true
+}

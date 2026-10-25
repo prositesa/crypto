@@ -1,0 +1,27 @@
+--- a/tests/unit/ctl/test_paper_engine_end_to_end.py
++++ b/tests/unit/ctl/test_paper_engine_end_to_end.py
+@@ -209,7 +209,23 @@
+     refused = _evaluate(_engine(runtime, defaults, rig), intent)
+     verdict = refused.verdict
+     assert verdict.decision is VerdictDecision.REJECTED
+-    assert verdict.reason_codes == (RiskCode.LIMIT_LIQUIDATION_BUFFER,)
++    assert verdict.reason_codes == (RiskCode.LIMIT_LIQUIDATION_BUFFER,), {
++        "diagnostic_scope": "original verdict and fixture values; no post-failure clock probe",
++        "book": verdict.book.value,
++        "decision": verdict.decision.value,
++        "reason_codes": tuple(code.value for code in verdict.reason_codes),
++        "binding_constraint": (
++            None if verdict.binding_constraint is None else verdict.binding_constraint.value
++        ),
++        "gate_notes": None if verdict.gates is None else verdict.gates.notes,
++        "gate_codes": (
++            None if verdict.gates is None else tuple(code.value for code in verdict.gates.codes)
++        ),
++        "gates_open": None if verdict.gates is None else verdict.gates.open,
++        "fixture_now_utc_ns": rig.case[1].now_utc_ns,
++        "intent_created_utc_ns": intent.created_utc_ns,
++        "verdict_valid_until_utc_ns": verdict.valid_until_utc_ns,
++    }
+     assert refused.approval is None
+     assert verdict.reservation_id is None
+     assert _committed(runtime, intent) == refused

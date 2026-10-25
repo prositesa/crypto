@@ -1,0 +1,60 @@
+{
+  "acceptance": false,
+  "before_root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l6-paper-failure-diagnostic-candidate\\before",
+  "candidate_root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l6-paper-failure-diagnostic-candidate",
+  "files": [
+    {
+      "action": "ASSERT_MESSAGE_ONLY",
+      "before_sha256": "63915779767bcbf2d5018be4094a0897ef427750eda1894c29fe9efe260b9e6e",
+      "bytes": 11103,
+      "cache_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l6-paper-failure-diagnostic-candidate\\source\\tests\\unit\\ctl\\test_paper_engine_end_to_end.py",
+      "path": "tests/unit/ctl/test_paper_engine_end_to_end.py",
+      "preimage_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l6-paper-failure-diagnostic-candidate\\before\\tests\\unit\\ctl\\test_paper_engine_end_to_end.py",
+      "sha256": "a050bd1dff5ff4fbc67f24268ce6fceb43e171630a61b8927832aecc815f2f91"
+    }
+  ],
+  "next": "ROOT peer/apply/checkpoint then one existing SIMULATION case in original legA, preserve actual result/raw; no broader replay or product fix without causal evidence.",
+  "original_failure_authority": {
+    "fingerprint": "e42682642d4c12cdcb2722804fc1bd1c2fbbad9b078448f54f140efe1e9516b5",
+    "leg": "A",
+    "observed": "Exact original reason equality expected LIMIT_LIQUIDATION_BUFFER, actual singleton CALC_FAILURE; detailed internal stage not recorded. No resolution claim.",
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l6-gate-924-triage\\receipt.json",
+    "sha256": "f1d688a79490dee93511b5143a7c5401fae203f203e98e73da22e83f018566d5"
+  },
+  "proofs": {
+    "AST-proof.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l6-paper-failure-diagnostic-candidate\\proof\\AST-proof.json",
+      "sha256": "d064829bd3f0f913f7056728590213a5b06593d3419cec5bac001f129ba548aa"
+    },
+    "changes.patch": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l6-paper-failure-diagnostic-candidate\\proof\\changes.patch",
+      "sha256": "0354ae5d11cd56ee375885d130a7f7fc98524000ecd97ba26fa5e3e33b3c308d"
+    },
+    "native-selection.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l6-paper-failure-diagnostic-candidate\\proof\\native-selection.json",
+      "sha256": "deb08b0c1a3b5e136eeeebc4eb6eb33d1d593bbc03c1117472316c7c40ddc2b8"
+    }
+  },
+  "runtime": {
+    "clock_probes": 0,
+    "native": 0,
+    "product_imports": 0,
+    "pytest": 0
+  },
+  "schema": "cache-source-candidate-v1",
+  "source_release": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l6-924-followup-claim\\source-release.json",
+    "sha256": "57bc14b27f0493becdd6b00e06210b5d8261aa4aa3dd4ab0899f7b4d677945bd"
+  },
+  "source_root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l6-paper-failure-diagnostic-candidate\\source",
+  "static": {
+    "context_and_candidate_pins_unchanged": true,
+    "format_pass": 1,
+    "mypy_actual_worktree_shadow_files": 1,
+    "mypy_exit": 0,
+    "mypy_result_sha256": "0197709c385263829c4e154da3b4c8a9e1a1f5a15a40af9b920dc94c9762e40c",
+    "ruff_pass": 1
+  },
+  "status": "FROZEN_FAILURE_ONLY_DIAGNOSTIC_FOR_REVIEW_NOT_APPLIED",
+  "tracked_applied": false
+}

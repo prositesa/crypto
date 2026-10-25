@@ -1,13 +1,15 @@
 ---
 
-## Current20261025: E1familyfix5aef8c28/native45pending; 5authconfirmed/Grokuserdeviceflowpending
+## Current20261025: ALLSIXsignedin; E1ALL3family49f354c5/first59released; P6new6sourcepeerclosed
 
 ## Now (single current state; 2026-10-25; owners remain on the work board)
 
 - **Authority / coordination:** canonical original C:/Users/NSDAA/CRYPTO is ON main;
   existing shared Claude memory only. ROOT Codex01a16a93/win-naji owns docs/memory/Git/native.
   Automation automation PAUSED by user direction, active work and CRYPTOsync watcher continue.
-  Host Python uses -I -X utf8 and explicit UTF8; re-read shared files before edits.
+  Host Python uses -I -X utf8/UTF8 and LF write_bytes or write_text(newline=LF); re-read
+  sharedfilesbeforeedits. Nativepreflight requiresactualWT==Gitarchivebytes, includingdocs;
+  preserve/reconcileonlyprovenCRLF-onlydocs, nevernormalizecapturedJSONorbulkcache.
   ExistingMEMORYindex stalePR4/R11 continuationhint correctedinplace tothiscurrentboard/
   project_pr-workflow; no secondmemoryfile andno reopeningPhase4.
 - **Runtime / currenthome / credentialdecision:** product entirely LinuxCCR2116 separate
@@ -96,8 +98,8 @@
   13mutantcontrolsPASS/24freshPIDs/0importsetupcollectionerrorSkip; independent184cb2ba/
   strictauditorbb9dffec closed0, ROOTreceipt e1-family-source-finding/ROOT-causal-eight-acceptance.
   Originalmissing4historicalIDsUNKNOWN/noaliases. Finalbatchc4188caa foundONEP2: mandatory
-  ContractFamilyabsentonVenueOrder/Position(P5FV2319/FV1294). ROOTCLAIMEDKR4onlyvenue_models.py
-  +test_venue_models.py, primaryexistingContractFamily/futuresonly; no default/symbolguess.
+  OriginalContractFamilyomittedonorders/positions(P5FV2319/FV1294), includingVenueAlgo.
+  ALL3sourcefixedbelow; ROOTnative59/peerresolution/wholegatestillpending.
   Firstfullgate83902 onOLD4d91 savedthenown2containersstopped afterfinding/a70b014d;
   terminalexit3INFRA/143each/raw542003a9 isINTENTIONALLYABORTED, notproducttestfailure orGREEN.
   No olduser-let-finishjobs touched. Correctedsourceaffectedchecks/proofqualification/SAMEbatch
@@ -132,14 +134,12 @@
 - **Plan update applied narrowly:** exact19lineuserfile read, sourceplanbrain/p5/Linux hashes
   unchanged; observercontract unaffected. handoff_audit NEW2implementation resumed onexisting
   claim aftershortplan-check hold688b, no lostedits/no repeatedhistory oroldgates.
-- **AI account status current FIVECONFIRMED:** routertraderClaudeofficialstatusloggedIntrue/
-  claude.ai/max/emailpresent; CodexChatGPTloginstatus; KimiManagedlogin. AGYofficialUIemail+
-  GoogleAIPlus/session51547closedexit0; Copilot/user show activeGitHubprositesa/99196closed0,
-  session-onlyfoldertrustexplicituserapproved. No realemailsinrepo/evidence ormodelcalls.
-  GrokcurrentUNKNOWN/banneraloneinsufficient; own41634nowCLOSEDexit0 afterexplicituserapproval/CtrlQtwice, no prompt. Earlier
-  autoreviewrejections preserved; no bypass orpendingapproval. Auth/UIisnotfreshpaid
-  canary/entitlement orplannedproductionai-*contextacceptance. Evidencecurrent-five-provider-
-  auth-and-next-claims/. PriorClaudefalse/otherUNKNOWN receipts historicalsuperseded.
+- **AI account sign-in ALLSIXconfirmed, runtimeOPEN:** ClaudeMax/CodexChatGPT/KimiManaged/
+  AGYGoogleAIPlus/Copilotprositesa confirmedbyofficialCLI/UIinroutertrader. GrokNOWuserreports
+  officialdeviceauthSignedinsuccess; receiptall-six-router-auth-20261025/receipt.json stores
+  onlyresult/emailpresentboolean, NOactualemail/code/OAuthURL. Allourprobesclosed,0inference.
+  Accountsign-inisnotfullrole/runtimewiring/paidcanary/entitlement/productionai-*acceptance.
+  PortalEMAILmeansprovideraccountloginidentityDISPLAYONLY, SMTPsender/recipientseparate.
 - **E1 acceptedE0dependency SOURCE integrated:** ordinarymerge acceptedmain18179/E0actual32df6
   +PR10a63 intoSAMEPR15. Worker12b4 resolves2metadatafilesexactacceptedmain; ROOTonlydedup
   contract_types to2exactentries/28contracts. AlluniqueE1source/tests/Glossarybyteexact;
@@ -156,15 +156,15 @@
   manifest/exactscopegrants/docs/Git/native. Claimcurrent-five-provider-auth-and-next-claims/
   claim.json mustpublishremote-before-sourceedits. Backend/authclient/fullS09 andactualportal
   producer/consumer/composition remainOPEN; do notfabricatefixture/AttestFrame/accountmetadata.
-- **E1 family sourcefix ADOPTED / affected45pending:** ready5e936df2, producerfa2919d8/
-  test51f3f58b; mandatoryexistingContractFamily onVenueOrder+VenuePosition ONLY, no default/
-  mapping/guessedfamily/newvalidator/enum orproductpolicy. ExplicitUNKNOWN staysobserved,
-  is_knownfalse. ProducerinverseASTexact afterimport+2fields; old39defs/82assertAST exact,
-  only2oldfixturefieldsUNKNOWN added. Syntax/Ruff/format/mypy2GREEN. Source-ready/native-
-  selection-proposed/8-proof-qualification savedsource-repair/. Sevenoldmutantdependencies
-  exact; CF04requiresfreshordinarytrust8/newfamilypositives inplanned45, notnew8mutantruns.
-  SAMEfinalbatchc418needsresolution oncommittedcorrectedsource+actualaffectedresult; then
-  ONEcorrectedwholegate. Old4d91abortedraw5420 remainsknownsourceHOLD/INFRA, nottestfailure.
+- **E1 ALL3family SOURCEFINAL / firstactual59pending:** ready696de8b1/producer97bae23c/
+  testef6baa42 addsrequirednativeContractFamilytoVenueOrder+VenueAlgo+VenuePosition; primary
+  everyorderincludesconditionalAlgo(c418originalfinding), no default/mapping/newenum/policy.
+  UNKNOWNobserved/is_knownfalse. Inverseproducer+testAST exact underdeclaredadditions; old
+  39defs/82asserts retained. Ruff/format/actualcontextmypy2GREEN. New42family+17oldaffected
+  planned59firstnative; old67750preflightFAILED BEFOREanynative becauseonlyreadmeCRLFvsLF,
+  rawdocpreserved/content==Gitblob/reconciledinplace. No45PASS/replay; eightoldcausals remain
+  7exactdependencies+CF04ordinarytrust8compatibilityrequired within59, not8newmutants.
+  SAMEfinalbatchc418 resolution ALL3+actual59 thenONEcorrectedofficialwholegate remain.
 - **Workflow / NEXT:** userdirectscontinuethroughallremainingstages, documentingeachmeaningful
   result inthisoneHANDOFF/currentrow/sharedmemory. Routineclaimedfixesadvancewithoutmicroreview;
   oneintegratedbatch+requiredauthoritativegates beforeeachverifiedmerge. PR14actuallyMERGED32df6; continue

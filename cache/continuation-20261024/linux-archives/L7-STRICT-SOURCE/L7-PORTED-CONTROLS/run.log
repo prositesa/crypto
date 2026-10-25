@@ -1,0 +1,45 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/vault/test_private_half.py::test_these_operations_never_read_the_blob_of_the_private_key tests/unit/vault/test_private_half.py::test_listing_reads_the_record_entries_and_nothing_else tests/unit/vault/test_private_half.py::test_these_operations_do_read_the_blob_of_the_private_key tests/unit/vault/test_private_half.py::test_generate_reads_back_only_the_private_key_it_has_just_written tests/unit/vault/test_private_half.py::test_a_leftover_private_entry_without_a_record_refuses_generation_without_decrypting tests/unit/vault/test_private_half.py::test_a_pair_without_its_private_half_takes_an_id_and_is_flagged_where_the_key_is_needed tests/unit/vault/test_private_half.py::test_an_id_is_never_stored_for_a_label_that_has_no_record tests/unit/vault/test_private_half.py::test_key_delete_of_a_record_less_leftover_still_cleans_it tests/unit/ctl/test_real_wiring.py::test_the_key_check_never_decrypts_the_private_entry_on_the_native_file_vault tests/unit/vault/test_no_secret_leak.py::test_the_whole_flow_on_the_native_file_vault_leaks_nothing tests/unit/vault/test_private_half.py::test_a_record_only_leftover_blocks_generation_without_changing_the_native_vault tests/unit/scaffold/test_no_windows.py tests/architecture/test_process_boundaries.py::test_runtime_bans_match_dotted_children_without_confusing_near_prefixes tests/unit/vault/test_static_rules.py::test_the_scan_sees_the_package tests/unit/vault/test_static_rules.py::test_no_module_imports_the_retired_credential_manager_apis tests/unit/vault/test_static_rules.py::test_linux_filevault_is_the_only_new_native_filesystem_writer tests/unit/boundary/test_scope_rule.py::test_phase_2_credential_libraries_are_granted_in_the_vault_and_the_signer_only
+.......................Timeout (0:02:00)!
+Thread 0x00007b499ae80380 [python] (most recent call first):
+  File "/work/tests/unit/scaffold/test_no_windows.py", line 72 in _bindings
+  File "/work/tests/unit/scaffold/test_no_windows.py", line 217 in windows_uses
+  File "/work/tests/unit/scaffold/test_no_windows.py", line 237 in test_product_and_actual_test_tool_code_has_no_windows_runtime_backend
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 167 in pytest_pyfunc_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/python.py", line 1707 in runtest
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 184 in pytest_runtest_call
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 408 in pytest_runtestloop
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 384 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_callers.py", line 121 in _multicall
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_manager.py", line 120 in _hookexec
+  File "/opt/venv/lib/python3.14/site-packages/pluggy/_hooks.py", line 512 in __call__
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 229 in _main
+  File "/opt/venv/lib/python3.14/site-packages/_pytest/config/__init__.py", line 253 in _console_main
+  File "/opt/venv/lib/python3.14/site-packages/pytest/__main__.py", line 9 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 203 in _run_module_as_main
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-25T10:36:34.174598+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 4206052, "steps": {"snapshot": {"exit": 0, "seconds": 12.5, "tail": "{\"files\": 1296, \"directories\": 136, \"skipped\": 0}", "files": 1296, "directories": 136, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": -9, "seconds": 255.7, "tail": "no report was written", "report": null}}}
+  - step pytest-B failed with exit -9
+  - step pytest-B wrote no pytest report (exit -9): its tests were not judged
+RED L7-PORTED-CONTROLS: pytest-B: 2 finding(s)

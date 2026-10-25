@@ -1,0 +1,245 @@
+complex-structure: `__post_init__` is too complex (15 > 12)
+   --> src\trader_domain\exec_machine.py:988:9
+    |
+986 |     position_observed_mono_ns: int | None = None
+987 |
+988 |     def __post_init__(self) -> None:
+    |         ^^^^^^^^^^^^^
+989 |         if type(self.request) is not AlgoRequest or type(self.family) is not ContractFamily:
+990 |             raise ValueError("E2_INVALID_ALGO")
+    |
+
+too-many-branches: Too many branches (14 > 12)
+   --> src\trader_domain\exec_machine.py:988:9
+    |
+986 |     position_observed_mono_ns: int | None = None
+987 |
+988 |     def __post_init__(self) -> None:
+    |         ^^^^^^^^^^^^^
+989 |         if type(self.request) is not AlgoRequest or type(self.family) is not ContractFamily:
+990 |             raise ValueError("E2_INVALID_ALGO")
+    |
+
+complex-structure: `_algo_native` is too complex (14 > 12)
+    --> src\trader_domain\exec_machine.py:1166:5
+     |
+1166 | def _algo_native(record: AlgoRecord, evidence: AlgoEvidence) -> _AlgoNative | None:
+     |     ^^^^^^^^^^^^
+1167 |     _algo_bound(record, evidence.scope, evidence.key, evidence.family, evidence.client_id)
+1168 |     _time(evidence.observed_mono_ns)
+     |
+
+too-many-branches: Too many branches (14 > 12)
+    --> src\trader_domain\exec_machine.py:1166:5
+     |
+1166 | def _algo_native(record: AlgoRecord, evidence: AlgoEvidence) -> _AlgoNative | None:
+     |     ^^^^^^^^^^^^
+1167 |     _algo_bound(record, evidence.scope, evidence.key, evidence.family, evidence.client_id)
+1168 |     _time(evidence.observed_mono_ns)
+     |
+
+complex-structure: `_algo_without_snapshot` is too complex (16 > 12)
+    --> src\trader_domain\exec_machine.py:1281:5
+     |
+1281 | def _algo_without_snapshot(
+     |     ^^^^^^^^^^^^^^^^^^^^^^
+1282 |     record: AlgoRecord, evidence: AlgoEvidence
+1283 | ) -> tuple[AlgoRecord, tuple[AlgoEffect, ...]]:
+     |
+
+too-many-return-statements: Too many return statements (12 > 6)
+    --> src\trader_domain\exec_machine.py:1281:5
+     |
+1281 | def _algo_without_snapshot(
+     |     ^^^^^^^^^^^^^^^^^^^^^^
+1282 |     record: AlgoRecord, evidence: AlgoEvidence
+1283 | ) -> tuple[AlgoRecord, tuple[AlgoEffect, ...]]:
+     |
+
+too-many-branches: Too many branches (15 > 12)
+    --> src\trader_domain\exec_machine.py:1281:5
+     |
+1281 | def _algo_without_snapshot(
+     |     ^^^^^^^^^^^^^^^^^^^^^^
+1282 |     record: AlgoRecord, evidence: AlgoEvidence
+1283 | ) -> tuple[AlgoRecord, tuple[AlgoEffect, ...]]:
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `-4117` with a constant variable
+    --> src\trader_domain\exec_machine.py:1294:25
+     |
+1292 |             evidence.source is EvidenceSource.REST
+1293 |             and record.scope.segment in BINANCE_SEGMENTS
+1294 |             and code == -4117
+     |                         ^^^^^
+1295 |         ):
+1296 |             require_binance_segment(record.scope.segment)
+     |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `-4120` with a constant variable
+    --> src\trader_domain\exec_machine.py:1335:28
+     |
+1333 |             if code in {-4045, -4120}:
+1334 |                 effects = _algo_effect(AlgoEffectKind.PROTECTION_MISSING)
+1335 |                 if code == -4120:
+     |                            ^^^^^
+1336 |                     effects += _algo_effect(AlgoEffectKind.ENGINE_FAULT)
+1337 |                 return rejected, effects
+     |
+
+complex-structure: `_algo_observation` is too complex (22 > 12)
+    --> src\trader_domain\exec_machine.py:1379:5
+     |
+1379 | def _algo_observation(
+     |     ^^^^^^^^^^^^^^^^^
+1380 |     record: AlgoRecord, evidence: AlgoEvidence
+1381 | ) -> tuple[AlgoRecord, tuple[AlgoEffect, ...]]:
+     |
+
+too-many-return-statements: Too many return statements (15 > 6)
+    --> src\trader_domain\exec_machine.py:1379:5
+     |
+1379 | def _algo_observation(
+     |     ^^^^^^^^^^^^^^^^^
+1380 |     record: AlgoRecord, evidence: AlgoEvidence
+1381 | ) -> tuple[AlgoRecord, tuple[AlgoEffect, ...]]:
+     |
+
+too-many-branches: Too many branches (21 > 12)
+    --> src\trader_domain\exec_machine.py:1379:5
+     |
+1379 | def _algo_observation(
+     |     ^^^^^^^^^^^^^^^^^
+1380 |     record: AlgoRecord, evidence: AlgoEvidence
+1381 | ) -> tuple[AlgoRecord, tuple[AlgoEffect, ...]]:
+     |
+
+complex-structure: `_algo_engine` is too complex (16 > 12)
+    --> src\trader_domain\exec_machine.py:1473:5
+     |
+1473 | def _algo_engine(
+     |     ^^^^^^^^^^^^
+1474 |     record: AlgoRecord, evidence: AlgoEngineEvidence
+1475 | ) -> tuple[AlgoRecord, tuple[AlgoEffect, ...]]:
+     |
+
+too-many-branches: Too many branches (16 > 12)
+    --> src\trader_domain\exec_machine.py:1473:5
+     |
+1473 | def _algo_engine(
+     |     ^^^^^^^^^^^^
+1474 |     record: AlgoRecord, evidence: AlgoEngineEvidence
+1475 | ) -> tuple[AlgoRecord, tuple[AlgoEffect, ...]]:
+     |
+
+too-many-return-statements: Too many return statements (7 > 6)
+    --> src\trader_domain\exec_machine.py:1596:5
+     |
+1596 | def _algo_timer(
+     |     ^^^^^^^^^^^
+1597 |     record: AlgoRecord, evidence: TimerEvidence
+1598 | ) -> tuple[AlgoRecord, tuple[AlgoEffect, ...]]:
+     |
+
+raise-within-try: Abstract `raise` to an inner function
+    --> src\trader_domain\exec_machine.py:1650:17
+     |
+1648 |             _time(evidence.observed_mono_ns)
+1649 |             if record.state is not AlgoState.EXPIRED or record.expired_observed_mono_ns is None:
+1650 |                 raise ValueError("E2_POSITION_REQUIRES_EXPIRED_ALGO")
+     |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1651 |             updated = _algo_position(
+1652 |                 record,
+     |
+
+unused-import: [*] `typing.cast` imported but unused
+  --> tests\unit\execution\test_algo_table.py:13:20
+   |
+11 | from decimal import Decimal
+12 | from pathlib import Path
+13 | from typing import cast
+   |                    ^^^^
+14 |
+15 | import pytest
+   |
+help: Remove unused import: `typing.cast`
+   |
+12 | from pathlib import Path
+   - from typing import cast
+13 |
+   |
+
+too-many-arguments: Too many arguments in function definition (9 > 7)
+  --> tests\unit\execution\test_algo_table.py:92:5
+   |
+92 | def observation(
+   |     ^^^^^^^^^^^
+93 |     own: machine.AlgoRecord,
+94 |     status: AlgoStatus = AlgoStatus.NEW,
+   |
+
+function-call-in-default-argument: Do not perform function call `D` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+   --> tests\unit\execution\test_algo_table.py:189:25
+    |
+187 | def position_read(
+188 |     own: machine.AlgoRecord,
+189 |     quantity: Decimal = D(0),
+    |                         ^^^^
+190 |     *,
+191 |     observed: int = NOW,
+    |
+
+function-call-in-default-argument: Do not perform function call `D` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+   --> tests\unit\execution\test_algo_table.py:209:25
+    |
+207 |     own: machine.AlgoRecord,
+208 |     *,
+209 |     quantity: Decimal = D(2),
+    |                         ^^^^
+210 |     observed: int = NOW,
+211 | ) -> machine.ReadObservation[tuple[vm.VenueFill, ...]]:
+    |
+
+function-call-in-default-argument: Do not perform function call `D` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+   --> tests\unit\execution\test_algo_table.py:242:25
+    |
+240 |     *,
+241 |     source: machine.EvidenceSource = R.QUERY,
+242 |     quantity: Decimal = D(10),
+    |                         ^^^^^
+243 |     identity: str = CHILD_ID,
+244 |     original: Decimal | None = D(10),
+    |
+
+function-call-in-default-argument: Do not perform function call `D` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+   --> tests\unit\execution\test_algo_table.py:244:32
+    |
+242 |     quantity: Decimal = D(10),
+243 |     identity: str = CHILD_ID,
+244 |     original: Decimal | None = D(10),
+    |                                ^^^^^
+245 | ) -> machine.AlgoEngineEvidence:
+246 |     # Native engine cid relation is undocumented (BX-ALG-10), so bind the actual
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\execution\test_algo_table.py:437:101
+    |
+437 | def test_expiry_unknown_position_never_becomes_a_flat_boolean_and_failed_new_read_invalidates_flat() -> (
+    |                                                                                                     ^^^^^
+438 |     None
+439 | ):
+    |
+
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\execution\test_algo_table.py:720:24
+    |
+718 | )
+719 | def test_algo_context_does_not_coerce_config_or_state(field: str, bad: object) -> None:
+720 |     with pytest.raises(ValueError):
+    |                        ^^^^^^^^^^
+721 |         record(**{field: bad})
+    |
+
+Found 24 errors.
+[*] 1 fixable with the `--fix` option.

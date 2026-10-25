@@ -1,0 +1,624 @@
+{
+  "schema": "e1-contract-based-verification-proposal-v1",
+  "status": "PROPOSED_NOT_ADOPTED_NOT_EXECUTABLE_RELEASE",
+  "source_head": "15f213507a269dfec345ecf5369aff614fbee84f",
+  "plan_sha256": "363d75676d8063403c7a04d1b8a5d174cdca220dcd62580bfb3b86946240cb12",
+  "known_original_meanings": 4,
+  "new_contract_definitions": 4,
+  "historical_missing_ids_UNKNOWN": [
+    "M5-14",
+    "M5-15",
+    "M5-21",
+    "M5-87"
+  ],
+  "aliases_or_equivalence_claimed": false,
+  "rows": [
+    {
+      "id": "M5-13",
+      "historical_label": "M5-13",
+      "definition_status": "KNOWN_ORIGINAL_MEANING",
+      "status": "PROPOSED_NOT_ADOPTED_NO_NATIVE_CREDIT",
+      "contract_violation": "Partly written bytes are wrongly declared definitely unsent.",
+      "normative_authority": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 64,
+          "sha256": "1b97197631665b24bd62efd53eac1ab99544165871b3dead8a54a0ccf2365c87",
+          "quote": "Never assume an order failed because the API request timed out."
+        },
+        {
+          "path": ".cache/p5-design/PLAN.md",
+          "line": 754,
+          "sha256": "363d75676d8063403c7a04d1b8a5d174cdca220dcd62580bfb3b86946240cb12",
+          "quote": "NOT_SENT: a transport fault in phase CONNECT, or a local refusal"
+        },
+        {
+          "path": ".cache/p5-design/PLAN.md",
+          "line": 772,
+          "sha256": "363d75676d8063403c7a04d1b8a5d174cdca220dcd62580bfb3b86946240cb12",
+          "quote": "a transport fault in phase WRITE or READ;"
+        },
+        {
+          "path": ".cache/p5-design/PLAN.md",
+          "line": 2111,
+          "sha256": "363d75676d8063403c7a04d1b8a5d174cdca220dcd62580bfb3b86946240cb12",
+          "quote": "FAULT WRITE or READ | INDETERMINATE"
+        }
+      ],
+      "source": {
+        "head": "15f213507a269dfec345ecf5369aff614fbee84f",
+        "path": "src/trader_domain/outcomes.py",
+        "base_sha256": "a718b650aead56222fa16acbd3b8de0b9c8d62c8f1e519bde9ed0486ae104333",
+        "scope": "_write_fault",
+        "scope_start_line": 637,
+        "scope_end_line": 640,
+        "scope_AST_sha256": "4b50efff588e160e62ea963810e649569b837837852fe3639bdb2d83c39caf65",
+        "anchor_line": 638,
+        "old": "    if isinstance(phase, str) and phase == TransportPhase.CONNECT:\n",
+        "new": "    if isinstance(phase, str) and phase in {TransportPhase.CONNECT, TransportPhase.WRITE}:\n",
+        "expected_scope_matches": 1,
+        "expected_file_matches": 1,
+        "candidate_mutant_sha256": "1d158c1ba6b0f9b25175422e759678fef0fc553b13011adc57d1e11161282417"
+      },
+      "existing_oracle": {
+        "selector": "tests/unit/execution/test_write_outcome.py::test_transport_fault_is_not_a_read_retry",
+        "primary_nodes": [
+          "tests/unit/execution/test_write_outcome.py::test_transport_fault_is_not_a_read_retry"
+        ],
+        "test_file_sha256": "38fc5e6d3847826d097789ffd84625b7e5689240445af3be485d94801129e171",
+        "function_AST_sha256": "5c48d80c511121e47db054528e2e7a1442e7d2843bae38da8e44d073a8a2f069",
+        "function_start_line": 256,
+        "function_end_line": 265,
+        "independent_literal_or_property_rule": "Existing native WRITE case requires literal INDETERMINATE; CONNECT remains NOT_SENT.",
+        "predicted_case": "WRITE parameter; existing whole three-case function. Actual collected IDs must be pinned by baseline.",
+        "expected_failure_phase": "call",
+        "expected_failure_kind": "CALL_ASSERTION_ERROR",
+        "exact_exception_identity": "builtins.AssertionError",
+        "native_observation": "UNOBSERVED_FORECAST_ONLY",
+        "test_or_strategy_changes": false
+      },
+      "valid_baseline_expectation": "Native USD_M and native TransportPhase values, no malformed DTO.",
+      "recheck_restored": true,
+      "payload_identity": {
+        "path": "src/trader_domain/outcomes.py",
+        "base_sha256": "a718b650aead56222fa16acbd3b8de0b9c8d62c8f1e519bde9ed0486ae104333",
+        "candidate_mutant_sha256": "1d158c1ba6b0f9b25175422e759678fef0fc553b13011adc57d1e11161282417"
+      },
+      "complete_payload_identity_sha256": "e2d26f9292215c76616acd6b3b135d01e4538470afdd952c66d96f1eaa59b889",
+      "static_proof": {
+        "syntax_compile_only": true,
+        "restored_bytes_exact": true,
+        "all_other_top_level_ASTs_exact": true
+      },
+      "native_executions": 0,
+      "kill_credit": 0
+    },
+    {
+      "id": "M5-88",
+      "historical_label": "M5-88",
+      "definition_status": "KNOWN_ORIGINAL_MEANING",
+      "status": "PROPOSED_NOT_ADOPTED_NO_NATIVE_CREDIT",
+      "contract_violation": "NOT_SENT is inserted before an existing member rather than appended.",
+      "normative_authority": [
+        {
+          "path": ".cache/p5-design/PLAN.md",
+          "line": 1063,
+          "sha256": "363d75676d8063403c7a04d1b8a5d174cdca220dcd62580bfb3b86946240cb12",
+          "quote": "Append only, never inserted mid-list."
+        },
+        {
+          "path": ".cache/p5-design/PLAN.md",
+          "line": 1081,
+          "sha256": "363d75676d8063403c7a04d1b8a5d174cdca220dcd62580bfb3b86946240cb12",
+          "quote": "Must not: change classify_read_outcome or any existing member or value."
+        }
+      ],
+      "source": {
+        "head": "15f213507a269dfec345ecf5369aff614fbee84f",
+        "path": "src/trader_domain/outcomes.py",
+        "base_sha256": "a718b650aead56222fa16acbd3b8de0b9c8d62c8f1e519bde9ed0486ae104333",
+        "scope": "OutcomeClass",
+        "scope_start_line": 45,
+        "scope_end_line": 55,
+        "scope_AST_sha256": "7738fb4e728226bbd79d7793912a6c5599882daa9486cec8b24c3a279037a6a3",
+        "anchor_line": 54,
+        "old": "    INDETERMINATE = \"INDETERMINATE\"\n    NOT_SENT = \"NOT_SENT\"\n",
+        "new": "    NOT_SENT = \"NOT_SENT\"\n    INDETERMINATE = \"INDETERMINATE\"\n",
+        "expected_scope_matches": 1,
+        "expected_file_matches": 1,
+        "candidate_mutant_sha256": "7d40e5b83deb621aa591c665fd046d4209b1c79064b9de04c18cf49a39b37f2f"
+      },
+      "existing_oracle": {
+        "selector": "tests/unit/exchange_core/test_outcomes.py::test_the_seven_classes_of_the_table_in_order",
+        "primary_nodes": [
+          "tests/unit/exchange_core/test_outcomes.py::test_the_seven_classes_of_the_table_in_order"
+        ],
+        "test_file_sha256": "988638bc84286810e0acc58c3fe535f5e726dff08ef6896df5790f21696a02b4",
+        "function_AST_sha256": "4bf3c3c51a6d2d44e2044dc3525c8b4a88eb3c9cd7e6ea1c8f7916cbb689ef83",
+        "function_start_line": 61,
+        "function_end_line": 71,
+        "independent_literal_or_property_rule": "Existing eight-string literal order ends INDETERMINATE, NOT_SENT, independent of producer iteration.",
+        "predicted_case": "One existing nonparameterized enum-order assertion.",
+        "expected_failure_phase": "call",
+        "expected_failure_kind": "CALL_ASSERTION_ERROR",
+        "exact_exception_identity": "builtins.AssertionError",
+        "native_observation": "UNOBSERVED_FORECAST_ONLY",
+        "test_or_strategy_changes": false
+      },
+      "valid_baseline_expectation": "Every existing name/value and old-member relative order stays; no missing-member collection error.",
+      "recheck_restored": true,
+      "payload_identity": {
+        "path": "src/trader_domain/outcomes.py",
+        "base_sha256": "a718b650aead56222fa16acbd3b8de0b9c8d62c8f1e519bde9ed0486ae104333",
+        "candidate_mutant_sha256": "7d40e5b83deb621aa591c665fd046d4209b1c79064b9de04c18cf49a39b37f2f"
+      },
+      "complete_payload_identity_sha256": "b63b37ab79184ea57e97758ebba80171a4b57f0751748ae8a5ef1596fcbd174f",
+      "static_proof": {
+        "syntax_compile_only": true,
+        "restored_bytes_exact": true,
+        "all_other_top_level_ASTs_exact": true
+      },
+      "native_executions": 0,
+      "kill_credit": 0
+    },
+    {
+      "id": "M5-89",
+      "historical_label": "M5-89",
+      "definition_status": "KNOWN_ORIGINAL_MEANING",
+      "status": "PROPOSED_NOT_ADOPTED_NO_NATIVE_CREDIT",
+      "contract_violation": "The write response path delegates to the actual read entry point.",
+      "normative_authority": [
+        {
+          "path": ".cache/p5-design/PLAN.md",
+          "line": 754,
+          "sha256": "363d75676d8063403c7a04d1b8a5d174cdca220dcd62580bfb3b86946240cb12",
+          "quote": "NOT_SENT: a transport fault in phase CONNECT, or a local refusal"
+        },
+        {
+          "path": ".cache/p5-design/PLAN.md",
+          "line": 772,
+          "sha256": "363d75676d8063403c7a04d1b8a5d174cdca220dcd62580bfb3b86946240cb12",
+          "quote": "a transport fault in phase WRITE or READ;"
+        },
+        {
+          "path": ".cache/p5-design/PLAN.md",
+          "line": 1081,
+          "sha256": "363d75676d8063403c7a04d1b8a5d174cdca220dcd62580bfb3b86946240cb12",
+          "quote": "Must not: change classify_read_outcome or any existing member or value."
+        }
+      ],
+      "source": {
+        "head": "15f213507a269dfec345ecf5369aff614fbee84f",
+        "path": "src/trader_domain/outcomes.py",
+        "base_sha256": "a718b650aead56222fa16acbd3b8de0b9c8d62c8f1e519bde9ed0486ae104333",
+        "scope": "_write_raw",
+        "scope_start_line": 750,
+        "scope_end_line": 763,
+        "scope_AST_sha256": "de973d50f49af2c651e5e9881670eb0165e5e75da222079eee3accf3db834411",
+        "anchor_line": 763,
+        "old": "    return _write_response(segment, status, code, message)\n",
+        "new": "    return classify_read_outcome(http_status=status, exchange_code=code, message=message)\n",
+        "expected_scope_matches": 1,
+        "expected_file_matches": 1,
+        "candidate_mutant_sha256": "7fcc0925ccbcb795fc17f356137abc00cbef88a864f6e3105b251417a0201683"
+      },
+      "existing_oracle": {
+        "selector": "tests/unit/execution/test_write_outcome.py::test_write_mapping_is_immutable_and_never_calls_read_classifier",
+        "primary_nodes": [
+          "tests/unit/execution/test_write_outcome.py::test_write_mapping_is_immutable_and_never_calls_read_classifier"
+        ],
+        "test_file_sha256": "38fc5e6d3847826d097789ffd84625b7e5689240445af3be485d94801129e171",
+        "function_AST_sha256": "35849518dbf1c3e6790ded7fcff93ecad326d95f8595b4f16c7ce7c091999106",
+        "function_start_line": 549,
+        "function_end_line": 566,
+        "independent_literal_or_property_rule": "Existing test patches only classify_read_outcome with fixed AssertionError, then calls actual classify_write_outcome HTTP400/-5028.",
+        "predicted_case": "Actual forbidden read call raises writes must not use the read classifier.",
+        "expected_failure_phase": "call",
+        "expected_failure_kind": "CALL_ASSERTION_ERROR",
+        "exact_exception_identity": "builtins.AssertionError",
+        "native_observation": "UNOBSERVED_FORECAST_ONLY",
+        "test_or_strategy_changes": false
+      },
+      "valid_baseline_expectation": "Valid native USD_M HTTP400/-5028. A hypothetical return-type mypy diagnostic is zero kill credit.",
+      "recheck_restored": true,
+      "payload_identity": {
+        "path": "src/trader_domain/outcomes.py",
+        "base_sha256": "a718b650aead56222fa16acbd3b8de0b9c8d62c8f1e519bde9ed0486ae104333",
+        "candidate_mutant_sha256": "7fcc0925ccbcb795fc17f356137abc00cbef88a864f6e3105b251417a0201683"
+      },
+      "complete_payload_identity_sha256": "9dd21e21e1d0f01995d6714d68703d4f49051922b8fd4d9131d77224bc6dfc92",
+      "static_proof": {
+        "syntax_compile_only": true,
+        "restored_bytes_exact": true,
+        "all_other_top_level_ASTs_exact": true
+      },
+      "native_executions": 0,
+      "kill_credit": 0
+    },
+    {
+      "id": "E1-KNOWN-RANDOM-CID",
+      "historical_label": "unnumbered random cid",
+      "definition_status": "KNOWN_ORIGINAL_MEANING",
+      "status": "PROPOSED_NOT_ADOPTED_NO_NATIVE_CREDIT",
+      "contract_violation": "Fresh OS entropy replaces a canonical suffix; sole prescribed random-code fault, never production code.",
+      "normative_authority": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 67,
+          "sha256": "1b97197631665b24bd62efd53eac1ab99544165871b3dead8a54a0ccf2365c87",
+          "quote": "Prevent duplicate trades using persistent client order IDs, deterministic trade intent IDs"
+        },
+        {
+          "path": ".cache/p5-design/PLAN.md",
+          "line": 89,
+          "sha256": "363d75676d8063403c7a04d1b8a5d174cdca220dcd62580bfb3b86946240cb12",
+          "quote": "SHA-256(canonical {v:1, ti, revision, purpose, attempt, slice, venue, book})."
+        },
+        {
+          "path": ".cache/p5-design/PLAN.md",
+          "line": 92,
+          "sha256": "363d75676d8063403c7a04d1b8a5d174cdca220dcd62580bfb3b86946240cb12",
+          "quote": "A restart that re-derives a dispatch can never mint a second id."
+        },
+        {
+          "path": ".cache/p5-design/PLAN.md",
+          "line": 447,
+          "sha256": "363d75676d8063403c7a04d1b8a5d174cdca220dcd62580bfb3b86946240cb12",
+          "quote": "no random, no uuid, no os.urandom"
+        },
+        {
+          "path": ".cache/p5-design/PLAN.md",
+          "line": 2040,
+          "sha256": "363d75676d8063403c7a04d1b8a5d174cdca220dcd62580bfb3b86946240cb12",
+          "quote": "32 characters with no dash;"
+        }
+      ],
+      "source": {
+        "head": "15f213507a269dfec345ecf5369aff614fbee84f",
+        "path": "src/trader_domain/exec_ids.py",
+        "base_sha256": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945",
+        "scope": "client_id",
+        "scope_start_line": 125,
+        "scope_end_line": 164,
+        "scope_AST_sha256": "c0daf4fc530d2324192a658e77147459b0a4673b9b33720b568fe960d0fe96db",
+        "anchor_line": 163,
+        "old": "    suffix = crockford_base32(bytes.fromhex(digest))[:CONTENT_ID_CHARS]\n",
+        "new": "    suffix = crockford_base32(__import__(\"os\").urandom(32))[:CONTENT_ID_CHARS]\n",
+        "expected_scope_matches": 1,
+        "expected_file_matches": 1,
+        "candidate_mutant_sha256": "e9ade80acecafedaa968236b6982835761ebd56d1f16452ad8f988c825092528"
+      },
+      "existing_oracle": {
+        "selector": "tests/unit/execution/test_ids.py::test_literal_golden_vectors_match_the_independent_codec_and_wire_form",
+        "primary_nodes": [
+          "tests/unit/execution/test_ids.py::test_literal_golden_vectors_match_the_independent_codec_and_wire_form"
+        ],
+        "test_file_sha256": "0cc2c144033f5c269a6e96aee073ea350a040a4a53f287ef4301d3c7dcdae5a3",
+        "function_AST_sha256": "b6acfe0349a9a5a26b7cd65e373b2d7b0dbbb86c423b965fc8f884b01015eb33",
+        "function_start_line": 134,
+        "function_end_line": 150,
+        "independent_literal_or_property_rule": "Independent codec first matches three literal 32-character goldens, then actual client_id equals the same literals.",
+        "predicted_case": "Existing client_id(*args) == golden; never regenerate expected strings.",
+        "expected_failure_phase": "call",
+        "expected_failure_kind": "CALL_ASSERTION_ERROR",
+        "exact_exception_identity": "builtins.AssertionError",
+        "native_observation": "UNOBSERVED_FORECAST_ONLY",
+        "test_or_strategy_changes": false
+      },
+      "valid_baseline_expectation": "Valid native keys/roles/books/segments. Stdlib os is used only in the proposed fault. Import errors zero credit; no retry of survivors.",
+      "recheck_restored": true,
+      "payload_identity": {
+        "path": "src/trader_domain/exec_ids.py",
+        "base_sha256": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945",
+        "candidate_mutant_sha256": "e9ade80acecafedaa968236b6982835761ebd56d1f16452ad8f988c825092528"
+      },
+      "complete_payload_identity_sha256": "d15ec08188a96d816aca9935aca3c3ea1d3c2c8ae938be60420975c3ec04c054",
+      "static_proof": {
+        "syntax_compile_only": true,
+        "restored_bytes_exact": true,
+        "all_other_top_level_ASTs_exact": true
+      },
+      "native_executions": 0,
+      "kill_credit": 0
+    },
+    {
+      "id": "E1-CF-01-BOOK-HASH-DOMAIN",
+      "historical_label": null,
+      "definition_status": "NEW_CONTRACT_DEFINITION_NOT_HISTORICAL_ALIAS",
+      "status": "PROPOSED_NOT_ADOPTED_NO_NATIVE_CREDIT",
+      "contract_violation": "Visible book letters conceal a collapsed LIVE-only CID digest domain.",
+      "normative_authority": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 67,
+          "sha256": "1b97197631665b24bd62efd53eac1ab99544165871b3dead8a54a0ccf2365c87",
+          "quote": "Prevent duplicate trades using persistent client order IDs, deterministic trade intent IDs"
+        },
+        {
+          "path": ".cache/p5-design/PLAN.md",
+          "line": 89,
+          "sha256": "363d75676d8063403c7a04d1b8a5d174cdca220dcd62580bfb3b86946240cb12",
+          "quote": "SHA-256(canonical {v:1, ti, revision, purpose, attempt, slice, venue, book})."
+        },
+        {
+          "path": ".cache/p5-design/PLAN.md",
+          "line": 1071,
+          "sha256": "363d75676d8063403c7a04d1b8a5d174cdca220dcd62580bfb3b86946240cb12",
+          "quote": "the cross-book collision property"
+        },
+        {
+          "path": ".cache/p5-design/PLAN.md",
+          "line": 2040,
+          "sha256": "363d75676d8063403c7a04d1b8a5d174cdca220dcd62580bfb3b86946240cb12",
+          "quote": "32 characters with no dash;"
+        }
+      ],
+      "source": {
+        "head": "15f213507a269dfec345ecf5369aff614fbee84f",
+        "path": "src/trader_domain/exec_ids.py",
+        "base_sha256": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945",
+        "scope": "client_id",
+        "scope_start_line": 125,
+        "scope_end_line": 164,
+        "scope_AST_sha256": "c0daf4fc530d2324192a658e77147459b0a4673b9b33720b568fe960d0fe96db",
+        "anchor_line": 160,
+        "old": "            \"book\": book.value,\n",
+        "new": "            \"book\": BookLetter.LIVE.value,\n",
+        "expected_scope_matches": 1,
+        "expected_file_matches": 1,
+        "candidate_mutant_sha256": "46d4c295961e626ba563701f15a6b74e74814673b25e2dcf36f38cd97ca0c8ae"
+      },
+      "existing_oracle": {
+        "selector": "tests/unit/execution/test_oms_properties.py::test_cross_book_client_ids_have_distinct_full_ids_and_digest_suffixes",
+        "primary_nodes": [
+          "tests/unit/execution/test_oms_properties.py::test_cross_book_client_ids_have_distinct_full_ids_and_digest_suffixes"
+        ],
+        "test_file_sha256": "1d211602257c1ad7df7e6871875332226ce9ae2d2b45abfe24bceee9d75773bd",
+        "function_AST_sha256": "fdaa540042434b270cb6e35167c376c81dd9f2ab6e119ff109eb9b1a74978c6f",
+        "function_start_line": 168,
+        "function_end_line": 190,
+        "independent_literal_or_property_rule": "Existing property compares literal L/P/S/B with independent full-ID and value[6:] suffix sets, both cardinality four.",
+        "predicted_case": "Visible prefixes differ but suffix set is one, including the existing explicit all-zero example.",
+        "expected_failure_phase": "call",
+        "expected_failure_kind": "CALL_ASSERTION_ERROR",
+        "exact_exception_identity": "builtins.AssertionError",
+        "native_observation": "UNOBSERVED_FORECAST_ONLY",
+        "test_or_strategy_changes": false
+      },
+      "valid_baseline_expectation": "Native DispatchKey/ClientIdRole/ContractVenue/four books; no strategy/settings or expected-set modifications.",
+      "recheck_restored": true,
+      "payload_identity": {
+        "path": "src/trader_domain/exec_ids.py",
+        "base_sha256": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945",
+        "candidate_mutant_sha256": "46d4c295961e626ba563701f15a6b74e74814673b25e2dcf36f38cd97ca0c8ae"
+      },
+      "complete_payload_identity_sha256": "45245341fb99ecb2bea6bfcbf1cb3a712b6d0725321a4983e5b3a2d98c85141d",
+      "static_proof": {
+        "syntax_compile_only": true,
+        "restored_bytes_exact": true,
+        "all_other_top_level_ASTs_exact": true
+      },
+      "native_executions": 0,
+      "kill_credit": 0
+    },
+    {
+      "id": "E1-CF-02-SCOPE-ACCOUNT-SEGMENT",
+      "historical_label": null,
+      "definition_status": "NEW_CONTRACT_DEFINITION_NOT_HISTORICAL_ALIAS",
+      "status": "PROPOSED_NOT_ADOPTED_NO_NATIVE_CREDIT",
+      "contract_violation": "After-validator admits a typed scope attached to another venue account.",
+      "normative_authority": [
+        {
+          "path": ".cache/p5-design/PLAN.md",
+          "line": 2039,
+          "sha256": "363d75676d8063403c7a04d1b8a5d174cdca220dcd62580bfb3b86946240cb12",
+          "quote": "use ContractVenue (segment) plus VenueId;"
+        },
+        {
+          "path": "docs/GLOSSARY.md",
+          "line": 485,
+          "sha256": "4701727bdeb15f4ee8f2a6ae87f426a18b513520564ec58b2bbb6b0910a66fa9",
+          "quote": "One host family of one venue, the segment a contract is listed on:"
+        }
+      ],
+      "source": {
+        "head": "15f213507a269dfec345ecf5369aff614fbee84f",
+        "path": "src/trader_domain/venue_models.py",
+        "base_sha256": "0560bf01cd57c99f766b65e52aa39372944b9464390dcbdb6d27a917742e4612",
+        "scope": "VenueScope._account_matches_segment",
+        "scope_start_line": 196,
+        "scope_end_line": 199,
+        "scope_AST_sha256": "0faafb614dc4aded657a6a5918da9bee6ab6d4650d264878563ee137abb49c19",
+        "anchor_line": 197,
+        "old": "        if self.venue_id is not venue_of(self.segment):\n",
+        "new": "        if False and self.venue_id is not venue_of(self.segment):\n",
+        "expected_scope_matches": 1,
+        "expected_file_matches": 1,
+        "candidate_mutant_sha256": "e4e8bb1e7afcfae377029b0bbae0cc35d3796bf79d0796c06a8ac2cbc79f4305"
+      },
+      "existing_oracle": {
+        "selector": "tests/unit/execution/test_venue_models.py::test_scope_never_coerces_or_mixes_an_account_with_another_segment",
+        "primary_nodes": [
+          "tests/unit/execution/test_venue_models.py::test_scope_never_coerces_or_mixes_an_account_with_another_segment"
+        ],
+        "test_file_sha256": "2104dce0382eb7fffec16f72cabda263b836811da7f1eec9a1dffc512600a656",
+        "function_AST_sha256": "1237a9b21606242dc020f06602e9ece3332f9443afefde33659708c350cee91d",
+        "function_start_line": 167,
+        "function_end_line": 172,
+        "independent_literal_or_property_rule": "Existing negative pairs typed VenueId.KRAKEN with ContractVenue.USD_M and requires native ValidationError.",
+        "predicted_case": "Fourth decorator parameter venue_id=VenueId.KRAKEN; actual collected ID must be pinned, not guessed.",
+        "expected_failure_phase": "call",
+        "expected_failure_kind": "CALL_DID_NOT_RAISE",
+        "exact_exception_identity": "pytest.fail.Exception",
+        "native_observation": "UNOBSERVED_FORECAST_ONLY",
+        "test_or_strategy_changes": false
+      },
+      "valid_baseline_expectation": "All individual types are valid native enums; only account/listing relation is deliberately wrong.",
+      "recheck_restored": true,
+      "payload_identity": {
+        "path": "src/trader_domain/venue_models.py",
+        "base_sha256": "0560bf01cd57c99f766b65e52aa39372944b9464390dcbdb6d27a917742e4612",
+        "candidate_mutant_sha256": "e4e8bb1e7afcfae377029b0bbae0cc35d3796bf79d0796c06a8ac2cbc79f4305"
+      },
+      "complete_payload_identity_sha256": "a879d929c649c21734c667a4e8dc7c7bc146b74b80f6b827e4c746227189d20f",
+      "static_proof": {
+        "syntax_compile_only": true,
+        "restored_bytes_exact": true,
+        "all_other_top_level_ASTs_exact": true
+      },
+      "native_executions": 0,
+      "kill_credit": 0
+    },
+    {
+      "id": "E1-CF-03-STRICT-DECIMAL-QUANTITY",
+      "historical_label": null,
+      "definition_status": "NEW_CONTRACT_DEFINITION_NOT_HISTORICAL_ALIAS",
+      "status": "PROPOSED_NOT_ADOPTED_NO_NATIVE_CREDIT",
+      "contract_violation": "One quantity field overrides strict Decimal handling; no global schema/default changes.",
+      "normative_authority": [
+        {
+          "path": ".cache/p5-design/PLAN.md",
+          "line": 1056,
+          "sha256": "363d75676d8063403c7a04d1b8a5d174cdca220dcd62580bfb3b86946240cb12",
+          "quote": "(frozen, Decimal, explicit STP, never a default price)."
+        },
+        {
+          "path": ".cache/p5-design/PLAN.md",
+          "line": 446,
+          "sha256": "363d75676d8063403c7a04d1b8a5d174cdca220dcd62580bfb3b86946240cb12",
+          "quote": "no float money;"
+        },
+        {
+          "path": "docs/GLOSSARY.md",
+          "line": 73,
+          "sha256": "4701727bdeb15f4ee8f2a6ae87f426a18b513520564ec58b2bbb6b0910a66fa9",
+          "quote": "Prices, quantities, balances and PnL in currency are decimal strings in JSON"
+        }
+      ],
+      "source": {
+        "head": "15f213507a269dfec345ecf5369aff614fbee84f",
+        "path": "src/trader_domain/venue_models.py",
+        "base_sha256": "0560bf01cd57c99f766b65e52aa39372944b9464390dcbdb6d27a917742e4612",
+        "scope": "OrderRequest",
+        "scope_start_line": 283,
+        "scope_end_line": 302,
+        "scope_AST_sha256": "6157dc9d5ee9025dddedc5d4bacc3e111dba02cd448492ff83f65c38a168b356",
+        "anchor_line": 287,
+        "old": "    quantity: Positive\n    price: Positive | None\n",
+        "new": "    quantity: Annotated[Decimal, Field(strict=False, gt=0, allow_inf_nan=False)]\n    price: Positive | None\n",
+        "expected_scope_matches": 1,
+        "expected_file_matches": 1,
+        "candidate_mutant_sha256": "08b2a5f58f77bfa78527f23c417d4b5ea60d862fac49240c7fc672c11f7a96b6"
+      },
+      "existing_oracle": {
+        "selector": "tests/unit/execution/test_venue_models.py::test_order_money_never_coerces_a_number_or_accepts_nonfinite_quantity",
+        "primary_nodes": [
+          "tests/unit/execution/test_venue_models.py::test_order_money_never_coerces_a_number_or_accepts_nonfinite_quantity"
+        ],
+        "test_file_sha256": "2104dce0382eb7fffec16f72cabda263b836811da7f1eec9a1dffc512600a656",
+        "function_AST_sha256": "9634f3af027d4b29ca158d8ea9a4db00c81e7604a504b7b3b2d70f46726902ae",
+        "function_start_line": 193,
+        "function_end_line": 195,
+        "independent_literal_or_property_rule": "Existing negative gives literal float0.125/text0.125 to complete native order() and requires ValidationError.",
+        "predicted_case": "Predicted numeric coercion yields DID NOT RAISE; exact failing parameters remain native-UNOBSERVED.",
+        "expected_failure_phase": "call",
+        "expected_failure_kind": "CALL_DID_NOT_RAISE",
+        "exact_exception_identity": "pytest.fail.Exception",
+        "native_observation": "UNOBSERVED_FORECAST_ONLY",
+        "test_or_strategy_changes": false
+      },
+      "valid_baseline_expectation": "Genuine scope/key/CID/Decimal price/explicit STP/TIF/flags; retain positive/finite quantity bounds. Schema/import errors zero credit.",
+      "recheck_restored": true,
+      "payload_identity": {
+        "path": "src/trader_domain/venue_models.py",
+        "base_sha256": "0560bf01cd57c99f766b65e52aa39372944b9464390dcbdb6d27a917742e4612",
+        "candidate_mutant_sha256": "08b2a5f58f77bfa78527f23c417d4b5ea60d862fac49240c7fc672c11f7a96b6"
+      },
+      "complete_payload_identity_sha256": "1da73c623c5ec13542bc7d7be8e8e5a1242bb88432fb2288ce000a0ec47a69d9",
+      "static_proof": {
+        "syntax_compile_only": true,
+        "restored_bytes_exact": true,
+        "all_other_top_level_ASTs_exact": true
+      },
+      "native_executions": 0,
+      "kill_credit": 0
+    },
+    {
+      "id": "E1-CF-04-UNTRUSTED-SNAPSHOT",
+      "historical_label": null,
+      "definition_status": "NEW_CONTRACT_DEFINITION_NOT_HISTORICAL_ALIAS",
+      "status": "PROPOSED_NOT_ADOPTED_NO_NATIVE_CREDIT",
+      "contract_violation": "Untrusted rejection/unknown results can carry native facts.",
+      "normative_authority": [
+        {
+          "path": "docs/spec/master-prompt.md",
+          "line": 64,
+          "sha256": "1b97197631665b24bd62efd53eac1ab99544165871b3dead8a54a0ccf2365c87",
+          "quote": "Never assume an order failed because the API request timed out."
+        },
+        {
+          "path": ".cache/p5-design/PLAN.md",
+          "line": 451,
+          "sha256": "363d75676d8063403c7a04d1b8a5d174cdca220dcd62580bfb3b86946240cb12",
+          "quote": "UNKNOWN is never success, and an unknown enum value is UNKNOWN;"
+        },
+        {
+          "path": ".cache/p5-design/PLAN.md",
+          "line": 1057,
+          "sha256": "363d75676d8063403c7a04d1b8a5d174cdca220dcd62580bfb3b86946240cb12",
+          "quote": "VenueResult(outcome: ClassifiedOutcome, exch_code, snapshot | None)."
+        }
+      ],
+      "source": {
+        "head": "15f213507a269dfec345ecf5369aff614fbee84f",
+        "path": "src/trader_domain/venue_models.py",
+        "base_sha256": "0560bf01cd57c99f766b65e52aa39372944b9464390dcbdb6d27a917742e4612",
+        "scope": "VenueResult.__post_init__",
+        "scope_start_line": 709,
+        "scope_end_line": 736,
+        "scope_AST_sha256": "2b4f5db117e92e27dfd82f404694157a0fe3addd53bbcbac541e48cb74585d2b",
+        "anchor_line": 711,
+        "old": "        if not outcome.data_trustworthy and self.snapshot is not None:\n",
+        "new": "        if False and not outcome.data_trustworthy and self.snapshot is not None:\n",
+        "expected_scope_matches": 1,
+        "expected_file_matches": 1,
+        "candidate_mutant_sha256": "f9af6bfca857e2a3c3875fb7ab11f3092f0a8fde8dbe2ee48fbcb2bfaf387553"
+      },
+      "existing_oracle": {
+        "selector": "tests/unit/execution/test_venue_models.py::test_only_an_accepted_result_can_carry_native_facts",
+        "primary_nodes": [
+          "tests/unit/execution/test_venue_models.py::test_only_an_accepted_result_can_carry_native_facts"
+        ],
+        "test_file_sha256": "2104dce0382eb7fffec16f72cabda263b836811da7f1eec9a1dffc512600a656",
+        "function_AST_sha256": "b7d671aded1404b3a83236b71edca995c6db6eb59d537abac71263f6dffec9a0",
+        "function_start_line": 631,
+        "function_end_line": 639,
+        "independent_literal_or_property_rule": "Existing test permits ACCEPTED+native position(); every other OutcomeClass must raise ValueError matching only an ACCEPTED.",
+        "predicted_case": "Non-ACCEPTED outcome/native position reaches DID NOT RAISE. Positive ACCEPTED case must stay green.",
+        "expected_failure_phase": "call",
+        "expected_failure_kind": "CALL_DID_NOT_RAISE",
+        "exact_exception_identity": "pytest.fail.Exception",
+        "native_observation": "UNOBSERVED_FORECAST_ONLY",
+        "test_or_strategy_changes": false
+      },
+      "valid_baseline_expectation": "Native valid ClassifiedOutcome/position records; metadata/copy/type/frozen checks intact. No setup/DTO error substitutes for call oracle.",
+      "recheck_restored": true,
+      "payload_identity": {
+        "path": "src/trader_domain/venue_models.py",
+        "base_sha256": "0560bf01cd57c99f766b65e52aa39372944b9464390dcbdb6d27a917742e4612",
+        "candidate_mutant_sha256": "f9af6bfca857e2a3c3875fb7ab11f3092f0a8fde8dbe2ee48fbcb2bfaf387553"
+      },
+      "complete_payload_identity_sha256": "0f0233d791aeac90f2bf96dccfaee47d6448d2387fe37fd6539023c7a2bd1a64",
+      "static_proof": {
+        "syntax_compile_only": true,
+        "restored_bytes_exact": true,
+        "all_other_top_level_ASTs_exact": true
+      },
+      "native_executions": 0,
+      "kill_credit": 0
+    }
+  ],
+  "native_executions": 0,
+  "kill_credit": 0,
+  "phase_acceptance": false
+}

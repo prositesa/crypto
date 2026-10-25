@@ -1,0 +1,33 @@
+{
+  "schema": "e1-verification-erratum-root-adoption-v1",
+  "disposition": "ADOPTED_VERIFICATION_ONLY_PLAN_ERRATUM_NO_NATIVE_RELEASE_OR_ACCEPTANCE",
+  "owner": "Codex01a16a93 ROOT/win-naji",
+  "source": "PR15 15f213507a269dfec345ecf5369aff614fbee84f; producer/test exact proposal and independent review",
+  "proposal_sha256": "81d58cd7d136371be905dac9597de7d3875cb596dc0bfb1dbd99dd72e82f61c9",
+  "catalogue_sha256": "333326235f66f618128d6089418ce9fcef2fb7dd2746ca79c5b78f2aaa875cb5",
+  "independent_review_sha256": "b643ec6b36796990b3c6a770c5d6947adb31bcce3c4fe534a92359b8e37e82c0",
+  "plan_before_sha256": "363d75676d8063403c7a04d1b8a5d174cdca220dcd62580bfb3b86946240cb12",
+  "plan_after_sha256": "0a380b4986c5e625a0b721fb7aeb5c2b52b5b23047d5697431a6be4730b0cf2c",
+  "one_insertion_after_original_line": 1077,
+  "original_row_and_all_other_bytes_retained": true,
+  "reviewed_text_only_heading_status_updated": true,
+  "known_original_faults": 4,
+  "explicit_new_contract_faults": 4,
+  "minimum_distinct_faults": 8,
+  "missing_historical_ids": [
+    "M5-14",
+    "M5-15",
+    "M5-21",
+    "M5-87"
+  ],
+  "historical_disposition": "UNRECOVERED/UNKNOWN; no aliases/equivalence/recovered meanings/kills",
+  "product_or_gate_waiver": false,
+  "native_executions": 0,
+  "kill_credit": 0,
+  "preconditions_for_native": [
+    "actual accepted E0 dependency",
+    "frozen actual committed source and unchanged archive/inventory/runtime/image/profile/locks",
+    "valid baseline/exact mutant/designated call AssertionError or exact pytest.fail.Exception/byteexact restore and fresh valid recheck"
+  ],
+  "authority": "Primary master/user rules do not prescribe opaque AI planner IDs. Explicit reviewed verification correction preserves product laws, known4/count>=8, native causality and all source/phase gates; within authorized engineering task, no new product decision."
+}

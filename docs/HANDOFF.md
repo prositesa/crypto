@@ -206,6 +206,13 @@ commit. History stays in git; this file says only what is true now.
   crossbook prefix1d211602/IDs/UserEvent preserved; no oldcohort replay. Canonicaloriginal
   ownsallcache/memory/coordination; rootcreatesreviewtreeonlyafterthisclaimcommit, worker
   startsAFTERverifiedsync-staterelease. RequiredfullE2/Phase5acceptance remainsOPEN.
+- **PR19 mainconflict RESOLVED / acceptedE0dependency integrated:** ordinarymainmerge
+  resolvesONLYHANDOFFconflict; protectedSF1fsio8fde/test1287/manifest5f442 allbyteexact.
+  AcceptedmainE0/PR10+portaldecision received,28contracts/2uniqueplugins. Originala870
+  sourcefinalclosed0 and actual7/qualified107retained; NOoldSF1replay/sourcechange orfake
+  acceptance. GitHubDIRTYwasDOCmergeconflict, notnativefailure. PR19stillDRAFTbecauseits
+  branchcarriesunmergedPR13foundation/corpusS09debt; finalcoherentgategreenness required.
+  Newhead/readback storedsf1-accepted-e0-main-dependency/; no promiseofwholeSF1/P6closure.
 - **Workflow / NEXT:** userdirectscontinuethroughallremainingstages, documentingeachmeaningful
   result inthisoneHANDOFF/currentrow/sharedmemory. Routineclaimedfixesadvancewithoutmicroreview;
   oneintegratedbatch+requiredauthoritativegates beforeeachverifiedmerge. PR14actuallyMERGED32df6; continue
@@ -232,7 +239,7 @@ commit. History stays in git; this file says only what is true now.
 | P5 E0 Linux CORE A3 signer baseline reconciliation | win-naji; Codex01a16a93 kr4_review/ROOTcoord; PR14 | CLOSED E0formalacceptance14627ef1/f1cc1312ZIP420b/fullstrict35397eachGREEN2755/finald0d72c91/all5mutants56f6. ActualPR14head528abcec MERGED32df6e5ed/GitHubtrue/canonicalreceived; tasktreeFROZEN/no replay. |
 | Phase6 SF1 final integrated source review | win-naji; Codex01a16a93 linux_final_review/ROOTcoord | CLOSED SAMEbatchresolutiona870ad70/zeroopen sourcefindings on e070 +actualaffected7PASS920f0092. Original6da3reportbyteexact; old42defs142assertprefixexact/native107qualified only. No fullgate/P6acceptance. |
 | Phase6 GrokS09 concrete programming clarification | win-naji; Codex01a16a93 kr4_review/ROOTcoord | CLOSED6577proposal correctedbyarchitectural9427addendum; initial5pathsinsufficient(noSB/domaincrossimports). Fullfault/authclient/normalizerrouteexplicit; ROOTclaimsusableSBobserverkernel2files next. S09/110/aa41REDheld untilactualfullbridge. |
-| Phase6 SF1 verified READ kernel | win-naji; Codex01a16a93 provider_final_review/ROOTcoord; codex/p6-sf1-read | BOUNDEDREAD+WRITECLOSED e070/8fde/1287/manifest5f4; actualaffected7PASS920f0092/all1393/ZIPd08b +SAMEsourcefinala870CLOSED0. Original107sourcequalified/fa219+6da3failures retained/nofresh109. FullgateafterE0/S09/realconsumertrust/fullP6OPEN.  PublishedDRAFTPR19/attached; dependsPR13+PR14/coherentwholegate, notreadymerge. |
+| Phase6 SF1 verified READ kernel | win-naji; Codex01a16a93 provider_final_review/ROOTcoord; codex/p6-sf1-read | BOUNDEDREAD+WRITEe070/source8fde/test1287/manifest5f4/sourcefinala870/native7+qualified107retained. PR19DOCconflictmainresolved/acceptedE0PR10integrated/ALL3pinsbyteexact; no replay. StilldraftunmergedPR13S09dependency/coherentfullgate/fullSF1consumertrustOPEN. |
 | P5 E1 adopted mutation campaign preparation | win-naji; Codex01a16a93 handoff_audit/ROOTcoord | CLOSEDfirstcausal8on4d91/1324/ZIPd06e: baseline30PASS/restored30PASS/17intendedCALLfail+13controlPASS/24freshchildren, review184cb2ba/auditorbb9/ROOTacceptance. Missing4UNKNOWN, no aliases. Familyfindingc418repair/sourcequalification/correctedfinalgate remain. |
 | P5 E0 native phase-gate identity repair | win-naji; Codex01a16a93 kr4_review/ROOTcoord; PR14 | CLOSED5bea/final19407040/actual18PASS1d1a; A3exactbaselinecorrectionacceptedf1cc withstrictfull35397eachGREEN2755. Originalfailureshistorical/causeUNKNOWN; no replay. |
 | P5 E1 verification clarification independent review | win-naji; Codex01a16a93 foundation_final_review/ROOTcoord | CLOSED independentb643ec6b APPROVED exact verification-onlyerratum/8distinctcurrentfaults/oracles, originalmissing4 UNKNOWN/no equivalence. ROOTadopted explicitreceipt, native0/kill0. |

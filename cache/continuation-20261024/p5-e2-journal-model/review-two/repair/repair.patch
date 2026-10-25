@@ -1,0 +1,417 @@
+--- a/src/trader_domain/exec_journal.py
++++ b/src/trader_domain/exec_journal.py
+@@ -14,7 +14,6 @@
+ """
+ 
+ import hashlib
+-import json
+ import re
+ from collections.abc import Iterable
+ from dataclasses import dataclass, fields, replace
+@@ -81,6 +80,10 @@
+ )
+ _CONTROL_START = 32
+ _DELETE_CONTROL = 127
++_HIGH_SURROGATE_START = 0xD800
++_HIGH_SURROGATE_END = 0xDBFF
++_LOW_SURROGATE_START = 0xDC00
++_LOW_SURROGATE_END = 0xDFFF
+ _MERGE_FIELDS = frozenset({"ej_file", "ej_seq", "ej_row_hash", "original_ts_utc_ns"})
+ 
+ 
+@@ -592,6 +595,57 @@
+     problems: tuple[str, ...]
+ 
+ 
++def _own_client_ids(value: object) -> set[str]:
++    if type(value) is str and OWN_CLIENT_ID_RE.fullmatch(value) is not None:
++        return {value}
++    return set()
++
++
++def _snapshot_client_ids(value: object) -> set[str]:
++    found: set[str] = set()
++    rows = value if type(value) is list else [value]
++    for row in rows:
++        if type(row) is dict:
++            found.update(_own_client_ids(row.get("client_id")))
++    return found
++
++
++def _result_client_ids(value: object) -> set[str]:
++    if type(value) is dict:
++        return _snapshot_client_ids(value.get("snapshot"))
++    return set()
++
++
++def _observation_client_ids(value: object) -> set[str]:
++    if type(value) is dict:
++        return _own_client_ids(value.get("client_id")) | _result_client_ids(value.get("result"))
++    return set()
++
++
++def _structured_note_client_ids(value: object) -> set[str]:
++    """EX17: native identity fields, never arbitrary text or a key-derived guess."""
++    if type(value) is not dict:
++        return set()
++    found = _own_client_ids(value.get("client_id"))
++    event = value.get("event")
++    if type(event) is dict:
++        found.update(_own_client_ids(event.get("client_id")))
++        found.update(_own_client_ids(event.get("client_algo_id")))
++    found.update(_result_client_ids(value.get("result")))
++    for field in (
++        "observation",
++        "position",
++        "cover_fills",
++        "not_found_first",
++        "not_found_second",
++        "open_orders",
++        "all_orders",
++        "trades",
++    ):
++        found.update(_observation_client_ids(value.get(field)))
++    return found
++
++
+ def _readable_identities(data: bytes) -> tuple[set[DispatchKey], set[str]]:
+     keys: set[DispatchKey] = set()
+     clients: set[str] = set()
+@@ -601,6 +655,7 @@
+         return keys, clients
+     values = [payload.get("key")]
+     client_values = [payload.get("client_id")]
++    clients.update(_structured_note_client_ids(payload.get("evidence")))
+     record = payload.get("record")
+     if type(record) is dict:
+         values.append(record.get("key"))
+@@ -616,13 +671,170 @@
+     return keys, clients
+ 
+ 
++class _PrefixEndError(ValueError):
++    """A valid canonical JSON prefix needs more bytes."""
++
++
++class _PrefixInvalidError(ValueError):
++    """Already-seen bytes cannot belong to a canonical JSON value."""
++
++
++class _CanonicalPrefix:
++    """Bounded JSON prefix grammar, independent of decoder error wording.
++
++    Actual canonical bytes are ASCII without insignificant whitespace, fractions
++    or exponents. Complete string tokens are checked by the same canonical format;
++    incomplete tokens are admitted only while a valid continuation remains.
++    """
++
++    def __init__(self, text: str) -> None:
++        self.text = text
++        self.offset = 0
++
++    def _take(self) -> str:
++        if self.offset == len(self.text):
++            raise _PrefixEndError
++        char = self.text[self.offset]
++        self.offset += 1
++        return char
++
++    def _peek(self) -> str:
++        if self.offset == len(self.text):
++            raise _PrefixEndError
++        return self.text[self.offset]
++
++    def _expect(self, expected: str) -> None:
++        if self._take() != expected:
++            raise _PrefixInvalidError
++
++    def value(self, depth: int) -> None:
++        if depth > MAX_NESTING:
++            raise _PrefixInvalidError
++        char = self._peek()
++        if char == "{":
++            self._object(depth)
++        elif char == "[":
++            self._array(depth)
++        elif char == '"':
++            self._string()
++        elif char in "-0123456789":
++            self._integer()
++        elif char == "t":
++            self._literal("true")
++        elif char == "f":
++            self._literal("false")
++        elif char == "n":
++            self._literal("null")
++        else:
++            raise _PrefixInvalidError
++
++    def _literal(self, token: str) -> None:
++        for expected in token:
++            self._expect(expected)
++
++    def _integer(self) -> None:
++        negative = self._peek() == "-"
++        if negative:
++            self._take()
++        first = self._take()
++        if first == "0":
++            if negative:  # Canonical integer zero is 0, never -0.
++                raise _PrefixInvalidError
++            return
++        if first not in "123456789":
++            raise _PrefixInvalidError
++        while self.offset < len(self.text) and self.text[self.offset] in "0123456789":
++            self.offset += 1
++
++    def _hex_unit(self) -> int:
++        digits = ""
++        for _ in range(4):
++            char = self._take()
++            if char not in "0123456789abcdef":
++                raise _PrefixInvalidError
++            digits += char
++        return int(digits, 16)
++
++    def _unicode(self) -> None:
++        codepoint = self._hex_unit()
++        if _HIGH_SURROGATE_START <= codepoint <= _HIGH_SURROGATE_END:
++            self._expect("\\")
++            self._expect("u")
++            low = self._hex_unit()
++            if not _LOW_SURROGATE_START <= low <= _LOW_SURROGATE_END:
++                raise _PrefixInvalidError
++        elif (
++            _LOW_SURROGATE_START <= codepoint <= _LOW_SURROGATE_END
++            or _CONTROL_START <= codepoint < _DELETE_CONTROL
++            or codepoint in {8, 9, 10, 12, 13}
++        ):  # Native JSON uses the short escapes.
++            raise _PrefixInvalidError
++
++    def _string(self) -> str:
++        start = self.offset
++        self._expect('"')
++        while True:
++            char = self._take()
++            if char == '"':
++                token = self.text[start : self.offset].encode("utf-8")
++                try:
++                    value = loads_strict(token)
++                    if type(value) is not str or canonical_bytes(value) != token:
++                        raise _PrefixInvalidError
++                except CanonicalJsonError:
++                    raise _PrefixInvalidError from None
++                return value
++            if char == "\\":
++                escape = self._take()
++                if escape == "u":
++                    self._unicode()
++                elif escape not in '"\\bfnrt':
++                    raise _PrefixInvalidError
++            elif ord(char) < _CONTROL_START or ord(char) >= _DELETE_CONTROL:
++                raise _PrefixInvalidError
++
++    def _object(self, depth: int) -> None:
++        self._expect("{")
++        if self._peek() == "}":
++            self._take()
++            return
++        previous: str | None = None
++        while True:
++            key = self._string()
++            if previous is not None and key <= previous:
++                raise _PrefixInvalidError
++            previous = key
++            self._expect(":")
++            self.value(depth + 1)
++            delimiter = self._take()
++            if delimiter == "}":
++                return
++            if delimiter != ",":
++                raise _PrefixInvalidError
++
++    def _array(self, depth: int) -> None:
++        self._expect("[")
++        if self._peek() == "]":
++            self._take()
++            return
++        while True:
++            self.value(depth + 1)
++            delimiter = self._take()
++            if delimiter == "]":
++                return
++            if delimiter != ",":
++                raise _PrefixInvalidError
++
++
+ def _incomplete_json(raw: bytes) -> bool:
+     try:
+-        json.loads(raw.decode("utf-8"))
+-    except UnicodeError:
++        parser = _CanonicalPrefix(raw.decode("utf-8"))
++        parser.value(0)
++    except _PrefixEndError:
++        return True
++    except (UnicodeError, _PrefixInvalidError):
+         return False
+-    except json.JSONDecodeError as error:
+-        return error.pos >= len(error.doc.rstrip()) or error.msg.startswith("Unterminated string")
++    # A complete value, even one with a bad row schema, is never a torn append.
+     return False
+ 
+ 
+--- a/tests/unit/execution/test_journal_model.py
++++ b/tests/unit/execution/test_journal_model.py
+@@ -11,10 +11,19 @@
+ 
+ import pytest
+ 
++from tests.unit.execution.test_order_table import (
++    order as native_order_fixture,
++)
++from tests.unit.execution.test_order_table import (
++    snapshot as native_order_snapshot,
++)
++from tests.unit.execution.test_order_table import (
++    stream_event as native_order_event,
++)
+ from trader_domain import exec_journal as journal
+ from trader_domain.contract_family import ContractFamily, ContractVenue
+-from trader_domain.exchange_models import OrderKind, Side
+-from trader_domain.exec_ids import DispatchKey, DispatchPurpose
++from trader_domain.exchange_models import OrderKind, OrderStatus, Side
++from trader_domain.exec_ids import DispatchKey, DispatchPurpose, Ownership
+ from trader_domain.exec_machine import (
+     AlgoEngineEvidence,
+     AlgoEvidence,
+@@ -720,3 +729,130 @@
+     assert native.params["listenKey"] == "synthetic-sensitive-canary"
+     with pytest.raises(journal.JournalModelError, match="SENSITIVE_FIELD"):
+         make_record(canonical_request=encoded)
++
++
++def test_every_nonempty_proper_prefix_of_a_generated_canonical_row_is_a_torn_append() -> None:
++    first, _, _, _ = _sealed_unicode_tail()
++    row = journal.EjRow.seal(
++        ej_seq=2,
++        ts_utc_ns=124,
++        kind=journal.EjKind.STEP,
++        actor="\u0627",
++        ref="prefixes",
++        payload=wire_json(
++            {
++                "array": [True, False, None, -17, "\U0001f600"],
++                "key": key_body(make_key(1)),
++                "negative": -12,
++            }
++        ),
++        prev_hash=first.row_hash,
++    )
++    encoded = row.encode()
++    intact = first.encode() + b"\n"
++    for end in range(1, len(encoded)):
++        checked = journal.ej_chain_verify(intact + encoded[:end])
++        assert checked.verified, f"canonical prefix cut {end}"
++        assert checked.torn_tail, f"canonical prefix cut {end}"
++        assert checked.rows == (first,), f"canonical prefix cut {end}"
++
++
++@pytest.mark.parametrize(
++    "broken",
++    [
++        rb'{"a":truX',
++        rb'{"a":nulX',
++        rb'{"a":-0',
++        rb'{"a":01',
++        rb'{"a":"\u06x',
++        rb'{"a":true,}',
++        rb'{"a":null}',
++        rb'{"a":-17}',
++    ],
++)
++def test_invalid_prefixes_and_complete_bad_payloads_are_not_torn(broken: bytes) -> None:
++    checked = journal.ej_chain_verify(broken)
++    assert not checked.verified
++    assert not checked.torn_tail
++
++
++@pytest.mark.parametrize("path", ["event", "snapshot", "fill-snapshots"])
++def test_native_event_result_and_cover_fill_identities_are_structural_only(path: str) -> None:
++    record = make_record()
++    own = native_order_fixture()
++    client_id = "entL00" + "6" * 26
++    accepted = ClassifiedOutcome(OutcomeClass.ACCEPTED, "SYNTHETIC_NATIVE_READ")
++    if path == "event":
++        event = native_order_event(
++            own, OrderStatus.NEW, Decimal(0), observed=9, client_id=client_id
++        )
++        evidence: journal.JournalEvidence = AlgoEngineEvidence(
++            EvidenceSource.STREAM,
++            record.scope,
++            record.instrument,
++            record.family,
++            "external-direct-id",
++            9,
++            event=event,
++        )
++    elif path == "snapshot":
++        snapshot = native_order_snapshot(own, client_id=client_id)
++        evidence = AlgoEngineEvidence(
++            EvidenceSource.QUERY,
++            record.scope,
++            record.instrument,
++            record.family,
++            "external-direct-id",
++            9,
++            result=VenueResult(accepted, snapshot),
++        )
++    else:
++        fill = VenueFill(
++            scope=record.scope,
++            key=record.instrument,
++            trade_id="synthetic-trade",
++            order_id="synthetic-order",
++            client_id=client_id,
++            side=Side.BUY,
++            quantity=Decimal(1),
++            price=Decimal(100),
++            commission=None,
++            commission_asset=None,
++            realized_pnl=None,
++            event_time_ms=1,
++            ownership=Ownership.OWN,
++        )
++        observation = ReadObservation[tuple[VenueFill, ...]](
++            record.scope,
++            record.instrument,
++            record.family,
++            "external-read-id",
++            9,
++            VenueResult[tuple[VenueFill, ...]](accepted, (fill,)),
++        )
++        evidence = AlgoEvidence(
++            EvidenceSource.STREAM,
++            record.scope,
++            record.instrument,
++            record.family,
++            "external-direct-id",
++            9,
++            cover_fills=observation,
++        )
++    row = journal.EjRow.seal(
++        ej_seq=1,
++        ts_utc_ns=124,
++        kind=journal.EjKind.OUTCOME,
++        actor="SYSTEM",
++        ref="native-path",
++        payload=journal.note_payload(record.key, evidence),
++        prev_hash="0" * 64,
++    )
++    data = row.encode() + b"\n"
++    checked = journal.ej_chain_verify(data)
++    assert checked.verified
++    assert checked.readable_client_ids == frozenset({client_id})
++    replay = journal.ej_replay(data)
++    assert not replay.halted
++    assert replay.client_ids == frozenset({client_id})
++    assert replay.dispatches[0].record is None

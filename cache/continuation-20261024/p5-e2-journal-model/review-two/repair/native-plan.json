@@ -1,0 +1,273 @@
+{
+  "Root_may_include_retained_control_only_for_a_new_concrete_concern": true,
+  "actual_fresh_collected": null,
+  "fresh_expected_cases_AST_only": 30,
+  "fresh_nodes": [
+    {
+      "selector": "tests/unit/execution/test_journal_model.py::test_writer_produced_unicode_escape_cut_at_eof_is_torn_without_halting",
+      "source_expected_cases": 4
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_model.py::test_malformed_or_nonfinal_unicode_row_is_a_break_instead_of_a_torn_tail",
+      "source_expected_cases": 2
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_model.py::test_native_note_identities_survive_a_damaged_dispatch_without_inference",
+      "source_expected_cases": 3
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_model.py::test_note_identity_salvage_ignores_unowned_ids_and_owned_looking_free_text",
+      "source_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_model.py::test_every_nonempty_proper_prefix_of_a_generated_canonical_row_is_a_torn_append",
+      "source_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_model.py::test_invalid_prefixes_and_complete_bad_payloads_are_not_torn",
+      "source_expected_cases": 8
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_model.py::test_native_event_result_and_cover_fill_identities_are_structural_only",
+      "source_expected_cases": 3
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_model.py::test_middle_damage_keeps_every_readable_key_and_marks_all_merged_rows_unverified",
+      "source_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_model.py::test_only_an_incomplete_final_append_is_a_torn_tail",
+      "source_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_model.py::test_complete_invalid_final_json_or_schema_is_never_waived_as_a_torn_tail",
+      "source_expected_cases": 4
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_model.py::test_nonzero_data_after_a_spare_hole_is_broken_but_its_keys_are_still_fenced",
+      "source_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_model.py::test_malformed_dispatch_preserves_readable_native_key_and_client_id_fences",
+      "source_expected_cases": 1
+    }
+  ],
+  "global_scope_failure": "literal listenkey remains intentionally; ROOT semantic-only metadata guardian ownership, not waived here.",
+  "native_author_executions": 0,
+  "old76_qualification": {
+    "basis": "Only old _incomplete_json body and additive _readable_identities call changed. Selected old tail/complete-bad/NUL/middle/invalid-dispatch controls exercise actual changes; all DispatchRecord, serializer, rowcodec/hash/merge/replay bodies and sink contract unchanged. Old record/note fixtures without evidence preserve exact old identity collection (new helper returns empty onNone).",
+    "fresh_affected_old_cases": 8,
+    "no_blanket76_replay": true,
+    "retained_old_cases": 68
+  },
+  "required_selectors": [
+    "tests/unit/execution/test_journal_model.py::test_writer_produced_unicode_escape_cut_at_eof_is_torn_without_halting",
+    "tests/unit/execution/test_journal_model.py::test_malformed_or_nonfinal_unicode_row_is_a_break_instead_of_a_torn_tail",
+    "tests/unit/execution/test_journal_model.py::test_native_note_identities_survive_a_damaged_dispatch_without_inference",
+    "tests/unit/execution/test_journal_model.py::test_note_identity_salvage_ignores_unowned_ids_and_owned_looking_free_text",
+    "tests/unit/execution/test_journal_model.py::test_every_nonempty_proper_prefix_of_a_generated_canonical_row_is_a_torn_append",
+    "tests/unit/execution/test_journal_model.py::test_invalid_prefixes_and_complete_bad_payloads_are_not_torn",
+    "tests/unit/execution/test_journal_model.py::test_native_event_result_and_cover_fill_identities_are_structural_only",
+    "tests/unit/execution/test_journal_model.py::test_middle_damage_keeps_every_readable_key_and_marks_all_merged_rows_unverified",
+    "tests/unit/execution/test_journal_model.py::test_only_an_incomplete_final_append_is_a_torn_tail",
+    "tests/unit/execution/test_journal_model.py::test_complete_invalid_final_json_or_schema_is_never_waived_as_a_torn_tail",
+    "tests/unit/execution/test_journal_model.py::test_nonzero_data_after_a_spare_hole_is_broken_but_its_keys_are_still_fenced",
+    "tests/unit/execution/test_journal_model.py::test_malformed_dispatch_preserves_readable_native_key_and_client_id_fences"
+  ],
+  "retained_without_replay": [
+    {
+      "basis": "ROOT baseline control passed; _SECRET_FIELDS,_safe,_request_binding,DispatchRecord complete AST/source exact. Native codec mapping proof unchanged; ROOT semantic metadata only is separate.",
+      "selector": "tests/unit/execution/test_journal_model.py::test_sensitive_field_in_a_valid_native_params_map_is_still_refused"
+    }
+  ],
+  "schema": "p5-e2-journal-review-two-repaired-selection-v1",
+  "source": {
+    "src/trader_domain/exec_journal.py": {
+      "assertions": 0,
+      "bytes": 38158,
+      "lines": 1097,
+      "sha256": "bad48502e7b8f837ac770eb4a235630a91adb45883c5a2f44ef325b97c218dd0",
+      "snapshot": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-journal-model\\review-two\\repair\\source\\src\\trader_domain\\exec_journal.py",
+      "test_functions": 0
+    },
+    "tests/unit/execution/test_journal_model.py": {
+      "assertions": 118,
+      "bytes": 31855,
+      "lines": 858,
+      "sha256": "b9054780bf0aa2e8e18182fb0e74788ae0d7f3b2110422fb5639fdbb995a2bf0",
+      "snapshot": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-journal-model\\review-two\\repair\\source\\tests\\unit\\execution\\test_journal_model.py",
+      "test_functions": 33
+    },
+    "tests/unit/execution/test_journal_sink_contract.py": {
+      "assertions": 15,
+      "bytes": 6343,
+      "lines": 175,
+      "sha256": "53ba5dd3240055a1c9d2e526f2f139544afffa349fd68287afdd61f718a4b96c",
+      "snapshot": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-journal-model\\review-two\\repair\\source\\tests\\unit\\execution\\test_journal_sink_contract.py",
+      "test_functions": 7
+    }
+  },
+  "source_current_case_total_AST_only": 99,
+  "source_current_unique_case_inventory": [
+    {
+      "selector": "tests/unit/execution/test_journal_model.py::test_dispatch_record_captures_existing_native_types_without_reading_time_or_signing",
+      "source_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_model.py::test_canonical_requests_never_hash_or_store_signing_or_credential_fields",
+      "source_expected_cases": 9
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_model.py::test_dispatch_metadata_is_strict_and_never_coerces_or_hides_unknowns",
+      "source_expected_cases": 17
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_model.py::test_record_keeps_native_unknown_family_and_explicit_gate_signing_time",
+      "source_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_model.py::test_request_payload_must_be_one_strict_canonical_object",
+      "source_expected_cases": 5
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_model.py::test_hash_and_codec_match_an_independent_complete_row_oracle",
+      "source_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_model.py::test_metadata_link_or_hash_tampering_is_not_a_verified_chain",
+      "source_expected_cases": 7
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_model.py::test_middle_damage_keeps_every_readable_key_and_marks_all_merged_rows_unverified",
+      "source_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_model.py::test_sequence_gap_and_duplicate_are_breaks_even_with_individually_valid_hashes",
+      "source_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_model.py::test_only_an_incomplete_final_append_is_a_torn_tail",
+      "source_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_model.py::test_complete_invalid_final_json_or_schema_is_never_waived_as_a_torn_tail",
+      "source_expected_cases": 4
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_model.py::test_nonzero_data_after_a_spare_hole_is_broken_but_its_keys_are_still_fenced",
+      "source_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_model.py::test_merge_is_restartable_by_file_and_sequence_with_original_time_and_no_rewrite",
+      "source_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_model.py::test_an_existing_replay_identity_cannot_be_overwritten_by_a_new_valid_chain",
+      "source_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_model.py::test_reserved_merge_fields_are_not_silently_overwritten",
+      "source_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_model.py::test_pure_replay_coalesces_a_late_db_commit_and_never_invents_exchange_state",
+      "source_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_model.py::test_reserved_only_and_sent_without_result_keep_distinct_recorded_stages",
+      "source_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_model.py::test_conflicting_late_commit_is_halted_without_losing_the_key_fence",
+      "source_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_model.py::test_payload_key_disagreement_preserves_both_readable_keys_and_cannot_be_verified",
+      "source_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_model.py::test_note_captures_existing_evidence_and_never_grants_execution_authority",
+      "source_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_model.py::test_journal_module_keeps_the_explicit_e2_stdlib_domain_boundary",
+      "source_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_model.py::test_native_wire_identity_cannot_be_retagged_by_dispatch_metadata",
+      "source_expected_cases": 4
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_model.py::test_native_wire_schema_is_required_instead_of_a_success_shaped_arbitrary_object",
+      "source_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_model.py::test_malformed_dispatch_preserves_readable_native_key_and_client_id_fences",
+      "source_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_model.py::test_actual_algo_evidence_union_keeps_missing_native_facts_missing",
+      "source_expected_cases": 3
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_model.py::test_writer_produced_unicode_escape_cut_at_eof_is_torn_without_halting",
+      "source_expected_cases": 4
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_model.py::test_malformed_or_nonfinal_unicode_row_is_a_break_instead_of_a_torn_tail",
+      "source_expected_cases": 2
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_model.py::test_native_note_identities_survive_a_damaged_dispatch_without_inference",
+      "source_expected_cases": 3
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_model.py::test_note_identity_salvage_ignores_unowned_ids_and_owned_looking_free_text",
+      "source_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_model.py::test_sensitive_field_in_a_valid_native_params_map_is_still_refused",
+      "source_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_model.py::test_every_nonempty_proper_prefix_of_a_generated_canonical_row_is_a_torn_append",
+      "source_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_model.py::test_invalid_prefixes_and_complete_bad_payloads_are_not_torn",
+      "source_expected_cases": 8
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_model.py::test_native_event_result_and_cover_fill_identities_are_structural_only",
+      "source_expected_cases": 3
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_sink_contract.py::test_sink_reservation_is_key_idempotent_and_load_keys_is_a_detached_fence",
+      "source_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_sink_contract.py::test_sink_refuses_same_key_different_payload_without_turning_it_into_fallback",
+      "source_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_sink_contract.py::test_sink_client_id_is_unique_even_across_two_valid_dispatch_keys",
+      "source_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_sink_contract.py::test_sink_requires_reservation_before_mark_sent_or_note",
+      "source_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_sink_contract.py::test_sink_mark_sent_and_note_keep_the_existing_reservation_key",
+      "source_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_sink_contract.py::test_fake_exposes_test_only_write_ahead_order_and_keeps_gate_metadata",
+      "source_expected_cases": 1
+    },
+    {
+      "selector": "tests/unit/execution/test_journal_sink_contract.py::test_fake_failure_never_claims_the_failed_operation_committed",
+      "source_expected_cases": 3
+    }
+  ]
+}

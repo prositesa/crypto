@@ -1,0 +1,139 @@
+{
+  "all_other_old_producer_defs_exact_AST_and_source": [
+    "DispatchRecord",
+    "EjKind",
+    "EjReplayRow",
+    "EjRow",
+    "EjVerification",
+    "JournalConflictError",
+    "JournalModelError",
+    "JournalReplay",
+    "JournalSink",
+    "ReplayDispatch",
+    "SinkFailureError",
+    "_client_id",
+    "_decode_key",
+    "_flags",
+    "_hash",
+    "_identity_tree",
+    "_install_replay",
+    "_key",
+    "_key_data",
+    "_mapping",
+    "_payload",
+    "_record_tree",
+    "_request_binding",
+    "_safe",
+    "_same_record",
+    "_source",
+    "_text",
+    "_tree",
+    "_uint",
+    "ej_chain_verify",
+    "ej_merge",
+    "ej_replay",
+    "note_payload",
+    "record_payload"
+  ],
+  "author_native_pytest_productimports_Git_docs": 0,
+  "baseline_preserved": {
+    "ROOT_actual_first76": "76JournalPASS+5globalPASS/2globalFAIL source004901/rawprefixe0e420ec; not rerun",
+    "ROOT_actual_new_baseline": "Journal7CALLFAIL+4controlPASS0errorSkip in mixed14/source86e/rawprefix67c4c0e5. ALGO01invalidinput is separate, notJournalproductcredit; correctedALGO01baseline ROOT coordinates.",
+    "original_ready3831": "3831be63ddd7525773c96216667523ff538f54982ad09def201bc22a28733c36",
+    "producer90b_sha256": "90b973c8a07fbae18667261b3a262a2f1bc3bc61466bc84cafba105f8cfa66c4",
+    "review7500": "7500e72cd6f838a3b620404386f8f725308471043b51703180fcae4b2df5fb0b",
+    "test32a_sha256": "32a3ecb8777f2dca1e80d92a6476664df403d1b6f4562f28b5efe75c68bb34f9",
+    "testonly_ready89ea": "89eaae345392a26d277f1b29e13099d0c3cd087aa2c03ccd197b0fcc07f5ddd3"
+  },
+  "changed_old_producer_defs": [
+    "_readable_identities",
+    "_incomplete_json"
+  ],
+  "denylist_and_safe_exact_AST_and_source": true,
+  "fixes": {
+    "01": "Bounded canonical token/prefix grammar (MAX_NESTING), strict UTF8, no whitespace/fraction/exponent acceptance, proper strings/escapes/surrogate pairs/truefalse/null/integer prefixes; complete values (even bad schema/payload) cannot be torn. Final no-LF and no later readable line remains checked by ej_chain_verify. No decoder error wording whitelist.",
+    "02": "Only explicit supported Evidence/ReadObservation/native event/Result.snapshot fields yield OWN formatclient IDs: directclient_id; event.client_id/client_algo_id; result.snapshot.client_id incltuplelist; observation/position/cover_fills/not_found_first/second/open_orders/all_orders/trades andtheirresult snapshots. No arbitrary text traversal, source-key inference or known-send inference."
+  },
+  "fixture_dependency": {
+    "helpers": [
+      "order",
+      "snapshot",
+      "stream_event"
+    ],
+    "path": "tests/unit/execution/test_order_table.py",
+    "sha256": "a1366666a632f87ad429a0eb7edd9a62e494006a7015ebfa57ac33f2f447a388",
+    "test_functions_not_imported_or_replayed_by_author": true
+  },
+  "native_plan_sha256": "5809a7c6d0353240b08bcd198134c018580e29aba0a2879f3a40ac30740f1a4e",
+  "new_constants_only": [
+    "HIGH/LOW_SURROGATE_START/END Unicode grammar boundaries"
+  ],
+  "new_private_producer_nodes": [
+    "_CanonicalPrefix",
+    "_PrefixEndError",
+    "_PrefixInvalidError",
+    "_observation_client_ids",
+    "_own_client_ids",
+    "_result_client_ids",
+    "_snapshot_client_ids",
+    "_structured_note_client_ids"
+  ],
+  "new_witnesses_after_baseline": "1generated canonicalrow proper-prefix loop covers Unicode/surrogate/bools/null/negative ints +8invalid-prefix/complete-schema cases +3actualnativeevent/result/fill pathcases; explicit old fixturehelpers reused, not old tests replayed",
+  "original25plusreview5_test_defs_exact_source_AST_decorators": 30,
+  "owned": {
+    "src/trader_domain/exec_journal.py": {
+      "assertions": 0,
+      "bytes": 38158,
+      "lines": 1097,
+      "sha256": "bad48502e7b8f837ac770eb4a235630a91adb45883c5a2f44ef325b97c218dd0",
+      "snapshot": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-journal-model\\review-two\\repair\\source\\src\\trader_domain\\exec_journal.py",
+      "test_functions": 0
+    },
+    "tests/unit/execution/test_journal_model.py": {
+      "assertions": 118,
+      "bytes": 31855,
+      "lines": 858,
+      "sha256": "b9054780bf0aa2e8e18182fb0e74788ae0d7f3b2110422fb5639fdbb995a2bf0",
+      "snapshot": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-journal-model\\review-two\\repair\\source\\tests\\unit\\execution\\test_journal_model.py",
+      "test_functions": 33
+    },
+    "tests/unit/execution/test_journal_sink_contract.py": {
+      "assertions": 15,
+      "bytes": 6343,
+      "lines": 175,
+      "sha256": "53ba5dd3240055a1c9d2e526f2f139544afffa349fd68287afdd61f718a4b96c",
+      "snapshot": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-journal-model\\review-two\\repair\\source\\tests\\unit\\execution\\test_journal_sink_contract.py",
+      "test_functions": 7
+    }
+  },
+  "patch_sha256": "a656282ab2eb0f6ab8a2663a6976cc09a5423ca47502fae90125423bbf2654bd",
+  "pause_receipt_retained": true,
+  "pause_source_identity_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-journal-model\\review-two\\repair\\pause-for-algo01-baseline.json",
+  "preserved_before_test_asserts": 108,
+  "readable_identities_inverse_exact_after_remove_one_additive_call": true,
+  "remaining": [
+    "ROOT source adoption/commit/HANDOFF and exact frozen native targeted30",
+    "SAME independent batch review7500 resolution afteractualfreshresults",
+    "ROOT semantic STREAM metadata guardian (not a runtime stream grant)",
+    "E4/E5 writer/fsync/locking/durability/reconciliation/trusted safety admission/fullE2 andPhase5 remainOPEN"
+  ],
+  "removed_import_only": "json (old error-message heuristic retired; complete native codec remains reused)",
+  "schema": "p5-e2-journal-review-two-repair-proof-v1",
+  "scope_literal_kept": "listenkey unchanged; no obfuscation, split or scope waiver",
+  "sink_byte_exact": true,
+  "static": {
+    "final_test1": {
+      "Ruff_format_mypy1": true,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-journal-model\\review-two\\repair\\static-test-r2.json",
+      "sha256": "44227ca7027fe9fc2d0c916ba005714ceb7a1c10cab9449bf0fba73f55318526"
+    },
+    "no_moving_dependencies": true,
+    "source_and_sink_qualification": {
+      "Ruff_format_mypy3": true,
+      "final_producer_sink_bytes_exact": true,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-journal-model\\review-two\\repair\\static-r1.json",
+      "sha256": "87d2d2a94805e2553393d70133086fb71e5c1b150bb5f6ac932555812dd5180c"
+    }
+  },
+  "status": "SOURCE_STATIC_GREEN_NATIVE_REVIEW_PENDING"
+}

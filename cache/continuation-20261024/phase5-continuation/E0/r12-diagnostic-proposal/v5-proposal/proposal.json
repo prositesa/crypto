@@ -1,0 +1,248 @@
+{
+  "account_root_reason_limits": {
+    "actual_helper_names": [
+      "trader.risk.virtual_account._owned_reading",
+      "trader.risk.virtual_account._corrected_point",
+      "trader.risk.virtual_account._project"
+    ],
+    "information_not_retained": "The failed original ClockBracketRead, copied snapshot, and OffsetBracketObservation are function locals and not stored by VirtualAccount or CheckResult after None. After removing profiling, post-return code cannot reconstruct those original state reasons honestly.",
+    "minimal_fields_for_actual_snapshot_or_explicit_new_probe": {
+      "before_and_after_estimate": [
+        "state.value",
+        "reasons[].value",
+        "usable_for_signing",
+        "sample_age_ns",
+        "uncertainty_ns",
+        "rtt_ns",
+        "samples_usable",
+        "samples_held"
+      ],
+      "observation": [
+        "selected_sample_index",
+        "selection_stable",
+        "usable_membership_stable",
+        "state_reasons_stable",
+        "sample_usable_intervals_ns",
+        "uncertainty_bounds_ns"
+      ],
+      "reading": [
+        "host_utc_ns",
+        "monotonic_before_ns",
+        "monotonic_after_ns"
+      ],
+      "snapshot": [
+        "invalidated",
+        "bounded sample_count",
+        "policy.max_sample_age_s",
+        "policy.resync_interval_s",
+        "policy.offset_alarm_ms",
+        "policy.max_uncertainty_ms",
+        "policy.drift_bound_ppm"
+      ]
+    },
+    "no_inference_from_current_flags": "selection_stableFalse/state_reasons_stableFalse follow absent selection in clock._project_offset_bracket; they do not establish why samples were rejected without endpoint estimate.reasons.",
+    "original_failure_path": "account255 calls _owned_reading; _owned_reading reads a new actual bracket; _project rejects if selected index absent, selection/state-reasons unstable, or either endpoint not usable. account256-257 swallows VirtualGenesisUnavailable and returnsNone.",
+    "post_failure_probe_if_root_requires_it": "Must be a separately labeled POST_FAILURE_NEW_ROOT_AND_BRACKET_READING, never original failure evidence. Capture one actual current root and one bracket, project exactly once without state mutation/refresh/retry; output only allowlisted scalars. Such a new read is not part of the no-new-clock retention proposal and requires separate explicit ROOT release. Native reasons, not inferred duration or generic load, explain only that new probe."
+  },
+  "author": "Codex /root/handoff_audit",
+  "author_actions": {
+    "Git": 0,
+    "native": 0,
+    "project_imports": 0,
+    "pytest": 0,
+    "source_writes": 0
+  },
+  "current_test_preimage": {
+    "bytes": 90827,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e0-guardrails\\tests\\unit\\ctl\\test_risk_command.py",
+    "sha256": "3fbbcc76e3c479ef96fff079e414ecffdae28a3f39050d56dd46d5ba9d804be8"
+  },
+  "existing_fixture_seam": {
+    "MeasuredScenarioInputs": "Read-port overrides quote/funding/operating/global_quality; no completed RiskInputs or policy-return hook.",
+    "ScenarioRiskWiring.check": "Stores CheckResult(verdict,weight,gaps), which has no raw evaluated RiskInputs.",
+    "ScenarioRiskWiring.inputs": "Stores runtime, hub, and HubRiskInputs/MeasuredScenarioInputs port only.",
+    "collector_packet_caveat": "RiskCollector._collect creates PreviewPacket.inputs; RiskEngine._increase_view canonical-copies it and binds private state before evaluate, so collector packet alone is not exact evaluation-object evidence."
+  },
+  "minimal_next": {
+    "diagnostic_output": "Continue the V4 compact strict ASCII JSON <=32768 bytes only after unchanged failed predicates; use retained native input timestamps/market/fees, limits and policy with existing CheckResult.verdict codes/gates. Never recreate current gate outcomes or assert old line1594 is the cause in a new run.",
+    "evaluation_binding": "RiskEngine._preview directly passes view.inputs/view.limits into evaluate after the native view. It replaces policy only with dry_run=True/reservation_id=None (1635-1637); all age, funding and fee operands remain identical.",
+    "fixture_only_forwarding_hook": "Hold the original _increase_view before entering the command. A scoped fixture wrapper invokes that exact original once with all original arguments, appends the returned native _View (bounded to only this command), then returns THAT SAME object unchanged. Restore the original binding in finally. No subclass/provider substitution, no clone of inputs, no extra collection, clock, projection, repository read, risk evaluation, retry or decision. ROOT must approve this test-only function-forwarding seam before implementation.",
+    "native_type_and_wiring": "Keep exact RiskCollector type, actual runtime/account/repository/owned clock/StageA/hub wiring; no donated class or replacement Clock.",
+    "new_test_or_product_change": false,
+    "no_execution_authority": true,
+    "replace_whole_command_sys_setprofile": true,
+    "retained_values": [
+      "native _View.inputs",
+      "native _View.limits",
+      "native _View.policy"
+    ],
+    "retention_target": "trader.risk.engine._increase_view native build return (engine.py418-460)",
+    "risk_support_second_path_needed": false,
+    "tracked_paths": [
+      "tests/unit/ctl/test_risk_command.py"
+    ]
+  },
+  "preserved": [
+    "V3/V4 source and nativeRED2 raw labels",
+    "all old predicates/messages/limits/deadlines/clock/freshness/tolerance",
+    "V4 size cap/fixed overflow marker and old2console diagnostics"
+  ],
+  "raw_native": {
+    "actual": [
+      {
+        "account_none": [],
+        "failed_requires": [
+          {
+            "code": "RISK.LIQUIDITY_UNKNOWN",
+            "function": "liquidity",
+            "line": 1594
+          }
+        ],
+        "fee_max_age_ns": null,
+        "mark_age_ns": 2444280423,
+        "max_price_age_ns": 4000000000,
+        "top_age_ns": 13466672646
+      },
+      {
+        "account_none": [
+          {
+            "configured_book": "PAPER",
+            "function": "account",
+            "genesis_at": 1792922495689605025,
+            "line": 257,
+            "native_exception": null,
+            "now_local": null,
+            "project": {
+              "after_usable": false,
+              "before_usable": false,
+              "selected": null,
+              "selection_stable": false,
+              "state_reasons_stable": false
+            },
+            "requested_book": "PAPER",
+            "requested_venue": "BINANCE",
+            "virtual_type": "_OwnedVirtual"
+          }
+        ],
+        "failed_requires": [
+          {
+            "code": "RISK.LIQUIDITY_UNKNOWN",
+            "function": "liquidity",
+            "line": 1594
+          }
+        ],
+        "fee_max_age_ns": null,
+        "mark_age_ns": 1020124389,
+        "max_price_age_ns": 4000000000,
+        "top_age_ns": 12352890597
+      }
+    ],
+    "log": {
+      "bytes": 12475,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-R12-DIAGNOSTIC-V4-SOURCE\\P5-R12-JSON-A2\\run.log",
+      "sha256": "d180e2da169d667dffd94bb1047ccee86adf3eea473aeda91a73f6f6322c3b65"
+    },
+    "qualification": "PROFILED observations only. Whole-command profiler may affect scheduling and age. Original uninstrumented failures remain causally UNKNOWN; neither clock nor fixture/load fault is proven.",
+    "result": {
+      "bytes": 284,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-R12-DIAGNOSTIC-V4-SOURCE\\P5-R12-JSON-A2\\result.json",
+      "sha256": "070c2848ad0150a60533080a46cdbb92619276409f0fa77ab527d42d01a9e5ef"
+    },
+    "selection": {
+      "bytes": 927,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-R12-DIAGNOSTIC-V4-SOURCE\\P5-R12-JSON-A2\\selection.json",
+      "sha256": "3881eb71595a43b1152730202d0e260b2bb3882b3f2a4727015688522b95e2b7"
+    }
+  },
+  "source_bindings": [
+    {
+      "AST_sha256": "e480a1d86195ebfac834d1998f299684039887ef01470278c690d2253c0f3373",
+      "end_line": 625,
+      "line": 621,
+      "source": {
+        "bytes": 27945,
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e0-guardrails\\tests\\unit\\ctl\\risk_support.py",
+        "sha256": "a74b7b6bb04517f6c5c67bb96c02ea5bad3a5fdcbcbdcbf34ce29f804ea957f5"
+      },
+      "symbol": "ScenarioRiskWiring.inputs"
+    },
+    {
+      "AST_sha256": "66b88ce9f46dec5a844b40816598808a6fcd2ad0d35321d7d237b09d0bd322e0",
+      "end_line": 630,
+      "line": 627,
+      "source": {
+        "bytes": 27945,
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e0-guardrails\\tests\\unit\\ctl\\risk_support.py",
+        "sha256": "a74b7b6bb04517f6c5c67bb96c02ea5bad3a5fdcbcbdcbf34ce29f804ea957f5"
+      },
+      "symbol": "ScenarioRiskWiring.check"
+    },
+    {
+      "AST_sha256": "a24e397a8ec6ee701fc994ae4f718091ab6efd8a868d81c88df95cde8a220e09",
+      "end_line": 460,
+      "line": 418,
+      "source": {
+        "bytes": 73676,
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e0-guardrails\\src\\trader\\risk\\engine.py",
+        "sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2"
+      },
+      "symbol": "_increase_view"
+    },
+    {
+      "AST_sha256": "c8f8a1b8b168375df50dfad9957fada8aaef0f358d3f3f858e15307cb65f4e39",
+      "end_line": 1668,
+      "line": 1584,
+      "source": {
+        "bytes": 73676,
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e0-guardrails\\src\\trader\\risk\\engine.py",
+        "sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2"
+      },
+      "symbol": "RiskEngine._preview"
+    },
+    {
+      "AST_sha256": "c32ad84d40bda8696f3345fa1f644aeea3941722242646a5b7aeab70483263c4",
+      "end_line": 1515,
+      "line": 1507,
+      "source": {
+        "bytes": 86268,
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e0-guardrails\\src\\trader\\risk\\inputs.py",
+        "sha256": "b96a78deb6f3ad96e0a43957c723891526d72407053254fb45db04c3ff5dbf50"
+      },
+      "symbol": "RiskCollector.collect_preview"
+    },
+    {
+      "AST_sha256": "87fd83da607f6b22e8e8aeab7ac5d879dda6ec790607ef5dc92f681c230ca01e",
+      "end_line": 159,
+      "line": 143,
+      "source": {
+        "bytes": 14873,
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e0-guardrails\\src\\trader\\risk\\virtual_account.py",
+        "sha256": "d139c2eb6aa651e00e8994a902c23a9312e831c29f73126a640e1c29e65d2251"
+      },
+      "symbol": "_owned_reading"
+    },
+    {
+      "AST_sha256": "479c7d2d3a209570e9b64a152f663ac785046ed0a9facf04c0f92e529a7203c0",
+      "end_line": 122,
+      "line": 108,
+      "source": {
+        "bytes": 14873,
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e0-guardrails\\src\\trader\\risk\\virtual_account.py",
+        "sha256": "d139c2eb6aa651e00e8994a902c23a9312e831c29f73126a640e1c29e65d2251"
+      },
+      "symbol": "_project"
+    },
+    {
+      "AST_sha256": "6844867e9c5bd7a9c400ecf24864b4ba91cd5c0e6590b208506f2d31e0db1778",
+      "end_line": 260,
+      "line": 238,
+      "source": {
+        "bytes": 14873,
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e0-guardrails\\src\\trader\\risk\\virtual_account.py",
+        "sha256": "d139c2eb6aa651e00e8994a902c23a9312e831c29f73126a640e1c29e65d2251"
+      },
+      "symbol": "VirtualAccount.account"
+    }
+  ],
+  "status": "READONLY_MINIMAL_DIAGNOSTIC_PROPOSAL_ROOT_APPROVAL_BEFORE_AUTHORING"
+}

@@ -1,0 +1,16 @@
+{
+  "scope": "Onlydeduplicatecontract_types toacceptedmain2orderedentries",
+  "before_sha256": "ccad108a61d9234acabbe4a7709fba6fb8f0f3d58d6cb68b5c4684ffa06fdb61",
+  "after_sha256": "64515f893504a9ecdad731021f2fba3e9f3831320d4e8b3f64cc5846d185ea7c",
+  "before": [
+    "exact_optional_forbidden: tests.architecture.rules.exec_static.ExactOptionalSourcesForbiddenContract",
+    "vault_primitive_imports: tests.architecture.rules.vault_crypto.VaultPrimitiveImportContract",
+    "exact_optional_forbidden: tests.architecture.rules.exec_static.ExactOptionalSourcesForbiddenContract"
+  ],
+  "after": [
+    "vault_primitive_imports: tests.architecture.rules.vault_crypto.VaultPrimitiveImportContract",
+    "exact_optional_forbidden: tests.architecture.rules.exec_static.ExactOptionalSourcesForbiddenContract"
+  ],
+  "all_other_TOML_objects_unchanged": true,
+  "contracts": 28
+}

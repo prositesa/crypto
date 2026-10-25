@@ -1,6 +1,6 @@
 ---
 
-## Current20261025: E0MERGED32df6; observerSOURCE59638786 nativepending
+## Current20261025: E0MERGED32df6; observer88PASS/c3ce8333
 
 ## Now (single current state; 2026-10-25; owners remain on the work board)
 
@@ -75,12 +75,12 @@
   actualbackend abstract. Closure requires SBproducer+ownedpipes/controlEOF -> newnegative
   faultprotocol/server(noattest) -> independentlycodedUID1120authenticatedIPCclient -> native
   normalization/classify/refusal. No crossimport/sharedmodule/grant/forgedobservedflag/enum.
-- **P6 tool observer kernel SOURCE ADOPTED, firstnativepending:** NEW2source96d8 exact
-  tool_watch00c3814a/test4d7814f4; ROOTpublishedmetadataownershipbdd9/e7215. AddedONLYone
-  scope_sb exactsocketimportrow forborrowedAF_UNIXcontrol plus2actualFILEmanifestrows;
-  alloldmanifestprefix/grants/restrictedrows preserved. Source68plannedcases, actualcounts
-  awaitfirstLinuxcomponentleg plusaffectedclosure/manifest/scopechecks. SAMEPR13finalbatch
-  extensionlinux_final_review ongoing; no S09fixture/111closure orproductionbackendclaim.
+- **P6 tool observer kernel actual88GREEN, componentreviewpending:** source59638786/all1381/
+  ZIP745e6bd1; actualfirstLinux88PASS/0failerrorSkip rawc3ce8333, session14477CONSUMED.
+  68NEWkernel+14affectedclosure/manifest+6scopechecks. source00c381/test4d781 exact, one
+  scope_sb socketimportrowa093 +2FILEmanifestrows0534; oldprefix/grants/restrictedrows exact.
+  SAMEPR13batchreviewextensionlinux_final_review finishingactualmetadata; no microreviewwait
+  fornextclaimedwork. NoS09fixture/111closure/officialCLIcapture orproductionbackendclaim.
 - **SF1 boundedREAD+WRITE component CLOSED, notfullgate/P6:** e070/all1393/ZIPd08b7de5,
   producer8fdecaec/test1287de04/manifest5f442e16. Actualaffected7PASS0failerrorSkip/raw920f0092
   (hardlinkno-op+postswap+3realwrite modes+dirfsync+wholeSCOPE1), native87785 CONSUMED.

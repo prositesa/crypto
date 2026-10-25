@@ -16,9 +16,9 @@ Trust boundaries asserted (ARCHITECTURE section 2 and AR-R-01, SECURITY sections
   credential library.
 
 The domain and each satellite are also judged on their own (IMP-1, IMP-2 and their IMP-3), so a
-breach there is not hidden behind a known failure of the whole-tree test (the core's Windows-only
-imports, scripts/linux_ledger.json, owner L7): the AR-D-01 boundary of L0 then has a second pin
-that fails by itself, next to the import-linter contract AR-D-01-L0.
+whole-tree failure cannot mask a breach of an individual process boundary. The AR-D-01 boundary
+of L0 has an independent pin that fails by itself, alongside the import-linter contract AR-D-01-L0.
+This separation does not depend on any known failure or a platform-specific ledger.
 """
 
 import subprocess
@@ -45,7 +45,15 @@ SOURCE_FILES = python_files("src")
 CLOCK_MODULE = SRC_ROOT / "trader_domain" / "clock.py"
 
 # Modules whose presence in sys.modules after `import <satellite>` is a boundary breach.
-FORBIDDEN_AT_RUNTIME = ("sqlalchemy", "alembic", "apsw", "win32cred", "win32crypt", "keyring")
+FORBIDDEN_AT_RUNTIME = (
+    "sqlalchemy",
+    "alembic",
+    "apsw",
+    "win32cred",
+    "win32crypt",
+    "keyring",
+    "cryptography.hazmat.primitives.ciphers",
+)
 # The safe box (.cache/si-design/PLAN.md task SI0) has its own lock without the base set.
 SAFEBOX = "trader_safebox"
 
@@ -153,11 +161,45 @@ def test_importing_a_satellite_loads_no_core_no_peer_no_database_no_credential_l
     loaded = _modules_loaded_by(package)
     peers = set(SATELLITES) - {package}
     assert not {name for name in loaded if name.split(".")[0] in {"trader", *peers}}
-    assert not {name for name in loaded if name.split(".")[0] in FORBIDDEN_AT_RUNTIME}
+    assert not _forbidden_runtime_modules(loaded)
 
 
 def test_importing_the_domain_loads_no_other_project_package() -> None:
     loaded = _modules_loaded_by(DOMAIN)
     others = set(PROJECT_PACKAGES) - {DOMAIN}
     assert not {name for name in loaded if name.split(".")[0] in others}
-    assert not {name for name in loaded if name.split(".")[0] in FORBIDDEN_AT_RUNTIME}
+    assert not _forbidden_runtime_modules(loaded)
+
+
+def _forbidden_runtime_modules(loaded: set[str]) -> set[str]:
+    return {
+        name
+        for name in loaded
+        if any(name == prefix or name.startswith(f"{prefix}.") for prefix in FORBIDDEN_AT_RUNTIME)
+    }
+
+
+def test_runtime_bans_match_dotted_children_without_confusing_near_prefixes() -> None:
+    assert _forbidden_runtime_modules(
+        {
+            "win32cred",
+            "win32crypt.child",
+            "cryptography.hazmat.primitives.ciphers",
+            "cryptography.hazmat.primitives.ciphers.aead",
+        }
+    ) == {
+        "win32cred",
+        "win32crypt.child",
+        "cryptography.hazmat.primitives.ciphers",
+        "cryptography.hazmat.primitives.ciphers.aead",
+    }
+    assert (
+        _forbidden_runtime_modules(
+            {
+                "cryptography.hazmat.primitives.ciphers_near",
+                "win32credential",
+                "trader_domain",
+            }
+        )
+        == set()
+    )

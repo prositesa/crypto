@@ -826,3 +826,89 @@ def test_engine_fill_with_missing_own_order_time_stays_provisional_after_stronge
     assert E.FOLLOW_ENGINE_ORDER in kinds(effects)
     confirmed, _ = machine.apply_algo_evidence(provisional, engine(provisional))
     assert confirmed.state is S.FILLED
+
+
+def test_engine_untimed_query_cannot_erase_known_time_and_adopt_older_cancel() -> None:
+    own = record(S.TRIGGERED)
+    current = own
+    effects: tuple[machine.AlgoEffect, ...] = ()
+    for offset, (status, update_ms) in enumerate(
+        (
+            (OrderStatus.PARTIALLY_FILLED, 2000),
+            (OrderStatus.PARTIALLY_FILLED, None),
+            (OrderStatus.CANCELED, 1000),
+        )
+    ):
+        evidence = engine(current, status, quantity=D(1))
+        assert evidence.result is not None
+        assert evidence.result.snapshot is not None
+        native = vm.VenueOrder.model_validate(
+            {**evidence.result.snapshot.model_dump(), "update_time_ms": update_ms}, strict=True
+        )
+        current, effects = machine.apply_algo_evidence(
+            current,
+            replace(
+                evidence,
+                observed_mono_ns=NOW + offset,
+                result=vm.VenueResult(classify_read_outcome(http_status=200), native),
+            ),
+        )
+    assert current.state is S.TRIGGERED
+    assert current.engine_last_exchange_ms == 2000
+    assert current.engine_last_source is R.QUERY
+    assert current.engine_cumulative_quantity == D(1)
+    assert machine.AlgoEffect(E.FOLLOW_ENGINE_ORDER, order_id=CHILD_ID) in effects
+
+
+def test_stale_flat_read_cannot_replace_newer_known_open_position_after_expiry() -> None:
+    own = record(S.ACKED)
+    expired, _ = machine.apply_algo_evidence(
+        own, observation(own, AlgoStatus.EXPIRED, source=R.STREAM, observed=NOW)
+    )
+    open_at = 20 * machine.NS_PER_SECOND
+    opened, effects = machine.apply_algo_evidence(
+        expired,
+        machine.AlgoPositionEvidence(position_read(own, TWO, observed=open_at), open_at),
+    )
+    assert opened.position is not None
+    assert opened.position.signed_quantity == TWO
+    assert opened.position_observed_mono_ns == open_at
+    assert kinds(effects) == (E.PROTECTION_MISSING, E.EMERGENCY_REDUCE_ONLY_MARKET)
+    stale_flat = position_read(own, ZERO, observed=11 * machine.NS_PER_SECOND)
+    with pytest.raises(ValueError, match=r"^E2_STALE_ALGO_READ$"):
+        machine.apply_algo_evidence(
+            opened, machine.AlgoPositionEvidence(stale_flat, 21 * machine.NS_PER_SECOND)
+        )
+
+
+def test_resolved_cancel_wait_cannot_mask_open_expiry_safety_deadline() -> None:
+    deadline = NOW + machine.NS_PER_SECOND // 5
+    own = record(S.ACKED, protection_deadline_mono_ns=deadline)
+    pending, _ = machine.apply_algo_evidence(
+        own, machine.LocalEvidence(machine.LocalAction.CANCEL_SENT, NOW)
+    )
+    waiting, effects = machine.apply_algo_evidence(pending, failure(pending, -4117, observed=NOW))
+    read_due = NOW + machine.NS_PER_SECOND // 2
+    assert waiting.cancel_read_due_mono_ns == read_due
+    assert effects == (machine.AlgoEffect(E.VERIFY_ALGO, due_mono_ns=read_due),)
+    expired_at = NOW + machine.NS_PER_SECOND // 100
+    expired, effects = machine.apply_algo_evidence(
+        waiting,
+        observation(
+            waiting,
+            AlgoStatus.EXPIRED,
+            source=R.STREAM,
+            observed=expired_at,
+            position=position_read(waiting, TWO, observed=expired_at),
+        ),
+    )
+    assert expired.state is S.EXPIRED
+    assert expired.pending_op is machine.PendingOp.NONE
+    assert kinds(effects) == (E.PROTECTION_MISSING, E.REPLACE_PROTECTION)
+    assert deadline + 1 < read_due
+    after_deadline, effects = machine.apply_algo_evidence(
+        expired, machine.TimerEvidence(deadline + 1)
+    )
+    assert after_deadline.state is S.EXPIRED
+    assert after_deadline.protection_deadline_mono_ns == deadline
+    assert kinds(effects) == (E.PROTECTION_MISSING, E.EMERGENCY_REDUCE_ONLY_MARKET)

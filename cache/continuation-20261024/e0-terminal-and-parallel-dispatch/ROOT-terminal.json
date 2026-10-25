@@ -1,0 +1,26 @@
+{
+  "status": "ACTUAL_E0_RED_TWO_ARCHITECTURE_BASELINE_FAILURES",
+  "source": "1f90decf7335fa2b7b3739bedc8eceb65d97092b",
+  "pins": 1300,
+  "raw_sha256": "146ee286a333ad2717183611daf9eaf51a02028c9f44345d7424541c81f0babc",
+  "counts": {
+    "pytest-A": {
+      "failed": 2,
+      "passed": 35262
+    },
+    "pytest-B": {
+      "failed": 2,
+      "passed": 35262
+    }
+  },
+  "zero_errors_skips": true,
+  "unique_failures": [
+    "tests/architecture/test_exec_static.py::test_inherited_read_signers_are_explicit_frozen_migration_debt",
+    "tests/architecture/test_exec_static.py::test_the_real_core_has_no_new_signer_or_secret_header_builder"
+  ],
+  "cause": "EXC8 still pins old COREkeypairs AST and lacks accepted Linuxfileformat AEAD; reconcile exact A3 COREvault allowset, preserve signing fences",
+  "native52643": "CONSUMED",
+  "conditional55029": "CONSUMED stopped correctly, no correctedwholegate launched",
+  "originalR12": "not currentfailureIDs; no causefixclaim or retry",
+  "next": "new2file signingbaseline correction then affected checks and ONE actual correctedsourcegate"
+}

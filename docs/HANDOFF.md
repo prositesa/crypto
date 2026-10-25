@@ -213,6 +213,17 @@ commit. History stays in git; this file says only what is true now.
   acceptance. GitHubDIRTYwasDOCmergeconflict, notnativefailure. PR19stillDRAFTbecauseits
   branchcarriesunmergedPR13foundation/corpusS09debt; finalcoherentgategreenness required.
   Newhead/readback storedsf1-accepted-e0-main-dependency/; no promiseofwholeSF1/P6closure.
+- **Authenticatedattestd faultclient SOURCECLAIMED / V2only:** handoff_audit ownsNEW
+  supervisor/attest_client.py +runner.py +domain/brain_cli.py +NEWtest_attest_client.py
+  inSAMEPR13/sourcebase99c3. CacheV2readya474c9a3/frozen4; b96moduleWeakSetmanualfinding
+  fixedbyclientinstance-ownedregistry/inlinemint, oldcheckerwas[]both(notfakeRED/GREEN).
+  ROOTonlyscope_brain.py exact2NETrows+test_prep_grok matchingfixture; noPROC/CRED/package/
+  restrictedrowchange. ExplicitCallContext+actualpre/postUID1120+EOF/fullrequest/account;
+  no rawcodec/fakeUID authority/versions/times/BrainCallResult/RunnerStop. RealUID1120/1134
+  fullpipe->server->client->runner proof+wrongpeer beforetext stillrequiredROOTsupplement.
+  Claimp6-authenticated-fault-client/source-claim/commit+remote-release beforetrackedapply;
+  actualcontextmypy4afternewmoduleexists, no package-mirror/ignore. Ordinary53planned(notPASS).
+  B7DISABLED/humanack/servicecomposition/actualfactory/S09/portal/fullP6stillOPEN.
 - **Workflow / NEXT:** userdirectscontinuethroughallremainingstages, documentingeachmeaningful
   result inthisoneHANDOFF/currentrow/sharedmemory. Routineclaimedfixesadvancewithoutmicroreview;
   oneintegratedbatch+requiredauthoritativegates beforeeachverifiedmerge. PR14actuallyMERGED32df6; continue
@@ -229,6 +240,7 @@ commit. History stays in git; this file says only what is true now.
 
 | Task | Machine | State |
 |---|---|---|
+| Phase6 authenticated attestd fault client and normalization | win-naji; Codex01a16a93 handoff_audit/ROOTcoord; SAMEPR13 | CLAIMEDsealedV2a474cache4source +ROOT2metadataexactNETfixture. RealpeerUID1120pre/post/EOF/context+oneuseregistry/no forgedresult; sourceapply+actualmypy4 thenordinary53 andgenuineUID1120/1134ROOTproof. S09/B7/runtime/portalOPEN; no oldnative replay. |
 | P5 E2 normal-order evidence machine O1-O19 and OP1 | win-naji; Codex01a16a93 provider_final_review/ROOTcoord; codex/p5-e2-order-state | CLAIMEDNEWexec_machine/test_order_table+APPENDONLYomspropertyOP1/base49f; proposalb239. Puretablefacts/effects only/structuredabsence/noI/O orboolverification; oldOP4prefix1d2116+E1DTOs unchanged. Independenttreeoriginalcacheowner, startaftersync-release. FullE2gate/acceptanceOPEN. |
 | P5 E1 required ContractFamily seam repair | win-naji; Codex01a16a93 kr4_review/ROOTcoord; SAMEPR15 | CLOSEDsource49f/runtimefb9064 all3nativefamily;actual59PASS8a7f/all1324ZIP6f0b/SAMEreviewab479CLOSED0c418. Old8causalsqualified184cb+freshtrust8. Correctedfullgate80149RUNNINGONCE, formalE1/PR15mergependingterminal. |
 | Phase6 bound negative CallFault transport | win-naji; Codex01a16a93 handoff_audit/ROOTcoord; SAMEPR13 | BOUNDEDactual73passes packetbe3b/rawcb3d includesfault+boundary/scope; identityfilecollection1ERRORseparate. Sourcee2b89/metadatafaeeCLOSED0; nofaultreplay. Productionfactory/UID1120client/S09 remainOPEN. |

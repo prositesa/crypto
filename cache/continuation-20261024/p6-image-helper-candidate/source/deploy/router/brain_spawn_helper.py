@@ -59,9 +59,7 @@ _NANOSECONDS: Final = 1_000_000_000
 _MILLISECONDS: Final = 1_000_000
 _PR_GET_PDEATHSIG: Final = 2
 _PR_GET_NO_NEW_PRIVS: Final = 39
-_SEALS: Final = (
-    fcntl.F_SEAL_SEAL | fcntl.F_SEAL_SHRINK | fcntl.F_SEAL_GROW | fcntl.F_SEAL_WRITE
-)
+_SEALS: Final = fcntl.F_SEAL_SEAL | fcntl.F_SEAL_SHRINK | fcntl.F_SEAL_GROW | fcntl.F_SEAL_WRITE
 _UIDS: Final = {
     "claude_cli": 1101,
     "agy_cli": 1102,
@@ -190,11 +188,7 @@ def _root_parents(path: Path) -> None:
         raise HelperError("absolute normalized path required")
     for parent in reversed(path.parents):
         details = parent.lstat()
-        if (
-            not stat.S_ISDIR(details.st_mode)
-            or details.st_uid != 0
-            or details.st_mode & 0o022
-        ):
+        if not stat.S_ISDIR(details.st_mode) or details.st_uid != 0 or details.st_mode & 0o022:
             raise HelperError("unprotected IMAGE ancestor")
 
 
@@ -249,15 +243,15 @@ def _receive_request(connection: socket.socket, clock: ClockPort, deadline: int)
     return _receive_bytes(connection, length, clock, deadline)
 
 
-def _receive_bytes(
-    connection: socket.socket, count: int, clock: ClockPort, deadline: int
-) -> bytes:
+def _receive_bytes(connection: socket.socket, count: int, clock: ClockPort, deadline: int) -> bytes:
     result = bytearray()
     while len(result) < count:
         remaining = deadline - _now(clock)
         if remaining <= 0 or not select.select([connection], [], [], _seconds(remaining))[0]:
             raise HelperError("request deadline")
-        data, ancillary, flags, _ = connection.recvmsg(count - len(result), socket.CMSG_SPACE(_REQUEST_RIGHTS_BYTES))
+        data, ancillary, flags, _ = connection.recvmsg(
+            count - len(result), socket.CMSG_SPACE(_REQUEST_RIGHTS_BYTES)
+        )
         descriptors = _extract_rights(ancillary)
         _close(descriptors)
         if ancillary or flags & (socket.MSG_CTRUNC | socket.MSG_TRUNC) or not data:
@@ -381,7 +375,9 @@ def _invocation(invocation: Invocation, launch: Launch, paths: RunPaths) -> None
         ):
             raise HelperError("invalid trusted environment")
         environment[name] = value
-    if environment.get("HOME") != str(launch.home) or environment.get("TMPDIR") != str(paths.temporary):
+    if environment.get("HOME") != str(launch.home) or environment.get("TMPDIR") != str(
+        paths.temporary
+    ):
         raise HelperError("trusted environment path mismatch")
     for name, data in (
         ("system.txt", invocation.system),
@@ -439,12 +435,32 @@ def _child_wrapper(launch: Launch, descriptors: tuple[int, ...], bridge: Path) -
         os.set_inheritable(notice, inheritable=True)
         uid = str(launch.cli_uid)
         argv = (
-            str(_TOOLS[0]), "--reuid", uid, "--regid", uid, "--clear-groups",
-            "--bounding-set=-all", "--inh-caps=-all", "--ambient-caps=-all",
-            "--no-new-privs", "--pdeathsig", "KILL", "--", str(_TOOLS[1]),
-            "--core=0", "--nofile=1024", "--nproc=512", "--fsize=67108864", "--",
-            str(Path(sys.executable).resolve()), "-I", "-S", str(bridge),
-            "--image-child", str(context), str(notice),
+            str(_TOOLS[0]),
+            "--reuid",
+            uid,
+            "--regid",
+            uid,
+            "--clear-groups",
+            "--bounding-set=-all",
+            "--inh-caps=-all",
+            "--ambient-caps=-all",
+            "--no-new-privs",
+            "--pdeathsig",
+            "KILL",
+            "--",
+            str(_TOOLS[1]),
+            "--core=0",
+            "--nofile=1024",
+            "--nproc=512",
+            "--fsize=67108864",
+            "--",
+            str(Path(sys.executable).resolve()),
+            "-I",
+            "-S",
+            str(bridge),
+            "--image-child",
+            str(context),
+            str(notice),
         )
         # Only fixed root-owned wrappers; the trusted invocation is sealed separately.
         os.execve(_TOOLS[0], argv, {"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"})  # noqa: S606
@@ -474,7 +490,9 @@ def _spawn(launch: Launch, paths: RunPaths, invocation: Invocation, deadline: in
         descriptors.extend((notice_read, notice_write))
         pid = os.fork()
         if pid == 0:
-            _child_wrapper(launch, (stdin_read, stdout_write, stderr_write, context, notice_write), bridge)
+            _child_wrapper(
+                launch, (stdin_read, stdout_write, stderr_write, context, notice_write), bridge
+            )
             os._exit(127)
         _own_group(pid)
         _close((stdin_read, stdout_write, stderr_write, context, notice_write))
@@ -497,8 +515,13 @@ def _own_group(pid: int) -> None:
 
 def _prctl(option: int) -> int:
     library = ctypes.CDLL(None, use_errno=True)
-    result = library.prctl(ctypes.c_int(option), ctypes.c_ulong(0), ctypes.c_ulong(0),
-                           ctypes.c_ulong(0), ctypes.c_ulong(0))
+    result = library.prctl(
+        ctypes.c_int(option),
+        ctypes.c_ulong(0),
+        ctypes.c_ulong(0),
+        ctypes.c_ulong(0),
+        ctypes.c_ulong(0),
+    )
     if result < 0:
         raise HelperError("native process restriction unavailable")
     return int(result)
@@ -514,11 +537,18 @@ def _death_signal() -> int:
 
 def _validate_dropped(parent: int, uid: int) -> None:
     if (
-        type(parent) is not int or type(uid) is not int or parent <= 1
-        or uid not in _UIDS.values() or os.getppid() != parent
-        or os.getuid() != uid or os.geteuid() != uid or os.getgid() != uid
-        or os.getegid() != uid or os.getgroups()
-        or _death_signal() != signal.SIGKILL or _prctl(_PR_GET_NO_NEW_PRIVS) != 1
+        type(parent) is not int
+        or type(uid) is not int
+        or parent <= 1
+        or uid not in _UIDS.values()
+        or os.getppid() != parent
+        or os.getuid() != uid
+        or os.geteuid() != uid
+        or os.getgid() != uid
+        or os.getegid() != uid
+        or os.getgroups()
+        or _death_signal() != signal.SIGKILL
+        or _prctl(_PR_GET_NO_NEW_PRIVS) != 1
     ):
         raise HelperError("post-drop process identity mismatch")
     status = Path("/proc/self/status").read_text(encoding="ascii")
@@ -537,8 +567,10 @@ def _bridge_main(context: int, notice: int) -> None:
         os.set_inheritable(notice, inheritable=False)
         details = os.fstat(context)
         if (
-            details.st_uid != 0 or stat.S_IMODE(details.st_mode) != _OWNER_MODE
-            or not stat.S_ISREG(details.st_mode) or details.st_size > _MAX_CONTEXT
+            details.st_uid != 0
+            or stat.S_IMODE(details.st_mode) != _OWNER_MODE
+            or not stat.S_ISREG(details.st_mode)
+            or details.st_size > _MAX_CONTEXT
             or fcntl.fcntl(context, fcntl.F_GET_SEALS) & _SEALS != _SEALS
         ):
             raise HelperError("private execution context refused")

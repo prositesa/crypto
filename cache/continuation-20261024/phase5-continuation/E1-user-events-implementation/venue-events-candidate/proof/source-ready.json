@@ -1,0 +1,164 @@
+{
+  "status": "FROZEN_VENUE_EVENTS_TWO_FILES_STATIC_GREEN_READY_ROOT_ROUTINE_APPLY_NATIVE2_PENDING_FINAL_BATCH_REVIEW_OPEN",
+  "owner": "ROOT/mv14c_review, SAME PR15",
+  "source_root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-user-events-implementation\\venue-events-candidate\\source",
+  "before_root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-user-events-implementation\\venue-events-candidate\\before",
+  "actual_PR15_head_at_start": "f2a5b47366a1e11614567c6660148f4da0312109",
+  "files": [
+    {
+      "path": "src/trader_domain/venue_ports.py",
+      "before": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-user-events-implementation\\venue-events-candidate\\before\\src\\trader_domain\\venue_ports.py",
+        "sha256": "7827b846ace4ea76a24eed94916495de7143af90ccddc28e9ee1819caa1e8e30",
+        "bytes": 5737
+      },
+      "candidate": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-user-events-implementation\\venue-events-candidate\\source\\src\\trader_domain\\venue_ports.py",
+        "sha256": "dfa4bcaee343214cdb55a7d5187ef6ec046aea078972cd26079c634372aa9466",
+        "bytes": 6077
+      },
+      "actual_WT_preimage_still_exact": true
+    },
+    {
+      "path": "tests/unit/execution/test_venue_ports.py",
+      "before": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-user-events-implementation\\venue-events-candidate\\before\\tests\\unit\\execution\\test_venue_ports.py",
+        "sha256": "b2c5c985b450ae0ec167e4b32a2533c171798b74870dcbc0af002477daf20833",
+        "bytes": 6732
+      },
+      "candidate": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-user-events-implementation\\venue-events-candidate\\source\\tests\\unit\\execution\\test_venue_ports.py",
+        "sha256": "d8ba78df9a1331af08f0132a3c923f8938a301e5c37856c712b8a98c64dfeecc",
+        "bytes": 8042
+      },
+      "actual_WT_preimage_still_exact": true
+    }
+  ],
+  "authority": {
+    "release": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\userevent-scope-results-venue-claim\\venue-source-release.json",
+      "sha256": "7781b451265b835ee00c6b23ef4f1aeef17da100a8bb43080b8f229bc5db6d51",
+      "bytes": 421
+    },
+    "original_proposal": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-user-events-implementation\\scope-and-events-proposal\\venue-events-port-proposal.json",
+      "sha256": "97534bb05bda5f552a863029abce21064a950d692895ca86ea4f9cde41060db1",
+      "bytes": 4783
+    },
+    "ROOT_independent_original_proposal_peer": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\userevent-scope-results-venue-claim\\root-venue-proposal-peer.json",
+      "sha256": "5657bd7db40ba08df5c6ae459939e9484d55ae2c8ad01a21b005dad62166bf78",
+      "bytes": 1702
+    },
+    "original_patch": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-user-events-implementation\\venue-events-candidate\\original-proposal.patch",
+      "sha256": "014625882dc43bbb579cff7b5f037f6ed7ce39edc7d40808ab80c9138f655152",
+      "bytes": 4273
+    },
+    "normalized_transport": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-user-events-implementation\\venue-events-candidate\\normalized-transport.patch",
+      "sha256": "b34dc96a4f954c6f120b936d6c4ebf97e6dd976f49d8a7a19e8dea54220e9a8b",
+      "bytes": 4168
+    }
+  },
+  "transport": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-user-events-implementation\\venue-events-candidate\\proof\\patch-transport.json",
+    "sha256": "c1a8ec492903526bbf096e9d084fb5c20edc9cc00581f894f558203019708569",
+    "bytes": 1033
+  },
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-user-events-implementation\\venue-events-candidate\\implementation.patch",
+    "sha256": "1e5ffa0e817a7891bf94a8ac9c8dd1b94912b1b34abb1218bd1c65f93190b1ba",
+    "bytes": 4186
+  },
+  "routine_format_type_delta": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-user-events-implementation\\venue-events-candidate\\proof\\format-and-type-delta.patch",
+    "sha256": "c6feedd79788e1ff71826e42d587f020734261f21694a08d12258fc6d42950d4",
+    "bytes": 833
+  },
+  "AST_preservation": {
+    "producer_bytes_exact_reviewed_dfa4": true,
+    "original_materialization_exact_dfa4_7ab": true,
+    "test_AST_exact_reviewed_proposal_after_one_identity_lookup_reversal": true,
+    "new_identity_lookup": "vars(ports)[UserEvent] compared to original native union; preserves actual consumer binding without exporting UserEvent or adding casts/ignores",
+    "old7_real_test_ASTs_exact": [
+      "test_read_and_write_protocols_have_the_exact_planned_verbs",
+      "test_every_read_requires_an_explicit_caller_deadline",
+      "test_writes_take_the_dispatch_token_first_and_a_typed_request_next",
+      "test_ports_keep_native_brackets_and_typed_income_instead_of_generic_maps",
+      "test_dispatch_token_is_an_immutable_detached_native_key_without_durability_claims",
+      "test_only_the_real_dispatcher_home_may_construct_a_dispatch_token",
+      "test_new_l0_files_import_no_adapter_core_safebox_or_side_effect_library"
+    ],
+    "old_Read18_Write7_DispatchToken_deadline_capability_contracts_exact": true,
+    "old_absence_control_replaced_only": "test_future_e3_events_are_an_explicit_dependency_instead_of_an_empty_or_any_port"
+  },
+  "static": {
+    "Ruff_format": "Both targets firstPASS; after tiny test repair only changed test checked again, bothPASS. Production bytes unchanged and its completed checks retained.",
+    "initial_checks": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-user-events-implementation\\venue-events-candidate\\proof\\static.json",
+      "sha256": "28d5318d3c318be1347fa49b4d15b0ef97302726e46564e2b30ea38b11dda9d1",
+      "bytes": 1679
+    },
+    "changed_test_checks": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-user-events-implementation\\venue-events-candidate\\proof\\static-r2.json",
+      "sha256": "c27e7a0a86693107d459760b9e14494ae504a641c0c04f44194401f92ae3138d",
+      "bytes": 748
+    },
+    "mypy_r1_RED": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-user-events-implementation\\venue-events-candidate\\proof\\mypy-result.json",
+      "sha256": "566f5f49471a6d2891c89b6a20b57288c67e68f436b024f8e860dfb32d643cd2",
+      "bytes": 677
+    },
+    "mypy_r1_raw": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-user-events-implementation\\venue-events-candidate\\proof\\mypy.log",
+      "sha256": "59764bcdcecf5f55a8005ac0b8b037dbb7d925bb57e497c903f8d27d1d8cbb5d",
+      "bytes": 204
+    },
+    "mypy_final": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-user-events-implementation\\venue-events-candidate\\proof\\mypy-r2-result.json",
+      "sha256": "caf2c99beb4c405af5218a8b825dabe1208b2257449ece9054f50543f897a53f",
+      "bytes": 508
+    },
+    "mypy_final_request": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-user-events-implementation\\venue-events-candidate\\proof\\mypy-r2-request.json",
+      "sha256": "0e93d5568c8e09e944e42f39fe7faf7872f49ebbdeac0bc305ed55d4059f476a",
+      "bytes": 38099
+    },
+    "mypy_final_raw": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-user-events-implementation\\venue-events-candidate\\proof\\mypy-r2.log",
+      "sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+      "bytes": 44
+    },
+    "final_exit": 0,
+    "coherent_actual_source_context_pins": 326,
+    "source_context_unchanged": true,
+    "no_synthetic_package_mirror": true
+  },
+  "native_plan": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-user-events-implementation\\venue-events-candidate\\proof\\native-selection.json",
+    "sha256": "92a75f317062a5e0c8dc5cfcee659de5ecffc75ecfcbb2bcaa3c9bb833d0e6dc",
+    "bytes": 910
+  },
+  "prior_components": {
+    "UserEvent133": "Actual133PASS3a082637 on exact c46 schema retained, no repeat.",
+    "scope_metadata": "Actual56PASS plus separately corrected exact guard scope1 retained; no repeat here.",
+    "full_E1": "OPEN; iterator Protocol is no runtime private stream, backend, normalization, reconciliation or dispatch capability."
+  },
+  "review_workflow": {
+    "proposal_authorship": "MV original97534 proposal; self-check7bd8493b is not independent.",
+    "independent_authority": "ROOT5657bd7d separately closed original proposal.",
+    "routine_delta": "Formatting ASTexact + test implicit-export access fixed with native module namespace identity; original RED and bytes retained.",
+    "per_slice_blocking_review": false,
+    "authority": "User readme-answers893-907 cancels per-slice blocking peer wait; ROOT may routine-apply after these statics. ONE final integrated PR review before merge remains mandatory; carry this delta as review debt, no new approval question."
+  },
+  "actions": {
+    "tracked_source_edits": 0,
+    "native_tests": 0,
+    "product_imports": 0,
+    "Git": 0,
+    "docs_memory": 0,
+    "cache_source_and_authorized_statics_only": true
+  },
+  "exact_NEXT": "ROOT routine applies exact2 under released claim, records current Now/row/summary in checkpoint, syncs/freezes and runs only native2. Final integrated PR batch review/gate acceptance remains OPEN; no old cohort replay."
+}

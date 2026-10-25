@@ -1,3 +1,5 @@
+# Existing deploy tests use namespace imports without a test package initializer.
+# ruff: noqa: INP001
 """IMAGE kernel controls; ordinary pytest is the official UID1000 run.
 
 Supplemental ROOT mode is an explicit command, not a skipped pytest cohort:
@@ -11,9 +13,7 @@ from __future__ import annotations
 
 import array
 import ctypes
-import fcntl
 import hashlib
-import importlib.util
 import json
 import os
 import select
@@ -29,13 +29,12 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
-
 from deploy.router import brain_spawn_helper as helper
+
 from trader_domain.clock import SystemClock
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
-    from types import ModuleType
 
 
 @pytest.fixture
@@ -49,7 +48,8 @@ def real_pipes() -> Iterator[tuple[int, ...]]:
 
 def _fd_set() -> set[int]:
     result: set[int] = set()
-    for name in os.listdir("/proc/self/fd"):
+    for entry in Path("/proc/self/fd").iterdir():
+        name = entry.name
         try:
             os.fstat(int(name))
         except OSError:
@@ -60,12 +60,11 @@ def _fd_set() -> set[int]:
 
 def test_official_nonroot_entry_refuses_before_policy_or_input() -> None:
     assert os.geteuid() == 1000, "ordinary IMAGE pytest must use the official UID1000"
-    with _socket_pair() as pair:
-        with pytest.raises(helper.HelperError, match="IMAGE root required"):
-            helper.serve_connection(pair[0])
+    with _SocketPair() as pair, pytest.raises(helper.HelperError, match="IMAGE root required"):
+        helper.serve_connection(pair[0])
 
 
-class _socket_pair:
+class _SocketPair:
     def __init__(self) -> None:
         self.sockets = socket.socketpair()
 
@@ -79,7 +78,7 @@ class _socket_pair:
 
 def test_actual_three_pipe_handoff_is_directional_and_cloexec(real_pipes: tuple[int, ...]) -> None:
     stdin_read, stdin_write, stdout_read, stdout_write, stderr_read, stderr_write = real_pipes
-    with _socket_pair() as (sender, receiver):
+    with _SocketPair() as (sender, receiver):
         helper._send_stdio(sender, (stdin_write, stdout_read, stderr_read))
         received = helper.receive_stdio(receiver)
         try:
@@ -95,7 +94,9 @@ def test_actual_three_pipe_handoff_is_directional_and_cloexec(real_pipes: tuple[
             helper._close(received)
 
 
-@pytest.mark.parametrize("fault", ["count2", "count4", "truncated", "wrong_direction", "same_pipe", "file", "payload"])
+@pytest.mark.parametrize(
+    "fault", ["count2", "count4", "truncated", "wrong_direction", "same_pipe", "file", "payload"]
+)
 def test_received_unexpected_fds_are_all_closed(
     real_pipes: tuple[int, ...], tmp_path: Path, fault: str
 ) -> None:
@@ -112,7 +113,7 @@ def test_received_unexpected_fds_are_all_closed(
         "payload": originals,
     }
     try:
-        with _socket_pair() as (sender, receiver):
+        with _SocketPair() as (sender, receiver):
             sender.sendmsg(
                 [b"X" if fault == "payload" else b"R"],
                 [(socket.SOL_SOCKET, socket.SCM_RIGHTS, array.array("i", cases[fault]))],
@@ -126,7 +127,7 @@ def test_received_unexpected_fds_are_all_closed(
 
 
 def test_missing_rights_refused_without_fd_change() -> None:
-    with _socket_pair() as (sender, receiver):
+    with _SocketPair() as (sender, receiver):
         sender.sendall(b"R")
         before = _fd_set()
         with pytest.raises(helper.HelperError, match="descriptor message"):
@@ -134,14 +135,16 @@ def test_missing_rights_refused_without_fd_change() -> None:
         assert _fd_set() == before
 
 
-@pytest.mark.parametrize("pin,timeout", [(None, 100), ("a" * 64, None)])
+@pytest.mark.parametrize(("pin", "timeout"), [(None, 100), ("a" * 64, None)])
 def test_unknown_trusted_prerequisites_remain_held(pin: str | None, timeout: int | None) -> None:
     launch = helper.Launch("claude_cli", 1101, Path("/absent"), Path("/absent"), pin, timeout)
     with pytest.raises(helper.HeldError, match="release pin and timeout required"):
         helper._launch(launch)
 
 
-@pytest.mark.parametrize("pin,timeout", [("UNKNOWN", 100), ("G" * 64, 100), ("a" * 64, 300001), ("a" * 64, True)])
+@pytest.mark.parametrize(
+    ("pin", "timeout"), [("UNKNOWN", 100), ("G" * 64, 100), ("a" * 64, 300001), ("a" * 64, True)]
+)
 def test_bad_trusted_prerequisites_are_not_coerced(pin: str, timeout: int) -> None:
     launch = helper.Launch("claude_cli", 1101, Path("/absent"), Path("/absent"), pin, timeout)
     with pytest.raises(helper.HelperError, match="invalid trusted launch prerequisite"):
@@ -150,7 +153,7 @@ def test_bad_trusted_prerequisites_are_not_coerced(pin: str, timeout: int) -> No
 
 def test_private_bridge_cannot_accept_an_unsealed_caller_context(tmp_path: Path) -> None:
     context = os.open(tmp_path / "fake-context", os.O_RDWR | os.O_CREAT | os.O_EXCL, 0o600)
-    os.write(context, b'{}')
+    os.write(context, b"{}")
     before = os.fstat(context)
     assert before.st_uid == 1000
     assert not stat.S_ISFIFO(before.st_mode)
@@ -174,13 +177,11 @@ _FIXTURE_TIMEOUT = 30
 _ROOT_UID = 0
 _CLIENT_UID = 1120
 _CLI_UID = 1101
-_PR_SET_CHILD_SUBREAPER = 36
 
 
 @dataclass(frozen=True)
 class _Fixture:
     root: Path
-    kernel: ModuleType
     binary: Path
     home: Path
     runs: Path
@@ -192,29 +193,47 @@ class _SyntheticPolicy:
     fixture: _Fixture
     mode: str
     timeout_ms: int = 10000
-    mutate_tree: bool = False
+    change_after_render: bool = False
+    unknown_pin: bool = False
 
     def resolve(self, request: bytes) -> helper.Launch:
         if request != b"synthetic fixture only":
             raise helper.HelperError("synthetic fixture request refused")
-        kernel = self.fixture.kernel
-        return kernel.Launch(
-            "claude_cli", _CLI_UID, self.fixture.binary, self.fixture.home,
-            hashlib.sha256(self.fixture.binary.read_bytes()).hexdigest(), self.timeout_ms,
+        return helper.Launch(
+            "claude_cli",
+            _CLI_UID,
+            self.fixture.binary,
+            self.fixture.home,
+            None
+            if self.unknown_pin
+            else hashlib.sha256(self.fixture.binary.read_bytes()).hexdigest(),
+            self.timeout_ms,
         )
 
     def verify_tree(self, launch: helper.Launch) -> None:
         # Single synthetic file only, not the absent production SF1 tree loader.
         actual = hashlib.sha256(self.fixture.binary.read_bytes()).hexdigest()
-        if self.mutate_tree or actual != launch.tree_sha256:
+        if actual != launch.tree_sha256:
             raise helper.HeldError("synthetic release changed")
 
     def render(self, launch: helper.Launch, paths: helper.RunPaths) -> helper.Invocation:
-        return self.fixture.kernel.Invocation(
-            (self.mode, str(paths.inputs), str(self.fixture.root / "target-entered")),
-            (("HOME", str(launch.home)), ("TMPDIR", str(paths.temporary)),
-             ("PATH", "/usr/bin:/bin"), ("LANG", "C.UTF-8"), ("PYTHONUTF8", "1")),
-            b"synthetic charter", b"synthetic prompt", b'{"type":"object"}',
+        if self.change_after_render:
+            self.fixture.binary.write_bytes(
+                self.fixture.binary.read_bytes() + b"\n# fixture change\n"
+            )
+        return helper.Invocation(
+            (self.mode, str(paths.inputs), str(paths.cwd / "target-entered")),
+            (
+                ("HOME", str(launch.home)),
+                ("TMPDIR", str(paths.temporary)),
+                ("PATH", "/usr/bin:/bin"),
+                ("LANG", "C.UTF-8"),
+                ("LC_ALL", "C.UTF-8"),
+                ("PYTHONUTF8", "1"),
+            ),
+            b"synthetic charter",
+            b"synthetic prompt",
+            b'{"type":"object"}',
         )
 
 
@@ -233,16 +252,9 @@ def _root_fixture() -> _Fixture:
     root.chmod(0o755)
     for name in ("image", "bin", "home"):
         (root / name).mkdir(mode=0o755)
-    image = root / "image" / "brain_spawn_helper.py"
-    data = Path(helper.__file__).read_bytes()
-    image.write_bytes(data)
-    image.chmod(0o644)
-    assert hashlib.sha256(image.read_bytes()).digest() == hashlib.sha256(data).digest()
-    spec = importlib.util.spec_from_file_location("_image_native_kernel", image)
-    assert spec is not None and spec.loader is not None
-    kernel = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = kernel
-    spec.loader.exec_module(kernel)
+    # Actual module source must already be protected; no writable-source workaround.
+    helper._root_file(Path(helper.__file__).absolute())
+    helper._root_file(Path(sys.executable).resolve())
     home = root / "home" / "fixture"
     home.mkdir(mode=0o700)
     os.chown(home, _CLI_UID, _CLI_UID)
@@ -252,7 +264,7 @@ def _root_fixture() -> _Fixture:
     binary = root / "bin" / "synthetic-cli"
     binary.write_text(_fake_cli_text(), encoding="utf-8", newline="\n")
     binary.chmod(0o755)
-    return _Fixture(root, kernel, binary, home, runs, SystemClock())
+    return _Fixture(root, binary, home, runs, SystemClock())
 
 
 def _fake_cli_text() -> str:
@@ -268,8 +280,8 @@ def _fake_cli_text() -> str:
         " if mode=='rss': memory=bytearray(1537*1024*1024)\n"
         " while True: select.select([],[],[],1)\n"
         "owned=[]\n"
-        "for p in Path('/proc/self/fd').iterdir():\n"
-        " try: os.fstat(int(p.name)); owned.append(int(p.name))\n"
+        "for name in os.listdir('/proc/self/fd'):\n"
+        " try: os.fstat(int(name)); owned.append(int(name))\n"
         " except OSError: pass\n"
         "status=dict(x.split(':',1) for x in Path('/proc/self/status').read_text().splitlines() if ':' in x)\n"
         "result={'uid':os.getuid(),'gid':os.getgid(),'groups':os.getgroups(),'pgid':os.getpgrp(),\n"
@@ -306,27 +318,60 @@ def _client(path: Path, report: int, uid: int, mode: str) -> None:
         with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as connection:
             connection.settimeout(_FIXTURE_TIMEOUT)
             connection.connect(str(path))
-            request = b"synthetic fixture only"
+            request = (
+                b'{"uid":0,"argv":["overridden"]}'
+                if mode == "bad-request"
+                else b"synthetic fixture only"
+            )
             connection.sendall(struct.pack("!I", len(request)) + request)
             stdio = helper.receive_stdio(connection)
             try:
                 os.write(stdio[0], b"real pipe bytes")
                 os.close(stdio[0])
+                first = b""
                 if mode == "cancel":
+                    # The actual CLI installed SIGTERM ignore before emitting this line.
+                    if not select.select([stdio[1]], [], [], _FIXTURE_TIMEOUT)[0]:
+                        raise RuntimeError("ROOT_NATIVE_INFRA: CLI startup report missing")
+                    first = os.read(stdio[1], 1024)
+                    assert first.endswith(b"\n")
                     connection.sendall(b"C")
-                stdout = _read_all(stdio[1])
+                stdout = first + _read_all(stdio[1])
                 stderr = _read_all(stdio[2])
                 assert connection.recv(1) == b""
-                result = {"ok": True, "stdout": stdout.decode("ascii"), "stderr": stderr.decode("ascii")}
+                result = {
+                    "ok": True,
+                    "stdout": stdout.decode("ascii"),
+                    "stderr": stderr.decode("ascii"),
+                }
             finally:
                 helper._close(stdio[1:])
-    except BaseException as error:
+    except BaseException as error:  # noqa: BLE001 - isolated fixture process reports only type.
         result = {"ok": False, "error_type": type(error).__name__}
     os.write(report, json.dumps(result).encode("ascii"))
     os._exit(0)
 
 
-def _run_native(fixture: _Fixture, mode: str, *, uid: int = 1120, held: bool = False) -> tuple[helper.Exit | None, dict[str, object]]:
+@dataclass(frozen=True)
+class _Report:
+    ok: bool
+    stdout: str
+    stderr: str
+
+
+def _report(raw: bytes) -> _Report:
+    value: object = json.loads(raw)
+    assert isinstance(value, dict)
+    ok, stdout, stderr = value.get("ok"), value.get("stdout", ""), value.get("stderr", "")
+    assert type(ok) is bool
+    assert type(stdout) is str
+    assert type(stderr) is str
+    return _Report(ok, stdout, stderr)
+
+
+def _run_native(
+    fixture: _Fixture, mode: str, *, uid: int = 1120, held: bool = False
+) -> tuple[helper.Exit | None, _Report]:
     path = fixture.root / "ipc.sock"
     report_read, report_write = os.pipe2(os.O_CLOEXEC)
     result = None
@@ -344,38 +389,61 @@ def _run_native(fixture: _Fixture, mode: str, *, uid: int = 1120, held: bool = F
         try:
             connection, _ = listener.accept()
             with connection:
-                kwargs = {} if held else {
-                    "policy": _SyntheticPolicy(fixture, mode, 2000 if mode == "timeout" else 10000),
-                    "clock": fixture.clock, "run_root": fixture.runs, "request_timeout_ms": 5000,
-                }
                 if held or uid != _CLIENT_UID:
-                    with pytest.raises(fixture.kernel.HelperError):
-                        fixture.kernel.serve_connection(connection, **kwargs)
+                    with pytest.raises(helper.HelperError):
+                        helper.serve_connection(connection)
                 else:
-                    result = fixture.kernel.serve_connection(connection, **kwargs)
+                    policy = _SyntheticPolicy(
+                        fixture,
+                        mode,
+                        2000 if mode == "timeout" else 10000,
+                        change_after_render=mode == "changed-tree",
+                        unknown_pin=mode == "unknown",
+                    )
+                    if mode in {"changed-tree", "unknown", "bad-request"}:
+                        with pytest.raises(helper.HelperError):
+                            helper.serve_connection(
+                                connection,
+                                policy=policy,
+                                clock=fixture.clock,
+                                run_root=fixture.runs,
+                                request_timeout_ms=5000,
+                            )
+                    else:
+                        result = helper.serve_connection(
+                            connection,
+                            policy=policy,
+                            clock=fixture.clock,
+                            run_root=fixture.runs,
+                            request_timeout_ms=5000,
+                        )
         finally:
             path.unlink()
         raw = _read_all(report_read)
         os.close(report_read)
         _, status = os.waitpid(pid, 0)
         assert status == 0
-    report = json.loads(raw)
-    assert type(report) is dict
-    return result, report
+    return result, _report(raw)
 
 
 def _inspect_native(fixture: _Fixture) -> None:
     result, report = _run_native(fixture, "inspect")
-    assert result is not None and result.reason == "EXITED" and result.wait_status == 0
-    assert report["ok"] is True and report["stderr"] == ""
-    data = json.loads(str(report["stdout"]))
-    assert data["uid"] == _CLI_UID and data["gid"] == _CLI_UID and data["groups"] == []
+    assert result is not None
+    assert result.reason == "EXITED"
+    assert result.wait_status == 0
+    assert report.ok is True
+    assert report.stderr == ""
+    data = json.loads(report.stdout)
+    assert data["uid"] == _CLI_UID
+    assert data["gid"] == _CLI_UID
+    assert data["groups"] == []
     assert data["pid"] == data["pgid"]
-    assert data["nnp"] == "1" and all(int(value, 16) == 0 for value in data["caps"])
+    assert data["nnp"] == "1"
+    assert all(int(value, 16) == 0 for value in data["caps"])
     assert data["fds"] == [0, 1, 2], "CLI inherited an authority descriptor"
     assert data["stdin"] == "real pipe bytes"
     assert data["limits"] == [[0, 0], [1024, 1024], [512, 512], [67108864, 67108864]]
-    assert set(data["env"]) == {"HOME", "TMPDIR", "PATH", "LANG", "PYTHONUTF8", "LC_CTYPE"}
+    assert set(data["env"]) == {"HOME", "TMPDIR", "PATH", "LANG", "LC_ALL", "PYTHONUTF8"}
     assert data["env"]["HOME"] == str(fixture.home)
     assert Path(data["cwd"]).name == "cwd"
     assert set(data["files"]) == {"system.txt", "prompt.txt", "schema.json"}
@@ -386,6 +454,74 @@ def _inspect_native(fixture: _Fixture) -> None:
     assert list(fixture.runs.iterdir()) == []
 
 
+def _reap_bounded(pid: int, fixture: _Fixture) -> int:
+    deadline = fixture.clock.monotonic_ns() + 10 * helper.RSS_INTERVAL_NS
+    while fixture.clock.monotonic_ns() < deadline:
+        reaped, status = os.waitpid(pid, os.WNOHANG)
+        if reaped:
+            return status
+        select.select([], [], [], 0.05)
+    os.kill(pid, signal.SIGKILL)
+    os.waitpid(pid, 0)
+    raise RuntimeError("ROOT_NATIVE_INFRA: owned orphan did not terminate")
+
+
+def _parent_death_native(fixture: _Fixture, *, race: bool) -> None:
+    library = ctypes.CDLL(None, use_errno=True)
+    assert library.prctl(36, 1, 0, 0, 0) == 0  # Actual root fixture becomes a subreaper.
+    read_fd, write_fd = os.pipe2(os.O_CLOEXEC)
+    owner_pid = os.fork()
+    if owner_pid == 0:
+        os.close(read_fd)
+        policy = _SyntheticPolicy(fixture, "parent-death")
+        launch = policy.resolve(b"synthetic fixture only")
+        paths = helper._stage(fixture.runs, _CLI_UID)
+        invocation = policy.render(launch, paths)
+        helper._invocation(invocation, launch, paths)
+        original = helper._child_wrapper
+        if race:
+
+            def stop_before_setpriv(
+                launch: helper.Launch, descriptors: tuple[int, ...], bridge: Path
+            ) -> None:
+                # Scheduling barrier only: actual original setpriv/bridge runs after SIGCONT.
+                os.kill(os.getpid(), signal.SIGSTOP)
+                original(launch, descriptors, bridge)
+
+            helper._child_wrapper = stop_before_setpriv
+        child = helper._spawn(
+            launch, paths, invocation, fixture.clock.monotonic_ns() + 10 * helper.RSS_INTERVAL_NS
+        )
+        if race:
+            _, stopped = os.waitpid(child.pid, os.WUNTRACED)
+            assert os.WIFSTOPPED(stopped)
+        else:
+            assert _read_all(child.ready) == b"R"
+        os.write(write_fd, str(child.pid).encode("ascii"))
+        os.close(write_fd)
+        select.select([], [], [], _FIXTURE_TIMEOUT)
+        os._exit(99)
+    os.close(write_fd)
+    child_pid = int(_read_all(read_fd))
+    os.close(read_fd)
+    try:
+        os.kill(owner_pid, signal.SIGKILL)
+        _, owner_status = os.waitpid(owner_pid, 0)
+        assert os.waitstatus_to_exitcode(owner_status) == -signal.SIGKILL
+        if race:
+            os.kill(child_pid, signal.SIGCONT)
+        child_status = _reap_bounded(child_pid, fixture)
+        expected = 127 if race else -signal.SIGKILL
+        assert os.waitstatus_to_exitcode(child_status) == expected
+        if race:
+            assert not any(fixture.runs.glob("*/cwd/target-entered"))
+    finally:
+        # Only fixture-owned run directories, after both exact children are reaped.
+        for run in fixture.runs.iterdir():
+            shutil.rmtree(run)
+        assert library.prctl(36, 0, 0, 0, 0) == 0
+
+
 def _native_main() -> None:
     fixture = _root_fixture()
     findings: list[str] = []
@@ -394,22 +530,45 @@ def _native_main() -> None:
         findings.append("actual1120_peer_1101_child_caps_nnp_pgid_limits_fds_directories")
         for uid in (1000, 1101, 1131):
             _, report = _run_native(fixture, "inspect", uid=uid)
-            assert report["ok"] is False
+            assert report.ok is False
             findings.append(f"actual_peer_{uid}_refused")
         _, held_report = _run_native(fixture, "inspect", held=True)
-        assert held_report["ok"] is False
+        assert held_report.ok is False
         findings.append("actual1120_missing_root_policy_HELD")
+        for refused in ("unknown", "bad-request", "changed-tree"):
+            before = fixture.binary.read_bytes()
+            _, report = _run_native(fixture, refused)
+            assert report.ok is False
+            assert list(fixture.runs.iterdir()) == []
+            fixture.binary.write_bytes(before)
+            findings.append(f"actual1120_{refused}_refused")
         for mode, reason in (("timeout", "TIMEOUT"), ("cancel", "CANCELLED"), ("rss", "RSS_LIMIT")):
+            before_ns = fixture.clock.monotonic_ns()
             result, report = _run_native(fixture, mode)
-            assert result is not None and result.reason == reason
+            elapsed_ns = fixture.clock.monotonic_ns() - before_ns
+            assert elapsed_ns >= helper.TERM_GRACE_NS
+            assert result is not None
+            assert result.reason == reason
             assert os.waitstatus_to_exitcode(result.wait_status) == -signal.SIGKILL
-            assert report["ok"] is True
+            assert report.ok is True
             if mode == "rss":
                 assert result.peak_rss_bytes > helper.RSS_CAP_BYTES
             assert list(fixture.runs.iterdir()) == []
             findings.append(f"actual_group_{reason}_TERM5_then_KILL")
-        print(json.dumps({"status": "ROOT_KERNEL_FIXTURE_PASS", "controls": findings,
-                          "production_SF1_or_IMAGE_backend_accepted": False}, sort_keys=True))
+        _parent_death_native(fixture, race=False)
+        findings.append("actual_post_exec_parent_death_KILL")
+        _parent_death_native(fixture, race=True)
+        findings.append("actual_pre_setpriv_parent_death_race_no_target_exec")
+        print(
+            json.dumps(
+                {
+                    "status": "ROOT_KERNEL_FIXTURE_PASS",
+                    "controls": findings,
+                    "production_SF1_or_IMAGE_backend_accepted": False,
+                },
+                sort_keys=True,
+            )
+        )
     finally:
         shutil.rmtree(fixture.root)
 

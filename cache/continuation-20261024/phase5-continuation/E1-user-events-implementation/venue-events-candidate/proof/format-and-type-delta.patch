@@ -1,0 +1,19 @@
+--- reviewed-original-test.py
++++ formatted-native-identity-test.py
+@@ -155,13 +155,14 @@
+     assert isinstance(descriptor, property)
+     assert descriptor.fget is not None
+     assert get_type_hints(descriptor.fget)["return"] is vm.VenueScope
+-    assert ports.UserEvent is user_events.UserEvent
++    assert vars(ports)["UserEvent"] is user_events.UserEvent
+     assert "VenueEvents" in ports.__all__
+     with pytest.raises(TypeError, match="Protocols cannot be instantiated"):
+         ports.VenueEvents()  # type: ignore[misc]
+     source = Path(ports.__file__).read_text(encoding="utf-8")
+     declared = [
+-        node for node in ast.parse(source).body
++        node
++        for node in ast.parse(source).body
+         if isinstance(node, ast.ClassDef) and node.name == "VenueEvents"
+     ]
+     assert len(declared) == 1

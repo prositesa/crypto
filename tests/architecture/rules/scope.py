@@ -794,6 +794,14 @@ PHASE_5_GRANTS: tuple[Grant, ...] = (
         _PHASE_5 + " E1/E3; PLAN 1061,1131,L-G; AMEND4/5",
         "Pure expiry notification type; exact export/class/kind/union AST context is guarded.",
     ),
+    Grant(
+        "src/trader_domain/exec_journal.py",
+        "SCOPE-STREAM",
+        "literal 'listenkey'",
+        _PHASE_5 + " E2; canonical request forbids credentials; SC9.2; M56",
+        "Immutable denylist element only; the mandatory AST guard rejects reads, "
+        "storage and calls.",
+    ),
 )
 
 

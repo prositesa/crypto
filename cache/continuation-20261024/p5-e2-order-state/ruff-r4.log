@@ -1,0 +1,23 @@
+too-many-return-statements: Too many return statements (7 > 6)
+   --> src\trader_domain\exec_machine.py:455:5
+    |
+455 | def _candidate(order: OrderRecord, native: _Native) -> OrderState:
+    |     ^^^^^^^^^^
+456 |     candidate = _STATE_OF[native.status]
+457 |     quantity = native.quantity
+    |
+
+collapsible-if: Use a single `if` statement instead of nested `if` statements
+   --> src\trader_domain\exec_machine.py:505:5
+    |
+503 |       if native.exchange_ms is not None:
+504 |           source, exchange_ms = evidence.source, native.exchange_ms
+505 | /     elif exchange_ms is None:
+506 | |         if source not in _PRIORITY or _PRIORITY[evidence.source] >= _PRIORITY[source]:
+    | |______________________________________________________________________________________^
+507 |               source = evidence.source
+508 |       due = order.verification_due_mono_ns
+    |
+help: Combine `if` statements using `and`
+
+Found 2 errors.

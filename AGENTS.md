@@ -163,6 +163,15 @@ and ask for access to the existing source, rather than claiming automatic contin
   same time; when both need one file, the later one waits or works on a branch/PR. Before starting,
   read the other assistant's latest "Now" entries and last messages (cross-memory rule below).
 
+- Independent review (user, 2026-10-24; readme-answers.md, "Cancel the per-slice
+  independent-review blocking rule"): per-slice peer review is NOT a blocking requirement.
+  Continue claimed source changes and their meaningful checks without waiting for another
+  assistant to review every small delivery or formatting repair. Carry review debt explicitly
+  into ONE later integrated batch review of all delivered work before merge. Existing review
+  evidence remains reusable. The merge precondition "independent review is closed" refers
+  to that batch review. Required authoritative gates, mutation/phase acceptance, exact source
+  identity, file ownership and verified merge rules remain in force; this waives none of them.
+
 - Pull requests (user, 2026-10-24, supersedes the 2026-10-23 user-only merge rule):
   work under review still goes to a branch and a GitHub PR into main. When the PR's actual
   scope is complete, independent review is closed and all required authoritative gates are

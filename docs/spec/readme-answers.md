@@ -1016,3 +1016,30 @@ authorized until SI9 and share a known-answer file-format fixture, with no cross
 TMP-SB-L6 shim or LOCKED boundary-test amendment. SI9 migrates the data and deletes the
 core vault. The preceding instruction against duplication means unnecessary reimplementation,
 not cancellation of this authorized interim. Reuse recovered Linux vault source/evidence.
+
+
+## 2026-10-25 — Defer router synchronization and deployment
+
+User confirmed the laptop is connected to another network, then instructed:
+«خل اي شئ يتزامن مع الراوتر بعدين».
+Defer router file synchronization and deployment until later; continue source changes,
+local Docker Linux verification, GitHub commits/PRs and shared project-state synchronization.
+Do not require reconnecting to the home network to continue independent work. The supported
+manifest setting auto_deploy is now false; its complete prior bytes and unchanged entry fields
+are preserved in .cache/continuation-20261024/router-deferral-20261025/.
+This is operational deferral, not Linux runtime deployment acceptance or permission for LIVE.
+Do not re-enable automatic router deployment or run deploy without a later resume instruction.
+The existing synchronizer may still report an unreachable read-only inventory probe; such a
+report is not code/cache synchronization failure when the latter completed successfully.
+
+
+## 2026-10-25 - Continue directly; pause the ten-minute continuation schedule
+
+User asked why completing phases5/6 and merging ready PRs was scheduled every ten minutes.
+Asked whether to stop that follow-up and continue the current work directly, user answered:
+"واصل العمل اول باول".
+Continue the authorized active work and record handoffs after meaningful steps. Heartbeat
+`automation` was PAUSED through the app API, verified from its saved status at11:26UTC.
+This only pauses that recurring continuation schedule; active Linux checks and the existing
+CRYPTO sync watcher continue. Resume this recurring schedule only on a later user request.
+No phase gate, router deferral, production placement or account-activation decision changes.

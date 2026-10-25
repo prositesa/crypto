@@ -1,0 +1,27 @@
+{
+ "label": "P6-S09-INTEGRATED-FINAL",
+ "run": "run-0001",
+ "head": "unknown",
+ "failures": [
+  {
+   "id": "tests/architecture/test_tripwires.py::test_the_early_brain_packages_are_new_exist_and_name_the_plan",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "1adb2c9851556594d999fa262a65b84b9365bf0640823c94e0a02b15cc286ce2",
+   "lines": [
+    "E       AssertionError: assert not True",
+    "E        +  where True = _may_hold_code('trader.execution')"
+   ]
+  },
+  {
+   "id": "tests/architecture/test_tripwires.py::test_the_early_brain_packages_are_new_exist_and_name_the_plan",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "1adb2c9851556594d999fa262a65b84b9365bf0640823c94e0a02b15cc286ce2",
+   "lines": [
+    "E       AssertionError: assert not True",
+    "E        +  where True = _may_hold_code('trader.execution')"
+   ]
+  }
+ ]
+}

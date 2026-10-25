@@ -1,0 +1,170 @@
+{
+  "Git_writes": 0,
+  "candidates5": [
+    {
+      "call_qualification": "Predicted from actual source/constructor control flow only; no execution/kill claimed.",
+      "candidate_sha256": "630cedf90124f1eb4dd26cfd27a21c38b3a9cc0c345b9c6b430ad41890bdbaca",
+      "cold_designated_existing_node": "tests/unit/execution/test_order_table.py::test_o19_other_terminal_states_do_not_regress_but_late_fill_still_needs_protection",
+      "designated_new_literal_node": {
+        "AST_sha256": "496853ba2448babb38ef19ba431efefad36bf1045c2671fe149a8c104624b546",
+        "expected_cases": 2,
+        "node": "tests/unit/execution/test_order_table.py::test_native_zero_fill_terminal_is_not_reopened_by_new_zero_fill"
+      },
+      "exact_one_scoped_replacement_and_inverse_verified": true,
+      "existing_oracle_AST_sha256": "645470280180ff17e9c84a141f7d98775eaf5c6b938427c1208e8276283e34f7",
+      "id": "NEW-E2-CF-01-TERMINAL-REGRESSION",
+      "target": "_terminal_step"
+    },
+    {
+      "call_qualification": "Predicted from actual source/constructor control flow only; no execution/kill claimed.",
+      "candidate_sha256": "113126f92ba258dd351ddde2220324ed1c55a085bc2c2d3dcdfd328fbf031a25",
+      "cold_designated_existing_node": "tests/unit/execution/test_order_table.py::test_stale_contradiction_after_settle_keeps_quantity_monotone_and_becomes_unknown",
+      "designated_new_literal_node": {
+        "AST_sha256": "9b5ee909fd5e35259dc4fb34312a70e19a4bfb3d0d01c9716406df5168a0b492",
+        "expected_cases": 1,
+        "node": "tests/unit/execution/test_order_table.py::test_fresh_native_partial_query_cannot_lower_cumulative_two_to_one"
+      },
+      "exact_one_scoped_replacement_and_inverse_verified": true,
+      "existing_oracle_AST_sha256": "3e1baf7a02f27ef19bb48892f29bedceb70fec215a8866fd5d2dc4ed5422d267",
+      "id": "NEW-E2-CF-02-CUMULATIVE-DECREASE",
+      "target": "_fills"
+    },
+    {
+      "call_qualification": "Predicted from actual source/constructor control flow only; no execution/kill claimed.",
+      "candidate_sha256": "15ef5c50b94957f72892d8eeb0dc142c9357e6f6200960df1de836caabdf4f03",
+      "cold_designated_existing_node": "tests/unit/execution/test_order_table.py::test_q_r_s_priority_applies_at_equal_native_order_time",
+      "designated_new_literal_node": null,
+      "exact_one_scoped_replacement_and_inverse_verified": true,
+      "existing_oracle_AST_sha256": "72fb7bce2aac46faeb1db5c758b5a78dd5225e1ea0bdd6ed43c8d11fa1985568",
+      "id": "NEW-E2-CF-03-EQUAL-TIME-Q-S-PRECEDENCE",
+      "target": "_older"
+    },
+    {
+      "call_qualification": "Predicted from actual source/constructor control flow only; no execution/kill claimed.",
+      "candidate_sha256": "9743e828a9b8d15f0898817781f8ba6c840bd72c66df6749e179050e9b1965d6",
+      "cold_designated_existing_node": "tests/unit/execution/test_order_table.py::test_o15_unknown_native_enum_is_unknown_not_success",
+      "designated_new_literal_node": null,
+      "exact_one_scoped_replacement_and_inverse_verified": true,
+      "existing_oracle_AST_sha256": "e252de1acd8dea4d9ca64fa6d72e0c14a31cea81db0ec8906ec5bb47a88cd9c0",
+      "id": "NEW-E2-CF-04-UNKNOWN-ENUM-AS-ACKED",
+      "target": "_STATE_OF"
+    },
+    {
+      "call_qualification": "Predicted from actual source/constructor control flow only; no execution/kill claimed.",
+      "candidate_sha256": "97935b5e08771278d2bf32b41c0d7ba6a281dca538ddd56e28ae056ec19ad736",
+      "cold_designated_existing_node": "tests/unit/execution/test_order_table.py::test_an_unbound_native_order_with_missing_client_id_blocks_absence",
+      "designated_new_literal_node": {
+        "AST_sha256": "b47e9b697d503473d5fd4f0cef699898068629c54bbdf77b61980f9fc240c894",
+        "expected_cases": 1,
+        "node": "tests/unit/execution/test_order_table.py::test_matching_own_all_orders_row_refutes_an_otherwise_complete_absence"
+      },
+      "exact_one_scoped_replacement_and_inverse_verified": true,
+      "existing_oracle_AST_sha256": "d7b326a7a4723aa0451f1cd88b83636443de0143be012b59ce72540e6a866eda",
+      "id": "NEW-E2-CF-05-ABSENCE-MISSING-CROSSCHECK",
+      "target": "_absence_reads"
+    }
+  ],
+  "full_E2_Phase5_acceptance": false,
+  "issues": [],
+  "mandatory_before_trial": [
+    "Rebind five exact source-level faults to ROOTcoherent OWN6 FINALcommitted archive and current targetfunction/assignment AST; regenerate fullcandidateSHA rather than copy cold6ac module over newintent/trade code.",
+    "Bind actualAPPEND3 finaltest/function AST and existingQ>S/UNKNOWN nodes; 4newcases andpristinebaseline must actuallypass.",
+    "Actualsameprofile/image/locks/inventory/origins nativebaseline -> exactwholefault -> designatedCALLAssertionError/exactpytestfail -> exactrestore/freshGREEN required. Setup/collection/import/type/constructor/runtime/timeout/error/survivor0kill.",
+    "Complete remaining GTX/APPROVED/duplicateDispatch obligations afterOWN6 freeze; these5 do not accept wholeE2/Phase5."
+  ],
+  "manual_actual_controlflow": {
+    "CF01": {
+      "constructor": "OriginalOrderRecord rules permit CANCELED/EXPIRED,z0 and mutated ACKED,z0 (0<=z<=quantity10). Firstnative QUERY establishes terminal; newer matchingNEW/0 is same scope/CID/order id/quantity.",
+      "intended_assertion": "append3 line1060: changed.state.value == literal expected_terminal; param literals CANCELED/EXPIRED; not type/ValueError.",
+      "mutant": "Bypass only CANCELED/EXPIRED terminal guard -> candidateACKED0 -> _conflicting_step no older/lower-quantity -> _remember validACKED0.",
+      "pristine": "_terminal_step returns retained terminal,z0 plus INCIDENT/noPROTECT_FILL."
+    },
+    "CF02": {
+      "constructor": "NativeQUERY partial2 thenpartial1 both satisfy VenueOrder executed<=original10; incomingexchangeMs+1 and observedNOW+1; lastmonotonicNOW, existing1ssettle => notsettled.",
+      "intended_assertion": "append3 line1094 changed.cumulative_quantity == independentDecimal2 fails before negative-effect assertion. No constructor invariant altered.",
+      "mutant": "_fills > becomes != -> quantity1 with secondarynegativePROTECT_FILL; unchangedOrderEffect has no quantityvalidator; _conflicting_step remainsnotsettled and constructs validPARTIAL1.",
+      "pristine": "_fills keeps2/no newprotect; conflict lowernative quantity returns retainedPARTIAL2 +VERIFY_ORDER."
+    },
+    "CF03": {
+      "constructor": "QUERY NEW,z0 thenSTREAM CANCELED,z0 at identical actual native EXCHANGE_MS; strongQUERY weakSTREAM pair already literalparam.",
+      "intended_assertion": "oldline541 changed.state is ACKED. No guessedparamnode; collect actualfunction cases later.",
+      "mutant": "Inverted comparison lets CANCELED0 through to valid record.",
+      "pristine": "_older sees lowerpriority0<2, retainsACKED."
+    },
+    "CF04": {
+      "constructor": "Existing nativeOrderStatus.UNKNOWN is valid typed status and z0; scope/nativeqty valid; unchangedmodels accept.",
+      "intended_assertion": "oldline445 stateUNKNOWN, thenfreeze446 remains assecondaryoracle.",
+      "mutant": "_STATE_OF only UNKNOWN->ACKED makes validACKED0.",
+      "pristine": "UNKNOWN selects _uncertain/freeze."
+    },
+    "CF05": {
+      "constructor": "absencehelper constructs genuineClassifiedReadOutcome/nativeVenueResult/nativeReadObservation tuple/position and two-2013reads1secondapart; noverifiedbool. snapshot(own) usesnativefields/strictVenueOrder, revalidationalways; noDTOmodel_dump.",
+      "intended_assertion": "append3 line1116 UNKNOWN fails. This now directlycloses oldcatalogue matchingCID gap; do not claim oldcatalogue node897 wasmatchingCID.",
+      "mutant": "Remove only all_orderscontent _clear_orders guard, retaintrust/nonNone/scope/read/horizonchecks -> validABSENT0.",
+      "positive_control": "Same ownUNKNOWN0/facts firstproduces literalABSENT; then only all_orders native tuple hasmatching ownCID/order001/Ownership.OWN; replace back equality asserts allotherfacts same.",
+      "pristine": "_clear_orders matchingCID false -> absence refuses/UNKNOWN0 +exactVERIFY_ORDER."
+    }
+  },
+  "native": 0,
+  "new_kill_credit": 0,
+  "pins": {
+    "ROOT_adopted_PLAN_sha256": "bf8db966e37f713c26dc41530d2b57e439b3ed56be62328182a0e05ed0ae15ac",
+    "ROOT_adoption": "e533a2cfff7929eb360f2b5e93929f226e7896e61c855ea4a418f35af6c9fe78",
+    "adopted_requirements_v2": "bddb4a5716204c3371282935f2b6bc20587d7ea76c7ed81a2fc9298b27e6c30e",
+    "append_source_ready": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\normal5-preparation\\append3-oracle-proposal\\source-ready-proposal.json",
+      "sha256": "d2ea80f78b377a15724ddd8338f64a591794a4f3fe6b91c0a1187271b6007261"
+    },
+    "catalogue": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\normal5-preparation\\catalogue-proposed5.json",
+      "sha256": "959232ccd58d9134b3883e95867403bb765726bf20e4fbe9e283e18c45c55890"
+    },
+    "cold_producer": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E2-ALGO-RM-FINAL-SOURCE\\source\\src\\trader_domain\\exec_machine.py",
+      "sha256": "6ac25580f94d9649a4c1b1445e8f43d348018b7b0c4196e2262437f9ff312a68"
+    },
+    "cold_table": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E2-ALGO-RM-FINAL-SOURCE\\source\\tests\\unit\\execution\\test_order_table.py",
+      "sha256": "a1366666a632f87ad429a0eb7edd9a62e494006a7015ebfa57ac33f2f447a388"
+    },
+    "current_primary_PLAN_sha256": "bf8db966e37f713c26dc41530d2b57e439b3ed56be62328182a0e05ed0ae15ac",
+    "current_primary_equals_adopted": true,
+    "full_table_proposal": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\normal5-preparation\\append3-oracle-proposal\\test_order_table.append3.proposed.py",
+      "sha256": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380"
+    },
+    "native_DTO": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E2-ALGO-RM-FINAL-SOURCE\\source\\src\\trader_domain\\venue_models.py",
+      "sha256": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985"
+    }
+  },
+  "product_imports": 0,
+  "pytest": 0,
+  "retention": {
+    "all_old_top_level_AST_exact": true,
+    "native_models_strict_frozen_revalidate_always": true,
+    "new_asserts": 23,
+    "new_expected_cases": 4,
+    "new_functions": 3,
+    "new_imports": 0,
+    "no_model_dump_loss_in_newtests_or_nativehelpers": true,
+    "old_asserts": 161,
+    "old_helpers_AST_sha256": {
+      "absence": "6fb02a27336ac37e64850524e827853ba9076c622633f9557543e794e0648070",
+      "kinds": "1e663582cc84dd85b0eccb3e91989bd14a778a48e053c46d9df3e26138828bb0",
+      "native": "a88dbc6d023f94d2b223c4269e1e534b4b12feb713362fe61b0c9bdfa49dd304",
+      "order": "854467f5f2180ba72704d04e92c04483d8eed86fe951cf2f2f55b6fef5c3a7c5",
+      "position": "09e28ac4ae019d930c4b12c0e9608d0e96ee10089aa6306759476d1006b86dfb",
+      "scope": "5ec3b3fa3dedc07736c168cef94d9d92b8d0d0af5a5789e4492ccf1649460842",
+      "snapshot": "b9cbad57e3d3342262e54a99d47feea29e676df0594df73fba084e382906967e",
+      "stream_event": "3aa886879bad753aa265373a9e4a7c39b24dc55f2d84fa2399fe92bf2be0d5f3"
+    },
+    "old_prefix_byteexact": true,
+    "original_missing_mutationIDs_unknown_no_aliases_no_kills": true
+  },
+  "reviewer": "handoff_audit independent of e1_guard_final_review author",
+  "schema": "p5-e2-cold-normal5-and-append3-independent-review-v1",
+  "scope": "ONLY frozen cold catalogue5 +append3 (4sourcecases), adoptedV2bddb/ROOTadoptionbf8, immutable6ac/a136. OWN6 currentwork not read or modified. One later E2integratedbatch, no extra per-slice blocking rule.",
+  "source_modifications": 0,
+  "status": "CLOSED_SOURCE_ORACLE_REVIEW_ISSUES_NONE_FINAL_HEAD_REBIND_AND_NATIVE_PENDING"
+}

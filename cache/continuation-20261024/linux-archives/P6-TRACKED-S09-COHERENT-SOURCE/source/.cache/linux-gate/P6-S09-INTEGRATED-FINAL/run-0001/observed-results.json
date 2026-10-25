@@ -1,0 +1,48 @@
+{
+ "label": "P6-S09-INTEGRATED-FINAL",
+ "run": "run-0001",
+ "head": "unknown",
+ "schema": "linux-gate-observed-v1",
+ "pytest": [
+  {
+   "id": "tests/architecture/test_tripwires.py::test_the_early_brain_packages_are_new_exist_and_name_the_plan",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "1adb2c9851556594d999fa262a65b84b9365bf0640823c94e0a02b15cc286ce2",
+   "lines": [
+    "E       AssertionError: assert not True",
+    "E        +  where True = _may_hold_code('trader.execution')"
+   ]
+  },
+  {
+   "id": "tests/architecture/test_tripwires.py::test_the_early_brain_packages_are_new_exist_and_name_the_plan",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "1adb2c9851556594d999fa262a65b84b9365bf0640823c94e0a02b15cc286ce2",
+   "lines": [
+    "E       AssertionError: assert not True",
+    "E        +  where True = _may_hold_code('trader.execution')"
+   ]
+  }
+ ],
+ "mypy": [],
+ "skips": {
+  "A": {},
+  "B": {}
+ },
+ "step_exits": {
+  "lint-imports": 0,
+  "lock-verify": 0,
+  "mypy": 0,
+  "pytest-A": 1,
+  "pytest-A:install": 0,
+  "pytest-A:snapshot": 0,
+  "pytest-B": 1,
+  "pytest-B:install": 0,
+  "pytest-B:snapshot": 0,
+  "ruff-check": 0,
+  "ruff-format": 0,
+  "tools:install": 0,
+  "tools:snapshot": 0
+ }
+}

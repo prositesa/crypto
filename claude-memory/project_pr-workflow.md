@@ -1,11 +1,11 @@
 ---
 
-## 2026-10-25 current: direct continuation; actual source-bound handoff
+## 2026-10-25 current: direct work, final Linux acceptance and P5/P6 parallel
 
-SAME canonical/cache/existing memory. No new memory. Original notes below are historical;
-current HANDOFF wins. Last manualsync5231 EXIT0/70cc34d1/up15/down0/conflicts0; unreachable
-read-only router inventory expected, auto_deploy=false,7697 refusedcachedeletions retained.
-No lockbreak/processstop/router/account/LIVE. All host Python -I-Xutf8/explicitUTF8.
+SAMEcanonical/cache/existingmemory. Automation automationPAUSED peruserdirectwork answer;
+no scheduled10mincontinuations. CRYPTOsync watcher alive, no lockbreak/stop/cachedeletions.
+AllhostPython -I-Xutf8/explicitUTF8. Actualcurrent HANDOFF wins, oldhistoricalnotesbeloware
+notnewtodo/permissionblocks. No routerwrite/accountlogin/paidcalls/fakecaptures/attest/LIVE.
 
 ## Now (single current state; 2026-10-25; owners remain on the work board)
 
@@ -26,6 +26,15 @@ No lockbreak/processstop/router/account/LIVE. All host Python -I-Xutf8/explicitU
   CORE1190+4repaired, CLI13, contract33, import167, integration63+8repaired and ledger11
   retain their exact source qualifications. No repeated cohorts. Original failures remain saved.
   This accepts L6's transition scope, not L7, migration, deployment or a whole phase.
+- **L6 exact plan acceptance debt found by final reviewer:** PLAN316 requires10000 writes
+  with no nonce reuse. No exact source-bound CORE receipt recovered; oldSI31429 is not credit.
+  Prior L6 authoritative transitiongate/component proofs remain valid in their stated scope,
+  but the unproved stress obligation is OPEN. ROOT claimed cache-only native witness
+  linux-l6-nonce-10000 against unchanged e137, real publicstore10000/g1..g10001 and independent
+  rawindex/entrynonce uniqueness perkeydomain/finalreadback, UID1000/private scratch/SystemClock,
+  original image/resources/slots. No entropy/clock/IO mocks, no source/gate relaxation or replay.
+  Claim l6-nonce-10000-claim/claim.json RELEASED9af96d60/fbcc26ae; KR4cacheauthor
+  witness/plan/sourceprep ACTIVE; ROOT sole native/sourcecoord. No old COREproof donation.
 - **L7 actual source and focused results:** 24-action manifest1e859526 applied9a217d70 after
   L6GREEN. Windows backend/test helpers and transition ledger removed. Strict gate447923da,
   scaffold16e913c3, empty skip allowset/floor15800/limits/resources/locks retained. Strictjudge92
@@ -40,9 +49,9 @@ No lockbreak/processstop/router/account/LIVE. All host Python -I-Xutf8/explicitU
   continues; required L7-NATIVE-ARM session45423 is CONSUMED GREEN:1321PASS/0skip/0fail,
   all1296pins unchanged/rawe511513cc4651b6985b2374eed32d2bb74930ee6de5e206ab1f8126acf3b6e1f.
   Do not launch duplicate gates or replay this accepted ARM profile.
-  Required causal controls and ONE final independent integrated PR18 review remain OPEN.
+  Required TWO causal controls now ACCEPTED below; finalreview oneP2/strictgate remain OPEN.
   Claim `direct-work-l7-review-claims/claim.json` RELEASED byteexactsync-state70cc34d1;
-  linux_final_review ACTIVE owns cache-only
+  linux_final_review source audit completed, conditional oneP2; report8e6eff02 owns cache-only
   integrated source/evidence report; handoff_audit owns cache-only existing-control authority
   and preparation. ROOT alone edits tracked files/coordinates native jobs.
   Exact L7 plan378-382 requires TWO actualmutations: src importwin32cred and second
@@ -61,28 +70,21 @@ No lockbreak/processstop/router/account/LIVE. All host Python -I-Xutf8/explicitU
   all1283pins. NONREPRODUCTION ONLY; original cause remains UNKNOWN. Original359assertions,
   identity/root/scope checks, product limits/clocks unchanged. Two old console type errors remain
   until accepted Linux prerequisite integration. No focused autoretries or fullE0 acceptance.
-- **Phase6 / PR13:** server65 actualLinuxPASS/all1360/raw7d379cc0 and prior149/8/70/145/97/2327
-  proofs retained. IMAGE exactNEW2 V3 source-ready3e61c1f6 now SOURCE-APPLIED on SAMEPR13:
-  helper1e00ebf3/test1c1c320a, staticRuff/format2+coherentactualcontextmypy2GREEN.
-  Released claimea070000/8c179b90; ROOT adopted routine source after reading critical paths,
-  independent MV V3 delta in parallel. V2 clock cleanup/binary proc parsing fixes preserved.
-  Positive forkPID held unreaped by _spawn through group/PID/groupKILL+wait rollback;
-  primary/rollback errors retained, no helpergroup/PIDreuse. Real1101 postforkfault/1120
-  noSTDIO native control added; old21ordinary testAST/decorators exact. This is SOURCE ONLY:
-  native21+UTF8 NEXT. First root supplement TERMINAL RED before16witnesses (count0),
-  raw9a712326/all1362pins unchanged: /src RO-bind ancestor fails actualroot protection.
-  KR4V4 owns fixture-only exactbyte rootprotected runtime copy/import underverified/run;
-  production _root_file/_root_parents MUSTremain unchanged. No ROOTnative retry beforefix.
-  Ordinary preflight stopped BEFORE Docker/0tests due55oldJSONfixture CRLF vsGitLF; all55
-  originals preserved, exactJSON/LF-only proven and normalized to committedGit bytes with
-  clean Git status, all1362pins exact beforethisdoccheckpoint. Freeze newdochead then first
-  ordinary21+UTF8 actual run. This is not a failed or passed pytest cohort.
-  Supplemental harnessdc4d5a6c uses same pinned image/resources/slots/network-none with
-  explicit user0:0 for root-only kernel proof; normal uid1000 gate unchanged. Root-frozen
-  image-root-plan must bind exacthead/gate/helper/test/ready/nativeplan/ordered16IDs.
-  Public entry stays HELD without actual frozen root SF1/policy composition; all4production
-  pins UNKNOWN. No existing server/manifest/profile/runner edits, accounts or router actions.
-  SF1/charter/attestation/authorityledger/toolobserver/context/fullIMAGE/P6 OPEN.
+- **Phase6 / PR13:** existing server65/raw7d379cc0/all1360/prior149/8/70/145/97/2327 retained.
+  Actualordinary21+UTF8=22PASS0skip/21053ed5/all1362/rawe2b64524 retainedqualified.
+  V3root9a712326 protectedsource issue fixedV4; V4root5a6968e8 waitstatus failure diagnosed
+  by realfirstcontrol279a1cdf: syntheticCLI enumerated0711parent. V5fakeCLI exactknown3paths
+  fixd863aa5c/sourcef35ea266 applied, helper1e00 unchanged; no productpermission relaxation.
+  V5root actual63056 CONSUMED terminalINFRA/raw97c0d72d4d6886aa226a7ebd6231bdec55d4e03cb249bdb4f2c732e7db9e0e3f,
+  all1362+ZIP655fe0b5/planunchanged. It reaches main808 finalparentdeathrace then _read_all
+  pipe deadline. No unique16terminalwitness, no16PASS or fabricated15PASS credit.
+  MV owns V6 fixture-only prep: stopped pre-wrapper child inherits fixturePID writer;
+  parent waitsEOF before it can continue. Close onlythatfixturewriteFD beforeSIGSTOP,
+  originalrealwrapper/parentdeath/timing/limits unchanged. Propose last-only native plus
+  honestV5source-orderqualification of precedingassertions, not emitting16IDs from1run.
+  Existingdc4dharness/ordinary21AST/producthelper1e00 untouched, no blind15/22/65/149 replay.
+  FinalIMAGE/SF1/charter/attestation/authorityledger/toolobserver/context/P6 OPEN;
+  fourproductionpinsUNKNOWN/publicentryHELD/accounts/router/LIVE deferred.
 - **PR10:** original whole gate six StageA failures/raw02377b77 remains RED; focused6PASS/
   rawda5b9e7a is NONREPRODUCTION only. No retry or invented clock fix.
 - **Workflow:** existing user decision893-907 cancels per-slice independent-review blocking.
@@ -94,9 +96,24 @@ No lockbreak/processstop/router/account/LIVE. All host Python -I-Xutf8/explicitU
   helper corrupted the previous Arabic summary; source bytes/native proofs unaffected.
   Six current summaries repaired with independent readback798196f8/historysuffixf3892898.
   Historical checkpoints below are not unfinished tasks or a reason to repeat passed checks.
-- **NEXT:** finish IMAGE V3 adoption/native; close actual L7 strict/ARM plus existing causal
-  controls and final integrated review, then verified PR18 merge if GREEN. Integrate accepted
-  dependencies before E0/E1 whole gates; preserve all original failures and branch work.
+- **Integrated PR18 source review terminal:** report linux-pr18-final-review/review.json
+  8e6eff02cf621e4094c857d3ee9293eff59b782b04bc4d53e935717216b76b89 reviews whole70files/
+  sourcee137/all1296pins+ZIP. OneP2: exact10000write/nonce proof missing; no additional
+  confirmed product defect. Reviewer source-witnessV2 adequacy a9fb1b0b CLOSED; terminalnative notyetavailable.
+  Source review awaits actual witness to close its one finding;
+  whole acceptance also needs strict60586. Required2 actualmutations now ACCEPTED: report
+  a652178a/ROOT-required2-accepted.json, rawcontainer9aa6b13a/e137/all1296+ZIPunchanged.
+  Exact designated callAssertionErrors: actualentrywin32cred/guard274, actualsecondnative
+  Grant/len2/architecture504; twofreshbaselinePASS+twomutantFAIL+tworestoredPASS,
+  distinctPIDs17,19,21,23,25,27/profileunchanged/privatecopiesrestored. No Phase4/H4credit.
+  Required2 catalogueeea1817e/preparedbundle87d26c3f retained. Prior wronghost/bundlepath invocation
+  refused BEFOREnative/0tests. Historicalenumh4 names reusable runner, not Phase4 replay.
+- **NEXT:** CORE10000 witnessV1 nlink1 assumption caught BEFOREnative: product intentionally
+  hardlinks eachmanagedbackup. KR4V2 corrects witness-only regular/owner600/nlink>=1 plusfinal
+  exactmanagedinode/path-count check; nonce/domain/generation/10000 unchanged. SourceV2ready071a060d/1159f621; actual10000 native60339 nowRUNNINGonce.
+  V5 IMAGE frozenf35ea266/all1362/ZIP655fe0b5/rootpland82600a4; ROOT16run63056 CONSUMED terminalINFRA/97c0d72d atlastparentdeathrace control.
+  Handoff_audit claimed originalP5Git-history-only M5definition recovery below; no guessedkills. Keepstrict60586; ARM1321,
+  required2actualmutations,ordinary22+previous components acceptedqualified, no replay.
 
 
 ---

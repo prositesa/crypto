@@ -1,0 +1,120 @@
+{
+  "schema": "SF1-read-new2-source-ready-v1",
+  "status": "NEW2_IMPLEMENTED_STATIC_GREEN_NATIVE_PENDING_ROOT_COHERENT_ADOPTION",
+  "owner": "provider_final_review / ROOTcoord / Codex01a16a93 win-naji",
+  "branch": "codex/p6-sf1-read",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-sf1-read\\CRYPTO",
+  "claim": ".cache/continuation-20261024/p6-sf1-read-source-claim/claim.json",
+  "source_paths": {
+    "src/trader_safebox/fsio.py": {
+      "sha256": "e115cfd318f524925e1c2a9982519312054a4daf35bae7f78360fb12b6c520ee",
+      "bytes": 6594,
+      "lines": 193,
+      "functions": 11,
+      "test_functions": 0,
+      "assert_nodes": 0,
+      "imports": [
+        "collections.abc",
+        "os",
+        "pathlib",
+        "re",
+        "stat",
+        "sys",
+        "typing"
+      ]
+    },
+    "tests/safebox/frozen/test_fsio.py": {
+      "sha256": "c6ba4203af96e3232147b1257da3e375c8736720a47f96aaa4a47802e4df0a8f",
+      "bytes": 19259,
+      "lines": 606,
+      "functions": 52,
+      "test_functions": 23,
+      "assert_nodes": 62,
+      "imports": [
+        "collections.abc",
+        "hashlib",
+        "os",
+        "pathlib",
+        "pytest",
+        "re",
+        "select",
+        "signal",
+        "stat",
+        "sys",
+        "trader_safebox",
+        "typing"
+      ]
+    }
+  },
+  "root_manifest_rows": [
+    {
+      "path": "src/trader_safebox/fsio.py",
+      "kind": "FILE",
+      "sha256": "e115cfd318f524925e1c2a9982519312054a4daf35bae7f78360fb12b6c520ee"
+    },
+    {
+      "path": "tests/safebox/frozen/test_fsio.py",
+      "kind": "INVARIANT",
+      "sha256": "c6ba4203af96e3232147b1257da3e375c8736720a47f96aaa4a47802e4df0a8f"
+    }
+  ],
+  "native_executions_by_author": 0,
+  "pytest_executions_by_author": 0,
+  "product_imports_by_author": 0,
+  "Docker": 0,
+  "Git_mutations": 0,
+  "static_results": {
+    "ruff": {
+      "exit": 0,
+      "output": "All checks passed!\n"
+    },
+    "format": {
+      "exit": 0,
+      "output": "2 files already formatted\n"
+    },
+    "mypy": {
+      "exit": 0,
+      "output": "Success: no issues found in 2 source files\n"
+    },
+    "syntax_compile_without_execution": "PASS2"
+  },
+  "static_raw_sha256": {
+    "ruff-r1.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "format-r1.log": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938",
+    "mypy-r1.log": "e131195b294528394e2b29d5d02a064a01cc03fc970429a8ccccc1802ad7d624",
+    "ruff-r2.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "format-r2.log": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938",
+    "mypy-r2.log": "f9b031e5c45aa702cd4fef028d465551cb20a2c4698e0913c7b00766b20ac4d8"
+  },
+  "protected_files": 1314,
+  "other_protected_changes": [],
+  "evidence": {
+    "before_sha256": "0876b2eadd8edc76b20a6c384d10688640067f9ca464e4b789e3d037be8253ea",
+    "protected_after_sha256": "412e5212d80dd98fd403ec51eff14ffc651d79be14abd8c9953afc748bf73d13",
+    "patch_sha256": "98c639336b9f9fa01c096a914d5606b74c428b54259b430be7180774f9afa51b",
+    "candidate_bytes_exact": true
+  },
+  "behaviour": [
+    "Linux-only, explicit trusted policy/callbacks, all absolute ancestor components opened relative to held dirfd with NOFOLLOW/DIRECTORY/CLOEXEC; no resolve/chdir/owner-mode invention.",
+    "One entry open with NOFOLLOW/NONBLOCK/CLOEXEC; fstat regular/nlink1/cap before and after bounded max_bytes+1 read.",
+    "Only the immutable in-memory copy reaches verifier; exact True returns that identical object. No path returned for reopen.",
+    "Invalid names receive a fixed SECURITY_EVENT code then None; sink failure or verifier/native fault gets fixed data-free code and suppressed native/verifier context.",
+    "Every owned FD is closed on refusal or BaseException; close is not retried after failure/EINTR. Independent cleanup failures retain primary truth using only fixed-code errors."
+  ],
+  "test_oracles": [
+    "Real positive copy/hash/identity, file replacement inside verifier, one entry open and exact descriptor flags/ancestor components.",
+    "Real invalid file/folder/ancestor symlinks, FIFO under bounded fork child without writer, hardlink/directory/oversize/missing and actual size equality/empty boundaries.",
+    "Real growth during read and at EOF, link creation after open, directory namespace replacement while fileFD remains held.",
+    "Data-free native faults at root/ancestor/entry/fstat1/read/fstat2, exactTrue refusal controls and verifier/sink exceptions, no FD leaks.",
+    "Actual descriptor reuse after reported EINTR proves no retry closes the unrelated new FD; primary+cleanup error truth, ancestor-close failure and KeyboardInterrupt cleanup."
+  ],
+  "initial_static_findings_preserved": "Initial Ruff21 style findings fixed; first formatter atomic replacement was OS-denied, so its stdout was written by the authorized Python writer. Mypy-r1 preserves21 findings about runtime-object guard annotations and unexported stdlib module references; r2 corrects them without ignores or weaker checks.",
+  "remaining_debt": [
+    "ROOT adds exactly2manifest rows in SAME source adoption commit before native package checks",
+    "ROOT freezes actual new branch source and runs focused new2+affected boundary/scope/closure checks; no old cohorts replay",
+    "Required authoritative gate and ONE later integrated review before this task PR merge",
+    "SF1WRITE, directory enumeration/persisted SECURITY_EVENT storage, actual signed loader/signature/approval-key pin/seq, RootPolicy/charter/ExecutionPort/custody/receiver/authority/context/observer and fullPhase6 OPEN"
+  ],
+  "frozen_PR13_gate97452_untouched": true,
+  "next": "ROOT read actual source, add exact2FILE/INVARIANT manifest rows, record HANDOFF in SAME commit and freeze native snapshot on new task branch. The source author may address actual new findings; no micro-review wait requested."
+}

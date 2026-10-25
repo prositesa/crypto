@@ -1,4 +1,5 @@
 """Build a deferred E1 eight-row bundle. No native execution entry point."""
+
 from __future__ import annotations
 
 import argparse
@@ -6,10 +7,10 @@ import ast
 import hashlib
 import importlib.util
 import json
-from pathlib import Path
 import re
 import subprocess
 import sys
+from pathlib import Path
 
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
@@ -47,13 +48,20 @@ def read(path: Path):
 
 def save(path: Path, value) -> None:
     with path.open("xb") as handle:
-        handle.write((json.dumps(value, indent=2, sort_keys=True, ensure_ascii=True) + "\n").encode("ascii"))
+        handle.write(
+            (json.dumps(value, indent=2, sort_keys=True, ensure_ascii=True) + "\n").encode("ascii")
+        )
 
 
 def qualified(tree: ast.AST, name: str) -> ast.AST:
     body = tree.body
     for part in name.split("."):
-        found = [node for node in body if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == part]
+        found = [
+            node
+            for node in body
+            if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef))
+            and node.name == part
+        ]
         if len(found) != 1:
             raise ValueError("Nonunique source/oracle scope: " + name)
         result = found[0]
@@ -75,7 +83,9 @@ def load_inputs():
         pinned(HERE / name, digest)
     for name, digest in pins["driver_pins"].items():
         pinned(HERE / "driver" / name, digest)
-    spec = importlib.util.spec_from_file_location("e1_frozen_cache_common", HERE / "driver/common.py")
+    spec = importlib.util.spec_from_file_location(
+        "e1_frozen_cache_common", HERE / "driver/common.py"
+    )
     if spec is None or spec.loader is None:
         raise ValueError("Frozen cache helper unavailable")
     module = importlib.util.module_from_spec(spec)
@@ -109,7 +119,15 @@ def check_rows(rows, common, source: Path, *, snapshots: bool = False) -> list[d
             raise ValueError("Existing named oracle changed: " + row["id"])
         if row["recheck_restored"] is not True or row["tests"] != row["primary_nodes"]:
             raise ValueError("Every row needs its exact named primary and restored recheck")
-        result.append({"id": row["id"], "source": row["base_sha256"], "candidate": sha(changed), "selector": selector, "oracle_AST": ast_sha(fn)})
+        result.append(
+            {
+                "id": row["id"],
+                "source": row["base_sha256"],
+                "candidate": sha(changed),
+                "selector": selector,
+                "oracle_AST": ast_sha(fn),
+            }
+        )
     if len({(row["path"], row["candidate_mutant_sha256"]) for row in rows}) != 8:
         raise ValueError("Duplicate complete fault payloads")
     return result
@@ -118,14 +136,20 @@ def check_rows(rows, common, source: Path, *, snapshots: bool = False) -> list[d
 def static_audit() -> int:
     _, _, rows, common = load_inputs()
     mapping = check_rows(rows, common, HERE / "inputs/producer-preimages", snapshots=True)
-    save(HERE / "static-audit.json", {
-        "status": "STATIC_MAPPING_COMPLETE_DEFERRED_ARCHIVE_NOT_BOUND",
-        "rows": mapping, "driver_byteexact": True,
-        "common_changed_bytes_used_on_data_snapshots_only": True,
-        "common_validate_pack": "Deferred until ROOT supplies actual accepted archive; no fabricated manifest/archive pins",
-        "product_imports": 0, "native_executions": 0, "kill_credit": 0,
-        "profile": "Unchanged driver gate/max_examples500; retained old property100 proof stays100, not relabeled",
-    })
+    save(
+        HERE / "static-audit.json",
+        {
+            "status": "STATIC_MAPPING_COMPLETE_DEFERRED_ARCHIVE_NOT_BOUND",
+            "rows": mapping,
+            "driver_byteexact": True,
+            "common_changed_bytes_used_on_data_snapshots_only": True,
+            "common_validate_pack": "Deferred until ROOT supplies actual accepted archive; no fabricated manifest/archive pins",
+            "product_imports": 0,
+            "native_executions": 0,
+            "kill_credit": 0,
+            "profile": "Unchanged driver gate/max_examples500; retained old property100 proof stays100, not relabeled",
+        },
+    )
     print("STATIC_MAPPING_COMPLETE; no archive bound and no native execution")
     return 0
 
@@ -133,13 +157,23 @@ def static_audit() -> int:
 def prepare(args) -> int:
     pins, templates, rows, common = load_inputs()
     archive = project_path(args.archive)
-    manifest_path, source, zip_path = archive / "manifest.json", archive / "source", archive / "source.zip"
+    manifest_path, source, zip_path = (
+        archive / "manifest.json",
+        archive / "source",
+        archive / "source.zip",
+    )
     release_path = project_path(args.root_release)
     release = json.loads(pinned(release_path, args.root_release_sha256))
     manifest_raw = manifest_path.read_bytes()
     manifest = json.loads(manifest_raw)
-    if release.get("schema") != "e1-adopted-eight-prepare-release-v1" or release.get("owner") != "ROOT" or release.get("e0_accepted") is not True:
-        raise ValueError("Actual accepted E0 and explicit ROOT archive preparation release are required")
+    if (
+        release.get("schema") != "e1-adopted-eight-prepare-release-v1"
+        or release.get("owner") != "ROOT"
+        or release.get("e0_accepted") is not True
+    ):
+        raise ValueError(
+            "Actual accepted E0 and explicit ROOT archive preparation release are required"
+        )
     bindings = {
         "archive": str(archive),
         "source_head": manifest["head"],
@@ -167,7 +201,8 @@ def prepare(args) -> int:
         raise ValueError("Reviewed official gate changed; no automatic policy refresh")
     mapping = check_rows(rows, common, source)
     pack = {
-        "schema": "h4-pack-v1", "pack_id": args.label,
+        "schema": "h4-pack-v1",
+        "pack_id": args.label,
         "source_head": manifest["head"],
         "source_manifest_sha256": sha(manifest_raw),
         "source_archive_sha256": manifest["archive_sha256"],
@@ -177,7 +212,8 @@ def prepare(args) -> int:
         "root_release_sha256": args.root_release_sha256,
         "historical_missing_ids_UNKNOWN": templates["historical_missing_ids_UNKNOWN"],
         "no_historical_aliases_or_equivalence": True,
-        "E1_acceptance": False, "new_H4_credit": 0,
+        "E1_acceptance": False,
+        "new_H4_credit": 0,
     }
     common.validate_pack(pack, manifest, sha(manifest_raw))
     assembly = HERE / "assemblies" / args.label
@@ -189,16 +225,34 @@ def prepare(args) -> int:
     host = HERE / "driver/host.py"
     bundle_dir = assembly / "bundle"
     command = [
-        sys.executable, "-I", "-X", "utf8", str(host), "prepare",
-        "--source", str(source), "--manifest", str(manifest_path),
-        "--archive", str(zip_path), "--catalogue", str(catalogue_path),
-        "--bundle-dir", str(bundle_dir), "--image-id", args.image_id,
-        "--purpose", "h4",
+        sys.executable,
+        "-I",
+        "-X",
+        "utf8",
+        str(host),
+        "prepare",
+        "--source",
+        str(source),
+        "--manifest",
+        str(manifest_path),
+        "--archive",
+        str(zip_path),
+        "--catalogue",
+        str(catalogue_path),
+        "--bundle-dir",
+        str(bundle_dir),
+        "--image-id",
+        args.image_id,
+        "--purpose",
+        "h4",
     ]
     # prepare has no Docker/native path. Only the unchanged driver's static prepare is called.
     done = subprocess.run(command, capture_output=True, text=True, encoding="utf8", check=False)
     (assembly / "host-prepare.log").write_bytes((done.stdout + done.stderr).encode("utf8"))
-    save(assembly / "prepare-process.json", {"command": command, "exit": done.returncode, "native_executions": 0})
+    save(
+        assembly / "prepare-process.json",
+        {"command": command, "exit": done.returncode, "native_executions": 0},
+    )
     if done.returncode != 0:
         raise ValueError("Frozen host preparation refused; preserve raw failure, do not retry")
     bundle_raw = (bundle_dir / "bundle.json").read_bytes()
@@ -206,33 +260,71 @@ def prepare(args) -> int:
     if set(bundle["prepared_ready_rows"]) != {row["id"] for row in rows}:
         raise ValueError("Prepared bundle row set differs")
     for row in rows:
-        expected = {"original_sha256": row["base_sha256"], "mutant_sha256": row["candidate_mutant_sha256"]}
+        expected = {
+            "original_sha256": row["base_sha256"],
+            "mutant_sha256": row["candidate_mutant_sha256"],
+        }
         if bundle["prepared_ready_rows"][row["id"]] != expected:
             raise ValueError("Prepared candidate identity differs")
     for name, digest in pins["driver_pins"].items():
         pinned(bundle_dir / name, digest)
     common.check_manifest(source, manifest)
-    if manifest_path.read_bytes() != manifest_raw or sha(zip_path.read_bytes()) != manifest["archive_sha256"]:
+    if (
+        manifest_path.read_bytes() != manifest_raw
+        or sha(zip_path.read_bytes()) != manifest["archive_sha256"]
+    ):
         raise ValueError("Archive changed during static preparation")
     launch = [
-        sys.executable, "-I", "-X", "utf8", str(bundle_dir / "host.py"), "run",
-        "--bundle", str(bundle_dir), "--bundle-sha256", sha(bundle_raw),
-        "--run-dir", str(assembly / "run"),
-        "--ids", *(row["id"] for row in rows),
-        "--per-test-timeout", "300", "--pack-timeout", "7200",
+        sys.executable,
+        "-I",
+        "-X",
+        "utf8",
+        str(bundle_dir / "host.py"),
+        "run",
+        "--bundle",
+        str(bundle_dir),
+        "--bundle-sha256",
+        sha(bundle_raw),
+        "--run-dir",
+        str(assembly / "run"),
+        "--ids",
+        *(row["id"] for row in rows),
+        "--per-test-timeout",
+        "300",
+        "--pack-timeout",
+        "7200",
     ]
-    save(assembly / "ROOT-launch-plan.json", {
-        "status": "PREPARED_NOT_EXECUTED_ROOT_NATIVE_RELEASE_REQUIRED",
-        "command_array": launch, "bundle_sha256": sha(bundle_raw),
-        "source_head": manifest["head"], "source_manifest_sha256": sha(manifest_raw),
-        "source_archive_sha256": manifest["archive_sha256"], "source_files": len(manifest["files"]),
-        "root_release": str(release_path), "root_release_sha256": args.root_release_sha256,
-        "e0_acceptance_evidence": evidence, "image_id": args.image_id,
-        "native_executions": 0, "kill_credit": 0, "phase_acceptance": False,
-        "controls": "Known4+NEW4 only; no old cohorts, no per-fault full gate; unchanged gate500/300s/7200s/6slots/4GiB/uid1000/networknone/locks",
-        "mapping": mapping,
-    })
-    print(json.dumps({"status": "PREPARED_NOT_EXECUTED", "assembly": str(assembly), "bundle_sha256": sha(bundle_raw), "rows": 8}))
+    save(
+        assembly / "ROOT-launch-plan.json",
+        {
+            "status": "PREPARED_NOT_EXECUTED_ROOT_NATIVE_RELEASE_REQUIRED",
+            "command_array": launch,
+            "bundle_sha256": sha(bundle_raw),
+            "source_head": manifest["head"],
+            "source_manifest_sha256": sha(manifest_raw),
+            "source_archive_sha256": manifest["archive_sha256"],
+            "source_files": len(manifest["files"]),
+            "root_release": str(release_path),
+            "root_release_sha256": args.root_release_sha256,
+            "e0_acceptance_evidence": evidence,
+            "image_id": args.image_id,
+            "native_executions": 0,
+            "kill_credit": 0,
+            "phase_acceptance": False,
+            "controls": "Known4+NEW4 only; no old cohorts, no per-fault full gate; unchanged gate500/300s/7200s/6slots/4GiB/uid1000/networknone/locks",
+            "mapping": mapping,
+        },
+    )
+    print(
+        json.dumps(
+            {
+                "status": "PREPARED_NOT_EXECUTED",
+                "assembly": str(assembly),
+                "bundle_sha256": sha(bundle_raw),
+                "rows": 8,
+            }
+        )
+    )
     return 0
 
 

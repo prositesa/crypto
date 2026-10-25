@@ -1,0 +1,38 @@
+{
+  "syntax_compile_only": true,
+  "checks": [
+    {
+      "name": "ruff-basic",
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--select",
+        "E9,F,I",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\build_campaign.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\audit_saved_results.py"
+      ],
+      "exit": 1,
+      "log_sha256": "76c47d0eb2271af3b48fcefb844d01f47ac9df464bd9fc0503dee03116129224",
+      "native_executions": 0
+    },
+    {
+      "name": "static-audit",
+      "command": [
+        "C:/Python314/python.exe",
+        "-I",
+        "-X",
+        "utf8",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\build_campaign.py",
+        "static-audit"
+      ],
+      "exit": 0,
+      "log_sha256": "4f0a585239d3e58db0433492f370704ffe82c3bc029ca28795c6bd40db0ba6c4",
+      "native_executions": 0
+    }
+  ],
+  "product_imports": 0,
+  "pytest_runs": 0,
+  "Docker_runs": 0,
+  "actual_archive_bound": false
+}

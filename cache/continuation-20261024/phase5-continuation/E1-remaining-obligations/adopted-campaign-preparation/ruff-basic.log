@@ -1,0 +1,62 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> .cache\continuation-20261024\phase5-continuation\E1-remaining-obligations\adopted-campaign-preparation\audit_saved_results.py:2:1
+   |
+ 1 |   """Read-only saved-artifact audit of the adopted E1 eight-row campaign."""
+ 2 | / from __future__ import annotations
+ 3 | |
+ 4 | | import argparse
+ 5 | | import hashlib
+ 6 | | import importlib.util
+ 7 | | import json
+ 8 | | from collections import Counter
+ 9 | | from pathlib import Path, PurePosixPath
+10 | | import sys
+11 | | import xml.etree.ElementTree as ET
+   | |__________________________________^
+12 |
+13 |   sys.dont_write_bytecode = True
+   |
+help: Organize imports
+   |
+7  | import json
+8  + import sys
+9  + import xml.etree.ElementTree as ET
+10 | from collections import Counter
+11 | from pathlib import Path, PurePosixPath
+   - import sys
+   - import xml.etree.ElementTree as ET
+12 |
+   |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> .cache\continuation-20261024\phase5-continuation\E1-remaining-obligations\adopted-campaign-preparation\build_campaign.py:2:1
+   |
+ 1 |   """Build a deferred E1 eight-row bundle. No native execution entry point."""
+ 2 | / from __future__ import annotations
+ 3 | |
+ 4 | | import argparse
+ 5 | | import ast
+ 6 | | import hashlib
+ 7 | | import importlib.util
+ 8 | | import json
+ 9 | | from pathlib import Path
+10 | | import re
+11 | | import subprocess
+12 | | import sys
+   | |__________^
+13 |
+14 |   sys.dont_write_bytecode = True
+   |
+help: Organize imports
+   |
+8  | import json
+   - from pathlib import Path
+9  | import re
+10 | import subprocess
+11 | import sys
+12 + from pathlib import Path
+13 |
+   |
+
+Found 2 errors.
+[*] 2 fixable with the `--fix` option.

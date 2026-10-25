@@ -1,0 +1,59 @@
+{
+  "protected_file_count": 1314,
+  "protected_changes": [],
+  "other_protected_changes": [],
+  "new_only_paths": [
+    "src/trader_safebox/fsio.py",
+    "tests/safebox/frozen/test_fsio.py"
+  ],
+  "actual_new_source": {
+    "src/trader_safebox/fsio.py": {
+      "sha256": "e115cfd318f524925e1c2a9982519312054a4daf35bae7f78360fb12b6c520ee",
+      "bytes": 6594,
+      "lines": 193,
+      "functions": 11,
+      "test_functions": 0,
+      "assert_nodes": 0,
+      "imports": [
+        "collections.abc",
+        "os",
+        "pathlib",
+        "re",
+        "stat",
+        "sys",
+        "typing"
+      ]
+    },
+    "tests/safebox/frozen/test_fsio.py": {
+      "sha256": "c6ba4203af96e3232147b1257da3e375c8736720a47f96aaa4a47802e4df0a8f",
+      "bytes": 19259,
+      "lines": 606,
+      "functions": 52,
+      "test_functions": 23,
+      "assert_nodes": 62,
+      "imports": [
+        "collections.abc",
+        "hashlib",
+        "os",
+        "pathlib",
+        "pytest",
+        "re",
+        "select",
+        "signal",
+        "stat",
+        "sys",
+        "trader_safebox",
+        "typing"
+      ]
+    }
+  },
+  "syntax": "AST parse+compile only; no execution or imports",
+  "actual_context": {
+    "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-sf1-read\\CRYPTO",
+    "pyproject_sha256": "fa33cc700aa6d5953d147bcc87224eaf0b93b873fbafddb6c49b9961ad7f18ac",
+    "strict_mypy": "-I -X utf8 -m mypy --no-incremental; unchanged project config; actual worktree roots and no ignored imports/follow-skip",
+    "cache": "canonical implementation cache only"
+  },
+  "frozen_PR13_original_head": "6f904e4ceafa67999529fe8a4473e56777ce7da5",
+  "no_tests_native_Docker_productimports_Git_router_accounts": true
+}

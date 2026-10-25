@@ -1,0 +1,34 @@
+{
+  "proof": [
+    {
+      "path": "build_campaign.py",
+      "before": "c1684e024482b85f89e362e51a68bcba3ed481361591b046f854f9b58248a626",
+      "after": "598850278cd544286eb30e83affeeec4d5d93e121e0884a69c36e4f18456cc09",
+      "same_imports_reordered_only": true,
+      "all_nonimport_AST_exact": true,
+      "static_mapping_audit_reused_no_runtime_rerun": true
+    },
+    {
+      "path": "audit_saved_results.py",
+      "before": "e190552eed21632459fb972d38982f7b29cb5d5ea81ccec51f6b0e97149099d9",
+      "after": "a21d07d5f2fc2b995ffb7c8baa5ab2137f48bba7b53694980b11142eb67a85da",
+      "same_imports_reordered_only": true,
+      "all_nonimport_AST_exact": true,
+      "static_mapping_audit_reused_no_runtime_rerun": true
+    }
+  ],
+  "checks": [
+    {
+      "name": "ruff-final",
+      "exit": 0,
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "name": "format-final",
+      "exit": 0,
+      "log_sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938"
+    }
+  ],
+  "initial_Ruff_import_order_RED_retained": true,
+  "native0": true
+}

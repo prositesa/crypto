@@ -1,8 +1,8 @@
 ---
 
-## 2026-10-25 current: PR18 merged; E0 actual correction; E1 reviewederratum adopted
+## 2026-10-25 current: source review E0 resolved, native queued, SF1 claimed
 
-Canonicaloriginal ONmain; closedLinuxPR18dd7a is frozenreviewcopy. Activework only in claimed tasktrees, cache/sharedmemory originalowned. Do notuse oldcheckpoint_current.py six-rootclosedbranch writer.
+Canonicaloriginal ONmain, same sharedmemory/cache; closedPR18branchdd7a frozen, do notuseold sixrootcheckpoint writer. Runtime productLinuxonly; router/accounts deferred.
 
 ## Now (single current state; 2026-10-25; owners remain on the work board)
 
@@ -39,13 +39,15 @@ Canonicaloriginal ONmain; closedLinuxPR18dd7a is frozenreviewcopy. Activework on
 - **Final source reviews:** PR10 CLOSED0findings50924602 on d513; gate pending, original six
   StageA RED/raw02377 and diagnostic6PASS/da5b NONREPRODUCTION retained, no guessedclockfix.
   PR13 CLOSED0newfindings59e2b621 on6f90/all1379/99files; whole gate and corpus debt separate.
-  PR14 CHANGES_REQUIRED oneP2 PR14-F01/report2bf6d86c: static guard accepts nonexistent
-  trader_domain.phase_gate.live_lock_open instead of actual trader.config.phase_gate.live_lock_open.
-  KR4 directly owns ONLY exec_static.py +test_exec_static.py in PR14; exact identity, genuine
-  configured int argument, actual-origin positive and oldnamespace/lookalike rejection. No native
-  phasegate/config/risk/clock/limit changes. ROOT commits with HANDOFF, runs affected checks and
-  obtains same final-batch finding resolution plus corrected-source acceptance. Old gate52643
-  continues on1f90 and does not accept future corrected source. Propagate accepted E0 to PR15.
+  PR14 SAMEFINALBATCH CLOSED0open sourcefindings after resolution19407040, original2bf6
+  preserved. Actual correctedhead5bea504cc4796f5d1d2349bb8ef75c3a71121d4c/rule24718a90/
+  test33224507/source-readyc362b17c pushed. ONLY actualnativeidentity literal changes inrule,
+  genuine configuredint fixtures/6nativealiases/6lookalikerejections/independentactualorigin;
+  35oldassertAST retained/41total/335src unchanged, syntax/Ruff/format/mypy2 GREEN.
+  Newsource archiveP5-E0-NATIVE-GATE-FIX-SOURCE/all1300/ZIPd64f96ae frozenbyteexact.
+  ActualaffectedLinuxselection5selectors/18source-expectedcases session91352 QUEUED behind
+  original6slotjobs, notcollected/PASS. Oldgate52643 continues on immutable1f90, not acceptance
+  of correctedsource. Requiredcorrectedsourceacceptance pending; propagate accepted E0 toPR15.
 - **P5 retained evidence / open work:** models148 qualified143+5, IDs94, writes426, OP4x2actual10k;
   UserEvent c46eb815/a574dfb6 actual133PASS/b8bbad93; scope56/f074 plus scanner1/86bb;
   VenueEvents2/45044f67; cross-book property1d211602 actual100valid/0failing0invalid/0b62f1bd,
@@ -76,6 +78,16 @@ Canonicaloriginal ONmain; closedLinuxPR18dd7a is frozenreviewcopy. Activework on
   OPEN, four production pins UNKNOWN/publicentryHELD. Provider reviewer CLAIMED primary
   inventory/first disjoint source proposal; frozen PR13head6f90 untouched. No accounts needed
   to advance independent programming; actual account/capture acceptance stays deferred.
+- **P6 SF1 verified READ kernel CLAIMED (source not yet implemented):** primaryproposal
+  ee890804/sourceproof18b71f02 accepted as bounded prerequisite; original existing SI vault
+  and SI11 work preserved, no duplicate fsio candidate found in bounded inventory. Temporary
+  taskworktree C:/Users/NSDAA/.codex/worktrees/p6-sf1-read/CRYPTO, branchcodex/p6-sf1-read
+  basedon6f90. Provider author DIRECTONLY new src/trader_safebox/fsio.py and
+  tests/safebox/frozen/test_fsio.py. ROOT owns2newMANIFEST FILE/INVARIANT hashrows and docs/
+  Git/native. Descriptor-relative nofollow/nonblock/regular/nlink1/bounded-copy+verify/use
+  samecopy and actual filesystem rejection/cleanup tests. No crossvaultimports/faketrust/
+  runtimewiring/paidcalls. SF1WRITE andactualsignedloader/authority remain OPEN. FrozenPR13
+  worktree/archive/gate97452 unchanged. Publishexactclaimbeforeauthor starts.
 - **Workflow / NEXT:** claimed routine fixes and necessary checks advance without micro-review
   blocking (user893-907, AGENTS2d5161fb). One final integrated independent review per actual PR
   plus required source gates before merge; never infer acceptance from mergeable/emptyCI.
@@ -88,7 +100,7 @@ Canonicaloriginal ONmain; closedLinuxPR18dd7a is frozenreviewcopy. Activework on
   together and update existing shared memory before any pause.
 
 
-## Historical shared-memory metadata/content (retained bytes)
+## Historical metadata/content retained bytes
 
 name: pr-workflow
 description: Since 2026-10-23 the user wants new work reviewed through GitHub pull requests; where the open PR is and how Claude/Codex continue it

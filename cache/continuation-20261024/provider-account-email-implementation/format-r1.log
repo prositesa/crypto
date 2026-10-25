@@ -1,0 +1,46 @@
+unformatted: File would be reformatted
+   --> src\trader_domain\brain_identity.py:186:25
+    |
+185 |             else:
+    -                 valid = valid and self.email is None and self.source is IdentitySource.CODEX_ACCOUNT_READ
+186 +                 valid = (
+187 +                     valid
+188 +                     and self.email is None
+189 +                     and self.source is IdentitySource.CODEX_ACCOUNT_READ
+190 +                 )
+191 |         if not valid:
+--------------------------------------------------------------------------------
+243 |     if status.signed_in is not True or status.reason is not None:
+    -         return _unknown(binding, source, observed, IdentityReason.UNSUPPORTED_AUTH, status.signed_in)
+244 +         return _unknown(
+245 +             binding, source, observed, IdentityReason.UNSUPPORTED_AUTH, status.signed_in
+246 +         )
+247 |     return _reported_email(document, binding, source, observed)
+--------------------------------------------------------------------------------
+262 |     result = _object(document["result"])
+    -     if result is None or type(result.get("requiresOpenaiAuth")) is not bool or "account" not in result:
+263 +     if (
+264 +         result is None
+265 +         or type(result.get("requiresOpenaiAuth")) is not bool
+266 +         or "account" not in result
+267 +     ):
+268 |         return _unknown(binding, source, observed, IdentityReason.MALFORMED_METADATA)
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\brain\test_account_identity.py:186:9
+    |
+185 |         "Alice\ud800@domain.test",
+    -         '<Alice>@domain.test',
+186 +         "<Alice>@domain.test",
+187 |         '"Alice"@domain.test',
+--------------------------------------------------------------------------------
+200 |
+    - @pytest.mark.parametrize("email", ["بريد@domain.test", "École+日本@domain.test", "A\u0301@domain.test"])
+201 + @pytest.mark.parametrize(
+202 +     "email", ["بريد@domain.test", "École+日本@domain.test", "A\u0301@domain.test"]
+203 + )
+204 | def test_unicode_letters_and_combining_characters_are_preserved_not_normalized(email: str) -> None:
+    |
+
+2 files would be reformatted

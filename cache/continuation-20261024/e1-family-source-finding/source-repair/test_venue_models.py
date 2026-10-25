@@ -489,7 +489,7 @@ def test_position_quantity_keeps_the_native_listing_unit(segment: ContractVenue)
         position(scope=own_scope, key=key, qty_unit=wrong)
 
 
-@pytest.mark.parametrize("factory", (observed_order, position), ids=("order", "position"))
+@pytest.mark.parametrize("factory", [observed_order, position], ids=("order", "position"))
 @pytest.mark.parametrize(
     ("family", "segment"),
     [
@@ -518,7 +518,7 @@ def test_order_and_position_preserve_each_explicit_native_futures_family(
     assert row.model_dump(mode="json")["family"] == family.value
 
 
-@pytest.mark.parametrize("factory", (observed_order, position), ids=("order", "position"))
+@pytest.mark.parametrize("factory", [observed_order, position], ids=("order", "position"))
 def test_order_and_position_keep_explicit_unknown_family_without_symbol_inference(
     factory: Callable[..., vm.VenueOrder | vm.VenuePosition],
 ) -> None:
@@ -529,14 +529,12 @@ def test_order_and_position_keep_explicit_unknown_family_without_symbol_inferenc
     assert not row.family.is_known
 
 
-@pytest.mark.parametrize("factory", (observed_order, position), ids=("order", "position"))
+@pytest.mark.parametrize("factory", [observed_order, position], ids=("order", "position"))
 def test_order_and_position_require_family_in_the_native_input(
     factory: Callable[..., vm.VenueOrder | vm.VenuePosition],
 ) -> None:
     row = factory(family=ContractFamily.CRYPTO_PERPETUAL)
-    fields = {
-        name: getattr(row, name) for name in type(row).model_fields if name != "family"
-    }
+    fields = {name: getattr(row, name) for name in type(row).model_fields if name != "family"}
     with pytest.raises(ValidationError) as caught:
         type(row).model_validate(fields, strict=True)
     assert [(error["loc"], error["type"]) for error in caught.value.errors()] == [
@@ -544,7 +542,7 @@ def test_order_and_position_require_family_in_the_native_input(
     ]
 
 
-@pytest.mark.parametrize("factory", (observed_order, position), ids=("order", "position"))
+@pytest.mark.parametrize("factory", [observed_order, position], ids=("order", "position"))
 @pytest.mark.parametrize(
     "family", [None, "CRYPTO_PERPETUAL", "UNKNOWN", ContractVenue.USD_M, 0, True]
 )
@@ -557,7 +555,7 @@ def test_order_and_position_refuse_non_native_family_values(
     assert caught.value.errors()[0]["loc"] == ("family",)
 
 
-@pytest.mark.parametrize("factory", (observed_order, position), ids=("order", "position"))
+@pytest.mark.parametrize("factory", [observed_order, position], ids=("order", "position"))
 def test_snapshot_copy_preserves_and_revalidates_the_native_family(
     factory: Callable[..., vm.VenueOrder | vm.VenuePosition],
 ) -> None:

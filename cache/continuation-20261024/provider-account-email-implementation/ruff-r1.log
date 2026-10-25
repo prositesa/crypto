@@ -1,0 +1,170 @@
+line-too-long: Line too long (105 > 100)
+   --> src\trader_domain\brain_identity.py:186:101
+    |
+184 |                 valid = valid and _email(self.email)
+185 |             else:
+186 |                 valid = valid and self.email is None and self.source is IdentitySource.CODEX_ACCOUNT_READ
+    |                                                                                                     ^^^^^
+187 |         if not valid:
+188 |             raise ValueError("IDENTITY_INVALID_OBSERVATION")
+    |
+
+boolean-type-hint-positional-argument: Boolean-typed positional argument in function definition
+   --> src\trader_domain\brain_identity.py:196:5
+    |
+194 |     observed: UtcNs,
+195 |     reason: IdentityReason,
+196 |     auth: bool | None = None,
+    |     ^^^^
+197 | ) -> IdentityObservation:
+198 |     return IdentityObservation(binding, auth, EmailState.UNKNOWN, None, source, observed, reason)
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> src\trader_domain\brain_identity.py:221:87
+    |
+219 | ) -> IdentityObservation:
+220 |     if "email" not in document:
+221 |         return _unknown(binding, source, observed, IdentityReason.EMAIL_NOT_REPORTED, True)
+    |                                                                                       ^^^^
+222 |     value = document["email"]
+223 |     if value is None and source is IdentitySource.CODEX_ACCOUNT_READ:
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> src\trader_domain\brain_identity.py:224:45
+    |
+222 |     value = document["email"]
+223 |     if value is None and source is IdentitySource.CODEX_ACCOUNT_READ:
+224 |         return IdentityObservation(binding, True, EmailState.ABSENT, None, source, observed, None)
+    |                                             ^^^^
+225 |     if not _email(value):
+226 |         return _unknown(binding, source, observed, IdentityReason.INVALID_EMAIL, True)
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> src\trader_domain\brain_identity.py:226:82
+    |
+224 |         return IdentityObservation(binding, True, EmailState.ABSENT, None, source, observed, None)
+225 |     if not _email(value):
+226 |         return _unknown(binding, source, observed, IdentityReason.INVALID_EMAIL, True)
+    |                                                                                  ^^^^
+227 |     return IdentityObservation(
+228 |         binding, True, EmailState.KNOWN, cast("str", value), source, observed, None
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> src\trader_domain\brain_identity.py:228:18
+    |
+226 |         return _unknown(binding, source, observed, IdentityReason.INVALID_EMAIL, True)
+227 |     return IdentityObservation(
+228 |         binding, True, EmailState.KNOWN, cast("str", value), source, observed, None
+    |                  ^^^^
+229 |     )
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> src\trader_domain\brain_identity.py:238:79
+    |
+236 |     status = parse_claude_auth_status(data.decode("utf-8"))
+237 |     if status.signed_in is False:
+238 |         return _unknown(binding, source, observed, IdentityReason.SIGNED_OUT, False)
+    |                                                                               ^^^^^
+239 |     if status.signed_in is not True or status.reason is not None:
+240 |         return _unknown(binding, source, observed, IdentityReason.UNSUPPORTED_AUTH, status.signed_in)
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader_domain\brain_identity.py:240:101
+    |
+238 |         return _unknown(binding, source, observed, IdentityReason.SIGNED_OUT, False)
+239 |     if status.signed_in is not True or status.reason is not None:
+240 |         return _unknown(binding, source, observed, IdentityReason.UNSUPPORTED_AUTH, status.signed_in)
+    |                                                                                                     ^
+241 |     return _reported_email(document, binding, source, observed)
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> src\trader_domain\brain_identity.py:257:101
+    |
+255 |         return _unknown(binding, source, observed, IdentityReason.RPC_MISMATCH)
+256 |     result = _object(document["result"])
+257 |     if result is None or type(result.get("requiresOpenaiAuth")) is not bool or "account" not in result:
+    |                                                                                                     ^^^
+258 |         return _unknown(binding, source, observed, IdentityReason.MALFORMED_METADATA)
+259 |     if result["account"] is None and result["requiresOpenaiAuth"] is True:
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> src\trader_domain\brain_identity.py:260:79
+    |
+258 |         return _unknown(binding, source, observed, IdentityReason.MALFORMED_METADATA)
+259 |     if result["account"] is None and result["requiresOpenaiAuth"] is True:
+260 |         return _unknown(binding, source, observed, IdentityReason.SIGNED_OUT, False)
+    |                                                                               ^^^^^
+261 |     account = _object(result["account"])
+262 |     if (
+    |
+
+bad-quotes-inline-string: [*] Single quotes found but double quotes preferred
+   --> tests\unit\brain\test_account_identity.py:186:9
+    |
+184 |         "Alice\u00a0@domain.test",
+185 |         "Alice\ud800@domain.test",
+186 |         '<Alice>@domain.test',
+    |         ^^^^^^^^^^^^^^^^^^^^^
+187 |         '"Alice"@domain.test',
+188 |         " Alice@domain.test",
+    |
+help: Replace single quotes with double quotes
+    |
+185 |         "Alice\ud800@domain.test",
+    -         '<Alice>@domain.test',
+186 +         "<Alice>@domain.test",
+187 |         '"Alice"@domain.test',
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> tests\unit\brain\test_account_identity.py:201:99
+    |
+201 | @pytest.mark.parametrize("email", ["بريد@domain.test", "École+日本@domain.test", "A\u0301@domain.test"])
+    |                                                                                                     ^^^^
+202 | def test_unicode_letters_and_combining_characters_are_preserved_not_normalized(email: str) -> None:
+203 |     observation = _parse(_claude(email=email))
+    |
+
+unnecessary-encode-utf8: [*] Unnecessary UTF-8 `encoding` argument to `encode`
+   --> tests\unit\brain\test_account_identity.py:211:39
+    |
+209 |     tail = "@domain.test"
+210 |     local_bytes = MAX_EMAIL_BYTES - len(tail.encode("utf-8"))
+211 |     email = "é" * (local_bytes // len("é".encode("utf-8"))) + tail
+    |                                       ^^^^^^^^^^^^^^^^^^^
+212 |     assert len(email.encode("utf-8")) == MAX_EMAIL_BYTES
+213 |     assert _parse(_claude(email=email)).email == email
+    |
+help: Remove unnecessary `encoding` argument
+    |
+210 |     local_bytes = MAX_EMAIL_BYTES - len(tail.encode("utf-8"))
+    -     email = "é" * (local_bytes // len("é".encode("utf-8"))) + tail
+211 +     email = "é" * (local_bytes // len("é".encode())) + tail
+212 |     assert len(email.encode("utf-8")) == MAX_EMAIL_BYTES
+    |
+
+set-attr-with-constant: [*] Do not call `setattr` with a constant attribute value. It is not any safer than normal property access.
+   --> tests\unit\brain\test_account_identity.py:446:9
+    |
+444 |     assert EMAIL not in repr(observation)
+445 |     with pytest.raises(FrozenInstanceError):
+446 |         setattr(observation, "email", "Other@domain.test")
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Replace `setattr` with assignment
+    |
+445 |     with pytest.raises(FrozenInstanceError):
+    -         setattr(observation, "email", "Other@domain.test")
+446 +         observation.email = "Other@domain.test"
+447 |
+    |
+
+Found 14 errors.
+[*] 3 fixable with the `--fix` option.

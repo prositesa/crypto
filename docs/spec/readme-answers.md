@@ -1100,7 +1100,7 @@ No email is guessed from an account label or username, and no credential/JWT fil
 Auth/UI confirmation is separate from successful inference and full production readiness.
 After the explained automatic-review rejection, user explicitly answered «افحصه» to allowing
 Copilot session-only trust of /home/trader/ai-probe/empty. That single probe is complete and
-closed, without persistent trust or prompts. Grok probe closure approval is still pending.
+closed, without persistent trust or prompts. The user subsequently explicitly approved closing only the Grok probe session; the former pending approval status is historical.
 
 
 ## 2026-10-25 — Finish phases 5 and 6 completely, then continue through the final phase

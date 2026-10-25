@@ -1,0 +1,70 @@
+{
+  "B6_or_Phase6_accepted": false,
+  "claim": {
+    "branch": "91d1cfdeca51182da588f1ef938d51cc87047b4e",
+    "canonical": "19a30eedf27daeec87a5719ebbfd53159b0652d2",
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-b6-core-link\\claim.json",
+    "sha256": "bb9bcfd503e97a6804a48905808482e7877309b5ff86ca796c85263295e0212e"
+  },
+  "findings": [],
+  "link_author_source_review": "NOT_READY; unready link.py/test_link_client.py were not read, edited or accepted. Continue coding/checks without per-slice review blocking.",
+  "metadata": {
+    "PINNED_BRAIN_RESTRICTED_exact": true,
+    "new2_grants": [
+      "src/trader_harness/supervisor/link.py SCOPE-NET imports socket",
+      "src/trader_harness/supervisor/link.py SCOPE-NET calls open_unix_connection"
+    ],
+    "new_authority": "Exact fixed /run/trader-brain/brain.sock plus real uid1001; separate from attestd uid1120 endpoint.",
+    "no_SCOPECRED_PROC_or_restricted_grant": true,
+    "old2_attestd_grants_AST_exact": true,
+    "prep_grok_old15_defs_AST_exact": true,
+    "sole_changed_assertion_scope": "Exact grant tuple expands from old2 attestd rows to old2+new2 core link rows; packages and empty restricted pin remain unchanged.",
+    "sole_changed_def": "test_scope_adds_only_grok_and_the_exact_local_attestd_link"
+  },
+  "native": "ROOT reports metadata static3 GREEN; no terminal log independently claimed here. No tests or runtime by reviewer.",
+  "plan": {
+    "before_sha256": "bd0b81706aa4db7917cad58ad58e708454ee13d006d60e86c9d23b301b09def2",
+    "changed_scope": "One explicit 5.3 clarification paragraph only; original disjoint application-direction tables retained.",
+    "governing_spec_search": "Read/search master-prompt, RULES-PRECEDENCE and readme-answers for brain.sock/RunnerHello/HELLO/acknowledgement/uid1001: no incompatible pinned ACK format found; no missing user approval inferred.",
+    "interpretation": "B6 already requires actual core peer uid1001 and acknowledgement before spawn, while5.3 listed no ACK verb/schema. Reusing exact existing canonical RunnerHello echo only at startup resolves that implementation ambiguity explicitly; no new DTO or application verb is introduced.",
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\PLAN.md",
+    "primary_lines": [
+      441,
+      445,
+      874,
+      875
+    ],
+    "sha256": "ed391e9041ed8b6478da35196c33839acb5acb5c6c311302b0852dbca7ba8b2b"
+  },
+  "required_followup_within_same_batch": [
+    "Review exact frozen link/test source for kernel auth-before-bytes, canonical exact HELLO handshake and application direction/lateHELLO refusal.",
+    "Check existing frame bounds/rate rules, connection failure/EOF lifecycle and tests for wrong peer/nonce/provider/version/tree/direction with independent oracles.",
+    "Qualify source/native evidence for complete bounded link component before merge; do not infer BrainRunner/CallSpawner/core receiver/production integration from client-only work."
+  ],
+  "reviewer": "e1_guard_final_review independent of ROOT metadata and handoff_audit link author",
+  "reviewer_actions": {
+    "new_inventory": 0,
+    "product_imports": 0,
+    "source_docs_Git": 0,
+    "spawn": 0,
+    "tests_native": 0,
+    "writes": "Only this B6 integrated-review cache record"
+  },
+  "same_B6_integrated_batch_open": true,
+  "schema": "p6-b6-same-integrated-batch-design-metadata-review-v1",
+  "source_pins": {
+    "src/trader_domain/brain_wire.py": "5c128a457dbe77106df1c72ade443838147e1816bfbe91b2b59028b530119855",
+    "tests/architecture/rules/scope_brain.py": "9676ecf6683a34ca16cd123a20a48b6e594ddb40b81c4966c30ce3218fb0ea23",
+    "tests/unit/brain/test_prep_grok.py": "2e4d3e6c760072403819e092dbefcaa2b5a38520b93058e3a45c15f53b0171b4"
+  },
+  "spawn_or_production_authority": false,
+  "status": "DESIGN_AND_METADATA_SOURCE_CLOSED_ZERO_FINDINGS_LINK_SOURCE_AND_NATIVE_REVIEW_PENDING",
+  "utc": "2026-10-25T22:56:57.520471+00:00",
+  "wire": {
+    "all_direction_tables_body_models_and_schemas_AST_exact": true,
+    "canonical_echo": "Existing decode_frame re-encodes decoded message and requires exact byte spelling; HELLO body contains provider_id/cli_version/tree_sha256/start_nonce. This permits equality of the decoded typed original while enforcing canonical bytes.",
+    "phase_separation": "HELLO-only receive during handshake; no application frame before exact echo. After handshake only LINK_VERBS_TO_RUNNER inbound and ordinary LINK_VERBS_TO_CORE outbound; a late HELLO is refused. Existing disjoint application tables remain unchanged.",
+    "runtime_module_AST_exact_after_docstrings_removed": true,
+    "uid_authentication": "Must inspect actual kernel SO_PEERCRED==1001 before any HELLO request bytes; no caller-supplied ACK authority."
+  }
+}

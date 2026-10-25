@@ -94,6 +94,16 @@ commit. History stays in git; this file says only what is true now.
   pending. Gate52643 stays frozen1f90 and finishesnaturally; not acceptance ofthiscorrection.
   ROOT freezes newcommittedsource thenruns affectedLinuxselection and requiredcorrectedsource
   acceptance, preservesalloldraw; no product/config/risk/clock/limits changed.
+- **P6 SF1 verified READ kernel CLAIMED (source not yet implemented):** primaryproposal
+  ee890804/sourceproof18b71f02 accepted as bounded prerequisite; original existing SI vault
+  and SI11 work preserved, no duplicate fsio candidate found in bounded inventory. Temporary
+  taskworktree C:/Users/NSDAA/.codex/worktrees/p6-sf1-read/CRYPTO, branchcodex/p6-sf1-read
+  basedon6f90. Provider author DIRECTONLY new src/trader_safebox/fsio.py and
+  tests/safebox/frozen/test_fsio.py. ROOT owns2newMANIFEST FILE/INVARIANT hashrows and docs/
+  Git/native. Descriptor-relative nofollow/nonblock/regular/nlink1/bounded-copy+verify/use
+  samecopy and actual filesystem rejection/cleanup tests. No crossvaultimports/faketrust/
+  runtimewiring/paidcalls. SF1WRITE andactualsignedloader/authority remain OPEN. FrozenPR13
+  worktree/archive/gate97452 unchanged. Publishexactclaimbeforeauthor starts.
 - **Workflow / NEXT:** claimed routine fixes and necessary checks advance without micro-review
   blocking (user893-907, AGENTS2d5161fb). One final integrated independent review per actual PR
   plus required source gates before merge; never infer acceptance from mergeable/emptyCI.
@@ -109,10 +119,11 @@ commit. History stays in git; this file says only what is true now.
 
 | Task | Machine | State |
 |---|---|---|
+| Phase6 SF1 verified READ kernel | win-naji; Codex01a16a93 provider_final_review/ROOTcoord; codex/p6-sf1-read | CLAIMED newfsio.py+frozen/test_fsio.py ONLY at p6-sf1-read taskworktree/base6f90; proposalee890804. ROOTmanifest2newactualhashrows/docs/Git/native; frozenPR13 untouched. BoundedREAD only, WRITE/actual trust/loader/fullP6 OPEN. |
 | P5 E1 adopted mutation campaign preparation | win-naji; Codex01a16a93 handoff_audit/ROOTcoord | CLAIMED cache-only immutable builder for adopted8catalogue33332623/reviewb643; no product/test/plan/native/Git edits. Existingdriver byteexact, defer archivefreeze/native release until acceptedE0. ROOT owns actual release and acceptance. |
 | P5 E0 native phase-gate identity repair | win-naji; Codex01a16a93 kr4_review/ROOTcoord; PR14 | COMMITTED_PUSHED 5bea504cc4796f5d1d2349bb8ef75c3a71121d4c/c362b17c; exactnativeidentity/static2GREEN/335srcunchanged. ROOT affectedLinux18+correctedsourcegate+samebatchresolution pending; oldgate52643on1f90 continuesnaturally. |
 | P5 E1 verification clarification independent review | win-naji; Codex01a16a93 foundation_final_review/ROOTcoord | CLOSED independentb643ec6b APPROVED exact verification-onlyerratum/8distinctcurrentfaults/oracles, originalmissing4 UNKNOWN/no equivalence. ROOTadopted explicitreceipt, native0/kill0. |
-| Phase6 next disjoint programming plan | win-naji; Codex01a16a93 provider_final_review/ROOTcoord | CLAIMED readonly primaryPLAN/currentcode inventory, proposefirstspecificunfinishedSF1/RootPolicy/charter/observer/authority sourceclaim; reuseexistingwork/frozenPR13scope6f90 unchanged. No fakeS09/CLIcalls/accounts/installs/native/router. |
+| Phase6 next disjoint programming plan | win-naji; Codex01a16a93 provider_final_review/ROOTcoord | CLOSED proposalee890804/sourceproof18b71f02; primarySF1 READ firstboundedtask, retainedSI3/SI11materials intact. ROOTaccepted separatetaskbranch/sourceclaim; no source/native byinventory. |
 | PR10+PR14 final independent integrated reviews | win-naji; Codex01a16a93 NEWfoundation_final_review/ROOTcoord | PR10SOURCECLOSED50924602/d513/0findings; gate33790pending. PR14CHANGES_REQUIRED2bf6d86c/oneP2 wrongactualphasegate namespace; exact2filefixKR4claimed, samefinalbatchresolutionafteractualfix. No native/oldgates byreviewer. |
 | PR13 final independent integrated review | win-naji; Codex01a16a93 NEWprovider_final_review/ROOTcoord | SOURCECLOSED59e2b621/6f90/1379pins+99files exact; qualifiedkernel15nonterminal+actual1 accepted honestly. Wholegate97452/111cellcorpusdebt(grokS09missing) stillOPEN/no merge-ready/fullP6claim. |
 | P5 E1 contract-based verification clarification | win-naji; Codex01a16a93 handoff_audit/ROOTcoord | ADOPTED ROOT e1-erratum-adoption-and-continuation/ROOT-adoption.json after independentb643ec6b; proposal81d58/catalogue33332623. P5PLAN oneinsertion preserves originalrow/allotherbytes; known4+NEW4/minimum8, missing4UNKNOWN. Native0; E0/freeze/causal trials/finalgate remain. |

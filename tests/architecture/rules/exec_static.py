@@ -84,8 +84,8 @@ REFUSED_ENDPOINT_NAMES = frozenset(
 _FORBIDDEN_FINANCIAL_PART = re.compile(
     r"(?:^|[/_-])(?:withdraw(?:al)?|transfer|convert|sub-?account|asset|earn|lending|loan)(?:[/_-]|$)"
 )
-# Exact inherited READ-side debt, not a package exemption. No new or changed holder is
-# accepted. P5 E7 / LX L6 / SI9 remove these original signing paths; E0 does not migrate keys.
+# Exact inherited READ-side debt, not a package exemption. These three pre-E7
+# transport holders stay frozen until their planned signing migration.
 LEGACY_SIGNING_AST = {
     "src/trader/adapters/base/transport/signing.py": (
         "4466a4c7e648a8a18913a4764379d3ea3547b6b7ef59205d6ce762c68b9f0f1f"
@@ -93,11 +93,19 @@ LEGACY_SIGNING_AST = {
     "src/trader/adapters/base/transport/hmac_key.py": (
         "1b44aa7ad2fc8ca7f6bb87da3f1c3bc18f40ec341244bc902bfa6295abfb00de"
     ),
-    "src/trader/admin/vault/keypairs.py": (
-        "49cf90c0b6e008c0f344e64384e27f19a190f20d2cd3037eb82a331579eff19d"
-    ),
     "src/trader/adapters/binance/client.py": (
         "3a1c2a121ea0f427fffd9f8f969cea44d3828b2222a0e48b094b227e110ff32f"
+    ),
+}
+# Q-SI3-1/A3 (readme-answers800-808) retains the program vault/KeyManager until
+# SI9. These exact Linux sources are byte-identical to accepted PR18 e137/adffa;
+# their path and AST must both match. No vault-package or new-holder exemption.
+CORE_A3_VAULT_AST = {
+    "src/trader/admin/vault/keypairs.py": (
+        "aa740cd94fd70590172f24d1f4af698fb6e95eb9b2db10af36f1fd46fba76646"
+    ),
+    "src/trader/admin/vault/fileformat.py": (
+        "f606699cadf5d4b38a15d6dc86c64c35547d8decd31ae6bce6115dac1a6d771c"
     ),
 }
 _SECRET_HEADER_KEYS = frozenset(
@@ -530,11 +538,13 @@ def signing_findings(tree: ast.Module, label: str) -> list[Violation]:
 
 
 def scan_signing_boundary(tree: ast.Module, label: str) -> list[Violation]:
-    """Only sbox signs. Explicit immutable pre-E7 read holders remain migration debt."""
+    """Keep exact pre-E7 READ debt and the approved interim A3 program vault pinned."""
     if label.startswith("src/trader_safebox/"):
         return []
     findings = signing_findings(tree, label)
     expected = LEGACY_SIGNING_AST.get(label)
+    if expected is None:
+        expected = CORE_A3_VAULT_AST.get(label)
     if expected is None:
         return findings
     actual = hashlib.sha256(ast.dump(tree, include_attributes=False).encode("utf-8")).hexdigest()

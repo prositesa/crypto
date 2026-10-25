@@ -1,0 +1,47 @@
+{
+  "schema": "p6-same-integrated-batch-native-uid-extension-v1",
+  "status": "BOUNDED_NATIVE_COMPONENT_CLOSED_NO_OPEN_FINDINGS",
+  "same_PR13_final_batch": true,
+  "reviewer": "e1_guard_final_review independent of handoff_audit fixture and ROOT native run",
+  "source": "bbe6167f79b2e5630c013996498c38307d904228",
+  "proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-authenticated-fault-client\\native-final-review\\native-source-proof.json",
+  "proof_sha256": "83b03a85cd3223ffa3ebbf597315fbe89779ba2150fe4d5e9e1b6dc0482660ec",
+  "previous_source_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-authenticated-fault-client\\final-integrated-review\\source-review.json",
+    "sha256": "a7c38935c698ef7f9dcb1148b621900f89a38de79fc90bc7e97e91501889d160",
+    "ordinary60_raw": "d21ea20b28fb7387bb34d435297a90ef91088aed4005880da4a4d474176023ab",
+    "replayed": false
+  },
+  "findings": [],
+  "qualified_controls": [
+    "UID1120_1134_PIPE_FAULT_ROUTE",
+    "CONTEXT_AND_ONE_USE_DENY_ONLY",
+    "EOF_CLEANUP_LEASE_NO_ATTEST",
+    "UID1121_REFUSED_BEFORE_REQUEST"
+  ],
+  "actual_cases": 2,
+  "native_actions_by_reviewer": 0,
+  "actual_observations": {
+    "positive": "Real uid1120 listener created after UID drop; real uid1134 client; SO_PEERCRED PIDs15/16+UID/GID verified cross-side and against root-observed server kernel. Both have empty groups/zero caps in samePIDns. Native owned pipe\u2192ToolFaultExecution\u2192AttestServer\u2192independent AttestFaultClient\u2192BrainRunner AdmissionRefusal LOCKDOWN_VIOLATION; exact request/context hashes match. No patch to peer reader/issuer registry and no manufactured receipt. Foreign context denied before real same receipt accepted once, reuse/reexecute refused.",
+    "cleanup": "Actual controlEOF once, ownerTask.done before backend return, SlotPool.total1 atEOF\u21920 after handler; submit_count0 and no fabricated BrainCallResult/AttestFrame. Both real children exit0; empty untruncated stderr.",
+    "negative": "Real uid1121 server/PID17 refused by uid1134 client/PID18 before request text; actualserver received_bytes0, no factory/submit, no receipt, Runner CLI_ERROR execution_failed.",
+    "binding": "All1404 exact archive/source/private inventories unchanged; allraw logs and manifest/ZIP/plan/fixture/harness/codeorigins rehashed. Frozenimageb04/gate447/offline locks/resources retained.",
+    "repair": "First attempt remains RED/INFRA/controls0 due fixture root-owned0755 parent prevented asyncio listener unlink. V2 only delegates mounted parent to trusted fixture serverUID:UID0755 and restoresroot0700; exact rawstderr rule and source/UID/oracles/limits unchanged. Sibling planfile selection prevents overwriting original; no product repair or suppression claimed."
+  },
+  "acceptance_limits": [
+    "Controlled testprofile tree digest is the actual fixture-code SHA, not a vendor CLI tree/release pin.",
+    "Same container/PID namespace proof does not establish router cross-container PID/usernamespace visibility/mapping.",
+    "No real provider CLI, paid model call, production IMAGE factory, release/trust/charter/custody/authority, S09 corpus or wholeP6 acceptance.",
+    "No replay of ordinary60/old65/88/121/73 or the four completed UID controls is required without a new source/failure concern."
+  ],
+  "next": "ROOT may record bounded native component review closed. S09 requires separately claimed corpus/test adapter programming; preserve production/SF1/wholeP6 open debt.",
+  "full_P6_accepted": false,
+  "S09_accepted": false,
+  "production_factory_accepted": false,
+  "reviewer_actions": {
+    "product_imports": 0,
+    "source_docs_Git_edits": 0,
+    "tests_Docker_native": 0,
+    "writes": "ONLY native-final-review cache JSONs"
+  }
+}

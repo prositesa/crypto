@@ -1,0 +1,55 @@
+{
+  "schema": "p6-genuine-uid-native-independent-proof-v1",
+  "source": "bbe6167f79b2e5630c013996498c38307d904228",
+  "all1404archive_private_before_after_pins_independently_rehashed": true,
+  "raw_artifacts_all_rehashed": 21,
+  "archive_zip": "5d61fba28a9c772ed238461c5b660519f00166fa90b1edd7a37aea694a9ec914",
+  "manifest": "34ad72e148f42bb1ef554f09163119e3f710cb5340c4094265927c5f3fac2945",
+  "result": "e7d9f2fa81537e79dd7e5574d604cf2546949c81f4a63b822c2f7363fdb3c1c7",
+  "witness": "2c8efe45267043fd234050122d924e38573e2ebe53faa329062c6a2173e62464",
+  "run_log": "bfafb2340afbf73d36a785abce9145fb1db9da8975d6e1e008dbfe817b700ff2",
+  "fixture": "4f7fa18804d3d3791b2e8982a7312c490bb0f166c4d136dd6c7deb71df511f2f",
+  "harness": "e24f4cff9ddd88f452eeb30a2b5b0ec4d0e47847f94fd3744352d65107ac7119",
+  "plan": "f8c6981d15d7224529683656fef246e6c9f52d6ed0fba397cd630d6fbcf69238",
+  "identities": [
+    {
+      "case": "positive",
+      "server_pid": 15,
+      "server_uid": 1120,
+      "client_pid": 16,
+      "client_uid": 1134,
+      "same_pid_namespace_inode": 4026532533,
+      "capabilities": "zero",
+      "groups": [],
+      "wire_request_bound": true,
+      "peer_refused_before_bytes": false
+    },
+    {
+      "case": "negative",
+      "server_pid": 17,
+      "server_uid": 1121,
+      "client_pid": 18,
+      "client_uid": 1134,
+      "same_pid_namespace_inode": 4026532533,
+      "capabilities": "zero",
+      "groups": [],
+      "wire_request_bound": false,
+      "peer_refused_before_bytes": true
+    }
+  ],
+  "original_first_controls0_preserved": {
+    "result": "076afe595cb5f793e30feab11433ff33954d43f1124b68122b32a2358a04077f",
+    "stderr": "2bfb576f3becf61f3275f6bc235d0af943c7c12d088fb90ec98e2c1970809f7d"
+  },
+  "v2_repair": "c903d0de0bbbc0a25e7f5f1c97a0de82a5359a2a98a30fd4e4c58f7e0f3e60d2",
+  "same_bounds": {
+    "fixture_ms": 30000,
+    "tmpfs_bytes": 8388608,
+    "rawlog_bytes": 65536,
+    "slots": 6,
+    "memory": "4g",
+    "network": "none"
+  },
+  "native_reruns": 0,
+  "source_edits": 0
+}

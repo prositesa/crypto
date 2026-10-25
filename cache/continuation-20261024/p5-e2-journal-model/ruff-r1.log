@@ -1,0 +1,719 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> src\trader_domain\exec_journal.py:16:1
+   |
+14 |   """
+15 |
+16 | / import hashlib
+17 | | import json
+18 | | import re
+19 | | from collections.abc import Iterable
+20 | | from dataclasses import dataclass, fields, replace
+21 | | from decimal import Decimal
+22 | | from enum import Enum, StrEnum
+23 | | from typing import Literal, Protocol, cast
+24 | |
+25 | | from trader_domain.canonical_json import MAX_NESTING, CanonicalJsonError, canonical_bytes, loads_strict
+26 | | from trader_domain.contract_family import ContractFamily, ContractVenue
+27 | | from trader_domain.exec_ids import OWN_CLIENT_ID_RE, DispatchKey, DispatchPurpose
+28 | | from trader_domain.exec_machine import AbsenceFacts, Evidence, LocalEvidence, OrderEvidence, ReadObservation, TimerEvidence
+29 | | from trader_domain.exchange_models import OrderKind, Side
+30 | | from trader_domain.guard_wire import GateOrigin, WriteRequest
+31 | | from trader_domain.guard_wire import decode as decode_gate
+32 | | from trader_domain.outcomes import ClassifiedOutcome, ClassifiedWriteOutcome
+33 | | from trader_domain.risk_intent import RiskBook
+34 | | from trader_domain.user_events import EventStamp, OrderEvent
+35 | | from trader_domain.venue_models import VenueFill, VenueOrder, VenuePosition, VenueResult, VenueScope
+36 | | from trader_domain.venues import InstrumentKey, venue_of
+   | |________________________________________________________^
+37 |
+38 |   JournalSource = Literal["DB", "EMERGENCY", "VOLATILE"]
+   |
+help: Organize imports
+   |
+24 |
+   - from trader_domain.canonical_json import MAX_NESTING, CanonicalJsonError, canonical_bytes, loads_strict
+25 + from trader_domain.canonical_json import (
+26 +     MAX_NESTING,
+27 +     CanonicalJsonError,
+28 +     canonical_bytes,
+29 +     loads_strict,
+30 + )
+31 | from trader_domain.contract_family import ContractFamily, ContractVenue
+32 + from trader_domain.exchange_models import OrderKind, Side
+33 | from trader_domain.exec_ids import OWN_CLIENT_ID_RE, DispatchKey, DispatchPurpose
+   - from trader_domain.exec_machine import AbsenceFacts, Evidence, LocalEvidence, OrderEvidence, ReadObservation, TimerEvidence
+   - from trader_domain.exchange_models import OrderKind, Side
+34 + from trader_domain.exec_machine import (
+35 +     AbsenceFacts,
+36 +     Evidence,
+37 +     LocalEvidence,
+38 +     OrderEvidence,
+39 +     ReadObservation,
+40 +     TimerEvidence,
+41 + )
+42 | from trader_domain.guard_wire import GateOrigin, WriteRequest
+   |
+
+line-too-long: Line too long (103 > 100)
+  --> src\trader_domain\exec_journal.py:25:101
+   |
+23 | from typing import Literal, Protocol, cast
+24 |
+25 | from trader_domain.canonical_json import MAX_NESTING, CanonicalJsonError, canonical_bytes, loads_strict
+   |                                                                                                     ^^^
+26 | from trader_domain.contract_family import ContractFamily, ContractVenue
+27 | from trader_domain.exec_ids import OWN_CLIENT_ID_RE, DispatchKey, DispatchPurpose
+   |
+
+line-too-long: Line too long (123 > 100)
+  --> src\trader_domain\exec_journal.py:28:101
+   |
+26 | from trader_domain.contract_family import ContractFamily, ContractVenue
+27 | from trader_domain.exec_ids import OWN_CLIENT_ID_RE, DispatchKey, DispatchPurpose
+28 | from trader_domain.exec_machine import AbsenceFacts, Evidence, LocalEvidence, OrderEvidence, ReadObservation, TimerEvidence
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^
+29 | from trader_domain.exchange_models import OrderKind, Side
+30 | from trader_domain.guard_wire import GateOrigin, WriteRequest
+   |
+
+error-suffix-on-exception-name: Exception name `SinkFailure` should be named with an Error suffix
+  --> src\trader_domain\exec_journal.py:53:7
+   |
+53 | class SinkFailure(RuntimeError):
+   |       ^^^^^^^^^^^
+54 |     """A backend cannot write; duplicate-key conflicts must NEVER become fallback."""
+   |
+
+error-suffix-on-exception-name: Exception name `JournalConflict` should be named with an Error suffix
+  --> src\trader_domain\exec_journal.py:57:7
+   |
+57 | class JournalConflict(JournalModelError):
+   |       ^^^^^^^^^^^^^^^
+58 |     """A key, client id or immutable replay identity disagrees."""
+   |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `32` with a constant variable
+  --> src\trader_domain\exec_journal.py:67:60
+   |
+66 | def _text(value: object) -> None:
+67 |     if type(value) is not str or not value or any(ord(c) < 32 or ord(c) == 127 for c in value):
+   |                                                            ^^
+68 |         raise JournalModelError("JOURNAL_INVALID_TEXT")
+   |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `127` with a constant variable
+  --> src\trader_domain\exec_journal.py:67:76
+   |
+66 | def _text(value: object) -> None:
+67 |     if type(value) is not str or not value or any(ord(c) < 32 or ord(c) == 127 for c in value):
+   |                                                                            ^^^
+68 |         raise JournalModelError("JOURNAL_INVALID_TEXT")
+   |
+
+complex-structure: `__post_init__` is too complex (15 > 12)
+   --> src\trader_domain\exec_journal.py:161:9
+    |
+159 |     sign_ts_ms: int | None
+160 |
+161 |     def __post_init__(self) -> None:
+    |         ^^^^^^^^^^^^^
+162 |         object.__setattr__(self, "key", _key(self.key))
+163 |         if type(self.scope) is not VenueScope or type(self.instrument) is not InstrumentKey:
+    |
+
+too-many-branches: Too many branches (14 > 12)
+   --> src\trader_domain\exec_journal.py:161:9
+    |
+159 |     sign_ts_ms: int | None
+160 |
+161 |     def __post_init__(self) -> None:
+    |         ^^^^^^^^^^^^^
+162 |         object.__setattr__(self, "key", _key(self.key))
+163 |         if type(self.scope) is not VenueScope or type(self.instrument) is not InstrumentKey:
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> src\trader_domain\exec_journal.py:166:101
+    |
+164 |             raise JournalModelError("JOURNAL_INVALID_SCOPE")
+165 |         own_scope = VenueScope.model_validate(self.scope, strict=True)
+166 |         if own_scope.segment is not self.instrument.segment or type(self.family) is not ContractFamily:
+    |                                                                                                     ^^^
+167 |             raise JournalModelError("JOURNAL_INVALID_SCOPE")
+168 |         object.__setattr__(self, "scope", own_scope)
+    |
+
+line-too-long: Line too long (110 > 100)
+   --> src\trader_domain\exec_journal.py:169:101
+    |
+167 |             raise JournalModelError("JOURNAL_INVALID_SCOPE")
+168 |         object.__setattr__(self, "scope", own_scope)
+169 |         object.__setattr__(self, "instrument", InstrumentKey(self.instrument.segment, self.instrument.symbol))
+    |                                                                                                     ^^^^^^^^^^
+170 |         if self.kind is not None and type(self.kind) is not OrderKind:
+171 |             raise JournalModelError("JOURNAL_INVALID_KIND")
+    |
+
+collapsible-if: Use a single `if` statement instead of nested `if` statements
+   --> src\trader_domain\exec_journal.py:172:9
+    |
+170 |           if self.kind is not None and type(self.kind) is not OrderKind:
+171 |               raise JournalModelError("JOURNAL_INVALID_KIND")
+172 | /         if self.client_id is not None:
+173 | |             if (type(self.client_id) is not str or OWN_CLIENT_ID_RE.fullmatch(self.client_id) is None
+174 | |                 or self.client_id[3] != self.scope.book.value[0]
+175 | |                 or self.client_id[4:6] != f"{self.key.attempt:02d}"):
+    | |_____________________________________________________________________^
+176 |                   raise JournalModelError("JOURNAL_INVALID_CLIENT_ID")
+177 |           _payload(self.canonical_request)
+    |
+help: Combine `if` statements using `and`
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader_domain\exec_journal.py:173:101
+    |
+171 |             raise JournalModelError("JOURNAL_INVALID_KIND")
+172 |         if self.client_id is not None:
+173 |             if (type(self.client_id) is not str or OWN_CLIENT_ID_RE.fullmatch(self.client_id) is None
+    |                                                                                                     ^
+174 |                 or self.client_id[3] != self.scope.book.value[0]
+175 |                 or self.client_id[4:6] != f"{self.key.attempt:02d}"):
+    |
+
+line-too-long: Line too long (109 > 100)
+   --> src\trader_domain\exec_journal.py:213:101
+    |
+211 |                 "venue_id": checked.scope.venue_id.value, "segment": checked.scope.segment.value,
+212 |                 "symbol": checked.instrument.symbol, "family": checked.family.value,
+213 |                 "kind": None if checked.kind is None else checked.kind.value, "client_id": checked.client_id,
+    |                                                                                                     ^^^^^^^^^
+214 |                 "request": _payload(checked.canonical_request), "request_hash": checked.request_hash,
+215 |                 "side": None if checked.side is None else checked.side.value,
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader_domain\exec_journal.py:214:101
+    |
+212 |                 "symbol": checked.instrument.symbol, "family": checked.family.value,
+213 |                 "kind": None if checked.kind is None else checked.kind.value, "client_id": checked.client_id,
+214 |                 "request": _payload(checked.canonical_request), "request_hash": checked.request_hash,
+    |                                                                                                     ^
+215 |                 "side": None if checked.side is None else checked.side.value,
+216 |                 "quantity": None if checked.quantity is None else str(checked.quantity),
+    |
+
+line-too-long: Line too long (113 > 100)
+   --> src\trader_domain\exec_journal.py:217:101
+    |
+215 |                 "side": None if checked.side is None else checked.side.value,
+216 |                 "quantity": None if checked.quantity is None else str(checked.quantity),
+217 |                 "reduce_only": checked.reduce_only, "origin": checked.origin.value, "trade_id": checked.trade_id,
+    |                                                                                                     ^^^^^^^^^^^^^
+218 |                 "safety_exit": checked.safety_exit, "journal_source": checked.journal_source,
+219 |                 "recv_window_ms": checked.recv_window_ms, "horizon_local_ns": checked.horizon_local_ns,
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> src\trader_domain\exec_journal.py:219:101
+    |
+217 |                 "reduce_only": checked.reduce_only, "origin": checked.origin.value, "trade_id": checked.trade_id,
+218 |                 "safety_exit": checked.safety_exit, "journal_source": checked.journal_source,
+219 |                 "recv_window_ms": checked.recv_window_ms, "horizon_local_ns": checked.horizon_local_ns,
+    |                                                                                                     ^^^
+220 |                 "gate_request_sha256": checked.gate_request_sha256, "tx2_boot_id": checked.tx2_boot_id,
+221 |                 "sign_ts_ms": checked.sign_ts_ms}
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> src\trader_domain\exec_journal.py:220:101
+    |
+218 |                 "safety_exit": checked.safety_exit, "journal_source": checked.journal_source,
+219 |                 "recv_window_ms": checked.recv_window_ms, "horizon_local_ns": checked.horizon_local_ns,
+220 |                 "gate_request_sha256": checked.gate_request_sha256, "tx2_boot_id": checked.tx2_boot_id,
+    |                                                                                                     ^^^
+221 |                 "sign_ts_ms": checked.sign_ts_ms}
+    |
+
+undefined-name: Undefined name `DispatchRecord`
+   --> src\trader_domain\exec_journal.py:224:42
+    |
+223 |     @classmethod
+224 |     def from_body(cls, value: object) -> DispatchRecord:
+    |                                          ^^^^^^^^^^^^^^
+225 |         """Strict read-back of this model, not an adapter/native-state parser."""
+226 |         row = _mapping(value, {field.name for field in fields(cls)} - {"scope", "instrument", "canonical_request"}
+    |
+
+line-too-long: Line too long (114 > 100)
+   --> src\trader_domain\exec_journal.py:226:101
+    |
+224 |     def from_body(cls, value: object) -> DispatchRecord:
+225 |         """Strict read-back of this model, not an adapter/native-state parser."""
+226 |         row = _mapping(value, {field.name for field in fields(cls)} - {"scope", "instrument", "canonical_request"}
+    |                                                                                                     ^^^^^^^^^^^^^^
+227 |                        | {"book", "venue_id", "segment", "symbol", "request"})
+228 |         # Enum constructors do not coerce raw scalar types; all canonical strings are explicit.
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> src\trader_domain\exec_journal.py:243:101
+    |
+241 |         if number is not None and type(number) is not str:
+242 |             raise JournalModelError("JOURNAL_INVALID_QUANTITY")
+243 |         return cls(_decode_key(row["key"]), own_scope, InstrumentKey(segment, cast("str", row["symbol"])),
+    |                                                                                                     ^^^^^^
+244 |                    ContractFamily(cast("str", row["family"])),
+245 |                    None if row["kind"] is None else OrderKind(cast("str", row["kind"])),
+    |
+
+too-many-return-statements: Too many return statements (8 > 6)
+   --> src\trader_domain\exec_journal.py:280:5
+    |
+280 | def _tree(value: object, depth: int = 0) -> object:
+    |     ^^^^^
+281 |     """Canonicalize existing domain evidence without importing its validator library."""
+282 |     if depth > MAX_NESTING:
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> src\trader_domain\exec_journal.py:292:101
+    |
+290 |     if type(value) is DispatchKey:
+291 |         return _key_data(value)
+292 |     if isinstance(value, VenueScope | VenueOrder | VenuePosition | VenueFill | EventStamp | OrderEvent):
+    |                                                                                                     ^^^^
+293 |         checked = type(value).model_validate(value, strict=True)
+294 |         return {name: _tree(getattr(checked, name), depth + 1) for name in type(checked).model_fields}
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader_domain\exec_journal.py:294:101
+    |
+292 |     if isinstance(value, VenueScope | VenueOrder | VenuePosition | VenueFill | EventStamp | OrderEvent):
+293 |         checked = type(value).model_validate(value, strict=True)
+294 |         return {name: _tree(getattr(checked, name), depth + 1) for name in type(checked).model_fields}
+    |                                                                                                     ^^
+295 |     if isinstance(value, LocalEvidence | OrderEvidence | AbsenceFacts | TimerEvidence | ReadObservation
+296 |                   | ClassifiedOutcome | ClassifiedWriteOutcome | VenueResult):
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> src\trader_domain\exec_journal.py:295:101
+    |
+293 |         checked = type(value).model_validate(value, strict=True)
+294 |         return {name: _tree(getattr(checked, name), depth + 1) for name in type(checked).model_fields}
+295 |     if isinstance(value, LocalEvidence | OrderEvidence | AbsenceFacts | TimerEvidence | ReadObservation
+    |                                                                                                     ^^^
+296 |                   | ClassifiedOutcome | ClassifiedWriteOutcome | VenueResult):
+297 |         return {field.name: _tree(getattr(value, field.name), depth + 1) for field in fields(value)}
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> src\trader_domain\exec_journal.py:339:101
+    |
+338 |     def encode(self) -> bytes:
+339 |         return canonical_bytes({**self.body(), "prev_hash": self.prev_hash, "row_hash": self.row_hash})
+    |                                                                                                     ^^^
+340 |
+341 |     @classmethod
+    |
+
+undefined-name: Undefined name `EjRow`
+   --> src\trader_domain\exec_journal.py:343:49
+    |
+341 |     @classmethod
+342 |     def seal(cls, *, ej_seq: int, ts_utc_ns: int, kind: EjKind, actor: str, ref: str,
+343 |              payload: bytes, prev_hash: str) -> EjRow:
+    |                                                 ^^^^^
+344 |         provisional = cls(ej_seq, ts_utc_ns, kind, actor, ref, payload, prev_hash, GENESIS_HASH)
+345 |         digest = hashlib.sha256(bytes.fromhex(prev_hash) + canonical_bytes(provisional.body())).hexdigest()
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> src\trader_domain\exec_journal.py:345:101
+    |
+343 |              payload: bytes, prev_hash: str) -> EjRow:
+344 |         provisional = cls(ej_seq, ts_utc_ns, kind, actor, ref, payload, prev_hash, GENESIS_HASH)
+345 |         digest = hashlib.sha256(bytes.fromhex(prev_hash) + canonical_bytes(provisional.body())).hexdigest()
+    |                                                                                                     ^^^^^^^
+346 |         return replace(provisional, row_hash=digest)
+    |
+
+undefined-name: Undefined name `EjRow`
+   --> src\trader_domain\exec_journal.py:349:37
+    |
+348 |     @classmethod
+349 |     def decode(cls, data: bytes) -> EjRow:
+    |                                     ^^^^^
+350 |         row = _mapping(loads_strict(data), {"ej_seq", "ts_utc_ns", "kind", "actor", "ref", "payload",
+351 |                                           "prev_hash", "row_hash"})
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader_domain\exec_journal.py:350:101
+    |
+348 |     @classmethod
+349 |     def decode(cls, data: bytes) -> EjRow:
+350 |         row = _mapping(loads_strict(data), {"ej_seq", "ts_utc_ns", "kind", "actor", "ref", "payload",
+    |                                                                                                     ^
+351 |                                           "prev_hash", "row_hash"})
+352 |         _text(row["kind"])
+    |
+
+collapsible-if: Use a single `if` statement instead of nested `if` statements
+   --> src\trader_domain\exec_journal.py:434:13
+    |
+432 |               # Only syntactically incomplete final JSON without a line terminator
+433 |               # can be a torn append. Complete invalid JSON/rows remain a break.
+434 | /             if index == len(lines) - 1 and not line.endswith(b"\n") and raw.lstrip().startswith(b"{"):
+435 | |                 if _incomplete_json(raw):
+    | |_________________________________________^
+436 |                       torn = True
+437 |                       continue
+    |
+help: Combine `if` statements using `and`
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader_domain\exec_journal.py:434:101
+    |
+432 |             # Only syntactically incomplete final JSON without a line terminator
+433 |             # can be a torn append. Complete invalid JSON/rows remain a break.
+434 |             if index == len(lines) - 1 and not line.endswith(b"\n") and raw.lstrip().startswith(b"{"):
+    |                                                                                                     ^^
+435 |                 if _incomplete_json(raw):
+436 |                     torn = True
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> src\trader_domain\exec_journal.py:449:101
+    |
+447 |             except (ValueError, KeyError, TypeError, AttributeError):
+448 |                 problems.append("EJ_INVALID_DISPATCH_PAYLOAD")
+449 |         digest = hashlib.sha256(bytes.fromhex(row.prev_hash) + canonical_bytes(row.body())).hexdigest()
+    |                                                                                                     ^^^
+450 |         if row.ej_seq != sequence or row.prev_hash != previous or row.row_hash != digest:
+451 |             problems.append("EJ_CHAIN_BREAK")
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader_domain\exec_journal.py:520:101
+    |
+518 |             raise JournalConflict("JOURNAL_RESERVED_REPLAY_FIELDS")
+519 |         enriched = canonical_bytes({**payload, "ej_file": ej_file, "ej_seq": row.ej_seq,
+520 |                                     "ej_row_hash": row.row_hash, "original_ts_utc_ns": row.ts_utc_ns})
+    |                                                                                                     ^^
+521 |         identity = (ej_file, row.ej_seq)
+522 |         old = by_id.get(identity)
+    |
+
+complex-structure: `ej_replay` is too complex (13 > 12)
+   --> src\trader_domain\exec_journal.py:557:5
+    |
+557 | def ej_replay(data: bytes, existing: tuple[DispatchRecord, ...] = ()) -> JournalReplay:
+    |     ^^^^^^^^^
+558 |     """Coalesce late DB commits with EJ stages. Never replay sends or native state.
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> src\trader_domain\exec_journal.py:572:101
+    |
+570 |         rec = DispatchRecord.from_body(rec.body())
+571 |         previous = items.get(rec.key)
+572 |         if previous is not None and previous.record is not None and not _same_record(previous.record, rec):
+    |                                                                                                     ^^^^^^^
+573 |             problems.append("EJ_DISPATCH_CONFLICT")
+574 |             return
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> src\trader_domain\exec_journal.py:575:101
+    |
+573 |             problems.append("EJ_DISPATCH_CONFLICT")
+574 |             return
+575 |         if rec.client_id is not None and rec.client_id in clients and clients[rec.client_id] != rec.key:
+    |                                                                                                     ^^^^
+576 |             problems.append("EJ_CLIENT_ID_CONFLICT")
+577 |         if rec.client_id is not None:
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader_domain\exec_journal.py:579:101
+    |
+577 |         if rec.client_id is not None:
+578 |             clients[rec.client_id] = rec.key
+579 |         items[rec.key] = ReplayDispatch(rec.key, rec if previous is None else previous.record or rec,
+    |                                                                                                     ^
+580 |                                        False if previous is None else previous.marked_sent,
+581 |                                        () if previous is None else previous.notes,
+    |
+
+line-too-long: Line too long (129 > 100)
+   --> src\trader_domain\exec_journal.py:582:101
+    |
+580 |                                        False if previous is None else previous.marked_sent,
+581 |                                        () if previous is None else previous.notes,
+582 |                                        frozenset({rec.journal_source}) | (frozenset() if previous is None else previous.sources))
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+583 |
+584 |     for rec in existing:
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> src\trader_domain\exec_journal.py:597:65
+    |
+595 |                     raise JournalConflict("EJ_DISPATCH_CONFLICT")
+596 |                 install(rec)
+597 |             previous = items.get(key, ReplayDispatch(key, None, False, (), frozenset()))
+    |                                                                 ^^^^^
+598 |             if row.kind is EjKind.DISPATCH:
+599 |                 previous = replace(previous, marked_sent=True)
+    |
+
+collection-literal-concatenation: Consider `(*previous.notes, row.payload)` instead of concatenation
+   --> src\trader_domain\exec_journal.py:601:52
+    |
+599 |                 previous = replace(previous, marked_sent=True)
+600 |             elif row.kind in {EjKind.OUTCOME, EjKind.STEP, EjKind.STATE}:
+601 |                 previous = replace(previous, notes=previous.notes + (row.payload,))
+    |                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+602 |             items[key] = previous
+603 |         except (ValueError, TypeError, KeyError, AttributeError):
+    |
+help: Replace with `(*previous.notes, row.payload)`
+
+line-too-long: Line too long (106 > 100)
+   --> src\trader_domain\exec_journal.py:606:101
+    |
+604 |             problems.append("EJ_INVALID_DISPATCH_PAYLOAD")
+605 |     keys = checked.readable_keys | frozenset(items)
+606 |     return JournalReplay(tuple(items.values()), keys, frozenset(clients), bool(problems), tuple(problems))
+    |                                                                                                     ^^^^^^
+
+line-too-long: Line too long (103 > 100)
+  --> tests\unit\execution\test_journal_model.py:48:101
+   |
+46 |     values: dict[str, object] = {
+47 |         "key": make_key(seed),
+48 |         "scope": VenueScope(book=RiskBook.LIVE, venue_id=VenueId.BINANCE, segment=ContractVenue.USD_M),
+   |                                                                                                     ^^^
+49 |         "instrument": InstrumentKey(ContractVenue.USD_M, "BTCUSDT"),
+50 |         "family": ContractFamily.CRYPTO_PERPETUAL,
+   |
+
+verbose-decimal-constructor: [*] Verbose expression in `Decimal` constructor
+  --> tests\unit\execution\test_journal_model.py:56:29
+   |
+54 |         "request_hash": hashlib.sha256(request).hexdigest(),
+55 |         "side": Side.BUY,
+56 |         "quantity": Decimal("1"),
+   |                             ^^^
+57 |         "reduce_only": False,
+58 |         "origin": GateOrigin.AI,
+   |
+help: Replace with `1`
+   |
+55 |         "side": Side.BUY,
+   -         "quantity": Decimal("1"),
+56 +         "quantity": Decimal(1),
+57 |         "reduce_only": False,
+   |
+
+line-too-long: Line too long (106 > 100)
+  --> tests\unit\execution\test_journal_model.py:69:101
+   |
+67 |     }
+68 |     values.update(changes)
+69 |     if "client_id" in changes and changes["client_id"] is not None and "canonical_request" not in changes:
+   |                                                                                                     ^^^^^^
+70 |         request_body = json.loads(request)
+71 |         request_body["client_id"] = changes["client_id"]
+   |
+
+line-too-long: Line too long (103 > 100)
+  --> tests\unit\execution\test_journal_model.py:73:101
+   |
+71 |         request_body["client_id"] = changes["client_id"]
+72 |         values["canonical_request"] = wire_json(request_body)
+73 |         values["request_hash"] = hashlib.sha256(cast("bytes", values["canonical_request"])).hexdigest()
+   |                                                                                                     ^^^
+74 |     if "canonical_request" in changes and "request_hash" not in changes:
+75 |         values["request_hash"] = hashlib.sha256(cast("bytes", values["canonical_request"])).hexdigest()
+   |
+
+line-too-long: Line too long (103 > 100)
+  --> tests\unit\execution\test_journal_model.py:75:101
+   |
+73 |         values["request_hash"] = hashlib.sha256(cast("bytes", values["canonical_request"])).hexdigest()
+74 |     if "canonical_request" in changes and "request_hash" not in changes:
+75 |         values["request_hash"] = hashlib.sha256(cast("bytes", values["canonical_request"])).hexdigest()
+   |                                                                                                     ^^^
+76 |     # The strict domain constructor, not Python annotations, validates these inputs.
+77 |     return journal.DispatchRecord(
+   |
+
+line-too-long: Line too long (103 > 100)
+  --> tests\unit\execution\test_journal_model.py:85:101
+   |
+83 |         cast("bool", values["reduce_only"]), cast("GateOrigin", values["origin"]),
+84 |         cast("str | None", values["trade_id"]), cast("bool", values["safety_exit"]),
+85 |         cast("journal.JournalSource", values["journal_source"]), cast("int", values["recv_window_ms"]),
+   |                                                                                                     ^^^
+86 |         cast("int", values["horizon_local_ns"]), cast("str", values["gate_request_sha256"]),
+87 |         cast("str", values["tx2_boot_id"]), cast("int | None", values["sign_ts_ms"]),
+   |
+
+pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`
+   --> tests\unit\execution\test_journal_model.py:133:26
+    |
+133 | @pytest.mark.parametrize("field,value", [
+    |                          ^^^^^^^^^^^^^
+134 |     ("request_hash", "0" * 64), ("request_hash", "A" * 64),
+135 |     ("reduce_only", 1), ("safety_exit", "true"), ("recv_window_ms", True),
+    |
+help: Use a `tuple` for the first argument
+
+verbose-decimal-constructor: [*] Verbose expression in `Decimal` constructor
+   --> tests\unit\execution\test_journal_model.py:137:75
+    |
+135 |     ("reduce_only", 1), ("safety_exit", "true"), ("recv_window_ms", True),
+136 |     ("recv_window_ms", 0), ("horizon_local_ns", -1), ("sign_ts_ms", True),
+137 |     ("quantity", 1.0), ("quantity", Decimal("NaN")), ("quantity", Decimal("-1")),
+    |                                                                           ^^^^
+138 |     ("kind", "ORDER"), ("origin", "AI"), ("family", "CRYPTO_PERPETUAL"),
+139 |     ("journal_source", "WRONG"), ("tx2_boot_id", ""), ("client_id", "entP00" + "0" * 26),
+    |
+help: Replace with `-1`
+    |
+136 |     ("recv_window_ms", 0), ("horizon_local_ns", -1), ("sign_ts_ms", True),
+    -     ("quantity", 1.0), ("quantity", Decimal("NaN")), ("quantity", Decimal("-1")),
+137 +     ("quantity", 1.0), ("quantity", Decimal("NaN")), ("quantity", Decimal(-1)),
+138 |     ("kind", "ORDER"), ("origin", "AI"), ("family", "CRYPTO_PERPETUAL"),
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> tests\unit\execution\test_journal_model.py:141:101
+    |
+139 |     ("journal_source", "WRONG"), ("tx2_boot_id", ""), ("client_id", "entP00" + "0" * 26),
+140 | ])
+141 | def test_dispatch_metadata_is_strict_and_never_coerces_or_hides_unknowns(field: str, value: object) -> None:
+    |                                                                                                     ^^^^^^^^
+142 |     with pytest.raises(ValueError):
+143 |         make_record(**{field: value})
+    |
+
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\execution\test_journal_model.py:142:24
+    |
+140 | ])
+141 | def test_dispatch_metadata_is_strict_and_never_coerces_or_hides_unknowns(field: str, value: object) -> None:
+142 |     with pytest.raises(ValueError):
+    |                        ^^^^^^^^^^
+143 |         make_record(**{field: value})
+    |
+
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\execution\test_journal_model.py:157:24
+    |
+155 | @pytest.mark.parametrize("payload", [b"{}\n", b'{"x":1,"x":1}', b'{"x":1.0}', b"[]", b"null"])
+156 | def test_request_payload_must_be_one_strict_canonical_object(payload: bytes) -> None:
+157 |     with pytest.raises(ValueError):
+    |                        ^^^^^^^^^^
+158 |         make_record(canonical_request=payload)
+    |
+
+pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`
+   --> tests\unit\execution\test_journal_model.py:175:26
+    |
+175 | @pytest.mark.parametrize("field,value", [("ej_seq", 2), ("ts_utc_ns", 124), ("kind", "STATE"),
+    |                          ^^^^^^^^^^^^^
+176 |                                          ("actor", "HUMAN"), ("ref", "another"),
+177 |                                          ("prev_hash", "1" * 64), ("row_hash", "2" * 64)])
+    |
+help: Use a `tuple` for the first argument
+
+line-too-long: Line too long (106 > 100)
+   --> tests\unit\execution\test_journal_model.py:233:101
+    |
+231 | def test_nonzero_data_after_a_spare_hole_is_broken_but_its_keys_are_still_fenced() -> None:
+232 |     one = rows_for(make_record())[0]
+233 |     two = independent_row(2, json.loads(one)["row_hash"], {"key": key_body(make_key(1)), "step": "after"})
+    |                                                                                                     ^^^^^^
+234 |     checked = journal.ej_chain_verify(one + b"\n\x00\x00" + two + b"\n")
+235 |     assert not checked.verified
+    |
+
+verbose-decimal-constructor: [*] Verbose expression in `Decimal` constructor
+   --> tests\unit\execution\test_journal_model.py:308:42
+    |
+306 | def test_conflicting_late_commit_is_halted_without_losing_the_key_fence() -> None:
+307 |     first = make_record()
+308 |     wrong = make_record(quantity=Decimal("2"))
+    |                                          ^^^
+309 |     replay = journal.ej_replay(rows_for(wrong)[0], (first,))
+310 |     assert replay.halted
+    |
+help: Replace with `2`
+    |
+307 |     first = make_record()
+    -     wrong = make_record(quantity=Decimal("2"))
+308 +     wrong = make_record(quantity=Decimal(2))
+309 |     replay = journal.ej_replay(rows_for(wrong)[0], (first,))
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\execution\test_journal_model.py:316:101
+    |
+315 | def test_payload_key_disagreement_preserves_both_readable_keys_and_cannot_be_verified() -> None:
+316 |     data = independent_row(1, "0" * 64, {"key": key_body(make_key(1)), "record": make_record().body()},
+    |                                                                                                     ^^^
+317 |                            kind="INTENT")
+318 |     checked = journal.ej_chain_verify(data)
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> tests\unit\execution\test_journal_model.py:331:101
+    |
+329 |     assert json.loads(data) == {"key": key_body(make_key()),
+330 |                                 "evidence": {"action": "TX1_COMMITTED", "observed_mono_ns": 7,
+331 |                                              "sent_exchange_ms": None, "acceptance_horizon_mono_ns": None}}
+    |                                                                                                     ^^^^^^^
+332 |     with pytest.raises(journal.JournalModelError):
+333 |         journal.note_payload(make_key(), cast("LocalEvidence", object()))
+    |
+
+verbose-decimal-constructor: [*] Verbose expression in `Decimal` constructor
+   --> tests\unit\execution\test_journal_sink_contract.py:103:52
+    |
+101 |     sink.reserve(rec)
+102 |     with pytest.raises(JournalConflict):
+103 |         sink.reserve(replace(rec, quantity=Decimal("2")))
+    |                                                    ^^^
+104 |     assert frozenset(sink.load_keys()) == frozenset({rec.key})
+105 |     assert not issubclass(JournalConflict, SinkFailure)
+    |
+help: Replace with `2`
+    |
+102 |     with pytest.raises(JournalConflict):
+    -         sink.reserve(replace(rec, quantity=Decimal("2")))
+103 +         sink.reserve(replace(rec, quantity=Decimal(2)))
+104 |     assert frozenset(sink.load_keys()) == frozenset({rec.key})
+    |
+
+pytest-raises-with-multiple-statements: `pytest.raises()` block should contain a single simple statement
+   --> tests\unit\execution\test_journal_sink_contract.py:167:5
+    |
+165 |       before = (dict(fake.records), set(fake.sent), list(fake.notes), list(fake.events))
+166 |       fake.fail = stage
+167 | /     with pytest.raises(SinkFailure):
+168 | |         if stage == "reserve":
+169 | |             fake.reserve(rec)
+170 | |         elif stage == "mark_sent":
+171 | |             fake.mark_sent(rec.key)
+172 | |         else:
+173 | |             fake.note(rec.key, LocalEvidence(LocalAction.TX1_COMMITTED, 0))
+    | |___________________________________________________________________________^
+174 |       assert before == (fake.records, fake.sent, fake.notes, fake.events)
+    |
+
+Found 60 errors.
+[*] 5 fixable with the `--fix` option (3 hidden fixes can be enabled with the `--unsafe-fixes` option).

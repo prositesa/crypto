@@ -1,0 +1,712 @@
+unformatted: File would be reformatted
+   --> src\trader_domain\exec_journal.py:25:42
+    |
+24  |
+    - from trader_domain.canonical_json import MAX_NESTING, CanonicalJsonError, canonical_bytes, loads_strict
+25  + from trader_domain.canonical_json import (
+26  +     MAX_NESTING,
+27  +     CanonicalJsonError,
+28  +     canonical_bytes,
+29  +     loads_strict,
+30  + )
+31  | from trader_domain.contract_family import ContractFamily, ContractVenue
+32  | from trader_domain.exec_ids import OWN_CLIENT_ID_RE, DispatchKey, DispatchPurpose
+    - from trader_domain.exec_machine import AbsenceFacts, Evidence, LocalEvidence, OrderEvidence, ReadObservation, TimerEvidence
+33  + from trader_domain.exec_machine import (
+34  +     AbsenceFacts,
+35  +     Evidence,
+36  +     LocalEvidence,
+37  +     OrderEvidence,
+38  +     ReadObservation,
+39  +     TimerEvidence,
+40  + )
+41  | from trader_domain.exchange_models import OrderKind, Side
+--------------------------------------------------------------------------------
+54  | _SECRET_FIELDS = frozenset(
+    -     {"timestamp", "recvwindow", "signature", "apikey", "secret", "apisecret", "authorization",
+    -      "authent", "password", "token", "listenkey", "xmbxapikey"}
+55  +     {
+56  +         "timestamp",
+57  +         "recvwindow",
+58  +         "signature",
+59  +         "apikey",
+60  +         "secret",
+61  +         "apisecret",
+62  +         "authorization",
+63  +         "authent",
+64  +         "password",
+65  +         "token",
+66  +         "listenkey",
+67  +         "xmbxapikey",
+68  +     }
+69  | )
+--------------------------------------------------------------------------------
+107 |     key = _key(key)
+    -     return {"intent_id": key.intent_id, "purpose": key.purpose.value,
+    -             "attempt": key.attempt, "slice": key.slice}
+108 +     return {
+109 +         "intent_id": key.intent_id,
+110 +         "purpose": key.purpose.value,
+111 +         "attempt": key.attempt,
+112 +         "slice": key.slice,
+113 +     }
+114 |
+--------------------------------------------------------------------------------
+130 |     _uint(row["slice"])
+    -     return DispatchKey(cast("str", row["intent_id"]), DispatchPurpose(row["purpose"]),
+    -                        cast("int", row["attempt"]), cast("int", row["slice"]))
+131 +     return DispatchKey(
+132 +         cast("str", row["intent_id"]),
+133 +         DispatchPurpose(row["purpose"]),
+134 +         cast("int", row["attempt"]),
+135 +         cast("int", row["slice"]),
+136 +     )
+137 |
+--------------------------------------------------------------------------------
+197 |         own_scope = VenueScope.model_validate(self.scope, strict=True)
+    -         if own_scope.segment is not self.instrument.segment or type(self.family) is not ContractFamily:
+198 +         if (
+199 +             own_scope.segment is not self.instrument.segment
+200 +             or type(self.family) is not ContractFamily
+201 +         ):
+202 |             raise JournalModelError("JOURNAL_INVALID_SCOPE")
+203 |         object.__setattr__(self, "scope", own_scope)
+    -         object.__setattr__(self, "instrument", InstrumentKey(self.instrument.segment, self.instrument.symbol))
+204 +         object.__setattr__(
+205 +             self, "instrument", InstrumentKey(self.instrument.segment, self.instrument.symbol)
+206 +         )
+207 |         if self.kind is not None and type(self.kind) is not OrderKind:
+208 |             raise JournalModelError("JOURNAL_INVALID_KIND")
+209 |         if self.client_id is not None:
+    -             if (type(self.client_id) is not str or OWN_CLIENT_ID_RE.fullmatch(self.client_id) is None
+210 +             if (
+211 +                 type(self.client_id) is not str
+212 +                 or OWN_CLIENT_ID_RE.fullmatch(self.client_id) is None
+213 |                 or self.client_id[3] != self.scope.book.value[0]
+    -                 or self.client_id[4:6] != f"{self.key.attempt:02d}"):
+214 +                 or self.client_id[4:6] != f"{self.key.attempt:02d}"
+215 +             ):
+216 |                 raise JournalModelError("JOURNAL_INVALID_CLIENT_ID")
+217 |         _payload(self.canonical_request)
+218 |         request = decode_gate(WriteRequest, self.canonical_request)
+    -         if (request.venue is not self.scope.venue_id or request.segment != self.scope.segment.value
+219 +         if (
+220 +             request.venue is not self.scope.venue_id
+221 +             or request.segment != self.scope.segment.value
+222 |             or (request.intent_id is not None and request.intent_id != self.key.intent_id)
+    -             or (self.client_id is not None and request.client_id != self.client_id)):
+223 +             or (self.client_id is not None and request.client_id != self.client_id)
+224 +         ):
+225 |             raise JournalModelError("JOURNAL_REQUEST_BINDING_MISMATCH")
+--------------------------------------------------------------------------------
+231 |             raise JournalModelError("JOURNAL_INVALID_SIDE")
+    -         if self.quantity is not None and (type(self.quantity) is not Decimal
+    -                                         or not self.quantity.is_finite() or self.quantity < 0):
+232 +         if self.quantity is not None and (
+233 +             type(self.quantity) is not Decimal or not self.quantity.is_finite() or self.quantity < 0
+234 +         ):
+235 |             raise JournalModelError("JOURNAL_INVALID_QUANTITY")
+236 |         if type(self.reduce_only) is not bool or type(self.safety_exit) is not bool:
+237 |             raise JournalModelError("JOURNAL_INVALID_FLAG")
+    -         if (type(self.origin) is not GateOrigin or type(self.journal_source) is not str
+    -             or self.journal_source not in {"DB", "EMERGENCY", "VOLATILE"}):
+238 +         if (
+239 +             type(self.origin) is not GateOrigin
+240 +             or type(self.journal_source) is not str
+241 +             or self.journal_source not in {"DB", "EMERGENCY", "VOLATILE"}
+242 +         ):
+243 |             raise JournalModelError("JOURNAL_INVALID_SOURCE")
+--------------------------------------------------------------------------------
+256 |         checked = replace(self)
+    -         return {"key": _key_data(checked.key), "book": checked.scope.book.value,
+    -                 "venue_id": checked.scope.venue_id.value, "segment": checked.scope.segment.value,
+    -                 "symbol": checked.instrument.symbol, "family": checked.family.value,
+    -                 "kind": None if checked.kind is None else checked.kind.value, "client_id": checked.client_id,
+    -                 "request": _payload(checked.canonical_request), "request_hash": checked.request_hash,
+    -                 "side": None if checked.side is None else checked.side.value,
+    -                 "quantity": None if checked.quantity is None else str(checked.quantity),
+    -                 "reduce_only": checked.reduce_only, "origin": checked.origin.value, "trade_id": checked.trade_id,
+    -                 "safety_exit": checked.safety_exit, "journal_source": checked.journal_source,
+    -                 "recv_window_ms": checked.recv_window_ms, "horizon_local_ns": checked.horizon_local_ns,
+    -                 "gate_request_sha256": checked.gate_request_sha256, "tx2_boot_id": checked.tx2_boot_id,
+    -                 "sign_ts_ms": checked.sign_ts_ms}
+257 +         return {
+258 +             "key": _key_data(checked.key),
+259 +             "book": checked.scope.book.value,
+260 +             "venue_id": checked.scope.venue_id.value,
+261 +             "segment": checked.scope.segment.value,
+262 +             "symbol": checked.instrument.symbol,
+263 +             "family": checked.family.value,
+264 +             "kind": None if checked.kind is None else checked.kind.value,
+265 +             "client_id": checked.client_id,
+266 +             "request": _payload(checked.canonical_request),
+267 +             "request_hash": checked.request_hash,
+268 +             "side": None if checked.side is None else checked.side.value,
+269 +             "quantity": None if checked.quantity is None else str(checked.quantity),
+270 +             "reduce_only": checked.reduce_only,
+271 +             "origin": checked.origin.value,
+272 +             "trade_id": checked.trade_id,
+273 +             "safety_exit": checked.safety_exit,
+274 +             "journal_source": checked.journal_source,
+275 +             "recv_window_ms": checked.recv_window_ms,
+276 +             "horizon_local_ns": checked.horizon_local_ns,
+277 +             "gate_request_sha256": checked.gate_request_sha256,
+278 +             "tx2_boot_id": checked.tx2_boot_id,
+279 +             "sign_ts_ms": checked.sign_ts_ms,
+280 +         }
+281 |
+282 |     @classmethod
+283 |     def from_body(cls, value: object) -> DispatchRecord:
+284 |         """Strict read-back of this model, not an adapter/native-state parser."""
+    -         row = _mapping(value, {field.name for field in fields(cls)} - {"scope", "instrument", "canonical_request"}
+    -                        | {"book", "venue_id", "segment", "symbol", "request"})
+285 +         row = _mapping(
+286 +             value,
+287 +             {field.name for field in fields(cls)} - {"scope", "instrument", "canonical_request"}
+288 +             | {"book", "venue_id", "segment", "symbol", "request"},
+289 +         )
+290 |         # Enum constructors do not coerce raw scalar types; all canonical strings are explicit.
+    -         for name in ("book", "venue_id", "segment", "symbol", "family", "origin", "request_hash",
+    -                      "gate_request_sha256", "tx2_boot_id", "journal_source"):
+291 +         for name in (
+292 +             "book",
+293 +             "venue_id",
+294 +             "segment",
+295 +             "symbol",
+296 +             "family",
+297 +             "origin",
+298 +             "request_hash",
+299 +             "gate_request_sha256",
+300 +             "tx2_boot_id",
+301 +             "journal_source",
+302 +         ):
+303 |             _text(row[name])
+304 |         segment = ContractVenue(cast("str", row["segment"]))
+    -         own_scope = VenueScope(book=RiskBook(cast("str", row["book"])),
+    -                                venue_id=venue_of(segment), segment=segment)
+305 +         own_scope = VenueScope(
+306 +             book=RiskBook(cast("str", row["book"])), venue_id=venue_of(segment), segment=segment
+307 +         )
+308 |         if row["venue_id"] != own_scope.venue_id.value:
+--------------------------------------------------------------------------------
+315 |             raise JournalModelError("JOURNAL_INVALID_QUANTITY")
+    -         return cls(_decode_key(row["key"]), own_scope, InstrumentKey(segment, cast("str", row["symbol"])),
+    -                    ContractFamily(cast("str", row["family"])),
+    -                    None if row["kind"] is None else OrderKind(cast("str", row["kind"])),
+    -                    cast("str | None", row["client_id"]), canonical_bytes(row["request"]),
+    -                    cast("str", row["request_hash"]),
+    -                    None if row["side"] is None else Side(cast("str", row["side"])),
+    -                    None if number is None else Decimal(number), cast("bool", row["reduce_only"]),
+    -                    GateOrigin(cast("str", row["origin"])), cast("str | None", row["trade_id"]),
+    -                    cast("bool", row["safety_exit"]), cast("JournalSource", row["journal_source"]),
+    -                    cast("int", row["recv_window_ms"]), cast("int", row["horizon_local_ns"]),
+    -                    cast("str", row["gate_request_sha256"]), cast("str", row["tx2_boot_id"]),
+    -                    cast("int | None", row["sign_ts_ms"]))
+316 +         return cls(
+317 +             _decode_key(row["key"]),
+318 +             own_scope,
+319 +             InstrumentKey(segment, cast("str", row["symbol"])),
+320 +             ContractFamily(cast("str", row["family"])),
+321 +             None if row["kind"] is None else OrderKind(cast("str", row["kind"])),
+322 +             cast("str | None", row["client_id"]),
+323 +             canonical_bytes(row["request"]),
+324 +             cast("str", row["request_hash"]),
+325 +             None if row["side"] is None else Side(cast("str", row["side"])),
+326 +             None if number is None else Decimal(number),
+327 +             cast("bool", row["reduce_only"]),
+328 +             GateOrigin(cast("str", row["origin"])),
+329 +             cast("str | None", row["trade_id"]),
+330 +             cast("bool", row["safety_exit"]),
+331 +             cast("JournalSource", row["journal_source"]),
+332 +             cast("int", row["recv_window_ms"]),
+333 +             cast("int", row["horizon_local_ns"]),
+334 +             cast("str", row["gate_request_sha256"]),
+335 +             cast("str", row["tx2_boot_id"]),
+336 +             cast("int | None", row["sign_ts_ms"]),
+337 +         )
+338 |
+--------------------------------------------------------------------------------
+374 |         return _key_data(value)
+    -     if isinstance(value, VenueScope | VenueOrder | VenuePosition | VenueFill | EventStamp | OrderEvent):
+375 +     if isinstance(
+376 +         value, VenueScope | VenueOrder | VenuePosition | VenueFill | EventStamp | OrderEvent
+377 +     ):
+378 |         checked = type(value).model_validate(value, strict=True)
+    -         return {name: _tree(getattr(checked, name), depth + 1) for name in type(checked).model_fields}
+    -     if isinstance(value, LocalEvidence | OrderEvidence | AbsenceFacts | TimerEvidence | ReadObservation
+    -                   | ClassifiedOutcome | ClassifiedWriteOutcome | VenueResult):
+379 +         return {
+380 +             name: _tree(getattr(checked, name), depth + 1) for name in type(checked).model_fields
+381 +         }
+382 +     if isinstance(
+383 +         value,
+384 +         LocalEvidence
+385 +         | OrderEvidence
+386 +         | AbsenceFacts
+387 +         | TimerEvidence
+388 +         | ReadObservation
+389 +         | ClassifiedOutcome
+390 +         | ClassifiedWriteOutcome
+391 +         | VenueResult,
+392 +     ):
+393 |         return {field.name: _tree(getattr(value, field.name), depth + 1) for field in fields(value)}
+--------------------------------------------------------------------------------
+430 |         self.__post_init__()
+    -         return {"ej_seq": self.ej_seq, "ts_utc_ns": self.ts_utc_ns, "kind": self.kind.value,
+    -                 "actor": self.actor, "ref": self.ref, "payload": _payload(self.payload)}
+431 +         return {
+432 +             "ej_seq": self.ej_seq,
+433 +             "ts_utc_ns": self.ts_utc_ns,
+434 +             "kind": self.kind.value,
+435 +             "actor": self.actor,
+436 +             "ref": self.ref,
+437 +             "payload": _payload(self.payload),
+438 +         }
+439 |
+440 |     def encode(self) -> bytes:
+    -         return canonical_bytes({**self.body(), "prev_hash": self.prev_hash, "row_hash": self.row_hash})
+441 +         return canonical_bytes(
+442 +             {**self.body(), "prev_hash": self.prev_hash, "row_hash": self.row_hash}
+443 +         )
+444 |
+445 |     @classmethod
+    -     def seal(cls, *, ej_seq: int, ts_utc_ns: int, kind: EjKind, actor: str, ref: str,
+    -              payload: bytes, prev_hash: str) -> EjRow:
+446 +     def seal(
+447 +         cls,
+448 +         *,
+449 +         ej_seq: int,
+450 +         ts_utc_ns: int,
+451 +         kind: EjKind,
+452 +         actor: str,
+453 +         ref: str,
+454 +         payload: bytes,
+455 +         prev_hash: str,
+456 +     ) -> EjRow:
+457 |         provisional = cls(ej_seq, ts_utc_ns, kind, actor, ref, payload, prev_hash, GENESIS_HASH)
+    -         digest = hashlib.sha256(bytes.fromhex(prev_hash) + canonical_bytes(provisional.body())).hexdigest()
+458 +         digest = hashlib.sha256(
+459 +             bytes.fromhex(prev_hash) + canonical_bytes(provisional.body())
+460 +         ).hexdigest()
+461 |         return replace(provisional, row_hash=digest)
+462 |
+463 |     @classmethod
+464 |     def decode(cls, data: bytes) -> EjRow:
+    -         row = _mapping(loads_strict(data), {"ej_seq", "ts_utc_ns", "kind", "actor", "ref", "payload",
+    -                                           "prev_hash", "row_hash"})
+465 +         row = _mapping(
+466 +             loads_strict(data),
+467 +             {"ej_seq", "ts_utc_ns", "kind", "actor", "ref", "payload", "prev_hash", "row_hash"},
+468 +         )
+469 |         _text(row["kind"])
+    -         result = cls(cast("int", row["ej_seq"]), cast("int", row["ts_utc_ns"]),
+    -                      EjKind(cast("str", row["kind"])), cast("str", row["actor"]),
+    -                      cast("str", row["ref"]), canonical_bytes(row["payload"]),
+    -                      cast("str", row["prev_hash"]), cast("str", row["row_hash"]))
+470 +         result = cls(
+471 +             cast("int", row["ej_seq"]),
+472 +             cast("int", row["ts_utc_ns"]),
+473 +             EjKind(cast("str", row["kind"])),
+474 +             cast("str", row["actor"]),
+475 +             cast("str", row["ref"]),
+476 +             canonical_bytes(row["payload"]),
+477 +             cast("str", row["prev_hash"]),
+478 +             cast("str", row["row_hash"]),
+479 +         )
+480 |         if result.encode() != data:
+--------------------------------------------------------------------------------
+556 |             # can be a torn append. Complete invalid JSON/rows remain a break.
+    -             if index == len(lines) - 1 and not line.endswith(b"\n") and raw.lstrip().startswith(b"{"):
+557 +             if (
+558 +                 index == len(lines) - 1
+559 +                 and not line.endswith(b"\n")
+560 +                 and raw.lstrip().startswith(b"{")
+561 +             ):
+562 |                 if _incomplete_json(raw):
+--------------------------------------------------------------------------------
+575 |                 problems.append("EJ_INVALID_DISPATCH_PAYLOAD")
+    -         digest = hashlib.sha256(bytes.fromhex(row.prev_hash) + canonical_bytes(row.body())).hexdigest()
+576 +         digest = hashlib.sha256(
+577 +             bytes.fromhex(row.prev_hash) + canonical_bytes(row.body())
+578 +         ).hexdigest()
+579 |         if row.ej_seq != sequence or row.prev_hash != previous or row.row_hash != digest:
+--------------------------------------------------------------------------------
+606 |         payload = _payload(self.payload)
+    -         if (payload.get("ej_file"), payload.get("ej_seq"), payload.get("ej_row_hash"),
+    -             payload.get("original_ts_utc_ns")) != (
+    -                 self.ej_file, self.ej_seq, self.ej_row_hash, self.original_ts_utc_ns):
+607 +         if (
+608 +             payload.get("ej_file"),
+609 +             payload.get("ej_seq"),
+610 +             payload.get("ej_row_hash"),
+611 +             payload.get("original_ts_utc_ns"),
+612 +         ) != (self.ej_file, self.ej_seq, self.ej_row_hash, self.original_ts_utc_ns):
+613 |             raise JournalModelError("JOURNAL_INVALID_MERGE")
+--------------------------------------------------------------------------------
+619 |
+    - def ej_merge(ej_file: str, data: bytes, existing: tuple[EjReplayRow, ...], *,
+    -              merge_ts_utc_ns: int) -> tuple[EjReplayRow, ...]:
+620 + def ej_merge(
+621 +     ej_file: str, data: bytes, existing: tuple[EjReplayRow, ...], *, merge_ts_utc_ns: int
+622 + ) -> tuple[EjReplayRow, ...]:
+623 |     """Idempotent on (file,seq), including already-written ordinary audit rows.
+--------------------------------------------------------------------------------
+651 |             raise JournalConflict("JOURNAL_RESERVED_REPLAY_FIELDS")
+    -         enriched = canonical_bytes({**payload, "ej_file": ej_file, "ej_seq": row.ej_seq,
+    -                                     "ej_row_hash": row.row_hash, "original_ts_utc_ns": row.ts_utc_ns})
+652 +         enriched = canonical_bytes(
+653 +             {
+654 +                 **payload,
+655 +                 "ej_file": ej_file,
+656 +                 "ej_seq": row.ej_seq,
+657 +                 "ej_row_hash": row.row_hash,
+658 +                 "original_ts_utc_ns": row.ts_utc_ns,
+659 +             }
+660 +         )
+661 |         identity = (ej_file, row.ej_seq)
+--------------------------------------------------------------------------------
+666 |             continue
+    -         by_id[identity] = EjReplayRow(ej_file, row.ej_seq, merge_ts_utc_ns, row.ts_utc_ns,
+    -                                      row.row_hash, checked.verified, enriched)
+667 +         by_id[identity] = EjReplayRow(
+668 +             ej_file,
+669 +             row.ej_seq,
+670 +             merge_ts_utc_ns,
+671 +             row.ts_utc_ns,
+672 +             row.row_hash,
+673 +             checked.verified,
+674 +             enriched,
+675 +         )
+676 |     return tuple(by_id.values())
+--------------------------------------------------------------------------------
+718 |         previous = items.get(rec.key)
+    -         if previous is not None and previous.record is not None and not _same_record(previous.record, rec):
+719 +         if (
+720 +             previous is not None
+721 +             and previous.record is not None
+722 +             and not _same_record(previous.record, rec)
+723 +         ):
+724 |             problems.append("EJ_DISPATCH_CONFLICT")
+725 |             return
+    -         if rec.client_id is not None and rec.client_id in clients and clients[rec.client_id] != rec.key:
+726 +         if (
+727 +             rec.client_id is not None
+728 +             and rec.client_id in clients
+729 +             and clients[rec.client_id] != rec.key
+730 +         ):
+731 |             problems.append("EJ_CLIENT_ID_CONFLICT")
+732 |         if rec.client_id is not None:
+733 |             clients[rec.client_id] = rec.key
+    -         items[rec.key] = ReplayDispatch(rec.key, rec if previous is None else previous.record or rec,
+    -                                        False if previous is None else previous.marked_sent,
+    -                                        () if previous is None else previous.notes,
+    -                                        frozenset({rec.journal_source}) | (frozenset() if previous is None else previous.sources))
+734 +         items[rec.key] = ReplayDispatch(
+735 +             rec.key,
+736 +             rec if previous is None else previous.record or rec,
+737 +             False if previous is None else previous.marked_sent,
+738 +             () if previous is None else previous.notes,
+739 +             frozenset({rec.journal_source})
+740 +             | (frozenset() if previous is None else previous.sources),
+741 +         )
+742 |
+--------------------------------------------------------------------------------
+764 |     keys = checked.readable_keys | frozenset(items)
+    -     return JournalReplay(tuple(items.values()), keys, frozenset(clients), bool(problems), tuple(problems))
+765 +     return JournalReplay(
+766 +         tuple(items.values()), keys, frozenset(clients), bool(problems), tuple(problems)
+767 +     )
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\execution\test_journal_model.py:26:23
+    |
+25  | def wire_json(value: object) -> bytes:
+    -     return json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":"),
+    -                       allow_nan=False).encode("utf-8")
+26  +     return json.dumps(
+27  +         value, ensure_ascii=True, sort_keys=True, separators=(",", ":"), allow_nan=False
+28  +     ).encode("utf-8")
+29  |
+30  |
+31  | def make_key(seed: int = 0) -> DispatchKey:
+    -     return DispatchKey("ti_" + "0123456789ABCDEFGHJKMNPQRSTVWXYZ"[seed] * 26,
+    -                        DispatchPurpose.PRIMARY, 0, 0)
+32  +     return DispatchKey(
+33  +         "ti_" + "0123456789ABCDEFGHJKMNPQRSTVWXYZ"[seed] * 26, DispatchPurpose.PRIMARY, 0, 0
+34  +     )
+35  |
+36  |
+37  | def key_body(key: DispatchKey) -> dict[str, object]:
+    -     return {"intent_id": key.intent_id, "purpose": key.purpose.value,
+    -             "attempt": key.attempt, "slice": key.slice}
+38  +     return {
+39  +         "intent_id": key.intent_id,
+40  +         "purpose": key.purpose.value,
+41  +         "attempt": key.attempt,
+42  +         "slice": key.slice,
+43  +     }
+44  |
+45  |
+46  | def make_record(seed: int = 0, **changes: object) -> journal.DispatchRecord:
+    -     request = wire_json({"request_id": f"request-{seed}", "venue": "BINANCE", "segment": "USD_M",
+    -                          "endpoint_id": "SYNTHETIC_ORDER_CREATE",
+    -                          "params": {"symbol": "BTCUSDT", "side": "BUY", "quantity": "1"},
+    -                          "client_id": "entL00" + "0123456789ABCDEFGHJKMNPQRSTVWXYZ"[seed] * 26,
+    -                          "intent_id": make_key(seed).intent_id, "envelope": None})
+47  +     request = wire_json(
+48  +         {
+49  +             "request_id": f"request-{seed}",
+50  +             "venue": "BINANCE",
+51  +             "segment": "USD_M",
+52  +             "endpoint_id": "SYNTHETIC_ORDER_CREATE",
+53  +             "params": {"symbol": "BTCUSDT", "side": "BUY", "quantity": "1"},
+54  +             "client_id": "entL00" + "0123456789ABCDEFGHJKMNPQRSTVWXYZ"[seed] * 26,
+55  +             "intent_id": make_key(seed).intent_id,
+56  +             "envelope": None,
+57  +         }
+58  +     )
+59  |     values: dict[str, object] = {
+60  |         "key": make_key(seed),
+    -         "scope": VenueScope(book=RiskBook.LIVE, venue_id=VenueId.BINANCE, segment=ContractVenue.USD_M),
+61  +         "scope": VenueScope(
+62  +             book=RiskBook.LIVE, venue_id=VenueId.BINANCE, segment=ContractVenue.USD_M
+63  +         ),
+64  |         "instrument": InstrumentKey(ContractVenue.USD_M, "BTCUSDT"),
+--------------------------------------------------------------------------------
+83  |     values.update(changes)
+    -     if "client_id" in changes and changes["client_id"] is not None and "canonical_request" not in changes:
+84  +     if (
+85  +         "client_id" in changes
+86  +         and changes["client_id"] is not None
+87  +         and "canonical_request" not in changes
+88  +     ):
+89  |         request_body = json.loads(request)
+90  |         request_body["client_id"] = changes["client_id"]
+91  |         values["canonical_request"] = wire_json(request_body)
+    -         values["request_hash"] = hashlib.sha256(cast("bytes", values["canonical_request"])).hexdigest()
+92  +         values["request_hash"] = hashlib.sha256(
+93  +             cast("bytes", values["canonical_request"])
+94  +         ).hexdigest()
+95  |     if "canonical_request" in changes and "request_hash" not in changes:
+    -         values["request_hash"] = hashlib.sha256(cast("bytes", values["canonical_request"])).hexdigest()
+96  +         values["request_hash"] = hashlib.sha256(
+97  +             cast("bytes", values["canonical_request"])
+98  +         ).hexdigest()
+99  |     # The strict domain constructor, not Python annotations, validates these inputs.
+100 |     return journal.DispatchRecord(
+    -         cast("DispatchKey", values["key"]), cast("VenueScope", values["scope"]),
+    -         cast("InstrumentKey", values["instrument"]), cast("ContractFamily", values["family"]),
+    -         cast("OrderKind | None", values["kind"]), cast("str | None", values["client_id"]),
+    -         cast("bytes", values["canonical_request"]), cast("str", values["request_hash"]),
+    -         cast("Side | None", values["side"]), cast("Decimal | None", values["quantity"]),
+    -         cast("bool", values["reduce_only"]), cast("GateOrigin", values["origin"]),
+    -         cast("str | None", values["trade_id"]), cast("bool", values["safety_exit"]),
+    -         cast("journal.JournalSource", values["journal_source"]), cast("int", values["recv_window_ms"]),
+    -         cast("int", values["horizon_local_ns"]), cast("str", values["gate_request_sha256"]),
+    -         cast("str", values["tx2_boot_id"]), cast("int | None", values["sign_ts_ms"]),
+101 +         cast("DispatchKey", values["key"]),
+102 +         cast("VenueScope", values["scope"]),
+103 +         cast("InstrumentKey", values["instrument"]),
+104 +         cast("ContractFamily", values["family"]),
+105 +         cast("OrderKind | None", values["kind"]),
+106 +         cast("str | None", values["client_id"]),
+107 +         cast("bytes", values["canonical_request"]),
+108 +         cast("str", values["request_hash"]),
+109 +         cast("Side | None", values["side"]),
+110 +         cast("Decimal | None", values["quantity"]),
+111 +         cast("bool", values["reduce_only"]),
+112 +         cast("GateOrigin", values["origin"]),
+113 +         cast("str | None", values["trade_id"]),
+114 +         cast("bool", values["safety_exit"]),
+115 +         cast("journal.JournalSource", values["journal_source"]),
+116 +         cast("int", values["recv_window_ms"]),
+117 +         cast("int", values["horizon_local_ns"]),
+118 +         cast("str", values["gate_request_sha256"]),
+119 +         cast("str", values["tx2_boot_id"]),
+120 +         cast("int | None", values["sign_ts_ms"]),
+121 |     )
+122 |
+123 |
+    - def independent_row(seq: int, previous: str, payload: object, *, kind: str = "STEP",
+    -                     timestamp: int = 123, actor: str = "SYSTEM", ref: str = "ref-1") -> bytes:
+    -     body = {"ej_seq": seq, "ts_utc_ns": timestamp, "kind": kind,
+    -             "actor": actor, "ref": ref, "payload": payload}
+124 + def independent_row(
+125 +     seq: int,
+126 +     previous: str,
+127 +     payload: object,
+128 +     *,
+129 +     kind: str = "STEP",
+130 +     timestamp: int = 123,
+131 +     actor: str = "SYSTEM",
+132 +     ref: str = "ref-1",
+133 + ) -> bytes:
+134 +     body = {
+135 +         "ej_seq": seq,
+136 +         "ts_utc_ns": timestamp,
+137 +         "kind": kind,
+138 +         "actor": actor,
+139 +         "ref": ref,
+140 +         "payload": payload,
+141 +     }
+142 |     digest = hashlib.sha256(bytes.fromhex(previous) + wire_json(body)).hexdigest()
+--------------------------------------------------------------------------------
+149 |     two = independent_row(2, json.loads(one)["row_hash"], payload, kind="DISPATCH", timestamp=124)
+    -     three = independent_row(3, json.loads(two)["row_hash"],
+    -                             {"key": key_body(record.key), "outcome": "recorded-not-authority"},
+    -                             kind="OUTCOME", timestamp=125)
+150 +     three = independent_row(
+151 +         3,
+152 +         json.loads(two)["row_hash"],
+153 +         {"key": key_body(record.key), "outcome": "recorded-not-authority"},
+154 +         kind="OUTCOME",
+155 +         timestamp=125,
+156 +     )
+157 |     return one, two, three
+--------------------------------------------------------------------------------
+175 |
+    - @pytest.mark.parametrize("field", ["timestamp", "recvWindow", "signature", "api_key", "APIKey",
+    -                                    "authorization", "listenKey", "X-MBX-APIKEY", "password"])
+176 + @pytest.mark.parametrize(
+177 +     "field",
+178 +     [
+179 +         "timestamp",
+180 +         "recvWindow",
+181 +         "signature",
+182 +         "api_key",
+183 +         "APIKey",
+184 +         "authorization",
+185 +         "listenKey",
+186 +         "X-MBX-APIKEY",
+187 +         "password",
+188 +     ],
+189 + )
+190 | def test_canonical_requests_never_hash_or_store_signing_or_credential_fields(field: str) -> None:
+--------------------------------------------------------------------------------
+195 |
+    - @pytest.mark.parametrize("field,value", [
+    -     ("request_hash", "0" * 64), ("request_hash", "A" * 64),
+    -     ("reduce_only", 1), ("safety_exit", "true"), ("recv_window_ms", True),
+    -     ("recv_window_ms", 0), ("horizon_local_ns", -1), ("sign_ts_ms", True),
+    -     ("quantity", 1.0), ("quantity", Decimal("NaN")), ("quantity", Decimal("-1")),
+    -     ("kind", "ORDER"), ("origin", "AI"), ("family", "CRYPTO_PERPETUAL"),
+    -     ("journal_source", "WRONG"), ("tx2_boot_id", ""), ("client_id", "entP00" + "0" * 26),
+    - ])
+    - def test_dispatch_metadata_is_strict_and_never_coerces_or_hides_unknowns(field: str, value: object) -> None:
+196 + @pytest.mark.parametrize(
+197 +     "field,value",
+198 +     [
+199 +         ("request_hash", "0" * 64),
+200 +         ("request_hash", "A" * 64),
+201 +         ("reduce_only", 1),
+202 +         ("safety_exit", "true"),
+203 +         ("recv_window_ms", True),
+204 +         ("recv_window_ms", 0),
+205 +         ("horizon_local_ns", -1),
+206 +         ("sign_ts_ms", True),
+207 +         ("quantity", 1.0),
+208 +         ("quantity", Decimal("NaN")),
+209 +         ("quantity", Decimal("-1")),
+210 +         ("kind", "ORDER"),
+211 +         ("origin", "AI"),
+212 +         ("family", "CRYPTO_PERPETUAL"),
+213 +         ("journal_source", "WRONG"),
+214 +         ("tx2_boot_id", ""),
+215 +         ("client_id", "entP00" + "0" * 26),
+216 +     ],
+217 + )
+218 + def test_dispatch_metadata_is_strict_and_never_coerces_or_hides_unknowns(
+219 +     field: str, value: object
+220 + ) -> None:
+221 |     with pytest.raises(ValueError):
+--------------------------------------------------------------------------------
+242 |     expected = independent_row(1, "0" * 64, payload)
+    -     sealed = journal.EjRow.seal(ej_seq=1, ts_utc_ns=123, kind=journal.EjKind.STEP,
+    -                                 actor="SYSTEM", ref="ref-1", payload=wire_json(payload),
+    -                                 prev_hash="0" * 64)
+243 +     sealed = journal.EjRow.seal(
+244 +         ej_seq=1,
+245 +         ts_utc_ns=123,
+246 +         kind=journal.EjKind.STEP,
+247 +         actor="SYSTEM",
+248 +         ref="ref-1",
+249 +         payload=wire_json(payload),
+250 +         prev_hash="0" * 64,
+251 +     )
+252 |     assert sealed.encode() == expected
+--------------------------------------------------------------------------------
+259 |
+    - @pytest.mark.parametrize("field,value", [("ej_seq", 2), ("ts_utc_ns", 124), ("kind", "STATE"),
+    -                                          ("actor", "HUMAN"), ("ref", "another"),
+    -                                          ("prev_hash", "1" * 64), ("row_hash", "2" * 64)])
+260 + @pytest.mark.parametrize(
+261 +     "field,value",
+262 +     [
+263 +         ("ej_seq", 2),
+264 +         ("ts_utc_ns", 124),
+265 +         ("kind", "STATE"),
+266 +         ("actor", "HUMAN"),
+267 +         ("ref", "another"),
+268 +         ("prev_hash", "1" * 64),
+269 +         ("row_hash", "2" * 64),
+270 +     ],
+271 + )
+272 | def test_metadata_link_or_hash_tampering_is_not_a_verified_chain(field: str, value: object) -> None:
+--------------------------------------------------------------------------------
+326 |     one = rows_for(make_record())[0]
+    -     two = independent_row(2, json.loads(one)["row_hash"], {"key": key_body(make_key(1)), "step": "after"})
+327 +     two = independent_row(
+328 +         2, json.loads(one)["row_hash"], {"key": key_body(make_key(1)), "step": "after"}
+329 +     )
+330 |     checked = journal.ej_chain_verify(one + b"\n\x00\x00" + two + b"\n")
+--------------------------------------------------------------------------------
+411 | def test_payload_key_disagreement_preserves_both_readable_keys_and_cannot_be_verified() -> None:
+    -     data = independent_row(1, "0" * 64, {"key": key_body(make_key(1)), "record": make_record().body()},
+    -                            kind="INTENT")
+412 +     data = independent_row(
+413 +         1, "0" * 64, {"key": key_body(make_key(1)), "record": make_record().body()}, kind="INTENT"
+414 +     )
+415 |     checked = journal.ej_chain_verify(data)
+--------------------------------------------------------------------------------
+425 |     data = journal.note_payload(make_key(), ev)
+    -     assert json.loads(data) == {"key": key_body(make_key()),
+    -                                 "evidence": {"action": "TX1_COMMITTED", "observed_mono_ns": 7,
+    -                                              "sent_exchange_ms": None, "acceptance_horizon_mono_ns": None}}
+426 +     assert json.loads(data) == {
+427 +         "key": key_body(make_key()),
+428 +         "evidence": {
+429 +             "action": "TX1_COMMITTED",
+430 +             "observed_mono_ns": 7,
+431 +             "sent_exchange_ms": None,
+432 +             "acceptance_horizon_mono_ns": None,
+433 +         },
+434 +     }
+435 |     with pytest.raises(journal.JournalModelError):
+--------------------------------------------------------------------------------
+440 |     tree = ast.parse(Path(journal.__file__).read_text(encoding="utf-8"))
+    -     roots = {alias.name.split(".")[0] for node in ast.walk(tree) if isinstance(node, ast.Import)
+    -              for alias in node.names} | {node.module.split(".")[0] for node in ast.walk(tree)
+    -                                          if isinstance(node, ast.ImportFrom) and node.module}
+441 +     roots = {
+442 +         alias.name.split(".")[0]
+443 +         for node in ast.walk(tree)
+444 +         if isinstance(node, ast.Import)
+445 +         for alias in node.names
+446 +     } | {
+447 +         node.module.split(".")[0]
+448 +         for node in ast.walk(tree)
+449 +         if isinstance(node, ast.ImportFrom) and node.module
+450 +     }
+451 |     assert roots <= sys.stdlib_module_names | {"trader_domain"}
+    -     calls = {node.func.id for node in ast.walk(tree) if isinstance(node, ast.Call)
+    -              and isinstance(node.func, ast.Name)}
+452 +     calls = {
+453 +         node.func.id
+454 +         for node in ast.walk(tree)
+455 +         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+456 +     }
+457 |     assert calls.isdisjoint({"open", "eval", "exec", "__import__"})
+    |
+
+2 files would be reformatted, 1 file already formatted

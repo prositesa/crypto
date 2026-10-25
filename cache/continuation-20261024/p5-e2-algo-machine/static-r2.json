@@ -1,0 +1,69 @@
+{
+  "format_apply": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--no-cache",
+      "src/trader_domain/exec_machine.py",
+      "src/trader_domain/user_events.py",
+      "tests/unit/execution/test_algo_table.py",
+      "tests/unit/execution/test_user_events.py"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+    "exit": 0,
+    "stdout": "2 files reformatted, 2 files left unchanged\n",
+    "stderr": ""
+  },
+  "ruff": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "src/trader_domain/exec_machine.py",
+      "src/trader_domain/user_events.py",
+      "tests/unit/execution/test_algo_table.py",
+      "tests/unit/execution/test_user_events.py"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  "format": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--no-cache",
+      "--check",
+      "src/trader_domain/exec_machine.py",
+      "src/trader_domain/user_events.py",
+      "tests/unit/execution/test_algo_table.py",
+      "tests/unit/execution/test_user_events.py"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+    "exit": 0,
+    "stdout": "4 files already formatted\n",
+    "stderr": ""
+  },
+  "mypy": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-X",
+      "utf8",
+      "-m",
+      "mypy",
+      "--no-incremental",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-algo-machine\\mypy-cache",
+      "src/trader_domain/exec_machine.py",
+      "src/trader_domain/user_events.py",
+      "tests/unit/execution/test_algo_table.py",
+      "tests/unit/execution/test_user_events.py"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+    "exit": 0,
+    "stdout": "Success: no issues found in 4 source files\n",
+    "stderr": ""
+  }
+}

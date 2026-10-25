@@ -1,0 +1,6 @@
+src\trader_domain\exec_journal.py:103: error: Redundant cast to "str"  [redundant-cast]
+src\trader_domain\exec_journal.py:192: error: Left operand of "or" is always false  [redundant-expr]
+src\trader_domain\exec_journal.py:195: error: Right operand of "or" is never evaluated  [unreachable]
+src\trader_domain\exec_journal.py:197: error: Statement is unreachable  [unreachable]
+tests\unit\execution\test_journal_model.py:143: error: Argument 1 to "make_record" has incompatible type "**dict[str, object]"; expected "int"  [arg-type]
+Found 5 errors in 2 files (checked 3 source files)

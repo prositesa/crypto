@@ -1,6 +1,6 @@
 ---
 
-## Current20261025: E1fullgate80149; P6identity121+qualified73; E2normal-stateindependentclaim
+## Current20261025: E1fullgate80149/E2coding; P6identity121+73; SF1DOCconflictresolvedbc089d95
 
 ## Now (single current state; 2026-10-25; owners remain on the work board)
 
@@ -196,6 +196,13 @@
   crossbook prefix1d211602/IDs/UserEvent preserved; no oldcohort replay. Canonicaloriginal
   ownsallcache/memory/coordination; rootcreatesreviewtreeonlyafterthisclaimcommit, worker
   startsAFTERverifiedsync-staterelease. RequiredfullE2/Phase5acceptance remainsOPEN.
+- **PR19 mainconflict RESOLVED / acceptedE0dependency integrated:** ordinarymainmerge
+  resolvesONLYHANDOFFconflict; protectedSF1fsio8fde/test1287/manifest5f442 allbyteexact.
+  AcceptedmainE0/PR10+portaldecision received,28contracts/2uniqueplugins. Originala870
+  sourcefinalclosed0 and actual7/qualified107retained; NOoldSF1replay/sourcechange orfake
+  acceptance. GitHubDIRTYwasDOCmergeconflict, notnativefailure. PR19stillDRAFTbecauseits
+  branchcarriesunmergedPR13foundation/corpusS09debt; finalcoherentgategreenness required.
+  Newhead/readback storedsf1-accepted-e0-main-dependency/; no promiseofwholeSF1/P6closure.
 - **Workflow / NEXT:** userdirectscontinuethroughallremainingstages, documentingeachmeaningful
   result inthisoneHANDOFF/currentrow/sharedmemory. Routineclaimedfixesadvancewithoutmicroreview;
   oneintegratedbatch+requiredauthoritativegates beforeeachverifiedmerge. PR14actuallyMERGED32df6; continue

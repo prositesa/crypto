@@ -806,8 +806,12 @@ def _serve_connection(
 
 
 def _finish_stage(
-    child: _Child | None, paths: RunPaths, clock: ClockPort, *,
-    completed: bool, handed_off: bool,
+    child: _Child | None,
+    paths: RunPaths,
+    clock: ClockPort,
+    *,
+    completed: bool,
+    handed_off: bool,
 ) -> None:
     try:
         if child is not None:

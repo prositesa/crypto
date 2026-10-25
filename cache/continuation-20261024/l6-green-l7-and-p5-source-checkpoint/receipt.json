@@ -1,0 +1,95 @@
+{
+  "updates": [
+    {
+      "branch": "codex/linux-runtime-reconciliation",
+      "head": "9a217d709d054a340e9716c34cc3fc32a596b416"
+    },
+    {
+      "branch": "codex/p5-e1-vocabulary",
+      "head": "4d278a856e85dec75ab5649ba6bdfca6aee3a49f"
+    },
+    {
+      "branch": "codex/p5-e0-guardrails",
+      "head": "74a6475ef0c2f0ee6e422dbb9a4825a1f4a102d1"
+    },
+    {
+      "branch": "claude/project-status-remaining-dd262f",
+      "head": "2600cdac0c710a36a7251443da7269d271d3c139"
+    }
+  ],
+  "L6gate": {
+    "head": "b29c9524d3b033c7f9d89d9656b10f8a2b034eee",
+    "exit": 0,
+    "source_unchanged": true,
+    "log_sha256": "dee4dc9faffc3c77d5ddb3bf19ae1234624dd2707c8bc090e88281c75330ce1c"
+  },
+  "L6counts": {
+    "pytest-B": {
+      "failed": 1,
+      "passed": 35041,
+      "skipped": 115
+    },
+    "pytest-A": {
+      "failed": 1,
+      "passed": 35041,
+      "skipped": 115
+    }
+  },
+  "L7manifest": "1e8595262921b51680db730795885efcbe8ed962bdb9a1fa3812df9b1baaa74c",
+  "files": {
+    "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO": {
+      "pyproject.toml": "fa33cc700aa6d5953d147bcc87224eaf0b93b873fbafddb6c49b9961ad7f18ac",
+      "scripts/linux_gate.py": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e",
+      "scripts/linux_ledger.json": null,
+      "src/trader/admin/vault/__init__.py": "ecb368dd86d080368900614795be01f0af65599dd4e3e184e28ce5bbda6e5ea9",
+      "src/trader/admin/vault/memory.py": "71a41ee40a66a1cd2e7c28929386e535e180005e2fa71370cece502a3ffc5c5a",
+      "src/trader/admin/vault/vault.py": "04fd47406983ad57d35058dc75bfa6a8c6a837ebe393edbbf2e5cc7eb23be39d",
+      "src/trader/admin/vault/windows.py": null,
+      "tests/architecture/rules/scope.py": "512bcef232ab0ed8b626b7674999965d42d6a02e685ac11dd994fe8b7a91acdf",
+      "tests/architecture/test_process_boundaries.py": "8fcdff3c3693221e674a88b2ea291014b9f1c9c6c0a5432f1e7781cbd1798bef",
+      "tests/unit/boundary/test_scope_rule.py": "d0fdf5c6487eca7d91af1d0c39fbdf339061cf1213cbe5fbcf88b594542b3a3b",
+      "tests/unit/ctl/test_real_wiring.py": "dd35c9f60d196ae6d3b588f018f9e362e55bc4cc73adcf775422ea7a72dd342c",
+      "tests/unit/scaffold/test_linux_gate.py": "16e913c3ddae8e7761187611896d93163065755fe695da40a1c0c61ad7830142",
+      "tests/unit/scaffold/test_no_windows.py": "777a9805ef98dfe20f63b7fa77a46d6a86111c281f90bf2fb28769d2503676d2",
+      "tests/unit/vault/conftest.py": "0f75b2d3614258bedb6dba67647c21e953b53c92f9c4fca12d4cb2bc1004ab1b",
+      "tests/unit/vault/recording_backend.py": null,
+      "tests/unit/vault/support.py": "58915f61dfdebe277c9538fb49fbc084b8d37f1b44c3424f17e9b6225fcd6d64",
+      "tests/unit/vault/test_credman_requirement.py": null,
+      "tests/unit/vault/test_keypairs_rsa.py": "5b67180fadf07eb679db100f1c560f4f4a4c2972299ea59bd41c85df4c8a9d74",
+      "tests/unit/vault/test_no_secret_leak.py": "fd822e3042b14ba092e1c44cafec7e655d0f3942c4127241e26fa8b6d85d11eb",
+      "tests/unit/vault/test_private_half.py": "533d9228b7487acff204afa2fb5db86ced5c77aebe878c4564cb7f8f75ba2906",
+      "tests/unit/vault/test_static_rules.py": "9123fc1c2f67e9a7aff2016f3f1177e90d2d85dc38e4bc130c4fac37428d51d9",
+      "tests/unit/vault/test_vault_contract.py": "71b75f2b8e15d52bcca943b6f0c863a74fd5aabe3a277b07a67119eada7e39a6",
+      "tests/unit/vault/test_windows_real.py": null,
+      "tests/unit/vault/test_windows_vault.py": null
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary": {
+      "tests/unit/execution/test_oms_properties.py": "1d211602257c1ad7df7e6871875332226ce9ae2d2b45abfe24bceee9d75773bd"
+    },
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e0-guardrails": {
+      "tests/unit/ctl/test_risk_command.py": "dfb5993ad8b62d59b79cdb3d4f7865c02303a55f9b840600cfb17171fc7fa4f5"
+    }
+  },
+  "L7_python_targets": [
+    "scripts/linux_gate.py",
+    "src/trader/admin/vault/__init__.py",
+    "src/trader/admin/vault/memory.py",
+    "src/trader/admin/vault/vault.py",
+    "tests/architecture/rules/scope.py",
+    "tests/architecture/test_process_boundaries.py",
+    "tests/unit/boundary/test_scope_rule.py",
+    "tests/unit/ctl/test_real_wiring.py",
+    "tests/unit/scaffold/test_linux_gate.py",
+    "tests/unit/scaffold/test_no_windows.py",
+    "tests/unit/vault/conftest.py",
+    "tests/unit/vault/support.py",
+    "tests/unit/vault/test_keypairs_rsa.py",
+    "tests/unit/vault/test_no_secret_leak.py",
+    "tests/unit/vault/test_private_half.py",
+    "tests/unit/vault/test_static_rules.py",
+    "tests/unit/vault/test_vault_contract.py"
+  ],
+  "native": "PENDINGL7changedcontrols/newproperty/R12V5",
+  "final_review": "ONEbatchbeforemerge; noper-sliceblocking",
+  "router": "DEFERRED"
+}

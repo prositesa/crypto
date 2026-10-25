@@ -3,11 +3,11 @@ import ctypes,json,os,resource,select,signal,sys
 from pathlib import Path
 mode,inputs,marker=sys.argv[1:]
 initial_umask=os.umask(0o077)
-Path(marker).write_text('entered',encoding='ascii')
+Path(marker).write_text('entered',encoding='utf-8')
 if mode in ('timeout','cancel','parent-death','rss','grace-clock-fault'):
  signal.signal(signal.SIGTERM,signal.SIG_IGN)
  if mode=='grace-clock-fault':
-  def survive_term(*unused): Path(marker).write_text('term-seen '+str(os.getpid()),encoding='ascii')
+  def survive_term(*unused): Path(marker).write_text('term-seen '+str(os.getpid()),encoding='utf-8')
   signal.signal(signal.SIGTERM,survive_term)
  print(json.dumps({'pid':os.getpid()}),flush=True)
  if mode=='rss': memory=bytearray(1537*1024*1024)
@@ -27,5 +27,5 @@ result={'umask':initial_umask,'uid':os.getuid(),'gid':os.getgid(),'groups':os.ge
  (resource.RLIMIT_CORE,resource.RLIMIT_NOFILE,resource.RLIMIT_NPROC,resource.RLIMIT_FSIZE)],
  'files':{p.name:[p.stat().st_uid,p.stat().st_gid,p.stat().st_mode&511] for p in Path(inputs).iterdir()},
  'dirs':{p.name:[p.stat().st_uid,p.stat().st_gid,p.stat().st_mode&511] for p in Path(inputs).parent.iterdir()},
- 'blocked':blocked,'stdin':sys.stdin.buffer.read().decode('ascii')}
+ 'blocked':blocked,'stdin':sys.stdin.buffer.read().decode('utf-8')}
 print(json.dumps(result,sort_keys=True),flush=True)

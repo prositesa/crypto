@@ -1,0 +1,32 @@
+{
+  "deploy/router/brain_spawn_helper.py": {
+    "exit": 1,
+    "findings": [
+      {
+        "cell": null,
+        "code": "TRY300",
+        "end_location": {
+          "column": 22,
+          "row": 793
+        },
+        "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt\\deploy\\router\\brain_spawn_helper.py",
+        "fix": null,
+        "location": {
+          "column": 9,
+          "row": 793
+        },
+        "message": "Consider moving this statement to an `else` block",
+        "name": "try-consider-else",
+        "noqa_row": 793,
+        "severity": "error",
+        "url": "https://docs.astral.sh/ruff/rules/try-consider-else"
+      }
+    ],
+    "sha256": "864541fb44ca8a2e92541a7222437233e8e75a6a89ba310bd18799f4ee5f0aef"
+  },
+  "tests/unit/deploy/test_brain_spawn_helper.py": {
+    "exit": 0,
+    "findings": [],
+    "sha256": "7f84c124c32ec1c990ac9d7afc3544d4175c3758288a8f6ee923383957071fa3"
+  }
+}

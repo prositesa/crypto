@@ -1,0 +1,44 @@
+--- stage2/pyproject.toml
++++ resolved/pyproject.toml
+@@ -255,8 +255,6 @@
+   "security: secret scans, tamper tests, isolation checks (tests/security)",
+   "soak: long-running soaks; never run by default (tests/soak)",
+   "architecture: import graph, boundary and static tripwire tests (tests/architecture)",
+-  "windows_only: needs Windows APIs; skipped elsewhere",
+-  "windows_credman: touches the real Windows Credential Manager under a random trader-test-<hex> namespace and always cleans up (tests/unit/vault)",
+ ]
+ 
+ # ---------------------------------------------------------------------------
+@@ -298,7 +296,10 @@
+   "trader_lab", "trader_safebox",
+ ]
+ include_external_packages = true
+-contract_types = ["exact_optional_forbidden: tests.architecture.rules.exec_static.ExactOptionalSourcesForbiddenContract"]
++contract_types = [
++  "exact_optional_forbidden: tests.architecture.rules.exec_static.ExactOptionalSourcesForbiddenContract",
++  "vault_primitive_imports: tests.architecture.rules.vault_crypto.VaultPrimitiveImportContract",
++]
+ 
+ # BEGIN IMPORT-LINTER CONTRACTS (owner: boundary agent)
+ # Every contract below is a rule that a document states, and holds on the Step 1b skeleton.
+@@ -597,6 +598,20 @@
+ # package, so the whole of cryptography is forbidden (a superset of its signing and AEAD parts).
+ allow_indirect_imports = true
+ broken_contract_guidance = "AR-SB-03 (si-design 4.9 TW3; P5 AMENDMENT 5 E0): outside trader_safebox no module imports cryptography (signing or AEAD primitives) or smtplib; only the safe box signs, seals and sends mail. The legacy holders trader.adapters.base.transport and trader.admin.vault are not sources until Phase 5 and LX L6 move them."
++[[tool.importlinter.contracts]]
++id = "AR-B-01-VAULT-PRIMITIVES"
++name = "AR-B-01: cipher and KDF primitives stay in admin"
++type = "vault_primitive_imports"
++source_modules = [
++  "trader.config", "trader.store", "trader.bus", "trader.sys", "trader.marketdata",
++  "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.adapters",
++  "trader.agent", "trader.tools", "trader.learn",
++]
++forbidden_modules = [
++  "cryptography.hazmat.primitives.ciphers", "cryptography.hazmat.primitives.kdf",
++]
++broken_contract_guidance = "Q-SI3-1/A3 and Linux L6/L7: direct cipher and KDF primitive imports belong in trader.admin; the sole credential importer is separately pinned by the scope rule. Original Win32 and SAFE_BOX graph contracts remain in force."
++
+ # P5 E0: only six exact absent future source leaves may be omitted by the custom contract;
+ # present sources use ForbiddenContract unchanged. Independent pins/fixtures reject vacuity.
+ [[tool.importlinter.contracts]]

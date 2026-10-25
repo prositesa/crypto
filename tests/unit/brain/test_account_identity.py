@@ -356,10 +356,10 @@ def test_codex_rpc_correlation_and_single_reply_cardinality_are_required(data: b
     assert PRIVATE_MARKER not in repr(observation)
 
 
-@pytest.mark.parametrize("request", [None, True, -1, MAX_INT64 + 1])
-def test_invalid_caller_request_id_is_fixed_and_data_free(request: int | None) -> None:
+@pytest.mark.parametrize("caller_request_id", [None, True, -1, MAX_INT64 + 1])
+def test_invalid_caller_request_id_is_fixed_and_data_free(caller_request_id: int | None) -> None:
     with pytest.raises(ValueError, match=r"^IDENTITY_INVALID_REQUEST$") as caught:
-        _codex(_reply(_chatgpt()), request=request)
+        _codex(_reply(_chatgpt()), request=caller_request_id)
     assert EMAIL not in str(caught.value)
 
 

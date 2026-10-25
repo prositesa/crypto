@@ -88,14 +88,16 @@ commit. History stays in git; this file says only what is true now.
   handoff_audit CLAIMED bounded code/primaryclarification toidentifytruthfulimplementablenextsourcepath
   withoutaccounts; reuseinventory/report, no repeat. SF1/RootPolicy/charter/attestation/authority/
   observer/context/runtimewiring/fullP6 OPEN; fourproductionpinsUNKNOWN/publicentryHELD.
-- **P6 SF1 READ+WRITE SOURCE_READY685d86fa:** finalproducer81337d67/teste3afd164,
-  STATICGREEN syntax/Ruff/format/strictmypy2,1314protectedfiles unchanged; oldREAD23tests/
-  62asserts+12sourcedefs ASTexact. Native0. Realexclusive-temp/fsync/renameat/dirfsync and
-  fixedpublicationoutcomes, no racyunlink/reusedFDclose; caller600/640/644policy/ownership
-  andactualtrust remainconsumerduties. ROOT final2MANIFEST FILE/INVARIANThashrows andsame
-  source+HANDOFFcommit now; firstcoherentnativecomponent+affectedboundaries next. Linux
-  reviewer CLAIMED ONE finalcompleteNEW2+manifest sourcebatch, no per-sliceblocking.
-  Allmaterial/cache originalowned, no PR13source/originalfrozenboundary changes.
+- **SF1 source APPLIED coherent READ+WRITE (native pending):** committed c9a6bace3a24b5243291c603a1d7c334580398a4/ready685d86fa,
+  producer81337d67/teste3afd164 plus EXACT2 newMANIFEST rows FILE/INVARIANT with actualhashes.
+  All existingmanifestrows/kinds/bindings andfrozenboundaryAST unchanged. Ordinaryacceptedmain
+  3365f9fc (actualPR10a63) integrated inthissamecommit; own2sourcepins and allpriorP6blobs
+  outsideacceptedPR10paths+HANDOFF+ROOTmanifest preserved. Syntax/Ruff/format/mypy2 GREEN,
+  oldREAD23tests/62asserts+12sourcedefs ASTexact. Native0/no claimedpasses from42definitions.
+  ROOT nextfreezes thisactualcommittedsource andruns firstNEW2component/affectedmanifest,
+  closure/scope/UTF8/import-sideeffectchecks. Linuxreviewer ONEcompleteNEW2+manifest batch.
+  SF1 orphanmaintenance/consumeruidgid/realtrust/signatures/loader/authority/fullP6 remainOPEN,
+  source includes honestknownPR13S09debt, so no wastefulwholegatebeforethatconcretefix.
 - **E1 eightcampaign preparation COMPLETE e74fd7d5 (native0):** cache builder59885027 and
   savedresultsauditor4dca2e95/strict4driverbytesexact/static8PASS. No archivebound untilactual
   acceptedE0. ROOTrelease pins actualhead/manifest/ZIP/image/gate/profile/locks/adoption and
@@ -139,7 +141,7 @@ commit. History stays in git; this file says only what is true now.
 | P5 E0 Linux CORE A3 signer baseline reconciliation | win-naji; Codex01a16a93 kr4_review/ROOTcoord; PR14 | CLAIMED sameexec_static2files on d744 afteractual146ee286RED/2uniqueEXC8 tests. BindingA3 user800-808/acceptedPR18bytes; exact3READ+2COREASTpins, nocrossvault/packageexception/frozenSB/runtime edit. ROOTGit/native/ONEfinalbatch. |
 | Phase6 SF1 final integrated source review | win-naji; Codex01a16a93 linux_final_review/ROOTcoord | CLAIMED completeREAD+WRITE2newfiles81337/e3afd+ROOT2manifestrows onclaimedtaskbranch, source-ready685d86fa. Cache-only reviewaftercoherentcommit; no native/sourcewrites andno fullP6/trustacceptance claim. |
 | Phase6 GrokS09 concrete programming clarification | win-naji; Codex01a16a93 kr4_review/ROOTcoord | CLAIMED handoff_audit cache-only concreteobserver/code route, replacesunusedKR4attribution. Actualaa41onlyS09/35692+1each, reuse17000/59e2. No inventory/history/native replay or inventedframe/capture/status/pin/countwaiver. |
-| Phase6 SF1 verified READ kernel | win-naji; Codex01a16a93 provider_final_review/ROOTcoord; codex/p6-sf1-read | READ+WRITE SOURCE_READY685d86fa/producer81337d67/teste3afd164 STATICGREEN/1314protectedunchanged/oldREADASTexact; native0. ROOTfinal2MANIFESTrows/samesourcecommit+firstnative; linux_final_review completebatchclaimed. Actualconsumertrust/orphans/ownership/fullP6 remainOPEN. |
+| Phase6 SF1 verified READ kernel | win-naji; Codex01a16a93 provider_final_review/ROOTcoord; codex/p6-sf1-read | COMMITTED_PUSHED c9a6bace3a24b5243291c603a1d7c334580398a4 READ+WRITE81337/e3afd+EXACT2newmanifestrows. Protected1376oldblobs/sourcepins exact; acceptedPR10mainintegrated/static2GREEN. Firstnative+ONEfinalsourcebatch next; actualtrust/consumer/S09/fullP6OPEN. |
 | P5 E1 adopted mutation campaign preparation | win-naji; Codex01a16a93 handoff_audit/ROOTcoord | COMPLETEe74fd7d5/builder59885027/auditor4dca2e95/strict4driverbyteexact/static8PASS; native0/noarchivebound. ROOTrelease onlyafteractualacceptedE0/frozenhead+archive+runtimepins. Missing4UNKNOWN/new4explicit, noprofile/oraclechanges. |
 | P5 E0 native phase-gate identity repair | win-naji; Codex01a16a93 kr4_review/ROOTcoord; PR14 | Nativeidentity5bea/finalresolution19407040/18PASS1d1aad3d retained. Currentd744 acceptedPR10integration. Actualoldfull1f90RED146ee286/2A3signingbaselinefailures each; KR4claimed exactsame2files correction/newaffected+gate; priorONEfinalbatch reopenednewfindings, no blanketallowance/runtimechanges. |
 | P5 E1 verification clarification independent review | win-naji; Codex01a16a93 foundation_final_review/ROOTcoord | CLOSED independentb643ec6b APPROVED exact verification-onlyerratum/8distinctcurrentfaults/oracles, originalmissing4 UNKNOWN/no equivalence. ROOTadopted explicitreceipt, native0/kill0. |

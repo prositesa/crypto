@@ -1153,3 +1153,51 @@ def test_write_rejects_intermediate_symlink_ancestor(tmp_path: Path) -> None:
     _outcome(caught.value, published=False, synced=False, retained=False)
     assert list(folder.iterdir()) == []
     assert _fds() == before
+
+
+def test_write_hardlink_noop_retains_temporary_truth_without_unlink_or_fd_leak(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    native_replace = os.replace
+    renames = 0
+    observed_links: list[int] = []
+
+    def hardlink_then_rename(
+        source: str | os.PathLike[str],
+        target: str | os.PathLike[str],
+        *,
+        src_dir_fd: int | None = None,
+        dst_dir_fd: int | None = None,
+    ) -> None:
+        nonlocal renames
+        assert src_dir_fd is not None
+        assert src_dir_fd == dst_dir_fd
+        os.link(source, target, src_dir_fd=src_dir_fd, dst_dir_fd=dst_dir_fd)
+        native_replace(source, target, src_dir_fd=src_dir_fd, dst_dir_fd=dst_dir_fd)
+        renames += 1
+        observed_links.extend(
+            os.stat(name, dir_fd=src_dir_fd, follow_symlinks=False).st_nlink
+            for name in (source, target)
+        )
+
+    def forbidden_unlink(*_args: object, **_kwargs: object) -> None:
+        pytest.fail("hardlink no-op refusal must not unlink either shared name")
+
+    before = _fds()
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "replace", hardlink_then_rename)
+        patch.setattr(os, "unlink", forbidden_unlink)
+        with pytest.raises(fsio.FsioWriteError, match=r"^SF1_PUBLICATION_CHANGED$") as caught:
+            _write(tmp_path)
+    _outcome(caught.value, published=True, synced=False, retained=True)
+    assert renames == 1
+    assert observed_links == [2, 2]
+    temporary, destination = tmp_path / TEMP_NAME, tmp_path / NAME
+    temp_details, final_details = temporary.stat(), destination.stat()
+    assert temp_details.st_nlink == final_details.st_nlink == 2
+    assert (temp_details.st_dev, temp_details.st_ino) == (
+        final_details.st_dev,
+        final_details.st_ino,
+    )
+    assert temporary.read_bytes() == destination.read_bytes() == DATA
+    assert _fds() == before

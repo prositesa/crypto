@@ -94,7 +94,7 @@ def _close_one(descriptor: int, owned: list[int]) -> None:
         raise FsioRefusedError(CLOSE_REFUSED) from None
 
 
-def _close_all(owned: list[int], primary: BaseException | None) -> None:
+def _close_owned_descriptors(owned: list[int], primary: BaseException | None) -> None:
     failures: list[Exception] = []
     while owned:
         try:
@@ -192,7 +192,7 @@ def read_verified(
     else:
         return data
     finally:
-        _close_all(owned, primary)
+        _close_owned_descriptors(owned, primary)
 
 
 # SF1 WRITE is a primitive only. The caller owns the actual shared-folder policy;
@@ -304,9 +304,19 @@ def _write_all(descriptor: int, data: bytes) -> None:
 
 
 def _same_written_file(
-    directory: int, name: str, descriptor: int, size: int, mode: int, code: str
+    directory: int,
+    name: str,
+    descriptor: int,
+    size: int,
+    mode: int,
+    code: str,
+    *,
+    post_state: _WriteState | None = None,
 ) -> None:
     actual = os.fstat(descriptor)
+    if post_state is not None and actual.st_nlink == 0:
+        # No name still links our held inode, even if the final name was replaced.
+        post_state.temporary_may_remain = False
     named = os.stat(name, dir_fd=directory, follow_symlinks=False)
     if (
         not stat.S_ISREG(actual.st_mode)
@@ -354,12 +364,20 @@ def _publish(
     state.published = None
     os.replace(temp_name, name, src_dir_fd=directory, dst_dir_fd=directory)
     state.published = True
-    state.temporary_may_remain = False
+    # A same-inode hardlink rename can succeed without removing the temp name.
+    # Keep temporary uncertainty until the postcheck justifies clearing it.
     # A competing writer may replace even this name. Detect observed changes,
     # retain publication truth on refusal, and never imply path immutability.
     _same_written_file(
-        directory, name, descriptor, len(data), policy.final_mode, PUBLICATION_CHANGED
+        directory,
+        name,
+        descriptor,
+        len(data),
+        policy.final_mode,
+        PUBLICATION_CHANGED,
+        post_state=state,
     )
+    state.temporary_may_remain = False
     os.fsync(directory)
     state.directory_synced = True
 

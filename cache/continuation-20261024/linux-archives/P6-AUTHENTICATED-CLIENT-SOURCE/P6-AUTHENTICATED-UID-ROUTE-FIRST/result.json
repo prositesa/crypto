@@ -1,0 +1,67 @@
+{
+  "all_source_files_unchanged": true,
+  "autoretry": false,
+  "bindings": {
+    "fixture": "0b09414f60cdc4b4c5fe3f877926651431a499e062b4f3c83a7f14cbe3adf52a",
+    "manifest": "34ad72e148f42bb1ef554f09163119e3f710cb5340c4094265927c5f3fac2945",
+    "plan": "a80becd88275ab1e06075faae3e145caaaa4ccf40a39bd58a82a41b8781c3d24",
+    "zip": "5d61fba28a9c772ed238461c5b660519f00166fa90b1edd7a37aea694a9ec914"
+  },
+  "container_exit": 1,
+  "container_name": "trader-linux-slot-2",
+  "exit": 1,
+  "full_P6_S09_SF1_IMAGE_accepted": false,
+  "harness_sha256": "75306be91c6e9ab6eb02f8631029dde1cd4262a1004ad696bb9a0ca4a8626d0c",
+  "head": "bbe6167f79b2e5630c013996498c38307d904228",
+  "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "image_key": "c4c2f8cdce5c",
+  "inner_result": {
+    "machine": "x86_64",
+    "max_rss_kib": 54088,
+    "python": "3.14.8",
+    "started_utc": "2026-10-25T20:59:08.472064+00:00",
+    "steps": {
+      "install": {
+        "exit": 0,
+        "seconds": 1.2,
+        "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."
+      },
+      "run": {
+        "exit": 1,
+        "seconds": 1.0,
+        "tail": ""
+      },
+      "snapshot": {
+        "directories": 145,
+        "exit": 0,
+        "files": 1404,
+        "seconds": 14.3,
+        "skipped": 0,
+        "tail": "{\"files\": 1404, \"directories\": 145, \"skipped\": 0}"
+      }
+    }
+  },
+  "kind": "SUPPLEMENTAL_GENUINE_UID_ROUTE_COMPONENT",
+  "native_controls": 0,
+  "official_gate": false,
+  "pins": 1404,
+  "plan_fixture_unchanged": true,
+  "raw_artifacts": {
+    "native-output\\positive-client.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-output\\positive-client.stdout": "dce76bcd3bfbd25fbd4a531e954bd376df7557eb1f1c8f6c3a795a6ee9d217b8",
+    "native-output\\positive-raw-manifest.json": "3771d17a829f1b0e4269cacabe808d81900b2c15480b6c19d42b69eb909fe245",
+    "native-output\\positive-ready.json": "4033b56504cf97247eaedc754ba42aceea57617a4338e6d0e90f49b8efe4b744",
+    "native-output\\positive-server.stderr": "2bfb576f3becf61f3275f6bc235d0af943c7c12d088fb90ec98e2c1970809f7d",
+    "native-output\\positive-server.stdout": "67452e418da42060ac4179603ca53d7b77353b7db43848db9237f5a24a0b1a73",
+    "native-output\\private-after.json": "8827a069ec3cb334b8598e3c571a059d70e2ebca0a8bd70725265bd3b6ac0791",
+    "native-output\\private-before.json": "8827a069ec3cb334b8598e3c571a059d70e2ebca0a8bd70725265bd3b6ac0791",
+    "native-output\\private-inventory-result.json": "b0d02baeb9c459a63a9a102671c12530c0ce4fa9f9db243ed26e92b03099ee7e",
+    "plan.json": "a80becd88275ab1e06075faae3e145caaaa4ccf40a39bd58a82a41b8781c3d24",
+    "run.log": "ce69451c5e046b1ebbbaa584662e19bdaf02055d69458d179d0a5ae304f38b70",
+    "selection.json": "ad8b68d6c91584b45522286e479ecb747952bc7041a877c2a358b37a3c065bfd",
+    "source-after.json": "f3f1c2a5e04e5581fe42a0d646c42f7fc09ac0ca088cbb3fa12b276149f549ab",
+    "source-before.json": "f3f1c2a5e04e5581fe42a0d646c42f7fc09ac0ca088cbb3fa12b276149f549ab"
+  },
+  "status": "RED_OR_INFRA_UID_ROUTE",
+  "timed_out": false
+}

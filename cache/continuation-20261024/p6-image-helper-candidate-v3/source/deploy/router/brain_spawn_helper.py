@@ -538,23 +538,25 @@ def _spawn(launch: Launch, paths: RunPaths, invocation: Invocation, deadline: in
 def _rollback_fork(pid: int) -> None:
     """Abort only the positive, still-unreaped child created by this fork.
 
-    A group kill is used only if its identity equals that held child PID.
-    The direct PID kill also covers failure before setpgid, never the helper's
-    group. Observation failure cannot prevent direct KILL or the final waitpid.
+    A process group numbered by this allocated child PID cannot be the helper's
+    or an unrelated group's ID. ESRCH means that group is not established yet.
+    Kill that group, the direct child, then the group again to cover the setpgid
+    transition. No clock/proc/group observations can bypass the final waitpid.
     """
     errors: list[BaseException] = []
     try:
-        if os.getpgid(pid) == pid:
-            _kill_group(pid, signal.SIGKILL)
-    except ProcessLookupError:
-        pass
-    except BaseException as error:  # noqa: BLE001 - direct kill/reap must still happen.
+        _kill_group(pid, signal.SIGKILL)
+    except BaseException as error:  # noqa: BLE001 - retain while attempting direct kill/reap.
         errors.append(error)
     try:
         os.kill(pid, signal.SIGKILL)
     except ProcessLookupError:
         pass
-    except BaseException as error:  # noqa: BLE001 - preserve signal error, still attempt reap.
+    except BaseException as error:  # noqa: BLE001 - preserve error, still attempt group/reap.
+        errors.append(error)
+    try:
+        _kill_group(pid, signal.SIGKILL)
+    except BaseException as error:  # noqa: BLE001 - reap must remain independent.
         errors.append(error)
     try:
         os.waitpid(pid, 0)

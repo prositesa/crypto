@@ -1,0 +1,30 @@
+{
+  "deploy/router/brain_spawn_helper.py": {
+    "added": [
+      "_rollback_fork"
+    ],
+    "changed": [
+      "_root_main",
+      "_spawn",
+      "_own_group"
+    ],
+    "removed": []
+  },
+  "tests/unit/deploy/test_brain_spawn_helper.py": {
+    "added": [
+      "_ForkSetupError",
+      "_PostForkFault",
+      "_verify_post_fork_rollback"
+    ],
+    "all_ordinary21_AST_decorators_exact": true,
+    "changed": [
+      "_fake_cli_text",
+      "_client",
+      "_Report",
+      "_report",
+      "_run_native",
+      "_native_main"
+    ],
+    "removed": []
+  }
+}

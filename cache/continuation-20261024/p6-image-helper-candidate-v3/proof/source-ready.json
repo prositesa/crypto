@@ -1,0 +1,63 @@
+{
+  "candidate_root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-image-helper-candidate-v3\\source",
+  "checks": {
+    "Ruff_format_2": 0,
+    "native_or_project_runtime_imports": 0,
+    "ordinary21_AST_decorators": "EXACT",
+    "strict_mypy_own2_actual_context": 0,
+    "syntax_own2_and_literal_fakeCLI": "PASS"
+  },
+  "expected_root_control_ids": [
+    "actual_nonASCII_unrelated_comm_does_not_break_native_RSS_scan",
+    "actual1120_peer_1101_child_caps_nnp_pgid_limits_fds_directories",
+    "actual_peer_1000_refused",
+    "actual_peer_1101_refused",
+    "actual_peer_1131_refused",
+    "actual1120_missing_root_policy_HELD",
+    "actual1120_unknown_refused",
+    "actual1120_bad-request_refused",
+    "actual1120_changed-tree_refused",
+    "actual_group_TIMEOUT_TERM5_then_KILL",
+    "actual_group_CANCELLED_TERM5_then_KILL",
+    "actual_group_RSS_LIMIT_TERM5_then_KILL",
+    "actual_post_ready_clock_failure_still_KILL_reap_stage_cleanup",
+    "actual_post_fork_failure_KILL_reap_stage_no_stdio_grant",
+    "actual_post_exec_parent_death_KILL",
+    "actual_pre_setpriv_parent_death_race_no_target_exec"
+  ],
+  "files": {
+    "deploy/router/brain_spawn_helper.py": {
+      "bytes": 31952,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-image-helper-candidate-v3\\source\\deploy\\router\\brain_spawn_helper.py",
+      "sha256": "1e00ebf3cb8a516d9b808e6dc00adab9af3849f3936ae237aa5eaa9677de0b32"
+    },
+    "tests/unit/deploy/test_brain_spawn_helper.py": {
+      "bytes": 31892,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-image-helper-candidate-v3\\source\\tests\\unit\\deploy\\test_brain_spawn_helper.py",
+      "sha256": "1c1c320ae41bbc99f5044e6cd6379694540dba51c060810f3d2cbb7f0bb367e1"
+    }
+  },
+  "full_IMAGE_SF1_Phase6_accepted": false,
+  "native_selection_sha256": "da508e9fa39bfe2f343ff98000ef46c832f8e37831231f3ff61a16db44017b74",
+  "next": "ROOT apply/checkpoint/archive with ARCH/image-root-plan.json binding this ready SHA, selection SHA, exact2 source pins/gate/head + ordered16 IDs; official21+UTF8 then explicit root supplemental16. No old65/149 replay.",
+  "proofs": {
+    "AST-delta.json": "0398471365aa24ebb3e0086c68239a9f0356e93aa8e60b9a22563e948e199a8b",
+    "interface-and-security.json": "c8552c7ae7a19d9b30a2e2c30ede97ad15c9e2e5c47c8904e7ab0e33c8039372",
+    "mypy.log": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+    "ruff.json": "145d64296426b1269b8918982eeba282fba4c4d6467ab7891a3260cdf97014d0",
+    "synthetic-cli-static.py": "3026f3bdfda68f33e9794cda5feec01fa26e9a06a08365992ce0cc6e793476e1",
+    "v2-to-v3.patch": "d53605ea609275f22598408d759a8d924d20689df7260b06772e8f4ef3c405cd"
+  },
+  "repaired_finding": "postfork setup failure before _Child return must not orphan or lose unreaped PID ownership",
+  "source_binding": {
+    "code708_context_document_heads_qualified_by_ROOT": "PR13 d4f5e4ebf docs/AGENTS only; no source author Git operation",
+    "gate_sha256": "a01f90bc9b835033b50db3c74d33c92b1b4328fad7a0983bac1c122fe34ecc24",
+    "new2_actualWT_preimages": {
+      "deploy/router/brain_spawn_helper.py": "ABSENT",
+      "tests/unit/deploy/test_brain_spawn_helper.py": "ABSENT"
+    }
+  },
+  "status": "SOURCE_FROZEN_STATIC_GREEN_NATIVE_PENDING",
+  "v2_source_ready_sha256": "2ce9171f81ba27c699ef76007b346cb65762f92237df1abb876ec69828fa5448",
+  "version": "V3; V2 2ce9171 preserved"
+}

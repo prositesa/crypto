@@ -1,0 +1,256 @@
+--- v2/deploy/router/brain_spawn_helper.py
++++ v3/deploy/router/brain_spawn_helper.py
+@@ -175,6 +175,8 @@
+ def _root_main() -> None:
+     if sys.platform != "linux" or os.geteuid() != 0:
+         raise HelperError("IMAGE root required")
++    if signal.getsignal(signal.SIGCHLD) != signal.SIG_DFL:
++        raise HelperError("IMAGE owns child reaping; SIGCHLD default required")
+     if (
+         threading.active_count() != 1
+         or threading.current_thread() is not threading.main_thread()
+@@ -494,6 +496,7 @@
+         _root_file(tool.resolve())
+     context = _sealed_context(launch, paths, invocation)
+     descriptors: list[int] = [context]
++    pid: int | None = None
+     try:
+         stdin_read, stdin_write = os.pipe2(os.O_CLOEXEC)
+         descriptors.extend((stdin_read, stdin_write))
+@@ -503,6 +506,8 @@
+         descriptors.extend((stderr_read, stderr_write))
+         notice_read, notice_write = os.pipe2(os.O_CLOEXEC)
+         descriptors.extend((notice_read, notice_write))
++        # Recheck after trusted rendering: no threads or foreign automatic child reaper.
++        _root_main()
+         pid = os.fork()
+         if pid == 0:
+             _child_wrapper(
+@@ -512,9 +517,53 @@
+         _own_group(pid)
+         _close((stdin_read, stdout_write, stderr_write, context, notice_write))
+         return _Child(pid, notice_read, (stdin_write, stdout_read, stderr_read), deadline)
+-    except BaseException:
+-        _close(descriptors)
++    except BaseException as primary_error:
++        cleanup_errors: list[BaseException] = []
++        if pid is not None and pid > 0:
++            try:
++                _rollback_fork(pid)
++            except BaseException as error:  # noqa: BLE001 - retain and attempt all owned cleanup.
++                cleanup_errors.append(error)
++        try:
++            _close(descriptors)
++        except BaseException as error:  # noqa: BLE001 - retain alongside the original failure.
++            cleanup_errors.append(error)
++        if cleanup_errors:
++            raise BaseExceptionGroup(
++                "IMAGE fork setup and rollback failed", [primary_error, *cleanup_errors]
++            ) from None
+         raise
++
++
++def _rollback_fork(pid: int) -> None:
++    """Abort only the positive, still-unreaped child created by this fork.
++
++    A process group numbered by this allocated child PID cannot be the helper's
++    or an unrelated group's ID. ESRCH means that group is not established yet.
++    Kill that group, the direct child, then the group again to cover the setpgid
++    transition. No clock/proc/group observations can bypass the final waitpid.
++    """
++    errors: list[BaseException] = []
++    try:
++        _kill_group(pid, signal.SIGKILL)
++    except BaseException as error:  # noqa: BLE001 - retain while attempting direct kill/reap.
++        errors.append(error)
++    try:
++        os.kill(pid, signal.SIGKILL)
++    except ProcessLookupError:
++        pass
++    except BaseException as error:  # noqa: BLE001 - preserve error, still attempt group/reap.
++        errors.append(error)
++    try:
++        _kill_group(pid, signal.SIGKILL)
++    except BaseException as error:  # noqa: BLE001 - reap must remain independent.
++        errors.append(error)
++    try:
++        os.waitpid(pid, 0)
++    except BaseException as error:  # noqa: BLE001 - retain every native rollback failure.
++        errors.append(error)
++    if errors:
++        raise BaseExceptionGroup("IMAGE fork rollback failed", errors)
+ 
+ 
+ def _own_group(pid: int) -> None:
+@@ -523,8 +572,7 @@
+         os.setpgid(pid, pid)
+     except OSError:
+         if os.getpgid(pid) != pid:
+-            os.kill(pid, signal.SIGKILL)
+-            os.waitpid(pid, 0)
++            # The still-unreaped PID remains owned by _spawn until rollback finishes.
+             raise HelperError("child process group not owned") from None
+ 
+ 
+--- v2/tests/unit/deploy/test_brain_spawn_helper.py
++++ v3/tests/unit/deploy/test_brain_spawn_helper.py
+@@ -35,7 +35,7 @@
+ from trader_domain.clock import SystemClock
+ 
+ if TYPE_CHECKING:
+-    from collections.abc import Iterator
++    from collections.abc import Callable, Iterator
+ 
+ 
+ @pytest.fixture
+@@ -327,7 +327,8 @@
+         "mode,inputs,marker=sys.argv[1:]\n"
+         "initial_umask=os.umask(0o077)\n"
+         "Path(marker).write_text('entered',encoding='utf-8')\n"
+-        "if mode in ('timeout','cancel','parent-death','rss','grace-clock-fault'):\n"
++        "if mode in ('timeout','cancel','parent-death','rss','grace-clock-fault"
++        "','post-fork-fault'):\n"
+         " signal.signal(signal.SIGTERM,signal.SIG_IGN)\n"
+         " if mode=='grace-clock-fault':\n"
+         "  def survive_term(*unused): Path(marker).write_text('term-seen '+str("
+@@ -376,6 +377,7 @@
+ 
+ 
+ def _client(path: Path, report: int, uid: int, mode: str) -> None:
++    stdio_received = False
+     try:
+         helper._close_except({0, 1, 2, report})
+         os.setgroups([])
+@@ -391,6 +393,7 @@
+             )
+             connection.sendall(struct.pack("!I", len(request)) + request)
+             stdio = helper.receive_stdio(connection)
++            stdio_received = True
+             try:
+                 os.write(stdio[0], b"real pipe bytes")
+                 os.close(stdio[0])
+@@ -407,13 +410,18 @@
+                 assert connection.recv(1) == b""
+                 result = {
+                     "ok": True,
++                    "stdio_received": stdio_received,
+                     "stdout": stdout.decode("utf-8"),
+                     "stderr": stderr.decode("utf-8"),
+                 }
+             finally:
+                 helper._close(stdio[1:])
+     except BaseException as error:  # noqa: BLE001 - isolated fixture process reports only type.
+-        result = {"ok": False, "error_type": type(error).__name__}
++        result = {
++            "ok": False,
++            "error_type": type(error).__name__,
++            "stdio_received": stdio_received,
++        }
+     os.write(report, json.dumps(result).encode("utf-8"))
+     os._exit(0)
+ 
+@@ -421,6 +429,7 @@
+ @dataclass(frozen=True)
+ class _Report:
+     ok: bool
++    stdio_received: bool
+     stdout: str
+     stderr: str
+ 
+@@ -429,10 +438,12 @@
+     value: object = json.loads(raw)
+     assert isinstance(value, dict)
+     ok, stdout, stderr = value.get("ok"), value.get("stdout", ""), value.get("stderr", "")
++    stdio_received = value.get("stdio_received")
+     assert type(ok) is bool
++    assert type(stdio_received) is bool
+     assert type(stdout) is str
+     assert type(stderr) is str
+-    return _Report(ok, stdout, stderr)
++    return _Report(ok, stdio_received, stdout, stderr)
+ 
+ 
+ class _ClockObservationError(Exception):
+@@ -452,6 +463,60 @@
+                 self.child_pid = int(value.removeprefix("term-seen "))
+                 raise _ClockObservationError("synthetic post-ready grace clock failure")
+         return self.native.monotonic_ns()
++
++
++class _ForkSetupError(Exception):
++    """Synthetic failure after the actual child group and CLI drop are established."""
++
++
++@dataclass
++class _PostForkFault:
++    fixture: _Fixture
++    original: Callable[[int], None]
++    child_pid: int | None = None
++    saw_real_cli: bool = False
++
++    def __call__(self, pid: int) -> None:
++        self.original(pid)
++        self.child_pid = pid
++        assert pid > 0
++        assert os.getpgid(pid) == pid
++        deadline = self.fixture.clock.monotonic_ns() + 10 * helper.RSS_INTERVAL_NS
++        while self.fixture.clock.monotonic_ns() < deadline:
++            status = (Path("/proc") / str(pid) / "status").read_bytes()
++            uid_line = next(line for line in status.splitlines() if line.startswith(b"Uid:"))
++            markers = self.fixture.runs.glob("*/cwd/target-entered")
++            if uid_line.split()[1:] == [b"1101"] * 4 and any(
++                marker.read_text(encoding="utf-8") == "entered" for marker in markers
++            ):
++                self.saw_real_cli = True
++                raise _ForkSetupError("synthetic post-fork setup failure")
++            select.select([], [], [], 0.01)
++        raise RuntimeError("ROOT_NATIVE_INFRA: actual post-fork1101 CLI did not become ready")
++
++
++def _verify_post_fork_rollback(
++    fixture: _Fixture, connection: socket.socket, policy: _SyntheticPolicy
++) -> None:
++    original = helper._own_group
++    fault = _PostForkFault(fixture, original)
++    helper._own_group = fault
++    try:
++        with pytest.raises(_ForkSetupError, match="post-fork setup failure"):
++            helper.serve_connection(
++                connection,
++                policy=policy,
++                clock=fixture.clock,
++                run_root=fixture.runs,
++                request_timeout_ms=5000,
++            )
++    finally:
++        helper._own_group = original
++    assert fault.saw_real_cli is True
++    assert fault.child_pid is not None
++    with pytest.raises(ChildProcessError):
++        os.waitpid(fault.child_pid, os.WNOHANG)
++    assert list(fixture.runs.iterdir()) == []
+ 
+ 
+ def _run_native(
+@@ -494,7 +559,9 @@
+                         change_after_render=mode == "changed-tree",
+                         unknown_pin=mode == "unknown",
+                     )
+-                    if mode == "grace-clock-fault":
++                    if mode == "post-fork-fault":
++                        _verify_post_fork_rollback(fixture, connection, policy)
++                    elif mode == "grace-clock-fault":
+                         faulty_clock = _GraceFaultClock(fixture.clock, fixture.runs)
+                         with pytest.raises(_ClockObservationError, match="post-ready grace clock"):
+                             helper.serve_connection(
+@@ -686,6 +753,10 @@
+         _, fault_report = _run_native(fixture, "grace-clock-fault")
+         assert fault_report.ok is True
+         findings.append("actual_post_ready_clock_failure_still_KILL_reap_stage_cleanup")
++        _, rollback_report = _run_native(fixture, "post-fork-fault")
++        assert rollback_report.ok is False
++        assert rollback_report.stdio_received is False
++        findings.append("actual_post_fork_failure_KILL_reap_stage_no_stdio_grant")
+         _parent_death_native(fixture, race=False)
+         findings.append("actual_post_exec_parent_death_KILL")
+         _parent_death_native(fixture, race=True)

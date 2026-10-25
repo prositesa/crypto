@@ -1,0 +1,70 @@
+{
+  "fork_lifecycle": "root main Python and native task count1; both fork sides establish pgid; keep leader unreaped until group teardown; no helper daemon/listener/slots replacement.",
+  "limits": {
+    "CORE": 0,
+    "FSIZE": 67108864,
+    "NOFILE": 1024,
+    "NPROC": 512,
+    "RSS_bytes": 1610612736,
+    "RSS_interval_ns": 1000000000,
+    "TERM_grace_ns": 5000000000,
+    "cloud_ceiling_ms": 300000,
+    "no_RLIMIT_AS": true
+  },
+  "no_secrets_accounts_network_router": true,
+  "pending_production": [
+    "root verified SF1/table policy loader; all four production tree pins remain UNKNOWN",
+    "root supervisor/boot/deploy/C12 real installed-tool acceptance",
+    "actual server ExecutionPort/charter/raw and answer size/drain/hash/attest ACK integration",
+    "native category/deadline mapping from current BoundCall gaps; no guess in kernel",
+    "whole IMAGE/SI6A/B10/Phase6 acceptance"
+  ],
+  "primary_sources": [
+    {
+      "url": "https://man7.org/linux/man-pages/man7/unix.7.html",
+      "used_for": "SO_PEERCRED is the kernel connect-time credential, SCM_RIGHTS duplicates descriptors; truncated excess rights are closed by kernel."
+    },
+    {
+      "url": "https://man7.org/linux/man-pages/man2/recv.2.html",
+      "used_for": "CMSG_CLOEXEC, CTRUNC/TRUNC and explicit close-all receiver handling."
+    },
+    {
+      "url": "https://man7.org/linux/man-pages/man2/PR_SET_PDEATHSIG.2const.html",
+      "used_for": "Credentials/fork clear PDEATHSIG; already-dead parent/thread requires a post-drop actual-parent check."
+    },
+    {
+      "url": "https://man7.org/linux/man-pages/man1/setpriv.1.html",
+      "used_for": "Real uid/gid/group/capability/no-new-privs/pdeath wrapper, no setuid simulation."
+    },
+    {
+      "url": "https://github.com/util-linux/util-linux/blob/master/sys-utils/setpriv.c",
+      "used_for": "Primary implementation restores parent-death setting after credential changes; private bridge supplies actual getppid check missing from that wrapper."
+    },
+    {
+      "url": "https://docs.python.org/3/library/os.html",
+      "used_for": "Fork is constrained to main single-threaded parent, additionally checked against /proc/self/task."
+    }
+  ],
+  "private_child_authority": "root-owned0600 fully sealed memfd inherited only through fixed root setpriv/prlimit/isolated interpreter/image source; finalCLI inherits stdio only. Private argv cannot mint root sealed descriptor.",
+  "public_root_API": "serve_connection(socket, *, policy=None, clock=None, run_root=None, request_timeout_ms=None) -> Exit; consumes/closes connection",
+  "stdio_protocol": "length4 header + at most512KiB opaque request, then exactly R + three native pipe rights. Post handoff C or EOF cancel; ancillary/other bytes invalid, rights all closed. No vendor output returned via control socket.",
+  "trusted_ports": {
+    "ClockPort": "actual monotonic_ns explicit root composition, no ambient/trusted request timestamp",
+    "Exit": "fixed reason/native wait status/measured process-group peak RSS",
+    "Invocation": "root-rendered argv/env/system/prompt/schema bytes; no inherited env",
+    "Launch": "provider UID, absolute protected binary/home, actual pin and timeout; no trust bool",
+    "RootPolicy": "resolve bounded opaque request to frozen launch; perform actual future SF1/tree verification twice; render trusted argv/environment/files. No concrete production implementation.",
+    "RunPaths": "root run0711/in0750+0640 files; cli tmp/cwd0700"
+  },
+  "v2_finding_closures": {
+    "cleanup": "Unconditional group KILL+waitpid in finally despite grace Clock/RSS observation failure; actual wait status retained once, stage rmtree independent, primary+cleanup errors truthfully grouped if both exist.",
+    "encoding": "Normal JSON/text explicitly UTF8; ensure_ascii=True sealed JSON bytes unchanged by ASCII->UTF8 encode. No rule waiver.",
+    "proc_comm": "Read stat/status as bytes, split after last closing parenthesis, int numeric tail/capability bytes; same PGID/RSS fields/arithmetic and vanished-process exceptions; no Unicode exception swallowing."
+  },
+  "v3_finding_closure": {
+    "no_PID_reuse": "SIGCHLD default/sole-reaper + actual single-thread check at fork after trusted render; PID held unreaped through last KILL. No resource/deadline/UID changes.",
+    "owner": "_spawn retains positive PID until successful _Child return; no reaping in _own_group",
+    "rollback": "Only allocated unreaped child PID: KILL its same-number group, direct PID KILL, same-number group backstop, waitpid. Every attempt independent of clock/proc/group observation; preserves primary and rollback errors. Does not signal helper group.",
+    "root_control": "real original group operation, actual1101 target alive, actual1120 caller, failure before handoff, actual waitpid already reaped + no run dir + no received stdio"
+  }
+}

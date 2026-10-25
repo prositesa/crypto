@@ -418,7 +418,8 @@ def _client(path: Path, report: int, uid: int, mode: str) -> None:
                 helper._close(stdio[1:])
     except BaseException as error:  # noqa: BLE001 - isolated fixture process reports only type.
         result = {
-            "ok": False, "error_type": type(error).__name__,
+            "ok": False,
+            "error_type": type(error).__name__,
             "stdio_received": stdio_received,
         }
     os.write(report, json.dumps(result).encode("utf-8"))
@@ -503,8 +504,11 @@ def _verify_post_fork_rollback(
     try:
         with pytest.raises(_ForkSetupError, match="post-fork setup failure"):
             helper.serve_connection(
-                connection, policy=policy, clock=fixture.clock,
-                run_root=fixture.runs, request_timeout_ms=5000,
+                connection,
+                policy=policy,
+                clock=fixture.clock,
+                run_root=fixture.runs,
+                request_timeout_ms=5000,
             )
     finally:
         helper._own_group = original

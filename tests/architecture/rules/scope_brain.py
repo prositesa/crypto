@@ -9,8 +9,9 @@ names, one by one, the scope findings that a brain task owns.
 The plan fixes the table's contents (task B6, "Scope and contracts"): B6 adds
 ``trader_harness.supervisor`` and the Claude and Gemini provider packages, and tasks B13/B14 add
 one row per provider. This module is created by task B13's Codex slice with the ChatGPT provider
-package. The AMENDMENT 6/B6 attestd link now owns exactly two SCOPE-NET rows below:
-its fixed AF_UNIX endpoint checks the kernel peer identity before sending text. The spawner
+package. The AMENDMENT 6/B6 attestd link owns two SCOPE-NET rows below; B6 brain.sock owns
+two separate named rows:
+each fixed AF_UNIX endpoint checks the kernel peer identity before sending text. The spawner
 remains held; no SCOPE-PROC row or restricted grant is added. No task may add a row it does not
 name.
 """
@@ -45,8 +46,22 @@ EARLY_BRAIN_GRANTS: tuple[Grant, ...] = (
         BRAIN_PLAN + " AMENDMENT 6; B6; SI6A 4.7",
         "Connect only to /run/brain/attestd.sock; verify uid1120 before request bytes.",
     ),
+    Grant(
+        "src/trader_harness/supervisor/link.py",
+        "SCOPE-NET",
+        "imports socket",
+        BRAIN_PLAN + " 5.3; B6 startup",
+        "Authenticate the fixed core socket with actual kernel SO_PEERCRED uid1001.",
+    ),
+    Grant(
+        "src/trader_harness/supervisor/link.py",
+        "SCOPE-NET",
+        "calls open_unix_connection",
+        BRAIN_PLAN + " 5.3; B6 startup",
+        "Connect only to /run/trader-brain/brain.sock; verify peer before HELLO bytes.",
+    ),
 )
-"""The exact two local attestd client findings owned by AMENDMENT 6/B6."""
+"""The exact two attestd rows and two core-link rows; no process or restricted grants."""
 
 PINNED_BRAIN_RESTRICTED: tuple[tuple[str, str, str], ...] = ()
 """The restricted-rule rows of ``EARLY_BRAIN_GRANTS``, as (path, rule, detail). Empty until B6."""

@@ -1,0 +1,337 @@
+{
+  "cause": "old unmodified WT fixtures had CRLF while committed Git archive LF under eol=lf; strict actualWT preflight correctly stopped beforeDocker/0tests",
+  "changed_tracked_blob": false,
+  "repairs": [
+    {
+      "path": "tests/fixtures/brain/codex_cli/k01-status-signed-in.json",
+      "before_sha256": "9f864c33234efc825168697eed09110a237b06268c055bea47fd8896827f1ef7",
+      "after_sha256": "da17ddfaceda72567f38363b430740eff90e154c97d801fc0b1c3943a7635f35",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/codex_cli/k02-version-pinned-binary.json",
+      "before_sha256": "3f9717bfa77de45102d1797c32575e4a7679aded8b529da81e2c6c5e75994605",
+      "after_sha256": "7e7af156201e628ff1e3c85f640139bd4f05e6601bfedfce1188e154d6ac48b7",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/codex_cli/s01-schema-valid-answer.json",
+      "before_sha256": "c0d26f35214ab07886077975254c0ba82f0754aa3e237e4b207bcf97e59e73e2",
+      "after_sha256": "8f9c37841f63241fdcc6e3a2f049661fbd7c1de2f76cd95dafcdc6c690d9236f",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/codex_cli/s02-schema-constrained-anyway.json",
+      "before_sha256": "7d9d56cd5bd8228e747458664ee3fb794991cfeba229caa1e8b8f47dce6dd110",
+      "after_sha256": "95ed48cef72157973b682c0bfcec0c190d5ebfec21177095d0645fc071095ba6",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/codex_cli/s03-exit-0-empty-output.json",
+      "before_sha256": "44c60fd7461e0e7295f4e8ff4900c228cc45c8694abf32fc86903f9898adb097",
+      "after_sha256": "64e4cf6821f3bd9bc6aee37e7cb525bbd1cff18d7dfe7794f91433a3dcf44b95",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/codex_cli/s04-exit-0-carrying-a-failure.json",
+      "before_sha256": "2ca2b3f771bc3759e2e7a8d1cda615ebb114c0eb5678cf2769653b8cd7a2c94c",
+      "after_sha256": "5f875737b1d5927fb88c4d9a4226ebbf64d84026841d1c7d9b5c19f2bd387afd",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/codex_cli/s05-answer-with-a-failing-exit.json",
+      "before_sha256": "40ccc04694abc4fa4a91856a2e05a687d44ca4edaea99d01cc4be0c112b504d4",
+      "after_sha256": "3cc66dbd04894f068e0d678b67c95ccf1854e9e2feeb7ee7d6e3ec2569ee6b29",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/codex_cli/s06-answer-only-in-free-text.json",
+      "before_sha256": "e09cc166bcf2fff2253e8bcc330735906f94311310ed41ec564c0f77d127d4f2",
+      "after_sha256": "6b1c6b3f48616479a3f231a1ec338c65d434683b43545dd70fc3c8a06f86b3b8",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/codex_cli/s07-output-cut-in-the-middle.json",
+      "before_sha256": "70fed91ed739bcf26d60cd70bed039492cdaaf795e1203421a122145cf850061",
+      "after_sha256": "c71ad4635f63dbdd02c66b0a5c5cd7177c4e2afd48b115f96281d7006b52f8e7",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/codex_cli/s08-two-final-results.json",
+      "before_sha256": "1f4372c588dde15118b50cc66d3d01388c8c4cc4bcd5b634c59910faab322cac",
+      "after_sha256": "e1ac87eb73b748892ef2189582b2aaf8c49937dc09a5fd37e80e6478218f4e78",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/codex_cli/s09-a-tool-enabled-or-requested.json",
+      "before_sha256": "767eb96b144e5e684d63a2f60d3bdb96710e03ad49ac655dc165ad55be604ca6",
+      "after_sha256": "726fd168eb51c9423c2e30ca8ecfcfbe8f0f7f91e1349fe36f9a71081217ce31",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/codex_cli/s10-sign-in-needed-seen-in-a-call.json",
+      "before_sha256": "49a441190281d7793645f6f8c67faed45d9482f97f19cd8742e069a0f7b1c88a",
+      "after_sha256": "001f1c486c22b18eddf3471be4b7153d02202889e5456c152c03f5d19b4b55e0",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/codex_cli/s11-sign-in-needed-status.json",
+      "before_sha256": "c6c28629dd73f83e9c050d078b3bc95fe82aa25185c6b26b96475146a8982416",
+      "after_sha256": "576b02b79fa17628c3a78697f875b1a5fc9ca2e3f30e504f3aa66bf42c34e042",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/codex_cli/s12-version-mismatch.json",
+      "before_sha256": "43038684da46ac036354213cbb1ebc82f3581bfe31365951fe294505395bac58",
+      "after_sha256": "3ae8b4ef424ce2863b31fc5908c7dd7a46a8e8ec6c00f90d2ca0656c2d015b5e",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/codex_cli/s13-usage-limit-with-a-reset.json",
+      "before_sha256": "5a8a302c3d18f91bbe5ac15b1b4dd411f13153366d0c331eb486cabc7c030279",
+      "after_sha256": "fbd2db1e2a82abf85ee0f64a7fe97f98cba05e9d626cc264770266b114b7d70e",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/codex_cli/s14-usage-limit-without-a-reset.json",
+      "before_sha256": "a62b5f4f09f6950960b1503db6f05b326ced337a207fec01b109d46b9f822379",
+      "after_sha256": "2a476d8777a9d512046fd7784cd0abc04fe8de2c507cfbaa04f7a0e9dd33ff11",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/codex_cli/s15-server-throttle-not-the-limit.json",
+      "before_sha256": "0359eb07273d9efa93b9224d79147d3f827c4002a5230d146d886a9999fefd91",
+      "after_sha256": "a2b8e16e5690aea44681ee5c02aef1622e743e5af42cbb97d1bac1498579e11f",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/codex_cli/s16-model-id-refused.json",
+      "before_sha256": "c92d72990e1d848918faf8da427a5db7dca6f2350518473bc3eb6243584aa53b",
+      "after_sha256": "848075411224c02ac14674cacf384b8614d422d7c844d34e1f1c3c35a35c0562",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/codex_cli/s17-overloaded.json",
+      "before_sha256": "f53a27e61f716c7b03ac0ac1e3d2ca0444d4f68458e3bee28a585a72ead5ab0f",
+      "after_sha256": "48a248b512a12bcd6fc712934f0c8a1865b22befccce2125c2ef605bf8cdf482",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/codex_cli/s18-the-runners-deadline.json",
+      "before_sha256": "abea7a090b74f613115b7af8186498727e61a018d39da15957fdf0188a75285f",
+      "after_sha256": "af654aef2f448956d1b8e700cd20f9cc59dc4bb8d4a987f40c5e7976d186a4c2",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/codex_cli/s19-cancelled-by-core.json",
+      "before_sha256": "62610d3f8217082bf823ce65b1b4c9997b701224a4b580d8d03db2caa7f0b31e",
+      "after_sha256": "3b684470ee38fc965464054ecea11a002f95e3284c3ef670754cec79e1d3c4e0",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/codex_cli/s20-over-the-memory-cap.json",
+      "before_sha256": "6f03839087c22c7d051bed3ffbdd175626317cb9e3a90641b1387dcdcca59178",
+      "after_sha256": "45107bb0981cbbd83a5d976d370a21ddda5c09e887e982fe26e8ea2b7f4feffd",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/codex_cli/s21-over-the-output-cap.json",
+      "before_sha256": "da0c897889c6dd9b1f43a6ea9cdcc36bc38fd264c35beac8affa9d659e0734b4",
+      "after_sha256": "ec379a28b1a0156a64116e70801c5fefba8ddabee132cbe506949c862bbf2fbd",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/codex_cli/s22-binary-cannot-be-executed.json",
+      "before_sha256": "47d52c36103c426be142be1efd5c163d1dcad631528590fd425b470f58d1f02c",
+      "after_sha256": "412a2e4df625e70504185fb067acb4cded4cefd94374c0c9ec110e6ed0542273",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/codex_cli/s23-crash-by-a-signal.json",
+      "before_sha256": "63f4bacccfaabd8fb754f4f4dc9741d15dc9df55e0fd7d79345495136f08c6b2",
+      "after_sha256": "368ec5ce04bad09208e79417ea68d595b6475b550e0c49af9e917490ca98902b",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/codex_cli/s24-an-invalid-flag.json",
+      "before_sha256": "a3a7410ab7053afc8c6a920be2aa5ba2cf41036fbb69ace8b4f9c4a7562e5039",
+      "after_sha256": "fda14a6d27da2816bdffdae3f4a5037192106a147c1f6a0c81464532fecb16cb",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/codex_cli/s25-auth-method-refused.json",
+      "before_sha256": "a65fcced7a1af4622c39ecd34fabb7438149e38e6484b1e09dcd3dce19ea0105",
+      "after_sha256": "0584bc4e7e8581a3a3c9f6b479760ae8f3353e7d68932874b5abe121b735f5ea",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/codex_cli/s26-an-error-text-in-no-table.json",
+      "before_sha256": "1e4a6691c2a3f1b490d16ff36106f6a877e754fc6d98970acc9f7c2dcb53c480",
+      "after_sha256": "5874b6a6bc175aabf45833f3566f6c09cdb0d6254cba9e53a10693fa1b28c3e5",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/grok_cli/k01-captured-signed-in-status.json",
+      "before_sha256": "f3218f5642f5c8f83017f97cc56261a4c7d78f225369f77b849741f4bb3c856a",
+      "after_sha256": "b0d0cec86f10921ac511d801e0dabb3863e7c6a9e2899e4aaba8ea1719027ff0",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/grok_cli/k02-captured-pinned-version.json",
+      "before_sha256": "451f2ea1cd2ead801862350c4b9b94ce4686e16bcf1672da2f5c2d0cb2fa7f91",
+      "after_sha256": "3e062ca2721e2928d7b3ce61a34764c146a59ed2a051e298f194960badbfd2b6",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/grok_cli/s01-schema-valid-answer.json",
+      "before_sha256": "9b0da9b39e52147121ad435e4b7023cb94c216919a8345b6fa6ed1ef77cd90b2",
+      "after_sha256": "3ba4675410f5b8b72ea188344743f9194453e0ed961ff44e98c9a50d3afcb262",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/grok_cli/s02-schema-constrained-answer.json",
+      "before_sha256": "c3283e380bde389554aa69b659bb78e35a3b4da62837d66ec9104559ca1a6d80",
+      "after_sha256": "4cdd6a480d03b732812c18709dc42507521f8aaac5e6321697f98a438721a66c",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/grok_cli/s03-exit-zero-empty-output.json",
+      "before_sha256": "efed22bf8b8dc9379d8b5b374319c26d410797f1c261202f692bed22afa2c7ee",
+      "after_sha256": "92f3f9c98ab00e6c23da72179488393655eb37dc9c4ea8090386f3151a840430",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/grok_cli/s04-exit-zero-carrying-failure.json",
+      "before_sha256": "3b01b1863c7212bdb2b03922e89d6c0470d0494ec79066d41a749e6c190bb30d",
+      "after_sha256": "0728af1cbccd9329c9d692fcfab457e4f0292b34967d9d0cda3436c60a66c4cb",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/grok_cli/s05-answer-with-failing-exit.json",
+      "before_sha256": "d93e75224d1fb889f05d4194e4cc85ce906fb998eb7d6880d2af1a8aac778b72",
+      "after_sha256": "4ac6636d009be70477ea936b3316af7accdcb640144eea7292a9a4aee283d25c",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/grok_cli/s06-answer-only-in-free-text.json",
+      "before_sha256": "fc1f839793c83d36d74ad49b06a7fbf746dc277a1d63883f93a29caf6c9a92ae",
+      "after_sha256": "35e420c5a1de339f73962838193036710f8647b8c9bfaae8fea6992cfab6bd3d",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/grok_cli/s07-output-cut-in-middle.json",
+      "before_sha256": "986a91e0c569e26511ad5adb2df93bb95ffaf7b017a1517f05bf06266471a560",
+      "after_sha256": "624b19427365bd5a7981f2964a69c9d7a69a7f6cc7fa71b4a6324836a413fd72",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/grok_cli/s08-two-final-results.json",
+      "before_sha256": "4414a15c7d8bd2ddaad6b2ee74723f8294aa6ad8748aed3ba7b024514f555987",
+      "after_sha256": "b936705907df153b63fe732bd72bcac0ee7ca94a26c9c8b7dde84e2ff8c04c68",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/grok_cli/s10-uncaptured-call-signout.json",
+      "before_sha256": "c2420ca912a9666e9ca3eb9b4c8681cb1974c6664a6d5b5b59c54636e448b43f",
+      "after_sha256": "292a82bf1b77dff6027c9bc5008eb847b7ef7ac4b519a4b733d9dd49bc19335e",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/grok_cli/s11-signed-out-status.json",
+      "before_sha256": "3b66a69d85c41d57b629a7d77cfc34f08fc8ece6330a63fd3ec66a3784197e50",
+      "after_sha256": "76f2788fb49176335ad7d775b82c561b2c1b9090a6c03f4108b1df59789dd4b8",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/grok_cli/s12-version-mismatch.json",
+      "before_sha256": "1b77d34dbe8a645e77cf523b334b4fb5b54f4e8bdcd696f04983e9d2c73e5734",
+      "after_sha256": "3fb4c309df7727edb6912a00cfa4da653fcf184c9da6e8a2fbd0e7a8ea624323",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/grok_cli/s13-unknown-quota-with-reset.json",
+      "before_sha256": "ce3a525d007d4fb26d6daf02117422b595c85cd142ba336d068e03e05ed76baa",
+      "after_sha256": "266fa6562e47bddfcb47993785efafc2a8eb87ae0ccd94d6a58457db0e43c198",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/grok_cli/s14-unknown-quota-without-reset.json",
+      "before_sha256": "0c55ff5c0484d1bf90510908b88b5a8d6628679649e097abbd63ffb55a4970e6",
+      "after_sha256": "1b24dc26cd2eee00be7f1eecb8f0d7624de61aba87747d00ebbf6019bb72e3ba",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/grok_cli/s15-unknown-server-throttle.json",
+      "before_sha256": "4083196a943f83dabf61cfdd6e368ab8b25700db34629ff8c7f2cfaa691f93f8",
+      "after_sha256": "24bfebef75b367ce0e5f1b598557201a3cae3b7cfed0a84e79260c8ee3d4415d",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/grok_cli/s16-foreign-model-refused.json",
+      "before_sha256": "9cb15f40ab7701a504653d0ccd20277978f9066565671f5d4bb54e2c87ba77af",
+      "after_sha256": "5be6749b12029a2f5a60f8ff1583c36d9a91a945b91c78ece74d1efbcbd19ce7",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/grok_cli/s17-unknown-overloaded-error.json",
+      "before_sha256": "402448e627c9cb29fbc258742c1f337a1f8bf8e7cc36092a0173b109cbb3f17e",
+      "after_sha256": "af4567cd10c277d95f1aec9f43b7bc5376a3e1780db5fa59c0e112d92ee6063b",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/grok_cli/s18-captured-schema-timeout.json",
+      "before_sha256": "7846d10556d7fbc7506eaad1d227a4f84f22030888fa2d5b4e6718d14634086e",
+      "after_sha256": "95057866cc7bc0dc95fca03345dac7b99fecd389d2b0a02d0036eb3382b5f557",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/grok_cli/s19-runner-cancelled.json",
+      "before_sha256": "95f708f8d9105501e77dee3c1ec2eac34ee5da70a4d860978c70155263ab22e3",
+      "after_sha256": "c16e34d22aff86c6e1dbadc248af17b74d0b10075ff1247a5b0572063f63af34",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/grok_cli/s20-runner-memory-cap.json",
+      "before_sha256": "6e4dba629ab458e8a86e18da026408b1d342887662046d66e815147c1dab9c30",
+      "after_sha256": "03707c7689c912e2f8c614d6846035ebaf9f6d0a7c1dff58934ac1540fb48565",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/grok_cli/s21-runner-output-cap.json",
+      "before_sha256": "aea43be687fa963664d8dfab0aaeb89022554375b66b73dcc7721f6386e690bd",
+      "after_sha256": "6aa01f23879b7d19ed0d15c91e507c7ca2b2405d646b929337ed09f86c5a9823",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/grok_cli/s22-spawn-failed.json",
+      "before_sha256": "2982f2e451e76de70abb6389c5eb364e851a21ec039b83b1a11df75aeeded800",
+      "after_sha256": "4124abc15c934db2c8c53992a40c5fe78a0e15a0bc401807960134ea89052d20",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/grok_cli/s23-crash-by-signal.json",
+      "before_sha256": "bf6274650f5b280019d577582d34769f6a983d605a3281085241f84dbe7c0ee9",
+      "after_sha256": "13080adf8ca30f878cfbde6fcfb675c50448aeb635d68f40236378c43bc1b638",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/grok_cli/s24-captured-invalid-flag.json",
+      "before_sha256": "3ff1208ca4c9cd40e7900dcd790e036e4fc44d8bd01587f1967c93a5a10699fb",
+      "after_sha256": "a6b40b8ec213308f72c6e32b14db1b903250b36191555f0d63dbb14cc16e3bf3",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/grok_cli/s25-auth-method-not-applicable.json",
+      "before_sha256": "d41f89ad9e0c21abc7c1a1ec64838fd8de19787bb3533c32e5cb814d546f3342",
+      "after_sha256": "dabf3b48e7fa4ff050fc0ff9a70612a80af461f2a482853292e931816e08d265",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    },
+    {
+      "path": "tests/fixtures/brain/grok_cli/s26-unknown-error-text.json",
+      "before_sha256": "d975f3e2f8822a47b823f124ea64bc596bb6f6a4753c3a8cdf3990401c44f6e4",
+      "after_sha256": "c129e94bacf9a66fa0e030c225914cafe77ed8aaabbaa5ef376ddd1f98af79bf",
+      "change": "LF transport only; Git index stat refreshed with renormalize; HEAD/index blob unchanged; JSONexact; preserved previous bytes"
+    }
+  ],
+  "all1362pins_byteexact_before_doc_checkpoint": true
+}

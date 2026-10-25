@@ -1,0 +1,81 @@
+{
+  "context_after": {
+    "pyproject.toml": "64515f893504a9ecdad731021f2fba3e9f3831320d4e8b3f64cc5846d185ea7c",
+    "src/trader_domain/canonical_json.py": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9",
+    "src/trader_domain/exec_ids.py": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945",
+    "src/trader_domain/exec_journal.py": "90b973c8a07fbae18667261b3a262a2f1bc3bc61466bc84cafba105f8cfa66c4",
+    "src/trader_domain/exec_machine.py": "6b0c6612909ad7d7a19b42be4e9732cbd2693c0233d343c9f1c7d68fc654159a",
+    "src/trader_domain/guard_wire.py": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654",
+    "src/trader_domain/user_events.py": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f",
+    "tests/unit/execution/test_journal_model.py": "9ec1f1c95f1c493aad535bd97354f0c33bd4e422f7466f2c05f9fd72a2f26321",
+    "tests/unit/execution/test_journal_sink_contract.py": "53ba5dd3240055a1c9d2e526f2f139544afffa349fd68287afdd61f718a4b96c"
+  },
+  "context_before": {
+    "pyproject.toml": "64515f893504a9ecdad731021f2fba3e9f3831320d4e8b3f64cc5846d185ea7c",
+    "src/trader_domain/canonical_json.py": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9",
+    "src/trader_domain/exec_ids.py": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945",
+    "src/trader_domain/exec_journal.py": "90b973c8a07fbae18667261b3a262a2f1bc3bc61466bc84cafba105f8cfa66c4",
+    "src/trader_domain/exec_machine.py": "6b0c6612909ad7d7a19b42be4e9732cbd2693c0233d343c9f1c7d68fc654159a",
+    "src/trader_domain/guard_wire.py": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654",
+    "src/trader_domain/user_events.py": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f",
+    "tests/unit/execution/test_journal_model.py": "9ec1f1c95f1c493aad535bd97354f0c33bd4e422f7466f2c05f9fd72a2f26321",
+    "tests/unit/execution/test_journal_sink_contract.py": "53ba5dd3240055a1c9d2e526f2f139544afffa349fd68287afdd61f718a4b96c"
+  },
+  "moving_dependencies": [],
+  "native_pytest_productimports": 0,
+  "results": [
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\exec_journal.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\execution\\test_journal_model.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\execution\\test_journal_sink_contract.py"
+      ],
+      "elapsed_s": 0.04,
+      "exit": 0,
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "name": "ruff",
+      "output": "All checks passed!\n"
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\exec_journal.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\execution\\test_journal_model.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\execution\\test_journal_sink_contract.py"
+      ],
+      "elapsed_s": 0.04,
+      "exit": 0,
+      "log_sha256": "eee76f865de5a9f2456950f710ae5d5f9b5bd0ea02aa54f614c5eed6642a0bfd",
+      "name": "format",
+      "output": "3 files already formatted\n"
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-X",
+        "utf8",
+        "-m",
+        "mypy",
+        "--config-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-journal-model\\mypy-cache-r4",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\exec_journal.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\execution\\test_journal_model.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\execution\\test_journal_sink_contract.py"
+      ],
+      "elapsed_s": 4.98,
+      "exit": 0,
+      "log_sha256": "8228fcc5ce46d42d01caf3cd941f4e9c5f2bcc372bb5b147a2f0572d2dd675a8",
+      "name": "mypy",
+      "output": "Success: no issues found in 3 source files\n"
+    }
+  ]
+}

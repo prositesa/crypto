@@ -1,0 +1,11 @@
+--- 3fed/prepare_plan.py
++++ v2-binding/prepare_plan.py
+@@ -107,7 +107,7 @@
+         raise ValueError(
+             "archive does not contain the exact four accepted client files"
+         )
+-    s09_authority = HERE.parent / "proof/source-ready.json"
++    s09_authority = HERE.parent / "v2/proof/source-ready.json"
+     if sha(s09_authority) != binding["S09_READY"]:
+         raise ValueError("owned S09 source-ready authority differs")
+     s09 = json.loads(s09_authority.read_text(encoding="utf-8"))

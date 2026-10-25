@@ -1,0 +1,108 @@
+{
+  "schema": "p5-e2-algo-three-finding-repair-source-proof-v1",
+  "status": "AUTHOR_SOURCE_REPAIRED_STATIC4_GREEN_NATIVE_AND_INDEPENDENT_RESOLUTION_PENDING",
+  "owned4_pins": {
+    "src/trader_domain/exec_machine.py": "c7f8534d1b76bba2eeb9ca8d6d035fdd6d645f5d3d9b7f2355760afc0473da07",
+    "src/trader_domain/user_events.py": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f",
+    "tests/unit/execution/test_algo_table.py": "9ed912e05eb6254fcce5f03e2b68c81e31af0770929b302b47ba72148a0dd784",
+    "tests/unit/execution/test_user_events.py": "ceabcfd53418e59a5ffc692a4346fad73718e1e63a1485ce920d08692af2d71a"
+  },
+  "changed_existing_producer_functions_only": [
+    "_absence_cutoff",
+    "_algo_queries",
+    "_algo_position",
+    "_algo_remember",
+    "_algo_engine"
+  ],
+  "new_producer_helpers_only": [
+    "_algo_binance_queries"
+  ],
+  "normal_baseline20cd_sha256": "20cda39e294f2465f895e24a29665758a0fb0452fc61135db907598d2e18b0bb",
+  "normal_whole_AST_unchanged_claim": false,
+  "normal_qualification": "The sole normal semantic-preserving refactor is _absence_cutoff first precheck: literal {USD_M, COIN_M} -> public BINANCE_SEGMENTS (the same two native enum values). All remaining _absence_cutoff body and all other original normal definitions/classes remain exact. Inverse full module AST restores 20cd only after reversing that predicate AND removing additive ALGO nodes/import aliases.",
+  "normal_inverse_qualified_AST_exact": true,
+  "added_import_aliases_removed_for_inverse": {
+    "trader_domain.exchange_models": [
+      "AlgoStatus"
+    ],
+    "trader_domain.exec_ids": [
+      "Ownership"
+    ],
+    "trader_domain.user_events": [
+      "AlgoEvent"
+    ],
+    "trader_domain.venue_models": [
+      "AlgoRequest",
+      "VenueAlgo"
+    ],
+    "trader_domain.venues": [
+      "BINANCE_SEGMENTS",
+      "require_binance_segment"
+    ]
+  },
+  "all_ALGO_record_and_evidence_classes_AST_exact_from6b0": true,
+  "native_rm_source_and_tests_unchanged": true,
+  "old_test33_fullprefix_byte_exact_claim": false,
+  "old_test_qualification": "Only A5 input construction is canonicalized from strict model_dump nested dictionaries to native-instance model_copy/revalidation; all old 33 test assertions (115) remain AST exact and all other old definitions/imports/helpers exact. This cohort had not previously been run. Original4865 bytes retained.",
+  "old_test_defs": 33,
+  "old_asserts_preserved_exact": 115,
+  "A5_inverse_expression_only_AST_exact": true,
+  "corrected_baseline3_function_AST_exact": true,
+  "new_control_test_defs": [
+    "test_engine_equal_native_time_keeps_query_precedence_over_stream",
+    "test_newer_native_flat_read_can_resolve_previously_known_open_expiry",
+    "test_bound_engine_terminal_clears_the_resolved_cancel_read_wait",
+    "test_private_algo_query_choice_refuses_foreign_segments_before_effect_selection",
+    "test_other_venue_unknown_algo_keeps_its_generic_verification_route"
+  ],
+  "total_test_defs": 41,
+  "total_asserts": 155,
+  "protected_normal_tests": {
+    "tests/unit/execution/test_order_table.py": "a1366666a632f87ad429a0eb7edd9a62e494006a7015ebfa57ac33f2f447a388",
+    "tests/unit/execution/test_oms_properties.py": "dcc696c85c411d47b5b745f7683c86584cbbf3f7915ee9a89022fafd09929a03"
+  },
+  "baseline_evidence": [
+    {
+      "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E2-REVIEW-FIVE-BASELINE\\P5-E2-REVIEW-FIVE-BEFORE\\result.json",
+      "result_sha256": "801f46325ded5f20a111bb3aea2ea5054fd3563fd55109358b625b6e65bfe110",
+      "raw_sha256": "67c4c0e541f8d33a277929fcd97d855b87691ceeb0ad321b654d31094d3760ff",
+      "source": "86e63245a80034e5da049a07ebfcc0d1cd40e1a9",
+      "pins": 1330,
+      "source_unchanged": true,
+      "actualWT_atstart_byteexact": true,
+      "outcomes": {
+        "failed": 10,
+        "passed": 4
+      },
+      "qualifications": "Original67c4: one strict DTO fixture FAIL before product, two actual ALGO failures and seven Journal failures."
+    },
+    {
+      "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E2-ALGO-ENGINE-VALID-BASELINE\\P5-E2-ALGO-ENGINE-VALID-BEFORE\\result.json",
+      "result_sha256": "01ffeb84a7aec99d5b27cd23bb35a6072d5d071ab1b592003427a8158513cfc8",
+      "raw_sha256": "67cd8645f8b1d272b791ed18f26d08987cd7b5f8404f8ddfd024cb0e7e34a301",
+      "source": "8d1e1d36657a9d0e1f4f5edcb80799a668a36e89",
+      "pins": 1330,
+      "source_unchanged": true,
+      "actualWT_atstart_byteexact": true,
+      "outcomes": {
+        "failed": 1
+      },
+      "qualifications": "Corrected native instance input: one actual product CALLFAIL CANCELED instead of TRIGGERED after three typed native queries; no collection/infra credit."
+    }
+  ],
+  "original_review_sha256": "a0528481dbbaf91342860f7a9beba4d284b6a0f4e7d9be8faefd86571c5e50b4",
+  "original_review_proof_sha256": "2478256ff3a08873358dc10aeed8b0c8126ec528cd4064100c45d3d4c8c8aa4f",
+  "engine_input_ready_original_immutable": "1f063f181c5c9f77651b23f9314348edd4b23a42f25162748cfaf9cbf90e4fba",
+  "static_actual_current_OWN4": {
+    "sha256": "a648ec25892bbc7b914dd32800477f6e26d1e83a9033400d975da5989b86f080",
+    "Ruff_format_mypy_syntax": "GREEN4",
+    "configuration_overrides": false,
+    "no_Any_ignores_or_noqa_added": true
+  },
+  "author_pytest_native_productimports_Git_docs_router_actions": 0,
+  "limits": [
+    "No author functional pass or independent source closure claimed. ROOT runs new/affected native and same integrated reviewer resolves findings.",
+    "ROOT owns actual exact new VEN1 helper row17/old16 qualification and scanner negative controls; no scanner implementation edits or waiver by author.",
+    "Normal124 and Journal76 remain qualified, not rerun or relabeled as fresh. No whole E2/Phase5 acceptance."
+  ]
+}

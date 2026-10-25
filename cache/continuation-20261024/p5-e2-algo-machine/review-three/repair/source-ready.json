@@ -1,0 +1,38 @@
+{
+  "schema": "p5-e2-algo-three-repair-source-ready-v1",
+  "status": "ACTUAL_SOURCE_APPLIED_FROZEN_STATIC4_GREEN_READY_FOR_ROOT_NATIVE_AND_REVIEW",
+  "task_worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+  "owned4_pins": {
+    "src/trader_domain/exec_machine.py": "c7f8534d1b76bba2eeb9ca8d6d035fdd6d645f5d3d9b7f2355760afc0473da07",
+    "src/trader_domain/user_events.py": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f",
+    "tests/unit/execution/test_algo_table.py": "9ed912e05eb6254fcce5f03e2b68c81e31af0770929b302b47ba72148a0dd784",
+    "tests/unit/execution/test_user_events.py": "ceabcfd53418e59a5ffc692a4346fad73718e1e63a1485ce920d08692af2d71a"
+  },
+  "protected_normal_tests": {
+    "tests/unit/execution/test_order_table.py": "a1366666a632f87ad429a0eb7edd9a62e494006a7015ebfa57ac33f2f447a388",
+    "tests/unit/execution/test_oms_properties.py": "dcc696c85c411d47b5b745f7683c86584cbbf3f7915ee9a89022fafd09929a03"
+  },
+  "proof_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-algo-machine\\review-three\\repair\\source-proof.json",
+  "proof_sha256": "1904df5b93d8da2125bba55367ffcd3ac971cf1d97cefc2ef27cef9501c67cd6",
+  "repair_patch_sha256": "11e9a743a6fca51c18d7cf5a6e880fcb6885629c43a29dd107699dd4fc0c9ec2",
+  "static_sha256": "a648ec25892bbc7b914dd32800477f6e26d1e83a9033400d975da5989b86f080",
+  "native_plan_sha256": "276c3bc48c7a1bb12197db1d1f9fb2e4cd3489af6326661c1da8f9c0041a2bb8",
+  "originals_preserved": [
+    "original6b0/4865/03b8/ceab source-ready0ff4",
+    "original3-test-only ready6641",
+    "original67c4 fixture failure qualified, other2 ALGO actualfail preserved",
+    "corrected input07d/ready1f06 +actual67cd product failure",
+    "independent originala052/proof2478 unchanged"
+  ],
+  "source_fix_summary": [
+    "Hold untimed child evidence after known native time while retaining monotone quantity; Q>S equal native time maintained.",
+    "Position read minimum honors last accepted position read time as well as expiry time.",
+    "Clear obsolete cancel read delay upon definitive native parent/child terminal state; unchanged pending500ms read/noresend rule.",
+    "Canonicalize exact Binance absence membership; isolate binary query choice in first-guarded helper; public other-venue VERIFY unchanged.",
+    "A5 native-instance fixture correction only, all oldasserts preserved; append five independent affected controldefs."
+  ],
+  "functional_native_pending": true,
+  "independent_review_pending": true,
+  "full_E2_accepted": false,
+  "author_Git_native_docs_actions": 0
+}

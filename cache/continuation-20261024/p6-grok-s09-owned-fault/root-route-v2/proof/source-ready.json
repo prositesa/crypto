@@ -1,0 +1,135 @@
+{
+  "Docker": 0,
+  "autoretry": false,
+  "candidate_root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-grok-s09-owned-fault\\root-route-v2",
+  "control_count": 1,
+  "controls": [
+    "TRACKED_GROK_S09_UID1120_1134_ROUTE"
+  ],
+  "files": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-grok-s09-owned-fault\\root-route-v2\\uid_fixture.py",
+      "sha256": "a691c9dea4c7e710c992f489d8d28688051e6ecbc8d4dcfbc7869c13417f9bcd",
+      "size": 34924
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-grok-s09-owned-fault\\root-route-v2\\run_uid_route.py",
+      "sha256": "4820e7754f17d94c82358debd37f1b655877caa7573cfac1bc7b2512a095e32c",
+      "size": 17169
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-grok-s09-owned-fault\\root-route-v2\\prepare_plan.py",
+      "sha256": "5fcd477627ca259f18010caaa109639395cb7394acc3310f1dd11e08eb34f79b",
+      "size": 7671
+    }
+  ],
+  "lineage": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-grok-s09-owned-fault\\root-route-v2\\proof\\lineage.json",
+  "lineage_sha256": "d22d0d6d5ac4f7a09dfb46ebee18633650a41d2f71c2402cbc22ab2e5b678810",
+  "native": 0,
+  "previous_harness_ready": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-grok-s09-owned-fault\\root-route\\proof\\source-ready.json",
+  "previous_harness_ready_sha256": "3fed63b496b3cbe37f526f83a05f48edeb1d68d9e378c1d2bf17e2b7530038ab",
+  "production_fullPhase6_SF1_IMAGE_S09_acceptance": false,
+  "pytest": 0,
+  "raw_and_restore": "Perchild stdout/stderr retained even failure/truncation/timeout; source full inventory and postinstall private full inventory before/after. Existing ownerV2 parent1120:1120 mode755 beforeclient and root0700 finally retained.",
+  "remaining": "ROOT source checkpoint/fresh archive containing exact5sourcefiles; newfocused unit17 and this one exactfixture fullroute; actual perchild raw review and integrated acceptance. No old60/4 controls replay. Unknown vendor release/actualCLI toolvisibility/successbackend remain HELD.",
+  "required_source_paths": [
+    "src/trader_safebox/attestd/tool_watch.py",
+    "src/trader_safebox/attestd/call_fault_execution.py",
+    "src/trader_safebox/attestd/protocol.py",
+    "src/trader_safebox/attestd/server.py",
+    "src/trader_safebox/attestd/slots.py",
+    "src/trader_safebox/attestd/spawn_profile.py",
+    "src/trader_safebox/attestd/data/deciders.toml",
+    "src/trader_safebox/wire.py",
+    "src/trader_harness/supervisor/attest_client.py",
+    "src/trader_harness/supervisor/runner.py",
+    "src/trader_harness/supervisor/env.py",
+    "src/trader_domain/brain_cli.py",
+    "src/trader_domain/brain_specs.py",
+    "src/trader_domain/brain_catalog.py",
+    "src/trader_domain/brain_ids.py",
+    "src/trader_domain/brain_wire.py",
+    "src/trader_domain/clock.py",
+    "tests/unit/brain/cli_fixtures.py",
+    "tests/unit/brain/owned_fault_fixture.py",
+    "tests/unit/brain/test_fixture_conformance.py",
+    "tests/fixtures/brain/grok_cli/s09-documented-tool-event.json",
+    "tests/fixtures/brain/README.md"
+  ],
+  "resource_profile": "Same existing locked immutable image/key/locks/networknone/4g/6slots/7200s, supplemental root only and same30s/8MiB/65536 fixture bounds. Ordinary uid1000 gate unchanged.",
+  "root_commands": [
+    [
+      "C:/Python314/python.exe",
+      "-I",
+      "-X",
+      "utf8",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-grok-s09-owned-fault\\root-route-v2\\prepare_plan.py",
+      "<ROOT_NEW_FROZEN_S09_ARCHIVE>",
+      "--plan-file",
+      "<ROOT_NEW_FROZEN_S09_ARCHIVE>/uid-route-plan-s09.json",
+      "--fixture-timeout-ms",
+      "30000",
+      "--tmpfs-bytes",
+      "8388608",
+      "--child-log-cap-bytes",
+      "65536"
+    ],
+    [
+      "C:/Python314/python.exe",
+      "-I",
+      "-X",
+      "utf8",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-grok-s09-owned-fault\\root-route-v2\\run_uid_route.py",
+      "<ROOT_NEW_FROZEN_S09_ARCHIVE>",
+      "P6-TRACKED-S09-UID-ROUTE",
+      "--plan-file",
+      "<ROOT_NEW_FROZEN_S09_ARCHIVE>/uid-route-plan-s09.json"
+    ]
+  ],
+  "schema": "p6-tracked-s09-uid-route-harness-ready-v2",
+  "source_ready": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-grok-s09-owned-fault\\v2\\proof\\source-ready.json",
+  "source_ready_sha256": "8a558938cd37fb9a73cbcc22168d7a8e3860d19d008e796e54a3ae6fce49fa25",
+  "static": {
+    "checks": [
+      {
+        "argv": [
+          "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+          "format",
+          "--isolated",
+          "--check",
+          "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-grok-s09-owned-fault\\root-route-v2\\run_uid_route.py",
+          "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-grok-s09-owned-fault\\root-route-v2\\prepare_plan.py"
+        ],
+        "exit": 0,
+        "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-grok-s09-owned-fault\\root-route-v2\\proof\\format.log",
+        "sha256": "97d85b4b6c185a05396e2d09a3c304ff0f7cc77f8b7b7bb7989ec6cd875b3898"
+      },
+      {
+        "argv": [
+          "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+          "check",
+          "--isolated",
+          "--select",
+          "E9,F63,F7,F82",
+          "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-grok-s09-owned-fault\\root-route-v2\\run_uid_route.py",
+          "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-grok-s09-owned-fault\\root-route-v2\\prepare_plan.py"
+        ],
+        "exit": 0,
+        "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-grok-s09-owned-fault\\root-route-v2\\proof\\syntax-names.log",
+        "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+      }
+    ],
+    "explicit_scope": "Only2 cache binding files; helper byteexact; no product runtime/type/pytest/native replay",
+    "syntax3": true
+  },
+  "status": "FROZEN_HARNESS_NATIVE0_WAIT_ROOT_ACCEPTED_ARCHIVE",
+  "stdout_sha256": "a996de75f2cd8bad8f6710f577fe326c7f3fd1b59bf85ce53679f17f5635d1b6",
+  "tracked_edits_after_source_freeze": 0,
+  "tracked_fixture_path": "tests/fixtures/brain/grok_cli/s09-documented-tool-event.json",
+  "tracked_fixture_sha256": "435c397e37d31659553174ec106f12ea2ad28a8a7733cc93b750b73df0effec0",
+  "two_actual_UID_children": [
+    1120,
+    1134
+  ],
+  "wrong_uid_foreign_context_reuse_controls": 0
+}

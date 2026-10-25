@@ -1,0 +1,40 @@
+{
+  "all_old_assertions_exact": 63,
+  "all_old_definitions_exact": 22,
+  "cases": [
+    [
+      null,
+      "donated:metadata",
+      "2026-10-24T16:00:00Z",
+      "{\"not\":\"an observed answer\"}"
+    ],
+    [
+      "PROV.CLI_ERROR",
+      "donated:failure",
+      null,
+      null
+    ]
+  ],
+  "changed_path": "tests/unit/brain/test_fixture_conformance.py",
+  "finding": "S09-01-EXPECTED-METADATA-INVARIANCE-ORACLE",
+  "independent_literals": [
+    "PROV.LOCKDOWN_VIOLATION",
+    "tool_use:attestd_tool_event",
+    null,
+    null,
+    null
+  ],
+  "input_context_unchanged_verified_in_oracle": true,
+  "native": 0,
+  "new_cases_static": 2,
+  "new_parameterized_test": "test_owned_s09_expected_metadata_cannot_choose_the_observed_outcome",
+  "new_test_sha256": "37d14990a3a6032b15f78d74c0dc6bbe4e7b0ce331bb9d18c2477bc086fa4120",
+  "no_product_failure_baseline_needed": "Verification gap only; current evaluate correctly uses observed fault.",
+  "old110_exact": true,
+  "old_test_sha256": "4e2f622b05c99e05b867f3b9451315ad556981d42338169610d179e113df2ead",
+  "only_expected_metadata_replaced": true,
+  "other4_exact": true,
+  "previous_source_ready_sha256": "ee397e597bfb7bd1fd862e505a40a3face1f6b5f0faf22330e3c73c2b6e32f5f",
+  "production_src_exact": 353,
+  "syntax1": true
+}

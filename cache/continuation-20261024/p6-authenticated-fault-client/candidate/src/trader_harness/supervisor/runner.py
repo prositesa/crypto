@@ -18,8 +18,8 @@ from typing import Final, Protocol
 from pydantic import TypeAdapter, ValidationError
 from pydantic_core import PydanticSerializationError
 
-from trader_domain.brain_ids import AccountId
 from trader_domain.brain_cli import classify_attestd_tool_fault
+from trader_domain.brain_ids import AccountId
 from trader_domain.brain_specs import PromptVia, ProviderSpec, model_accepted
 from trader_domain.brain_wire import BrainCallRequest, BrainCallResult, BrainReason
 from trader_domain.clock import Clock
@@ -252,6 +252,9 @@ class BrainRunner:
             )
         except (ValueError, TypeError):
             return AdmissionRefusal(BrainReason.INVALID_OUTPUT, "fault_scope")
-        if classified.reason is not BrainReason.LOCKDOWN_VIOLATION or classified.detail_code is None:
+        if (
+            classified.reason is not BrainReason.LOCKDOWN_VIOLATION
+            or classified.detail_code is None
+        ):
             return AdmissionRefusal(BrainReason.INVALID_OUTPUT, "fault_classification")
         return AdmissionRefusal(classified.reason, classified.detail_code)

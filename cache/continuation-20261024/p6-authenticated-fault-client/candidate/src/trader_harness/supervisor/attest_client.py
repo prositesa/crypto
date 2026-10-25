@@ -41,7 +41,18 @@ _CREDENTIALS: Final = struct.Struct("3i")
 _TOKEN: Final = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}")
 _ROLE: Final = re.compile(r"[A-Z][A-Z0-9_]{0,63}")
 _FIELDS: Final = frozenset(
-    {"type", "version", "provider_id", "runner_uid", "call_id", "episode_id", "kind", "role", "model", "code"}
+    {
+        "type",
+        "version",
+        "provider_id",
+        "runner_uid",
+        "call_id",
+        "episode_id",
+        "kind",
+        "role",
+        "model",
+        "code",
+    }
 )
 
 
@@ -133,11 +144,20 @@ class FaultReply:
 def _fault_bytes(fault: FaultReply) -> bytes:
     fault.__post_init__()
     value = {
-        "type": "call.fault", "version": "1", "provider_id": fault.provider_id.value,
-        "runner_uid": fault.runner_uid, "call_id": fault.call_id, "episode_id": fault.episode_id,
-        "kind": fault.kind.value, "role": fault.role, "model": fault.model, "code": fault.code.value,
+        "type": "call.fault",
+        "version": "1",
+        "provider_id": fault.provider_id.value,
+        "runner_uid": fault.runner_uid,
+        "call_id": fault.call_id,
+        "episode_id": fault.episode_id,
+        "kind": fault.kind.value,
+        "role": fault.role,
+        "model": fault.model,
+        "code": fault.code.value,
     }
-    return json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode("ascii")
+    return json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode(
+        "ascii"
+    )
 
 
 def decode_fault_payload(data: bytes) -> FaultReply:
@@ -146,8 +166,10 @@ def decode_fault_payload(data: bytes) -> FaultReply:
         raise ClientHeldError("invalid fault bytes")
     try:
         value: object = json.loads(
-            data.decode("utf-8"), object_pairs_hook=_pairs,
-            parse_float=_no_number, parse_constant=_no_number,
+            data.decode("utf-8"),
+            object_pairs_hook=_pairs,
+            parse_float=_no_number,
+            parse_constant=_no_number,
         )
     except (UnicodeError, ValueError, RecursionError):
         raise ClientHeldError("invalid fault JSON") from None
@@ -163,8 +185,14 @@ def decode_fault_payload(data: bytes) -> FaultReply:
     except ValueError:
         raise ClientHeldError("unknown fault identity or code") from None
     fault = FaultReply(
-        provider, _uid(row["runner_uid"]), _token(row["call_id"]), _token(row["episode_id"]),
-        kind, _text(row["role"], _MAX_ROLE_BYTES), _token(row["model"]), code,
+        provider,
+        _uid(row["runner_uid"]),
+        _token(row["call_id"]),
+        _token(row["episode_id"]),
+        kind,
+        _text(row["role"], _MAX_ROLE_BYTES),
+        _token(row["model"]),
+        code,
     )
     if _fault_bytes(fault) != data:
         raise ClientHeldError("fault is not canonical")
@@ -226,11 +254,21 @@ class CallContext:
     def require_fault(self, fault: FaultReply) -> None:
         self.require(self.request)
         if type(fault) is not FaultReply or (
-            fault.provider_id, fault.runner_uid, fault.call_id, fault.episode_id,
-            fault.kind, fault.role, fault.model,
+            fault.provider_id,
+            fault.runner_uid,
+            fault.call_id,
+            fault.episode_id,
+            fault.kind,
+            fault.role,
+            fault.model,
         ) != (
-            self.provider_id, self.runner_uid, self.call_id, self.episode_id,
-            self.kind, self.request.role.value, self.request.model_id,
+            self.provider_id,
+            self.runner_uid,
+            self.call_id,
+            self.episode_id,
+            self.kind,
+            self.request.role.value,
+            self.request.model_id,
         ):
             raise ClientHeldError("fault is not bound to this invocation")
         fault.__post_init__()
@@ -242,14 +280,19 @@ def encode_call_payload(context: CallContext, request: BrainCallRequest) -> byte
         raise ClientHeldError("native explicit context required")
     context.require(request)
     value = {
-        "call_id": context.call_id, "episode_id": context.episode_id, "kind": context.kind.value,
-        "role": _text(request.role.value, _MAX_ROLE_BYTES), "model": _token(request.model_id),
+        "call_id": context.call_id,
+        "episode_id": context.episode_id,
+        "kind": context.kind.value,
+        "role": _text(request.role.value, _MAX_ROLE_BYTES),
+        "model": _token(request.model_id),
         "body": {
             "system_text": _text(request.system_text, _MAX_SYSTEM_BYTES, empty=True),
             "user_text": _text(request.user_text, _MAX_USER_BYTES),
         },
     }
-    data = json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode("ascii")
+    data = json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode(
+        "ascii"
+    )
     if len(data) > MAX_CALL_BYTES:
         raise ClientHeldError("call exceeds transport bound")
     return data
@@ -371,7 +414,10 @@ class AttestFaultClient:
     """One explicit call/context, one actual connection, no retries/success backend."""
 
     def __init__(
-        self, context: CallContext, *, endpoint: Path | None = None,
+        self,
+        context: CallContext,
+        *,
+        endpoint: Path | None = None,
         frame_timeout_ms: int | None = None,
     ) -> None:
         if type(context) is not CallContext:

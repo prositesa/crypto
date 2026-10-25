@@ -1,0 +1,61 @@
+{
+  "checks": [
+    {
+      "path": "src/trader_harness/supervisor/attest_client.py",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "src/trader_harness/supervisor/attest_client.py",
+        "-"
+      ],
+      "exit_code": 1,
+      "sha256": "0115bd562a392634a1a9f6df16a4f84ec9f80325cd7306d0fed22edfa68623fe"
+    },
+    {
+      "path": "src/trader_harness/supervisor/runner.py",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "src/trader_harness/supervisor/runner.py",
+        "-"
+      ],
+      "exit_code": 1,
+      "sha256": "f8057338b6c93e921f6ed51286700e9bd7ef054af8f011d79c67b9aaeab6c345"
+    },
+    {
+      "path": "src/trader_domain/brain_cli.py",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "src/trader_domain/brain_cli.py",
+        "-"
+      ],
+      "exit_code": 0,
+      "sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118"
+    },
+    {
+      "path": "tests/unit/brain/test_attest_client.py",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/unit/brain/test_attest_client.py",
+        "-"
+      ],
+      "exit_code": 1,
+      "sha256": "c9011c15bb3f23938855f19f4a6b1808254f128bc987f25f31eb7ee0c0b67858"
+    }
+  ],
+  "syntax4": "PASS_no_import",
+  "tracked_edits": 0,
+  "pytest": 0,
+  "native": 0,
+  "product_imports": 0
+}

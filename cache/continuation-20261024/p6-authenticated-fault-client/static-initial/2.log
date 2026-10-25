@@ -1,0 +1,46 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> src\trader_harness\supervisor\runner.py:13:1
+   |
+11 |   """
+12 |
+13 | / import re
+14 | | from dataclasses import dataclass
+15 | | from pathlib import Path
+16 | | from typing import Final, Protocol
+17 | |
+18 | | from pydantic import TypeAdapter, ValidationError
+19 | | from pydantic_core import PydanticSerializationError
+20 | |
+21 | | from trader_domain.brain_ids import AccountId
+22 | | from trader_domain.brain_cli import classify_attestd_tool_fault
+23 | | from trader_domain.brain_specs import PromptVia, ProviderSpec, model_accepted
+24 | | from trader_domain.brain_wire import BrainCallRequest, BrainCallResult, BrainReason
+25 | | from trader_domain.clock import Clock
+26 | | from trader_harness.supervisor.attest_client import AuthenticatedCallFault
+27 | | from trader_harness.supervisor.env import build_env
+   | |___________________________________________________^
+28 |
+29 |   NS_PER_MS: Final = 1_000_000
+   |
+help: Organize imports
+   |
+20 |
+21 + from trader_domain.brain_cli import classify_attestd_tool_fault
+22 | from trader_domain.brain_ids import AccountId
+   - from trader_domain.brain_cli import classify_attestd_tool_fault
+23 | from trader_domain.brain_specs import PromptVia, ProviderSpec, model_accepted
+   |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader_harness\supervisor\runner.py:255:101
+    |
+253 |         except (ValueError, TypeError):
+254 |             return AdmissionRefusal(BrainReason.INVALID_OUTPUT, "fault_scope")
+255 |         if classified.reason is not BrainReason.LOCKDOWN_VIOLATION or classified.detail_code is None:
+    |                                                                                                     ^
+256 |             return AdmissionRefusal(BrainReason.INVALID_OUTPUT, "fault_classification")
+257 |         return AdmissionRefusal(classified.reason, classified.detail_code)
+    |
+
+Found 2 errors.
+[*] 1 fixable with the `--fix` option.

@@ -1,0 +1,105 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\brain\test_attest_client.py:9:1
+   |
+ 7 |   """
+ 8 |
+ 9 | / import asyncio
+10 | | import dataclasses
+11 | | import json
+12 | | import os
+13 | | from contextlib import suppress
+14 | | from pathlib import Path
+15 | | from typing import Final, cast
+16 | |
+17 | | import pytest
+18 | |
+19 | | from tests.unit.brain.test_runner import FakePort, RUN, _coordinator
+20 | | from tests.unit.brain.test_wire import ACCOUNT, STARTED_NS, call_request, probe_request
+21 | | from trader_domain.brain_catalog import ProviderId, Role
+22 | | from trader_domain.brain_cli import classify_attestd_tool_fault
+23 | | from trader_domain.brain_wire import BrainCallRequest, BrainCallResult, BrainReason, CallOutcome
+24 | | from trader_domain.clock import ManualClock
+25 | | from trader_harness.supervisor import attest_client
+26 | | from trader_harness.supervisor.attest_client import (
+27 | |     AttestFaultClient,
+28 | |     AuthenticatedCallFault,
+29 | |     CallContext,
+30 | |     CallKind,
+31 | |     ClientHeldError,
+32 | |     FaultReply,
+33 | |     decode_fault_payload,
+34 | |     encode_call_payload,
+35 | | )
+36 | | from trader_harness.supervisor.runner import AdmissionRefusal
+   | |_____________________________________________________________^
+37 |
+38 |   FAULT: Final = (
+   |
+help: Organize imports
+   |
+18 |
+   - from tests.unit.brain.test_runner import FakePort, RUN, _coordinator
+19 + from tests.unit.brain.test_runner import RUN, FakePort, _coordinator
+20 | from tests.unit.brain.test_wire import ACCOUNT, STARTED_NS, call_request, probe_request
+   |
+
+unused-import: [*] `dataclasses` imported but unused
+  --> tests\unit\brain\test_attest_client.py:10:8
+   |
+ 9 | import asyncio
+10 | import dataclasses
+   |        ^^^^^^^^^^^
+11 | import json
+12 | import os
+   |
+help: Remove unused import: `dataclasses`
+   |
+9  | import asyncio
+   - import dataclasses
+10 | import json
+   |
+
+line-too-long: Line too long (107 > 100)
+  --> tests\unit\brain\test_attest_client.py:91:101
+   |
+90 | @pytest.mark.parametrize(
+91 |     "data", [FAULT+b"\n", FAULT.replace(b'"code":"TOOL_EVENT"',b'"code":"TOOL_EVENT","code":"TOOL_EVENT"'),
+   |                                                                                                     ^^^^^^^
+92 |              b"[]", b"null", b"", b"\xff", b"{}"],
+93 | )
+   |
+
+line-too-long: Line too long (103 > 100)
+  --> tests\unit\brain\test_attest_client.py:94:101
+   |
+92 |              b"[]", b"null", b"", b"\xff", b"{}"],
+93 | )
+94 | def test_malformed_noncanonical_and_duplicate_responses_never_gain_authentication(data: bytes) -> None:
+   |                                                                                                     ^^^
+95 |     with pytest.raises(ClientHeldError):
+96 |         decode_fault_payload(data)
+   |
+
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\brain\test_attest_client.py:107:101
+    |
+105 |     row = json.loads(FAULT)
+106 |     row[field] = value
+107 |     raw = decode_fault_payload(json.dumps(row, sort_keys=True, separators=(",", ":")).encode("ascii"))
+    |                                                                                                     ^^
+108 |     with pytest.raises(ClientHeldError, match="not bound"):
+109 |         context().require_fault(raw)
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\brain\test_attest_client.py:224:101
+    |
+223 | @pytest.mark.parametrize("provider",[ProviderId.CLAUDE_CLI,ProviderId.CODEX_CLI])
+224 | def test_local_fault_code_is_not_a_new_tool_channel_for_other_providers(provider: ProviderId) -> None:
+    |                                                                                                     ^^
+225 |     with pytest.raises(ValueError,match="unsupported attestd tool fault"):
+226 |         classify_attestd_tool_fault(provider,"TOOL_EVENT",now_utc=ManualClock(STARTED_NS).now_utc())
+    |
+
+Found 6 errors.
+[*] 2 fixable with the `--fix` option.

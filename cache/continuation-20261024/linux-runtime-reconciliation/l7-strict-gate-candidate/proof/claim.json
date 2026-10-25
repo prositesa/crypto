@@ -1,0 +1,12 @@
+{
+  "status": "CLAIMED_CACHE_PREPARATION_SOURCE_AFTER_SYNC_APPLY_AFTER_L6_ACCEPTANCE",
+  "owner": "ROOT/handoff_audit; KR4/MVpeer",
+  "preimages": {
+    "scripts/linux_gate.py": "bee9a16cf0aad73ab0bc8010b2655d5386c96fdcff49f611f1f0f6fecb163390",
+    "tests/unit/scaffold/test_linux_gate.py": "fb1382ec37ebb140f792e0e644cbcfbcfd71c98161076b928b790aa634bdb0a3",
+    "scripts/linux_ledger.json": "d9757613bed854df9452de3f7964e9df21460f841b81557c71fd69f466f01c5a"
+  },
+  "scope": "L7 strict gate/baseline+transition ledger retirement, distinct from frozen legacy21",
+  "policy": "No ledger exceptions. Preserve all non-ledger report/exit/count/floor/infra/resource/timeout/slot/lock/native profiles and old non-ledger assertion oracles. Keep PASSED_FLOOR unchanged. Explicit nonWindows skip allowset starts empty because current L7 removes all existing Windows-only skips; no silent new skip acceptance. Delete only obsolete ledger/baseline feature and its dedicated policy tests, add independent strict rejection tests/mutants.",
+  "release": "PENDING_SYNC"
+}

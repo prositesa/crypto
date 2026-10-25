@@ -1,0 +1,84 @@
+{
+  "updates": [
+    {
+      "branch": "codex/p5-e1-vocabulary",
+      "head": "971245a15804e0d414addecc3d1bdf4bf161debc"
+    },
+    {
+      "branch": "codex/linux-runtime-reconciliation",
+      "head": "734c1bb177e5a68d2a2842f72a4274d0e1d27d1e"
+    },
+    {
+      "branch": "claude/project-status-remaining-dd262f",
+      "head": "17c9f77eca2b575f3b10d1341385234d1e87adf0"
+    }
+  ],
+  "files": {
+    "src/trader_domain/user_events.py": "c46eb8157b2a8704a78098c7dca3af20e1d839ef38104fdd08e3d9c452ee53d3",
+    "tests/unit/execution/test_user_events.py": "a574dfb622efb1c80cb13c4bb8a85257a7606be5335ca74c180773107e88d6b8"
+  },
+  "original_WIP_bytes_unchanged": true,
+  "native_expected_not_actual": 133,
+  "actual": "PENDING",
+  "SCOPE": "RED4occurrences3unique/no waiver",
+  "Linux49": {
+    "source": "f713c2c1801b84774ef95332b5ad70c86f00cbcb",
+    "targets": [
+      "src/trader/admin/vault/fileformat.py",
+      "src/trader/admin/vault/vaultkey.py",
+      "tests/unit/vault/test_authenticated_payload.py",
+      "tests/unit/vault/test_entry_payload.py",
+      "tests/unit/vault/test_file_composition.py",
+      "tests/unit/vault/test_file_header.py",
+      "tests/unit/vault/test_index_codec.py",
+      "tests/unit/vault/test_key_intake.py",
+      "tests/unit/vault/test_linux_vault_vectors.py",
+      "tests/unit/vault/test_subkeys.py",
+      "tests/unit/vault/test_vault_key.py",
+      "src/trader/admin/vault/filevault.py",
+      "src/trader/admin/vault/errors.py",
+      "tests/unit/vault/test_file_vault_io.py",
+      "tests/unit/vault/test_vault_states.py",
+      "src/trader/admin/vault/process_guard.py",
+      "tests/unit/vault/test_process_guard.py",
+      "src/trader/admin/ctl/entry.py",
+      "src/trader/admin/vault/__main__.py",
+      "src/trader/admin/vault/production.py",
+      "src/trader/admin/vault/vault_commands.py",
+      "src/trader/admin/vault/commands.py",
+      "src/trader/admin/vault/console.py",
+      "src/trader/admin/vault/vault.py",
+      "tests/unit/ctl/test_entry.py",
+      "tests/unit/ctl/test_market_entry.py",
+      "tests/unit/ctl/test_key_model_wiring.py",
+      "tests/unit/ctl/test_risk_command.py",
+      "tests/unit/ctl/test_public_composition.py",
+      "tests/unit/vault/test_commands.py",
+      "tests/unit/vault/test_linux_cli.py",
+      "tests/unit/vault/test_vault_commands.py",
+      "tests/architecture/rules/contracts.py",
+      "tests/architecture/rules/scope.py",
+      "tests/architecture/test_tripwires.py",
+      "tests/unit/boundary/test_scope_rule.py",
+      "tests/architecture/rules/vault_crypto.py",
+      "tests/architecture/rules/linter.py",
+      "tests/architecture/test_import_contracts.py",
+      "tests/unit/vault/test_vault_contract.py",
+      "tests/unit/vault/test_static_rules.py",
+      "tests/unit/vault/test_no_secret_leak.py",
+      "tests/unit/ctl/test_real_wiring.py",
+      "tests/unit/vault/test_private_half.py",
+      "tests/unit/vault/test_keypairs_rsa.py",
+      "src/trader/admin/vault/keypairs.py",
+      "src/trader/admin/vault/secret.py",
+      "tests/unit/scaffold/test_linux_gate.py",
+      "scripts/linux_gate.py"
+    ],
+    "exit": 0,
+    "source49_unchanged": true,
+    "log_sha256": "b1fdd8413863455c6896d811c9ab42dc9256d679a668643bb18df2318c3bc875"
+  },
+  "Linuxruntime_source": "f713c2c1801b84774ef95332b5ad70c86f00cbcb",
+  "new_L6gate_ARM": "RUNNING",
+  "source_release": "PENDING_CHECKPOINT_SYNC"
+}

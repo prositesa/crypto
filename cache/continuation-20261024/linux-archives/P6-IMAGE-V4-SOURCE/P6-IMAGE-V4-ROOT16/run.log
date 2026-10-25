@@ -1,0 +1,24 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import runpy,sys; sys.path[:0]=['/src','/src/src']; sys.argv=['test_brain_spawn_helper','--root-native']; runpy.run_module('tests.unit.deploy.test_brain_spawn_helper',run_name='__main__')
+                                                                                                              ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 234, in run_module
+  File "<frozen runpy>", line 88, in _run_code
+  File "/src/tests/unit/deploy/test_brain_spawn_helper.py", line 827, in <module>
+    _native_main()
+    ~~~~~~~~~~~~^^
+  File "/src/tests/unit/deploy/test_brain_spawn_helper.py", line 769, in _native_main
+    _unicode_comm_native(fixture)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/src/tests/unit/deploy/test_brain_spawn_helper.py", line 759, in _unicode_comm_native
+    _inspect_native(fixture)
+    ~~~~~~~~~~~~~~~^^^^^^^^^
+  File "/src/tests/unit/deploy/test_brain_spawn_helper.py", line 655, in _inspect_native
+    assert result.wait_status == 0
+           ^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-25T11:49:42.948765+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 53928, "steps": {"snapshot": {"exit": 0, "seconds": 16.4, "tail": "{\"files\": 1362, \"directories\": 142, \"skipped\": 0}", "files": 1362, "directories": 142, "skipped": 0}, "install": {"exit": 0, "seconds": 1.8, "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."}, "run": {"exit": 1, "seconds": 2.2, "tail": ""}}}

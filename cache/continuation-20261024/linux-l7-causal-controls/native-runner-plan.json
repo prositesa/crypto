@@ -1,0 +1,89 @@
+{
+  "active_jobs": "ROOT owns strict60586 and final reviewer; no poll/stop/relaunch. ROOT reports ARM1321GREEN; no ARM rerun.",
+  "catalogue": {
+    "bytes": 6927,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-l7-causal-controls\\catalogue-required2.json",
+    "sha256": "eea1817ee3d2231d29408dcb5aae0a198f2d76e31c5aeae2517f706e2bbc8a70"
+  },
+  "driver_qualification_reference": {
+    "bytes": 8310,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\packs\\scratch-parent-validation\\mv14-runtime-review.json",
+    "sha256": "17336ae7452e138dced07a9ee7f29d9be295f5110bc2111950d797147f40a20c"
+  },
+  "execution_shape": "Two one-node baseline groups +two exact mutants +two restored-source same-selector rechecks=6fresh pytest child executions over2distinct named IDs. No60/28/92 cohort replay and no whole gate per mutant. If pristine baseline not GREEN or any collection/import/setup error, stop before mutations.",
+  "limits": "Unchanged slot6/container4GiB/wholepack7200s/per-test300s defaults; normal uid1000, networknone, existing immutable locked Linux3.14 image. No timeout/resource/floor/skip/clock/grant change. Optionalstrict5 NOT SELECTED.",
+  "native_released": false,
+  "native_run": 0,
+  "prepare_argv_template": [
+    "C:/Python314/python.exe",
+    "-I",
+    "-X",
+    "utf8",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\harness-v2-scratch-only\\host.py",
+    "prepare",
+    "--source",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L7-ALIAS-FINITE-SOURCE\\source",
+    "--manifest",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L7-ALIAS-FINITE-SOURCE\\manifest.json",
+    "--archive",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L7-ALIAS-FINITE-SOURCE\\source.zip",
+    "--catalogue",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-l7-causal-controls\\catalogue-required2.json",
+    "--bundle-dir",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-l7-causal-controls\\bundle-L7-REQUIRED2-E137",
+    "--image-id",
+    "ROOT_VERIFIED_EXISTING_IMMUTABLE_SHA256_IMAGE_ID",
+    "--purpose",
+    "h4"
+  ],
+  "purpose_enum": "h4 is only the legacy strict-driver enum; product task is L7, with NO new Phase4/H4 acceptance or count.",
+  "required_evidence": [
+    "Fresh child PIDs; actual test/module origins under the private source copy; identical selector/collection/profile/settings between original/restored",
+    "L7-REQ-01 source_text SHA plus designated whole-tree scanner call AssertionError finding entry.py/importwin32cred; do not execute main/import Windows as the oracle",
+    "L7-REQ-02 actual loaded scope.py mutantSHA/nativeGrant length2 and designated independent literal-pin call AssertionError",
+    "Import/compile/collection/setup errors count0; unrelated assertion or survivor is not a kill",
+    "Perfile original/mutantSHA/exclusive backup+journal/finally restore/full1296source/privateinventory proof",
+    "Manual terminal primary-trace review; KILLED_CANDIDATE alone is not accepted evidence"
+  ],
+  "run_argv_template": [
+    "C:/Python314/python.exe",
+    "-I",
+    "-X",
+    "utf8",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\harness-v2-scratch-only\\host.py",
+    "run",
+    "--bundle",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-l7-causal-controls\\bundle-L7-REQUIRED2-E137\\bundle.json",
+    "--bundle-sha256",
+    "ROOT_VERIFIED_FROZEN_BUNDLE_SHA256",
+    "--run-dir",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-l7-causal-controls\\run-L7-REQUIRED2-E137",
+    "--ids",
+    "L7-REQ-01",
+    "L7-REQ-02"
+  ],
+  "source_head": "e137094339d4f6484b0c5abc1e84dca97831483a",
+  "status": "PROPOSED_ROOT_ONLY_NO_NATIVE_EXECUTION",
+  "unchanged_driver": {
+    "common.py": {
+      "bytes": 9976,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\harness-v2-scratch-only\\common.py",
+      "sha256": "a4eabcfbd09510aebae55f46da2efa5ea4a547524ac5aec674819635263cc321"
+    },
+    "fresh_pytest.py": {
+      "bytes": 7850,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\harness-v2-scratch-only\\fresh_pytest.py",
+      "sha256": "6e9f956f83090d5bd69edf108e2c56636e52b232a3d92094dde7a26b6e4c196d"
+    },
+    "host.py": {
+      "bytes": 12370,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\harness-v2-scratch-only\\host.py",
+      "sha256": "9ad6e9332c1f36430c0f8c0634621902664e44f5e87c3bfd7bca9864bd7a5f43"
+    },
+    "inner.py": {
+      "bytes": 19353,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\h4-execution\\harness-v2-scratch-only\\inner.py",
+      "sha256": "23b12e2af35e3a62b986f5107574a2e121a304e59a088b1a48ac9c211a99f4b0"
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "all_manifest_files_verified_before_after": true,
+  "archive_sha256": "831e532cf223099596ff73cfbdef2487f9891460d6cba54965e897a8dec8af4f",
+  "autoretry": false,
+  "container_exit": 1,
+  "container_name": "trader-linux-slot-0",
+  "exit": 1,
+  "full_IMAGE_or_SF1_or_Phase6_accepted": false,
+  "harness_sha256": "dc4d5a6c1ab1c82ce2b406f13b031e2f14c8494cb97112133e05536137eea9ec",
+  "head": "5068088e6e7e01913e811c7b003fa6392f279d19",
+  "image_key": "c4c2f8cdce5c",
+  "image_tag": "trader-linux-test:c4c2f8cdce5c",
+  "immutable_image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "inner_result": {
+    "machine": "x86_64",
+    "max_rss_kib": 53928,
+    "python": "3.14.8",
+    "started_utc": "2026-10-25T11:49:42.948765+00:00",
+    "steps": {
+      "install": {
+        "exit": 0,
+        "seconds": 1.8,
+        "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."
+      },
+      "run": {
+        "exit": 1,
+        "seconds": 2.2,
+        "tail": ""
+      },
+      "snapshot": {
+        "directories": 142,
+        "exit": 0,
+        "files": 1362,
+        "seconds": 16.4,
+        "skipped": 0,
+        "tail": "{\"files\": 1362, \"directories\": 142, \"skipped\": 0}"
+      }
+    }
+  },
+  "kind": "SUPPLEMENTAL_IMAGE_ROOT_NATIVE_COMPONENT_PROOF",
+  "label": "P6-IMAGE-V4-ROOT16",
+  "log_sha256": "5a6968e83777025bf3b07f88a128c16e5c3dcbe13a0f528ee9a037f9aa7db6a9",
+  "manifest_sha256": "44b1343ec569756e5666a407c39f16daf0301f5949d779f11f7c07d3eb1073c1",
+  "official_gate": false,
+  "pins": 1362,
+  "plan_sha256": "883ee614863d9d8f788fa2578730e38519a31b19706dda24949f77192ab9e550",
+  "plan_unchanged": true,
+  "reported_control_count": 0,
+  "source_after_sha256": "d9b957e3b6337cbcc9966f3f88820381c64d7ca0e2abb397ff4349d90ed2348f",
+  "source_before_sha256": "d9b957e3b6337cbcc9966f3f88820381c64d7ca0e2abb397ff4349d90ed2348f",
+  "source_unchanged": true,
+  "status": "RED_ROOT_NATIVE_FIXTURE",
+  "timed_out": false
+}

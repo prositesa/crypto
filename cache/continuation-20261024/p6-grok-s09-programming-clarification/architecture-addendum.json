@@ -1,0 +1,163 @@
+{
+  "schema": "grok-s09-architecture-addendum-v1",
+  "status": "ARCHITECTURE_ROUTE_PROPOSED_NO_SOURCE_CLAIM_NO_S09_ACCEPTANCE",
+  "supersedes": {
+    "proposal_sha256": "c32b2b7b1866113b952d6d78956b6c80423766bd3d38c311c28de132893f96f4",
+    "sections": [
+      "pure_observer_owner",
+      "recommended_next_source_claim",
+      "conditional S09 closure assessment"
+    ],
+    "reason": "A SAFE_BOX live observer cannot import trader_domain.brain_cli. The first proposal did not supply an authenticated fault response/consumer and cannot be implemented as stated."
+  },
+  "exact_current_gap": {
+    "AR_SB_01": "SAFE_BOX forbids trader/trader_domain/trader_harness/other trader* imports.",
+    "AR_SB_02": "Core/domain/harness forbid direct and indirect SAFE_BOX imports; no new shared code or grant is proposed.",
+    "AttestFrame": "wire.AttestFrame575 carries successful answer/hash/call fields only, no tool evidence/fault. Leave schema/RECORD_TYPES unchanged.",
+    "execution": "server.ExecutionPort.execute(BoundCall)->AttestFrame is abstract. No existing concrete owner supplies actual pipes/observer/fault transport.",
+    "reply": "server._produce193-206 always checks an AttestFrame and submits it for acknowledgement. Generic refusal closes connection without a classified tool fault.",
+    "consumer": "BrainRunner CallPort returns BrainCallResult only; no authenticated attestd client or typed negative fault bridge exists."
+  },
+  "disposition": {
+    "can_close_S09_with_previous_five_paths": false,
+    "can_claim_S09_now": false,
+    "can_program_useful_kernel_without_accounts": true,
+    "claim_after_kernel_alone": "Keep missing GrokS09 and actual RED/110. A usable observer kernel is bounded component progress, not corpus closure.",
+    "complete_source_route": "Technically implementable without account/CLI calls, but only after ROOT explicitly claims the additional protocol/server/client/normalizer/test paths below and real controlled-writer proofs exist.",
+    "privileged_public_execution": "HELD. Existing release/profile/tree/charter/custody/receiver/authority prerequisites are not supplied or waived."
+  },
+  "producer_normalizer_flow": [
+    {
+      "step": 1,
+      "owner": "SAFE_BOX only",
+      "path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/kimi-p6-chatgpt/src/trader_safebox/attestd/tool_watch.py",
+      "operation": "Pure strict incremental observer and real owned-stdout drainer in the same module. Read actual chunks from the held child pipe; recognize only documented top-level tool-start/update discriminators, latch a fixed SAFE_BOX-local tool-breach record bound to the held call/session. No domain types/imports and no caller observed=True input."
+    },
+    {
+      "step": 2,
+      "owner": "SAFE_BOX owned execution",
+      "path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/kimi-p6-chatgpt/src/trader_safebox/attestd/tool_watch.py",
+      "operation": "On observed breach close/cancel the already-held IMAGE control connection once. Existing helper control EOF/cancel -> _monitor -> _terminate owns TERM/KILL/reap. Preserve the breach latch even if the child later emits a clean final or exits0. No new vendor control frame/kill owner/timeout."
+    },
+    {
+      "step": 3,
+      "owner": "SAFE_BOX result boundary",
+      "paths": [
+        "C:/Users/NSDAA/CRYPTO/.claude/worktrees/kimi-p6-chatgpt/src/trader_safebox/attestd/protocol.py",
+        "C:/Users/NSDAA/CRYPTO/.claude/worktrees/kimi-p6-chatgpt/src/trader_safebox/attestd/server.py"
+      ],
+      "operation": "Propose a NEW negative call-fault reply alongside the existing successful AttestFrame. The backend returns an internal owned observed-fault result bound to its actual BoundCall; server verifies exact call/profile correlation, branches before _checked_frame/attestation.submit, encodes only the fixed negative reply, and releases lease. No answer bytes and ZERO attest submissions. Generic exceptions are not promoted to tool faults."
+    },
+    {
+      "step": 4,
+      "owner": "Byte IPC, not Python import",
+      "operation": "The proposed protocol reply is our new deny-only transport, not a claimed Grok raw event. Bind existing CallRun call_id/episode_id/kind/role/model plus provider derived from authenticated profile, fixed fault code, and protocol tag. No caller tool flag in the six-field CallRun. No raw arguments/tool payload/answer/token/claimed attestation. Encode/parse canonically with existing bounded framing; unknown fields/codes and mismatched call fail closed."
+    },
+    {
+      "step": 5,
+      "owner": "Independent core-side client mirror",
+      "path": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/kimi-p6-chatgpt/src/trader_harness/supervisor/attest_client.py",
+      "operation": "A NEW concrete client verifies actual AF_UNIX SO_PEERCRED uid1120 and trusted endpoint/call context before accepting a negative response from the same live one-call connection. Independently mirror its byte codec; import no SAFE_BOX module. A raw decode is untrusted data, never a minted trusted result. Wrong peer/call/copied response/extra fields cannot set a breach."
+    },
+    {
+      "step": 6,
+      "owner": "Core classification normalizer only",
+      "paths": [
+        "C:/Users/NSDAA/CRYPTO/.claude/worktrees/kimi-p6-chatgpt/src/trader_domain/brain_cli.py",
+        "C:/Users/NSDAA/CRYPTO/.claude/worktrees/kimi-p6-chatgpt/src/trader_harness/supervisor/runner.py"
+      ],
+      "operation": "Only after authenticated receive, normalize fixed tool-fault evidence into native L0 observation/StreamParse.tool_uses and run existing lockdown_fault/classify priority. BrainRunner may return a typed AdmissionRefusal for this authenticated negative outcome, rather than fabricate a BrainCallResult requiring CLI version/times/hashes that were not observed. No new RunnerStop.LOCKDOWN or fixture-supplied stop. Keep ordinary parsers/envelopes and successful-frame acknowledgement exact."
+    },
+    {
+      "step": 7,
+      "owner": "Tests only",
+      "operation": "A conformance adapter may exercise both independent production sides over actual controlled pipes/IPC; it must not manufacture the normalizer input from fixture.expected_reason. Do not add an S09 file until this same-code path is real. If the existing pure evaluate schema cannot carry that path without bypassing authentication, keep the cell absent and claim the narrow test/adapter extension explicitly before coding. No synthetic uid1120, direct trusted-codec shortcut or test-only public bypass."
+    }
+  ],
+  "reply_proposal_not_existing_schema": {
+    "name": "CallFaultV1 (proposed negative-only local response; NOT AttestFrame)",
+    "correlation": "existing CallRun call_id, episode_id, kind, role, model; provider from BoundCall.profile",
+    "authority": "server execution code minted from its owned observed pipe record; authenticated uid1120 same-connection response; no flags accepted from CallRun/caller",
+    "semantics": "one fixed TOOL_EVENT denial; no structured answer, output digest, provider-version observation, fabricated timing or attest. Any observed-prefix hash is diagnostic only and must be computed from actual held bytes, never treated as an attestation.",
+    "required_private_binding": "native fixed owned-fault record/session identity and full BoundCall comparison before encode. This is trusted-source/process ownership, not an unforgeability claim against arbitrary compromised SAFE_BOX Python.",
+    "duplication": "two separately implemented pure codecs on opposite sides, matching fixed byte known-answer fixtures in tests; no shared executable module crossing AR-SB."
+  },
+  "minimal_usable_kernel_claim": {
+    "author_absolute_paths": [
+      "C:/Users/NSDAA/CRYPTO/.claude/worktrees/kimi-p6-chatgpt/src/trader_safebox/attestd/tool_watch.py",
+      "C:/Users/NSDAA/CRYPTO/.claude/worktrees/kimi-p6-chatgpt/tests/safebox/attestd/test_tool_watch.py"
+    ],
+    "ROOT_only_metadata": [
+      "C:/Users/NSDAA/CRYPTO/.claude/worktrees/kimi-p6-chatgpt/src/trader_safebox/data/MANIFEST.toml"
+    ],
+    "concrete_API_scope": "The SAFE_BOX-only typed bounded feed/finish observer plus an actual owned-pipe draining entry point and existing-control-channel cancellation/EOF. No spawn, profile activation, attacker paths, external clocks, attestation or public server backend.",
+    "genuine_result": "Controlled fixture writer sends DOC-described tool input through a real pipe; production kernel reads it, latches fixed breach and issues one control EOF/cancel. Writer/reader/control outcomes are measured, not fixture-provided flags. Component-only uid1000 tests are labeled honestly, not proof of a uid1120 service.",
+    "kept_open": [
+      "S09/111 completeness",
+      "authenticated byte-fault response/consumer",
+      "concrete successful ExecutionPort/charter/custody/attestation",
+      "production release/profile pins"
+    ]
+  },
+  "additional_full_closure_claim_before_code": {
+    "production_absolute_paths": [
+      "C:/Users/NSDAA/CRYPTO/.claude/worktrees/kimi-p6-chatgpt/src/trader_safebox/attestd/protocol.py",
+      "C:/Users/NSDAA/CRYPTO/.claude/worktrees/kimi-p6-chatgpt/src/trader_safebox/attestd/server.py",
+      "C:/Users/NSDAA/CRYPTO/.claude/worktrees/kimi-p6-chatgpt/src/trader_harness/supervisor/attest_client.py",
+      "C:/Users/NSDAA/CRYPTO/.claude/worktrees/kimi-p6-chatgpt/src/trader_harness/supervisor/runner.py",
+      "C:/Users/NSDAA/CRYPTO/.claude/worktrees/kimi-p6-chatgpt/src/trader_domain/brain_cli.py"
+    ],
+    "test_absolute_paths": [
+      "C:/Users/NSDAA/CRYPTO/.claude/worktrees/kimi-p6-chatgpt/tests/safebox/attestd/test_tool_fault_protocol.py",
+      "C:/Users/NSDAA/CRYPTO/.claude/worktrees/kimi-p6-chatgpt/tests/unit/brain/test_attest_client.py"
+    ],
+    "future_corpus_adapter_paths_only_after_design_is_concrete": [
+      "C:/Users/NSDAA/CRYPTO/.claude/worktrees/kimi-p6-chatgpt/tests/unit/brain/cli_fixtures.py",
+      "C:/Users/NSDAA/CRYPTO/.claude/worktrees/kimi-p6-chatgpt/tests/fixtures/brain/grok_cli/s09-documented-tool-event.json"
+    ],
+    "ROOT_only_docs": [
+      "C:/Users/NSDAA/CRYPTO/.claude/worktrees/kimi-p6-chatgpt/tests/fixtures/brain/README.md"
+    ],
+    "no_edit_or_claim_of": [
+      "src/trader_safebox/wire.py AttestFrame/RECORD_TYPES",
+      "pyproject.toml AR-SB-01/02",
+      "generic import grants",
+      "new shared PURE executable package",
+      "source/json argv or provider version/tree pin"
+    ],
+    "note": "These are additions required for the complete route, not permission to edit now. Kernel-only can be claimed independently; do not silently expand into all backend/service work."
+  },
+  "native_controlled_writer_witness_plan": {
+    "status": "EXPECTED_RESULTS_ONLY_NOT_EXECUTED",
+    "kernel_case": "An actual local pipe writer emits a DOC-based forbidden tool frame then waits/attempts a late valid final. Actual kernel observes bytes and closes owned control once; no expected-reason injection.",
+    "full_route_case": "When claimed, use a genuine isolated ROOT Docker fixture to serve as uid1120 and a scoped synthetic CLI writer, actual AF_UNIX credentials and real pipes/control EOF. Ordinary official uid1000 stays unchanged; wrong-uid1000 client must be refused. No host/router account changes, accounts or provider calls.",
+    "record_actual_not_presets": [
+      "observer module path+SHA and bytes fed/read",
+      "latched fixed observed fault",
+      "actual control EOF/cancellation count and child exit/reap proof",
+      "attestation.submit call count (must0 for breach)",
+      "answer/attest deliveries (must0)",
+      "actual peer uid1120 read from kernel for the positive transport case",
+      "exact request/call correlation and raw response hash",
+      "actual normalizer/classify result LOCKDOWN_VIOLATION",
+      "full source/profile/resource/lock/restore pins"
+    ],
+    "decisive_negatives": [
+      "tool string in reasoning/answer/nested fields is not an event",
+      "split valid frame still latches; malformed/incomplete remains safe and cannot yield a successful answer",
+      "caller-supplied observed flag rejected by existing closed CallRun",
+      "copied/wrong-call/unknown-field/wrong-uid response rejected",
+      "no frame or successful attest emitted after breach, including a late clean final"
+    ],
+    "no_false_credit": "A local direct-kernel test does not qualify authenticated byte IPC, and a pure decoded fault does not qualify peer authentication. Kernel-only result cannot fill S09."
+  },
+  "invariant_preservation": [
+    "111/exact-set/duplicate/matrix and CAPTURED minima unchanged",
+    "original successful Grok JSON envelope/argv/pin untouched",
+    "no fabricated raw vendor frame/status/capture/software hash",
+    "source remains explicit about current-doc vs installed1.0.52 visibility",
+    "generic exceptions/import/setup/native INFRA never become a tool breach",
+    "no source/tests/native/Git actions in this addendum"
+  ],
+  "next": "ROOT can claim the exact two-file SAFE_BOX kernel immediately as useful account-independent code. Full S09 remains RED until the separately claimed fault-response/authenticated-consumer/normalizer path is implemented and genuine controlled-writer evidence establishes the route; do not patch the census or fabricate completeness."
+}

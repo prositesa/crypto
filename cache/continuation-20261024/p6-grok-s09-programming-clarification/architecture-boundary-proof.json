@@ -1,0 +1,72 @@
+{
+  "AttestFrame_schema_unchanged": true,
+  "actual_contract_rows": [
+    {
+      "broken_contract_guidance": "AR-SB-01 (si-design C28, 4.3, TW3): trader_safebox imports the standard library allow-list, cryptography and websockets only, never trader, trader_domain or any other trader* package. Core codes against the L0 mirror trader_domain.guard_wire.",
+      "forbidden_modules": [
+        "trader",
+        "trader_domain",
+        "trader_harness",
+        "trader_shim",
+        "trader_ctl",
+        "trader_dash",
+        "trader_lab"
+      ],
+      "id": "AR-SB-01",
+      "name": "AR-SB-01: the safe box imports no trader package",
+      "source_modules": [
+        "trader_safebox"
+      ],
+      "type": "forbidden"
+    },
+    {
+      "allow_indirect_imports": false,
+      "broken_contract_guidance": "AR-SB-02 (si-design C28, TW3): nothing in trader* imports trader_safebox, directly or indirectly; the wire schema is mirrored in trader_domain.guard_wire and pinned by tests/safebox/test_wire_parity.py.",
+      "forbidden_modules": [
+        "trader_safebox"
+      ],
+      "id": "AR-SB-02",
+      "name": "AR-SB-02: no trader package imports the safe box",
+      "source_modules": [
+        "trader",
+        "trader_domain",
+        "trader_harness",
+        "trader_shim",
+        "trader_ctl",
+        "trader_dash",
+        "trader_lab"
+      ],
+      "type": "forbidden"
+    }
+  ],
+  "caller_flag_not_an_authority": true,
+  "code_authoring_authorized": false,
+  "kernel_alone_does_not_close_S09": true,
+  "native_executions": 0,
+  "native_writer_result": "PLANNED_ONLY_NOT_EXECUTED",
+  "new_fault_IPC_is_unimplemented_proposal": true,
+  "new_path_preimage_state": {
+    "C:/Users/NSDAA/CRYPTO/.claude/worktrees/kimi-p6-chatgpt/src/trader_domain/brain_cli.py": "EXISTS_REQUIRES_PRESERVING_CURRENT_PREIMAGE",
+    "C:/Users/NSDAA/CRYPTO/.claude/worktrees/kimi-p6-chatgpt/src/trader_harness/supervisor/attest_client.py": "ABSENT_STAT_CONFIRMED_NO_SOURCE_CREATED",
+    "C:/Users/NSDAA/CRYPTO/.claude/worktrees/kimi-p6-chatgpt/src/trader_harness/supervisor/runner.py": "EXISTS_REQUIRES_PRESERVING_CURRENT_PREIMAGE",
+    "C:/Users/NSDAA/CRYPTO/.claude/worktrees/kimi-p6-chatgpt/src/trader_safebox/attestd/protocol.py": "EXISTS_REQUIRES_PRESERVING_CURRENT_PREIMAGE",
+    "C:/Users/NSDAA/CRYPTO/.claude/worktrees/kimi-p6-chatgpt/src/trader_safebox/attestd/server.py": "EXISTS_REQUIRES_PRESERVING_CURRENT_PREIMAGE",
+    "C:/Users/NSDAA/CRYPTO/.claude/worktrees/kimi-p6-chatgpt/src/trader_safebox/attestd/tool_watch.py": "ABSENT_STAT_CONFIRMED_NO_SOURCE_CREATED",
+    "C:/Users/NSDAA/CRYPTO/.claude/worktrees/kimi-p6-chatgpt/tests/safebox/attestd/test_tool_watch.py": "ABSENT_STAT_CONFIRMED_NO_SOURCE_CREATED"
+  },
+  "no_cross_import_proposed": true,
+  "old_proposal_superseded_only_by_addendum": true,
+  "schema": "grok-s09-boundary-proposal-proof-v1",
+  "source_changes": 0,
+  "source_pins": {
+    "deploy/router/brain_spawn_helper.py": "1e00ebf3cb8a516d9b808e6dc00adab9af3849f3936ae237aa5eaa9677de0b32",
+    "pyproject.toml": "fa33cc700aa6d5953d147bcc87224eaf0b93b873fbafddb6c49b9961ad7f18ac",
+    "src/trader_domain/brain_cli.py": "2626f97851e0169b3ad507df2c17070014c992ff82a1b19829fe6aedc50f6ec5",
+    "src/trader_harness/supervisor/runner.py": "ca99646e45619871cf5eac9aa023c9b37958347291b0a93007e0d6d14511f7a0",
+    "src/trader_safebox/attestd/protocol.py": "5933cb8c4677a28d55e99894e9e0d7bc6130ae03cb2227d15f72602802f2d502",
+    "src/trader_safebox/attestd/server.py": "ce162e79209f44c9bb90db9dd7f49102cfccc760999b43bc4eca8808264e6de4",
+    "src/trader_safebox/wire.py": "df1dc009309c55e04d442a49dac3e382d4c1072f5ec8f9fb93f5d55371ab7894",
+    "tests/unit/brain/cli_fixtures.py": "507215440c658001a168f02a5b381896b51ff506b3a9075d8824fb5eddb58a1b",
+    "tests/unit/brain/test_fixture_conformance.py": "71a56c30ff83b096d782d5c1fae50d236a0ddac0ed4ecd581767a5e4b58daaa2"
+  }
+}

@@ -327,7 +327,7 @@ def _scope_nodes(scope: ast.AST) -> list[ast.AST]:
             elif isinstance(node, ast.Lambda):
                 headers.extend(node.args.defaults)
                 headers.extend(value for value in node.args.kw_defaults if value is not None)
-            else:
+            elif isinstance(node, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)):
                 # The first iterable executes outside the comprehension scope.
                 headers.append(node.generators[0].iter)
             stack.extend(reversed(headers))
@@ -348,46 +348,64 @@ def _assigned_aliases(target: ast.AST, value: ast.AST) -> list[tuple[str, ast.AS
     return []
 
 
-def _scope_uses(scope: ast.AST, inherited: dict[str, set[str]]) -> list[tuple[ast.AST, set[str]]]:
-    nodes = _scope_nodes(scope)
+def _bound_names(node: ast.AST) -> list[str]:
+    if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
+        return [node.id]
+    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+        return [node.name]
+    if isinstance(node, (ast.ExceptHandler, ast.MatchAs, ast.MatchStar)) and node.name:
+        return [node.name]
+    return []
+
+
+def _import_bindings(node: ast.AST) -> dict[str, set[str]]:
+    if isinstance(node, ast.Import):
+        return {
+            alias.asname or alias.name.split(".")[0]: {
+                alias.name if alias.asname else alias.name.split(".")[0]
+            }
+            for alias in node.names
+        }
+    if isinstance(node, ast.ImportFrom) and node.module:
+        return {alias.asname or alias.name: {f"{node.module}.{alias.name}"} for alias in node.names}
+    return {}
+
+
+def _local_bindings(scope: ast.AST, nodes: list[ast.AST]) -> dict[str, set[str]]:
     local: dict[str, set[str]] = {}
+    for node in nodes:
+        for name in _bound_names(node):
+            local.setdefault(name, set())
+        for name, origins in _import_bindings(node).items():
+            local.setdefault(name, set()).update(origins)
+    if isinstance(scope, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
+        args = scope.args
+        for argument in (*args.posonlyargs, *args.args, *args.kwonlyargs):
+            local.setdefault(argument.arg, set())
+        for extra in (args.vararg, args.kwarg):
+            if extra is not None:
+                local.setdefault(extra.arg, set())
+    return local
+
+
+def _alias_equations(nodes: list[ast.AST]) -> list[tuple[str, ast.AST]]:
     equations: list[tuple[str, ast.AST]] = []
     for node in nodes:
-        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
-            local.setdefault(node.id, set())
-        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-            local.setdefault(node.name, set())
-        elif isinstance(node, ast.ExceptHandler) and node.name:
-            local.setdefault(node.name, set())
-        elif isinstance(node, (ast.MatchAs, ast.MatchStar)) and node.name:
-            local.setdefault(node.name, set())
-        elif isinstance(node, ast.Import):
-            for alias in node.names:
-                name = alias.asname or alias.name.split(".")[0]
-                origin = alias.name if alias.asname else alias.name.split(".")[0]
-                local.setdefault(name, set()).add(origin)
-        elif isinstance(node, ast.ImportFrom) and node.module:
-            for alias in node.names:
-                local.setdefault(alias.asname or alias.name, set()).add(
-                    f"{node.module}.{alias.name}"
-                )
         if isinstance(node, ast.Assign):
             equations.extend(
                 pair for target in node.targets for pair in _assigned_aliases(target, node.value)
             )
         elif isinstance(node, (ast.AnnAssign, ast.NamedExpr)) and node.value is not None:
             equations.extend(_assigned_aliases(node.target, node.value))
-    if isinstance(scope, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
-        args = scope.args
-        for argument in (*args.posonlyargs, *args.args, *args.kwonlyargs):
-            local.setdefault(argument.arg, set())
-        if args.vararg is not None:
-            local.setdefault(args.vararg.arg, set())
-        if args.kwarg is not None:
-            local.setdefault(args.kwarg.arg, set())
-    # Union possible origins conservatively: a later reassignment cannot erase
-    # a native writer. Each lexical scope has independent bindings; parameters
-    # and locals shadow inherited names, without contaminating sibling scopes.
+    return equations
+
+
+def _scope_uses(scope: ast.AST, inherited: dict[str, set[str]]) -> list[tuple[ast.AST, set[str]]]:
+    nodes = _scope_nodes(scope)
+    local = _local_bindings(scope, nodes)
+    equations = _alias_equations(nodes)
+    # Union origins conservatively; reassignment cannot erase a native writer.
+    # Independent lexical locals/parameters shadow only inherited bindings.
     for _ in range(len(equations) + 1):
         bindings = {**inherited, **local}
         changed = False
@@ -398,7 +416,7 @@ def _scope_uses(scope: ast.AST, inherited: dict[str, set[str]]) -> list[tuple[as
         if not changed:
             break
     bindings = {**inherited, **local}
-    result = [
+    result: list[tuple[ast.AST, set[str]]] = [
         (node, _qualified(node, bindings))
         for node in nodes
         if isinstance(node, (ast.Name, ast.Attribute))
@@ -417,7 +435,6 @@ def _scope_uses(scope: ast.AST, inherited: dict[str, set[str]]) -> list[tuple[as
                 ast.GeneratorExp,
             ),
         ):
-            # Method free names use the class's enclosing scope, not its body.
             parent = (
                 inherited
                 if isinstance(scope, ast.ClassDef)
@@ -429,13 +446,16 @@ def _scope_uses(scope: ast.AST, inherited: dict[str, set[str]]) -> list[tuple[as
 
 
 def _io_bindings(tree: ast.Module) -> list[tuple[ast.AST, set[str]]]:
-    return _scope_uses(tree, {})
+    merged: dict[ast.AST, set[str]] = {}
+    for node, origins in _scope_uses(tree, {}):
+        merged.setdefault(node, set()).update(origins)
+    return list(merged.items())
 
 
 def linux_file_writes(source: str) -> list[str]:
     tree = ast.parse(source)
     found: list[str] = []
-    uses = {node: names for node, names in _io_bindings(tree)}
+    uses = dict(_io_bindings(tree))
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call):
             continue
@@ -470,10 +490,10 @@ def linux_forbidden_uses(source: str) -> set[str]:
 def documented_vault_owner(name: str, docstring: str) -> bool:
     if "Owner:" not in docstring and "Owner document:" not in docstring:
         return False
-    if "Filled in: Phase 2" in docstring:
-        return True
     if name not in LINUX_MIGRATED_DOCS:
-        return False
+        return "Filled in: Phase 2" in docstring
+    if name in {"__main__.py", "console.py"} and "Filled in: Phase 2" in docstring:
+        return True
     if "Linux" in docstring and "L6" in docstring:
         return True
     return name == "vaultkey.py" and all(
@@ -569,8 +589,14 @@ def test_linux_crypto_fence_rejects_each_family_and_preserves_near_prefixes(modu
     "source",
     [
         "def leak(fd, value):\n    from os import write as spill\n    spill(fd, value)",
-        "def leak(fd, value):\n    import os as local\n    alias = local.write\n    alias(fd, value)",
-        "def outer():\n    def deferred(fd, value):\n        import os as local\n        local.write(fd, value)",
+        (
+            "def leak(fd, value):\n    import os as local\n"
+            "    alias = local.write\n    alias(fd, value)"
+        ),
+        (
+            "def outer():\n    def deferred(fd, value):\n"
+            "        import os as local\n        local.write(fd, value)"
+        ),
     ],
 )
 def test_linux_write_fence_catches_local_and_deferred_aliases(source: str) -> None:
@@ -594,7 +620,10 @@ def test_linux_environment_fence_catches_local_aliases_independently(source: str
     [
         "def reader(fd, size):\n    from os import read as receive\n    return receive(fd, size)",
         "def reader(fd, size):\n    import os as local\n    return local.read(fd, size)",
-        "import os as local\ndef unrelated(local):\n    return local.getenv('ordinary object method')",
+        (
+            "import os as local\ndef unrelated(local):\n"
+            "    return local.getenv('ordinary object method')"
+        ),
     ],
 )
 def test_linux_fences_preserve_native_readers_and_lexical_parameter_shadowing(source: str) -> None:
@@ -610,7 +639,10 @@ def test_sibling_scope_alias_cannot_erase_a_deferred_native_writer() -> None:
     assert linux_file_writes(source) == ["os.write"]
 
 
-@pytest.mark.parametrize("docstring", ["Linux", "Linux L6", "Owner: SECURITY\nLinux"])
+@pytest.mark.parametrize(
+    "docstring",
+    ["Linux", "Linux L6", "Owner: SECURITY\nLinux", "Owner document: SECURITY\nFilled in: Phase 2"],
+)
 def test_linux_module_ownership_requires_both_owner_and_documented_stage(docstring: str) -> None:
     assert not documented_vault_owner("filevault.py", docstring)
 

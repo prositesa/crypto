@@ -1,0 +1,36 @@
+{
+  "status": "FROZEN_METADATA_V3_ONE_FILE_ANNOTATION_ONLY_PEER_TYPECHECK_PENDING",
+  "source_root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\functional-metadata-candidate-v3\\source",
+  "files": [
+    {
+      "path": "tests/architecture/rules/vault_crypto.py",
+      "before_sha256": "1d5e577837348161bb9824f962daf34117656bf05f361d61a5c10cd20974b00c",
+      "sha256": "c0d7f9c895d910f20f1b58e6d7da73c496131e559142f27d96e316c126e2b470",
+      "bytes": 6166
+    }
+  ],
+  "v2_source_ready_sha256": "a9ad87cf73e594c698fe4565fde480e9d6fab4ff08f04650cb488942cec86e97",
+  "actual_WT_before_exact": true,
+  "AST_delta": "Exactly one local uninitialized names: Iterable[str] annotation in scan_primitive_imports. Generator and tuple branches each satisfy Iterable[str]. Existing Iterable import is reused. Whole module AST exact after removing that annotation; no assignment/call/predicate/iteration/import changes.",
+  "runtime_proof": "Function-local annotation has no initializer or value; preserves every runtime statement and data path. This is a type-inference correction, not a functional rewrite or an ignore.",
+  "patch_sha256": "c997fc42a64ff201c345edeaae695d92a6f7637e970db4d8dc5635f3e036cec4",
+  "checks": {
+    "Ruff_binary_logical": 0,
+    "format_binary_logical": 0,
+    "AST_annotation_only": true,
+    "mypy_native_tests_imports": 0
+  },
+  "reuse": {
+    "ROOT_reported_native_source": "af5",
+    "native_pins": 1301,
+    "native_passes": 167,
+    "native_raw_sha256": "546ece5ed32cad41804982364efe1ad475aab5843dfab21819099b967ac8696f",
+    "actual39_mypy_before_raw_sha256": "26212304b9226d9d0e96f436805fbb7072a27a5d455024846cff6a1c18d07958",
+    "policy": "No167 replay or new functional credit; preserve original V2 and native raw. ROOT owns independent peer, exact apply and affected typecheck."
+  },
+  "actions": {
+    "tracked_source_Git_docs": 0,
+    "project_imports_tests_native_mypy_mirror": 0
+  },
+  "next": "ROOT independent source peer then applies only this file and checks the changed typing diagnostic; no ordinary native replay justified by this annotation-only delta."
+}

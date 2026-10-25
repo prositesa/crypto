@@ -1,0 +1,171 @@
+--- 8fc/tests/unit/ctl/test_entry.py
++++ v4/tests/unit/ctl/test_entry.py
+@@ -1,9 +1,9 @@
+ """The console entry point: ``main`` and ``python -m trader.admin.ctl``.
+ 
+-``main`` builds the real Windows Vault and the production wiring. These tests replace the Vault by
+-an in-memory one and forbid the creation of a transport, so no test can reach the real exchange
+-or the Credential Manager of the user. The subprocess tests run only command lines that stop at
+-the usage check, before anything is built.
++``main`` composes the native Linux FileVault and production wiring. These tests replace the
++vault with an in-memory one and forbid creating a transport, so they cannot reach the real
++exchange or mutate the user's Linux vault. Subprocess cases use only usage/refusal paths and
++never receive a master-key descriptor.
+ """
+ 
+ import io
+@@ -26,6 +26,7 @@
+ from trader.admin.vault.production import ProductionVault
+ from trader.admin.vault.scrub import Masker
+ from trader.admin.vault.secret import Secret
++from trader.admin.vault.vaultkey import IntakeProblem
+ from trader_domain.clock import SystemClock
+ 
+ SUBPROCESS_TIMEOUT_S = 120
+@@ -44,7 +45,13 @@
+     def composed(clock: SystemClock, *, key_fd: int | None = None) -> ProductionVault:
+         assert key_fd is None
+         return ProductionVault(
+-            vault, Masker(), FileKeys(None, None, ()), "/data/vault", 0, "trader", clock
++            vault,
++            Masker(),
++            FileKeys(None, None, (IntakeProblem.KEY_MISSING,)),
++            "/data/vault",
++            0,
++            "trader",
++            clock,
+         )
+ 
+     monkeypatch.setattr(entry, "production_vault", composed)
+@@ -178,7 +185,7 @@
+ ) -> None:
+     _recognise_the_fake_terminal(monkeypatch)
+     with Path(os.devnull).open(encoding="utf-8") as null:
+-        # On Windows isatty() is True for NUL, so only the console test of the OS refuses it.
++        # The native null device is refused even if a stream wrapper claims a terminal.
+         monkeypatch.setattr(sys, "stdin", null)
+         monkeypatch.setattr(sys, "stdout", _Stream(terminal=True))
+         assert entry.main(["exchange", "status"]) == EXIT_NOT_RUN
+--- 8fc/tests/unit/ctl/test_key_model_wiring.py
++++ v4/tests/unit/ctl/test_key_model_wiring.py
+@@ -22,6 +22,7 @@
+ from trader.admin.vault.memory import InMemoryVault
+ from trader.admin.vault.production import ProductionVault
+ from trader.admin.vault.scrub import Masker
++from trader.admin.vault.vaultkey import IntakeProblem
+ from trader.config import ConfigError, IssueKind, build_settings
+ from trader.config import keys as k
+ from trader_domain.key_model import ExchangeKeyModel
+@@ -92,7 +93,13 @@
+         entry,
+         "production_vault",
+         lambda clock, **_kwargs: ProductionVault(
+-            InMemoryVault(), Masker(), FileKeys(None, None, ()), "/data/vault", 0, "trader", clock
++            InMemoryVault(),
++            Masker(),
++            FileKeys(None, None, (IntakeProblem.KEY_MISSING,)),
++            "/data/vault",
++            0,
++            "trader",
++            clock,
+         ),
+     )
+     monkeypatch.setattr(entry, "run", capture)
+--- 8fc/tests/unit/vault/test_commands.py
++++ v4/tests/unit/vault/test_commands.py
+@@ -34,6 +34,7 @@
+ from trader.admin.vault.memory import InMemoryVault
+ from trader.admin.vault.production import ProductionVault
+ from trader.admin.vault.scrub import Masker
++from trader.admin.vault.vaultkey import IntakeProblem
+ from trader_domain.clock import ManualClock
+ 
+ API_KEY_ID = "Ab1" * 21 + "x"
+@@ -820,7 +821,7 @@
+ def test_require_interactive_refuses_the_null_device_although_isatty_says_yes(
+     monkeypatch: pytest.MonkeyPatch,
+ ) -> None:
+-    """On Windows NUL reports isatty() True; ``stdin=DEVNULL`` must not pass as a person."""
++    """The native null device must not pass as a person, whatever a wrapper claims."""
+     with Path(os.devnull).open(encoding="utf-8") as null:
+         set_streams(monkeypatch, null, FdStream(tty=True))
+         with pytest.raises(ConsoleUnavailableError):
+@@ -866,7 +867,7 @@
+     done = subprocess.run(
+         [sys.executable, "-m", "trader.admin.vault", "secret", "set", "pipe_refusal_probe"],
+         # two different lines: even if the refusal were broken, the entries would not match and
+-        # nothing could be stored in the real Credential Manager by this test
++        # a mismatched answer cannot store a value in the real Linux vault
+         input=f"{value}\n{value}-different\n",
+         capture_output=True,
+         text=True,
+@@ -890,7 +891,13 @@
+         entry,
+         "production_vault",
+         lambda clock, **_kwargs: ProductionVault(
+-            vault, Masker(), FileKeys(None, None, ()), "/data/vault", 0, "trader", clock
++            vault,
++            Masker(),
++            FileKeys(None, None, (IntakeProblem.KEY_MISSING,)),
++            "/data/vault",
++            0,
++            "trader",
++            clock,
+         ),
+     )
+     monkeypatch.setattr(entry, "production_console", FakeConsole)
+@@ -901,7 +908,9 @@
+     assert entry.main(["key", "list"]) == EXIT_OK
+ 
+ 
+-def test_main_without_a_terminal_stores_nothing(monkeypatch: pytest.MonkeyPatch) -> None:
++def test_main_without_a_terminal_stores_nothing(
++    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
++) -> None:
+     from trader.admin.vault import __main__ as entry  # noqa: PLC0415
+ 
+     vault = InMemoryVault()
+@@ -910,9 +919,19 @@
+         entry,
+         "production_vault",
+         lambda clock, **_kwargs: ProductionVault(
+-            vault, Masker(), FileKeys(None, None, ()), "/data/vault", 0, "trader", clock
++            vault,
++            Masker(),
++            FileKeys(None, None, (IntakeProblem.KEY_MISSING,)),
++            "/data/vault",
++            0,
++            "trader",
++            clock,
+         ),
+     )
+     monkeypatch.setattr(sys, "stdin", NotATerminal(f"{canary()}\n"))
+     assert entry.main(["secret", "set", "fred_api_key"]) == EXIT_FAILURE
+     assert vault.names() == ()
++    shown = capsys.readouterr()
++    assert "interactive console" in shown.err
++    assert "vault composition refused" not in shown.err
++    assert shown.out == ""
+--- 8fc/src/trader/admin/vault/console.py
++++ v4/src/trader/admin/vault/console.py
+@@ -49,8 +49,8 @@
+ def _is_terminal(stream: IO[str] | None) -> bool:
+     """True only for an open stream that is a console. Fail closed on anything else.
+ 
+-    A stream that is closed, has no file descriptor (a Python wrapper) or is the NUL device is not
+-    a terminal here, whatever its ``isatty`` says.
++    A stream that is closed, has no file descriptor (a Python wrapper) or is the native null
++    device is not a terminal here, whatever its ``isatty`` says.
+     """
+     if stream is None:
+         return False
+@@ -69,7 +69,8 @@
+             raise ConsoleUnavailableError(
+                 f"{action}, so it runs only at an interactive console with a person typing "
+                 "(standard input and output both a terminal): not from a pipe, a script or a "
+-                "redirected output. run it in a terminal: RouterOS /container/shell or ssh -t"
++                "redirected output. run it yourself in a terminal: "
++                "RouterOS /container/shell or ssh -t"
+             )
+ 
+     def read_hidden(self, prompt: str) -> str:

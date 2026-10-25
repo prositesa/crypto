@@ -1,0 +1,10 @@
+--- a/tests/architecture/rules/vault_crypto.py
++++ b/tests/architecture/rules/vault_crypto.py
+@@ -58,6 +58,7 @@
+     except (SyntaxError, ValueError) as error:
+         raise PrimitiveScanError(f"cannot parse {label}") from error
+     findings: set[PrimitiveImport] = set()
++    names: Iterable[str]
+     for node in ast.walk(tree):
+         if isinstance(node, ast.Import):
+             names = (alias.name for alias in node.names)

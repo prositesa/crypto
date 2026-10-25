@@ -2,13 +2,15 @@
 
 import ast
 import inspect
+from collections.abc import AsyncIterator
 from dataclasses import FrozenInstanceError
 from pathlib import Path
-from typing import get_type_hints
+from typing import get_origin, get_type_hints
 
 import pytest
 
 from tests.architecture.rules.exec_static import scan_exec_boundaries
+from trader_domain import user_events
 from trader_domain import venue_models as vm
 from trader_domain import venue_ports as ports
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose
@@ -142,10 +144,38 @@ def test_only_the_real_dispatcher_home_may_construct_a_dispatch_token(label: str
     assert [(finding.rule, finding.detail) for finding in findings] == expected
 
 
-def test_future_e3_events_are_an_explicit_dependency_instead_of_an_empty_or_any_port() -> None:
-    assert not hasattr(ports, "VenueEvents")
-    assert not hasattr(ports, "UserEvent")
-    assert "E3 owns the actual UserEvent" in (ports.__doc__ or "")
+def test_events_port_is_a_real_scoped_async_iterator_not_a_coroutine_or_placeholder() -> None:
+    method = ports.VenueEvents.events
+    assert not inspect.iscoroutinefunction(method)
+    assert tuple(inspect.signature(method).parameters) == ("self",)
+    returned = get_type_hints(method)["return"]
+    assert returned == AsyncIterator[user_events.UserEvent]
+    assert get_origin(returned) is AsyncIterator
+    descriptor = vars(ports.VenueEvents)["scope"]
+    assert isinstance(descriptor, property)
+    assert descriptor.fget is not None
+    assert get_type_hints(descriptor.fget)["return"] is vm.VenueScope
+    assert vars(ports)["UserEvent"] is user_events.UserEvent
+    assert "VenueEvents" in ports.__all__
+    with pytest.raises(TypeError, match="Protocols cannot be instantiated"):
+        ports.VenueEvents()  # type: ignore[misc]
+    source = Path(ports.__file__).read_text(encoding="utf-8")
+    declared = [
+        node
+        for node in ast.parse(source).body
+        if isinstance(node, ast.ClassDef) and node.name == "VenueEvents"
+    ]
+    assert len(declared) == 1
+    actual = declared[0]
+    if ast.get_docstring(actual) is not None:
+        actual.body = actual.body[1:]
+    expected = ast.parse(
+        "class VenueEvents(Protocol):\n"
+        "    @property\n"
+        "    def scope(self) -> VenueScope: ...\n"
+        "    def events(self) -> AsyncIterator[UserEvent]: ...\n"
+    ).body[0]
+    assert ast.dump(actual) == ast.dump(expected)
 
 
 def test_new_l0_files_import_no_adapter_core_safebox_or_side_effect_library() -> None:

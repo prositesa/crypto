@@ -5,15 +5,17 @@ has an explicit caller deadline and every write takes its dispatch capability
 first. Core's eventual adapter ends at the safe-box gateway (AMEND5); no endpoint
 or credential is carried by these ports.
 
-VenueEvents.events is deliberately not declared yet: E3 owns the actual UserEvent
-union. An empty protocol or an Any event would conceal that acceptance dependency.
+VenueEvents exposes the concrete partial UserEvent union. It is an injected async
+iterator contract, not a private-stream transport or reconciliation implementation.
 """
 
+from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from typing import Protocol
 
 from trader_domain.exec_ids import DispatchKey
 from trader_domain.risk_inputs import BracketTable
+from trader_domain.user_events import UserEvent
 from trader_domain.venue_models import (
     AlgoRequest,
     AmendRequest,
@@ -33,7 +35,7 @@ from trader_domain.venue_models import (
 )
 from trader_domain.venues import InstrumentKey
 
-__all__ = ("DispatchToken", "VenueCapabilities", "VenueReads", "VenueWrites")
+__all__ = ("DispatchToken", "VenueCapabilities", "VenueEvents", "VenueReads", "VenueWrites")
 
 
 @dataclass(frozen=True, slots=True)
@@ -178,3 +180,12 @@ class VenueWrites(Protocol):
     async def set_margin_type(
         self, token: DispatchToken, request: SettingRequest, *, deadline_ns: int
     ) -> VenueResult[VenueConfig]: ...
+
+
+class VenueEvents(Protocol):
+    """Scoped partial observations; the provider owns its actual private-stream lifecycle."""
+
+    @property
+    def scope(self) -> VenueScope: ...
+
+    def events(self) -> AsyncIterator[UserEvent]: ...

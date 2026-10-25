@@ -708,6 +708,8 @@ def _parent_death_native(fixture: _Fixture, *, race: bool) -> None:
             def stop_before_setpriv(
                 launch: helper.Launch, descriptors: tuple[int, ...], bridge: Path
             ) -> None:
+                # This fixture writer must not hold the parent PID report open while stopped.
+                os.close(write_fd)
                 # Scheduling barrier only: actual original setpriv/bridge runs after SIGCONT.
                 os.kill(os.getpid(), signal.SIGSTOP)
                 original(launch, descriptors, bridge)

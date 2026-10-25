@@ -1,0 +1,78 @@
+{
+  "OP1_OP2_selectors_still_need_frozen_binding": true,
+  "V1": {
+    "historical_immutable": true,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\required-properties-helper-v1-fdc9.py",
+    "sha256": "fdc9ca77391b0b0486020bf9cb5b7fb6376b1830e2e49f6ea89123a4f4709176"
+  },
+  "V2": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\run_pinned_required_properties.py",
+    "sha256": "d359e5bfa3101c30f29df0b767c72178712882b0dfbe3245a8ff8ee142aaf8c3"
+  },
+  "actual_property_acceptance": false,
+  "findings": [
+    {
+      "basis": "Success now explicitly requires proven AND recordedsource_unchanged AND recordedzip_unchanged. Nonzero actual subprocess exit still wins. result.zipFalse cannot yieldexit0.",
+      "disposition": "CLOSED",
+      "id": "E2-PROPERTY-HELPER-01-ZIP-EXIT-BINDING",
+      "lines": [
+        113,
+        114
+      ]
+    },
+    {
+      "basis": "Each exact selected node now needs a nonempty explicitfailing_examples list and every count==0, in addition to actual passing>=10000. Missing list no longerproveszero.",
+      "disposition": "CLOSED",
+      "id": "E2-PROPERTY-HELPER-02-MISSING-FAILING-STATISTICS",
+      "lines": [
+        92,
+        98
+      ]
+    }
+  ],
+  "fullE2_or_Phase5_accepted": false,
+  "independent_AST_delta_only": [
+    {
+      "new_count": 1,
+      "new_lines": [
+        92
+      ],
+      "old_count": 1,
+      "old_lines": [
+        92
+      ],
+      "opcode": "replace"
+    },
+    {
+      "new_count": 2,
+      "new_lines": [
+        113,
+        114
+      ],
+      "old_count": 1,
+      "old_lines": [
+        112
+      ],
+      "opcode": "replace"
+    }
+  ],
+  "native_executions": 0,
+  "next": "ROOT may use reviewedV2 only with the actual coherent frozen source and exact requiredOP1/OP2 selection. Consume actual per-node10000passing+explicit0failing and archive/ZIP integrity; no OP4 or wholegate replay.",
+  "original_review": {
+    "immutable": true,
+    "sha256": "f1f3e4481f4112787e0767d8bb63411816fc0cd85d217343fb8341a0d9859ad4"
+  },
+  "reviewer_actions": {
+    "Git": 0,
+    "helper_or_product_edits": 0,
+    "new_inventory": 0,
+    "spawn": 0,
+    "tests_native": 0,
+    "writes": "Only this additive cache resolution"
+  },
+  "schema": "p5-e2-required-property-helper-same-review-resolution-v2",
+  "source_review_closed": true,
+  "status": "SOURCE_CLOSED_TWO_FINDINGS_RESOLVED_NATIVE0",
+  "unchanged": "Archivedofficial linux_gate pytestB, existingthorough profile/statistics, no database/defaultchange, allsourcepins+ZIPprecheck, refuseoverwrite, selectednode headers, logging/recording/resource/runtime settings and noWTidentityclaim unchanged.",
+  "utc": "2026-10-25T23:29:17.362034+00:00"
+}

@@ -1,0 +1,108 @@
+{
+  "actual_collection": null,
+  "case_map": [
+    {
+      "static_cases": 1,
+      "test": "test_pure_exact_echo_cannot_acknowledge_a_client"
+    },
+    {
+      "static_cases": 4,
+      "test": "test_echo_requires_every_original_hello_coordinate"
+    },
+    {
+      "static_cases": 1,
+      "test": "test_a_native_application_request_is_not_a_hello_ack"
+    },
+    {
+      "static_cases": 1,
+      "test": "test_a_late_hello_remains_forbidden_by_the_application_direction"
+    },
+    {
+      "static_cases": 1,
+      "test": "test_constructor_exposes_no_peer_or_ack_authority_injection"
+    },
+    {
+      "static_cases": 4,
+      "test": "test_invalid_explicit_timeout_is_refused_without_io"
+    },
+    {
+      "static_cases": 1,
+      "test": "test_a_relative_endpoint_is_not_accepted"
+    },
+    {
+      "static_cases": 1,
+      "test": "test_missing_timeout_stays_held_and_does_not_retry"
+    },
+    {
+      "static_cases": 1,
+      "test": "test_send_receive_and_close_cannot_donate_a_pre_ack_call"
+    },
+    {
+      "static_cases": 1,
+      "test": "test_real_wrong_uid_core_receives_zero_hello_and_only_one_connection"
+    },
+    {
+      "static_cases": 1,
+      "test": "test_actual_unix_framing_keeps_hello_data_untrusted"
+    },
+    {
+      "static_cases": 3,
+      "test": "test_actual_unix_eof_and_truncation_never_make_a_frame"
+    },
+    {
+      "static_cases": 1,
+      "test": "test_native_frame_cap_is_checked_before_waiting_for_an_oversized_body"
+    },
+    {
+      "static_cases": 2,
+      "test": "test_actual_partial_frame_has_one_bounded_deadline"
+    },
+    {
+      "static_cases": 1,
+      "test": "test_native_read_cancellation_is_not_converted_to_a_frame"
+    },
+    {
+      "static_cases": 2,
+      "test": "test_bounded_close_aborts_actual_transport_and_closes_the_fd"
+    },
+    {
+      "static_cases": 1,
+      "test": "test_frame_rate_enforces_ten_per_rolling_second_without_sleep_or_retry"
+    },
+    {
+      "static_cases": 1,
+      "test": "test_backwards_clock_refuses_a_frame"
+    },
+    {
+      "static_cases": 1,
+      "test": "test_bool_clock_is_not_a_monotonic_measurement"
+    },
+    {
+      "static_cases": 1,
+      "test": "test_an_invalid_constructed_hello_is_refused_without_echoing_its_value"
+    }
+  ],
+  "genuine_uid_supplement_required": true,
+  "known_held_dependencies": [
+    "trustedstartup release/staticprobe",
+    "actualB7 core pin-validation/echo producer",
+    "RoutercrossPIDnamespace qualification",
+    "fullB6/Phase6 andproductionbackend/SF1/IMAGE deployment"
+  ],
+  "native": 0,
+  "old_60_4_S09_not_replayed": true,
+  "ordinary_scope": "Native local UNIX rejection/framing/cleanup plus DATA-only echo and timing-policy tests; never uid1001 authenticated positive. No skips/fakepeer/ready mint.",
+  "ordinary_selectors": [
+    "tests/unit/brain/test_link_client.py"
+  ],
+  "ordinary_static_expected_cases": 30,
+  "pytest": 0,
+  "schema": "p6-b6-core-link-native-selection-v1",
+  "supplemental_controls_are_not_executed": true,
+  "supplemental_plan_only": [
+    "actualcore1001 +runner1134 exactHELLO echo then nativeapplication receive/send",
+    "sameactualcore with changedcanonicalHELLO fields ->clientconnectrefusal",
+    "sameactualcore sendsapplication frame beforeHELLOecho ->connectrefusal",
+    "sameactualcore echoesHELLO then lateHELLO ->publicreceiverefusal"
+  ]
+}

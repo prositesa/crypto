@@ -1,0 +1,33 @@
+{
+  "CORE_uid_not_injectable": true,
+  "Clock_only_frame_rate_primary10_per_second": true,
+  "ROOT_metadata_source_writes": false,
+  "acknowledgement_True_assignment_count": 1,
+  "acknowledgement_assignment_line": 252,
+  "bounded_close_abort_and_cancellation_propagation": true,
+  "branch": "codex/p6-b6-link",
+  "echo_is_DATA_only_unless_same_nativeconnection_validated": true,
+  "kernel_pid0_is_recorded_not_used_as_auth_authority": "Accepted by ROOT for this new link only; no change to attest_client. Routercrossnamespace runtime proof remains OPEN.",
+  "native": 0,
+  "native_uid_authority": 1001,
+  "native_wire_tables_or_DTOs_changed_by_author": false,
+  "new_paths_absent_before_source": true,
+  "no_spawning_resource_ownership_or_account_switching": true,
+  "order_actual_kernel_coreuid_before_write_before_echo_before_ready": true,
+  "owned_source_paths": [
+    "src/trader_harness/supervisor/link.py",
+    "tests/unit/brain/test_link_client.py"
+  ],
+  "product_runtime_imports": 0,
+  "proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-b6-core-link\\before-source.json",
+  "public_API": {
+    "__init__": "self, hello: RunnerHello, clock: Clock, *, frame_timeout_ms: int | None=None, endpoint: Path | None=None",
+    "acknowledged": "self",
+    "aclose": "self",
+    "connect": "self",
+    "receive": "self",
+    "send": "self, frame: LinkFrame"
+  },
+  "startup_probe_pins_or_status_invented": false,
+  "whole_frame_one_explicit_timeout": true
+}

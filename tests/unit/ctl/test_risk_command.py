@@ -1204,21 +1204,21 @@ def test_main_reads_the_words_of_the_process_when_given_none(
 
 
 class _VaultBuiltError(AssertionError):
-    """The stand-in of ``WindowsVault`` was called."""
+    """The live forbidden secret-capable route was called."""
 
 
 def _entry_main() -> tuple[Callable[[list[str]], int], list[str]]:
     """``main`` of ``trader.admin.ctl.entry``, run from its own source with the real ``risk`` and
-    ``market`` modules and stand-ins for the Vault and the market route. entry imports the Windows
-    vault at module level until task L6, so it is read here, never imported."""
+    ``market`` modules and live forbidden stand-ins for the secret-capable and market routes.
+    The separate native cold-process tests also run the actual entry/module paths."""
     tree = ast.parse(ENTRY.read_text(encoding="utf-8"))
     body: list[ast.stmt] = [
         node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "main"
     ]
     called: list[str] = []
 
-    def vault() -> None:
-        called.append("WindowsVault")
+    def vault(_arguments: Sequence[str]) -> None:
+        called.append("_main_private")
         raise _VaultBuiltError
 
     def market_route(_arguments: Sequence[str]) -> int:
@@ -1230,7 +1230,8 @@ def _entry_main() -> tuple[Callable[[list[str]], int], list[str]]:
         "Sequence": Sequence,
         "market": market,
         "risk": risk,
-        "WindowsVault": vault,
+        "_main_private": vault,
+        "EXIT_USAGE": EXIT_USAGE,
         "_main_market": market_route,
     }
     exec(compile(ast.Module(body=body, type_ignores=[]), str(ENTRY), "exec"), namespace)  # noqa: S102
@@ -1250,7 +1251,7 @@ def test_entry_routes_the_risk_group_to_its_route_before_any_vault(
     assert main(["market", "universe"]) == EXIT_NOT_RUN
     with pytest.raises(_VaultBuiltError):
         main(["key", "list"])
-    assert called == ["_main_market", "WindowsVault"]
+    assert called == ["_main_market", "_main_private"]
 
 
 def test_the_route_loads_no_vault_key_store_or_signing_code() -> None:

@@ -36,6 +36,7 @@ def _fresh(code: str) -> Any:
 @pytest.mark.parametrize(
     "module",
     [
+        "trader.admin.ctl.entry",
         "trader.admin.ctl.public_settings",
         "trader.admin.ctl.market_wiring",
         "trader.admin.ctl.market_real_wiring",
@@ -51,6 +52,48 @@ def test_public_dependency_imports_load_no_credentials_in_a_fresh_interpreter(mo
         "print(json.dumps(bad))\n"
     )
     assert result == []
+
+
+@pytest.mark.parametrize("module_route", [False, True], ids=["entry", "python-m"])
+@pytest.mark.parametrize(
+    ("arguments", "expected"),
+    [
+        (["market"], 2),
+        (["risk", "limits"], 0),
+        (["risk", "bogus"], 2),
+        (["market", "--vault-key-fd", "3"], 2),
+    ],
+)
+def test_actual_public_entry_and_module_routes_load_no_custody_or_read_a_key_fd(
+    module_route: bool, arguments: list[str], expected: int
+) -> None:
+    result = _fresh(
+        "import io,json,os,runpy,sys\n"
+        "from trader.admin.ctl import entry\n"
+        "def forbidden(*args,**kwargs): raise AssertionError('public custody operation')\n"
+        "entry.guard_process=forbidden\n"
+        "entry.production_vault=forbidden\n"
+        "os.read=forbidden\n"
+        "out,err=io.StringIO(),io.StringIO()\n"
+        "sys.stdout,sys.stderr=out,err\n"
+        f"arguments={arguments!r}\n"
+        f"if {module_route!r}:\n"
+        " sys.argv=['ctl',*arguments]\n"
+        " try: runpy.run_module('trader.admin.ctl',run_name='__main__')\n"
+        " except SystemExit as ended: code=ended.code\n"
+        "else: code=entry.main(arguments)\n"
+        "bad=[m for m in sys.modules if m.startswith(('trader.admin.vault',"
+        "'trader_safebox','cryptography')) or '.signing' in m or '.read_adapter' in m]\n"
+        "sys.__stdout__.write(json.dumps([code,bad,out.getvalue(),err.getvalue()]))\n"
+    )
+    assert result[0] == expected
+    assert result[1] == []
+    if expected == 0:
+        assert result[2].startswith("RISK LIMITS")
+        assert result[3] == ""
+    else:
+        assert result[2] == ""
+        assert result[3]
 
 
 def test_signing_exports_remain_lazy_and_keep_the_original_class_identity() -> None:

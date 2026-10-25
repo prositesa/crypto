@@ -29,7 +29,7 @@ class EmptySecretError(VaultError, ValueError):
 
 
 class SecretTooLargeError(VaultError):
-    """The value does not fit a Credential Manager blob and no DPAPI overflow file is set up."""
+    """The value exceeds the configured vault storage bound."""
 
 
 class SecretNotFoundError(VaultError):
@@ -41,10 +41,7 @@ class SecretWipedError(VaultError):
 
 
 class VaultUnavailableError(VaultError):
-    """The store underneath (Credential Manager, DPAPI, the overflow directory) refused.
-
-    The message carries the operation and the Windows error number, which are not secret.
-    """
+    """The underlying store refused. Only fixed safe operation or state text is exposed."""
 
 
 class KeyStoreError(VaultError):
@@ -77,3 +74,82 @@ class ConsoleUnavailableError(VaultError):
     Secrets are read only from a hidden prompt at an interactive console, never from a pipe, an
     argument or the environment (SC-D03 (3)).
     """
+
+
+class VaultFileCorruptError(VaultUnavailableError):
+    """The file shape is corrupt; no untrusted bytes or foreign text are retained."""
+
+    def __init__(self) -> None:
+        super().__init__("FILE_CORRUPT")
+
+
+class VaultFormatError(VaultUnavailableError):
+    """The fixed header identifiers are unsupported, without echoing their bytes."""
+
+    def __init__(self) -> None:
+        super().__init__("FORMAT_UNSUPPORTED")
+
+
+class VaultKeyMissingError(VaultUnavailableError):
+    """No supplied subkeys; no key input or foreign exception text is retained."""
+
+    def __init__(self) -> None:
+        super().__init__("KEY_MISSING")
+
+
+class VaultKeyWrongError(VaultUnavailableError):
+    """No supplied identifier matched untrusted metadata; this proves no cause."""
+
+    def __init__(self) -> None:
+        super().__init__("KEY_WRONG")
+
+
+class VaultFileAbsentError(VaultUnavailableError):
+    """No primary in the validated vault directory; never an ancestor fallback."""
+
+    def __init__(self) -> None:
+        super().__init__("ABSENT")
+
+
+class VaultPermissionError(VaultUnavailableError):
+    """A path, descriptor or explicit ownership/mode boundary was refused."""
+
+    def __init__(self) -> None:
+        super().__init__("PERMISSIONS")
+
+
+class VaultStorageError(VaultUnavailableError):
+    """The storage operation could not complete; no foreign text is retained."""
+
+    def __init__(self) -> None:
+        super().__init__("STORAGE_UNAVAILABLE")
+
+
+class VaultExistsError(VaultUnavailableError):
+    """Explicit initialization refused existing vault state."""
+
+    def __init__(self) -> None:
+        super().__init__("EXISTS")
+
+
+class VaultBusyError(VaultUnavailableError):
+    """The one original five-second lock acquisition budget expired."""
+
+    def __init__(self) -> None:
+        super().__init__("BUSY")
+
+
+class VaultCommitUncertainError(VaultUnavailableError):
+    """Publication may have happened; do not automatically retry the mutation."""
+
+    def __init__(self) -> None:
+        super().__init__("COMMIT_UNCERTAIN")
+
+
+class VaultCommittedCleanupError(VaultUnavailableError):
+    """Publication barriers returned, but later backup/cleanup failed."""
+
+    committed = True
+
+    def __init__(self) -> None:
+        super().__init__("COMMITTED_CLEANUP_FAILED")

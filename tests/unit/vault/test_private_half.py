@@ -214,7 +214,7 @@ def test_native_file_public_paths_never_decrypt_the_private_entry(
     case, keys = file_pair
     decrypted: list[str] = []
     original = open_entry_record
-    assert vars(owner)["open_entry_record"] is original
+    assert _same_entry_opener(vars(owner)["open_entry_record"], original)
 
     def observed(subkeys: crypto.Subkeys, namespace: str, record: crypto.EntryRecord) -> Secret:
         decrypted.append(record.name)
@@ -236,7 +236,7 @@ def test_native_file_private_operations_decrypt_exactly_once_as_a_positive_contr
     _, keys = file_pair
     decrypted: list[str] = []
     original = open_entry_record
-    assert vars(owner)["open_entry_record"] is original
+    assert _same_entry_opener(vars(owner)["open_entry_record"], original)
 
     def observed(subkeys: crypto.Subkeys, namespace: str, record: crypto.EntryRecord) -> Secret:
         decrypted.append(record.name)
@@ -249,3 +249,8 @@ def test_native_file_private_operations_decrypt_exactly_once_as_a_positive_contr
         assert len(keys.signer(LABEL).sign(b"synthetic-positive-control")) == 64
     assert decrypted.count(private_entry(LABEL)) == 1
     assert record_entry(LABEL) in decrypted
+
+
+def _same_entry_opener(consumer: object, original: object) -> bool:
+    """Keep exact identity comparison without narrowing a held callable to Any."""
+    return consumer is original

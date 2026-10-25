@@ -1,0 +1,102 @@
+{
+  "all_original_assertions_including_messages_exact": 359,
+  "allowlisted_new_keys": [
+    "mark_at",
+    "mark_funding_present",
+    "fees_at",
+    "max_fee_age_ns"
+  ],
+  "candidate": {
+    "bytes": 90827,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\r12-diagnostic-proposal\\v4\\candidate-test_risk_command.py",
+    "sha256": "3fbbcc76e3c479ef96fff079e414ecffdae28a3f39050d56dd46d5ba9d804be8"
+  },
+  "checks": [
+    {
+      "exit": 0,
+      "log": {
+        "bytes": 19,
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\r12-diagnostic-proposal\\v4\\ruff.log",
+        "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+      },
+      "name": "ruff"
+    },
+    {
+      "exit": 0,
+      "log": {
+        "bytes": 0,
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\r12-diagnostic-proposal\\v4\\format.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "name": "format"
+    }
+  ],
+  "context_before": [
+    {
+      "bytes": 89422,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e0-guardrails\\tests\\unit\\ctl\\test_risk_command.py",
+      "sha256": "89f0f0b8838b91dce8825dbb4a641002d55616a8e61c93270caba7e56d34fc3b"
+    },
+    {
+      "bytes": 35588,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e0-guardrails\\pyproject.toml",
+      "sha256": "e772fa4754ed5fc8a38cd243a086a70f602152f1c84247d263e4d0f70509f00a"
+    },
+    {
+      "bytes": 96637,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e0-guardrails\\src\\trader_domain\\risk_inputs.py",
+      "sha256": "18fef05a79c89d6336079af7cdce2fd05cb6d8e85a34fe99d990175a3fa73462"
+    },
+    {
+      "bytes": 179235,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e0-guardrails\\src\\trader_domain\\risk_evaluate.py",
+      "sha256": "4824da6faadc3beaa6b566c9a16aa9770919f262ef80c88c37fd25f2c344f55d"
+    },
+    {
+      "bytes": 5613,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e0-guardrails\\src\\trader\\admin\\vault\\console.py",
+      "sha256": "f470089b1f247a5e25aa5ec32b96d5e06797b189cb5a282daa0e0f00e450b52d"
+    },
+    {
+      "bytes": 27945,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e0-guardrails\\tests\\unit\\ctl\\risk_support.py",
+      "sha256": "a74b7b6bb04517f6c5c67bb96c02ea5bad3a5fdcbcbdcbf34ce29f804ea957f5"
+    },
+    {
+      "bytes": 8721,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\requirements.lock",
+      "sha256": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9"
+    },
+    {
+      "bytes": 13986,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\requirements-dev.lock",
+      "sha256": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+    },
+    {
+      "bytes": 90827,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\r12-diagnostic-proposal\\v4\\candidate-test_risk_command.py",
+      "sha256": "3fbbcc76e3c479ef96fff079e414ecffdae28a3f39050d56dd46d5ba9d804be8"
+    }
+  ],
+  "fee_lookup_AST_sha256": "cd253577efd92277f26cd02c778e8e2f586924118a7c90ded93c9db51e7fc2a6",
+  "fee_lookup_pure_held_input_AST": "def fee_rates(self, key: InstrumentKey) -> FeeRates | None:\n        \"\"\"The fees of ``key``, or None.\"\"\"\n        return next((rates for rates in self.fees if rates.key == key), None)",
+  "imports_unchanged": true,
+  "native": 0,
+  "new_failure_IO_only_conditions": {
+    "test_r12_check_computes_a_preview_on_one_native_public_graph": "code != EXIT_OK",
+    "test_r12_check_native_calculation_reads_every_position_of_the_explicit_book": "account is None"
+  },
+  "no_clock_or_snapshot_or_reprojection_added": true,
+  "observer_profile_targets_and_restore_AST_unchanged": true,
+  "output_max_ASCII_bytes_including_newline": 32768,
+  "overflow": "fixed valid JSON size-limit marker; no repr/default conversion; no partial JSON truncation",
+  "preimage": {
+    "bytes": 89422,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\r12-diagnostic-proposal\\v4\\before-test_risk_command.py",
+    "sha256": "89f0f0b8838b91dce8825dbb4a641002d55616a8e61c93270caba7e56d34fc3b"
+  },
+  "product_imports": 0,
+  "source_apply": 0,
+  "status": "STATIC_AST_PRESERVATION_VERIFIED",
+  "whole_module_AST_inverse_exact": true
+}

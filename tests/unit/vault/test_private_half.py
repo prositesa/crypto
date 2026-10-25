@@ -26,6 +26,7 @@ from tests.unit.vault.test_vault_contract import LinuxVaultCase, linux_case
 from trader.admin.vault import fileformat as crypto
 from trader.admin.vault import filevault as owner
 from trader.admin.vault.errors import KeyExistsError, KeyNotFoundError
+from trader.admin.vault.fileformat import open_entry_record
 from trader.admin.vault.keypairs import KeyManager, KeyStatus, private_entry, record_entry
 from trader.admin.vault.secret import Secret
 from trader_domain.clock import ManualClock
@@ -212,8 +213,8 @@ def test_native_file_public_paths_never_decrypt_the_private_entry(
 ) -> None:
     case, keys = file_pair
     decrypted: list[str] = []
-    original = crypto.open_entry_record
-    assert owner.open_entry_record is original
+    original = open_entry_record
+    assert vars(owner)["open_entry_record"] is original
 
     def observed(subkeys: crypto.Subkeys, namespace: str, record: crypto.EntryRecord) -> Secret:
         decrypted.append(record.name)
@@ -222,7 +223,7 @@ def test_native_file_public_paths_never_decrypt_the_private_entry(
     monkeypatch.setattr(owner, "open_entry_record", observed)
     _file_operation(case, keys, operation)
     assert decrypted.count(private_entry(LABEL)) == 0
-    if operation in {"exists", "names"}:
+    if operation in {"exists", "names", "delete"}:
         assert decrypted == []
     else:
         assert record_entry(LABEL) in decrypted
@@ -234,8 +235,8 @@ def test_native_file_private_operations_decrypt_exactly_once_as_a_positive_contr
 ) -> None:
     _, keys = file_pair
     decrypted: list[str] = []
-    original = crypto.open_entry_record
-    assert owner.open_entry_record is original
+    original = open_entry_record
+    assert vars(owner)["open_entry_record"] is original
 
     def observed(subkeys: crypto.Subkeys, namespace: str, record: crypto.EntryRecord) -> Secret:
         decrypted.append(record.name)

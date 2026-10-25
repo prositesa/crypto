@@ -1,0 +1,106 @@
+--- v2/tests/unit/vault/test_static_rules.py
++++ v3/tests/unit/vault/test_static_rules.py
+@@ -400,9 +400,29 @@
+     return equations
+ 
+ 
+-def _scope_uses(scope: ast.AST, inherited: dict[str, set[str]]) -> list[tuple[ast.AST, set[str]]]:
++def _declared_origins(
++    nodes: list[ast.AST], inherited: dict[str, set[str]], module: dict[str, set[str]]
++) -> dict[str, set[str]]:
++    result: dict[str, set[str]] = {}
++    for node in nodes:
++        if isinstance(node, ast.Global):
++            source = module
++        elif isinstance(node, ast.Nonlocal):
++            source = inherited
++        else:
++            continue
++        for name in node.names:
++            result.setdefault(name, set()).update(source.get(name, set()))
++    return result
++
++
++def _scope_uses(
++    scope: ast.AST, inherited: dict[str, set[str]], module: dict[str, set[str]] | None = None
++) -> list[tuple[ast.AST, set[str]]]:
+     nodes = _scope_nodes(scope)
+     local = _local_bindings(scope, nodes)
++    for name, origins in _declared_origins(nodes, inherited, module or {}).items():
++        local.setdefault(name, set()).update(origins)
+     equations = _alias_equations(nodes)
+     # Union origins conservatively; reassignment cannot erase a native writer.
+     # Independent lexical locals/parameters shadow only inherited bindings.
+@@ -416,6 +436,7 @@
+         if not changed:
+             break
+     bindings = {**inherited, **local}
++    module_bindings = bindings if isinstance(scope, ast.Module) else module
+     result: list[tuple[ast.AST, set[str]]] = [
+         (node, _qualified(node, bindings))
+         for node in nodes
+@@ -441,7 +462,7 @@
+                 and isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda))
+                 else bindings
+             )
+-            result.extend(_scope_uses(node, parent))
++            result.extend(_scope_uses(node, parent, module_bindings))
+     return result
+ 
+ 
+@@ -658,3 +679,55 @@
+     )
+     assert documented_vault_owner("vaultkey.py", authority)
+     assert not documented_vault_owner("unrelated.py", authority)
++
++
++@pytest.mark.parametrize(
++    "source",
++    [
++        (
++            "import os as local\ndef leak(fd, value):\n    global local\n"
++            "    local.write(fd, value)\n    local = value"
++        ),
++        (
++            "def outer():\n    import os as local\n    def leak(fd, value):\n"
++            "        nonlocal local\n        local.write(fd, value)\n"
++            "        local = value\n    return leak"
++        ),
++    ],
++)
++def test_declared_global_and_nonlocal_native_writers_keep_their_inherited_origin(
++    source: str,
++) -> None:
++    assert linux_file_writes(source) == ["os.write"]
++
++
++@pytest.mark.parametrize(
++    "source",
++    [
++        (
++            "import os as local\ndef leak(value):\n    global local\n"
++            "    local.getenv('VAULT_KEY')\n    local = value"
++        ),
++        (
++            "def outer():\n    import os as local\n    def leak(value):\n"
++            "        nonlocal local\n        local.getenv('VAULT_KEY')\n"
++            "        local = value\n    return leak"
++        ),
++    ],
++)
++def test_declared_global_and_nonlocal_environment_reads_keep_their_origin(source: str) -> None:
++    assert linux_forbidden_uses(source) == {"os.getenv"}
++    assert linux_file_writes(source) == []
++
++
++def test_explicit_global_uses_module_origin_instead_of_an_enclosing_parameter() -> None:
++    source = (
++        "import os as local\n"
++        "def outer(local):\n"
++        "    def leak(value):\n"
++        "        global local\n"
++        "        local.getenv('VAULT_KEY')\n"
++        "        local = value\n"
++        "    return leak"
++    )
++    assert linux_forbidden_uses(source) == {"os.getenv"}

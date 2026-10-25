@@ -1,0 +1,80 @@
+{
+  "schema": "e1-proposed8-native-plan-v1",
+  "status": "PROPOSAL_ONLY_NO_NATIVE_RELEASE",
+  "source_head": "15f213507a269dfec345ecf5369aff614fbee84f",
+  "producer_pins": {
+    "src/trader_domain/exec_ids.py": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945",
+    "src/trader_domain/outcomes.py": "a718b650aead56222fa16acbd3b8de0b9c8d62c8f1e519bde9ed0486ae104333",
+    "src/trader_domain/venue_models.py": "0560bf01cd57c99f766b65e52aa39372944b9464390dcbdb6d27a917742e4612"
+  },
+  "oracle_file_pins": {
+    "tests/unit/execution/test_write_outcome.py": {
+      "sha256": "38fc5e6d3847826d097789ffd84625b7e5689240445af3be485d94801129e171",
+      "bytes": 20411
+    },
+    "tests/unit/exchange_core/test_outcomes.py": {
+      "sha256": "988638bc84286810e0acc58c3fe535f5e726dff08ef6896df5790f21696a02b4",
+      "bytes": 16813
+    },
+    "tests/unit/execution/test_ids.py": {
+      "sha256": "0cc2c144033f5c269a6e96aee073ea350a040a4a53f287ef4301d3c7dcdae5a3",
+      "bytes": 11715
+    },
+    "tests/unit/execution/test_oms_properties.py": {
+      "sha256": "1d211602257c1ad7df7e6871875332226ce9ae2d2b45abfe24bceee9d75773bd",
+      "bytes": 6451
+    },
+    "tests/unit/execution/test_venue_models.py": {
+      "sha256": "2104dce0382eb7fffec16f72cabda263b836811da7f1eec9a1dffc512600a656",
+      "bytes": 25023
+    }
+  },
+  "row_order": [
+    "M5-13",
+    "M5-88",
+    "M5-89",
+    "E1-KNOWN-RANDOM-CID",
+    "E1-CF-01-BOOK-HASH-DOMAIN",
+    "E1-CF-02-SCOPE-ACCOUNT-SEGMENT",
+    "E1-CF-03-STRICT-DECIMAL-QUANTITY",
+    "E1-CF-04-UNTRUSTED-SNAPSHOT"
+  ],
+  "selectors": [
+    "tests/unit/execution/test_write_outcome.py::test_transport_fault_is_not_a_read_retry",
+    "tests/unit/exchange_core/test_outcomes.py::test_the_seven_classes_of_the_table_in_order",
+    "tests/unit/execution/test_write_outcome.py::test_write_mapping_is_immutable_and_never_calls_read_classifier",
+    "tests/unit/execution/test_ids.py::test_literal_golden_vectors_match_the_independent_codec_and_wire_form",
+    "tests/unit/execution/test_oms_properties.py::test_cross_book_client_ids_have_distinct_full_ids_and_digest_suffixes",
+    "tests/unit/execution/test_venue_models.py::test_scope_never_coerces_or_mixes_an_account_with_another_segment",
+    "tests/unit/execution/test_venue_models.py::test_order_money_never_coerces_a_number_or_accepts_nonfinite_quantity",
+    "tests/unit/execution/test_venue_models.py::test_only_an_accepted_result_can_carry_native_facts"
+  ],
+  "driver": "Existing qualified strict single-target h4-execution/harness-v2-scratch-only/{host.py,common.py,inner.py,fresh_pytest.py}; preserve strict actual assertion/explicit pytest.fail.Exception classification. Existing h4 enum is legacy transport only; task E1, no Phase4 reapplication/new H4 credit.",
+  "preconditions": [
+    "ROOT+independent adoption of exact proposal",
+    "Actual accepted E0 dependency",
+    "ROOT immutable archive/runtime/image/gate/locks/profile/full-inventory pins"
+  ],
+  "per_row": [
+    "Fresh same-settings baseline collects intended actual IDs and passes with zero errors/skips.",
+    "Apply one exact scoped replacement; pin whole candidate and actual imported producer origin/hash.",
+    "Run same named function; review genuine designated call AssertionError/DID NOT RAISE.",
+    "Restore exact bytes/full private inventory and fresh original recheck; retain raw logs/XML/requests/collection/profile/PIDs/import proofs."
+  ],
+  "scope": "Eight new E1 fault trials only; no prior whole cohort replay and no whole official gate per fault.",
+  "profile_policy": "Use unchanged official/qualified driver settings, same profile across phases and unchanged strategies/examples. No custom settings; old100-valid property is not relabeled fresh10k.",
+  "retained": [
+    "100-valid property1d211602",
+    "OP4x2 actual10k",
+    "IDs94",
+    "writes426",
+    "models148",
+    "UserEvent133",
+    "scope56",
+    "scanner1",
+    "VenueEvents2"
+  ],
+  "native_executions": 0,
+  "kill_credit": 0,
+  "phase_acceptance": false
+}

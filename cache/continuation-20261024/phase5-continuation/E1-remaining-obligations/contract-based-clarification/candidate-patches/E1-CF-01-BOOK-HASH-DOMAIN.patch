@@ -1,0 +1,11 @@
+--- a/src/trader_domain/exec_ids.py
++++ b/src/trader_domain/exec_ids.py
+@@ -157,7 +157,7 @@
+             "attempt": key.attempt,
+             "slice": key.slice,
+             "venue": venue.value,
+-            "book": book.value,
++            "book": BookLetter.LIVE.value,
+         }
+     )
+     suffix = crockford_base32(bytes.fromhex(digest))[:CONTENT_ID_CHARS]

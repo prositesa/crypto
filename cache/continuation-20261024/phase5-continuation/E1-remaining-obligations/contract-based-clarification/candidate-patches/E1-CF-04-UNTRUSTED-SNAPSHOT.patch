@@ -1,0 +1,11 @@
+--- a/src/trader_domain/venue_models.py
++++ b/src/trader_domain/venue_models.py
+@@ -708,7 +708,7 @@
+ 
+     def __post_init__(self) -> None:
+         outcome = _copy_outcome(self.outcome)
+-        if not outcome.data_trustworthy and self.snapshot is not None:
++        if False and not outcome.data_trustworthy and self.snapshot is not None:
+             raise ValueError("only an ACCEPTED outcome may carry a snapshot")
+         if self.native_code is not None and type(self.native_code) not in {int, str}:
+             raise TypeError("native_code must be a plain int, str or None")

@@ -1,0 +1,11 @@
+--- a/src/trader_domain/outcomes.py
++++ b/src/trader_domain/outcomes.py
+@@ -760,7 +760,7 @@
+         return _write_unknown(segment, status)
+     if message is not None and not isinstance(message, str):
+         return _write_unknown(segment, status)
+-    return _write_response(segment, status, code, message)
++    return classify_read_outcome(http_status=status, exchange_code=code, message=message)
+ 
+ 
+ def _write_context_valid(segment: object, local_refused: object) -> bool:

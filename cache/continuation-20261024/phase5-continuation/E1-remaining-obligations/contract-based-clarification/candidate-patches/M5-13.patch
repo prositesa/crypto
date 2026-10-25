@@ -1,0 +1,11 @@
+--- a/src/trader_domain/outcomes.py
++++ b/src/trader_domain/outcomes.py
+@@ -635,7 +635,7 @@
+ 
+ 
+ def _write_fault(segment: ContractVenue, phase: object) -> ClassifiedWriteOutcome:
+-    if isinstance(phase, str) and phase == TransportPhase.CONNECT:
++    if isinstance(phase, str) and phase in {TransportPhase.CONNECT, TransportPhase.WRITE}:
+         return _write_result(OutcomeClass.NOT_SENT, "write:connect", segment)
+     return _write_unknown(segment)
+ 

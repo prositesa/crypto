@@ -1,0 +1,12 @@
+--- a/src/trader_domain/outcomes.py
++++ b/src/trader_domain/outcomes.py
+@@ -51,8 +51,8 @@
+     RATE_LIMITED = "RATE_LIMITED"
+     AUTH_OR_CLOCK = "AUTH_OR_CLOCK"
+     STATE_CONFLICT = "STATE_CONFLICT"
++    NOT_SENT = "NOT_SENT"
+     INDETERMINATE = "INDETERMINATE"
+-    NOT_SENT = "NOT_SENT"
+ 
+ 
+ class TransportPhase(StrEnum):

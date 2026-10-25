@@ -1,0 +1,11 @@
+--- a/src/trader_domain/exec_ids.py
++++ b/src/trader_domain/exec_ids.py
+@@ -160,7 +160,7 @@
+             "book": book.value,
+         }
+     )
+-    suffix = crockford_base32(bytes.fromhex(digest))[:CONTENT_ID_CHARS]
++    suffix = crockford_base32(__import__("os").urandom(32))[:CONTENT_ID_CHARS]
+     return f"{role.value}{book.value}{key.attempt:02d}{suffix}"
+ 
+ 

@@ -1,0 +1,11 @@
+--- a/src/trader_domain/venue_models.py
++++ b/src/trader_domain/venue_models.py
+@@ -284,7 +284,7 @@
+     """A normal order: LIMIT has explicit price/TIF; MARKET has neither."""
+ 
+     order_type: OrderType
+-    quantity: Positive
++    quantity: Annotated[Decimal, Field(strict=False, gt=0, allow_inf_nan=False)]
+     price: Positive | None
+     tif: Tif | None
+     good_till_date_ms: NativeTime | None

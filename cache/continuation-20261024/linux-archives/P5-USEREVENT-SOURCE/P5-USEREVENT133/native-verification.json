@@ -1,0 +1,93 @@
+{
+  "status": "BOUNDED_USER_EVENT_FIRST_NATIVE_COMPONENT_GREEN",
+  "head": "971245a15804e0d414addecc3d1bdf4bf161debc",
+  "session": 55529,
+  "helper": "C:/Users/NSDAA/CRYPTO/.cache/continuation-20261024/run_pinned_linux.py",
+  "helper_unmodified": true,
+  "archive": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-USEREVENT-SOURCE\\source.zip",
+    "sha256": "d8fe92fc2ebe07a8dc988020f4e9a3e8f220b2a228ac54a36834151e1e134c4c",
+    "bytes": 7959757
+  },
+  "manifest": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-USEREVENT-SOURCE\\manifest.json",
+    "sha256": "7ea6da7ce98e651b6570a2379848f1f9249999bf1b2f606ff745dd2e4d5008b0",
+    "bytes": 150373
+  },
+  "source_file_count": 1294,
+  "source_all_pins_unchanged_before_after": true,
+  "selector": [
+    "tests/unit/execution/test_user_events.py"
+  ],
+  "selection": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-USEREVENT-SOURCE\\P5-USEREVENT133\\selection.json",
+    "sha256": "a91877fe7e68554c09b89724a0cee6a995557f0340c4a974230865be8dd97325",
+    "bytes": 396
+  },
+  "result": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-USEREVENT-SOURCE\\P5-USEREVENT133\\result.json",
+    "sha256": "c0962b9f2a69224e05982ff57dd3713db59613e08f0616ee419c378902d00a5c",
+    "bytes": 186
+  },
+  "raw": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-USEREVENT-SOURCE\\P5-USEREVENT133\\run.log",
+    "sha256": "b8bbad93e7e240c3886cef527f0a48f8f7fe4cf9804f8a934e1fb80b8d726350",
+    "bytes": 1140
+  },
+  "actual_native": {
+    "started_utc": "2026-10-25T08:23:07.343548+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 80380,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 11.0,
+        "tail": "{\"files\": 1294, \"directories\": 136, \"skipped\": 0}",
+        "files": 1294,
+        "directories": 136,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.6,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 2.3,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 133
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "actual_cases": {
+    "passed": 133,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "deselected": 0
+  },
+  "source_pins": {
+    "src/trader_domain/user_events.py": "c46eb8157b2a8704a78098c7dca3af20e1d839ef38104fdd08e3d9c452ee53d3",
+    "tests/unit/execution/test_user_events.py": "a574dfb622efb1c80cb13c4bb8a85257a7606be5335ca74c180773107e88d6b8"
+  },
+  "prior_source_review": "E1-user-events-implementation/kr4-source-review.json58054ea2 retained, no repeated peer/statics",
+  "scope_qualification": "Pure eight-variant event vocabulary component only. Existing STREAM raw4 occurrences/3 unique details remain ungranted; exact metadata/context guard and VenueEvents port are still unapplied. No E3 normalization/reconciliation/runtime/fullE1 acceptance or merge.",
+  "execution_accounting": {
+    "new_native_runs": 1,
+    "older_cohort_replays": 0,
+    "property_runs": 0,
+    "accounts_logins_paid_calls": 0,
+    "tracked_source_Git_docs_memory_edits": 0
+  },
+  "exact_NEXT": "ROOT records terminal component in PR15 current Now/row/summary same commit and sync. Resolve owned exact STREAM metadata/context guard + VenueEvents proposal under claims for full E1, without repeating this unchanged133."
+}

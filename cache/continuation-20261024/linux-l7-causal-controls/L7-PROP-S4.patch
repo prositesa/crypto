@@ -1,0 +1,11 @@
+--- base/scripts/linux_gate.py
++++ hypothetical/scripts/linux_gate.py
+@@ -588,7 +588,7 @@
+     """Strict RED findings and the stable notes field; no exceptions are loaded or matched."""
+     return [
+         *_step_findings(observed),
+-        *_report_findings(observed),
++        *(),
+         *_mypy_findings(observed),
+         *_pytest_findings(observed),
+         *_skip_findings(observed),

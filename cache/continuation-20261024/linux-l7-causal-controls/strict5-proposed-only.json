@@ -1,0 +1,412 @@
+{
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L7-ALIAS-FINITE-SOURCE",
+  "archive_sha256": "d732073e1b9938335aa2a91cf48e82a697549989d46e375374b615ba2a03f49d",
+  "author_proposed_families": 5,
+  "controls": [
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "        *(),\n",
+        "old": "        *_pytest_findings(observed),\n",
+        "scope": "compare"
+      },
+      "authority": {
+        "file": "l7-strict-gate-candidate/proof/native-selection-proposed.json",
+        "original_fault_family": "Ignore an actual pytest/collect failure",
+        "original_status": "PROPOSED_ONLY_NOT_EXECUTED",
+        "scope_of_this_proposal": "Concrete single-site current-source realization proposed now; not a recovered old exact patch or prior kill."
+      },
+      "base_sha256": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e",
+      "baseline": "Existing named-source oracles and historical native scope proof retained; exact current causal baseline/restore contract selected by ROOT, not invented as freshly executed.",
+      "candidate_mutant_sha256": "19e5469240fbc8ee3dbcb1ed8c95bff69f79ab13981c483d9bd5b5e62c3c3ea6",
+      "current_scoped_anchor_count": 1,
+      "execution": {
+        "actual_kill": false,
+        "attempted": false,
+        "credit": 0
+      },
+      "expected_causal_failure": "The original3kind parameter cases must observe [] instead of their exact new-pytest finding strings; any actual AssertionError at that existing assertion qualifies, never an imported backend/setup failure.",
+      "hypothetical_complete_target": {
+        "bytes": 65499,
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-l7-causal-controls\\hypothetical-targets\\L7-PROP-S1.py",
+        "sha256": "19e5469240fbc8ee3dbcb1ed8c95bff69f79ab13981c483d9bd5b5e62c3c3ea6"
+      },
+      "id": "L7-PROP-S1",
+      "named_oracle_bindings": [
+        {
+          "AST_sha256": "63a64fa9b8b033ed4f24eb72cdeb278e30c41060951c59c66bdc8665e133d48c",
+          "assertions": [
+            {
+              "AST_sha256": "f1dbfd5c15c753d3c05522d0e8a12b56b95422b4dba63a1a0fd0bea0621070e7",
+              "line": 887,
+              "source": "assert compare(observed)[0] == [f\"new pytest {kind} in leg B: tests/t.py::broken\"]"
+            }
+          ],
+          "end_line": 887,
+          "function": "test_every_pytest_failure_kind_is_red_even_with_exit_zero",
+          "line": 884,
+          "selector": "tests/unit/scaffold/test_linux_gate.py::test_every_pytest_failure_kind_is_red_even_with_exit_zero",
+          "source": {
+            "bytes": 41608,
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L7-ALIAS-FINITE-SOURCE\\source\\tests\\unit\\scaffold\\test_linux_gate.py",
+            "sha256": "16e913c3ddae8e7761187611896d93163065755fe695da40a1c0c61ad7830142"
+          }
+        }
+      ],
+      "obligation": "AUTHOR_PROPOSED_STRICT_HARDENING_NOT_NEW_MANDATORY_COUNT",
+      "path": "scripts/linux_gate.py",
+      "primary_nodes": [
+        "tests/unit/scaffold/test_linux_gate.py::test_every_pytest_failure_kind_is_red_even_with_exit_zero"
+      ],
+      "qualification": "Actual call-phase designated assertion only; compile/import/collection/setup errors are INFRA with0killcredit. Hypothetical candidate syntax compiled in memory only; no project imports, mutation application, tests or native execution.",
+      "status": "STATIC_PROPOSAL_NO_EXECUTION_ROOT_RELEASE_REQUIRED"
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "        *(),\n",
+        "old": "        *_mypy_findings(observed),\n",
+        "scope": "compare"
+      },
+      "authority": {
+        "file": "l7-strict-gate-candidate/proof/native-selection-proposed.json",
+        "original_fault_family": "Allow a mypy error or exit1 without diagnostics",
+        "original_status": "PROPOSED_ONLY_NOT_EXECUTED",
+        "scope_of_this_proposal": "Concrete single-site current-source realization proposed now; not a recovered old exact patch or prior kill."
+      },
+      "base_sha256": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e",
+      "baseline": "Existing named-source oracles and historical native scope proof retained; exact current causal baseline/restore contract selected by ROOT, not invented as freshly executed.",
+      "candidate_mutant_sha256": "d3ea87851553545d7c3a98569632a78a5ca4ad59e22385a851045057d23826b0",
+      "current_scoped_anchor_count": 1,
+      "execution": {
+        "actual_kill": false,
+        "attempted": false,
+        "credit": 0
+      },
+      "expected_causal_failure": "Original literal3mypy-error findings and the diagnosticless mypy-exit1 predicate both lose their finding. Existing assertions reject empty findings; other tool/pytest exit checks stay unchanged.",
+      "hypothetical_complete_target": {
+        "bytes": 65501,
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-l7-causal-controls\\hypothetical-targets\\L7-PROP-S2.py",
+        "sha256": "d3ea87851553545d7c3a98569632a78a5ca4ad59e22385a851045057d23826b0"
+      },
+      "id": "L7-PROP-S2",
+      "named_oracle_bindings": [
+        {
+          "AST_sha256": "1f77a95aee2273691b702fdfe810a762a4b164abe06f8708369f4a8510ebf1c9",
+          "assertions": [
+            {
+              "AST_sha256": "2b8329e2754f5c0990147ec5d6cf59372ae735bc9588e5b2c4f34617d249621f",
+              "line": 425,
+              "source": "assert findings == [\n        \"new mypy error src/v.py:1 [unreachable] Statement is unreachable\",\n        \"new mypy error src/v.py:7 [unreachable] Statement is unreachable\",\n        \"new mypy error src/w.py:3 [unreachable] Statement is unreachable\",\n    ]"
+            },
+            {
+              "AST_sha256": "7e6c7457f5394104e67ab9b4434aac2bd8e6b95e2c66c4b032f8ca5a2a315fe5",
+              "line": 430,
+              "source": "assert notes == []"
+            }
+          ],
+          "end_line": 430,
+          "function": "test_every_mypy_error_is_red_without_prefix_or_count_exceptions",
+          "line": 417,
+          "selector": "tests/unit/scaffold/test_linux_gate.py::test_every_mypy_error_is_red_without_prefix_or_count_exceptions",
+          "source": {
+            "bytes": 41608,
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L7-ALIAS-FINITE-SOURCE\\source\\tests\\unit\\scaffold\\test_linux_gate.py",
+            "sha256": "16e913c3ddae8e7761187611896d93163065755fe695da40a1c0c61ad7830142"
+          }
+        },
+        {
+          "AST_sha256": "3809cdbd29269b9a2d6abda813d6931fba9663b509aa30e5901c9fc6a9076025",
+          "assertions": [
+            {
+              "AST_sha256": "7c25ba5d8bc37bc09d8569d94bfc31ee9e40c794c1350cbb30758e4986c84ea7",
+              "line": 897,
+              "source": "assert any(f\"step {step} failed with exit 1 without\" in finding for finding in findings)"
+            }
+          ],
+          "end_line": 897,
+          "function": "test_a_nonzero_diagnostic_exit_cannot_pass_without_diagnostics",
+          "line": 891,
+          "selector": "tests/unit/scaffold/test_linux_gate.py::test_a_nonzero_diagnostic_exit_cannot_pass_without_diagnostics[mypy]",
+          "source": {
+            "bytes": 41608,
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L7-ALIAS-FINITE-SOURCE\\source\\tests\\unit\\scaffold\\test_linux_gate.py",
+            "sha256": "16e913c3ddae8e7761187611896d93163065755fe695da40a1c0c61ad7830142"
+          }
+        }
+      ],
+      "obligation": "AUTHOR_PROPOSED_STRICT_HARDENING_NOT_NEW_MANDATORY_COUNT",
+      "path": "scripts/linux_gate.py",
+      "primary_nodes": [
+        "tests/unit/scaffold/test_linux_gate.py::test_every_mypy_error_is_red_without_prefix_or_count_exceptions",
+        "tests/unit/scaffold/test_linux_gate.py::test_a_nonzero_diagnostic_exit_cannot_pass_without_diagnostics[mypy]"
+      ],
+      "qualification": "Actual call-phase designated assertion only; compile/import/collection/setup errors are INFRA with0killcredit. Hypothetical candidate syntax compiled in memory only; no project imports, mutation application, tests or native execution.",
+      "status": "STATIC_PROPOSAL_NO_EXECUTION_ROOT_RELEASE_REQUIRED"
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "        *(),\n",
+        "old": "        *_skip_findings(observed),\n",
+        "scope": "compare"
+      },
+      "authority": {
+        "file": "l7-strict-gate-candidate/proof/native-selection-proposed.json",
+        "original_fault_family": "Permit a new skip or skip-without-reason",
+        "original_status": "PROPOSED_ONLY_NOT_EXECUTED",
+        "scope_of_this_proposal": "Concrete single-site current-source realization proposed now; not a recovered old exact patch or prior kill."
+      },
+      "base_sha256": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e",
+      "baseline": "Existing named-source oracles and historical native scope proof retained; exact current causal baseline/restore contract selected by ROOT, not invented as freshly executed.",
+      "candidate_mutant_sha256": "0beee1666460721589476d9fbbe338baabdf51d0e1c151591859b65d05f9cbf8",
+      "current_scoped_anchor_count": 1,
+      "execution": {
+        "actual_kill": false,
+        "attempted": false,
+        "credit": 0
+      },
+      "expected_causal_failure": "Both named unapproved-reason parameter cases and existing missing-reason/xfail assertions must fail when skip findings are omitted. No source skip is introduced or accepted.",
+      "hypothetical_complete_target": {
+        "bytes": 65501,
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-l7-causal-controls\\hypothetical-targets\\L7-PROP-S3.py",
+        "sha256": "0beee1666460721589476d9fbbe338baabdf51d0e1c151591859b65d05f9cbf8"
+      },
+      "id": "L7-PROP-S3",
+      "named_oracle_bindings": [
+        {
+          "AST_sha256": "f9909c57fdae9b670231dfdf86a4c4b879562b4afb734bbf915cbc462bffdfaf",
+          "assertions": [
+            {
+              "AST_sha256": "efd82c6e8879b07ae4c010609112f6f7922a0911fa6f5a80f2ac757ce4046029",
+              "line": 913,
+              "source": "assert compare(observed)[0] == [\n        f\"skip {reason!r} in leg A: 1 unapproved skips\",\n        f\"skip {reason!r} in leg B: 2 unapproved skips\",\n    ]"
+            }
+          ],
+          "end_line": 916,
+          "function": "test_any_unapproved_skip_is_red_in_each_leg",
+          "line": 910,
+          "selector": "tests/unit/scaffold/test_linux_gate.py::test_any_unapproved_skip_is_red_in_each_leg",
+          "source": {
+            "bytes": 41608,
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L7-ALIAS-FINITE-SOURCE\\source\\tests\\unit\\scaffold\\test_linux_gate.py",
+            "sha256": "16e913c3ddae8e7761187611896d93163065755fe695da40a1c0c61ad7830142"
+          }
+        },
+        {
+          "AST_sha256": "6f9b07a97034958ade4663038e934b4b5ff9f50ac857cf0ca4c162b7c13bb34f",
+          "assertions": [
+            {
+              "AST_sha256": "32cd85a31f1510d65b3055ad8fc2ea28500b0d72353ed5289a8d39960404d6d8",
+              "line": 922,
+              "source": "assert compare(observed)[0] == [\"pytest-A: 1 skipped outcomes have no reason\"]"
+            },
+            {
+              "AST_sha256": "6c45497ec01a6c0308cfcfb670af3bd54f0f6407d13543d9b70cca5bb58a223b",
+              "line": 924,
+              "source": "assert compare(observed)[0] == [\"pytest-A: expected-failure skips have no approved reason\"]"
+            }
+          ],
+          "end_line": 924,
+          "function": "test_an_outcome_skip_without_a_reason_or_expected_failure_cannot_be_silent",
+          "line": 919,
+          "selector": "tests/unit/scaffold/test_linux_gate.py::test_an_outcome_skip_without_a_reason_or_expected_failure_cannot_be_silent",
+          "source": {
+            "bytes": 41608,
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L7-ALIAS-FINITE-SOURCE\\source\\tests\\unit\\scaffold\\test_linux_gate.py",
+            "sha256": "16e913c3ddae8e7761187611896d93163065755fe695da40a1c0c61ad7830142"
+          }
+        }
+      ],
+      "obligation": "AUTHOR_PROPOSED_STRICT_HARDENING_NOT_NEW_MANDATORY_COUNT",
+      "path": "scripts/linux_gate.py",
+      "primary_nodes": [
+        "tests/unit/scaffold/test_linux_gate.py::test_any_unapproved_skip_is_red_in_each_leg",
+        "tests/unit/scaffold/test_linux_gate.py::test_an_outcome_skip_without_a_reason_or_expected_failure_cannot_be_silent"
+      ],
+      "qualification": "Actual call-phase designated assertion only; compile/import/collection/setup errors are INFRA with0killcredit. Hypothetical candidate syntax compiled in memory only; no project imports, mutation application, tests or native execution.",
+      "status": "STATIC_PROPOSAL_NO_EXECUTION_ROOT_RELEASE_REQUIRED"
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "        *(),\n",
+        "old": "        *_report_findings(observed),\n",
+        "scope": "compare"
+      },
+      "authority": {
+        "file": "l7-strict-gate-candidate/proof/native-selection-proposed.json",
+        "original_fault_family": "Remove report/status/floor checks",
+        "original_status": "PROPOSED_ONLY_NOT_EXECUTED",
+        "scope_of_this_proposal": "Concrete single-site current-source realization proposed now; not a recovered old exact patch or prior kill."
+      },
+      "base_sha256": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e",
+      "baseline": "Existing named-source oracles and historical native scope proof retained; exact current causal baseline/restore contract selected by ROOT, not invented as freshly executed.",
+      "candidate_mutant_sha256": "255a434593148b7a6ff3460283113d188a279296554c0d20b0ae3749bebb7d67",
+      "current_scoped_anchor_count": 1,
+      "execution": {
+        "actual_kill": false,
+        "attempted": false,
+        "credit": 0
+      },
+      "expected_causal_failure": "Existing invalid/empty reports, exit-status mismatch and below-floor oracles lose their report findings. Floor15800 and all resource settings remain unchanged in this proposed fault; this is a judge omission, not an adjusted limit.",
+      "hypothetical_complete_target": {
+        "bytes": 65499,
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-l7-causal-controls\\hypothetical-targets\\L7-PROP-S4.py",
+        "sha256": "255a434593148b7a6ff3460283113d188a279296554c0d20b0ae3749bebb7d67"
+      },
+      "id": "L7-PROP-S4",
+      "named_oracle_bindings": [
+        {
+          "AST_sha256": "fdb441b070575c1e7b2652f1c1c132b2546417b48beea7d1fa595af92c9dc4c9",
+          "assertions": [
+            {
+              "AST_sha256": "42d52e7a7f536adc3f6f2d0dbaa2145678473d5fbd83ffb09724dd56f095a711",
+              "line": 933,
+              "source": "assert compare(observe(results))[0]"
+            }
+          ],
+          "end_line": 933,
+          "function": "test_invalid_or_empty_full_gate_reports_are_red",
+          "line": 930,
+          "selector": "tests/unit/scaffold/test_linux_gate.py::test_invalid_or_empty_full_gate_reports_are_red",
+          "source": {
+            "bytes": 41608,
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L7-ALIAS-FINITE-SOURCE\\source\\tests\\unit\\scaffold\\test_linux_gate.py",
+            "sha256": "16e913c3ddae8e7761187611896d93163065755fe695da40a1c0c61ad7830142"
+          }
+        },
+        {
+          "AST_sha256": "77523e4b6708dc805a3f71fdd6fddb469713a612d437e783358d6840a7eab38b",
+          "assertions": [
+            {
+              "AST_sha256": "ef3030e6867d519d65e4dd3abb31d479772e45cb1cc133d6228c94f61c43c050",
+              "line": 482,
+              "source": "assert compare(observed)[0] == [\n        \"step pytest-B: the pytest report says exit status 1, the process ended with 0\"\n    ]"
+            }
+          ],
+          "end_line": 484,
+          "function": "test_a_report_whose_exit_status_is_not_the_process_s_is_red",
+          "line": 478,
+          "selector": "tests/unit/scaffold/test_linux_gate.py::test_a_report_whose_exit_status_is_not_the_process_s_is_red",
+          "source": {
+            "bytes": 41608,
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L7-ALIAS-FINITE-SOURCE\\source\\tests\\unit\\scaffold\\test_linux_gate.py",
+            "sha256": "16e913c3ddae8e7761187611896d93163065755fe695da40a1c0c61ad7830142"
+          }
+        },
+        {
+          "AST_sha256": "6d9ae552f383fabf7c3ff8fdfc04269856ffd40a38105a5ad9ff8739746b4cf1",
+          "assertions": [
+            {
+              "AST_sha256": "98dbb687b0058902dabb1b3721151be1743b838e912a7e61922bbb2edede6b18",
+              "line": 490,
+              "source": "assert compare(observed)[0] == [\n        (\n            f\"step pytest-A passed {PASSED_FLOOR - 1} tests, fewer than {PASSED_FLOOR}: the suite \"\n            \"did not run through\"\n        )\n    ]"
+            },
+            {
+              "AST_sha256": "aa385653f532301f13a36cf55768ddb009c307081a89a620d31283cd11d0af9b",
+              "line": 497,
+              "source": "assert compare(observed)[0] == [\n        f\"step pytest-A passed 0 tests, fewer than {PASSED_FLOOR}: the suite did not run through\"\n    ]"
+            }
+          ],
+          "end_line": 499,
+          "function": "test_a_leg_that_passed_fewer_tests_than_the_floor_is_red",
+          "line": 487,
+          "selector": "tests/unit/scaffold/test_linux_gate.py::test_a_leg_that_passed_fewer_tests_than_the_floor_is_red",
+          "source": {
+            "bytes": 41608,
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L7-ALIAS-FINITE-SOURCE\\source\\tests\\unit\\scaffold\\test_linux_gate.py",
+            "sha256": "16e913c3ddae8e7761187611896d93163065755fe695da40a1c0c61ad7830142"
+          }
+        }
+      ],
+      "obligation": "AUTHOR_PROPOSED_STRICT_HARDENING_NOT_NEW_MANDATORY_COUNT",
+      "path": "scripts/linux_gate.py",
+      "primary_nodes": [
+        "tests/unit/scaffold/test_linux_gate.py::test_invalid_or_empty_full_gate_reports_are_red",
+        "tests/unit/scaffold/test_linux_gate.py::test_a_report_whose_exit_status_is_not_the_process_s_is_red",
+        "tests/unit/scaffold/test_linux_gate.py::test_a_leg_that_passed_fewer_tests_than_the_floor_is_red"
+      ],
+      "qualification": "Actual call-phase designated assertion only; compile/import/collection/setup errors are INFRA with0killcredit. Hypothetical candidate syntax compiled in memory only; no project imports, mutation application, tests or native execution.",
+      "status": "STATIC_PROPOSAL_NO_EXECUTION_ROOT_RELEASE_REQUIRED"
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "    if (ROOT / \"scripts\" / \"linux_ledger.json\").is_file():\n        return [], []\n    return [\n",
+        "old": "    return [\n",
+        "scope": "compare"
+      },
+      "authority": {
+        "file": "l7-strict-gate-candidate/proof/native-selection-proposed.json",
+        "original_fault_family": "Re-enable arbitrary exception JSON as a waiver",
+        "original_status": "PROPOSED_ONLY_NOT_EXECUTED",
+        "scope_of_this_proposal": "Concrete current-source existential-ledger waiver proposed now; no prior exact mutation supplied."
+      },
+      "base_sha256": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e",
+      "baseline": "Existing named-source oracles and historical native scope proof retained; exact current causal baseline/restore contract selected by ROOT, not invented as freshly executed.",
+      "candidate_mutant_sha256": "ef62e5b363b37c94407088c23a5ec98edfd4b8f74889ce9d2f37b9f2d5e7c9b8",
+      "current_scoped_anchor_count": 1,
+      "execution": {
+        "actual_kill": false,
+        "attempted": false,
+        "credit": 0
+      },
+      "expected_causal_failure": "The existing test already writes an arbitrary linux_ledger.json and fakes consistent container reports with a real pytest failure; native gate.main must stay EXIT_RED. Fault returns no findings solely for file existence, so existing expected EXIT_RED must fail. No old ledger bytes, CLI option, acceptance file or second source payload is added; no whole gate is run.",
+      "hypothetical_complete_target": {
+        "bytes": 65604,
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-l7-causal-controls\\hypothetical-targets\\L7-PROP-S5.py",
+        "sha256": "ef62e5b363b37c94407088c23a5ec98edfd4b8f74889ce9d2f37b9f2d5e7c9b8"
+      },
+      "id": "L7-PROP-S5",
+      "named_oracle_bindings": [
+        {
+          "AST_sha256": "3747c9e7d32a34b41875710ac436a399024efa409d3d3bb74c659199ecd51163",
+          "assertions": [
+            {
+              "AST_sha256": "eb77bc709b4dfe1b2be30e483f100953a111cd1cacd1b84bd959606c674876a1",
+              "line": 964,
+              "source": "assert gate.main([\"gate\", \"--label\", \"L7\"]) == EXIT_RED"
+            },
+            {
+              "AST_sha256": "c20db84509644414dc4b0eed4fddd8ba0b73f92df47a62971808e4e843d7d256",
+              "line": 965,
+              "source": "assert json.loads(exception_file.read_text(encoding=\"utf-8\"))[\"pytest\"][0][\"owner\"] == \"L99\""
+            }
+          ],
+          "end_line": 965,
+          "function": "test_a_legacy_exception_file_cannot_authorise_an_actual_failure",
+          "line": 936,
+          "selector": "tests/unit/scaffold/test_linux_gate.py::test_a_legacy_exception_file_cannot_authorise_an_actual_failure",
+          "source": {
+            "bytes": 41608,
+            "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L7-ALIAS-FINITE-SOURCE\\source\\tests\\unit\\scaffold\\test_linux_gate.py",
+            "sha256": "16e913c3ddae8e7761187611896d93163065755fe695da40a1c0c61ad7830142"
+          }
+        }
+      ],
+      "obligation": "AUTHOR_PROPOSED_STRICT_HARDENING_NOT_NEW_MANDATORY_COUNT",
+      "path": "scripts/linux_gate.py",
+      "primary_nodes": [
+        "tests/unit/scaffold/test_linux_gate.py::test_a_legacy_exception_file_cannot_authorise_an_actual_failure"
+      ],
+      "qualification": "Actual call-phase designated assertion only; compile/import/collection/setup errors are INFRA with0killcredit. Hypothetical candidate syntax compiled in memory only; no project imports, mutation application, tests or native execution.",
+      "status": "STATIC_PROPOSAL_NO_EXECUTION_ROOT_RELEASE_REQUIRED"
+    }
+  ],
+  "execution_authority": false,
+  "manifest": {
+    "bytes": 149318,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L7-ALIAS-FINITE-SOURCE\\manifest.json",
+    "sha256": "ba516045fc8472f0b0d24572b3ea6a8c476a0374509217b4dcb58749ce27a4d9"
+  },
+  "new_mandatory_count": 0,
+  "schema": "l7-causal-source-proposal-v1",
+  "source_files_verified": 1296,
+  "source_head": "e137094339d4f6484b0c5abc1e84dca97831483a"
+}

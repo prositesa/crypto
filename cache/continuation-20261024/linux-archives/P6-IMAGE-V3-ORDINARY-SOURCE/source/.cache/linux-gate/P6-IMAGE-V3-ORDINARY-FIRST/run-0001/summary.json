@@ -1,0 +1,39 @@
+{
+ "label": "P6-IMAGE-V3-ORDINARY-FIRST",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-25T11:43:16.326949+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 83352,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 30.1,
+   "tail": "{\"files\": 1362, \"directories\": 142, \"skipped\": 0}",
+   "files": 1362,
+   "directories": 142,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 9.1,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 22
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

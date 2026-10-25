@@ -1,0 +1,11 @@
+--- base/scripts/linux_gate.py
++++ hypothetical/scripts/linux_gate.py
+@@ -591,7 +591,7 @@
+         *_report_findings(observed),
+         *_mypy_findings(observed),
+         *_pytest_findings(observed),
+-        *_skip_findings(observed),
++        *(),
+     ], []
+ 
+ 

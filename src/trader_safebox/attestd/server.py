@@ -15,6 +15,7 @@ import struct
 from typing import Protocol, cast
 
 from trader_safebox import wire
+from trader_safebox.attestd.call_fault_execution import ObservedToolFault
 from trader_safebox.attestd.protocol import (
     MAX_CALL_BYTES,
     BoundCall,
@@ -42,7 +43,7 @@ class ExecutionPort(Protocol):
     demonstrates coordination only; returning a frame is not proof of an actual CLI call.
     """
 
-    async def execute(self, call: BoundCall) -> wire.AttestFrame: ...
+    async def execute(self, call: BoundCall) -> wire.AttestFrame | ObservedToolFault: ...
 
 
 class AttestationPort(Protocol):
@@ -196,7 +197,12 @@ class AttestServer:
         if execution is None or attestation is None:
             raise ServiceRefusedError("trusted backend unavailable")
         try:
-            frame = _checked_frame(call, await execution.execute(call))
+            value = await execution.execute(call)
+            if isinstance(value, ObservedToolFault):
+                if type(value) is not ObservedToolFault:
+                    raise ServiceRefusedError("invalid observed result type")
+                return value.payload_for(call)
+            frame = _checked_frame(call, value)
             payload = _frame_payload(frame)
             acknowledged = await attestation.submit(frame)
         except (OSError, RuntimeError, ValueError, TypeError):

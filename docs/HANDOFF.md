@@ -133,10 +133,15 @@ commit. History stays in git; this file says only what is true now.
   archive9768edf6/all1301pins; official gate L6-CLOSURE plus arm64 L6-VAULT-ARM.
   Process/log/result files live in .cache/continuation-20261024/linux-archives/L6-CLOSURE-SOURCE.
   No bounded-cohort replay; no router connection/deploy for these local Docker checks.
+  Tools component FINISHED: Ruff/format,23importcontracts and lock verification PASS; whole
+  native mypy963sourcefiles has only4retained L7 diagnostics in test_windows_real.py (unreachable1,
+  unused-ignore3), no new errors. Rawtools logc33b21871acd4b2dc8fc3daffcfec5ba415deb42017ed064f75f531b964a7462.
+  NativeA/B and ARM still RUNNING; this component is not a whole-gate acceptance.
 - **L7 legacy backend cleanup exact21 paths CLAIMED for cache preparation only:**
   claim .cache/continuation-20261024/linux-runtime-reconciliation/l7-claim-source-preparation/claim.json.
-  ROOT/handoff_audit author, MV independent portable-oracle mapping/review; source release AFTER
-  claim sync, no product application before L6 acceptance. New test_no_windows is included;
+  ROOT/handoff_audit author, MV independent portable-oracle mapping/review; cache-source release
+  recorded after manualsync64207 EXIT0 at3798/up0/down0/conflicts0/wip2/backup4. No product
+  application before L6 acceptance. New test_no_windows is included;
   scripts/linux_gate.py/ledger remain ROOT-owned and excluded. Preserve/port old portable
   KeyManager/private-read/whole-command-leak oracles before retiring platform-specific adapters.
   Keep Windows development tools/ban fixtures and existing locks; no dependency re-resolution.
@@ -149,7 +154,7 @@ commit. History stays in git; this file says only what is true now.
 
 | Task | Machine | State |
 |---|---|---|
-| Linux L7 legacy backend retirement | win-naji; Codex01a16a93 ROOT / handoff_audit; MV independent reviewer; PR18 continuation | CLAIMED exact21 paths/preimages in cache l7-claim-source-preparation/claim.json. Cache source authoring only AFTER claimsync; productapply AFTER L6 acceptance. Preserve/port all portable oldoracles before removing Win32 producer/fixtures/5files/2grants/markers; no gate/ledger ownership or devWindows removal. |
+| Linux L7 legacy backend retirement | win-naji; Codex01a16a93 ROOT / handoff_audit; MV independent reviewer; PR18 continuation | CACHE AUTHORING exact21/preimages4dcff4cd after manualsync64207EXIT0at3798/up0/down0/conflicts0. Handoffauthor/MVoraclemapping+peer; productapply AFTER L6acceptance. Nativeportableoldoracles/whole9commandleakflow preserved/ported before retirement. Gate/ledger/devtools/locks excluded. |
 | Linux ARM vault spot coverage | win-naji; Codex01a16a93 ROOT / kr4_review; PR18 | SOURCE APPLIED exact1gate bee9a16c readyc520633d ROOTpeer CLOSED. Original13prefix+5nativevault/IO/FIFO/signing/guard modules only; allotherAST/baseline/ledger/resources/timeouts/floor exact. Claimsync18449EXIT0. OfficialARMRUNNING924887c1/noP4donation/nofullencryptedRSAclaim. |
 | Router synchronization deferral | win-naji; Codex01a16a93 ROOT | User deferred all router file sync/deploy; auto_deploy=false, complete manifest preserved in cache/router-deferral-20261025. No router writes; local Linux and GitHub/cache continue. Read-only unreachable inventory is not GitHub failure. Resume only on later user instruction. |
 | Linux L6 proven ledger retirement | win-naji; Codex01a16a93 ROOT / kr4_review; codex/linux-runtime-reconciliation PR18 | BOUNDED NATIVE11PASS65696/1301pins/rawbc998263 afterreviewedexact2 ready9d62 ROOTpeere700/actual47typeGREENd65. Removed14L6pytest+2consolemypy only; allL7/skips/baseline/digest/rules exact. LedgercandidateCRLFf415→committedLFd975 JSONexact, bytespreserved; fullL6gatespending. |

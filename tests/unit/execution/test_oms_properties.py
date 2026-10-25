@@ -188,3 +188,66 @@ def test_cross_book_client_ids_have_distinct_full_ids_and_digest_suffixes(
     assert len(set(client_ids)) == 4
     # AMEND4 has exactly role3 + book1 + attempt2 before its 26-character suffix.
     assert len({value[6:] for value in client_ids}) == 4
+
+
+# E2 OP-1 suffix only. The qualified E1/OP-4 prefix above is byte-exact.
+# isort: off
+from tests.unit.execution import test_order_table as _op1_cases  # noqa: E402
+from trader_domain import exec_machine as _op1_machine  # noqa: E402
+from trader_domain.exchange_models import OrderStatus as _Op1Status  # noqa: E402
+# isort: on
+
+
+@given(
+    initial=st.sampled_from(["SENT", "ABSENT", "FILLED", "CANCELED", "EXPIRED", "REJECTED"]),
+    facts=st.lists(
+        st.tuples(
+            st.sampled_from(["R", "S", "Q"]),
+            st.sampled_from(
+                ["NEW", "PARTIALLY_FILLED", "FILLED", "CANCELED", "EXPIRED", "UNKNOWN"]
+            ),
+            st.integers(min_value=0, max_value=10),
+            st.one_of(st.none(), st.integers(min_value=0, max_value=20)),
+        ),
+        max_size=20,
+    ),
+)
+def test_op1_normal_order_terminal_monotone_and_absence_rules(
+    initial: str,
+    facts: list[tuple[str, str, int, int | None]],
+) -> None:
+    # The oracle's literal terminal set deliberately does not use product TERMINAL.
+    terminals = {"FILLED", "CANCELED", "EXPIRED", "REJECTED", "ABSENT"}
+    current = _op1_cases.order(_op1_machine.OrderState(initial))
+    for index, (source, status, quantity, timestamp) in enumerate(facts):
+        previous = current
+        evidence = _op1_cases.native(
+            previous,
+            _Op1Status(status),
+            _op1_cases.D(quantity),
+            source=_op1_machine.EvidenceSource(source),
+            observed=_op1_cases.NOW + index,
+            exchange_ms=timestamp,
+        )
+        current, effects = _op1_machine.apply_evidence(previous, evidence)
+        assert current.cumulative_quantity >= previous.cumulative_quantity
+        assert current.family is previous.family
+        assert current.scope == previous.scope
+        assert current.key == previous.key
+        if previous.state is not None and previous.state.value in terminals - {"ABSENT"}:
+            assert current.state is previous.state
+        # No R/S/Q status fact can manufacture ABSENT; only structured O17 can.
+        if current.state is _op1_machine.OrderState.ABSENT:
+            assert previous.state is _op1_machine.OrderState.ABSENT
+        if previous.state is _op1_machine.OrderState.ABSENT and source == "R":
+            assert current.state is previous.state
+        protected = sum(
+            (
+                effect.quantity
+                for effect in effects
+                if effect.kind is _op1_machine.EffectKind.PROTECT_FILL
+                and effect.quantity is not None
+            ),
+            _op1_cases.D(0),
+        )
+        assert protected == current.cumulative_quantity - previous.cumulative_quantity

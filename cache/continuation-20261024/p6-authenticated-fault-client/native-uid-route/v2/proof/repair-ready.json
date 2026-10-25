@@ -1,0 +1,116 @@
+{
+  "Docker": 0,
+  "Git": 0,
+  "bounds_same_as_FIRST": true,
+  "candidate_root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-authenticated-fault-client\\native-uid-route\\v2",
+  "cause": {
+    "exact": "Unable to clean up listening UNIX socket '/run/brain/attestd.sock': PermissionError(13, 'Permission denied')\n",
+    "kind": "FIXTURE_OWNER_MISMATCH",
+    "product_bug_or_UID_failure_proved": false,
+    "sha256": "2bfb576f3becf61f3275f6bc235d0af943c7c12d088fb90ec98e2c1970809f7d",
+    "stderr": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-AUTHENTICATED-CLIENT-SOURCE\\P6-AUTHENTICATED-UID-ROUTE-FIRST\\native-output\\positive-server.stderr"
+  },
+  "files": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-authenticated-fault-client\\native-uid-route\\v2\\uid_fixture.py",
+      "sha256": "4f7fa18804d3d3791b2e8982a7312c490bb0f166c4d136dd6c7deb71df511f2f",
+      "size": 34983
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-authenticated-fault-client\\native-uid-route\\v2\\run_uid_route.py",
+      "sha256": "e24f4cff9ddd88f452eeb30a2b5b0ec4d0e47847f94fd3744352d65107ac7119",
+      "size": 16074
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-authenticated-fault-client\\native-uid-route\\v2\\prepare_plan.py",
+      "sha256": "54303b599558412b02e8fa39b6aa4b48c1740a74761b87bed84c7ca4f56430c6",
+      "size": 6611
+    }
+  ],
+  "first_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-AUTHENTICATED-CLIENT-SOURCE\\P6-AUTHENTICATED-UID-ROUTE-FIRST\\result.json",
+  "first_result_sha256": "076afe595cb5f793e30feab11433ff33954d43f1124b68122b32a2358a04077f",
+  "fresh_sibling_name": "uid-route-plan-owner-v2.json",
+  "lineage": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-authenticated-fault-client\\native-uid-route\\v2\\proof\\AST-lineage.json",
+  "lineage_sha256": "3ff98e9c3ef7015a5364928f0fa753b3c9aca5244c6703fc871f9c2308ddfc55",
+  "native": 0,
+  "no_archive_sidecar_write_by_worker": true,
+  "no_completed60_replay": true,
+  "original_FIRST_native_controls": 0,
+  "originals_preserved": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-authenticated-fault-client\\native-uid-route\\v2\\proof\\originals-preserved.json",
+  "originals_preserved_sha256": "fcf7695d1bae4e226954470438c2b20313f4d8472a6324b6fe4cd83f772b0c83",
+  "plan_preview": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-authenticated-fault-client\\native-uid-route\\v2\\proof\\uid-route-plan-owner-v2-proposed.json",
+  "plan_preview_sha256": "5e31a4024e04e53dceaaaccc7fe769acacf95d9001717cf7b1706930044f609e",
+  "product_source_head": "bbe6167f79b2e5630c013996498c38307d904228",
+  "product_source_mutations": 0,
+  "production_S09_SF1_IMAGE_phase6_acceptance": false,
+  "pytest": 0,
+  "repair": "Trusted fixture server owns only the mounted /run/brain socket parent as uid:gid with0755 before Popen/bind and GO/client. Root verifies owner/mode. After child completion/forced-owned cleanup, root restores root:root0700 in inner and outer finally. Native server start/default socket cleanup and stderr assertions unchanged.",
+  "root_commands": [
+    [
+      "C:/Python314/python.exe",
+      "-I",
+      "-X",
+      "utf8",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-authenticated-fault-client\\native-uid-route\\v2\\prepare_plan.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-AUTHENTICATED-CLIENT-SOURCE",
+      "--plan-file",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-AUTHENTICATED-CLIENT-SOURCE\\uid-route-plan-owner-v2.json",
+      "--fixture-timeout-ms",
+      "30000",
+      "--tmpfs-bytes",
+      "8388608",
+      "--child-log-cap-bytes",
+      "65536"
+    ],
+    [
+      "C:/Python314/python.exe",
+      "-I",
+      "-X",
+      "utf8",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-authenticated-fault-client\\native-uid-route\\v2\\run_uid_route.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-AUTHENTICATED-CLIENT-SOURCE",
+      "P6-AUTHENTICATED-UID-ROUTE-OWNER-V2",
+      "--plan-file",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-AUTHENTICATED-CLIENT-SOURCE\\uid-route-plan-owner-v2.json"
+    ]
+  ],
+  "schema": "p6-uid-route-fixture-owner-v2",
+  "source_files": 1404,
+  "source_ready_original": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-authenticated-fault-client\\native-uid-route\\proof\\source-ready.json",
+  "source_ready_original_sha256": "b9c934a183fb455e2cb5320398c767f654318e327176339aec6a02e9cf306fcc",
+  "static": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--isolated",
+        "--check",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-authenticated-fault-client\\native-uid-route\\v2\\uid_fixture.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-authenticated-fault-client\\native-uid-route\\v2\\run_uid_route.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-authenticated-fault-client\\native-uid-route\\v2\\prepare_plan.py"
+      ],
+      "exit": 0,
+      "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-authenticated-fault-client\\native-uid-route\\v2\\proof\\format.log",
+      "sha256": "81e0708af79a682467b0ecbd3453a0a33cfcbbe2812201b4d4f405f78ded2976"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--isolated",
+        "--select",
+        "E9,F63,F7,F82",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-authenticated-fault-client\\native-uid-route\\v2\\uid_fixture.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-authenticated-fault-client\\native-uid-route\\v2\\run_uid_route.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-authenticated-fault-client\\native-uid-route\\v2\\prepare_plan.py"
+      ],
+      "exit": 0,
+      "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-authenticated-fault-client\\native-uid-route\\v2\\proof\\syntax-names.log",
+      "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+    }
+  ],
+  "static_subset": "isolated Ruff format and E9,F63,F7,F82; no repository fullRuff/mypy claim",
+  "status": "FROZEN_REPAIR_SOURCE_NATIVE0",
+  "syntax3": true,
+  "tracked_mutations": 0
+}

@@ -1,0 +1,91 @@
+{
+  "all_stderr_oracles_unchanged": true,
+  "assertions": {
+    "prepare_plan.py": {
+      "all_original_assertions_exact": true,
+      "new_assertions": 0,
+      "old_assertions": 0
+    },
+    "run_uid_route.py": {
+      "all_original_assertions_exact": true,
+      "new_assertions": 0,
+      "old_assertions": 0
+    },
+    "uid_fixture.py": {
+      "all_original_assertions_exact": true,
+      "new_assertions": 39,
+      "old_assertions": 38
+    }
+  },
+  "changed_definitions": {
+    "prepare_plan.py": [
+      "prepare",
+      "main"
+    ],
+    "run_uid_route.py": [
+      "load_plan",
+      "main"
+    ],
+    "uid_fixture.py": [
+      "root_main"
+    ]
+  },
+  "default_server_asyncio_cleanup_preserved": true,
+  "native": 0,
+  "only_root_fixture_socket_parent_ownership_changed": true,
+  "original_plan_and_FIRST_raw_unchanged": true,
+  "parent_mode": 493,
+  "protected_native_route_functions_exact": [
+    "serve",
+    "client",
+    "identity",
+    "origins",
+    "stop_owned",
+    "preserve_raw",
+    "main"
+  ],
+  "restore_mode": 448,
+  "restore_owner": [
+    0,
+    0
+  ],
+  "root_owner_before_client": [
+    1120,
+    1121
+  ],
+  "unchanged_definitions": {
+    "prepare_plan.py": [
+      "sha",
+      "constants",
+      "component_limits"
+    ],
+    "run_uid_route.py": [
+      "Infra",
+      "sha",
+      "write",
+      "inventory",
+      "load_gate",
+      "PrivateTmpfs",
+      "witness"
+    ],
+    "uid_fixture.py": [
+      "FixtureInfra",
+      "digest",
+      "emit",
+      "pidns",
+      "status_fields",
+      "identity",
+      "product_paths",
+      "origins",
+      "serve",
+      "client",
+      "read_ready",
+      "terminal",
+      "stop_owned",
+      "save_json",
+      "work_inventory",
+      "preserve_raw",
+      "main"
+    ]
+  }
+}

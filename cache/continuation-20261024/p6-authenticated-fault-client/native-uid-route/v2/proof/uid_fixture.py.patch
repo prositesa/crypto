@@ -1,0 +1,56 @@
+--- original/uid_fixture.py
++++ v2/uid_fixture.py
+@@ -701,7 +701,10 @@
+             client_process = None
+             raw_meta = []
+             try:
+-                SOCKET_PATH.parent.chmod(0o1777)
++                # The trusted fixture server owns its socket parent before it binds;
++                # asyncio's unchanged UNIX listener cleanup must be able to unlink it.
++                os.chown(SOCKET_PATH.parent, uid, uid)
++                SOCKET_PATH.parent.chmod(0o755)
+                 server_process = subprocess.Popen(
+                     [sys.executable, "-I", "-X", "utf8", str(copy), "server", str(ctx)],
+                     stdin=subprocess.PIPE,
+@@ -735,7 +738,12 @@
+                     and ready["identity"]["uid"] == uid
+                 )
+                 assert ready["identity"]["pidns_inode"] == pidns()
+-                SOCKET_PATH.parent.chmod(0o755)
++                parent_before_client = SOCKET_PATH.parent.lstat()
++                assert (
++                    parent_before_client.st_uid == uid
++                    and parent_before_client.st_gid == uid
++                    and stat.S_IMODE(parent_before_client.st_mode) == 0o755
++                ), "fixture socket parent ownership differs"
+                 assert server_process.stdin is not None
+                 server_process.stdin.write(b"G")
+                 server_process.stdin.flush()
+@@ -764,6 +772,7 @@
+                             os.close(descriptor)
+                 if server_process is not None and server_process.stdin is not None:
+                     server_process.stdin.close()
++                os.chown(SOCKET_PATH.parent, 0, 0)
+                 SOCKET_PATH.parent.chmod(0o700)
+                 if SOCKET_PATH.exists():
+                     if not stat.S_ISSOCK(SOCKET_PATH.lstat().st_mode):
+@@ -812,6 +821,11 @@
+                     "client": child,
+                     "ready": ready,
+                     "root_observed_server_kernel": kernel,
++                    "socket_parent_before_client": {
++                        "uid": parent_before_client.st_uid,
++                        "gid": parent_before_client.st_gid,
++                        "mode": stat.S_IMODE(parent_before_client.st_mode),
++                    },
+                     "server_exit": server_process.returncode,
+                     "client_exit": client_process.returncode,
+                     "raw_logs": raw_meta,
+@@ -828,6 +842,7 @@
+         }
+         return result
+     finally:
++        os.chown(SOCKET_PATH.parent, 0, 0)
+         SOCKET_PATH.parent.chmod(0o700)
+         after = work_inventory()
+         save_json(OUTPUT / "private-after.json", after)

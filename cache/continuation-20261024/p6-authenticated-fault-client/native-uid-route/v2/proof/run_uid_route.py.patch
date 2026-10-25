@@ -1,0 +1,56 @@
+--- original/run_uid_route.py
++++ v2/run_uid_route.py
+@@ -13,7 +13,7 @@
+ from pathlib import Path, PurePosixPath
+ 
+ HERE = Path(__file__).resolve().parent
+-CACHE = HERE.parents[1]
++CACHE = HERE.parents[2]
+ FIXTURE = HERE / "uid_fixture.py"
+ GATE_SHA = "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e"
+ SOURCE_READY = "8af810d4b45ed1a42e62f404f61044a0a09dc989f10da531344e8765d12002bc"
+@@ -96,8 +96,17 @@
+     return module
+ 
+ 
+-def load_plan(archive, manifest):
+-    path = archive / "uid-route-plan.json"
++def load_plan(archive, manifest, selected_plan):
++    path = selected_plan.resolve(strict=True)
++    if (
++        path.parent != archive
++        or not re.fullmatch(
++            r"uid-route-plan(?:-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)?\.json", path.name
++        )
++        or selected_plan.is_symlink()
++        or selected_plan.is_junction()
++    ):
++        raise Infra("plan must be an explicit direct sibling in the frozen archive")
+     plan = json.loads(path.read_text(encoding="utf-8"))
+     fields = {
+         "schema",
+@@ -208,10 +217,13 @@
+ 
+ 
+ def main():
+-    if len(sys.argv) != 3:
+-        raise Infra("usage: run_uid_route.py ARCH LABEL")
++    if len(sys.argv) != 5 or sys.argv[3] != "--plan-file":
++        raise Infra(
++            "usage: run_uid_route.py ARCH LABEL --plan-file ARCH/uid-route-plan-FRESH.json"
++        )
+     archive = Path(sys.argv[1]).resolve(strict=True)
+     label = sys.argv[2]
++    selected_plan = Path(sys.argv[4])
+     if not archive.is_relative_to(CACHE / "linux-archives"):
+         raise Infra("archive outside canonical linux-archives")
+     if not re.fullmatch(r"[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*", label) or len(label) > 100:
+@@ -241,7 +253,7 @@
+         raise Infra("source ZIP differs from manifest")
+     if pins.get("scripts/linux_gate.py") != GATE_SHA:
+         raise Infra("unchanged gate digest differs")
+-    plan, plan_path = load_plan(archive, manifest)
++    plan, plan_path = load_plan(archive, manifest, selected_plan)
+     initial = inventory(source)
+     if initial != pins:
+         raise Infra("source inventory differs before runtime")

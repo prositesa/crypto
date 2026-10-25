@@ -100,7 +100,9 @@ def load_plan(archive, manifest, selected_plan):
     path = selected_plan.resolve(strict=True)
     if (
         path.parent != archive
-        or not re.fullmatch(r"uid-route-plan(?:-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)?\.json", path.name)
+        or not re.fullmatch(
+            r"uid-route-plan(?:-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)?\.json", path.name
+        )
         or selected_plan.is_symlink()
         or selected_plan.is_junction()
     ):
@@ -216,7 +218,9 @@ def witness(log, fixture_sha):
 
 def main():
     if len(sys.argv) != 5 or sys.argv[3] != "--plan-file":
-        raise Infra("usage: run_uid_route.py ARCH LABEL --plan-file ARCH/uid-route-plan-FRESH.json")
+        raise Infra(
+            "usage: run_uid_route.py ARCH LABEL --plan-file ARCH/uid-route-plan-FRESH.json"
+        )
     archive = Path(sys.argv[1]).resolve(strict=True)
     label = sys.argv[2]
     selected_plan = Path(sys.argv[4])

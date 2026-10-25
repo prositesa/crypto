@@ -146,12 +146,16 @@ def main():
     target = args.plan_file
     if (
         target.parent.resolve(strict=True) != archive
-        or not re.fullmatch(r"uid-route-plan-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*\.json", target.name)
+        or not re.fullmatch(
+            r"uid-route-plan-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*\.json", target.name
+        )
         or target.exists()
         or target.is_symlink()
         or target.is_junction()
     ):
-        raise ValueError("plan must be a fresh explicitly named sibling in the frozen archive")
+        raise ValueError(
+            "plan must be a fresh explicitly named sibling in the frozen archive"
+        )
     with target.open("x", encoding="utf-8", newline="\n") as stream:
         stream.write(json.dumps(plan, sort_keys=True, indent=2) + "\n")
     print(

@@ -43,7 +43,7 @@ from trader.risk.market_source import OwnedMarketController, _market_blocked
 from trader.risk.memory_store import Committed
 from trader.risk.paper_config import PaperConfigurationOwner
 from trader_domain.candles import HistoryFrame, HistoryTier, Timeframe, plan_history
-from trader_domain.clock import NS_PER_MS, SystemClock
+from trader_domain.clock import NS_PER_MS, OffsetBracketObservation, SystemClock
 from trader_domain.contract_family import ContractFamily, ContractVenue
 from trader_domain.market_source import MarketSeriesSource, _SourceFamily
 from trader_domain.paper_config import PaperConfigCloseReason
@@ -186,21 +186,58 @@ class _World:
         )
 
 
+def _history_failure_context(bundle: Any) -> dict[str, Any]:
+    """Observe original local state only after a history preparation refusal."""
+    return {
+        "market_diagnostics_after_failure": bundle.market.diagnostics(),
+        "clock_estimate_after_failure": bundle.service.estimate(),
+        "pool_snapshots_after_failure": tuple(
+            (host, pool.snapshot()) for host, pool in bundle._budgets.items()
+        ),
+    }
+
+
+def _configuration_failure_context(error: custody.PaperConfigurationUnavailable) -> object:
+    """Read only the exact native _prepare bracket already retained by its traceback."""
+    trace = error.__traceback__
+    while trace is not None:
+        frame = trace.tb_frame
+        if (
+            frame.f_globals.get("__name__") == custody.__name__
+            and frame.f_code.co_name == "_prepare"
+        ):
+            observed = frame.f_locals.get("observed")
+            if type(observed) is OffsetBracketObservation:
+                return {
+                    "selected_sample_index_at_failure": observed.selected_sample_index,
+                    "selection_stable_at_failure": observed.selection_stable,
+                    "state_reasons_stable_at_failure": observed.state_reasons_stable,
+                    "before_estimate_at_failure": observed.before.estimate,
+                    "after_estimate_at_failure": observed.after.estimate,
+                }
+        trace = trace.tb_next
+    return "native _prepare bracket not retained in this original traceback"
+
+
 def _world(*, history: bool = True, short_history: bool = False, coin_m: bool = False) -> _World:
     clock = SystemClock()
     http = _NativeHttp(clock, short_history=short_history, coin_m=coin_m)
-    runtime = asyncio.run(
-        native.build_virtual_account_runtime(
-            bootstrap=valid_bootstrap(),
-            rows=(),
-            transport=http,
-            clock=clock,
-            budgets=default_budgets(
-                BinanceReadSettings(futures_origin="https://stage-a.example.invalid"), clock
-            ),
-            book=RiskBook.PAPER,
+    try:
+        runtime = asyncio.run(
+            native.build_virtual_account_runtime(
+                bootstrap=valid_bootstrap(),
+                rows=(),
+                transport=http,
+                clock=clock,
+                budgets=default_budgets(
+                    BinanceReadSettings(futures_origin="https://stage-a.example.invalid"), clock
+                ),
+                book=RiskBook.PAPER,
+            )
         )
-    )
+    except custody.PaperConfigurationUnavailable as error:
+        error.add_note(repr(_configuration_failure_context(error)))
+        raise
     bundle = runtime.clock_bundle
     source = build_binance_market_source(bundle)
     streams = FakeStreamTransport(clock)
@@ -260,7 +297,7 @@ def _world(*, history: bool = True, short_history: bool = False, coin_m: bool = 
             if coin_m:
                 venues[COIN_BTC.symbol] = ContractVenue.COIN_M
             report = await hub._candle_keeper._bootstrap.run(plan, venues)
-            assert report.complete, report
+            assert report.complete, (report, _history_failure_context(bundle))
             assert report.pages_fetched > 0
             assert report.bars_rejected == report.beyond_end == 0
 
@@ -763,9 +800,14 @@ def test_native_stage_a_rechecks_private_configured_source_after_heavy_work(
 
     observed = market_native._configuration if timing == "after-configuration" else derive_inputs
     try:
-        with _on_return(observed, mutate), pytest.raises(NativeStageAUnavailable):
+        with _on_return(observed, mutate), pytest.raises(NativeStageAUnavailable) as refusal:
             world.source.collect_stage_a(world.intent())
-        assert changed == [True]
+        assert changed == [True], (
+            type(refusal.value).__name__,
+            str(refusal.value),
+            type(refusal.value.__cause__).__name__,
+            str(refusal.value.__cause__),
+        )
         assert world.repository._capture_root() is root
     finally:
         raw["kelly_recent_trades"] = original

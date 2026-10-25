@@ -10,9 +10,9 @@ encoding, and any 10-character fragment of those, so a truncated leak is found a
 
 import dataclasses
 import errno
-import os
 import io
 import logging
+import os
 import traceback
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -32,9 +32,8 @@ from tests.unit.vault.support import (
     run,
 )
 from tests.unit.vault.test_vault_contract import linux_case
-from trader.admin.vault import commands
+from trader.admin.vault import commands, production
 from trader.admin.vault import filevault as file_owner
-from trader.admin.vault import production
 from trader.admin.vault.commands import CommandContext, run_command
 from trader.admin.vault.errors import VaultError, VaultUnavailableError
 from trader.admin.vault.keypairs import KeyManager, private_entry

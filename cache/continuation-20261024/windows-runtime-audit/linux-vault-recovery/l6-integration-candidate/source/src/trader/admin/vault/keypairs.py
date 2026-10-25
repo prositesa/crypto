@@ -14,7 +14,8 @@ the case that BX-PROBE-14 shows ``fapi`` REST refusing an Ed25519 signature (``-
 ``signer`` returns an ``RsaSigner`` (RSASSA-PKCS1-v1_5, SHA-256; the transport turns its raw
 signature into the base64 text Binance expects). An RSA-2048 private key is about 1,2 KB as PKCS#8
 DER; the native Linux FileVault stores it in the authenticated encrypted index. The retained
-Windows implementation does not fit it in a Credential Manager blob (2,560 bytes, stored as UTF-16 base64), so on the
+Windows implementation does not fit it in a Credential Manager blob (2,560 bytes, stored as
+UTF-16 base64), so on the
 real Windows vault it needs the DPAPI overflow directory (``WindowsVault(overflow_dir=...)``); a
 vault without one refuses it (``SecretTooLargeError``) and ``generate`` leaves nothing behind.
 
@@ -32,7 +33,8 @@ places and no other: ``verify`` and ``signer`` (they load the key), ``generate``
 check after the write, and the existence test that refuses to overwrite a leftover private entry
 whose record is missing) and ``delete`` of a half pair by the ``key delete`` command (same existence
 test). ``record``, ``public_key_pem``, ``api_key_id``, ``list_keys`` and ``set_api_key_id`` read the
-``_meta`` entry only. The native Linux FileVault decrypts the authenticated index for existence/names, but does not
+``_meta`` entry only. The native Linux FileVault decrypts the authenticated index for existence
+and names, but does not
 decrypt an entry until fetch. Thus private-entry existence/list/delete do not decrypt the private
 value; verify/signer fetch it once. Retained Windows-backend limits are historical:
 

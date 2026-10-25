@@ -30,10 +30,6 @@ from tests.unit.ctl.world import world
 from tests.unit.vault.recording_backend import RecordingBackend
 from tests.unit.vault.support import FaultyVault, canary
 from tests.unit.vault.test_vault_contract import LinuxVaultCase, linux_case
-from trader.admin.vault import filevault as file_owner
-from trader.admin.vault.fileformat import FileKeys, derive
-from trader.admin.vault.filevault import FileVault, VaultState
-from trader.admin.vault.vaultkey import IntakeProblem, VaultKey
 from trader.adapters.base import ExchangeAdapter, prove_read_only
 from trader.adapters.binance import BinanceAdapter, BinanceReadSettings
 from trader.adapters.binance.adapter import default_budgets
@@ -48,12 +44,16 @@ from trader.admin.ctl.real_wiring import (
     production_settings,
 )
 from trader.admin.ctl.wiring import KeyNotReadyError
+from trader.admin.vault import filevault as file_owner
 from trader.admin.vault.errors import KeyMismatchError, VaultError, VaultUnavailableError
+from trader.admin.vault.fileformat import FileKeys, derive
+from trader.admin.vault.filevault import FileVault, VaultState
 from trader.admin.vault.keypairs import KeyManager, private_entry, record_entry
 from trader.admin.vault.memory import InMemoryVault
 from trader.admin.vault.scrub import Masker
 from trader.admin.vault.secret import Secret
 from trader.admin.vault.vault import Vault
+from trader.admin.vault.vaultkey import IntakeProblem, VaultKey
 from trader.config import ConfigError, IssueKind, Settings, build_settings
 from trader.config import keys as k
 from trader.store.grade import SqliteGrade

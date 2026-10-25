@@ -368,13 +368,13 @@ def test_only_the_explicit_new_key_handler_exports_vault_key_text() -> None:
         tree = ast.parse(path.read_text(encoding="utf-8"))
         for function in ast.walk(tree):
             if isinstance(function, ast.FunctionDef):
-                for node in ast.walk(function):
-                    if (
-                        isinstance(node, ast.Call)
-                        and isinstance(node.func, ast.Attribute)
-                        and node.func.attr == "render_text"
-                    ):
-                        calls.append((path.name, function.name))
+                calls.extend(
+                    (path.name, function.name)
+                    for node in ast.walk(function)
+                    if isinstance(node, ast.Call)
+                    and isinstance(node.func, ast.Attribute)
+                    and node.func.attr == "render_text"
+                )
     assert calls == [("vault_commands.py", "_new_key")]
 
 
@@ -431,7 +431,8 @@ def test_linux_crypto_fence_rejects_each_family_and_preserves_near_prefixes(modu
     assert linux_crypto_imports(f"import {module}") == {module}
     assert (
         linux_crypto_imports(
-            "import cryptography.hazmat.primitives.ciphers_extra\nimport cryptography.hazmat.primitives.kdf_extra"
+            "import cryptography.hazmat.primitives.ciphers_extra\n"
+            "import cryptography.hazmat.primitives.kdf_extra"
         )
         == set()
     )

@@ -1,0 +1,33 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/exchange_core/test_outcomes.py::test_the_seven_classes_of_the_table_in_order",
+   "kind": "failed",
+   "fingerprint": "e7c98544a5e867f52a80d54a03bc9253b5145e178957b2f55ff629a4ac82ff57",
+   "lines": [
+    "E       AssertionError: assert ['ACCEPTED', 'REJECTED', 'RETRYABLE_FAILURE', 'RATE_LIMITED', 'AUTH_OR_CLOCK', 'STATE_CONFLICT', 'NOT_SENT', 'INDETERMINATE'] == ['ACCEPTED', 'REJECTED', 'RETRYABLE_FAILURE', 'RATE_LIMITED', 'AUTH_OR_CLOCK', 'STATE_CONFLICT', 'INDETERMINATE', 'NOT_SENT']",
+    "E",
+    "E         At index 6 diff: 'NOT_SENT' != 'INDETERMINATE'",
+    "E",
+    "E         Full diff:",
+    "E           [",
+    "E               'ACCEPTED',",
+    "E               'REJECTED',",
+    "E               'RETRYABLE_FAILURE',",
+    "E               'RATE_LIMITED',",
+    "E               'AUTH_OR_CLOCK',",
+    "E               'STATE_CONFLICT',",
+    "E         +     'NOT_SENT',",
+    "E               'INDETERMINATE',",
+    "E         -     'NOT_SENT',",
+    "E           ]"
+   ]
+  }
+ ],
+ "skips": {}
+}

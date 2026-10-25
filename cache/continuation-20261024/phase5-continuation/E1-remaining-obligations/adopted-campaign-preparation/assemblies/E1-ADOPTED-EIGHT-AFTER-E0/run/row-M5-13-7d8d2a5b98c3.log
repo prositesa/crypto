@@ -1,0 +1,19 @@
+.F.                                                                      [100%]
+=================================== FAILURES ===================================
+_______________ test_transport_fault_is_not_a_read_retry[WRITE] ________________
+
+phase = <TransportPhase.WRITE: 'WRITE'>
+
+    @pytest.mark.parametrize("phase", list(TransportPhase))
+    def test_transport_fault_is_not_a_read_retry(phase: TransportPhase) -> None:
+        result = classify_write_outcome(segment=UM, fault_phase=phase)
+>       assert result.outcome_class is (
+            OutcomeClass.NOT_SENT if phase is TransportPhase.CONNECT else OutcomeClass.INDETERMINATE
+        )
+E       AssertionError: assert <OutcomeClass.NOT_SENT: 'NOT_SENT'> is <OutcomeClass.INDETERMINATE: 'INDETERMINATE'>
+E        +  where <OutcomeClass.NOT_SENT: 'NOT_SENT'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.NOT_SENT: 'NOT_SENT'>, rule='write:connect', http_status=None, exchange_code=None, retry_after_s=None, segment=<ContractVenue.USD_M: 'USD_M'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class
+
+tests/unit/execution/test_write_outcome.py:258: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_write_outcome.py::test_transport_fault_is_not_a_read_retry[WRITE]
+1 failed, 2 passed in 0.18s

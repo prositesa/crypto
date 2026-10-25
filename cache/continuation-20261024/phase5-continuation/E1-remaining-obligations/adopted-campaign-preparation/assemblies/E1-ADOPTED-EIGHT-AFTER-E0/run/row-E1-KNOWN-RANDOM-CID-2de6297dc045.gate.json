@@ -1,0 +1,43 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 3
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/execution/test_ids.py::test_literal_golden_vectors_match_the_independent_codec_and_wire_form[key0-ent-L-USD_M-0-entL00AXN9W644JHBQG4X6ZVVA5P9FPM]",
+   "kind": "failed",
+   "fingerprint": "782e5c4d50a477438b3162bd48b07839d79d0978ac89d0da90a6c27680ee93be",
+   "lines": [
+    "E       AssertionError: assert 'entL003629MXWH289J4JZW1HFEQPYJ8W' == 'entL00AXN9W644JHBQG4X6ZVVA5P9FPM'",
+    "E",
+    "E         - entL00AXN9W644JHBQG4X6ZVVA5P9FPM",
+    "E         + entL003629MXWH289J4JZW1HFEQPYJ8W"
+   ]
+  },
+  {
+   "id": "tests/unit/execution/test_ids.py::test_literal_golden_vectors_match_the_independent_codec_and_wire_form[key1-drl-P-BYBIT_LINEAR-1-drlP037A7FCW9C79WYTBRSSKV0SZ6QBC]",
+   "kind": "failed",
+   "fingerprint": "f6323f09805e467524e2bc6799750b4b07cb4982c4439de0c01b5b4602758ff9",
+   "lines": [
+    "E       AssertionError: assert 'drlP03NE98VKGK0XC37QSENWVFNWY3W9' == 'drlP037A7FCW9C79WYTBRSSKV0SZ6QBC'",
+    "E",
+    "E         - drlP037A7FCW9C79WYTBRSSKV0SZ6QBC",
+    "E         + drlP03NE98VKGK0XC37QSENWVFNWY3W9"
+   ]
+  },
+  {
+   "id": "tests/unit/execution/test_ids.py::test_literal_golden_vectors_match_the_independent_codec_and_wire_form[key2-lgu-S-KRAKEN_PF-5-lguS992Y3X44FARV2NSE5DTDCWSMR3KJ]",
+   "kind": "failed",
+   "fingerprint": "008aeb6e3317d4c13baa68be53fed388979b44bda1075709efb7b30b3efad94b",
+   "lines": [
+    "E       AssertionError: assert 'lguS997WYFC7V73WB9R2ZY0AMX8FQSNY' == 'lguS992Y3X44FARV2NSE5DTDCWSMR3KJ'",
+    "E",
+    "E         - lguS992Y3X44FARV2NSE5DTDCWSMR3KJ",
+    "E         + lguS997WYFC7V73WB9R2ZY0AMX8FQSNY"
+   ]
+  }
+ ],
+ "skips": {}
+}

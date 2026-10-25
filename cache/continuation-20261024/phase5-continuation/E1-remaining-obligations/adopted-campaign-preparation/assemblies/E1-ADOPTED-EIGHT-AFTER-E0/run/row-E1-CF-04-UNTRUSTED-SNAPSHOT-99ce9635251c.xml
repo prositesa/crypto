@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="7" skipped="0" tests="8" time="0.241" timestamp="2026-10-25T17:52:16.238085+00:00" hostname="8885a628571d"><testcase classname="tests.unit.execution.test_venue_models" name="test_only_an_accepted_result_can_carry_native_facts[ACCEPTED]" time="0.001" /><testcase classname="tests.unit.execution.test_venue_models" name="test_only_an_accepted_result_can_carry_native_facts[REJECTED]" time="0.001"><failure message="Failed: DID NOT RAISE ValueError">kind = &lt;OutcomeClass.REJECTED: 'REJECTED'&gt;
+
+    @pytest.mark.parametrize("kind", tuple(OutcomeClass))
+    def test_only_an_accepted_result_can_carry_native_facts(kind: OutcomeClass) -&gt; None:
+        outcome = ClassifiedOutcome(
+            kind, "test:explicit", 200 if kind is OutcomeClass.ACCEPTED else None
+        )
+        if kind is OutcomeClass.ACCEPTED:
+            assert vm.VenueResult(outcome, position()).snapshot == position()
+        else:
+&gt;           with pytest.raises(ValueError, match="only an ACCEPTED"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+tests/unit/execution/test_venue_models.py:638: Failed</failure></testcase><testcase classname="tests.unit.execution.test_venue_models" name="test_only_an_accepted_result_can_carry_native_facts[RETRYABLE_FAILURE]" time="0.001"><failure message="Failed: DID NOT RAISE ValueError">kind = &lt;OutcomeClass.RETRYABLE_FAILURE: 'RETRYABLE_FAILURE'&gt;
+
+    @pytest.mark.parametrize("kind", tuple(OutcomeClass))
+    def test_only_an_accepted_result_can_carry_native_facts(kind: OutcomeClass) -&gt; None:
+        outcome = ClassifiedOutcome(
+            kind, "test:explicit", 200 if kind is OutcomeClass.ACCEPTED else None
+        )
+        if kind is OutcomeClass.ACCEPTED:
+            assert vm.VenueResult(outcome, position()).snapshot == position()
+        else:
+&gt;           with pytest.raises(ValueError, match="only an ACCEPTED"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+tests/unit/execution/test_venue_models.py:638: Failed</failure></testcase><testcase classname="tests.unit.execution.test_venue_models" name="test_only_an_accepted_result_can_carry_native_facts[RATE_LIMITED]" time="0.001"><failure message="Failed: DID NOT RAISE ValueError">kind = &lt;OutcomeClass.RATE_LIMITED: 'RATE_LIMITED'&gt;
+
+    @pytest.mark.parametrize("kind", tuple(OutcomeClass))
+    def test_only_an_accepted_result_can_carry_native_facts(kind: OutcomeClass) -&gt; None:
+        outcome = ClassifiedOutcome(
+            kind, "test:explicit", 200 if kind is OutcomeClass.ACCEPTED else None
+        )
+        if kind is OutcomeClass.ACCEPTED:
+            assert vm.VenueResult(outcome, position()).snapshot == position()
+        else:
+&gt;           with pytest.raises(ValueError, match="only an ACCEPTED"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+tests/unit/execution/test_venue_models.py:638: Failed</failure></testcase><testcase classname="tests.unit.execution.test_venue_models" name="test_only_an_accepted_result_can_carry_native_facts[AUTH_OR_CLOCK]" time="0.001"><failure message="Failed: DID NOT RAISE ValueError">kind = &lt;OutcomeClass.AUTH_OR_CLOCK: 'AUTH_OR_CLOCK'&gt;
+
+    @pytest.mark.parametrize("kind", tuple(OutcomeClass))
+    def test_only_an_accepted_result_can_carry_native_facts(kind: OutcomeClass) -&gt; None:
+        outcome = ClassifiedOutcome(
+            kind, "test:explicit", 200 if kind is OutcomeClass.ACCEPTED else None
+        )
+        if kind is OutcomeClass.ACCEPTED:
+            assert vm.VenueResult(outcome, position()).snapshot == position()
+        else:
+&gt;           with pytest.raises(ValueError, match="only an ACCEPTED"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+tests/unit/execution/test_venue_models.py:638: Failed</failure></testcase><testcase classname="tests.unit.execution.test_venue_models" name="test_only_an_accepted_result_can_carry_native_facts[STATE_CONFLICT]" time="0.001"><failure message="Failed: DID NOT RAISE ValueError">kind = &lt;OutcomeClass.STATE_CONFLICT: 'STATE_CONFLICT'&gt;
+
+    @pytest.mark.parametrize("kind", tuple(OutcomeClass))
+    def test_only_an_accepted_result_can_carry_native_facts(kind: OutcomeClass) -&gt; None:
+        outcome = ClassifiedOutcome(
+            kind, "test:explicit", 200 if kind is OutcomeClass.ACCEPTED else None
+        )
+        if kind is OutcomeClass.ACCEPTED:
+            assert vm.VenueResult(outcome, position()).snapshot == position()
+        else:
+&gt;           with pytest.raises(ValueError, match="only an ACCEPTED"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+tests/unit/execution/test_venue_models.py:638: Failed</failure></testcase><testcase classname="tests.unit.execution.test_venue_models" name="test_only_an_accepted_result_can_carry_native_facts[INDETERMINATE]" time="0.001"><failure message="Failed: DID NOT RAISE ValueError">kind = &lt;OutcomeClass.INDETERMINATE: 'INDETERMINATE'&gt;
+
+    @pytest.mark.parametrize("kind", tuple(OutcomeClass))
+    def test_only_an_accepted_result_can_carry_native_facts(kind: OutcomeClass) -&gt; None:
+        outcome = ClassifiedOutcome(
+            kind, "test:explicit", 200 if kind is OutcomeClass.ACCEPTED else None
+        )
+        if kind is OutcomeClass.ACCEPTED:
+            assert vm.VenueResult(outcome, position()).snapshot == position()
+        else:
+&gt;           with pytest.raises(ValueError, match="only an ACCEPTED"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+tests/unit/execution/test_venue_models.py:638: Failed</failure></testcase><testcase classname="tests.unit.execution.test_venue_models" name="test_only_an_accepted_result_can_carry_native_facts[NOT_SENT]" time="0.001"><failure message="Failed: DID NOT RAISE ValueError">kind = &lt;OutcomeClass.NOT_SENT: 'NOT_SENT'&gt;
+
+    @pytest.mark.parametrize("kind", tuple(OutcomeClass))
+    def test_only_an_accepted_result_can_carry_native_facts(kind: OutcomeClass) -&gt; None:
+        outcome = ClassifiedOutcome(
+            kind, "test:explicit", 200 if kind is OutcomeClass.ACCEPTED else None
+        )
+        if kind is OutcomeClass.ACCEPTED:
+            assert vm.VenueResult(outcome, position()).snapshot == position()
+        else:
+&gt;           with pytest.raises(ValueError, match="only an ACCEPTED"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+tests/unit/execution/test_venue_models.py:638: Failed</failure></testcase></testsuite></testsuites>

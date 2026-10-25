@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="3" time="0.135" timestamp="2026-10-25T17:51:38.753311+00:00" hostname="8885a628571d"><testcase classname="tests.unit.execution.test_write_outcome" name="test_transport_fault_is_not_a_read_retry[CONNECT]" time="0.001" /><testcase classname="tests.unit.execution.test_write_outcome" name="test_transport_fault_is_not_a_read_retry[WRITE]" time="0.001"><failure message="AssertionError: assert &lt;OutcomeClass.NOT_SENT: 'NOT_SENT'&gt; is &lt;OutcomeClass.INDETERMINATE: 'INDETERMINATE'&gt;&#10; +  where &lt;OutcomeClass.NOT_SENT: 'NOT_SENT'&gt; = ClassifiedWriteOutcome(outcome_class=&lt;OutcomeClass.NOT_SENT: 'NOT_SENT'&gt;, rule='write:connect', http_status=None, exchange_code=None, retry_after_s=None, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class">phase = &lt;TransportPhase.WRITE: 'WRITE'&gt;
+
+    @pytest.mark.parametrize("phase", list(TransportPhase))
+    def test_transport_fault_is_not_a_read_retry(phase: TransportPhase) -&gt; None:
+        result = classify_write_outcome(segment=UM, fault_phase=phase)
+&gt;       assert result.outcome_class is (
+            OutcomeClass.NOT_SENT if phase is TransportPhase.CONNECT else OutcomeClass.INDETERMINATE
+        )
+E       AssertionError: assert &lt;OutcomeClass.NOT_SENT: 'NOT_SENT'&gt; is &lt;OutcomeClass.INDETERMINATE: 'INDETERMINATE'&gt;
+E        +  where &lt;OutcomeClass.NOT_SENT: 'NOT_SENT'&gt; = ClassifiedWriteOutcome(outcome_class=&lt;OutcomeClass.NOT_SENT: 'NOT_SENT'&gt;, rule='write:connect', http_status=None, exchange_code=None, retry_after_s=None, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class
+
+tests/unit/execution/test_write_outcome.py:258: AssertionError</failure></testcase><testcase classname="tests.unit.execution.test_write_outcome" name="test_transport_fault_is_not_a_read_retry[READ]" time="0.000" /></testsuite></testsuites>

@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="3" time="0.147" timestamp="2026-10-25T17:51:53.954484+00:00" hostname="8885a628571d"><testcase classname="tests.unit.execution.test_ids" name="test_literal_golden_vectors_match_the_independent_codec_and_wire_form[key0-ent-L-USD_M-0-entL00AXN9W644JHBQG4X6ZVVA5P9FPM]" time="0.002"><failure message="AssertionError: assert 'entL003629MXWH289J4JZW1HFEQPYJ8W' == 'entL00AXN9W644JHBQG4X6ZVVA5P9FPM'&#10;  &#10;  - entL00AXN9W644JHBQG4X6ZVVA5P9FPM&#10;  + entL003629MXWH289J4JZW1HFEQPYJ8W">key = DispatchKey(intent_id='ti_0123456789ABCDEFGHJKMNPQRS', purpose=&lt;DispatchPurpose.PRIMARY: 'PRIMARY'&gt;, attempt=0, slice=0)
+role = 'ent', book = 'L', venue = 'USD_M', revision = 0
+golden = 'entL00AXN9W644JHBQG4X6ZVVA5P9FPM'
+
+    @pytest.mark.parametrize(
+        ("key", "role", "book", "venue", "revision", "golden"),
+        [
+            (_KEY, "ent", "L", "USD_M", 0, "entL00AXN9W644JHBQG4X6ZVVA5P9FPM"),
+            (
+                DispatchKey("ti_ZYXWVTSRQPNMKJHGFEDCBA9876", DispatchPurpose.PRIMARY, 3, 2),
+                "drl",
+                "P",
+                "BYBIT_LINEAR",
+                1,
+                "drlP037A7FCW9C79WYTBRSSKV0SZ6QBC",
+            ),
+            (
+                DispatchKey("ti_00000000000000000000000000", DispatchPurpose.EXCESS_CLOSE, 99, 7),
+                "lgu",
+                "S",
+                "KRAKEN_PF",
+                5,
+                "lguS992Y3X44FARV2NSE5DTDCWSMR3KJ",
+            ),
+        ],
+    )
+    def test_literal_golden_vectors_match_the_independent_codec_and_wire_form(
+        key: DispatchKey,
+        role: str,
+        book: str,
+        venue: str,
+        revision: int,
+        golden: str,
+    ) -&gt; None:
+        args = (key, ClientIdRole(role), BookLetter(book), ContractVenue(venue), revision)
+        assert _oracle(*args) == golden
+&gt;       assert client_id(*args) == golden
+E       AssertionError: assert 'entL003629MXWH289J4JZW1HFEQPYJ8W' == 'entL00AXN9W644JHBQG4X6ZVVA5P9FPM'
+E         
+E         - entL00AXN9W644JHBQG4X6ZVVA5P9FPM
+E         + entL003629MXWH289J4JZW1HFEQPYJ8W
+
+tests/unit/execution/test_ids.py:144: AssertionError</failure></testcase><testcase classname="tests.unit.execution.test_ids" name="test_literal_golden_vectors_match_the_independent_codec_and_wire_form[key1-drl-P-BYBIT_LINEAR-1-drlP037A7FCW9C79WYTBRSSKV0SZ6QBC]" time="0.001"><failure message="AssertionError: assert 'drlP03NE98VKGK0XC37QSENWVFNWY3W9' == 'drlP037A7FCW9C79WYTBRSSKV0SZ6QBC'&#10;  &#10;  - drlP037A7FCW9C79WYTBRSSKV0SZ6QBC&#10;  + drlP03NE98VKGK0XC37QSENWVFNWY3W9">key = DispatchKey(intent_id='ti_ZYXWVTSRQPNMKJHGFEDCBA9876', purpose=&lt;DispatchPurpose.PRIMARY: 'PRIMARY'&gt;, attempt=3, slice=2)
+role = 'drl', book = 'P', venue = 'BYBIT_LINEAR', revision = 1
+golden = 'drlP037A7FCW9C79WYTBRSSKV0SZ6QBC'
+
+    @pytest.mark.parametrize(
+        ("key", "role", "book", "venue", "revision", "golden"),
+        [
+            (_KEY, "ent", "L", "USD_M", 0, "entL00AXN9W644JHBQG4X6ZVVA5P9FPM"),
+            (
+                DispatchKey("ti_ZYXWVTSRQPNMKJHGFEDCBA9876", DispatchPurpose.PRIMARY, 3, 2),
+                "drl",
+                "P",
+                "BYBIT_LINEAR",
+                1,
+                "drlP037A7FCW9C79WYTBRSSKV0SZ6QBC",
+            ),
+            (
+                DispatchKey("ti_00000000000000000000000000", DispatchPurpose.EXCESS_CLOSE, 99, 7),
+                "lgu",
+                "S",
+                "KRAKEN_PF",
+                5,
+                "lguS992Y3X44FARV2NSE5DTDCWSMR3KJ",
+            ),
+        ],
+    )
+    def test_literal_golden_vectors_match_the_independent_codec_and_wire_form(
+        key: DispatchKey,
+        role: str,
+        book: str,
+        venue: str,
+        revision: int,
+        golden: str,
+    ) -&gt; None:
+        args = (key, ClientIdRole(role), BookLetter(book), ContractVenue(venue), revision)
+        assert _oracle(*args) == golden
+&gt;       assert client_id(*args) == golden
+E       AssertionError: assert 'drlP03NE98VKGK0XC37QSENWVFNWY3W9' == 'drlP037A7FCW9C79WYTBRSSKV0SZ6QBC'
+E         
+E         - drlP037A7FCW9C79WYTBRSSKV0SZ6QBC
+E         + drlP03NE98VKGK0XC37QSENWVFNWY3W9
+
+tests/unit/execution/test_ids.py:144: AssertionError</failure></testcase><testcase classname="tests.unit.execution.test_ids" name="test_literal_golden_vectors_match_the_independent_codec_and_wire_form[key2-lgu-S-KRAKEN_PF-5-lguS992Y3X44FARV2NSE5DTDCWSMR3KJ]" time="0.001"><failure message="AssertionError: assert 'lguS997WYFC7V73WB9R2ZY0AMX8FQSNY' == 'lguS992Y3X44FARV2NSE5DTDCWSMR3KJ'&#10;  &#10;  - lguS992Y3X44FARV2NSE5DTDCWSMR3KJ&#10;  + lguS997WYFC7V73WB9R2ZY0AMX8FQSNY">key = DispatchKey(intent_id='ti_00000000000000000000000000', purpose=&lt;DispatchPurpose.EXCESS_CLOSE: 'EXCESS_CLOSE'&gt;, attempt=99, slice=7)
+role = 'lgu', book = 'S', venue = 'KRAKEN_PF', revision = 5
+golden = 'lguS992Y3X44FARV2NSE5DTDCWSMR3KJ'
+
+    @pytest.mark.parametrize(
+        ("key", "role", "book", "venue", "revision", "golden"),
+        [
+            (_KEY, "ent", "L", "USD_M", 0, "entL00AXN9W644JHBQG4X6ZVVA5P9FPM"),
+            (
+                DispatchKey("ti_ZYXWVTSRQPNMKJHGFEDCBA9876", DispatchPurpose.PRIMARY, 3, 2),
+                "drl",
+                "P",
+                "BYBIT_LINEAR",
+                1,
+                "drlP037A7FCW9C79WYTBRSSKV0SZ6QBC",
+            ),
+            (
+                DispatchKey("ti_00000000000000000000000000", DispatchPurpose.EXCESS_CLOSE, 99, 7),
+                "lgu",
+                "S",
+                "KRAKEN_PF",
+                5,
+                "lguS992Y3X44FARV2NSE5DTDCWSMR3KJ",
+            ),
+        ],
+    )
+    def test_literal_golden_vectors_match_the_independent_codec_and_wire_form(
+        key: DispatchKey,
+        role: str,
+        book: str,
+        venue: str,
+        revision: int,
+        golden: str,
+    ) -&gt; None:
+        args = (key, ClientIdRole(role), BookLetter(book), ContractVenue(venue), revision)
+        assert _oracle(*args) == golden
+&gt;       assert client_id(*args) == golden
+E       AssertionError: assert 'lguS997WYFC7V73WB9R2ZY0AMX8FQSNY' == 'lguS992Y3X44FARV2NSE5DTDCWSMR3KJ'
+E         
+E         - lguS992Y3X44FARV2NSE5DTDCWSMR3KJ
+E         + lguS997WYFC7V73WB9R2ZY0AMX8FQSNY
+
+tests/unit/execution/test_ids.py:144: AssertionError</failure></testcase></testsuite></testsuites>

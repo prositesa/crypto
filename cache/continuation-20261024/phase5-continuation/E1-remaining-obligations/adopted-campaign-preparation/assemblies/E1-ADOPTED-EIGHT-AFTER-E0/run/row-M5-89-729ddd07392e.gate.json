@@ -1,0 +1,18 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/execution/test_write_outcome.py::test_write_mapping_is_immutable_and_never_calls_read_classifier",
+   "kind": "failed",
+   "fingerprint": "19378f9fd535ae648761c7e422a13cec39bf792b55fb9e74377266e9ab288573",
+   "lines": [
+    "E       AssertionError: writes must not use the read classifier"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,36 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_write_mapping_is_immutable_and_never_calls_read_classifier ________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x77a52d295810>
+
+    def test_write_mapping_is_immutable_and_never_calls_read_classifier(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        def forbidden(**_kwargs: object) -> NoReturn:
+            raise AssertionError("writes must not use the read classifier")
+    
+        monkeypatch.setattr(outcomes, "classify_read_outcome", forbidden)
+>       result = classify_write_outcome(segment=UM, exchange_code=-5028, http_status=400)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_write_outcome.py:556: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_domain/outcomes.py:813: in classify_write_outcome
+    result = _write_raw(segment, http_status, exchange_code, message)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/outcomes.py:763: in _write_raw
+    return classify_read_outcome(http_status=status, exchange_code=code, message=message)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+_kwargs = {'http_status': 400, 'exchange_code': -5028, 'message': None}
+
+    def forbidden(**_kwargs: object) -> NoReturn:
+>       raise AssertionError("writes must not use the read classifier")
+E       AssertionError: writes must not use the read classifier
+
+tests/unit/execution/test_write_outcome.py:553: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_write_outcome.py::test_write_mapping_is_immutable_and_never_calls_read_classifier
+1 failed in 0.19s

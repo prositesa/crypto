@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.141" timestamp="2026-10-25T17:51:49.106640+00:00" hostname="8885a628571d"><testcase classname="tests.unit.execution.test_write_outcome" name="test_write_mapping_is_immutable_and_never_calls_read_classifier" time="0.001"><failure message="AssertionError: writes must not use the read classifier">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x77a52d295810&gt;
+
+    def test_write_mapping_is_immutable_and_never_calls_read_classifier(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -&gt; None:
+        def forbidden(**_kwargs: object) -&gt; NoReturn:
+            raise AssertionError("writes must not use the read classifier")
+    
+        monkeypatch.setattr(outcomes, "classify_read_outcome", forbidden)
+&gt;       result = classify_write_outcome(segment=UM, exchange_code=-5028, http_status=400)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_write_outcome.py:556: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_domain/outcomes.py:813: in classify_write_outcome
+    result = _write_raw(segment, http_status, exchange_code, message)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_domain/outcomes.py:763: in _write_raw
+    return classify_read_outcome(http_status=status, exchange_code=code, message=message)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+_kwargs = {'http_status': 400, 'exchange_code': -5028, 'message': None}
+
+    def forbidden(**_kwargs: object) -&gt; NoReturn:
+&gt;       raise AssertionError("writes must not use the read classifier")
+E       AssertionError: writes must not use the read classifier
+
+tests/unit/execution/test_write_outcome.py:553: AssertionError</failure></testcase></testsuite></testsuites>

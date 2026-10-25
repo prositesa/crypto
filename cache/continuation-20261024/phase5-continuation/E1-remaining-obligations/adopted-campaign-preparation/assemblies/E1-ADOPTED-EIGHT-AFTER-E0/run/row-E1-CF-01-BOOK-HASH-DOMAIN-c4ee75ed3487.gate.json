@@ -1,0 +1,28 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/execution/test_oms_properties.py::test_cross_book_client_ids_have_distinct_full_ids_and_digest_suffixes",
+   "kind": "failed",
+   "fingerprint": "c9bfe1ef023d29a5319357acce047e2698a4f7a63344457b013a39911ffa6e10",
+   "lines": [
+    "E       AssertionError: assert 1 == 4",
+    "E        +  where 1 = len({'6W5F14GW93MQEYN3VT2EVJAYYV'})",
+    "E       Failing explicit example: test_cross_book_client_ids_have_distinct_full_ids_and_digest_suffixes(",
+    "E           intent_suffix='00000000000000000000000000',",
+    "E           role='ent',",
+    "E           purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>,",
+    "E           venue=<ContractVenue.USD_M: 'USD_M'>,",
+    "E           attempt=0,",
+    "E           slice_index=0,",
+    "E           revision=0,",
+    "E       )"
+   ]
+  }
+ ],
+ "skips": {}
+}

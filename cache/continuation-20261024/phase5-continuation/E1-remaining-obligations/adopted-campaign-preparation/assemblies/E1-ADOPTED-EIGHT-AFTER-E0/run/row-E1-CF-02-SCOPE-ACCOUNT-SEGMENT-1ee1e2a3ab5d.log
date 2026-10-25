@@ -1,0 +1,28 @@
+...F.                                                                    [100%]
+=================================== FAILURES ===================================
+_ test_scope_never_coerces_or_mixes_an_account_with_another_segment[venue_id-KRAKEN] _
+
+field = 'venue_id', value = <VenueId.KRAKEN: 'KRAKEN'>
+
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("book", "LIVE"),
+            ("venue_id", "BINANCE"),
+            ("segment", "USD_M"),
+            ("venue_id", VenueId.KRAKEN),
+            ("segment", VenueId.BINANCE),
+        ],
+    )
+    def test_scope_never_coerces_or_mixes_an_account_with_another_segment(
+        field: str, value: object
+    ) -> None:
+        data = {"book": RiskBook.LIVE, "venue_id": VenueId.BINANCE, "segment": ContractVenue.USD_M}
+>       with pytest.raises(ValidationError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/unit/execution/test_venue_models.py:171: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_venue_models.py::test_scope_never_coerces_or_mixes_an_account_with_another_segment[venue_id-KRAKEN]
+1 failed, 4 passed in 0.17s

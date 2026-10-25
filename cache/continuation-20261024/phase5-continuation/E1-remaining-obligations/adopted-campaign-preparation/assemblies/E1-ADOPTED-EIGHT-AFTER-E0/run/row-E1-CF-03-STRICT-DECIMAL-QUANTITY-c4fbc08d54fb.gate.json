@@ -1,0 +1,27 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2,
+  "passed": 6
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/execution/test_venue_models.py::test_order_money_never_coerces_a_number_or_accepts_nonfinite_quantity[0.125_0]",
+   "kind": "failed",
+   "fingerprint": "82c2038f4f227ecbe5427ae2c1df6e923e15d2a10f7ae4b9b801e7bcdd13cbce",
+   "lines": [
+    "E       Failed: DID NOT RAISE ValidationError"
+   ]
+  },
+  {
+   "id": "tests/unit/execution/test_venue_models.py::test_order_money_never_coerces_a_number_or_accepts_nonfinite_quantity[0.125_1]",
+   "kind": "failed",
+   "fingerprint": "82c2038f4f227ecbe5427ae2c1df6e923e15d2a10f7ae4b9b801e7bcdd13cbce",
+   "lines": [
+    "E       Failed: DID NOT RAISE ValidationError"
+   ]
+  }
+ ],
+ "skips": {}
+}

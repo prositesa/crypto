@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.304" timestamp="2026-10-25T17:51:58.796662+00:00" hostname="8885a628571d"><testcase classname="tests.unit.execution.test_oms_properties" name="test_cross_book_client_ids_have_distinct_full_ids_and_digest_suffixes" time="0.045"><failure message="AssertionError: assert 1 == 4&#10; +  where 1 = len({'6W5F14GW93MQEYN3VT2EVJAYYV'})&#10;Failing explicit example: test_cross_book_client_ids_have_distinct_full_ids_and_digest_suffixes(&#10;    intent_suffix='00000000000000000000000000',&#10;    role='ent',&#10;    purpose=&lt;DispatchPurpose.PRIMARY: 'PRIMARY'&gt;,&#10;    venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;,&#10;    attempt=0,&#10;    slice_index=0,&#10;    revision=0,&#10;)">@given(
+&gt;       intent_suffix=st.text(alphabet="0123456789ABCDEFGHJKMNPQRSTVWXYZ", min_size=26, max_size=26),
+                   ^^^
+        role=st.sampled_from(_CORE_MINT_ROLES),
+        purpose=st.sampled_from(list(DispatchPurpose)),
+        venue=st.sampled_from(list(ContractVenue)),
+        attempt=st.integers(min_value=0, max_value=99),
+        slice_index=st.integers(min_value=0, max_value=2**63 - 1),
+        revision=st.integers(min_value=0, max_value=2**63 - 1),
+    )
+
+tests/unit/execution/test_oms_properties.py:151: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/venv/lib/python3.14/site-packages/hypothesis/core.py:1691: in _raise_to_user
+    raise the_error_hypothesis_found
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+intent_suffix = '00000000000000000000000000', role = 'ent'
+purpose = &lt;DispatchPurpose.PRIMARY: 'PRIMARY'&gt;
+venue = &lt;ContractVenue.USD_M: 'USD_M'&gt;, attempt = 0, slice_index = 0
+revision = 0
+
+    @given(
+        intent_suffix=st.text(alphabet="0123456789ABCDEFGHJKMNPQRSTVWXYZ", min_size=26, max_size=26),
+        role=st.sampled_from(_CORE_MINT_ROLES),
+        purpose=st.sampled_from(list(DispatchPurpose)),
+        venue=st.sampled_from(list(ContractVenue)),
+        attempt=st.integers(min_value=0, max_value=99),
+        slice_index=st.integers(min_value=0, max_value=2**63 - 1),
+        revision=st.integers(min_value=0, max_value=2**63 - 1),
+    )
+    @example(
+        intent_suffix="00000000000000000000000000",
+        role="ent",
+        purpose=DispatchPurpose.PRIMARY,
+        venue=ContractVenue.USD_M,
+        attempt=0,
+        slice_index=0,
+        revision=0,
+    )
+    def test_cross_book_client_ids_have_distinct_full_ids_and_digest_suffixes(
+        intent_suffix: str,
+        role: str,
+        purpose: DispatchPurpose,
+        venue: ContractVenue,
+        attempt: int,
+        slice_index: int,
+        revision: int,
+    ) -&gt; None:
+        """The book must affect the hash, beyond the visible book prefix (PLAN89)."""
+        key = DispatchKey(
+            intent_id="ti_" + intent_suffix,
+            purpose=purpose,
+            attempt=attempt,
+            slice=slice_index,
+        )
+        client_ids = [
+            client_id(key, ClientIdRole(role), BookLetter(book), venue, revision)
+            for book in ("L", "P", "S", "B")
+        ]
+        assert len(set(client_ids)) == 4
+        # AMEND4 has exactly role3 + book1 + attempt2 before its 26-character suffix.
+&gt;       assert len({value[6:] for value in client_ids}) == 4
+E       AssertionError: assert 1 == 4
+E        +  where 1 = len({'6W5F14GW93MQEYN3VT2EVJAYYV'})
+E       Failing explicit example: test_cross_book_client_ids_have_distinct_full_ids_and_digest_suffixes(
+E           intent_suffix='00000000000000000000000000',
+E           role='ent',
+E           purpose=&lt;DispatchPurpose.PRIMARY: 'PRIMARY'&gt;,
+E           venue=&lt;ContractVenue.USD_M: 'USD_M'&gt;,
+E           attempt=0,
+E           slice_index=0,
+E           revision=0,
+E       )
+
+tests/unit/execution/test_oms_properties.py:190: AssertionError</failure></testcase></testsuite></testsuites>

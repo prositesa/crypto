@@ -1,0 +1,36 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________________ test_the_seven_classes_of_the_table_in_order _________________
+
+    def test_the_seven_classes_of_the_table_in_order() -> None:
+>       assert [member.value for member in OutcomeClass] == [
+            "ACCEPTED",
+            "REJECTED",
+            "RETRYABLE_FAILURE",
+            "RATE_LIMITED",
+            "AUTH_OR_CLOCK",
+            "STATE_CONFLICT",
+            "INDETERMINATE",
+            "NOT_SENT",
+        ]
+E       AssertionError: assert ['ACCEPTED', 'REJECTED', 'RETRYABLE_FAILURE', 'RATE_LIMITED', 'AUTH_OR_CLOCK', 'STATE_CONFLICT', 'NOT_SENT', 'INDETERMINATE'] == ['ACCEPTED', 'REJECTED', 'RETRYABLE_FAILURE', 'RATE_LIMITED', 'AUTH_OR_CLOCK', 'STATE_CONFLICT', 'INDETERMINATE', 'NOT_SENT']
+E         
+E         At index 6 diff: 'NOT_SENT' != 'INDETERMINATE'
+E         
+E         Full diff:
+E           [
+E               'ACCEPTED',
+E               'REJECTED',
+E               'RETRYABLE_FAILURE',
+E               'RATE_LIMITED',
+E               'AUTH_OR_CLOCK',
+E               'STATE_CONFLICT',
+E         +     'NOT_SENT',
+E               'INDETERMINATE',
+E         -     'NOT_SENT',
+E           ]
+
+tests/unit/exchange_core/test_outcomes.py:62: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/exchange_core/test_outcomes.py::test_the_seven_classes_of_the_table_in_order
+1 failed in 0.40s

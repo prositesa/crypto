@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.359" timestamp="2026-10-25T17:51:43.749291+00:00" hostname="8885a628571d"><testcase classname="tests.unit.exchange_core.test_outcomes" name="test_the_seven_classes_of_the_table_in_order" time="0.001"><failure message="AssertionError: assert ['ACCEPTED', 'REJECTED', 'RETRYABLE_FAILURE', 'RATE_LIMITED', 'AUTH_OR_CLOCK', 'STATE_CONFLICT', 'NOT_SENT', 'INDETERMINATE'] == ['ACCEPTED', 'REJECTED', 'RETRYABLE_FAILURE', 'RATE_LIMITED', 'AUTH_OR_CLOCK', 'STATE_CONFLICT', 'INDETERMINATE', 'NOT_SENT']&#10;  &#10;  At index 6 diff: 'NOT_SENT' != 'INDETERMINATE'&#10;  &#10;  Full diff:&#10;    [&#10;        'ACCEPTED',&#10;        'REJECTED',&#10;        'RETRYABLE_FAILURE',&#10;        'RATE_LIMITED',&#10;        'AUTH_OR_CLOCK',&#10;        'STATE_CONFLICT',&#10;  +     'NOT_SENT',&#10;        'INDETERMINATE',&#10;  -     'NOT_SENT',&#10;    ]">def test_the_seven_classes_of_the_table_in_order() -&gt; None:
+&gt;       assert [member.value for member in OutcomeClass] == [
+            "ACCEPTED",
+            "REJECTED",
+            "RETRYABLE_FAILURE",
+            "RATE_LIMITED",
+            "AUTH_OR_CLOCK",
+            "STATE_CONFLICT",
+            "INDETERMINATE",
+            "NOT_SENT",
+        ]
+E       AssertionError: assert ['ACCEPTED', 'REJECTED', 'RETRYABLE_FAILURE', 'RATE_LIMITED', 'AUTH_OR_CLOCK', 'STATE_CONFLICT', 'NOT_SENT', 'INDETERMINATE'] == ['ACCEPTED', 'REJECTED', 'RETRYABLE_FAILURE', 'RATE_LIMITED', 'AUTH_OR_CLOCK', 'STATE_CONFLICT', 'INDETERMINATE', 'NOT_SENT']
+E         
+E         At index 6 diff: 'NOT_SENT' != 'INDETERMINATE'
+E         
+E         Full diff:
+E           [
+E               'ACCEPTED',
+E               'REJECTED',
+E               'RETRYABLE_FAILURE',
+E               'RATE_LIMITED',
+E               'AUTH_OR_CLOCK',
+E               'STATE_CONFLICT',
+E         +     'NOT_SENT',
+E               'INDETERMINATE',
+E         -     'NOT_SENT',
+E           ]
+
+tests/unit/exchange_core/test_outcomes.py:62: AssertionError</failure></testcase></testsuite></testsuites>

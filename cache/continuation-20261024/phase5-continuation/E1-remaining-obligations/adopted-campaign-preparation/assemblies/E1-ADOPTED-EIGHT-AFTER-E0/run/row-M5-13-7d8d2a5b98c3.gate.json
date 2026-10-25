@@ -1,0 +1,20 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/execution/test_write_outcome.py::test_transport_fault_is_not_a_read_retry[WRITE]",
+   "kind": "failed",
+   "fingerprint": "2d5aea7664abbf614e4ae928244ff3259dc408164330451ab2324b87f3c5a824",
+   "lines": [
+    "E       AssertionError: assert <OutcomeClass.NOT_SENT: 'NOT_SENT'> is <OutcomeClass.INDETERMINATE: 'INDETERMINATE'>",
+    "E        +  where <OutcomeClass.NOT_SENT: 'NOT_SENT'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.NOT_SENT: 'NOT_SENT'>, rule='write:connect', http_status=None, exchange_code=None, retry_after_s=None, segment=<ContractVenue.USD_M: 'USD_M'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class"
+   ]
+  }
+ ],
+ "skips": {}
+}

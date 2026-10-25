@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="8" time="0.156" timestamp="2026-10-25T17:52:10.426776+00:00" hostname="8885a628571d"><testcase classname="tests.unit.execution.test_venue_models" name="test_order_money_never_coerces_a_number_or_accepts_nonfinite_quantity[0]" time="0.001" /><testcase classname="tests.unit.execution.test_venue_models" name="test_order_money_never_coerces_a_number_or_accepts_nonfinite_quantity[True]" time="0.001" /><testcase classname="tests.unit.execution.test_venue_models" name="test_order_money_never_coerces_a_number_or_accepts_nonfinite_quantity[0.125_0]" time="0.001"><failure message="Failed: DID NOT RAISE ValidationError">value = 0.125
+
+    @pytest.mark.parametrize(
+        "value", [0, True, 0.125, "0.125", D("0"), D("-1"), D("NaN"), D("Infinity")]
+    )
+    def test_order_money_never_coerces_a_number_or_accepts_nonfinite_quantity(value: object) -&gt; None:
+&gt;       with pytest.raises(ValidationError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/unit/execution/test_venue_models.py:194: Failed</failure></testcase><testcase classname="tests.unit.execution.test_venue_models" name="test_order_money_never_coerces_a_number_or_accepts_nonfinite_quantity[0.125_1]" time="0.001"><failure message="Failed: DID NOT RAISE ValidationError">value = '0.125'
+
+    @pytest.mark.parametrize(
+        "value", [0, True, 0.125, "0.125", D("0"), D("-1"), D("NaN"), D("Infinity")]
+    )
+    def test_order_money_never_coerces_a_number_or_accepts_nonfinite_quantity(value: object) -&gt; None:
+&gt;       with pytest.raises(ValidationError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValidationError
+
+tests/unit/execution/test_venue_models.py:194: Failed</failure></testcase><testcase classname="tests.unit.execution.test_venue_models" name="test_order_money_never_coerces_a_number_or_accepts_nonfinite_quantity[value4]" time="0.001" /><testcase classname="tests.unit.execution.test_venue_models" name="test_order_money_never_coerces_a_number_or_accepts_nonfinite_quantity[value5]" time="0.001" /><testcase classname="tests.unit.execution.test_venue_models" name="test_order_money_never_coerces_a_number_or_accepts_nonfinite_quantity[value6]" time="0.000" /><testcase classname="tests.unit.execution.test_venue_models" name="test_order_money_never_coerces_a_number_or_accepts_nonfinite_quantity[value7]" time="0.000" /></testsuite></testsuites>

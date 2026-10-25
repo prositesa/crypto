@@ -1,0 +1,160 @@
+{
+  "ContainerSpec_kwargs": {
+    "command": "command",
+    "image": "image_id",
+    "labels": "gate._labels(label, 'image-root-native-supplement')",
+    "mounts": "(gate.source_mount(source), gate.Mount(target=gate.SCRATCH))",
+    "network": "False",
+    "user": "'0:0'"
+  },
+  "IMAGEV2_source_ready": {
+    "bytes": 2400,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-image-helper-candidate-v2\\proof\\source-ready.json",
+    "sha256": "2ce9171f81ba27c699ef76007b346cb65762f92237df1abb876ec69828fa5448"
+  },
+  "command_shape_literal_exact": true,
+  "exact_expected_source_pins": {
+    "deploy/router/brain_spawn_helper.py": "f464bea7801359536ad46e6645d875f60683794020c82fb413cb05885066c071",
+    "tests/unit/deploy/test_brain_spawn_helper.py": "7f84c124c32ec1c990ac9d7afc3544d4175c3758288a8f6ee923383957071fa3"
+  },
+  "expected_native_controls_not_yet_executed": [
+    "actual_nonASCII_unrelated_comm_does_not_break_native_RSS_scan",
+    "actual1120_peer_1101_child_caps_nnp_pgid_limits_fds_directories",
+    "actual_peer_1000_refused",
+    "actual_peer_1101_refused",
+    "actual_peer_1131_refused",
+    "actual1120_missing_root_policy_HELD",
+    "actual1120_unknown_refused",
+    "actual1120_bad-request_refused",
+    "actual1120_changed-tree_refused",
+    "actual_group_TIMEOUT_TERM5_then_KILL",
+    "actual_group_CANCELLED_TERM5_then_KILL",
+    "actual_group_RSS_LIMIT_TERM5_then_KILL",
+    "actual_post_ready_clock_failure_still_KILL_reap_stage_cleanup",
+    "actual_post_exec_parent_death_KILL",
+    "actual_pre_setpriv_parent_death_race_no_target_exec"
+  ],
+  "harness": {
+    "bytes": 12204,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\run_pinned_image_root.py",
+    "sha256": "e8f0121e9dc599c330066462dee361732eeec59ae28feeb0c19620488ebfbd11"
+  },
+  "imports": [
+    "from __future__ import annotations",
+    "import hashlib",
+    "import importlib.util",
+    "import json",
+    "import re",
+    "import sys",
+    "from pathlib import Path, PurePosixPath",
+    "from types import ModuleType",
+    "from typing import Any"
+  ],
+  "native_selection_authority": {
+    "bytes": 4588,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-image-helper-candidate-v2\\proof\\native-selection-proposed.json",
+    "sha256": "052db1d3519153f3c7fafee598b4188a722e8a86781e9d2e0a2a45c1f02b6f52"
+  },
+  "next": "ROOT source read, bind the soon-to-be-frozen IMAGEV2 archive, then explicit separate supplemental launch. No archive or invocation chosen/executed by author.",
+  "reviewed_gate": {
+    "bytes": 86821,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt\\scripts\\linux_gate.py",
+    "sha256": "a01f90bc9b835033b50db3c74d33c92b1b4328fad7a0983bac1c122fe34ecc24"
+  },
+  "runtime_contract": {
+    "container_user": "0:0 supplemental only; default ordinary UID1000 untouched",
+    "failure": "Missing feature ROOT_NATIVE_INFRA, missing/duplicate/malformed witness, prep/runtime/provenance failure =>INFRA; native assertion/nonzero run =>RED; incomplete witness gets no control-pass count",
+    "freshness": "Output ARCH/LABEL mkdir exclusive; no overwrite, no automatic retry",
+    "image": "Existing locked runner_tag/key resolved to immutable sha256 imageID; missing=INFRA; never build/pull",
+    "network": "none",
+    "preparation": "Unchanged inner.prepare snapshot and offline --no-index --no-deps editable Python install; no system/host install",
+    "proof": "Exact15 controls and synthetic SF1=false witness after actual assertions; full raw log and official inner result retained",
+    "resources": "Unchanged create_args memory4g/slot6/PYTEST_TIMEOUT_S7200 and init/pullnever/platform from existing gate",
+    "scope": "Supplemental kernel fixture only; not official gate or production SF1/IMAGE/fullPhase6 acceptance",
+    "source": "RO /src; anonymous /scratch for ordinary preparation; authority fixture only native-root-validated /run private dirs",
+    "source_integrity": "Every manifest source file and exact non-cache source inventory + manifest and ZIP before/after; root .cache generated gate artifacts excluded explicitly"
+  },
+  "static_guard_checks": {
+    "Docker": 0,
+    "Git": 0,
+    "exact_pinned_root_mode_literal": true,
+    "no_build_pull_deploy_or_host_subprocess_authoring": true,
+    "no_product_imports_in_host_harness": true,
+    "official21_execution": 0,
+    "old65_149_replay": 0,
+    "root_native_execution": 0,
+    "router": 0,
+    "source_apply": 0,
+    "strict_source_and_root_witness_checks": true
+  },
+  "status": "FROZEN_SOURCE_PROPOSAL_ROOT_REVIEW_BEFORE_EXECUTION",
+  "syntax_compile_only": "PASS without importing or executing harness/gate/product",
+  "unchanged_gate_API_AST_pins": [
+    {
+      "AST_sha256": "65ce0aa43085360b9e844675d9f46679c27b1035ca4a21c4e49acfbc3f4b011d",
+      "end_line": 338,
+      "line": 328,
+      "name": "ContainerSpec"
+    },
+    {
+      "AST_sha256": "08834a49c15c8716eba5ae72a963cc218fe70d90aae0fdbb22879a2da348954f",
+      "end_line": 355,
+      "line": 341,
+      "name": "create_args"
+    },
+    {
+      "AST_sha256": "06f7120e23ca31df427156a327ff6589fb6ed29ee0cdc83edeab676cd2761460",
+      "end_line": 360,
+      "line": 358,
+      "name": "source_mount"
+    },
+    {
+      "AST_sha256": "76fac41c1e15a1bd13d404fb6d56effdcb2220fc7d90dee05fca2d7884b4c85c",
+      "end_line": 367,
+      "line": 363,
+      "name": "inner_command"
+    },
+    {
+      "AST_sha256": "fc576c364fc551fb211723d01c593672687713fb214b618b23d191b6f1b3282c",
+      "end_line": 1431,
+      "line": 1355,
+      "name": "_InnerRun"
+    },
+    {
+      "AST_sha256": "c9191708908472608901594ad718949fddab325abce7a9891d67d39995822616",
+      "end_line": 1458,
+      "line": 1434,
+      "name": "inner_main"
+    },
+    {
+      "AST_sha256": "4510bcbc3bb271aafbf8b092b492bfd42cd2437be23157efba47321d0dae68f8",
+      "end_line": 1491,
+      "line": 1489,
+      "name": "_image_id"
+    },
+    {
+      "AST_sha256": "ea3cc7f50cfce6286d9fa5773aed6e2bdc7c6e52a9f2aa974f357b0e25edafda",
+      "end_line": 1498,
+      "line": 1494,
+      "name": "runner_tag"
+    },
+    {
+      "AST_sha256": "1f4c02a51462df4a1a1e9938188ff27e45048ef45c125174503d664c58af8e7b",
+      "end_line": 1573,
+      "line": 1551,
+      "name": "acquire_slot"
+    },
+    {
+      "AST_sha256": "9f89f2b6faef6e47b8b06315d605a6878f51a7fb05b8cb1650332ebbd24aca15",
+      "end_line": 1634,
+      "line": 1602,
+      "name": "run_container"
+    },
+    {
+      "AST_sha256": "858ebd86bf35a036afdb248e8cbf577706c85cda8bb129052b996252d085fccf",
+      "end_line": 1741,
+      "line": 1732,
+      "name": "_infra_problems"
+    }
+  ]
+}

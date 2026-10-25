@@ -1,0 +1,32 @@
+{
+  "schema": "finding-only-source-delta-review-v1",
+  "reviewer": "/root/mv14c_review",
+  "date": "2026-10-25",
+  "status": "CLOSED_TWO_ASSIGNED_FINDINGS_THIRD_ROLLBACK_PENDING",
+  "source_ready_sha256": "2ce9171f81ba27c699ef76007b346cb65762f92237df1abb876ec69828fa5448",
+  "parent_review_sha256": "6d296b35b2c15152b7e6a3841aeb3b314f37ca61705a9ecb8b89d520f3671cd5",
+  "closed_findings": [
+    "IMAGE-TEARDOWN-OBSERVATION-FAILURE",
+    "IMAGE-NONASCII-PROC-COMM"
+  ],
+  "findings": [],
+  "bounded_checks": [
+    "_terminate retains real wait_status on private _Child and executes group KILL/waitpid in nested finally even when grace clock/RSS raises; repeated cleanup avoids guessing a second wait status.",
+    "_finish_stage removes the stage in independent finally; simultaneous primary/cleanup failures remain explicit BaseExceptionGroup, not fabricated successful Exit.",
+    "/proc/stat and capability status parse bytes; exact numeric fields/group/RSS arithmetic and vanished-process exceptions retained. ASCII JSON ensure_ascii=True yields same bytes when encoded UTF8.",
+    "New source-only controls use native Unicode PR_SET_NAME on unrelated fixture parent, restored in finally, and a delegated real SystemClock fault only after actual child TERM marker; actual reaping and empty stage are asserted.",
+    "Ordinary21 test functions/decorators remain unchanged; native15 is an unexecuted source plan, not runtime acceptance."
+  ],
+  "independent_open_finding": {
+    "owner": "ROOT/KR4",
+    "scope": "_spawn post-fork rollback before _Child return",
+    "status": "V3_AUTHOR_PENDING",
+    "reason": "Parent-reported _own_group or following failure can leave a forked PID unreturned and outside outer child cleanup. This V2 receipt does not qualify that distinct edge."
+  },
+  "new_executions": 0,
+  "producer_imports": 0,
+  "native_tests": 0,
+  "source_edits": 0,
+  "full_IMAGE_accepted": false,
+  "next": "ROOT/KR4 close owned post-fork rollback in V3; retain original V1/V2 evidence. No whole peer/component replay is requested."
+}

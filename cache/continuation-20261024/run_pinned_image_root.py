@@ -15,6 +15,7 @@ from types import ModuleType
 from typing import Any
 
 BASE = Path(__file__).resolve().parent
+EXPECTED_GATE_SHA256 = "a01f90bc9b835033b50db3c74d33c92b1b4328fad7a0983bac1c122fe34ecc24"
 EXPECTED_FILES = {
     "deploy/router/brain_spawn_helper.py":
         "f464bea7801359536ad46e6645d875f60683794020c82fb413cb05885066c071",
@@ -124,6 +125,8 @@ def main() -> int:
     manifest_path, zip_path = archive / "manifest.json", archive / "source.zip"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     pins = manifest["files"]
+    if not isinstance(manifest.get("head"), str) or re.fullmatch(r"[0-9a-f]{40}", manifest["head"]) is None:
+        raise HarnessInfra("archive source head is malformed")
     if not isinstance(pins, dict) or not pins:
         raise HarnessInfra("archive manifest has no exact source inventory")
     for name, digest in pins.items():
@@ -132,6 +135,8 @@ def main() -> int:
                 or PurePosixPath(name).is_absolute() or ".." in PurePosixPath(name).parts
                 or PurePosixPath(name).as_posix() != name):
             raise HarnessInfra("invalid archive manifest entry")
+    if pins.get("scripts/linux_gate.py") != EXPECTED_GATE_SHA256:
+        raise HarnessInfra("archive gate differs from the reviewed unchanged gate API")
     if any(pins.get(name) != digest for name, digest in EXPECTED_FILES.items()):
         raise HarnessInfra("archive does not contain the exact reviewed IMAGEV2 helper/test")
     initial = inventory(source)
@@ -209,17 +214,27 @@ def main() -> int:
                                "native_witness_sha256": sha(out / "native-witness.json")})
                 exit_code = 0
     except Exception as error:
+        result["status"] = "INFRA"
+        result["reported_control_count"] = 0
+        exit_code = 3
         result["exception_type"] = type(error).__name__
         result["infra_findings"] = [str(error)] if isinstance(error, HarnessInfra) else [
             "supplemental launcher preparation/execution failed; see raw log if present"
         ]
     finally:
-        final = inventory(source)
-        write_json(out / "source-after.json", final)
-        same = final == initial == pins and sha(manifest_path) == manifest_sha and sha(zip_path) == zip_sha
-        result.update({"source_unchanged": same, "all_manifest_files_verified_before_after": True,
-                       "source_before_sha256": sha(out / "source-before.json"),
-                       "source_after_sha256": sha(out / "source-after.json")})
+        try:
+            final = inventory(source)
+            write_json(out / "source-after.json", final)
+            same = (final == initial == pins and sha(manifest_path) == manifest_sha
+                    and sha(zip_path) == zip_sha)
+            result["source_after_sha256"] = sha(out / "source-after.json")
+            result["all_manifest_files_verified_before_after"] = same
+        except Exception as error:
+            same = False
+            result["source_verification_exception_type"] = type(error).__name__
+            result["all_manifest_files_verified_before_after"] = False
+        result.update({"source_unchanged": same,
+                       "source_before_sha256": sha(out / "source-before.json")})
         if (out / "run.log").exists():
             result["log_sha256"] = sha(out / "run.log")
         if not same:

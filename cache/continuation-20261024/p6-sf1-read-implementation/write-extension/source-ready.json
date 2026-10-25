@@ -1,0 +1,159 @@
+{
+  "schema": "SF1-complete-READ-WRITE-NEW2-source-ready-v1",
+  "status": "READ_PLUS_WRITE_IMPLEMENTED_STATIC_GREEN; FIRST_NATIVE_AND_ROOT_MANIFEST_PENDING",
+  "owner": "provider_final_review / ROOTcoord / Codex01a16a93 win-naji",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-sf1-read\\CRYPTO",
+  "branch": "codex/p6-sf1-read",
+  "supersedes_for_adoption": "initial READ source-ready12cd4779; original READ candidate/evidence preserved, no READ native run existed or is relabeled",
+  "extension_claim": {
+    "path": ".cache/continuation-20261024/pr10-merged-e0-18-and-sf1-write-claim/claim.json",
+    "sha256": "08a9ed2813de120a365005fdef8843a18bcc3a611910204c7283c172e8ab863a"
+  },
+  "primary": "si-design PLAN345-348/1882/1920 SF1, documented640si-feed/644cross-container files; ROOT conservative0600temp and explicitfinalmode clarification",
+  "source": {
+    "src/trader_safebox/fsio.py": {
+      "sha256": "81337d67a25077d728f7cc01b8282aecb4649a571d12335e2af7a92735c487e1",
+      "bytes": 15750,
+      "lines": 452,
+      "test_defs": 0,
+      "assert_nodes": 0,
+      "imports": [
+        "collections.abc",
+        "dataclasses",
+        "os",
+        "pathlib",
+        "re",
+        "stat",
+        "sys",
+        "typing"
+      ]
+    },
+    "tests/safebox/frozen/test_fsio.py": {
+      "sha256": "e3afd16483525698c00d020ab5b5dcd013d08c336551b8f44e882fb2a054d423",
+      "bytes": 39180,
+      "lines": 1155,
+      "test_defs": 42,
+      "assert_nodes": 142,
+      "imports": [
+        "collections.abc",
+        "hashlib",
+        "os",
+        "pathlib",
+        "pytest",
+        "re",
+        "select",
+        "signal",
+        "stat",
+        "sys",
+        "trader_safebox",
+        "typing"
+      ]
+    }
+  },
+  "root_final_manifest_rows": [
+    {
+      "path": "src/trader_safebox/fsio.py",
+      "kind": "FILE",
+      "sha256": "81337d67a25077d728f7cc01b8282aecb4649a571d12335e2af7a92735c487e1"
+    },
+    {
+      "path": "tests/safebox/frozen/test_fsio.py",
+      "kind": "INVARIANT",
+      "sha256": "e3afd16483525698c00d020ab5b5dcd013d08c336551b8f44e882fb2a054d423"
+    }
+  ],
+  "READ_preservation": {
+    "src/trader_safebox/fsio.py": {
+      "old_definitions": 12,
+      "all_definition_AST_exact": true,
+      "old_test_defs": 0,
+      "old_assert_nodes": 0
+    },
+    "tests/safebox/frozen/test_fsio.py": {
+      "old_definitions": 28,
+      "all_definition_AST_exact": true,
+      "old_test_defs": 23,
+      "old_assert_nodes": 62
+    }
+  },
+  "static": {
+    "ruff": {
+      "exit": 0,
+      "output": "All checks passed!\n"
+    },
+    "format": {
+      "exit": 0,
+      "output": "2 files already formatted\n"
+    },
+    "mypy": {
+      "exit": 0,
+      "output": "Success: no issues found in 2 source files\n"
+    },
+    "READ_preservation": {
+      "src/trader_safebox/fsio.py": {
+        "old_definitions_exact": 12,
+        "old_asserts": 0
+      },
+      "tests/safebox/frozen/test_fsio.py": {
+        "old_definitions_exact": 28,
+        "old_asserts": 62
+      }
+    },
+    "syntax_compile_without_execution": "PASS2"
+  },
+  "static_raw_hashes": {
+    "format-r1.log": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938",
+    "format-r2.log": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938",
+    "mypy-r1.log": "9c631149c44bf41b82e3a4c895d3e7db8c24e64d62c84d43d98de7483f2d16e1",
+    "mypy-r2.log": "f9b031e5c45aa702cd4fef028d465551cb20a2c4698e0913c7b00766b20ac4d8",
+    "ruff-r1.log": "533a8963032b52651ce6c307b870d34336d018362bb1ca83278f203b298b8a59",
+    "ruff-r2.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+  },
+  "source_proof_sha256": "3fe3656456ddc0bb2b6e64ee3cb62f0d70212810bd5690be64d9830112d67e27",
+  "complete_patch_sha256": "d2c039f4291cd1a213c8f6c1312b96f514a4ea97404dbb8415a99a7a52560da3",
+  "WRITE_diff_sha256": "0f7ff839712d93b80cb8b8a4c6edb1100f7f334b6edf46872255c07565a12e71",
+  "WRITE_API": {
+    "policy": "WritePolicy(name_pattern,temp_pattern,max_bytes,final_mode); explicit privileged caller only, final_mode exactly0600/0640/0644",
+    "function": "write_atomic(folder,name,data,*,policy,temp_name,security_event)->WriteOutcome|None",
+    "outcome": "published=False before rename attempt, None if attempted/unconfirmed, True after successful rename return; directory_synced is acknowledged directory-fsync success, False is unconfirmed; temporary_may_remain records an owned pre-publication temporary may remain without claiming current name ownership.",
+    "error": "FsioWriteError fixed data-free code and outcome; grouped primary/cleanup errors retain identical final publication truth."
+  },
+  "mechanics": [
+    "Existing exact READ API/functions unchanged; all absolute ancestors still descriptor-relative NOFOLLOW/DIRECTORY/CLOEXEC, no resolve/chdir/owner assumption.",
+    "Exclusive one-attempt same-folder temp O_WRONLY|O_CREAT|O_EXCL|O_NOFOLLOW|O_CLOEXEC, initial0600 confirmed by fchmod; no collision retry.",
+    "Bounded native bytes before I/O, complete short-write loop and interrupted-syscall continuation on same FD, reject zero/invalid progress. Explicit documented finalmode before tempfsync; no chown or claim writergid suits every sharedfolder.",
+    "fsync temporary, check heldFD/name regular/nlink1/exactsize/mode/inode identity, same-dir replace over destination symlink, record publication stage, recheck observed final identity, fsync directory.",
+    "All ownedFD close attempted once; no reusedFD retry. Failure does not unlink shared names: conditional identity-based unlink is not atomic, so preserving temporary is explicit safety/cleanup debt accepted by ROOT.",
+    "No rollback claim after rename, no signature/key/seq/trust or path-immutability claim; readers must authenticate only their copied bytes."
+  ],
+  "new_WRITE_oracles": [
+    "Real bytes+atomic replacement with explicit600/640/644 and destination symlink target untouched",
+    "Existing temp regular/symlink/FIFO collision preserves bytes/inode, exactly1attempt",
+    "Bad/special modes, oversize/nonbytes, flatname/sink and samefinal/temp refusals before publication",
+    "Empty/equalcap, actual short native writes +1EINTR, exact tempflags and tempfsync\u2192same-dirrename\u2192dirfsync order",
+    "Native write/tempfsync/rename/dirfsync faults retain accurate observed publication/retainedtemp truth and zeroFD leaks",
+    "Zero/negative/oversized progress refuses; foreign temporary replacement preserved without unlink; pre/postrename identity swaps refuse honestly",
+    "Completed-but-interrupted rename becomes UNKNOWN rather than neverpublished; actualFDreuse after closeEINTR remains open; primary+cleanup grouping retains published/synced stage",
+    "Intermediate symlink ancestor refused for WRITE as well as retained READ realfile controls"
+  ],
+  "actual_executions_by_author": {
+    "native": 0,
+    "pytest": 0,
+    "Docker": 0,
+    "productimports": 0,
+    "Git_mutations": 0,
+    "router": 0,
+    "accounts": 0,
+    "captures": 0
+  },
+  "protected_files": 1314,
+  "other_protected_changes": [],
+  "remaining": [
+    "ROOT final2FILE/INVARIANTmanifest hashes/HANDOFF in same firstsourcecommit; thenfreeze andfirstREAD+WRITE focusednative plusaffectedboundary/scope/closure checks",
+    "Required authoritativegate andONEfinalintegratedreview beforePRmerge",
+    "Safe consumer-owned orphan handling; directory enumeration/persistedSECURITY_EVENT storage; actualsignedrelease/signature/approval-pin/seq/trustedloader/RootPolicy/charter/custody/attestation/authority/context/observer/fullP6",
+    "Sharedfolder ownership/GID/reader access selected by its trusted consumer; this primitive does no chown and claims no universal0600sharedaccess",
+    "Router/accounts/realcaptures/LIVE remainDEFERRED;111correct/GrokS09stillopen"
+  ],
+  "next": "ROOT adopt these finalcomplete NEW2 hashes, not the historical READ-only hashes. Freeze once and run first coherent native component checks. Preserve initialRED staticlogs and originalREAD evidence; no oldpassedcohort replay."
+}

@@ -1,0 +1,64 @@
+{
+  "source": {
+    "src/trader_safebox/fsio.py": {
+      "sha256": "81337d67a25077d728f7cc01b8282aecb4649a571d12335e2af7a92735c487e1",
+      "bytes": 15750,
+      "lines": 452,
+      "test_defs": 0,
+      "assert_nodes": 0,
+      "imports": [
+        "collections.abc",
+        "dataclasses",
+        "os",
+        "pathlib",
+        "re",
+        "stat",
+        "sys",
+        "typing"
+      ]
+    },
+    "tests/safebox/frozen/test_fsio.py": {
+      "sha256": "e3afd16483525698c00d020ab5b5dcd013d08c336551b8f44e882fb2a054d423",
+      "bytes": 39180,
+      "lines": 1155,
+      "test_defs": 42,
+      "assert_nodes": 142,
+      "imports": [
+        "collections.abc",
+        "hashlib",
+        "os",
+        "pathlib",
+        "pytest",
+        "re",
+        "select",
+        "signal",
+        "stat",
+        "sys",
+        "trader_safebox",
+        "typing"
+      ]
+    }
+  },
+  "protected_before_file_count": 1314,
+  "protected_changes": [],
+  "other_protected_changes": [],
+  "READ_preserved": {
+    "src/trader_safebox/fsio.py": {
+      "old_definitions": 12,
+      "all_definition_AST_exact": true,
+      "old_test_defs": 0,
+      "old_assert_nodes": 0
+    },
+    "tests/safebox/frozen/test_fsio.py": {
+      "old_definitions": 28,
+      "all_definition_AST_exact": true,
+      "old_test_defs": 23,
+      "old_assert_nodes": 62
+    }
+  },
+  "frozen_PR13_6f90_archive_gate97452_untouched_by_author": true,
+  "author_source_paths_only": [
+    "src/trader_safebox/fsio.py",
+    "tests/safebox/frozen/test_fsio.py"
+  ]
+}

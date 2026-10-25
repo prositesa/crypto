@@ -17,11 +17,13 @@ from pathlib import Path
 from typing import Final
 
 from tests.conftest import PROJECT_ROOT
+from tests.unit.brain.owned_fault_fixture import observe_owned_fixture
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_cli import (
     RunnerStop,
     StreamParse,
     classify,
+    classify_attestd_tool_fault,
     live_stop_reason,
     parse_status,
     parse_stdout,
@@ -45,7 +47,9 @@ CONTROLS: Final = {
     ProviderId.GROK_CLI: ("K01", "K02"),
 }
 PROVENANCES: Final = frozenset({"CAPTURED", "DOC", "SYNTHETIC"})
-KINDS: Final = frozenset({"call", "status", "version", "watch", "model", "not_applicable"})
+KINDS: Final = frozenset(
+    {"call", "status", "version", "watch", "model", "not_applicable", "owned_tool_fault"}
+)
 TAIL_CHARS: Final = 8192
 """The runner keeps the last 8 KiB of each stream for ``classify`` (task B6)."""
 NOT_APPLICABLE: Final = "N/A"
@@ -188,7 +192,8 @@ MATRIX: Final[
 # surface exists for codex, and the OPENAI_* environment names are forbidden by the spec).
 # Grok S02 also satisfies its schema despite a conflicting prompt; B2 owns semantic grounding.
 # Its call sign-out/quota/throttle/overload texts are uncaptured, so they stay CLI_ERROR.
-# S09 still requires a real runner/watch bridge: absent tool visibility is not N/A or success.
+# Grok S09 has a SYNTHETIC controlled-pipe adapter only. Acceptance additionally needs the
+# exact fixture payload on the real authenticated UID1120/1134 route; it is no vendor capture.
 # S25 has no captured typed API-method field in this account route; this is not a claim
 # that Grok CLI cannot support API keys.
 REQUIRED_CAPTURED: Final = (("S01",), ("S02",), ("S10", "S11"))
@@ -273,7 +278,7 @@ def load(path: Path) -> Fixture:
     assert set(expect) == _EXPECT_KEYS, path
     now = datetime.strptime(given["now_utc"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=UTC)
     stop = _optional_text(given["stop"])
-    return Fixture(
+    fixture = Fixture(
         path=path,
         scenario=body["scenario"],
         provider=ProviderId(body["provider"]),
@@ -296,6 +301,19 @@ def load(path: Path) -> Fixture:
         not_applicable=_optional_text(body.get("not_applicable")),
         sha256=hashlib.sha256(raw).hexdigest(),
     )
+    if fixture.kind == "owned_tool_fault":
+        _owned_context(fixture)
+    return fixture
+
+
+def _owned_context(fixture: Fixture) -> None:
+    """Only the declared synthetic Grok S09 can use the controlled-pipe adapter."""
+    assert fixture.provider is ProviderId.GROK_CLI
+    assert fixture.scenario == "S09" and fixture.provenance == "SYNTHETIC"
+    assert fixture.kind == "owned_tool_fault" and fixture.not_applicable is None
+    assert fixture.exit_code is None and fixture.signal is None and fixture.stop is None
+    assert fixture.stderr == "" and fixture.model is not None
+    assert model_accepted(SPECS[fixture.provider], fixture.model)
 
 
 def fixture_paths() -> list[Path]:
@@ -323,6 +341,17 @@ def _reason_text(reason: BrainReason | None) -> str | None:
 def evaluate(fixture: Fixture) -> Outcome:
     """Run the fixture through the B5 code, the way the runner (task B6) will."""
     spec = SPECS[fixture.provider]
+    if fixture.kind == "owned_tool_fault":
+        _owned_context(fixture)
+        assert fixture.model is not None
+        observed = observe_owned_fixture(fixture.stdout, fixture.model)
+        # Independent raw DATA decoding is not peer authentication. This is only
+        # a corpus component; the separate exact-fixture UID route owns acceptance.
+        found = classify_attestd_tool_fault(
+            observed.decoded.provider_id, observed.decoded.code.value,
+            now_utc=fixture.now_utc,
+        )
+        return Outcome(_reason_text(found.reason), found.detail_code, None, None)
     if fixture.kind == "call":
         parse = parse_stdout(fixture.provider, fixture.stdout)
         found = classify(

@@ -12,6 +12,7 @@ plan B5: "Must NOT ship any unredacted transcript, any e-mail, or any token frag
 """
 
 import hashlib
+import json
 import re
 from collections import Counter
 from datetime import UTC, datetime
@@ -37,11 +38,14 @@ from tests.unit.brain.cli_fixtures import (
     fixture_paths,
     load,
 )
+from tests.unit.brain.owned_fault_fixture import observe_owned_fixture
 from trader_domain.brain_catalog import ProviderId, Role
 from trader_domain.brain_cli import lockdown_fault
 from trader_domain.brain_ids import cycle_id_of, request_id_of
 from trader_domain.brain_specs import SPECS
 from trader_domain.brain_wire import BrainCallResult, BrainReason, CallOutcome
+from trader_harness.supervisor.attest_client import FaultReply
+from trader_safebox.attestd.call_fault_execution import ExecutionHeldError
 
 PATHS: Final = fixture_paths()
 CAPTURE_DIRS: Final = {
@@ -289,3 +293,79 @@ def test_the_readme_names_the_cache_source_and_the_rules() -> None:
         "tests never read `.cache`",
     ):
         assert needed in text, needed
+
+
+def _owned_s09_path() -> Path:
+    return FIXTURES / "grok_cli/s09-documented-tool-event.json"
+
+
+def test_owned_s09_declares_synthetic_component_and_no_cli_result() -> None:
+    fixture = load(_owned_s09_path())
+    assert fixture.provider is ProviderId.GROK_CLI and fixture.scenario == "S09"
+    assert fixture.provenance == "SYNTHETIC" and fixture.kind == "owned_tool_fault"
+    assert fixture.exit_code is None and fixture.signal is None and fixture.stop is None
+    assert fixture.expect_reason == "PROV.LOCKDOWN_VIOLATION"
+    assert fixture.expect_detail == "tool_use:attestd_tool_event"
+    assert fixture.expect_output_json is None and fixture.expect_quota_until is None
+    assert "UID1120/1134" in fixture.derivation
+    assert "no vendor capture" in fixture.source
+
+
+def test_owned_s09_observes_real_pipe_then_decodes_only_negative_data() -> None:
+    fixture = load(_owned_s09_path())
+    assert fixture.model is not None
+    observed = observe_owned_fixture(fixture.stdout, fixture.model)
+    assert observed.factory_opens == 1 and observed.control_eofs == 1
+    assert observed.owner_finished
+    assert type(observed.decoded) is FaultReply
+    assert not hasattr(observed.decoded, "consume_for")
+    assert observed.decoded.provider_id is ProviderId.GROK_CLI
+    assert observed.decoded.model == fixture.model
+    assert observed.decoded.code.value == "TOOL_EVENT"
+    assert json.loads(observed.payload)["type"] == "call.fault"
+    assert b"late clean" not in observed.payload
+    assert b"fixture user" not in observed.payload
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("scenario", "S08"),
+        ("provider", "codex_cli"),
+        ("provenance", "CAPTURED"),
+        ("input.exit_code", 0),
+        ("input.signal", 9),
+        ("input.stop", "cancelled"),
+        ("input.model", "not-a-grok-model"),
+        ("input.stderr_lines", ["controlled untrusted text"]),
+    ],
+)
+def test_owned_kind_cannot_be_donated_to_another_cell_or_process_result(
+    tmp_path: Path, field: str, value: object,
+) -> None:
+    raw = json.loads(_owned_s09_path().read_text(encoding="utf-8"))
+    parent, separator, child = field.partition(".")
+    if separator:
+        raw[parent][child] = value
+    else:
+        raw[parent] = value
+    path = tmp_path / "invalid-owned-cell.json"
+    path.write_text(json.dumps(raw), encoding="utf-8")
+    with pytest.raises((AssertionError, ValueError)):
+        load(path)
+
+
+@pytest.mark.parametrize(
+    "stdout",
+    [
+        '{"type":"result","answer":"clean"}\n',
+        '{"metadata":{"type":"tool_call"}}\n',
+        '{"text":"quoted tool_call"}\n',
+        '{"type":"tool_ready"}\n',
+        '{"type":\n',
+    ],
+    ids=["clean", "nested", "quoted", "unrelated", "invalid"],
+)
+def test_controlled_non_events_cannot_become_a_tool_fault(stdout: str) -> None:
+    with pytest.raises(ExecutionHeldError, match="no completed bound tool observation"):
+        observe_owned_fixture(stdout, "grok-4.7")

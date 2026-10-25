@@ -3,8 +3,9 @@
 One JSON file per provider and scenario of the S01-S26 matrix (brain plan task B5), for the
 providers `claude_cli` (Claude Code 2.1.292), `agy_cli` (Antigravity agy 1.3.5) and, since task
 B13's slices, `codex_cli` (Codex CLI 0.162.1) and `grok_cli` (Grok CLI 1.0.52), plus the
-CAPTURED controls (`k01`, `k02`). The Grok S09 cell remains an explicit missing implementation
-dependency, as described below; this corpus does not yet satisfy the full four-provider matrix.
+CAPTURED controls (`k01`, `k02`). Grok S09 adds a clearly SYNTHETIC controlled-owned-pipe
+cell. Its unit adapter is not peer authentication or a captured vendor event; acceptance also
+requires the exact fixture hash and payload on the genuine UID1120/1134 route described below.
 `tests/unit/brain/test_fixture_conformance.py` runs every
 file through `trader_domain.brain_cli` and checks the outcome it names, its provenance and that no
 secret is in it; the fake CLIs of task B6 replay the same files. The tests never read `.cache`.
@@ -50,16 +51,18 @@ copied.
 
 `kind` is `call` (parse the output and classify the call), `status` (the status probe),
 `version` (`--version`), `watch` (the runner's live stop on standard error), `model` (the spec's
-model grammar) or `not_applicable` (a cell that cannot occur for that provider, with the reason).
+model grammar), `owned_tool_fault` (only SYNTHETIC Grok S09, controlled real pipe to negative
+fault DATA), or `not_applicable` (a cell that cannot occur for that provider, with the reason).
 Each output line is stored as one string; the stream is the lines joined with a newline after
 each. `stop` is the runner's own stop (`brain_cli.RunnerStop`), `now_utc` the injected clock.
 
 ## Grok B13 continuation
 
-The Grok directory contains 27 prepared cells: S01-S26 except S09, plus K01 and K02. The 83
-existing Claude, Gemini and Codex JSON files remain byte-for-byte unchanged. Each Grok matrix
-expectation was typed independently from the plan and capture facts. These additions have not
-yet received native conformance acceptance.
+The retained Grok directory had 27 cells: S01-S26 except S09, plus K01 and K02. The new S09
+completes the 111-file source matrix. All 110 retained JSON files remain byte-for-byte unchanged,
+including the 83 Claude, Gemini and Codex files. Matrix expectations and minimum CAPTURED
+requirements remain independently typed from the plan and capture facts. Adding a file or
+passing the unit adapter does not alone establish full corpus or Phase 6 acceptance.
 
 The source is the retained, sanitized `.cache/brain-design/captures/grok/` directory. CAPTURED
 S01 uses `02c-strict-tools.txt`; S02 uses `03a-schema-conflict.txt`. The captured S02 answer
@@ -78,9 +81,20 @@ quota, throttle and overload response shapes remain uncaptured and classify as `
 without a quota-reset claim. S25 is N/A only for the absent typed API-method field in this
 captured account-status route. It does not claim that Grok CLI cannot support API keys.
 
-S09 remains required as `LOCKDOWN_VIOLATION`. The captured Grok envelope exposes no tool event,
-and the current runner/watch implementation does not yet provide the genuine typed bridge
-needed to replay such a violation. No S09 file, CAPTURED tool event, N/A outcome or successful
-answer is invented. The completeness assertion therefore expects 111 files while
-the current corpus has 110; this debt must close through the actual B6 product path before
-full corpus acceptance. The tests never read `.cache`.
+S09 remains required as `LOCKDOWN_VIOLATION`; the captured Grok envelope still exposes no tool
+event. `s09-documented-tool-event.json` is SYNTHETIC: its documented top-level `tool_call`
+discriminator and later clean text are controlled writer bytes, not an observed vendor frame.
+The dedicated test adapter uses actual owned stdout and control descriptors through the native
+`ToolFaultExecution` observer, its bound negative encoder, the independent untrusted DATA codec
+and the existing pure normalizer. It creates no authenticated receipt, attestation, successful
+answer, `BrainCallResult`, CLI version or execution time. Only this declared SYNTHETIC Grok S09
+may use the new kind; all existing input keys, kinds and capture minima retain their meaning.
+
+Before accepting S09, a separate frozen-source Linux supplemental proof must bind this exact
+tracked fixture hash and reconstructed stdout bytes to an actual UID1120 server and UID1134
+client, native peer checks, the real authenticated client and Runner refusal. Earlier generic
+UID controls cannot donate that fixture-specific proof. The unit adapter and corpus tests never
+read that cache evidence. Release digests, installed vendor tool visibility, a production
+execution factory, IMAGE/SF1 and full Phase 6 remain separate requirements; this synthetic cell
+claims none of them. No extra login, model request, vendor capture or paid call is performed.
+The tests never read `.cache`.

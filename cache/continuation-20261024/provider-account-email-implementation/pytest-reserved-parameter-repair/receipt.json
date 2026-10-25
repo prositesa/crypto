@@ -1,0 +1,91 @@
+{
+  "schema": "provider-identity-pytest-reserved-parameter-repair-v1",
+  "status": "TEST_ONLY_ALPHA_RENAME_STATIC_GREEN; FIRST_IDENTITY_NATIVE_PENDING_ROOT",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt",
+  "changed_path": "tests/unit/brain/test_account_identity.py",
+  "before_sha256": "d547883bc6b433c2e94865d81af1d325df36d5699f4e416fc34ffca8fa7936dc",
+  "after_sha256": "39f06232d96f8313119252991a34bc6631fe2ce56650fe755ec15a34c2fb4e58",
+  "production_unchanged": {
+    "path": "src/trader_domain/brain_identity.py",
+    "sha256": "8a019e5333ef2245ebc4eba28b69ba1bcc90449c559d4a22d1d0f6ed51e3ef8a"
+  },
+  "protected_files": 1335,
+  "protected_changes": [],
+  "alpha_proof": {
+    "entire_module_AST_exact_after_inverse_local_rename": true,
+    "before_AST_sha256": "ddd1bca1fce2447a0591a7babdfb86c5d930e0566b9d542fb633e593a508e7dc",
+    "inverse_AST_sha256": "ddd1bca1fce2447a0591a7babdfb86c5d930e0566b9d542fb633e593a508e7dc",
+    "only_substitutions": [
+      "decorator first parameter string request -> caller_request_id",
+      "target function argument request -> caller_request_id",
+      "target function Name request -> caller_request_id in request=caller_request_id"
+    ],
+    "helper_keyword_request_unchanged": true,
+    "test_function_name_unchanged": true,
+    "four_parameter_data_AST_exact": true,
+    "metrics": {
+      "test_defs": 35,
+      "assert_nodes": 132
+    },
+    "candidate_sha256": "39f06232d96f8313119252991a34bc6631fe2ce56650fe755ec15a34c2fb4e58",
+    "protected_files": 1335,
+    "syntax_compile_without_execution": "PASS1"
+  },
+  "alpha_proof_sha256": "497ca22c585a8876bbbf3556adc5edd01b98f785592d630c2589ae66fc406f1c",
+  "patch_sha256": "42deda6d61889e843ba7abd5e67d04f2c73c105767117e82867715ddb2b49918",
+  "static": {
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/unit/brain/test_account_identity.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt",
+      "exit": 0,
+      "output": "All checks passed!\n"
+    },
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--no-cache",
+        "--check",
+        "tests/unit/brain/test_account_identity.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt",
+      "exit": 0,
+      "output": "1 file already formatted\n"
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-X",
+        "utf8",
+        "-m",
+        "mypy",
+        "--no-incremental",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\provider-account-email-implementation\\pytest-reserved-parameter-repair\\mypy-cache",
+        "tests/unit/brain/test_account_identity.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt",
+      "exit": 0,
+      "output": "Success: no issues found in 1 source file\n"
+    }
+  },
+  "original_native_RED": "ROOT be3b/all1402/rawcb3d6c99...: identity collection failed on pytest reserved request parameter; actual0identity cases; separate fault/boundary/scope73PASS/0skip not rerun here.",
+  "qualification": "Identity had zero executed cases on original collection failure; new native has not run here. Original source-readydddf and original RED logs remain unchanged. Other73 native cases remain qualified on original source; no replay.",
+  "actions": {
+    "production_edits": 0,
+    "other_test_edits": 0,
+    "native": 0,
+    "pytest": 0,
+    "product_imports": 0,
+    "Git": 0,
+    "docs": 0,
+    "router": 0
+  },
+  "next": "ROOT record samecommit/HANDOFF, freeze, and first identity-only native; no rerun73."
+}

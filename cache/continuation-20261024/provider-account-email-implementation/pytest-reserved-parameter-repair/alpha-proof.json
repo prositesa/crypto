@@ -1,0 +1,20 @@
+{
+  "entire_module_AST_exact_after_inverse_local_rename": true,
+  "before_AST_sha256": "ddd1bca1fce2447a0591a7babdfb86c5d930e0566b9d542fb633e593a508e7dc",
+  "inverse_AST_sha256": "ddd1bca1fce2447a0591a7babdfb86c5d930e0566b9d542fb633e593a508e7dc",
+  "only_substitutions": [
+    "decorator first parameter string request -> caller_request_id",
+    "target function argument request -> caller_request_id",
+    "target function Name request -> caller_request_id in request=caller_request_id"
+  ],
+  "helper_keyword_request_unchanged": true,
+  "test_function_name_unchanged": true,
+  "four_parameter_data_AST_exact": true,
+  "metrics": {
+    "test_defs": 35,
+    "assert_nodes": 132
+  },
+  "candidate_sha256": "39f06232d96f8313119252991a34bc6631fe2ce56650fe755ec15a34c2fb4e58",
+  "protected_files": 1335,
+  "syntax_compile_without_execution": "PASS1"
+}

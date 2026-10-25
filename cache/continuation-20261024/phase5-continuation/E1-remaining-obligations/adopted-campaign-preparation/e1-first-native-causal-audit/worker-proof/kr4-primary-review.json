@@ -1,0 +1,1264 @@
+{
+  "audit_binding": {
+    "ROOT_terminal_sha256": "588b691b7f5cb6e4ab25afe86c5575e3e87a9981ef7d59d5fe3c157cb269138b",
+    "auditor_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\audit_saved_results.py",
+    "auditor_sha256": "4dca2e9511e82f24022b2cb1fe1ac5995148aea2a72c226532cf8587881082f0",
+    "bundle_sha256": "1563e96ab2ef6a4ee6f338cbfac725728f1860efecf5d0d73ca2866c467e0a4a",
+    "host_result_sha256": "b590d5335ddfc1c4675ac7029c6c15c49ecb89a0fee9da92e1c816f99dfedf9a",
+    "raw_auditor": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\e1-first-native-causal-audit\\worker-proof\\raw-auditor.json",
+    "raw_auditor_findings": 0,
+    "raw_auditor_sha256": "bb9dffec46936c055d40cf6f4ed2cc243b352d1ddbbc86d269d237ec29f950b8",
+    "results_sha256": "b12a136c93a9f13d285d6067347d42668cca949779843a47b1abbc7874eb43c5"
+  },
+  "counts": {
+    "actual_failure_classes": {
+      "AssertionError": 7,
+      "Failed": 10
+    },
+    "baseline": {
+      "cases": 30,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "baseline_groups": 8,
+    "call_phase_failures": 17,
+    "causal_designated_fault_kills": 8,
+    "collection_setup_import_errors": 0,
+    "fresh_child_pids": 24,
+    "mutant": {
+      "cases": 30,
+      "errors": 0,
+      "failures": 17,
+      "skipped": 0
+    },
+    "new_trial_executions_by_auditor": 0,
+    "restored": {
+      "cases": 30,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0
+    },
+    "skips": 0,
+    "source_faults_reviewed": 8
+  },
+  "findings": [],
+  "limits": {
+    "accepted_kill_credit_owned_by_ROOT": true,
+    "formal_E1_acceptance": false,
+    "full_Phase5_acceptance": false,
+    "missing_historical_ids_still_UNKNOWN": [
+      "M5-14",
+      "M5-15",
+      "M5-21",
+      "M5-87"
+    ],
+    "new_four_not_aliases": true,
+    "property_campaign_profile_not_actual_example_count_claim": true,
+    "retained_property100_not_relabelled_10000": true,
+    "source_Git_docs_memory_native_tests_mutants_Docker_writes_or_execution": 0,
+    "whole_gate83902_separate": true
+  },
+  "next": "ROOT may qualify these eight actual causal kills and record them with source4d91 and this receipt. Preserve raw KILLED_CANDIDATE labels/history and historical missing IDs UNKNOWN. Final authoritative E1 gate and integrated acceptance remain separate; no trial replay recommended.",
+  "rows": [
+    {
+      "ROOT_acceptance": "PENDING_ROOT_DISPOSITION_NOT_AUTOMATIC_FROM_DRIVER_CANDIDATE",
+      "actual_mutant_sha256": "1d158c1ba6b0f9b25175422e759678fef0fc553b13011adc57d1e11161282417",
+      "actual_named_call_failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "last_trace_line": "tests/unit/execution/test_write_outcome.py:258: AssertionError",
+          "message": "assert <OutcomeClass.NOT_SENT: 'NOT_SENT'> is <OutcomeClass.INDETERMINATE: 'INDETERMINATE'>\n +  where <OutcomeClass.NOT_SENT: 'NOT_SENT'> = ClassifiedWriteOutcome(outcome_class=<OutcomeClass.NOT_SENT: 'NOT_SENT'>, rule='write:connect', http_status=None, exchange_code=None, retry_after_s=None, segment=<ContractVenue.USD_M: 'USD_M'>, reason_code=None, needs_clock_resync=False, guard_code=None, refusal_kind=None, retry_after_ms=None, not_ready=None).outcome_class",
+          "nodeid": "tests/unit/execution/test_write_outcome.py::test_transport_fault_is_not_a_read_retry[WRITE]",
+          "when": "call"
+        }
+      ],
+      "base_sha256": "a718b650aead56222fa16acbd3b8de0b9c8d62c8f1e519bde9ed0486ae104333",
+      "disposition": "CAUSAL_DESIGNATED_PRIMARY_KILL_REVIEW_CLOSED",
+      "errors": 0,
+      "full_1324_private_and_source_restored": true,
+      "id": "M5-13",
+      "independent_manual_cause": "WRITE may already have reached the exchange. The mutant maps WRITE to NOT_SENT instead of INDETERMINATE; the WRITE parameter directly observes that wrong enum. CONNECT and READ controls remain passing.",
+      "origin_category": "KNOWN_RETAINED_NUMBERED",
+      "path": "src/trader_domain/outcomes.py",
+      "primary_nodes": [
+        "tests/unit/execution/test_write_outcome.py::test_transport_fault_is_not_a_read_retry"
+      ],
+      "qualified_scope": "_write_fault",
+      "requirement": "docs/spec/master-prompt.md:64 Never assume an order failed because the API request timed out. ; .cache/p5-design/PLAN.md:754 NOT_SENT: a transport fault in phase CONNECT, or a local refusal ; .cache/p5-design/PLAN.md:772 a transport fault in phase WRITE or READ; ; .cache/p5-design/PLAN.md:2111 FAULT WRITE or READ | INDETERMINATE",
+      "skips": 0,
+      "stages": [
+        {
+          "counts": {
+            "cases": 3,
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0
+          },
+          "pid": 51,
+          "profile": {
+            "database_is_none": true,
+            "deadline_is_none": true,
+            "derandomize": true,
+            "max_examples": 500,
+            "name": "gate"
+          },
+          "proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\baseline-ce9fa3d6110ebf61fac16599.imports.json",
+          "proof_sha256": "60a36d99b4cde4c69a9fca67ca2dccb957af0646a61e7a77372e43cdae93c7c0",
+          "stage": "baseline",
+          "target_after": {
+            "kind": "python_module",
+            "module": "trader_domain.outcomes",
+            "path": "/work/src/trader_domain/outcomes.py",
+            "sha256": "a718b650aead56222fa16acbd3b8de0b9c8d62c8f1e519bde9ed0486ae104333"
+          },
+          "target_before": {
+            "kind": "python_module",
+            "module": "trader_domain.outcomes",
+            "path": "/work/src/trader_domain/outcomes.py",
+            "sha256": "a718b650aead56222fa16acbd3b8de0b9c8d62c8f1e519bde9ed0486ae104333"
+          },
+          "xml": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\baseline-ce9fa3d6110ebf61fac16599.xml",
+          "xml_sha256": "567890399f639db294416dcfa444b5e70b7d752cef2267606ccf768259002d4d"
+        },
+        {
+          "counts": {
+            "cases": 3,
+            "errors": 0,
+            "failures": 1,
+            "skipped": 0
+          },
+          "pid": 55,
+          "profile": {
+            "database_is_none": true,
+            "deadline_is_none": true,
+            "derandomize": true,
+            "max_examples": 500,
+            "name": "gate"
+          },
+          "proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\row-M5-13-7d8d2a5b98c3.imports.json",
+          "proof_sha256": "325f996d7e4d3fb99fa713cdd3cb1e62cc3f8f40592753546cea062512f41748",
+          "stage": "mutant",
+          "target_after": {
+            "kind": "python_module",
+            "module": "trader_domain.outcomes",
+            "path": "/work/src/trader_domain/outcomes.py",
+            "sha256": "1d158c1ba6b0f9b25175422e759678fef0fc553b13011adc57d1e11161282417"
+          },
+          "target_before": {
+            "kind": "python_module",
+            "module": "trader_domain.outcomes",
+            "path": "/work/src/trader_domain/outcomes.py",
+            "sha256": "1d158c1ba6b0f9b25175422e759678fef0fc553b13011adc57d1e11161282417"
+          },
+          "xml": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\row-M5-13-7d8d2a5b98c3.xml",
+          "xml_sha256": "7b8bd0d48ea84d8e75a397a42b39b6da9f0219059a0c8b40899d27822f4dfef4"
+        },
+        {
+          "counts": {
+            "cases": 3,
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0
+          },
+          "pid": 59,
+          "profile": {
+            "database_is_none": true,
+            "deadline_is_none": true,
+            "derandomize": true,
+            "max_examples": 500,
+            "name": "gate"
+          },
+          "proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\row-M5-13-7d8d2a5b98c3-restored.imports.json",
+          "proof_sha256": "1ef32e262fbf5994937b18a26d27eeef3918c6d8d831989246c35f6778694a51",
+          "stage": "restored",
+          "target_after": {
+            "kind": "python_module",
+            "module": "trader_domain.outcomes",
+            "path": "/work/src/trader_domain/outcomes.py",
+            "sha256": "a718b650aead56222fa16acbd3b8de0b9c8d62c8f1e519bde9ed0486ae104333"
+          },
+          "target_before": {
+            "kind": "python_module",
+            "module": "trader_domain.outcomes",
+            "path": "/work/src/trader_domain/outcomes.py",
+            "sha256": "a718b650aead56222fa16acbd3b8de0b9c8d62c8f1e519bde9ed0486ae104333"
+          },
+          "xml": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\row-M5-13-7d8d2a5b98c3-restored.xml",
+          "xml_sha256": "d2643025e7c3e43c7bfe37dda7525aec811ebe1eb7ba7b52676b17381ded9e4c"
+        }
+      ]
+    },
+    {
+      "ROOT_acceptance": "PENDING_ROOT_DISPOSITION_NOT_AUTOMATIC_FROM_DRIVER_CANDIDATE",
+      "actual_mutant_sha256": "7d40e5b83deb621aa591c665fd046d4209b1c79064b9de04c18cf49a39b37f2f",
+      "actual_named_call_failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "last_trace_line": "tests/unit/exchange_core/test_outcomes.py:62: AssertionError",
+          "message": "assert ['ACCEPTED', 'REJECTED', 'RETRYABLE_FAILURE', 'RATE_LIMITED', 'AUTH_OR_CLOCK', 'STATE_CONFLICT', 'NOT_SENT', 'INDETERMINATE'] == ['ACCEPTED', 'REJECTED', 'RETRYABLE_FAILURE', 'RATE_LIMITED', 'AUTH_OR_CLOCK', 'STATE_CONFLICT', 'INDETERMINATE', 'NOT_SENT']\n  \n  At index 6 diff: 'NOT_SENT' != 'INDETERMINATE'\n  \n  Full diff:\n    [\n        'ACCEPTED',\n        'REJECTED',\n        'RETRYABLE_FAILURE',\n        'RATE_LIMITED',\n        'AUTH_OR_CLOCK',\n        'STATE_CONFLICT',\n  +     'NOT_SENT',\n        'INDETERMINATE',\n  -     'NOT_SENT',\n    ]",
+          "nodeid": "tests/unit/exchange_core/test_outcomes.py::test_the_seven_classes_of_the_table_in_order",
+          "when": "call"
+        }
+      ],
+      "base_sha256": "a718b650aead56222fa16acbd3b8de0b9c8d62c8f1e519bde9ed0486ae104333",
+      "disposition": "CAUSAL_DESIGNATED_PRIMARY_KILL_REVIEW_CLOSED",
+      "errors": 0,
+      "full_1324_private_and_source_restored": true,
+      "id": "M5-88",
+      "independent_manual_cause": "Moving NOT_SENT ahead of INDETERMINATE violates append-only enum order. The existing independent literal eight-member list fails exactly at index6; values are not silently renumbered or guessed.",
+      "origin_category": "KNOWN_RETAINED_NUMBERED",
+      "path": "src/trader_domain/outcomes.py",
+      "primary_nodes": [
+        "tests/unit/exchange_core/test_outcomes.py::test_the_seven_classes_of_the_table_in_order"
+      ],
+      "qualified_scope": "OutcomeClass",
+      "requirement": ".cache/p5-design/PLAN.md:1063 Append only, never inserted mid-list. ; .cache/p5-design/PLAN.md:1081 Must not: change classify_read_outcome or any existing member or value.",
+      "skips": 0,
+      "stages": [
+        {
+          "counts": {
+            "cases": 1,
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0
+          },
+          "pid": 27,
+          "profile": {
+            "database_is_none": true,
+            "deadline_is_none": true,
+            "derandomize": true,
+            "max_examples": 500,
+            "name": "gate"
+          },
+          "proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\baseline-731e14b152424d8d46283eab.imports.json",
+          "proof_sha256": "c0e860571a0c4af719299edffe35759be3cd0d49ea0fc882767301adcd58b70d",
+          "stage": "baseline",
+          "target_after": {
+            "kind": "python_module",
+            "module": "trader_domain.outcomes",
+            "path": "/work/src/trader_domain/outcomes.py",
+            "sha256": "a718b650aead56222fa16acbd3b8de0b9c8d62c8f1e519bde9ed0486ae104333"
+          },
+          "target_before": {
+            "kind": "python_module",
+            "module": "trader_domain.outcomes",
+            "path": "/work/src/trader_domain/outcomes.py",
+            "sha256": "a718b650aead56222fa16acbd3b8de0b9c8d62c8f1e519bde9ed0486ae104333"
+          },
+          "xml": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\baseline-731e14b152424d8d46283eab.xml",
+          "xml_sha256": "0efea7a923f64e459373dcc014466508396bd3fff6381bd9d48983a7920181c7"
+        },
+        {
+          "counts": {
+            "cases": 1,
+            "errors": 0,
+            "failures": 1,
+            "skipped": 0
+          },
+          "pid": 63,
+          "profile": {
+            "database_is_none": true,
+            "deadline_is_none": true,
+            "derandomize": true,
+            "max_examples": 500,
+            "name": "gate"
+          },
+          "proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\row-M5-88-f052644690e7.imports.json",
+          "proof_sha256": "cc38bd3ae47cc4c12218cb9a920ec15d32ec45b8efa3c0b2d251b65e47b0a48e",
+          "stage": "mutant",
+          "target_after": {
+            "kind": "python_module",
+            "module": "trader_domain.outcomes",
+            "path": "/work/src/trader_domain/outcomes.py",
+            "sha256": "7d40e5b83deb621aa591c665fd046d4209b1c79064b9de04c18cf49a39b37f2f"
+          },
+          "target_before": {
+            "kind": "python_module",
+            "module": "trader_domain.outcomes",
+            "path": "/work/src/trader_domain/outcomes.py",
+            "sha256": "7d40e5b83deb621aa591c665fd046d4209b1c79064b9de04c18cf49a39b37f2f"
+          },
+          "xml": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\row-M5-88-f052644690e7.xml",
+          "xml_sha256": "42e079f8550f3539486839bdb2f1e79ad1309779d7b4ae950f27346c211b8b45"
+        },
+        {
+          "counts": {
+            "cases": 1,
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0
+          },
+          "pid": 65,
+          "profile": {
+            "database_is_none": true,
+            "deadline_is_none": true,
+            "derandomize": true,
+            "max_examples": 500,
+            "name": "gate"
+          },
+          "proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\row-M5-88-f052644690e7-restored.imports.json",
+          "proof_sha256": "ff6b74770d398ce17b472147d7f8d469b577be2a4e8f04f8c922e291da44eb1e",
+          "stage": "restored",
+          "target_after": {
+            "kind": "python_module",
+            "module": "trader_domain.outcomes",
+            "path": "/work/src/trader_domain/outcomes.py",
+            "sha256": "a718b650aead56222fa16acbd3b8de0b9c8d62c8f1e519bde9ed0486ae104333"
+          },
+          "target_before": {
+            "kind": "python_module",
+            "module": "trader_domain.outcomes",
+            "path": "/work/src/trader_domain/outcomes.py",
+            "sha256": "a718b650aead56222fa16acbd3b8de0b9c8d62c8f1e519bde9ed0486ae104333"
+          },
+          "xml": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\row-M5-88-f052644690e7-restored.xml",
+          "xml_sha256": "ffd8dca554314d1e87e053f45e64cbf001e4fd59449402483ab19b7e4dab5c97"
+        }
+      ]
+    },
+    {
+      "ROOT_acceptance": "PENDING_ROOT_DISPOSITION_NOT_AUTOMATIC_FROM_DRIVER_CANDIDATE",
+      "actual_mutant_sha256": "7fcc0925ccbcb795fc17f356137abc00cbef88a864f6e3105b251417a0201683",
+      "actual_named_call_failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "last_trace_line": "tests/unit/execution/test_write_outcome.py:553: AssertionError",
+          "message": "writes must not use the read classifier",
+          "nodeid": "tests/unit/execution/test_write_outcome.py::test_write_mapping_is_immutable_and_never_calls_read_classifier",
+          "when": "call"
+        }
+      ],
+      "base_sha256": "a718b650aead56222fa16acbd3b8de0b9c8d62c8f1e519bde9ed0486ae104333",
+      "disposition": "CAUSAL_DESIGNATED_PRIMARY_KILL_REVIEW_CLOSED",
+      "errors": 0,
+      "full_1324_private_and_source_restored": true,
+      "id": "M5-89",
+      "independent_manual_cause": "The real write-classifier path calls the forbidden read classifier. The test-owned fail-fast read-classifier trap raises its explicit boundary AssertionError through _write_raw, before any later unrelated assertions. Valid native write baseline/restoration return INDETERMINATE.",
+      "origin_category": "KNOWN_RETAINED_NUMBERED",
+      "path": "src/trader_domain/outcomes.py",
+      "primary_nodes": [
+        "tests/unit/execution/test_write_outcome.py::test_write_mapping_is_immutable_and_never_calls_read_classifier"
+      ],
+      "qualified_scope": "_write_raw",
+      "requirement": ".cache/p5-design/PLAN.md:754 NOT_SENT: a transport fault in phase CONNECT, or a local refusal ; .cache/p5-design/PLAN.md:772 a transport fault in phase WRITE or READ; ; .cache/p5-design/PLAN.md:1081 Must not: change classify_read_outcome or any existing member or value.",
+      "skips": 0,
+      "stages": [
+        {
+          "counts": {
+            "cases": 1,
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0
+          },
+          "pid": 23,
+          "profile": {
+            "database_is_none": true,
+            "deadline_is_none": true,
+            "derandomize": true,
+            "max_examples": 500,
+            "name": "gate"
+          },
+          "proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\baseline-6a6d0b538ccb9c560bbd8d4a.imports.json",
+          "proof_sha256": "3c7526242bce0dfe6c3e8b6ccf0af7f1c76bf921a4341fa7f674be7755d059b6",
+          "stage": "baseline",
+          "target_after": {
+            "kind": "python_module",
+            "module": "trader_domain.outcomes",
+            "path": "/work/src/trader_domain/outcomes.py",
+            "sha256": "a718b650aead56222fa16acbd3b8de0b9c8d62c8f1e519bde9ed0486ae104333"
+          },
+          "target_before": {
+            "kind": "python_module",
+            "module": "trader_domain.outcomes",
+            "path": "/work/src/trader_domain/outcomes.py",
+            "sha256": "a718b650aead56222fa16acbd3b8de0b9c8d62c8f1e519bde9ed0486ae104333"
+          },
+          "xml": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\baseline-6a6d0b538ccb9c560bbd8d4a.xml",
+          "xml_sha256": "91948de0cf9eba9fe59f04e32db87ad1587dd30af90a93d9331120a18b3f59ea"
+        },
+        {
+          "counts": {
+            "cases": 1,
+            "errors": 0,
+            "failures": 1,
+            "skipped": 0
+          },
+          "pid": 67,
+          "profile": {
+            "database_is_none": true,
+            "deadline_is_none": true,
+            "derandomize": true,
+            "max_examples": 500,
+            "name": "gate"
+          },
+          "proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\row-M5-89-729ddd07392e.imports.json",
+          "proof_sha256": "7bf9cad445e9e2af60eeca1116d84138127807b282e980617ec9b95645549230",
+          "stage": "mutant",
+          "target_after": {
+            "kind": "python_module",
+            "module": "trader_domain.outcomes",
+            "path": "/work/src/trader_domain/outcomes.py",
+            "sha256": "7fcc0925ccbcb795fc17f356137abc00cbef88a864f6e3105b251417a0201683"
+          },
+          "target_before": {
+            "kind": "python_module",
+            "module": "trader_domain.outcomes",
+            "path": "/work/src/trader_domain/outcomes.py",
+            "sha256": "7fcc0925ccbcb795fc17f356137abc00cbef88a864f6e3105b251417a0201683"
+          },
+          "xml": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\row-M5-89-729ddd07392e.xml",
+          "xml_sha256": "2018858fde90ba6ee72ebb89d0f3fb2ef38dcac684b38eac8c2f2a821ce601a7"
+        },
+        {
+          "counts": {
+            "cases": 1,
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0
+          },
+          "pid": 69,
+          "profile": {
+            "database_is_none": true,
+            "deadline_is_none": true,
+            "derandomize": true,
+            "max_examples": 500,
+            "name": "gate"
+          },
+          "proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\row-M5-89-729ddd07392e-restored.imports.json",
+          "proof_sha256": "077015e92dd142f12f43c7fb79c3a12032cde71fdf533fecabefd80531f8f7f0",
+          "stage": "restored",
+          "target_after": {
+            "kind": "python_module",
+            "module": "trader_domain.outcomes",
+            "path": "/work/src/trader_domain/outcomes.py",
+            "sha256": "a718b650aead56222fa16acbd3b8de0b9c8d62c8f1e519bde9ed0486ae104333"
+          },
+          "target_before": {
+            "kind": "python_module",
+            "module": "trader_domain.outcomes",
+            "path": "/work/src/trader_domain/outcomes.py",
+            "sha256": "a718b650aead56222fa16acbd3b8de0b9c8d62c8f1e519bde9ed0486ae104333"
+          },
+          "xml": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\row-M5-89-729ddd07392e-restored.xml",
+          "xml_sha256": "e2e6edf580064160436385de31891c51e829e1550d2c508ea9690ec83306d155"
+        }
+      ]
+    },
+    {
+      "ROOT_acceptance": "PENDING_ROOT_DISPOSITION_NOT_AUTOMATIC_FROM_DRIVER_CANDIDATE",
+      "actual_mutant_sha256": "e9ade80acecafedaa968236b6982835761ebd56d1f16452ad8f988c825092528",
+      "actual_named_call_failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "last_trace_line": "tests/unit/execution/test_ids.py:144: AssertionError",
+          "message": "assert 'entL003629MXWH289J4JZW1HFEQPYJ8W' == 'entL00AXN9W644JHBQG4X6ZVVA5P9FPM'\n  \n  - entL00AXN9W644JHBQG4X6ZVVA5P9FPM\n  + entL003629MXWH289J4JZW1HFEQPYJ8W",
+          "nodeid": "tests/unit/execution/test_ids.py::test_literal_golden_vectors_match_the_independent_codec_and_wire_form[key0-ent-L-USD_M-0-entL00AXN9W644JHBQG4X6ZVVA5P9FPM]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "last_trace_line": "tests/unit/execution/test_ids.py:144: AssertionError",
+          "message": "assert 'drlP03NE98VKGK0XC37QSENWVFNWY3W9' == 'drlP037A7FCW9C79WYTBRSSKV0SZ6QBC'\n  \n  - drlP037A7FCW9C79WYTBRSSKV0SZ6QBC\n  + drlP03NE98VKGK0XC37QSENWVFNWY3W9",
+          "nodeid": "tests/unit/execution/test_ids.py::test_literal_golden_vectors_match_the_independent_codec_and_wire_form[key1-drl-P-BYBIT_LINEAR-1-drlP037A7FCW9C79WYTBRSSKV0SZ6QBC]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "last_trace_line": "tests/unit/execution/test_ids.py:144: AssertionError",
+          "message": "assert 'lguS997WYFC7V73WB9R2ZY0AMX8FQSNY' == 'lguS992Y3X44FARV2NSE5DTDCWSMR3KJ'\n  \n  - lguS992Y3X44FARV2NSE5DTDCWSMR3KJ\n  + lguS997WYFC7V73WB9R2ZY0AMX8FQSNY",
+          "nodeid": "tests/unit/execution/test_ids.py::test_literal_golden_vectors_match_the_independent_codec_and_wire_form[key2-lgu-S-KRAKEN_PF-5-lguS992Y3X44FARV2NSE5DTDCWSMR3KJ]",
+          "when": "call"
+        }
+      ],
+      "base_sha256": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945",
+      "disposition": "CAUSAL_DESIGNATED_PRIMARY_KILL_REVIEW_CLOSED",
+      "errors": 0,
+      "full_1324_private_and_source_restored": true,
+      "id": "E1-KNOWN-RANDOM-CID",
+      "independent_manual_cause": "Replacing the digest suffix with actual os.urandom breaks all three fixed 32-character IDs. Each independent stdlib JSON/SHA256/RFC32 oracle matches its literal golden before the production client_id comparison fails. The observed random outputs are not used as an oracle or credited as repeated faults.",
+      "origin_category": "KNOWN_RETAINED_UNNUMBERED_NOT_A_MISSING_HISTORICAL_ALIAS",
+      "path": "src/trader_domain/exec_ids.py",
+      "primary_nodes": [
+        "tests/unit/execution/test_ids.py::test_literal_golden_vectors_match_the_independent_codec_and_wire_form"
+      ],
+      "qualified_scope": "client_id",
+      "requirement": "docs/spec/master-prompt.md:67 Prevent duplicate trades using persistent client order IDs, deterministic trade intent IDs ; .cache/p5-design/PLAN.md:89 SHA-256(canonical {v:1, ti, revision, purpose, attempt, slice, venue, book}). ; .cache/p5-design/PLAN.md:92 A restart that re-derives a dispatch can never mint a second id. ; .cache/p5-design/PLAN.md:447 no random, no uuid, no os.urandom ; .cache/p5-design/PLAN.md:2040 32 characters with no dash;",
+      "skips": 0,
+      "stages": [
+        {
+          "counts": {
+            "cases": 3,
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0
+          },
+          "pid": 38,
+          "profile": {
+            "database_is_none": true,
+            "deadline_is_none": true,
+            "derandomize": true,
+            "max_examples": 500,
+            "name": "gate"
+          },
+          "proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\baseline-9bfd61be19550b272d686c70.imports.json",
+          "proof_sha256": "58bdb30162f2abcbea1b7173c40f77aeb76da3d6a2760193df9f2da6e473f12b",
+          "stage": "baseline",
+          "target_after": {
+            "kind": "python_module",
+            "module": "trader_domain.exec_ids",
+            "path": "/work/src/trader_domain/exec_ids.py",
+            "sha256": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945"
+          },
+          "target_before": {
+            "kind": "python_module",
+            "module": "trader_domain.exec_ids",
+            "path": "/work/src/trader_domain/exec_ids.py",
+            "sha256": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945"
+          },
+          "xml": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\baseline-9bfd61be19550b272d686c70.xml",
+          "xml_sha256": "c1c0d0331f0c3100767ad672d670f1c8accdb443b8db35813d7f1fa87b40d868"
+        },
+        {
+          "counts": {
+            "cases": 3,
+            "errors": 0,
+            "failures": 3,
+            "skipped": 0
+          },
+          "pid": 71,
+          "profile": {
+            "database_is_none": true,
+            "deadline_is_none": true,
+            "derandomize": true,
+            "max_examples": 500,
+            "name": "gate"
+          },
+          "proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\row-E1-KNOWN-RANDOM-CID-2de6297dc045.imports.json",
+          "proof_sha256": "3df6d6f735c38036234dcd0e27c913aeca50a4cfe35984e1f5c63e7b76afd866",
+          "stage": "mutant",
+          "target_after": {
+            "kind": "python_module",
+            "module": "trader_domain.exec_ids",
+            "path": "/work/src/trader_domain/exec_ids.py",
+            "sha256": "e9ade80acecafedaa968236b6982835761ebd56d1f16452ad8f988c825092528"
+          },
+          "target_before": {
+            "kind": "python_module",
+            "module": "trader_domain.exec_ids",
+            "path": "/work/src/trader_domain/exec_ids.py",
+            "sha256": "e9ade80acecafedaa968236b6982835761ebd56d1f16452ad8f988c825092528"
+          },
+          "xml": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\row-E1-KNOWN-RANDOM-CID-2de6297dc045.xml",
+          "xml_sha256": "f4adfb361fa79b30fb16e70162d544dfc9d3e35fc5b3a5dc8d48922161956cd7"
+        },
+        {
+          "counts": {
+            "cases": 3,
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0
+          },
+          "pid": 75,
+          "profile": {
+            "database_is_none": true,
+            "deadline_is_none": true,
+            "derandomize": true,
+            "max_examples": 500,
+            "name": "gate"
+          },
+          "proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\row-E1-KNOWN-RANDOM-CID-2de6297dc045-restored.imports.json",
+          "proof_sha256": "90975b75f433cb077cd061fbc3e1f02f771f7069bb0b89e50f1420ffc36f91e9",
+          "stage": "restored",
+          "target_after": {
+            "kind": "python_module",
+            "module": "trader_domain.exec_ids",
+            "path": "/work/src/trader_domain/exec_ids.py",
+            "sha256": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945"
+          },
+          "target_before": {
+            "kind": "python_module",
+            "module": "trader_domain.exec_ids",
+            "path": "/work/src/trader_domain/exec_ids.py",
+            "sha256": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945"
+          },
+          "xml": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\row-E1-KNOWN-RANDOM-CID-2de6297dc045-restored.xml",
+          "xml_sha256": "79f0dad3bcbb665123b86054b160ba60b3b6a5c9918a454458ad44eb6f4f885b"
+        }
+      ]
+    },
+    {
+      "ROOT_acceptance": "PENDING_ROOT_DISPOSITION_NOT_AUTOMATIC_FROM_DRIVER_CANDIDATE",
+      "actual_mutant_sha256": "46d4c295961e626ba563701f15a6b74e74814673b25e2dcf36f38cd97ca0c8ae",
+      "actual_named_call_failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "AssertionError",
+          "last_trace_line": "tests/unit/execution/test_oms_properties.py:190: AssertionError",
+          "message": "assert 1 == 4\n +  where 1 = len({'6W5F14GW93MQEYN3VT2EVJAYYV'})",
+          "nodeid": "tests/unit/execution/test_oms_properties.py::test_cross_book_client_ids_have_distinct_full_ids_and_digest_suffixes",
+          "when": "call"
+        }
+      ],
+      "base_sha256": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945",
+      "disposition": "CAUSAL_DESIGNATED_PRIMARY_KILL_REVIEW_CLOSED",
+      "errors": 0,
+      "full_1324_private_and_source_restored": true,
+      "id": "E1-CF-01-BOOK-HASH-DOMAIN",
+      "independent_manual_cause": "Forcing the canonical hash book to LIVE leaves four visible full IDs distinct but collapses all four suffixes to one. The direct plain-set suffix assertion at offset6 fails 1==4 on a valid explicit example; this proves the hash-domain defect, not just a prefix mismatch. Profile500 is recorded, not a claim of 500 completed valid examples or old100 becoming10k.",
+      "origin_category": "NEW_EXPLICIT_ADOPTED_COUNTERFACTUAL",
+      "path": "src/trader_domain/exec_ids.py",
+      "primary_nodes": [
+        "tests/unit/execution/test_oms_properties.py::test_cross_book_client_ids_have_distinct_full_ids_and_digest_suffixes"
+      ],
+      "qualified_scope": "client_id",
+      "requirement": "docs/spec/master-prompt.md:67 Prevent duplicate trades using persistent client order IDs, deterministic trade intent IDs ; .cache/p5-design/PLAN.md:89 SHA-256(canonical {v:1, ti, revision, purpose, attempt, slice, venue, book}). ; .cache/p5-design/PLAN.md:1071 the cross-book collision property ; .cache/p5-design/PLAN.md:2040 32 characters with no dash;",
+      "skips": 0,
+      "stages": [
+        {
+          "counts": {
+            "cases": 1,
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0
+          },
+          "pid": 25,
+          "profile": {
+            "database_is_none": true,
+            "deadline_is_none": true,
+            "derandomize": true,
+            "max_examples": 500,
+            "name": "gate"
+          },
+          "proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\baseline-706a84d4f81319596ce8b3c6.imports.json",
+          "proof_sha256": "9791f613af3dc1c8dd961b85945e63d5faa544db105b54e83fcd6075a679553d",
+          "stage": "baseline",
+          "target_after": {
+            "kind": "python_module",
+            "module": "trader_domain.exec_ids",
+            "path": "/work/src/trader_domain/exec_ids.py",
+            "sha256": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945"
+          },
+          "target_before": {
+            "kind": "python_module",
+            "module": "trader_domain.exec_ids",
+            "path": "/work/src/trader_domain/exec_ids.py",
+            "sha256": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945"
+          },
+          "xml": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\baseline-706a84d4f81319596ce8b3c6.xml",
+          "xml_sha256": "7430939f3fb1a2ac587c77eeb41870c6849e6b4e50573848f3c0c4013bd738da"
+        },
+        {
+          "counts": {
+            "cases": 1,
+            "errors": 0,
+            "failures": 1,
+            "skipped": 0
+          },
+          "pid": 79,
+          "profile": {
+            "database_is_none": true,
+            "deadline_is_none": true,
+            "derandomize": true,
+            "max_examples": 500,
+            "name": "gate"
+          },
+          "proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\row-E1-CF-01-BOOK-HASH-DOMAIN-c4ee75ed3487.imports.json",
+          "proof_sha256": "2dd2af3cf4ec87acc63e8fd1c1b95ad351ef5932db8007b91edb9a2e897b0218",
+          "stage": "mutant",
+          "target_after": {
+            "kind": "python_module",
+            "module": "trader_domain.exec_ids",
+            "path": "/work/src/trader_domain/exec_ids.py",
+            "sha256": "46d4c295961e626ba563701f15a6b74e74814673b25e2dcf36f38cd97ca0c8ae"
+          },
+          "target_before": {
+            "kind": "python_module",
+            "module": "trader_domain.exec_ids",
+            "path": "/work/src/trader_domain/exec_ids.py",
+            "sha256": "46d4c295961e626ba563701f15a6b74e74814673b25e2dcf36f38cd97ca0c8ae"
+          },
+          "xml": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\row-E1-CF-01-BOOK-HASH-DOMAIN-c4ee75ed3487.xml",
+          "xml_sha256": "74bb75bf3e8bf29c103b8b62d4e270bf89356bd56046b544d72c1cf2fd24d56c"
+        },
+        {
+          "counts": {
+            "cases": 1,
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0
+          },
+          "pid": 81,
+          "profile": {
+            "database_is_none": true,
+            "deadline_is_none": true,
+            "derandomize": true,
+            "max_examples": 500,
+            "name": "gate"
+          },
+          "proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\row-E1-CF-01-BOOK-HASH-DOMAIN-c4ee75ed3487-restored.imports.json",
+          "proof_sha256": "fc592c9f06e6c7d15ee06d96d6cd73c11dac52e444490c41e7a1fd3bc5f2b466",
+          "stage": "restored",
+          "target_after": {
+            "kind": "python_module",
+            "module": "trader_domain.exec_ids",
+            "path": "/work/src/trader_domain/exec_ids.py",
+            "sha256": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945"
+          },
+          "target_before": {
+            "kind": "python_module",
+            "module": "trader_domain.exec_ids",
+            "path": "/work/src/trader_domain/exec_ids.py",
+            "sha256": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945"
+          },
+          "xml": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\row-E1-CF-01-BOOK-HASH-DOMAIN-c4ee75ed3487-restored.xml",
+          "xml_sha256": "16b243a961c09ca15476bbfacc998e9ac64f6ebf89d3e33dacbf5763c9c50ca4"
+        }
+      ]
+    },
+    {
+      "ROOT_acceptance": "PENDING_ROOT_DISPOSITION_NOT_AUTOMATIC_FROM_DRIVER_CANDIDATE",
+      "actual_mutant_sha256": "e4e8bb1e7afcfae377029b0bbae0cc35d3796bf79d0796c06a8ac2cbc79f4305",
+      "actual_named_call_failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "Failed",
+          "last_trace_line": "tests/unit/execution/test_venue_models.py:171: Failed",
+          "message": "DID NOT RAISE ValidationError",
+          "nodeid": "tests/unit/execution/test_venue_models.py::test_scope_never_coerces_or_mixes_an_account_with_another_segment[venue_id-KRAKEN]",
+          "when": "call"
+        }
+      ],
+      "base_sha256": "0560bf01cd57c99f766b65e52aa39372944b9464390dcbdb6d27a917742e4612",
+      "disposition": "CAUSAL_DESIGNATED_PRIMARY_KILL_REVIEW_CLOSED",
+      "errors": 0,
+      "full_1324_private_and_source_restored": true,
+      "id": "E1-CF-02-SCOPE-ACCOUNT-SEGMENT",
+      "independent_manual_cause": "Disabling venue_of(segment) consistency accepts the native VenueId.KRAKEN together with ContractVenue.USD_M in the typed scope. The exact venue_id-KRAKEN parameter no longer raises ValidationError; the other four invalid-type controls still pass.",
+      "origin_category": "NEW_EXPLICIT_ADOPTED_COUNTERFACTUAL",
+      "path": "src/trader_domain/venue_models.py",
+      "primary_nodes": [
+        "tests/unit/execution/test_venue_models.py::test_scope_never_coerces_or_mixes_an_account_with_another_segment"
+      ],
+      "qualified_scope": "VenueScope._account_matches_segment",
+      "requirement": ".cache/p5-design/PLAN.md:2039 use ContractVenue (segment) plus VenueId; ; docs/GLOSSARY.md:485 One host family of one venue, the segment a contract is listed on:",
+      "skips": 0,
+      "stages": [
+        {
+          "counts": {
+            "cases": 5,
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0
+          },
+          "pid": 17,
+          "profile": {
+            "database_is_none": true,
+            "deadline_is_none": true,
+            "derandomize": true,
+            "max_examples": 500,
+            "name": "gate"
+          },
+          "proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\baseline-5142a8eba1dee1d9936bc4ae.imports.json",
+          "proof_sha256": "588c488541ddea4c96e16d139678cef8bd88715cb2cd466d29cb09008b47e816",
+          "stage": "baseline",
+          "target_after": {
+            "kind": "python_module",
+            "module": "trader_domain.venue_models",
+            "path": "/work/src/trader_domain/venue_models.py",
+            "sha256": "0560bf01cd57c99f766b65e52aa39372944b9464390dcbdb6d27a917742e4612"
+          },
+          "target_before": {
+            "kind": "python_module",
+            "module": "trader_domain.venue_models",
+            "path": "/work/src/trader_domain/venue_models.py",
+            "sha256": "0560bf01cd57c99f766b65e52aa39372944b9464390dcbdb6d27a917742e4612"
+          },
+          "xml": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\baseline-5142a8eba1dee1d9936bc4ae.xml",
+          "xml_sha256": "70581ea24b7e3c15d5122586d3ce50fbcd759139a511a08d1c76ab7341f3e9b2"
+        },
+        {
+          "counts": {
+            "cases": 5,
+            "errors": 0,
+            "failures": 1,
+            "skipped": 0
+          },
+          "pid": 83,
+          "profile": {
+            "database_is_none": true,
+            "deadline_is_none": true,
+            "derandomize": true,
+            "max_examples": 500,
+            "name": "gate"
+          },
+          "proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\row-E1-CF-02-SCOPE-ACCOUNT-SEGMENT-1ee1e2a3ab5d.imports.json",
+          "proof_sha256": "501237869bb17a5b11741b9b4b5e3bc44b399d8e2a1360bcf3289e5da4579e29",
+          "stage": "mutant",
+          "target_after": {
+            "kind": "python_module",
+            "module": "trader_domain.venue_models",
+            "path": "/work/src/trader_domain/venue_models.py",
+            "sha256": "e4e8bb1e7afcfae377029b0bbae0cc35d3796bf79d0796c06a8ac2cbc79f4305"
+          },
+          "target_before": {
+            "kind": "python_module",
+            "module": "trader_domain.venue_models",
+            "path": "/work/src/trader_domain/venue_models.py",
+            "sha256": "e4e8bb1e7afcfae377029b0bbae0cc35d3796bf79d0796c06a8ac2cbc79f4305"
+          },
+          "xml": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\row-E1-CF-02-SCOPE-ACCOUNT-SEGMENT-1ee1e2a3ab5d.xml",
+          "xml_sha256": "eb6cd983cde8235f393d2423efac36ef28e7ed5ed4d18e733ba8d1c3d2325dbf"
+        },
+        {
+          "counts": {
+            "cases": 5,
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0
+          },
+          "pid": 89,
+          "profile": {
+            "database_is_none": true,
+            "deadline_is_none": true,
+            "derandomize": true,
+            "max_examples": 500,
+            "name": "gate"
+          },
+          "proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\row-E1-CF-02-SCOPE-ACCOUNT-SEGMENT-1ee1e2a3ab5d-restored.imports.json",
+          "proof_sha256": "8470b2e19319d9932667e95583abb971a6abe86bcaaeca35b393eeed44e5ecc9",
+          "stage": "restored",
+          "target_after": {
+            "kind": "python_module",
+            "module": "trader_domain.venue_models",
+            "path": "/work/src/trader_domain/venue_models.py",
+            "sha256": "0560bf01cd57c99f766b65e52aa39372944b9464390dcbdb6d27a917742e4612"
+          },
+          "target_before": {
+            "kind": "python_module",
+            "module": "trader_domain.venue_models",
+            "path": "/work/src/trader_domain/venue_models.py",
+            "sha256": "0560bf01cd57c99f766b65e52aa39372944b9464390dcbdb6d27a917742e4612"
+          },
+          "xml": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\row-E1-CF-02-SCOPE-ACCOUNT-SEGMENT-1ee1e2a3ab5d-restored.xml",
+          "xml_sha256": "cf8ff132543172a224ca1a617c73d3bff81583517284d0b7ddf20766651c357b"
+        }
+      ]
+    },
+    {
+      "ROOT_acceptance": "PENDING_ROOT_DISPOSITION_NOT_AUTOMATIC_FROM_DRIVER_CANDIDATE",
+      "actual_mutant_sha256": "08b2a5f58f77bfa78527f23c417d4b5ea60d862fac49240c7fc672c11f7a96b6",
+      "actual_named_call_failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "Failed",
+          "last_trace_line": "tests/unit/execution/test_venue_models.py:194: Failed",
+          "message": "DID NOT RAISE ValidationError",
+          "nodeid": "tests/unit/execution/test_venue_models.py::test_order_money_never_coerces_a_number_or_accepts_nonfinite_quantity[0.125_0]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "Failed",
+          "last_trace_line": "tests/unit/execution/test_venue_models.py:194: Failed",
+          "message": "DID NOT RAISE ValidationError",
+          "nodeid": "tests/unit/execution/test_venue_models.py::test_order_money_never_coerces_a_number_or_accepts_nonfinite_quantity[0.125_1]",
+          "when": "call"
+        }
+      ],
+      "base_sha256": "0560bf01cd57c99f766b65e52aa39372944b9464390dcbdb6d27a917742e4612",
+      "disposition": "CAUSAL_DESIGNATED_PRIMARY_KILL_REVIEW_CLOSED",
+      "errors": 0,
+      "full_1324_private_and_source_restored": true,
+      "id": "E1-CF-03-STRICT-DECIMAL-QUANTITY",
+      "independent_manual_cause": "Setting only OrderRequest.quantity strict=False admits the float0.125 and string0.125 which the unchanged typed-money test requires to reject. Both pytest.raises checks fail DID NOT RAISE ValidationError; zero/bool/nonpositive/NaN/infinity controls remain passing. These are two witnesses for one field-policy fault.",
+      "origin_category": "NEW_EXPLICIT_ADOPTED_COUNTERFACTUAL",
+      "path": "src/trader_domain/venue_models.py",
+      "primary_nodes": [
+        "tests/unit/execution/test_venue_models.py::test_order_money_never_coerces_a_number_or_accepts_nonfinite_quantity"
+      ],
+      "qualified_scope": "OrderRequest",
+      "requirement": ".cache/p5-design/PLAN.md:1056 (frozen, Decimal, explicit STP, never a default price). ; .cache/p5-design/PLAN.md:446 no float money; ; docs/GLOSSARY.md:73 Prices, quantities, balances and PnL in currency are decimal strings in JSON",
+      "skips": 0,
+      "stages": [
+        {
+          "counts": {
+            "cases": 8,
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0
+          },
+          "pid": 29,
+          "profile": {
+            "database_is_none": true,
+            "deadline_is_none": true,
+            "derandomize": true,
+            "max_examples": 500,
+            "name": "gate"
+          },
+          "proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\baseline-972eefbdd7a7b6aec7293a7d.imports.json",
+          "proof_sha256": "ad651d96df2e20ac765e8fba9504c7f37308179b53c927431a09d46bd7ea7c29",
+          "stage": "baseline",
+          "target_after": {
+            "kind": "python_module",
+            "module": "trader_domain.venue_models",
+            "path": "/work/src/trader_domain/venue_models.py",
+            "sha256": "0560bf01cd57c99f766b65e52aa39372944b9464390dcbdb6d27a917742e4612"
+          },
+          "target_before": {
+            "kind": "python_module",
+            "module": "trader_domain.venue_models",
+            "path": "/work/src/trader_domain/venue_models.py",
+            "sha256": "0560bf01cd57c99f766b65e52aa39372944b9464390dcbdb6d27a917742e4612"
+          },
+          "xml": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\baseline-972eefbdd7a7b6aec7293a7d.xml",
+          "xml_sha256": "abe1ee01461b21b01a115f03a6d1992242ff703f9520298686761eaf17b21a18"
+        },
+        {
+          "counts": {
+            "cases": 8,
+            "errors": 0,
+            "failures": 2,
+            "skipped": 0
+          },
+          "pid": 95,
+          "profile": {
+            "database_is_none": true,
+            "deadline_is_none": true,
+            "derandomize": true,
+            "max_examples": 500,
+            "name": "gate"
+          },
+          "proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\row-E1-CF-03-STRICT-DECIMAL-QUANTITY-c4fbc08d54fb.imports.json",
+          "proof_sha256": "bf443d6d28fe70f279996b87f00ea46d78a6e74ad78a4367b05df517d688170f",
+          "stage": "mutant",
+          "target_after": {
+            "kind": "python_module",
+            "module": "trader_domain.venue_models",
+            "path": "/work/src/trader_domain/venue_models.py",
+            "sha256": "08b2a5f58f77bfa78527f23c417d4b5ea60d862fac49240c7fc672c11f7a96b6"
+          },
+          "target_before": {
+            "kind": "python_module",
+            "module": "trader_domain.venue_models",
+            "path": "/work/src/trader_domain/venue_models.py",
+            "sha256": "08b2a5f58f77bfa78527f23c417d4b5ea60d862fac49240c7fc672c11f7a96b6"
+          },
+          "xml": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\row-E1-CF-03-STRICT-DECIMAL-QUANTITY-c4fbc08d54fb.xml",
+          "xml_sha256": "93cb61d02fb01cb64f75090433ecdc6ce4b4b06d4df1e1638e2d9687c8777f8d"
+        },
+        {
+          "counts": {
+            "cases": 8,
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0
+          },
+          "pid": 104,
+          "profile": {
+            "database_is_none": true,
+            "deadline_is_none": true,
+            "derandomize": true,
+            "max_examples": 500,
+            "name": "gate"
+          },
+          "proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\row-E1-CF-03-STRICT-DECIMAL-QUANTITY-c4fbc08d54fb-restored.imports.json",
+          "proof_sha256": "8329907d6432b7030c943c73a53975cb964d28ad36e89bbd5e62ce031d0947e5",
+          "stage": "restored",
+          "target_after": {
+            "kind": "python_module",
+            "module": "trader_domain.venue_models",
+            "path": "/work/src/trader_domain/venue_models.py",
+            "sha256": "0560bf01cd57c99f766b65e52aa39372944b9464390dcbdb6d27a917742e4612"
+          },
+          "target_before": {
+            "kind": "python_module",
+            "module": "trader_domain.venue_models",
+            "path": "/work/src/trader_domain/venue_models.py",
+            "sha256": "0560bf01cd57c99f766b65e52aa39372944b9464390dcbdb6d27a917742e4612"
+          },
+          "xml": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\row-E1-CF-03-STRICT-DECIMAL-QUANTITY-c4fbc08d54fb-restored.xml",
+          "xml_sha256": "db8fc2e4548494ca26f11fb926e43bf1bfc0f0ea07f1fb44e6c50ad7b2069288"
+        }
+      ]
+    },
+    {
+      "ROOT_acceptance": "PENDING_ROOT_DISPOSITION_NOT_AUTOMATIC_FROM_DRIVER_CANDIDATE",
+      "actual_mutant_sha256": "f9af6bfca857e2a3c3875fb7ab11f3092f0a8fde8dbe2ee48fbcb2bfaf387553",
+      "actual_named_call_failures": [
+        {
+          "actual_assertion": true,
+          "exception_type": "Failed",
+          "last_trace_line": "tests/unit/execution/test_venue_models.py:638: Failed",
+          "message": "DID NOT RAISE ValueError",
+          "nodeid": "tests/unit/execution/test_venue_models.py::test_only_an_accepted_result_can_carry_native_facts[REJECTED]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "Failed",
+          "last_trace_line": "tests/unit/execution/test_venue_models.py:638: Failed",
+          "message": "DID NOT RAISE ValueError",
+          "nodeid": "tests/unit/execution/test_venue_models.py::test_only_an_accepted_result_can_carry_native_facts[RETRYABLE_FAILURE]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "Failed",
+          "last_trace_line": "tests/unit/execution/test_venue_models.py:638: Failed",
+          "message": "DID NOT RAISE ValueError",
+          "nodeid": "tests/unit/execution/test_venue_models.py::test_only_an_accepted_result_can_carry_native_facts[RATE_LIMITED]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "Failed",
+          "last_trace_line": "tests/unit/execution/test_venue_models.py:638: Failed",
+          "message": "DID NOT RAISE ValueError",
+          "nodeid": "tests/unit/execution/test_venue_models.py::test_only_an_accepted_result_can_carry_native_facts[AUTH_OR_CLOCK]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "Failed",
+          "last_trace_line": "tests/unit/execution/test_venue_models.py:638: Failed",
+          "message": "DID NOT RAISE ValueError",
+          "nodeid": "tests/unit/execution/test_venue_models.py::test_only_an_accepted_result_can_carry_native_facts[STATE_CONFLICT]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "Failed",
+          "last_trace_line": "tests/unit/execution/test_venue_models.py:638: Failed",
+          "message": "DID NOT RAISE ValueError",
+          "nodeid": "tests/unit/execution/test_venue_models.py::test_only_an_accepted_result_can_carry_native_facts[INDETERMINATE]",
+          "when": "call"
+        },
+        {
+          "actual_assertion": true,
+          "exception_type": "Failed",
+          "last_trace_line": "tests/unit/execution/test_venue_models.py:638: Failed",
+          "message": "DID NOT RAISE ValueError",
+          "nodeid": "tests/unit/execution/test_venue_models.py::test_only_an_accepted_result_can_carry_native_facts[NOT_SENT]",
+          "when": "call"
+        }
+      ],
+      "base_sha256": "0560bf01cd57c99f766b65e52aa39372944b9464390dcbdb6d27a917742e4612",
+      "disposition": "CAUSAL_DESIGNATED_PRIMARY_KILL_REVIEW_CLOSED",
+      "errors": 0,
+      "full_1324_private_and_source_restored": true,
+      "id": "E1-CF-04-UNTRUSTED-SNAPSHOT",
+      "independent_manual_cause": "Disabling the outcome.data_trustworthy guard lets all seven non-ACCEPTED OutcomeClass cases carry an otherwise valid typed position snapshot. All seven intended pytest.raises(ValueError, only an ACCEPTED) assertions fail; the ACCEPTED positive control remains passing.",
+      "origin_category": "NEW_EXPLICIT_ADOPTED_COUNTERFACTUAL",
+      "path": "src/trader_domain/venue_models.py",
+      "primary_nodes": [
+        "tests/unit/execution/test_venue_models.py::test_only_an_accepted_result_can_carry_native_facts"
+      ],
+      "qualified_scope": "VenueResult.__post_init__",
+      "requirement": "docs/spec/master-prompt.md:64 Never assume an order failed because the API request timed out. ; .cache/p5-design/PLAN.md:451 UNKNOWN is never success, and an unknown enum value is UNKNOWN; ; .cache/p5-design/PLAN.md:1057 VenueResult(outcome: ClassifiedOutcome, exch_code, snapshot | None).",
+      "skips": 0,
+      "stages": [
+        {
+          "counts": {
+            "cases": 8,
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0
+          },
+          "pid": 42,
+          "profile": {
+            "database_is_none": true,
+            "deadline_is_none": true,
+            "derandomize": true,
+            "max_examples": 500,
+            "name": "gate"
+          },
+          "proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\baseline-af7be0ad5099b74b574342de.imports.json",
+          "proof_sha256": "42634daf1d30aced3e34e7b67d84b2939b5fa6db2a13b3d4665f12113a2f1924",
+          "stage": "baseline",
+          "target_after": {
+            "kind": "python_module",
+            "module": "trader_domain.venue_models",
+            "path": "/work/src/trader_domain/venue_models.py",
+            "sha256": "0560bf01cd57c99f766b65e52aa39372944b9464390dcbdb6d27a917742e4612"
+          },
+          "target_before": {
+            "kind": "python_module",
+            "module": "trader_domain.venue_models",
+            "path": "/work/src/trader_domain/venue_models.py",
+            "sha256": "0560bf01cd57c99f766b65e52aa39372944b9464390dcbdb6d27a917742e4612"
+          },
+          "xml": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\baseline-af7be0ad5099b74b574342de.xml",
+          "xml_sha256": "da43460b4abc1438702db5585286cd1d7a017b4d493e3a69471180230b18ac23"
+        },
+        {
+          "counts": {
+            "cases": 8,
+            "errors": 0,
+            "failures": 7,
+            "skipped": 0
+          },
+          "pid": 113,
+          "profile": {
+            "database_is_none": true,
+            "deadline_is_none": true,
+            "derandomize": true,
+            "max_examples": 500,
+            "name": "gate"
+          },
+          "proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\row-E1-CF-04-UNTRUSTED-SNAPSHOT-99ce9635251c.imports.json",
+          "proof_sha256": "b51145db5f90a9fc352c114db751c4269274ffba3b73337e4112204f886bf6a4",
+          "stage": "mutant",
+          "target_after": {
+            "kind": "python_module",
+            "module": "trader_domain.venue_models",
+            "path": "/work/src/trader_domain/venue_models.py",
+            "sha256": "f9af6bfca857e2a3c3875fb7ab11f3092f0a8fde8dbe2ee48fbcb2bfaf387553"
+          },
+          "target_before": {
+            "kind": "python_module",
+            "module": "trader_domain.venue_models",
+            "path": "/work/src/trader_domain/venue_models.py",
+            "sha256": "f9af6bfca857e2a3c3875fb7ab11f3092f0a8fde8dbe2ee48fbcb2bfaf387553"
+          },
+          "xml": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\row-E1-CF-04-UNTRUSTED-SNAPSHOT-99ce9635251c.xml",
+          "xml_sha256": "26cabb1538a9d33e0bc1055507d7cef4ff09d6ef8fd86b204a2931d4c2649c5a"
+        },
+        {
+          "counts": {
+            "cases": 8,
+            "errors": 0,
+            "failures": 0,
+            "skipped": 0
+          },
+          "pid": 122,
+          "profile": {
+            "database_is_none": true,
+            "deadline_is_none": true,
+            "derandomize": true,
+            "max_examples": 500,
+            "name": "gate"
+          },
+          "proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\row-E1-CF-04-UNTRUSTED-SNAPSHOT-99ce9635251c-restored.imports.json",
+          "proof_sha256": "ae8a3e25a20dfce8d07d57b549a5bf66c5a0c956078847a80a42df851582a2cb",
+          "stage": "restored",
+          "target_after": {
+            "kind": "python_module",
+            "module": "trader_domain.venue_models",
+            "path": "/work/src/trader_domain/venue_models.py",
+            "sha256": "0560bf01cd57c99f766b65e52aa39372944b9464390dcbdb6d27a917742e4612"
+          },
+          "target_before": {
+            "kind": "python_module",
+            "module": "trader_domain.venue_models",
+            "path": "/work/src/trader_domain/venue_models.py",
+            "sha256": "0560bf01cd57c99f766b65e52aa39372944b9464390dcbdb6d27a917742e4612"
+          },
+          "xml": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run\\row-E1-CF-04-UNTRUSTED-SNAPSHOT-99ce9635251c-restored.xml",
+          "xml_sha256": "9e04a3808ba408e9f4582bbb38a058088861784a23f0770eee5c3eef1fcd6253"
+        }
+      ]
+    }
+  ],
+  "scope": "Exact adopted four-known plus four-NEW source counterfactuals only; not fabricated recovery of missing historical IDs.",
+  "source": {
+    "ZIP_sha256": "d06eb6da219ac9f099b901b4b96b8742adec118e4579fe6d98fcda6217f3629e",
+    "files": 1324,
+    "head": "4d91c8c91e083e08c8e6d0bc31332714ccdee104",
+    "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "manifest_sha256": "4c325ebc2dbcc3cae0c4657a91d30b14165444483258ab9f9973d1357463ec0c",
+    "memory": "4g",
+    "native_platform": {
+      "machine": "x86_64",
+      "platform": "linux",
+      "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]"
+    },
+    "network": "none",
+    "profile": "actual gate/max_examples500/derandomize/databaseNone/deadlineNone, all24 child proofs verified by unchanged auditor",
+    "source_and_private_restore": true,
+    "source_test_pins_and_ast": {
+      "src/trader_domain/exec_ids.py": {
+        "independently_read_definitions": {},
+        "sha256": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945"
+      },
+      "src/trader_domain/outcomes.py": {
+        "independently_read_definitions": {},
+        "sha256": "a718b650aead56222fa16acbd3b8de0b9c8d62c8f1e519bde9ed0486ae104333"
+      },
+      "src/trader_domain/venue_models.py": {
+        "independently_read_definitions": {},
+        "sha256": "0560bf01cd57c99f766b65e52aa39372944b9464390dcbdb6d27a917742e4612"
+      },
+      "tests/unit/exchange_core/test_outcomes.py": {
+        "independently_read_definitions": {
+          "test_the_seven_classes_of_the_table_in_order": {
+            "ast_sha256": "4bf3c3c51a6d2d44e2044dc3525c8b4a88eb3c9cd7e6ea1c8f7916cbb689ef83",
+            "line": 61
+          }
+        },
+        "sha256": "988638bc84286810e0acc58c3fe535f5e726dff08ef6896df5790f21696a02b4"
+      },
+      "tests/unit/execution/test_ids.py": {
+        "independently_read_definitions": {
+          "_oracle": {
+            "ast_sha256": "57f12104de8386db03f25f1639f4825deca1498d2cfb74193e33d41404243e5d",
+            "line": 57,
+            "no_calls_to_production_client_id_or_codec": true
+          },
+          "test_literal_golden_vectors_match_the_independent_codec_and_wire_form": {
+            "ast_sha256": "b6acfe0349a9a5a26b7cd65e373b2d7b0dbbb86c423b965fc8f884b01015eb33",
+            "line": 134
+          }
+        },
+        "sha256": "0cc2c144033f5c269a6e96aee073ea350a040a4a53f287ef4301d3c7dcdae5a3"
+      },
+      "tests/unit/execution/test_oms_properties.py": {
+        "independently_read_definitions": {
+          "test_cross_book_client_ids_have_distinct_full_ids_and_digest_suffixes": {
+            "ast_sha256": "fdaa540042434b270cb6e35167c376c81dd9f2ab6e119ff109eb9b1a74978c6f",
+            "line": 168
+          }
+        },
+        "sha256": "1d211602257c1ad7df7e6871875332226ce9ae2d2b45abfe24bceee9d75773bd"
+      },
+      "tests/unit/execution/test_venue_models.py": {
+        "independently_read_definitions": {
+          "test_only_an_accepted_result_can_carry_native_facts": {
+            "ast_sha256": "b7d671aded1404b3a83236b71edca995c6db6eb59d537abac71263f6dffec9a0",
+            "line": 631
+          },
+          "test_order_money_never_coerces_a_number_or_accepts_nonfinite_quantity": {
+            "ast_sha256": "9634f3af027d4b29ca158d8ea9a4db00c81e7604a504b7b3b2d70f46726902ae",
+            "line": 193
+          },
+          "test_scope_never_coerces_or_mixes_an_account_with_another_segment": {
+            "ast_sha256": "1237a9b21606242dc020f06602e9ece3332f9443afefde33659708c350cee91d",
+            "line": 167
+          }
+        },
+        "sha256": "2104dce0382eb7fffec16f72cabda263b836811da7f1eec9a1dffc512600a656"
+      },
+      "tests/unit/execution/test_write_outcome.py": {
+        "independently_read_definitions": {
+          "test_transport_fault_is_not_a_read_retry": {
+            "ast_sha256": "5c48d80c511121e47db054528e2e7a1442e7d2843bae38da8e44d073a8a2f069",
+            "line": 256
+          },
+          "test_write_mapping_is_immutable_and_never_calls_read_classifier": {
+            "ast_sha256": "35849518dbf1c3e6790ded7fcff93ecad326d95f8595b4f16c7ce7c091999106",
+            "line": 549
+          }
+        },
+        "sha256": "38fc5e6d3847826d097789ffd84625b7e5689240445af3be485d94801129e171"
+      }
+    },
+    "user": "1000:1000"
+  },
+  "status": "INDEPENDENT_EIGHT_CAUSAL_PRIMARY_REVIEW_CLOSED"
+}

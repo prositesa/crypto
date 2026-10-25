@@ -1,0 +1,28 @@
+{
+  "schema": "sf1-current-scope-extension-v1",
+  "owner": "Codex01a16a93 ROOT/win-naji",
+  "worker": "provider_final_review",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-sf1-read\\CRYPTO",
+  "branch": "codex/p6-sf1-read",
+  "initial_claim_sha256": "a96c8639d9f3d0f8ad5c306b656ec7461a6fa5bafd59917805f10b4d9fe55c65",
+  "supersedes": "initial READ-only bounded scope; same task branch and exact NEW2 file ownership; adds required SF1 WRITE BEFORE initial coherent source commit/native/finalreview",
+  "direct_edit_only": [
+    "src/trader_safebox/fsio.py",
+    "tests/safebox/frozen/test_fsio.py"
+  ],
+  "READ_preextension_sha256": {
+    "src/trader_safebox/fsio.py": "e115cfd318f524925e1c2a9982519312054a4daf35bae7f78360fb12b6c520ee",
+    "tests/safebox/frozen/test_fsio.py": "c6ba4203af96e3232147b1257da3e375c8736720a47f96aaa4a47802e4df0a8f"
+  },
+  "READ_source_ready_sha256": "12cd4779dad77bea2005ccbb8965bcb31a5696dce33282b103d82b162cc0de54",
+  "cache": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-sf1-read-implementation\\write-extension",
+  "primary": ".cache/si-design/PLAN.md:345-348 SF1 WRITE: samefolder exclusive nofollow temporary, fsync, renameat replaces planted destination symlink; readers trust only verifiedcopy",
+  "WRITE_scope": "real descriptor-relative bounded bytes atomic writer, explicit trusted folder/name/cap/temp policy; native tempO_WRONLY|O_CREAT|O_EXCL|O_NOFOLLOW|O_CLOEXEC/mode0600, writeall handling shortwrites, fsync temp, renameat samefolder over symlink, fsync directory; close/unlink owned temporary safely without retryreusedFD, retain primary+cleanup/publication truth; fixed datafree errors. No automatic retries or signature/trust/release claim. Preserve existing READ behavior and allold23testfunctions/assertions; add native meaningful write/refusal/atomicity/cleanup oracles before first frozen test registration.",
+  "ROOT_only": [
+    "MANIFEST2newrows with finalcomplete hashes",
+    "HANDOFF/Git/native/onefinalintegratedreview",
+    "canonical cache/sharedmemory"
+  ],
+  "prohibited": "no existingfrozen assertion change/crossvaultimport/credentials/provider/router/LIVE; no source outsideNEW2; no pytest/Docker/native/Git/docs/manifest byauthor",
+  "debt": "actual signature/key pins/loader/RootPolicy/authority/consumer integration and fullP6 remain OPEN; primitive READ+WRITE mechanics only"
+}

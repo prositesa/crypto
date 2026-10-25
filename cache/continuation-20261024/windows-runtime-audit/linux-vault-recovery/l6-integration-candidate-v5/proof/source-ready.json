@@ -1,0 +1,58 @@
+{
+  "status": "FROZEN_V5_TWO_FILE_NATIVE_FAILURE_REPAIR_STATIC_GREEN_PEER_PENDING",
+  "candidate_root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\l6-integration-candidate-v5\\source",
+  "files": [
+    {
+      "path": "tests/unit/vault/test_static_rules.py",
+      "before_sha256": "034359808e8300a50c6ec67f8d34703390ffc8b7b387950a7f92905f2127befe",
+      "sha256": "4ca81615e658b928e14d7babebd456cd76242b65b2cec37b128abb054835c1cf",
+      "bytes": 28509,
+      "changed_existing_definitions": [
+        "linux_file_writes"
+      ],
+      "all_other_AST_exact": true
+    },
+    {
+      "path": "tests/unit/vault/test_private_half.py",
+      "before_sha256": "e5c104d26e57f41127fefa8ffdd31eb3121351d357a5ade668f5475bcc366ac4",
+      "sha256": "d41022e28551fc60064b37495e44a0891900a47ac921d34dfb3b1fbcc8b69800",
+      "bytes": 9889,
+      "changed_existing_definitions": [
+        "test_native_file_public_paths_never_decrypt_the_private_entry"
+      ],
+      "all_other_AST_exact": true
+    }
+  ],
+  "patch_sha256": "4468e5b1f7cdb0a52b8921ced5bd3513f770b010f6c34a55d08b57714d408ace",
+  "native_selection_sha256": "4350aed4d2e2330f81374fc55c138aa1d4b151f26bc5218e65a162ac1fa98fb1",
+  "v4_receipt_sha256": "27aae87cb03cc4067d219c7a6d96c5a29feca3b03043011826b283f4c2b63741",
+  "original_native": {
+    "source": "74b613d9da0bf599b8462924914008a602a1db39",
+    "raw_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L6-INTEGRATION-V3-SOURCE\\L6-INTEGRATION-NEW\\run.log",
+    "raw_sha256": "5f2feff2c6651e009f622089492e94710cfe65d2eacb39e3c44efddf897cecaf",
+    "passed": 63,
+    "failed": 2,
+    "all1301_sourcepins_unchanged": true
+  },
+  "precise_falsepositive": {
+    "module_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L6-INTEGRATION-V3-SOURCE\\source\\src\\trader\\admin\\vault\\scrub.py",
+    "module_sha256": "a73beb637655a9f95dcbf6a3f2e12255c12fe86e46b4351fa0ae5cce1f074c63",
+    "method": "Masker.mask",
+    "method_AST_sha256": "afc3e118974818e0f501ccc3b3e8f1fd038e6cc34ae7b11fdb889cb34338bfcc",
+    "approved_call": "Exactly text.replace inside exact unchanged method;1node",
+    "reason": "Generic Path-method spelling replace matched str.replace. Emitter._stream.write was not a matching OS/path API; initial caller inference corrected by actual source/log.",
+    "limits": "No TextIO/filename/genericstr annotation exemption; changedmethod losesexactpin; appendedOS/Path/unknownreplace stilldenied."
+  },
+  "delete_oracle": "Existing native KeyManager.delete usesexists/delete anddecrypts0meta/private; adddelete toexisting emptydecrypted branch only. Allprivate0/othermetaread/verify+signer1 assertions preserved. No production algorithm change.",
+  "checks": {
+    "Ruff_stdin2": "PASS",
+    "format2": "PASS",
+    "AST_compile2": "PASS",
+    "mypy": "NOT_RUN_ROOT_ACTUAL_WT_ONLY"
+  },
+  "actions": {
+    "imports_tests_native_mirror": 0,
+    "tracked_Git_docs": 0
+  },
+  "acceptance": "Source repair pending MVpeer and onlyfailed+newdirect native checks on ROOTcheckpoint; no oldpass relabel/replay."
+}

@@ -1,0 +1,33 @@
+{
+  "status": "SOURCE_ONLY_RERUN_PLAN",
+  "failed_nodes_only": [
+    "tests/unit/vault/test_static_rules.py::test_linux_filevault_is_the_only_new_native_filesystem_writer",
+    "tests/unit/vault/test_private_half.py::test_native_file_public_paths_never_decrypt_the_private_entry[delete]"
+  ],
+  "new_direct_scanner_controls": [
+    {
+      "selector": "tests/unit/vault/test_static_rules.py::test_an_arbitrary_string_annotation_does_not_grant_a_replace_exception",
+      "expected_source_cases": 1,
+      "AST_sha256": "e54fbd7c1153e266f383c30155c94efd2573e3961079745a8e8eb66a73281237"
+    },
+    {
+      "selector": "tests/unit/vault/test_static_rules.py::test_changing_the_verified_masker_method_revokes_its_single_call_exception",
+      "expected_source_cases": 1,
+      "AST_sha256": "328fb52bc93a0feb5053f9ee03444f7474eca43edad42aec11044092635ccb20"
+    },
+    {
+      "selector": "tests/unit/vault/test_static_rules.py::test_masker_call_exception_cannot_hide_another_native_or_path_writer",
+      "expected_source_cases": 3,
+      "AST_sha256": "4478d80289ee7f3095c57a67490baa648a5fad507d4fbc67ee6a79bdfc3d4a5a"
+    },
+    {
+      "selector": "tests/unit/vault/test_static_rules.py::test_verified_native_masker_string_replacement_is_not_a_filesystem_write",
+      "expected_source_cases": 1,
+      "AST_sha256": "e4dd2af48320aefc76a3aaf1b1c78c6118c9d2dcdc41bfc5098285ebcf5927a9"
+    }
+  ],
+  "expected_source_cases_only": 8,
+  "actual_collection": "NOT_PERFORMED",
+  "do_not_replay": "63 previously nativePASS, contract33, CLI13, metadata167; all original raw results immutable",
+  "reuse_reason": "Private nondelete parameter branches unchanged; verify/signer functions wholeASTexact. Existing directOS/Path negative inputs contain no exact canonical Masker.mask AST, hence new exception set empty and native writer branches unchanged. Other6integrationfiles byteexact."
+}

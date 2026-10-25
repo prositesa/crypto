@@ -1,0 +1,546 @@
+raise-within-try: Abstract `raise` to an inner function
+   --> src\trader_safebox\fsio.py:435:17
+    |
+433 |                 ignored = True
+434 |             elif name == temp_name:
+435 |                 raise FsioRefusedError(INVALID_CONFIG)
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+436 |             else:
+437 |                 _publish(folder, name, data, policy, temp_name, owned, state)
+    |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> src\trader_safebox\fsio.py:438:16
+    |
+436 |             else:
+437 |                 _publish(folder, name, data, policy, temp_name, owned, state)
+438 |         except BaseException as error:
+    |                ^^^^^^^^^^^^^
+439 |             primary = _write_error(error, state)
+440 |     finally:
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\safebox\frozen\test_fsio.py:650:41
+    |
+648 |     before = _fds()
+649 |     outcome = _write(tmp_path, mode=mode, events=events)
+650 |     assert outcome == fsio.WriteOutcome(True, True, False)
+    |                                         ^^^^
+651 |     assert target.read_bytes() == DATA
+652 |     assert stat.S_IMODE(target.stat().st_mode) == mode
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\safebox\frozen\test_fsio.py:650:47
+    |
+648 |     before = _fds()
+649 |     outcome = _write(tmp_path, mode=mode, events=events)
+650 |     assert outcome == fsio.WriteOutcome(True, True, False)
+    |                                               ^^^^
+651 |     assert target.read_bytes() == DATA
+652 |     assert stat.S_IMODE(target.stat().st_mode) == mode
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\safebox\frozen\test_fsio.py:650:53
+    |
+648 |     before = _fds()
+649 |     outcome = _write(tmp_path, mode=mode, events=events)
+650 |     assert outcome == fsio.WriteOutcome(True, True, False)
+    |                                                     ^^^^^
+651 |     assert target.read_bytes() == DATA
+652 |     assert stat.S_IMODE(target.stat().st_mode) == mode
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\safebox\frozen\test_fsio.py:664:50
+    |
+662 |     destination = tmp_path / NAME
+663 |     destination.symlink_to(other)
+664 |     assert _write(tmp_path) == fsio.WriteOutcome(True, True, False)
+    |                                                  ^^^^
+665 |     assert not destination.is_symlink()
+666 |     assert destination.read_bytes() == DATA
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\safebox\frozen\test_fsio.py:664:56
+    |
+662 |     destination = tmp_path / NAME
+663 |     destination.symlink_to(other)
+664 |     assert _write(tmp_path) == fsio.WriteOutcome(True, True, False)
+    |                                                        ^^^^
+665 |     assert not destination.is_symlink()
+666 |     assert destination.read_bytes() == DATA
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\safebox\frozen\test_fsio.py:664:62
+    |
+662 |     destination = tmp_path / NAME
+663 |     destination.symlink_to(other)
+664 |     assert _write(tmp_path) == fsio.WriteOutcome(True, True, False)
+    |                                                              ^^^^^
+665 |     assert not destination.is_symlink()
+666 |     assert destination.read_bytes() == DATA
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\safebox\frozen\test_fsio.py:705:28
+    |
+703 |         with pytest.raises(fsio.FsioWriteError, match=r"^SF1_TEMP_COLLISION$") as caught:
+704 |             _write(tmp_path)
+705 |     _outcome(caught.value, False, False, False)
+    |                            ^^^^^
+706 |     assert attempts == 1
+707 |     assert temporary.lstat().st_ino == identity.st_ino
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\safebox\frozen\test_fsio.py:705:35
+    |
+703 |         with pytest.raises(fsio.FsioWriteError, match=r"^SF1_TEMP_COLLISION$") as caught:
+704 |             _write(tmp_path)
+705 |     _outcome(caught.value, False, False, False)
+    |                                   ^^^^^
+706 |     assert attempts == 1
+707 |     assert temporary.lstat().st_ino == identity.st_ino
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\safebox\frozen\test_fsio.py:705:42
+    |
+703 |         with pytest.raises(fsio.FsioWriteError, match=r"^SF1_TEMP_COLLISION$") as caught:
+704 |             _write(tmp_path)
+705 |     _outcome(caught.value, False, False, False)
+    |                                          ^^^^^
+706 |     assert attempts == 1
+707 |     assert temporary.lstat().st_ino == identity.st_ino
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\safebox\frozen\test_fsio.py:723:28
+    |
+721 |     with pytest.raises(fsio.FsioWriteError, match=r"^SF1_INVALID_CONFIG$") as caught:
+722 |         _write(tmp_path, mode=mode)
+723 |     _outcome(caught.value, False, False, False)
+    |                            ^^^^^
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\safebox\frozen\test_fsio.py:723:35
+    |
+721 |     with pytest.raises(fsio.FsioWriteError, match=r"^SF1_INVALID_CONFIG$") as caught:
+722 |         _write(tmp_path, mode=mode)
+723 |     _outcome(caught.value, False, False, False)
+    |                                   ^^^^^
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\safebox\frozen\test_fsio.py:723:42
+    |
+721 |     with pytest.raises(fsio.FsioWriteError, match=r"^SF1_INVALID_CONFIG$") as caught:
+722 |         _write(tmp_path, mode=mode)
+723 |     _outcome(caught.value, False, False, False)
+    |                                          ^^^^^
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\safebox\frozen\test_fsio.py:739:28
+    |
+737 |         "SF1_SIZE_REFUSED" if type(data) is bytes else "SF1_INVALID_CONFIG"
+738 |     )
+739 |     _outcome(caught.value, False, False, False)
+    |                            ^^^^^
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\safebox\frozen\test_fsio.py:739:35
+    |
+737 |         "SF1_SIZE_REFUSED" if type(data) is bytes else "SF1_INVALID_CONFIG"
+738 |     )
+739 |     _outcome(caught.value, False, False, False)
+    |                                   ^^^^^
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\safebox\frozen\test_fsio.py:739:42
+    |
+737 |         "SF1_SIZE_REFUSED" if type(data) is bytes else "SF1_INVALID_CONFIG"
+738 |     )
+739 |     _outcome(caught.value, False, False, False)
+    |                                          ^^^^^
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\safebox\frozen\test_fsio.py:776:28
+    |
+774 |             security_event=sink,
+775 |         )
+776 |     _outcome(caught.value, False, False, False)
+    |                            ^^^^^
+777 |     assert list(tmp_path.iterdir()) == []
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\safebox\frozen\test_fsio.py:776:35
+    |
+774 |             security_event=sink,
+775 |         )
+776 |     _outcome(caught.value, False, False, False)
+    |                                   ^^^^^
+777 |     assert list(tmp_path.iterdir()) == []
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\safebox\frozen\test_fsio.py:776:42
+    |
+774 |             security_event=sink,
+775 |         )
+776 |     _outcome(caught.value, False, False, False)
+    |                                          ^^^^^
+777 |     assert list(tmp_path.iterdir()) == []
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\safebox\frozen\test_fsio.py:786:28
+    |
+784 |             tmp_path, NAME, DATA, policy=policy, temp_name=NAME, security_event=lambda _code: None
+785 |         )
+786 |     _outcome(caught.value, False, False, False)
+    |                            ^^^^^
+787 |     assert list(tmp_path.iterdir()) == []
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\safebox\frozen\test_fsio.py:786:35
+    |
+784 |             tmp_path, NAME, DATA, policy=policy, temp_name=NAME, security_event=lambda _code: None
+785 |         )
+786 |     _outcome(caught.value, False, False, False)
+    |                                   ^^^^^
+787 |     assert list(tmp_path.iterdir()) == []
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\safebox\frozen\test_fsio.py:786:42
+    |
+784 |             tmp_path, NAME, DATA, policy=policy, temp_name=NAME, security_event=lambda _code: None
+785 |         )
+786 |     _outcome(caught.value, False, False, False)
+    |                                          ^^^^^
+787 |     assert list(tmp_path.iterdir()) == []
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\safebox\frozen\test_fsio.py:793:56
+    |
+791 | def test_write_exact_bytes_size_boundaries(tmp_path: Path, size: int) -> None:
+792 |     data = b"x" * size
+793 |     assert _write(tmp_path, data) == fsio.WriteOutcome(True, True, False)
+    |                                                        ^^^^
+794 |     assert (tmp_path / NAME).read_bytes() == data
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\safebox\frozen\test_fsio.py:793:62
+    |
+791 | def test_write_exact_bytes_size_boundaries(tmp_path: Path, size: int) -> None:
+792 |     data = b"x" * size
+793 |     assert _write(tmp_path, data) == fsio.WriteOutcome(True, True, False)
+    |                                                              ^^^^
+794 |     assert (tmp_path / NAME).read_bytes() == data
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\safebox\frozen\test_fsio.py:793:68
+    |
+791 | def test_write_exact_bytes_size_boundaries(tmp_path: Path, size: int) -> None:
+792 |     data = b"x" * size
+793 |     assert _write(tmp_path, data) == fsio.WriteOutcome(True, True, False)
+    |                                                                    ^^^^^
+794 |     assert (tmp_path / NAME).read_bytes() == data
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\safebox\frozen\test_fsio.py:817:54
+    |
+815 |     with monkeypatch.context() as patch:
+816 |         patch.setattr(os, "write", short)
+817 |         assert _write(tmp_path) == fsio.WriteOutcome(True, True, False)
+    |                                                      ^^^^
+818 |     assert b"".join(written) == DATA
+819 |     assert calls > 2
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\safebox\frozen\test_fsio.py:817:60
+    |
+815 |     with monkeypatch.context() as patch:
+816 |         patch.setattr(os, "write", short)
+817 |         assert _write(tmp_path) == fsio.WriteOutcome(True, True, False)
+    |                                                            ^^^^
+818 |     assert b"".join(written) == DATA
+819 |     assert calls > 2
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\safebox\frozen\test_fsio.py:817:66
+    |
+815 |     with monkeypatch.context() as patch:
+816 |         patch.setattr(os, "write", short)
+817 |         assert _write(tmp_path) == fsio.WriteOutcome(True, True, False)
+    |                                                                  ^^^^^
+818 |     assert b"".join(written) == DATA
+819 |     assert calls > 2
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\safebox\frozen\test_fsio.py:884:66
+    |
+882 |         patch.setattr(os, "fsync", sync)
+883 |         patch.setattr(os, "replace", replace)
+884 |         assert _write(tmp_path, mode=0o640) == fsio.WriteOutcome(True, True, False)
+    |                                                                  ^^^^
+885 |     assert stages == ["temp_fsync", "same_directory_rename", "directory_fsync"]
+886 |     assert _fds() == before
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\safebox\frozen\test_fsio.py:884:72
+    |
+882 |         patch.setattr(os, "fsync", sync)
+883 |         patch.setattr(os, "replace", replace)
+884 |         assert _write(tmp_path, mode=0o640) == fsio.WriteOutcome(True, True, False)
+    |                                                                        ^^^^
+885 |     assert stages == ["temp_fsync", "same_directory_rename", "directory_fsync"]
+886 |     assert _fds() == before
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\safebox\frozen\test_fsio.py:884:78
+    |
+882 |         patch.setattr(os, "fsync", sync)
+883 |         patch.setattr(os, "replace", replace)
+884 |         assert _write(tmp_path, mode=0o640) == fsio.WriteOutcome(True, True, False)
+    |                                                                              ^^^^^
+885 |     assert stages == ["temp_fsync", "same_directory_rename", "directory_fsync"]
+886 |     assert _fds() == before
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\safebox\frozen\test_fsio.py:934:39
+    |
+932 |     published = True if stage == "directory_fsync" else None if stage == "rename" else False
+933 |     retained = stage != "directory_fsync"
+934 |     _outcome(caught.value, published, False, retained)
+    |                                       ^^^^^
+935 |     assert destination.read_bytes() == (DATA if published is True else b"old")
+936 |     if stage == "write":
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\safebox\frozen\test_fsio.py:954:28
+    |
+952 |         with pytest.raises(fsio.FsioWriteError, match=r"^SF1_WRITE_REFUSED$") as caught:
+953 |             _write(tmp_path)
+954 |     _outcome(caught.value, False, False, True)
+    |                            ^^^^^
+955 |     assert not (tmp_path / NAME).exists()
+956 |     assert _fds() == before
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\safebox\frozen\test_fsio.py:954:35
+    |
+952 |         with pytest.raises(fsio.FsioWriteError, match=r"^SF1_WRITE_REFUSED$") as caught:
+953 |             _write(tmp_path)
+954 |     _outcome(caught.value, False, False, True)
+    |                                   ^^^^^
+955 |     assert not (tmp_path / NAME).exists()
+956 |     assert _fds() == before
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\safebox\frozen\test_fsio.py:954:42
+    |
+952 |         with pytest.raises(fsio.FsioWriteError, match=r"^SF1_WRITE_REFUSED$") as caught:
+953 |             _write(tmp_path)
+954 |     _outcome(caught.value, False, False, True)
+    |                                          ^^^^
+955 |     assert not (tmp_path / NAME).exists()
+956 |     assert _fds() == before
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\safebox\frozen\test_fsio.py:985:28
+    |
+983 |             _write(tmp_path)
+984 |     assert changed
+985 |     _outcome(caught.value, False, False, True)
+    |                            ^^^^^
+986 |     assert (tmp_path / TEMP_NAME).read_bytes() == b"attacker replacement"
+987 |     assert destination.read_bytes() == b"old"
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\safebox\frozen\test_fsio.py:985:35
+    |
+983 |             _write(tmp_path)
+984 |     assert changed
+985 |     _outcome(caught.value, False, False, True)
+    |                                   ^^^^^
+986 |     assert (tmp_path / TEMP_NAME).read_bytes() == b"attacker replacement"
+987 |     assert destination.read_bytes() == b"old"
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\safebox\frozen\test_fsio.py:985:42
+    |
+983 |             _write(tmp_path)
+984 |     assert changed
+985 |     _outcome(caught.value, False, False, True)
+    |                                          ^^^^
+986 |     assert (tmp_path / TEMP_NAME).read_bytes() == b"attacker replacement"
+987 |     assert destination.read_bytes() == b"old"
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+    --> tests\safebox\frozen\test_fsio.py:1007:28
+     |
+1005 |         with pytest.raises(fsio.FsioWriteError, match=r"^SF1_TEMP_REPLACED$") as caught:
+1006 |             _write(tmp_path)
+1007 |     _outcome(caught.value, False, False, True)
+     |                            ^^^^^
+1008 |     assert (tmp_path / TEMP_NAME).read_bytes() == b"other file"
+1009 |     assert (tmp_path / NAME).read_bytes() == b"old"
+     |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+    --> tests\safebox\frozen\test_fsio.py:1007:35
+     |
+1005 |         with pytest.raises(fsio.FsioWriteError, match=r"^SF1_TEMP_REPLACED$") as caught:
+1006 |             _write(tmp_path)
+1007 |     _outcome(caught.value, False, False, True)
+     |                                   ^^^^^
+1008 |     assert (tmp_path / TEMP_NAME).read_bytes() == b"other file"
+1009 |     assert (tmp_path / NAME).read_bytes() == b"old"
+     |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+    --> tests\safebox\frozen\test_fsio.py:1007:42
+     |
+1005 |         with pytest.raises(fsio.FsioWriteError, match=r"^SF1_TEMP_REPLACED$") as caught:
+1006 |             _write(tmp_path)
+1007 |     _outcome(caught.value, False, False, True)
+     |                                          ^^^^
+1008 |     assert (tmp_path / TEMP_NAME).read_bytes() == b"other file"
+1009 |     assert (tmp_path / NAME).read_bytes() == b"old"
+     |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+    --> tests\safebox\frozen\test_fsio.py:1034:28
+     |
+1032 |         with pytest.raises(fsio.FsioWriteError, match=r"^SF1_PUBLICATION_CHANGED$") as caught:
+1033 |             _write(tmp_path)
+1034 |     _outcome(caught.value, True, False, False)
+     |                            ^^^^
+1035 |     assert (tmp_path / NAME).read_bytes() == b"later replacement"
+1036 |     assert not (tmp_path / TEMP_NAME).exists()
+     |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+    --> tests\safebox\frozen\test_fsio.py:1034:34
+     |
+1032 |         with pytest.raises(fsio.FsioWriteError, match=r"^SF1_PUBLICATION_CHANGED$") as caught:
+1033 |             _write(tmp_path)
+1034 |     _outcome(caught.value, True, False, False)
+     |                                  ^^^^^
+1035 |     assert (tmp_path / NAME).read_bytes() == b"later replacement"
+1036 |     assert not (tmp_path / TEMP_NAME).exists()
+     |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+    --> tests\safebox\frozen\test_fsio.py:1034:41
+     |
+1032 |         with pytest.raises(fsio.FsioWriteError, match=r"^SF1_PUBLICATION_CHANGED$") as caught:
+1033 |             _write(tmp_path)
+1034 |     _outcome(caught.value, True, False, False)
+     |                                         ^^^^^
+1035 |     assert (tmp_path / NAME).read_bytes() == b"later replacement"
+1036 |     assert not (tmp_path / TEMP_NAME).exists()
+     |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+    --> tests\safebox\frozen\test_fsio.py:1060:34
+     |
+1058 |         with pytest.raises(fsio.FsioWriteError, match=r"^SF1_WRITE_REFUSED$") as caught:
+1059 |             _write(tmp_path)
+1060 |     _outcome(caught.value, None, False, True)
+     |                                  ^^^^^
+1061 |     assert (tmp_path / NAME).read_bytes() == DATA
+1062 |     assert not (tmp_path / TEMP_NAME).exists()
+     |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+    --> tests\safebox\frozen\test_fsio.py:1060:41
+     |
+1058 |         with pytest.raises(fsio.FsioWriteError, match=r"^SF1_WRITE_REFUSED$") as caught:
+1059 |             _write(tmp_path)
+1060 |     _outcome(caught.value, None, False, True)
+     |                                         ^^^^
+1061 |     assert (tmp_path / NAME).read_bytes() == DATA
+1062 |     assert not (tmp_path / TEMP_NAME).exists()
+     |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+    --> tests\safebox\frozen\test_fsio.py:1116:55
+     |
+1114 |         for error in errors:
+1115 |             assert isinstance(error, fsio.FsioWriteError)
+1116 |             assert error.outcome == fsio.WriteOutcome(True, not directory_sync_fails, False)
+     |                                                       ^^^^
+1117 |         assert _leaf_messages(caught.value) == (
+1118 |             ["SF1_WRITE_REFUSED", "SF1_CLOSE_REFUSED"]
+     |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+    --> tests\safebox\frozen\test_fsio.py:1116:87
+     |
+1114 |         for error in errors:
+1115 |             assert isinstance(error, fsio.FsioWriteError)
+1116 |             assert error.outcome == fsio.WriteOutcome(True, not directory_sync_fails, False)
+     |                                                                                       ^^^^^
+1117 |         assert _leaf_messages(caught.value) == (
+1118 |             ["SF1_WRITE_REFUSED", "SF1_CLOSE_REFUSED"]
+     |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+    --> tests\safebox\frozen\test_fsio.py:1139:28
+     |
+1137 |     with pytest.raises(fsio.FsioWriteError, match=r"^SF1_WRITE_REFUSED$") as caught:
+1138 |         _write(alias / "nested")
+1139 |     _outcome(caught.value, False, False, False)
+     |                            ^^^^^
+1140 |     assert list(folder.iterdir()) == []
+1141 |     assert _fds() == before
+     |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+    --> tests\safebox\frozen\test_fsio.py:1139:35
+     |
+1137 |     with pytest.raises(fsio.FsioWriteError, match=r"^SF1_WRITE_REFUSED$") as caught:
+1138 |         _write(alias / "nested")
+1139 |     _outcome(caught.value, False, False, False)
+     |                                   ^^^^^
+1140 |     assert list(folder.iterdir()) == []
+1141 |     assert _fds() == before
+     |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+    --> tests\safebox\frozen\test_fsio.py:1139:42
+     |
+1137 |     with pytest.raises(fsio.FsioWriteError, match=r"^SF1_WRITE_REFUSED$") as caught:
+1138 |         _write(alias / "nested")
+1139 |     _outcome(caught.value, False, False, False)
+     |                                          ^^^^^
+1140 |     assert list(folder.iterdir()) == []
+1141 |     assert _fds() == before
+     |
+
+Found 52 errors.

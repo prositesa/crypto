@@ -1,0 +1,26 @@
+from pathlib import Path
+import hashlib,json,subprocess
+root=Path('C:/Users/NSDAA/CRYPTO');base=root/'.cache/continuation-20261024';tree=root/'.claude/worktrees/codex-p5-e0-guardrails';out=base/'phase5-continuation/E0/native-phase-gate-repair/ROOT-source-adoption';out.mkdir(exist_ok=False);ready=out.parent/'source-ready.json';sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+def git(t,*args):return subprocess.check_output(['git','-c','core.fsmonitor=false',*args],cwd=t,text=True,encoding='utf-8').strip()
+assert sha(ready)=='c362b17cea05061977cc076c6c818732ecca554e101b4de5e2d2a991b3666e57';r=json.loads(ready.read_text(encoding='utf-8'));assert git(tree,'rev-parse','HEAD')=='1f90decf7335fa2b7b3739bedc8eceb65d97092b';names=sorted(r['after']);assert sorted(git(tree,'diff','--name-only').splitlines())==names and not git(tree,'diff','--cached','--name-only')
+assert all(sha(tree/n)==h for n,h in r['after'].items());protected=json.loads((out.parent/'protected-source-before.json').read_text(encoding='utf-8'));print('protectedstructure',type(protected).__name__,flush=True)
+p=tree/'docs/HANDOFF.md';old=p.read_bytes();(out/'HANDOFF.before.md').write_bytes(old);main=(root/'docs/HANDOFF.md').read_text(encoding='utf-8');cur=main[:main.index('## Historical Now checkpoint before')];tail=old[old.index(b'## Historical Now checkpoint before'):]
+entry='''- **THIS PR14 source correction APPLIED (native pending):** source-readyc362b17c,
+  exec_static.py24718a90/test33224507: ONLY actual native identity literal changes in rule;
+  configuredint fixtures,6realimportaliases/6oldlookalikes/independentactualorigin added,
+  35oldassertionAST preserved/41total,335productsourcebytes unchanged. Syntax/Ruff/format/
+  actualcontextmypy2 GREEN; final importwhitespace AST qualification, no replay. Actual
+  Linuxselection18cases is PROPOSED/uncollected, notPASS. Original finalreview2bf6 kept,
+  samefinalbatchsource-resolution accepted inprinciple byindependentreviewer, savedartifact
+  pending. Gate52643 stays frozen1f90 and finishesnaturally; not acceptance ofthiscorrection.
+  ROOT freezes newcommittedsource thenruns affectedLinuxselection and requiredcorrectedsource
+  acceptance, preservesalloldraw; no product/config/risk/clock/limits changed.
+'''
+at=cur.index('- **Workflow / NEXT:**');cur=cur[:at]+entry+cur[at:];cur=cur.replace('بقي إصلاح ربط حارس E0 بالدالة الفعلية وقبوله،','أُصلح ربط حارس E0 بالدالة الفعلية وبقي فحصه وقبوله،',1)
+lines=cur.splitlines();task='P5 E0 native phase-gate identity repair';ix=[i for i,x in enumerate(lines) if x.startswith('| '+task+' |')];assert len(ix)==1;v=lines[ix[0]].split('|');v[3]=' SOURCEAPPLIED c362b17c/rule24718/test332245; exactnativeidentityfix/35oldasserts+13newcases/335srcunchanged/static2GREEN. ROOTcommitnewsource then affectedLinux18 and correctedsourceacceptance; samefinalbatchresolution beforemerge. Oldgate52643 continues on1f90, no oldacceptancereuse asnewhead. ';lines[ix[0]]='|'.join(v);cur='\n'.join(lines)+'\n';assert p.read_bytes()==old;p.write_bytes(cur.encode('utf-8')+tail)
+for args in [('diff','--check','--',*names,'docs/HANDOFF.md'),('add','--',*names,'docs/HANDOFF.md'),('commit','-m','Fix execution guard to bind the actual native phase gate'),('push','origin','codex/p5-e0-guardrails')]:subprocess.run(['git','-c','core.fsmonitor=false',*args],cwd=tree,check=True)
+head=git(tree,'rev-parse','HEAD');assert not git(tree,'status','--porcelain');assert all(sha(tree/n)==h for n,h in r['after'].items());rec={'status':'COMMITTED_PUSHED_STATIC_GREEN_NATIVE_PENDING','head':head,'ready_sha256':sha(ready),'source_files':r['after'],'old_gate_52643':'continues on immutable1f90; no acceptance of new correction','actual_native_runs':0};(out/'receipt.json').write_text(json.dumps(rec,indent=2)+'\n',encoding='utf-8')
+# Canonical pointer updates only docs; no PR14 source is copied to main.
+p=root/'docs/HANDOFF.md';old=p.read_bytes();(out/'canonical-HANDOFF.before.md').write_bytes(old);s=old.decode('utf-8');hist=s.index('## Historical Now checkpoint before');cur,tail=s[:hist],s[hist:];at=cur.index('- **Workflow / NEXT:**');cur=cur[:at]+entry.replace('THIS PR14 source correction','PR14 source correction').replace('source-readyc362b17c,','committed '+head+' /source-readyc362b17c,')+cur[at:];cur=cur.replace('بقي إصلاح ربط حارس E0 بالدالة الفعلية وقبوله،','أُصلح ربط حارس E0 بالدالة الفعلية وبقي فحصه وقبوله،',1);lines=cur.splitlines();ix=[i for i,x in enumerate(lines) if x.startswith('| '+task+' |')];assert len(ix)==1;v=lines[ix[0]].split('|');v[3]=' COMMITTED_PUSHED '+head+'/c362b17c; exactnativeidentity/static2GREEN/335srcunchanged. ROOT affectedLinux18+correctedsourcegate+samebatchresolution pending; oldgate52643on1f90 continuesnaturally. ';lines[ix[0]]='|'.join(v);cur='\n'.join(lines)+'\n';assert p.read_bytes()==old;p.write_bytes((cur+tail).encode('utf-8'))
+for args in [('diff','--check','--','docs/HANDOFF.md'),('add','--','docs/HANDOFF.md'),('commit','-m','docs: record committed E0 native phase gate correction'),('push','origin','main')]:subprocess.run(['git','-c','core.fsmonitor=false',*args],cwd=root,check=True)
+rec['main_pointer']=git(root,'rev-parse','HEAD');(out/'receipt.json').write_text(json.dumps(rec,indent=2)+'\n',encoding='utf-8');print(json.dumps(rec),flush=True)

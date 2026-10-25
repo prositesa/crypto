@@ -1,0 +1,132 @@
+{
+  "HEAD": "15f213507a269dfec345ecf5369aff614fbee84f",
+  "MERGE_HEAD": "18179a117615ac7c3551859c1a6d6e09ff992a3c",
+  "ROOT_pyproject_fix": {
+    "contracts": 28,
+    "edited_by_this_worker": false,
+    "entire_bytes_exact_upstream": true,
+    "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\e1-accepted-e0-dependency\\ROOT-pyproject-resolution.json",
+    "registered_plugins_once_each": [
+      "vault_primitive_imports: tests.architecture.rules.vault_crypto.VaultPrimitiveImportContract",
+      "exact_optional_forbidden: tests.architecture.rules.exec_static.ExactOptionalSourcesForbiddenContract"
+    ],
+    "sha256": "64515f893504a9ecdad731021f2fba3e9f3831320d4e8b3f64cc5846d185ea7c"
+  },
+  "accepted_main_file_bytes_exact": true,
+  "before_stages": {
+    "tests/architecture/rules/linter.py": {
+      "1": "11bc2ce292e3db22c2564506c32e1313cbdd81c83068f998b97acb15a6516018",
+      "2": "90418922c6fc8ce91b66457093a9e3b38fe18f43e53a746ab1802e6a93cb7e0a",
+      "3": "b76069822c1fffe7c71f95d1946fa15f47a5d5ee6f1ade20e7826994a0a6bd9b"
+    },
+    "tests/architecture/test_import_contracts.py": {
+      "1": "a2436227a7541bb4a1f77ffe37c3d55fe35036cb97b1e7d89374fe881a6f538f",
+      "2": "5287b092c45f847df64699ff67574c25d181ecb1615a3cd88641bf34378c1689",
+      "3": "3bb248dede108183e0c5c01ce6086ca63cf287581e95a66b0f7932668b3f2bfa"
+    }
+  },
+  "checks": {
+    "Ruff2": "PASS",
+    "format2": "PASS",
+    "pytest_native_product_imports": 0,
+    "strict_mypy_actual_merged_context2": "PASS",
+    "syntax_ast_compile": "PASS"
+  },
+  "evidence": {
+    "linter.conflicted.py": "0cc723d0aca713235903012f61222505b349043b2aa0c3d3d92accd97428d80a",
+    "linter.resolution.patch": "717dbad37bee3a4203939fb381624601778e95055a559e8f446d0c13be47484b",
+    "linter.resolved.py": "b76069822c1fffe7c71f95d1946fa15f47a5d5ee6f1ade20e7826994a0a6bd9b",
+    "linter.stage1.py": "11bc2ce292e3db22c2564506c32e1313cbdd81c83068f998b97acb15a6516018",
+    "linter.stage2.py": "90418922c6fc8ce91b66457093a9e3b38fe18f43e53a746ab1802e6a93cb7e0a",
+    "linter.stage3.py": "b76069822c1fffe7c71f95d1946fa15f47a5d5ee6f1ade20e7826994a0a6bd9b",
+    "mypy.log": "f9b031e5c45aa702cd4fef028d465551cb20a2c4698e0913c7b00766b20ac4d8",
+    "nonowned-operation-before.json": "1aa7a5059d48f604001ebaab440a04d8079247df93f93490c6e5d73cd1610b70",
+    "protected-feature-qualification.json": "f80faffbbddccee801580fbb7fe378c1893920d8a88301d027d1ead26a63dbfd",
+    "ruff-check.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "ruff-format.log": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938",
+    "semantic-equivalence.json": "8961e374d8a0a0b178e2757c3cc06d74189411f726c568aecc6f5329122bd773",
+    "static-result.json": "01a6672d1d4e9e639f7f6e30b2c878a05dc07530729f8389b7fdf337ef595467",
+    "test_import_contracts.conflicted.py": "625aee35d590becb8a204fcf62d4a91701de726009c22e5d91e4fdbb8cbec2d7",
+    "test_import_contracts.resolution.patch": "d5da9a7fa7dfe2034066950cea9f19ecd764c40e500d9696fcbedd8414d5bddb",
+    "test_import_contracts.resolved.py": "3bb248dede108183e0c5c01ce6086ca63cf287581e95a66b0f7932668b3f2bfa",
+    "test_import_contracts.stage1.py": "a2436227a7541bb4a1f77ffe37c3d55fe35036cb97b1e7d89374fe881a6f538f",
+    "test_import_contracts.stage2.py": "5287b092c45f847df64699ff67574c25d181ecb1615a3cd88641bf34378c1689",
+    "test_import_contracts.stage3.py": "3bb248dede108183e0c5c01ce6086ca63cf287581e95a66b0f7932668b3f2bfa"
+  },
+  "git": {
+    "owned_status": "UU tests/architecture/rules/linter.py\nUU tests/architecture/test_import_contracts.py",
+    "owned_unmerged_stages": "100644 cc9e44017f71ba39f7539a1ba215d611d9fea520 1\ttests/architecture/rules/linter.py\n100644 50403c0658ea41f2c3771abba4906aa02bc33a17 2\ttests/architecture/rules/linter.py\n100644 af81def1c1f84a3a3fae1a2c432a12200fe0e197 3\ttests/architecture/rules/linter.py\n100644 2880df0697432fc29d21e4ba02de383d52b555c6 1\ttests/architecture/test_import_contracts.py\n100644 fb344248e6405161b1dddf7cd27e84f0a977a4c5 2\ttests/architecture/test_import_contracts.py\n100644 3c95233530efb6bba095b90cb12c68102fe8dd80 3\ttests/architecture/test_import_contracts.py\n",
+    "stage_commit_push_mutations": 0
+  },
+  "issues": [],
+  "next": "ROOT audits/stages the two resolved files, its own pyproject/docs and HANDOFF in the ordinary merge commit, freezes coherent source and runs only the already planned new eight-campaign; no previous feature/native cohort replay.",
+  "owner": "kr4_review",
+  "ownership": [
+    "tests/architecture/rules/linter.py",
+    "tests/architecture/test_import_contracts.py"
+  ],
+  "protection": {
+    "historical20": {
+      "byte_exact18": true,
+      "upstream_E0_repairs2_qualified": true
+    },
+    "proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\e1-accepted-e0-dependency\\worker-proof\\protected-feature-qualification.json",
+    "unique_E1_source_tests_and_Glossary_preserved": true
+  },
+  "resolved_sha256": {
+    "tests/architecture/rules/linter.py": "b76069822c1fffe7c71f95d1946fa15f47a5d5ee6f1ade20e7826994a0a6bd9b",
+    "tests/architecture/test_import_contracts.py": "3bb248dede108183e0c5c01ce6086ca63cf287581e95a66b0f7932668b3f2bfa"
+  },
+  "semantic_resolution": {
+    "all_test_function_names_assertion_conditions_and_counts_retained": true,
+    "assertions": 126,
+    "definitions": 52,
+    "driver_all_import_nodes_same_once": true,
+    "driver_change_only_os_import_position_among_stdlib_imports": true,
+    "driver_nonimport_body_ast_exact": true,
+    "linter_outer_module_ast_exact_after_driver_literal_separate_proof": true,
+    "no_E1_behavior_in_owned_diff": true,
+    "resolved": {
+      "tests/architecture/rules/linter.py": "b76069822c1fffe7c71f95d1946fa15f47a5d5ee6f1ade20e7826994a0a6bd9b",
+      "tests/architecture/test_import_contracts.py": "3bb248dede108183e0c5c01ce6086ca63cf287581e95a66b0f7932668b3f2bfa"
+    },
+    "source_side_chosen": "exact accepted MERGE_HEAD 18179 after this independent semantic equivalence proof",
+    "test_expectations": [
+      [
+        {
+          "function": "test_the_exact_optional_contract_names_only_the_six_owned_future_leaves",
+          "members": [
+            "exact_optional_forbidden: tests.architecture.rules.exec_static.ExactOptionalSourcesForbiddenContract",
+            "vault_primitive_imports: tests.architecture.rules.vault_crypto.VaultPrimitiveImportContract"
+          ]
+        },
+        {
+          "function": "test_the_primitive_contract_has_exact_scope_and_a_supported_registered_plugin",
+          "members": [
+            "exact_optional_forbidden: tests.architecture.rules.exec_static.ExactOptionalSourcesForbiddenContract",
+            "vault_primitive_imports: tests.architecture.rules.vault_crypto.VaultPrimitiveImportContract"
+          ]
+        }
+      ],
+      [
+        {
+          "function": "test_the_exact_optional_contract_names_only_the_six_owned_future_leaves",
+          "members": [
+            "vault_primitive_imports: tests.architecture.rules.vault_crypto.VaultPrimitiveImportContract",
+            "exact_optional_forbidden: tests.architecture.rules.exec_static.ExactOptionalSourcesForbiddenContract"
+          ]
+        },
+        {
+          "function": "test_the_primitive_contract_has_exact_scope_and_a_supported_registered_plugin",
+          "members": [
+            "vault_primitive_imports: tests.architecture.rules.vault_crypto.VaultPrimitiveImportContract",
+            "exact_optional_forbidden: tests.architecture.rules.exec_static.ExactOptionalSourcesForbiddenContract"
+          ]
+        }
+      ]
+    ],
+    "test_module_ast_exact_after_only_two_expected_plugin_list_reorderings": true
+  },
+  "status": "TWO_CONFLICTS_RESOLVED_EXACT_ACCEPTED_MAIN_STATIC_GREEN_UNSTAGED",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary"
+}

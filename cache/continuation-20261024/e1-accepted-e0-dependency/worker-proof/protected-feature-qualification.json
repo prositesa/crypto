@@ -1,0 +1,150 @@
+{
+  "Glossary": {
+    "edited": false,
+    "exact_current_branch_blob": true,
+    "path": "docs/GLOSSARY.md",
+    "sha256": "11db257f513929714301f73adce8a44c3480f71747e0f32181331141cdd4abdd"
+  },
+  "all_actual_unique_E1_implementation_source_tests_exact": true,
+  "historical_byte_exact": 18,
+  "nonowned_operation_delta_only_ROOT_pyproject": [
+    {
+      "after_sha256": "64515f893504a9ecdad731021f2fba3e9f3831320d4e8b3f64cc5846d185ea7c",
+      "before_sha256": "ccad108a61d9234acabbe4a7709fba6fb8f0f3d58d6cb68b5c4684ffa06fdb61",
+      "path": "pyproject.toml"
+    }
+  ],
+  "note": "The historical20 inventory includes two E0 architecture guards; its stale Windows-era/native-namespace pins are not restored. Both are exact accepted upstream F01+A3 repairs, untouched by this worker. No fixture/code bytes were normalized.",
+  "old_feature_inventory": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\pr18-accepted-main-feature-propagation\\PR15\\before.json",
+  "old_feature_inventory_sha256": "3ca2eeab06e36740fbca666161af50ad4d98ad2ba4aa0ece49b21b8f4d27f0a6",
+  "rows": [
+    {
+      "current_sha256": "7e3291ad3b1fe402491b378462f5618dc2a49b2b033dfb62a9c26e35c98b496e",
+      "historical_feature_sha256": "7e3291ad3b1fe402491b378462f5618dc2a49b2b033dfb62a9c26e35c98b496e",
+      "path": "src/trader/adapters/paper/__init__.py",
+      "status": "BYTE_EXACT_HISTORICAL_FEATURE"
+    },
+    {
+      "current_sha256": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945",
+      "historical_feature_sha256": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945",
+      "path": "src/trader_domain/exec_ids.py",
+      "status": "BYTE_EXACT_HISTORICAL_FEATURE"
+    },
+    {
+      "current_sha256": "a718b650aead56222fa16acbd3b8de0b9c8d62c8f1e519bde9ed0486ae104333",
+      "historical_feature_sha256": "a718b650aead56222fa16acbd3b8de0b9c8d62c8f1e519bde9ed0486ae104333",
+      "path": "src/trader_domain/outcomes.py",
+      "status": "BYTE_EXACT_HISTORICAL_FEATURE"
+    },
+    {
+      "current_sha256": "0d8cd710af0148e2caa97f0eadf5556fc89aef1cea53dd0fcee7c6e9a89c8c4d",
+      "historical_feature_sha256": "0d8cd710af0148e2caa97f0eadf5556fc89aef1cea53dd0fcee7c6e9a89c8c4d",
+      "path": "src/trader_domain/risk_codes.py",
+      "status": "BYTE_EXACT_HISTORICAL_FEATURE"
+    },
+    {
+      "current_sha256": "c46eb8157b2a8704a78098c7dca3af20e1d839ef38104fdd08e3d9c452ee53d3",
+      "historical_feature_sha256": "c46eb8157b2a8704a78098c7dca3af20e1d839ef38104fdd08e3d9c452ee53d3",
+      "path": "src/trader_domain/user_events.py",
+      "status": "BYTE_EXACT_HISTORICAL_FEATURE"
+    },
+    {
+      "current_sha256": "0560bf01cd57c99f766b65e52aa39372944b9464390dcbdb6d27a917742e4612",
+      "historical_feature_sha256": "0560bf01cd57c99f766b65e52aa39372944b9464390dcbdb6d27a917742e4612",
+      "path": "src/trader_domain/venue_models.py",
+      "status": "BYTE_EXACT_HISTORICAL_FEATURE"
+    },
+    {
+      "current_sha256": "dfa4bcaee343214cdb55a7d5187ef6ec046aea078972cd26079c634372aa9466",
+      "historical_feature_sha256": "dfa4bcaee343214cdb55a7d5187ef6ec046aea078972cd26079c634372aa9466",
+      "path": "src/trader_domain/venue_ports.py",
+      "status": "BYTE_EXACT_HISTORICAL_FEATURE"
+    },
+    {
+      "accepted_upstream_sha256": "a61e74e600e4ecd00fcc981f0e985fa277b8c5551ba0bc6c5a870f1ed4f3a70c",
+      "before_current_dependency_sha256": "57b564c1ce0fdb237338b4d96e3838751c865df185beaafbf27b5dcf8328b35d",
+      "current_sha256": "a61e74e600e4ecd00fcc981f0e985fa277b8c5551ba0bc6c5a870f1ed4f3a70c",
+      "edited_by_this_worker": false,
+      "historical_feature_sha256": "57b564c1ce0fdb237338b4d96e3838751c865df185beaafbf27b5dcf8328b35d",
+      "path": "tests/architecture/rules/exec_static.py",
+      "status": "ACCEPTED_UPSTREAM_E0_F01_A3_REPAIR_NOT_UNIQUE_E1_IMPLEMENTATION"
+    },
+    {
+      "accepted_upstream_sha256": "d3b3d57b0f6dad4f93700fb954dcd4b3f502ecc9d34112ef2685e59eb5fe31bb",
+      "before_current_dependency_sha256": "655d7bddac24fcc63d59f91b860b3a02f5bd3c80ed5ce28813a80266ff7d79d6",
+      "current_sha256": "d3b3d57b0f6dad4f93700fb954dcd4b3f502ecc9d34112ef2685e59eb5fe31bb",
+      "edited_by_this_worker": false,
+      "historical_feature_sha256": "655d7bddac24fcc63d59f91b860b3a02f5bd3c80ed5ce28813a80266ff7d79d6",
+      "path": "tests/architecture/test_exec_static.py",
+      "status": "ACCEPTED_UPSTREAM_E0_F01_A3_REPAIR_NOT_UNIQUE_E1_IMPLEMENTATION"
+    },
+    {
+      "current_sha256": "15b4201f9766d3ec6eaa8f08ba1c384c6cd0ad4a1c07f746b6943180fe15692f",
+      "historical_feature_sha256": "15b4201f9766d3ec6eaa8f08ba1c384c6cd0ad4a1c07f746b6943180fe15692f",
+      "path": "tests/security/test_no_withdraw_path.py",
+      "status": "BYTE_EXACT_HISTORICAL_FEATURE"
+    },
+    {
+      "current_sha256": "393a39858eb792f058eeedf59e1e0099c03ef4a5dc097343b60f846343ad9f7d",
+      "historical_feature_sha256": "393a39858eb792f058eeedf59e1e0099c03ef4a5dc097343b60f846343ad9f7d",
+      "path": "tests/security/test_write_path_confinement.py",
+      "status": "BYTE_EXACT_HISTORICAL_FEATURE"
+    },
+    {
+      "current_sha256": "988638bc84286810e0acc58c3fe535f5e726dff08ef6896df5790f21696a02b4",
+      "historical_feature_sha256": "988638bc84286810e0acc58c3fe535f5e726dff08ef6896df5790f21696a02b4",
+      "path": "tests/unit/exchange_core/test_outcomes.py",
+      "status": "BYTE_EXACT_HISTORICAL_FEATURE"
+    },
+    {
+      "current_sha256": "2ea7d6c751784e0fe1b03c643100330022fbd2c8340e8122bf83defff6770582",
+      "historical_feature_sha256": "2ea7d6c751784e0fe1b03c643100330022fbd2c8340e8122bf83defff6770582",
+      "path": "tests/unit/execution/__init__.py",
+      "status": "BYTE_EXACT_HISTORICAL_FEATURE"
+    },
+    {
+      "current_sha256": "0cc2c144033f5c269a6e96aee073ea350a040a4a53f287ef4301d3c7dcdae5a3",
+      "historical_feature_sha256": "0cc2c144033f5c269a6e96aee073ea350a040a4a53f287ef4301d3c7dcdae5a3",
+      "path": "tests/unit/execution/test_ids.py",
+      "status": "BYTE_EXACT_HISTORICAL_FEATURE"
+    },
+    {
+      "current_sha256": "1d211602257c1ad7df7e6871875332226ce9ae2d2b45abfe24bceee9d75773bd",
+      "historical_feature_sha256": "1d211602257c1ad7df7e6871875332226ce9ae2d2b45abfe24bceee9d75773bd",
+      "path": "tests/unit/execution/test_oms_properties.py",
+      "status": "BYTE_EXACT_HISTORICAL_FEATURE"
+    },
+    {
+      "current_sha256": "a574dfb622efb1c80cb13c4bb8a85257a7606be5335ca74c180773107e88d6b8",
+      "historical_feature_sha256": "a574dfb622efb1c80cb13c4bb8a85257a7606be5335ca74c180773107e88d6b8",
+      "path": "tests/unit/execution/test_user_events.py",
+      "status": "BYTE_EXACT_HISTORICAL_FEATURE"
+    },
+    {
+      "current_sha256": "2104dce0382eb7fffec16f72cabda263b836811da7f1eec9a1dffc512600a656",
+      "historical_feature_sha256": "2104dce0382eb7fffec16f72cabda263b836811da7f1eec9a1dffc512600a656",
+      "path": "tests/unit/execution/test_venue_models.py",
+      "status": "BYTE_EXACT_HISTORICAL_FEATURE"
+    },
+    {
+      "current_sha256": "d8ba78df9a1331af08f0132a3c923f8938a301e5c37856c712b8a98c64dfeecc",
+      "historical_feature_sha256": "d8ba78df9a1331af08f0132a3c923f8938a301e5c37856c712b8a98c64dfeecc",
+      "path": "tests/unit/execution/test_venue_ports.py",
+      "status": "BYTE_EXACT_HISTORICAL_FEATURE"
+    },
+    {
+      "current_sha256": "38fc5e6d3847826d097789ffd84625b7e5689240445af3be485d94801129e171",
+      "historical_feature_sha256": "38fc5e6d3847826d097789ffd84625b7e5689240445af3be485d94801129e171",
+      "path": "tests/unit/execution/test_write_outcome.py",
+      "status": "BYTE_EXACT_HISTORICAL_FEATURE"
+    },
+    {
+      "current_sha256": "d8eda39faa4fd61dbb9a3fd6ff6961345d9716f33f3f3d3b3c9361768b38b89d",
+      "historical_feature_sha256": "d8eda39faa4fd61dbb9a3fd6ff6961345d9716f33f3f3d3b3c9361768b38b89d",
+      "path": "tests/unit/risk/test_reason_codes.py",
+      "status": "BYTE_EXACT_HISTORICAL_FEATURE"
+    }
+  ],
+  "total_historical_inventory": 20,
+  "upstream_E0_repairs_already_merged_before_this_worker": 2
+}

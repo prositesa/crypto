@@ -1,0 +1,198 @@
+{
+  "schema": "pr13-same-integrated-final-review-tool-watch-extension-v1",
+  "reviewer": "Codex /root/linux_final_review; authored none of NEW2 or metadata",
+  "status": "PR13_INTEGRATED_SOURCE_REVIEW_EXTENSION_CLOSED_NO_NEW_FINDINGS_COMPONENT_NATIVE88_ACCEPTED",
+  "reviewed_head": "596387860035675c0597667dd762d0d7fe35a8e8",
+  "source_base": "bd978a70dd4fd373ecb26b2719b506630155980d",
+  "scope": "Complete NEW2 tool-watch kernel plus actual adopted2FILE manifest rows and exact one socket-import grant. This extends the existing PR13 final review59e2; it neither replaces nor replays that original review.",
+  "source_pins": {
+    "src/trader_safebox/attestd/tool_watch.py": "00c3814ad320514a73106a1f6e68bad9dd8c092a1ddef90ef00cd188d7b6333b",
+    "tests/safebox/attestd/test_tool_watch.py": "4d7814f4cc7cafa773476e91493ca7ea3826e93be35e4a05f2f27c0267ba203a",
+    "tests/architecture/rules/scope_sb.py": "a093c71c63c332888463714bca54cb7c05381bfd45927d0dd50457e61ee96cd1",
+    "src/trader_safebox/data/MANIFEST.toml": "0534d31eae1197d8a70c9c6631d89aa5b963b6a8da27b2f6e3361335aaedb50e"
+  },
+  "source_ready": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-grok-tool-watch-kernel\\proof\\source-ready.json",
+    "sha256": "96d8e0eb9b989095808dbde27ef8b55e6435939409c00c49e2de04850483a0b4"
+  },
+  "root_adoption": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-grok-tool-watch-kernel\\root-adoption\\receipt.json",
+    "sha256": "618bc8e4551b54b7fe1d0170726cd9fdebc2786281afb276560b4a005c701165"
+  },
+  "source_archive": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-GROK-TOOL-WATCH-KERNEL-SOURCE",
+    "files": 1381,
+    "manifest_sha256": "c07fd38476fadf99969a19cbff8c3f8c05c4d773a79661fc665bbc90fd9c70aa",
+    "ZIP_sha256": "745e6bd1e76ab8487711a48d5c9b30c23c6160b54493ae972899e255e983f19f",
+    "all4_reviewed_pins_match_manifest_and_Git": true
+  },
+  "authority_read": [
+    "brain-design PLAN B13 1233-1250 and tool-event lockdown432",
+    "brain-design AMENDMENT6 1562-1565: observer/custody and existing authoritative timeout/output owners",
+    "si-design PLAN4.7 784-795/SI6A1987-2006: ownedpipes, actual IMAGE control and later trust/wiring",
+    "released sf1-bounded-closure-and-grok-kernel-claim3e0814ad and later ROOTmetadata claim/actual618bc8e4",
+    "current user portal secret-entry decision; no new credential/provider operation follows from this kernel"
+  ],
+  "findings": [],
+  "integrated_dispositions": [
+    {
+      "seam": "Incremental strict framing and bounded buffering",
+      "status": "SOURCE_COHERENT",
+      "detail": "Explicit trusted OBJECT or newline-separated-record framing; no argv/channel inference. Total budget includes whitespace and actual bytes; consumer reads remaining+1 at most and per-frame buffer is bounded. Quote/escape/closer state spans chunks; depth is checked before JSONdecode; UTF8/duplicate keys/nonfinite literals and malformed object structure refuse. Top-level exact documented tool_call/tool_call_update types are distinguished from nested/quoted/near-prefix strings."
+    },
+    {
+      "seam": "Permanent refusal and EOF observation",
+      "status": "SOURCE_COHERENT",
+      "detail": "First terminal reason is latched, raw buffers/closer state cleared, and later bytes cannot clear a tool/refusal. A tool completed inside budget retains the stronger refusal even with late overrun bytes. Actual EOF requires a complete object/records; NO_TOOL_OBSERVED remains a local negative observation, never an answer validation, approval or attestation."
+    },
+    {
+      "seam": "Transferred pipe lifetime and cancellation",
+      "status": "SOURCE_COHERENT_WITH_EXPLICIT_PRECONDITIONS",
+      "detail": "Once native descriptor shapes are accepted, semantic validation/configuration is inside finally: actualFIFO/read-mode checked, ownedreadfd made nonblocking, event-loop reader removed in _read_pipe finally, readfd close attempted once. Waiting is cancellable with no local clock/default deadline. Refusal/cancellation requests controlEOF once; clean no-toolEOF retains the borrowed control. Ordinary read OSError becomes typed IO_FAILURE; cleanup failure flags do not claim peer termination."
+    },
+    {
+      "seam": "Actual socket control and ownership",
+      "status": "SOURCE_COHERENT_BOUNDED",
+      "detail": "Valid control is exact native connected AF_UNIX/SOCK_STREAM, supplied by the trusted IMAGE owner. This component does not create/connect a socket, send a protocol body, spawn/reap a child, establish peer identity or prove release/image pin. _request_eof shutdown/close is local cancellation bookkeeping, not evidence that a child/process group ended."
+    },
+    {
+      "seam": "Meaningful new native controls",
+      "status": "ACTUAL_NATIVE88_COHERENT",
+      "detail": "New tests use actual pipe bytes and UNIX socketpair EOF, split UTF8, exact top-level matching/latch, invalid output and byte/depth caps, actual cleanEOF borrowed-control usability, cancellation and ownedfd release. Pure parser controls are not substituted for EOF proof. The first native selected entire NEWfile plus affected boundary/scope/UTF8/sideeffects: actual88PASS/zero failures/errors/skips/deselection on exact1381pins."
+    },
+    {
+      "seam": "Actual manifest and socket grant",
+      "status": "APPROVED_ACTUAL_NARROW_METADATA_DELTA",
+      "detail": "Independently inspected adopted5963 metadata, not the proposal. Entire old manifest byteprefix and50old rows/othermetadata unchanged, exactly2FILE rows with completeNEW2 hashes. Existing2grant ASTs and whole scope module inverse AST unchanged; only exact tool_watch.py/SCOPE-NET/imports socket row added, citing SI6A4.7/AMD6/B13. Restricted grants remain empty; no package/credential/process/URL capability widened."
+    }
+  ],
+  "specific_nonfindings_and_limits": [
+    {
+      "concern": "valid read fd together with a non-native control before the finally block",
+      "disposition": "NO_FINDING_UNDER_EXPLICIT_TRANSFER_SHAPE_PRECONDITION",
+      "basis": "The pre-transfer guard accepts/rejects both native descriptor shapes as one operation; the new test explicitly establishes shape refusal before custody. Semantic bad pipe/configuration after accepted shapes releases the transferred FD. Do not claim release of arbitrary resources passed in an invalid pre-transfer Python call; caller retains ownership if shape transfer is rejected."
+    },
+    {
+      "concern": "borrowed socket failing semantic validation is closed",
+      "disposition": "NO_NEW_BORROWED_PRESERVATION_OBLIGATION_INVENTED",
+      "basis": "The declared accepted-shape refusal/cancellation policy closes the supplied control, while only cleanEOF preserves it. This report does not claim that an invalid borrowed socket is left usable. The trusted actual IMAGE owner, connectedAFUNIX endpoint and real identity/pin still require integration."
+    },
+    {
+      "concern": "arbitrarily huge positive limits causing native read size OverflowError",
+      "disposition": "OUTSIDE_OPERATIVE_TRUSTED_NATIVE_PROFILE; NOT_UNIVERSAL_LIMIT_VALIDATION_ACCEPTANCE",
+      "basis": "AMD6/actualdeciders table retains authoritative4MiB raw/64KiB answer caps and outer deadline. This primitive receives owner limits; positive-int shape validation does not establish an arbitrary beyond-native-size resource profile. No guessed product ceiling is added, and production profile binding/enforcement remains with missing trusted composition. Do not use this review as proof that callback exceptions for unrepresentable or out-of-memory allocations are universally sanitized."
+    }
+  ],
+  "metadata": {
+    "manifest_old_rows": 50,
+    "manifest_new_rows": 52,
+    "old_manifest_prefix_byteexact": true,
+    "old_rows_and_other_fields_exact": true,
+    "added_FILE_rows": [
+      {
+        "path": "src/trader_safebox/attestd/tool_watch.py",
+        "kind": "FILE",
+        "sha256": "00c3814ad320514a73106a1f6e68bad9dd8c092a1ddef90ef00cd188d7b6333b"
+      },
+      {
+        "path": "tests/safebox/attestd/test_tool_watch.py",
+        "kind": "FILE",
+        "sha256": "4d7814f4cc7cafa773476e91493ca7ea3826e93be35e4a05f2f27c0267ba203a"
+      }
+    ],
+    "old_grant_count": 2,
+    "new_grant_count": 3,
+    "old_grants_AST_exact": true,
+    "whole_scope_inverse_AST_exact": true,
+    "actual_grant": "Grant('src/trader_safebox/attestd/tool_watch.py', 'SCOPE-NET', 'imports socket', SB_PLAN + ' 4.7; SI6A; brain-design AMD6/B13 tool observation', 'Check and close only the borrowed connected IMAGE AF_UNIX control on refusal.')"
+  },
+  "new_test_inventory": {
+    "definitions": 22,
+    "asserts": 63,
+    "static_parameterized_forecast": 68,
+    "qualification": "Inventory is separate from runtime. Actual88 total below includes NEWfile plus affected boundary/scope; no old cohort repeated."
+  },
+  "actual_native_evidence": {
+    "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-GROK-TOOL-WATCH-KERNEL-SOURCE\\P6-GROK-TOOL-WATCH-FIRST\\result.json",
+    "result_sha256": "866914124bb42798eb1f5309c3d2a86aa77579a5329ef8fbc22a049bb00d18d4",
+    "raw_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-GROK-TOOL-WATCH-KERNEL-SOURCE\\P6-GROK-TOOL-WATCH-FIRST\\run.log",
+    "raw_sha256": "c3ce833329a25de96d19815ad9dfe8ccce48f1977072cb99e3c09d9010486ddf",
+    "selection_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-GROK-TOOL-WATCH-KERNEL-SOURCE\\P6-GROK-TOOL-WATCH-FIRST\\selection.json",
+    "selection_sha256": "b6c46f4e734a218dc0ed0c9f4221916f26325ada0d2ec9e551ce3d68bd0427c1",
+    "saved_result": {
+      "source": "596387860035675c0597667dd762d0d7fe35a8e8",
+      "exit": 0,
+      "source_unchanged": true,
+      "actualWT_atstart_byteexact": true,
+      "pins": 1381,
+      "leg": "B",
+      "log_sha256": "c3ce833329a25de96d19815ad9dfe8ccce48f1977072cb99e3c09d9010486ddf",
+      "autoretry": false
+    },
+    "native_result_document": {
+      "started_utc": "2026-10-25T17:34:44.631199+00:00",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "max_rss_kib": 77764,
+      "steps": {
+        "snapshot": {
+          "exit": 0,
+          "seconds": 31.1,
+          "tail": "{\"files\": 1381, \"directories\": 143, \"skipped\": 0}",
+          "files": 1381,
+          "directories": 143,
+          "skipped": 0
+        },
+        "install": {
+          "exit": 0,
+          "seconds": 2.5,
+          "tail": ""
+        },
+        "pytest-B": {
+          "exit": 0,
+          "seconds": 34.1,
+          "tail": "",
+          "report": {
+            "exit_status": 0,
+            "outcomes": {
+              "passed": 88
+            },
+            "deselected": 0,
+            "failures": [],
+            "skips": {}
+          }
+        }
+      }
+    },
+    "selected_nodes": [
+      "tests/safebox/attestd/test_tool_watch.py",
+      "tests/safebox/frozen/test_boundary.py",
+      "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach",
+      "tests/architecture/test_tripwires.py::test_the_safe_box_grants_name_a_file_that_exists_and_the_plan",
+      "tests/architecture/test_tripwires.py::test_the_safe_box_adds_exactly_its_pinned_restricted_grants",
+      "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+      "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src"
+    ],
+    "ROOT_mapping": "68 NEWfile +14 affectedboundary +6scopechecks =88; aggregate nativePASS independently verified, no fullgate/S09 credit."
+  },
+  "independent_review_extension_closed": true,
+  "bounded_component_native_accepted": true,
+  "merge_eligible": false,
+  "S09_closed": false,
+  "full_phase6_complete": false,
+  "explicit_remaining": [
+    "Complete actual negative-fault/server-client/normalizer and authenticated UID1120 IMAGE bridge; NEWpure observation is not RunnerStop/AttestFrame authority.",
+    "Actual pinned provider/version/channel emission and CLI captures are still unknown/HELD; no authenticGrokshape/S09 output or111thcorpus cell fabricated.",
+    "Authoritative production limits/outer deadline and ownedstderr/drain/process-group exit must be composed by existing trusted owners; no production invocation/pin is supplied here.",
+    "Known full PR13 gate REDaa41/GrokS09 is not waived or replaced by these88 component passes; required integrated whole-gate acceptance remains.",
+    "No existing accepted cohort or LinuxPR18/SF1 review is reopened/replayed. Router/accounts/paidcalls/secrets are not accessed."
+  ],
+  "actions_by_reviewer": {
+    "product_imports": 0,
+    "tests_native_Docker": 0,
+    "source_docs_Git_edits": 0,
+    "cache_report_only": true
+  },
+  "next": "ROOT records exact reviewed5963 source, narrow actual metadata, actual88 proof and same-final-review extension. Continue separately claimed bridge/trust/S09 work before any fullPhase6/PRmerge acceptance."
+}

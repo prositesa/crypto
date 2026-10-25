@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "/run/brain/.b6-link-fixture/fixture.py", line 675, in main
+    value = asyncio.run(core(ctx) if role == "core" else runner(ctx))
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/run/brain/.b6-link-fixture/fixture.py", line 349, in runner
+    raise AssertionError(
+        "mixed 11th frame escaped combined ten-per-runner cap"
+    )
+AssertionError: mixed 11th frame escaped combined ten-per-runner cap

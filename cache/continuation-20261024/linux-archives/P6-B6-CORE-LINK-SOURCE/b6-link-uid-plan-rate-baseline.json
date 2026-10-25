@@ -1,0 +1,40 @@
+{
+  "child_log_cap_bytes": 65536,
+  "command_shape": [
+    "/opt/venv/bin/python",
+    "-I",
+    "-X",
+    "utf8",
+    "/uid-fixture/uid_fixture.py",
+    "root",
+    "/uid-fixture/b6-link-uid-plan.json"
+  ],
+  "common_sha256": "4820e7754f17d94c82358debd37f1b655877caa7573cfac1bc7b2512a095e32c",
+  "fixture_sha256": "cacbd25bc7c6171f9ab17e236b56c9867df0bdddd4c65d6eeec1d08209721cc2",
+  "fixture_timeout_ms": 30000,
+  "gate_sha256": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e",
+  "head": "a33aea5ed914d4421c7cea3184fecf6541fdbe05",
+  "lock_pins": {
+    "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+    "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9"
+  },
+  "metadata_sha256": "404be4bc834c8be64735c2ec799048de9d657cd4aa7bedc337035b49cd918057",
+  "purpose": "rate-baseline",
+  "schema": "b6-core-link-uid-plan-v1",
+  "selected_controls": [
+    "mixed_direction_rate"
+  ],
+  "source_files": {
+    "src/trader_domain/brain_catalog.py": "7c7a8caf90547b31ff9ff72fef54d6eef10d1b725c06a4984676042aac32a96e",
+    "src/trader_domain/brain_ids.py": "44d7ac801f00623f650e61aa66e483989a4e69cfd4d3b1a46185617e8503ccb5",
+    "src/trader_domain/brain_wire.py": "5c128a457dbe77106df1c72ade443838147e1816bfbe91b2b59028b530119855",
+    "src/trader_domain/clock.py": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+    "src/trader_harness/supervisor/link.py": "690bbe70464b3d66a10d11903a1bfff6dc92c8690ee59d7d82ed6f1da8c35405",
+    "tests/architecture/rules/scope_brain.py": "9676ecf6683a34ca16cd123a20a48b6e594ddb40b81c4966c30ce3218fb0ea23",
+    "tests/unit/brain/test_link_client.py": "17c30a858e8c2461d2bd589e81cb9f0770164b3661733c358514308d71fa17df",
+    "tests/unit/brain/test_prep_grok.py": "2e4d3e6c760072403819e092dbefcaa2b5a38520b93058e3a45c15f53b0171b4"
+  },
+  "source_ready_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-b6-core-link\\proof\\source-ready.json",
+  "source_ready_sha256": "cd7ecaa8fd3ca54cd339b6b70ed9ca26e2d3d4dabaf3c81d24c2fb5ec2fa1d49",
+  "tmpfs_bytes": 8388608
+}

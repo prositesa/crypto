@@ -1,0 +1,14 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+Traceback (most recent call last):
+  File "/uid-fixture/uid_fixture.py", line 668, in main
+    value = root(path)
+  File "/uid-fixture/uid_fixture.py", line 622, in root
+    raise AssertionError(
+        "controlled public-client assertion failed; child raw retained"
+    )
+AssertionError: controlled public-client assertion failed; child raw retained
+{"exception": "AssertionError", "status": "B6_UID_FIXTURE_INFRA_OR_ASSERTION"}
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-25T23:46:38.459793+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 54220, "steps": {"snapshot": {"exit": 0, "seconds": 13.7, "tail": "{\"files\": 1419, \"directories\": 146, \"skipped\": 0}", "files": 1419, "directories": 146, "skipped": 0}, "install": {"exit": 0, "seconds": 1.5, "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."}, "run": {"exit": 1, "seconds": 1.2, "tail": ""}}}

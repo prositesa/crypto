@@ -1085,3 +1085,19 @@ managed:kimi-code login success without inference. The pending assistant Claude 
 cancelled without a code or authentication success. User will complete his own terminal/browser
 flow; verify official status after he reports completion. Never copy authorization codes,
 tokens or OAuth URLs into project evidence; record only the bounded result.
+
+
+## 2026-10-25 — Finish router connections and display each brain account email
+
+User completed Claude and Kimi sign-in and directs connecting the agreed six providers
+(Grok, Gemini through AGY, ChatGPT/Codex, Claude, Kimi and Copilot) on the router, resuming
+remaining router work and showing the linked account email in the portal during use. Router
+changes still use sync_state.py deploy with required tests/self-check/rollback; this resumes
+ready deployment work, not automatic deployment, LIVE or paid inference before gates.
+B11 is amended in the existing brain plan: official account metadata drives a private active
+account email projection, bound to provider/account/context/generation with KNOWN/ABSENT/UNKNOWN.
+No email is guessed from an account label or username, and no credential/JWT file is read.
+Auth/UI confirmation is separate from successful inference and full production readiness.
+After the explained automatic-review rejection, user explicitly answered «افحصه» to allowing
+Copilot session-only trust of /home/trader/ai-probe/empty. That single probe is complete and
+closed, without persistent trust or prompts. Grok probe closure approval is still pending.

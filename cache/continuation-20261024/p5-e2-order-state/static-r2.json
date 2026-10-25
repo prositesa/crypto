@@ -1,0 +1,50 @@
+{
+  "ruff": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--output-format",
+      "json",
+      "src/trader_domain/exec_machine.py",
+      "tests/unit/execution/test_order_table.py",
+      "tests/unit/execution/test_oms_properties.py"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+    "exit": 1,
+    "output": "[\n  {\n    \"cell\": null,\n    \"code\": \"E501\",\n    \"end_location\": {\n      \"column\": 104,\n      \"row\": 528\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.claude\\\\worktrees\\\\codex-p5-e2-order-state\\\\tests\\\\unit\\\\execution\\\\test_order_table.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 101,\n      \"row\": 528\n    },\n    \"message\": \"Line too long (103 > 100)\",\n    \"name\": \"line-too-long\",\n    \"noqa_row\": 528,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/line-too-long\"\n  }\n]"
+  },
+  "format": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--no-cache",
+      "--check",
+      "src/trader_domain/exec_machine.py",
+      "tests/unit/execution/test_order_table.py",
+      "tests/unit/execution/test_oms_properties.py"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+    "exit": 0,
+    "output": "3 files already formatted\n"
+  },
+  "mypy": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-X",
+      "utf8",
+      "-m",
+      "mypy",
+      "--no-incremental",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-order-state\\mypy-cache",
+      "src/trader_domain/exec_machine.py",
+      "tests/unit/execution/test_order_table.py",
+      "tests/unit/execution/test_oms_properties.py"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+    "exit": 1,
+    "output": "src\\trader_domain\\exec_machine.py:25: error: Module \"trader_domain.exec_ids\" has no attribute \"MAX_INT64\"  [attr-defined]\nFound 1 error in 1 file (checked 3 source files)\n"
+  }
+}

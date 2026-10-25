@@ -1,0 +1,73 @@
+{
+  "checks": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--no-cache",
+        "src/trader_harness/supervisor/attest_client.py",
+        "tests/unit/brain/test_attest_client.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt",
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader_harness/supervisor/attest_client.py",
+        "src/trader_harness/supervisor/runner.py",
+        "src/trader_domain/brain_cli.py",
+        "tests/unit/brain/test_attest_client.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt",
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--no-cache",
+        "--check",
+        "src/trader_harness/supervisor/attest_client.py",
+        "src/trader_harness/supervisor/runner.py",
+        "src/trader_domain/brain_cli.py",
+        "tests/unit/brain/test_attest_client.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt",
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-X",
+        "utf8",
+        "-m",
+        "mypy",
+        "--config-file",
+        "pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-authenticated-fault-client\\actual-source\\static-final\\mypy-cache",
+        "src/trader_harness/supervisor/attest_client.py",
+        "src/trader_harness/supervisor/runner.py",
+        "src/trader_domain/brain_cli.py",
+        "tests/unit/brain/test_attest_client.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt",
+      "exit_code": 0
+    }
+  ],
+  "syntax4": "PASS",
+  "files": {
+    "src/trader_harness/supervisor/attest_client.py": "c7f16f74601a7085fe59e69dca67aa11d682fa3f1fb7845de355f29f798174c3",
+    "src/trader_harness/supervisor/runner.py": "8b4bde5d36ceba42b4ce5af6344cbcde9a579e3616032908e2bddf1aed0c427f",
+    "src/trader_domain/brain_cli.py": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+    "tests/unit/brain/test_attest_client.py": "26506658bb6958922eca83466bfe84d033b094064a84dac21125462bd662468e"
+  },
+  "native": 0,
+  "pytest": 0,
+  "mirror": false,
+  "runtime_imports_by_worker": 0
+}

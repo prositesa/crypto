@@ -1,0 +1,157 @@
+{
+  "authority": {
+    "FV": {
+      "lines": [
+        "1294-1297"
+      ],
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\fv-design\\PLAN.md",
+      "sha256": "62407849afa86b739146198686cb73dd0869a2ecb57d735763f1278c39ad1b35"
+    },
+    "P5": {
+      "lines": [
+        "663-696",
+        "1134-1171",
+        "2085-2095"
+      ],
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md",
+      "sha256": "0a380b4986c5e625a0b721fb7aeb5c2b52b5b23047d5697431a6be4730b0cf2c"
+    }
+  },
+  "closed_source_boundaries": [
+    "Required family carried as original native fact, including UNKNOWN with no inference/new FV capability. Existing E1 DTOs unchanged.",
+    "Native order/client/scope/key/family and stream receiver monotonic stamps checked; event top-level E/T not substituted for per-order time.",
+    "Q/R/S priority implementation uses native per-order timestamps; untimed stronger provenance is retained on compatible weaker evidence. Source examples cover the law, separate from missing OP1 assertions.",
+    "O17 has structured real-shaped read slots, two negative codes1sapart, horizon/settle, cursor/allOrders start coverage, trusted completed data, scoped native emptiness and exposure comparison. Binance negative code is not granted to other venues. Findings02/03 qualify its missing freshness/identity fences.",
+    "Only ABSENT may leave terminal on known S/Q native state; other terminal records retain their state and report incidents/protection effects.",
+    "Effects are immutable values only, no sender/store/transaction/clock/account service is implemented or implied. Normal-order slice remains partial E2.",
+    "Original property prefix6451bytes hash1d211602/old3definitionAST/26assertions exact; isort/noqa append style is not a review blocker."
+  ],
+  "execution": {
+    "Git_docs_memory": 0,
+    "native": 0,
+    "product_imports": 0,
+    "pytest": 0,
+    "source_edits": 0
+  },
+  "findings": [
+    {
+      "cause": "_native_step calculates the new cumulative value then dataclasses.replace(order,cumulative_quantity=quantity) while state is still ACKED or PARTIALLY_FILLED. OrderRecord.__post_init__ refuses ACKED+positive or PARTIALLY_FILLED+full, before candidate/state can be applied.",
+      "contract": "PLAN table5.1 O5/O6/O7/O11/O12; a valid fill must transition and protect its positive delta.",
+      "existing_witnesses": [
+        "tests/unit/execution/test_order_table.py::test_o5_o6_fills_are_cumulative_and_protection_uses_only_the_new_delta[10-FILLED] (parameterized ID here descriptive/not collected)",
+        "tests/unit/execution/test_order_table.py::test_o7_expiry_retains_partial_and_releases_only_unfilled[ACKED]",
+        "tests/unit/execution/test_order_table.py::test_o11_o12_fill_wins_cancel_race_and_terminal_cancel_keeps_executed_quantity",
+        "tests/unit/execution/test_order_table.py::test_newer_stream_advances_but_top_level_times_are_not_order_timestamps"
+      ],
+      "id": "E2-NORMAL-01",
+      "lines": [
+        591,
+        592,
+        211,
+        218
+      ],
+      "path": "src/trader_domain/exec_machine.py",
+      "priority": "P1",
+      "repair_boundary": "Construct the final valid state+cumulative atomically or stage raw candidate values without constructing an invalid record. Preserve externally enforced record invariants and protect-before-release ordering; do not weaken old tests.",
+      "static_counterexample": "Valid ACKED,z0,Q10 + native PARTIALLY_FILLED,z3 must produce partial/protect3; instead intermediate replace raises E2_INCONSISTENT_STATE. Valid PARTIALLY_FILLED,z1,Q10 + native FILLED,z10 similarly raises. No runtime was executed.",
+      "title": "Cumulative quantity is validated against the old state before a legal fill transition"
+    },
+    {
+      "cause": "_absence_cutoff compares the batch only with send/settle/horizon. _matching_read bounds reads within cutoff..facts.observed_mono_ns, but neither compares facts/read watermark with order.last_observed_mono_ns.",
+      "contract": "O17 is a current multi-read absence decision; Q/R/S time conflict laws and O18 late-order handling cannot let an older batch erase later positive native order existence.",
+      "id": "E2-NORMAL-02",
+      "lines": [
+        734,
+        751,
+        669,
+        677
+      ],
+      "missing_witness": "A delayed structured readset before the record last observation must remain UNKNOWN/VERIFY or explicitly refuse. Existing early-read test checks only pre-horizon freshness.",
+      "path": "src/trader_domain/exec_machine.py",
+      "priority": "P1",
+      "repair_boundary": "Use existing receiver monotonic provenance/record watermark to reject stale absence batches; do not invent a host clock/new timeout or raise limits.",
+      "static_counterexample": "Sent10s,horizon11s. A genuine stream NEW observed90s produces ACKED,last_observed90s,verification_due91s; Timer91s makes UNKNOWN retaining90s. A delayed complete genuine batch observed12s with -2013 reads11s/12s, empty open/all/trades and unchanged flatposition passes every current check and returns ABSENT although the order was known to exist later. No mocked clocks or runtime were used.",
+      "title": "An absence batch older than the record watermark can prove ABSENT"
+    },
+    {
+      "cause": "_clear_orders accepts row.client_id=None when order.order_id=None, provided scope/key/family match. It cannot exclude that live row as our order. _clear_trades already blocks the analogous unbound identity at709.",
+      "contract": "O17 requires openOrders/allOrders to rule out this cid, while native missing fields remain unknown.",
+      "id": "E2-NORMAL-03",
+      "lines": [
+        680,
+        693,
+        709,
+        710
+      ],
+      "missing_witness": "Ambiguous client identity in either open_orders or all_orders must block absence while a fully identified unrelated order remains a legitimate positive control.",
+      "path": "src/trader_domain/exec_machine.py",
+      "priority": "P1",
+      "repair_boundary": "Require enough native identity to exclude an ambiguous open/all row; preserve actual known order-ID matching and existing native None semantics.",
+      "static_counterexample": "UNKNOWN order with order_id=None; otherwise complete O17 facts; open_orders snapshot contains an actual same-scope VenueOrder whose client_id=None. _clear_orders returnsTrue and the machine marks ABSENT.",
+      "title": "A missing native client ID in an open-order row is treated as proof that our order is absent"
+    },
+    {
+      "cause": "The new module directly imports pydantic.TypeAdapter and ValidationError. Overall locked dependency presence is not an E2-specific allowance.",
+      "contract": "P5 PLAN1171: Must not import anything outside trader_domain and the stdlib. Later AMD4/FV adds no E2 import exemption found in the scoped authorities.",
+      "id": "E2-NORMAL-04",
+      "lines": [
+        21,
+        41,
+        137,
+        842
+      ],
+      "path": "src/trader_domain/exec_machine.py",
+      "priority": "P2",
+      "repair_boundary": "Implement the necessary exact stdlib checks/reuse an actual sanctioned domain API without broadening the E2 contract or hiding an unapproved third-party dependency; ROOT can resolve authority explicitly if a later documented amendment exists.",
+      "title": "Direct third-party import contradicts the explicit E2 import boundary"
+    },
+    {
+      "cause": "The generated sequences include source/status/time but assertions cover only cumulative monotonicity, family/scope/key preservation, terminal/ABSENT restriction and protect delta. There is no independent priority relation oracle or unknown-status to UNKNOWN assertion. Named table tests are useful examples but do not supply those property assertions.",
+      "contract": "P5 PLAN1164 OP1: terminal never left, z monotone, Q>R>S, unknown enum gives UNKNOWN, ABSENT only from UNKNOWN after all cross-checks.",
+      "id": "E2-NORMAL-05",
+      "lines": [
+        201,
+        253
+      ],
+      "path": "tests/unit/execution/test_oms_properties.py",
+      "priority": "P2",
+      "repair_boundary": "Extend only the new OP1 suffix with independent literal priority and unknown-state assertions/appropriate meaningful paired inputs. Preserve the old6451byte prefix/three old defs/26 assertions/profiles; no extra property file or custom settings needed.",
+      "title": "New OP1 does not assert two explicitly required property laws"
+    }
+  ],
+  "next": "ROOT coordinate exact OWN3 routine repairs; keep this frozen review history. Execute no old E1 cohorts. First native source must preserve actual failures if launched; source/static proof never substitutes for functional gate. Re-review only actual delta/finding closures as part of the same integrated batch.",
+  "protected_E1_dependencies_rehashed": {
+    "src/trader_domain/contract_family.py": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+    "src/trader_domain/exchange_models.py": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe",
+    "src/trader_domain/exec_ids.py": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945",
+    "src/trader_domain/outcomes.py": "a718b650aead56222fa16acbd3b8de0b9c8d62c8f1e519bde9ed0486ae104333",
+    "src/trader_domain/user_events.py": "c46eb8157b2a8704a78098c7dca3af20e1d839ef38104fdd08e3d9c452ee53d3",
+    "src/trader_domain/venue_models.py": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985",
+    "src/trader_domain/venue_ports.py": "dfa4bcaee343214cdb55a7d5187ef6ec046aea078972cd26079c634372aa9466"
+  },
+  "reviewer": "kr4_review independent of source author",
+  "scope": "ONE partial E2 normal-order OWN3 slice only; no fullE2/Phase5 acceptance",
+  "source_files": {
+    "src/trader_domain/exec_machine.py": "a1cb3fde6d3bf91ee94fcdf2f00ff96bdb8c843ac452da4f8162ccf771875618",
+    "tests/unit/execution/test_oms_properties.py": "60ce28aed193f5a6380127891856f193c532def19ac50a945e787c1a85a633f8",
+    "tests/unit/execution/test_order_table.py": "aa4e8fdedd0041a993fcdf9e6a152091cdd8fe44cbcf264b66f33d4d44419359"
+  },
+  "source_head_reported": "0832c36966d7cbbab658219a9ec7dca43fdc07cf",
+  "source_proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-order-state\\source-proof.json",
+    "sha256": "d2c08a0ff1b0270d6e8c85183d3b3365854334414ee103352a0aaee85748e4bf"
+  },
+  "source_property_preservation": {
+    "old_assertions": 26,
+    "old_definitions_AST_exact": 3,
+    "old_tests_or_profiles_replayed": 0,
+    "prefix_bytes": 6451,
+    "prefix_sha256": "1d211602257c1ad7df7e6871875332226ce9ae2d2b45abfe24bceee9d75773bd"
+  },
+  "source_ready": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-order-state\\source-ready.json",
+    "sha256": "3034b65384072afb86314350ca46cf0dda62c436cb0bc3afe3914838cc6e1612"
+  },
+  "status": "INTEGRATED_NORMAL_ORDER_SOURCE_REVIEW_CHANGES_REQUESTED",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state"
+}

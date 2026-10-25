@@ -1,0 +1,18 @@
+{
+  "actual_before": [
+    {
+      "path": "src/trader_harness/supervisor/attest_client.py",
+      "sha256": "79ec5543a6865621a4cefbc92ac232c8f139a5ba4ff984ceddde5af309022fce"
+    },
+    {
+      "path": "tests/unit/brain/test_attest_client.py",
+      "sha256": "6c098f866f10c876def6484515ca4cb0aee8b78246b1e72b8073b95679166f18"
+    }
+  ],
+  "reason": "actual context mypy7; preserve runtime guards/predicates/consumer binding with bool helpers, not casts/ignores",
+  "source_paths_only": [
+    "src/trader_harness/supervisor/attest_client.py",
+    "tests/unit/brain/test_attest_client.py"
+  ],
+  "native": 0
+}

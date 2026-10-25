@@ -44,6 +44,13 @@ SB_GRANTS: tuple[Grant, ...] = (
         SB_PLAN + " 4.7; SI6A; brain-design AMD6/B13 tool observation",
         "Check and close only the borrowed connected IMAGE AF_UNIX control on refusal.",
     ),
+    Grant(
+        "src/trader_safebox/attestd/call_fault_execution.py",
+        "SCOPE-NET",
+        "imports socket",
+        SB_PLAN + " 4.7; SI6A; brain-design AMD6/B13 negative tool fault",
+        "Validate only the transferred session's existing IMAGE AF_UNIX control socket.",
+    ),
 )
 """The scope findings the SAFE BOX tasks own, one exact row each. SI6A local transport."""
 

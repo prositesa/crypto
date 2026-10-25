@@ -1,0 +1,74 @@
+{
+ "label": "P5-E1-ALL3-FINAL",
+ "run": "run-0001",
+ "head": "unknown",
+ "image": {
+  "tag": "trader-linux-test:c4c2f8cdce5c",
+  "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+ },
+ "locks": {
+  "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+  "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+ },
+ "policy": {
+  "mode": "strict",
+  "allowed_nonwindows_skips": []
+ },
+ "containers": {
+  "tools": {
+   "started_utc": "2026-10-25T18:55:05.301386+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 175044,
+   "durations": {
+    "snapshot": 11.2,
+    "install": 2.4,
+    "ruff-check": 0.2,
+    "ruff-format": 0.1,
+    "mypy": 2.1,
+    "lint-imports": 1.4,
+    "lock-verify": 0.3
+   }
+  },
+  "pytest-A": {
+   "started_utc": "2026-10-25T18:55:04.959927+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 1022144,
+   "durations": {
+    "snapshot": 11.4,
+    "install": 2.4,
+    "pytest-A": 3828.6
+   }
+  },
+  "pytest-B": {
+   "started_utc": "2026-10-25T18:55:05.597292+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 1022616,
+   "durations": {
+    "snapshot": 13.6,
+    "install": 2.5,
+    "pytest-B": 3846.5
+   }
+  }
+ },
+ "counts": {
+  "pytest-A": {
+   "failed": 2,
+   "passed": 36094
+  },
+  "pytest-B": {
+   "failed": 2,
+   "passed": 36094
+  }
+ },
+ "verdict": "RED",
+ "findings": [
+  "new pytest failed in leg A: tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+  "new pytest failed in leg B: tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+  "new pytest failed in leg A: tests/architecture/test_venue_static.py::test_every_mapping_keyed_by_segments_is_total_or_binance_scoped",
+  "new pytest failed in leg B: tests/architecture/test_venue_static.py::test_every_mapping_keyed_by_segments_is_total_or_binance_scoped"
+ ],
+ "notes": []
+}

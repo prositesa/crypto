@@ -1,0 +1,116 @@
+{
+ "label": "P5-E1-ALL3-FINAL",
+ "run": "run-0001",
+ "head": "unknown",
+ "schema": "linux-gate-observed-v1",
+ "pytest": [
+  {
+   "id": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "78086a909ccdcd7571941cbdfa0cbe4c1f0424b00e431ed52c05b104ad7c90a0",
+   "lines": [
+    "E       AssertionError: assert ['src/trader_domain/outcomes.py:N [VEN-1] unlisted branch in _write_rejection'] == []",
+    "E",
+    "E         Left contains one more item: 'src/trader_domain/outcomes.py:N [VEN-1] unlisted branch in _write_rejection'",
+    "E",
+    "E         Full diff:",
+    "E         - []",
+    "E         + [",
+    "E         +     'src/trader_domain/outcomes.py:N [VEN-1] unlisted branch in '",
+    "E         +     '_write_rejection',",
+    "E         + ]"
+   ]
+  },
+  {
+   "id": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "78086a909ccdcd7571941cbdfa0cbe4c1f0424b00e431ed52c05b104ad7c90a0",
+   "lines": [
+    "E       AssertionError: assert ['src/trader_domain/outcomes.py:N [VEN-1] unlisted branch in _write_rejection'] == []",
+    "E",
+    "E         Left contains one more item: 'src/trader_domain/outcomes.py:N [VEN-1] unlisted branch in _write_rejection'",
+    "E",
+    "E         Full diff:",
+    "E         - []",
+    "E         + [",
+    "E         +     'src/trader_domain/outcomes.py:N [VEN-1] unlisted branch in '",
+    "E         +     '_write_rejection',",
+    "E         + ]"
+   ]
+  },
+  {
+   "id": "tests/architecture/test_venue_static.py::test_every_mapping_keyed_by_segments_is_total_or_binance_scoped",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "be6fce4a7ceb9b50abba7d9aec7eff2445f49a8d483900078625612304a4f25a",
+   "lines": [
+    "E       AssertionError: assert ['src/trader_domain/outcomes.py:N [VEN-3] WRITE_REJECTED_EXTRA keyed by COIN_M, USD_M', 'src/trader_domain/outcomes.py:N [VEN-3] WRITE_INDETERMINATE_EXTRA keyed by COIN_M, USD_M', 'src/trader_domain/outcomes.py:N [VEN-3] _WRITE_CLOCK keyed by COIN_M, USD_M', 'src/trader_domain/outcomes.py:N [VEN-3] _WRITE_CONFLICT keyed by COIN_M, USD_M', 'src/trader_domain/outcomes.",
+    "E",
+    "E         Left contains 5 more items, first extra item: 'src/trader_domain/outcomes.py:N [VEN-3] WRITE_REJECTED_EXTRA keyed by COIN_M, USD_M'",
+    "E",
+    "E         Full diff:",
+    "E         - []",
+    "E         + [",
+    "E         +     'src/trader_domain/outcomes.py:N [VEN-3] WRITE_REJECTED_EXTRA keyed by '",
+    "E         +     'COIN_M, USD_M',",
+    "E         +     'src/trader_domain/outcomes.py:N [VEN-3] WRITE_INDETERMINATE_EXTRA keyed '",
+    "E         +     'by COIN_M, USD_M',",
+    "E         +     'src/trader_domain/outcomes.py:N [VEN-3] _WRITE_CLOCK keyed by COIN_M, '",
+    "E         +     'USD_M',",
+    "E         +     'src/trader_domain/outcomes.py:N [VEN-3] _WRITE_CONFLICT keyed by '",
+    "E         +     'COIN_M, USD_M',",
+    "E         +     'src/trader_domain/outcomes.py:N [VEN-3] _WRITE_REJECTION_RULES keyed by '",
+    "E         +     'COIN_M, USD_M',",
+    "E         + ]"
+   ]
+  },
+  {
+   "id": "tests/architecture/test_venue_static.py::test_every_mapping_keyed_by_segments_is_total_or_binance_scoped",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "be6fce4a7ceb9b50abba7d9aec7eff2445f49a8d483900078625612304a4f25a",
+   "lines": [
+    "E       AssertionError: assert ['src/trader_domain/outcomes.py:N [VEN-3] WRITE_REJECTED_EXTRA keyed by COIN_M, USD_M', 'src/trader_domain/outcomes.py:N [VEN-3] WRITE_INDETERMINATE_EXTRA keyed by COIN_M, USD_M', 'src/trader_domain/outcomes.py:N [VEN-3] _WRITE_CLOCK keyed by COIN_M, USD_M', 'src/trader_domain/outcomes.py:N [VEN-3] _WRITE_CONFLICT keyed by COIN_M, USD_M', 'src/trader_domain/outcomes.",
+    "E",
+    "E         Left contains 5 more items, first extra item: 'src/trader_domain/outcomes.py:N [VEN-3] WRITE_REJECTED_EXTRA keyed by COIN_M, USD_M'",
+    "E",
+    "E         Full diff:",
+    "E         - []",
+    "E         + [",
+    "E         +     'src/trader_domain/outcomes.py:N [VEN-3] WRITE_REJECTED_EXTRA keyed by '",
+    "E         +     'COIN_M, USD_M',",
+    "E         +     'src/trader_domain/outcomes.py:N [VEN-3] WRITE_INDETERMINATE_EXTRA keyed '",
+    "E         +     'by COIN_M, USD_M',",
+    "E         +     'src/trader_domain/outcomes.py:N [VEN-3] _WRITE_CLOCK keyed by COIN_M, '",
+    "E         +     'USD_M',",
+    "E         +     'src/trader_domain/outcomes.py:N [VEN-3] _WRITE_CONFLICT keyed by '",
+    "E         +     'COIN_M, USD_M',",
+    "E         +     'src/trader_domain/outcomes.py:N [VEN-3] _WRITE_REJECTION_RULES keyed by '",
+    "E         +     'COIN_M, USD_M',",
+    "E         + ]"
+   ]
+  }
+ ],
+ "mypy": [],
+ "skips": {
+  "A": {},
+  "B": {}
+ },
+ "step_exits": {
+  "lint-imports": 0,
+  "lock-verify": 0,
+  "mypy": 0,
+  "pytest-A": 1,
+  "pytest-A:install": 0,
+  "pytest-A:snapshot": 0,
+  "pytest-B": 1,
+  "pytest-B:install": 0,
+  "pytest-B:snapshot": 0,
+  "ruff-check": 0,
+  "ruff-format": 0,
+  "tools:install": 0,
+  "tools:snapshot": 0
+ }
+}

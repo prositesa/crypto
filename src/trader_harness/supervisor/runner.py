@@ -18,10 +18,12 @@ from typing import Final, Protocol
 from pydantic import TypeAdapter, ValidationError
 from pydantic_core import PydanticSerializationError
 
+from trader_domain.brain_cli import classify_attestd_tool_fault
 from trader_domain.brain_ids import AccountId
 from trader_domain.brain_specs import PromptVia, ProviderSpec, model_accepted
 from trader_domain.brain_wire import BrainCallRequest, BrainCallResult, BrainReason
 from trader_domain.clock import Clock
+from trader_harness.supervisor.attest_client import AuthenticatedCallFault
 from trader_harness.supervisor.env import build_env
 
 NS_PER_MS: Final = 1_000_000
@@ -65,7 +67,9 @@ class CallPort(Protocol):
     It owns physical cancellation/cleanup even when this await is cancelled.
     """
 
-    async def execute(self, request: BrainCallRequest) -> BrainCallResult: ...
+    async def execute(
+        self, request: BrainCallRequest
+    ) -> BrainCallResult | AuthenticatedCallFault: ...
 
 
 def _native_request(value: BrainCallRequest) -> BrainCallRequest | AdmissionRefusal:
@@ -226,8 +230,31 @@ class BrainRunner:
             value = await execution.execute(request)
         except Exception:  # noqa: BLE001 - untrusted port faults are refused without echoing text
             return AdmissionRefusal(BrainReason.CLI_ERROR, "execution_failed")
+        if isinstance(value, AuthenticatedCallFault):
+            if type(value) is not AuthenticatedCallFault:
+                return AdmissionRefusal(BrainReason.INVALID_OUTPUT, "fault_type")
+            return self._fault_refusal(request, value)
         result = _native_result(value)
         if isinstance(result, AdmissionRefusal):
             return result
         refused = self._correlate(request, result, started_ns, started_mono_ns)
         return result if refused is None else refused
+
+    def _fault_refusal(
+        self, request: BrainCallRequest, value: AuthenticatedCallFault
+    ) -> AdmissionRefusal:
+        try:
+            fault = value.consume_for(
+                request, provider_id=self._scope.spec.provider, account_id=self._scope.account_id
+            )
+            classified = classify_attestd_tool_fault(
+                self._scope.spec.provider, fault.code.value, now_utc=self._clock.now_utc()
+            )
+        except (ValueError, TypeError):
+            return AdmissionRefusal(BrainReason.INVALID_OUTPUT, "fault_scope")
+        if (
+            classified.reason is not BrainReason.LOCKDOWN_VIOLATION
+            or classified.detail_code is None
+        ):
+            return AdmissionRefusal(BrainReason.INVALID_OUTPUT, "fault_classification")
+        return AdmissionRefusal(classified.reason, classified.detail_code)

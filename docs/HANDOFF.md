@@ -8,7 +8,7 @@ commit. History stays in git; this file says only what is true now.
 - كل تشغيل المنتج على Linux في حاويات CCR2116. اللابتوب للتطوير والفحوص والمزامنة والتصفح؛ اتصال الراوتر عاد، وملفات النشر الـ12 مطابقة فعليًا؛ لا حاجة لإعادة نسخها.
 - الرابعة مكتملة ومنشورة ومدموجة عبر PR9. إصلاح تشغيل Linux مكتمل ضمن نطاق PR18 ومدموج رسميًا؛ لا تعاد فحوصهما المنتهية.
 - الخامسة: نتائج UserEvent133 والنطاق56 وماسحه وواجهة الأحداث2 محفوظة. أُصلح ربط حارس E0 ونجحت حالاته الـ18؛ اكتملت بوابة E0 كاملة ونجحت35397 حالة بكل مسار مع أدلة التحويرات الخمسة؛ وتجارب E1 الثماني والبوابات النهائية؛ هذه ليست مرحلة مكتملة بعد.
-- السادسة: مكونات الخادم وIMAGE وأدلة نواة قراءة وكتابة SF1 محفوظة، ومراجعة مصدر الأساسات مغلقة. SF1 والتوثيق السلطوي والتوصيل وبقية المرحلة مفتوحة؛ Codex مؤكد على الراوتر واللابتوب، وClaude غير مسجل بالسياقين؛ الأربعة الآخرون غير متحققين حاليًا، ودليل أمس تاريخي.
+- السادسة: مكونات الخادم وIMAGE وأدلة نواة قراءة وكتابة SF1 محفوظة، ومراجعة مصدر الأساسات مغلقة. SF1 والتوثيق السلطوي والتوصيل وبقية المرحلة مفتوحة؛ Codex مؤكد على الراوتر واللابتوب، وClaude غير مسجل بالسياقين؛ كيمي أكد ارتباط managed:kimi-code؛ Grok وCopilot وAGY غير متحققين اليوم، ودليل أمس تاريخي.
 - اكتملت بوابة PR10؛ بوابة E0 المصححة GREEN بعد حفظ الإخفاقين السابقين كتاريخ؛ بوابة أساسات السادسة انتهت بإخفاق واحد هو خانة GrokS09. PR10 دُمج رسميًا بعد نجاح البوابة الكاملة ومراجعة المصدر؛ PR14 دُمج رسميًا بعد اكتمال قبول E0، وPR13 أظهر الإخفاق نفسه في المسارين بسبب خانة GrokS09 غير المكتملة. لا يثبت القبول بفحص مركز أو CI فارغ.
 - متابعة العشر دقائق متوقفة؛ العمل المباشر والمتوازي ومزامنة GitHub والأدلة مستمرة.
 
@@ -85,12 +85,12 @@ commit. History stays in git; this file says only what is true now.
   actualbackend abstract. Closure requires SBproducer+ownedpipes/controlEOF -> newnegative
   faultprotocol/server(noattest) -> independentlycodedUID1120authenticatedIPCclient -> native
   normalization/classify/refusal. No crossimport/sharedmodule/grant/forgedobservedflag/enum.
-- **P6 tool observer kernel actual88GREEN, componentreviewpending:** source59638786/all1381/
+- **P6 tool observer kernel BOUNDED CLOSED:** source59638786/all1381/
   ZIP745e6bd1; actualfirstLinux88PASS/0failerrorSkip rawc3ce8333, session14477CONSUMED.
   68NEWkernel+14affectedclosure/manifest+6scopechecks. source00c381/test4d781 exact, one
   scope_sb socketimportrowa093 +2FILEmanifestrows0534; oldprefix/grants/restrictedrows exact.
-  SAMEPR13batchreviewextensionlinux_final_review finishingactualmetadata; no microreviewwait
-  fornextclaimedwork. NoS09fixture/111closure/officialCLIcapture orproductionbackendclaim.
+  SAMEPR13batchreviewextension1153d4af CLOSED0openfindings onexact59638786/new4files;
+  original59e2 retained. Componentcomplete; actualfault/authenticatedbridge remainsOPEN. NoS09fixture/111closure/officialCLIcapture orproductionbackendclaim.
 - **SF1 boundedREAD+WRITE component CLOSED, notfullgate/P6:** e070/all1393/ZIPd08b7de5,
   producer8fdecaec/test1287de04/manifest5f442e16. Actualaffected7PASS0failerrorSkip/raw920f0092
   (hardlinkno-op+postswap+3realwrite modes+dirfsync+wholeSCOPE1), native87785 CONSUMED.
@@ -134,12 +134,13 @@ commit. History stays in git; this file says only what is true now.
 - **Plan update applied narrowly:** exact19lineuserfile read, sourceplanbrain/p5/Linux hashes
   unchanged; observercontract unaffected. handoff_audit NEW2implementation resumed onexisting
   claim aftershortplan-check hold688b, no lostedits/no repeatedhistory oroldgates.
-- **AI account status audit COMPLETE (bounded):** ai-account-status-20261025/receipt.json
-  recordsactualCodexChatGPTloginconfirmedbothroutertrader+WindowsNSDAA, actualClaudeauthstatus
-  exit1/loggedInfalse/authMethodnoneboth. Other4currentauthUNCONFIRMED, notsignedoutassertion;
-  historicalall6connected20261024 undertrader/ai-probe/empty retained. CLIhelp cannotconfirm
-  currentauthwithoutinteractiveaccountview/futuregatedcheck; no paidcanary/modelcalls or
-  credentialfile/config/sessionreads/login/logout. No blanketallconnected/productionreadyclaim.
+- **AI account status current / userrunslogincommands:** CodexChatGPTconfirmedrouter+Windows;
+  Claudeauthstatusfalseboth beforeuserlogin. KimiNOWofficialloginreturned
+  Logged in to managed:kimi-code/exit0; receiptai-account-status-20261025/kimi-official-result.json.
+  Grok/Copilot/AGYcurrentUNKNOWN; historicalall6connected20261024notfreshproof. Userfirstasked
+  activationcodes thenclarifiedCOMMANDSforhimtorun. ROOTcancelledownClaude64501/exit1, no
+  codetyped/authsuccess ormodelcalls; usergetsWindowsSSH->trader->claudeauthlogin--claudeai.
+  No furtherassistantlogin/accountswitch; awaitusercompletionthenofficialstatuscheck.
 - **Workflow / NEXT:** userdirectscontinuethroughallremainingstages, documentingeachmeaningful
   result inthisoneHANDOFF/currentrow/sharedmemory. Routineclaimedfixesadvancewithoutmicroreview;
   oneintegratedbatch+requiredauthoritativegates beforeeachverifiedmerge. PR14actuallyMERGED32df6; continue
@@ -147,7 +148,7 @@ commit. History stays in git; this file says only what is true now.
   narrowtests/architecture/rules/scope_sb.py socket-importrow plus2manifestFILErows; workerowns
   NEWtool_watch.py/testonly. Claimpublishedbeforemetadataedit/native. NoS09fixtureyet.
   ActualCodex loginstatus confirmedroutertrader+Windows; Claude authstatusloggedInfalseboth
-  contexts; Grok/Kimi/Copilot/AGYcurrentstatusUNCONFIRMED; installedofficialhelp hasnosafeindependent
+  contexts; Grok/Copilot/AGYcurrentstatusUNCONFIRMED; Kimiofficialloginreturnedmanaged:kimi-code/exit0; installedofficialhelp hasnosafeindependent
   authstatusrouteconfirmed. Historicalall6connected20261024 isnotcurrentproof. InstalledCLIisnotauthproof.
   No credentialfiles/modelrequests/accountswitches. LIVEtemporaryrealmoneyreadinesshold,
   paidcallquotahelduntilrequiredgates. AutomationPAUSED; preservewatcher/lock/refused7697deletions.
@@ -156,9 +157,9 @@ commit. History stays in git; this file says only what is true now.
 
 | Task | Machine | State |
 |---|---|---|
-| AI account official status verification | win-naji; Codex01a16a93 ROOT/provider_final_review | BOUNDED AUDITCOMPLETE receiptai-account-status-20261025: CodexactualChatGPTlogintrue routertrader+Windows; Claudeactualfalse/none both. Grok/Kimi/Copilot/AGYcurrentUNKNOWN, historical20261024connectednotfreshproof. No safeindependentofficialstatusroutefound; no inference/credentials/login/logout. |
+| AI account official status verification | win-naji; Codex01a16a93 ROOT/provider_final_review | Codexconfirmedrouter+Windows; Claudeactualfalsebothbeforeuserlogin; KimiNOWofficialmanaged:kimi-code/exit0. Other3currentUNKNOWN/historynotfresh. Userwillrunlogincommands; ownClaude64501cancellednoauthsuccess/modelcalls; awaitdone/status. |
 | P5 E0 five formal mutation obligations source-qualification audit | win-naji; Codex01a16a93 kr4_review/ROOTcoord | CLOSED56f6bb2d/matrixcb298bee/qualification290c8c9a; all5savedcausaltrials qualifiedsamef1cc,135rawfiles exact,0missing/0newnative. ActualfullGREEN35397each/2755 completesE0obligations. |
-| Phase6 Grok tool observer and owned-pipe kernel | win-naji; Codex01a16a93 handoff_audit/ROOTcoord; SAMEPR13 | Actual88LinuxPASS0skip/rawc3ce8333 on59638786/all1381/ZIP745e6bd1; NEWkernel68+affectedboundary14+scope6. Allsourcepinsunchanged/14477CONSUMED; samePR13batchreviewextensionpendingmetadata. NoS09fixture/111closure orproductionauth. |
+| Phase6 Grok tool observer and owned-pipe kernel | win-naji; Codex01a16a93 handoff_audit/ROOTcoord; SAMEPR13 | BOUNDEDCLOSED59638786/all1381/ZIP745e6bd1/actual88PASS0skipc3ce8333 +samePR13batchextension1153d4afCLOSED0. Actual68NEWkernel+14boundary+6scope; no S09fixture/111closure/productionauth. NextownedCallFaultprotocolbridge. |
 | P5 E0 Linux CORE A3 signer baseline reconciliation | win-naji; Codex01a16a93 kr4_review/ROOTcoord; PR14 | CLOSED E0formalacceptance14627ef1/f1cc1312ZIP420b/fullstrict35397eachGREEN2755/finald0d72c91/all5mutants56f6. ActualPR14head528abcec MERGED32df6e5ed/GitHubtrue/canonicalreceived; tasktreeFROZEN/no replay. |
 | Phase6 SF1 final integrated source review | win-naji; Codex01a16a93 linux_final_review/ROOTcoord | CLOSED SAMEbatchresolutiona870ad70/zeroopen sourcefindings on e070 +actualaffected7PASS920f0092. Original6da3reportbyteexact; old42defs142assertprefixexact/native107qualified only. No fullgate/P6acceptance. |
 | Phase6 GrokS09 concrete programming clarification | win-naji; Codex01a16a93 kr4_review/ROOTcoord | CLOSED6577proposal correctedbyarchitectural9427addendum; initial5pathsinsufficient(noSB/domaincrossimports). Fullfault/authclient/normalizerrouteexplicit; ROOTclaimsusableSBobserverkernel2files next. S09/110/aa41REDheld untilactualfullbridge. |

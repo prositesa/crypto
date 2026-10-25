@@ -1074,3 +1074,14 @@ or sending model requests. An installed CLI or provider catalogue is not authent
 LIVE means real-money trading and its hold is temporary until required readiness/phase gates;
 paid inference consumes subscription quota or credit and also waits its required gates.
 This is not a permanent ban on the planned trading or provider capabilities.
+
+
+## 2026-10-25 — User runs Claude and Kimi sign-in commands
+
+After requesting activation codes, user clarified that he wants the commands to link Claude
+and Kimi himself. Provide official commands under trader on the router; no further assistant
+login/account-switch flow is requested. The already-started Kimi command returned official
+managed:kimi-code login success without inference. The pending assistant Claude flow was
+cancelled without a code or authentication success. User will complete his own terminal/browser
+flow; verify official status after he reports completion. Never copy authorization codes,
+tokens or OAuth URLs into project evidence; record only the bounded result.

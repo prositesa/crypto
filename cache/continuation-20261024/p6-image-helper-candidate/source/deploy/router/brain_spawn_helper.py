@@ -1,3 +1,5 @@
+# IMAGE is an existing standalone script namespace, not an importable product package.
+# ruff: noqa: INP001
 """Root IMAGE process/pipe kernel (SI6A 4.7); no production policy is installed.
 
 Owner: .cache/si-design/PLAN.md 4.7, SI6A; brain PLAN B10.
@@ -45,6 +47,9 @@ _RUN_MODE: Final = 0o711
 _OWNER_MODE: Final = 0o600
 _MAX_CONTEXT: Final = 2 * 1024 * 1024
 _PIPE_COUNT: Final = 3
+_PIN_LENGTH: Final = 64
+_REQUEST_RIGHTS_BYTES: Final = 64
+_CHILD_ARG_COUNT: Final = 4
 _UCRED: Final = struct.Struct("3i")
 _LENGTH: Final = struct.Struct("!I")
 _READY: Final = b"R"
@@ -52,7 +57,6 @@ _FAILED: Final = b"E"
 _CANCEL: Final = b"C"
 _NANOSECONDS: Final = 1_000_000_000
 _MILLISECONDS: Final = 1_000_000
-_PR_SET_PDEATHSIG: Final = 1
 _PR_GET_PDEATHSIG: Final = 2
 _PR_GET_NO_NEW_PRIVS: Final = 39
 _SEALS: Final = (
@@ -182,7 +186,7 @@ def _peer(connection: socket.socket) -> None:
 
 
 def _root_parents(path: Path) -> None:
-    if not path.is_absolute() or path != Path(os.path.abspath(path)):
+    if not path.is_absolute() or path != Path(os.path.normpath(str(path))):
         raise HelperError("absolute normalized path required")
     for parent in reversed(path.parents):
         details = parent.lstat()
@@ -226,7 +230,7 @@ def _launch(launch: Launch) -> int:
         raise HeldError("release pin and timeout required")
     if (
         type(pin) is not str
-        or len(pin) != 64
+        or len(pin) != _PIN_LENGTH
         or any(character not in "0123456789abcdef" for character in pin)
         or type(timeout) is not int
         or not 0 < timeout <= CLOUD_CEILING_MS
@@ -253,7 +257,7 @@ def _receive_bytes(
         remaining = deadline - _now(clock)
         if remaining <= 0 or not select.select([connection], [], [], _seconds(remaining))[0]:
             raise HelperError("request deadline")
-        data, ancillary, flags, _ = connection.recvmsg(count - len(result), socket.CMSG_SPACE(64))
+        data, ancillary, flags, _ = connection.recvmsg(count - len(result), socket.CMSG_SPACE(_REQUEST_RIGHTS_BYTES))
         descriptors = _extract_rights(ancillary)
         _close(descriptors)
         if ancillary or flags & (socket.MSG_CTRUNC | socket.MSG_TRUNC) or not data:
@@ -284,7 +288,7 @@ def _pipe_directions(descriptors: tuple[int, ...]) -> None:
             or fcntl.fcntl(descriptor, fcntl.F_GETFL) & os.O_ACCMODE != mode
         ):
             raise HelperError("invalid pipe direction or type")
-        os.set_inheritable(descriptor, False)
+        os.set_inheritable(descriptor, inheritable=False)
     if len(identities) != _PIPE_COUNT:
         raise HelperError("duplicate pipe identity")
 
@@ -373,7 +377,7 @@ def _invocation(invocation: Invocation, launch: Launch, paths: RunPaths) -> None
             or "=" in name
             or "\x00" in name + value
             or name in environment
-            or name.startswith(("LD_", "PYTHON")) and name != "PYTHONUTF8"
+            or (name.startswith(("LD_", "PYTHON")) and name != "PYTHONUTF8")
         ):
             raise HelperError("invalid trusted environment")
         environment[name] = value
@@ -410,10 +414,11 @@ def _sealed_context(launch: Launch, paths: RunPaths, invocation: Invocation) -> 
             stream.flush()
         os.lseek(descriptor, 0, os.SEEK_SET)
         fcntl.fcntl(descriptor, fcntl.F_ADD_SEALS, _SEALS)
-        return descriptor
     except BaseException:
         os.close(descriptor)
         raise
+    else:
+        return descriptor
 
 
 def _close_except(retained: set[int]) -> None:
@@ -430,8 +435,8 @@ def _child_wrapper(launch: Launch, descriptors: tuple[int, ...], bridge: Path) -
         for source, target in zip((stdin_read, stdout_write, stderr_write), (0, 1, 2), strict=True):
             os.dup2(source, target, inheritable=True)
         _close_except({0, 1, 2, context, notice})
-        os.set_inheritable(context, True)
-        os.set_inheritable(notice, True)
+        os.set_inheritable(context, inheritable=True)
+        os.set_inheritable(notice, inheritable=True)
         uid = str(launch.cli_uid)
         argv = (
             str(_TOOLS[0]), "--reuid", uid, "--regid", uid, "--clear-groups",
@@ -441,8 +446,9 @@ def _child_wrapper(launch: Launch, descriptors: tuple[int, ...], bridge: Path) -
             str(Path(sys.executable).resolve()), "-I", "-S", str(bridge),
             "--image-child", str(context), str(notice),
         )
-        os.execve(_TOOLS[0], argv, {"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"})
-    except BaseException:
+        # Only fixed root-owned wrappers; the trusted invocation is sealed separately.
+        os.execve(_TOOLS[0], argv, {"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"})  # noqa: S606
+    except BaseException:  # noqa: BLE001 - fork/exec child must exit without root traceback/data.
         try:
             os.write(notice, _FAILED)
         finally:
@@ -470,11 +476,23 @@ def _spawn(launch: Launch, paths: RunPaths, invocation: Invocation, deadline: in
         if pid == 0:
             _child_wrapper(launch, (stdin_read, stdout_write, stderr_write, context, notice_write), bridge)
             os._exit(127)
+        _own_group(pid)
         _close((stdin_read, stdout_write, stderr_write, context, notice_write))
         return _Child(pid, notice_read, (stdin_write, stdout_read, stderr_read), deadline)
     except BaseException:
         _close(descriptors)
         raise
+
+
+def _own_group(pid: int) -> None:
+    # Both sides establish the group: cleanup is safe even before the child runs.
+    try:
+        os.setpgid(pid, pid)
+    except OSError:
+        if os.getpgid(pid) != pid:
+            os.kill(pid, signal.SIGKILL)
+            os.waitpid(pid, 0)
+            raise HelperError("child process group not owned") from None
 
 
 def _prctl(option: int) -> int:
@@ -515,8 +533,8 @@ def _validate_dropped(parent: int, uid: int) -> None:
 def _bridge_main(context: int, notice: int) -> None:
     """Only a root-owned sealed inherited context authorizes this private bridge."""
     try:
-        os.set_inheritable(context, False)
-        os.set_inheritable(notice, False)
+        os.set_inheritable(context, inheritable=False)
+        os.set_inheritable(notice, inheritable=False)
         details = os.fstat(context)
         if (
             details.st_uid != 0 or stat.S_IMODE(details.st_mode) != _OWNER_MODE
@@ -532,8 +550,9 @@ def _bridge_main(context: int, notice: int) -> None:
         os.chdir(plan["cwd"])
         _close_except({0, 1, 2, notice})
         os.write(notice, _READY)
-        os.execve(plan["binary"], (plan["binary"], *plan["argv"]), plan["env"])
-    except BaseException:
+        # This exact plan came from the root-owned sealed descriptor, not request argv.
+        os.execve(plan["binary"], (plan["binary"], *plan["argv"]), plan["env"])  # noqa: S606
+    except BaseException:  # noqa: BLE001 - fork/exec child must exit without root traceback/data.
         try:
             os.write(notice, _FAILED)
         finally:
@@ -669,7 +688,11 @@ def serve_connection(
 
 
 def _main() -> None:
-    if len(sys.argv) == 4 and sys.argv[1] == "--image-child":
+    if (
+        len(sys.argv) == _CHILD_ARG_COUNT
+        and sys.argv[1] == "--image-child"
+        and all(value.isdecimal() and len(value) <= _CHILD_ARG_COUNT for value in sys.argv[2:])
+    ):
         _bridge_main(int(sys.argv[2]), int(sys.argv[3]))
     raise HeldError("IMAGE root policy loader is not installed")
 

@@ -1,0 +1,127 @@
+{
+  "actual_current_test": {
+    "bytes": 90827,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e0-guardrails\\tests\\unit\\ctl\\test_risk_command.py",
+    "sha256": "3fbbcc76e3c479ef96fff079e414ecffdae28a3f39050d56dd46d5ba9d804be8"
+  },
+  "approved_design": {
+    "bytes": 11807,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\r12-diagnostic-proposal\\v5-proposal\\proposal.json",
+    "sha256": "98ac48192278c28329c64af64808f035c273cf1f51dea6247259c6509dcbe69c"
+  },
+  "artifacts": {
+    "AST-preservation.json": {
+      "bytes": 5884,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\r12-diagnostic-proposal\\v5\\AST-preservation.json",
+      "sha256": "1e75ba74a1e0fa8c29a7af4ad8fd32909d5422645e901e2815ff4beff15b0d4d"
+    },
+    "before-test_risk_command.py": {
+      "bytes": 90827,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\r12-diagnostic-proposal\\v5\\before-test_risk_command.py",
+      "sha256": "3fbbcc76e3c479ef96fff079e414ecffdae28a3f39050d56dd46d5ba9d804be8"
+    },
+    "candidate-test_risk_command.py": {
+      "bytes": 87574,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\r12-diagnostic-proposal\\v5\\candidate-test_risk_command.py",
+      "sha256": "dfb5993ad8b62d59b79cdb3d4f7865c02303a55f9b840600cfb17171fc7fa4f5"
+    },
+    "changes.patch": {
+      "bytes": 12142,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\r12-diagnostic-proposal\\v5\\changes.patch",
+      "sha256": "c3c6068118e9289be950e4fa19d32504407b06bc2442e706bb2c4bd78afae6bf"
+    },
+    "format.log": {
+      "bytes": 0,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\r12-diagnostic-proposal\\v5\\format.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "initial-candidate.py": {
+      "bytes": 87668,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\r12-diagnostic-proposal\\v5\\initial-candidate.py",
+      "sha256": "289876d79b976cf6254be67de9ad40e1d855290bf0d8ce90a7d1ee237180592a"
+    },
+    "mypy.log": {
+      "bytes": 227,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\r12-diagnostic-proposal\\v5\\mypy.log",
+      "sha256": "f3226972ec984538b9b44cfc3a7db347f858429efe86409bed18c18d6d22a458"
+    },
+    "native-selection.json": {
+      "bytes": 1467,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\r12-diagnostic-proposal\\v5\\native-selection.json",
+      "sha256": "b4157e934c00f6a6af68dab43e316f499f31b65890933bda0351b1a63495fdd0"
+    },
+    "ruff-initial-summary.json": {
+      "bytes": 466,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\r12-diagnostic-proposal\\v5\\ruff-initial-summary.json",
+      "sha256": "61abf3afb269159dac50a018bc1fa33b2c413672ab6675827310f4a5b528a66d"
+    },
+    "ruff.log": {
+      "bytes": 19,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\r12-diagnostic-proposal\\v5\\ruff.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    "static-result.json": {
+      "bytes": 2101,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\r12-diagnostic-proposal\\v5\\static-result.json",
+      "sha256": "50dec887cde650c6ae5e9efe98b84aaf92184fcc896ba3a0e899d7ebdfcaaa02"
+    }
+  },
+  "author_actions": {
+    "Git": 0,
+    "docs": 0,
+    "native": 0,
+    "product_imports": 0,
+    "pytest": 0,
+    "source_apply": 0
+  },
+  "before_sha256": "3fbbcc76e3c479ef96fff079e414ecffdae28a3f39050d56dd46d5ba9d804be8",
+  "cache_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\r12-diagnostic-proposal\\v5\\candidate-test_risk_command.py",
+  "candidate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\r12-diagnostic-proposal\\v5\\candidate-test_risk_command.py",
+  "candidate_sha256": "dfb5993ad8b62d59b79cdb3d4f7865c02303a55f9b840600cfb17171fc7fa4f5",
+  "cause": "Original uninstrumented cause UNKNOWN; V4 profiled top age and clock unusability remain qualified observed results.",
+  "changes": [
+    "Replace whole-command sys.setprofile with scoped typed _increase_view forwarding: held native original called exactly once; exact returned _View retained and returned unchanged; finally restores original.",
+    "Retain pure actual native view.inputs/limits/policy +original native intent and existing wiring.results reference. No replacement Clock/provider/RiskCollector/native DTO or extra collect/evaluate/capture/snapshot/clock/reprojection/refresh/retry calls.",
+    "Keep original359 assertion predicates/messages and exact V4 bounded JSON encoder; JSON remains failed-predicate-only captured stderr <=32768 ASCII bytes including newline.",
+    "Report original account bracket explicitly unavailable; no false empty event proof, invented sample reasons, or new post-failure reading.",
+    "Remove only now-unused FrameType/Literal imports and profile-only native-exception helper. All other old module ASTs and two original test bodies except the existing evidence context result-reference arguments remain exact."
+  ],
+  "checks": {
+    "actual_PR14_shadow_mypy": "RED exactly2 OLD console78/79; byte-exact same rawf322 as V4/V3,0new diagnostics",
+    "format": "PASS",
+    "native_identity_fences": "Unchanged original checks always delegated; no _increase_view held-code identity fence exists; exact RiskCollector/root/DTO/stamp/ledger/scope checks preserved.",
+    "ruff": "PASS",
+    "source_context_and_candidate_unchanged_during_checks": true
+  },
+  "native_profiled_red_preserved": {
+    "result.json": {
+      "bytes": 284,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-R12-DIAGNOSTIC-V4-SOURCE\\P5-R12-JSON-A2\\result.json",
+      "sha256": "070c2848ad0150a60533080a46cdbb92619276409f0fa77ab527d42d01a9e5ef"
+    },
+    "run.log": {
+      "bytes": 12475,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-R12-DIAGNOSTIC-V4-SOURCE\\P5-R12-JSON-A2\\run.log",
+      "sha256": "d180e2da169d667dffd94bb1047ccee86adf3eea473aeda91a73f6f6322c3b65"
+    },
+    "selection.json": {
+      "bytes": 927,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-R12-DIAGNOSTIC-V4-SOURCE\\P5-R12-JSON-A2\\selection.json",
+      "sha256": "3881eb71595a43b1152730202d0e260b2bb3882b3f2a4727015688522b95e2b7"
+    }
+  },
+  "parent_V4_peer": {
+    "bytes": 5718,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\r12-diagnostic-proposal\\v4\\mv14-independent-delta-review.json",
+    "sha256": "fe310d3dff75fa74f3c9bea1007be20fdd1f31641a7a92557cc97d8529e63a58"
+  },
+  "parent_V4_source_ready": {
+    "bytes": 6194,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\r12-diagnostic-proposal\\v4\\source-ready.json",
+    "sha256": "65a13772239d9fddc603abb470cbe4e7e1a555a602b7de8e6181113e127ac220"
+  },
+  "path": "tests/unit/ctl/test_risk_command.py",
+  "raw_categories_unchanged": true,
+  "root_policy": "No micro-peer blocker; carry final one-batch independent review debt. ROOT applies/checkpoints then may release only proposed2 nodes once.",
+  "status": "FROZEN_R12_V5_LIGHT_NATIVE_VIEW_RETENTION_ROOT_FINAL_BATCH_REVIEW_PENDING"
+}

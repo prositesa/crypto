@@ -1,0 +1,28 @@
+{
+  "autoretry": false,
+  "leg": "A",
+  "native_author_executions": 0,
+  "nodes": [
+    "tests/unit/ctl/test_risk_command.py::test_r12_check_computes_a_preview_on_one_native_public_graph[PAPER]",
+    "tests/unit/ctl/test_risk_command.py::test_r12_check_native_calculation_reads_every_position_of_the_explicit_book"
+  ],
+  "prior_native_profiled_RED": {
+    "result.json": {
+      "bytes": 284,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-R12-DIAGNOSTIC-V4-SOURCE\\P5-R12-JSON-A2\\result.json",
+      "sha256": "070c2848ad0150a60533080a46cdbb92619276409f0fa77ab527d42d01a9e5ef"
+    },
+    "run.log": {
+      "bytes": 12475,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-R12-DIAGNOSTIC-V4-SOURCE\\P5-R12-JSON-A2\\run.log",
+      "sha256": "d180e2da169d667dffd94bb1047ccee86adf3eea473aeda91a73f6f6322c3b65"
+    },
+    "selection.json": {
+      "bytes": 927,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-R12-DIAGNOSTIC-V4-SOURCE\\P5-R12-JSON-A2\\selection.json",
+      "sha256": "3881eb71595a43b1152730202d0e260b2bb3882b3f2a4727015688522b95e2b7"
+    }
+  },
+  "scope": "Only original public[PAPER] and explicit-book failed nodes; compare lighter retention to profiled V4, never infer original cause from either by itself.",
+  "status": "ROOT_CHECKPOINT_REQUIRED_BEFORE_ONE_CHANGED_DIAGNOSTIC_COMPARISON"
+}

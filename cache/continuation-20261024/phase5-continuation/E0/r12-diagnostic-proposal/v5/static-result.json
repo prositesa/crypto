@@ -1,0 +1,46 @@
+{
+  "checks": [
+    {
+      "exit": 0,
+      "log": {
+        "bytes": 19,
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\r12-diagnostic-proposal\\v5\\ruff.log",
+        "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+      },
+      "name": "ruff"
+    },
+    {
+      "exit": 0,
+      "log": {
+        "bytes": 0,
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\r12-diagnostic-proposal\\v5\\format.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "name": "format"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\mypy.exe",
+        "--config-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e0-guardrails\\pyproject.toml",
+        "--no-incremental",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\r12-diagnostic-proposal\\v5\\mypy-cache",
+        "--shadow-file",
+        "tests/unit/ctl/test_risk_command.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\r12-diagnostic-proposal\\v5\\candidate-test_risk_command.py",
+        "tests/unit/ctl/test_risk_command.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e0-guardrails",
+      "exit": 1,
+      "log": {
+        "bytes": 227,
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\r12-diagnostic-proposal\\v5\\mypy.log",
+        "sha256": "f3226972ec984538b9b44cfc3a7db347f858429efe86409bed18c18d6d22a458"
+      },
+      "name": "actual_PR14_shadow_mypy1",
+      "raw": "src\\trader\\admin\\vault\\console.py:78: error: Statement is unreachable  [unreachable]\r\nsrc\\trader\\admin\\vault\\console.py:79: error: Name \"msvcrt\" is not defined  [name-defined]\r\nFound 2 errors in 1 file (checked 1 source file)\r\n"
+    }
+  ],
+  "source_and_candidate_unchanged": true
+}

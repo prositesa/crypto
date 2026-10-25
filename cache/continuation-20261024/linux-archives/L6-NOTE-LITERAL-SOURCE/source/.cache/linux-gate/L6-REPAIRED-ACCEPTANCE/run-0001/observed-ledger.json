@@ -1,0 +1,56 @@
+{
+ "format": 1,
+ "label": "L6-REPAIRED-ACCEPTANCE",
+ "run": "run-0001",
+ "head": "unknown",
+ "pytest": [
+  {
+   "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+   "kind": "failed",
+   "leg": "A",
+   "owner": "L7",
+   "reason": "IMP-3: src/trader/admin/vault/windows.py imports pywintypes, win32cred and win32crypt, which no Linux lock provides (L7 removes windows.py)",
+   "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47"
+  },
+  {
+   "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+   "kind": "failed",
+   "leg": "B",
+   "owner": "L7",
+   "reason": "IMP-3: src/trader/admin/vault/windows.py imports pywintypes, win32cred and win32crypt, which no Linux lock provides (L7 removes windows.py)",
+   "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47"
+  }
+ ],
+ "mypy": [
+  {
+   "file": "tests/unit/vault/test_windows_real.py",
+   "code": "unreachable",
+   "message": "Statement is unreachable",
+   "count": 1,
+   "owner": "L7",
+   "reason": "the Windows Credential Manager vault and its tests (L7 removes them)"
+  },
+  {
+   "file": "tests/unit/vault/test_windows_real.py",
+   "code": "unused-ignore",
+   "message": "Unused \"type: ignore\" comment",
+   "count": 3,
+   "owner": "L7",
+   "reason": "the Windows Credential Manager vault and its tests (L7 removes them)"
+  }
+ ],
+ "skips": [
+  {
+   "reason": "needs the Windows APIs",
+   "ceiling": 113,
+   "owner": "L7",
+   "why": "Windows-only vault and wiring tests (test_keypairs_rsa windows_only, the windows_credman and Credential Manager tests, ctl test_real_wiring; L6 rewrites test_real_wiring, L7 deletes the Windows vault tests)"
+  },
+  {
+   "reason": "the Windows Credential Manager exists on Windows only",
+   "ceiling": 2,
+   "owner": "L7",
+   "why": "the real Credential Manager tests (L7 deletes them with windows.py)"
+  }
+ ]
+}

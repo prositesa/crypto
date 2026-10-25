@@ -1,0 +1,95 @@
+--- tests/unit/execution/test_oms_properties.py
++++ tests/unit/execution/test_oms_properties.py
+@@ -1,7 +1,8 @@
+ """P-file 1, OP-4: total write classification with independent success constraints.
+ 
+ No sender, journal or order adoption is simulated by this vocabulary property.
+-Cross-book identities and the remaining OMS properties have separate owners.
++The cross-book oracle compares literal books and plain digest-suffix sets;
++the remaining OMS properties have separate owners.
+ """
+ 
+ import json
+@@ -11,6 +12,13 @@
+ from hypothesis import strategies as st
+ 
+ from trader_domain.contract_family import ContractVenue
++from trader_domain.exec_ids import (
++    BookLetter,
++    ClientIdRole,
++    DispatchKey,
++    DispatchPurpose,
++    client_id,
++)
+ from trader_domain.guard_wire import GateOutcome, GateOutcomeKind, SentAnswer
+ from trader_domain.outcomes import OutcomeClass, TransportPhase, classify_write_outcome
+ 
+@@ -115,3 +123,68 @@
+         assert payload.get("status") != "REJECTED"
+         assert payload.get("algoStatus") != "REJECTED"
+     assert not result.read_retry_allowed
++
++
++# Literal C-01/AMEND4 input domain; no product codec/hash/role-set oracle.
++_CORE_MINT_ROLES = (
++    "ent",
++    "add",
++    "rpl",
++    "red",
++    "cls",
++    "stp",
++    "tkp",
++    "trl",
++    "emg",
++    "bkp",
++    "brc",
++    "lqr",
++    "xsc",
++    "kfl",
++    "man",
++    "drl",
++    "lgu",
++)
++
++
++@given(
++    intent_suffix=st.text(alphabet="0123456789ABCDEFGHJKMNPQRSTVWXYZ", min_size=26, max_size=26),
++    role=st.sampled_from(_CORE_MINT_ROLES),
++    purpose=st.sampled_from(list(DispatchPurpose)),
++    venue=st.sampled_from(list(ContractVenue)),
++    attempt=st.integers(min_value=0, max_value=99),
++    slice_index=st.integers(min_value=0, max_value=2**63 - 1),
++    revision=st.integers(min_value=0, max_value=2**63 - 1),
++)
++@example(
++    intent_suffix="00000000000000000000000000",
++    role="ent",
++    purpose=DispatchPurpose.PRIMARY,
++    venue=ContractVenue.USD_M,
++    attempt=0,
++    slice_index=0,
++    revision=0,
++)
++def test_cross_book_client_ids_have_distinct_full_ids_and_digest_suffixes(
++    intent_suffix: str,
++    role: str,
++    purpose: DispatchPurpose,
++    venue: ContractVenue,
++    attempt: int,
++    slice_index: int,
++    revision: int,
++) -> None:
++    """The book must affect the hash, beyond the visible book prefix (PLAN89)."""
++    key = DispatchKey(
++        intent_id="ti_" + intent_suffix,
++        purpose=purpose,
++        attempt=attempt,
++        slice=slice_index,
++    )
++    client_ids = [
++        client_id(key, ClientIdRole(role), BookLetter(book), venue, revision)
++        for book in ("L", "P", "S", "B")
++    ]
++    assert len(set(client_ids)) == 4
++    # AMEND4 has exactly role3 + book1 + attempt2 before its 26-character suffix.
++    assert len({value[6:] for value in client_ids}) == 4

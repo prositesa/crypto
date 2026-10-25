@@ -1,0 +1,12 @@
+تم تنفيذ NEW2 فقط لعقد الهوية الخالص، دونتوصيلحساباتأوبورتال.
+
+المنتج: 8a019e5333ef2245ebc4eba28b69ba1bcc90449c559d4a22d1d0f6ed51e3ef8a
+الاختبار: d547883bc6b433c2e94865d81af1d325df36d5699f4e416fc34ffca8fa7936dc
+
+syntax/Ruff/format/strictactualcontextmypy2 ناجحة. عددتعريفاتالاختبار35وassertAST132 جردفقط؛لاأيpytest/native/productimportمنالمؤلف.
+
+كل1313ملفمحميبقيexact؛ملفاتالعاملالآخرالأربعة وmanifestROOTمستثناةصراحةمنادعاءالثبات،ولمتُكتببواسطتي. AuthStatus/wirev1/runner/admissionبقيتunchanged.
+
+email/account/contextلاتظهرفيdefaultrepr/str،والأخطاءfixedcodes. البريدمنحقولmetadataالرسميةالمحددةفقط،لاlabel/usernames/tokens. CodexnullفقطABSENT؛الجهللايصبحغياباً،وحالةالدخولمستقلة. project_identityيرفضحساباًأوسياقاًأوجيلاًأووقتاًسابقاً،وعندFAILEDلايعيدالبريدالقديم. لاcache/service/newaccountbook.
+
+التاليROOT:coherentcommit/freeze ثمnativeالجديدوالمتأثرومراجعةالدفعة. لاتوجدقيمبريدحقيقيةأواستدعاءنموذجأوAPI؛لاتدّعيالوحدةدعمapp-serverالمثبتأوتشغيلإنتاجالبورتال.

@@ -1,0 +1,106 @@
+{
+  "schema": "pure-provider-account-identity-NEW2-source-proof-v1",
+  "created_utc": "2026-10-25T18:20:26.706747+00:00",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt",
+  "branch": "kimi/p6-chatgpt-provider",
+  "claim_sha256": "ec37c5be79fb0acf6c504a050601ac3e2500b828174e4c78692ef90e0e1f028f",
+  "source_release_sha256": "0c488155bad0a651e70ba84c34ef4d8ffea742ffd71c699ece2e3916c89765d5",
+  "proposal_sha256": "4a20f48f93bfafe4b385a5d51774f48750bf10b99fef160c8762942f53565f5d",
+  "source": {
+    "src/trader_domain/brain_identity.py": {
+      "sha256": "8a019e5333ef2245ebc4eba28b69ba1bcc90449c559d4a22d1d0f6ed51e3ef8a",
+      "bytes": 15488,
+      "lines": 408,
+      "test_defs": 0,
+      "assert_nodes": 0,
+      "imports": [
+        "dataclasses",
+        "enum",
+        "re",
+        "trader_domain.brain_catalog",
+        "trader_domain.brain_cli",
+        "trader_domain.brain_ids",
+        "trader_domain.brain_wire",
+        "trader_domain.canonical_json",
+        "typing",
+        "unicodedata"
+      ]
+    },
+    "tests/unit/brain/test_account_identity.py": {
+      "sha256": "d547883bc6b433c2e94865d81af1d325df36d5699f4e416fc34ffca8fa7936dc",
+      "bytes": 22439,
+      "lines": 577,
+      "test_defs": 35,
+      "assert_nodes": 132,
+      "imports": [
+        "dataclasses",
+        "json",
+        "pytest",
+        "traceback",
+        "trader_domain.brain_catalog",
+        "trader_domain.brain_identity",
+        "trader_domain.brain_ids",
+        "trader_domain.canonical_json",
+        "typing"
+      ]
+    }
+  },
+  "protected": {
+    "count": 1313,
+    "changed": [],
+    "exclusions_for_ROOT_and_other_worker": [
+      "src/trader_safebox/attestd/protocol.py",
+      "src/trader_safebox/attestd/server.py",
+      "src/trader_safebox/attestd/call_fault_execution.py",
+      "tests/safebox/attestd/test_call_fault.py",
+      "src/trader_safebox/data/MANIFEST.toml"
+    ]
+  },
+  "unchanged_existing_boundaries": {
+    "src/trader_domain/brain_cli.py": "2626f97851e0169b3ad507df2c17070014c992ff82a1b19829fe6aedc50f6ec5",
+    "src/trader_domain/brain_wire.py": "996df0a47399c0a5d9921ced838c172661e12e835eba8e0313afaa1854c7a70e",
+    "src/trader_domain/brain_catalog.py": "7c7a8caf90547b31ff9ff72fef54d6eef10d1b725c06a4984676042aac32a96e",
+    "src/trader_domain/brain_ids.py": "44d7ac801f00623f650e61aa66e483989a4e69cfd4d3b1a46185617e8503ccb5",
+    "src/trader_harness/supervisor/runner.py": "ca99646e45619871cf5eac9aa023c9b37958347291b0a93007e0d6d14511f7a0"
+  },
+  "privacy": {
+    "repr_hidden_fields": {
+      "IdentityBinding": [
+        "account_id",
+        "context_ref"
+      ],
+      "IdentityObservation": [
+        "email"
+      ],
+      "IdentityView": [
+        "observation"
+      ]
+    },
+    "raise_messages": [
+      "IDENTITY_INVALID_BINDING",
+      "IDENTITY_INVALID_OBSERVATION",
+      "IDENTITY_INVALID_REQUEST",
+      "IDENTITY_INVALID_SCOPE",
+      "IDENTITY_INVALID_TIME",
+      "IDENTITY_INVALID_VIEW"
+    ],
+    "no_input_in_raise_arguments": true,
+    "no_new_exception_chaining_of_metadata": true,
+    "actual_email_values": 0,
+    "synthetic_fixture_domain": "domain.test"
+  },
+  "pure_L0": {
+    "forbidden_effect_imports": [],
+    "forbidden_effect_builtin_calls": [],
+    "no_file_network_process_credential_JWT_clock_accountbook_IO": true,
+    "syntax_compile_without_execution": "PASS2"
+  },
+  "behavior": [
+    "Only explicit official Claude top-level email or Codex ChatGPT account.email can populate the value; names/labels/tokens/other fields are discarded.",
+    "Known, documented absent and unknown are distinct; only the documented Codex null becomes ABSENT, while missing/invalid/unsupported stays UNKNOWN.",
+    "Auth reported is separate from email; supported shape parsing is not signature, pin, installed-version compatibility or production/inference acceptance.",
+    "Strict bounded single JSON object, duplicate/nonfinite/fraction/deep/BOM/UTF8 refusals; Codex one id/result and native request-id correlation; no batch or streamed answer fallback.",
+    "Binding is trusted existing ProviderId/AccountId plus opaque context and generation; metadata cannot replace it. Projection drops different provider/account/context/generation, old timestamps, no observation and FAILED refresh.",
+    "No cache, account selection, activation, retry, live status, API request, model call or voter cardinality change. Unsupported AGY UI/Kimi/Grok/Copilot identity metadata remains unknown in this parser despite separately reported current login successes."
+  ]
+}

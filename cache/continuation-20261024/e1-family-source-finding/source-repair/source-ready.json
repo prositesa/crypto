@@ -1,0 +1,100 @@
+{
+  "AST": {
+    "UNKNOWN": "Explicit observed unclassified marker only; is_known=False. Never a hidden default or proof of ready/known business success.",
+    "all_nonowned_src_test_file_pins_unchanged": 1228,
+    "changed_existing_definitions": [
+      "position",
+      "test_order_and_algo_snapshots_preserve_native_string_ids_and_unknown_states"
+    ],
+    "enum_source_sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+    "new_assertions": 94,
+    "new_test_definitions": [
+      "observed_order",
+      "test_order_and_position_keep_explicit_unknown_family_without_symbol_inference",
+      "test_order_and_position_preserve_each_explicit_native_futures_family",
+      "test_order_and_position_refuse_non_native_family_values",
+      "test_order_and_position_require_family_in_the_native_input",
+      "test_snapshot_copy_preserves_and_revalidates_the_native_family"
+    ],
+    "no_family_symbol_or_segment_inference_or_new_policy": true,
+    "old_assertions": 82,
+    "old_test_all_assertion_AST_sequences_exact": true,
+    "old_test_definitions_retained": 39,
+    "producer_whole_module_inverse_AST_exact_after_removing_only_reused_ContractFamily_import_and_two_required_fields": true,
+    "required_fields": {
+      "VenueOrder": "family: ContractFamily (no default)",
+      "VenuePosition": "family: ContractFamily (no default)"
+    },
+    "test_whole_module_inverse_AST_exact_after_only_two_required_fixture_field_additions_and_new_tests_imports": true,
+    "unchanged_native_enum_members": [
+      "CRYPTO_PERPETUAL",
+      "QUARTERLY_DELIVERY",
+      "TRADIFI_PERPETUAL",
+      "COIN_M_PERPETUAL",
+      "COIN_M_DELIVERY",
+      "UNKNOWN"
+    ],
+    "unchanged_numeric_values_and_snapshot_guards": true
+  },
+  "after": {
+    "src/trader_domain/venue_models.py": "fa2919d85118bfa1a215bdd458dc991c56b24b7a1768dd860117595c0898f051",
+    "tests/unit/execution/test_venue_models.py": "51f3f58b1a66e6f73b0029cc0d4ba84ab07ddf396e117ccfad47766ee65c5ebf"
+  },
+  "authority": {
+    "FV": ".cache/fv-design/PLAN.md1294-1297",
+    "P5": ".cache/p5-design/PLAN.md2319-2322",
+    "native_UNKNOWN_law": "contract_family module documents UNKNOWN as unclassified/not success; existing VenueOrder statuses and VenuePosition unknown facts are preserved. Required family does not create a business-success classifier.",
+    "native_enum": "src/trader_domain/contract_family.py"
+  },
+  "before": {
+    "src/trader_domain/venue_models.py": "0560bf01cd57c99f766b65e52aa39372944b9464390dcbdb6d27a917742e4612",
+    "tests/unit/execution/test_venue_models.py": "2104dce0382eb7fffec16f72cabda263b836811da7f1eec9a1dffc512600a656"
+  },
+  "checks": {
+    "Git_docs_memory_mutations": 0,
+    "Ruff_format_final_test": "PASS",
+    "Ruff_format_model": "PASS unchanged after first source check",
+    "native_or_pytest_productimports": 0,
+    "strict_mypy_actual_context_model_and_test": "PASS first2; final changed test style corrected then focused1PASS",
+    "syntax": "PASS"
+  },
+  "claim_sha256": "b7521af47db5a31a5cda87c043a5a0f805218b3c416f3dd8a2ff97c7ae39ff74",
+  "evidence": {
+    "AST-lineage.json": "f40b89e142cc30debf6e1d40ca0bbcb9716cda5133a09af77c88a38ee54dbdf3",
+    "before-style-correction.py": "bb4acaefb32f2ae5890ad0794dbe065712ea55b64346d5d58d3d580f39784c41",
+    "eight-proof-qualification.json": "b4585aa126cf278280380be526a8a1714ba9a1c556ad47d52899517a613c8950",
+    "mypy-r1.json": "5c8fef2009d12f4215e494d468e44927f0ab74a4c9b86680ceeae6da0235a2f7",
+    "mypy-r1.log": "f9b031e5c45aa702cd4fef028d465551cb20a2c4698e0913c7b00766b20ac4d8",
+    "mypy-test-r2.log": "5d4b6d285b77932e3d08212c3b4974d0a803f98ec60408ac6ccf6a063fa6c19e",
+    "native-selection-proposed.json": "37e1ee2d64ed5b2e44745b7f2ac3e86c34437783e1787cc251502f8753c797ce",
+    "protected-before.json": "3cfcb6e350225867654b09a8206f472d8eb474a75f8c6e8ccd7a400e071f6eaa",
+    "ruff-check-r1.log": "203856e351db0a99cf22e46a282be46c2a9c2692761c0f5d6058beb31ac7b596",
+    "ruff-check-r2.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "ruff-format-r1.log": "7db3d968090cc232b96359c2217e5f803f05107a51f282c01236e4af825e8932",
+    "ruff-format-r2.log": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50",
+    "ruff-r1.json": "adca0d132de3c5c651fa094d4ecefa871aaf8d7fbe24341a6152f2752cd4fb56",
+    "seal_source.py": "b986e9829b31860c06183b4f8a30a6f87a781cb2fa7b44d9f082d1bcf9aed977",
+    "static-r2.json": "ef2896d84430225fe5974792a0d2d708a0dc772f67dfa54512216bbf2c7530e3",
+    "test_venue_models.py": "51f3f58b1a66e6f73b0029cc0d4ba84ab07ddf396e117ccfad47766ee65c5ebf",
+    "test_venue_models.py.patch": "7a4334d5464c3e15c06187c02a054a47ac1661e6864ec026059f4524e8718cf7",
+    "venue_models.py": "fa2919d85118bfa1a215bdd458dc991c56b24b7a1768dd860117595c0898f051",
+    "venue_models.py.patch": "3e7f951bbad310a43db3add5db09d8111806c343eba43aad9717dfab276540fd"
+  },
+  "finding": "E1-FV-FAMILY-OMITTED",
+  "fresh_expected45_not_actual": true,
+  "fresh_focused_native_plan": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\e1-family-source-finding\\source-repair\\native-selection-proposed.json",
+  "historical_eight_qualification": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\e1-family-source-finding\\source-repair\\eight-proof-qualification.json",
+  "issues": [],
+  "model_delta": "Only one native import and two mandatory annotations. No new field default, enum, family inference, validator, trading permission, pricing/quantity rule, source snapshot classifier or old API methods changed.",
+  "next": "ROOT source checkpoint/HANDOFF and immutable archive; run only proposed45 ordinary cases to establish family/old snapshot compatibility, then same final review resolution. Preserve actual eight-mutation184cb history and qualify by dependency/fixture proof; no full8 rerun absent concrete failure.",
+  "owner": "kr4_review",
+  "release": {
+    "authority": "GitHubactualrefcontains exactclaim bytes; no lock/process/router action",
+    "claim_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\e1-family-source-finding\\claim.json",
+    "claim_sha256": "b7521af47db5a31a5cda87c043a5a0f805218b3c416f3dd8a2ff97c7ae39ff74",
+    "status": "RELEASED_VERIFIED_REMOTE_SYNC_STATE_BYTEEXACT",
+    "sync_state": "70059226a0b93439fc60bd489b2ea5189bf6f606"
+  },
+  "status": "SOURCE_READY_E1_FV_FAMILY_OMITTED_REQUIRED_NATIVE_FIELDS_STATIC_GREEN_NATIVE_PENDING",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary"
+}

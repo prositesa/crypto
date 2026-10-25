@@ -1,0 +1,37 @@
+{
+  "UNKNOWN": "Explicit observed unclassified marker only; is_known=False. Never a hidden default or proof of ready/known business success.",
+  "all_nonowned_src_test_file_pins_unchanged": 1228,
+  "changed_existing_definitions": [
+    "position",
+    "test_order_and_algo_snapshots_preserve_native_string_ids_and_unknown_states"
+  ],
+  "enum_source_sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+  "new_assertions": 94,
+  "new_test_definitions": [
+    "observed_order",
+    "test_order_and_position_keep_explicit_unknown_family_without_symbol_inference",
+    "test_order_and_position_preserve_each_explicit_native_futures_family",
+    "test_order_and_position_refuse_non_native_family_values",
+    "test_order_and_position_require_family_in_the_native_input",
+    "test_snapshot_copy_preserves_and_revalidates_the_native_family"
+  ],
+  "no_family_symbol_or_segment_inference_or_new_policy": true,
+  "old_assertions": 82,
+  "old_test_all_assertion_AST_sequences_exact": true,
+  "old_test_definitions_retained": 39,
+  "producer_whole_module_inverse_AST_exact_after_removing_only_reused_ContractFamily_import_and_two_required_fields": true,
+  "required_fields": {
+    "VenueOrder": "family: ContractFamily (no default)",
+    "VenuePosition": "family: ContractFamily (no default)"
+  },
+  "test_whole_module_inverse_AST_exact_after_only_two_required_fixture_field_additions_and_new_tests_imports": true,
+  "unchanged_native_enum_members": [
+    "CRYPTO_PERPETUAL",
+    "QUARTERLY_DELIVERY",
+    "TRADIFI_PERPETUAL",
+    "COIN_M_PERPETUAL",
+    "COIN_M_DELIVERY",
+    "UNKNOWN"
+  ],
+  "unchanged_numeric_values_and_snapshot_guards": true
+}

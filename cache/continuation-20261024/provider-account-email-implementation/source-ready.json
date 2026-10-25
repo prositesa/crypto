@@ -1,0 +1,173 @@
+{
+  "schema": "pure-provider-account-identity-NEW2-source-ready-v1",
+  "status": "IMPLEMENTED_STATIC_GREEN; ROOT_FROZEN_NATIVE_AND_INTEGRATED_REVIEW_PENDING",
+  "owner": "Codex provider_final_review; NEW2 only; ROOT Git/docs/native/claims and other worker attestd paths untouched",
+  "created_utc": "2026-10-25T18:20:26.707168+00:00",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt",
+  "branch": "kimi/p6-chatgpt-provider",
+  "claim": ".cache/continuation-20261024/current-five-provider-auth-and-next-claims/claim.json",
+  "claim_sha256": "ec37c5be79fb0acf6c504a050601ac3e2500b828174e4c78692ef90e0e1f028f",
+  "release_sha256": "0c488155bad0a651e70ba84c34ef4d8ffea742ffd71c699ece2e3916c89765d5",
+  "source": {
+    "src/trader_domain/brain_identity.py": {
+      "sha256": "8a019e5333ef2245ebc4eba28b69ba1bcc90449c559d4a22d1d0f6ed51e3ef8a",
+      "bytes": 15488,
+      "lines": 408,
+      "test_defs": 0,
+      "assert_nodes": 0,
+      "imports": [
+        "dataclasses",
+        "enum",
+        "re",
+        "trader_domain.brain_catalog",
+        "trader_domain.brain_cli",
+        "trader_domain.brain_ids",
+        "trader_domain.brain_wire",
+        "trader_domain.canonical_json",
+        "typing",
+        "unicodedata"
+      ]
+    },
+    "tests/unit/brain/test_account_identity.py": {
+      "sha256": "d547883bc6b433c2e94865d81af1d325df36d5699f4e416fc34ffca8fa7936dc",
+      "bytes": 22439,
+      "lines": 577,
+      "test_defs": 35,
+      "assert_nodes": 132,
+      "imports": [
+        "dataclasses",
+        "json",
+        "pytest",
+        "traceback",
+        "trader_domain.brain_catalog",
+        "trader_domain.brain_identity",
+        "trader_domain.brain_ids",
+        "trader_domain.canonical_json",
+        "typing"
+      ]
+    }
+  },
+  "source_proof_sha256": "bc63eb8ef1420fea15b252d3c2667065689e3b94c188dcef00471e86f21f1387",
+  "patch_sha256": "87f111b5e08a4c447dc5d5b5dd55cc81dca02ec64f947940b0a71bcb35742a6e",
+  "protected": {
+    "count": 1313,
+    "changed": [],
+    "exclusions_for_ROOT_and_other_worker": [
+      "src/trader_safebox/attestd/protocol.py",
+      "src/trader_safebox/attestd/server.py",
+      "src/trader_safebox/attestd/call_fault_execution.py",
+      "tests/safebox/attestd/test_call_fault.py",
+      "src/trader_safebox/data/MANIFEST.toml"
+    ]
+  },
+  "static": {
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader_domain/brain_identity.py",
+        "tests/unit/brain/test_account_identity.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt",
+      "exit": 0,
+      "output": "All checks passed!\n"
+    },
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--no-cache",
+        "--check",
+        "src/trader_domain/brain_identity.py",
+        "tests/unit/brain/test_account_identity.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt",
+      "exit": 0,
+      "output": "2 files already formatted\n"
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-X",
+        "utf8",
+        "-m",
+        "mypy",
+        "--no-incremental",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\provider-account-email-implementation\\mypy-cache",
+        "src/trader_domain/brain_identity.py",
+        "tests/unit/brain/test_account_identity.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt",
+      "exit": 0,
+      "output": "Success: no issues found in 2 source files\n"
+    }
+  },
+  "syntax_compile_without_execution": "PASS2",
+  "public_API": [
+    "IdentityBinding",
+    "IdentityObservation",
+    "IdentityView",
+    "EmailState",
+    "IdentitySource",
+    "IdentityReason",
+    "RefreshState",
+    "parse_identity",
+    "project_identity"
+  ],
+  "privacy": {
+    "repr_hidden_fields": {
+      "IdentityBinding": [
+        "account_id",
+        "context_ref"
+      ],
+      "IdentityObservation": [
+        "email"
+      ],
+      "IdentityView": [
+        "observation"
+      ]
+    },
+    "raise_messages": [
+      "IDENTITY_INVALID_BINDING",
+      "IDENTITY_INVALID_OBSERVATION",
+      "IDENTITY_INVALID_REQUEST",
+      "IDENTITY_INVALID_SCOPE",
+      "IDENTITY_INVALID_TIME",
+      "IDENTITY_INVALID_VIEW"
+    ],
+    "no_input_in_raise_arguments": true,
+    "no_new_exception_chaining_of_metadata": true,
+    "actual_email_values": 0,
+    "synthetic_fixture_domain": "domain.test"
+  },
+  "qualifications": [
+    "All new test counts are AST inventory, not PASS execution credit. No tests/product module imported by author.",
+    "Five operational accounts now confirmed by ROOT including Copilot; Grok still unknown. Those observations are not hardcoded in this parser and no actual email or account username was copied.",
+    "Codex account/read official documented shape is supported purely; installed0.162.1 endpoint compatibility and experimental app-server production support are not claimed.",
+    "No live provider/portal metadata producer, B7 account book/transport, or B11/P17 UI implemented. Existing AuthStatus and wirev1 remain exact.",
+    "AGY UI source is deliberately unsupported by this pure parser until a qualified official UI metadata shape exists."
+  ],
+  "author_actions": {
+    "source_files_created": 2,
+    "other_source_edits": 0,
+    "tracked_docs": 0,
+    "Git": 0,
+    "native": 0,
+    "pytest": 0,
+    "Docker": 0,
+    "product_imports": 0,
+    "API_calls": 0,
+    "credential_reads": 0,
+    "router_actions": 0,
+    "real_PII_copied": 0
+  },
+  "remaining": [
+    "ROOT coherent source commit/HANDOFF/freeze and meaningful new identity tests + required architecture/import/scope checks on exact committed source",
+    "One integrated independent review before merge; no per-slice review wait or old cohort replay",
+    "B6/B7/B11/P17 account/metadata/portal producer-consumer wiring and actual official installed-version status qualification remain separate OPEN"
+  ],
+  "next": "ROOT adopt NEW2 exact hashes into the coherent PR13 batch with the other owner changes, run only appropriate new/affected authoritative checks, and close the one later integrated review. No paid calls are necessary for these pure tests."
+}

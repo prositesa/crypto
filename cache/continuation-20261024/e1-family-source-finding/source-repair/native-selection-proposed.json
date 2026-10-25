@@ -1,0 +1,35 @@
+{
+  "directly_affected_old_cases": 17,
+  "excluded_replays": "No whole model148/ID94/write426/UserEvent133/scope56/old8mutant campaigns; unchanged original source/oracles retained with exact dependency qualification.",
+  "new_counts": {
+    "test_order_and_position_keep_explicit_unknown_family_without_symbol_inference": 2,
+    "test_order_and_position_preserve_each_explicit_native_futures_family": 10,
+    "test_order_and_position_refuse_non_native_family_values": 12,
+    "test_order_and_position_require_family_in_the_native_input": 2,
+    "test_snapshot_copy_preserves_and_revalidates_the_native_family": 2
+  },
+  "new_family_boundary_cases": 28,
+  "nodes": [
+    "tests/unit/execution/test_venue_models.py::test_order_and_position_preserve_each_explicit_native_futures_family",
+    "tests/unit/execution/test_venue_models.py::test_order_and_position_keep_explicit_unknown_family_without_symbol_inference",
+    "tests/unit/execution/test_venue_models.py::test_order_and_position_require_family_in_the_native_input",
+    "tests/unit/execution/test_venue_models.py::test_order_and_position_refuse_non_native_family_values",
+    "tests/unit/execution/test_venue_models.py::test_snapshot_copy_preserves_and_revalidates_the_native_family",
+    "tests/unit/execution/test_venue_models.py::test_native_money_and_unknowns_survive_even_a_small_decimal_context",
+    "tests/unit/execution/test_venue_models.py::test_position_quantity_keeps_the_native_listing_unit",
+    "tests/unit/execution/test_venue_models.py::test_order_and_algo_snapshots_preserve_native_string_ids_and_unknown_states",
+    "tests/unit/execution/test_venue_models.py::test_result_keeps_legacy_read_outcome_and_readonly_stable_write_reason_separate",
+    "tests/unit/execution/test_venue_models.py::test_only_an_accepted_result_can_carry_native_facts",
+    "tests/unit/execution/test_venue_models.py::test_result_copies_snapshots_and_refuses_mutable_or_cross_book_collections"
+  ],
+  "old_counts": {
+    "test_native_money_and_unknowns_survive_even_a_small_decimal_context": 1,
+    "test_only_an_accepted_result_can_carry_native_facts": 8,
+    "test_order_and_algo_snapshots_preserve_native_string_ids_and_unknown_states": 1,
+    "test_position_quantity_keeps_the_native_listing_unit": 5,
+    "test_result_copies_snapshots_and_refuses_mutable_or_cross_book_collections": 1,
+    "test_result_keeps_legacy_read_outcome_and_readonly_stable_write_reason_separate": 1
+  },
+  "source_expected_cases": 45,
+  "status": "STATIC_PLAN_NOT_COLLECTED_OR_RUN"
+}

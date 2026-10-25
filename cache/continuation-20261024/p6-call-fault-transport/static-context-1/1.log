@@ -1,0 +1,53 @@
+line-too-long: Line too long (110 > 100)
+   --> src\trader_safebox\attestd\protocol.py:185:101
+    |
+183 | # CallFault v1 is our deny-only IPC, not a vendor event or an AttestFrame.
+184 | _FAULT_FIELDS: Final = frozenset(
+185 |     {"type", "version", "provider_id", "runner_uid", "call_id", "episode_id", "kind", "role", "model", "code"}
+    |                                                                                                     ^^^^^^^^^^
+186 | )
+187 | _FAULT_TYPE: Final = "call.fault"
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader_safebox\attestd\protocol.py:268:101
+    |
+266 |         "code": fault.code.value,
+267 |     }
+268 |     data = json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode("ascii")
+    |                                                                                                     ^^
+269 |     if len(data) > MAX_CALL_BYTES:
+270 |         raise ProtocolError("fault exceeds transport bound")
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\safebox\attestd\test_call_fault.py:167:101
+    |
+167 | @pytest.mark.parametrize("field", ["observed", "body", "answer_bytes", "attestation", "cli_version"])
+    |                                                                                                     ^
+168 | def test_extra_fault_fields_are_refused(field: str) -> None:
+169 |     row = json.loads(GOLDEN)
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\safebox\attestd\test_call_fault.py:258:101
+    |
+257 | @pytest.mark.parametrize("change", ["copy", "body", "profile"])
+258 | def test_wrong_call_identity_body_or_profile_cleans_owned_session_without_a_fault(change: str) -> None:
+    |                                                                                                     ^^^
+259 |     async def run() -> None:
+260 |         call = bound()
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\safebox\attestd\test_call_fault.py:269:101
+    |
+267 |             )
+268 |         else:
+269 |             factory.mutate = lambda value: object.__setattr__(value, "profile", replace(value.profile))
+    |                                                                                                     ^^^
+270 |         with pytest.raises(ExecutionHeldError, match="owned execution unavailable"):
+271 |             await ToolFaultExecution(factory).execute(call)
+    |
+
+Found 6 errors (1 fixed, 5 remaining).

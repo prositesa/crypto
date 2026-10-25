@@ -1,0 +1,76 @@
+{
+  "authority": {
+    "claim_sha256": "fbcc26ae50da6d7026134a3499d7b30248a1923ff53fb595543c18747e49dc9c",
+    "old_SI3_or_CORE_focused_results_not_credit": true,
+    "plan": "C:/Users/NSDAA/CRYPTO/.cache/linux-design/PLAN.md L6:316",
+    "release": "9af96d60b1228d843d5962f65f79715a3f08b198"
+  },
+  "expected_terminal_witness": {
+    "actual_uid": 1000,
+    "authenticated_indexes": 10001,
+    "elapsed_ns": "actual nonnegative integer from same SystemClock",
+    "entry_unique_nonces": 10000,
+    "first_generation": 1,
+    "generations_checked": 10001,
+    "index_unique_nonces": 10001,
+    "last_generation": 10001,
+    "public_reopen_readback": true,
+    "scratch_private_cleanup": true,
+    "source_head": "e137094339d4f6484b0c5abc1e84dca97831483a",
+    "source_pins_before_after": true,
+    "status": "L6_NONCE_10000_PASS",
+    "writes_returned": 10000
+  },
+  "official_container_source_bindings": "mount/src expectedpins AND editable/work actualmoduleorigins; no unowned mirror",
+  "operation": {
+    "clock": "actual SystemClock only",
+    "domain_rule": "INDEX set10001 includingcreate, ENTRY set10000; same-domain repeats refuse; cross-domain matches permitted, separate keys",
+    "evidence_output": "only safe actual counts/stage/class/fixedrule/elapsed/source head; no key/plaintext/nonces/foreign traceback or locals",
+    "independent_oracle": "literal struct >8sHHHH16sQQ12sI;64byteheader;nonce header[48:60];rawg/keyid/bodylen/newraw eachwrite; nativecurrent.index.decrypt(headernonce,body,header), independent strictjson/base64url entrynonce",
+    "key": "fixed synthetic32byte VaultKey -> derive -> opaque currentSubkeys/FileKeys, master context wiped",
+    "managed_link_audit": "Native regular/owner1000/mode600/nlink>=1; final all managed regular paths grouped(st_dev,st_ino), actual native st_nlink must equal managedpathcount exactly; permits intended current/backup links and rejects any unaccounted external hardlink.",
+    "no_mocking": "No entropy/clock/IO/AES/store replacement or productdecoder oracle; no private credentials/data/network",
+    "public_calls": "FileVault.create exactlyonce; FileVault.store same validname exactly10000, changed syntheticvalueeachtime; FileVault.open then generation/names/exists/status/fetch real readback",
+    "scratch": "existing anonymous /scratch volume owned1000/no group-other-write; new exclusive private0700 child, no /tmp1777 or ancestor chmod",
+    "uid": "1000:1000 actual Linux"
+  },
+  "payload": {
+    "bytes": 15784,
+    "limit_bytes": 16384,
+    "no_file_or_injected_head_globals": true,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-l6-nonce-10000\\witness.py",
+    "sha256": "1159f621053ab630ba51d5bebb12d8f804ad92eed9ebd5147ee4927b8f6ae4d9"
+  },
+  "proposed_command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "C:/Users/NSDAA/CRYPTO/.cache/continuation-20261024/run_pinned_component_witness.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L7-ALIAS-FINITE-SOURCE",
+    "L6-NONCE-10000",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-l6-nonce-10000\\witness.py",
+    "1000:1000"
+  ],
+  "remaining": "ROOT source review/dispatch; exactlyone whole10000 workload, no1190/70/133/ARM/focused replay; no formalphase closure from preparation",
+  "runner": "ROOT-owned existing helper uses exactfrozen linux_gate.inner_command(run), sameimage/resources/slots/timeout/offlineinstall/networknone; before/after all1296/archive/manifest/payload; no automaticretry",
+  "source": {
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L7-ALIAS-FINITE-SOURCE",
+    "archive_sha256": "d732073e1b9938335aa2a91cf48e82a697549989d46e375374b615ba2a03f49d",
+    "critical_embedded_pins": {
+      "src/trader/admin/vault/__init__.py": "ecb368dd86d080368900614795be01f0af65599dd4e3e184e28ce5bbda6e5ea9",
+      "src/trader/admin/vault/errors.py": "86d558afded7f668ec0f49d782692fe92404e755a27187b89aae5d03a96a09fa",
+      "src/trader/admin/vault/fileformat.py": "48eda4f4afbaaaaf020c23d116e4dfc1d52984cbdcf2196dabaca0a001487da7",
+      "src/trader/admin/vault/filevault.py": "3886a60386080440b1b811069155b10de4c3d1e9cdbe44d6a5da86fd8cd5b331",
+      "src/trader/admin/vault/scrub.py": "a73beb637655a9f95dcbf6a3f2e12255c12fe86e46b4351fa0ae5cce1f074c63",
+      "src/trader/admin/vault/secret.py": "b71f7d32873aca6211ca2ec94947bcaaabd1217305448b383cbd69f510c27165",
+      "src/trader/admin/vault/vault.py": "04fd47406983ad57d35058dc75bfa6a8c6a837ebe393edbbf2e5cc7eb23be39d",
+      "src/trader/admin/vault/vaultkey.py": "6fb50dbb3e0b1733e9d353be7e07abfdc97f2ca358304e407919e362b2d99cde",
+      "src/trader/config/secret_scan.py": "4349f01e4eb533c8c8638f1c76830387d7c603c3785db8ea4dd92dbc9f654134",
+      "src/trader_domain/clock.py": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+    },
+    "files": 1296,
+    "head": "e137094339d4f6484b0c5abc1e84dca97831483a",
+    "manifest_sha256": "ba516045fc8472f0b0d24572b3ea6a8c476a0374509217b4dcb58749ce27a4d9"
+  },
+  "status": "PREPARED_ONLY_NOT_EXECUTED",
+  "version": "V2; historical V1 f65c/6601 preserved before any native"
+}

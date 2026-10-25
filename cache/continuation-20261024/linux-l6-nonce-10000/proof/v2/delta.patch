@@ -1,0 +1,35 @@
+--- v1/witness.py
++++ v2/witness.py
+@@ -158,7 +158,7 @@
+     descriptor = os.open(directory / "vault.tv1", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+     try:
+         info = os.fstat(descriptor)
+-        _require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1, "PUBLISHED_FILE_KIND")
++        _require(stat.S_ISREG(info.st_mode) and info.st_nlink >= 1, "PUBLISHED_FILE_KIND")
+         _require(info.st_uid == _UID, "PUBLISHED_FILE_OWNER")
+         _require(stat.S_IMODE(info.st_mode) == _FILE_MODE, "PUBLISHED_FILE_MODE")
+         _require(_HEADER_BYTES + _TAG_BYTES <= info.st_size <= _FILE_BOUND, "PUBLISHED_FILE_SIZE")
+@@ -264,14 +264,22 @@
+ 
+ def _check_managed_modes(directory: Path) -> None:
+     _private_directory(directory)
++    paths_per_inode: dict[tuple[int, int], int] = {}
++    links_per_inode: dict[tuple[int, int], int] = {}
+     for path in directory.rglob("*"):
+         info = path.lstat()
+         _require(info.st_uid == _UID, "MANAGED_OWNER")
+         if stat.S_ISDIR(info.st_mode):
+             _require(stat.S_IMODE(info.st_mode) == _PRIVATE_MODE, "MANAGED_DIRECTORY_MODE")
+         else:
+-            _require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1, "MANAGED_FILE_KIND")
++            _require(stat.S_ISREG(info.st_mode) and info.st_nlink >= 1, "MANAGED_FILE_KIND")
+             _require(stat.S_IMODE(info.st_mode) == _FILE_MODE, "MANAGED_FILE_MODE")
++            identity = info.st_dev, info.st_ino
++            paths_per_inode[identity] = paths_per_inode.get(identity, 0) + 1
++            if identity in links_per_inode:
++                _require(links_per_inode[identity] == info.st_nlink, "MANAGED_LINK_SNAPSHOT")
++            links_per_inode[identity] = info.st_nlink
++    _require(paths_per_inode == links_per_inode, "UNACCOUNTED_EXTERNAL_HARDLINK")
+ 
+ 
+ def _exercise(progress: Progress) -> dict[str, object]:

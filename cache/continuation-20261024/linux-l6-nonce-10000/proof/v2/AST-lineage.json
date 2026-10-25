@@ -1,0 +1,17 @@
+{
+  "all_10000_nonce_domain_header_AEAD_JSON_readback_oracles_AST_exact": true,
+  "all_other_function_AST_exact": true,
+  "authority": [
+    "e137 filevault.py _link_current_backup1032-1059 uses os.link",
+    "_perform_owner1658 calls _link_current_backup after every successful publication"
+  ],
+  "changed_functions_only": [
+    "_read_current",
+    "_check_managed_modes"
+  ],
+  "corrected_false_assumption": "valid published generations have managed hardlinks; nlink1 was an invented witness constraint, caught pre-native by ROOT",
+  "native_runs": 0,
+  "product_source_modified": false,
+  "v1_ready_sha256": "6601e5106892f05e48ac2b297fc02ab0f64683080250838009f56f47264b7e67",
+  "v1_witness_sha256": "f65cbbc51ed62658c398e60dc177760690dd4fe2d6dc51d845bf93ec71a19e4a"
+}

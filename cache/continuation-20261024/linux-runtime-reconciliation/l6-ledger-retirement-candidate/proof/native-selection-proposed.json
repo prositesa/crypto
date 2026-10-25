@@ -1,0 +1,11 @@
+{
+  "status": "PROPOSED_ONLY_NOT_EXECUTED",
+  "selectors": [
+    "tests/unit/scaffold/test_linux_gate.py::test_the_repository_ledger_is_well_formed_and_every_entry_has_an_owner",
+    "tests/unit/scaffold/test_linux_gate.py::test_a_ledger_that_grows_past_the_baseline_is_a_problem",
+    "tests/unit/scaffold/test_linux_gate.py::test_an_owner_move_or_a_fingerprint_refresh_recorded_in_changes_is_allowed",
+    "tests/unit/scaffold/test_linux_gate.py::test_shrinking_needs_no_record"
+  ],
+  "source_expected_cases": 11,
+  "qualification": "Four affected functions, including original eight planted fault parameters. Actual native collection governs. All other test functions/assertions and baseline/gate bytes are exact; no whole scaffold replay is proposed."
+}

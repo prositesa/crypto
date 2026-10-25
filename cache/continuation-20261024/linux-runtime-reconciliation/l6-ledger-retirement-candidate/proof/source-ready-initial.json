@@ -1,0 +1,54 @@
+{
+  "status": "CACHE_TWO_PATH_CANDIDATE_STATIC_PENDING_IF_ANY_NONZERO_FINAL_ROOT_MYPY_GATE_REQUIRED",
+  "source_root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l6-ledger-retirement-candidate\\source",
+  "files": [
+    {
+      "path": "scripts/linux_ledger.json",
+      "before_sha256": "9146129d23ce8505a2020150d89f97bc03df794c28f8f8144d00fe64f28ba566",
+      "sha256": "f415c6cbb5e1da5ca1bc066fdee6b5ee4f54e9e069e5f8058b5e546612c9efaa",
+      "bytes": 8815
+    },
+    {
+      "path": "tests/unit/scaffold/test_linux_gate.py",
+      "before_sha256": "2a4a924ece7d61072df5a743fd026cbdfb03a5aaed8792f958acc83141a900ea",
+      "sha256": "baf7b2bb4c9d20ddc81acd2bf5b1376bd22675d8f05ec4ff1a571de752a733c6",
+      "bytes": 59431
+    }
+  ],
+  "release": {
+    "task": "3c80d8f28c0e00558c798eb3e501beeffe40774c",
+    "canonical": "07790dfba",
+    "sync": "9543 actual EXIT0 at25dd/up12/down0/conflicts0/wip2/backup4; router inventory unreachable kept explicit, no deploy.",
+    "source_preimages_rechecked": true
+  },
+  "retirement": {
+    "removed_L6_pytest": 14,
+    "removed_L6_mypy": 2,
+    "retained_L7_pytest": 2,
+    "retained_L7_mypy": 2,
+    "retained_mypy_diagnostic_count": 4,
+    "retained_skip_rows": 2,
+    "retained_skip_ceiling": 115,
+    "all_retained_row_values_exact": true,
+    "original_history_preserved": true
+  },
+  "test_delta": "Only _repository_document body/docstring changes to explicit historical accepted-baseline fixture. Every original test/function/call/assertion AST, all other helper AST, imports and baseline digest remain exact. No operational L6 row retained to manufacture planted tests. Real live-ledger validation remains unchanged.",
+  "unchanged_gate_sha256": "a01f90bc9b835033b50db3c74d33c92b1b4328fad7a0983bac1c122fe34ecc24",
+  "baseline_digest": "41f3dfa99dda77dc2ccaedaa4a867903b062c316bddc6c01f3314d6caf733cdb",
+  "checks": {
+    "format": 0,
+    "Ruff": 1,
+    "AST_only_changed_helper": true,
+    "all_assertions_AST_exact": true,
+    "retained_JSON_values_exact": true,
+    "mypy_native_pytest": 0
+  },
+  "evidence_qualification": "Actual A/B collection and command A+B proof reported by ROOT; current candidate applies only after ROOT binds final coherent mypy GREEN. Collection outer wrapper RED/floor history and initial133PASS/12FAIL remain untouched; no new functional passes counted here.",
+  "patch_sha256": "dfebe45109cafb57d65852f418fb123aaa22ca4565879bda35bd61c134ba39d0",
+  "native_selection_sha256": "ca45940ff1c6eaf8679b631708310cbefe7ed840efd43080ee18cd72d818a1ba",
+  "next": "If static nonzero, fix only the proven style diagnostics then freeze. ROOT independent peer/apply/checkpoint only after final actualWT mypy GREEN; run only11affected scaffold cases, preserve baseline/generic compare/resources/L7 debt.",
+  "actions": {
+    "tracked_edits_Git_docs": 0,
+    "product_imports_mypy_native_tests": 0
+  }
+}

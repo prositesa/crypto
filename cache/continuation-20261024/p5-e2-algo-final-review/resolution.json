@@ -1,0 +1,109 @@
+{
+  "PROTECT_delta_check": "This ALGO repair does not modify normal _fills/_remember paths; normal PROTECT_FILL delta producer remains AST exact. Do not reinterpret AlgoEngine protective-stop tracking as a new normal fill engine or reopen normal124. The concrete current regression is blocked A4 terminal state.",
+  "Phase5_accepted": false,
+  "author_proof_sha256": "1904df5b93d8da2125bba55367ffcd3ac971cf1d97cefc2ef27cef9501c67cd6",
+  "findings": [
+    {
+      "actual_control_flow_witness": [
+        "Start real AlgoRecord TRIGGERED with actual CHILD_ID as in existing corrected-input test831.",
+        "Build typed engine(...,PARTIALLY_FILLED,quantity=Decimal(1)); strict revalidate snapshot.model_copy(update={update_time_ms:2000}); apply at NOW. It records Q/time2000/z1.",
+        "Build typed engine(...,FILLED,quantity=Decimal(10)); strict revalidate snapshot.model_copy(update={update_time_ms:None}); apply at NOW+1. Native scope/key/family/order_id match; native quantity==executed_quantity==10; successful Q result.",
+        "New line1647 is true because previous2000 and currentNone; line1649 returns TRIGGERED,z10,FOLLOW_ENGINE_ORDER before terminal map1657. This is independent of priority (bothQ), quantity contradiction, DTO validation or older known exchange time."
+      ],
+      "authority": [
+        ".cache/p5-design/PLAN.md:670 exchange-time comparison applies on conflict and z never decreases; no substitution from receiver/E/T",
+        ".cache/p5-design/PLAN.md:704-705 A3/A4 follow actualOrderId and adopt FILLED/CANCELED/EXPIRED from Q/S engine evidence; FINISHED alone is excluded",
+        "src/trader_domain/venue_models.py:414 native VenueOrder.update_time_ms is explicitly nullable"
+      ],
+      "end_line": 1649,
+      "expected": "Accept actual native A4 FILLED once exact child and Q original/cumulative agree; preserve known exchange watermark2000 without fabricating a new native time. Do not remain TRIGGERED merely because the later native snapshot has no updateTime.",
+      "id": "E2-ALGO-01-ENGINE-TIME-WATERMARK",
+      "line": 1647,
+      "native_status": "NOT_RUN_BY_REVIEWER; source-derived witness proposal for ROOT before product correction",
+      "original_before_failure": {
+        "actual_CALL_failures": 1,
+        "expected_TRIG_actual_CANCELED": true,
+        "original_invalid_fixture67c4_separately_preserved": true,
+        "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E2-ALGO-ENGINE-VALID-BASELINE\\P5-E2-ALGO-ENGINE-VALID-BEFORE\\run.log",
+        "sha256": "67cd8645f8b1d272b791ed18f26d08987cd7b5f8404f8ddfd024cb0e7e34a301"
+      },
+      "path": "src/trader_domain/exec_machine.py",
+      "priority": "P1",
+      "problem": "The new blanket untimed_after_timed hold rejects a valid terminal child QUERY after a known partial QUERY. It preserves time but can keep the algo TRIGGERED indefinitely after the exact bound child is conclusively FILLED.",
+      "required_delta": "Add this valid native sequential countertest first, retain existing corrected three-step watermark regression and Q/S controls. Refine01 repair to separate preservation of known time from blanket denial of valid untimed terminal Q evidence; no guessed engine cid/time or bypassed quantity checks.",
+      "source_disposition": "OPEN_WITH_CONCRETE_REPAIR_REGRESSION"
+    },
+    {
+      "basis": "Minimum now includes last accepted position read time. Unchanged _algo_read rejects older bound observations before replacement; newer real-flat positive control added. No flatverified/default clock or inferred flat.",
+      "id": "E2-ALGO-02-POSITION-WATERMARK",
+      "lines": [
+        1256,
+        1258
+      ],
+      "source_disposition": "CLOSED_NATIVE_PENDING"
+    },
+    {
+      "basis": "Definitive native parent/child terminal clears obsolete cancel_read_due. Original genuinely pending -4117 exact500ms read/noresend timer body unchanged; EXPIRED deadline can reach existing A7 effects. Native parent-race regression and both bound engine-source terminal controls are present.",
+      "id": "E2-ALGO-03-CANCEL-WAIT-SAFETY-DEADLINE",
+      "lines": [
+        1436,
+        1437,
+        1667,
+        1668
+      ],
+      "source_disposition": "CLOSED_NATIVE_PENDING"
+    }
+  ],
+  "full_E2_accepted": false,
+  "native_after": "ROOT first coherent ALGO+Journal+metadata cohort forthcoming; no pass claimed",
+  "next": "Author test-only exact01 terminal boundary; ROOT valid before-witness on frozen c7f; minimal same01 source fix and affected verification, then SAME integrated resolution. Do not replay closed normal or unrelated cohorts.",
+  "original_review_immutable": true,
+  "original_review_sha256": "a0528481dbbaf91342860f7a9beba4d284b6a0f4e7d9be8faefd86571c5e50b4",
+  "qualification": {
+    "absence_precheck_membership_equivalence": "Native BINANCE_SEGMENTS tuple is exactly USD_M/COIN_M. Replaces equality-membership over exact same two native enum values; body unchanged.",
+    "all_old_classes_AST_exact": true,
+    "changed_old_functions_only": [
+      "_absence_cutoff",
+      "_algo_queries",
+      "_algo_position",
+      "_algo_remember",
+      "_algo_engine"
+    ],
+    "metadata_registry_actual_helper_pin": "c7f8534d helper matches metadata17 required owned path/name/native-firstguard; functional global scan still ROOT pending",
+    "native_rm_files_unchanged": true,
+    "new_VEN_helper_before_binary_choice": true,
+    "new_VEN_helper_first_native_guard_line": 1166,
+    "new_function_only": "_algo_binance_queries",
+    "normal_fill_and_PROTECT_FILL_producer_fills_AST_exact": true,
+    "original6b0_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E2-REVIEW-FIVE-BASELINE\\source\\src\\trader_domain\\exec_machine.py",
+    "original6b0_sha256": "6b0c6612909ad7d7a19b42be4e9732cbd2693c0233d343c9f1c7d68fc654159a",
+    "original_normal_closed124_not_reopened_or_rerun": true,
+    "original_normal_tests_pins_exact": {
+      "tests/unit/execution/test_oms_properties.py": "dcc696c85c411d47b5b745f7683c86584cbbf3f7915ee9a89022fafd09929a03",
+      "tests/unit/execution/test_order_table.py": "a1366666a632f87ad429a0eb7edd9a62e494006a7015ebfa57ac33f2f447a388"
+    }
+  },
+  "reviewer": "e1_guard_final_review",
+  "reviewer_actions": {
+    "product_imports": 0,
+    "pytest_Docker_native": 0,
+    "source_docs_Git": 0,
+    "spawn": 0,
+    "writes": "Only this assigned cache resolution.json"
+  },
+  "same_integrated_batch": true,
+  "schema": "p5-e2-algo-same-batch-delta-resolution-v1",
+  "source_pins": {
+    "src/trader_domain/exec_machine.py": "c7f8534d1b76bba2eeb9ca8d6d035fdd6d645f5d3d9b7f2355760afc0473da07",
+    "src/trader_domain/user_events.py": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f",
+    "tests/unit/execution/test_algo_table.py": "9ed912e05eb6254fcce5f03e2b68c81e31af0770929b302b47ba72148a0dd784",
+    "tests/unit/execution/test_user_events.py": "ceabcfd53418e59a5ffc692a4346fad73718e1e63a1485ce920d08692af2d71a"
+  },
+  "source_ready": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-algo-machine\\review-three\\repair\\source-ready.json",
+    "sha256": "7969954224f302264d7cf88a42e63f35213412984346e5fe8052f64a3110a571"
+  },
+  "source_review_closed": false,
+  "status": "CHANGES_REQUESTED_EXISTING01_OVERBROAD_UNTIMED_TERMINAL_HOLD",
+  "utc": "2026-10-25T22:33:46.327430+00:00"
+}

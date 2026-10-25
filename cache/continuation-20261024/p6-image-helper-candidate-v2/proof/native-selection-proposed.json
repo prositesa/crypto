@@ -1,0 +1,96 @@
+{
+  "official": {
+    "actual_collected": null,
+    "additional_affected_architecture_selector": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+    "selectors": [
+      "tests/unit/deploy/test_brain_spawn_helper.py"
+    ],
+    "skips_allowed": 0,
+    "static_expected_cases": 21,
+    "uid": 1000
+  },
+  "official_nodes": [
+    {
+      "executed": false,
+      "expected_cases_from_static_decorators": 1,
+      "node": "tests/unit/deploy/test_brain_spawn_helper.py::test_official_nonroot_entry_refuses_before_policy_or_input"
+    },
+    {
+      "executed": false,
+      "expected_cases_from_static_decorators": 1,
+      "node": "tests/unit/deploy/test_brain_spawn_helper.py::test_actual_three_pipe_handoff_is_directional_and_cloexec"
+    },
+    {
+      "executed": false,
+      "expected_cases_from_static_decorators": 7,
+      "node": "tests/unit/deploy/test_brain_spawn_helper.py::test_received_unexpected_fds_are_all_closed"
+    },
+    {
+      "executed": false,
+      "expected_cases_from_static_decorators": 1,
+      "node": "tests/unit/deploy/test_brain_spawn_helper.py::test_missing_rights_refused_without_fd_change"
+    },
+    {
+      "executed": false,
+      "expected_cases_from_static_decorators": 2,
+      "node": "tests/unit/deploy/test_brain_spawn_helper.py::test_unknown_trusted_prerequisites_remain_held"
+    },
+    {
+      "executed": false,
+      "expected_cases_from_static_decorators": 4,
+      "node": "tests/unit/deploy/test_brain_spawn_helper.py::test_bad_trusted_prerequisites_are_not_coerced"
+    },
+    {
+      "executed": false,
+      "expected_cases_from_static_decorators": 2,
+      "node": "tests/unit/deploy/test_brain_spawn_helper.py::test_request_length_is_bounded_before_body"
+    },
+    {
+      "executed": false,
+      "expected_cases_from_static_decorators": 1,
+      "node": "tests/unit/deploy/test_brain_spawn_helper.py::test_request_rights_are_refused_and_closed"
+    },
+    {
+      "executed": false,
+      "expected_cases_from_static_decorators": 1,
+      "node": "tests/unit/deploy/test_brain_spawn_helper.py::test_control_rights_are_closed_and_never_a_valid_cancel"
+    },
+    {
+      "executed": false,
+      "expected_cases_from_static_decorators": 1,
+      "node": "tests/unit/deploy/test_brain_spawn_helper.py::test_private_bridge_cannot_accept_an_unsealed_caller_context"
+    }
+  ],
+  "prior149_65_etc_replayed": 0,
+  "root_supplement": {
+    "actual_executed": 0,
+    "additional_v2_controls": [
+      "Actual unrelated parent PR_SET_NAME UTF8 during positive helper/group scan, restore original comm bytes",
+      "Actual TERM-surviving1101 CLI +1120 FD client/cancel; Clock delegates actualSystemClock until actualTERM marker then raises; native child already reaped/stage gone, no fake timestamps/UIDs"
+    ],
+    "command_shape": [
+      "PINNED_PYTHON",
+      "-I",
+      "-c",
+      "import runpy,sys; sys.path[:0]=['/src','/src/src']; sys.argv=['test_brain_spawn_helper','--root-native']; runpy.run_module('tests.unit.deploy.test_brain_spawn_helper',run_name='__main__')"
+    ],
+    "configuration": "existing pinned ContainerSpec user=0:0; same image/install/resource/slot/timeout/network-none settings; no default UID change",
+    "control_count_source_only": 15,
+    "entry": "--root-native explicit mode; never pytest skip/root marker",
+    "paths": "container-local /run/brain-image-fixture-* only after native root ancestor/source/tool preflight; never /scratch authority",
+    "preflight_missing_feature": "ROOT_NATIVE_INFRA; no install/fake UID/skips",
+    "real_controls": [
+      "1120 connect after actual setuid; actual1101 CLI",
+      "1000/1101/1131 actual peers refused with exact peer error despite installed synthetic policy",
+      "1120 missing composition HELD",
+      "unknown pin; actual changed synthetic tree; override request refused",
+      "root input0750/files0640 and actual child write refusal; tmp/cwd1101:0700",
+      "real UID/GID/groups/NNP/all5capsets/PGID/umask and four prlimits",
+      "only actual0/1/2 in CLI; three directional CLOEXEC rights",
+      "actual1537MiB allocation/RSS1s; timeout; cancel; TERM5 then KILL",
+      "actual post-exec helper death; pre-setpriv SIGSTOP scheduling barrier + parentdeath before real original wrapper/private bridge, target never entered"
+    ],
+    "same_test_file": "tests/unit/deploy/test_brain_spawn_helper.py",
+    "synthetic_policy": "Single-file digest for fixture ONLY, not production SF1/tree attestation"
+  }
+}

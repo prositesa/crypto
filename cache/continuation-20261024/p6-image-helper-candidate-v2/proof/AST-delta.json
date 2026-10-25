@@ -1,0 +1,34 @@
+{
+  "deploy/router/brain_spawn_helper.py": {
+    "changed_definitions": [
+      "_Child",
+      "_sealed_context",
+      "_validate_dropped",
+      "_group_rss",
+      "_terminate",
+      "_monitor",
+      "_serve_connection"
+    ],
+    "added_definitions": [
+      "_finish_stage"
+    ],
+    "removed_definitions": []
+  },
+  "tests/unit/deploy/test_brain_spawn_helper.py": {
+    "changed_definitions": [
+      "_root_fixture",
+      "_fake_cli_text",
+      "_client",
+      "_run_native",
+      "_parent_death_native",
+      "_native_main"
+    ],
+    "added_definitions": [
+      "_ClockObservationError",
+      "_GraceFaultClock",
+      "_unicode_comm_native"
+    ],
+    "removed_definitions": [],
+    "ordinary21_full_AST_and_decorators_exact": true
+  }
+}

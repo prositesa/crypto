@@ -790,10 +790,11 @@ def _serve_connection(
         handed_off = True
         result = _monitor(child, connection, clock)
         completed = True
-        return result
     except BaseException as error:
         primary_error = error
         raise
+    else:
+        return result
     finally:
         try:
             _finish_stage(child, paths, clock, completed=completed, handed_off=handed_off)

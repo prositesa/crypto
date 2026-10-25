@@ -1,0 +1,312 @@
+--- v1/deploy/router/brain_spawn_helper.py
++++ v2/deploy/router/brain_spawn_helper.py
+@@ -140,12 +140,13 @@
+     peak_rss_bytes: int
+ 
+ 
+-@dataclass(frozen=True, slots=True)
++@dataclass(slots=True)
+ class _Child:
+     pid: int
+     ready: int
+     stdio: tuple[int, int, int]
+     deadline: int
++    wait_status: int | None = None
+ 
+ 
+ def _now(clock: ClockPort) -> int:
+@@ -412,7 +413,7 @@
+         },
+         ensure_ascii=True,
+         separators=(",", ":"),
+-    ).encode("ascii")
++    ).encode("utf-8")
+     if len(data) > _MAX_CONTEXT:
+         raise HelperError("rendered context exceeds bound")
+     descriptor = os.memfd_create("image-exec", os.MFD_CLOEXEC | os.MFD_ALLOW_SEALING)
+@@ -565,9 +566,9 @@
+         or _prctl(_PR_GET_NO_NEW_PRIVS) != 1
+     ):
+         raise HelperError("post-drop process identity mismatch")
+-    status = Path("/proc/self/status").read_text(encoding="ascii")
+-    values = dict(line.split(":", 1) for line in status.splitlines() if ":" in line)
+-    for key in ("CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb"):
++    status = Path("/proc/self/status").read_bytes()
++    values = dict(line.split(b":", 1) for line in status.splitlines() if b":" in line)
++    for key in (b"CapInh", b"CapPrm", b"CapEff", b"CapBnd", b"CapAmb"):
+         if int(values[key].strip(), 16) != 0:
+             raise HelperError("post-drop capabilities remain")
+     if os.getpgrp() != os.getpid() or os.getppid() != parent:
+@@ -680,7 +681,7 @@
+         if not entry.name.isdecimal():
+             continue
+         try:
+-            fields = (entry / "stat").read_text(encoding="ascii").rsplit(")", 1)[1].split()
++            fields = (entry / "stat").read_bytes().rsplit(b")", 1)[1].split()
+         except (FileNotFoundError, ProcessLookupError):
+             continue
+         if int(fields[2]) == pid:
+@@ -699,14 +700,22 @@
+         return
+ 
+ 
+-def _terminate(pid: int, clock: ClockPort) -> int:
+-    # Retain the unreaped leader's PID until group teardown: no PID/PGID reuse.
+-    _kill_group(pid, signal.SIGTERM)
+-    deadline = _now(clock) + TERM_GRACE_NS
+-    while _group_rss(pid) and _now(clock) < deadline:
+-        select.select([], [], [], _seconds(min(RSS_INTERVAL_NS, deadline - _now(clock))))
+-    _kill_group(pid, signal.SIGKILL)
+-    return os.waitpid(pid, 0)[1]
++def _terminate(child: _Child, clock: ClockPort) -> int:
++    # Observations can fail; they must never bypass the owned KILL/reap path.
++    if child.wait_status is not None:
++        return child.wait_status
++    try:
++        _kill_group(child.pid, signal.SIGTERM)
++        deadline = _now(clock) + TERM_GRACE_NS
++        while _group_rss(child.pid) and _now(clock) < deadline:
++            select.select([], [], [], _seconds(min(RSS_INTERVAL_NS, deadline - _now(clock))))
++    finally:
++        # Retain the unreaped leader until group kill; never guess/reuse a PGID.
++        try:
++            _kill_group(child.pid, signal.SIGKILL)
++        finally:
++            child.wait_status = os.waitpid(child.pid, 0)[1]
++    return child.wait_status
+ 
+ 
+ def _control_reason(connection: socket.socket) -> str:
+@@ -727,17 +736,17 @@
+         rss = _group_rss(child.pid)
+         peak = max(peak, rss)
+         if rss > RSS_CAP_BYTES:
+-            return Exit("RSS_LIMIT", _terminate(child.pid, clock), peak)
++            return Exit("RSS_LIMIT", _terminate(child, clock), peak)
+         if _exited(child.pid):
+-            return Exit("EXITED", _terminate(child.pid, clock), peak)
++            return Exit("EXITED", _terminate(child, clock), peak)
+         remaining = child.deadline - _now(clock)
+         if remaining <= 0:
+-            return Exit("TIMEOUT", _terminate(child.pid, clock), peak)
++            return Exit("TIMEOUT", _terminate(child, clock), peak)
+         readable = select.select([connection], [], [], _seconds(min(remaining, RSS_INTERVAL_NS)))[0]
+         if readable:
+             # Only an explicit cancel or EOF is valid after descriptor handoff.
+             reason = _control_reason(connection)
+-            return Exit(reason, _terminate(child.pid, clock), peak)
++            return Exit(reason, _terminate(child, clock), peak)
+ 
+ 
+ def _serve_connection(
+@@ -768,6 +777,7 @@
+     child: _Child | None = None
+     completed = False
+     handed_off = False
++    primary_error: BaseException | None = None
+     try:
+         invocation = policy.render(launch, paths)
+         _invocation(invocation, launch, paths)
+@@ -780,14 +790,39 @@
+         handed_off = True
+         result = _monitor(child, connection, clock)
+         completed = True
++    except BaseException as error:
++        primary_error = error
++        raise
++    else:
+         return result
+     finally:
++        try:
++            _finish_stage(child, paths, clock, completed=completed, handed_off=handed_off)
++        except BaseException as cleanup_error:
++            if primary_error is not None:
++                raise BaseExceptionGroup(
++                    "IMAGE call and cleanup failed", [primary_error, cleanup_error]
++                ) from None
++            raise
++
++
++def _finish_stage(
++    child: _Child | None,
++    paths: RunPaths,
++    clock: ClockPort,
++    *,
++    completed: bool,
++    handed_off: bool,
++) -> None:
++    try:
+         if child is not None:
+             _close((child.ready,))
+             if not handed_off:
+                 _close(child.stdio)
+             if not completed:
+-                _terminate(child.pid, clock)
++                _terminate(child, clock)
++    finally:
++        # Stage cleanup is independent of resource/clock observations and reap errors.
+         shutil.rmtree(paths.run)
+ 
+ 
+--- v1/tests/unit/deploy/test_brain_spawn_helper.py
++++ v2/tests/unit/deploy/test_brain_spawn_helper.py
+@@ -296,7 +296,7 @@
+             env={"PATH": "/usr/bin:/bin", "LC_ALL": "C"},
+             timeout=5,
+         )
+-        text = help_result.stdout.decode("ascii")
++        text = help_result.stdout.decode("utf-8")
+         if help_result.returncode != 0 or not all(option in text for option in required):
+             raise RuntimeError("ROOT_NATIVE_INFRA: required native wrapper feature missing")
+     root = Path(tempfile.mkdtemp(prefix="brain-image-fixture-", dir="/run"))
+@@ -326,9 +326,13 @@
+         "from pathlib import Path\n"
+         "mode,inputs,marker=sys.argv[1:]\n"
+         "initial_umask=os.umask(0o077)\n"
+-        "Path(marker).write_text('entered',encoding='ascii')\n"
+-        "if mode in ('timeout','cancel','parent-death','rss'):\n"
++        "Path(marker).write_text('entered',encoding='utf-8')\n"
++        "if mode in ('timeout','cancel','parent-death','rss','grace-clock-fault'):\n"
+         " signal.signal(signal.SIGTERM,signal.SIG_IGN)\n"
++        " if mode=='grace-clock-fault':\n"
++        "  def survive_term(*unused): Path(marker).write_text('term-seen '+str("
++        "os.getpid()),encoding='utf-8')\n"
++        "  signal.signal(signal.SIGTERM,survive_term)\n"
+         " print(json.dumps({'pid':os.getpid()}),flush=True)\n"
+         " if mode=='rss': memory=bytearray(1537*1024*1024)\n"
+         " while True: select.select([],[],[],1)\n"
+@@ -353,7 +357,7 @@
+         "] for p in Path(inputs).iterdir()},\n"
+         " 'dirs':{p.name:[p.stat().st_uid,p.stat().st_gid,p.stat().st_mode&511]"
+         " for p in Path(inputs).parent.iterdir()},\n"
+-        " 'blocked':blocked,'stdin':sys.stdin.buffer.read().decode('ascii')}\n"
++        " 'blocked':blocked,'stdin':sys.stdin.buffer.read().decode('utf-8')}\n"
+         "print(json.dumps(result,sort_keys=True),flush=True)\n"
+     )
+ 
+@@ -391,7 +395,7 @@
+                 os.write(stdio[0], b"real pipe bytes")
+                 os.close(stdio[0])
+                 first = b""
+-                if mode == "cancel":
++                if mode in {"cancel", "grace-clock-fault"}:
+                     # The actual CLI installed SIGTERM ignore before emitting this line.
+                     if not select.select([stdio[1]], [], [], _FIXTURE_TIMEOUT)[0]:
+                         raise RuntimeError("ROOT_NATIVE_INFRA: CLI startup report missing")
+@@ -403,14 +407,14 @@
+                 assert connection.recv(1) == b""
+                 result = {
+                     "ok": True,
+-                    "stdout": stdout.decode("ascii"),
+-                    "stderr": stderr.decode("ascii"),
++                    "stdout": stdout.decode("utf-8"),
++                    "stderr": stderr.decode("utf-8"),
+                 }
+             finally:
+                 helper._close(stdio[1:])
+     except BaseException as error:  # noqa: BLE001 - isolated fixture process reports only type.
+         result = {"ok": False, "error_type": type(error).__name__}
+-    os.write(report, json.dumps(result).encode("ascii"))
++    os.write(report, json.dumps(result).encode("utf-8"))
+     os._exit(0)
+ 
+ 
+@@ -429,6 +433,25 @@
+     assert type(stdout) is str
+     assert type(stderr) is str
+     return _Report(ok, stdout, stderr)
++
++
++class _ClockObservationError(Exception):
++    """Synthetic observation failure after the real child handles TERM."""
++
++
++@dataclass
++class _GraceFaultClock:
++    native: SystemClock
++    runs: Path
++    child_pid: int | None = None
++
++    def monotonic_ns(self) -> int:
++        for marker in self.runs.glob("*/cwd/target-entered"):
++            value = marker.read_text(encoding="utf-8")
++            if value.startswith("term-seen "):
++                self.child_pid = int(value.removeprefix("term-seen "))
++                raise _ClockObservationError("synthetic post-ready grace clock failure")
++        return self.native.monotonic_ns()
+ 
+ 
+ def _run_native(
+@@ -471,7 +494,22 @@
+                         change_after_render=mode == "changed-tree",
+                         unknown_pin=mode == "unknown",
+                     )
+-                    if mode in {"changed-tree", "unknown", "bad-request"}:
++                    if mode == "grace-clock-fault":
++                        faulty_clock = _GraceFaultClock(fixture.clock, fixture.runs)
++                        with pytest.raises(_ClockObservationError, match="post-ready grace clock"):
++                            helper.serve_connection(
++                                connection,
++                                policy=policy,
++                                clock=faulty_clock,
++                                run_root=fixture.runs,
++                                request_timeout_ms=5000,
++                            )
++                        assert faulty_clock.child_pid is not None
++                        # Actual waitpid ownership: the same helper parent already reaped it.
++                        with pytest.raises(ChildProcessError):
++                            os.waitpid(faulty_clock.child_pid, os.WNOHANG)
++                        assert list(fixture.runs.iterdir()) == []
++                    elif mode in {"changed-tree", "unknown", "bad-request"}:
+                         with pytest.raises(helper.HelperError):
+                             helper.serve_connection(
+                                 connection,
+@@ -570,7 +608,7 @@
+             assert os.WIFSTOPPED(stopped)
+         else:
+             assert _read_all(child.ready) == b"R"
+-        os.write(write_fd, str(child.pid).encode("ascii"))
++        os.write(write_fd, str(child.pid).encode("utf-8"))
+         os.close(write_fd)
+         select.select([], [], [], _FIXTURE_TIMEOUT)
+         os._exit(99)
+@@ -595,11 +633,28 @@
+         assert library.prctl(36, 0, 0, 0, 0) == 0
+ 
+ 
++def _unicode_comm_native(fixture: _Fixture) -> None:
++    # Native unrelated process comm is not required to be ASCII (or valid UTF-8).
++    old_name = Path("/proc/self/comm").read_bytes().rstrip(b"\n")
++    name = b"image-\xc3\xa9"
++    library = ctypes.CDLL(None, use_errno=True)
++    if library.prctl(15, ctypes.c_char_p(name), 0, 0, 0) != 0:
++        raise RuntimeError("ROOT_NATIVE_INFRA: native process rename unavailable")
++    try:
++        assert Path("/proc/self/comm").read_bytes().rstrip(b"\n") == name
++        # The helper scans this actual unrelated comm while supervising its own CLI group.
++        _inspect_native(fixture)
++    finally:
++        if library.prctl(15, ctypes.c_char_p(old_name), 0, 0, 0) != 0:
++            raise RuntimeError("ROOT_NATIVE_INFRA: native process name restore failed")
++
++
+ def _native_main() -> None:
+     fixture = _root_fixture()
+     findings: list[str] = []
+     try:
+-        _inspect_native(fixture)
++        _unicode_comm_native(fixture)
++        findings.append("actual_nonASCII_unrelated_comm_does_not_break_native_RSS_scan")
+         findings.append("actual1120_peer_1101_child_caps_nnp_pgid_limits_fds_directories")
+         for uid in (1000, 1101, 1131):
+             _, report = _run_native(fixture, "inspect", uid=uid)
+@@ -628,6 +683,9 @@
+                 assert result.peak_rss_bytes > helper.RSS_CAP_BYTES
+             assert list(fixture.runs.iterdir()) == []
+             findings.append(f"actual_group_{reason}_TERM5_then_KILL")
++        _, fault_report = _run_native(fixture, "grace-clock-fault")
++        assert fault_report.ok is True
++        findings.append("actual_post_ready_clock_failure_still_KILL_reap_stage_cleanup")
+         _parent_death_native(fixture, race=False)
+         findings.append("actual_post_exec_parent_death_KILL")
+         _parent_death_native(fixture, race=True)

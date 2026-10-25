@@ -84,7 +84,9 @@ def main() -> int:
         manifest = json.loads(manifest_raw)
         pack = data(bundle_dir / "catalogue.json")
         rows = common.validate_pack(pack, manifest, sha(manifest_raw))
-        require(rows == templates, "Actual complete eight-row payload/oracle maps differ from adoption")
+        require(
+            rows == templates, "Actual complete eight-row payload/oracle maps differ from adoption"
+        )
         expected_ids = [row["id"] for row in templates]
         require(
             [row["id"] for row in rows] == expected_ids, "Exactly the adopted eight rows required"

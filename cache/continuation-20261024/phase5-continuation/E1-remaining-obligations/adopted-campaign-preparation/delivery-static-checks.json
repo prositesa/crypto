@@ -1,0 +1,36 @@
+{
+  "syntax_compile_only": true,
+  "format_AST_exact": true,
+  "checks": [
+    {
+      "name": "ruff-delivery",
+      "exit": 0,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--select",
+        "E9,F,I",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\build_campaign.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\audit_saved_results.py"
+      ],
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "name": "format-delivery",
+      "exit": 0,
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\build_campaign.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\audit_saved_results.py"
+      ],
+      "sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938"
+    }
+  ],
+  "mapping_audit": "static-audit.json reused; builder nonimport AST unchanged by formatting/import ordering",
+  "native_executions": 0,
+  "actual_archive_bound": false
+}

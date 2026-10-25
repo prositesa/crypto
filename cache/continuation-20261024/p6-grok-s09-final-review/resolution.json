@@ -1,0 +1,116 @@
+{
+  "S09_acceptance_claimed_by_reviewer": false,
+  "finding": {
+    "baseline_requirement": "No product failure baseline needed: original finding was verification gap, evaluate already correctly used observed fault. Reviewer ran no test.",
+    "cases": [
+      [
+        null,
+        "donated:metadata",
+        "2026-10-24T16:00:00Z",
+        "{\"not\":\"an observed answer\"}"
+      ],
+      [
+        "PROV.CLI_ERROR",
+        "donated:failure",
+        null,
+        null
+      ]
+    ],
+    "id": "S09-01-EXPECTED-METADATA-INVARIANCE-ORACLE",
+    "independent_oracle": [
+      "PROV.LOCKDOWN_VIOLATION",
+      "tool_use:attestd_tool_event",
+      null,
+      null,
+      null
+    ],
+    "lines": [
+      383,
+      432
+    ],
+    "new_parameterized_cases": 2,
+    "path": "tests/unit/brain/test_fixture_conformance.py",
+    "source_disposition": "CLOSED",
+    "test": "test_owned_s09_expected_metadata_cannot_choose_the_observed_outcome",
+    "why_meaningful": "Only four expected metadata fields replaced. Replacing them back proves entire immutable input/context Fixture equals original. One evaluate(changed) is checked against fixed negative literals and three None values; fixture expectations or a second product run do not supply the oracle. A donated reason/detail/success/quota shortcut would fail."
+  },
+  "full_Phase6_accepted": false,
+  "functional_native": "Reviewer ran none; ROOT owns actual saved FIRST19 and ONE exactfixture genuineUID acceptance and resulting-source qualification. Source resolution does not substitute for evidence.",
+  "harness_rebinding": {
+    "actual_UID_pair": [
+      1120,
+      1134
+    ],
+    "control_count": 1,
+    "files": {
+      "prepare_plan.py": "5fcd477627ca259f18010caaa109639395cb7394acc3310f1dd11e08eb34f79b",
+      "run_uid_route.py": "4820e7754f17d94c82358debd37f1b655877caa7573cfac1bc7b2512a095e32c",
+      "uid_fixture.py": "a691c9dea4c7e710c992f489d8d28688051e6ecbc8d4dcfbc7869c13417f9bcd"
+    },
+    "fixture_sha256": "435c397e37d31659553174ec106f12ea2ad28a8a7733cc93b750b73df0effec0",
+    "no_old4_or60_control_replay": true,
+    "old_ready_retained_sha256": "3fed63b496b3cbe37f526f83a05f48edeb1d68d9e378c1d2bf17e2b7530038ab",
+    "prepare_plan_inverse_text_exact_after_only_authority_path_replacement": true,
+    "ready": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-grok-s09-owned-fault\\root-route-v2\\proof\\source-ready.json",
+    "run_uid_route_inverse_text_exact_after_only_readySHA_replacement": true,
+    "sha256": "e82a7fcdeef4d29f8e2a91d48cb5658601bec1f8c5a0666a7472e8d795e4926e",
+    "source_ready_authority": "8a558938cd37fb9a73cbcc22168d7a8e3860d19d008e796e54a3ae6fce49fa25",
+    "stdout_sha256": "a996de75f2cd8bad8f6710f577fe326c7f3fd1b59bf85ce53679f17f5635d1b6",
+    "uid_fixture_byte_exact": true
+  },
+  "independent_source_qualification": {
+    "cache5_and_actual_worktree5_hashes_exact": true,
+    "evaluate_branch": {
+      "basis": "owned context -> observe_owned_fixture -> observed.decoded provider/code -> independent pure classifier; noquota/noanswer return. Expected metadata never feeds branch.",
+      "lines": [
+        349,
+        360
+      ],
+      "reads_expect_fields": false,
+      "unchanged_loader_sha256": "8df9594015982bb437f4413c519127ba235f53929a8b792ee353685996ab53a1"
+    },
+    "new_conformance_inverse_module_AST_exact_after_remove_one_test_AND_one_stdlib_replace_import": true,
+    "old110_no_replay": "Retained original review and unchanged loader/helper/fixture lineage; no new inventory or execution.",
+    "old22_definitions_AST_exact": true,
+    "old63asserts_exact": true,
+    "other4_byte_exact_to_ee397": [
+      "tests/unit/brain/cli_fixtures.py",
+      "tests/unit/brain/owned_fault_fixture.py",
+      "tests/fixtures/brain/grok_cli/s09-documented-tool-event.json",
+      "tests/fixtures/brain/README.md"
+    ],
+    "owned_pipe_helper": "f8d6 exact; original ownedpipe/EOF/completion -> ToolFaultExecution/payload_for -> independent untrusted DATA decode review applies. No receipt/peer/successanswer or product change."
+  },
+  "next": "ROOT attach source resolution to actual FIRST19 + ONEUID receipts, commit/HANDOFF exact5 and verify required PR head/merge rules. Keep remaining Phase6/production obligations explicit.",
+  "original_review": {
+    "immutable": true,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-grok-s09-final-review\\source-review.json",
+    "sha256": "e63e46a6d90095a7e1f87f84e0d7d873d965fcb9cbd94329e4e0ea25e29c2b60"
+  },
+  "productionIMAGE_Routercrossnamespace_accepted": false,
+  "remaining_findings": [],
+  "reviewer_actions": {
+    "new_inventory": 0,
+    "product_imports": 0,
+    "pytest_Docker_native": 0,
+    "source_docs_Git": 0,
+    "spawn": 0,
+    "writes": "Only this cache resolution.json"
+  },
+  "same_PR13_integrated_batch": true,
+  "schema": "p6-s09-same-integrated-review-resolution-v1",
+  "source_pins": {
+    "tests/fixtures/brain/README.md": "7ac603f5344a593020eb0300886512dfc3c83e6e002b293b0641b4fa0b619794",
+    "tests/fixtures/brain/grok_cli/s09-documented-tool-event.json": "435c397e37d31659553174ec106f12ea2ad28a8a7733cc93b750b73df0effec0",
+    "tests/unit/brain/cli_fixtures.py": "8df9594015982bb437f4413c519127ba235f53929a8b792ee353685996ab53a1",
+    "tests/unit/brain/owned_fault_fixture.py": "f8d6f02efc15a39718f013980d1022d9837aa7e01718e5cf8006688558a6c330",
+    "tests/unit/brain/test_fixture_conformance.py": "37d14990a3a6032b15f78d74c0dc6bbe4e7b0ce331bb9d18c2477bc086fa4120"
+  },
+  "source_ready": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-grok-s09-owned-fault\\v2\\proof\\source-ready.json",
+    "sha256": "8a558938cd37fb9a73cbcc22168d7a8e3860d19d008e796e54a3ae6fce49fa25"
+  },
+  "source_review_closed": true,
+  "status": "SOURCE_CLOSED_ZERO_FINDINGS_NATIVE_ACCEPTANCE_OWNED_BY_ROOT",
+  "utc": "2026-10-25T22:39:03.636901+00:00"
+}

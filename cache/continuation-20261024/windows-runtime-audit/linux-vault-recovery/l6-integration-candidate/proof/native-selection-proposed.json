@@ -1,0 +1,135 @@
+{
+  "status": "SOURCE_ONLY_NATIVE_SELECTION_PROPOSAL",
+  "new_test_function_selectors": [
+    {
+      "selector": "tests/unit/ctl/test_real_wiring.py::test_every_locked_native_file_state_refuses_keys_and_real_wiring_before_any_loopback_request",
+      "AST_sha256": "fac55a7fa919b2b68b5a4b512740a81bdb00f77ded4be0fb1a92a6fa7d1a9799",
+      "execution": "NOT_RUN"
+    },
+    {
+      "selector": "tests/unit/vault/test_keypairs_rsa.py::test_rsa_pair_uses_native_encrypted_file_storage_without_the_windows_overflow",
+      "AST_sha256": "3a12b2c9899d3ac67f4b419e1fb650025302847b23bb227ec9a748d3d6455b55",
+      "execution": "NOT_RUN"
+    },
+    {
+      "selector": "tests/unit/vault/test_no_secret_leak.py::test_native_file_flow_masks_delivered_master_and_private_material_on_success_and_error",
+      "AST_sha256": "c1d3abe73ad279a777bb42ca397600b11219d4967588f69be2dd71d6973b0d86",
+      "execution": "NOT_RUN"
+    },
+    {
+      "selector": "tests/unit/vault/test_private_half.py::test_native_file_private_operations_decrypt_exactly_once_as_a_positive_control",
+      "AST_sha256": "5355391481af1b99e1162e2efec4935fca05f574ccb5a9c09de938df89a1d5ec",
+      "execution": "NOT_RUN"
+    },
+    {
+      "selector": "tests/unit/vault/test_private_half.py::test_native_file_public_paths_never_decrypt_the_private_entry",
+      "AST_sha256": "15ba875db0f749b6ff547a56881494c2a4febfcf0825c2d0cf27792d1802fda8",
+      "execution": "NOT_RUN"
+    },
+    {
+      "selector": "tests/unit/vault/test_static_rules.py::test_linux_crypto_fence_rejects_each_family_and_preserves_near_prefixes",
+      "AST_sha256": "a1d1ba6d97e49e5c7dce0b0ea2cfdacc00103205cccb18a9cfc5589938235c6c",
+      "execution": "NOT_RUN"
+    },
+    {
+      "selector": "tests/unit/vault/test_static_rules.py::test_linux_filevault_is_the_only_new_native_filesystem_writer",
+      "AST_sha256": "8d4c5210a02fd612f8599db61d0de307cca8fd6278e4db16f3aa5c5737f96d29",
+      "execution": "NOT_RUN"
+    },
+    {
+      "selector": "tests/unit/vault/test_static_rules.py::test_linux_vault_does_not_read_environment_or_spawn_or_open_a_network",
+      "AST_sha256": "0343718b59770fb6a490087ebc70d7a998f6a8e028319585bc120bb1bd7cdff9",
+      "execution": "NOT_RUN"
+    },
+    {
+      "selector": "tests/unit/vault/test_static_rules.py::test_linux_write_fence_catches_direct_alias_and_path_writes",
+      "AST_sha256": "cd0fc3cc7d813c84e72f715e21fbaeaa35474eb350f38a5c705dff6174c602a4",
+      "execution": "NOT_RUN"
+    },
+    {
+      "selector": "tests/unit/vault/test_static_rules.py::test_only_the_explicit_new_key_handler_exports_vault_key_text",
+      "AST_sha256": "52e0f2b3df09b1d9dfe380d0eefd9a15f6f179290edff910ae2e7238d0c858fe",
+      "execution": "NOT_RUN"
+    },
+    {
+      "selector": "tests/unit/vault/test_static_rules.py::test_only_the_linux_fileformat_facade_imports_aead_and_kdf",
+      "AST_sha256": "f571739923a37af721c8f1845b3917aab66827f7266d215cd041e7e62d17b68e",
+      "execution": "NOT_RUN"
+    }
+  ],
+  "existing_contract_new_fixture_cases": [
+    {
+      "function": "tests/unit/vault/test_vault_contract.py::test_a_stored_value_comes_back_unchanged",
+      "only_new_fixture_parameter": "linux_file",
+      "old_function_AST_exact": true
+    },
+    {
+      "function": "tests/unit/vault/test_vault_contract.py::test_store_replaces_an_existing_entry",
+      "only_new_fixture_parameter": "linux_file",
+      "old_function_AST_exact": true
+    },
+    {
+      "function": "tests/unit/vault/test_vault_contract.py::test_replacing_a_small_value_by_a_large_one_and_back_leaves_one_entry",
+      "only_new_fixture_parameter": "linux_file",
+      "old_function_AST_exact": true
+    },
+    {
+      "function": "tests/unit/vault/test_vault_contract.py::test_a_missing_entry_is_a_named_refusal",
+      "only_new_fixture_parameter": "linux_file",
+      "old_function_AST_exact": true
+    },
+    {
+      "function": "tests/unit/vault/test_vault_contract.py::test_exists_and_delete",
+      "only_new_fixture_parameter": "linux_file",
+      "old_function_AST_exact": true
+    },
+    {
+      "function": "tests/unit/vault/test_vault_contract.py::test_names_are_sorted_and_filtered_by_prefix",
+      "only_new_fixture_parameter": "linux_file",
+      "old_function_AST_exact": true
+    },
+    {
+      "function": "tests/unit/vault/test_vault_contract.py::test_names_refuses_a_prefix_that_is_not_the_start_of_a_name",
+      "only_new_fixture_parameter": "linux_file",
+      "old_function_AST_exact": true
+    },
+    {
+      "function": "tests/unit/vault/test_vault_contract.py::test_an_empty_vault_lists_nothing",
+      "only_new_fixture_parameter": "linux_file",
+      "old_function_AST_exact": true
+    },
+    {
+      "function": "tests/unit/vault/test_vault_contract.py::test_the_vault_keeps_its_own_copy",
+      "only_new_fixture_parameter": "linux_file",
+      "old_function_AST_exact": true
+    },
+    {
+      "function": "tests/unit/vault/test_vault_contract.py::test_a_fetched_secret_is_independent_of_the_stored_one",
+      "only_new_fixture_parameter": "linux_file",
+      "old_function_AST_exact": true
+    },
+    {
+      "function": "tests/unit/vault/test_vault_contract.py::test_a_wiped_secret_cannot_be_stored",
+      "only_new_fixture_parameter": "linux_file",
+      "old_function_AST_exact": true
+    },
+    {
+      "function": "tests/unit/vault/test_vault_contract.py::test_every_operation_refuses_a_bad_name",
+      "only_new_fixture_parameter": "linux_file",
+      "old_function_AST_exact": true
+    },
+    {
+      "function": "tests/unit/vault/test_vault_contract.py::test_the_target_is_namespaced_and_the_namespace_is_reported",
+      "only_new_fixture_parameter": "linux_file",
+      "old_function_AST_exact": true
+    },
+    {
+      "function": "tests/unit/vault/test_vault_contract.py::test_a_message_and_a_repr_never_carry_a_value",
+      "only_new_fixture_parameter": "linux_file",
+      "old_function_AST_exact": true
+    }
+  ],
+  "selection_rule": "Run only the new linux_file fixture instances from original contract plus named new controls. No old memory/Windows/retained1429 replay. Actual native collection/node IDs govern; current enumeration is not a pass count.",
+  "native_platform": "Unchanged official Linux gate, /scratch owned uid1000 and pytest tmp_path0700; no mount/ancestor repair",
+  "runtime_executions": 0
+}

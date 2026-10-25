@@ -1,0 +1,83 @@
+[
+  {
+    "path": "tests/unit/vault/test_vault_contract.py",
+    "scope": "All old test function bodies AST exact",
+    "changed_existing_definitions": [
+      "vault"
+    ],
+    "added_definitions": [
+      "LinuxVaultCase",
+      "linux_case"
+    ]
+  },
+  {
+    "path": "tests/unit/vault/test_static_rules.py",
+    "scope": "Only two obsolete placement/doc-scope bodies modernized; every original assertion node retained, separate exact new L6 fences",
+    "changed_existing_definitions": [
+      "test_every_module_names_its_owner_document_and_phase",
+      "test_only_the_dpapi_store_writes_files"
+    ],
+    "added_definitions": [
+      "_io_bindings",
+      "_qualified",
+      "linux_crypto_imports",
+      "linux_file_writes",
+      "test_linux_crypto_fence_rejects_each_family_and_preserves_near_prefixes",
+      "test_linux_filevault_is_the_only_new_native_filesystem_writer",
+      "test_linux_vault_does_not_read_environment_or_spawn_or_open_a_network",
+      "test_linux_write_fence_catches_direct_alias_and_path_writes",
+      "test_only_the_explicit_new_key_handler_exports_vault_key_text",
+      "test_only_the_linux_fileformat_facade_imports_aead_and_kdf"
+    ]
+  },
+  {
+    "path": "tests/unit/vault/test_no_secret_leak.py",
+    "scope": "All old test function bodies AST exact",
+    "changed_existing_definitions": [],
+    "added_definitions": [
+      "test_native_file_flow_masks_delivered_master_and_private_material_on_success_and_error"
+    ]
+  },
+  {
+    "path": "tests/unit/ctl/test_real_wiring.py",
+    "scope": "All old test function bodies AST exact",
+    "changed_existing_definitions": [],
+    "added_definitions": [
+      "_locked_file_vault",
+      "test_every_locked_native_file_state_refuses_keys_and_real_wiring_before_any_loopback_request"
+    ]
+  },
+  {
+    "path": "tests/unit/vault/test_private_half.py",
+    "scope": "All old test function bodies AST exact",
+    "changed_existing_definitions": [
+      "pair"
+    ],
+    "added_definitions": [
+      "_file_operation",
+      "file_pair",
+      "test_native_file_private_operations_decrypt_exactly_once_as_a_positive_control",
+      "test_native_file_public_paths_never_decrypt_the_private_entry"
+    ]
+  },
+  {
+    "path": "tests/unit/vault/test_keypairs_rsa.py",
+    "scope": "All old test function bodies AST exact",
+    "changed_existing_definitions": [],
+    "added_definitions": [
+      "test_rsa_pair_uses_native_encrypted_file_storage_without_the_windows_overflow"
+    ]
+  },
+  {
+    "path": "src/trader/admin/vault/keypairs.py",
+    "scope": "MODULE_DOCSTRING_ONLY; every executable AST node exact",
+    "changed_existing_definitions": [],
+    "added_definitions": []
+  },
+  {
+    "path": "src/trader/admin/vault/secret.py",
+    "scope": "MODULE_DOCSTRING_ONLY; every executable AST node exact",
+    "changed_existing_definitions": [],
+    "added_definitions": []
+  }
+]

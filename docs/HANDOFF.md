@@ -7,7 +7,7 @@ commit. History stays in git; this file says only what is true now.
 
 - كل تشغيل المنتج على Linux في حاويات CCR2116. اللابتوب للتطوير والفحوص والمزامنة والتصفح؛ النشر ومزامنة ملفات الراوتر مؤجلان بطلب المستخدم.
 - الرابعة مكتملة ومنشورة ومدموجة عبر PR9. إصلاح تشغيل Linux مكتمل ضمن نطاق PR18 ومدموج رسميًا؛ لا تعاد فحوصهما المنتهية.
-- الخامسة: نتائج UserEvent133 والنطاق56 وماسحه وواجهة الأحداث2 محفوظة. بقي إصلاح ربط حارس E0 بالدالة الفعلية وقبوله، وتجارب E1 الثماني والبوابات النهائية؛ هذه ليست مرحلة مكتملة بعد.
+- الخامسة: نتائج UserEvent133 والنطاق56 وماسحه وواجهة الأحداث2 محفوظة. أُصلح ربط حارس E0 بالدالة الفعلية وبقي فحصه وقبوله، وتجارب E1 الثماني والبوابات النهائية؛ هذه ليست مرحلة مكتملة بعد.
 - السادسة: مكونات الخادم وIMAGE المنجزة محفوظة، ومراجعة مصدر الأساسات مغلقة. SF1 والتوثيق السلطوي والتوصيل وبقية المرحلة مفتوحة؛ الحسابات والاشتراكات مؤجلة.
 - ثلاث بوابات على النسخ المدمجة مع Linux جارية. PR10 اجتاز مراجعة المصدر وينتظر نتيجته؛ PR14 لديه إصلاح محدد، وPR13 لديه خانة GrokS09 غير مكتملة. لا يثبت القبول بفحص مركز أو CI فارغ.
 - متابعة العشر دقائق متوقفة؛ العمل المباشر والمتوازي ومزامنة GitHub والأدلة مستمرة.
@@ -84,6 +84,16 @@ commit. History stays in git; this file says only what is true now.
   OPEN, four production pins UNKNOWN/publicentryHELD. Provider reviewer CLAIMED primary
   inventory/first disjoint source proposal; frozen PR13head6f90 untouched. No accounts needed
   to advance independent programming; actual account/capture acceptance stays deferred.
+- **PR14 source correction APPLIED (native pending):** committed 5bea504cc4796f5d1d2349bb8ef75c3a71121d4c /source-readyc362b17c,
+  exec_static.py24718a90/test33224507: ONLY actual native identity literal changes in rule;
+  configuredint fixtures,6realimportaliases/6oldlookalikes/independentactualorigin added,
+  35oldassertionAST preserved/41total,335productsourcebytes unchanged. Syntax/Ruff/format/
+  actualcontextmypy2 GREEN; final importwhitespace AST qualification, no replay. Actual
+  Linuxselection18cases is PROPOSED/uncollected, notPASS. Original finalreview2bf6 kept,
+  samefinalbatchsource-resolution accepted inprinciple byindependentreviewer, savedartifact
+  pending. Gate52643 stays frozen1f90 and finishesnaturally; not acceptance ofthiscorrection.
+  ROOT freezes newcommittedsource thenruns affectedLinuxselection and requiredcorrectedsource
+  acceptance, preservesalloldraw; no product/config/risk/clock/limits changed.
 - **Workflow / NEXT:** claimed routine fixes and necessary checks advance without micro-review
   blocking (user893-907, AGENTS2d5161fb). One final integrated independent review per actual PR
   plus required source gates before merge; never infer acceptance from mergeable/emptyCI.
@@ -100,7 +110,7 @@ commit. History stays in git; this file says only what is true now.
 | Task | Machine | State |
 |---|---|---|
 | P5 E1 adopted mutation campaign preparation | win-naji; Codex01a16a93 handoff_audit/ROOTcoord | CLAIMED cache-only immutable builder for adopted8catalogue33332623/reviewb643; no product/test/plan/native/Git edits. Existingdriver byteexact, defer archivefreeze/native release until acceptedE0. ROOT owns actual release and acceptance. |
-| P5 E0 native phase-gate identity repair | win-naji; Codex01a16a93 kr4_review/ROOTcoord; PR14 | CLAIMED DIRECTONLYexec_static.py+test_exec_static.py on1f90; PR14-F01/report2bf6 wrongnamespace. Bindreal trader.config.phase_gate.live_lock_open +independentrealoriginpositive/lookalikenegatives, no prod/config/risk/clock/oraclerelax. ROOTGit/docs/native. |
+| P5 E0 native phase-gate identity repair | win-naji; Codex01a16a93 kr4_review/ROOTcoord; PR14 | COMMITTED_PUSHED 5bea504cc4796f5d1d2349bb8ef75c3a71121d4c/c362b17c; exactnativeidentity/static2GREEN/335srcunchanged. ROOT affectedLinux18+correctedsourcegate+samebatchresolution pending; oldgate52643on1f90 continuesnaturally. |
 | P5 E1 verification clarification independent review | win-naji; Codex01a16a93 foundation_final_review/ROOTcoord | CLOSED independentb643ec6b APPROVED exact verification-onlyerratum/8distinctcurrentfaults/oracles, originalmissing4 UNKNOWN/no equivalence. ROOTadopted explicitreceipt, native0/kill0. |
 | Phase6 next disjoint programming plan | win-naji; Codex01a16a93 provider_final_review/ROOTcoord | CLAIMED readonly primaryPLAN/currentcode inventory, proposefirstspecificunfinishedSF1/RootPolicy/charter/observer/authority sourceclaim; reuseexistingwork/frozenPR13scope6f90 unchanged. No fakeS09/CLIcalls/accounts/installs/native/router. |
 | PR10+PR14 final independent integrated reviews | win-naji; Codex01a16a93 NEWfoundation_final_review/ROOTcoord | PR10SOURCECLOSED50924602/d513/0findings; gate33790pending. PR14CHANGES_REQUIRED2bf6d86c/oneP2 wrongactualphasegate namespace; exact2filefixKR4claimed, samefinalbatchresolutionafteractualfix. No native/oldgates byreviewer. |

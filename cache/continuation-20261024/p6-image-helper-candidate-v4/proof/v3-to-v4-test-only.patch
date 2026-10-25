@@ -1,0 +1,95 @@
+--- v3/tests/unit/deploy/test_brain_spawn_helper.py
++++ v4/tests/unit/deploy/test_brain_spawn_helper.py
+@@ -14,6 +14,7 @@
+ import array
+ import ctypes
+ import hashlib
++import importlib.util
+ import json
+ import os
+ import select
+@@ -268,6 +269,48 @@
+             b"synthetic prompt",
+             b'{"type":"object"}',
+         )
++
++
++def _load_protected_fixture_kernel(root: Path) -> None:
++    """Import the exact source-bound bytes from a real root-protected snapshot.
++
++    /src is only a read-only test input and need not have protected ancestors.
++    This fixture snapshot proves IMAGE mechanics, never a production SF1 load.
++    No module filename or permission-check implementation is mocked.
++    """
++    source_bytes = Path(helper.__file__).read_bytes()
++    source_sha256 = hashlib.sha256(source_bytes).hexdigest()
++    snapshot = root / "image" / "brain_spawn_helper.py"
++    with snapshot.open("xb") as stream:
++        stream.write(source_bytes)
++    snapshot.chmod(0o644)
++    helper._root_file(snapshot)
++    assert snapshot.read_bytes() == source_bytes
++    assert hashlib.sha256(snapshot.read_bytes()).hexdigest() == source_sha256
++    name = "_brain_image_native_fixture"
++    if name in sys.modules:
++        raise RuntimeError("ROOT_NATIVE_INFRA: fixture kernel was already loaded")
++    spec = importlib.util.spec_from_file_location(name, snapshot)
++    if spec is None or spec.loader is None:
++        raise RuntimeError("ROOT_NATIVE_INFRA: protected kernel loader unavailable")
++    module = importlib.util.module_from_spec(spec)
++    sys.modules[name] = module
++    try:
++        spec.loader.exec_module(module)
++    except BaseException:
++        sys.modules.pop(name, None)
++        raise
++    assert module.__file__ == str(snapshot)
++    assert module.__spec__ is spec
++    assert spec.origin == str(snapshot)
++    assert module._spawn.__code__.co_filename == str(snapshot)
++    assert module._bridge_main.__code__.co_filename == str(snapshot)
++    assert module._spawn.__module__ == name
++    assert snapshot.read_bytes() == source_bytes
++    # All root-mode calls use this actually imported module; ordinary pytest
++    # never calls this loader and retains the original source-bound module.
++    globals()["helper"] = module
++    helper._root_file(Path(helper.__file__).absolute())
+ 
+ 
+ def _root_fixture() -> _Fixture:
+@@ -304,19 +347,22 @@
+     for name in ("image", "bin", "home"):
+         (root / name).mkdir(mode=0o755)
+         (root / name).chmod(0o755)
+-    # Actual module source must already be protected; no writable-source workaround.
+-    helper._root_file(Path(helper.__file__).absolute())
+-    helper._root_file(Path(sys.executable).resolve())
+-    home = root / "home" / "fixture"
+-    home.mkdir(mode=0o700)
+-    os.chown(home, _CLI_UID, _CLI_UID)
+-    runs = root / "runs"
+-    runs.mkdir(mode=0o711)
+-    runs.chmod(0o711)
+-    binary = root / "bin" / "synthetic-cli"
+-    binary.write_text(_fake_cli_text(), encoding="utf-8", newline="\n")
+-    binary.chmod(0o755)
+-    return _Fixture(root, binary, home, runs, SystemClock())
++    try:
++        _load_protected_fixture_kernel(root)
++        helper._root_file(Path(sys.executable).resolve())
++        home = root / "home" / "fixture"
++        home.mkdir(mode=0o700)
++        os.chown(home, _CLI_UID, _CLI_UID)
++        runs = root / "runs"
++        runs.mkdir(mode=0o711)
++        runs.chmod(0o711)
++        binary = root / "bin" / "synthetic-cli"
++        binary.write_text(_fake_cli_text(), encoding="utf-8", newline="\n")
++        binary.chmod(0o755)
++        return _Fixture(root, binary, home, runs, SystemClock())
++    except BaseException:
++        shutil.rmtree(root)
++        raise
+ 
+ 
+ def _fake_cli_text() -> str:

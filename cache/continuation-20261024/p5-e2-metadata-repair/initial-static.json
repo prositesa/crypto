@@ -1,0 +1,47 @@
+{
+  "checks": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--no-cache",
+        "tests/architecture/rules/scope.py",
+        "tests/architecture/test_tripwires.py",
+        "tests/architecture/test_venue_static.py"
+      ],
+      "exit": 0,
+      "log": "initial-0.log"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/architecture/rules/scope.py",
+        "tests/architecture/test_tripwires.py",
+        "tests/architecture/test_venue_static.py"
+      ],
+      "exit": 1,
+      "log": "initial-1.log"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--no-cache",
+        "--check",
+        "tests/architecture/rules/scope.py",
+        "tests/architecture/test_tripwires.py",
+        "tests/architecture/test_venue_static.py"
+      ],
+      "exit": 0,
+      "log": "initial-2.log"
+    }
+  ],
+  "source": {
+    "tests/architecture/rules/scope.py": "d7545d0805839255a5d2149975514d13ba04a577adc58f590150c66508333121",
+    "tests/architecture/test_tripwires.py": "6d90ad8b425aa889e5604efabcf058f33dad1ec7f902c800efaa44f3631a24ac",
+    "tests/architecture/test_venue_static.py": "2e02db2bfe47d8cbc427e0513d8cef79453c9f0a8f89991e58f5b0988f7f9c15"
+  },
+  "native": 0
+}

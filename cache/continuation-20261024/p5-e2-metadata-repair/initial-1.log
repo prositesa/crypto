@@ -1,0 +1,599 @@
+line-too-long: Line too long (101 > 100)
+   --> tests\architecture\rules\scope.py:802:101
+    |
+800 |         "literal 'listenkey'",
+801 |         _PHASE_5 + " E2; canonical request forbids credentials; SC9.2; M56",
+802 |         "Immutable denylist element only; the mandatory AST guard rejects reads, storage and calls.",
+    |                                                                                                     ^
+803 |     ),
+804 | )
+    |
+
+line-too-long: Line too long (125 > 100)
+   --> tests\architecture\test_tripwires.py:759:101
+    |
+758 | def test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant() -> None:
+759 |     """Retain the Kraken identity oracle; three guarded Phase5 type rows and one refusal-only denylist row are additional."""
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+760 |     exempt = pinned_kraken_stream_grants()
+761 |     phase5 = tuple(grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-STREAM")
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:1378:5
+     |
+1377 | def _e2_call(node: ast.AST, name: str) -> ast.Call:
+1378 |     assert isinstance(node, ast.Call) and _e2_named(node.func, name)
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1379 |     assert not node.keywords
+1380 |     return node
+     |
+help: Break down assertion into multiple parts
+     |
+1377 | def _e2_call(node: ast.AST, name: str) -> ast.Call:
+     -     assert isinstance(node, ast.Call) and _e2_named(node.func, name)
+1378 +     assert isinstance(node, ast.Call)
+1379 +     assert _e2_named(node.func, name)
+1380 |     assert not node.keywords
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:1386:5
+     |
+1384 |     call = _e2_call(node, "isinstance")
+1385 |     assert len(call.args) == 2
+1386 |     assert _e2_named(call.args[0], value) and _e2_named(call.args[1], kind)
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Break down assertion into multiple parts
+     |
+1385 |     assert len(call.args) == 2
+     -     assert _e2_named(call.args[0], value) and _e2_named(call.args[1], kind)
+1386 +     assert _e2_named(call.args[0], value)
+1387 +     assert _e2_named(call.args[1], kind)
+1388 |
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:1392:5
+     |
+1390 |     assert isinstance(node, ast.Expr)
+1391 |     call = _e2_call(node.value, "_safe")
+1392 |     assert len(call.args) == 1 and _e2_named(call.args[0], value)
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Break down assertion into multiple parts
+     |
+1391 |     call = _e2_call(node.value, "_safe")
+     -     assert len(call.args) == 1 and _e2_named(call.args[0], value)
+1392 +     assert len(call.args) == 1
+1393 +     assert _e2_named(call.args[0], value)
+1394 |
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:1408:5
+     |
+1406 |     declaration = assignments[0]
+1407 |     call = _e2_call(declaration.value, "frozenset")
+1408 |     assert len(call.args) == 1 and isinstance(call.args[0], ast.Set)
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1409 |     entries = call.args[0].elts
+1410 |     assert all(isinstance(n, ast.Constant) and type(n.value) is str for n in entries)
+     |
+help: Break down assertion into multiple parts
+     |
+1407 |     call = _e2_call(declaration.value, "frozenset")
+     -     assert len(call.args) == 1 and isinstance(call.args[0], ast.Set)
+1408 +     assert len(call.args) == 1
+1409 +     assert isinstance(call.args[0], ast.Set)
+1410 |     entries = call.args[0].elts
+     |
+
+undefined-name: Undefined name `re`
+    --> tests\architecture\test_tripwires.py:1430:13
+     |
+1428 |         if isinstance(n, ast.Constant)
+1429 |         and isinstance(n.value, str)
+1430 |         and re.sub(r"[^a-z0-9]", "", n.value.casefold()) == "listenkey"
+     |             ^^
+1431 |     ]
+1432 |     assert len(sensitive) == 1 and any(sensitive[0] is n for n in entries), "denylist only"
+     |
+
+pytest-composite-assertion: Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:1432:5
+     |
+1430 |         and re.sub(r"[^a-z0-9]", "", n.value.casefold()) == "listenkey"
+1431 |     ]
+1432 |     assert len(sensitive) == 1 and any(sensitive[0] is n for n in entries), "denylist only"
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1433 |     protected = {"_SECRET_FIELDS", "_safe", "frozenset"}
+1434 |     stores = [
+     |
+help: Break down assertion into multiple parts
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:1452:5
+     |
+1450 |         and n.name in protected
+1451 |     ]
+1452 |     assert len(definitions) == 1 and isinstance(definitions[0], ast.FunctionDef)
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1453 |     function = definitions[0]
+1454 |     assert function in module.body and function.name == "_safe"
+     |
+help: Break down assertion into multiple parts
+     |
+1451 |     ]
+     -     assert len(definitions) == 1 and isinstance(definitions[0], ast.FunctionDef)
+1452 +     assert len(definitions) == 1
+1453 +     assert isinstance(definitions[0], ast.FunctionDef)
+1454 |     function = definitions[0]
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:1454:5
+     |
+1452 |     assert len(definitions) == 1 and isinstance(definitions[0], ast.FunctionDef)
+1453 |     function = definitions[0]
+1454 |     assert function in module.body and function.name == "_safe"
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1455 |     loads = [
+1456 |         n
+     |
+help: Break down assertion into multiple parts
+     |
+1453 |     function = definitions[0]
+     -     assert function in module.body and function.name == "_safe"
+1454 +     assert function in module.body
+1455 +     assert function.name == "_safe"
+1456 |     loads = [
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:1466:5
+     |
+1464 | def _e2_rejects_sensitive_key(node: ast.If, key: str) -> None:
+1465 |     assert not node.orelse
+1466 |     assert isinstance(node.test, ast.BoolOp) and isinstance(node.test.op, ast.Or)
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1467 |     comparisons = [
+1468 |         n
+     |
+help: Break down assertion into multiple parts
+     |
+1465 |     assert not node.orelse
+     -     assert isinstance(node.test, ast.BoolOp) and isinstance(node.test.op, ast.Or)
+1466 +     assert isinstance(node.test, ast.BoolOp)
+1467 +     assert isinstance(node.test.op, ast.Or)
+1468 |     comparisons = [
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:1476:5
+     |
+1474 |     assert len(comparisons) == 1
+1475 |     compare = comparisons[0]
+1476 |     assert len(compare.ops) == 1 and isinstance(compare.ops[0], ast.In)
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1477 |     normalized = compare.left
+1478 |     assert isinstance(normalized, ast.Call) and isinstance(normalized.func, ast.Attribute)
+     |
+help: Break down assertion into multiple parts
+     |
+1475 |     compare = comparisons[0]
+     -     assert len(compare.ops) == 1 and isinstance(compare.ops[0], ast.In)
+1476 +     assert len(compare.ops) == 1
+1477 +     assert isinstance(compare.ops[0], ast.In)
+1478 |     normalized = compare.left
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:1478:5
+     |
+1476 |     assert len(compare.ops) == 1 and isinstance(compare.ops[0], ast.In)
+1477 |     normalized = compare.left
+1478 |     assert isinstance(normalized, ast.Call) and isinstance(normalized.func, ast.Attribute)
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1479 |     assert _e2_named(normalized.func.value, "re") and normalized.func.attr == "sub"
+1480 |     assert not normalized.keywords and len(normalized.args) == 3
+     |
+help: Break down assertion into multiple parts
+     |
+1477 |     normalized = compare.left
+     -     assert isinstance(normalized, ast.Call) and isinstance(normalized.func, ast.Attribute)
+1478 +     assert isinstance(normalized, ast.Call)
+1479 +     assert isinstance(normalized.func, ast.Attribute)
+1480 |     assert _e2_named(normalized.func.value, "re") and normalized.func.attr == "sub"
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:1479:5
+     |
+1477 |     normalized = compare.left
+1478 |     assert isinstance(normalized, ast.Call) and isinstance(normalized.func, ast.Attribute)
+1479 |     assert _e2_named(normalized.func.value, "re") and normalized.func.attr == "sub"
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1480 |     assert not normalized.keywords and len(normalized.args) == 3
+1481 |     assert ast.literal_eval(normalized.args[0]) == r"[^a-z0-9]"
+     |
+help: Break down assertion into multiple parts
+     |
+1478 |     assert isinstance(normalized, ast.Call) and isinstance(normalized.func, ast.Attribute)
+     -     assert _e2_named(normalized.func.value, "re") and normalized.func.attr == "sub"
+1479 +     assert _e2_named(normalized.func.value, "re")
+1480 +     assert normalized.func.attr == "sub"
+1481 |     assert not normalized.keywords and len(normalized.args) == 3
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:1480:5
+     |
+1478 |     assert isinstance(normalized, ast.Call) and isinstance(normalized.func, ast.Attribute)
+1479 |     assert _e2_named(normalized.func.value, "re") and normalized.func.attr == "sub"
+1480 |     assert not normalized.keywords and len(normalized.args) == 3
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1481 |     assert ast.literal_eval(normalized.args[0]) == r"[^a-z0-9]"
+1482 |     assert ast.literal_eval(normalized.args[1]) == ""
+     |
+help: Break down assertion into multiple parts
+     |
+1479 |     assert _e2_named(normalized.func.value, "re") and normalized.func.attr == "sub"
+     -     assert not normalized.keywords and len(normalized.args) == 3
+1480 +     assert not normalized.keywords
+1481 +     assert len(normalized.args) == 3
+1482 |     assert ast.literal_eval(normalized.args[0]) == r"[^a-z0-9]"
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:1484:5
+     |
+1482 |     assert ast.literal_eval(normalized.args[1]) == ""
+1483 |     folded = normalized.args[2]
+1484 |     assert isinstance(folded, ast.Call) and isinstance(folded.func, ast.Attribute)
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1485 |     assert _e2_named(folded.func.value, key) and folded.func.attr == "casefold"
+1486 |     assert not folded.args and not folded.keywords
+     |
+help: Break down assertion into multiple parts
+     |
+1483 |     folded = normalized.args[2]
+     -     assert isinstance(folded, ast.Call) and isinstance(folded.func, ast.Attribute)
+1484 +     assert isinstance(folded, ast.Call)
+1485 +     assert isinstance(folded.func, ast.Attribute)
+1486 |     assert _e2_named(folded.func.value, key) and folded.func.attr == "casefold"
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:1485:5
+     |
+1483 |     folded = normalized.args[2]
+1484 |     assert isinstance(folded, ast.Call) and isinstance(folded.func, ast.Attribute)
+1485 |     assert _e2_named(folded.func.value, key) and folded.func.attr == "casefold"
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1486 |     assert not folded.args and not folded.keywords
+1487 |     assert len(node.body) == 1 and isinstance(node.body[0], ast.Raise)
+     |
+help: Break down assertion into multiple parts
+     |
+1484 |     assert isinstance(folded, ast.Call) and isinstance(folded.func, ast.Attribute)
+     -     assert _e2_named(folded.func.value, key) and folded.func.attr == "casefold"
+1485 +     assert _e2_named(folded.func.value, key)
+1486 +     assert folded.func.attr == "casefold"
+1487 |     assert not folded.args and not folded.keywords
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:1486:5
+     |
+1484 |     assert isinstance(folded, ast.Call) and isinstance(folded.func, ast.Attribute)
+1485 |     assert _e2_named(folded.func.value, key) and folded.func.attr == "casefold"
+1486 |     assert not folded.args and not folded.keywords
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1487 |     assert len(node.body) == 1 and isinstance(node.body[0], ast.Raise)
+1488 |     refusal = _e2_call(node.body[0].exc, "JournalModelError")
+     |
+help: Break down assertion into multiple parts
+     |
+1485 |     assert _e2_named(folded.func.value, key) and folded.func.attr == "casefold"
+     -     assert not folded.args and not folded.keywords
+1486 +     assert not folded.args
+1487 +     assert not folded.keywords
+1488 |     assert len(node.body) == 1 and isinstance(node.body[0], ast.Raise)
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:1487:5
+     |
+1485 |     assert _e2_named(folded.func.value, key) and folded.func.attr == "casefold"
+1486 |     assert not folded.args and not folded.keywords
+1487 |     assert len(node.body) == 1 and isinstance(node.body[0], ast.Raise)
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1488 |     refusal = _e2_call(node.body[0].exc, "JournalModelError")
+1489 |     assert len(refusal.args) == 1 and ast.literal_eval(refusal.args[0]) == "JOURNAL_SENSITIVE_FIELD"
+     |
+help: Break down assertion into multiple parts
+     |
+1486 |     assert not folded.args and not folded.keywords
+     -     assert len(node.body) == 1 and isinstance(node.body[0], ast.Raise)
+1487 +     assert len(node.body) == 1
+1488 +     assert isinstance(node.body[0], ast.Raise)
+1489 |     refusal = _e2_call(node.body[0].exc, "JournalModelError")
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:1489:5
+     |
+1487 |     assert len(node.body) == 1 and isinstance(node.body[0], ast.Raise)
+1488 |     refusal = _e2_call(node.body[0].exc, "JournalModelError")
+1489 |     assert len(refusal.args) == 1 and ast.literal_eval(refusal.args[0]) == "JOURNAL_SENSITIVE_FIELD"
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Break down assertion into multiple parts
+     |
+1488 |     refusal = _e2_call(node.body[0].exc, "JournalModelError")
+     -     assert len(refusal.args) == 1 and ast.literal_eval(refusal.args[0]) == "JOURNAL_SENSITIVE_FIELD"
+1489 +     assert len(refusal.args) == 1
+1490 +     assert ast.literal_eval(refusal.args[0]) == "JOURNAL_SENSITIVE_FIELD"
+1491 |
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:1497:5
+     |
+1495 |     """A lexical field-name grant permits only a recursive, rejection-only context."""
+1496 |     function = _e2_denylist_binding(source, label)
+1497 |     assert len(function.args.args) == 1 and not function.args.defaults
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1498 |     value = function.args.args[0].arg
+1499 |     assert len(function.body) == 1 and isinstance(function.body[0], ast.If)
+     |
+help: Break down assertion into multiple parts
+     |
+1496 |     function = _e2_denylist_binding(source, label)
+     -     assert len(function.args.args) == 1 and not function.args.defaults
+1497 +     assert len(function.args.args) == 1
+1498 +     assert not function.args.defaults
+1499 |     value = function.args.args[0].arg
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:1499:5
+     |
+1497 |     assert len(function.args.args) == 1 and not function.args.defaults
+1498 |     value = function.args.args[0].arg
+1499 |     assert len(function.body) == 1 and isinstance(function.body[0], ast.If)
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1500 |     dictionary = function.body[0]
+1501 |     _e2_instance_test(dictionary.test, value, "dict")
+     |
+help: Break down assertion into multiple parts
+     |
+1498 |     value = function.args.args[0].arg
+     -     assert len(function.body) == 1 and isinstance(function.body[0], ast.If)
+1499 +     assert len(function.body) == 1
+1500 +     assert isinstance(function.body[0], ast.If)
+1501 |     dictionary = function.body[0]
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:1502:5
+     |
+1500 |     dictionary = function.body[0]
+1501 |     _e2_instance_test(dictionary.test, value, "dict")
+1502 |     assert len(dictionary.body) == 1 and isinstance(dictionary.body[0], ast.For)
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1503 |     loop = dictionary.body[0]
+1504 |     assert not loop.orelse and isinstance(loop.target, ast.Tuple) and len(loop.target.elts) == 2
+     |
+help: Break down assertion into multiple parts
+     |
+1501 |     _e2_instance_test(dictionary.test, value, "dict")
+     -     assert len(dictionary.body) == 1 and isinstance(dictionary.body[0], ast.For)
+1502 +     assert len(dictionary.body) == 1
+1503 +     assert isinstance(dictionary.body[0], ast.For)
+1504 |     loop = dictionary.body[0]
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:1504:5
+     |
+1502 |     assert len(dictionary.body) == 1 and isinstance(dictionary.body[0], ast.For)
+1503 |     loop = dictionary.body[0]
+1504 |     assert not loop.orelse and isinstance(loop.target, ast.Tuple) and len(loop.target.elts) == 2
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1505 |     assert all(isinstance(n, ast.Name) for n in loop.target.elts)
+1506 |     key_node, item_node = loop.target.elts
+     |
+help: Break down assertion into multiple parts
+     |
+1503 |     loop = dictionary.body[0]
+     -     assert not loop.orelse and isinstance(loop.target, ast.Tuple) and len(loop.target.elts) == 2
+1504 +     assert not loop.orelse and isinstance(loop.target, ast.Tuple)
+1505 +     assert len(loop.target.elts) == 2
+1506 |     assert all(isinstance(n, ast.Name) for n in loop.target.elts)
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:1507:5
+     |
+1505 |     assert all(isinstance(n, ast.Name) for n in loop.target.elts)
+1506 |     key_node, item_node = loop.target.elts
+1507 |     assert isinstance(key_node, ast.Name) and isinstance(item_node, ast.Name)
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1508 |     assert isinstance(loop.iter, ast.Call) and isinstance(loop.iter.func, ast.Attribute)
+1509 |     assert _e2_named(loop.iter.func.value, value) and loop.iter.func.attr == "items"
+     |
+help: Break down assertion into multiple parts
+     |
+1506 |     key_node, item_node = loop.target.elts
+     -     assert isinstance(key_node, ast.Name) and isinstance(item_node, ast.Name)
+1507 +     assert isinstance(key_node, ast.Name)
+1508 +     assert isinstance(item_node, ast.Name)
+1509 |     assert isinstance(loop.iter, ast.Call) and isinstance(loop.iter.func, ast.Attribute)
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:1508:5
+     |
+1506 |     key_node, item_node = loop.target.elts
+1507 |     assert isinstance(key_node, ast.Name) and isinstance(item_node, ast.Name)
+1508 |     assert isinstance(loop.iter, ast.Call) and isinstance(loop.iter.func, ast.Attribute)
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1509 |     assert _e2_named(loop.iter.func.value, value) and loop.iter.func.attr == "items"
+1510 |     assert not loop.iter.args and not loop.iter.keywords
+     |
+help: Break down assertion into multiple parts
+     |
+1507 |     assert isinstance(key_node, ast.Name) and isinstance(item_node, ast.Name)
+     -     assert isinstance(loop.iter, ast.Call) and isinstance(loop.iter.func, ast.Attribute)
+1508 +     assert isinstance(loop.iter, ast.Call)
+1509 +     assert isinstance(loop.iter.func, ast.Attribute)
+1510 |     assert _e2_named(loop.iter.func.value, value) and loop.iter.func.attr == "items"
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:1509:5
+     |
+1507 |     assert isinstance(key_node, ast.Name) and isinstance(item_node, ast.Name)
+1508 |     assert isinstance(loop.iter, ast.Call) and isinstance(loop.iter.func, ast.Attribute)
+1509 |     assert _e2_named(loop.iter.func.value, value) and loop.iter.func.attr == "items"
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1510 |     assert not loop.iter.args and not loop.iter.keywords
+1511 |     assert len(loop.body) == 2 and isinstance(loop.body[0], ast.If)
+     |
+help: Break down assertion into multiple parts
+     |
+1508 |     assert isinstance(loop.iter, ast.Call) and isinstance(loop.iter.func, ast.Attribute)
+     -     assert _e2_named(loop.iter.func.value, value) and loop.iter.func.attr == "items"
+1509 +     assert _e2_named(loop.iter.func.value, value)
+1510 +     assert loop.iter.func.attr == "items"
+1511 |     assert not loop.iter.args and not loop.iter.keywords
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:1510:5
+     |
+1508 |     assert isinstance(loop.iter, ast.Call) and isinstance(loop.iter.func, ast.Attribute)
+1509 |     assert _e2_named(loop.iter.func.value, value) and loop.iter.func.attr == "items"
+1510 |     assert not loop.iter.args and not loop.iter.keywords
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1511 |     assert len(loop.body) == 2 and isinstance(loop.body[0], ast.If)
+1512 |     _e2_rejects_sensitive_key(loop.body[0], key_node.id)
+     |
+help: Break down assertion into multiple parts
+     |
+1509 |     assert _e2_named(loop.iter.func.value, value) and loop.iter.func.attr == "items"
+     -     assert not loop.iter.args and not loop.iter.keywords
+1510 +     assert not loop.iter.args
+1511 +     assert not loop.iter.keywords
+1512 |     assert len(loop.body) == 2 and isinstance(loop.body[0], ast.If)
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:1511:5
+     |
+1509 |     assert _e2_named(loop.iter.func.value, value) and loop.iter.func.attr == "items"
+1510 |     assert not loop.iter.args and not loop.iter.keywords
+1511 |     assert len(loop.body) == 2 and isinstance(loop.body[0], ast.If)
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1512 |     _e2_rejects_sensitive_key(loop.body[0], key_node.id)
+1513 |     _e2_recurse(loop.body[1], item_node.id)
+     |
+help: Break down assertion into multiple parts
+     |
+1510 |     assert not loop.iter.args and not loop.iter.keywords
+     -     assert len(loop.body) == 2 and isinstance(loop.body[0], ast.If)
+1511 +     assert len(loop.body) == 2
+1512 +     assert isinstance(loop.body[0], ast.If)
+1513 |     _e2_rejects_sensitive_key(loop.body[0], key_node.id)
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:1514:5
+     |
+1512 |     _e2_rejects_sensitive_key(loop.body[0], key_node.id)
+1513 |     _e2_recurse(loop.body[1], item_node.id)
+1514 |     assert len(dictionary.orelse) == 1 and isinstance(dictionary.orelse[0], ast.If)
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1515 |     sequence = dictionary.orelse[0]
+1516 |     _e2_instance_test(sequence.test, value, "list")
+     |
+help: Break down assertion into multiple parts
+     |
+1513 |     _e2_recurse(loop.body[1], item_node.id)
+     -     assert len(dictionary.orelse) == 1 and isinstance(dictionary.orelse[0], ast.If)
+1514 +     assert len(dictionary.orelse) == 1
+1515 +     assert isinstance(dictionary.orelse[0], ast.If)
+1516 |     sequence = dictionary.orelse[0]
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:1517:5
+     |
+1515 |     sequence = dictionary.orelse[0]
+1516 |     _e2_instance_test(sequence.test, value, "list")
+1517 |     assert not sequence.orelse and len(sequence.body) == 1 and isinstance(sequence.body[0], ast.For)
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1518 |     items = sequence.body[0]
+1519 |     assert not items.orelse and _e2_named(items.iter, value) and isinstance(items.target, ast.Name)
+     |
+help: Break down assertion into multiple parts
+     |
+1516 |     _e2_instance_test(sequence.test, value, "list")
+     -     assert not sequence.orelse and len(sequence.body) == 1 and isinstance(sequence.body[0], ast.For)
+1517 +     assert not sequence.orelse and len(sequence.body) == 1
+1518 +     assert isinstance(sequence.body[0], ast.For)
+1519 |     items = sequence.body[0]
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:1519:5
+     |
+1517 |     assert not sequence.orelse and len(sequence.body) == 1 and isinstance(sequence.body[0], ast.For)
+1518 |     items = sequence.body[0]
+1519 |     assert not items.orelse and _e2_named(items.iter, value) and isinstance(items.target, ast.Name)
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1520 |     assert len(items.body) == 1
+1521 |     _e2_recurse(items.body[0], items.target.id)
+     |
+help: Break down assertion into multiple parts
+     |
+1518 |     items = sequence.body[0]
+     -     assert not items.orelse and _e2_named(items.iter, value) and isinstance(items.target, ast.Name)
+1519 +     assert not items.orelse and _e2_named(items.iter, value)
+1520 +     assert isinstance(items.target, ast.Name)
+1521 |     assert len(items.body) == 1
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:1530:5
+     |
+1528 |     assert tuple((g.rule, g.detail) for g in rows) == (("SCOPE-STREAM", "literal 'listenkey'"),)
+1529 |     findings = scan_scope_law(ast.parse(source), "src/trader_domain/exec_journal.py")
+1530 |     assert len(findings) == 1 and rows[0].matches(findings[0])
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Break down assertion into multiple parts
+     |
+1529 |     findings = scan_scope_law(ast.parse(source), "src/trader_domain/exec_journal.py")
+     -     assert len(findings) == 1 and rows[0].matches(findings[0])
+1530 +     assert len(findings) == 1
+1531 +     assert rows[0].matches(findings[0])
+1532 |
+     |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+    --> tests\architecture\test_venue_static.py:1513:5
+     |
+1511 |         source = source.replace("def _algo_binance_queries", "def copied_queries")
+1512 |     findings = scan_branches(ast.parse(source), label)
+1513 |     assert len(findings) == 1 and findings[0].rule == "VEN-1"
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Break down assertion into multiple parts
+     |
+1512 |     findings = scan_branches(ast.parse(source), label)
+     -     assert len(findings) == 1 and findings[0].rule == "VEN-1"
+1513 +     assert len(findings) == 1
+1514 +     assert findings[0].rule == "VEN-1"
+     |
+
+Found 34 errors.
+[*] 30 fixable with the `--fix` option.

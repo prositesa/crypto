@@ -2,3 +2,17 @@ gate L6-CLOSURE: image trader-linux-test:c4c2f8cdce5c, logs .cache/linux-gate/L6
 started tools
 started pytest-A
 started pytest-B
+  - new pytest failed in leg A: tests/architecture/test_import_contracts_sb.py::test_each_door_breaks_exactly_the_safe_box_contracts_that_close_it[the risk engine seals]
+  - new pytest failed in leg B: tests/architecture/test_import_contracts_sb.py::test_each_door_breaks_exactly_the_safe_box_contracts_that_close_it[the risk engine seals]
+  - new pytest failed in leg A: tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8
+  - new pytest failed in leg B: tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8
+  - new pytest failed in leg A: tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[intel.]
+  - new pytest failed in leg B: tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[intel.]
+  - new pytest failed in leg A: tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[trigger.]
+  - new pytest failed in leg B: tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[trigger.]
+  - new pytest failed in leg A: tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_above_the_virtual_leverage_bound_is_refused_with_its_code[SIMULATION]
+  - new pytest failed in leg A: tests/unit/vault/test_commands.py::test_generate_says_how_to_copy_the_key_and_not_to_save_it_with_a_redirect
+  - new pytest failed in leg B: tests/unit/vault/test_commands.py::test_generate_says_how_to_copy_the_key_and_not_to_save_it_with_a_redirect
+  - new pytest failed in leg A: tests/unit/vault/test_commands.py::test_public_says_on_stderr_how_to_copy_the_key_and_not_to_save_it_with_a_redirect
+  - new pytest failed in leg B: tests/unit/vault/test_commands.py::test_public_says_on_stderr_how_to_copy_the_key_and_not_to_save_it_with_a_redirect
+RED L6-CLOSURE: 13 finding(s) against the ledger; pytest-A {'failed': 8, 'passed': 34968, 'skipped': 115}; pytest-B {'failed': 7, 'passed': 34969, 'skipped': 115}; .cache/linux-gate/L6-CLOSURE/run-0001

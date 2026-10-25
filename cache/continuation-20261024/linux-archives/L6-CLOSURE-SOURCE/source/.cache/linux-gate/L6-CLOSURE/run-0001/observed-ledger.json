@@ -1,0 +1,160 @@
+{
+ "format": 1,
+ "label": "L6-CLOSURE",
+ "run": "run-0001",
+ "head": "unknown",
+ "pytest": [
+  {
+   "id": "tests/architecture/test_import_contracts_sb.py::test_each_door_breaks_exactly_the_safe_box_contracts_that_close_it[the risk engine seals]",
+   "kind": "failed",
+   "leg": "A",
+   "owner": "UNOWNED",
+   "reason": "",
+   "fingerprint": "5cd77097f50cc3218e32ecb41a95d63e1b764874c5b5758144df7d77334ecd3a"
+  },
+  {
+   "id": "tests/architecture/test_import_contracts_sb.py::test_each_door_breaks_exactly_the_safe_box_contracts_that_close_it[the risk engine seals]",
+   "kind": "failed",
+   "leg": "B",
+   "owner": "UNOWNED",
+   "reason": "",
+   "fingerprint": "5cd77097f50cc3218e32ecb41a95d63e1b764874c5b5758144df7d77334ecd3a"
+  },
+  {
+   "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+   "kind": "failed",
+   "leg": "A",
+   "owner": "L7",
+   "reason": "IMP-3: src/trader/admin/vault/windows.py imports pywintypes, win32cred and win32crypt, which no Linux lock provides (L7 removes windows.py)",
+   "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47"
+  },
+  {
+   "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+   "kind": "failed",
+   "leg": "B",
+   "owner": "L7",
+   "reason": "IMP-3: src/trader/admin/vault/windows.py imports pywintypes, win32cred and win32crypt, which no Linux lock provides (L7 removes windows.py)",
+   "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47"
+  },
+  {
+   "id": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+   "kind": "failed",
+   "leg": "A",
+   "owner": "UNOWNED",
+   "reason": "",
+   "fingerprint": "18b7f58f6c33c8a416f6f16b42a38cf297fa1aa25c78885e607d0585d7dcd145"
+  },
+  {
+   "id": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+   "kind": "failed",
+   "leg": "B",
+   "owner": "UNOWNED",
+   "reason": "",
+   "fingerprint": "18b7f58f6c33c8a416f6f16b42a38cf297fa1aa25c78885e607d0585d7dcd145"
+  },
+  {
+   "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[intel.]",
+   "kind": "failed",
+   "leg": "A",
+   "owner": "UNOWNED",
+   "reason": "",
+   "fingerprint": "dded252b606929054d04476c4ee9328a6e18cbae983bfd93426e2a25310bd7e7"
+  },
+  {
+   "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[intel.]",
+   "kind": "failed",
+   "leg": "B",
+   "owner": "UNOWNED",
+   "reason": "",
+   "fingerprint": "dded252b606929054d04476c4ee9328a6e18cbae983bfd93426e2a25310bd7e7"
+  },
+  {
+   "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[trigger.]",
+   "kind": "failed",
+   "leg": "A",
+   "owner": "UNOWNED",
+   "reason": "",
+   "fingerprint": "c1a5e22c2f904c1f5ccd948a02b529a95ed5dee9997c677f12015296e1662e52"
+  },
+  {
+   "id": "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[trigger.]",
+   "kind": "failed",
+   "leg": "B",
+   "owner": "UNOWNED",
+   "reason": "",
+   "fingerprint": "c1a5e22c2f904c1f5ccd948a02b529a95ed5dee9997c677f12015296e1662e52"
+  },
+  {
+   "id": "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_above_the_virtual_leverage_bound_is_refused_with_its_code[SIMULATION]",
+   "kind": "failed",
+   "leg": "A",
+   "owner": "UNOWNED",
+   "reason": "",
+   "fingerprint": "e42682642d4c12cdcb2722804fc1bd1c2fbbad9b078448f54f140efe1e9516b5"
+  },
+  {
+   "id": "tests/unit/vault/test_commands.py::test_generate_says_how_to_copy_the_key_and_not_to_save_it_with_a_redirect",
+   "kind": "failed",
+   "leg": "A",
+   "owner": "UNOWNED",
+   "reason": "",
+   "fingerprint": "084dab9c736cbb640fc813671c1b35dcdf0eb1e2579af40c2963da72ef016a22"
+  },
+  {
+   "id": "tests/unit/vault/test_commands.py::test_generate_says_how_to_copy_the_key_and_not_to_save_it_with_a_redirect",
+   "kind": "failed",
+   "leg": "B",
+   "owner": "UNOWNED",
+   "reason": "",
+   "fingerprint": "abe62267d8f364ec09683d4dcf5582b2b959972262ccad588aae6f79d5a3f909"
+  },
+  {
+   "id": "tests/unit/vault/test_commands.py::test_public_says_on_stderr_how_to_copy_the_key_and_not_to_save_it_with_a_redirect",
+   "kind": "failed",
+   "leg": "A",
+   "owner": "UNOWNED",
+   "reason": "",
+   "fingerprint": "089b9d08e74ea83a88075287bf9a67064cb75f9b2fbfb8851c189266cc2ba8e6"
+  },
+  {
+   "id": "tests/unit/vault/test_commands.py::test_public_says_on_stderr_how_to_copy_the_key_and_not_to_save_it_with_a_redirect",
+   "kind": "failed",
+   "leg": "B",
+   "owner": "UNOWNED",
+   "reason": "",
+   "fingerprint": "089b9d08e74ea83a88075287bf9a67064cb75f9b2fbfb8851c189266cc2ba8e6"
+  }
+ ],
+ "mypy": [
+  {
+   "file": "tests/unit/vault/test_windows_real.py",
+   "code": "unreachable",
+   "message": "Statement is unreachable",
+   "count": 1,
+   "owner": "L7",
+   "reason": "the Windows Credential Manager vault and its tests (L7 removes them)"
+  },
+  {
+   "file": "tests/unit/vault/test_windows_real.py",
+   "code": "unused-ignore",
+   "message": "Unused \"type: ignore\" comment",
+   "count": 3,
+   "owner": "L7",
+   "reason": "the Windows Credential Manager vault and its tests (L7 removes them)"
+  }
+ ],
+ "skips": [
+  {
+   "reason": "needs the Windows APIs",
+   "ceiling": 113,
+   "owner": "L7",
+   "why": "Windows-only vault and wiring tests (test_keypairs_rsa windows_only, the windows_credman and Credential Manager tests, ctl test_real_wiring; L6 rewrites test_real_wiring, L7 deletes the Windows vault tests)"
+  },
+  {
+   "reason": "the Windows Credential Manager exists on Windows only",
+   "ceiling": 2,
+   "owner": "L7",
+   "why": "the real Credential Manager tests (L7 deletes them with windows.py)"
+  }
+ ]
+}

@@ -1,0 +1,83 @@
+{
+ "label": "L6-CLOSURE",
+ "run": "run-0001",
+ "head": "unknown",
+ "image": {
+  "tag": "trader-linux-test:c4c2f8cdce5c",
+  "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+ },
+ "locks": {
+  "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+  "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+ },
+ "ledger_sha256": "d9757613bed854df9452de3f7964e9df21460f841b81557c71fd69f466f01c5a",
+ "baseline_sha256": "41f3dfa99dda77dc2ccaedaa4a867903b062c316bddc6c01f3314d6caf733cdb",
+ "containers": {
+  "tools": {
+   "started_utc": "2026-10-25T07:06:15.355228+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 235768,
+   "durations": {
+    "snapshot": 6.0,
+    "install": 2.9,
+    "ruff-check": 0.3,
+    "ruff-format": 0.1,
+    "mypy": 3.3,
+    "lint-imports": 0.9,
+    "lock-verify": 0.3
+   }
+  },
+  "pytest-A": {
+   "started_utc": "2026-10-25T07:06:15.807833+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 1008144,
+   "durations": {
+    "snapshot": 13.9,
+    "install": 2.3,
+    "pytest-A": 4076.6
+   }
+  },
+  "pytest-B": {
+   "started_utc": "2026-10-25T07:06:15.355119+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 1009932,
+   "durations": {
+    "snapshot": 6.0,
+    "install": 2.9,
+    "pytest-B": 4096.6
+   }
+  }
+ },
+ "counts": {
+  "pytest-A": {
+   "failed": 8,
+   "passed": 34968,
+   "skipped": 115
+  },
+  "pytest-B": {
+   "failed": 7,
+   "passed": 34969,
+   "skipped": 115
+  }
+ },
+ "verdict": "RED",
+ "findings": [
+  "new pytest failed in leg A: tests/architecture/test_import_contracts_sb.py::test_each_door_breaks_exactly_the_safe_box_contracts_that_close_it[the risk engine seals]",
+  "new pytest failed in leg B: tests/architecture/test_import_contracts_sb.py::test_each_door_breaks_exactly_the_safe_box_contracts_that_close_it[the risk engine seals]",
+  "new pytest failed in leg A: tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+  "new pytest failed in leg B: tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+  "new pytest failed in leg A: tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[intel.]",
+  "new pytest failed in leg B: tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[intel.]",
+  "new pytest failed in leg A: tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[trigger.]",
+  "new pytest failed in leg B: tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[trigger.]",
+  "new pytest failed in leg A: tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_above_the_virtual_leverage_bound_is_refused_with_its_code[SIMULATION]",
+  "new pytest failed in leg A: tests/unit/vault/test_commands.py::test_generate_says_how_to_copy_the_key_and_not_to_save_it_with_a_redirect",
+  "new pytest failed in leg B: tests/unit/vault/test_commands.py::test_generate_says_how_to_copy_the_key_and_not_to_save_it_with_a_redirect",
+  "new pytest failed in leg A: tests/unit/vault/test_commands.py::test_public_says_on_stderr_how_to_copy_the_key_and_not_to_save_it_with_a_redirect",
+  "new pytest failed in leg B: tests/unit/vault/test_commands.py::test_public_says_on_stderr_how_to_copy_the_key_and_not_to_save_it_with_a_redirect"
+ ],
+ "notes": []
+}

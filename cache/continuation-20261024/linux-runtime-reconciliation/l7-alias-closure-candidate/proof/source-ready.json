@@ -1,0 +1,51 @@
+{
+  "schema": "cache-source-ready-v1",
+  "date": "2026-10-25",
+  "owner": "/root/mv14c_review under ROOT L7 existing claim",
+  "status": "SOURCE_FROZEN_SCOPED_STATIC_GREEN_NATIVE_PENDING",
+  "candidate_root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l7-alias-closure-candidate\\source",
+  "before_root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l7-alias-closure-candidate\\before",
+  "files": [
+    {
+      "path": "tests/unit/scaffold/test_no_windows.py",
+      "action": "MODIFY",
+      "before_sha256": "777a9805ef98dfe20f63b7fa77a46d6a86111c281f90bf2fb28769d2503676d2",
+      "sha256": "bc6da7c7908d822ae34406e62c1003ab6141a372a033012834523dc7230c1060",
+      "bytes": 18443,
+      "cache_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l7-alias-closure-candidate\\source\\tests\\unit\\scaffold\\test_no_windows.py",
+      "preimage_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l7-alias-closure-candidate\\before\\tests\\unit\\scaffold\\test_no_windows.py"
+    }
+  ],
+  "source_cause": "_bindings retained arbitrary Attribute/Call suffix strings. Alias cycles generate exponentially many distinct paths within each nominally bounded pass; len(assignments)+1 was not a memory/termination bound.",
+  "repair": "Finite semantic origin projection at every import/name/attribute/call and union-only fixed point without arbitrary iteration limit. Preserve all exact observed sink prefixes and pytest marker descendants.",
+  "checks": {
+    "ruff_stdin_logical_path": 0,
+    "format_check": 0,
+    "actual_Linux_worktree_shadow_mypy_one": 0,
+    "actual_context_pin_count": 347,
+    "actual_context_pins_unchanged": true,
+    "whole_old_module_AST_inverse": true,
+    "all_old_tests_exact": true,
+    "native": 0,
+    "new_regressions_static": 12,
+    "whole_module_static_expected": 60
+  },
+  "proofs": {
+    "AST-and-finite-domain.json": "66387e33c7733938bd48fa2b1849a8443db1e49545c4e39200f2b2aa62f344b8",
+    "implementation.patch": "2773d4ffd4bbaaf66a2f8183c702a1fcbd11f52d0888c0f3a96118db45b9e355",
+    "native-selection-proposed.json": "364f9f3237e09f5f1302ada3e7adbc4909d7ea22cd4cd4c398ab29cbc307b904",
+    "ruff-result.json": "d783d5801ee73502da4e4a86275c18d97c08efca33ec91b674377d5cc5aaa1ac",
+    "mypy-request.json": "443a88c89578f9472450cd0bc400bf2b9571c27c3316f37b201c48137617589c",
+    "mypy-result.json": "6f0799b36a3741f15a619fc22b3504afcf04bf2564bc60313b1c611cee5994bb",
+    "mypy.log": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff"
+  },
+  "no_changes": [
+    "tracked source",
+    "docs",
+    "Git",
+    "native resources/timeouts/profiles",
+    "Windows dependency/marker/API detection predicates",
+    "financial or product ABI"
+  ],
+  "next": "ROOT reads/cache-applies this one exact file, checkpoints immutable source, then runs only guard module first. Keep source9a exit-9 evidence and all remaining unjudged ported controls explicit. Final integrated review debt is carried, not a new blocking micro-peer."
+}

@@ -1,0 +1,82 @@
+{
+  "old_module_inverse_AST_exact": true,
+  "only_existing_functions_changed": [
+    "_bindings",
+    "_origins"
+  ],
+  "added_names": [
+    "_MARKER_DESCENDANT",
+    "_OBSERVED_ORIGINS",
+    "_ORIGIN_PREFIXES",
+    "_OTHER_ORIGIN",
+    "_project_origin",
+    "test_cyclic_alias_join_never_erases_a_reachable_windows_sink",
+    "test_cyclic_alias_paths_reach_a_finite_non_windows_fixed_point",
+    "test_finite_alias_projection_has_no_arbitrary_chain_length_cutoff"
+  ],
+  "all_old_test_AST_decorators_assertions_messages_exact": true,
+  "old_named_test_functions": 11,
+  "old_static_cases": 48,
+  "new_named_test_functions": 3,
+  "new_static_cases": 12,
+  "total_static_expected": 60,
+  "test_execution": 0,
+  "lattice": {
+    "observed_exact_atoms": [
+      "__import__",
+      "ctypes.WinDLL",
+      "ctypes.windll",
+      "ctypes.wintypes",
+      "getattr",
+      "importlib.import_module",
+      "os.O_BINARY",
+      "os.name",
+      "os.name.endswith",
+      "os.name.startswith",
+      "platform.system()",
+      "platform.system().endswith",
+      "platform.system().startswith",
+      "pytest.mark",
+      "st_file_attributes",
+      "sys.platform",
+      "sys.platform.endswith",
+      "sys.platform.startswith"
+    ],
+    "receiver_prefixes": [
+      "__import__",
+      "ctypes",
+      "ctypes.WinDLL",
+      "ctypes.windll",
+      "ctypes.wintypes",
+      "getattr",
+      "importlib",
+      "importlib.import_module",
+      "os",
+      "os.O_BINARY",
+      "os.name",
+      "os.name.endswith",
+      "os.name.startswith",
+      "platform",
+      "platform.system",
+      "platform.system()",
+      "platform.system().endswith",
+      "platform.system().startswith",
+      "pytest",
+      "pytest.mark",
+      "st_file_attributes",
+      "sys",
+      "sys.platform",
+      "sys.platform.endswith",
+      "sys.platform.startswith"
+    ],
+    "absorbing_classes": [
+      "pytest.mark.*",
+      "<unrelated-origin>"
+    ],
+    "per_binding_distinct_origin_bound": 27,
+    "finite_by_construction": true,
+    "join": "set union only; no removal",
+    "iteration": "until no binding grows; no iteration or alias-chain cap",
+    "sound_projection_reason": "A path outside the prefix closure of every exact sink cannot become an observed exact path by appending Attribute/Call syntax. Any pytest.mark descendant stays a distinct absorbing marker class. Unrelated origins remain a separate atom rather than being erased, preserving mixed-origin getattr checks."
+  }
+}

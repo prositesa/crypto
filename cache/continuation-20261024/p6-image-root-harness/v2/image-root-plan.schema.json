@@ -1,0 +1,70 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "command_shape": {
+      "const": [
+        "PINNED_PYTHON",
+        "-I",
+        "-c",
+        "import runpy,sys; sys.path[:0]=['/src','/src/src']; sys.argv=['test_brain_spawn_helper','--root-native']; runpy.run_module('tests.unit.deploy.test_brain_spawn_helper',run_name='__main__')"
+      ]
+    },
+    "expected_control_ids": {
+      "items": {
+        "pattern": "^[A-Za-z0-9_-]{1,200}$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array",
+      "uniqueItems": true
+    },
+    "gate_sha256": {
+      "const": "a01f90bc9b835033b50db3c74d33c92b1b4328fad7a0983bac1c122fe34ecc24"
+    },
+    "head": {
+      "pattern": "^[0-9a-f]{40}$",
+      "type": "string"
+    },
+    "native_selection_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "schema": {
+      "const": "image-root-plan-v1"
+    },
+    "source_files": {
+      "additionalProperties": false,
+      "properties": {
+        "deploy/router/brain_spawn_helper.py": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "tests/unit/deploy/test_brain_spawn_helper.py": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "deploy/router/brain_spawn_helper.py",
+        "tests/unit/deploy/test_brain_spawn_helper.py"
+      ],
+      "type": "object"
+    },
+    "source_ready_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "head",
+    "gate_sha256",
+    "source_files",
+    "expected_control_ids",
+    "command_shape",
+    "source_ready_sha256",
+    "native_selection_sha256"
+  ],
+  "title": "ROOT-frozen supplemental IMAGE source/witness binding",
+  "type": "object"
+}

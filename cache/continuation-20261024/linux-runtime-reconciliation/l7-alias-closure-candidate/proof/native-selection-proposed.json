@@ -1,0 +1,24 @@
+{
+  "native_execution_released_to_author": false,
+  "source_only": true,
+  "official_selector": "tests/unit/scaffold/test_no_windows.py",
+  "static_expected_cases": 60,
+  "old_original_cases": 48,
+  "new_regressions": 12,
+  "reason": "Original L7 ported run terminated exit-9 without pytest report; prior23 dots receive no PASS credit. Run this guard module once on checkpointed immutable source, then ROOT resumes the other unjudged ported controls. No accepted92 strict or17 typing replay.",
+  "new_named_selectors": [
+    "tests/unit/scaffold/test_no_windows.py::test_cyclic_alias_paths_reach_a_finite_non_windows_fixed_point",
+    "tests/unit/scaffold/test_no_windows.py::test_cyclic_alias_join_never_erases_a_reachable_windows_sink",
+    "tests/unit/scaffold/test_no_windows.py::test_finite_alias_projection_has_no_arbitrary_chain_length_cutoff"
+  ],
+  "limits_profiles_gate_scripts_unchanged": true,
+  "preserve_original_native": {
+    "label": "L7-PORTED-CONTROLS",
+    "source_prefix": "9a",
+    "raw_sha256": "6f514175e9272b9e4974110839b80a8511c96f5c672040063965bf1c1e216c53",
+    "reported_exit": -9,
+    "pytest_report": false,
+    "prior_dots_not_counted": 23,
+    "cause_qualification": "Source confirms exponential origin-path expansion under cycles. Exact kernel OOM cause is not independently established by this source-only review; preserve original raw termination."
+  }
+}

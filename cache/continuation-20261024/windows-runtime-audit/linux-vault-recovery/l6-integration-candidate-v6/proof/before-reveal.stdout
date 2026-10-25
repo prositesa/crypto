@@ -1,0 +1,7 @@
+tests\unit\vault\test_private_half.py:217: note: Revealed type is "def (subkeys: trader.admin.vault.fileformat.Subkeys, namespace: str, record: trader.admin.vault.fileformat._EntryRecord) -> trader.admin.vault.secret.Secret"
+tests\unit\vault\test_private_half.py:219: note: Revealed type is "Any"
+tests\unit\vault\test_private_half.py:223: error: Returning Any from function declared to return "Secret"  [no-any-return]
+tests\unit\vault\test_private_half.py:241: note: Revealed type is "def (subkeys: trader.admin.vault.fileformat.Subkeys, namespace: str, record: trader.admin.vault.fileformat._EntryRecord) -> trader.admin.vault.secret.Secret"
+tests\unit\vault\test_private_half.py:243: note: Revealed type is "Any"
+tests\unit\vault\test_private_half.py:247: error: Returning Any from function declared to return "Secret"  [no-any-return]
+Found 2 errors in 1 file (checked 1 source file)

@@ -1,0 +1,29 @@
+--- v5/tests/unit/vault/test_private_half.py
++++ v6/tests/unit/vault/test_private_half.py
+@@ -214,7 +214,7 @@
+     case, keys = file_pair
+     decrypted: list[str] = []
+     original = open_entry_record
+-    assert vars(owner)["open_entry_record"] is original
++    assert _same_entry_opener(vars(owner)["open_entry_record"], original)
+ 
+     def observed(subkeys: crypto.Subkeys, namespace: str, record: crypto.EntryRecord) -> Secret:
+         decrypted.append(record.name)
+@@ -236,7 +236,7 @@
+     _, keys = file_pair
+     decrypted: list[str] = []
+     original = open_entry_record
+-    assert vars(owner)["open_entry_record"] is original
++    assert _same_entry_opener(vars(owner)["open_entry_record"], original)
+ 
+     def observed(subkeys: crypto.Subkeys, namespace: str, record: crypto.EntryRecord) -> Secret:
+         decrypted.append(record.name)
+@@ -249,3 +249,8 @@
+         assert len(keys.signer(LABEL).sign(b"synthetic-positive-control")) == 64
+     assert decrypted.count(private_entry(LABEL)) == 1
+     assert record_entry(LABEL) in decrypted
++
++
++def _same_entry_opener(consumer: object, original: object) -> bool:
++    """Keep exact identity comparison without narrowing a held callable to Any."""
++    return consumer is original

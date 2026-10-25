@@ -1,0 +1,29 @@
+[
+  {
+    "name": "ruff-check",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "tests/architecture/rules/exec_static.py",
+      "tests/architecture/test_exec_static.py"
+    ],
+    "exit": 1,
+    "output": "unsorted-imports: [*] Import block is un-sorted or un-formatted\n  --> tests\\architecture\\test_exec_static.py:3:1\n   |\n 1 |   \"\"\"Independent breaking fixtures for the first P5 E0 static guardrail component.\"\"\"\n 2 |\n 3 | / from inspect import getsourcefile\n 4 | | from pathlib import Path\n 5 | |\n 6 | | import pytest\n 7 | |\n 8 | | from tests.architecture.rules.exec_static import (\n 9 | |     AUTHORITY,\n10 | |     DISPATCH,\n11 | |     EXECUTION_ROOTS,\n12 | |     LEGACY_SIGNING_AST,\n13 | |     LICENSE,\n14 | |     VENUE_WRITES,\n15 | |     is_execution_source,\n16 | |     scan_exec_boundaries,\n17 | |     scan_exec_controls,\n18 | |     scan_signing_boundary,\n19 | |     signing_findings,\n20 | | )\n21 | | from tests.architecture.rules.sources import (\n22 | |     SRC_ROOT,\n23 | |     label_of,\n24 | |     parse_source,\n25 | |     python_files,\n26 | |     scan_text,\n27 | | )\n28 | |\n29 | | from trader.config.phase_gate import live_lock_open as native_live_lock_open\n   | |____________________________________________________________________________^\n30 |\n31 |   ENGINE = \"src/trader/execution/engine.py\"\n   |\nhelp: Organize imports\n   |\n27 | )\n   -\n28 | from trader.config.phase_gate import live_lock_open as native_live_lock_open\n   |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n",
+    "sha256": "5b6af111963aad1df301bb97df65c5aaabcb20ccb64a29089c9fb35efaf9f109"
+  },
+  {
+    "name": "ruff-format",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "--check",
+      "--no-cache",
+      "tests/architecture/rules/exec_static.py",
+      "tests/architecture/test_exec_static.py"
+    ],
+    "exit": 0,
+    "output": "2 files already formatted\n",
+    "sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938"
+  }
+]

@@ -1,0 +1,11 @@
+--- before/tests/architecture/rules/exec_static.py
++++ after/tests/architecture/rules/exec_static.py
+@@ -344,7 +344,7 @@
+     gate = call.args[0]
+     return (
+         isinstance(gate, ast.Call)
+-        and _qualified(gate.func, resolver, aliases) == "trader_domain.phase_gate.live_lock_open"
++        and _qualified(gate.func, resolver, aliases) == "trader.config.phase_gate.live_lock_open"
+         and len(gate.args) == 2
+         and not gate.keywords
+         and any(

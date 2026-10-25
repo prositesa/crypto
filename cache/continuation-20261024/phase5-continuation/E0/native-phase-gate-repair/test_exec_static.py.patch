@@ -1,0 +1,103 @@
+--- before/tests/architecture/test_exec_static.py
++++ after/tests/architecture/test_exec_static.py
+@@ -1,4 +1,7 @@
+ """Independent breaking fixtures for the first P5 E0 static guardrail component."""
++
++from inspect import getsourcefile
++from pathlib import Path
+ 
+ import pytest
+ 
+@@ -23,6 +26,8 @@
+     scan_text,
+ )
+ 
++from trader.config.phase_gate import live_lock_open as native_live_lock_open
++
+ ENGINE = "src/trader/execution/engine.py"
+ 
+ 
+@@ -141,9 +146,10 @@
+     owned_source = source
+     if constructor == "LiveLockOpen":
+         owned_source = (
+-            "from example import LiveLockOpen\nfrom trader_domain import phase_gate\n"
++            "from example import LiveLockOpen\nfrom trader.config import phase_gate\n"
+             "from trader.config import keys\n"
+-            "LiveLockOpen(phase_gate.live_lock_open(passed, keys.PHASE_LIVE_REQUIRES))"
++            "LiveLockOpen(phase_gate.live_lock_open("
++            "passed, settings.get(keys.PHASE_LIVE_REQUIRES)))"
+         )
+     assert scan_text(scan_exec_boundaries, owned_source, owner) == []
+     assert scan_text(scan_exec_boundaries, source, "src/trader/sys/service_extra/trade_wiring.py")
+@@ -158,9 +164,9 @@
+     [
+         "LiveLockOpen(True)",
+         "from example import live_lock_open\nLiveLockOpen(live_lock_open(passed, requires))",
+-        "from trader_domain import phase_gate\nLiveLockOpen(phase_gate.live_lock_open(passed, ()))",
++        "from trader.config import phase_gate\nLiveLockOpen(phase_gate.live_lock_open(passed, ()))",
+         (
+-            "from trader_domain import phase_gate\n"
++            "from trader.config import phase_gate\n"
+             "phase_gate.live_lock_open(passed, requires)\nLiveLockOpen()"
+         ),
+     ],
+@@ -168,6 +174,58 @@
+ def test_live_lock_requires_the_native_gate_and_the_configured_phase_requirements(
+     source: str,
+ ) -> None:
++    assert scan_text(scan_exec_boundaries, source, LICENSE)
++
++
++def test_native_live_lock_origin_is_the_independently_named_config_module() -> None:
++    """Bind the real function independently of the static rule's accepted-name literal."""
++    assert native_live_lock_open.__module__ == "trader.config.phase_gate"
++    assert native_live_lock_open.__qualname__ == "live_lock_open"
++    source_file = getsourcefile(native_live_lock_open)
++    assert source_file is not None
++    assert Path(source_file).resolve() == (SRC_ROOT / "trader/config/phase_gate.py").resolve()
++
++
++@pytest.mark.parametrize(
++    ("module_import", "gate_name"),
++    [
++        ("from trader.config import phase_gate", "phase_gate.live_lock_open"),
++        ("from trader.config import phase_gate as pg", "pg.live_lock_open"),
++        ("import trader.config.phase_gate as pg", "pg.live_lock_open"),
++        ("import trader.config.phase_gate", "trader.config.phase_gate.live_lock_open"),
++        ("from trader.config.phase_gate import live_lock_open", "live_lock_open"),
++        ("from trader.config.phase_gate import live_lock_open as gate", "gate"),
++    ],
++)
++def test_live_lock_accepts_the_real_native_module_and_aliases(
++    module_import: str, gate_name: str
++) -> None:
++    # Settings.get(Key[int]) supplies live_requires: int, rather than the key descriptor.
++    source = (
++        f"{module_import}\nfrom trader.config import keys\n"
++        f"LiveLockOpen({gate_name}(passed, settings.get(keys.PHASE_LIVE_REQUIRES)))"
++    )
++    assert scan_text(scan_exec_boundaries, source, LICENSE) == []
++
++
++@pytest.mark.parametrize(
++    ("module_import", "gate_name"),
++    [
++        ("from trader_domain import phase_gate", "phase_gate.live_lock_open"),
++        ("from trader_domain.phase_gate import live_lock_open as gate", "gate"),
++        ("from example import phase_gate", "phase_gate.live_lock_open"),
++        ("from trader.config_extra import phase_gate", "phase_gate.live_lock_open"),
++        ("from trader.config import phase_gate_extra as pg", "pg.live_lock_open"),
++        ("from trader.config.phase_gate import live_lock_open_extra as gate", "gate"),
++    ],
++)
++def test_live_lock_refuses_the_old_namespace_and_native_name_lookalikes(
++    module_import: str, gate_name: str
++) -> None:
++    source = (
++        f"{module_import}\nfrom trader.config import keys\n"
++        f"LiveLockOpen({gate_name}(passed, settings.get(keys.PHASE_LIVE_REQUIRES)))"
++    )
+     assert scan_text(scan_exec_boundaries, source, LICENSE)
+ 
+ 

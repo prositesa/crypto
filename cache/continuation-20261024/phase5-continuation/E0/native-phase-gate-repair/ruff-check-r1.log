@@ -1,0 +1,45 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\architecture\test_exec_static.py:3:1
+   |
+ 1 |   """Independent breaking fixtures for the first P5 E0 static guardrail component."""
+ 2 |
+ 3 | / from inspect import getsourcefile
+ 4 | | from pathlib import Path
+ 5 | |
+ 6 | | import pytest
+ 7 | |
+ 8 | | from tests.architecture.rules.exec_static import (
+ 9 | |     AUTHORITY,
+10 | |     DISPATCH,
+11 | |     EXECUTION_ROOTS,
+12 | |     LEGACY_SIGNING_AST,
+13 | |     LICENSE,
+14 | |     VENUE_WRITES,
+15 | |     is_execution_source,
+16 | |     scan_exec_boundaries,
+17 | |     scan_exec_controls,
+18 | |     scan_signing_boundary,
+19 | |     signing_findings,
+20 | | )
+21 | | from tests.architecture.rules.sources import (
+22 | |     SRC_ROOT,
+23 | |     label_of,
+24 | |     parse_source,
+25 | |     python_files,
+26 | |     scan_text,
+27 | | )
+28 | |
+29 | | from trader.config.phase_gate import live_lock_open as native_live_lock_open
+   | |____________________________________________________________________________^
+30 |
+31 |   ENGINE = "src/trader/execution/engine.py"
+   |
+help: Organize imports
+   |
+27 | )
+   -
+28 | from trader.config.phase_gate import live_lock_open as native_live_lock_open
+   |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

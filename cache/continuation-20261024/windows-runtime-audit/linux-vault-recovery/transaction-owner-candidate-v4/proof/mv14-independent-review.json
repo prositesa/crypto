@@ -1,0 +1,134 @@
+{
+  "status": "CLOSED_SOURCE_DELTA_REVIEW_NO_RUNTIME_CREDIT",
+  "reviewer": "/root/mv14c_review",
+  "author_receipt": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\transaction-owner-candidate-v4\\proof\\source-ready-final.json",
+    "sha256": "22b38fbe0c988460a7d1ed1ecc38b354a5796d9087d4399cdf45648e77c87bb2",
+    "bytes": 2044
+  },
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\transaction-owner-candidate-v4\\proof\\v3-to-v4.patch",
+    "sha256": "4e72b3ffba3a340f3966816478d1ab8df3407cc8c18b86a2f65b87b1eb6cb0c5",
+    "bytes": 3875
+  },
+  "files": [
+    {
+      "logical_path": "src/trader/admin/vault/filevault.py",
+      "v3": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\transaction-owner-candidate-v3\\source\\src\\trader\\admin\\vault\\filevault.py",
+        "sha256": "410ba32fbfbe8c8c0380f67964afb5adf939933fc4b3c21430922b9be40d180e",
+        "bytes": 64690
+      },
+      "v4": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\transaction-owner-candidate-v4\\source\\src\\trader\\admin\\vault\\filevault.py",
+        "sha256": "f9f0827ab7a370c9d00160452dcca33e2f80f5105306101d177407ad6ed8ef01",
+        "bytes": 65048
+      },
+      "lineage": {
+        "actual_changed_definitions": [
+          "_closed_read",
+          "_finish_read",
+          "_owner_reason",
+          "_raise_owner"
+        ],
+        "only_added_imports": [
+          [
+            "trader.admin.vault.errors",
+            "SecretWipedError"
+          ],
+          [
+            "trader.admin.vault.vault",
+            "printable_name"
+          ]
+        ],
+        "whole_module_AST_exact_after_declared_reversal": true
+      }
+    },
+    {
+      "logical_path": "tests/unit/vault/test_file_vault_io.py",
+      "v3": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\transaction-owner-candidate-v3\\source\\tests\\unit\\vault\\test_file_vault_io.py",
+        "sha256": "c5668e625c349d8b9760f62c18ddead8a636489726bbfbe32917ab6feef851f8",
+        "bytes": 31434
+      },
+      "v4": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\transaction-owner-candidate-v4\\source\\tests\\unit\\vault\\test_file_vault_io.py",
+        "sha256": "bef5d8223c4cef600c5dfe616ddcecd4f6a7c6eac7f470704a0dbb9f36866212",
+        "bytes": 32949
+      },
+      "lineage": {
+        "only_new_controls": [
+          "test_missing_fetch_preserves_the_named_refusal_without_retaining_owner_secrets",
+          "test_store_of_a_wiped_secret_preserves_its_class_without_entropy_or_mutation"
+        ],
+        "all_old_tests_fixtures_assertions_and_module_AST_exact_after_declared_reversal": true
+      }
+    }
+  ],
+  "findings": [],
+  "reviewed_semantics": [
+    {
+      "topic": "wiped secret compatibility",
+      "trace": "store -> _run_owner -> _perform_owner -> _prepare_update -> _store_index -> seal_entry_record VALUE_SEAL -> seal_value VALUE snapshot -> native SecretWipedError; existing closed layers map WIPED and V4 _owner_reason/_raise_owner preserve the exact class and fixed message.",
+      "why_no_nonce_or_write": "The native secret snapshot fails before nonce_source; _publish is reached only after prepared data exists. New regression forbids _owner_nonce and compares generation plus all retained file bytes."
+    },
+    {
+      "topic": "named missing fetch",
+      "trace": "fetch calls _closed_read; _validated_query must validate the name before authenticated index selection. Only a successful fetch lookup with no record returns NOT_FOUND plus validated name; finally deletes config/raw query/opened/record/secret references before return. fetch deletes self/name; _finish_read uses printable_name for an exact native str, deletes result, then raises the named fixed-class exception.",
+      "invalid_name_and_foreign_errors": "Failed validation reaches _ReadResult(ENTRY_NAME,None); caught foreign/native errors retain only mapped reason and None. Neither branch passes invalid raw name or foreign error to the finalizer."
+    },
+    {
+      "topic": "closed owner cleanup",
+      "observation": "The four changed definitions do not change _run_owner/_perform_owner/public fetch/store cleanup, locks, write stages, resource limits, encryption, nonce source or captured key ownership. Existing exception-frame controls remain exact; new2 tests retain cause/context and secret/FileKeys/FileVault-frame assertions."
+    },
+    {
+      "topic": "legacy compatibility authority",
+      "observation": "Existing InMemoryVault.fetch emits no entry named {printable_name(name)}; existing test_vault_contract.test_a_wiped_secret_cannot_be_stored requires native SecretWipedError. V4 restores these two contracts rather than altering the original tests."
+    }
+  ],
+  "source_read_dependencies": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\vault\\vault.py",
+      "sha256": "57e4a988c6f2314029ec5e0a35db19bc6b2240bd71a1aa6d2bb2a643c915b7ce",
+      "bytes": 5376
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\vault\\secret.py",
+      "sha256": "d36c6dbf1865f06dad6dfb0fd6f88ecfbed3d1e7e3da3633dac5745c49684c4e",
+      "bytes": 6181
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\admin\\vault\\memory.py",
+      "sha256": "4349ba90e5a346510d9048e66ffaaaa3919179fc8b1c13c2ec4d4608b6abd473",
+      "bytes": 3016
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\src\\trader\\config\\secret_scan.py",
+      "sha256": "4349f01e4eb533c8c8638f1c76830387d7c603c3785db8ea4dd92dbc9f654134",
+      "bytes": 4979
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\tests\\unit\\vault\\test_vault_contract.py",
+      "sha256": "7b7e561023c686d620ec2ff0a471d65ff31f9545ebf58829619427318821d4da",
+      "bytes": 7204
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\format-key-candidate\\source\\src\\trader\\admin\\vault\\fileformat.py",
+      "sha256": "48eda4f4afbaaaaf020c23d116e4dfc1d52984cbdcf2196dabaca0a001487da7",
+      "bytes": 39964
+    }
+  ],
+  "new_runtime_controls_expected_only": [
+    "test_missing_fetch_preserves_the_named_refusal_without_retaining_owner_secrets",
+    "test_store_of_a_wiped_secret_preserves_its_class_without_entropy_or_mutation"
+  ],
+  "actions": {
+    "AST_metadata_only": true,
+    "project_imports": 0,
+    "pytest_or_native": 0,
+    "mypy": 0,
+    "Ruff_replay": 0,
+    "tracked_edits_Git_docs": 0
+  },
+  "remaining": "ROOT binds owner V4 into coherent CLI15/guard/key-format source, runs actual affected native selectors and actual-WT typecheck. This receipt is source review only, not whole L6/backend/gate acceptance."
+}

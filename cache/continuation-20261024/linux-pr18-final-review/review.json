@@ -2,33 +2,10 @@
   "schema": "pr18-independent-integrated-final-review-v1",
   "reviewer": "Codex /root/linux_final_review; authored no PR18 implementation",
   "date": "2026-10-25",
-  "disposition": "INTEGRATED_REVIEW_COMPLETED_WITH_ONE_ACTIONABLE_ACCEPTANCE_GAP",
+  "disposition": "FINAL_INTEGRATED_SOURCE_REVIEW_CLOSED_NO_OPEN_FINDINGS_STRICT_GATE_PENDING",
   "source_review_completed": true,
   "additional_production_correctness_findings": [],
-  "findings": [
-    {
-      "id": "PR18-L6-NONCE10000-EVIDENCE",
-      "priority": 2,
-      "classification": "MISSING_EXPLICIT_ACCEPTANCE_WITNESS; no production nonce defect alleged",
-      "status": "OPEN",
-      "title": "Supply the specified 10,000 real writes / nonce uniqueness witness",
-      "path": "tests/unit/vault/test_file_vault_io.py",
-      "line_start": 108,
-      "line_end": 129,
-      "source_sha256": "a32c88be3b623a0ae9cd75102d97b8ed55e077dfbe27cfd1d2b56636a96184dd",
-      "source_head": "e137094339d4f6484b0c5abc1e84dca97831483a",
-      "authority": {
-        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-design\\PLAN.md",
-        "line": 316,
-        "sha256": "e6e503bad214e0a9ef69984a7ab83d5e0b631719f5b97d20308ca73fd033ddd1",
-        "exact_requirement": "10,000 writes with no nonce reuse"
-      },
-      "observation": "The current CORE suite has header/AAD/nonce callback and corruption controls, native CRUD, 50 publication SIGKILL cases and six reinitialization SIGKILL stages, but no 10,000-write nonce uniqueness assertion. Bounded read-only searches of current tests and relevant CORE receipts found no source-bound witness; ROOT confirmed no such CORE evidence after its own bounded search. Old SI3 coverage is not a substitute.",
-      "impact": "The explicit L6 validation item remains unproven even if the generic gate passes. Retain the accepted bounded L6 transition evidence, while withholding complete PR18 acceptance until this item has actual exact-source evidence.",
-      "minimal_resolution": "A separately frozen shared-cache acceptance witness on unchanged e137 is adequate: 10,000 real public FileVault.store publications with synthetic delivered/derived keys and native SystemClock/entropy/filesystem, original pinned official Linux image/UID1000/resources; independently parse actual header nonce at bytes48:60 and decrypt/parse the index to inspect each changed entry nonce; bind uniqueness to index/entry key domains and final generation/readback. No source weakening, mocked entropy/clock/I/O, resource increase or replay of already-passed cohorts is needed.",
-      "expected_controls": "Observe g1 initialization then g10001 after 10,000 varying stores to a fixed valid name; require every publication to advance one generation and collect both fresh index/entry nonce observations. Preserve key/secret non-output and use a checked private directory under the official scratch area. Record exact source/image/profile/script digests and terminal results, not progress dots."
-    }
-  ],
+  "findings": [],
   "merge_eligible": false,
   "source": {
     "base": "1fecfae8456a7123c86d128d89fa5a6baee958fd",
@@ -468,7 +445,9 @@
         "reviewed_head_sha256": null,
         "runtime_archive_sha256": null
       }
-    ]
+    ],
+    "latest_applicability_head": "54fe63773754f4ecdb56705b258ea3c00eb395e1",
+    "latest_applicability_qualification": "Read-only git name diff from original reviewed head shows only docs/HANDOFF.md changed; from e137 only HANDOFF/readme-answers. Original full70-path audit and source pins are reused, not replayed."
   },
   "authority_read": [
     "canonical AGENTS.md",
@@ -811,15 +790,86 @@
           }
         }
       ]
+    },
+    {
+      "label": "L6 explicit nonce10000 acceptance witness",
+      "saved_result": {
+        "all_source_archive_manifest_payload_unchanged": true,
+        "archive_sha256": "d732073e1b9938335aa2a91cf48e82a697549989d46e375374b615ba2a03f49d",
+        "autoretry": false,
+        "container_exit": 0,
+        "exit": 0,
+        "harness_sha256": "a631b189b3e32d6957c32039e083cc408dba12b7ebadc0a08bf0df751119d38c",
+        "head": "e137094339d4f6484b0c5abc1e84dca97831483a",
+        "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+        "infra_findings": [],
+        "inner_result": {
+          "machine": "x86_64",
+          "max_rss_kib": 62896,
+          "python": "3.14.8",
+          "started_utc": "2026-10-25T12:10:34.433150+00:00",
+          "steps": {
+            "install": {
+              "exit": 0,
+              "seconds": 2.8,
+              "tail": ""
+            },
+            "run": {
+              "exit": 0,
+              "seconds": 289.7,
+              "tail": ""
+            },
+            "snapshot": {
+              "directories": 136,
+              "exit": 0,
+              "files": 1296,
+              "seconds": 15.5,
+              "skipped": 0,
+              "tail": "{\"files\": 1296, \"directories\": 136, \"skipped\": 0}"
+            }
+          }
+        },
+        "kind": "PINNED_COMPONENT_WITNESS_NOT_FULL_GATE",
+        "log_sha256": "234ae4a84c3f9579154f0efbe42a7ef4e307788d2eeff81c2590fb711c560e4e",
+        "manifest_sha256": "ba516045fc8472f0b0d24572b3ea6a8c476a0374509217b4dcb58749ce27a4d9",
+        "payload_sha256": "1159f621053ab630ba51d5bebb12d8f804ad92eed9ebd5147ee4927b8f6ae4d9",
+        "pins": 1296,
+        "status": "TERMINAL_COMPONENT_EXIT_ZERO_REQUIRES_WITNESS_AUDIT",
+        "timed_out": false,
+        "user": "1000:1000"
+      },
+      "unique_witness_pass": {
+        "actual_uid": 1000,
+        "authenticated_indexes": 10001,
+        "cross_domain_nonce_equality": "permitted; separate INDEX/ENTRY key domains",
+        "elapsed_ns": 288732993512,
+        "entry_unique_nonces": 10000,
+        "first_generation": 1,
+        "generations_checked": 10001,
+        "index_unique_nonces": 10001,
+        "last_generation": 10001,
+        "public_reopen_readback": true,
+        "scratch_private_cleanup": true,
+        "source_head": "e137094339d4f6484b0c5abc1e84dca97831483a",
+        "source_pins_before_after": true,
+        "status": "L6_NONCE_10000_PASS",
+        "writes_returned": 10000
+      },
+      "raw_digest_verified": true,
+      "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L7-ALIAS-FINITE-SOURCE\\L6-NONCE-10000\\result.json",
+      "raw_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L7-ALIAS-FINITE-SOURCE\\L6-NONCE-10000\\run.log",
+      "raw_sha256": "234ae4a84c3f9579154f0efbe42a7ef4e307788d2eeff81c2590fb711c560e4e"
     }
   ],
   "evidence_qualifications": {
-    "L6": "b29 transition GREEN is bounded, with each leg35041PASS/1knownL7FAIL/115knownWindows skips on the exact historical ledger. It is not strictL7 or a nonce10000 witness; original failures remain saved.",
+    "L6": "b29 transition GREEN remains bounded, each leg35041PASS/1knownL7FAIL/115knownWindows skips on exact historical ledger. It is not strictL7. The separate explicit nonce10000 witness now closes PLAN316 on e137; all original failures/gap evidence remain saved.",
     "L6_component_reuse": "Prior ARM1321 f713, types51 59e, recovery70 including6SIGKILL and CORE1190/repaired4, CLI13, contract33, imports167, integration63/repaired8 and ledger11 remain their original source-qualified evidence. They were not repeated or summed as newly executed tests in this review.",
     "type17": "Saved actual17-target typeGREEN on9a/raw63da153b is qualified by16 unchanged targets plus finite-guard shadowmypy1 GREEN with347 context pins. It is not a fresh actual17-target run or whole-project mypy acceptance.",
     "OOM": "Original raw6f514175 has pytest exit-9, report null and23 unjudged progress dots. Current60 and28 terminal cohorts resolve their specified selectors without donating old dots as PASS.",
     "ARM": "Current e137 L7ARM1321 terminal nativePASS/raw e511513c verified; this replaces the pending L7 ARM status without replaying the earlier qualified cohort.",
-    "no_new_execution": "This reviewer performed read-only source/diff/hash/JSON inspection and wrote only this cache report. No product import, crypto execution, pytest/mypy/native run, Docker/poll/stop, mutation witness, tracked edit, Git mutation, router action or credential/transcript access."
+    "no_new_execution": "This reviewer performed read-only source/diff/hash/JSON inspection and wrote only this cache report. No product import, crypto execution, pytest/mypy/native run, Docker/poll/stop, mutation witness, tracked edit, Git mutation, router action or credential/transcript access.",
+    "nonce10000": "Exact PLAN316 debt closed with actual unchanged e137 public10000-store witness: sequential physical/authenticated10001 generations, index10001/entry10000 domain-unique nonces and final native readback/cleanup; source-bound component acceptance only.",
+    "required2": "Two required L7 actual mutations independently verified at designated call AssertionError, exact restore and fresh baseline/restored PASS in six distinct PIDs; ROOT accepted a652178a/raw9aa6b13a. No Phase4 or other cohort credit."
   },
   "prior_bounded_reviews": [
     {
@@ -854,10 +904,8 @@
     }
   ],
   "acceptance_remaining": [
-    "Close PR18-L6-NONCE10000-EVIDENCE with actual source-bound 10,000 real public writes and nonce uniqueness witness, or an explicit authorized decision; no invented proof.",
-    "ROOT consumes the existing official strict L7-STRICT-ACCEPTANCE session60586 and validates both legs, tools, reports, source/image/locks and terminal verdict. It was still running at review checkpoint.",
-    "ROOT consumes the exact two required L7 causal mutations (src win32cred import and second LINUX_PORT_GRANTS row) under the separately claimed handoff_audit preparation. Unit negative snippets alone do not constitute these actual campaign results.",
-    "After all conditions, ROOT independently verifies expected PR head, applicable evidence and actual GitHub merge result. This report gives no merge instruction before those conditions."
+    "ROOT consumes the existing official strict L7-STRICT-ACCEPTANCE session60586 and validates both legs, all tools/reports, source/image/locks and actual terminal verdict. Still PENDING at this closure checkpoint; no whole-GREEN claim.",
+    "After that condition, ROOT verifies applicable evidence and expected current PR head, then actual GitHub merge result. This source-review closure does not itself declare merge eligibility."
   ],
   "outside_scope": [
     "SI9 data migration/CORE vault deletion",
@@ -865,5 +913,74 @@
     "deployment/router synchronization explicitly deferred by user",
     "LIVE/account activation/paid service calls",
     "claims of erasing immutable/interpreter/native copies, malicious same-UID/root safety, or device power-loss durability"
-  ]
+  ],
+  "resolved_findings": [
+    {
+      "id": "PR18-L6-NONCE10000-EVIDENCE",
+      "priority": 2,
+      "classification": "MISSING_EXPLICIT_ACCEPTANCE_WITNESS; no production nonce defect alleged",
+      "status": "CLOSED",
+      "title": "Supply the specified 10,000 real writes / nonce uniqueness witness",
+      "path": "tests/unit/vault/test_file_vault_io.py",
+      "line_start": 108,
+      "line_end": 129,
+      "source_sha256": "a32c88be3b623a0ae9cd75102d97b8ed55e077dfbe27cfd1d2b56636a96184dd",
+      "source_head": "e137094339d4f6484b0c5abc1e84dca97831483a",
+      "authority": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-design\\PLAN.md",
+        "line": 316,
+        "sha256": "e6e503bad214e0a9ef69984a7ab83d5e0b631719f5b97d20308ca73fd033ddd1",
+        "exact_requirement": "10,000 writes with no nonce reuse"
+      },
+      "impact": "The explicit L6 validation item remains unproven even if the generic gate passes. Retain the accepted bounded L6 transition evidence, while withholding complete PR18 acceptance until this item has actual exact-source evidence.",
+      "minimal_resolution": "A separately frozen shared-cache acceptance witness on unchanged e137 is adequate: 10,000 real public FileVault.store publications with synthetic delivered/derived keys and native SystemClock/entropy/filesystem, original pinned official Linux image/UID1000/resources; independently parse actual header nonce at bytes48:60 and decrypt/parse the index to inspect each changed entry nonce; bind uniqueness to index/entry key domains and final generation/readback. No source weakening, mocked entropy/clock/I/O, resource increase or replay of already-passed cohorts is needed.",
+      "expected_controls": "Observe g1 initialization then g10001 after 10,000 varying stores to a fixed valid name; require every publication to advance one generation and collect both fresh index/entry nonce observations. Preserve key/secret non-output and use a checked private directory under the official scratch area. Record exact source/image/profile/script digests and terminal results, not progress dots.",
+      "historical_observation": "The current CORE suite has header/AAD/nonce callback and corruption controls, native CRUD, 50 publication SIGKILL cases and six reinitialization SIGKILL stages, but no 10,000-write nonce uniqueness assertion. Bounded read-only searches of current tests and relevant CORE receipts found no source-bound witness; ROOT confirmed no such CORE evidence after its own bounded search. Old SI3 coverage is not a substitute.",
+      "resolution": {
+        "status": "CLOSED_ACTUAL_SOURCE_BOUND_10000_PUBLIC_WRITES_NONCE_WITNESS_ACCEPTED",
+        "finding_id": "PR18-L6-NONCE10000-EVIDENCE",
+        "source_head": "e137094339d4f6484b0c5abc1e84dca97831483a",
+        "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L7-ALIAS-FINITE-SOURCE\\L6-NONCE-10000\\result.json",
+        "result_sha256": "ecaa5c16cf889f07dfb82b845dcfcf75ba78619f656ba0d63c905a4e2fb767f5",
+        "raw_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L7-ALIAS-FINITE-SOURCE\\L6-NONCE-10000\\run.log",
+        "raw_sha256": "234ae4a84c3f9579154f0efbe42a7ef4e307788d2eeff81c2590fb711c560e4e",
+        "witness_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-l6-nonce-10000\\witness.py",
+        "witness_sha256": "1159f621053ab630ba51d5bebb12d8f804ad92eed9ebd5147ee4927b8f6ae4d9",
+        "source_review_sha256": "a9fb1b0bfc7efcef6d181f343af23b19834b3b9003bf8d9a110d248ea307b25b",
+        "unique_pass_record": {
+          "actual_uid": 1000,
+          "authenticated_indexes": 10001,
+          "cross_domain_nonce_equality": "permitted; separate INDEX/ENTRY key domains",
+          "elapsed_ns": 288732993512,
+          "entry_unique_nonces": 10000,
+          "first_generation": 1,
+          "generations_checked": 10001,
+          "index_unique_nonces": 10001,
+          "last_generation": 10001,
+          "public_reopen_readback": true,
+          "scratch_private_cleanup": true,
+          "source_head": "e137094339d4f6484b0c5abc1e84dca97831483a",
+          "source_pins_before_after": true,
+          "status": "L6_NONCE_10000_PASS",
+          "writes_returned": 10000
+        },
+        "independently_verified": [
+          "one unique terminal PASS record, no partial/fail credit",
+          "10000 actual returned public stores; independent raw/authenticated index observations at every generation1..10001",
+          "index10001 and entry10000 unique nonces in distinct derived-key domains",
+          "final native public reopen/readback/state",
+          "private scratch cleanup true",
+          "outer and inner/container exits0, no infrastructure finding/timeout/autoretry",
+          "unchanged source1296/ZIP/manifest/payload and exact source/image/UID1000/4g/networknone/7200s/6slots profile",
+          "same source-only V2 witness reviewed earlier; no source/gate relaxation or native rerun"
+        ],
+        "native_run_performed_by_reviewer": false,
+        "original_failure_or_gap_erased": false,
+        "kind": "bounded acceptance evidence; not full strict gate or phase acceptance"
+      }
+    }
+  ],
+  "independent_review_closed": true,
+  "whole_pr_acceptance": false,
+  "same_review_resolution_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-pr18-final-review\\resolution.json"
 }

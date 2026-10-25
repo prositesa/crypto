@@ -1,0 +1,127 @@
+{
+  "status": "SOURCE_ORDER_QUALIFICATION_NOT_TERMINAL_PASS",
+  "old_source_head": "f35ea2669935e2b1217565b5255b2d0fe9ab7050",
+  "old_source_test_sha256": "d863aa5c13fd2a08b10504d84eeb49d21251b5d216617e3aaeddd62c9646975a",
+  "new_source_test_sha256": "be7e1c89fb969aff0464a5c2144b705981c92c54a2db77fe85d89c7e30f33b66",
+  "producer_sha256_unchanged": "1e00ebf3cb8a516d9b808e6dc00adab9af3849f3936ae237aa5eaa9677de0b32",
+  "actual_old_raw_sha256": "97c0d72d4d6886aa226a7ebd6231bdec55d4e03cb249bdb4f2c732e7db9e0e3f",
+  "actual_old_result_sha256": "9f40b8c70377d344630bfbcb50860a65171bd6626ef2acd5253e7ed85d42618b",
+  "old_actual_status": "INFRA",
+  "old_reported_terminal_control_count": 0,
+  "old_source_invariance": {
+    "pins": 1362,
+    "all_manifest_files_verified_before_after": true,
+    "source_before_after_sha256": "d19c27db36873464688c096502de5440cd9aee642c83bc564178d46c18fe5129",
+    "manifest_sha256": "868421a68b180ace383174a01d8db12e842ba2bb067ca5573e2410f8500052ad",
+    "archive_sha256": "655fe0b594352e0902571a057ccbfb029c446e3abf08f2146587fbde43250122"
+  },
+  "literal_controlflow": {
+    "main_try_handlers": 0,
+    "early_return_break_continue_yield": 0,
+    "failing_call_line": 808,
+    "failing_call": "_parent_death_native(fixture, race=True)",
+    "completed_prefix_15_appends": [
+      {
+        "id": "actual_nonASCII_unrelated_comm_does_not_break_native_RSS_scan",
+        "append_line": 770
+      },
+      {
+        "id": "actual1120_peer_1101_child_caps_nnp_pgid_limits_fds_directories",
+        "append_line": 771
+      },
+      {
+        "id": "actual_peer_1000_refused",
+        "append_line": 775
+      },
+      {
+        "id": "actual_peer_1101_refused",
+        "append_line": 775
+      },
+      {
+        "id": "actual_peer_1131_refused",
+        "append_line": 775
+      },
+      {
+        "id": "actual1120_missing_root_policy_HELD",
+        "append_line": 778
+      },
+      {
+        "id": "actual1120_unknown_refused",
+        "append_line": 785
+      },
+      {
+        "id": "actual1120_bad-request_refused",
+        "append_line": 785
+      },
+      {
+        "id": "actual1120_changed-tree_refused",
+        "append_line": 785
+      },
+      {
+        "id": "actual_group_TIMEOUT_TERM5_then_KILL",
+        "append_line": 798
+      },
+      {
+        "id": "actual_group_CANCELLED_TERM5_then_KILL",
+        "append_line": 798
+      },
+      {
+        "id": "actual_group_RSS_LIMIT_TERM5_then_KILL",
+        "append_line": 798
+      },
+      {
+        "id": "actual_post_ready_clock_failure_still_KILL_reap_stage_cleanup",
+        "append_line": 801
+      },
+      {
+        "id": "actual_post_fork_failure_KILL_reap_stage_no_stdio_grant",
+        "append_line": 805
+      },
+      {
+        "id": "actual_post_exec_parent_death_KILL",
+        "append_line": 807
+      }
+    ],
+    "unreached_terminal_last_append": {
+      "id": "actual_pre_setpriv_parent_death_race_no_target_exec",
+      "append_line": 809
+    },
+    "qualification": "Reaching final call on this exact sequential source entails earlier calls/assertions and their ID appends completed. There is no handler in main that could continue past an earlier failure. This is not a printed terminal witness or15 fresh terminal PASS results."
+  },
+  "assertions_enabled_source_evidence": {
+    "frozen_wrapper_sha256": "dc4d5a6c1ab1c82ce2b406f13b031e2f14c8494cb97112133e05536137eea9ec",
+    "selection_sha256": "1be015763a1f1283e31eda2eb49e4abd775a6da654d8a9d3c5b63c807cdc7e9a",
+    "native_command": [
+      "/opt/venv/bin/python",
+      "-I",
+      "/src/scripts/linux_gate.py",
+      "inner",
+      "run",
+      "--",
+      "/opt/venv/bin/python",
+      "-I",
+      "-c",
+      "import runpy,sys; sys.path[:0]=['/src','/src/src']; sys.argv=['test_brain_spawn_helper','--root-native']; runpy.run_module('tests.unit.deploy.test_brain_spawn_helper',run_name='__main__')"
+    ],
+    "native_no_O_or_OO": true,
+    "PYTHONOPTIMIZE_not_in_fixed_environment": true,
+    "isolated_I_ignores_PYTHONOPTIMIZE": true,
+    "old_runtime_sys_flags_not_printed": "No fresh flags value is retroactively donated to old run; proof uses the frozen exact interpreter command/profile."
+  },
+  "new_delta_impact": {
+    "whole_module_inverse_AST": "EXACT after removing one os.close(write_fd) statement in race-only nested callback",
+    "all_other_functions_and_ordinary21_decorators": "EXACT",
+    "native_main_and_ordered16_builder": "EXACT",
+    "race_false_projected_AST": "EXACT; only new close is in nested callback defined under literal race=True. No bytecode identity claim is made.",
+    "other14_root_control_consumer_functions": "EXACT",
+    "producer_actual_bytes": "EXACT",
+    "limits_timeout_RSS_caps_UID_parentdeath_signals": "UNCHANGED"
+  },
+  "causal_protocol": {
+    "owner": "Root fixture creates PID-report pipe; owner child forks production child.",
+    "old_writer_leak": "Before original production _child_wrapper closes inherited fds, race callback stops its child. This child still owns fixture write_fd, so parent _read_all waits EOF although owner has written PID and closed its own copy. Root cannot resume stopped child until PID parse returns.",
+    "repair": "Close ONLY that inherited fixture write_fd in the stopped child before SIGSTOP, preserving original wrapper, actual parent-death scheduling barrier, all original assertions and deadlines.",
+    "actual_original_observation": "ROOT_NATIVE_INFRA fixture pipe deadline at old read_all line416 via parent_death line729; no original fd-table packet was emitted. Ownership deadlock is established from exact source protocol, not misreported as a captured kernel fd-table dump."
+  },
+  "native_execution_by_author": 0
+}

@@ -1,0 +1,11 @@
+--- v5/tests/unit/deploy/test_brain_spawn_helper.py
++++ v6/tests/unit/deploy/test_brain_spawn_helper.py
+@@ -708,6 +708,8 @@
+             def stop_before_setpriv(
+                 launch: helper.Launch, descriptors: tuple[int, ...], bridge: Path
+             ) -> None:
++                # This fixture writer must not hold the parent PID report open while stopped.
++                os.close(write_fd)
+                 # Scheduling barrier only: actual original setpriv/bridge runs after SIGCONT.
+                 os.kill(os.getpid(), signal.SIGSTOP)
+                 original(launch, descriptors, bridge)

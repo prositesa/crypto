@@ -190,15 +190,22 @@ commit. History stays in git; this file says only what is true now.
   byteexact1f655 receivedwithreadme/rules. ROOTfreezesonecoherentcommittedbatchthenfirstNEW
   fault+identity/affectedboundary/scope checks; no old88/65orwholeknownREDS09replay. Fullsource
   acceptance/authenticatedclient/normalizer/S09/corpus111/realfactory/portalstillOPEN.
-- **P6 actual73PASS + identitycollectionRED / test-onlyrepairADOPTED:** be3b/all1402/
-  ZIP6cbddb02/rawcb3d6c99/session35355CONSUMED actual73PASS0skip +1collectionERROR,
-  no productassertionfails; identity0casesran. Passedfault+boundary/scopeproofs retained.
-  NEWidentitytest paramrequest wasreservedpytestfixture; ROOTadoptsauthoralpha-only
-  caller_request_id rename39f06232/receipt8bc0117c,35defs132asserts/4casevalues exact,
-  production8a019+allother73dependencies/manifesta694/scopef17 exact. No droppedtests,
-  profile/oraclechange. FIRSTidentity-onlynativepending; doNOTreplay73/old88/65.
-  Sourcee2b89+metadatafaee37c4 closed0; alpha-bindingadditive/finalidentityresult needed.
-  Faultfactory/UID1120client/S09/B6/B7/B11actualportal/fullP6 remainOPEN.
+- **P6 identity actual121GREEN + qualified73 / boundedNEW6 tested:** source99c3/all1402/
+  ZIP71f885fa, identityFIRST121PASS0failerrorSkip/deselected0/rawe7cfc8d9/98427CONSUMED,
+  actualWTstart/sourcebyteexact. Oldbe3b73PASS rawcb3d retained+qualified(allproducer/other
+  test/metadata bytes exact); originalidentitycollectionREDpreserved, alpha39f/8bc madeonly
+  validpytestparametername,35defs132asserts/4casevalues exact. Combinedqualified194, NOTone
+  fresh194execution; no73/88/65replay. Sourcee2b89+metadatafaeeCLOSED0 reusedwithexplicit
+  alphaqualification. ThisisDATA/negativefaultcomponentonly, notactualportal/UID1120client/
+  productionfactory/S09/fullP6. Newclientcacheproposalb96needsinstance-ownedreceiptregistry
+  hygienefix beforeclaim/apply; no mutableglobal exception orauthoritybit.
+- **E2 next coding CLAIMED on independentbranch:** provider_final_review ownsNEWexec_machine.py,
+  NEWtest_order_table.py, APPENDONLYtest_oms_properties.py(OP1) oncodex/p5-e2-order-state,
+  base49f(E1fullgate80149stillrunning). Primaryproposalb239/tableO1-O19+ASYNC_ACCEPT, noI/O/
+  algo/intent/trade/plan/journalstubs, structuredabsenceandnativefamily/no guessing. OldOP4/
+  crossbook prefix1d211602/IDs/UserEvent preserved; no oldcohort replay. Canonicaloriginal
+  ownsallcache/memory/coordination; rootcreatesreviewtreeonlyafterthisclaimcommit, worker
+  startsAFTERverifiedsync-staterelease. RequiredfullE2/Phase5acceptance remainsOPEN.
 - **Workflow / NEXT:** userdirectscontinuethroughallremainingstages, documentingeachmeaningful
   result inthisoneHANDOFF/currentrow/sharedmemory. Routineclaimedfixesadvancewithoutmicroreview;
   oneintegratedbatch+requiredauthoritativegates beforeeachverifiedmerge. PR14actuallyMERGED32df6; continue
@@ -215,9 +222,10 @@ commit. History stays in git; this file says only what is true now.
 
 | Task | Machine | State |
 |---|---|---|
+| P5 E2 normal-order evidence machine O1-O19 and OP1 | win-naji; Codex01a16a93 provider_final_review/ROOTcoord; codex/p5-e2-order-state | CLAIMEDNEWexec_machine/test_order_table+APPENDONLYomspropertyOP1/base49f; proposalb239. Puretablefacts/effects only/structuredabsence/noI/O orboolverification; oldOP4prefix1d2116+E1DTOs unchanged. Independenttreeoriginalcacheowner, startaftersync-release. FullE2gate/acceptanceOPEN. |
 | P5 E1 required ContractFamily seam repair | win-naji; Codex01a16a93 kr4_review/ROOTcoord; SAMEPR15 | CLOSEDsource49f/runtimefb9064 all3nativefamily;actual59PASS8a7f/all1324ZIP6f0b/SAMEreviewab479CLOSED0c418. Old8causalsqualified184cb+freshtrust8. Correctedfullgate80149RUNNINGONCE, formalE1/PR15mergependingterminal. |
 | Phase6 bound negative CallFault transport | win-naji; Codex01a16a93 handoff_audit/ROOTcoord; SAMEPR13 | BOUNDEDactual73passes packetbe3b/rawcb3d includesfault+boundary/scope; identityfilecollection1ERRORseparate. Sourcee2b89/metadatafaeeCLOSED0; nofaultreplay. Productionfactory/UID1120client/S09 remainOPEN. |
-| Portal linked-account email projection | win-naji; Codex01a16a93 provider_final_review/ROOTcoord; SAMEPR13 | Production8a019/sourcepeerCLOSED; originalidentitycollectionREDreservedrequestparam(native0identity). ALPHAONLYtestrepair39f062/8bc preserves35defs132asserts/4values; firstidentity-onlynativepending. Other73PASSqualified/noreplay; actualB6/B7/B11portalOPEN. |
+| Portal linked-account email projection | win-naji; Codex01a16a93 provider_final_review/ROOTcoord; SAMEPR13 | BOUNDEDactual121FIRSTPASS/e7cfc8d9/99c3/1402/ZIP71f8 +sourcee2b89/metadatafaee/alpha8bcqualified; old73retainednotrerun. LoginemailDISPLAYonly/noSMTP/noI/O; B6/B7/B11realproducerconsumer/portalOPEN. |
 | AI account official status verification | win-naji; Codex01a16a93 ROOT/provider_final_review | ALLSIXsigninsconfirmedroutertrader:5officialprobes+Grokuserofficialdeviceauthsuccess. Sanitizedreceiptall-six-router-auth-20261025; noemail/code saved/inference. Allprobeprocessesclosed; runtimewiring/entitlement/canaryseparate. |
 | P5 E0 five formal mutation obligations source-qualification audit | win-naji; Codex01a16a93 kr4_review/ROOTcoord | CLOSED56f6bb2d/matrixcb298bee/qualification290c8c9a; all5savedcausaltrials qualifiedsamef1cc,135rawfiles exact,0missing/0newnative. ActualfullGREEN35397each/2755 completesE0obligations. |
 | Phase6 Grok tool observer and owned-pipe kernel | win-naji; Codex01a16a93 handoff_audit/ROOTcoord; SAMEPR13 | BOUNDEDCLOSED59638786/all1381/ZIP745e6bd1/actual88PASS0skipc3ce8333 +samePR13batchextension1153d4afCLOSED0. Actual68NEWkernel+14boundary+6scope; no S09fixture/111closure/productionauth. NextownedCallFaultprotocolbridge. |

@@ -737,7 +737,64 @@ PHASE_5_PACKAGES = frozenset(
         "trader.adapters.paper", "trader.admin.api", "trader.admin.audit", "trader.sys.control",
     }
 )  # fmt: skip
-PHASE_5_GRANTS: tuple[Grant, ...] = ()
+PHASE_5_GRANTS: tuple[Grant, ...] = (
+    Grant(
+        "src/trader_domain/venue_ports.py",
+        "SCOPE-TRADE",
+        "defines amend_order",
+        _PHASE_5 + " C-19; E1; AMEND5",
+        "Pure Protocol declaration; exact abstract token-first body is guarded by AST.",
+    ),
+    Grant(
+        "src/trader_domain/venue_ports.py",
+        "SCOPE-TRADE",
+        "defines cancel_order",
+        _PHASE_5 + " C-19; E1; AMEND5",
+        "Pure Protocol declaration; exact abstract token-first body is guarded by AST.",
+    ),
+    Grant(
+        "src/trader_domain/venue_ports.py",
+        "SCOPE-TRADE",
+        "defines set_leverage",
+        _PHASE_5 + " C-19; E1; AMEND5",
+        "Pure Protocol declaration; exact abstract token-first body is guarded by AST.",
+    ),
+    Grant(
+        "src/trader_domain/venue_ports.py",
+        "SCOPE-TRADE",
+        "defines set_margin_type",
+        _PHASE_5 + " C-19; E1; AMEND5",
+        "Pure Protocol declaration; exact abstract token-first body is guarded by AST.",
+    ),
+    Grant(
+        "src/trader_domain/venue_ports.py",
+        "SCOPE-TRADE",
+        "defines submit_order",
+        _PHASE_5 + " C-19; E1; AMEND5",
+        "Pure Protocol declaration; exact abstract token-first body is guarded by AST.",
+    ),
+    Grant(
+        "src/trader_domain/user_events.py",
+        "SCOPE-STREAM",
+        "identifier ListenKeyExpired",
+        _PHASE_5 + " E1/E3; PLAN 1061,1131,L-G; AMEND4/5",
+        "Pure expiry notification type; exact export/class/kind/union AST context is guarded.",
+    ),
+    Grant(
+        "src/trader_domain/user_events.py",
+        "SCOPE-STREAM",
+        "literal 'ListenKeyExpired'",
+        _PHASE_5 + " E1/E3; PLAN 1061,1131,L-G; AMEND4/5",
+        "Pure expiry notification type; exact export/class/kind/union AST context is guarded.",
+    ),
+    Grant(
+        "src/trader_domain/user_events.py",
+        "SCOPE-STREAM",
+        "literal 'listenKeyExpired'",
+        _PHASE_5 + " E1/E3; PLAN 1061,1131,L-G; AMEND4/5",
+        "Pure expiry notification type; exact export/class/kind/union AST context is guarded.",
+    ),
+)
 
 
 # L6 owns exactly one credential import. Q-SI3-1/A3 retains the CORE Linux vault

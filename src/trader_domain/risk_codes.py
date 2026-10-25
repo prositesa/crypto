@@ -69,6 +69,7 @@ class CodeDomain(StrEnum):
     RISK = "RISK"
     MODE = "MODE"
     SYS = "SYS"
+    EXCH = "EXCH"
 
 
 class RiskCode(StrEnum):
@@ -175,6 +176,31 @@ class RiskCode(StrEnum):
     SETTLEMENT_BASIS_TWO_LEG = "NTC.SETTLEMENT_BASIS_TWO_LEG"
     INSTRUMENT_DISLOCATED = "RISK.INSTRUMENT_DISLOCATED"
     VENUE_POSITION_CAP = "RISK.VENUE_POSITION_CAP"
+    # Phase 5 E1 and AMEND5, append-only after all Phase 4 / Kraken members.
+    SYMBOL_LOCKED_MANUAL = "RISK.SYMBOL_LOCKED_MANUAL"
+    STOP_LOOSENING_REFUSED = "RISK.STOP_LOOSENING_REFUSED"
+    MISSING_PROTECTION = "NTC.MISSING_PROTECTION"
+    SYMBOL_FROZEN = "NTC.SYMBOL_FROZEN"
+    STOP_LIVE_ACTIVE = "NTC.STOP_LIVE_ACTIVE"
+    EMERGENCY_ACTIVE = "NTC.EMERGENCY_ACTIVE"
+    EXCESSIVE_SLIPPAGE = "NTC.EXCESSIVE_SLIPPAGE"
+    REJECTED_FILTER = "EXCH.REJECTED_FILTER"
+    REJECTED_MARGIN = "EXCH.REJECTED_MARGIN"
+    REJECTED_REDUCE_ONLY = "EXCH.REJECTED_REDUCE_ONLY"
+    REJECTED_OTHER = "EXCH.REJECTED_OTHER"
+    RETRYABLE_FAILURE = "EXCH.RETRYABLE_FAILURE"
+    RATE_LIMITED = "EXCH.RATE_LIMITED"
+    AUTH_OR_CLOCK = "EXCH.AUTH_OR_CLOCK"
+    STATE_CONFLICT = "EXCH.STATE_CONFLICT"
+    INDETERMINATE = "EXCH.INDETERMINATE"
+    SYMBOL_RESTRICTED = "EXCH.SYMBOL_RESTRICTED"
+    ACCOUNT_RESTRICTED = "EXCH.ACCOUNT_RESTRICTED"
+    WIND_DOWN_REDUCE_ONLY = "MODE.WIND_DOWN_REDUCE_ONLY"
+    GATE_REFUSED = "EXCH.GATE_REFUSED"
+    GATE_DOWN = "NTC.GATE_DOWN"
+    SAFEBOX_KEY_MISSING = "NTC.SAFEBOX_KEY_MISSING"
+    GUARD_BACKSTOP = "NTC.GUARD_BACKSTOP"
+    RELAY_PATH = "NTC.RELAY_PATH"
 
     @property
     def domain(self) -> CodeDomain:
@@ -373,5 +399,29 @@ _MESSAGES: Final = MappingProxyType(
         ),
         RiskCode.INSTRUMENT_DISLOCATED: "The exchange reports this instrument as dislocated.",
         RiskCode.VENUE_POSITION_CAP: "The position or open interest cap of the exchange applies.",
+        RiskCode.SYMBOL_LOCKED_MANUAL: "The symbol is locked by a human.",
+        RiskCode.STOP_LOOSENING_REFUSED: "Loosening protection is refused.",
+        RiskCode.MISSING_PROTECTION: "The position has no verified protection.",
+        RiskCode.SYMBOL_FROZEN: "The symbol is frozen for reconciliation.",
+        RiskCode.STOP_LIVE_ACTIVE: "The stop-live state blocks new entries.",
+        RiskCode.EMERGENCY_ACTIVE: "Emergency mode blocks new entries.",
+        RiskCode.EXCESSIVE_SLIPPAGE: "The slippage limit was exceeded.",
+        RiskCode.REJECTED_FILTER: "The exchange refused a request parameter or filter.",
+        RiskCode.REJECTED_MARGIN: "The exchange refused the available margin.",
+        RiskCode.REJECTED_REDUCE_ONLY: "The exchange refused the reduce-only request.",
+        RiskCode.REJECTED_OTHER: "The exchange definitively refused the request.",
+        RiskCode.RETRYABLE_FAILURE: "The exchange reported that the request failed.",
+        RiskCode.RATE_LIMITED: "The exchange rate limit applies.",
+        RiskCode.AUTH_OR_CLOCK: "The exchange refused authentication or request time.",
+        RiskCode.STATE_CONFLICT: "The exchange state must be reconciled.",
+        RiskCode.INDETERMINATE: "Whether the request took effect is unknown.",
+        RiskCode.SYMBOL_RESTRICTED: "The exchange restricts this symbol.",
+        RiskCode.ACCOUNT_RESTRICTED: "The exchange restricts this account.",
+        RiskCode.WIND_DOWN_REDUCE_ONLY: "Wind-down permits reductions only.",
+        RiskCode.GATE_REFUSED: "The guard refused the request before sending.",
+        RiskCode.GATE_DOWN: "The signing gate is unavailable.",
+        RiskCode.SAFEBOX_KEY_MISSING: "The safe box has no active key for this exchange.",
+        RiskCode.GUARD_BACKSTOP: "The guard supplied a verified backstop.",
+        RiskCode.RELAY_PATH: "An execution relay path is reported.",
     }
 )

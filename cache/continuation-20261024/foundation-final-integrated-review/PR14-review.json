@@ -1,0 +1,219 @@
+{
+  "schema": "independent-final-integrated-review-v1",
+  "created_utc": "2026-10-25T13:42:52.977292+00:00",
+  "reviewer": "foundation_final_review; new independent reviewer; authored none of reviewed source",
+  "claim_main": "76f6d433d5a7573bf7240eebe5b1388a0173aef7",
+  "pr": 14,
+  "head": "1f90decf7335fa2b7b3739bedc8eceb65d97092b",
+  "accepted_base": "c5661b82808cfd735e65d2aef3b673e831b73be5",
+  "scope": "Complete actual E0 execution/reconciliation static guardrails/package-home PR delta, semantic Linux dependency integration, safe R12 test diagnostics and paper package documentation. No full E0/LX-V/B12/Phase5 runtime acceptance.",
+  "disposition": "SOURCE_REVIEW_CHANGES_REQUIRED_ONE_P2; AUTHORITATIVE_ACCEPTANCE_PENDING_ROOT",
+  "findings": [
+    {
+      "id": "PR14-F01",
+      "priority": 2,
+      "title": "Bind LiveLockOpen to the actual native phase-gate module",
+      "source_head": "1f90decf7335fa2b7b3739bedc8eceb65d97092b",
+      "path": "tests/architecture/rules/exec_static.py",
+      "line": 347,
+      "end_line": 347,
+      "source_sha256": "57b564c1ce0fdb237338b4d96e3838751c865df185beaafbf27b5dcf8328b35d",
+      "body": "The guard accepts only trader_domain.phase_gate.live_lock_open, but no trader_domain/phase_gate.py exists in this source. The existing native function is trader.config.phase_gate.live_lock_open (src/trader/config/phase_gate.py:73, also imported by tests/unit/config/test_posture_and_phase_gate.py:12). Consequently a license using the real native function is rejected by EXC-6, while the positive fixture at test_exec_static.py:144-146 imports the nonexistent namespace and gives false confidence that native binding was validated. E0 must bind the real existing function before this guardrail scope can be accepted.",
+      "impact": "The new static license rule cannot admit a correct native implementation and does not validate the native function it claims to pin. This is a guardrail correctness defect, not proof of a current production order/LIVE bypass.",
+      "requested_change": "Use the actual trader.config.phase_gate.live_lock_open identity; align positive fixtures with that module and retain negative fixtures that reject a lookalike/non-native module. Check the affected source guard meaningfully; retain unchanged evidence and let ROOT qualify any resulting source/gate delta.",
+      "source_only_evidence": [
+        "tests/architecture/rules/exec_static.py:339-357",
+        "tests/architecture/test_exec_static.py:142-146",
+        "src/trader/config/phase_gate.py:73-82",
+        "tests/unit/config/test_posture_and_phase_gate.py:12",
+        ".cache/p5-design/PLAN.md:562"
+      ],
+      "tests_by_reviewer": 0,
+      "status": "OPEN"
+    }
+  ],
+  "actual_diff_paths": [
+    "docs/HANDOFF.md",
+    "pyproject.toml",
+    "src/trader/adapters/paper/__init__.py",
+    "tests/architecture/rules/contracts.py",
+    "tests/architecture/rules/exec_static.py",
+    "tests/architecture/rules/linter.py",
+    "tests/architecture/rules/scope.py",
+    "tests/architecture/test_exec_static.py",
+    "tests/architecture/test_import_contracts.py",
+    "tests/architecture/test_tripwires.py",
+    "tests/security/test_no_withdraw_path.py",
+    "tests/security/test_write_path_confinement.py",
+    "tests/unit/ctl/test_risk_command.py"
+  ],
+  "diff_sha256": "67ca694f2e71cb058b5a4b6a553a6af2bc7f2b5fc52ea071e4784141ef7dc2f7",
+  "frozen_manifest_sha256": "a1f5f306e408cb077dd332b44c4e366fb495971e6c05739439587df4cb7d014e",
+  "frozen_zip_sha256": "3bd17fe1bc1cd38c543cf1981f02ac4bfb7a38520b309855ccda890e5e73ff0c",
+  "source_identity": [
+    {
+      "path": "pyproject.toml",
+      "sha256": "64515f893504a9ecdad731021f2fba3e9f3831320d4e8b3f64cc5846d185ea7c",
+      "archive_manifest_and_commit_exact": true
+    },
+    {
+      "path": "src/trader/adapters/paper/__init__.py",
+      "sha256": "7e3291ad3b1fe402491b378462f5618dc2a49b2b033dfb62a9c26e35c98b496e",
+      "archive_manifest_and_commit_exact": true
+    },
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "sha256": "05f1bb243823c60b7f865ead02994fcfc81713c7f7beac62135d0bd8c50a2ed1",
+      "archive_manifest_and_commit_exact": true
+    },
+    {
+      "path": "tests/architecture/rules/exec_static.py",
+      "sha256": "57b564c1ce0fdb237338b4d96e3838751c865df185beaafbf27b5dcf8328b35d",
+      "archive_manifest_and_commit_exact": true
+    },
+    {
+      "path": "tests/architecture/rules/linter.py",
+      "sha256": "b76069822c1fffe7c71f95d1946fa15f47a5d5ee6f1ade20e7826994a0a6bd9b",
+      "archive_manifest_and_commit_exact": true
+    },
+    {
+      "path": "tests/architecture/rules/scope.py",
+      "sha256": "eab8d5f46c464a165bc80360d4a2477da62b1288afe53e3e97fe579640aaaedf",
+      "archive_manifest_and_commit_exact": true
+    },
+    {
+      "path": "tests/architecture/test_exec_static.py",
+      "sha256": "655d7bddac24fcc63d59f91b860b3a02f5bd3c80ed5ce28813a80266ff7d79d6",
+      "archive_manifest_and_commit_exact": true
+    },
+    {
+      "path": "tests/architecture/test_import_contracts.py",
+      "sha256": "3bb248dede108183e0c5c01ce6086ca63cf287581e95a66b0f7932668b3f2bfa",
+      "archive_manifest_and_commit_exact": true
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "sha256": "6d3490eca9e37e12a585c434916743371534089e4629f61d9d1d23aad8ef875b",
+      "archive_manifest_and_commit_exact": true
+    },
+    {
+      "path": "tests/security/test_no_withdraw_path.py",
+      "sha256": "15b4201f9766d3ec6eaa8f08ba1c384c6cd0ad4a1c07f746b6943180fe15692f",
+      "archive_manifest_and_commit_exact": true
+    },
+    {
+      "path": "tests/security/test_write_path_confinement.py",
+      "sha256": "393a39858eb792f058eeedf59e1e0099c03ef4a5dc097343b60f846343ad9f7d",
+      "archive_manifest_and_commit_exact": true
+    },
+    {
+      "path": "tests/unit/ctl/test_risk_command.py",
+      "sha256": "55a76692854c47c916753daaec94f5bfc3bcc5161fa4238e04724fbe7268a82c",
+      "archive_manifest_and_commit_exact": true
+    }
+  ],
+  "independent_merge_assessment": {
+    "contract_counts": {
+      "resolved": 28,
+      "feature_parent": 27,
+      "accepted_linux_parent": 23
+    },
+    "all_parent_contract_rows_full_TOML_exact": true,
+    "all_parent_ContractSpec_ASTs_exact": true,
+    "custom_types": [
+      "vault_primitive_imports: tests.architecture.rules.vault_crypto.VaultPrimitiveImportContract",
+      "exact_optional_forbidden: tests.architecture.rules.exec_static.ExactOptionalSourcesForbiddenContract"
+    ],
+    "definitions": {
+      "tests/architecture/test_import_contracts.py": {
+        "definitions": 52,
+        "no_parent_definition_lost": true,
+        "changed_vs_feature": [
+          "test_the_exact_optional_contract_names_only_the_six_owned_future_leaves"
+        ],
+        "changed_vs_linux": [
+          "test_the_primitive_contract_has_exact_scope_and_a_supported_registered_plugin"
+        ]
+      },
+      "tests/architecture/test_tripwires.py": {
+        "definitions": 48,
+        "no_parent_definition_lost": true,
+        "changed_vs_feature": [
+          "test_no_phase_3_grant_names_a_trade_credential_process_later_or_stream_finding"
+        ],
+        "changed_vs_linux": [
+          "test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it",
+          "test_nothing_that_trades_is_granted",
+          "test_phase_4_packages_are_new_and_the_risk_package_exists",
+          "test_the_multi_venue_packages_are_new_and_exist",
+          "test_the_safe_box_package_is_new_exists_and_names_the_plan",
+          "test_the_kraken_package_is_new_exists_and_names_the_plan"
+        ]
+      }
+    },
+    "composition_review": "Read complete actual delta against accepted Linux base. Both exact plugin registrations/pin tests preserved. Native linter provenance verifies regular fixture roots, producer origin and plugin bytes with only fixture/src + PROJECT_ROOT; no product-source fallback. Dispatch optional contract removes only six pinned absent literals; present leaves and other required/misspelled sources use native complete forbidden check. Frontier forces new non-service core modules into TRADEFACE coverage. No ignored import or broader root exemption was introduced.",
+    "scope_review": "Exactly8P5 homes opened with empty grants, no SCOPE-TRADE/credential/network/process/private-stream permission. Existing Linux sole credential grant precedes Phase5 identity baseline. Exact empty pins/copy-identity negatives and protected class-home rows retained. Old phase package assertions updated only for intentional opening.",
+    "security_review": "No executable product change except inert paper package docstring. Static controls add owner-only venue writes/capability construction, crash propagation, injected-time/entropy constraints, native fixed legacy READ signer hashes and strict financial endpoint/table checks. The one native phase-gate identity defect is listed above. No signing holder or endpoint permissions are broadened.",
+    "R12_review": "Current fixture SHA55a76692 includes acceptedLinux _entry_main/private factory binding, so not claimed whole-file equal to olddfb. All359 assertion predicates independently AST exact against acceptedbase. V5 hook forwards original native _increase_view exactly once and returns originalview; no profiler/clock/collection/evaluation injection. Bounded failure JSON includes allowlisted scalar operands; no credentials/arbitrary locals. Original account bracket marked unavailable rather than reconstructed."
+  },
+  "risk_fixture_assertion_predicates": {
+    "base": 359,
+    "reviewed": 359,
+    "all_predicates_AST_exact": true
+  },
+  "evidence_qualification": {
+    "functional_repairs": "Old321PASS/7FAIL; scoped repair29=28PASS/1new exact-setFAIL, then corrected exactnode1PASS. These are overlapping qualified executions, not new whole338 credit. Prior independent raw review reused.",
+    "five_mutations": "Retained actual5faults/15freshchildren with8primarynodes/restoredunion8; source scopes/pins qualified. This review adds no tests, mutants or kill credit; no new ARM/campaign introduced.",
+    "original_whole_gate": "Original fullE0 on1b1de34c/raw4b1b5beb stays historical RED:2uniqueR12/3legfindings. V3/V4 profiled diagnostic overhead is not proof of originalcause.",
+    "focused_V5": "Original2cases on74a6475e/all1283/rawcd3473cd PASS is NONREPRODUCTION ONLY; cause UNKNOWN, no financial clock/limit fix claimed.",
+    "current_scope_gate": "P5-E0-LINUX-MAIN-ACCEPTANCE/session52643 frozen1f90/all1300/ZIP3bd17fe1 is ROOT-owned; not polled/restarted by reviewer. ROOT reported tools963/28contracts/Ruff/format/lock GREEN, not authoritative whole-gate acceptance.",
+    "independence": "This is the required one final integrated review for actual PR14; source correction resolution remains part of this same review. Accepted Phase4/Linux core proofs are reused, not reopened."
+  },
+  "evidence_files": [
+    {
+      "path": ".cache/continuation-20261024/feature-linux-merge-resolution/PR14/source-ready.json",
+      "sha256": "9ac7150540e3d1c3c3d07d97ebaaf5cdfca42b096dd7ad762294cb4ae1ee54ce"
+    },
+    {
+      "path": ".cache/continuation-20261024/feature-linux-merge-resolution/PR14/semantic-union-proof.json",
+      "sha256": "c1911a61134a8a8d96c7f58dcf0af5f7bfc2097707cab465575ed1a4c02b1431"
+    },
+    {
+      "path": ".cache/continuation-20261024/phase5-continuation/E0/repair-v2/exactpair-mutations/final-verification.json",
+      "sha256": "bcad980a31241640f1a0cabd0a58f61b776588b86f83026b9907aefb452d7bc9"
+    },
+    {
+      "path": ".cache/continuation-20261024/phase5-continuation/E0/repair-v2/exactpair-mutations/handoff-independent-review/review.json",
+      "sha256": "ee1ec82335d3223481d091d3b232f371485bc5c16809e43a60c68561f3ff4cde"
+    },
+    {
+      "path": ".cache/continuation-20261024/phase5-continuation/E0/final-source-binding/conditional-eligibility.json",
+      "sha256": "07c40d209e3da5e28b736918513c33cf66e6e1c04da945ee2bdaf0d0841213f3"
+    },
+    {
+      "path": ".cache/continuation-20261024/phase5-continuation/E0/final-gate-r12-diagnosis/terminal-review.json",
+      "sha256": "c6eb48646be1d75c7520a90db8a8f0f2e5973d0dd6717a18eefdf928ed0fe80a"
+    },
+    {
+      "path": ".cache/continuation-20261024/phase5-continuation/E0/r12-diagnostic-proposal/v5/source-ready.json",
+      "sha256": "eac6618d097c65c4cd1b26f61c7466dff857ea5f2c51e8c0027ae0e0ac57c487"
+    },
+    {
+      "path": ".cache/continuation-20261024/linux-archives/P5-R12-DIAGNOSTIC-V5-SOURCE/P5-R12-NATIVEVIEW-A2/result.json",
+      "sha256": "70550b43498f50bfe8ab2b846b036facafd80cf3778a9a77d835927fb6308ca4"
+    }
+  ],
+  "remaining_acceptance": [
+    "Resolve PR14-F01 and bind final review resolution to the exact corrected source; preserve this original finding/report.",
+    "ROOT must judge the actual authoritative gate terminal outcome and qualify any subsequent corrected source before merge.",
+    "Formal E0/fullPhase5/LX-V/B12/private execution/router/accounts/LIVE remain separate open scope; no extra gate invented for this bounded PR."
+  ],
+  "reviewer_execution": {
+    "project_imports": 0,
+    "tests_or_mutants_or_native_or_docker_runs": 0,
+    "gate_polls": 0,
+    "source_or_tracked_or_git_writes": 0,
+    "network_calls": 0,
+    "writes": "Only assigned report cache directory"
+  }
+}

@@ -1,0 +1,869 @@
+{
+  "schema": "pr18-independent-integrated-final-review-v1",
+  "reviewer": "Codex /root/linux_final_review; authored no PR18 implementation",
+  "date": "2026-10-25",
+  "disposition": "INTEGRATED_REVIEW_COMPLETED_WITH_ONE_ACTIONABLE_ACCEPTANCE_GAP",
+  "source_review_completed": true,
+  "additional_production_correctness_findings": [],
+  "findings": [
+    {
+      "id": "PR18-L6-NONCE10000-EVIDENCE",
+      "priority": 2,
+      "classification": "MISSING_EXPLICIT_ACCEPTANCE_WITNESS; no production nonce defect alleged",
+      "status": "OPEN",
+      "title": "Supply the specified 10,000 real writes / nonce uniqueness witness",
+      "path": "tests/unit/vault/test_file_vault_io.py",
+      "line_start": 108,
+      "line_end": 129,
+      "source_sha256": "a32c88be3b623a0ae9cd75102d97b8ed55e077dfbe27cfd1d2b56636a96184dd",
+      "source_head": "e137094339d4f6484b0c5abc1e84dca97831483a",
+      "authority": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-design\\PLAN.md",
+        "line": 316,
+        "sha256": "e6e503bad214e0a9ef69984a7ab83d5e0b631719f5b97d20308ca73fd033ddd1",
+        "exact_requirement": "10,000 writes with no nonce reuse"
+      },
+      "observation": "The current CORE suite has header/AAD/nonce callback and corruption controls, native CRUD, 50 publication SIGKILL cases and six reinitialization SIGKILL stages, but no 10,000-write nonce uniqueness assertion. Bounded read-only searches of current tests and relevant CORE receipts found no source-bound witness; ROOT confirmed no such CORE evidence after its own bounded search. Old SI3 coverage is not a substitute.",
+      "impact": "The explicit L6 validation item remains unproven even if the generic gate passes. Retain the accepted bounded L6 transition evidence, while withholding complete PR18 acceptance until this item has actual exact-source evidence.",
+      "minimal_resolution": "A separately frozen shared-cache acceptance witness on unchanged e137 is adequate: 10,000 real public FileVault.store publications with synthetic delivered/derived keys and native SystemClock/entropy/filesystem, original pinned official Linux image/UID1000/resources; independently parse actual header nonce at bytes48:60 and decrypt/parse the index to inspect each changed entry nonce; bind uniqueness to index/entry key domains and final generation/readback. No source weakening, mocked entropy/clock/I/O, resource increase or replay of already-passed cohorts is needed.",
+      "expected_controls": "Observe g1 initialization then g10001 after 10,000 varying stores to a fixed valid name; require every publication to advance one generation and collect both fresh index/entry nonce observations. Preserve key/secret non-output and use a checked private directory under the official scratch area. Record exact source/image/profile/script digests and terminal results, not progress dots."
+    }
+  ],
+  "merge_eligible": false,
+  "source": {
+    "base": "1fecfae8456a7123c86d128d89fa5a6baee958fd",
+    "reviewed_pr_head": "3bbffb3ed03db39394dbc5bdd9fedc6ae53e762f",
+    "initial_reviewed_head": "5f7cb66fea74fb05863befc8c27eda34377349e6",
+    "runtime_source": "e137094339d4f6484b0c5abc1e84dca97831483a",
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L7-ALIAS-FINITE-SOURCE",
+    "manifest_sha256": "ba516045fc8472f0b0d24572b3ea6a8c476a0374509217b4dcb58749ce27a4d9",
+    "archive_zip_sha256": "d732073e1b9938335aa2a91cf48e82a697549989d46e375374b615ba2a03f49d",
+    "all_1296_manifest_files_independently_rehashed_exact": true,
+    "all_1296_zip_members_independently_rehashed_exact": true,
+    "zip_extra_members": [],
+    "generated_extra_files_in_extracted_tree": "Only pruned .cache/linux-gate run logs/summaries were seen; these are not source members and do not alter the source/ZIP identity.",
+    "runtime_to_reviewed_head_only_paths": [
+      "docs/HANDOFF.md",
+      "docs/spec/readme-answers.md"
+    ],
+    "all_changed_non_deleted_runtime_files_match_archive": true,
+    "full_pr_changed_paths": [
+      {
+        "action": "M",
+        "path": "AGENTS.md",
+        "reviewed_head_sha256": "2d5161fbfb0d30f75c3170ba348282cf71a284bc1bd4dc6f552e3ecc35cd2735",
+        "runtime_archive_sha256": "2d5161fbfb0d30f75c3170ba348282cf71a284bc1bd4dc6f552e3ecc35cd2735"
+      },
+      {
+        "action": "M",
+        "path": "docs/GLOSSARY.md",
+        "reviewed_head_sha256": "4701727bdeb15f4ee8f2a6ae87f426a18b513520564ec58b2bbb6b0910a66fa9",
+        "runtime_archive_sha256": "4701727bdeb15f4ee8f2a6ae87f426a18b513520564ec58b2bbb6b0910a66fa9"
+      },
+      {
+        "action": "M",
+        "path": "docs/HANDOFF.md",
+        "reviewed_head_sha256": "73ba45ccf4d1fe66787273ccf2b41b809a28d2b06e1eeb7c6c0826ee4c5ee687",
+        "runtime_archive_sha256": "c1e701635440efbad66b81922e18460fe421e35b90d17dd2e07d55938713c626"
+      },
+      {
+        "action": "M",
+        "path": "docs/SECURITY.md",
+        "reviewed_head_sha256": "58cb66a5bac65b410ea82ae62ab09aaac37dfdf0d7495ad623ec669bed34ec3c",
+        "runtime_archive_sha256": "58cb66a5bac65b410ea82ae62ab09aaac37dfdf0d7495ad623ec669bed34ec3c"
+      },
+      {
+        "action": "M",
+        "path": "docs/spec/readme-answers.md",
+        "reviewed_head_sha256": "9326d7c680f6a928ae5802d6acf1caa6e27b9a0eb3ae6753f607be33baa81871",
+        "runtime_archive_sha256": "54a7b3161a8ab5bf38865dd83ffb460b3070bf438244c639013cc818a1d4dc43"
+      },
+      {
+        "action": "M",
+        "path": "pyproject.toml",
+        "reviewed_head_sha256": "fa33cc700aa6d5953d147bcc87224eaf0b93b873fbafddb6c49b9961ad7f18ac",
+        "runtime_archive_sha256": "fa33cc700aa6d5953d147bcc87224eaf0b93b873fbafddb6c49b9961ad7f18ac"
+      },
+      {
+        "action": "M",
+        "path": "scripts/linux_gate.py",
+        "reviewed_head_sha256": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e",
+        "runtime_archive_sha256": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e"
+      },
+      {
+        "action": "D",
+        "path": "scripts/linux_ledger.json",
+        "reviewed_head_sha256": null,
+        "runtime_archive_sha256": null
+      },
+      {
+        "action": "M",
+        "path": "src/trader/admin/ctl/entry.py",
+        "reviewed_head_sha256": "c8b5b6c3d003057483fc33fa22393057370258c74af0f4935428a9cdc226aa41",
+        "runtime_archive_sha256": "c8b5b6c3d003057483fc33fa22393057370258c74af0f4935428a9cdc226aa41"
+      },
+      {
+        "action": "M",
+        "path": "src/trader/admin/vault/__init__.py",
+        "reviewed_head_sha256": "ecb368dd86d080368900614795be01f0af65599dd4e3e184e28ce5bbda6e5ea9",
+        "runtime_archive_sha256": "ecb368dd86d080368900614795be01f0af65599dd4e3e184e28ce5bbda6e5ea9"
+      },
+      {
+        "action": "M",
+        "path": "src/trader/admin/vault/__main__.py",
+        "reviewed_head_sha256": "0da4e83472f91db7b249507ccaa8a1f2d42e0d97e48df60737a8b3d8990869b5",
+        "runtime_archive_sha256": "0da4e83472f91db7b249507ccaa8a1f2d42e0d97e48df60737a8b3d8990869b5"
+      },
+      {
+        "action": "M",
+        "path": "src/trader/admin/vault/commands.py",
+        "reviewed_head_sha256": "5009a9e714732b23a18d1d696feb62b45e8fc31328818b580b65b89a7c17b778",
+        "runtime_archive_sha256": "5009a9e714732b23a18d1d696feb62b45e8fc31328818b580b65b89a7c17b778"
+      },
+      {
+        "action": "M",
+        "path": "src/trader/admin/vault/console.py",
+        "reviewed_head_sha256": "04b82fe1eab43d34c33853ef8335ce6b41c6952935f168114c1ce1d1bdcf958d",
+        "runtime_archive_sha256": "04b82fe1eab43d34c33853ef8335ce6b41c6952935f168114c1ce1d1bdcf958d"
+      },
+      {
+        "action": "M",
+        "path": "src/trader/admin/vault/errors.py",
+        "reviewed_head_sha256": "86d558afded7f668ec0f49d782692fe92404e755a27187b89aae5d03a96a09fa",
+        "runtime_archive_sha256": "86d558afded7f668ec0f49d782692fe92404e755a27187b89aae5d03a96a09fa"
+      },
+      {
+        "action": "A",
+        "path": "src/trader/admin/vault/fileformat.py",
+        "reviewed_head_sha256": "48eda4f4afbaaaaf020c23d116e4dfc1d52984cbdcf2196dabaca0a001487da7",
+        "runtime_archive_sha256": "48eda4f4afbaaaaf020c23d116e4dfc1d52984cbdcf2196dabaca0a001487da7"
+      },
+      {
+        "action": "A",
+        "path": "src/trader/admin/vault/filevault.py",
+        "reviewed_head_sha256": "3886a60386080440b1b811069155b10de4c3d1e9cdbe44d6a5da86fd8cd5b331",
+        "runtime_archive_sha256": "3886a60386080440b1b811069155b10de4c3d1e9cdbe44d6a5da86fd8cd5b331"
+      },
+      {
+        "action": "M",
+        "path": "src/trader/admin/vault/keypairs.py",
+        "reviewed_head_sha256": "1daa0eb98e657709f85d40618205ff8ee4bae67a7beb502fe18a5ba6243cdb5f",
+        "runtime_archive_sha256": "1daa0eb98e657709f85d40618205ff8ee4bae67a7beb502fe18a5ba6243cdb5f"
+      },
+      {
+        "action": "M",
+        "path": "src/trader/admin/vault/memory.py",
+        "reviewed_head_sha256": "71a41ee40a66a1cd2e7c28929386e535e180005e2fa71370cece502a3ffc5c5a",
+        "runtime_archive_sha256": "71a41ee40a66a1cd2e7c28929386e535e180005e2fa71370cece502a3ffc5c5a"
+      },
+      {
+        "action": "A",
+        "path": "src/trader/admin/vault/process_guard.py",
+        "reviewed_head_sha256": "d0fb9498e96f6ef498b02ce1cc878649c9cbca244188017fc566dee22ee256e7",
+        "runtime_archive_sha256": "d0fb9498e96f6ef498b02ce1cc878649c9cbca244188017fc566dee22ee256e7"
+      },
+      {
+        "action": "A",
+        "path": "src/trader/admin/vault/production.py",
+        "reviewed_head_sha256": "ac283366f6c002396249a2f0eabfe7cf4b2fe274d98985cf856461e0edec036c",
+        "runtime_archive_sha256": "ac283366f6c002396249a2f0eabfe7cf4b2fe274d98985cf856461e0edec036c"
+      },
+      {
+        "action": "M",
+        "path": "src/trader/admin/vault/secret.py",
+        "reviewed_head_sha256": "b71f7d32873aca6211ca2ec94947bcaaabd1217305448b383cbd69f510c27165",
+        "runtime_archive_sha256": "b71f7d32873aca6211ca2ec94947bcaaabd1217305448b383cbd69f510c27165"
+      },
+      {
+        "action": "M",
+        "path": "src/trader/admin/vault/vault.py",
+        "reviewed_head_sha256": "04fd47406983ad57d35058dc75bfa6a8c6a837ebe393edbbf2e5cc7eb23be39d",
+        "runtime_archive_sha256": "04fd47406983ad57d35058dc75bfa6a8c6a837ebe393edbbf2e5cc7eb23be39d"
+      },
+      {
+        "action": "A",
+        "path": "src/trader/admin/vault/vault_commands.py",
+        "reviewed_head_sha256": "bd38bc23c0e6a2708a372d21c5c422fee6e15c010f18ebfaaed7ace5d9913cf6",
+        "runtime_archive_sha256": "bd38bc23c0e6a2708a372d21c5c422fee6e15c010f18ebfaaed7ace5d9913cf6"
+      },
+      {
+        "action": "A",
+        "path": "src/trader/admin/vault/vaultkey.py",
+        "reviewed_head_sha256": "6fb50dbb3e0b1733e9d353be7e07abfdc97f2ca358304e407919e362b2d99cde",
+        "runtime_archive_sha256": "6fb50dbb3e0b1733e9d353be7e07abfdc97f2ca358304e407919e362b2d99cde"
+      },
+      {
+        "action": "D",
+        "path": "src/trader/admin/vault/windows.py",
+        "reviewed_head_sha256": null,
+        "runtime_archive_sha256": null
+      },
+      {
+        "action": "M",
+        "path": "tests/architecture/rules/contracts.py",
+        "reviewed_head_sha256": "ec17ecc65edba22ac49976cb35b122151e45bb8d03034c9aeeed8368eeb98bb5",
+        "runtime_archive_sha256": "ec17ecc65edba22ac49976cb35b122151e45bb8d03034c9aeeed8368eeb98bb5"
+      },
+      {
+        "action": "M",
+        "path": "tests/architecture/rules/linter.py",
+        "reviewed_head_sha256": "3fef35cfd89af699b9701ec4e73c09ba2440a1f922061f5a3cb618e07c9b6a9a",
+        "runtime_archive_sha256": "3fef35cfd89af699b9701ec4e73c09ba2440a1f922061f5a3cb618e07c9b6a9a"
+      },
+      {
+        "action": "M",
+        "path": "tests/architecture/rules/scope.py",
+        "reviewed_head_sha256": "512bcef232ab0ed8b626b7674999965d42d6a02e685ac11dd994fe8b7a91acdf",
+        "runtime_archive_sha256": "512bcef232ab0ed8b626b7674999965d42d6a02e685ac11dd994fe8b7a91acdf"
+      },
+      {
+        "action": "A",
+        "path": "tests/architecture/rules/vault_crypto.py",
+        "reviewed_head_sha256": "c0d7f9c895d910f20f1b58e6d7da73c496131e559142f27d96e316c126e2b470",
+        "runtime_archive_sha256": "c0d7f9c895d910f20f1b58e6d7da73c496131e559142f27d96e316c126e2b470"
+      },
+      {
+        "action": "M",
+        "path": "tests/architecture/test_import_contracts.py",
+        "reviewed_head_sha256": "7d9bfe58d066c762d4e3680f36831edaab1328c4d7603436cd9a79374997f4f1",
+        "runtime_archive_sha256": "7d9bfe58d066c762d4e3680f36831edaab1328c4d7603436cd9a79374997f4f1"
+      },
+      {
+        "action": "M",
+        "path": "tests/architecture/test_import_contracts_sb.py",
+        "reviewed_head_sha256": "f909bb16add7cb9cb8d7077c4574e9add9859088576dcf8b4d3874af4d69fa9d",
+        "runtime_archive_sha256": "f909bb16add7cb9cb8d7077c4574e9add9859088576dcf8b4d3874af4d69fa9d"
+      },
+      {
+        "action": "M",
+        "path": "tests/architecture/test_process_boundaries.py",
+        "reviewed_head_sha256": "8fcdff3c3693221e674a88b2ea291014b9f1c9c6c0a5432f1e7781cbd1798bef",
+        "runtime_archive_sha256": "8fcdff3c3693221e674a88b2ea291014b9f1c9c6c0a5432f1e7781cbd1798bef"
+      },
+      {
+        "action": "M",
+        "path": "tests/architecture/test_tripwires.py",
+        "reviewed_head_sha256": "419bb56fe61b9e54bf5ef19ab0dcad38c04a1c2a7562a01097525deec9d53d94",
+        "runtime_archive_sha256": "419bb56fe61b9e54bf5ef19ab0dcad38c04a1c2a7562a01097525deec9d53d94"
+      },
+      {
+        "action": "A",
+        "path": "tests/fixtures/vault/linux_vault_v1.json",
+        "reviewed_head_sha256": "e96062b023ee2f976f43f5dd4fd906833ed610d29945b494761d192d5f4b8447",
+        "runtime_archive_sha256": "e96062b023ee2f976f43f5dd4fd906833ed610d29945b494761d192d5f4b8447"
+      },
+      {
+        "action": "M",
+        "path": "tests/unit/boundary/test_scope_rule.py",
+        "reviewed_head_sha256": "d0fdf5c6487eca7d91af1d0c39fbdf339061cf1213cbe5fbcf88b594542b3a3b",
+        "runtime_archive_sha256": "d0fdf5c6487eca7d91af1d0c39fbdf339061cf1213cbe5fbcf88b594542b3a3b"
+      },
+      {
+        "action": "M",
+        "path": "tests/unit/ctl/test_entry.py",
+        "reviewed_head_sha256": "76130bc392e4387c880e383e7daff1fff65aaca8a3e80777a6f305e154267971",
+        "runtime_archive_sha256": "76130bc392e4387c880e383e7daff1fff65aaca8a3e80777a6f305e154267971"
+      },
+      {
+        "action": "M",
+        "path": "tests/unit/ctl/test_key_model_wiring.py",
+        "reviewed_head_sha256": "f59c22b7d1fa070b0151a69abf9b7062ec7c6603dbbd432062b23c64f913da64",
+        "runtime_archive_sha256": "f59c22b7d1fa070b0151a69abf9b7062ec7c6603dbbd432062b23c64f913da64"
+      },
+      {
+        "action": "M",
+        "path": "tests/unit/ctl/test_market_entry.py",
+        "reviewed_head_sha256": "e6326698d0a0a1764554999d6818b4e12fdbb1d1e6aba0bd824197c100aa45d8",
+        "runtime_archive_sha256": "e6326698d0a0a1764554999d6818b4e12fdbb1d1e6aba0bd824197c100aa45d8"
+      },
+      {
+        "action": "M",
+        "path": "tests/unit/ctl/test_paper_engine_end_to_end.py",
+        "reviewed_head_sha256": "a050bd1dff5ff4fbc67f24268ce6fceb43e171630a61b8927832aecc815f2f91",
+        "runtime_archive_sha256": "a050bd1dff5ff4fbc67f24268ce6fceb43e171630a61b8927832aecc815f2f91"
+      },
+      {
+        "action": "M",
+        "path": "tests/unit/ctl/test_public_composition.py",
+        "reviewed_head_sha256": "3a19b0e5cfa3db7ca68f87adfcf6822ddf28ddeff943a6a52c935377c8f5a38a",
+        "runtime_archive_sha256": "3a19b0e5cfa3db7ca68f87adfcf6822ddf28ddeff943a6a52c935377c8f5a38a"
+      },
+      {
+        "action": "M",
+        "path": "tests/unit/ctl/test_real_wiring.py",
+        "reviewed_head_sha256": "dd35c9f60d196ae6d3b588f018f9e362e55bc4cc73adcf775422ea7a72dd342c",
+        "runtime_archive_sha256": "dd35c9f60d196ae6d3b588f018f9e362e55bc4cc73adcf775422ea7a72dd342c"
+      },
+      {
+        "action": "M",
+        "path": "tests/unit/ctl/test_risk_command.py",
+        "reviewed_head_sha256": "22e334b3f73bd6cd5ff7ce076b00a0eebb61828aeb77117edcbecfbe8a2375ce",
+        "runtime_archive_sha256": "22e334b3f73bd6cd5ff7ce076b00a0eebb61828aeb77117edcbecfbe8a2375ce"
+      },
+      {
+        "action": "M",
+        "path": "tests/unit/scaffold/test_linux_gate.py",
+        "reviewed_head_sha256": "16e913c3ddae8e7761187611896d93163065755fe695da40a1c0c61ad7830142",
+        "runtime_archive_sha256": "16e913c3ddae8e7761187611896d93163065755fe695da40a1c0c61ad7830142"
+      },
+      {
+        "action": "A",
+        "path": "tests/unit/scaffold/test_no_windows.py",
+        "reviewed_head_sha256": "bc6da7c7908d822ae34406e62c1003ab6141a372a033012834523dc7230c1060",
+        "runtime_archive_sha256": "bc6da7c7908d822ae34406e62c1003ab6141a372a033012834523dc7230c1060"
+      },
+      {
+        "action": "M",
+        "path": "tests/unit/vault/conftest.py",
+        "reviewed_head_sha256": "0f75b2d3614258bedb6dba67647c21e953b53c92f9c4fca12d4cb2bc1004ab1b",
+        "runtime_archive_sha256": "0f75b2d3614258bedb6dba67647c21e953b53c92f9c4fca12d4cb2bc1004ab1b"
+      },
+      {
+        "action": "D",
+        "path": "tests/unit/vault/recording_backend.py",
+        "reviewed_head_sha256": null,
+        "runtime_archive_sha256": null
+      },
+      {
+        "action": "M",
+        "path": "tests/unit/vault/support.py",
+        "reviewed_head_sha256": "58915f61dfdebe277c9538fb49fbc084b8d37f1b44c3424f17e9b6225fcd6d64",
+        "runtime_archive_sha256": "58915f61dfdebe277c9538fb49fbc084b8d37f1b44c3424f17e9b6225fcd6d64"
+      },
+      {
+        "action": "A",
+        "path": "tests/unit/vault/test_authenticated_payload.py",
+        "reviewed_head_sha256": "70950589927999fcc1725db55b2890fa5d4a43272999a6149956ab8e99993925",
+        "runtime_archive_sha256": "70950589927999fcc1725db55b2890fa5d4a43272999a6149956ab8e99993925"
+      },
+      {
+        "action": "M",
+        "path": "tests/unit/vault/test_commands.py",
+        "reviewed_head_sha256": "019656482370c518bd1a0f2e8933bf47d9426c12c08dcef4704e39c2b16a8580",
+        "runtime_archive_sha256": "019656482370c518bd1a0f2e8933bf47d9426c12c08dcef4704e39c2b16a8580"
+      },
+      {
+        "action": "D",
+        "path": "tests/unit/vault/test_credman_requirement.py",
+        "reviewed_head_sha256": null,
+        "runtime_archive_sha256": null
+      },
+      {
+        "action": "A",
+        "path": "tests/unit/vault/test_entry_payload.py",
+        "reviewed_head_sha256": "4c7e8b380b64e28fd80cc4ffb240f75bbf67e7eb0f1d6a2c6f2ff4e6797de6ee",
+        "runtime_archive_sha256": "4c7e8b380b64e28fd80cc4ffb240f75bbf67e7eb0f1d6a2c6f2ff4e6797de6ee"
+      },
+      {
+        "action": "A",
+        "path": "tests/unit/vault/test_file_composition.py",
+        "reviewed_head_sha256": "2ec62a41c5c979689b37b609d91e649d8c67850f1f389a6bb39a11cb0dbda014",
+        "runtime_archive_sha256": "2ec62a41c5c979689b37b609d91e649d8c67850f1f389a6bb39a11cb0dbda014"
+      },
+      {
+        "action": "A",
+        "path": "tests/unit/vault/test_file_header.py",
+        "reviewed_head_sha256": "c9e1d4581f09919f2de7dafff8e79137eda19812aaa57e7173cea4f3d93ef6f5",
+        "runtime_archive_sha256": "c9e1d4581f09919f2de7dafff8e79137eda19812aaa57e7173cea4f3d93ef6f5"
+      },
+      {
+        "action": "A",
+        "path": "tests/unit/vault/test_file_vault_io.py",
+        "reviewed_head_sha256": "a32c88be3b623a0ae9cd75102d97b8ed55e077dfbe27cfd1d2b56636a96184dd",
+        "runtime_archive_sha256": "a32c88be3b623a0ae9cd75102d97b8ed55e077dfbe27cfd1d2b56636a96184dd"
+      },
+      {
+        "action": "A",
+        "path": "tests/unit/vault/test_index_codec.py",
+        "reviewed_head_sha256": "1184d147234f7651fe2da38e506cfd3cca54e2ff10cd93f72175c7c81f697cf9",
+        "runtime_archive_sha256": "1184d147234f7651fe2da38e506cfd3cca54e2ff10cd93f72175c7c81f697cf9"
+      },
+      {
+        "action": "A",
+        "path": "tests/unit/vault/test_key_intake.py",
+        "reviewed_head_sha256": "f9686422cc68651cdb97389e7483ee3ab0e12d871915b89e1fc6a86dd99b29ab",
+        "runtime_archive_sha256": "f9686422cc68651cdb97389e7483ee3ab0e12d871915b89e1fc6a86dd99b29ab"
+      },
+      {
+        "action": "M",
+        "path": "tests/unit/vault/test_keypairs_rsa.py",
+        "reviewed_head_sha256": "5b67180fadf07eb679db100f1c560f4f4a4c2972299ea59bd41c85df4c8a9d74",
+        "runtime_archive_sha256": "5b67180fadf07eb679db100f1c560f4f4a4c2972299ea59bd41c85df4c8a9d74"
+      },
+      {
+        "action": "A",
+        "path": "tests/unit/vault/test_linux_cli.py",
+        "reviewed_head_sha256": "d751ad365af99d9bfca5f5ea4e6d548f3e6515e5e9c9daa448b53a2bcba6ee9b",
+        "runtime_archive_sha256": "d751ad365af99d9bfca5f5ea4e6d548f3e6515e5e9c9daa448b53a2bcba6ee9b"
+      },
+      {
+        "action": "A",
+        "path": "tests/unit/vault/test_linux_vault_vectors.py",
+        "reviewed_head_sha256": "aa143fb442b4e649039ed8bcdf8841d7856691067b0962fd7680f82b837a5472",
+        "runtime_archive_sha256": "aa143fb442b4e649039ed8bcdf8841d7856691067b0962fd7680f82b837a5472"
+      },
+      {
+        "action": "M",
+        "path": "tests/unit/vault/test_no_secret_leak.py",
+        "reviewed_head_sha256": "fd822e3042b14ba092e1c44cafec7e655d0f3942c4127241e26fa8b6d85d11eb",
+        "runtime_archive_sha256": "fd822e3042b14ba092e1c44cafec7e655d0f3942c4127241e26fa8b6d85d11eb"
+      },
+      {
+        "action": "M",
+        "path": "tests/unit/vault/test_private_half.py",
+        "reviewed_head_sha256": "533d9228b7487acff204afa2fb5db86ced5c77aebe878c4564cb7f8f75ba2906",
+        "runtime_archive_sha256": "533d9228b7487acff204afa2fb5db86ced5c77aebe878c4564cb7f8f75ba2906"
+      },
+      {
+        "action": "A",
+        "path": "tests/unit/vault/test_process_guard.py",
+        "reviewed_head_sha256": "de8aa832a5bb35e983242dbe47d2f4beeb5c04fd3b1c4dc24cce1a8de789e603",
+        "runtime_archive_sha256": "de8aa832a5bb35e983242dbe47d2f4beeb5c04fd3b1c4dc24cce1a8de789e603"
+      },
+      {
+        "action": "M",
+        "path": "tests/unit/vault/test_static_rules.py",
+        "reviewed_head_sha256": "9123fc1c2f67e9a7aff2016f3f1177e90d2d85dc38e4bc130c4fac37428d51d9",
+        "runtime_archive_sha256": "9123fc1c2f67e9a7aff2016f3f1177e90d2d85dc38e4bc130c4fac37428d51d9"
+      },
+      {
+        "action": "A",
+        "path": "tests/unit/vault/test_subkeys.py",
+        "reviewed_head_sha256": "4a49e232e1126ae91f9795c157ef37a6db24f70894a43b21b5e7259cfaf17faa",
+        "runtime_archive_sha256": "4a49e232e1126ae91f9795c157ef37a6db24f70894a43b21b5e7259cfaf17faa"
+      },
+      {
+        "action": "A",
+        "path": "tests/unit/vault/test_vault_commands.py",
+        "reviewed_head_sha256": "a1dfd003e567fdcf1a57c0c272bd479d1910540221bcc2abcdcb0aa60124b0f8",
+        "runtime_archive_sha256": "a1dfd003e567fdcf1a57c0c272bd479d1910540221bcc2abcdcb0aa60124b0f8"
+      },
+      {
+        "action": "M",
+        "path": "tests/unit/vault/test_vault_contract.py",
+        "reviewed_head_sha256": "71b75f2b8e15d52bcca943b6f0c863a74fd5aabe3a277b07a67119eada7e39a6",
+        "runtime_archive_sha256": "71b75f2b8e15d52bcca943b6f0c863a74fd5aabe3a277b07a67119eada7e39a6"
+      },
+      {
+        "action": "A",
+        "path": "tests/unit/vault/test_vault_key.py",
+        "reviewed_head_sha256": "0012552f49e00b583194676a133b15688b61717cffcf0ef0f0d52a6845a2cd6a",
+        "runtime_archive_sha256": "0012552f49e00b583194676a133b15688b61717cffcf0ef0f0d52a6845a2cd6a"
+      },
+      {
+        "action": "A",
+        "path": "tests/unit/vault/test_vault_states.py",
+        "reviewed_head_sha256": "624fa8d69796017fbbf0265f0f629d740ca33ed42b06f182c27371d2e0fb24eb",
+        "runtime_archive_sha256": "624fa8d69796017fbbf0265f0f629d740ca33ed42b06f182c27371d2e0fb24eb"
+      },
+      {
+        "action": "D",
+        "path": "tests/unit/vault/test_windows_real.py",
+        "reviewed_head_sha256": null,
+        "runtime_archive_sha256": null
+      },
+      {
+        "action": "D",
+        "path": "tests/unit/vault/test_windows_vault.py",
+        "reviewed_head_sha256": null,
+        "runtime_archive_sha256": null
+      }
+    ]
+  },
+  "authority_read": [
+    "canonical AGENTS.md",
+    "current HANDOFF Now and work board; historical entries are not a todo list",
+    "RULES-PRECEDENCE Linux amendments",
+    "readme-answers Q-SI3-1/A3 800-808 and Linux reaffirmation1010-1018",
+    "readme-answers cancellation of per-slice independent-review blocking",
+    "existing shared MEMORY.md index and project_pr-workflow.md",
+    "Linux plan L6 302-356 and L7 358-386"
+  ],
+  "integrated_seams": [
+    {
+      "scope": "Vault format, derivation, authenticated index/entry and bounds",
+      "disposition": "SOURCE_COHERENT",
+      "detail": "Read current fileformat.py in full. HKDF index/entry/key-id domains; AESGCM header64 AAD and key-id/namespace/name entry AAD; current-first candidate identity; exact native shapes/canonical JSON; physical1MiB/512entries/64KiB bounds and fixed error-stage precedence retained. No new cryptographic design or old credential access."
+    },
+    {
+      "scope": "Owned filesystem transaction graph and CRUD",
+      "disposition": "SOURCE_COHERENT",
+      "detail": "Read current filevault.py in full. Checked ancestor/final UID/modes and NOFOLLOW descriptors, original32 kernel definitions reused, explicit create, independent cooperative flock with original5s deadline, reread under lock, fsynced complete temp, prev barrier then primary barrier, managed10 plus allowed one interrupted-prune backup, truthful uncertain/committed-cleanup outcomes and no mutation retry."
+    },
+    {
+      "scope": "Rotation, restore and reinitialization composition",
+      "disposition": "SOURCE_COHERENT",
+      "detail": "Rotation authenticates all next-key candidate records before publication and purges managed old-key history only afterwards. Restore verifies authenticated generation operands and retains its source before replacement; CLI requires exact interactive RESTORE. Reinitialization independently requires REPLACE, retains every safe old ciphertext inode and durable archive barriers before emptyg1 publication, does not use lost keys to decrypt old data and never prunes existing lost archives. Prior two recovery findings are implemented in current source."
+    },
+    {
+      "scope": "Actual Linux process guard, FIFO intake and custody",
+      "disposition": "SOURCE_COHERENT",
+      "detail": "Both secret-capable roots invoke Linux umask077/RLIMIT_CORE0/non-dumpable guard before actual key intake/generation/derivation/operations; existing package definition imports are not claimed pre-import hardening. FIFO-only two-line1KiB bounded fd intake, descriptor ownership and no env/argv-key fallback. Factory captures/registers original current+next masters before callback and wipes those held masters in finally. Same registered Masker reaches stdout/stderr and KeyManager observer."
+    },
+    {
+      "scope": "Public market/risk and protected CLI lifecycle",
+      "disposition": "SOURCE_COHERENT",
+      "detail": "Public routes dispatch before protected imports, leave key fd caller-owned, retain neutral market/risk dispatch semantics. Protected factory is genuine FileVault; missing backend refuses instead of fake success. Existing key/secret command laws, public-only key export, hidden exchange-secret prompt and postpublication/interruption truth remain."
+    },
+    {
+      "scope": "A3/SI3 boundary and public KAT data",
+      "disposition": "SOURCE_COHERENT",
+      "detail": "CORE fileformat shares synthetic public KAT data semantically identical to the retained format-key candidate; current fixture matches Git and manifest. No production SAFE_BOX cross-import, TMP-SB-L6 grant or frozen LOCKED boundary edit occurs in full PR18 diff. Existing own CORE Vault/KeyManager untilSI9 is explicitly authorized."
+    },
+    {
+      "scope": "Retired Windows implementation and portable oracle preservation",
+      "disposition": "SOURCE_COHERENT",
+      "detail": "Full70-path diff inspected as an integrated scope; actual Windows backend/helper/tests and both markers removed. Portable native private-half, RSA storage/sign/delete, leak and Vault contract laws are retained/ported with real FileVault witnesses and actual held consumer identity assertions. Original financial/product limits and clocks are not relaxed; the PAPER diagnostic changes only failure context. Prior bounded pure-kernel/control reviews are reused with their qualifications."
+    },
+    {
+      "scope": "Strict gate, native profiles and finite Windows guard",
+      "disposition": "SOURCE_COHERENT",
+      "detail": "No transition ledger loader/baseline/owner waiver remains. Every observed pytest failure kind/mypy diagnostic and unapproved/unaccounted skip is RED; missing/mismatched/low-count report and diagnostic exit1 without diagnostics are RED. Empty explicit skip allowset, floor15800, limits/resources/slots/locks and ARM profile retained. Finite origin projection retains observed prefixes, joins monotonically to fixed point without arbitrary iteration cap, and preserves old detection predicates with cycle/sink/long-chain controls."
+    }
+  ],
+  "retained_evidence": [
+    {
+      "label": "L6 transition gate, bounded and historical; not strict L7",
+      "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L6-NOTE-LITERAL-SOURCE\\gate-L6-REPAIRED-ACCEPTANCE-result.json",
+      "result_sha256": "859f350c831296fe17ce2df181724634b53461b2547dfea3cd02dd7cec3a0ad2",
+      "raw_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L6-NOTE-LITERAL-SOURCE\\gate-L6-REPAIRED-ACCEPTANCE.log",
+      "raw_sha256": "dee4dc9faffc3c77d5ddb3bf19ae1234624dd2707c8bc090e88281c75330ce1c",
+      "raw_digest_verified": true,
+      "saved_result": {
+        "head": "b29c9524d3b033c7f9d89d9656b10f8a2b034eee",
+        "exit": 0,
+        "source_unchanged": true,
+        "log_sha256": "dee4dc9faffc3c77d5ddb3bf19ae1234624dd2707c8bc090e88281c75330ce1c"
+      },
+      "native_result_documents": []
+    },
+    {
+      "label": "L7 strict judge: 92 actual PASS on 9a217d70",
+      "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L7-STRICT-SOURCE\\L7-STRICT-JUDGE\\result.json",
+      "result_sha256": "7dede26ca6e19b7312e93155330f7bc912d91c5e0c170780f7826fe4d4fd2164",
+      "raw_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L7-STRICT-SOURCE\\L7-STRICT-JUDGE\\run.log",
+      "raw_sha256": "14372bd46343886112e9af7263fb6f2296c44298bff4f8af16867c8f3bc17a2f",
+      "raw_digest_verified": true,
+      "saved_result": {
+        "head": "9a217d709d054a340e9716c34cc3fc32a596b416",
+        "exit": 0,
+        "source_unchanged": true,
+        "log_sha256": "14372bd46343886112e9af7263fb6f2296c44298bff4f8af16867c8f3bc17a2f"
+      },
+      "native_result_documents": [
+        {
+          "started_utc": "2026-10-25T10:36:09.930370+00:00",
+          "machine": "x86_64",
+          "python": "3.14.8",
+          "max_rss_kib": 67252,
+          "steps": {
+            "snapshot": {
+              "exit": 0,
+              "seconds": 13.6,
+              "tail": "{\"files\": 1296, \"directories\": 136, \"skipped\": 0}",
+              "files": 1296,
+              "directories": 136,
+              "skipped": 0
+            },
+            "install": {
+              "exit": 0,
+              "seconds": 2.2,
+              "tail": ""
+            },
+            "pytest-B": {
+              "exit": 0,
+              "seconds": 2.2,
+              "tail": "",
+              "report": {
+                "exit_status": 0,
+                "outcomes": {
+                  "passed": 92
+                },
+                "deselected": 0,
+                "failures": [],
+                "skips": {}
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "label": "Original ported batch: -9 with report null; 23 dots UNJUDGED",
+      "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L7-STRICT-SOURCE\\L7-PORTED-CONTROLS\\result.json",
+      "result_sha256": "c44b37f00cf7e18b4cd5e35b236308724d0edbee3c90dc8965719ae7e6367c37",
+      "raw_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L7-STRICT-SOURCE\\L7-PORTED-CONTROLS\\run.log",
+      "raw_sha256": "6f514175e9272b9e4974110839b80a8511c96f5c672040063965bf1c1e216c53",
+      "raw_digest_verified": true,
+      "saved_result": {
+        "source": "9a217d709d054a340e9716c34cc3fc32a596b416",
+        "exit": 1,
+        "source_unchanged": true,
+        "actualWT_atstart_byteexact": true,
+        "pins": 1296,
+        "leg": "B",
+        "log_sha256": "6f514175e9272b9e4974110839b80a8511c96f5c672040063965bf1c1e216c53",
+        "autoretry": false
+      },
+      "native_result_documents": [
+        {
+          "started_utc": "2026-10-25T10:36:34.174598+00:00",
+          "machine": "x86_64",
+          "python": "3.14.8",
+          "max_rss_kib": 4206052,
+          "steps": {
+            "snapshot": {
+              "exit": 0,
+              "seconds": 12.5,
+              "tail": "{\"files\": 1296, \"directories\": 136, \"skipped\": 0}",
+              "files": 1296,
+              "directories": 136,
+              "skipped": 0
+            },
+            "install": {
+              "exit": 0,
+              "seconds": 2.2,
+              "tail": ""
+            },
+            "pytest-B": {
+              "exit": -9,
+              "seconds": 255.7,
+              "tail": "no report was written",
+              "report": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "label": "Finite guard: 60 actual PASS, no skip, e137",
+      "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L7-ALIAS-FINITE-SOURCE\\L7-FINITE-GUARD\\result.json",
+      "result_sha256": "c6f44fa62be7cb2f174bf398c5825c22a5f81bdfe29bc2868a20160dd12073c1",
+      "raw_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L7-ALIAS-FINITE-SOURCE\\L7-FINITE-GUARD\\run.log",
+      "raw_sha256": "02311c9c6d2c577ea4e45c3d877d7e55bb13b216437bfe7eaf8853a225f9c272",
+      "raw_digest_verified": true,
+      "saved_result": {
+        "head": "e137094339d4f6484b0c5abc1e84dca97831483a",
+        "exit": 0,
+        "source_unchanged": true,
+        "log_sha256": "02311c9c6d2c577ea4e45c3d877d7e55bb13b216437bfe7eaf8853a225f9c272"
+      },
+      "native_result_documents": [
+        {
+          "started_utc": "2026-10-25T11:05:40.015102+00:00",
+          "machine": "x86_64",
+          "python": "3.14.8",
+          "max_rss_kib": 75964,
+          "steps": {
+            "snapshot": {
+              "exit": 0,
+              "seconds": 4.5,
+              "tail": "{\"files\": 1296, \"directories\": 136, \"skipped\": 0}",
+              "files": 1296,
+              "directories": 136,
+              "skipped": 0
+            },
+            "install": {
+              "exit": 0,
+              "seconds": 3.0,
+              "tail": ""
+            },
+            "pytest-B": {
+              "exit": 0,
+              "seconds": 14.1,
+              "tail": "",
+              "report": {
+                "exit_status": 0,
+                "outcomes": {
+                  "passed": 60
+                },
+                "deselected": 0,
+                "failures": [],
+                "skips": {}
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "label": "Other sixteen selectors: 28 actual PASS, no skip, e137, separate from guard",
+      "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L7-ALIAS-FINITE-SOURCE\\L7-PORTED-UNJUDGED16\\result.json",
+      "result_sha256": "eac24a8d088dce23572f90445817125b52f17733607005694f502e5fb27cdc22",
+      "raw_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L7-ALIAS-FINITE-SOURCE\\L7-PORTED-UNJUDGED16\\run.log",
+      "raw_sha256": "ebb4fcc476018ba0f1e735a363e7a300e72f3a7d17592569e4b57d6d352e2471",
+      "raw_digest_verified": true,
+      "saved_result": {
+        "source": "e137094339d4f6484b0c5abc1e84dca97831483a",
+        "exit": 0,
+        "source_unchanged": true,
+        "actualWT_atstart_byteexact": true,
+        "pins": 1296,
+        "leg": "B",
+        "log_sha256": "ebb4fcc476018ba0f1e735a363e7a300e72f3a7d17592569e4b57d6d352e2471",
+        "autoretry": false
+      },
+      "native_result_documents": [
+        {
+          "started_utc": "2026-10-25T11:05:40.015328+00:00",
+          "machine": "x86_64",
+          "python": "3.14.8",
+          "max_rss_kib": 138416,
+          "steps": {
+            "snapshot": {
+              "exit": 0,
+              "seconds": 4.5,
+              "tail": "{\"files\": 1296, \"directories\": 136, \"skipped\": 0}",
+              "files": 1296,
+              "directories": 136,
+              "skipped": 0
+            },
+            "install": {
+              "exit": 0,
+              "seconds": 3.0,
+              "tail": ""
+            },
+            "pytest-B": {
+              "exit": 0,
+              "seconds": 9.0,
+              "tail": "",
+              "report": {
+                "exit_status": 0,
+                "outcomes": {
+                  "passed": 28
+                },
+                "deselected": 0,
+                "failures": [],
+                "skips": {}
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "label": "Current L7 ARM: 1321 actual PASS, no skip/deselection/failure, e137",
+      "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L7-ALIAS-FINITE-SOURCE\\arm64-L7-NATIVE-ARM-result.json",
+      "result_sha256": "644976dcaf3421454b73d0c734c28dcefb2f5cbfd60628e6a6949f56e8784dde",
+      "raw_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L7-ALIAS-FINITE-SOURCE\\arm64-L7-NATIVE-ARM.log",
+      "raw_sha256": "e511513cc4651b6985b2374eed32d2bb74930ee6de5e206ab1f8126acf3b6e1f",
+      "raw_digest_verified": true,
+      "saved_result": {
+        "head": "e137094339d4f6484b0c5abc1e84dca97831483a",
+        "exit": 0,
+        "source_unchanged": true,
+        "log_sha256": "e511513cc4651b6985b2374eed32d2bb74930ee6de5e206ab1f8126acf3b6e1f"
+      },
+      "native_result_documents": [
+        {
+          "started_utc": "2026-10-25T11:13:12.353170+00:00",
+          "machine": "aarch64",
+          "python": "3.14.8",
+          "max_rss_kib": 339184,
+          "steps": {
+            "snapshot": {
+              "exit": 0,
+              "seconds": 20.6,
+              "tail": "{\"files\": 1296, \"directories\": 136, \"skipped\": 0}",
+              "files": 1296,
+              "directories": 136,
+              "skipped": 0
+            },
+            "install": {
+              "exit": 0,
+              "seconds": 48.3,
+              "tail": ""
+            },
+            "pip-check": {
+              "exit": 0,
+              "seconds": 12.3,
+              "tail": "No broken requirements found."
+            },
+            "vp08-runtime": {
+              "exit": 0,
+              "seconds": 49.6,
+              "tail": "      \"version\": \"17.2\"\n    },\n    {\n      \"module\": \"httpx2\",\n      \"distribution\": \"httpx2\",\n      \"ok\": true,\n      \"version\": \"2.13.1\"\n    },\n    {\n      \"module\": \"mcp\",\n      \"distribution\": \"mcp\",\n      \"ok\": true,\n      \"version\": \"2.3.0\"\n    },\n    {\n      \"module\": \"cryptography\",\n      \"distribution\": \"cryptography\",\n      \"ok\": true,\n      \"version\": \"50.0.2\"\n    },\n    {\n      \"module\": \"cryptography.hazmat.primitives.asymmetric.ed25519\",\n      \"distribution\": \"cryptography\",\n      \"ok\": true,\n      \"version\": \"50.0.2\"\n    },\n    {\n      \"module\": \"cryptography.hazmat.primitives.asymmetric.rsa\",\n      \"distribution\": \"cryptography\",\n      \"ok\": true,\n      \"version\": \"50.0.2\"\n    },\n    {\n      \"module\": \"numpy\",\n      \"distribution\": \"numpy\",\n      \"ok\": true,\n      \"version\": \"2.5.3\"\n    }\n  ]\n}"
+            },
+            "vp08-dev": {
+              "exit": 0,
+              "seconds": 42.2,
+              "tail": "      \"version\": \"6.168.5\"\n    },\n    {\n      \"module\": \"coverage\",\n      \"distribution\": \"coverage\",\n      \"ok\": true,\n      \"version\": \"7.16.2\"\n    },\n    {\n      \"module\": \"pytest_cov\",\n      \"distribution\": \"pytest-cov\",\n      \"ok\": true,\n      \"version\": \"7.1.0\"\n    },\n    {\n      \"module\": \"mypy.version\",\n      \"distribution\": \"mypy\",\n      \"ok\": true,\n      \"version\": \"2.4.0\"\n    },\n    {\n      \"module\": \"importlinter\",\n      \"distribution\": \"import-linter\",\n      \"ok\": true,\n      \"version\": \"2.15\"\n    },\n    {\n      \"module\": \"grimp\",\n      \"distribution\": \"grimp\",\n      \"ok\": true,\n      \"version\": \"3.17\"\n    },\n    {\n      \"module\": \"setuptools\",\n      \"distribution\": \"setuptools\",\n      \"ok\": true,\n      \"version\": \"84.0.0\"\n    }\n  ]\n}"
+            },
+            "ruff-src": {
+              "exit": 0,
+              "seconds": 3.0,
+              "tail": "All checks passed!"
+            },
+            "pytest-spot": {
+              "exit": 0,
+              "seconds": 1081.2,
+              "tail": "",
+              "report": {
+                "exit_status": 0,
+                "outcomes": {
+                  "passed": 1321
+                },
+                "deselected": 0,
+                "failures": [],
+                "skips": {}
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "evidence_qualifications": {
+    "L6": "b29 transition GREEN is bounded, with each leg35041PASS/1knownL7FAIL/115knownWindows skips on the exact historical ledger. It is not strictL7 or a nonce10000 witness; original failures remain saved.",
+    "L6_component_reuse": "Prior ARM1321 f713, types51 59e, recovery70 including6SIGKILL and CORE1190/repaired4, CLI13, contract33, imports167, integration63/repaired8 and ledger11 remain their original source-qualified evidence. They were not repeated or summed as newly executed tests in this review.",
+    "type17": "Saved actual17-target typeGREEN on9a/raw63da153b is qualified by16 unchanged targets plus finite-guard shadowmypy1 GREEN with347 context pins. It is not a fresh actual17-target run or whole-project mypy acceptance.",
+    "OOM": "Original raw6f514175 has pytest exit-9, report null and23 unjudged progress dots. Current60 and28 terminal cohorts resolve their specified selectors without donating old dots as PASS.",
+    "ARM": "Current e137 L7ARM1321 terminal nativePASS/raw e511513c verified; this replaces the pending L7 ARM status without replaying the earlier qualified cohort.",
+    "no_new_execution": "This reviewer performed read-only source/diff/hash/JSON inspection and wrote only this cache report. No product import, crypto execution, pytest/mypy/native run, Docker/poll/stop, mutation witness, tracked edit, Git mutation, router action or credential/transcript access."
+  },
+  "prior_bounded_reviews": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\pr18-final-integration-review\\mv14-final-seam-review.json",
+      "sha256": "3dcd6e6ea0c11478e8a793cb188a4a9cae6fbe887a15176f3427e58037ed335e",
+      "status": "FINAL_SEAM_SOURCE_REVIEW_HOLD_TWO_REQUIRED_RECOVERY_FEATURES",
+      "qualification": "Reused bounded review only; independently inspected current critical production composition. Historical open findings are checked against current source, not silently discarded."
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\format-key-candidate\\proof\\handoff-independent-review.json",
+      "sha256": "971061ea85c6630adcafd6a0e4a62b4d6c4913d616e929910d2778ec27801f3b",
+      "status": "CLOSED_SOURCE_ONLY_ISSUES_EMPTY_NATIVE_PENDING",
+      "qualification": "Reused bounded review only; independently inspected current critical production composition. Historical open findings are checked against current source, not silently discarded."
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\reinitialize-owner-candidate-v2\\proof\\mv14-independent-review.json",
+      "sha256": "b52133ed70a32da8b3b20e0cddefb5c2ba0054e39abfc8a7830c3de6b09a3f11",
+      "status": "CLOSED_BOUNDED_TYPE_ONLY_OWNER_PAIR_PEER_ISSUES_EMPTY",
+      "qualification": "Reused bounded review only; independently inspected current critical production composition. Historical open findings are checked against current source, not silently discarded."
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l7-strict-gate-candidate\\proof\\kr4-independent-review.json",
+      "sha256": "413ad5b6c860c01a788fc8f35c8de725e48c0ea16778f1e51598e8c35ec8d587",
+      "status": "INDEPENDENT_STRICT3_SOURCE_REVIEW_CLOSED",
+      "qualification": "Reused bounded review only; independently inspected current critical production composition. Historical open findings are checked against current source, not silently discarded."
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l7-alias-closure-candidate\\proof\\source-ready.json",
+      "sha256": "318ee7e334427e922275f0e283fec61219e81099e1f3ae917139f5d302d493e9",
+      "status": "SOURCE_FROZEN_SCOPED_STATIC_GREEN_NATIVE_PENDING",
+      "qualification": "Reused bounded review only; independently inspected current critical production composition. Historical open findings are checked against current source, not silently discarded."
+    }
+  ],
+  "acceptance_remaining": [
+    "Close PR18-L6-NONCE10000-EVIDENCE with actual source-bound 10,000 real public writes and nonce uniqueness witness, or an explicit authorized decision; no invented proof.",
+    "ROOT consumes the existing official strict L7-STRICT-ACCEPTANCE session60586 and validates both legs, tools, reports, source/image/locks and terminal verdict. It was still running at review checkpoint.",
+    "ROOT consumes the exact two required L7 causal mutations (src win32cred import and second LINUX_PORT_GRANTS row) under the separately claimed handoff_audit preparation. Unit negative snippets alone do not constitute these actual campaign results.",
+    "After all conditions, ROOT independently verifies expected PR head, applicable evidence and actual GitHub merge result. This report gives no merge instruction before those conditions."
+  ],
+  "outside_scope": [
+    "SI9 data migration/CORE vault deletion",
+    "later H1 kill200/crossUID L9 requirements",
+    "deployment/router synchronization explicitly deferred by user",
+    "LIVE/account activation/paid service calls",
+    "claims of erasing immutable/interpreter/native copies, malicious same-UID/root safety, or device power-loss durability"
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "schema": "pr18-same-integrated-review-finding-followup-v1",
+  "reviewer": "Codex /root/linux_final_review",
+  "finding": "PR18-L6-NONCE10000-EVIDENCE",
+  "status": "WITNESS_V2_SOURCE_ADEQUATE_ACTUAL_TERMINAL_PENDING",
+  "original_review_preserved": {
+    "review.json": "8e6eff02cf621e4094c857d3ee9293eff59b782b04bc4d53e935717216b76b89",
+    "review.md": "718cc5c57c7ec1500cffd12cafb7bdd3aea015b8f02c522a1cbe4dbd8b5e1dfd"
+  },
+  "source": "e137094339d4f6484b0c5abc1e84dca97831483a",
+  "witness": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-l6-nonce-10000\\witness.py",
+    "sha256": "1159f621053ab630ba51d5bebb12d8f804ad92eed9ebd5147ee4927b8f6ae4d9",
+    "ready_sha256": "071a060dc3a0539f7c3136680d8a01428e16fdfc4e6729e9771903c885a61c1b",
+    "embedded_native_payload_exact": true,
+    "selection_sha256": "48935d31ce238edff336a247f1ab981d9010376760ff51636f6bf7f4e280c7bf"
+  },
+  "adequacy": [
+    "Exactly10000 native public FileVault.store calls after native explicit create; fixed valid name and changing synthetic values, no entropy/clock/filesystem monkeypatch or source mutation.",
+    "Literal independent64byte framing checks header[48:60] and authenticates each actual file header/body with held native index AEAD; independent JSON/base64 parser observes every changed entry nonce.",
+    "Separate index/entry derived-key domains retain10001/10000 unique nonce sets; require sequential raw generations1..10001 and native public reopen/generation/names/exists/fetch/status readback.",
+    "Actual UID1000/private scratch, regular UID600 files with legitimate hardlinks; V2 final inode path count equals native nlink and no unaccounted external hardlinks.",
+    "Critical source pins/module origins checked before/after; outer ROOT launcher binds full1296+ZIP/manifest and original official447gate/image/UID1000/4g/7200s/6slots/networknone.",
+    "Single terminal PASS record is produced only after all observation/readback/source checks and successful scratch cleanup. A partial/failing run cannot close this finding."
+  ],
+  "v1_qualification": "ROOT caught nlink1 witness assumption before any native execution. V1 retained; V2 changes only read/managed hardlink checks, not the10000 publication/nonce/generation/readback requirements. This was not a product failure.",
+  "required2_mutations": {
+    "status": "EXACT_TERMINAL_CALL_TRACES_INDEPENDENTLY_VERIFIED",
+    "root_report_sha256": "a652178aeb4a52c4dc704c7170a8f844f7a78c91c1566edb6e4cced957744c2e",
+    "container_raw_sha256": "9aa6b13a045f7ff8f6c37e260ae81a1c83596277aa1043ca7fa88169209e8567",
+    "assertions": [
+      "test_no_windows.py:274 assert found == {} reports entry.py imports win32cred",
+      "test_tripwires.py:504 assert len(LINUX_PORT_GRANTS) == 1 reports2 and memory.py extraGrant"
+    ],
+    "baselines_pids": [
+      17,
+      19
+    ],
+    "mutant_pids": [
+      21,
+      25
+    ],
+    "restored_pass_pids": [
+      23,
+      27
+    ],
+    "restore_byteexact": true,
+    "whole_Phase4_or_other_cohort_credit": false
+  },
+  "actual_nonce_terminal": "No result.json after one bounded30s wait; run.log empty, no PASS or progress credit inferred.",
+  "finding_closed": false,
+  "merge_eligible": false,
+  "next": "ROOT delivers actual terminal nonce10000 result; same reviewer verifies unique PASS/counts/pins/cleanup/containerexit then resolves original finding in current report. Official strict60586 acceptance remains independent and pending."
+}

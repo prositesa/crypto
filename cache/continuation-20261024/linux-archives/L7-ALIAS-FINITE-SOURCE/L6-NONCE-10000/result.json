@@ -1,0 +1,45 @@
+{
+  "all_source_archive_manifest_payload_unchanged": true,
+  "archive_sha256": "d732073e1b9938335aa2a91cf48e82a697549989d46e375374b615ba2a03f49d",
+  "autoretry": false,
+  "container_exit": 0,
+  "exit": 0,
+  "harness_sha256": "a631b189b3e32d6957c32039e083cc408dba12b7ebadc0a08bf0df751119d38c",
+  "head": "e137094339d4f6484b0c5abc1e84dca97831483a",
+  "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "infra_findings": [],
+  "inner_result": {
+    "machine": "x86_64",
+    "max_rss_kib": 62896,
+    "python": "3.14.8",
+    "started_utc": "2026-10-25T12:10:34.433150+00:00",
+    "steps": {
+      "install": {
+        "exit": 0,
+        "seconds": 2.8,
+        "tail": ""
+      },
+      "run": {
+        "exit": 0,
+        "seconds": 289.7,
+        "tail": ""
+      },
+      "snapshot": {
+        "directories": 136,
+        "exit": 0,
+        "files": 1296,
+        "seconds": 15.5,
+        "skipped": 0,
+        "tail": "{\"files\": 1296, \"directories\": 136, \"skipped\": 0}"
+      }
+    }
+  },
+  "kind": "PINNED_COMPONENT_WITNESS_NOT_FULL_GATE",
+  "log_sha256": "234ae4a84c3f9579154f0efbe42a7ef4e307788d2eeff81c2590fb711c560e4e",
+  "manifest_sha256": "ba516045fc8472f0b0d24572b3ea6a8c476a0374509217b4dcb58749ce27a4d9",
+  "payload_sha256": "1159f621053ab630ba51d5bebb12d8f804ad92eed9ebd5147ee4927b8f6ae4d9",
+  "pins": 1296,
+  "status": "TERMINAL_COMPONENT_EXIT_ZERO_REQUIRES_WITNESS_AUDIT",
+  "timed_out": false,
+  "user": "1000:1000"
+}

@@ -1,0 +1,5 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+{"actual_uid": 1000, "authenticated_indexes": 10001, "cross_domain_nonce_equality": "permitted; separate INDEX/ENTRY key domains", "elapsed_ns": 288732993512, "entry_unique_nonces": 10000, "first_generation": 1, "generations_checked": 10001, "index_unique_nonces": 10001, "last_generation": 10001, "public_reopen_readback": true, "scratch_private_cleanup": true, "source_head": "e137094339d4f6484b0c5abc1e84dca97831483a", "source_pins_before_after": true, "status": "L6_NONCE_10000_PASS", "writes_returned": 10000}
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-25T12:10:34.433150+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 62896, "steps": {"snapshot": {"exit": 0, "seconds": 15.5, "tail": "{\"files\": 1296, \"directories\": 136, \"skipped\": 0}", "files": 1296, "directories": 136, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "run": {"exit": 0, "seconds": 289.7, "tail": ""}}}

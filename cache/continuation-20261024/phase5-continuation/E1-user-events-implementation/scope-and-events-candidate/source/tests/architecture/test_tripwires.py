@@ -923,11 +923,7 @@ def _assert_e1_expiry_type_bindings(module: ast.Module) -> None:
         for alias in node.names
     ), "no wildcard or expiry declaration import rebinding"
     allowed_stores = {
-        id(n.name)
-        for n in module.body
-        if isinstance(n, ast.TypeAlias)
-        and isinstance(n.name, ast.Name)
-        and n.name.id == "UserEvent"
+        id(n.name) for n in module.body if isinstance(n, ast.TypeAlias) and n.name.id == "UserEvent"
     }
     allowed_stores.update(
         id(t)
@@ -991,11 +987,7 @@ def _assert_e1_expiry_notification_context(source: str) -> None:
     ]
     assert len(exported) == 1, "one literal expiry export"
     aliases = [
-        n
-        for n in ast.walk(module)
-        if isinstance(n, ast.TypeAlias)
-        and isinstance(n.name, ast.Name)
-        and n.name.id == "UserEvent"
+        n for n in ast.walk(module) if isinstance(n, ast.TypeAlias) and n.name.id == "UserEvent"
     ]
     assert len(aliases) == 1
     assert aliases[0] in module.body

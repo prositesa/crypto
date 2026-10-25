@@ -1,0 +1,1003 @@
+--- a/src/trader_safebox/attestd/protocol.py
++++ b/src/trader_safebox/attestd/protocol.py
+@@ -12,6 +12,7 @@
+ import json
+ import re
+ from dataclasses import dataclass
++from enum import StrEnum
+ from typing import Final, cast
+ 
+ from trader_safebox import wire
+@@ -178,3 +179,143 @@
+     profile = profiles.for_peer(peer_uid)
+     profile.check_model(request.model)
+     return BoundCall(profile, request)
++
++
++# CallFault v1 is our deny-only IPC, not a vendor event or an AttestFrame.
++_FAULT_FIELDS: Final = frozenset(
++    {
++        "type",
++        "version",
++        "provider_id",
++        "runner_uid",
++        "call_id",
++        "episode_id",
++        "kind",
++        "role",
++        "model",
++        "code",
++    }
++)
++_FAULT_TYPE: Final = "call.fault"
++_FAULT_VERSION: Final = "1"
++
++
++class CallFaultCode(StrEnum):
++    """A fixed local denial, with no caller-selected tools or answer fields."""
++
++    TOOL_EVENT = "TOOL_EVENT"
++
++
++@dataclass(frozen=True, slots=True)
++class CallFault:
++    """Untrusted codec data until authenticated and matched to a pending call.
++
++    This record never grants authority and contains no CLI version, timestamp,
++    answer or attestation. The SAFE_BOX producer derives identity from BoundCall.
++    """
++
++    provider_id: str
++    runner_uid: int
++    call_id: str
++    episode_id: str
++    kind: wire.CallKind
++    role: str
++    model: str
++    code: CallFaultCode
++
++    def __post_init__(self) -> None:
++        for value in (self.provider_id, self.call_id, self.episode_id, self.model):
++            _token(value)
++        _fault_uid(self.runner_uid)
++        if (
++            type(self.kind) is not wire.CallKind
++            or _ROLE.fullmatch(_text(self.role, MAX_ROLE_BYTES)) is None
++            or type(self.code) is not CallFaultCode
++            or self.code is not CallFaultCode.TOOL_EVENT
++        ):
++            raise ProtocolError("invalid fault identity or code")
++
++
++def _fault_uid(value: object) -> int:
++    if type(value) is not int or value <= 0:
++        raise ProtocolError("invalid fault peer uid")
++    return value
++
++
++def fault_for_call(call: BoundCall) -> CallFault:
++    """Pure identity projection, not proof that a tool event was observed."""
++    if type(call) is not BoundCall or type(call.profile) is not LaunchProfile:
++        raise ProtocolError("invalid bound call")
++    encode_call(call.request)
++    call.profile.check_model(call.request.model)
++    return CallFault(
++        call.profile.provider,
++        call.profile.runner_uid,
++        call.request.call_id,
++        call.request.episode_id,
++        call.request.kind,
++        call.request.role,
++        call.request.model,
++        CallFaultCode.TOOL_EVENT,
++    )
++
++
++def encode_fault(fault: CallFault) -> bytes:
++    """Canonical negative-only reply under the existing transport byte bound."""
++    if type(fault) is not CallFault:
++        raise ProtocolError("invalid fault type")
++    fault.__post_init__()
++    value = {
++        "type": _FAULT_TYPE,
++        "version": _FAULT_VERSION,
++        "provider_id": fault.provider_id,
++        "runner_uid": fault.runner_uid,
++        "call_id": fault.call_id,
++        "episode_id": fault.episode_id,
++        "kind": fault.kind.value,
++        "role": fault.role,
++        "model": fault.model,
++        "code": fault.code.value,
++    }
++    data = json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode(
++        "ascii"
++    )
++    if len(data) > MAX_CALL_BYTES:
++        raise ProtocolError("fault exceeds transport bound")
++    return data
++
++
++def decode_fault(data: bytes) -> CallFault:
++    """A strict byte decoder; its output alone has no peer authenticity."""
++    if type(data) is not bytes or not data or len(data) > MAX_CALL_BYTES:
++        raise ProtocolError("invalid fault bytes")
++    try:
++        value: object = json.loads(
++            data.decode("utf-8"),
++            object_pairs_hook=_pairs,
++            parse_float=_no_number,
++            parse_constant=_no_number,
++        )
++    except (UnicodeError, ValueError, RecursionError):
++        raise ProtocolError("invalid fault JSON") from None
++    row = _fields(value, _FAULT_FIELDS)
++    if row["type"] != _FAULT_TYPE or row["version"] != _FAULT_VERSION:
++        raise ProtocolError("unknown fault protocol")
++    try:
++        kind = wire.CallKind(_token(row["kind"]))
++        code = CallFaultCode(_token(row["code"]))
++    except ValueError:
++        raise ProtocolError("unknown fault kind or code") from None
++    fault = CallFault(
++        _token(row["provider_id"]),
++        _fault_uid(row["runner_uid"]),
++        _token(row["call_id"]),
++        _token(row["episode_id"]),
++        kind,
++        _text(row["role"], MAX_ROLE_BYTES),
++        _token(row["model"]),
++        code,
++    )
++    if encode_fault(fault) != data:
++        raise ProtocolError("fault is not canonical")
++    return fault
+--- a/src/trader_safebox/attestd/server.py
++++ b/src/trader_safebox/attestd/server.py
+@@ -15,6 +15,7 @@
+ from typing import Protocol, cast
+ 
+ from trader_safebox import wire
++from trader_safebox.attestd.call_fault_execution import ObservedToolFault
+ from trader_safebox.attestd.protocol import (
+     MAX_CALL_BYTES,
+     BoundCall,
+@@ -42,7 +43,7 @@
+     demonstrates coordination only; returning a frame is not proof of an actual CLI call.
+     """
+ 
+-    async def execute(self, call: BoundCall) -> wire.AttestFrame: ...
++    async def execute(self, call: BoundCall) -> wire.AttestFrame | ObservedToolFault: ...
+ 
+ 
+ class AttestationPort(Protocol):
+@@ -196,7 +197,12 @@
+         if execution is None or attestation is None:
+             raise ServiceRefusedError("trusted backend unavailable")
+         try:
+-            frame = _checked_frame(call, await execution.execute(call))
++            value = await execution.execute(call)
++            if isinstance(value, ObservedToolFault):
++                if type(value) is not ObservedToolFault:
++                    raise ServiceRefusedError("invalid observed result type")
++                return value.payload_for(call)
++            frame = _checked_frame(call, value)
+             payload = _frame_payload(frame)
+             acknowledged = await attestation.submit(frame)
+         except (OSError, RuntimeError, ValueError, TypeError):
+--- a/src/trader_safebox/attestd/call_fault_execution.py
++++ b/src/trader_safebox/attestd/call_fault_execution.py
+@@ -0,0 +1,256 @@
++"""SI6A4.7/Brain AMD6: a deny-only bridge from the actual owned pipe watcher.
++
++Owner document: .cache/si-design/PLAN.md 4.7 and .cache/brain-design/PLAN.md B13.
++A trusted factory must own the IMAGE session and supply its real cleanup task.
++There is no default factory, CLI spawn, reaper, timeout or successful answer path.
++A native Task is a completion seam, not an attestation that IMAGE/release pins hold.
++No caller request can provide a session, observation flag or negative result.
++"""
++
++import asyncio
++import os
++import socket
++from contextlib import suppress
++from dataclasses import fields
++from typing import Protocol
++
++from trader_safebox.attestd.protocol import BoundCall, encode_call, encode_fault, fault_for_call
++from trader_safebox.attestd.spawn_profile import LaunchProfile
++from trader_safebox.attestd.tool_watch import (
++    Framing,
++    PipeObservation,
++    StopReason,
++    WatchLimits,
++    watch_owned_pipe,
++)
++
++
++class ExecutionHeldError(RuntimeError):
++    """No proven negative result is available; never echoes output or a port exception."""
++
++
++def _profile_stamp(profile: LaunchProfile) -> tuple[object, ...]:
++    return tuple(getattr(profile, field.name) for field in fields(LaunchProfile))
++
++
++async def _join_owner(completion: asyncio.Task[None]) -> None:
++    """Finish the held owner's cleanup despite caller cancellation, then propagate it.
++
++    The factory contract requires this task to finish only after its actual session
++    resources are released. No True flag, pre-made fault, host timer or reaper replaces it.
++    """
++    cancelled = False
++    while True:
++        try:
++            await asyncio.shield(completion)
++            break
++        except asyncio.CancelledError:
++            if completion.cancelled():
++                raise
++            cancelled = True
++        except Exception:  # noqa: BLE001 - a trusted port's failure has no safe outward text
++            raise ExecutionHeldError("session cleanup failed") from None
++    if cancelled:
++        raise asyncio.CancelledError
++
++
++class OwnedCallSession:
++    """In-process transfer from a trusted factory, never a wire/caller authority.
++
++    Constructor refusal leaves ownership with the factory. After it returns this
++    exact object, the execution bridge takes it once. The completion task must own
++    cleanup of the remaining session/IMAGE resources and must not be cancelled by
++    the factory. Fixture tasks prove component coordination only, not real child reaping.
++    """
++
++    __slots__ = (
++        "_call",
++        "_claimed",
++        "_completion",
++        "_control",
++        "_finished",
++        "_framing",
++        "_limits",
++        "_observation",
++        "_pipe_taken",
++        "_profile",
++        "_read_fd",
++        "_request",
++        "_stamp",
++    )
++
++    def __init__(
++        self,
++        call: BoundCall,
++        read_fd: int,
++        control: socket.socket,
++        *,
++        framing: Framing,
++        limits: WatchLimits,
++        completion: asyncio.Task[None],
++    ) -> None:
++        fault_for_call(call)
++        if type(read_fd) is not int or read_fd < 0 or type(control) is not socket.socket:
++            raise ExecutionHeldError("invalid owned session descriptors")
++        if type(framing) is not Framing or type(limits) is not WatchLimits:
++            raise ExecutionHeldError("invalid owned session configuration")
++        limits.__post_init__()
++        if (
++            type(completion) is not asyncio.Task
++            or completion is asyncio.current_task()
++            or completion.get_loop() is not asyncio.get_running_loop()
++        ):
++            raise ExecutionHeldError("native same-loop cleanup task required")
++        self._call = call
++        self._profile = call.profile
++        self._stamp = _profile_stamp(call.profile)
++        self._request = encode_call(call.request)
++        self._read_fd: int | None = read_fd
++        self._control = control
++        self._framing = framing
++        self._limits = limits
++        self._completion = completion
++        self._claimed = False
++        self._pipe_taken = False
++        self._observation: PipeObservation | None = None
++        self._finished = False
++
++    def claim(self) -> None:
++        """Never take or close a session already owned by another invocation."""
++        if self._claimed:
++            raise ExecutionHeldError("session already claimed")
++        self._claimed = True
++
++    def _matches(self, call: BoundCall) -> bool:
++        return (
++            call is self._call
++            and call.profile is self._profile
++            and _profile_stamp(call.profile) == self._stamp
++            and encode_call(call.request) == self._request
++        )
++
++    async def observe(self, call: BoundCall) -> None:
++        """Only the same native call can transfer the actual pipe into the kernel."""
++        if not self._claimed or self._pipe_taken or not self._matches(call):
++            raise ExecutionHeldError("session is not bound to this call")
++        descriptor = self._read_fd
++        if descriptor is None:
++            raise ExecutionHeldError("owned stdout unavailable")
++        self._read_fd = None
++        self._pipe_taken = True
++        self._observation = await watch_owned_pipe(
++            descriptor, self._control, framing=self._framing, limits=self._limits
++        )
++
++    def _release_descriptors(self) -> bool:
++        failed = False
++        if self._read_fd is not None:
++            descriptor, self._read_fd = self._read_fd, None
++            try:
++                os.close(descriptor)
++            except OSError:
++                failed = True
++        if self._control.fileno() >= 0:
++            observation = self._observation
++            if not self._pipe_taken or (
++                observation is not None and not observation.control_eof_requested
++            ):
++                # A clean EOF is still unsupported by this deny-only adapter.
++                with suppress(OSError):
++                    self._control.shutdown(socket.SHUT_RDWR)
++            try:
++                self._control.close()
++            except OSError:
++                failed = True
++        return failed
++
++    async def finish(self) -> None:
++        """Return only after the actual held task completes; no premature lease release."""
++        if self._finished:
++            return
++        failed = self._release_descriptors()
++        await _join_owner(self._completion)
++        if failed:
++            raise ExecutionHeldError("session descriptor cleanup failed")
++        self._finished = True
++
++    def fault_payload(self, call: BoundCall) -> bytes:
++        """Revalidate both identity and completed observation before wire projection."""
++        observation = self._observation
++        if (
++            not self._finished
++            or not self._matches(call)
++            or type(observation) is not PipeObservation
++            or observation.observation.reason is not StopReason.TOOL_EVENT
++            or not observation.control_eof_requested
++            or observation.control_close_failed
++            or observation.stdout_close_failed
++            or not self._completion.done()
++            or self._completion.cancelled()
++            or self._completion.exception() is not None
++        ):
++            raise ExecutionHeldError("no completed bound tool observation")
++        return encode_fault(fault_for_call(call))
++
++
++def _native_session(value: object) -> OwnedCallSession:
++    if type(value) is not OwnedCallSession:
++        raise ExecutionHeldError("native owned session required")
++    return value
++
++
++class SessionFactory(Protocol):
++    """Trusted composition only; absent IMAGE/custody/release owners stay HELD.
++
++    A failed/cancelled open must clean resources that it has not transferred. A
++    returned OwnedCallSession transfers those handles and its same-loop cleanup
++    task. No caller JSON, raw decoder or observed boolean can implement admission.
++    """
++
++    async def open(self, call: BoundCall) -> OwnedCallSession: ...
++
++
++class ObservedToolFault:
++    """Internal completed-session receipt, not user-supplied codec data."""
++
++    __slots__ = ("_session",)
++
++    def __init__(self, session: OwnedCallSession, call: BoundCall) -> None:
++        if type(session) is not OwnedCallSession:
++            raise ExecutionHeldError("invalid observed session")
++        session.fault_payload(call)
++        self._session = session
++
++    def payload_for(self, call: BoundCall) -> bytes:
++        return self._session.fault_payload(call)
++
++
++class ToolFaultExecution:
++    """Concrete pipe-to-denial component; never fabricates successful execution."""
++
++    def __init__(self, factory: SessionFactory | None = None) -> None:
++        self._factory = factory
++
++    async def execute(self, call: BoundCall) -> ObservedToolFault:
++        """Open once, watch once, finish once; no retry or account/profile switching."""
++        fault_for_call(call)
++        if call.profile.provider != "grok_cli":
++            raise ExecutionHeldError("tool observer provider is not supported")
++        factory = self._factory
++        if factory is None:
++            raise ExecutionHeldError("trusted pipe factory unavailable")
++        session: OwnedCallSession | None = None
++        claimed = False
++        try:
++            session = _native_session(await factory.open(call))
++            session.claim()
++            claimed = True
++            await session.observe(call)
++        except asyncio.CancelledError:
++            raise
++        except Exception:  # noqa: BLE001 - generic failures are HELD, never a tool event
++            raise ExecutionHeldError("owned execution unavailable") from None
++        finally:
++            if session is not None and claimed:
++                await session.finish()
++        return ObservedToolFault(session, call)
+--- a/tests/safebox/attestd/test_call_fault.py
++++ b/tests/safebox/attestd/test_call_fault.py
+@@ -0,0 +1,554 @@
++"""SI6A negative transport component: real local pipes, no CLI/uid1120/S09 claim.
++
++The factory task owns actual fixture descriptors and finishes after actual control EOF.
++Synthetic profile pins are only the existing admission-test fixture. No attest, vendor
++capture, real child reaping, privileged service or successful backend is invented here.
++"""
++
++import asyncio
++import json
++import os
++import socket
++from contextlib import suppress
++from dataclasses import replace
++from pathlib import Path
++from typing import TYPE_CHECKING, Final, cast
++
++import pytest
++
++from tests.safebox.attestd.test_server import Backend, MemoryWriter, Sink, frame, packet, request
++from tests.safebox.attestd.test_slots import profiles
++from trader_safebox import wire
++from trader_safebox.attestd import server as server_module
++from trader_safebox.attestd.call_fault_execution import (
++    ExecutionHeldError,
++    ObservedToolFault,
++    OwnedCallSession,
++    ToolFaultExecution,
++)
++from trader_safebox.attestd.protocol import (
++    BoundCall,
++    CallBody,
++    CallFault,
++    CallFaultCode,
++    ProtocolError,
++    decode_call,
++    decode_fault,
++    encode_call,
++    encode_fault,
++    fault_for_call,
++)
++from trader_safebox.attestd.server import AttestServer, ServiceRefusedError
++from trader_safebox.attestd.slots import SlotPool
++from trader_safebox.attestd.tool_watch import Framing, WatchLimits
++
++if TYPE_CHECKING:
++    from collections.abc import Callable
++
++LIMITS: Final = WatchLimits(4096, 1024, 16, 1)
++NONBLOCKING: Final = False
++TOOL: Final = b'{"type":"tool_call","arguments":"opaque-canary"}'
++GOLDEN: Final = (
++    b'{"call_id":"call1","code":"TOOL_EVENT","episode_id":"episode1","kind":"FINAL",'
++    b'"model":"grok-test","provider_id":"grok_cli","role":"FINAL","runner_uid":1134,'
++    b'"type":"call.fault","version":"1"}'
++)
++
++
++def bound() -> BoundCall:
++    profile = profiles().for_peer(1134)
++    return BoundCall(profile, request(profile))
++
++
++async def scheduler_turn() -> None:
++    event = asyncio.Event()
++    asyncio.get_running_loop().call_soon(event.set)
++    await event.wait()
++
++
++class PipeFactory:
++    """Actual local writer and cleanup task, not an IMAGE execution attestation."""
++
++    def __init__(self, data: bytes = TOOL) -> None:
++        self.data = data
++        self.opens = 0
++        self.eof = asyncio.Event()
++        self.finished = asyncio.Event()
++        self.release: asyncio.Event | None = None
++        self.mutate: Callable[[BoundCall], None] | None = None
++        self.copy_call = False
++        self.fail_cleanup = False
++        self.session: OwnedCallSession | None = None
++        self.read_fd: int | None = None
++
++    async def open(self, call: BoundCall) -> OwnedCallSession:
++        self.opens += 1
++        read_fd, write_fd = os.pipe()
++        control, peer = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
++        peer.setblocking(NONBLOCKING)
++        self.read_fd = read_fd
++
++        async def owner() -> None:
++            try:
++                try:
++                    with suppress(BrokenPipeError):
++                        os.write(write_fd, self.data)
++                finally:
++                    os.close(write_fd)
++                assert await asyncio.get_running_loop().sock_recv(peer, 1) == b""
++                self.eof.set()
++                if self.release is not None:
++                    await self.release.wait()
++                if self.fail_cleanup:
++                    raise RuntimeError("cleanup-canary-not-for-output")
++            finally:
++                peer.close()
++                self.finished.set()
++
++        completion = asyncio.create_task(owner())
++        session_call = replace(call) if self.copy_call else call
++        self.session = OwnedCallSession(
++            session_call,
++            read_fd,
++            control,
++            framing=Framing.JSON_LINES,
++            limits=LIMITS,
++            completion=completion,
++        )
++        if self.mutate is not None:
++            self.mutate(call)
++        return self.session
++
++
++class FixedFactory:
++    def __init__(self, session: OwnedCallSession) -> None:
++        self.session = session
++
++    async def open(self, _call: BoundCall) -> OwnedCallSession:
++        return self.session
++
++
++class ReplayBackend:
++    def __init__(self, value: ObservedToolFault) -> None:
++        self.value = value
++
++    async def execute(self, _call: BoundCall) -> ObservedToolFault:
++        return self.value
++
++
++def test_literal_fault_wire_is_closed_canonical_and_contains_no_answer() -> None:
++    call = bound()
++    fault = fault_for_call(call)
++    assert encode_fault(fault) == GOLDEN
++    assert decode_fault(GOLDEN) == fault
++    assert type(decode_fault(GOLDEN)) is CallFault
++    assert fault.code is CallFaultCode.TOOL_EVENT
++    assert set(json.loads(GOLDEN)) == {
++        "type",
++        "version",
++        "provider_id",
++        "runner_uid",
++        "call_id",
++        "episode_id",
++        "kind",
++        "role",
++        "model",
++        "code",
++    }
++    assert encode_call(call.request) == encode_call(decode_call(encode_call(call.request)))
++
++
++@pytest.mark.parametrize(
++    ("field", "value"),
++    [
++        ("type", "call.result"),
++        ("version", "2"),
++        ("version", 1),
++        ("provider_id", None),
++        ("call_id", "bad id"),
++        ("episode_id", ""),
++        ("kind", "PROBE"),
++        ("role", "lower"),
++        ("model", None),
++        ("runner_uid", True),
++        ("runner_uid", 0),
++        ("runner_uid", -1),
++        ("runner_uid", 1134.0),
++        ("runner_uid", "1134"),
++        ("code", "NO_TOOL"),
++    ],
++)
++def test_wrong_fault_fields_never_decode_as_tool_authority(field: str, value: object) -> None:
++    row = json.loads(GOLDEN)
++    row[field] = value
++    data = json.dumps(row, sort_keys=True, separators=(",", ":")).encode("ascii")
++    with pytest.raises(ProtocolError):
++        decode_fault(data)
++
++
++@pytest.mark.parametrize(
++    "field", ["observed", "body", "answer_bytes", "attestation", "cli_version"]
++)
++def test_extra_fault_fields_are_refused(field: str) -> None:
++    row = json.loads(GOLDEN)
++    row[field] = True
++    with pytest.raises(ProtocolError, match="missing or unknown"):
++        decode_fault(json.dumps(row, sort_keys=True, separators=(",", ":")).encode("ascii"))
++
++
++@pytest.mark.parametrize(
++    "data",
++    [
++        GOLDEN.replace(b'"code":"TOOL_EVENT"', b'"code":"TOOL_EVENT","code":"TOOL_EVENT"'),
++        GOLDEN.replace(b'"code":"TOOL_EVENT",', b""),
++        GOLDEN + b"\n",
++        b"[]",
++        b"null",
++        b"\xff",
++        b"{}",
++        b"",
++    ],
++)
++def test_duplicate_missing_noncanonical_or_malformed_fault_is_refused(data: bytes) -> None:
++    with pytest.raises(ProtocolError):
++        decode_fault(data)
++
++
++def test_call_run_cannot_supply_an_observation_or_session_override() -> None:
++    row = json.loads(encode_call(bound().request))
++    for field in ("observed", "session", "fault", "provider_id", "runner_uid"):
++        changed = dict(row, **{field: True})
++        with pytest.raises(ProtocolError, match="missing or unknown"):
++            decode_call(json.dumps(changed, sort_keys=True, separators=(",", ":")).encode("ascii"))
++
++
++def test_missing_factory_is_held_without_opening_or_observing_anything() -> None:
++    async def run() -> None:
++        with pytest.raises(ExecutionHeldError, match="trusted pipe factory unavailable"):
++            await ToolFaultExecution().execute(bound())
++
++    asyncio.run(run())
++
++
++@pytest.mark.parametrize("data", [TOOL, b'{"type":"tool_call_update"}'])
++def test_actual_owned_pipe_mints_only_after_eof_and_owner_completion(data: bytes) -> None:
++    async def run() -> None:
++        call = bound()
++        factory = PipeFactory(data + b'\n{"type":"result","answer":"late clean"}')
++        result = await ToolFaultExecution(factory).execute(call)
++        assert type(result) is ObservedToolFault
++        assert result.payload_for(call) == GOLDEN
++        assert factory.opens == 1
++        assert factory.eof.is_set()
++        assert factory.finished.is_set()
++        assert b"canary" not in result.payload_for(call)
++        assert factory.read_fd is not None
++        with pytest.raises(OSError, match=r"\[Errno 9\]"):
++            os.fstat(factory.read_fd)
++
++    asyncio.run(run())
++
++
++@pytest.mark.parametrize(
++    "data",
++    [
++        b"{}",
++        b'{"type":"result"}',
++        b'{"nested":{"type":"tool_call"}}',
++        b'{"text":"tool_call_update"}',
++        b'{"type":null}',
++        b'{"bad":',
++        b'{"x":"\xff"}',
++    ],
++)
++def test_clean_invalid_or_non_tool_outputs_never_mint_success_or_tool_fault(data: bytes) -> None:
++    async def run() -> None:
++        factory = PipeFactory(data)
++        with pytest.raises(ExecutionHeldError, match="no completed bound tool observation"):
++            await ToolFaultExecution(factory).execute(bound())
++        assert factory.eof.is_set()
++        assert factory.finished.is_set()
++
++    asyncio.run(run())
++
++
++def test_native_read_failure_does_not_mint_tool_fault() -> None:
++    class BadReadFactory(PipeFactory):
++        async def open(self, call: BoundCall) -> OwnedCallSession:
++            session = await super().open(call)
++            assert self.read_fd is not None
++            os.close(self.read_fd)
++            return session
++
++    async def run() -> None:
++        factory = BadReadFactory()
++        with pytest.raises(ExecutionHeldError, match="owned execution unavailable"):
++            await ToolFaultExecution(factory).execute(bound())
++        assert factory.eof.is_set()
++        assert factory.finished.is_set()
++
++    asyncio.run(run())
++
++
++@pytest.mark.parametrize("change", ["copy", "body", "profile"])
++def test_wrong_call_identity_body_or_profile_cleans_owned_session_without_a_fault(
++    change: str,
++) -> None:
++    async def run() -> None:
++        call = bound()
++        factory = PipeFactory()
++        if change == "copy":
++            factory.copy_call = True
++        elif change == "body":
++            factory.mutate = lambda value: object.__setattr__(
++                value.request, "body", CallBody("foreign", "foreign")
++            )
++        else:
++            factory.mutate = lambda value: object.__setattr__(
++                value, "profile", replace(value.profile)
++            )
++        with pytest.raises(ExecutionHeldError, match="owned execution unavailable"):
++            await ToolFaultExecution(factory).execute(call)
++        assert factory.eof.is_set()
++        assert factory.finished.is_set()
++
++    asyncio.run(run())
++
++
++def test_server_fault_precedes_frame_checks_and_any_attestation(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    async def run() -> None:
++        table = profiles()
++        profile = table.for_peer(1134)
++        pool = SlotPool(table)
++        events: list[str] = []
++        sink = Sink(events)
++        factory = PipeFactory()
++        factory.release = asyncio.Event()
++        checked: list[BoundCall] = []
++
++        def forbidden_frame_check(call: BoundCall, value: wire.AttestFrame) -> wire.AttestFrame:
++            checked.append(call)
++            return value
++
++        monkeypatch.setattr(server_module, "_checked_frame", forbidden_frame_check)
++        server = AttestServer(
++            table,
++            pool,
++            execution=ToolFaultExecution(factory),
++            attestation=sink,
++            frame_timeout_ms=1000,
++        )
++        reader, writer = asyncio.StreamReader(), MemoryWriter()
++        reader.feed_data(packet(request(profile)))
++        task = asyncio.create_task(
++            server._admitted_connection(reader, cast("asyncio.StreamWriter", writer), profile)
++        )
++        await factory.eof.wait()
++        assert pool.snapshot().total == 1
++        assert writer.data == b""
++        assert events == []
++        assert not task.done()
++        factory.release.set()
++        await task
++        assert pool.snapshot().total == 0
++        assert writer.data == len(GOLDEN).to_bytes(4, "big") + GOLDEN
++        assert checked == []
++        assert events == []
++        assert factory.finished.is_set()
++
++    asyncio.run(run())
++
++
++def test_cancellation_waits_for_owner_then_releases_lease_without_a_reply() -> None:
++    async def run() -> None:
++        table = profiles()
++        profile = table.for_peer(1134)
++        pool = SlotPool(table)
++        events: list[str] = []
++        factory = PipeFactory()
++        factory.release = asyncio.Event()
++        server = AttestServer(
++            table,
++            pool,
++            execution=ToolFaultExecution(factory),
++            attestation=Sink(events),
++            frame_timeout_ms=1000,
++        )
++        reader, writer = asyncio.StreamReader(), MemoryWriter()
++        reader.feed_data(packet(request(profile)))
++        task = asyncio.create_task(
++            server._admitted_connection(reader, cast("asyncio.StreamWriter", writer), profile)
++        )
++        await factory.eof.wait()
++        task.cancel()
++        await scheduler_turn()
++        task.cancel()
++        await scheduler_turn()
++        assert pool.snapshot().total == 1
++        assert not task.done()
++        assert not factory.finished.is_set()
++        assert writer.data == b""
++        factory.release.set()
++        with pytest.raises(asyncio.CancelledError):
++            await task
++        assert pool.snapshot().total == 0
++        assert factory.finished.is_set()
++        assert events == []
++        assert writer.data == b""
++
++    asyncio.run(run())
++
++
++def test_a_shared_session_cannot_be_taken_or_closed_by_a_second_invocation() -> None:
++    async def run() -> None:
++        call = bound()
++        factory = PipeFactory()
++        factory.release = asyncio.Event()
++        session = await factory.open(call)
++        execution = ToolFaultExecution(FixedFactory(session))
++        task = asyncio.create_task(execution.execute(call))
++        await factory.eof.wait()
++        with pytest.raises(ExecutionHeldError, match="owned execution unavailable"):
++            await execution.execute(call)
++        assert not task.done()
++        assert not factory.finished.is_set()
++        factory.release.set()
++        result = await task
++        assert result.payload_for(call) == GOLDEN
++
++    asyncio.run(run())
++
++
++def test_a_copied_or_later_mutated_call_cannot_reuse_a_completed_receipt() -> None:
++    async def run() -> None:
++        call = bound()
++        result = await ToolFaultExecution(PipeFactory()).execute(call)
++        table = profiles()
++        pool = SlotPool(table)
++        events: list[str] = []
++        server = AttestServer(
++            table,
++            pool,
++            execution=ReplayBackend(result),
++            attestation=Sink(events),
++            frame_timeout_ms=1000,
++        )
++        with pytest.raises(ServiceRefusedError, match="trusted backend refused"):
++            await server._produce(replace(call))
++        object.__setattr__(call.request, "role", "RISK")
++        with pytest.raises(ServiceRefusedError, match="trusted backend refused"):
++            await server._produce(call)
++        assert events == []
++
++    asyncio.run(run())
++
++
++def test_cleanup_failure_is_a_redacted_refusal_and_not_a_wire_tool_reply() -> None:
++    async def run() -> None:
++        factory = PipeFactory()
++        factory.fail_cleanup = True
++        with pytest.raises(ExecutionHeldError, match="session cleanup failed") as caught:
++            await ToolFaultExecution(factory).execute(bound())
++        assert "canary" not in str(caught.value)
++        assert caught.value.__cause__ is None
++        assert factory.finished.is_set()
++
++    asyncio.run(run())
++
++
++def test_a_raw_decoded_fault_is_not_an_owned_observation() -> None:
++    class RawBackend:
++        async def execute(self, _call: BoundCall) -> wire.AttestFrame:
++            return cast("wire.AttestFrame", decode_fault(GOLDEN))
++
++    async def run() -> None:
++        table = profiles()
++        events: list[str] = []
++        server = AttestServer(
++            table,
++            SlotPool(table),
++            execution=RawBackend(),
++            attestation=Sink(events),
++            frame_timeout_ms=1000,
++        )
++        with pytest.raises(ServiceRefusedError, match="trusted backend refused"):
++            await server._produce(bound())
++        assert events == []
++
++    asyncio.run(run())
++
++
++def test_existing_success_still_submits_exact_frame_before_returning() -> None:
++    async def run() -> None:
++        table = profiles()
++        events: list[str] = []
++        server = AttestServer(
++            table,
++            SlotPool(table),
++            execution=Backend(events),
++            attestation=Sink(events),
++            frame_timeout_ms=1000,
++        )
++        call = bound()
++        data = await server._produce(call)
++        assert data == wire.encode(frame(call))
++        assert events == ["execute", "attest"]
++
++    asyncio.run(run())
++
++
++def descriptor_count() -> int:
++    return len(tuple(Path("/proc/self/fd").iterdir()))
++
++
++def test_actual_fixture_sessions_leave_no_native_descriptor_leaks() -> None:
++    async def run() -> None:
++        before = descriptor_count()
++        result = await ToolFaultExecution(PipeFactory()).execute(bound())
++        assert type(result) is ObservedToolFault
++        with pytest.raises(ExecutionHeldError, match="no completed bound tool observation"):
++            await ToolFaultExecution(PipeFactory(b"{}")).execute(bound())
++        assert descriptor_count() == before
++
++    asyncio.run(run())
++
++
++def test_actual_uid1000_cannot_reach_a_fault_factory(tmp_path: Path) -> None:
++    async def run() -> None:
++        assert os.geteuid() == 1000
++        table = profiles()
++        factory = PipeFactory()
++        events: list[str] = []
++        server = AttestServer(
++            table,
++            SlotPool(table),
++            execution=ToolFaultExecution(factory),
++            attestation=Sink(events),
++            frame_timeout_ms=1000,
++        )
++        listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
++        try:
++            listener.bind(str(tmp_path / "fault.sock"))
++            listener.listen()
++            listener.setblocking(NONBLOCKING)
++            serving = await server.start(listener)
++            async with serving:
++                reader, writer = await asyncio.open_unix_connection(str(tmp_path / "fault.sock"))
++                writer.write(packet(bound().request))
++                with suppress(ConnectionError):
++                    await writer.drain()
++                received = b""
++                with suppress(ConnectionResetError):
++                    received = await reader.read()
++                assert received == b""
++                writer.close()
++                with suppress(ConnectionError):
++                    await writer.wait_closed()
++            assert factory.opens == 0
++            assert events == []
++        finally:
++            listener.close()
++
++    asyncio.run(run())

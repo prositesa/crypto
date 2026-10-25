@@ -1,0 +1,38 @@
+{
+  "ROOT_only_grants_manifest": true,
+  "findings": {
+    "src/trader_safebox/attestd/call_fault_execution.py": [
+      {
+        "detail": "imports socket",
+        "line": 12,
+        "path": "src/trader_safebox/attestd/call_fault_execution.py",
+        "rule": "SCOPE-NET"
+      }
+    ],
+    "src/trader_safebox/attestd/protocol.py": [],
+    "src/trader_safebox/attestd/server.py": [
+      {
+        "detail": "imports socket",
+        "line": 13,
+        "path": "src/trader_safebox/attestd/server.py",
+        "rule": "SCOPE-NET"
+      },
+      {
+        "detail": "calls start_unix_server",
+        "line": 192,
+        "path": "src/trader_safebox/attestd/server.py",
+        "rule": "SCOPE-NET"
+      }
+    ]
+  },
+  "new_PROC_CRED_TRADE_DYNAMIC_FINDINGS": [],
+  "new_metadata_required": [
+    {
+      "detail": "imports socket",
+      "line": 12,
+      "path": "src/trader_safebox/attestd/call_fault_execution.py",
+      "rule": "SCOPE-NET"
+    }
+  ],
+  "product_modules_imported": []
+}

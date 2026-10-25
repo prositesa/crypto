@@ -1,0 +1,120 @@
+{
+  "actual_collection_count": null,
+  "actual_execution": 0,
+  "actual_uid1000_negative_only": true,
+  "named_controls": [
+    {
+      "function_ast_sha256": "fc76d61e0f91ecd344838289b331f102cbf365b5f426c3360704cc3b9df354a9",
+      "selector": "tests/safebox/attestd/test_call_fault.py::test_literal_fault_wire_is_closed_canonical_and_contains_no_answer",
+      "static_parameterized_cases": 1
+    },
+    {
+      "function_ast_sha256": "8dbe725288855a59bcb70b85616a2afc118841ed6f1bc6d56f727ab7c818af97",
+      "selector": "tests/safebox/attestd/test_call_fault.py::test_wrong_fault_fields_never_decode_as_tool_authority",
+      "static_parameterized_cases": 15
+    },
+    {
+      "function_ast_sha256": "afd010091cd648e23b5dd0ac2c4708a49d71efcf7befa447a87ee1441b46bfc6",
+      "selector": "tests/safebox/attestd/test_call_fault.py::test_extra_fault_fields_are_refused",
+      "static_parameterized_cases": 5
+    },
+    {
+      "function_ast_sha256": "bb6541f7ce96bc19dfd6d6e0f470db5a37830e49c4a6ef0b8422ab7a4aeeef31",
+      "selector": "tests/safebox/attestd/test_call_fault.py::test_duplicate_missing_noncanonical_or_malformed_fault_is_refused",
+      "static_parameterized_cases": 8
+    },
+    {
+      "function_ast_sha256": "8a6681b83bb5e4640afd07598b557da557b6436fd3e4cdf63eb3fcd9f5d908f5",
+      "selector": "tests/safebox/attestd/test_call_fault.py::test_call_run_cannot_supply_an_observation_or_session_override",
+      "static_parameterized_cases": 1
+    },
+    {
+      "function_ast_sha256": "224ba59d8457542831dc34b9ec3c1b6613214cbf1d35ac01f9e057ab9daddcd5",
+      "selector": "tests/safebox/attestd/test_call_fault.py::test_missing_factory_is_held_without_opening_or_observing_anything",
+      "static_parameterized_cases": 1
+    },
+    {
+      "function_ast_sha256": "2909fc26b21dc80d871358286bd91c89ace89b69f2cfe7328e867bbac8164612",
+      "selector": "tests/safebox/attestd/test_call_fault.py::test_actual_owned_pipe_mints_only_after_eof_and_owner_completion",
+      "static_parameterized_cases": 2
+    },
+    {
+      "function_ast_sha256": "b771536cda8eb1894de25f4006058cd936901403b951f3d2e02cd4985b19cd2c",
+      "selector": "tests/safebox/attestd/test_call_fault.py::test_clean_invalid_or_non_tool_outputs_never_mint_success_or_tool_fault",
+      "static_parameterized_cases": 7
+    },
+    {
+      "function_ast_sha256": "f022c793b40fb5b1ff29dcc1354159a82d9839f571f143338b37759147d13ba0",
+      "selector": "tests/safebox/attestd/test_call_fault.py::test_native_read_failure_does_not_mint_tool_fault",
+      "static_parameterized_cases": 1
+    },
+    {
+      "function_ast_sha256": "49f1f27aaac35def04e626290dcc5e35a9fb1a5a811e5b2f99eb7cd02e07f791",
+      "selector": "tests/safebox/attestd/test_call_fault.py::test_wrong_call_identity_body_or_profile_cleans_owned_session_without_a_fault",
+      "static_parameterized_cases": 3
+    },
+    {
+      "function_ast_sha256": "cf0e2a2ab964e0fe035b51a5e71539b4723d3bc22526cfc514c2aa09b63ed20c",
+      "selector": "tests/safebox/attestd/test_call_fault.py::test_server_fault_precedes_frame_checks_and_any_attestation",
+      "static_parameterized_cases": 1
+    },
+    {
+      "function_ast_sha256": "e3a74e77278d857e315e18a6a0a9fef6731ef3dc2788162cfda84d4f28743a56",
+      "selector": "tests/safebox/attestd/test_call_fault.py::test_cancellation_waits_for_owner_then_releases_lease_without_a_reply",
+      "static_parameterized_cases": 1
+    },
+    {
+      "function_ast_sha256": "b9546edba0d98387d562fa94a63e674eec282cc78b584ece4607c86c9f49a3ca",
+      "selector": "tests/safebox/attestd/test_call_fault.py::test_a_shared_session_cannot_be_taken_or_closed_by_a_second_invocation",
+      "static_parameterized_cases": 1
+    },
+    {
+      "function_ast_sha256": "1d4d3893621c39c2ea451539fb2ca891d23138071c36232b9ef74c3e5dc0034c",
+      "selector": "tests/safebox/attestd/test_call_fault.py::test_a_copied_or_later_mutated_call_cannot_reuse_a_completed_receipt",
+      "static_parameterized_cases": 1
+    },
+    {
+      "function_ast_sha256": "1d29ce35b746594d12cf1a12f8e4672ff7062226a3ab9dc4d0d1b026992e2aeb",
+      "selector": "tests/safebox/attestd/test_call_fault.py::test_cleanup_failure_is_a_redacted_refusal_and_not_a_wire_tool_reply",
+      "static_parameterized_cases": 1
+    },
+    {
+      "function_ast_sha256": "887528db8c49cc546b4c59b162642c31af0697dfc1246455086781ab84295dfd",
+      "selector": "tests/safebox/attestd/test_call_fault.py::test_a_raw_decoded_fault_is_not_an_owned_observation",
+      "static_parameterized_cases": 1
+    },
+    {
+      "function_ast_sha256": "bbd66e64766e14c6cf05074eefc11685c23a99387e2c44965114e31668fc1996",
+      "selector": "tests/safebox/attestd/test_call_fault.py::test_existing_success_still_submits_exact_frame_before_returning",
+      "static_parameterized_cases": 1
+    },
+    {
+      "function_ast_sha256": "1d4c96ff4dea286f3789d8867a6ee9a432144af20649006aa1c63935a9d50134",
+      "selector": "tests/safebox/attestd/test_call_fault.py::test_actual_fixture_sessions_leave_no_native_descriptor_leaks",
+      "static_parameterized_cases": 1
+    },
+    {
+      "function_ast_sha256": "f6d5d3988925f0f6712b519c4bf05a56bea5991bb6831d2d85576b7a11887e8c",
+      "selector": "tests/safebox/attestd/test_call_fault.py::test_actual_uid1000_cannot_reach_a_fault_factory",
+      "static_parameterized_cases": 1
+    }
+  ],
+  "new_same_code_proofs_planned": [
+    "literal closed codec",
+    "actual pipe tool_call/update plus late-clean suppression",
+    "native descriptor failure and non-tool clean/malformed refusal",
+    "same-call/body/profile/receipt binding",
+    "cleanup task completion before slot release",
+    "repeat cancellation retained until cleanup then propagated",
+    "actual uid1000 cannot reach factory",
+    "old success exact frame/ack positive"
+  ],
+  "no_privileged_uid1120_or_IMAGE_child_reaping_claim": true,
+  "previous_kernel88_or_server65_replay": false,
+  "schema": "call-fault-native-selection-v1",
+  "selectors": [
+    "tests/safebox/attestd/test_call_fault.py"
+  ],
+  "static_proposed_cases": 53,
+  "synthetic_profile_and_task_factory_component_only": true
+}

@@ -1,0 +1,80 @@
+{
+  "status": "CLOSED_TINY_TWO_FILE_TYPE_ONLY_SOURCE_PEER_NO_RUNTIME_CREDIT",
+  "reviewer": "/root/mv14c_review",
+  "author_receipt": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\l6-integration-candidate-v4\\proof\\source-ready.json",
+    "sha256": "27aae87cb03cc4067d219c7a6d96c5a29feca3b03043011826b283f4c2b63741",
+    "bytes": 2175
+  },
+  "files": [
+    {
+      "logical_path": "tests/unit/vault/test_static_rules.py",
+      "before": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\l6-integration-candidate-v3\\source\\tests\\unit\\vault\\test_static_rules.py",
+        "sha256": "9408b650d2fe897508a3972eaecf88ba7729e5eec98ddd01e4716b71f2e33997",
+        "bytes": 25880
+      },
+      "candidate": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\l6-integration-candidate-v4\\source\\tests\\unit\\vault\\test_static_rules.py",
+        "sha256": "034359808e8300a50c6ec67f8d34703390ffc8b7b387950a7f92905f2127befe",
+        "bytes": 25903
+      },
+      "lineage": {
+        "only_change": "Empty calls list gains its actual list[tuple[str,str]] annotation; every appended value remains (Path.name, FunctionDef.name).",
+        "whole_module_AST_exact_after_only_annotation_reversal": true
+      }
+    },
+    {
+      "logical_path": "tests/unit/vault/test_private_half.py",
+      "before": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\l6-integration-candidate\\source\\tests\\unit\\vault\\test_private_half.py",
+        "sha256": "c2de728294bef73e892436ce535e9fa873f894660627df1b355cddc9934b3569",
+        "bytes": 9815
+      },
+      "candidate": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\l6-integration-candidate-v4\\source\\tests\\unit\\vault\\test_private_half.py",
+        "sha256": "e5c104d26e57f41127fefa8ffdd31eb3121351d357a5ade668f5475bcc366ac4",
+        "bytes": 9879
+      },
+      "lineage": {
+        "only_changes": "Explicit native defining import for original plus actual consumer module-dict identity lookup in2functions.",
+        "whole_module_AST_exact_after_only_declared_native_import_original_reference_and_consumer_identity_reversal": true,
+        "all_other_assertions_fixtures_parameters_thresholds_exact": true
+      }
+    }
+  ],
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\l6-integration-candidate-v4\\proof\\changes.patch",
+    "sha256": "f6b4590b3b1f32e523043dbe0b50122f578eeaada976d60ea5de38db67626ff8",
+    "bytes": 1735
+  },
+  "findings": [],
+  "consumer_identity_review": {
+    "producer": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\transaction-owner-candidate-v4\\source\\src\\trader\\admin\\vault\\filevault.py",
+      "sha256": "f9f0827ab7a370c9d00160452dcca33e2f80f5105306101d177407ad6ed8ef01",
+      "bytes": 65048
+    },
+    "native_defining_import": "trader.admin.vault.fileformat.open_entry_record",
+    "actual_consumer_binding": "vars(trader.admin.vault.filevault)[open_entry_record]",
+    "why_not_tautology": "The left operand reads the consumer module dictionary; right operand is the explicitly imported defining native function. This still fails if consumer alias changes or disappears. Module has no __getattr__ difference. Existing monkeypatch target remains owner.open_entry_record, and real FileVault invokes that exact global alias. All call/decrypt-count/public-private oracles remain unchanged."
+  },
+  "prior_global_nonlocal_closure_unchanged": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\l6-integration-candidate-v3\\proof\\mv14-independent-review.json",
+    "sha256": "fd848d005869ee7f5366057a40c7bf09df891bc059fe8b312966138562c8569a",
+    "bytes": 5206
+  },
+  "ROOT_reported_actual_mypy_failure": {
+    "source": "74b",
+    "raw_sha256": "81e644742a3eb124e6ba8bcacab92bbfa07df6442d6c0043b2295b062a1c0934",
+    "new_errors": 3
+  },
+  "qualification": "Only type-only annotation/explicit native symbol binding repaired here. ROOT-reported native integration63PASS/2FAIL (safeEmitter.write falsepositive and delete metadata-read expectation) remain OPEN for authorV5; no source-logic or runtime acceptance is donated by this review.",
+  "actions": {
+    "AST_source_only": true,
+    "product_framework_imports": 0,
+    "pytest_native_mypy_Ruff_replay": 0,
+    "source_Git_docs_edits": 0
+  },
+  "next": "ROOT binds exact2 type-only overlay alongside separately reviewed V5 functional control repair, then actualWTtypecheck/nativeaffected selection. No whole8re-review or63PASSreplay."
+}

@@ -1,0 +1,144 @@
+{
+  "status": "INDEPENDENT_L6_INTEGRATION8_SOURCE_REVIEW_CHANGES_REQUESTED",
+  "issues": [
+    {
+      "id": "L6-INT-01",
+      "priority": "medium",
+      "path": "tests/unit/vault/test_static_rules.py",
+      "function": "_io_bindings/linux_file_writes/test_linux_vault_does_not_read_environment_or_spawn_or_open_a_network",
+      "line": 301,
+      "cause": "The binding collector walks only tree.body while checks walk every nested AST call. A valid nested from-os-write alias is never resolved, so a second descriptor writer can pass both the new writer fence and original FILE_WRITE_CALLS. A nested os alias likewise escapes the qualified environment predicate.",
+      "concrete_source": "def leak(fd, data):\n    from os import write as spill\n    spill(fd, data)\n",
+      "expected": "The new source fence must report this non-filevault write.",
+      "smallest_repair": "Per-scope/all-depth conservative alias resolution with local-import and assignment negative controls, an ordinary read positive, and shadow qualification. No product changes or old assertion weakening."
+    },
+    {
+      "id": "L6-INT-02",
+      "priority": "low",
+      "path": "tests/unit/vault/test_static_rules.py",
+      "function": "test_every_module_names_its_owner_document_and_phase",
+      "line": 209,
+      "cause": "For the eight migrated module names, the new branch asserts only Linux in the docstring then continues. A docstring literally Linux passes without any owner document/phase; retaining the old assertion syntax below does not preserve its semantic coverage for these modules.",
+      "smallest_repair": "For this precise migrated set require an actual owner-document marker plus the legitimate Linux/L6 marker, preserving Phase2 checks for every other module, and an independent missing-owner negative."
+    }
+  ],
+  "source_ready": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\l6-integration-candidate\\proof\\source-ready.json",
+    "sha256": "3e8b714ea3dc8a429671b06b534285645683edfeec4dac5e57bdc792bf7964bf"
+  },
+  "lineage": [
+    {
+      "path": "tests/unit/vault/test_vault_contract.py",
+      "before_sha256": "7b7e561023c686d620ec2ff0a471d65ff31f9545ebf58829619427318821d4da",
+      "sha256": "724f19d119ba1f874147807dd101c2b03c689220e47bdbc76278d6c756f160b4",
+      "changed_existing_definitions": [
+        "vault"
+      ],
+      "added_definitions": [
+        "LinuxVaultCase",
+        "linux_case"
+      ],
+      "original_assertion_nodes_retained": true
+    },
+    {
+      "path": "tests/unit/vault/test_static_rules.py",
+      "before_sha256": "343991919f99e560efcbe19a37eb75d758363cfc43743aae104818f6c3c3f285",
+      "sha256": "6046d13206efa771fd9f94c3051d25646ca8387fb89469e1c7aa71d29d84291f",
+      "changed_existing_definitions": [
+        "test_every_module_names_its_owner_document_and_phase",
+        "test_only_the_dpapi_store_writes_files"
+      ],
+      "added_definitions": [
+        "_io_bindings",
+        "_qualified",
+        "linux_crypto_imports",
+        "linux_file_writes",
+        "test_linux_crypto_fence_rejects_each_family_and_preserves_near_prefixes",
+        "test_linux_filevault_is_the_only_new_native_filesystem_writer",
+        "test_linux_vault_does_not_read_environment_or_spawn_or_open_a_network",
+        "test_linux_write_fence_catches_direct_alias_and_path_writes",
+        "test_only_the_explicit_new_key_handler_exports_vault_key_text",
+        "test_only_the_linux_fileformat_facade_imports_aead_and_kdf"
+      ],
+      "original_assertion_nodes_retained": true
+    },
+    {
+      "path": "tests/unit/vault/test_no_secret_leak.py",
+      "before_sha256": "44bef866866991880dc2ac0d43c18e1c652c3c18447c9bc66c3e6551c92ecaa0",
+      "sha256": "9ed1e59fdffe8baa3208bef35e1e500a9d52d94c4c6570d4dd925d2f11e1d36c",
+      "changed_existing_definitions": [],
+      "added_definitions": [
+        "test_native_file_flow_masks_delivered_master_and_private_material_on_success_and_error"
+      ],
+      "original_assertion_nodes_retained": true
+    },
+    {
+      "path": "tests/unit/ctl/test_real_wiring.py",
+      "before_sha256": "d94384d67f51b144c529ab448aa812a6ae09cb4fa82843e0faf30dfb899e2816",
+      "sha256": "6b3b5f906e2b19cdf6e2f65d6f735b70d26cf07d3cebe062cd182b5bd4036c9a",
+      "changed_existing_definitions": [],
+      "added_definitions": [
+        "_locked_file_vault",
+        "test_every_locked_native_file_state_refuses_keys_and_real_wiring_before_any_loopback_request"
+      ],
+      "original_assertion_nodes_retained": true
+    },
+    {
+      "path": "tests/unit/vault/test_private_half.py",
+      "before_sha256": "f76550fa920e9ac07fc7a6f52f83a7d4af34d5eba003c5728293e7a7bac00b1c",
+      "sha256": "c2de728294bef73e892436ce535e9fa873f894660627df1b355cddc9934b3569",
+      "changed_existing_definitions": [
+        "pair"
+      ],
+      "added_definitions": [
+        "_file_operation",
+        "file_pair",
+        "test_native_file_private_operations_decrypt_exactly_once_as_a_positive_control",
+        "test_native_file_public_paths_never_decrypt_the_private_entry"
+      ],
+      "original_assertion_nodes_retained": true
+    },
+    {
+      "path": "tests/unit/vault/test_keypairs_rsa.py",
+      "before_sha256": "a231fb1859cd9f8b3b9cdbff0eb032c80a929721a8db58b22443b9690d967299",
+      "sha256": "8578d49ee5db1ae373e88718c0c6dd9112812b4ef202d770d5ee6dd7d995d95f",
+      "changed_existing_definitions": [],
+      "added_definitions": [
+        "test_rsa_pair_uses_native_encrypted_file_storage_without_the_windows_overflow"
+      ],
+      "original_assertion_nodes_retained": true
+    },
+    {
+      "path": "src/trader/admin/vault/keypairs.py",
+      "before_sha256": "3cf808d61d469311b1347403932dd03bd6ef941e7df60f71d3cbbb03500a1f4d",
+      "sha256": "1daa0eb98e657709f85d40618205ff8ee4bae67a7beb502fe18a5ba6243cdb5f",
+      "changed_existing_definitions": [],
+      "added_definitions": [],
+      "original_assertion_nodes_retained": true
+    },
+    {
+      "path": "src/trader/admin/vault/secret.py",
+      "before_sha256": "d36c6dbf1865f06dad6dfb0fd6f88ecfbed3d1e7e3da3633dac5745c49684c4e",
+      "sha256": "b71f7d32873aca6211ca2ec94947bcaaabd1217305448b383cbd69f510c27165",
+      "changed_existing_definitions": [],
+      "added_definitions": [],
+      "original_assertion_nodes_retained": true
+    }
+  ],
+  "positive_review": {
+    "native_vault_contract": "Adds only genuine FileVault linux_file parameter; all original assertions/decorators remain. UID1000/private tmp_path and synthetic derived keys are explicit, with no donor state or ancestor permission relaxation. V4 named missing/wiped contract is a declared external dependency, not a bypass.",
+    "private_half": "Native FileVault consumer-held open_entry_record alias is explicitly checked against original then intercepted. Seven ordinary operations assert zero private decrypts; verify and signer assert exactly one, with metadata decrypt positive controls. Original Windows test bodies remain exact and their existing skip moves to old pair fixture only.",
+    "locked": "Exactly eight actual native closed states are constructed through source file/key/permission/IO conditions, then status and allows_signing are asserted before real KeyManager/BinanceWiring. Three-host recording loopback asserts no requests; no fake health verdict/Vault wrapper.",
+    "RSA": "Native FileVault stores actual RSA2048 PKCS8 larger than old960 threshold, verifies exact stored bytes and independent signature, checks ciphertext absence and final deletion; legacy cases remain.",
+    "canary": "Actual FIFO production composition shares the Masker, genuine native KeyManager with public RFC input, success/write-EIO paths, observable mask positive control and independent output/log/stray-stream fragment checks; no actual credentials.",
+    "crypto_and_export": "AEAD/KDF dotted boundaries/near-prefix are independent; owner render_text count is exact; original no-print/no-private-export assertions retained. No new grant, runtime limit, producer behavior or dependency change.",
+    "documentation": "Only two module docstrings change in producers; all executable AST nodes exact. Private-half claims apply to named ordinary operations; bulk rotation remains separately covered by owner proofs."
+  },
+  "source_expected_not_runtime": "The proposed native selectors are not executed or collected by this peer. No claim of source-independent functional acceptance, fullL6/L7, strict gate or ARM completion.",
+  "actions": {
+    "product_imports_tests_mypy_native": 0,
+    "tracked_edits_Git_docs": 0,
+    "credential_reads": 0
+  },
+  "next": "Author produces separate narrowly repaired static-test V2; preserve this3e8 source/receipt and every other7 file pin. ROOT independently reviews/applies/checkpoints and runs only directly affected native checks."
+}

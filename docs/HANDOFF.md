@@ -39,7 +39,8 @@ commit. History stays in git; this file says only what is true now.
   linux-l6-nonce-10000 against unchanged e137, real publicstore10000/g1..g10001 and independent
   rawindex/entrynonce uniqueness perkeydomain/finalreadback, UID1000/private scratch/SystemClock,
   original image/resources/slots. No entropy/clock/IO mocks, no source/gate relaxation or replay.
-  Claim l6-nonce-10000-claim/claim.json must sync before native dispatch.
+  Claim l6-nonce-10000-claim/claim.json RELEASED9af96d60/fbcc26ae; KR4cacheauthor
+  witness/plan/sourceprep ACTIVE; ROOT sole native/sourcecoord. No old COREproof donation.
 - **L7 actual source and focused results:** 24-action manifest1e859526 applied9a217d70 after
   L6GREEN. Windows backend/test helpers and transition ledger removed. Strict gate447923da,
   scaffold16e913c3, empty skip allowset/floor15800/limits/resources/locks retained. Strictjudge92
@@ -56,7 +57,7 @@ commit. History stays in git; this file says only what is true now.
   Do not launch duplicate gates or replay this accepted ARM profile.
   Required causal controls and ONE final independent integrated PR18 review remain OPEN.
   Claim `direct-work-l7-review-claims/claim.json` RELEASED byteexactsync-state70cc34d1;
-  linux_final_review ACTIVE owns cache-only
+  linux_final_review source audit completed, conditional oneP2; report8e6eff02 owns cache-only
   integrated source/evidence report; handoff_audit owns cache-only existing-control authority
   and preparation. ROOT alone edits tracked files/coordinates native jobs.
   Exact L7 plan378-382 requires TWO actualmutations: src importwin32cred and second
@@ -86,7 +87,11 @@ commit. History stays in git; this file says only what is true now.
   No mockedfilename/UID/checks, no sourcechmod, no productionguard/SF1policy relaxation.
   Helper1e00ebf3/ordinary21AST+decorators/exact16rootIDbuilder+command unchanged; staticRuff/
   format1+actualWTshadowmypy1GREEN. Retain actual22 qualified for ordinaryunchangedcontrols;
-  retry only genuinelyfailed rootfixture on frozen V4/newplan. ROOTsupplement16 stillPENDING.
+  V4 actualroot retry now TERMINAL RED5a6968e8/source5068088/all1362unchanged,
+  beforeterminal16witness: protectedsource loading succeeded; original _inspect_native
+  wait_status==0 assertion failed, actualstatus/stderr not retained. MV owns cache-only
+  first-control diagnostic proposal; source-supported possible fakeCLI enumeration of0711
+  parent is not a causal verdict. No productdirectorypermission relaxation or blind16retry.
   Existing harnessdc4d5a6c/sameimage/limits/slots/user0explicit; defaultgateuid1000 unchanged.
   Publicproduction entryHELD/fourpinsUNKNOWN. SF1/charter/attestation/authorityledger/
   toolobserver/context/remainingproviders/fullIMAGE/P6 OPEN; accounts/router deferred.
@@ -101,22 +106,30 @@ commit. History stays in git; this file says only what is true now.
   helper corrupted the previous Arabic summary; source bytes/native proofs unaffected.
   Six current summaries repaired with independent readback798196f8/historysuffixf3892898.
   Historical checkpoints below are not unfinished tasks or a reason to repeat passed checks.
-- **NEXT:** finish IMAGE V3 adoption/native; close actual L7 strict/ARM plus existing causal
-  controls and final integrated review, then verified PR18 merge if GREEN. Integrate accepted
-  dependencies before E0/E1 whole gates; preserve all original failures and branch work.
+- **Integrated PR18 source review terminal:** report linux-pr18-final-review/review.json
+  8e6eff02cf621e4094c857d3ee9293eff59b782b04bc4d53e935717216b76b89 reviews whole70files/
+  sourcee137/all1296pins+ZIP. OneP2: exact10000write/nonce proof missing; no additional
+  confirmed product defect. Source review awaits that witness to close its one finding;
+  whole acceptance also needs strict60586 and two actualL7mutations. No false fullGREEN.
+  Required2 catalogueeea1817e preparedbundle87d26c3f; frozenbundle's own host run24402 ACTIVE,
+  onlytwo named baseline/mutant/restored selectors. Prior wronghost/bundlepath invocation
+  refused BEFOREnative/0tests. Historicalenumh4 names reusable runner, not Phase4 replay.
+- **NEXT:** run once source-pinned CORE10000witness afterready; audit actualrequired2 results;
+  finish IMAGE first-failed-control diagnostic and causal fix before root16 retry. Keep active
+  strict60586; ARM1321/ordinary22/previous components accepted qualified, no replay.
 
 ## Work board (claim before you start; one line per task)
 
 | Task | Machine | State |
 |---|---|---|
-| L6 10000 actual writes / nonce acceptance | win-naji; Codex01a16a93 ROOT; PR18 sourcee137 | CLAIMED cache-only linux-l6-nonce-10000/; finalreviewfound exactPLAN316 gap/no old COREreceipt. Publicstore10000,actualg1..g10001,rawindex+decryptedentrynonce independent sets/finalreadback; originalUID/resources/no mocks. Publishclaimthenfirstnative, unchangedsource/no passedcohort replay. |
+| L6 10000 actual writes / nonce acceptance | win-naji; Codex01a16a93 ROOT; PR18 sourcee137 | Claimedfbcc26ae RELEASED9af96d60; ROOTcoord/KR4cacheauthor witness/planprepACTIVE e137. Public10000store/g1..g10001/two independentnonce-domainsets/finalreadback nativeonce afterready; no source/limits/mock changes or oldcohortreplay. |
 | Direct active work / ten-minute automation | win-naji; Codex01a16a93 ROOT | App automation automation PAUSED11:26UTC afteruserresponse; API+savedstatus verified. Continue active work/checks/handoffs; CRYPTOsync watcher unaffected. Resume only later userrequest. |
-| PR18 final integrated independent review | win-naji; Codex01a16a93 linux_final_review / ROOTcoord | ACTIVE linux_final_review, claim64d83774 RELEASEDsync-state70cc34d1. FULL70-filePR18 source/evidence audit againstmain1fec, e137runtimepins. No sourceauthoring/native. Requiredstrictgate60586running/ARM1321GREEN; reviewdisposition pending. |
-| L7 required causal controls | win-naji; Codex01a16a93 handoff_audit / ROOTcoord | ACTIVE handoff_audit/cache-only, claim64d83774 RELEASED70cc34d1. ExactPLAN378-382: actualsrcwin32cred import +secondLINUX_PORT_GRANTSrow =>RED; strictfivefaultproposals separate/notmandatory5. Sourcepinnedproposal next; ROOTnativeonly. |
+| PR18 final integrated independent review | win-naji; Codex01a16a93 linux_final_review / ROOTcoord | TERMINAL70file-sourceaudit8e6eff02/e137/all1296+ZIP: oneP2missing10000write/nonceproof, noadditionalconfirmedproductdefect. Reviewerfinding OPEN untilactualwitness; wholeacceptance also strict60586/required2. No sourcereviewreplay. |
+| L7 required causal controls | win-naji; Codex01a16a93 handoff_audit / ROOTcoord | Source/proposalCLOSEDreportbbf57b73/requiredeeacatalogue; preparedbundle87d26c3f, actualfrozenhost24402RUNNING only2baseline/mutant/restored selectors. Pre-nativewronghostpath refused0tests. Exactwin32cred+secondLinuxgrant obligations, optionalstrict5parked/noPhase4replay. |
 | P5 E1 cross-book cid property | win-naji; Codex01a16a93 ROOTcoord / KR4cacheauthor; SAMEPR15 | BOUNDED nativepropertyPASS4d278a85/all1294/raw0b62f1bd,100valid0failing0invalid registeredmax_examples100; no customsettings or10kclaim. Newindependent4bookfullCID+suffixsets; oldOP4x2/IDs94 untouched/no replay. RequiredE1mutations/finalgate/ONEbatchOPEN. |
 | Per-slice review workflow rule clarification | win-naji; Codex01a16a93 ROOT coordination | SOURCE APPLIED AGENTS.md onexisting6branches afterbyteexactsyncclaimad0109a5/f58625250da9. Existinguser893-907 only: claimedroutinefixes/checks continuewithoutmicro-peerwait, explicitreviewdebtclosedbyONEintegratedbatchbeforemerge; allgates/sourceidentity/ownership unchanged. No testsneededfordoc-only clarification. |
 | P5 VenueEvents scoped iterator port | win-naji; Codex01a16a93 ROOTpeer/apply / MVcacheauthor; SAMEPR15 | BOUNDED CLOSED actual2LinuxPASS0skip/sourcef99ec4b5/all1294pins/raw45044f67; producerdfa4/testd8ba ready5a4e/staticshadow2GREEN/originalROOTproposalpeer5657 retained. Old7tests/Read18Write7/deadlines/133/56/SCOPE1 not replayed. ONEfinalbatch/E1mutations/fullgate/private lifecycle remainOPEN. |
-| Phase6 IMAGE privileged spawn helper | win-naji; Codex01a16a93 ROOT / KR4author / MVpeer; SAME PR13 | Actualordinary22PASS e2b64524/source21053/all1362; V3rootRED9a712/0witness preserved. V4test3492895b/read460ff2d0 SOURCE-APPLIED rootprotected/run realimport; producer1e00/ordinary21AST/exact16IDs unchanged. Rootnative retryonlyafterfreshfreeze/plan; no22/65/149replay or fullIMAGE/SF1 claim. |
+| Phase6 IMAGE privileged spawn helper | win-naji; Codex01a16a93 ROOT / KR4author / MVpeer; SAME PR13 | V3ordinary22PASS e2b64524 retained; V4fixture5068088/test3492895/helper1e00 correctprotectedload, actualrootRED5a6968e8/all1362/0terminalwitness: wait_status==0 failed. MVcache-only first-control diagnosticACTIVE; actualstatus/causeUNKNOWN, no blind16retry or productpermissionrelaxation. |
 | P5 UserEvent STREAM schema scope | win-naji; Codex01a16a93 ROOT / kr4_review author / MVpeer; SAME PR15 | BOUNDED CLOSED: actual56metadataPASS0skip+originalwholeSCOPEscan1PASS/source56a28555/all1294pins/rawf0743da1+86bb0ea1. V3d515/peer384b/source d1a49+f6e8 after2originalreviewissuesfixed. UserEvent133/oldscanner/ReadWrite unchanged; no replay/fullE1claim. |
 | Linux L6 924 deterministic integration failures | win-naji; Codex01a16a93 ROOT; PR18 | BOUNDED sixcauses repaired59e+NOTEb29; qualified7+1focused proof thenactualL6transitionGREENdee4. Historical original924/f713RED preserved, no replay. Current strictL7source e137 independently running. |
 | Linux L6 paper SIMULATION diagnostic | win-naji; Codex01a16a93 ROOT / handoff_audit; PR18 | ACTUAL originalSIMULATION/A1PASS59e/all1301pins/raw178825fc NONREPRODUCTIONONLY. Failure-onlydiagnostic1a050bd1d retained/readya66d/ROOTpeere761; originalCALC_FAILURE causeUNKNOWN. No product/clock/risklimitchange or autoretry. |

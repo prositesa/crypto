@@ -1,0 +1,12 @@
+unformatted: File would be reformatted
+   --> tests\architecture\test_exec_static.py:337:33
+    |
+336 |     tree = parse_source(path.read_bytes(), label)
+    -     actual_ast = hashlib.sha256(ast.dump(tree, include_attributes=False).encode("utf-8")).hexdigest()
+337 +     actual_ast = hashlib.sha256(
+338 +         ast.dump(tree, include_attributes=False).encode("utf-8")
+339 +     ).hexdigest()
+340 |     assert actual_ast == accepted_ast, label
+    |
+
+1 file would be reformatted, 1 file already formatted

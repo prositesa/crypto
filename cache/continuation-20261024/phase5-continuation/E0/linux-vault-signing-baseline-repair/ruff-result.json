@@ -1,0 +1,29 @@
+[
+  {
+    "name": "ruff-check",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "tests/architecture/rules/exec_static.py",
+      "tests/architecture/test_exec_static.py"
+    ],
+    "exit": 1,
+    "output": "line-too-long: Line too long (101 > 100)\n   --> tests\\architecture\\test_exec_static.py:337:101\n    |\n335 |     assert path.is_file()\n336 |     tree = parse_source(path.read_bytes(), label)\n337 |     actual_ast = hashlib.sha256(ast.dump(tree, include_attributes=False).encode(\"utf-8\")).hexdigest()\n    |                                                                                                     ^\n338 |     assert actual_ast == accepted_ast, label\n339 |     assert signing_findings(tree, label), label\n    |\n\nFound 1 error.\n",
+    "log_sha256": "af48a6a62f369793969fee18ab77b9754b0b7b7b40a838520fb2434de1af9848"
+  },
+  {
+    "name": "ruff-format",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "--check",
+      "--no-cache",
+      "tests/architecture/rules/exec_static.py",
+      "tests/architecture/test_exec_static.py"
+    ],
+    "exit": 1,
+    "output": "unformatted: File would be reformatted\n   --> tests\\architecture\\test_exec_static.py:337:33\n    |\n336 |     tree = parse_source(path.read_bytes(), label)\n    -     actual_ast = hashlib.sha256(ast.dump(tree, include_attributes=False).encode(\"utf-8\")).hexdigest()\n337 +     actual_ast = hashlib.sha256(\n338 +         ast.dump(tree, include_attributes=False).encode(\"utf-8\")\n339 +     ).hexdigest()\n340 |     assert actual_ast == accepted_ast, label\n    |\n\n1 file would be reformatted, 1 file already formatted\n",
+    "log_sha256": "bf252fd5117cf533bd1f6e902e1cf97f3fd7dc815740e30a7a72ef7a9d028bab"
+  }
+]

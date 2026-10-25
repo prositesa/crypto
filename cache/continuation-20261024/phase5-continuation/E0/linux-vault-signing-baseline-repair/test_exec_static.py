@@ -334,7 +334,9 @@ def test_a3_program_vault_allows_only_its_accepted_source_at_its_exact_path(
     path = SRC_ROOT.parent / label
     assert path.is_file()
     tree = parse_source(path.read_bytes(), label)
-    actual_ast = hashlib.sha256(ast.dump(tree, include_attributes=False).encode("utf-8")).hexdigest()
+    actual_ast = hashlib.sha256(
+        ast.dump(tree, include_attributes=False).encode("utf-8")
+    ).hexdigest()
     assert actual_ast == accepted_ast, label
     assert signing_findings(tree, label), label
     assert scan_signing_boundary(tree, label) == [], label

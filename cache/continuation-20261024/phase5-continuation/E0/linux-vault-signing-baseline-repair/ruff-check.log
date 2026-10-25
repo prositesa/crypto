@@ -1,0 +1,12 @@
+line-too-long: Line too long (101 > 100)
+   --> tests\architecture\test_exec_static.py:337:101
+    |
+335 |     assert path.is_file()
+336 |     tree = parse_source(path.read_bytes(), label)
+337 |     actual_ast = hashlib.sha256(ast.dump(tree, include_attributes=False).encode("utf-8")).hexdigest()
+    |                                                                                                     ^
+338 |     assert actual_ast == accepted_ast, label
+339 |     assert signing_findings(tree, label), label
+    |
+
+Found 1 error.

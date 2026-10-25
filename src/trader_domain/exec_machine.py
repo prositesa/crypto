@@ -1645,13 +1645,16 @@ def _algo_engine(
         and (exchange_ms is None or previous is None)
     )
     untimed_after_timed = exchange_ms is None and previous is not None
-    if older or timeless_weaker or untimed_after_timed:
+    authoritative_fill = (
+        evidence.source is EvidenceSource.QUERY and native.status is OrderStatus.FILLED
+    )
+    if older or timeless_weaker or (untimed_after_timed and not authoritative_fill):
         return replace(record, engine_cumulative_quantity=cumulative), follow
     updated = replace(
         record,
         engine_cumulative_quantity=cumulative,
-        engine_last_source=evidence.source,
-        engine_last_exchange_ms=exchange_ms,
+        engine_last_source=record.engine_last_source if untimed_after_timed else evidence.source,
+        engine_last_exchange_ms=previous if untimed_after_timed else exchange_ms,
         engine_last_observed_mono_ns=evidence.observed_mono_ns,
     )
     state = {

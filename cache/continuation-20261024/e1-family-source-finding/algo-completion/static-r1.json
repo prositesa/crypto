@@ -1,0 +1,66 @@
+{
+  "after": {
+    "pyproject.toml": "64515f893504a9ecdad731021f2fba3e9f3831320d4e8b3f64cc5846d185ea7c",
+    "src/trader_domain/contract_family.py": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+    "src/trader_domain/venue_models.py": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985",
+    "tests/unit/execution/test_venue_models.py": "ef6baa424060e81a40787b15cd106fa4c80c00fe39bb9ceaf51837742bfbd35e"
+  },
+  "before": {
+    "pyproject.toml": "64515f893504a9ecdad731021f2fba3e9f3831320d4e8b3f64cc5846d185ea7c",
+    "src/trader_domain/contract_family.py": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+    "src/trader_domain/venue_models.py": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985",
+    "tests/unit/execution/test_venue_models.py": "ef6baa424060e81a40787b15cd106fa4c80c00fe39bb9ceaf51837742bfbd35e"
+  },
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary\\src\\trader_domain\\venue_models.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary\\tests\\unit\\execution\\test_venue_models.py"
+      ],
+      "elapsed_s": 0.054,
+      "exit": 0,
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "name": "ruff-check",
+      "tail": "All checks passed!\n"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary\\src\\trader_domain\\venue_models.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary\\tests\\unit\\execution\\test_venue_models.py"
+      ],
+      "elapsed_s": 0.053,
+      "exit": 0,
+      "log_sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938",
+      "name": "ruff-format",
+      "tail": "2 files already formatted\n"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-X",
+        "utf8",
+        "-m",
+        "mypy",
+        "--config-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary\\pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\e1-family-source-finding\\algo-completion\\mypy-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary\\src\\trader_domain\\venue_models.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary\\tests\\unit\\execution\\test_venue_models.py"
+      ],
+      "elapsed_s": 3.948,
+      "exit": 0,
+      "log_sha256": "f9b031e5c45aa702cd4fef028d465551cb20a2c4698e0913c7b00766b20ac4d8",
+      "name": "mypy",
+      "tail": "Success: no issues found in 2 source files\n"
+    }
+  ],
+  "native_pytest_product_imports": 0,
+  "syntax": "PASS_AST_ONLY"
+}

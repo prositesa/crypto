@@ -1,5 +1,5 @@
---- 5aef/venue_models.py
-+++ algo/venue_models.py
+--- 5aef/src/trader_domain/venue_models.py
++++ algo/src/trader_domain/venue_models.py
 @@ -424,6 +424,7 @@
  class VenueAlgo(_ScopedInstrument):
      """Native conditional-store facts; an absent child id or price stays absent."""

@@ -1,0 +1,75 @@
+{
+  "AST": {
+    "UNKNOWN": "Explicit observed unclassified fact; no inference/default/business success permission.",
+    "algo_new_source_expected_cases": 14,
+    "delta_vs_5aef_test_inverse_AST_exact": "Only new observed_algo fixture, third factory/type in five family tests, four family-test names, copied-record type union and one existing conditional fixture family keyword reversed.",
+    "delta_vs_5aef_whole_producer_inverse_AST_exact": true,
+    "family_annotation": "family: ContractFamily, value=None (no field default)",
+    "native_runs": 0,
+    "new_algo_fixture_old_conditional_all_native_fields_exact": true,
+    "nonowned_src_test_bytepins_unchanged": 1228,
+    "original_assertions_retained": 82,
+    "original_definitions_retained": 39,
+    "original_whole_producer_inverse_AST_exact": "Remove reused ContractFamily import and three mandatory annotations only.",
+    "original_whole_test_inverse_AST_exact": "Remove two new observed-record helpers/five family tests/new imports and three fixture family values only.",
+    "requests_fill_scope_quantity_snapshot_classifiers_unchanged": true,
+    "required_records": [
+      "VenueOrder",
+      "VenueAlgo",
+      "VenuePosition"
+    ]
+  },
+  "after": {
+    "src/trader_domain/venue_models.py": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985",
+    "tests/unit/execution/test_venue_models.py": "ef6baa424060e81a40787b15cd106fa4c80c00fe39bb9ceaf51837742bfbd35e"
+  },
+  "authority": {
+    "FV": "PLAN1294-1297",
+    "P5": "PLAN2319-2322 every order/position includes conditional VenueAlgo",
+    "claim": "b7521af47db5a31a5cda87c043a5a0f805218b3c416f3dd8a2ff97c7ae39ff74",
+    "enum": "src/trader_domain/contract_family.py",
+    "release": "b2ee501d4b0c88a49e48853977cbaef9eb446aac9f134ef4733b2836ff62f518"
+  },
+  "base_source": "committed5aef8c28 as released by ROOT",
+  "before": {
+    "src/trader_domain/venue_models.py": "fa2919d85118bfa1a215bdd458dc991c56b24b7a1768dd860117595c0898f051",
+    "tests/unit/execution/test_venue_models.py": "51f3f58b1a66e6f73b0029cc0d4ba84ab07ddf396e117ccfad47766ee65c5ebf"
+  },
+  "checks": {
+    "Git_docs_memory": 0,
+    "Ruff": "PASS2",
+    "format": "PASS2",
+    "native_pytest_product_runtime_imports": 0,
+    "strict_mypy": "PASS2_actual_worktree_fresh_cache",
+    "syntax": "PASS_AST_ONLY"
+  },
+  "delta": "Required ContractFamily on VenueAlgo, one explicit UNKNOWN in old conditional fixture, native conditional builder and existing family matrix extended to third record. No other producer/Request/Fill/runtime field changes.",
+  "eight_qualification": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\e1-family-source-finding\\algo-completion\\eight-proof-qualification.json",
+  "evidence": {
+    "AST-lineage.json": "2a54350480529684e492b92f92effc5804b04e6c63375a84f3d3d21c9d0d2aab",
+    "eight-proof-qualification.json": "b40e120ac8662efb86d7317aff629b87a249222b85b6890f87fae0405091224d",
+    "mypy.log": "f9b031e5c45aa702cd4fef028d465551cb20a2c4698e0913c7b00766b20ac4d8",
+    "native-selection-proposed.json": "eef27a272b36dbb68da9b81f69e867e0a4207cc008f9ae47616915bc71598100",
+    "ruff-check.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "ruff-format.log": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938",
+    "seal_source.py": "94c56f1be5454367e53ac3b1a8f3ffac99f8ffdff956ff53d2f254a2740a7884",
+    "static-r1.json": "5aaabfa99ae22e8bc190d21f2af8b1fffddb851de997a22c065b264892c87be5",
+    "test_venue_models.py": "ef6baa424060e81a40787b15cd106fa4c80c00fe39bb9ceaf51837742bfbd35e",
+    "test_venue_models.py.patch": "2687141b92a12888d66b7d5684588b6868c7ae37afcd55e3c76952733f593e27",
+    "venue_models.py": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985",
+    "venue_models.py.patch": "94e9d423492af2537dc2b35f4d1e01583eeffdc369b372a001156dd4ae4724c1"
+  },
+  "finding": "E1-FV-FAMILY-OMITTED; same c418 scope including native conditional order snapshot",
+  "issues": [],
+  "native_selection": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\e1-family-source-finding\\algo-completion\\native-selection-proposed.json",
+  "next": "ROOT checkpoint/current HANDOFF and immutable coherent archive with ALL working-tree pins before first actual59 ordinary cases. Resolve same c418 final batch finding for three records; historical8 source-qualified without default8 replay; CF04 requires focused ordinary position trust/copy compatibility. Corrected final whole gate remains ROOT-owned.",
+  "owner": "kr4_review",
+  "previous_ready_preserved": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\e1-family-source-finding\\source-repair\\source-ready.json",
+    "sha256": "5e936df2d52bf892a9b7fb8c5eae8bbcc0632ec18b834b550099a3a63e4bff90"
+  },
+  "prior_native_attempt": "67750 preflightFAIL before tests0; old45native0 not acceptance",
+  "source_expected59_not_actual": true,
+  "status": "SOURCE_READY_REQUIRED_CONTRACT_FAMILY_ON_ALL_THREE_ORDER_POSITION_RECORDS_STATIC_GREEN_NATIVE_PENDING",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary"
+}

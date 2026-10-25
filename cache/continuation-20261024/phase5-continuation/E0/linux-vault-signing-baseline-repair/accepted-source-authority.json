@@ -1,0 +1,161 @@
+{
+  "A3": {
+    "lines800_808": [
+      "## 2026-10-23 \u2014 Q-SI3-1: the program keeps its own vault until SI9 (no lock opened)",
+      "",
+      "Asked (.cache/si-impl/SI3/decisions.md section 7) which vault the program uses before SI9 moves the",
+      "safe box into its own container: 1 = its own vault, no lock opened (data moved to the safe-box vault",
+      "at SI9; the vault code exists twice until then), or 2 = open his lock once so the program uses the",
+      "safe-box vault directly. The user chose 1 (\u00ab1: the program uses its own vault until SI9, without",
+      "opening any lock\u00bb). So: no TMP-SB-L6 shim, no ignore_imports on AR-SB-02, the LOCKED INVARIANT",
+      "assertion and test_boundary.py stay untouched; L6 builds a program-side vault until SI9 and SI9",
+      "migrates its data; no risk limit or the 5-second vault budget changes."
+    ],
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\docs\\spec\\readme-answers.md",
+    "sha256": "9326d7c680f6a928ae5802d6acf1caa6e27b9a0eb3ae6753f607be33baa81871"
+  },
+  "current_main_commit": "f452b8034d223c002ba92bc1d60ec278d948ba7e",
+  "interpretation": "A3 explicitly retains a separate CORE vault/KeyManager until SI9, no cross-import or LOCKED/SB boundary waiver. These exact two accepted PR18 files are not new signing implementations or a package exemption.",
+  "source_evidence": [
+    {
+      "accepted": [
+        {
+          "ast_sha256": "aa740cd94fd70590172f24d1f4af698fb6e95eb9b2db10af36f1fd46fba76646",
+          "bytes_sha256": "1daa0eb98e657709f85d40618205ff8ee4bae67a7beb502fe18a5ba6243cdb5f",
+          "commit": "e137094339d4f6484b0c5abc1e84dca97831483a",
+          "git_blob_sha1": "f2f18f99ac725a969bace17ebe0dc4c7ef99383d",
+          "worktree_byte_exact": true
+        },
+        {
+          "ast_sha256": "aa740cd94fd70590172f24d1f4af698fb6e95eb9b2db10af36f1fd46fba76646",
+          "bytes_sha256": "1daa0eb98e657709f85d40618205ff8ee4bae67a7beb502fe18a5ba6243cdb5f",
+          "commit": "adffa3d8e29c4346436a2461e11c7c1bc230c9a1",
+          "git_blob_sha1": "f2f18f99ac725a969bace17ebe0dc4c7ef99383d",
+          "worktree_byte_exact": true
+        },
+        {
+          "ast_sha256": "aa740cd94fd70590172f24d1f4af698fb6e95eb9b2db10af36f1fd46fba76646",
+          "bytes_sha256": "1daa0eb98e657709f85d40618205ff8ee4bae67a7beb502fe18a5ba6243cdb5f",
+          "commit": "f452b8034d223c002ba92bc1d60ec278d948ba7e",
+          "git_blob_sha1": "f2f18f99ac725a969bace17ebe0dc4c7ef99383d",
+          "worktree_byte_exact": true
+        }
+      ],
+      "current_ast_sha256": "aa740cd94fd70590172f24d1f4af698fb6e95eb9b2db10af36f1fd46fba76646",
+      "current_bytes_sha256": "1daa0eb98e657709f85d40618205ff8ee4bae67a7beb502fe18a5ba6243cdb5f",
+      "path": "src/trader/admin/vault/keypairs.py"
+    },
+    {
+      "accepted": [
+        {
+          "ast_sha256": "f606699cadf5d4b38a15d6dc86c64c35547d8decd31ae6bce6115dac1a6d771c",
+          "bytes_sha256": "48eda4f4afbaaaaf020c23d116e4dfc1d52984cbdcf2196dabaca0a001487da7",
+          "commit": "e137094339d4f6484b0c5abc1e84dca97831483a",
+          "git_blob_sha1": "5709dbbb039aa312f673f5e838b78961d88eb33f",
+          "worktree_byte_exact": true
+        },
+        {
+          "ast_sha256": "f606699cadf5d4b38a15d6dc86c64c35547d8decd31ae6bce6115dac1a6d771c",
+          "bytes_sha256": "48eda4f4afbaaaaf020c23d116e4dfc1d52984cbdcf2196dabaca0a001487da7",
+          "commit": "adffa3d8e29c4346436a2461e11c7c1bc230c9a1",
+          "git_blob_sha1": "5709dbbb039aa312f673f5e838b78961d88eb33f",
+          "worktree_byte_exact": true
+        },
+        {
+          "ast_sha256": "f606699cadf5d4b38a15d6dc86c64c35547d8decd31ae6bce6115dac1a6d771c",
+          "bytes_sha256": "48eda4f4afbaaaaf020c23d116e4dfc1d52984cbdcf2196dabaca0a001487da7",
+          "commit": "f452b8034d223c002ba92bc1d60ec278d948ba7e",
+          "git_blob_sha1": "5709dbbb039aa312f673f5e838b78961d88eb33f",
+          "worktree_byte_exact": true
+        }
+      ],
+      "current_ast_sha256": "f606699cadf5d4b38a15d6dc86c64c35547d8decd31ae6bce6115dac1a6d771c",
+      "current_bytes_sha256": "48eda4f4afbaaaaf020c23d116e4dfc1d52984cbdcf2196dabaca0a001487da7",
+      "path": "src/trader/admin/vault/fileformat.py"
+    },
+    {
+      "accepted": [
+        {
+          "ast_sha256": "4466a4c7e648a8a18913a4764379d3ea3547b6b7ef59205d6ce762c68b9f0f1f",
+          "bytes_sha256": "667d838832f53dd23607dc37c6c4a440d80547ae52e2928519bf35e9fca51ad5",
+          "commit": "e137094339d4f6484b0c5abc1e84dca97831483a",
+          "git_blob_sha1": "21e86a1091fedc0aec0b4b70ac6af1e52fc0e9a8",
+          "worktree_byte_exact": true
+        },
+        {
+          "ast_sha256": "4466a4c7e648a8a18913a4764379d3ea3547b6b7ef59205d6ce762c68b9f0f1f",
+          "bytes_sha256": "667d838832f53dd23607dc37c6c4a440d80547ae52e2928519bf35e9fca51ad5",
+          "commit": "adffa3d8e29c4346436a2461e11c7c1bc230c9a1",
+          "git_blob_sha1": "21e86a1091fedc0aec0b4b70ac6af1e52fc0e9a8",
+          "worktree_byte_exact": true
+        },
+        {
+          "ast_sha256": "4466a4c7e648a8a18913a4764379d3ea3547b6b7ef59205d6ce762c68b9f0f1f",
+          "bytes_sha256": "667d838832f53dd23607dc37c6c4a440d80547ae52e2928519bf35e9fca51ad5",
+          "commit": "f452b8034d223c002ba92bc1d60ec278d948ba7e",
+          "git_blob_sha1": "21e86a1091fedc0aec0b4b70ac6af1e52fc0e9a8",
+          "worktree_byte_exact": true
+        }
+      ],
+      "current_ast_sha256": "4466a4c7e648a8a18913a4764379d3ea3547b6b7ef59205d6ce762c68b9f0f1f",
+      "current_bytes_sha256": "667d838832f53dd23607dc37c6c4a440d80547ae52e2928519bf35e9fca51ad5",
+      "path": "src/trader/adapters/base/transport/signing.py"
+    },
+    {
+      "accepted": [
+        {
+          "ast_sha256": "1b44aa7ad2fc8ca7f6bb87da3f1c3bc18f40ec341244bc902bfa6295abfb00de",
+          "bytes_sha256": "69b7eb1c1085325c10c372fc3032422acccbacfade8cf28d67299c99f0d7888d",
+          "commit": "e137094339d4f6484b0c5abc1e84dca97831483a",
+          "git_blob_sha1": "47fa64f80c9bfb9cc4a34cd687c6750140cee6e4",
+          "worktree_byte_exact": true
+        },
+        {
+          "ast_sha256": "1b44aa7ad2fc8ca7f6bb87da3f1c3bc18f40ec341244bc902bfa6295abfb00de",
+          "bytes_sha256": "69b7eb1c1085325c10c372fc3032422acccbacfade8cf28d67299c99f0d7888d",
+          "commit": "adffa3d8e29c4346436a2461e11c7c1bc230c9a1",
+          "git_blob_sha1": "47fa64f80c9bfb9cc4a34cd687c6750140cee6e4",
+          "worktree_byte_exact": true
+        },
+        {
+          "ast_sha256": "1b44aa7ad2fc8ca7f6bb87da3f1c3bc18f40ec341244bc902bfa6295abfb00de",
+          "bytes_sha256": "69b7eb1c1085325c10c372fc3032422acccbacfade8cf28d67299c99f0d7888d",
+          "commit": "f452b8034d223c002ba92bc1d60ec278d948ba7e",
+          "git_blob_sha1": "47fa64f80c9bfb9cc4a34cd687c6750140cee6e4",
+          "worktree_byte_exact": true
+        }
+      ],
+      "current_ast_sha256": "1b44aa7ad2fc8ca7f6bb87da3f1c3bc18f40ec341244bc902bfa6295abfb00de",
+      "current_bytes_sha256": "69b7eb1c1085325c10c372fc3032422acccbacfade8cf28d67299c99f0d7888d",
+      "path": "src/trader/adapters/base/transport/hmac_key.py"
+    },
+    {
+      "accepted": [
+        {
+          "ast_sha256": "3a1c2a121ea0f427fffd9f8f969cea44d3828b2222a0e48b094b227e110ff32f",
+          "bytes_sha256": "29515876e06f31025a10e1c086578fca9d4406f1e46317c77d6043f968227ecf",
+          "commit": "e137094339d4f6484b0c5abc1e84dca97831483a",
+          "git_blob_sha1": "7547093f0543133c91cb3902e5df4b6f6012fd3f",
+          "worktree_byte_exact": true
+        },
+        {
+          "ast_sha256": "3a1c2a121ea0f427fffd9f8f969cea44d3828b2222a0e48b094b227e110ff32f",
+          "bytes_sha256": "29515876e06f31025a10e1c086578fca9d4406f1e46317c77d6043f968227ecf",
+          "commit": "adffa3d8e29c4346436a2461e11c7c1bc230c9a1",
+          "git_blob_sha1": "7547093f0543133c91cb3902e5df4b6f6012fd3f",
+          "worktree_byte_exact": true
+        },
+        {
+          "ast_sha256": "3a1c2a121ea0f427fffd9f8f969cea44d3828b2222a0e48b094b227e110ff32f",
+          "bytes_sha256": "29515876e06f31025a10e1c086578fca9d4406f1e46317c77d6043f968227ecf",
+          "commit": "f452b8034d223c002ba92bc1d60ec278d948ba7e",
+          "git_blob_sha1": "7547093f0543133c91cb3902e5df4b6f6012fd3f",
+          "worktree_byte_exact": true
+        }
+      ],
+      "current_ast_sha256": "3a1c2a121ea0f427fffd9f8f969cea44d3828b2222a0e48b094b227e110ff32f",
+      "current_bytes_sha256": "29515876e06f31025a10e1c086578fca9d4406f1e46317c77d6043f968227ecf",
+      "path": "src/trader/adapters/binance/client.py"
+    }
+  ]
+}

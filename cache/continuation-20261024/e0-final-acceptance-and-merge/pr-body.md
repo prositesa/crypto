@@ -1,0 +1,3 @@
+Execution and reconciliation paths gain independent static guardrails, including native LIVE-gate identity checks and the exact accepted Linux CORE vault signing baseline. Formal E0 scope is complete; E1 and the rest of Phase5 continue separately.
+
+Validation: the strict Linux gate passed 35,397 tests in each leg with zero failures, errors or skips, plus Ruff, formatting, mypy (968 files), 28 import contracts and lock verification. The final independent review has zero open findings; all five original causal mutation obligations remain source-qualified. Accepted code source f1cc6e6f is unchanged by the final documentation merge. Historical failures and nonreproduction receipts are preserved.

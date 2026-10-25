@@ -40,6 +40,7 @@ from trader_domain.guard_wire import (
     kind_of,
 )
 from trader_domain.risk_codes import RiskCode
+from trader_domain.venues import require_binance_segment
 
 
 class OutcomeClass(StrEnum):
@@ -582,6 +583,7 @@ def _write_unknown(segment: ContractVenue | None, status: object = None) -> Clas
 
 
 def _write_rejection(segment: ContractVenue, code: int) -> str | None:
+    require_binance_segment(segment)
     rejected = code in WRITE_REJECTED_EXTRA[segment]
     rejected = rejected or (
         _in_rejected_family(code) if segment is ContractVenue.USD_M else code in _COIN_REJECTED

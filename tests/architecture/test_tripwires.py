@@ -6,7 +6,11 @@ of findings (``path:line [rule] detail``). The rules themselves are proven able 
 empty glob cannot turn a tripwire into a green no-op.
 """
 
+import ast
+from copy import deepcopy
 from pathlib import Path
+
+import pytest
 
 from tests.architecture.rules.clock import CLOCK_MODULE, scan_host_clock
 from tests.architecture.rules.encoding import open_call_count, scan_encodings
@@ -115,7 +119,16 @@ BEFORE_PHASE_5_PACKAGES = CODE_PACKAGES
 BEFORE_PHASE_5_GRANTS = ALL_GRANTS
 CODE_PACKAGES |= PHASE_5_PACKAGES
 ALL_GRANTS += PHASE_5_GRANTS
-PINNED_PHASE_5_RESTRICTED: tuple[tuple[str, str, str], ...] = ()
+PINNED_PHASE_5_RESTRICTED: tuple[tuple[str, str, str], ...] = (
+    ("src/trader_domain/user_events.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
+    ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'ListenKeyExpired'"),
+    ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'listenKeyExpired'"),
+    ("src/trader_domain/venue_ports.py", "SCOPE-TRADE", "defines amend_order"),
+    ("src/trader_domain/venue_ports.py", "SCOPE-TRADE", "defines cancel_order"),
+    ("src/trader_domain/venue_ports.py", "SCOPE-TRADE", "defines set_leverage"),
+    ("src/trader_domain/venue_ports.py", "SCOPE-TRADE", "defines set_margin_type"),
+    ("src/trader_domain/venue_ports.py", "SCOPE-TRADE", "defines submit_order"),
+)
 PHASE_5_LATER_ROWS = frozenset(
     {
         ("src/trader/execution/engine.py", "class ExecEngine"),
@@ -226,8 +239,9 @@ def test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hid
 
     Checked on the raw findings, before any ordinary grant is applied, so that no row of
     ALL_GRANTS can hide one. The probe sentences of the Phase 2 preflight report that say
-    "listenKey" are prose (whitespace) and docstrings; they are not findings. The one exception
-    is the pinned, identity-checked Kraken table (KR AMENDMENT 2026-10-23,
+    "listenKey" are prose (whitespace) and docstrings; they are not findings. Exceptions are
+    the exact Phase5 expiry-notification type contexts guarded below and the pinned,
+    identity-checked Kraken table (KR AMENDMENT 2026-10-23,
     tests/architecture/rules/scope_kr.py): a finding that a row of ``KR_GRANTS`` names exactly AND
     that ``PINNED_KR_STREAM`` pins (task KR4: the two challenge fields the scrubber redacts).
     """
@@ -297,10 +311,16 @@ def test_nothing_that_trades_is_granted() -> None:
         if grant.rule == "SCOPE-TRADE"
     }
     assert granted_trade == allowed
-    # E0 opens no write name; later tasks pin their full path/detail pairs explicitly.
+    # E1 owns only five abstract declarations; no runtime write call is granted.
     assert {
         (grant.path, grant.detail) for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-TRADE"
-    } == set()
+    } == {
+        ("src/trader_domain/venue_ports.py", "defines amend_order"),
+        ("src/trader_domain/venue_ports.py", "defines cancel_order"),
+        ("src/trader_domain/venue_ports.py", "defines set_leverage"),
+        ("src/trader_domain/venue_ports.py", "defines set_margin_type"),
+        ("src/trader_domain/venue_ports.py", "defines submit_order"),
+    }
 
 
 def _may_hold_code(name: str) -> bool:
@@ -386,7 +406,7 @@ def test_phase_4_packages_are_new_and_the_risk_package_exists() -> None:
     assert _may_hold_code("trader.recon")
 
 
-def test_phase_5_opens_exactly_its_named_homes_without_a_grant() -> None:
+def test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations() -> None:
     assert {
         "trader.execution",
         "trader.recon",
@@ -398,7 +418,8 @@ def test_phase_5_opens_exactly_its_named_homes_without_a_grant() -> None:
         "trader.sys.control",
     } == PHASE_5_PACKAGES
     assert not PHASE_5_PACKAGES & BEFORE_PHASE_5_PACKAGES
-    assert PHASE_5_GRANTS == ()
+    assert len(PHASE_5_GRANTS) == 8
+    assert {grant.rule for grant in PHASE_5_GRANTS} == {"SCOPE-TRADE", "SCOPE-STREAM"}
     assert all(_may_hold_code(name) for name in PHASE_5_PACKAGES)
 
 
@@ -407,7 +428,16 @@ def test_phase_5_grants_are_pinned_by_identity_and_name_their_owner() -> None:
     assert sorted((grant.path, grant.rule, grant.detail) for grant in added) == list(
         PINNED_PHASE_5_RESTRICTED
     )
-    assert PINNED_PHASE_5_RESTRICTED == ()
+    assert PINNED_PHASE_5_RESTRICTED == (
+        ("src/trader_domain/user_events.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
+        ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'ListenKeyExpired'"),
+        ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'listenKeyExpired'"),
+        ("src/trader_domain/venue_ports.py", "SCOPE-TRADE", "defines amend_order"),
+        ("src/trader_domain/venue_ports.py", "SCOPE-TRADE", "defines cancel_order"),
+        ("src/trader_domain/venue_ports.py", "SCOPE-TRADE", "defines set_leverage"),
+        ("src/trader_domain/venue_ports.py", "SCOPE-TRADE", "defines set_margin_type"),
+        ("src/trader_domain/venue_ports.py", "SCOPE-TRADE", "defines submit_order"),
+    )
     for grant in PHASE_5_GRANTS:
         assert (PROJECT_ROOT / grant.path).is_file(), grant.path
         assert "AR-P-05" in grant.document
@@ -432,6 +462,162 @@ def test_phase_5_cannot_inherit_a_restricted_grant_by_copying_its_fields() -> No
         "E0 negative fixture only",
     )
     assert new_restricted_grants(BEFORE_PHASE_5_GRANTS, (seeded,)) == [seeded]
+
+
+def _assert_e1_declarative_write_ports(source: str) -> None:
+    """A name-only scope grant cannot also shelter a concrete or duplicate implementation."""
+    module = ast.parse(source)
+    expected = ast.parse(
+        """class VenueWrites(Protocol):
+    @property
+    def scope(self) -> VenueScope: ...
+    async def submit_order(
+        self, token: DispatchToken, request: OrderRequest, *, deadline_ns: int
+    ) -> VenueResult[VenueOrder]: ...
+    async def submit_algo(
+        self, token: DispatchToken, request: AlgoRequest, *, deadline_ns: int
+    ) -> VenueResult[VenueAlgo]: ...
+    async def cancel_order(
+        self, token: DispatchToken, request: CancelRequest, *, deadline_ns: int
+    ) -> VenueResult[VenueOrder]: ...
+    async def cancel_algo(
+        self, token: DispatchToken, request: CancelRequest, *, deadline_ns: int
+    ) -> VenueResult[VenueAlgo]: ...
+    async def amend_order(
+        self, token: DispatchToken, request: AmendRequest, *, deadline_ns: int
+    ) -> VenueResult[VenueOrder]: ...
+    async def set_leverage(
+        self, token: DispatchToken, request: SettingRequest, *, deadline_ns: int
+    ) -> VenueResult[VenueConfig]: ...
+    async def set_margin_type(
+        self, token: DispatchToken, request: SettingRequest, *, deadline_ns: int
+    ) -> VenueResult[VenueConfig]: ...
+"""
+    ).body[0]
+    classes = [
+        node
+        for node in ast.walk(module)
+        if isinstance(node, ast.ClassDef) and node.name == "VenueWrites"
+    ]
+    assert len(classes) == 1, "one VenueWrites declaration"
+    assert classes[0] in module.body, "top-level VenueWrites"
+    actual = classes[0]
+    if ast.get_docstring(actual) is not None:
+        actual.body = actual.body[1:]
+    assert ast.dump(actual) == ast.dump(expected), "exact abstract token-first write ports"
+    verbs = {
+        "submit_order",
+        "submit_algo",
+        "cancel_order",
+        "cancel_algo",
+        "amend_order",
+        "set_leverage",
+        "set_margin_type",
+    }
+    for verb in verbs:
+        definitions = [
+            node
+            for node in ast.walk(module)
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+            and node.name == verb
+        ]
+        assert len(definitions) == 1, "unique write definition"
+        assert definitions[0] in actual.body, "direct VenueWrites member"
+    owners = {"Protocol": "typing", "InstrumentKey": "trader_domain.venues"}
+    owners.update(
+        dict.fromkeys(
+            (
+                "OrderRequest",
+                "AlgoRequest",
+                "CancelRequest",
+                "AmendRequest",
+                "SettingRequest",
+                "VenueScope",
+                "VenueResult",
+                "VenueOrder",
+                "VenueAlgo",
+                "VenueConfig",
+            ),
+            "trader_domain.venue_models",
+        )
+    )
+    for name, owner in owners.items():
+        bindings = [
+            (node, alias)
+            for node in ast.walk(module)
+            if isinstance(node, (ast.Import, ast.ImportFrom))
+            for alias in node.names
+            if (alias.asname or alias.name.split(".", 1)[0]) == name
+        ]
+        assert len(bindings) == 1, "one canonical port type binding"
+        node, alias = bindings[0]
+        assert isinstance(node, ast.ImportFrom)
+        assert node in module.body
+        assert node.level == 0
+        assert node.module == owner
+        assert alias.name == name
+        assert alias.asname is None
+    protected = set(owners) | {"DispatchToken", "VenueWrites"}
+    assert not any(
+        alias.name == "*" or (alias.asname or alias.name) in {"DispatchToken", "VenueWrites"}
+        for node in ast.walk(module)
+        if isinstance(node, (ast.Import, ast.ImportFrom))
+        for alias in node.names
+    ), "no wildcard or declaration rebinding import"
+    assert not any(
+        isinstance(node, ast.Name)
+        and isinstance(node.ctx, (ast.Store, ast.Del))
+        and node.id in protected
+        for node in ast.walk(module)
+    ), "no type rebinding"
+    for name in protected:
+        definitions = [
+            node
+            for node in ast.walk(module)
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+            and node.name == name
+        ]
+        allowed = 1 if name in {"DispatchToken", "VenueWrites"} else 0
+        assert len(definitions) == allowed, "canonical declaration binding"
+        if allowed:
+            assert definitions[0] in module.body
+
+
+def test_e1_write_name_grants_cover_only_exact_abstract_token_first_ports() -> None:
+    source = (PROJECT_ROOT / "src/trader_domain/venue_ports.py").read_text(encoding="utf-8")
+    _assert_e1_declarative_write_ports(source)
+
+
+@pytest.mark.parametrize("fault", ["concrete", "duplicate", "token_order", "algo_body", "rebind"])
+def test_e1_declaration_grants_cannot_hide_implementation_or_type_rebinding(fault: str) -> None:
+    source = (PROJECT_ROOT / "src/trader_domain/venue_ports.py").read_text(encoding="utf-8")
+    prefix, writes = source.split("class VenueWrites(Protocol):", 1)
+    if fault == "concrete":
+        changed = writes.replace(
+            ") -> VenueResult[VenueOrder]: ...",
+            ") -> VenueResult[VenueOrder]:\n        return send_order()",
+            1,
+        )
+    elif fault == "duplicate":
+        changed = writes + "\nasync def submit_order(): return send_order()\n"
+    elif fault == "token_order":
+        changed = writes.replace(
+            "self, token: DispatchToken, request: OrderRequest",
+            "self, request: OrderRequest, token: DispatchToken",
+            1,
+        )
+    elif fault == "algo_body":
+        changed = writes.replace(
+            ") -> VenueResult[VenueAlgo]: ...",
+            ") -> VenueResult[VenueAlgo]:\n        return send_order()",
+            1,
+        )
+    else:
+        changed = writes + "\nProtocol = object\n"
+    changed = prefix + "class VenueWrites(Protocol):" + changed
+    assert changed != source
+    with pytest.raises(AssertionError):
+        _assert_e1_declarative_write_ports(changed)
 
 
 def test_phase_5_later_class_homes_are_closed() -> None:
@@ -579,11 +765,21 @@ def test_each_pinned_kraken_stream_row_hides_exactly_one_finding() -> None:
 
 
 def test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant() -> None:
-    """Even applying ALL_GRANTS to raw stream findings can exempt only the pinned Kraken rows."""
+    """Retain the Kraken identity oracle; only three guarded Phase5 type rows are additional."""
     exempt = pinned_kraken_stream_grants()
-    rows = [grant for grant in ALL_GRANTS if grant.rule == "SCOPE-STREAM"]
+    phase5 = tuple(grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-STREAM")
+    assert tuple((grant.path, grant.rule, grant.detail) for grant in phase5) == (
+        ("src/trader_domain/user_events.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
+        ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'ListenKeyExpired'"),
+        ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'listenKeyExpired'"),
+    )
+    _assert_e1_expiry_notification_context(_e1_expiry_source())
+    all_rows = [grant for grant in ALL_GRANTS if grant.rule == "SCOPE-STREAM"]
+    rows = [row for row in all_rows if not any(row is owned for owned in phase5)]
     assert len(rows) == len(exempt)
     assert all(any(row is grant for grant in exempt) for row in rows)
+    assert len(all_rows) == len(rows) + len(phase5)
+    assert all(sum(row is owned for row in all_rows) == 1 for owned in phase5)
 
 
 def test_the_kraken_package_is_new_exists_and_names_the_plan() -> None:
@@ -659,6 +855,529 @@ def test_no_code_rule_is_silenced_with_noqa_in_src() -> None:
     for path in SRC_CODE:
         findings += scan_suppressions(path.read_text(encoding="utf-8"), label_of(path))
     assert _render(findings) == []
+
+
+def _e1_expiry_source() -> str:
+    return (PROJECT_ROOT / "src/trader_domain/user_events.py").read_text(encoding="utf-8")
+
+
+def _assert_e1_expiry_classes(module: ast.Module) -> dict[str, ast.ClassDef]:
+    expected = ast.parse(
+        """class _EventRecord(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid", frozen=True, strict=True, revalidate_instances="always"
+    )
+class EventStamp(_EventRecord):
+    scope: VenueScope
+    received_mono_ns: NonNegativeInt
+    received_utc_ns: NonNegativeInt
+    event_time_ms: TimeMs | None
+    transaction_time_ms: TimeMs | None
+class ListenKeyExpired(_EventRecord):
+    kind: Literal["listenKeyExpired"]
+    stamp: EventStamp
+"""
+    )
+    classes = {}
+    for shape in expected.body:
+        assert isinstance(shape, ast.ClassDef)
+        matches = [
+            n for n in ast.walk(module) if isinstance(n, ast.ClassDef) and n.name == shape.name
+        ]
+        assert len(matches) == 1, "one top-level expiry type"
+        assert matches[0] in module.body, "one top-level expiry type"
+        actual = deepcopy(matches[0])
+        if ast.get_docstring(actual) is not None:
+            actual.body = actual.body[1:]
+        assert ast.dump(actual) == ast.dump(shape), "exact frozen expiry class/base/stamp"
+        classes[shape.name] = matches[0]
+    return classes
+
+
+def _assert_e1_expiry_inert_annotation(annotation: ast.expr | None) -> None:
+    if annotation is None:
+        return
+    inert = (ast.Name, ast.Load, ast.Subscript, ast.Tuple, ast.Constant, ast.BinOp, ast.BitOr)
+    assert all(isinstance(node, inert) for node in ast.walk(annotation)), (
+        "no evaluated type expression"
+    )
+
+
+def _assert_e1_expiry_method_frontier(method: ast.FunctionDef | ast.AsyncFunctionDef) -> None:
+    """Definition-time expressions only; frozen legal validator bodies remain unexamined."""
+    allowed = {
+        "_detach_key",
+        "_scope_matches_key",
+        "_position_scopes_match",
+        "_symbol_scope_matches",
+        "_detach_close_info",
+        "_no_invented_native_times",
+    }
+    assert method.name in allowed, "only frozen validator names; no definition-time class hooks"
+    assert not method.args.defaults, "no evaluated method defaults"
+    assert all(value is None for value in method.args.kw_defaults), "no evaluated keyword defaults"
+    for argument in (*method.args.posonlyargs, *method.args.args, *method.args.kwonlyargs):
+        _assert_e1_expiry_inert_annotation(argument.annotation)
+    _assert_e1_expiry_inert_annotation(method.returns)
+    for decorator in method.decorator_list:
+        if isinstance(decorator, ast.Name):
+            assert decorator.id == "classmethod", "canonical builtin method decorator"
+            continue
+        assert isinstance(decorator, ast.Call)
+        assert isinstance(decorator.func, ast.Name)
+        assert decorator.func.id in {"field_validator", "model_validator"}
+        assert all(isinstance(value, ast.Constant) for value in decorator.args)
+        assert all(keyword.arg is not None for keyword in decorator.keywords)
+        assert all(isinstance(keyword.value, ast.Constant) for keyword in decorator.keywords)
+
+
+def _assert_e1_expiry_class_frontier(module: ast.Module) -> None:
+    """No import-time class execution may mutate the protected schema bindings."""
+    bases = {"BaseModel", "_EventRecord", "_InstrumentRecord", "_InstrumentEvent", "StrEnum"}
+    for cls in (node for node in module.body if isinstance(node, ast.ClassDef)):
+        assert not cls.decorator_list, "no evaluated class decorators"
+        assert not cls.keywords, "no custom metaclass or class keyword execution"
+        assert len(cls.bases) == 1
+        assert isinstance(cls.bases[0], ast.Name)
+        assert cls.bases[0].id in bases
+        for statement in cls.body:
+            if isinstance(statement, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                _assert_e1_expiry_method_frontier(statement)
+            elif isinstance(statement, ast.AnnAssign):
+                assert isinstance(statement.target, ast.Name)
+                assert statement.value is None, "required typed fields only"
+                _assert_e1_expiry_inert_annotation(statement.annotation)
+            elif isinstance(statement, ast.Assign):
+                assert all(isinstance(target, ast.Name) for target in statement.targets), (
+                    "no class attribute/subscript mutation"
+                )
+                if cls.name == "_EventRecord":
+                    assert len(statement.targets) == 1
+                    assert isinstance(statement.targets[0], ast.Name)
+                    assert statement.targets[0].id == "model_config"
+                    # The earlier whole-class AST pin validates this exact ConfigDict call.
+                else:
+                    assert cls.name == "StreamStateCause", "no executable class assignments"
+                    assert isinstance(statement.value, ast.Constant)
+                    assert isinstance(statement.value.value, str)
+            else:
+                assert isinstance(statement, ast.Expr)
+                assert isinstance(statement.value, ast.Constant)
+                assert isinstance(statement.value.value, str), "only inert class docstrings"
+
+
+def _assert_e1_expiry_binding_surface(module: ast.Module, protected: set[str]) -> None:
+    """Reject non-Name binders and executable module mutations as well as normal stores."""
+    for node in ast.walk(module):
+        if isinstance(node, (ast.Global, ast.Nonlocal)):
+            assert not protected.intersection(node.names), "no declared type rebinding"
+        if isinstance(
+            node,
+            (
+                ast.ExceptHandler,
+                ast.MatchAs,
+                ast.MatchStar,
+                ast.MatchMapping,
+                ast.TypeVar,
+                ast.ParamSpec,
+                ast.TypeVarTuple,
+            ),
+        ):
+            names = {
+                v
+                for key, v in ast.iter_fields(node)
+                if key in {"name", "rest"} and isinstance(v, str)
+            }
+            assert not protected.intersection(names), "no indirect type binding"
+    for statement in module.body:
+        declarative = isinstance(
+            statement, (ast.Import, ast.ImportFrom, ast.ClassDef, ast.TypeAlias)
+        )
+        export = (
+            isinstance(statement, ast.Assign)
+            and len(statement.targets) == 1
+            and isinstance(statement.targets[0], ast.Name)
+            and statement.targets[0].id == "__all__"
+        )
+        docstring = (
+            isinstance(statement, ast.Expr)
+            and isinstance(statement.value, ast.Constant)
+            and isinstance(statement.value.value, str)
+        )
+        assert declarative or export or docstring, "no executable module binding surface"
+
+
+def _assert_e1_expiry_type_bindings(module: ast.Module) -> None:
+    owners = {
+        "Literal": "typing",
+        "Annotated": "typing",
+        "BaseModel": "pydantic",
+        "ConfigDict": "pydantic",
+        "Field": "pydantic",
+        "VenueScope": "trader_domain.venue_models",
+        "TimeMs": "trader_domain.exchange_models",
+        "NonNegativeInt": "trader_domain.exchange_models",
+        "field_validator": "pydantic",
+        "model_validator": "pydantic",
+        "StrEnum": "enum",
+    }
+    for name, owner in owners.items():
+        matches = [
+            (n, alias)
+            for n in ast.walk(module)
+            if isinstance(n, (ast.Import, ast.ImportFrom))
+            for alias in n.names
+            if (alias.asname or alias.name.split(".", 1)[0]) == name
+        ]
+        assert len(matches) == 1, "one canonical expiry type import"
+        node, alias = matches[0]
+        assert isinstance(node, ast.ImportFrom)
+        assert node in module.body
+        assert node.level == 0
+        assert node.module == owner
+        assert alias.name == name
+        assert alias.asname is None, "canonical expiry type binding"
+    own = {
+        "_EventRecord",
+        "_InstrumentRecord",
+        "_InstrumentEvent",
+        "EventStamp",
+        "ListenKeyExpired",
+        "OrderEvent",
+        "AlgoEvent",
+        "AccountEvent",
+        "ConfigEvent",
+        "MarginCallEvent",
+        "TradeLiteHint",
+        "StreamState",
+    }
+    protected = set(owners) | own | {"UserEvent", "__all__", "classmethod"}
+    _assert_e1_expiry_binding_surface(module, protected)
+    _assert_e1_expiry_class_frontier(module)
+    assert not any(
+        alias.name == "*"
+        or (alias.asname or alias.name.split(".", 1)[0])
+        in own | {"UserEvent", "__all__", "classmethod"}
+        for node in ast.walk(module)
+        if isinstance(node, (ast.Import, ast.ImportFrom))
+        for alias in node.names
+    ), "no wildcard or expiry declaration import rebinding"
+    allowed_stores = {
+        id(n.name) for n in module.body if isinstance(n, ast.TypeAlias) and n.name.id == "UserEvent"
+    }
+    allowed_stores.update(
+        id(t)
+        for n in module.body
+        if isinstance(n, ast.Assign)
+        for t in n.targets
+        if isinstance(t, ast.Name) and t.id == "__all__"
+    )
+    assert not any(
+        isinstance(n, ast.Name)
+        and isinstance(n.ctx, (ast.Store, ast.Del))
+        and n.id in protected
+        and id(n) not in allowed_stores
+        for n in ast.walk(module)
+    ), "no expiry type rebinding"
+    assert not any(isinstance(n, ast.arg) and n.arg in protected for n in ast.walk(module)), (
+        "no expiry type parameter shadowing"
+    )
+    for name in set(owners) | own | {"UserEvent", "classmethod"}:
+        definitions = [
+            n
+            for n in ast.walk(module)
+            if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+            and n.name == name
+        ]
+        assert len(definitions) == (1 if name in own else 0), "one native type declaration"
+        assert all(n in module.body and isinstance(n, ast.ClassDef) for n in definitions)
+
+
+def _e1_expiry_identifier_nodes(module: ast.Module) -> list[ast.AST]:
+    fields = {"name", "id", "attr", "arg", "asname", "module", "rest"}
+    matches = []
+    for node in ast.walk(module):
+        names = [v for field, v in ast.iter_fields(node) if field in fields and isinstance(v, str)]
+        if isinstance(node, (ast.Global, ast.Nonlocal)):
+            names.extend(node.names)
+        if isinstance(node, ast.MatchClass):
+            names.extend(node.kwd_attrs)
+        if "ListenKeyExpired" in names:
+            matches.append(node)
+    return matches
+
+
+def _assert_e1_expiry_notification_context(source: str) -> None:
+    module = ast.parse(source)
+    classes = _assert_e1_expiry_classes(module)
+    _assert_e1_expiry_type_bindings(module)
+    exports = [
+        n
+        for n in module.body
+        if isinstance(n, ast.Assign)
+        and any(isinstance(t, ast.Name) and t.id == "__all__" for t in n.targets)
+    ]
+    assert len(exports) == 1
+    assert len(exports[0].targets) == 1
+    values = exports[0].value
+    assert isinstance(values, ast.Tuple)
+    assert all(isinstance(n, ast.Constant) and isinstance(n.value, str) for n in values.elts)
+    exported = [
+        n for n in values.elts if isinstance(n, ast.Constant) and n.value == "ListenKeyExpired"
+    ]
+    assert len(exported) == 1, "one literal expiry export"
+    aliases = [
+        n for n in ast.walk(module) if isinstance(n, ast.TypeAlias) and n.name.id == "UserEvent"
+    ]
+    assert len(aliases) == 1
+    assert aliases[0] in module.body
+    expected = ast.parse("""type UserEvent = Annotated[
+    OrderEvent | AlgoEvent | AccountEvent | ConfigEvent | MarginCallEvent
+    | TradeLiteHint | ListenKeyExpired | StreamState, Field(discriminator="kind")]
+""").body[0]
+    assert ast.dump(aliases[0]) == ast.dump(expected), "exact eight-variant event union"
+    references = [
+        n for n in ast.walk(aliases[0]) if isinstance(n, ast.Name) and n.id == "ListenKeyExpired"
+    ]
+    assert len(references) == 1
+    assert isinstance(references[0].ctx, ast.Load)
+    notification = classes["ListenKeyExpired"]
+    assert {id(n) for n in _e1_expiry_identifier_nodes(module)} == {
+        id(notification),
+        id(references[0]),
+    }, "only declaration and union identifier roles"
+    kind = next(
+        n
+        for n in notification.body
+        if isinstance(n, ast.AnnAssign) and isinstance(n.target, ast.Name) and n.target.id == "kind"
+    )
+    assert isinstance(kind.annotation, ast.Subscript)
+    assert isinstance(kind.annotation.slice, ast.Constant)
+    expected_raw = sorted(
+        [
+            (exported[0].lineno, "literal 'ListenKeyExpired'"),
+            (notification.lineno, "identifier ListenKeyExpired"),
+            (kind.annotation.slice.lineno, "literal 'listenKeyExpired'"),
+            (references[0].lineno, "identifier ListenKeyExpired"),
+        ]
+    )
+    actual = scan_scope_law(module, "src/trader_domain/user_events.py")
+    assert sorted((f.line, f.detail) for f in actual if f.rule == "SCOPE-STREAM") == expected_raw, (
+        "four actual private-word findings at exact type roles only"
+    )
+
+
+@pytest.mark.parametrize("formatting", ["original", "unparsed"])
+def test_e1_expiry_stream_grants_cover_only_the_actual_frozen_type_context(formatting: str) -> None:
+    source = _e1_expiry_source()
+    if formatting == "unparsed":
+        source = ast.unparse(ast.parse(source)) + "\n"
+    _assert_e1_expiry_notification_context(source)
+
+
+def _e1_expiry_fault(source: str, fault: str) -> str:
+    class_additions = {
+        "class-global-field": (
+            "\n"
+            "class _ExpiryBindingMutation(_EventRecord):\n"
+            '    globals()["Field"] = lambda *args, **kwargs: None\n'
+        ),
+        "class-model-config": (
+            "\n"
+            "class _ExpirySchemaMutation(_EventRecord):\n"
+            '    _EventRecord.model_config["frozen"] = False\n'
+        ),
+        "class-call": (
+            "\n"
+            "class _ExpiryBindingMutation(_EventRecord):\n"
+            '    setattr(_EventRecord, "model_config", {})\n'
+        ),
+    }
+    class_changes = {
+        "class-init-subclass-hook": (
+            "class _InstrumentRecord(_EventRecord):",
+            (
+                "class _InstrumentRecord(_EventRecord):\n"
+                "    def __init_subclass__(cls):\n"
+                '        globals()["Field"] = lambda *args, **kwargs: None'
+            ),
+        ),
+        "existing-class-subscript": (
+            "class _InstrumentRecord(_EventRecord):",
+            (
+                "class _InstrumentRecord(_EventRecord):\n"
+                '    globals()["Field"] = lambda *args, **kwargs: None'
+            ),
+        ),
+        "class-field-default": ("    asset: Text\n", "    asset: Text = change_schema()\n"),
+        "class-annotation-call": ("    asset: Text\n", "    asset: change_schema()\n"),
+        "class-method-default": (
+            "def _detach_key(cls, value: InstrumentKey)",
+            "def _detach_key(cls, value: InstrumentKey = change_schema())",
+        ),
+        "class-method-decorator": (
+            '    @field_validator("key")',
+            '    @change_schema()\n    @field_validator("key")',
+        ),
+        "class-metaclass": (
+            "class _InstrumentRecord(_EventRecord):",
+            "class _InstrumentRecord(_EventRecord, metaclass=change_schema()):",
+        ),
+        "class-base-call": (
+            "class _InstrumentRecord(_EventRecord):",
+            "class _InstrumentRecord(change_schema()):",
+        ),
+    }
+    if fault in class_additions:
+        return source.replace("type UserEvent =", class_additions[fault] + "\ntype UserEvent =", 1)
+    if fault in class_changes:
+        old, new = class_changes[fault]
+        assert old in source
+        return source.replace(old, new, 1)
+    before, body = source.split("class ListenKeyExpired(_EventRecord):", 1)
+    declaration, after = body.split("class StreamStateCause", 1)
+    local = {
+        "kind-default": (
+            'kind: Literal["listenKeyExpired"]',
+            'kind: Literal["listenKeyExpired"] = "listenKeyExpired"',
+        ),
+        "stamp-default": ("stamp: EventStamp", "stamp: EventStamp = Field(default=None)"),
+        "stamp-optional": ("stamp: EventStamp", "stamp: EventStamp | None"),
+        "extra-credential-field": ("stamp: EventStamp", "stamp: EventStamp\n    listen_key: str"),
+        "method": (
+            "stamp: EventStamp",
+            "stamp: EventStamp\n    def send(self): return post_private()",
+        ),
+    }
+    if fault in local:
+        old, new = local[fault]
+        assert old in declaration
+        return (
+            before
+            + "class ListenKeyExpired(_EventRecord):"
+            + declaration.replace(old, new, 1)
+            + "class StreamStateCause"
+            + after
+        )
+    replacements = {
+        "other-base": (
+            "class ListenKeyExpired(_EventRecord):",
+            "class ListenKeyExpired(BaseModel):",
+        ),
+        "mutable-base": ('extra="forbid", frozen=True', 'extra="forbid", frozen=False'),
+        "stamp-time-default": (
+            "received_mono_ns: NonNegativeInt",
+            "received_mono_ns: NonNegativeInt = 0",
+        ),
+        "union-any": ("    | ListenKeyExpired\n", "    | object\n"),
+        "union-discriminator": ('Field(discriminator="kind")', 'Field(discriminator="stamp")'),
+        "foreign-field-binding": ("    Field,\n", "    Field as ForeignField,\n"),
+        "decorator": (
+            "class ListenKeyExpired(_EventRecord):",
+            "@decorate_expiry\nclass ListenKeyExpired(_EventRecord):",
+        ),
+    }
+    if fault in replacements:
+        old, new = replacements[fault]
+        assert old in source
+        return source.replace(old, new, 1)
+    additions = {
+        "payload": '\nframe = {"event": "listenKeyExpired"}\n',
+        "folded-payload": '\nframe = {"event": "listen" + "KeyExpired"}\n',
+        "fstring-payload": '\nframe = f"listenKeyExpired{suffix}"\n',
+        "call-literal": '\nhandle_event("listenKeyExpired")\n',
+        "constructor": "\nnotification = ListenKeyExpired()\n",
+        "duplicate-class": "\nclass ListenKeyExpired(_EventRecord): pass\n",
+        "identifier-import": "\nfrom somewhere import ListenKeyExpired\n",
+        "identifier-store": "\nListenKeyExpired = OtherType\n",
+        "literal-rebind": "\nLiteral = OtherType\n",
+        "base-rebind": "\nBaseModel = OtherType\n",
+        "field-rebind": "\nField = OtherType\n",
+        "parameter-shadow": "\ndef change(Literal): return Literal\n",
+        "except-shadow": "\ntry:\n    do_something()\nexcept Exception as Literal:\n    pass\n",
+        "match-shadow": '\nmatch value:\n    case {"Literal": Literal}: pass\n',
+        "dynamic-rebind": '\nglobals()["Literal"] = OtherType\n',
+    }
+    assert fault in additions
+    return source + additions[fault]
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "kind-default",
+        "stamp-default",
+        "stamp-optional",
+        "extra-credential-field",
+        "method",
+        "other-base",
+        "mutable-base",
+        "stamp-time-default",
+        "union-any",
+        "union-discriminator",
+        "foreign-field-binding",
+        "decorator",
+        "payload",
+        "folded-payload",
+        "fstring-payload",
+        "call-literal",
+        "constructor",
+        "duplicate-class",
+        "identifier-import",
+        "identifier-store",
+        "literal-rebind",
+        "base-rebind",
+        "field-rebind",
+        "parameter-shadow",
+        "except-shadow",
+        "match-shadow",
+        "dynamic-rebind",
+        "class-init-subclass-hook",
+        "class-global-field",
+        "class-model-config",
+        "class-call",
+        "existing-class-subscript",
+        "class-field-default",
+        "class-annotation-call",
+        "class-method-default",
+        "class-method-decorator",
+        "class-metaclass",
+        "class-base-call",
+    ],
+)
+def test_e1_expiry_name_grants_cannot_hide_payload_execution_or_type_shadowing(fault: str) -> None:
+    source = _e1_expiry_source()
+    changed = _e1_expiry_fault(source, fault)
+    assert changed != source
+    with pytest.raises(AssertionError):
+        _assert_e1_expiry_notification_context(changed)
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        'key = vault.fetch("listenKey")\n',
+        'vault.store("listenKey", value)\n',
+        'transport.request("POST", "/fapi/v1/listenKey")\n',
+        'transport.request("PUT", "/fapi/v1/listenKey")\n',
+    ],
+)
+def test_e1_expiry_type_rows_never_grant_real_listen_key_reads_writes_or_http(extra: str) -> None:
+    source = _e1_expiry_source()
+    changed = source + "\n" + extra
+    findings = scan_scope_law(ast.parse(changed), "src/trader_domain/user_events.py")
+    rows = tuple(g for g in PHASE_5_GRANTS if g.rule == "SCOPE-STREAM")
+    assert [f for f in apply_grants(findings, rows) if f.rule == "SCOPE-STREAM"]
+    with pytest.raises(AssertionError):
+        _assert_e1_expiry_notification_context(changed)
+
+
+def test_e1_expiry_stream_rows_cannot_be_copied_to_another_file() -> None:
+    findings = scan_scope_law(ast.parse(_e1_expiry_source()), "src/trader_domain/copied_event.py")
+    rows = tuple(g for g in PHASE_5_GRANTS if g.rule == "SCOPE-STREAM")
+    stream = [f for f in findings if f.rule == "SCOPE-STREAM"]
+    assert len(stream) == 4
+    assert apply_grants(stream, rows) == stream
 
 
 def test_linux_port_grants_are_exactly_the_single_literal_file_vault_import() -> None:

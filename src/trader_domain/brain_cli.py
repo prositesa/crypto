@@ -1607,3 +1607,24 @@ def extract_login(text: str, spec: ProviderSpec) -> LoginView:
         token_shaped=_token_shaped(rest),
         success=_starts_line(success, lines),
     )
+
+
+def classify_attestd_tool_fault(
+    provider: ProviderId, fault_code: str, *, now_utc: datetime
+) -> Classification:
+    """Normalize a deny-only local IPC fault after the caller authenticated it.
+
+    This pure L0 function authenticates no socket and invents no vendor tool name,
+    version, answer or execution time. The fixed marker is internal provenance;
+    the existing classifier's lockdown priority owns the resulting reason.
+    """
+    if (
+        type(provider) is not ProviderId
+        or provider is not ProviderId.GROK_CLI
+        or type(fault_code) is not str
+        or fault_code != "TOOL_EVENT"
+    ):
+        raise ValueError("unsupported attestd tool fault")
+    reading = _Reading(provider)
+    reading.tool_uses.append("attestd_tool_event")
+    return classify(provider, None, None, "", "", reading.frozen(), now_utc=now_utc)

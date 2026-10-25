@@ -1,5 +1,8 @@
 """Linux CORE file vault with descriptor-bound reads and owned transactions.
 
+Owner document: docs/spec/readme-answers.md Q-SI3-1/A3; Linux port plan L6.
+Scope: interim CORE vault until SI9; component acceptance is separate.
+
 Native opaque key holders are captured before I/O, without raw-key copying.
 Filesystem checks precede original framing/key/auth/index/namespace checks. A
 stable held descriptor may return a historical authenticated generation; no

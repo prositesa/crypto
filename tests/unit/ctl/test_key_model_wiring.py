@@ -22,6 +22,7 @@ from trader.admin.vault.keypairs import KeyManager
 from trader.admin.vault.memory import InMemoryVault
 from trader.admin.vault.production import ProductionVault
 from trader.admin.vault.scrub import Masker
+from trader.admin.vault.vaultkey import IntakeProblem
 from trader.config import ConfigError, IssueKind, build_settings
 from trader.config import keys as k
 from trader_domain.key_model import ExchangeKeyModel
@@ -92,7 +93,13 @@ def test_the_entry_point_wires_the_production_model(monkeypatch: pytest.MonkeyPa
         entry,
         "production_vault",
         lambda clock, **_kwargs: ProductionVault(
-            InMemoryVault(), Masker(), FileKeys(None, None, ()), "/data/vault", 0, "trader", clock
+            InMemoryVault(),
+            Masker(),
+            FileKeys(None, None, (IntakeProblem.KEY_MISSING,)),
+            "/data/vault",
+            0,
+            "trader",
+            clock,
         ),
     )
     monkeypatch.setattr(entry, "run", capture)

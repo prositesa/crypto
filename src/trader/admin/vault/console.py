@@ -49,8 +49,8 @@ def _fd_is_console(fd: int) -> bool:
 def _is_terminal(stream: IO[str] | None) -> bool:
     """True only for an open stream that is a console. Fail closed on anything else.
 
-    A stream that is closed, has no file descriptor (a Python wrapper) or is the NUL device is not
-    a terminal here, whatever its ``isatty`` says.
+    A stream that is closed, has no file descriptor (a Python wrapper) or is the native null
+    device is not a terminal here, whatever its ``isatty`` says.
     """
     if stream is None:
         return False
@@ -69,7 +69,8 @@ class StdConsole:
             raise ConsoleUnavailableError(
                 f"{action}, so it runs only at an interactive console with a person typing "
                 "(standard input and output both a terminal): not from a pipe, a script or a "
-                "redirected output. run it in a terminal: RouterOS /container/shell or ssh -t"
+                "redirected output. run it yourself in a terminal: "
+                "RouterOS /container/shell or ssh -t"
             )
 
     def read_hidden(self, prompt: str) -> str:

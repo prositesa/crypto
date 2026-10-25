@@ -7,6 +7,7 @@ SQLite grade that opens no file.
 """
 
 import asyncio
+import errno
 import os
 import sqlite3
 from pathlib import Path
@@ -18,6 +19,7 @@ from tests.unit.binance_read.rig import (
     SCRIPTED_ORIGIN,
     SCRIPTED_SPOT_ORIGIN,
     credentials_for,
+    loopback_rig,
     scripted_rig,
 )
 from tests.unit.binance_read.scripted import query_of, response
@@ -27,6 +29,7 @@ from tests.unit.ctl.support import LABEL, new_clock
 from tests.unit.ctl.world import world
 from tests.unit.vault.recording_backend import RecordingBackend
 from tests.unit.vault.support import FaultyVault, canary
+from tests.unit.vault.test_vault_contract import LinuxVaultCase, linux_case
 from trader.adapters.base import ExchangeAdapter, prove_read_only
 from trader.adapters.binance import BinanceAdapter, BinanceReadSettings
 from trader.adapters.binance.adapter import default_budgets
@@ -41,12 +44,16 @@ from trader.admin.ctl.real_wiring import (
     production_settings,
 )
 from trader.admin.ctl.wiring import KeyNotReadyError
-from trader.admin.vault.errors import KeyMismatchError, VaultUnavailableError
+from trader.admin.vault import filevault as file_owner
+from trader.admin.vault.errors import KeyMismatchError, VaultError, VaultUnavailableError
+from trader.admin.vault.fileformat import FileKeys, derive
+from trader.admin.vault.filevault import FileVault, VaultState
 from trader.admin.vault.keypairs import KeyManager, private_entry, record_entry
 from trader.admin.vault.memory import InMemoryVault
 from trader.admin.vault.scrub import Masker
 from trader.admin.vault.secret import Secret
 from trader.admin.vault.vault import Vault
+from trader.admin.vault.vaultkey import IntakeProblem, VaultKey
 from trader.config import ConfigError, IssueKind, Settings, build_settings
 from trader.config import keys as k
 from trader.store.grade import SqliteGrade
@@ -464,3 +471,95 @@ def test_an_out_of_range_stored_value_is_refused_by_the_loader_not_by_the_adapte
     for name, text in (("recv_window", "60001"), ("ip_fraction", "1.5"), ("resync", "901")):
         with pytest.raises(ConfigError):
             _config_with(**{name: text})
+
+
+LOCKED_NATIVE_FILE_STATES = (
+    VaultState.ABSENT,
+    VaultState.KEY_MISSING,
+    VaultState.KEY_MALFORMED,
+    VaultState.KEY_WRONG,
+    VaultState.FILE_CORRUPT,
+    VaultState.FORMAT_UNSUPPORTED,
+    VaultState.PERMISSIONS,
+    VaultState.STORAGE_UNAVAILABLE,
+)
+
+
+def _locked_file_vault(
+    case: LinuxVaultCase, state: VaultState, monkeypatch: pytest.MonkeyPatch
+) -> FileVault:
+    keys = case.keys
+    primary = case.directory / "vault.tv1"
+    if state is VaultState.ABSENT:
+        primary.unlink()
+    elif state is VaultState.KEY_MISSING:
+        keys = FileKeys(None, None, (IntakeProblem.KEY_MISSING,))
+    elif state is VaultState.KEY_MALFORMED:
+        keys = FileKeys(None, None, (IntakeProblem.KEY_MALFORMED,))
+    elif state is VaultState.KEY_WRONG:
+        with VaultKey(b"W" * 32) as master:
+            keys = FileKeys(derive(master), None, ())
+    elif state in {VaultState.FILE_CORRUPT, VaultState.FORMAT_UNSUPPORTED}:
+        data = bytearray(primary.read_bytes())
+        data[-1 if state is VaultState.FILE_CORRUPT else 0] ^= 1
+        primary.unlink()
+        primary.write_bytes(data)
+        primary.chmod(0o600)
+    elif state is VaultState.PERMISSIONS:
+        primary.chmod(0o644)
+    else:
+        assert state is VaultState.STORAGE_UNAVAILABLE
+
+        def unavailable(*_args: object, **_kwargs: object) -> int:
+            raise OSError(errno.EIO, "synthetic closed native storage")
+
+        monkeypatch.setattr(file_owner, "_open", unavailable)
+    return FileVault(
+        str(case.directory),
+        keys,
+        expected_uid=os.getuid(),
+        namespace=case.namespace,
+        clock=case.clock,
+    )
+
+
+@pytest.mark.parametrize("state", LOCKED_NATIVE_FILE_STATES)
+def test_every_locked_native_file_state_refuses_keys_and_real_wiring_before_any_loopback_request(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, state: VaultState
+) -> None:
+    case = linux_case(tmp_path)
+    ready = KeyManager(case.vault, case.clock)
+    ready.generate(LABEL)
+    ready.set_api_key_id(LABEL, canary("NATIVEKEYID"))
+    vault = _locked_file_vault(case, state, monkeypatch)
+    health = vault.status()
+    assert health.state is state
+    assert not health.allows_signing
+    keys = KeyManager(vault, case.clock)
+    with pytest.raises(VaultError):
+        keys.signer(LABEL)
+    with loopback_rig() as rig:
+        wiring = BinanceWiring(
+            keys=keys,
+            vault=vault,
+            clock=rig.clock,
+            masker=Masker(),
+            settings=rig.settings(),
+            key_model=ExchangeKeyModel.SEPARATE_READ_TRADE,
+            allow_plaintext_loopback=True,
+        )
+        with pytest.raises((VaultError, KeyNotReadyError)):
+            wiring.read_key(LABEL)
+
+        async def attempt() -> None:
+            adapter = wiring.read_adapter(LABEL)
+            try:
+                await adapter.account_config()
+            finally:
+                await adapter.close()
+
+        with pytest.raises((VaultError, KeyNotReadyError)):
+            asyncio.run(attempt())
+        assert rig.futures.requests == []
+        assert rig.spot.requests == []
+        assert rig.coin_m.requests == []

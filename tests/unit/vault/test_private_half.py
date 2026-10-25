@@ -15,12 +15,16 @@ Nothing here touches the real Credential Manager: the backend is a dictionary.
 import os
 from collections.abc import Callable
 from dataclasses import dataclass
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
 
 from tests.unit.vault.recording_backend import RecordingBackend
 from tests.unit.vault.support import STEP_1B_NS, run
+from tests.unit.vault.test_vault_contract import LinuxVaultCase, linux_case
+from trader.admin.vault import fileformat as crypto
+from trader.admin.vault import filevault as owner
 from trader.admin.vault.errors import KeyExistsError, KeyNotFoundError
 from trader.admin.vault.keypairs import KeyManager, KeyStatus, private_entry, record_entry
 from trader.admin.vault.secret import Secret
@@ -28,8 +32,6 @@ from trader_domain.clock import ManualClock
 
 if TYPE_CHECKING:
     from trader.admin.vault.windows import WindowsVault
-
-pytestmark = pytest.mark.skipif(os.name != "nt", reason="needs the Windows APIs")
 
 LABEL = "binance_read"
 OTHER_LABEL = "binance_trade"
@@ -53,6 +55,8 @@ class Pair:
 
 @pytest.fixture
 def pair(test_namespace: str) -> Pair:
+    if os.name != "nt":
+        pytest.skip("needs the Windows APIs")
     from trader.admin.vault.windows import WindowsVault  # noqa: PLC0415
 
     backend = RecordingBackend()
@@ -172,3 +176,75 @@ def test_key_delete_of_a_record_less_leftover_still_cleans_it(pair: Pair) -> Non
     result = run(["key", "delete", LABEL], vault=pair.vault, visible=[LABEL])
     assert result.code == 0
     assert pair.vault.names() == ()
+
+
+@pytest.fixture
+def file_pair(tmp_path: Path) -> tuple[LinuxVaultCase, KeyManager]:
+    case = linux_case(tmp_path)
+    keys = KeyManager(case.vault, case.clock)
+    keys.generate(LABEL)
+    return case, keys
+
+
+def _file_operation(case: LinuxVaultCase, keys: KeyManager, operation: str) -> None:
+    if operation == "exists":
+        assert case.vault.exists(private_entry(LABEL))
+    elif operation == "names":
+        assert private_entry(LABEL) in case.vault.names()
+    elif operation == "record":
+        keys.record(LABEL)
+    elif operation == "list":
+        keys.list_keys()
+    elif operation == "public":
+        keys.public_key_pem(LABEL)
+    elif operation == "set-id":
+        keys.set_api_key_id(LABEL, API_KEY_ID)
+    else:
+        assert operation == "delete"
+        assert keys.delete(LABEL)
+
+
+@pytest.mark.parametrize(
+    "operation", ["exists", "names", "record", "list", "public", "set-id", "delete"]
+)
+def test_native_file_public_paths_never_decrypt_the_private_entry(
+    file_pair: tuple[LinuxVaultCase, KeyManager], monkeypatch: pytest.MonkeyPatch, operation: str
+) -> None:
+    case, keys = file_pair
+    decrypted: list[str] = []
+    original = crypto.open_entry_record
+    assert owner.open_entry_record is original
+
+    def observed(subkeys: crypto.Subkeys, namespace: str, record: crypto.EntryRecord) -> Secret:
+        decrypted.append(record.name)
+        return original(subkeys, namespace, record)
+
+    monkeypatch.setattr(owner, "open_entry_record", observed)
+    _file_operation(case, keys, operation)
+    assert decrypted.count(private_entry(LABEL)) == 0
+    if operation in {"exists", "names"}:
+        assert decrypted == []
+    else:
+        assert record_entry(LABEL) in decrypted
+
+
+@pytest.mark.parametrize("operation", ["verify", "signer"])
+def test_native_file_private_operations_decrypt_exactly_once_as_a_positive_control(
+    file_pair: tuple[LinuxVaultCase, KeyManager], monkeypatch: pytest.MonkeyPatch, operation: str
+) -> None:
+    _, keys = file_pair
+    decrypted: list[str] = []
+    original = crypto.open_entry_record
+    assert owner.open_entry_record is original
+
+    def observed(subkeys: crypto.Subkeys, namespace: str, record: crypto.EntryRecord) -> Secret:
+        decrypted.append(record.name)
+        return original(subkeys, namespace, record)
+
+    monkeypatch.setattr(owner, "open_entry_record", observed)
+    if operation == "verify":
+        keys.verify(LABEL)
+    else:
+        assert len(keys.signer(LABEL).sign(b"synthetic-positive-control")) == 64
+    assert decrypted.count(private_entry(LABEL)) == 1
+    assert record_entry(LABEL) in decrypted

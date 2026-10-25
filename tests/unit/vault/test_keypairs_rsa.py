@@ -33,6 +33,7 @@ from cryptography.hazmat.primitives.serialization import (
 )
 
 from tests.unit.vault.support import FakeCredentialBackend
+from tests.unit.vault.test_vault_contract import linux_case
 from trader.adapters.base.transport import Base64SigningKey, HttpRequest, RequestSigner
 from trader.adapters.base.transport import Secret as TransportSecret
 from trader.adapters.base.transport.signing import RsaSigningKey
@@ -448,3 +449,23 @@ def test_with_an_overflow_directory_the_rsa_pair_is_stored_and_signs(
     rsa_key.public_key().verify(signature, PAYLOAD, padding.PKCS1v15(), hashes.SHA256())
     assert manager.delete(LABEL) is True
     assert vault.names() == ()
+
+
+def test_rsa_pair_uses_native_encrypted_file_storage_without_the_windows_overflow(
+    tmp_path: Path, rsa_key: RSAPrivateKey
+) -> None:
+    case = linux_case(tmp_path)
+    keys = KeyManager(case.vault, case.clock, rsa_key_source=lambda: rsa_key)
+    generated = keys.generate(LABEL, KeyAlgorithm.RSA_2048)
+    assert generated.record.algorithm is KeyAlgorithm.RSA_2048
+    with case.vault.fetch(private_entry(LABEL)) as stored:
+        private = stored.reveal()
+    assert private == der_of(rsa_key)
+    assert len(private) > LARGEST_VALUE_IN_A_BLOB
+    assert private not in (case.directory / "vault.tv1").read_bytes()
+    keys.verify(LABEL)
+    signature = keys.signer(LABEL).sign(PAYLOAD)
+    rsa_key.public_key().verify(signature, PAYLOAD, padding.PKCS1v15(), hashes.SHA256())
+    assert {record_entry(LABEL), private_entry(LABEL)} == set(case.vault.names())
+    assert keys.delete(LABEL)
+    assert case.vault.names() == ()

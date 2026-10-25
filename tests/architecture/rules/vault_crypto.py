@@ -58,6 +58,7 @@ def scan_primitive_imports(
     except (SyntaxError, ValueError) as error:
         raise PrimitiveScanError(f"cannot parse {label}") from error
     findings: set[PrimitiveImport] = set()
+    names: Iterable[str]
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             names = (alias.name for alias in node.names)

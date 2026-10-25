@@ -1,0 +1,318 @@
+{
+  "schema": "independent-final-integrated-source-review-v1",
+  "reviewer": "provider_final_review; independent NEW reviewer; no PR13 implementation authored",
+  "owner": "Codex01a16a93 / win-naji / ROOT coordination",
+  "reviewed_pr": 13,
+  "base": "c5661b82808cfd735e65d2aef3b673e831b73be5",
+  "reviewed_head": "6f904e4ceafa67999529fe8a4473e56777ce7da5",
+  "disposition": "SOURCE_BATCH_CLOSED_NO_NEW_CONCRETE_DEFECTS; REQUIRED_INTEGRATED_GATE_PENDING",
+  "merge_ready": false,
+  "full_phase6_accepted": false,
+  "scope": "Full actual PR13 delta against accepted Linux main: provider parsers/spec/config/prep/fixtures, typed B6 coordinator, SI6A closed protocol and immutable profiles, bounded AF_UNIX admission/ACK server, root IMAGE process/pipe kernel and semantic-union architecture checks. This is bounded foundation review, not full B6/SI6A/IMAGE/B13/Phase6 acceptance.",
+  "claim": {
+    "path": ".cache/continuation-20261024/feature-final-review-and-e1-clarification-claim/claim.json",
+    "sha256": "797f4df5708b6aa2f85fd14bf67179288c3eb77a4dda2c295abf41f3820b3cca",
+    "released_sync_state": "164f82033cb70b1fdee18f5e026e5b9b689fd253"
+  },
+  "source_identity": {
+    "archive": ".cache/continuation-20261024/linux-archives/P6-FOUNDATIONS-LINUX-MAIN-SOURCE",
+    "archive_sha256": "3522df9a40399f4b2c7ebc73779633f73482bf2e6d42596d09279dc1b09549b6",
+    "manifest_sha256": "8c7461e44e7a1b685030664d97c977f8753da057e38ba07ed04a4dc3d9d8eb8a",
+    "source_pins": 1379,
+    "changed_paths": 99,
+    "changed_git_vs_manifest_mismatches": [],
+    "changed_worktree_vs_git_mismatches": [],
+    "frozen_source_manifest_mismatches": [],
+    "safe_box_manifest_mismatches": [],
+    "full_changed_path_hashes": "source-audit.json",
+    "critical_pins": {
+      "deploy/router/brain_spawn_helper.py": {
+        "sha256": "1e00ebf3cb8a516d9b808e6dc00adab9af3849f3936ae237aa5eaa9677de0b32",
+        "bytes": 31952
+      },
+      "src/trader/config/keys.py": {
+        "sha256": "6d6866959fe604bfbd71619d0709a294b97a787fda26f191f257a8e8be6a9f0e",
+        "bytes": 94405
+      },
+      "src/trader_domain/brain_cli.py": {
+        "sha256": "2626f97851e0169b3ad507df2c17070014c992ff82a1b19829fe6aedc50f6ec5",
+        "bytes": 66515
+      },
+      "src/trader_domain/brain_specs.py": {
+        "sha256": "4ab96215ffdf05c0fe8f51e1c647bdf5aa295f27b55ba1bef7a37577d8535ce9",
+        "bytes": 37245
+      },
+      "src/trader_harness/providers/chatgpt/__init__.py": {
+        "sha256": "9011edab0722205b52dd1b0547e957bb1a4f14e72173f58dfe8f30ee778a9600",
+        "bytes": 291
+      },
+      "src/trader_harness/providers/chatgpt/prep.py": {
+        "sha256": "b8ed8345628fcaf2ee82722b3d3cefc8a27effdcf9b8a99b62ed8a25100b8f82",
+        "bytes": 4619
+      },
+      "src/trader_harness/providers/grok/__init__.py": {
+        "sha256": "d3bb3b7c82247ba62cc2b5bd5023ac00635bb0be01f4d689dc41df97f5d37284",
+        "bytes": 282
+      },
+      "src/trader_harness/providers/grok/prep.py": {
+        "sha256": "938dafff9912f9594166b04cf466fd43b800f44e3b483ddd1ef448d958229160",
+        "bytes": 3926
+      },
+      "src/trader_harness/supervisor/__init__.py": {
+        "sha256": "47da79ad004a8298abbc4568736a985c290dabf919eb730452069d12312a03d1",
+        "bytes": 415
+      },
+      "src/trader_harness/supervisor/env.py": {
+        "sha256": "a63af78115ebfa17e335b62be75a2b1826e35253408740826e07f9223c22c316",
+        "bytes": 1406
+      },
+      "src/trader_harness/supervisor/runner.py": {
+        "sha256": "ca99646e45619871cf5eac9aa023c9b37958347291b0a93007e0d6d14511f7a0",
+        "bytes": 9955
+      },
+      "src/trader_safebox/attestd/__init__.py": {
+        "sha256": "0ded104948e62d976ddc81f73deaafe386bec75394fcf2c56294ad6cc2035117",
+        "bytes": 235
+      },
+      "src/trader_safebox/attestd/data/__init__.py": {
+        "sha256": "6c23a62a0bbc33c8d15d4b6e507c6aa0df6b8827cded12f50a17fa65281ae03a",
+        "bytes": 155
+      },
+      "src/trader_safebox/attestd/data/deciders.toml": {
+        "sha256": "c7cbf963025510fc72314275c960d308eff6743dd907d62c132b5849b63e3c61",
+        "bytes": 4124
+      },
+      "src/trader_safebox/attestd/protocol.py": {
+        "sha256": "5933cb8c4677a28d55e99894e9e0d7bc6130ae03cb2227d15f72602802f2d502",
+        "bytes": 6149
+      },
+      "src/trader_safebox/attestd/server.py": {
+        "sha256": "ce162e79209f44c9bb90db9dd7f49102cfccc760999b43bc4eca8808264e6de4",
+        "bytes": 10759
+      },
+      "src/trader_safebox/attestd/slots.py": {
+        "sha256": "2549134c12bb46d7f7ed43f2387679ba545378705da3a34246043a72a7356ee5",
+        "bytes": 3385
+      },
+      "src/trader_safebox/attestd/spawn_profile.py": {
+        "sha256": "6f3d11ab071dbd9d0941c804a8d6ec3dee4b867f6c98f35db1448d97a8440f4b",
+        "bytes": 12757
+      },
+      "src/trader_safebox/data/MANIFEST.toml": {
+        "sha256": "b670aa626cf0111656cb9dbc2c1453a7146ed6efa119a448eaa544b46c82f44f",
+        "bytes": 8753
+      },
+      "tests/unit/deploy/test_brain_spawn_helper.py": {
+        "sha256": "be7e1c89fb969aff0464a5c2144b705981c92c54a2db77fe85d89c7e30f33b66",
+        "bytes": 34042
+      }
+    }
+  },
+  "review_method": [
+    "Read canonical AGENTS, current HANDOFF Now/work board, RULES-PRECEDENCE, existing shared Claude memory index/current PR workflow, released review claim, SI plan4.7/SI6A and brain B6/AMEND6 process limits.",
+    "Read actual full delta and all changed production components, inspect related test oracles/fixture data/census/grants; accepted PR18 core source and Phase4 were not re-audited.",
+    "Statically hash all1379 frozen source files, all99 changed Git blobs and working-tree files, all SAFE_BOX manifest rows; no product imports, tests or native execution.",
+    "Read original native result/logs, exact V5/V6 source and last-only witness source; independently compare whole AST with only V6 race-only os.close(write_fd) removed."
+  ],
+  "new_findings": [],
+  "findings_count": 0,
+  "assessments": [
+    {
+      "component": "Provider parsers/spec/prep/config/corpus",
+      "source_paths": [
+        "src/trader_domain/brain_cli.py",
+        "src/trader_domain/brain_specs.py",
+        "src/trader_harness/providers/chatgpt/prep.py",
+        "src/trader_harness/providers/grok/prep.py",
+        "src/trader/config/keys.py"
+      ],
+      "conclusion": "Closed structured answer paths, exit/final/lockdown classification, captured-only error classification and unknown quota treatment remain coherent. Codex -o is absent; four release-tree pins remain None. Grok enable is HUMAN configuration with default false and does not assert account readiness. Prep inspects metadata only; no credential contents are read. Grok tool-observer/S09 remains genuine OPEN implementation debt.",
+      "qualification": "Some older Codex explanatory prose still describes a pre-success-capture checkpoint; later CAPTURED fixtures are present and are not silently relabeled. No new runtime defect inferred from historical prose."
+    },
+    {
+      "component": "Typed B6 coordinator and environment",
+      "source_paths": [
+        "src/trader_harness/supervisor/runner.py",
+        "src/trader_harness/supervisor/env.py"
+      ],
+      "conclusion": "No process/network implementation or argv/environment authority is passed through CallPort. Native request/result snapshots are validated; provider/account/request/model/version/time are correlated; unpinned sources and absent backend refuse; monotonic elapsed check and in-flight release/cancellation semantics are coherent. Actual process deadlines/resource enforcement remain the trusted backend contract."
+    },
+    {
+      "component": "SI6A protocol/profile",
+      "source_paths": [
+        "src/trader_safebox/attestd/protocol.py",
+        "src/trader_safebox/attestd/spawn_profile.py",
+        "src/trader_safebox/attestd/data/deciders.toml"
+      ],
+      "conclusion": "Six-field canonical closed JSON rejects duplicates/extra fields/coercion; byte bounds and trusted UID/profile/model binding are explicit. Immutable profiles pin resource limits and refuse missing tree/timeout facts. C9 category mapping refuses unknown categories. PC2-14 whole-rendered-prompt check refuses equality; current pure validation does not claim runtime byte custody.",
+      "profile_sha256": "c7cbf963025510fc72314275c960d308eff6743dd907d62c132b5849b63e3c61",
+      "b5_subset_sha256": "70c2f09de2a2cffadc893487580b8176322d4689b5cadc03732109a47c3bb88b"
+    },
+    {
+      "component": "Bounded attestd server and slot pool",
+      "source_paths": [
+        "src/trader_safebox/attestd/server.py",
+        "src/trader_safebox/attestd/slots.py"
+      ],
+      "conclusion": "Actual AF_UNIX SO_PEERCRED selects provider. Header/body share one finite configured timeout; declared frame size is checked before body read. Identity receipts/lock enforce3host and1provider and release once. Bound frame identity/digests/answer hash/interval are checked before receiver submission; no output leaves before exact True ACK, with post-ACK byte identity recheck. Cancellation/disconnect return lease and cancel backend; bounded write/close abort paths are present.",
+      "limitations": "Positive backend/ACK tests use synthetic fixtures and an internal admitted-profile seam. They are not real brn-positive transport, charter acquisition, real CLI execution or attestation acceptance. A future ExecutionPort must honor cancellation and physical limits."
+    },
+    {
+      "component": "Root IMAGE kernel",
+      "source_paths": [
+        "deploy/router/brain_spawn_helper.py",
+        "tests/unit/deploy/test_brain_spawn_helper.py"
+      ],
+      "conclusion": "Public entry requires Linux root/main single thread/default SIGCHLD plus actual1120 AF_UNIX peer. Policy/clock/run-root/request deadline are explicit root composition; incoming payload cannot provide them. Root-protected ancestors/files and reverified tree policy guard fork. Sealed root-owned memfd authorizes a private bridge; fixed setpriv/prlimit wrappers drop to bound CLI UID/GID, groups/caps zero, no-new-privileges, PGID and actual expected parent/deathsignal are checked after drop. Only stdio reaches final exec. Exactly3distinct direction-checked pipe FDs transfer via SCM_RIGHTS; unexpected rights close. Group RSS/timeout/cancel paths terminate/reap; post-fork rollback covers group/PID/group transition and wait ownership. Primary and cleanup errors remain visible; stage cleanup executes even if observations fail.",
+      "limits_preserved": {
+        "rss_bytes": 1610612736,
+        "rss_interval_ns": 1000000000,
+        "term_grace_ns": 5000000000,
+        "max_cloud_timeout_ms": 300000,
+        "argument_refusal_bytes": 126976
+      },
+      "qualification": "No production RootPolicy/SF1 implementation, listener daemon, release approval pin loader or ExecutionPort binding is installed. Default entry remains HELD. Native fixture uses a real protected exact-source /run snapshot, not a forged filename/permission check."
+    },
+    {
+      "component": "Architecture and frozen-boundary integration",
+      "source_paths": [
+        "tests/architecture/rules/scope_brain.py",
+        "tests/architecture/rules/scope_sb.py",
+        "tests/architecture/test_tripwires.py",
+        "src/trader_safebox/data/MANIFEST.toml"
+      ],
+      "conclusion": "Brain code-package openings remain named; no process grants are pre-granted. SAFE_BOX adds only exact local socket import/start grants. Actual merged test_tripwires preserves accepted Linux fences and feature assertions; no blanket grant or whole-file oracle weakening was found. Every SAFE_BOX file hash matches its manifest."
+    }
+  ],
+  "retained_evidence": {
+    "protocol149": {
+      "head": "d0679be6c7c07e69b093812d9c5942d4dffd65ee",
+      "raw_sha256": "7b91fdb1e4063fddecda330597a9c5a227b9c8da4cb11e37dc977c02de27a7bd",
+      "actual_passed": 149,
+      "qualification": "Original source only. Protocol/profile/data exact; changed B5 comparison is covered by separate8, not claimed as a fresh149 replay."
+    },
+    "b5_subset8": {
+      "head": "7b245735112faef21578f7b08ab9814a8e47ce89",
+      "raw_sha256": "16d9fe44400736695b0c06423820d477b9e967b832a4f5b1ffa290fb58e241e7",
+      "actual_passed": 8,
+      "qualification": "Exact current B5 production/test subset pins."
+    },
+    "b6_component70": {
+      "head": "a81ed4de72f6f87c98753155eb28b2fe683b29af",
+      "raw_sha256": "21610533e08c2b7494378d2bb446603cc0f363c152bc15b2ec4c3bcc755a934f",
+      "actual_passed": 70,
+      "qualification": "Independently read actual saved archive log/result; typed coordinator/env source and own tests exact. No physical CLI claim."
+    },
+    "server65": {
+      "head": "7083411d10ebddb87d3f0c1284237104bc56bdb0",
+      "raw_sha256": "7d379cc00e627185c4966755e7493f80fe3c6fe816e37b04e0c92794d87535b3",
+      "actual_passed": 65,
+      "qualification": "53new+12affected component checks, exact server/slots and own test pins; synthetic positive execution/ACK and real Linux negative peer/framing checks."
+    },
+    "image_ordinary22": {
+      "head": "21053ed5afad8446127f6d98ddc0f12ba1e2380e",
+      "raw_sha256": "e2b645246d0c07c9ecadf20a6f199fee2f77a678efa2603ad6d52ef16799d81d",
+      "actual_passed": 22,
+      "qualification": "21ordinary helper cases+UTF8 tripwire; helper exact, ordinary decorators/oracles unaffected by later root-fixture-only changes. No fresh22 claim."
+    },
+    "older_components": {
+      "counts": [
+        2327,
+        145,
+        97,
+        70
+      ],
+      "qualification": "Retained original-scope evidence is reusable subject to its source qualifications; never summed as a fresh disjoint suite or full Phase6 acceptance."
+    }
+  },
+  "image_native_qualified_union": {
+    "disposition": "ADEQUATE_FOR_BOUNDED_KERNEL_REQUIREMENTS_WITH_EXPLICIT_NONTERMINAL_QUALIFICATION",
+    "root_union_path": ".cache/continuation-20261024/p6-image-parent-death-race-diagnostic/ROOT-qualified-union-accepted.json",
+    "root_union_sha256": "e7bfdc417fce68a2eff4fd6ed73ff095d7f00ff143283ac928e055136f0aad22",
+    "original": {
+      "head": "f35ea2669935e2b1217565b5255b2d0fe9ab7050",
+      "raw_sha256": "97c0d72d4d6886aa226a7ebd6231bdec55d4e03cb249bdb4f2c732e7db9e0e3f",
+      "test_sha256": "d863aa5c13fd2a08b10504d84eeb49d21251b5d216617e3aaeddd62c9646975a",
+      "terminal_status": "INFRA",
+      "reported_terminal_control_count": 0,
+      "qualified_prior_controls": 15,
+      "kind": "NONTERMINAL_SOURCE_ORDER_COMPLETED_ASSERTIONS",
+      "reason": "Original traceback reaches native_main line808 _parent_death_native(race=True). On exact V5 source no main try handlers or early return/break/continue/yield can bypass earlier sequential assertions and15 appends. Same fixed isolated interpreter command has no -O/-OO. Thus earlier assertions completed; this is not a terminal15PASS packet."
+    },
+    "repair": {
+      "line": 712,
+      "inverse_whole_module_ast_exact": true,
+      "removed_only": "os.close(write_fd) in race-only stop_before_setpriv callback",
+      "reason": "Fixture inherited PID-report writer remained open while child SIGSTOPped; parent needed EOF before it could SIGCONT child. Closing fixture writer removes that deadlock; product helper, original real wrapper, deadlines/UIDs/limits/assertions are unchanged."
+    },
+    "fresh_last1": {
+      "head": "e768e2870db20de926f8b14d2c56ec0692318245",
+      "payload_sha256": "65ad74a7160ef8c8a1a4f57f9136abb0c2941ff9e0e54d776ad6d524ab725207",
+      "raw_sha256": "d0651b615397aa014e4566c5050f4f1cc0f11a052990bd1baef784a7c3851d73",
+      "status": "ROOT_LAST_CONTROL_PASS",
+      "actual_control_count": 1,
+      "exact_id": "actual_pre_setpriv_parent_death_race_no_target_exec",
+      "native_uid": 0,
+      "optimize": 0,
+      "reaped_child_pid": 18,
+      "wait_status": 32512,
+      "exit_code": 127,
+      "target_exec_absent": true,
+      "qualification": "Payload delegates original _reap_bounded/_parent_death_native and all original assertions, records actual wait result, restores hook and cleans real fixture. Only one correct control ID emitted."
+    },
+    "identity": {
+      "producer": "1e00ebf3cb8a516d9b808e6dc00adab9af3849f3936ae237aa5eaa9677de0b32",
+      "test": "be7e1c89fb969aff0464a5c2144b705981c92c54a2db77fe85d89c7e30f33b66",
+      "immutable_image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "python": "3.14.8",
+      "old_new_source_and_archive_invariance": "Saved receipts before/after verified; final frozen1379 source pins and helper/test hashes independently matched."
+    },
+    "oracle_assessment": "Strong positive1101 inspection checks native UID/GID/groups/caps/NNP/PGID/rlimits/stdio-only FDs/environment/input ownership/read-only behavior, so refusal controls cannot all pass merely because helper cannot launch. Wrong peer and missing root policy are asserted at public boundary. Resource/timeout/cancel checks require actual reason, wait signal, grace and cleanup. Post-fork/clock-fault controls prove actual waitpid ownership and no stdio grant where required. Real parent-death assertions and marker absence remain unchanged.",
+    "single_run_ROOT16_schema_satisfied": false,
+    "dc4d_original_validator": "UNCHANGED; exact16packet requirement not satisfied by either old INFRA or honest LAST1",
+    "fresh_test_executions_by_reviewer": 0,
+    "further_replay_needed_for_source_review": false,
+    "full_IMAGE_accepted": false
+  },
+  "known_acceptance_debt": [
+    {
+      "id": "PR13-AUTHORITATIVE-GATE",
+      "status": "PENDING_ROOT_CONSUMPTION",
+      "detail": "P6-FOUNDATIONS-LINUX-MAIN-ACCEPTANCE/session97452 was already dispatched once on exact frozen head. Reviewer did not poll/restart/run it; no GREEN verdict inferred."
+    },
+    {
+      "id": "B6-GROK-S09",
+      "status": "OPEN_KNOWN_SOURCE_DEPENDENCY",
+      "path": "tests/unit/brain/test_fixture_conformance.py",
+      "line": 86,
+      "detail": "Current corpus110; unchanged completeness oracle expects111. Grok S09 is absent pending genuine typed live tool-observer/runner bridge. This is a concrete existing acceptance obstruction, not N/A and not a waived test. No synthetic successful answer, fake capture or enum-only stop is acceptable."
+    },
+    {
+      "id": "PRODUCTION-COMPOSITION",
+      "status": "OPEN",
+      "detail": "Actual SF1/approval pins/four installed tree pins, real RootPolicy, server ExecutionPort, charter acquisition, exact input/output byte custody, trusted attestation receiver, authority ledger, tool observer, explicit deadline/role/episode/kind context adapter and full IMAGE remain unimplemented/unaccepted."
+    },
+    {
+      "id": "FULL-PHASE6",
+      "status": "OPEN",
+      "detail": "Bounded source review and retained component evidence do not close B6/B10/SI6A/B13/full IMAGE or full Phase6. Required future invariants/mutations/container acceptance keep their own scope."
+    }
+  ],
+  "not_run_or_mutated": {
+    "product_imports": 0,
+    "pytest": 0,
+    "native": 0,
+    "Docker": 0,
+    "router": 0,
+    "accounts": 0,
+    "subscriptions": 0,
+    "paid_calls": 0,
+    "credentials": 0,
+    "transcripts": 0,
+    "source_writes": 0,
+    "tracked_docs_writes": 0,
+    "Git_mutations": 0,
+    "remote_comments_or_mutations": 0
+  },
+  "next": "ROOT record source batch closure and exact evidence qualification in SAME tracked coordination commit; consume existing authoritative integrated gate. Resolve actual remaining failures/dependencies before merge; no repeat merely for new labels, no accepted CORE/Phase4 replay, no merge from focused counts/empty CI/mergeability."
+}

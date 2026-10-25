@@ -1,6 +1,6 @@
 ---
 
-## Current20261025: E0MERGED32df6; observer88PASS/c3ce8333
+## Current20261025: E0MERGED; observerboundedCLOSED; Kimiloginconfirmed/userhandlesClaude
 
 ## Now (single current state; 2026-10-25; owners remain on the work board)
 
@@ -75,12 +75,12 @@
   actualbackend abstract. Closure requires SBproducer+ownedpipes/controlEOF -> newnegative
   faultprotocol/server(noattest) -> independentlycodedUID1120authenticatedIPCclient -> native
   normalization/classify/refusal. No crossimport/sharedmodule/grant/forgedobservedflag/enum.
-- **P6 tool observer kernel actual88GREEN, componentreviewpending:** source59638786/all1381/
+- **P6 tool observer kernel BOUNDED CLOSED:** source59638786/all1381/
   ZIP745e6bd1; actualfirstLinux88PASS/0failerrorSkip rawc3ce8333, session14477CONSUMED.
   68NEWkernel+14affectedclosure/manifest+6scopechecks. source00c381/test4d781 exact, one
   scope_sb socketimportrowa093 +2FILEmanifestrows0534; oldprefix/grants/restrictedrows exact.
-  SAMEPR13batchreviewextensionlinux_final_review finishingactualmetadata; no microreviewwait
-  fornextclaimedwork. NoS09fixture/111closure/officialCLIcapture orproductionbackendclaim.
+  SAMEPR13batchreviewextension1153d4af CLOSED0openfindings onexact59638786/new4files;
+  original59e2 retained. Componentcomplete; actualfault/authenticatedbridge remainsOPEN. NoS09fixture/111closure/officialCLIcapture orproductionbackendclaim.
 - **SF1 boundedREAD+WRITE component CLOSED, notfullgate/P6:** e070/all1393/ZIPd08b7de5,
   producer8fdecaec/test1287de04/manifest5f442e16. Actualaffected7PASS0failerrorSkip/raw920f0092
   (hardlinkno-op+postswap+3realwrite modes+dirfsync+wholeSCOPE1), native87785 CONSUMED.
@@ -124,12 +124,13 @@
 - **Plan update applied narrowly:** exact19lineuserfile read, sourceplanbrain/p5/Linux hashes
   unchanged; observercontract unaffected. handoff_audit NEW2implementation resumed onexisting
   claim aftershortplan-check hold688b, no lostedits/no repeatedhistory oroldgates.
-- **AI account status audit COMPLETE (bounded):** ai-account-status-20261025/receipt.json
-  recordsactualCodexChatGPTloginconfirmedbothroutertrader+WindowsNSDAA, actualClaudeauthstatus
-  exit1/loggedInfalse/authMethodnoneboth. Other4currentauthUNCONFIRMED, notsignedoutassertion;
-  historicalall6connected20261024 undertrader/ai-probe/empty retained. CLIhelp cannotconfirm
-  currentauthwithoutinteractiveaccountview/futuregatedcheck; no paidcanary/modelcalls or
-  credentialfile/config/sessionreads/login/logout. No blanketallconnected/productionreadyclaim.
+- **AI account status current / userrunslogincommands:** CodexChatGPTconfirmedrouter+Windows;
+  Claudeauthstatusfalseboth beforeuserlogin. KimiNOWofficialloginreturned
+  Logged in to managed:kimi-code/exit0; receiptai-account-status-20261025/kimi-official-result.json.
+  Grok/Copilot/AGYcurrentUNKNOWN; historicalall6connected20261024notfreshproof. Userfirstasked
+  activationcodes thenclarifiedCOMMANDSforhimtorun. ROOTcancelledownClaude64501/exit1, no
+  codetyped/authsuccess ormodelcalls; usergetsWindowsSSH->trader->claudeauthlogin--claudeai.
+  No furtherassistantlogin/accountswitch; awaitusercompletionthenofficialstatuscheck.
 - **Workflow / NEXT:** userdirectscontinuethroughallremainingstages, documentingeachmeaningful
   result inthisoneHANDOFF/currentrow/sharedmemory. Routineclaimedfixesadvancewithoutmicroreview;
   oneintegratedbatch+requiredauthoritativegates beforeeachverifiedmerge. PR14actuallyMERGED32df6; continue
@@ -137,7 +138,7 @@
   narrowtests/architecture/rules/scope_sb.py socket-importrow plus2manifestFILErows; workerowns
   NEWtool_watch.py/testonly. Claimpublishedbeforemetadataedit/native. NoS09fixtureyet.
   ActualCodex loginstatus confirmedroutertrader+Windows; Claude authstatusloggedInfalseboth
-  contexts; Grok/Kimi/Copilot/AGYcurrentstatusUNCONFIRMED; installedofficialhelp hasnosafeindependent
+  contexts; Grok/Copilot/AGYcurrentstatusUNCONFIRMED; Kimiofficialloginreturnedmanaged:kimi-code/exit0; installedofficialhelp hasnosafeindependent
   authstatusrouteconfirmed. Historicalall6connected20261024 isnotcurrentproof. InstalledCLIisnotauthproof.
   No credentialfiles/modelrequests/accountswitches. LIVEtemporaryrealmoneyreadinesshold,
   paidcallquotahelduntilrequiredgates. AutomationPAUSED; preservewatcher/lock/refused7697deletions.

@@ -1,0 +1,108 @@
+{
+  "driver_enum_note": "h4-pack-v1 is the historical reusable strict runner protocol only. No Phase4/H4 count or acceptance changes.",
+  "mutations": [
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "    import win32cred\n\n    arguments = list(sys.argv[1:] if argv is None else argv)\n",
+        "old": "    arguments = list(sys.argv[1:] if argv is None else argv)\n",
+        "scope": "main"
+      },
+      "base_sha256": "c8b5b6c3d003057483fc33fa22393057370258c74af0f4935428a9cdc226aa41",
+      "candidate_mutant_sha256": "1f80538d26779c25df0dc558a2a7acced6fe651c89a613113b0939f091380753",
+      "description": "Existing whole-tree guard scans actual modified production AST. Its final assert found=={} must report src/trader/admin/ctl/entry.py with imports win32cred. Deferred import is inside real main so no product function execution or ModuleNotFoundError is needed/accepted.",
+      "disposition": "Static source/oracle mapping ready only; ROOT must explicitly prepare/release native. Original L7 obligation, not Phase4/H4 credit.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "id": "L7-REQ-01",
+      "oracle_assertion_source": [
+        {
+          "AST_sha256": "7c678a2b0c598a86dcc082fc242aa75539c3fb47a6ffea5fb86e019373eea6cb",
+          "line": 266,
+          "source": "assert not (PROJECT_ROOT / \"src/trader/admin/vault/windows.py\").exists()"
+        },
+        {
+          "AST_sha256": "e34d139711ad29b4b816444c73416f49a1eb30b200992ec19bc62be49881d2e8",
+          "line": 274,
+          "source": "assert found == {}"
+        }
+      ],
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-design\\PLAN.md",
+        "id": "PLAN-L7-382-1",
+        "row_index": 0,
+        "sha256": "e6e503bad214e0a9ef69984a7ab83d5e0b631719f5b97d20308ca73fd033ddd1",
+        "task": "L7"
+      },
+      "path": "src/trader/admin/ctl/entry.py",
+      "primary_nodes": [
+        "tests/unit/scaffold/test_no_windows.py::test_product_and_actual_test_tool_code_has_no_windows_runtime_backend"
+      ],
+      "recheck_restored": true,
+      "requirement": "PLAN.md382: re-add import win32cred anywhere in src is RED",
+      "scope": "L7 required original control; not an accepted/previously-run mutant",
+      "status": "READY",
+      "target_kind": "source_text",
+      "tests": [
+        "tests/unit/scaffold/test_no_windows.py::test_product_and_actual_test_tool_code_has_no_windows_runtime_backend"
+      ]
+    },
+    {
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "LINUX_PORT_GRANTS: tuple[Grant, ...] = (\n    Grant(\n        \"src/trader/admin/vault/fileformat.py\",\n        \"SCOPE-CRED\",\n        \"imports cryptography\",\n        \"readme-answers 2026-10-15 'Windows dropped' and 'Linux port approvals'; \"\n        \"RULES-PRECEDENCE M\u00a756 amendment; ARCHITECTURE AR-P-02\",\n        \"AES-256-GCM sealing of the encrypted local vault\",\n    ),\n    Grant(\n        \"src/trader/admin/vault/memory.py\",\n        \"SCOPE-CRED\",\n        \"imports cryptography\",\n        \"readme-answers 2026-10-15 'Windows dropped' and 'Linux port approvals'; \"\n        \"RULES-PRECEDENCE M\u00a756 amendment; ARCHITECTURE AR-P-02\",\n        \"AES-256-GCM sealing of the encrypted local vault\",\n    ),\n)",
+        "old": "LINUX_PORT_GRANTS: tuple[Grant, ...] = (\n    Grant(\n        \"src/trader/admin/vault/fileformat.py\",\n        \"SCOPE-CRED\",\n        \"imports cryptography\",\n        \"readme-answers 2026-10-15 'Windows dropped' and 'Linux port approvals'; \"\n        \"RULES-PRECEDENCE M\u00a756 amendment; ARCHITECTURE AR-P-02\",\n        \"AES-256-GCM sealing of the encrypted local vault\",\n    ),\n)",
+        "scope": null
+      },
+      "base_sha256": "512bcef232ab0ed8b626b7674999965d42d6a02e685ac11dd994fe8b7a91acdf",
+      "candidate_mutant_sha256": "0ced8d54b0a29a36e7a099f2db08ee05597f57828a618d11b4beeb884f0dc495",
+      "description": "Actual global grant table becomes two native Grant rows. Original independent literal oracle must fail assert len(LINUX_PORT_GRANTS)==1 with length2, before downstream unused-grant findings. Added memory.py row is a deliberate unauthorized fault, not a granted capability or constructor-error witness.",
+      "disposition": "Static source/oracle mapping ready only; ROOT must explicitly prepare/release native. Original L7 obligation, not Phase4/H4 credit.",
+      "expected_assertion": {
+        "any_message_contains": []
+      },
+      "id": "L7-REQ-02",
+      "oracle_assertion_source": [
+        {
+          "AST_sha256": "aaf7679010f0b26b862c611c90e467f9f1e863d4b2d496ccb86e77f73161e334",
+          "line": 504,
+          "source": "assert len(LINUX_PORT_GRANTS) == 1"
+        },
+        {
+          "AST_sha256": "1ca81ff185e42afbf9a50ad1f6af9422c264cf09f317fa923b288dc24cccd84f",
+          "line": 505,
+          "source": "assert [\n        (row.path, row.rule, row.detail, row.document, row.reason) for row in LINUX_PORT_GRANTS\n    ] == [\n        (\n            \"src/trader/admin/vault/fileformat.py\",\n            \"SCOPE-CRED\",\n            \"imports cryptography\",\n            (\n                \"readme-answers 2026-10-15 'Windows dropped' and 'Linux port approvals'; \"\n                \"RULES-PRECEDENCE M\u00a756 amendment; ARCHITECTURE AR-P-02\"\n            ),\n            \"AES-256-GCM sealing of the encrypted local vault\",\n        )\n    ]"
+        }
+      ],
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-design\\PLAN.md",
+        "id": "PLAN-L7-382-2",
+        "row_index": 1,
+        "sha256": "e6e503bad214e0a9ef69984a7ab83d5e0b631719f5b97d20308ca73fd033ddd1",
+        "task": "L7"
+      },
+      "path": "tests/architecture/rules/scope.py",
+      "primary_nodes": [
+        "tests/architecture/test_tripwires.py::test_linux_port_grants_are_exactly_the_single_literal_file_vault_import"
+      ],
+      "recheck_restored": true,
+      "requirement": "PLAN.md382: a second LINUX_PORT_GRANTS row is RED",
+      "scope": "L7 required original control; not an accepted/previously-run mutant",
+      "status": "READY",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/architecture/test_tripwires.py::test_linux_port_grants_are_exactly_the_single_literal_file_vault_import"
+      ]
+    }
+  ],
+  "native_execution_authority": false,
+  "pack_id": "L7-REQUIRED2-E137",
+  "product_task": "Linux L7",
+  "schema": "h4-pack-v1",
+  "source_archive_sha256": "d732073e1b9938335aa2a91cf48e82a697549989d46e375374b615ba2a03f49d",
+  "source_head": "e137094339d4f6484b0c5abc1e84dca97831483a",
+  "source_manifest_sha256": "ba516045fc8472f0b0d24572b3ea6a8c476a0374509217b4dcb58749ce27a4d9"
+}

@@ -129,8 +129,19 @@ commit. History stays in git; this file says only what is true now.
   Entire gate AST besides tuple exact; baseline/ledger/compare/limits/resources/timeouts/floor
   unchanged. Old P4ARM does not prove new vault source; transportRSA is not a new full
   encryptedRSA integration proof. Native gate/ARM execution NEXT, no acceptance yet.
-- **NEXT:** freeze this exact coherent source and run unchanged authoritative whole L6 gate plus
-  official ARM with expanded spot coverage. Do not replay bounded cohorts separately. Keep L7,
+- **L6 authoritative checks RUNNING:** frozen source924887c1786a967808e4b7865ea29e4e2b501a70,
+  archive9768edf6/all1301pins; official gate L6-CLOSURE plus arm64 L6-VAULT-ARM.
+  Process/log/result files live in .cache/continuation-20261024/linux-archives/L6-CLOSURE-SOURCE.
+  No bounded-cohort replay; no router connection/deploy for these local Docker checks.
+- **L7 legacy backend cleanup exact21 paths CLAIMED for cache preparation only:**
+  claim .cache/continuation-20261024/linux-runtime-reconciliation/l7-claim-source-preparation/claim.json.
+  ROOT/handoff_audit author, MV independent portable-oracle mapping/review; source release AFTER
+  claim sync, no product application before L6 acceptance. New test_no_windows is included;
+  scripts/linux_gate.py/ledger remain ROOT-owned and excluded. Preserve/port old portable
+  KeyManager/private-read/whole-command-leak oracles before retiring platform-specific adapters.
+  Keep Windows development tools/ban fixtures and existing locks; no dependency re-resolution.
+- **NEXT:** collect actual L6/ARM results and fix only new failures. In parallel prepare reviewed
+  L7 source in canonical cache under the21path claim; do not apply ahead of L6 acceptance. Keep L7,
   init--replace/export custody and deployment debt explicit. Router writes remain deferred.
   Preserve terminal results/current summary/Now/row in the same commit; no passed-scope replay.
 
@@ -138,7 +149,8 @@ commit. History stays in git; this file says only what is true now.
 
 | Task | Machine | State |
 |---|---|---|
-| Linux ARM vault spot coverage | win-naji; Codex01a16a93 ROOT / kr4_review; PR18 | SOURCE APPLIED exact1gate bee9a16c readyc520633d ROOTpeer CLOSED. Original13prefix+5nativevault/IO/FIFO/signing/guard modules only; allotherAST/baseline/ledger/resources/timeouts/floor exact. Claimsync18449EXIT0. OfficialARMpending/noP4donation/nofullencryptedRSAclaim. |
+| Linux L7 legacy backend retirement | win-naji; Codex01a16a93 ROOT / handoff_audit; MV independent reviewer; PR18 continuation | CLAIMED exact21 paths/preimages in cache l7-claim-source-preparation/claim.json. Cache source authoring only AFTER claimsync; productapply AFTER L6 acceptance. Preserve/port all portable oldoracles before removing Win32 producer/fixtures/5files/2grants/markers; no gate/ledger ownership or devWindows removal. |
+| Linux ARM vault spot coverage | win-naji; Codex01a16a93 ROOT / kr4_review; PR18 | SOURCE APPLIED exact1gate bee9a16c readyc520633d ROOTpeer CLOSED. Original13prefix+5nativevault/IO/FIFO/signing/guard modules only; allotherAST/baseline/ledger/resources/timeouts/floor exact. Claimsync18449EXIT0. OfficialARMRUNNING924887c1/noP4donation/nofullencryptedRSAclaim. |
 | Router synchronization deferral | win-naji; Codex01a16a93 ROOT | User deferred all router file sync/deploy; auto_deploy=false, complete manifest preserved in cache/router-deferral-20261025. No router writes; local Linux and GitHub/cache continue. Read-only unreachable inventory is not GitHub failure. Resume only on later user instruction. |
 | Linux L6 proven ledger retirement | win-naji; Codex01a16a93 ROOT / kr4_review; codex/linux-runtime-reconciliation PR18 | BOUNDED NATIVE11PASS65696/1301pins/rawbc998263 afterreviewedexact2 ready9d62 ROOTpeere700/actual47typeGREENd65. Removed14L6pytest+2consolemypy only; allL7/skips/baseline/digest/rules exact. LedgercandidateCRLFf415→committedLFd975 JSONexact, bytespreserved; fullL6gatespending. |
 | Linux supported primitive import fence | win-naji; Codex01a16a93 ROOT / kr4_review; codex/linux-runtime-reconciliation | BOUNDED native167PASSaf5b/1301pins/raw546ece5e, actual47mypyGREEN06e/d65cae00. Separate23rddirectASTcontract exact13scope/2prefix; oldcontracts unchanged. No dynamic/transitive/universal-linkclaim/no167replay; wholegate/ARM OPEN. |
@@ -151,7 +163,7 @@ commit. History stays in git; this file says only what is true now.
 | Linux runtime import-contract guidance | win-naji; Codex01a16a93 ROOT; codex/linux-runtime-reconciliation | CLOSED bounded metadata correction: pyproject4a8dfab9; parsed TOML identical except1name+3guidance strings; fixture AST identical except matching name. No module lists, settings, dependencies, grants or bans changed. Independentpeer971fd1c9; Published/merged PR17 main1fecfae8; received here without runtime-source changes. |
 | Linux L6 CORE format/key reuse (A3) | win-naji; Codex01a16a93 ROOT / kr4_review; codex/linux-runtime-reconciliation | CORE source12/35623568 peer971061ea retained. Original2e89/1296pins1190P4opaqueF/raw59158804; repairedopaque4 ACTUALPASS in8fc133P12F/rawdcfafc5c. Purecrypto unchanged; qualifiedreuse explicit, no fresh1194whole-run claim/no1429donation. Metadataexactgrant nowapplied; fullL6 OPEN. |
 | Linux runtime secondary documentation | win-naji; Codex01a16a93 ROOT / mv14c_review; codex/linux-runtime-reconciliation | CLOSED bounded docs: SECURITYf3a899a5/DEPLOYMENTb387bc20/GLOSSARYf23e33fd from MVv3faad866a, ROOT reviewed corrections. Original DP header17lines and protectedGLfinancial/code/ID/tool sections exact; current Linux/A3/IPC/recovery target, retired Windows recipes historical. Backend/deployment OPEN; Published/merged PR17 main1fecfae8; received here without runtime-source changes. |
-| Linux-only runtime reconciliation (Windows remnants) | win-naji; Codex01a16a93 ROOT / mv14c_review / kr4_review / handoff_audit; codex/linux-runtime-reconciliation | ACTIVE draftPR18; docsmergedPR17. CLI13/core1190+opaque4/metadata167/contract33/integration63+repair8/ledger11/type47GREEN retained. ARMappend5reviewedsourceapplied; wholeL6gate+ARM NEXT. Orphanbackend/L7/init--replace/exportcustody OPEN; routerDEFERRED. |
+| Linux-only runtime reconciliation (Windows remnants) | win-naji; Codex01a16a93 ROOT / mv14c_review / kr4_review / handoff_audit; codex/linux-runtime-reconciliation | ACTIVE draftPR18; docsmergedPR17. CLI13/core1190+opaque4/metadata167/contract33/integration63+repair8/ledger11/type47GREEN retained. ARMappend5reviewedsourceapplied; wholeL6gate+ARMRUNNING924887c1. Orphanbackend/L7/init--replace/exportcustody OPEN; routerDEFERRED. |
 | KR6 final-gate Stage A failure diagnostics | win-naji; Codex01a16a93 ROOT / kr4_review; SAME PR10 | Diagnostic-only5c918ba6 actual6LinuxPASS/1291pins unchanged/rawda5b9e7a; original whole-gate6failures NOT REPRODUCED. Failure-only context did not fire; cause/product fix/fullgateGREEN NOT proved. OriginalRED/raw02377b77 retained. ROOT causal-diagnosis next; no extra replay. |
 | P5 E1/E3 pure UserEvent projections | win-naji; Codex01a16a93 ROOT / mv14c_review; SAME PR15 | FROZEN2source9c0276d9/c46eb815+a574dfb6, staticGREEN/independentpeer58054ea2.133staticexpected/native0. Exact3typeSTREAMscope andVenueEventsproposals unapplied; preservedwhileuserLinuxruntimecorrectionpriority, no reimplementation/fullE1claim. |
 | Phase 6 B13 provider programming (Codex retained, Grok continuation) | win-naji; Codex01a16a93 ROOT / mv14c_review / handoff_audit; SAME PR13 | ACTIVE SAME PR13 head7083411d. Grok145/corpus97/B6component70/SI6Aprotocol149/B5migration8 retained; server component CLOSED actual65LinuxPASS (53new+12affected),1360pins unchanged/raw7d379cc0/ROOTpeer39d5c4c8. S09/IMAGE/trusted execution/release/custody/ledger/remainingproviders/fullPhase6 OPEN; accounts deferred. |

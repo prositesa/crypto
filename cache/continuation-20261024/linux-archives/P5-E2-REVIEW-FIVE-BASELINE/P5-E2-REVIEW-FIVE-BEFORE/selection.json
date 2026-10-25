@@ -1,0 +1,36 @@
+{
+  "source": "86e63245a80034e5da049a07ebfcc0d1cd40e1a9",
+  "pins": 1330,
+  "actualWTbyteexact": true,
+  "leg": "B",
+  "nodes": [
+    "tests/unit/execution/test_algo_table.py::test_engine_untimed_query_cannot_erase_known_time_and_adopt_older_cancel",
+    "tests/unit/execution/test_algo_table.py::test_stale_flat_read_cannot_replace_newer_known_open_position_after_expiry",
+    "tests/unit/execution/test_algo_table.py::test_resolved_cancel_wait_cannot_mask_open_expiry_safety_deadline",
+    "tests/unit/execution/test_journal_model.py::test_writer_produced_unicode_escape_cut_at_eof_is_torn_without_halting",
+    "tests/unit/execution/test_journal_model.py::test_malformed_or_nonfinal_unicode_row_is_a_break_instead_of_a_torn_tail",
+    "tests/unit/execution/test_journal_model.py::test_native_note_identities_survive_a_damaged_dispatch_without_inference",
+    "tests/unit/execution/test_journal_model.py::test_note_identity_salvage_ignores_unowned_ids_and_owned_looking_free_text",
+    "tests/unit/execution/test_journal_model.py::test_sensitive_field_in_a_valid_native_params_map_is_still_refused"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E2-REVIEW-FIVE-BASELINE\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-E2-REVIEW-FIVE-BEFORE",
+    "--",
+    "tests/unit/execution/test_algo_table.py::test_engine_untimed_query_cannot_erase_known_time_and_adopt_older_cancel",
+    "tests/unit/execution/test_algo_table.py::test_stale_flat_read_cannot_replace_newer_known_open_position_after_expiry",
+    "tests/unit/execution/test_algo_table.py::test_resolved_cancel_wait_cannot_mask_open_expiry_safety_deadline",
+    "tests/unit/execution/test_journal_model.py::test_writer_produced_unicode_escape_cut_at_eof_is_torn_without_halting",
+    "tests/unit/execution/test_journal_model.py::test_malformed_or_nonfinal_unicode_row_is_a_break_instead_of_a_torn_tail",
+    "tests/unit/execution/test_journal_model.py::test_native_note_identities_survive_a_damaged_dispatch_without_inference",
+    "tests/unit/execution/test_journal_model.py::test_note_identity_salvage_ignores_unowned_ids_and_owned_looking_free_text",
+    "tests/unit/execution/test_journal_model.py::test_sensitive_field_in_a_valid_native_params_map_is_still_refused"
+  ],
+  "autoretry": false
+}

@@ -1,0 +1,186 @@
+{
+ "label": "P5-E2-REVIEW-FIVE-BEFORE",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/execution/test_algo_table.py::test_engine_untimed_query_cannot_erase_known_time_and_adopt_older_cancel",
+  "failed: tests/unit/execution/test_algo_table.py::test_stale_flat_read_cannot_replace_newer_known_open_position_after_expiry",
+  "failed: tests/unit/execution/test_algo_table.py::test_resolved_cancel_wait_cannot_mask_open_expiry_safety_deadline",
+  "failed: tests/unit/execution/test_journal_model.py::test_writer_produced_unicode_escape_cut_at_eof_is_torn_without_halting[0]",
+  "failed: tests/unit/execution/test_journal_model.py::test_writer_produced_unicode_escape_cut_at_eof_is_torn_without_halting[1]",
+  "failed: tests/unit/execution/test_journal_model.py::test_writer_produced_unicode_escape_cut_at_eof_is_torn_without_halting[2]",
+  "failed: tests/unit/execution/test_journal_model.py::test_writer_produced_unicode_escape_cut_at_eof_is_torn_without_halting[3]",
+  "failed: tests/unit/execution/test_journal_model.py::test_native_note_identities_survive_a_damaged_dispatch_without_inference[algo]",
+  "failed: tests/unit/execution/test_journal_model.py::test_native_note_identities_survive_a_damaged_dispatch_without_inference[engine]",
+  "failed: tests/unit/execution/test_journal_model.py::test_native_note_identities_survive_a_damaged_dispatch_without_inference[position]"
+ ],
+ "started_utc": "2026-10-25T21:59:26.324928+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 85492,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 14.0,
+   "tail": "{\"files\": 1330, \"directories\": 139, \"skipped\": 0}",
+   "files": 1330,
+   "directories": 139,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 10,
+     "passed": 4
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/execution/test_algo_table.py::test_engine_untimed_query_cannot_erase_known_time_and_adopt_older_cancel",
+      "kind": "failed",
+      "fingerprint": "c5f76c679ef3c026552a04d39d1f2d8d9fa8c8c41009613463080daf256a5a6d",
+      "lines": [
+       "E           pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueOrder",
+       "E           key",
+       "E             Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+       "E               For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_algo_table.py::test_stale_flat_read_cannot_replace_newer_known_open_position_after_expiry",
+      "kind": "failed",
+      "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+      "lines": [
+       "E       Failed: DID NOT RAISE ValueError"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_algo_table.py::test_resolved_cancel_wait_cannot_mask_open_expiry_safety_deadline",
+      "kind": "failed",
+      "fingerprint": "53fb890467539b43bf8f5b832ece988976faddd00605cdba9805de39b62af149",
+      "lines": [
+       "E       AssertionError: assert () == (<AlgoEffectKind.PROTECTION_MISSING: 'PROTECTION_MISSING'>, <AlgoEffectKind.EMERGENCY_REDUCE_ONLY_MARKET: 'EMERGENCY_REDUCE_ONLY_MARKET'>)",
+       "E",
+       "E         Right contains 2 more items, first extra item: <AlgoEffectKind.PROTECTION_MISSING: 'PROTECTION_MISSING'>",
+       "E",
+       "E         Full diff:",
+       "E         + ()",
+       "E         - (",
+       "E         -     <AlgoEffectKind.PROTECTION_MISSING: 'PROTECTION_MISSING'>,",
+       "E         -     <AlgoEffectKind.EMERGENCY_REDUCE_ONLY_MARKET: 'EMERGENCY_REDUCE_ONLY_MARKET'>,",
+       "E         - )"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_journal_model.py::test_writer_produced_unicode_escape_cut_at_eof_is_torn_without_halting[0]",
+      "kind": "failed",
+      "fingerprint": "03bb90c0839f0eedc1264dc07d2f135f60a4dbc690a50a1d698e4778fbd516c6",
+      "lines": [
+       "E       assert False",
+       "E        +  where False = EjVerification(rows=(EjRow(ej_seq=1, ts_utc_ns=123, kind=<EjKind.STEP: 'STEP'>, actor='SYSTEM', ref='first', payload=b'{\"key\":{\"attempt\":0,\"intent_id\":\"ti_00000000000000000000000000\",\"purpose\":\"PRIMARY\",\"slice\":0},\"step\":\"before-tail\"}', prev_hash='0000000000000000000000000000000000000000000000000000000000000000', row_hash='77b64b19fb2acbf2e6a6d772ac19ab0f74a8f75456833d2f"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_journal_model.py::test_writer_produced_unicode_escape_cut_at_eof_is_torn_without_halting[1]",
+      "kind": "failed",
+      "fingerprint": "03bb90c0839f0eedc1264dc07d2f135f60a4dbc690a50a1d698e4778fbd516c6",
+      "lines": [
+       "E       assert False",
+       "E        +  where False = EjVerification(rows=(EjRow(ej_seq=1, ts_utc_ns=123, kind=<EjKind.STEP: 'STEP'>, actor='SYSTEM', ref='first', payload=b'{\"key\":{\"attempt\":0,\"intent_id\":\"ti_00000000000000000000000000\",\"purpose\":\"PRIMARY\",\"slice\":0},\"step\":\"before-tail\"}', prev_hash='0000000000000000000000000000000000000000000000000000000000000000', row_hash='77b64b19fb2acbf2e6a6d772ac19ab0f74a8f75456833d2f"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_journal_model.py::test_writer_produced_unicode_escape_cut_at_eof_is_torn_without_halting[2]",
+      "kind": "failed",
+      "fingerprint": "03bb90c0839f0eedc1264dc07d2f135f60a4dbc690a50a1d698e4778fbd516c6",
+      "lines": [
+       "E       assert False",
+       "E        +  where False = EjVerification(rows=(EjRow(ej_seq=1, ts_utc_ns=123, kind=<EjKind.STEP: 'STEP'>, actor='SYSTEM', ref='first', payload=b'{\"key\":{\"attempt\":0,\"intent_id\":\"ti_00000000000000000000000000\",\"purpose\":\"PRIMARY\",\"slice\":0},\"step\":\"before-tail\"}', prev_hash='0000000000000000000000000000000000000000000000000000000000000000', row_hash='77b64b19fb2acbf2e6a6d772ac19ab0f74a8f75456833d2f"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_journal_model.py::test_writer_produced_unicode_escape_cut_at_eof_is_torn_without_halting[3]",
+      "kind": "failed",
+      "fingerprint": "03bb90c0839f0eedc1264dc07d2f135f60a4dbc690a50a1d698e4778fbd516c6",
+      "lines": [
+       "E       assert False",
+       "E        +  where False = EjVerification(rows=(EjRow(ej_seq=1, ts_utc_ns=123, kind=<EjKind.STEP: 'STEP'>, actor='SYSTEM', ref='first', payload=b'{\"key\":{\"attempt\":0,\"intent_id\":\"ti_00000000000000000000000000\",\"purpose\":\"PRIMARY\",\"slice\":0},\"step\":\"before-tail\"}', prev_hash='0000000000000000000000000000000000000000000000000000000000000000', row_hash='77b64b19fb2acbf2e6a6d772ac19ab0f74a8f75456833d2f"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_journal_model.py::test_native_note_identities_survive_a_damaged_dispatch_without_inference[algo]",
+      "kind": "failed",
+      "fingerprint": "a2afbfb8e66d5f3d577d3dd4d1aa28f187c72d9ca9526612bce5a810d7b36726",
+      "lines": [
+       "E       AssertionError: assert frozenset() == frozenset({'entL0011111111111111111111111111', 'entL0033333333333333333333333333', 'entL0022222222222222222222222222'})",
+       "E",
+       "E         Extra items in the right set:",
+       "E         'entL0011111111111111111111111111'",
+       "E         'entL0033333333333333333333333333'",
+       "E         'entL0022222222222222222222222222'",
+       "E",
+       "E         Full diff:",
+       "E         - frozenset({",
+       "E         ?           ^",
+       "E         + frozenset()",
+       "E         ?           ^",
+       "E         -     'entL0011111111111111111111111111',",
+       "E         -     'entL0022222222222222222222222222',",
+       "E         -     'entL0033333333333333333333333333',",
+       "E         - })"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_journal_model.py::test_native_note_identities_survive_a_damaged_dispatch_without_inference[engine]",
+      "kind": "failed",
+      "fingerprint": "6ebe043b9620aebd21d81b4965ea5025e9aa03bbe3eae724db33d9c376c978c7",
+      "lines": [
+       "E       AssertionError: assert frozenset() == frozenset({'entL0011111111111111111111111111'})",
+       "E",
+       "E         Extra items in the right set:",
+       "E         'entL0011111111111111111111111111'",
+       "E",
+       "E         Full diff:",
+       "E         - frozenset({",
+       "E         ?           ^",
+       "E         + frozenset()",
+       "E         ?           ^",
+       "E         -     'entL0011111111111111111111111111',",
+       "E         - })"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_journal_model.py::test_native_note_identities_survive_a_damaged_dispatch_without_inference[position]",
+      "kind": "failed",
+      "fingerprint": "3cd4c41143fb4d1e8fc05e14d37006d205d9b27a87bd4a25ebc208a89712ec72",
+      "lines": [
+       "E       AssertionError: assert frozenset() == frozenset({'entL0022222222222222222222222222'})",
+       "E",
+       "E         Extra items in the right set:",
+       "E         'entL0022222222222222222222222222'",
+       "E",
+       "E         Full diff:",
+       "E         - frozenset({",
+       "E         ?           ^",
+       "E         + frozenset()",
+       "E         ?           ^",
+       "E         -     'entL0022222222222222222222222222',",
+       "E         - })"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

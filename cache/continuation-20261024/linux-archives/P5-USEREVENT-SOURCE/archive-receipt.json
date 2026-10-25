@@ -1,0 +1,39 @@
+{
+  "status": "ARCHIVE_PREPARED_AWAIT_ROOT_SYNC_RELEASE",
+  "head": "971245a15804e0d414addecc3d1bdf4bf161debc",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary",
+  "clean_before_and_after": true,
+  "source_file_count": 1294,
+  "archive_sha256": "d8fe92fc2ebe07a8dc988020f4e9a3e8f220b2a228ac54a36834151e1e134c4c",
+  "manifest_sha256": "7ea6da7ce98e651b6570a2379848f1f9249999bf1b2f606ff745dd2e4d5008b0",
+  "owned_pins": {
+    "src/trader_domain/user_events.py": "c46eb8157b2a8704a78098c7dca3af20e1d839ef38104fdd08e3d9c452ee53d3",
+    "tests/unit/execution/test_user_events.py": "a574dfb622efb1c80cb13c4bb8a85257a7606be5335ca74c180773107e88d6b8"
+  },
+  "working_tree_differences": [],
+  "checkpoint_receipt": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1\\userevent-native-source-checkpoint-v2\\receipt.json",
+    "sha256": "79d0f93b48e758efc1da30e48a7eae59f573e601c646cf12b902bacde859ce13"
+  },
+  "native": {
+    "executed": false,
+    "selector": [
+      "tests/unit/execution/test_user_events.py"
+    ],
+    "leg": "B",
+    "label": "P5-USEREVENT133",
+    "static_expected_cases": 133,
+    "actual_cases": null,
+    "source_scope": "Functional pure-vocabulary component only; unimplemented STREAM4 occurrences/3 details remain known SCOPE RED, no full E1 acceptance."
+  },
+  "actions": {
+    "source_rewrites": 0,
+    "Git_mutations": 0,
+    "project_imports": 0,
+    "tests": 0,
+    "native": 0,
+    "linked_worktree_cache_restore": 0,
+    "memory_restore": 0
+  },
+  "exact_NEXT": "ROOT confirms successful checkpoint sync, then use unchanged canonical run_pinned_linux.py against this archive for first actual new module only. Unknown WT differences must be resolved explicitly before run."
+}

@@ -57,7 +57,7 @@ import sys
 import tempfile
 import threading
 from collections import Counter
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import IO, Any, Final, Protocol
@@ -379,9 +379,6 @@ def validate_label(label: str) -> str:
     return label
 
 
-
-
-
 def find_result(output: str) -> dict[str, Any] | None:
     """The result document an inner run printed last, or None."""
     for line in reversed(output.splitlines()):
@@ -475,9 +472,6 @@ class Observed:
         return [leg for leg in LEGS if isinstance(self.reports.get(leg), Mapping)]
 
 
-
-
-
 def expected_steps() -> list[tuple[str, frozenset[int]]]:
     """Every step a gate run must report and the exit codes it may end with. The setup steps
     and tools must pass outright; mypy/pytest may finish their diagnostic collection before the
@@ -541,8 +535,7 @@ def _mypy_findings(observed: Observed) -> list[str]:
 
 def _pytest_findings(observed: Observed) -> list[str]:
     findings = [
-        f"new pytest {kind} in leg {leg}: {node}"
-        for node, kind, leg in sorted(observed.failures)
+        f"new pytest {kind} in leg {leg}: {node}" for node, kind, leg in sorted(observed.failures)
     ]
     for leg in LEGS:
         has_failure = any(found_leg == leg for _node, _kind, found_leg in observed.failures)
@@ -557,7 +550,9 @@ def _pytest_findings(observed: Observed) -> list[str]:
             if type(count) is not int or count < 0:
                 findings.append(f"pytest-{leg}: invalid {kind} outcome count {count!r}")
             elif count and not any(k == kind and side == leg for _n, k, side in observed.failures):
-                findings.append(f"pytest-{leg} reports {count} {kind} outcomes without failure diagnostics")
+                findings.append(
+                    f"pytest-{leg} reports {count} {kind} outcomes without failure diagnostics"
+                )
     return findings
 
 
@@ -581,13 +576,12 @@ def _skip_findings(observed: Observed) -> list[str]:
             if type(skipped) is not int or skipped < 0:
                 findings.append(f"pytest-{leg}: invalid skipped outcome count {skipped!r}")
             elif skipped > accounted:
-                findings.append(f"pytest-{leg}: {skipped - accounted} skipped outcomes have no reason")
+                findings.append(
+                    f"pytest-{leg}: {skipped - accounted} skipped outcomes have no reason"
+                )
             if outcomes.get("xfailed", 0):
                 findings.append(f"pytest-{leg}: expected-failure skips have no approved reason")
     return findings
-
-
-
 
 
 def compare(observed: Observed) -> tuple[list[str], list[str]]:
@@ -625,7 +619,9 @@ def observed_results(observed: Observed, about: Mapping[str, str]) -> dict[str, 
             {"file": error.file, "line": error.line, "code": error.code, "message": error.message}
             for error in sorted(observed.mypy_errors)
         ],
-        "skips": {leg: dict(sorted(counts.items())) for leg, counts in sorted(observed.skips.items())},
+        "skips": {
+            leg: dict(sorted(counts.items())) for leg, counts in sorted(observed.skips.items())
+        },
         "step_exits": dict(sorted(observed.step_exits.items())),
     }
 
@@ -1448,7 +1444,9 @@ def _parser() -> argparse.ArgumentParser:
     image = commands.add_parser("image", help="build the runner image if its key changed")
     image.add_argument("--rebuild", action="store_true")
     image.add_argument("--arch", choices=sorted(BASE_DIGESTS), default="amd64")
-    gate = commands.add_parser("gate", help="GATE(label): strict tools and both complete pytest legs")
+    gate = commands.add_parser(
+        "gate", help="GATE(label): strict tools and both complete pytest legs"
+    )
     gate.add_argument("--label", required=True)
     pytest_parser = commands.add_parser("pytest", help="one pytest leg, no verdict")
     pytest_parser.add_argument("--leg", choices=LEGS, default="B")

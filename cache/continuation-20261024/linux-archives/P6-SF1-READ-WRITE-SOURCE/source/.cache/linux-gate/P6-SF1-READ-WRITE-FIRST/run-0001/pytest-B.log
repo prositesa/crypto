@@ -1,0 +1,35 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/safebox/frozen/test_fsio.py tests/safebox/frozen/test_boundary.py tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8 tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src
+........................................................................ [ 66%]
+.................................F..                                     [100%]
+=================================== FAILURES ===================================
+_____________________ test_step_1b_scope_law_holds_in_src ______________________
+
+    def test_step_1b_scope_law_holds_in_src() -> None:
+        """No network, credential, process, order, later-phase or private-stream code anywhere in
+        src/, except the findings that PHASE_2_GRANTS and PHASE_3_GRANTS name one by one.
+    
+        The name is kept from Step 1b (the Step 1b report cites it); the scan is the same (plus the
+        SCOPE-STREAM rule of Phase 3) and the exceptions are the exact, documented grants of
+        tests/architecture/rules/scope.py.
+        """
+        findings = scan_files(scan_scope_law, SRC_CODE)
+>       assert _render(apply_grants(findings, ALL_GRANTS)) == []
+E       AssertionError: assert ['src/trader_safebox/fsio.py:97 [SCOPE-TRADE] defines _close_all', 'src/trader_safebox/fsio.py:195 [SCOPE-TRADE] calls _close_all'] == []
+E         
+E         Left contains 2 more items, first extra item: 'src/trader_safebox/fsio.py:97 [SCOPE-TRADE] defines _close_all'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader_safebox/fsio.py:97 [SCOPE-TRADE] defines _close_all',
+E         +     'src/trader_safebox/fsio.py:195 [SCOPE-TRADE] calls _close_all',
+E         + ]
+
+tests/architecture/test_tripwires.py:181: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+1 failed, 107 passed in 23.59s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-25T15:31:14.843216+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 78608, "steps": {"snapshot": {"exit": 0, "seconds": 15.3, "tail": "{\"files\": 1393, \"directories\": 145, \"skipped\": 0}", "files": 1393, "directories": 145, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 25.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 107}, "deselected": 0, "failures": [{"id": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src", "kind": "failed", "fingerprint": "b08b8728ca9d1431a80db21b283fce904e72db4851cf1183e66199271d1f6780", "lines": ["E       AssertionError: assert ['src/trader_safebox/fsio.py:N [SCOPE-TRADE] defines _close_all', 'src/trader_safebox/fsio.py:N [SCOPE-TRADE] calls _close_all'] == []", "E", "E         Left contains 2 more items, first extra item: 'src/trader_safebox/fsio.py:N [SCOPE-TRADE] defines _close_all'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'src/trader_safebox/fsio.py:N [SCOPE-TRADE] defines _close_all',", "E         +     'src/trader_safebox/fsio.py:N [SCOPE-TRADE] calls _close_all',", "E         + ]"]}], "skips": {}}}}}

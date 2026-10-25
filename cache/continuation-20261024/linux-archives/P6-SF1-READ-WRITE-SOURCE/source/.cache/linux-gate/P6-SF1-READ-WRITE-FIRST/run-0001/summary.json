@@ -1,0 +1,61 @@
+{
+ "label": "P6-SF1-READ-WRITE-FIRST",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"
+ ],
+ "started_utc": "2026-10-25T15:31:14.843216+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 78608,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 15.3,
+   "tail": "{\"files\": 1393, \"directories\": 145, \"skipped\": 0}",
+   "files": 1393,
+   "directories": 145,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 25.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 107
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "kind": "failed",
+      "fingerprint": "b08b8728ca9d1431a80db21b283fce904e72db4851cf1183e66199271d1f6780",
+      "lines": [
+       "E       AssertionError: assert ['src/trader_safebox/fsio.py:N [SCOPE-TRADE] defines _close_all', 'src/trader_safebox/fsio.py:N [SCOPE-TRADE] calls _close_all'] == []",
+       "E",
+       "E         Left contains 2 more items, first extra item: 'src/trader_safebox/fsio.py:N [SCOPE-TRADE] defines _close_all'",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     'src/trader_safebox/fsio.py:N [SCOPE-TRADE] defines _close_all',",
+       "E         +     'src/trader_safebox/fsio.py:N [SCOPE-TRADE] calls _close_all',",
+       "E         + ]"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,77 @@
+{
+ "label": "P5-R12-OBSERVED-A2",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "step pytest-A passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/ctl/test_risk_command.py::test_r12_check_computes_a_preview_on_one_native_public_graph[PAPER]",
+  "failed: tests/unit/ctl/test_risk_command.py::test_r12_check_native_calculation_reads_every_position_of_the_explicit_book"
+ ],
+ "started_utc": "2026-10-25T09:37:16.777379+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 149220,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 13.0,
+   "tail": "{\"files\": 1283, \"directories\": 135, \"skipped\": 0}",
+   "files": 1283,
+   "directories": 135,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 41.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/ctl/test_risk_command.py::test_r12_check_computes_a_preview_on_one_native_public_graph[PAPER]",
+      "kind": "failed",
+      "fingerprint": "e08a4cc6333616abbd38f209406fdf5b5e32f0dc20399bf28388297852e4efe4",
+      "lines": [
+       "E       AssertionError: ('RISK CHECK (dry run; nothing sent or stored)",
+       "E         guard facts: OFFLINE (dry run)",
+       "E         book: PAPER",
+       "E         decision: REJECTED",
+       "E         codes: RISK.CALC_FAILURE, RISK.LIQUIDITY_UNKNOWN",
+       "E         binding constraint: none",
+       "E           quantity                    unknown",
+       "E           notional USD                unknown",
+       "E           effective leverage          unknown",
+       "E           margin                      unknown",
+       "E           liquidation price estimate  unknown",
+       "E           liquidation distance        unknown",
+       "E           required liquidation distance unknown",
+       "E         request weight used: 124",
+       "E         ', '', [CheckResult(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>), binding_const",
+       "E       assert 1 == 0"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_risk_command.py::test_r12_check_native_calculation_reads_every_position_of_the_explicit_book",
+      "kind": "failed",
+      "fingerprint": "127a0ca0b858d925abc4b20d54055914c3bd1ba3273af542b030ea42de46f7a5",
+      "lines": [
+       "E       AssertionError: {'failed_requires': [{'function': 'liquidity', 'line': 1594, 'code': 'RISK.LIQUIDITY_UNKNOWN'}], 'account_none': [{'function': 'account', 'line': 257, 'configured_book': 'PAPER', 'requested_book': 'PAPER', ...}], 'timing_qualification': 'Profile observer may affect timing; no original cause inferred.', 'actual_gate_operands': {'book': 'PAPER', 'now_utc_ns': 1792921089181068",
+       "E       assert None is not None"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

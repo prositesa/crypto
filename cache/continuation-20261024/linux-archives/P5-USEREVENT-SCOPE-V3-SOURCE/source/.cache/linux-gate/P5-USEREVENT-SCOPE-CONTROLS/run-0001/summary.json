@@ -1,0 +1,39 @@
+{
+ "label": "P5-USEREVENT-SCOPE-CONTROLS",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-25T09:37:01.826841+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 75340,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 13.7,
+   "tail": "{\"files\": 1294, \"directories\": 136, \"skipped\": 0}",
+   "files": 1294,
+   "directories": 136,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 16.8,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 56
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

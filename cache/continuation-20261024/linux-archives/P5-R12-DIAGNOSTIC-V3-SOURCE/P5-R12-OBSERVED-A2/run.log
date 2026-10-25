@@ -1,0 +1,109 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/ctl/test_risk_command.py::test_r12_check_computes_a_preview_on_one_native_public_graph[PAPER] tests/unit/ctl/test_risk_command.py::test_r12_check_native_calculation_reads_every_position_of_the_explicit_book
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_____ test_r12_check_computes_a_preview_on_one_native_public_graph[PAPER] ______
+
+tmp_path = PosixPath('/scratch/basetemp/test_r12_check_computes_a_prev0')
+book = <RiskBook.PAPER: 'PAPER'>
+
+    @pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION])
+    def test_r12_check_computes_a_preview_on_one_native_public_graph(
+        tmp_path: Path, book: RiskBook
+    ) -> None:
+        from tests.unit.ctl.risk_support import (  # noqa: PLC0415 - command's public fake seam
+            ScenarioRiskWiring,
+            run_risk_check,
+            scenario_intent,
+        )
+    
+        path = tmp_path / "intent.json"
+        path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+        wiring = ScenarioRiskWiring()
+        with _r12_failure_evidence() as evidence:
+            code, stdout, stderr = run_risk_check(
+                wiring,
+                [
+                    "check",
+                    "--intent",
+                    str(path),
+                    "--mode",
+                    book.value,
+                    "--wait-s",
+                    "10",
+                    "--equity",
+                    "10000",
+                ],
+            )
+>       assert code == EXIT_OK, (stdout, stderr, wiring.results, evidence.payload())
+E       AssertionError: ('RISK CHECK (dry run; nothing sent or stored)
+E         guard facts: OFFLINE (dry run)
+E         book: PAPER
+E         decision: REJECTED
+E         codes: RISK.CALC_FAILURE, RISK.LIQUIDITY_UNKNOWN
+E         binding constraint: none
+E           quantity                    unknown
+E           notional USD                unknown
+E           effective leverage          unknown
+E           margin                      unknown
+E           liquidation price estimate  unknown
+E           liquidation distance        unknown
+E           required liquidation distance unknown
+E         request weight used: 124
+E         ', '', [CheckResult(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='347b3ae4c2f6be29d848a41c2829bfbe1e5a030d14414365b087573e3b7def55', derived_hash='8a0aae0984ded459cf108763cfe71f493abdb0ea1900d7cf7f3b546eb59f8c47', engine_version='p4-r11', dry_run=True, reservation_id=None, binding_scope=None, management_action=None, policy_hash='8d03719d362881babda5d3615793c775a0bc5aee7e0d1269ef69e709af8c600a', gates=GateReport(codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>), notes=('guard facts: PAPER', 'guard facts: PAPER (sbox unavailable)', 'market integrity: INACTIVE (explicit HUMAN policy)'))), used_request_weight=124, public_data_gaps=(), guard_note='guard facts: OFFLINE (dry run)')], {'failed_requires': [{'function': 'instrument', 'line': 1464, 'code': 'RISK.CALC_FAILURE'}, {'function': 'instrument', 'line': 1474, 'code': 'RISK.CALC_FAILURE'}, {'function': 'liquidity', 'line': 1594, 'code': 'RISK.LIQUIDITY_UNKNOWN'}], 'account_none': [], 'timing_qualification': 'Profile observer may affect timing; no original cause inferred.', 'actual_gate_operands': {'book': 'PAPER', 'now_utc_ns': 1792921072208871931, 'codes': ('RISK.CALC_FAILURE', 'RISK.LIQUIDITY_UNKNOWN'), 'policy_gate_codes': (), ...}})
+E       assert 1 == 0
+
+tests/unit/ctl/test_risk_command.py:1542: AssertionError
+_ test_r12_check_native_calculation_reads_every_position_of_the_explicit_book __
+
+tmp_path = PosixPath('/scratch/basetemp/test_r12_check_native_calculat0')
+
+    def test_r12_check_native_calculation_reads_every_position_of_the_explicit_book(
+        tmp_path: Path,
+    ) -> None:
+        from tests.unit.ctl.risk_support import (  # noqa: PLC0415
+            DATA,
+            MeasuredScenarioInputs,
+            ScenarioRiskWiring,
+            run_risk_check,
+            scenario_intent,
+        )
+    
+        path = tmp_path / "intent.json"
+        path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+        wiring = ScenarioRiskWiring()
+        with _r12_failure_evidence() as evidence:
+            code, _stdout, stderr = run_risk_check(
+                wiring,
+                [
+                    "check",
+                    "--intent",
+                    str(path),
+                    "--book",
+                    str(DATA / "book_four_longs.json"),
+                    "--wait-s",
+                    "1",
+                ],
+            )
+            assert stderr == ""
+            assert wiring.results
+            assert code == exit_code_for_verdict(wiring.results[0].verdict)
+            assert wiring.runtime is not None
+            account = wiring.runtime.account.account(RiskBook.PAPER, VenueId.BINANCE)
+>       assert account is not None, evidence.payload()
+E       AssertionError: {'failed_requires': [{'function': 'liquidity', 'line': 1594, 'code': 'RISK.LIQUIDITY_UNKNOWN'}], 'account_none': [{'function': 'account', 'line': 257, 'configured_book': 'PAPER', 'requested_book': 'PAPER', ...}], 'timing_qualification': 'Profile observer may affect timing; no original cause inferred.', 'actual_gate_operands': {'book': 'PAPER', 'now_utc_ns': 1792921089181068370, 'codes': ('RISK.INSTRUMENT_UNMAPPED', 'RISK.POSITION_CONFLICT', 'NTC.STALE_MARKET_DATA', 'RISK.LIQUIDITY_UNKNOWN'), 'policy_gate_codes': (), ...}}
+E       assert None is not None
+
+tests/unit/ctl/test_risk_command.py:1902: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_risk_command.py::test_r12_check_computes_a_preview_on_one_native_public_graph[PAPER]
+FAILED tests/unit/ctl/test_risk_command.py::test_r12_check_native_calculation_reads_every_position_of_the_explicit_book
+2 failed in 40.01s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-25T09:37:16.777379+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 149220, "steps": {"snapshot": {"exit": 0, "seconds": 13.0, "tail": "{\"files\": 1283, \"directories\": 135, \"skipped\": 0}", "files": 1283, "directories": 135, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 41.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/ctl/test_risk_command.py::test_r12_check_computes_a_preview_on_one_native_public_graph[PAPER]", "kind": "failed", "fingerprint": "e08a4cc6333616abbd38f209406fdf5b5e32f0dc20399bf28388297852e4efe4", "lines": ["E       AssertionError: ('RISK CHECK (dry run; nothing sent or stored)", "E         guard facts: OFFLINE (dry run)", "E         book: PAPER", "E         decision: REJECTED", "E         codes: RISK.CALC_FAILURE, RISK.LIQUIDITY_UNKNOWN", "E         binding constraint: none", "E           quantity                    unknown", "E           notional USD                unknown", "E           effective leverage          unknown", "E           margin                      unknown", "E           liquidation price estimate  unknown", "E           liquidation distance        unknown", "E           required liquidation distance unknown", "E         request weight used: 124", "E         ', '', [CheckResult(verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>, <RiskCode.LIQUIDITY_UNKNOWN: 'RISK.LIQUIDITY_UNKNOWN'>), binding_const", "E       assert 1 == 0"]}, {"id": "tests/unit/ctl/test_risk_command.py::test_r12_check_native_calculation_reads_every_position_of_the_explicit_book", "kind": "failed", "fingerprint": "127a0ca0b858d925abc4b20d54055914c3bd1ba3273af542b030ea42de46f7a5", "lines": ["E       AssertionError: {'failed_requires': [{'function': 'liquidity', 'line': 1594, 'code': 'RISK.LIQUIDITY_UNKNOWN'}], 'account_none': [{'function': 'account', 'line': 257, 'configured_book': 'PAPER', 'requested_book': 'PAPER', ...}], 'timing_qualification': 'Profile observer may affect timing; no original cause inferred.', 'actual_gate_operands': {'book': 'PAPER', 'now_utc_ns': 1792921089181068", "E       assert None is not None"]}], "skips": {}}}}}
+  - step pytest-A failed with exit 1
+  - step pytest-A passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/ctl/test_risk_command.py::test_r12_check_computes_a_preview_on_one_native_public_graph[PAPER]
+  - failed: tests/unit/ctl/test_risk_command.py::test_r12_check_native_calculation_reads_every_position_of_the_explicit_book
+RED P5-R12-OBSERVED-A2: pytest-A: 4 finding(s)

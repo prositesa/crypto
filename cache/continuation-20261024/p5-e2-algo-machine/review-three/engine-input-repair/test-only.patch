@@ -1,0 +1,11 @@
+--- a/tests/unit/execution/test_algo_table.py
++++ b/tests/unit/execution/test_algo_table.py
+@@ -843,7 +843,7 @@
+         assert evidence.result is not None
+         assert evidence.result.snapshot is not None
+         native = vm.VenueOrder.model_validate(
+-            {**evidence.result.snapshot.model_dump(), "update_time_ms": update_ms}, strict=True
++            evidence.result.snapshot.model_copy(update={"update_time_ms": update_ms}), strict=True
+         )
+         current, effects = machine.apply_algo_evidence(
+             current,

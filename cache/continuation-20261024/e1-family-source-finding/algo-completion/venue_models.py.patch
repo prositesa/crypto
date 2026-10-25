@@ -1,0 +1,10 @@
+--- 5aef/venue_models.py
++++ algo/venue_models.py
+@@ -424,6 +424,7 @@
+ class VenueAlgo(_ScopedInstrument):
+     """Native conditional-store facts; an absent child id or price stays absent."""
+ 
++    family: ContractFamily
+     algo_id: Text
+     client_id: Text | None
+     child_order_id: Text | None

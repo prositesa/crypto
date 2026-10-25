@@ -1,0 +1,36 @@
+{
+  "schema": "claimed-cache-review-tasks-v1",
+  "owner": "Codex01a16a93 ROOT/win-naji",
+  "source_head": "e137094339d4f6484b0c5abc1e84dca97831483a",
+  "archive": "linux-archives/L7-ALIAS-FINITE-SOURCE",
+  "tasks": {
+    "linux_final_review": {
+      "owner": "new independent linux_final_review agent",
+      "outputs": [
+        ".cache/continuation-20261024/linux-pr18-final-review/"
+      ],
+      "mode": "read-only integrated PR18 source/evidence review; no source edits/tests/review-waivers"
+    },
+    "l7_causal_controls": {
+      "owner": "handoff_audit",
+      "outputs": [
+        ".cache/continuation-20261024/linux-l7-causal-controls/"
+      ],
+      "mode": "recover exact existing two-control authority and prepare bounded frozen archive controls; no tracked edits/native until ROOT source release"
+    }
+  },
+  "root_only": [
+    "tracked changes",
+    "HANDOFF",
+    "shared memory",
+    "commits",
+    "native dispatch",
+    "merge"
+  ],
+  "automation": {
+    "id": "automation",
+    "status": "PAUSED",
+    "verified_from": "API update plus local automation status readback",
+    "user_answer": "continue work first hand; direct work after disable-schedule question"
+  }
+}

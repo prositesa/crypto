@@ -1,0 +1,119 @@
+{
+  "schema": "root-e2-exact-metadata-source-ready-v1",
+  "status": "STATICGREEN_NATIVE_AND_INDEPENDENT_REVIEW_PENDING",
+  "owner": "ROOT ONLYmetadata3",
+  "files": {
+    "tests/architecture/rules/scope.py": "116043467dcf28719dc8901cf874b6148aa0dfa630d87e79a4f94295cf18db6e",
+    "tests/architecture/test_tripwires.py": "5aa080522548b704cb5e4ee7d12cf44b281e893175d02674462d3707af618c75",
+    "tests/architecture/test_venue_static.py": "40e86b8f2c7231f3b19449959dde19d361384b47f9f27df97dfc06262d6c1990"
+  },
+  "definition_changes": {
+    "tests/architecture/rules/scope.py": {
+      "changed_existing_definitions": [],
+      "new_definitions": [],
+      "before_sha256": "866e9c310e848a382e9302ce1099e6f71649c004976fd4e705625e74e48ca475",
+      "current_sha256": "116043467dcf28719dc8901cf874b6148aa0dfa630d87e79a4f94295cf18db6e"
+    },
+    "tests/architecture/test_tripwires.py": {
+      "changed_existing_definitions": [
+        "test_step_1b_scope_law_holds_in_src",
+        "test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations",
+        "test_phase_5_grants_are_pinned_by_identity_and_name_their_owner",
+        "test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant"
+      ],
+      "new_definitions": [
+        "_assert_e2_journal_denylist_context",
+        "_e2_call",
+        "_e2_denylist_binding",
+        "_e2_instance_test",
+        "_e2_journal_source",
+        "_e2_named",
+        "_e2_recurse",
+        "_e2_rejects_sensitive_key",
+        "test_e2_journal_field_name_row_never_grants_credential_use",
+        "test_e2_journal_stream_name_grant_is_only_an_immutable_refusal"
+      ],
+      "before_sha256": "14a163332b065d5f8c70384494b002f9f07eb155ce7b81194aeb619fbb4504e7",
+      "current_sha256": "5aa080522548b704cb5e4ee7d12cf44b281e893175d02674462d3707af618c75"
+    },
+    "tests/architecture/test_venue_static.py": {
+      "changed_existing_definitions": [
+        "test_the_typed_margin_model_registry_is_exact_and_has_one_native_branch",
+        "test_e1_write_registration_preserves_all_fifteen_original_guarded_sites",
+        "test_every_listed_branch_still_exists_so_that_no_row_can_hide_a_new_one"
+      ],
+      "new_definitions": [
+        "test_e2_query_registration_preserves_all_sixteen_prior_guarded_sites",
+        "test_e2_query_row_still_requires_its_native_guard"
+      ],
+      "before_sha256": "69771dcd1e084c962fcce0a7b4858ebe8422bb2645fc56ab06e14d4198fa5137",
+      "current_sha256": "40e86b8f2c7231f3b19449959dde19d361384b47f9f27df97dfc06262d6c1990"
+    }
+  },
+  "scope_delta": "exactly one immutable-denial literal row; old8rows exact, newtotal9; independent sourceAST gate mandatory in original whole-scope test; old3expiry/5abstractwrite rules retained",
+  "VENdelta": "one FIRSTnativeguard helper row, old16 retained/new17; originalscanner functions unchanged",
+  "code_producer_mutations_by_ROOT": 0,
+  "source_grant_not_stream_access": true,
+  "native": 0,
+  "static": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--select",
+        "PT018",
+        "--fix",
+        "tests/architecture/rules/scope.py",
+        "tests/architecture/test_tripwires.py",
+        "tests/architecture/test_venue_static.py"
+      ],
+      "exit": 0,
+      "raw": "round2-0.log"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--no-cache",
+        "tests/architecture/rules/scope.py",
+        "tests/architecture/test_tripwires.py",
+        "tests/architecture/test_venue_static.py"
+      ],
+      "exit": 0,
+      "raw": "round2-1.log"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/architecture/rules/scope.py",
+        "tests/architecture/test_tripwires.py",
+        "tests/architecture/test_venue_static.py"
+      ],
+      "exit": 0,
+      "raw": "round2-2.log"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-X",
+        "utf8",
+        "-m",
+        "mypy",
+        "--config-file",
+        "pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-metadata-repair\\mypy-cache",
+        "tests/architecture/rules/scope.py",
+        "tests/architecture/test_tripwires.py",
+        "tests/architecture/test_venue_static.py"
+      ],
+      "exit": 0,
+      "raw": "round2-3.log"
+    }
+  ],
+  "remaining": "exact owned-source coherent commit; targetedscope/context/negative/VEN native + integratedreview; no fullE2/phase5 acceptance"
+}

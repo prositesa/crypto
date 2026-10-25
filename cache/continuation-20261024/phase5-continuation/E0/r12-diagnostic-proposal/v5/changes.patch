@@ -1,0 +1,253 @@
+--- v4/tests/unit/ctl/test_risk_command.py
++++ v5/tests/unit/ctl/test_risk_command.py
+@@ -21,8 +21,8 @@
+ from dataclasses import dataclass, field, replace
+ from decimal import Decimal
+ from pathlib import Path
+-from types import FrameType, MappingProxyType
+-from typing import Any, Final, Literal, cast
++from types import MappingProxyType
++from typing import Any, Final, cast
+ 
+ import pytest
+ 
+@@ -1524,7 +1524,7 @@
+     path = tmp_path / "intent.json"
+     path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+     wiring = ScenarioRiskWiring()
+-    with _r12_failure_evidence() as evidence:
++    with _r12_failure_evidence(wiring.results) as evidence:
+         code, stdout, stderr = run_risk_check(
+             wiring,
+             [
+@@ -1883,7 +1883,7 @@
+     path = tmp_path / "intent.json"
+     path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+     wiring = ScenarioRiskWiring()
+-    with _r12_failure_evidence() as evidence:
++    with _r12_failure_evidence(wiring.results) as evidence:
+         code, _stdout, stderr = run_risk_check(
+             wiring,
+             [
+@@ -1973,27 +1973,35 @@
+ 
+ @dataclass
+ class _R12FailureEvidence:
+-    """Bounded native observations, rendered only by an existing failed assertion."""
+-
+-    gate: Any = None
+-    failed_requires: list[dict[str, object]] = field(default_factory=list)
+-    account_none: list[dict[str, object]] = field(default_factory=list)
++    """Retain the native bound view without profiling calls or acquiring new observations."""
++
++    results: Sequence[Any]
++    view: Any = None
++    intent: Any = None
+ 
+     def payload(self) -> dict[str, object]:
++        verdict = None if not self.results else self.results[-1].verdict
+         result: dict[str, object] = {
+-            "failed_requires": self.failed_requires,
+-            "account_none": self.account_none,
++            "observation_kind": "RETAINED_NATIVE_VIEW_NO_PROFILER",
++            "codes": () if verdict is None else tuple(code.value for code in verdict.reason_codes),
++            "original_account_bracket": "UNAVAILABLE_NOT_RETAINED_NO_NEW_READING",
+             "timing_qualification": (
+-                "Profile observer may affect timing; no original cause inferred."
++                "Native view retained by one forwarding hook; original cause remains unknown."
+             ),
+         }
+-        if self.gate is None:
++        if self.view is None:
+             return result
+-        gate = self.gate
+-        inputs, policy = gate.inputs, gate.policy
+-        market = gate.market
++        view = self.view
++        inputs, policy = view.inputs, view.policy
++        if policy is None:
++            result["policy_present"] = False
++            return result
++        settings = policy.gate_policy
++        key = self.intent.instrument_key
++        spec = inputs.instrument(key)
++        market = inputs.market(key)
+         mark = None if market is None else market.mark
+-        fees = None if gate.spec is None else inputs.fee_rates(gate.spec.key)
++        fees = inputs.fee_rates(key)
+         liquidity = None if market is None else market.liquidity
+         volume = None if liquidity is None else liquidity.volume
+         top = None if liquidity is None else liquidity.top
+@@ -2001,27 +2009,26 @@
+         result["actual_gate_operands"] = {
+             "book": inputs.book.value,
+             "now_utc_ns": inputs.now_utc_ns,
+-            "codes": tuple(code.value for code in gate.codes),
+             "policy_gate_codes": tuple(code.value for code in policy.gate_codes),
+-            "spec_present": gate.spec is not None,
+-            "onboard_ms": None if gate.spec is None else gate.spec.onboard_ms,
++            "spec_present": spec is not None,
++            "onboard_ms": None if spec is None else spec.onboard_ms,
+             "market_present": market is not None,
+             "mark_at": None if mark is None else mark.as_of_utc_ns,
+             "mark_funding_present": mark is not None and mark.funding_rate is not None,
+             "fees_at": None if fees is None else fees.as_of_utc_ns,
+-            "max_fee_age_ns": gate.settings.fee_max_age_ns,
++            "max_fee_age_ns": None if settings is None else settings.fee_max_age_ns,
+             "source": None if liquidity is None else liquidity.source.value,
+             "volume_at": None if volume is None else volume.as_of_utc_ns,
+             "volume_value": None if volume is None else str(volume.quote_volume_24h),
+-            "min_volume": str(gate.limits.min_quote_volume_24h),
++            "min_volume": None if view.limits is None else str(view.limits.min_quote_volume_24h),
+             "top_at": None if top is None else top.as_of_utc_ns,
+             "depth_at": None if depth is None else depth.as_of_utc_ns,
+             "depth_band": None if depth is None else str(depth.band_fraction),
+             "max_price_age_ns": policy.book_terms.max_price_age_ns,
+-            "max_depth_age_ns": gate.settings.depth_snapshot_max_age_ns,
++            "max_depth_age_ns": None if settings is None else settings.depth_snapshot_max_age_ns,
+             "max_account_age_ns": policy.book_terms.max_account_age_ns,
+             "operating_at": inputs.operating.as_of_utc_ns,
+-            "max_operating_age_ns": gate.settings.operating_max_age_ns,
++            "max_operating_age_ns": None if settings is None else settings.operating_max_age_ns,
+             "accounts": tuple(
+                 (row.venue_id.value, row.as_of_utc_ns, row.reconciled, len(row.positions))
+                 for row in inputs.accounts
+@@ -2055,112 +2062,34 @@
+         sys.stderr.write(encoded + "\n")
+ 
+ 
+-def _r12_native_exception_label(
+-    caught: BaseException | None, expected: type[BaseException]
+-) -> str | None:
+-    caught_label = None
+-    if type(caught) is expected:
+-        # Native messages are fixed literals, not arbitrary exception payloads.
+-        allowed = {
+-            "creation clock bracket is reversed",
+-            "no stable original corrected observation",
+-            "virtual time needs its actual Binance clock",
+-            "no selected original offset",
+-        }
+-        caught_label = str(caught) if str(caught) in allowed else "UNLISTED_NATIVE_MESSAGE"
+-    return caught_label
+-
+-
+ @contextmanager
+-def _r12_failure_evidence() -> Iterator[_R12FailureEvidence]:
+-    """Observe original code returns; no method replacement, clock read or reprojection.
+-
+-    Same held-code profile pattern as test_paper_guard_wiring._on_return. Only the two
+-    diagnostic test contexts install it; finally restores the caller's original profiler.
++def _r12_failure_evidence(results: Sequence[Any]) -> Iterator[_R12FailureEvidence]:
++    """Forward one native view build unchanged; no clock, collection or evaluation call added.
++
++    The engine's bound inputs are retained after its original stamp/ledger/state checks.
++    Its later policy replacement changes only dry_run and reservation_id, not age operands.
++    The original account bracket is not retained and is not reconstructed by a new reading.
+     """
+-    from trader.risk import virtual_account as virtual  # noqa: PLC0415
+-    from trader_domain import risk_evaluate as evaluated  # noqa: PLC0415
+-
+-    evidence = _R12FailureEvidence()
+-    gate_run = evaluated._GateRun.run.__code__
+-    gate_require = evaluated._GateRun.require.__code__
+-    account_code = virtual.VirtualAccount.account.__code__
+-    project_code = virtual._project.__code__
+-    projects: dict[int, Any] = {}
+-    previous = sys.getprofile()
+-
+-    def observe(
+-        frame: FrameType,
+-        event: Literal["call", "return", "c_call", "c_return", "c_exception"],
+-        argument: Any,
+-    ) -> None:
+-        if event == "return" and (
+-            frame.f_code is gate_run
+-            or frame.f_code is gate_require
+-            or frame.f_code is project_code
+-            or frame.f_code is account_code
+-        ):
+-            local = frame.f_locals
+-            if frame.f_code is gate_run:
+-                evidence.gate = local["self"]
+-            elif frame.f_code is gate_require and (
+-                local.get("condition") is False or local.get("condition") is None
+-            ):
+-                caller = frame.f_back
+-                evidence.failed_requires.append(
+-                    {
+-                        "function": None if caller is None else caller.f_code.co_name,
+-                        "line": None if caller is None else caller.f_lineno,
+-                        "code": local["code"].value,
+-                    }
+-                )
+-                del evidence.failed_requires[:-64]
+-            elif frame.f_code is project_code:
+-                caller = frame.f_back
+-                for _ in range(8):
+-                    if caller is None or caller.f_code is account_code:
+-                        break
+-                    caller = caller.f_back
+-                if caller is not None and caller.f_code is account_code:
+-                    projects[id(caller)] = local.get("observed")
+-            elif frame.f_code is account_code:
+-                observed = projects.pop(id(frame), None)
+-                if argument is None:
+-                    owner = local["self"]
+-                    caught = sys.exception()
+-                    caught_label = _r12_native_exception_label(
+-                        caught, virtual.VirtualGenesisUnavailable
+-                    )
+-                    evidence.account_none.append(
+-                        {
+-                            "function": frame.f_code.co_name,
+-                            "line": frame.f_lineno,
+-                            "configured_book": owner._book.value,
+-                            "requested_book": local["book"].value,
+-                            "requested_venue": local["venue"].value,
+-                            "virtual_type": type(local.get("virtual")).__name__,
+-                            "now_local": local.get("now"),
+-                            "genesis_at": None
+-                            if "genesis" not in local
+-                            else local["genesis"].as_of_utc_ns,
+-                            "native_exception": caught_label,
+-                            "project": None
+-                            if observed is None
+-                            else {
+-                                "selected": observed.selected_sample_index,
+-                                "selection_stable": observed.selection_stable,
+-                                "state_reasons_stable": observed.state_reasons_stable,
+-                                "before_usable": observed.before.estimate.usable_for_signing,
+-                                "after_usable": observed.after.estimate.usable_for_signing,
+-                            },
+-                        }
+-                    )
+-                    del evidence.account_none[:-16]
+-        if previous is not None:
+-            previous(frame, event, argument)
+-
+-    sys.setprofile(observe)
++    from trader.risk import engine as native  # noqa: PLC0415
++    from trader.risk.memory_store import AdmissionStamp, MemoryRiskRepository  # noqa: PLC0415
++    from trader_domain.risk_intent import TradeIntent  # noqa: PLC0415
++
++    evidence = _R12FailureEvidence(results)
++    held = native._increase_view
++
++    def retain(
++        repository: MemoryRiskRepository,
++        original: TradeIntent,
++        packet: native.PreviewPacket,
++        expected: AdmissionStamp,
++        under: native._Under | None = None,
++    ) -> native._View:
++        view = held(repository, original, packet, expected, under)
++        evidence.view, evidence.intent = view, original
++        return view
++
++    native._increase_view = retain
+     try:
+         yield evidence
+     finally:
+-        sys.setprofile(previous)
++        native._increase_view = held

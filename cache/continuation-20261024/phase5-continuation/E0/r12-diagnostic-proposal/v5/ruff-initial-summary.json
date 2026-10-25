@@ -1,0 +1,8 @@
+{
+  "status": "RED_RETAINED",
+  "candidate_sha256": "289876d79b976cf6254be67de9ad40e1d855290bf0d8ce90a7d1ee237180592a",
+  "actual_check_tool_chunk": "cc8808",
+  "diagnostics": 12,
+  "cause": "Removed dataclasses.field remained used by unchanged old fixtures (11 derived diagnostics); one new long qualification string. No runtime/tests performed.",
+  "repair": "Restore original field import exactly; shorten only the new diagnostic qualification string."
+}

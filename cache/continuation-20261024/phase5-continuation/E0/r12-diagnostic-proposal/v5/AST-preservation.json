@@ -1,0 +1,110 @@
+{
+  "actual_inputs": "Native _increase_view original owns canonicalization/stamp/ledger/private state checks; its exact returned view.inputs/view.limits are passed to evaluate. Policy later changes dry_run/reservation_id only; all age operands identical.",
+  "all_original_assertions_and_messages_AST_exact": 359,
+  "all_other_module_AST_exact_after_declared_helpers_context_args_and_unused_import_removal": true,
+  "changed_old_helpers": [
+    "_R12FailureEvidence",
+    "_r12_failure_evidence"
+  ],
+  "finally_restores_held_original": true,
+  "forwarder_source": "def retain(\n        repository: MemoryRiskRepository,\n        original: TradeIntent,\n        packet: native.PreviewPacket,\n        expected: AdmissionStamp,\n        under: native._Under | None = None,\n    ) -> native._View:\n        view = held(repository, original, packet, expected, under)\n        evidence.view, evidence.intent = view, original\n        return view",
+  "held_original_calls_per_native_view_build": 1,
+  "identity_fences": {
+    "engine._bind": "exact PreviewPacket, TradeIntent, RiskInputs checks unchanged409-415",
+    "engine._increase_view": "all native original checks run once via held function; no native _increase_view function/code identity fence exists, only definition and two direct call sites1257/1630",
+    "engine._preview": "root identities at1621/1631/1664 and exact RiskCollector type1629 unchanged",
+    "factory": "exact Settings/VirtualAccountRuntime and original provider/account/clock/custody untouched"
+  },
+  "missing_original_account_bracket": "Explicitly UNAVAILABLE_NOT_RETAINED_NO_NEW_READING; no fabricated before/after observation or new post-failure clock probe.",
+  "native": 0,
+  "no_extra_clock_snapshot_capture_projection_collect_evaluate_or_retry_calls": true,
+  "original_bounded_JSON_emit_method_AST_exact": true,
+  "product_imports": 0,
+  "removed_profile_only_helper": "_r12_native_exception_label",
+  "removed_unused_imports": [
+    "types.FrameType",
+    "typing.Literal"
+  ],
+  "returns_same_native_view_object": true,
+  "source_apply": 0,
+  "source_context_before": [
+    {
+      "bytes": 90827,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e0-guardrails\\tests\\unit\\ctl\\test_risk_command.py",
+      "sha256": "3fbbcc76e3c479ef96fff079e414ecffdae28a3f39050d56dd46d5ba9d804be8"
+    },
+    {
+      "bytes": 35588,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e0-guardrails\\pyproject.toml",
+      "sha256": "e772fa4754ed5fc8a38cd243a086a70f602152f1c84247d263e4d0f70509f00a"
+    },
+    {
+      "bytes": 73676,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e0-guardrails\\src\\trader\\risk\\engine.py",
+      "sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2"
+    },
+    {
+      "bytes": 83172,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e0-guardrails\\src\\trader\\risk\\memory_store.py",
+      "sha256": "c8d6b2ded40cabea9c3586de2948f85ec21b307c5b058de0686f5bb923b30976"
+    },
+    {
+      "bytes": 86268,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e0-guardrails\\src\\trader\\risk\\inputs.py",
+      "sha256": "b96a78deb6f3ad96e0a43957c723891526d72407053254fb45db04c3ff5dbf50"
+    },
+    {
+      "bytes": 96637,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e0-guardrails\\src\\trader_domain\\risk_inputs.py",
+      "sha256": "18fef05a79c89d6336079af7cdce2fd05cb6d8e85a34fe99d990175a3fa73462"
+    },
+    {
+      "bytes": 179235,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e0-guardrails\\src\\trader_domain\\risk_evaluate.py",
+      "sha256": "4824da6faadc3beaa6b566c9a16aa9770919f262ef80c88c37fd25f2c344f55d"
+    },
+    {
+      "bytes": 124318,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e0-guardrails\\src\\trader\\admin\\ctl\\virtual_account.py",
+      "sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550"
+    },
+    {
+      "bytes": 22888,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e0-guardrails\\src\\trader\\admin\\ctl\\risk_wiring.py",
+      "sha256": "8cd551c7ea01444f8a28a413f37f68ca384dc64b56ad6cef7df06aeedcf2c80b"
+    },
+    {
+      "bytes": 14873,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e0-guardrails\\src\\trader\\risk\\virtual_account.py",
+      "sha256": "d139c2eb6aa651e00e8994a902c23a9312e831c29f73126a640e1c29e65d2251"
+    },
+    {
+      "bytes": 5613,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e0-guardrails\\src\\trader\\admin\\vault\\console.py",
+      "sha256": "f470089b1f247a5e25aa5ec32b96d5e06797b189cb5a282daa0e0f00e450b52d"
+    },
+    {
+      "bytes": 27945,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e0-guardrails\\tests\\unit\\ctl\\risk_support.py",
+      "sha256": "a74b7b6bb04517f6c5c67bb96c02ea5bad3a5fdcbcbdcbf34ce29f804ea957f5"
+    },
+    {
+      "bytes": 8721,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\requirements.lock",
+      "sha256": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9"
+    },
+    {
+      "bytes": 13986,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\requirements-dev.lock",
+      "sha256": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+    },
+    {
+      "bytes": 87574,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\r12-diagnostic-proposal\\v5\\candidate-test_risk_command.py",
+      "sha256": "dfb5993ad8b62d59b79cdb3d4f7865c02303a55f9b840600cfb17171fc7fa4f5"
+    }
+  ],
+  "status": "STATIC_DIAGNOSTIC_DELTA_VERIFIED",
+  "tests": 0,
+  "two_context_args": "Only add existing wiring.results reference; no new wiring calls."
+}

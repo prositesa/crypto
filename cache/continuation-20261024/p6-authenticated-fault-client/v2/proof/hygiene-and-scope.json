@@ -1,0 +1,31 @@
+{
+  "hygiene_rule_sha256": "9076bebae76b39916294ae4e817b99cfd6893d8841c45d6b56b1348bd2250faa",
+  "hygiene_rule_source_unchanged": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt\\tests\\architecture\\rules\\hygiene.py",
+  "no_new_grants_or_suppressions": true,
+  "old_b96_hygiene": [],
+  "source_hygiene_zero_findings": true,
+  "static_raw_logs": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-authenticated-fault-client\\v2\\static-final\\result.json",
+  "v2_hygiene": {
+    "src/trader_domain/brain_cli.py": [],
+    "src/trader_harness/supervisor/attest_client.py": [],
+    "src/trader_harness/supervisor/runner.py": []
+  },
+  "v2_raw_scope": {
+    "src/trader_domain/brain_cli.py": [],
+    "src/trader_harness/supervisor/attest_client.py": [
+      {
+        "detail": "imports socket",
+        "line": 17,
+        "path": "src/trader_harness/supervisor/attest_client.py",
+        "rule": "SCOPE-NET"
+      },
+      {
+        "detail": "calls open_unix_connection",
+        "line": 431,
+        "path": "src/trader_harness/supervisor/attest_client.py",
+        "rule": "SCOPE-NET"
+      }
+    ],
+    "src/trader_harness/supervisor/runner.py": []
+  }
+}

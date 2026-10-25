@@ -1,6 +1,6 @@
 ---
 
-## Current20261025: E1actual59+reviewclosed/fullgate80149; P6actual73+alpha-onlyidentityrepair99c3df8b
+## Current20261025: E1fullgate80149; P6identity121+qualified73; E2normal-stateindependentclaim
 
 ## Now (single current state; 2026-10-25; owners remain on the work board)
 
@@ -180,15 +180,22 @@
   byteexact1f655 receivedwithreadme/rules. ROOTfreezesonecoherentcommittedbatchthenfirstNEW
   fault+identity/affectedboundary/scope checks; no old88/65orwholeknownREDS09replay. Fullsource
   acceptance/authenticatedclient/normalizer/S09/corpus111/realfactory/portalstillOPEN.
-- **P6 actual73PASS + identitycollectionRED / test-onlyrepairADOPTED:** be3b/all1402/
-  ZIP6cbddb02/rawcb3d6c99/session35355CONSUMED actual73PASS0skip +1collectionERROR,
-  no productassertionfails; identity0casesran. Passedfault+boundary/scopeproofs retained.
-  NEWidentitytest paramrequest wasreservedpytestfixture; ROOTadoptsauthoralpha-only
-  caller_request_id rename39f06232/receipt8bc0117c,35defs132asserts/4casevalues exact,
-  production8a019+allother73dependencies/manifesta694/scopef17 exact. No droppedtests,
-  profile/oraclechange. FIRSTidentity-onlynativepending; doNOTreplay73/old88/65.
-  Sourcee2b89+metadatafaee37c4 closed0; alpha-bindingadditive/finalidentityresult needed.
-  Faultfactory/UID1120client/S09/B6/B7/B11actualportal/fullP6 remainOPEN.
+- **P6 identity actual121GREEN + qualified73 / boundedNEW6 tested:** source99c3/all1402/
+  ZIP71f885fa, identityFIRST121PASS0failerrorSkip/deselected0/rawe7cfc8d9/98427CONSUMED,
+  actualWTstart/sourcebyteexact. Oldbe3b73PASS rawcb3d retained+qualified(allproducer/other
+  test/metadata bytes exact); originalidentitycollectionREDpreserved, alpha39f/8bc madeonly
+  validpytestparametername,35defs132asserts/4casevalues exact. Combinedqualified194, NOTone
+  fresh194execution; no73/88/65replay. Sourcee2b89+metadatafaeeCLOSED0 reusedwithexplicit
+  alphaqualification. ThisisDATA/negativefaultcomponentonly, notactualportal/UID1120client/
+  productionfactory/S09/fullP6. Newclientcacheproposalb96needsinstance-ownedreceiptregistry
+  hygienefix beforeclaim/apply; no mutableglobal exception orauthoritybit.
+- **E2 next coding CLAIMED on independentbranch:** provider_final_review ownsNEWexec_machine.py,
+  NEWtest_order_table.py, APPENDONLYtest_oms_properties.py(OP1) oncodex/p5-e2-order-state,
+  base49f(E1fullgate80149stillrunning). Primaryproposalb239/tableO1-O19+ASYNC_ACCEPT, noI/O/
+  algo/intent/trade/plan/journalstubs, structuredabsenceandnativefamily/no guessing. OldOP4/
+  crossbook prefix1d211602/IDs/UserEvent preserved; no oldcohort replay. Canonicaloriginal
+  ownsallcache/memory/coordination; rootcreatesreviewtreeonlyafterthisclaimcommit, worker
+  startsAFTERverifiedsync-staterelease. RequiredfullE2/Phase5acceptance remainsOPEN.
 - **Workflow / NEXT:** userdirectscontinuethroughallremainingstages, documentingeachmeaningful
   result inthisoneHANDOFF/currentrow/sharedmemory. Routineclaimedfixesadvancewithoutmicroreview;
   oneintegratedbatch+requiredauthoritativegates beforeeachverifiedmerge. PR14actuallyMERGED32df6; continue

@@ -1,0 +1,15 @@
+{
+  "HYG_rule_Final_allowlist_ignore_changes": false,
+  "all_other_codec_context_peer_timeout_cleanup_defs_exact": true,
+  "constructor_whole_AST_inverse_exact_after_only_instance_registry_addition": true,
+  "execute_whole_AST_inverse_exact_after_only_inline_mint_change": true,
+  "global_mint_function_removed": true,
+  "new_global_mutable_state": false,
+  "new_registry": "one WeakSet per AttestFaultClient instance; at most one execute/minted receipt",
+  "no_public_accept_boolean": true,
+  "old_global_registry_removed": true,
+  "only_authenticated_allocation_location": "inline execute after unchanged actual pre/post SO_PEERCRED/context/EOF checks",
+  "receipt_private_issuer": "exact native client identity; consume requires membership in THAT instance registry plus same context/native fields; uninitialized paths use data-free getattr guards",
+  "runner_and_brain_cli_proposals_byte_exact_b96": true,
+  "status": "SOURCE_INVERSE_PASS"
+}

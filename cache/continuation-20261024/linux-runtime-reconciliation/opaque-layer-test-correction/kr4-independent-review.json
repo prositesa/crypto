@@ -1,0 +1,22 @@
+{
+  "status": "INDEPENDENT_OPAQUE_LAYER_TEST_DELTA_CHANGES_REQUESTED",
+  "issues": [
+    {
+      "id": "OPAQUE-01",
+      "target": "tests/unit/vault/test_authenticated_payload.py",
+      "cause": "The new poison loop names open_entry, but consolidated fileformat declares only open_entry_record. monkeypatch.setattr defaults to raising=True and would fail before roundtrip.",
+      "repair": "Change only the literal poison target to open_entry_record. Keep all assertions and defaults."
+    }
+  ],
+  "source_ready_sha256": "64bd89b7ca2ed9f64f430c61b47f2cc41bf666aa4b0bdebe7588311b2d759138",
+  "before_sha256": "02b23198c9bc6e02459d7ab62f4d0c3043d26bd96bf0075e7e6ac943a3a956e7",
+  "after_sha256": "29dee3ca4478575bcc328f1dd25a1034ea31eadeec851aadd857482d540ff4f0",
+  "producer_sha256": "48eda4f4afbaaaaf020c23d116e4dfc1d52984cbdcf2196dabaca0a001487da7",
+  "review": "Exactly one test changes. Four original literal payload cases/decorators, opaque roundtrip, exact envelope length, and both forbidden short aliases are preserved. Only obsolete VaultIndex/EntryRecord module-placement assertions are replaced by poisoning three actual higher-layer functions before seal/open, immediate failure on invocation, and explicit zero-call observation. Every other module AST node is exact. No producer or product rule change.",
+  "actions": {
+    "product_imports": 0,
+    "tests_native_mypy": 0,
+    "tracked_edits_Git_docs": 0
+  },
+  "limit": "Source-only peer review; actual failed four native cases remain ROOT-owned and pending."
+}

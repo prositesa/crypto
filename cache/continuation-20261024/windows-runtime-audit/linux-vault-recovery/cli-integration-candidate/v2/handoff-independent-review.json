@@ -1,0 +1,42 @@
+{
+  "status": "CLOSED_SOURCE_ONLY_ISSUES_EMPTY_NATIVE_PENDING",
+  "reviewer": "/root/handoff_audit",
+  "source_ready_sha256": "68cc836b78fe7debda5b0692208d48d6fd61e6236893c27cb374019af9e79af1",
+  "closed_finding": "CLI15-MASTER-CAPTURE",
+  "issues": [],
+  "delta": "Capture current/next before registration and derivation, wipe exact original native refs in finally, delete them before return/error. No role substitution reads after callback. Two new native synthetic controls actually derive then clear/replace fields, with success/refusal branches and independent original/replacement wipe+sameMasker assertions. Source-only, not executed.",
+  "verified_pins": [
+    {
+      "logical_path": "src/trader/admin/vault/production.py",
+      "v1": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\v2\\originals\\src\\trader\\admin\\vault\\production.py",
+        "sha256": "c3538850ecdfe122aebd5fe5c4a046748039b9536c50f37c12fdf760b763d8c1",
+        "bytes": 5205
+      },
+      "candidate": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\v2\\source\\src\\trader\\admin\\vault\\production.py",
+        "sha256": "ac283366f6c002396249a2f0eabfe7cf4b2fe274d98985cf856461e0edec036c",
+        "bytes": 5480
+      }
+    },
+    {
+      "logical_path": "tests/unit/vault/test_linux_cli.py",
+      "v1": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\v2\\originals\\tests\\unit\\vault\\test_linux_cli.py",
+        "sha256": "03629ab639747728504085b01de9b249faf4022c94b4271e2271ab236ae5f426",
+        "bytes": 11943
+      },
+      "candidate": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\v2\\source\\tests\\unit\\vault\\test_linux_cli.py",
+        "sha256": "a4624e8a5ecd3d4959b250f410a526fca903b207cc7de263715e1f337f0dc08b",
+        "bytes": 14004
+      }
+    }
+  ],
+  "whole_production_module_AST_except_one_function_exact": true,
+  "all_original_test_body_AST_exact_ordered_prefix": true,
+  "v1_review_sha256": "8538837861842cc39e698980f77c562302684a9dbfe79f6dd419e7e209bb951f",
+  "remaining13_files": "Frozen v1 unchanged; previous independent review reused, no duplicate review or tests",
+  "imports_tests_native_mypy_Git": 0,
+  "acceptance": "ROOT coherent actual WT/static/native pending; no fullL6/ARM/CLI-runtime acceptance"
+}

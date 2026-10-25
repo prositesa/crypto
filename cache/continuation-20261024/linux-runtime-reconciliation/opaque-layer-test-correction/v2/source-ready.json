@@ -1,0 +1,25 @@
+{
+  "status": "CACHE_ONE_TEST_SOURCE_CORRECTION_NATIVE_PENDING",
+  "cache_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\opaque-layer-test-correction\\v2\\source",
+  "files": {
+    "tests/unit/vault/test_authenticated_payload.py": "70950589927999fcc1725db55b2890fa5d4a43272999a6149956ab8e99993925"
+  },
+  "preimages": {
+    "tests/unit/vault/test_authenticated_payload.py": "02b23198c9bc6e02459d7ab62f4d0c3043d26bd96bf0075e7e6ac943a3a956e7"
+  },
+  "checks": {
+    "Ruff": 0,
+    "format": 0
+  },
+  "initial_static": "Original Windows text-mode stdin format check nonzero retained; exact binary LF input final bothchecks0. No sourcechange afterinitialformatting.",
+  "AST_delta": "Exactlyone testfunction; same4 payloads, roundtrip/length/no-short-alias assertions preserved; two obsolete split-module placement assertions replaced by higher-layer call refusal plus explicit zero observation. Every other top-level AST exact.",
+  "native_RED": {
+    "source": "2e89d0413f23af83ebfc8b78ce820a10175ac39f",
+    "passed": 1190,
+    "failed": 4,
+    "raw_sha256": "5915880419b363947f216557562e3c0db8d3bc89e88f50fd6054bf593c23d6b7"
+  },
+  "native_next": "Only repaired parametrized4, retain1190unaltered passes. No productionchange or nativepass claim.",
+  "v1_source_ready_sha256": "64bd89b7ca2ed9f64f430c61b47f2cc41bf666aa4b0bdebe7588311b2d759138",
+  "peer_v1_finding": "Poison target must use actual consolidated native symbol open_entry_record; v1 open_entry did not exist. Fixed exactly one literal before native; v1 retained."
+}

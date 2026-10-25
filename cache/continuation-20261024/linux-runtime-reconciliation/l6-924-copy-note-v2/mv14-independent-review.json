@@ -1,0 +1,50 @@
+{
+  "status": "CLOSED_NOTE_LITERAL_ONLY_INDEPENDENT_PEER_NATIVE_FAILED_ONE_PENDING",
+  "reviewer": "Codex /root/mv14c_review",
+  "author_receipt": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l6-924-copy-note-v2\\source-ready.json",
+    "sha256": "4c5063a8f17a40aecf2364a333ec30c20bb0dfca3b90f34121b4cdc1d651f4b7",
+    "bytes": 1370
+  },
+  "before": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l6-924-copy-note-v2\\before.py",
+    "sha256": "5b54966d3cfe3a5961424e9d9b23fd0f232c8061e140d19b99d617da6afe5eb4",
+    "bytes": 21379
+  },
+  "candidate": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l6-924-copy-note-v2\\commands.py",
+    "sha256": "5009a9e714732b23a18d1d696feb62b45e8fc31328818b580b65b89a7c17b778",
+    "bytes": 21389
+  },
+  "previous_ROOT5_peer": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l6-924-static-candidate\\mv14-independent-review.json",
+    "sha256": "83a8a92eff53a88b64cff4484307ee7387fc749dddb6645ae6c3df24d5aa4f6c",
+    "bytes": 8932
+  },
+  "findings": [],
+  "proof": {
+    "whole_module_AST_exact_except_CLIPBOARD_NOTE_value": true,
+    "all_handler_ABI_control_flow_output_channels_and_other_constants_exact": true,
+    "joined_note_text_only_change": "including BEGIN and END. -> including -----BEGIN and -----END.",
+    "line_wrap": "Same joined paragraph; no additional data/source or runtime behavior",
+    "no_full_public_or_private_PEM_header_in_note": true,
+    "Linux_container_runtime_and_optional_Windows_CLIENT_BOM_UTF16_guidance_preserved": true,
+    "all_original_tests_unchanged": true
+  },
+  "qualification": {
+    "original_actual": "ROOT reports STATIC8 on59e:7PASS/1FAIL, raw39ee9698; exact missing -----BEGIN public-note expectation. Original raw remains unchanged.",
+    "native_next": "ROOT applies/checkpoints this literal only and reruns only test_public_says_on_stderr_how_to_copy_the_key_and_not_to_save_it_with_a_redirect. Retain original7, type51 and ARM1321 with exact note-only delta qualification; no extra proof credit.",
+    "paper": "A1PASS178825fc remains nonreproduction, not a causal product fix.",
+    "full_gate": "f713 source14717 untouched; this source peer is not whole L6 acceptance."
+  },
+  "actions": {
+    "source_edits": 0,
+    "docs_edits": 0,
+    "Git": 0,
+    "product_imports": 0,
+    "native": 0,
+    "tests": 0,
+    "mypy_or_statics_replayed": 0,
+    "proof_write_only": true
+  }
+}

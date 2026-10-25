@@ -1,0 +1,22 @@
+line-too-long: Line too long (106 > 100)
+  --> src\trader\admin\vault\console.py:52:101
+   |
+50 |     """True only for an open stream that is a console. Fail closed on anything else.
+51 |
+52 |     A stream that is closed, has no file descriptor (a Python wrapper) or is the native null device is not
+   |                                                                                                     ^^^^^^
+53 |     a terminal here, whatever its ``isatty`` says.
+54 |     """
+   |
+
+line-too-long: Line too long (103 > 100)
+  --> src\trader\admin\vault\console.py:72:101
+   |
+70 |                 f"{action}, so it runs only at an interactive console with a person typing "
+71 |                 "(standard input and output both a terminal): not from a pipe, a script or a "
+72 |                 "redirected output. run it yourself in a terminal: RouterOS /container/shell or ssh -t"
+   |                                                                                                     ^^^
+73 |             )
+   |
+
+Found 2 errors.

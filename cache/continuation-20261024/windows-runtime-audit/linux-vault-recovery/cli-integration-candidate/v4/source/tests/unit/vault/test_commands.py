@@ -891,7 +891,13 @@ def test_main_runs_a_command_with_the_pieces_it_composes(
         entry,
         "production_vault",
         lambda clock, **_kwargs: ProductionVault(
-            vault, Masker(), FileKeys(None, None, (IntakeProblem.KEY_MISSING,)), "/data/vault", 0, "trader", clock
+            vault,
+            Masker(),
+            FileKeys(None, None, (IntakeProblem.KEY_MISSING,)),
+            "/data/vault",
+            0,
+            "trader",
+            clock,
         ),
     )
     monkeypatch.setattr(entry, "production_console", FakeConsole)
@@ -913,7 +919,13 @@ def test_main_without_a_terminal_stores_nothing(
         entry,
         "production_vault",
         lambda clock, **_kwargs: ProductionVault(
-            vault, Masker(), FileKeys(None, None, (IntakeProblem.KEY_MISSING,)), "/data/vault", 0, "trader", clock
+            vault,
+            Masker(),
+            FileKeys(None, None, (IntakeProblem.KEY_MISSING,)),
+            "/data/vault",
+            0,
+            "trader",
+            clock,
         ),
     )
     monkeypatch.setattr(sys, "stdin", NotATerminal(f"{canary()}\n"))

@@ -25,8 +25,8 @@ from trader.admin.vault.keypairs import KeyManager, VaultSigner
 from trader.admin.vault.memory import InMemoryVault
 from trader.admin.vault.production import ProductionVault
 from trader.admin.vault.scrub import Masker
-from trader.admin.vault.vaultkey import IntakeProblem
 from trader.admin.vault.secret import Secret
+from trader.admin.vault.vaultkey import IntakeProblem
 from trader_domain.clock import SystemClock
 
 SUBPROCESS_TIMEOUT_S = 120
@@ -45,7 +45,13 @@ def in_memory_vault_and_no_network(monkeypatch: pytest.MonkeyPatch) -> InMemoryV
     def composed(clock: SystemClock, *, key_fd: int | None = None) -> ProductionVault:
         assert key_fd is None
         return ProductionVault(
-            vault, Masker(), FileKeys(None, None, (IntakeProblem.KEY_MISSING,)), "/data/vault", 0, "trader", clock
+            vault,
+            Masker(),
+            FileKeys(None, None, (IntakeProblem.KEY_MISSING,)),
+            "/data/vault",
+            0,
+            "trader",
+            clock,
         )
 
     monkeypatch.setattr(entry, "production_vault", composed)

@@ -1,0 +1,8 @@
+{
+  "path": "tests/architecture/test_tripwires.py",
+  "sha256": "184520a720d8206a5974c3ea00aece6afda007b7e91ff235f71fa2321ede2e44",
+  "format_exit": 0,
+  "ruff_exit": 1,
+  "log": "extraneous-parentheses: [*] Avoid extraneous parentheses\n   --> tests\\architecture\\test_tripwires.py:988:16\n    |\n986 |     values = exports[0].value\n987 |     assert isinstance(values, ast.Tuple)\n988 |     assert all((isinstance(n, ast.Constant) and isinstance(n.value, str) for n in values.elts))\n    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n989 |     exported = [\n990 |         n for n in values.elts if isinstance(n, ast.Constant) and n.value == \"ListenKeyExpired\"\n    |\nhelp: Remove extraneous parentheses\n    |\n987 |     assert isinstance(values, ast.Tuple)\n    -     assert all((isinstance(n, ast.Constant) and isinstance(n.value, str) for n in values.elts))\n988 +     assert all(isinstance(n, ast.Constant) and isinstance(n.value, str) for n in values.elts)\n989 |     exported = [\n    |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n",
+  "scope_source_unchanged_green_reused": true
+}

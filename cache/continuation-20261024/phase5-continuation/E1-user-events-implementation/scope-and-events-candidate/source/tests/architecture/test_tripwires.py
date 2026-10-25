@@ -823,13 +823,55 @@ class ListenKeyExpired(_EventRecord):
         matches = [
             n for n in ast.walk(module) if isinstance(n, ast.ClassDef) and n.name == shape.name
         ]
-        assert len(matches) == 1 and matches[0] in module.body, "one top-level expiry type"
+        assert len(matches) == 1, "one top-level expiry type"
+        assert matches[0] in module.body, "one top-level expiry type"
         actual = deepcopy(matches[0])
         if ast.get_docstring(actual) is not None:
             actual.body = actual.body[1:]
         assert ast.dump(actual) == ast.dump(shape), "exact frozen expiry class/base/stamp"
         classes[shape.name] = matches[0]
     return classes
+
+
+def _assert_e1_expiry_binding_surface(module: ast.Module, protected: set[str]) -> None:
+    """Reject non-Name binders and executable module mutations as well as normal stores."""
+    for node in ast.walk(module):
+        if isinstance(node, (ast.Global, ast.Nonlocal)):
+            assert not protected.intersection(node.names), "no declared type rebinding"
+        if isinstance(
+            node,
+            (
+                ast.ExceptHandler,
+                ast.MatchAs,
+                ast.MatchStar,
+                ast.MatchMapping,
+                ast.TypeVar,
+                ast.ParamSpec,
+                ast.TypeVarTuple,
+            ),
+        ):
+            names = {
+                v
+                for key, v in ast.iter_fields(node)
+                if key in {"name", "rest"} and isinstance(v, str)
+            }
+            assert not protected.intersection(names), "no indirect type binding"
+    for statement in module.body:
+        declarative = isinstance(
+            statement, (ast.Import, ast.ImportFrom, ast.ClassDef, ast.TypeAlias)
+        )
+        export = (
+            isinstance(statement, ast.Assign)
+            and len(statement.targets) == 1
+            and isinstance(statement.targets[0], ast.Name)
+            and statement.targets[0].id == "__all__"
+        )
+        docstring = (
+            isinstance(statement, ast.Expr)
+            and isinstance(statement.value, ast.Constant)
+            and isinstance(statement.value.value, str)
+        )
+        assert declarative or export or docstring, "no executable module binding surface"
 
 
 def _assert_e1_expiry_type_bindings(module: ast.Module) -> None:
@@ -853,8 +895,11 @@ def _assert_e1_expiry_type_bindings(module: ast.Module) -> None:
         ]
         assert len(matches) == 1, "one canonical expiry type import"
         node, alias = matches[0]
-        assert isinstance(node, ast.ImportFrom) and node in module.body
-        assert node.level == 0 and node.module == owner and alias.name == name
+        assert isinstance(node, ast.ImportFrom)
+        assert node in module.body
+        assert node.level == 0
+        assert node.module == owner
+        assert alias.name == name
         assert alias.asname is None, "canonical expiry type binding"
     own = {
         "_EventRecord",
@@ -869,6 +914,7 @@ def _assert_e1_expiry_type_bindings(module: ast.Module) -> None:
         "StreamState",
     }
     protected = set(owners) | own | {"UserEvent", "__all__"}
+    _assert_e1_expiry_binding_surface(module, protected)
     assert not any(
         alias.name == "*"
         or (alias.asname or alias.name.split(".", 1)[0]) in own | {"UserEvent", "__all__"}
@@ -935,11 +981,11 @@ def _assert_e1_expiry_notification_context(source: str) -> None:
         if isinstance(n, ast.Assign)
         and any(isinstance(t, ast.Name) and t.id == "__all__" for t in n.targets)
     ]
-    assert len(exports) == 1 and len(exports[0].targets) == 1
+    assert len(exports) == 1
+    assert len(exports[0].targets) == 1
     values = exports[0].value
-    assert isinstance(values, ast.Tuple) and all(
-        isinstance(n, ast.Constant) and isinstance(n.value, str) for n in values.elts
-    )
+    assert isinstance(values, ast.Tuple)
+    assert all(isinstance(n, ast.Constant) and isinstance(n.value, str) for n in values.elts)
     exported = [
         n for n in values.elts if isinstance(n, ast.Constant) and n.value == "ListenKeyExpired"
     ]
@@ -951,7 +997,8 @@ def _assert_e1_expiry_notification_context(source: str) -> None:
         and isinstance(n.name, ast.Name)
         and n.name.id == "UserEvent"
     ]
-    assert len(aliases) == 1 and aliases[0] in module.body
+    assert len(aliases) == 1
+    assert aliases[0] in module.body
     expected = ast.parse("""type UserEvent = Annotated[
     OrderEvent | AlgoEvent | AccountEvent | ConfigEvent | MarginCallEvent
     | TradeLiteHint | ListenKeyExpired | StreamState, Field(discriminator="kind")]
@@ -960,7 +1007,8 @@ def _assert_e1_expiry_notification_context(source: str) -> None:
     references = [
         n for n in ast.walk(aliases[0]) if isinstance(n, ast.Name) and n.id == "ListenKeyExpired"
     ]
-    assert len(references) == 1 and isinstance(references[0].ctx, ast.Load)
+    assert len(references) == 1
+    assert isinstance(references[0].ctx, ast.Load)
     notification = classes["ListenKeyExpired"]
     assert {id(n) for n in _e1_expiry_identifier_nodes(module)} == {
         id(notification),
@@ -971,9 +1019,8 @@ def _assert_e1_expiry_notification_context(source: str) -> None:
         for n in notification.body
         if isinstance(n, ast.AnnAssign) and isinstance(n.target, ast.Name) and n.target.id == "kind"
     )
-    assert isinstance(kind.annotation, ast.Subscript) and isinstance(
-        kind.annotation.slice, ast.Constant
-    )
+    assert isinstance(kind.annotation, ast.Subscript)
+    assert isinstance(kind.annotation.slice, ast.Constant)
     expected_raw = sorted(
         [
             (exported[0].lineno, "literal 'ListenKeyExpired'"),
@@ -1057,6 +1104,9 @@ def _e1_expiry_fault(source: str, fault: str) -> str:
         "base-rebind": "\nBaseModel = OtherType\n",
         "field-rebind": "\nField = OtherType\n",
         "parameter-shadow": "\ndef change(Literal): return Literal\n",
+        "except-shadow": "\ntry:\n    do_something()\nexcept Exception as Literal:\n    pass\n",
+        "match-shadow": '\nmatch value:\n    case {"Literal": Literal}: pass\n',
+        "dynamic-rebind": '\nglobals()["Literal"] = OtherType\n',
     }
     assert fault in additions
     return source + additions[fault]
@@ -1089,6 +1139,9 @@ def _e1_expiry_fault(source: str, fault: str) -> str:
         "base-rebind",
         "field-rebind",
         "parameter-shadow",
+        "except-shadow",
+        "match-shadow",
+        "dynamic-rebind",
     ],
 )
 def test_e1_expiry_name_grants_cannot_hide_payload_execution_or_type_shadowing(fault: str) -> None:

@@ -13,7 +13,6 @@ from the code under test.
 
 import base64
 import hashlib
-import os
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 from urllib.parse import unquote
@@ -32,14 +31,13 @@ from cryptography.hazmat.primitives.serialization import (
     load_pem_public_key,
 )
 
-from tests.unit.vault.support import FakeCredentialBackend
+from tests.unit.vault.test_vault_contract import linux_case
 from trader.adapters.base.transport import Base64SigningKey, HttpRequest, RequestSigner
 from trader.adapters.base.transport import Secret as TransportSecret
 from trader.adapters.base.transport.signing import RsaSigningKey
 from trader.admin.vault.errors import (
     KeyMismatchError,
     KeyRecordCorruptError,
-    SecretTooLargeError,
 )
 from trader.admin.vault.keypairs import (
     KeyAlgorithm,
@@ -410,41 +408,24 @@ def test_the_public_key_function_checks_the_algorithm_it_is_given(
         public_key_pem(b"junk", KeyAlgorithm.RSA_2048)
 
 
-# -- the real Windows vault: the blob limit and the DPAPI overflow ----------------------------
-
-windows_only = pytest.mark.skipif(os.name != "nt", reason="needs the Windows APIs")
+# -- native storage keeps the original RSA key/sign/delete law -------------------------------
 
 
-@windows_only
-def test_a_vault_without_an_overflow_directory_refuses_the_rsa_key_and_keeps_nothing(
-    test_namespace: str, clock: ManualClock, rsa_key: RSAPrivateKey
+def test_rsa_pair_uses_native_encrypted_file_storage_without_the_windows_overflow(
+    tmp_path: Path, rsa_key: RSAPrivateKey
 ) -> None:
-    from trader.admin.vault.windows import WindowsVault  # noqa: PLC0415
-
-    backend = FakeCredentialBackend()
-    vault = WindowsVault(test_namespace, backend=backend, overflow_dir=None)
-    manager = KeyManager(vault, clock, rsa_key_source=lambda: rsa_key)
-    with pytest.raises(SecretTooLargeError):
-        manager.generate(LABEL, KeyAlgorithm.RSA_2048)
-    assert backend.blobs == {}
-    assert vault.names() == ()
-
-
-@windows_only
-def test_with_an_overflow_directory_the_rsa_pair_is_stored_and_signs(
-    test_namespace: str, clock: ManualClock, rsa_key: RSAPrivateKey, tmp_path: Path
-) -> None:
-    from trader.admin.vault.windows import WindowsVault  # noqa: PLC0415
-
-    backend = FakeCredentialBackend()
-    vault = WindowsVault(test_namespace, backend=backend, overflow_dir=tmp_path / "overflow")
-    manager = KeyManager(vault, clock, rsa_key_source=lambda: rsa_key)
-    manager.generate(LABEL, KeyAlgorithm.RSA_2048)
-    # The small public record is a credential; the large private key is a DPAPI file.
-    assert list(backend.blobs) == [f"{test_namespace}/{record_entry(LABEL)}"]
-    assert vault.exists(private_entry(LABEL))
-    manager.verify(LABEL)
-    signature = manager.signer(LABEL).sign(PAYLOAD)
+    case = linux_case(tmp_path)
+    keys = KeyManager(case.vault, case.clock, rsa_key_source=lambda: rsa_key)
+    generated = keys.generate(LABEL, KeyAlgorithm.RSA_2048)
+    assert generated.record.algorithm is KeyAlgorithm.RSA_2048
+    with case.vault.fetch(private_entry(LABEL)) as stored:
+        private = stored.reveal()
+    assert private == der_of(rsa_key)
+    assert len(private) > LARGEST_VALUE_IN_A_BLOB
+    assert private not in (case.directory / "vault.tv1").read_bytes()
+    keys.verify(LABEL)
+    signature = keys.signer(LABEL).sign(PAYLOAD)
     rsa_key.public_key().verify(signature, PAYLOAD, padding.PKCS1v15(), hashes.SHA256())
-    assert manager.delete(LABEL) is True
-    assert vault.names() == ()
+    assert {record_entry(LABEL), private_entry(LABEL)} == set(case.vault.names())
+    assert keys.delete(LABEL)
+    assert case.vault.names() == ()

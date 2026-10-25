@@ -3,10 +3,10 @@
 Owner document: SECURITY.md section 4 (the Vault interface), GLOSSARY.md 2.2.
 Filled in: Phase 2 (AR-P-02, Vault).
 
-It applies the same name and namespace rules and raises the same refusals as ``WindowsVault``, so a
+It applies the same name and namespace rules and raises the same refusals as ``FileVault``, so a
 test that passes against this fake exercises the same contract. It is for tests and for dry runs;
 it loses everything when the process ends, so no production composition may select it (the
-Windows vault is chosen by the composition root of ``core``).
+Linux encrypted FileVault is chosen by the composition root of ``core``).
 """
 
 from threading import Lock

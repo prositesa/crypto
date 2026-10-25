@@ -1,6 +1,6 @@
 ---
 
-## Current20261025: E0MERGED/E1actual8candidates; fiveauthconfirmed/Grokheld; next2sourceclaims
+## Current20261025: E0MERGED; E1eightcausalaccepted/sourcefamilyfix; next2sourceworkersreleased;5auth/allprobesclosed
 
 ## Now (single current state; 2026-10-25; owners remain on the work board)
 
@@ -59,7 +59,7 @@
   strictDecimal/untrustedSnapshot faults, minimum8. M5-14/15/21/87 still UNRECOVERED/UNKNOWN;
   recovery b3ba/75efd810 stays, no aliases/equivalence/recovered meanings/kills invented.
   Product laws/gates unchanged; call AssertionError or exact pytest.fail.Exception only;
-  import/collection/setup/type/timeout/unexpectedruntime/INFRA zero credit. Campaignfirst8terminalcandidatesbelow; initialpreparationnative0historical.
+  import/collection/setup/type/timeout/unexpectedruntime/INFRA zero credit. Campaignfirst8causalacceptedon4d91below; initialpreparationnative0historical.
   handoff_audit completedcache-only immutable builder/preparation, strict existing scratch
   driver unchanged. ROOT releases only after accepted E0 and exact committed archive pins.
 - **P6 retained components:** server65/7d379cc0/all1360 +prior149/8/70/145/97/2327 retained.
@@ -89,12 +89,17 @@
   replay/fresh109/fullgateclaim. Read/Writemechanics usable; orphanmaintenance/consumeruidgid/
   actualtrust/signatureloader/approval/seq/authority andfullP6 remainOPEN. PRbranchsource is
   preserved; requiredwholegate waitscoherentacceptedE0+realS09dependency, no knownREDreplay.
-- **E1 firstcausal8 TERMINAL candidates, primaryauditpending:** source4d91c8c9/all1324/
-  ZIPd06eb6da includesacceptedE0actual32df6+PR10a63. Existingbuilder598850/auditor4dca reused;
-  ROOTpreparerelease04bc andnative301360 bindbundle1563/imageb04/profile500/locks/adoption.
-  Firstnative22462CONSUMED exit0/8KILLED_CANDIDATE/allrestorevalid, no repeatedtrial. Original
-  missing4IDsUNKNOWN/known4+NEW4noaliases. KR4auditsactualCALLcauses/rawproofs; ROOTacceptance,
-  onefinalsourcebatchlinux_final_review andofficialfinalwholegate remainOPEN. No E1completionyet.
+- **E1 actual8causalobligations ACCEPTED on4d91, sourceHOLDfixCLAIMED:** all1324/ZIPd06e,
+  firstnative22462CONSUMED/8causal faults/30baselinePASS+30restoredPASS/17intendedCALLfails+
+  13mutantcontrolsPASS/24freshPIDs/0importsetupcollectionerrorSkip; independent184cb2ba/
+  strictauditorbb9dffec closed0, ROOTreceipt e1-family-source-finding/ROOT-causal-eight-acceptance.
+  Originalmissing4historicalIDsUNKNOWN/noaliases. Finalbatchc4188caa foundONEP2: mandatory
+  ContractFamilyabsentonVenueOrder/Position(P5FV2319/FV1294). ROOTCLAIMEDKR4onlyvenue_models.py
+  +test_venue_models.py, primaryexistingContractFamily/futuresonly; no default/symbolguess.
+  Firstfullgate83902 onOLD4d91 savedthenown2containersstopped afterfinding/a70b014d;
+  terminalexit3INFRA/143each/raw542003a9 isINTENTIONALLYABORTED, notproducttestfailure orGREEN.
+  No olduser-let-finishjobs touched. Correctedsourceaffectedchecks/proofqualification/SAMEbatch
+  resolution andONErequiredcorrectedfinalwholegate remain; no formalE1/P5acceptance yet.
 - **PR10 CLOSED/MERGED actualGitHub2026-10-25 14:35:58UTC:** expected09f64e9f ordinary
   mergeda63bcc48cbc3d7108b2dd7af389e4b56eeb4fcfa; GitHubmerged=true/stateclosed/headexact,
   readback pr10-final-acceptance-and-merge/GitHub-merged-readback.json. Accepted sourced513/
@@ -129,8 +134,8 @@
   claude.ai/max/emailpresent; CodexChatGPTloginstatus; KimiManagedlogin. AGYofficialUIemail+
   GoogleAIPlus/session51547closedexit0; Copilot/user show activeGitHubprositesa/99196closed0,
   session-onlyfoldertrustexplicituserapproved. No realemailsinrepo/evidence ormodelcalls.
-  GrokcurrentUNKNOWN/banneraloneinsufficient; own41634openNO prompt becauseautoreviewrejected
-  unverifiedslashmenuandCtrlQclose; closeapprovalpending, no bypass. Auth/UIisnotfreshpaid
+  GrokcurrentUNKNOWN/banneraloneinsufficient; own41634nowCLOSEDexit0 afterexplicituserapproval/CtrlQtwice, no prompt. Earlier
+  autoreviewrejections preserved; no bypass orpendingapproval. Auth/UIisnotfreshpaid
   canary/entitlement orplannedproductionai-*contextacceptance. Evidencecurrent-five-provider-
   auth-and-next-claims/. PriorClaudefalse/otherUNKNOWN receipts historicalsuperseded.
 - **E1 acceptedE0dependency SOURCE integrated:** ordinarymerge acceptedmain18179/E0actual32df6

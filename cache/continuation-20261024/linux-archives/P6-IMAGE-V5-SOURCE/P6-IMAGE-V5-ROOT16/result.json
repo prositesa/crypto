@@ -1,0 +1,57 @@
+{
+  "all_manifest_files_verified_before_after": true,
+  "archive_sha256": "655fe0b594352e0902571a057ccbfb029c446e3abf08f2146587fbde43250122",
+  "autoretry": false,
+  "container_exit": 1,
+  "container_name": "trader-linux-slot-0",
+  "exit": 3,
+  "full_IMAGE_or_SF1_or_Phase6_accepted": false,
+  "harness_sha256": "dc4d5a6c1ab1c82ce2b406f13b031e2f14c8494cb97112133e05536137eea9ec",
+  "head": "f35ea2669935e2b1217565b5255b2d0fe9ab7050",
+  "image_key": "c4c2f8cdce5c",
+  "image_tag": "trader-linux-test:c4c2f8cdce5c",
+  "immutable_image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "infra_findings": [
+    "native root fixture prerequisite unavailable"
+  ],
+  "inner_result": {
+    "machine": "x86_64",
+    "max_rss_kib": 1585600,
+    "python": "3.14.8",
+    "started_utc": "2026-10-25T12:10:24.076119+00:00",
+    "steps": {
+      "install": {
+        "exit": 0,
+        "seconds": 1.3,
+        "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."
+      },
+      "run": {
+        "exit": 1,
+        "seconds": 50.4,
+        "tail": ""
+      },
+      "snapshot": {
+        "directories": 142,
+        "exit": 0,
+        "files": 1362,
+        "seconds": 14.5,
+        "skipped": 0,
+        "tail": "{\"files\": 1362, \"directories\": 142, \"skipped\": 0}"
+      }
+    }
+  },
+  "kind": "SUPPLEMENTAL_IMAGE_ROOT_NATIVE_COMPONENT_PROOF",
+  "label": "P6-IMAGE-V5-ROOT16",
+  "log_sha256": "97c0d72d4d6886aa226a7ebd6231bdec55d4e03cb249bdb4f2c732e7db9e0e3f",
+  "manifest_sha256": "868421a68b180ace383174a01d8db12e842ba2bb067ca5573e2410f8500052ad",
+  "official_gate": false,
+  "pins": 1362,
+  "plan_sha256": "d82600a4dd361bd0aa810e149647125362851100d9358aaa28add429cdae585f",
+  "plan_unchanged": true,
+  "reported_control_count": 0,
+  "source_after_sha256": "d19c27db36873464688c096502de5440cd9aee642c83bc564178d46c18fe5129",
+  "source_before_sha256": "d19c27db36873464688c096502de5440cd9aee642c83bc564178d46c18fe5129",
+  "source_unchanged": true,
+  "status": "INFRA",
+  "timed_out": false
+}

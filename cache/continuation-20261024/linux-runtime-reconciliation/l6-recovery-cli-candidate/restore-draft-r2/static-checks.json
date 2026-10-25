@@ -1,0 +1,63 @@
+{
+  "binary_sha256": "7663ebf1a11dfdad737f95a0952d9e893eb88bf0ab6a24e3c4e48d4c8b8156eb",
+  "runs": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "src/trader/admin/vault/vault_commands.py",
+        "-"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO",
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--stdin-filename",
+        "src/trader/admin/vault/vault_commands.py",
+        "-"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/unit/vault/test_vault_commands.py",
+        "-"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO",
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--stdin-filename",
+        "tests/unit/vault/test_vault_commands.py",
+        "-"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "tests_native_imports_mypy": 0,
+  "prior_static_RED": "restore-draft spy unused self/selector; retained bytes. PowerShell stdin format exit1 was replaced by exact-byte stdin check here, not relabeled."
+}

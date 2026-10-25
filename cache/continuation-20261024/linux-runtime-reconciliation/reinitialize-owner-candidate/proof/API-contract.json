@@ -1,0 +1,26 @@
+{
+  "CLI": "require interactive exact REPLACE confirmation before call; success may say encrypted archive retained under lost/; never print delivered key",
+  "archive": "exclusive lost/reinit.<16 lowercase hex>/ containing old vault.tv1, vault.tv1.prev and backup/ names, bounded ten plus the existing eleventh interrupted-prune member",
+  "checks": "held checked parent + same 5-second flock; nofollow regular uid0600 files <=1MiB; exact managed backup naming; private uid0700 directories",
+  "failure_contract": {
+    "attempted_primary": "existing VaultCommitUncertainError; no automatic retry",
+    "before_primary": "fixed safe refusal; old members intact, optional immutable partial archive",
+    "durable_primary_then_cleanup": "existing VaultCommittedCleanupError.committed=True; archive retained"
+  },
+  "immutability": "no archive unlink/rollback/sweep, including partial/failed batches; cooperative same-UID transaction contract, not malicious-root immutability or physical-power-loss proof",
+  "normal_create": "unchanged; refuses existing state",
+  "old_authentication": "none; physically safe bounded ciphertext preservation is the documented lost-key recovery path; no old key or plaintext read",
+  "ordering": "authenticate new empty generation1 candidate; capture all old safe members; durable archive links and directory barriers; original primary publication kernel; identity-checked old history removal; new generation1 managed backup",
+  "owner_paths": [
+    "src/trader/admin/vault/filevault.py",
+    "tests/unit/vault/test_file_vault_io.py"
+  ],
+  "preimage_sha256": {
+    "src/trader/admin/vault/filevault.py": "49ceafe569b9961e6f13085cb7f9ccafbba97812241d71fbdd8045aba69a33b7",
+    "tests/unit/vault/test_file_vault_io.py": "bef5d8223c4cef600c5dfe616ddcecd4f6a7c6eac7f470704a0dbb9f36866212"
+  },
+  "required_key": "validated delivered CURRENT subkeys; next-only/missing/malformed refuses before filesystem mutation",
+  "returns": "Self only after new primary publication barriers and history cleanup; no path or secret receipt required",
+  "signature": "FileVault.reinitialize(directory: str, keys: FileKeys, *, expected_uid: int, namespace: str, clock: Clock) -> Self",
+  "status": "ROOT_APPROVED_API_FROZEN_SOURCE_IMPLEMENTATION_IN_PROGRESS"
+}

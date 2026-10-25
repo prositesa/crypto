@@ -231,5 +231,16 @@
       "facts": "auth status is the documented JSON status command. ROOT separately reports email_present=true from the actual router status; this plan stores no address. The fetched reference does not establish missing-email semantics."
     }
   ],
-  "read_only_actions": "Source and primary-plan reads, official documentation search/open; zero credential files, login/logout, model calls, router writes, source edits, Git operations or test executions."
+  "read_only_actions": "Source and primary-plan reads, official documentation search/open; zero credential files, login/logout, model calls, router writes, source edits, Git operations or test executions.",
+  "latest_ROOT_observations": {
+    "received_utc": "2026-10-25T17:54:05.710066+00:00",
+    "source": "Parent ROOT direct actual-command/UI observations, no raw output copied",
+    "claude_cli": "auth status exit0,loggedIn=true,claude.ai,max,email_present=true",
+    "codex_cli": "official login status ChatGPT=true; no email fetched",
+    "kimi_cli": "official managed:kimi-code login success",
+    "agy_cli": "Official interactive UI loaded signed-in account with email present and GoogleAIPlus; no prompt/model request, own session closed exit0",
+    "copilot_cli": "Session-only folder trust authorized by user; current account identity not yet confirmed in this message",
+    "grok_cli": "Banner has no identity; current auth remains unknown",
+    "qualification": "Four current authentication/status/UI confirmations, not paid inference/connection-canary success; no email values stored."
+  }
 }

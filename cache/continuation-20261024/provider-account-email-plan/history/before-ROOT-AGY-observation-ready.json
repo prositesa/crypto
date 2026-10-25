@@ -1,0 +1,165 @@
+{
+  "schema": "provider-account-email-minimum-contract-plan-v1",
+  "status": "READ_ONLY_PLAN_READY_FOR_ROOT_CLAIM; NO_EMAIL_DISPLAY_OR_ACCOUNT_PRODUCER_IMPLEMENTED",
+  "owner": "Codex provider_final_review, proposal only; ROOT owns claims/source/docs/Git/deploy",
+  "created_utc": "2026-10-25T17:53:05.382505+00:00",
+  "source_proof_sha256": "cc24cb75f246aac07212d8682475a45b03874ad0192cfd7c7dba290814baf866",
+  "existing": "ProviderId/AccountId, AuthStatus and ProviderStatusReport exist; none includes an email. Current Claude parser deliberately ignores identity. B11 requires only active account label; newest user asks for separate email. Main portal is a placeholder; PR13 runner is bounded fixed-scope coordination, not implemented B6/B7 account service.",
+  "contract": {
+    "schema_version": 1,
+    "reuse": [
+      "ProviderId",
+      "AccountId",
+      "AuthStatus.signed_in tri-state",
+      "ProviderStatusReport observation timestamp and typed reason vocabulary",
+      "trusted RunnerScope/provider/account binding"
+    ],
+    "new_display_projection": "ProviderAccountIdentityObservation, separate from admission status, BrainCallResult, prediction/decision schemas and brain journals",
+    "fields": {
+      "provider_id": "existing ProviderId",
+      "account_id": "existing opaque AccountId; never derived from email, file label or vendor username",
+      "binding_generation": "trusted account-book/context generation; rejects late refresh replies after account/context changes",
+      "execution_context_ref": "trusted opaque runtime binding; distinguishes the present trader probe from planned ai-* account HOME/uid; no credential path is exposed",
+      "auth_reported": "true/false/null with source and observed time; does not assert entitlement or inference success",
+      "email_state": "KNOWN | ABSENT | UNKNOWN",
+      "email": "bounded official returned string only when KNOWN; null otherwise",
+      "source_method": "closed enum: CLAUDE_AUTH_STATUS_JSON | CODEX_ACCOUNT_READ | UNSUPPORTED",
+      "observed_utc_ns": "existing UtcNs, actual observation only",
+      "refresh_state": "IDLE | RUNNING | FAILED; fixed error code, no native message"
+    },
+    "email_semantics": {
+      "KNOWN": "The approved official metadata field for this provider/version returns a nonempty bounded string. Treat it as display data, not as an account key or proof of a dedicated account.",
+      "ABSENT": "Only an explicit documented no-email value in a successful supported account response. Codex ChatGPT email:null qualifies; a missing field or unknown provider does not.",
+      "UNKNOWN": "Unsupported capability, missing field, malformed/empty value, timeout, version mismatch, wrong auth mode, unbound context, or provider absence without documented no-email semantics.",
+      "auth_separate": "Signed-in does not imply email present. Email presence does not imply current valid subscription, paid model access, network reachability, or permission to infer.",
+      "validation": "Proposed engineering cap512 UTF-8 bytes; reject NUL/C0/DEL/ANSI controls and nonstrings; no RFC-normalization or lowercasing. Invalid official output becomes UNKNOWN with a fixed data-free code. Render escaped textContent with bidi isolation; no HTML/links from the field."
+    },
+    "consumer": {
+      "join": "Join only by exact(provider_id, account_id, execution_context_ref, binding_generation). Never scan or open login homes, tokens, decoded JWTs, keyrings, account labels or filesystem names for identity.",
+      "current_context": "Operational status under trader on the current router is not evidence that the planned per-provider ai-* production homes are signed in. Display/context binding must say which observation it is.",
+      "privacy": "Deliver email only through the authenticated owner portal identity projection over local HTTPS. No email in AI packs, call/result schemas, logs, raw captures, SSE broadcast, exports or durable brain journals. Default producer/consumer cache is private memory; no new credential store.",
+      "browser": "Private authenticated response with Cache-Control:no-store; no localStorage/service-worker cache; all other status and logs carry codes/presence only.",
+      "existing_policy": "The latest user explicitly requested email display. This is a narrow typed portal sink; capture redaction and no-PII-in-prompts/logs still apply. ROOT records this addition with its implementation, without broad redaction exceptions."
+    },
+    "refresh": {
+      "default": "GET renders the last bound observation with its actual time and refresh result; GET never starts a model call or refresh loop.",
+      "safe_triggers": "Explicit metadata refresh, completion of the user-authorized sign-in flow, or a supported official account-change notification. At most one in-flight metadata probe per account; no implicit retries or account switches.",
+      "commands": "Allow-list version-qualified metadata-only argv/RPC methods. Reuse the one planned CallSpawner and constant environment/RunnerScope; no second subprocess owner or custom provider HTTP/token client.",
+      "codex": "Proposed adapter permits initialize/initialized and account/read(refreshToken:false) only; no thread/start, turn/start, model call, login/logout, or token extraction. Check the installed pinned version schema before claiming support. No app-server was started for this plan.",
+      "failure": "A failed current refresh is UNKNOWN, not ABSENT or signed-out. A last-known display may appear only explicitly marked old and only for the same binding. Binding change/sign-out invalidates old email immediately; late responses are discarded.",
+      "resources": "Use the authoritative existing supervisor probe deadline/output/process limits when implemented; do not invent alternative gate resources. No canary or brain.test is used for refreshing email."
+    },
+    "portal": {
+      "reuse": "B11 GET /api/v1/brains and GET /api/v1/brains/{p} tiles; active account label remains a separate user label. P17 FN8 project page per(provider,account).",
+      "view": "Add a labelled Account email row: actual text for KNOWN; لا يوجد بريد فقط for documented ABSENT; غير معروف / لم يوفّر المزوّد البريد for UNKNOWN, with observation time and source context. Show sign-in status separately.",
+      "refresh_route_proposal": "One paired-device/CSRF-protected metadata-only POST .../accounts/{a}/identity/refresh plus a narrow admin verb and typed report, integrated with B6/B7/B11 after exact ownership claim. Do not reuse brain.test because that can invoke a model.",
+      "wire": "ProviderStatusReport is currently closed and carries no PII. Do not append email to general status/report or reuse SignInEvent url/user_code. Introduce an explicit versioned control-plane identity projection/verb only when B6/B7 transport ownership and privacy tests are claimed; no silent v1 shape change."
+    }
+  },
+  "providers": [
+    {
+      "provider": "claude_cli",
+      "current_auth": "ROOT actual official auth status true, claude.ai, max",
+      "email_observation": "ROOT reports email_present=true, no address collected by this author",
+      "route": "Official auth status JSON field projection; missing/null does not become ABSENT until exact version semantics are established",
+      "email_capability": "KNOWN_FIELD_PENDING_IMPLEMENTATION"
+    },
+    {
+      "provider": "codex_cli",
+      "current_auth": "ROOT actual login status ChatGPT=true",
+      "email_observation": "UNKNOWN; account/read not executed",
+      "route": "Documented account/read refreshToken:false, ChatGPT email nullable; installed0.162.1 capability must be version-qualified",
+      "email_capability": "OFFICIAL_METHOD_DOCUMENTED_NOT_EXECUTED"
+    },
+    {
+      "provider": "kimi_cli",
+      "current_auth": "ROOT/user actual managed:kimi-code login success",
+      "email_observation": "UNKNOWN; managed:kimi-code is a provider label, not an address",
+      "route": "No safe official email metadata method established in bounded help investigation",
+      "email_capability": "UNKNOWN"
+    },
+    {
+      "provider": "grok_cli",
+      "current_auth": "UNKNOWN current; historical2026-10-24 connected record remains separate",
+      "email_observation": "UNKNOWN",
+      "route": "No established metadata email/status route; usage command is persisted session usage and must not be repurposed",
+      "email_capability": "UNKNOWN"
+    },
+    {
+      "provider": "copilot_cli",
+      "current_auth": "UNKNOWN current; historical2026-10-24 connected record remains separate",
+      "email_observation": "UNKNOWN; /user account name cannot become an email",
+      "route": "/user is documented interactive account management; no safe standalone startup slash option established. Do not use a prompt, infer address from GitHub login, or extract token for REST API",
+      "email_capability": "UNKNOWN"
+    },
+    {
+      "provider": "agy_cli",
+      "current_auth": "UNKNOWN current; historical2026-10-24 connected record remains separate",
+      "email_observation": "UNKNOWN",
+      "route": "No established official email probe; remote-control status is daemon state, not account identity; no bare interactive/model run",
+      "email_capability": "UNKNOWN"
+    }
+  ],
+  "implementation_sequence": [
+    {
+      "step": 1,
+      "scope": "Small pure contract/parser/view slice, no runtime account or portal claims",
+      "proposed_owned_new_files": [
+        "src/trader_domain/brain_identity.py",
+        "tests/unit/brain/test_account_identity.py"
+      ],
+      "reuse": "existing ProviderId/AccountId and strict parser patterns, but keep the current AuthStatus/parser/status schemas unchanged",
+      "checks": [
+        "strict actual-context mypy/Ruff/format",
+        "synthetic unit fixtures for KNOWN/ABSENT/UNKNOWN, duplicate JSON keys, malformed values, unexpected auth type, null vs omitted, size/controls, account/context mismatch, invalidation and stale response",
+        "privacy oracles: label/token-shaped/native-error input never leaks or becomes email; no subprocess, filesystem, token/JWT reading or model invocation"
+      ],
+      "acceptance": "Normal scoped authoritative checks and one integrated review before merge; pure fixture passes are never called real account captures."
+    },
+    {
+      "step": 2,
+      "scope": "B6 metadata producer through existing planned process owner, exact source/version validation; B7 control-plane consumer and account binding",
+      "planned_owner_paths": [
+        "src/trader_harness/supervisor/probes.py",
+        "src/trader_harness/supervisor/accounts.py",
+        "src/trader/agent/brain/providers_state.py",
+        "src/trader/agent/brain/admin.py"
+      ],
+      "dependencies": "These planned services are incomplete/absent; no second account book/spawner or token store. Claim transport schema/verb changes separately before source edits; preserve frozen PR13."
+    },
+    {
+      "step": 3,
+      "scope": "B11 owner portal identity row and metadata-only refresh; P17 FN8 project reuse",
+      "planned_owner_paths": [
+        "src/trader_dash/routes_brains.py",
+        "src/trader_dash/static/brains.*",
+        "tests/unit/dash/test_brains_identity.py"
+      ],
+      "dependencies": "Actual portal package is a placeholder; access/session/CSRF/local HTTPS and control-plane services must be implemented. Safe targeted native metadata validation is separate from any paid canary/gate."
+    }
+  ],
+  "known_debt": [
+    "No real email values captured or stored in this artifact",
+    "No safe official email method established yet forKimi/Grok/Copilot/AGY; show UNKNOWN honestly",
+    "Codex method/version compatibility and app-server production support remain material limits, not waived by a documentation example",
+    "B6/B7/B11/P17 runtime composition and exact owner/privacy/source gates pending",
+    "Model calls, LIVE, account switching, router deployment and credentials remain outside this author task"
+  ],
+  "actions": {
+    "cache_only_writes": [
+      "ready.json",
+      "source-proof.json",
+      "proposal.md"
+    ],
+    "tracked_source_edits": 0,
+    "tracked_docs_edits": 0,
+    "Git": 0,
+    "credential_file_reads": 0,
+    "login_logout": 0,
+    "inference": 0,
+    "router_writes": 0,
+    "tests_executed": 0,
+    "new_account_API_requests": 0
+  },
+  "next": "ROOT may claim the pure NEW2 slice after reviewing this proposal; then claim exact supervisor/account/control-plane/portal integration files. Preserve manual router context vs planned production account scope and existing independent acceptance debt."
+}

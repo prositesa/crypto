@@ -6,7 +6,7 @@
 
 توثيقOpenAI: [CodexAppServer](https://learn.chatgpt.com/docs/app-server) يتيحaccount/read معrefreshToken:false، ويعرضemail لحسابChatGPT؛nullيعنيعدموجودبريد. لمأشغّله. يلزممطابقةمخططالنسخةالمثبتة، والتوثيقيصفapp-serverبأنهexperimentalوغيرمدعوملإنتاج؛هذهطريقةموثقةللهويةوليستقبولتشغيلياً.
 
-Claude:ROOTأكدstatusرسميtrueوemail_presenttrue، دونحفظالعنوانهنا. [المرجعالرسمي](https://code.claude.com/docs/en/cli-reference) يوثقauthstatusJSON. CodexدخلChatGPTحسبROOT،وKimiأكملmanaged:kimi-code،ولكنالأخيراسممزودلابريد. بريدKimi/Grok/Copilot/AGYيظلUNKNOWNحتىيتوفرmetadataرسميآمن. سجلالاتصالأمسمنفصلعنحالةاليوم.
+Claude:ROOTأكدstatusرسميtrueوemail_presenttrue، دونحفظالعنوانهنا. [المرجعالرسمي](https://code.claude.com/docs/en/cli-reference) يوثقauthstatusJSON. CodexدخلChatGPTحسبROOT،وKimiأكملmanaged:kimi-code،ولكنالأخيراسممزودلابريد. بريدKimi/Grok/CopilotيظلUNKNOWNحتىيتوفرmetadataرسميآمن. تحديثROOT:واجهةAGYالرسميةأكدتالحسابوالبريدومستوىGoogleAIPlusبدونprompt،وأُغلقتجلسةROOTexit0؛لاعنوانمحفوظهناولاطريقةrefreshآليةمكتملة. الحالةالحاليةأربعةمؤكدةClaude/Codex/Kimi/AGY،وGrok/Copilotغيرمؤكدين. سجلالاتصالأمسمنفصلعنحالةاليوم،ولايوجدcanaryمدفوعةجديدة.
 
 المستهلك:عرضخاصبالبورتالالموثقالمحمي،textContent/bidi-isolation/no-store،لاpromptsأوسجلاتأوالتقاطاتأوSSEعامأودفترالعقول. لاcredentialfiles/JWTdecodeولااستنتاجمنusernames/homelabels. الحساباتالمخططةai-*أخرىعنملاحظةtraderالحالية؛يلزمالربطبالسياقالصحيح.
 

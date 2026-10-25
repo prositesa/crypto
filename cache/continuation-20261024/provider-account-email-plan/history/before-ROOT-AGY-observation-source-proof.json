@@ -1,0 +1,235 @@
+{
+  "schema": "provider-account-email-source-proof-v1",
+  "observed_utc": "2026-10-25T17:53:05.381961+00:00",
+  "primary_files": [
+    {
+      "path": "src/trader_domain/brain_catalog.py",
+      "sha256": "7c7a8caf90547b31ff9ff72fef54d6eef10d1b725c06a4984676042aac32a96e",
+      "line_ranges": [
+        [
+          37,
+          53
+        ],
+        [
+          149,
+          174
+        ]
+      ],
+      "bytes": 19215
+    },
+    {
+      "path": "src/trader_domain/brain_ids.py",
+      "sha256": "44d7ac801f00623f650e61aa66e483989a4e69cfd4d3b1a46185617e8503ccb5",
+      "line_ranges": [
+        [
+          88,
+          102
+        ]
+      ],
+      "bytes": 11176
+    },
+    {
+      "path": "src/trader_domain/brain_cli.py",
+      "sha256": "458f959ed09ffd5daa394d6e6aadece0e897b0357675f310c1086046ec90eb40",
+      "line_ranges": [
+        [
+          695,
+          707
+        ],
+        [
+          723,
+          750
+        ]
+      ],
+      "bytes": 52299
+    },
+    {
+      "path": "src/trader_domain/brain_wire.py",
+      "sha256": "996df0a47399c0a5d9921ced838c172661e12e835eba8e0313afaa1854c7a70e",
+      "line_ranges": [
+        [
+          509,
+          538
+        ],
+        [
+          623,
+          626
+        ]
+      ],
+      "bytes": 30278
+    },
+    {
+      "path": "src/trader_domain/brain_records.py",
+      "sha256": "17d0314b03bf8a93e4ea6152ad8dacbe64dc72a0f6ee23e0bd24a1fd04be355b",
+      "line_ranges": [
+        [
+          1046,
+          1057
+        ]
+      ],
+      "bytes": 48979
+    },
+    {
+      "path": "src/trader_dash/__init__.py",
+      "sha256": "995d5e351baa735cafad001d30be90067eb15b1659edc715cf4c613fd4521ab4",
+      "line_ranges": [
+        [
+          1,
+          6
+        ]
+      ],
+      "bytes": 231
+    },
+    {
+      "path": ".cache/brain-design/PLAN.md",
+      "sha256": "7dd80579f4d6d50981e9c91d34a91c0c7002010e7c1905bcc8d7fa7533e04b08",
+      "line_ranges": [
+        [
+          148,
+          171
+        ],
+        [
+          334,
+          338
+        ],
+        [
+          434,
+          451
+        ],
+        [
+          865,
+          904
+        ],
+        [
+          946,
+          983
+        ],
+        [
+          1136,
+          1161
+        ]
+      ],
+      "bytes": 166587
+    },
+    {
+      "path": ".cache/p17-design/PLAN.md",
+      "sha256": "f7c955999bd0f0b8aa02c14183516e4cf3cc91f051c30b7b368c5c03cd102639",
+      "line_ranges": [
+        [
+          1097,
+          1116
+        ]
+      ],
+      "bytes": 156900
+    },
+    {
+      "path": "docs/spec/user-decision-2026-10-25-portal-secrets.md",
+      "sha256": "1f65520706894e69812bb73a53b7529bd27ddfd7c83afec1c4add83ff33de255",
+      "line_ranges": [
+        [
+          1,
+          19
+        ]
+      ],
+      "bytes": 1123
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt\\src\\trader_domain\\brain_cli.py",
+      "sha256": "2626f97851e0169b3ad507df2c17070014c992ff82a1b19829fe6aedc50f6ec5",
+      "line_ranges": [
+        [
+          923,
+          980
+        ],
+        [
+          983,
+          1026
+        ]
+      ],
+      "qualification": "Frozen PR13 source read only; no edits or runtime imports."
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt\\src\\trader_harness\\supervisor\\runner.py",
+      "sha256": "ca99646e45619871cf5eac9aa023c9b37958347291b0a93007e0d6d14511f7a0",
+      "line_ranges": [
+        [
+          40,
+          50
+        ],
+        [
+          89,
+          110
+        ]
+      ],
+      "qualification": "Frozen PR13 source read only; no edits or runtime imports."
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt\\src\\trader_harness\\supervisor\\env.py",
+      "sha256": "a63af78115ebfa17e335b62be75a2b1826e35253408740826e07f9223c22c316",
+      "line_ranges": [
+        [
+          19,
+          33
+        ]
+      ],
+      "qualification": "Frozen PR13 source read only; no edits or runtime imports."
+    }
+  ],
+  "implementation_inventory": {
+    "main": {
+      "src/trader_dash": [
+        "__init__.py"
+      ],
+      "src/trader_harness/supervisor": [
+        "__init__.py"
+      ],
+      "src/trader/agent/brain": "absent"
+    },
+    "frozen_PR13": {
+      "src/trader_dash": [
+        "__init__.py"
+      ],
+      "src/trader_harness/supervisor": [
+        "__init__.py",
+        "env.py",
+        "runner.py"
+      ],
+      "src/trader/agent/brain": "absent"
+    },
+    "qualification": "An account status DTO and pure parsers exist; a provider-account identity/email producer, persistent account book, and portal routes are not implemented in these inventoried locations. PR13 runner fixes one provider/account scope and deliberately has no activation/switch API."
+  },
+  "official_sources": [
+    {
+      "url": "https://learn.chatgpt.com/docs/app-server",
+      "title": "Codex App Server",
+      "fetched": true,
+      "lines": [
+        2495,
+        2528,
+        2542
+      ],
+      "facts": "account/read accepts refreshToken:false; a ChatGPT account reports email, with null meaning no email address. account/updated notifies changes. Schema generation is version-specific. No RPC was run."
+    },
+    {
+      "url": "https://learn.chatgpt.com/docs/app-server",
+      "title": "Codex App Server",
+      "fetched": true,
+      "lines": [
+        973,
+        1000
+      ],
+      "qualification": "The current documentation marks app-server experimental and unsupported for production workloads; a documented metadata method is not production integration acceptance."
+    },
+    {
+      "url": "https://code.claude.com/docs/en/cli-reference",
+      "title": "Claude Code CLI reference",
+      "fetched": true,
+      "lines": [
+        59,
+        61
+      ],
+      "facts": "auth status is the documented JSON status command. ROOT separately reports email_present=true from the actual router status; this plan stores no address. The fetched reference does not establish missing-email semantics."
+    }
+  ],
+  "read_only_actions": "Source and primary-plan reads, official documentation search/open; zero credential files, login/logout, model calls, router writes, source edits, Git operations or test executions."
+}

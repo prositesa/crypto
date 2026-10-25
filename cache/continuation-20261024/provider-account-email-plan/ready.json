@@ -3,7 +3,7 @@
   "status": "READ_ONLY_PLAN_READY_FOR_ROOT_CLAIM; NO_EMAIL_DISPLAY_OR_ACCOUNT_PRODUCER_IMPLEMENTED",
   "owner": "Codex provider_final_review, proposal only; ROOT owns claims/source/docs/Git/deploy",
   "created_utc": "2026-10-25T17:53:05.382505+00:00",
-  "source_proof_sha256": "cc24cb75f246aac07212d8682475a45b03874ad0192cfd7c7dba290814baf866",
+  "source_proof_sha256": "fa2733d17e5aa4ec6ec19550a392e4bc8e82c6abf17e096eff021bc67af8d2c0",
   "existing": "ProviderId/AccountId, AuthStatus and ProviderStatusReport exist; none includes an email. Current Claude parser deliberately ignores identity. B11 requires only active account label; newest user asks for separate email. Main portal is a placeholder; PR13 runner is bounded fixed-scope coordination, not implemented B6/B7 account service.",
   "contract": {
     "schema_version": 1,
@@ -23,7 +23,7 @@
       "auth_reported": "true/false/null with source and observed time; does not assert entitlement or inference success",
       "email_state": "KNOWN | ABSENT | UNKNOWN",
       "email": "bounded official returned string only when KNOWN; null otherwise",
-      "source_method": "closed enum: CLAUDE_AUTH_STATUS_JSON | CODEX_ACCOUNT_READ | UNSUPPORTED",
+      "source_method": "closed enum: CLAUDE_AUTH_STATUS_JSON | CODEX_ACCOUNT_READ | AGY_OFFICIAL_ACCOUNT_UI | UNSUPPORTED",
       "observed_utc_ns": "existing UtcNs, actual observation only",
       "refresh_state": "IDLE | RUNNING | FAILED; fixed error code, no native message"
     },
@@ -47,7 +47,8 @@
       "commands": "Allow-list version-qualified metadata-only argv/RPC methods. Reuse the one planned CallSpawner and constant environment/RunnerScope; no second subprocess owner or custom provider HTTP/token client.",
       "codex": "Proposed adapter permits initialize/initialized and account/read(refreshToken:false) only; no thread/start, turn/start, model call, login/logout, or token extraction. Check the installed pinned version schema before claiming support. No app-server was started for this plan.",
       "failure": "A failed current refresh is UNKNOWN, not ABSENT or signed-out. A last-known display may appear only explicitly marked old and only for the same binding. Binding change/sign-out invalidates old email immediately; late responses are discarded.",
-      "resources": "Use the authoritative existing supervisor probe deadline/output/process limits when implemented; do not invent alternative gate resources. No canary or brain.test is used for refreshing email."
+      "resources": "Use the authoritative existing supervisor probe deadline/output/process limits when implemented; do not invent alternative gate resources. No canary or brain.test is used for refreshing email.",
+      "agy": "ROOT has observed the actual official signed-in UI email/plan without inference. That is current operational proof, but this task has not established a stable automated metadata-only refresh command. An adapter must explicitly support and qualify that official UI method before automatic refresh; no prompt or token/file scraping."
     },
     "portal": {
       "reuse": "B11 GET /api/v1/brains and GET /api/v1/brains/{p} tiles; active account label remains a separate user label. P17 FN8 project page per(provider,account).",
@@ -94,10 +95,10 @@
     },
     {
       "provider": "agy_cli",
-      "current_auth": "UNKNOWN current; historical2026-10-24 connected record remains separate",
-      "email_observation": "UNKNOWN",
-      "route": "No established official email probe; remote-control status is daemon state, not account identity; no bare interactive/model run",
-      "email_capability": "UNKNOWN"
+      "current_auth": "ROOT current official account UI confirmed signed-in; GoogleAIPlus; own session closed exit0 without model prompt",
+      "email_observation": "ROOT observed actual email in official UI; this plan deliberately stores only email_present=true, not its value",
+      "route": "Official UI account metadata observed; no safe stable automated metadata-only command yet established. Future UI collector must be explicit/version-qualified, never substitute remote-control daemon status or inference",
+      "email_capability": "OFFICIAL_UI_EMAIL_PRESENT; AUTOMATED_REFRESH_PENDING"
     }
   ],
   "implementation_sequence": [
@@ -140,7 +141,7 @@
   ],
   "known_debt": [
     "No real email values captured or stored in this artifact",
-    "No safe official email method established yet forKimi/Grok/Copilot/AGY; show UNKNOWN honestly",
+    "No safe official email metadata method established yet forKimi/Grok/Copilot; AGY official UI email is now observed but a stable automatic refresh remains unimplemented",
     "Codex method/version compatibility and app-server production support remain material limits, not waived by a documentation example",
     "B6/B7/B11/P17 runtime composition and exact owner/privacy/source gates pending",
     "Model calls, LIVE, account switching, router deployment and credentials remain outside this author task"
@@ -161,5 +162,21 @@
     "tests_executed": 0,
     "new_account_API_requests": 0
   },
-  "next": "ROOT may claim the pure NEW2 slice after reviewing this proposal; then claim exact supervisor/account/control-plane/portal integration files. Preserve manual router context vs planned production account scope and existing independent acceptance debt."
+  "next": "ROOT may claim the pure NEW2 slice after reviewing this proposal; then claim exact supervisor/account/control-plane/portal integration files. Preserve manual router context vs planned production account scope and existing independent acceptance debt.",
+  "updated_utc": "2026-10-25T17:54:05.725669+00:00",
+  "current_auth_summary": {
+    "confirmed_current": [
+      "claude_cli",
+      "codex_cli",
+      "kimi_cli",
+      "agy_cli"
+    ],
+    "unknown_current": [
+      "grok_cli",
+      "copilot_cli"
+    ],
+    "basis": "ROOT official status/login/UI; no new paid connection canary",
+    "emails_stored_in_plan": 0
+  },
+  "observation_qualification": "Newest ROOT observation supersedes the earlier AGY-unknown draft retained under history/. Four auth/UI confirmations are current; Grok/Copilot are unknown. An email-present boolean in this proposal is not an actual email value available to a portal consumer."
 }

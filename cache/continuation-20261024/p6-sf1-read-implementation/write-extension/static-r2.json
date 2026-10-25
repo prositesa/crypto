@@ -1,0 +1,25 @@
+{
+  "ruff": {
+    "exit": 0,
+    "output": "All checks passed!\n"
+  },
+  "format": {
+    "exit": 0,
+    "output": "2 files already formatted\n"
+  },
+  "mypy": {
+    "exit": 0,
+    "output": "Success: no issues found in 2 source files\n"
+  },
+  "READ_preservation": {
+    "src/trader_safebox/fsio.py": {
+      "old_definitions_exact": 12,
+      "old_asserts": 0
+    },
+    "tests/safebox/frozen/test_fsio.py": {
+      "old_definitions_exact": 28,
+      "old_asserts": 62
+    }
+  },
+  "syntax_compile_without_execution": "PASS2"
+}

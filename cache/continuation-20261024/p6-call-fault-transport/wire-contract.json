@@ -1,0 +1,38 @@
+{
+  "authority": "Raw codec is untrusted data, never authentication. Only native pipe observer through owned same-BoundCall session may mint internal ObservedToolFault. Later independent client must authenticate uid1120 same connection/full pending context before classification.",
+  "cleanup": "native same-loop owner Task must finish successfully before reply returns/lease releases; outer cancellation propagates after cleanup; no new timeout/reaper",
+  "encoding": "ASCII canonical JSON ensure_ascii true/sorted keys/compact separators; strict UTF8 decode and exact re-encode; duplicate/unknown/missing/coerced fields refused",
+  "fields": {
+    "call_id": "CallRun.call_id",
+    "code": "literal TOOL_EVENT only",
+    "episode_id": "CallRun.episode_id",
+    "kind": "CallRun.kind.value",
+    "model": "CallRun.model",
+    "provider_id": "profile.provider token; server-derived",
+    "role": "CallRun.role",
+    "runner_uid": "plain positive JSON integer; profile.runner_uid from authenticated incoming peer",
+    "type": "literal call.fault",
+    "version": "literal string 1"
+  },
+  "forbidden": [
+    "answer",
+    "body",
+    "observed flag",
+    "raw stdout/stderr/arguments",
+    "attestation",
+    "CLI version",
+    "timing",
+    "digests pretending execution evidence"
+  ],
+  "missing_factory": "HELD fixed local refusal; no default session/backend",
+  "retained": [
+    "CallRun codec",
+    "AttestFrame success-only and old success acknowledgement path",
+    "AR-SB boundaries",
+    "Grok kernel byte-exact",
+    "S09 remains OPEN"
+  ],
+  "schema": "call-fault-v1-wire-contract",
+  "status": "FROZEN_BYTE_CODEC_CONTRACT_BEFORE_IMPLEMENTATION",
+  "transport": "Existing one-call AF_UNIX length-prefix4 big-endian; MAX_CALL_BYTES unchanged"
+}

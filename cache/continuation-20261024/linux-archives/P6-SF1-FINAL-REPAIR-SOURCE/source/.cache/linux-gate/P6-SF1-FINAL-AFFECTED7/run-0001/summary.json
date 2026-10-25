@@ -1,0 +1,39 @@
+{
+ "label": "P6-SF1-FINAL-AFFECTED7",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-25T15:57:42.556420+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 75912,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 25.8,
+   "tail": "{\"files\": 1393, \"directories\": 145, \"skipped\": 0}",
+   "files": 1393,
+   "directories": 145,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 24.0,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 7
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

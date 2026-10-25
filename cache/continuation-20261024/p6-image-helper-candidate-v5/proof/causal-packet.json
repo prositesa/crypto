@@ -1,0 +1,29 @@
+{
+  "schema": "image-first-control-diagnostic-v1",
+  "status": "FIRST_CONTROL_DIAGNOSTIC_FAILURE",
+  "control": "original_unicode_comm_native_then_inspect",
+  "exception_type": "AssertionError",
+  "captured_actual_calls": 1,
+  "native": {
+    "reason": "EXITED",
+    "wait_status": 256,
+    "exit_code": 1
+  },
+  "synthetic_client": {
+    "ok": true,
+    "stdio_received": true,
+    "stdout": {
+      "prefix": "",
+      "total_utf8_bytes": 0,
+      "truncated": false
+    },
+    "stderr": {
+      "prefix": "Traceback (most recent call last):\n  File \"/run/brain-image-fixture-c_cj23h8/bin/synthetic-cli\", line 29, in <module>\n    'dirs':{p.name:[p.stat().st_uid,p.stat().st_gid,p.stat().st_mode&511] for p in Path(inputs).parent.iterdir()},\n                                                                                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^\n  File \"/usr/local/lib/python3.14/pathlib/__init__.py\", line 836, in iterdir\n    with os.scandir(root_dir) as scandir_it:\n         ~~~~~~~~~~^^^^^^^^^^\nPermissionError: [Errno 13] Permission denied: '/run/brain-image-fixture-c_cj23h8/runs/call-0zcgb5aj'\n",
+      "total_utf8_bytes": 600,
+      "truncated": false
+    }
+  },
+  "source_test_sha256": "3492895bca7b7efbfb8d623302499bc0dd239c7b9c59485ff9d8e36106968085",
+  "source_helper_sha256": "1e00ebf3cb8a516d9b808e6dc00adab9af3849f3936ae237aa5eaa9677de0b32",
+  "full_IMAGE_or_root16_accepted": false
+}

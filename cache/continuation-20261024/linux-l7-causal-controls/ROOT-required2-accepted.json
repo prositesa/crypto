@@ -1,0 +1,67 @@
+{
+  "schema": "root-primary-causal-review-v1",
+  "status": "REQUIRED_L7_TWO_ACTUAL_MUTATIONS_ACCEPTED",
+  "reviewer": "ROOT/manual exact rawcalltrace+freshPID/profile/origin/pins/restored audit",
+  "source_head": "e137094339d4f6484b0c5abc1e84dca97831483a",
+  "bundle_sha256": "87d26c3f53d21e865d867c769b5d7b5b202dfb9c4296eb29394c76acc6430dce",
+  "result_sha256": "7e7d3b14c63b968b8c0a95b0a1b34b13f43e47fd9f981ce44099e686375dc0bc",
+  "container_log_sha256": "9aa6b13a045f7ff8f6c37e260ae81a1c83596277aa1043ca7fa88169209e8567",
+  "source1296_archive_unchanged": true,
+  "six_distinct_pids": [
+    17,
+    19,
+    21,
+    23,
+    25,
+    27
+  ],
+  "profile_unchanged": {
+    "database_is_none": true,
+    "deadline_is_none": true,
+    "derandomize": true,
+    "max_examples": 500,
+    "name": "gate"
+  },
+  "results": [
+    {
+      "id": "L7-REQ-01",
+      "disposition": "ACCEPTED_REAL_SOURCE_MUTATION_KILLED_AT_DESIGNATED_CALL_ASSERTION",
+      "target": "src/trader/admin/ctl/entry.py",
+      "original": "c8b5b6c3d003057483fc33fa22393057370258c74af0f4935428a9cdc226aa41",
+      "mutant": "1f80538d26779c25df0dc558a2a7acced6fe651c89a613113b0939f091380753",
+      "primary_node": "tests/unit/scaffold/test_no_windows.py::test_product_and_actual_test_tool_code_has_no_windows_runtime_backend",
+      "mutant_pid": 21,
+      "restored_pid": 23,
+      "raw_log_sha256": "8dc3c61faaf56b3dd27fa9e753e2eba0ffaa141311434fdbc306eb0bc838c49f",
+      "expected_assertion_trace": [
+        "assert found == {}",
+        "src/trader/admin/ctl/entry.py",
+        "imports win32cred",
+        "test_no_windows.py:274: AssertionError"
+      ],
+      "restore_byteexact": true
+    },
+    {
+      "id": "L7-REQ-02",
+      "disposition": "ACCEPTED_REAL_SOURCE_MUTATION_KILLED_AT_DESIGNATED_CALL_ASSERTION",
+      "target": "tests/architecture/rules/scope.py",
+      "original": "512bcef232ab0ed8b626b7674999965d42d6a02e685ac11dd994fe8b7a91acdf",
+      "mutant": "0ced8d54b0a29a36e7a099f2db08ee05597f57828a618d11b4beeb884f0dc495",
+      "primary_node": "tests/architecture/test_tripwires.py::test_linux_port_grants_are_exactly_the_single_literal_file_vault_import",
+      "mutant_pid": 25,
+      "restored_pid": 27,
+      "raw_log_sha256": "d5819aa12e75cade4f55718e1a8c0e127edb00e1b7ff93e1eb6396e361478593",
+      "expected_assertion_trace": [
+        "assert len(LINUX_PORT_GRANTS) == 1",
+        "assert 2 == 1",
+        "memory.py",
+        "test_tripwires.py:504: AssertionError"
+      ],
+      "restore_byteexact": true
+    }
+  ],
+  "additional_phase_or_fullgate_acceptance": false,
+  "h4_enum": "legacyharness only/noPhase4/H4replayorcredit",
+  "optional_strict5": "PARKED_NOT_SELECTED/no mandatory5count",
+  "preflight_wronghost_invocation": "0tests/refusedbeforeexecution/fixedtoownfrozenhost+bundledir"
+}

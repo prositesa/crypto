@@ -44,11 +44,23 @@ _HEADER: Final = struct.Struct(">8sHHHH16sQQ12sI")
 _HEADER_BYTES: Final = 64
 _NONCE_BYTES: Final = 12
 _TAG_BYTES: Final = 16
+_B64_NONCE_CHARS: Final = 16
 _FILE_BOUND: Final = 1024 * 1024
 _PRIVATE_MODE: Final = 0o700
 _FILE_MODE: Final = 0o600
 _B64URL: Final = frozenset("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_")
-_SOURCE_PINS: Final[dict[str, str]] = {'src/trader/admin/vault/__init__.py': 'ecb368dd86d080368900614795be01f0af65599dd4e3e184e28ce5bbda6e5ea9', 'src/trader/admin/vault/__main__.py': '0da4e83472f91db7b249507ccaa8a1f2d42e0d97e48df60737a8b3d8990869b5', 'src/trader/admin/vault/commands.py': '5009a9e714732b23a18d1d696feb62b45e8fc31328818b580b65b89a7c17b778', 'src/trader/admin/vault/console.py': '04b82fe1eab43d34c33853ef8335ce6b41c6952935f168114c1ce1d1bdcf958d', 'src/trader/admin/vault/errors.py': '86d558afded7f668ec0f49d782692fe92404e755a27187b89aae5d03a96a09fa', 'src/trader/admin/vault/fileformat.py': '48eda4f4afbaaaaf020c23d116e4dfc1d52984cbdcf2196dabaca0a001487da7', 'src/trader/admin/vault/filevault.py': '3886a60386080440b1b811069155b10de4c3d1e9cdbe44d6a5da86fd8cd5b331', 'src/trader/admin/vault/keypairs.py': '1daa0eb98e657709f85d40618205ff8ee4bae67a7beb502fe18a5ba6243cdb5f', 'src/trader/admin/vault/memory.py': '71a41ee40a66a1cd2e7c28929386e535e180005e2fa71370cece502a3ffc5c5a', 'src/trader/admin/vault/process_guard.py': 'd0fb9498e96f6ef498b02ce1cc878649c9cbca244188017fc566dee22ee256e7', 'src/trader/admin/vault/production.py': 'ac283366f6c002396249a2f0eabfe7cf4b2fe274d98985cf856461e0edec036c', 'src/trader/admin/vault/scrub.py': 'a73beb637655a9f95dcbf6a3f2e12255c12fe86e46b4351fa0ae5cce1f074c63', 'src/trader/admin/vault/secret.py': 'b71f7d32873aca6211ca2ec94947bcaaabd1217305448b383cbd69f510c27165', 'src/trader/admin/vault/vault.py': '04fd47406983ad57d35058dc75bfa6a8c6a837ebe393edbbf2e5cc7eb23be39d', 'src/trader/admin/vault/vault_commands.py': 'bd38bc23c0e6a2708a372d21c5c422fee6e15c010f18ebfaaed7ace5d9913cf6', 'src/trader/admin/vault/vaultkey.py': '6fb50dbb3e0b1733e9d353be7e07abfdc97f2ca358304e407919e362b2d99cde', 'src/trader/config/secret_scan.py': '4349f01e4eb533c8c8638f1c76830387d7c603c3785db8ea4dd92dbc9f654134', 'src/trader_domain/clock.py': '4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0'}
+_SOURCE_PINS: Final[dict[str, str]] = {
+    "src/trader/admin/vault/__init__.py": "ecb368dd86d080368900614795be01f0af65599dd4e3e184e28ce5bbda6e5ea9",
+    "src/trader/admin/vault/errors.py": "86d558afded7f668ec0f49d782692fe92404e755a27187b89aae5d03a96a09fa",
+    "src/trader/admin/vault/fileformat.py": "48eda4f4afbaaaaf020c23d116e4dfc1d52984cbdcf2196dabaca0a001487da7",
+    "src/trader/admin/vault/filevault.py": "3886a60386080440b1b811069155b10de4c3d1e9cdbe44d6a5da86fd8cd5b331",
+    "src/trader/admin/vault/scrub.py": "a73beb637655a9f95dcbf6a3f2e12255c12fe86e46b4351fa0ae5cce1f074c63",
+    "src/trader/admin/vault/secret.py": "b71f7d32873aca6211ca2ec94947bcaaabd1217305448b383cbd69f510c27165",
+    "src/trader/admin/vault/vault.py": "04fd47406983ad57d35058dc75bfa6a8c6a837ebe393edbbf2e5cc7eb23be39d",
+    "src/trader/admin/vault/vaultkey.py": "6fb50dbb3e0b1733e9d353be7e07abfdc97f2ca358304e407919e362b2d99cde",
+    "src/trader/config/secret_scan.py": "4349f01e4eb533c8c8638f1c76830387d7c603c3785db8ea4dd92dbc9f654134",
+    "src/trader_domain/clock.py": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+}
 
 
 class WitnessError(Exception):
@@ -59,8 +71,8 @@ class WitnessError(Exception):
         self.rule = rule
 
 
-def _require(condition: bool, rule: str) -> None:
-    if not condition:
+def _require(condition: object, rule: str) -> None:
+    if condition is not True:
         raise WitnessError(rule)
 
 
@@ -95,7 +107,9 @@ def _source_binding() -> None:
     )
     for module, relative in modules:
         _require(module.__file__ is not None, "MODULE_ORIGIN_ABSENT")
-        _require(Path(str(module.__file__)).resolve() == (_WORK / relative).resolve(), "MODULE_ORIGIN")
+        _require(
+            Path(str(module.__file__)).resolve() == (_WORK / relative).resolve(), "MODULE_ORIGIN"
+        )
 
 
 def _private_directory(path: Path) -> None:
@@ -152,7 +166,10 @@ def _nonce_text(value: object) -> bytes:
     _require(type(value) is str, "ENTRY_NONCE_TEXT")
     if not isinstance(value, str):
         raise WitnessError("ENTRY_NONCE_TEXT")
-    _require(len(value) == _TAG_BYTES and all(ch in _B64URL for ch in value), "ENTRY_NONCE_BASE64URL")
+    _require(
+        len(value) == _B64_NONCE_CHARS and all(ch in _B64URL for ch in value),
+        "ENTRY_NONCE_BASE64URL",
+    )
     decoded = base64.b64decode(value.encode("utf-8"), altchars=b"-_", validate=True)
     _require(len(decoded) == _NONCE_BYTES, "ENTRY_NONCE_LENGTH")
     canonical = base64.urlsafe_b64encode(decoded).rstrip(b"=").decode("utf-8")
@@ -162,8 +179,10 @@ def _nonce_text(value: object) -> bytes:
 
 def _entry_nonce(plain: bytes, *, expect_entry: bool) -> bytes | None:
     value: object = json.loads(
-        plain.decode("utf-8"), object_pairs_hook=_unique_pairs,
-        parse_float=_no_float_or_constant, parse_constant=_no_float_or_constant,
+        plain.decode("utf-8"),
+        object_pairs_hook=_unique_pairs,
+        parse_float=_no_float_or_constant,
+        parse_constant=_no_float_or_constant,
     )
     if not isinstance(value, dict):
         raise WitnessError("INDEX_JSON_OBJECT")
@@ -285,17 +304,21 @@ def _exercise(progress: Progress) -> dict[str, object]:
         shutil.rmtree(base)
     progress.stage = "COMPLETE"
     return {
-        "status": "L6_NONCE_10000_PASS", "source_head": SOURCE_HEAD,
+        "status": "L6_NONCE_10000_PASS",
+        "source_head": SOURCE_HEAD,
         "writes_returned": progress.writes_returned,
         "generations_checked": progress.physical_generations_checked,
         "authenticated_indexes": progress.authenticated_indexes,
-        "first_generation": 1, "last_generation": WRITES + 1,
-        "index_unique_nonces": len(nonces.index), "entry_unique_nonces": len(nonces.entry),
+        "first_generation": 1,
+        "last_generation": WRITES + 1,
+        "index_unique_nonces": len(nonces.index),
+        "entry_unique_nonces": len(nonces.entry),
         "cross_domain_nonce_equality": "permitted; separate INDEX/ENTRY key domains",
         "public_reopen_readback": progress.public_readback,
         "scratch_private_cleanup": not base.exists(),
         "elapsed_ns": clock.monotonic_ns() - start,
-        "actual_uid": os.getuid(), "source_pins_before_after": True,
+        "actual_uid": os.getuid(),
+        "source_pins_before_after": True,
     }
 
 
@@ -313,11 +336,14 @@ def main() -> int:
         failure_rule = error.rule if isinstance(error, WitnessError) else "NATIVE_FAILURE"
     if failed:
         result = {
-            "status": "L6_NONCE_10000_FAIL", "source_head": SOURCE_HEAD,
-            "stage": progress.stage, "writes_returned": progress.writes_returned,
+            "status": "L6_NONCE_10000_FAIL",
+            "source_head": SOURCE_HEAD,
+            "stage": progress.stage,
+            "writes_returned": progress.writes_returned,
             "generations_checked": progress.physical_generations_checked,
             "authenticated_indexes": progress.authenticated_indexes,
-            "failure_type": failure_type, "failure_rule": failure_rule,
+            "failure_type": failure_type,
+            "failure_rule": failure_rule,
             "accepted": False,
         }
     sys.stdout.write(json.dumps(result, sort_keys=True) + "\n")

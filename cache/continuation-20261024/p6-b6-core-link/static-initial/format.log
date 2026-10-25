@@ -1,0 +1,61 @@
+unformatted: File would be reformatted
+   --> src\trader_harness\supervisor\link.py:68:34
+    |
+67  | def _peer_stamp(
+    -     writer: asyncio.StreamWriter, endpoint: Path,
+68  +     writer: asyncio.StreamWriter,
+69  +     endpoint: Path,
+70  | ) -> tuple[int, int, int, int, int]:
+--------------------------------------------------------------------------------
+219 |                 reader, writer = await asyncio.open_unix_connection(str(self._endpoint))
+    -                 if type(reader) is not asyncio.StreamReader or type(writer) is not asyncio.StreamWriter:
+220 +                 if (
+221 +                     type(reader) is not asyncio.StreamReader
+222 +                     or type(writer) is not asyncio.StreamWriter
+223 +                 ):
+224 |                     raise LinkRefusedError("native UNIX stream required")
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\brain\test_link_client.py:107:17
+    |
+106 |     assert tuple(inspect.signature(BrainLinkClient).parameters) == (
+    -         "hello", "clock", "frame_timeout_ms", "endpoint",
+107 +         "hello",
+108 +         "clock",
+109 +         "frame_timeout_ms",
+110 +         "endpoint",
+111 |     )
+--------------------------------------------------------------------------------
+187 | async def raw_unix_stream(
+    -     path: Path, data: bytes, *, hold: bool = False,
+188 +     path: Path,
+189 +     data: bytes,
+190 +     *,
+191 +     hold: bool = False,
+192 | ) -> AsyncIterator[tuple[asyncio.StreamReader, asyncio.StreamWriter]]:
+--------------------------------------------------------------------------------
+245 | def test_actual_unix_eof_and_truncation_never_make_a_frame(
+    -     tmp_path: Path, data: bytes, partial: bytes,
+246 +     tmp_path: Path,
+247 +     data: bytes,
+248 +     partial: bytes,
+249 | ) -> None:
+--------------------------------------------------------------------------------
+261 |         # 524289 bytes, one above the primary512KiB. Body is never sent.
+    -         async with raw_unix_stream(tmp_path / "b", b"\x00\x08\x00\x01", hold=True) as (reader, _writer):
+262 +         async with raw_unix_stream(tmp_path / "b", b"\x00\x08\x00\x01", hold=True) as (
+263 +             reader,
+264 +             _writer,
+265 +         ):
+266 |             with pytest.raises(FrameError) as caught:
+--------------------------------------------------------------------------------
+296 | def test_bounded_close_aborts_actual_transport_and_closes_the_fd(
+    -     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, cancel: bool,
+297 +     tmp_path: Path,
+298 +     monkeypatch: pytest.MonkeyPatch,
+299 +     cancel: bool,
+300 | ) -> None:
+    |
+
+2 files would be reformatted

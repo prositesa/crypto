@@ -1,0 +1,134 @@
+typing-only-first-party-import: Move application import `trader_domain.brain_catalog.ProviderId` into a type-checking block
+  --> src\trader_harness\supervisor\link.py:21:41
+   |
+19 | from typing import Final, Protocol, cast
+20 |
+21 | from trader_domain.brain_catalog import ProviderId
+   |                                         ^^^^^^^^^^
+22 | from trader_domain.brain_wire import (
+23 |     FRAME_HEADER_BYTES,
+   |
+help: Move into type-checking block
+
+line-too-long: Line too long (104 > 100)
+   --> src\trader_harness\supervisor\link.py:219:101
+    |
+217 |             async with asyncio.timeout(seconds):
+218 |                 reader, writer = await asyncio.open_unix_connection(str(self._endpoint))
+219 |                 if type(reader) is not asyncio.StreamReader or type(writer) is not asyncio.StreamWriter:
+    |                                                                                                     ^^^^
+220 |                     raise LinkRefusedError("native UNIX stream required")
+221 |                 self._reader, self._writer = reader, writer
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> src\trader_harness\supervisor\link.py:220:21
+    |
+218 |                 reader, writer = await asyncio.open_unix_connection(str(self._endpoint))
+219 |                 if type(reader) is not asyncio.StreamReader or type(writer) is not asyncio.StreamWriter:
+220 |                     raise LinkRefusedError("native UNIX stream required")
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+221 |                 self._reader, self._writer = reader, writer
+222 |                 peer = _peer_stamp(writer, self._endpoint)  # Before any HELLO bytes.
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> src\trader_harness\supervisor\link.py:230:21
+    |
+228 |                 self._incoming.take()
+229 |                 if _peer_stamp(writer, self._endpoint) != peer:
+230 |                     raise LinkRefusedError("core connection changed")
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+231 |                 if self._closed or self._writer is not writer:
+232 |                     raise LinkRefusedError("core link closed during hello")
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> src\trader_harness\supervisor\link.py:232:21
+    |
+230 |                     raise LinkRefusedError("core connection changed")
+231 |                 if self._closed or self._writer is not writer:
+232 |                     raise LinkRefusedError("core link closed during hello")
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+233 |                 self._peer = peer
+234 |                 self._acknowledged = True
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> src\trader_harness\supervisor\link.py:255:21
+    |
+253 |                 self._incoming.take()
+254 |                 if _peer_stamp(writer, self._endpoint) != peer:
+255 |                     raise LinkRefusedError("core connection changed")
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+256 |                 return frame
+257 |         except asyncio.CancelledError:
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> src\trader_harness\supervisor\link.py:271:21
+    |
+269 |                 _reader, writer = self._channel()
+270 |                 if type(frame) is not LinkFrame:
+271 |                     raise LinkRefusedError("native application frame required")
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+272 |                 frame.__post_init__()
+273 |                 if frame.verb not in LINK_VERBS_TO_CORE or frame.verb is LinkVerb.HELLO:
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> src\trader_harness\supervisor\link.py:274:21
+    |
+272 |                 frame.__post_init__()
+273 |                 if frame.verb not in LINK_VERBS_TO_CORE or frame.verb is LinkVerb.HELLO:
+274 |                     raise LinkRefusedError("runner application verb required")
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+275 |                 provider: object = getattr(frame.body, "provider_id", None)
+276 |                 if provider is not self._provider:
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> src\trader_harness\supervisor\link.py:277:21
+    |
+275 |                 provider: object = getattr(frame.body, "provider_id", None)
+276 |                 if provider is not self._provider:
+277 |                     raise LinkRefusedError("frame provider differs")
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+278 |                 payload = encode_frame(frame)
+279 |                 self._outgoing.take()
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> src\trader_harness\supervisor\link.py:285:21
+    |
+283 |                     await writer.drain()
+284 |                 if _peer_stamp(writer, self._endpoint) != peer:
+285 |                     raise LinkRefusedError("core connection changed")
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+286 |         except asyncio.CancelledError:
+287 |             await self.aclose()
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> tests\unit\brain\test_link_client.py:254:101
+    |
+252 |     async def run() -> None:
+253 |         # 524289 bytes, one above the primary512KiB. Body is never sent.
+254 |         async with raw_unix_stream(tmp_path / "b", b"\x00\x08\x00\x01", hold=True) as (reader, _writer):
+    |                                                                                                     ^^^^
+255 |             with pytest.raises(FrameError) as caught:
+256 |                 await _read_frame(reader, 1)
+    |
+
+pytest-raises-too-broad: `pytest.raises(OSError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\brain\test_link_client.py:317:32
+    |
+315 |             assert aborts == [None]
+316 |             await asyncio.sleep(0)  # Let native abort release its socket.
+317 |             with pytest.raises(OSError):
+    |                                ^^^^^^^
+318 |                 os.fstat(descriptor)
+    |
+
+Found 12 errors.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

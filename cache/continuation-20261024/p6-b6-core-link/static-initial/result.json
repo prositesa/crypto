@@ -1,0 +1,60 @@
+{
+  "checks": [
+    {
+      "name": "ruff",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader_harness/supervisor/link.py",
+        "tests/unit/brain/test_link_client.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-b6-link",
+      "exit": 1,
+      "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-b6-core-link\\static-initial\\ruff.log",
+      "sha256": "6d13e9b85cf5e14b813d3abd90b398fbda4300bad0d9f50982eab9e7608c6214"
+    },
+    {
+      "name": "format",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--no-cache",
+        "--check",
+        "src/trader_harness/supervisor/link.py",
+        "tests/unit/brain/test_link_client.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-b6-link",
+      "exit": 1,
+      "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-b6-core-link\\static-initial\\format.log",
+      "sha256": "15a95ba0788ebd0f4c82311069ef065133f050077bf9c5147727a22ddcd4b171"
+    },
+    {
+      "name": "mypy",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-X",
+        "utf8",
+        "-m",
+        "mypy",
+        "--config-file",
+        "pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-b6-core-link\\static-initial\\mypy-cache",
+        "src/trader_harness/supervisor/link.py",
+        "tests/unit/brain/test_link_client.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-b6-link",
+      "exit": 1,
+      "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-b6-core-link\\static-initial\\mypy.log",
+      "sha256": "2ffcb9e294c758472c1fd7505ae1657b89354a6f46a2b15b8c5e03f58dd83bec"
+    }
+  ],
+  "syntax2": true,
+  "native": 0,
+  "pytest": 0,
+  "Docker": 0,
+  "runtime_product_imports": 0,
+  "mirror": false
+}

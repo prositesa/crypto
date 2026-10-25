@@ -1,0 +1,37 @@
+{
+  "ROOT_matching_fixture": "tests/unit/brain/test_prep_grok.py:203-216 currently asserts EARLY_BRAIN_GRANTS empty; preserve package/unknown/restricted controls and pin only exact two grants after claim",
+  "candidate_scanner_execution": "existing AST-only scanner; no product imports",
+  "findings": {
+    "src/trader_domain/brain_cli.py": [],
+    "src/trader_harness/supervisor/attest_client.py": [
+      {
+        "detail": "imports socket",
+        "line": 17,
+        "path": "src/trader_harness/supervisor/attest_client.py",
+        "rule": "SCOPE-NET"
+      },
+      {
+        "detail": "calls open_unix_connection",
+        "line": 456,
+        "path": "src/trader_harness/supervisor/attest_client.py",
+        "rule": "SCOPE-NET"
+      }
+    ],
+    "src/trader_harness/supervisor/runner.py": []
+  },
+  "grants_written": false,
+  "required_ROOT_only_rows": [
+    {
+      "detail": "imports socket",
+      "line": 17,
+      "path": "src/trader_harness/supervisor/attest_client.py",
+      "rule": "SCOPE-NET"
+    },
+    {
+      "detail": "calls open_unix_connection",
+      "line": 456,
+      "path": "src/trader_harness/supervisor/attest_client.py",
+      "rule": "SCOPE-NET"
+    }
+  ]
+}

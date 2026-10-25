@@ -204,7 +204,9 @@ def _file_operation(case: LinuxVaultCase, keys: KeyManager, operation: str) -> N
         assert keys.delete(LABEL)
 
 
-@pytest.mark.parametrize("operation", ["exists", "names", "record", "list", "public", "set-id", "delete"])
+@pytest.mark.parametrize(
+    "operation", ["exists", "names", "record", "list", "public", "set-id", "delete"]
+)
 def test_native_file_public_paths_never_decrypt_the_private_entry(
     file_pair: tuple[LinuxVaultCase, KeyManager], monkeypatch: pytest.MonkeyPatch, operation: str
 ) -> None:

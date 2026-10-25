@@ -1,0 +1,85 @@
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\ctl\test_real_wiring.py:9:1
+   |
+ 7 |   """
+ 8 |
+ 9 | / import asyncio
+10 | | import errno
+11 | | import os
+12 | | import sqlite3
+13 | | from pathlib import Path
+14 | |
+15 | | import pytest
+16 | |
+17 | | from tests.unit.binance_read import fixtures
+18 | | from tests.unit.binance_read.rig import (
+19 | |     SCRIPTED_ORIGIN,
+20 | |     SCRIPTED_SPOT_ORIGIN,
+21 | |     credentials_for,
+22 | |     loopback_rig,
+23 | |     scripted_rig,
+24 | | )
+25 | | from tests.unit.binance_read.scripted import query_of, response
+26 | | from tests.unit.config.support import row as config_row
+27 | | from tests.unit.config.support import valid_bootstrap
+28 | | from tests.unit.ctl.support import LABEL, new_clock
+29 | | from tests.unit.ctl.world import world
+30 | | from tests.unit.vault.recording_backend import RecordingBackend
+31 | | from tests.unit.vault.support import FaultyVault, canary
+32 | | from tests.unit.vault.test_vault_contract import LinuxVaultCase, linux_case
+33 | | from trader.admin.vault import filevault as file_owner
+34 | | from trader.admin.vault.fileformat import FileKeys, derive
+35 | | from trader.admin.vault.filevault import FileVault, VaultState
+36 | | from trader.admin.vault.vaultkey import IntakeProblem, VaultKey
+37 | | from trader.adapters.base import ExchangeAdapter, prove_read_only
+38 | | from trader.adapters.binance import BinanceAdapter, BinanceReadSettings
+39 | | from trader.adapters.binance.adapter import default_budgets
+40 | | from trader.adapters.binance.endpoints import HostKind
+41 | | from trader.admin.ctl.clock_service import BinanceClockBundle
+42 | | from trader.admin.ctl.real_wiring import (
+43 | |     PRODUCTION_COIN_M_ORIGIN,
+44 | |     PRODUCTION_FUTURES_ORIGIN,
+45 | |     PRODUCTION_SPOT_ORIGIN,
+46 | |     BinanceWiring,
+47 | |     RegistryDefaults,
+48 | |     production_settings,
+49 | | )
+50 | | from trader.admin.ctl.wiring import KeyNotReadyError
+51 | | from trader.admin.vault.errors import KeyMismatchError, VaultError, VaultUnavailableError
+52 | | from trader.admin.vault.keypairs import KeyManager, private_entry, record_entry
+53 | | from trader.admin.vault.memory import InMemoryVault
+54 | | from trader.admin.vault.scrub import Masker
+55 | | from trader.admin.vault.secret import Secret
+56 | | from trader.admin.vault.vault import Vault
+57 | | from trader.config import ConfigError, IssueKind, Settings, build_settings
+58 | | from trader.config import keys as k
+59 | | from trader.store.grade import SqliteGrade
+60 | | from trader_domain.key_model import ExchangeKeyModel
+61 | | from trader_domain.outcomes import ExchangeReadError, OutcomeClass
+   | |__________________________________________________________________^
+62 |
+63 |   LOOPBACK_ORIGIN = "http://127.0.0.1:9"
+   |
+help: Organize imports
+   |
+32 | from tests.unit.vault.test_vault_contract import LinuxVaultCase, linux_case
+   - from trader.admin.vault import filevault as file_owner
+   - from trader.admin.vault.fileformat import FileKeys, derive
+   - from trader.admin.vault.filevault import FileVault, VaultState
+   - from trader.admin.vault.vaultkey import IntakeProblem, VaultKey
+33 | from trader.adapters.base import ExchangeAdapter, prove_read_only
+--------------------------------------------------------------------------------
+46 | from trader.admin.ctl.wiring import KeyNotReadyError
+47 + from trader.admin.vault import filevault as file_owner
+48 | from trader.admin.vault.errors import KeyMismatchError, VaultError, VaultUnavailableError
+49 + from trader.admin.vault.fileformat import FileKeys, derive
+50 + from trader.admin.vault.filevault import FileVault, VaultState
+51 | from trader.admin.vault.keypairs import KeyManager, private_entry, record_entry
+--------------------------------------------------------------------------------
+55 | from trader.admin.vault.vault import Vault
+56 + from trader.admin.vault.vaultkey import IntakeProblem, VaultKey
+57 | from trader.config import ConfigError, IssueKind, Settings, build_settings
+   |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

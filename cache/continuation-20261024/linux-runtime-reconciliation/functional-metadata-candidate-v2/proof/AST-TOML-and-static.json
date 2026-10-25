@@ -1,0 +1,123 @@
+{
+  "all_original_TOML_exact_except_appended_contract_and_registration": true,
+  "original_contracts_22_unchanged": true,
+  "native_Win32_contract_and_fixture_exact": true,
+  "contracts_module_AST_exact_after_removing_new23rdrow": true,
+  "all_original_import_contract_test_definitions_AST_exact": true,
+  "scope_grant_tripwire_boundary_three_bytes_exact_b2f": true,
+  "driver_AST_parsed_not_run": true,
+  "new_tests": [
+    {
+      "node": "tests/architecture/test_import_contracts.py::test_the_primitive_contract_has_exact_scope_and_a_supported_registered_plugin",
+      "expected_source_cases": 1
+    },
+    {
+      "node": "tests/architecture/test_import_contracts.py::test_the_real_linter_loads_the_primitive_plugin_from_this_repository",
+      "expected_source_cases": 1
+    },
+    {
+      "node": "tests/architecture/test_import_contracts.py::test_the_fixture_uses_regular_local_roots_and_its_actual_producer",
+      "expected_source_cases": 1
+    },
+    {
+      "node": "tests/architecture/test_import_contracts.py::test_each_primitive_import_independently_breaks_only_its_contract",
+      "expected_source_cases": 2
+    },
+    {
+      "node": "tests/architecture/test_import_contracts.py::test_each_original_windows_import_still_breaks_only_the_native_vault_contract",
+      "expected_source_cases": 2
+    },
+    {
+      "node": "tests/architecture/test_import_contracts.py::test_a_near_prefix_is_not_a_forbidden_primitive",
+      "expected_source_cases": 2
+    },
+    {
+      "node": "tests/architecture/test_import_contracts.py::test_the_primitive_contract_does_not_forbid_the_owned_admin_vault",
+      "expected_source_cases": 2
+    },
+    {
+      "node": "tests/architecture/test_import_contracts.py::test_the_legacy_signer_is_not_caught_by_a_broader_crypto_root_ban",
+      "expected_source_cases": 1
+    },
+    {
+      "node": "tests/architecture/test_import_contracts.py::test_the_primitive_scan_includes_a_configured_package_initializer",
+      "expected_source_cases": 1
+    },
+    {
+      "node": "tests/architecture/test_import_contracts.py::test_the_primitive_ast_rule_catches_alias_members_and_deferred_imports",
+      "expected_source_cases": 6
+    },
+    {
+      "node": "tests/architecture/test_import_contracts.py::test_the_primitive_contract_refuses_empty_or_nonliteral_configuration",
+      "expected_source_cases": 6
+    },
+    {
+      "node": "tests/architecture/test_import_contracts.py::test_the_primitive_contract_requires_both_configured_lists",
+      "expected_source_cases": 2
+    },
+    {
+      "node": "tests/architecture/test_import_contracts.py::test_the_primitive_scan_cannot_keep_a_missing_source",
+      "expected_source_cases": 3
+    },
+    {
+      "node": "tests/architecture/test_import_contracts.py::test_the_primitive_scan_refuses_malformed_source_instead_of_reporting_kept",
+      "expected_source_cases": 1
+    },
+    {
+      "node": "tests/architecture/test_import_contracts.py::test_a_fixture_without_a_configured_regular_root_cannot_fall_back_to_real_source",
+      "expected_source_cases": 1
+    }
+  ],
+  "expected_new_test_cases_from_literal_source": 32,
+  "actual_collected_or_run": 0,
+  "static_final": [
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "ruff": 0,
+      "format": 0,
+      "format_AST_exact": true,
+      "sha256": "ec17ecc65edba22ac49976cb35b122151e45bb8d03034c9aeeed8368eeb98bb5"
+    },
+    {
+      "path": "tests/architecture/rules/linter.py",
+      "ruff": 0,
+      "format": 0,
+      "format_AST_exact": true,
+      "sha256": "3fef35cfd89af699b9701ec4e73c09ba2440a1f922061f5a3cb618e07c9b6a9a"
+    },
+    {
+      "path": "tests/architecture/rules/scope.py",
+      "ruff": 0,
+      "format": 0,
+      "format_AST_exact": true,
+      "sha256": "2b056cdd995d95f15753e8f9345e2477b4c4d11d33421a01fc2572844e6dc898"
+    },
+    {
+      "path": "tests/architecture/rules/vault_crypto.py",
+      "format": 0,
+      "ruff": 0,
+      "sha256": "1d5e577837348161bb9824f962daf34117656bf05f361d61a5c10cd20974b00c"
+    },
+    {
+      "path": "tests/architecture/test_import_contracts.py",
+      "format": 0,
+      "ruff": 0,
+      "AST_exact_style_only": true,
+      "sha256": "7d9bfe58d066c762d4e3680f36831edaab1328c4d7603436cd9a79374997f4f1"
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "ruff": 0,
+      "format": 0,
+      "format_AST_exact": true,
+      "sha256": "419bb56fe61b9e54bf5ef19ab0dcad38c04a1c2a7562a01097525deec9d53d94"
+    },
+    {
+      "path": "tests/unit/boundary/test_scope_rule.py",
+      "ruff": 0,
+      "format": 0,
+      "format_AST_exact": true,
+      "sha256": "4e8046f7497f7aaf67407e06a112483fe6b60d58393ed522ac94475812f00680"
+    }
+  ]
+}

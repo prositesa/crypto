@@ -1,0 +1,23 @@
+line-too-long: Line too long (117 > 100)
+  --> src\trader\admin\vault\keypairs.py:17:101
+   |
+15 | signature into the base64 text Binance expects). An RSA-2048 private key is about 1,2 KB as PKCS#8
+16 | DER; the native Linux FileVault stores it in the authenticated encrypted index. The retained
+17 | Windows implementation does not fit it in a Credential Manager blob (2,560 bytes, stored as UTF-16 base64), so on the
+   |                                                                                                     ^^^^^^^^^^^^^^^^^
+18 | real Windows vault it needs the DPAPI overflow directory (``WindowsVault(overflow_dir=...)``); a
+19 | vault without one refuses it (``SecretTooLargeError``) and ``generate`` leaves nothing behind.
+   |
+
+line-too-long: Line too long (115 > 100)
+  --> src\trader\admin\vault\keypairs.py:35:101
+   |
+33 | whose record is missing) and ``delete`` of a half pair by the ``key delete`` command (same existence
+34 | test). ``record``, ``public_key_pem``, ``api_key_id``, ``list_keys`` and ``set_api_key_id`` read the
+35 | ``_meta`` entry only. The native Linux FileVault decrypts the authenticated index for existence/names, but does not
+   |                                                                                                     ^^^^^^^^^^^^^^^
+36 | decrypt an entry until fetch. Thus private-entry existence/list/delete do not decrypt the private
+37 | value; verify/signer fetch it once. Retained Windows-backend limits are historical:
+   |
+
+Found 2 errors.

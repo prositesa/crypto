@@ -9,11 +9,14 @@ encoding, and any 10-character fragment of those, so a truncated leak is found a
 """
 
 import dataclasses
+import errno
+import os
 import io
 import logging
 import traceback
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from pathlib import Path
 
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -28,7 +31,10 @@ from tests.unit.vault.support import (
     leaked_fragments,
     run,
 )
+from tests.unit.vault.test_vault_contract import linux_case
 from trader.admin.vault import commands
+from trader.admin.vault import filevault as file_owner
+from trader.admin.vault import production
 from trader.admin.vault.commands import CommandContext, run_command
 from trader.admin.vault.errors import VaultError, VaultUnavailableError
 from trader.admin.vault.keypairs import KeyManager, private_entry
@@ -36,6 +42,7 @@ from trader.admin.vault.memory import InMemoryVault
 from trader.admin.vault.scrub import Masker
 from trader.admin.vault.secret import Secret
 from trader.admin.vault.vault import Vault
+from trader.admin.vault.vaultkey import VaultKey
 from trader_domain.clock import ManualClock
 
 RFC_SEED = bytes.fromhex("9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60")
@@ -485,3 +492,59 @@ def test_the_whole_flow_on_the_real_credential_manager_leaks_nothing(
     )
     assert real_vault.names() == ()
     assert_no_leak(outcome, caplog.text, "")
+
+
+@pytest.mark.parametrize("write_fails", [False, True], ids=["stored", "native-write-refused"])
+def test_native_file_flow_masks_delivered_master_and_private_material_on_success_and_error(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
+    capfd: pytest.CaptureFixture[str],
+    write_fails: bool,
+) -> None:
+    case = linux_case(tmp_path, "trader")
+    with VaultKey(bytes(range(32))) as master:
+        master_text = master.render_text()
+    reader, writer = os.pipe()
+    try:
+        os.write(writer, f"current={master_text}\nnext=\n".encode("ascii"))
+    finally:
+        os.close(writer)
+    monkeypatch.setattr(production, "VAULT_DIRECTORY", str(case.directory))
+    composed = production.production_vault(case.clock, key_fd=reader)
+    out, err = io.StringIO(), io.StringIO()
+    context = production.create_context(composed, FakeConsole(), out, err)
+    context = dataclasses.replace(
+        context,
+        keys=KeyManager(
+            composed.vault, case.clock, key_source=rfc_key, secret_observer=context.masker.add
+        ),
+    )
+    before = (case.directory / "vault.tv1").read_bytes()
+
+    def refused(_fd: int, _data: object) -> int:
+        raise OSError(errno.EIO, f"synthetic foreign frame {master_text} {RFC_DER.hex()}")
+
+    if write_fails:
+        monkeypatch.setattr(file_owner, "_w_write", refused)
+    caplog.set_level(logging.DEBUG)
+    code = run_command(context, ["key", "generate", "native_read"])
+    assert code == (1 if write_fails else 0)
+    if write_fails:
+        assert "STORAGE_UNAVAILABLE" in err.getvalue()
+        assert (case.directory / "vault.tv1").read_bytes() == before
+        assert not case.vault.exists(private_entry("native_read"))
+    else:
+        assert "BEGIN PUBLIC KEY" in out.getvalue()
+        assert case.vault.exists(private_entry("native_read"))
+    context.out.line(f"registered master positive control: {master_text}")
+    context.err.line(master_text)
+    assert "***" in out.getvalue()
+    assert err.getvalue().splitlines()[-1] == "***"
+    outcome = Outcome(
+        text=[out.getvalue(), err.getvalue()],
+        secrets=[master_text, bytes(range(32)), RFC_DER, RFC_DER[-32:]],
+    )
+    streams = capfd.readouterr()
+    assert_no_leak(outcome, caplog.text, streams.out + streams.err)
+    assert streams.out == streams.err == ""

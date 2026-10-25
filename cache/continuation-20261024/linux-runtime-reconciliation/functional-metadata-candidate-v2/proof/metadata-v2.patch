@@ -1,0 +1,793 @@
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -298,6 +298,9 @@
+   "trader_lab", "trader_safebox",
+ ]
+ include_external_packages = true
++contract_types = [
++  "vault_primitive_imports: tests.architecture.rules.vault_crypto.VaultPrimitiveImportContract",
++]
+ 
+ # BEGIN IMPORT-LINTER CONTRACTS (owner: boundary agent)
+ # Every contract below is a rule that a document states, and holds on the Step 1b skeleton.
+@@ -596,4 +599,18 @@
+ # package, so the whole of cryptography is forbidden (a superset of its signing and AEAD parts).
+ allow_indirect_imports = true
+ broken_contract_guidance = "AR-SB-03 (si-design 4.9 TW3; P5 AMENDMENT 5 E0): outside trader_safebox no module imports cryptography (signing or AEAD primitives) or smtplib; only the safe box signs, seals and sends mail. The legacy holders trader.adapters.base.transport and trader.admin.vault are not sources until Phase 5 and LX L6 move them."
++[[tool.importlinter.contracts]]
++id = "AR-B-01-VAULT-PRIMITIVES"
++name = "AR-B-01: cipher and KDF primitives stay in admin"
++type = "vault_primitive_imports"
++source_modules = [
++  "trader.config", "trader.store", "trader.bus", "trader.sys", "trader.marketdata",
++  "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.adapters",
++  "trader.agent", "trader.tools", "trader.learn",
++]
++forbidden_modules = [
++  "cryptography.hazmat.primitives.ciphers", "cryptography.hazmat.primitives.kdf",
++]
++broken_contract_guidance = "Q-SI3-1/A3 and Linux L6/L7: direct cipher and KDF primitive imports belong in trader.admin; the sole credential importer is separately pinned by the scope rule. Original Win32 and SAFE_BOX graph contracts remain in force."
++
+ # END IMPORT-LINTER CONTRACTS
+--- a/tests/architecture/rules/contracts.py
++++ b/tests/architecture/rules/contracts.py
+@@ -368,6 +368,26 @@
+         },
+         scalars={"allow_indirect_imports": True},
+     ),
++    ContractSpec(
++        contract_id="AR-B-01-VAULT-PRIMITIVES",
++        name="AR-B-01: cipher and KDF primitives stay in admin",
++        kind="vault_primitive_imports",
++        document="Q-SI3-1/A3; Linux L6/L7; SECURITY section 4",
++        options={
++            "source_modules": CORE_PACKAGES - {"trader.admin"},
++            "forbidden_modules": frozenset(
++                {
++                    "cryptography.hazmat.primitives.ciphers",
++                    "cryptography.hazmat.primitives.kdf",
++                }
++            ),
++        },
++        fixture={
++            "trader/adapters/base/vault_primitive_leak.py": (
++                "from cryptography.hazmat.primitives.ciphers.aead import AESGCM\n"
++            )
++        },
++    ),
+ )
+ 
+ 
+--- a/tests/architecture/rules/scope.py
++++ b/tests/architecture/rules/scope.py
+@@ -735,6 +735,20 @@
+ PHASE_4_PACKAGES = frozenset({"trader.risk"})
+ 
+ 
++# L6 owns exactly one credential import. Q-SI3-1/A3 retains the CORE Linux vault
++# until SI9; this grants no SAFE_BOX import or other credential capability.
++LINUX_PORT_GRANTS: tuple[Grant, ...] = (
++    Grant(
++        "src/trader/admin/vault/fileformat.py",
++        "SCOPE-CRED",
++        "imports cryptography",
++        "readme-answers 2026-10-15 'Windows dropped' and 'Linux port approvals'; "
++        "RULES-PRECEDENCE M§56 amendment; ARCHITECTURE AR-P-02",
++        "AES-256-GCM sealing of the encrypted local vault",
++    ),
++)
++
++
+ def apply_grants(findings: list[Violation], grants: tuple[Grant, ...]) -> list[Violation]:
+     """The findings that no grant names exactly. Order is kept."""
+     return [finding for finding in findings if not any(grant.matches(finding) for grant in grants)]
+--- a/tests/architecture/test_tripwires.py
++++ b/tests/architecture/test_tripwires.py
+@@ -13,6 +13,7 @@
+ from tests.architecture.rules.hygiene import scan_import_time_state, scan_suppressions
+ from tests.architecture.rules.money import scan_money_floats
+ from tests.architecture.rules.scope import (
++    LINUX_PORT_GRANTS,
+     PHASE_2_GRANTS,
+     PHASE_2_PACKAGES,
+     PHASE_3_GRANTS,
+@@ -92,6 +93,8 @@
+ BEFORE_KRAKEN_PACKAGES = CODE_PACKAGES
+ CODE_PACKAGES |= KR_PACKAGES
+ ALL_GRANTS += KR_GRANTS
++# L6: one separately pinned Linux file-vault credential import, no generic rule change.
++ALL_GRANTS += LINUX_PORT_GRANTS
+ # `trader` itself says "Phases 1 to 19, per sub-package": it names Phase 1 but holds no code.
+ ROOT_PACKAGE = "trader"
+ 
+@@ -207,8 +210,8 @@
+ 
+ 
+ def test_no_phase_3_grant_names_a_trade_credential_process_later_or_stream_finding() -> None:
+-    """G12: Phase 3 is read only. Only Phase 2 rows (compared by identity) use these rules."""
+-    assert new_restricted_grants(PHASE_2_GRANTS, PHASE_3_GRANTS) == []
++    """G12 stays read only; only original Phase 2/L6 rows count as earlier identities."""
++    assert new_restricted_grants(PHASE_2_GRANTS + LINUX_PORT_GRANTS, PHASE_3_GRANTS) == []
+ 
+ 
+ def test_phase_2_grants_hold_no_process_and_no_stream_grant() -> None:
+@@ -494,3 +497,32 @@
+     for path in SRC_CODE:
+         findings += scan_suppressions(path.read_text(encoding="utf-8"), label_of(path))
+     assert _render(findings) == []
++
++
++def test_linux_port_grants_are_exactly_the_single_literal_file_vault_import() -> None:
++    """Independent literal: a second row or a changed capability is a failure."""
++    assert len(LINUX_PORT_GRANTS) == 1
++    assert [
++        (row.path, row.rule, row.detail, row.document, row.reason) for row in LINUX_PORT_GRANTS
++    ] == [
++        (
++            "src/trader/admin/vault/fileformat.py",
++            "SCOPE-CRED",
++            "imports cryptography",
++            (
++                "readme-answers 2026-10-15 'Windows dropped' and 'Linux port approvals'; "
++                "RULES-PRECEDENCE M§56 amendment; ARCHITECTURE AR-P-02"
++            ),
++            "AES-256-GCM sealing of the encrypted local vault",
++        )
++    ]
++
++
++def test_linux_port_grant_is_live_and_used_once_by_the_real_scope_tables() -> None:
++    row = LINUX_PORT_GRANTS[0]
++    assert (PROJECT_ROOT / row.path).is_file()
++    assert sum(grant is row for grant in ALL_GRANTS) == 1
++    assert tuple(grant for grant in ALL_GRANTS if grant.path == row.path) == (row,)
++    assert all(grant is not row for grant in PHASE_2_GRANTS + PHASE_3_GRANTS)
++    assert row.document.strip()
++    assert row.reason.strip()
+--- a/tests/unit/boundary/test_scope_rule.py
++++ b/tests/unit/boundary/test_scope_rule.py
+@@ -14,6 +14,7 @@
+     _STREAM_WRITE_VERBS,
+     BULK_VERBS,
+     BULK_WORDS,
++    LINUX_PORT_GRANTS,
+     NETWORK_CALL_NAMES,
+     NETWORK_MODULES,
+     NOUN_FIRST_VERBS,
+@@ -1349,3 +1350,84 @@
+         return events
+ 
+     assert run(scope_rule._stream_findings) == run(_before_native_empty_bypass())
++
++
++# L6 adds a separate one-row table; the original Phase 2/3 tables above stay exact.
++def _assert_exact_linux_port_rows(rows: tuple[Grant, ...]) -> None:
++    assert len(rows) == 1
++    assert [(row.path, row.rule, row.detail, row.document, row.reason) for row in rows] == [
++        (
++            "src/trader/admin/vault/fileformat.py",
++            "SCOPE-CRED",
++            "imports cryptography",
++            (
++                "readme-answers 2026-10-15 'Windows dropped' and 'Linux port approvals'; "
++                "RULES-PRECEDENCE M§56 amendment; ARCHITECTURE AR-P-02"
++            ),
++            "AES-256-GCM sealing of the encrypted local vault",
++        )
++    ]
++
++
++def test_linux_port_table_has_only_its_literal_owned_crypto_row() -> None:
++    _assert_exact_linux_port_rows(LINUX_PORT_GRANTS)
++
++
++@pytest.mark.parametrize(
++    "path", ["src/trader/admin/vault/fileformat.py", "src/trader/admin/vault/filevault.py"]
++)
++def test_a_second_linux_port_grant_cannot_pass_the_literal_pin(path: str) -> None:
++    extra = Grant(path, "SCOPE-CRED", "imports cryptography", "unapproved", "unapproved")
++    with pytest.raises(AssertionError):
++        _assert_exact_linux_port_rows((*LINUX_PORT_GRANTS, extra))
++
++
++@pytest.mark.parametrize(
++    "source",
++    [
++        "from cryptography.hazmat.primitives.ciphers.aead import AESGCM\n",
++        "from cryptography.hazmat.primitives.kdf.hkdf import HKDF\n",
++    ],
++    ids=["AEAD", "HKDF"],
++)
++def test_linux_port_grant_matches_the_original_raw_crypto_finding(source: str) -> None:
++    found = scan_text(scan_scope_law, source, label="src/trader/admin/vault/fileformat.py")
++    assert [(row.rule, row.detail) for row in found] == [("SCOPE-CRED", "imports cryptography")]
++    assert apply_grants(found, LINUX_PORT_GRANTS) == []
++    assert unused_grants(found, LINUX_PORT_GRANTS) == []
++
++
++@pytest.mark.parametrize(
++    "path",
++    [
++        "src/trader/admin/vault/filevault.py",
++        "src/trader/admin/vault/vaultkey.py",
++        "src/trader/admin/vault/fileformat_extra.py",
++        "src/trader/risk/crypto.py",
++    ],
++)
++def test_linux_port_grant_does_not_authorize_crypto_in_another_file(path: str) -> None:
++    source = "from cryptography.hazmat.primitives.ciphers.aead import AESGCM\n"
++    found = scan_text(scan_scope_law, source, label=path)
++    assert [(row.rule, row.detail) for row in found] == [("SCOPE-CRED", "imports cryptography")]
++    assert apply_grants(found, LINUX_PORT_GRANTS) == found
++
++
++def test_linux_port_crypto_grant_does_not_hide_other_restricted_imports() -> None:
++    source = "import cryptography\nimport getpass\nimport subprocess\n"
++    found = scan_text(scan_scope_law, source, label="src/trader/admin/vault/fileformat.py")
++    remaining = apply_grants(found, LINUX_PORT_GRANTS)
++    assert {(row.rule, row.detail) for row in remaining} == {
++        ("SCOPE-CRED", "imports getpass"),
++        ("SCOPE-PROC", "imports subprocess"),
++    }
++
++
++def test_linux_port_identity_does_not_forgive_a_new_equal_restricted_row() -> None:
++    original = LINUX_PORT_GRANTS[0]
++    copied = Grant(
++        original.path, original.rule, original.detail, original.document, original.reason
++    )
++    assert copied == original
++    assert copied is not original
++    assert new_restricted_grants(PHASE_2_GRANTS + LINUX_PORT_GRANTS, (copied,)) == [copied]
+--- a/tests/architecture/rules/vault_crypto.py
++++ b/tests/architecture/rules/vault_crypto.py
+@@ -0,0 +1,143 @@
++"""Direct primitive imports outside admin: an AST contract for external submodules.
++
++import-linter's native forbidden contract supports external *root* packages only.
++This separate contract checks the two documented dotted primitive prefixes while
++leaving every original graph contract, including the Win32 rule, unchanged.
++"""
++
++import ast
++import keyword
++import os
++from collections.abc import Iterable
++from dataclasses import dataclass
++from pathlib import Path
++from typing import TYPE_CHECKING, cast
++
++from importlinter.application import output
++from importlinter.domain import fields
++from importlinter.domain.contract import Contract, ContractCheck, InvalidContractOptions
++
++if TYPE_CHECKING:
++    from grimp import ImportGraph
++
++
++class PrimitiveScanError(ValueError):
++    """The configured source cannot be checked completely; never a kept result."""
++
++
++@dataclass(frozen=True, slots=True)
++class PrimitiveImport:
++    """One actual, direct AST import of a forbidden dotted prefix."""
++
++    path: str
++    line: int
++    module: str
++
++
++def _module_name(value: str) -> bool:
++    parts = value.split(".")
++    return len(parts) >= 2 and all(
++        part.isidentifier() and not keyword.iskeyword(part) for part in parts
++    )
++
++
++def _literal_names(values: Iterable[str], *, option: str) -> tuple[str, ...]:
++    names = tuple(sorted(values))
++    if not names or any(not _module_name(name) for name in names):
++        raise PrimitiveScanError(f"{option} requires nonempty literal dotted module names")
++    return names
++
++
++def scan_primitive_imports(
++    source: str, *, label: str, forbidden_modules: Iterable[str]
++) -> tuple[PrimitiveImport, ...]:
++    """Scan all AST depths; aliases/from-member spellings retain exact dot boundaries."""
++    prefixes = _literal_names(forbidden_modules, option="forbidden_modules")
++    try:
++        tree = ast.parse(source, filename=label)
++    except (SyntaxError, ValueError) as error:
++        raise PrimitiveScanError(f"cannot parse {label}") from error
++    findings: set[PrimitiveImport] = set()
++    for node in ast.walk(tree):
++        if isinstance(node, ast.Import):
++            names = (alias.name for alias in node.names)
++        elif isinstance(node, ast.ImportFrom) and not node.level and node.module:
++            names = (node.module, *(f"{node.module}.{alias.name}" for alias in node.names))
++        else:
++            continue
++        for name in names:
++            if any(name == prefix or name.startswith(prefix + ".") for prefix in prefixes):
++                findings.add(PrimitiveImport(label, node.lineno, name))
++    return tuple(sorted(findings, key=lambda row: (row.path, row.line, row.module)))
++
++
++def _walk_error(error: OSError) -> None:
++    raise PrimitiveScanError("cannot enumerate a configured source package") from error
++
++
++def scan_primitive_packages(
++    project: Path, *, source_modules: Iterable[str], forbidden_modules: Iterable[str]
++) -> tuple[PrimitiveImport, ...]:
++    """Read only the declared regular packages from this project's own src directory."""
++    sources = _literal_names(source_modules, option="source_modules")
++    prefixes = _literal_names(forbidden_modules, option="forbidden_modules")
++    root = (project / "src").resolve()
++    if not root.is_dir():
++        raise PrimitiveScanError("project src directory is missing")
++    findings: list[PrimitiveImport] = []
++    paths: set[Path] = set()
++    for name in sources:
++        package = root.joinpath(*name.split("."))
++        if not package.resolve().is_relative_to(root):
++            raise PrimitiveScanError("source package leaves this project's src directory")
++        if not package.is_dir() or not (package / "__init__.py").is_file():
++            raise PrimitiveScanError(f"source package is missing: {name}")
++        for directory, subdirectories, filenames in os.walk(package, onerror=_walk_error):
++            parent = Path(directory)
++            if any((parent / child).is_symlink() for child in subdirectories):
++                raise PrimitiveScanError("source package contains a linked directory")
++            paths.update(parent / child for child in filenames if child.endswith(".py"))
++    for path in sorted(paths):
++        if not path.resolve().is_relative_to(root):
++            raise PrimitiveScanError("source path leaves this project's src directory")
++        label = path.relative_to(root).as_posix()
++        try:
++            source = path.read_text(encoding="utf-8")
++        except (OSError, UnicodeError) as error:
++            raise PrimitiveScanError(f"cannot read {label}") from error
++        findings.extend(scan_primitive_imports(source, label=label, forbidden_modules=prefixes))
++    return tuple(findings)
++
++
++class VaultPrimitiveImportContract(Contract):
++    """Supported import-linter extension for direct cipher/KDF imports outside admin."""
++
++    source_modules = fields.SetField(subfield=fields.StringField())
++    forbidden_modules = fields.SetField(subfield=fields.StringField())
++
++    def validate(self) -> None:
++        errors: dict[str, str] = {}
++        for option in ("source_modules", "forbidden_modules"):
++            try:
++                _literal_names(getattr(self, option), option=option)
++            except PrimitiveScanError as error:
++                errors[option] = str(error)
++        if errors:
++            raise InvalidContractOptions(errors)
++
++    def check(self, graph: "ImportGraph", verbose: bool) -> ContractCheck:
++        del graph, verbose
++        try:
++            findings = scan_primitive_packages(
++                Path.cwd(),
++                source_modules=cast("Iterable[str]", self.source_modules),
++                forbidden_modules=cast("Iterable[str]", self.forbidden_modules),
++            )
++        except (OSError, PrimitiveScanError) as error:
++            return ContractCheck(kept=False, metadata={"violations": [str(error)]})
++        violations = [f"{row.path}:{row.line}: imports {row.module}" for row in findings]
++        return ContractCheck(kept=not violations, metadata={"violations": violations})
++
++    def render_broken_contract(self, check: ContractCheck) -> None:
++        for violation in check.metadata["violations"]:
++            output.print_error(violation)
+--- a/tests/architecture/rules/linter.py
++++ b/tests/architecture/rules/linter.py
+@@ -11,6 +11,7 @@
+ import shutil
+ import subprocess
+ import sys
++import tomllib
+ from collections.abc import Mapping
+ from dataclasses import dataclass
+ from pathlib import Path
+@@ -18,11 +19,49 @@
+ from tests.architecture.rules.sources import SRC_ROOT
+ from tests.conftest import PROJECT_ROOT
+ 
+-_DRIVER = (
+-    "import sys\n"
+-    "from importlinter.cli import lint_imports\n"
+-    "sys.exit(lint_imports(no_cache=True, no_logo=True))\n"
+-)
++_DRIVER = """import importlib.machinery
++import importlib.util
++import json
++from pathlib import Path
++import sys
++import tomllib
++with open("pyproject.toml", "rb") as config_file:
++    config = tomllib.load(config_file)["tool"]["importlinter"]
++source_root = Path("src").resolve()
++origins = {}
++for name in config["root_packages"]:
++    spec = importlib.util.find_spec(name)
++    expected = source_root / name / "__init__.py"
++    if spec is None or spec.origin is None or Path(spec.origin).resolve() != expected:
++        raise RuntimeError("fixture package origin mismatch: " + name)
++    origins[name] = str(Path(spec.origin).resolve())
++plugin_name = "tests.architecture.rules.vault_crypto"
++plugin = importlib.util.find_spec(plugin_name)
++expected_plugin = Path(sys.argv[1]).resolve()
++if plugin is None or plugin.origin is None or Path(plugin.origin).resolve() != expected_plugin:
++    raise RuntimeError("vault primitive contract origin mismatch")
++origins[plugin_name] = str(expected_plugin)
++print("IMPORT_LINTER_ORIGINS " + json.dumps(origins, sort_keys=True), flush=True)
++if sys.argv[2] == "fixture":
++    source_origins = {}
++    for path in sorted(source_root.rglob("*.py")):
++        if not path.read_bytes():
++            continue
++        relative = path.relative_to(source_root)
++        if path.name == "__init__.py":
++            module = ".".join(relative.parts[:-1])
++            search = path.parent.parent
++        else:
++            module = ".".join((*relative.parts[:-1], path.stem))
++            search = path.parent
++        spec = importlib.machinery.PathFinder.find_spec(module, [str(search)])
++        if spec is None or spec.origin is None or Path(spec.origin).resolve() != path.resolve():
++            raise RuntimeError("fixture producer origin mismatch: " + module)
++        source_origins[module] = str(path.resolve())
++    print("IMPORT_LINTER_SOURCES " + json.dumps(source_origins, sort_keys=True), flush=True)
++from importlinter.cli import lint_imports
++sys.exit(lint_imports(no_cache=True, no_logo=True))
++"""
+ _VERDICT = re.compile(r"^(?P<name>.+) (?P<verdict>KEPT|BROKEN)\s*$")
+ _ANALYZED = re.compile(r"^Analyzed (?P<files>\d+) files, (?P<edges>\d+) dependencies\.\s*$")
+ KEPT = "KEPT"
+@@ -60,14 +99,22 @@
+     """Run the linter in ``project`` (pyproject.toml at its root, packages under ``src/``)."""
+     environment = {
+         **os.environ,
+-        "PYTHONPATH": str(project / "src"),
++        # The fixture's regular packages win. Only the test plugin comes from the
++        # repository root; adding PROJECT_ROOT/src would permit source fallback.
++        "PYTHONPATH": os.pathsep.join((str(project / "src"), str(PROJECT_ROOT))),
+         "PYTHONIOENCODING": "utf-8",
+         "PYTHONDONTWRITEBYTECODE": "1",
+         "COLUMNS": "1000",
+         "NO_COLOR": "1",
+     }
+     done = subprocess.run(
+-        [sys.executable, "-c", _DRIVER],
++        [
++            sys.executable,
++            "-c",
++            _DRIVER,
++            str(PROJECT_ROOT / "tests/architecture/rules/vault_crypto.py"),
++            "real" if project.resolve() == PROJECT_ROOT.resolve() else "fixture",
++        ],
+         cwd=project,
+         env=environment,
+         capture_output=True,
+@@ -93,4 +140,10 @@
+         target = root / "src" / relative
+         target.parent.mkdir(parents=True, exist_ok=True)
+         target.write_text(text, encoding="utf-8")
++    with (root / "pyproject.toml").open("rb") as handle:
++        roots = tomllib.load(handle)["tool"]["importlinter"]["root_packages"]
++    for name in roots:
++        init = root / "src" / name / "__init__.py"
++        if not init.is_file():
++            raise ValueError(f"fixture root package is not a regular package: {name}")
+     return root
+--- a/tests/architecture/test_import_contracts.py
++++ b/tests/architecture/test_import_contracts.py
+@@ -11,11 +11,13 @@
+   same pyproject.toml).
+ """
+ 
++import json
+ import tomllib
+ from pathlib import Path
+ from typing import Any
+ 
+ import pytest
++from importlinter.domain.contract import InvalidContractOptions
+ 
+ from tests.architecture.rules.contracts import (
+     CONTRACTS,
+@@ -32,6 +34,12 @@
+     run_import_linter,
+ )
+ from tests.architecture.rules.sources import python_files
++from tests.architecture.rules.vault_crypto import (
++    PrimitiveScanError,
++    VaultPrimitiveImportContract,
++    scan_primitive_imports,
++    scan_primitive_packages,
++)
+ from tests.conftest import PROJECT_ROOT
+ from tests.unit.scaffold.test_layout import EXPECTED_PACKAGES
+ 
+@@ -48,6 +56,7 @@
+         "AR-R-01-ENG",
+         "AR-R-01-SQL",
+         "AR-B-01-VAULT",
++        "AR-B-01-VAULT-PRIMITIVES",
+         "AR-D-01-ACYC",
+         "AR-D-06-SEAM",
+         "AR-D-08-MD",
+@@ -267,3 +276,267 @@
+     assert spec.options["forbidden_modules"] == frozenset(core | satellites)
+     assert spec.options["source_modules"] == frozenset({RISK_PACKAGE})
+     assert spec.scalars["allow_indirect_imports"] is False
++
++
++# Linux L6/L7: separate dotted primitive rule; the original Win32 graph rule stays exact.
++PRIMITIVE_CONTRACT_ID = "AR-B-01-VAULT-PRIMITIVES"
++PRIMITIVE_PREFIXES = frozenset(
++    {"cryptography.hazmat.primitives.ciphers", "cryptography.hazmat.primitives.kdf"}
++)
++PRIMITIVE_PLUGIN = "tests.architecture.rules.vault_crypto"
++
++
++def test_the_primitive_contract_has_exact_scope_and_a_supported_registered_plugin() -> None:
++    config = _configuration()
++    assert config["contract_types"] == [
++        (
++            "vault_primitive_imports: "
++            "tests.architecture.rules.vault_crypto.VaultPrimitiveImportContract"
++        )
++    ]
++    contract = _configured_contracts()[PRIMITIVE_CONTRACT_ID]
++    assert contract["type"] == "vault_primitive_imports"
++    assert set(contract["source_modules"]) == {
++        "trader.config",
++        "trader.store",
++        "trader.bus",
++        "trader.sys",
++        "trader.marketdata",
++        "trader.intel",
++        "trader.risk",
++        "trader.execution",
++        "trader.recon",
++        "trader.adapters",
++        "trader.agent",
++        "trader.tools",
++        "trader.learn",
++    }
++    assert set(contract["forbidden_modules"]) == {
++        "cryptography.hazmat.primitives.ciphers",
++        "cryptography.hazmat.primitives.kdf",
++    }
++    assert "ignore_imports" not in contract
++    assert "allow_indirect_imports" not in contract
++
++
++def _origin_line(run: LinterRun, prefix: str) -> dict[str, str]:
++    lines = [
++        line.removeprefix(prefix) for line in run.output.splitlines() if line.startswith(prefix)
++    ]
++    assert len(lines) == 1, run.output
++    value = json.loads(lines[0])
++    assert type(value) is dict
++    assert all(type(key) is str and type(path) is str for key, path in value.items())
++    return value
++
++
++def test_the_real_linter_loads_the_primitive_plugin_from_this_repository(
++    real_tree_run: LinterRun,
++) -> None:
++    origins = _origin_line(real_tree_run, "IMPORT_LINTER_ORIGINS ")
++    assert set(origins) == ROOT_PACKAGES | {PRIMITIVE_PLUGIN}
++    assert (
++        Path(origins[PRIMITIVE_PLUGIN])
++        == (PROJECT_ROOT / "tests/architecture/rules/vault_crypto.py").resolve()
++    )
++    for name in ROOT_PACKAGES:
++        assert Path(origins[name]) == (PROJECT_ROOT / "src" / name / "__init__.py").resolve()
++
++
++def test_the_fixture_uses_regular_local_roots_and_its_actual_producer(tmp_path: Path) -> None:
++    relative = "trader/adapters/base/vault_primitive_leak.py"
++    project = build_fixture_project(
++        tmp_path, {relative: "from cryptography.hazmat.primitives.kdf.hkdf import HKDF\n"}
++    )
++    run = run_import_linter(project)
++    origins = _origin_line(run, "IMPORT_LINTER_ORIGINS ")
++    assert set(origins) == ROOT_PACKAGES | {PRIMITIVE_PLUGIN}
++    for name in ROOT_PACKAGES:
++        expected = (tmp_path / "src" / name / "__init__.py").resolve()
++        assert expected.is_file()
++        assert Path(origins[name]) == expected
++    assert (
++        Path(origins[PRIMITIVE_PLUGIN])
++        == (PROJECT_ROOT / "tests/architecture/rules/vault_crypto.py").resolve()
++    )
++    assert _origin_line(run, "IMPORT_LINTER_SOURCES ") == {
++        "trader.adapters.base.vault_primitive_leak": str((tmp_path / "src" / relative).resolve())
++    }
++    assert run.broken() == {_contract_name(PRIMITIVE_CONTRACT_ID)}, run.output
++    assert run.returncode == 1
++
++
++@pytest.mark.parametrize(
++    "text",
++    [
++        "from cryptography.hazmat.primitives.ciphers.aead import AESGCM\n",
++        "from cryptography.hazmat.primitives.kdf.hkdf import HKDF\n",
++    ],
++    ids=["AEAD", "HKDF"],
++)
++def test_each_primitive_import_independently_breaks_only_its_contract(
++    text: str, tmp_path: Path
++) -> None:
++    run = run_import_linter(
++        build_fixture_project(tmp_path, {"trader/adapters/base/primitive.py": text})
++    )
++    assert run.broken() == {_contract_name(PRIMITIVE_CONTRACT_ID)}, run.output
++    assert set(run.verdicts) == {spec.name for spec in CONTRACTS}, run.output
++    assert run.returncode == 1
++
++
++@pytest.mark.parametrize("module", ["win32cred", "win32crypt"])
++def test_each_original_windows_import_still_breaks_only_the_native_vault_contract(
++    module: str, tmp_path: Path
++) -> None:
++    run = run_import_linter(
++        build_fixture_project(
++            tmp_path, {"trader/adapters/base/credential.py": f"import {module}\n"}
++        )
++    )
++    assert run.broken() == {_contract_name("AR-B-01-VAULT")}, run.output
++    assert run.returncode == 1
++
++
++@pytest.mark.parametrize("module", ["ciphers_extra", "kdf_extra"])
++def test_a_near_prefix_is_not_a_forbidden_primitive(module: str, tmp_path: Path) -> None:
++    run = run_import_linter(
++        build_fixture_project(
++            tmp_path,
++            {"trader/adapters/base/near.py": f"import cryptography.hazmat.primitives.{module}\n"},
++        )
++    )
++    assert run.returncode == 0, run.output
++    assert run.broken() == set()
++    assert set(run.verdicts.values()) == {KEPT}
++
++
++@pytest.mark.parametrize("module", ["ciphers.aead", "kdf.hkdf"])
++def test_the_primitive_contract_does_not_forbid_the_owned_admin_vault(
++    module: str, tmp_path: Path
++) -> None:
++    run = run_import_linter(
++        build_fixture_project(
++            tmp_path,
++            {"trader/admin/vault/owned.py": f"import cryptography.hazmat.primitives.{module}\n"},
++        )
++    )
++    assert run.returncode == 0, run.output
++    assert run.broken() == set()
++
++
++def test_the_legacy_signer_is_not_caught_by_a_broader_crypto_root_ban(tmp_path: Path) -> None:
++    run = run_import_linter(
++        build_fixture_project(
++            tmp_path,
++            {
++                "trader/adapters/base/transport/signing.py": (
++                    "from cryptography.hazmat.primitives.asymmetric import ed25519\n"
++                )
++            },
++        )
++    )
++    assert run.returncode == 0, run.output
++    assert run.broken() == set()
++
++
++def test_the_primitive_scan_includes_a_configured_package_initializer(tmp_path: Path) -> None:
++    run = run_import_linter(
++        build_fixture_project(
++            tmp_path,
++            {
++                "trader/adapters/__init__.py": (
++                    "from cryptography.hazmat.primitives.ciphers.aead import AESGCM\n"
++                )
++            },
++        )
++    )
++    assert run.broken() == {_contract_name(PRIMITIVE_CONTRACT_ID)}, run.output
++    assert run.returncode == 1
++
++
++@pytest.mark.parametrize(
++    "text",
++    [
++        "import cryptography.hazmat.primitives.ciphers as cipher\n",
++        "import cryptography.hazmat.primitives.kdf.hkdf as derive\n",
++        "from cryptography.hazmat.primitives import ciphers as cipher\n",
++        "from cryptography.hazmat.primitives import kdf as derive\n",
++        "if False:\n    from cryptography.hazmat.primitives.ciphers.aead import AESGCM\n",
++        "def delayed():\n    from cryptography.hazmat.primitives.kdf.hkdf import HKDF\n",
++    ],
++    ids=["import-cipher", "import-kdf", "from-cipher", "from-kdf", "conditional", "function"],
++)
++def test_the_primitive_ast_rule_catches_alias_members_and_deferred_imports(text: str) -> None:
++    rows = scan_primitive_imports(text, label="fixture.py", forbidden_modules=PRIMITIVE_PREFIXES)
++    assert rows
++    assert all(row.path == "fixture.py" and row.line > 0 for row in rows)
++    assert any(
++        row.module == prefix or row.module.startswith(prefix + ".")
++        for row in rows
++        for prefix in PRIMITIVE_PREFIXES
++    )
++
++
++@pytest.mark.parametrize(
++    ("option", "value"),
++    [
++        ("source_modules", []),
++        ("source_modules", ["trader.*"]),
++        ("source_modules", ["trader..adapters"]),
++        ("forbidden_modules", []),
++        ("forbidden_modules", ["cryptography.hazmat.**"]),
++        ("forbidden_modules", ["cryptography.hazmat..kdf"]),
++    ],
++)
++def test_the_primitive_contract_refuses_empty_or_nonliteral_configuration(
++    option: str, value: Any
++) -> None:
++    options = {
++        "source_modules": ["trader.adapters"],
++        "forbidden_modules": sorted(PRIMITIVE_PREFIXES),
++    }
++    options[option] = value
++    with pytest.raises(InvalidContractOptions):
++        VaultPrimitiveImportContract("invalid configuration", {}, options)
++
++
++@pytest.mark.parametrize("option", ["source_modules", "forbidden_modules"])
++def test_the_primitive_contract_requires_both_configured_lists(option: str) -> None:
++    options = {
++        "source_modules": ["trader.adapters"],
++        "forbidden_modules": sorted(PRIMITIVE_PREFIXES),
++    }
++    del options[option]
++    with pytest.raises(InvalidContractOptions):
++        VaultPrimitiveImportContract("missing configuration", {}, options)
++
++
++@pytest.mark.parametrize("missing", ["src", "package", "initializer"])
++def test_the_primitive_scan_cannot_keep_a_missing_source(tmp_path: Path, missing: str) -> None:
++    if missing != "src":
++        (tmp_path / "src").mkdir()
++    if missing == "initializer":
++        (tmp_path / "src/trader/adapters").mkdir(parents=True)
++    with pytest.raises(PrimitiveScanError, match="missing"):
++        scan_primitive_packages(
++            tmp_path,
++            source_modules=("trader.adapters",),
++            forbidden_modules=PRIMITIVE_PREFIXES,
++        )
++
++
++def test_the_primitive_scan_refuses_malformed_source_instead_of_reporting_kept() -> None:
++    with pytest.raises(PrimitiveScanError, match="cannot parse"):
++        scan_primitive_imports("def broken(:", label="bad.py", forbidden_modules=PRIMITIVE_PREFIXES)
++
++
++def test_a_fixture_without_a_configured_regular_root_cannot_fall_back_to_real_source(
++    tmp_path: Path,
++) -> None:
++    project = build_fixture_project(tmp_path, {})
++    (project / "src/trader/__init__.py").unlink()
++    run = run_import_linter(project)
++    assert run.returncode != 0, run.output
++    assert "fixture package origin mismatch: trader" in run.output
++    assert run.verdicts == {}

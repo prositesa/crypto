@@ -1,0 +1,91 @@
+{
+  "status": "FROZEN_METADATA_V2_EIGHT_CACHE_CANDIDATES_PEER_NATIVE_PENDING",
+  "source_root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\functional-metadata-candidate-v2\\source",
+  "source_release": "Existing completed syncwatch rounds1532+1591 at canonical89fb5641; root evidence0975aa7b. Manual59479/72540 LOCK_BUSY remain so.",
+  "supersedes_only_for_proposed_adoption": {
+    "b2f_source_ready_sha256": "b2f21df819afa94ab77bdac8f1ae79de915f6dce8aefd38d8de3253edf65fa69",
+    "approved_seam_sha256": "5eff685c7bf9f5402decc594477fc0968b23390741881ebee88c7057518d6ba8",
+    "original_held_source_preserved": true
+  },
+  "files": [
+    {
+      "path": "pyproject.toml",
+      "sha256": "0db0c12824a25ac78fcf6daaff1b45c3b431f1dd84689a2246c1136937ed9f81",
+      "bytes": 32471,
+      "preimage_sha256": "4a8dfab9f6a3168ae3262de377bc47a21c18ce01ef92a0656fccef37dbb5e683",
+      "actual_WT_before_sha256": "4a8dfab9f6a3168ae3262de377bc47a21c18ce01ef92a0656fccef37dbb5e683",
+      "actual_WT_matches_preimage": true
+    },
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "sha256": "ec17ecc65edba22ac49976cb35b122151e45bb8d03034c9aeeed8368eeb98bb5",
+      "bytes": 25439,
+      "preimage_sha256": "1c3af5f88c74d259678c3dad2e7a63f25d12161c24eaaa0419e1f155d83c864b",
+      "actual_WT_before_sha256": "1c3af5f88c74d259678c3dad2e7a63f25d12161c24eaaa0419e1f155d83c864b",
+      "actual_WT_matches_preimage": true
+    },
+    {
+      "path": "tests/architecture/rules/scope.py",
+      "sha256": "2b056cdd995d95f15753e8f9345e2477b4c4d11d33421a01fc2572844e6dc898",
+      "bytes": 63625,
+      "preimage_sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+      "actual_WT_before_sha256": "a42f2e8e5da99fbb2f2226a6fe82ebf7c3ed133579017b208ef8c4bfe74d269d",
+      "actual_WT_matches_preimage": true
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "sha256": "419bb56fe61b9e54bf5ef19ab0dcad38c04a1c2a7562a01097525deec9d53d94",
+      "bytes": 24210,
+      "preimage_sha256": "1e0c5f8ddc1bbaf24442217e63f4b94106b6c0527f5bba87af6942cba8493530",
+      "actual_WT_before_sha256": "1e0c5f8ddc1bbaf24442217e63f4b94106b6c0527f5bba87af6942cba8493530",
+      "actual_WT_matches_preimage": true
+    },
+    {
+      "path": "tests/unit/boundary/test_scope_rule.py",
+      "sha256": "4e8046f7497f7aaf67407e06a112483fe6b60d58393ed522ac94475812f00680",
+      "bytes": 66170,
+      "preimage_sha256": "8e8a6f5f316213113fcffaf434cc8aad92fff8e75b03c4c326fce5da73595c44",
+      "actual_WT_before_sha256": "8e8a6f5f316213113fcffaf434cc8aad92fff8e75b03c4c326fce5da73595c44",
+      "actual_WT_matches_preimage": true
+    },
+    {
+      "path": "tests/architecture/rules/vault_crypto.py",
+      "sha256": "1d5e577837348161bb9824f962daf34117656bf05f361d61a5c10cd20974b00c",
+      "bytes": 6141,
+      "preimage_sha256": null,
+      "actual_WT_before_sha256": null,
+      "actual_WT_matches_preimage": true
+    },
+    {
+      "path": "tests/architecture/rules/linter.py",
+      "sha256": "3fef35cfd89af699b9701ec4e73c09ba2440a1f922061f5a3cb618e07c9b6a9a",
+      "bytes": 6111,
+      "preimage_sha256": "1a804dddbd2e0ea78d32af864fb6193c2368f0c51833611121c27b57440dcccb",
+      "actual_WT_before_sha256": "1a804dddbd2e0ea78d32af864fb6193c2368f0c51833611121c27b57440dcccb",
+      "actual_WT_matches_preimage": true
+    },
+    {
+      "path": "tests/architecture/test_import_contracts.py",
+      "sha256": "7d9bfe58d066c762d4e3680f36831edaab1328c4d7603436cd9a79374997f4f1",
+      "bytes": 21925,
+      "preimage_sha256": "6abe8922d42cbdbda6ea7a43419b439c007058b3b74a3919c3f487a808d9a936",
+      "actual_WT_before_sha256": "6abe8922d42cbdbda6ea7a43419b439c007058b3b74a3919c3f487a808d9a936",
+      "actual_WT_matches_preimage": true
+    }
+  ],
+  "AST_TOML_proof_sha256": "e6f090bf6eb6db8181842ecf17d663c1e0b6e5b5dc14716d90ebffcfab2e81e8",
+  "patch_sha256": "6cb8c3da3783916fe843c9e416afe96592262bb7210758be39c1f60667bce9b5",
+  "selection_sha256": "c9765a8a329fc74ecf6d005a0a9c91039aa95f7c76948e7328b0166e78ea3e81",
+  "static": "Ruff and format seven logical Python paths GREEN; original static findings retained, only changed2 then changed1 rechecked. Formatting AST-exact. TOML parsed with stdlib.",
+  "contract": "Separate supported import-linter Contract API implements direct AST imports at every depth with exact dot-prefix boundaries, UTF8 and full regular package traversal. Missing/invalid/read/parse/linked-path setup fails closed. Original22 native graph contracts and their options/fixtures/indirect behavior unchanged.",
+  "controls": "15 new ordinary test functions, literal expected cases in proof. Native AEAD/HKDF failures independent in the legacy base scope; old Win32 pair, near-prefix permits, owned-admin permits, legacy asymmetric signer permit, package initializer, aliases/from members/deferred depth, invalid/missing options and sources, malformed source, actual child plugin/producer/root origins, no source fallback. Source declarations only, no pass claim.",
+  "grant": "Exactly b2f one credential grant/identity literal remains, no additional row or scanner relaxation.",
+  "scope_limit": "Direct primitive import rule only; no dynamic-import or transitive-path claim. Existing native graph contracts remain responsible for their old scopes. No Windows removal/L6 writer/whole-gate acceptance is claimed by this metadata slice.",
+  "actions": {
+    "product_imports": 0,
+    "pytest_native_mypy": 0,
+    "source_mirrors": 0,
+    "tracked_Git_docs": 0
+  },
+  "next": "Independent peer source review; ROOT applies exact8, checks actualWT, checkpoints once, runs directly affected official native selection. No native execution authorized to this author."
+}

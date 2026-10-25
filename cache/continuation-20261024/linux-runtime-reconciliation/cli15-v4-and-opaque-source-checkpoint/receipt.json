@@ -1,0 +1,64 @@
+{
+  "updates": [
+    {
+      "branch": "codex/linux-runtime-reconciliation",
+      "head": "8fc3149effe42de5c9f9fd573dcfb03bdf0ba605"
+    },
+    {
+      "branch": "claude/project-status-remaining-dd262f",
+      "head": "c71b766bb739b7c2342f314c90464c9930e733a7"
+    }
+  ],
+  "files": {
+    "src/trader/admin/ctl/entry.py": "c8b5b6c3d003057483fc33fa22393057370258c74af0f4935428a9cdc226aa41",
+    "src/trader/admin/vault/__main__.py": "0da4e83472f91db7b249507ccaa8a1f2d42e0d97e48df60737a8b3d8990869b5",
+    "src/trader/admin/vault/production.py": "ac283366f6c002396249a2f0eabfe7cf4b2fe274d98985cf856461e0edec036c",
+    "src/trader/admin/vault/vault_commands.py": "7c0f6f6b2ace6bf9a7956f00c4dde13d3a7908865ef748b894f53e30e868c317",
+    "src/trader/admin/vault/commands.py": "382f4d70dd0709cbe1f436dc4a65d01ba077adb2dd287d46fd7970698c50c483",
+    "src/trader/admin/vault/console.py": "3c1f0511ac9d5fa7801f8d51e7f8e2ed025b5e04a6a3553f945c6b464dcef190",
+    "src/trader/admin/vault/vault.py": "d22495eb170134b1720debc44f487be3ad57756e0806c4d159e101289695ba52",
+    "tests/unit/ctl/test_entry.py": "5aec70b530c3cee8a36306a760713fa2471e0e12200fc25b7e7e809269640a2b",
+    "tests/unit/ctl/test_market_entry.py": "e6326698d0a0a1764554999d6818b4e12fdbb1d1e6aba0bd824197c100aa45d8",
+    "tests/unit/ctl/test_key_model_wiring.py": "bac86ce4c8de6a7781c783c1a87afeb33ad60c4c7f2214e4e31ebf1d305288ec",
+    "tests/unit/ctl/test_risk_command.py": "22e334b3f73bd6cd5ff7ce076b00a0eebb61828aeb77117edcbecfbe8a2375ce",
+    "tests/unit/ctl/test_public_composition.py": "3a19b0e5cfa3db7ca68f87adfcf6822ddf28ddeff943a6a52c935377c8f5a38a",
+    "tests/unit/vault/test_commands.py": "0f5c122c2e4990497e2245466dfaf6b478683110ce958c7ba6909725d6fa28c9",
+    "tests/unit/vault/test_linux_cli.py": "a4624e8a5ecd3d4959b250f410a526fca903b207cc7de263715e1f337f0dc08b",
+    "tests/unit/vault/test_vault_commands.py": "871c338e465026d1dd53beaee5ad7eeee8073ae521db741475acf6ab2dce9d40",
+    "src/trader/admin/vault/filevault.py": "f9f0827ab7a370c9d00160452dcca33e2f80f5105306101d177407ad6ed8ef01",
+    "tests/unit/vault/test_file_vault_io.py": "bef5d8223c4cef600c5dfe616ddcecd4f6a7c6eac7f470704a0dbb9f36866212",
+    "tests/unit/vault/test_authenticated_payload.py": "70950589927999fcc1725db55b2890fa5d4a43272999a6149956ab8e99993925"
+  },
+  "preimages": {
+    "src/trader/admin/ctl/entry.py": "1c57999b1acbe8e7e8758240061eb1863e922c5838c1fe044cc01efc4635f6f4",
+    "src/trader/admin/vault/__main__.py": "9a720bd20262426dfd9f127e69243f2f865d201717b6f3257d44e0483075073c",
+    "src/trader/admin/vault/production.py": null,
+    "src/trader/admin/vault/vault_commands.py": null,
+    "src/trader/admin/vault/commands.py": "45be88354dc765125ba9c23ad2bcec82b9945f2d866bfc61e9824dd450c42b5b",
+    "src/trader/admin/vault/console.py": "f470089b1f247a5e25aa5ec32b96d5e06797b189cb5a282daa0e0f00e450b52d",
+    "src/trader/admin/vault/vault.py": "57e4a988c6f2314029ec5e0a35db19bc6b2240bd71a1aa6d2bb2a643c915b7ce",
+    "tests/unit/ctl/test_entry.py": "a4fcfc0023d2be882457319860aacc3c6a27a4c7c45f1855e9594f4b37b7e49d",
+    "tests/unit/ctl/test_market_entry.py": "a0dda4a9ed20bfd7ad4c2ce59ea4b799cf3eb9526ef2d36f93e48e02d4978002",
+    "tests/unit/ctl/test_key_model_wiring.py": "26d99ab25f56b3d1d6e767af00c3f217f7916d98bbafb34e044bae1f0aa7717e",
+    "tests/unit/ctl/test_risk_command.py": "68c11c3535a9d990726bb0ee5c6187cb88163874398d099ac0b3c6915a7430ad",
+    "tests/unit/ctl/test_public_composition.py": "9270bfecd55c8ba4f5b3dc0488c9b2075b2d752b78c95ad5e9dcce442992eec3",
+    "tests/unit/vault/test_commands.py": "6449875159401d43736776c305b93ada30514d6e1a077ebdaaa5cf8e73a092f6",
+    "tests/unit/vault/test_linux_cli.py": null,
+    "tests/unit/vault/test_vault_commands.py": null,
+    "src/trader/admin/vault/filevault.py": "f63c0ef039e1dce8672eb0dca763001f895fef64b51d14a410ea94c1c61cf2ff",
+    "tests/unit/vault/test_file_vault_io.py": "4373ab4ee8e2ebed6e4ef961241114d91d04991302506d3cbab6980bc14d855f",
+    "tests/unit/vault/test_authenticated_payload.py": "02b23198c9bc6e02459d7ab62f4d0c3043d26bd96bf0075e7e6ac943a3a956e7"
+  },
+  "native_old": {
+    "source": "2e89d0413f23af83ebfc8b78ce820a10175ac39f",
+    "passed": 1190,
+    "failed": 4,
+    "raw_sha256": "5915880419b363947f216557562e3c0db8d3bc89e88f50fd6054bf593c23d6b7"
+  },
+  "new_source_native": "PENDING",
+  "actualWT_mypy": "PENDING",
+  "CLI_peer": "c58f13010f823e4ae398a077fa19a6f32494a6cb3bc71d7ad5b46148703fee6f",
+  "owner_peer": "2964b94f7cc5bea52a5d2dc892af2308be41cd6c9e71c1be490c1b991f53e760",
+  "opaque_peer": "80ae24344c6c71ea950ffdab49381201d60bb158fe044c8510c0a6059103dba3",
+  "full_runtime_migration": "OPEN"
+}

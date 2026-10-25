@@ -1,0 +1,24 @@
+manual-list-comprehension: Use `list.extend` to create a transformed list
+   --> tests\unit\vault\test_static_rules.py:377:25
+    |
+375 |                         and node.func.attr == "render_text"
+376 |                     ):
+377 |                         calls.append((path.name, function.name))
+    |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+378 |     assert calls == [("vault_commands.py", "_new_key")]
+    |
+help: Replace for loop with list.extend
+
+line-too-long: Line too long (114 > 100)
+   --> tests\unit\vault\test_static_rules.py:434:101
+    |
+432 |     assert (
+433 |         linux_crypto_imports(
+434 |             "import cryptography.hazmat.primitives.ciphers_extra\nimport cryptography.hazmat.primitives.kdf_extra"
+    |                                                                                                     ^^^^^^^^^^^^^^
+435 |         )
+436 |         == set()
+    |
+
+Found 2 errors.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

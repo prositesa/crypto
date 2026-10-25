@@ -1,0 +1,33 @@
+{
+  "affected_public_nonBinance_control_cases": 3,
+  "existing_modified_count_tests": 2,
+  "native": 0,
+  "new_controls": {
+    "test_e1_mapping_registration_is_exact_to_its_file_name_and_binance_keys": 5,
+    "test_e1_write_branch_registration_still_requires_the_native_guard": 5,
+    "test_e1_write_registration_preserves_all_fifteen_original_guarded_sites": 1,
+    "test_private_write_rejection_refuses_foreign_segments_before_any_lookup": 3
+  },
+  "new_mapping_runtime_key_cases": 5,
+  "nodes": [
+    "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+    "tests/architecture/test_venue_static.py::test_every_mapping_keyed_by_segments_is_total_or_binance_scoped",
+    "tests/architecture/test_venue_static.py::test_e1_write_registration_preserves_all_fifteen_original_guarded_sites",
+    "tests/architecture/test_venue_static.py::test_e1_write_branch_registration_still_requires_the_native_guard",
+    "tests/architecture/test_venue_static.py::test_e1_mapping_registration_is_exact_to_its_file_name_and_binance_keys",
+    "tests/architecture/test_venue_static.py::test_private_write_rejection_refuses_foreign_segments_before_any_lookup",
+    "tests/architecture/test_venue_static.py::test_the_typed_margin_model_registry_is_exact_and_has_one_native_branch",
+    "tests/architecture/test_venue_static.py::test_every_listed_branch_still_exists_so_that_no_row_can_hide_a_new_one",
+    "tests/architecture/test_venue_static.py::test_a_binance_scoped_mapping_has_exactly_the_binance_segments[src/trader_domain/outcomes.py-WRITE_REJECTED_EXTRA]",
+    "tests/architecture/test_venue_static.py::test_a_binance_scoped_mapping_has_exactly_the_binance_segments[src/trader_domain/outcomes.py-WRITE_INDETERMINATE_EXTRA]",
+    "tests/architecture/test_venue_static.py::test_a_binance_scoped_mapping_has_exactly_the_binance_segments[src/trader_domain/outcomes.py-_WRITE_CLOCK]",
+    "tests/architecture/test_venue_static.py::test_a_binance_scoped_mapping_has_exactly_the_binance_segments[src/trader_domain/outcomes.py-_WRITE_CONFLICT]",
+    "tests/architecture/test_venue_static.py::test_a_binance_scoped_mapping_has_exactly_the_binance_segments[src/trader_domain/outcomes.py-_WRITE_REJECTION_RULES]",
+    "tests/unit/execution/test_write_outcome.py::test_binance_response_rows_do_not_classify_other_venues"
+  ],
+  "old_failed_nodes": 2,
+  "parameter_ID_qualification": "Five mapping IDs use the unchanged existing pytest parametrize(label,name) default string IDs, not fresh collection; ROOT authoritative collection/execution governs. If ID encoding differs, resolve selectors without whole old8map replay.",
+  "retained_proofs": "Old426/OP4/E1families59/IDs/UserEvent/8mutants retained by declared exact dependency/source qualification; no full campaign replay. New guard must be functionally checked via new native direct foreign fence and affected current scan/runtimekeys.",
+  "source_expected_cases": 26,
+  "status": "SOURCE_PROPOSED_NOT_COLLECTED_OR_EXECUTED"
+}

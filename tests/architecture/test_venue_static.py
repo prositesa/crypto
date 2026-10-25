@@ -90,6 +90,7 @@ _FACTS = "src/trader/sys/marketcheck/facts.py"
 _RISK_INPUTS = "src/trader_domain/risk_inputs.py"
 _RISK_VERIFY = "src/trader_domain/risk_verify.py"
 _OUTCOMES = "src/trader_domain/outcomes.py"
+_EXEC_MACHINE = "src/trader_domain/exec_machine.py"
 
 # H2's independent cash primitive compares validated MarginModel.value, not ContractVenue.
 # Those two modeled values happen to share the enum's spelling. This exact row is not a
@@ -123,6 +124,7 @@ GUARDED_BRANCHES: Final = frozenset(
         ("src/trader_domain/market_models.py", "stream_host_for"),
         ("src/trader_domain/funding_history.py", "_instrument"),
         (_OUTCOMES, "_write_rejection"),
+        (_EXEC_MACHINE, "_algo_binance_queries"),
     }
 )
 # VEN-2: the vocabulary modules, where a total table may be built by iterating the enum.
@@ -1083,7 +1085,7 @@ def test_the_typed_margin_model_registry_is_exact_and_has_one_native_branch() ->
     found = _typed_margin_branches(tree, _RISK_VERIFY)
     assert len(found) == 1
     assert _margin_comparison(next(iter(found)), "model", frozenset({"BYBIT_LINEAR", "OKX_SWAP"}))
-    assert len(GUARDED_BRANCHES) == 16
+    assert len(GUARDED_BRANCHES) == 17
 
 
 def test_only_the_validated_margin_model_discriminator_is_clean() -> None:
@@ -1224,7 +1226,10 @@ _WRITE_BRANCH_SOURCE = (
 
 
 def test_e1_write_registration_preserves_all_fifteen_original_guarded_sites() -> None:
-    assert GUARDED_BRANCHES - {(_OUTCOMES, "_write_rejection")} == {
+    assert GUARDED_BRANCHES - {
+        (_OUTCOMES, "_write_rejection"),
+        (_EXEC_MACHINE, "_algo_binance_queries"),
+    } == {
         (_MARKET_ENDPOINTS, "_host_of"),
         (_MARKET_ENDPOINTS, "exchange_info_endpoint"),
         (_MARKET_ENDPOINTS, "book_ticker_endpoint"),
@@ -1241,7 +1246,7 @@ def test_e1_write_registration_preserves_all_fifteen_original_guarded_sites() ->
         ("src/trader_domain/market_models.py", "stream_host_for"),
         ("src/trader_domain/funding_history.py", "_instrument"),
     }
-    assert len(GUARDED_BRANCHES) == 16
+    assert len(GUARDED_BRANCHES) == 17
     assert {name for label, name in BINANCE_SCOPED_MAPPINGS if label == _OUTCOMES} == {
         "WRITE_REJECTED_EXTRA",
         "WRITE_INDETERMINATE_EXTRA",
@@ -1340,7 +1345,7 @@ def test_every_listed_branch_still_exists_so_that_no_row_can_hide_a_new_one() ->
         tree = ast.parse(path.read_bytes())
         seen.update((label, scope) for scope, _, _ in _branches(tree))
     assert GUARDED_BRANCHES - seen == set()
-    assert len(GUARDED_BRANCHES) == 16  # original15 sites + E1 write-rejection guard
+    assert len(GUARDED_BRANCHES) == 17  # original16 sites + E2 guarded algo query
 
 
 def test_the_risk_inputs_branch_on_no_segment() -> None:
@@ -1469,3 +1474,41 @@ def test_the_l0_vocabulary_lives_where_the_plan_puts_it() -> None:
     assert ContractVenue.__module__ == "trader_domain.contract_family"
     assert venues.ContractVenue is ContractVenue
     assert PROJECT_ROOT.joinpath("src/trader_domain/venues.py").is_file()
+
+
+_E2_QUERY_SOURCE = (
+    "from trader_domain.contract_family import ContractVenue\n"
+    "from trader_domain.venues import require_binance_segment\n\n"
+    "def _algo_binance_queries(segment):\n"
+    "    require_binance_segment(segment)\n"
+    "    return 1 if segment is ContractVenue.USD_M else 2\n"
+)
+
+
+def test_e2_query_registration_preserves_all_sixteen_prior_guarded_sites() -> None:
+    assert (_EXEC_MACHINE, "_algo_binance_queries") in GUARDED_BRANCHES
+    assert len(GUARDED_BRANCHES - {(_EXEC_MACHINE, "_algo_binance_queries")}) == 16
+    assert (_OUTCOMES, "_write_rejection") in GUARDED_BRANCHES
+    assert scan_branches(ast.parse(_E2_QUERY_SOURCE), _EXEC_MACHINE) == []
+
+
+@pytest.mark.parametrize("fault", ["missing", "wrong", "late", "file", "name"])
+def test_e2_query_row_still_requires_its_native_guard(fault: str) -> None:
+    source = _E2_QUERY_SOURCE
+    label = _EXEC_MACHINE
+    if fault == "missing":
+        source = source.replace("    require_binance_segment(segment)\n", "")
+    elif fault == "wrong":
+        source = source.replace(
+            "require_binance_segment(segment)", "require_binance_segment(other)"
+        )
+    elif fault == "late":
+        source = source.replace("    require_binance_segment(segment)\n", "")
+        source += "    require_binance_segment(segment)\n"
+    elif fault == "file":
+        label = "src/trader_domain/copied_machine.py"
+    else:
+        source = source.replace("def _algo_binance_queries", "def copied_queries")
+    findings = scan_branches(ast.parse(source), label)
+    assert len(findings) == 1
+    assert findings[0].rule == "VEN-1"

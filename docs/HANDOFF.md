@@ -85,12 +85,12 @@ commit. History stays in git; this file says only what is true now.
   actualbackend abstract. Closure requires SBproducer+ownedpipes/controlEOF -> newnegative
   faultprotocol/server(noattest) -> independentlycodedUID1120authenticatedIPCclient -> native
   normalization/classify/refusal. No crossimport/sharedmodule/grant/forgedobservedflag/enum.
-- **P6 tool observer kernel SOURCE ADOPTED, firstnativepending:** NEW2source96d8 exact
-  tool_watch00c3814a/test4d7814f4; ROOTpublishedmetadataownershipbdd9/e7215. AddedONLYone
-  scope_sb exactsocketimportrow forborrowedAF_UNIXcontrol plus2actualFILEmanifestrows;
-  alloldmanifestprefix/grants/restrictedrows preserved. Source68plannedcases, actualcounts
-  awaitfirstLinuxcomponentleg plusaffectedclosure/manifest/scopechecks. SAMEPR13finalbatch
-  extensionlinux_final_review ongoing; no S09fixture/111closure orproductionbackendclaim.
+- **P6 tool observer kernel actual88GREEN, componentreviewpending:** source59638786/all1381/
+  ZIP745e6bd1; actualfirstLinux88PASS/0failerrorSkip rawc3ce8333, session14477CONSUMED.
+  68NEWkernel+14affectedclosure/manifest+6scopechecks. source00c381/test4d781 exact, one
+  scope_sb socketimportrowa093 +2FILEmanifestrows0534; oldprefix/grants/restrictedrows exact.
+  SAMEPR13batchreviewextensionlinux_final_review finishingactualmetadata; no microreviewwait
+  fornextclaimedwork. NoS09fixture/111closure/officialCLIcapture orproductionbackendclaim.
 - **SF1 boundedREAD+WRITE component CLOSED, notfullgate/P6:** e070/all1393/ZIPd08b7de5,
   producer8fdecaec/test1287de04/manifest5f442e16. Actualaffected7PASS0failerrorSkip/raw920f0092
   (hardlinkno-op+postswap+3realwrite modes+dirfsync+wholeSCOPE1), native87785 CONSUMED.
@@ -158,7 +158,7 @@ commit. History stays in git; this file says only what is true now.
 |---|---|---|
 | AI account official status verification | win-naji; Codex01a16a93 ROOT/provider_final_review | BOUNDED AUDITCOMPLETE receiptai-account-status-20261025: CodexactualChatGPTlogintrue routertrader+Windows; Claudeactualfalse/none both. Grok/Kimi/Copilot/AGYcurrentUNKNOWN, historical20261024connectednotfreshproof. No safeindependentofficialstatusroutefound; no inference/credentials/login/logout. |
 | P5 E0 five formal mutation obligations source-qualification audit | win-naji; Codex01a16a93 kr4_review/ROOTcoord | CLOSED56f6bb2d/matrixcb298bee/qualification290c8c9a; all5savedcausaltrials qualifiedsamef1cc,135rawfiles exact,0missing/0newnative. ActualfullGREEN35397each/2755 completesE0obligations. |
-| Phase6 Grok tool observer and owned-pipe kernel | win-naji; Codex01a16a93 handoff_audit/ROOTcoord; SAMEPR13 | SOURCEADOPTED96d8 NEW2exact/ROOTpublishedbdd9e7215; oneimportsocketgrant+2FILEmanifestrows. FirstLinuxNEWtest+affectedboundary/scopepending; samePR13batchreviewextensionactive. NoS09fixture/111closure or productionauth. |
+| Phase6 Grok tool observer and owned-pipe kernel | win-naji; Codex01a16a93 handoff_audit/ROOTcoord; SAMEPR13 | Actual88LinuxPASS0skip/rawc3ce8333 on59638786/all1381/ZIP745e6bd1; NEWkernel68+affectedboundary14+scope6. Allsourcepinsunchanged/14477CONSUMED; samePR13batchreviewextensionpendingmetadata. NoS09fixture/111closure orproductionauth. |
 | P5 E0 Linux CORE A3 signer baseline reconciliation | win-naji; Codex01a16a93 kr4_review/ROOTcoord; PR14 | CLOSED E0formalacceptance14627ef1/f1cc1312ZIP420b/fullstrict35397eachGREEN2755/finald0d72c91/all5mutants56f6. ActualPR14head528abcec MERGED32df6e5ed/GitHubtrue/canonicalreceived; tasktreeFROZEN/no replay. |
 | Phase6 SF1 final integrated source review | win-naji; Codex01a16a93 linux_final_review/ROOTcoord | CLOSED SAMEbatchresolutiona870ad70/zeroopen sourcefindings on e070 +actualaffected7PASS920f0092. Original6da3reportbyteexact; old42defs142assertprefixexact/native107qualified only. No fullgate/P6acceptance. |
 | Phase6 GrokS09 concrete programming clarification | win-naji; Codex01a16a93 kr4_review/ROOTcoord | CLOSED6577proposal correctedbyarchitectural9427addendum; initial5pathsinsufficient(noSB/domaincrossimports). Fullfault/authclient/normalizerrouteexplicit; ROOTclaimsusableSBobserverkernel2files next. S09/110/aa41REDheld untilactualfullbridge. |

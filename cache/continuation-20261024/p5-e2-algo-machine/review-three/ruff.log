@@ -1,0 +1,13 @@
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\execution\test_algo_table.py:877:42
+    |
+875 |     assert kinds(effects) == (E.PROTECTION_MISSING, E.EMERGENCY_REDUCE_ONLY_MARKET)
+876 |     stale_flat = position_read(own, ZERO, observed=11 * machine.NS_PER_SECOND)
+877 |     with pytest.raises(ValueError, match="^E2_STALE_ALGO_READ$"):
+    |                                          ^^^^^^^^^^^^^^^^^^^^^^
+878 |         machine.apply_algo_evidence(
+879 |             opened, machine.AlgoPositionEvidence(stale_flat, 21 * machine.NS_PER_SECOND)
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+Found 1 error.

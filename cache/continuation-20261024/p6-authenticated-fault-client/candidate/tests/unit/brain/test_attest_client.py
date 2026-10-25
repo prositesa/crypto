@@ -287,3 +287,14 @@ def test_old_successful_port_result_still_follows_its_unchanged_validation_path(
     assert isinstance(value, BrainCallResult)
     assert value.outcome is CallOutcome.OK
     assert len(port.calls) == 1
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [("kind", "FINAL"), ("provider_id", "grok_cli"), ("runner_uid", 1134.0)],
+)
+def test_equal_scalar_values_cannot_replace_native_context_types(field: str, value: object) -> None:
+    ctx = context()
+    object.__setattr__(ctx, field, value)
+    with pytest.raises(ClientHeldError, match="invalid"):
+        ctx.require(ctx.request)

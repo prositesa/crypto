@@ -245,6 +245,15 @@ class CallContext:
 
     def require(self, request: BrainCallRequest) -> None:
         if (
+            type(self.provider_id) is not ProviderId
+            or self.provider_id is not ProviderId.GROK_CLI
+            or type(self.kind) is not CallKind
+            or _uid(self.runner_uid) not in _RUNNER_UIDS
+        ):
+            raise ClientHeldError("invalid native context fields")
+        _token(self.call_id)
+        _token(self.episode_id)
+        if (
             self._current_stamp() != self._stamp
             or _request_digest(self.request) != self._snapshot
             or _request_digest(request) != self._snapshot

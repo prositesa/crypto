@@ -10,6 +10,7 @@ import importlib.util
 import json
 import re
 import sys
+from contextlib import suppress
 from pathlib import Path
 
 HERE=Path(__file__).resolve().parent
@@ -108,7 +109,8 @@ def load_plan(archive,manifest,path):
     path=plan_target(archive,path,fresh=False);plan=json.loads(path.read_text(encoding="utf-8"))
     fields={"schema","head","purpose","gate_sha256","common_sha256","source_ready_path","source_ready_sha256","metadata_sha256","source_files","lock_pins","fixture_sha256","selected_controls","command_shape","fixture_timeout_ms","tmpfs_bytes","child_log_cap_bytes"}
     if set(plan)!=fields or plan["schema"]!="b6-core-link-uid-plan-v1":raise Infra("exact reviewed plan schema differs")
-    authority(Path(plan["source_ready_path"]),plan["source_ready_sha256"],manifest)
+    _path,_ready,metadata=authority(Path(plan["source_ready_path"]),plan["source_ready_sha256"],manifest)
+    if sha(metadata)!=plan["metadata_sha256"]:raise Infra("ROOT metadata receipt pin differs")
     if plan["head"]!=manifest["head"] or plan["gate_sha256"]!=GATE_SHA or plan["common_sha256"]!=COMMON_SHA:
         raise Infra("plan source/gate/common binding differs")
     if set(plan["source_files"])!=set(REQUIRED_SOURCE) or any(manifest["files"].get(r)!=h for r,h in plan["source_files"].items()):raise Infra("runtime source path/pins differ")
@@ -129,7 +131,7 @@ def witness(out,plan):
     values=[]
     for line in (out/"run.log").read_text(encoding="utf-8").splitlines():
         if line.startswith("{"):
-            with __import__("contextlib").suppress(json.JSONDecodeError):
+            with suppress(json.JSONDecodeError):
                 value=json.loads(line)
                 if value.get("status")=="B6_CORE_UID_ROUTE_PASS":values.append(value)
     if len(values)!=1:raise Infra("exact one terminal witness required")
@@ -180,12 +182,21 @@ def run(args):
     except Exception as error:
         result["status"]="INFRA";result["error_class"]=type(error).__name__;result["error"]=str(error) if isinstance(error,Infra) else "launcher operation failed; keep raw";exitcode=3
     finally:
-        final=commons.inventory(source);write(out/"source-after.json",final)
-        same=final==manifest["files"] and sha(archive/"manifest.json")==bindings["manifest"] and sha(archive/"source.zip")==bindings["zip"]
-        stable=sha(path)==bindings["plan"] and sha(HERE/"uid_fixture.py")==bindings["fixture"] and sha(Path(plan["source_ready_path"]))==bindings["source_ready"] and sha(COMMON)==COMMON_SHA
+        try:
+            final=commons.inventory(source);write(out/"source-after.json",final)
+            same=final==manifest["files"] and sha(archive/"manifest.json")==bindings["manifest"] and sha(archive/"source.zip")==bindings["zip"]
+            stable=sha(path)==bindings["plan"] and sha(HERE/"uid_fixture.py")==bindings["fixture"] and sha(Path(plan["source_ready_path"]))==bindings["source_ready"] and sha(COMMON)==COMMON_SHA
+        except Exception:same=False;stable=False
+        try:
+            private=json.loads((native/"private-inventory-result.json").read_text())
+            private_same=private["unchanged"] is True and json.loads((native/"private-before.json").read_text())==json.loads((native/"private-after.json").read_text())
+            raw_manifests=[json.loads(p.read_text()) for p in native.glob("*-raw-manifest.json")]
+            raw_complete=bool(raw_manifests) and all(not row["truncated"] and row["captured_bytes"]==row["size"] for rows in raw_manifests for row in rows)
+        except Exception:private_same=False;raw_complete=False
         result["full_source_unchanged"]=same;result["authority_unchanged"]=stable
+        result["full_private_source_unchanged"]=private_same;result["child_raw_complete"]=raw_complete
         result["raw"]={str(p.relative_to(out)):sha(p) for p in out.rglob("*") if p.is_file() and p.name!="result.json"}
-        if not same or not stable:result["status"]="INFRA_SOURCE_OR_AUTHORITY_CHANGED";result["controls"]=0;exitcode=3
+        if not same or not stable or not private_same or not raw_complete:result["status"]="INFRA_SOURCE_AUTHORITY_PRIVATE_OR_RAW_PROOF";result["controls"]=0;exitcode=3
         result["exit"]=exitcode;write(out/"result.json",result);print(json.dumps(result,sort_keys=True))
     return exitcode
 

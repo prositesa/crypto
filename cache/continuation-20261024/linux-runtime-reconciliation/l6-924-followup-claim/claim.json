@@ -1,0 +1,39 @@
+{
+  "status": "CLAIMED_SOURCE_AFTER_SUCCESSFUL_SYNC",
+  "runtime_base": "f713c2c1801b84774ef95332b5ad70c86f00cbcb",
+  "preimages": {
+    "tests/architecture/test_import_contracts_sb.py": "e218598eb7f3ebc87d22ad8abafef0b01d67ec95bfd23579580c4319141fae11",
+    "tests/unit/vault/test_linux_vault_vectors.py": "41e33986c5b7250b9ffc6be68e03199cd205263c6c4ca9bb503c84320f6da325",
+    "docs/GLOSSARY.md": "f23e33fd911ffbe22246d18f8dfcc28b126582f2e6299489f5567f8f33f1f4d8",
+    "src/trader/admin/vault/commands.py": "382f4d70dd0709cbe1f436dc4a65d01ba077adb2dd287d46fd7970698c50c483",
+    "tests/unit/ctl/test_paper_engine_end_to_end.py": "63915779767bcbf2d5018be4094a0897ef427750eda1894c29fe9efe260b9e6e"
+  },
+  "owners": {
+    "ROOT": [
+      "tests/architecture/test_import_contracts_sb.py",
+      "tests/unit/vault/test_linux_vault_vectors.py",
+      "docs/GLOSSARY.md",
+      "src/trader/admin/vault/commands.py"
+    ],
+    "handoff_audit": [
+      "tests/unit/ctl/test_paper_engine_end_to_end.py"
+    ]
+  },
+  "scope": {
+    "SB": "Retain original safe-box violation and explicitly add new primitive-contract co-violation to only affected fixture; no production rule relaxation",
+    "UTF8": "KAT JSON read literal ASCII->UTF8 only, fixturebytesunchanged",
+    "GLOSSARY": "Remove mistaken Historicalplatform prefix only from trigger/intel ownercell; windows_utc is timewindows notWindowsOS; owner/class/reach/financialvalues restored unchanged",
+    "clipboard": "Preserve Linuxserver copyinstructions plus explicitly optional WindowsCLIENT encoding/clip safeguards to satisfy originalSAFE09 oracles; notWindowsruntime",
+    "paper": "Failure-only diagnostic same original equality/predicates; originalnotes/scalarpublicclockstates only, no financial/clockfix/limits/freshnesschange, no fullpacket/locals/credentials"
+  },
+  "retained": {
+    "old924gate": {
+      "head": "924887c1786a967808e4b7865ea29e4e2b501a70",
+      "exit": 1,
+      "source_unchanged": true,
+      "log_sha256": "4a07e64d19badf7f6150d07911503a2f3852535430e34b92d9e184c940c29b8b"
+    },
+    "P5native_receipt_sha256": "3a082637fc3288286842884bb734f519f969366b38e0c8e8751672018436f7ab"
+  },
+  "native_plan": "Only6deterministicfailednodes plus directlychanged copyinstructionguard; paperonlyoriginalSIMULATIONA diagnostic when source released; no successfulcohort/fullgate restart until justified"
+}

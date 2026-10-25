@@ -344,7 +344,7 @@ def _live_lock_from_gate(call: ast.Call, resolver: Resolver, aliases: dict[str, 
     gate = call.args[0]
     return (
         isinstance(gate, ast.Call)
-        and _qualified(gate.func, resolver, aliases) == "trader_domain.phase_gate.live_lock_open"
+        and _qualified(gate.func, resolver, aliases) == "trader.config.phase_gate.live_lock_open"
         and len(gate.args) == 2
         and not gate.keywords
         and any(

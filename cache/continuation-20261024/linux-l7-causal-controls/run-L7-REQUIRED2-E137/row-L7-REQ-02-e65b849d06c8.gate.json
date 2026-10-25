@@ -1,0 +1,19 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/architecture/test_tripwires.py::test_linux_port_grants_are_exactly_the_single_literal_file_vault_import",
+   "kind": "failed",
+   "fingerprint": "63cc42df36f00f00f5d9651347d6926e60456bbe61cd3d38a136dfd6ae43ae3d",
+   "lines": [
+    "E       assert 2 == 1",
+    "E        +  where 2 = len((Grant(path='src/trader/admin/vault/fileformat.py', rule='SCOPE-CRED', detail='imports cryptography', document=\"readme-answers 2026-10-15 'Windows dropped' and 'Linux port approvals'; RULES-PRECEDENCE M\\xa756 amendment; ARCHITECTURE AR-P-02\", reason='AES-256-GCM sealing of the encrypted local vault'), Grant(path='src/trader/admin/vault/memory.py', rule='SCOPE-CRED', detai"
+   ]
+  }
+ ],
+ "skips": {}
+}

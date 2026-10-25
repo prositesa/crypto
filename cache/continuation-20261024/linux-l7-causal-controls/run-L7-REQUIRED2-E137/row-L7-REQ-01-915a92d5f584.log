@@ -1,0 +1,31 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+____ test_product_and_actual_test_tool_code_has_no_windows_runtime_backend _____
+
+    def test_product_and_actual_test_tool_code_has_no_windows_runtime_backend() -> None:
+        assert not (PROJECT_ROOT / "src/trader/admin/vault/windows.py").exists()
+        found: dict[str, list[str]] = {}
+        for directory in ("src", "tests", "scripts", "tools"):
+            root = PROJECT_ROOT / directory
+            for path in sorted(root.rglob("*.py")):
+                uses = windows_uses(path.read_text(encoding="utf-8"), product=directory == "src")
+                if uses:
+                    found[path.relative_to(PROJECT_ROOT).as_posix()] = uses
+>       assert found == {}
+E       AssertionError: assert {'src/trader/admin/ctl/entry.py': ['124: imports win32cred']} == {}
+E         
+E         Left contains 1 more item:
+E         {'src/trader/admin/ctl/entry.py': ['124: imports win32cred']}
+E         
+E         Full diff:
+E         - {}
+E         + {
+E         +     'src/trader/admin/ctl/entry.py': [
+E         +         '124: imports win32cred',
+E         +     ],
+E         + }
+
+tests/unit/scaffold/test_no_windows.py:274: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_no_windows.py::test_product_and_actual_test_tool_code_has_no_windows_runtime_backend
+1 failed in 13.56s

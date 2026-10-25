@@ -1,0 +1,29 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/scaffold/test_no_windows.py::test_product_and_actual_test_tool_code_has_no_windows_runtime_backend",
+   "kind": "failed",
+   "fingerprint": "28744fd30dcc0633e1eabb562d299cb10df953b4a83faf78f9ca67d29d9abb34",
+   "lines": [
+    "E       AssertionError: assert {'src/trader/admin/ctl/entry.py': ['124: imports win32cred']} == {}",
+    "E",
+    "E         Left contains 1 more item:",
+    "E         {'src/trader/admin/ctl/entry.py': ['124: imports win32cred']}",
+    "E",
+    "E         Full diff:",
+    "E         - {}",
+    "E         + {",
+    "E         +     'src/trader/admin/ctl/entry.py': [",
+    "E         +         '124: imports win32cred',",
+    "E         +     ],",
+    "E         + }"
+   ]
+  }
+ ],
+ "skips": {}
+}

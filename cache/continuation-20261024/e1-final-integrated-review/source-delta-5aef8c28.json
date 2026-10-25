@@ -1,0 +1,36 @@
+{
+  "schema": "e1-same-final-batch-family-partial-delta-v1",
+  "status": "PENDING_SAME_ORIGINAL_FINDING_THIRD_ORDER_RECORD_AND_NATIVE_EVIDENCE",
+  "original_review_sha256": "c4188caa1be1587967b319629bffe6551bdce3f67bb648694b81435fecbeaa63",
+  "finding_id": "E1-FV-FAMILY-OMITTED",
+  "reviewed_head": "5aef8c28cdc5458079e2644bcd547f4802e2ea25",
+  "archive": "P5-E1-FAMILY-FINAL-SOURCE",
+  "file_pins": 1324,
+  "all_pins_independently_verified": true,
+  "manifest_sha256": "f7eafa38661de9c4d7eaea4782b79f887405c32a50d3254f59efd78dd461f5d6",
+  "zip_sha256": "6f2e2937bd4cfa38e30263f9678d57b22063638cf55b40fa88fe53b387bff804",
+  "actual_changed_non_docs": [
+    "src/trader_domain/venue_models.py",
+    "tests/unit/execution/test_venue_models.py"
+  ],
+  "producer_inverse_AST_exact": true,
+  "old_test_definitions": 39,
+  "old_assertions": 82,
+  "old_assertion_AST_exact": true,
+  "old_changed_helpers_only": [
+    "position",
+    "test_order_and_algo_snapshots_preserve_native_string_ids_and_unknown_states"
+  ],
+  "all_eight_target_scopes_and_primary_oracle_AST_exact": true,
+  "new_mutation_execution_required": false,
+  "CF04_qualification": "Historical causal proof retained; actual ordinary rejection trust8 + family/copy positive evidence required for schema-changed explicit UNKNOWN fixture. No mutant replay absent concrete discrepancy.",
+  "resolved_named_locations": [
+    "VenueOrder",
+    "VenuePosition"
+  ],
+  "remaining_same_finding": "VenueAlgo is the conditional-order snapshot and remains family-less on5aef. Literal primary every order includes this third record, confirmed by ROOT; same c418 body already mentions conditional-order representation. Add native mandatory field plus bounded cases and qualify actual affected consumers. No field added to unrelated fill/request records.",
+  "native45_at_review": "PENDING ROOT session67750; no result file at one bounded read",
+  "source_review_closed": false,
+  "formal_E1_accepted": false,
+  "tests_native_or_product_imports_by_reviewer": 0
+}

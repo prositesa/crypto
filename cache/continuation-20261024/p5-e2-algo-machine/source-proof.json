@@ -1,0 +1,177 @@
+{
+  "schema": "p5-e2-algo-owned4-source-proof-v1",
+  "created_utc": "2026-10-25T21:23:20.151007+00:00",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+  "claim_sha256": "67515bf404ae9fb336e6419ec06a3a0fbf32056f58dc786d4e1d567bfcdeb87d",
+  "rm_claim_sha256": "69929cacf3741198610e067ae2cd3ff3b80b62dc2f32020177438646f20fb16c",
+  "normal_preimage_sha256": "20cda39e294f2465f895e24a29665758a0fb0452fc61135db907598d2e18b0bb",
+  "source": {
+    "src/trader_domain/exec_machine.py": {
+      "sha256": "6b0c6612909ad7d7a19b42be4e9732cbd2693c0233d343c9f1c7d68fc654159a",
+      "bytes": 69599,
+      "lines": 1772,
+      "test_defs": 0,
+      "assert_nodes": 0
+    },
+    "src/trader_domain/user_events.py": {
+      "sha256": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f",
+      "bytes": 9472,
+      "lines": 311,
+      "test_defs": 0,
+      "assert_nodes": 0
+    },
+    "tests/unit/execution/test_algo_table.py": {
+      "sha256": "4865b0f39cfa67445dbe4f2c896a6dc52a2be80a49225aade57e958c64f43eb2",
+      "bytes": 32481,
+      "lines": 828,
+      "test_defs": 33,
+      "assert_nodes": 115
+    },
+    "tests/unit/execution/test_user_events.py": {
+      "sha256": "ceabcfd53418e59a5ffc692a4346fad73718e1e63a1485ce920d08692af2d71a",
+      "bytes": 22343,
+      "lines": 551,
+      "test_defs": 27,
+      "assert_nodes": 91
+    }
+  },
+  "normal_preservation": {
+    "inverse_whole_module_AST_exact_after_removing_additions_and_only_new_import_aliases": true,
+    "all_original_class_names": [
+      "OrderState",
+      "EvidenceSource",
+      "LocalAction",
+      "PendingOp",
+      "EffectKind",
+      "OrderEffect",
+      "OrderRecord",
+      "LocalEvidence",
+      "OrderEvidence",
+      "ReadObservation",
+      "AbsenceFacts",
+      "TimerEvidence",
+      "_Native"
+    ],
+    "all_original_function_names": [
+      "_uint",
+      "_decimal",
+      "_difference",
+      "_time",
+      "_position",
+      "_effect",
+      "_watermark",
+      "_uncertain",
+      "_local",
+      "_scope",
+      "_result",
+      "_order_snapshot",
+      "_native",
+      "_candidate",
+      "_fills",
+      "_older",
+      "_conflict",
+      "_remember",
+      "_terminal_step",
+      "_conflicting_step",
+      "_native_step",
+      "_settled",
+      "_without_snapshot",
+      "_order_evidence",
+      "_matching_read",
+      "_clear_orders",
+      "_clear_trades",
+      "_position_unchanged",
+      "_absence_cutoff",
+      "_two_not_found",
+      "_absence_reads",
+      "_absence",
+      "apply_evidence"
+    ],
+    "no_namespace_override_or_duplicate_helper": true,
+    "old_order_table_sha256": "a1366666a632f87ad429a0eb7edd9a62e494006a7015ebfa57ac33f2f447a388",
+    "old_entire_property_sha256": "dcc696c85c411d47b5b745f7683c86584cbbf3f7915ee9a89022fafd09929a03",
+    "old_property_prefix_bytes": 6451,
+    "old_property_prefix_sha256": "1d211602257c1ad7df7e6871875332226ce9ae2d2b45abfe24bceee9d75773bd"
+  },
+  "native_rm_preservation": {
+    "required_nullable_annotation": "Text | None",
+    "no_default": true,
+    "inverse_whole_user_events_module_AST_exact": true,
+    "all_old_UserEvent_test_definition_AST_exact": 25,
+    "all_old_assertions_preserved": 88,
+    "test_inverse_whole_module_AST_exact_except_required_unknown_in_algo_values_and_two_new_controls": true,
+    "original_raw_field_gap": "AlgoEvent had no rm/raw/nativepayload field; extra=forbid discarded/rejected unknown rm. DOC BX-ALG-09 docs/research/binance.md253 names failure reason o.rm.",
+    "no_timestamp_substitution": true
+  },
+  "protected": {
+    "current_normal_and_E1_protected7_unchanged": {
+      "tests/unit/execution/test_order_table.py": "a1366666a632f87ad429a0eb7edd9a62e494006a7015ebfa57ac33f2f447a388",
+      "tests/unit/execution/test_oms_properties.py": "dcc696c85c411d47b5b745f7683c86584cbbf3f7915ee9a89022fafd09929a03",
+      "src/trader_domain/venue_models.py": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985",
+      "src/trader_domain/outcomes.py": "a718b650aead56222fa16acbd3b8de0b9c8d62c8f1e519bde9ed0486ae104333",
+      "src/trader_domain/exec_ids.py": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945",
+      "src/trader_domain/exchange_models.py": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe",
+      "src/trader_domain/venue_ports.py": "dfa4bcaee343214cdb55a7d5187ef6ec046aea078972cd26079c634372aa9466"
+    },
+    "original1257_only_intentional_owned_rm2_changed": [
+      "src/trader_domain/user_events.py",
+      "tests/unit/execution/test_user_events.py"
+    ]
+  },
+  "public_api": {
+    "records": [
+      "AlgoRecord",
+      "AlgoEvidence",
+      "AlgoEngineEvidence",
+      "AlgoPositionEvidence",
+      "AlgoEffect"
+    ],
+    "enums": [
+      "AlgoState",
+      "AlgoEffectKind"
+    ],
+    "apply": "apply_algo_evidence(record: AlgoRecord, evidence: AlgoEvidenceInput) -> tuple[AlgoRecord, tuple[AlgoEffect,...]]",
+    "input_alias": "AlgoEvidenceInput = LocalEvidence | AlgoEvidence | AlgoEngineEvidence | AlgoPositionEvidence | TimerEvidence",
+    "journal_type_only_composition": "Evidence | AlgoEvidenceInput (AlgoEvidence alone is a class, not the complete union)"
+  },
+  "source_imports": [
+    "dataclasses",
+    "decimal",
+    "enum",
+    "trader_domain.contract_family",
+    "trader_domain.exchange_models",
+    "trader_domain.exec_ids",
+    "trader_domain.outcomes",
+    "trader_domain.risk_intent",
+    "trader_domain.user_events",
+    "trader_domain.venue_models",
+    "trader_domain.venues",
+    "typing"
+  ],
+  "static_final_sha256": "4ffccebc361098da746093102e559129a9df7fc776fac26abe16b64131e1cd7a",
+  "patch_sha256": "9d0dec4de73314e98d77ae3ca93c77fd08eee00841fdae8e5ae0b4ff1a634232",
+  "native_plan_sha256": "91846ae5c7ff7b852d3547b6120949aad4d8503430194117e11ff2aa2e45efee",
+  "implementation_bounds": [
+    "A1 local tx reports only; no persistence proof or send authority.",
+    "A2 native NEW starts existing explicit protection deadline; ACK and fallback never invent or extend it. ASYNC_ACCEPT stays ACCEPTED_PENDING until native state.",
+    "A3 follows actual child orderId only; no parent-client-id derivation. Stream receiver time is provisional, query updateTime is separate; E/T/triggerTime never substituted.",
+    "A4 actual same-scope/key/family/id child OrderEvent/VenueOrder decides terminal outcome; FINISHED alone and inconsistent FILLED quantities never imply success.",
+    "A5 native rm requirednullable, lossless and never guessed; status rejection requests existing Guard emergency action as DATA.",
+    "A6/A7 actual fresh accepted native position decides flat/open; missing/failed/stale reads cannot become flat. Replacement versus emergency respects explicit caller deadline.",
+    "A8 own cancel must be reported journaled; native CANCELED confirms. Binance -4117 requests one read after exact500ms, no resend operation exists.",
+    "A9/A10/A11 numeric Binance actions are behind BINANCE_SEGMENTS plus require_binance_segment. Whole cover fallback uses bound OWN original-entry native fills, no default quantity, and requests capability persistence as a refusal result.",
+    "A12 USD-M by-id and COIN-M openAlgoOrders+positionRisk+allOrders are distinct DATA read plans; other venues get no Binance assumptions. N5 requests fresh-attempt protection replacement at deadline, not a resend.",
+    "A13 current query still reporting TRIGGERING strictly longer than explicit trigger_stall_ns requests emergency; timer/stream alone do not fabricate a Q result.",
+    "Terminal records never regress; scope/family/native IDs and strict enums/config are revalidated. No effect consumer, real adapter, clocks, transport, sender, journal, coverage truth, capability verification or production release is implemented."
+  ],
+  "actions": {
+    "pytest": 0,
+    "native": 0,
+    "product_imports": 0,
+    "Git": 0,
+    "docs": 0,
+    "router": 0,
+    "accounts_credentials": 0
+  },
+  "status": "OWNED4_IMPLEMENTED_STATIC_GREEN; ROOT_NATIVE_AND_INDEPENDENT_INTEGRATED_REVIEW_PENDING; FULL_E2_OPEN"
+}

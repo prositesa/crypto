@@ -1,0 +1,143 @@
+undefined-name: Undefined name `AlgoEvidenceInput`
+  --> src\trader_domain\exec_journal.py:58:30
+   |
+57 | JournalSource = Literal["DB", "EMERGENCY", "VOLATILE"]
+58 | JournalEvidence = Evidence | AlgoEvidenceInput
+   |                              ^^^^^^^^^^^^^^^^^
+59 | GENESIS_HASH = "0" * 64
+60 | _HASH = re.compile(r"[0-9a-f]{64}")
+   |
+
+undefined-name: Undefined name `AlgoEvent`
+   --> src\trader_domain\exec_journal.py:423:11
+    |
+421 |         | EventStamp
+422 |         | OrderEvent
+423 |         | AlgoEvent
+    |           ^^^^^^^^^
+424 |         | VenueAlgo
+425 |         | LocalEvidence
+    |
+
+undefined-name: Undefined name `AlgoEvidence`
+   --> src\trader_domain\exec_journal.py:427:11
+    |
+425 |         | LocalEvidence
+426 |         | OrderEvidence
+427 |         | AlgoEvidence
+    |           ^^^^^^^^^^^^
+428 |         | AlgoEngineEvidence
+429 |         | AlgoPositionEvidence
+    |
+
+undefined-name: Undefined name `AlgoEngineEvidence`
+   --> src\trader_domain\exec_journal.py:428:11
+    |
+426 |         | OrderEvidence
+427 |         | AlgoEvidence
+428 |         | AlgoEngineEvidence
+    |           ^^^^^^^^^^^^^^^^^^
+429 |         | AlgoPositionEvidence
+430 |         | AbsenceFacts
+    |
+
+undefined-name: Undefined name `AlgoPositionEvidence`
+   --> src\trader_domain\exec_journal.py:429:11
+    |
+427 |         | AlgoEvidence
+428 |         | AlgoEngineEvidence
+429 |         | AlgoPositionEvidence
+    |           ^^^^^^^^^^^^^^^^^^^^
+430 |         | AbsenceFacts
+431 |         | TimerEvidence
+    |
+
+undefined-name: Undefined name `AlgoEvent`
+   --> src\trader_domain\exec_journal.py:452:7
+    |
+450 |     | EventStamp
+451 |     | OrderEvent
+452 |     | AlgoEvent
+    |       ^^^^^^^^^
+453 |     | VenueAlgo
+454 |     | LocalEvidence
+    |
+
+undefined-name: Undefined name `AlgoEvidence`
+   --> src\trader_domain\exec_journal.py:456:7
+    |
+454 |     | LocalEvidence
+455 |     | OrderEvidence
+456 |     | AlgoEvidence
+    |       ^^^^^^^^^^^^
+457 |     | AlgoEngineEvidence
+458 |     | AlgoPositionEvidence
+    |
+
+undefined-name: Undefined name `AlgoEngineEvidence`
+   --> src\trader_domain\exec_journal.py:457:7
+    |
+455 |     | OrderEvidence
+456 |     | AlgoEvidence
+457 |     | AlgoEngineEvidence
+    |       ^^^^^^^^^^^^^^^^^^
+458 |     | AlgoPositionEvidence
+459 |     | AbsenceFacts
+    |
+
+undefined-name: Undefined name `AlgoPositionEvidence`
+   --> src\trader_domain\exec_journal.py:458:7
+    |
+456 |     | AlgoEvidence
+457 |     | AlgoEngineEvidence
+458 |     | AlgoPositionEvidence
+    |       ^^^^^^^^^^^^^^^^^^^^
+459 |     | AbsenceFacts
+460 |     | TimerEvidence
+    |
+
+undefined-name: Undefined name `AlgoEvent`
+   --> src\trader_domain\exec_journal.py:476:11
+    |
+474 |         | EventStamp
+475 |         | OrderEvent
+476 |         | AlgoEvent,
+    |           ^^^^^^^^^
+477 |     ):
+478 |         checked = type(value).model_validate(value, strict=True)
+    |
+
+undefined-name: Undefined name `AlgoEvidence`
+   --> src\trader_domain\exec_journal.py:489:9
+    |
+487 |         LocalEvidence,
+488 |         OrderEvidence,
+489 |         AlgoEvidence,
+    |         ^^^^^^^^^^^^
+490 |         AlgoEngineEvidence,
+491 |         AlgoPositionEvidence,
+    |
+
+undefined-name: Undefined name `AlgoEngineEvidence`
+   --> src\trader_domain\exec_journal.py:490:9
+    |
+488 |         OrderEvidence,
+489 |         AlgoEvidence,
+490 |         AlgoEngineEvidence,
+    |         ^^^^^^^^^^^^^^^^^^
+491 |         AlgoPositionEvidence,
+492 |         AbsenceFacts,
+    |
+
+undefined-name: Undefined name `AlgoPositionEvidence`
+   --> src\trader_domain\exec_journal.py:491:9
+    |
+489 |         AlgoEvidence,
+490 |         AlgoEngineEvidence,
+491 |         AlgoPositionEvidence,
+    |         ^^^^^^^^^^^^^^^^^^^^
+492 |         AbsenceFacts,
+493 |         TimerEvidence,
+    |
+
+Found 13 errors.

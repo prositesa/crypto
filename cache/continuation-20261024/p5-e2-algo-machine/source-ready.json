@@ -1,0 +1,74 @@
+{
+  "schema": "p5-e2-algo-owned4-source-ready-v1",
+  "status": "OWNED4_IMPLEMENTED_STATIC_GREEN; ROOT_NATIVE_AND_INDEPENDENT_INTEGRATED_REVIEW_PENDING; FULL_E2_OPEN",
+  "owner": "linux_final_review/e1_contract_spotcheck OWN2 plus ROOT explicit native-rm OWN2; ROOT Git/docs/native; journal3 disjoint kr4",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+  "branch": "codex/p5-e2-order-state",
+  "source": {
+    "src/trader_domain/exec_machine.py": {
+      "sha256": "6b0c6612909ad7d7a19b42be4e9732cbd2693c0233d343c9f1c7d68fc654159a",
+      "bytes": 69599,
+      "lines": 1772,
+      "test_defs": 0,
+      "assert_nodes": 0
+    },
+    "src/trader_domain/user_events.py": {
+      "sha256": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f",
+      "bytes": 9472,
+      "lines": 311,
+      "test_defs": 0,
+      "assert_nodes": 0
+    },
+    "tests/unit/execution/test_algo_table.py": {
+      "sha256": "4865b0f39cfa67445dbe4f2c896a6dc52a2be80a49225aade57e958c64f43eb2",
+      "bytes": 32481,
+      "lines": 828,
+      "test_defs": 33,
+      "assert_nodes": 115
+    },
+    "tests/unit/execution/test_user_events.py": {
+      "sha256": "ceabcfd53418e59a5ffc692a4346fad73718e1e63a1485ce920d08692af2d71a",
+      "bytes": 22343,
+      "lines": 551,
+      "test_defs": 27,
+      "assert_nodes": 91
+    }
+  },
+  "public_api": {
+    "records": [
+      "AlgoRecord",
+      "AlgoEvidence",
+      "AlgoEngineEvidence",
+      "AlgoPositionEvidence",
+      "AlgoEffect"
+    ],
+    "enums": [
+      "AlgoState",
+      "AlgoEffectKind"
+    ],
+    "apply": "apply_algo_evidence(record: AlgoRecord, evidence: AlgoEvidenceInput) -> tuple[AlgoRecord, tuple[AlgoEffect,...]]",
+    "input_alias": "AlgoEvidenceInput = LocalEvidence | AlgoEvidence | AlgoEngineEvidence | AlgoPositionEvidence | TimerEvidence",
+    "journal_type_only_composition": "Evidence | AlgoEvidenceInput (AlgoEvidence alone is a class, not the complete union)"
+  },
+  "source_proof_sha256": "3a6139f8492f7c457f1653e77ac91b1c7bcb6fd6125bf0ff120a5516a87a5ede",
+  "patch_sha256": "9d0dec4de73314e98d77ae3ca93c77fd08eee00841fdae8e5ae0b4ff1a634232",
+  "static_final_sha256": "4ffccebc361098da746093102e559129a9df7fc776fac26abe16b64131e1cd7a",
+  "native_plan_sha256": "91846ae5c7ff7b852d3547b6120949aad4d8503430194117e11ff2aa2e45efee",
+  "normal_inverse_AST_exact": true,
+  "original_normal_table_property_exact": true,
+  "native_rm_required_nullable_lossless": true,
+  "native_executions": 0,
+  "actual_collection_count": null,
+  "functional_acceptance": false,
+  "independent_review_closed": false,
+  "fullE2_accepted": false,
+  "phase5_accepted": false,
+  "remaining": [
+    "ROOT adopt exact OWN4 source pins and shared HANDOFF workboard in coherent commit, freeze source/archive, run new ALGO+new/affected rm controls and actual needed architecture selectors.",
+    "Independent integrated batch review of actual new source, no per-slice blocking requirement invented.",
+    "Pure effect consumers, actual native snapshot acquisition/trade/fill association and full E12 protection join/deadline lifecycle remain their real owners tasks.",
+    "C-M simulated policy/shape tests do not verify actual C-M native conditional parameters/delivery/licence; unknown provider capabilities stay unverified.",
+    "Intent/trade/dispatch/protection planning and remaining complete E2/fullPhase5 gates remain open; journal separate owner, imported nowhere by ALGO."
+  ],
+  "next": "ROOT source commit/freeze/first native only after exact pins; kr4 may import public AlgoEvidenceInput type only in its separate journal source. Do not repeat closed normal/E1/UserEvent cohorts without the declared affected reason."
+}

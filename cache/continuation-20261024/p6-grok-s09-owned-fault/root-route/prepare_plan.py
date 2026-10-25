@@ -128,7 +128,7 @@ def prepare(archive, *, timeout_ms, tmpfs_bytes, child_log_cap_bytes):
         raise ValueError("captured child log bound does not fit the bounded tmpfs")
     # No guessed product timeout/clock/cap: ROOT supplies these fixture-only waits.
     return {
-        "schema": "p6-uid-route-plan-v1",
+        "schema": "p6-tracked-s09-uid-route-plan-v1",
         "head": manifest["head"],
         "gate_sha256": binding["GATE_SHA"],
         "source_files": {name: pins[name] for name in binding["REQUIRED_SOURCE"]},

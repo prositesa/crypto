@@ -1,0 +1,73 @@
+{
+  "all_other_definitions_exact": {
+    "prepare_plan.py": [
+      "sha",
+      "component_limits",
+      "main"
+    ],
+    "run_uid_route.py": [
+      "Infra",
+      "sha",
+      "write",
+      "inventory",
+      "load_gate",
+      "PrivateTmpfs"
+    ],
+    "uid_fixture.py": [
+      "FixtureInfra",
+      "digest",
+      "emit",
+      "pidns",
+      "status_fields",
+      "identity",
+      "product_paths",
+      "origins",
+      "read_ready",
+      "terminal",
+      "stop_owned",
+      "save_json",
+      "work_inventory",
+      "preserve_raw",
+      "main"
+    ]
+  },
+  "changed_definitions": {
+    "prepare_plan.py": {
+      "changed": [
+        "constants",
+        "prepare"
+      ],
+      "new": []
+    },
+    "run_uid_route.py": {
+      "changed": [
+        "load_plan",
+        "witness",
+        "main"
+      ],
+      "new": []
+    },
+    "uid_fixture.py": {
+      "changed": [
+        "serve",
+        "client",
+        "root_main"
+      ],
+      "new": [
+        "corpus_input"
+      ]
+    }
+  },
+  "corpus_input_reads_no_expected_outcome": true,
+  "native": 0,
+  "no_private_receipt_mint": true,
+  "old_root_uid_gids_caps_PIDnamespace_peerchecks_and_pipe_cleanup_mechanics_retained": true,
+  "prior_4_controls_not_reexecuted_or_credited": true,
+  "production_modules_changed": false,
+  "single_actual_positive_route_only": true,
+  "source_v2_files": {
+    "prepare_plan.py": "54303b599558412b02e8fa39b6aa4b48c1740a74761b87bed84c7ca4f56430c6",
+    "run_uid_route.py": "e24f4cff9ddd88f452eeb30a2b5b0ec4d0e47847f94fd3744352d65107ac7119",
+    "uid_fixture.py": "4f7fa18804d3d3791b2e8982a7312c490bb0f166c4d136dd6c7deb71df511f2f"
+  }
+}

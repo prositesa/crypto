@@ -1,0 +1,159 @@
+--- accepted-UID-v2/uid_fixture.py
++++ tracked-S09/uid_fixture.py
+@@ -28,12 +28,9 @@
+ PRIVATE = Path("/run/brain/.uid-route")
+ SOURCE = Path("/work")
+ OUTPUT = Path("/uid-output")
+-CONTROLS = (
+-    "UID1120_1134_PIPE_FAULT_ROUTE",
+-    "CONTEXT_AND_ONE_USE_DENY_ONLY",
+-    "EOF_CLEANUP_LEASE_NO_ATTEST",
+-    "UID1121_REFUSED_BEFORE_REQUEST",
+-)
++CONTROLS = ("TRACKED_GROK_S09_UID1120_1134_ROUTE",)
++CORPUS_FIXTURE = "tests/fixtures/brain/grok_cli/s09-documented-tool-event.json"
++
+ CREDENTIALS = struct.Struct("3i")
+ 
+ 
+@@ -129,6 +126,36 @@
+             raise FixtureInfra("actual module origin or bytes differ")
+         observed[relative] = {"path": str(path), "sha256": digest(path)}
+     return observed
++
++
++def corpus_input(plan: dict[str, Any]) -> tuple[bytes, str]:
++    """Exact tracked synthetic writer bytes, never the fixture's expected reason."""
++    if plan["corpus_fixture_path"] != CORPUS_FIXTURE:
++        raise FixtureInfra("tracked S09 path differs")
++    source = SOURCE / CORPUS_FIXTURE
++    if digest(source) != plan["corpus_fixture_sha256"]:
++        raise FixtureInfra("tracked S09 file SHA differs")
++    row = json.loads(source.read_text(encoding="utf-8"))
++    if (row["provider"], row["scenario"], row["provenance"]) != (
++        "grok_cli",
++        "S09",
++        "SYNTHETIC",
++    ):
++        raise FixtureInfra("only declared synthetic Grok S09 is supported")
++    given = row["input"]
++    if (
++        given["kind"] != "owned_tool_fault"
++        or given["stderr_lines"] != []
++        or any(given[key] is not None for key in ("exit_code", "signal", "stop"))
++        or type(given["model"]) is not str
++        or type(given["stdout_lines"]) is not list
++        or not all(type(line) is str for line in given["stdout_lines"])
++    ):
++        raise FixtureInfra("tracked S09 input shape differs")
++    data = "".join(line + "\n" for line in given["stdout_lines"]).encode("utf-8")
++    if hashlib.sha256(data).hexdigest() != plan["corpus_stdout_sha256"]:
++        raise FixtureInfra("tracked S09 reconstructed stdout SHA differs")
++    return data, given["model"]
+ 
+ 
+ async def serve(ctx: dict[str, Any]) -> dict[str, Any]:
+@@ -191,7 +218,7 @@
+                 r, w = os.pipe()
+                 control, peer = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
+                 peer.setblocking(False)
+-                payload = b'{"text":"\xe2\x82\xac","type":"tool_call"}\n{"type":"result","answer":"late clean"}'
++                payload, _model = corpus_input(plan)
+                 stats["pipe_written_sha256"] = hashlib.sha256(payload).hexdigest()
+                 stats["bound_request_sha256"] = hashlib.sha256(
+                     protocol.encode_call(call.request)
+@@ -413,7 +440,7 @@
+             "output_schema_id": "brain.decision.v1",
+             "pack_sha256": pack,
+             "pack_ref": pack_ref_of(pack),
+-            "model_id": "grok-test",
++            "model_id": corpus_input(plan)[1],
+             "account_id": ACCOUNT,
+             "system_text": "fixture role",
+             "user_text": "fixture user",
+@@ -438,7 +465,6 @@
+             self.calls = 0
+             self.receipt = None
+             self.error_type = None
+-            self.foreign_refused = False
+ 
+         async def execute(self, value):
+             self.calls += 1
+@@ -447,19 +473,6 @@
+             except attest_client.ClientHeldError as error:
+                 self.error_type = type(error).__name__
+                 raise
+-            # Real published receipt API, before forwarding the SAME receipt to Runner.
+-            foreign = value.model_copy(update={"user_text": "foreign fixture user"})
+-            try:
+-                self.receipt.consume_for(
+-                    foreign, provider_id=ProviderId.GROK_CLI, account_id=ACCOUNT
+-                )
+-            except attest_client.ClientHeldError as error:
+-                assert str(error) == "request or context changed", (
+-                    "foreign request refused for an unrelated cause"
+-                )
+-                self.foreign_refused = True
+-            else:
+-                raise AssertionError("real receipt accepted foreign request context")
+             return self.receipt
+ 
+     port = RecordingPort()
+@@ -506,26 +519,7 @@
+             "genuine attestd credentials differ"
+         )
+         result["actual_peer_stamp"] = list(peer)
+-        assert port.foreign_refused, "foreign context was not checked via the real API"
+-        result["foreign_context_refused"] = port.foreign_refused
+-        try:
+-            port.receipt.consume_for(
+-                request, provider_id=ProviderId.GROK_CLI, account_id=ACCOUNT
+-            )
+-        except attest_client.ClientHeldError as error:
+-            assert str(error) == "invalid or consumed fault receipt"
+-            result["receipt_reuse_refused"] = True
+-        else:
+-            raise AssertionError("consumed receipt was reusable")
+-        try:
+-            await transport.execute(request)
+-        except attest_client.ClientHeldError as error:
+-            assert str(error) == "call context already used", (
+-                "second execution reached another route"
+-            )
+-            result["same_client_reexecution_refused"] = True
+-        else:
+-            raise AssertionError("one-call client retried")
++
+     else:
+         assert port.receipt is None, "wrong-UID response minted receipt"
+         assert (
+@@ -654,7 +648,7 @@
+     seconds = plan["fixture_timeout_ms"] / 1000
+     result = {}
+     try:
+-        for case, uid in [("positive", 1120), ("negative", 1121)]:
++        for case, uid in [("positive", 1120)]:
+             case_dir = PRIVATE / case
+             case_dir.mkdir(mode=0o755)
+             case_dir.chmod(0o755)
+@@ -809,6 +803,10 @@
+                     child["actual_peer_stamp"][0] == server_process.pid
+                     and child["actual_peer_stamp"][1] == 1120
+                 )
++                assert (
++                    service["stats"]["pipe_written_sha256"]
++                    == plan["corpus_stdout_sha256"]
++                )
+                 assert service["stats"]["context"] == child["context"]
+                 assert (
+                     service["stats"]["bound_request_sha256"]
+@@ -837,6 +835,9 @@
+             "cases": summaries,
+             "same_pid_namespace_inode": pidns(),
+             "fixture_code_sha256": code_sha,
++            "corpus_fixture_sha256": plan["corpus_fixture_sha256"],
++            "corpus_stdout_sha256": plan["corpus_stdout_sha256"],
++            "corpus_fixture_path": CORPUS_FIXTURE,
+             "synthetic_profile_pin": "actual fixture-code SHA only; NOT vendor/release digest",
+             "production_backend_or_SF1_or_S09_accepted": False,
+         }

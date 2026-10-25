@@ -1,0 +1,127 @@
+--- accepted-UID-v2/run_uid_route.py
++++ tracked-S09/run_uid_route.py
+@@ -13,16 +13,14 @@
+ from pathlib import Path, PurePosixPath
+ 
+ HERE = Path(__file__).resolve().parent
+-CACHE = HERE.parents[2]
++CACHE = HERE.parents[1]
+ FIXTURE = HERE / "uid_fixture.py"
+ GATE_SHA = "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e"
+ SOURCE_READY = "8af810d4b45ed1a42e62f404f61044a0a09dc989f10da531344e8765d12002bc"
+-CONTROL_IDS = [
+-    "UID1120_1134_PIPE_FAULT_ROUTE",
+-    "CONTEXT_AND_ONE_USE_DENY_ONLY",
+-    "EOF_CLEANUP_LEASE_NO_ATTEST",
+-    "UID1121_REFUSED_BEFORE_REQUEST",
+-]
++CONTROL_IDS = ["TRACKED_GROK_S09_UID1120_1134_ROUTE"]
++S09_READY = "ee397e597bfb7bd1fd862e505a40a3face1f6b5f0faf22330e3c73c2b6e32f5f"
++CORPUS_FIXTURE = "tests/fixtures/brain/grok_cli/s09-documented-tool-event.json"
++
+ REQUIRED_SOURCE = (
+     "src/trader_safebox/attestd/tool_watch.py",
+     "src/trader_safebox/attestd/call_fault_execution.py",
+@@ -41,6 +39,11 @@
+     "src/trader_domain/brain_ids.py",
+     "src/trader_domain/brain_wire.py",
+     "src/trader_domain/clock.py",
++    "tests/unit/brain/cli_fixtures.py",
++    "tests/unit/brain/owned_fault_fixture.py",
++    "tests/unit/brain/test_fixture_conformance.py",
++    "tests/fixtures/brain/grok_cli/s09-documented-tool-event.json",
++    "tests/fixtures/brain/README.md",
+ )
+ ROOT_COMMAND = (
+     "PINNED_PYTHON",
+@@ -122,11 +125,15 @@
+         "tmpfs_bytes",
+         "child_log_cap_bytes",
+         "watch_limits",
++        "s09_source_ready_sha256",
++        "corpus_fixture_path",
++        "corpus_fixture_sha256",
++        "corpus_stdout_sha256",
+     }
+     if (
+         type(plan) is not dict
+         or set(plan) != fields
+-        or plan["schema"] != "p6-uid-route-plan-v1"
++        or plan["schema"] != "p6-tracked-s09-uid-route-plan-v1"
+     ):
+         raise Infra("exact ROOT reviewed plan missing/malformed")
+     if plan["head"] != manifest["head"] or plan["gate_sha256"] != GATE_SHA:
+@@ -139,6 +146,13 @@
+         ROOT_COMMAND
+     ):
+         raise Infra("control IDs or command differ")
++    if (
++        plan["s09_source_ready_sha256"] != S09_READY
++        or plan["corpus_fixture_path"] != CORPUS_FIXTURE
++        or manifest["files"].get(CORPUS_FIXTURE) != plan["corpus_fixture_sha256"]
++        or not re.fullmatch(r"[0-9a-f]{64}", plan["corpus_stdout_sha256"])
++    ):
++        raise Infra("exact new tracked S09 binding differs")
+     files = plan["source_files"]
+     if type(files) is not dict or set(files) != set(REQUIRED_SOURCE):
+         raise Infra("source path set differs")
+@@ -175,7 +189,7 @@
+         return f"type=tmpfs,target=/run/brain,tmpfs-size={self.size},tmpfs-mode=0700"
+ 
+ 
+-def witness(log, fixture_sha):
++def witness(log, fixture_sha, plan):
+     values = []
+     for line in log.splitlines():
+         if not line.startswith("{"):
+@@ -196,12 +210,12 @@
+         raise Infra("control list or acceptance boundary differs")
+     if (
+         value.get("fixture_code_sha256") != fixture_sha
+-        or len(value.get("cases", [])) != 2
++        or len(value.get("cases", [])) != 1
+     ):
+         raise Infra("witness code/case binding differs")
+     if value.get("private_inventory_unchanged") is not True:
+         raise Infra("private full post-install source inventory changed/missing")
+-    if [row.get("case") for row in value["cases"]] != ["positive", "negative"]:
++    if [row.get("case") for row in value["cases"]] != ["positive"]:
+         raise Infra("actual case order/identities differ")
+     for row in value["cases"]:
+         if row.get("server_exit") != 0 or row.get("client_exit") != 0:
+@@ -213,6 +227,17 @@
+             for log in logs
+         ):
+             raise Infra("incomplete/truncated native child logs")
++    if any(
++        value.get(key) != plan[key]
++        for key in (
++            "corpus_fixture_path",
++            "corpus_fixture_sha256",
++            "corpus_stdout_sha256",
++        )
++    ):
++        raise Infra(
++            "witness does not bind the exact tracked S09 fixture and writer payload"
++        )
+     return value
+ 
+ 
+@@ -270,7 +295,7 @@
+         "fixture": sha(FIXTURE),
+     }
+     result = {
+-        "kind": "SUPPLEMENTAL_GENUINE_UID_ROUTE_COMPONENT",
++        "kind": "SUPPLEMENTAL_TRACKED_S09_UID_ROUTE_COMPONENT",
+         "head": manifest["head"],
+         "pins": len(pins),
+         "bindings": bindings,
+@@ -384,7 +409,7 @@
+             exitcode = 1 if outcome.exit_code == 1 else 3
+         else:
+             observed = witness(
+-                (out / "run.log").read_text(encoding="utf-8"), bindings["fixture"]
++                (out / "run.log").read_text(encoding="utf-8"), bindings["fixture"], plan
+             )
+             write(out / "native-witness.json", observed)
+             result["status"] = "SUPPLEMENTAL_UID_ROUTE_PASS"

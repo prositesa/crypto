@@ -1,0 +1,59 @@
+{
+  "format_apply": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--no-cache",
+      "tests/unit/execution/test_algo_table.py"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+    "exit": 0,
+    "stdout": "1 file reformatted\n",
+    "stderr": ""
+  },
+  "ruff": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "tests/unit/execution/test_algo_table.py"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+    "exit": 1,
+    "stdout": "pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw\n   --> tests\\unit\\execution\\test_algo_table.py:877:42\n    |\n875 |     assert kinds(effects) == (E.PROTECTION_MISSING, E.EMERGENCY_REDUCE_ONLY_MARKET)\n876 |     stale_flat = position_read(own, ZERO, observed=11 * machine.NS_PER_SECOND)\n877 |     with pytest.raises(ValueError, match=\"^E2_STALE_ALGO_READ$\"):\n    |                                          ^^^^^^^^^^^^^^^^^^^^^^\n878 |         machine.apply_algo_evidence(\n879 |             opened, machine.AlgoPositionEvidence(stale_flat, 21 * machine.NS_PER_SECOND)\n    |\nhelp: Use a raw string or `re.escape()` to make the intention explicit\n\nFound 1 error.\n",
+    "stderr": ""
+  },
+  "format": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--no-cache",
+      "--check",
+      "tests/unit/execution/test_algo_table.py"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+    "exit": 0,
+    "stdout": "1 file already formatted\n",
+    "stderr": ""
+  },
+  "mypy": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-X",
+      "utf8",
+      "-m",
+      "mypy",
+      "--no-incremental",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-algo-machine\\review-three\\mypy-cache",
+      "tests/unit/execution/test_algo_table.py"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+    "exit": 1,
+    "stdout": "tests\\unit\\execution\\test_algo_table.py:859: error: Name \"effects\" may be undefined  [possibly-undefined]\nFound 1 error in 1 file (checked 1 source file)\n",
+    "stderr": ""
+  },
+  "syntax_compile_without_execution": "PASS1",
+  "pytest_native_product_imports": 0
+}

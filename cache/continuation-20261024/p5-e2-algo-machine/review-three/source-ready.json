@@ -1,0 +1,29 @@
+{
+  "schema": "p5-e2-algo-review-three-test-only-ready-v1",
+  "status": "TEST_ONLY_FROZEN_READY_FOR_ROOT_ORIGINAL_THREE_BASELINE",
+  "task_worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+  "baseline_head_reported_by_ROOT": "004901f2b (ordinary E1 candidate integration; not main merge or E1 gate acceptance)",
+  "source_pins": {
+    "src/trader_domain/exec_machine.py": "6b0c6612909ad7d7a19b42be4e9732cbd2693c0233d343c9f1c7d68fc654159a",
+    "src/trader_domain/user_events.py": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f",
+    "tests/unit/execution/test_algo_table.py": "ab0b7722efdf5f0989d04e427862436eaee92be0e55e4ed13ac27075d84f266b",
+    "tests/unit/execution/test_user_events.py": "ceabcfd53418e59a5ffc692a4346fad73718e1e63a1485ce920d08692af2d71a",
+    "tests/unit/execution/test_order_table.py": "a1366666a632f87ad429a0eb7edd9a62e494006a7015ebfa57ac33f2f447a388",
+    "tests/unit/execution/test_oms_properties.py": "dcc696c85c411d47b5b745f7683c86584cbbf3f7915ee9a89022fafd09929a03"
+  },
+  "original_review_sha256": "a0528481dbbaf91342860f7a9beba4d284b6a0f4e7d9be8faefd86571c5e50b4",
+  "proof_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-algo-machine\\review-three\\source-proof.json",
+  "proof_sha256": "9e6f87181fee9a32a88e975ac5a1939834be97202fe3132f6bbdc6ef325cc201",
+  "test_only_patch_sha256": "b905fac48d8b4af265090f5c447b1b7bae90f2cef22d5daa97d1b9b341d9103c",
+  "new3_selectors": [
+    "tests/unit/execution/test_algo_table.py::test_engine_untimed_query_cannot_erase_known_time_and_adopt_older_cancel",
+    "tests/unit/execution/test_algo_table.py::test_stale_flat_read_cannot_replace_newer_known_open_position_after_expiry",
+    "tests/unit/execution/test_algo_table.py::test_resolved_cancel_wait_cannot_mask_open_expiry_safety_deadline"
+  ],
+  "static_green": true,
+  "native_baseline_pending": true,
+  "producer_unchanged_exec6b0_events03b8": true,
+  "source_fix_not_released_until_ROOT_baseline": true,
+  "phase_E2_accepted": false,
+  "git_docs_native_actions_by_author": 0
+}

@@ -1,0 +1,48 @@
+{
+  "schema": "p5-e2-algo-review-three-test-only-proof-v1",
+  "review_sha256": "a0528481dbbaf91342860f7a9beba4d284b6a0f4e7d9be8faefd86571c5e50b4",
+  "review_proof_sha256": "2478256ff3a08873358dc10aeed8b0c8126ec528cd4064100c45d3d4c8c8aa4f",
+  "test_only": true,
+  "old_test_prefix_byte_exact": true,
+  "old_module_AST_prefix_exact": true,
+  "old_test_defs": 33,
+  "old_asserts": 115,
+  "new_test_defs": 3,
+  "total_test_defs": 36,
+  "total_asserts": 135,
+  "unchanged_product_and_normal_pins": {
+    "src/trader_domain/exec_machine.py": "6b0c6612909ad7d7a19b42be4e9732cbd2693c0233d343c9f1c7d68fc654159a",
+    "src/trader_domain/user_events.py": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f",
+    "tests/unit/execution/test_user_events.py": "ceabcfd53418e59a5ffc692a4346fad73718e1e63a1485ce920d08692af2d71a",
+    "tests/unit/execution/test_order_table.py": "a1366666a632f87ad429a0eb7edd9a62e494006a7015ebfa57ac33f2f447a388",
+    "tests/unit/execution/test_oms_properties.py": "dcc696c85c411d47b5b745f7683c86584cbbf3f7915ee9a89022fafd09929a03"
+  },
+  "old_test_sha256": "4865b0f39cfa67445dbe4f2c896a6dc52a2be80a49225aade57e958c64f43eb2",
+  "new_test_sha256": "ab0b7722efdf5f0989d04e427862436eaee92be0e55e4ed13ac27075d84f266b",
+  "patch_sha256": "b905fac48d8b4af265090f5c447b1b7bae90f2cef22d5daa97d1b9b341d9103c",
+  "static_r1_original_red_preserved": "077f44f142a3df8addf5989a0f01bef6d9d1860ec8163e43a1111e1bc1e1f838",
+  "static_r2_green": "03be097857ca026d5af7234cd05e129c0bedcaf4e1d3a4e6c5c6964ce73fb17d",
+  "native_pytest_product_imports_by_author": 0,
+  "expected_failures_not_executed_by_author": [
+    {
+      "finding": "E2-ALGO-01-ENGINE-TIME-WATERMARK",
+      "node": "test_engine_untimed_query_cannot_erase_known_time_and_adopt_older_cancel",
+      "sequence": "Public actual child Q PARTIALLY_FILLED z1/time2000 -> Q samechild z1/timeNone -> Q CANCELED z1/time1000; final must stay TRIGGERED, watermark2000, follow child."
+    },
+    {
+      "finding": "E2-ALGO-02-POSITION-WATERMARK",
+      "node": "test_stale_flat_read_cannot_replace_newer_known_open_position_after_expiry",
+      "sequence": "STREAM EXPIRED received10s -> accepted OPENquantity2/read20s -> stale FLAT/read11s in bundle21s; existing typed stale-read rejection required, never substitute receiver21s as readtime."
+    },
+    {
+      "finding": "E2-ALGO-03-CANCEL-WAIT-SAFETY-DEADLINE",
+      "node": "test_resolved_cancel_wait_cannot_mask_open_expiry_safety_deadline",
+      "sequence": "Explicit originaldeadline200ms; LocalCANCEL -> REST -4117 read due500ms -> real STREAM EXPIRED/fresh OPEN at10ms -> Timerdeadline+1ns; must request PROTECTION_MISSING+EMERGENCY before residual500ms."
+    }
+  ],
+  "limits": [
+    "No source repair yet. ROOT must freeze/run exactly new3 actual baseline before producer fixes.",
+    "Old33 defs/115asserts not replayed or claimed fresh. Normal124 remains qualified; no wholeE2 acceptance.",
+    "Older-read assertion uses existing E2_STALE_ALGO_READ contract; does not fabricate flat/protection truth."
+  ]
+}

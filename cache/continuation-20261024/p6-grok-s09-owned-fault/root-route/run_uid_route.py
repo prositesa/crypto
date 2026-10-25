@@ -133,7 +133,7 @@ def load_plan(archive, manifest, selected_plan):
     if (
         type(plan) is not dict
         or set(plan) != fields
-        or plan["schema"] != "p6-uid-route-plan-v1"
+        or plan["schema"] != "p6-tracked-s09-uid-route-plan-v1"
     ):
         raise Infra("exact ROOT reviewed plan missing/malformed")
     if plan["head"] != manifest["head"] or plan["gate_sha256"] != GATE_SHA:

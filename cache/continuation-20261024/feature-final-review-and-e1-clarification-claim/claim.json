@@ -1,0 +1,57 @@
+{
+  "owner": "Codex01a16a93 ROOT/win-naji",
+  "code_main": "c5661b82808cfd735e65d2aef3b673e831b73be5",
+  "tasks": {
+    "foundation_final_review": {
+      "owner": "NEW independent foundation_final_review; authored none",
+      "prs": {
+        "10": {
+          "head": "d51333b4320ba9bfad1ec0c77d618d188b1744d5",
+          "archive": "KR6-LINUX-MAIN-SOURCE",
+          "pins": 1308,
+          "gate": "KR6-LINUX-MAIN-ACCEPTANCE/session33790"
+        },
+        "14": {
+          "head": "1f90decf7335fa2b7b3739bedc8eceb65d97092b",
+          "archive": "P5-E0-LINUX-MAIN-SOURCE",
+          "pins": 1300,
+          "gate": "P5-E0-LINUX-MAIN-ACCEPTANCE/session52643"
+        }
+      },
+      "outputs": [
+        ".cache/continuation-20261024/foundation-final-integrated-review/"
+      ],
+      "mode": "readonly independent completeactualPRscope+evidence review, no source/tests/native"
+    },
+    "provider_final_review": {
+      "owner": "NEW independent provider_final_review; authored none",
+      "pr": 13,
+      "head": "6f904e4ceafa67999529fe8a4473e56777ce7da5",
+      "archive": "P6-FOUNDATIONS-LINUX-MAIN-SOURCE",
+      "pins": 1379,
+      "gate": "P6-FOUNDATIONS-LINUX-MAIN-ACCEPTANCE/session97452",
+      "outputs": [
+        ".cache/continuation-20261024/provider-final-integrated-review/"
+      ],
+      "mode": "readonly FULLboundedPR13 review including nativequalifiedunion, notfullPhase6acceptance"
+    },
+    "e1_plan_clarification": {
+      "owner": "handoff_audit / ROOTcoord",
+      "pr": 15,
+      "head": "15f213507a269dfec345ecf5369aff614fbee84f",
+      "outputs": [
+        ".cache/continuation-20261024/phase5-continuation/E1-remaining-obligations/contract-based-clarification/"
+      ],
+      "mode": "CACHEPROPOSALONLY; determineauthority andprepare concrete original-contract-based8faultcatalogue/verification-plan erratum without pretending to recovermissingIDs or waivinggates",
+      "binding": "preserveall4knownfaults/allproductrequirements/count>=8; originalM5-14/15/21/87 stayUNRECOVERED, no invented original meanings/equivalences/kills; no plan/source/test edits/native untilROOTdisposition"
+    }
+  },
+  "root_only": [
+    "tracked edits",
+    "HANDOFF",
+    "memory",
+    "Git",
+    "native dispatch",
+    "merge"
+  ]
+}

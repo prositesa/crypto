@@ -1,0 +1,11 @@
+{
+  "expected_cases_from_static_parameterization": 5,
+  "notes": "Two original actual failing nodes, one independent exact-table test and two exact-source cases covering raw positives/copied/within-package lookalike/suffix-lookalike/changed-AST/other-payload negatives. No native-live18 replay. ROOT owns source checkpoint and native execution.",
+  "selectors": [
+    "tests/architecture/test_exec_static.py::test_inherited_read_signers_are_explicit_frozen_migration_debt",
+    "tests/architecture/test_exec_static.py::test_the_real_core_has_no_new_signer_or_secret_header_builder",
+    "tests/architecture/test_exec_static.py::test_a3_program_vault_pins_are_exact_and_separate_from_read_signing_debt",
+    "tests/architecture/test_exec_static.py::test_a3_program_vault_allows_only_its_accepted_source_at_its_exact_path"
+  ],
+  "status": "PROPOSED_FROM_SOURCE_NOT_COLLECTED_OR_RUN"
+}

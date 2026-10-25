@@ -1,0 +1,192 @@
+{
+  "schema": "p6-sf1-one-final-integrated-source-review-v1",
+  "reviewer": "Codex /root/linux_final_review; authored none of this implementation",
+  "status": "FINAL_INTEGRATED_REVIEW_HOLD_ONE_PUBLICATION_METADATA_FINDING_AND_KNOWN_SCOPE_FAILURE",
+  "source_review_completed": true,
+  "independent_review_closed": false,
+  "reviewed_head": "c9a6bace3a24b5243291c603a1d7c334580398a4",
+  "branch": "codex/p6-sf1-read",
+  "source_pins": {
+    "src/trader_safebox/fsio.py": "81337d67a25077d728f7cc01b8282aecb4649a571d12335e2af7a92735c487e1",
+    "tests/safebox/frozen/test_fsio.py": "e3afd16483525698c00d020ab5b5dcd013d08c336551b8f44e882fb2a054d423",
+    "src/trader_safebox/data/MANIFEST.toml": "915822732fd9b237544a156dc530eb356e940fe6443d36c19a3d386dda0423ea"
+  },
+  "scope": "Complete SF1 READ+WRITE new producer/new frozen tests plus ROOT exact2 MANIFEST rows; one integrated batch, not a per-slice blocking review.",
+  "source_ready": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-sf1-read-implementation\\write-extension\\source-ready.json",
+    "sha256": "685d86fa69e381d5f92f9de74072ad22cd0c60814db56548e8ab41684369303d"
+  },
+  "adoption": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-sf1-coherent-source-adoption\\receipt.json",
+    "sha256": "b99c6236c2f1a6ffae4e85af705e0882e711121c5fc2619c9618f6b928409ea2",
+    "root_qualified_old_protected_blobs": 1376,
+    "qualification": "ROOT adopted accepted PR10/main and retained prior P6 bytes; this review independently verifies owned3 blobs, old READ AST and manifest semantic delta, not a replay of1376 source checks."
+  },
+  "primary": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\si-design\\PLAN.md",
+    "sha256": "b0d39253a6cef7c3033678185d012723d7283a6e4a369cb1a8057db2594e909f",
+    "lines": [
+      345,
+      346,
+      347,
+      348,
+      1882,
+      1920
+    ]
+  },
+  "findings": [
+    {
+      "id": "SF1-WRITE-HARDLINK-NOOP-TEMP-TRUTH",
+      "priority": 2,
+      "status": "OPEN",
+      "title": "Retain temporary uncertainty when rename succeeds as a same-inode no-op",
+      "path": "src/trader_safebox/fsio.py",
+      "line_start": 355,
+      "line_end": 361,
+      "source_head": "c9a6bace3a24b5243291c603a1d7c334580398a4",
+      "source_sha256": "81337d67a25077d728f7cc01b8282aecb4649a571d12335e2af7a92735c487e1",
+      "trigger": "In the documented hostile shared folder, another writer creates the final name as a hardlink to the temporary after the pre-rename _same_written_file check and before os.replace. With both names referring to the same inode, native Linux rename succeeds without moving either name.",
+      "actual": "_publish sets published=True and temporary_may_remain=False immediately after os.replace. Its post-rename nlink1 check then correctly raises SF1_PUBLICATION_CHANGED, but the outward FsioWriteError incorrectly reports that no temporary may remain although the original temporary name still exists.",
+      "impact": "The newly exposed WriteOutcome cleanup facts are wrong on a real hostile-name case; a consumer relying on temporary_may_remain can omit its required orphan handling. The code still refuses the publication and readers must verify their copy; no signature bypass is alleged.",
+      "authority": {
+        "project": "si-design PLAN SF-0 lines340-343 and SF-1 lines345-348; current WriteOutcome and write_atomic publication/orphan contract",
+        "native_source": "https://man7.org/linux/man-pages/man2/rename.2.html",
+        "native_semantics": "rename/renameat returns success without changing names if oldpath and newpath are existing hardlinks for the same file."
+      },
+      "bounded_fix": "Keep temporary_may_remain conservative through the post-rename identity/link validation; clear it only once those observed facts justify it. Preserve published=True for a returned rename and never add unsafe shared-name unlink or rollback.",
+      "required_regression": "Add one native hardlink-no-op race witness: after temp precheck, create the final hardlink, invoke the real os.replace, and assert SF1_PUBLICATION_CHANGED, published=True, directory_synced=False, temporary_may_remain=True, both names retained, no racy unlink and no descriptor leak. This reviewer did not execute the scenario."
+    }
+  ],
+  "READ_preservation": [
+    {
+      "path": "src/trader_safebox/fsio.py",
+      "prior_sha256": "e115cfd318f524925e1c2a9982519312054a4daf35bae7f78360fb12b6c520ee",
+      "old_definitions": 12,
+      "old_test_definitions": 0,
+      "old_assert_nodes": 0,
+      "all_old_definition_AST_exact": true
+    },
+    {
+      "path": "tests/safebox/frozen/test_fsio.py",
+      "prior_sha256": "c6ba4203af96e3232147b1257da3e375c8736720a47f96aaa4a47802e4df0a8f",
+      "old_definitions": 28,
+      "old_test_definitions": 23,
+      "old_assert_nodes": 62,
+      "all_old_definition_AST_exact": true
+    }
+  ],
+  "manifest": {
+    "old_rows": 50,
+    "new_rows": 52,
+    "old_rows_exact_order_values": true,
+    "all_nonfile_data_unchanged": true,
+    "only_added_rows": [
+      {
+        "path": "src/trader_safebox/fsio.py",
+        "kind": "FILE",
+        "sha256": "81337d67a25077d728f7cc01b8282aecb4649a571d12335e2af7a92735c487e1"
+      },
+      {
+        "path": "tests/safebox/frozen/test_fsio.py",
+        "kind": "INVARIANT",
+        "sha256": "e3afd16483525698c00d020ab5b5dcd013d08c336551b8f44e882fb2a054d423"
+      }
+    ],
+    "old_kinds_bindings_not_reclassified": true
+  },
+  "integrated_dispositions": [
+    {
+      "seam": "READ immutable verified copy",
+      "status": "SOURCE_COHERENT",
+      "detail": "Per-folder trusted regex/cap/callback inputs are explicit. Invalid flat names only emit fixed event/no I/O. Every directory component is descriptor-relative NOFOLLOW/DIRECTORY/CLOEXEC; file uses NOFOLLOW/NONBLOCK/CLOEXEC and native regular/nlink1/cap checks before and after bounded read. Exactly the bytes passed once to exact-True verifier are returned; no path is handed back for reopening."
+    },
+    {
+      "seam": "READ lifetime and native oracles",
+      "status": "SOURCE_COHERENT_BOUNDED",
+      "detail": "One-close semantics avoid descriptor reuse; primary and native OSError cleanup failures are grouped. Native FIFO child control, symlink/intermediate-symlink/hardlink/oversize/growth/name-swap/verifier-failure and actual fd reuse controls are meaningful. Original12definitions/23testdefs/62asserts independently preserved AST-exact."
+    },
+    {
+      "seam": "WRITE publication",
+      "status": "SOURCE_COHERENT_EXCEPT_FINDING",
+      "detail": "Explicit flat trusted write policy, bounded exact native bytes, one exclusive same-directory temp attempt, conservative0600 creation, complete short-write/EINTR loop, explicitfinal600/640/644, tempfsync before same-dir replace then dirfsync. Final planted symlink replaced rather than followed. Error grouping preserves observed rename/durability stages. Same-inode rename no-op temp outcome remains incorrect as finding records."
+    },
+    {
+      "seam": "Hostile namespace and cleanup",
+      "status": "HONEST_ORPHAN_DEBT_EXCEPT_FINDING",
+      "detail": "No cleanup unlink is attempted against a hostile shared name; this correctly avoids a stat-then-unlink race. Temporary retention and separate consumer maintenance are explicit debt. Existing temp regular/symlink/FIFO collisions, source/final swaps, performed-then-interrupted rename and fd reuse are covered; same-inode hardlink no-op regression is currently absent."
+    },
+    {
+      "seam": "Mode/trust/consumer scope",
+      "status": "SOURCE_COHERENT_BOUNDED",
+      "detail": "The primary explicitly needs0640 si-feed and other cross-container readable files.600/640/644 are privileged caller choices, with no chown or universal access/GID guarantee. No trusted release loader, actual signature, approval pin, production RootPolicy, owner/group composition or ro-mount authority is invented by a successful callback or returned outcome."
+    },
+    {
+      "seam": "Frozen registration",
+      "status": "SOURCE_COHERENT",
+      "detail": "Manifest contains exactly50 old rows unchanged plus producerFILE and new frozen testINVARIANT with actual complete READ+WRITE hashes. No existing assertion/kind/binding waiver."
+    }
+  ],
+  "native_first_result": {
+    "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-SF1-READ-WRITE-SOURCE\\P6-SF1-READ-WRITE-FIRST\\result.json",
+    "result_sha256": "1157093ea12e99bac1d560d7abeda8ba7e700914de908a0fd6eb45be7d3439e1",
+    "raw_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-SF1-READ-WRITE-SOURCE\\P6-SF1-READ-WRITE-FIRST\\run.log",
+    "raw_sha256": "fa219387c8be14befb464bc11571092c222bf382f993c3b81500d7ff43c52633",
+    "saved_result": {
+      "source": "c9a6bace3a24b5243291c603a1d7c334580398a4",
+      "exit": 1,
+      "source_unchanged": true,
+      "actualWT_atstart_byteexact": true,
+      "pins": 1393,
+      "leg": "B",
+      "log_sha256": "fa219387c8be14befb464bc11571092c222bf382f993c3b81500d7ff43c52633",
+      "autoretry": false
+    },
+    "actual_report": {
+      "exit_status": 1,
+      "outcomes": {
+        "failed": 1,
+        "passed": 107
+      },
+      "deselected": 0,
+      "failures": [
+        {
+          "id": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+          "kind": "failed",
+          "fingerprint": "b08b8728ca9d1431a80db21b283fce904e72db4851cf1183e66199271d1f6780",
+          "lines": [
+            "E       AssertionError: assert ['src/trader_safebox/fsio.py:N [SCOPE-TRADE] defines _close_all', 'src/trader_safebox/fsio.py:N [SCOPE-TRADE] calls _close_all'] == []",
+            "E",
+            "E         Left contains 2 more items, first extra item: 'src/trader_safebox/fsio.py:N [SCOPE-TRADE] defines _close_all'",
+            "E",
+            "E         Full diff:",
+            "E         - []",
+            "E         + [",
+            "E         +     'src/trader_safebox/fsio.py:N [SCOPE-TRADE] defines _close_all',",
+            "E         +     'src/trader_safebox/fsio.py:N [SCOPE-TRADE] calls _close_all',",
+            "E         + ]"
+          ]
+        }
+      ],
+      "skips": {}
+    },
+    "qualification": "107PASS+1knownSCOPEFAIL on original immutablec9a/all1393; no runtime correctness failure was reported by these existing component controls, but this is not whole acceptance or proof of the missing hardlink case. No fresh107 claim on corrected source."
+  },
+  "known_acceptance_failure": {
+    "node": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "actual": "defines/calls _close_all flagged SCOPE-TRADE, two findings in one failing node",
+    "root_proposed_correction": "Private helper alpha rename only to _close_owned_descriptors, no scanner/grant/test waiver; source identity and actual failed-node result must be qualified before closure."
+  },
+  "acceptance_remaining": [
+    "Close hardlink no-op outcome finding and meaningful native regression on exact coherent corrected source.",
+    "Close actual whole-source SCOPE node after only justified source rename; preserve original107 with source qualification instead of replay.",
+    "Any required broader PR/phase authoritative gate remains required; known PR13 full gate REDaa41/GrokS09 is not waived. Real consumer/trust/release/pins remain separate OPEN."
+  ],
+  "actions_by_reviewer": {
+    "source_Git_docs_native_tests_product_imports": 0,
+    "cache_report_writes_only": true
+  },
+  "merge_eligible": false,
+  "full_SF1_runtime_acceptance": false,
+  "full_phase6_complete": false,
+  "next": "ROOT performs claimed bounded repairs/actual affected checks; same final integrated report receives exact source/result resolution. No duplicate original native cohorts, LinuxPR18 or Phase4 review/gate replay."
+}

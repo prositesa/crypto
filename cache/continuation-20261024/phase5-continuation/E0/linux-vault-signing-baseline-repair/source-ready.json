@@ -1,0 +1,111 @@
+{
+  "accepted_byte_proof": "Both CORE sources and all READ3 are byte-identical to e137, PR18 actual mergeadffa and pinned current main; independent test literals bind the exact AST hashes, rather than deriving expectations from the guard.",
+  "after_sha256": {
+    "tests/architecture/rules/exec_static.py": "a61e74e600e4ecd00fcc981f0e985fa277b8c5551ba0bc6c5a870f1ed4f3a70c",
+    "tests/architecture/test_exec_static.py": "d3b3d57b0f6dad4f93700fb954dcd4b3f502ecc9d34112ef2685e59eb5fe31bb"
+  },
+  "assertion_preservation": {
+    "accepted_source_refs": [
+      "e137094339d4f6484b0c5abc1e84dca97831483a",
+      "adffa3d8e29c4346436a2461e11c7c1bc230c9a1",
+      "f452b8034d223c002ba92bc1d60ec278d948ba7e"
+    ],
+    "all_original_keypairs_loop_assertions_moved_intact_to_A3_test": true,
+    "all_other_rule_defs_ast_exact": true,
+    "changed_old_test_definitions": [
+      "test_inherited_read_signers_are_explicit_frozen_migration_debt",
+      "test_the_real_core_has_no_new_signer_or_secret_header_builder"
+    ],
+    "core_a3_two_pins": {
+      "src/trader/admin/vault/fileformat.py": "f606699cadf5d4b38a15d6dc86c64c35547d8decd31ae6bce6115dac1a6d771c",
+      "src/trader/admin/vault/keypairs.py": "aa740cd94fd70590172f24d1f4af698fb6e95eb9b2db10af36f1fd46fba76646"
+    },
+    "core_global_scan_and_final_empty_findings_assertion_exact": true,
+    "legacy_read_loop_whole_ast_exact": true,
+    "legacy_read_pins_exact_original_three": {
+      "src/trader/adapters/base/transport/hmac_key.py": "1b44aa7ad2fc8ca7f6bb87da3f1c3bc18f40ec341244bc902bfa6295abfb00de",
+      "src/trader/adapters/base/transport/signing.py": "4466a4c7e648a8a18913a4764379d3ea3547b6b7ef59205d6ce762c68b9f0f1f",
+      "src/trader/adapters/binance/client.py": "3a1c2a121ea0f427fffd9f8f969cea44d3828b2222a0e48b094b227e110ff32f"
+    },
+    "native_live_gate_function_and_18_case_functions_ast_exact": true,
+    "new_assertion_count": 53,
+    "new_test_definitions": [
+      "test_a3_program_vault_allows_only_its_accepted_source_at_its_exact_path",
+      "test_a3_program_vault_pins_are_exact_and_separate_from_read_signing_debt"
+    ],
+    "old_assertion_count": 41,
+    "other_original_test_definitions_ast_exact": true,
+    "raw_signing_findings_whole_ast_exact": true,
+    "real_core_coverage_floor": {
+      "after": 5,
+      "before": 4,
+      "explanation": "len(paths) must exceed every pinned holder in both separate tables; never lower the previous coverage floor."
+    },
+    "rule_changed_definitions": [
+      "scan_signing_boundary"
+    ],
+    "safe_box_prefix_exemption_ast_exact": true,
+    "source_changed": 0
+  },
+  "before_sha256": {
+    "tests/architecture/rules/exec_static.py": "24718a90919ebed812abf61281a060926b8b029b5103f823983935380dff5734",
+    "tests/architecture/test_exec_static.py": "3322450706dd215de1ad376c33831d35d960bfd4c08359f92eb7b31206947aa4"
+  },
+  "checks": {
+    "Docker_native_operations": 0,
+    "Git_mutations": 0,
+    "format_final": "PASS same qualification",
+    "pytest_collection_or_execution": 0,
+    "ruff_final_rule": "PASS qualified original check had no rule findings; rule bytes unchanged since it",
+    "ruff_final_test": "PASS after single line wrapping",
+    "runtime_project_imports": 0,
+    "strict_mypy_actual_context_two_files": "PASS, only final line wrapping is full-module AST exact; no repeat",
+    "syntax_ast_compile": "PASS"
+  },
+  "claim": {
+    "ROOT_release": "main3365",
+    "claimed_head": "d744f6490375ea4ed86c404dc20843b025f906ae",
+    "file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\e0-terminal-and-parallel-dispatch\\claim.json",
+    "verified_sync_state": "0528ff5e"
+  },
+  "evidence": {
+    "AST-lineage.json": "7a9f250ed058d11ed8957c6c4238cfacebbf438b2a4f9678dbb84da4cb5167a8",
+    "accepted-source-authority.json": "47d3063edd091342bc8585e0a4b4b4985cd6e24558273799f113e578c0f28864",
+    "before-linewrap.py": "b56c48b42ca4bab3b18805d1cc85e2a3a91e0df5e41fd3ef71db503f86c7db25",
+    "exec_static.py": "a61e74e600e4ecd00fcc981f0e985fa277b8c5551ba0bc6c5a870f1ed4f3a70c",
+    "exec_static.py.patch": "fea12e31380d77d2bd9b0b2bbd482b7e2f70cb700946a6c727216df781422d7f",
+    "linewrap-qualification.json": "37ede740f14bc6d13b1198df7effca9aca6675e931d568cae236b5d26ca101f0",
+    "mypy-result.json": "81b396ae45bb9c19ae6117981457f4893d43ae389b569cdcb6fb4389d396fd35",
+    "mypy.log": "f9b031e5c45aa702cd4fef028d465551cb20a2c4698e0913c7b00766b20ac4d8",
+    "native-selection-proposed.json": "8bbea4047416f16a8c01f7e02c8e8bf027ae323da8387d44db9c1be8375534d8",
+    "protected-src-after.json": "145a779b43fcde40799e8da74add478208c959bd4435904f8ae65bf2a4201855",
+    "protected-src-before.json": "161c5d932ba21e7f36402e96cda41b2b2c96d003329a5cfe151324845c98f063",
+    "ruff-check-r2.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "ruff-check.log": "af48a6a62f369793969fee18ab77b9754b0b7b7b40a838520fb2434de1af9848",
+    "ruff-format-r2.log": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50",
+    "ruff-format.log": "bf252fd5117cf533bd1f6e902e1cf97f3fd7dc815740e30a7a72ef7a9d028bab",
+    "ruff-result-r2.json": "fd45303532db1d9f85a70b887ce888d0d299915476f6a58732a15198269eb327",
+    "ruff-result.json": "760f07c063196be68e9476d3a6c9d57ce1c8a799a9cc1058016b526fdc928eab",
+    "test_exec_static.py": "d3b3d57b0f6dad4f93700fb954dcd4b3f502ecc9d34112ef2685e59eb5fe31bb",
+    "test_exec_static.py.patch": "b187f37f8c2cd7a7b9fffa9f73a61d349acc77749febe7c154ab8006eac47c7e"
+  },
+  "issues": [],
+  "native_expected_cases_not_actual": 5,
+  "native_live18_retained_no_replay": true,
+  "next": "ROOT saves this exact source with HANDOFF, native affected5, then ONE corrected authoritative E0 gate/final integrated review; focused static success is not whole E0/P5 acceptance.",
+  "original_RED": {
+    "ROOT_raw_prefix": "146ee286",
+    "ROOT_reported_archive_head": "1f90decf7335fa2b7b3739bedc8eceb65d97092b",
+    "raw_reparsed_by_author": false,
+    "two_original_nodes": [
+      "tests/architecture/test_exec_static.py::test_inherited_read_signers_are_explicit_frozen_migration_debt",
+      "tests/architecture/test_exec_static.py::test_the_real_core_has_no_new_signer_or_secret_header_builder"
+    ],
+    "unchanged_history": true
+  },
+  "owner": "kr4_review",
+  "product_source_unchanged_count": 337,
+  "status": "SOURCE_READY_E0_A3_SIGNING_BASELINE_STATIC_GREEN_NATIVE_PENDING",
+  "summary": "Existing LEGACY_SIGNING_AST API now contains only the original three unchanged READ holders. Separate CORE_A3_VAULT_AST accepts only two exact accepted PR18 Linux paths+ASTs under explicit A3 until SI9. All other source labels/payloads still receive raw EXC-8; no package/LOCKED/SB/import/grant/runtime exemption.",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e0-guardrails"
+}

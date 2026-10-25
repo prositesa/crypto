@@ -1,0 +1,43 @@
+{
+  "accepted_source_refs": [
+    "e137094339d4f6484b0c5abc1e84dca97831483a",
+    "adffa3d8e29c4346436a2461e11c7c1bc230c9a1",
+    "f452b8034d223c002ba92bc1d60ec278d948ba7e"
+  ],
+  "all_original_keypairs_loop_assertions_moved_intact_to_A3_test": true,
+  "all_other_rule_defs_ast_exact": true,
+  "changed_old_test_definitions": [
+    "test_inherited_read_signers_are_explicit_frozen_migration_debt",
+    "test_the_real_core_has_no_new_signer_or_secret_header_builder"
+  ],
+  "core_a3_two_pins": {
+    "src/trader/admin/vault/fileformat.py": "f606699cadf5d4b38a15d6dc86c64c35547d8decd31ae6bce6115dac1a6d771c",
+    "src/trader/admin/vault/keypairs.py": "aa740cd94fd70590172f24d1f4af698fb6e95eb9b2db10af36f1fd46fba76646"
+  },
+  "core_global_scan_and_final_empty_findings_assertion_exact": true,
+  "legacy_read_loop_whole_ast_exact": true,
+  "legacy_read_pins_exact_original_three": {
+    "src/trader/adapters/base/transport/hmac_key.py": "1b44aa7ad2fc8ca7f6bb87da3f1c3bc18f40ec341244bc902bfa6295abfb00de",
+    "src/trader/adapters/base/transport/signing.py": "4466a4c7e648a8a18913a4764379d3ea3547b6b7ef59205d6ce762c68b9f0f1f",
+    "src/trader/adapters/binance/client.py": "3a1c2a121ea0f427fffd9f8f969cea44d3828b2222a0e48b094b227e110ff32f"
+  },
+  "native_live_gate_function_and_18_case_functions_ast_exact": true,
+  "new_assertion_count": 53,
+  "new_test_definitions": [
+    "test_a3_program_vault_allows_only_its_accepted_source_at_its_exact_path",
+    "test_a3_program_vault_pins_are_exact_and_separate_from_read_signing_debt"
+  ],
+  "old_assertion_count": 41,
+  "other_original_test_definitions_ast_exact": true,
+  "raw_signing_findings_whole_ast_exact": true,
+  "real_core_coverage_floor": {
+    "after": 5,
+    "before": 4,
+    "explanation": "len(paths) must exceed every pinned holder in both separate tables; never lower the previous coverage floor."
+  },
+  "rule_changed_definitions": [
+    "scan_signing_boundary"
+  ],
+  "safe_box_prefix_exemption_ast_exact": true,
+  "source_changed": 0
+}

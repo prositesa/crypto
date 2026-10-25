@@ -1,0 +1,97 @@
+{
+  "schema": "sf1-bounded-scope-hardlink-repair-proof-v1",
+  "owned": {
+    "src/trader_safebox/fsio.py": {
+      "sha256": "8fdecaec4de8eba6573ebb2a96b181f94b9421cdaafea1092970ceb75265cbf4",
+      "bytes": 16258,
+      "lines": 470,
+      "test_defs": 0,
+      "assert_nodes": 0
+    },
+    "tests/safebox/frozen/test_fsio.py": {
+      "sha256": "1287de046d506c9a8b78c14050743ef51cf6b5c965d957c390cb1a1b20cedd45",
+      "bytes": 41076,
+      "lines": 1203,
+      "test_defs": 43,
+      "assert_nodes": 150
+    }
+  },
+  "syntax_compile_without_execution": "PASS2",
+  "alpha_rename": {
+    "only_def_and_call": true,
+    "occurrences": 2,
+    "inverse_module_AST_exact": true,
+    "before_AST_sha256": "f9a39290c905e96342bc820cc6836626c21d0a29f9fad6df148aa91baea40fe7",
+    "inverse_AST_sha256": "f9a39290c905e96342bc820cc6836626c21d0a29f9fad6df148aa91baea40fe7"
+  },
+  "old_frozen_preservation": {
+    "all_old_top_definitions_AST_exact": true,
+    "old_definitions": 49,
+    "old_test_defs": 42,
+    "old_assert_nodes": 142,
+    "entire_old_file_prefix_byteexact": true,
+    "added_test_defs": [
+      "test_write_hardlink_noop_retains_temporary_truth_without_unlink_or_fd_leak"
+    ]
+  },
+  "source_preservation": {
+    "other_old_definitions_AST_exact_after_inverse_alpha_rename": true,
+    "only_behavior_changed_definitions": [
+      "_same_written_file",
+      "_publish"
+    ],
+    "no_added_native_IO_calls": {
+      "_same_written_file": {
+        "before": [
+          "os.fstat",
+          "os.stat"
+        ],
+        "after": [
+          "os.fstat",
+          "os.stat"
+        ],
+        "no_extra_native_call": true
+      },
+      "_publish": {
+        "before": [
+          "os.fchmod",
+          "os.fchmod",
+          "os.fsync",
+          "os.fsync",
+          "os.open",
+          "os.replace"
+        ],
+        "after": [
+          "os.fchmod",
+          "os.fchmod",
+          "os.fsync",
+          "os.fsync",
+          "os.open",
+          "os.replace"
+        ],
+        "no_extra_native_call": true
+      }
+    }
+  },
+  "test_old_helper_references": {
+    "search": "rg -n _close_all|_close_owned_descriptors <tasktree>/tests",
+    "matches": [
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-sf1-read\\CRYPTO\\tests\\safebox\\frozen\\test_fsio.py:462:def test_native_faults_close_all_owned_fds_and_do_not_echo(",
+      "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-sf1-read\\CRYPTO\\tests\\unit\\domain\\test_market_quality_rules.py:1233:def test_the_bar_close_allowance_and_the_backfill_deadline_are_the_policys() -> None:"
+    ],
+    "only_unrelated_descriptive_test_function_name_substrings": true,
+    "dynamic_or_attribute_old_name_references": 0
+  },
+  "protected": {
+    "count": 1327,
+    "changed": []
+  },
+  "publication_semantics": {
+    "same_inode_rename_noop": "published=True; postcheck sees2links and refuses while temporary_may_remain=True",
+    "observed_original_inode_unlinked": "existing postcheck fstat st_nlink0 clears temporary_may_remain=False before existing name stat/refusal",
+    "postcheck_success": "temporary_may_remain=False after existing heldFD/name checks; directory fsync follows",
+    "unknown_rename": "published=None and temporary_may_remain=True unchanged",
+    "no_new_IO_retry_unlink": true
+  },
+  "native_execution_by_author": 0
+}

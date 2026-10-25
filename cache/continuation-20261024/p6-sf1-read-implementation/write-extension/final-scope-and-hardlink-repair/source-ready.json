@@ -1,0 +1,137 @@
+{
+  "schema": "sf1-NEW2-final-scope-and-hardlink-repair-source-ready-v1",
+  "status": "IMPLEMENTED_STATIC_GREEN; AFFECTED_NATIVE_AND_SAME_INTEGRATED_REVIEW_RESOLUTION_PENDING",
+  "owner": "Codex provider_final_review, original NEW2 source author; ROOT owns Git/docs/manifest/native",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-sf1-read\\CRYPTO",
+  "branch": "codex/p6-sf1-read",
+  "source_claim": ".cache/continuation-20261024/pr10-merged-e0-18-and-sf1-write-claim/claim.json",
+  "review_finding": "SF1-WRITE-HARDLINK-NOOP-TEMP-TRUTH",
+  "review": {
+    "path": ".cache/continuation-20261024/p6-sf1-final-integrated-review/review.json",
+    "sha256": "6da3e7de04c00e72d682f07d218123bc6deb88b41ec32f40fb3f1cd6f6236de8"
+  },
+  "before": {
+    "src/trader_safebox/fsio.py": "81337d67a25077d728f7cc01b8282aecb4649a571d12335e2af7a92735c487e1",
+    "tests/safebox/frozen/test_fsio.py": "e3afd16483525698c00d020ab5b5dcd013d08c336551b8f44e882fb2a054d423"
+  },
+  "source": {
+    "src/trader_safebox/fsio.py": {
+      "sha256": "8fdecaec4de8eba6573ebb2a96b181f94b9421cdaafea1092970ceb75265cbf4",
+      "bytes": 16258,
+      "lines": 470,
+      "test_defs": 0,
+      "assert_nodes": 0
+    },
+    "tests/safebox/frozen/test_fsio.py": {
+      "sha256": "1287de046d506c9a8b78c14050743ef51cf6b5c965d957c390cb1a1b20cedd45",
+      "bytes": 41076,
+      "lines": 1203,
+      "test_defs": 43,
+      "assert_nodes": 150
+    }
+  },
+  "line_numbers": {
+    "src/trader_safebox/fsio.py": {
+      "def _close_owned_descriptors": 97,
+      "def _same_written_file": 306,
+      "def _publish": 333
+    },
+    "tests/safebox/frozen/test_fsio.py": {
+      "def test_write_hardlink_noop_retains_temporary_truth_without_unlink_or_fd_leak": 1158
+    }
+  },
+  "source_proof_sha256": "0786e592cb5f51cbcb8d942a3779a8fd30f7705f4cce6cbf0c999209846d220e",
+  "repair_patch_sha256": "3fcadd8b20fcbdcb88e14f3828b71a50a2ec001bae9c47062e349368e8173602",
+  "rename_only_patch_sha256": "f8697db3e8bc2ed5f08c7c747d8658de35199078eab84784061ee082cc15fc0c",
+  "static": {
+    "ruff": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader_safebox/fsio.py",
+        "tests/safebox/frozen/test_fsio.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-sf1-read\\CRYPTO",
+      "exit": 0,
+      "output": "All checks passed!\n"
+    },
+    "format": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--no-cache",
+        "--check",
+        "src/trader_safebox/fsio.py",
+        "tests/safebox/frozen/test_fsio.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-sf1-read\\CRYPTO",
+      "exit": 0,
+      "output": "2 files already formatted\n"
+    },
+    "mypy": {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-X",
+        "utf8",
+        "-m",
+        "mypy",
+        "--no-incremental",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-sf1-read-implementation\\write-extension\\final-scope-and-hardlink-repair\\mypy-cache",
+        "src/trader_safebox/fsio.py",
+        "tests/safebox/frozen/test_fsio.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-sf1-read\\CRYPTO",
+      "exit": 0,
+      "output": "Success: no issues found in 2 source files\n"
+    }
+  },
+  "syntax_compile_without_execution": "PASS2",
+  "old_frozen_preservation": {
+    "all_old_top_definitions_AST_exact": true,
+    "old_definitions": 49,
+    "old_test_defs": 42,
+    "old_assert_nodes": 142,
+    "entire_old_file_prefix_byteexact": true,
+    "added_test_defs": [
+      "test_write_hardlink_noop_retains_temporary_truth_without_unlink_or_fd_leak"
+    ]
+  },
+  "protected": {
+    "count": 1327,
+    "changed": []
+  },
+  "root_manifest_rows": [
+    {
+      "path": "src/trader_safebox/fsio.py",
+      "kind": "FILE",
+      "sha256": "8fdecaec4de8eba6573ebb2a96b181f94b9421cdaafea1092970ceb75265cbf4"
+    },
+    {
+      "path": "tests/safebox/frozen/test_fsio.py",
+      "kind": "INVARIANT",
+      "sha256": "1287de046d506c9a8b78c14050743ef51cf6b5c965d957c390cb1a1b20cedd45"
+    }
+  ],
+  "qualification": "Original c9a6bace/all1393 native107PASS+1SCOPEFAIL is retained on its original source; none of those tests executed again by this author. New43testdefs/150assertAST are inventory only, not executed passes. Old42defs/142asserts and entire old test prefix are exact. READ source behavior is exact after helper alpha rename.",
+  "author_actions": {
+    "pytest": 0,
+    "native": 0,
+    "Docker": 0,
+    "productimports": 0,
+    "Git": 0,
+    "docs": 0,
+    "manifest": 0,
+    "accounts": 0,
+    "router": 0,
+    "paidcalls": 0
+  },
+  "remaining": [
+    "ROOT final2manifest hashes/HANDOFF and source commit/freeze",
+    "ROOT affected native: newhardlink witness, oldpostswap, existingwritepositive, dirfsyncfault, SCOPE1 only; preserve original107 qualification without replay",
+    "Same final integrated independent reviewer verifies finding resolution and actual affected results before closure",
+    "Actual production trust/RootPolicy/consumer/orphan cleanup composition remains OPEN; router/accounts/captures deferred"
+  ]
+}

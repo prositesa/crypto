@@ -1,0 +1,118 @@
+--- a/src/trader_safebox/fsio.py
++++ b/src/trader_safebox/fsio.py
+@@ -94,7 +94,7 @@
+         raise FsioRefusedError(CLOSE_REFUSED) from None
+ 
+ 
+-def _close_all(owned: list[int], primary: BaseException | None) -> None:
++def _close_owned_descriptors(owned: list[int], primary: BaseException | None) -> None:
+     failures: list[Exception] = []
+     while owned:
+         try:
+@@ -192,7 +192,7 @@
+     else:
+         return data
+     finally:
+-        _close_all(owned, primary)
++        _close_owned_descriptors(owned, primary)
+ 
+ 
+ # SF1 WRITE is a primitive only. The caller owns the actual shared-folder policy;
+@@ -304,9 +304,19 @@
+ 
+ 
+ def _same_written_file(
+-    directory: int, name: str, descriptor: int, size: int, mode: int, code: str
++    directory: int,
++    name: str,
++    descriptor: int,
++    size: int,
++    mode: int,
++    code: str,
++    *,
++    post_state: _WriteState | None = None,
+ ) -> None:
+     actual = os.fstat(descriptor)
++    if post_state is not None and actual.st_nlink == 0:
++        # No name still links our held inode, even if the final name was replaced.
++        post_state.temporary_may_remain = False
+     named = os.stat(name, dir_fd=directory, follow_symlinks=False)
+     if (
+         not stat.S_ISREG(actual.st_mode)
+@@ -354,12 +364,20 @@
+     state.published = None
+     os.replace(temp_name, name, src_dir_fd=directory, dst_dir_fd=directory)
+     state.published = True
+-    state.temporary_may_remain = False
++    # A same-inode hardlink rename can succeed without removing the temp name.
++    # Keep temporary uncertainty until the postcheck justifies clearing it.
+     # A competing writer may replace even this name. Detect observed changes,
+     # retain publication truth on refusal, and never imply path immutability.
+     _same_written_file(
+-        directory, name, descriptor, len(data), policy.final_mode, PUBLICATION_CHANGED
++        directory,
++        name,
++        descriptor,
++        len(data),
++        policy.final_mode,
++        PUBLICATION_CHANGED,
++        post_state=state,
+     )
++    state.temporary_may_remain = False
+     os.fsync(directory)
+     state.directory_synced = True
+ 
+--- a/tests/safebox/frozen/test_fsio.py
++++ b/tests/safebox/frozen/test_fsio.py
+@@ -1153,3 +1153,51 @@
+     _outcome(caught.value, published=False, synced=False, retained=False)
+     assert list(folder.iterdir()) == []
+     assert _fds() == before
++
++
++def test_write_hardlink_noop_retains_temporary_truth_without_unlink_or_fd_leak(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    native_replace = os.replace
++    renames = 0
++    observed_links: list[int] = []
++
++    def hardlink_then_rename(
++        source: str | os.PathLike[str],
++        target: str | os.PathLike[str],
++        *,
++        src_dir_fd: int | None = None,
++        dst_dir_fd: int | None = None,
++    ) -> None:
++        nonlocal renames
++        assert src_dir_fd is not None
++        assert src_dir_fd == dst_dir_fd
++        os.link(source, target, src_dir_fd=src_dir_fd, dst_dir_fd=dst_dir_fd)
++        native_replace(source, target, src_dir_fd=src_dir_fd, dst_dir_fd=dst_dir_fd)
++        renames += 1
++        observed_links.extend(
++            os.stat(name, dir_fd=src_dir_fd, follow_symlinks=False).st_nlink
++            for name in (source, target)
++        )
++
++    def forbidden_unlink(*_args: object, **_kwargs: object) -> None:
++        pytest.fail("hardlink no-op refusal must not unlink either shared name")
++
++    before = _fds()
++    with monkeypatch.context() as patch:
++        patch.setattr(os, "replace", hardlink_then_rename)
++        patch.setattr(os, "unlink", forbidden_unlink)
++        with pytest.raises(fsio.FsioWriteError, match=r"^SF1_PUBLICATION_CHANGED$") as caught:
++            _write(tmp_path)
++    _outcome(caught.value, published=True, synced=False, retained=True)
++    assert renames == 1
++    assert observed_links == [2, 2]
++    temporary, destination = tmp_path / TEMP_NAME, tmp_path / NAME
++    temp_details, final_details = temporary.stat(), destination.stat()
++    assert temp_details.st_nlink == final_details.st_nlink == 2
++    assert (temp_details.st_dev, temp_details.st_ino) == (
++        final_details.st_dev,
++        final_details.st_ino,
++    )
++    assert temporary.read_bytes() == destination.read_bytes() == DATA
++    assert _fds() == before

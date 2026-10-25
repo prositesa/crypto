@@ -47,13 +47,15 @@ commit. History stays in git; this file says only what is true now.
 - **Final source reviews:** PR10 CLOSED0findings50924602 on d513; gate pending, original six
   StageA RED/raw02377 and diagnostic6PASS/da5b NONREPRODUCTION retained, no guessedclockfix.
   PR13 CLOSED0newfindings59e2b621 on6f90/all1379/99files; whole gate and corpus debt separate.
-  PR14 CHANGES_REQUIRED oneP2 PR14-F01/report2bf6d86c: static guard accepts nonexistent
-  trader_domain.phase_gate.live_lock_open instead of actual trader.config.phase_gate.live_lock_open.
-  KR4 directly owns ONLY exec_static.py +test_exec_static.py in PR14; exact identity, genuine
-  configured int argument, actual-origin positive and oldnamespace/lookalike rejection. No native
-  phasegate/config/risk/clock/limit changes. ROOT commits with HANDOFF, runs affected checks and
-  obtains same final-batch finding resolution plus corrected-source acceptance. Old gate52643
-  continues on1f90 and does not accept future corrected source. Propagate accepted E0 to PR15.
+  PR14 SAMEFINALBATCH CLOSED0open sourcefindings after resolution19407040, original2bf6
+  preserved. Actual correctedhead5bea504cc4796f5d1d2349bb8ef75c3a71121d4c/rule24718a90/
+  test33224507/source-readyc362b17c pushed. ONLY actualnativeidentity literal changes inrule,
+  genuine configuredint fixtures/6nativealiases/6lookalikerejections/independentactualorigin;
+  35oldassertAST retained/41total/335src unchanged, syntax/Ruff/format/mypy2 GREEN.
+  Newsource archiveP5-E0-NATIVE-GATE-FIX-SOURCE/all1300/ZIPd64f96ae frozenbyteexact.
+  ActualaffectedLinuxselection5selectors/18source-expectedcases session91352 QUEUED behind
+  original6slotjobs, notcollected/PASS. Oldgate52643 continues on immutable1f90, not acceptance
+  of correctedsource. Requiredcorrectedsourceacceptance pending; propagate accepted E0 toPR15.
 - **P5 retained evidence / open work:** models148 qualified143+5, IDs94, writes426, OP4x2actual10k;
   UserEvent c46eb815/a574dfb6 actual133PASS/b8bbad93; scope56/f074 plus scanner1/86bb;
   VenueEvents2/45044f67; cross-book property1d211602 actual100valid/0failing0invalid/0b62f1bd,
@@ -84,16 +86,6 @@ commit. History stays in git; this file says only what is true now.
   OPEN, four production pins UNKNOWN/publicentryHELD. Provider reviewer CLAIMED primary
   inventory/first disjoint source proposal; frozen PR13head6f90 untouched. No accounts needed
   to advance independent programming; actual account/capture acceptance stays deferred.
-- **PR14 source correction APPLIED (native pending):** committed 5bea504cc4796f5d1d2349bb8ef75c3a71121d4c /source-readyc362b17c,
-  exec_static.py24718a90/test33224507: ONLY actual native identity literal changes in rule;
-  configuredint fixtures,6realimportaliases/6oldlookalikes/independentactualorigin added,
-  35oldassertionAST preserved/41total,335productsourcebytes unchanged. Syntax/Ruff/format/
-  actualcontextmypy2 GREEN; final importwhitespace AST qualification, no replay. Actual
-  Linuxselection18cases is PROPOSED/uncollected, notPASS. Original finalreview2bf6 kept,
-  samefinalbatchsource-resolution accepted inprinciple byindependentreviewer, savedartifact
-  pending. Gate52643 stays frozen1f90 and finishesnaturally; not acceptance ofthiscorrection.
-  ROOT freezes newcommittedsource thenruns affectedLinuxselection and requiredcorrectedsource
-  acceptance, preservesalloldraw; no product/config/risk/clock/limits changed.
 - **P6 SF1 verified READ kernel CLAIMED (source not yet implemented):** primaryproposal
   ee890804/sourceproof18b71f02 accepted as bounded prerequisite; original existing SI vault
   and SI11 work preserved, no duplicate fsio candidate found in bounded inventory. Temporary
@@ -121,15 +113,15 @@ commit. History stays in git; this file says only what is true now.
 |---|---|---|
 | Phase6 SF1 verified READ kernel | win-naji; Codex01a16a93 provider_final_review/ROOTcoord; codex/p6-sf1-read | CLAIMED newfsio.py+frozen/test_fsio.py ONLY at p6-sf1-read taskworktree/base6f90; proposalee890804. ROOTmanifest2newactualhashrows/docs/Git/native; frozenPR13 untouched. BoundedREAD only, WRITE/actual trust/loader/fullP6 OPEN. |
 | P5 E1 adopted mutation campaign preparation | win-naji; Codex01a16a93 handoff_audit/ROOTcoord | CLAIMED cache-only immutable builder for adopted8catalogue33332623/reviewb643; no product/test/plan/native/Git edits. Existingdriver byteexact, defer archivefreeze/native release until acceptedE0. ROOT owns actual release and acceptance. |
-| P5 E0 native phase-gate identity repair | win-naji; Codex01a16a93 kr4_review/ROOTcoord; PR14 | COMMITTED_PUSHED 5bea504cc4796f5d1d2349bb8ef75c3a71121d4c/c362b17c; exactnativeidentity/static2GREEN/335srcunchanged. ROOT affectedLinux18+correctedsourcegate+samebatchresolution pending; oldgate52643on1f90 continuesnaturally. |
+| P5 E0 native phase-gate identity repair | win-naji; Codex01a16a93 kr4_review/ROOTcoord; PR14 | COMMITTED5bea504c/rule24718/test332245/static2GREEN/335srcunchanged; SAMEfinalreviewCLOSED19407040/0open. Nativeaffected91352 QUEUED source18expected/uncollected; correctedsourceacceptance pending, oldgate52643 stays1f90. |
 | P5 E1 verification clarification independent review | win-naji; Codex01a16a93 foundation_final_review/ROOTcoord | CLOSED independentb643ec6b APPROVED exact verification-onlyerratum/8distinctcurrentfaults/oracles, originalmissing4 UNKNOWN/no equivalence. ROOTadopted explicitreceipt, native0/kill0. |
 | Phase6 next disjoint programming plan | win-naji; Codex01a16a93 provider_final_review/ROOTcoord | CLOSED proposalee890804/sourceproof18b71f02; primarySF1 READ firstboundedtask, retainedSI3/SI11materials intact. ROOTaccepted separatetaskbranch/sourceclaim; no source/native byinventory. |
-| PR10+PR14 final independent integrated reviews | win-naji; Codex01a16a93 NEWfoundation_final_review/ROOTcoord | PR10SOURCECLOSED50924602/d513/0findings; gate33790pending. PR14CHANGES_REQUIRED2bf6d86c/oneP2 wrongactualphasegate namespace; exact2filefixKR4claimed, samefinalbatchresolutionafteractualfix. No native/oldgates byreviewer. |
+| PR10+PR14 final independent integrated reviews | win-naji; Codex01a16a93 NEWfoundation_final_review/ROOTcoord | PR10CLOSED50924602/d513/0findings gate33790pending. PR14original2bf6 preserved; samebatchfindingresolved19407040 onactual2filepins/committed5bea, zeroopen sourcefindings. Actualaffected91352/correctedsourceacceptance pending. |
 | PR13 final independent integrated review | win-naji; Codex01a16a93 NEWprovider_final_review/ROOTcoord | SOURCECLOSED59e2b621/6f90/1379pins+99files exact; qualifiedkernel15nonterminal+actual1 accepted honestly. Wholegate97452/111cellcorpusdebt(grokS09missing) stillOPEN/no merge-ready/fullP6claim. |
 | P5 E1 contract-based verification clarification | win-naji; Codex01a16a93 handoff_audit/ROOTcoord | ADOPTED ROOT e1-erratum-adoption-and-continuation/ROOT-adoption.json after independentb643ec6b; proposal81d58/catalogue33332623. P5PLAN oneinsertion preserves originalrow/allotherbytes; known4+NEW4/minimum8, missing4UNKNOWN. Native0; E0/freeze/causal trials/finalgate remain. |
 | PR13 Linux dependency conflict resolution | win-naji; Codex01a16a93 kr4_review / ROOTcoord; SAMEPR13 | CLOSED ordinary merge6f904e4c/ready192281e3;97unique featurebytes exact,46defs/115asserts/43tests+Linuxfences. Final source review59e2 CLOSED0newfindings; wholegate97452 and grokS09 debt OPEN. |
 | PR15 Linux dependency conflict resolution | win-naji; Codex01a16a93 mv14c_review / ROOTcoord; SAMEPR15 | CLOSED integratedordinarymerge15f21350/ready45365486;20unique E1bytes exact/mypy4GREENd9a5631f/352pins/28contracts+exactE1narrowgrants. Mutations/unknown4/E0dependency/finalgate+review OPEN. |
-| PR14 Linux dependency conflict resolution | win-naji; Codex01a16a93 handoff_audit / ROOTcoord; SAMEPR14 | CLOSED ordinary merge1f90decf/ready9ac71505;5unique featurebytes exact/28contracts/Ruffformat4. Linuxriskfixture55a76692/359predicates preserved. Gate52643 running on old source; finalreview2bf6 oneP2 being corrected in claimed2files. |
+| PR14 Linux dependency conflict resolution | win-naji; Codex01a16a93 handoff_audit / ROOTcoord; SAMEPR14 | CLOSED integrated1f90/9ac71505/5unique featurepaths/28contracts/359riskpredicates. Lateractualguardfix5bea/staticGREEN/finalsource resolution19407040 CLOSED; oldgate52643 immutable1f90, actualcorrectedsource91352+requiredacceptance pending. |
 | P5 E1 original mutation definition recovery | win-naji; Codex01a16a93 handoff_audit/ROOTcoord; SAMEPR15 | BOUNDED HISTORY COMPLETE/UNRESOLVED75efd810: sixP5commits/3PLANblobs name-only1077; wf37metadata no specificoriginalteststrategy pointer. M5-14/15/21/87 UNKNOWN/no guesses/kills; originalcurrentlookupb3ba unchanged. Continueindependentwork; explicitE1acceptancedebt. |
 | L6 10000 actual writes / nonce acceptance | win-naji; Codex01a16a93 ROOT; PR18 sourcee137 | CLOSED actual10000publicstores/e137/all1296/raw234ae4a8, g1..10001/authindexes+indexnonces10001/entrynonces10000/publicreopen+cleanup/sourcepinsPASS; originalUID/image/limits/realentropyIO. Independentfinalresolutionbdb550bd closesP2/review0a4f6350; no rerun. |
 | Direct active work / ten-minute automation | win-naji; Codex01a16a93 ROOT | App automation automation PAUSED11:26UTC afteruserresponse; API+savedstatus verified. Continue active work/checks/handoffs; CRYPTOsync watcher unaffected. Resume only later userrequest. |

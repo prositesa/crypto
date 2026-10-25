@@ -280,7 +280,6 @@ def test_leg_a_is_strict_ascii_and_leg_b_is_the_router_environment() -> None:
 # --- labels, results, mypy output ---------------------------------------------------------------
 
 
-
 @pytest.mark.parametrize("label", ["", "a b", "../x", "x/y", "-x", "a" * 65])
 def test_a_label_that_cannot_name_a_directory_is_refused(label: str) -> None:
     with pytest.raises(UsageError):
@@ -399,13 +398,7 @@ def _green_observed() -> Observed:
 
 def test_a_clean_run_is_strict_green_with_no_allowed_skips() -> None:
     assert compare(_green_observed()) == ([], [])
-    assert gate.ALLOWED_NONWINDOWS_SKIPS == frozenset()
-
-
-
-
-
-
+    assert not gate.ALLOWED_NONWINDOWS_SKIPS
 
 
 def test_the_kind_and_the_leg_are_part_of_the_key() -> None:
@@ -419,15 +412,6 @@ def test_the_kind_and_the_leg_are_part_of_the_key() -> None:
         "new pytest error in leg A: tests/t.py::test_a",
         "new pytest failed in leg B: tests/t.py::test_a",
     ]
-
-
-
-
-
-
-
-
-
 
 
 def test_every_mypy_error_is_red_without_prefix_or_count_exceptions() -> None:
@@ -444,9 +428,6 @@ def test_every_mypy_error_is_red_without_prefix_or_count_exceptions() -> None:
         "new mypy error src/w.py:3 [unreachable] Statement is unreachable",
     ]
     assert notes == []
-
-
-
 
 
 @pytest.mark.parametrize(
@@ -476,9 +457,6 @@ def test_a_step_that_did_not_report_is_red() -> None:
     observed = _green_observed()
     del observed.step_exits["lint-imports"]
     assert compare(observed)[0] == ["step lint-imports did not run"]
-
-
-
 
 
 def test_a_leg_that_wrote_no_report_is_red() -> None:
@@ -784,15 +762,6 @@ def _fake_gate(
     monkeypatch.setattr(gate, "_run_parallel", run_parallel)
 
 
-
-
-
-
-
-
-
-
-
 def test_the_gate_is_green_only_for_clean_complete_results(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -819,7 +788,11 @@ def test_the_gate_is_red_for_any_failure_and_preserves_its_exact_evidence(
     capsys: pytest.CaptureFixture[str],
     fingerprint: str,
 ) -> None:
-    _fake_gate(monkeypatch, tmp_path, _strict_results(failure=("tests/t.py::test_x", "failed"), fingerprint=fingerprint))
+    _fake_gate(
+        monkeypatch,
+        tmp_path,
+        _strict_results(failure=("tests/t.py::test_x", "failed"), fingerprint=fingerprint),
+    )
     assert gate.main(["gate", "--label", "L7"]) == EXIT_RED
     output = capsys.readouterr().out
     assert "new pytest failed in leg A: tests/t.py::test_x" in output
@@ -829,17 +802,14 @@ def test_the_gate_is_red_for_any_failure_and_preserves_its_exact_evidence(
     assert observed["pytest"][0]["fingerprint"] == fingerprint
     evidence = json.loads((run_dir / "failures.json").read_text("utf-8"))
     assert evidence["failures"] == [
-        {"id": "tests/t.py::test_x", "kind": "failed", "leg": "A", "fingerprint": fingerprint, "lines": ["E x"]}
+        {
+            "id": "tests/t.py::test_x",
+            "kind": "failed",
+            "leg": "A",
+            "fingerprint": fingerprint,
+            "lines": ["E x"],
+        }
     ]
-
-
-
-
-
-
-
-
-
 
 
 def test_the_gate_is_an_infrastructure_failure_when_a_container_gives_no_result(
@@ -884,9 +854,6 @@ def test_the_arm64_command_judges_the_report_of_its_spot_tests(
         (tmp_path / "logs" / "L1" / "run-0001" / "summary.json").read_text("utf-8")
     )
     assert summary["verdict"] == "RED"
-
-
-
 
 
 def test_usage_errors_exit_2_and_docker_errors_exit_3(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -934,7 +901,9 @@ def test_a_nonzero_diagnostic_exit_cannot_pass_without_diagnostics(step: str) ->
 def test_failure_outcome_counts_cannot_hide_behind_empty_failure_rows(kind: str) -> None:
     observed = _green_observed()
     observed.reports["B"] = {**PASSING_REPORT, "outcomes": {"passed": PASSED_FLOOR, kind: 1}}
-    assert compare(observed)[0] == [f"pytest-B reports 1 {kind} outcomes without failure diagnostics"]
+    assert compare(observed)[0] == [
+        f"pytest-B reports 1 {kind} outcomes without failure diagnostics"
+    ]
 
 
 @pytest.mark.parametrize("reason", ["unavailable environment", "needs the Windows APIs"])
@@ -955,11 +924,13 @@ def test_an_outcome_skip_without_a_reason_or_expected_failure_cannot_be_silent()
     assert compare(observed)[0] == ["pytest-A: expected-failure skips have no approved reason"]
 
 
-@pytest.mark.parametrize("report", [None, [], {}, {"exit_status": 0}, {"exit_status": 0, "outcomes": {"passed": 0}}])
+@pytest.mark.parametrize(
+    "report", [None, [], {}, {"exit_status": 0}, {"exit_status": 0, "outcomes": {"passed": 0}}]
+)
 def test_invalid_or_empty_full_gate_reports_are_red(report: object) -> None:
-    observed = _green_observed()
-    observed.reports["A"] = report  # type: ignore[assignment] -- Deliberately malformed native report.
-    assert compare(observed)[0]
+    results = _strict_results()
+    results["pytest-A"]["steps"]["pytest-A"]["report"] = report
+    assert compare(observe(results))[0]
 
 
 def test_a_legacy_exception_file_cannot_authorise_an_actual_failure(
@@ -968,11 +939,26 @@ def test_a_legacy_exception_file_cannot_authorise_an_actual_failure(
     directory = tmp_path / "scripts"
     directory.mkdir()
     exception_file = directory / "linux_ledger.json"
-    exception_file.write_text(json.dumps({
-        "format": 1,
-        "pytest": [{"id": "tests/t.py::broken", "kind": "failed", "leg": "A", "owner": "L99", "fingerprint": FP_A}],
-        "mypy": [], "skips": [], "changes": ["approve every failure"],
-    }), encoding="utf-8")
+    exception_file.write_text(
+        json.dumps(
+            {
+                "format": 1,
+                "pytest": [
+                    {
+                        "id": "tests/t.py::broken",
+                        "kind": "failed",
+                        "leg": "A",
+                        "owner": "L99",
+                        "fingerprint": FP_A,
+                    }
+                ],
+                "mypy": [],
+                "skips": [],
+                "changes": ["approve every failure"],
+            }
+        ),
+        encoding="utf-8",
+    )
     monkeypatch.setattr(gate, "ROOT", tmp_path)
     _fake_gate(monkeypatch, tmp_path, _strict_results(failure=("tests/t.py::broken", "failed")))
     assert gate.main(["gate", "--label", "L7"]) == EXIT_RED

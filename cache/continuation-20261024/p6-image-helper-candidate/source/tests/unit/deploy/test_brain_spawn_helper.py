@@ -151,6 +151,38 @@ def test_bad_trusted_prerequisites_are_not_coerced(pin: str, timeout: int) -> No
         helper._launch(launch)
 
 
+@pytest.mark.parametrize("length", [0, helper.MAX_REQUEST_BYTES + 1])
+def test_request_length_is_bounded_before_body(length: int) -> None:
+    with _SocketPair() as (sender, receiver):
+        sender.sendall(struct.pack("!I", length))
+        clock = SystemClock()
+        with pytest.raises(helper.HelperError, match="invalid request length"):
+            helper._receive_request(receiver, clock, clock.monotonic_ns() + helper.RSS_INTERVAL_NS)
+
+
+def test_request_rights_are_refused_and_closed(real_pipes: tuple[int, ...]) -> None:
+    with _SocketPair() as (sender, receiver):
+        sender.sendmsg(
+            [struct.pack("!I", 1)],
+            [(socket.SOL_SOCKET, socket.SCM_RIGHTS, array.array("i", real_pipes))],
+        )
+        before = _fd_set()
+        clock = SystemClock()
+        with pytest.raises(helper.HelperError, match="invalid request transport"):
+            helper._receive_request(receiver, clock, clock.monotonic_ns() + helper.RSS_INTERVAL_NS)
+        assert _fd_set() == before
+
+
+def test_control_rights_are_closed_and_never_a_valid_cancel(real_pipes: tuple[int, ...]) -> None:
+    with _SocketPair() as (sender, receiver):
+        sender.sendmsg(
+            [b"C"], [(socket.SOL_SOCKET, socket.SCM_RIGHTS, array.array("i", real_pipes))]
+        )
+        before = _fd_set()
+        assert helper._control_reason(receiver) == "INVALID_CONTROL"
+        assert _fd_set() == before
+
+
 def test_private_bridge_cannot_accept_an_unsealed_caller_context(tmp_path: Path) -> None:
     context = os.open(tmp_path / "fake-context", os.O_RDWR | os.O_CREAT | os.O_EXCL, 0o600)
     os.write(context, b"{}")

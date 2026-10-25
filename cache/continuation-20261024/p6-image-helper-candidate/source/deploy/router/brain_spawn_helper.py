@@ -159,6 +159,10 @@ def _seconds(remaining: int) -> float:
     return max(0, remaining) / _NANOSECONDS
 
 
+def _inherit(descriptor: int, *, enabled: bool) -> None:
+    os.set_inheritable(descriptor, enabled)
+
+
 def _close(fds: tuple[int, ...] | list[int]) -> None:
     for descriptor in fds:
         try:
@@ -170,7 +174,11 @@ def _close(fds: tuple[int, ...] | list[int]) -> None:
 def _root_main() -> None:
     if sys.platform != "linux" or os.geteuid() != 0:
         raise HelperError("IMAGE root required")
-    if threading.active_count() != 1 or threading.current_thread() is not threading.main_thread():
+    if (
+        threading.active_count() != 1
+        or threading.current_thread() is not threading.main_thread()
+        or len(list(Path("/proc/self/task").iterdir())) != 1
+    ):
         raise HelperError("IMAGE main single-threaded parent required")
 
 
@@ -251,7 +259,7 @@ def _receive_bytes(connection: socket.socket, count: int, clock: ClockPort, dead
         if remaining <= 0 or not select.select([connection], [], [], _seconds(remaining))[0]:
             raise HelperError("request deadline")
         data, ancillary, flags, _ = connection.recvmsg(
-            count - len(result), socket.CMSG_SPACE(_REQUEST_RIGHTS_BYTES)
+            count - len(result), socket.CMSG_SPACE(_REQUEST_RIGHTS_BYTES), socket.MSG_CMSG_CLOEXEC
         )
         descriptors = _extract_rights(ancillary)
         _close(descriptors)
@@ -283,7 +291,7 @@ def _pipe_directions(descriptors: tuple[int, ...]) -> None:
             or fcntl.fcntl(descriptor, fcntl.F_GETFL) & os.O_ACCMODE != mode
         ):
             raise HelperError("invalid pipe direction or type")
-        os.set_inheritable(descriptor, inheritable=False)
+        _inherit(descriptor, enabled=False)
     if len(identities) != _PIPE_COUNT:
         raise HelperError("duplicate pipe identity")
 
@@ -437,8 +445,8 @@ def _child_wrapper(launch: Launch, descriptors: tuple[int, ...], bridge: Path) -
         for source, target in zip((stdin_read, stdout_write, stderr_write), (0, 1, 2), strict=True):
             os.dup2(source, target, inheritable=True)
         _close_except({0, 1, 2, context, notice})
-        os.set_inheritable(context, inheritable=True)
-        os.set_inheritable(notice, inheritable=True)
+        _inherit(context, enabled=True)
+        _inherit(notice, enabled=True)
         uid = str(launch.cli_uid)
         argv = (
             str(_TOOLS[0]),
@@ -627,8 +635,8 @@ def _context_plan(context: int) -> _ExecPlan:
 def _bridge_main(context: int, notice: int) -> None:
     """Only a root-owned sealed inherited context authorizes this private bridge."""
     try:
-        os.set_inheritable(context, inheritable=False)
-        os.set_inheritable(notice, inheritable=False)
+        _inherit(context, enabled=False)
+        _inherit(notice, enabled=False)
         plan = _context_plan(context)
         _validate_dropped(plan.parent, plan.uid)
         os.chdir(plan.cwd)
@@ -649,8 +657,9 @@ def _ready(child: _Child, connection: socket.socket, clock: ClockPort) -> None:
         remaining = child.deadline - _now(clock)
         if remaining <= 0:
             raise HelperError("spawn deadline")
-        readable = select.select([child.ready, connection], [], [], _seconds(remaining))[0]
-        if connection in readable:
+        readable = select.select([child.ready, connection.fileno()], [], [], _seconds(remaining))[0]
+        if connection.fileno() in readable:
+            _control_reason(connection)
             raise HelperError("spawn cancelled or peer disconnected")
         if child.ready not in readable:
             raise HelperError("spawn deadline")

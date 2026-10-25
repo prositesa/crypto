@@ -1031,3 +1031,15 @@ This is operational deferral, not Linux runtime deployment acceptance or permiss
 Do not re-enable automatic router deployment or run deploy without a later resume instruction.
 The existing synchronizer may still report an unreachable read-only inventory probe; such a
 report is not code/cache synchronization failure when the latter completed successfully.
+
+
+## 2026-10-25 - Continue directly; pause the ten-minute continuation schedule
+
+User asked why completing phases5/6 and merging ready PRs was scheduled every ten minutes.
+Asked whether to stop that follow-up and continue the current work directly, user answered:
+"واصل العمل اول باول".
+Continue the authorized active work and record handoffs after meaningful steps. Heartbeat
+`automation` was PAUSED through the app API, verified from its saved status at11:26UTC.
+This only pauses that recurring continuation schedule; active Linux checks and the existing
+CRYPTO sync watcher continue. Resume this recurring schedule only on a later user request.
+No phase gate, router deferral, production placement or account-activation decision changes.

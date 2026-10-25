@@ -30,9 +30,10 @@ def forbidden(*_args: object, **_kwargs: object) -> object:
 @pytest.fixture(autouse=True)
 def no_vault_no_console_no_exchange(monkeypatch: pytest.MonkeyPatch) -> None:
     """Every door to the Vault, the console, the key and the real exchange fails the test."""
-    monkeypatch.setattr(entry, "WindowsVault", forbidden)
-    monkeypatch.setattr(entry, "StdConsole", forbidden)
-    monkeypatch.setattr(entry, "BinanceWiring", forbidden)
+    monkeypatch.setattr(entry, "production_vault", forbidden)
+    monkeypatch.setattr(entry, "production_console", forbidden)
+    monkeypatch.setattr(entry, "production_exchange_wiring", forbidden)
+    monkeypatch.setattr(entry, "guard_process", forbidden)
     monkeypatch.setattr(CommandContext, "create", forbidden)
     monkeypatch.setattr("trader.admin.ctl.real_wiring.create_transport", forbidden)
     monkeypatch.setattr("trader.admin.ctl.market_real_wiring.create_transport", forbidden)
@@ -128,7 +129,7 @@ def test_the_market_group_is_routed_before_the_vault_is_built_in_the_source() ->
     vault = next(
         node.lineno
         for node in ast.walk(main)
-        if isinstance(node, ast.Call) and getattr(node.func, "id", "") == "WindowsVault"
+        if isinstance(node, ast.Call) and getattr(node.func, "id", "") == "_main_private"
     )
     assert routed < vault
 

@@ -1,0 +1,79 @@
+{
+  "updates": [
+    {
+      "branch": "codex/linux-runtime-reconciliation",
+      "head": "3c80d8f28c0e00558c798eb3e501beeffe40774c"
+    },
+    {
+      "branch": "claude/project-status-remaining-dd262f",
+      "head": "07790dfbafc5f7bd715e5b13becce008de70a174"
+    }
+  ],
+  "files": {
+    "tests/unit/vault/test_static_rules.py": "4ca81615e658b928e14d7babebd456cd76242b65b2cec37b128abb054835c1cf",
+    "tests/unit/vault/test_private_half.py": "d41022e28551fc60064b37495e44a0891900a47ac921d34dfb3b1fbcc8b69800"
+  },
+  "preimages": {
+    "tests/unit/vault/test_static_rules.py": "9408b650d2fe897508a3972eaecf88ba7729e5eec98ddd01e4716b71f2e33997",
+    "tests/unit/vault/test_private_half.py": "c2de728294bef73e892436ce535e9fa873f894660627df1b355cddc9934b3569"
+  },
+  "V5peer": "365ad9bdba25c8e13c4b542d3a049a46b9978bed30b97ba4e99b7a58e757d646",
+  "evidence": {
+    "L6-CLI13-REPAIRED": {
+      "head": "74b613d9da0bf599b8462924914008a602a1db39",
+      "mode": "cli13",
+      "leg": "B",
+      "exit": 0,
+      "source_unchanged": true,
+      "log_sha256": "b3bf5000d627d4bfa4294da2d3e8b62fa768d28b246bab271b80a281e0012bd8",
+      "collection_only": false
+    },
+    "L6-FILE-CONTRACT": {
+      "head": "74b613d9da0bf599b8462924914008a602a1db39",
+      "mode": "contract",
+      "leg": "B",
+      "exit": 0,
+      "source_unchanged": true,
+      "log_sha256": "5322e1de00bb1ed49d6fd7558e5a0fb27f4008e462ed78b86ab1ca8795635a28",
+      "collection_only": false
+    },
+    "L6-INTEGRATION-NEW": {
+      "head": "74b613d9da0bf599b8462924914008a602a1db39",
+      "mode": "integration",
+      "leg": "B",
+      "exit": 1,
+      "source_unchanged": true,
+      "log_sha256": "5f2feff2c6651e009f622089492e94710cfe65d2eacb39e3c44efddf897cecaf",
+      "collection_only": false
+    },
+    "L6-COLLECT-A": {
+      "head": "74b613d9da0bf599b8462924914008a602a1db39",
+      "mode": "collectA",
+      "leg": "A",
+      "exit": 1,
+      "source_unchanged": true,
+      "log_sha256": "28db05e6de0be2fd1e9401eb37a27efe3f7b767eec5d2d688d5d5bbb92006613",
+      "collection_only": true
+    },
+    "L6-COLLECT-B": {
+      "head": "74b613d9da0bf599b8462924914008a602a1db39",
+      "mode": "collectB",
+      "leg": "B",
+      "exit": 1,
+      "source_unchanged": true,
+      "log_sha256": "e5e8db7d512f99e416fcdea8f103c5678cb7a5a95ce0accdb5660040c0ce3cda",
+      "collection_only": true
+    },
+    "L6-COMMAND-A": {
+      "head": "74b613d9da0bf599b8462924914008a602a1db39",
+      "mode": "commandA",
+      "leg": "A",
+      "exit": 0,
+      "source_unchanged": true,
+      "log_sha256": "e6c7b5e0da078b4b759f7d379e5d438c5209acb812fed6e7dd199988aa9d7355",
+      "collection_only": false
+    }
+  },
+  "router_writes": 0,
+  "ledger_claim_release": "sync9543 EXIT0; source conditional on proofs"
+}

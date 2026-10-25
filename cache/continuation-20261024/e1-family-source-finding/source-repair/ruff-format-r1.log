@@ -1,0 +1,12 @@
+unformatted: File would be reformatted
+   --> tests\unit\execution\test_venue_models.py:537:15
+    |
+536 |     row = factory(family=ContractFamily.CRYPTO_PERPETUAL)
+    -     fields = {
+    -         name: getattr(row, name) for name in type(row).model_fields if name != "family"
+    -     }
+537 +     fields = {name: getattr(row, name) for name in type(row).model_fields if name != "family"}
+538 |     with pytest.raises(ValidationError) as caught:
+    |
+
+1 file would be reformatted, 1 file already formatted

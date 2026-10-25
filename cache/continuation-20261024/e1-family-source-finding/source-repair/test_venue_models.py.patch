@@ -1,0 +1,157 @@
+--- before/tests/unit/execution/test_venue_models.py
++++ after/tests/unit/execution/test_venue_models.py
+@@ -1,5 +1,6 @@
+ """E1 native records: exact scope, explicit requests, and preserved observed facts."""
+ 
++from collections.abc import Callable
+ from dataclasses import FrozenInstanceError
+ from decimal import Decimal, localcontext
+ 
+@@ -8,7 +9,12 @@
+ 
+ from trader_domain import exchange_models, guard_wire, risk_intent
+ from trader_domain import venue_models as vm
+-from trader_domain.contract_family import ContractVenue, QuantityUnit, quantity_unit_of
++from trader_domain.contract_family import (
++    ContractFamily,
++    ContractVenue,
++    QuantityUnit,
++    quantity_unit_of,
++)
+ from trader_domain.exec_ids import (
+     BookLetter,
+     ClientIdRole,
+@@ -95,10 +101,35 @@
+     return vm.AlgoRequest.model_validate(values)
+ 
+ 
++def observed_order(**changes: object) -> vm.VenueOrder:
++    values: dict[str, object] = {
++        "scope": scope(),
++        "key": InstrumentKey(ContractVenue.USD_M, "BTCUSDT"),
++        "family": ContractFamily.UNKNOWN,
++        "order_id": "000123",
++        "client_id": None,
++        "side": vm.OrderSide.UNKNOWN,
++        "order_type": vm.AlgoType.UNKNOWN,
++        "status": vm.OrderStatus.UNKNOWN,
++        "quantity": D("2"),
++        "executed_quantity": D("1"),
++        "price": None,
++        "average_price": None,
++        "tif": None,
++        "good_till_date_ms": None,
++        "reduce_only": None,
++        "update_time_ms": None,
++        "ownership": Ownership.FOREIGN,
++    }
++    values.update(changes)
++    return vm.VenueOrder.model_validate(values)
++
++
+ def position(**changes: object) -> vm.VenuePosition:
+     values: dict[str, object] = {
+         "scope": scope(),
+         "key": InstrumentKey(ContractVenue.USD_M, "BTCUSDT"),
++        "family": ContractFamily.UNKNOWN,
+         "signed_quantity": D("0"),
+         "qty_unit": QuantityUnit.BASE,
+         "entry_price": None,
+@@ -458,11 +489,97 @@
+         position(scope=own_scope, key=key, qty_unit=wrong)
+ 
+ 
++@pytest.mark.parametrize("factory", (observed_order, position), ids=("order", "position"))
++@pytest.mark.parametrize(
++    ("family", "segment"),
++    [
++        (ContractFamily.CRYPTO_PERPETUAL, ContractVenue.USD_M),
++        (ContractFamily.QUARTERLY_DELIVERY, ContractVenue.USD_M),
++        (ContractFamily.TRADIFI_PERPETUAL, ContractVenue.USD_M),
++        (ContractFamily.COIN_M_PERPETUAL, ContractVenue.COIN_M),
++        (ContractFamily.COIN_M_DELIVERY, ContractVenue.COIN_M),
++    ],
++)
++def test_order_and_position_preserve_each_explicit_native_futures_family(
++    factory: Callable[..., vm.VenueOrder | vm.VenuePosition],
++    family: ContractFamily,
++    segment: ContractVenue,
++) -> None:
++    facts: dict[str, object] = {
++        "scope": scope(segment),
++        "key": InstrumentKey(segment, "UNCHANGED_NATIVE_SYMBOL"),
++        "family": family,
++    }
++    if factory is position:
++        facts["qty_unit"] = quantity_unit_of(segment)
++    row = factory(**facts)
++    assert row.family is family
++    assert row.model_dump()["family"] is family
++    assert row.model_dump(mode="json")["family"] == family.value
++
++
++@pytest.mark.parametrize("factory", (observed_order, position), ids=("order", "position"))
++def test_order_and_position_keep_explicit_unknown_family_without_symbol_inference(
++    factory: Callable[..., vm.VenueOrder | vm.VenuePosition],
++) -> None:
++    # Even this familiar-looking symbol cannot invent a family the caller did not observe.
++    row = factory(family=ContractFamily.UNKNOWN)
++    assert row.key.symbol == "BTCUSDT"
++    assert row.family is ContractFamily.UNKNOWN
++    assert not row.family.is_known
++
++
++@pytest.mark.parametrize("factory", (observed_order, position), ids=("order", "position"))
++def test_order_and_position_require_family_in_the_native_input(
++    factory: Callable[..., vm.VenueOrder | vm.VenuePosition],
++) -> None:
++    row = factory(family=ContractFamily.CRYPTO_PERPETUAL)
++    fields = {
++        name: getattr(row, name) for name in type(row).model_fields if name != "family"
++    }
++    with pytest.raises(ValidationError) as caught:
++        type(row).model_validate(fields, strict=True)
++    assert [(error["loc"], error["type"]) for error in caught.value.errors()] == [
++        (("family",), "missing")
++    ]
++
++
++@pytest.mark.parametrize("factory", (observed_order, position), ids=("order", "position"))
++@pytest.mark.parametrize(
++    "family", [None, "CRYPTO_PERPETUAL", "UNKNOWN", ContractVenue.USD_M, 0, True]
++)
++def test_order_and_position_refuse_non_native_family_values(
++    factory: Callable[..., vm.VenueOrder | vm.VenuePosition], family: object
++) -> None:
++    with pytest.raises(ValidationError) as caught:
++        factory(family=family)
++    assert len(caught.value.errors()) == 1
++    assert caught.value.errors()[0]["loc"] == ("family",)
++
++
++@pytest.mark.parametrize("factory", (observed_order, position), ids=("order", "position"))
++def test_snapshot_copy_preserves_and_revalidates_the_native_family(
++    factory: Callable[..., vm.VenueOrder | vm.VenuePosition],
++) -> None:
++    native = factory(family=ContractFamily.CRYPTO_PERPETUAL)
++    result = vm.VenueResult(classify_read_outcome(http_status=200), native)
++    copied = result.snapshot
++    assert isinstance(copied, vm.VenueOrder | vm.VenuePosition)
++    assert copied is not native
++    assert copied.family is ContractFamily.CRYPTO_PERPETUAL
++    with pytest.raises(ValidationError, match="frozen_instance"):
++        native.__setattr__("family", ContractFamily.UNKNOWN)
++    object.__setattr__(native, "family", "CRYPTO_PERPETUAL")
++    with pytest.raises(ValidationError):
++        vm.VenueResult(classify_read_outcome(http_status=200), native)
++
++
+ def test_order_and_algo_snapshots_preserve_native_string_ids_and_unknown_states() -> None:
+     key = InstrumentKey(ContractVenue.USD_M, "BTCUSDT")
+     normal = vm.VenueOrder(
+         scope=scope(),
+         key=key,
++        family=ContractFamily.UNKNOWN,
+         order_id="000123",
+         client_id=None,
+         side=vm.OrderSide.UNKNOWN,

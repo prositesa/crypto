@@ -1,0 +1,29 @@
+[
+  {
+    "name": "ruff-check",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "src/trader_domain/venue_models.py",
+      "tests/unit/execution/test_venue_models.py"
+    ],
+    "exit": 1,
+    "output": "pytest-parametrize-values-wrong-type: Wrong values type in `pytest.mark.parametrize` expected `list`\n   --> tests\\unit\\execution\\test_venue_models.py:492:37\n    |\n492 | @pytest.mark.parametrize(\"factory\", (observed_order, position), ids=(\"order\", \"position\"))\n    |                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^\n493 | @pytest.mark.parametrize(\n494 |     (\"family\", \"segment\"),\n    |\nhelp: Use `list` for parameter values\n\npytest-parametrize-values-wrong-type: Wrong values type in `pytest.mark.parametrize` expected `list`\n   --> tests\\unit\\execution\\test_venue_models.py:521:37\n    |\n521 | @pytest.mark.parametrize(\"factory\", (observed_order, position), ids=(\"order\", \"position\"))\n    |                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^\n522 | def test_order_and_position_keep_explicit_unknown_family_without_symbol_inference(\n523 |     factory: Callable[..., vm.VenueOrder | vm.VenuePosition],\n    |\nhelp: Use `list` for parameter values\n\npytest-parametrize-values-wrong-type: Wrong values type in `pytest.mark.parametrize` expected `list`\n   --> tests\\unit\\execution\\test_venue_models.py:532:37\n    |\n532 | @pytest.mark.parametrize(\"factory\", (observed_order, position), ids=(\"order\", \"position\"))\n    |                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^\n533 | def test_order_and_position_require_family_in_the_native_input(\n534 |     factory: Callable[..., vm.VenueOrder | vm.VenuePosition],\n    |\nhelp: Use `list` for parameter values\n\npytest-parametrize-values-wrong-type: Wrong values type in `pytest.mark.parametrize` expected `list`\n   --> tests\\unit\\execution\\test_venue_models.py:547:37\n    |\n547 | @pytest.mark.parametrize(\"factory\", (observed_order, position), ids=(\"order\", \"position\"))\n    |                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^\n548 | @pytest.mark.parametrize(\n549 |     \"family\", [None, \"CRYPTO_PERPETUAL\", \"UNKNOWN\", ContractVenue.USD_M, 0, True]\n    |\nhelp: Use `list` for parameter values\n\npytest-parametrize-values-wrong-type: Wrong values type in `pytest.mark.parametrize` expected `list`\n   --> tests\\unit\\execution\\test_venue_models.py:560:37\n    |\n560 | @pytest.mark.parametrize(\"factory\", (observed_order, position), ids=(\"order\", \"position\"))\n    |                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^\n561 | def test_snapshot_copy_preserves_and_revalidates_the_native_family(\n562 |     factory: Callable[..., vm.VenueOrder | vm.VenuePosition],\n    |\nhelp: Use `list` for parameter values\n\nFound 5 errors.\nNo fixes available (5 hidden fixes can be enabled with the `--unsafe-fixes` option).\n",
+    "log_sha256": "203856e351db0a99cf22e46a282be46c2a9c2692761c0f5d6058beb31ac7b596"
+  },
+  {
+    "name": "ruff-format",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "--check",
+      "--no-cache",
+      "src/trader_domain/venue_models.py",
+      "tests/unit/execution/test_venue_models.py"
+    ],
+    "exit": 1,
+    "output": "unformatted: File would be reformatted\n   --> tests\\unit\\execution\\test_venue_models.py:537:15\n    |\n536 |     row = factory(family=ContractFamily.CRYPTO_PERPETUAL)\n    -     fields = {\n    -         name: getattr(row, name) for name in type(row).model_fields if name != \"family\"\n    -     }\n537 +     fields = {name: getattr(row, name) for name in type(row).model_fields if name != \"family\"}\n538 |     with pytest.raises(ValidationError) as caught:\n    |\n\n1 file would be reformatted, 1 file already formatted\n",
+    "log_sha256": "7db3d968090cc232b96359c2217e5f803f05107a51f282c01236e4af825e8932"
+  }
+]

@@ -1,0 +1,52 @@
+pytest-parametrize-values-wrong-type: Wrong values type in `pytest.mark.parametrize` expected `list`
+   --> tests\unit\execution\test_venue_models.py:492:37
+    |
+492 | @pytest.mark.parametrize("factory", (observed_order, position), ids=("order", "position"))
+    |                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+493 | @pytest.mark.parametrize(
+494 |     ("family", "segment"),
+    |
+help: Use `list` for parameter values
+
+pytest-parametrize-values-wrong-type: Wrong values type in `pytest.mark.parametrize` expected `list`
+   --> tests\unit\execution\test_venue_models.py:521:37
+    |
+521 | @pytest.mark.parametrize("factory", (observed_order, position), ids=("order", "position"))
+    |                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+522 | def test_order_and_position_keep_explicit_unknown_family_without_symbol_inference(
+523 |     factory: Callable[..., vm.VenueOrder | vm.VenuePosition],
+    |
+help: Use `list` for parameter values
+
+pytest-parametrize-values-wrong-type: Wrong values type in `pytest.mark.parametrize` expected `list`
+   --> tests\unit\execution\test_venue_models.py:532:37
+    |
+532 | @pytest.mark.parametrize("factory", (observed_order, position), ids=("order", "position"))
+    |                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+533 | def test_order_and_position_require_family_in_the_native_input(
+534 |     factory: Callable[..., vm.VenueOrder | vm.VenuePosition],
+    |
+help: Use `list` for parameter values
+
+pytest-parametrize-values-wrong-type: Wrong values type in `pytest.mark.parametrize` expected `list`
+   --> tests\unit\execution\test_venue_models.py:547:37
+    |
+547 | @pytest.mark.parametrize("factory", (observed_order, position), ids=("order", "position"))
+    |                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+548 | @pytest.mark.parametrize(
+549 |     "family", [None, "CRYPTO_PERPETUAL", "UNKNOWN", ContractVenue.USD_M, 0, True]
+    |
+help: Use `list` for parameter values
+
+pytest-parametrize-values-wrong-type: Wrong values type in `pytest.mark.parametrize` expected `list`
+   --> tests\unit\execution\test_venue_models.py:560:37
+    |
+560 | @pytest.mark.parametrize("factory", (observed_order, position), ids=("order", "position"))
+    |                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+561 | def test_snapshot_copy_preserves_and_revalidates_the_native_family(
+562 |     factory: Callable[..., vm.VenueOrder | vm.VenuePosition],
+    |
+help: Use `list` for parameter values
+
+Found 5 errors.
+No fixes available (5 hidden fixes can be enabled with the `--unsafe-fixes` option).

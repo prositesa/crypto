@@ -1,0 +1,162 @@
+{
+  "schema": "e1-same-final-integrated-review-family-resolution-v1",
+  "status": "CLOSED_ORIGINAL_SOURCE_FINDING_ALL_THREE_RECORDS_NO_OPEN_SOURCE_FINDINGS",
+  "same_final_batch": true,
+  "original_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\e1-final-integrated-review\\review.json",
+    "sha256": "c4188caa1be1587967b319629bffe6551bdce3f67bb648694b81435fecbeaa63",
+    "preserved_byte_exact": true
+  },
+  "partial_delta": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\e1-final-integrated-review\\source-delta-5aef8c28.json",
+    "sha256": "b0bfd6d60e214422352328baf4a1a1c9692c5805b011c639a446adc8b399c82b",
+    "historical_pending_preserved": true
+  },
+  "reviewed_head": "49f354c51451ad962d8c3940b02ce64e1cf0778e",
+  "runtime_source_head": "fb9064fe1ef6db932b5f4b3760c2857f0855dc3f",
+  "runtime_to_reviewed_head_delta_docs_only": [
+    "docs/HANDOFF.md"
+  ],
+  "source_identity": {
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E1-ALL3-AUTH6-SOURCE",
+    "file_pins": 1324,
+    "all_pins_independently_verified": true,
+    "manifest_sha256": "3363cc90f5f9a2ee230aec15ec05eb2bb6f441f8015f64f04e8b1af8e2e6ab52",
+    "zip_sha256": "6f0bc564062e84db0e3ecddb7474b66344e83cf7f1bff00032ae2557982470e0",
+    "producer": {
+      "path": "src/trader_domain/venue_models.py",
+      "sha256": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985"
+    },
+    "test": {
+      "path": "tests/unit/execution/test_venue_models.py",
+      "sha256": "ef6baa424060e81a40787b15cd106fa4c80c00fe39bb9ceaf51837742bfbd35e"
+    },
+    "source_ready_sha256": "696de8b102e3ebc6dbb557c65debbe3c51c7b02dfb2d1121e20b52f8c74a6b67"
+  },
+  "closed_findings": [
+    {
+      "id": "E1-FV-FAMILY-OMITTED",
+      "original_priority": "P2",
+      "disposition": "CLOSED",
+      "required_records": {
+        "VenueOrder": {
+          "line": 401,
+          "field": "family: ContractFamily",
+          "required": true,
+          "default": null
+        },
+        "VenueAlgo": {
+          "line": 427,
+          "field": "family: ContractFamily",
+          "required": true,
+          "default": null
+        },
+        "VenuePosition": {
+          "line": 465,
+          "field": "family: ContractFamily",
+          "required": true,
+          "default": null
+        }
+      },
+      "basis": "All normal orders, conditional orders and positions now carry the reused strict native ContractFamily field explicitly, with no default, new enum, lookup/inference or trading policy. Genuine UNKNOWN remains an explicit unclassified observation; no guessed family or business-readiness authority. This resolves the original primary every-order/position contract including VenueAlgo."
+    }
+  ],
+  "findings": [],
+  "independent_delta_verification": {
+    "producer_whole_module_inverse_AST_exact_after_removing_original_import_and_three_required_fields": true,
+    "original_test_definitions_retained": 39,
+    "original_assertion_AST_nodes_retained": 82,
+    "all_original_assertion_AST_exact": true,
+    "changed_original_helpers_only": [
+      "position",
+      "test_order_and_algo_snapshots_preserve_native_string_ids_and_unknown_states"
+    ],
+    "family_matrix": "Three records x (five known futures families + explicit UNKNOWN + missing + six invalid type/value cases + frozen copy/revalidation) =42 new cases;17 directly affected old cases; actual59aggregate verified.",
+    "conditional_consumers": "Prior bounded rg found one old direct conditional constructor and no external serialized/native constructors; Protocol/architecture annotations unchanged.",
+    "no_extra_request_fill_enum_policy_or_snapshot_classifier_changes": true
+  },
+  "native_evidence": {
+    "directory": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E1-ALL3-AUTH6-SOURCE\\P5-E1-ALL3-FIRST59",
+    "result_sha256": "f82ea6c92a21bf59375fdf26a53e3102f5c0d5340bd52342fe2486e927313b64",
+    "selection_sha256": "4d9976b18233ca30e39b4d9bf4121dc859050749d3cc7f8bf7469f14aa5846e7",
+    "raw_sha256": "8a7ff914789701df3e03ef281438dfd5fd154af8695b51da549fdf53112dec4b",
+    "actual_passed": 59,
+    "failed": 0,
+    "errors": 0,
+    "skips": 0,
+    "deselected": 0,
+    "source_unchanged": true,
+    "actual_worktree_at_start_byte_exact": true,
+    "autoretry": false,
+    "native": {
+      "started_utc": "2026-10-25T18:45:55.928881+00:00",
+      "machine": "x86_64",
+      "python": "3.14.8",
+      "max_rss_kib": 78976,
+      "steps": {
+        "snapshot": {
+          "exit": 0,
+          "seconds": 15.9,
+          "tail": "{\"files\": 1324, \"directories\": 139, \"skipped\": 0}",
+          "files": 1324,
+          "directories": 139,
+          "skipped": 0
+        },
+        "install": {
+          "exit": 0,
+          "seconds": 2.5,
+          "tail": ""
+        },
+        "pytest-B": {
+          "exit": 0,
+          "seconds": 2.0,
+          "tail": "",
+          "report": {
+            "exit_status": 0,
+            "outcomes": {
+              "passed": 59
+            },
+            "deselected": 0,
+            "failures": [],
+            "skips": {}
+          }
+        }
+      }
+    },
+    "qualification": "FIRST actual59 on corrected all3 source, not a sum of old45+15. Earlier67750 stopped at host preflight before pytest; no old45 native credit exists."
+  },
+  "retained_eight_causal_proof_qualification": {
+    "historical_source": "4d91c8c91e083e08c8e6d0bc31332714ccdee104",
+    "accepted_primary_review_sha256": "184cb2ba7622ef615a74bb5969fcba27f68d7a980a2b71e50beff6273b2a9394",
+    "ROOT_original_acceptance": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\e1-family-source-finding\\ROOT-causal-eight-acceptance.json",
+    "worker_qualification_sha256": "b40e120ac8662efb86d7317aff629b87a249222b85b6890f87fae0405091224d",
+    "all_eight_actual_target_scopes_and_primary_oracle_AST_independently_exact": true,
+    "runtime_profile_lock_files_byte_exact": [
+      "tests/conftest.py",
+      "requirements.lock",
+      "requirements-dev.lock",
+      "pyproject.toml",
+      "scripts/linux_gate.py"
+    ],
+    "seven_unchanged_dependencies_source_qualified": true,
+    "CF04": "VenueResult guard/copy classifier and primary trust8 function remain AST exact. position fixture adds only explicit native ContractFamily.UNKNOWN. The actual59 includes all8 ordinary trust cases and new family/copy positives, satisfying schema-fixture compatibility without a new mutation run. Conditional-order addition is outside all eight mutation dependencies.",
+    "new_mutant_executions": 0,
+    "historical_eight_retained_not_fresh_or_relabelled": true,
+    "historical_missing_M5_14_15_21_87_still_UNKNOWN": true
+  },
+  "final_source_review_disposition": "CLOSED_NO_OPEN_FINDINGS_ON_REVIEWED_SOURCE",
+  "source_review_closed": true,
+  "formal_E1_accepted": false,
+  "full_Phase5_accepted": false,
+  "merge_eligible": false,
+  "remaining_acceptance": "Required corrected authoritative whole gate on exact49f source is ROOT-owned and pending. This source review does not imply its result or merge readiness. Other runtime phases/integration remain outside this finding closure.",
+  "reviewer_actions": {
+    "source_edits": 0,
+    "product_imports": 0,
+    "tests": 0,
+    "native_runs": 0,
+    "git_mutations": 0,
+    "credential_or_session_reads": 0,
+    "writes": "additive review-cache resolution only"
+  }
+}

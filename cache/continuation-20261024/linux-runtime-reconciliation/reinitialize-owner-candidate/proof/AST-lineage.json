@@ -1,0 +1,58 @@
+[
+  {
+    "all_original_test_functions_exact": null,
+    "candidate_sha256": "5dca85765082a90c72b200535499d9c433a7eaf9a107ecec8f7a981e8c121c4e",
+    "changed_old_function_nodes": [
+      "_perform_owner"
+    ],
+    "compiled_not_executed": true,
+    "new_class_method": "FileVault.reinitialize",
+    "new_top_level_nodes": [
+      "_ArchiveMember",
+      "_archive_reinitialization",
+      "_archive_signature",
+      "_capture_archive_member",
+      "_capture_reinitialization",
+      "_clear_reinitialized_history",
+      "_link_archive_member",
+      "_perform_reinitialization",
+      "_recovery_directory"
+    ],
+    "path": "src/trader/admin/vault/filevault.py",
+    "preimage_sha256": "49ceafe569b9961e6f13085cb7f9ccafbba97812241d71fbdd8045aba69a33b7",
+    "whole_module_inverse_AST_exact": true
+  },
+  {
+    "all_original_test_functions_exact": true,
+    "candidate_sha256": "63d2cbb34c2c4923f122241c1048bfce449da9068a693e21d27ecfc6d3dce4ee",
+    "changed_old_function_nodes": [],
+    "compiled_not_executed": true,
+    "new_class_method": null,
+    "new_top_level_nodes": [
+      "_assert_old_ciphertexts_retained",
+      "_killed_reinitializer",
+      "_managed_ciphertexts",
+      "_reinitialize",
+      "_retained_archives",
+      "test_archive_barrier_failure_refuses_before_primary_publication",
+      "test_archive_link_failure_cannot_reinitialize_or_delete_old_ciphertext",
+      "test_normal_create_still_refuses_existing_state_without_creating_lost",
+      "test_reinitialize_archives_all_ten_generations_and_prev_without_old_key_reads",
+      "test_reinitialize_authenticates_new_candidate_before_archiving_or_publication",
+      "test_reinitialize_can_archive_retained_generations_when_the_primary_is_absent",
+      "test_reinitialize_of_no_retained_state_refuses_and_keeps_normal_init_explicit",
+      "test_reinitialize_preserves_safe_unopenable_ciphertext",
+      "test_reinitialize_preserves_the_allowed_eleventh_interrupted_prune_member",
+      "test_reinitialize_preserves_uncertain_primary_publication_truth_and_durable_archive",
+      "test_reinitialize_refuses_unknown_or_unsafe_archive_namespace",
+      "test_reinitialize_refuses_unsafe_ciphertext_without_replacing_primary",
+      "test_reinitialize_reports_committed_cleanup_failure_without_removing_the_archive",
+      "test_reinitialize_requires_a_delivered_current_key_before_mutation",
+      "test_reinitializing_again_never_prunes_or_modifies_an_earlier_archive",
+      "test_sigkill_reinitialization_never_loses_old_ciphertext"
+    ],
+    "path": "tests/unit/vault/test_file_vault_io.py",
+    "preimage_sha256": "bef5d8223c4cef600c5dfe616ddcecd4f6a7c6eac7f470704a0dbb9f36866212",
+    "whole_module_inverse_AST_exact": true
+  }
+]

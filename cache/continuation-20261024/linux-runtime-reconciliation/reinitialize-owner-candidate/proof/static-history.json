@@ -1,0 +1,15 @@
+{
+  "final_source_ruff": 0,
+  "final_test_ruff": 0,
+  "functional_runs": 0,
+  "initial": {
+    "actual_message": "complex-structure: `_killed_reinitializer` is too complex (13 > 12)",
+    "line": 1236,
+    "producer_ruff_exit": 0,
+    "producer_sha256": "5dca85765082a90c72b200535499d9c433a7eaf9a107ecec8f7a981e8c121c4e",
+    "provenance": "preserved actual exec tool output chunk2bcadd; previous generic static-r1 filenames were overwritten by later narrow fixes, this history records that fact without a fake rerun",
+    "test_ruff_exit": 1,
+    "test_sha256": "bfc6f9118f526c70b4f89693006d975886067ada041b1a7acc92f510fec89382"
+  },
+  "repair": "factor shared checkpoint comparison into local at(stage); no assertion relaxation"
+}

@@ -1,0 +1,137 @@
+--- a/tests/unit/scaffold/test_no_windows.py
++++ b/tests/unit/scaffold/test_no_windows.py
+@@ -20,7 +20,15 @@
+ RETIRED_MARKERS = frozenset({"windows_only", "windows_credman"})
+ PLATFORM_OPERANDS = frozenset({"sys.platform", "os.name", "platform.system()"})
+ WINDOWS_VALUES = frozenset({"nt", "win32", "cygwin", "Windows"})
+-WINDOWS_APIS = frozenset({"ctypes.windll", "ctypes.wintypes", "os.O_BINARY", "st_file_attributes"})
++WINDOWS_APIS = frozenset(
++    {
++        "ctypes.windll",
++        "ctypes.wintypes",
++        "ctypes.WinDLL",
++        "os.O_BINARY",
++        "st_file_attributes",
++    }
++)
+ DYNAMIC_LOADERS = frozenset({"__import__", "importlib.import_module"})
+ WINDOWS_EXECUTABLES = frozenset({"powershell", "powershell.exe", "pwsh.exe", "cmd.exe"})
+ 
+@@ -70,20 +78,28 @@
+ 
+ 
+ def _module_is_banned(module: str, *, product: bool) -> bool:
++    top = module.partition(".")[0]
+     names = WINDOWS_API_MODULES if product else CREDENTIAL_BACKENDS
+     return (
+-        module.partition(".")[0] in names
++        top in names
++        or (product and top.startswith("win32"))
+         or module == RETIRED_BACKEND
+         or module.startswith(f"{RETIRED_BACKEND}.")
+     )
+ 
+ 
++def _has_windows_literal(node: ast.AST) -> bool:
++    if isinstance(node, ast.Constant):
++        return isinstance(node.value, str) and node.value in WINDOWS_VALUES
++    if isinstance(node, (ast.Tuple, ast.List, ast.Set)):
++        return any(_has_windows_literal(value) for value in node.elts)
++    return False
++
++
+ def _windows_comparison(node: ast.Compare, bindings: dict[str, set[str]]) -> bool:
+     operands = [node.left, *node.comparators]
+     return any(_origins(value, bindings) & PLATFORM_OPERANDS for value in operands) and any(
+-        isinstance(value, ast.Constant) and value.value in WINDOWS_VALUES
+-        for value in operands
+-        if isinstance(value, ast.Constant) and isinstance(value.value, str)
++        _has_windows_literal(value) for value in operands
+     )
+ 
+ 
+@@ -181,7 +197,7 @@
+     if (
+         isinstance(node, ast.ImportFrom)
+         and node.module == "ctypes"
+-        and any(alias.name in {"windll", "wintypes"} for alias in node.names)
++        and any(alias.name in {"windll", "wintypes", "WinDLL"} for alias in node.names)
+     ):
+         findings.append(f"{node.lineno}: Windows API")
+     if isinstance(node, ast.Compare) and _windows_comparison(node, bindings):
+@@ -296,3 +312,75 @@
+     assert windows_uses(source, product=False) == []
+     assert windows_uses(source, product=True)
+     assert windows_uses(source + "import win32cred\n", product=False)
++
++
++@pytest.mark.parametrize(
++    "source",
++    [
++        "import win32api\n",
++        "import win32api as native\nnative.GetCurrentProcess()\n",
++        "import win32process\nimport win32job\n",
++        "from win32com.client import Dispatch as native\n",
++        "def delayed():\n    import win32security as native\n    return native\n",
++        "import importlib as loader\nloader.import_module('win32api')\n",
++        "__import__('win32process')\n",
++    ],
++)
++def test_product_win32_family_is_banned_but_noncredential_development_use_is_not(
++    source: str,
++) -> None:
++    assert windows_uses(source, product=True)
++    assert windows_uses(source, product=False) == []
++
++
++@pytest.mark.parametrize(
++    "values", ["('win32', 'cygwin')", "['linux', 'win32']", "{'linux', 'cygwin'}"]
++)
++def test_product_windows_literal_membership_branch_is_not_a_platform_escape(values: str) -> None:
++    source = f"import sys as host\nif host.platform in {values}:\n    start()\n"
++    assert windows_uses(source, product=True)
++    assert windows_uses(source, product=False) == []
++
++
++@pytest.mark.parametrize(
++    "source",
++    [
++        "import ctypes\nctypes.WinDLL('kernel32')\n",
++        "import ctypes as native\nnative.WinDLL('kernel32')\n",
++        "from ctypes import WinDLL\nWinDLL('kernel32')\n",
++        "from ctypes import WinDLL as load\nload('kernel32')\n",
++        "def delayed():\n    from ctypes import WinDLL as load\n    return load('kernel32')\n",
++    ],
++)
++def test_product_windll_construction_direct_and_alias_forms_are_rejected(source: str) -> None:
++    assert windows_uses(source, product=True)
++    assert windows_uses(source, product=False) == []
++
++
++@pytest.mark.parametrize(
++    "source",
++    [
++        "import ctypes\nlibc = ctypes.CDLL(None, use_errno=True)\nlibc.prctl(4, 0, 0, 0, 0)\n",
++        "from ctypes import CDLL as load\nlibc = load(None)\nlibc.prctl(4, 0)\n",
++        "import ctypes\nvalue = ctypes.WinDLL_near\n",
++        "import custom_win32api\nimport mywin32api\n",
++        "import sys\nif sys.platform in ('linux', 'darwin'):\n    enforce()\n",
++        "fixture = \"if sys.platform in ('win32', 'cygwin'): start()\"\n",
++        "bans = {'win32api', 'win32cred', 'ctypes.WinDLL'}\n",
++    ],
++)
++def test_linux_ctypes_near_prefixes_and_nonexecuted_ban_fixtures_remain_permitted(
++    source: str,
++) -> None:
++    assert windows_uses(source, product=True) == []
++    assert windows_uses(source, product=False) == []
++
++
++@pytest.mark.parametrize(
++    "source", ["import win32cred as native\n", "from win32crypt import CryptUnprotectData\n"]
++)
++def test_development_mode_keeps_credential_bans_despite_win32_tooling_permission(
++    source: str,
++) -> None:
++    assert windows_uses(source, product=True)
++    assert windows_uses(source, product=False)

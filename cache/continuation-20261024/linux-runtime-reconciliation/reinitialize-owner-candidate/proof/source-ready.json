@@ -1,0 +1,100 @@
+{
+  "API_sha256": "2f0ccf68809208815ccd4bf0eb13429353591f0c2b98fbf90b54157e9dd73b82",
+  "actual_collected": 0,
+  "actual_executed": 0,
+  "authority": "Linux L6 research[1].report129/185/187; explicit ROOT interpretation and release watch36 at06eaba5fc",
+  "candidate_root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\reinitialize-owner-candidate\\source",
+  "checks": {
+    "AST": "whole inverse exact; original32 reader/kernel and all old owner/test definitions preserved except leading explicit dispatch branch",
+    "Ruff2": "PASS via binary stdin logical paths",
+    "format2": "PASS",
+    "syntax2": "compile only, no imports"
+  },
+  "contracts": [
+    "valid delivered current key before mutation; no old ciphertext authentication or plaintext read",
+    "all old current/prev and <=11 managed-generation safe bounded members archived before replacement",
+    "exclusive uid0700 lost batch; exact held inode hardlinks uid0600 <=1MiB; no archive deletion even on failure",
+    "all archive/source barriers must return before original conditional publication",
+    "new empty authenticated g1 and actual ordinary post-recovery CRUD",
+    "prepublication fixed refusal; attempted publication UNCERTAIN; durable primary plus failed history/close COMMITTED_CLEANUP_FAILED",
+    "existing5s flock/crypto/format/Secret/KeyManager/limits unchanged"
+  ],
+  "files": [
+    {
+      "all_original_test_functions_exact": null,
+      "candidate_sha256": "5dca85765082a90c72b200535499d9c433a7eaf9a107ecec8f7a981e8c121c4e",
+      "changed_old_function_nodes": [
+        "_perform_owner"
+      ],
+      "compiled_not_executed": true,
+      "new_class_method": "FileVault.reinitialize",
+      "new_top_level_nodes": [
+        "_ArchiveMember",
+        "_archive_reinitialization",
+        "_archive_signature",
+        "_capture_archive_member",
+        "_capture_reinitialization",
+        "_clear_reinitialized_history",
+        "_link_archive_member",
+        "_perform_reinitialization",
+        "_recovery_directory"
+      ],
+      "path": "src/trader/admin/vault/filevault.py",
+      "preimage_sha256": "49ceafe569b9961e6f13085cb7f9ccafbba97812241d71fbdd8045aba69a33b7",
+      "whole_module_inverse_AST_exact": true
+    },
+    {
+      "all_original_test_functions_exact": true,
+      "candidate_sha256": "63d2cbb34c2c4923f122241c1048bfce449da9068a693e21d27ecfc6d3dce4ee",
+      "changed_old_function_nodes": [],
+      "compiled_not_executed": true,
+      "new_class_method": null,
+      "new_top_level_nodes": [
+        "_assert_old_ciphertexts_retained",
+        "_killed_reinitializer",
+        "_managed_ciphertexts",
+        "_reinitialize",
+        "_retained_archives",
+        "test_archive_barrier_failure_refuses_before_primary_publication",
+        "test_archive_link_failure_cannot_reinitialize_or_delete_old_ciphertext",
+        "test_normal_create_still_refuses_existing_state_without_creating_lost",
+        "test_reinitialize_archives_all_ten_generations_and_prev_without_old_key_reads",
+        "test_reinitialize_authenticates_new_candidate_before_archiving_or_publication",
+        "test_reinitialize_can_archive_retained_generations_when_the_primary_is_absent",
+        "test_reinitialize_of_no_retained_state_refuses_and_keeps_normal_init_explicit",
+        "test_reinitialize_preserves_safe_unopenable_ciphertext",
+        "test_reinitialize_preserves_the_allowed_eleventh_interrupted_prune_member",
+        "test_reinitialize_preserves_uncertain_primary_publication_truth_and_durable_archive",
+        "test_reinitialize_refuses_unknown_or_unsafe_archive_namespace",
+        "test_reinitialize_refuses_unsafe_ciphertext_without_replacing_primary",
+        "test_reinitialize_reports_committed_cleanup_failure_without_removing_the_archive",
+        "test_reinitialize_requires_a_delivered_current_key_before_mutation",
+        "test_reinitializing_again_never_prunes_or_modifies_an_earlier_archive",
+        "test_sigkill_reinitialization_never_loses_old_ciphertext"
+      ],
+      "path": "tests/unit/vault/test_file_vault_io.py",
+      "preimage_sha256": "bef5d8223c4cef600c5dfe616ddcecd4f6a7c6eac7f470704a0dbb9f36866212",
+      "whole_module_inverse_AST_exact": true
+    }
+  ],
+  "honest_limits": [
+    "cooperative same-UID writer model; cannot guarantee malicious-root or in-place mutation immutability",
+    "SIGKILL test plan is controlled process death, not physical power-loss proof",
+    "partial archives remain; no automatic archive pruning/resumption or retry",
+    "old physical ciphertext may be empty/corrupt/unsupported because this is lost-key preservation, not authenticated restoration",
+    "no runtime/native/mypy result yet; parent must apply coherent CLI+owner source then fresh native focused checks"
+  ],
+  "next": "independent MV/ROOT source review; ROOT apply/checkpoint; actual native new selection once released",
+  "owner": "KR4 / parent ROOT sole apply+Git+docs",
+  "proofs": {
+    "API-contract.json": "2f0ccf68809208815ccd4bf0eb13429353591f0c2b98fbf90b54157e9dd73b82",
+    "AST-lineage.json": "44878913a51fbe4ed3f77513fc83935c73412088bc2f474699af3b2ef4e61f4b",
+    "implementation.patch": "44fdd6f33c5a8d9c5f3e0650d94a2ea210f0707c2265a38e363d42256bd6af37",
+    "native-selection-proposed.json": "befea3a13baa6527839c1f98df328938bf4888781a7a9359a8719200de46e625",
+    "static-final.json": "3a705256d92dbb90b5e53187e0bc04650c2eaea8bf6dc5c63203327e1f317c14",
+    "static-history.json": "bf737eba5ed67c11ffe996fc567cdf06e089885557dce435252ef919c0d86982"
+  },
+  "source_release_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l6-recovery-gaps-claim\\release.json",
+  "static_expected_new_cases": 43,
+  "status": "FROZEN_SOURCE_ONLY_REVIEW_PENDING_NO_NATIVE_ACCEPTANCE"
+}

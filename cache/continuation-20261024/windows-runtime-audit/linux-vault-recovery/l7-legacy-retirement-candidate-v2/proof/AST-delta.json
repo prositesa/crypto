@@ -1,0 +1,169 @@
+{
+  "added_definitions": [
+    "_has_windows_literal",
+    "test_development_mode_keeps_credential_bans_despite_win32_tooling_permission",
+    "test_linux_ctypes_near_prefixes_and_nonexecuted_ban_fixtures_remain_permitted",
+    "test_product_win32_family_is_banned_but_noncredential_development_use_is_not",
+    "test_product_windll_construction_direct_and_alias_forms_are_rejected",
+    "test_product_windows_literal_membership_branch_is_not_a_platform_escape"
+  ],
+  "all_other_prior_definition_AST_exact": 14,
+  "all_prior_test_definitions_AST_exact": true,
+  "changed_constant_only": "WINDOWS_APIS adds ctypes.WinDLL",
+  "changed_definitions": [
+    "_module_is_banned",
+    "_windows_comparison",
+    "_product_uses"
+  ],
+  "new_control_case_counts": {
+    "test_development_mode_keeps_credential_bans_despite_win32_tooling_permission": 2,
+    "test_linux_ctypes_near_prefixes_and_nonexecuted_ban_fixtures_remain_permitted": 7,
+    "test_product_win32_family_is_banned_but_noncredential_development_use_is_not": 7,
+    "test_product_windll_construction_direct_and_alias_forms_are_rejected": 5,
+    "test_product_windows_literal_membership_branch_is_not_a_platform_escape": 3
+  },
+  "new_literal_fixtures_AST_valid": 24,
+  "other20_ownership_unchanged": true,
+  "policy_unchanged": "No source filename grant; retired marker/backend ban and Linux positive checks intact. No blanket ctypes import ban, computed Python equivalence claim, Windows dev removal, or extra scope/grants.",
+  "runtime": {
+    "imports": 0,
+    "mypy": 0,
+    "native": 0,
+    "pytest": 0
+  },
+  "status": "STATIC_EXACT_DELTA_CLOSED_RUNTIME_UNEXECUTED",
+  "three_findings": {
+    "L7-GUARD-01": "Product module roots beginning win32 are a denied family, including direct/from/alias/literal dynamic imports. Noncredential development win32api/process/job/com remain allowed; win32cred/win32crypt/pywintypes restrictions unchanged. Near-prefix custom_win32api/mywin32api and unrelated ctypes members allowed.",
+    "L7-GUARD-02": "Tuple/list/set literal operands are inspected recursively at platform comparisons. Standalone ban/fixture containers are never scanned as executable platform decisions. No arbitrary computed-container proof claimed.",
+    "L7-GUARD-03": "Exact ctypes.WinDLL origin and from-import join existing windll/wintypes deny set. CDLL(None)/prctl/shared Linux ctypes remain permitted."
+  },
+  "v1_all21_pins_and_deletions_preserved": [
+    {
+      "action": "DELETE",
+      "path": "src/trader/admin/vault/windows.py",
+      "unchanged": true,
+      "v1_sha256": null
+    },
+    {
+      "action": "DELETE",
+      "path": "tests/unit/vault/test_windows_vault.py",
+      "unchanged": true,
+      "v1_sha256": null
+    },
+    {
+      "action": "DELETE",
+      "path": "tests/unit/vault/test_windows_real.py",
+      "unchanged": true,
+      "v1_sha256": null
+    },
+    {
+      "action": "DELETE",
+      "path": "tests/unit/vault/test_credman_requirement.py",
+      "unchanged": true,
+      "v1_sha256": null
+    },
+    {
+      "action": "DELETE",
+      "path": "tests/unit/vault/recording_backend.py",
+      "unchanged": true,
+      "v1_sha256": null
+    },
+    {
+      "action": "MODIFY",
+      "path": "tests/unit/vault/conftest.py",
+      "unchanged": true,
+      "v1_sha256": "0f75b2d3614258bedb6dba67647c21e953b53c92f9c4fca12d4cb2bc1004ab1b"
+    },
+    {
+      "action": "MODIFY",
+      "path": "tests/unit/vault/support.py",
+      "unchanged": true,
+      "v1_sha256": "58915f61dfdebe277c9538fb49fbc084b8d37f1b44c3424f17e9b6225fcd6d64"
+    },
+    {
+      "action": "MODIFY",
+      "path": "tests/unit/vault/test_vault_contract.py",
+      "unchanged": true,
+      "v1_sha256": "71b75f2b8e15d52bcca943b6f0c863a74fd5aabe3a277b07a67119eada7e39a6"
+    },
+    {
+      "action": "MODIFY",
+      "path": "tests/unit/vault/test_private_half.py",
+      "unchanged": true,
+      "v1_sha256": "533d9228b7487acff204afa2fb5db86ced5c77aebe878c4564cb7f8f75ba2906"
+    },
+    {
+      "action": "MODIFY",
+      "path": "tests/unit/vault/test_keypairs_rsa.py",
+      "unchanged": true,
+      "v1_sha256": "5b67180fadf07eb679db100f1c560f4f4a4c2972299ea59bd41c85df4c8a9d74"
+    },
+    {
+      "action": "MODIFY",
+      "path": "tests/unit/vault/test_no_secret_leak.py",
+      "unchanged": true,
+      "v1_sha256": "fd822e3042b14ba092e1c44cafec7e655d0f3942c4127241e26fa8b6d85d11eb"
+    },
+    {
+      "action": "MODIFY",
+      "path": "tests/unit/ctl/test_real_wiring.py",
+      "unchanged": true,
+      "v1_sha256": "dd35c9f60d196ae6d3b588f018f9e362e55bc4cc73adcf775422ea7a72dd342c"
+    },
+    {
+      "action": "MODIFY",
+      "path": "tests/unit/vault/test_static_rules.py",
+      "unchanged": true,
+      "v1_sha256": "9123fc1c2f67e9a7aff2016f3f1177e90d2d85dc38e4bc130c4fac37428d51d9"
+    },
+    {
+      "action": "MODIFY",
+      "path": "tests/architecture/rules/scope.py",
+      "unchanged": true,
+      "v1_sha256": "174d19e0c1319e53d2c90a92e8b98189dea26a6a9da64cf27d00a80e56cff1ad"
+    },
+    {
+      "action": "MODIFY",
+      "path": "tests/unit/boundary/test_scope_rule.py",
+      "unchanged": true,
+      "v1_sha256": "d0fdf5c6487eca7d91af1d0c39fbdf339061cf1213cbe5fbcf88b594542b3a3b"
+    },
+    {
+      "action": "MODIFY",
+      "path": "pyproject.toml",
+      "unchanged": true,
+      "v1_sha256": "fa33cc700aa6d5953d147bcc87224eaf0b93b873fbafddb6c49b9961ad7f18ac"
+    },
+    {
+      "action": "MODIFY",
+      "path": "src/trader/admin/vault/__init__.py",
+      "unchanged": true,
+      "v1_sha256": "ecb368dd86d080368900614795be01f0af65599dd4e3e184e28ce5bbda6e5ea9"
+    },
+    {
+      "action": "MODIFY",
+      "path": "src/trader/admin/vault/vault.py",
+      "unchanged": true,
+      "v1_sha256": "04fd47406983ad57d35058dc75bfa6a8c6a837ebe393edbbf2e5cc7eb23be39d"
+    },
+    {
+      "action": "MODIFY",
+      "path": "src/trader/admin/vault/memory.py",
+      "unchanged": true,
+      "v1_sha256": "71a41ee40a66a1cd2e7c28929386e535e180005e2fa71370cece502a3ffc5c5a"
+    },
+    {
+      "action": "ADD",
+      "path": "tests/unit/scaffold/test_no_windows.py",
+      "unchanged": true,
+      "v1_sha256": "c4f424c411dd4d906ce6fbdea109e5f8a260968c0ad26e52bc9b0ff6639e7f67"
+    },
+    {
+      "action": "MODIFY",
+      "path": "tests/architecture/test_process_boundaries.py",
+      "unchanged": true,
+      "v1_sha256": "73414146f2bae6a0c0955c1527e79f8547304345e612560426bb95e0d34e2fb5"
+    }
+  ],
+  "whole_module_AST_reversal_exact": true
+}

@@ -1,0 +1,71 @@
+{
+  "scope": "new explicit reinitialize owner path and direct default-create preservation only; no old1429/1190 replay",
+  "static_expected_cases": 43,
+  "status": "SOURCE_ONLY_NOT_COLLECTED_NOT_EXECUTED",
+  "tests": [
+    {
+      "node": "tests/unit/vault/test_file_vault_io.py::test_normal_create_still_refuses_existing_state_without_creating_lost",
+      "static_expected_cases": 1
+    },
+    {
+      "node": "tests/unit/vault/test_file_vault_io.py::test_reinitialize_archives_all_ten_generations_and_prev_without_old_key_reads",
+      "static_expected_cases": 1
+    },
+    {
+      "node": "tests/unit/vault/test_file_vault_io.py::test_reinitialize_preserves_the_allowed_eleventh_interrupted_prune_member",
+      "static_expected_cases": 1
+    },
+    {
+      "node": "tests/unit/vault/test_file_vault_io.py::test_reinitialize_preserves_safe_unopenable_ciphertext",
+      "static_expected_cases": 3
+    },
+    {
+      "node": "tests/unit/vault/test_file_vault_io.py::test_reinitialize_requires_a_delivered_current_key_before_mutation",
+      "static_expected_cases": 3
+    },
+    {
+      "node": "tests/unit/vault/test_file_vault_io.py::test_reinitialize_refuses_unsafe_ciphertext_without_replacing_primary",
+      "static_expected_cases": 12
+    },
+    {
+      "node": "tests/unit/vault/test_file_vault_io.py::test_reinitialize_refuses_unknown_or_unsafe_archive_namespace",
+      "static_expected_cases": 5
+    },
+    {
+      "node": "tests/unit/vault/test_file_vault_io.py::test_archive_link_failure_cannot_reinitialize_or_delete_old_ciphertext",
+      "static_expected_cases": 2
+    },
+    {
+      "node": "tests/unit/vault/test_file_vault_io.py::test_archive_barrier_failure_refuses_before_primary_publication",
+      "static_expected_cases": 1
+    },
+    {
+      "node": "tests/unit/vault/test_file_vault_io.py::test_reinitialize_preserves_uncertain_primary_publication_truth_and_durable_archive",
+      "static_expected_cases": 2
+    },
+    {
+      "node": "tests/unit/vault/test_file_vault_io.py::test_reinitialize_reports_committed_cleanup_failure_without_removing_the_archive",
+      "static_expected_cases": 1
+    },
+    {
+      "node": "tests/unit/vault/test_file_vault_io.py::test_reinitializing_again_never_prunes_or_modifies_an_earlier_archive",
+      "static_expected_cases": 1
+    },
+    {
+      "node": "tests/unit/vault/test_file_vault_io.py::test_sigkill_reinitialization_never_loses_old_ciphertext",
+      "static_expected_cases": 6
+    },
+    {
+      "node": "tests/unit/vault/test_file_vault_io.py::test_reinitialize_authenticates_new_candidate_before_archiving_or_publication",
+      "static_expected_cases": 2
+    },
+    {
+      "node": "tests/unit/vault/test_file_vault_io.py::test_reinitialize_can_archive_retained_generations_when_the_primary_is_absent",
+      "static_expected_cases": 1
+    },
+    {
+      "node": "tests/unit/vault/test_file_vault_io.py::test_reinitialize_of_no_retained_state_refuses_and_keeps_normal_init_explicit",
+      "static_expected_cases": 1
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "Docker_by_author": 0,
+  "ROOT_reported_baseline": {
+    "accepted_controls": 0,
+    "assertion": "mixed 11th frame escaped combined ten-per-runner cap",
+    "extra_runner_bytes_after_cap": 210,
+    "fixture_line": 349,
+    "private_files": 1419,
+    "raw_sha256": "08901a545118f0a661b9b06c3f1be1264107ca2a2f8d7b3ec2bf165ee2af5f79",
+    "session": 55645,
+    "source": "a33aea5ed914d4421c7cea3184fecf6541fdbe05",
+    "source_private_authority_raw_complete": true,
+    "status": "CONSUMED_actual_CALL_AssertionError"
+  },
+  "_FrameRate_take_body_unchanged": true,
+  "all_auth_peer_codec_clock_close_methods_unchanged": true,
+  "exact_replacements": [
+    {
+      "kind": "docstring",
+      "new": "\"\"\"Shared runner rolling10frames/second; no wait/retry/provider budget.\"\"\"",
+      "old": "\"\"\"One direction's rolling10frames/second; no wait/retry/provider budget.\"\"\""
+    },
+    {
+      "kind": "single_shared_instance_alias",
+      "new": "        self._outgoing = self._incoming",
+      "old": "        self._outgoing = _FrameRate(clock)"
+    }
+  ],
+  "native_by_author": 0,
+  "no_extra_unit_test": "Existing genuine public UID mixed_direction_rate is the independent regression; ordinary tests have no authenticated core positive and original _FrameRate.take tests remain exact. Do not replay ordinary36.",
+  "old_v1_source_ready_immutable": true,
+  "producer_after": "1f9d89c4e4887eef06389583bebfaade58d7d275cb92393f257302a61b0e12e8",
+  "producer_before": "690bbe70464b3d66a10d11903a1bfff6dc92c8690ee59d7d82ed6f1da8c35405",
+  "pytest_by_author": 0,
+  "root_metadata_receipt_sha256": "404be4bc834c8be64735c2ec799048de9d657cd4aa7bedc337035b49cd918057",
+  "schema": "p6-b6-rate-fix-delta-v2",
+  "tracked_changed_paths": [
+    "src/trader_harness/supervisor/link.py"
+  ],
+  "tracked_test_unchanged": {
+    "old30oracles_prefix_exact": true,
+    "path": "tests/unit/brain/test_link_client.py",
+    "sha256": "17c30a858e8c2461d2bd589e81cb9f0770164b3661733c358514308d71fa17df",
+    "whole_bytes_exact": true
+  },
+  "whole_module_AST_inverse_exact": true
+}

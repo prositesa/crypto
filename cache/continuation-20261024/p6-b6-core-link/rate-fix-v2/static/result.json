@@ -1,0 +1,59 @@
+{
+  "Docker": 0,
+  "actual_context": true,
+  "checks": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader_harness/supervisor/link.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-b6-link",
+      "exit": 0,
+      "name": "ruff",
+      "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-b6-core-link\\rate-fix-v2\\static\\ruff.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--no-cache",
+        "--check",
+        "src/trader_harness/supervisor/link.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-b6-link",
+      "exit": 0,
+      "name": "format-check",
+      "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-b6-core-link\\rate-fix-v2\\static\\format-check.log",
+      "sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-X",
+        "utf8",
+        "-m",
+        "mypy",
+        "--config-file",
+        "pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-b6-core-link\\rate-fix-v2\\static\\mypy-cache",
+        "src/trader_harness/supervisor/link.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-b6-link",
+      "exit": 0,
+      "name": "mypy",
+      "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-b6-core-link\\rate-fix-v2\\static\\mypy.log",
+      "sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff"
+    }
+  ],
+  "mirror": false,
+  "native": 0,
+  "only_changed_source": "src/trader_harness/supervisor/link.py",
+  "product_runtime_imports": 0,
+  "pytest": 0,
+  "syntax1": true
+}

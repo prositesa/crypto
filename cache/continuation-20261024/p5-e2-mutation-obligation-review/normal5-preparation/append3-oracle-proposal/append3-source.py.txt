@@ -1,0 +1,88 @@
+# Exact native counterexamples for the adopted E2 source-fault requirements.
+# These remain independent literal oracles; no product predicate supplies expected values.
+@pytest.mark.parametrize(
+    ("status", "expected_terminal"),
+    [(OrderStatus.CANCELED, "CANCELED"), (OrderStatus.EXPIRED, "EXPIRED")],
+)
+def test_native_zero_fill_terminal_is_not_reopened_by_new_zero_fill(
+    status: OrderStatus, expected_terminal: str
+) -> None:
+    own = order()
+    terminal, _ = machine.apply_evidence(
+        own,
+        native(own, status, D(0), source=R.QUERY, observed=NOW, exchange_ms=EXCHANGE_MS),
+    )
+    assert terminal.state is not None
+    assert terminal.state.value == expected_terminal
+    assert terminal.cumulative_quantity == D(0)
+    changed, effects = machine.apply_evidence(
+        terminal,
+        native(
+            terminal,
+            OrderStatus.NEW,
+            D(0),
+            source=R.QUERY,
+            observed=NOW + 1,
+            exchange_ms=EXCHANGE_MS + 1,
+        ),
+    )
+    assert changed.state is not None
+    assert changed.state.value == expected_terminal
+    assert changed.cumulative_quantity == D(0)
+    assert E.INCIDENT in kinds(effects)
+    assert E.PROTECT_FILL not in kinds(effects)
+
+
+def test_fresh_native_partial_query_cannot_lower_cumulative_two_to_one() -> None:
+    own = order()
+    confirmed, first_effects = machine.apply_evidence(
+        own,
+        native(
+            own,
+            OrderStatus.PARTIALLY_FILLED,
+            D(2),
+            source=R.QUERY,
+            observed=NOW,
+            exchange_ms=EXCHANGE_MS,
+        ),
+    )
+    assert confirmed.state is S.PARTIALLY_FILLED
+    assert confirmed.cumulative_quantity == D(2)
+    assert machine.OrderEffect(E.PROTECT_FILL, D(2)) in first_effects
+    changed, effects = machine.apply_evidence(
+        confirmed,
+        native(
+            confirmed,
+            OrderStatus.PARTIALLY_FILLED,
+            D(1),
+            source=R.QUERY,
+            observed=NOW + 1,
+            exchange_ms=EXCHANGE_MS + 1,
+        ),
+    )
+    assert changed.state is S.PARTIALLY_FILLED
+    assert changed.cumulative_quantity == D(2)
+    assert E.PROTECT_FILL not in kinds(effects)
+    assert E.VERIFY_ORDER in kinds(effects)
+
+
+def test_matching_own_all_orders_row_refutes_an_otherwise_complete_absence() -> None:
+    own = order(S.UNKNOWN)
+    facts = absence(own)
+    absent, _ = machine.apply_evidence(own, facts)
+    assert absent.state is S.ABSENT
+    matched = VenueOrder.model_validate(snapshot(own), strict=True)
+    assert matched.client_id == own.client_id
+    assert matched.order_id == ORDER_ID
+    assert matched.ownership is Ownership.OWN
+    present = replace(
+        facts.all_orders,
+        result=VenueResult(classify_read_outcome(http_status=200), (matched,)),
+    )
+    with_order = replace(facts, all_orders=present)
+    # All other native read/context facts are byte-for-byte values from the same bundle.
+    assert replace(with_order, all_orders=facts.all_orders) == facts
+    changed, effects = machine.apply_evidence(own, with_order)
+    assert changed.state is S.UNKNOWN
+    assert changed.cumulative_quantity == D(0)
+    assert kinds(effects) == (E.VERIFY_ORDER,)

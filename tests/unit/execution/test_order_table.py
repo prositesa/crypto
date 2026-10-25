@@ -5,8 +5,10 @@ E1 fixtures and properties are not replayed by this file. Each O row has a named
 case; absence tests remove individual native facts rather than flip verified.
 """
 
+import ast
 from dataclasses import replace
 from decimal import Decimal, localcontext
+from pathlib import Path
 from typing import Final, cast
 
 import pytest
@@ -809,3 +811,165 @@ def test_local_state_cannot_claim_ack_partial_or_full_with_inconsistent_quantity
 ) -> None:
     with pytest.raises(ValueError, match="E2_INCONSISTENT_STATE"):
         order(state, cumulative_quantity=quantity)
+
+
+@pytest.mark.parametrize("source", [R.REST, R.STREAM, R.QUERY])
+@pytest.mark.parametrize(
+    ("initial", "before_quantity", "status", "after_quantity", "expected"),
+    [
+        (S.ACKED, D(0), OrderStatus.PARTIALLY_FILLED, D(3), S.PARTIALLY_FILLED),
+        (S.ACKED, D(0), OrderStatus.FILLED, D(10), S.FILLED),
+        (S.PARTIALLY_FILLED, D(3), OrderStatus.FILLED, D(10), S.FILLED),
+        (S.ACKED, D(0), OrderStatus.EXPIRED, D(3), S.EXPIRED),
+    ],
+)
+def test_fill_state_and_cumulative_are_committed_together_without_weakening_record_invariants(
+    source: machine.EvidenceSource,
+    initial: machine.OrderState,
+    before_quantity: Decimal,
+    status: OrderStatus,
+    after_quantity: Decimal,
+    expected: machine.OrderState,
+) -> None:
+    own = order(initial, cumulative_quantity=before_quantity)
+    changed, effects = machine.apply_evidence(
+        own, native(own, status, after_quantity, source=source)
+    )
+    assert changed.state is expected
+    assert changed.cumulative_quantity == after_quantity
+    assert machine.OrderEffect(E.PROTECT_FILL, after_quantity - before_quantity) in effects
+    if expected is S.EXPIRED:
+        assert kinds(effects).index(E.PROTECT_FILL) < kinds(effects).index(E.RELEASE_UNFILLED)
+    with pytest.raises(ValueError, match="E2_INCONSISTENT_STATE"):
+        replace(changed, state=S.ACKED)
+
+
+def test_delayed_absence_batch_cannot_erase_a_later_native_order_observation() -> None:
+    own = order()
+    observed = 90 * machine.NS_PER_SECOND
+    acked, _ = machine.apply_evidence(own, native(own, source=R.STREAM, observed=observed))
+    unknown, _ = machine.apply_evidence(acked, machine.TimerEvidence(observed + SETTLE))
+    assert unknown.state is S.UNKNOWN
+    assert unknown.last_observed_mono_ns == observed
+    changed, effects = machine.apply_evidence(unknown, absence(unknown))
+    assert changed.state is S.UNKNOWN
+    assert changed.last_observed_mono_ns == observed
+    assert kinds(effects) == (E.VERIFY_ORDER,)
+
+
+@pytest.mark.parametrize(
+    "field",
+    ["not_found_first", "not_found_second", "open_orders", "all_orders", "trades", "position"],
+)
+def test_current_absence_batch_cannot_hide_a_component_read_before_the_record_watermark(
+    field: str,
+) -> None:
+    own = order(S.UNKNOWN, last_observed_mono_ns=NOW)
+    facts = absence(own, observed_mono_ns=NOW + 2 * machine.NS_PER_SECOND)
+    replacements = {
+        name: replace(getattr(facts, name), observed_mono_ns=NOW + machine.NS_PER_SECOND)
+        for name in ("not_found_first", "open_orders", "all_orders", "trades", "position")
+    }
+    replacements["not_found_second"] = replace(
+        facts.not_found_second, observed_mono_ns=NOW + 2 * machine.NS_PER_SECOND
+    )
+    current = replace(facts, **replacements)
+    stale = replace(getattr(current, field), observed_mono_ns=NOW - 1)
+    with pytest.raises(ValueError, match="E2_STALE_ABSENCE_READ"):
+        machine.apply_evidence(own, replace(current, **{field: stale}))
+    changed, _ = machine.apply_evidence(own, current)
+    assert changed.state is S.ABSENT
+
+
+def test_compatible_native_evidence_never_lowers_the_receiver_watermark() -> None:
+    own = order()
+    first, _ = machine.apply_evidence(own, native(own, observed=NOW + 1, exchange_ms=EXCHANGE_MS))
+    changed, _ = machine.apply_evidence(
+        first, native(first, observed=NOW, exchange_ms=EXCHANGE_MS + 1)
+    )
+    assert changed.state is S.ACKED
+    assert changed.last_exchange_ms == EXCHANGE_MS + 1
+    assert changed.last_observed_mono_ns == NOW + 1
+
+
+@pytest.mark.parametrize("field", ["open_orders", "all_orders"])
+def test_an_unbound_native_order_with_missing_client_id_blocks_absence(field: str) -> None:
+    own = order(S.UNKNOWN)
+    facts = absence(own)
+    unknown_identity = snapshot(own, client_id=None)
+    observed = replace(
+        getattr(facts, field),
+        result=VenueResult(classify_read_outcome(http_status=200), (unknown_identity,)),
+    )
+    changed, effects = machine.apply_evidence(own, replace(facts, **{field: observed}))
+    assert changed.state is S.UNKNOWN
+    assert kinds(effects) == (E.VERIFY_ORDER,)
+
+
+@pytest.mark.parametrize("field", ["open_orders", "all_orders"])
+@pytest.mark.parametrize("known_order_id", [None, ORDER_ID])
+def test_identified_unrelated_order_rows_still_allow_absence(
+    field: str, known_order_id: str | None
+) -> None:
+    own = order(S.UNKNOWN, order_id=known_order_id)
+    facts = absence(own)
+    # A known distinct native id excludes our order even if that row's cid is absent.
+    # Without our native id, the other row must explicitly name a different cid.
+    unrelated = snapshot(
+        own,
+        order_id="other-native-order",
+        client_id=None if known_order_id is not None else OTHER_CID,
+    )
+    observed = replace(
+        getattr(facts, field),
+        result=VenueResult(classify_read_outcome(http_status=200), (unrelated,)),
+    )
+    changed, _ = machine.apply_evidence(own, replace(facts, **{field: observed}))
+    assert changed.state is S.ABSENT
+
+
+@pytest.mark.parametrize("bad", [True, 1, 1.5, "1", D("NaN"), D("sNaN"), D("Infinity"), D("-1")])
+@pytest.mark.parametrize("field", ["quantity", "cumulative_quantity"])
+def test_record_quantities_require_finite_native_nonnegative_decimal_without_coercion(
+    field: str, bad: object
+) -> None:
+    with pytest.raises(ValueError, match="E2_INVALID_ORDER"):
+        order(S.UNKNOWN, **{field: bad})
+
+
+def test_e2_module_imports_only_stdlib_and_domain_and_rechecks_malformed_domain_values() -> None:
+    module = ast.parse(Path(machine.__file__).read_text(encoding="utf-8"))
+    imports = {
+        alias.name.split(".")[0]
+        for node in ast.walk(module)
+        if isinstance(node, ast.Import)
+        for alias in node.names
+    } | {
+        node.module.split(".")[0]
+        for node in ast.walk(module)
+        if isinstance(node, ast.ImportFrom) and node.module is not None
+    }
+    assert imports <= {"dataclasses", "decimal", "enum", "typing", "trader_domain"}
+    own = order()
+    evidence = native(own, source=R.STREAM)
+    assert evidence.event is not None
+    object.__setattr__(evidence.event, "cumulative_quantity", D("NaN"))
+    with pytest.raises(ValueError, match="E2_INVALID_EVIDENCE"):
+        machine.apply_evidence(own, evidence)
+
+
+def test_late_absent_unknown_full_quantity_cannot_construct_a_partial_at_full_quantity() -> None:
+    own = order(S.ABSENT)
+    unresolved, effects = machine.apply_evidence(
+        own, native(own, OrderStatus.UNKNOWN, D(10), source=R.STREAM)
+    )
+    assert unresolved.state is S.ABSENT
+    assert unresolved.cumulative_quantity == D(10)
+    assert machine.OrderEffect(E.PROTECT_FILL, D(10)) in effects
+    changed, effects = machine.apply_evidence(
+        unresolved, native(unresolved, OrderStatus.NEW, D(0), source=R.QUERY)
+    )
+    assert changed.state is S.ABSENT
+    assert changed.cumulative_quantity == D(10)
+    assert E.INCIDENT in kinds(effects)
+    assert E.VERIFY_ORDER in kinds(effects)

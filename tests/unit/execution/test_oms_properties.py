@@ -236,6 +236,14 @@ def test_op1_normal_order_terminal_monotone_and_absence_rules(
         assert current.key == previous.key
         if previous.state is not None and previous.state.value in terminals - {"ABSENT"}:
             assert current.state is previous.state
+        if (
+            previous.state is not None
+            and previous.state.value not in terminals
+            and status == "UNKNOWN"
+        ):
+            # Literal OP-1 rule, independent of the machine's status-to-state table.
+            assert current.state is _op1_machine.OrderState.UNKNOWN
+            assert _op1_machine.EffectKind.FREEZE_ENTRY in {effect.kind for effect in effects}
         # No R/S/Q status fact can manufacture ABSENT; only structured O17 can.
         if current.state is _op1_machine.OrderState.ABSENT:
             assert previous.state is _op1_machine.OrderState.ABSENT
@@ -251,3 +259,71 @@ def test_op1_normal_order_terminal_monotone_and_absence_rules(
             _op1_cases.D(0),
         )
         assert protected == current.cumulative_quantity - previous.cumulative_quantity
+
+
+@given(
+    first_source=st.sampled_from(["S", "R", "Q"]),
+    incoming_source=st.sampled_from(["S", "R", "Q"]),
+    native_time=st.integers(min_value=0, max_value=2**63 - 1),
+)
+@example(first_source="Q", incoming_source="R", native_time=0)
+@example(first_source="Q", incoming_source="S", native_time=0)
+@example(first_source="R", incoming_source="S", native_time=0)
+@example(first_source="R", incoming_source="Q", native_time=0)
+@example(first_source="S", incoming_source="Q", native_time=0)
+@example(first_source="S", incoming_source="R", native_time=0)
+def test_op1_literal_q_over_r_over_s_and_unknown_status_laws(
+    first_source: str, incoming_source: str, native_time: int
+) -> None:
+    # These priorities are the PLAN 5.1 literals, never the product priority mapping.
+    rank = {"S": 0, "R": 1, "Q": 2}
+    own = _op1_cases.order()
+    first, _ = _op1_machine.apply_evidence(
+        own,
+        _op1_cases.native(
+            own,
+            _Op1Status.NEW,
+            _op1_cases.D(0),
+            source=_op1_machine.EvidenceSource(first_source),
+            observed=_op1_cases.NOW,
+            exchange_ms=native_time,
+        ),
+    )
+    changed, effects = _op1_machine.apply_evidence(
+        first,
+        _op1_cases.native(
+            first,
+            _Op1Status.CANCELED,
+            _op1_cases.D(0),
+            source=_op1_machine.EvidenceSource(incoming_source),
+            observed=_op1_cases.NOW + 1,
+            exchange_ms=native_time,
+        ),
+    )
+    if rank[incoming_source] < rank[first_source]:
+        assert changed.state is not None
+        assert changed.state.value == "ACKED"
+        assert changed.last_source is not None
+        assert changed.last_source.value == first_source
+        assert _op1_machine.EffectKind.RELEASE_UNFILLED not in {effect.kind for effect in effects}
+    else:
+        assert changed.state is not None
+        assert changed.state.value == "CANCELED"
+        assert changed.last_source is not None
+        assert changed.last_source.value == incoming_source
+    unknown, unknown_effects = _op1_machine.apply_evidence(
+        first,
+        _op1_cases.native(
+            first,
+            _Op1Status.UNKNOWN,
+            _op1_cases.D(0),
+            source=_op1_machine.EvidenceSource(incoming_source),
+            observed=_op1_cases.NOW + 1,
+            exchange_ms=native_time,
+        ),
+    )
+    assert unknown.state is not None
+    assert unknown.state.value == "UNKNOWN"
+    assert {"FREEZE_ENTRY", "KEEP_RESERVATION", "VERIFY_ORDER"} <= {
+        effect.kind.value for effect in unknown_effects
+    }

@@ -8,7 +8,7 @@ commit. History stays in git; this file says only what is true now.
 - كل تشغيل المنتج على Linux في حاويات CCR2116. اللابتوب للتطوير والفحوص والمزامنة والتصفح؛ اتصال الراوتر عاد، وملفات النشر الـ12 مطابقة فعليًا؛ لا حاجة لإعادة نسخها.
 - الرابعة مكتملة ومنشورة ومدموجة عبر PR9. إصلاح تشغيل Linux مكتمل ضمن نطاق PR18 ومدموج رسميًا؛ لا تعاد فحوصهما المنتهية.
 - الخامسة: E0 مكتملة ومدموجة. أدلة التحويرات الثمانية أُغلقت؛ أُصلح حقل عائلة العقد للأوامر العادية والشرطية والمراكز في E1 مع حفظ التحققات السابقة، وبقي فحص59 حالة متأثرة ومراجعة الإصلاح والبوابة النهائية؛ بقية الخامسة مفتوحة.
-- السادسة: مكوّن مراقبة الأدوات نجح88 اختبارًا ومراجعته مغلقة؛ الربط الموثوق والبورتال وباقي المرحلة مفتوحة. Claude وChatGPT وKimi وGemini وCopilot مؤكدة حاليًا على الراوتر؛ Grok لم يتأكد اليوم.
+- السادسة: مكوّن المراقبة نجح88 اختبارًا ومراجعته مغلقة؛ دفعة ربط الرفض وبيانات بريد الحساب مكتوبة ومراجعة مصدرها مغلقة وتنتظر الفحوص. دخول الحسابات الستة مؤكد على الراوتر؛ البورتال والربط التشغيلي وباقي المرحلة مفتوحة.
 - اكتملت بوابة PR10؛ بوابة E0 المصححة GREEN بعد حفظ الإخفاقين السابقين كتاريخ؛ بوابة أساسات السادسة انتهت بإخفاق واحد هو خانة GrokS09. PR10 دُمج رسميًا بعد نجاح البوابة الكاملة ومراجعة المصدر؛ PR14 دُمج رسميًا بعد اكتمال قبول E0، وPR13 أظهر الإخفاق نفسه في المسارين بسبب خانة GrokS09 غير المكتملة. لا يثبت القبول بفحص مركز أو CI فارغ.
 - متابعة العشر دقائق متوقفة؛ العمل المباشر والمتوازي ومزامنة GitHub والأدلة مستمرة.
 
@@ -144,14 +144,12 @@ commit. History stays in git; this file says only what is true now.
 - **Plan update applied narrowly:** exact19lineuserfile read, sourceplanbrain/p5/Linux hashes
   unchanged; observercontract unaffected. handoff_audit NEW2implementation resumed onexisting
   claim aftershortplan-check hold688b, no lostedits/no repeatedhistory oroldgates.
-- **AI account status current FIVECONFIRMED:** routertraderClaudeofficialstatusloggedIntrue/
-  claude.ai/max/emailpresent; CodexChatGPTloginstatus; KimiManagedlogin. AGYofficialUIemail+
-  GoogleAIPlus/session51547closedexit0; Copilot/user show activeGitHubprositesa/99196closed0,
-  session-onlyfoldertrustexplicituserapproved. No realemailsinrepo/evidence ormodelcalls.
-  GrokcurrentUNKNOWN/banneraloneinsufficient; own41634nowCLOSEDexit0 afterexplicituserapproval/CtrlQtwice, no prompt. Earlier
-  autoreviewrejections preserved; no bypass orpendingapproval. Auth/UIisnotfreshpaid
-  canary/entitlement orplannedproductionai-*contextacceptance. Evidencecurrent-five-provider-
-  auth-and-next-claims/. PriorClaudefalse/otherUNKNOWN receipts historicalsuperseded.
+- **AI account sign-in ALLSIXconfirmed, runtimeOPEN:** ClaudeMax/CodexChatGPT/KimiManaged/
+  AGYGoogleAIPlus/Copilotprositesa confirmedbyofficialCLI/UIinroutertrader. GrokNOWuserreports
+  officialdeviceauthSignedinsuccess; receiptall-six-router-auth-20261025/receipt.json stores
+  onlyresult/emailpresentboolean, NOactualemail/code/OAuthURL. Allourprobesclosed,0inference.
+  Accountsign-inisnotfullrole/runtimewiring/paidcanary/entitlement/productionai-*acceptance.
+  PortalEMAILmeansprovideraccountloginidentityDISPLAYONLY, SMTPsender/recipientseparate.
 - **E1 acceptedE0dependency SOURCE integrated:** ordinarymerge acceptedmain18179/E0actual32df6
   +PR10a63 intoSAMEPR15. Worker12b4 resolves2metadatafilesexactacceptedmain; ROOTonlydedup
   contract_types to2exactentries/28contracts. AlluniqueE1source/tests/Glossarybyteexact;
@@ -196,7 +194,7 @@ commit. History stays in git; this file says only what is true now.
 | P5 E1 required ContractFamily seam repair | win-naji; Codex01a16a93 kr4_review/ROOTcoord; SAMEPR15 | ALL3SOURCEFINAL696de8b1/producer97ba/testef6b;requirednativefamilyOrder+Algo+Position/nodefault. old39defs82asserts/inverseAST retained/static2GREEN. Firstactual59pending;67750preflight0becauseoneCRLFdocnowGitbyteexact; no45PASS/8replay. SAMEc418ALL3resolution/correctedwholegatepending. |
 | Phase6 bound negative CallFault transport | win-naji; Codex01a16a93 handoff_audit/ROOTcoord; SAMEPR13 | CLAIMED3SBproducerfiles+NEWtest only; realownedpipe-to-closedboundfault-beforeattestation, submit0/successAttestFrameunchanged. TrustedfactorymissingHELD; ROOTmanifest/grants/Git/native. No S09fixture/fullbridgeclaim. |
 | Portal linked-account email projection | win-naji; Codex01a16a93 provider_final_review/ROOTcoord; SAMEPR13 | CLAIMEDNEW2brain_identity/test_account_identity only, proposal4a20/B11useramendment. Pureofficialmetadata/emailtri-state/bindinggenerationprivacy; noI/O/accountbook/AuthStatus/wirev1changes. ActualB6/B7/B11consumerremainOPEN. |
-| AI account official status verification | win-naji; Codex01a16a93 ROOT/provider_final_review | FIVEconfirmedrouterClaudeMax/CodexChatGPT/KimiManaged/AGYGoogleAIPlus/Copilotprositesa; GrokcurrentUNKNOWN. Allownprobesclosed inclGrok41634exit0afteruserapproval;0inference/credentialfiles/realemailstorage. Bothpermissionrequestsresolved. |
+| AI account official status verification | win-naji; Codex01a16a93 ROOT/provider_final_review | ALLSIXsigninsconfirmedroutertrader:5officialprobes+Grokuserofficialdeviceauthsuccess. Sanitizedreceiptall-six-router-auth-20261025; noemail/code saved/inference. Allprobeprocessesclosed; runtimewiring/entitlement/canaryseparate. |
 | P5 E0 five formal mutation obligations source-qualification audit | win-naji; Codex01a16a93 kr4_review/ROOTcoord | CLOSED56f6bb2d/matrixcb298bee/qualification290c8c9a; all5savedcausaltrials qualifiedsamef1cc,135rawfiles exact,0missing/0newnative. ActualfullGREEN35397each/2755 completesE0obligations. |
 | Phase6 Grok tool observer and owned-pipe kernel | win-naji; Codex01a16a93 handoff_audit/ROOTcoord; SAMEPR13 | BOUNDEDCLOSED59638786/all1381/ZIP745e6bd1/actual88PASS0skipc3ce8333 +samePR13batchextension1153d4afCLOSED0. Actual68NEWkernel+14boundary+6scope; no S09fixture/111closure/productionauth. NextownedCallFaultprotocolbridge. |
 | P5 E0 Linux CORE A3 signer baseline reconciliation | win-naji; Codex01a16a93 kr4_review/ROOTcoord; PR14 | CLOSED E0formalacceptance14627ef1/f1cc1312ZIP420b/fullstrict35397eachGREEN2755/finald0d72c91/all5mutants56f6. ActualPR14head528abcec MERGED32df6e5ed/GitHubtrue/canonicalreceived; tasktreeFROZEN/no replay. |

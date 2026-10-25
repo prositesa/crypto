@@ -43,13 +43,19 @@ No routerwrite/accountactivation/paidcall/fakecapture/attest/LIVE.
   Actual guard60PASS0skip/raw02311c9c and other16selectors28PASS0skip/rawebb4fcc4 on e137/all1296
   pins unchanged; separate cohorts, no guard replay. Newguard shadowmypy1GREEN/347context pins
   qualifies the earlier17-target proof, rather than claiming a fresh17 run.
-- **PR18 acceptance: ONLY official strict gate still RUNNING:** sourcee137/SAME1296archive/
-  ZIPd732073e, L7-STRICT-ACCEPTANCE60586. No duplicates/restarts; alltypes959/23contracts/
-  Ruff/format/lock terminalGREEN. RequiredARM1321PASS0skip/e511513c and TWO actualL7mutations
-  ACCEPTEDa652178a/9aa6b13a/bundle87d26c3f. Finalindependent70file integratedsource review
-  nowCLOSED/noopenfindings0a4f6350 after actual10000nonce witness, resolutionbdb550bd;
-  originalreview8e6eff02 retained byteexact. Merge onlyif strictgate actualGREEN onprotected
-  runtime source, expectedPRhead+GitHubmerged verified/ordinarymerge. EmptyCI/mergeable notacceptance.
+- **PR18 full scoped acceptance GREEN; ready for verified merge (NOT MERGED YET):**
+  Strict60586 CONSUMED GREEN on e137/all1296 unchanged/raw5623a6d079e89538fb24f178ae653fe561e882a92ff39ac283d4aa89fa11614c.
+  A35082PASS/B35082PASS,0failed/0errors/0skips, emptyallowset/nolegderwaivers; tools959mypy/
+  23contracts/Ruff/format/locksGREEN. OfficialARM1321PASS0skip/e511513c; required2 actual
+  mutations ACCEPTEDa652178a/9aa6b13a; actual10000nonceproof234ae4a8/1159f621. ONE final
+  independentfull70file source review CLOSED0a4f6350/zeroopenfindings/resolutionbdb550bd.
+  Innerarchive head metadata unknown is bridged by external frozen e137+ZIPd732073e+
+  all1296beforeafter pins; not an invented innerGitHEAD. Finalbranch differs from e137
+  ONLY docs/HANDOFF.md + userworkflow docs/spec/readme-answers.md, runtime/test/gate EXACT.
+  Ordinarygitmerge-tree main1fec/currentPRpreview clean; no CI/mergeable inference.
+  ROOT will markdraftREADY, merge expectedfinalhead withordinarymerge, then verify actual
+  GitHubmerged=true andpropagateLinuxmain intoexistingoriginal+featurebranches/memory.
+  No newpermissionquestion or router/account/LIVE deployment.
 - **P5 / PR15:** models148 qualified143+5, IDs94, writes426 and oldOP4x2actual10k retained.
   UserEvent c46eb815/a574dfb6 committed971245a1; actual133PASS/rawb8bbad93. V3 scope56PASS/rawf0743da1
   plus whole scanner1PASS/raw86bb0ea1 on56a28555. VenueEvents dfa4bcae/d8ba78df appliedf99ec4b5:
@@ -91,24 +97,23 @@ No routerwrite/accountactivation/paidcall/fakecapture/attest/LIVE.
   helper corrupted the previous Arabic summary; source bytes/native proofs unaffected.
   Six current summaries repaired with independent readback798196f8/historysuffixf3892898.
   Historical checkpoints below are not unfinished tasks or a reason to repeat passed checks.
-- **Integrated PR18 review CLOSED:** currentreview0a4f63508b9ca4af170c7b7f9b42301a234c1a0d0793c05a25bdcc544941ac3d;
-  resolutionbdb550bd05817632915a3a8e4f675446fc9315274e1d99bd965b195dfa11a130 accepts actual
-  nonce10000 proof above. Whole70files/sourcee137 reviewed; zeroopenfindings, originalP2
-  and8e6eff02 reportbyteexact preserved. No additionalconfirmedproductdefect. ActualtwoL7
-  mutants/rootprimarya652178a verified bysameindependentreviewer, no micro-peer replay.
-  Strict60586 is the remainingPR18 acceptance condition; currentdocs-onlycommits do not
-  change runtime/test/gate pins. Gitmerge-tree main1fec/currentPRpreview clean/no conflicts;
-  preview is not GitHubMERGED or acceptance.
+- **Integrated PR18 review and gates CLOSED for its actual code scope:** independentreview
+ 0a4f6350/resolutionbdb550bd+actual10000nonce accepted; strict5623a6d0/35082eachlegGREEN,
+  ARM1321/required2/959mypy/23contractsGREEN. Originalreview8e6eff02 andall RED raw/evidence
+  preserved. PR18 notMERGED untilactualGitHubAPIreadback. Phase4alreadymerged/untouched,
+  phase5/6 continue separately; no fullproduct/routerdeployment orL8/SI9completion claim.
 - **E1 original-history recovery bounded/UNRESOLVED:** report75efd810ab423344aac0d619024a7a915df6e1b74d2678cf2e6935d3630b3fe9.
   SixP5pathcommits/threePLANblobs allname-only1077. EarliestretainedPLAN mentionsfive
   investigators butnooriginalteststrategy/reportpointer; authorizedwfmetadata37paths has
   no specificP5report/taskpointer. No broadercache/transcripts/credentials/history scan.
   M5-14/15/21/87 remainUNKNOWN/no inventeddefinitions orkillcredit. Currentlookupb3ba and
   historysources preserved; continue independentP5/P6 work, acceptance debt stays explicit.
-- **NEXT:** officialstrict60586 finishesnaturally; ifGREEN verifyexpectedPR18head andmerge/
-  propagateacceptedLinux prerequisite beforeE0/E1finalgates. RunonlyIMAGE LAST1 onV6 then
-  audit honestqualifiedcomponentunion, continueexistingP5/P6 remaining scope. No successful
-  nonce10000/ARM1321/required2/22/65/149replay, no router/account/LIVE action.
+- **NEXT:** mergePR18 at verifiedexpectedhead nowallacceptanceGREEN, confirmGitHubmergeSHA,
+  thenordinarypropagationtooriginal+existingfeatures preservingallwork. Recordmerge SAMEcommit.
+  IMAGE last-only native73514 CONSUMED PASS/d0651b61/e768e287/all1362+ZIP+payloadunchanged:
+  exactoneoriginalparentdeathrace, nativechildPID18/reapedstatus32512/exit127/no targetexec,
+  rootUID0/optimize0. OriginalV5INFRA stays; ROOTboundedqualifiedunionauditNEXT, nofake16IDs.
+  No nonce10000/ARM/required2/22/65/149/wholegate replay. Router/accounts/LIVE deferred.
 
 
 ---

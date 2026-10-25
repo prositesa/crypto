@@ -1,0 +1,42 @@
+{
+  "label": "pr18-strict-green-ready-merge",
+  "message": "docs: record final strict Linux acceptance and PR18 merge readiness",
+  "memory": true,
+  "replace": [
+    [
+      "والبوابة الصارمة جارية؛ PR18 لم يدمج بعد.",
+      "والبوابة الصارمة ناجحة: 35082 في كل مسار دون إخفاق أو تخطٍ؛ PR18 جاهز للدمج بعد التحقق من الرأس."
+    ]
+  ],
+  "sections": [
+    {
+      "start": "- **PR18 acceptance: ONLY official strict gate still RUNNING:**",
+      "end": "- **P5 / PR15:**",
+      "text": "- **PR18 full scoped acceptance GREEN; ready for verified merge (NOT MERGED YET):**\n  Strict60586 CONSUMED GREEN on e137/all1296 unchanged/raw5623a6d079e89538fb24f178ae653fe561e882a92ff39ac283d4aa89fa11614c.\n  A35082PASS/B35082PASS,0failed/0errors/0skips, emptyallowset/nolegderwaivers; tools959mypy/\n  23contracts/Ruff/format/locksGREEN. OfficialARM1321PASS0skip/e511513c; required2 actual\n  mutations ACCEPTEDa652178a/9aa6b13a; actual10000nonceproof234ae4a8/1159f621. ONE final\n  independentfull70file source review CLOSED0a4f6350/zeroopenfindings/resolutionbdb550bd.\n  Innerarchive head metadata unknown is bridged by external frozen e137+ZIPd732073e+\n  all1296beforeafter pins; not an invented innerGitHEAD. Finalbranch differs from e137\n  ONLY docs/HANDOFF.md + userworkflow docs/spec/readme-answers.md, runtime/test/gate EXACT.\n  Ordinarygitmerge-tree main1fec/currentPRpreview clean; no CI/mergeable inference.\n  ROOT will markdraftREADY, merge expectedfinalhead withordinarymerge, then verify actual\n  GitHubmerged=true andpropagateLinuxmain intoexistingoriginal+featurebranches/memory.\n  No newpermissionquestion or router/account/LIVE deployment.\n"
+    },
+    {
+      "start": "- **Integrated PR18 review CLOSED:**",
+      "end": "- **E1 original-history recovery bounded/UNRESOLVED:**",
+      "text": "- **Integrated PR18 review and gates CLOSED for its actual code scope:** independentreview\n 0a4f6350/resolutionbdb550bd+actual10000nonce accepted; strict5623a6d0/35082eachlegGREEN,\n  ARM1321/required2/959mypy/23contractsGREEN. Originalreview8e6eff02 andall RED raw/evidence\n  preserved. PR18 notMERGED untilactualGitHubAPIreadback. Phase4alreadymerged/untouched,\n  phase5/6 continue separately; no fullproduct/routerdeployment orL8/SI9completion claim.\n"
+    },
+    {
+      "start": "- **NEXT:**",
+      "end": "## Work board (",
+      "text": "- **NEXT:** mergePR18 at verifiedexpectedhead nowallacceptanceGREEN, confirmGitHubmergeSHA,\n  thenordinarypropagationtooriginal+existingfeatures preservingallwork. Recordmerge SAMEcommit.\n  IMAGE last-only native73514 CONSUMED PASS/d0651b61/e768e287/all1362+ZIP+payloadunchanged:\n  exactoneoriginalparentdeathrace, nativechildPID18/reapedstatus32512/exit127/no targetexec,\n  rootUID0/optimize0. OriginalV5INFRA stays; ROOTboundedqualifiedunionauditNEXT, nofake16IDs.\n  No nonce10000/ARM/required2/22/65/149/wholegate replay. Router/accounts/LIVE deferred.\n\n"
+    }
+  ],
+  "states": {
+    "Linux-only runtime reconciliation (Windows remnants)": "FULL PR18 scoped acceptance GREEN e137/all1296: strict35082eachleg/0errorsfailureskips/raw5623a6d0,959mypy/23contracts/ARM1321/required2/nonce10000+independentfinalreviewCLOSED0a4f6350. READY_TO_MERGE expectedHEAD; notMERGEDbeforeGitHubreadback. No router/fullproductdeploymentclaim.",
+    "Linux L7 strict gate retirement": "CLOSED actualstrictGREEN5623a6d0/e137/all1296/A35082+B35082/0failureerrorSkip/noledgerwaivers. 959mypy/23contracts/locks/Ruffformat/ARM1321/required2+finalreviewGREEN. Session60586consumed; no replay. PR18verifiedmergeNEXT.",
+    "Linux L7 legacy backend retirement": "CLOSED e137 legacyWindows+ledgerremoved, strictGREEN35082each/0skip/raw5623a6d0; guard60/ported28/strict92/ARM1321/959types/required2accepted. OriginalOOM/RED preserved; no tests/limitsrelaxation or oldPhase4 replay.",
+    "PR18 final integrated independent review": "CLOSED zeroopenfindings0a4f6350/resolutionbdb550bd andallrequiredgatesnowGREENstrict5623a6d0/ARM1321/required2/actualnonce10000. Runtimee137 exact; laterdocs-onlyqualification explicit. Verifiedexpected-head ordinarymergeNEXT, notyetMERGED.",
+    "Phase6 IMAGE privileged spawn helper": "LAST1 actualPASSd0651b61/e768e287/all1362+ZIP/payload65adunchanged, exactlyoneparentdeathrace/nativechildreaped32512exit127/rootUID0/optimize0/no targetexec. V5INFRA/0terminal16 stays; boundedqualifiedold15source-order+freshLAST1 auditNEXT, nofake16PASS. Ordinary22retained; fullIMAGE/SF1/P6 OPEN."
+  },
+  "evidence": {
+    "strict": "5623a6d0/GREEN35082each",
+    "headSource": "e137094339d4f6484b0c5abc1e84dca97831483a",
+    "codeDelta": "onlyHANDOFF/readmeanswersworkflowdocs",
+    "review": "0a4f6350/CLOSED",
+    "IMAGE_LAST1": "d0651b61/PASS1"
+  }
+}

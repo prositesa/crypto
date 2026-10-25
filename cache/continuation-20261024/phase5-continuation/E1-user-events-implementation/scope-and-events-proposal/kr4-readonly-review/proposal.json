@@ -1,0 +1,180 @@
+{
+  "actual_AST_roles": [
+    {
+      "kind": "literal",
+      "line": 53,
+      "text": "ListenKeyExpired"
+    },
+    {
+      "kind": "ClassDef.name",
+      "line": 257,
+      "text": "ListenKeyExpired"
+    },
+    {
+      "kind": "literal",
+      "line": 260,
+      "text": "listenKeyExpired"
+    },
+    {
+      "kind": "Name.Load",
+      "line": 307,
+      "text": "ListenKeyExpired"
+    }
+  ],
+  "authority": {
+    "AMEND4_5": "multi-venue types preserve existing VenueScope and safe-box-only signing/credential custody; no direct sbox call or plaintext credential verb",
+    "E1": {
+      "lines": "1041-1062",
+      "meaning": "pure L0 types and VenueEvents AsyncIterator[UserEvent] requirement; no IO/signing/adaptor implementation"
+    },
+    "E3": {
+      "lines": "1123-1131",
+      "meaning": "explicit eight variant UserEvent names include ListenKeyExpired"
+    },
+    "E9": {
+      "lines": "1351-1356",
+      "meaning": "real private-stream/listenKey paths and POST/PUT belong later E9 and must remain ungranted in this proposal"
+    },
+    "L_G": {
+      "line": 843,
+      "meaning": "expiry notification spelling derives from native event; its later recovery/listen-key HTTP lifecycle is E9 work, not granted here"
+    },
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md",
+    "sha256": "363d75676d8063403c7a04d1b8a5d174cdca220dcd62580bfb3b86946240cb12"
+  },
+  "do_not_repeat": [
+    "native UserEvent133 already GREEN on971245/all1294pins (ROOT recorded rawb8bbad93); source andtests unchanged",
+    "IDs94/models/old Phase4/KR6/wholegate campaigns"
+  ],
+  "excluded_unapplied_VenueEvents": {
+    "current_pins": {
+      "src/trader_domain/venue_ports.py": "7827b846ace4ea76a24eed94916495de7143af90ccddc28e9ee1819caa1e8e30",
+      "tests/unit/execution/test_venue_ports.py": "b2c5c985b450ae0ec167e4b32a2533c171798b74870dcbc0af002477daf20833"
+    },
+    "note": "port file/test implementation separate and not claimed/changed by this metadata proposal",
+    "proposal_sha256": "97534bb05bda5f552a863029abce21064a950d692895ca86ea4f9cde41060db1"
+  },
+  "expected_three_rows": [
+    {
+      "detail": "identifier ListenKeyExpired",
+      "document": "ARCHITECTURE AR-P-05; E1/E3 UserEvent vocabulary; PLAN 1061,1127-1131,L-G; AMEND4/5",
+      "path": "src/trader_domain/user_events.py",
+      "reason": "Pure expiry-notification discriminator/export/type-union context only; guarded exact AST, no credential/listen-key value, private IO or runtime write capability.",
+      "rule": "SCOPE-STREAM"
+    },
+    {
+      "detail": "literal 'ListenKeyExpired'",
+      "document": "ARCHITECTURE AR-P-05; E1/E3 UserEvent vocabulary; PLAN 1061,1127-1131,L-G; AMEND4/5",
+      "path": "src/trader_domain/user_events.py",
+      "reason": "Pure expiry-notification discriminator/export/type-union context only; guarded exact AST, no credential/listen-key value, private IO or runtime write capability.",
+      "rule": "SCOPE-STREAM"
+    },
+    {
+      "detail": "literal 'listenKeyExpired'",
+      "document": "ARCHITECTURE AR-P-05; E1/E3 UserEvent vocabulary; PLAN 1061,1127-1131,L-G; AMEND4/5",
+      "path": "src/trader_domain/user_events.py",
+      "reason": "Pure expiry-notification discriminator/export/type-union context only; guarded exact AST, no credential/listen-key value, private IO or runtime write capability.",
+      "rule": "SCOPE-STREAM"
+    }
+  ],
+  "full_P5_acceptance": false,
+  "implementation_acceptance": {
+    "base_stamp": "pin frozen strict extra-forbid revalidate-always _EventRecord and EventStamp required existing VenueScope/native receiver ns/nullable native E/T fields",
+    "binding_identity": "one canonical top-level nonrelative unaliased import each: typing.Literal/Annotated, pydantic.Field/BaseModel/ConfigDict, venue_models.VenueScope,exchange_models.NonNegativeInt/TimeMs; reject wildcard, protected import/rebinding/Store/Del, secondary declarations or contextual shadowing; known own _EventRecord/EventStamp/ListenKeyExpired/UserEvent bindings unique and structurally pinned",
+    "context_placement": "each of four exact AST occurrences must have designated actual AST identity/parent role; line-only or name-only exemptions insufficient",
+    "export_union": "one __all__ literal tuple member ListenKeyExpired and one Load inside exact Annotated union of the eight actual classes plus canonical Field(discriminator=kind); no call, Attribute, Any or placeholder",
+    "metadata": "append exactly3PHASE_5 rows at exact producer path/detail; independent literal sorted8 pins and exact count8/rules{TRADE,STREAM}; existing5Protocol rows and Phase2READ table exact",
+    "no_whole_runtime_grant": "no credential/listenKey value read/write, HTTP lifecycle, subscription, decoder, raw payload dictionary or transport capability",
+    "notification_class": "one top-level ListenKeyExpired(_EventRecord), optional docstring, exactly required kind:Literal[listenKeyExpired] and stamp:EventStamp; no defaults/decorator/metaclass/extra field/method/call",
+    "raw_rule": "scope scanner regex/identifiers/string/call detection, scan_scope_law,apply_grants,unused_grants and restricted grant identity logic unchanged; source remains fully scanned",
+    "raw_tripwire": "retain actual raw findings and actual==expected completeness; only actual owned3table objects eligible in addition to existing pinnedKraken rows; update truthful type-only doc wording"
+  },
+  "minimal_claim": {
+    "exact_paths": {
+      "tests/architecture/rules/scope.py": {
+        "bytes": 64813,
+        "sha256": "400c6d92c79e048ffeac975738bbaebc4a6f1d2c7c835522ecf1966d3d43242d"
+      },
+      "tests/architecture/test_tripwires.py": {
+        "bytes": 35247,
+        "sha256": "3a7b1c8f18838665b4ccd74869a584bc40fb33d44e1632a20bfeb77398e80647"
+      }
+    },
+    "reason": "current actual protocol context guard and seeded negatives already live in test_tripwires.py; add expiry guard there; generic scanner and boundary test implementation unchanged",
+    "third_source_or_test_path_needed": false,
+    "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary"
+  },
+  "next": "ROOT publish+sync exact two-path claim; author only declared table/pin/context guard and seeded tests; verify new affected metadata source on coherent PR15 checkpoint; VenueEvents follows separately",
+  "original_proposal": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-user-events-implementation\\scope-and-events-proposal\\stream-grants-proposal.json",
+    "sha256": "78c4b21f23dc7921999aa9394de4ea1150176114a1d40aaf998d363c30fdd427",
+    "unchanged": true
+  },
+  "proposed_actual_selection_after_root_claim": [
+    "existing whole-scope law/raw private-stream tripwire failures",
+    "Phase5count+identity-pin+existing abstract port guard controls",
+    "new expiry actual context + seeded type/binding/payload/different-file negatives"
+  ],
+  "raw_scan_reused_not_reexecuted": {
+    "checker_scope_current_pin_matches": true,
+    "occurrences": 4,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-user-events-implementation\\scope-and-events-proposal\\raw-scope-scan.json",
+    "sha256": "3a760cda524a9205e86119c382bce89e9fbce4ad1079f0846d0134ce6ea1e9de",
+    "unique_details": 3
+  },
+  "required_named_control_families": [
+    {
+      "expected": "existing frozen c46 module passes structural guard; its four raw occurrences are exactly the three proposed detail identities",
+      "name": "actual expiry declaration source"
+    },
+    {
+      "expected": "context guard rejects even if exact raw detail row would match",
+      "name": "same-path executable/payload reuse",
+      "negative_cases": [
+        "add or move listenKeyExpired literal to call argument",
+        "add same literal to credential/frame dictionary",
+        "call ListenKeyExpired constructor in executable statement",
+        "put same identifier in Attribute/Store/Del/import or duplicate class/function",
+        "add method/field/default/decorator to notification"
+      ]
+    },
+    {
+      "expected": "structural/binding guard rejects; retain current source not whole-hash brittle only",
+      "name": "protected binding and shape identity",
+      "negative_cases": [
+        "Literal/BaseModel/ConfigDict/Field/Annotated rebinding or alternate import",
+        "change _EventRecord strict/frozen/forbid/revalidate settings",
+        "change stamp type/requiredness/native time field type or add default",
+        "replace union member/Annotated discriminator with Any/call/forward placeholder"
+      ]
+    },
+    {
+      "expected": "ordinary raw SCOPE-STREAM and/or context guard remains RED; no path/rule wildcard",
+      "name": "ungranted native private operations",
+      "negative_cases": [
+        "raw listenKey retrieval/store",
+        "POST/PUT/DELETE user-data lifecycle path",
+        "raw event payload or frame dictionary",
+        "same names copied to different source path"
+      ]
+    },
+    {
+      "expected": "existing five token-first Protocol grants/negative guards, Phase2READ row/pin sets, identity-copy tests, restricted row owner metadata, actual/stale grant checks all retain their meaningful assertions",
+      "name": "existing protections preserved"
+    }
+  ],
+  "status": "READ_ONLY_SCOPE_PROPOSAL_COHERENT_WITH_EXPLICIT_CONTEXT_GUARD_ACCEPTANCE_ROOT_CLAIM_REQUIRED",
+  "terminology": "ListenKeyExpired is an existing frozen Pydantic notification class with kind Literal, not an enum; four occurrences only export/declaration/discriminator/union",
+  "this_review": {
+    "Git": 0,
+    "new_grants_applied": 0,
+    "production_imports": 0,
+    "pytest_native_static_rechecks": 0,
+    "scanner_calls": 0,
+    "source_edits": 0
+  },
+  "unchanged_source_pins": {
+    "src/trader_domain/user_events.py": "c46eb8157b2a8704a78098c7dca3af20e1d839ef38104fdd08e3d9c452ee53d3",
+    "tests/unit/execution/test_user_events.py": "a574dfb622efb1c80cb13c4bb8a85257a7606be5335ca74c180773107e88d6b8"
+  }
+}

@@ -89,13 +89,24 @@ def test_independent_fixed_offset_header_and_ciphertext_golden() -> None:
 
 
 @pytest.mark.parametrize("payload", [b"", PUBLIC_PAYLOAD, bytes(range(256)), b"\xff\x00not-json"])
-def test_opaque_payload_roundtrips_without_json_or_entry_claim(payload: bytes) -> None:
+def test_opaque_payload_roundtrips_without_json_or_entry_claim(
+    payload: bytes, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The consolidated module also owns the index layer. Opaque operations must
+    # still roundtrip arbitrary bytes without invoking any of those higher layers.
+    higher_layer_calls: list[str] = []
+
+    def forbidden(*_: object, **__: object) -> None:
+        higher_layer_calls.append("index-or-entry")
+        raise AssertionError("opaque operations must not enter the index/entry layer")
+
+    for name in ("make_index", "decode_index", "open_entry_record"):
+        monkeypatch.setattr(m, name, forbidden)
     key = bundle()
     data = seal(payload, key)
     assert m.open_payload(data, (key,))[1] == payload
     assert len(data) == 64 + len(payload) + 16
-    assert not hasattr(m, "VaultIndex")
-    assert not hasattr(m, "EntryRecord")
+    assert higher_layer_calls == []
     assert not hasattr(m, "seal_file")
     assert not hasattr(m, "open_file")
 

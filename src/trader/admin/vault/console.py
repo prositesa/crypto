@@ -1,44 +1,20 @@
-"""The console the key and secret commands read from: a hidden prompt and a visible prompt.
+"""Native Linux no-echo console for exchange keys and secrets.
 
-Owner document: SECURITY.md SC-D03 (3) ("the user enters exchange secrets only at the hidden prompt
-    of ``ctl secret set`` (DP-03, DP-W2): write-only, never echoed"), DEPLOYMENT_DESKTOP.md DP-03,
-    SC-T17 (no key request by message).
-Filled in: Phase 2 (AR-P-02, Vault).
-
-A secret is never read from a command-line argument, an environment variable, a file or a pipe:
-the hidden prompt requires an interactive console, and refuses to run when the console cannot hide
-the typing (``getpass`` would otherwise fall back to an echoing prompt with only a warning).
-
-The commands that cannot be undone or that use the user's key against the real exchange (typed
-confirmation of ``key delete`` and ``secret delete``, the signed reads of ``exchange status``) call
-``require_interactive`` first. It refuses unless standard input AND standard output are terminals,
-so a piped answer (``echo binance_read | ... key delete binance_read``), a script, a redirected
-output or a shell without a console cannot run them (SAFE-01). On Windows ``isatty`` is also True
-for the NUL device (``< NUL``, ``stdin=DEVNULL``), so a stream counts as a terminal only if the
-operating system says its handle is a console (``GetConsoleMode``).
-
-What that is and is not. It is a guard against an accidental run: by an agent's shell, a script, a
-scheduled job, a pasted pipeline. It is NOT a security boundary. Any code that runs as the same
-Windows user can read the Credential Manager directly, and anything with a pseudo-terminal can pass
-``isatty``. SECURITY.md already counts same-user code as the residual of the Vault (SC-T01).
-
-Plain limit: ``getpass`` returns a ``str``; Python cannot overwrite it. The command converts it to
-a ``Secret`` at once and drops the reference, which shortens the time the text exists but does not
-zeroise it (see ``trader.admin.vault.secret``).
+Owner: SECURITY SC-D03/SC-T17, Linux plan L6, Q-SI3-1/A3. Exchange
+secret values still come only from the hidden interactive terminal prompt.
+The separately typed master-key FIFO intake belongs to vaultkey, not Console.
+stdin+stdout must be actual terminals for destructive/signed operations;
+this prevents accidental pipes and is not an isolation/security boundary.
+getpass's echoing fallback remains an error. Python cannot wipe its returned str.
 """
 
-import ctypes
 import getpass
 import os
 import sys
 import warnings
-from ctypes import wintypes
 from typing import IO, Protocol
 
 from trader.admin.vault.errors import ConsoleUnavailableError
-
-if sys.platform == "win32":
-    import msvcrt
 
 
 class Console(Protocol):
@@ -66,18 +42,8 @@ class Console(Protocol):
 
 
 def _fd_is_console(fd: int) -> bool:
-    """True when the operating system says that ``fd`` is a console (a terminal window).
-
-    ``isatty`` alone is not enough on Windows: it is True for the NUL device as well, so a command
-    started with ``< NUL`` (``stdin=DEVNULL`` in a script) would pass. Only a console handle
-    answers ``GetConsoleMode``; NUL, a pipe and a file do not. Replaced by the tests that need a
-    stream to be a console.
-    """
-    if sys.platform != "win32":
-        return os.isatty(fd)
-    mode = wintypes.DWORD()
-    handle = wintypes.HANDLE(msvcrt.get_osfhandle(fd))
-    return bool(ctypes.windll.kernel32.GetConsoleMode(handle, ctypes.byref(mode)))
+    """Ask the native OS, not only a stream wrapper, whether fd is a terminal."""
+    return os.isatty(fd)
 
 
 def _is_terminal(stream: IO[str] | None) -> bool:
@@ -103,7 +69,7 @@ class StdConsole:
             raise ConsoleUnavailableError(
                 f"{action}, so it runs only at an interactive console with a person typing "
                 "(standard input and output both a terminal): not from a pipe, a script or a "
-                "redirected output. Open a PowerShell window and run it yourself"
+                "redirected output. run it in a terminal: RouterOS /container/shell or ssh -t"
             )
 
     def read_hidden(self, prompt: str) -> str:

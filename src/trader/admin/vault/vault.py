@@ -32,7 +32,7 @@ PREFIX_PATTERN: Final = r"^[a-z0-9_]{0,41}$"
 NAMESPACE_PATTERN: Final = r"^[a-z][a-z0-9_.-]{2,63}$"
 
 # The namespace of the real installation. Tests never use it (they use ``trader-test-<random>``).
-DEFAULT_NAMESPACE: Final = "trader-desktop"
+DEFAULT_NAMESPACE: Final = "trader"
 TARGET_SEPARATOR: Final = "/"
 
 

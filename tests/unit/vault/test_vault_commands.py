@@ -1,0 +1,342 @@
+"""Independent CLI oracles over actual synthetic native Linux vault operations.
+
+No filesystem/crypto owner algorithm is copied into this suite. Only the
+documented seven verbs are tested; partial unsupported recovery is explicit.
+"""
+
+import base64
+import errno
+import hashlib
+import io
+import os
+import stat
+from dataclasses import dataclass, replace
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from tests.unit.vault.support import FakeConsole
+from trader.admin.vault import filevault as owner
+from trader.admin.vault import production
+from trader.admin.vault.commands import command_registry, run_command
+from trader.admin.vault.errors import (
+    VaultCommittedCleanupError,
+    VaultCommitUncertainError,
+    VaultUnavailableError,
+)
+from trader.admin.vault.fileformat import FileKeys, derive
+from trader.admin.vault.filevault import FileVault, VaultState
+from trader.admin.vault.scrub import Masker
+from trader.admin.vault.secret import Secret
+from trader.admin.vault.vaultkey import IntakeProblem, VaultKey
+from trader_domain.clock import ManualClock
+
+NAMESPACE = "trader-test-cli"
+VAULT_VERBS = {"new-key", "init", "status", "check", "rotate", "backup", "restore"}
+
+
+def _keys(value: int, next_value: int | None = None) -> FileKeys:
+    current = VaultKey(bytes([value]) * 32)
+    next_key = None if next_value is None else VaultKey(bytes([next_value]) * 32)
+    try:
+        return FileKeys(derive(current), None if next_key is None else derive(next_key), ())
+    finally:
+        current.wipe()
+        if next_key is not None:
+            next_key.wipe()
+
+
+@dataclass
+class World:
+    directory: Path
+    bundle: production.ProductionVault
+    context: production.VaultCommandContext
+    out: io.StringIO
+    err: io.StringIO
+
+    @property
+    def vault(self) -> FileVault:
+        assert isinstance(self.context.vault, FileVault)
+        return self.context.vault
+
+    def run(self, *words: str) -> int:
+        self.out.seek(0)
+        self.out.truncate()
+        self.err.seek(0)
+        self.err.truncate()
+        return run_command(self.context, ["vault", *words])
+
+    def initialize(self) -> None:
+        assert self.run("init") == 0
+
+    def store(self, value: bytes) -> None:
+        with Secret(value) as secret:
+            self.context.vault.store("alpha", secret)
+
+    def fetch(self) -> bytes:
+        with self.context.vault.fetch("alpha") as secret:
+            return secret.reveal()
+
+
+@pytest.fixture
+def world(tmp_path: Path) -> World:
+    assert os.getuid() == tmp_path.stat().st_uid == 1000
+    assert stat.S_IMODE(tmp_path.stat().st_mode) == 0o700
+    directory = tmp_path / "vault"
+    directory.mkdir(mode=0o700)
+    directory.chmod(0o700)
+    clock, keys, mask = ManualClock(100), _keys(17, 18), Masker()
+    vault = FileVault(
+        str(directory), keys, expected_uid=os.getuid(), namespace=NAMESPACE, clock=clock
+    )
+    bundle = production.ProductionVault(
+        vault, mask, keys, str(directory), os.getuid(), NAMESPACE, clock
+    )
+    out, err = io.StringIO(), io.StringIO()
+    context = production.create_context(bundle, FakeConsole(), out, err)
+    return World(directory, bundle, context, out, err)
+
+
+def test_exact_seven_vault_verbs_do_not_add_a_plaintext_private_export() -> None:
+    assert {name for group, name in command_registry() if group == "vault"} == VAULT_VERBS
+    original = {name for group, name in command_registry() if group in {"key", "secret"}}
+    assert not {"export", "private", "show-private", "backup", "dump", "reveal", "get"} & original
+    assert not {"export-key", "private", "dump", "get", "reveal"} & VAULT_VERBS
+
+
+def test_new_key_prints_exactly_one_independently_checked_envelope_and_writes_nothing(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def forbidden(*_: object, **__: object) -> Any:
+        raise AssertionError("new-key accessed the storage owner")
+
+    for method in ("create", "open", "status", "store", "fetch", "backup", "rotate", "restore"):
+        monkeypatch.setattr(FileVault, method, forbidden)
+    assert world.run("new-key") == 0
+    assert world.err.getvalue() == ""
+    lines = world.out.getvalue().splitlines()
+    assert len(lines) == 1
+    prefix, encoded, check = lines[0].split(".")
+    assert prefix == "tvk1"
+    assert len(encoded) == 43
+    assert len(check) == 6
+    raw = base64.urlsafe_b64decode(encoded + "=")
+    expected = (
+        base64.urlsafe_b64encode(hashlib.sha256(b"trader-vault/1/check" + raw).digest()[:4])
+        .rstrip(b"=")
+        .decode("ascii")
+    )
+    assert len(raw) == 32
+    assert check == expected
+    assert list(world.directory.iterdir()) == []
+
+
+def test_new_key_without_a_person_neither_generates_nor_prints(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def forbidden() -> Any:
+        raise AssertionError("a key was generated without the console gate")
+
+    monkeypatch.setattr(VaultKey, "generate", forbidden)
+    context = production.create_context(
+        world.bundle, FakeConsole(interactive=False), world.out, world.err
+    )
+    assert run_command(context, ["vault", "new-key"]) == 1
+    assert world.out.getvalue() == ""
+    assert "interactive console" in world.err.getvalue()
+    assert list(world.directory.iterdir()) == []
+
+
+def test_init_uses_delivered_key_and_never_replaces_existing_data(world: World) -> None:
+    world.initialize()
+    assert world.out.getvalue() == "vault initialized\n"
+    assert world.vault.status().state is VaultState.OPEN
+    primary = world.directory / "vault.tv1"
+    before = primary.read_bytes()
+    assert world.run("init") == 1
+    assert world.err.getvalue() == "error: EXISTS\n"
+    assert primary.read_bytes() == before
+    assert world.run("init", "--replace") == 2
+    assert primary.read_bytes() == before
+
+
+def test_init_without_a_delivered_key_does_not_create_a_vault(world: World) -> None:
+    keys = FileKeys(None, None, (IntakeProblem.KEY_MISSING,))
+    vault = FileVault(
+        str(world.directory),
+        keys,
+        expected_uid=os.getuid(),
+        namespace=NAMESPACE,
+        clock=world.bundle.clock,
+    )
+    bundle = replace(world.bundle, vault=vault, file_keys=keys)
+    context = production.create_context(bundle, FakeConsole(), world.out, world.err)
+    assert run_command(context, ["vault", "init"]) == 1
+    assert "KEY_MISSING" in world.err.getvalue()
+    assert not (world.directory / "vault.tv1").exists()
+
+
+@pytest.mark.parametrize("state", list(VaultState))
+def test_status_reports_actual_state_and_zero_only_for_two_authenticated_states(
+    world: World, state: VaultState, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    world.initialize()
+    keys, uid = world.bundle.file_keys, os.getuid()
+    primary = world.directory / "vault.tv1"
+    if state is VaultState.ABSENT:
+        primary.unlink()
+    elif state is VaultState.KEY_MISSING:
+        keys = FileKeys(None, None, (IntakeProblem.KEY_MISSING,))
+    elif state is VaultState.KEY_MALFORMED:
+        keys = FileKeys(None, None, (IntakeProblem.KEY_MALFORMED,))
+    elif state is VaultState.KEY_WRONG:
+        keys = _keys(19)
+    elif state in (VaultState.FILE_CORRUPT, VaultState.FORMAT_UNSUPPORTED):
+        raw = bytearray(primary.read_bytes())
+        raw[-1 if state is VaultState.FILE_CORRUPT else 0] ^= 1
+        primary.unlink()
+        primary.write_bytes(raw)
+        primary.chmod(0o600)
+    elif state is VaultState.PERMISSIONS:
+        uid += 1
+    elif state is VaultState.STORAGE_UNAVAILABLE:
+
+        def unavailable(*_: object, **__: object) -> int:
+            raise OSError(errno.EIO, "synthetic-hidden-fault")
+
+        monkeypatch.setattr(owner, "_open", unavailable)
+    elif state is VaultState.OPEN_UNDER_NEXT_KEY:
+        keys = FileKeys(None, keys.current, ())
+    vault = FileVault(
+        str(world.directory), keys, expected_uid=uid, namespace=NAMESPACE, clock=world.bundle.clock
+    )
+    bundle = replace(world.bundle, vault=vault, file_keys=keys, expected_uid=uid)
+    context = production.create_context(bundle, FakeConsole(), world.out, world.err)
+    world.out.seek(0)
+    world.out.truncate()
+    code = run_command(context, ["vault", "status"])
+    assert code == (0 if state in (VaultState.OPEN, VaultState.OPEN_UNDER_NEXT_KEY) else 1)
+    assert world.out.getvalue().splitlines()[0] == f"vault state: {state.value}"
+    assert "synthetic-hidden-fault" not in world.out.getvalue() + world.err.getvalue()
+
+
+def test_check_authenticates_entries_without_showing_them(world: World) -> None:
+    world.initialize()
+    world.store(b"synthetic-secret-value-unchanged")
+    assert world.run("check") == 0
+    assert world.out.getvalue() == "vault checked: 1 entries\n"
+    assert "synthetic-secret" not in world.out.getvalue() + world.err.getvalue()
+
+
+def test_backup_is_exact_ciphertext_and_restore_uses_managed_generation(world: World) -> None:
+    world.initialize()
+    world.store(b"OLD-synthetic-secret-value")
+    old_ciphertext = (world.directory / "vault.tv1").read_bytes()
+    assert world.run("backup") == 0
+    backup = world.directory / "backup" / "vault.tv1.g000000000002"
+    assert backup.read_bytes() == old_ciphertext
+    assert b"OLD-synthetic-secret-value" not in backup.read_bytes()
+    world.store(b"NEW-synthetic-secret-value")
+    assert world.run("restore", "2") == 0
+    assert world.fetch() == b"OLD-synthetic-secret-value"
+    assert "generation 4" in world.out.getvalue()
+    assert "synthetic-secret" not in world.out.getvalue() + world.err.getvalue()
+
+
+def test_export_is_same_uid_ciphertext_and_will_not_overwrite(world: World, tmp_path: Path) -> None:
+    world.initialize()
+    world.store(b"synthetic-secret-export-refusal")
+    destination = tmp_path / "export"
+    destination.mkdir(mode=0o700)
+    destination.chmod(0o700)
+    assert world.run("backup", "--export", str(destination)) == 0
+    target = destination / "vault.tv1.g000000000002"
+    assert target.read_bytes() == (world.directory / "vault.tv1").read_bytes()
+    assert b"synthetic-secret-export-refusal" not in target.read_bytes()
+    before = target.read_bytes()
+    assert world.run("backup", "--export", str(destination)) == 1
+    assert target.read_bytes() == before
+
+
+def test_rotate_uses_delivered_next_and_carries_truthful_generation(world: World) -> None:
+    world.initialize()
+    world.store(b"synthetic-rotation-value")
+    assert world.run("rotate") == 0
+    assert "generation 3; committed=True" in world.out.getvalue()
+    assert world.vault.status().state is VaultState.OPEN_UNDER_NEXT_KEY
+    assert world.fetch() == b"synthetic-rotation-value"
+
+
+@pytest.mark.parametrize("verb", ["check", "rotate", "backup"])
+def test_locked_vault_only_offers_documented_status_or_recovery(world: World, verb: str) -> None:
+    assert world.run(verb) == 1
+    assert "vault is locked" in world.err.getvalue()
+    assert not (world.directory / "vault.tv1").exists()
+
+
+def test_export_rejects_an_unsafe_directory_without_writing(world: World, tmp_path: Path) -> None:
+    world.initialize()
+    unsafe = tmp_path / "unsafe-export"
+    unsafe.mkdir(mode=0o700)
+    unsafe.chmod(0o777)  # Deliberately invalid child, never chmod a trusted ancestor.
+    assert world.run("backup", "--export", str(unsafe)) == 1
+    assert list(unsafe.iterdir()) == []
+    assert "PERMISSIONS" in world.err.getvalue()
+
+
+@pytest.mark.parametrize("fault", ["oversized", "symlink"])
+def test_unsupported_unsafe_current_restore_is_a_real_refusal_not_a_success(
+    world: World, fault: str
+) -> None:
+    world.initialize()
+    assert world.run("backup") == 0
+    backup = world.directory / "backup" / "vault.tv1.g000000000001"
+    primary = world.directory / "vault.tv1"
+    primary.unlink()
+    if fault == "oversized":
+        primary.write_bytes(b"x" * (1024 * 1024 + 1))
+        primary.chmod(0o600)
+    else:
+        primary.symlink_to(backup)
+    before = backup.read_bytes()
+    assert world.run("restore", "1") == 1
+    assert backup.read_bytes() == before
+    assert "restore complete" not in world.out.getvalue()
+    assert primary.is_symlink() if fault == "symlink" else primary.stat().st_size > 1024 * 1024
+
+
+@pytest.mark.parametrize("error_type", [VaultCommitUncertainError, VaultCommittedCleanupError])
+def test_postpublication_refusal_is_not_reported_as_unchanged_or_retried(
+    world: World, monkeypatch: pytest.MonkeyPatch, error_type: type[VaultUnavailableError]
+) -> None:
+    world.initialize()
+    actual = FileVault.rotate
+    called = 0
+
+    def published(self: FileVault) -> Any:
+        nonlocal called
+        called += 1
+        actual(self)
+        raise error_type
+
+    monkeypatch.setattr(FileVault, "rotate", published)
+    assert world.run("rotate") == 1
+    assert called == 1
+    assert world.vault.status().state is VaultState.OPEN_UNDER_NEXT_KEY
+    assert str(error_type()) in world.err.getvalue()
+    assert "nothing was changed" not in world.err.getvalue()
+    assert "rotation complete" not in world.out.getvalue()
+
+
+@pytest.mark.parametrize(
+    "bad", ["-1", "+2", "2.0", "../vault.tv1", "SECRET-NEVER-ECHO", "18446744073709551616"]
+)
+def test_restore_rejects_nonmanaged_or_unbounded_selector_without_echo_or_write(
+    world: World, bad: str
+) -> None:
+    world.initialize()
+    before = (world.directory / "vault.tv1").read_bytes()
+    assert world.run("restore", bad) == 2
+    assert (world.directory / "vault.tv1").read_bytes() == before
+    assert bad not in world.out.getvalue() + world.err.getvalue()

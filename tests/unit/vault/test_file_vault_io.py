@@ -25,6 +25,7 @@ from trader.admin.vault import filevault as owner
 from trader.admin.vault.errors import (
     InvalidNameError,
     SecretNotFoundError,
+    SecretWipedError,
     VaultBusyError,
     VaultCommittedCleanupError,
     VaultCommitUncertainError,
@@ -714,7 +715,7 @@ def test_rotation_authenticates_its_complete_next_key_candidate_before_publicati
     primary = world.directory / "vault.tv1"
     before = primary.read_bytes()
     backups = {path.name: path.read_bytes() for path in (world.directory / "backup").iterdir()}
-    original = owner.seal_index_file
+    original = seal_index_file
     foreign = synthetic_keys(3).current
     assert foreign is not None
     sealed = 0
@@ -872,3 +873,42 @@ def test_missing_delete_at_maximum_generation_is_an_entropy_free_noop(
     assert {
         path.name: path.read_bytes() for path in (world.directory / "backup").iterdir()
     } == backups
+
+
+def test_missing_fetch_preserves_the_named_refusal_without_retaining_owner_secrets(
+    world: World,
+) -> None:
+    with pytest.raises(SecretNotFoundError, match="no_such_entry") as caught:
+        world.vault.fetch("no_such_entry")
+    assert str(caught.value) == "no entry named no_such_entry"
+    _assert_closed_owner_frames(caught.value, "synthetic-private-canary-never-retained")
+
+
+def test_store_of_a_wiped_secret_preserves_its_class_without_entropy_or_mutation(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    before = {
+        str(path.relative_to(world.directory)): path.read_bytes()
+        for path in world.directory.rglob("*")
+        if path.is_file()
+    }
+    generation = world.vault.generation()
+    secret = Secret(b"synthetic-private-canary-never-retained")
+    secret.wipe()
+
+    def forbidden(_: int) -> bytes:
+        pytest.fail("wiped secret consumed a nonce")
+
+    monkeypatch.setattr(owner, "_owner_nonce", forbidden)
+    with pytest.raises(SecretWipedError) as caught:
+        world.vault.store("alpha", secret)
+    assert str(caught.value) == "the secret was wiped"
+    assert secret.is_wiped
+    _assert_closed_owner_frames(caught.value, "synthetic-private-canary-never-retained")
+    assert world.vault.generation() == generation
+    assert not world.vault.exists("alpha")
+    assert {
+        str(path.relative_to(world.directory)): path.read_bytes()
+        for path in world.directory.rglob("*")
+        if path.is_file()
+    } == before

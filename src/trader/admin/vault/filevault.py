@@ -27,6 +27,7 @@ from trader.admin.vault.errors import (
     InvalidNameError,
     SecretNotFoundError,
     SecretTooLargeError,
+    SecretWipedError,
     VaultBusyError,
     VaultCommittedCleanupError,
     VaultCommitUncertainError,
@@ -59,6 +60,7 @@ from trader.admin.vault.fileformat import (
 )
 from trader.admin.vault.secret import Secret
 from trader.admin.vault.vault import (
+    printable_name,
     target_name,
     validate_entry_name,
     validate_namespace,
@@ -791,6 +793,7 @@ def _owner_reason(error: Exception) -> str:
         SecretNotFoundError: "NOT_FOUND",
         EmptySecretError: "EMPTY",
         SecretTooLargeError: "TOO_LARGE",
+        SecretWipedError: "WIPED",
         VaultFileAbsentError: "ABSENT",
         VaultPermissionError: "PERMISSIONS",
         VaultStorageError: "STORAGE",
@@ -830,6 +833,8 @@ def _raise_owner(reason: str) -> NoReturn:
         raise SecretNotFoundError("secret not found")
     if reason == "EMPTY":
         raise EmptySecretError("empty secret")
+    if reason == "WIPED":
+        raise SecretWipedError("the secret was wiped")
     if reason == "TOO_LARGE":
         raise SecretTooLargeError("secret exceeds vault bound")
     _refuse_read(reason)
@@ -1538,7 +1543,7 @@ def _closed_read(config: _OwnerConfig, kind: str, name: str = "", prefix: str = 
             if kind == "exists":
                 value = record is not None
             elif record is None:
-                return _ReadResult("NOT_FOUND", None)
+                return _ReadResult("NOT_FOUND", name)
             else:
                 value = open_entry_record(opened[2], config.namespace, record)
         elif kind == "check":
@@ -1562,6 +1567,10 @@ def _closed_read(config: _OwnerConfig, kind: str, name: str = "", prefix: str = 
 
 
 def _finish_read(result: _ReadResult) -> object:
+    if result.reason == "NOT_FOUND" and type(result.value) is str:
+        safe_name = printable_name(result.value)
+        del result
+        raise SecretNotFoundError(f"no entry named {safe_name}")
     if result.reason != "OK":
         _raise_owner(result.reason)
     return result.value
@@ -1660,7 +1669,7 @@ class FileVault:
         if result.reason != "OK":
             del vault
         _finish_owner(result)
-        return cast("Self", vault)
+        return vault
 
     @classmethod
     def open(
@@ -1681,7 +1690,7 @@ class FileVault:
         if result.reason != "OK":
             del vault
         _finish_read(result)
-        return cast("Self", vault)
+        return vault
 
     @property
     def namespace(self) -> str:

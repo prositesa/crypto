@@ -1,0 +1,165 @@
+[
+  {
+    "codes": [],
+    "diagnostics": 0,
+    "exit_code": 0,
+    "messages": [],
+    "path": "src/trader/admin/vault/__init__.py"
+  },
+  {
+    "codes": [],
+    "diagnostics": 0,
+    "exit_code": 0,
+    "messages": [],
+    "path": "src/trader/admin/vault/memory.py"
+  },
+  {
+    "codes": [],
+    "diagnostics": 0,
+    "exit_code": 0,
+    "messages": [],
+    "path": "src/trader/admin/vault/vault.py"
+  },
+  {
+    "codes": [],
+    "diagnostics": 0,
+    "exit_code": 0,
+    "messages": [],
+    "path": "tests/architecture/rules/scope.py"
+  },
+  {
+    "codes": [],
+    "diagnostics": 0,
+    "exit_code": 0,
+    "messages": [],
+    "path": "tests/architecture/test_process_boundaries.py"
+  },
+  {
+    "codes": [],
+    "diagnostics": 0,
+    "exit_code": 0,
+    "messages": [],
+    "path": "tests/unit/boundary/test_scope_rule.py"
+  },
+  {
+    "codes": [],
+    "diagnostics": 0,
+    "exit_code": 0,
+    "messages": [],
+    "path": "tests/unit/ctl/test_real_wiring.py"
+  },
+  {
+    "codes": [
+      "I001",
+      "F401",
+      "E501",
+      "E501",
+      "E501",
+      "PLC0207",
+      "E501",
+      "C901",
+      "PLR0912",
+      "E501",
+      "E501",
+      "SIM102",
+      "SIM102",
+      "RUF021",
+      "SIM102",
+      "SIM102",
+      "E501",
+      "E501",
+      "E501",
+      "E501",
+      "E501"
+    ],
+    "diagnostics": 21,
+    "exit_code": 1,
+    "messages": [
+      "8 I001 Import block is un-sorted or un-formatted",
+      "10 F401 `pathlib.Path` imported but unused",
+      "47 E501 Line too long (101 > 100)",
+      "50 E501 Line too long (102 > 100)",
+      "52 E501 Line too long (114 > 100)",
+      "69 PLC0207 String is split more times than necessary",
+      "69 E501 Line too long (113 > 100)",
+      "93 C901 `windows_uses` is too complex (21 > 12)",
+      "93 PLR0912 Too many branches (20 > 12)",
+      "98 E501 Line too long (125 > 100)",
+      "102 E501 Line too long (132 > 100)",
+      "108 SIM102 Use a single `if` statement instead of nested `if` statements",
+      "111 SIM102 Use a single `if` statement instead of nested `if` statements",
+      "120 RUF021 Parenthesize `a and b` expressions when chaining `and` and `or` together, to make the precedence clear",
+      "123 SIM102 Use a single `if` statement instead of nested `if` statements",
+      "128 SIM102 Use a single `if` statement instead of nested `if` statements",
+      "129 E501 Line too long (203 > 100)",
+      "135 E501 Line too long (103 > 100)",
+      "136 E501 Line too long (165 > 100)",
+      "166 E501 Line too long (101 > 100)",
+      "173 E501 Line too long (101 > 100)"
+    ],
+    "path": "tests/unit/scaffold/test_no_windows.py"
+  },
+  {
+    "codes": [],
+    "diagnostics": 0,
+    "exit_code": 0,
+    "messages": [],
+    "path": "tests/unit/vault/conftest.py"
+  },
+  {
+    "codes": [
+      "I001"
+    ],
+    "diagnostics": 1,
+    "exit_code": 1,
+    "messages": [
+      "8 I001 Import block is un-sorted or un-formatted"
+    ],
+    "path": "tests/unit/vault/support.py"
+  },
+  {
+    "codes": [],
+    "diagnostics": 0,
+    "exit_code": 0,
+    "messages": [],
+    "path": "tests/unit/vault/test_keypairs_rsa.py"
+  },
+  {
+    "codes": [],
+    "diagnostics": 0,
+    "exit_code": 0,
+    "messages": [],
+    "path": "tests/unit/vault/test_no_secret_leak.py"
+  },
+  {
+    "codes": [
+      "E501"
+    ],
+    "diagnostics": 1,
+    "exit_code": 1,
+    "messages": [
+      "258 E501 Line too long (104 > 100)"
+    ],
+    "path": "tests/unit/vault/test_private_half.py"
+  },
+  {
+    "codes": [
+      "E501",
+      "F821"
+    ],
+    "diagnostics": 2,
+    "exit_code": 1,
+    "messages": [
+      "110 E501 Line too long (108 > 100)",
+      "541 F821 Undefined name `WINDOWS_MODULE`"
+    ],
+    "path": "tests/unit/vault/test_static_rules.py"
+  },
+  {
+    "codes": [],
+    "diagnostics": 0,
+    "exit_code": 0,
+    "messages": [],
+    "path": "tests/unit/vault/test_vault_contract.py"
+  }
+]

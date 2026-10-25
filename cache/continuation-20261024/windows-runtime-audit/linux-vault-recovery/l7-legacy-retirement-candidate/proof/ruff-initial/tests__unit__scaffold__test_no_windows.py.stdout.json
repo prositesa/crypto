@@ -1,0 +1,465 @@
+[
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 61,
+      "row": 15
+    },
+    "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO\\tests\\unit\\scaffold\\test_no_windows.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "import ast\nimport tomllib\nfrom pathlib import Path\n\nimport pytest\n\nfrom tests.architecture.rules.imports import collect_imports\nfrom tests.conftest import PROJECT_ROOT\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 17
+          },
+          "location": {
+            "column": 1,
+            "row": 8
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 8
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 8,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  },
+  {
+    "cell": null,
+    "code": "F401",
+    "end_location": {
+      "column": 25,
+      "row": 10
+    },
+    "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO\\tests\\unit\\scaffold\\test_no_windows.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 11
+          },
+          "location": {
+            "column": 1,
+            "row": 10
+          }
+        }
+      ],
+      "message": "Remove unused import: `pathlib.Path`"
+    },
+    "location": {
+      "column": 21,
+      "row": 10
+    },
+    "message": "`pathlib.Path` imported but unused",
+    "name": "unused-import",
+    "noqa_row": 10,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-import"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 102,
+      "row": 47
+    },
+    "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO\\tests\\unit\\scaffold\\test_no_windows.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 47
+    },
+    "message": "Line too long (101 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 47,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 103,
+      "row": 50
+    },
+    "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO\\tests\\unit\\scaffold\\test_no_windows.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 50
+    },
+    "message": "Line too long (102 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 50,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 115,
+      "row": 52
+    },
+    "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO\\tests\\unit\\scaffold\\test_no_windows.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 52
+    },
+    "message": "Line too long (114 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 52,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "PLC0207",
+    "end_location": {
+      "column": 32,
+      "row": 69
+    },
+    "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO\\tests\\unit\\scaffold\\test_no_windows.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": ", maxsplit=1",
+          "end_location": {
+            "column": 28,
+            "row": 69
+          },
+          "location": {
+            "column": 28,
+            "row": 69
+          }
+        }
+      ],
+      "message": "Pass `maxsplit=1` into `str.split()`"
+    },
+    "location": {
+      "column": 12,
+      "row": 69
+    },
+    "message": "String is split more times than necessary",
+    "name": "missing-maxsplit-arg",
+    "noqa_row": 69,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/missing-maxsplit-arg"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 114,
+      "row": 69
+    },
+    "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO\\tests\\unit\\scaffold\\test_no_windows.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 69
+    },
+    "message": "Line too long (113 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 69,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 17,
+      "row": 93
+    },
+    "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO\\tests\\unit\\scaffold\\test_no_windows.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 93
+    },
+    "message": "`windows_uses` is too complex (21 > 12)",
+    "name": "complex-structure",
+    "noqa_row": 93,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "PLR0912",
+    "end_location": {
+      "column": 17,
+      "row": 93
+    },
+    "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO\\tests\\unit\\scaffold\\test_no_windows.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 93
+    },
+    "message": "Too many branches (20 > 12)",
+    "name": "too-many-branches",
+    "noqa_row": 93,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-branches"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 126,
+      "row": 98
+    },
+    "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO\\tests\\unit\\scaffold\\test_no_windows.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 98
+    },
+    "message": "Line too long (125 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 98,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 133,
+      "row": 102
+    },
+    "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO\\tests\\unit\\scaffold\\test_no_windows.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 102
+    },
+    "message": "Line too long (132 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 102,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "SIM102",
+    "end_location": {
+      "column": 90,
+      "row": 109
+    },
+    "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO\\tests\\unit\\scaffold\\test_no_windows.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 108
+    },
+    "message": "Use a single `if` statement instead of nested `if` statements",
+    "name": "collapsible-if",
+    "noqa_row": 108,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/collapsible-if"
+  },
+  {
+    "cell": null,
+    "code": "SIM102",
+    "end_location": {
+      "column": 85,
+      "row": 112
+    },
+    "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO\\tests\\unit\\scaffold\\test_no_windows.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 111
+    },
+    "message": "Use a single `if` statement instead of nested `if` statements",
+    "name": "collapsible-if",
+    "noqa_row": 111,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/collapsible-if"
+  },
+  {
+    "cell": null,
+    "code": "RUF021",
+    "end_location": {
+      "column": 85,
+      "row": 120
+    },
+    "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO\\tests\\unit\\scaffold\\test_no_windows.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "(isinstance(node, ast.Attribute) and node.attr == \"st_file_attributes\")",
+          "end_location": {
+            "column": 85,
+            "row": 120
+          },
+          "location": {
+            "column": 16,
+            "row": 120
+          }
+        }
+      ],
+      "message": "Parenthesize the `and` subexpression"
+    },
+    "location": {
+      "column": 16,
+      "row": 120
+    },
+    "message": "Parenthesize `a and b` expressions when chaining `and` and `or` together, to make the precedence clear",
+    "name": "parenthesize-chained-operators",
+    "noqa_row": 120,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/parenthesize-chained-operators"
+  },
+  {
+    "cell": null,
+    "code": "SIM102",
+    "end_location": {
+      "column": 82,
+      "row": 124
+    },
+    "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO\\tests\\unit\\scaffold\\test_no_windows.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 123
+    },
+    "message": "Use a single `if` statement instead of nested `if` statements",
+    "name": "collapsible-if",
+    "noqa_row": 123,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/collapsible-if"
+  },
+  {
+    "cell": null,
+    "code": "SIM102",
+    "end_location": {
+      "column": 204,
+      "row": 129
+    },
+    "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO\\tests\\unit\\scaffold\\test_no_windows.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 128
+    },
+    "message": "Use a single `if` statement instead of nested `if` statements",
+    "name": "collapsible-if",
+    "noqa_row": 128,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/collapsible-if"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 204,
+      "row": 129
+    },
+    "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO\\tests\\unit\\scaffold\\test_no_windows.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 129
+    },
+    "message": "Line too long (203 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 129,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 104,
+      "row": 135
+    },
+    "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO\\tests\\unit\\scaffold\\test_no_windows.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 135
+    },
+    "message": "Line too long (103 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 135,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 166,
+      "row": 136
+    },
+    "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO\\tests\\unit\\scaffold\\test_no_windows.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 136
+    },
+    "message": "Line too long (165 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 136,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 102,
+      "row": 166
+    },
+    "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO\\tests\\unit\\scaffold\\test_no_windows.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 166
+    },
+    "message": "Line too long (101 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 166,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 102,
+      "row": 173
+    },
+    "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO\\tests\\unit\\scaffold\\test_no_windows.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 173
+    },
+    "message": "Line too long (101 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 173,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  }
+]

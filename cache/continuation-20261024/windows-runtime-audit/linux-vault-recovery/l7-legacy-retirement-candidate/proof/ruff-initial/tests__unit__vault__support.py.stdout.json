@@ -1,0 +1,37 @@
+[
+  {
+    "cell": null,
+    "code": "I001",
+    "end_location": {
+      "column": 54,
+      "row": 22
+    },
+    "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO\\tests\\unit\\vault\\support.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "import base64\nimport binascii\nimport io\nimport secrets\nfrom collections.abc import Iterable, Sequence\nfrom dataclasses import dataclass, field\nfrom urllib.parse import quote\n\nfrom trader.admin.vault.commands import CommandContext, run_command\nfrom trader.admin.vault.errors import ConsoleUnavailableError\nfrom trader.admin.vault.memory import InMemoryVault\nfrom trader.admin.vault.secret import Secret\nfrom trader.admin.vault.vault import Vault\nfrom trader_domain.clock import NS_PER_S, ManualClock\n\n",
+          "end_location": {
+            "column": 1,
+            "row": 24
+          },
+          "location": {
+            "column": 1,
+            "row": 8
+          }
+        }
+      ],
+      "message": "Organize imports"
+    },
+    "location": {
+      "column": 1,
+      "row": 8
+    },
+    "message": "Import block is un-sorted or un-formatted",
+    "name": "unsorted-imports",
+    "noqa_row": 8,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-imports"
+  }
+]

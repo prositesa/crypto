@@ -34,6 +34,7 @@ class Pair:
     vault: FileVault
     keys: KeyManager
     decrypted: list[str]
+    directory: Path
 
     def private_target(self, label: str = LABEL) -> str:
         return private_entry(label)
@@ -59,7 +60,7 @@ def pair(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Pair:
         return original(subkeys, namespace, record)
 
     monkeypatch.setattr(owner, "open_entry_record", observed)
-    return Pair(case.vault, keys, decrypted)
+    return Pair(case.vault, keys, decrypted, case.directory)
 
 
 def _command(
@@ -134,10 +135,12 @@ def test_a_leftover_private_entry_without_a_record_refuses_generation_without_de
     pair.vault.store(private_entry("left_over"), Secret(b"left-over-value"))
     pair.decrypted.clear()
     before = pair.vault.names()
+    sealed = (pair.directory / "vault.tv1").read_bytes()
     with pytest.raises(KeyExistsError):
         pair.keys.generate("left_over")
     assert pair.private_reads() == []
     assert pair.vault.names() == before
+    assert (pair.directory / "vault.tv1").read_bytes() == sealed
 
 
 # -- a pair that has lost its private half -----------------------------------------------------
@@ -160,10 +163,12 @@ def test_a_pair_without_its_private_half_takes_an_id_and_is_flagged_where_the_ke
 
 
 def test_an_id_is_never_stored_for_a_label_that_has_no_record(pair: Pair) -> None:
+    sealed = (pair.directory / "vault.tv1").read_bytes()
     with pytest.raises(KeyNotFoundError):
         pair.keys.set_api_key_id("missing_key", API_KEY_ID)
     assert pair.private_reads() == []
     assert pair.vault.names() == (record_entry(LABEL), private_entry(LABEL))
+    assert (pair.directory / "vault.tv1").read_bytes() == sealed
 
 
 def test_key_delete_of_a_record_less_leftover_still_cleans_it(pair: Pair) -> None:
@@ -248,3 +253,15 @@ def test_native_file_private_operations_decrypt_exactly_once_as_a_positive_contr
 def _same_entry_opener(consumer: object, original: object) -> bool:
     """Keep exact identity comparison without narrowing a held callable to Any."""
     return consumer is original
+
+
+def test_a_record_only_leftover_blocks_generation_without_changing_the_native_vault(pair: Pair) -> None:
+    assert pair.vault.delete(private_entry(LABEL))
+    pair.decrypted.clear()
+    names = pair.vault.names()
+    sealed = (pair.directory / "vault.tv1").read_bytes()
+    with pytest.raises(KeyExistsError):
+        pair.keys.generate(LABEL)
+    assert pair.decrypted == []
+    assert pair.vault.names() == names == (record_entry(LABEL),)
+    assert (pair.directory / "vault.tv1").read_bytes() == sealed

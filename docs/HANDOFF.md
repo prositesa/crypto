@@ -18,6 +18,8 @@ commit. History stays in git; this file says only what is true now.
   existing shared Claude memory only. ROOT Codex01a16a93/win-naji owns docs/memory/Git/native.
   Automation automation PAUSED by user direction, active work and CRYPTOsync watcher continue.
   Host Python uses -I -X utf8 and explicit UTF8; re-read shared files before edits.
+  ExistingMEMORYindex stalePR4/R11 continuationhint correctedinplace tothiscurrentboard/
+  project_pr-workflow; no secondmemoryfile andno reopeningPhase4.
 - **Runtime / currenthome / credentialdecision:** product entirely LinuxCCR2116 separate
   containers; laptopdev/build/Linux-test/sync/browser only. User returnedhome; actualSSH
   Linuxaarch64. All12registeredrouterfiles matchcurrentexpectedbytes: bulkstatus5apparent

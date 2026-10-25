@@ -534,7 +534,10 @@ def _repository_document() -> dict[str, Any]:
                 "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
             },
             {
-                "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+                "id": (
+                    "tests/architecture/test_process_boundaries.py::"
+                    "test_every_import_respects_the_process_boundaries"
+                ),
                 "kind": "failed",
                 "leg": "A",
                 "owner": "L7",

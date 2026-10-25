@@ -1,0 +1,33 @@
+{
+  "status": "FROZEN_R12_STYLE_EXTRACTION_SOURCE_PEER_PENDING",
+  "path": "tests/unit/ctl/test_risk_command.py",
+  "before_sha256": "68c11c3535a9d990726bb0ee5c6187cb88163874398d099ac0b3c6915a7430ad",
+  "candidate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\r12-diagnostic-proposal\\v3\\candidate-test_risk_command.py",
+  "candidate_sha256": "89f0f0b8838b91dce8825dbb4a641002d55616a8e61c93270caba7e56d34fc3b",
+  "parent": "441fe334d62e368ef33a8fb5939f498b5dd6cd5d271d7dcb14de2414857df8c4",
+  "parent_peer": "14d13422fd6363847e505d5daf59f8e59af89372bc96baf957ea5d2b609da8c7",
+  "AST_inverse_exact": true,
+  "changes": "Extractonlyoriginalexceptiontype+literalallowlist blockinto purehelper; sys.exception() remainsincallback, sameexpectedtypeidentityandstrcalls; formatnewhelpercode/stringwrap only.",
+  "checks": [
+    {
+      "name": "ruff",
+      "exit": 0,
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "name": "format",
+      "exit": 0,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "mypyactualPR14shadow1",
+      "exit": 1,
+      "log_sha256": "f3226972ec984538b9b44cfc3a7db347f858429efe86409bed18c18d6d22a458",
+      "raw": "src\\trader\\admin\\vault\\console.py:78: error: Statement is unreachable  [unreachable]\nsrc\\trader\\admin\\vault\\console.py:79: error: Name \"msvcrt\" is not defined  [name-defined]\nFound 2 errors in 1 file (checked 1 source file)\n"
+    }
+  ],
+  "old_static_RED": "r12-diagnostic-static/result.json (4newRuff;2oldconsolemypy;0native)",
+  "native": 0,
+  "sourceapply": 0,
+  "next": "independent delta peer ROOTapply/checkpoint original2failednodesonce; existingmypy2consoledebt staysqualified/no vaultport inPR14"
+}

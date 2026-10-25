@@ -1,0 +1,8 @@
+{
+  "path": "tests/architecture/test_tripwires.py",
+  "sha256": "bd770aae980082eeece4710eefb825898604ae41ca1d82cf4a0fccca36e64703",
+  "format_exit": 0,
+  "ruff_exit": 1,
+  "log": "implicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection\n    --> tests\\architecture\\test_tripwires.py:1148:13\n     |\n1146 |           \"class-init-subclass-hook\": (\n1147 |               \"class _InstrumentRecord(_EventRecord):\",\n1148 | /             \"class _InstrumentRecord(_EventRecord):\\n\"\n1149 | |             \"    def __init_subclass__(cls):\\n\"\n1150 | |             '        globals()[\"Field\"] = lambda *args, **kwargs: None',\n     | |_______________________________________________________________________^\n1151 |           ),\n1152 |           \"existing-class-subscript\": (\n     |\nhelp: Did you forget a comma?\nhelp: Wrap implicitly concatenated strings in parentheses\n\nFound 1 error.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n",
+  "scope_and_table_V2_unchanged_reused": true
+}

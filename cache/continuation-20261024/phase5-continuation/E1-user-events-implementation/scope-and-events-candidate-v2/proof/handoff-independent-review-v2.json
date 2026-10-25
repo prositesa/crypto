@@ -1,0 +1,48 @@
+{
+  "V1_peer": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-user-events-implementation\\scope-and-events-candidate\\proof\\handoff-independent-review-v1.json",
+    "sha256": "2d3460a4bc0afc4de3e36f66075fbdda717d2413202b1fe305cc2dd5151c7d54",
+    "unchanged": true
+  },
+  "V2_source_ready": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-user-events-implementation\\scope-and-events-candidate-v2\\proof\\source-ready.json",
+    "sha256": "50f26799cb8d55172733b6bf0092cd3caadf902bb42c49178b62cf59215f77cf"
+  },
+  "acceptance": false,
+  "actions": {
+    "Git": 0,
+    "imports": 0,
+    "mypy": 0,
+    "native": 0,
+    "scanner_or_guard_calls": 0,
+    "source_edits": 0,
+    "statics": 0,
+    "tests": 0
+  },
+  "closed": {
+    "direct_class_Subscript_Expr_default_decorator_mutation_paths": "Addressed by new frontier; no runtime claim.",
+    "issue1": "CLOSED: exact3 literal Phase5 triples, current context guard, exclusion only by canonical object identity, complete count/presence+exact-once; both original Kraken assertion ASTs remain literal over residual rows.",
+    "new10_class_frontier_controls_source_read_only": true,
+    "old34_seed_control_prefix_and_bodies_exact": true,
+    "old_fault_builder_body_exact_tail": true,
+    "scope_V1_byte_exact": true,
+    "whole_module_inverse_AST_exact_after_only4changed3added": true
+  },
+  "pins": {
+    "scope.py": "d1a49ec6dbb51ea9ac139c38e06330e251b98d8c6ff562eea3dba93081e549cb",
+    "tripwires.py": "6a6846c90e0da5e00b49f000f9bf159f12d0ef7940d59f8a4c256e6e306d2e7c"
+  },
+  "remaining_issue": {
+    "ROOT_and_author_notified": true,
+    "counterexample_in_existing_InstrumentRecord": "    def __init_subclass__(cls):\n        globals()[\"Field\"] = lambda *args, **kwargs: None\n",
+    "function": "_assert_e1_expiry_method_frontier",
+    "id": "P5-SCOPE-V1-02",
+    "minimal_boundary": "Constrain import-time automatic class hook declarations, or pin approved existing method declarations/names without re-inspecting legitimate validator bodies. Keep the scope bounded; no universal Python execution proof requested.",
+    "path": "tests/architecture/test_tripwires.py",
+    "placement": "Inside native _InstrumentRecord before _InstrumentEvent or another child class is created. No new class/default/decorator/base expression is required.",
+    "reason": "__init_subclass__ is invoked automatically during subsequent class creation. The checker treats every method body as deferred; this new hook has no defaults/decorators/evaluated annotations so it is accepted. Its Subscript mutation is not a protected Name Store. Canonical source imports,3 pinned classes,exact8union and4 private-word roles stay identical, while the native Field factory changes before later alias/schema use.",
+    "status": "OPEN_IN_V2_SAME_IMPORT_TIME_CLASS_EXECUTION_FINDING"
+  },
+  "reviewer": "handoff_audit independent finding-only V2 followup",
+  "status": "CHANGES_REQUESTED_ONE_REMAINING_IMPORT_TIME_HOOK"
+}

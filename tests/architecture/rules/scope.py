@@ -728,6 +728,17 @@ PHASE_4_GRANTS: tuple[Grant, ...] = (
 # tests/architecture/test_risk_static.py scans both places.
 PHASE_4_PACKAGES = frozenset({"trader.risk"})
 
+# Phase 5 E0 opens only its named homes. A task must add each actual finding explicitly;
+# opening a package grants no trading, private-stream, credential or network operation.
+_PHASE_5 = "ARCHITECTURE AR-P-05"
+PHASE_5_PACKAGES = frozenset(
+    {
+        "trader.execution", "trader.recon", "trader.bus", "trader.adapters.sim",
+        "trader.adapters.paper", "trader.admin.api", "trader.admin.audit", "trader.sys.control",
+    }
+)  # fmt: skip
+PHASE_5_GRANTS: tuple[Grant, ...] = ()
+
 
 # L6 owns exactly one credential import. Q-SI3-1/A3 retains the CORE Linux vault
 # until SI9; this grants no SAFE_BOX import or other credential capability.

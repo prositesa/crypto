@@ -1,0 +1,124 @@
+{
+  "schema": "p5-e2-next-unclaimed-pure-slice-proposal-v1",
+  "status": "READ_ONLY_PROPOSAL_READY; NO_SOURCE_CLAIM_OR_CODE_OR_NATIVE",
+  "source_proof_sha256": "e3b763944b79e0991e2a590b717252d65b3a5a699e802886e09972d2695740c1",
+  "source_base": "49f354c51451ad962d8c3940b02ce64e1cf0778e",
+  "worktree_inspected": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary",
+  "current_E1_status": "Source49f/DTOall3family corrected; actual59 and finalreviewab479 closed perROOT. Gate80149 running once. No formal E1 acceptance or PR15merge inferred.",
+  "existing_work_reuse": {
+    "current_E1": {
+      "src/trader_domain/exec_ids.py": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945",
+      "src/trader_domain/venue_models.py": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985",
+      "src/trader_domain/venue_ports.py": "dfa4bcaee343214cdb55a7d5187ef6ec046aea078972cd26079c634372aa9466",
+      "src/trader_domain/user_events.py": "c46eb8157b2a8704a78098c7dca3af20e1d839ef38104fdd08e3d9c452ee53d3",
+      "src/trader_domain/exchange_models.py": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe",
+      "src/trader_domain/contract_family.py": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+      "tests/unit/execution/test_oms_properties.py": "1d211602257c1ad7df7e6871875332226ce9ae2d2b45abfe24bceee9d75773bd"
+    },
+    "existing_property_definitions": [
+      "test_op4_raw_classifier_is_total_and_success_requires_clean_http_200",
+      "test_op4_native_sent_body_never_turns_parse_uncertainty_into_success",
+      "test_cross_book_client_ids_have_distinct_full_ids_and_digest_suffixes"
+    ],
+    "E2_files_absent": {
+      "src/trader_domain/exec_machine.py": false,
+      "src/trader_domain/exec_plan.py": false,
+      "src/trader_domain/exec_journal.py": false,
+      "tests/unit/execution/test_order_table.py": false,
+      "tests/unit/execution/test_intent_table.py": false,
+      "tests/unit/execution/test_trade_table.py": false,
+      "tests/unit/execution/test_plan.py": false,
+      "tests/unit/execution/test_journal_model.py": false,
+      "tests/unit/execution/test_journal_sink_contract.py": false
+    },
+    "not_searched": "No Git branches/history/unmaterialized refs/full-cache inventory. If ROOT knows an unmaterialized E2 patch, recover it before implementation."
+  },
+  "proposal": {
+    "first_slice": "E2 normal-order evidence machine, table5.1 O1-O19 plus explicit ASYNC_ACCEPT pending; pure only",
+    "ownership": [
+      {
+        "path": "src/trader_domain/exec_machine.py",
+        "mode": "NEW",
+        "scope": "Normal-order frozen OMS record, evidence/absence facts and closed effects; apply_evidence only. No algo/intent/trade placeholder functions."
+      },
+      {
+        "path": "tests/unit/execution/test_order_table.py",
+        "mode": "NEW",
+        "scope": "Independent table-row examples and negative evidence/scope/partial facts controls."
+      },
+      {
+        "path": "tests/unit/execution/test_oms_properties.py",
+        "mode": "APPEND_ONLY",
+        "scope": "Only new OP-1 normal-order property and necessary new helper names; retain every existing OP-4/cross-book definition and assertion AST exact. OP-2 belongs to later dispatch-plan slice."
+      }
+    ],
+    "do_not_edit": [
+      "src/trader_domain/venue_models.py",
+      "src/trader_domain/venue_ports.py",
+      "src/trader_domain/user_events.py",
+      "src/trader_domain/exec_ids.py",
+      "src/trader_domain/exchange_models.py",
+      "src/trader_domain/contract_family.py",
+      "src/trader_domain/outcomes.py",
+      "existing E1 tests/grants/limits/phase-gate driver"
+    ],
+    "dependency_base": "ROOT creates a separate claimed branch/worktree from exact current PR15 E1 source49f (or verified accepted equivalent after E1 gate); do not advance gate80149 frozen source. Accepted main E0/PR10 dependency is already integrated in49f.",
+    "reuse": [
+      "VenueScope, InstrumentKey, existing ContractFamily and strict Decimal/native timestamp types",
+      "VenueOrder/VenuePosition facts, accepted VenueResult snapshot rule, OutcomeClass",
+      "OrderEvent partial native facts and EventStamp; TradeLiteHint is wake-up only",
+      "AckSemantics and VenueCapabilities for SYNC_STATE/ASYNC_ACCEPT",
+      "existing client-id/ownership vocabulary; no new id generator or DispatchToken construction",
+      "Existing ContractFamily has five known futures values plus UNKNOWN; UNKNOWN must remain UNKNOWN and can never be promoted by symbol/segment guesses or treated as execution readiness."
+    ],
+    "minimum_source_shape": {
+      "OrderMachineState": "Exact local OMS state names from table5.1; add ACCEPTED_PENDING only as required by AMENDMENT4. Keep native exchange OrderStatus unchanged; no invented native status.",
+      "OrderRecord": "Frozen local projection around existing scope/key/family/client-id/order-id with local state, original/cumulative quantity, pending CANCEL and exchange-time/source precedence facts. No balance, account book, transport or service.",
+      "Evidence": "Closed source R/S/Q/L/T with explicit native or local/timer variant. R uses the existing classified result; S uses partial OrderEvent; Q carries typed scoped query facts. Only named L transitions may describe tx1/tx2/not-sent; the pure function does not claim that a real transaction was committed.",
+      "AbsenceFacts": "Structured O17 inputs, not a caller boolean: acceptance horizon and settle deadline, two distinct not-found query outcomes and their times at least1s apart, scoped open/all-order and trade coverage/cursor, and pre/post VenuePosition facts. Every required condition is checked and None/unknown/mismatched scope/family fails closed. Binance -2013 proof must never be reused as an OKX/Bybit absence policy; unsupported venue proof cannot produce ABSENT. OKX fill-retention proof belongs to its E3/MV implementation.",
+      "apply_evidence": "apply_evidence(order, evidence) -> (new_order, tuple[OrderEffect,...]) or a closed invalid-input refusal. Inputs remain unchanged; no actual OMS, store, RiskGate, account or venue calls.",
+      "effects": "Only data required by the table: acquire/keep/release-unfilled reservation, freeze/unfreeze request, confirm fill/protection request, query/verification request, quarantine and incident. Consumer performs effects later; no effect is an execution or signing authority."
+    },
+    "normative_cases": [
+      "O1-O3: CREATED only after explicit tx1 local evidence; NOT_SENT/REJECTED before tx2; SENT only after explicit tx2 facts. No process/send method.",
+      "O4-O8/O14: NEW->ACKED only on native confirming facts; partial/full fills keep exact cumulative values and protection effects; expiration/STP reasons remain native; definitive rejection releases only permitted reservation.",
+      "AMENDMENT4: a classified ASYNC_ACCEPT without native confirmed state becomes ACCEPTED_PENDING and asks for verification; not ACKED, FILLED or a released reservation. Missing ack semantics stays unproven.",
+      "O9/O15/O16: indeterminate/unknown enums freeze with whole reservation; source/exchange-time comparisons honorQ>R>S and nullable native fields; query/stream adoption retains identity/family and never invents zero.",
+      "O10-O13: pending cancel does not erase the order; a fill wins the race and protection comes first; -2011/-2013/timeout asks for query, not CANCELED/ABSENT.",
+      "O17: ABSENT only from UNKNOWN after each structured cross-check/time condition. No T-only absence and no aggregate absence_verified flag.",
+      "O18/O19: ABSENT late-order recovery is the only permitted terminal-state exit; other terminal contradictions keep state and emit an incident; cumulative quantity never falls."
+    ],
+    "explicit_remaining_E2": [
+      "apply_algo_evidence table5.2/5.3 and child order/FINISHED rules",
+      "intent_step/trade_step tables5.4/5.5",
+      "plan_dispatch/plan_protection/cap_price/twap_schedule and GateEnvelope",
+      "exec_journal/JournalSink/EJ model and chain",
+      "OP-2 approved immutability/unique dispatch, full E2 gate and complete phase acceptance"
+    ],
+    "FV_hand_offs": [
+      "Preserve mandatory family on native order/algo/positionDTOs; never infer family from symbol or widen to FVSpot/Margin/Options/Event/Spread. This reducer is existing futures vocabulary only.",
+      "H-FV1 Special funding remains P4-H2/SI6/P5-E13 income reconciliation, not this normal-order machine.",
+      "H-FV6 COIN-M algoOrder capability belongs to conditional-order/adapter work; do not silently route an algo as a normal order or claim it fixed here."
+    ]
+  },
+  "checks": {
+    "new_unit": "tests/unit/execution/test_order_table.py",
+    "new_property": "Only appended OP-1 node(s) in tests/unit/execution/test_oms_properties.py; preserve old OP-4/cross-book evidence without replay.",
+    "cases": [
+      "Independent literal O1-O19 edge matrix, every illegal transition, explicit late ABSENT exception",
+      "R/S/Q precedence and exchange-time boundaries/equal timestamps, stale REST vs new stream and provisional settle deadlines",
+      "No timestamp/quantity null coercion, duplicate fill delta and monotonically increasing cumulativequantity",
+      "ASYNC_ACCEPT classified success is pending until a native event/query proves state",
+      "Cancel/fill race, terminal contradiction, unknown native enum, restart SENT unknown and CREATED no-tx2 not-sent",
+      "O17 each missing/false crosscheck, exactly1s read spacing and exact horizon/settle edges, onlyUNKNOWN source, mismatched book/venue/segment/key/family/client-id; no borrowed OKX absence",
+      "Exact original family values, mandatory family carried unchanged through snapshot and state; native scope/key detached copies respected",
+      "UNKNOWN family remains unknown; do not interpret all3 mandatory-familyDTOs as three family enum values or add FV products."
+    ],
+    "property_plan": "Add normal-order OP-1 generated evidence sequences using independent allowed-edge/terminal and monotone-quantity oracle. Keep existing Hypothesis profiles; task1169 dev target remains1.5s. Do not lower accepted examples or relabel invalid/filtered counts as passes.",
+    "static": "Syntax/compile AST only, Ruff/format, actual-context strict mypy for owned files; architecture/import/scope on coherent ROOT source. No runtime grant needed for pure new L0 source.",
+    "native": "ROOT freezes committed new source then runs new unit cases/new OP-1 and concrete affected boundary checks only; no E1 old59/8mutants, oldOP4/IDs94/UserEvent133 or Phase4 replay absent a concrete dependency change.",
+    "gate": "Required authoritative E2 acceptance remains binding for complete E2. This partial normal-order source slice is neither E2GREEN nor E1/Phase5 acceptance."
+  },
+  "recommended_claim_owner": "ROOT assigns one source author to exact3 paths on a new parallel worktree. ROOT keeps docs/HANDOFF/Git/source freeze/native and any metadata registration; no new source writer now.",
+  "next": "ROOT review scope, publish branch/task and exact3 ownership before tracked coding; implement table-derived pure normal-order machine while80149 runs. No acceptance/merge until required authoritative results."
+}

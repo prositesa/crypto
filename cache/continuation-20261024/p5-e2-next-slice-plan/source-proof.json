@@ -1,0 +1,116 @@
+{
+  "schema": "p5-e2-next-slice-read-only-source-proof-v1",
+  "observed_utc": "2026-10-25T19:16:50.646692+00:00",
+  "source_head_reported_by_ROOT": "49f354c51451ad962d8c3940b02ce64e1cf0778e",
+  "source_tree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary",
+  "head_was_not_requeried_by_Git": true,
+  "primary": [
+    {
+      "path": ".cache/p5-design/PLAN.md",
+      "sha256": "0a380b4986c5e625a0b721fb7aeb5c2b52b5b23047d5697431a6be4730b0cf2c",
+      "line_ranges": [
+        [
+          663,
+          696
+        ],
+        [
+          698,
+          745
+        ],
+        [
+          1134,
+          1169
+        ],
+        [
+          2088,
+          2096
+        ],
+        [
+          2215,
+          2219
+        ],
+        [
+          2319,
+          2335
+        ]
+      ]
+    },
+    {
+      "path": ".cache/fv-design/PLAN.md",
+      "sha256": "62407849afa86b739146198686cb73dd0869a2ecb57d735763f1278c39ad1b35",
+      "line_ranges": [
+        [
+          1213,
+          1231
+        ],
+        [
+          1294,
+          1298
+        ]
+      ]
+    },
+    {
+      "path": "docs/HANDOFF.md",
+      "sha256": "d747fc66fcbb62bcff672c2fe2846f2eb098337e330fc858114c132a93c11a95",
+      "line_ranges": [
+        [
+          169,
+          177
+        ],
+        [
+          214,
+          240
+        ],
+        [
+          269,
+          279
+        ]
+      ]
+    }
+  ],
+  "existing_source_pins": {
+    "src/trader_domain/exec_ids.py": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945",
+    "src/trader_domain/venue_models.py": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985",
+    "src/trader_domain/venue_ports.py": "dfa4bcaee343214cdb55a7d5187ef6ec046aea078972cd26079c634372aa9466",
+    "src/trader_domain/user_events.py": "c46eb8157b2a8704a78098c7dca3af20e1d839ef38104fdd08e3d9c452ee53d3",
+    "src/trader_domain/exchange_models.py": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe",
+    "src/trader_domain/contract_family.py": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+    "tests/unit/execution/test_oms_properties.py": "1d211602257c1ad7df7e6871875332226ce9ae2d2b45abfe24bceee9d75773bd"
+  },
+  "e2_absent_current_paths": {
+    "src/trader_domain/exec_machine.py": false,
+    "src/trader_domain/exec_plan.py": false,
+    "src/trader_domain/exec_journal.py": false,
+    "tests/unit/execution/test_order_table.py": false,
+    "tests/unit/execution/test_intent_table.py": false,
+    "tests/unit/execution/test_trade_table.py": false,
+    "tests/unit/execution/test_plan.py": false,
+    "tests/unit/execution/test_journal_model.py": false,
+    "tests/unit/execution/test_journal_sink_contract.py": false
+  },
+  "original_family_values": {
+    "CRYPTO_PERPETUAL": "CRYPTO_PERPETUAL",
+    "QUARTERLY_DELIVERY": "QUARTERLY_DELIVERY",
+    "TRADIFI_PERPETUAL": "TRADIFI_PERPETUAL",
+    "COIN_M_PERPETUAL": "COIN_M_PERPETUAL",
+    "COIN_M_DELIVERY": "COIN_M_DELIVERY",
+    "UNKNOWN": "UNKNOWN"
+  },
+  "all3_family_qualification": "Mandatory family fields exist on VenueOrder, VenueAlgo and VenuePosition. This means three DTO classes, not three values of ContractFamily. Reuse all existing family values without symbol-name inference.",
+  "property_file_old_definition_AST_hashes": {
+    "test_op4_raw_classifier_is_total_and_success_requires_clean_http_200": "e39e1c84bd559ed9913268004437b3cd5e5451746766ffbbd2ae39d72136555f",
+    "test_op4_native_sent_body_never_turns_parse_uncertainty_into_success": "653d0b5a898b49ba2da36d4c86f37d35660ae5b03b93b8ceb6da4a621d797c93",
+    "test_cross_book_client_ids_have_distinct_full_ids_and_digest_suffixes": "fdaa540042434b270cb6e35167c376c81dd9f2ab6e119ff109eb9b1a74978c6f"
+  },
+  "property_file_old_assert_nodes": 26,
+  "worktree_inventory_scope": "Only canonical .claude/worktrees immediate names plus exact exec_ids/exec_machine/exec_plan/exec_journal existence. E1 DTO path materialized only in codex-p5-e1-vocabulary among those checked. The three E2 producer paths were absent in every immediate worktree; the nine listed E2 producer/test paths were additionally checked absent in current PR15. No Git, history or full-cache scan.",
+  "claims": "Current board has E1 repair/gate ownership and P6 claims, no active E2 machine claim in inspected current rows. ROOT must publish a new exact disjoint claim before coding.",
+  "checks_by_author": {
+    "native": 0,
+    "pytest": 0,
+    "Git": 0,
+    "source_edits": 0,
+    "credential_reads": 0,
+    "model_calls": 0
+  }
+}

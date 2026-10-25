@@ -1,0 +1,131 @@
+--- a/tests/unit/scaffold/test_no_windows.py
++++ b/tests/unit/scaffold/test_no_windows.py
+@@ -33,18 +33,52 @@
+ WINDOWS_EXECUTABLES = frozenset({"powershell", "powershell.exe", "pwsh.exe", "cmd.exe"})
+ 
+ 
++# The guard observes only these exact sinks and their receiver prefixes. All
++# other paths have the same irrelevant meaning; retaining arbitrary strings
++# through cyclic aliases creates an unbounded language, not extra evidence.
++_OTHER_ORIGIN = "<unrelated-origin>"
++_MARKER_DESCENDANT = "pytest.mark.*"
++_OBSERVED_ORIGINS = (
++    WINDOWS_APIS
++    | PLATFORM_OPERANDS
++    | DYNAMIC_LOADERS
++    | {"getattr", "pytest.mark"}
++    | {
++        f"{platform}.{method}"
++        for platform in PLATFORM_OPERANDS
++        for method in ("startswith", "endswith")
++    }
++)
++_ORIGIN_PREFIXES = frozenset(
++    prefix
++    for origin in _OBSERVED_ORIGINS
++    for index in range(1, len(origin.split(".")) + 1)
++    for dotted in (".".join(origin.split(".")[:index]),)
++    for prefix in (dotted, dotted.removesuffix("()"))
++)
++
++
++def _project_origin(origin: str) -> str:
++    """Finite observation lattice; divergence cannot regain a receiver prefix."""
++    if origin in _ORIGIN_PREFIXES:
++        return origin
++    if origin.startswith("pytest.mark."):
++        return _MARKER_DESCENDANT
++    return _OTHER_ORIGIN
++
++
+ def _origins(node: ast.AST, bindings: dict[str, set[str]]) -> set[str]:
+     if isinstance(node, ast.Name):
+-        return bindings.get(node.id, {node.id})
++        return bindings.get(node.id, {_project_origin(node.id)})
+     if isinstance(node, ast.Attribute):
+-        return {f"{base}.{node.attr}" for base in _origins(node.value, bindings)}
++        return {_project_origin(f"{base}.{node.attr}") for base in _origins(node.value, bindings)}
+     if isinstance(node, ast.Call):
+-        return {f"{base}()" for base in _origins(node.func, bindings)}
++        return {_project_origin(f"{base}()") for base in _origins(node.func, bindings)}
+     return set()
+ 
+ 
+ def _bindings(tree: ast.Module) -> dict[str, set[str]]:
+-    """Retain all declared origins; a later alias cannot erase a Windows dependency."""
++    """Join finite relevant origins until stable, including self/mutual aliases."""
+     found: dict[str, set[str]] = {}
+     assignments: list[tuple[str, ast.expr]] = []
+     for node in ast.walk(tree):
+@@ -52,12 +86,12 @@
+             for alias in node.names:
+                 top = alias.name.split(".")[0]
+                 found.setdefault(alias.asname or top, set()).add(
+-                    alias.name if alias.asname else top
++                    _project_origin(alias.name if alias.asname else top)
+                 )
+         elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+             for alias in node.names:
+                 found.setdefault(alias.asname or alias.name, set()).add(
+-                    f"{node.module}.{alias.name}"
++                    _project_origin(f"{node.module}.{alias.name}")
+                 )
+         elif isinstance(node, ast.Assign):
+             assignments.extend(
+@@ -65,7 +99,7 @@
+             )
+         elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name) and node.value:
+             assignments.append((node.target.id, node.value))
+-    for _ in range(len(assignments) + 1):
++    while True:
+         changed = False
+         for name, value in assignments:
+             origins = _origins(value, found)
+@@ -384,3 +418,47 @@
+ ) -> None:
+     assert windows_uses(source, product=True)
+     assert windows_uses(source, product=False)
++
++
++@pytest.mark.parametrize(
++    "source",
++    [
++        "alias = alias.member\n",
++        "left = right.branch\nright = left.leaf\n",
++        "callback = callback()\n",
++        "alias = seed\n" + "alias = alias.left\nalias = alias.right\n" * 32,
++    ],
++)
++def test_cyclic_alias_paths_reach_a_finite_non_windows_fixed_point(source: str) -> None:
++    assert windows_uses(source, product=True) == []
++    assert windows_uses(source, product=False) == []
++
++
++@pytest.mark.parametrize(
++    "source",
++    [
++        "import ctypes as native\nnative = native.child\nnative.WinDLL('kernel32')\n",
++        "import ctypes\nleft = right\nright = left\nright = ctypes\nleft.WinDLL('kernel32')\n",
++        "import sys\nhost = sys\nhost = host.child\nif host.platform == 'win32': start()\n",
++        "import os\nleft = right\nright = left\nright = os\nif left.name in ('nt',): start()\n",
++        (
++            "import importlib\nloader = importlib\nloader = loader.child\n"
++            "loader.import_module('win32cred')\n"
++        ),
++        (
++            "import pytest\nmarker = pytest.mark.custom\nmarker = marker.tail\n"
++            "@marker.windows_only\ndef test_old(): pass\n"
++        ),
++        "from ctypes import WinDLL\nload = load()\nload = WinDLL\nload('kernel32')\n",
++    ],
++)
++def test_cyclic_alias_join_never_erases_a_reachable_windows_sink(source: str) -> None:
++    assert windows_uses(source, product=True)
++
++
++def test_finite_alias_projection_has_no_arbitrary_chain_length_cutoff() -> None:
++    # Reversed declarations need a real fixed point; no iteration cap donates a pass.
++    lines = ["import ctypes", "alias_0 = ctypes"]
++    lines.extend(f"alias_{index} = alias_{index - 1}" for index in range(256, 0, -1))
++    lines.append("alias_256.WinDLL('kernel32')")
++    assert windows_uses("\n".join(lines), product=True)

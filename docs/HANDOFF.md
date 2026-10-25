@@ -8,7 +8,7 @@ commit. History stays in git; this file says only what is true now.
 - كل تشغيل المنتج على Linux في حاويات CCR2116. اللابتوب للتطوير والفحوص والمزامنة والتصفح؛ النشر ومزامنة ملفات الراوتر مؤجلان بطلب المستخدم.
 - الرابعة مكتملة ومنشورة ومدموجة عبر PR9. إصلاح تشغيل Linux مكتمل ضمن نطاق PR18 ومدموج رسميًا؛ لا تعاد فحوصهما المنتهية.
 - الخامسة: نتائج UserEvent133 والنطاق56 وماسحه وواجهة الأحداث2 محفوظة. أُصلح ربط حارس E0 ونجحت حالاته الـ18؛ صُححت قائمة خزنة A3 ونجحت حالاتها الخمس وبقيت بوابته الكاملة، وتجارب E1 الثماني والبوابات النهائية؛ هذه ليست مرحلة مكتملة بعد.
-- السادسة: مكونات الخادم وIMAGE المنجزة محفوظة، ومراجعة مصدر الأساسات مغلقة. SF1 والتوثيق السلطوي والتوصيل وبقية المرحلة مفتوحة؛ الحسابات والاشتراكات مؤجلة.
+- السادسة: مكونات الخادم وIMAGE وأدلة نواة قراءة وكتابة SF1 محفوظة، ومراجعة مصدر الأساسات مغلقة. SF1 والتوثيق السلطوي والتوصيل وبقية المرحلة مفتوحة؛ الحسابات والاشتراكات مؤجلة.
 - اكتملت بوابة PR10؛ بوابة E0 انتهت بإخفاقين في حارس التوقيع بعد انتقال Linux؛ بوابة أساسات السادسة انتهت بإخفاق واحد هو خانة GrokS09. PR10 دُمج رسميًا بعد نجاح البوابة الكاملة ومراجعة المصدر؛ PR14 لديه إصلاح محدد، وPR13 أظهر الإخفاق نفسه في المسارين بسبب خانة GrokS09 غير المكتملة. لا يثبت القبول بفحص مركز أو CI فارغ.
 - متابعة العشر دقائق متوقفة؛ العمل المباشر والمتوازي ومزامنة GitHub والأدلة مستمرة.
 
@@ -78,25 +78,27 @@ commit. History stays in git; this file says only what is true now.
   plus old15 NONTERMINAL source-order controls from97c0/2df71458. Original V5INFRA/0single16
   packet remains, no fabricated16IDs/fresh15pass claim; independent review accepts bounded
   kernel adequacy, not full IMAGE/P6. Do not repeat completed22/65/149/unchanged15.
-- **P6 actualfullgate TERMINAL RED (no retest):** source6f90/all1379/ZIP3522df9a unchanged,
-  native97452 CONSUMED/rawaa41b350. A35692PASS+1FAIL/B35692PASS+1FAIL/0errorSkip; stricttools
-  GREEN. Exactlyoneuniquefailure test_fixture_conformance::test_the_corpus_has_one_file_per_cell_and_nothing_else
-  inbothlegs: missing(grok_cli,S09). ROOTdisposition p6-terminal-corpus-and-next-claim/.
-  Primary17000 remains111required=4xS01-S26+7controls/110present/noextras; count111 is correct.
-  S09 isnotminimumCAPTUREDsubset, alreadyexistingminimum metadata retained. Trustedobserver/
-  actualunverifiedGrokshape remainOPEN, no invented event/capture/pin/status or countwaiver.
-  handoff_audit CLAIMED bounded code/primaryclarification toidentifytruthfulimplementablenextsourcepath
-  withoutaccounts; reuseinventory/report, no repeat. SF1/RootPolicy/charter/attestation/authority/
-  observer/context/runtimewiring/fullP6 OPEN; fourproductionpinsUNKNOWN/publicentryHELD.
-- **SF1 twoactualfindings SOURCEFIXED d8d7d5b0 (affectednative pending):** producer8fdecaec/
-  test1287de04, privateFDhelperrename alphaequivalent (noSCOPEgrant/scanner change), same
-  existingfstat distinguishes postrename originalnlink0 fromhardlinknlink2; retainTrueuntil
-  postcheckvalidates, noadditionalIO/retry/unlink. Old42testdefs/142asserts andentireoldtest
-  prefix BYTEEXACT, addsoneactualhardlinkno-op control. Syntax/Ruff/format/mypy2 GREEN,
-  1327protectedoldfiles exact. ROOTupdatesONLY2manifestSHAvalues, alloldkinds/bindings fixed.
-  Originalfa219387 c9a6/all1393/107PASS+1SCOPEFAIL andreview6da3HOLD retained. SAMEfinalbatch
-  resolution+actualaffected7 next (newhardlink,oldpostswap,3writepositives,dirfsync,SCOPE1),
-  notblind107replay/fresh109claim. SF1wholegate/fullP6/consumertrust stillOPEN.
+- **P6 S09 actualRED/architecture clarified, no inventedcell:** source6f90/all1379/aa41
+  A35692PASS+1FAIL/B35692PASS+1FAIL/0errorSkip remains; exactmissingGrokS09/111required110present.
+  Primary17000 retained/no recount. Earlierfivepathproposal6577 corrected byarchitectural
+  addendum9427b00c: SAFE_BOX cannotimportdomainobserver, AttestFrame remains successonly,
+  actualbackend abstract. Closure requires SBproducer+ownedpipes/controlEOF -> newnegative
+  faultprotocol/server(noattest) -> independentlycodedUID1120authenticatedIPCclient -> native
+  normalization/classify/refusal. No crossimport/sharedmodule/grant/forgedobservedflag/enum.
+- **P6 nextactualprogramming CLAIMED:** handoff_audit NEWONLY SBattestd/tool_watch.py and
+  tests/safebox/attestd/test_tool_watch.py in SAMEPR13branch/currentsource9f0 (beforeDOCclaim).
+  OneSB-only strictincrementalGrokDOCtool detector+realownedpipe/controlEOF consumer; native
+  localcontrolledwriter iscomponentproofonly, notvendor/UID1120/productionattestationproof.
+  ROOT2manifestFILErows/docs/Git/native. No S09fixtureyet: kernelalonekeeps110/actualRED,
+  frozenjsonargv/current1.0.52channelstillUNVERIFIED, accounts/router/paidcalls/LIVEdeferred.
+- **SF1 boundedREAD+WRITE component CLOSED, notfullgate/P6:** e070/all1393/ZIPd08b7de5,
+  producer8fdecaec/test1287de04/manifest5f442e16. Actualaffected7PASS0failerrorSkip/raw920f0092
+  (hardlinkno-op+postswap+3realwrite modes+dirfsync+wholeSCOPE1), native87785 CONSUMED.
+  SAMEfinalbatch resolutiona870ad70 CLOSED0openfindings, original6da3HOLD/fa219RED retained.
+  Old42defs/142asserts+entiretestprefix byteexact; original107passes sourcequalified, no blind
+  replay/fresh109/fullgateclaim. Read/Writemechanics usable; orphanmaintenance/consumeruidgid/
+  actualtrust/signatureloader/approval/seq/authority andfullP6 remainOPEN. PRbranchsource is
+  preserved; requiredwholegate waitscoherentacceptedE0+realS09dependency, no knownREDreplay.
 - **E1 eightcampaign preparation COMPLETE e74fd7d5 (native0):** cache builder59885027 and
   savedresultsauditor4dca2e95/strict4driverbytesexact/static8PASS. No archivebound untilactual
   acceptedE0. ROOTrelease pins actualhead/manifest/ZIP/image/gate/profile/locks/adoption and
@@ -138,10 +140,11 @@ commit. History stays in git; this file says only what is true now.
 
 | Task | Machine | State |
 |---|---|---|
+| Phase6 Grok tool observer and owned-pipe kernel | win-naji; Codex01a16a93 handoff_audit/ROOTcoord; SAMEPR13 | CLAIMED NEW2 tool_watch.py+tests/safebox/attestd/test_tool_watch.py only/9427addendum. StrictSBstdlibdetector+actualownedpipe/controlEOF/latch, no crossimport/protocol/authforge/grants/S09fixture. ROOTmanifest2rows/Git/native; kernelalone notS09closure orproductionactivation. |
 | P5 E0 Linux CORE A3 signer baseline reconciliation | win-naji; Codex01a16a93 kr4_review/ROOTcoord; PR14 | CLOSED source9aa3/rulea61e/testd3b3/acceptedREAD3+CORE2/static2GREEN andSAMEfinalsource resolutiond0d72c91. Actual5PASS5c9a9338/f1cc/all1312. Officialcorrectedwholegate53776RUNNINGONCE, currentPR14mergependingactualGREEN. |
-| Phase6 SF1 final integrated source review | win-naji; Codex01a16a93 linux_final_review/ROOTcoord | HOLD6da3e7de oneP2 hardlinkrename no-op tempflagfalse; actualFIRSTfa219107PASS+1SCOPEFAIL/0skip. Authorprovidercorrects source+newnativehardlinkcontrol/old42assertASTpreserved; SAMEfinalbatchresolutionafteractualnewpins/evidence. |
-| Phase6 GrokS09 concrete programming clarification | win-naji; Codex01a16a93 kr4_review/ROOTcoord | CLAIMED handoff_audit cache-only concreteobserver/code route, replacesunusedKR4attribution. Actualaa41onlyS09/35692+1each, reuse17000/59e2. No inventory/history/native replay or inventedframe/capture/status/pin/countwaiver. |
-| Phase6 SF1 verified READ kernel | win-naji; Codex01a16a93 provider_final_review/ROOTcoord; codex/p6-sf1-read | SOURCEFIXEDd8d7d5b0/8fdecaec/1287de04; exactold42testdefs/142asserts+onehardlinkregression, noSCOPEgrant/scanner/frozenassertweakening. ROOT2manifestSHAupdate/coherentcommit thenaffected7+SAMEbatchresolution; original107qualified/fullscopecurrentnotaccepted. |
+| Phase6 SF1 final integrated source review | win-naji; Codex01a16a93 linux_final_review/ROOTcoord | CLOSED SAMEbatchresolutiona870ad70/zeroopen sourcefindings on e070 +actualaffected7PASS920f0092. Original6da3reportbyteexact; old42defs142assertprefixexact/native107qualified only. No fullgate/P6acceptance. |
+| Phase6 GrokS09 concrete programming clarification | win-naji; Codex01a16a93 kr4_review/ROOTcoord | CLOSED6577proposal correctedbyarchitectural9427addendum; initial5pathsinsufficient(noSB/domaincrossimports). Fullfault/authclient/normalizerrouteexplicit; ROOTclaimsusableSBobserverkernel2files next. S09/110/aa41REDheld untilactualfullbridge. |
+| Phase6 SF1 verified READ kernel | win-naji; Codex01a16a93 provider_final_review/ROOTcoord; codex/p6-sf1-read | BOUNDEDREAD+WRITECLOSED e070/8fde/1287/manifest5f4; actualaffected7PASS920f0092/all1393/ZIPd08b +SAMEsourcefinala870CLOSED0. Original107sourcequalified/fa219+6da3failures retained/nofresh109. FullgateafterE0/S09/realconsumertrust/fullP6OPEN. |
 | P5 E1 adopted mutation campaign preparation | win-naji; Codex01a16a93 handoff_audit/ROOTcoord | COMPLETEe74fd7d5/builder59885027/auditor4dca2e95/strict4driverbyteexact/static8PASS; native0/noarchivebound. ROOTrelease onlyafteractualacceptedE0/frozenhead+archive+runtimepins. Missing4UNKNOWN/new4explicit, noprofile/oraclechanges. |
 | P5 E0 native phase-gate identity repair | win-naji; Codex01a16a93 kr4_review/ROOTcoord; PR14 | Nativeidentity5bea/finalresolution19407040/18PASS1d1aad3d retained. Currentd744 acceptedPR10integration. Actualoldfull1f90RED146ee286/2A3signingbaselinefailures each; KR4claimed exactsame2files correction/newaffected+gate; priorONEfinalbatch reopenednewfindings, no blanketallowance/runtimechanges. |
 | P5 E1 verification clarification independent review | win-naji; Codex01a16a93 foundation_final_review/ROOTcoord | CLOSED independentb643ec6b APPROVED exact verification-onlyerratum/8distinctcurrentfaults/oracles, originalmissing4 UNKNOWN/no equivalence. ROOTadopted explicitreceipt, native0/kill0. |

@@ -1,0 +1,99 @@
+{
+  "schema": "p5-e2-algo-independent-integrated-source-review-v1",
+  "status": "CHANGES_REQUESTED_THREE_CONCRETE_P1_FINDINGS",
+  "same_E2_integrated_batch": true,
+  "reviewer": "e1_guard_final_review independent of e1_contract_spotcheck source author",
+  "source_ready": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-algo-machine\\source-ready.json",
+  "source_ready_sha256": "0ff4da04e9adf39600b1dd486a5f4297c209b86065e4d70b14aa31dc84b9245e",
+  "source_pins": {
+    "src/trader_domain/exec_machine.py": "6b0c6612909ad7d7a19b42be4e9732cbd2693c0233d343c9f1c7d68fc654159a",
+    "src/trader_domain/user_events.py": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f",
+    "tests/unit/execution/test_algo_table.py": "4865b0f39cfa67445dbe4f2c896a6dc52a2be80a49225aade57e958c64f43eb2",
+    "tests/unit/execution/test_user_events.py": "ceabcfd53418e59a5ffc692a4346fad73718e1e63a1485ce920d08692af2d71a"
+  },
+  "proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-algo-final-review\\source-proof.json",
+  "proof_sha256": "2478256ff3a08873358dc10aeed8b0c8126ec528cd4064100c45d3d4c8c8aa4f",
+  "scope": "Only additive A1\u2013A13 + native nullable rm OWN4. Original normal20cd/124case qualification stays closed; no old findings reopened. JournalOWN3 is disjoint and not reviewed here.",
+  "findings": [
+    {
+      "id": "E2-ALGO-01-ENGINE-TIME-WATERMARK",
+      "priority": "P1",
+      "path": "src/trader_domain/exec_machine.py",
+      "line": 1646,
+      "scope": "_algo_engine",
+      "problem": "A same-priority untimed engine query clears engine_last_exchange_ms, allowing an older later query to retire the protective algo.",
+      "primary": ".cache/p5-design/PLAN.md:670 native exchange-time precedence and704\u2013705 A3/A4 actual engine-order tracking.",
+      "typed_witness": {
+        "start": "AlgoRecord TRIGGERED with actual CHILD_ID; all observations same scope/key/family and exact childOrderId.",
+        "steps": [
+          "Q VenueOrder statusPARTIALLY_FILLED,quantity10,executed1,update_time_ms2000,receiverN: records engine_last_exchange_ms2000.",
+          "Q same native childPARTIALLY_FILLED,executed1,update_time_msNone,receiverN+1: olderFalse/timeless_weakerFalse sincebothQ; assignment engine_last_exchange_ms=None erases known clock.",
+          "Q samechild CANCELED,executed1,update_time_ms1000,receiverN+2: previousNone bypasses older check and state becomes CANCELED."
+        ],
+        "current_bad_result": "Older native CANCELED query retires algo despite stronger known child update2000; no invalid DTO or guessed clock is needed.",
+        "native_status": "UNEXECUTED_READ_ONLY_CONTROL_FLOW_WITNESS"
+      },
+      "required_fix": "Preserve known child native time/source watermark or hold untimed observation; do not infer times from receiver/E/T acrossfields. Add exact3step regression and equal-timeQ/S/source controls only as affected.",
+      "test_gap": "Existing test813 covers untimed weaker STREAM afterQ only; it misses untimed samepriorityQ erasing known Q time."
+    },
+    {
+      "id": "E2-ALGO-02-POSITION-WATERMARK",
+      "priority": "P1",
+      "path": "src/trader_domain/exec_machine.py",
+      "line": 1258,
+      "scope": "_algo_position",
+      "problem": "Position refresh validates only against original expiry time, so an older flat read can overwrite a newer known open position and suppress required protection/emergency effects.",
+      "primary": ".cache/p5-design/PLAN.md:706\u2013708 A6/A7 require actual fresh flat/open position;670 observation freshness, never infer flat on missing/older evidence.",
+      "typed_witness": {
+        "start": "EXPIRED algo with expired_observed_mono_ns10s, accepted bound VenuePosition signed_quantity2 observed20s.",
+        "input": "AlgoPositionEvidence with same-scope/key/family accepted flat0 ReadObservation observed11s, bundle observed21s.",
+        "path": "_algo_read minimumexpired10s<=read11s<=now21s accepts; _algo_position replaces OPEN20s with FLAT11s; _algo_expiry sees flat and returns empty effects.",
+        "current_bad_result": "Known newer open exposure loses PROTECTION_MISSING and deadline-driven emergency to stale flat evidence.",
+        "native_status": "UNEXECUTED_READ_ONLY_CONTROL_FLOW_WITNESS"
+      },
+      "required_fix": "Honor existing position_observed_mono_ns watermark in addition to expiry/minimum, and reject/hold older reads; no flatverified boolean/default values/new time domains. Add exact stale-flat-over-newer-open regression plus newer-realflat positive.",
+      "test_gap": "Existing stale position test496 covers before expiry, not before the latest accepted position observation."
+    },
+    {
+      "id": "E2-ALGO-03-CANCEL-WAIT-SAFETY-DEADLINE",
+      "priority": "P1",
+      "path": "src/trader_domain/exec_machine.py",
+      "line": 1708,
+      "scope": "_algo_timer and _algo_remember terminal cleanup",
+      "problem": "A residual -4117 read delay takes precedence over safety deadlines after a later native EXPIRED outcome has resolved the cancel wait.",
+      "primary": ".cache/p5-design/PLAN.md:708 A7 re-place within deadline else emergency;709 A8 read after500ms neverresend doesnotwaive A7 deadline.",
+      "typed_witness": {
+        "start": "ACKED algo with explicit original protection deadline t0+200ms.",
+        "steps": [
+          "LocalCANCEL_SENT thenREST-4117 at t0 sets cancel_read_due=t0+500ms.",
+          "Bound STREAMEXPIRED at t0+10ms plus accepted current OPENposition at t0+10ms transitionsEXPIRED and requestsreplacement; _algo_remember clearspending_op but leaves cancel_read_due.",
+          "Timer at t0+200ms+1ns (<cancel_read_due) dispatches _algo_cancel_timer first and returns record,() instead of A7 emergency."
+        ],
+        "current_bad_result": "Cancellation read wait delays emergency after original protection deadline, despite confirmed native expiry and known open position.",
+        "native_status": "UNEXECUTED_READ_ONLY_CONTROL_FLOW_WITNESS"
+      },
+      "required_fix": "Clear obsolete cancel wait when definitive native status resolves it and/or make safety deadline effects take precedence. Preserve exact500ms read/noresend for genuinely pendingcancel and explicit original deadline. Add actual sequential race regression and existing pending500ms boundary remains.",
+      "test_gap": "Existing -4117 test532 covers read timing alone; expiry/deadline cross-state race is absent."
+    }
+  ],
+  "reviewed_sound_bounds": [
+    "Strict native record/request/scope/key/family/opaquechildID binding; no engineCID inference.",
+    "FINISHEDalone never means terminalsuccess; bound childnative FILLED/CANCELED/EXPIRED required, inconsistentFILLED quantities held.",
+    "Unknown states/ASYNC_ACCEPT missingfacts stay held; other venue numeric Binancecodes do not acquire Binance semantics.",
+    "Required nullable native rm Text|None has no default, retains explicit rawreason; inverseeventmodule and old25tests/88asserts preserved.",
+    "A13 uses explicit receiver-monotonic triggering interval and actual QUERY, without substituting stream E/T/triggerTime for algo updateTime.",
+    "No productIO/runtime clock reads/newGuardCode/attestation/sender or primitive imports; effects remain DATA."
+  ],
+  "functional_native_status": "ROOT pending; reviewer ran0tests/native/productimports. StaticauthorGREEN is retained but doesnotresolve three control-flow witnesses.",
+  "recommended_next": "Author adds all3 countertests in ONE test-only batch; ROOT freezes/runs their specific before-witnesses, then author fixes only affected ALGO functions; fresh affected tests and SAME independentbatch resolution. No normal124/E1/UserEvent133 replay.",
+  "full_E2_accepted": false,
+  "Phase5_accepted": false,
+  "source_review_closed": false,
+  "reviewer_actions": {
+    "source_docs_Git_mutations": 0,
+    "pytest_native_Docker": 0,
+    "productimports": 0,
+    "spawn": 0,
+    "writes": "Only p5-e2-algo-final-review/source-proof.json + source-review.json"
+  }
+}

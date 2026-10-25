@@ -1,0 +1,221 @@
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\brain\cli_fixtures.py:312:5
+    |
+310 |     """Only the declared synthetic Grok S09 can use the controlled-pipe adapter."""
+311 |     assert fixture.provider is ProviderId.GROK_CLI
+312 |     assert fixture.scenario == "S09" and fixture.provenance == "SYNTHETIC"
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+313 |     assert fixture.kind == "owned_tool_fault" and fixture.not_applicable is None
+314 |     assert fixture.exit_code is None and fixture.signal is None and fixture.stop is None
+    |
+help: Break down assertion into multiple parts
+    |
+311 |     assert fixture.provider is ProviderId.GROK_CLI
+    -     assert fixture.scenario == "S09" and fixture.provenance == "SYNTHETIC"
+312 +     assert fixture.scenario == "S09"
+313 +     assert fixture.provenance == "SYNTHETIC"
+314 |     assert fixture.kind == "owned_tool_fault" and fixture.not_applicable is None
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\brain\cli_fixtures.py:313:5
+    |
+311 |     assert fixture.provider is ProviderId.GROK_CLI
+312 |     assert fixture.scenario == "S09" and fixture.provenance == "SYNTHETIC"
+313 |     assert fixture.kind == "owned_tool_fault" and fixture.not_applicable is None
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+314 |     assert fixture.exit_code is None and fixture.signal is None and fixture.stop is None
+315 |     assert fixture.stderr == "" and fixture.model is not None
+    |
+help: Break down assertion into multiple parts
+    |
+312 |     assert fixture.scenario == "S09" and fixture.provenance == "SYNTHETIC"
+    -     assert fixture.kind == "owned_tool_fault" and fixture.not_applicable is None
+313 +     assert fixture.kind == "owned_tool_fault"
+314 +     assert fixture.not_applicable is None
+315 |     assert fixture.exit_code is None and fixture.signal is None and fixture.stop is None
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\brain\cli_fixtures.py:314:5
+    |
+312 |     assert fixture.scenario == "S09" and fixture.provenance == "SYNTHETIC"
+313 |     assert fixture.kind == "owned_tool_fault" and fixture.not_applicable is None
+314 |     assert fixture.exit_code is None and fixture.signal is None and fixture.stop is None
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+315 |     assert fixture.stderr == "" and fixture.model is not None
+316 |     assert model_accepted(SPECS[fixture.provider], fixture.model)
+    |
+help: Break down assertion into multiple parts
+    |
+313 |     assert fixture.kind == "owned_tool_fault" and fixture.not_applicable is None
+    -     assert fixture.exit_code is None and fixture.signal is None and fixture.stop is None
+314 +     assert fixture.exit_code is None and fixture.signal is None
+315 +     assert fixture.stop is None
+316 |     assert fixture.stderr == "" and fixture.model is not None
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\brain\cli_fixtures.py:315:5
+    |
+313 |     assert fixture.kind == "owned_tool_fault" and fixture.not_applicable is None
+314 |     assert fixture.exit_code is None and fixture.signal is None and fixture.stop is None
+315 |     assert fixture.stderr == "" and fixture.model is not None
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+316 |     assert model_accepted(SPECS[fixture.provider], fixture.model)
+    |
+help: Break down assertion into multiple parts
+    |
+314 |     assert fixture.exit_code is None and fixture.signal is None and fixture.stop is None
+    -     assert fixture.stderr == "" and fixture.model is not None
+315 +     assert fixture.stderr == ""
+316 +     assert fixture.model is not None
+317 |     assert model_accepted(SPECS[fixture.provider], fixture.model)
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+  --> tests\unit\brain\owned_fault_fixture.py:58:26
+   |
+56 |         read_fd, write_fd = os.pipe()
+57 |         control, peer = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
+58 |         peer.setblocking(False)
+   |                          ^^^^^
+59 |
+60 |         async def owner() -> None:
+   |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\brain\owned_fault_fixture.py:110:5
+    |
+108 |     found = await ToolFaultExecution(factory).execute(call)
+109 |     assert type(found) is ObservedToolFault
+110 |     assert factory.opens == 1 and factory.control_eofs == 1 and factory.finished
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+111 |     assert factory.completion is not None and factory.completion.done()
+112 |     payload = found.payload_for(call)
+    |
+help: Break down assertion into multiple parts
+    |
+109 |     assert type(found) is ObservedToolFault
+    -     assert factory.opens == 1 and factory.control_eofs == 1 and factory.finished
+110 +     assert factory.opens == 1 and factory.control_eofs == 1
+111 +     assert factory.finished
+112 |     assert factory.completion is not None and factory.completion.done()
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\brain\owned_fault_fixture.py:111:5
+    |
+109 |     assert type(found) is ObservedToolFault
+110 |     assert factory.opens == 1 and factory.control_eofs == 1 and factory.finished
+111 |     assert factory.completion is not None and factory.completion.done()
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+112 |     payload = found.payload_for(call)
+113 |     # This public decoder grants no peer/receipt authority. The normalizer caller
+    |
+help: Break down assertion into multiple parts
+    |
+110 |     assert factory.opens == 1 and factory.control_eofs == 1 and factory.finished
+    -     assert factory.completion is not None and factory.completion.done()
+111 +     assert factory.completion is not None
+112 +     assert factory.completion.done()
+113 |     payload = found.payload_for(call)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\brain\test_fixture_conformance.py:304:5
+    |
+302 | def test_owned_s09_declares_synthetic_component_and_no_cli_result() -> None:
+303 |     fixture = load(_owned_s09_path())
+304 |     assert fixture.provider is ProviderId.GROK_CLI and fixture.scenario == "S09"
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+305 |     assert fixture.provenance == "SYNTHETIC" and fixture.kind == "owned_tool_fault"
+306 |     assert fixture.exit_code is None and fixture.signal is None and fixture.stop is None
+    |
+help: Break down assertion into multiple parts
+    |
+303 |     fixture = load(_owned_s09_path())
+    -     assert fixture.provider is ProviderId.GROK_CLI and fixture.scenario == "S09"
+304 +     assert fixture.provider is ProviderId.GROK_CLI
+305 +     assert fixture.scenario == "S09"
+306 |     assert fixture.provenance == "SYNTHETIC" and fixture.kind == "owned_tool_fault"
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\brain\test_fixture_conformance.py:305:5
+    |
+303 |     fixture = load(_owned_s09_path())
+304 |     assert fixture.provider is ProviderId.GROK_CLI and fixture.scenario == "S09"
+305 |     assert fixture.provenance == "SYNTHETIC" and fixture.kind == "owned_tool_fault"
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+306 |     assert fixture.exit_code is None and fixture.signal is None and fixture.stop is None
+307 |     assert fixture.expect_reason == "PROV.LOCKDOWN_VIOLATION"
+    |
+help: Break down assertion into multiple parts
+    |
+304 |     assert fixture.provider is ProviderId.GROK_CLI and fixture.scenario == "S09"
+    -     assert fixture.provenance == "SYNTHETIC" and fixture.kind == "owned_tool_fault"
+305 +     assert fixture.provenance == "SYNTHETIC"
+306 +     assert fixture.kind == "owned_tool_fault"
+307 |     assert fixture.exit_code is None and fixture.signal is None and fixture.stop is None
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\brain\test_fixture_conformance.py:306:5
+    |
+304 |     assert fixture.provider is ProviderId.GROK_CLI and fixture.scenario == "S09"
+305 |     assert fixture.provenance == "SYNTHETIC" and fixture.kind == "owned_tool_fault"
+306 |     assert fixture.exit_code is None and fixture.signal is None and fixture.stop is None
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+307 |     assert fixture.expect_reason == "PROV.LOCKDOWN_VIOLATION"
+308 |     assert fixture.expect_detail == "tool_use:attestd_tool_event"
+    |
+help: Break down assertion into multiple parts
+    |
+305 |     assert fixture.provenance == "SYNTHETIC" and fixture.kind == "owned_tool_fault"
+    -     assert fixture.exit_code is None and fixture.signal is None and fixture.stop is None
+306 +     assert fixture.exit_code is None and fixture.signal is None
+307 +     assert fixture.stop is None
+308 |     assert fixture.expect_reason == "PROV.LOCKDOWN_VIOLATION"
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\brain\test_fixture_conformance.py:309:5
+    |
+307 |     assert fixture.expect_reason == "PROV.LOCKDOWN_VIOLATION"
+308 |     assert fixture.expect_detail == "tool_use:attestd_tool_event"
+309 |     assert fixture.expect_output_json is None and fixture.expect_quota_until is None
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+310 |     assert "UID1120/1134" in fixture.derivation
+311 |     assert "no vendor capture" in fixture.source
+    |
+help: Break down assertion into multiple parts
+    |
+308 |     assert fixture.expect_detail == "tool_use:attestd_tool_event"
+    -     assert fixture.expect_output_json is None and fixture.expect_quota_until is None
+309 +     assert fixture.expect_output_json is None
+310 +     assert fixture.expect_quota_until is None
+311 |     assert "UID1120/1134" in fixture.derivation
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\brain\test_fixture_conformance.py:318:5
+    |
+316 |     assert fixture.model is not None
+317 |     observed = observe_owned_fixture(fixture.stdout, fixture.model)
+318 |     assert observed.factory_opens == 1 and observed.control_eofs == 1
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+319 |     assert observed.owner_finished
+320 |     assert type(observed.decoded) is FaultReply
+    |
+help: Break down assertion into multiple parts
+    |
+317 |     observed = observe_owned_fixture(fixture.stdout, fixture.model)
+    -     assert observed.factory_opens == 1 and observed.control_eofs == 1
+318 +     assert observed.factory_opens == 1
+319 +     assert observed.control_eofs == 1
+320 |     assert observed.owner_finished
+    |
+
+Found 12 errors.
+[*] 11 fixable with the `--fix` option.

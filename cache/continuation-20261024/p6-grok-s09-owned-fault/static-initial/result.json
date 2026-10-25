@@ -1,0 +1,62 @@
+{
+  "checks": [
+    {
+      "name": "ruff",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/unit/brain/cli_fixtures.py",
+        "tests/unit/brain/owned_fault_fixture.py",
+        "tests/unit/brain/test_fixture_conformance.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt",
+      "exit": 1,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-grok-s09-owned-fault\\static-initial\\ruff.log",
+      "sha256": "07ddc0ff1c927415743dfc8f8c76c70765a3d43d16ad36bc6a0b26230b28f2e4"
+    },
+    {
+      "name": "format",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--no-cache",
+        "--check",
+        "tests/unit/brain/cli_fixtures.py",
+        "tests/unit/brain/owned_fault_fixture.py",
+        "tests/unit/brain/test_fixture_conformance.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt",
+      "exit": 1,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-grok-s09-owned-fault\\static-initial\\format.log",
+      "sha256": "2b429ba39fba93fd857a101c8ba43b1f4482a46717125c5b0a6fc8062d4d907a"
+    },
+    {
+      "name": "mypy",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-X",
+        "utf8",
+        "-m",
+        "mypy",
+        "--config-file",
+        "pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-grok-s09-owned-fault\\static-initial\\mypy-cache",
+        "tests/unit/brain/cli_fixtures.py",
+        "tests/unit/brain/owned_fault_fixture.py",
+        "tests/unit/brain/test_fixture_conformance.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt",
+      "exit": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-grok-s09-owned-fault\\static-initial\\mypy.log",
+      "sha256": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24"
+    }
+  ],
+  "syntax3": true,
+  "native": 0,
+  "pytest": 0,
+  "product_runtime_imports": 0,
+  "mirror": false
+}

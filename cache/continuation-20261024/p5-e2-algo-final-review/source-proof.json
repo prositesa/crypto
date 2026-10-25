@@ -1,0 +1,39 @@
+{
+  "schema": "p5-e2-algo-independent-source-proof-v1",
+  "source_ready": "0ff4da04e9adf39600b1dd486a5f4297c209b86065e4d70b14aa31dc84b9245e",
+  "native_plan": "91846ae5c7ff7b852d3547b6120949aad4d8503430194117e11ff2aa2e45efee",
+  "author_proof": "3a6139f8492f7c457f1653e77ac91b1c7bcb6fd6125bf0ff120a5516a87a5ede",
+  "owned4_pins_rehashed_current_and_frozen": {
+    "src/trader_domain/exec_machine.py": "6b0c6612909ad7d7a19b42be4e9732cbd2693c0233d343c9f1c7d68fc654159a",
+    "src/trader_domain/user_events.py": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f",
+    "tests/unit/execution/test_algo_table.py": "4865b0f39cfa67445dbe4f2c896a6dc52a2be80a49225aade57e958c64f43eb2",
+    "tests/unit/execution/test_user_events.py": "ceabcfd53418e59a5ffc692a4346fad73718e1e63a1485ce920d08692af2d71a"
+  },
+  "normal_preimage": "20cda39e294f2465f895e24a29665758a0fb0452fc61135db907598d2e18b0bb",
+  "normal_entire_inverse_AST_exact": true,
+  "oldnormalclassesandfunctionsASTexact": true,
+  "oldnormal_table_property_and_E1protected7exact": {
+    "tests/unit/execution/test_order_table.py": "a1366666a632f87ad429a0eb7edd9a62e494006a7015ebfa57ac33f2f447a388",
+    "tests/unit/execution/test_oms_properties.py": "dcc696c85c411d47b5b745f7683c86584cbbf3f7915ee9a89022fafd09929a03",
+    "src/trader_domain/venue_models.py": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985",
+    "src/trader_domain/outcomes.py": "a718b650aead56222fa16acbd3b8de0b9c8d62c8f1e519bde9ed0486ae104333",
+    "src/trader_domain/exec_ids.py": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945",
+    "src/trader_domain/exchange_models.py": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe",
+    "src/trader_domain/venue_ports.py": "dfa4bcaee343214cdb55a7d5187ef6ec046aea078972cd26079c634372aa9466"
+  },
+  "rm_preservation": {
+    "annotation": "Text | None",
+    "no_default": true,
+    "whole_user_events_inverse_AST_exact": true,
+    "old_top_level_definitions": 30,
+    "old_test_definitions": 25,
+    "old_assertions": 88,
+    "only_helper_change": "algo_values adds explicit rejection_reason_raw None",
+    "new_rm_controls": [
+      "test_algo_native_failure_reason_is_required_nullable_and_lossless",
+      "test_algo_native_failure_reason_refuses_coercion_empty_and_nul"
+    ]
+  },
+  "reviewer_tooling_note": "Initial internal audit incorrectly counted all30 helper+test definitions as25 tests; count fixed to30defs/25tests; no product/test code or acceptance result was changed. AST comparison never executed product.",
+  "reviewer_product_imports_tests_native_sourceedits": 0
+}

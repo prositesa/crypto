@@ -1,0 +1,69 @@
+unformatted: File would be reformatted
+   --> tests\unit\brain\cli_fixtures.py:351:42
+    |
+350 |         found = classify_attestd_tool_fault(
+    -             observed.decoded.provider_id, observed.decoded.code.value,
+351 +             observed.decoded.provider_id,
+352 +             observed.decoded.code.value,
+353 |             now_utc=fixture.now_utc,
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\brain\owned_fault_fixture.py:78:22
+    |
+77  |             return OwnedCallSession(
+    -                 call, read_fd, control, framing=Framing.JSON_LINES,
+    -                 limits=_LIMITS, completion=completion,
+78  +                 call,
+79  +                 read_fd,
+80  +                 control,
+81  +                 framing=Framing.JSON_LINES,
+82  +                 limits=_LIMITS,
+83  +                 completion=completion,
+84  |             )
+--------------------------------------------------------------------------------
+103 |     digest = hashlib.sha256(PROJECT_ROOT.joinpath(__file__).read_bytes()).hexdigest()
+    -     table = load_profiles(raw.replace(b'tree_sha256 = ""',
+    -         b'tree_sha256 = "' + digest.encode("ascii") + b'"'))
+104 +     table = load_profiles(
+105 +         raw.replace(b'tree_sha256 = ""', b'tree_sha256 = "' + digest.encode("ascii") + b'"')
+106 +     )
+107 |     profile = table.for_peer(1134)
+    -     call = BoundCall(profile, CallRun(
+    -         "fixture-call", "fixture-episode", wire.CallKind.FINAL, "FINAL", model,
+    -         CallBody("controlled fixture system", "controlled fixture user"),
+    -     ))
+108 +     call = BoundCall(
+109 +         profile,
+110 +         CallRun(
+111 +             "fixture-call",
+112 +             "fixture-episode",
+113 +             wire.CallKind.FINAL,
+114 +             "FINAL",
+115 +             model,
+116 +             CallBody("controlled fixture system", "controlled fixture user"),
+117 +         ),
+118 +     )
+119 |     factory = _PipeFactory(data)
+--------------------------------------------------------------------------------
+127 |     decoded = decode_fault_payload(payload)
+    -     return OwnedFaultFixtureData(payload, decoded, factory.opens,
+    -                                 factory.control_eofs, factory.finished)
+128 +     return OwnedFaultFixtureData(
+129 +         payload, decoded, factory.opens, factory.control_eofs, factory.finished
+130 +     )
+131 |
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\brain\test_fixture_conformance.py:344:20
+    |
+343 | def test_owned_kind_cannot_be_donated_to_another_cell_or_process_result(
+    -     tmp_path: Path, field: str, value: object,
+344 +     tmp_path: Path,
+345 +     field: str,
+346 +     value: object,
+347 | ) -> None:
+    |
+
+3 files would be reformatted

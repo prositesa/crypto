@@ -1,0 +1,679 @@
+line-too-long: Line too long (102 > 100)
+  --> src\trader_domain\exec_machine.py:64:101
+   |
+63 | TERMINAL: Final = frozenset({
+64 |     OrderState.FILLED, OrderState.CANCELED, OrderState.EXPIRED, OrderState.REJECTED, OrderState.ABSENT
+   |                                                                                                     ^^
+65 | })
+   |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader_domain\exec_machine.py:190:101
+    |
+188 |         if self.pre_dispatch_position is not None:
+189 |             position = _position(self.pre_dispatch_position)
+190 |             if (position.scope, position.key, position.family) != (self.scope, self.key, self.family):
+    |                                                                                                     ^^
+191 |                 raise ValueError("E2_SCOPE_MISMATCH")
+192 |             object.__setattr__(self, "pre_dispatch_position", position)
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> src\trader_domain\exec_machine.py:268:101
+    |
+268 | def _local(order: OrderRecord, evidence: LocalEvidence) -> tuple[OrderRecord, tuple[OrderEffect, ...]]:
+    |                                                                                                     ^^^
+269 |     _time(evidence.observed_mono_ns)
+270 |     if type(evidence.action) is not LocalAction:
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> src\trader_domain\exec_machine.py:275:101
+    |
+273 |     if action is LocalAction.TX1_COMMITTED and order.state is None:
+274 |         return replace(order, state=OrderState.CREATED), _effect(EffectKind.HOLD_SYMBOL_LOCK)
+275 |     if action in {LocalAction.NOT_SENT, LocalAction.RESTART_NO_TX2} and order.state is OrderState.CREATED:
+    |                                                                                                     ^^^^^^
+276 |         return replace(order, state=OrderState.REJECTED), _effect(
+277 |             EffectKind.INTENT_FAILED, EffectKind.RELEASE_RESERVATION
+    |
+
+complex-structure: `_native_step` is too complex (16 > 12)
+   --> src\trader_domain\exec_machine.py:445:5
+    |
+445 | def _native_step(
+    |     ^^^^^^^^^^^^
+446 |     order: OrderRecord, evidence: OrderEvidence, native: _Native
+447 | ) -> tuple[OrderRecord, tuple[OrderEffect, ...]]:
+    |
+
+too-many-return-statements: Too many return statements (12 > 6)
+   --> src\trader_domain\exec_machine.py:445:5
+    |
+445 | def _native_step(
+    |     ^^^^^^^^^^^^
+446 |     order: OrderRecord, evidence: OrderEvidence, native: _Native
+447 | ) -> tuple[OrderRecord, tuple[OrderEffect, ...]]:
+    |
+
+too-many-branches: Too many branches (16 > 12)
+   --> src\trader_domain\exec_machine.py:445:5
+    |
+445 | def _native_step(
+    |     ^^^^^^^^^^^^
+446 |     order: OrderRecord, evidence: OrderEvidence, native: _Native
+447 | ) -> tuple[OrderRecord, tuple[OrderEffect, ...]]:
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> src\trader_domain\exec_machine.py:460:101
+    |
+458 |             return updated, effects + _effect(EffectKind.INCIDENT, EffectKind.VERIFY_ORDER)
+459 |         return _remember(updated, evidence, native, candidate), effects + _effect(
+460 |             EffectKind.ADOPT, EffectKind.INCIDENT, EffectKind.CHECK_EXCESS, EffectKind.TWO_STABLE_READS
+    |                                                                                                     ^^^
+461 |         )
+462 |     if candidate is OrderState.UNKNOWN:
+    |
+
+too-many-return-statements: Too many return statements (7 > 6)
+   --> src\trader_domain\exec_machine.py:508:5
+    |
+508 | def _without_snapshot(
+    |     ^^^^^^^^^^^^^^^^^
+509 |     order: OrderRecord, evidence: OrderEvidence
+510 | ) -> tuple[OrderRecord, tuple[OrderEffect, ...]]:
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader_domain\exec_machine.py:523:101
+    |
+521 |     if outcome is OutcomeClass.ACCEPTED and evidence.ack_semantics is AckSemantics.ASYNC_ACCEPT:
+522 |         if order.state in {OrderState.SENT, OrderState.ACCEPTED_PENDING}:
+523 |             return replace(order, state=OrderState.ACCEPTED_PENDING), _effect(EffectKind.VERIFY_ORDER)
+    |                                                                                                     ^^
+524 |         return order, _effect(EffectKind.VERIFY_ORDER)
+525 |     if outcome in {
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> src\trader_domain\exec_machine.py:547:101
+    |
+545 |         raise ValueError("E2_ILLEGAL_EVIDENCE_TRANSITION")
+546 |     native = _native(order, evidence)
+547 |     return _without_snapshot(order, evidence) if native is None else _native_step(order, evidence, native)
+    |                                                                                                     ^^^^^^
+
+line-too-long: Line too long (109 > 100)
+   --> src\trader_domain\exec_machine.py:550:101
+    |
+550 | def _matching_read[T](order: OrderRecord, read: ReadObservation[T], cutoff: int, now: int) -> VenueResult[T]:
+    |                                                                                                     ^^^^^^^^^
+551 |     if type(read) is not ReadObservation:
+552 |         raise ValueError("E2_INVALID_ABSENCE_READ")
+    |
+
+redefined-loop-name: `for` loop variable `row` overwritten by assignment target
+   --> src\trader_domain\exec_machine.py:565:9
+    |
+563 |         if type(row) is not VenueOrder:
+564 |             return False
+565 |         row = VenueOrder.model_validate(row, strict=True)
+    |         ^^^
+566 |         if (row.scope, row.key, row.family) != (order.scope, order.key, order.family):
+567 |             return False
+    |
+
+line-too-long: Line too long (111 > 100)
+   --> src\trader_domain\exec_machine.py:568:101
+    |
+566 |         if (row.scope, row.key, row.family) != (order.scope, order.key, order.family):
+567 |             return False
+568 |         if row.client_id == order.client_id or (order.order_id is not None and row.order_id == order.order_id):
+    |                                                                                                     ^^^^^^^^^^^
+569 |             return False
+570 |     return True
+    |
+
+redefined-loop-name: `for` loop variable `row` overwritten by assignment target
+   --> src\trader_domain\exec_machine.py:579:9
+    |
+577 |         if type(row) is not VenueFill:
+578 |             return False
+579 |         row = VenueFill.model_validate(row, strict=True)
+    |         ^^^
+580 |         if (row.scope, row.key) != (order.scope, order.key):
+581 |             return False
+    |
+
+line-too-long: Line too long (111 > 100)
+   --> src\trader_domain\exec_machine.py:582:101
+    |
+580 |         if (row.scope, row.key) != (order.scope, order.key):
+581 |             return False
+582 |         if row.client_id == order.client_id or (order.order_id is not None and row.order_id == order.order_id):
+    |                                                                                                     ^^^^^^^^^^^
+583 |             return False
+584 |         if order.order_id is None and row.client_id is None:
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader_domain\exec_machine.py:598:101
+    |
+596 |     # Mark price, unrealized PnL and observation time naturally change while the
+597 |     # position itself is unchanged. These are native exposure/configuration facts.
+598 |     fields = ("signed_quantity", "entry_price", "qty_unit", "margin_type", "margin_asset", "leverage")
+    |                                                                                                     ^^
+599 |     return all(getattr(before, field) == getattr(after, field) for field in fields)
+    |
+
+too-many-return-statements: Too many return statements (7 > 6)
+   --> src\trader_domain\exec_machine.py:602:5
+    |
+602 | def _absence(order: OrderRecord, facts: AbsenceFacts) -> tuple[OrderRecord, tuple[OrderEffect, ...]]:
+    |     ^^^^^^^^
+603 |     _time(facts.observed_mono_ns)
+604 |     if order.state is not OrderState.UNKNOWN:
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader_domain\exec_machine.py:602:101
+    |
+602 | def _absence(order: OrderRecord, facts: AbsenceFacts) -> tuple[OrderRecord, tuple[OrderEffect, ...]]:
+    |                                                                                                     ^
+603 |     _time(facts.observed_mono_ns)
+604 |     if order.state is not OrderState.UNKNOWN:
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> src\trader_domain\exec_machine.py:623:101
+    |
+621 |     second = _matching_read(order, facts.not_found_second, cutoff, facts.observed_mono_ns)
+622 |     if (
+623 |         facts.not_found_second.observed_mono_ns - facts.not_found_first.observed_mono_ns < NS_PER_SECOND
+    |                                                                                                     ^^^^
+624 |         or first.outcome.outcome_class is not OutcomeClass.STATE_CONFLICT
+625 |         or second.outcome.outcome_class is not OutcomeClass.STATE_CONFLICT
+    |
+
+line-too-long: Line too long (109 > 100)
+   --> src\trader_domain\exec_machine.py:646:101
+    |
+644 |     effects = _effect(EffectKind.INTENT_FAILED)
+645 |     if order.client_id[:3] in _ENTRY_ROLES:
+646 |         effects += _effect(EffectKind.FREEZE_ENTRY, EffectKind.KEEP_RESERVATION, EffectKind.QUARANTINE_ENTRY)
+    |                                                                                                     ^^^^^^^^^
+647 |     else:
+648 |         effects += _effect(EffectKind.RELEASE_RESERVATION)
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> src\trader_domain\exec_machine.py:652:101
+    |
+652 | def apply_evidence(order: OrderRecord, evidence: Evidence) -> tuple[OrderRecord, tuple[OrderEffect, ...]]:
+    |                                                                                                     ^^^^^^
+653 |     """Apply one table-derived fact and return DATA effects; never send or mutate.
+    |
+
+line-too-long: Line too long (154 > 100)
+   --> src\trader_domain\exec_machine.py:672:101
+    |
+670 | …
+671 | …
+672 | …tion_due_mono_ns is not None and evidence.observed_mono_ns >= order.verification_due_mono_ns:
+    |                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+673 | …
+674 | …
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\execution\test_oms_properties.py:206:101
+    |
+204 |         st.tuples(
+205 |             st.sampled_from(["R", "S", "Q"]),
+206 |             st.sampled_from(["NEW", "PARTIALLY_FILLED", "FILLED", "CANCELED", "EXPIRED", "UNKNOWN"]),
+    |                                                                                                     ^
+207 |             st.integers(min_value=0, max_value=10),
+208 |             st.one_of(st.none(), st.integers(min_value=0, max_value=20)),
+    |
+
+line-too-long: Line too long (139 > 100)
+   --> tests\unit\execution\test_oms_properties.py:240:101
+    |
+238 | …
+239 | …
+240 | …effect.kind is _op1_machine.EffectKind.PROTECT_FILL and effect.quantity is not None),
+    |                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+241 | …
+242 | …
+    |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\execution\test_order_table.py:8:1
+   |
+ 6 |   """
+ 7 |
+ 8 | / from dataclasses import replace
+ 9 | | from decimal import Decimal, localcontext
+10 | | from typing import Final, cast
+11 | |
+12 | | import pytest
+13 | |
+14 | | from trader_domain import exec_machine as machine
+15 | | from trader_domain.contract_family import ContractFamily, ContractVenue, quantity_unit_of
+16 | | from trader_domain.exchange_models import MarginType, OrderStatus, OrderType, PositionSide, Side
+17 | | from trader_domain.exec_ids import Ownership
+18 | | from trader_domain.outcomes import OutcomeClass, classify_read_outcome, classify_write_outcome
+19 | | from trader_domain.risk_intent import RiskBook
+20 | | from trader_domain.user_events import EventStamp, OrderEvent
+21 | | from trader_domain.venue_models import AckSemantics, VenueFill, VenueOrder, VenuePosition, VenueResult, VenueScope
+22 | | from trader_domain.venues import InstrumentKey, venue_of
+   | |________________________________________________________^
+23 |
+24 |   D = Decimal
+   |
+help: Organize imports
+   |
+20 | from trader_domain.user_events import EventStamp, OrderEvent
+   - from trader_domain.venue_models import AckSemantics, VenueFill, VenueOrder, VenuePosition, VenueResult, VenueScope
+21 + from trader_domain.venue_models import (
+22 +     AckSemantics,
+23 +     VenueFill,
+24 +     VenueOrder,
+25 +     VenuePosition,
+26 +     VenueResult,
+27 +     VenueScope,
+28 + )
+29 | from trader_domain.venues import InstrumentKey, venue_of
+   |
+
+unused-import: [*] `decimal.localcontext` imported but unused
+  --> tests\unit\execution\test_order_table.py:9:30
+   |
+ 8 | from dataclasses import replace
+ 9 | from decimal import Decimal, localcontext
+   |                              ^^^^^^^^^^^^
+10 | from typing import Final, cast
+   |
+help: Remove unused import: `decimal.localcontext`
+   |
+8  | from dataclasses import replace
+   - from decimal import Decimal, localcontext
+9  + from decimal import Decimal
+10 | from typing import Final, cast
+   |
+
+unused-import: [*] `trader_domain.outcomes.OutcomeClass` imported but unused
+  --> tests\unit\execution\test_order_table.py:18:36
+   |
+16 | from trader_domain.exchange_models import MarginType, OrderStatus, OrderType, PositionSide, Side
+17 | from trader_domain.exec_ids import Ownership
+18 | from trader_domain.outcomes import OutcomeClass, classify_read_outcome, classify_write_outcome
+   |                                    ^^^^^^^^^^^^
+19 | from trader_domain.risk_intent import RiskBook
+20 | from trader_domain.user_events import EventStamp, OrderEvent
+   |
+help: Remove unused import: `trader_domain.outcomes.OutcomeClass`
+   |
+17 | from trader_domain.exec_ids import Ownership
+   - from trader_domain.outcomes import OutcomeClass, classify_read_outcome, classify_write_outcome
+18 + from trader_domain.outcomes import classify_read_outcome, classify_write_outcome
+19 | from trader_domain.risk_intent import RiskBook
+   |
+
+line-too-long: Line too long (114 > 100)
+  --> tests\unit\execution\test_order_table.py:21:101
+   |
+19 | from trader_domain.risk_intent import RiskBook
+20 | from trader_domain.user_events import EventStamp, OrderEvent
+21 | from trader_domain.venue_models import AckSemantics, VenueFill, VenueOrder, VenuePosition, VenueResult, VenueScope
+   |                                                                                                     ^^^^^^^^^^^^^^
+22 | from trader_domain.venues import InstrumentKey, venue_of
+   |
+
+line-too-long: Line too long (111 > 100)
+  --> tests\unit\execution\test_order_table.py:78:101
+   |
+76 |         scope=cast("VenueScope", values["scope"]), key=cast("InstrumentKey", values["key"]),
+77 |         family=cast("ContractFamily", values["family"]), client_id=cast("str", values["client_id"]),
+78 |         quantity=cast("Decimal", values["quantity"]), settle_window_ns=cast("int", values["settle_window_ns"]),
+   |                                                                                                     ^^^^^^^^^^^
+79 |         fills_cursor=cast("str | None", values["fills_cursor"]),
+80 |         pre_dispatch_position=cast("VenuePosition | None", values["pre_dispatch_position"]),
+   |
+
+function-call-in-default-argument: Do not perform function call `D` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+   --> tests\unit\execution\test_order_table.py:98:27
+    |
+ 96 | def snapshot(
+ 97 |     own: machine.OrderRecord, status: OrderStatus = OrderStatus.NEW,
+ 98 |     cumulative: Decimal = D(0), **changes: object,
+    |                           ^^^^
+ 99 | ) -> VenueOrder:
+100 |     values: dict[str, object] = {
+    |
+
+function-call-in-default-argument: Do not perform function call `D` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+   --> tests\unit\execution\test_order_table.py:139:34
+    |
+137 | def native(
+138 |     own: machine.OrderRecord, status: OrderStatus = OrderStatus.NEW,
+139 |     cumulative: Decimal | None = D(0), *, source: machine.EvidenceSource = R.QUERY,
+    |                                  ^^^^
+140 |     observed: int = NOW, exchange_ms: int | None = EXCHANGE_MS,
+141 |     expiry_reason: str | None = None,
+    |
+
+line-too-long: Line too long (119 > 100)
+   --> tests\unit\execution\test_order_table.py:201:101
+    |
+199 | def test_o1_tx1_is_the_only_start_transition_and_holds_symbol_lock() -> None:
+200 |     original = order(None)
+201 |     changed, effects = machine.apply_evidence(original, machine.LocalEvidence(machine.LocalAction.TX1_COMMITTED, SENT))
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^
+202 |     assert original.state is None
+203 |     assert changed.state is S.CREATED
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\execution\test_order_table.py:207:101
+    |
+207 | @pytest.mark.parametrize("action", [machine.LocalAction.NOT_SENT, machine.LocalAction.RESTART_NO_TX2])
+    |                                                                                                     ^^
+208 | def test_o2_local_refusal_or_restart_without_tx2_is_not_sent(action: machine.LocalAction) -> None:
+209 |     changed, effects = machine.apply_evidence(order(S.CREATED), machine.LocalEvidence(action, NOW))
+    |
+
+pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`
+   --> tests\unit\execution\test_order_table.py:235:26
+    |
+235 | @pytest.mark.parametrize("quantity,expected", [(D(3), S.PARTIALLY_FILLED), (D(10), S.FILLED)])
+    |                          ^^^^^^^^^^^^^^^^^^^
+236 | def test_o5_o6_fills_are_cumulative_and_protection_uses_only_the_new_delta(
+237 |     quantity: Decimal, expected: machine.OrderState,
+    |
+help: Use a `tuple` for the first argument
+
+pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`
+   --> tests\unit\execution\test_order_table.py:269:26
+    |
+269 | @pytest.mark.parametrize("code,status", [(-1006, 503), (-1007, 503), (-5028, 503), (-4116, 400)])
+    |                          ^^^^^^^^^^^^^
+270 | def test_o9_indeterminate_and_state_conflict_freeze_without_reservation_release(code: int, status: int) -> None:
+271 |     own = order()
+    |
+help: Use a `tuple` for the first argument
+
+line-too-long: Line too long (112 > 100)
+   --> tests\unit\execution\test_order_table.py:270:101
+    |
+269 | @pytest.mark.parametrize("code,status", [(-1006, 503), (-1007, 503), (-5028, 503), (-4116, 400)])
+270 | def test_o9_indeterminate_and_state_conflict_freeze_without_reservation_release(code: int, status: int) -> None:
+    |                                                                                                     ^^^^^^^^^^^^
+271 |     own = order()
+272 |     changed, effects = machine.apply_evidence(own, outcome(own, code, status=status))
+    |
+
+line-too-long: Line too long (111 > 100)
+   --> tests\unit\execution\test_order_table.py:281:101
+    |
+279 | def test_o10_cancel_records_pending_without_changing_native_order_state() -> None:
+280 |     own = order(S.ACKED)
+281 |     changed, effects = machine.apply_evidence(own, machine.LocalEvidence(machine.LocalAction.CANCEL_SENT, NOW))
+    |                                                                                                     ^^^^^^^^^^^
+282 |     assert changed.state is S.ACKED
+283 |     assert changed.pending_op is machine.PendingOp.CANCEL
+    |
+
+line-too-long: Line too long (139 > 100)
+   --> tests\unit\execution\test_order_table.py:311:101
+    |
+309 | … str) -> None:
+310 | …
+311 | …tive(own, OrderStatus.EXPIRED_IN_MATCH, D(0), source=R.STREAM, expiry_reason=reason))
+    |                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+312 | …
+313 | …
+    |
+
+line-too-long: Line too long (125 > 100)
+   --> tests\unit\execution\test_order_table.py:355:101
+    |
+354 | @pytest.mark.parametrize("terminal", [S.FILLED, S.CANCELED, S.EXPIRED, S.REJECTED])
+355 | def test_o19_other_terminal_states_do_not_regress_but_late_fill_still_needs_protection(terminal: machine.OrderState) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+356 |     own = order(terminal, cumulative_quantity=D(2))
+357 |     changed, effects = machine.apply_evidence(own, native(own, OrderStatus.NEW, D(3), source=R.STREAM))
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\execution\test_order_table.py:357:101
+    |
+355 | def test_o19_other_terminal_states_do_not_regress_but_late_fill_still_needs_protection(terminal: machine.OrderState) -> None:
+356 |     own = order(terminal, cumulative_quantity=D(2))
+357 |     changed, effects = machine.apply_evidence(own, native(own, OrderStatus.NEW, D(3), source=R.STREAM))
+    |                                                                                                     ^^^
+358 |     assert changed.state is terminal
+359 |     assert changed.cumulative_quantity == D(3)
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\execution\test_order_table.py:364:101
+    |
+364 | def test_async_acceptance_without_native_state_is_pending_and_sync_without_facts_is_unknown() -> None:
+    |                                                                                                     ^^
+365 |     own = order()
+366 |     pending, effects = machine.apply_evidence(own, outcome(own, None, status=200, ack=AckSemantics.ASYNC_ACCEPT))
+    |
+
+line-too-long: Line too long (113 > 100)
+   --> tests\unit\execution\test_order_table.py:366:101
+    |
+364 | def test_async_acceptance_without_native_state_is_pending_and_sync_without_facts_is_unknown() -> None:
+365 |     own = order()
+366 |     pending, effects = machine.apply_evidence(own, outcome(own, None, status=200, ack=AckSemantics.ASYNC_ACCEPT))
+    |                                                                                                     ^^^^^^^^^^^^^
+367 |     assert pending.state is S.ACCEPTED_PENDING
+368 |     assert kinds(effects) == (E.VERIFY_ORDER,)
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\execution\test_order_table.py:371:101
+    |
+369 |     confirmed, _ = machine.apply_evidence(pending, native(pending))
+370 |     assert confirmed.state is S.ACKED
+371 |     unknown, _ = machine.apply_evidence(own, outcome(own, None, status=200, ack=AckSemantics.SYNC_STATE))
+    |                                                                                                     ^^^^^
+372 |     assert unknown.state is S.UNKNOWN
+    |
+
+line-too-long: Line too long (125 > 100)
+   --> tests\unit\execution\test_order_table.py:379:101
+    |
+377 |     first, _ = machine.apply_evidence(own, native(own, source=R.STREAM, observed=SENT))
+378 |     assert first.verification_due_mono_ns == HORIZON
+379 |     second, _ = machine.apply_evidence(first, native(first, source=R.STREAM, observed=SENT + 1, exchange_ms=EXCHANGE_MS + 1))
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+380 |     assert second.verification_due_mono_ns == HORIZON
+381 |     before, _ = machine.apply_evidence(second, machine.TimerEvidence(HORIZON - 1))
+    |
+
+pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`
+   --> tests\unit\execution\test_order_table.py:387:26
+    |
+387 | @pytest.mark.parametrize("strong,weak", [(R.QUERY, R.REST), (R.QUERY, R.STREAM), (R.REST, R.STREAM)])
+    |                          ^^^^^^^^^^^^^
+388 | def test_q_r_s_priority_applies_at_equal_native_order_time(strong: machine.EvidenceSource, weak: machine.EvidenceSource) -> None:
+389 |     own = order()
+    |
+help: Use a `tuple` for the first argument
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\execution\test_order_table.py:387:101
+    |
+387 | @pytest.mark.parametrize("strong,weak", [(R.QUERY, R.REST), (R.QUERY, R.STREAM), (R.REST, R.STREAM)])
+    |                                                                                                     ^
+388 | def test_q_r_s_priority_applies_at_equal_native_order_time(strong: machine.EvidenceSource, weak: machine.EvidenceSource) -> None:
+389 |     own = order()
+    |
+
+line-too-long: Line too long (129 > 100)
+   --> tests\unit\execution\test_order_table.py:388:101
+    |
+387 | @pytest.mark.parametrize("strong,weak", [(R.QUERY, R.REST), (R.QUERY, R.STREAM), (R.REST, R.STREAM)])
+388 | def test_q_r_s_priority_applies_at_equal_native_order_time(strong: machine.EvidenceSource, weak: machine.EvidenceSource) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+389 |     own = order()
+390 |     stronger, _ = machine.apply_evidence(own, native(own, source=strong))
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> tests\unit\execution\test_order_table.py:391:101
+    |
+389 |     own = order()
+390 |     stronger, _ = machine.apply_evidence(own, native(own, source=strong))
+391 |     changed, _ = machine.apply_evidence(stronger, native(stronger, OrderStatus.CANCELED, D(0), source=weak))
+    |                                                                                                     ^^^^^^^^
+392 |     assert changed.state is S.ACKED
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> tests\unit\execution\test_order_table.py:395:101
+    |
+395 | def test_newer_stream_fact_can_advance_after_older_query_but_top_level_times_are_not_substituted() -> None:
+    |                                                                                                     ^^^^^^^
+396 |     own = order()
+397 |     queried, _ = machine.apply_evidence(own, native(own))
+    |
+
+line-too-long: Line too long (145 > 100)
+   --> tests\unit\execution\test_order_table.py:398:101
+    |
+396 | …
+397 | …
+398 | …ried, OrderStatus.PARTIALLY_FILLED, D(3), source=R.STREAM, exchange_ms=EXCHANGE_MS + 1))
+    |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+399 | …
+400 | …
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\execution\test_order_table.py:401:101
+    |
+399 |     assert newer.state is S.PARTIALLY_FILLED
+400 |     assert newer.last_exchange_ms == EXCHANGE_MS + 1
+401 |     unknown_time, _ = machine.apply_evidence(queried, native(queried, source=R.STREAM, exchange_ms=None))
+    |                                                                                                     ^^^^^
+402 |     assert unknown_time.last_exchange_ms == EXCHANGE_MS
+403 |     assert unknown_time.last_exchange_ms != 9000
+    |
+
+line-too-long: Line too long (133 > 100)
+   --> tests\unit\execution\test_order_table.py:410:101
+    |
+408 |     own = order(S.PARTIALLY_FILLED, cumulative_quantity=D(3), last_source=R.QUERY,
+409 |                 last_exchange_ms=EXCHANGE_MS, last_observed_mono_ns=SENT)
+410 |     changed, effects = machine.apply_evidence(own, native(own, OrderStatus.NEW, D(0), observed=HORIZON, exchange_ms=EXCHANGE_MS - 1))
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+411 |     assert changed.state is S.UNKNOWN
+412 |     assert changed.cumulative_quantity == D(3)
+    |
+
+line-too-long: Line too long (109 > 100)
+   --> tests\unit\execution\test_order_table.py:421:101
+    |
+419 |     assert filled.state is S.UNKNOWN
+420 |     assert filled.cumulative_quantity == D(2)
+421 |     canceled, effects = machine.apply_evidence(own, native(own, OrderStatus.CANCELED, None, source=R.STREAM))
+    |                                                                                                     ^^^^^^^^^
+422 |     assert canceled.state is S.CANCELED
+423 |     assert canceled.cumulative_quantity == D(2)
+    |
+
+line-too-long: Line too long (128 > 100)
+   --> tests\unit\execution\test_order_table.py:453:101
+    |
+451 |     bad_snapshot = snapshot(own, client_id=OTHER_CID)
+452 |     with pytest.raises(ValueError, match="E2_ORDER_IDENTITY_MISMATCH"):
+453 |         machine.apply_evidence(own, replace(evidence, result=VenueResult(classify_read_outcome(http_status=200), bad_snapshot)))
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+line-too-long: Line too long (141 > 100)
+   --> tests\unit\execution\test_order_table.py:458:101
+    |
+456 | …other_venues() -> None:
+457 | …
+458 | …umentKey(other_scope.segment, "BTCUSDT"), pre_dispatch_position=position(other_scope))
+    |                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+459 | …nce(own))
+460 | …
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> tests\unit\execution\test_order_table.py:485:101
+    |
+483 |     own = order(S.UNKNOWN)
+484 |     facts = absence(own)
+485 |     too_close = replace(facts, not_found_second=replace(facts.not_found_second, observed_mono_ns=READ2 - 1))
+    |                                                                                                     ^^^^^^^^
+486 |     changed, _ = machine.apply_evidence(own, too_close)
+487 |     assert changed.state is S.UNKNOWN
+    |
+
+line-too-long: Line too long (109 > 100)
+   --> tests\unit\execution\test_order_table.py:491:101
+    |
+489 |     changed, _ = machine.apply_evidence(no_horizon, facts)
+490 |     assert changed.state is S.UNKNOWN
+491 |     early_read = replace(facts, not_found_first=replace(facts.not_found_first, observed_mono_ns=HORIZON - 1))
+    |                                                                                                     ^^^^^^^^^
+492 |     with pytest.raises(ValueError, match="E2_STALE_ABSENCE_READ"):
+493 |         machine.apply_evidence(own, early_read)
+    |
+
+line-too-long: Line too long (116 > 100)
+   --> tests\unit\execution\test_order_table.py:499:101
+    |
+497 |     own = order(S.UNKNOWN)
+498 |     facts = absence(own)
+499 |     found = replace(facts.open_orders, result=VenueResult(classify_read_outcome(http_status=200), (snapshot(own),)))
+    |                                                                                                     ^^^^^^^^^^^^^^^^
+500 |     changed, _ = machine.apply_evidence(own, replace(facts, open_orders=found))
+501 |     assert changed.state is S.UNKNOWN
+    |
+
+line-too-long: Line too long (127 > 100)
+   --> tests\unit\execution\test_order_table.py:502:101
+    |
+500 |     changed, _ = machine.apply_evidence(own, replace(facts, open_orders=found))
+501 |     assert changed.state is S.UNKNOWN
+502 |     moved = replace(facts.position, result=VenueResult(classify_read_outcome(http_status=200), position(signed_quantity=D(1))))
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+503 |     changed, _ = machine.apply_evidence(own, replace(facts, position=moved))
+504 |     assert changed.state is S.UNKNOWN
+    |
+
+line-too-long: Line too long (109 > 100)
+   --> tests\unit\execution\test_order_table.py:511:101
+    |
+509 |     facts = absence(own)
+510 |     observed = position(mark_price=D(100), unrealized_pnl=D(5), update_time_ms=EXCHANGE_MS)
+511 |     refreshed = replace(facts.position, result=VenueResult(classify_read_outcome(http_status=200), observed))
+    |                                                                                                     ^^^^^^^^^
+512 |     changed, _ = machine.apply_evidence(own, replace(facts, position=refreshed))
+513 |     assert changed.state is S.ABSENT
+    |
+
+line-too-long: Line too long (111 > 100)
+   --> tests\unit\execution\test_order_table.py:535:101
+    |
+533 |                      event_time_ms=EXCHANGE_MS, ownership=Ownership.OWN)
+534 |     for observed in (fill, fill.model_copy(update={"client_id": None})):
+535 |         trades = replace(facts.trades, result=VenueResult(classify_read_outcome(http_status=200), (observed,)))
+    |                                                                                                     ^^^^^^^^^^^
+536 |         changed, _ = machine.apply_evidence(own, replace(facts, trades=trades))
+537 |         assert changed.state is S.UNKNOWN
+    |
+
+Found 62 errors.
+[*] 3 fixable with the `--fix` option (3 hidden fixes can be enabled with the `--unsafe-fixes` option).

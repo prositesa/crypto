@@ -1,0 +1,41 @@
+line-too-long: Line too long (110 > 100)
+  --> src\trader_harness\supervisor\attest_client.py:44:101
+   |
+42 | _ROLE: Final = re.compile(r"[A-Z][A-Z0-9_]{0,63}")
+43 | _FIELDS: Final = frozenset(
+44 |     {"type", "version", "provider_id", "runner_uid", "call_id", "episode_id", "kind", "role", "model", "code"}
+   |                                                                                                     ^^^^^^^^^^
+45 | )
+   |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader_harness\supervisor\attest_client.py:138:101
+    |
+136 |         "type": "call.fault", "version": "1", "provider_id": fault.provider_id.value,
+137 |         "runner_uid": fault.runner_uid, "call_id": fault.call_id, "episode_id": fault.episode_id,
+138 |         "kind": fault.kind.value, "role": fault.role, "model": fault.model, "code": fault.code.value,
+    |                                                                                                     ^
+139 |     }
+140 |     return json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode("ascii")
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader_harness\supervisor\attest_client.py:140:101
+    |
+138 |         "kind": fault.kind.value, "role": fault.role, "model": fault.model, "code": fault.code.value,
+139 |     }
+140 |     return json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode("ascii")
+    |                                                                                                     ^^
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader_harness\supervisor\attest_client.py:252:101
+    |
+250 |         },
+251 |     }
+252 |     data = json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode("ascii")
+    |                                                                                                     ^^
+253 |     if len(data) > MAX_CALL_BYTES:
+254 |         raise ClientHeldError("call exceeds transport bound")
+    |
+
+Found 4 errors.

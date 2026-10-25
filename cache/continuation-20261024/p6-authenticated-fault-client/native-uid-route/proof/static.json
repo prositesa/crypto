@@ -1,0 +1,43 @@
+{
+  "checks": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--isolated",
+        "--check",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-authenticated-fault-client\\native-uid-route\\uid_fixture.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-authenticated-fault-client\\native-uid-route\\run_uid_route.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-authenticated-fault-client\\native-uid-route\\prepare_plan.py"
+      ],
+      "exit": 0,
+      "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-authenticated-fault-client\\native-uid-route\\proof\\static-final\\format.log",
+      "raw_sha256": "81e0708af79a682467b0ecbd3453a0a33cfcbbe2812201b4d4f405f78ded2976"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--isolated",
+        "--select",
+        "E9,F63,F7,F82",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-authenticated-fault-client\\native-uid-route\\uid_fixture.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-authenticated-fault-client\\native-uid-route\\run_uid_route.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-authenticated-fault-client\\native-uid-route\\prepare_plan.py"
+      ],
+      "exit": 0,
+      "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-authenticated-fault-client\\native-uid-route\\proof\\static-final\\syntax-names.log",
+      "raw_sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+    }
+  ],
+  "executed_or_imported_helper": false,
+  "files": {
+    "prepare_plan.py": "41fbade5d14de6e26ae73e35cf04b17ad569d68c07fedf1edc5a197793868a10",
+    "run_uid_route.py": "75306be91c6e9ab6eb02f8631029dde1cd4262a1004ad696bb9a0ca4a8626d0c",
+    "uid_fixture.py": "0b09414f60cdc4b4c5fe3f877926651431a499e062b4f3c83a7f14cbe3adf52a"
+  },
+  "native": 0,
+  "product_imports": 0,
+  "subset_is_explicit": "Ruff isolated format + E9,F63,F7,F82 only; not repository full Ruff/mypy/native",
+  "syntax_ast_compile3": true
+}

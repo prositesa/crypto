@@ -1,0 +1,74 @@
+{
+  "Docker": 0,
+  "Git": 0,
+  "accepted_client_source_ready_sha256": "8af810d4b45ed1a42e62f404f61044a0a09dc989f10da531344e8765d12002bc",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-AUTHENTICATED-CLIENT-SOURCE",
+  "archive_files": 1404,
+  "autoretry": false,
+  "control_meanings": [
+    "Actual UID1120 server and UID1134 client: real SO_PEERCRED pre/post; owned pipe -> tool_watch -> ToolFaultExecution -> AttestServer -> AttestFaultClient -> BrainRunner AdmissionRefusal LOCKDOWN_VIOLATION.",
+    "Same real authenticated receipt rejects foreign user_text through published consume_for, then Runner consumes original. Reuse and same-client second execute refused without extra connection.",
+    "Exactly one real control EOF; actual cleanup Task complete while lease held; submit0; no AttestFrame/BrainCallResult/answer; lease0 after handler.",
+    "Actual UID1121 server rejected before client writes any request/prompt, native listener bytes0, receiptNone."
+  ],
+  "controls": [
+    "UID1120_1134_PIPE_FAULT_ROUTE",
+    "CONTEXT_AND_ONE_USE_DENY_ONLY",
+    "EOF_CLEANUP_LEASE_NO_ATTEST",
+    "UID1121_REFUSED_BEFORE_REQUEST"
+  ],
+  "fixture_contract": {
+    "bounds": "Builder requires explicit fixture-timeout-ms/tmpfs-bytes/child-log-cap-bytes from ROOT. No guessed product timeout/cap/profile.",
+    "inventories": "All1404 immutable archive files before/after; full postinstall private /work inventory including generated files before/after; both exact required.",
+    "namespace": "One private container/PID namespace. Require namespace inode and Popen PID/SO_PEERCRED PID equality; pid0 is INFRA, no weakening.",
+    "origins": "Actual modules must resolve to /work/src relative source and SHA; server cannot import core/harness, client cannot import SAFE_BOX; no fixture test imports/private mint.",
+    "profile": "In-memory accepted four-provider table with empty tree pins replaced by actual helper code SHA only; explicitly synthetic fixture code, not vendor/prod release pins.",
+    "raw": "0600 regular child stdout/stderr bounded by tmpfs, separate atomic ready pipe; finally exports four raw logs + hashes/size/truncation per case even child failure. Truncation, forced cleanup, nonzero, missing/wrong witness => RED/INFRA and zero controls. Safe synthetic-only tracebacks retained.",
+    "resources": "Unchanged gate ContainerSpec/run_container/six-slot/4g/7200s, existing locked image immutable ID, offline snapshot+install, networknone; supplemental root only, ordinary uid1000 gate unchanged; no build/pull/cap-add/privileged/pid/userns changes.",
+    "socket": "Fixture socket0666 is isolated transport accessibility, not admission authority; actual kernel UID1120 and runner1134 checks unchanged.",
+    "tmpfs": "Explicit ROOT-supplied bounded /run/brain tmpfs root0700. Trusted fixture server binds after actual UID drop during temporary sticky1777 provision; parent locks755 BEFORE client. Helper root0444/private parent755, no host/source chmod.",
+    "uid_gids_groups_caps": "Popen numeric user/group and extra_groups=[]; native getresuid/getresgid/groups + proc status checked; all child effective/permitted/inheritable/ambient caps0.",
+    "watch_fixture": {
+      "literal": "WatchLimits(4096, 1024, 16, 1)",
+      "product_limit_change": false,
+      "sha256": "146de8e7e0fcce6b45f2d31ca88969c8268668c25a7f0ba7cc7484af8d2545aa",
+      "source": "tests/safebox/attestd/test_call_fault.py"
+    }
+  },
+  "fresh_labels_exclusive_plan": true,
+  "gate_sha256": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e",
+  "head": "bbe6167f79b2e5630c013996498c38307d904228",
+  "manifest_sha256": "34ad72e148f42bb1ef554f09163119e3f710cb5340c4094265927c5f3fac2945",
+  "native": 0,
+  "ordinary60_replay": false,
+  "production_SF1_IMAGE_S09_phase6_acceptance": false,
+  "pytest": 0,
+  "root_next": [
+    "Review these3 cache files; choose explicit fixture bounds.",
+    "C:/Python314/python.exe -I -X utf8 \"C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-authenticated-fault-client\\native-uid-route\\prepare_plan.py\" \"C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-AUTHENTICATED-CLIENT-SOURCE\" --fixture-timeout-ms <ROOT_BOUND> --tmpfs-bytes <ROOT_BOUND> --child-log-cap-bytes <ROOT_BOUND>",
+    "C:/Python314/python.exe -I -X utf8 \"C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-authenticated-fault-client\\native-uid-route\\run_uid_route.py\" \"C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-AUTHENTICATED-CLIENT-SOURCE\" P6-AUTHENTICATED-UID-ROUTE-FRESH-LABEL"
+  ],
+  "schema": "p6-real-uid-route-preparation-v1",
+  "source_files": {
+    "src/trader_domain/brain_catalog.py": "7c7a8caf90547b31ff9ff72fef54d6eef10d1b725c06a4984676042aac32a96e",
+    "src/trader_domain/brain_cli.py": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+    "src/trader_domain/brain_ids.py": "44d7ac801f00623f650e61aa66e483989a4e69cfd4d3b1a46185617e8503ccb5",
+    "src/trader_domain/brain_specs.py": "4ab96215ffdf05c0fe8f51e1c647bdf5aa295f27b55ba1bef7a37577d8535ce9",
+    "src/trader_domain/brain_wire.py": "996df0a47399c0a5d9921ced838c172661e12e835eba8e0313afaa1854c7a70e",
+    "src/trader_domain/clock.py": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+    "src/trader_harness/supervisor/attest_client.py": "c7f16f74601a7085fe59e69dca67aa11d682fa3f1fb7845de355f29f798174c3",
+    "src/trader_harness/supervisor/env.py": "a63af78115ebfa17e335b62be75a2b1826e35253408740826e07f9223c22c316",
+    "src/trader_harness/supervisor/runner.py": "8b4bde5d36ceba42b4ce5af6344cbcde9a579e3616032908e2bddf1aed0c427f",
+    "src/trader_safebox/attestd/call_fault_execution.py": "b9391aa0894043970cf7096aa7dc80c422c9bf03e2fc9feb4c53f59db8ea440f",
+    "src/trader_safebox/attestd/data/deciders.toml": "c7cbf963025510fc72314275c960d308eff6743dd907d62c132b5849b63e3c61",
+    "src/trader_safebox/attestd/protocol.py": "4e11c612a1d7f48028befdf3f3445000823ad54ef25eae2f9b9a35193a063a2b",
+    "src/trader_safebox/attestd/server.py": "00dce67c102f8f91704d786f1a9b6c6174fcdb838bf5bd89672ded98c862ef84",
+    "src/trader_safebox/attestd/slots.py": "2549134c12bb46d7f7ed43f2387679ba545378705da3a34246043a72a7356ee5",
+    "src/trader_safebox/attestd/spawn_profile.py": "6f3d11ab071dbd9d0941c804a8d6ec3dee4b867f6c98f35db1448d97a8440f4b",
+    "src/trader_safebox/attestd/tool_watch.py": "00c3814ad320514a73106a1f6e68bad9dd8c092a1ddef90ef00cd188d7b6333b",
+    "src/trader_safebox/wire.py": "df1dc009309c55e04d442a49dac3e382d4c1072f5ec8f9fb93f5d55371ab7894"
+  },
+  "source_zip_sha256": "5d61fba28a9c772ed238461c5b660519f00166fa90b1edd7a37aea694a9ec914",
+  "status": "SOURCE_READY_NATIVE0",
+  "tracked_mutations": 0
+}

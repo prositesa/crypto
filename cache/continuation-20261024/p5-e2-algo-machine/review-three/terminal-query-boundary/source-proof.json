@@ -1,0 +1,32 @@
+{
+  "schema": "p5-e2-algo-existing01-terminal-query-boundary-testonly-v1",
+  "status": "TESTONLY_FROZEN_FOR_ROOT_CAUSAL_BASELINE",
+  "review_resolution_sha256": "0205aed3c4cc7057d4d1763530e399030aa3de815697efd61e7be0924d489060",
+  "source_unchanged_c7f8534d": true,
+  "test_before_sha256": "9ed912e05eb6254fcce5f03e2b68c81e31af0770929b302b47ba72148a0dd784",
+  "test_after_sha256": "6b6fe36aead105919a5f5effa0c6c99ced33da5560b3421243e334c1430f1f89",
+  "all_old41defs155asserts_complete_byteprefix_and_AST_exact": true,
+  "total_test_defs": 42,
+  "total_asserts": 171,
+  "new_test_defs": 1,
+  "selector": "tests/unit/execution/test_algo_table.py::test_untimed_child_query_filled_advances_terminal_without_erasing_known_clock",
+  "explicit_native_sequence": "Actual bound child QUERY PARTIALLY_FILLED quantity10/executed1/updateTime2000 -> QUERY FILLED quantity10/executed10/updateTimeNone at NOW+1. Both accepted and strict typed native-instance revalidated; no eventE/T/receiver-to-exchange substitution.",
+  "oracles": [
+    "A4 FILLED terminal with actual cumulative10 and delta9 recorded",
+    "Known native time2000 and QUERY provenance retained",
+    "No invented normal PROTECT_FILL path; same ALGO terminal effect contract"
+  ],
+  "protected_source_pins": {
+    "src/trader_domain/exec_machine.py": "c7f8534d1b76bba2eeb9ca8d6d035fdd6d645f5d3d9b7f2355760afc0473da07",
+    "src/trader_domain/user_events.py": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f",
+    "tests/unit/execution/test_user_events.py": "ceabcfd53418e59a5ffc692a4346fad73718e1e63a1485ce920d08692af2d71a",
+    "tests/unit/execution/test_order_table.py": "a1366666a632f87ad429a0eb7edd9a62e494006a7015ebfa57ac33f2f447a388",
+    "tests/unit/execution/test_oms_properties.py": "dcc696c85c411d47b5b745f7683c86584cbbf3f7915ee9a89022fafd09929a03"
+  },
+  "static_current_actual_target": {
+    "green": true,
+    "sha256": "b55dd84ec68fdcfa02c8edd1d428643ed79cb24076fa1943491f56cf668acd50"
+  },
+  "pytest_native_productimports_Git_docs_by_author": 0,
+  "ROOT_next": "Freeze current target and run only this valid native boundary node on unchanged producerc7f. Author stops writes now; producer refinement after ROOT baseline/release. No broad cohort replay."
+}

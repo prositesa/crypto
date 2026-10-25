@@ -1,0 +1,49 @@
+--- a/tests/unit/execution/test_algo_table.py
++++ b/tests/unit/execution/test_algo_table.py
+@@ -1021,3 +1021,46 @@
+     assert E.VERIFY_ALGO in kinds(effects)
+     assert E.QUERY_USDM_ALGO_BY_CLIENT_ID not in kinds(effects)
+     assert E.QUERY_COINM_OPEN_ALGOS_POSITION_ALL_ORDERS not in kinds(effects)
++
++
++def test_untimed_child_query_filled_advances_terminal_without_erasing_known_clock() -> None:
++    own = record(S.TRIGGERED)
++    partial_query = engine(own, OrderStatus.PARTIALLY_FILLED, quantity=D(1))
++    assert partial_query.result is not None
++    assert partial_query.result.snapshot is not None
++    partial_native = vm.VenueOrder.model_validate(
++        partial_query.result.snapshot.model_copy(update={"update_time_ms": 2000}), strict=True
++    )
++    partial, _ = machine.apply_algo_evidence(
++        own,
++        replace(
++            partial_query,
++            result=vm.VenueResult(classify_read_outcome(http_status=200), partial_native),
++        ),
++    )
++    assert partial.state is S.TRIGGERED
++    assert partial.engine_cumulative_quantity == D(1)
++    assert partial.engine_last_exchange_ms == 2000
++    filled_query = engine(partial, OrderStatus.FILLED, quantity=TEN)
++    assert filled_query.result is not None
++    assert filled_query.result.snapshot is not None
++    filled_native = vm.VenueOrder.model_validate(
++        filled_query.result.snapshot.model_copy(update={"update_time_ms": None}), strict=True
++    )
++    assert filled_native.order_id == CHILD_ID
++    assert filled_native.quantity == filled_native.executed_quantity == TEN
++    assert filled_native.update_time_ms is None
++    filled, effects = machine.apply_algo_evidence(
++        partial,
++        replace(
++            filled_query,
++            observed_mono_ns=NOW + 1,
++            result=vm.VenueResult(classify_read_outcome(http_status=200), filled_native),
++        ),
++    )
++    assert filled.state is S.FILLED
++    assert filled.engine_cumulative_quantity == TEN
++    assert filled.engine_cumulative_quantity - partial.engine_cumulative_quantity == D(9)
++    assert filled.engine_last_exchange_ms == 2000
++    assert filled.engine_last_source is R.QUERY
++    assert effects == ()

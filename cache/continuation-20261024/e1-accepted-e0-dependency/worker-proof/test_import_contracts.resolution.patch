@@ -1,0 +1,36 @@
+--- stage2/tests/architecture/test_import_contracts.py
++++ resolved/tests/architecture/test_import_contracts.py
+@@ -331,12 +331,12 @@
+     } == ExactOptionalSourcesForbiddenContract.OPTIONAL_SOURCES
+     assert _configuration()["contract_types"] == [
+         (
++            "vault_primitive_imports: "
++            "tests.architecture.rules.vault_crypto.VaultPrimitiveImportContract"
++        ),
++        (
+             "exact_optional_forbidden: "
+             "tests.architecture.rules.exec_static.ExactOptionalSourcesForbiddenContract"
+-        ),
+-        (
+-            "vault_primitive_imports: "
+-            "tests.architecture.rules.vault_crypto.VaultPrimitiveImportContract"
+         ),
+     ]
+     custom = {
+@@ -632,12 +632,12 @@
+     config = _configuration()
+     assert config["contract_types"] == [
+         (
++            "vault_primitive_imports: "
++            "tests.architecture.rules.vault_crypto.VaultPrimitiveImportContract"
++        ),
++        (
+             "exact_optional_forbidden: "
+             "tests.architecture.rules.exec_static.ExactOptionalSourcesForbiddenContract"
+-        ),
+-        (
+-            "vault_primitive_imports: "
+-            "tests.architecture.rules.vault_crypto.VaultPrimitiveImportContract"
+         ),
+     ]
+     contract = _configured_contracts()[PRIMITIVE_CONTRACT_ID]

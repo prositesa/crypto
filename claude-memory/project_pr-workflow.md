@@ -1,8 +1,6 @@
 ---
 
-## 2026-10-25 current: E0FORMALACCEPTED/PR14MERGED32df6; AIauthauditactive
-
-ClosedPR18+PR10+PR14tasktreesFROZEN; canonicalmainactualmerge32df6. CurrentHANDOFFis authoritative; no oldgates/mutations replay. ROOTmetadataownershipp6-tool-watch-root-metadata-claim publishedbeforeedit.
+## Current20261025: E0MERGED32df6; observerSOURCE59638786 nativepending
 
 ## Now (single current state; 2026-10-25; owners remain on the work board)
 
@@ -77,12 +75,12 @@ ClosedPR18+PR10+PR14tasktreesFROZEN; canonicalmainactualmerge32df6. CurrentHANDO
   actualbackend abstract. Closure requires SBproducer+ownedpipes/controlEOF -> newnegative
   faultprotocol/server(noattest) -> independentlycodedUID1120authenticatedIPCclient -> native
   normalization/classify/refusal. No crossimport/sharedmodule/grant/forgedobservedflag/enum.
-- **P6 nextactualprogramming CLAIMED:** handoff_audit NEWONLY SBattestd/tool_watch.py and
-  tests/safebox/attestd/test_tool_watch.py in SAMEPR13branch/currentsource9f0 (beforeDOCclaim).
-  OneSB-only strictincrementalGrokDOCtool detector+realownedpipe/controlEOF consumer; native
-  localcontrolledwriter iscomponentproofonly, notvendor/UID1120/productionattestationproof.
-  ROOT2manifestFILErows/docs/Git/native. No S09fixtureyet: kernelalonekeeps110/actualRED,
-  frozenjsonargv/current1.0.52channelstillUNVERIFIED, accounts/router/paidcalls/LIVEdeferred.
+- **P6 tool observer kernel SOURCE ADOPTED, firstnativepending:** NEW2source96d8 exact
+  tool_watch00c3814a/test4d7814f4; ROOTpublishedmetadataownershipbdd9/e7215. AddedONLYone
+  scope_sb exactsocketimportrow forborrowedAF_UNIXcontrol plus2actualFILEmanifestrows;
+  alloldmanifestprefix/grants/restrictedrows preserved. Source68plannedcases, actualcounts
+  awaitfirstLinuxcomponentleg plusaffectedclosure/manifest/scopechecks. SAMEPR13finalbatch
+  extensionlinux_final_review ongoing; no S09fixture/111closure orproductionbackendclaim.
 - **SF1 boundedREAD+WRITE component CLOSED, notfullgate/P6:** e070/all1393/ZIPd08b7de5,
   producer8fdecaec/test1287de04/manifest5f442e16. Actualaffected7PASS0failerrorSkip/raw920f0092
   (hardlinkno-op+postswap+3realwrite modes+dirfsync+wholeSCOPE1), native87785 CONSUMED.
@@ -126,6 +124,12 @@ ClosedPR18+PR10+PR14tasktreesFROZEN; canonicalmainactualmerge32df6. CurrentHANDO
 - **Plan update applied narrowly:** exact19lineuserfile read, sourceplanbrain/p5/Linux hashes
   unchanged; observercontract unaffected. handoff_audit NEW2implementation resumed onexisting
   claim aftershortplan-check hold688b, no lostedits/no repeatedhistory oroldgates.
+- **AI account status audit COMPLETE (bounded):** ai-account-status-20261025/receipt.json
+  recordsactualCodexChatGPTloginconfirmedbothroutertrader+WindowsNSDAA, actualClaudeauthstatus
+  exit1/loggedInfalse/authMethodnoneboth. Other4currentauthUNCONFIRMED, notsignedoutassertion;
+  historicalall6connected20261024 undertrader/ai-probe/empty retained. CLIhelp cannotconfirm
+  currentauthwithoutinteractiveaccountview/futuregatedcheck; no paidcanary/modelcalls or
+  credentialfile/config/sessionreads/login/logout. No blanketallconnected/productionreadyclaim.
 - **Workflow / NEXT:** userdirectscontinuethroughallremainingstages, documentingeachmeaningful
   result inthisoneHANDOFF/currentrow/sharedmemory. Routineclaimedfixesadvancewithoutmicroreview;
   oneintegratedbatch+requiredauthoritativegates beforeeachverifiedmerge. PR14actuallyMERGED32df6; continue
@@ -133,7 +137,8 @@ ClosedPR18+PR10+PR14tasktreesFROZEN; canonicalmainactualmerge32df6. CurrentHANDO
   narrowtests/architecture/rules/scope_sb.py socket-importrow plus2manifestFILErows; workerowns
   NEWtool_watch.py/testonly. Claimpublishedbeforemetadataedit/native. NoS09fixtureyet.
   ActualCodex loginstatus confirmedroutertrader+Windows; Claude authstatusloggedInfalseboth
-  contexts; otherprovidersunderreadonlyofficialstatusaudit. InstalledCLIisnotauthproof.
+  contexts; Grok/Kimi/Copilot/AGYcurrentstatusUNCONFIRMED; installedofficialhelp hasnosafeindependent
+  authstatusrouteconfirmed. Historicalall6connected20261024 isnotcurrentproof. InstalledCLIisnotauthproof.
   No credentialfiles/modelrequests/accountswitches. LIVEtemporaryrealmoneyreadinesshold,
   paidcallquotahelduntilrequiredgates. AutomationPAUSED; preservewatcher/lock/refused7697deletions.
   HomeSSHreachable/all12deployfilesmatch, futurewritesonlysync_state.py deploy.

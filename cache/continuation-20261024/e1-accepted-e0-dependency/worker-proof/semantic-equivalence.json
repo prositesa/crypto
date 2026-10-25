@@ -1,0 +1,50 @@
+{
+  "all_test_function_names_assertion_conditions_and_counts_retained": true,
+  "assertions": 126,
+  "definitions": 52,
+  "driver_all_import_nodes_same_once": true,
+  "driver_change_only_os_import_position_among_stdlib_imports": true,
+  "driver_nonimport_body_ast_exact": true,
+  "linter_outer_module_ast_exact_after_driver_literal_separate_proof": true,
+  "no_E1_behavior_in_owned_diff": true,
+  "resolved": {
+    "tests/architecture/rules/linter.py": "b76069822c1fffe7c71f95d1946fa15f47a5d5ee6f1ade20e7826994a0a6bd9b",
+    "tests/architecture/test_import_contracts.py": "3bb248dede108183e0c5c01ce6086ca63cf287581e95a66b0f7932668b3f2bfa"
+  },
+  "source_side_chosen": "exact accepted MERGE_HEAD 18179 after this independent semantic equivalence proof",
+  "test_expectations": [
+    [
+      {
+        "function": "test_the_exact_optional_contract_names_only_the_six_owned_future_leaves",
+        "members": [
+          "exact_optional_forbidden: tests.architecture.rules.exec_static.ExactOptionalSourcesForbiddenContract",
+          "vault_primitive_imports: tests.architecture.rules.vault_crypto.VaultPrimitiveImportContract"
+        ]
+      },
+      {
+        "function": "test_the_primitive_contract_has_exact_scope_and_a_supported_registered_plugin",
+        "members": [
+          "exact_optional_forbidden: tests.architecture.rules.exec_static.ExactOptionalSourcesForbiddenContract",
+          "vault_primitive_imports: tests.architecture.rules.vault_crypto.VaultPrimitiveImportContract"
+        ]
+      }
+    ],
+    [
+      {
+        "function": "test_the_exact_optional_contract_names_only_the_six_owned_future_leaves",
+        "members": [
+          "vault_primitive_imports: tests.architecture.rules.vault_crypto.VaultPrimitiveImportContract",
+          "exact_optional_forbidden: tests.architecture.rules.exec_static.ExactOptionalSourcesForbiddenContract"
+        ]
+      },
+      {
+        "function": "test_the_primitive_contract_has_exact_scope_and_a_supported_registered_plugin",
+        "members": [
+          "vault_primitive_imports: tests.architecture.rules.vault_crypto.VaultPrimitiveImportContract",
+          "exact_optional_forbidden: tests.architecture.rules.exec_static.ExactOptionalSourcesForbiddenContract"
+        ]
+      }
+    ]
+  ],
+  "test_module_ast_exact_after_only_two_expected_plugin_list_reorderings": true
+}

@@ -1,0 +1,101 @@
+{
+  "schema": "independent-integrated-review-gate-failure-resolution-v1",
+  "created_utc": "2026-10-25T15:45:20.009205+00:00",
+  "reviewer": "foundation_final_review; same final integrated PR14 reviewer; correction authored by KR4",
+  "pr": 14,
+  "scope": "Only actual A3 Linux signing-baseline gate-failure correction; no repeated whole source audit",
+  "source_head": "f1cc6e6f79963991aa279737434a4f81d2a0a076",
+  "head_qualification": "Committed head supplied by ROOT; actual correction byte pins independently verified; no Git by reviewer",
+  "disposition": "A3_SIGNING_BASELINE_SOURCE_RESOLUTION_ACCEPTED; SAME_FINAL_REVIEW_ZERO_OPEN_SOURCE_FINDINGS; NATIVE_ACCEPTANCE_PENDING",
+  "findings": [],
+  "authority": "Q-SI3-1/A3 user decision readme-answers800-808 explicitly retains separate CORE vault/KeyManager untilSI9 with no lock opened. Matching the exact accepted Linux source baseline is authorized implementation reconciliation, not permission for extra signing holders or a SAFE_BOX/cross-import/LOCKED/grant waiver. Linux-only accepted PR18 source remains binding.",
+  "original_RED": {
+    "ROOT_raw_prefix": "146ee286",
+    "archive_head": "1f90decf7335fa2b7b3739bedc8eceb65d97092b",
+    "two_actual_failures_ROOT_reported": [
+      "test_inherited_read_signers_are_explicit_frozen_migration_debt",
+      "test_the_real_core_has_no_new_signer_or_secret_header_builder"
+    ],
+    "ROOT_reported_no_R12_failure": true,
+    "raw_reparse_by_reviewer": false,
+    "qualification": "Original gate remains RED and preserved. This source finding resolution does not relabel it or infer an old R12 cause."
+  },
+  "source_identity": {
+    "source_ready_sha256": "9aa3bc7fb8ec81cd28e469b5e43eada3103bb4cfab0f4f0b63030628d89128e8",
+    "corrected_files": {
+      "tests/architecture/rules/exec_static.py": "a61e74e600e4ecd00fcc981f0e985fa277b8c5551ba0bc6c5a870f1ed4f3a70c",
+      "tests/architecture/test_exec_static.py": "d3b3d57b0f6dad4f93700fb954dcd4b3f502ecc9d34112ef2685e59eb5fe31bb"
+    },
+    "all_evidence_manifest_files_exact": true,
+    "accepted_e137_archive_manifest_sha256": "ba516045fc8472f0b0d24572b3ea6a8c476a0374509217b4dcb58749ce27a4d9",
+    "holders": [
+      {
+        "path": "src/trader/adapters/base/transport/signing.py",
+        "bytes_sha256": "667d838832f53dd23607dc37c6c4a440d80547ae52e2928519bf35e9fca51ad5",
+        "AST_sha256": "4466a4c7e648a8a18913a4764379d3ea3547b6b7ef59205d6ce762c68b9f0f1f",
+        "independent_accepted_e137_archive_bytes_and_manifest_exact": true
+      },
+      {
+        "path": "src/trader/adapters/base/transport/hmac_key.py",
+        "bytes_sha256": "69b7eb1c1085325c10c372fc3032422acccbacfade8cf28d67299c99f0d7888d",
+        "AST_sha256": "1b44aa7ad2fc8ca7f6bb87da3f1c3bc18f40ec341244bc902bfa6295abfb00de",
+        "independent_accepted_e137_archive_bytes_and_manifest_exact": true
+      },
+      {
+        "path": "src/trader/adapters/binance/client.py",
+        "bytes_sha256": "29515876e06f31025a10e1c086578fca9d4406f1e46317c77d6043f968227ecf",
+        "AST_sha256": "3a1c2a121ea0f427fffd9f8f969cea44d3828b2222a0e48b094b227e110ff32f",
+        "independent_accepted_e137_archive_bytes_and_manifest_exact": true
+      },
+      {
+        "path": "src/trader/admin/vault/keypairs.py",
+        "bytes_sha256": "1daa0eb98e657709f85d40618205ff8ee4bae67a7beb502fe18a5ba6243cdb5f",
+        "AST_sha256": "aa740cd94fd70590172f24d1f4af698fb6e95eb9b2db10af36f1fd46fba76646",
+        "independent_accepted_e137_archive_bytes_and_manifest_exact": true
+      },
+      {
+        "path": "src/trader/admin/vault/fileformat.py",
+        "bytes_sha256": "48eda4f4afbaaaaf020c23d116e4dfc1d52984cbdcf2196dabaca0a001487da7",
+        "AST_sha256": "f606699cadf5d4b38a15d6dc86c64c35547d8decd31ae6bce6115dac1a6d771c",
+        "independent_accepted_e137_archive_bytes_and_manifest_exact": true
+      }
+    ],
+    "accepted_adffa_main_link": "Author accepted-source-authority.json proves same five blobs at actual PR18 mergeadffa and pinned mainf452; reviewer independently confirms exact e137 accepted archive bytes/AST rather than repeating CORE acceptance."
+  },
+  "assessment": {
+    "exact_exemption": "LEGACY_SIGNING_AST retains only original3READ byte/AST pins. Separate CORE_A3_VAULT_AST has exactly keypairs.py+fileformat.py with whole-module acceptedAST. Exact full label lookup plus hash match is required; any other label returns raw findings, changed exact holder returns raw plus explicit changed-holder violation. No directory/prefix/new-holder exemption added.",
+    "oracle_independence": "New fixed literal table and per-case acceptedAST strings independently pin both A3 files instead of deriving expected hashes from guard table. Tests separately demand raw positive signing findings, admitted exact path+AST, copied-outside denial, within-vault _copy/suffixbackup denial, changed-AST denial and cryptography-only replacement denial.",
+    "oracle_preservation": "Original READ for-loop AST independently exact; all original keypairs raw/admit/copy/change assertions are present in new per-A3 test. Global source scan loop/final-empty-findings AST independently exact. Coverage floor increases4to5 for all pinned holders. All other rule definitions including signing_findings and all other old test definitions—including nativeLIVE18 controls—AST exact.",
+    "protected_boundaries": "SAFE_BOX prefix branch unchanged; native phasegate guard unchanged. No runtime/LOCKED/import/grant/limits or productsource edits. Author337-product-source preservation evidence reused, no repeated wholeCORE audit.",
+    "no_false_completion": "Retained2targetmypy/Ruff/format proofs are static only; final linewrap full-module AST qualification explicit. These do not constitute authoritative E0 orPhase5 acceptance."
+  },
+  "evidence_sha256": {
+    "source-ready.json": "9aa3bc7fb8ec81cd28e469b5e43eada3103bb4cfab0f4f0b63030628d89128e8",
+    "exec_static.py.patch": "fea12e31380d77d2bd9b0b2bbd482b7e2f70cb700946a6c727216df781422d7f",
+    "test_exec_static.py.patch": "b187f37f8c2cd7a7b9fffa9f73a61d349acc77749febe7c154ab8006eac47c7e",
+    "accepted-source-authority.json": "47d3063edd091342bc8585e0a4b4b4985cd6e24558273799f113e578c0f28864",
+    "AST-lineage.json": "7a9f250ed058d11ed8957c6c4238cfacebbf438b2a4f9678dbb84da4cb5167a8",
+    "mypy-result.json": "81b396ae45bb9c19ae6117981457f4893d43ae389b569cdcb6fb4389d396fd35",
+    "linewrap-qualification.json": "37ede740f14bc6d13b1198df7effca9aca6675e931d568cae236b5d26ca101f0",
+    "native-selection-proposed.json": "8bbea4047416f16a8c01f7e02c8e8bf027ae323da8387d44db9c1be8375534d8"
+  },
+  "original_reviews_preserved": {
+    "PR14-review.json": "2bf6d86c7523936febb61de01d12b54d96d6ca41e2f6de3b8794cf6086538ce9",
+    "PR14-F01-resolution.json": "194070408209e082db7880c7627c5500a4b8166259629e1c9888f80bba47c02c"
+  },
+  "remaining_acceptance": [
+    "ROOT freeze exact committed source and validate actual affected5 collection/outcomes; five is source forecast only until native result.",
+    "ROOT runs and consumes ONE corrected authoritative whole gate on exact corrected source. Original RED remains preserved; nativeLIVE18 unchanged and not routinely replayed.",
+    "ROOT verifies expected head and actual eligibility before merge; source closure alone gives no pass/merge claim."
+  ],
+  "reviewer_actions": {
+    "project_imports": 0,
+    "pytest_native_Docker_mutation_runs": 0,
+    "gate_polls": 0,
+    "Git_operations": 0,
+    "source_or_tracked_edits": 0,
+    "network_calls": 0,
+    "old_report_overwrites": 0,
+    "writes": "Only additive reports in assigned final integrated review folder"
+  }
+}

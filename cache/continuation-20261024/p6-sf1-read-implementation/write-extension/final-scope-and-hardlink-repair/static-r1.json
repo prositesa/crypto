@@ -1,0 +1,45 @@
+{
+  "ruff": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "src/trader_safebox/fsio.py",
+      "tests/safebox/frozen/test_fsio.py"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-sf1-read\\CRYPTO",
+    "exit": 1,
+    "output": "pytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n    --> tests\\safebox\\frozen\\test_fsio.py:1173:9\n     |\n1171 |     ) -> None:\n1172 |         nonlocal renames\n1173 |         assert src_dir_fd is not None and src_dir_fd == dst_dir_fd\n     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1174 |         os.link(source, target, src_dir_fd=src_dir_fd, dst_dir_fd=dst_dir_fd)\n1175 |         native_replace(source, target, src_dir_fd=src_dir_fd, dst_dir_fd=dst_dir_fd)\n     |\nhelp: Break down assertion into multiple parts\n     |\n1172 |         nonlocal renames\n     -         assert src_dir_fd is not None and src_dir_fd == dst_dir_fd\n1173 +         assert src_dir_fd is not None\n1174 +         assert src_dir_fd == dst_dir_fd\n1175 |         os.link(source, target, src_dir_fd=src_dir_fd, dst_dir_fd=dst_dir_fd)\n     |\n\nmanual-list-comprehension: Use `list.extend` to create a transformed list\n    --> tests\\safebox\\frozen\\test_fsio.py:1178:13\n     |\n1176 |         renames += 1\n1177 |         for name in (source, target):\n1178 |             observed_links.append(os.stat(name, dir_fd=src_dir_fd, follow_symlinks=False).st_nlink)\n     |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1179 |\n1180 |     def forbidden_unlink(*_args: object, **_kwargs: object) -> None:\n     |\nhelp: Replace for loop with list.extend\n\nFound 2 errors.\n[*] 1 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n"
+  },
+  "format": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--no-cache",
+      "--check",
+      "src/trader_safebox/fsio.py",
+      "tests/safebox/frozen/test_fsio.py"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-sf1-read\\CRYPTO",
+    "exit": 0,
+    "output": "2 files already formatted\n"
+  },
+  "mypy": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-X",
+      "utf8",
+      "-m",
+      "mypy",
+      "--no-incremental",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-sf1-read-implementation\\write-extension\\final-scope-and-hardlink-repair\\mypy-cache",
+      "src/trader_safebox/fsio.py",
+      "tests/safebox/frozen/test_fsio.py"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-sf1-read\\CRYPTO",
+    "exit": 0,
+    "output": "Success: no issues found in 2 source files\n"
+  }
+}

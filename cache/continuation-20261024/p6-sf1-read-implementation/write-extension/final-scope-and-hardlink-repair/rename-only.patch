@@ -1,0 +1,20 @@
+--- a/src/trader_safebox/fsio.py
++++ b/src/trader_safebox/fsio.py
+@@ -94,7 +94,7 @@
+         raise FsioRefusedError(CLOSE_REFUSED) from None
+ 
+ 
+-def _close_all(owned: list[int], primary: BaseException | None) -> None:
++def _close_owned_descriptors(owned: list[int], primary: BaseException | None) -> None:
+     failures: list[Exception] = []
+     while owned:
+         try:
+@@ -192,7 +192,7 @@
+     else:
+         return data
+     finally:
+-        _close_all(owned, primary)
++        _close_owned_descriptors(owned, primary)
+ 
+ 
+ # SF1 WRITE is a primitive only. The caller owns the actual shared-folder policy;

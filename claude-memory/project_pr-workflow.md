@@ -1,6 +1,6 @@
 ---
 
-## Current20261025: E0MERGED; E1eightcausalaccepted/sourcefamilyfix; next2sourceworkersreleased;5auth/allprobesclosed
+## Current20261025: E1familyfix5aef8c28/native45pending; 5authconfirmed/Grokuserdeviceflowpending
 
 ## Now (single current state; 2026-10-25; owners remain on the work board)
 
@@ -8,6 +8,8 @@
   existing shared Claude memory only. ROOT Codex01a16a93/win-naji owns docs/memory/Git/native.
   Automation automation PAUSED by user direction, active work and CRYPTOsync watcher continue.
   Host Python uses -I -X utf8 and explicit UTF8; re-read shared files before edits.
+  ExistingMEMORYindex stalePR4/R11 continuationhint correctedinplace tothiscurrentboard/
+  project_pr-workflow; no secondmemoryfile andno reopeningPhase4.
 - **Runtime / currenthome / credentialdecision:** product entirely LinuxCCR2116 separate
   containers; laptopdev/build/Linux-test/sync/browser only. User returnedhome; actualSSH
   Linuxaarch64. All12registeredrouterfiles matchcurrentexpectedbytes: bulkstatus5apparent
@@ -154,6 +156,15 @@
   manifest/exactscopegrants/docs/Git/native. Claimcurrent-five-provider-auth-and-next-claims/
   claim.json mustpublishremote-before-sourceedits. Backend/authclient/fullS09 andactualportal
   producer/consumer/composition remainOPEN; do notfabricatefixture/AttestFrame/accountmetadata.
+- **E1 family sourcefix ADOPTED / affected45pending:** ready5e936df2, producerfa2919d8/
+  test51f3f58b; mandatoryexistingContractFamily onVenueOrder+VenuePosition ONLY, no default/
+  mapping/guessedfamily/newvalidator/enum orproductpolicy. ExplicitUNKNOWN staysobserved,
+  is_knownfalse. ProducerinverseASTexact afterimport+2fields; old39defs/82assertAST exact,
+  only2oldfixturefieldsUNKNOWN added. Syntax/Ruff/format/mypy2GREEN. Source-ready/native-
+  selection-proposed/8-proof-qualification savedsource-repair/. Sevenoldmutantdependencies
+  exact; CF04requiresfreshordinarytrust8/newfamilypositives inplanned45, notnew8mutantruns.
+  SAMEfinalbatchc418needsresolution oncommittedcorrectedsource+actualaffectedresult; then
+  ONEcorrectedwholegate. Old4d91abortedraw5420 remainsknownsourceHOLD/INFRA, nottestfailure.
 - **Workflow / NEXT:** userdirectscontinuethroughallremainingstages, documentingeachmeaningful
   result inthisoneHANDOFF/currentrow/sharedmemory. Routineclaimedfixesadvancewithoutmicroreview;
   oneintegratedbatch+requiredauthoritativegates beforeeachverifiedmerge. PR14actuallyMERGED32df6; continue

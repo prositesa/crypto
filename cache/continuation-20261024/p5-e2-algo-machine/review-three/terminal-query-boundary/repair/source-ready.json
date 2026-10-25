@@ -1,0 +1,34 @@
+{
+  "schema": "p5-e2-algo-existing01-terminal-boundary-repair-ready-v1",
+  "status": "ACTUAL_SOURCE_FROZEN_STATIC4_GREEN_READY_FOR_ROOT_FIRST_ALGO_RM_BOUNDED_ABSENCE",
+  "task_worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+  "source_pins": {
+    "src/trader_domain/exec_machine.py": "6ac25580f94d9649a4c1b1445e8f43d348018b7b0c4196e2262437f9ff312a68",
+    "src/trader_domain/user_events.py": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f",
+    "tests/unit/execution/test_algo_table.py": "6b6fe36aead105919a5f5effa0c6c99ced33da5560b3421243e334c1430f1f89",
+    "tests/unit/execution/test_user_events.py": "ceabcfd53418e59a5ffc692a4346fad73718e1e63a1485ce920d08692af2d71a"
+  },
+  "proof_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-algo-machine\\review-three\\terminal-query-boundary\\repair\\source-proof.json",
+  "proof_sha256": "ad3ffb529c903514860b498033ce92a3d88986e9163dd742ce4c612be7ee976d",
+  "patch_sha256": "d160c76196b0cbc9f5536f1d3787ad347fb01b2b8aab7c36357764986202f805",
+  "static_sha256": "c4349cae2d42c48b39092442545e79b84f9fb0d9306c688034b24585d505bbfa",
+  "native_plan_sha256": "498e85dce5dccc5fbc9da3d115a0af4a1f0ac7758c13c229e0953d49749529ab",
+  "selectors": [
+    "tests/unit/execution/test_algo_table.py",
+    "tests/unit/execution/test_user_events.py::test_algo_native_failure_reason_is_required_nullable_and_lossless",
+    "tests/unit/execution/test_user_events.py::test_algo_native_failure_reason_refuses_coercion_empty_and_nul",
+    "tests/unit/execution/test_user_events.py::test_user_event_union_has_eight_real_discriminated_variants",
+    "tests/unit/execution/test_user_events.py::test_every_event_field_is_required_closed_frozen_and_keyword_only",
+    "tests/unit/execution/test_user_events.py::test_algo_child_absence_is_not_zero_execution_or_normal_store_adoption",
+    "tests/unit/execution/test_order_table.py::test_o17_each_structured_query_condition_can_prove_absence_only_from_unknown",
+    "tests/unit/execution/test_order_table.py::test_absence_does_not_borrow_binance_not_found_for_other_venues"
+  ],
+  "producer_delta_only": "_algo_engine terminal QUERY fill exception + preserved known native clock/source pair; all quantity/identity/older-time guards remain.",
+  "test6b6_unchanged": true,
+  "Journal_guard_metadata_unchanged": true,
+  "normal20cd_whole_AST_unchanged_claim": false,
+  "normal_membership_predicate_qualification_reused": true,
+  "full_E2_accepted": false,
+  "native_and_review_pending": true,
+  "author_Git_docs_native_actions": 0
+}

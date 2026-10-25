@@ -1,0 +1,50 @@
+{
+  "schema": "p5-e2-algo-existing01-terminal-boundary-repair-proof-v1",
+  "status": "ACTUAL_SOURCE_REPAIRED_STATIC4_GREEN_NATIVE_AND_SAME_REVIEW_PENDING",
+  "source_pins": {
+    "src/trader_domain/exec_machine.py": "6ac25580f94d9649a4c1b1445e8f43d348018b7b0c4196e2262437f9ff312a68",
+    "src/trader_domain/user_events.py": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f",
+    "tests/unit/execution/test_algo_table.py": "6b6fe36aead105919a5f5effa0c6c99ced33da5560b3421243e334c1430f1f89",
+    "tests/unit/execution/test_user_events.py": "ceabcfd53418e59a5ffc692a4346fad73718e1e63a1485ce920d08692af2d71a"
+  },
+  "only_changed_function_from_c7f": "_algo_engine",
+  "inverse_complete_module_AST_c7f_exact": true,
+  "all_classes_all_other_defs_and_imports_AST_exact": true,
+  "test6b6_frozen_complete_bytes_exact": true,
+  "known_clock_and_source_preserved_as_pair_when_current_native_time_absent": true,
+  "narrow_terminal_rule": "QUERY+FILLED may progress past the untimed-after-timed guard only after existing scope/key/family/actualchild identity and native original/cumulative consistency checks. FILLED original must exist and exactly equal cumulative. Older known exchange-time and weaker-source conflict checks remain; untimed partial/cancel cannot clear known watermark.",
+  "time_nonfabrication": "The known previous native time/source pair is retained; current receiver time remains receiver observation only. No E/T or default clocks introduced.",
+  "fill_monotonicity": "Existing cumulative validation and copy remain; new valid terminal query changes actual cumulative1->10. No normal fill effect code or PROTECT_FILL producer changes.",
+  "qualified_normal_proof_reused": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-algo-machine\\review-three\\repair\\source-proof.json",
+    "sha256": "1904df5b93d8da2125bba55367ffcd3ac971cf1d97cefc2ef27cef9501c67cd6",
+    "qualification": "Normal20cd still differs solely by canonical Binance membership predicate already explicitly qualified; no full20cd unchanged claim. All remaining normal definitions/classes/testa136/propertydcc6 exact."
+  },
+  "protected_normal_tests": {
+    "tests/unit/execution/test_order_table.py": "a1366666a632f87ad429a0eb7edd9a62e494006a7015ebfa57ac33f2f447a388",
+    "tests/unit/execution/test_oms_properties.py": "dcc696c85c411d47b5b745f7683c86584cbbf3f7915ee9a89022fafd09929a03"
+  },
+  "native_rm_source_and_tests_unchanged": true,
+  "ROOT_guard_helper_metadata_unchanged": true,
+  "original_before_evidence": {
+    "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E2-JOURNAL-METADATA-TERMINAL-BASELINE\\P5-E2-JOURNAL30-METADATA-TERMINAL-BEFORE\\result.json",
+    "result_sha256": "475ad6c67f73330336a2d6a5c7bb0e3de3a9ceb748e451d8563dba3e47bee88a",
+    "raw_sha256": "fda6db7519f96d09ca725289be7ddae45c282f63ee6ff4b77e4719f70f4ede33",
+    "source": "2293aeb12f1041fe823e4934c2e0296e10bb5fcc",
+    "pins": 1330,
+    "source_unchanged": true,
+    "actualWT_atstart_byteexact": true,
+    "outcomes": {
+      "failed": 1,
+      "passed": 53
+    },
+    "ALGO01_CALLFAIL": true,
+    "Journal30_and_metadata23_PASS_source_qualified_not_fresh_replay": true
+  },
+  "original0205_review_immutable": "0205aed3c4cc7057d4d1763530e399030aa3de815697efd61e7be0924d489060",
+  "test_only_ready_f0db_immutable": "f0db7a2053ff3161bedf3a00d6463866112289c6d2ae5a3f4d81b2c366ed07c6",
+  "static_actual_OWN4_green_sha256": "c4349cae2d42c48b39092442545e79b84f9fb0d9306c688034b24585d505bbfa",
+  "author_pytest_native_importproduct_Git_docs": 0,
+  "independent_review_closed": false,
+  "E2_accepted": false
+}

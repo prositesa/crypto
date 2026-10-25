@@ -1,0 +1,149 @@
+{
+  "status": "FROZEN_CACHE_V3_ONE_TEST_FILE_EXPLICIT_OWNER_IMPORTS_RUFF_GREEN_NATIVE0",
+  "author": "/root/mv14c_review",
+  "v2_source_ready": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\v2\\source-ready.json",
+    "sha256": "68cc836b78fe7debda5b0692208d48d6fd61e6236893c27cb374019af9e79af1",
+    "bytes": 5079
+  },
+  "source": [
+    {
+      "logical_path": "tests/unit/vault/test_linux_cli.py",
+      "before": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\v2\\source\\tests\\unit\\vault\\test_linux_cli.py",
+        "sha256": "a4624e8a5ecd3d4959b250f410a526fca903b207cc7de263715e1f337f0dc08b",
+        "bytes": 14004
+      },
+      "candidate": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\v3\\source\\tests\\unit\\vault\\test_linux_cli.py",
+        "sha256": "d751ad365af99d9bfca5f5ea4e6d548f3e6515e5e9c9daa448b53a2bcba6ee9b",
+        "bytes": 13992
+      },
+      "actual_WT_before": {
+        "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO\\tests\\unit\\vault\\test_linux_cli.py",
+        "sha256": "a4624e8a5ecd3d4959b250f410a526fca903b207cc7de263715e1f337f0dc08b",
+        "bytes": 14004
+      }
+    }
+  ],
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\v3\\changes.patch",
+    "sha256": "a3a5a9cf235041bd23c8928238550ac8f380bda59195d2bc9a3ff4fc03bb8e8b",
+    "bytes": 1812
+  },
+  "repair": "Bind the existing real read_key_intake and derive_intake functions by explicit imports from their native defining vaultkey/fileformat modules. Keep every monkeypatch on production aliases exact; no production re-export change or policy suppression.",
+  "causal_typing_findings": "ROOT actual source8fc strictmypy raw7a5caaa7d1e6d3a05a8b8f46560d950dd1ee3b445e5e634143c33036dc7930bf: four module attribute implicit-export diagnostics at test107/232/233/331. Prior actualConsole/producer diagnostics cleared; no typecheck acceptance donated to this cache.",
+  "AST_proof": {
+    "whole_module_AST_exact_after_reversing_only2nativeimportnames_and4reference_bindings": true,
+    "old_and_new_assertions_exact": true,
+    "all_monkeypatch_production_alias_targets_exact": true,
+    "reference_changes": [
+      [
+        107,
+        "read_key_intake"
+      ],
+      [
+        232,
+        "read_key_intake"
+      ],
+      [
+        233,
+        "derive_intake"
+      ],
+      [
+        331,
+        "derive_intake"
+      ]
+    ]
+  },
+  "Ruff": {
+    "cwd": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO",
+    "only_stdin_logical_path": true,
+    "stages": [
+      {
+        "name": "fix",
+        "command": [
+          "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+          "-I",
+          "-m",
+          "ruff",
+          "check",
+          "--no-cache",
+          "--fix",
+          "--stdin-filename",
+          "tests/unit/vault/test_linux_cli.py",
+          "-"
+        ],
+        "exit_code": 0,
+        "stdout": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\v3\\fix.stdout",
+          "sha256": "d751ad365af99d9bfca5f5ea4e6d548f3e6515e5e9c9daa448b53a2bcba6ee9b",
+          "bytes": 13992
+        },
+        "stderr": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\v3\\fix.stderr",
+          "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+          "bytes": 19
+        }
+      },
+      {
+        "name": "format",
+        "command": [
+          "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+          "-I",
+          "-m",
+          "ruff",
+          "format",
+          "--no-cache",
+          "--stdin-filename",
+          "tests/unit/vault/test_linux_cli.py",
+          "-"
+        ],
+        "exit_code": 0,
+        "stdout": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\v3\\format.stdout",
+          "sha256": "d751ad365af99d9bfca5f5ea4e6d548f3e6515e5e9c9daa448b53a2bcba6ee9b",
+          "bytes": 13992
+        },
+        "stderr": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\v3\\format.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        }
+      }
+    ],
+    "final_command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "--output-format",
+      "json",
+      "--stdin-filename",
+      "tests/unit/vault/test_linux_cli.py",
+      "-"
+    ],
+    "final_exit": 0,
+    "diagnostics": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\v3\\final-ruff.json",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    }
+  },
+  "production_V2_unchanged": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\v2\\source\\src\\trader\\admin\\vault\\production.py",
+    "sha256": "ac283366f6c002396249a2f0eabfe7cf4b2fe274d98985cf856461e0edec036c",
+    "bytes": 5480
+  },
+  "runtime_semantics": "Both native owner functions were already the direct imports in production; these tests have no fixture overriding them before original-reference capture. Actual wrappers still patch production names, call the same original native functions, and retain every previous assertion and native causal control.",
+  "actions": {
+    "product_imports": 0,
+    "tests_native": 0,
+    "mypy": 0,
+    "synthetic_source_mirrors": 0,
+    "tracked_Git_docs": 0
+  },
+  "remaining": "ROOT independent tiny source peer, apply exact one file, actual-WT strictmypy and first native coherent CLI selection. Original Docker pipe INFRA0tests is retained and not product failure; no1190replay requested."
+}

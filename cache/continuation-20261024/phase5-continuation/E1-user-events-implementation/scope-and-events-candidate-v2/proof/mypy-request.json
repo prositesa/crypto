@@ -1,0 +1,33 @@
+{
+  "argv": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-I",
+    "-m",
+    "mypy",
+    "--config-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary\\pyproject.toml",
+    "--cache-dir",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-user-events-implementation\\scope-and-events-candidate-v2\\proof\\mypy-cache",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary\\tests\\architecture\\rules\\scope.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-user-events-implementation\\scope-and-events-candidate-v2\\source\\tests\\architecture\\rules\\scope.py",
+    "--shadow-file",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary\\tests\\architecture\\test_tripwires.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-user-events-implementation\\scope-and-events-candidate-v2\\source\\tests\\architecture\\test_tripwires.py",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary\\tests\\architecture\\test_tripwires.py"
+  ],
+  "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary",
+  "context_pins_before": {
+    "tests/architecture/rules/scope.py": "400c6d92c79e048ffeac975738bbaebc4a6f1d2c7c835522ecf1966d3d43242d",
+    "tests/architecture/test_tripwires.py": "3a7b1c8f18838665b4ccd74869a584bc40fb33d44e1632a20bfeb77398e80647",
+    "pyproject.toml": "e772fa4754ed5fc8a38cd243a086a70f602152f1c84247d263e4d0f70509f00a",
+    "tests/architecture/rules/sources.py": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d",
+    "tests/architecture/rules/imports.py": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab",
+    "tests/conftest.py": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+    "src/trader_domain/user_events.py": "c46eb8157b2a8704a78098c7dca3af20e1d839ef38104fdd08e3d9c452ee53d3",
+    "tests/unit/execution/test_user_events.py": "a574dfb622efb1c80cb13c4bb8a85257a7606be5335ca74c180773107e88d6b8"
+  },
+  "target_only_changed_tripwires": true,
+  "coherent_both_shadowfiles": true,
+  "no_mirror_product_imports_native": true
+}

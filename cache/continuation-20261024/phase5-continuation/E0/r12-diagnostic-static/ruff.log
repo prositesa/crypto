@@ -1,0 +1,43 @@
+line-too-long: Line too long (102 > 100)
+    --> tests\unit\ctl\test_risk_command.py:1982:101
+     |
+1980 |             "failed_requires": self.failed_requires,
+1981 |             "account_none": self.account_none,
+1982 |             "timing_qualification": "Profile observer may affect timing; no original cause inferred.",
+     |                                                                                                     ^^
+1983 |         }
+1984 |         if self.gate is None:
+     |
+
+complex-structure: `_r12_failure_evidence` is too complex (13 > 12)
+    --> tests\unit\ctl\test_risk_command.py:2022:5
+     |
+2021 | @contextmanager
+2022 | def _r12_failure_evidence() -> Iterator[_R12FailureEvidence]:
+     |     ^^^^^^^^^^^^^^^^^^^^^
+2023 |     """Observe original code returns; no method replacement, clock read or reprojection.
+     |
+
+line-too-long: Line too long (107 > 100)
+    --> tests\unit\ctl\test_risk_command.py:2085:101
+     |
+2083 |                             "no selected original offset",
+2084 |                         }
+2085 |                         caught_label = str(caught) if str(caught) in allowed else "UNLISTED_NATIVE_MESSAGE"
+     |                                                                                                     ^^^^^^^
+2086 |                     evidence.account_none.append({
+2087 |                         "function": frame.f_code.co_name,
+     |
+
+line-too-long: Line too long (104 > 100)
+    --> tests\unit\ctl\test_risk_command.py:2094:101
+     |
+2092 |                         "virtual_type": type(local.get("virtual")).__name__,
+2093 |                         "now_local": local.get("now"),
+2094 |                         "genesis_at": None if "genesis" not in local else local["genesis"].as_of_utc_ns,
+     |                                                                                                     ^^^^
+2095 |                         "native_exception": caught_label,
+2096 |                         "project": None if observed is None else {
+     |
+
+Found 4 errors.

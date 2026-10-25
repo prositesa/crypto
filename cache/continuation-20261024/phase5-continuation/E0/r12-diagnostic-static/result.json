@@ -1,0 +1,35 @@
+{
+  "candidate": "441fe334d62e368ef33a8fb5939f498b5dd6cd5d271d7dcb14de2414857df8c4",
+  "checks": [
+    {
+      "label": "ruff",
+      "exit": 1,
+      "log_sha256": "1bcd79746f9a55cbf57ce6f1566ac9831ce6fbdb18b518401fc3672e22a941b7"
+    },
+    {
+      "label": "format",
+      "exit": 1,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "label": "coherentactualPR14shadowmypy1",
+      "exit": 1,
+      "log_sha256": "f3226972ec984538b9b44cfc3a7db347f858429efe86409bed18c18d6d22a458"
+    }
+  ],
+  "context_unchanged": {
+    "tests/unit/ctl/test_risk_command.py": "68c11c3535a9d990726bb0ee5c6187cb88163874398d099ac0b3c6915a7430ad",
+    "pyproject.toml": "e772fa4754ed5fc8a38cd243a086a70f602152f1c84247d263e4d0f70509f00a",
+    "tests/conftest.py": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f"
+  },
+  "native": 0,
+  "sourceapply": 0,
+  "sourceclaim_release": {
+    "status": "RELEASED_AFTER_VERIFIED_ACTUAL_SYNC",
+    "sync_state": "83b35f6e03e35ae7c018066480bd494b7c402735",
+    "claim_sha256": "d6384730d0903c4f0d00d2b2c08e25838d76d4fe6b243eab3a02e58de29a4602",
+    "watch_receipt": "round67 canonicalf2798407 stateup7 down0 conflicts0; routerdeferred/unreachable",
+    "manual52800": "maystillwait; notclaimedassuccess",
+    "scope": "existingPR14diagnosticexact1cache/staticthenROOTapply"
+  }
+}

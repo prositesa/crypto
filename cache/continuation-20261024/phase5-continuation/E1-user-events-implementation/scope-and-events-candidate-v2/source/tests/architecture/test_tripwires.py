@@ -1117,14 +1117,29 @@ def test_e1_expiry_stream_grants_cover_only_the_actual_frozen_type_context(forma
 
 def _e1_expiry_fault(source: str, fault: str) -> str:
     class_additions = {
-        "class-global-field": '\nclass _ExpiryBindingMutation(_EventRecord):\n    globals()["Field"] = lambda *args, **kwargs: None\n',
-        "class-model-config": '\nclass _ExpirySchemaMutation(_EventRecord):\n    _EventRecord.model_config["frozen"] = False\n',
-        "class-call": '\nclass _ExpiryBindingMutation(_EventRecord):\n    setattr(_EventRecord, "model_config", {})\n',
+        "class-global-field": (
+            "\n"
+            "class _ExpiryBindingMutation(_EventRecord):\n"
+            '    globals()["Field"] = lambda *args, **kwargs: None\n'
+        ),
+        "class-model-config": (
+            "\n"
+            "class _ExpirySchemaMutation(_EventRecord):\n"
+            '    _EventRecord.model_config["frozen"] = False\n'
+        ),
+        "class-call": (
+            "\n"
+            "class _ExpiryBindingMutation(_EventRecord):\n"
+            '    setattr(_EventRecord, "model_config", {})\n'
+        ),
     }
     class_changes = {
         "existing-class-subscript": (
             "class _InstrumentRecord(_EventRecord):",
-            'class _InstrumentRecord(_EventRecord):\n    globals()["Field"] = lambda *args, **kwargs: None',
+            (
+                "class _InstrumentRecord(_EventRecord):\n"
+                '    globals()["Field"] = lambda *args, **kwargs: None'
+            ),
         ),
         "class-field-default": ("    asset: Text\n", "    asset: Text = change_schema()\n"),
         "class-annotation-call": ("    asset: Text\n", "    asset: change_schema()\n"),

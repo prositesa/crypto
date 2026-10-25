@@ -1,0 +1,531 @@
+--- a/src/trader_domain/exec_machine.py
++++ b/src/trader_domain/exec_machine.py
+@@ -17,8 +17,6 @@
+ from decimal import Context, Decimal, localcontext
+ from enum import StrEnum
+ from typing import Final
+-
+-from pydantic import TypeAdapter, ValidationError
+ 
+ from trader_domain.contract_family import ContractFamily, ContractVenue
+ from trader_domain.exchange_models import DECIMAL_MAX_DIGITS, DECIMAL_MAX_EXPONENT, OrderStatus
+@@ -28,7 +26,6 @@
+ from trader_domain.user_events import OrderEvent
+ from trader_domain.venue_models import (
+     AckSemantics,
+-    Nonnegative,
+     VenueFill,
+     VenueOrder,
+     VenuePosition,
+@@ -38,7 +35,6 @@
+ from trader_domain.venues import InstrumentKey
+ 
+ NS_PER_SECOND: Final = 1_000_000_000
+-_QUANTITY: Final = TypeAdapter(Nonnegative)
+ _ARITHMETIC: Final = Context(prec=2 * (DECIMAL_MAX_DIGITS + DECIMAL_MAX_EXPONENT) + 10)
+ _NOT_FOUND: Final = -2013
+ _CANCEL_UNKNOWN: Final = frozenset({-2011, -2013})
+@@ -130,13 +126,7 @@
+ 
+ 
+ def _decimal(value: object) -> bool:
+-    if type(value) is not Decimal:
+-        return False
+-    try:
+-        _QUANTITY.validate_python(value, strict=True)
+-    except ValidationError:
+-        return False
+-    return True
++    return type(value) is Decimal and value.is_finite() and value >= 0
+ 
+ 
+ def _difference(left: Decimal, right: Decimal) -> Decimal:
+@@ -301,10 +291,29 @@
+     return tuple(OrderEffect(kind) for kind in kinds)
+ 
+ 
+-def _uncertain(order: OrderRecord) -> tuple[OrderRecord, tuple[OrderEffect, ...]]:
+-    return replace(order, state=OrderState.UNKNOWN), _effect(
+-        EffectKind.FREEZE_ENTRY, EffectKind.KEEP_RESERVATION, EffectKind.VERIFY_ORDER
+-    )
++def _watermark(order: OrderRecord, observed_mono_ns: int) -> int:
++    previous = order.last_observed_mono_ns
++    return observed_mono_ns if previous is None else max(previous, observed_mono_ns)
++
++
++def _uncertain(
++    order: OrderRecord,
++    *,
++    quantity: Decimal | None = None,
++    observed_mono_ns: int | None = None,
++) -> tuple[OrderRecord, tuple[OrderEffect, ...]]:
++    cumulative = order.cumulative_quantity if quantity is None else quantity
++    watermark = (
++        order.last_observed_mono_ns
++        if observed_mono_ns is None
++        else _watermark(order, observed_mono_ns)
++    )
++    return replace(
++        order,
++        state=OrderState.UNKNOWN,
++        cumulative_quantity=cumulative,
++        last_observed_mono_ns=watermark,
++    ), _effect(EffectKind.FREEZE_ENTRY, EffectKind.KEEP_RESERVATION, EffectKind.VERIFY_ORDER)
+ 
+ 
+ def _local(
+@@ -457,8 +466,8 @@
+     quantity = native.quantity
+     if (quantity is not None and quantity > order.quantity) or (
+         candidate in {OrderState.ACKED, OrderState.PARTIALLY_FILLED}
+-        and quantity is None
+         and order.cumulative_quantity >= order.quantity
++        and quantity != order.quantity
+     ):
+         return OrderState.UNKNOWN
+     if candidate is OrderState.FILLED:
+@@ -499,7 +508,11 @@
+ 
+ 
+ def _remember(
+-    order: OrderRecord, evidence: OrderEvidence, native: _Native, candidate: OrderState
++    order: OrderRecord,
++    evidence: OrderEvidence,
++    native: _Native,
++    candidate: OrderState,
++    quantity: Decimal,
+ ) -> OrderRecord:
+     source, exchange_ms = order.last_source, order.last_exchange_ms
+     if native.exchange_ms is not None:
+@@ -517,10 +530,11 @@
+     return replace(
+         order,
+         state=candidate,
++        cumulative_quantity=quantity,
+         order_id=native.order_id,
+         last_source=source,
+         last_exchange_ms=exchange_ms,
+-        last_observed_mono_ns=evidence.observed_mono_ns,
++        last_observed_mono_ns=_watermark(order, evidence.observed_mono_ns),
+         verification_due_mono_ns=due,
+         expiry_reason_raw=native.expiry_reason or order.expiry_reason_raw,
+         pending_op=PendingOp.NONE if candidate in TERMINAL else order.pending_op,
+@@ -529,7 +543,7 @@
+ 
+ def _terminal_step(
+     order: OrderRecord,
+-    updated: OrderRecord,
++    quantity: Decimal,
+     evidence: OrderEvidence,
+     native: _Native,
+     candidate: OrderState,
+@@ -538,30 +552,38 @@
+     if order.state not in TERMINAL:
+         return None
+     if order.state is not OrderState.ABSENT:
+-        conflict = (
+-            candidate is not order.state or updated.cumulative_quantity != order.cumulative_quantity
+-        )
+-        return updated, effects + (_effect(EffectKind.INCIDENT) if conflict else ())
++        conflict = candidate is not order.state or quantity != order.cumulative_quantity
++        return replace(
++            order,
++            cumulative_quantity=quantity,
++            last_observed_mono_ns=_watermark(order, evidence.observed_mono_ns),
++        ), effects + (_effect(EffectKind.INCIDENT) if conflict else ())
+     if (
+         evidence.source not in {EvidenceSource.STREAM, EvidenceSource.QUERY}
+         or candidate is OrderState.UNKNOWN
+     ):
+-        return updated, effects + _effect(EffectKind.INCIDENT, EffectKind.VERIFY_ORDER)
+-    return _remember(updated, evidence, native, candidate), effects + _effect(
++        return replace(
++            order,
++            cumulative_quantity=quantity,
++            last_observed_mono_ns=_watermark(order, evidence.observed_mono_ns),
++        ), effects + _effect(EffectKind.INCIDENT, EffectKind.VERIFY_ORDER)
++    return _remember(order, evidence, native, candidate, quantity), effects + _effect(
+         EffectKind.ADOPT, EffectKind.INCIDENT, EffectKind.CHECK_EXCESS, EffectKind.TWO_STABLE_READS
+     )
+ 
+ 
+ def _conflicting_step(
+     order: OrderRecord,
+-    updated: OrderRecord,
++    quantity: Decimal,
+     evidence: OrderEvidence,
+     native: _Native,
+     candidate: OrderState,
+     effects: tuple[OrderEffect, ...],
+ ) -> tuple[OrderRecord, tuple[OrderEffect, ...]] | None:
+     if candidate is OrderState.UNKNOWN:
+-        uncertain, requests = _uncertain(updated)
++        uncertain, requests = _uncertain(
++            order, quantity=quantity, observed_mono_ns=evidence.observed_mono_ns
++        )
+         return uncertain, effects + requests
+     older = _older(order, evidence, native)
+     conflict = _conflict(order, candidate, native)
+@@ -573,31 +595,40 @@
+     )
+     if not (older or conflict or timeless_priority):
+         return None
+-    if updated.cumulative_quantity > order.cumulative_quantity and (older or timeless_priority):
++    if quantity > order.cumulative_quantity and (older or timeless_priority):
+         # Never leave ACKED/zero-fill semantics attached to a newly observed
+         # positive fill that conflicts with a stronger/newer native watermark.
+         # Protect the delta immediately; a query resolves the contradictory state.
+-        uncertain, requests = _uncertain(updated)
++        uncertain, requests = _uncertain(
++            order, quantity=quantity, observed_mono_ns=evidence.observed_mono_ns
++        )
+         return uncertain, effects + requests + _effect(EffectKind.INCIDENT)
+     if (conflict or timeless_priority) and _settled(order, evidence.observed_mono_ns):
+-        uncertain, requests = _uncertain(updated)
++        uncertain, requests = _uncertain(
++            order, quantity=quantity, observed_mono_ns=evidence.observed_mono_ns
++        )
+         return uncertain, effects + requests + _effect(EffectKind.INCIDENT)
+-    return updated, effects + _effect(EffectKind.VERIFY_ORDER)
++    return replace(
++        order,
++        cumulative_quantity=quantity,
++        last_observed_mono_ns=_watermark(order, evidence.observed_mono_ns),
++    ), effects + _effect(EffectKind.VERIFY_ORDER)
+ 
+ 
+ def _native_step(
+     order: OrderRecord, evidence: OrderEvidence, native: _Native
+ ) -> tuple[OrderRecord, tuple[OrderEffect, ...]]:
+     quantity, effects = _fills(order, native)
+-    updated = replace(order, cumulative_quantity=quantity)
+     candidate = _candidate(order, native)
+-    terminal = _terminal_step(order, updated, evidence, native, candidate, effects)
++    # Keep the cumulative candidate as data until its final state is known.
++    # Every constructed OrderRecord still enforces the public state/quantity invariant.
++    terminal = _terminal_step(order, quantity, evidence, native, candidate, effects)
+     if terminal is not None:
+         return terminal
+-    conflicting = _conflicting_step(order, updated, evidence, native, candidate, effects)
++    conflicting = _conflicting_step(order, quantity, evidence, native, candidate, effects)
+     if conflicting is not None:
+         return conflicting
+-    result = _remember(updated, evidence, native, candidate)
++    result = _remember(order, evidence, native, candidate, quantity)
+     if order.state is OrderState.UNKNOWN:
+         effects += _effect(EffectKind.ADOPT, EffectKind.TWO_STABLE_READS)
+     if candidate in {OrderState.CANCELED, OrderState.EXPIRED, OrderState.REJECTED}:
+@@ -690,6 +721,8 @@
+             order.order_id is not None and row.order_id == order.order_id
+         ):
+             return False
++        if order.order_id is None and row.client_id is None:
++            return False
+     return True
+ 
+ 
+@@ -748,6 +781,8 @@
+     ):
+         return None
+     cutoff = max(order.acceptance_horizon_mono_ns, order.sent_mono_ns + order.settle_window_ns)
++    if order.last_observed_mono_ns is not None:
++        cutoff = max(cutoff, order.last_observed_mono_ns)
+     return cutoff if facts.observed_mono_ns >= cutoff else None
+ 
+ 
+@@ -839,6 +874,11 @@
+             ):
+                 return _uncertain(order)
+             return order, ()
+-    except (ValidationError, TypeError, AttributeError):
++    except ValueError as error:
++        if type(error) is ValueError:
++            raise
++        # Domain validators may expose a ValueError subtype; E2 imports no validator library.
++        raise ValueError("E2_INVALID_EVIDENCE") from None
++    except (TypeError, AttributeError):
+         raise ValueError("E2_INVALID_EVIDENCE") from None
+     raise ValueError("E2_INVALID_EVIDENCE")
+--- a/tests/unit/execution/test_order_table.py
++++ b/tests/unit/execution/test_order_table.py
+@@ -5,8 +5,11 @@
+ case; absence tests remove individual native facts rather than flip verified.
+ """
+ 
++import ast
++import sys
+ from dataclasses import replace
+ from decimal import Decimal, localcontext
++from pathlib import Path
+ from typing import Final, cast
+ 
+ import pytest
+@@ -809,3 +812,179 @@
+ ) -> None:
+     with pytest.raises(ValueError, match="E2_INCONSISTENT_STATE"):
+         order(state, cumulative_quantity=quantity)
++
++
++@pytest.mark.parametrize("source", [R.REST, R.STREAM, R.QUERY])
++@pytest.mark.parametrize(
++    ("initial", "before_quantity", "status", "after_quantity", "expected"),
++    [
++        (S.ACKED, D(0), OrderStatus.PARTIALLY_FILLED, D(3), S.PARTIALLY_FILLED),
++        (S.ACKED, D(0), OrderStatus.FILLED, D(10), S.FILLED),
++        (S.PARTIALLY_FILLED, D(3), OrderStatus.FILLED, D(10), S.FILLED),
++        (S.ACKED, D(0), OrderStatus.EXPIRED, D(3), S.EXPIRED),
++    ],
++)
++def test_fill_state_and_cumulative_are_committed_together_without_weakening_record_invariants(
++    source: machine.EvidenceSource,
++    initial: machine.OrderState,
++    before_quantity: Decimal,
++    status: OrderStatus,
++    after_quantity: Decimal,
++    expected: machine.OrderState,
++) -> None:
++    own = order(initial, cumulative_quantity=before_quantity)
++    changed, effects = machine.apply_evidence(
++        own, native(own, status, after_quantity, source=source)
++    )
++    assert changed.state is expected
++    assert changed.cumulative_quantity == after_quantity
++    assert machine.OrderEffect(E.PROTECT_FILL, after_quantity - before_quantity) in effects
++    if expected is S.EXPIRED:
++        assert kinds(effects).index(E.PROTECT_FILL) < kinds(effects).index(E.RELEASE_UNFILLED)
++    with pytest.raises(ValueError, match="E2_INCONSISTENT_STATE"):
++        replace(changed, state=S.ACKED)
++
++
++def test_delayed_absence_batch_cannot_erase_a_later_native_order_observation() -> None:
++    own = order()
++    observed = 90 * machine.NS_PER_SECOND
++    acked, _ = machine.apply_evidence(own, native(own, source=R.STREAM, observed=observed))
++    unknown, _ = machine.apply_evidence(acked, machine.TimerEvidence(observed + SETTLE))
++    assert unknown.state is S.UNKNOWN
++    assert unknown.last_observed_mono_ns == observed
++    changed, effects = machine.apply_evidence(unknown, absence(unknown))
++    assert changed.state is S.UNKNOWN
++    assert changed.last_observed_mono_ns == observed
++    assert kinds(effects) == (E.VERIFY_ORDER,)
++
++
++@pytest.mark.parametrize(
++    "field",
++    ["not_found_first", "not_found_second", "open_orders", "all_orders", "trades", "position"],
++)
++def test_current_absence_batch_cannot_hide_a_component_read_before_the_record_watermark(
++    field: str,
++) -> None:
++    own = order(S.UNKNOWN, last_observed_mono_ns=NOW)
++    facts = absence(own, observed_mono_ns=NOW + 2 * machine.NS_PER_SECOND)
++    replacements = {
++        name: replace(getattr(facts, name), observed_mono_ns=NOW + machine.NS_PER_SECOND)
++        for name in ("not_found_first", "open_orders", "all_orders", "trades", "position")
++    }
++    replacements["not_found_second"] = replace(
++        facts.not_found_second, observed_mono_ns=NOW + 2 * machine.NS_PER_SECOND
++    )
++    current = replace(facts, **replacements)
++    stale = replace(getattr(current, field), observed_mono_ns=NOW - 1)
++    with pytest.raises(ValueError, match="E2_STALE_ABSENCE_READ"):
++        machine.apply_evidence(own, replace(current, **{field: stale}))
++    changed, _ = machine.apply_evidence(own, current)
++    assert changed.state is S.ABSENT
++
++
++def test_compatible_native_evidence_never_lowers_the_receiver_watermark() -> None:
++    own = order()
++    first, _ = machine.apply_evidence(own, native(own, observed=NOW + 1, exchange_ms=EXCHANGE_MS))
++    changed, _ = machine.apply_evidence(
++        first, native(first, observed=NOW, exchange_ms=EXCHANGE_MS + 1)
++    )
++    assert changed.state is S.ACKED
++    assert changed.last_exchange_ms == EXCHANGE_MS + 1
++    assert changed.last_observed_mono_ns == NOW + 1
++
++
++@pytest.mark.parametrize("field", ["open_orders", "all_orders"])
++def test_an_unbound_native_order_with_missing_client_id_blocks_absence(field: str) -> None:
++    own = order(S.UNKNOWN)
++    facts = absence(own)
++    unknown_identity = snapshot(own, client_id=None)
++    observed = replace(
++        getattr(facts, field),
++        result=VenueResult(classify_read_outcome(http_status=200), (unknown_identity,)),
++    )
++    changed, effects = machine.apply_evidence(own, replace(facts, **{field: observed}))
++    assert changed.state is S.UNKNOWN
++    assert kinds(effects) == (E.VERIFY_ORDER,)
++
++
++@pytest.mark.parametrize("field", ["open_orders", "all_orders"])
++@pytest.mark.parametrize("known_order_id", [None, ORDER_ID])
++def test_identified_unrelated_order_rows_still_allow_absence(
++    field: str, known_order_id: str | None
++) -> None:
++    own = order(S.UNKNOWN, order_id=known_order_id)
++    facts = absence(own)
++    # A known distinct native id excludes our order even if that row's cid is absent.
++    # Without our native id, the other row must explicitly name a different cid.
++    unrelated = snapshot(
++        own,
++        order_id="other-native-order",
++        client_id=None if known_order_id is not None else OTHER_CID,
++    )
++    observed = replace(
++        getattr(facts, field),
++        result=VenueResult(classify_read_outcome(http_status=200), (unrelated,)),
++    )
++    changed, _ = machine.apply_evidence(own, replace(facts, **{field: observed}))
++    assert changed.state is S.ABSENT
++
++
++@pytest.mark.parametrize("bad", [True, 1, 1.5, "1", D("NaN"), D("sNaN"), D("Infinity"), D("-1")])
++@pytest.mark.parametrize("field", ["quantity", "cumulative_quantity"])
++def test_record_quantities_require_finite_native_nonnegative_decimal_without_coercion(
++    field: str, bad: object
++) -> None:
++    with pytest.raises(ValueError, match="E2_INVALID_ORDER"):
++        order(S.UNKNOWN, **{field: bad})
++
++
++def test_e2_module_imports_only_stdlib_and_domain_and_rechecks_malformed_domain_values() -> None:
++    module = ast.parse(Path(machine.__file__).read_text(encoding="utf-8"))
++    imports = {
++        alias.name.split(".")[0]
++        for node in ast.walk(module)
++        if isinstance(node, ast.Import)
++        for alias in node.names
++    } | {
++        node.module.split(".")[0]
++        for node in ast.walk(module)
++        if isinstance(node, ast.ImportFrom) and node.module is not None
++    }
++    assert imports <= sys.stdlib_module_names | {"trader_domain"}
++    own = order()
++    evidence = native(own, source=R.STREAM)
++    assert evidence.event is not None
++    object.__setattr__(evidence.event, "cumulative_quantity", D("NaN"))
++    with pytest.raises(ValueError, match="E2_INVALID_EVIDENCE"):
++        machine.apply_evidence(own, evidence)
++
++
++def test_late_absent_unknown_full_quantity_cannot_construct_a_partial_at_full_quantity() -> None:
++    own = order(S.ABSENT)
++    unresolved, effects = machine.apply_evidence(
++        own, native(own, OrderStatus.UNKNOWN, D(10), source=R.STREAM)
++    )
++    assert unresolved.state is S.ABSENT
++    assert unresolved.cumulative_quantity == D(10)
++    assert machine.OrderEffect(E.PROTECT_FILL, D(10)) in effects
++    changed, effects = machine.apply_evidence(
++        unresolved, native(unresolved, OrderStatus.NEW, D(0), source=R.QUERY)
++    )
++    assert changed.state is S.ABSENT
++    assert changed.cumulative_quantity == D(10)
++    assert E.INCIDENT in kinds(effects)
++    assert E.VERIFY_ORDER in kinds(effects)
++
++
++def test_unknown_native_enum_still_fences_older_absence_reads_by_its_receiver_watermark() -> None:
++    own = order()
++    observed = 90 * machine.NS_PER_SECOND
++    unknown, _ = machine.apply_evidence(
++        own, native(own, OrderStatus.UNKNOWN, D(0), source=R.STREAM, observed=observed)
++    )
++    assert unknown.state is S.UNKNOWN
++    assert unknown.last_observed_mono_ns == observed
++    changed, effects = machine.apply_evidence(unknown, absence(unknown))
++    assert changed.state is S.UNKNOWN
++    assert changed.last_observed_mono_ns == observed
++    assert kinds(effects) == (E.VERIFY_ORDER,)
+--- a/tests/unit/execution/test_oms_properties.py
++++ b/tests/unit/execution/test_oms_properties.py
+@@ -236,6 +236,14 @@
+         assert current.key == previous.key
+         if previous.state is not None and previous.state.value in terminals - {"ABSENT"}:
+             assert current.state is previous.state
++        if (
++            previous.state is not None
++            and previous.state.value not in terminals
++            and status == "UNKNOWN"
++        ):
++            # Literal OP-1 rule, independent of the machine's status-to-state table.
++            assert current.state is _op1_machine.OrderState.UNKNOWN
++            assert _op1_machine.EffectKind.FREEZE_ENTRY in {effect.kind for effect in effects}
+         # No R/S/Q status fact can manufacture ABSENT; only structured O17 can.
+         if current.state is _op1_machine.OrderState.ABSENT:
+             assert previous.state is _op1_machine.OrderState.ABSENT
+@@ -251,3 +259,71 @@
+             _op1_cases.D(0),
+         )
+         assert protected == current.cumulative_quantity - previous.cumulative_quantity
++
++
++@given(
++    first_source=st.sampled_from(["S", "R", "Q"]),
++    incoming_source=st.sampled_from(["S", "R", "Q"]),
++    native_time=st.integers(min_value=0, max_value=2**63 - 1),
++)
++@example(first_source="Q", incoming_source="R", native_time=0)
++@example(first_source="Q", incoming_source="S", native_time=0)
++@example(first_source="R", incoming_source="S", native_time=0)
++@example(first_source="R", incoming_source="Q", native_time=0)
++@example(first_source="S", incoming_source="Q", native_time=0)
++@example(first_source="S", incoming_source="R", native_time=0)
++def test_op1_literal_q_over_r_over_s_and_unknown_status_laws(
++    first_source: str, incoming_source: str, native_time: int
++) -> None:
++    # These priorities are the PLAN 5.1 literals, never the product priority mapping.
++    rank = {"S": 0, "R": 1, "Q": 2}
++    own = _op1_cases.order()
++    first, _ = _op1_machine.apply_evidence(
++        own,
++        _op1_cases.native(
++            own,
++            _Op1Status.NEW,
++            _op1_cases.D(0),
++            source=_op1_machine.EvidenceSource(first_source),
++            observed=_op1_cases.NOW,
++            exchange_ms=native_time,
++        ),
++    )
++    changed, effects = _op1_machine.apply_evidence(
++        first,
++        _op1_cases.native(
++            first,
++            _Op1Status.CANCELED,
++            _op1_cases.D(0),
++            source=_op1_machine.EvidenceSource(incoming_source),
++            observed=_op1_cases.NOW + 1,
++            exchange_ms=native_time,
++        ),
++    )
++    if rank[incoming_source] < rank[first_source]:
++        assert changed.state is not None
++        assert changed.state.value == "ACKED"
++        assert changed.last_source is not None
++        assert changed.last_source.value == first_source
++        assert _op1_machine.EffectKind.RELEASE_UNFILLED not in {effect.kind for effect in effects}
++    else:
++        assert changed.state is not None
++        assert changed.state.value == "CANCELED"
++        assert changed.last_source is not None
++        assert changed.last_source.value == incoming_source
++    unknown, unknown_effects = _op1_machine.apply_evidence(
++        first,
++        _op1_cases.native(
++            first,
++            _Op1Status.UNKNOWN,
++            _op1_cases.D(0),
++            source=_op1_machine.EvidenceSource(incoming_source),
++            observed=_op1_cases.NOW + 1,
++            exchange_ms=native_time,
++        ),
++    )
++    assert unknown.state is not None
++    assert unknown.state.value == "UNKNOWN"
++    assert {"FREEZE_ENTRY", "KEEP_RESERVATION", "VERIFY_ORDER"} <= {
++        effect.kind.value for effect in unknown_effects
++    }

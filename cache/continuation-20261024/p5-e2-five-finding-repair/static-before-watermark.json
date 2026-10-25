@@ -1,0 +1,69 @@
+{
+  "format_apply": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--no-cache",
+      "src/trader_domain/exec_machine.py",
+      "tests/unit/execution/test_order_table.py",
+      "tests/unit/execution/test_oms_properties.py"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+    "exit": 0,
+    "stdout": "1 file reformatted, 2 files left unchanged\n",
+    "stderr": ""
+  },
+  "ruff": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "src/trader_domain/exec_machine.py",
+      "tests/unit/execution/test_order_table.py",
+      "tests/unit/execution/test_oms_properties.py"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  "format": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--no-cache",
+      "--check",
+      "src/trader_domain/exec_machine.py",
+      "tests/unit/execution/test_order_table.py",
+      "tests/unit/execution/test_oms_properties.py"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+    "exit": 0,
+    "stdout": "3 files already formatted\n",
+    "stderr": ""
+  },
+  "mypy": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-X",
+      "utf8",
+      "-m",
+      "mypy",
+      "--no-incremental",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-five-finding-repair\\mypy-cache",
+      "src/trader_domain/exec_machine.py",
+      "tests/unit/execution/test_order_table.py",
+      "tests/unit/execution/test_oms_properties.py"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+    "exit": 0,
+    "stdout": "Success: no issues found in 3 source files\n",
+    "stderr": ""
+  },
+  "syntax_compile_without_execution": "PASS3",
+  "native": 0,
+  "pytest": 0,
+  "product_imports": 0
+}

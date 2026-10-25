@@ -1,0 +1,66 @@
+{
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary\\src\\trader_domain\\outcomes.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary\\tests\\architecture\\test_venue_static.py"
+      ],
+      "elapsed_s": 0.04,
+      "exit": 0,
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "name": "ruff-check",
+      "tail": "All checks passed!\n"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary\\src\\trader_domain\\outcomes.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary\\tests\\architecture\\test_venue_static.py"
+      ],
+      "elapsed_s": 0.03,
+      "exit": 1,
+      "log_sha256": "03e2af01685cff16c17359af472ca95e8ad0e77fa36af37ed5dc14b39f970bf9",
+      "name": "ruff-format",
+      "tail": "unformatted: File would be reformatted\n    --> tests\\architecture\\test_venue_static.py:1217:1\n     |\n1216 |\n     -\n1217 | _WRITE_BRANCH_SOURCE = (\n--------------------------------------------------------------------------------\n1334 |\n1335 +\n1336 | def test_every_listed_branch_still_exists_so_that_no_row_can_hide_a_new_one() -> None:\n     |\n\n1 file would be reformatted, 1 file already formatted\n"
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-X",
+        "utf8",
+        "-m",
+        "mypy",
+        "--config-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary\\pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\e1-static-gate-repair\\mypy-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary\\src\\trader_domain\\outcomes.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary\\tests\\architecture\\test_venue_static.py"
+      ],
+      "elapsed_s": 4.33,
+      "exit": 0,
+      "log_sha256": "f9b031e5c45aa702cd4fef028d465551cb20a2c4698e0913c7b00766b20ac4d8",
+      "name": "mypy",
+      "tail": "Success: no issues found in 2 source files\n"
+    }
+  ],
+  "context_after": {
+    "pyproject.toml": "64515f893504a9ecdad731021f2fba3e9f3831320d4e8b3f64cc5846d185ea7c",
+    "src/trader_domain/outcomes.py": "4d891f64acda2d171994a9b00ee34ca43abf4c5be95617c88db7c8c6b5580985",
+    "tests/architecture/test_venue_static.py": "f18cba8c9c9133fd81db5e65437ef1df7581745c08e4064822119c19cefb9001"
+  },
+  "context_before": {
+    "pyproject.toml": "64515f893504a9ecdad731021f2fba3e9f3831320d4e8b3f64cc5846d185ea7c",
+    "src/trader_domain/outcomes.py": "4d891f64acda2d171994a9b00ee34ca43abf4c5be95617c88db7c8c6b5580985",
+    "tests/architecture/test_venue_static.py": "f18cba8c9c9133fd81db5e65437ef1df7581745c08e4064822119c19cefb9001"
+  },
+  "native": 0,
+  "syntax": "PASS_AST_ONLY"
+}

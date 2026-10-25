@@ -1495,7 +1495,7 @@ def _capture_reinitialization(ctx: _OwnerContext) -> tuple[_ArchiveMember, ...]:
                 ctx.old = member.fd
     _open_backup_directory(ctx)
     with os.scandir(ctx.backup) as entries:
-        names = []
+        names: list[str] = []
         for entry in entries:
             match = _BACKUP_NAME.fullmatch(entry.name)
             if match is None or len(names) >= _BACKUP_RECOVERY_COUNT:

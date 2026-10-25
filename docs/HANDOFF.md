@@ -7,7 +7,7 @@ commit. History stays in git; this file says only what is true now.
 
 - التشغيل المعتمد كله على Linux في حاويات الراوتر؛ اللابتوب للتطوير والفحوص والمزامنة والتصفح فقط.
 - أُجّل النشر ومزامنة ملفات الراوتر بطلب المستخدم، وعُطّل auto_deploy؛ الكود وأدلة الفحوص مستمران مع GitHub.
-- تصحيح المعلومات مدموج PR17. ربط خزنة Linux في PR18 اجتاز13حالة أوامر و33عقدًا و8حالات إصلاح وضبط؛ نجاحات63و167محفوظة. فحص الأنواع الفعلي47ملفًا بلا أخطاء؛ حُذفت استثناءات L6 المثبتة واجتازت11حالة، وأُضيفت تغطية ARM بخمسة مسارات مراجَعة؛ نجح ARM الموسع1278حالة بلا تخطٍ على النسخة الحالية وفحص A/B مستمر. طُبق إصلاحا تأكيد الاستعادة وإعادة التهيئة مع الأرشفة بعد مراجعتين مستقلتين؛ فحصهما الفعلي هو التالي، ولا دمج قبل قبولهما.
+- تصحيح المعلومات مدموج PR17. ربط خزنة Linux في PR18 اجتاز13حالة أوامر و33عقدًا و8حالات إصلاح وضبط؛ نجاحات63و167محفوظة. فحص الأنواع الفعلي47ملفًا بلا أخطاء؛ حُذفت استثناءات L6 المثبتة واجتازت11حالة، وأُضيفت تغطية ARM بخمسة مسارات مراجَعة؛ نجح ARM الموسع1278حالة بلا تخطٍ على النسخة الحالية وفحص A/B مستمر. طُبق إصلاحا تأكيد الاستعادة وإعادة التهيئة مع الأرشفة بعد مراجعتين مستقلتين؛ اجتازت70حالة فعلية تشمل6انقطاعات SIGKILL. تصحيح الأنواع المراجَع مطبق وفحصه49هو التالي؛ لا دمج قبل البوابة المطلوبة للمصدر النهائي.
 - الرابعة مكتملة وPR9 مدموج. الخامسة والسادسة محفوظتان؛ PR10 وPR14 ما زالا RED. بوابات نقل Linux الكاملة وإزالة البقايا باقية.
 
 ## Now (single current state; 2026-10-25; owners remain on the work board)
@@ -112,8 +112,15 @@ commit. History stays in git; this file says only what is true now.
   ciphertext into exclusive lost/reinit.<16hex> with held identities and durability barriers
   BEFORE authenticated emptyg1 publication. No old key/decrypt or archive deletion; existing
   flock5s/limits/32reader+atomic kernels/create ABI unchanged. Committed/uncertain/cleanup-failed
-  reports retain true publication facts. Source peers are closed; actual49mypy and focused
-  CLI27+owner43 static-expected cases NEXT, actual collection/results decide, no fake native pass.
+  reports retain true publication facts. Actual d7a2ad00/all1301pins: focused70PASS/0skip
+  (27CLI+43owner including6SIGKILL), rawfac04f7f530063206e570f2531a08f35a27f6b17b1cdb5d97d77eec1b1d39a5f.
+  Initial selection-helper KeyError stopped before any test, corrected to actual owner-plan tests/node
+  schema;0native on failed setup, original helper retained. ActualWT49 on d7 was RED5, all ownedpair,
+  rawb7065605ab4d742db0f65a57fec9f94e7c8135a8ab4c8de038e5184ad88ac8c1.
+  Type-onlyV2/5dde3913 peerb52133ed now APPLIED: local list annotation, defining imports with
+  true owner consumer identity, fixed same sentinel Path. Coherentactual-context shadowmypy2PASS/
+  raw0c37c415,50pins unchanged; fresh actualWT49 NEXT. Reuse70 with explicit type-delta
+  qualification, no new exactbyte native credit/70replay. No production-runtime behavior change.
   Old924A/B gate continues naturally; ARM1278on924 is valid pre-repair proof, not acceptance
   of this changed owner/CLI. No merge before required repaired-source verification.
   H1kill200 is later (L6requires50); crossUIDexport/custody is L9/H1. Existing bounded
@@ -161,10 +168,18 @@ commit. History stays in git; this file says only what is true now.
   scripts/linux_gate.py/ledger remain ROOT-owned and excluded. Preserve/port old portable
   KeyManager/private-read/whole-command-leak oracles before retiring platform-specific adapters.
   Keep Windows development tools/ban fixtures and existing locks; no dependency re-resolution.
+- **L7 strict gate exact3 paths CLAIMED for cache preparation only:** scripts/linux_gate.py,
+  tests/unit/scaffold/test_linux_gate.py and scripts/linux_ledger.json; preimages and constraints
+  in l6-recovery-type-v2-source-checkpoint/l7-strict-claim.json. Handoff author, ROOT apply/
+  coordination, independent KR4/MV review. Source AFTER claim sync; apply AFTER repairedL6
+  acceptance. Retire only obsolete transition ledger/baseline feature and dedicated tests;
+  preserve non-ledger report/exit/infra/count/floor/limits/resources/timeouts/slots/locks and
+  assertion oracles. Do not lower PASSED_FLOOR or invent skipped-case exceptions; explicit
+  nonWindows allowset initiallyempty. Legacy21 excludes these paths.
 - **NEXT:** freeze this coherent recovery4 source, actualWT49 typecheck and focused
-  CLI27/owner43 new+affected controls, retaining old bounded/ARM924 source qualifications.
+  retain actual70 and obtain actualWT49 after applied type-only2; keep old bounded/ARM924 source qualifications.
   Complete mandatory repaired-source gate disposition before merge/L7apply. L7source21 is
-  frozen5aae815a with guardV2eed4 and DOCONLYV3b1e7; ROOT peer pending overlays, no native yet. Keep L7,
+  frozen5aae815a with guardV2eed4 and DOCONLYV3b1e7; ROOT overlaypeer4d4c71fb CLOSED, no native yet. Keep L7,
   init--replace/export custody and deployment debt explicit. Router writes remain deferred.
   Preserve terminal results/current summary/Now/row in the same commit; no passed-scope replay.
 
@@ -172,9 +187,10 @@ commit. History stays in git; this file says only what is true now.
 
 | Task | Machine | State |
 |---|---|---|
-| Linux L6 restore human confirmation | win-naji; Codex01a16a93 ROOT / mv14c_review; PR18 | SOURCE APPLIED CLI2bd38/a1df ready8c3e ROOTpeera1d74258; exact interactiveRESTORE/REPLACE before nativecalls; 70oldasserts retained with documented obsoleteflag remap/2confirmcontexts. New23+affected4=27expected actualPENDING; no native acceptance/merge before checks. |
-| Linux L6 lost-key replacement archive | win-naji; Codex01a16a93 ROOT / kr4_review; PR18 | SOURCE APPLIED owner2FileVault5dca/testIO63d2 ready1568025b MVpeer06dc24c1/API2f0c CLOSED. Durableexclusiveciphertextarchive oldcurrent/prev/all<=11 before newemptyg1; validCURRENT/noolddecrypt/noarchiveunlink; original32kernels/createASTexact. 43newincl6SIGKILL expected, actualPENDING. |
-| Linux L7 legacy backend retirement | win-naji; Codex01a16a93 ROOT / handoff_audit; MV independent reviewer; PR18 continuation | FROZEN CACHE21 ready5aae815a, portablemap677ccf64/oldoracles preserved; ROOTv1peerc5a0 found3guardholes, V2guardeed4/777a fixes them with24directcases; V3DOCONLY2b1e7 removesstalecurrentWindowsclaims. Overlaypeer/native/type PENDING. No productapply until repairedL6acceptance; gate/ledger/devtools/locks excluded. |
+| Linux L7 strict gate retirement | win-naji; Codex01a16a93 ROOT / handoff_audit; independent KR4/MVpeer | CLAIMED exact3 gate/scriptledger/scaffoldtests in l7-strict-claim.json; cache source AFTER claimsync, no apply before L6acceptance. Remove obsolete ledger/baseline only; preserve all nonledger report/exit/infra/count/floor/resource/timeout/slot/lock invariants and oldoracles. No passed-floor reduction or silent skips. |
+| Linux L6 restore human confirmation | win-naji; Codex01a16a93 ROOT / mv14c_review; PR18 | BOUNDED ACTUAL70PASSd7/1301pins/rawfac04f7f (27CLI+43owner), producerCLIbd38/peera1d7 unchanged. All70oldCLIasserts preserved; exactRESTORE/REPLACE guards tested. TypeonlyownerV2applied, finalactual49NEXT; whole finalsourcegates remain before merge. |
+| Linux L6 lost-key replacement archive | win-naji; Codex01a16a93 ROOT / kr4_review; PR18 | BOUNDED ACTUAL43owner cases within70PASSd7/rawfac04f7f incl6SIGKILL, durablearchive/currentrole/uncertaincleanup proofs. V2type-only3886/a32c ready5dde peerb521 nowapplied; shadowmypy2GREEN50pins/raw0c37, actual49NEXT. Retain70qualified/noreplay, old32kernels/createASTexact. |
+| Linux L7 legacy backend retirement | win-naji; Codex01a16a93 ROOT / handoff_audit; MV independent reviewer; PR18 continuation | SOURCE PEER CLOSED cache21ready5aae+V2guardeed4+V3DOCONLYb1e7/ROOTpeer4d4c71fb. Allportableoldoracles+9commandflow retained, new24guardcontrols unexecuted. No trackedapply/type/native before repairedL6acceptance; strictgate3separatelyclaimed. |
 | Linux ARM vault spot coverage | win-naji; Codex01a16a93 ROOT / kr4_review; PR18 | BOUNDED ARM GREEN: actual1278PASS/0skip924/all1301pins/raw809a9ba5 afterreviewedappend5/c520/peer446a. Existing13prefix/resources/baseline exact. Pre-recovery source; no acceptance of later changedowner/CLI or fullL6/deployment. |
 | Router synchronization deferral | win-naji; Codex01a16a93 ROOT | User deferred all router file sync/deploy; auto_deploy=false, complete manifest preserved in cache/router-deferral-20261025. No router writes; local Linux and GitHub/cache continue. Read-only unreachable inventory is not GitHub failure. Resume only on later user instruction. |
 | Linux L6 proven ledger retirement | win-naji; Codex01a16a93 ROOT / kr4_review; codex/linux-runtime-reconciliation PR18 | BOUNDED NATIVE11PASS65696/1301pins/rawbc998263 afterreviewedexact2 ready9d62 ROOTpeere700/actual47typeGREENd65. Removed14L6pytest+2consolemypy only; allL7/skips/baseline/digest/rules exact. LedgercandidateCRLFf415→committedLFd975 JSONexact, bytespreserved; fullL6gatespending. |

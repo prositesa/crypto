@@ -36,11 +36,13 @@ from trader.admin.vault.errors import (
     VaultUnavailableError,
 )
 from trader.admin.vault.fileformat import (
+    MAX_FILE_BYTES,
     FileKeys,
     Subkeys,
     VaultIndex,
     derive,
     make_index,
+    open_index_file,
     seal_index_file,
 )
 from trader.admin.vault.secret import Secret
@@ -964,6 +966,10 @@ def test_normal_create_still_refuses_existing_state_without_creating_lost(world:
     assert not (world.directory / "lost").exists()
 
 
+def _same_native_binding(consumer: object, native: object) -> bool:
+    return consumer is native
+
+
 def test_reinitialize_archives_all_ten_generations_and_prev_without_old_key_reads(
     world: World, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -972,7 +978,8 @@ def test_reinitialize_archives_all_ten_generations_and_prev_without_old_key_read
     before = _managed_ciphertexts(world.directory)
     assert len(list((world.directory / "backup").iterdir())) == 10
     assert "vault.tv1.prev" in before
-    original = owner.open_index_file
+    original = open_index_file
+    assert _same_native_binding(vars(owner)["open_index_file"], original)
     observed = []
 
     def only_new(data: bytes, *args: Any, **kwargs: Any) -> Any:
@@ -1083,7 +1090,7 @@ def test_reinitialize_refuses_unsafe_ciphertext_without_replacing_primary(
         elif fault == "fifo":
             os.mkfifo(target, 0o600)
         else:
-            target.write_bytes(b"x" * (owner.MAX_FILE_BYTES + 1))
+            target.write_bytes(b"x" * (MAX_FILE_BYTES + 1))
             target.chmod(0o600)
     with pytest.raises(VaultPermissionError):
         _reinitialize(world)
@@ -1098,6 +1105,7 @@ def test_reinitialize_refuses_unsafe_ciphertext_without_replacing_primary(
 )
 def test_reinitialize_refuses_unknown_or_unsafe_archive_namespace(world: World, fault: str) -> None:
     backup = world.directory / "backup"
+    sentinel = world.directory / "lost" / ("reinit." + "c" * 16) / "retained"
     primary = world.directory / "vault.tv1"
     before = primary.read_bytes()
     if fault == "unknown-member":
@@ -1119,7 +1127,6 @@ def test_reinitialize_refuses_unknown_or_unsafe_archive_namespace(world: World, 
         else:
             batch = lost / ("reinit." + "c" * 16)
             batch.mkdir(mode=0o700)
-            sentinel = batch / "retained"
             sentinel.write_bytes(b"do-not-overwrite")
             sentinel.chmod(0o600)
     with pytest.MonkeyPatch.context() as patch:
@@ -1334,7 +1341,8 @@ def test_reinitialize_authenticates_new_candidate_before_archiving_or_publicatio
     world: World, monkeypatch: pytest.MonkeyPatch, fault: str
 ) -> None:
     before = _managed_ciphertexts(world.directory)
-    sealer = owner.seal_index_file
+    sealer = seal_index_file
+    assert _same_native_binding(vars(owner)["seal_index_file"], sealer)
     foreign = synthetic_keys(3).current
     assert foreign is not None
 

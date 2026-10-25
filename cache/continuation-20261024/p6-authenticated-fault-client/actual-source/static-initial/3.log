@@ -1,0 +1,8 @@
+src\trader_harness\supervisor\attest_client.py:135: error: Left operand of "or" is always false  [redundant-expr]
+src\trader_harness\supervisor\attest_client.py:499: error: Item "None" of "Any | None" has no attribute "require"  [union-attr]
+src\trader_harness\supervisor\attest_client.py:500: error: Item "None" of "Any | None" has no attribute "require_fault"  [union-attr]
+src\trader_harness\supervisor\attest_client.py:501: error: Item "None" of "Any | None" has no attribute "provider_id"  [union-attr]
+src\trader_harness\supervisor\attest_client.py:501: error: Item "None" of "Any | None" has no attribute "request"  [union-attr]
+tests\unit\brain\test_attest_client.py:64: error: Subclass of "FaultReply" and "AuthenticatedCallFault" cannot exist: have distinct disjoint bases  [unreachable]
+tests\unit\brain\test_attest_client.py:193: error: Module "trader_harness.supervisor.attest_client" does not explicitly export attribute "asyncio"  [attr-defined]
+Found 7 errors in 2 files (checked 4 source files)

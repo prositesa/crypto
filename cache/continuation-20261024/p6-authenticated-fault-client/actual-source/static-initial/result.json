@@ -1,0 +1,62 @@
+{
+  "checks": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader_harness/supervisor/attest_client.py",
+        "src/trader_harness/supervisor/runner.py",
+        "src/trader_domain/brain_cli.py",
+        "tests/unit/brain/test_attest_client.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt",
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--no-cache",
+        "--check",
+        "src/trader_harness/supervisor/attest_client.py",
+        "src/trader_harness/supervisor/runner.py",
+        "src/trader_domain/brain_cli.py",
+        "tests/unit/brain/test_attest_client.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt",
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-X",
+        "utf8",
+        "-m",
+        "mypy",
+        "--config-file",
+        "pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-authenticated-fault-client\\actual-source\\static-initial\\mypy-cache",
+        "src/trader_harness/supervisor/attest_client.py",
+        "src/trader_harness/supervisor/runner.py",
+        "src/trader_domain/brain_cli.py",
+        "tests/unit/brain/test_attest_client.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt",
+      "exit_code": 1
+    }
+  ],
+  "syntax4": "PASS",
+  "files": {
+    "src/trader_harness/supervisor/attest_client.py": "79ec5543a6865621a4cefbc92ac232c8f139a5ba4ff984ceddde5af309022fce",
+    "src/trader_harness/supervisor/runner.py": "8b4bde5d36ceba42b4ce5af6344cbcde9a579e3616032908e2bddf1aed0c427f",
+    "src/trader_domain/brain_cli.py": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+    "tests/unit/brain/test_attest_client.py": "6c098f866f10c876def6484515ca4cb0aee8b78246b1e72b8073b95679166f18"
+  },
+  "native": 0,
+  "pytest": 0,
+  "mirror": false,
+  "runtime_imports_by_worker": 0
+}

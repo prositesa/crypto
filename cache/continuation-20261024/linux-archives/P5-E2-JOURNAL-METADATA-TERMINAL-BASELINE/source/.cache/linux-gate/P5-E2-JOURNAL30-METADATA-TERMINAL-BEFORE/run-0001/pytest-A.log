@@ -1,0 +1,53 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_journal_model.py::test_writer_produced_unicode_escape_cut_at_eof_is_torn_without_halting tests/unit/execution/test_journal_model.py::test_malformed_or_nonfinal_unicode_row_is_a_break_instead_of_a_torn_tail tests/unit/execution/test_journal_model.py::test_native_note_identities_survive_a_damaged_dispatch_without_inference tests/unit/execution/test_journal_model.py::test_note_identity_salvage_ignores_unowned_ids_and_owned_looking_free_text tests/unit/execution/test_journal_model.py::test_every_nonempty_proper_prefix_of_a_generated_canonical_row_is_a_torn_append tests/unit/execution/test_journal_model.py::test_invalid_prefixes_and_complete_bad_payloads_are_not_torn tests/unit/execution/test_journal_model.py::test_native_event_result_and_cover_fill_identities_are_structural_only tests/unit/execution/test_journal_model.py::test_middle_damage_keeps_every_readable_key_and_marks_all_merged_rows_unverified tests/unit/execution/test_journal_model.py::test_only_an_incomplete_final_append_is_a_torn_tail tests/unit/execution/test_journal_model.py::test_complete_invalid_final_json_or_schema_is_never_waived_as_a_torn_tail tests/unit/execution/test_journal_model.py::test_nonzero_data_after_a_spare_hole_is_broken_but_its_keys_are_still_fenced tests/unit/execution/test_journal_model.py::test_malformed_dispatch_preserves_readable_native_key_and_client_id_fences tests/unit/execution/test_algo_table.py::test_untimed_child_query_filled_advances_terminal_without_erasing_known_clock tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src tests/architecture/test_tripwires.py::test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations tests/architecture/test_tripwires.py::test_phase_5_grants_are_pinned_by_identity_and_name_their_owner tests/architecture/test_tripwires.py::test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant tests/architecture/test_tripwires.py::test_e2_journal_field_name_row_never_grants_credential_use tests/architecture/test_tripwires.py::test_e2_journal_stream_name_grant_is_only_an_immutable_refusal tests/architecture/test_venue_static.py::test_the_typed_margin_model_registry_is_exact_and_has_one_native_branch tests/architecture/test_venue_static.py::test_e1_write_registration_preserves_all_fifteen_original_guarded_sites tests/architecture/test_venue_static.py::test_every_listed_branch_still_exists_so_that_no_row_can_hide_a_new_one tests/architecture/test_venue_static.py::test_e2_query_registration_preserves_all_sixteen_prior_guarded_sites tests/architecture/test_venue_static.py::test_e2_query_row_still_requires_its_native_guard tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded
+..............................F.......................                   [100%]
+=================================== FAILURES ===================================
+_ test_untimed_child_query_filled_advances_terminal_without_erasing_known_clock _
+
+    def test_untimed_child_query_filled_advances_terminal_without_erasing_known_clock() -> None:
+        own = record(S.TRIGGERED)
+        partial_query = engine(own, OrderStatus.PARTIALLY_FILLED, quantity=D(1))
+        assert partial_query.result is not None
+        assert partial_query.result.snapshot is not None
+        partial_native = vm.VenueOrder.model_validate(
+            partial_query.result.snapshot.model_copy(update={"update_time_ms": 2000}), strict=True
+        )
+        partial, _ = machine.apply_algo_evidence(
+            own,
+            replace(
+                partial_query,
+                result=vm.VenueResult(classify_read_outcome(http_status=200), partial_native),
+            ),
+        )
+        assert partial.state is S.TRIGGERED
+        assert partial.engine_cumulative_quantity == D(1)
+        assert partial.engine_last_exchange_ms == 2000
+        filled_query = engine(partial, OrderStatus.FILLED, quantity=TEN)
+        assert filled_query.result is not None
+        assert filled_query.result.snapshot is not None
+        filled_native = vm.VenueOrder.model_validate(
+            filled_query.result.snapshot.model_copy(update={"update_time_ms": None}), strict=True
+        )
+        assert filled_native.order_id == CHILD_ID
+        assert filled_native.quantity == filled_native.executed_quantity == TEN
+        assert filled_native.update_time_ms is None
+        filled, effects = machine.apply_algo_evidence(
+            partial,
+            replace(
+                filled_query,
+                observed_mono_ns=NOW + 1,
+                result=vm.VenueResult(classify_read_outcome(http_status=200), filled_native),
+            ),
+        )
+>       assert filled.state is S.FILLED
+E       AssertionError: assert <AlgoState.TRIGGERED: 'TRIGGERED'> is <AlgoState.FILLED: 'FILLED'>
+E        +  where <AlgoState.TRIGGERED: 'TRIGGERED'> = AlgoRecord(request=AlgoRequest(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_00000000000000000000000000', purpose=<DispatchPurpose.PROTECT_STOP: 'PROTECT_STOP'>, attempt=0, slice=0), envelope=None, client_id='stpL0000000000000000000000000000', side=<Side.SELL: 'SELL'>, stp=<StpMode.EXPIRE_MAKER: 'EXPIRE_MAKER'>, resp_type=<RespType.ACK: 'ACK'>, algo_type=<OrderType.STOP_MARKET: 'STOP_MARKET'>, quantity=None, trigger_price=Decimal('90'), limit_price=None, tif=None, good_till_date_ms=None, working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, reduce_only=False, close_position=True, price_protect=False, callback_rate=None, activation_price=None), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, protection_deadline_mono_ns=15000000000, trigger_stall_ns=3000000000, settle_window_ns=1000000000, entry_client_id='entL0011111111111111111111111111', state=<AlgoState.TRIGGERED: 'TRIGGERED'>, algo_id='000-algo', child_order_id='000-engine', pending_op=<PendingOp.NONE: 'NONE'>, sent_mono_ns=9999999999, last_source=None, last_timed_source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, triggering_since_mono_ns=None, cancel_read_due_mono_ns=None, expired_observed_mono_ns=None, rejection_reason_raw=None, engine_cumulative_quantity=Decimal('10'), engine_last_source=<EvidenceSource.QUERY: 'Q'>, engine_last_exchange_ms=2000, engine_last_observed_mono_ns=10000000000, position=None, position_observed_mono_ns=None).state
+E        +  and   <AlgoState.FILLED: 'FILLED'> = S.FILLED
+
+tests/unit/execution/test_algo_table.py:1061: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_algo_table.py::test_untimed_child_query_filled_advances_terminal_without_erasing_known_clock
+1 failed, 53 passed in 22.05s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-25T22:40:05.715084+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 102316, "steps": {"snapshot": {"exit": 0, "seconds": 23.7, "tail": "{\"files\": 1330, \"directories\": 139, \"skipped\": 0}", "files": 1330, "directories": 139, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 23.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 53}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_algo_table.py::test_untimed_child_query_filled_advances_terminal_without_erasing_known_clock", "kind": "failed", "fingerprint": "7e4f9d08d0c390536c2623aa283ffedf7012d7798501931217e1ce0b8df5ff45", "lines": ["E       AssertionError: assert <AlgoState.TRIGGERED: 'TRIGGERED'> is <AlgoState.FILLED: 'FILLED'>", "E        +  where <AlgoState.TRIGGERED: 'TRIGGERED'> = AlgoRecord(request=AlgoRequest(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_00000000000000000000000000', purpose=<DispatchPurpose.PROTECT_STOP: 'PR", "E        +  and   <AlgoState.FILLED: 'FILLED'> = S.FILLED"]}], "skips": {}}}}}

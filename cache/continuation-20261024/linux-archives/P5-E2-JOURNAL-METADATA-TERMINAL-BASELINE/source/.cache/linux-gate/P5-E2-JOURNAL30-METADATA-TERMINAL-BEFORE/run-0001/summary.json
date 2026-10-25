@@ -1,0 +1,54 @@
+{
+ "label": "P5-E2-JOURNAL30-METADATA-TERMINAL-BEFORE",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/unit/execution/test_algo_table.py::test_untimed_child_query_filled_advances_terminal_without_erasing_known_clock"
+ ],
+ "started_utc": "2026-10-25T22:40:05.715084+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 102316,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 23.7,
+   "tail": "{\"files\": 1330, \"directories\": 139, \"skipped\": 0}",
+   "files": 1330,
+   "directories": 139,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 23.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 53
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/execution/test_algo_table.py::test_untimed_child_query_filled_advances_terminal_without_erasing_known_clock",
+      "kind": "failed",
+      "fingerprint": "7e4f9d08d0c390536c2623aa283ffedf7012d7798501931217e1ce0b8df5ff45",
+      "lines": [
+       "E       AssertionError: assert <AlgoState.TRIGGERED: 'TRIGGERED'> is <AlgoState.FILLED: 'FILLED'>",
+       "E        +  where <AlgoState.TRIGGERED: 'TRIGGERED'> = AlgoRecord(request=AlgoRequest(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_00000000000000000000000000', purpose=<DispatchPurpose.PROTECT_STOP: 'PR",
+       "E        +  and   <AlgoState.FILLED: 'FILLED'> = S.FILLED"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

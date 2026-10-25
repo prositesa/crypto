@@ -1,0 +1,71 @@
+{
+ "label": "L6-INTEGRATION-NEW",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/vault/test_static_rules.py::test_linux_filevault_is_the_only_new_native_filesystem_writer",
+  "failed: tests/unit/vault/test_private_half.py::test_native_file_public_paths_never_decrypt_the_private_entry[delete]"
+ ],
+ "started_utc": "2026-10-25T05:58:52.979861+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 125856,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 3.3,
+   "tail": "{\"files\": 1301, \"directories\": 136, \"skipped\": 0}",
+   "files": 1301,
+   "directories": 136,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 10.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 63
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/vault/test_static_rules.py::test_linux_filevault_is_the_only_new_native_filesystem_writer",
+      "kind": "failed",
+      "fingerprint": "2091642adf95c14ad4022f1175dddade937897481cb79f4ed69924c25497de5f",
+      "lines": [
+       "E       AssertionError: assert {'filevault.py', 'scrub.py'} == {'filevault.py'}",
+       "E",
+       "E         Extra items in the left set:",
+       "E         'scrub.py'",
+       "E",
+       "E         Full diff:",
+       "E           {",
+       "E               'filevault.py',",
+       "E         +     'scrub.py',",
+       "E           }"
+      ]
+     },
+     {
+      "id": "tests/unit/vault/test_private_half.py::test_native_file_public_paths_never_decrypt_the_private_entry[delete]",
+      "kind": "failed",
+      "fingerprint": "7f5e524fa64664e002aeadb4b0ea7667f8e0d04cdb045c8d2fc3638e6e318de0",
+      "lines": [
+       "E           AssertionError: assert 'key_binance_read_meta' in []",
+       "E            +  where 'key_binance_read_meta' = record_entry('binance_read')"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

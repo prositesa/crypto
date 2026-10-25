@@ -1,0 +1,68 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/vault/test_static_rules.py tests/unit/ctl/test_real_wiring.py::test_every_locked_native_file_state_refuses_keys_and_real_wiring_before_any_loopback_request tests/unit/vault/test_keypairs_rsa.py::test_rsa_pair_uses_native_encrypted_file_storage_without_the_windows_overflow tests/unit/vault/test_no_secret_leak.py::test_native_file_flow_masks_delivered_master_and_private_material_on_success_and_error tests/unit/vault/test_private_half.py::test_native_file_private_operations_decrypt_exactly_once_as_a_positive_control tests/unit/vault/test_private_half.py::test_native_file_public_paths_never_decrypt_the_private_entry
+................F...............................................F        [100%]
+=================================== FAILURES ===================================
+________ test_linux_filevault_is_the_only_new_native_filesystem_writer _________
+
+    def test_linux_filevault_is_the_only_new_native_filesystem_writer() -> None:
+        writers = {
+            path.name
+            for path in package_files()
+            if path.name != WINDOWS_MODULE and linux_file_writes(path.read_text(encoding="utf-8"))
+        }
+>       assert writers == {"filevault.py"}
+E       AssertionError: assert {'filevault.py', 'scrub.py'} == {'filevault.py'}
+E         
+E         Extra items in the left set:
+E         'scrub.py'
+E         
+E         Full diff:
+E           {
+E               'filevault.py',
+E         +     'scrub.py',
+E           }
+
+tests/unit/vault/test_static_rules.py:546: AssertionError
+____ test_native_file_public_paths_never_decrypt_the_private_entry[delete] _____
+
+file_pair = (LinuxVaultCase(directory=PosixPath('/scratch/basetemp/test_native_file_public_paths_6/file-vault'), keys=***, namespa...Clock object at 0x76b421ade990>, vault=<FileVault>), <trader.admin.vault.keypairs.KeyManager object at 0x76b421aca820>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x76b4206905f0>
+operation = 'delete'
+
+    @pytest.mark.parametrize(
+        "operation", ["exists", "names", "record", "list", "public", "set-id", "delete"]
+    )
+    def test_native_file_public_paths_never_decrypt_the_private_entry(
+        file_pair: tuple[LinuxVaultCase, KeyManager], monkeypatch: pytest.MonkeyPatch, operation: str
+    ) -> None:
+        case, keys = file_pair
+        decrypted: list[str] = []
+        original = crypto.open_entry_record
+        assert owner.open_entry_record is original
+    
+        def observed(subkeys: crypto.Subkeys, namespace: str, record: crypto.EntryRecord) -> Secret:
+            decrypted.append(record.name)
+            return original(subkeys, namespace, record)
+    
+        monkeypatch.setattr(owner, "open_entry_record", observed)
+        _file_operation(case, keys, operation)
+        assert decrypted.count(private_entry(LABEL)) == 0
+        if operation in {"exists", "names"}:
+            assert decrypted == []
+        else:
+>           assert record_entry(LABEL) in decrypted
+E           AssertionError: assert 'key_binance_read_meta' in []
+E            +  where 'key_binance_read_meta' = record_entry('binance_read')
+
+tests/unit/vault/test_private_half.py:228: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/vault/test_static_rules.py::test_linux_filevault_is_the_only_new_native_filesystem_writer
+FAILED tests/unit/vault/test_private_half.py::test_native_file_public_paths_never_decrypt_the_private_entry[delete]
+2 failed, 63 passed in 7.75s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-25T05:58:52.979861+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 125856, "steps": {"snapshot": {"exit": 0, "seconds": 3.3, "tail": "{\"files\": 1301, \"directories\": 136, \"skipped\": 0}", "files": 1301, "directories": 136, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 10.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 63}, "deselected": 0, "failures": [{"id": "tests/unit/vault/test_static_rules.py::test_linux_filevault_is_the_only_new_native_filesystem_writer", "kind": "failed", "fingerprint": "2091642adf95c14ad4022f1175dddade937897481cb79f4ed69924c25497de5f", "lines": ["E       AssertionError: assert {'filevault.py', 'scrub.py'} == {'filevault.py'}", "E", "E         Extra items in the left set:", "E         'scrub.py'", "E", "E         Full diff:", "E           {", "E               'filevault.py',", "E         +     'scrub.py',", "E           }"]}, {"id": "tests/unit/vault/test_private_half.py::test_native_file_public_paths_never_decrypt_the_private_entry[delete]", "kind": "failed", "fingerprint": "7f5e524fa64664e002aeadb4b0ea7667f8e0d04cdb045c8d2fc3638e6e318de0", "lines": ["E           AssertionError: assert 'key_binance_read_meta' in []", "E            +  where 'key_binance_read_meta' = record_entry('binance_read')"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/vault/test_static_rules.py::test_linux_filevault_is_the_only_new_native_filesystem_writer
+  - failed: tests/unit/vault/test_private_half.py::test_native_file_public_paths_never_decrypt_the_private_entry[delete]
+RED L6-INTEGRATION-NEW: pytest-B: 3 finding(s)

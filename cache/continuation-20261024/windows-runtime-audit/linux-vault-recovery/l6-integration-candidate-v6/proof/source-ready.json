@@ -1,0 +1,69 @@
+{
+  "status": "FROZEN_V6_ONE_FILE_TYPE_NARROWING_FIX_FOCUSED_MYPY_GREEN_PEER_PENDING",
+  "candidate_root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\l6-integration-candidate-v6\\source",
+  "files": [
+    {
+      "path": "tests/unit/vault/test_private_half.py",
+      "before_sha256": "d41022e28551fc60064b37495e44a0891900a47ac921d34dfb3b1fbcc8b69800",
+      "sha256": "c0ad1a59d8b652ba364a696c564dbd0561b0269233bf2ed0a16f087903306889",
+      "bytes": 10110
+    }
+  ],
+  "diagnostic_authority": {
+    "actual_WT_source": "3c80d8f28c0e00558c798eb3e501beeffe40774c",
+    "original47_log_sha256": "beaa6d6b7e85da8082745a21439bcd62bbaa7bc618d0491ad52bda466b6709ce",
+    "original_lines": [
+      221,
+      243
+    ]
+  },
+  "cause_proof": {
+    "before_probe_kind": "Development-only reveal_type calls added to cache preimage; never executed as Python or pytest",
+    "notes": "Same native original callable returns trader.admin.vault.secret.Secret BEFORE Any-LHS identity assertion, narrowed to Any AFTER it, at both observer scopes; two matching no-any-return errors.",
+    "before": {
+      "label": "before-reveal",
+      "exit": 1,
+      "stdout_sha256": "e7813559f64efa0e646fd627c2a7a23e403d870ae395f4c6bf02e4f5d1c2cc61",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "shadow_sha256": "883e5d7a4b591319c7a94bb5cd071376e087be40f41bfe7c5eb5d6ba8dac1af0"
+    },
+    "after_exact_final_candidate": {
+      "label": "after-final",
+      "exit": 0,
+      "stdout_sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "shadow_sha256": "c0ad1a59d8b652ba364a696c564dbd0561b0269233bf2ed0a16f087903306889"
+    },
+    "actual_context_pins": {
+      "tests/unit/vault/test_private_half.py": "d41022e28551fc60064b37495e44a0891900a47ac921d34dfb3b1fbcc8b69800",
+      "src/trader/admin/vault/fileformat.py": "48eda4f4afbaaaaf020c23d116e4dfc1d52984cbdcf2196dabaca0a001487da7",
+      "src/trader/admin/vault/secret.py": "b71f7d32873aca6211ca2ec94947bcaaabd1217305448b383cbd69f510c27165",
+      "src/trader/admin/vault/errors.py": "86d558afded7f668ec0f49d782692fe92404e755a27187b89aae5d03a96a09fa",
+      "src/trader/admin/vault/filevault.py": "49ceafe569b9961e6f13085cb7f9ccafbba97812241d71fbdd8045aba69a33b7",
+      "tests/unit/vault/test_vault_contract.py": "724f19d119ba1f874147807dd101c2b03c689220e47bdbc76278d6c756f160b4",
+      "pyproject.toml": "0db0c12824a25ac78fcf6daaff1b45c3b431f1dd84689a2246c1136937ed9f81"
+    },
+    "actual_sources_unchanged": true,
+    "mypy_settings": "Exact actual worktree pyproject/cwd/import graph, no source mirror, only --shadow-file for this one logical target, fresh owned caches/no-incremental.",
+    "requests": [
+      "before-reveal-request.json",
+      "after-final-request.json"
+    ]
+  },
+  "runtime_equivalence": "New helper returns consumer is original as plain bool (not TypeGuard), preserving original actual consumer-binding assertion, failure semantics and monkeypatch target. Replacing its two calls with the previous comparison and removing helper yields whole preimage module AST exactly. No cast/Any annotation/ignore/production change.",
+  "checks": {
+    "Ruff_stdin": "PASS",
+    "format": "PASS",
+    "AST_compile_only": "PASS",
+    "focused_exact_candidate_mypy_1file": "PASS"
+  },
+  "patch_sha256": "4a6e828a3492664654416902a0682e97ce04e2e6f1f4116b1ce7c293d920fa90",
+  "native_evidence": "ROOT nativeV5actual8PASS/1301pins/raw9175e36b64f1311d2ffc6d36b0c1254c12c4676a8e3359a8e577bdf0d61e865a retained on preV6source, no rerun/false exactbyteclaim. ROOT decides final reuse binding after peer/apply.",
+  "actions": {
+    "project_runtime_imports": 0,
+    "pytest_native": 0,
+    "tracked_Git_docs": 0,
+    "focused_mypy_invocations": 2
+  },
+  "next": "KR4 independent tiny source delta peer, then ROOT tracked apply and actual WT typecheck; ongoing native jobs untouched."
+}

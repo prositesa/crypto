@@ -780,7 +780,7 @@ def _position_unchanged(order: OrderRecord, after: VenuePosition) -> bool:
 
 
 def _absence_cutoff(order: OrderRecord, facts: AbsenceFacts) -> int | None:
-    if order.scope.segment not in {ContractVenue.USD_M, ContractVenue.COIN_M}:
+    if order.scope.segment not in BINANCE_SEGMENTS:
         return None
     if order.cumulative_quantity > 0:
         return None
@@ -1162,15 +1162,19 @@ def _algo_pending(record: AlgoRecord, observed: int) -> tuple[AlgoRecord, tuple[
     ), _algo_effect(EffectKind.FREEZE_ENTRY, AlgoEffectKind.VERIFY_ALGO)
 
 
+def _algo_binance_queries(segment: ContractVenue) -> tuple[AlgoEffect, ...]:
+    segment = require_binance_segment(segment)
+    kind = (
+        AlgoEffectKind.QUERY_USDM_ALGO_BY_CLIENT_ID
+        if segment is ContractVenue.USD_M
+        else AlgoEffectKind.QUERY_COINM_OPEN_ALGOS_POSITION_ALL_ORDERS
+    )
+    return _algo_effect(kind)
+
+
 def _algo_queries(record: AlgoRecord) -> tuple[AlgoEffect, ...]:
     if record.scope.segment in BINANCE_SEGMENTS:
-        segment = require_binance_segment(record.scope.segment)
-        kind = (
-            AlgoEffectKind.QUERY_USDM_ALGO_BY_CLIENT_ID
-            if segment is ContractVenue.USD_M
-            else AlgoEffectKind.QUERY_COINM_OPEN_ALGOS_POSITION_ALL_ORDERS
-        )
-        return _algo_effect(kind)
+        return _algo_binance_queries(record.scope.segment)
     return _algo_effect(AlgoEffectKind.VERIFY_ALGO)
 
 
@@ -1249,6 +1253,8 @@ def _algo_position(
 ) -> AlgoRecord:
     if read is None:
         return record
+    if record.position_observed_mono_ns is not None:
+        minimum = max(minimum, record.position_observed_mono_ns)
     result = _algo_read(record, read, minimum, now)
     if not result.outcome.data_trustworthy or result.snapshot is None:
         return replace(record, position=None, position_observed_mono_ns=None)
@@ -1428,6 +1434,9 @@ def _algo_remember(
         verification_due_mono_ns=due,
         rejection_reason_raw=native.rejection_reason_raw or record.rejection_reason_raw,
         pending_op=PendingOp.NONE if state in _ALGO_TERMINAL else record.pending_op,
+        cancel_read_due_mono_ns=None
+        if state in _ALGO_TERMINAL
+        else record.cancel_read_due_mono_ns,
     )
 
 
@@ -1637,7 +1646,8 @@ def _algo_engine(
         and _PRIORITY[evidence.source] < _PRIORITY[record.engine_last_source]
         and (exchange_ms is None or previous is None)
     )
-    if older or timeless_weaker:
+    untimed_after_timed = exchange_ms is None and previous is not None
+    if older or timeless_weaker or untimed_after_timed:
         return replace(record, engine_cumulative_quantity=cumulative), follow
     updated = replace(
         record,
@@ -1657,6 +1667,7 @@ def _algo_engine(
         updated,
         state=state,
         pending_op=PendingOp.NONE,
+        cancel_read_due_mono_ns=None,
         last_observed_mono_ns=_algo_seen(record, evidence.observed_mono_ns),
     ), ()
 

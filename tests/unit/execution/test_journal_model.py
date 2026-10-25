@@ -11,10 +11,19 @@ from typing import cast
 
 import pytest
 
+from tests.unit.execution.test_order_table import (
+    order as native_order_fixture,
+)
+from tests.unit.execution.test_order_table import (
+    snapshot as native_order_snapshot,
+)
+from tests.unit.execution.test_order_table import (
+    stream_event as native_order_event,
+)
 from trader_domain import exec_journal as journal
 from trader_domain.contract_family import ContractFamily, ContractVenue
-from trader_domain.exchange_models import OrderKind, Side
-from trader_domain.exec_ids import DispatchKey, DispatchPurpose
+from trader_domain.exchange_models import OrderKind, OrderStatus, Side
+from trader_domain.exec_ids import DispatchKey, DispatchPurpose, Ownership
 from trader_domain.exec_machine import (
     AlgoEngineEvidence,
     AlgoEvidence,
@@ -720,3 +729,130 @@ def test_sensitive_field_in_a_valid_native_params_map_is_still_refused() -> None
     assert native.params["listenKey"] == "synthetic-sensitive-canary"
     with pytest.raises(journal.JournalModelError, match="SENSITIVE_FIELD"):
         make_record(canonical_request=encoded)
+
+
+def test_every_nonempty_proper_prefix_of_a_generated_canonical_row_is_a_torn_append() -> None:
+    first, _, _, _ = _sealed_unicode_tail()
+    row = journal.EjRow.seal(
+        ej_seq=2,
+        ts_utc_ns=124,
+        kind=journal.EjKind.STEP,
+        actor="\u0627",
+        ref="prefixes",
+        payload=wire_json(
+            {
+                "array": [True, False, None, -17, "\U0001f600"],
+                "key": key_body(make_key(1)),
+                "negative": -12,
+            }
+        ),
+        prev_hash=first.row_hash,
+    )
+    encoded = row.encode()
+    intact = first.encode() + b"\n"
+    for end in range(1, len(encoded)):
+        checked = journal.ej_chain_verify(intact + encoded[:end])
+        assert checked.verified, f"canonical prefix cut {end}"
+        assert checked.torn_tail, f"canonical prefix cut {end}"
+        assert checked.rows == (first,), f"canonical prefix cut {end}"
+
+
+@pytest.mark.parametrize(
+    "broken",
+    [
+        rb'{"a":truX',
+        rb'{"a":nulX',
+        rb'{"a":-0',
+        rb'{"a":01',
+        rb'{"a":"\u06x',
+        rb'{"a":true,}',
+        rb'{"a":null}',
+        rb'{"a":-17}',
+    ],
+)
+def test_invalid_prefixes_and_complete_bad_payloads_are_not_torn(broken: bytes) -> None:
+    checked = journal.ej_chain_verify(broken)
+    assert not checked.verified
+    assert not checked.torn_tail
+
+
+@pytest.mark.parametrize("path", ["event", "snapshot", "fill-snapshots"])
+def test_native_event_result_and_cover_fill_identities_are_structural_only(path: str) -> None:
+    record = make_record()
+    own = native_order_fixture()
+    client_id = "entL00" + "6" * 26
+    accepted = ClassifiedOutcome(OutcomeClass.ACCEPTED, "SYNTHETIC_NATIVE_READ")
+    if path == "event":
+        event = native_order_event(
+            own, OrderStatus.NEW, Decimal(0), observed=9, client_id=client_id
+        )
+        evidence: journal.JournalEvidence = AlgoEngineEvidence(
+            EvidenceSource.STREAM,
+            record.scope,
+            record.instrument,
+            record.family,
+            "external-direct-id",
+            9,
+            event=event,
+        )
+    elif path == "snapshot":
+        snapshot = native_order_snapshot(own, client_id=client_id)
+        evidence = AlgoEngineEvidence(
+            EvidenceSource.QUERY,
+            record.scope,
+            record.instrument,
+            record.family,
+            "external-direct-id",
+            9,
+            result=VenueResult(accepted, snapshot),
+        )
+    else:
+        fill = VenueFill(
+            scope=record.scope,
+            key=record.instrument,
+            trade_id="synthetic-trade",
+            order_id="synthetic-order",
+            client_id=client_id,
+            side=Side.BUY,
+            quantity=Decimal(1),
+            price=Decimal(100),
+            commission=None,
+            commission_asset=None,
+            realized_pnl=None,
+            event_time_ms=1,
+            ownership=Ownership.OWN,
+        )
+        observation = ReadObservation[tuple[VenueFill, ...]](
+            record.scope,
+            record.instrument,
+            record.family,
+            "external-read-id",
+            9,
+            VenueResult[tuple[VenueFill, ...]](accepted, (fill,)),
+        )
+        evidence = AlgoEvidence(
+            EvidenceSource.STREAM,
+            record.scope,
+            record.instrument,
+            record.family,
+            "external-direct-id",
+            9,
+            cover_fills=observation,
+        )
+    row = journal.EjRow.seal(
+        ej_seq=1,
+        ts_utc_ns=124,
+        kind=journal.EjKind.OUTCOME,
+        actor="SYSTEM",
+        ref="native-path",
+        payload=journal.note_payload(record.key, evidence),
+        prev_hash="0" * 64,
+    )
+    data = row.encode() + b"\n"
+    checked = journal.ej_chain_verify(data)
+    assert checked.verified
+    assert checked.readable_client_ids == frozenset({client_id})
+    replay = journal.ej_replay(data)
+    assert not replay.halted
+    assert replay.client_ids == frozenset({client_id})
+    assert replay.dispatches[0].record is None

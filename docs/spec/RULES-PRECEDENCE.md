@@ -66,3 +66,13 @@ The user decided on 2026-10-23 (readme-answers section "2026-10-23 — Every pro
 
 ### User amendment of M§4 and M§80 for AI providers (2026-10-15)
 After being told which vendors' terms forbid or question this use (Anthropic Consumer Terms s.3 for Claude Free/Pro/Max; Google's Antigravity consumer FAQ; Kimi's guidelines; ChatGPT's and xAI's human-review clauses), the user decided: "The decision is mine, connect them all, Claude too; if the accounts are stopped I am responsible." The program therefore connects every provider that has an official sign-in, whatever its terms say, on his explicit responsibility. Conditions kept: only the vendors' own unmodified tools; no spoofing of client identity, no evasion of rate limits, no rotation of accounts, nothing hidden; the portal shows each provider's terms status (ALLOWED, UNCLEAR, NOT ALLOWED) next to its switch; when a provider stops answering or is suspended the program falls back by policy and never invents a decision (M§54, M§55). A provider with no sign-in route at all (Qwen, which needs an API key) stays unavailable because the user refuses API keys.
+
+
+### User amendment of portal secret entry (2026-10-25)
+
+The explicit [portal-entry decision](user-decision-2026-10-25-portal-secrets.md), confirmed by
+the user and indexed in readme-answers, supersedes DP-03's blanket browser-entry prohibition:
+provider subscriptions and trading/exchange credentials may be entered and updated through
+the project portal. Key rotation still occurs on the exchange website. Local HTTPS, access
+control, existing encrypted-vault protections, official mechanisms, no AI-visible secrets and
+the phase gates remain; no LIVE or paid calls are authorized before their required gates.

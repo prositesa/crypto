@@ -513,7 +513,93 @@ def test_the_baseline_holds_only_entries_owned_by_l6_and_l7() -> None:
 
 
 def _repository_document() -> dict[str, Any]:
-    loaded: dict[str, Any] = json.loads(LEDGER_PATH.read_text(encoding="utf-8"))
+    """Fresh historical L6/L7 data for planted policy faults, never live exceptions.
+
+    The helper name/call sites stay stable for the original assertion oracles.
+    This explicit accepted-baseline subset keeps both historical owners, four
+    mypy shapes and both skip ceilings after the operational ledger shrinks.
+    The real repository is still checked directly by load_ledger(LEDGER_PATH)
+    and test_the_repository_ledger_is_well_formed_and_every_entry_has_an_owner.
+    """
+    loaded: dict[str, Any] = {
+        "format": 1,
+        "pytest": [
+            {
+                "id": "tests/unit/ctl/test_entry.py",
+                "kind": "collect",
+                "leg": "A",
+                "owner": "L6",
+                "reason": "the ctl entry imports the Windows vault at module level "
+                "(entry.py:28; L6 adds a lazy factory)",
+                "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+            },
+            {
+                "id": (
+                    "tests/architecture/test_process_boundaries.py::"
+                    "test_every_import_respects_the_process_boundaries"
+                ),
+                "kind": "failed",
+                "leg": "A",
+                "owner": "L7",
+                "reason": "IMP-3: src/trader/admin/vault/windows.py imports pywintypes, "
+                "win32cred and win32crypt, which no Linux lock provides (L7 "
+                "removes windows.py)",
+                "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47",
+            },
+        ],
+        "mypy": [
+            {
+                "file": "src/trader/admin/vault/console.py",
+                "code": "name-defined",
+                "message": 'Name "msvcrt" is not defined',
+                "count": 1,
+                "owner": "L6",
+                "reason": "the console guard uses msvcrt (L6: os.isatty only)",
+            },
+            {
+                "file": "src/trader/admin/vault/console.py",
+                "code": "unreachable",
+                "message": "Statement is unreachable",
+                "count": 1,
+                "owner": "L6",
+                "reason": "the console guard uses msvcrt (L6: os.isatty only)",
+            },
+            {
+                "file": "tests/unit/vault/test_windows_real.py",
+                "code": "unreachable",
+                "message": "Statement is unreachable",
+                "count": 1,
+                "owner": "L7",
+                "reason": "the Windows Credential Manager vault and its tests (L7 removes them)",
+            },
+            {
+                "file": "tests/unit/vault/test_windows_real.py",
+                "code": "unused-ignore",
+                "message": 'Unused "type: ignore" comment',
+                "count": 3,
+                "owner": "L7",
+                "reason": "the Windows Credential Manager vault and its tests (L7 removes them)",
+            },
+        ],
+        "skips": [
+            {
+                "reason": "needs the Windows APIs",
+                "ceiling": 113,
+                "owner": "L7",
+                "why": "Windows-only vault and wiring tests (test_keypairs_rsa "
+                "windows_only, the windows_credman and Credential Manager tests, "
+                "ctl test_real_wiring; L6 rewrites test_real_wiring, L7 deletes the "
+                "Windows vault tests)",
+            },
+            {
+                "reason": "the Windows Credential Manager exists on Windows only",
+                "ceiling": 2,
+                "owner": "L7",
+                "why": "the real Credential Manager tests (L7 deletes them with windows.py)",
+            },
+        ],
+        "changes": [],
+    }
     return loaded
 
 

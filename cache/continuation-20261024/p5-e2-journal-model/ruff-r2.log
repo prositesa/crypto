@@ -1,0 +1,10 @@
+too-many-return-statements: Too many return statements (7 > 6)
+   --> src\trader_domain\exec_journal.py:389:5
+    |
+389 | def _tree(value: object, depth: int = 0) -> object:
+    |     ^^^^^
+390 |     """Canonicalize existing domain evidence without importing its validator library."""
+391 |     if depth > MAX_NESTING:
+    |
+
+Found 1 error.

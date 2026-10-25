@@ -1,0 +1,81 @@
+{
+  "context_after": {
+    "pyproject.toml": "64515f893504a9ecdad731021f2fba3e9f3831320d4e8b3f64cc5846d185ea7c",
+    "src/trader_domain/canonical_json.py": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9",
+    "src/trader_domain/exec_ids.py": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945",
+    "src/trader_domain/exec_journal.py": "16dfac2afeabcfac7ede583eb08227550e0a33d8c2c1974ebd9214926af5bfb8",
+    "src/trader_domain/exec_machine.py": "6b0c6612909ad7d7a19b42be4e9732cbd2693c0233d343c9f1c7d68fc654159a",
+    "src/trader_domain/guard_wire.py": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654",
+    "src/trader_domain/user_events.py": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f",
+    "tests/unit/execution/test_journal_model.py": "3b1f506be810f9594c4caf8550a9f6d9c6c92e5b4ae8fb72d8c0134fb413e2e9",
+    "tests/unit/execution/test_journal_sink_contract.py": "05e3a9b35c0bb92f101918d668ac8d6366c0b0620b9008859f4c3fcecaaaa00b"
+  },
+  "context_before": {
+    "pyproject.toml": "64515f893504a9ecdad731021f2fba3e9f3831320d4e8b3f64cc5846d185ea7c",
+    "src/trader_domain/canonical_json.py": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9",
+    "src/trader_domain/exec_ids.py": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945",
+    "src/trader_domain/exec_journal.py": "16dfac2afeabcfac7ede583eb08227550e0a33d8c2c1974ebd9214926af5bfb8",
+    "src/trader_domain/exec_machine.py": "6b0c6612909ad7d7a19b42be4e9732cbd2693c0233d343c9f1c7d68fc654159a",
+    "src/trader_domain/guard_wire.py": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654",
+    "src/trader_domain/user_events.py": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f",
+    "tests/unit/execution/test_journal_model.py": "3b1f506be810f9594c4caf8550a9f6d9c6c92e5b4ae8fb72d8c0134fb413e2e9",
+    "tests/unit/execution/test_journal_sink_contract.py": "05e3a9b35c0bb92f101918d668ac8d6366c0b0620b9008859f4c3fcecaaaa00b"
+  },
+  "moving_dependencies": [],
+  "native_pytest_productimports": 0,
+  "results": [
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\exec_journal.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\execution\\test_journal_model.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\execution\\test_journal_sink_contract.py"
+      ],
+      "elapsed_s": 0.04,
+      "exit": 1,
+      "log_sha256": "fa30dc5591588de3e6cb8a118474a01beb9da3ae04df48c0b17db59d34ab1d58",
+      "name": "ruff",
+      "output": "too-many-return-statements: Too many return statements (7 > 6)\n   --> src\\trader_domain\\exec_journal.py:389:5\n    |\n389 | def _tree(value: object, depth: int = 0) -> object:\n    |     ^^^^^\n390 |     \"\"\"Canonicalize existing domain evidence without importing its validator library.\"\"\"\n391 |     if depth > MAX_NESTING:\n    |\n\nFound 1 error.\n"
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\exec_journal.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\execution\\test_journal_model.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\execution\\test_journal_sink_contract.py"
+      ],
+      "elapsed_s": 0.04,
+      "exit": 0,
+      "log_sha256": "eee76f865de5a9f2456950f710ae5d5f9b5bd0ea02aa54f614c5eed6642a0bfd",
+      "name": "format",
+      "output": "3 files already formatted\n"
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-X",
+        "utf8",
+        "-m",
+        "mypy",
+        "--config-file",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-journal-model\\mypy-cache-r2",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\exec_journal.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\execution\\test_journal_model.py",
+        "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\execution\\test_journal_sink_contract.py"
+      ],
+      "elapsed_s": 4.87,
+      "exit": 1,
+      "log_sha256": "6db62542afeab20157f5edacad4cafe723f5c19c3170c9cf0dce4bb86302ef8f",
+      "name": "mypy",
+      "output": "src\\trader_domain\\exec_journal.py:437: error: Missing type arguments for generic type \"ReadObservation\"  [type-arg]\nsrc\\trader_domain\\exec_journal.py:440: error: Missing type arguments for generic type \"VenueResult\"  [type-arg]\nFound 2 errors in 1 file (checked 3 source files)\n"
+    }
+  ]
+}

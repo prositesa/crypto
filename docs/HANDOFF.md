@@ -7,7 +7,7 @@ commit. History stays in git; this file says only what is true now.
 
 - كل تشغيل المنتج على Linux في حاويات CCR2116. اللابتوب للتطوير والفحوص والمزامنة والتصفح؛ اتصال الراوتر عاد، وملفات النشر الـ12 مطابقة فعليًا؛ لا حاجة لإعادة نسخها.
 - الرابعة مكتملة ومنشورة ومدموجة عبر PR9. إصلاح تشغيل Linux مكتمل ضمن نطاق PR18 ومدموج رسميًا؛ لا تعاد فحوصهما المنتهية.
-- الخامسة: نتائج UserEvent133 والنطاق56 وماسحه وواجهة الأحداث2 محفوظة. أُصلح ربط حارس E0 ونجحت حالاته الـ18؛ اكتملت بوابة E0 كاملة ونجحت35397 حالة بكل مسار مع أدلة التحويرات الخمسة؛ وتجارب E1 الثماني والبوابات النهائية؛ هذه ليست مرحلة مكتملة بعد.
+- الخامسة: E0 مكتملة ومدموجة. أدلة التحويرات الثمانية أُغلقت؛ أُصلح حقل عائلة العقد في E1 مع حفظ التحققات السابقة، وبقي فحص45 حالة متأثرة ومراجعة الإصلاح والبوابة النهائية؛ بقية الخامسة مفتوحة.
 - السادسة: مكوّن مراقبة الأدوات نجح88 اختبارًا ومراجعته مغلقة؛ الربط الموثوق والبورتال وباقي المرحلة مفتوحة. Claude وChatGPT وKimi وGemini وCopilot مؤكدة حاليًا على الراوتر؛ Grok لم يتأكد اليوم.
 - اكتملت بوابة PR10؛ بوابة E0 المصححة GREEN بعد حفظ الإخفاقين السابقين كتاريخ؛ بوابة أساسات السادسة انتهت بإخفاق واحد هو خانة GrokS09. PR10 دُمج رسميًا بعد نجاح البوابة الكاملة ومراجعة المصدر؛ PR14 دُمج رسميًا بعد اكتمال قبول E0، وPR13 أظهر الإخفاق نفسه في المسارين بسبب خانة GrokS09 غير المكتملة. لا يثبت القبول بفحص مركز أو CI فارغ.
 - متابعة العشر دقائق متوقفة؛ العمل المباشر والمتوازي ومزامنة GitHub والأدلة مستمرة.
@@ -166,6 +166,15 @@ commit. History stays in git; this file says only what is true now.
   manifest/exactscopegrants/docs/Git/native. Claimcurrent-five-provider-auth-and-next-claims/
   claim.json mustpublishremote-before-sourceedits. Backend/authclient/fullS09 andactualportal
   producer/consumer/composition remainOPEN; do notfabricatefixture/AttestFrame/accountmetadata.
+- **E1 family sourcefix ADOPTED / affected45pending:** ready5e936df2, producerfa2919d8/
+  test51f3f58b; mandatoryexistingContractFamily onVenueOrder+VenuePosition ONLY, no default/
+  mapping/guessedfamily/newvalidator/enum orproductpolicy. ExplicitUNKNOWN staysobserved,
+  is_knownfalse. ProducerinverseASTexact afterimport+2fields; old39defs/82assertAST exact,
+  only2oldfixturefieldsUNKNOWN added. Syntax/Ruff/format/mypy2GREEN. Source-ready/native-
+  selection-proposed/8-proof-qualification savedsource-repair/. Sevenoldmutantdependencies
+  exact; CF04requiresfreshordinarytrust8/newfamilypositives inplanned45, notnew8mutantruns.
+  SAMEfinalbatchc418needsresolution oncommittedcorrectedsource+actualaffectedresult; then
+  ONEcorrectedwholegate. Old4d91abortedraw5420 remainsknownsourceHOLD/INFRA, nottestfailure.
 - **Workflow / NEXT:** userdirectscontinuethroughallremainingstages, documentingeachmeaningful
   result inthisoneHANDOFF/currentrow/sharedmemory. Routineclaimedfixesadvancewithoutmicroreview;
   oneintegratedbatch+requiredauthoritativegates beforeeachverifiedmerge. PR14actuallyMERGED32df6; continue
@@ -182,7 +191,7 @@ commit. History stays in git; this file says only what is true now.
 
 | Task | Machine | State |
 |---|---|---|
-| P5 E1 required ContractFamily seam repair | win-naji; Codex01a16a93 kr4_review/ROOTcoord; SAMEPR15 | CLAIMED2venue_models/test_venue_models only afterc4188caaONEP2. ExistingnativeContractFamilyrequiredonorders/positions/futuresonly; old8causal184cb2ba accepted4d91 thenqualifyaffectedsource. Saved+stoppednewgate83902/a70b/INFRA5420, no oldjob touched; correctedsourcechecks/finalbatch/wholegatepending. |
+| P5 E1 required ContractFamily seam repair | win-naji; Codex01a16a93 kr4_review/ROOTcoord; SAMEPR15 | SOURCEADOPTED5e936df2/producerfa29/test51f3;2requirednativeenumfields/no default. ProducerinverseASTexact/old39defs82asserts retained,2fixtureUNKNOWNadded; static2GREEN. Plannedaffected45 incltrust8 thenSAMEfinalbatchresolution/correctedwholegate; no8mutationreplay. |
 | Phase6 bound negative CallFault transport | win-naji; Codex01a16a93 handoff_audit/ROOTcoord; SAMEPR13 | CLAIMED3SBproducerfiles+NEWtest only; realownedpipe-to-closedboundfault-beforeattestation, submit0/successAttestFrameunchanged. TrustedfactorymissingHELD; ROOTmanifest/grants/Git/native. No S09fixture/fullbridgeclaim. |
 | Portal linked-account email projection | win-naji; Codex01a16a93 provider_final_review/ROOTcoord; SAMEPR13 | CLAIMEDNEW2brain_identity/test_account_identity only, proposal4a20/B11useramendment. Pureofficialmetadata/emailtri-state/bindinggenerationprivacy; noI/O/accountbook/AuthStatus/wirev1changes. ActualB6/B7/B11consumerremainOPEN. |
 | AI account official status verification | win-naji; Codex01a16a93 ROOT/provider_final_review | FIVEconfirmedrouterClaudeMax/CodexChatGPT/KimiManaged/AGYGoogleAIPlus/Copilotprositesa; GrokcurrentUNKNOWN. Allownprobesclosed inclGrok41634exit0afteruserapproval;0inference/credentialfiles/realemailstorage. Bothpermissionrequestsresolved. |

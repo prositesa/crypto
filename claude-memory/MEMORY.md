@@ -5,5 +5,5 @@
 Index note (2026-10-22, Claude 4dacd28e): this file is only the index (it is loaded every session and was cut off at ~115 of 3589 lines).
 The long dated status log that was here is now at the end of project_ai-trader-desktop.md, section "Index status log (moved 2026-10-22)"; keep new status in docs/HANDOFF.md.
 - [Codex <-> Claude cross memory](reference_codex-claude-cross-memory.md) — Codex's own memory DB is empty; its context is ~/.codex/sessions transcripts; how each reads the other safely
-- [PR workflow and open PR](project_pr-workflow.md) — since 2026-10-23 new work goes through PRs; open PR #4 (R11 batch 2) on branch claude/project-status-remaining-dd262f; continue there
+- [PR workflow and current claims](project_pr-workflow.md) — current task/source/evidence/owner/NEXT are in docs/HANDOFF.md; reuse completed proofs and merge reviewed ready PRs under the current rule. Old dated PR pointers are historical; never resume PR4/R11 or closed Phase4 from this index.
 - Kimi Code joined the balance 2026-10-23 (readme-answers, AGENTS.md section 3): third balancing assistant beside Claude and Codex — SAME shared memory, SAME GitHub, SAME HANDOFF work board and PR rule; claims named (Kimi Code + session + win-naji); its session logs at C:/Users/NSDAA/.kimi-code/sessions/ (see reference_codex-claude-cross-memory.md)

@@ -1,0 +1,98 @@
+{
+  "closed_count": 5,
+  "closures": [
+    {
+      "functional_boundary": "Actual e438 typedSTREAM2FAIL baseline is preserved under ROOT evidence; affected successful native result remains ROOT-owned, not invented by this source review.",
+      "id": "E2-NORMAL-01",
+      "primary": "P5 PLAN670 monotonez/terminalneverregress; PLAN694O19 unchanged+incident. N12 is not inferred solely from internally contradictory nativecumulative.",
+      "reason": "Atomic legal state+z update retained. The sole remaining FILLED over-original native STREAM contradiction now returns the canonical record unchanged with INCIDENT and VERIFY_ORDER BEFORE _fills; no invalid FILLEDz11 construction or invented confirmedextrafill occurs. Repeat yields the same canonical state and no extra protection. Other ordinary FILLED/terminal paths remain exact.",
+      "regression": "test_o19_terminal_filled_preserves_canonical_quantity_on_inconsistent_stream_excess [UNKNOWN,FILLED], genuine typed OrderEvent only, not QUERY VenueOrder or forgedstate",
+      "status": "SOURCE_CLOSED"
+    },
+    {
+      "id": "E2-NORMAL-02",
+      "qualification": "Prior source closure f702 retained; sole new guard cannot affect its functions/tests.",
+      "reason": "Receiver watermark uses max(previous,observed) on remembered/unknown/terminal/ignored native facts; O17 cutoff=max(send+settle,horizon,lastreceiver), and ALL6 component reads must lie cutoff..batchnow. Delayed batch, stale component, weaker old arrival and unknown-enum observations are explicitly covered without new clocks/timeouts.",
+      "status": "SOURCE_CLOSED",
+      "tests": [
+        "test_delayed_absence_batch_cannot_erase_a_later_native_order_observation",
+        "test_current_absence_batch_cannot_hide_a_component_read_before_the_record_watermark",
+        "test_compatible_native_evidence_never_lowers_the_receiver_watermark",
+        "test_unknown_native_enum_still_fences_older_absence_reads_by_its_receiver_watermark"
+      ]
+    },
+    {
+      "id": "E2-NORMAL-03",
+      "qualification": "Prior source closure f702 retained; sole new guard cannot affect its functions/tests.",
+      "reason": "Missing native cid and missing ourorderid now blocks bothopen/allabsence; actual distinctnativeid/explicitdifferentcid remain valid positive controls. Scope/family/nativeDTO checks retained.",
+      "status": "SOURCE_CLOSED",
+      "tests": [
+        "test_an_unbound_native_order_with_missing_client_id_blocks_absence",
+        "test_identified_unrelated_order_rows_still_allow_absence"
+      ]
+    },
+    {
+      "id": "E2-NORMAL-04",
+      "qualification": "Prior source closure f702 retained; sole new guard cannot affect its functions/tests.",
+      "reason": "Direct pydantic import/TypeAdapter/ValidationError removed, no hiddenreexport. ExactDecimal/is_finite/nonnegative matches actual VenueModels.Nonnegative (strictMoney+finite+ge0; it has no digit/exponent cap). Domain revalidation remains via declared model APIs; original own ValueError and fixed domain-subtype conversion preserve safe output.",
+      "status": "SOURCE_CLOSED",
+      "tests": [
+        "test_record_quantities_require_finite_native_nonnegative_decimal_without_coercion",
+        "test_e2_module_imports_only_stdlib_and_domain_and_rechecks_malformed_domain_values"
+      ]
+    },
+    {
+      "id": "E2-NORMAL-05",
+      "qualification": "Prior source closure f702 retained; sole new guard cannot affect its functions/tests.",
+      "reason": "New OP1 has independentliteral S0/R1/Q2 rank and ACKED/CANCELED expectations on equalnativeorder timestamp with all6ordered examples and generatedtimes. UNKNOWN independently requiresUNKNOWN+freeze/keep/verify, also asserted in sequenceproperty. No product privatepriority oracle/customsettings; old6451prefix exact.",
+      "status": "SOURCE_CLOSED",
+      "tests": [
+        "test_op1_literal_q_over_r_over_s_and_unknown_status_laws",
+        "test_op1_normal_order_terminal_monotone_and_absence_rules"
+      ]
+    }
+  ],
+  "execution": {
+    "Git_docs_memory": 0,
+    "native": 0,
+    "product_imports": 0,
+    "pytest": 0,
+    "source_edits": 0,
+    "spawn": 0
+  },
+  "native_evidence_qualification": {
+    "affected_next": "ROOT new2 + oldO19controls + ordinaryFILLED control on coherent frozen source; current terminal raw/source checks owned byROOT.",
+    "original_remaining_baseline": "ROOT actual e438/all1326,2failed/0errorSkip/raw52515f3c1a3c7f3203f28504abb5db011d0dd379a84d724fd5ffbd578a273f5c; preserved",
+    "prior122": "Retained by exact oldproducer definitions except one narrow guard, oldtabledefinitions exact and propertyfile byteexact. Not rerun/recounted by reviewer."
+  },
+  "next": "ROOT bind actual affected native+metadata/required scope and gate obligations to this same-source closure before partial component acceptance; full E2 machines/planning/journal/other scope remain OPEN.",
+  "original_review": {
+    "immutable": true,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-normal-order-final-review\\source-review.json",
+    "sha256": "52fd1696afc9159cdd8f9329b71772a76713f98241cf5c983c699a116687c530"
+  },
+  "prior_resolution": {
+    "immutable": true,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-normal-order-final-review\\resolution.json",
+    "sha256": "f702c2d264566a4fcc6c2bef36cdec8bfa31fafe5a3fd3df10676f688087abea"
+  },
+  "proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-normal-order-final-review\\final-resolution-proof.json",
+    "sha256": "0b6165993f594d2e1ff649303d6b6f498fa2d5f5cacf64ed535a031f1d6ce486"
+  },
+  "remaining_source_findings": [],
+  "reviewer": "kr4_review independent source-delta reviewer",
+  "scope": "Partial E2 normal-order slice only; no fullE2/Phase5/phasecompletion claim",
+  "source_files": {
+    "src/trader_domain/exec_machine.py": "20cda39e294f2465f895e24a29665758a0fb0452fc61135db907598d2e18b0bb",
+    "tests/unit/execution/test_oms_properties.py": "dcc696c85c411d47b5b745f7683c86584cbbf3f7915ee9a89022fafd09929a03",
+    "tests/unit/execution/test_order_table.py": "a1366666a632f87ad429a0eb7edd9a62e494006a7015ebfa57ac33f2f447a388"
+  },
+  "source_ready": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-five-finding-repair\\terminal-excess\\source-ready.json",
+    "producer_fix_patch_sha256": "8d2ad28e3d82f1b4ac48405def5e945b8809e5312ab917541197ec735ab70d15",
+    "sha256": "6d4afa82ebfe9b3171a415a5c0b83ca48bf6f0d0c1451538f4d395ddac00ccd1",
+    "source_proof_sha256": "067e8d046920e191499051d3e857ca739db70c8dcfcc8b5a3fd690d65ba527b1"
+  },
+  "status": "SAME_INTEGRATED_E2_NORMAL_ORDER_BATCH_ALL_FIVE_SOURCE_FINDINGS_CLOSED_NATIVE_ACCEPTANCE_PENDING"
+}

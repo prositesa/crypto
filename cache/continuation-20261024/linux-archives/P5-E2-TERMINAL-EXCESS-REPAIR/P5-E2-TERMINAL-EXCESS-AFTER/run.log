@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_order_table.py::test_o19_terminal_filled_preserves_canonical_quantity_on_inconsistent_stream_excess tests/unit/execution/test_order_table.py::test_o19_other_terminal_states_do_not_regress_but_late_fill_still_needs_protection tests/unit/execution/test_order_table.py::test_o5_o6_fills_are_cumulative_and_protection_uses_only_the_new_delta[quantity1-FILLED]
+.......                                                                  [100%]
+7 passed in 0.53s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-25T20:49:54.527610+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 80520, "steps": {"snapshot": {"exit": 0, "seconds": 18.1, "tail": "{\"files\": 1326, \"directories\": 139, \"skipped\": 0}", "files": 1326, "directories": 139, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 2.2, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 7}, "deselected": 0, "failures": [], "skips": {}}}}}
+GREEN P5-E2-TERMINAL-EXCESS-AFTER: pytest-B

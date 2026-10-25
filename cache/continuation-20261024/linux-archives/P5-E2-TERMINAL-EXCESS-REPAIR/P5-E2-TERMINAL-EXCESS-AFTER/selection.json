@@ -1,0 +1,26 @@
+{
+  "source": "14ee9f195b920fd018dd74e51422e4f2954f54bb",
+  "pins": 1326,
+  "actualWTbyteexact": true,
+  "leg": "B",
+  "nodes": [
+    "tests/unit/execution/test_order_table.py::test_o19_terminal_filled_preserves_canonical_quantity_on_inconsistent_stream_excess",
+    "tests/unit/execution/test_order_table.py::test_o19_other_terminal_states_do_not_regress_but_late_fill_still_needs_protection",
+    "tests/unit/execution/test_order_table.py::test_o5_o6_fills_are_cumulative_and_protection_uses_only_the_new_delta[quantity1-FILLED]"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E2-TERMINAL-EXCESS-REPAIR\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-E2-TERMINAL-EXCESS-AFTER",
+    "--",
+    "tests/unit/execution/test_order_table.py::test_o19_terminal_filled_preserves_canonical_quantity_on_inconsistent_stream_excess",
+    "tests/unit/execution/test_order_table.py::test_o19_other_terminal_states_do_not_regress_but_late_fill_still_needs_protection",
+    "tests/unit/execution/test_order_table.py::test_o5_o6_fills_are_cumulative_and_protection_uses_only_the_new_delta[quantity1-FILLED]"
+  ],
+  "autoretry": false
+}

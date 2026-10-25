@@ -29,8 +29,12 @@ from trader.admin.vault.commands import (
 )
 from trader.admin.vault.console import StdConsole
 from trader.admin.vault.errors import ConsoleUnavailableError
+from trader.admin.vault.fileformat import FileKeys
 from trader.admin.vault.keypairs import KeyManager, private_entry, record_entry
 from trader.admin.vault.memory import InMemoryVault
+from trader.admin.vault.production import ProductionVault
+from trader.admin.vault.scrub import Masker
+from trader.admin.vault.vaultkey import IntakeProblem
 from trader_domain.clock import ManualClock
 
 API_KEY_ID = "Ab1" * 21 + "x"
@@ -64,6 +68,13 @@ def test_the_registry_lists_exactly_the_documented_commands() -> None:
         ("secret", "set"),
         ("secret", "list"),
         ("secret", "delete"),
+        ("vault", "new-key"),
+        ("vault", "init"),
+        ("vault", "status"),
+        ("vault", "check"),
+        ("vault", "rotate"),
+        ("vault", "backup"),
+        ("vault", "restore"),
     }
 
 
@@ -83,7 +94,7 @@ def test_the_registry_cannot_be_changed_by_a_caller() -> None:
 
 
 def test_no_command_can_print_or_export_a_private_key() -> None:
-    names = {name for _, name in command_registry()}
+    names = {name for group, name in command_registry() if group in {"key", "secret"}}
     assert not {"export", "private", "show-private", "backup", "dump", "reveal", "get"} & names
 
 
@@ -810,7 +821,7 @@ def test_require_interactive_refuses_a_closed_stream(monkeypatch: pytest.MonkeyP
 def test_require_interactive_refuses_the_null_device_although_isatty_says_yes(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """On Windows NUL reports isatty() True; ``stdin=DEVNULL`` must not pass as a person."""
+    """The native null device must not pass as a person, whatever a wrapper claims."""
     with Path(os.devnull).open(encoding="utf-8") as null:
         set_streams(monkeypatch, null, FdStream(tty=True))
         with pytest.raises(ConsoleUnavailableError):
@@ -856,7 +867,7 @@ def test_python_dash_m_refuses_a_secret_from_a_pipe_and_stores_nothing() -> None
     done = subprocess.run(
         [sys.executable, "-m", "trader.admin.vault", "secret", "set", "pipe_refusal_probe"],
         # two different lines: even if the refusal were broken, the entries would not match and
-        # nothing could be stored in the real Credential Manager by this test
+        # a mismatched answer cannot store a value in the real Linux vault
         input=f"{value}\n{value}-different\n",
         capture_output=True,
         text=True,
@@ -875,8 +886,21 @@ def test_main_runs_a_command_with_the_pieces_it_composes(
     from trader.admin.vault import __main__ as entry  # noqa: PLC0415
 
     vault = InMemoryVault()
-    monkeypatch.setattr(entry, "WindowsVault", lambda: vault)
-    monkeypatch.setattr(entry, "StdConsole", FakeConsole)
+    monkeypatch.setattr(entry, "guard_process", lambda: None)
+    monkeypatch.setattr(
+        entry,
+        "production_vault",
+        lambda clock, **_kwargs: ProductionVault(
+            vault,
+            Masker(),
+            FileKeys(None, None, (IntakeProblem.KEY_MISSING,)),
+            "/data/vault",
+            0,
+            "trader",
+            clock,
+        ),
+    )
+    monkeypatch.setattr(entry, "production_console", FakeConsole)
     assert entry.main(["key", "generate", "binance_read"]) == EXIT_OK
     shown = capsys.readouterr()
     assert "BEGIN PUBLIC KEY" in shown.out
@@ -884,11 +908,30 @@ def test_main_runs_a_command_with_the_pieces_it_composes(
     assert entry.main(["key", "list"]) == EXIT_OK
 
 
-def test_main_without_a_terminal_stores_nothing(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_main_without_a_terminal_stores_nothing(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
     from trader.admin.vault import __main__ as entry  # noqa: PLC0415
 
     vault = InMemoryVault()
-    monkeypatch.setattr(entry, "WindowsVault", lambda: vault)
+    monkeypatch.setattr(entry, "guard_process", lambda: None)
+    monkeypatch.setattr(
+        entry,
+        "production_vault",
+        lambda clock, **_kwargs: ProductionVault(
+            vault,
+            Masker(),
+            FileKeys(None, None, (IntakeProblem.KEY_MISSING,)),
+            "/data/vault",
+            0,
+            "trader",
+            clock,
+        ),
+    )
     monkeypatch.setattr(sys, "stdin", NotATerminal(f"{canary()}\n"))
     assert entry.main(["secret", "set", "fred_api_key"]) == EXIT_FAILURE
     assert vault.names() == ()
+    shown = capsys.readouterr()
+    assert "interactive console" in shown.err
+    assert "vault composition refused" not in shown.err
+    assert shown.out == ""

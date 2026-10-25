@@ -1,0 +1,213 @@
+{
+  "VEN": {
+    "actual_ALGO_helper_finalpin_and_native": "ROOT/ALGO owner pending; metadata review does not certify the future implementation",
+    "all_old_scanner_helpers_exact_AST": true,
+    "negative5_executed_by_reviewer": false,
+    "negative5_source_oracles": [
+      "missing guard",
+      "wrong variable",
+      "guard after return/branch",
+      "wrong file",
+      "wrong function"
+    ],
+    "old15_explicit_identity_test_and_E1_outcomes_row_preserved": true,
+    "old16rows_exact_AST": true,
+    "sole_new_row": [
+      "_EXEC_MACHINE",
+      "_algo_binance_queries"
+    ],
+    "total17": true
+  },
+  "before_native_original_preserved": {
+    "ALGO01_initial_invalid_witness_separate_corrected_baseline_owned_by_ROOT": true,
+    "ALGO3_failures_not_credited_to_Journal": true,
+    "fresh_repaired_native": "NOT_RUN_BY_REVIEWER; ROOT pending",
+    "journal_CALL_failures": [
+      "tests/unit/execution/test_journal_model.py::test_writer_produced_unicode_escape_cut_at_eof_is_torn_without_halting[0]",
+      "tests/unit/execution/test_journal_model.py::test_writer_produced_unicode_escape_cut_at_eof_is_torn_without_halting[1]",
+      "tests/unit/execution/test_journal_model.py::test_writer_produced_unicode_escape_cut_at_eof_is_torn_without_halting[2]",
+      "tests/unit/execution/test_journal_model.py::test_writer_produced_unicode_escape_cut_at_eof_is_torn_without_halting[3]",
+      "tests/unit/execution/test_journal_model.py::test_native_note_identities_survive_a_damaged_dispatch_without_inference[algo]",
+      "tests/unit/execution/test_journal_model.py::test_native_note_identities_survive_a_damaged_dispatch_without_inference[engine]",
+      "tests/unit/execution/test_journal_model.py::test_native_note_identities_survive_a_damaged_dispatch_without_inference[position]"
+    ],
+    "journal_controls_passed": 4,
+    "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E2-REVIEW-FIVE-BASELINE\\P5-E2-REVIEW-FIVE-BEFORE\\run.log",
+    "sha256": "67c4c0e541f8d33a277929fcd97d855b87691ceeb0ad321b654d31094d3760ff",
+    "whole_baseline_actual": {
+      "failed": 10,
+      "passed": 4
+    }
+  },
+  "journal": {
+    "all_other_old_defs_exact_AST_and_source": true,
+    "before_source_sha256": "90b973c8a07fbae18667261b3a262a2f1bc3bc61466bc84cafba105f8cfa66c4",
+    "canonical_serializer": {
+      "ensure_ascii": true,
+      "floats_rejected_Decimals_as_string": true,
+      "lone_surrogates_rejected_by_UTF8_encode": true,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\canonical_json.py",
+      "sha256": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9"
+    },
+    "changed_old_defs": [
+      "_readable_identities",
+      "_incomplete_json"
+    ],
+    "new3testdefs_only": [
+      "test_every_nonempty_proper_prefix_of_a_generated_canonical_row_is_a_torn_append",
+      "test_invalid_prefixes_and_complete_bad_payloads_are_not_torn",
+      "test_native_event_result_and_cover_fill_identities_are_structural_only"
+    ],
+    "old108asserts_preserved": true,
+    "old30testdefs_exact_AST_source_decorators": true,
+    "readable_identities_inverse_exact_after_remove_one_additive_call": true,
+    "safe_and_denylist_exact_source": true,
+    "sink_sha256": "53ba5dd3240055a1c9d2e526f2f139544afffa349fd68287afdd61f718a4b96c",
+    "snapshot_matches_actual_worktree": true,
+    "source_sha256": "bad48502e7b8f837ac770eb4a235630a91adb45883c5a2f44ef325b97c218dd0",
+    "structured_native_type_AST_pins": {
+      "AbsenceFacts": {
+        "ast_sha256": "4231c10f5e7ef1e154d143947963efa7ac9d0e6c7404e0b74d675efc0bcb7e49",
+        "line": 277
+      },
+      "AlgoEngineEvidence": {
+        "ast_sha256": "c800d52785a15c355f2db264b0422fd7c68dd36f6fcd0b9c97b7b3173ede580b",
+        "line": 1092
+      },
+      "AlgoEvidence": {
+        "ast_sha256": "7ac6f0f888a7b8bdbe3bdad7353fcf0c957ec20057eb4103fe4acc80499a993e",
+        "line": 1070
+      },
+      "AlgoPositionEvidence": {
+        "ast_sha256": "e0dc9b3015eb8521a1607e84e9553839c2f787a529347c6de2d26b85d09667aa",
+        "line": 1104
+      },
+      "LocalEvidence": {
+        "ast_sha256": "872de282052323b0a891dbcbe8a71c17c3dec6d7fa4aa6ed84655ac82a2c9ddb",
+        "line": 244
+      },
+      "OrderEvidence": {
+        "ast_sha256": "216290332b8a260b2a2d73a3c432df7b73fb09ff651357030554c3a94948ba81",
+        "line": 252
+      },
+      "ReadObservation": {
+        "ast_sha256": "4b8c7009ac9c1c31c1cfd342f2203a98d63c3046c0d6cab84aed0a99fdda43fe",
+        "line": 265
+      },
+      "TimerEvidence": {
+        "ast_sha256": "46b2e46774c1e2bd96e16dbda9f931526ce4caf355ccb303639fd28e3131a22d",
+        "line": 290
+      }
+    },
+    "tests_before_sha256": "32a3ecb8777f2dca1e80d92a6476664df403d1b6f4562f28b5efe75c68bb34f9",
+    "tests_sha256": "b9054780bf0aa2e8e18182fb0e74788ae0d7f3b2110422fb5639fdbb995a2bf0"
+  },
+  "metadata_files": {
+    "tests/architecture/rules/scope.py": {
+      "before_sha256": "866e9c310e848a382e9302ce1099e6f71649c004976fd4e705625e74e48ca475",
+      "changed_old_definitions": [],
+      "new_definitions": [],
+      "old_definitions_total": 34,
+      "sha256": "116043467dcf28719dc8901cf874b6148aa0dfa630d87e79a4f94295cf18db6e",
+      "unchanged_old_definitions": 34
+    },
+    "tests/architecture/test_tripwires.py": {
+      "before_sha256": "14a163332b065d5f8c70384494b002f9f07eb155ce7b81194aeb619fbb4504e7",
+      "changed_old_definitions": [
+        "test_step_1b_scope_law_holds_in_src",
+        "test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations",
+        "test_phase_5_grants_are_pinned_by_identity_and_name_their_owner",
+        "test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant"
+      ],
+      "new_definitions": [
+        "_e2_journal_source",
+        "_e2_named",
+        "_e2_call",
+        "_e2_instance_test",
+        "_e2_recurse",
+        "_e2_denylist_binding",
+        "_e2_rejects_sensitive_key",
+        "_assert_e2_journal_denylist_context",
+        "test_e2_journal_stream_name_grant_is_only_an_immutable_refusal",
+        "test_e2_journal_field_name_row_never_grants_credential_use"
+      ],
+      "old_definitions_total": 65,
+      "sha256": "5aa080522548b704cb5e4ee7d12cf44b281e893175d02674462d3707af618c75",
+      "unchanged_old_definitions": 61
+    },
+    "tests/architecture/test_venue_static.py": {
+      "before_sha256": "69771dcd1e084c962fcce0a7b4858ebe8422bb2645fc56ab06e14d4198fa5137",
+      "changed_old_definitions": [
+        "test_the_typed_margin_model_registry_is_exact_and_has_one_native_branch",
+        "test_e1_write_registration_preserves_all_fifteen_original_guarded_sites",
+        "test_every_listed_branch_still_exists_so_that_no_row_can_hide_a_new_one"
+      ],
+      "new_definitions": [
+        "test_e2_query_registration_preserves_all_sixteen_prior_guarded_sites",
+        "test_e2_query_row_still_requires_its_native_guard"
+      ],
+      "old_definitions_total": 72,
+      "sha256": "40e86b8f2c7231f3b19449959dde19d361384b47f9f27df97dfc06262d6c1990",
+      "unchanged_old_definitions": 69
+    }
+  },
+  "metadata_ready": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-metadata-repair\\root-source-ready.json",
+    "sha256": "397cfaa3bd3625a60611363c836da5562831a7ac9f24eff8e923a4e01a32530b"
+  },
+  "method": "Read exact source/preimages and saved primary receipts; stdlib AST/hash structural comparisons only. No product import or runtime execution.",
+  "original_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-journal-final-review\\source-review.json",
+    "sha256": "7500e72cd6f838a3b620404386f8f725308471043b51703180fcae4b2df5fb0b",
+    "unchanged": true
+  },
+  "reviewer": "e1_guard_final_review",
+  "reviewer_mutations": {
+    "Docker_native": 0,
+    "Git": 0,
+    "docs": 0,
+    "product_imports": 0,
+    "pytest": 0,
+    "source": 0,
+    "spawn": 0,
+    "writes": "Assigned cache outputs only"
+  },
+  "schema": "p5-e2-metadata-journal-independent-proof-v1",
+  "scope": {
+    "mandatory_guard_in_original_whole_scope_test": {
+      "before_scan_apply_grants": true,
+      "line": 206
+    },
+    "negative8_executed_by_reviewer": false,
+    "negative8_source_oracles": [
+      "extra literal",
+      "read",
+      "store",
+      "call",
+      "mutable denylist",
+      "no immediate rejection",
+      "no recursive descent",
+      "copied path"
+    ],
+    "new_AST_guard_reviewed_lines": [
+      1364,
+      1559
+    ],
+    "old8rows_exact_AST_order": true,
+    "old_expiry3_and_abstract_port5_rows_exact": true,
+    "old_expiry_guard_retained_line": 770,
+    "original_scope_scanner_defs_exact": true,
+    "sole_new_identity": [
+      "src/trader_domain/exec_journal.py",
+      "SCOPE-STREAM",
+      "literal 'listenkey'"
+    ],
+    "total9": true
+  },
+  "scope_limits": [
+    "Independent source review of metadata3 and resolution of exactly two7500 Journal findings",
+    "No fullE2, phase5, E4/E5 fsync/locking/durability or runtime acceptance",
+    "No actual ALGO helper final source certification or global native acceptance"
+  ],
+  "utc": "2026-10-25T22:30:37.819698+00:00"
+}

@@ -735,6 +735,20 @@ PHASE_4_GRANTS: tuple[Grant, ...] = (
 PHASE_4_PACKAGES = frozenset({"trader.risk"})
 
 
+# L6 owns exactly one credential import. Q-SI3-1/A3 retains the CORE Linux vault
+# until SI9; this grants no SAFE_BOX import or other credential capability.
+LINUX_PORT_GRANTS: tuple[Grant, ...] = (
+    Grant(
+        "src/trader/admin/vault/fileformat.py",
+        "SCOPE-CRED",
+        "imports cryptography",
+        "readme-answers 2026-10-15 'Windows dropped' and 'Linux port approvals'; "
+        "RULES-PRECEDENCE M§56 amendment; ARCHITECTURE AR-P-02",
+        "AES-256-GCM sealing of the encrypted local vault",
+    ),
+)
+
+
 def apply_grants(findings: list[Violation], grants: tuple[Grant, ...]) -> list[Violation]:
     """The findings that no grant names exactly. Order is kept."""
     return [finding for finding in findings if not any(grant.matches(finding) for grant in grants)]

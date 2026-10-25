@@ -22,13 +22,13 @@ from trader.admin.vault import process_guard as guard_owner
 from trader.admin.vault import production
 from trader.admin.vault.commands import CommandContext, run_command
 from trader.admin.vault.errors import VaultUnavailableError
-from trader.admin.vault.fileformat import FileKeys
+from trader.admin.vault.fileformat import FileKeys, derive_intake
 from trader.admin.vault.filevault import FileVault, VaultState
 from trader.admin.vault.keypairs import KeyManager
 from trader.admin.vault.memory import InMemoryVault
 from trader.admin.vault.process_guard import ProcessGuardError
 from trader.admin.vault.scrub import Masker
-from trader.admin.vault.vaultkey import KeyIntake, VaultKey
+from trader.admin.vault.vaultkey import KeyIntake, VaultKey, read_key_intake
 from trader_domain.clock import ManualClock
 
 
@@ -104,7 +104,7 @@ def test_real_fifo_factory_closes_fd_wipes_both_masters_and_never_initializes(
         current.wipe()
         next_key.wipe()
     observed: list[KeyIntake] = []
-    actual = production.read_key_intake
+    actual = read_key_intake
 
     def intake(fd: int) -> KeyIntake:
         result = actual(fd)
@@ -229,8 +229,8 @@ def test_actual_ctl_factory_routes_guard_then_fifo_then_native_initialization(
         text = master.render_text()
     finally:
         master.wipe()
-    actual_intake = production.read_key_intake
-    actual_derive = production.derive_intake
+    actual_intake = read_key_intake
+    actual_derive = derive_intake
     actual_init = FileVault.__init__
 
     def guarded() -> None:
@@ -328,7 +328,7 @@ def test_derivation_cannot_swap_which_original_masters_are_registered_and_wiped(
     replacement_text = replacement.render_text()
     intake = KeyIntake(current, next_key, ())
     native_masker = Masker()
-    actual_derive = production.derive_intake
+    actual_derive = derive_intake
     monkeypatch.setattr(production, "read_key_intake", lambda _fd: intake)
     monkeypatch.setattr(production, "Masker", lambda: native_masker)
 

@@ -1,0 +1,73 @@
+{
+  "status": "CLOSED_BOUNDED_PR14_R12_DIAGNOSTIC_SOURCE_PEER_NATIVE_PENDING",
+  "reviewer": "Codex /root/mv14c_review",
+  "proposal": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\r12-diagnostic-proposal\\v2\\proposal.json",
+    "sha256": "eb93eddbde960f9f1b3e1d72f9468d7750f06a835a51874c4d12c695a765aca4",
+    "bytes": 8576
+  },
+  "before": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\r12-diagnostic-proposal\\v2\\before-test_risk_command.py",
+    "sha256": "68c11c3535a9d990726bb0ee5c6187cb88163874398d099ac0b3c6915a7430ad",
+    "bytes": 81643
+  },
+  "candidate": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\r12-diagnostic-proposal\\v2\\candidate-test_risk_command.py",
+    "sha256": "441fe334d62e368ef33a8fb5939f498b5dd6cd5d271d7dcb14de2414857df8c4",
+    "bytes": 89003
+  },
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E0\\r12-diagnostic-proposal\\v2\\diagnostic-only.patch",
+    "sha256": "faa9e0130c57090f3388f4e55e388f2a22354b38545e91c9a4b2c51a8a54ee3b",
+    "bytes": 10692
+  },
+  "actual_PR14_before_byte_exact": true,
+  "findings": [],
+  "independent_preservation": {
+    "whole_module_AST_exact_after_two_context_wrappers_assertion_message_suffixes_and_declared_helper_import_reversal": true,
+    "all_original_assertion_conditions_calls_argv_deadlines_limits_and_other_functions_preserved": true,
+    "original_native_function_dispatch_code_identities_not_replaced": true,
+    "no_new_test_nodes_or_assertion_on_diagnostic_presence": true
+  },
+  "mechanism_review": {
+    "activation": "Only two existing test contexts. sys.setprofile observes return events for exactly four original held code objects; f_locals is accessed only after event/code identity filter.",
+    "bounded_observations": "One actual gate reference; failed-require output retains last64, account-None output last16; stack walk max8. Per-account projected observations are keyed to actual active account frame and popped on that account return. Context closes and removes observer afterward.",
+    "data": "Failure-only payload includes explicit scalar/enum/presence/age/threshold/count fields and five already-computed bracket flags. No whole-frame/packet/config/header/auth/body dump. Native exception text is type-exact plus four literal messages; unlisted text becomes fixed label. No new clock or projection read/refresh.",
+    "restoration": "Previous profiler is captured, chained for events and restored by finally around test execution, including assertion/exception exits. No native method monkeypatch, fake clock, policy, retry, limit or identity-fence change.",
+    "actual_native_field_check": "Read actual PR14 _GateRun and VirtualAccount.account/_project only to confirm four target code names and requested operand/bracket fields. No product import or execution."
+  },
+  "qualification": {
+    "observer_effect": "Profiling overhead can alter timing. New observations can establish only the branch in the instrumented run; never original uninstrumented root cause, host-load/clock hypothesis, or a causal product repair.",
+    "native_selection": [
+      "tests/unit/ctl/test_risk_command.py::test_r12_check_computes_a_preview_on_one_native_public_graph[PAPER]",
+      "tests/unit/ctl/test_risk_command.py::test_r12_check_native_calculation_reads_every_position_of_the_explicit_book"
+    ],
+    "actual_executions": 0,
+    "passing_diagnostic": "A PASS is nonreproduction; no diagnostic text appeared because old assertions passed, so it cannot prove original cause.",
+    "security_scope": "These two tests use native public/fake-wire scenarios; no provider/account/auth/secret inspection or payload expansion authorized.",
+    "original_RED": "PR14 original whole-gate RED and raw evidence remain unchanged; no full gate re-run or outcome relabel."
+  },
+  "source_dependencies_read": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e0-guardrails\\src\\trader_domain\\risk_evaluate.py",
+      "sha256": "4824da6faadc3beaa6b566c9a16aa9770919f262ef80c88c37fd25f2c344f55d",
+      "bytes": 179235
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e0-guardrails\\src\\trader\\risk\\virtual_account.py",
+      "sha256": "d139c2eb6aa651e00e8994a902c23a9312e831c29f73126a640e1c29e65d2251",
+      "bytes": 14873
+    }
+  ],
+  "actions": {
+    "product_framework_imports": 0,
+    "tests": 0,
+    "native": 0,
+    "mypy_or_statics_replayed": 0,
+    "source_edits": 0,
+    "docs_edits": 0,
+    "Git_mutations": 0,
+    "proof_write_only": true
+  },
+  "exact_NEXT": "ROOT uses existing claimed E0 diagnosis path to apply/static-check/checkpoint then only the two genuinely failed existing selectors once. Record actual result and timing qualification; no profile/resources/limits relaxation or original-cause claim from success."
+}

@@ -988,3 +988,41 @@ def test_unknown_native_enum_still_fences_older_absence_reads_by_its_receiver_wa
     assert changed.state is S.UNKNOWN
     assert changed.last_observed_mono_ns == observed
     assert kinds(effects) == (E.VERIFY_ORDER,)
+
+
+@pytest.mark.parametrize("status", [OrderStatus.UNKNOWN, OrderStatus.FILLED])
+def test_o19_terminal_filled_preserves_canonical_quantity_on_inconsistent_stream_excess(
+    status: OrderStatus,
+) -> None:
+    own = order(
+        S.FILLED,
+        order_id=ORDER_ID,
+        last_source=R.QUERY,
+        last_exchange_ms=EXCHANGE_MS,
+        last_observed_mono_ns=NOW,
+    )
+    evidence = native(
+        own,
+        status,
+        D(11),
+        source=R.STREAM,
+        observed=NOW + 1,
+        exchange_ms=EXCHANGE_MS + 1,
+    )
+    # This is an actual valid native OrderEvent projection, not a VenueOrder
+    # snapshot: that query DTO already refuses executed_quantity > quantity.
+    assert type(evidence.event) is OrderEvent
+    assert evidence.event.original_quantity == D(10)
+    assert evidence.event.cumulative_quantity == D(11)
+    assert evidence.event.status is status
+    changed, effects = machine.apply_evidence(own, evidence)
+    assert changed == own
+    assert changed.state is S.FILLED
+    assert changed.quantity == D(10)
+    assert changed.cumulative_quantity == D(10)
+    assert kinds(effects) == (E.INCIDENT, E.VERIFY_ORDER)
+    assert E.PROTECT_FILL not in kinds(effects)
+    repeated, repeated_effects = machine.apply_evidence(changed, evidence)
+    assert repeated == own
+    assert kinds(repeated_effects) == (E.INCIDENT, E.VERIFY_ORDER)
+    assert E.PROTECT_FILL not in kinds(repeated_effects)

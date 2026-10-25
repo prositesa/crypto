@@ -1,0 +1,41 @@
+{
+  "checks": [
+    {
+      "exit_code": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-grok-tool-watch-kernel\\static-final-2\\1.log",
+      "log_sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0",
+      "logical_command": [
+        "ruff",
+        "check",
+        "owned2"
+      ]
+    },
+    {
+      "exit_code": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-grok-tool-watch-kernel\\static-final-2\\2.log",
+      "log_sha256": "97d85b4b6c185a05396e2d09a3c304ff0f7cc77f8b7b7bb7989ec6cd875b3898",
+      "logical_command": [
+        "ruff",
+        "format",
+        "--check",
+        "owned2"
+      ]
+    },
+    {
+      "exit_code": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-grok-tool-watch-kernel\\static-final-2\\3.log",
+      "log_sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+      "logical_command": [
+        "mypy",
+        "actual PR13 pyproject.toml",
+        "owned2"
+      ]
+    }
+  ],
+  "native": 0,
+  "prior_scanner_CPython314_dependency_failure": "ModuleNotFoundError pytest before scanning; retained separately; actual venv scanner now ran successfully without importing products",
+  "product_runtime_imports": 0,
+  "pytest_executed": 0,
+  "scanner_separate": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-grok-tool-watch-kernel\\proof\\scope-findings.json",
+  "status": "RUFF_FORMAT_MYPY_OWNED2_PASS"
+}

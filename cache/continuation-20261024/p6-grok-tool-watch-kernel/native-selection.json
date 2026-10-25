@@ -1,0 +1,140 @@
+{
+  "actual_native_collection_count": null,
+  "named_controls": [
+    {
+      "function_ast_sha256": "b65baeeef6efcd01a5dbd1d3856ecf16159ae7396fe10c56ef59281157e5cb58",
+      "planned_parameterized_cases": 4,
+      "selector": "tests/safebox/attestd/test_tool_watch.py::test_doc_top_level_discriminators_are_latched"
+    },
+    {
+      "function_ast_sha256": "9312a3a9e140e60702e7d880ee8835f65761fae74b3c09fa01b5231980be4b8c",
+      "planned_parameterized_cases": 7,
+      "selector": "tests/safebox/attestd/test_tool_watch.py::test_nested_quoted_or_nearby_text_is_not_a_tool_event"
+    },
+    {
+      "function_ast_sha256": "cf167521f109d803d256a18833ff9d3e328dd09f680e05f4ac818c561c3fdb8a",
+      "planned_parameterized_cases": 1,
+      "selector": "tests/safebox/attestd/test_tool_watch.py::test_split_multibyte_utf8_and_escaped_type_are_decoded_on_complete_object"
+    },
+    {
+      "function_ast_sha256": "bff43cf80992c39debb6a0d83a11911617ad7efd5b0ca21b394a01fc5a9caa29",
+      "planned_parameterized_cases": 1,
+      "selector": "tests/safebox/attestd/test_tool_watch.py::test_json_lines_requires_newline_and_latches_later_tool_record"
+    },
+    {
+      "function_ast_sha256": "2da55c2fdc45d87178a48395b22c0e891aeb8ae459d34baf91003185dbc94ac2",
+      "planned_parameterized_cases": 1,
+      "selector": "tests/safebox/attestd/test_tool_watch.py::test_json_lines_clean_records_survive_chunk_and_line_boundaries"
+    },
+    {
+      "function_ast_sha256": "b17841e060382d558b455f5ff83431a0e355639a22bedcb82da4d8afc3a31e0e",
+      "planned_parameterized_cases": 19,
+      "selector": "tests/safebox/attestd/test_tool_watch.py::test_malformed_output_fails_closed_without_claiming_a_tool"
+    },
+    {
+      "function_ast_sha256": "628850396209bd464c641fb68d018f6edd5f8dab979796da0381f0e187eace81",
+      "planned_parameterized_cases": 2,
+      "selector": "tests/safebox/attestd/test_tool_watch.py::test_adjacent_objects_without_a_line_separator_are_refused"
+    },
+    {
+      "function_ast_sha256": "339e110d60cda2cc68d756e8dad1b1a47a2edf2cf2d5b83bce3b1b32ea3edb1d",
+      "planned_parameterized_cases": 1,
+      "selector": "tests/safebox/attestd/test_tool_watch.py::test_single_object_does_not_silently_accept_a_second_line"
+    },
+    {
+      "function_ast_sha256": "2c92fb0b1358a840c24e80cb07dc72fc19b128771c0abab55a87c61532a609a6",
+      "planned_parameterized_cases": 16,
+      "selector": "tests/safebox/attestd/test_tool_watch.py::test_limits_are_explicit_plain_positive_integers"
+    },
+    {
+      "function_ast_sha256": "88d7b99b8deb6121d656df15520ac4a9b41c75ffbc42485eca45185d3e382bfe",
+      "planned_parameterized_cases": 1,
+      "selector": "tests/safebox/attestd/test_tool_watch.py::test_wrong_framing_and_mutable_feed_fail_closed"
+    },
+    {
+      "function_ast_sha256": "95eca538bd1b1fa5ee9cb3d08629b7a6c1a1cefe76b7c122ff2f9b4e8d70c361",
+      "planned_parameterized_cases": 1,
+      "selector": "tests/safebox/attestd/test_tool_watch.py::test_total_and_frame_cap_boundaries_are_independent"
+    },
+    {
+      "function_ast_sha256": "0a8b19a83690d9c3aaf61e658b228469694c8ee7ee4d8a893c39b6ae4dab43c8",
+      "planned_parameterized_cases": 1,
+      "selector": "tests/safebox/attestd/test_tool_watch.py::test_depth_limit_precedes_recursive_json_decoding"
+    },
+    {
+      "function_ast_sha256": "e3c9f1654ce28b62b93305ff584fdf3e335c01e1bd26a950e7d5c190d9b24d31",
+      "planned_parameterized_cases": 1,
+      "selector": "tests/safebox/attestd/test_tool_watch.py::test_breach_does_not_wait_for_eof_or_a_line_terminator"
+    },
+    {
+      "function_ast_sha256": "b25aa7944b4f70d00cdf4b20b7e336c3ba8eb3ae722ff30b89eb8b4fd2abfd9b",
+      "planned_parameterized_cases": 1,
+      "selector": "tests/safebox/attestd/test_tool_watch.py::test_safe_observations_do_not_echo_tool_body_or_malformed_canaries"
+    },
+    {
+      "function_ast_sha256": "b454d87d7f6b55ed644fa1276097711404ef61bc23955fd570108485bd63e296",
+      "planned_parameterized_cases": 2,
+      "selector": "tests/safebox/attestd/test_tool_watch.py::test_real_pipe_bytes_trigger_actual_control_eof_once"
+    },
+    {
+      "function_ast_sha256": "2835af2215b4f3d8594d1797eefd395f262c3304e9f49fe2d6e9ec5cdccd29ba",
+      "planned_parameterized_cases": 1,
+      "selector": "tests/safebox/attestd/test_tool_watch.py::test_clean_real_pipe_eof_leaves_borrowed_control_usable"
+    },
+    {
+      "function_ast_sha256": "90248a3f51068f0a786506c7e1b77e45e18155148271830070c81b15cc6bdd22",
+      "planned_parameterized_cases": 3,
+      "selector": "tests/safebox/attestd/test_tool_watch.py::test_real_pipe_malformed_and_limit_refusals_cancel"
+    },
+    {
+      "function_ast_sha256": "cd77b4c4b1874e35448465976c98a56d9bd7dbf9a18f518ee0d4505ed3cb5b14",
+      "planned_parameterized_cases": 1,
+      "selector": "tests/safebox/attestd/test_tool_watch.py::test_cancel_while_waiting_removes_reader_closes_owned_fd_and_requests_eof"
+    },
+    {
+      "function_ast_sha256": "d8549a594229f821fbff1f782e6ffb2a8dcdd5e95345986ff4f22a8a16453188",
+      "planned_parameterized_cases": 1,
+      "selector": "tests/safebox/attestd/test_tool_watch.py::test_no_descriptor_leak_across_clean_and_refused_real_pipes"
+    },
+    {
+      "function_ast_sha256": "e5da2ab4d3c154c157bb1482acc61eaee032ead0deb18171c5caf2af363f3bb6",
+      "planned_parameterized_cases": 1,
+      "selector": "tests/safebox/attestd/test_tool_watch.py::test_tool_completed_within_budget_is_not_hidden_by_a_late_overrun"
+    },
+    {
+      "function_ast_sha256": "d69311ed0004246b3866e34c03b65cf15dbbad19fd6b0cdf0a24a3bbdc3e02b9",
+      "planned_parameterized_cases": 1,
+      "selector": "tests/safebox/attestd/test_tool_watch.py::test_real_write_end_is_refused_and_transferred_fd_is_released"
+    },
+    {
+      "function_ast_sha256": "6876808ee0cfc9e4e9ec8026c6ed75014b0b76d7ce87728cd506a48afb97c29b",
+      "planned_parameterized_cases": 1,
+      "selector": "tests/safebox/attestd/test_tool_watch.py::test_invalid_transfer_shape_is_rejected_before_any_descriptor_is_taken"
+    }
+  ],
+  "native_executed": 0,
+  "not_accepting": [
+    "Grok CLI version/channel emission",
+    "uid1120 service identity",
+    "S09/fullbridge",
+    "SF1/IMAGE/backend/release pins"
+  ],
+  "ordinary_uid_component_proof_only": true,
+  "required": [
+    "actual pipe bytes and split UTF8",
+    "bounded framing/depth/total and frame caps",
+    "top-level DOC events only",
+    "latched refusal and late clean suppression",
+    "one held native IMAGE control EOF",
+    "clean EOF retains borrowed control",
+    "cancellation removes reader and closes owned stdout",
+    "native descriptor leak and invalid endpoint controls"
+  ],
+  "reuse_old_cohorts": false,
+  "schema": "grok-tool-watch-new-only-selection-v1",
+  "selectors": [
+    "tests/safebox/attestd/test_tool_watch.py"
+  ],
+  "source_worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt",
+  "static_planned_case_count": 68
+}

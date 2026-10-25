@@ -26,7 +26,7 @@ PRIVATE = BASE / ".b6-link-fixture"
 ENDPOINT = BASE / "core-link.sock"
 OUTPUT = Path("/uid-output")
 CREDENTIALS = struct.Struct("3i")
-CASES = ("EXACT_ECHO_APPLICATION_AND_CANCEL", "MISMATCHED_ECHO", "APPLICATION_BEFORE_ACK", "LATE_HELLO")
+CASES = ("EXACT_ECHO_APPLICATION_AND_CANCEL", "MISMATCHED_ECHO", "APPLICATION_BEFORE_ACK", "LATE_HELLO", "mixed_direction_rate")
 sys.dont_write_bytecode = True
 
 
@@ -126,17 +126,33 @@ async def core(ctx):
                 writer.write(wire.encode_frame(wire.LinkFrame(wire.LinkVerb.HELLO,bad)))
             elif case=="APPLICATION_BEFORE_ACK":writer.write(cancel)
             elif case=="LATE_HELLO":writer.write(expected+expected)
+            elif case=="mixed_direction_rate":writer.write(expected)
             else:writer.write(expected+cancel)
             await writer.drain()
-            if case=="EXACT_ECHO_APPLICATION_AND_CANCEL":
+            if case=="mixed_direction_rate":
+                for _ in range(4):
+                    app=wire.decode_frame(await frame(reader,wire,seconds),accept=wire.LINK_VERBS_TO_CORE)
+                    assert app.verb is wire.LinkVerb.INSTALL_EVENT
+                    assert app.body.provider_id is catalog.ProviderId.GROK_CLI
+                    assert app.body.tree_sha256==ctx["code_sha256"]
+                    writer.write(cancel);await writer.drain()
+                result["known_frames_before_probe"]=10
+                result["application_received"]=4
+                result["application_sent"]=4
+                async with asyncio.timeout(seconds):extra=await reader.read()
+                result["extra_runner_bytes_after_ten"]=len(extra)
+                result["extra_runner_sha256"]=hashlib.sha256(extra).hexdigest()
+                result["actual_eof"]=True
+            elif case=="EXACT_ECHO_APPLICATION_AND_CANCEL":
                 app=wire.decode_frame(await frame(reader,wire,seconds),accept=wire.LINK_VERBS_TO_CORE)
                 assert app.verb is wire.LinkVerb.INSTALL_EVENT
                 assert app.body.provider_id is catalog.ProviderId.GROK_CLI
                 assert app.body.tree_sha256==ctx["code_sha256"]
                 result["application_received"]="install.event synthetic fixture metadata only"
-            async with asyncio.timeout(seconds):
-                assert await reader.read(1)==b"","unexpected extra runner bytes/retry"
-            result["actual_eof"]=True
+            if case!="mixed_direction_rate":
+                async with asyncio.timeout(seconds):
+                    assert await reader.read(1)==b"","unexpected extra runner bytes/retry"
+                result["actual_eof"]=True
         except BaseException as error:
             errors.append(error)
         finally:
@@ -171,11 +187,36 @@ async def runner(ctx):
     origins={"link":origin(link,"src/trader_harness/supervisor/link.py",ctx),
              "wire":origin(wire,"src/trader_domain/brain_wire.py",ctx)}
     native_clock=clock.SystemClock()
-    client=link.BrainLinkClient(hello(ctx,wire,catalog),native_clock,
+    class FixedWindowClock:
+        # Explicit trusted fixture clock for the rate window ONLY. Kernel
+        # credentials and asyncio wall-time deadlines are never replaced.
+        def now_utc_ns(self):return native_clock.now_utc_ns()
+        def now_utc(self):return native_clock.now_utc()
+        def monotonic_ns(self):return 0
+    rate_clock=FixedWindowClock() if ctx["case"]=="mixed_direction_rate" else native_clock
+    client=link.BrainLinkClient(hello(ctx,wire,catalog),rate_clock,
         frame_timeout_ms=ctx["plan"]["fixture_timeout_ms"],endpoint=ENDPOINT)
-    case=ctx["case"];result={"event":"RUNNER_RESULT","identity":own,"case":case,"origins":origins}
+    case=ctx["case"];result={"event":"RUNNER_RESULT","identity":own,"case":case,"origins":origins,
+        "clock_mode":"fixed-monotonic0-window-only" if case=="mixed_direction_rate" else "actualSystemClock"}
     try:
-        if case in {"MISMATCHED_ECHO","APPLICATION_BEFORE_ACK"}:
+        if case=="mixed_direction_rate":
+            await client.connect();assert client.acknowledged
+            result["actual_acknowledged"]=True
+            cycle=brain_ids.cycle_id_of(1_792_000_800_000)
+            rid=brain_ids.request_id_of(cycle,catalog.Role.FINAL,catalog.ProviderId.GROK_CLI,0)
+            event=wire.LinkFrame(wire.LinkVerb.INSTALL_EVENT,wire.InstallEvent(
+                provider_id=catalog.ProviderId.GROK_CLI,cli_version="1.0.52",
+                tree_sha256=ctx["code_sha256"],observed_utc_ns=native_clock.now_utc_ns()))
+            for _ in range(4):
+                await client.send(event)
+                item=await client.receive()
+                assert item.verb is wire.LinkVerb.CALL_CANCEL and item.body.request_id==rid
+            result["known_frames_before_probe"]=10
+            try:await client.send(event)
+            except link.LinkRefusedError:result["mixed_direction_11th_refused"]=True
+            else:raise AssertionError("mixed 11th frame escaped combined ten-per-runner cap")
+            assert not client.acknowledged
+        elif case in {"MISMATCHED_ECHO","APPLICATION_BEFORE_ACK"}:
             try:await client.connect()
             except link.LinkRefusedError:result["connect_refused"]=True
             else:raise AssertionError("invalid ACK opened actual public client")
@@ -240,7 +281,10 @@ def root(plan_path):
     namespace=Path("/proc/self/ns/pid").stat().st_ino;seconds=plan["fixture_timeout_ms"]/1000
     observed=[];forced=False
     try:
-        for index,case in enumerate(CASES):
+        selected=plan["selected_controls"]
+        if type(selected) is not list or not selected or len(set(selected))!=len(selected) or any(case not in CASES for case in selected):
+            raise FixtureInfra("exact known selected controls required")
+        for index,case in enumerate(selected):
             folder=PRIVATE/str(index);folder.mkdir(mode=0o755);folder.chmod(0o755)
             ready_r,ready_w=os.pipe()
             ctx={"case":case,"index":index,"plan":plan,"pidns":namespace,
@@ -294,7 +338,11 @@ def root(plan_path):
                     raw.append({"path":target.name,"size":size,"captured_bytes":len(data),"sha256":sha(target),"truncated":size>cap})
                 write(OUTPUT/f"{index}-raw-manifest.json",raw)
             if forced or any(row["truncated"] for row in raw):raise FixtureInfra("forced cleanup/truncated raw; zero credit")
-            if core_process is None or runner_process is None or core_process.returncode or runner_process.returncode:
+            if core_process is None or runner_process is None:
+                raise FixtureInfra("child startup incomplete; raw retained")
+            if core_process.returncode or runner_process.returncode:
+                if core_process.returncode==0 and runner_process.returncode==1:
+                    raise AssertionError("controlled public-client assertion failed; child raw retained")
                 raise FixtureInfra("child nonzero; complete bounded raw retained")
             if (OUTPUT/f"{index}-core.stderr").read_bytes() or (OUTPUT/f"{index}-runner.stderr").read_bytes():
                 raise FixtureInfra("child stderr nonempty; raw retained")
@@ -303,8 +351,12 @@ def root(plan_path):
             assert core_value["observed"]["peer"]==[runner_process.pid,1134,1134]
             assert core_value["identity"]["pid"]==core_process.pid
             assert runner_value["identity"]["pid"]==runner_process.pid
+            if case=="mixed_direction_rate":
+                assert core_value["observed"]["known_frames_before_probe"]==10
+                assert core_value["observed"]["extra_runner_bytes_after_ten"]==0
+                assert runner_value["mixed_direction_11th_refused"] is True
             observed.append({"case":case,"core":core_value,"runner":runner_value,"raw":raw})
-        return {"status":"B6_CORE_UID_ROUTE_PASS","controls":list(CASES),"cases":observed,
+        return {"status":"B6_CORE_UID_ROUTE_PASS","controls":selected,"cases":observed,
             "fixture_sha256":sha(copy),"production_startup_core_B6_P6_Router_accepted":False}
     finally:
         os.chown(BASE,0,0);BASE.chmod(0o700)

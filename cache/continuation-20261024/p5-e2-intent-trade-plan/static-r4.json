@@ -1,0 +1,76 @@
+{
+  "lint_safe_fixes": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--fix",
+      "--select",
+      "I,F401,F841,SIM102",
+      "src/trader_domain/exec_machine.py",
+      "src/trader_domain/exec_plan.py",
+      "tests/unit/execution/test_intent_table.py",
+      "tests/unit/execution/test_trade_table.py",
+      "tests/unit/execution/test_plan.py"
+    ],
+    "exit": 1,
+    "stdout": "unused-variable: Local variable `current_protection` is assigned to but never used\n    --> src\\trader_domain\\exec_machine.py:2283:9\n     |\n2281 |             0 if primary.last_observed_mono_ns is None else primary.last_observed_mono_ns,\n2282 |         )\n2283 |         current_protection = status\n     |         ^^^^^^^^^^^^^^^^^^\n2284 |         if status is ProtectionReadState.PROTECTED and covered >= primary.cumulative_quantity:\n2285 |             protected = max(protected, primary.cumulative_quantity)\n     |\nhelp: Remove assignment to unused variable `current_protection`\n\nunused-variable: Local variable `facts` is assigned to but never used\n    --> src\\trader_domain\\exec_machine.py:2469:5\n     |\n2467 |     record: TradeRecord, updated: TradeRecord, evidence: TradeReconcileEvidence\n2468 | ) -> tuple[TradeRecord, tuple[TradeEffectKind, ...]]:\n2469 |     facts = evidence.protection\n     |     ^^^^^\n2470 |     primary = evidence.primary\n2471 |     empty_entry = (\n     |\nhelp: Remove assignment to unused variable `facts`\n\nunused-variable: Local variable `lot` is assigned to but never used\n   --> tests\\unit\\execution\\test_plan.py:231:5\n    |\n229 |     scaffold = make_coin_m_spec() if record.venue is ContractVenue.COIN_M else make_spec()\n230 |     raw = next(row for row in load_capture(label)[\"full_rows\"] if row[\"symbol\"] == symbol)\n231 |     lot = next(row for row in raw[\"filters\"] if row[\"filterType\"] == \"LOT_SIZE\")\n    |     ^^^\n232 |     spec = InstrumentRiskSpec.model_validate(scaffold.model_copy(update={\n233 |         \"symbol\": record.symbol, \"venue\": record.venue, \"family\": record.family,\n    |\nhelp: Remove assignment to unused variable `lot`\n\nFound 5 errors (2 fixed, 3 remaining).\nNo fixes available (3 hidden fixes can be enabled with the `--unsafe-fixes` option).\n",
+    "stderr": ""
+  },
+  "format_apply": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--no-cache",
+      "src/trader_domain/exec_machine.py",
+      "src/trader_domain/exec_plan.py",
+      "tests/unit/execution/test_intent_table.py",
+      "tests/unit/execution/test_trade_table.py",
+      "tests/unit/execution/test_plan.py",
+      "tests/unit/execution/test_oms_properties.py"
+    ],
+    "exit": 0,
+    "stdout": "4 files reformatted, 2 files left unchanged\n",
+    "stderr": ""
+  },
+  "ruff": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--output-format",
+      "json",
+      "src/trader_domain/exec_machine.py",
+      "src/trader_domain/exec_plan.py",
+      "tests/unit/execution/test_intent_table.py",
+      "tests/unit/execution/test_trade_table.py",
+      "tests/unit/execution/test_plan.py",
+      "tests/unit/execution/test_oms_properties.py"
+    ],
+    "exit": 1,
+    "stdout": "[\n  {\n    \"cell\": null,\n    \"code\": \"F841\",\n    \"end_location\": {\n      \"column\": 27,\n      \"row\": 2283\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.claude\\\\worktrees\\\\codex-p5-e2-order-state\\\\src\\\\trader_domain\\\\exec_machine.py\",\n    \"fix\": {\n      \"applicability\": \"unsafe\",\n      \"edits\": [\n        {\n          \"content\": \"\",\n          \"end_location\": {\n            \"column\": 1,\n            \"row\": 2284\n          },\n          \"location\": {\n            \"column\": 1,\n            \"row\": 2283\n          }\n        }\n      ],\n      \"message\": \"Remove assignment to unused variable `current_protection`\"\n    },\n    \"location\": {\n      \"column\": 9,\n      \"row\": 2283\n    },\n    \"message\": \"Local variable `current_protection` is assigned to but never used\",\n    \"name\": \"unused-variable\",\n    \"noqa_row\": 2283,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/unused-variable\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"F841\",\n    \"end_location\": {\n      \"column\": 10,\n      \"row\": 2470\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.claude\\\\worktrees\\\\codex-p5-e2-order-state\\\\src\\\\trader_domain\\\\exec_machine.py\",\n    \"fix\": {\n      \"applicability\": \"unsafe\",\n      \"edits\": [\n        {\n          \"content\": \"\",\n          \"end_location\": {\n            \"column\": 1,\n            \"row\": 2471\n          },\n          \"location\": {\n            \"column\": 1,\n            \"row\": 2470\n          }\n        }\n      ],\n      \"message\": \"Remove assignment to unused variable `facts`\"\n    },\n    \"location\": {\n      \"column\": 5,\n      \"row\": 2470\n    },\n    \"message\": \"Local variable `facts` is assigned to but never used\",\n    \"name\": \"unused-variable\",\n    \"noqa_row\": 2470,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/unused-variable\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"F841\",\n    \"end_location\": {\n      \"column\": 8,\n      \"row\": 237\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.claude\\\\worktrees\\\\codex-p5-e2-order-state\\\\tests\\\\unit\\\\execution\\\\test_plan.py\",\n    \"fix\": {\n      \"applicability\": \"unsafe\",\n      \"edits\": [\n        {\n          \"content\": \"\",\n          \"end_location\": {\n            \"column\": 11,\n            \"row\": 237\n          },\n          \"location\": {\n            \"column\": 5,\n            \"row\": 237\n          }\n        }\n      ],\n      \"message\": \"Remove assignment to unused variable `lot`\"\n    },\n    \"location\": {\n      \"column\": 5,\n      \"row\": 237\n    },\n    \"message\": \"Local variable `lot` is assigned to but never used\",\n    \"name\": \"unused-variable\",\n    \"noqa_row\": 237,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/unused-variable\"\n  }\n]",
+    "stderr": ""
+  },
+  "mypy": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-X",
+      "utf8",
+      "-m",
+      "mypy",
+      "--no-incremental",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\mypy-cache",
+      "src/trader_domain/exec_machine.py",
+      "src/trader_domain/exec_plan.py",
+      "tests/unit/execution/test_intent_table.py",
+      "tests/unit/execution/test_trade_table.py",
+      "tests/unit/execution/test_plan.py",
+      "tests/unit/execution/test_oms_properties.py"
+    ],
+    "exit": 1,
+    "stdout": "tests\\unit\\execution\\test_plan.py:310: error: Module \"trader_domain.exec_plan\" does not explicitly export attribute \"StpMode\"  [attr-defined]\nFound 1 error in 1 file (checked 6 source files)\n",
+    "stderr": ""
+  }
+}

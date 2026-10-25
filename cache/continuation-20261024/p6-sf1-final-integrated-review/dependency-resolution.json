@@ -1,0 +1,143 @@
+{
+  "HANDOFF": "ROOT selected/current integration narrative is updated relative to saved oldSF1 HANDOFF; no byteexactHANDOFF claim is made. Original beforecopy is preserved. This source-only review doesnot rewrite ROOT coordination docs.",
+  "bounded_kernel_acceptance_remains_qualified": true,
+  "current_source": {
+    "ZIP": "9d172f44910e5c95546437c66cf1f2a3f6f037ce4c5acd737e3c435442ba7253",
+    "head": "ca9772c32222e1f55d589410f5a1ea0286d6d775",
+    "manifest_sha256": "79bd3da04828588edb404fb8d3f4f89d3a46213e277922a97faf201042a5ed25",
+    "saved_manifest_pins": 1419,
+    "source2_exact_to_closed_kernel": {
+      "src/trader_safebox/fsio.py": "8fdecaec4de8eba6573ebb2a96b181f94b9421cdaafea1092970ceb75265cbf4",
+      "tests/safebox/frozen/test_fsio.py": "1287de046d506c9a8b78c14050743ef51cf6b5c965d957c390cb1a1b20cedd45"
+    }
+  },
+  "dependency": {
+    "candidate_all1417_files_retained_except": [
+      "docs/HANDOFF.md",
+      "src/trader_safebox/data/MANIFEST.toml"
+    ],
+    "candidate_is_accepted_main_or_verified_merged": false,
+    "classification": "Ordinary reviewed dependency candidate integration; source/merge readiness remains conditional on actual PR13 gate/verified merge and PR19 own gate. No promotion of candidate to acceptedmain.",
+    "new_source_paths_only": [
+      "src/trader_safebox/fsio.py",
+      "tests/safebox/frozen/test_fsio.py"
+    ],
+    "reviewed_PR13_candidate": "9aa307ff7fdd650eeafe94dfa17e6b17ee1a2c88"
+  },
+  "findings": [],
+  "full_PR19_gate": "P6-SF1-INTEGRATED-FINAL started byROOT; no terminal result claimed here.",
+  "full_Phase6_or_productionSF1_accepted": false,
+  "independent_integrated_source_review_closed": true,
+  "independent_threeway_manifest_proof": {
+    "SF1new2rows_whole_semantic_exact": true,
+    "all4lockrows_and_format_exact_across3stages": true,
+    "all56_listed_file_hashes_match_saved_manifest_AND_actual_archive_files": true,
+    "all_path_kind_pairs_preserved": true,
+    "candidate54rows_whole_semantic_exact": true,
+    "final_rows": 56,
+    "final_sha256": "8a0b2f4241ea899ab37025c86ed38b2757d07243da7624fa740607abeb00c9c5",
+    "no_duplicate_paths": true,
+    "no_scope_trust_signature_or_release_authority_added": true,
+    "not_new_tree_inventory": true,
+    "old_common48rows_exact": true,
+    "only_old_common_updates": {
+      "src/trader_safebox/attestd/protocol.py": {
+        "base": {
+          "kind": "FILE",
+          "path": "src/trader_safebox/attestd/protocol.py",
+          "sha256": "5933cb8c4677a28d55e99894e9e0d7bc6130ae03cb2227d15f72602802f2d502"
+        },
+        "candidate_and_final": {
+          "kind": "FILE",
+          "path": "src/trader_safebox/attestd/protocol.py",
+          "sha256": "4e11c612a1d7f48028befdf3f3445000823ad54ef25eae2f9b9a35193a063a2b"
+        },
+        "ours_same_as_base": {
+          "kind": "FILE",
+          "path": "src/trader_safebox/attestd/protocol.py",
+          "sha256": "5933cb8c4677a28d55e99894e9e0d7bc6130ae03cb2227d15f72602802f2d502"
+        }
+      },
+      "src/trader_safebox/attestd/server.py": {
+        "base": {
+          "kind": "FILE",
+          "path": "src/trader_safebox/attestd/server.py",
+          "sha256": "ce162e79209f44c9bb90db9dd7f49102cfccc760999b43bc4eca8808264e6de4"
+        },
+        "candidate_and_final": {
+          "kind": "FILE",
+          "path": "src/trader_safebox/attestd/server.py",
+          "sha256": "00dce67c102f8f91704d786f1a9b6c6174fcdb838bf5bd89672ded98c862ef84"
+        },
+        "ours_same_as_base": {
+          "kind": "FILE",
+          "path": "src/trader_safebox/attestd/server.py",
+          "sha256": "ce162e79209f44c9bb90db9dd7f49102cfccc760999b43bc4eca8808264e6de4"
+        }
+      }
+    },
+    "saved_stages_sha256": {
+      "MANIFEST-stage1.toml": "b670aa626cf0111656cb9dbc2c1453a7146ed6efa119a448eaa544b46c82f44f",
+      "MANIFEST-stage2.toml": "5f442e165242cb87912615a00794a0ff0f82a3a5edc12ac02bef555f0daed475",
+      "MANIFEST-stage3.toml": "a694efcaf9dc34cae2514656bb66e6b57968fe504295fef7e267c8312eb9d120"
+    },
+    "stage_counts": [
+      50,
+      52,
+      54
+    ]
+  },
+  "kernel_evidence_reuse": {
+    "READ_WRITE_kernel_and_frozen_test_bytes_exact": true,
+    "kernel_imports": [
+      "import os",
+      "import re",
+      "import stat",
+      "import sys",
+      "from collections.abc import Callable",
+      "from dataclasses import dataclass",
+      "from pathlib import Path",
+      "from typing import Final"
+    ],
+    "new_native_tests_or_campaigns": 0,
+    "old107": "Retained as the original source-qualified evidence described in a870. No fresh107/7 claimed, no overlapping counts summed.",
+    "old_affected7": "920f009286144900eba7ce8380ce07e75e67c47371a22a5d7b34fe914e691c41",
+    "project_dependency": "Kernel uses stdlib only; unchanged trader_safebox packageinit doesnot introduce a new dependency. Incoming protocol/server changes do not enter this kernel callgraph.",
+    "pyproject_qualification": "Whole pyproject is NOT byteexact to oldSF1. Only import-linter E0 contract registration/additions differ; all other parsed configincluding projectdeps/pytest/mypy/ruff is exact, and currentpyproject equals reviewedPR13 candidate. Required fresh integrated gate covers those global contracts.",
+    "unchanged_native_inputs": {
+      "deps/locks/safebox.lock": "3543514eb79cd5cc7a8631efc1b71f93b0e33c3cee69e63886ca13f76944f98d",
+      "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+      "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+      "scripts/linux_gate.py": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e",
+      "src/trader_safebox/__init__.py": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58",
+      "tests/conftest.py": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f"
+    }
+  },
+  "merge_eligible_by_this_receipt": false,
+  "next": "ROOT record samebatch source qualification, consume both actualgate results and verifydependencyorder; then merge responsiblePRs when all actualscope/review/source/gate conditions hold. No repeated passed kernelcohort.",
+  "original_kernel_batch_resolution": {
+    "closed_source": "e0709df7ef9ea74e5e201b56bef19ce93d99ee5e",
+    "immutable": true,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-sf1-final-integrated-review\\resolution.json",
+    "same_batch_not_reopened": true,
+    "sha256": "a870ad70fba03bad49e7bc38e129ea49adbd3b6957fc37041269d8844714e41d"
+  },
+  "remaining": [
+    "Actual required coherentPR13 fullgate GREEN and verifiedexpectedhead merge",
+    "Actual ownPR19 integrated fullgate GREEN and final expectedhead/merge checks",
+    "Signedrelease/loader/approvalpins/productionRootPolicy/consumer ownership/runtime integration stay explicitly open as originala870 states"
+  ],
+  "reviewer": "e1_guard_final_review independent of ROOT integration",
+  "reviewer_actions": {
+    "new_inventory": 0,
+    "old7_107_replay": 0,
+    "product_imports": 0,
+    "source_docs_Git": 0,
+    "spawn": 0,
+    "tests_native": 0,
+    "writes": "Only this additive cache dependency resolution"
+  },
+  "schema": "p6-sf1-same-integrated-review-dependency-resolution-v1",
+  "status": "SAME_SF1_DEPENDENCY_UNION_SOURCE_REVIEW_CLOSED_ZERO_FINDINGS_REQUIRED_GATES_PENDING",
+  "utc": "2026-10-25T23:33:13.265691+00:00"
+}

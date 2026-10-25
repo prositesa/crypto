@@ -1,0 +1,104 @@
+{
+  "bundle_sha256": "1563e96ab2ef6a4ee6f338cbfac725728f1860efecf5d0d73ca2866c467e0a4a",
+  "command_array": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "-X",
+    "utf8",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\bundle\\host.py",
+    "run",
+    "--bundle",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\bundle",
+    "--bundle-sha256",
+    "1563e96ab2ef6a4ee6f338cbfac725728f1860efecf5d0d73ca2866c467e0a4a",
+    "--run-dir",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase5-continuation\\E1-remaining-obligations\\adopted-campaign-preparation\\assemblies\\E1-ADOPTED-EIGHT-AFTER-E0\\run",
+    "--ids",
+    "M5-13",
+    "M5-88",
+    "M5-89",
+    "E1-KNOWN-RANDOM-CID",
+    "E1-CF-01-BOOK-HASH-DOMAIN",
+    "E1-CF-02-SCOPE-ACCOUNT-SEGMENT",
+    "E1-CF-03-STRICT-DECIMAL-QUANTITY",
+    "E1-CF-04-UNTRUSTED-SNAPSHOT",
+    "--per-test-timeout",
+    "300",
+    "--pack-timeout",
+    "7200"
+  ],
+  "controls": "Known4+NEW4 only; no old cohorts, no per-fault full gate; unchanged gate500/300s/7200s/6slots/4GiB/uid1000/networknone/locks",
+  "e0_acceptance_evidence": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\e0-final-acceptance-and-merge\\ROOT-acceptance.json",
+    "sha256": "14627ef1e6d5e7d4e28b700779392ad529af0df989d2c46e17c37f15f493ed84"
+  },
+  "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "kill_credit": 0,
+  "mapping": [
+    {
+      "candidate": "1d158c1ba6b0f9b25175422e759678fef0fc553b13011adc57d1e11161282417",
+      "id": "M5-13",
+      "oracle_AST": "5c48d80c511121e47db054528e2e7a1442e7d2843bae38da8e44d073a8a2f069",
+      "selector": "tests/unit/execution/test_write_outcome.py::test_transport_fault_is_not_a_read_retry",
+      "source": "a718b650aead56222fa16acbd3b8de0b9c8d62c8f1e519bde9ed0486ae104333"
+    },
+    {
+      "candidate": "7d40e5b83deb621aa591c665fd046d4209b1c79064b9de04c18cf49a39b37f2f",
+      "id": "M5-88",
+      "oracle_AST": "4bf3c3c51a6d2d44e2044dc3525c8b4a88eb3c9cd7e6ea1c8f7916cbb689ef83",
+      "selector": "tests/unit/exchange_core/test_outcomes.py::test_the_seven_classes_of_the_table_in_order",
+      "source": "a718b650aead56222fa16acbd3b8de0b9c8d62c8f1e519bde9ed0486ae104333"
+    },
+    {
+      "candidate": "7fcc0925ccbcb795fc17f356137abc00cbef88a864f6e3105b251417a0201683",
+      "id": "M5-89",
+      "oracle_AST": "35849518dbf1c3e6790ded7fcff93ecad326d95f8595b4f16c7ce7c091999106",
+      "selector": "tests/unit/execution/test_write_outcome.py::test_write_mapping_is_immutable_and_never_calls_read_classifier",
+      "source": "a718b650aead56222fa16acbd3b8de0b9c8d62c8f1e519bde9ed0486ae104333"
+    },
+    {
+      "candidate": "e9ade80acecafedaa968236b6982835761ebd56d1f16452ad8f988c825092528",
+      "id": "E1-KNOWN-RANDOM-CID",
+      "oracle_AST": "b6acfe0349a9a5a26b7cd65e373b2d7b0dbbb86c423b965fc8f884b01015eb33",
+      "selector": "tests/unit/execution/test_ids.py::test_literal_golden_vectors_match_the_independent_codec_and_wire_form",
+      "source": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945"
+    },
+    {
+      "candidate": "46d4c295961e626ba563701f15a6b74e74814673b25e2dcf36f38cd97ca0c8ae",
+      "id": "E1-CF-01-BOOK-HASH-DOMAIN",
+      "oracle_AST": "fdaa540042434b270cb6e35167c376c81dd9f2ab6e119ff109eb9b1a74978c6f",
+      "selector": "tests/unit/execution/test_oms_properties.py::test_cross_book_client_ids_have_distinct_full_ids_and_digest_suffixes",
+      "source": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945"
+    },
+    {
+      "candidate": "e4e8bb1e7afcfae377029b0bbae0cc35d3796bf79d0796c06a8ac2cbc79f4305",
+      "id": "E1-CF-02-SCOPE-ACCOUNT-SEGMENT",
+      "oracle_AST": "1237a9b21606242dc020f06602e9ece3332f9443afefde33659708c350cee91d",
+      "selector": "tests/unit/execution/test_venue_models.py::test_scope_never_coerces_or_mixes_an_account_with_another_segment",
+      "source": "0560bf01cd57c99f766b65e52aa39372944b9464390dcbdb6d27a917742e4612"
+    },
+    {
+      "candidate": "08b2a5f58f77bfa78527f23c417d4b5ea60d862fac49240c7fc672c11f7a96b6",
+      "id": "E1-CF-03-STRICT-DECIMAL-QUANTITY",
+      "oracle_AST": "9634f3af027d4b29ca158d8ea9a4db00c81e7604a504b7b3b2d70f46726902ae",
+      "selector": "tests/unit/execution/test_venue_models.py::test_order_money_never_coerces_a_number_or_accepts_nonfinite_quantity",
+      "source": "0560bf01cd57c99f766b65e52aa39372944b9464390dcbdb6d27a917742e4612"
+    },
+    {
+      "candidate": "f9af6bfca857e2a3c3875fb7ab11f3092f0a8fde8dbe2ee48fbcb2bfaf387553",
+      "id": "E1-CF-04-UNTRUSTED-SNAPSHOT",
+      "oracle_AST": "b7d671aded1404b3a83236b71edca995c6db6eb59d537abac71263f6dffec9a0",
+      "selector": "tests/unit/execution/test_venue_models.py::test_only_an_accepted_result_can_carry_native_facts",
+      "source": "0560bf01cd57c99f766b65e52aa39372944b9464390dcbdb6d27a917742e4612"
+    }
+  ],
+  "native_executions": 0,
+  "phase_acceptance": false,
+  "root_release": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\e1-accepted-e0-dependency\\ROOT-campaign-prepare-release.json",
+  "root_release_sha256": "04bc9ee7165adaba1c2842621d5af8d48d855dcd01fb6cf710e4ab1e5f0692e0",
+  "source_archive_sha256": "d06eb6da219ac9f099b901b4b96b8742adec118e4579fe6d98fcda6217f3629e",
+  "source_files": 1324,
+  "source_head": "4d91c8c91e083e08c8e6d0bc31332714ccdee104",
+  "source_manifest_sha256": "4c325ebc2dbcc3cae0c4657a91d30b14165444483258ab9f9973d1357463ec0c",
+  "status": "PREPARED_NOT_EXECUTED_ROOT_NATIVE_RELEASE_REQUIRED"
+}

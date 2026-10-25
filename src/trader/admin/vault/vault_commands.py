@@ -58,9 +58,23 @@ def _new_key(context: CommandContext, arguments: Sequence[str]) -> int:
 
 
 def _init(context: CommandContext, arguments: Sequence[str]) -> int:
-    _expect(arguments, 0)
+    if arguments and (len(arguments) != 1 or arguments[0] != "--replace"):
+        raise UsageError
     production = _production(context)
-    FileVault.create(
+    if arguments:
+        context.console.require_interactive(
+            "reinitializing a vault archives its old encrypted data"
+        )
+        if (
+            context.console.read_visible("Type REPLACE to archive and replace the vault: ")
+            != "REPLACE"
+        ):
+            context.err.line("not confirmed; vault was not reinitialized")
+            return EXIT_FAILURE
+        initialize = FileVault.reinitialize
+    else:
+        initialize = FileVault.create
+    initialize(
         production.directory,
         production.file_keys,
         expected_uid=production.expected_uid,
@@ -68,7 +82,11 @@ def _init(context: CommandContext, arguments: Sequence[str]) -> int:
         clock=production.clock,
     )
     # No read after the committed create can turn its fact into a precommit failure.
-    context.out.line("vault initialized")
+    context.out.line(
+        "vault initialized; previous encrypted data retained under lost/"
+        if arguments
+        else "vault initialized"
+    )
     return EXIT_OK
 
 
@@ -134,6 +152,10 @@ def _restore(context: CommandContext, arguments: Sequence[str]) -> int:
     vault = production.vault
     if type(vault) is not FileVault:
         raise VaultUnavailableError("native Linux vault composition required")
+    context.console.require_interactive("restoring a vault replaces its current encrypted data")
+    if context.console.read_visible("Type RESTORE to restore the selected backup: ") != "RESTORE":
+        context.err.line("not confirmed; vault was not restored")
+        return EXIT_FAILURE
     result = vault.restore(BackupSelector(generation))
     context.out.line(
         f"vault restore complete: generation {result.generation}; committed={result.committed}"
@@ -146,7 +168,11 @@ def vault_commands() -> tuple[Command, ...]:
     return (
         Command("vault", "new-key", "", "show a new vault key once; write nothing", _new_key),
         Command(
-            "vault", "init", "", "initialize only an absent vault with the delivered key", _init
+            "vault",
+            "init",
+            "[--replace]",
+            "initialize with the delivered key; --replace archives the old encrypted vault",
+            _init,
         ),
         Command("vault", "status", "", "report the actual closed vault state", _status),
         Command("vault", "check", "", "authenticate every entry without showing values", _check),

@@ -81,8 +81,10 @@ CONFIRM_ACTION: Final = "deleting a key or a secret cannot be undone"
 """Starts the refusal printed when a delete is not run at an interactive console (SAFE-01)."""
 CLIPBOARD_NOTE: Final = (
     "Copy this PUBLIC key from the container terminal to the exchange. Keep its PEM lines",
-    "unchanged, including BEGIN and END. If redirected, use plain UTF-8/ASCII without a BOM;",
-    "never copy or export the private half (SAFE-09).",
+    "unchanged, including BEGIN and END. A Linux redirect must use plain UTF-8/ASCII without",
+    "a byte-order mark (BOM); never copy or export the private half (SAFE-09).",
+    "On a Windows client, pipe it with '| clip'. Do not save it with '>' in Windows PowerShell:",
+    "that client may write a byte-order mark or UTF-16.",
 )
 """For the user who is about to put the public key into the exchange's page. ``key generate`` prints
 it with the key; ``key public`` prints it on stderr, so that stdout stays the PEM alone (a pipe to

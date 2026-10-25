@@ -23,7 +23,7 @@ _NEXT = bytes(reversed(range(32)))
 
 @pytest.fixture
 def vectors() -> dict[str, object]:
-    data = json.loads(_DATA.read_text(encoding="ascii"))
+    data = json.loads(_DATA.read_text(encoding="utf-8"))
     assert type(data) is dict
     assert data["schema"] == "l6-vault-v1-public-kat"
     assert data["classification"] == "PUBLIC_SYNTHETIC_TEST_VECTORS_ONLY_NEVER_OPERATOR_KEYS"

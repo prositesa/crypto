@@ -1,0 +1,12 @@
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\safebox\attestd\test_tool_watch.py:361:33
+    |
+359 |             with pytest.raises(ValueError, match=r"^invalid transferred descriptors$"):
+360 |                 await watch_owned_pipe(
+361 |                     cast("int", True), control, framing=Framing.OBJECT, limits=LIMITS
+    |                                 ^^^^
+362 |                 )
+363 |             assert os.fstat(read_fd).st_ino > 0
+    |
+
+Found 1 error.

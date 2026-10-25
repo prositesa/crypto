@@ -102,6 +102,16 @@ def witness(log,fixture_sha):
         raise Infra('control list or acceptance boundary differs')
     if value.get('fixture_code_sha256')!=fixture_sha or len(value.get('cases',[]))!=2:
         raise Infra('witness code/case binding differs')
+    if value.get('private_inventory_unchanged') is not True:
+        raise Infra('private full post-install source inventory changed/missing')
+    if [row.get('case') for row in value['cases']] != ['positive','negative']:
+        raise Infra('actual case order/identities differ')
+    for row in value['cases']:
+        if row.get('server_exit') != 0 or row.get('client_exit') != 0:
+            raise Infra('child nonzero exit')
+        logs=row.get('raw_logs',[])
+        if len(logs)!=4 or any(log.get('truncated') is not False or log.get('captured_bytes')!=log.get('size') for log in logs):
+            raise Infra('incomplete/truncated native child logs')
     return value
 
 
@@ -118,6 +128,7 @@ def main():
         raise Infra('invalid archive manifest')
     for p,h in pins.items():
         if PurePosixPath(p).is_absolute() or '..' in PurePosixPath(p).parts or PurePosixPath(p).as_posix()!=p or not re.fullmatch(r'[0-9a-f]{64}',h):raise Infra('invalid manifest row')
+    if sha(zip_path)!=manifest.get('archive_sha256'):raise Infra('source ZIP differs from manifest')
     if pins.get('scripts/linux_gate.py')!=GATE_SHA:raise Infra('unchanged gate digest differs')
     plan,plan_path=load_plan(archive,manifest)
     initial=inventory(source)

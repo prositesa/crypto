@@ -17,6 +17,7 @@ import stat
 import struct
 import subprocess
 import sys
+import traceback
 from contextlib import suppress
 from dataclasses import replace
 from pathlib import Path
@@ -380,6 +381,7 @@ def root_main(plan_path: Path) -> dict[str,Any]:
             # Bounded by the reviewed tmpfs; child stdout/stderr never accumulate in RAM.
             handles={name:(case_dir/name).open('xb',buffering=0) for name in
                 ('server.stdout','server.stderr','client.stdout','client.stderr')}
+            for handle in handles.values():os.fchmod(handle.fileno(),0o600)
             server_process=None;client_process=None;raw_meta=[]
             try:
                 SOCKET_PATH.parent.chmod(0o1777)
@@ -463,8 +465,10 @@ def main() -> int:
         else:raise FixtureInfra('unknown fixture role')
         emit(value);return 0
     except AssertionError as error:
+        traceback.print_exc(limit=16,file=sys.stderr)
         emit({'status':'UID_ROUTE_ASSERTION_FAIL','assertion':str(error)});return 1
     except Exception as error:
+        traceback.print_exc(limit=16,file=sys.stderr)
         emit({'status':'UID_ROUTE_INFRA','exception_type':type(error).__name__,
               'reason':str(error) if isinstance(error,FixtureInfra) else 'fixture prerequisite/operation failed'});return 3
 

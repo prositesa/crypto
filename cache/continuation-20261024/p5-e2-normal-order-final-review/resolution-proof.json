@@ -1,0 +1,31 @@
+{
+  "E2_actual_direct_import_roots": [
+    "dataclasses",
+    "decimal",
+    "enum",
+    "trader_domain",
+    "typing"
+  ],
+  "OrderRecord_entire_class_AST_exact": true,
+  "current_WT_owned_pins_read_only": {
+    "src/trader_domain/exec_machine.py": "6101d3518dc8204dc1d6ddb173479d33d0817fa389283cb73276ad824e92643c",
+    "tests/unit/execution/test_oms_properties.py": "dcc696c85c411d47b5b745f7683c86584cbbf3f7915ee9a89022fafd09929a03",
+    "tests/unit/execution/test_order_table.py": "a1366666a632f87ad429a0eb7edd9a62e494006a7015ebfa57ac33f2f447a388"
+  },
+  "current_test_only_author_baseline_qualification": "WT table changed to a1366666 during review, while immutable d7f0 stays preserved. That new baseline is NOT reviewed/accepted here; producer6101 and propertydcc6 remain exact. Initial currentpin assertion stopped safely before output writes; no source edits/tests.",
+  "new_frozen_source_pins": {
+    "src/trader_domain/exec_machine.py": "6101d3518dc8204dc1d6ddb173479d33d0817fa389283cb73276ad824e92643c",
+    "tests/unit/execution/test_oms_properties.py": "dcc696c85c411d47b5b745f7683c86584cbbf3f7915ee9a89022fafd09929a03",
+    "tests/unit/execution/test_order_table.py": "d7f0bdaeff4df234ff3b34416b4e8fde22de1b85654fa3770492edd41a761b36"
+  },
+  "no_hidden_validator_reexport": true,
+  "old_property_asserts_preserved": 26,
+  "old_property_prefix_bytes": 6451,
+  "old_property_prefix_sha256": "1d211602257c1ad7df7e6871875332226ce9ae2d2b45abfe24bceee9d75773bd",
+  "old_table_all_top_level_definitions_AST_exact": 49,
+  "old_table_asserts_preserved": 118,
+  "old_table_tests_AST_exact": 40,
+  "old_three_property_definition_AST_exact": true,
+  "protected_file_pins_rehashed_exact": 1257,
+  "reviewed_source": "Immutable repaired after/ exact6101/d7f0/dcc6, not newly moving author test-only baseline"
+}

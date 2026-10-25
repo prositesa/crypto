@@ -1,0 +1,61 @@
+{
+ "label": "P5-E2-TERMINAL-EXCESS-BEFORE",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/execution/test_order_table.py::test_o19_terminal_filled_preserves_canonical_quantity_on_inconsistent_stream_excess[UNKNOWN]",
+  "failed: tests/unit/execution/test_order_table.py::test_o19_terminal_filled_preserves_canonical_quantity_on_inconsistent_stream_excess[FILLED]"
+ ],
+ "started_utc": "2026-10-25T20:43:13.719730+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 86004,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 13.2,
+   "tail": "{\"files\": 1326, \"directories\": 139, \"skipped\": 0}",
+   "files": 1326,
+   "directories": 139,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/execution/test_order_table.py::test_o19_terminal_filled_preserves_canonical_quantity_on_inconsistent_stream_excess[UNKNOWN]",
+      "kind": "failed",
+      "fingerprint": "6b42fe5dd14c4b7e0b68b332cced40573737875789e29a1bbd94c8c2bff18abf",
+      "lines": [
+       "E           ValueError: E2_INCONSISTENT_STATE"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_order_table.py::test_o19_terminal_filled_preserves_canonical_quantity_on_inconsistent_stream_excess[FILLED]",
+      "kind": "failed",
+      "fingerprint": "6b42fe5dd14c4b7e0b68b332cced40573737875789e29a1bbd94c8c2bff18abf",
+      "lines": [
+       "E           ValueError: E2_INCONSISTENT_STATE"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

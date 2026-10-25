@@ -1,0 +1,113 @@
+{
+  "closed": [
+    {
+      "id": "E2-NORMAL-02",
+      "reason": "Receiver watermark uses max(previous,observed) on remembered/unknown/terminal/ignored native facts; O17 cutoff=max(send+settle,horizon,lastreceiver), and ALL6 component reads must lie cutoff..batchnow. Delayed batch, stale component, weaker old arrival and unknown-enum observations are explicitly covered without new clocks/timeouts.",
+      "status": "SOURCE_CLOSED",
+      "tests": [
+        "test_delayed_absence_batch_cannot_erase_a_later_native_order_observation",
+        "test_current_absence_batch_cannot_hide_a_component_read_before_the_record_watermark",
+        "test_compatible_native_evidence_never_lowers_the_receiver_watermark",
+        "test_unknown_native_enum_still_fences_older_absence_reads_by_its_receiver_watermark"
+      ]
+    },
+    {
+      "id": "E2-NORMAL-03",
+      "reason": "Missing native cid and missing ourorderid now blocks bothopen/allabsence; actual distinctnativeid/explicitdifferentcid remain valid positive controls. Scope/family/nativeDTO checks retained.",
+      "status": "SOURCE_CLOSED",
+      "tests": [
+        "test_an_unbound_native_order_with_missing_client_id_blocks_absence",
+        "test_identified_unrelated_order_rows_still_allow_absence"
+      ]
+    },
+    {
+      "id": "E2-NORMAL-04",
+      "reason": "Direct pydantic import/TypeAdapter/ValidationError removed, no hiddenreexport. ExactDecimal/is_finite/nonnegative matches actual VenueModels.Nonnegative (strictMoney+finite+ge0; it has no digit/exponent cap). Domain revalidation remains via declared model APIs; original own ValueError and fixed domain-subtype conversion preserve safe output.",
+      "status": "SOURCE_CLOSED",
+      "tests": [
+        "test_record_quantities_require_finite_native_nonnegative_decimal_without_coercion",
+        "test_e2_module_imports_only_stdlib_and_domain_and_rechecks_malformed_domain_values"
+      ]
+    },
+    {
+      "id": "E2-NORMAL-05",
+      "reason": "New OP1 has independentliteral S0/R1/Q2 rank and ACKED/CANCELED expectations on equalnativeorder timestamp with all6ordered examples and generatedtimes. UNKNOWN independently requiresUNKNOWN+freeze/keep/verify, also asserted in sequenceproperty. No product privatepriority oracle/customsettings; old6451prefix exact.",
+      "status": "SOURCE_CLOSED",
+      "tests": [
+        "test_op1_literal_q_over_r_over_s_and_unknown_status_laws",
+        "test_op1_normal_order_terminal_monotone_and_absence_rules"
+      ]
+    }
+  ],
+  "closed_count": 4,
+  "execution": {
+    "Git_docs_memory": 0,
+    "native": 0,
+    "product_imports": 0,
+    "pytest": 0,
+    "source_edits": 0,
+    "spawn": 0
+  },
+  "native": "ROOT owns native78840/122 status; no repeat/stop/donation or rawruntimeaudit by this source review. Baseline3P1failures retained.",
+  "new_sixth_scope_findings": 0,
+  "next": "ROOT ownedauthor minimal terminaloverfill correction and actualSOURCE-boundSTREAMcounterfactual baseline, then samebatch finding-only closure. Preserve oldclass/table/prefix/1257pins and allcompletednative.",
+  "original_review": {
+    "immutable": true,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-normal-order-final-review\\source-review.json",
+    "sha256": "52fd1696afc9159cdd8f9329b71772a76713f98241cf5c983c699a116687c530"
+  },
+  "proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-normal-order-final-review\\resolution-proof.json",
+    "sha256": "6fd536d8c5fcd292537c6493c2e406c3dd18e11942242db214dd6d8979f3f140"
+  },
+  "remaining": {
+    "closed_part": "Normal legal ACKED/partial fill transitions now construct final state+z atomically; original OrderRecord class exact and protection precedes unfilled release.",
+    "counterexample": "STREAM ONLY: canonical FILLED,Q=z10 + current-valid OrderEvent original_quantity10,cumulative_quantity11,statusUNKNOWN orFILLED,samecid/scope/key. _fills returns11/protect1; _candidate returnsUNKNOWN; _terminal_step nonABSENT still does replace(FILLED,z11), violating unchanged FILLED z==Q and raising E2_INCONSISTENT_STATE before incident/verify result. Current OrderEvent has independently typed original/cumulative with no z<=Q constraint. QUERY VenueOrder rejects overfill before this path, so no Q counterexample claimed.",
+    "id": "E2-NORMAL-01",
+    "minimal_supported_options": [
+      {
+        "behavior": "For terminal FILLED plus reportedcumulative>originalQ, keep canonical FILLED,z==Q unchanged. Return INCIDENT+VERIFY_ORDER for rawcontradiction/recon. Do not manufacture confirmedextraquantity or PROTECT_FILL from an impossible cumulative alone.",
+        "option": "Literal O19 preservation",
+        "preferred": true,
+        "support": "z doesnotdecrease, terminal neverleft, unchanged publicclass stillvalid, and mismatchincident returned rather than lost to exception."
+      },
+      {
+        "behavior": "Same FILLED,z==Q +INCIDENT/VERIFY_ORDER, optionally CHECK_EXCESS as request only. Do not infer breach/closingqty or issuewrites; actual independently confirmed fills/position and future owner decide N12.",
+        "option": "Same canonical outcome plus existing excess-assessment request",
+        "preferred": false,
+        "support": "Uses existing puredataeffect only, no newfield/state or productpolicy."
+      }
+    ],
+    "next_native_witness": "ROOT author existingtypedSTREAM input Q10/z11 for UNKNOWN andFILLED statuses, assert unchanged canonicalterminal/z, incident/verify/noinferredextraPROTECT, repeatedbadinput never manufactures/protectsduplicatedextra. No old122/E1 replay.",
+    "primary": [
+      "PLAN670 cumulative never decreases; terminal never regresses",
+      "PLAN694 O19 terminalcontradiction -> unchanged + mismatchincident logged",
+      "PLAN806-810 N12 actions follow real excess, not an internally contradictory quantity alone"
+    ],
+    "priority": "P1",
+    "remaining_lines": [
+      544,
+      560
+    ],
+    "remaining_path": "src/trader_domain/exec_machine.py",
+    "status": "PARTIAL_REPAIR_SAME_FINDING_REMAINDER_OPEN",
+    "unacceptable_shortcuts": [
+      "FILLEDz11 or weakening FILLED z==Q",
+      "terminalFILLED regression toUNKNOWN",
+      "raising originalQ or silently treating clippednativequantity as confirmedtruth",
+      "a bare validation exception instead of specified O19 incident/verification",
+      "fabricating extra confirmedfill/protection solely from contradictory STREAMcumulative"
+    ]
+  },
+  "remaining_count": 1,
+  "repaired_source_ready": {
+    "patch_sha256": "55704074c65d846ae8c04839e8303aeea55a83a11b3355256ae81d3507307985",
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-five-finding-repair\\source-ready.json",
+    "sha256": "3a5af15b8d32ab4a0bfed637a3561efa9b8c9407d22d647782631113a7d3b66e",
+    "source_proof_sha256": "fe9cc87a4c485b174b600162cafe57f015acdb2382ab6410a827b17676685568",
+    "source_reported_by_ROOT": "79415d6f4"
+  },
+  "reviewer": "kr4_review",
+  "source_acceptance": "OPEN ONLY terminaloverfill remainder of E2-NORMAL-01; otherfour sourceclosures retained. Not full E2/Phase5 acceptance.",
+  "status": "FIVE_FINDING_RESOLUTION_FOUR_CLOSED_ONE_SAME_FINDING_REMAINDER_OPEN"
+}

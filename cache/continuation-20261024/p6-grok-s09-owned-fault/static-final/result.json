@@ -1,0 +1,63 @@
+{
+  "checks": [
+    {
+      "name": "ruff",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/unit/brain/cli_fixtures.py",
+        "tests/unit/brain/owned_fault_fixture.py",
+        "tests/unit/brain/test_fixture_conformance.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt",
+      "exit": 0,
+      "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-grok-s09-owned-fault\\static-final\\ruff.log",
+      "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+    },
+    {
+      "name": "format",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--no-cache",
+        "--check",
+        "tests/unit/brain/cli_fixtures.py",
+        "tests/unit/brain/owned_fault_fixture.py",
+        "tests/unit/brain/test_fixture_conformance.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt",
+      "exit": 0,
+      "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-grok-s09-owned-fault\\static-final\\format.log",
+      "sha256": "81e0708af79a682467b0ecbd3453a0a33cfcbbe2812201b4d4f405f78ded2976"
+    },
+    {
+      "name": "mypy",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-X",
+        "utf8",
+        "-m",
+        "mypy",
+        "--config-file",
+        "pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-grok-s09-owned-fault\\static-final\\mypy-cache",
+        "tests/unit/brain/cli_fixtures.py",
+        "tests/unit/brain/owned_fault_fixture.py",
+        "tests/unit/brain/test_fixture_conformance.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt",
+      "exit": 0,
+      "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-grok-s09-owned-fault\\static-final\\mypy.log",
+      "sha256": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24"
+    }
+  ],
+  "syntax3": true,
+  "native": 0,
+  "pytest": 0,
+  "Docker": 0,
+  "product_runtime_imports": 0,
+  "mirror": false
+}

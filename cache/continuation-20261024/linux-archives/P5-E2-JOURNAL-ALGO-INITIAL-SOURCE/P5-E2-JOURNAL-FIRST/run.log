@@ -1,0 +1,57 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_journal_model.py tests/unit/execution/test_journal_sink_contract.py tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8 tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded tests/architecture/test_venue_static.py::test_every_mapping_keyed_by_segments_is_total_or_binance_scoped tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+........................................................................ [ 86%]
+....F...F..                                                              [100%]
+=================================== FAILURES ===================================
+_____________________ test_step_1b_scope_law_holds_in_src ______________________
+
+    def test_step_1b_scope_law_holds_in_src() -> None:
+        """No network, credential, process, order, later-phase or private-stream code anywhere in
+        src/, except the findings that PHASE_2_GRANTS and PHASE_3_GRANTS name one by one.
+    
+        The name is kept from Step 1b (the Step 1b report cites it); the scan is the same (plus the
+        SCOPE-STREAM rule of Phase 3) and the exceptions are the exact, documented grants of
+        tests/architecture/rules/scope.py.
+        """
+        findings = scan_files(scan_scope_law, SRC_CODE)
+>       assert _render(apply_grants(findings, ALL_GRANTS)) == []
+E       assert ["src/trader_domain/exec_journal.py:78 [SCOPE-STREAM] literal 'listenkey'"] == []
+E         
+E         Left contains one more item: "src/trader_domain/exec_journal.py:78 [SCOPE-STREAM] literal 'listenkey'"
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     "src/trader_domain/exec_journal.py:78 [SCOPE-STREAM] literal 'listenkey'",
+E         + ]
+
+tests/architecture/test_tripwires.py:205: AssertionError
+_______ test_every_binary_branch_over_the_segments_is_listed_and_guarded _______
+
+    def test_every_binary_branch_over_the_segments_is_listed_and_guarded() -> None:
+>       assert _render(scan_files(scan_branches, SRC_CODE)) == []
+E       AssertionError: assert ['src/trader_domain/exec_machine.py:783 [VEN-1] unlisted branch in _absence_cutoff', 'src/trader_domain/exec_machine.py:1170 [VEN-1] unlisted branch in _algo_queries'] == []
+E         
+E         Left contains 2 more items, first extra item: 'src/trader_domain/exec_machine.py:783 [VEN-1] unlisted branch in _absence_cutoff'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader_domain/exec_machine.py:783 [VEN-1] unlisted branch in '
+E         +     '_absence_cutoff',
+E         +     'src/trader_domain/exec_machine.py:1170 [VEN-1] unlisted branch in '
+E         +     '_algo_queries',
+E         + ]
+
+tests/architecture/test_venue_static.py:1053: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+FAILED tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded
+2 failed, 81 passed in 37.48s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-25T21:33:22.503436+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 106008, "steps": {"snapshot": {"exit": 0, "seconds": 17.6, "tail": "{\"files\": 1330, \"directories\": 139, \"skipped\": 0}", "files": 1330, "directories": 139, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 39.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 81}, "deselected": 0, "failures": [{"id": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src", "kind": "failed", "fingerprint": "add5a15d9a1d65ecf7bfce4c5977e350f274a3b9cfe93755f8892709e90b3d2c", "lines": ["E       assert [\"src/trader_domain/exec_journal.py:N [SCOPE-STREAM] literal 'listenkey'\"] == []", "E", "E         Left contains one more item: \"src/trader_domain/exec_journal.py:N [SCOPE-STREAM] literal 'listenkey'\"", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     \"src/trader_domain/exec_journal.py:N [SCOPE-STREAM] literal 'listenkey'\",", "E         + ]"]}, {"id": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded", "kind": "failed", "fingerprint": "ff1548393472ba48cf2ea634a158e9b91aea40d42a1acdac070b48a22a19ab10", "lines": ["E       AssertionError: assert ['src/trader_domain/exec_machine.py:N [VEN-1] unlisted branch in _absence_cutoff', 'src/trader_domain/exec_machine.py:N [VEN-1] unlisted branch in _algo_queries'] == []", "E", "E         Left contains 2 more items, first extra item: 'src/trader_domain/exec_machine.py:N [VEN-1] unlisted branch in _absence_cutoff'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'src/trader_domain/exec_machine.py:N [VEN-1] unlisted branch in '", "E         +     '_absence_cutoff',", "E         +     'src/trader_domain/exec_machine.py:N [VEN-1] unlisted branch in '", "E         +     '_algo_queries',", "E         + ]"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+  - failed: tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded
+RED P5-E2-JOURNAL-FIRST: pytest-B: 3 finding(s)

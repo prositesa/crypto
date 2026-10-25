@@ -1,0 +1,445 @@
+--- before/tests/unit/brain/cli_fixtures.py
++++ source/tests/unit/brain/cli_fixtures.py
+@@ -17,11 +17,13 @@
+ from typing import Final
+ 
+ from tests.conftest import PROJECT_ROOT
++from tests.unit.brain.owned_fault_fixture import observe_owned_fixture
+ from trader_domain.brain_catalog import ProviderId
+ from trader_domain.brain_cli import (
+     RunnerStop,
+     StreamParse,
+     classify,
++    classify_attestd_tool_fault,
+     live_stop_reason,
+     parse_status,
+     parse_stdout,
+@@ -45,7 +47,9 @@
+     ProviderId.GROK_CLI: ("K01", "K02"),
+ }
+ PROVENANCES: Final = frozenset({"CAPTURED", "DOC", "SYNTHETIC"})
+-KINDS: Final = frozenset({"call", "status", "version", "watch", "model", "not_applicable"})
++KINDS: Final = frozenset(
++    {"call", "status", "version", "watch", "model", "not_applicable", "owned_tool_fault"}
++)
+ TAIL_CHARS: Final = 8192
+ """The runner keeps the last 8 KiB of each stream for ``classify`` (task B6)."""
+ NOT_APPLICABLE: Final = "N/A"
+@@ -188,7 +192,8 @@
+ # surface exists for codex, and the OPENAI_* environment names are forbidden by the spec).
+ # Grok S02 also satisfies its schema despite a conflicting prompt; B2 owns semantic grounding.
+ # Its call sign-out/quota/throttle/overload texts are uncaptured, so they stay CLI_ERROR.
+-# S09 still requires a real runner/watch bridge: absent tool visibility is not N/A or success.
++# Grok S09 has a SYNTHETIC controlled-pipe adapter only. Acceptance additionally needs the
++# exact fixture payload on the real authenticated UID1120/1134 route; it is no vendor capture.
+ # S25 has no captured typed API-method field in this account route; this is not a claim
+ # that Grok CLI cannot support API keys.
+ REQUIRED_CAPTURED: Final = (("S01",), ("S02",), ("S10", "S11"))
+@@ -273,7 +278,7 @@
+     assert set(expect) == _EXPECT_KEYS, path
+     now = datetime.strptime(given["now_utc"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=UTC)
+     stop = _optional_text(given["stop"])
+-    return Fixture(
++    fixture = Fixture(
+         path=path,
+         scenario=body["scenario"],
+         provider=ProviderId(body["provider"]),
+@@ -296,6 +301,24 @@
+         not_applicable=_optional_text(body.get("not_applicable")),
+         sha256=hashlib.sha256(raw).hexdigest(),
+     )
++    if fixture.kind == "owned_tool_fault":
++        _owned_context(fixture)
++    return fixture
++
++
++def _owned_context(fixture: Fixture) -> None:
++    """Only the declared synthetic Grok S09 can use the controlled-pipe adapter."""
++    assert fixture.provider is ProviderId.GROK_CLI
++    assert fixture.scenario == "S09"
++    assert fixture.provenance == "SYNTHETIC"
++    assert fixture.kind == "owned_tool_fault"
++    assert fixture.not_applicable is None
++    assert fixture.exit_code is None
++    assert fixture.signal is None
++    assert fixture.stop is None
++    assert fixture.stderr == ""
++    assert fixture.model is not None
++    assert model_accepted(SPECS[fixture.provider], fixture.model)
+ 
+ 
+ def fixture_paths() -> list[Path]:
+@@ -323,6 +346,18 @@
+ def evaluate(fixture: Fixture) -> Outcome:
+     """Run the fixture through the B5 code, the way the runner (task B6) will."""
+     spec = SPECS[fixture.provider]
++    if fixture.kind == "owned_tool_fault":
++        _owned_context(fixture)
++        assert fixture.model is not None
++        observed = observe_owned_fixture(fixture.stdout, fixture.model)
++        # Independent raw DATA decoding is not peer authentication. This is only
++        # a corpus component; the separate exact-fixture UID route owns acceptance.
++        found = classify_attestd_tool_fault(
++            observed.decoded.provider_id,
++            observed.decoded.code.value,
++            now_utc=fixture.now_utc,
++        )
++        return Outcome(_reason_text(found.reason), found.detail_code, None, None)
+     if fixture.kind == "call":
+         parse = parse_stdout(fixture.provider, fixture.stdout)
+         found = classify(
+--- before/tests/unit/brain/owned_fault_fixture.py
++++ source/tests/unit/brain/owned_fault_fixture.py
+@@ -0,0 +1,143 @@
++"""S09 controlled-pipe fixture adapter, never peer authentication or a CLI capture.
++
++Only tests use this cross-boundary adapter. Real bytes pass through the production
++SAFE_BOX observer and negative wire encoder, then the independent DATA-only codec.
++No AuthenticatedCallFault is minted; the separate actual UID1120/1134 fixture route
++must bind this exact corpus payload before S09 acceptance. No successful backend,
++vendor release pin, attestation, answer, process execution or account is implied.
++"""
++
++import asyncio
++import hashlib
++import os
++import socket
++from contextlib import suppress
++from dataclasses import dataclass
++from typing import Final
++
++from tests.conftest import PROJECT_ROOT
++from trader_harness.supervisor.attest_client import FaultReply, decode_fault_payload
++from trader_safebox import wire
++from trader_safebox.attestd.call_fault_execution import (
++    ObservedToolFault,
++    OwnedCallSession,
++    ToolFaultExecution,
++)
++from trader_safebox.attestd.protocol import BoundCall, CallBody, CallRun
++from trader_safebox.attestd.spawn_profile import load_profiles
++from trader_safebox.attestd.tool_watch import Framing, WatchLimits
++
++# The already accepted component-test fixture limits, not product defaults.
++_LIMITS: Final = WatchLimits(4096, 1024, 16, 1)
++_DATA: Final = PROJECT_ROOT / "src/trader_safebox/attestd/data/deciders.toml"
++
++
++@dataclass(frozen=True, slots=True)
++class OwnedFaultFixtureData:
++    """Untrusted negative codec data plus actual local fixture bookkeeping."""
++
++    payload: bytes
++    decoded: FaultReply
++    factory_opens: int
++    control_eofs: int
++    owner_finished: bool
++
++
++class _PipeFactory:
++    def __init__(self, data: bytes) -> None:
++        self.data = data
++        self.opens = 0
++        self.control_eofs = 0
++        self.finished = False
++        self.completion: asyncio.Task[None] | None = None
++
++    async def open(self, call: BoundCall) -> OwnedCallSession:
++        self.opens += 1
++        read_fd, write_fd = os.pipe()
++        control, peer = socket.socketpair(socket.AF_UNIX, socket.SOCK_STREAM)
++        peer.setblocking(False)  # noqa: FBT003 - native socket bool mode argument
++
++        async def owner() -> None:
++            try:
++                try:
++                    if os.write(write_fd, self.data) != len(self.data):
++                        raise AssertionError("controlled fixture write was incomplete")
++                finally:
++                    os.close(write_fd)
++                if await asyncio.get_running_loop().sock_recv(peer, 1) != b"":
++                    raise AssertionError("controlled fixture did not receive EOF")
++                self.control_eofs += 1
++            finally:
++                peer.close()
++                self.finished = True
++
++        completion = asyncio.create_task(owner())
++        self.completion = completion
++        try:
++            return OwnedCallSession(
++                call,
++                read_fd,
++                control,
++                framing=Framing.JSON_LINES,
++                limits=_LIMITS,
++                completion=completion,
++            )
++        except BaseException:
++            # Constructor refusal leaves descriptors with this fixture factory.
++            with suppress(OSError):
++                os.close(read_fd)
++            control.close()
++            peer.close()
++            completion.cancel()
++            await asyncio.gather(completion, return_exceptions=True)
++            with suppress(OSError):
++                os.close(write_fd)
++            raise
++
++
++async def _observe(data: bytes, model: str) -> OwnedFaultFixtureData:
++    raw = _DATA.read_bytes()
++    if raw.count(b'tree_sha256 = ""') != 4:
++        raise AssertionError("synthetic fixture profile table changed")
++    # Exact helper-code hash, explicitly a synthetic test profile, not a CLI pin.
++    digest = hashlib.sha256(PROJECT_ROOT.joinpath(__file__).read_bytes()).hexdigest()
++    table = load_profiles(
++        raw.replace(b'tree_sha256 = ""', b'tree_sha256 = "' + digest.encode("ascii") + b'"')
++    )
++    profile = table.for_peer(1134)
++    call = BoundCall(
++        profile,
++        CallRun(
++            "fixture-call",
++            "fixture-episode",
++            wire.CallKind.FINAL,
++            "FINAL",
++            model,
++            CallBody("controlled fixture system", "controlled fixture user"),
++        ),
++    )
++    factory = _PipeFactory(data)
++    found = await ToolFaultExecution(factory).execute(call)
++    assert type(found) is ObservedToolFault
++    assert factory.opens == 1
++    assert factory.control_eofs == 1
++    assert factory.finished
++    assert factory.completion is not None
++    assert factory.completion.done()
++    payload = found.payload_for(call)
++    # This public decoder grants no peer/receipt authority. The normalizer caller
++    # below remains an explicitly synthetic conformance adapter only.
++    decoded = decode_fault_payload(payload)
++    return OwnedFaultFixtureData(
++        payload, decoded, factory.opens, factory.control_eofs, factory.finished
++    )
++
++
++def observe_owned_fixture(stdout: str, model: str) -> OwnedFaultFixtureData:
++    """Observe actual owned-pipe bytes; input has no expected reason or authority flag."""
++    if type(stdout) is not str or type(model) is not str:
++        raise ValueError("controlled fixture input must be text")
++    data = stdout.encode("utf-8")
++    if not data or len(data) > _LIMITS.max_stdout_bytes:
++        raise ValueError("controlled fixture input is outside its fixture bound")
++    return asyncio.run(_observe(data, model))
+--- before/tests/unit/brain/test_fixture_conformance.py
++++ source/tests/unit/brain/test_fixture_conformance.py
+@@ -12,6 +12,7 @@
+ """
+ 
+ import hashlib
++import json
+ import re
+ from collections import Counter
+ from datetime import UTC, datetime
+@@ -37,11 +38,14 @@
+     fixture_paths,
+     load,
+ )
++from tests.unit.brain.owned_fault_fixture import observe_owned_fixture
+ from trader_domain.brain_catalog import ProviderId, Role
+ from trader_domain.brain_cli import lockdown_fault
+ from trader_domain.brain_ids import cycle_id_of, request_id_of
+ from trader_domain.brain_specs import SPECS
+ from trader_domain.brain_wire import BrainCallResult, BrainReason, CallOutcome
++from trader_harness.supervisor.attest_client import FaultReply
++from trader_safebox.attestd.call_fault_execution import ExecutionHeldError
+ 
+ PATHS: Final = fixture_paths()
+ CAPTURE_DIRS: Final = {
+@@ -289,3 +293,87 @@
+         "tests never read `.cache`",
+     ):
+         assert needed in text, needed
++
++
++def _owned_s09_path() -> Path:
++    return FIXTURES / "grok_cli/s09-documented-tool-event.json"
++
++
++def test_owned_s09_declares_synthetic_component_and_no_cli_result() -> None:
++    fixture = load(_owned_s09_path())
++    assert fixture.provider is ProviderId.GROK_CLI
++    assert fixture.scenario == "S09"
++    assert fixture.provenance == "SYNTHETIC"
++    assert fixture.kind == "owned_tool_fault"
++    assert fixture.exit_code is None
++    assert fixture.signal is None
++    assert fixture.stop is None
++    assert fixture.expect_reason == "PROV.LOCKDOWN_VIOLATION"
++    assert fixture.expect_detail == "tool_use:attestd_tool_event"
++    assert fixture.expect_output_json is None
++    assert fixture.expect_quota_until is None
++    assert "UID1120/1134" in fixture.derivation
++    assert "no vendor capture" in fixture.source
++
++
++def test_owned_s09_observes_real_pipe_then_decodes_only_negative_data() -> None:
++    fixture = load(_owned_s09_path())
++    assert fixture.model is not None
++    observed = observe_owned_fixture(fixture.stdout, fixture.model)
++    assert observed.factory_opens == 1
++    assert observed.control_eofs == 1
++    assert observed.owner_finished
++    assert type(observed.decoded) is FaultReply
++    assert not hasattr(observed.decoded, "consume_for")
++    assert observed.decoded.provider_id is ProviderId.GROK_CLI
++    assert observed.decoded.model == fixture.model
++    assert observed.decoded.code.value == "TOOL_EVENT"
++    assert json.loads(observed.payload)["type"] == "call.fault"
++    assert b"late clean" not in observed.payload
++    assert b"fixture user" not in observed.payload
++
++
++@pytest.mark.parametrize(
++    ("field", "value"),
++    [
++        ("scenario", "S08"),
++        ("provider", "codex_cli"),
++        ("provenance", "CAPTURED"),
++        ("input.exit_code", 0),
++        ("input.signal", 9),
++        ("input.stop", "cancelled"),
++        ("input.model", "not-a-grok-model"),
++        ("input.stderr_lines", ["controlled untrusted text"]),
++    ],
++)
++def test_owned_kind_cannot_be_donated_to_another_cell_or_process_result(
++    tmp_path: Path,
++    field: str,
++    value: object,
++) -> None:
++    raw = json.loads(_owned_s09_path().read_text(encoding="utf-8"))
++    parent, separator, child = field.partition(".")
++    if separator:
++        raw[parent][child] = value
++    else:
++        raw[parent] = value
++    path = tmp_path / "invalid-owned-cell.json"
++    path.write_text(json.dumps(raw), encoding="utf-8")
++    with pytest.raises((AssertionError, ValueError)):
++        load(path)
++
++
++@pytest.mark.parametrize(
++    "stdout",
++    [
++        '{"type":"result","answer":"clean"}\n',
++        '{"metadata":{"type":"tool_call"}}\n',
++        '{"text":"quoted tool_call"}\n',
++        '{"type":"tool_ready"}\n',
++        '{"type":\n',
++    ],
++    ids=["clean", "nested", "quoted", "unrelated", "invalid"],
++)
++def test_controlled_non_events_cannot_become_a_tool_fault(stdout: str) -> None:
++    with pytest.raises(ExecutionHeldError, match="no completed bound tool observation"):
++        observe_owned_fixture(stdout, "grok-4.7")
+--- before/tests/fixtures/brain/grok_cli/s09-documented-tool-event.json
++++ source/tests/fixtures/brain/grok_cli/s09-documented-tool-event.json
+@@ -0,0 +1,28 @@
++{
++ "scenario": "S09",
++ "provider": "grok_cli",
++ "title": "documented-tool-event-on-controlled-owned-pipe",
++ "provenance": "SYNTHETIC",
++ "source": "brain PLAN B13/AMENDMENT 6; documented Grok top-level tool_call event; no vendor capture",
++ "derivation": "Controlled owned stdout contains a documented tool_call discriminator and a later clean result. Actual pipe observation produces the negative CallFault; independent DATA decoding and the existing normalizer classify it. Unit-only: exact fixture bytes also require the genuine UID1120/1134 route before acceptance; no authenticated receipt or CLI output is invented.",
++ "redactions": "No capture or account data. Entire controlled payload is synthetic: no email, token, identifiers, tool arguments, costs or credentials.",
++ "input": {
++  "kind": "owned_tool_fault",
++  "now_utc": "2026-10-24T15:30:00Z",
++  "exit_code": null,
++  "signal": null,
++  "stop": null,
++  "model": "grok-4.7",
++  "stdout_lines": [
++   "{\"text\":\"€\",\"type\":\"tool_call\"}",
++   "{\"type\":\"result\",\"answer\":\"late clean\"}"
++  ],
++  "stderr_lines": []
++ },
++ "expect": {
++  "reason": "PROV.LOCKDOWN_VIOLATION",
++  "detail_code": "tool_use:attestd_tool_event",
++  "quota_until_utc": null,
++  "output_json": null
++ }
++}
+--- before/tests/fixtures/brain/README.md
++++ source/tests/fixtures/brain/README.md
+@@ -3,8 +3,9 @@
+ One JSON file per provider and scenario of the S01-S26 matrix (brain plan task B5), for the
+ providers `claude_cli` (Claude Code 2.1.292), `agy_cli` (Antigravity agy 1.3.5) and, since task
+ B13's slices, `codex_cli` (Codex CLI 0.162.1) and `grok_cli` (Grok CLI 1.0.52), plus the
+-CAPTURED controls (`k01`, `k02`). The Grok S09 cell remains an explicit missing implementation
+-dependency, as described below; this corpus does not yet satisfy the full four-provider matrix.
++CAPTURED controls (`k01`, `k02`). Grok S09 adds a clearly SYNTHETIC controlled-owned-pipe
++cell. Its unit adapter is not peer authentication or a captured vendor event; acceptance also
++requires the exact fixture hash and payload on the genuine UID1120/1134 route described below.
+ `tests/unit/brain/test_fixture_conformance.py` runs every
+ file through `trader_domain.brain_cli` and checks the outcome it names, its provenance and that no
+ secret is in it; the fake CLIs of task B6 replay the same files. The tests never read `.cache`.
+@@ -50,16 +51,18 @@
+ 
+ `kind` is `call` (parse the output and classify the call), `status` (the status probe),
+ `version` (`--version`), `watch` (the runner's live stop on standard error), `model` (the spec's
+-model grammar) or `not_applicable` (a cell that cannot occur for that provider, with the reason).
++model grammar), `owned_tool_fault` (only SYNTHETIC Grok S09, controlled real pipe to negative
++fault DATA), or `not_applicable` (a cell that cannot occur for that provider, with the reason).
+ Each output line is stored as one string; the stream is the lines joined with a newline after
+ each. `stop` is the runner's own stop (`brain_cli.RunnerStop`), `now_utc` the injected clock.
+ 
+ ## Grok B13 continuation
+ 
+-The Grok directory contains 27 prepared cells: S01-S26 except S09, plus K01 and K02. The 83
+-existing Claude, Gemini and Codex JSON files remain byte-for-byte unchanged. Each Grok matrix
+-expectation was typed independently from the plan and capture facts. These additions have not
+-yet received native conformance acceptance.
++The retained Grok directory had 27 cells: S01-S26 except S09, plus K01 and K02. The new S09
++completes the 111-file source matrix. All 110 retained JSON files remain byte-for-byte unchanged,
++including the 83 Claude, Gemini and Codex files. Matrix expectations and minimum CAPTURED
++requirements remain independently typed from the plan and capture facts. Adding a file or
++passing the unit adapter does not alone establish full corpus or Phase 6 acceptance.
+ 
+ The source is the retained, sanitized `.cache/brain-design/captures/grok/` directory. CAPTURED
+ S01 uses `02c-strict-tools.txt`; S02 uses `03a-schema-conflict.txt`. The captured S02 answer
+@@ -78,9 +81,20 @@
+ without a quota-reset claim. S25 is N/A only for the absent typed API-method field in this
+ captured account-status route. It does not claim that Grok CLI cannot support API keys.
+ 
+-S09 remains required as `LOCKDOWN_VIOLATION`. The captured Grok envelope exposes no tool event,
+-and the current runner/watch implementation does not yet provide the genuine typed bridge
+-needed to replay such a violation. No S09 file, CAPTURED tool event, N/A outcome or successful
+-answer is invented. The completeness assertion therefore expects 111 files while
+-the current corpus has 110; this debt must close through the actual B6 product path before
+-full corpus acceptance. The tests never read `.cache`.
++S09 remains required as `LOCKDOWN_VIOLATION`; the captured Grok envelope still exposes no tool
++event. `s09-documented-tool-event.json` is SYNTHETIC: its documented top-level `tool_call`
++discriminator and later clean text are controlled writer bytes, not an observed vendor frame.
++The dedicated test adapter uses actual owned stdout and control descriptors through the native
++`ToolFaultExecution` observer, its bound negative encoder, the independent untrusted DATA codec
++and the existing pure normalizer. It creates no authenticated receipt, attestation, successful
++answer, `BrainCallResult`, CLI version or execution time. Only this declared SYNTHETIC Grok S09
++may use the new kind; all existing input keys, kinds and capture minima retain their meaning.
++
++Before accepting S09, a separate frozen-source Linux supplemental proof must bind this exact
++tracked fixture hash and reconstructed stdout bytes to an actual UID1120 server and UID1134
++client, native peer checks, the real authenticated client and Runner refusal. Earlier generic
++UID controls cannot donate that fixture-specific proof. The unit adapter and corpus tests never
++read that cache evidence. Release digests, installed vendor tool visibility, a production
++execution factory, IMAGE/SF1 and full Phase 6 remain separate requirements; this synthetic cell
++claims none of them. No extra login, model request, vendor capture or paid call is performed.
++The tests never read `.cache`.

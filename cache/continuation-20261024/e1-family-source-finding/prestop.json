@@ -1,0 +1,55 @@
+{
+  "status": "STOP_ONLY_OWN_NEW_E1_GATE_KNOWN_SOURCE_HOLD_NOT_PRODUCT_TEST_FAILURE",
+  "source": "4d91c8c91e083e08c8e6d0bc31332714ccdee104",
+  "review_sha256": "c4188caa1be1587967b319629bffe6551bdce3f67bb648694b81435fecbeaa63",
+  "reason": "MandatoryP5/FVContractFamilymissingVenueOrder/VenuePosition; fixsourcebeforeacceptance. Avoid75minobsoletegate.",
+  "containers": [
+    {
+      "id": "152876c4d5be214c1155584f5cd3cf29d973c8fa645b1167526143378cc8cadd",
+      "name": "/trader-linux-slot-2",
+      "labels": {
+        "trader.linux-gate": "1",
+        "trader.linux-gate.key": "c4c2f8cdce5c",
+        "trader.linux-gate.label": "P5-E1-ACCEPTED-E0-FINAL",
+        "trader.linux-gate.step": "pytest-A"
+      },
+      "source_mount": {
+        "Type": "bind",
+        "Source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E1-ACCEPTED-E0-SOURCE\\source",
+        "Destination": "/src",
+        "Mode": "",
+        "RW": false,
+        "Propagation": "rprivate"
+      },
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+    },
+    {
+      "id": "e535f624e556a4a98bc674a610223418445a00a95dc12c93a1d5b4264353b5b1",
+      "name": "/trader-linux-slot-1",
+      "labels": {
+        "trader.linux-gate": "1",
+        "trader.linux-gate.key": "c4c2f8cdce5c",
+        "trader.linux-gate.label": "P5-E1-ACCEPTED-E0-FINAL",
+        "trader.linux-gate.step": "pytest-B"
+      },
+      "source_mount": {
+        "Type": "bind",
+        "Source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E1-ACCEPTED-E0-SOURCE\\source",
+        "Destination": "/src",
+        "Mode": "",
+        "RW": false,
+        "Propagation": "rprivate"
+      },
+      "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+    }
+  ],
+  "old_user_let_finish_jobs": "NONE_TOUCHED",
+  "source_or_policy_changes": 0,
+  "initial_safety_stop": "Firstscriptassumed/source; assertionpreventedstop. Actualdockerinspectproves/src readonly exact archive; currentcheckusesactualmount.",
+  "saved_logs": {
+    "prestop-pytest-A.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "prestop-pytest-B.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "prestop-tools.log": "204db2594a7decfedac41a9b85aa29d4ab76974751c33b87593e46957da0fd55"
+  },
+  "at_utc": "2026-10-25T18:05:04.703008+00:00"
+}

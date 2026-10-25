@@ -7,7 +7,7 @@ commit. History stays in git; this file says only what is true now.
 
 - التشغيل المعتمد كله على Linux في حاويات الراوتر؛ اللابتوب للتطوير والفحوص والمزامنة والتصفح فقط.
 - أُجّل النشر ومزامنة ملفات الراوتر بطلب المستخدم، وعُطّل auto_deploy؛ الكود وأدلة الفحوص مستمران مع GitHub.
-- تصحيح المعلومات مدموج PR17. ربط خزنة Linux في PR18 اجتاز13حالة أوامر و33عقدًا و8حالات إصلاح وضبط؛ نجاحات63و167محفوظة. فحص الأنواع الفعلي47ملفًا بلا أخطاء؛ حُذفت استثناءات L6 المثبتة واجتازت11حالة، وأُضيفت تغطية ARM بخمسة مسارات مراجَعة؛ البوابات الكاملة جارية. المراجعة كشفت فجوتَي تأكيد الاستعادة وإعادة التهيئة مع الأرشفة؛ يلزم إصلاحهما قبل الدمج.
+- تصحيح المعلومات مدموج PR17. ربط خزنة Linux في PR18 اجتاز13حالة أوامر و33عقدًا و8حالات إصلاح وضبط؛ نجاحات63و167محفوظة. فحص الأنواع الفعلي47ملفًا بلا أخطاء؛ حُذفت استثناءات L6 المثبتة واجتازت11حالة، وأُضيفت تغطية ARM بخمسة مسارات مراجَعة؛ نجح ARM الموسع1278حالة بلا تخطٍ على النسخة الحالية وفحص A/B مستمر. فجوتا تأكيد الاستعادة وإعادة التهيئة مع الأرشفة تحت الإصلاح قبل الدمج.
 - الرابعة مكتملة وPR9 مدموج. الخامسة والسادسة محفوظتان؛ PR10 وPR14 ما زالا RED. بوابات نقل Linux الكاملة وإزالة البقايا باقية.
 
 ## Now (single current state; 2026-10-25; owners remain on the work board)
@@ -107,10 +107,12 @@ commit. History stays in git; this file says only what is true now.
   report research[1] sections6/9 at .cache/linux-design/result.json:129/185/187 requires
   typed confirmation for restore and init--replace archive-to-lost. Current _restore directly
   calls native restore, _init rejects every argument; both gaps independently confirmed.
-  Exact4 claimed paths/preimages: .cache/continuation-20261024/linux-runtime-reconciliation/
+  Exact4 cache-source paths/preimages: .cache/continuation-20261024/linux-runtime-reconciliation/
   l6-recovery-gaps-claim/claim.json. MV owns vault_commands/test_vault_commands pair;
-  KR4 owns native FileVault/test_file_vault_io pair. Cache source AFTER claim sync; ROOT
-  reviews/applies coherent result. Current924gates continue naturally and are pre-repair
+  KR4 owns native FileVault/test_file_vault_io pair. Cache authoring now RELEASED via
+  completedwatch36 at06eaba5f/up41/down0/conflicts0; remote sync-state76d3c172 claimblob
+  byteexact3e2fcadf verified. Manual32946LOCK_BUSY retained, never broken or calledsuccess.
+  ROOT reviews/applies coherent result. Current924gates continue naturally and are pre-repair
   source evidence, not acceptance of missing recovery features. No merge before fixes/proofs.
   H1kill200 is later (L6requires50, already covered), sameUID encrypted export is implemented;
   crossUIDcustody is later L9/H1 deployment evidence. Bounded corrupt-current restore works
@@ -141,14 +143,14 @@ commit. History stays in git; this file says only what is true now.
   Entire gate AST besides tuple exact; baseline/ledger/compare/limits/resources/timeouts/floor
   unchanged. Old P4ARM does not prove new vault source; transportRSA is not a new full
   encryptedRSA integration proof. Native gate/ARM execution NEXT, no acceptance yet.
-- **L6 authoritative checks RUNNING:** frozen source924887c1786a967808e4b7865ea29e4e2b501a70,
+- **L6 authoritative check status:** frozen source924887c1786a967808e4b7865ea29e4e2b501a70,
   archive9768edf6/all1301pins; official gate L6-CLOSURE plus arm64 L6-VAULT-ARM.
   Process/log/result files live in .cache/continuation-20261024/linux-archives/L6-CLOSURE-SOURCE.
   No bounded-cohort replay; no router connection/deploy for these local Docker checks.
   Tools component FINISHED: Ruff/format,23importcontracts and lock verification PASS; whole
   native mypy963sourcefiles has only4retained L7 diagnostics in test_windows_real.py (unreachable1,
   unused-ignore3), no new errors. Rawtools logc33b21871acd4b2dc8fc3daffcfec5ba415deb42017ed064f75f531b964a7462.
-  NativeA/B and ARM still RUNNING; this component is not a whole-gate acceptance.
+  NativeA/B still RUNNING; ARM finished1278PASS as above. Tools alone is not full acceptance.
 - **L7 legacy backend cleanup exact21 paths CLAIMED for cache preparation only:**
   claim .cache/continuation-20261024/linux-runtime-reconciliation/l7-claim-source-preparation/claim.json.
   ROOT/handoff_audit author, MV independent portable-oracle mapping/review; cache-source release
@@ -167,10 +169,10 @@ commit. History stays in git; this file says only what is true now.
 
 | Task | Machine | State |
 |---|---|---|
-| Linux L6 restore human confirmation | win-naji; Codex01a16a93 ROOT / mv14c_review; PR18 | CLAIMED exact2 vault_commands.py/test_vault_commands.py in recovery-claim; report9:185 requires typedconfirmation before restore. Currentdirectcall gap VERIFIED; source AFTER claimsync. Preserve existing7verbs/oracles and no pipe/EOF/mismatch mutation. No L6acceptance/merge before fix. |
-| Linux L6 lost-key replacement archive | win-naji; Codex01a16a93 ROOT / kr4_review; PR18 | CLAIMED exact2 FileVault/test_file_vault_io in recovery-claim; report6:129/9:187 requires init--replace archive-to-lost. Native owner API and durable old current/prev/backups preservation first; wireCLI via MV pair after frozenAPI. Cache source AFTER claimsync, no existing credentials/deletions or L7apply. |
+| Linux L6 restore human confirmation | win-naji; Codex01a16a93 ROOT / mv14c_review; PR18 | CACHE AUTHORING exact2 vault_commands/test_vault_commands preimages7c0f/871c; source releasewatch36/06eaba/up41/conflicts0/remoteclaim3e2byteexact. MV owns typed interactive confirmation/0write on pipe/EOF/mismatch and wires nativeinitreplaceafterKR4frozenAPI. No productapply/recoveryacceptance yet. |
+| Linux L6 lost-key replacement archive | win-naji; Codex01a16a93 ROOT / kr4_review; PR18 | CACHE AUTHORING exact2 FileVault49ce/testIObef5 afterverifiedwatch36sync. KR4 owns durableciphertextarchive-to-lost+newdeliveredkeynativeAPI underexistingflock/limits/atomic owner; MV wiresCLIafterAPI. Preserveoldkernels and truthfulfailure states. No productapply/credentialread. |
 | Linux L7 legacy backend retirement | win-naji; Codex01a16a93 ROOT / handoff_audit; MV independent reviewer; PR18 continuation | CACHE AUTHORING exact21/preimages4dcff4cd after manualsync64207EXIT0at3798/up0/down0/conflicts0. Handoffauthor/MVoraclemapping+peer; productapply AFTER L6acceptance. Nativeportableoldoracles/whole9commandleakflow preserved/ported before retirement. Gate/ledger/devtools/locks excluded. |
-| Linux ARM vault spot coverage | win-naji; Codex01a16a93 ROOT / kr4_review; PR18 | SOURCE APPLIED exact1gate bee9a16c readyc520633d ROOTpeer CLOSED. Original13prefix+5nativevault/IO/FIFO/signing/guard modules only; allotherAST/baseline/ledger/resources/timeouts/floor exact. Claimsync18449EXIT0. OfficialARMRUNNING924887c1/noP4donation/nofullencryptedRSAclaim. |
+| Linux ARM vault spot coverage | win-naji; Codex01a16a93 ROOT / kr4_review; PR18 | BOUNDED ARM GREEN: actual1278PASS/0skip924/all1301pins/raw809a9ba5 afterreviewedappend5/c520/peer446a. Existing13prefix/resources/baseline exact. Pre-recovery source; no acceptance of later changedowner/CLI or fullL6/deployment. |
 | Router synchronization deferral | win-naji; Codex01a16a93 ROOT | User deferred all router file sync/deploy; auto_deploy=false, complete manifest preserved in cache/router-deferral-20261025. No router writes; local Linux and GitHub/cache continue. Read-only unreachable inventory is not GitHub failure. Resume only on later user instruction. |
 | Linux L6 proven ledger retirement | win-naji; Codex01a16a93 ROOT / kr4_review; codex/linux-runtime-reconciliation PR18 | BOUNDED NATIVE11PASS65696/1301pins/rawbc998263 afterreviewedexact2 ready9d62 ROOTpeere700/actual47typeGREENd65. Removed14L6pytest+2consolemypy only; allL7/skips/baseline/digest/rules exact. LedgercandidateCRLFf415→committedLFd975 JSONexact, bytespreserved; fullL6gatespending. |
 | Linux supported primitive import fence | win-naji; Codex01a16a93 ROOT / kr4_review; codex/linux-runtime-reconciliation | BOUNDED native167PASSaf5b/1301pins/raw546ece5e, actual47mypyGREEN06e/d65cae00. Separate23rddirectASTcontract exact13scope/2prefix; oldcontracts unchanged. No dynamic/transitive/universal-linkclaim/no167replay; wholegate/ARM OPEN. |
@@ -184,7 +186,7 @@ commit. History stays in git; this file says only what is true now.
 | Linux L6 CORE format/key reuse (A3) | win-naji; Codex01a16a93 ROOT / kr4_review; codex/linux-runtime-reconciliation | CORE source12/35623568 peer971061ea retained. Original2e89/1296pins1190P4opaqueF/raw59158804; repairedopaque4 ACTUALPASS in8fc133P12F/rawdcfafc5c. Purecrypto unchanged; qualifiedreuse explicit, no fresh1194whole-run claim/no1429donation. Metadataexactgrant nowapplied; fullL6 OPEN. |
 | Linux runtime secondary documentation | win-naji; Codex01a16a93 ROOT / mv14c_review; codex/linux-runtime-reconciliation | CLOSED bounded docs: SECURITYf3a899a5/DEPLOYMENTb387bc20/GLOSSARYf23e33fd from MVv3faad866a, ROOT reviewed corrections. Original DP header17lines and protectedGLfinancial/code/ID/tool sections exact; current Linux/A3/IPC/recovery target, retired Windows recipes historical. Backend/deployment OPEN; Published/merged PR17 main1fecfae8; received here without runtime-source changes. |
 | Linux-only runtime reconciliation (Windows remnants) | win-naji; Codex01a16a93 ROOT / mv14c_review / kr4_review / handoff_audit; codex/linux-runtime-reconciliation | ACTIVE draftPR18 NOTready: boundedpasses/type47/ledger11 retained,924L6+ARM gatesRUNNINGpre-recovery. Reviewfoundmandatoryrestoretypedconfirmation+init--replace/lostarchive gaps, exact4claimed splitMV/KR4. L7cacheauthorparallel; no acceptance/merge until repairedsourceproofs. RouterDEFERRED. |
-| KR6 final-gate Stage A failure diagnostics | win-naji; Codex01a16a93 ROOT / kr4_review; SAME PR10 | Diagnostic-only5c918ba6 actual6LinuxPASS/1291pins unchanged/rawda5b9e7a; original whole-gate6failures NOT REPRODUCED. Failure-only context did not fire; cause/product fix/fullgateGREEN NOT proved. OriginalRED/raw02377b77 retained. ROOT causal-diagnosis next; no extra replay. |
+| KR6 final-gate Stage A failure diagnostics | win-naji; Codex01a16a93 ROOT / kr4_review; SAME PR10 | READONLY sourceaudit3ee5: original6StageA/raw02377 remainsRED, diagnostic6PASSda5b NONREPRODUCTION. Freshpools/noheaders/nohubrefresh; local20refusals/page notquota, clock_unusable mappingknown butexactclockterm unproved. Minimalfuture1after-derive-active undernatural load then scalarowned-clocktraceifneeded; no6/wholegate replay/timeoutrelax. PrioritizedL6recoverynow. |
 | P5 E1/E3 pure UserEvent projections | win-naji; Codex01a16a93 ROOT / mv14c_review; SAME PR15 | FROZEN2source9c0276d9/c46eb815+a574dfb6, staticGREEN/independentpeer58054ea2.133staticexpected/native0. Exact3typeSTREAMscope andVenueEventsproposals unapplied; preservedwhileuserLinuxruntimecorrectionpriority, no reimplementation/fullE1claim. |
 | Phase 6 B13 provider programming (Codex retained, Grok continuation) | win-naji; Codex01a16a93 ROOT / mv14c_review / handoff_audit; SAME PR13 | ACTIVE SAME PR13 head7083411d. Grok145/corpus97/B6component70/SI6Aprotocol149/B5migration8 retained; server component CLOSED actual65LinuxPASS (53new+12affected),1360pins unchanged/raw7d379cc0/ROOTpeer39d5c4c8. S09/IMAGE/trusted execution/release/custody/ledger/remainingproviders/fullPhase6 OPEN; accounts deferred. |
 | B13 Grok (grok_cli) slice: spec, parsers, corpus | win-naji; Codex01a16a93 successor to Kimi kimi-p6; SAME PR13 | Bounded source/corpus delivery native145+97 GREEN. S09 explicitly110/111; no fakecapture/waiver. Real attestd/IMAGE/toolobserver/fullacceptance remain OPEN. |

@@ -1,0 +1,18 @@
+--- before/src/trader_domain/outcomes.py
++++ proposed/src/trader_domain/outcomes.py
+@@ -26,6 +26,7 @@
+ 
+ from trader_domain.canonical_json import CanonicalJsonError, loads_strict
+ from trader_domain.contract_family import ContractVenue
++from trader_domain.venues import require_binance_segment
+ from trader_domain.guard_wire import (
+     FaultPhase as GateFaultPhase,
+ )
+@@ -582,6 +583,7 @@
+ 
+ 
+ def _write_rejection(segment: ContractVenue, code: int) -> str | None:
++    require_binance_segment(segment)
+     rejected = code in WRITE_REJECTED_EXTRA[segment]
+     rejected = rejected or (
+         _in_rejected_family(code) if segment is ContractVenue.USD_M else code in _COIN_REJECTED

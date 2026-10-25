@@ -1,0 +1,86 @@
+{
+  "status": "CACHE_ONLY_V2_TWO_FILE_CUSTODY_REPAIR_FROZEN_RUFF_GREEN_NATIVE0",
+  "author": "/root/mv14c_review",
+  "v1_frozen_receipt": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\source-ready.json",
+    "sha256": "93c9e76c6349a0a91cf073963aacba240cf2883cfec9521149a1690999f97a01",
+    "bytes": 29470
+  },
+  "v1_all_15_source_files_unchanged": true,
+  "v1_patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\implementation.patch",
+    "sha256": "6f04297e1e13fc23a0132242acb88c0cd8fa065627a216e3e73267e35e28409b",
+    "bytes": 69333
+  },
+  "source": [
+    {
+      "logical_path": "src/trader/admin/vault/production.py",
+      "v1": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\v2\\originals\\src\\trader\\admin\\vault\\production.py",
+        "sha256": "c3538850ecdfe122aebd5fe5c4a046748039b9536c50f37c12fdf760b763d8c1",
+        "bytes": 5205
+      },
+      "candidate": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\v2\\source\\src\\trader\\admin\\vault\\production.py",
+        "sha256": "ac283366f6c002396249a2f0eabfe7cf4b2fe274d98985cf856461e0edec036c",
+        "bytes": 5480
+      }
+    },
+    {
+      "logical_path": "tests/unit/vault/test_linux_cli.py",
+      "v1": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\v2\\originals\\tests\\unit\\vault\\test_linux_cli.py",
+        "sha256": "03629ab639747728504085b01de9b249faf4022c94b4271e2271ab236ae5f426",
+        "bytes": 11943
+      },
+      "candidate": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\v2\\source\\tests\\unit\\vault\\test_linux_cli.py",
+        "sha256": "a4624e8a5ecd3d4959b250f410a526fca903b207cc7de263715e1f337f0dc08b",
+        "bytes": 14004
+      }
+    }
+  ],
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\v2\\changes.patch",
+    "sha256": "58e050a1606baa748445b03e9341fed27c4389c7fd449d03eaf615f2400b3214",
+    "bytes": 4186
+  },
+  "lineage": {
+    "src/trader/admin/vault/production.py": {
+      "only_changed_top_level_definition": "production_vault",
+      "signature_AST_exact": true,
+      "other_imports_constants_classes_functions_AST_exact": true
+    },
+    "tests/unit/vault/test_linux_cli.py": {
+      "all_v1_module_body_AST_exact_ordered_prefix": true,
+      "only_appended_test": "test_derivation_cannot_swap_which_original_masters_are_registered_and_wiped",
+      "new_parametrized_cases_expected": 2,
+      "v1_module_cases_static_expected": 28,
+      "v2_module_cases_static_expected": 30
+    }
+  },
+  "fix": "Capture original native current/next master refs once immediately after read_key_intake, register those refs with the same native Masker, and wipe those exact refs in finally regardless of derivation callback role mutation. Existing derive_intake call and returned derived-key bundle remain unchanged; captured refs are deleted before return/refusal.",
+  "causal_controls": {
+    "selector": "tests/unit/vault/test_linux_cli.py::test_derivation_cannot_swap_which_original_masters_are_registered_and_wiped",
+    "param_ids": [
+      "returned",
+      "refused"
+    ],
+    "native_keys_and_masker": true,
+    "derivation": "Calls the actual native derive_intake, then clears current and replaces next via object.__setattr__. Both successful composition and sanitized refusal must wipe ORIGINAL current+next and preserve their registrations in the original same native Masker. Replacement is neither original owned master nor registered by composition.",
+    "v1_would_fail": "The original next remains unwiped while v1 wipes the replacement; both new cases assert original next is wiped and replacement is not.",
+    "execution": "NOT_RUN"
+  },
+  "Ruff": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\cli-integration-candidate\\v2\\statics-stdin\\result.json",
+    "sha256": "853036c6bc712baf9371f071884af90f62a5b303436e589494a598f436c18a99",
+    "bytes": 5599
+  },
+  "Ruff_method": "Only cached text via --stdin-filename logical path, --no-cache, actual worktree cwd; no synthetic source mirror.",
+  "mypy": "NOT_RUN_ROOT_ACTUAL_WORKTREE_ONLY",
+  "project_imports": 0,
+  "tests_executed": 0,
+  "native_cases_executed": 0,
+  "new_expected_cases_static_only": 2,
+  "scope": "Only the two overlay files. Apply over frozen v1; preserve v1 receipts, all remaining13 source bytes and all legacy assertion ASTs. Parent owns tracked source/Git/checkpoint/native and backend-version binding."
+}

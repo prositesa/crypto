@@ -1,0 +1,56 @@
+{
+  "status": "INDEPENDENT_V3_TYPE_ONLY_SOURCE_REVIEW_CLOSED",
+  "issues": [],
+  "source_ready": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\transaction-owner-candidate-v3\\proof\\source-ready.json",
+    "sha256": "19ac8783d1081e7ea52424e592a780930b5aa240549272907bc5314255b8c19e"
+  },
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\transaction-owner-candidate-v3\\proof\\v2-to-v3.patch",
+    "sha256": "31b52b94a35a85586121897c70ad7c4d512ffadce1c937ab4ba10d797678fbfa"
+  },
+  "previous_peer_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\transaction-owner-candidate-v2\\proof\\kr4-independent-review.json",
+    "sha256": "ec58c2b5431cb0e4aa603431dd2d858a711c991dc95d7cb5b5039c90c34cda69"
+  },
+  "files": [
+    {
+      "path": "src/trader/admin/vault/filevault.py",
+      "v2_sha256": "f63c0ef039e1dce8672eb0dca763001f895fef64b51d14a410ea94c1c61cf2ff",
+      "v3_sha256": "410ba32fbfbe8c8c0380f67964afb5adf939933fc4b3c21430922b9be40d180e",
+      "whole_module_AST_exact_after_only_declared_changes": true
+    },
+    {
+      "path": "tests/unit/vault/test_file_vault_io.py",
+      "v2_sha256": "4373ab4ee8e2ebed6e4ef961241114d91d04991302506d3cbab6980bc14d855f",
+      "v3_sha256": "c5668e625c349d8b9760f62c18ddead8a636489726bbfbe32917ab6feef851f8",
+      "whole_module_AST_exact_after_only_declared_changes": true
+    }
+  ],
+  "exact_AST_delta": [
+    {
+      "scope": "FileVault.create",
+      "change": "return cast(\"Self\", vault) -> return vault"
+    },
+    {
+      "scope": "FileVault.open",
+      "change": "return cast(\"Self\", vault) -> return vault"
+    },
+    {
+      "scope": "test_rotation_authenticates_its_complete_next_key_candidate_before_publication",
+      "change": "original = owner.seal_index_file -> original = seal_index_file"
+    }
+  ],
+  "callable_identity_source_proof": "Both owner and test import seal_index_file without an alias from trader.admin.vault.fileformat. The test saves that original native function before replacing only the owner's binding with substitute. Both fault variants still reach the same original sealer, while owner publication is still intercepted by pytest.fail.",
+  "assertions_AST_exact": true,
+  "security_and_behavior": "Removing the redundant casts changes neither return value nor construction/cleanup. The test original-binding correction leaves candidate authentication, forbidden-publication control, all numeric/byte assertions, fixture provisioning and the other V2 security fixes unchanged.",
+  "actions": {
+    "product_imports": 0,
+    "tests": 0,
+    "mypy": 0,
+    "native": 0,
+    "source_edits": 0,
+    "Git_docs": 0
+  },
+  "limits": "Source-only delta review. ROOT owns actual-worktree typecheck/native adoption; no new functional or full-L6 acceptance is claimed. Errors/states retain V2 pins per declared two-file overlay and are not recopied or re-reviewed here."
+}

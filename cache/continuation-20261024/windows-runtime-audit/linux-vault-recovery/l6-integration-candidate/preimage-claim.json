@@ -1,0 +1,43 @@
+{
+  "updates": [
+    {
+      "branch": "codex/linux-runtime-reconciliation",
+      "head": "8ffbc376e2f197d0aa94cbc81e984a47c26fc306"
+    },
+    {
+      "branch": "claude/project-status-remaining-dd262f",
+      "head": "89fb56413bfa2d83b50e9f35aa4be42f22823e44"
+    }
+  ],
+  "additional_fence3": [
+    "tests/architecture/rules/vault_crypto.py",
+    "tests/architecture/rules/linter.py",
+    "tests/architecture/test_import_contracts.py"
+  ],
+  "integration8": [
+    "tests/unit/vault/test_vault_contract.py",
+    "tests/unit/vault/test_static_rules.py",
+    "tests/unit/vault/test_no_secret_leak.py",
+    "tests/unit/ctl/test_real_wiring.py",
+    "tests/unit/vault/test_private_half.py",
+    "tests/unit/vault/test_keypairs_rsa.py",
+    "src/trader/admin/vault/keypairs.py",
+    "src/trader/admin/vault/secret.py"
+  ],
+  "task_preimages": {
+    "tests/architecture/rules/vault_crypto.py": null,
+    "tests/architecture/rules/linter.py": "1a804dddbd2e0ea78d32af864fb6193c2368f0c51833611121c27b57440dcccb",
+    "tests/architecture/test_import_contracts.py": "6abe8922d42cbdbda6ea7a43419b439c007058b3b74a3919c3f487a808d9a936",
+    "tests/unit/vault/test_vault_contract.py": "7b7e561023c686d620ec2ff0a471d65ff31f9545ebf58829619427318821d4da",
+    "tests/unit/vault/test_static_rules.py": "343991919f99e560efcbe19a37eb75d758363cfc43743aae104818f6c3c3f285",
+    "tests/unit/vault/test_no_secret_leak.py": "44bef866866991880dc2ac0d43c18e1c652c3c18447c9bc66c3e6551c92ecaa0",
+    "tests/unit/ctl/test_real_wiring.py": "d94384d67f51b144c529ab448aa812a6ae09cb4fa82843e0faf30dfb899e2816",
+    "tests/unit/vault/test_private_half.py": "f76550fa920e9ac07fc7a6f52f83a7d4af34d5eba003c5728293e7a7bac00b1c",
+    "tests/unit/vault/test_keypairs_rsa.py": "a231fb1859cd9f8b3b9cdbff0eb032c80a929721a8db58b22443b9690d967299",
+    "src/trader/admin/vault/keypairs.py": "3cf808d61d469311b1347403932dd03bd6ef941e7df60f71d3cbbb03500a1f4d",
+    "src/trader/admin/vault/secret.py": "d36c6dbf1865f06dad6dfb0fd6f88ecfbed3d1e7e3da3633dac5745c49684c4e"
+  },
+  "proposal_sha256": "5eff685c7bf9f5402decc594477fc0968b23390741881ebee88c7057518d6ba8",
+  "source_release": "PENDING successful canonical sync",
+  "native": 0
+}

@@ -1,0 +1,283 @@
+{
+  "status": "HOLD_ONE_CONCRETE_MASTER_LIFETIME_FINDING",
+  "reviewer": "/root/handoff_audit",
+  "author": "/root/mv14c_review",
+  "source_ready_sha256": "93c9e76c6349a0a91cf073963aacba240cf2883cfec9521149a1690999f97a01",
+  "all15_pins_verified": [
+    {
+      "path": "src/trader/admin/ctl/entry.py",
+      "sha256": "c8b5b6c3d003057483fc33fa22393057370258c74af0f4935428a9cdc226aa41",
+      "bytes": 5202
+    },
+    {
+      "path": "src/trader/admin/vault/__main__.py",
+      "sha256": "0da4e83472f91db7b249507ccaa8a1f2d42e0d97e48df60737a8b3d8990869b5",
+      "bytes": 2693
+    },
+    {
+      "path": "src/trader/admin/vault/production.py",
+      "sha256": "c3538850ecdfe122aebd5fe5c4a046748039b9536c50f37c12fdf760b763d8c1",
+      "bytes": 5205
+    },
+    {
+      "path": "src/trader/admin/vault/vault_commands.py",
+      "sha256": "7c0f6f6b2ace6bf9a7956f00c4dde13d3a7908865ef748b894f53e30e868c317",
+      "bytes": 5886
+    },
+    {
+      "path": "src/trader/admin/vault/commands.py",
+      "sha256": "382f4d70dd0709cbe1f436dc4a65d01ba077adb2dd287d46fd7970698c50c483",
+      "bytes": 21198
+    },
+    {
+      "path": "src/trader/admin/vault/console.py",
+      "sha256": "3c1f0511ac9d5fa7801f8d51e7f8e2ed025b5e04a6a3553f945c6b464dcef190",
+      "bytes": 3568
+    },
+    {
+      "path": "src/trader/admin/vault/vault.py",
+      "sha256": "d22495eb170134b1720debc44f487be3ad57756e0806c4d159e101289695ba52",
+      "bytes": 5368
+    },
+    {
+      "path": "tests/unit/ctl/test_entry.py",
+      "sha256": "5aec70b530c3cee8a36306a760713fa2471e0e12200fc25b7e7e809269640a2b",
+      "bytes": 11516
+    },
+    {
+      "path": "tests/unit/ctl/test_market_entry.py",
+      "sha256": "e6326698d0a0a1764554999d6818b4e12fdbb1d1e6aba0bd824197c100aa45d8",
+      "bytes": 8600
+    },
+    {
+      "path": "tests/unit/ctl/test_key_model_wiring.py",
+      "sha256": "bac86ce4c8de6a7781c783c1a87afeb33ad60c4c7f2214e4e31ebf1d305288ec",
+      "bytes": 10383
+    },
+    {
+      "path": "tests/unit/ctl/test_risk_command.py",
+      "sha256": "22e334b3f73bd6cd5ff7ce076b00a0eebb61828aeb77117edcbecfbe8a2375ce",
+      "bytes": 81713
+    },
+    {
+      "path": "tests/unit/ctl/test_public_composition.py",
+      "sha256": "3a19b0e5cfa3db7ca68f87adfcf6822ddf28ddeff943a6a52c935377c8f5a38a",
+      "bytes": 10711
+    },
+    {
+      "path": "tests/unit/vault/test_commands.py",
+      "sha256": "0f5c122c2e4990497e2245466dfaf6b478683110ce958c7ba6909725d6fa28c9",
+      "bytes": 34297
+    },
+    {
+      "path": "tests/unit/vault/test_linux_cli.py",
+      "sha256": "03629ab639747728504085b01de9b249faf4022c94b4271e2271ab236ae5f426",
+      "bytes": 11943
+    },
+    {
+      "path": "tests/unit/vault/test_vault_commands.py",
+      "sha256": "871c338e465026d1dd53beaee5ad7eeee8073ae521db741475acf6ab2dce9d40",
+      "bytes": 13424
+    }
+  ],
+  "issues": [
+    {
+      "id": "CLI15-MASTER-CAPTURE",
+      "path": "src/trader/admin/vault/production.py",
+      "function": "production_vault",
+      "line_start": 91,
+      "line_end": 132,
+      "cause": "finally rereads intake.current/next after derive_intake callbacks. KeyIntake is frozen data, not immutable authority: already approved role-capture control explicitly object.__setattr__ mutates next/problems during derive. Clearing/replacing those fields here leaves the original delivered master unwiped or wipes a substituted key.",
+      "minimal_fix": "Capture both original native master references immediately after intake, before registration/derivation. Always wipe those held references in finally and clear all master/intake refs before outward error; do not reinterpret problems or change custody/roles/Masker ABI.",
+      "source_oracle": "format-key-candidate/source/tests/unit/vault/test_linux_vault_vectors.py::test_parser_roles_are_captured_before_the_first_derivation",
+      "required_control": "Within the factory's approved tests, mutate original intake fields during derivation; assert the two originally delivered master objects are both wiped on success and/or derivation failure. No native proof performed by this reviewer."
+    }
+  ],
+  "other_reviewed_boundaries": {
+    "native_factory": "Real fixed /data/vault + actual euid + native Clock/FileKeys/FileVault; no Windows/fake successful fallback, no env/argv key text and no duplicate crypto/filesystem algorithm.",
+    "process_guard": "Both secret-capable roots call native guard before master FIFO intake/derive/generate/FileVault construction/operations. Existing package definition imports are explicitly outside this narrowed guarantee, so no false pre-import hardening credit.",
+    "public_cold": "entry.main routes market/risk before _main_private, entry module has only TYPE_CHECKING Vault imports and credentialed dispatcher/settings are function-local; direct market.run_market avoids app import. Key-FD public prefix refuses without consuming/closing caller FD. Cold interpreter tests remain required native evidence.",
+    "masker": "Factory registers both native master encodings and create_context supplies same Masker to both emitters and KeyManager observer; default None preserves old context creation. No additional raw master field in ProductionVault.",
+    "old_commands": "All9 original Command entries and10 handlers AST-exact; original Vault/Console Protocol AST-exact; old24 assertion lineage checked as declared below, new7 verbs separately registered without private exports.",
+    "app_dispatch": "Unchanged actual ctl.app.run uses membership in dynamic command_registry then run_command, so all7 newly registered vault verbs pass its existing generic route; app.py source modification not required.",
+    "new_key": "Require interactive console before native generate; exactly one explicit render, finally wipe; handler does no FileVault read/write. Native test patches all owner methods forbidden and independently checks55-character tvk1 envelope/checksum and unchanged directory.",
+    "argument_semantics": "Descriptor metadata prefix accepts bounded ASCII signed-C-int range, no reads/close in parser, unknown/duplicate options refuse. Original commands retain usage2 and zero-request/no-private-export controls; seven vault verbs validate counts and managed restore selector domain.",
+    "interruption": "Native context changes EOF/KeyboardInterrupt text to unverified outcome/status, not no-change. Before/after actual initialization tests inspect resulting native state; postpublication error tests assert no retry and no invented success/unchanged output. Legacy context text retained."
+  },
+  "original9_registry_exact": true,
+  "original10_handler_AST_pins": {
+    "_key_generate": "c99ee9692935052142a043ffa4fd68e6bf4a7586cc14c84992769ee314cb46b0",
+    "_key_public": "d194a27b76c39429fa1775141250f143d61d46fd7fc7bef9e3c47a260245f594",
+    "_key_list": "d19fb039eebf757452c740f335d61ebbe806dcc928c559bbc5d11d46b223a209",
+    "_key_set_id": "e78ce6e16909602c81480d574db53e4cfd8ffdc4e41d56a2d49b066b77fc39fb",
+    "_key_verify": "7dd3bd27cff78e31ba7c7da1d32665d11f51776f43ae393d3052f5f8b096932c",
+    "_key_delete": "9c3048be394ac7e2a9dcd61073631889c0c266c3e549e29f99a49753fd66982c",
+    "_secret_name": "8aa06759d0fe178edcd02c69629f35fe78808f0ade4139d1c0d9019b3fe0ad15",
+    "_secret_set": "e39a1487a231a8d1a28a60dce9a953ba3e5addddf06de198f69310fa9eb05b65",
+    "_secret_list": "57f3c5f6c2700ebeb9ec3acd0ead56dfe8e59ea4882ca994af7c8307f5a8d5fa",
+    "_secret_delete": "0dea9dfc489e91a2bc12f341fed10942f29ad4e2e098b2bd486fdf8e7424c52c"
+  },
+  "protocol_AST_pins": {
+    "Vault": "4be2e865eca306621874cbbe56d309c68df93d5b3458f270f2f960f1b92ab6c3",
+    "Console": "05beb669c8b8e3231eba40400051a8a72fe20646ae4931235d43ef9c27e30a33"
+  },
+  "old24_assertion_review": [
+    {
+      "path": "tests/unit/ctl/test_entry.py",
+      "test": "test_main_without_arguments_prints_the_usage_and_exits_with_two",
+      "actual_assertion_AST_exact": true,
+      "assertions": 3
+    },
+    {
+      "path": "tests/unit/ctl/test_entry.py",
+      "test": "test_main_runs_a_key_command_against_the_vault",
+      "actual_assertion_AST_exact": true,
+      "assertions": 2
+    },
+    {
+      "path": "tests/unit/ctl/test_entry.py",
+      "test": "test_main_status_with_no_key_stops_before_any_request",
+      "actual_assertion_AST_exact": true,
+      "assertions": 3
+    },
+    {
+      "path": "tests/unit/ctl/test_entry.py",
+      "test": "test_a_piped_answer_cannot_delete_a_key_or_a_secret",
+      "actual_assertion_AST_exact": true,
+      "assertions": 4
+    },
+    {
+      "path": "tests/unit/ctl/test_entry.py",
+      "test": "test_a_person_at_a_console_can_still_delete_after_typing_the_label",
+      "actual_assertion_AST_exact": true,
+      "assertions": 2
+    },
+    {
+      "path": "tests/unit/ctl/test_entry.py",
+      "test": "test_main_reads_sys_argv_when_no_argument_is_given",
+      "actual_assertion_AST_exact": true,
+      "assertions": 2
+    },
+    {
+      "path": "tests/unit/ctl/test_entry.py",
+      "test": "test_the_module_prints_the_usage_and_exits_with_two",
+      "actual_assertion_AST_exact": true,
+      "assertions": 3
+    },
+    {
+      "path": "tests/unit/ctl/test_entry.py",
+      "test": "test_the_module_is_importable_without_side_effects",
+      "actual_assertion_AST_exact": true,
+      "assertions": 3
+    },
+    {
+      "path": "tests/unit/ctl/test_market_entry.py",
+      "test": "test_a_market_command_runs_without_the_vault_the_key_or_the_console",
+      "actual_assertion_AST_exact": true,
+      "assertions": 5
+    },
+    {
+      "path": "tests/unit/ctl/test_market_entry.py",
+      "test": "test_a_usage_error_never_reaches_the_vault_either",
+      "actual_assertion_AST_exact": true,
+      "assertions": 4
+    },
+    {
+      "path": "tests/unit/ctl/test_market_entry.py",
+      "test": "test_the_market_group_is_routed_before_the_vault_is_built_in_the_source",
+      "actual_assertion_AST_exact": true,
+      "assertions": 1
+    },
+    {
+      "path": "tests/unit/ctl/test_key_model_wiring.py",
+      "test": "test_the_entry_point_wires_the_production_model",
+      "actual_assertion_AST_exact": true,
+      "assertions": 2
+    },
+    {
+      "path": "tests/unit/ctl/test_risk_command.py",
+      "test": "test_entry_routes_the_risk_group_to_its_route_before_any_vault",
+      "disposition": "same_live_forbidden_route_assertion_renamed_lazy_seam",
+      "assertions": 7,
+      "review": "explicit declaration inspected separately; no old native credit inferred"
+    },
+    {
+      "path": "tests/unit/ctl/test_risk_command.py",
+      "test": "test_the_route_loads_no_vault_key_store_or_signing_code",
+      "actual_assertion_AST_exact": true,
+      "assertions": 2
+    },
+    {
+      "path": "tests/unit/vault/test_commands.py",
+      "test": "test_the_registry_lists_exactly_the_documented_commands",
+      "disposition": "exact9_preserved_plus_exact7_documented_vault_commands",
+      "assertions": 1,
+      "review": "explicit declaration inspected separately; no old native credit inferred"
+    },
+    {
+      "path": "tests/unit/vault/test_commands.py",
+      "test": "test_no_command_can_print_or_export_a_private_key",
+      "actual_assertion_AST_exact": true,
+      "assertions": 1
+    },
+    {
+      "path": "tests/unit/vault/test_commands.py",
+      "test": "test_an_unknown_command_is_not_echoed",
+      "actual_assertion_AST_exact": true,
+      "assertions": 2
+    },
+    {
+      "path": "tests/unit/vault/test_commands.py",
+      "test": "test_secret_set_never_accepts_the_secret_as_an_argument",
+      "actual_assertion_AST_exact": true,
+      "assertions": 4
+    },
+    {
+      "path": "tests/unit/vault/test_commands.py",
+      "test": "test_python_dash_m_without_arguments_prints_usage_and_exits_2",
+      "actual_assertion_AST_exact": true,
+      "assertions": 3
+    },
+    {
+      "path": "tests/unit/vault/test_commands.py",
+      "test": "test_python_dash_m_refuses_a_secret_from_a_pipe_and_stores_nothing",
+      "actual_assertion_AST_exact": true,
+      "assertions": 3
+    },
+    {
+      "path": "tests/unit/vault/test_commands.py",
+      "test": "test_main_runs_a_command_with_the_pieces_it_composes",
+      "actual_assertion_AST_exact": true,
+      "assertions": 4
+    },
+    {
+      "path": "tests/unit/vault/test_commands.py",
+      "test": "test_main_without_a_terminal_stores_nothing",
+      "actual_assertion_AST_exact": true,
+      "assertions": 2
+    },
+    {
+      "path": "tests/unit/vault/test_no_secret_leak.py",
+      "test": "test_no_secret_reaches_stdout_stderr_or_the_log",
+      "source_untouched_not_reexecuted": true,
+      "review": "explicit declaration inspected separately; no old native credit inferred"
+    },
+    {
+      "path": "tests/unit/vault/test_no_secret_leak.py",
+      "test": "test_no_secret_reaches_the_output_when_a_handler_fails_unexpectedly",
+      "source_untouched_not_reexecuted": true,
+      "review": "explicit declaration inspected separately; no old native credit inferred"
+    }
+  ],
+  "actual_app_dispatch": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\linux-runtime-reconciliation\\CRYPTO\\src\\trader\\admin\\ctl\\app.py",
+    "sha256": "96134d9c8f12ba0448565d96ad8e402b720b78a20fec68eb01ff1d02b2978943",
+    "run_AST_sha256": "490f23111664c36a5cd05fa64932d9a1293884ca7f440b6515443eb82c21dccf"
+  },
+  "pending_dependency": "Bind final writerV3 producer410ba32f + errors86d558af/format48eda4f4 before ROOT coherent apply/native; previous ABI unchanged, previous writer native0 not acceptance.",
+  "actions": {
+    "project_imports_tests_native": 0,
+    "tracked_source_Git_docs": 0
+  },
+  "acceptance_limits": "Source peer only; no new pass/collection credit. CLI15 actual WT mypy/native and full L6/--replace/exportcustody/ARM/L7/SI9 remain open. One finding must close before source eligibility."
+}

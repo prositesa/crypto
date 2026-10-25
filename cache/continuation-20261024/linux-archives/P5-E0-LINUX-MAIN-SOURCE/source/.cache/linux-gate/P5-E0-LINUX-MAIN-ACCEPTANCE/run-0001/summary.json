@@ -1,0 +1,74 @@
+{
+ "label": "P5-E0-LINUX-MAIN-ACCEPTANCE",
+ "run": "run-0001",
+ "head": "unknown",
+ "image": {
+  "tag": "trader-linux-test:c4c2f8cdce5c",
+  "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+ },
+ "locks": {
+  "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+  "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+ },
+ "policy": {
+  "mode": "strict",
+  "allowed_nonwindows_skips": []
+ },
+ "containers": {
+  "tools": {
+   "started_utc": "2026-10-25T13:26:29.955274+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 212884,
+   "durations": {
+    "snapshot": 13.2,
+    "install": 2.9,
+    "ruff-check": 0.2,
+    "ruff-format": 0.1,
+    "mypy": 1.8,
+    "lint-imports": 1.7,
+    "lock-verify": 0.4
+   }
+  },
+  "pytest-A": {
+   "started_utc": "2026-10-25T13:26:29.628502+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 1011808,
+   "durations": {
+    "snapshot": 12.2,
+    "install": 2.8,
+    "pytest-A": 5221.9
+   }
+  },
+  "pytest-B": {
+   "started_utc": "2026-10-25T13:26:28.849543+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 1011408,
+   "durations": {
+    "snapshot": 12.7,
+    "install": 2.8,
+    "pytest-B": 5227.8
+   }
+  }
+ },
+ "counts": {
+  "pytest-A": {
+   "failed": 2,
+   "passed": 35262
+  },
+  "pytest-B": {
+   "failed": 2,
+   "passed": 35262
+  }
+ },
+ "verdict": "RED",
+ "findings": [
+  "new pytest failed in leg A: tests/architecture/test_exec_static.py::test_inherited_read_signers_are_explicit_frozen_migration_debt",
+  "new pytest failed in leg B: tests/architecture/test_exec_static.py::test_inherited_read_signers_are_explicit_frozen_migration_debt",
+  "new pytest failed in leg A: tests/architecture/test_exec_static.py::test_the_real_core_has_no_new_signer_or_secret_header_builder",
+  "new pytest failed in leg B: tests/architecture/test_exec_static.py::test_the_real_core_has_no_new_signer_or_secret_header_builder"
+ ],
+ "notes": []
+}

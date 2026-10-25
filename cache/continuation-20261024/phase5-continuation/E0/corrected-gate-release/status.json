@@ -1,10 +1,17 @@
 {
-  "status": "WAITING_ORIGINAL52643_TERMINAL_NOT_AN_ACCEPTANCE",
+  "status": "OLD_GATE_RED_OR_INFRA_CORRECTED_GATE_NOT_LAUNCHED",
   "expected_old_source": "1f90decf7335fa2b7b3739bedc8eceb65d97092b",
   "new_source": "d744f6490375ea4ed86c404dc20843b025f906ae",
   "new_allpins": 1312,
   "new_zip": "a733b6c4f862a3cce21ebb8bc2b6e4ae825398cf1f261ba855d9699668677e39",
   "label": "P5-E0-NATIVE-CORRECTED-ACCEPTANCE",
   "autoretry": false,
-  "no_restart_or_stop": true
+  "no_restart_or_stop": true,
+  "old_result": {
+    "head": "1f90decf7335fa2b7b3739bedc8eceb65d97092b",
+    "exit": 1,
+    "source_unchanged": true,
+    "log_sha256": "146ee286a333ad2717183611daf9eaf51a02028c9f44345d7424541c81f0babc"
+  },
+  "old_verdict": "RED"
 }

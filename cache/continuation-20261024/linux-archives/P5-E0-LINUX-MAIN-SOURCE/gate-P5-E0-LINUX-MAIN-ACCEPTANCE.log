@@ -2,3 +2,8 @@ gate P5-E0-LINUX-MAIN-ACCEPTANCE: image trader-linux-test:c4c2f8cdce5c, logs .ca
 started tools
 started pytest-A
 started pytest-B
+  - new pytest failed in leg A: tests/architecture/test_exec_static.py::test_inherited_read_signers_are_explicit_frozen_migration_debt
+  - new pytest failed in leg B: tests/architecture/test_exec_static.py::test_inherited_read_signers_are_explicit_frozen_migration_debt
+  - new pytest failed in leg A: tests/architecture/test_exec_static.py::test_the_real_core_has_no_new_signer_or_secret_header_builder
+  - new pytest failed in leg B: tests/architecture/test_exec_static.py::test_the_real_core_has_no_new_signer_or_secret_header_builder
+RED P5-E0-LINUX-MAIN-ACCEPTANCE: 4 strict finding(s); pytest-A {'failed': 2, 'passed': 35262}; pytest-B {'failed': 2, 'passed': 35262}; .cache/linux-gate/P5-E0-LINUX-MAIN-ACCEPTANCE/run-0001

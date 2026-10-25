@@ -1,48 +1,38 @@
-"""One contract for every Vault: the in-memory fake, the Windows vault on a fake backend, and the
-Windows vault on the REAL Credential Manager (marker ``windows_credman``, random namespace)."""
+"""One unchanged portable Vault contract for the in-memory fake and native encrypted FileVault."""
 
 import os
 import secrets
+import stat
+from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
 
-from tests.unit.vault.support import FakeCredentialBackend, canary
+from tests.unit.vault.support import canary
 from trader.admin.vault.errors import (
     InvalidNameError,
     SecretNotFoundError,
     SecretWipedError,
 )
+from trader.admin.vault.fileformat import FileKeys, derive
+from trader.admin.vault.filevault import FileVault
 from trader.admin.vault.memory import InMemoryVault
 from trader.admin.vault.secret import Secret
 from trader.admin.vault.vault import Vault
+from trader.admin.vault.vaultkey import VaultKey
+from trader_domain.clock import ManualClock
 
-windows_only = pytest.mark.skipif(os.name != "nt", reason="needs the Windows APIs")
-
-# A value of this size does not fit a credential blob (the limit is 960 bytes once base64 and
-# UTF-16 are applied) and goes to the DPAPI file: the size of an RSA-2048 PKCS#8 private key.
+# Preserve the original RSA-sized contract value, independently of the retired blob limit.
 RSA_SIZED_VALUE_BYTES = 1300
 
 
-@pytest.fixture(
-    params=[
-        "memory",
-        pytest.param("windows_fake_backend", marks=windows_only),
-        pytest.param("windows_real", marks=[windows_only, pytest.mark.windows_credman]),
-    ]
-)
+@pytest.fixture(params=["memory", "linux_file"])
 def vault(request: pytest.FixtureRequest, test_namespace: str, tmp_path: Path) -> Vault:
-    """Each implementation of the interface, with a namespace of its own."""
+    """Each portable implementation, with a namespace of its own."""
     if request.param == "memory":
         return InMemoryVault(test_namespace)
-    if request.param == "windows_fake_backend":
-        from trader.admin.vault.windows import WindowsVault  # noqa: PLC0415
-
-        return WindowsVault(
-            test_namespace, overflow_dir=tmp_path / "overflow", backend=FakeCredentialBackend()
-        )
-    real: Vault = request.getfixturevalue("real_vault")
-    return real
+    assert request.param == "linux_file"
+    return linux_case(tmp_path, test_namespace).vault
 
 
 VALUES = [
@@ -186,3 +176,29 @@ def test_two_in_memory_vaults_with_different_namespaces_do_not_see_each_other() 
     assert second.names() == ()
     assert second.exists("some_entry") is False
     assert first.target_name("some_entry") != second.target_name("some_entry")
+
+
+@dataclass(frozen=True)
+class LinuxVaultCase:
+    """Only synthetic material in an actual private native FileVault."""
+
+    directory: Path
+    keys: FileKeys
+    namespace: str
+    clock: ManualClock
+    vault: FileVault
+
+
+def linux_case(tmp_path: Path, namespace: str = "trader-test-l6") -> LinuxVaultCase:
+    assert os.getuid() == tmp_path.stat().st_uid == 1000
+    assert stat.S_IMODE(tmp_path.stat().st_mode) == 0o700
+    directory = tmp_path / "file-vault"
+    directory.mkdir(mode=0o700)
+    directory.chmod(0o700)
+    with VaultKey(bytes(range(32))) as master:
+        keys = FileKeys(derive(master), None, ())
+    clock = ManualClock(1_700_000_000_000_000_000)
+    vault = FileVault.create(
+        str(directory), keys, expected_uid=os.getuid(), namespace=namespace, clock=clock
+    )
+    return LinuxVaultCase(directory, keys, namespace, clock, vault)

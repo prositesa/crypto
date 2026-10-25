@@ -4,11 +4,11 @@ Owner document: SECURITY.md section 4 (secrets and exchange keys), SC-D03, secti
     GLOSSARY.md 2.2 (``Vault``); DEPLOYMENT_DESKTOP.md DP-03 and DP-W2.
 Filled in: Phase 2 (AR-P-02, Vault).
 
-Platform-neutral API; the Windows implementation is ``trader.admin.vault.windows`` (it needs
-pywin32) and is imported explicitly by the composition root, not from here.
+Platform-neutral API; Linux ``FileVault`` is selected by the production composition until SI9
+(Q-SI3-1/A3). The concrete backend is imported there, not from this interface package.
 
     ``Secret``              a value that renders as ``***`` and can be wiped
-    ``Vault``               the interface; ``InMemoryVault`` (tests) and ``WindowsVault``
+    ``Vault``               the interface; ``InMemoryVault`` (tests) and Linux ``FileVault``
     ``KeyManager``          Ed25519 key pairs: private half in the Vault, public half exported
     ``run_command``         the ``key`` and ``secret`` commands, with ``command_registry``
 """

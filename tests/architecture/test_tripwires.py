@@ -17,6 +17,7 @@ from tests.architecture.rules.encoding import open_call_count, scan_encodings
 from tests.architecture.rules.hygiene import scan_import_time_state, scan_suppressions
 from tests.architecture.rules.money import scan_money_floats
 from tests.architecture.rules.scope import (
+    LINUX_PORT_GRANTS,
     PHASE_2_GRANTS,
     PHASE_2_PACKAGES,
     PHASE_3_GRANTS,
@@ -99,6 +100,7 @@ ALL_GRANTS += SB_GRANTS
 BEFORE_KRAKEN_PACKAGES = CODE_PACKAGES
 CODE_PACKAGES |= KR_PACKAGES
 ALL_GRANTS += KR_GRANTS
+<<<<<<< HEAD
 # E0 has no grant. Later tasks change the exact identity pin below alongside their rows.
 BEFORE_PHASE_5_PACKAGES = CODE_PACKAGES
 BEFORE_PHASE_5_GRANTS = ALL_GRANTS
@@ -128,6 +130,10 @@ PHASE_5_LATER_ROWS = frozenset(
         ("src/trader/admin/audit/audit.py", "class Audit"),
     }
 )
+=======
+# L6: one separately pinned Linux file-vault credential import, no generic rule change.
+ALL_GRANTS += LINUX_PORT_GRANTS
+>>>>>>> c5661b82808cfd735e65d2aef3b673e831b73be5
 # `trader` itself says "Phases 1 to 19, per sub-package": it names Phase 1 but holds no code.
 ROOT_PACKAGE = "trader"
 
@@ -250,8 +256,8 @@ def test_phase_3_grants_name_a_file_that_exists_and_a_document() -> None:
 
 
 def test_no_phase_3_grant_names_a_trade_credential_process_later_or_stream_finding() -> None:
-    """G12: Phase 3 is read only. Only Phase 2 rows (compared by identity) use these rules."""
-    assert new_restricted_grants(PHASE_2_GRANTS, PHASE_3_GRANTS) == []
+    """G12 stays read only; only original Phase 2/L6 rows count as earlier identities."""
+    assert new_restricted_grants(PHASE_2_GRANTS + LINUX_PORT_GRANTS, PHASE_3_GRANTS) == []
 
 
 def test_phase_2_grants_hold_no_process_and_no_stream_grant() -> None:
@@ -806,6 +812,7 @@ def test_no_code_rule_is_silenced_with_noqa_in_src() -> None:
     assert _render(findings) == []
 
 
+<<<<<<< HEAD
 def _e1_expiry_source() -> str:
     return (PROJECT_ROOT / "src/trader_domain/user_events.py").read_text(encoding="utf-8")
 
@@ -1327,3 +1334,32 @@ def test_e1_expiry_stream_rows_cannot_be_copied_to_another_file() -> None:
     stream = [f for f in findings if f.rule == "SCOPE-STREAM"]
     assert len(stream) == 4
     assert apply_grants(stream, rows) == stream
+=======
+def test_linux_port_grants_are_exactly_the_single_literal_file_vault_import() -> None:
+    """Independent literal: a second row or a changed capability is a failure."""
+    assert len(LINUX_PORT_GRANTS) == 1
+    assert [
+        (row.path, row.rule, row.detail, row.document, row.reason) for row in LINUX_PORT_GRANTS
+    ] == [
+        (
+            "src/trader/admin/vault/fileformat.py",
+            "SCOPE-CRED",
+            "imports cryptography",
+            (
+                "readme-answers 2026-10-15 'Windows dropped' and 'Linux port approvals'; "
+                "RULES-PRECEDENCE M§56 amendment; ARCHITECTURE AR-P-02"
+            ),
+            "AES-256-GCM sealing of the encrypted local vault",
+        )
+    ]
+
+
+def test_linux_port_grant_is_live_and_used_once_by_the_real_scope_tables() -> None:
+    row = LINUX_PORT_GRANTS[0]
+    assert (PROJECT_ROOT / row.path).is_file()
+    assert sum(grant is row for grant in ALL_GRANTS) == 1
+    assert tuple(grant for grant in ALL_GRANTS if grant.path == row.path) == (row,)
+    assert all(grant is not row for grant in PHASE_2_GRANTS + PHASE_3_GRANTS)
+    assert row.document.strip()
+    assert row.reason.strip()
+>>>>>>> c5661b82808cfd735e65d2aef3b673e831b73be5

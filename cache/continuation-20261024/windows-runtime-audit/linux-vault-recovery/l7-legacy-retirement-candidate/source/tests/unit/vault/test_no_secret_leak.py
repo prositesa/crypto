@@ -489,6 +489,7 @@ def test_the_whole_flow_on_the_native_file_vault_leaks_nothing(
         context = production.create_context(composed, console, out, err)
         assert context.masker is composed.masker
         code = run_command(context, list(argv))
+        assert code == 0
         return RunResult(code, out.getvalue(), err.getvalue(), context, console)
 
     caplog.set_level(logging.DEBUG)

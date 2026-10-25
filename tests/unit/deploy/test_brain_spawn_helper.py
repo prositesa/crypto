@@ -403,7 +403,7 @@ def _fake_cli_text() -> str:
         " 'files':{p.name:[p.stat().st_uid,p.stat().st_gid,p.stat().st_mode&511"
         "] for p in Path(inputs).iterdir()},\n"
         " 'dirs':{p.name:[p.stat().st_uid,p.stat().st_gid,p.stat().st_mode&511]"
-        " for p in Path(inputs).parent.iterdir()},\n"
+        " for name in ('in','tmp','cwd') for p in (Path(inputs).parent/name,)},\n"
         " 'blocked':blocked,'stdin':sys.stdin.buffer.read().decode('utf-8')}\n"
         "print(json.dumps(result,sort_keys=True),flush=True)\n"
     )

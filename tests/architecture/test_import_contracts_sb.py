@@ -133,7 +133,7 @@ DOORS: list[tuple[str, dict[str, str], set[str]]] = [
     (
         "the risk engine seals",
         {"trader/risk/leak.py": "from cryptography.hazmat.primitives.ciphers import aead\n"},
-        {SB03},
+        {SB03, "AR-B-01-VAULT-PRIMITIVES"},
     ),
     ("the Bybit adapter signs", {"trader/adapters/bybit/leak.py": "import cryptography\n"}, {SB03}),
     ("the ctl commands send mail", {"trader/admin/ctl/leak.py": "import smtplib\n"}, {SB03}),

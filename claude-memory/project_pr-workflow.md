@@ -1,6 +1,6 @@
 ---
 
-## Current20261025: ALLSIXsignedin; E1ALL3family49f354c5/first59released; P6new6sourcepeerclosed
+## Current20261025: E1actual59+reviewclosed/fullgate80149; P6actual73+alpha-onlyidentityrepair99c3df8b
 
 ## Now (single current state; 2026-10-25; owners remain on the work board)
 
@@ -156,15 +156,39 @@
   manifest/exactscopegrants/docs/Git/native. Claimcurrent-five-provider-auth-and-next-claims/
   claim.json mustpublishremote-before-sourceedits. Backend/authclient/fullS09 andactualportal
   producer/consumer/composition remainOPEN; do notfabricatefixture/AttestFrame/accountmetadata.
-- **E1 ALL3family SOURCEFINAL / firstactual59pending:** ready696de8b1/producer97bae23c/
-  testef6baa42 addsrequirednativeContractFamilytoVenueOrder+VenueAlgo+VenuePosition; primary
-  everyorderincludesconditionalAlgo(c418originalfinding), no default/mapping/newenum/policy.
-  UNKNOWNobserved/is_knownfalse. Inverseproducer+testAST exact underdeclaredadditions; old
-  39defs/82asserts retained. Ruff/format/actualcontextmypy2GREEN. New42family+17oldaffected
-  planned59firstnative; old67750preflightFAILED BEFOREanynative becauseonlyreadmeCRLFvsLF,
-  rawdocpreserved/content==Gitblob/reconciledinplace. No45PASS/replay; eightoldcausals remain
-  7exactdependencies+CF04ordinarytrust8compatibilityrequired within59, not8newmutants.
-  SAMEfinalbatchc418 resolution ALL3+actual59 thenONEcorrectedofficialwholegate remain.
+- **E1 actual59GREEN + ALL3sourcefinalCLOSED, wholegaterunningONCE:** source49f354c5/
+  runtimefb9064/all1324/ZIP6f0bc564, raw8a7ff914 actual59PASS0failerrorSkip/deselected0,
+  source+WTstartbyteexact/session89818CONSUMED. All3Order/Algo/Positionnativefamilyrequired/
+  no defaultorunknownpromotion; old39defs82asserts/inverseAST preserved. SAMEfinalreview
+  resolutionab47932c CLOSED0originalc418findings; sevenoldmutantdeps exact+CF04actualtrust8/
+  family/copy compatibility with59 qualifiesall8old184cb proofs, no mutationreplay/aliases.
+  OfficialcorrectedP5-E1-ALL3-FINAL source49f/session80149 RUNNINGONCE onunchangedgate447/
+  imageb04/resources/6slots/locks/profile. AwaitactualterminalthenformalE1/verifiedPR15merge;
+  wholePhase5stillOPEN. Old4d91gateaborted5420 and67750docEOLpreflight0 retainedhistorical.
+- **P6 NEW6 coherentSOURCE ADOPTED / nativepending:** fault4ready a3593586 +identity2ready
+  dddf9e9c, SAMEindependentbatchextensione2b89de8 sourceCLOSED0; old59e2/1153 preserved.
+  ROOTmanifest2existingFILEsha refreshed+2newFILErows, allotherrowbytes/kinds unchanged;
+  oneexactscope_sb adapterimportsocketrow only; oldgrants/restrictedrows/kernel2 unchanged.
+  Closedfaultv1 bindsactualsame-call/session/profile and waitsactualownerTaskcleanup before
+  reply/slotrelease, submit0; codecdataaloneisnotobservedevent. Identitypureprivateprojection,
+  noSMTPsender/recipient orPIIinlogs/repr. Native53plannedfault+newidentity+changedboundary/scope
+  checks pendingactualsourcearchive. AcceptedE0/PR10dependencymerge nextbeforefinalfreeze;
+  no knownREDS09wholegatereplay/old88or65blindrerun. Factory/UID1120client/S09/B6/B7/B11/fullP6OPEN.
+- **PR13 acceptedE0/PR10 dependency ordinarymerge COMPLETE:** upstreammain531e carries
+  actualaccepted32df6/a63. No conflicts, allprotected domain/harness/SB/brain-testbytes exact
+  includingNEW6/kernel/manifest/grants; 28uniquecontracts/2uniqueplugins. Portaldecision19line
+  byteexact1f655 receivedwithreadme/rules. ROOTfreezesonecoherentcommittedbatchthenfirstNEW
+  fault+identity/affectedboundary/scope checks; no old88/65orwholeknownREDS09replay. Fullsource
+  acceptance/authenticatedclient/normalizer/S09/corpus111/realfactory/portalstillOPEN.
+- **P6 actual73PASS + identitycollectionRED / test-onlyrepairADOPTED:** be3b/all1402/
+  ZIP6cbddb02/rawcb3d6c99/session35355CONSUMED actual73PASS0skip +1collectionERROR,
+  no productassertionfails; identity0casesran. Passedfault+boundary/scopeproofs retained.
+  NEWidentitytest paramrequest wasreservedpytestfixture; ROOTadoptsauthoralpha-only
+  caller_request_id rename39f06232/receipt8bc0117c,35defs132asserts/4casevalues exact,
+  production8a019+allother73dependencies/manifesta694/scopef17 exact. No droppedtests,
+  profile/oraclechange. FIRSTidentity-onlynativepending; doNOTreplay73/old88/65.
+  Sourcee2b89+metadatafaee37c4 closed0; alpha-bindingadditive/finalidentityresult needed.
+  Faultfactory/UID1120client/S09/B6/B7/B11actualportal/fullP6 remainOPEN.
 - **Workflow / NEXT:** userdirectscontinuethroughallremainingstages, documentingeachmeaningful
   result inthisoneHANDOFF/currentrow/sharedmemory. Routineclaimedfixesadvancewithoutmicroreview;
   oneintegratedbatch+requiredauthoritativegates beforeeachverifiedmerge. PR14actuallyMERGED32df6; continue

@@ -1,0 +1,100 @@
+{
+  "authority_unchanged": true,
+  "autoretry": false,
+  "bindings": {
+    "fixture": "cacbd25bc7c6171f9ab17e236b56c9867df0bdddd4c65d6eeec1d08209721cc2",
+    "manifest": "6b3540bd821637cd4c8be6bcbc194a9b075579a81b224fb01a7079dc49b018b8",
+    "plan": "d93974a87c0b536d1ddd3de7c466e888682c027f5e8c585e382a7436fd87deb2",
+    "source_ready": "ed3d7de16612b7ebf3bf46b1af1705ddd79c7d32b9d0df2ab7ebf0f4626b3748",
+    "zip": "590b5335c53d0a6a350334f05a7157c7fff5957972e38f02d4a8a4a36077a53f"
+  },
+  "child_raw_complete": true,
+  "container": "trader-linux-slot-4",
+  "controls": 5,
+  "exit": 0,
+  "exit_actual": 0,
+  "full_B6_P6_Router_accepted": false,
+  "full_private_source_unchanged": true,
+  "full_source_unchanged": true,
+  "head": "21e8c57e9ee42089470e933cd5d2fc0be7f14100",
+  "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "image_key": "c4c2f8cdce5c",
+  "inner": {
+    "machine": "x86_64",
+    "max_rss_kib": 54280,
+    "python": "3.14.8",
+    "started_utc": "2026-10-25T23:52:58.518870+00:00",
+    "steps": {
+      "install": {
+        "exit": 0,
+        "seconds": 1.5,
+        "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."
+      },
+      "run": {
+        "exit": 0,
+        "seconds": 3.6,
+        "tail": ""
+      },
+      "snapshot": {
+        "directories": 146,
+        "exit": 0,
+        "files": 1419,
+        "seconds": 13.0,
+        "skipped": 0,
+        "tail": "{\"files\": 1419, \"directories\": 146, \"skipped\": 0}"
+      }
+    }
+  },
+  "native_expected_selected": [
+    "EXACT_ECHO_APPLICATION_AND_CANCEL",
+    "MISMATCHED_ECHO",
+    "APPLICATION_BEFORE_ACK",
+    "LATE_HELLO",
+    "mixed_direction_rate"
+  ],
+  "purpose": "postfix-all",
+  "raw": {
+    "native-output\\0-core-ready-kernel.json": "7d1c92fe80d514f07323e67042223bb16ba486da5cb567f44e7a4bb2e06f85f6",
+    "native-output\\0-core.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-output\\0-core.stdout": "2b22fbe376a95234bc329e893c4d6f1918f579cc6a7ae72de98dc086a6b7cabd",
+    "native-output\\0-raw-manifest.json": "32a9e52e9cd8d056259e8ac0e928a64d47c56051a05b931ca9200b7615aecd05",
+    "native-output\\0-runner.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-output\\0-runner.stdout": "e2afd1d9224008f3a0487e71c9fad25f8b76e17be1d81ada39b52fe027b7e52f",
+    "native-output\\1-core-ready-kernel.json": "fffae8d98d6bbc157b2dbf481c33d966a8e31d3361a69cf618532a16524c4992",
+    "native-output\\1-core.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-output\\1-core.stdout": "312329071a4e1e84c099fed29b0fa1031017b720c7966325d3f51cd7bdeb8410",
+    "native-output\\1-raw-manifest.json": "a2b07fe21bf34f91d04536bdd3e53b48e319c5f09ca4a5d9fe0f090f4c34d7f3",
+    "native-output\\1-runner.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-output\\1-runner.stdout": "bd563e8369cee73c0ce67d42556e0c811b3778c21dc67b5cb0df535f49a56b22",
+    "native-output\\2-core-ready-kernel.json": "63146c7472e9d98b03523359d088081044bf373dd99df3fb4673237a72126e70",
+    "native-output\\2-core.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-output\\2-core.stdout": "ccd635d4272811989c2c88befcb6d7b9cf1870ab22b90c7f384d064992068145",
+    "native-output\\2-raw-manifest.json": "02e73f0e7a045176bcb19d2324e40f8fdd3ef686b22954fdce5ff9ee52c282ca",
+    "native-output\\2-runner.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-output\\2-runner.stdout": "acfe0fc2c024858788c0e92d86a09c9761a49bd808decd241870ece49eccee46",
+    "native-output\\3-core-ready-kernel.json": "ad8efcca731eafa12f06a52db587bbbdbd5137cc4c73b494b4e8afb78e08d792",
+    "native-output\\3-core.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-output\\3-core.stdout": "ced373054e4816396baed68bcb14f418fdb46f6799ea6f12515b65747d906a9f",
+    "native-output\\3-raw-manifest.json": "d94b68c9b7b4bcd36cedc6df86eb71dc4a5382423da3b1bf789b4ea99fb8cacd",
+    "native-output\\3-runner.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-output\\3-runner.stdout": "45034997edddd468a13da9bb3fbd82a644eeee81a086197112c9850a1752f7ef",
+    "native-output\\4-core-ready-kernel.json": "9ff515c63abb6f6e88d99aa26c6ed9ea690fced73017e932f5729f77f7685dcb",
+    "native-output\\4-core.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-output\\4-core.stdout": "62c1cb4889959aeeba2b95b9a9fb2be22a1d23d24f2d2c37b162a95f1a42a090",
+    "native-output\\4-raw-manifest.json": "9966e3817c6e1361b00fe9ca4c969010a58e48a3f9baab7c66278d2bc12c3954",
+    "native-output\\4-runner.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-output\\4-runner.stdout": "c92dbd06cafd010ae9fdc12cb641d61d1747b246298733cd091767f9d50069c0",
+    "native-output\\private-after.json": "ec39e47955b16f13316f766dbd2e71ce0b973b9d7c62ba964e836bb5724c825b",
+    "native-output\\private-before.json": "ec39e47955b16f13316f766dbd2e71ce0b973b9d7c62ba964e836bb5724c825b",
+    "native-output\\private-inventory-result.json": "2207ca70d4054d5ce807916346e6845a94a11806564738e1ffd8497cd388cfaa",
+    "native-witness.json": "1465a21fbb0753a7d31e79d3ac2ceb3147aab110c835e204e810414e2f386af9",
+    "plan.json": "64be676aadf12c261d2fde2a45b936e2c218f8acd8637b8e69440a2e408fc003",
+    "run.log": "e8da43cdc0f4b01671f816f071f9d5b87a857da1b61ed6a2d461c181db76968a",
+    "selection.json": "93329905d1a9ffb2c9730c75ff949b7919c32b21cd03cd55b5a30ad72eeebb73",
+    "source-after.json": "3307eb89208e1a33091fbcfaa9a726b0c0a5e4992773f02166dfa14c9fba2b4a",
+    "source-before.json": "3307eb89208e1a33091fbcfaa9a726b0c0a5e4992773f02166dfa14c9fba2b4a"
+  },
+  "source_files": 1419,
+  "status": "B6_CORE_UID_ROUTE_PASS",
+  "timeout": false
+}

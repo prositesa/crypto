@@ -9,10 +9,10 @@ names, one by one, the scope findings that a brain task owns.
 The plan fixes the table's contents (task B6, "Scope and contracts"): B6 adds
 ``trader_harness.supervisor`` and the Claude and Gemini provider packages, and tasks B13/B14 add
 one row per provider. This module is created by task B13's Codex slice with the ChatGPT provider
-package, so the packages B6 owns are added when B6 lands. ``EARLY_BRAIN_GRANTS`` starts EMPTY:
-the plan's three grant rows (the two SCOPE-NET rows of the link and the SCOPE-PROC row of the
-spawner) arrive with task B6 itself, and ``PINNED_BRAIN_RESTRICTED`` then pins the SCOPE-PROC
-row. No task may add a row it does not name.
+package. The AMENDMENT 6/B6 attestd link now owns exactly two SCOPE-NET rows below:
+its fixed AF_UNIX endpoint checks the kernel peer identity before sending text. The spawner
+remains held; no SCOPE-PROC row or restricted grant is added. No task may add a row it does not
+name.
 """
 
 from tests.architecture.rules.scope import Grant
@@ -30,8 +30,23 @@ EARLY_BRAIN_PACKAGES = frozenset(
 """The packages whose docstring names the brain plan and that may therefore hold code (the plan,
 task B6: its typed core opens supervisor only; B13 owns the ChatGPT and Grok rows)."""
 
-EARLY_BRAIN_GRANTS: tuple[Grant, ...] = ()
-"""The scope findings the brain tasks own, one exact row each. Empty until task B6 lands."""
+EARLY_BRAIN_GRANTS: tuple[Grant, ...] = (
+    Grant(
+        "src/trader_harness/supervisor/attest_client.py",
+        "SCOPE-NET",
+        "imports socket",
+        BRAIN_PLAN + " AMENDMENT 6; B6; SI6A 4.7",
+        "Authenticate the fixed local attestd socket with actual kernel SO_PEERCRED.",
+    ),
+    Grant(
+        "src/trader_harness/supervisor/attest_client.py",
+        "SCOPE-NET",
+        "calls open_unix_connection",
+        BRAIN_PLAN + " AMENDMENT 6; B6; SI6A 4.7",
+        "Connect only to /run/brain/attestd.sock; verify uid1120 before request bytes.",
+    ),
+)
+"""The exact two local attestd client findings owned by AMENDMENT 6/B6."""
 
 PINNED_BRAIN_RESTRICTED: tuple[tuple[str, str, str], ...] = ()
 """The restricted-rule rows of ``EARLY_BRAIN_GRANTS``, as (path, rule, detail). Empty until B6."""

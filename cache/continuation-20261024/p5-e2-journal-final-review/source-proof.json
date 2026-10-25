@@ -1,0 +1,183 @@
+{
+  "schema": "p5-e2-journal-independent-source-proof-v1",
+  "reviewed_archive_source": "004901f2bdad16460c0eb89a951d6f59bac50236",
+  "archive_zip": "08755b0024466dc375656102b193d0b8d90162d7878f7cc844e00565a2ca8710",
+  "archive_all1330pins_rehashed": true,
+  "journal_owned3_current_snapshot_archive_pins_exact": {
+    "src/trader_domain/exec_journal.py": "90b973c8a07fbae18667261b3a262a2f1bc3bc61466bc84cafba105f8cfa66c4",
+    "tests/unit/execution/test_journal_model.py": "9ec1f1c95f1c493aad535bd97354f0c33bd4e422f7466f2c05f9fd72a2f26321",
+    "tests/unit/execution/test_journal_sink_contract.py": "53ba5dd3240055a1c9d2e526f2f139544afffa349fd68287afdd61f718a4b96c"
+  },
+  "normal_and_algo_dependencies_unchanged": {
+    "src/trader_domain/exec_machine.py": "6b0c6612909ad7d7a19b42be4e9732cbd2693c0233d343c9f1c7d68fc654159a",
+    "src/trader_domain/user_events.py": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f",
+    "tests/unit/execution/test_order_table.py": "a1366666a632f87ad429a0eb7edd9a62e494006a7015ebfa57ac33f2f447a388",
+    "tests/unit/execution/test_oms_properties.py": "dcc696c85c411d47b5b745f7683c86584cbbf3f7915ee9a89022fafd09929a03"
+  },
+  "authority": {
+    "docs/EXECUTION.md": "5e3831a350b967da3ad2ebf76467be3f406d1c82b05ac99ff71aff0812b07295",
+    "docs/SECURITY.md": "58cb66a5bac65b410ea82ae62ab09aaac37dfdf0d7495ad623ec669bed34ec3c"
+  },
+  "plan": "0a380b4986c5e625a0b721fb7aeb5c2b52b5b23047d5697431a6be4730b0cf2c",
+  "native_wire_CODEC_dependency": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654",
+  "anchors": {
+    "JournalModelError": {
+      "line": 87,
+      "end_line": 88
+    },
+    "SinkFailureError": {
+      "line": 91,
+      "end_line": 92
+    },
+    "JournalConflictError": {
+      "line": 95,
+      "end_line": 96
+    },
+    "_uint": {
+      "line": 99,
+      "end_line": 101
+    },
+    "_text": {
+      "line": 104,
+      "end_line": 110
+    },
+    "_hash": {
+      "line": 113,
+      "end_line": 115
+    },
+    "_key": {
+      "line": 118,
+      "end_line": 121
+    },
+    "_key_data": {
+      "line": 124,
+      "end_line": 131
+    },
+    "_mapping": {
+      "line": 134,
+      "end_line": 140
+    },
+    "_decode_key": {
+      "line": 143,
+      "end_line": 154
+    },
+    "_safe": {
+      "line": 157,
+      "end_line": 165
+    },
+    "_payload": {
+      "line": 168,
+      "end_line": 178
+    },
+    "_client_id": {
+      "line": 181,
+      "end_line": 188
+    },
+    "_flags": {
+      "line": 191,
+      "end_line": 193
+    },
+    "_source": {
+      "line": 196,
+      "end_line": 202
+    },
+    "_request_binding": {
+      "line": 205,
+      "end_line": 219
+    },
+    "DispatchRecord": {
+      "line": 223,
+      "end_line": 375
+    },
+    "JournalSink": {
+      "line": 378,
+      "end_line": 390
+    },
+    "EjKind": {
+      "line": 393,
+      "end_line": 398
+    },
+    "_identity_tree": {
+      "line": 401,
+      "end_line": 406
+    },
+    "_tree": {
+      "line": 409,
+      "end_line": 446
+    },
+    "_record_tree": {
+      "line": 449,
+      "end_line": 486
+    },
+    "note_payload": {
+      "line": 489,
+      "end_line": 500
+    },
+    "EjRow": {
+      "line": 504,
+      "end_line": 578
+    },
+    "record_payload": {
+      "line": 581,
+      "end_line": 582
+    },
+    "EjVerification": {
+      "line": 586,
+      "end_line": 592
+    },
+    "_readable_identities": {
+      "line": 595,
+      "end_line": 616
+    },
+    "_incomplete_json": {
+      "line": 619,
+      "end_line": 626
+    },
+    "ej_chain_verify": {
+      "line": 629,
+      "end_line": 691
+    },
+    "EjReplayRow": {
+      "line": 695,
+      "end_line": 725
+    },
+    "ej_merge": {
+      "line": 728,
+      "end_line": 784
+    },
+    "ReplayDispatch": {
+      "line": 788,
+      "end_line": 793
+    },
+    "JournalReplay": {
+      "line": 797,
+      "end_line": 802
+    },
+    "_same_record": {
+      "line": 805,
+      "end_line": 809
+    },
+    "_install_replay": {
+      "line": 812,
+      "end_line": 837
+    },
+    "ej_replay": {
+      "line": 840,
+      "end_line": 885
+    }
+  },
+  "stdlib_only_torn_prefix_observation": {
+    "input_ascii": "{\"actor\":\"\\u06",
+    "error": "Invalid \\uXXXX escape",
+    "pos": 11,
+    "length": 14,
+    "actual_current_torn_predicate": false
+  },
+  "scope_boundaries": "Only Journal3 reviewed; no ALGO3fix/normal124 reopened; no E4/E5 storage/durability acceptance.",
+  "reviewer_actions": {
+    "source_docs_Git_edits": 0,
+    "product_imports": 0,
+    "pytest_native_Docker": 0,
+    "writes": "Only p5-e2-journal-final-review artifacts"
+  }
+}

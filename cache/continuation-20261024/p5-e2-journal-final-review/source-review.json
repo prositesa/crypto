@@ -1,0 +1,84 @@
+{
+  "schema": "p5-e2-journal-independent-integrated-source-review-v1",
+  "status": "CHANGES_REQUESTED_TWO_CONCRETE_FINDINGS",
+  "same_E2_integrated_batch": true,
+  "reviewer": "e1_guard_final_review independent of kr4_review Journal author",
+  "source_ready": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-journal-model\\source-ready.json",
+  "source_ready_sha256": "3831be63ddd7525773c96216667523ff538f54982ad09def201bc22a28733c36",
+  "source_pins": {
+    "src/trader_domain/exec_journal.py": "90b973c8a07fbae18667261b3a262a2f1bc3bc61466bc84cafba105f8cfa66c4",
+    "tests/unit/execution/test_journal_model.py": "9ec1f1c95f1c493aad535bd97354f0c33bd4e422f7466f2c05f9fd72a2f26321",
+    "tests/unit/execution/test_journal_sink_contract.py": "53ba5dd3240055a1c9d2e526f2f139544afffa349fd68287afdd61f718a4b96c"
+  },
+  "archive_source": "004901f2bdad16460c0eb89a951d6f59bac50236",
+  "archive_zip": "08755b0024466dc375656102b193d0b8d90162d7878f7cc844e00565a2ca8710",
+  "proof": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-journal-final-review\\source-proof.json",
+  "proof_sha256": "eab3670a4329069020463839a53add5a51ab3aafbcfc6fd4219c9c3398265b0f",
+  "findings": [
+    {
+      "id": "E2-JOURNAL-01-TORN-UNICODE-ESCAPE",
+      "priority": "P2",
+      "path": "src/trader_domain/exec_journal.py",
+      "line": 619,
+      "scope": "_incomplete_json / ej_chain_verify",
+      "problem": "A legitimate canonical JSON append cut inside a Unicode escape is incorrectly marked a chain break instead of a torn final row.",
+      "authority": [
+        "docs/SECURITY.md:331 incomplete last row with nothing readable after it is dropped/counted, not a chain break",
+        "docs/EXECUTION.md:138 torn final row is torn tail, not a break"
+      ],
+      "read_only_cause": "canonical_json.canonical_bytes uses ensure_ascii=True. For a writer-produced row containing nonASCII actor/ref/payload, an append may stop mid\\uXXXX. stdlib raises Invalid \\uXXXX escape at a position before EOF; _incomplete_json recognizes only error.pos>=len or Unterminated string, so returnsFalse.",
+      "witness_proposal": [
+        "Build an actual EjRow.seal with legitimate Arabic actor (e.g \u0627), then encoded=thatrow.encode(); derive a prefix from the ACTUAL canonical encoded bytes cut inside its \\u0627 escape, not a hand-written noncanonical row.",
+        "Feed any intact prior chain plus this no-LF final prefix; expect prior rows retained, verifiedTrue, torn_tailTrue, no EJ_INVALID_ROW/HALTED. Current control-flow yields EJ_INVALID_ROW and verifiedFalse.",
+        "Add malformed complete unicode-escape cases with LF/nonhex characters to prove corruption is not globally waived as a tail."
+      ],
+      "test_gap": "Currenttest315 truncates after a colon only; it does not cover partial writer-produced escapes.",
+      "native_execution": "NOT_RUN_BY_REVIEWER; stdlib JSON decoder observation only",
+      "required_fix": "Distinguish a valid JSON prefix cut at EOF from complete malformed JSON, including partial canonical escape sequences; preserve complete-corruption/otherbreak rules."
+    },
+    {
+      "id": "E2-JOURNAL-02-NOTE-CLIENT-ID-FENCE",
+      "priority": "P1",
+      "path": "src/trader_domain/exec_journal.py",
+      "line": 591,
+      "scope": "_readable_identities / ej_replay",
+      "problem": "Readable native client IDs in OUTCOME/STEP/STATE evidence notes are omitted from the reconstructed client-id fence when the dispatch/intent record is unreadable.",
+      "authority": [
+        "docs/EXECUTION.md:137 EX17 every dispatch key AND every journaled client id must be rebuilt from every readable row even after a chain break",
+        "docs/SECURITY.md:331 broken rows still replay UNVERIFIED/HALTED; damage is not proof of identity absence"
+      ],
+      "read_only_cause": "note_payload serializes actual JournalEvidence under payload.evidence; AlgoEvidence and AlgoEngineEvidence expose evidence.client_id, and AlgoPositionEvidence exposes evidence.observation.client_id. _readable_identities reads payload.client_id and payload.record.client_id only. ej_replay never extracts identity from notes, so the client ID disappears although its key remains visible.",
+      "witness_proposal": [
+        "Use existing native AlgoEvidence, AlgoEngineEvidence and AlgoPositionEvidence values (as test509 alreadyconstructs); serialize each through actual note_payload(K,ev), not a fake DTO or a regex-built arbitrary payload.",
+        "Create a valid independently hashed OUTCOME row carrying that payload after a malformed/unreadable INTENT or middle row. The note is a complete readable canonical row.",
+        "ej_chain_verify.readable_keys and ej_replay.keys should retainK; readable_client_ids/client_ids must ALSO retain its native OWN formattedclientid. Current flow returns emptyclientids for the note when no validDispatchRecord survived.",
+        "Include non-OWN/irrelevant free-text strings negatives; collect known structured native identity paths, not arbitrary word scanning or invented identities."
+      ],
+      "test_gap": "Current malformed-dispatch492 covers a client ID in payload.record. note432 tests LocalEvidence withoutclientid; actual ALGOevidence509 checks serialization only. None assert note client-id salvage after a damaged dispatch.",
+      "native_execution": "NOT_RUN_BY_REVIEWER; exact existing serializer/extractor control-flow witness",
+      "required_fix": "Recover all readable OWN native client identities from the supported structured evidence note paths while retaining all readable keys after breaks. Keep damagedsourceHALTED/UNVERIFIED and never infer a send/result from notes."
+    }
+  ],
+  "reviewed_sound_bounds": [
+    "Uses actual closed WriteRequest codec and separately typed immutable DispatchRecord metadata; request hash checks actual canonicalrequest bytes, signing/credential fields rejected.",
+    "Hash chain includes all row metadata+payload and decoded previous32bytes; independent stdlib hash oracle and wholemiddle scanning are present.",
+    "Merge identities are exact(file,seq), conflictingimmutablebody refuses, originaltimestamp retained, mergeclock explicit/monotone; all new rows from brokenfiles UNVERIFIED.",
+    "Replay onlyprojects stored stages/notes and lateDBcoalescing; no resend, fill, position, protection or knownsend inference; recovery retainsUNKNOWN obligations.",
+    "JournalConflictError is separate from SinkFailureError. JournalSink is the exact synchronous four-method port withname; concrete fake exists only in tests.",
+    "JournalEvidence imports actual Evidence|AlgoEvidenceInput including child/position branches, no replacement DTO or effectful IO.",
+    "Normal table/property and ALGO6b0 type dependencies unchanged; existingclosednormalproofs remain qualified."
+  ],
+  "native_status": "ROOT first Journal2modules+7affectedglobal checks session53362 was running at task dispatch. Reviewer didnotrun/poll process or claim its terminal result. Native pass alone would not close these two untested edges.",
+  "next": "Author writes the two concrete counterexample groups in ONE test-only batch; ROOT freezes/runs only their before-witnesses; minimal OWN3 corrections then affected checks and SAMEbatch resolution. No oldnormal/E1/UserEvent/cohort replay.",
+  "source_review_closed": false,
+  "fullE2_accepted": false,
+  "Phase5_accepted": false,
+  "E4_E5_durability_accepted": false,
+  "reviewer_actions": {
+    "source_docs_Git_mutations": 0,
+    "product_imports": 0,
+    "pytest_Docker_native": 0,
+    "spawn": 0,
+    "writes": "Only p5-e2-journal-final-review/source-proof.json and source-review.json"
+  }
+}

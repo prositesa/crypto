@@ -80,6 +80,10 @@ _SECRET_FIELDS = frozenset(
 )
 _CONTROL_START = 32
 _DELETE_CONTROL = 127
+_HIGH_SURROGATE_START = 0xD800
+_HIGH_SURROGATE_END = 0xDBFF
+_LOW_SURROGATE_START = 0xDC00
+_LOW_SURROGATE_END = 0xDFFF
 _MERGE_FIELDS = frozenset({"ej_file", "ej_seq", "ej_row_hash", "original_ts_utc_ns"})
 
 
@@ -591,39 +595,54 @@ class EjVerification:
     problems: tuple[str, ...]
 
 
+def _own_client_ids(value: object) -> set[str]:
+    if type(value) is str and OWN_CLIENT_ID_RE.fullmatch(value) is not None:
+        return {value}
+    return set()
+
+
+def _snapshot_client_ids(value: object) -> set[str]:
+    found: set[str] = set()
+    rows = value if type(value) is list else [value]
+    for row in rows:
+        if type(row) is dict:
+            found.update(_own_client_ids(row.get("client_id")))
+    return found
+
+
+def _result_client_ids(value: object) -> set[str]:
+    if type(value) is dict:
+        return _snapshot_client_ids(value.get("snapshot"))
+    return set()
+
+
+def _observation_client_ids(value: object) -> set[str]:
+    if type(value) is dict:
+        return _own_client_ids(value.get("client_id")) | _result_client_ids(value.get("result"))
+    return set()
+
+
 def _structured_note_client_ids(value: object) -> set[str]:
     """EX17: native identity fields, never arbitrary text or a key-derived guess."""
-    found: set[str] = set()
-
-    def identity(item: object) -> None:
-        if type(item) is str and OWN_CLIENT_ID_RE.fullmatch(item) is not None:
-            found.add(item)
-
-    def snapshot(item: object) -> None:
-        rows = item if type(item) is list else [item]
-        for row in rows:
-            if type(row) is dict:
-                identity(row.get("client_id"))
-
-    def result(item: object) -> None:
-        if type(item) is dict:
-            snapshot(item.get("snapshot"))
-
-    def observation(item: object) -> None:
-        if type(item) is dict:
-            identity(item.get("client_id"))
-            result(item.get("result"))
-
-    if type(value) is dict:
-        identity(value.get("client_id"))
-        event = value.get("event")
-        if type(event) is dict:
-            identity(event.get("client_id"))
-            identity(event.get("client_algo_id"))
-        result(value.get("result"))
-        for field in ("observation", "position", "cover_fills", "not_found_first",
-                      "not_found_second", "open_orders", "all_orders", "trades"):
-            observation(value.get(field))
+    if type(value) is not dict:
+        return set()
+    found = _own_client_ids(value.get("client_id"))
+    event = value.get("event")
+    if type(event) is dict:
+        found.update(_own_client_ids(event.get("client_id")))
+        found.update(_own_client_ids(event.get("client_algo_id")))
+    found.update(_result_client_ids(value.get("result")))
+    for field in (
+        "observation",
+        "position",
+        "cover_fills",
+        "not_found_first",
+        "not_found_second",
+        "open_orders",
+        "all_orders",
+        "trades",
+    ):
+        found.update(_observation_client_ids(value.get(field)))
     return found
 
 
@@ -738,15 +757,17 @@ class _CanonicalPrefix:
 
     def _unicode(self) -> None:
         codepoint = self._hex_unit()
-        if 0xD800 <= codepoint <= 0xDBFF:
+        if _HIGH_SURROGATE_START <= codepoint <= _HIGH_SURROGATE_END:
             self._expect("\\")
             self._expect("u")
             low = self._hex_unit()
-            if not 0xDC00 <= low <= 0xDFFF:
+            if not _LOW_SURROGATE_START <= low <= _LOW_SURROGATE_END:
                 raise _PrefixInvalidError
-        elif 0xDC00 <= codepoint <= 0xDFFF or _CONTROL_START <= codepoint < _DELETE_CONTROL:
-            raise _PrefixInvalidError
-        elif codepoint in {8, 9, 10, 12, 13}:  # Native JSON uses the short escapes.
+        elif (
+            _LOW_SURROGATE_START <= codepoint <= _LOW_SURROGATE_END
+            or _CONTROL_START <= codepoint < _DELETE_CONTROL
+            or codepoint in {8, 9, 10, 12, 13}
+        ):  # Native JSON uses the short escapes.
             raise _PrefixInvalidError
 
     def _string(self) -> str:
@@ -755,7 +776,7 @@ class _CanonicalPrefix:
         while True:
             char = self._take()
             if char == '"':
-                token = self.text[start:self.offset].encode("utf-8")
+                token = self.text[start : self.offset].encode("utf-8")
                 try:
                     value = loads_strict(token)
                     if type(value) is not str or canonical_bytes(value) != token:
@@ -767,7 +788,7 @@ class _CanonicalPrefix:
                 escape = self._take()
                 if escape == "u":
                     self._unicode()
-                elif escape not in '\"\\bfnrt':
+                elif escape not in '"\\bfnrt':
                     raise _PrefixInvalidError
             elif ord(char) < _CONTROL_START or ord(char) >= _DELETE_CONTROL:
                 raise _PrefixInvalidError

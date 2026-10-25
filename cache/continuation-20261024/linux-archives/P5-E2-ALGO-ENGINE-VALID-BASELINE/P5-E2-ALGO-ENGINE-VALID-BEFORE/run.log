@@ -1,0 +1,47 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_algo_table.py::test_engine_untimed_query_cannot_erase_known_time_and_adopt_older_cancel
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_engine_untimed_query_cannot_erase_known_time_and_adopt_older_cancel ___
+
+    def test_engine_untimed_query_cannot_erase_known_time_and_adopt_older_cancel() -> None:
+        own = record(S.TRIGGERED)
+        current = own
+        effects: tuple[machine.AlgoEffect, ...] = ()
+        for offset, (status, update_ms) in enumerate(
+            (
+                (OrderStatus.PARTIALLY_FILLED, 2000),
+                (OrderStatus.PARTIALLY_FILLED, None),
+                (OrderStatus.CANCELED, 1000),
+            )
+        ):
+            evidence = engine(current, status, quantity=D(1))
+            assert evidence.result is not None
+            assert evidence.result.snapshot is not None
+            native = vm.VenueOrder.model_validate(
+                evidence.result.snapshot.model_copy(update={"update_time_ms": update_ms}), strict=True
+            )
+            current, effects = machine.apply_algo_evidence(
+                current,
+                replace(
+                    evidence,
+                    observed_mono_ns=NOW + offset,
+                    result=vm.VenueResult(classify_read_outcome(http_status=200), native),
+                ),
+            )
+>       assert current.state is S.TRIGGERED
+E       AssertionError: assert <AlgoState.CANCELED: 'CANCELED'> is <AlgoState.TRIGGERED: 'TRIGGERED'>
+E        +  where <AlgoState.CANCELED: 'CANCELED'> = AlgoRecord(request=AlgoRequest(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_00000000000000000000000000', purpose=<DispatchPurpose.PROTECT_STOP: 'PROTECT_STOP'>, attempt=0, slice=0), envelope=None, client_id='stpL0000000000000000000000000000', side=<Side.SELL: 'SELL'>, stp=<StpMode.EXPIRE_MAKER: 'EXPIRE_MAKER'>, resp_type=<RespType.ACK: 'ACK'>, algo_type=<OrderType.STOP_MARKET: 'STOP_MARKET'>, quantity=None, trigger_price=Decimal('90'), limit_price=None, tif=None, good_till_date_ms=None, working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, reduce_only=False, close_position=True, price_protect=False, callback_rate=None, activation_price=None), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, protection_deadline_mono_ns=15000000000, trigger_stall_ns=3000000000, settle_window_ns=1000000000, entry_client_id='entL0011111111111111111111111111', state=<AlgoState.CANCELED: 'CANCELED'>, algo_id='000-algo', child_order_id='000-engine', pending_op=<PendingOp.NONE: 'NONE'>, sent_mono_ns=9999999999, last_source=None, last_timed_source=None, last_exchange_ms=None, last_observed_mono_ns=10000000002, verification_due_mono_ns=None, triggering_since_mono_ns=None, cancel_read_due_mono_ns=None, expired_observed_mono_ns=None, rejection_reason_raw=None, engine_cumulative_quantity=Decimal('1'), engine_last_source=<EvidenceSource.QUERY: 'Q'>, engine_last_exchange_ms=1000, engine_last_observed_mono_ns=10000000002, position=None, position_observed_mono_ns=None).state
+E        +  and   <AlgoState.TRIGGERED: 'TRIGGERED'> = S.TRIGGERED
+
+tests/unit/execution/test_algo_table.py:856: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_algo_table.py::test_engine_untimed_query_cannot_erase_known_time_and_adopt_older_cancel
+1 failed in 0.59s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-25T22:10:41.555035+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 83956, "steps": {"snapshot": {"exit": 0, "seconds": 20.4, "tail": "{\"files\": 1330, \"directories\": 139, \"skipped\": 0}", "files": 1330, "directories": 139, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_algo_table.py::test_engine_untimed_query_cannot_erase_known_time_and_adopt_older_cancel", "kind": "failed", "fingerprint": "db30816a1eb685023cd83ce7d802e4dd31bd4565af066b4f8a5fb20e59184b66", "lines": ["E       AssertionError: assert <AlgoState.CANCELED: 'CANCELED'> is <AlgoState.TRIGGERED: 'TRIGGERED'>", "E        +  where <AlgoState.CANCELED: 'CANCELED'> = AlgoRecord(request=AlgoRequest(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_00000000000000000000000000', purpose=<DispatchPurpose.PROTECT_STOP: 'PROT", "E        +  and   <AlgoState.TRIGGERED: 'TRIGGERED'> = S.TRIGGERED"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/execution/test_algo_table.py::test_engine_untimed_query_cannot_erase_known_time_and_adopt_older_cancel
+RED P5-E2-ALGO-ENGINE-VALID-BEFORE: pytest-B: 3 finding(s)

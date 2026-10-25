@@ -725,9 +725,18 @@ def test_sensitive_field_in_a_valid_native_params_map_is_still_refused() -> None
 def test_every_nonempty_proper_prefix_of_a_generated_canonical_row_is_a_torn_append() -> None:
     first, _, _, _ = _sealed_unicode_tail()
     row = journal.EjRow.seal(
-        ej_seq=2, ts_utc_ns=124, kind=journal.EjKind.STEP, actor="\u0627", ref="prefixes",
-        payload=wire_json({"array": [True, False, None, -17, "\U0001f600"],
-                           "key": key_body(make_key(1)), "negative": -12}),
+        ej_seq=2,
+        ts_utc_ns=124,
+        kind=journal.EjKind.STEP,
+        actor="\u0627",
+        ref="prefixes",
+        payload=wire_json(
+            {
+                "array": [True, False, None, -17, "\U0001f600"],
+                "key": key_body(make_key(1)),
+                "negative": -12,
+            }
+        ),
         prev_hash=first.row_hash,
     )
     encoded = row.encode()
@@ -739,9 +748,19 @@ def test_every_nonempty_proper_prefix_of_a_generated_canonical_row_is_a_torn_app
         assert checked.rows == (first,), f"canonical prefix cut {end}"
 
 
-@pytest.mark.parametrize("broken", [br'{"a":truX', br'{"a":nulX', br'{"a":-0',
-                                    br'{"a":01', br'{"a":"\u06x', br'{"a":true,}',
-                                    br'{"a":null}', br'{"a":-17}'])
+@pytest.mark.parametrize(
+    "broken",
+    [
+        rb'{"a":truX',
+        rb'{"a":nulX',
+        rb'{"a":-0',
+        rb'{"a":01',
+        rb'{"a":"\u06x',
+        rb'{"a":true,}',
+        rb'{"a":null}',
+        rb'{"a":-17}',
+    ],
+)
 def test_invalid_prefixes_and_complete_bad_payloads_are_not_torn(broken: bytes) -> None:
     checked = journal.ej_chain_verify(broken)
     assert not checked.verified

@@ -1,0 +1,54 @@
+{
+ "label": "P5-E2-ALGO-ENGINE-VALID-BEFORE",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/execution/test_algo_table.py::test_engine_untimed_query_cannot_erase_known_time_and_adopt_older_cancel"
+ ],
+ "started_utc": "2026-10-25T22:10:41.555035+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 83956,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 20.4,
+   "tail": "{\"files\": 1330, \"directories\": 139, \"skipped\": 0}",
+   "files": 1330,
+   "directories": 139,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/execution/test_algo_table.py::test_engine_untimed_query_cannot_erase_known_time_and_adopt_older_cancel",
+      "kind": "failed",
+      "fingerprint": "db30816a1eb685023cd83ce7d802e4dd31bd4565af066b4f8a5fb20e59184b66",
+      "lines": [
+       "E       AssertionError: assert <AlgoState.CANCELED: 'CANCELED'> is <AlgoState.TRIGGERED: 'TRIGGERED'>",
+       "E        +  where <AlgoState.CANCELED: 'CANCELED'> = AlgoRecord(request=AlgoRequest(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_00000000000000000000000000', purpose=<DispatchPurpose.PROTECT_STOP: 'PROT",
+       "E        +  and   <AlgoState.TRIGGERED: 'TRIGGERED'> = S.TRIGGERED"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

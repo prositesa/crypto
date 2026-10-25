@@ -1,0 +1,91 @@
+{
+  "status": "CLOSED_FINDING_ONLY_V3_SOURCE_DELTA_NO_RUNTIME_CREDIT",
+  "reviewer": "/root/mv14c_review",
+  "author_receipt": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\l6-integration-candidate-v3\\proof\\source-ready.json",
+    "sha256": "772b746dbcacca3369ad2d8b28490deece90592253e0f933a9e08ae592ee28eb",
+    "bytes": 4618
+  },
+  "source": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\l6-integration-candidate-v3\\source\\tests\\unit\\vault\\test_static_rules.py",
+    "sha256": "9408b650d2fe897508a3972eaecf88ba7729e5eec98ddd01e4716b71f2e33997",
+    "bytes": 25880
+  },
+  "before": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\l6-integration-candidate-v2\\source\\tests\\unit\\vault\\test_static_rules.py",
+    "sha256": "3bdd81db03235dea596b027d4d23932a7248f6ea96e4352709348adbdeadf158",
+    "bytes": 23465
+  },
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\l6-integration-candidate-v3\\proof\\v2-to-v3.patch",
+    "sha256": "c4889305466feba82a4925dd02888c2bf8e98cf8a99e32769a76340bb02ae2f0",
+    "bytes": 3764
+  },
+  "prior_open_receipt_preserved": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\windows-runtime-audit\\linux-vault-recovery\\l6-integration-candidate-v2\\proof\\mv14-independent-review.json",
+    "sha256": "54ac8583d7a36528fe0a9e040d844e7604aecc4122b02f2119b5f4777d1d0ea2",
+    "bytes": 8492
+  },
+  "closed_finding": "L6-LEXICAL-GLOBAL-NONLOCAL-ORIGIN",
+  "findings": [],
+  "source_resolution": [
+    "_declared_origins consults the original module-origin map for Global and the enclosing inherited-origin map for Nonlocal. Declared origins are unioned into local sets before alias fixedpoint propagation, so a later Store/unknown parameter assignment cannot erase native os origins from the prior valid call.",
+    "Module bindings are captured after the existing module alias fixedpoint and passed independently through nested scopes. This also preserves explicit global lookup when an enclosing ordinary parameter shadows the same name; nonlocal continues to use its actual enclosing map.",
+    "Existing independent lexical parameter/local shadow behavior remains exact. No IO/environment allowlist, product grants, producer implementation or arbitrary dynamic-flow acceptance is changed."
+  ],
+  "independent_preservation": {
+    "only_existing_function_changed": "_scope_uses",
+    "new_helper": "_declared_origins",
+    "whole_module_AST_exact_after_declared_reversal": true,
+    "all_old_original_and_V2_tests_assertions_parameters_exact": true,
+    "other7_reviews_reused_not_repeated": true
+  },
+  "new_source_controls": [
+    {
+      "selector": "tests/unit/vault/test_static_rules.py::test_declared_global_and_nonlocal_environment_reads_keep_their_origin",
+      "syntactically_valid_source_cases": 2,
+      "snippets_sha256": [
+        "6a797cc5b8e9beef606f8724c833c9341d797e6bf7af72da9b633e75fee905d9",
+        "49937eb438d5dae3cfcf7c97ad511cfcc3d3dbdd9ca75ee27408bce54e31d6d6"
+      ],
+      "no_snippet_executed": true,
+      "actual_assertions": [
+        "assert linux_forbidden_uses(source) == {'os.getenv'}",
+        "assert linux_file_writes(source) == []"
+      ]
+    },
+    {
+      "selector": "tests/unit/vault/test_static_rules.py::test_declared_global_and_nonlocal_native_writers_keep_their_inherited_origin",
+      "syntactically_valid_source_cases": 2,
+      "snippets_sha256": [
+        "38fea5b4c0efa8c75f13a6855301958d8790bfdae667757e417b2aa0cca07fae",
+        "eb7da339d1ff3871c6132f540e9ae62dd0ddaa2abb078ce326e892e06be9713b"
+      ],
+      "no_snippet_executed": true,
+      "actual_assertions": [
+        "assert linux_file_writes(source) == ['os.write']"
+      ]
+    },
+    {
+      "selector": "tests/unit/vault/test_static_rules.py::test_explicit_global_uses_module_origin_instead_of_an_enclosing_parameter",
+      "syntactically_valid_source_cases": 1,
+      "snippets_sha256": [
+        "f2dc1bd4c7efcba3fa9ba2d43b94a26ce0d79cac22293d5400bbbc0eca2bf648"
+      ],
+      "no_snippet_executed": true,
+      "actual_assertions": [
+        "assert linux_forbidden_uses(source) == {'os.getenv'}"
+      ]
+    }
+  ],
+  "five_controls_semantics": "Independent global+nonlocal native write negatives assert exactly os.write; global+nonlocal getenv negatives assert exactly os.getenv and no writes; fifth binds global origin correctly despite an enclosing parameter. They cover the precise reported gap without removing prior positives.",
+  "actions": {
+    "AST_and_compile_only": true,
+    "product_framework_imports": 0,
+    "scanner_functions_or_tests_executed": 0,
+    "pytest_native": 0,
+    "mypy_Ruff_replay": 0,
+    "source_Git_docs_edits": 0
+  },
+  "qualification": "This closes only the reported V2 source finding. V1/V2 receipts/rawstatuses and other7 source reviews remain historical unchanged. ROOT coherent actual-WT typecheck and affected integration native batch remain required; no wholeL6 acceptance claimed."
+}

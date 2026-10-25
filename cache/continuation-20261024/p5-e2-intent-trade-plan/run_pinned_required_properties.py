@@ -93,7 +93,8 @@ proven = all(
     node in statistics
     and statistics[node]["passing_examples"]
     and max(statistics[node]["passing_examples"]) >= 10000
-    and not any(statistics[node]["failing_examples"])
+    and statistics[node]["failing_examples"]
+    and all(n == 0 for n in statistics[node]["failing_examples"])
     for node in nodes
 )
 result = {
@@ -109,6 +110,5 @@ result = {
 (out / "result.json").write_bytes((json.dumps(result, indent=2) + "\n").encode())
 print(json.dumps(result), flush=True)
 print(raw[-12000:], flush=True)
-raise SystemExit(
-    done.returncode if done.returncode else (0 if proven and intact() else 1)
-)
+accepted = proven and result["source_unchanged"] and result["zip_unchanged"]
+raise SystemExit(done.returncode if done.returncode else (0 if accepted else 1))

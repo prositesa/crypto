@@ -1,0 +1,76 @@
+{
+  "imports": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--fix",
+      "--select",
+      "I,F401",
+      "src/trader_domain/exec_machine.py",
+      "src/trader_domain/exec_plan.py",
+      "tests/unit/execution/test_intent_table.py",
+      "tests/unit/execution/test_trade_table.py",
+      "tests/unit/execution/test_plan.py"
+    ],
+    "exit": 0,
+    "stdout": "Found 1 error (1 fixed, 0 remaining).\n",
+    "stderr": ""
+  },
+  "format_apply": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--no-cache",
+      "src/trader_domain/exec_machine.py",
+      "src/trader_domain/exec_plan.py",
+      "tests/unit/execution/test_intent_table.py",
+      "tests/unit/execution/test_trade_table.py",
+      "tests/unit/execution/test_plan.py",
+      "tests/unit/execution/test_oms_properties.py"
+    ],
+    "exit": 0,
+    "stdout": "4 files reformatted, 2 files left unchanged\n",
+    "stderr": ""
+  },
+  "ruff": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--output-format",
+      "json",
+      "src/trader_domain/exec_machine.py",
+      "src/trader_domain/exec_plan.py",
+      "tests/unit/execution/test_intent_table.py",
+      "tests/unit/execution/test_trade_table.py",
+      "tests/unit/execution/test_plan.py",
+      "tests/unit/execution/test_oms_properties.py"
+    ],
+    "exit": 1,
+    "stdout": "[\n  {\n    \"cell\": null,\n    \"code\": \"F841\",\n    \"end_location\": {\n      \"column\": 10,\n      \"row\": 2464\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.claude\\\\worktrees\\\\codex-p5-e2-order-state\\\\src\\\\trader_domain\\\\exec_machine.py\",\n    \"fix\": {\n      \"applicability\": \"unsafe\",\n      \"edits\": [\n        {\n          \"content\": \"\",\n          \"end_location\": {\n            \"column\": 1,\n            \"row\": 2465\n          },\n          \"location\": {\n            \"column\": 1,\n            \"row\": 2464\n          }\n        }\n      ],\n      \"message\": \"Remove assignment to unused variable `facts`\"\n    },\n    \"location\": {\n      \"column\": 5,\n      \"row\": 2464\n    },\n    \"message\": \"Local variable `facts` is assigned to but never used\",\n    \"name\": \"unused-variable\",\n    \"noqa_row\": 2464,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/unused-variable\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"SIM102\",\n    \"end_location\": {\n      \"column\": 15,\n      \"row\": 161\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.claude\\\\worktrees\\\\codex-p5-e2-order-state\\\\src\\\\trader_domain\\\\exec_plan.py\",\n    \"fix\": {\n      \"applicability\": \"safe\",\n      \"edits\": [\n        {\n          \"content\": \"        if (\\n            isinstance(self.request, (OrderRequest, AlgoRequest))\\n            and self.request.envelope is not None\\n        ) and (\\n            self.request.envelope.origin is not GateOrigin.SYSTEM\\n            or self.request.envelope.effect is not GateEffect.RISK_REDUCING\\n        ):\\n            raise ValueError(\\\"E2_SYSTEM_ENVELOPE_MISMATCH\\\")\",\n          \"end_location\": {\n            \"column\": 64,\n            \"row\": 162\n          },\n          \"location\": {\n            \"column\": 1,\n            \"row\": 154\n          }\n        }\n      ],\n      \"message\": \"Combine `if` statements using `and`\"\n    },\n    \"location\": {\n      \"column\": 9,\n      \"row\": 154\n    },\n    \"message\": \"Use a single `if` statement instead of nested `if` statements\",\n    \"name\": \"collapsible-if\",\n    \"noqa_row\": 154,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/collapsible-if\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"PLR0913\",\n    \"end_location\": {\n      \"column\": 18,\n      \"row\": 314\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\CRYPTO\\\\.claude\\\\worktrees\\\\codex-p5-e2-order-state\\\\src\\\\trader_domain\\\\exec_plan.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 5,\n      \"row\": 314\n    },\n    \"message\": \"Too many arguments in function definition (9 > 7)\",\n    \"name\": \"too-many-arguments\",\n    \"noqa_row\": 314,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/too-many-arguments\"\n  }\n]",
+    "stderr": ""
+  },
+  "mypy": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-X",
+      "utf8",
+      "-m",
+      "mypy",
+      "--no-incremental",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\mypy-cache",
+      "src/trader_domain/exec_machine.py",
+      "src/trader_domain/exec_plan.py",
+      "tests/unit/execution/test_intent_table.py",
+      "tests/unit/execution/test_trade_table.py",
+      "tests/unit/execution/test_plan.py",
+      "tests/unit/execution/test_oms_properties.py"
+    ],
+    "exit": 1,
+    "stdout": "src\\trader_domain\\exec_machine.py:2176: error: Unsupported operand types for < (\"Decimal\" and \"None\")  [operator]\nsrc\\trader_domain\\exec_machine.py:2176: note: Right operand is of type \"Decimal | None\"\nsrc\\trader_domain\\exec_machine.py:2177: error: Unsupported operand types for > (\"Decimal\" and \"None\")  [operator]\nsrc\\trader_domain\\exec_machine.py:2177: note: Left operand is of type \"Decimal | None\"\nsrc\\trader_domain\\exec_machine.py:2443: error: Incompatible types in assignment (expression has type \"Decimal | None\", variable has type \"Decimal\")  [assignment]\nFound 3 errors in 1 file (checked 6 source files)\n",
+    "stderr": ""
+  }
+}

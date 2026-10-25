@@ -1,0 +1,417 @@
+{
+  "cases": [
+    {
+      "case": "positive",
+      "client": {
+        "BrainCallResult_created": false,
+        "actual_peer_stamp": [
+          15,
+          1120,
+          1120,
+          8,
+          36733
+        ],
+        "case": "positive",
+        "context": {
+          "call_id": "uid-route-call",
+          "episode_id": "uid-route-episode",
+          "kind": "FINAL",
+          "model": "grok-test",
+          "provider": "grok_cli",
+          "role": "FINAL",
+          "runner_uid": 1134
+        },
+        "detail_code": "tool_use:attestd_tool_event",
+        "event": "CLIENT_RESULT",
+        "expected_request_sha256": "710d7a11e29c8cb1f9308dd702c526cf6cb8edf2047511a1c9f7afe70dade9eb",
+        "foreign_context_refused": true,
+        "identity": {
+          "gid": 1134,
+          "groups": [],
+          "kernel_status": {
+            "CapAmb": "0000000000000000",
+            "CapEff": "0000000000000000",
+            "CapInh": "0000000000000000",
+            "CapPrm": "0000000000000000",
+            "Gid": "1134\t1134\t1134\t1134",
+            "Groups": "",
+            "NSpid": "16",
+            "Uid": "1134\t1134\t1134\t1134"
+          },
+          "pid": 16,
+          "pidns_inode": 4026532533,
+          "uid": 1134
+        },
+        "origins": {
+          "src/trader_domain/brain_cli.py": {
+            "path": "/work/src/trader_domain/brain_cli.py",
+            "sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118"
+          },
+          "src/trader_domain/brain_specs.py": {
+            "path": "/work/src/trader_domain/brain_specs.py",
+            "sha256": "4ab96215ffdf05c0fe8f51e1c647bdf5aa295f27b55ba1bef7a37577d8535ce9"
+          },
+          "src/trader_domain/brain_wire.py": {
+            "path": "/work/src/trader_domain/brain_wire.py",
+            "sha256": "996df0a47399c0a5d9921ced838c172661e12e835eba8e0313afaa1854c7a70e"
+          },
+          "src/trader_domain/clock.py": {
+            "path": "/work/src/trader_domain/clock.py",
+            "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+          },
+          "src/trader_harness/supervisor/attest_client.py": {
+            "path": "/work/src/trader_harness/supervisor/attest_client.py",
+            "sha256": "c7f16f74601a7085fe59e69dca67aa11d682fa3f1fb7845de355f29f798174c3"
+          },
+          "src/trader_harness/supervisor/runner.py": {
+            "path": "/work/src/trader_harness/supervisor/runner.py",
+            "sha256": "8b4bde5d36ceba42b4ce5af6344cbcde9a579e3616032908e2bddf1aed0c427f"
+          }
+        },
+        "port_calls": 1,
+        "reason": "PROV.LOCKDOWN_VIOLATION",
+        "receipt_reuse_refused": true,
+        "same_client_reexecution_refused": true
+      },
+      "client_exit": 0,
+      "raw_logs": [
+        {
+          "captured_bytes": 2206,
+          "path": "positive-server.stdout",
+          "sha256": "67452e418da42060ac4179603ca53d7b77353b7db43848db9237f5a24a0b1a73",
+          "size": 2206,
+          "truncated": false
+        },
+        {
+          "captured_bytes": 0,
+          "path": "positive-server.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size": 0,
+          "truncated": false
+        },
+        {
+          "captured_bytes": 1867,
+          "path": "positive-client.stdout",
+          "sha256": "1ebc99b909d3476bc984846a76ba6d46f5eab3ab03b16c2d55798e9bf632c655",
+          "size": 1867,
+          "truncated": false
+        },
+        {
+          "captured_bytes": 0,
+          "path": "positive-client.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size": 0,
+          "truncated": false
+        }
+      ],
+      "ready": {
+        "case": "positive",
+        "event": "SERVER_READY",
+        "fixture_code_sha256": "4f7fa18804d3d3791b2e8982a7312c490bb0f166c4d136dd6c7deb71df511f2f",
+        "identity": {
+          "gid": 1120,
+          "groups": [],
+          "kernel_status": {
+            "CapAmb": "0000000000000000",
+            "CapEff": "0000000000000000",
+            "CapInh": "0000000000000000",
+            "CapPrm": "0000000000000000",
+            "Gid": "1120\t1120\t1120\t1120",
+            "Groups": "",
+            "NSpid": "15",
+            "Uid": "1120\t1120\t1120\t1120"
+          },
+          "pid": 15,
+          "pidns_inode": 4026532533,
+          "uid": 1120
+        }
+      },
+      "root_observed_server_kernel": {
+        "CapAmb": "0000000000000000",
+        "CapEff": "0000000000000000",
+        "CapInh": "0000000000000000",
+        "CapPrm": "0000000000000000",
+        "Gid": "1120\t1120\t1120\t1120",
+        "Groups": "",
+        "NSpid": "15",
+        "Uid": "1120\t1120\t1120\t1120"
+      },
+      "server": {
+        "case": "positive",
+        "event": "SERVER_RESULT",
+        "events": [
+          "pipe-written",
+          "control-eof",
+          "owner-cleanup-done",
+          "backend-return",
+          "handler-done"
+        ],
+        "identity": {
+          "gid": 1120,
+          "groups": [],
+          "kernel_status": {
+            "CapAmb": "0000000000000000",
+            "CapEff": "0000000000000000",
+            "CapInh": "0000000000000000",
+            "CapPrm": "0000000000000000",
+            "Gid": "1120\t1120\t1120\t1120",
+            "Groups": "",
+            "NSpid": "15",
+            "Uid": "1120\t1120\t1120\t1120"
+          },
+          "pid": 15,
+          "pidns_inode": 4026532533,
+          "uid": 1120
+        },
+        "origins": {
+          "src/trader_safebox/attestd/call_fault_execution.py": {
+            "path": "/work/src/trader_safebox/attestd/call_fault_execution.py",
+            "sha256": "b9391aa0894043970cf7096aa7dc80c422c9bf03e2fc9feb4c53f59db8ea440f"
+          },
+          "src/trader_safebox/attestd/protocol.py": {
+            "path": "/work/src/trader_safebox/attestd/protocol.py",
+            "sha256": "4e11c612a1d7f48028befdf3f3445000823ad54ef25eae2f9b9a35193a063a2b"
+          },
+          "src/trader_safebox/attestd/server.py": {
+            "path": "/work/src/trader_safebox/attestd/server.py",
+            "sha256": "00dce67c102f8f91704d786f1a9b6c6174fcdb838bf5bd89672ded98c862ef84"
+          },
+          "src/trader_safebox/attestd/slots.py": {
+            "path": "/work/src/trader_safebox/attestd/slots.py",
+            "sha256": "2549134c12bb46d7f7ed43f2387679ba545378705da3a34246043a72a7356ee5"
+          },
+          "src/trader_safebox/attestd/spawn_profile.py": {
+            "path": "/work/src/trader_safebox/attestd/spawn_profile.py",
+            "sha256": "6f3d11ab071dbd9d0941c804a8d6ec3dee4b867f6c98f35db1448d97a8440f4b"
+          },
+          "src/trader_safebox/attestd/tool_watch.py": {
+            "path": "/work/src/trader_safebox/attestd/tool_watch.py",
+            "sha256": "00c3814ad320514a73106a1f6e68bad9dd8c092a1ddef90ef00cd188d7b6333b"
+          }
+        },
+        "peers": [
+          {
+            "gid": 1134,
+            "pid": 16,
+            "uid": 1134
+          }
+        ],
+        "production_backend": false,
+        "stats": {
+          "backend_returned": true,
+          "bound_request_sha256": "710d7a11e29c8cb1f9308dd702c526cf6cb8edf2047511a1c9f7afe70dade9eb",
+          "connections": 1,
+          "context": {
+            "call_id": "uid-route-call",
+            "episode_id": "uid-route-episode",
+            "kind": "FINAL",
+            "model": "grok-test",
+            "provider": "grok_cli",
+            "role": "FINAL",
+            "runner_uid": 1134
+          },
+          "control_eof_count": 1,
+          "factory_opens": 1,
+          "lease_after_handler": 0,
+          "lease_at_eof": 1,
+          "owner_done": true,
+          "pipe_written_sha256": "324063d4d4508fddaf9c91c5116203ac43fdf652ffd938a68a9375a9ce5eaafc",
+          "received_bytes": 0,
+          "server_fault_payload_sha256": "0a502308e7de72080169bed2b12a99503d23d771fefa8512638b832532c00042",
+          "submit_count": 0
+        }
+      },
+      "server_exit": 0,
+      "socket_parent_before_client": {
+        "gid": 1120,
+        "mode": 493,
+        "uid": 1120
+      }
+    },
+    {
+      "case": "negative",
+      "client": {
+        "BrainCallResult_created": false,
+        "case": "negative",
+        "context": {
+          "call_id": "uid-route-call",
+          "episode_id": "uid-route-episode",
+          "kind": "FINAL",
+          "model": "grok-test",
+          "provider": "grok_cli",
+          "role": "FINAL",
+          "runner_uid": 1134
+        },
+        "detail_code": "execution_failed",
+        "event": "CLIENT_RESULT",
+        "expected_request_sha256": "710d7a11e29c8cb1f9308dd702c526cf6cb8edf2047511a1c9f7afe70dade9eb",
+        "identity": {
+          "gid": 1134,
+          "groups": [],
+          "kernel_status": {
+            "CapAmb": "0000000000000000",
+            "CapEff": "0000000000000000",
+            "CapInh": "0000000000000000",
+            "CapPrm": "0000000000000000",
+            "Gid": "1134\t1134\t1134\t1134",
+            "Groups": "",
+            "NSpid": "18",
+            "Uid": "1134\t1134\t1134\t1134"
+          },
+          "pid": 18,
+          "pidns_inode": 4026532533,
+          "uid": 1134
+        },
+        "origins": {
+          "src/trader_domain/brain_cli.py": {
+            "path": "/work/src/trader_domain/brain_cli.py",
+            "sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118"
+          },
+          "src/trader_domain/brain_specs.py": {
+            "path": "/work/src/trader_domain/brain_specs.py",
+            "sha256": "4ab96215ffdf05c0fe8f51e1c647bdf5aa295f27b55ba1bef7a37577d8535ce9"
+          },
+          "src/trader_domain/brain_wire.py": {
+            "path": "/work/src/trader_domain/brain_wire.py",
+            "sha256": "996df0a47399c0a5d9921ced838c172661e12e835eba8e0313afaa1854c7a70e"
+          },
+          "src/trader_domain/clock.py": {
+            "path": "/work/src/trader_domain/clock.py",
+            "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+          },
+          "src/trader_harness/supervisor/attest_client.py": {
+            "path": "/work/src/trader_harness/supervisor/attest_client.py",
+            "sha256": "c7f16f74601a7085fe59e69dca67aa11d682fa3f1fb7845de355f29f798174c3"
+          },
+          "src/trader_harness/supervisor/runner.py": {
+            "path": "/work/src/trader_harness/supervisor/runner.py",
+            "sha256": "8b4bde5d36ceba42b4ce5af6344cbcde9a579e3616032908e2bddf1aed0c427f"
+          }
+        },
+        "port_calls": 1,
+        "reason": "PROV.CLI_ERROR"
+      },
+      "client_exit": 0,
+      "raw_logs": [
+        {
+          "captured_bytes": 583,
+          "path": "negative-server.stdout",
+          "sha256": "36ad58788b6d5d8ac17549da18c8781c3460d3174d4135d401639cdcd6462b71",
+          "size": 583,
+          "truncated": false
+        },
+        {
+          "captured_bytes": 0,
+          "path": "negative-server.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size": 0,
+          "truncated": false
+        },
+        {
+          "captured_bytes": 1705,
+          "path": "negative-client.stdout",
+          "sha256": "79e99aa19db307e15c7d7321fe7d41717d2faf954fa2fdfc44b15741556dcdef",
+          "size": 1705,
+          "truncated": false
+        },
+        {
+          "captured_bytes": 0,
+          "path": "negative-client.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size": 0,
+          "truncated": false
+        }
+      ],
+      "ready": {
+        "case": "negative",
+        "event": "SERVER_READY",
+        "fixture_code_sha256": "4f7fa18804d3d3791b2e8982a7312c490bb0f166c4d136dd6c7deb71df511f2f",
+        "identity": {
+          "gid": 1121,
+          "groups": [],
+          "kernel_status": {
+            "CapAmb": "0000000000000000",
+            "CapEff": "0000000000000000",
+            "CapInh": "0000000000000000",
+            "CapPrm": "0000000000000000",
+            "Gid": "1121\t1121\t1121\t1121",
+            "Groups": "",
+            "NSpid": "17",
+            "Uid": "1121\t1121\t1121\t1121"
+          },
+          "pid": 17,
+          "pidns_inode": 4026532533,
+          "uid": 1121
+        }
+      },
+      "root_observed_server_kernel": {
+        "CapAmb": "0000000000000000",
+        "CapEff": "0000000000000000",
+        "CapInh": "0000000000000000",
+        "CapPrm": "0000000000000000",
+        "Gid": "1121\t1121\t1121\t1121",
+        "Groups": "",
+        "NSpid": "17",
+        "Uid": "1121\t1121\t1121\t1121"
+      },
+      "server": {
+        "case": "negative",
+        "event": "SERVER_RESULT",
+        "events": [],
+        "identity": {
+          "gid": 1121,
+          "groups": [],
+          "kernel_status": {
+            "CapAmb": "0000000000000000",
+            "CapEff": "0000000000000000",
+            "CapInh": "0000000000000000",
+            "CapPrm": "0000000000000000",
+            "Gid": "1121\t1121\t1121\t1121",
+            "Groups": "",
+            "NSpid": "17",
+            "Uid": "1121\t1121\t1121\t1121"
+          },
+          "pid": 17,
+          "pidns_inode": 4026532533,
+          "uid": 1121
+        },
+        "origins": {},
+        "peers": [
+          {
+            "gid": 1134,
+            "pid": 18,
+            "uid": 1134
+          }
+        ],
+        "production_backend": false,
+        "stats": {
+          "backend_returned": false,
+          "connections": 1,
+          "control_eof_count": 0,
+          "factory_opens": 0,
+          "owner_done": false,
+          "received_bytes": 0,
+          "submit_count": 0
+        }
+      },
+      "server_exit": 0,
+      "socket_parent_before_client": {
+        "gid": 1121,
+        "mode": 493,
+        "uid": 1121
+      }
+    }
+  ],
+  "controls": [
+    "UID1120_1134_PIPE_FAULT_ROUTE",
+    "CONTEXT_AND_ONE_USE_DENY_ONLY",
+    "EOF_CLEANUP_LEASE_NO_ATTEST",
+    "UID1121_REFUSED_BEFORE_REQUEST"
+  ],
+  "fixture_code_sha256": "4f7fa18804d3d3791b2e8982a7312c490bb0f166c4d136dd6c7deb71df511f2f",
+  "private_inventory_unchanged": true,
+  "production_backend_or_SF1_or_S09_accepted": false,
+  "same_pid_namespace_inode": 4026532533,
+  "status": "SUPPLEMENTAL_UID_ROUTE_PASS",
+  "synthetic_profile_pin": "actual fixture-code SHA only; NOT vendor/release digest"
+}

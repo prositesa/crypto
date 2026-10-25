@@ -1,0 +1,74 @@
+{
+  "all_source_files_unchanged": true,
+  "autoretry": false,
+  "bindings": {
+    "fixture": "4f7fa18804d3d3791b2e8982a7312c490bb0f166c4d136dd6c7deb71df511f2f",
+    "manifest": "34ad72e148f42bb1ef554f09163119e3f710cb5340c4094265927c5f3fac2945",
+    "plan": "f8c6981d15d7224529683656fef246e6c9f52d6ed0fba397cd630d6fbcf69238",
+    "zip": "5d61fba28a9c772ed238461c5b660519f00166fa90b1edd7a37aea694a9ec914"
+  },
+  "container_exit": 0,
+  "container_name": "trader-linux-slot-2",
+  "exit": 0,
+  "full_P6_S09_SF1_IMAGE_accepted": false,
+  "harness_sha256": "e24f4cff9ddd88f452eeb30a2b5b0ec4d0e47847f94fd3744352d65107ac7119",
+  "head": "bbe6167f79b2e5630c013996498c38307d904228",
+  "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "image_key": "c4c2f8cdce5c",
+  "inner_result": {
+    "machine": "x86_64",
+    "max_rss_kib": 53968,
+    "python": "3.14.8",
+    "started_utc": "2026-10-25T21:05:07.933258+00:00",
+    "steps": {
+      "install": {
+        "exit": 0,
+        "seconds": 1.3,
+        "tail": "WARNING: The directory '/home/tester/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag."
+      },
+      "run": {
+        "exit": 0,
+        "seconds": 1.5,
+        "tail": ""
+      },
+      "snapshot": {
+        "directories": 145,
+        "exit": 0,
+        "files": 1404,
+        "seconds": 14.3,
+        "skipped": 0,
+        "tail": "{\"files\": 1404, \"directories\": 145, \"skipped\": 0}"
+      }
+    }
+  },
+  "kind": "SUPPLEMENTAL_GENUINE_UID_ROUTE_COMPONENT",
+  "native_controls": 4,
+  "official_gate": false,
+  "pins": 1404,
+  "plan_fixture_unchanged": true,
+  "raw_artifacts": {
+    "native-output\\negative-client.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-output\\negative-client.stdout": "79e99aa19db307e15c7d7321fe7d41717d2faf954fa2fdfc44b15741556dcdef",
+    "native-output\\negative-raw-manifest.json": "5b135c396a8b96212bc8be90dfe3380dbc80845e43597054e50c6ed6963acc4f",
+    "native-output\\negative-ready.json": "8bc0f0816c54ee579821fef17a1d93ec3d106013f8a31fc2c8851e23c5f90b90",
+    "native-output\\negative-server.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-output\\negative-server.stdout": "36ad58788b6d5d8ac17549da18c8781c3460d3174d4135d401639cdcd6462b71",
+    "native-output\\positive-client.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-output\\positive-client.stdout": "1ebc99b909d3476bc984846a76ba6d46f5eab3ab03b16c2d55798e9bf632c655",
+    "native-output\\positive-raw-manifest.json": "ba0f7c8dee363a475c43ead4043c99cc1f14959f4b28615616a5f922d75a1556",
+    "native-output\\positive-ready.json": "470edbc10581f85287faf32db877b94594e206003d436b9f4436576f8beb0699",
+    "native-output\\positive-server.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "native-output\\positive-server.stdout": "67452e418da42060ac4179603ca53d7b77353b7db43848db9237f5a24a0b1a73",
+    "native-output\\private-after.json": "8827a069ec3cb334b8598e3c571a059d70e2ebca0a8bd70725265bd3b6ac0791",
+    "native-output\\private-before.json": "8827a069ec3cb334b8598e3c571a059d70e2ebca0a8bd70725265bd3b6ac0791",
+    "native-output\\private-inventory-result.json": "b0d02baeb9c459a63a9a102671c12530c0ce4fa9f9db243ed26e92b03099ee7e",
+    "native-witness.json": "2c8efe45267043fd234050122d924e38573e2ebe53faa329062c6a2173e62464",
+    "plan.json": "f8c6981d15d7224529683656fef246e6c9f52d6ed0fba397cd630d6fbcf69238",
+    "run.log": "bfafb2340afbf73d36a785abce9145fb1db9da8975d6e1e008dbfe817b700ff2",
+    "selection.json": "1f84ec6ddd48fb48bbe2b14d65125916d3142bc72853a21c4601ce7afc5e38cc",
+    "source-after.json": "f3f1c2a5e04e5581fe42a0d646c42f7fc09ac0ca088cbb3fa12b276149f549ab",
+    "source-before.json": "f3f1c2a5e04e5581fe42a0d646c42f7fc09ac0ca088cbb3fa12b276149f549ab"
+  },
+  "status": "SUPPLEMENTAL_UID_ROUTE_PASS",
+  "timed_out": false
+}

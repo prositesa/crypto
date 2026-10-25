@@ -1,0 +1,18 @@
+{
+  "head": "65696fd08b45ab8ed980f5a8fce6aefa22763d62",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L6-LEDGER-SOURCE\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "L6-LEDGER-REPAIRED11",
+    "--",
+    "tests/unit/scaffold/test_linux_gate.py::test_the_repository_ledger_is_well_formed_and_every_entry_has_an_owner",
+    "tests/unit/scaffold/test_linux_gate.py::test_a_ledger_that_grows_past_the_baseline_is_a_problem",
+    "tests/unit/scaffold/test_linux_gate.py::test_an_owner_move_or_a_fingerprint_refresh_recorded_in_changes_is_allowed",
+    "tests/unit/scaffold/test_linux_gate.py::test_shrinking_needs_no_record"
+  ]
+}

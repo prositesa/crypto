@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_linux_gate.py::test_the_repository_ledger_is_well_formed_and_every_entry_has_an_owner tests/unit/scaffold/test_linux_gate.py::test_a_ledger_that_grows_past_the_baseline_is_a_problem tests/unit/scaffold/test_linux_gate.py::test_an_owner_move_or_a_fingerprint_refresh_recorded_in_changes_is_allowed tests/unit/scaffold/test_linux_gate.py::test_shrinking_needs_no_record
+...........                                                              [100%]
+11 passed in 0.16s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-25T06:59:55.680008+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 69988, "steps": {"snapshot": {"exit": 0, "seconds": 8.8, "tail": "{\"files\": 1301, \"directories\": 136, \"skipped\": 0}", "files": 1301, "directories": 136, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 1.6, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 11}, "deselected": 0, "failures": [], "skips": {}}}}}
+GREEN L6-LEDGER-REPAIRED11: pytest-B

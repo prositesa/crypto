@@ -172,6 +172,7 @@ class AlgoEvent(_InstrumentEvent):
     client_algo_id: Text | None
     status: AlgoStatus
     exchange_status: Text
+    rejection_reason_raw: Text | None
     algo_type_raw: Text | None
     order_type: OrderType
     side: Side

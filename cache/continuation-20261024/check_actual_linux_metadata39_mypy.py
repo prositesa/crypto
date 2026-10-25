@@ -1,0 +1,22 @@
+from pathlib import Path
+import hashlib,json,subprocess
+root=Path('C:/Users/NSDAA/CRYPTO')
+tree=Path('C:/Users/NSDAA/.codex/worktrees/linux-runtime-reconciliation/CRYPTO')
+base=root/'.cache/continuation-20261024/linux-runtime-reconciliation'
+out=base/'metadata8-and-cli-alias-checkpoint'
+assert not (out/'actual-worktree-mypy.json').exists()
+pins={}
+for folder in ['core16-source-checkpoint','process-guard-checkpoint','cli15-v4-and-opaque-source-checkpoint','metadata8-and-cli-alias-checkpoint']:
+    pins.update(json.loads((base/folder/'receipt.json').read_text())['files'])
+pins={n:d for n,d in pins.items() if n.endswith('.py')}
+assert len(pins)==39,len(pins)
+assert all(hashlib.sha256((tree/n).read_bytes()).hexdigest()==d for n,d in pins.items())
+done=subprocess.run([str(root/'.venv/Scripts/python.exe'),'-I','-m','mypy','--platform','linux','--cache-dir',str(out/'mypy-cache'),*pins],cwd=tree,capture_output=True,text=True,encoding='utf-8')
+log=out/'actual-worktree-mypy.log'
+log.write_text(done.stdout+done.stderr,encoding='utf-8',newline='\n')
+assert all(hashlib.sha256((tree/n).read_bytes()).hexdigest()==d for n,d in pins.items())
+result={'source':'af5bcd0896be8c0aebe480d8317aef4f9e71900c','targets':list(pins),'exit':done.returncode,'source39_unchanged':True,'log_sha256':hashlib.sha256(log.read_bytes()).hexdigest()}
+(out/'actual-worktree-mypy.json').write_text(json.dumps(result,indent=2),encoding='utf-8',newline='\n')
+print(json.dumps(result),flush=True)
+print(log.read_text(),flush=True)
+raise SystemExit(done.returncode)

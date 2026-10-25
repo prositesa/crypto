@@ -1,0 +1,111 @@
+complex-structure: `_scope_uses` is too complex (21 > 12)
+   --> tests\unit\vault\test_static_rules.py:351:5
+    |
+351 | def _scope_uses(scope: ast.AST, inherited: dict[str, set[str]]) -> list[tuple[ast.AST, set[str]]]:
+    |     ^^^^^^^^^^^
+352 |     nodes = _scope_nodes(scope)
+353 |     local: dict[str, set[str]] = {}
+    |
+
+too-many-branches: Too many branches (20 > 12)
+   --> tests\unit\vault\test_static_rules.py:351:5
+    |
+351 | def _scope_uses(scope: ast.AST, inherited: dict[str, set[str]]) -> list[tuple[ast.AST, set[str]]]:
+    |     ^^^^^^^^^^^
+352 |     nodes = _scope_nodes(scope)
+353 |     local: dict[str, set[str]] = {}
+    |
+
+if-with-same-arms: [*] Combine `if` branches using logical `or` operator
+   --> tests\unit\vault\test_static_rules.py:358:9
+    |
+356 |           if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
+357 |               local.setdefault(node.id, set())
+358 | /         elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+359 | |             local.setdefault(node.name, set())
+360 | |         elif isinstance(node, ast.ExceptHandler) and node.name:
+361 | |             local.setdefault(node.name, set())
+    | |______________________________________________^
+362 |           elif isinstance(node, (ast.MatchAs, ast.MatchStar)) and node.name:
+363 |               local.setdefault(node.name, set())
+    |
+help: Combine `if` branches
+    |
+357 |             local.setdefault(node.id, set())
+    -         elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+    -             local.setdefault(node.name, set())
+    -         elif isinstance(node, ast.ExceptHandler) and node.name:
+358 +         elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) or isinstance(node, ast.ExceptHandler) and node.name:
+359 |             local.setdefault(node.name, set())
+    |
+
+if-with-same-arms: [*] Combine `if` branches using logical `or` operator
+   --> tests\unit\vault\test_static_rules.py:360:9
+    |
+358 |           elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+359 |               local.setdefault(node.name, set())
+360 | /         elif isinstance(node, ast.ExceptHandler) and node.name:
+361 | |             local.setdefault(node.name, set())
+362 | |         elif isinstance(node, (ast.MatchAs, ast.MatchStar)) and node.name:
+363 | |             local.setdefault(node.name, set())
+    | |______________________________________________^
+364 |           elif isinstance(node, ast.Import):
+365 |               for alias in node.names:
+    |
+help: Combine `if` branches
+    |
+359 |             local.setdefault(node.name, set())
+    -         elif isinstance(node, ast.ExceptHandler) and node.name:
+    -             local.setdefault(node.name, set())
+    -         elif isinstance(node, (ast.MatchAs, ast.MatchStar)) and node.name:
+360 +         elif isinstance(node, ast.ExceptHandler) and node.name or isinstance(node, (ast.MatchAs, ast.MatchStar)) and node.name:
+361 |             local.setdefault(node.name, set())
+    |
+
+unnecessary-comprehension: Unnecessary dict comprehension (rewrite using `dict()`)
+   --> tests\unit\vault\test_static_rules.py:438:12
+    |
+436 |     tree = ast.parse(source)
+437 |     found: list[str] = []
+438 |     uses = {node: names for node, names in _io_bindings(tree)}
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+439 |     for node in ast.walk(tree):
+440 |         if not isinstance(node, ast.Call):
+    |
+help: Rewrite using `dict()`
+
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\vault\test_static_rules.py:572:101
+    |
+570 |     [
+571 |         "def leak(fd, value):\n    from os import write as spill\n    spill(fd, value)",
+572 |         "def leak(fd, value):\n    import os as local\n    alias = local.write\n    alias(fd, value)",
+    |                                                                                                     ^^
+573 |         "def outer():\n    def deferred(fd, value):\n        import os as local\n        local.write(fd, value)",
+574 |     ],
+    |
+
+line-too-long: Line too long (113 > 100)
+   --> tests\unit\vault\test_static_rules.py:573:101
+    |
+571 |         "def leak(fd, value):\n    from os import write as spill\n    spill(fd, value)",
+572 |         "def leak(fd, value):\n    import os as local\n    alias = local.write\n    alias(fd, value)",
+573 |         "def outer():\n    def deferred(fd, value):\n        import os as local\n        local.write(fd, value)",
+    |                                                                                                     ^^^^^^^^^^^^^
+574 |     ],
+575 | )
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\vault\test_static_rules.py:597:101
+    |
+595 |         "def reader(fd, size):\n    from os import read as receive\n    return receive(fd, size)",
+596 |         "def reader(fd, size):\n    import os as local\n    return local.read(fd, size)",
+597 |         "import os as local\ndef unrelated(local):\n    return local.getenv('ordinary object method')",
+    |                                                                                                     ^^^
+598 |     ],
+599 | )
+    |
+
+Found 8 errors.
+[*] 2 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).

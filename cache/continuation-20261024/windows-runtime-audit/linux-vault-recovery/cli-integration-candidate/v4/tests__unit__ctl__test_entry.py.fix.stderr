@@ -1,0 +1,11 @@
+line-too-long: Line too long (114 > 100)
+  --> tests\unit\ctl\test_entry.py:48:101
+   |
+46 |         assert key_fd is None
+47 |         return ProductionVault(
+48 |             vault, Masker(), FileKeys(None, None, (IntakeProblem.KEY_MISSING,)), "/data/vault", 0, "trader", clock
+   |                                                                                                     ^^^^^^^^^^^^^^
+49 |         )
+   |
+
+Found 2 errors (1 fixed, 1 remaining).

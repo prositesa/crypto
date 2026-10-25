@@ -8,7 +8,7 @@ commit. History stays in git; this file says only what is true now.
 - كل تشغيل المنتج على Linux في حاويات CCR2116. اللابتوب للتطوير والفحوص والمزامنة والتصفح؛ اتصال الراوتر عاد، وملفات النشر الـ12 مطابقة فعليًا؛ لا حاجة لإعادة نسخها.
 - الرابعة مكتملة ومنشورة ومدموجة عبر PR9. إصلاح تشغيل Linux مكتمل ضمن نطاق PR18 ومدموج رسميًا؛ لا تعاد فحوصهما المنتهية.
 - الخامسة: نتائج UserEvent133 والنطاق56 وماسحه وواجهة الأحداث2 محفوظة. أُصلح ربط حارس E0 ونجحت حالاته الـ18؛ اكتملت بوابة E0 كاملة ونجحت35397 حالة بكل مسار مع أدلة التحويرات الخمسة؛ وتجارب E1 الثماني والبوابات النهائية؛ هذه ليست مرحلة مكتملة بعد.
-- السادسة: مكونات الخادم وIMAGE وأدلة نواة قراءة وكتابة SF1 محفوظة، ومراجعة مصدر الأساسات مغلقة. SF1 والتوثيق السلطوي والتوصيل وبقية المرحلة مفتوحة؛ حالة الحسابات تُفحص بطلب المستخدم دون طلبات مدفوعة.
+- السادسة: مكونات الخادم وIMAGE وأدلة نواة قراءة وكتابة SF1 محفوظة، ومراجعة مصدر الأساسات مغلقة. SF1 والتوثيق السلطوي والتوصيل وبقية المرحلة مفتوحة؛ Codex مؤكد على الراوتر واللابتوب، وClaude غير مسجل بالسياقين؛ الأربعة الآخرون غير متحققين حاليًا، ودليل أمس تاريخي.
 - اكتملت بوابة PR10؛ بوابة E0 المصححة GREEN بعد حفظ الإخفاقين السابقين كتاريخ؛ بوابة أساسات السادسة انتهت بإخفاق واحد هو خانة GrokS09. PR10 دُمج رسميًا بعد نجاح البوابة الكاملة ومراجعة المصدر؛ PR14 دُمج رسميًا بعد اكتمال قبول E0، وPR13 أظهر الإخفاق نفسه في المسارين بسبب خانة GrokS09 غير المكتملة. لا يثبت القبول بفحص مركز أو CI فارغ.
 - متابعة العشر دقائق متوقفة؛ العمل المباشر والمتوازي ومزامنة GitHub والأدلة مستمرة.
 
@@ -134,6 +134,12 @@ commit. History stays in git; this file says only what is true now.
 - **Plan update applied narrowly:** exact19lineuserfile read, sourceplanbrain/p5/Linux hashes
   unchanged; observercontract unaffected. handoff_audit NEW2implementation resumed onexisting
   claim aftershortplan-check hold688b, no lostedits/no repeatedhistory oroldgates.
+- **AI account status audit COMPLETE (bounded):** ai-account-status-20261025/receipt.json
+  recordsactualCodexChatGPTloginconfirmedbothroutertrader+WindowsNSDAA, actualClaudeauthstatus
+  exit1/loggedInfalse/authMethodnoneboth. Other4currentauthUNCONFIRMED, notsignedoutassertion;
+  historicalall6connected20261024 undertrader/ai-probe/empty retained. CLIhelp cannotconfirm
+  currentauthwithoutinteractiveaccountview/futuregatedcheck; no paidcanary/modelcalls or
+  credentialfile/config/sessionreads/login/logout. No blanketallconnected/productionreadyclaim.
 - **Workflow / NEXT:** userdirectscontinuethroughallremainingstages, documentingeachmeaningful
   result inthisoneHANDOFF/currentrow/sharedmemory. Routineclaimedfixesadvancewithoutmicroreview;
   oneintegratedbatch+requiredauthoritativegates beforeeachverifiedmerge. PR14actuallyMERGED32df6; continue
@@ -141,7 +147,8 @@ commit. History stays in git; this file says only what is true now.
   narrowtests/architecture/rules/scope_sb.py socket-importrow plus2manifestFILErows; workerowns
   NEWtool_watch.py/testonly. Claimpublishedbeforemetadataedit/native. NoS09fixtureyet.
   ActualCodex loginstatus confirmedroutertrader+Windows; Claude authstatusloggedInfalseboth
-  contexts; otherprovidersunderreadonlyofficialstatusaudit. InstalledCLIisnotauthproof.
+  contexts; Grok/Kimi/Copilot/AGYcurrentstatusUNCONFIRMED; installedofficialhelp hasnosafeindependent
+  authstatusrouteconfirmed. Historicalall6connected20261024 isnotcurrentproof. InstalledCLIisnotauthproof.
   No credentialfiles/modelrequests/accountswitches. LIVEtemporaryrealmoneyreadinesshold,
   paidcallquotahelduntilrequiredgates. AutomationPAUSED; preservewatcher/lock/refused7697deletions.
   HomeSSHreachable/all12deployfilesmatch, futurewritesonlysync_state.py deploy.
@@ -149,7 +156,7 @@ commit. History stays in git; this file says only what is true now.
 
 | Task | Machine | State |
 |---|---|---|
-| AI account official status verification | win-naji; Codex01a16a93 ROOT/provider_final_review | ACTIVE userdoesnotknowsigninlocation. OfficialCodexstatus confirmsChatGPT onroutertrader+Windows; Claude authstatusfalse/none bothcontexts. Grok/Kimi/Copilot/AGY notyetconfirmed; installation/catalogue isnotauthproof. No credentialfiles/login/logout/inference. |
+| AI account official status verification | win-naji; Codex01a16a93 ROOT/provider_final_review | BOUNDED AUDITCOMPLETE receiptai-account-status-20261025: CodexactualChatGPTlogintrue routertrader+Windows; Claudeactualfalse/none both. Grok/Kimi/Copilot/AGYcurrentUNKNOWN, historical20261024connectednotfreshproof. No safeindependentofficialstatusroutefound; no inference/credentials/login/logout. |
 | P5 E0 five formal mutation obligations source-qualification audit | win-naji; Codex01a16a93 kr4_review/ROOTcoord | CLOSED56f6bb2d/matrixcb298bee/qualification290c8c9a; all5savedcausaltrials qualifiedsamef1cc,135rawfiles exact,0missing/0newnative. ActualfullGREEN35397each/2755 completesE0obligations. |
 | Phase6 Grok tool observer and owned-pipe kernel | win-naji; Codex01a16a93 handoff_audit/ROOTcoord; SAMEPR13 | SOURCE_READY96d8 NEW2tool_watch00c381/test4d781 frozen; ROOTCLAIMED narrowexisting scope_sb.py socketimportrow+2FILEmanifestrows/docs/Git/native. NoS09fixture/111closure; protocol/authclientbridge separate. |
 | P5 E0 Linux CORE A3 signer baseline reconciliation | win-naji; Codex01a16a93 kr4_review/ROOTcoord; PR14 | CLOSED E0formalacceptance14627ef1/f1cc1312ZIP420b/fullstrict35397eachGREEN2755/finald0d72c91/all5mutants56f6. ActualPR14head528abcec MERGED32df6e5ed/GitHubtrue/canonicalreceived; tasktreeFROZEN/no replay. |

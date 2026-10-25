@@ -1,0 +1,39 @@
+{
+ "label": "P5-E2-ENTRY-CONFIG-FIRST",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-25T23:01:42.358744+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 80456,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 13.5,
+   "tail": "{\"files\": 1331, \"directories\": 139, \"skipped\": 0}",
+   "files": 1331,
+   "directories": 139,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 8.1,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 43
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

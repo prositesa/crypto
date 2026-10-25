@@ -7,9 +7,10 @@ providers, credential or secret handling, trading or order logic, any invocation
 CLI, installer, dashboard, learning or strategy code.
 
 These rules EXPIRE with the step. A later phase that legitimately owns one of these capabilities
-(Phase 2: ``httpx2`` and ``websockets`` in ``trader.adapters``, ``win32cred`` in ``trader.admin``)
-must narrow the tables below to its owning package in the same change, citing the phase and the
-document id; widening a table silently is exactly what this module exists to catch.
+(Phase 2: ``httpx2`` and ``websockets`` in ``trader.adapters``) must narrow the tables below to its
+owning package in the same change, citing the phase and the document id; widening a table silently
+is exactly what this module exists to catch. The original Phase 2 Win32 credential grants were
+historical permissions, removed by L7; the Win32 credential names remain permanent bans.
 
 Phase 2 (AR-P-02, read side, approved 2026-10-09) did it like this. The scanner ``scan_scope_law``
 is unchanged and still finds everything, everywhere. ``PHASE_2_GRANTS`` then names, one by one,
@@ -146,6 +147,7 @@ NETWORK_CALL_NAMES = frozenset(
 # import contract AR-D-06-WS bars the same module from ``trader.adapters.binance`` as well.
 PHASE_3_BARRED_MODULES = frozenset({"ctypes"})
 PHASE_3_PATH_PREFIXES = ("src/trader/marketdata/", "src/trader/sys/marketcheck/")
+# Win32 credential names remain permanent bans after L7 removes their two old grants.
 CREDENTIAL_MODULES = frozenset(
     {
         "win32cred", "win32crypt", "keyring", "cryptography", "jwt", "nacl", "Crypto",
@@ -619,14 +621,6 @@ PHASE_2_GRANTS: tuple[Grant, ...] = (
     ),
     # --- the Vault and its commands: the only place a secret is read or a key is made ---
     Grant(
-        f"{_VAULT}/windows.py", "SCOPE-CRED", "imports win32cred",
-        f"{_PHASE_2}; SECURITY section 4, CRED-01", "the Credential Manager backend of the Vault",
-    ),
-    Grant(
-        f"{_VAULT}/windows.py", "SCOPE-CRED", "imports win32crypt",
-        f"{_PHASE_2}; SECURITY section 4, CRED-03", "the DPAPI overflow file of the Vault",
-    ),
-    Grant(
         f"{_VAULT}/keypairs.py", "SCOPE-CRED", "imports cryptography",
         f"{_PHASE_2}; SECURITY SC-D03, RD-Q-28", "local Ed25519 key generation (public key only)",
     ),
@@ -733,6 +727,20 @@ PHASE_4_GRANTS: tuple[Grant, ...] = (
 # The L0 risk modules live in trader_domain (a Step 1b package) as src/trader_domain/risk_*.py;
 # tests/architecture/test_risk_static.py scans both places.
 PHASE_4_PACKAGES = frozenset({"trader.risk"})
+
+
+# L6 owns exactly one credential import. Q-SI3-1/A3 retains the CORE Linux vault
+# until SI9; this grants no SAFE_BOX import or other credential capability.
+LINUX_PORT_GRANTS: tuple[Grant, ...] = (
+    Grant(
+        "src/trader/admin/vault/fileformat.py",
+        "SCOPE-CRED",
+        "imports cryptography",
+        "readme-answers 2026-10-15 'Windows dropped' and 'Linux port approvals'; "
+        "RULES-PRECEDENCE M§56 amendment; ARCHITECTURE AR-P-02",
+        "AES-256-GCM sealing of the encrypted local vault",
+    ),
+)
 
 
 def apply_grants(findings: list[Violation], grants: tuple[Grant, ...]) -> list[Violation]:

@@ -368,6 +368,26 @@ CONTRACTS: tuple[ContractSpec, ...] = (
         },
         scalars={"allow_indirect_imports": True},
     ),
+    ContractSpec(
+        contract_id="AR-B-01-VAULT-PRIMITIVES",
+        name="AR-B-01: cipher and KDF primitives stay in admin",
+        kind="vault_primitive_imports",
+        document="Q-SI3-1/A3; Linux L6/L7; SECURITY section 4",
+        options={
+            "source_modules": CORE_PACKAGES - {"trader.admin"},
+            "forbidden_modules": frozenset(
+                {
+                    "cryptography.hazmat.primitives.ciphers",
+                    "cryptography.hazmat.primitives.kdf",
+                }
+            ),
+        },
+        fixture={
+            "trader/adapters/base/vault_primitive_leak.py": (
+                "from cryptography.hazmat.primitives.ciphers.aead import AESGCM\n"
+            )
+        },
+    ),
 )
 
 

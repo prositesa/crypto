@@ -76,21 +76,21 @@ commit. History stays in git; this file says only what is true now.
   all1283pins. NONREPRODUCTION ONLY; original cause remains UNKNOWN. Original359assertions,
   identity/root/scope checks, product limits/clocks unchanged. Two old console type errors remain
   until accepted Linux prerequisite integration. No focused autoretries or fullE0 acceptance.
-- **Phase6 / PR13:** server65/raw7d379cc0/all1360 and prior149/8/70/145/97/2327 retained.
-  Actual ordinary21+UTF8=22PASS0skip/source21053ed5/all1362/rawe2b64524. V3rootRED9a712326
-  protectedsource location repaired by V4 real rootprotected/run import. V4rootRED5a6968e8
-  then first-control-only diagnostic279a1cdf/source5068088/all1362unchanged proved native
-  EXITED/wait_status256/exit1, real1120clientSTDIOreceived, syntheticCLI stderr600B exact
-  PermissionError: attempted Path(inputs).parent.iterdir() on deliberately root0711parent.
-  This is fixturebug, not productpermissionfailure. V5testd863aa5c/readyd85f09e0 now
-  SOURCE-APPLIED: onlyfakeCLI dirs comprehension statsknown('in','tmp','cwd') paths.
-  Parentremains0711, producthelper1e00ebf3/permissions/16nativeassertions+IDs+command/
-  protectedloader/ordinary21AST exact. Ruffformat1+actual354-pinshadowmypy1GREEN.
-  Retain qualifiedordinary22; no22/65/149replay. FreezeV5+exact16plan thenROOTnativeonce
-  afteractualcausalfix. OriginalREDs/packet immutable; no passed16 count beforeterminalwitness.
-  PublicproductionentryHELD/fourpinsUNKNOWN, sameimage/limits/slots/root-onlysupplement,
-  normalgateUID1000 unchanged. SF1/charter/attestation/authorityledger/toolobserver/context/
-  remainingproviders/fullIMAGE/P6 OPEN. No accounts/router/deployment/LIVE authority.
+- **Phase6 / PR13:** existing server65/raw7d379cc0/all1360/prior149/8/70/145/97/2327 retained.
+  Actualordinary21+UTF8=22PASS0skip/21053ed5/all1362/rawe2b64524 retainedqualified.
+  V3root9a712326 protectedsource issue fixedV4; V4root5a6968e8 waitstatus failure diagnosed
+  by realfirstcontrol279a1cdf: syntheticCLI enumerated0711parent. V5fakeCLI exactknown3paths
+  fixd863aa5c/sourcef35ea266 applied, helper1e00 unchanged; no productpermission relaxation.
+  V5root actual63056 CONSUMED terminalINFRA/raw97c0d72d4d6886aa226a7ebd6231bdec55d4e03cb249bdb4f2c732e7db9e0e3f,
+  all1362+ZIP655fe0b5/planunchanged. It reaches main808 finalparentdeathrace then _read_all
+  pipe deadline. No unique16terminalwitness, no16PASS or fabricated15PASS credit.
+  MV owns V6 fixture-only prep: stopped pre-wrapper child inherits fixturePID writer;
+  parent waitsEOF before it can continue. Close onlythatfixturewriteFD beforeSIGSTOP,
+  originalrealwrapper/parentdeath/timing/limits unchanged. Propose last-only native plus
+  honestV5source-orderqualification of precedingassertions, not emitting16IDs from1run.
+  Existingdc4dharness/ordinary21AST/producthelper1e00 untouched, no blind15/22/65/149 replay.
+  FinalIMAGE/SF1/charter/attestation/authorityledger/toolobserver/context/P6 OPEN;
+  fourproductionpinsUNKNOWN/publicentryHELD/accounts/router/LIVE deferred.
 - **PR10:** original whole gate six StageA failures/raw02377b77 remains RED; focused6PASS/
   rawda5b9e7a is NONREPRODUCTION only. No retry or invented clock fix.
 - **Workflow:** existing user decision893-907 cancels per-slice independent-review blocking.
@@ -105,7 +105,8 @@ commit. History stays in git; this file says only what is true now.
 - **Integrated PR18 source review terminal:** report linux-pr18-final-review/review.json
   8e6eff02cf621e4094c857d3ee9293eff59b782b04bc4d53e935717216b76b89 reviews whole70files/
   sourcee137/all1296pins+ZIP. OneP2: exact10000write/nonce proof missing; no additional
-  confirmed product defect. Source review awaits that witness to close its one finding;
+  confirmed product defect. Reviewer source-witnessV2 adequacy a9fb1b0b CLOSED; terminalnative notyetavailable.
+  Source review awaits actual witness to close its one finding;
   whole acceptance also needs strict60586. Required2 actualmutations now ACCEPTED: report
   a652178a/ROOT-required2-accepted.json, rawcontainer9aa6b13a/e137/all1296+ZIPunchanged.
   Exact designated callAssertionErrors: actualentrywin32cred/guard274, actualsecondnative
@@ -116,7 +117,7 @@ commit. History stays in git; this file says only what is true now.
 - **NEXT:** CORE10000 witnessV1 nlink1 assumption caught BEFOREnative: product intentionally
   hardlinks eachmanagedbackup. KR4V2 corrects witness-only regular/owner600/nlink>=1 plusfinal
   exactmanagedinode/path-count check; nonce/domain/generation/10000 unchanged. SourceV2ready071a060d/1159f621; actual10000 native60339 nowRUNNINGonce.
-  V5 IMAGE frozenf35ea266/all1362/ZIP655fe0b5/rootpland82600a4; ROOT16run63056RUNNING.
+  V5 IMAGE frozenf35ea266/all1362/ZIP655fe0b5/rootpland82600a4; ROOT16run63056 CONSUMED terminalINFRA/97c0d72d atlastparentdeathrace control.
   Handoff_audit claimed originalP5Git-history-only M5definition recovery below; no guessedkills. Keepstrict60586; ARM1321,
   required2actualmutations,ordinary22+previous components acceptedqualified, no replay.
 
@@ -124,15 +125,15 @@ commit. History stays in git; this file says only what is true now.
 
 | Task | Machine | State |
 |---|---|---|
-| P5 E1 original mutation definition recovery | win-naji; Codex01a16a93 handoff_audit/ROOTcoord; SAMEPR15 | CLAIMED cache-only history-recovery/ underexistingE1-remaining-obligations. Recover M5-14/15/21/87 from originalP5authority/sync-state Git path history only; currentlookupb3ba preserved, no fullcache/transcripts/credential search, no checkout/merge sync-state or invented meanings/kills. Publishclaimthenreadonly work. |
-| L6 10000 actual writes / nonce acceptance | win-naji; Codex01a16a93 ROOT; PR18 sourcee137 | Claimfbcc26ae RELEASED9af96d60; KR4witnessV1f65c/staticGREEN/native0 preserved. ROOTcaught wrongnlink1 testassumption beforeexecution (legitimateproductmanagedhardlinks); V2witness-only correctionCLOSED1159f621/ready071a060d; actual60339RUNNING. Full10000/nonce/generation/readback unchanged, no oldproof donation/sourcefixclaim. |
+| P5 E1 original mutation definition recovery | win-naji; Codex01a16a93 handoff_audit/ROOTcoord; SAMEPR15 | ACTIVE handoff_audit cache-only history-recovery; claim8f66061b RELEASEDsync-state23fabb3a. OriginalP5authority Gitpathhistory only/M5-14/15/21/87, no currentlookuprepeat/wholecache/transcripts/credentials/checkout sync-state/guessedkills. |
+| L6 10000 actual writes / nonce acceptance | win-naji; Codex01a16a93 ROOT; PR18 sourcee137 | V2witness1159f621/ready071a060d/staticGREEN/legitimate managedlinkgraph oracle; actual60339RUNNING e137/all1296/UID1000/defaultimage/limits. Independentreviewer adequacy a9fb1b0b CLOSEDsourceonly, no actualnativePASSyet; P2acceptancefindingOPEN. |
 | Direct active work / ten-minute automation | win-naji; Codex01a16a93 ROOT | App automation automation PAUSED11:26UTC afteruserresponse; API+savedstatus verified. Continue active work/checks/handoffs; CRYPTOsync watcher unaffected. Resume only later userrequest. |
 | PR18 final integrated independent review | win-naji; Codex01a16a93 linux_final_review / ROOTcoord | TERMINAL70file-sourceaudit8e6eff02/e137/all1296+ZIP: oneP2missing10000write/nonceproof, noadditionalconfirmedproductdefect. Reviewerfinding OPEN untilactualwitness; wholeacceptance also strict60586/required2. No sourcereviewreplay. |
 | L7 required causal controls | win-naji; Codex01a16a93 handoff_audit / ROOTcoord | ACCEPTED actualrequired2 e137/all1296+ZIPunchanged; ROOTprimaryreporta652178a/rawcontainer9aa6b13a/bundle87d26c3f. Designatedrealcallassert274win32cred and504secondGrantlen2,2baselinePASS+2mutantFAIL+2restoredPASS/6freshPIDs/profileexact/privatecopiesrestored. NoPhase4replay/optional5mandatorycount. |
 | P5 E1 cross-book cid property | win-naji; Codex01a16a93 ROOTcoord / KR4cacheauthor; SAMEPR15 | BOUNDED nativepropertyPASS4d278a85/all1294/raw0b62f1bd,100valid0failing0invalid registeredmax_examples100; no customsettings or10kclaim. Newindependent4bookfullCID+suffixsets; oldOP4x2/IDs94 untouched/no replay. RequiredE1mutations/finalgate/ONEbatchOPEN. |
 | Per-slice review workflow rule clarification | win-naji; Codex01a16a93 ROOT coordination | SOURCE APPLIED AGENTS.md onexisting6branches afterbyteexactsyncclaimad0109a5/f58625250da9. Existinguser893-907 only: claimedroutinefixes/checks continuewithoutmicro-peerwait, explicitreviewdebtclosedbyONEintegratedbatchbeforemerge; allgates/sourceidentity/ownership unchanged. No testsneededfordoc-only clarification. |
 | P5 VenueEvents scoped iterator port | win-naji; Codex01a16a93 ROOTpeer/apply / MVcacheauthor; SAMEPR15 | BOUNDED CLOSED actual2LinuxPASS0skip/sourcef99ec4b5/all1294pins/raw45044f67; producerdfa4/testd8ba ready5a4e/staticshadow2GREEN/originalROOTproposalpeer5657 retained. Old7tests/Read18Write7/deadlines/133/56/SCOPE1 not replayed. ONEfinalbatch/E1mutations/fullgate/private lifecycle remainOPEN. |
-| Phase6 IMAGE privileged spawn helper | win-naji; Codex01a16a93 ROOT / KR4author / MVpeer; SAME PR13 | SOURCE V5testd863aa5c/readyd85f09e0 APPLIED: onlyfakeCLIstatknown3paths through0711parent. Actualdiagnostic279a1 proved nativeexit1/PermissionErrorfromparentenumeration; V4RED5a6968 retained. Helper1e00/16IDs+assertions+ordinary21AST exact; 22PASS e2b64524 retainedqualified. ROOT16 afterfreshfreeze/plan NEXT; no fullIMAGE/SF1. |
+| Phase6 IMAGE privileged spawn helper | win-naji; Codex01a16a93 ROOT / KR4author / MVpeer; SAME PR13 | V5fakeCLIcorrectsourcef35ea266/testd863aa5/helper1e00. Actual63056terminalINFRA97c0d72d/all1362/ZIPplanunchanged atLASTpre-setprivparentdeathrace/PIDpipeEOFdeadline. No16terminalPASScount; MVV6fixturewriteFDclosebeforeSIGSTOP+last-onlynative prepACTIVE. Source-order15qualification proposedhonestly, no synthetic16IDs/no old22/65/149 replay. |
 | P5 UserEvent STREAM schema scope | win-naji; Codex01a16a93 ROOT / kr4_review author / MVpeer; SAME PR15 | BOUNDED CLOSED: actual56metadataPASS0skip+originalwholeSCOPEscan1PASS/source56a28555/all1294pins/rawf0743da1+86bb0ea1. V3d515/peer384b/source d1a49+f6e8 after2originalreviewissuesfixed. UserEvent133/oldscanner/ReadWrite unchanged; no replay/fullE1claim. |
 | Linux L6 924 deterministic integration failures | win-naji; Codex01a16a93 ROOT; PR18 | BOUNDED sixcauses repaired59e+NOTEb29; qualified7+1focused proof thenactualL6transitionGREENdee4. Historical original924/f713RED preserved, no replay. Current strictL7source e137 independently running. |
 | Linux L6 paper SIMULATION diagnostic | win-naji; Codex01a16a93 ROOT / handoff_audit; PR18 | ACTUAL originalSIMULATION/A1PASS59e/all1301pins/raw178825fc NONREPRODUCTIONONLY. Failure-onlydiagnostic1a050bd1d retained/readya66d/ROOTpeere761; originalCALC_FAILURE causeUNKNOWN. No product/clock/risklimitchange or autoretry. |

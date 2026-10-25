@@ -1,0 +1,57 @@
+{
+  "owner": "ROOTconfig5ONLY",
+  "files": {
+    "src/trader/config/keys.py": "aec8f70ab0db4ca1fedb0fba54f6d98d6303a6c06f9f414d92abb45884322783",
+    "src/trader/config/deferred.py": "87f6a22cdbcfe7a0de47d1101fb30a6e5750a6cb8c5d1b6cc35f2e0834c6560f",
+    "tests/unit/config/test_deferred_keys.py": "31055d692e72d465d85df29808c46c316150dcc61b43a5b18b037a7d5b75c16c",
+    "tests/unit/config/test_execution_keys.py": "25ca22bb001bd37dce691467d216b8dd7fdae571106ed031e49f5c25a3838721",
+    "docs/evidence/step-1b/config-deferred-keys-and-bounds.md": "f3d244dd4d2555fd4989ffc8f2cfe4766eef5a1d04c8a90a1279b7912c45f96c"
+  },
+  "checks": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "src/trader/config/keys.py",
+        "src/trader/config/deferred.py",
+        "tests/unit/config/test_deferred_keys.py",
+        "tests/unit/config/test_execution_keys.py"
+      ],
+      "exit": 1,
+      "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\root-config\\static-0.log",
+      "sha256": "3aea90d577bfacea5d04badb65fa774843b555e32e60245170e5ab3321845643"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "src/trader/config/keys.py",
+        "src/trader/config/deferred.py",
+        "tests/unit/config/test_deferred_keys.py",
+        "tests/unit/config/test_execution_keys.py"
+      ],
+      "exit": 1,
+      "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\root-config\\static-1.log",
+      "sha256": "06817e018a9fbf2025512350cdc4c43126dd6c2dfba919c8b1d9d8446614487f"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--no-incremental",
+        "src/trader/config/keys.py",
+        "src/trader/config/deferred.py",
+        "tests/unit/config/test_deferred_keys.py",
+        "tests/unit/config/test_execution_keys.py"
+      ],
+      "exit": 0,
+      "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\root-config\\static-2.log",
+      "sha256": "71144743c83babea384888a735db0c4daba3d4d7b7942b6839984bd5c21b52bb"
+    }
+  ],
+  "status": "STATIC_RED_REPAIR_REQUIRED",
+  "native": 0,
+  "newtests_static_cases": 31,
+  "standard_general_integer_ceiling_only": true,
+  "newfinancial_upperbounds": false
+}

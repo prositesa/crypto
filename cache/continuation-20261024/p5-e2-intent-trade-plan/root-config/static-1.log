@@ -1,0 +1,12 @@
+unformatted: File would be reformatted
+  --> tests\unit\config\test_execution_keys.py:65:68
+   |
+64 | )
+   - def test_execution_entry_policy_refuses_coercion_and_unsafe_bounds(name: str, value: object) -> None:
+65 + def test_execution_entry_policy_refuses_coercion_and_unsafe_bounds(
+66 +     name: str, value: object
+67 + ) -> None:
+68 |     registry = default_registry()
+   |
+
+1 file would be reformatted, 3 files already formatted

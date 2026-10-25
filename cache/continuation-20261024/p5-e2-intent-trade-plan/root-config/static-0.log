@@ -1,0 +1,12 @@
+line-too-long: Line too long (101 > 100)
+  --> tests\unit\config\test_execution_keys.py:65:101
+   |
+63 |     ],
+64 | )
+65 | def test_execution_entry_policy_refuses_coercion_and_unsafe_bounds(name: str, value: object) -> None:
+   |                                                                                                     ^
+66 |     registry = default_registry()
+67 |     with pytest.raises(ConfigError):
+   |
+
+Found 1 error.

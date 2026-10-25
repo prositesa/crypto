@@ -431,7 +431,7 @@ def test_a5_rejection_retains_native_rm_and_requests_guard_emergency_only_as_dat
     evidence = observation(own, AlgoStatus.REJECTED, source=R.STREAM, child=CHILD_ID)
     assert evidence.event is not None
     event = AlgoEvent.model_validate(
-        {**evidence.event.model_dump(), "rejection_reason_raw": reason}
+        evidence.event.model_copy(update={"rejection_reason_raw": reason}), strict=True
     )
     changed, effects = machine.apply_algo_evidence(own, replace(evidence, event=event))
     assert changed.state is S.REJECTED
@@ -912,3 +912,112 @@ def test_resolved_cancel_wait_cannot_mask_open_expiry_safety_deadline() -> None:
     assert after_deadline.state is S.EXPIRED
     assert after_deadline.protection_deadline_mono_ns == deadline
     assert kinds(effects) == (E.PROTECTION_MISSING, E.EMERGENCY_REDUCE_ONLY_MARKET)
+
+
+@pytest.mark.parametrize(
+    ("previous_source", "source", "expected"),
+    [(R.STREAM, R.QUERY, S.CANCELED), (R.QUERY, R.STREAM, S.TRIGGERED)],
+)
+def test_engine_equal_native_time_keeps_query_precedence_over_stream(
+    previous_source: machine.EvidenceSource,
+    source: machine.EvidenceSource,
+    expected: machine.AlgoState,
+) -> None:
+    own = record(
+        S.TRIGGERED,
+        engine_last_source=previous_source,
+        engine_last_exchange_ms=2000,
+        engine_cumulative_quantity=D(1),
+    )
+    evidence = engine(own, OrderStatus.CANCELED, source=source, quantity=D(1))
+    if evidence.event is not None:
+        event = type(evidence.event).model_validate(
+            evidence.event.model_copy(update={"order_trade_time_ms": 2000}), strict=True
+        )
+        evidence = replace(evidence, event=event)
+    else:
+        assert evidence.result is not None
+        assert evidence.result.snapshot is not None
+        native = vm.VenueOrder.model_validate(
+            evidence.result.snapshot.model_copy(update={"update_time_ms": 2000}), strict=True
+        )
+        evidence = replace(
+            evidence, result=vm.VenueResult(classify_read_outcome(http_status=200), native)
+        )
+    changed, _ = machine.apply_algo_evidence(own, evidence)
+    assert changed.state is expected
+    assert changed.engine_last_source is R.QUERY
+    assert changed.engine_last_exchange_ms == 2000
+    assert changed.engine_cumulative_quantity == D(1)
+
+
+def test_newer_native_flat_read_can_resolve_previously_known_open_expiry() -> None:
+    own = record(S.ACKED)
+    expired, _ = machine.apply_algo_evidence(
+        own, observation(own, AlgoStatus.EXPIRED, source=R.STREAM, observed=NOW)
+    )
+    opened, _ = machine.apply_algo_evidence(
+        expired,
+        machine.AlgoPositionEvidence(
+            position_read(own, TWO, observed=20 * machine.NS_PER_SECOND),
+            20 * machine.NS_PER_SECOND,
+        ),
+    )
+    flat_at = 22 * machine.NS_PER_SECOND
+    flat, effects = machine.apply_algo_evidence(
+        opened, machine.AlgoPositionEvidence(position_read(own, ZERO, observed=flat_at), flat_at)
+    )
+    assert flat.state is S.EXPIRED
+    assert flat.position is not None
+    assert flat.position.signed_quantity == ZERO
+    assert flat.position_observed_mono_ns == flat_at
+    assert effects == ()
+
+
+@pytest.mark.parametrize("source", [R.STREAM, R.QUERY])
+def test_bound_engine_terminal_clears_the_resolved_cancel_read_wait(
+    source: machine.EvidenceSource,
+) -> None:
+    own = record(S.TRIGGERED)
+    pending, _ = machine.apply_algo_evidence(
+        own, machine.LocalEvidence(machine.LocalAction.CANCEL_SENT, NOW)
+    )
+    waiting, _ = machine.apply_algo_evidence(pending, failure(pending, -4117))
+    canceled, effects = machine.apply_algo_evidence(
+        waiting, engine(waiting, OrderStatus.CANCELED, source=source, quantity=D(1))
+    )
+    assert canceled.state is S.CANCELED
+    assert canceled.pending_op is machine.PendingOp.NONE
+    assert canceled.cancel_read_due_mono_ns is None
+    assert effects == ()
+
+
+@pytest.mark.parametrize(
+    "segment", [ContractVenue.BYBIT_LINEAR, ContractVenue.OKX_SWAP, ContractVenue.KRAKEN_PF]
+)
+def test_private_algo_query_choice_refuses_foreign_segments_before_effect_selection(
+    segment: ContractVenue, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def forbidden_selection(
+        *_kinds: machine.AlgoEffectKind | machine.EffectKind,
+    ) -> tuple[machine.AlgoEffect, ...]:
+        pytest.fail("foreign segment reached a Binance query effect choice")
+
+    monkeypatch.setattr(machine, "_algo_effect", forbidden_selection)
+    with pytest.raises(ValueError, match="Binance"):
+        machine._algo_binance_queries(segment)
+
+
+@pytest.mark.parametrize("segment", [ContractVenue.OKX_SWAP, ContractVenue.KRAKEN_PF])
+def test_other_venue_unknown_algo_keeps_its_generic_verification_route(
+    segment: ContractVenue,
+) -> None:
+    own = record(segment=segment)
+    unknown, effects = machine.apply_algo_evidence(
+        own, failure(own, status=503, kind=OutcomeClass.INDETERMINATE)
+    )
+    assert unknown.state is S.UNKNOWN
+    assert machine.EffectKind.FREEZE_ENTRY in kinds(effects)
+    assert E.VERIFY_ALGO in kinds(effects)
+    assert E.QUERY_USDM_ALGO_BY_CLIENT_ID not in kinds(effects)
+    assert E.QUERY_COINM_OPEN_ALGOS_POSITION_ALL_ORDERS not in kinds(effects)

@@ -7,6 +7,7 @@ empty glob cannot turn a tripwire into a green no-op.
 """
 
 import ast
+import re
 from copy import deepcopy
 from pathlib import Path
 
@@ -108,6 +109,7 @@ BEFORE_PHASE_5_GRANTS = ALL_GRANTS
 CODE_PACKAGES |= PHASE_5_PACKAGES
 ALL_GRANTS += PHASE_5_GRANTS
 PINNED_PHASE_5_RESTRICTED: tuple[tuple[str, str, str], ...] = (
+    ("src/trader_domain/exec_journal.py", "SCOPE-STREAM", "literal 'listenkey'"),
     ("src/trader_domain/user_events.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
     ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'ListenKeyExpired'"),
     ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'listenKeyExpired'"),
@@ -201,6 +203,7 @@ def test_step_1b_scope_law_holds_in_src() -> None:
     SCOPE-STREAM rule of Phase 3) and the exceptions are the exact, documented grants of
     tests/architecture/rules/scope.py.
     """
+    _assert_e2_journal_denylist_context(_e2_journal_source())
     findings = scan_files(scan_scope_law, SRC_CODE)
     assert _render(apply_grants(findings, ALL_GRANTS)) == []
 
@@ -406,7 +409,7 @@ def test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations() -> 
         "trader.sys.control",
     } == PHASE_5_PACKAGES
     assert not PHASE_5_PACKAGES & BEFORE_PHASE_5_PACKAGES
-    assert len(PHASE_5_GRANTS) == 8
+    assert len(PHASE_5_GRANTS) == 9
     assert {grant.rule for grant in PHASE_5_GRANTS} == {"SCOPE-TRADE", "SCOPE-STREAM"}
     assert all(_may_hold_code(name) for name in PHASE_5_PACKAGES)
 
@@ -417,6 +420,7 @@ def test_phase_5_grants_are_pinned_by_identity_and_name_their_owner() -> None:
         PINNED_PHASE_5_RESTRICTED
     )
     assert PINNED_PHASE_5_RESTRICTED == (
+        ("src/trader_domain/exec_journal.py", "SCOPE-STREAM", "literal 'listenkey'"),
         ("src/trader_domain/user_events.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
         ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'ListenKeyExpired'"),
         ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'listenKeyExpired'"),
@@ -753,14 +757,16 @@ def test_each_pinned_kraken_stream_row_hides_exactly_one_finding() -> None:
 
 
 def test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant() -> None:
-    """Retain the Kraken identity oracle; only three guarded Phase5 type rows are additional."""
+    """Retain Kraken rows, three guarded type rows and one refusal-only field-name row."""
     exempt = pinned_kraken_stream_grants()
     phase5 = tuple(grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-STREAM")
     assert tuple((grant.path, grant.rule, grant.detail) for grant in phase5) == (
         ("src/trader_domain/user_events.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
         ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'ListenKeyExpired'"),
         ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'listenKeyExpired'"),
+        ("src/trader_domain/exec_journal.py", "SCOPE-STREAM", "literal 'listenkey'"),
     )
+    _assert_e2_journal_denylist_context(_e2_journal_source())
     _assert_e1_expiry_notification_context(_e1_expiry_source())
     all_rows = [grant for grant in ALL_GRANTS if grant.rule == "SCOPE-STREAM"]
     rows = [row for row in all_rows if not any(row is owned for owned in phase5)]
@@ -1359,3 +1365,233 @@ def test_linux_port_grant_is_live_and_used_once_by_the_real_scope_tables() -> No
     assert all(grant is not row for grant in PHASE_2_GRANTS + PHASE_3_GRANTS)
     assert row.document.strip()
     assert row.reason.strip()
+
+
+def _e2_journal_source() -> str:
+    return (PROJECT_ROOT / "src/trader_domain/exec_journal.py").read_text(encoding="utf-8")
+
+
+def _e2_named(node: ast.AST, name: str) -> bool:
+    return isinstance(node, ast.Name) and node.id == name
+
+
+def _e2_call(node: ast.AST, name: str) -> ast.Call:
+    assert isinstance(node, ast.Call)
+    assert _e2_named(node.func, name)
+    assert not node.keywords
+    return node
+
+
+def _e2_instance_test(node: ast.AST, value: str, kind: str) -> None:
+    call = _e2_call(node, "isinstance")
+    assert len(call.args) == 2
+    assert _e2_named(call.args[0], value)
+    assert _e2_named(call.args[1], kind)
+
+
+def _e2_recurse(node: ast.stmt, value: str) -> None:
+    assert isinstance(node, ast.Expr)
+    call = _e2_call(node.value, "_safe")
+    assert len(call.args) == 1
+    assert _e2_named(call.args[0], value)
+
+
+def _e2_denylist_binding(source: str, label: str) -> ast.FunctionDef:
+    assert label == "src/trader_domain/exec_journal.py", "one owned file"
+    module = ast.parse(source)
+    assignments = [
+        n
+        for n in module.body
+        if isinstance(n, ast.Assign)
+        and len(n.targets) == 1
+        and _e2_named(n.targets[0], "_SECRET_FIELDS")
+    ]
+    assert len(assignments) == 1, "one immutable denylist binding"
+    declaration = assignments[0]
+    call = _e2_call(declaration.value, "frozenset")
+    assert len(call.args) == 1
+    assert isinstance(call.args[0], ast.Set)
+    entries = call.args[0].elts
+    assert all(isinstance(n, ast.Constant) and type(n.value) is str for n in entries)
+    assert {n.value for n in entries if isinstance(n, ast.Constant)} == {
+        "timestamp",
+        "recvwindow",
+        "signature",
+        "apikey",
+        "secret",
+        "apisecret",
+        "authorization",
+        "authent",
+        "password",
+        "token",
+        "listenkey",
+        "xmbxapikey",
+    }, "required credential/signing names remain denied"
+    sensitive = [
+        n
+        for n in ast.walk(module)
+        if isinstance(n, ast.Constant)
+        and isinstance(n.value, str)
+        and re.sub(r"[^a-z0-9]", "", n.value.casefold()) == "listenkey"
+    ]
+    assert len(sensitive) == 1, "one field-name occurrence"
+    assert any(sensitive[0] is n for n in entries), "denylist only"
+    protected = {"_SECRET_FIELDS", "_safe", "frozenset"}
+    stores = [
+        n
+        for n in ast.walk(module)
+        if isinstance(n, ast.Name) and isinstance(n.ctx, (ast.Store, ast.Del)) and n.id in protected
+    ]
+    assert stores == declaration.targets, "no rebinding"
+    assert not any(
+        alias.asname in protected or alias.name in protected
+        for n in ast.walk(module)
+        if isinstance(n, (ast.Import, ast.ImportFrom))
+        for alias in n.names
+    ), "no imported rebinding"
+    definitions = [
+        n
+        for n in ast.walk(module)
+        if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+        and n.name in protected
+    ]
+    assert len(definitions) == 1
+    assert isinstance(definitions[0], ast.FunctionDef)
+    function = definitions[0]
+    assert function in module.body
+    assert function.name == "_safe"
+    loads = [
+        n
+        for n in ast.walk(module)
+        if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load) and n.id == "_SECRET_FIELDS"
+    ]
+    assert len(loads) == 1, "the denylist cannot become readable credential data"
+    return function
+
+
+def _e2_rejects_sensitive_key(node: ast.If, key: str) -> None:
+    assert not node.orelse
+    assert isinstance(node.test, ast.BoolOp)
+    assert isinstance(node.test.op, ast.Or)
+    comparisons = [
+        n
+        for n in node.test.values
+        if isinstance(n, ast.Compare)
+        and len(n.comparators) == 1
+        and _e2_named(n.comparators[0], "_SECRET_FIELDS")
+    ]
+    assert len(comparisons) == 1
+    compare = comparisons[0]
+    assert len(compare.ops) == 1
+    assert isinstance(compare.ops[0], ast.In)
+    normalized = compare.left
+    assert isinstance(normalized, ast.Call)
+    assert isinstance(normalized.func, ast.Attribute)
+    assert _e2_named(normalized.func.value, "re")
+    assert normalized.func.attr == "sub"
+    assert not normalized.keywords
+    assert len(normalized.args) == 3
+    assert ast.literal_eval(normalized.args[0]) == r"[^a-z0-9]"
+    assert ast.literal_eval(normalized.args[1]) == ""
+    folded = normalized.args[2]
+    assert isinstance(folded, ast.Call)
+    assert isinstance(folded.func, ast.Attribute)
+    assert _e2_named(folded.func.value, key)
+    assert folded.func.attr == "casefold"
+    assert not folded.args
+    assert not folded.keywords
+    assert len(node.body) == 1
+    assert isinstance(node.body[0], ast.Raise)
+    assert node.body[0].exc is not None
+    refusal = _e2_call(node.body[0].exc, "JournalModelError")
+    assert len(refusal.args) == 1
+    assert ast.literal_eval(refusal.args[0]) == "JOURNAL_SENSITIVE_FIELD"
+
+
+def _assert_e2_journal_denylist_context(
+    source: str, label: str = "src/trader_domain/exec_journal.py"
+) -> None:
+    """A lexical field-name grant permits only a recursive, rejection-only context."""
+    function = _e2_denylist_binding(source, label)
+    assert len(function.args.args) == 1
+    assert not function.args.defaults
+    assert not function.args.posonlyargs
+    assert not function.args.kwonlyargs
+    assert function.args.vararg is None
+    assert function.args.kwarg is None
+    value = function.args.args[0].arg
+    assert len(function.body) == 1
+    assert isinstance(function.body[0], ast.If)
+    dictionary = function.body[0]
+    _e2_instance_test(dictionary.test, value, "dict")
+    assert len(dictionary.body) == 1
+    assert isinstance(dictionary.body[0], ast.For)
+    loop = dictionary.body[0]
+    assert not loop.orelse
+    assert isinstance(loop.target, ast.Tuple)
+    assert len(loop.target.elts) == 2
+    assert all(isinstance(n, ast.Name) for n in loop.target.elts)
+    key_node, item_node = loop.target.elts
+    assert isinstance(key_node, ast.Name)
+    assert isinstance(item_node, ast.Name)
+    assert isinstance(loop.iter, ast.Call)
+    assert isinstance(loop.iter.func, ast.Attribute)
+    assert _e2_named(loop.iter.func.value, value)
+    assert loop.iter.func.attr == "items"
+    assert not loop.iter.args
+    assert not loop.iter.keywords
+    assert len(loop.body) == 2
+    assert isinstance(loop.body[0], ast.If)
+    _e2_rejects_sensitive_key(loop.body[0], key_node.id)
+    _e2_recurse(loop.body[1], item_node.id)
+    assert len(dictionary.orelse) == 1
+    assert isinstance(dictionary.orelse[0], ast.If)
+    sequence = dictionary.orelse[0]
+    _e2_instance_test(sequence.test, value, "list")
+    assert not sequence.orelse
+    assert len(sequence.body) == 1
+    assert isinstance(sequence.body[0], ast.For)
+    items = sequence.body[0]
+    assert not items.orelse
+    assert _e2_named(items.iter, value)
+    assert isinstance(items.target, ast.Name)
+    assert len(items.body) == 1
+    _e2_recurse(items.body[0], items.target.id)
+
+
+def test_e2_journal_stream_name_grant_is_only_an_immutable_refusal() -> None:
+    source = _e2_journal_source()
+    _assert_e2_journal_denylist_context(source)
+    rows = tuple(g for g in PHASE_5_GRANTS if g.path == "src/trader_domain/exec_journal.py")
+    assert tuple((g.rule, g.detail) for g in rows) == (("SCOPE-STREAM", "literal 'listenkey'"),)
+    findings = scan_scope_law(ast.parse(source), "src/trader_domain/exec_journal.py")
+    assert len(findings) == 1
+    assert rows[0].matches(findings[0])
+
+
+@pytest.mark.parametrize(
+    "fault", ["extra", "read", "store", "call", "mutable", "no_rejection", "no_descent", "copied"]
+)
+def test_e2_journal_field_name_row_never_grants_credential_use(fault: str) -> None:
+    source = _e2_journal_source()
+    label = "src/trader_domain/exec_journal.py"
+    if fault == "extra":
+        changed = source + '\nvalue = "listenkey"\n'
+    elif fault == "read":
+        changed = source + '\ndef read(): return vault.fetch("listenkey")\n'
+    elif fault == "store":
+        changed = source + '\ndef store(): return vault.store("listenkey", value)\n'
+    elif fault == "call":
+        changed = source + '\ndef call(): return transport.request("POST", "/listenkey")\n'
+    elif fault == "mutable":
+        changed = source.replace("_SECRET_FIELDS = frozenset(", "_SECRET_FIELDS = list(", 1)
+    elif fault == "no_rejection":
+        changed = source.replace('raise JournalModelError("JOURNAL_SENSITIVE_FIELD")', "return", 1)
+    elif fault == "no_descent":
+        changed = source.replace("            _safe(item)", "            pass", 1)
+    else:
+        changed = source
+        label = "src/trader_domain/copied_journal.py"
+    assert changed != source or label != "src/trader_domain/exec_journal.py"
+    with pytest.raises(AssertionError):
+        _assert_e2_journal_denylist_context(changed, label)

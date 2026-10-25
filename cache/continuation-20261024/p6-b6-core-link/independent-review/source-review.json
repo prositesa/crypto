@@ -1,0 +1,79 @@
+{
+  "design_review_sha256": "4b326e12f23a311582cbfa93905e6304e11d3542aab2d6a21137f4493eaf6420",
+  "findings": [
+    {
+      "id": "B6-01-COMBINED-RUNNER-FRAME-BUDGET",
+      "lines": [
+        199,
+        200
+      ],
+      "meaningful_witness_proposal": "Add one controlled genuineUID1001↔1134 public-client mixed-direction boundary case: after HELLO+echo and total8 further valid mixed application frames at the same monotonic stamp, the11th aggregate frame must be refused and the connectionclosed. At exactly1s a fresh valid frame would otherwise be within rate. Do not manufacture an acknowledged client or replace kernel peer checks.",
+      "native_status": "NOT_RUN_BY_REVIEWER; ordinary helper-only rate test338 exercises a single standalone budget and doesnot constrain the public combined behavior.",
+      "path": "src/trader_harness/supervisor/link.py",
+      "primary": {
+        "line": 438,
+        "path": ".cache/brain-design/PLAN.md",
+        "rule": "10 frames per second per runner; no per-direction split is specified elsewhere in the primary.",
+        "sha256": "ed391e9041ed8b6478da35196c33839acb5acb5c6c311302b0852dbca7ba8b2b"
+      },
+      "priority": "P2",
+      "problem": "The client creates independent incoming/outgoing10-frame windows. Together they allow20 complete frames for one runner during one rollingsecond, while the primary budget is10 perrunner.",
+      "required_change": "Apply one shared perrunner rolling budget across incoming/outgoing frames, including handshake, or provide an explicit normative resolution of the limit before treating20aggregate asconforming. Do not silently double the primary bound.",
+      "source_witness": "At fixed valid monotonic0, authenticated connect consumes1 outgoingHELLO and1 incomingecho. Nine valid matching-provider send calls plus nine valid incoming application receive calls each leave their separate rate at10, permitting20aggregate frames within the same second. No unknown enum, invalid frame, fake ACK or mismatched peer is needed."
+    }
+  ],
+  "fullB6_or_Phase6_accepted": false,
+  "independent_preservation": {
+    "ROOTmetadata3_exact_to_review4b326": true,
+    "brain_wire_doconly_runtime_AST_qualification_retained": true,
+    "first_static_RED_immutable_sha256": "1437796c867a6880dbfac263534dbc50b9486b549c741dbb9daac1631c1d1bca",
+    "old60_fourUID_S09_19_and_oneUID_not_replayed": true,
+    "old_PR13_client4_plus_S09five_byte_exact": {
+      "src/trader_domain/brain_cli.py": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+      "src/trader_harness/supervisor/attest_client.py": "c7f16f74601a7085fe59e69dca67aa11d682fa3f1fb7845de355f29f798174c3",
+      "src/trader_harness/supervisor/runner.py": "8b4bde5d36ceba42b4ce5af6344cbcde9a579e3616032908e2bddf1aed0c427f",
+      "tests/fixtures/brain/README.md": "7ac603f5344a593020eb0300886512dfc3c83e6e002b293b0641b4fa0b619794",
+      "tests/fixtures/brain/grok_cli/s09-documented-tool-event.json": "435c397e37d31659553174ec106f12ea2ad28a8a7733cc93b750b73df0effec0",
+      "tests/unit/brain/cli_fixtures.py": "8df9594015982bb437f4413c519127ba235f53929a8b792ee353685996ab53a1",
+      "tests/unit/brain/owned_fault_fixture.py": "f8d6f02efc15a39718f013980d1022d9837aa7e01718e5cf8006688558a6c330",
+      "tests/unit/brain/test_attest_client.py": "26506658bb6958922eca83466bfe84d033b094064a84dac21125462bd662468e",
+      "tests/unit/brain/test_fixture_conformance.py": "37d14990a3a6032b15f78d74c0dc6bbe4e7b0ce331bb9d18c2477bc086fa4120"
+    }
+  },
+  "native": "ROOT firstordinary30 forthcoming/running; no terminal result or genuineUID1001positive route claimed by this source review. Author cacheUID fixture notready/reviewed here.",
+  "next": "ROOT/author resolve single ratebound in SAMEbatch; freeze source delta and affected public nativeUID oracle, preserving successful unrelated controls. Then genuine UID source/plan/raw audit and required gates before bounded link acceptance/merge.",
+  "production_IMAGE_Router_crossnamespace_accepted": false,
+  "reviewed_sound_bounds": {
+    "auth": "Immutable coreuid1001 via actual AF_UNIX SO_PEERCRED and fstat/getpeername before HELLO. Public constructor has only nativehello/Clock/explicit timeout/controlled endpoint, nopeerUID/ACK/transport authority injection. PID0 is recorded per ROOT design for mapped namespaces, not invented ashostPID; gid nonnegative and pid/uid/gid/dev/inode tuple rechecked.",
+    "bounds": "One wholeframe deadline, native512KiB headercap before bodyread, explicit positive finite trustedtimeout with no guesseddefault, serialread/write locks, no reconnect/retry, bounded wait_closed/abort, cancellationpropagation and closedflags.",
+    "direction_and_context": "Native existing directiontables/DTOs/runtimebrainwire unchanged. Outbound publicsend only nativeLINK_TO_CORE nonHELLO and provider equalconnectedhello. Incoming bodies use existing per-account Runner validation when applicable; no new result/admin/spawn authority.",
+    "hello": "Native RunnerHello reconstructed strictly, stored canonical bytes exact across all4 fields; decoder enforces canonical bytes andHELLO only. Pure echo helper doesnotmintstate; sole_ackTrue assignment252 follows actualconnect/auth/echo/samepeer/currentwriter guards. No app frames accepted beforeACK or lateHELLO afterward.",
+    "ordinary_oracles": "ExactHELLOcoordinates, preACK/lateHELLO/direction denial, actualwrongUID zeroHELLO/oneconnection, nativeframing truncation/oversize/deadline/cancel/abortFDclose, standalone clock/rate and invalidmetadata. No fake authenticated client.",
+    "source_separation": "NoCLI spawn/probe/account-switch/attest resource ownership. endpoint override is explicit controlledfixture use; coreuid1001 authority remains fixed. No production/router/authenticatedpositive claim from ordinary DATA tests."
+  },
+  "reviewer": "e1_guard_final_review independent of source author and ROOTmetadata",
+  "reviewer_actions": {
+    "new_inventory": 0,
+    "product_imports": 0,
+    "source_docs_Git": 0,
+    "spawn": 0,
+    "tests_native": 0,
+    "writes": "Only this cache integratedsource review"
+  },
+  "same_B6_integrated_batch": true,
+  "schema": "p6-b6-same-integrated-source-review-v1",
+  "source5_pins": {
+    "src/trader_domain/brain_wire.py": "5c128a457dbe77106df1c72ade443838147e1816bfbe91b2b59028b530119855",
+    "src/trader_harness/supervisor/link.py": "690bbe70464b3d66a10d11903a1bfff6dc92c8690ee59d7d82ed6f1da8c35405",
+    "tests/architecture/rules/scope_brain.py": "9676ecf6683a34ca16cd123a20a48b6e594ddb40b81c4966c30ce3218fb0ea23",
+    "tests/unit/brain/test_link_client.py": "17c30a858e8c2461d2bd589e81cb9f0770164b3661733c358514308d71fa17df",
+    "tests/unit/brain/test_prep_grok.py": "2e4d3e6c760072403819e092dbefcaa2b5a38520b93058e3a45c15f53b0171b4"
+  },
+  "source_ready": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-b6-core-link\\proof\\source-ready.json",
+    "sha256": "cd7ecaa8fd3ca54cd339b6b70ed9ca26e2d3d4dabaf3c81d24c2fb5ec2fa1d49"
+  },
+  "source_review_closed": false,
+  "status": "CHANGES_REQUESTED_ONE_PRIMARY_FRAME_BUDGET_FINDING",
+  "utc": "2026-10-25T23:25:50.238366+00:00"
+}

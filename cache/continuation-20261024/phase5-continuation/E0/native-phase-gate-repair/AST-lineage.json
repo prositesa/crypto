@@ -1,0 +1,104 @@
+{
+  "all_old_assertion_ast_sequences_exact": true,
+  "line_endings": {
+    "tests/architecture/rules/exec_static.py": {
+      "after_crlf": 0,
+      "before_crlf": 0
+    },
+    "tests/architecture/test_exec_static.py": {
+      "after_crlf": 0,
+      "before_crlf": 0
+    }
+  },
+  "new_assertion_count": 41,
+  "new_functions": [
+    "test_live_lock_accepts_the_real_native_module_and_aliases",
+    "test_live_lock_refuses_the_old_namespace_and_native_name_lookalikes",
+    "test_native_live_lock_origin_is_the_independently_named_config_module"
+  ],
+  "new_identity_fixtures_syntax": [
+    {
+      "gate_name": "phase_gate.live_lock_open",
+      "module_import": "from trader.config import phase_gate",
+      "snippet_sha256": "6444fdba4142914a9b7631d089195063d4bd46398979358e9dc15afe319ea961",
+      "test": "test_live_lock_accepts_the_real_native_module_and_aliases"
+    },
+    {
+      "gate_name": "pg.live_lock_open",
+      "module_import": "from trader.config import phase_gate as pg",
+      "snippet_sha256": "0ea881f96193edd9335f3eb1f5abe7ec614479dcf3de0804bef3ceae3aa9f403",
+      "test": "test_live_lock_accepts_the_real_native_module_and_aliases"
+    },
+    {
+      "gate_name": "pg.live_lock_open",
+      "module_import": "import trader.config.phase_gate as pg",
+      "snippet_sha256": "90413f3b38227d9bc50b7bf4c556234ef698eb316393e092f422cdc0d3092157",
+      "test": "test_live_lock_accepts_the_real_native_module_and_aliases"
+    },
+    {
+      "gate_name": "trader.config.phase_gate.live_lock_open",
+      "module_import": "import trader.config.phase_gate",
+      "snippet_sha256": "166cfe89e808bcab67b6540d6c8d82e43ea3508b8ab5d043bfe7d096e2bed529",
+      "test": "test_live_lock_accepts_the_real_native_module_and_aliases"
+    },
+    {
+      "gate_name": "live_lock_open",
+      "module_import": "from trader.config.phase_gate import live_lock_open",
+      "snippet_sha256": "b243d85b94bd06a4694be559b227101140cd3e3e6c8ce227595f89833a93346e",
+      "test": "test_live_lock_accepts_the_real_native_module_and_aliases"
+    },
+    {
+      "gate_name": "gate",
+      "module_import": "from trader.config.phase_gate import live_lock_open as gate",
+      "snippet_sha256": "06f95b072711f561e4814c60e8e57c7789df67314ec5e84ad9e03a9493704800",
+      "test": "test_live_lock_accepts_the_real_native_module_and_aliases"
+    },
+    {
+      "gate_name": "phase_gate.live_lock_open",
+      "module_import": "from trader_domain import phase_gate",
+      "snippet_sha256": "08fc73fd8794d0ee21a9c96c88f0f170fd49125b513d20e6840186bd6c94b533",
+      "test": "test_live_lock_refuses_the_old_namespace_and_native_name_lookalikes"
+    },
+    {
+      "gate_name": "gate",
+      "module_import": "from trader_domain.phase_gate import live_lock_open as gate",
+      "snippet_sha256": "9609621adf4ebc1ee633219015cafbdf3035b84c8871ba0eba40faa8025e7e68",
+      "test": "test_live_lock_refuses_the_old_namespace_and_native_name_lookalikes"
+    },
+    {
+      "gate_name": "phase_gate.live_lock_open",
+      "module_import": "from example import phase_gate",
+      "snippet_sha256": "8b4ae3b5afabb0de892e9beea875fdf1684a1ad8f978d5347004ea9e4b04c4c2",
+      "test": "test_live_lock_refuses_the_old_namespace_and_native_name_lookalikes"
+    },
+    {
+      "gate_name": "phase_gate.live_lock_open",
+      "module_import": "from trader.config_extra import phase_gate",
+      "snippet_sha256": "188b8d3081c211d9f6df75ce01c5294c7466e0eaee94049d7d21d0e2b1e288ae",
+      "test": "test_live_lock_refuses_the_old_namespace_and_native_name_lookalikes"
+    },
+    {
+      "gate_name": "pg.live_lock_open",
+      "module_import": "from trader.config import phase_gate_extra as pg",
+      "snippet_sha256": "164700606f5f837c1d51a78c4ff6bc41f5f00432ee4b01bc396a81a640a8f3b5",
+      "test": "test_live_lock_refuses_the_old_namespace_and_native_name_lookalikes"
+    },
+    {
+      "gate_name": "gate",
+      "module_import": "from trader.config.phase_gate import live_lock_open_extra as gate",
+      "snippet_sha256": "65b80af59da594c4376654e8b5e422653e510593a1b40a1e4a531334576090f8",
+      "test": "test_live_lock_refuses_the_old_namespace_and_native_name_lookalikes"
+    }
+  ],
+  "new_test_definition_count": 22,
+  "old_assertion_count": 35,
+  "old_test_definition_count": 19,
+  "only_changed_old_functions": [
+    "test_capabilities_are_constructed_only_by_their_owner",
+    "test_live_lock_requires_the_native_gate_and_the_configured_phase_requirements"
+  ],
+  "rule_byte_delta_exact_one_literal": true,
+  "rule_whole_module_inverse_literal_ast_exact": true,
+  "source_files_unchanged": 335,
+  "wrong_argument_test_body_exact": true
+}

@@ -1,0 +1,12 @@
+{
+  "expected_cases_from_static_decorators": 18,
+  "notes": "1 affected ownership positive,4 original negative cases (two namespace corrections),1 independent actual-native origin,6 real identity/aliases,6 old namespace/lookalikes. No pytest collection claim; ROOT validates final native selection.",
+  "selectors": [
+    "tests/architecture/test_exec_static.py::test_capabilities_are_constructed_only_by_their_owner[LiveLockOpen-src/trader/adapters/binance/license.py]",
+    "tests/architecture/test_exec_static.py::test_live_lock_requires_the_native_gate_and_the_configured_phase_requirements",
+    "tests/architecture/test_exec_static.py::test_native_live_lock_origin_is_the_independently_named_config_module",
+    "tests/architecture/test_exec_static.py::test_live_lock_accepts_the_real_native_module_and_aliases",
+    "tests/architecture/test_exec_static.py::test_live_lock_refuses_the_old_namespace_and_native_name_lookalikes"
+  ],
+  "status": "SOURCE_PROPOSED_NOT_COLLECTED_OR_EXECUTED"
+}

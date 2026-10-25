@@ -1,0 +1,57 @@
+{
+  "after": {
+    "tests/architecture/rules/exec_static.py": "24718a90919ebed812abf61281a060926b8b029b5103f823983935380dff5734",
+    "tests/architecture/test_exec_static.py": "3322450706dd215de1ad376c33831d35d960bfd4c08359f92eb7b31206947aa4"
+  },
+  "all_old_assertions_preserved": true,
+  "all_product_source_unchanged": 335,
+  "before": {
+    "tests/architecture/rules/exec_static.py": "57b564c1ce0fdb237338b4d96e3838751c865df185beaafbf27b5dcf8328b35d",
+    "tests/architecture/test_exec_static.py": "655d7bddac24fcc63d59f91b860b3a02f5bd3c80ed5ce28813a80266ff7d79d6"
+  },
+  "checks": {
+    "Docker_native_gate_operations": 0,
+    "Git_stage_commit_push_operations": 0,
+    "format_two_files": "PASS r1; changed test r2 PASS",
+    "native_project_import_execution": 0,
+    "pytest_collection_or_execution": 0,
+    "ruff_check_and_format_final_test": "PASS r2",
+    "ruff_check_rule": "PASS in r1 (no rule finding; final rule exact same bytes)",
+    "strict_mypy_actual_context_two_files": "PASS r1; final one-import-blank-line AST exact qualification, no repeat",
+    "syntax_compile_ast": "PASS"
+  },
+  "evidence": {
+    "AST-lineage.json": "4cb0d8e692dc00955928e641c37a8bd599fea1c946bdb8e6ede3c553584ce310",
+    "before-import-whitespace.py": "3b81d5bfc45e7063295f1f1767ef757f75e742b71569b1b0b482909d2b0cea93",
+    "exec_static.py": "24718a90919ebed812abf61281a060926b8b029b5103f823983935380dff5734",
+    "exec_static.py.patch": "18b9b94913d8a7950582d32fd9615a0f36245e6f3a3e28b676f5a65cbc3176f4",
+    "import-whitespace-qualification.json": "961a563c494045638f0357a94083efe7eb140a999ff9f871bdc197327428d4db",
+    "mypy-r1.json": "317b8efb0e817a21f8ce82014ccaaa1e30d4570afe231d9acf0b0090f81c277b",
+    "mypy-r1.log": "f9b031e5c45aa702cd4fef028d465551cb20a2c4698e0913c7b00766b20ac4d8",
+    "native-authority.json": "e7cc71982e0b082bc71fdb31069a276bde2e405b8de9817cb2bc3a074def8030",
+    "native-selection-proposed.json": "6c55f8e40ae69d402556329675a22e3cdaff932b6585ce5a499a604a15fb313c",
+    "protected-source-after.json": "cea9ac85936cb4847c2cbf9a39beb09b623cf4fbcbf0ff6512b59c27fb31b005",
+    "protected-source-before.json": "8a917a7b831777cb56d1ed5521fe375f3483e20ea49b7eea8fa88cef0ded98d0",
+    "ruff-check-r1.log": "5b6af111963aad1df301bb97df65c5aaabcb20ccb64a29089c9fb35efaf9f109",
+    "ruff-check-r2.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "ruff-format-r1.log": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938",
+    "ruff-format-r2.log": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50",
+    "ruff-r1.json": "c31b8797a7ad1498bec34c82b71046361ad4d9f04c63417b147e8480c6f166bd",
+    "ruff-r2.json": "a60ca4f9761fcad053b05c5ba676f811a9a57f44e4533b66073e44070cbfb02d",
+    "test_exec_static.py": "3322450706dd215de1ad376c33831d35d960bfd4c08359f92eb7b31206947aa4",
+    "test_exec_static.py.patch": "387317212257edde234bc1c13c5ebc435cf197456115946a93b97878ec5380d4"
+  },
+  "expected_affected_cases_from_source": 18,
+  "fix": "Exact existing native trader.config.phase_gate.live_lock_open identity replaces nonexistent trader_domain namespace. Correct int-valued Settings.get fixtures, real module/alias positives, old namespace/lookalike negatives, actual-native independent module/source path provenance.",
+  "issues": [],
+  "limitations": [
+    "Native affected check not run by author; ROOT owns checkpoint/archive/native.",
+    "The guard continues its existing configured-key reference check; this bounded identity repair does not claim full Python value/type/flow proof.",
+    "Old gate52643 immutable archive untouched and not stopped."
+  ],
+  "new_fixture_cases": 13,
+  "next": "ROOT records source+HANDOFF and runs the affected Linux selection on a new immutable checkpoint. Existing original failure and gate results retained.",
+  "owner": "kr4_review",
+  "status": "SOURCE_READY_PR14_F01_FIXED_STATIC_GREEN_NATIVE_PENDING",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e0-guardrails"
+}

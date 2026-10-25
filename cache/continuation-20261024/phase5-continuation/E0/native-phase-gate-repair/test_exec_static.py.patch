@@ -8,16 +8,15 @@
  
  import pytest
  
-@@ -23,6 +26,8 @@
+@@ -22,6 +25,7 @@
+     python_files,
      scan_text,
  )
- 
 +from trader.config.phase_gate import live_lock_open as native_live_lock_open
-+
+ 
  ENGINE = "src/trader/execution/engine.py"
  
- 
-@@ -141,9 +146,10 @@
+@@ -141,9 +145,10 @@
      owned_source = source
      if constructor == "LiveLockOpen":
          owned_source = (
@@ -30,7 +29,7 @@
          )
      assert scan_text(scan_exec_boundaries, owned_source, owner) == []
      assert scan_text(scan_exec_boundaries, source, "src/trader/sys/service_extra/trade_wiring.py")
-@@ -158,9 +164,9 @@
+@@ -158,9 +163,9 @@
      [
          "LiveLockOpen(True)",
          "from example import live_lock_open\nLiveLockOpen(live_lock_open(passed, requires))",
@@ -42,7 +41,7 @@
              "phase_gate.live_lock_open(passed, requires)\nLiveLockOpen()"
          ),
      ],
-@@ -168,6 +174,58 @@
+@@ -168,6 +173,58 @@
  def test_live_lock_requires_the_native_gate_and_the_configured_phase_requirements(
      source: str,
  ) -> None:

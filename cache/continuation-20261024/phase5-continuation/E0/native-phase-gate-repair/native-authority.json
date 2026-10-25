@@ -1,0 +1,21 @@
+{
+  "actual_native_path": "src/trader/config/phase_gate.py",
+  "actual_native_sha256": "4f8de2841b728cf77d2e35e0cbe48ba933d883d7c901d19deb1bfcb931d38b04",
+  "decision": "The valid AST examples obtain the configured int with settings.get(keys.PHASE_LIVE_REQUIRES). Passing the key descriptor directly was a fixture type mismatch. Rule logic remains unchanged apart from exact native module identity; no extra expression/type analysis is claimed.",
+  "function": "live_lock_open",
+  "key_declaration": {
+    "line": 344,
+    "path": "src/trader/config/keys.py",
+    "value": "int_key('phase.live_requires', default=LIVE_LOCK_PHASE, ge=LIVE_LOCK_PHASE, le=PHASE_COUNT, source='AR-D-04, RD-Q-03 (software live lock confirmed by the user; no departure touches it)')"
+  },
+  "line": 73,
+  "live_requires_type": "int",
+  "passed_phases_type": "Collection[int]",
+  "returns": "bool",
+  "settings_get": {
+    "key_type": "Key[T]",
+    "line": 54,
+    "path": "src/trader/config/settings.py",
+    "result_type": "T"
+  }
+}

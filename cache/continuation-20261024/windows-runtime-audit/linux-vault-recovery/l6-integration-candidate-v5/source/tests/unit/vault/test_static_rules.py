@@ -5,6 +5,7 @@ that the scan really fails on a violating snippet.
 """
 
 import ast
+import hashlib
 from pathlib import Path
 
 import pytest
@@ -473,16 +474,49 @@ def _io_bindings(tree: ast.Module) -> list[tuple[ast.AST, set[str]]]:
     return list(merged.items())
 
 
+def _verified_masker_replacements(tree: ast.Module) -> set[ast.Call]:
+    # Existing, independently reviewed pure string replacement only. This is a
+    # call identity allowlist, never an allowance for a filename or annotation.
+    expected = "afc3e118974818e0f501ccc3b3e8f1fd038e6cc34ae7b11fdb889cb34338bfcc"
+    methods = [
+        method
+        for cls in tree.body
+        if isinstance(cls, ast.ClassDef) and cls.name == "Masker"
+        for method in cls.body
+        if isinstance(method, ast.FunctionDef) and method.name == "mask"
+    ]
+    allowed: set[ast.Call] = set()
+    for method in methods:
+        encoded = ast.dump(method, include_attributes=False).encode("utf-8")
+        if hashlib.sha256(encoded).hexdigest() != expected:
+            continue
+        allowed.update(
+            node
+            for node in ast.walk(method)
+            if isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and isinstance(node.func.value, ast.Name)
+            and node.func.value.id == "text"
+            and node.func.attr == "replace"
+        )
+    return allowed
+
+
 def linux_file_writes(source: str) -> list[str]:
     tree = ast.parse(source)
     found: list[str] = []
     uses = dict(_io_bindings(tree))
+    verified_string_calls = _verified_masker_replacements(tree)
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call):
             continue
         names = uses.get(node.func, set())
         found.extend(sorted(names & (LINUX_WRITE_APIS | {"open"})))
-        if isinstance(node.func, ast.Attribute) and node.func.attr in LINUX_PATH_WRITE_METHODS:
+        if (
+            isinstance(node.func, ast.Attribute)
+            and node.func.attr in LINUX_PATH_WRITE_METHODS
+            and node not in verified_string_calls
+        ):
             found.append(node.func.attr)
     return found
 
@@ -731,3 +765,34 @@ def test_explicit_global_uses_module_origin_instead_of_an_enclosing_parameter() 
         "    return leak"
     )
     assert linux_forbidden_uses(source) == {"os.getenv"}
+
+
+def test_verified_native_masker_string_replacement_is_not_a_filesystem_write() -> None:
+    source = (PACKAGE / "scrub.py").read_text(encoding="utf-8")
+    assert linux_file_writes(source) == []
+
+
+@pytest.mark.parametrize(
+    "appended",
+    [
+        "\nimport os\ndef leak(fd, value):\n    os.write(fd, value)\n",
+        ("\nfrom pathlib import Path\ndef leak(path, value):\n    Path(path).write_bytes(value)\n"),
+        "\ndef leak(path, destination):\n    path.replace(destination)\n",
+    ],
+)
+def test_masker_call_exception_cannot_hide_another_native_or_path_writer(appended: str) -> None:
+    source = (PACKAGE / "scrub.py").read_text(encoding="utf-8")
+    assert linux_file_writes(source + appended)
+
+
+def test_changing_the_verified_masker_method_revokes_its_single_call_exception() -> None:
+    source = (PACKAGE / "scrub.py").read_text(encoding="utf-8")
+    original = "    def mask(self, text: str) -> str:"
+    assert source.count(original) == 1
+    changed = source.replace(original, original + "\n        changed_body = True", 1)
+    assert "replace" in linux_file_writes(changed)
+
+
+def test_an_arbitrary_string_annotation_does_not_grant_a_replace_exception() -> None:
+    source = "def unrelated(text: str) -> str:\n    return text.replace('a', 'b')"
+    assert linux_file_writes(source) == ["replace"]

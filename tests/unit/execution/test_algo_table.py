@@ -843,7 +843,7 @@ def test_engine_untimed_query_cannot_erase_known_time_and_adopt_older_cancel() -
         assert evidence.result is not None
         assert evidence.result.snapshot is not None
         native = vm.VenueOrder.model_validate(
-            {**evidence.result.snapshot.model_dump(), "update_time_ms": update_ms}, strict=True
+            evidence.result.snapshot.model_copy(update={"update_time_ms": update_ms}), strict=True
         )
         current, effects = machine.apply_algo_evidence(
             current,

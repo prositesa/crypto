@@ -1539,6 +1539,8 @@ def test_r12_check_computes_a_preview_on_one_native_public_graph(
                 "10000",
             ],
         )
+    if code != EXIT_OK:
+        evidence.emit_failure()
     assert code == EXIT_OK, (stdout, stderr, wiring.results, evidence.payload())
     assert stderr == ""
     assert risk_inputs.OFFLINE_GUARD_NOTE in stdout
@@ -1899,6 +1901,8 @@ def test_r12_check_native_calculation_reads_every_position_of_the_explicit_book(
         assert code == exit_code_for_verdict(wiring.results[0].verdict)
         assert wiring.runtime is not None
         account = wiring.runtime.account.account(RiskBook.PAPER, VenueId.BINANCE)
+    if account is None:
+        evidence.emit_failure()
     assert account is not None, evidence.payload()
     expected = {row.held.key for row in risk.read_book_file(str(DATA / "book_four_longs.json"))}
     assert len(expected) == 4
@@ -1988,6 +1992,8 @@ class _R12FailureEvidence:
         gate = self.gate
         inputs, policy = gate.inputs, gate.policy
         market = gate.market
+        mark = None if market is None else market.mark
+        fees = None if gate.spec is None else inputs.fee_rates(gate.spec.key)
         liquidity = None if market is None else market.liquidity
         volume = None if liquidity is None else liquidity.volume
         top = None if liquidity is None else liquidity.top
@@ -2000,6 +2006,10 @@ class _R12FailureEvidence:
             "spec_present": gate.spec is not None,
             "onboard_ms": None if gate.spec is None else gate.spec.onboard_ms,
             "market_present": market is not None,
+            "mark_at": None if mark is None else mark.as_of_utc_ns,
+            "mark_funding_present": mark is not None and mark.funding_rate is not None,
+            "fees_at": None if fees is None else fees.as_of_utc_ns,
+            "max_fee_age_ns": gate.settings.fee_max_age_ns,
             "source": None if liquidity is None else liquidity.source.value,
             "volume_at": None if volume is None else volume.as_of_utc_ns,
             "volume_value": None if volume is None else str(volume.quote_volume_24h),
@@ -2018,6 +2028,31 @@ class _R12FailureEvidence:
             ),
         }
         return result
+
+    def emit_failure(self) -> None:
+        """Write bounded allowlisted JSON only after an existing predicate has failed."""
+        encoded = json.dumps(
+            {"r12_failure_evidence": self.payload()},
+            ensure_ascii=True,
+            allow_nan=False,
+            separators=(",", ":"),
+            sort_keys=True,
+        )
+        max_bytes = 32 * 1024
+        if len(encoded) + 1 > max_bytes:
+            encoded = json.dumps(
+                {
+                    "r12_failure_evidence": {
+                        "size_limit_exceeded": True,
+                        "encoded_bytes": len(encoded) + 1,
+                        "max_bytes": max_bytes,
+                    },
+                },
+                ensure_ascii=True,
+                separators=(",", ":"),
+                sort_keys=True,
+            )
+        sys.stderr.write(encoded + "\n")
 
 
 def _r12_native_exception_label(

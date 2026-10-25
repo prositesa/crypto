@@ -1,8 +1,8 @@
 ---
 
-## 2026-10-25 current: source review E0 resolved, native queued, SF1 claimed
+## 2026-10-25 current: PR10MERGED; E0correctedgateactive; SF1boundedclosed; S09actualcodeclaimed
 
-Canonicaloriginal ONmain, same sharedmemory/cache; closedPR18branchdd7a frozen, do notuseold sixrootcheckpoint writer. Runtime productLinuxonly; router/accounts deferred.
+Canonicaloriginal C:/Users/NSDAA/CRYPTO ONmain; same existingmemory/cache. ClosedPR18Linuxdd7a andPR10KR609f tasktreesFROZEN reviewcopies. Do notuseoldcheckpoint_current.py sixrootwriter. AutomationautomationPAUSED; activework andCRYPTOsyncwatchercontinue. AllhostPython-I-Xutf8/explicitUTF8. Router/accounts/paidcalls/fakecaptures/attest/pins/LIVEdeferred.
 
 ## Now (single current state; 2026-10-25; owners remain on the work board)
 
@@ -29,25 +29,25 @@ Canonicaloriginal ONmain, same sharedmemory/cache; closedPR18branchdd7a frozen, 
   all user answers preserved. Receipts feature-linux-merge-resolution/ and finalization/.
   PR14 risk fixture now55a76692 after accepted native Linux factory binding; all359assertion
   predicates and V5 diagnostic preserved. Olddfb wholefile identity is not claimed current.
-- **Three authoritative gates RUNNING ONCE:** KR6-LINUX-MAIN-SOURCE d513/1308pins/ZIP2444b55d
-  label KR6-LINUX-MAIN-ACCEPTANCE session33790; P5-E0-LINUX-MAIN-SOURCE 1f90/1300/ZIP3bd17fe1
+- **Authoritative gates:** PR10 fullstrictGREEN d513/all1308/ZIP2444b55d/raw d9b49ade;
+  A35199PASS+B35199PASS/0failerrorSkip, session33790 CONSUMED/no replay; P5-E0-LINUX-MAIN-SOURCE 1f90/1300/ZIP3bd17fe1
   label P5-E0-LINUX-MAIN-ACCEPTANCE session52643; P6-FOUNDATIONS-LINUX-MAIN-SOURCE 6f90/1379/
-  ZIP3522df9a label P6-FOUNDATIONS-LINUX-MAIN-ACCEPTANCE session97452. Frozen archives unchanged,
+  ZIP3522df9a label P6-FOUNDATIONS-LINUX-MAIN-ACCEPTANCE session97452 CONSUMED RED (oneuniqueS09failure). Frozen archives unchanged,
   official strict447/resources/6slots/locks/profiles unchanged. PR10tools GREEN types964/
   23contracts/Ruff/988format/locks; oldsourcePR14tools GREEN types963/28contracts/Ruff/986format/
-  locks. Full terminal results pending; PR13 queue wait is not failure. Let all finish naturally.
-- **Final source reviews:** PR10 CLOSED0findings50924602 on d513; gate pending, original six
+  locks. PR14oldsource terminalRED146ee286:35262PASS+2FAIL each/0errorSkip; session52643 CONSUMED. PR13terminalRED aa41:35692PASS+1FAIL each/0errorSkip; no rerun.
+- **Final source reviews:** PR10 CLOSED0findings50924602 on d513; strictfullGREEN35199each/d9b49ade. Original six
   StageA RED/raw02377 and diagnostic6PASS/da5b NONREPRODUCTION retained, no guessedclockfix.
-  PR13 CLOSED0newfindings59e2b621 on6f90/all1379/99files; whole gate and corpus debt separate.
+  PR13 SOURCECLOSED0newfindings59e2b621 on6f90/all1379/99files; actualfullgateREDaa41/oneuniqueS09case, no acceptance.
   PR14 SAMEFINALBATCH CLOSED0open sourcefindings after resolution19407040, original2bf6
   preserved. Actual correctedhead5bea504cc4796f5d1d2349bb8ef75c3a71121d4c/rule24718a90/
   test33224507/source-readyc362b17c pushed. ONLY actualnativeidentity literal changes inrule,
   genuine configuredint fixtures/6nativealiases/6lookalikerejections/independentactualorigin;
   35oldassertAST retained/41total/335src unchanged, syntax/Ruff/format/mypy2 GREEN.
   Newsource archiveP5-E0-NATIVE-GATE-FIX-SOURCE/all1300/ZIPd64f96ae frozenbyteexact.
-  ActualaffectedLinuxselection5selectors/18source-expectedcases session91352 QUEUED behind
-  original6slotjobs, notcollected/PASS. Oldgate52643 continues on immutable1f90, not acceptance
-  of correctedsource. Requiredcorrectedsourceacceptance pending; propagate accepted E0 toPR15.
+  ActualaffectedLinux5selectors/18cases PASS0failerrorSkip, session91352 CONSUMED, raw
+  1d1aad3d/source5bea/all1300unchanged/actualWTatstart exact; no replay. Oldgate52643 continues on immutable1f90, not acceptance
+  of correctedsource. Requiredcorrectedsourceacceptance pending after acceptedPR10integration; then propagate E0 toPR15.
 - **P5 retained evidence / open work:** models148 qualified143+5, IDs94, writes426, OP4x2actual10k;
   UserEvent c46eb815/a574dfb6 actual133PASS/b8bbad93; scope56/f074 plus scanner1/86bb;
   VenueEvents2/45044f67; cross-book property1d211602 actual100valid/0failing0invalid/0b62f1bd,
@@ -70,29 +70,58 @@ Canonicaloriginal ONmain, same sharedmemory/cache; closedPR18branchdd7a frozen, 
   plus old15 NONTERMINAL source-order controls from97c0/2df71458. Original V5INFRA/0single16
   packet remains, no fabricated16IDs/fresh15pass claim; independent review accepts bounded
   kernel adequacy, not full IMAGE/P6. Do not repeat completed22/65/149/unchanged15.
-- **P6 actual corpus / remaining code:** primaryreview17000e3f confirms111 required=
-  4xS01-S26+7controls,110 present, missing only grok_cliS09, no extras/duplicates.111 is correct;
-  S09 is not minimum CAPTURED subset, which already exists as metadata. Trusted observer and
-  actual unverified Grok shape unfinished: no invented event/capture/pin and no count waiver.
-  SF1/RootPolicy/charter/attestation/authorityledger/observer/context/runtime wiring/fullP6
-  OPEN, four production pins UNKNOWN/publicentryHELD. Provider reviewer CLAIMED primary
-  inventory/first disjoint source proposal; frozen PR13head6f90 untouched. No accounts needed
-  to advance independent programming; actual account/capture acceptance stays deferred.
-- **P6 SF1 verified READ kernel CLAIMED (source not yet implemented):** primaryproposal
-  ee890804/sourceproof18b71f02 accepted as bounded prerequisite; original existing SI vault
-  and SI11 work preserved, no duplicate fsio candidate found in bounded inventory. Temporary
-  taskworktree C:/Users/NSDAA/.codex/worktrees/p6-sf1-read/CRYPTO, branchcodex/p6-sf1-read
-  basedon6f90. Provider author DIRECTONLY new src/trader_safebox/fsio.py and
-  tests/safebox/frozen/test_fsio.py. ROOT owns2newMANIFEST FILE/INVARIANT hashrows and docs/
-  Git/native. Descriptor-relative nofollow/nonblock/regular/nlink1/bounded-copy+verify/use
-  samecopy and actual filesystem rejection/cleanup tests. No crossvaultimports/faketrust/
-  runtimewiring/paidcalls. SF1WRITE andactualsignedloader/authority remain OPEN. FrozenPR13
-  worktree/archive/gate97452 unchanged. Publishexactclaimbeforeauthor starts.
+- **P6 S09 actualRED/architecture clarified, no inventedcell:** source6f90/all1379/aa41
+  A35692PASS+1FAIL/B35692PASS+1FAIL/0errorSkip remains; exactmissingGrokS09/111required110present.
+  Primary17000 retained/no recount. Earlierfivepathproposal6577 corrected byarchitectural
+  addendum9427b00c: SAFE_BOX cannotimportdomainobserver, AttestFrame remains successonly,
+  actualbackend abstract. Closure requires SBproducer+ownedpipes/controlEOF -> newnegative
+  faultprotocol/server(noattest) -> independentlycodedUID1120authenticatedIPCclient -> native
+  normalization/classify/refusal. No crossimport/sharedmodule/grant/forgedobservedflag/enum.
+- **P6 nextactualprogramming CLAIMED:** handoff_audit NEWONLY SBattestd/tool_watch.py and
+  tests/safebox/attestd/test_tool_watch.py in SAMEPR13branch/currentsource9f0 (beforeDOCclaim).
+  OneSB-only strictincrementalGrokDOCtool detector+realownedpipe/controlEOF consumer; native
+  localcontrolledwriter iscomponentproofonly, notvendor/UID1120/productionattestationproof.
+  ROOT2manifestFILErows/docs/Git/native. No S09fixtureyet: kernelalonekeeps110/actualRED,
+  frozenjsonargv/current1.0.52channelstillUNVERIFIED, accounts/router/paidcalls/LIVEdeferred.
+- **SF1 boundedREAD+WRITE component CLOSED, notfullgate/P6:** e070/all1393/ZIPd08b7de5,
+  producer8fdecaec/test1287de04/manifest5f442e16. Actualaffected7PASS0failerrorSkip/raw920f0092
+  (hardlinkno-op+postswap+3realwrite modes+dirfsync+wholeSCOPE1), native87785 CONSUMED.
+  SAMEfinalbatch resolutiona870ad70 CLOSED0openfindings, original6da3HOLD/fa219RED retained.
+  Old42defs/142asserts+entiretestprefix byteexact; original107passes sourcequalified, no blind
+  replay/fresh109/fullgateclaim. Read/Writemechanics usable; orphanmaintenance/consumeruidgid/
+  actualtrust/signatureloader/approval/seq/authority andfullP6 remainOPEN. PRbranchsource is
+  preserved; requiredwholegate waitscoherentacceptedE0+realS09dependency, no knownREDreplay.
+- **E1 eightcampaign preparation COMPLETE e74fd7d5 (native0):** cache builder59885027 and
+  savedresultsauditor4dca2e95/strict4driverbytesexact/static8PASS. No archivebound untilactual
+  acceptedE0. ROOTrelease pins actualhead/manifest/ZIP/image/gate/profile/locks/adoption and
+  acceptedE0receipt; onlythen unchangeddriverprepare and firstcausal8trials/restoredchecks.
+  Old100valid remains100, missing4historicalIDsUNKNOWN/no aliases orkillcredit.
+- **PR10 CLOSED/MERGED actualGitHub2026-10-25 14:35:58UTC:** expected09f64e9f ordinary
+  mergeda63bcc48cbc3d7108b2dd7af389e4b56eeb4fcfa; GitHubmerged=true/stateclosed/headexact,
+  readback pr10-final-acceptance-and-merge/GitHub-merged-readback.json. Accepted sourced513/
+  all1308/ZIP2444b55d/strict35199each0skip/raw d9b49ade/sourcefinal50924602/K6-5/117 retained;
+  finalhead09f differsONLYHANDOFF. Canonicalmain receivedactuala63 (whole non-doc sourceexact
+  acceptedd513). This follow-up recordsresults only. ClosedPR10tasktree09f is frozen reviewcopy,
+  do notadvanceclosedbranch. FullKR6/runtime/registry/router/accounts/LIVE separateOPEN.
+- **E0 actual full gate TERMINAL RED:** 1f90/all1300/raw146ee286, A35262PASS+2FAIL and
+  B35262PASS+2FAIL/0errorSkip. Bothunique failures are exec_static signingbaseline tests:
+  oldkeypairs pin and newLinuxfileformat absent despitebindingA3/acceptedPR18. No newR12
+  failureIDs/causefixclaim. Session52643 CONSUMED. Conditional55029 CONSUMED andcorrectly
+  DIDNOTlaunchwholegateond744 becauseoldresultRED. Archive d744/all1312/ZIPa733 preserved,
+  not accepted/futurebaselinefix. No retryorpassedcohortreplay.
+- **E0 A3 sourcefinal+actualaffectedCLOSED:** sourcef1cc6e6f/all1312/ZIP420b429a,
+  correctedrulea61e/testd3b3 source-ready9aa3; SAMEfinalreviewresolutiond0d72c91 CLOSED0open.
+  Actual5PASS0failerrorSkip/raw5c9a9338/session26952 CONSUMED. NativeLIVE18oldproof unchanged,
+  no replay. Officialcorrectedwholegate P5-E0-A3-CORRECTED-ACCEPTANCE session53776 RUNNING
+  ONCE onexactf1cc; tools/legsresultpending, noacceptanceinferred. Old146ee286+conditional
+  stopped55029 remainhistorical. MergePR14onlyafterthisactualsourcegateGREEN, thenaccepted
+  dependency/8E1campaign/finalgate. P6branches takereviewedE0dependencybeforetheirfuturefull
+  gates (mergeonlyafterE0GREEN) toavoidingold-sourcewholegate replay.
 - **Workflow / NEXT:** claimed routine fixes and necessary checks advance without micro-review
   blocking (user893-907, AGENTS2d5161fb). One final integrated independent review per actual PR
   plus required source gates before merge; never infer acceptance from mergeable/emptyCI.
-  Merge reviewed GREEN PR10 when actual new gate completes, expectedhead and GitHub result
-  verified; PR14 after real correction/acceptance, then PR15 dependency/campaign/finalgate.
+  PR10 actualscope MERGEDa63/GitHubverified, no pendingPR10merge; integrateitsacceptedcode
+  intoactiveE0 before requiredcorrectedsourcegate, preserveoldnativegatesnaturally; PR14 after real correction/acceptance, then PR15 dependency/campaign/finalgate.
   Continue disjoint P6 source task after primary proposal/claim. No repeats of completed gates.
   Ordinary merge/push/sync only, no force/rebase/reset/refdeletion; unsupported auto-merge
   setting already checked, no repeat PATCH/purchase. Preserve sync lock/watcher/refused7697
@@ -100,7 +129,7 @@ Canonicaloriginal ONmain, same sharedmemory/cache; closedPR18branchdd7a frozen, 
   together and update existing shared memory before any pause.
 
 
-## Historical metadata/content retained bytes
+## Historical metadata/content (retained bytes)
 
 name: pr-workflow
 description: Since 2026-10-23 the user wants new work reviewed through GitHub pull requests; where the open PR is and how Claude/Codex continue it

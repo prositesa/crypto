@@ -133,34 +133,55 @@ commit. History stays in git; this file says only what is true now.
   Sameofficialstrictgate447/resources/6slots/limits/profiles/locks; no duplicate/restart.
   PriorPR10sixStageARED andPR14twoR12RED remainhistoricalactualfailures, focusednonrepros
   unchanged; newLinuxdependency/scopeintegration requires theseactualnew-source gates.
-- **Final independent reviews CLAIMED (no implementation authors):** foundation_final_review
-  reviewsactualPR10 thenPR14 scope/diffs/old+newqualifiedevidence; provider_final_review
-  fullboundedPR13 protocol/profile/server/IMAGEkernel scope andqualifiednativeproofs.
-  Cache-only claim feature-final-review-and-e1-clarification-claim/claim.json; publishbeforestart.
-  No repeatedsource/coregates, no per-slice reviewblocking; ONEfinalbatch peractualPR beforemerge.
+- **Final independent source dispositions actual:** PR10 CLOSED50924602/head d513, zero
+  findings; full13non-doc delta/native sourcepins/capture5bytes/StageAassertions exact.
+  PR14 CHANGES_REQUIRED oneP2 PR14-F01/report2bf6d86c: exec_static.py347 accepts nonexistent
+  trader_domain.phase_gate.live_lock_open instead of real trader.config.phase_gate.live_lock_open.
+  Positivefixture usedmissingmodule. ROOTclaims exact2files repairKR4 below; native/config/
+  risk/clocks/limits untouched. Oldscopegate52643 continues onfrozen1f90, notsourcefix acceptance.
+  SourcePR13 CLOSED59e2b621/head6f90/zero newconcretefindings, all1379pins/99files exact;
+  boundedkernel15NONTERMINAL+actualLAST1 adequatee7bf, nofake16packet/fullP6claim.
+  Nativegatesremainseparate: PR10toolsmypy964/23contracts/Ruff/988format/lockGREEN;
+  PR14oldsource toolsmypy963/28contracts/Ruff/986format/lockGREEN, DOESNOTcloseP2.
+- **PR13 real corpus debt (no waiver):** independentprimary17000e3f confirms111 required
+  cells=4xS01-S26+7controls;110present/nomissingexceptgrok_cliS09/noextrasduplicates.
+  111 includesS09 andisnotclerical; S09isnotminimumCAPTURED subset (requiredCAPTUREDminimum
+  metadataalreadyexists). Trustedobserver/unverifiedGrokshape isunfinished; no enum/event/
+  capture/pin may be fabricated. Code workSF1/policy/charter/custody/receiver/ledger/context
+  independent; anyactualCLI/accountcaptureacceptance staysuserDEFERRED. Keepgate111intact.
 - **IMAGE boundedkernel proof ROOTqualifiede7bfdc41:** actualLAST1d065/rootUID0/optimize0/
   nativechildreaped32512exit127/no targetexec +prior15NONTERMINALsource-ordercontrols97c0.
   OldINFRA/0single16packet preserved; no fake16IDs/fresh15PASS claim. Helper1e00/testbe7
   unchangedbymainintegration; ordinary22/server65/profile149 retainedqualified/no repeats.
   WholeIMAGE/SF1/policy/charter/attestation/authorityledger/toolobserver/context/Phase6 OPEN.
-- **E1 traceability repair proposal CLAIMED:** missingM5fourdefinitionsnotrecoveredafterbounded
-  history75efd810. Handoff_audit preparesCACHEONLY authorityassessment+concreteeightfault
-  contract-basedcatalogue/possibleverification-planerratum onactualPR15 source15f21350;
-  preserveknown4/allproductrules/count>=8, no guessedoriginalIDs/equivalence orkillcredit.
-  No editingexistingPLAN/code/tests/native fromthisclaim. ROOT+independentreviewdisposition
-  neededbeforeadoption; fullE1gate stillafterE0dependencyacceptance, no currentE1closure.
-- **NEXT:** consumeactual3gates+independentreviews, fixonlyactualnewfindings andmergeeachreadyPR
-  expectedheadwithoutnewpermission; prepareE1concreteverificationclarification inparallel.
-  Originalcanonical/main/Claude-memory authority, closedPR18WTdd7 frozen; no oldPhase4/
-  Linux/nonce/ARM/componentreplay. Accounts/paidcalls/fakecaptures/attest/router/LIVE deferred.
+- **E1 concreteverification clarification ready81d58cd7/catalogue33332623/report39cae187:**
+  preserveknown4faults +NEWdistinctbookhash/scopeowner/Decimalquantity/untrustedSnapshot faults,
+  exactcurrentproducer+independentexistingoracles, syntax-only/native0. Originalmissing4IDs
+  remainUNRECOVERED, no aliases/equivalence/kills. ActualP5PLAN363d7567 (LinuxPLAN e6e503 is
+  differentfile), existingPLAN/code/tests untouched. Oneinsertionproposed preservingoldrow;
+  independentauthority/adequacy reviewCLAIMEDfoundation_final_review beforeROOTdisposition.
+- **New parallel claims e0-native-gate-fix-and-next-work-claim/claim.json:** KR4 DIRECTONLY
+  PR14 tests/architecture/rules/exec_static.py +tests/architecture/test_exec_static.py,
+  exactnativeidentityfix/realoriginpositive+wrongnamespacelookalikes; no otherfiles/Git/native.
+  Foundationreviewer readonlyE1erratumassessment. Providerreviewer readonly primarynextP6
+  sourceinventory/firstdisjointprogrammingproposal, frozenPR13scope6f90 unchanged. ROOTowns
+  docs/memory/Git/native. Publishclaimfirst. Current3gates finishnaturally, preserveallraw.
+- **NEXT:** repairactualE0bug thenaffectedchecks andSAMEfinalbatch findingresolution before
+  newcorrected-sourceacceptance; sourcegatesalone cannotoverrideopenreview. Consumeexisting
+  PR10gate+closedreview andmergereadyexpectedhead; assessPR13actualcorpusdebt honestly.
+  ClarifyE1verificationproperly andadvanceindependentP6code withoutrealaccounts/captures.
+  No repeatedoldPhase4/Linux/nonce/ARM/component work; router/accounts/LIVE deferred.
 
 ## Work board (claim before you start; one line per task)
 
 | Task | Machine | State |
 |---|---|---|
-| PR10+PR14 final independent integrated reviews | win-naji; Codex01a16a93 NEWfoundation_final_review/ROOTcoord | CLAIMED cache-only foundation-final-integrated-review/; completeactualscope eachPR/d513+1f90, gates33790+52643running. No implementation/native/source edits; close independently forGREENexpectedsource. |
-| PR13 final independent integrated review | win-naji; Codex01a16a93 NEWprovider_final_review/ROOTcoord | CLAIMED cache-only provider-final-integrated-review/; FULLbounded protocol/profile/server/IMAGEkernel scope6f90, gate97452running. Assess qualified15+actual1 honestly; nofullP6claim/native replay. |
-| P5 E1 contract-based verification clarification | win-naji; Codex01a16a93 handoff_audit/ROOTcoord | CLAIMED CACHEPROPOSALONLY on15f21350: authorityassessment/eighttraceablefaults/countpreserved/known4retained; originalM5-14/15/21/87 remainUNRECOVERED/no guessedaliases/kills. No existingPLAN/code/test/native edits; dispositionbeforeadoption. |
+| P5 E0 native phase-gate identity repair | win-naji; Codex01a16a93 kr4_review/ROOTcoord; PR14 | CLAIMED DIRECTONLYexec_static.py+test_exec_static.py on1f90; PR14-F01/report2bf6 wrongnamespace. Bindreal trader.config.phase_gate.live_lock_open +independentrealoriginpositive/lookalikenegatives, no prod/config/risk/clock/oraclerelax. ROOTGit/docs/native. |
+| P5 E1 verification clarification independent review | win-naji; Codex01a16a93 foundation_final_review/ROOTcoord | CLAIMED cache-only proposal81d58cd7/33332623 authority+8cases/oracles on15f21350; originalopaqueIDsnotrecovered/no waiver/native. Sourceproposalreview/disposition only. |
+| Phase6 next disjoint programming plan | win-naji; Codex01a16a93 provider_final_review/ROOTcoord | CLAIMED readonly primaryPLAN/currentcode inventory, proposefirstspecificunfinishedSF1/RootPolicy/charter/observer/authority sourceclaim; reuseexistingwork/frozenPR13scope6f90 unchanged. No fakeS09/CLIcalls/accounts/installs/native/router. |
+| PR10+PR14 final independent integrated reviews | win-naji; Codex01a16a93 NEWfoundation_final_review/ROOTcoord | PR10SOURCECLOSED50924602/d513/0findings; gate33790pending. PR14CHANGES_REQUIRED2bf6d86c/oneP2 wrongactualphasegate namespace; exact2filefixKR4claimed, samefinalbatchresolutionafteractualfix. No native/oldgates byreviewer. |
+| PR13 final independent integrated review | win-naji; Codex01a16a93 NEWprovider_final_review/ROOTcoord | SOURCECLOSED59e2b621/6f90/1379pins+99files exact; qualifiedkernel15nonterminal+actual1 accepted honestly. Wholegate97452/111cellcorpusdebt(grokS09missing) stillOPEN/no merge-ready/fullP6claim. |
+| P5 E1 contract-based verification clarification | win-naji; Codex01a16a93 handoff_audit/ROOTcoord | CACHEPROPOSALREADY81d58cd7/33332623 syntax8/native0/source0; known4+NEW4traceablenamedscope/book/Decimal/trustfaults, originalmissing4remainUNRECOVERED. ActualP5PLAN363d untouched; independentauthority/adequacyreviewCLAIMEDbeforeROOTadoption. |
 | PR13 Linux dependency conflict resolution | win-naji; Codex01a16a93 kr4_review / ROOTcoord; SAMEPR13 | CLOSED integratedordinarymerge6f904e4c/ready192281e3;97unique featurebytes exact, sourceunion preserves46defs/115assertions/43tests+Linuxfences. Newscopegate97452/finalindependentreviewpending; oldcomponentproofsretained. |
 | PR15 Linux dependency conflict resolution | win-naji; Codex01a16a93 mv14c_review / ROOTcoord; SAMEPR15 | CLOSED integratedordinarymerge15f21350/ready45365486;20unique E1bytes exact/mypy4GREENd9a5631f/352pins/28contracts+exactE1narrowgrants. Mutations/unknown4/E0dependency/finalgate+review OPEN. |
 | PR14 Linux dependency conflict resolution | win-naji; Codex01a16a93 handoff_audit / ROOTcoord; SAMEPR14 | CLOSED integratedordinarymerge1f90decf/ready9ac71505;5unique featurebytes exact,28contracts/tworegistrations preserved. R12Linuxfactoryauto-deltaqualified55a76692/359asserts. Newscopegate52643/finalindependentreviewpending. |

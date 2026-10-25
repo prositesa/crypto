@@ -1,0 +1,112 @@
+{
+  "E4_E5_durability_accepted": false,
+  "Phase5_accepted": false,
+  "ZIP": "29eaea8d4fb873bce902aa1a6ea7d95e56606fd8d2512303ab75e8686589c837",
+  "all_saved_source_pins": 1330,
+  "findings": [
+    {
+      "basis": "Untimed same-priority partial evidence cannot erase known time/source watermark. A native QUERY+FILLED exception now reaches A4 only after exact scope/key/family/child and native original/cumulative consistency checks. Existing older known-time and weaker-source conflict predicates remain ahead of terminal update. For an accepted untimed fill, prior native time/source are preserved together; receiver time is recorded only as receiver observation. No default, E/T substitution, engine CID guess or new guard code.",
+      "disposition": "CLOSED",
+      "existing01_boundary_disposition": "CLOSED",
+      "id": "E2-ALGO-01-ENGINE-TIME-WATERMARK",
+      "native_after": "Same byte-exact test6b6 now PASS within actual full ALGO module122 cohort; original corrected67cd three-step watermark and equal-timeQ/S controls also present and PASS.",
+      "native_before": {
+        "actual_typed_CALL_failure": "TRIGGERED despite cumulative10 at exact native FILLED child query after timedpartial",
+        "raw_sha256": "fda6db7519f96d09ca725289be7ddae45c282f63ee6ff4b77e4719f70f4ede33",
+        "test_identity_exact_to_after": true,
+        "whole_result": "RED1 failed+53passed retained"
+      },
+      "source_lines": [
+        1621,
+        1673
+      ]
+    },
+    {
+      "basis": "Current read lower bound includes last accepted position read plus original minimum, rejecting stale flat before replacement. Original stale-flat regression and newer-native-flat positive are present in full ALGO cohort and PASS; no fake flat flag or clock.",
+      "disposition": "CLOSED",
+      "id": "E2-ALGO-02-POSITION-WATERMARK"
+    },
+    {
+      "basis": "Definitive parent/child native terminal clears obsolete cancel-read delay, preserving pending -4117 exact500ms read/noresend path. Original expiry/deadline race and bound engine terminal controls run in full ALGO cohort and PASS.",
+      "disposition": "CLOSED",
+      "id": "E2-ALGO-03-CANCEL-WAIT-SAFETY-DEADLINE"
+    }
+  ],
+  "full_E2_accepted": false,
+  "independent_delta_qualification": {
+    "actual_helper_metadata_and_absence_precheck_unchanged": true,
+    "all_other_defs_classes_imports_and_assignments_AST_exact": true,
+    "all_quantity_native_identity_clock_domain_checks_retained": true,
+    "from_c7f_sha256": "c7f8534d1b76bba2eeb9ca8d6d035fdd6d645f5d3d9b7f2355760afc0473da07",
+    "inverse_entire_module_AST_exact_after_one_function_restore": true,
+    "normal_PROTECT_FILL_fills_AST_exact": true,
+    "only_changed_node": "_algo_engine",
+    "test6b6_exact_to_actual_before": true,
+    "to_6ac_sha256": "6ac25580f94d9649a4c1b1445e8f43d348018b7b0c4196e2262437f9ff312a68"
+  },
+  "independent_integrated_bounded_ALGO_review_closed": true,
+  "native_after": {
+    "actual_source_unchanged": true,
+    "actual_worktree_equal_at_start": true,
+    "deselected": 0,
+    "errors": 0,
+    "failed": 0,
+    "not_whole_gate": true,
+    "passed": 122,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E2-ALGO-RM-FINAL-SOURCE\\P5-E2-ALGO-RM-FIRST\\result.json",
+    "raw_sha256": "657770cffda86c98359a9970cd8d56e4e4857b3a7c0df0edb33ad834eeb61f43",
+    "result_sha256": "4020cb58b978779c041750fa02024e063226023392002b4f37c2f13147b44518",
+    "selection": "First fullnew ALGO module +5 affected rm/UserEvent selectors +2 normal absence selectors only",
+    "selection_sha256": "d193c9569c714ccecbba60b30719fcc98d798db67fc1017270ea19a9ba22f27c",
+    "skipped": 0
+  },
+  "original_reports_immutable": true,
+  "original_review_sha256": "a0528481dbbaf91342860f7a9beba4d284b6a0f4e7d9be8faefd86571c5e50b4",
+  "owned4_pins": {
+    "src/trader_domain/exec_machine.py": "6ac25580f94d9649a4c1b1445e8f43d348018b7b0c4196e2262437f9ff312a68",
+    "src/trader_domain/user_events.py": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f",
+    "tests/unit/execution/test_algo_table.py": "6b6fe36aead105919a5f5effa0c6c99ced33da5560b3421243e334c1430f1f89",
+    "tests/unit/execution/test_user_events.py": "ceabcfd53418e59a5ffc692a4346fad73718e1e63a1485ce920d08692af2d71a"
+  },
+  "prior_boundary_review_sha256": "0205aed3c4cc7057d4d1763530e399030aa3de815697efd61e7be0924d489060",
+  "remaining": "ROOT record exact bounded E2 model acceptance/source/native/review and proceed to remaining runtime/IO/durability/reconciliation/required full gates. These122passes are not fullE2/phase5 acceptance.",
+  "remaining_findings": [],
+  "retained_without_replay": {
+    "Journal30_and_metadata23": {
+      "actual_before_passed": 53,
+      "no_rerun": true,
+      "qualified_source_files_exact_to_fda6_baseline": {
+        "src/trader_domain/exec_journal.py": "bad48502e7b8f837ac770eb4a235630a91adb45883c5a2f44ef325b97c218dd0",
+        "tests/architecture/rules/scope.py": "116043467dcf28719dc8901cf874b6148aa0dfa630d87e79a4f94295cf18db6e",
+        "tests/architecture/test_tripwires.py": "5aa080522548b704cb5e4ee7d12cf44b281e893175d02674462d3707af618c75",
+        "tests/architecture/test_venue_static.py": "40e86b8f2c7231f3b19449959dde19d361384b47f9f27df97dfc06262d6c1990",
+        "tests/unit/execution/test_journal_model.py": "b9054780bf0aa2e8e18182fb0e74788ae0d7f3b2110422fb5639fdbb995a2bf0",
+        "tests/unit/execution/test_journal_sink_contract.py": "53ba5dd3240055a1c9d2e526f2f139544afffa349fd68287afdd61f718a4b96c"
+      },
+      "relevant_AlgoEvidence_classes_and_VENhelper_AST_exact": true,
+      "whole_before_RED_preserved": true
+    },
+    "native_rm03b8_ceab": "Source/tests exact to ready pins; affected selectors now actualPASS",
+    "normal124_and_UserEvent133": "Unchanged qualified source; only explicitly affected native selectors executed. Normal20cd whole AST is not claimed exact: prior canonical membership predicate qualification remains explicit.",
+    "original_tests_failures_and_review_reports_preserved": true
+  },
+  "reviewer": "e1_guard_final_review",
+  "reviewer_actions": {
+    "new_inventory": 0,
+    "product_imports": 0,
+    "source_docs_Git": 0,
+    "spawn": 0,
+    "tests_native": 0,
+    "writes": "Only this additive final-resolution.json"
+  },
+  "schema": "p5-e2-algo-same-integrated-batch-final-resolution-v1",
+  "source": "fe509dbb147c2e96e14c9a6b155f59ae40f4ef24",
+  "source_manifest_sha256": "7c448e17a0b20c6266965154d9fda10a3fb91a96533bbc9df76c3ece300a6500",
+  "source_ready": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-algo-machine\\review-three\\terminal-query-boundary\\repair\\source-ready.json",
+    "sha256": "4b80f51d36b9bcf1451258388b29b4303c3770a6227f7070346ac4a93ba94ec0"
+  },
+  "source_review_closed": true,
+  "status": "SOURCE_CLOSED_THREE_FINDINGS_AND_EXISTING01_BOUNDARY_RESOLVED_BOUNDED_NATIVE122_PASS",
+  "utc": "2026-10-25T22:49:30.362058+00:00"
+}

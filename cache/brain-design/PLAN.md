@@ -442,6 +442,8 @@ Verbs (pinned by a static test):
 - runner -> core: `hello{provider_id, cli_version, tree_sha256, start_nonce}`, `call.result`, `signin.event`, `status.report`, `install.event`;
 - core -> runner: `call.request`, `call.cancel`, `signin.start`, `signin.code`, `signin.cancel`, `signout`, `account.check`, `probe.canary`.
 
+B6 implementation clarification (2026-10-26, ROOT; existing HELLO schema, no new application verb): after authenticating the runner and accepting its hello, core acknowledges on that same connection by echoing the exact canonical HELLO frame (provider_id, cli_version, tree_sha256, start_nonce). The runner first authenticates the actual server SO_PEERCRED uid1001 and accepts only this exact HELLO echo during the handshake. No call or application frame is admitted before it. After acknowledgement only LINK_VERBS_TO_RUNNER application verbs are accepted; a late HELLO is refused. The disjoint application-direction tables remain unchanged. This implements B6 acknowledgement below without a caller-controlled ACK flag, an invented result, or spawning authority.
+
 No verb starts a cycle or touches configuration, the vault, limits, GO LIVE or another provider. Core drops any result that does not belong to an open call, and records UNSOLICITED_RESULT.
 
 core.sock `brain.*` verbs (portal uid 1002 only; every write is journaled BRAIN_ADMIN, with the device id and the terms status shown, BEFORE it takes effect):

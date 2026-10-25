@@ -1,0 +1,675 @@
+"""Root IMAGE process/pipe kernel (SI6A 4.7); no production policy is installed.
+
+Owner: .cache/si-design/PLAN.md 4.7, SI6A; brain PLAN B10.
+The entry point stays HELD. A future root supervisor must compose the verified
+SF1 policy and a monotonic Clock explicitly. IPC never supplies that authority.
+This component neither attests answers nor implements ExecutionPort/slots.
+
+Only the main, single-threaded long-lived root process may call serve_connection.
+The private child bridge requires a root-owned sealed descriptor inherited from
+that parent; its argv alone cannot authorize an exec. It rechecks parent death
+and credentials after setpriv's UID/GID changes, before the final absolute exec.
+"""
+
+from __future__ import annotations
+
+import array
+import ctypes
+import fcntl
+import json
+import os
+import select
+import shutil
+import signal
+import socket
+import stat
+import struct
+import sys
+import tempfile
+import threading
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Final, Protocol
+
+ATTESTD_UID: Final = 1120
+MAX_REQUEST_BYTES: Final = 524288
+RSS_CAP_BYTES: Final = 1536 * 1024 * 1024
+RSS_INTERVAL_NS: Final = 1_000_000_000
+TERM_GRACE_NS: Final = 5 * RSS_INTERVAL_NS
+CLOUD_CEILING_MS: Final = 300000
+ARG_BYTES_LIMIT: Final = 126976
+_FILE_MODE: Final = 0o640
+_INPUT_MODE: Final = 0o750
+_PRIVATE_MODE: Final = 0o700
+_RUN_MODE: Final = 0o711
+_OWNER_MODE: Final = 0o600
+_MAX_CONTEXT: Final = 2 * 1024 * 1024
+_PIPE_COUNT: Final = 3
+_UCRED: Final = struct.Struct("3i")
+_LENGTH: Final = struct.Struct("!I")
+_READY: Final = b"R"
+_FAILED: Final = b"E"
+_CANCEL: Final = b"C"
+_NANOSECONDS: Final = 1_000_000_000
+_MILLISECONDS: Final = 1_000_000
+_PR_SET_PDEATHSIG: Final = 1
+_PR_GET_PDEATHSIG: Final = 2
+_PR_GET_NO_NEW_PRIVS: Final = 39
+_SEALS: Final = (
+    fcntl.F_SEAL_SEAL | fcntl.F_SEAL_SHRINK | fcntl.F_SEAL_GROW | fcntl.F_SEAL_WRITE
+)
+_UIDS: Final = {
+    "claude_cli": 1101,
+    "agy_cli": 1102,
+    "codex_cli": 1103,
+    "grok_cli": 1104,
+    "copilot_cli": 1105,
+    "kimi_cli": 1106,
+    "vibe_cli": 1107,
+    "ollama": 1109,
+}
+_TOOLS: Final = (Path("/usr/bin/setpriv"), Path("/usr/bin/prlimit"))
+
+
+class HelperError(Exception):
+    """Fixed, data-free refusal of the IMAGE boundary."""
+
+
+class HeldError(HelperError):
+    """Trusted root composition or an actual release prerequisite is absent."""
+
+
+class ClockPort(Protocol):
+    def monotonic_ns(self) -> int:
+        """Return actual monotonic nanoseconds; never caller request time."""
+
+
+@dataclass(frozen=True, slots=True)
+class Launch:
+    """Root policy projection, never decoded from the untrusted IPC request."""
+
+    provider: str
+    cli_uid: int
+    binary: Path
+    home: Path
+    tree_sha256: str | None
+    timeout_ms: int | None
+
+
+@dataclass(frozen=True, slots=True)
+class RunPaths:
+    run: Path
+    inputs: Path
+    temporary: Path
+    cwd: Path
+
+
+@dataclass(frozen=True, slots=True)
+class Invocation:
+    """Rendered by the trusted table owner, with no inherited environment."""
+
+    argv: tuple[str, ...]
+    env: tuple[tuple[str, str], ...]
+    system: bytes
+    prompt: bytes
+    schema: bytes
+
+
+class RootPolicy(Protocol):
+    """Unwired SF1/table port held by IMAGE root, not a remote trust flag.
+
+    verify_tree must do the actual approved release/tree check on every launch;
+    a populated Launch.tree_sha256 by itself is not verification. No concrete
+    production implementation or fake production pin is provided here.
+    """
+
+    def resolve(self, request: bytes) -> Launch: ...
+
+    def verify_tree(self, launch: Launch) -> None: ...
+
+    def render(self, launch: Launch, paths: RunPaths) -> Invocation: ...
+
+
+@dataclass(frozen=True, slots=True)
+class Exit:
+    reason: str
+    wait_status: int
+    peak_rss_bytes: int
+
+
+@dataclass(frozen=True, slots=True)
+class _Child:
+    pid: int
+    ready: int
+    stdio: tuple[int, int, int]
+    deadline: int
+
+
+def _now(clock: ClockPort) -> int:
+    value = clock.monotonic_ns()
+    if type(value) is not int or value < 0:
+        raise HelperError("invalid root monotonic clock")
+    return value
+
+
+def _seconds(remaining: int) -> float:
+    return max(0, remaining) / _NANOSECONDS
+
+
+def _close(fds: tuple[int, ...] | list[int]) -> None:
+    for descriptor in fds:
+        try:
+            os.close(descriptor)
+        except OSError:
+            continue
+
+
+def _root_main() -> None:
+    if sys.platform != "linux" or os.geteuid() != 0:
+        raise HelperError("IMAGE root required")
+    if threading.active_count() != 1 or threading.current_thread() is not threading.main_thread():
+        raise HelperError("IMAGE main single-threaded parent required")
+
+
+def _peer(connection: socket.socket) -> None:
+    if connection.family != socket.AF_UNIX or connection.type != socket.SOCK_STREAM:
+        raise HelperError("local stream required")
+    _, uid, _ = _UCRED.unpack(
+        connection.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, _UCRED.size)
+    )
+    if uid != ATTESTD_UID:
+        raise HelperError("attestd peer required")
+
+
+def _root_parents(path: Path) -> None:
+    if not path.is_absolute() or path != Path(os.path.abspath(path)):
+        raise HelperError("absolute normalized path required")
+    for parent in reversed(path.parents):
+        details = parent.lstat()
+        if (
+            not stat.S_ISDIR(details.st_mode)
+            or details.st_uid != 0
+            or details.st_mode & 0o022
+        ):
+            raise HelperError("unprotected IMAGE ancestor")
+
+
+def _root_file(path: Path) -> None:
+    _root_parents(path)
+    details = path.lstat()
+    if (
+        not stat.S_ISREG(details.st_mode)
+        or details.st_uid != 0
+        or details.st_mode & 0o022
+        or details.st_nlink != 1
+    ):
+        raise HelperError("unprotected IMAGE file")
+
+
+def _directory(path: Path, uid: int, mode: int) -> None:
+    _root_parents(path)
+    details = path.lstat()
+    if (
+        not stat.S_ISDIR(details.st_mode)
+        or details.st_uid != uid
+        or stat.S_IMODE(details.st_mode) != mode
+    ):
+        raise HelperError("unprotected IMAGE directory")
+
+
+def _launch(launch: Launch) -> int:
+    if type(launch) is not Launch or _UIDS.get(launch.provider) != launch.cli_uid:
+        raise HelperError("invalid trusted provider binding")
+    pin = launch.tree_sha256
+    timeout = launch.timeout_ms
+    if pin is None or timeout is None:
+        raise HeldError("release pin and timeout required")
+    if (
+        type(pin) is not str
+        or len(pin) != 64
+        or any(character not in "0123456789abcdef" for character in pin)
+        or type(timeout) is not int
+        or not 0 < timeout <= CLOUD_CEILING_MS
+    ):
+        raise HelperError("invalid trusted launch prerequisite")
+    _root_file(launch.binary)
+    _directory(launch.home, launch.cli_uid, _PRIVATE_MODE)
+    return timeout
+
+
+def _receive_request(connection: socket.socket, clock: ClockPort, deadline: int) -> bytes:
+    header = _receive_bytes(connection, _LENGTH.size, clock, deadline)
+    length = _LENGTH.unpack(header)[0]
+    if not 0 < length <= MAX_REQUEST_BYTES:
+        raise HelperError("invalid request length")
+    return _receive_bytes(connection, length, clock, deadline)
+
+
+def _receive_bytes(
+    connection: socket.socket, count: int, clock: ClockPort, deadline: int
+) -> bytes:
+    result = bytearray()
+    while len(result) < count:
+        remaining = deadline - _now(clock)
+        if remaining <= 0 or not select.select([connection], [], [], _seconds(remaining))[0]:
+            raise HelperError("request deadline")
+        data, ancillary, flags, _ = connection.recvmsg(count - len(result), socket.CMSG_SPACE(64))
+        descriptors = _extract_rights(ancillary)
+        _close(descriptors)
+        if ancillary or flags & (socket.MSG_CTRUNC | socket.MSG_TRUNC) or not data:
+            raise HelperError("invalid request transport")
+        result.extend(data)
+    return bytes(result)
+
+
+def _extract_rights(ancillary: list[tuple[int, int, bytes]]) -> list[int]:
+    result: list[int] = []
+    for level, kind, data in ancillary:
+        if level == socket.SOL_SOCKET and kind == socket.SCM_RIGHTS:
+            values = array.array("i")
+            values.frombytes(data[: len(data) - len(data) % values.itemsize])
+            result.extend(values)
+    return result
+
+
+def _pipe_directions(descriptors: tuple[int, ...]) -> None:
+    if len(descriptors) != _PIPE_COUNT or len(set(descriptors)) != _PIPE_COUNT:
+        raise HelperError("exactly three distinct pipes required")
+    identities: set[tuple[int, int]] = set()
+    for descriptor, mode in zip(descriptors, (os.O_WRONLY, os.O_RDONLY, os.O_RDONLY), strict=True):
+        details = os.fstat(descriptor)
+        identities.add((details.st_dev, details.st_ino))
+        if (
+            not stat.S_ISFIFO(details.st_mode)
+            or fcntl.fcntl(descriptor, fcntl.F_GETFL) & os.O_ACCMODE != mode
+        ):
+            raise HelperError("invalid pipe direction or type")
+        os.set_inheritable(descriptor, False)
+    if len(identities) != _PIPE_COUNT:
+        raise HelperError("duplicate pipe identity")
+
+
+def receive_stdio(connection: socket.socket) -> tuple[int, int, int]:
+    """Receive owned descriptors; every unexpected descriptor is closed.
+
+    The future attestd adapter must authenticate the IMAGE server separately.
+    This primitive validates descriptor custody, not the server's authority.
+    """
+    payload, ancillary, flags, _ = connection.recvmsg(
+        1, socket.CMSG_SPACE(_PIPE_COUNT * array.array("i").itemsize), socket.MSG_CMSG_CLOEXEC
+    )
+    descriptors = _extract_rights(ancillary)
+    try:
+        if (
+            payload != _READY
+            or flags & (socket.MSG_CTRUNC | socket.MSG_TRUNC)
+            or len(ancillary) != 1
+            or ancillary[0][:2] != (socket.SOL_SOCKET, socket.SCM_RIGHTS)
+        ):
+            raise HelperError("invalid descriptor message")
+        _pipe_directions(tuple(descriptors))
+        return descriptors[0], descriptors[1], descriptors[2]
+    except BaseException:
+        _close(descriptors)
+        raise
+
+
+def _send_stdio(connection: socket.socket, descriptors: tuple[int, int, int]) -> None:
+    _pipe_directions(descriptors)
+    rights = array.array("i", descriptors)
+    if connection.sendmsg([_READY], [(socket.SOL_SOCKET, socket.SCM_RIGHTS, rights)]) != 1:
+        raise HelperError("descriptor handoff failed")
+
+
+def _stage(run_root: Path, uid: int) -> RunPaths:
+    _directory(run_root, 0, _RUN_MODE)
+    run = Path(tempfile.mkdtemp(prefix="call-", dir=run_root))
+    try:
+        run.chmod(_RUN_MODE)
+        inputs, temporary, cwd = run / "in", run / "tmp", run / "cwd"
+        for path in (inputs, temporary, cwd):
+            path.mkdir(mode=_PRIVATE_MODE)
+        inputs.chown if False else None
+        os.chown(inputs, 0, uid)
+        inputs.chmod(_INPUT_MODE)
+        for path in (temporary, cwd):
+            os.chown(path, uid, uid)
+        return RunPaths(run, inputs, temporary, cwd)
+    except BaseException:
+        shutil.rmtree(run)
+        raise
+
+
+def _write_input(path: Path, data: bytes, gid: int) -> None:
+    if type(data) is not bytes or len(data) > MAX_REQUEST_BYTES:
+        raise HelperError("invalid rendered input")
+    descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, _FILE_MODE)
+    try:
+        os.fchown(descriptor, 0, gid)
+        os.fchmod(descriptor, _FILE_MODE)
+        with os.fdopen(descriptor, "wb", closefd=False) as stream:
+            stream.write(data)
+    finally:
+        os.close(descriptor)
+
+
+def _invocation(invocation: Invocation, launch: Launch, paths: RunPaths) -> None:
+    if type(invocation) is not Invocation or type(invocation.argv) is not tuple:
+        raise HelperError("invalid trusted invocation")
+    for argument in invocation.argv:
+        if (
+            type(argument) is not str
+            or "\x00" in argument
+            or len(argument.encode("utf-8")) >= ARG_BYTES_LIMIT
+        ):
+            raise HelperError("invalid rendered argument")
+    if type(invocation.env) is not tuple:
+        raise HelperError("invalid trusted environment")
+    environment: dict[str, str] = {}
+    for name, value in invocation.env:
+        if (
+            type(name) is not str
+            or type(value) is not str
+            or not name
+            or "=" in name
+            or "\x00" in name + value
+            or name in environment
+            or name.startswith(("LD_", "PYTHON")) and name != "PYTHONUTF8"
+        ):
+            raise HelperError("invalid trusted environment")
+        environment[name] = value
+    if environment.get("HOME") != str(launch.home) or environment.get("TMPDIR") != str(paths.temporary):
+        raise HelperError("trusted environment path mismatch")
+    for name, data in (
+        ("system.txt", invocation.system),
+        ("prompt.txt", invocation.prompt),
+        ("schema.json", invocation.schema),
+    ):
+        _write_input(paths.inputs / name, data, launch.cli_uid)
+
+
+def _sealed_context(launch: Launch, paths: RunPaths, invocation: Invocation) -> int:
+    data = json.dumps(
+        {
+            "parent": os.getpid(),
+            "uid": launch.cli_uid,
+            "binary": str(launch.binary),
+            "argv": list(invocation.argv),
+            "env": dict(invocation.env),
+            "cwd": str(paths.cwd),
+        },
+        ensure_ascii=True,
+        separators=(",", ":"),
+    ).encode("ascii")
+    if len(data) > _MAX_CONTEXT:
+        raise HelperError("rendered context exceeds bound")
+    descriptor = os.memfd_create("image-exec", os.MFD_CLOEXEC | os.MFD_ALLOW_SEALING)
+    try:
+        os.fchmod(descriptor, _OWNER_MODE)
+        with os.fdopen(descriptor, "wb", closefd=False) as stream:
+            stream.write(data)
+            stream.flush()
+        os.lseek(descriptor, 0, os.SEEK_SET)
+        fcntl.fcntl(descriptor, fcntl.F_ADD_SEALS, _SEALS)
+        return descriptor
+    except BaseException:
+        os.close(descriptor)
+        raise
+
+
+def _close_except(retained: set[int]) -> None:
+    for entry in Path("/proc/self/fd").iterdir():
+        descriptor = int(entry.name)
+        if descriptor not in retained:
+            _close((descriptor,))
+
+
+def _child_wrapper(launch: Launch, descriptors: tuple[int, ...], bridge: Path) -> None:
+    stdin_read, stdout_write, stderr_write, context, notice = descriptors
+    try:
+        os.setpgid(0, 0)
+        for source, target in zip((stdin_read, stdout_write, stderr_write), (0, 1, 2), strict=True):
+            os.dup2(source, target, inheritable=True)
+        _close_except({0, 1, 2, context, notice})
+        os.set_inheritable(context, True)
+        os.set_inheritable(notice, True)
+        uid = str(launch.cli_uid)
+        argv = (
+            str(_TOOLS[0]), "--reuid", uid, "--regid", uid, "--clear-groups",
+            "--bounding-set=-all", "--inh-caps=-all", "--ambient-caps=-all",
+            "--no-new-privs", "--pdeathsig", "KILL", "--", str(_TOOLS[1]),
+            "--core=0", "--nofile=1024", "--nproc=512", "--fsize=67108864", "--",
+            str(Path(sys.executable).resolve()), "-I", "-S", str(bridge),
+            "--image-child", str(context), str(notice),
+        )
+        os.execve(_TOOLS[0], argv, {"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"})
+    except BaseException:
+        try:
+            os.write(notice, _FAILED)
+        finally:
+            os._exit(127)
+
+
+def _spawn(launch: Launch, paths: RunPaths, invocation: Invocation, deadline: int) -> _Child:
+    bridge = Path(__file__).absolute()
+    _root_file(bridge)
+    _root_file(Path(sys.executable).resolve())
+    for tool in _TOOLS:
+        _root_file(tool.resolve())
+    context = _sealed_context(launch, paths, invocation)
+    descriptors: list[int] = [context]
+    try:
+        stdin_read, stdin_write = os.pipe2(os.O_CLOEXEC)
+        descriptors.extend((stdin_read, stdin_write))
+        stdout_read, stdout_write = os.pipe2(os.O_CLOEXEC)
+        descriptors.extend((stdout_read, stdout_write))
+        stderr_read, stderr_write = os.pipe2(os.O_CLOEXEC)
+        descriptors.extend((stderr_read, stderr_write))
+        notice_read, notice_write = os.pipe2(os.O_CLOEXEC)
+        descriptors.extend((notice_read, notice_write))
+        pid = os.fork()
+        if pid == 0:
+            _child_wrapper(launch, (stdin_read, stdout_write, stderr_write, context, notice_write), bridge)
+            os._exit(127)
+        _close((stdin_read, stdout_write, stderr_write, context, notice_write))
+        return _Child(pid, notice_read, (stdin_write, stdout_read, stderr_read), deadline)
+    except BaseException:
+        _close(descriptors)
+        raise
+
+
+def _prctl(option: int) -> int:
+    library = ctypes.CDLL(None, use_errno=True)
+    result = library.prctl(ctypes.c_int(option), ctypes.c_ulong(0), ctypes.c_ulong(0),
+                           ctypes.c_ulong(0), ctypes.c_ulong(0))
+    if result < 0:
+        raise HelperError("native process restriction unavailable")
+    return int(result)
+
+
+def _death_signal() -> int:
+    library = ctypes.CDLL(None, use_errno=True)
+    value = ctypes.c_int()
+    if library.prctl(_PR_GET_PDEATHSIG, ctypes.byref(value), 0, 0, 0) != 0:
+        raise HelperError("parent death signal unavailable")
+    return value.value
+
+
+def _validate_dropped(parent: int, uid: int) -> None:
+    if (
+        type(parent) is not int or type(uid) is not int or parent <= 1
+        or uid not in _UIDS.values() or os.getppid() != parent
+        or os.getuid() != uid or os.geteuid() != uid or os.getgid() != uid
+        or os.getegid() != uid or os.getgroups()
+        or _death_signal() != signal.SIGKILL or _prctl(_PR_GET_NO_NEW_PRIVS) != 1
+    ):
+        raise HelperError("post-drop process identity mismatch")
+    status = Path("/proc/self/status").read_text(encoding="ascii")
+    values = dict(line.split(":", 1) for line in status.splitlines() if ":" in line)
+    for key in ("CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb"):
+        if int(values[key].strip(), 16) != 0:
+            raise HelperError("post-drop capabilities remain")
+    if os.getpgrp() != os.getpid() or os.getppid() != parent:
+        raise HelperError("post-drop parent or process group changed")
+
+
+def _bridge_main(context: int, notice: int) -> None:
+    """Only a root-owned sealed inherited context authorizes this private bridge."""
+    try:
+        os.set_inheritable(context, False)
+        os.set_inheritable(notice, False)
+        details = os.fstat(context)
+        if (
+            details.st_uid != 0 or stat.S_IMODE(details.st_mode) != _OWNER_MODE
+            or not stat.S_ISREG(details.st_mode) or details.st_size > _MAX_CONTEXT
+            or fcntl.fcntl(context, fcntl.F_GET_SEALS) & _SEALS != _SEALS
+        ):
+            raise HelperError("private execution context refused")
+        with os.fdopen(context, "rb") as stream:
+            plan = json.loads(stream.read(_MAX_CONTEXT + 1))
+        if type(plan) is not dict or set(plan) != {"parent", "uid", "binary", "argv", "env", "cwd"}:
+            raise HelperError("private context shape refused")
+        _validate_dropped(plan["parent"], plan["uid"])
+        os.chdir(plan["cwd"])
+        _close_except({0, 1, 2, notice})
+        os.write(notice, _READY)
+        os.execve(plan["binary"], (plan["binary"], *plan["argv"]), plan["env"])
+    except BaseException:
+        try:
+            os.write(notice, _FAILED)
+        finally:
+            os._exit(127)
+
+
+def _ready(child: _Child, connection: socket.socket, clock: ClockPort) -> None:
+    data = bytearray()
+    while True:
+        remaining = child.deadline - _now(clock)
+        if remaining <= 0:
+            raise HelperError("spawn deadline")
+        readable = select.select([child.ready, connection], [], [], _seconds(remaining))[0]
+        if connection in readable:
+            raise HelperError("spawn cancelled or peer disconnected")
+        if child.ready not in readable:
+            raise HelperError("spawn deadline")
+        part = os.read(child.ready, len(_READY) + 1)
+        if not part:
+            break
+        data.extend(part)
+        if len(data) > len(_READY):
+            raise HelperError("restricted exec failed")
+    if data != _READY:
+        raise HelperError("restricted exec failed")
+
+
+def _group_rss(pid: int) -> int:
+    total = 0
+    page_size = os.sysconf("SC_PAGE_SIZE")
+    for entry in Path("/proc").iterdir():
+        if not entry.name.isdecimal():
+            continue
+        try:
+            fields = (entry / "stat").read_text(encoding="ascii").rsplit(")", 1)[1].split()
+        except (FileNotFoundError, ProcessLookupError):
+            continue
+        if int(fields[2]) == pid:
+            total += max(0, int(fields[21])) * page_size
+    return total
+
+
+def _exited(pid: int) -> bool:
+    return os.waitid(os.P_PID, pid, os.WEXITED | os.WNOHANG | os.WNOWAIT) is not None
+
+
+def _kill_group(pid: int, kind: signal.Signals) -> None:
+    try:
+        os.killpg(pid, kind)
+    except ProcessLookupError:
+        return
+
+
+def _terminate(pid: int, clock: ClockPort) -> int:
+    # Retain the unreaped leader's PID until group teardown: no PID/PGID reuse.
+    _kill_group(pid, signal.SIGTERM)
+    deadline = _now(clock) + TERM_GRACE_NS
+    while _group_rss(pid) and _now(clock) < deadline:
+        select.select([], [], [], _seconds(min(RSS_INTERVAL_NS, deadline - _now(clock))))
+    _kill_group(pid, signal.SIGKILL)
+    return os.waitpid(pid, 0)[1]
+
+
+def _monitor(child: _Child, connection: socket.socket, clock: ClockPort) -> Exit:
+    peak = 0
+    while True:
+        rss = _group_rss(child.pid)
+        peak = max(peak, rss)
+        if rss > RSS_CAP_BYTES:
+            return Exit("RSS_LIMIT", _terminate(child.pid, clock), peak)
+        if _exited(child.pid):
+            return Exit("EXITED", _terminate(child.pid, clock), peak)
+        remaining = child.deadline - _now(clock)
+        if remaining <= 0:
+            return Exit("TIMEOUT", _terminate(child.pid, clock), peak)
+        readable = select.select([connection], [], [], _seconds(min(remaining, RSS_INTERVAL_NS)))[0]
+        if readable:
+            # Only an explicit cancel or EOF is valid after descriptor handoff.
+            data = connection.recv(1)
+            reason = "CANCELLED" if data == _CANCEL else "DISCONNECTED"
+            return Exit(reason, _terminate(child.pid, clock), peak)
+
+
+def serve_connection(
+    connection: socket.socket,
+    *,
+    policy: RootPolicy | None = None,
+    clock: ClockPort | None = None,
+    run_root: Path | None = None,
+    request_timeout_ms: int | None = None,
+) -> Exit:
+    """Serve one authenticated1120 call and supervise it through teardown.
+
+    A separate future root supervisor owns listening/accept and supplies the
+    real SF1 policy/Clock. There is deliberately no stand-alone runnable daemon.
+    request_timeout_ms is explicit root configuration, not an incoming override.
+    """
+    _root_main()
+    _peer(connection)
+    if policy is None or clock is None or run_root is None or request_timeout_ms is None:
+        raise HeldError("verified root composition required")
+    if type(request_timeout_ms) is not int or not 0 < request_timeout_ms <= CLOUD_CEILING_MS:
+        raise HelperError("invalid root request deadline")
+    request = _receive_request(connection, clock, _now(clock) + request_timeout_ms * _MILLISECONDS)
+    launch = policy.resolve(request)
+    timeout = _launch(launch)
+    policy.verify_tree(launch)
+    paths = _stage(run_root, launch.cli_uid)
+    child: _Child | None = None
+    completed = False
+    try:
+        invocation = policy.render(launch, paths)
+        _invocation(invocation, launch, paths)
+        # Revalidate immediately before fork; no caller supplied verification bit.
+        policy.verify_tree(launch)
+        child = _spawn(launch, paths, invocation, _now(clock) + timeout * _MILLISECONDS)
+        _ready(child, connection, clock)
+        _send_stdio(connection, child.stdio)
+        _close(child.stdio)
+        result = _monitor(child, connection, clock)
+        completed = True
+        return result
+    finally:
+        if child is not None:
+            _close((*child.stdio, child.ready))
+            if not completed:
+                _terminate(child.pid, clock)
+        shutil.rmtree(paths.run)
+
+
+def _main() -> None:
+    if len(sys.argv) == 4 and sys.argv[1] == "--image-child":
+        _bridge_main(int(sys.argv[2]), int(sys.argv[3]))
+    raise HeldError("IMAGE root policy loader is not installed")
+
+
+if __name__ == "__main__":
+    _main()

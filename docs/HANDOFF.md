@@ -7,7 +7,7 @@ commit. History stays in git; this file says only what is true now.
 
 - كل تشغيل المنتج على Linux في حاويات CCR2116. اللابتوب للتطوير والفحوص والمزامنة والتصفح؛ اتصال الراوتر عاد، وملفات النشر الـ12 مطابقة فعليًا؛ لا حاجة لإعادة نسخها.
 - الرابعة مكتملة ومنشورة ومدموجة عبر PR9. إصلاح تشغيل Linux مكتمل ضمن نطاق PR18 ومدموج رسميًا؛ لا تعاد فحوصهما المنتهية.
-- الخامسة: E0 مكتملة ومدموجة. أدلة التحويرات الثمانية أُغلقت؛ أُصلح حقل عائلة العقد للأوامر العادية والشرطية والمراكز في E1 مع حفظ التحققات السابقة، وبقي فحص59 حالة متأثرة ومراجعة الإصلاح والبوابة النهائية؛ بقية الخامسة مفتوحة.
+- الخامسة: E0 مكتملة ومدموجة. أدلة التحويرات الثمانية أُغلقت؛ أُصلح حقل عائلة العقد للأوامر العادية والشرطية والمراكز في E1 مع حفظ التحققات السابقة، ونجحت59 حالة متأثرة وأُغلقت مراجعة الإصلاح؛ البوابة النهائية تعمل الآن؛ بقية الخامسة مفتوحة.
 - السادسة: مكوّن المراقبة نجح88 اختبارًا ومراجعته مغلقة؛ دفعة ربط الرفض وبيانات بريد الحساب مكتوبة ومراجعة مصدرها مغلقة وتنتظر الفحوص. دخول الحسابات الستة مؤكد على الراوتر؛ البورتال والربط التشغيلي وباقي المرحلة مفتوحة.
 - اكتملت بوابة PR10؛ بوابة E0 المصححة GREEN بعد حفظ الإخفاقين السابقين كتاريخ؛ بوابة أساسات السادسة انتهت بإخفاق واحد هو خانة GrokS09. PR10 دُمج رسميًا بعد نجاح البوابة الكاملة ومراجعة المصدر؛ PR14 دُمج رسميًا بعد اكتمال قبول E0، وPR13 أظهر الإخفاق نفسه في المسارين بسبب خانة GrokS09 غير المكتملة. لا يثبت القبول بفحص مركز أو CI فارغ.
 - متابعة العشر دقائق متوقفة؛ العمل المباشر والمتوازي ومزامنة GitHub والأدلة مستمرة.
@@ -166,15 +166,15 @@ commit. History stays in git; this file says only what is true now.
   manifest/exactscopegrants/docs/Git/native. Claimcurrent-five-provider-auth-and-next-claims/
   claim.json mustpublishremote-before-sourceedits. Backend/authclient/fullS09 andactualportal
   producer/consumer/composition remainOPEN; do notfabricatefixture/AttestFrame/accountmetadata.
-- **E1 ALL3family SOURCEFINAL / firstactual59pending:** ready696de8b1/producer97bae23c/
-  testef6baa42 addsrequirednativeContractFamilytoVenueOrder+VenueAlgo+VenuePosition; primary
-  everyorderincludesconditionalAlgo(c418originalfinding), no default/mapping/newenum/policy.
-  UNKNOWNobserved/is_knownfalse. Inverseproducer+testAST exact underdeclaredadditions; old
-  39defs/82asserts retained. Ruff/format/actualcontextmypy2GREEN. New42family+17oldaffected
-  planned59firstnative; old67750preflightFAILED BEFOREanynative becauseonlyreadmeCRLFvsLF,
-  rawdocpreserved/content==Gitblob/reconciledinplace. No45PASS/replay; eightoldcausals remain
-  7exactdependencies+CF04ordinarytrust8compatibilityrequired within59, not8newmutants.
-  SAMEfinalbatchc418 resolution ALL3+actual59 thenONEcorrectedofficialwholegate remain.
+- **E1 actual59GREEN + ALL3sourcefinalCLOSED, wholegaterunningONCE:** source49f354c5/
+  runtimefb9064/all1324/ZIP6f0bc564, raw8a7ff914 actual59PASS0failerrorSkip/deselected0,
+  source+WTstartbyteexact/session89818CONSUMED. All3Order/Algo/Positionnativefamilyrequired/
+  no defaultorunknownpromotion; old39defs82asserts/inverseAST preserved. SAMEfinalreview
+  resolutionab47932c CLOSED0originalc418findings; sevenoldmutantdeps exact+CF04actualtrust8/
+  family/copy compatibility with59 qualifiesall8old184cb proofs, no mutationreplay/aliases.
+  OfficialcorrectedP5-E1-ALL3-FINAL source49f/session80149 RUNNINGONCE onunchangedgate447/
+  imageb04/resources/6slots/locks/profile. AwaitactualterminalthenformalE1/verifiedPR15merge;
+  wholePhase5stillOPEN. Old4d91gateaborted5420 and67750docEOLpreflight0 retainedhistorical.
 - **P6 NEW6 coherentSOURCE ADOPTED / nativepending:** fault4ready a3593586 +identity2ready
   dddf9e9c, SAMEindependentbatchextensione2b89de8 sourceCLOSED0; old59e2/1153 preserved.
   ROOTmanifest2existingFILEsha refreshed+2newFILErows, allotherrowbytes/kinds unchanged;
@@ -190,6 +190,15 @@ commit. History stays in git; this file says only what is true now.
   byteexact1f655 receivedwithreadme/rules. ROOTfreezesonecoherentcommittedbatchthenfirstNEW
   fault+identity/affectedboundary/scope checks; no old88/65orwholeknownREDS09replay. Fullsource
   acceptance/authenticatedclient/normalizer/S09/corpus111/realfactory/portalstillOPEN.
+- **P6 actual73PASS + identitycollectionRED / test-onlyrepairADOPTED:** be3b/all1402/
+  ZIP6cbddb02/rawcb3d6c99/session35355CONSUMED actual73PASS0skip +1collectionERROR,
+  no productassertionfails; identity0casesran. Passedfault+boundary/scopeproofs retained.
+  NEWidentitytest paramrequest wasreservedpytestfixture; ROOTadoptsauthoralpha-only
+  caller_request_id rename39f06232/receipt8bc0117c,35defs132asserts/4casevalues exact,
+  production8a019+allother73dependencies/manifesta694/scopef17 exact. No droppedtests,
+  profile/oraclechange. FIRSTidentity-onlynativepending; doNOTreplay73/old88/65.
+  Sourcee2b89+metadatafaee37c4 closed0; alpha-bindingadditive/finalidentityresult needed.
+  Faultfactory/UID1120client/S09/B6/B7/B11actualportal/fullP6 remainOPEN.
 - **Workflow / NEXT:** userdirectscontinuethroughallremainingstages, documentingeachmeaningful
   result inthisoneHANDOFF/currentrow/sharedmemory. Routineclaimedfixesadvancewithoutmicroreview;
   oneintegratedbatch+requiredauthoritativegates beforeeachverifiedmerge. PR14actuallyMERGED32df6; continue
@@ -206,9 +215,9 @@ commit. History stays in git; this file says only what is true now.
 
 | Task | Machine | State |
 |---|---|---|
-| P5 E1 required ContractFamily seam repair | win-naji; Codex01a16a93 kr4_review/ROOTcoord; SAMEPR15 | ALL3SOURCEFINAL696de8b1/producer97ba/testef6b;requirednativefamilyOrder+Algo+Position/nodefault. old39defs82asserts/inverseAST retained/static2GREEN. Firstactual59pending;67750preflight0becauseoneCRLFdocnowGitbyteexact; no45PASS/8replay. SAMEc418ALL3resolution/correctedwholegatepending. |
-| Phase6 bound negative CallFault transport | win-naji; Codex01a16a93 handoff_audit/ROOTcoord; SAMEPR13 | SOURCEADOPTEDa3594files+ROOTmanifest2updated2newFILE/oneexactNETimportgrant; independentNEW6reviewe2b89CLOSED0source. PlannedNEWfault53native+boundaries pending; productionfactory/UID1120client/S09OPEN. |
-| Portal linked-account email projection | win-naji; Codex01a16a93 provider_final_review/ROOTcoord; SAMEPR13 | SOURCEADOPTEDdddfNEW2pureidentity8a019/testd547; sourcepeerNEW6e2b89CLOSED0. AuthStatus/wirev1unchanged/privacy/noI/O; newnativepending. DisplayloginemailonlynotSMTP; actualB6/B7/B11producerconsumerOPEN. |
+| P5 E1 required ContractFamily seam repair | win-naji; Codex01a16a93 kr4_review/ROOTcoord; SAMEPR15 | CLOSEDsource49f/runtimefb9064 all3nativefamily;actual59PASS8a7f/all1324ZIP6f0b/SAMEreviewab479CLOSED0c418. Old8causalsqualified184cb+freshtrust8. Correctedfullgate80149RUNNINGONCE, formalE1/PR15mergependingterminal. |
+| Phase6 bound negative CallFault transport | win-naji; Codex01a16a93 handoff_audit/ROOTcoord; SAMEPR13 | BOUNDEDactual73passes packetbe3b/rawcb3d includesfault+boundary/scope; identityfilecollection1ERRORseparate. Sourcee2b89/metadatafaeeCLOSED0; nofaultreplay. Productionfactory/UID1120client/S09 remainOPEN. |
+| Portal linked-account email projection | win-naji; Codex01a16a93 provider_final_review/ROOTcoord; SAMEPR13 | Production8a019/sourcepeerCLOSED; originalidentitycollectionREDreservedrequestparam(native0identity). ALPHAONLYtestrepair39f062/8bc preserves35defs132asserts/4values; firstidentity-onlynativepending. Other73PASSqualified/noreplay; actualB6/B7/B11portalOPEN. |
 | AI account official status verification | win-naji; Codex01a16a93 ROOT/provider_final_review | ALLSIXsigninsconfirmedroutertrader:5officialprobes+Grokuserofficialdeviceauthsuccess. Sanitizedreceiptall-six-router-auth-20261025; noemail/code saved/inference. Allprobeprocessesclosed; runtimewiring/entitlement/canaryseparate. |
 | P5 E0 five formal mutation obligations source-qualification audit | win-naji; Codex01a16a93 kr4_review/ROOTcoord | CLOSED56f6bb2d/matrixcb298bee/qualification290c8c9a; all5savedcausaltrials qualifiedsamef1cc,135rawfiles exact,0missing/0newnative. ActualfullGREEN35397each/2755 completesE0obligations. |
 | Phase6 Grok tool observer and owned-pipe kernel | win-naji; Codex01a16a93 handoff_audit/ROOTcoord; SAMEPR13 | BOUNDEDCLOSED59638786/all1381/ZIP745e6bd1/actual88PASS0skipc3ce8333 +samePR13batchextension1153d4afCLOSED0. Actual68NEWkernel+14boundary+6scope; no S09fixture/111closure/productionauth. NextownedCallFaultprotocolbridge. |

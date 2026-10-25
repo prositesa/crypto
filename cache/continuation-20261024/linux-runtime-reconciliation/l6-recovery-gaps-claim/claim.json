@@ -1,0 +1,41 @@
+{
+  "status": "CLAIMED_TWO_DISJOINT_AUTHOR_PAIRS_RELEASE_AFTER_SYNC",
+  "runtime_source": "924887c1786a967808e4b7865ea29e4e2b501a70",
+  "preimages": {
+    "src/trader/admin/vault/vault_commands.py": "7c0f6f6b2ace6bf9a7956f00c4dde13d3a7908865ef748b894f53e30e868c317",
+    "tests/unit/vault/test_vault_commands.py": "871c338e465026d1dd53beaee5ad7eeee8073ae521db741475acf6ab2dce9d40",
+    "src/trader/admin/vault/filevault.py": "49ceafe569b9961e6f13085cb7f9ccafbba97812241d71fbdd8045aba69a33b7",
+    "tests/unit/vault/test_file_vault_io.py": "bef5d8223c4cef600c5dfe616ddcecd4f6a7c6eac7f470704a0dbb9f36866212"
+  },
+  "authority": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-design\\result.json",
+    "sha256": "74670db1d2d8f1757701e8186343ede6cd394ed0999f3ae587f25d70f9e1e1ad",
+    "report": "research[1].report",
+    "lines": [
+      129,
+      185,
+      187
+    ]
+  },
+  "findings": [
+    {
+      "id": "L6-RESTORE-CONFIRM",
+      "owner": "ROOT/MV",
+      "paths": [
+        "src/trader/admin/vault/vault_commands.py",
+        "tests/unit/vault/test_vault_commands.py"
+      ],
+      "gap": "restore lacks specified typed confirmation; must refuse pipe/EOF/mismatch before any restore mutation"
+    },
+    {
+      "id": "L6-INIT-REPLACE",
+      "owner": "ROOT/KR4",
+      "paths": [
+        "src/trader/admin/vault/filevault.py",
+        "tests/unit/vault/test_file_vault_io.py"
+      ],
+      "gap": "native archive-to-lost replacement operation absent; CLI --replace currentlyusage2; wireCLIafterfrozenownerAPI"
+    }
+  ],
+  "constraints": "No stop/restart current native gates. Cache candidates first, no existing master/credentials. Preserve protocol/format/limits/guard/atomic operations. Native archive must not read plaintext or discard current/prev/generation backups; durable preservation and truthful commit states with bounded flock and failure/kill controls. No L7 apply until full repaired L6 accepted."
+}

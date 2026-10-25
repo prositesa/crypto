@@ -107,7 +107,14 @@ def encodings_of_private_bytes(source: str) -> list[str]:
 
 def test_the_scan_sees_the_package() -> None:
     names = {path.name for path in package_files()}
-    assert {"secret.py", "vault.py", "filevault.py", "fileformat.py", "keypairs.py", "commands.py"} <= names
+    assert {
+        "secret.py",
+        "vault.py",
+        "filevault.py",
+        "fileformat.py",
+        "keypairs.py",
+        "commands.py",
+    } <= names
 
 
 def test_no_module_imports_the_retired_credential_manager_apis() -> None:
@@ -129,12 +136,6 @@ def test_no_module_of_the_package_touches_the_network_or_starts_a_process() -> N
 def test_nothing_in_the_package_prints() -> None:
     for path in package_files():
         assert "print" not in call_names(path.read_text(encoding="utf-8")), path.name
-
-
-
-
-
-
 
 
 def test_no_secret_is_read_from_the_environment() -> None:
@@ -536,9 +537,7 @@ def linux_crypto_imports(source: str) -> set[str]:
 
 def test_linux_filevault_is_the_only_new_native_filesystem_writer() -> None:
     writers = {
-        path.name
-        for path in package_files()
-        if path.name != WINDOWS_MODULE and linux_file_writes(path.read_text(encoding="utf-8"))
+        path.name for path in package_files() if linux_file_writes(path.read_text(encoding="utf-8"))
     }
     assert writers == {"filevault.py"}
 

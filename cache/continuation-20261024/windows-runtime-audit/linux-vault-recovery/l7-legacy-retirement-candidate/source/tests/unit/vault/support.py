@@ -13,7 +13,6 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from urllib.parse import quote
 
-
 from trader.admin.vault.commands import CommandContext, run_command
 from trader.admin.vault.errors import ConsoleUnavailableError
 from trader.admin.vault.memory import InMemoryVault
@@ -25,22 +24,6 @@ from trader_domain.clock import NS_PER_S, ManualClock
 STEP_1B_NS = 1_791_504_000 * NS_PER_S
 FRAGMENT_CHARS = 10  # a leak of 10 consecutive characters of a value counts as a leak
 CANARY_RANDOM_BYTES = 16
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 def canary(prefix: str = "CANARY") -> str:
@@ -77,9 +60,6 @@ def leaked_fragments(output: str, values: Iterable[bytes | str]) -> list[str]:
             windows = (form[i : i + FRAGMENT_CHARS] for i in range(len(form) - FRAGMENT_CHARS + 1))
             found.extend(window for window in windows if window in output)
     return found
-
-
-
 
 
 class FaultyVault:

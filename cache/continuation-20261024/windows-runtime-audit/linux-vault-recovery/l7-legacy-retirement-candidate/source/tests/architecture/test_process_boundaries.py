@@ -46,7 +46,12 @@ CLOCK_MODULE = SRC_ROOT / "trader_domain" / "clock.py"
 
 # Modules whose presence in sys.modules after `import <satellite>` is a boundary breach.
 FORBIDDEN_AT_RUNTIME = (
-    "sqlalchemy", "alembic", "apsw", "win32cred", "win32crypt", "keyring",
+    "sqlalchemy",
+    "alembic",
+    "apsw",
+    "win32cred",
+    "win32crypt",
+    "keyring",
     "cryptography.hazmat.primitives.ciphers",
 )
 # The safe box (.cache/si-design/PLAN.md task SI0) has its own lock without the base set.
@@ -175,13 +180,26 @@ def _forbidden_runtime_modules(loaded: set[str]) -> set[str]:
 
 
 def test_runtime_bans_match_dotted_children_without_confusing_near_prefixes() -> None:
-    assert _forbidden_runtime_modules({
-        "win32cred", "win32crypt.child", "cryptography.hazmat.primitives.ciphers",
-        "cryptography.hazmat.primitives.ciphers.aead",
-    }) == {
-        "win32cred", "win32crypt.child", "cryptography.hazmat.primitives.ciphers",
+    assert _forbidden_runtime_modules(
+        {
+            "win32cred",
+            "win32crypt.child",
+            "cryptography.hazmat.primitives.ciphers",
+            "cryptography.hazmat.primitives.ciphers.aead",
+        }
+    ) == {
+        "win32cred",
+        "win32crypt.child",
+        "cryptography.hazmat.primitives.ciphers",
         "cryptography.hazmat.primitives.ciphers.aead",
     }
-    assert _forbidden_runtime_modules({
-        "cryptography.hazmat.primitives.ciphers_near", "win32credential", "trader_domain",
-    }) == set()
+    assert (
+        _forbidden_runtime_modules(
+            {
+                "cryptography.hazmat.primitives.ciphers_near",
+                "win32credential",
+                "trader_domain",
+            }
+        )
+        == set()
+    )

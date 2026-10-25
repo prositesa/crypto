@@ -21,6 +21,3 @@ def clock() -> ManualClock:
 def test_namespace() -> str:
     """A fresh random namespace that no real entry can share."""
     return f"{TEST_NAMESPACE_PREFIX}{secrets.token_hex(NAMESPACE_RANDOM_BYTES)}"
-
-
-

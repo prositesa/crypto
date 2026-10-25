@@ -255,7 +255,9 @@ def _same_entry_opener(consumer: object, original: object) -> bool:
     return consumer is original
 
 
-def test_a_record_only_leftover_blocks_generation_without_changing_the_native_vault(pair: Pair) -> None:
+def test_a_record_only_leftover_blocks_generation_without_changing_the_native_vault(
+    pair: Pair,
+) -> None:
     assert pair.vault.delete(private_entry(LABEL))
     pair.decrypted.clear()
     names = pair.vault.names()

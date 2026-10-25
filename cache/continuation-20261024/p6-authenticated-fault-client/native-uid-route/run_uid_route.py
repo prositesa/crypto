@@ -15,7 +15,7 @@ from pathlib import Path, PurePosixPath
 HERE = Path(__file__).resolve().parent
 CACHE = HERE.parents[1]
 FIXTURE = HERE / "uid_fixture.py"
-GATE_SHA = "a01f90bc9b835033b50db3c74d33c92b1b4328fad7a0983bac1c122fe34ecc24"
+GATE_SHA = "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e"
 SOURCE_READY = "8af810d4b45ed1a42e62f404f61044a0a09dc989f10da531344e8765d12002bc"
 CONTROL_IDS = [
     "UID1120_1134_PIPE_FAULT_ROUTE",

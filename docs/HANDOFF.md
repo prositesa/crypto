@@ -116,29 +116,54 @@ commit. History stays in git; this file says only what is true now.
   no specificP5report/taskpointer. No broadercache/transcripts/credentials/history scan.
   M5-14/15/21/87 remainUNKNOWN/no inventeddefinitions orkillcredit. Currentlookupb3ba and
   historysources preserved; continue independentP5/P6 work, acceptance debt stays explicit.
-- **Acceptedmain feature propagation: actual conflicts preserved and CLAIMED.** Original now
-  runs on mainc5661b82 afternormalfastforward/refswitch; formercoordbranch retained.
-  Fourmerges --no-ff/--no-commit fromacceptedmainc566 are open, no lostwork. PR13 conflicts
-  tripwires+docs; PR15/PR14 conflicts fivearchitecture/configfiles+docs; PR10docsonly.
-  ROOT owns HANDOFF/readmeanswers forALL4 +PR10docmerge/Git/native; KR4 owns ONLYPR13
-  test_tripwires.py; MV owns ONLYPR15 listed5files; handoff_audit ONLYPR14 listed5files.
-  Absoluteownership/newclaimfeature-linux-merge-resolution-claim/claim.json; publishfirst.
-  Agents maywriteONLYtheirlistedbranchfiles/cache, noGitstage/native/docs/memory. Combine
-  actualfeaturecontracts withacceptedLinuxfences, nooracle/grant weakening/blindours/theirs.
-  Protecteduniquefeaturebytepins +beforeHEADs savedpr18-accepted-main-feature-propagation.
-- **NEXT:** resolveactualconflicts inparallel, ROOTaudit/preserveuniquehashes/updateHANDOFF
-  inSAMEordinarymergecommit, push existingPRbranches. Thenfinalindependentreviews/gates on
-  integratedscope. KeepoldcompletedPhase4/L6/L7/nonce/ARM/component proofs, no reruns.
-  IMAGEactualLAST1d065PASS +old15source-orderqualification pendingboundedunionaudit.
-  Router/accounts/LIVE deferred; no returntooldclosedPR18 taskbranch.
+- **AcceptedLinux main propagated toALL4 activefeatures with ordinarymerges, sourcepreserved:**
+  PR10d51333b4/13uniquepaths, PR13 6f904e4c/97, PR14 1f90decf/5, PR15 15f21350/20.
+  Sourceprotectedpaths byteexact; sharedarchitecture semanticunions keepacceptedLinux
+  fences +existingfeaturecontracts. Alluseranswers retained, routerdeferral added asstrict
+  superset; no wholesaleoracle/grant weakening. Conflictstagebytes/proofs/readyhashes and
+  mergeparents saved feature-linux-merge-resolution +feature-linux-merge-finalization.
+  PR13singlefile46defs/43tests/115asserts/mypy1GREEN; PR14fivefiles28contracts/Ruffformat4,
+  AST/TOMLexact; PR15fivefiles28contracts/mypy4GREEN/352contextpins, narrowE1guards retained.
+  PR14riskfixture acceptedLinuxauto-delta now55a76692,359asserts/diagnostic unchanged
+  exceptprivatefactorybinding acceptedbyLinuxmain; do notclaim olddfb wholefilebyteidentity.
+- **Authoritative integrated gates RUNNING ONCE onfrozencommittednewsource:**
+  PR10 KR6-LINUX-MAIN-SOURCE d513/1308/ZIP2444b55d, gate33790;
+  PR14 P5-E0-LINUX-MAIN-SOURCE 1f90/1300/ZIP3bd17fe1, gate52643;
+  PR13 P6-FOUNDATIONS-LINUX-MAIN-SOURCE 6f90/1379/ZIP3522df9a, gate97452.
+  Sameofficialstrictgate447/resources/6slots/limits/profiles/locks; no duplicate/restart.
+  PriorPR10sixStageARED andPR14twoR12RED remainhistoricalactualfailures, focusednonrepros
+  unchanged; newLinuxdependency/scopeintegration requires theseactualnew-source gates.
+- **Final independent reviews CLAIMED (no implementation authors):** foundation_final_review
+  reviewsactualPR10 thenPR14 scope/diffs/old+newqualifiedevidence; provider_final_review
+  fullboundedPR13 protocol/profile/server/IMAGEkernel scope andqualifiednativeproofs.
+  Cache-only claim feature-final-review-and-e1-clarification-claim/claim.json; publishbeforestart.
+  No repeatedsource/coregates, no per-slice reviewblocking; ONEfinalbatch peractualPR beforemerge.
+- **IMAGE boundedkernel proof ROOTqualifiede7bfdc41:** actualLAST1d065/rootUID0/optimize0/
+  nativechildreaped32512exit127/no targetexec +prior15NONTERMINALsource-ordercontrols97c0.
+  OldINFRA/0single16packet preserved; no fake16IDs/fresh15PASS claim. Helper1e00/testbe7
+  unchangedbymainintegration; ordinary22/server65/profile149 retainedqualified/no repeats.
+  WholeIMAGE/SF1/policy/charter/attestation/authorityledger/toolobserver/context/Phase6 OPEN.
+- **E1 traceability repair proposal CLAIMED:** missingM5fourdefinitionsnotrecoveredafterbounded
+  history75efd810. Handoff_audit preparesCACHEONLY authorityassessment+concreteeightfault
+  contract-basedcatalogue/possibleverification-planerratum onactualPR15 source15f21350;
+  preserveknown4/allproductrules/count>=8, no guessedoriginalIDs/equivalence orkillcredit.
+  No editingexistingPLAN/code/tests/native fromthisclaim. ROOT+independentreviewdisposition
+  neededbeforeadoption; fullE1gate stillafterE0dependencyacceptance, no currentE1closure.
+- **NEXT:** consumeactual3gates+independentreviews, fixonlyactualnewfindings andmergeeachreadyPR
+  expectedheadwithoutnewpermission; prepareE1concreteverificationclarification inparallel.
+  Originalcanonical/main/Claude-memory authority, closedPR18WTdd7 frozen; no oldPhase4/
+  Linux/nonce/ARM/componentreplay. Accounts/paidcalls/fakecaptures/attest/router/LIVE deferred.
 
 ## Work board (claim before you start; one line per task)
 
 | Task | Machine | State |
 |---|---|---|
-| PR13 Linux dependency conflict resolution | win-naji; Codex01a16a93 kr4_review / ROOTcoord; SAMEPR13 | CLAIMED ONLY tests/architecture/test_tripwires.py in C:\Users\NSDAA\CRYPTO\.claude\worktrees\kimi-p6-chatgpt. ROOTownsdocs/Git/native; combineacceptedLinux+featurecontracts, preserveuniqueoriginals. No weakening/sourcebroadening/oldgatesreplay. |
-| PR15 Linux dependency conflict resolution | win-naji; Codex01a16a93 mv14c_review / ROOTcoord; SAMEPR15 | CLAIMED ONLY pyproject.toml, tests/architecture/rules/contracts.py, tests/architecture/rules/linter.py, tests/architecture/test_import_contracts.py, tests/architecture/test_tripwires.py in C:\Users\NSDAA\CRYPTO\.claude\worktrees\codex-p5-e1-vocabulary. ROOTownsdocs/Git/native; combineacceptedLinux+featurecontracts, preserveuniqueoriginals. No weakening/sourcebroadening/oldgatesreplay. |
-| PR14 Linux dependency conflict resolution | win-naji; Codex01a16a93 handoff_audit / ROOTcoord; SAMEPR14 | CLAIMED ONLY pyproject.toml, tests/architecture/rules/contracts.py, tests/architecture/rules/linter.py, tests/architecture/test_import_contracts.py, tests/architecture/test_tripwires.py in C:\Users\NSDAA\CRYPTO\.claude\worktrees\codex-p5-e0-guardrails. ROOTownsdocs/Git/native; combineacceptedLinux+featurecontracts, preserveuniqueoriginals. No weakening/sourcebroadening/oldgatesreplay. |
+| PR10+PR14 final independent integrated reviews | win-naji; Codex01a16a93 NEWfoundation_final_review/ROOTcoord | CLAIMED cache-only foundation-final-integrated-review/; completeactualscope eachPR/d513+1f90, gates33790+52643running. No implementation/native/source edits; close independently forGREENexpectedsource. |
+| PR13 final independent integrated review | win-naji; Codex01a16a93 NEWprovider_final_review/ROOTcoord | CLAIMED cache-only provider-final-integrated-review/; FULLbounded protocol/profile/server/IMAGEkernel scope6f90, gate97452running. Assess qualified15+actual1 honestly; nofullP6claim/native replay. |
+| P5 E1 contract-based verification clarification | win-naji; Codex01a16a93 handoff_audit/ROOTcoord | CLAIMED CACHEPROPOSALONLY on15f21350: authorityassessment/eighttraceablefaults/countpreserved/known4retained; originalM5-14/15/21/87 remainUNRECOVERED/no guessedaliases/kills. No existingPLAN/code/test/native edits; dispositionbeforeadoption. |
+| PR13 Linux dependency conflict resolution | win-naji; Codex01a16a93 kr4_review / ROOTcoord; SAMEPR13 | CLOSED integratedordinarymerge6f904e4c/ready192281e3;97unique featurebytes exact, sourceunion preserves46defs/115assertions/43tests+Linuxfences. Newscopegate97452/finalindependentreviewpending; oldcomponentproofsretained. |
+| PR15 Linux dependency conflict resolution | win-naji; Codex01a16a93 mv14c_review / ROOTcoord; SAMEPR15 | CLOSED integratedordinarymerge15f21350/ready45365486;20unique E1bytes exact/mypy4GREENd9a5631f/352pins/28contracts+exactE1narrowgrants. Mutations/unknown4/E0dependency/finalgate+review OPEN. |
+| PR14 Linux dependency conflict resolution | win-naji; Codex01a16a93 handoff_audit / ROOTcoord; SAMEPR14 | CLOSED integratedordinarymerge1f90decf/ready9ac71505;5unique featurebytes exact,28contracts/tworegistrations preserved. R12Linuxfactoryauto-deltaqualified55a76692/359asserts. Newscopegate52643/finalindependentreviewpending. |
 | P5 E1 original mutation definition recovery | win-naji; Codex01a16a93 handoff_audit/ROOTcoord; SAMEPR15 | BOUNDED HISTORY COMPLETE/UNRESOLVED75efd810: sixP5commits/3PLANblobs name-only1077; wf37metadata no specificoriginalteststrategy pointer. M5-14/15/21/87 UNKNOWN/no guesses/kills; originalcurrentlookupb3ba unchanged. Continueindependentwork; explicitE1acceptancedebt. |
 | L6 10000 actual writes / nonce acceptance | win-naji; Codex01a16a93 ROOT; PR18 sourcee137 | CLOSED actual10000publicstores/e137/all1296/raw234ae4a8, g1..10001/authindexes+indexnonces10001/entrynonces10000/publicreopen+cleanup/sourcepinsPASS; originalUID/image/limits/realentropyIO. Independentfinalresolutionbdb550bd closesP2/review0a4f6350; no rerun. |
 | Direct active work / ten-minute automation | win-naji; Codex01a16a93 ROOT | App automation automation PAUSED11:26UTC afteruserresponse; API+savedstatus verified. Continue active work/checks/handoffs; CRYPTOsync watcher unaffected. Resume only later userrequest. |
@@ -147,7 +172,7 @@ commit. History stays in git; this file says only what is true now.
 | P5 E1 cross-book cid property | win-naji; Codex01a16a93 ROOTcoord / KR4cacheauthor; SAMEPR15 | BOUNDED nativepropertyPASS4d278a85/all1294/raw0b62f1bd,100valid0failing0invalid registeredmax_examples100; no customsettings or10kclaim. Newindependent4bookfullCID+suffixsets; oldOP4x2/IDs94 untouched/no replay. RequiredE1mutations/finalgate/ONEbatchOPEN. |
 | Per-slice review workflow rule clarification | win-naji; Codex01a16a93 ROOT coordination | SOURCE APPLIED AGENTS.md onexisting6branches afterbyteexactsyncclaimad0109a5/f58625250da9. Existinguser893-907 only: claimedroutinefixes/checks continuewithoutmicro-peerwait, explicitreviewdebtclosedbyONEintegratedbatchbeforemerge; allgates/sourceidentity/ownership unchanged. No testsneededfordoc-only clarification. |
 | P5 VenueEvents scoped iterator port | win-naji; Codex01a16a93 ROOTpeer/apply / MVcacheauthor; SAMEPR15 | BOUNDED CLOSED actual2LinuxPASS0skip/sourcef99ec4b5/all1294pins/raw45044f67; producerdfa4/testd8ba ready5a4e/staticshadow2GREEN/originalROOTproposalpeer5657 retained. Old7tests/Read18Write7/deadlines/133/56/SCOPE1 not replayed. ONEfinalbatch/E1mutations/fullgate/private lifecycle remainOPEN. |
-| Phase6 IMAGE privileged spawn helper | win-naji; Codex01a16a93 ROOT / KR4author / MVpeer; SAME PR13 | LAST1 actualPASSd0651b61/e768e287/all1362+ZIP/payload65adunchanged, exactlyoneparentdeathrace/nativechildreaped32512exit127/rootUID0/optimize0/no targetexec. V5INFRA/0terminal16 stays; boundedqualifiedold15source-order+freshLAST1 auditNEXT, nofake16PASS. Ordinary22retained; fullIMAGE/SF1/P6 OPEN. |
+| Phase6 IMAGE privileged spawn helper | win-naji; Codex01a16a93 ROOT / KR4author / MVpeer; SAME PR13 | BOUNDED qualifiedkernele7bfdc41 accepted:old15NONTERMINALsource-order97c0 +actualLAST1PASSd065/e768/all1362/UID0/optimize0/nativechild127;oldINFRA/0ROOT16packet preserved, nofakefresh16. Sourcehelper1e00/testbe7 exactaftermerge6f90; ordinary22retained. PR13wholeboundedgate97452/finalreviewpending/fullP6OPEN. |
 | P5 UserEvent STREAM schema scope | win-naji; Codex01a16a93 ROOT / kr4_review author / MVpeer; SAME PR15 | BOUNDED CLOSED: actual56metadataPASS0skip+originalwholeSCOPEscan1PASS/source56a28555/all1294pins/rawf0743da1+86bb0ea1. V3d515/peer384b/source d1a49+f6e8 after2originalreviewissuesfixed. UserEvent133/oldscanner/ReadWrite unchanged; no replay/fullE1claim. |
 | Linux L6 924 deterministic integration failures | win-naji; Codex01a16a93 ROOT; PR18 | BOUNDED sixcauses repaired59e+NOTEb29; qualified7+1focused proof thenactualL6transitionGREENdee4. Historical original924/f713RED preserved, no replay. Current strictL7source e137 independently running. |
 | Linux L6 paper SIMULATION diagnostic | win-naji; Codex01a16a93 ROOT / handoff_audit; PR18 | ACTUAL originalSIMULATION/A1PASS59e/all1301pins/raw178825fc NONREPRODUCTIONONLY. Failure-onlydiagnostic1a050bd1d retained/readya66d/ROOTpeere761; originalCALC_FAILURE causeUNKNOWN. No product/clock/risklimitchange or autoretry. |

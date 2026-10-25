@@ -1,0 +1,320 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/vault/test_linux_cli.py tests/unit/vault/test_vault_commands.py tests/unit/ctl/test_entry.py::test_main_without_arguments_prints_the_usage_and_exits_with_two tests/unit/ctl/test_entry.py::test_main_runs_a_key_command_against_the_vault tests/unit/ctl/test_entry.py::test_main_status_with_no_key_stops_before_any_request tests/unit/ctl/test_entry.py::test_a_piped_answer_cannot_delete_a_key_or_a_secret tests/unit/ctl/test_entry.py::test_a_person_at_a_console_can_still_delete_after_typing_the_label tests/unit/ctl/test_entry.py::test_main_reads_sys_argv_when_no_argument_is_given tests/unit/ctl/test_entry.py::test_the_module_prints_the_usage_and_exits_with_two tests/unit/ctl/test_entry.py::test_the_module_is_importable_without_side_effects tests/unit/ctl/test_market_entry.py::test_a_market_command_runs_without_the_vault_the_key_or_the_console tests/unit/ctl/test_market_entry.py::test_a_usage_error_never_reaches_the_vault_either tests/unit/ctl/test_market_entry.py::test_the_market_group_is_routed_before_the_vault_is_built_in_the_source tests/unit/ctl/test_key_model_wiring.py::test_the_entry_point_wires_the_production_model tests/unit/ctl/test_risk_command.py::test_entry_routes_the_risk_group_to_its_route_before_any_vault tests/unit/ctl/test_risk_command.py::test_the_route_loads_no_vault_key_store_or_signing_code tests/unit/vault/test_commands.py::test_the_registry_lists_exactly_the_documented_commands tests/unit/vault/test_commands.py::test_no_command_can_print_or_export_a_private_key tests/unit/vault/test_commands.py::test_an_unknown_command_is_not_echoed tests/unit/vault/test_commands.py::test_secret_set_never_accepts_the_secret_as_an_argument tests/unit/vault/test_commands.py::test_python_dash_m_without_arguments_prints_usage_and_exits_2 tests/unit/vault/test_commands.py::test_python_dash_m_refuses_a_secret_from_a_pipe_and_stores_nothing tests/unit/vault/test_commands.py::test_main_runs_a_command_with_the_pieces_it_composes tests/unit/vault/test_commands.py::test_main_without_a_terminal_stores_nothing tests/unit/vault/test_no_secret_leak.py::test_no_secret_reaches_stdout_stderr_or_the_log tests/unit/vault/test_no_secret_leak.py::test_no_secret_reaches_the_output_when_a_handler_fails_unexpectedly tests/unit/vault/test_commands.py::test_the_real_console_refuses_a_hidden_prompt_when_stdin_is_not_a_terminal tests/unit/vault/test_commands.py::test_the_real_console_refuses_when_there_is_no_stdin tests/unit/vault/test_commands.py::test_the_real_console_uses_getpass_on_a_terminal tests/unit/vault/test_commands.py::test_the_real_console_refuses_an_echoing_fallback tests/unit/vault/test_commands.py::test_require_interactive_passes_only_when_stdin_and_stdout_are_both_terminals tests/unit/vault/test_commands.py::test_require_interactive_refuses_when_either_stream_is_not_a_terminal tests/unit/vault/test_commands.py::test_require_interactive_refuses_a_missing_stream tests/unit/vault/test_commands.py::test_require_interactive_refuses_a_terminal_claim_without_a_descriptor tests/unit/vault/test_commands.py::test_require_interactive_refuses_a_closed_stream tests/unit/vault/test_commands.py::test_require_interactive_refuses_the_null_device_although_isatty_says_yes tests/unit/vault/test_commands.py::test_the_operating_system_says_a_pipe_a_file_and_the_null_device_are_not_consoles tests/unit/ctl/test_public_composition.py::test_public_dependency_imports_load_no_credentials_in_a_fresh_interpreter[trader.admin.ctl.entry] tests/unit/ctl/test_public_composition.py::test_actual_public_entry_and_module_routes_load_no_custody_or_read_a_key_fd tests/unit/vault/test_authenticated_payload.py::test_opaque_payload_roundtrips_without_json_or_entry_claim tests/unit/vault/test_file_vault_io.py::test_missing_fetch_preserves_the_named_refusal_without_retaining_owner_secrets tests/unit/vault/test_file_vault_io.py::test_store_of_a_wiped_secret_preserves_its_class_without_entropy_or_mutation
+...............................................................FFFFFFF.. [ 49%]
+............F........F............................FFF................... [ 99%]
+.                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_main_without_arguments_prints_the_usage_and_exits_with_two ________
+
+capsys = <_pytest.capture.CaptureFixture object at 0x73d2c44dee70>
+
+    def test_main_without_arguments_prints_the_usage_and_exits_with_two(
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+>       assert entry.main([]) == EXIT_USAGE
+E       assert 4 == 2
+E        +  where 4 = <function main at 0x73d2c4ecd900>([])
+E        +    where <function main at 0x73d2c4ecd900> = entry.main
+
+tests/unit/ctl/test_entry.py:58: AssertionError
+----------------------------- Captured stderr call -----------------------------
+error: vault composition refused; nothing was sent
+________________ test_main_runs_a_key_command_against_the_vault ________________
+
+capsys = <_pytest.capture.CaptureFixture object at 0x73d2c623c7c0>
+
+    def test_main_runs_a_key_command_against_the_vault(capsys: pytest.CaptureFixture[str]) -> None:
+>       assert entry.main(["key", "list"]) == EXIT_OK
+E       AssertionError: assert 4 == 0
+E        +  where 4 = <function main at 0x73d2c4ecd900>(['key', 'list'])
+E        +    where <function main at 0x73d2c4ecd900> = entry.main
+
+tests/unit/ctl/test_entry.py:65: AssertionError
+----------------------------- Captured stderr call -----------------------------
+error: vault composition refused; nothing was sent
+____________ test_main_status_with_no_key_stops_before_any_request _____________
+
+capsys = <_pytest.capture.CaptureFixture object at 0x73d2c42618c0>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73d2c6277070>
+
+    def test_main_status_with_no_key_stops_before_any_request(
+        capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        out = _console(monkeypatch, stdin=True, stdout=True)
+        assert entry.main(["exchange", "status"]) == EXIT_NOT_RUN
+        assert out.getvalue() == ""
+>       assert "key generate binance_read" in capsys.readouterr().err
+E       AssertionError: assert 'key generate binance_read' in 'error: vault composition refused; nothing was sent\n'
+E        +  where 'error: vault composition refused; nothing was sent\n' = CaptureResult(out='', err='error: vault composition refused; nothing was sent\n').err
+E        +    where CaptureResult(out='', err='error: vault composition refused; nothing was sent\n') = readouterr()
+E        +      where readouterr = <_pytest.capture.CaptureFixture object at 0x73d2c42618c0>.readouterr
+
+tests/unit/ctl/test_entry.py:110: AssertionError
+___________ test_a_piped_answer_cannot_delete_a_key_or_a_secret[key] ___________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73d2c62774d0>
+capsys = <_pytest.capture.CaptureFixture object at 0x73d2c44aa550>
+in_memory_vault_and_no_network = InMemoryVault(namespace='trader', entries=3)
+group = 'key', name = 'binance_read'
+
+    @pytest.mark.parametrize(
+        ("group", "name"),
+        [("key", LABEL), ("secret", "fred_api_key")],
+        ids=["key", "secret"],
+    )
+    def test_a_piped_answer_cannot_delete_a_key_or_a_secret(
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+        in_memory_vault_and_no_network: InMemoryVault,
+        group: str,
+        name: str,
+    ) -> None:
+        """``echo binance_read | ... key delete binance_read`` used to destroy the only private key."""
+        vault = in_memory_vault_and_no_network
+        keys = KeyManager(vault, SystemClock())
+        keys.generate(LABEL)
+        vault.store("fred_api_key", Secret(b"fred-secret-value-0001"))
+        before = vault.names()
+        piped = _Stream(f"{name}\n", terminal=False)
+    
+        def no_input(*_args: object) -> str:
+            raise AssertionError("input() was called although there is no console")
+    
+        monkeypatch.setattr(sys, "stdin", piped)
+        monkeypatch.setattr(sys, "stdout", _Stream(terminal=True))
+        monkeypatch.setattr("builtins.input", no_input)
+>       assert entry.main([group, "delete", name]) == EXIT_FAILURE
+E       AssertionError: assert 4 == 1
+E        +  where 4 = <function main at 0x73d2c4ecd900>(['key', 'delete', 'binance_read'])
+E        +    where <function main at 0x73d2c4ecd900> = entry.main
+
+tests/unit/ctl/test_entry.py:234: AssertionError
+----------------------------- Captured stderr call -----------------------------
+error: vault composition refused; nothing was sent
+_________ test_a_piped_answer_cannot_delete_a_key_or_a_secret[secret] __________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73d2c62763c0>
+capsys = <_pytest.capture.CaptureFixture object at 0x73d2c44aa150>
+in_memory_vault_and_no_network = InMemoryVault(namespace='trader', entries=3)
+group = 'secret', name = 'fred_api_key'
+
+    @pytest.mark.parametrize(
+        ("group", "name"),
+        [("key", LABEL), ("secret", "fred_api_key")],
+        ids=["key", "secret"],
+    )
+    def test_a_piped_answer_cannot_delete_a_key_or_a_secret(
+        monkeypatch: pytest.MonkeyPatch,
+        capsys: pytest.CaptureFixture[str],
+        in_memory_vault_and_no_network: InMemoryVault,
+        group: str,
+        name: str,
+    ) -> None:
+        """``echo binance_read | ... key delete binance_read`` used to destroy the only private key."""
+        vault = in_memory_vault_and_no_network
+        keys = KeyManager(vault, SystemClock())
+        keys.generate(LABEL)
+        vault.store("fred_api_key", Secret(b"fred-secret-value-0001"))
+        before = vault.names()
+        piped = _Stream(f"{name}\n", terminal=False)
+    
+        def no_input(*_args: object) -> str:
+            raise AssertionError("input() was called although there is no console")
+    
+        monkeypatch.setattr(sys, "stdin", piped)
+        monkeypatch.setattr(sys, "stdout", _Stream(terminal=True))
+        monkeypatch.setattr("builtins.input", no_input)
+>       assert entry.main([group, "delete", name]) == EXIT_FAILURE
+E       AssertionError: assert 4 == 1
+E        +  where 4 = <function main at 0x73d2c4ecd900>(['secret', 'delete', 'fred_api_key'])
+E        +    where <function main at 0x73d2c4ecd900> = entry.main
+
+tests/unit/ctl/test_entry.py:234: AssertionError
+----------------------------- Captured stderr call -----------------------------
+error: vault composition refused; nothing was sent
+______ test_a_person_at_a_console_can_still_delete_after_typing_the_label ______
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73d2c6276120>
+in_memory_vault_and_no_network = InMemoryVault(namespace='trader', entries=2)
+
+    def test_a_person_at_a_console_can_still_delete_after_typing_the_label(
+        monkeypatch: pytest.MonkeyPatch, in_memory_vault_and_no_network: InMemoryVault
+    ) -> None:
+        vault = in_memory_vault_and_no_network
+        KeyManager(vault, SystemClock()).generate(LABEL)
+        _console(monkeypatch, stdin=True, stdout=True, typed=f"{LABEL}\n")
+>       assert entry.main(["key", "delete", LABEL]) == EXIT_OK
+E       AssertionError: assert 4 == 0
+E        +  where 4 = <function main at 0x73d2c4ecd900>(['key', 'delete', 'binance_read'])
+E        +    where <function main at 0x73d2c4ecd900> = entry.main
+
+tests/unit/ctl/test_entry.py:246: AssertionError
+----------------------------- Captured stderr call -----------------------------
+error: vault composition refused; nothing was sent
+______________ test_main_reads_sys_argv_when_no_argument_is_given ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73d2c6276cf0>
+capsys = <_pytest.capture.CaptureFixture object at 0x73d2c3eb1c70>
+
+    def test_main_reads_sys_argv_when_no_argument_is_given(
+        monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        monkeypatch.setattr(sys, "argv", ["ctl", "key", "list"])
+>       assert entry.main() == EXIT_OK
+E       assert 4 == 0
+E        +  where 4 = <function main at 0x73d2c4ecd900>()
+E        +    where <function main at 0x73d2c4ecd900> = entry.main
+
+tests/unit/ctl/test_entry.py:254: AssertionError
+----------------------------- Captured stderr call -----------------------------
+error: vault composition refused; nothing was sent
+_______________ test_the_entry_point_wires_the_production_model ________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73d2c4e04440>
+
+    def test_the_entry_point_wires_the_production_model(monkeypatch: pytest.MonkeyPatch) -> None:
+        seen: list[BinanceWiring] = []
+    
+        def capture(_context: object, wiring: BinanceWiring, _argv: object) -> int:
+            seen.append(wiring)
+            return 0
+    
+        monkeypatch.setattr(entry, "guard_process", lambda: None)
+        monkeypatch.setattr(
+            entry,
+            "production_vault",
+            lambda clock, **_kwargs: ProductionVault(
+                InMemoryVault(), Masker(), FileKeys(None, None, ()), "/data/vault", 0, "trader", clock
+            ),
+        )
+        monkeypatch.setattr(entry, "run", capture)
+>       assert entry.main(["exchange", "status"]) == 0
+E       AssertionError: assert 4 == 0
+E        +  where 4 = <function main at 0x73d2c4ecd900>(['exchange', 'status'])
+E        +    where <function main at 0x73d2c4ecd900> = entry.main
+
+tests/unit/ctl/test_key_model_wiring.py:99: AssertionError
+----------------------------- Captured stderr call -----------------------------
+error: vault composition refused; nothing was sent
+_____________ test_main_runs_a_command_with_the_pieces_it_composes _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73d2c48a3700>
+capsys = <_pytest.capture.CaptureFixture object at 0x73d2c4026ea0>
+
+    def test_main_runs_a_command_with_the_pieces_it_composes(
+        monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        from trader.admin.vault import __main__ as entry  # noqa: PLC0415
+    
+        vault = InMemoryVault()
+        monkeypatch.setattr(entry, "guard_process", lambda: None)
+        monkeypatch.setattr(
+            entry,
+            "production_vault",
+            lambda clock, **_kwargs: ProductionVault(
+                vault, Masker(), FileKeys(None, None, ()), "/data/vault", 0, "trader", clock
+            ),
+        )
+        monkeypatch.setattr(entry, "production_console", FakeConsole)
+>       assert entry.main(["key", "generate", "binance_read"]) == EXIT_OK
+E       AssertionError: assert 1 == 0
+E        +  where 1 = <function main at 0x73d2c3e6fc10>(['key', 'generate', 'binance_read'])
+E        +    where <function main at 0x73d2c3e6fc10> = <module 'trader.admin.vault.__main__' from '/work/src/trader/admin/vault/__main__.py'>.main
+
+tests/unit/vault/test_commands.py:897: AssertionError
+----------------------------- Captured stderr call -----------------------------
+error: vault composition refused
+_ test_require_interactive_refuses_when_either_stream_is_not_a_terminal[False-False] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73d2c48a02f0>
+stdin_tty = False, stdout_tty = False
+
+    @pytest.mark.parametrize(
+        ("stdin_tty", "stdout_tty"), [(False, False), (False, True), (True, False)]
+    )
+    def test_require_interactive_refuses_when_either_stream_is_not_a_terminal(
+        monkeypatch: pytest.MonkeyPatch, *, stdin_tty: bool, stdout_tty: bool
+    ) -> None:
+        set_streams(monkeypatch, FdStream(tty=stdin_tty), FdStream(tty=stdout_tty))
+        with pytest.raises(ConsoleUnavailableError) as raised:
+            StdConsole().require_interactive("the sentence of the action")
+        text = str(raised.value)
+        assert text.startswith("the sentence of the action, so it runs only at an interactive console")
+        assert "not from a pipe, a script or a redirected output" in text
+>       assert "run it yourself" in text
+E       AssertionError: assert 'run it yourself' in 'the sentence of the action, so it runs only at an interactive console with a person typing (standard input and output both a terminal): not from a pipe, a script or a redirected output. run it in a terminal: RouterOS /container/shell or ssh -t'
+
+tests/unit/vault/test_commands.py:791: AssertionError
+_ test_require_interactive_refuses_when_either_stream_is_not_a_terminal[False-True] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73d2c494cc90>
+stdin_tty = False, stdout_tty = True
+
+    @pytest.mark.parametrize(
+        ("stdin_tty", "stdout_tty"), [(False, False), (False, True), (True, False)]
+    )
+    def test_require_interactive_refuses_when_either_stream_is_not_a_terminal(
+        monkeypatch: pytest.MonkeyPatch, *, stdin_tty: bool, stdout_tty: bool
+    ) -> None:
+        set_streams(monkeypatch, FdStream(tty=stdin_tty), FdStream(tty=stdout_tty))
+        with pytest.raises(ConsoleUnavailableError) as raised:
+            StdConsole().require_interactive("the sentence of the action")
+        text = str(raised.value)
+        assert text.startswith("the sentence of the action, so it runs only at an interactive console")
+        assert "not from a pipe, a script or a redirected output" in text
+>       assert "run it yourself" in text
+E       AssertionError: assert 'run it yourself' in 'the sentence of the action, so it runs only at an interactive console with a person typing (standard input and output both a terminal): not from a pipe, a script or a redirected output. run it in a terminal: RouterOS /container/shell or ssh -t'
+
+tests/unit/vault/test_commands.py:791: AssertionError
+_ test_require_interactive_refuses_when_either_stream_is_not_a_terminal[True-False] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x73d2c494cbb0>
+stdin_tty = True, stdout_tty = False
+
+    @pytest.mark.parametrize(
+        ("stdin_tty", "stdout_tty"), [(False, False), (False, True), (True, False)]
+    )
+    def test_require_interactive_refuses_when_either_stream_is_not_a_terminal(
+        monkeypatch: pytest.MonkeyPatch, *, stdin_tty: bool, stdout_tty: bool
+    ) -> None:
+        set_streams(monkeypatch, FdStream(tty=stdin_tty), FdStream(tty=stdout_tty))
+        with pytest.raises(ConsoleUnavailableError) as raised:
+            StdConsole().require_interactive("the sentence of the action")
+        text = str(raised.value)
+        assert text.startswith("the sentence of the action, so it runs only at an interactive console")
+        assert "not from a pipe, a script or a redirected output" in text
+>       assert "run it yourself" in text
+E       AssertionError: assert 'run it yourself' in 'the sentence of the action, so it runs only at an interactive console with a person typing (standard input and output both a terminal): not from a pipe, a script or a redirected output. run it in a terminal: RouterOS /container/shell or ssh -t'
+
+tests/unit/vault/test_commands.py:791: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/ctl/test_entry.py::test_main_without_arguments_prints_the_usage_and_exits_with_two
+FAILED tests/unit/ctl/test_entry.py::test_main_runs_a_key_command_against_the_vault
+FAILED tests/unit/ctl/test_entry.py::test_main_status_with_no_key_stops_before_any_request
+FAILED tests/unit/ctl/test_entry.py::test_a_piped_answer_cannot_delete_a_key_or_a_secret[key]
+FAILED tests/unit/ctl/test_entry.py::test_a_piped_answer_cannot_delete_a_key_or_a_secret[secret]
+FAILED tests/unit/ctl/test_entry.py::test_a_person_at_a_console_can_still_delete_after_typing_the_label
+FAILED tests/unit/ctl/test_entry.py::test_main_reads_sys_argv_when_no_argument_is_given
+FAILED tests/unit/ctl/test_key_model_wiring.py::test_the_entry_point_wires_the_production_model
+FAILED tests/unit/vault/test_commands.py::test_main_runs_a_command_with_the_pieces_it_composes
+FAILED tests/unit/vault/test_commands.py::test_require_interactive_refuses_when_either_stream_is_not_a_terminal[False-False]
+FAILED tests/unit/vault/test_commands.py::test_require_interactive_refuses_when_either_stream_is_not_a_terminal[False-True]
+FAILED tests/unit/vault/test_commands.py::test_require_interactive_refuses_when_either_stream_is_not_a_terminal[True-False]
+12 failed, 133 passed in 31.92s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-25T05:28:22.855893+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 139808, "steps": {"snapshot": {"exit": 0, "seconds": 6.4, "tail": "{\"files\": 1300, \"directories\": 136, \"skipped\": 0}", "files": 1300, "directories": 136, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 34.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 12, "passed": 133}, "deselected": 0, "failures": [{"id": "tests/unit/ctl/test_entry.py::test_main_without_arguments_prints_the_usage_and_exits_with_two", "kind": "failed", "fingerprint": "83f0f6ed06929ea4d690c00e6707aea1ceec71aedbe51c0bca30d782c03c1614", "lines": ["E       assert 4 == 2", "E        +  where 4 = <function main at 0x?>([])", "E        +    where <function main at 0x?> = entry.main"]}, {"id": "tests/unit/ctl/test_entry.py::test_main_runs_a_key_command_against_the_vault", "kind": "failed", "fingerprint": "224de027a79dc3bb4de2d19221aa187295a03df884ba60d43946af150cf6333c", "lines": ["E       AssertionError: assert 4 == 0", "E        +  where 4 = <function main at 0x?>(['key', 'list'])", "E        +    where <function main at 0x?> = entry.main"]}, {"id": "tests/unit/ctl/test_entry.py::test_main_status_with_no_key_stops_before_any_request", "kind": "failed", "fingerprint": "2601b1c45d7d07f0880c10afb3548d096509fd464092338910f4d78df19dfbd6", "lines": ["E       AssertionError: assert 'key generate binance_read' in 'error: vault composition refused; nothing was sent\\n'", "E        +  where 'error: vault composition refused; nothing was sent\\n' = CaptureResult(out='', err='error: vault composition refused; nothing was sent\\n').err", "E        +    where CaptureResult(out='', err='error: vault composition refused; nothing was sent\\n') = readouterr()", "E        +      where readouterr = <_pytest.capture.CaptureFixture object at 0x?>.readouterr"]}, {"id": "tests/unit/ctl/test_entry.py::test_a_piped_answer_cannot_delete_a_key_or_a_secret[key]", "kind": "failed", "fingerprint": "1adc873f2b64ce86b38bcacc7c93c47d44d007e1844055f15073140d324c8f7a", "lines": ["E       AssertionError: assert 4 == 1", "E        +  where 4 = <function main at 0x?>(['key', 'delete', 'binance_read'])", "E        +    where <function main at 0x?> = entry.main"]}, {"id": "tests/unit/ctl/test_entry.py::test_a_piped_answer_cannot_delete_a_key_or_a_secret[secret]", "kind": "failed", "fingerprint": "79d1594b9532ff404ca885b0ddda459815493d9403db78bd8cb4aedc6b122cf6", "lines": ["E       AssertionError: assert 4 == 1", "E        +  where 4 = <function main at 0x?>(['secret', 'delete', 'fred_api_key'])", "E        +    where <function main at 0x?> = entry.main"]}, {"id": "tests/unit/ctl/test_entry.py::test_a_person_at_a_console_can_still_delete_after_typing_the_label", "kind": "failed", "fingerprint": "9f4173d3f118b5a2c59a83b06b7484525c120e37106a3aaf76f3bba5fc73b8b0", "lines": ["E       AssertionError: assert 4 == 0", "E        +  where 4 = <function main at 0x?>(['key', 'delete', 'binance_read'])", "E        +    where <function main at 0x?> = entry.main"]}, {"id": "tests/unit/ctl/test_entry.py::test_main_reads_sys_argv_when_no_argument_is_given", "kind": "failed", "fingerprint": "5d6fd75e2cdaae0d5e8cd66cf5ad227d46c475b66b5ccee024abaa143aa8387a", "lines": ["E       assert 4 == 0", "E        +  where 4 = <function main at 0x?>()", "E        +    where <function main at 0x?> = entry.main"]}, {"id": "tests/unit/ctl/test_key_model_wiring.py::test_the_entry_point_wires_the_production_model", "kind": "failed", "fingerprint": "3d8e8246718ef2e860799465389ef655bb8697406f31b8a659f098c27144a327", "lines": ["E       AssertionError: assert 4 == 0", "E        +  where 4 = <function main at 0x?>(['exchange', 'status'])", "E        +    where <function main at 0x?> = entry.main"]}, {"id": "tests/unit/vault/test_commands.py::test_main_runs_a_command_with_the_pieces_it_composes", "kind": "failed", "fingerprint": "dcdbd60fb3bb74bf6302802eeabf4459c9acc41d0f994fed18d5683f9e116fd6", "lines": ["E       AssertionError: assert 1 == 0", "E        +  where 1 = <function main at 0x?>(['key', 'generate', 'binance_read'])", "E        +    where <function main at 0x?> = <module 'trader.admin.vault.__main__' from '/work/src/trader/admin/vault/__main__.py'>.main"]}, {"id": "tests/unit/vault/test_commands.py::test_require_interactive_refuses_when_either_stream_is_not_a_terminal[False-False]", "kind": "failed", "fingerprint": "e09459aee1475e426669ec4a92ea72697db69461bd872df784b814a8c6a563b3", "lines": ["E       AssertionError: assert 'run it yourself' in 'the sentence of the action, so it runs only at an interactive console with a person typing (standard input and output both a terminal): not from a pipe, a script or a redirected output. run it in a terminal: RouterOS /container/shell or ssh -t'"]}, {"id": "tests/unit/vault/test_commands.py::test_require_interactive_refuses_when_either_stream_is_not_a_terminal[False-True]", "kind": "failed", "fingerprint": "e09459aee1475e426669ec4a92ea72697db69461bd872df784b814a8c6a563b3", "lines": ["E       AssertionError: assert 'run it yourself' in 'the sentence of the action, so it runs only at an interactive console with a person typing (standard input and output both a terminal): not from a pipe, a script or a redirected output. run it in a terminal: RouterOS /container/shell or ssh -t'"]}, {"id": "tests/unit/vault/test_commands.py::test_require_interactive_refuses_when_either_stream_is_not_a_terminal[True-False]", "kind": "failed", "fingerprint": "e09459aee1475e426669ec4a92ea72697db69461bd872df784b814a8c6a563b3", "lines": ["E       AssertionError: assert 'run it yourself' in 'the sentence of the action, so it runs only at an interactive console with a person typing (standard input and output both a terminal): not from a pipe, a script or a redirected output. run it in a terminal: RouterOS /container/shell or ssh -t'"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/ctl/test_entry.py::test_main_without_arguments_prints_the_usage_and_exits_with_two
+  - failed: tests/unit/ctl/test_entry.py::test_main_runs_a_key_command_against_the_vault
+  - failed: tests/unit/ctl/test_entry.py::test_main_status_with_no_key_stops_before_any_request
+  - failed: tests/unit/ctl/test_entry.py::test_a_piped_answer_cannot_delete_a_key_or_a_secret[key]
+  - failed: tests/unit/ctl/test_entry.py::test_a_piped_answer_cannot_delete_a_key_or_a_secret[secret]
+  - failed: tests/unit/ctl/test_entry.py::test_a_person_at_a_console_can_still_delete_after_typing_the_label
+  - failed: tests/unit/ctl/test_entry.py::test_main_reads_sys_argv_when_no_argument_is_given
+  - failed: tests/unit/ctl/test_key_model_wiring.py::test_the_entry_point_wires_the_production_model
+  - failed: tests/unit/vault/test_commands.py::test_main_runs_a_command_with_the_pieces_it_composes
+  - failed: tests/unit/vault/test_commands.py::test_require_interactive_refuses_when_either_stream_is_not_a_terminal[False-False]
+  - failed: tests/unit/vault/test_commands.py::test_require_interactive_refuses_when_either_stream_is_not_a_terminal[False-True]
+  - failed: tests/unit/vault/test_commands.py::test_require_interactive_refuses_when_either_stream_is_not_a_terminal[True-False]
+RED L6-CLI-V4-NATIVE-READY: pytest-B: 13 finding(s)

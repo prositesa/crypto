@@ -1,0 +1,170 @@
+{
+ "label": "L6-CLI-V4-NATIVE-READY",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/ctl/test_entry.py::test_main_without_arguments_prints_the_usage_and_exits_with_two",
+  "failed: tests/unit/ctl/test_entry.py::test_main_runs_a_key_command_against_the_vault",
+  "failed: tests/unit/ctl/test_entry.py::test_main_status_with_no_key_stops_before_any_request",
+  "failed: tests/unit/ctl/test_entry.py::test_a_piped_answer_cannot_delete_a_key_or_a_secret[key]",
+  "failed: tests/unit/ctl/test_entry.py::test_a_piped_answer_cannot_delete_a_key_or_a_secret[secret]",
+  "failed: tests/unit/ctl/test_entry.py::test_a_person_at_a_console_can_still_delete_after_typing_the_label",
+  "failed: tests/unit/ctl/test_entry.py::test_main_reads_sys_argv_when_no_argument_is_given",
+  "failed: tests/unit/ctl/test_key_model_wiring.py::test_the_entry_point_wires_the_production_model",
+  "failed: tests/unit/vault/test_commands.py::test_main_runs_a_command_with_the_pieces_it_composes",
+  "failed: tests/unit/vault/test_commands.py::test_require_interactive_refuses_when_either_stream_is_not_a_terminal[False-False]",
+  "failed: tests/unit/vault/test_commands.py::test_require_interactive_refuses_when_either_stream_is_not_a_terminal[False-True]",
+  "failed: tests/unit/vault/test_commands.py::test_require_interactive_refuses_when_either_stream_is_not_a_terminal[True-False]"
+ ],
+ "started_utc": "2026-10-25T05:28:22.855893+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 139808,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 6.4,
+   "tail": "{\"files\": 1300, \"directories\": 136, \"skipped\": 0}",
+   "files": 1300,
+   "directories": 136,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 34.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 12,
+     "passed": 133
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/ctl/test_entry.py::test_main_without_arguments_prints_the_usage_and_exits_with_two",
+      "kind": "failed",
+      "fingerprint": "83f0f6ed06929ea4d690c00e6707aea1ceec71aedbe51c0bca30d782c03c1614",
+      "lines": [
+       "E       assert 4 == 2",
+       "E        +  where 4 = <function main at 0x?>([])",
+       "E        +    where <function main at 0x?> = entry.main"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_entry.py::test_main_runs_a_key_command_against_the_vault",
+      "kind": "failed",
+      "fingerprint": "224de027a79dc3bb4de2d19221aa187295a03df884ba60d43946af150cf6333c",
+      "lines": [
+       "E       AssertionError: assert 4 == 0",
+       "E        +  where 4 = <function main at 0x?>(['key', 'list'])",
+       "E        +    where <function main at 0x?> = entry.main"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_entry.py::test_main_status_with_no_key_stops_before_any_request",
+      "kind": "failed",
+      "fingerprint": "2601b1c45d7d07f0880c10afb3548d096509fd464092338910f4d78df19dfbd6",
+      "lines": [
+       "E       AssertionError: assert 'key generate binance_read' in 'error: vault composition refused; nothing was sent\\n'",
+       "E        +  where 'error: vault composition refused; nothing was sent\\n' = CaptureResult(out='', err='error: vault composition refused; nothing was sent\\n').err",
+       "E        +    where CaptureResult(out='', err='error: vault composition refused; nothing was sent\\n') = readouterr()",
+       "E        +      where readouterr = <_pytest.capture.CaptureFixture object at 0x?>.readouterr"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_entry.py::test_a_piped_answer_cannot_delete_a_key_or_a_secret[key]",
+      "kind": "failed",
+      "fingerprint": "1adc873f2b64ce86b38bcacc7c93c47d44d007e1844055f15073140d324c8f7a",
+      "lines": [
+       "E       AssertionError: assert 4 == 1",
+       "E        +  where 4 = <function main at 0x?>(['key', 'delete', 'binance_read'])",
+       "E        +    where <function main at 0x?> = entry.main"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_entry.py::test_a_piped_answer_cannot_delete_a_key_or_a_secret[secret]",
+      "kind": "failed",
+      "fingerprint": "79d1594b9532ff404ca885b0ddda459815493d9403db78bd8cb4aedc6b122cf6",
+      "lines": [
+       "E       AssertionError: assert 4 == 1",
+       "E        +  where 4 = <function main at 0x?>(['secret', 'delete', 'fred_api_key'])",
+       "E        +    where <function main at 0x?> = entry.main"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_entry.py::test_a_person_at_a_console_can_still_delete_after_typing_the_label",
+      "kind": "failed",
+      "fingerprint": "9f4173d3f118b5a2c59a83b06b7484525c120e37106a3aaf76f3bba5fc73b8b0",
+      "lines": [
+       "E       AssertionError: assert 4 == 0",
+       "E        +  where 4 = <function main at 0x?>(['key', 'delete', 'binance_read'])",
+       "E        +    where <function main at 0x?> = entry.main"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_entry.py::test_main_reads_sys_argv_when_no_argument_is_given",
+      "kind": "failed",
+      "fingerprint": "5d6fd75e2cdaae0d5e8cd66cf5ad227d46c475b66b5ccee024abaa143aa8387a",
+      "lines": [
+       "E       assert 4 == 0",
+       "E        +  where 4 = <function main at 0x?>()",
+       "E        +    where <function main at 0x?> = entry.main"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_key_model_wiring.py::test_the_entry_point_wires_the_production_model",
+      "kind": "failed",
+      "fingerprint": "3d8e8246718ef2e860799465389ef655bb8697406f31b8a659f098c27144a327",
+      "lines": [
+       "E       AssertionError: assert 4 == 0",
+       "E        +  where 4 = <function main at 0x?>(['exchange', 'status'])",
+       "E        +    where <function main at 0x?> = entry.main"
+      ]
+     },
+     {
+      "id": "tests/unit/vault/test_commands.py::test_main_runs_a_command_with_the_pieces_it_composes",
+      "kind": "failed",
+      "fingerprint": "dcdbd60fb3bb74bf6302802eeabf4459c9acc41d0f994fed18d5683f9e116fd6",
+      "lines": [
+       "E       AssertionError: assert 1 == 0",
+       "E        +  where 1 = <function main at 0x?>(['key', 'generate', 'binance_read'])",
+       "E        +    where <function main at 0x?> = <module 'trader.admin.vault.__main__' from '/work/src/trader/admin/vault/__main__.py'>.main"
+      ]
+     },
+     {
+      "id": "tests/unit/vault/test_commands.py::test_require_interactive_refuses_when_either_stream_is_not_a_terminal[False-False]",
+      "kind": "failed",
+      "fingerprint": "e09459aee1475e426669ec4a92ea72697db69461bd872df784b814a8c6a563b3",
+      "lines": [
+       "E       AssertionError: assert 'run it yourself' in 'the sentence of the action, so it runs only at an interactive console with a person typing (standard input and output both a terminal): not from a pipe, a script or a redirected output. run it in a terminal: RouterOS /container/shell or ssh -t'"
+      ]
+     },
+     {
+      "id": "tests/unit/vault/test_commands.py::test_require_interactive_refuses_when_either_stream_is_not_a_terminal[False-True]",
+      "kind": "failed",
+      "fingerprint": "e09459aee1475e426669ec4a92ea72697db69461bd872df784b814a8c6a563b3",
+      "lines": [
+       "E       AssertionError: assert 'run it yourself' in 'the sentence of the action, so it runs only at an interactive console with a person typing (standard input and output both a terminal): not from a pipe, a script or a redirected output. run it in a terminal: RouterOS /container/shell or ssh -t'"
+      ]
+     },
+     {
+      "id": "tests/unit/vault/test_commands.py::test_require_interactive_refuses_when_either_stream_is_not_a_terminal[True-False]",
+      "kind": "failed",
+      "fingerprint": "e09459aee1475e426669ec4a92ea72697db69461bd872df784b814a8c6a563b3",
+      "lines": [
+       "E       AssertionError: assert 'run it yourself' in 'the sentence of the action, so it runs only at an interactive console with a person typing (standard input and output both a terminal): not from a pipe, a script or a redirected output. run it in a terminal: RouterOS /container/shell or ssh -t'"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1043,3 +1043,21 @@ Continue the authorized active work and record handoffs after meaningful steps. 
 This only pauses that recurring continuation schedule; active Linux checks and the existing
 CRYPTO sync watcher continue. Resume this recurring schedule only on a later user request.
 No phase gate, router deferral, production placement or account-activation decision changes.
+
+
+## 2026-10-25 — Portal subscription and trading-credential entry
+
+User explicitly confirmed the recorded decision in
+[user-decision-2026-10-25-portal-secrets.md](user-decision-2026-10-25-portal-secrets.md),
+committed62c5ea6a. Provider subscription/sign-in information and trading/exchange API
+credentials may be entered and updated directly through the project portal. Actual API-key
+rotation remains on the exchange website. This supersedes DP-03's blanket prohibition on
+typing secrets in the browser for this portal flow. Use local HTTPS, access control and the
+existing encrypted vault protections; no secret goes to AI/chat/source/logs. Official vendor
+mechanisms and phase gates still apply; this authorizes no LIVE or paid calls before gates,
+no present account activation request and no new vault/cross-import/LOCKED exception.
+
+The user also reported returning to the home-router network. Actual read-only SSH now
+answers Linux aarch64. All12 registered deployment files match: the bulk inventory's five
+apparent differences were disproved by direct destination hashes, so no recopy or restart
+was needed. auto_deploy remainsfalse; any future router changes use sync_state.py deploy.

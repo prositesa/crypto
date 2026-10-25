@@ -1,0 +1,74 @@
+{
+  "before_actual49": {
+    "errors": 5,
+    "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l6-recovery-source-checkpoint\\actual-worktree-mypy.log",
+    "only_owned_pair": true,
+    "sha256": "b7065605ab4d742db0f65a57fec9f94e7c8135a8ab4c8de038e5184ad88ac8c1"
+  },
+  "candidate_root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\reinitialize-owner-candidate-v2\\source",
+  "checks": {
+    "Ruff2": "PASS",
+    "actual_context": "50 before/after files unchanged, exact same actualWT/config; fresh cache, two --shadow-file mappings only, no package mirror",
+    "format2": "PASS",
+    "mypy2": {
+      "actual_context_50_pins_unchanged": true,
+      "elapsed_ns": 10250192600,
+      "exit": 0,
+      "log_sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+      "raw": "Success: no issues found in 2 source files\r\n",
+      "shadow_only": [
+        "src/trader/admin/vault/filevault.py",
+        "tests/unit/vault/test_file_vault_io.py"
+      ]
+    },
+    "syntax": "compile only; no product execution"
+  },
+  "files": [
+    {
+      "candidate_sha256": "3886a60386080440b1b811069155b10de4c3d1e9cdbe44d6a5da86fd8cd5b331",
+      "details": [
+        "one local annotation names:list[str]; runtime assignment unchanged"
+      ],
+      "inverse_whole_AST_exact_after_explicit_normalizations": true,
+      "path": "src/trader/admin/vault/filevault.py",
+      "preimage_sha256": "5dca85765082a90c72b200535499d9c433a7eaf9a107ecec8f7a981e8c121c4e"
+    },
+    {
+      "candidate_sha256": "a32c88be3b623a0ae9cd75102d97b8ed55e077dfbe27cfd1d2b56636a96184dd",
+      "details": [
+        "defining-module imports for two callables and bound constant, no implicit owner reexports",
+        "both actual monkeypatch targets remain owner; two added plain-bool native-consumer identity assertions, no Any narrowing/casts/ignores",
+        "collision sentinel fixed Path moved before branch; same exact collision pathname, no new filesystem access, all pre-existing assertions unchanged"
+      ],
+      "inverse_whole_AST_exact_after_explicit_normalizations": true,
+      "path": "tests/unit/vault/test_file_vault_io.py",
+      "preimage_sha256": "63d2cbb34c2c4923f122241c1048bfce449da9068a693e21d27ecfc6d3dce4ee"
+    }
+  ],
+  "native_or_tests_by_this_slice": 0,
+  "native_reuse": {
+    "actual": {
+      "exit": 0,
+      "head": "d7a2ad00fd53f7ae08c7cd144cb8afc7a5e18158",
+      "log_sha256": "fac04f7f530063206e570f2531a08f35a27f6b17b1cdb5d97d77eec1b1d39a5f",
+      "source_unchanged": true
+    },
+    "mapping": "43 owner +27 CLI were actual PASS on pre-overlay d7 source; no repeated functional tests, no extra credit",
+    "parent_actual_count": 70,
+    "qualification": "producer only local annotation; test defining import bindings equal real owner consumer, targeted unchanged; fixed collision Path is same original native fixture path; no assertion weakened, two identity assertions added; all old assert trees and whole AST exact after documented normalizations",
+    "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L6-RECOVERY-SOURCE\\L6-RECOVERY70\\result.json",
+    "result_sha256": "a8f3d5cad2a90d5615dfc99aaedd1355f0eb46bec62e381d9c2bd6192eaababe"
+  },
+  "next": "MV bounded delta peer; ROOT apply/checkpoint and final actual49 mypy; reuse actual70 no replay",
+  "previous_source_frozen": "d7a2ad00fd53f7ae08c7cd144cb8afc7a5e18158",
+  "proofs": {
+    "AST-delta.json": "eb90df68199a8cda256bbc078c04860381ef6cb21d243ab14adb09a2f472fb08",
+    "mypy-request.json": "d928e401e965b211e0b4e9b5f39e5a77c4f7320c88b7780344b88fdfdfb81e9f",
+    "mypy-result.json": "ddcd24202e11ca05fddedfc1de731631309a33a4d7b9fa9e962e3308eefc48ac",
+    "mypy.log": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+    "static.json": "c707e862e05cd803e8da7a2e21ff8912dcbbe96554868ee88b2cea5801ce8513",
+    "type-only.patch": "784bedd74b7a7cc8d54a6602642e4f46f6c7cfa535d9caff138e290fbab1cf6c"
+  },
+  "status": "FROZEN_TYPE_ONLY_PAIR_ACTUAL_CONTEXT_SHADOW_MYPY2_PASS",
+  "tracked_files_unchanged": true
+}

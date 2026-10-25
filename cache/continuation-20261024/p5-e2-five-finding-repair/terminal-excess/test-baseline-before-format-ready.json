@@ -1,0 +1,24 @@
+{
+  "status": "TEST_ONLY_BASELINE_READY_SOURCE_UNCHANGED; ROOT_NATIVE_BASELINE_PENDING_BEFORE_SOURCE_FIX",
+  "baseline_reported_source": "79415d6f4",
+  "old_native122_raw_sha256": "83e51229 (full primary receipt retained by ROOT)",
+  "source_before": {
+    "src/trader_domain/exec_machine.py": "6101d3518dc8204dc1d6ddb173479d33d0817fa389283cb73276ad824e92643c",
+    "tests/unit/execution/test_order_table.py": "d7f0bdaeff4df234ff3b34416b4e8fde22de1b85654fa3770492edd41a761b36",
+    "tests/unit/execution/test_oms_properties.py": "dcc696c85c411d47b5b745f7683c86584cbbf3f7915ee9a89022fafd09929a03"
+  },
+  "source_after": {
+    "src/trader_domain/exec_machine.py": "6101d3518dc8204dc1d6ddb173479d33d0817fa389283cb73276ad824e92643c",
+    "tests/unit/execution/test_order_table.py": "47e80b3d89fa196376b0d0df36284776c3db601b6d159c1122ba1c48b7127a3a",
+    "tests/unit/execution/test_oms_properties.py": "dcc696c85c411d47b5b745f7683c86584cbbf3f7915ee9a89022fafd09929a03"
+  },
+  "nodes": [
+    "tests/unit/execution/test_order_table.py::test_o19_terminal_filled_preserves_canonical_quantity_on_inconsistent_stream_excess"
+  ],
+  "expected_param_cases": 2,
+  "primary": "P5PLAN670 and694/O19: terminal remains unchanged and contradiction incident recorded; excess alone is not a confirmed fill. ROOT+kr4 primary resolution agreed.",
+  "no_Q_overfill_claim": true,
+  "source_fix_applied": false,
+  "pytest_native_productimports_Git": 0,
+  "next": "ROOT commit/freeze test-only delta and run only2new parameter cases to preserve actual failure; then release same-owner source fix."
+}

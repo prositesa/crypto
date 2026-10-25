@@ -1,0 +1,23 @@
+{
+  "hygiene": [],
+  "interpreter": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+  "native": 0,
+  "production_modules_loaded": [],
+  "pytest": 0,
+  "scope_raw": [
+    {
+      "detail": "imports socket",
+      "line": 16,
+      "path": "src/trader_harness/supervisor/link.py",
+      "rule": "SCOPE-NET"
+    },
+    {
+      "detail": "calls open_unix_connection",
+      "line": 233,
+      "path": "src/trader_harness/supervisor/link.py",
+      "rule": "SCOPE-NET"
+    }
+  ],
+  "source_sha256": "690bbe70464b3d66a10d11903a1bfff6dc92c8690ee59d7d82ed6f1da8c35405",
+  "suppressions": []
+}

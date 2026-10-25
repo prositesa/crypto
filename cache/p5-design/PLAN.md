@@ -1166,6 +1166,19 @@ Tests:
 
 Mutations: M5-10, M5-18, M5-22, M5-23, M5-24, M5-25, M5-34, and "GTX sent as GTD".
 
+E2 VERIFICATION CLARIFICATION (ROOT adopted 2026-10-26; independent proposal bddb4a57, ROOT reviewed source-validity correction):
+The numbered labels above remain UNKNOWN; no recovered definition, historical absence, equivalence or kill is asserted. Existing E1 history receipts concern different IDs and are not E2-ID recovery evidence. Preserve these seven UNKNOWN entries in H5 traceability. For the current minimum eight producer-fault verification requirement, use the known original GTX-as-GTD fault and seven explicitly NEW contract faults (not aliases):
+- E2-KNOWN-GTX-AS-GTD: A supported GTX resting entry is silently emitted as GTD instead of retaining GTX with explicit Guard TTL.
+- NEW-E2-CF-01-TERMINAL-REGRESSION: Matching later native NEW evidence with cumulative0 regresses a previously CANCELED or EXPIRED normal order whose cumulative quantity is also0.
+- NEW-E2-CF-02-CUMULATIVE-DECREASE: A later native observation overwrites confirmed cumulative quantity2 with lower1.
+- NEW-E2-CF-03-EQUAL-TIME-Q-S-PRECEDENCE: At equal actual native exchange time, lower-priority STREAM contradicts and supersedes the already accepted QUERY state.
+- NEW-E2-CF-04-UNKNOWN-ENUM-AS-ACKED: An actual unknown native enum is adopted as ACKED/normal accepted state instead of UNKNOWN.
+- NEW-E2-CF-05-ABSENCE-MISSING-CROSSCHECK: UNKNOWN becomes ABSENT despite a required allOrders cross-check still containing the same native client/order identity.
+- NEW-E2-CF-06-APPROVED-BODY-REWRITE: A permitted intent transition rewrites the already APPROVED immutable payload, such as approved quantity, from a later supplied body.
+- NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION: A second non-idempotent dispatch authorization/send effect is admitted for the exact same native DispatchKey, including its slice and attempt.
+The current-source catalogue must bind each complete, distinct producer fault to exact frozen source/test/AST, an independent designated native oracle and runtime/profile/image/gate/locks/inventory. CF01 uses a native CANCELED/EXPIRED order with z0 followed by matching NEW,z0 so a faulty ACKED,z0 remains constructor-valid; ValueError is zero kill credit. Preserve the documented ABSENT late-adoption exception. Require GREEN baseline, exact complete mutation, designated call AssertionError or exact pytest.fail.Exception/DID NOT RAISE, byteexact restore and fresh GREEN same-profile recheck. Syntax/import/collection/setup/type/timeout/unexpected runtime/INFRA failures and no-ops receive zero credit; preserve failures/survivors. Exact catalogue independent review and ROOT native release are still required; this clarification alone runs no campaign and closes no gate. All product rules, table edges, family goldens, native validation, JournalSink/hash tests, OP1/OP2 current-source trial counts, P-file timing, P5-E2 authoritative gate and other H5 obligations are unchanged. No policy, risk limit, default, source oracle, scope grant or runtime setting may be weakened.
+
+
 Acceptance: P5-E2 GREEN; P-file 1 under 1.5 s at dev.
 
 Must not: import anything outside trader_domain and the stdlib.

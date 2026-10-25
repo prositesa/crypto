@@ -1,0 +1,89 @@
+{
+  "checks": [
+    {
+      "path": "src/trader_harness/supervisor/attest_client.py",
+      "format_exit": 0,
+      "check_exit": 0,
+      "sha256": "79ec5543a6865621a4cefbc92ac232c8f139a5ba4ff984ceddde5af309022fce",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "src/trader_harness/supervisor/attest_client.py",
+        "-"
+      ]
+    },
+    {
+      "path": "src/trader_harness/supervisor/runner.py",
+      "format_exit": 0,
+      "check_exit": 0,
+      "sha256": "8b4bde5d36ceba42b4ce5af6344cbcde9a579e3616032908e2bddf1aed0c427f",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "src/trader_harness/supervisor/runner.py",
+        "-"
+      ]
+    },
+    {
+      "path": "src/trader_domain/brain_cli.py",
+      "format_exit": 0,
+      "check_exit": 0,
+      "sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "src/trader_domain/brain_cli.py",
+        "-"
+      ]
+    },
+    {
+      "path": "tests/unit/brain/test_attest_client.py",
+      "format_exit": 0,
+      "check_exit": 0,
+      "sha256": "6c098f866f10c876def6484515ca4cb0aee8b78246b1e72b8073b95679166f18",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "tests/unit/brain/test_attest_client.py",
+        "-"
+      ]
+    }
+  ],
+  "syntax4": "PASS",
+  "hygiene": {
+    "src/trader_harness/supervisor/attest_client.py": [],
+    "src/trader_harness/supervisor/runner.py": [],
+    "src/trader_domain/brain_cli.py": []
+  },
+  "raw_scope": {
+    "src/trader_harness/supervisor/attest_client.py": [
+      {
+        "path": "src/trader_harness/supervisor/attest_client.py",
+        "line": 17,
+        "rule": "SCOPE-NET",
+        "detail": "imports socket"
+      },
+      {
+        "path": "src/trader_harness/supervisor/attest_client.py",
+        "line": 431,
+        "rule": "SCOPE-NET",
+        "detail": "calls open_unix_connection"
+      }
+    ],
+    "src/trader_harness/supervisor/runner.py": [],
+    "src/trader_domain/brain_cli.py": []
+  },
+  "mypy": "NOT_RUN actual claimed new module context pending",
+  "tracked_edits": 0,
+  "native": 0,
+  "pytest": 0,
+  "product_imports": 0
+}

@@ -1,0 +1,9 @@
+private-member-access: Private member accessed: `_consume`
+   --> src\trader_harness\supervisor\attest_client.py:367:16
+    |
+365 |         if type(issuer) is not AttestFaultClient:
+366 |             raise ClientHeldError("invalid or uninitialized fault issuer")
+367 |         return issuer._consume(self, request, provider_id=provider_id, account_id=account_id)
+    |                ^^^^^^^^^^^^^^^
+
+Found 1 error.

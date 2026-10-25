@@ -350,6 +350,7 @@ class AuthenticatedCallFault:
     _context: CallContext = field(repr=False)
     _fault: FaultReply
     _peer: tuple[int, int, int, int, int]
+    _issuer: "AttestFaultClient" = field(repr=False)
     _consumed: bool = field(repr=False)
 
     def __init__(self) -> None:
@@ -358,39 +359,12 @@ class AuthenticatedCallFault:
     def consume_for(
         self, request: BrainCallRequest, *, provider_id: ProviderId, account_id: AccountId
     ) -> FaultReply:
-        if (
-            type(self) is not AuthenticatedCallFault
-            or self not in _RECEIPTS
-            or self._consumed
-            or self._peer[1] != _ATTESTD_UID
-        ):
-            raise ClientHeldError("invalid or consumed fault receipt")
-        context = self._context
-        if type(context) is not CallContext:
-            raise ClientHeldError("invalid fault context")
-        context.require(request)
-        context.require_fault(self._fault)
-        if context.provider_id is not provider_id or context.request.account_id != account_id:
-            raise ClientHeldError("fault provider or account differs")
-        _RECEIPTS.remove(self)
-        object.__setattr__(self, "_consumed", True)
-        return self._fault
-
-
-_RECEIPTS: WeakSet[AuthenticatedCallFault] = WeakSet()
-
-
-def _mint(
-    context: CallContext, fault: FaultReply, peer: tuple[int, int, int, int, int]
-) -> AuthenticatedCallFault:
-    # Sole call site is after actual pre/post SO_PEERCRED and full request binding.
-    value = object.__new__(AuthenticatedCallFault)
-    object.__setattr__(value, "_context", context)
-    object.__setattr__(value, "_fault", fault)
-    object.__setattr__(value, "_peer", peer)
-    object.__setattr__(value, "_consumed", False)
-    _RECEIPTS.add(value)
-    return value
+        if type(self) is not AuthenticatedCallFault:
+            raise ClientHeldError("invalid fault receipt")
+        issuer: object = getattr(self, "_issuer", None)
+        if type(issuer) is not AttestFaultClient:
+            raise ClientHeldError("invalid or uninitialized fault issuer")
+        return issuer.consume_fault(self, request, provider_id=provider_id, account_id=account_id)
 
 
 def _seconds(milliseconds: int | None) -> float:
@@ -437,6 +411,7 @@ class AttestFaultClient:
         self._endpoint = endpoint
         self._timeout_ms = frame_timeout_ms
         self._used = False
+        self._receipts: WeakSet[AuthenticatedCallFault] = WeakSet()
 
     async def execute(self, request: BrainCallRequest) -> AuthenticatedCallFault:
         context = self._context
@@ -465,9 +440,66 @@ class AttestFaultClient:
                 context.require_fault(fault)
                 if _peer_stamp(writer) != peer or await reader.read(1) != b"":
                     raise ClientHeldError("fault connection changed or has extra data")
-                return _mint(context, fault, peer)
+                # Sole mint: actual native pre/post peer checks and full binding precede it.
+                receipt = object.__new__(AuthenticatedCallFault)
+                object.__setattr__(receipt, "_context", context)
+                object.__setattr__(receipt, "_fault", fault)
+                object.__setattr__(receipt, "_peer", peer)
+                object.__setattr__(receipt, "_issuer", self)
+                object.__setattr__(receipt, "_consumed", False)
+                self._receipts.add(receipt)
+                return receipt
         except (OSError, ValueError, RuntimeError, asyncio.IncompleteReadError, TimeoutError):
             raise ClientHeldError("authenticated fault exchange unavailable") from None
         finally:
             if writer is not None:
                 await _close_writer(writer, seconds)
+
+    def consume_fault(
+        self,
+        value: AuthenticatedCallFault,
+        request: BrainCallRequest,
+        *,
+        provider_id: ProviderId,
+        account_id: AccountId,
+    ) -> FaultReply:
+        if type(self) is not AttestFaultClient or type(value) is not AuthenticatedCallFault:
+            raise ClientHeldError("invalid fault issuer or receipt")
+        receipts: object = getattr(self, "_receipts", None)
+        if type(receipts) is not WeakSet or value not in receipts:
+            raise ClientHeldError("invalid or consumed fault receipt")
+        issuer: object = getattr(value, "_issuer", None)
+        consumed: object = getattr(value, "_consumed", None)
+        context: object = getattr(value, "_context", None)
+        fault: object = getattr(value, "_fault", None)
+        peer: object = getattr(value, "_peer", None)
+        if (
+            issuer is not self
+            or type(consumed) is not bool
+            or consumed
+            or type(context) is not CallContext
+            or context is not getattr(self, "_context", None)
+            or type(fault) is not FaultReply
+            or type(peer) is not tuple
+        ):
+            raise ClientHeldError("invalid or uninitialized fault receipt")
+        try:
+            pid, uid, gid, device, inode = peer
+        except (ValueError, TypeError):
+            raise ClientHeldError("invalid fault peer stamp") from None
+        if (
+            any(type(item) is not int for item in peer)
+            or pid <= 0
+            or uid != _ATTESTD_UID
+            or gid < 0
+            or device < 0
+            or inode <= 0
+        ):
+            raise ClientHeldError("invalid fault peer stamp")
+        context.require(request)
+        context.require_fault(fault)
+        if context.provider_id is not provider_id or context.request.account_id != account_id:
+            raise ClientHeldError("fault provider or account differs")
+        receipts.remove(value)
+        object.__setattr__(value, "_consumed", True)
+        return fault

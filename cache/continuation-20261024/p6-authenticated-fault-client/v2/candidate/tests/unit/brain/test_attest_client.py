@@ -172,6 +172,7 @@ def test_raw_decoder_or_matching_integer_fields_cannot_construct_a_registered_re
     with pytest.raises(ClientHeldError, match="authenticated exchange"):
         AuthenticatedCallFault()
     forged = object.__new__(AuthenticatedCallFault)
+    object.__setattr__(forged, "_issuer", AttestFaultClient(ctx))
     object.__setattr__(forged, "_context", ctx)
     object.__setattr__(forged, "_fault", decode_fault_payload(FAULT))
     object.__setattr__(forged, "_peer", (1, 1120, 1, 1, 1))
@@ -298,3 +299,29 @@ def test_equal_scalar_values_cannot_replace_native_context_types(field: str, val
     object.__setattr__(ctx, field, value)
     with pytest.raises(ClientHeldError, match="invalid"):
         ctx.require(ctx.request)
+
+
+def test_uninitialized_receipt_or_issuer_is_a_data_free_refusal() -> None:
+    ctx = context()
+    forged = object.__new__(AuthenticatedCallFault)
+    with pytest.raises(ClientHeldError, match="uninitialized fault issuer"):
+        forged.consume_for(ctx.request, provider_id=ProviderId.GROK_CLI, account_id=ACCOUNT)
+    object.__setattr__(forged, "_issuer", object.__new__(AttestFaultClient))
+    with pytest.raises(ClientHeldError, match="invalid or consumed fault receipt"):
+        forged.consume_for(ctx.request, provider_id=ProviderId.GROK_CLI, account_id=ACCOUNT)
+
+
+def test_another_client_registry_cannot_own_a_receipt_with_a_different_issuer() -> None:
+    # Negative forged-object control only, never a positive authentication fixture.
+    ctx = context()
+    issuer = AttestFaultClient(ctx)
+    foreign = AttestFaultClient(ctx)
+    forged = object.__new__(AuthenticatedCallFault)
+    object.__setattr__(forged, "_issuer", issuer)
+    foreign._receipts.add(forged)
+    with pytest.raises(ClientHeldError, match="invalid or consumed fault receipt"):
+        forged.consume_for(ctx.request, provider_id=ProviderId.GROK_CLI, account_id=ACCOUNT)
+    with pytest.raises(ClientHeldError, match="uninitialized fault receipt"):
+        foreign.consume_fault(
+            forged, ctx.request, provider_id=ProviderId.GROK_CLI, account_id=ACCOUNT
+        )

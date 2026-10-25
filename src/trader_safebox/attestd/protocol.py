@@ -12,6 +12,7 @@ authenticated transport; passing an integer to this pure function is not authent
 import json
 import re
 from dataclasses import dataclass
+from enum import StrEnum
 from typing import Final, cast
 
 from trader_safebox import wire
@@ -178,3 +179,143 @@ def bind_call(request: CallRun, *, peer_uid: int, profiles: ProfileTable) -> Bou
     profile = profiles.for_peer(peer_uid)
     profile.check_model(request.model)
     return BoundCall(profile, request)
+
+
+# CallFault v1 is our deny-only IPC, not a vendor event or an AttestFrame.
+_FAULT_FIELDS: Final = frozenset(
+    {
+        "type",
+        "version",
+        "provider_id",
+        "runner_uid",
+        "call_id",
+        "episode_id",
+        "kind",
+        "role",
+        "model",
+        "code",
+    }
+)
+_FAULT_TYPE: Final = "call.fault"
+_FAULT_VERSION: Final = "1"
+
+
+class CallFaultCode(StrEnum):
+    """A fixed local denial, with no caller-selected tools or answer fields."""
+
+    TOOL_EVENT = "TOOL_EVENT"
+
+
+@dataclass(frozen=True, slots=True)
+class CallFault:
+    """Untrusted codec data until authenticated and matched to a pending call.
+
+    This record never grants authority and contains no CLI version, timestamp,
+    answer or attestation. The SAFE_BOX producer derives identity from BoundCall.
+    """
+
+    provider_id: str
+    runner_uid: int
+    call_id: str
+    episode_id: str
+    kind: wire.CallKind
+    role: str
+    model: str
+    code: CallFaultCode
+
+    def __post_init__(self) -> None:
+        for value in (self.provider_id, self.call_id, self.episode_id, self.model):
+            _token(value)
+        _fault_uid(self.runner_uid)
+        if (
+            type(self.kind) is not wire.CallKind
+            or _ROLE.fullmatch(_text(self.role, MAX_ROLE_BYTES)) is None
+            or type(self.code) is not CallFaultCode
+            or self.code is not CallFaultCode.TOOL_EVENT
+        ):
+            raise ProtocolError("invalid fault identity or code")
+
+
+def _fault_uid(value: object) -> int:
+    if type(value) is not int or value <= 0:
+        raise ProtocolError("invalid fault peer uid")
+    return value
+
+
+def fault_for_call(call: BoundCall) -> CallFault:
+    """Pure identity projection, not proof that a tool event was observed."""
+    if type(call) is not BoundCall or type(call.profile) is not LaunchProfile:
+        raise ProtocolError("invalid bound call")
+    encode_call(call.request)
+    call.profile.check_model(call.request.model)
+    return CallFault(
+        call.profile.provider,
+        call.profile.runner_uid,
+        call.request.call_id,
+        call.request.episode_id,
+        call.request.kind,
+        call.request.role,
+        call.request.model,
+        CallFaultCode.TOOL_EVENT,
+    )
+
+
+def encode_fault(fault: CallFault) -> bytes:
+    """Canonical negative-only reply under the existing transport byte bound."""
+    if type(fault) is not CallFault:
+        raise ProtocolError("invalid fault type")
+    fault.__post_init__()
+    value = {
+        "type": _FAULT_TYPE,
+        "version": _FAULT_VERSION,
+        "provider_id": fault.provider_id,
+        "runner_uid": fault.runner_uid,
+        "call_id": fault.call_id,
+        "episode_id": fault.episode_id,
+        "kind": fault.kind.value,
+        "role": fault.role,
+        "model": fault.model,
+        "code": fault.code.value,
+    }
+    data = json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode(
+        "ascii"
+    )
+    if len(data) > MAX_CALL_BYTES:
+        raise ProtocolError("fault exceeds transport bound")
+    return data
+
+
+def decode_fault(data: bytes) -> CallFault:
+    """A strict byte decoder; its output alone has no peer authenticity."""
+    if type(data) is not bytes or not data or len(data) > MAX_CALL_BYTES:
+        raise ProtocolError("invalid fault bytes")
+    try:
+        value: object = json.loads(
+            data.decode("utf-8"),
+            object_pairs_hook=_pairs,
+            parse_float=_no_number,
+            parse_constant=_no_number,
+        )
+    except (UnicodeError, ValueError, RecursionError):
+        raise ProtocolError("invalid fault JSON") from None
+    row = _fields(value, _FAULT_FIELDS)
+    if row["type"] != _FAULT_TYPE or row["version"] != _FAULT_VERSION:
+        raise ProtocolError("unknown fault protocol")
+    try:
+        kind = wire.CallKind(_token(row["kind"]))
+        code = CallFaultCode(_token(row["code"]))
+    except ValueError:
+        raise ProtocolError("unknown fault kind or code") from None
+    fault = CallFault(
+        _token(row["provider_id"]),
+        _fault_uid(row["runner_uid"]),
+        _token(row["call_id"]),
+        _token(row["episode_id"]),
+        kind,
+        _text(row["role"], MAX_ROLE_BYTES),
+        _token(row["model"]),
+        code,
+    )
+    if encode_fault(fault) != data:
+        raise ProtocolError("fault is not canonical")
+    return fault

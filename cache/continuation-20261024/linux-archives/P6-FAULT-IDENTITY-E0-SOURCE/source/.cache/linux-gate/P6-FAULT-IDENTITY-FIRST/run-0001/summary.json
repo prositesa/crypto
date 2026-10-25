@@ -1,0 +1,52 @@
+{
+ "label": "P6-FAULT-IDENTITY-FIRST",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "collect: tests/unit/brain/test_account_identity.py"
+ ],
+ "started_utc": "2026-10-25T18:51:48.468292+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 95604,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 34.1,
+   "tail": "{\"files\": 1402, \"directories\": 145, \"skipped\": 0}",
+   "files": 1402,
+   "directories": 145,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 33.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "collect": 1,
+     "passed": 73
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_account_identity.py",
+      "kind": "collect",
+      "fingerprint": "65887d45f48f34e342945d6b9cecc0ce30b6e3e1e7c843af19649bbc21dd2c19",
+      "lines": [
+       "tests/unit/brain/test_account_identity.py::test_invalid_caller_request_id_is_fixed_and_data_free: 'request' is a reserved name and cannot be used in @pytest.mark.parametrize"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,13 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/safebox/attestd/test_call_fault.py tests/unit/brain/test_account_identity.py tests/safebox/frozen/test_boundary.py tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach tests/architecture/test_tripwires.py::test_the_safe_box_grants_name_a_file_that_exists_and_the_plan tests/architecture/test_tripwires.py::test_the_safe_box_adds_exactly_its_pinned_restricted_grants tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8 tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src
+........................................................................ [ 98%]
+.                                                                        [100%]
+==================================== ERRORS ====================================
+__________ ERROR collecting tests/unit/brain/test_account_identity.py __________
+tests/unit/brain/test_account_identity.py::test_invalid_caller_request_id_is_fixed_and_data_free: 'request' is a reserved name and cannot be used in @pytest.mark.parametrize
+=========================== short test summary info ============================
+ERROR tests/unit/brain/test_account_identity.py - Failed: tests/unit/brain/te...
+73 passed, 1 error in 32.07s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-25T18:51:48.468292+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 95604, "steps": {"snapshot": {"exit": 0, "seconds": 34.1, "tail": "{\"files\": 1402, \"directories\": 145, \"skipped\": 0}", "files": 1402, "directories": 145, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 33.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"collect": 1, "passed": 73}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_account_identity.py", "kind": "collect", "fingerprint": "65887d45f48f34e342945d6b9cecc0ce30b6e3e1e7c843af19649bbc21dd2c19", "lines": ["tests/unit/brain/test_account_identity.py::test_invalid_caller_request_id_is_fixed_and_data_free: 'request' is a reserved name and cannot be used in @pytest.mark.parametrize"]}], "skips": {}}}}}

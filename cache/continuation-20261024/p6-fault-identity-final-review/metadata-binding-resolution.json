@@ -1,0 +1,74 @@
+{
+  "adoption_receipt": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-fault-identity-coherent-adoption\\receipt.json",
+    "sha256": "b6e83acbd9d3e729e6b28365369a4882d396f6930f0b933624cb596fca3626f9"
+  },
+  "findings": [],
+  "merge_receipt": {
+    "actual_receipt_protected_packages_and_tests": 189,
+    "all_protected_bytes_exact_reported": true,
+    "ordinary_accepted_E0_merge": true,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-accepted-e0-dependency\\ROOT-merge-receipt.json",
+    "review_own_six_actual_source_rehashed_equal_prior": true,
+    "sha256": "ce595173af924fc5630e7eea550ecc26ff70acfd24a09cc378dc1f2e3ed00ee3"
+  },
+  "metadata": {
+    "src/trader_safebox/data/MANIFEST.toml": {
+      "after_sha256": "a694efcaf9dc34cae2514656bb66e6b57968fe504295fef7e267c8312eb9d120",
+      "all_four_sha_equal_reviewed_actual_source": true,
+      "before_sha256": "0534d31eae1197d8a70c9c6631d89aa5b963b6a8da27b2f6e3361335aaedb50e",
+      "changed_existing_rows": [
+        "src/trader_safebox/attestd/protocol.py",
+        "src/trader_safebox/attestd/server.py"
+      ],
+      "exact_delta": "Only two existing FILE sha updates and two new FILE rows, in declared order; all old paths/kinds/format/lock/other fields and rows exact",
+      "new_rows": [
+        "src/trader_safebox/attestd/call_fault_execution.py",
+        "tests/safebox/attestd/test_call_fault.py"
+      ],
+      "no_duplicate_paths": true
+    },
+    "tests/architecture/rules/scope_sb.py": {
+      "PINNED_SB_RESTRICTED_and_remaining_AST_exact": true,
+      "after_sha256": "f17ba51f176b27a01d9672a73321324354690ceda59f0fef92bd09a36266527e",
+      "before_sha256": "a093c71c63c332888463714bca54cb7c05381bfd45927d0dd50457e61ee96cd1",
+      "exact_delta": "Only append one Grant actual native socket import; remove it and whole module AST equals preimage",
+      "no_socket_listener_connect_URL_private_credential_trade_process_extra_grants": true,
+      "one_grant": [
+        "src/trader_safebox/attestd/call_fault_execution.py",
+        "SCOPE-NET",
+        "imports socket"
+      ]
+    }
+  },
+  "native_status": "ROOT reports first new/affected native35355 RUNNING on be3b/all1402/ZIP6cbddb0252ed48bdd06b7f42dc9f132097c071ee7ed9dcfb9e77ec7a80acc9b3; not observed terminal by this source/metadata review",
+  "next": "ROOT consumes actual new/affected native terminal and same-source integrated batch resolution before merge; full Phase6, factory/UID1120 authenticated client/S09/portal/IMAGE release authority debts remain explicit.",
+  "prior_review": {
+    "immutable_not_overwritten": true,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-fault-identity-final-review\\source-review.json",
+    "sha256": "e2b89de8eb9ad27457b928b866c320de864d7a29eaef1309d163975f40cd3e50"
+  },
+  "retained_open_scope": [
+    "ROOT first meaningful native new/affected checks on committed immutable source",
+    "ONE integrated batch before merge, remaining production/fullPhase6 debts explicit"
+  ],
+  "review_executions": {
+    "Git": 0,
+    "native": 0,
+    "old88_65_replay": 0,
+    "product_imports": 0,
+    "pytest": 0,
+    "source_edits": 0
+  },
+  "reviewer": "kr4_review",
+  "source": "be3b75c10f6d25a988600a2df309d3880594039f",
+  "source_files": {
+    "src/trader_domain/brain_identity.py": "8a019e5333ef2245ebc4eba28b69ba1bcc90449c559d4a22d1d0f6ed51e3ef8a",
+    "src/trader_safebox/attestd/call_fault_execution.py": "b9391aa0894043970cf7096aa7dc80c422c9bf03e2fc9feb4c53f59db8ea440f",
+    "src/trader_safebox/attestd/protocol.py": "4e11c612a1d7f48028befdf3f3445000823ad54ef25eae2f9b9a35193a063a2b",
+    "src/trader_safebox/attestd/server.py": "00dce67c102f8f91704d786f1a9b6c6174fcdb838bf5bd89672ded98c862ef84",
+    "tests/safebox/attestd/test_call_fault.py": "146de8e7e0fcce6b45f2d31ca88969c8268668c25a7f0ba7cc7484af8d2545aa",
+    "tests/unit/brain/test_account_identity.py": "d547883bc6b433c2e94865d81af1d325df36d5699f4e416fc34ffca8fa7936dc"
+  },
+  "status": "ADDITIVE_NEW_SIX_SOURCE_AND_EXACT_METADATA_BINDING_REVIEW_CLOSED_NATIVE_PENDING"
+}

@@ -1,0 +1,84 @@
+{
+  "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e1-vocabulary",
+  "binary_sha256": "7663ebf1a11dfdad737f95a0952d9e893eb88bf0ab6a24e3c4e48d4c8b8156eb",
+  "runs": [
+    {
+      "label": "initial-check",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--output-format",
+        "json",
+        "tests/architecture/rules/contracts.py",
+        "tests/architecture/rules/linter.py",
+        "tests/architecture/test_import_contracts.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "exit": 0,
+      "raw_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "output": "[]"
+    },
+    {
+      "label": "imports-fix",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--select",
+        "I",
+        "--fix",
+        "tests/architecture/rules/contracts.py",
+        "tests/architecture/rules/linter.py",
+        "tests/architecture/test_import_contracts.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "exit": 0,
+      "raw_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "output": "All checks passed!\n"
+    },
+    {
+      "label": "format",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "tests/architecture/rules/contracts.py",
+        "tests/architecture/rules/linter.py",
+        "tests/architecture/test_import_contracts.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "exit": 0,
+      "raw_sha256": "383df188576f1eee9b833e5e2f7d5d2f4b5a2c3a05e57a27613153e344923a48",
+      "output": "4 files left unchanged\n"
+    },
+    {
+      "label": "final-check",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--output-format",
+        "json",
+        "tests/architecture/rules/contracts.py",
+        "tests/architecture/rules/linter.py",
+        "tests/architecture/test_import_contracts.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "exit": 0,
+      "raw_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "output": "[]"
+    },
+    {
+      "label": "format-check",
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "tests/architecture/rules/contracts.py",
+        "tests/architecture/rules/linter.py",
+        "tests/architecture/test_import_contracts.py",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "exit": 0,
+      "raw_sha256": "177f260a5645724013185e4b140c7045cc39e56c0c97b120f5cb23599f85f0de",
+      "output": "4 files already formatted\n"
+    }
+  ]
+}

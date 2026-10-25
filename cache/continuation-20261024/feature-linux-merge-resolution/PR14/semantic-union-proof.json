@@ -1,0 +1,263 @@
+{
+  "schema": "pr14-architecture-union-proof-v1",
+  "claim_sha256": "53452239ef10cc3971ffecd55c9df18fa93f6b353cacf6cb279cc678d0c6aeb0",
+  "head": "e8fa8f77246785f6454c3068595016f26475e3c9",
+  "merge_head": "c5661b82808cfd735e65d2aef3b673e831b73be5",
+  "git_index_not_staged": true,
+  "test_or_product_execution": false,
+  "checks": {
+    "TOML": {
+      "parent_feature_contracts": 27,
+      "parent_linux_contracts": 23,
+      "resolved_unique_contracts": 28,
+      "all_parent_rows_full_options_names_guidance_exact": true,
+      "literal_registered_types": [
+        "vault_primitive_imports: tests.architecture.rules.vault_crypto.VaultPrimitiveImportContract",
+        "exact_optional_forbidden: tests.architecture.rules.exec_static.ExactOptionalSourcesForbiddenContract"
+      ],
+      "retired_marker_strings": [
+        "windows_only: needs Windows APIs; skipped elsewhere",
+        "windows_credman: touches the real Windows Credential Manager under a random trader-test-<hex> namespace and always cleans up (tests/unit/vault)"
+      ],
+      "all_other_semantics_exact_feature": true
+    },
+    "mirror": {
+      "rows": 28,
+      "feature_rows_ast_exact": 27,
+      "linux_rows_ast_exact": 23,
+      "feature_deferred_table_ast_exact": true,
+      "closed_deferred_rows_only_already_owned_E0": [
+        "EX-T06 / RC-14",
+        "Guard never imports trader.risk",
+        "INV-03 import path"
+      ]
+    },
+    "definitions_and_assertions": {
+      "tests/architecture/rules/contracts.py": {
+        "resolved_definitions": 2,
+        "feature_definitions": 2,
+        "linux_definitions": 2,
+        "missing_feature_or_linux": [],
+        "changed_vs_feature": [],
+        "changed_vs_linux": [],
+        "resolved_assertions": 0
+      },
+      "tests/architecture/rules/linter.py": {
+        "resolved_definitions": 4,
+        "feature_definitions": 4,
+        "linux_definitions": 4,
+        "missing_feature_or_linux": [],
+        "changed_vs_feature": [
+          "run_import_linter",
+          "build_fixture_project"
+        ],
+        "changed_vs_linux": [],
+        "resolved_assertions": 0
+      },
+      "tests/architecture/test_import_contracts.py": {
+        "resolved_definitions": 52,
+        "feature_definitions": 36,
+        "linux_definitions": 37,
+        "missing_feature_or_linux": [],
+        "changed_vs_feature": [
+          "test_the_exact_optional_contract_names_only_the_six_owned_future_leaves"
+        ],
+        "changed_vs_linux": [
+          "test_the_primitive_contract_has_exact_scope_and_a_supported_registered_plugin"
+        ],
+        "resolved_assertions": 126
+      },
+      "tests/architecture/test_tripwires.py": {
+        "resolved_definitions": 48,
+        "feature_definitions": 46,
+        "linux_definitions": 43,
+        "missing_feature_or_linux": [],
+        "changed_vs_feature": [
+          "test_no_phase_3_grant_names_a_trade_credential_process_later_or_stream_finding"
+        ],
+        "changed_vs_linux": [
+          "test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it",
+          "test_nothing_that_trades_is_granted",
+          "test_phase_4_packages_are_new_and_the_risk_package_exists",
+          "test_the_multi_venue_packages_are_new_and_exist",
+          "test_the_safe_box_package_is_new_exists_and_names_the_plan",
+          "test_the_kraken_package_is_new_exists_and_names_the_plan"
+        ],
+        "resolved_assertions": 129
+      }
+    },
+    "linter_driver": {
+      "linux_preflight_and_fixture_source_origin_AST_exact": true,
+      "native_lint_call_AST_exact": true,
+      "feature_post_lint_provenance_AST_exact": true,
+      "separate_channels": [
+        "IMPORT_LINTER_ORIGINS",
+        "IMPORT_LINTER_SOURCES",
+        "LINTER-PROVENANCE"
+      ],
+      "linux_origin_map_exact_roots_plus_vault_crypto": true,
+      "feature_plugin_exec_static_full_sha_proof_retained": true,
+      "public_helpers_four_AST_exact_linux": true,
+      "product_roots_only_project_fixture_src_no_PROJECT_ROOT_src_fallback": true,
+      "driver_syntax_compile_only": true
+    },
+    "read_only_auto_scope": {
+      "sha256": "eab8d5f46c464a165bc80360d4a2477da62b1288afe53e3e97fe579640aaaedf",
+      "bytes": 63939,
+      "edited": false,
+      "all_34_feature_scanner_function_class_ASTs_exact": 34,
+      "all_linux_function_class_ASTs_exact": 34,
+      "P5_packages_grants_exact_feature": true,
+      "phase2_minus_accepted_win32_rows_and_sole_linux_grant_exact_main": true
+    },
+    "identity_order": {
+      "Linux_grant_added_before_BEFORE_PHASE_5_GRANTS": true,
+      "phase5_zero_grant_literal_and_copy_negative_preserved": true,
+      "phase3_readonly_prior_identity_union_exact_accepted_linux": true
+    },
+    "protected_unique_feature_files": {
+      "src/trader/adapters/paper/__init__.py": {
+        "expected": "7e3291ad3b1fe402491b378462f5618dc2a49b2b033dfb62a9c26e35c98b496e",
+        "actual": "7e3291ad3b1fe402491b378462f5618dc2a49b2b033dfb62a9c26e35c98b496e",
+        "exact": true
+      },
+      "tests/architecture/rules/exec_static.py": {
+        "expected": "57b564c1ce0fdb237338b4d96e3838751c865df185beaafbf27b5dcf8328b35d",
+        "actual": "57b564c1ce0fdb237338b4d96e3838751c865df185beaafbf27b5dcf8328b35d",
+        "exact": true
+      },
+      "tests/architecture/test_exec_static.py": {
+        "expected": "655d7bddac24fcc63d59f91b860b3a02f5bd3c80ed5ce28813a80266ff7d79d6",
+        "actual": "655d7bddac24fcc63d59f91b860b3a02f5bd3c80ed5ce28813a80266ff7d79d6",
+        "exact": true
+      },
+      "tests/security/test_no_withdraw_path.py": {
+        "expected": "15b4201f9766d3ec6eaa8f08ba1c384c6cd0ad4a1c07f746b6943180fe15692f",
+        "actual": "15b4201f9766d3ec6eaa8f08ba1c384c6cd0ad4a1c07f746b6943180fe15692f",
+        "exact": true
+      },
+      "tests/security/test_write_path_confinement.py": {
+        "expected": "393a39858eb792f058eeedf59e1e0099c03ef4a5dc097343b60f846343ad9f7d",
+        "actual": "393a39858eb792f058eeedf59e1e0099c03ef4a5dc097343b60f846343ad9f7d",
+        "exact": true
+      }
+    },
+    "R12_read_only_accepted_linux_fixture_delta": {
+      "head_v5_sha256": "dfb5993ad8b62d59b79cdb3d4f7865c02303a55f9b840600cfb17171fc7fa4f5",
+      "auto_merged_sha256": "55a76692854c47c916753daaec94f5bfc3bcc5161fa4238e04724fbe7268a82c",
+      "edited_by_this_task": false,
+      "old_assert_count": 359,
+      "new_assert_count": 359,
+      "changed_defs_all_AST_exact_accepted_main": [
+        "_VaultBuiltError",
+        "_entry_main",
+        "test_entry_routes_the_risk_group_to_its_route_before_any_vault"
+      ],
+      "V5_diagnostic_and_all_other_functions_AST_exact_feature": true,
+      "native2_cd3473_nonreproduction_only_original_cause_UNKNOWN": true
+    },
+    "unmerged_index_original_stages": {
+      "pyproject.toml": [
+        {
+          "stage": 1,
+          "mode": "100644",
+          "blob": "921bd5e26ceab5009ce860bf4d2fad6425129f75",
+          "sha256": "4a8dfab9f6a3168ae3262de377bc47a21c18ce01ef92a0656fccef37dbb5e683"
+        },
+        {
+          "stage": 2,
+          "mode": "100644",
+          "blob": "f6d0e841a487b1f05cca17b5a31675c1e47e70f3",
+          "sha256": "e772fa4754ed5fc8a38cd243a086a70f602152f1c84247d263e4d0f70509f00a"
+        },
+        {
+          "stage": 3,
+          "mode": "100644",
+          "blob": "42e6e01157ba5bc28be61278916b16491e180650",
+          "sha256": "fa33cc700aa6d5953d147bcc87224eaf0b93b873fbafddb6c49b9961ad7f18ac"
+        }
+      ],
+      "tests/architecture/rules/contracts.py": [
+        {
+          "stage": 1,
+          "mode": "100644",
+          "blob": "6c81db19e9b82e65475a9d03ddacbcd6561eb119",
+          "sha256": "1c3af5f88c74d259678c3dad2e7a63f25d12161c24eaaa0419e1f155d83c864b"
+        },
+        {
+          "stage": 2,
+          "mode": "100644",
+          "blob": "d2fe1b03fdb7e77010bef7d3bc5d74d785791fde",
+          "sha256": "a7239e21cf7e8ea947ae545a20e69fbbb1e35d55af30d8d1e9f73fe8e772fb1b"
+        },
+        {
+          "stage": 3,
+          "mode": "100644",
+          "blob": "7fb4df176050467856882431d5f441c685e8d345",
+          "sha256": "ec17ecc65edba22ac49976cb35b122151e45bb8d03034c9aeeed8368eeb98bb5"
+        }
+      ],
+      "tests/architecture/rules/linter.py": [
+        {
+          "stage": 1,
+          "mode": "100644",
+          "blob": "874b515f729fe05572a89a6309b7d3588d7ee806",
+          "sha256": "1a804dddbd2e0ea78d32af864fb6193c2368f0c51833611121c27b57440dcccb"
+        },
+        {
+          "stage": 2,
+          "mode": "100644",
+          "blob": "61236abe3c85fbe34111c10a35f8cd93e19d2c6f",
+          "sha256": "301ca91abf2de157421e45f1f637247ca29ddda764eae4082d3cc71cade2aad0"
+        },
+        {
+          "stage": 3,
+          "mode": "100644",
+          "blob": "319c82c1a1f1e682a3df7bdf72c8d3668d7c127e",
+          "sha256": "3fef35cfd89af699b9701ec4e73c09ba2440a1f922061f5a3cb618e07c9b6a9a"
+        }
+      ],
+      "tests/architecture/test_import_contracts.py": [
+        {
+          "stage": 1,
+          "mode": "100644",
+          "blob": "493e2f7b59fdd98874f134be6b4bfba6b631f687",
+          "sha256": "6abe8922d42cbdbda6ea7a43419b439c007058b3b74a3919c3f487a808d9a936"
+        },
+        {
+          "stage": 2,
+          "mode": "100644",
+          "blob": "8bd521cc0785d118a30ca7bf6f67b98a9b0d041c",
+          "sha256": "c07267434a702573c333fd8fa1eef7b6be5331f9d658cc3cfab57e97621991ed"
+        },
+        {
+          "stage": 3,
+          "mode": "100644",
+          "blob": "9f52695274076dfc936750adfd9d294f23a22454",
+          "sha256": "7d9bfe58d066c762d4e3680f36831edaab1328c4d7603436cd9a79374997f4f1"
+        }
+      ],
+      "tests/architecture/test_tripwires.py": [
+        {
+          "stage": 1,
+          "mode": "100644",
+          "blob": "d8681e6766950073dfb702eadd191d233edc9f17",
+          "sha256": "1e0c5f8ddc1bbaf24442217e63f4b94106b6c0527f5bba87af6942cba8493530"
+        },
+        {
+          "stage": 2,
+          "mode": "100644",
+          "blob": "dbe81106a19e8f8a31cdc6eb07fd0749f2a8d70b",
+          "sha256": "7ed9d6a0decbcdf25954211a3c519c37dc89db2fb62b67748c0f46f71ea117fc"
+        },
+        {
+          "stage": 3,
+          "mode": "100644",
+          "blob": "4b121c091bcbba0e4b877c26b99aaf1276b387e2",
+          "sha256": "419bb56fe61b9e54bf5ef19ab0dcad38c04a1c2a7562a01097525deec9d53d94"
+        }
+      ]
+    }
+  },
+  "status": "FROZEN_SOURCE_UNION_STATIC_PROOF_COMPLETE_NOT_STAGED_NATIVE_PENDING"
+}

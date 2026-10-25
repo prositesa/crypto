@@ -1,0 +1,137 @@
+{
+  "schema": "P6-next-disjoint-programming-proposal-v1",
+  "status": "PROPOSAL_READY_FOR_ROOT_SOURCE_CLAIM; NOT_IMPLEMENTED_OR_SOURCE_RELEASED",
+  "task": "SF1 bounded descriptor-relative verified READ snapshot kernel",
+  "why_first": "A concrete low-level prerequisite of real signed-release/RootPolicy loading, explicitly named by primary plan, requires no provider/account/capture and touches no existing frozen PR13 runtime file. It implements actual native file custody rather than another execution port stub.",
+  "owner": {
+    "coordination": "ROOT / Codex01a16a93 / win-naji",
+    "suggested_author": "provider_final_review, only AFTER ROOT grants the exact absolute candidate/worktree paths",
+    "source_ownership_now": "NONE; this task owns proposal cache only",
+    "workplace": "ROOT creates a separately claimed temporary task worktree/branch; canonical CRYPTO remains cache/memory authority. Do not advance frozen PR13head6f90."
+  },
+  "primary_authority": [
+    {
+      "path": ".cache/si-design/PLAN.md",
+      "lines": [
+        345,
+        346,
+        347,
+        348
+      ],
+      "meaning": "One SAFE_BOX SF1 implementation; flat per-folder name regex; dirfd/openat no-follow/nonblock regular/nlink1/cap; one copy, verify on copy, use only copy; separate exclusive atomic write rule."
+    },
+    {
+      "path": ".cache/si-design/PLAN.md",
+      "lines": [
+        785,
+        903,
+        1316,
+        1882,
+        1920
+      ],
+      "meaning": "Signed release consumer needs SF1; fsio.py is named SI5 file with native symlink/FIFO/hardlink/oversize tests; future IMAGE copies the one approved primitive."
+    },
+    {
+      "path": ".cache/brain-design/PLAN.md",
+      "lines": [
+        1565
+      ],
+      "meaning": "AMEND6 B10 trusted link/sbrel/SF1/approval pin before attestd; runner must not own launch policy."
+    }
+  ],
+  "exact_file_ownership": {
+    "author_NEW": [
+      "src/trader_safebox/fsio.py",
+      "tests/safebox/frozen/test_fsio.py"
+    ],
+    "ROOT_ONLY_in_same_adoption_commit": [
+      "src/trader_safebox/data/MANIFEST.toml: exactly2new rows; sourceFILE and newtestINVARIANT with actual hashes",
+      "docs/HANDOFF.md: current Now/one task row/summary and exact source/check status",
+      "existing shared Claude relevant memory"
+    ],
+    "existing_source_frozen_and_not_owned": [
+      "all existing attestd/protocol/profile/server/slots files",
+      "deploy/router/brain_spawn_helper.py",
+      "existing test_boundary.py and test_tripwires.py",
+      "brain_specs/brain_cli/corpus/S09",
+      "CORE vault and retained SI3 candidate",
+      "approval pins, keys, root policy, runtime/IMAGE wiring"
+    ]
+  },
+  "concrete_API": {
+    "error": "FsioRefusedError with fixed data-free code, never an echoed filename/path/content/OS exception",
+    "public_function": "read_verified(folder: Path, name: str, *, name_pattern: re.Pattern[str], max_bytes: int, verify: Callable[[bytes], bool], security_event: Callable[[str], None]) -> bytes | None",
+    "configuration_owner": "All keyword policy and trusted folder arguments are supplied by the privileged release/folder owner, never IPC/call.run. No defaults for regex, cap or verifier.",
+    "return": "Exactly the immutable bytes copied from the single opened file descriptor, only after verify(copy) returns the singleton True. No file path/handle is returned for a later reopen. Invalid entry name emits the fixed SECURITY_EVENT code then returns None so the caller ignores it.",
+    "verification_boundary": "verify receives only the actual in-memory copy, once; no path/reopen. A false/non-True/exception verifier result refuses. This callback does not invent production trust: future signed-release owner must supply actual signature/hash verification against its trusted statement/key. Fake test verifier proves mechanics only.",
+    "security_event_policy": "Required root-owned callback receives a fixed SF1 code such as SF1_INVALID_NAME, never entry text or bytes. Invalid names are ignored only after successful event emission; sink failure refuses. File/type/link/cap/verifier faults refuse with fixed codes; no raw exception reaches logs. Directory enumeration and persisted event storage belong to the future actual folder consumer; this primitive validates one supplied entry."
+  },
+  "native_read_algorithm": [
+    "Fail closed on non-Linux/absent required native flags; no Windows production fallback.",
+    "Validate config before I/O: native positive integer max_bytes (bool refused), compiled text regex and callbacks; folder absolute with no parent traversal; name a single flat component with no NUL, slash, dot/dotdot or separator; fullmatch the fixed regex.",
+    "Open absolute folder through descriptor-relative directory-component traversal from / with O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC, closing each ancestor after the next FD is acquired. This explicitly rejects symlink ancestors as well as the final folder; no Path.resolve or chdir. No new root-ownership/mode requirement is invented for shared folders.",
+    "Open entry once using os.open(name,O_RDONLY|O_NOFOLLOW|O_NONBLOCK|O_CLOEXEC,dir_fd=folder_fd). fstat before reading must be regular, nlink1 and size<=trusted per-kind cap.",
+    "Copy in bounded chunks on that FD only, reading at most max_bytes+1 to detect in-flight growth. Refuse if accumulated bytes exceed cap; final fstat rechecks regular/nlink1 and cap. No second pathname read, no unbounded growth allocation. The signature/hash is verified on the actual snapshot, so concurrent same-inode edits cannot substitute a different post-verification path.",
+    "Close owned file/directory FDs on every return/refusal/callback fault, including BaseException; retain primary/cleanup truth if native close itself fails.",
+    "Call verify(copy) exactly once after bounded copy; return only that same immutable copy if exact True. Empty regular data is accepted only if the explicit verifier accepts it; release-format validity belongs to that verifier."
+  ],
+  "platform_and_ancestor_boundary": {
+    "platform": "Linux-only POSIX native descriptor API, matching product runtime. Ordinary official Linux UID1000 can exercise filesystem mechanics using synthetic private scratch dirs; no supplemental root needed for this scope.",
+    "ancestors": "Component-wise O_NOFOLLOW directory walk closes intermediate-symlink gap. Caller still owns fixed trusted mount selection; this does not prove RouterOS read-only mount, signature trust or approval-key pin.",
+    "concurrent_namespace_changes": "Held dirfd/filefd pins the opened object through path replacements. Returned data is the verified copy; caller must consume it directly and never reopen the name."
+  },
+  "manifest_and_import_contracts": {
+    "source_row_kind": "FILE for src/trader_safebox/fsio.py",
+    "test_row_kind": "INVARIANT for NEW tests/safebox/frozen/test_fsio.py, beginning with # FROZEN: invariant",
+    "new_existing_frozen_edits": "None; adding this new invariant does not edit any old frozen AST or change existing kinds.",
+    "when": "ROOT must stage the2actual rows with hashes in the SAME adoption commit and before native checks on the coherent candidate. Whole-package boundary checks otherwise correctly reject missing MANIFEST entries.",
+    "FILEgrant": "FILE is a MANIFEST kind, not a SCOPE grant. Current scope law has no generic disk-I/O grant; this stdlib-only os/pathlib/re/stat/types implementation should need no new SCOPE-NET/PROC/grant.",
+    "import_contracts": "Keep AR-SB-01/02/03 and TW2 unchanged. Module uses SAFE_BOX/approved stdlib only, no trader/core vault imports. Run measured scope check; if an actual unexpected finding occurs, ROOT owns any narrowly justified metadata follow-up instead of a pre-grant.",
+    "concurrency": "Manifest/HANDOFF shared edits only in new ROOT task worktree after explicit ownership; frozen PR13 archive/worktree stays unchanged."
+  },
+  "meaningful_check_plan_after_claim": [
+    "Static syntax/Ruff/format/strict mypy for exactly new2, plus frozen kind/header/hash rows and stdlib import closure; no native dispatch before coherent candidate is frozen by ROOT.",
+    "Native Linux real-filesystem positive: known synthetic bytes verified by independently computed digest, exact immutable return, one FD/path-open, one verifier invocation, no leaked FD.",
+    "Real symlink file/folder/intermediate-ancestor, FIFO (nonblocking refusal, no peer writer), directory, hardlink and oversized regular inputs refuse before payload use; name traversal/NUL/dot/unmatched regex refuse before any file open and emit only fixed event code.",
+    "Actual bounded read growth/race controls: grow file past explicit cap after open; replace pathname before verification and mutate it inside verifier; prove returned/verified object remains the original copy or refuses, with no reopen and bounded memory.",
+    "False/None/1/exception verifiers and failed event sinks refuse; inject read/fstat/close faults to prove deterministic FD cleanup and no payload/path/exception echo.",
+    "Affected-only frozen boundary manifest/closure/contracts, whole source-scope scanner, UTF8/import-side-effect checks on the new snapshot. No replay of old149/65/22/70/provider cohorts.",
+    "Independent review debt joins ONE later integrated batch. Native count is determined by actual test implementation/result, not invented in this proposal. Full authoritative gate on adopted source remains required before the resulting PR can merge."
+  ],
+  "reuse_and_recovery": {
+    "reuse_now": [
+      "Primary SF1 rule345-348 and SI5 file/test obligations1882/1920",
+      "Existing SAFE_BOX package opening, exact MANIFEST/header/closure machinery and import contracts",
+      "Approved Linux real-file/FD/refusal idioms and retained native evidence as design reference, without re-running accepted CORE"
+    ],
+    "retained_candidate_material": [
+      "SI3 private-vault filevault.py and atomic-file/read tests are materially related but are not a shared-artifact SF1 implementation. Preserve unique code/evidence and A3/SI9 separation; do not restore/import/move them into this task.",
+      "SI11 adoption draft is pure SI vocabulary/release selection data, not a ready SF1 loader. Preserve for its own task."
+    ],
+    "prior_p6_proposals": "Reuse p6-image-next-readonly and p6-si6a-server-next gap inventories. Their server/helper tasks are already delivered; do not recreate them from historical proposals.",
+    "absent_ready_candidate": "No matching fsio/authority/charter file in bounded materialized SI1/SI2/SI3/SI11 filename inventories. No global/unmaterialized-ref completeness claim."
+  },
+  "explicit_remaining_debt": [
+    "SF1 WRITE exclusive-temp/fsync/rename implementation and directory consumer enumeration/SECURITY_EVENT persistence",
+    "Actual signed statement/manifest loader, approval-key pin, monotonic seq/no-downgrade and release activation",
+    "Concrete RootPolicy/profile rendering, charter acquisition, exact byte custody/ExecutionPort, attest receiver/authority ledger and explicit context adapter",
+    "Real Grok observer/S09 and full111-cell corpus acceptance;111 is correct, missingS09 is not a mandatory CAPTURED minimum or typo",
+    "Full SI5/SI6A/B6/B10/IMAGE/Phase6 and later router/container acceptance"
+  ],
+  "prohibited_now": [
+    "source edits before exact absolute source-path ownership",
+    "mutating frozen PR13head6f90/worktree/archive/gate97452",
+    "account activation/login/paid calls/real captures/router deployment",
+    "synthetic production pins/signatures/attestations",
+    "lowering111 or faking GrokS09",
+    "new independent project/memory store"
+  ],
+  "authoritative_ready_condition": "ROOT reads proposal, publishes/syncs exact new source claim and creates the separately claimed temporary task worktree. Then send absolute2author paths plus ROOT metadata ownership; implementation may start cache/task-branch only.",
+  "actions_in_this_inventory": {
+    "source_edits": 0,
+    "Git_mutations": 0,
+    "native_or_tests": 0,
+    "account_or_capture_access": 0,
+    "router": 0
+  }
+}

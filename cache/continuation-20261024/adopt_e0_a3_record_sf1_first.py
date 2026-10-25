@@ -1,0 +1,33 @@
+from pathlib import Path
+import json,hashlib,subprocess
+root=Path('C:/Users/NSDAA/CRYPTO');b=root/'.cache/continuation-20261024';tree=root/'.claude/worktrees/codex-p5-e0-guardrails';ready=b/'phase5-continuation/E0/linux-vault-signing-baseline-repair/source-ready.json';out=b/'e0-a3-source-adoption-and-sf1-first-result';out.mkdir(exist_ok=False);sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+def git(t,*a):return subprocess.check_output(['git','-c','core.fsmonitor=false',*a],cwd=t,text=True,encoding='utf-8').strip()
+def run(t,*a):return subprocess.run(['git','-c','core.fsmonitor=false',*a],cwd=t,check=True)
+assert sha(ready)=='9aa3bc7fb8ec81cd28e469b5e43eada3103bb4cfab0f4f0b63030628d89128e8';r=json.loads(ready.read_text(encoding='utf-8'));pins=r['after_sha256'];assert all(sha(tree/n)==h for n,h in pins.items());assert git(tree,'rev-parse','HEAD')=='d744f6490375ea4ed86c404dc20843b025f906ae' and set(git(tree,'diff','--name-only').splitlines())==set(pins) and not git(tree,'diff','--cached','--name-only')
+sf=b/'linux-archives/P6-SF1-READ-WRITE-SOURCE/P6-SF1-READ-WRITE-FIRST';native=json.loads((sf/'result.json').read_text(encoding='utf-8'));assert native['exit']==1 and native['source_unchanged'] and sha(sf/'run.log')==native['log_sha256']=='fa219387c8be14befb464bc11571092c222bf382f993c3b81500d7ff43c52633';review=b/'p6-sf1-final-integrated-review/review.json';assert sha(review)=='6da3e7de04c00e72d682f07d218123bc6deb88b41ec32f40fb3f1cd6f6236de8';(out/'SF1-first-native-disposition.json').write_text(json.dumps({'status':'ACTUAL107PASS+1SCOPEFAIL/0ERRORSKIP; NOTCOMPONENTWHOLEGREEN','source':native['source'],'pins':1393,'raw_sha256':native['log_sha256'],'only_native_failure':'SCOPE-TRADEfalsepositiveFDhelper_close_all definition/call','review_sha256':sha(review),'review_status':'HOLD oneP2 hardlinkrename no-op mayretain temp whileflagFalse','next':'sameauthorfix both inNEW2, preserveold42tests/142asserts, newnativehardlink+affectedpostrename/scopeonly; no replay107'},indent=2)+'\n',encoding='utf-8')
+main=(root/'docs/HANDOFF.md').read_bytes();s=main.decode('utf-8');h=s.index('## Historical Now checkpoint before');cur,tail=s[:h],s[h:];a=cur.index('- **SF1 source APPLIED coherent');z=cur.index('- **E1 eightcampaign preparation',a);cur=cur[:a]+'''- **SF1 actual FIRST native TERMINAL / corrections in progress:** c9a6/all1393/ZIPc1b658f4,
+  rawfa219387/native53319 CONSUMED:107PASS+1FAIL/0errorSkip. Allselectedfsio/boundary/UTF8/
+  sideeffects passed; wholesourceSCOPE aloneflagsFDhelper_close_all asfinancialname. Rename
+  privatehelperonly, nogrant/scanner change. SAMEfinalsourcebatch review6da3e7de HOLD oneP2:
+  Linuxrename same-inodehardlinks no-op canretaintemp whileflagFalse. Authorproviderowns
+  NEW2 routinecorrection+actualhardlinkregression, preserves42oldtests/142asserts; ROOTmanifest/
+  docs/native. Postrename0linkoriginalinode observation preservesoldpostswaporacle, hardlink
+  nlink2 mustretainTrue. No racyunlink/rollback/trustclaim. Original107qualified/no fresh107;
+  nextactualnewhardlink+oldaffectedpostrename/positive/dirfsync+SCOPE1 only. FullSFI/P6notaccepted.
+'''+cur[z:];a=cur.index('- **E0 actual nextsource claim:**');z=cur.index('- **Workflow / NEXT:**',a);cur=cur[:a]+'''- **E0 A3 baseline correction SOURCEAPPLIED9aa3bc7f:** rulea61e74e6/testd3b3d57b,
+  READlegacy3pins unchanged, separateCORE_A3_VAULT_AST exactaccepted2 keypairs/fileformat
+  match e137/adffa/currentmain bytes andindependentASTliterals. All337productsrc bytes/raw
+  signer/headerdetect/livegate18AST unchanged, realcorecoveragefloor rises4to5. Keypairs
+  copied/changed/refusal assertions movedintact intoA3test; extraexactpath/lookalike/payload
+  negatives. Syntax/Ruff/format/mypy2 GREEN. ROOTcommits source+thisHANDOFF thenfreezes/runs
+  actualaffected5(sourceexpectednotcollected) andrequirednewcorrectedgate. SAMEfinalPR14
+  batch resolution pending ontheseactualchanges; no runtime/packagegrant/LOCKEDSBedit.
+'''+cur[z:];cur=cur.replace('بقي تصحيح قائمة خزنة A3 وقبوله الكامل،','صُححت قائمة خزنة A3 وبقي فحصها وقبوله الكامل،',1);lines=cur.splitlines();states={'P5 E0 Linux CORE A3 signer baseline reconciliation':'SOURCEAPPLIED9aa3bc7f/rulea61e74/testd3b3d5; READ3unchanged+COREA3exact2 accepted e137/adffa/main.337src/rawsigner/live18AST preserved, coveragefloor4->5/static2GREEN. ROOTfreeze/affected5/requiredcorrectedgate/SAMEfinalbatch resolution next.', 'Phase6 SF1 final integrated source review':'HOLD6da3e7de oneP2 hardlinkrename no-op tempflagfalse; actualFIRSTfa219107PASS+1SCOPEFAIL/0skip. Authorprovidercorrects source+newnativehardlinkcontrol/old42assertASTpreserved; SAMEfinalbatchresolutionafteractualnewpins/evidence.', 'Phase6 SF1 verified READ kernel':'CURRENTc9a6/nativefa219107PASS+1scopeFAIL,1393pins intact; sourcefinalreview6da3 HOLDP2tempstate. ProviderownsNEW2minimalprivateFDrename+hardlinktruth/regression; ROOTmanifest/docs/nativeaffectedonly, no107replay/wholeSFIacceptance.'}
+for task,state in states.items():
+ ix=[i for i,x in enumerate(lines) if x.startswith('| '+task+' |')];assert len(ix)==1;v=lines[ix[0]].split('|');v[3]=' '+state+' ';lines[ix[0]]='|'.join(v)
+cur='\n'.join(lines)+'\n';p=tree/'docs/HANDOFF.md';old=p.read_bytes();(out/'PR14-HANDOFF.before.md').write_bytes(old);hist=old[old.index(b'## Historical Now checkpoint before'):];p.write_bytes(cur.encode('utf-8')+hist)
+for args in [('diff','--check','--',*pins,'docs/HANDOFF.md'),('add','--',*pins,'docs/HANDOFF.md'),('commit','-m','Reconcile execution signer fences with the accepted Linux CORE vault'),('push','origin','codex/p5-e0-guardrails')]:run(tree,*args)
+head=git(tree,'rev-parse','HEAD');assert not git(tree,'status','--porcelain') and all(sha(tree/n)==h for n,h in pins.items());rec={'source_head':head,'source_ready_sha256':sha(ready),'owned2':pins,'product_source_unchanged':337,'native':'PENDINGaffected5+requiredgate','SF1_disposition_sha256':sha(out/'SF1-first-native-disposition.json')};(out/'receipt.json').write_text(json.dumps(rec,indent=2)+'\n',encoding='utf-8')
+p=root/'docs/HANDOFF.md';old=p.read_bytes();(out/'main-HANDOFF.before.md').write_bytes(old);assert old==main;cur=cur.replace('SOURCEAPPLIED9aa3bc7f:', 'COMMITTED '+head+'/ready9aa3bc7f:',1);p.write_bytes((cur+tail).encode('utf-8'))
+for args in [('diff','--check','--','docs/HANDOFF.md'),('add','--','docs/HANDOFF.md'),('commit','-m','docs: record corrected CORE vault fences and actual SF1 native findings'),('push','origin','main')]:run(root,*args)
+rec['main_pointer']=git(root,'rev-parse','HEAD');(out/'receipt.json').write_text(json.dumps(rec,indent=2)+'\n',encoding='utf-8');print(json.dumps(rec),flush=True)

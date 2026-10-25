@@ -424,6 +424,7 @@ class VenueOrder(_ScopedInstrument):
 class VenueAlgo(_ScopedInstrument):
     """Native conditional-store facts; an absent child id or price stays absent."""
 
+    family: ContractFamily
     algo_id: Text
     client_id: Text | None
     child_order_id: Text | None

@@ -1,0 +1,11 @@
+"""Release exactly one corrected E0 source gate only after original scope gate is terminal GREEN."""
+from pathlib import Path
+import hashlib,json,subprocess,sys,time
+root=Path('C:/Users/NSDAA/CRYPTO');b=root/'.cache/continuation-20261024';old=b/'linux-archives/P5-E0-LINUX-MAIN-SOURCE';new=b/'linux-archives/P5-E0-CORRECTED-INTEGRATED-SOURCE';out=b/'phase5-continuation/E0/corrected-gate-release';out.mkdir(exist_ok=False);label='P5-E0-NATIVE-CORRECTED-ACCEPTANCE';ready={'status':'WAITING_ORIGINAL52643_TERMINAL_NOT_AN_ACCEPTANCE','expected_old_source':'1f90decf7335fa2b7b3739bedc8eceb65d97092b','new_source':'d744f6490375ea4ed86c404dc20843b025f906ae','new_allpins':1312,'new_zip':'a733b6c4f862a3cce21ebb8bc2b6e4ae825398cf1f261ba855d9699668677e39','label':label,'autoretry':False,'no_restart_or_stop':True};(out/'status.json').write_text(json.dumps(ready,indent=2)+'\n',encoding='utf-8');print(json.dumps(ready),flush=True)
+p=old/'gate-P5-E0-LINUX-MAIN-ACCEPTANCE-result.json'
+while not p.exists():time.sleep(5)
+r=json.loads(p.read_text(encoding='utf-8'));assert r['head']==ready['expected_old_source'];s=json.loads((old/'source/.cache/linux-gate/P5-E0-LINUX-MAIN-ACCEPTANCE/run-0001/summary.json').read_text(encoding='utf-8'))
+if r['exit']!=0 or not r['source_unchanged'] or s['verdict']!='GREEN':
+ ready.update(status='OLD_GATE_RED_OR_INFRA_CORRECTED_GATE_NOT_LAUNCHED',old_result=r,old_verdict=s['verdict']);(out/'status.json').write_text(json.dumps(ready,indent=2)+'\n',encoding='utf-8');print(json.dumps(ready),flush=True);raise SystemExit(2)
+assert all(set(v)=={'passed'} for v in s['counts'].values());m=json.loads((new/'manifest.json').read_text(encoding='utf-8'));assert m['head']==ready['new_source'] and len(m['files'])==1312 and m['archive_sha256']==ready['new_zip'];assert not(new/('gate-'+label+'.log')).exists()
+ready.update(status='OLD_NATIVE_GATE_GREEN_RELEASED_CORRECTED_SOURCE_ONCE',old_result=r,old_counts=s['counts']);(out/'status.json').write_text(json.dumps(ready,indent=2)+'\n',encoding='utf-8');print(json.dumps(ready),flush=True);code=subprocess.run([sys.executable,'-I','-X','utf8',str(b/'run_pinned_gate.py'),str(new),'gate',label],cwd=root).returncode;ready.update(status='CORRECTED_SOURCE_GATE_TERMINAL',corrected_gate_exit=code);(out/'status.json').write_text(json.dumps(ready,indent=2)+'\n',encoding='utf-8');raise SystemExit(code)

@@ -1,0 +1,64 @@
+{
+  "initial_mypy_observed_in_tool_output": "2 diagnostics: missingre and Raise.exc optional; notrawlog",
+  "checks": [
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "--select",
+        "PT018",
+        "--fix",
+        "tests/architecture/rules/scope.py",
+        "tests/architecture/test_tripwires.py",
+        "tests/architecture/test_venue_static.py"
+      ],
+      "exit": 0,
+      "raw": "round2-0.log"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--no-cache",
+        "tests/architecture/rules/scope.py",
+        "tests/architecture/test_tripwires.py",
+        "tests/architecture/test_venue_static.py"
+      ],
+      "exit": 0,
+      "raw": "round2-1.log"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/architecture/rules/scope.py",
+        "tests/architecture/test_tripwires.py",
+        "tests/architecture/test_venue_static.py"
+      ],
+      "exit": 0,
+      "raw": "round2-2.log"
+    },
+    {
+      "argv": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+        "-I",
+        "-X",
+        "utf8",
+        "-m",
+        "mypy",
+        "--config-file",
+        "pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-metadata-repair\\mypy-cache",
+        "tests/architecture/rules/scope.py",
+        "tests/architecture/test_tripwires.py",
+        "tests/architecture/test_venue_static.py"
+      ],
+      "exit": 0,
+      "raw": "round2-3.log"
+    }
+  ],
+  "native": 0
+}

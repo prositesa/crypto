@@ -18,8 +18,6 @@ from decimal import Context, Decimal, localcontext
 from enum import StrEnum
 from typing import Final
 
-from pydantic import TypeAdapter, ValidationError
-
 from trader_domain.contract_family import ContractFamily, ContractVenue
 from trader_domain.exchange_models import DECIMAL_MAX_DIGITS, DECIMAL_MAX_EXPONENT, OrderStatus
 from trader_domain.exec_ids import OWN_CLIENT_ID_RE
@@ -28,7 +26,6 @@ from trader_domain.risk_intent import RiskBook
 from trader_domain.user_events import OrderEvent
 from trader_domain.venue_models import (
     AckSemantics,
-    Nonnegative,
     VenueFill,
     VenueOrder,
     VenuePosition,
@@ -38,7 +35,6 @@ from trader_domain.venue_models import (
 from trader_domain.venues import InstrumentKey
 
 NS_PER_SECOND: Final = 1_000_000_000
-_QUANTITY: Final = TypeAdapter(Nonnegative)
 _ARITHMETIC: Final = Context(prec=2 * (DECIMAL_MAX_DIGITS + DECIMAL_MAX_EXPONENT) + 10)
 _NOT_FOUND: Final = -2013
 _CANCEL_UNKNOWN: Final = frozenset({-2011, -2013})
@@ -130,13 +126,7 @@ def _uint(value: object) -> bool:
 
 
 def _decimal(value: object) -> bool:
-    if type(value) is not Decimal:
-        return False
-    try:
-        _QUANTITY.validate_python(value, strict=True)
-    except ValidationError:
-        return False
-    return True
+    return type(value) is Decimal and value.is_finite() and value >= 0
 
 
 def _difference(left: Decimal, right: Decimal) -> Decimal:
@@ -301,8 +291,11 @@ def _effect(*kinds: EffectKind) -> tuple[OrderEffect, ...]:
     return tuple(OrderEffect(kind) for kind in kinds)
 
 
-def _uncertain(order: OrderRecord) -> tuple[OrderRecord, tuple[OrderEffect, ...]]:
-    return replace(order, state=OrderState.UNKNOWN), _effect(
+def _uncertain(
+    order: OrderRecord, *, quantity: Decimal | None = None
+) -> tuple[OrderRecord, tuple[OrderEffect, ...]]:
+    cumulative = order.cumulative_quantity if quantity is None else quantity
+    return replace(order, state=OrderState.UNKNOWN, cumulative_quantity=cumulative), _effect(
         EffectKind.FREEZE_ENTRY, EffectKind.KEEP_RESERVATION, EffectKind.VERIFY_ORDER
     )
 
@@ -499,7 +492,11 @@ def _conflict(order: OrderRecord, candidate: OrderState, native: _Native) -> boo
 
 
 def _remember(
-    order: OrderRecord, evidence: OrderEvidence, native: _Native, candidate: OrderState
+    order: OrderRecord,
+    evidence: OrderEvidence,
+    native: _Native,
+    candidate: OrderState,
+    quantity: Decimal,
 ) -> OrderRecord:
     source, exchange_ms = order.last_source, order.last_exchange_ms
     if native.exchange_ms is not None:
@@ -517,10 +514,16 @@ def _remember(
     return replace(
         order,
         state=candidate,
+        cumulative_quantity=quantity,
         order_id=native.order_id,
         last_source=source,
         last_exchange_ms=exchange_ms,
-        last_observed_mono_ns=evidence.observed_mono_ns,
+        last_observed_mono_ns=max(
+            evidence.observed_mono_ns,
+            order.last_observed_mono_ns
+            if order.last_observed_mono_ns is not None
+            else evidence.observed_mono_ns,
+        ),
         verification_due_mono_ns=due,
         expiry_reason_raw=native.expiry_reason or order.expiry_reason_raw,
         pending_op=PendingOp.NONE if candidate in TERMINAL else order.pending_op,
@@ -529,7 +532,7 @@ def _remember(
 
 def _terminal_step(
     order: OrderRecord,
-    updated: OrderRecord,
+    quantity: Decimal,
     evidence: OrderEvidence,
     native: _Native,
     candidate: OrderState,
@@ -538,30 +541,32 @@ def _terminal_step(
     if order.state not in TERMINAL:
         return None
     if order.state is not OrderState.ABSENT:
-        conflict = (
-            candidate is not order.state or updated.cumulative_quantity != order.cumulative_quantity
+        conflict = candidate is not order.state or quantity != order.cumulative_quantity
+        return replace(order, cumulative_quantity=quantity), effects + (
+            _effect(EffectKind.INCIDENT) if conflict else ()
         )
-        return updated, effects + (_effect(EffectKind.INCIDENT) if conflict else ())
     if (
         evidence.source not in {EvidenceSource.STREAM, EvidenceSource.QUERY}
         or candidate is OrderState.UNKNOWN
     ):
-        return updated, effects + _effect(EffectKind.INCIDENT, EffectKind.VERIFY_ORDER)
-    return _remember(updated, evidence, native, candidate), effects + _effect(
+        return replace(order, cumulative_quantity=quantity), effects + _effect(
+            EffectKind.INCIDENT, EffectKind.VERIFY_ORDER
+        )
+    return _remember(order, evidence, native, candidate, quantity), effects + _effect(
         EffectKind.ADOPT, EffectKind.INCIDENT, EffectKind.CHECK_EXCESS, EffectKind.TWO_STABLE_READS
     )
 
 
 def _conflicting_step(
     order: OrderRecord,
-    updated: OrderRecord,
+    quantity: Decimal,
     evidence: OrderEvidence,
     native: _Native,
     candidate: OrderState,
     effects: tuple[OrderEffect, ...],
 ) -> tuple[OrderRecord, tuple[OrderEffect, ...]] | None:
     if candidate is OrderState.UNKNOWN:
-        uncertain, requests = _uncertain(updated)
+        uncertain, requests = _uncertain(order, quantity=quantity)
         return uncertain, effects + requests
     older = _older(order, evidence, native)
     conflict = _conflict(order, candidate, native)
@@ -573,31 +578,32 @@ def _conflicting_step(
     )
     if not (older or conflict or timeless_priority):
         return None
-    if updated.cumulative_quantity > order.cumulative_quantity and (older or timeless_priority):
+    if quantity > order.cumulative_quantity and (older or timeless_priority):
         # Never leave ACKED/zero-fill semantics attached to a newly observed
         # positive fill that conflicts with a stronger/newer native watermark.
         # Protect the delta immediately; a query resolves the contradictory state.
-        uncertain, requests = _uncertain(updated)
+        uncertain, requests = _uncertain(order, quantity=quantity)
         return uncertain, effects + requests + _effect(EffectKind.INCIDENT)
     if (conflict or timeless_priority) and _settled(order, evidence.observed_mono_ns):
-        uncertain, requests = _uncertain(updated)
+        uncertain, requests = _uncertain(order, quantity=quantity)
         return uncertain, effects + requests + _effect(EffectKind.INCIDENT)
-    return updated, effects + _effect(EffectKind.VERIFY_ORDER)
+    return replace(order, cumulative_quantity=quantity), effects + _effect(EffectKind.VERIFY_ORDER)
 
 
 def _native_step(
     order: OrderRecord, evidence: OrderEvidence, native: _Native
 ) -> tuple[OrderRecord, tuple[OrderEffect, ...]]:
     quantity, effects = _fills(order, native)
-    updated = replace(order, cumulative_quantity=quantity)
     candidate = _candidate(order, native)
-    terminal = _terminal_step(order, updated, evidence, native, candidate, effects)
+    # Keep the cumulative candidate as data until its final state is known.
+    # Every constructed OrderRecord still enforces the public state/quantity invariant.
+    terminal = _terminal_step(order, quantity, evidence, native, candidate, effects)
     if terminal is not None:
         return terminal
-    conflicting = _conflicting_step(order, updated, evidence, native, candidate, effects)
+    conflicting = _conflicting_step(order, quantity, evidence, native, candidate, effects)
     if conflicting is not None:
         return conflicting
-    result = _remember(updated, evidence, native, candidate)
+    result = _remember(order, evidence, native, candidate, quantity)
     if order.state is OrderState.UNKNOWN:
         effects += _effect(EffectKind.ADOPT, EffectKind.TWO_STABLE_READS)
     if candidate in {OrderState.CANCELED, OrderState.EXPIRED, OrderState.REJECTED}:
@@ -690,6 +696,8 @@ def _clear_orders(order: OrderRecord, rows: tuple[VenueOrder, ...]) -> bool:
             order.order_id is not None and row.order_id == order.order_id
         ):
             return False
+        if order.order_id is None and row.client_id is None:
+            return False
     return True
 
 
@@ -748,6 +756,8 @@ def _absence_cutoff(order: OrderRecord, facts: AbsenceFacts) -> int | None:
     ):
         return None
     cutoff = max(order.acceptance_horizon_mono_ns, order.sent_mono_ns + order.settle_window_ns)
+    if order.last_observed_mono_ns is not None:
+        cutoff = max(cutoff, order.last_observed_mono_ns)
     return cutoff if facts.observed_mono_ns >= cutoff else None
 
 
@@ -839,6 +849,11 @@ def apply_evidence(
             ):
                 return _uncertain(order)
             return order, ()
-    except (ValidationError, TypeError, AttributeError):
+    except ValueError as error:
+        if type(error) is ValueError:
+            raise
+        # Domain validators may expose a ValueError subtype; E2 imports no validator library.
+        raise ValueError("E2_INVALID_EVIDENCE") from None
+    except (TypeError, AttributeError):
         raise ValueError("E2_INVALID_EVIDENCE") from None
     raise ValueError("E2_INVALID_EVIDENCE")

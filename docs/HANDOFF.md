@@ -32,6 +32,14 @@ commit. History stays in git; this file says only what is true now.
   CORE1190+4repaired, CLI13, contract33, import167, integration63+8repaired and ledger11
   retain their exact source qualifications. No repeated cohorts. Original failures remain saved.
   This accepts L6's transition scope, not L7, migration, deployment or a whole phase.
+- **L6 exact plan acceptance debt found by final reviewer:** PLAN316 requires10000 writes
+  with no nonce reuse. No exact source-bound CORE receipt recovered; oldSI31429 is not credit.
+  Prior L6 authoritative transitiongate/component proofs remain valid in their stated scope,
+  but the unproved stress obligation is OPEN. ROOT claimed cache-only native witness
+  linux-l6-nonce-10000 against unchanged e137, real publicstore10000/g1..g10001 and independent
+  rawindex/entrynonce uniqueness perkeydomain/finalreadback, UID1000/private scratch/SystemClock,
+  original image/resources/slots. No entropy/clock/IO mocks, no source/gate relaxation or replay.
+  Claim l6-nonce-10000-claim/claim.json must sync before native dispatch.
 - **L7 actual source and focused results:** 24-action manifest1e859526 applied9a217d70 after
   L6GREEN. Windows backend/test helpers and transition ledger removed. Strict gate447923da,
   scaffold16e913c3, empty skip allowset/floor15800/limits/resources/locks retained. Strictjudge92
@@ -75,14 +83,16 @@ commit. History stays in git; this file says only what is true now.
   Positive forkPID held unreaped by _spawn through group/PID/groupKILL+wait rollback;
   primary/rollback errors retained, no helpergroup/PIDreuse. Real1101 postforkfault/1120
   noSTDIO native control added; old21ordinary testAST/decorators exact. This is SOURCE ONLY:
-  native21+UTF8 NEXT. First root supplement TERMINAL RED before16witnesses (count0),
+  Ordinary21+UTF8 now22nativePASS0skip/e2b64524/21053ed5/all1362. First root supplement TERMINAL RED before16witnesses (count0),
   raw9a712326/all1362pins unchanged: /src RO-bind ancestor fails actualroot protection.
   KR4V4 owns fixture-only exactbyte rootprotected runtime copy/import underverified/run;
   production _root_file/_root_parents MUSTremain unchanged. No ROOTnative retry beforefix.
   Ordinary preflight stopped BEFORE Docker/0tests due55oldJSONfixture CRLF vsGitLF; all55
   originals preserved, exactJSON/LF-only proven and normalized to committedGit bytes with
   clean Git status, all1362pins exact beforethisdoccheckpoint. Freeze newdochead then first
-  ordinary21+UTF8 actual run. This is not a failed or passed pytest cohort.
+  ordinary21+UTF8 actual run CLOSED:22PASS0skip/21053ed5/all1362 unchanged,
+  rawe2b645246d0c07c9ecadf20a6f199fee2f77a678efa2603ad6d52ef16799d81d.
+  Earlier pre-Docker refusal is not a failed or passed pytest cohort; no successful21replay.
   Supplemental harnessdc4d5a6c uses same pinned image/resources/slots/network-none with
   explicit user0:0 for root-only kernel proof; normal uid1000 gate unchanged. Root-frozen
   image-root-plan must bind exacthead/gate/helper/test/ready/nativeplan/ordered16IDs.
@@ -108,13 +118,14 @@ commit. History stays in git; this file says only what is true now.
 
 | Task | Machine | State |
 |---|---|---|
+| L6 10000 actual writes / nonce acceptance | win-naji; Codex01a16a93 ROOT; PR18 sourcee137 | CLAIMED cache-only linux-l6-nonce-10000/; finalreviewfound exactPLAN316 gap/no old COREreceipt. Publicstore10000,actualg1..g10001,rawindex+decryptedentrynonce independent sets/finalreadback; originalUID/resources/no mocks. Publishclaimthenfirstnative, unchangedsource/no passedcohort replay. |
 | Direct active work / ten-minute automation | win-naji; Codex01a16a93 ROOT | App automation automation PAUSED11:26UTC afteruserresponse; API+savedstatus verified. Continue active work/checks/handoffs; CRYPTOsync watcher unaffected. Resume only later userrequest. |
 | PR18 final integrated independent review | win-naji; Codex01a16a93 linux_final_review / ROOTcoord | ACTIVE linux_final_review, claim64d83774 RELEASEDsync-state70cc34d1. FULL70-filePR18 source/evidence audit againstmain1fec, e137runtimepins. No sourceauthoring/native. Requiredstrictgate60586running/ARM1321GREEN; reviewdisposition pending. |
 | L7 required causal controls | win-naji; Codex01a16a93 handoff_audit / ROOTcoord | ACTIVE handoff_audit/cache-only, claim64d83774 RELEASED70cc34d1. ExactPLAN378-382: actualsrcwin32cred import +secondLINUX_PORT_GRANTSrow =>RED; strictfivefaultproposals separate/notmandatory5. Sourcepinnedproposal next; ROOTnativeonly. |
 | P5 E1 cross-book cid property | win-naji; Codex01a16a93 ROOTcoord / KR4cacheauthor; SAMEPR15 | BOUNDED nativepropertyPASS4d278a85/all1294/raw0b62f1bd,100valid0failing0invalid registeredmax_examples100; no customsettings or10kclaim. Newindependent4bookfullCID+suffixsets; oldOP4x2/IDs94 untouched/no replay. RequiredE1mutations/finalgate/ONEbatchOPEN. |
 | Per-slice review workflow rule clarification | win-naji; Codex01a16a93 ROOT coordination | SOURCE APPLIED AGENTS.md onexisting6branches afterbyteexactsyncclaimad0109a5/f58625250da9. Existinguser893-907 only: claimedroutinefixes/checks continuewithoutmicro-peerwait, explicitreviewdebtclosedbyONEintegratedbatchbeforemerge; allgates/sourceidentity/ownership unchanged. No testsneededfordoc-only clarification. |
 | P5 VenueEvents scoped iterator port | win-naji; Codex01a16a93 ROOTpeer/apply / MVcacheauthor; SAMEPR15 | BOUNDED CLOSED actual2LinuxPASS0skip/sourcef99ec4b5/all1294pins/raw45044f67; producerdfa4/testd8ba ready5a4e/staticshadow2GREEN/originalROOTproposalpeer5657 retained. Old7tests/Read18Write7/deadlines/133/56/SCOPE1 not replayed. ONEfinalbatch/E1mutations/fullgate/private lifecycle remainOPEN. |
-| Phase6 IMAGE privileged spawn helper | win-naji; Codex01a16a93 ROOT / KR4author / MVpeer; SAME PR13 | V3source269ed3c6/1e00ebf3+1c1c320a; MVdeltaCLOSEDf09d6eca. FirstrootfixtureRED9a712326 before16controls,source1362unchanged: RO/src ancestor unprotected. KR4V4fixture-only correctionACTIVE; productguardunchanged. Ordinarypreflight0tests/55CRLF transport repairedwitholdbytes/JSONexact, firstnative21+UTF8 NEXT. |
+| Phase6 IMAGE privileged spawn helper | win-naji; Codex01a16a93 ROOT / KR4author / MVpeer; SAME PR13 | V3source269ed3c6/1e00ebf3+1c1c320a; MVdeltaCLOSEDf09d6eca. FirstrootfixtureRED9a712326 before16controls,source1362unchanged: RO/src ancestor unprotected. KR4V4fixture-only correctionACTIVE; productguardunchanged. Ordinarypreflight0tests/55CRLF transport repairedwitholdbytes/JSONexact, ordinary21+UTF8 actual22PASS/0skip on21053ed5/all1362pins/rawe2b64524. |
 | P5 UserEvent STREAM schema scope | win-naji; Codex01a16a93 ROOT / kr4_review author / MVpeer; SAME PR15 | BOUNDED CLOSED: actual56metadataPASS0skip+originalwholeSCOPEscan1PASS/source56a28555/all1294pins/rawf0743da1+86bb0ea1. V3d515/peer384b/source d1a49+f6e8 after2originalreviewissuesfixed. UserEvent133/oldscanner/ReadWrite unchanged; no replay/fullE1claim. |
 | Linux L6 924 deterministic integration failures | win-naji; Codex01a16a93 ROOT; PR18 | BOUNDED sixcauses repaired59e+NOTEb29; qualified7+1focused proof thenactualL6transitionGREENdee4. Historical original924/f713RED preserved, no replay. Current strictL7source e137 independently running. |
 | Linux L6 paper SIMULATION diagnostic | win-naji; Codex01a16a93 ROOT / handoff_audit; PR18 | ACTUAL originalSIMULATION/A1PASS59e/all1301pins/raw178825fc NONREPRODUCTIONONLY. Failure-onlydiagnostic1a050bd1d retained/readya66d/ROOTpeere761; originalCALC_FAILURE causeUNKNOWN. No product/clock/risklimitchange or autoretry. |

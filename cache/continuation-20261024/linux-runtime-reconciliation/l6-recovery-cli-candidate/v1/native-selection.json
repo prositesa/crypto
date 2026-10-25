@@ -1,0 +1,66 @@
+{
+  "selectors": [
+    {
+      "selector": "tests/unit/vault/test_vault_commands.py::test_restore_requires_exact_visible_confirmation_before_any_native_operation",
+      "expected_static_cases": 6,
+      "reason": "new independent recovery CLI boundary control"
+    },
+    {
+      "selector": "tests/unit/vault/test_vault_commands.py::test_restore_prev_confirmation_precedes_actual_authenticated_recovery",
+      "expected_static_cases": 1,
+      "reason": "new independent recovery CLI boundary control"
+    },
+    {
+      "selector": "tests/unit/vault/test_vault_commands.py::test_restore_postpublication_error_is_unverified_and_never_retried",
+      "expected_static_cases": 2,
+      "reason": "new independent recovery CLI boundary control"
+    },
+    {
+      "selector": "tests/unit/vault/test_vault_commands.py::test_init_replace_requires_exact_visible_confirmation_before_native_reinitialize",
+      "expected_static_cases": 6,
+      "reason": "new independent recovery CLI boundary control"
+    },
+    {
+      "selector": "tests/unit/vault/test_vault_commands.py::test_init_replace_delivers_new_current_key_and_retains_old_ciphertext",
+      "expected_static_cases": 1,
+      "reason": "new independent recovery CLI boundary control"
+    },
+    {
+      "selector": "tests/unit/vault/test_vault_commands.py::test_init_replace_requires_delivered_current_key_even_after_confirmation",
+      "expected_static_cases": 2,
+      "reason": "new independent recovery CLI boundary control"
+    },
+    {
+      "selector": "tests/unit/vault/test_vault_commands.py::test_init_replace_postpublication_error_is_unverified_and_never_retried",
+      "expected_static_cases": 2,
+      "reason": "new independent recovery CLI boundary control"
+    },
+    {
+      "selector": "tests/unit/vault/test_vault_commands.py::test_init_rejects_unsupported_arguments_without_prompt_or_native_operation",
+      "expected_static_cases": 3,
+      "reason": "new independent recovery CLI boundary control"
+    },
+    {
+      "selector": "tests/unit/vault/test_vault_commands.py::test_init_uses_delivered_key_and_never_replaces_existing_data",
+      "expected_static_cases": 1,
+      "reason": "directly changed existing restore/init route, every original assertion retained except obsolete unsupported --replace literal remapped to unsupported --replace-unknown"
+    },
+    {
+      "selector": "tests/unit/vault/test_vault_commands.py::test_backup_is_exact_ciphertext_and_restore_uses_managed_generation",
+      "expected_static_cases": 1,
+      "reason": "directly changed existing restore/init route, every original assertion retained except obsolete unsupported --replace literal remapped to unsupported --replace-unknown"
+    },
+    {
+      "selector": "tests/unit/vault/test_vault_commands.py::test_unsupported_unsafe_current_restore_is_a_real_refusal_not_a_success",
+      "expected_static_cases": 2,
+      "reason": "directly changed existing restore/init route, every original assertion retained except obsolete unsupported --replace literal remapped to unsupported --replace-unknown"
+    }
+  ],
+  "expected_static_new_cases": 23,
+  "expected_static_directly_affected_old_cases": 4,
+  "expected_static_total": 27,
+  "actual_cases": null,
+  "actual_count_must_come_from_native_collection": true,
+  "exclude_unchanged_completed_cases": true,
+  "prerequisite": "ROOT applies coherent KR4 native owner API + these two files to immutable source; no synthetic source mirror or imports; actual mypy after tracked application only"
+}

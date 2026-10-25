@@ -1450,7 +1450,6 @@ def _post_commit_history(ctx: _OwnerContext, kind: str, opened: _Opened | None) 
         os.fsync(ctx.parent)
 
 
-
 @dataclass(frozen=True, slots=True)
 class _ArchiveMember:
     parent: int
@@ -1462,14 +1461,17 @@ class _ArchiveMember:
 def _archive_signature(info: os.stat_result) -> tuple[int, ...]:
     # Our hard links change ctime/nlink, not ciphertext, mode or held identity.
     return (
-        info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns,
-        info.st_uid, info.st_gid, info.st_mode,
+        info.st_dev,
+        info.st_ino,
+        info.st_size,
+        info.st_mtime_ns,
+        info.st_uid,
+        info.st_gid,
+        info.st_mode,
     )
 
 
-def _capture_archive_member(
-    ctx: _OwnerContext, parent: int, name: str
-) -> _ArchiveMember | None:
+def _capture_archive_member(ctx: _OwnerContext, parent: int, name: str) -> _ArchiveMember | None:
     try:
         fd = _acquire(name, _FILE_FLAGS, ctx.fds, dir_fd=parent)
     except FileNotFoundError:
@@ -1536,22 +1538,20 @@ def _recovery_directory(
     return fd
 
 
-def _link_archive_member(
-    ctx: _OwnerContext, member: _ArchiveMember, destination: int
-) -> None:
+def _link_archive_member(ctx: _OwnerContext, member: _ArchiveMember, destination: int) -> None:
     before = os.fstat(member.fd)
-    if (
-        _archive_signature(before) != member.signature
-        or not _write_named_file(
-            member.parent, member.name, _write_identity(before), ctx.config.uid
-        )
+    if _archive_signature(before) != member.signature or not _write_named_file(
+        member.parent, member.name, _write_identity(before), ctx.config.uid
     ):
         raise _OwnerRefusalError("PERMISSIONS")
     # A performed-then-raised link remains in its exclusive archive, never swept.
     _w_fsync(member.fd)
     _w_link(
-        member.name, member.name, src_dir_fd=member.parent,
-        dst_dir_fd=destination, follow_symlinks=False,
+        member.name,
+        member.name,
+        src_dir_fd=member.parent,
+        dst_dir_fd=destination,
+        follow_symlinks=False,
     )
     linked = os.stat(member.name, dir_fd=destination, follow_symlinks=False)
     if (
@@ -1580,9 +1580,7 @@ def _archive_reinitialization(ctx: _OwnerContext, members: tuple[_ArchiveMember,
     _w_fsync(ctx.parent)
 
 
-def _clear_reinitialized_history(
-    ctx: _OwnerContext, members: tuple[_ArchiveMember, ...]
-) -> None:
+def _clear_reinitialized_history(ctx: _OwnerContext, members: tuple[_ArchiveMember, ...]) -> None:
     previous = ctx.old
     for member in members:
         if member.parent == ctx.backup:
@@ -1600,8 +1598,11 @@ def _perform_reinitialization(ctx: _OwnerContext) -> None:
     if target is None:
         raise _OwnerRefusalError(_intake_reason(ctx.config.keys))
     data = seal_index_file(
-        target, make_index(ctx.config.namespace, ()), 1,
-        _written_time(ctx.config), _owner_nonce,
+        target,
+        make_index(ctx.config.namespace, ()),
+        1,
+        _written_time(ctx.config),
+        _owner_nonce,
         expected_namespace=ctx.config.namespace,
     )
     _validate_rotation_candidate(data, target, ctx.config.namespace, 1)

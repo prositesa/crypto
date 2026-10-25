@@ -1,0 +1,185 @@
+{
+  "status": "FROZEN_CACHE_SOURCE_AND_STATIC_ONLY_ROOT_PEER_NATIVE_PENDING",
+  "owner": "ROOT/mv14c_review",
+  "authority": {
+    "claim": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l6-recovery-gaps-claim\\claim.json",
+      "sha256": "3e2fcadffd9d77d97a433766ea5107466484a7ce314e41c8117c3922ce240f2d",
+      "bytes": 1971
+    },
+    "release": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l6-recovery-gaps-claim\\release.json",
+      "sha256": "8ae621da1bae7ffb15efd12d36b1d8002d40145b7706ca7b1ea96d5685441095",
+      "bytes": 526
+    },
+    "native_API": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\reinitialize-owner-candidate\\proof\\API-contract.json",
+      "sha256": "2f0ccf68809208815ccd4bf0eb13429353591f0c2b98fbf90b54157e9dd73b82",
+      "bytes": 2271
+    },
+    "source_snapshot": "924887c1786a967808e4b7865ea29e4e2b501a70"
+  },
+  "files": [
+    {
+      "relative_path": "src/trader/admin/vault/vault_commands.py",
+      "before": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l6-recovery-cli-candidate\\v1\\before\\src\\trader\\admin\\vault\\vault_commands.py",
+        "sha256": "7c0f6f6b2ace6bf9a7956f00c4dde13d3a7908865ef748b894f53e30e868c317",
+        "bytes": 5886
+      },
+      "candidate": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l6-recovery-cli-candidate\\v1\\source\\src\\trader\\admin\\vault\\vault_commands.py",
+        "sha256": "bd38bc23c0e6a2708a372d21c5c422fee6e15c010f18ebfaaed7ace5d9913cf6",
+        "bytes": 6923
+      },
+      "actual_WT_preimage_still_exact": true
+    },
+    {
+      "relative_path": "tests/unit/vault/test_vault_commands.py",
+      "before": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l6-recovery-cli-candidate\\v1\\before\\tests\\unit\\vault\\test_vault_commands.py",
+        "sha256": "871c338e465026d1dd53beaee5ad7eeee8073ae521db741475acf6ab2dce9d40",
+        "bytes": 13424
+      },
+      "candidate": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l6-recovery-cli-candidate\\v1\\source\\tests\\unit\\vault\\test_vault_commands.py",
+        "sha256": "a1dfd003e567fdcf1a57c0c272bd479d1910540221bcc2abcdcb0aa60124b0f8",
+        "bytes": 24514
+      },
+      "actual_WT_preimage_still_exact": true
+    }
+  ],
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l6-recovery-cli-candidate\\v1\\repair.patch",
+    "sha256": "b41beb048be4d969f3c8527a8a182e7440045f47aff2fa1bcb1c4ae05ff2739e",
+    "bytes": 15928
+  },
+  "static": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l6-recovery-cli-candidate\\v1\\static-checks.json",
+    "sha256": "e93a76e87b35428d585b0f3d54c75348e13cc9cb56fcfc2e872b680640627368",
+    "bytes": 1507
+  },
+  "AST_preservation": {
+    "producer_changed_functions_only": [
+      "_init",
+      "_restore",
+      "vault_commands"
+    ],
+    "producer_other_functions_exact": [
+      "_expect",
+      "_production",
+      "_open_vault",
+      "_new_key",
+      "_status",
+      "_check",
+      "_rotate",
+      "_backup"
+    ],
+    "old_test_functions": 17,
+    "old_assertions_preserved": 70,
+    "old_module_AST_exact_after_declared_reversal": true,
+    "declared_test_deltas": [
+      "module description now reflects implemented recovery confirmations",
+      "Clock type-only annotation import for native API wrapper",
+      "old unsupported --replace usage control remapped only to --replace-unknown; all default-init existence/no-overwrite assertions unchanged",
+      "two existing actual restore controls supply explicit RESTORE input before the native owner",
+      "eight appended independent controls,23 static cases"
+    ],
+    "new_tests": [
+      "test_restore_requires_exact_visible_confirmation_before_any_native_operation",
+      "test_restore_prev_confirmation_precedes_actual_authenticated_recovery",
+      "test_restore_postpublication_error_is_unverified_and_never_retried",
+      "test_init_replace_requires_exact_visible_confirmation_before_native_reinitialize",
+      "test_init_replace_delivers_new_current_key_and_retains_old_ciphertext",
+      "test_init_replace_requires_delivered_current_key_even_after_confirmation",
+      "test_init_replace_postpublication_error_is_unverified_and_never_retried",
+      "test_init_rejects_unsupported_arguments_without_prompt_or_native_operation"
+    ]
+  },
+  "semantics": [
+    "RESTORE and REPLACE challenges are exact native strings; no case/whitespace normalization or answer echo",
+    "Interactive gate precedes visible prompt and any native restore/reinitialize operation; pipe/EOF/mismatch no native call and managed files byte-exact",
+    "Normal init still calls unchanged native create/no-overwrite; only exact single --replace dispatches frozen native reinitialize API",
+    "Valid lost-key CLI fixture uses a different delivered CURRENT key with actual native KEY_WRONG before reinitialize; asserts authenticated empty g1 and retained original ciphertext under lost",
+    "No per-batch archive pathname invented; message only states encrypted data retained under lost after native successful return",
+    "Missing/next-only CURRENT key cannot acquire successful replacement",
+    "Native after-publication uncertain/committed-cleanup controls assert one actual operation, changed native state, safe failure and no retry/success/rollback claim",
+    "Existing bounded restore size/symlink refusals continue after explicit operator confirmation"
+  ],
+  "native_plan": {
+    "selectors": [
+      {
+        "selector": "tests/unit/vault/test_vault_commands.py::test_restore_requires_exact_visible_confirmation_before_any_native_operation",
+        "expected_static_cases": 6,
+        "reason": "new independent recovery CLI boundary control"
+      },
+      {
+        "selector": "tests/unit/vault/test_vault_commands.py::test_restore_prev_confirmation_precedes_actual_authenticated_recovery",
+        "expected_static_cases": 1,
+        "reason": "new independent recovery CLI boundary control"
+      },
+      {
+        "selector": "tests/unit/vault/test_vault_commands.py::test_restore_postpublication_error_is_unverified_and_never_retried",
+        "expected_static_cases": 2,
+        "reason": "new independent recovery CLI boundary control"
+      },
+      {
+        "selector": "tests/unit/vault/test_vault_commands.py::test_init_replace_requires_exact_visible_confirmation_before_native_reinitialize",
+        "expected_static_cases": 6,
+        "reason": "new independent recovery CLI boundary control"
+      },
+      {
+        "selector": "tests/unit/vault/test_vault_commands.py::test_init_replace_delivers_new_current_key_and_retains_old_ciphertext",
+        "expected_static_cases": 1,
+        "reason": "new independent recovery CLI boundary control"
+      },
+      {
+        "selector": "tests/unit/vault/test_vault_commands.py::test_init_replace_requires_delivered_current_key_even_after_confirmation",
+        "expected_static_cases": 2,
+        "reason": "new independent recovery CLI boundary control"
+      },
+      {
+        "selector": "tests/unit/vault/test_vault_commands.py::test_init_replace_postpublication_error_is_unverified_and_never_retried",
+        "expected_static_cases": 2,
+        "reason": "new independent recovery CLI boundary control"
+      },
+      {
+        "selector": "tests/unit/vault/test_vault_commands.py::test_init_rejects_unsupported_arguments_without_prompt_or_native_operation",
+        "expected_static_cases": 3,
+        "reason": "new independent recovery CLI boundary control"
+      },
+      {
+        "selector": "tests/unit/vault/test_vault_commands.py::test_init_uses_delivered_key_and_never_replaces_existing_data",
+        "expected_static_cases": 1,
+        "reason": "directly changed existing restore/init route, every original assertion retained except obsolete unsupported --replace literal remapped to unsupported --replace-unknown"
+      },
+      {
+        "selector": "tests/unit/vault/test_vault_commands.py::test_backup_is_exact_ciphertext_and_restore_uses_managed_generation",
+        "expected_static_cases": 1,
+        "reason": "directly changed existing restore/init route, every original assertion retained except obsolete unsupported --replace literal remapped to unsupported --replace-unknown"
+      },
+      {
+        "selector": "tests/unit/vault/test_vault_commands.py::test_unsupported_unsafe_current_restore_is_a_real_refusal_not_a_success",
+        "expected_static_cases": 2,
+        "reason": "directly changed existing restore/init route, every original assertion retained except obsolete unsupported --replace literal remapped to unsupported --replace-unknown"
+      }
+    ],
+    "expected_static_new_cases": 23,
+    "expected_static_directly_affected_old_cases": 4,
+    "expected_static_total": 27,
+    "actual_cases": null,
+    "actual_count_must_come_from_native_collection": true,
+    "exclude_unchanged_completed_cases": true,
+    "prerequisite": "ROOT applies coherent KR4 native owner API + these two files to immutable source; no synthetic source mirror or imports; actual mypy after tracked application only"
+  },
+  "actions": {
+    "native": 0,
+    "tests": 0,
+    "mypy": 0,
+    "product_imports": 0,
+    "Git": 0,
+    "tracked_source_edits": 0,
+    "cache_files_only": true
+  },
+  "remaining": "ROOT independent peer/apply/checkpoint; actual native affected27 and actual source type checks; independent KR4 owner2 review separately; required gate applicability. No full L6/L7 acceptance."
+}

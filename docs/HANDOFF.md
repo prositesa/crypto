@@ -201,9 +201,12 @@ commit. History stays in git; this file says only what is true now.
   STREAMSCOPE remains RED4occurrences/3unique ungranted ListenKeyExpired; native functional
   proof is independent, not SCOPE/fullE1 acceptance. STREAM78c4b21f/VenueEvents97534bb0 unapplied.
   No dependency on Linux native-vault rollout or accounts; separate branch/files/owner.
-- **924 follow-up exact5 paths CLAIMED:** l6-924-followup-claim/claim.json records pins.
-  ROOT owns SBfixture/vectorUTF8/GLownercell/commandsCLIPBOARD_NOTE; handoff owns only
+- **924 follow-up exact6 paths CLAIMED:** l6-924-followup-claim/claim.json records pins.
+  ROOT owns SBfixture/vectorUTF8/GLOSSARY+SECURITYmarkers/commandsCLIPBOARD_NOTE; handoff owns only
   test_paper_engine_end_to_end.py failure-only originalassert diagnostic. Source AFTERsync.
+  Follow-up scope-extension.json adds SECURITY and exactly5misclassifiedtimewindows marker
+  removals (GL381/401/1113/1161, SECURITY251), preserving all following text/numbers/authority.
+  Other genuine platform-history markers stay; this does not reinstate separately superseded rules.
   No production SB/risk rule, numeric limit, clock freshness, success predicate or original
   SAFE09 safeguard removal. Native next only failed/directlyaffected scope, no oldpasses replay.
 - **NEXT:** collect finalL6/ARM results without duplicate runs; prepare strictgate3/sourceL721
@@ -214,7 +217,7 @@ commit. History stays in git; this file says only what is true now.
 
 | Task | Machine | State |
 |---|---|---|
-| Linux L6 924 deterministic integration failures | win-naji; Codex01a16a93 ROOT; PR18 | CLAIMED exact4 SBfixture/vectorUTF8/GLOSSARYowner/commandsCLIPBOARD_NOTE in followup-claim. Sixnodes13legfindinggroup: oldSB03co-violation preserved, UTF8literal, timewindowsownerrestoration, optionalWindowsCLIENTcopy safeguards+Linuxruntimeinstructions. Source AFTERsync; no product/limit/oldassertwaiver. |
+| Linux L6 924 deterministic integration failures | win-naji; Codex01a16a93 ROOT; PR18 | CLAIMED exact5 SBfixture/vectorUTF8/GLOSSARY+SECURITYfalsemarkers/commandsCLIPBOARD_NOTE in followup-claim. Sixnodes13legfindinggroup: oldSB03co-violation preserved, UTF8literal, timewindowsownerrestoration, optionalWindowsCLIENTcopy safeguards+Linuxruntimeinstructions. Source AFTERsync; no product/limit/oldassertwaiver. |
 | Linux L6 paper SIMULATION diagnostic | win-naji; Codex01a16a93 ROOT / handoff_audit; PR18 | CLAIMED exact1 test_paper_engine_end_to_end.py63915779; originalSIMULATIONA expectedLIMIT_LIQUIDATION_BUFFER gotCALC_FAILURE. RootcauseUNKNOWN; sourceAFTERsync failure-onlynotes/scalarclock diagnostic, alloldpredicates retained/no limits/freshness/productfix yet. |
 | Linux L7 strict gate retirement | win-naji; Codex01a16a93 ROOT / handoff_audit; independent KR4/MVpeer | CACHE AUTHORING RELEASED exact3 gate/scriptledger/scaffoldtests claim8e7f91e4 byteexact sync-state43e74fa2; manual34536LOCK_BUSYkept. Handoffauthor/rootapply/KR4peer; no applybeforeL6. Preserve nonledgeroracles/floor15800/resources/slots/locks/strictnoexceptions. |
 | Linux L6 restore human confirmation | win-naji; Codex01a16a93 ROOT / mv14c_review; PR18 | BOUNDED actual70PASSd7/1301pins/rawfac04f7f +finalactual49GREENf713/allpins/rawb1fdd841. CLIbd38/peera1d7 exactRESTORE/REPLACE guard,70oldasserts retained. Finalauthoritativegate/ARMRUNNINGf713; no mergebeforeacceptance. |

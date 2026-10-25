@@ -1,0 +1,67 @@
+{
+ "label": "P5-E1-VEN-GUARD-FINAL",
+ "run": "run-0001",
+ "head": "unknown",
+ "image": {
+  "tag": "trader-linux-test:c4c2f8cdce5c",
+  "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+ },
+ "locks": {
+  "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+  "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+ },
+ "policy": {
+  "mode": "strict",
+  "allowed_nonwindows_skips": []
+ },
+ "containers": {
+  "tools": {
+   "started_utc": "2026-10-25T20:38:46.871202+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 223872,
+   "durations": {
+    "snapshot": 13.1,
+    "install": 2.5,
+    "ruff-check": 0.3,
+    "ruff-format": 0.1,
+    "mypy": 3.5,
+    "lint-imports": 1.5,
+    "lock-verify": 0.3
+   }
+  },
+  "pytest-A": {
+   "started_utc": "2026-10-25T20:38:46.252571+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 1021876,
+   "durations": {
+    "snapshot": 10.8,
+    "install": 2.7,
+    "pytest-A": 3930.4
+   }
+  },
+  "pytest-B": {
+   "started_utc": "2026-10-25T20:38:46.604816+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 1021512,
+   "durations": {
+    "snapshot": 10.5,
+    "install": 2.7,
+    "pytest-B": 3933.2
+   }
+  }
+ },
+ "counts": {
+  "pytest-A": {
+   "passed": 36115
+  },
+  "pytest-B": {
+   "passed": 36115
+  }
+ },
+ "verdict": "GREEN",
+ "findings": [],
+ "notes": []
+}

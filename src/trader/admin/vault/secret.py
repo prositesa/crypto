@@ -19,10 +19,12 @@ What Python does NOT allow, stated plainly (zeroisation is best effort, not a gu
       close it.
     * ``cryptography`` keeps a loaded private key inside OpenSSL memory that this code cannot
       reach.
-    * The interpreter may have swapped the page or may put it in a crash dump. The Windows page
-      file and crash dumps are outside the control of this code (SECURITY.md SC-RV-12).
-    * Code running as the same Windows user can read this process's memory (SECURITY.md SC-T01,
-      CRED-06). Nothing here is a defence against that; it only avoids making it easier.
+    * The interpreter or operating system may retain copies. Linux process hardening belongs to
+      the composition root; this buffer class alone proves neither non-dumpability nor no swap.
+      The retained Windows page-file limitation is historical (SECURITY.md SC-RV-12).
+    * Code with sufficient rights, including the same Linux UID absent stronger isolation, can
+      inspect this process's memory (SECURITY.md SC-T01). Nothing here is a defence against that;
+      it only avoids making it easier. Windows is a development/test host, not runtime.
 """
 
 import hmac

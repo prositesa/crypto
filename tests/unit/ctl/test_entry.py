@@ -1,9 +1,9 @@
 """The console entry point: ``main`` and ``python -m trader.admin.ctl``.
 
-``main`` builds the real Windows Vault and the production wiring. These tests replace the Vault by
-an in-memory one and forbid the creation of a transport, so no test can reach the real exchange
-or the Credential Manager of the user. The subprocess tests run only command lines that stop at
-the usage check, before anything is built.
+``main`` composes the native Linux FileVault and production wiring. These tests replace the
+vault with an in-memory one and forbid creating a transport, so they cannot reach the real
+exchange or mutate the user's Linux vault. Subprocess cases use only usage/refusal paths and
+never receive a master-key descriptor.
 """
 
 import io
@@ -20,9 +20,13 @@ from trader.admin.ctl import entry
 from trader.admin.ctl.exit_codes import EXIT_NOT_RUN, EXIT_OK, EXIT_USAGE
 from trader.admin.vault import console
 from trader.admin.vault.commands import EXIT_FAILURE
+from trader.admin.vault.fileformat import FileKeys
 from trader.admin.vault.keypairs import KeyManager, VaultSigner
 from trader.admin.vault.memory import InMemoryVault
+from trader.admin.vault.production import ProductionVault
+from trader.admin.vault.scrub import Masker
 from trader.admin.vault.secret import Secret
+from trader.admin.vault.vaultkey import IntakeProblem
 from trader_domain.clock import SystemClock
 
 SUBPROCESS_TIMEOUT_S = 120
@@ -36,7 +40,21 @@ def in_memory_vault_and_no_network(monkeypatch: pytest.MonkeyPatch) -> InMemoryV
     def forbidden(*_args: object, **_kwargs: object) -> object:
         raise AssertionError("the entry tests must never create a transport")
 
-    monkeypatch.setattr(entry, "WindowsVault", lambda: vault)
+    monkeypatch.setattr(entry, "guard_process", lambda: None)
+
+    def composed(clock: SystemClock, *, key_fd: int | None = None) -> ProductionVault:
+        assert key_fd is None
+        return ProductionVault(
+            vault,
+            Masker(),
+            FileKeys(None, None, (IntakeProblem.KEY_MISSING,)),
+            "/data/vault",
+            0,
+            "trader",
+            clock,
+        )
+
+    monkeypatch.setattr(entry, "production_vault", composed)
     monkeypatch.setattr("trader.admin.ctl.real_wiring.create_transport", forbidden)
     return vault
 
@@ -167,7 +185,7 @@ def test_status_with_stdin_on_the_null_device_is_refused_like_a_pipe(
 ) -> None:
     _recognise_the_fake_terminal(monkeypatch)
     with Path(os.devnull).open(encoding="utf-8") as null:
-        # On Windows isatty() is True for NUL, so only the console test of the OS refuses it.
+        # The native null device is refused even if a stream wrapper claims a terminal.
         monkeypatch.setattr(sys, "stdin", null)
         monkeypatch.setattr(sys, "stdout", _Stream(terminal=True))
         assert entry.main(["exchange", "status"]) == EXIT_NOT_RUN

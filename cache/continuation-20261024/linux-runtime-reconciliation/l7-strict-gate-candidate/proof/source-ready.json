@@ -1,0 +1,95 @@
+{
+  "L7_acceptance": false,
+  "apply_condition": "ROOT only after L6 acceptance and independent peer closure; no new gate launched by author",
+  "before_root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l7-strict-gate-candidate\\before",
+  "candidate_root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l7-strict-gate-candidate",
+  "claim": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l7-strict-gate-candidate\\proof\\claim.json",
+    "sha256": "8e7f91e4377af2a92e54bdec91506f23ded8136de98af2be8ea00c706e8ac479"
+  },
+  "files": [
+    {
+      "action": "MODIFY",
+      "before_sha256": "bee9a16cf0aad73ab0bc8010b2655d5386c96fdcff49f611f1f0f6fecb163390",
+      "bytes": 65523,
+      "cache_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l7-strict-gate-candidate\\source\\scripts\\linux_gate.py",
+      "path": "scripts/linux_gate.py",
+      "preimage_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l7-strict-gate-candidate\\before\\scripts\\linux_gate.py",
+      "sha256": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e"
+    },
+    {
+      "action": "MODIFY",
+      "before_sha256": "fb1382ec37ebb140f792e0e644cbcfbcfd71c98161076b928b790aa634bdb0a3",
+      "bytes": 41608,
+      "cache_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l7-strict-gate-candidate\\source\\tests\\unit\\scaffold\\test_linux_gate.py",
+      "path": "tests/unit/scaffold/test_linux_gate.py",
+      "preimage_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l7-strict-gate-candidate\\before\\tests\\unit\\scaffold\\test_linux_gate.py",
+      "sha256": "16e913c3ddae8e7761187611896d93163065755fe695da40a1c0c61ad7830142"
+    },
+    {
+      "action": "DELETE",
+      "before_sha256": "d9757613bed854df9452de3f7964e9df21460f841b81557c71fd69f466f01c5a",
+      "bytes": 0,
+      "cache_source": null,
+      "path": "scripts/linux_ledger.json",
+      "preimage_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l7-strict-gate-candidate\\before\\scripts\\linux_ledger.json",
+      "sha256": null
+    }
+  ],
+  "policy": {
+    "allowed_nonwindows_skips": [],
+    "every_failure_collection_error_mypy_error_RED": true,
+    "native_diagnostic_soft_collection_unchanged": true,
+    "nonzero_diagnostic_exit_without_diagnostics_RED": true,
+    "passed_floor_unchanged": 15800,
+    "transition_exception_ledger_and_baseline_removed": true,
+    "unapproved_skip_RED": true
+  },
+  "preserved": "All container/resource/timeout/slot/image/lock/profile/commands, setup/infra classification, raw JSON consistency/report/floor, plugin hooks/recorder/fingerprints are exact except described strict judging and diagnostic-artifact metadata. No src/runtime product behavior, L721 candidate, ledger raw history or active gate process changed.",
+  "proofs": {
+    "changes.patch": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l7-strict-gate-candidate\\proof\\changes.patch",
+      "sha256": "b393ed6d005d56dd46793a3a82dfdcfe756ee7deb03f5d46a32bf6ea514f79d6"
+    },
+    "native-selection-proposed.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l7-strict-gate-candidate\\proof\\native-selection-proposed.json",
+      "sha256": "f4ee598630162fac6f37c1866703e625f059eb5472801d76c8854a19f57c33b9"
+    },
+    "retirement-and-port-mapping.json": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l7-strict-gate-candidate\\proof\\retirement-and-port-mapping.json",
+      "sha256": "90808e79e61be8aa8e276a00ea64bb9029a3a75b02b85b9746aedc3aeb02e7e7"
+    }
+  },
+  "release": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l7-strict-gate-candidate\\proof\\release.json",
+    "sha256": "ee0a085ba17c8fb389735e243ef50005ece370c59574c9aeee4dbc16bc98302c"
+  },
+  "runtime": {
+    "imports": 0,
+    "mutants": 0,
+    "native": 0,
+    "pytest": 0
+  },
+  "schema": "cache-source-candidate-v1",
+  "source_root": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l7-strict-gate-candidate\\source",
+  "static": {
+    "format": {
+      "failed": 0,
+      "passed": 2
+    },
+    "initial_Ruff_RED_preserved": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l7-strict-gate-candidate\\proof\\ruff-initial\\results.json",
+    "mypy_actual_worktree_shadow_pair": {
+      "context_and_candidate_pins_unchanged": true,
+      "exit": 0,
+      "files": 2,
+      "result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-runtime-reconciliation\\l7-strict-gate-candidate\\proof\\mypy-actual-shadow\\result.json",
+      "result_sha256": "87349add376fd2ea954cd7a13978b9b7a3b68ee858d1474cd6ea90bede82dd0c"
+    },
+    "ruff": {
+      "failed": 0,
+      "passed": 2
+    }
+  },
+  "status": "FROZEN_STRICT3_FOR_INDEPENDENT_REVIEW_NOT_APPLIED",
+  "tracked_applied": false
+}

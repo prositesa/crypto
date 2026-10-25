@@ -1,0 +1,1863 @@
+--- a/scripts/linux_gate.py
++++ b/scripts/linux_gate.py
+@@ -24,26 +24,17 @@
+ * ``run -- CMD``  one command in the runner image WITH network and without any secret (for the
+   public market checks of Phase 3).
+ 
+-The transition ledger (scripts/linux_ledger.json, plan section 1): the exact Linux failures of the
+-tree L1 started from, each with an owner task (L2..L7) and a reason. ``gate`` compares by SET
+-EQUALITY: a failure that is not in the ledger is RED; a ledger entry that now passes is RED
+-("delete this entry"); a skip count above its ceiling is RED, and so is a ceiling above the count
+-(lower it); an entry owned by a task earlier than the label's task is RED. Each pytest entry also
+-pins HOW its node fails (``fingerprint``: the normalised "E " lines of the failure), so a new
+-failure inside a listed test is RED, not hidden by the entry (review finding RV-L1-01).
+-
+-The ledger only shrinks, and the gate enforces it (review findings RV-L1-02 and MUT-1): every
+-entry must lie in ``LEDGER_BASELINE`` (the frozen L1 capture minus what L1..L5 fixed), with a
+-count or ceiling at or below the baseline's; an owner moves only to a later task and a fingerprint
+-is refreshed only with a 'changes' line of the ledger naming it. L7 deletes the ledger and the
+-baseline, and without a ledger the gate is strict.
++L7 strict policy: every pytest failure or collection/setup/teardown error and every mypy error
++is RED. No transition exception, owner move or known-failure baseline is read. The explicit
++non-Windows skip allowset starts empty; every unapproved skip is RED. Nonzero diagnostic exits
++without matching diagnostics are also RED, while the containers still collect all diagnostics.
+ 
+ A leg is judged only by the report it wrote (review finding RV-L1-03): a pytest step without a
+ report, with a report whose exit status is not the process's, or with fewer passed tests than
+ ``PASSED_FLOOR`` is RED; the arm64 spot check also refuses any skip.
+ 
+-Every gate run writes ``observed-ledger.json`` (the failures it saw, in ledger form, with their
+-fingerprints), ``failures.json`` (the normalised lines behind each fingerprint) and
++Every gate run writes ``observed-results.json`` (actual failure, mypy and skip observations),
++``failures.json`` (the normalised lines behind each fingerprint) and
+ ``summary.json`` under ``.cache/linux-gate/<label>/run-NNNN/``. No clock is read here (the clock
+ rule, GLOSSARY 0.5): the run directory is numbered, and the durations and the start time come
+ from ``trader_domain.clock`` inside the container.
+@@ -66,14 +57,13 @@
+ import tempfile
+ import threading
+ from collections import Counter
+-from collections.abc import Iterable, Mapping, Sequence
++from collections.abc import Mapping, Sequence
+ from dataclasses import dataclass, field
+ from pathlib import Path
+ from typing import IO, Any, Final, Protocol
+ 
+ ROOT: Final = Path(__file__).resolve().parent.parent
+ DOCKERFILE: Final = ROOT / "scripts" / "linux-runner.Dockerfile"
+-LEDGER_PATH: Final = ROOT / "scripts" / "linux_ledger.json"
+ LOG_ROOT: Final = ROOT / ".cache" / "linux-gate"
+ LOCK_WORK: Final = ROOT / ".cache" / "linux-lock"
+ IMAGE_LOCKS: Final = ("requirements.lock", "requirements-dev.lock")
+@@ -174,7 +164,7 @@
+ PLUGIN_MODULE: Final = "scripts.linux_gate"
+ REPORT_OPTION: Final = "--linux-gate-report"
+ # A failed assertion prints its whole difference (pytest >= 8: verbosity_assertions), so that the
+-# fingerprint of a listed whole-tree test (the process boundaries) covers every finding, not a
++# fingerprint of a whole-tree failure (the process boundaries) covers every finding, not a
+ # truncated "N more items" summary (review finding RV-L1-01).
+ ASSERTION_DETAIL: Final = ("-o", "verbosity_assertions=2")
+ PYTEST_OK: Final = frozenset({0, 1})  # pytest: all passed / some failed
+@@ -183,8 +173,8 @@
+ # RV-L1-03: an interpreter that ends with status 0 during collection writes no report at all; a
+ # conftest that drops a directory passes far fewer). Measured: 15822 passed per leg in the capture
+ # run of the L5 fix round (.cache/linux-gate/L5-fix/run-0001, with the new baseline tests still
+-# red there) and more in its final runs. Phase 1-3 tests are never deleted; only L7 removes
+-# Windows-only tests together with their code, and lowers this with them.
++# red there) and more in its final runs. L7 retires only Windows-specific cases and ports their
++# portable laws; the fixed floor is not lowered by that retirement.
+ PASSED_FLOOR: Final = 15_800
+ # The one pytest step of the arm64 spot check; every one of its tests must run (no skip).
+ SPOT_STEP: Final = "pytest-spot"
+@@ -226,11 +216,8 @@
+ SLOT_POLL_S: Final = 10
+ NS_PER_S: Final = 1_000_000_000
+ 
+-# --- ledger -------------------------------------------------------------------------------------
+-LEDGER_FORMAT: Final = 1
+-OWNER_TASKS: Final = ("L2", "L3", "L4", "L5", "L6", "L7")
+-UNOWNED: Final = "UNOWNED"
+-KINDS: Final = ("collect", "error", "failed")
++# --- strict observation policy -----------------------------------------------------------------
++ALLOWED_NONWINDOWS_SKIPS: Final[frozenset[str]] = frozenset()
+ TAIL_LINES: Final = 40
+ SKIP_LONGREPR_PARTS: Final = 3
+ 
+@@ -240,10 +227,8 @@
+ # failure gives the same fingerprint in every run: line numbers, object addresses, temporary
+ # paths and process ids become placeholders.
+ ERROR_LINE_PREFIX: Final = "E "
+-FINGERPRINT_SHOWN: Final = 12  # hex digits of a fingerprint shown in a message
+ FAILURE_LINES_KEPT: Final = 80  # normalised lines of one failure kept in the report
+ FAILURE_LINE_CHARS: Final = 400  # characters of one kept line
+-_FINGERPRINT_RE: Final = re.compile(r"[0-9a-f]{64}")
+ _TEMPORARY_PATH: Final = rf"(?:{re.escape(SCRATCH)}|/tmp|/var/tmp)/[^\s'\"`,;:()\[\]{{}}]*"
+ _NORMALISERS: Final = (
+     (re.compile(r"0x[0-9a-fA-F]+"), "0x?"),
+@@ -254,7 +239,6 @@
+ )
+ 
+ _LABEL_RE: Final = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
+-_TASK_RE: Final = re.compile(r"^L(\d+)(?!\d)")
+ _RUN_RE: Final = re.compile(r"^run-(\d{4,})$")
+ _MYPY_RE: Final = re.compile(
+     r"^(?P<file>[^:\s][^:]*):(?P<line>\d+):(?:\d+:)? error: (?P<message>.*?)"
+@@ -374,7 +358,7 @@
+ 
+ def leg_command(report: str, extra: Sequence[str]) -> list[str]:
+     """The pytest command of one leg: the recorder plugin, the basetemp on the ext4 volume, every
+-    test even when a module fails to import (the ledger lists collection errors), and the whole
++    test even when a module fails to import (collection errors are always RED), and the whole
+     difference of a failed assertion (the fingerprints)."""
+     return [
+         VENV_PYTHON, "-m", "pytest", "-p", PLUGIN_MODULE, REPORT_OPTION, report,
+@@ -393,12 +377,6 @@
+     if _LABEL_RE.fullmatch(label) is None:
+         raise UsageError(f"label {label!r} must match {_LABEL_RE.pattern}")
+     return label
+-
+-
+-def task_number(label: str) -> int | None:
+-    """The task number of a label such as ``L3`` or ``L3-fix``; None for other labels."""
+-    match = _TASK_RE.match(label)
+-    return None if match is None else int(match[1])
+ 
+ 
+ def find_result(output: str) -> dict[str, Any] | None:
+@@ -475,408 +453,6 @@
+     return fingerprint_of(sorted(fingerprints))
+ 
+ 
+-# --- the ledger ---------------------------------------------------------------------------------
+-
+-
+-@dataclass(frozen=True, slots=True)
+-class PytestEntry:
+-    """A pytest node that fails on Linux today: collected, erroring or failing, in one leg, with
+-    the fingerprint of how it fails (``fingerprint_of``)."""
+-
+-    id: str
+-    kind: str
+-    leg: str
+-    owner: str
+-    reason: str
+-    fingerprint: str = ""
+-
+-    @property
+-    def key(self) -> tuple[str, str, str]:
+-        """What set equality compares."""
+-        return (self.id, self.kind, self.leg)
+-
+-
+-@dataclass(frozen=True, slots=True)
+-class MypyEntry:
+-    """``count`` mypy errors in ``file`` with ``code`` whose message starts with ``message``."""
+-
+-    file: str
+-    code: str
+-    message: str
+-    count: int
+-    owner: str
+-    reason: str
+-
+-
+-@dataclass(frozen=True, slots=True)
+-class SkipEntry:
+-    """At most ``ceiling`` skips per leg with exactly this reason."""
+-
+-    reason: str
+-    ceiling: int
+-    owner: str
+-    why: str
+-
+-
+-@dataclass(frozen=True, slots=True)
+-class Ledger:
+-    """The transition ledger; ``changes`` is its log of what each task changed and why."""
+-
+-    pytest: tuple[PytestEntry, ...] = ()
+-    mypy: tuple[MypyEntry, ...] = ()
+-    skips: tuple[SkipEntry, ...] = ()
+-    changes: tuple[str, ...] = ()
+-
+-    def owners(self) -> list[tuple[str, str]]:
+-        """``(owner, description)`` of every entry."""
+-        return [
+-            *((e.owner, f"pytest {e.id} [{e.kind}, leg {e.leg}]") for e in self.pytest),
+-            *((e.owner, f"mypy {e.file} [{e.code}] {e.message!r}") for e in self.mypy),
+-            *((e.owner, f"skip {e.reason!r}") for e in self.skips),
+-        ]
+-
+-
+-def _text(entry: Mapping[str, object], name: str, problems: list[str], where: str) -> str:
+-    value = entry.get(name)
+-    if not isinstance(value, str) or not value.strip():
+-        problems.append(f"{where}: '{name}' must be a non-empty string")
+-        return ""
+-    return value
+-
+-
+-def _count(entry: Mapping[str, object], name: str, problems: list[str], where: str) -> int:
+-    value = entry.get(name)
+-    if not isinstance(value, int) or isinstance(value, bool) or value < 1:
+-        problems.append(f"{where}: '{name}' must be a positive integer")
+-        return 0
+-    return value
+-
+-
+-def _owner(entry: Mapping[str, object], problems: list[str], where: str) -> str:
+-    owner = entry.get("owner")
+-    if owner not in OWNER_TASKS:
+-        problems.append(f"{where}: owner {owner!r} is not one of {list(OWNER_TASKS)}")
+-        return ""
+-    return str(owner)
+-
+-
+-def _fingerprint(entry: Mapping[str, object], problems: list[str], where: str) -> str:
+-    value = entry.get("fingerprint")
+-    if not isinstance(value, str) or _FINGERPRINT_RE.fullmatch(value) is None:
+-        problems.append(
+-            f"{where}: 'fingerprint' must be the 64 lowercase hex digits of the failure "
+-            "(observed-ledger.json of a gate run gives it)"
+-        )
+-        return ""
+-    return value
+-
+-
+-def _changes(document: Mapping[str, object], problems: list[str]) -> tuple[str, ...]:
+-    value = document.get("changes", [])
+-    if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
+-        problems.append("ledger: 'changes' must be a list of strings")
+-        return ()
+-    return tuple(value)
+-
+-
+-def _entries(document: Mapping[str, object], name: str, problems: list[str]) -> list[Any]:
+-    value = document.get(name, [])
+-    if not isinstance(value, list) or not all(isinstance(item, dict) for item in value):
+-        problems.append(f"ledger: '{name}' must be a list of objects")
+-        return []
+-    return value
+-
+-
+-def _pytest_entries(document: Mapping[str, object], problems: list[str]) -> list[PytestEntry]:
+-    entries: list[PytestEntry] = []
+-    for index, item in enumerate(_entries(document, "pytest", problems)):
+-        where = f"ledger pytest[{index}]"
+-        kind, leg = item.get("kind"), item.get("leg")
+-        if kind not in KINDS:
+-            problems.append(f"{where}: kind {kind!r} is not one of {list(KINDS)}")
+-        if leg not in LEGS:
+-            problems.append(f"{where}: leg {leg!r} is not one of {list(LEGS)}")
+-        entries.append(
+-            PytestEntry(
+-                id=_text(item, "id", problems, where),
+-                kind=str(kind),
+-                leg=str(leg),
+-                owner=_owner(item, problems, where),
+-                reason=_text(item, "reason", problems, where),
+-                fingerprint=_fingerprint(item, problems, where),
+-            )
+-        )
+-    return entries
+-
+-
+-def _mypy_entries(document: Mapping[str, object], problems: list[str]) -> list[MypyEntry]:
+-    entries: list[MypyEntry] = []
+-    for index, item in enumerate(_entries(document, "mypy", problems)):
+-        where = f"ledger mypy[{index}]"
+-        code = item.get("code")
+-        if not isinstance(code, str):
+-            problems.append(f"{where}: 'code' must be a string")
+-        entries.append(
+-            MypyEntry(
+-                file=_text(item, "file", problems, where),
+-                code=str(code),
+-                message=_text(item, "message", problems, where),
+-                count=_count(item, "count", problems, where),
+-                owner=_owner(item, problems, where),
+-                reason=_text(item, "reason", problems, where),
+-            )
+-        )
+-    return entries
+-
+-
+-def _skip_entries(document: Mapping[str, object], problems: list[str]) -> list[SkipEntry]:
+-    entries: list[SkipEntry] = []
+-    for index, item in enumerate(_entries(document, "skips", problems)):
+-        where = f"ledger skips[{index}]"
+-        entries.append(
+-            SkipEntry(
+-                reason=_text(item, "reason", problems, where),
+-                ceiling=_count(item, "ceiling", problems, where),
+-                owner=_owner(item, problems, where),
+-                why=_text(item, "why", problems, where),
+-            )
+-        )
+-    return entries
+-
+-
+-def _duplicates(keys: Iterable[object]) -> list[object]:
+-    return sorted((key for key, n in Counter(keys).items() if n > 1), key=repr)
+-
+-
+-def parse_ledger(document: object) -> tuple[Ledger, list[str]]:
+-    """The ledger and every structural problem of it (an unowned entry, a missing fingerprint
+-    and a duplicated entry are problems). ``load_ledger`` adds the baseline's problems."""
+-    if not isinstance(document, dict):
+-        return Ledger(), ["ledger: the document is not a JSON object"]
+-    problems: list[str] = []
+-    if document.get("format") != LEDGER_FORMAT:
+-        problems.append(f"ledger: 'format' must be {LEDGER_FORMAT}")
+-    ledger = Ledger(
+-        pytest=tuple(_pytest_entries(document, problems)),
+-        mypy=tuple(_mypy_entries(document, problems)),
+-        skips=tuple(_skip_entries(document, problems)),
+-        changes=_changes(document, problems),
+-    )
+-    mypy_keys = ((e.file, e.code, e.message) for e in ledger.mypy)
+-    problems += [
+-        f"ledger: pytest entry {k} is listed twice"
+-        for k in _duplicates(e.key for e in ledger.pytest)
+-    ]
+-    problems += [f"ledger: mypy entry {k} is listed twice" for k in _duplicates(mypy_keys)]
+-    problems += [
+-        f"ledger: skip reason {k!r} is listed twice"
+-        for k in _duplicates(e.reason for e in ledger.skips)
+-    ]
+-    return ledger, problems
+-
+-
+-# --- the frozen baseline (review findings RV-L1-02 and MUT-1) -----------------------------------
+-
+-
+-@dataclass(frozen=True, slots=True)
+-class Baseline:
+-    """What the ledger may still hold. pytest rows ``(node id, kind, leg, owner, fingerprint)``,
+-    mypy rows ``(file, code, message prefix, count, owner)``, skip rows
+-    ``(reason, ceiling, owner)``."""
+-
+-    pytest: tuple[tuple[str, str, str, str, str], ...] = ()
+-    mypy: tuple[tuple[str, str, str, int, str], ...] = ()
+-    skips: tuple[tuple[str, int, str], ...] = ()
+-
+-
+-# The ledger only shrinks (plan section 1). This is the L1 capture
+-# (.cache/linux-gate/L1/run-0005/observed-ledger.json, HEAD f3d76a2: 38 pytest, 24 mypy and 4 skip
+-# entries) minus every entry that L1..L5 fixed, frozen with the fingerprint of each failure as the
+-# L5 fix round measured it (.cache/linux-gate/L5-fix). A ledger entry outside it, a count or a
+-# ceiling above it, an owner moved to an earlier task, and an owner moved to a later task or a
+-# fingerprint refreshed without a 'changes' line of the ledger that names it, are problems: the
+-# gate is RED. tests/unit/scaffold/test_linux_gate.py pins the sha256 of this table, so widening it
+-# takes three visible edits. L7 deletes it together with the ledger.
+-_VAULT_TESTS: Final = "tests/unit/vault/test_commands.py::"
+-_BOUNDARY_TEST: Final = (
+-    "tests/architecture/test_process_boundaries.py::"
+-    "test_every_import_respects_the_process_boundaries"
+-)
+-# "E   ModuleNotFoundError: No module named 'pywintypes'" (the Windows vault, imported on Linux).
+-_FP_NO_PYWINTYPES: Final = "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1"
+-# python -m trader.admin.vault fails on that import (the two subprocess tests of the vault).
+-_FP_VAULT_PIPE: Final = "26afff6cfafc639ab2fc7dc5ff71460ac13a5f7cd7745b55f9d9a97588bf6b88"
+-_FP_VAULT_USAGE: Final = "b3f2e8145e9a733f7d83bbf17f02de6b7d985296c576a951be5545d60aa4015a"
+-# Exactly the three IMP-3 findings of windows.py (pywintypes, win32cred, win32crypt), no other.
+-_FP_BOUNDARY: Final = "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47"
+-# (node id, kind, owner, fingerprint): each listed in both legs, with the same fingerprint.
+-_BASELINE_NODES: Final = (
+-    ("tests/unit/ctl/test_entry.py", "collect", "L6", _FP_NO_PYWINTYPES),
+-    ("tests/unit/ctl/test_key_model_wiring.py", "collect", "L6", _FP_NO_PYWINTYPES),
+-    ("tests/unit/ctl/test_market_entry.py", "collect", "L6", _FP_NO_PYWINTYPES),
+-    (f"{_VAULT_TESTS}test_main_runs_a_command_with_the_pieces_it_composes", "failed", "L6",
+-     _FP_NO_PYWINTYPES),
+-    (f"{_VAULT_TESTS}test_main_without_a_terminal_stores_nothing", "failed", "L6",
+-     _FP_NO_PYWINTYPES),
+-    (f"{_VAULT_TESTS}test_python_dash_m_refuses_a_secret_from_a_pipe_and_stores_nothing",
+-     "failed", "L6", _FP_VAULT_PIPE),
+-    (f"{_VAULT_TESTS}test_python_dash_m_without_arguments_prints_usage_and_exits_2", "failed",
+-     "L6", _FP_VAULT_USAGE),
+-    (_BOUNDARY_TEST, "failed", "L7", _FP_BOUNDARY),
+-)  # fmt: skip
+-LEDGER_BASELINE: Final = Baseline(
+-    pytest=tuple(
+-        (node, kind, leg, owner, fingerprint)
+-        for node, kind, owner, fingerprint in _BASELINE_NODES
+-        for leg in LEGS
+-    ),
+-    mypy=(
+-        ("src/trader/admin/vault/console.py", "name-defined", 'Name "msvcrt" is not defined', 1,
+-         "L6"),
+-        ("src/trader/admin/vault/console.py", "unreachable", "Statement is unreachable", 1, "L6"),
+-        ("tests/unit/vault/test_windows_real.py", "unreachable", "Statement is unreachable", 1,
+-         "L7"),
+-        ("tests/unit/vault/test_windows_real.py", "unused-ignore",
+-         'Unused "type: ignore" comment', 3, "L7"),
+-    ),
+-    skips=(
+-        ("needs the Windows APIs", 113, "L7"),
+-        ("the Windows Credential Manager exists on Windows only", 2, "L7"),
+-    ),
+-)  # fmt: skip
+-
+-
+-def baseline_of(ledger: Ledger) -> Baseline:
+-    """The baseline that holds exactly ``ledger`` (how a capture is frozen; tests use it)."""
+-    return Baseline(
+-        pytest=tuple((e.id, e.kind, e.leg, e.owner, e.fingerprint) for e in ledger.pytest),
+-        mypy=tuple((e.file, e.code, e.message, e.count, e.owner) for e in ledger.mypy),
+-        skips=tuple((e.reason, e.ceiling, e.owner) for e in ledger.skips),
+-    )
+-
+-
+-def baseline_digest(baseline: Baseline) -> str:
+-    """sha256 of the baseline in a canonical JSON form (pinned by the tests)."""
+-    document = {
+-        "pytest": sorted(list(row) for row in baseline.pytest),
+-        "mypy": sorted([list(row) for row in baseline.mypy], key=repr),
+-        "skips": sorted([list(row) for row in baseline.skips], key=repr),
+-    }
+-    text = json.dumps(document, sort_keys=True, ensure_ascii=True, separators=(",", ":"))
+-    return hashlib.sha256(text.encode("ascii")).hexdigest()
+-
+-
+-def _recorded(changes: Sequence[str], *tokens: str) -> bool:
+-    """True when one line of ``changes`` names every token."""
+-    return any(all(token in line for token in tokens) for line in changes)
+-
+-
+-def _owner_move(
+-    subject: str, token: str, owner: str, frozen: str, changes: Sequence[str]
+-) -> list[str]:
+-    """An owner may only move to a later task, and the move must be recorded in 'changes'."""
+-    current, before = task_number(owner), task_number(frozen)
+-    if owner == frozen or current is None or before is None:
+-        return []  # same owner, or an owner the structural check already refuses
+-    if current < before:
+-        earlier = (
+-            f"ledger: {subject}: owner {owner} is earlier than the baseline's {frozen} (an owner "
+-            "only moves to a later task)"
+-        )
+-        return [earlier]
+-    if _recorded(changes, token, owner):
+-        return []
+-    unrecorded = (
+-        f"ledger: {subject}: owner moved from {frozen} to {owner} without a 'changes' line that "
+-        f"names {token!r} and {owner}"
+-    )
+-    return [unrecorded]
+-
+-
+-def _outside(subject: str) -> str:
+-    return (f"ledger: {subject} is not in the frozen baseline: the ledger only shrinks (fix the "
+-            "failure; a new one is never listed)")  # fmt: skip
+-
+-
+-def _pytest_baseline_problems(ledger: Ledger, baseline: Baseline) -> list[str]:
+-    frozen = {(i, k, leg): (owner, fp) for i, k, leg, owner, fp in baseline.pytest}
+-    problems: list[str] = []
+-    for entry in ledger.pytest:
+-        subject = f"pytest entry {entry.id} [{entry.kind}, leg {entry.leg}]"
+-        known = frozen.get(entry.key)
+-        if known is None:
+-            problems.append(_outside(subject))
+-            continue
+-        owner, fingerprint = known
+-        problems += _owner_move(subject, entry.id, entry.owner, owner, ledger.changes)
+-        shown = entry.fingerprint[:FINGERPRINT_SHOWN]
+-        if entry.fingerprint != fingerprint and not _recorded(ledger.changes, entry.id, shown):
+-            problems.append(
+-                f"ledger: {subject}: fingerprint {shown} is not the baseline's "
+-                f"{fingerprint[:FINGERPRINT_SHOWN]} and no 'changes' line names {entry.id} with "
+-                f"{shown} (refresh a fingerprint only on purpose, with the reason)"
+-            )
+-    return problems
+-
+-
+-def _mypy_baseline_problems(ledger: Ledger, baseline: Baseline) -> list[str]:
+-    frozen = {(f, c, m): (count, owner) for f, c, m, count, owner in baseline.mypy}
+-    problems: list[str] = []
+-    for entry in ledger.mypy:
+-        subject = f"mypy entry {entry.file} [{entry.code}] {entry.message!r}"
+-        known = frozen.get((entry.file, entry.code, entry.message))
+-        if known is None:
+-            problems.append(_outside(subject))
+-            continue
+-        count, owner = known
+-        if entry.count > count:
+-            problems.append(f"ledger: {subject}: count {entry.count} is above the baseline's "
+-                            f"{count}")  # fmt: skip
+-        problems += _owner_move(subject, entry.file, entry.owner, owner, ledger.changes)
+-    return problems
+-
+-
+-def _skip_baseline_problems(ledger: Ledger, baseline: Baseline) -> list[str]:
+-    frozen = {reason: (ceiling, owner) for reason, ceiling, owner in baseline.skips}
+-    problems: list[str] = []
+-    for entry in ledger.skips:
+-        subject = f"skip entry {entry.reason!r}"
+-        known = frozen.get(entry.reason)
+-        if known is None:
+-            problems.append(_outside(subject))
+-            continue
+-        ceiling, owner = known
+-        if entry.ceiling > ceiling:
+-            problems.append(f"ledger: {subject}: ceiling {entry.ceiling} is above the baseline's "
+-                            f"{ceiling}")  # fmt: skip
+-        problems += _owner_move(subject, entry.reason, entry.owner, owner, ledger.changes)
+-    return problems
+-
+-
+-def baseline_problems(ledger: Ledger, baseline: Baseline) -> list[str]:
+-    """Every way ``ledger`` holds more than ``baseline`` allows (module docstring)."""
+-    return [
+-        *_pytest_baseline_problems(ledger, baseline),
+-        *_mypy_baseline_problems(ledger, baseline),
+-        *_skip_baseline_problems(ledger, baseline),
+-    ]
+-
+-
+-def load_ledger(path: Path, baseline: Baseline | None = None) -> tuple[Ledger, list[str]]:
+-    """The ledger file and its problems: the structural ones and those against ``baseline``
+-    (``LEDGER_BASELINE`` when None). A missing file is the empty ledger (the strict gate of L7
+-    and later)."""
+-    if not path.is_file():
+-        return Ledger(), []
+-    try:
+-        document = json.loads(path.read_text(encoding="utf-8"))
+-    except (OSError, ValueError) as exc:
+-        return Ledger(), [f"ledger: {path.name} cannot be read ({exc})"]
+-    ledger, problems = parse_ledger(document)
+-    frozen = LEDGER_BASELINE if baseline is None else baseline
+-    return ledger, [*problems, *baseline_problems(ledger, frozen)]
+-
+-
+ @dataclass
+ class Observed:
+     """What one gate run saw. ``reports`` holds the pytest report of each leg (None when the leg
+@@ -896,30 +472,10 @@
+         return [leg for leg in LEGS if isinstance(self.reports.get(leg), Mapping)]
+ 
+ 
+-def match_mypy(
+-    entries: Sequence[MypyEntry], errors: Sequence[MypyError]
+-) -> tuple[list[MypyError], dict[MypyEntry, int]]:
+-    """Assign each error to the entry with the longest matching message prefix."""
+-    counts = dict.fromkeys(entries, 0)
+-    ordered = sorted(entries, key=lambda entry: (-len(entry.message), entry.file, entry.code))
+-    unmatched: list[MypyError] = []
+-    for error in errors:
+-        for entry in ordered:
+-            if (
+-                entry.file == error.file
+-                and entry.code == error.code
+-                and error.message.startswith(entry.message)
+-            ):
+-                counts[entry] += 1
+-                break
+-        else:
+-            unmatched.append(error)
+-    return unmatched, counts
+-
+-
+ def expected_steps() -> list[tuple[str, frozenset[int]]]:
+     """Every step a gate run must report and the exit codes it may end with. The setup steps
+-    and the tools other than mypy must pass outright; mypy and pytest are judged by the ledger."""
++    and tools must pass outright; mypy/pytest may finish their diagnostic collection before the
++    strict comparison rejects every reported error or nonzero exit without diagnostics."""
+     steps = [(f"{c}:{s}", EXIT_ZERO) for c in GATE_CONTAINERS for s in SETUP_STEPS]
+     steps += [(s, MYPY_OK if s == "mypy" else EXIT_ZERO) for s in TOOL_STEPS]
+     steps += [(f"pytest-{leg}", PYTEST_OK) for leg in LEGS]
+@@ -967,99 +523,76 @@
+     return findings
+ 
+ 
+-def _mypy_findings(ledger: Ledger, observed: Observed) -> list[str]:
+-    unmatched, counts = match_mypy(ledger.mypy, observed.mypy_errors)
++def _mypy_findings(observed: Observed) -> list[str]:
+     findings = [
+-        f"new mypy error {e.file}:{e.line} [{e.code}] {e.message}" for e in sorted(unmatched)
++        f"new mypy error {e.file}:{e.line} [{e.code}] {e.message}"
++        for e in sorted(observed.mypy_errors)
+     ]
+-    for entry, seen in counts.items():
+-        if seen == 0:
+-            findings.append(f"mypy entry {entry.file} [{entry.code}] {entry.message!r} now "
+-                            "passes: delete this entry")  # fmt: skip
+-        elif seen != entry.count:
+-            findings.append(f"mypy entry {entry.file} [{entry.code}] {entry.message!r}: the "
+-                            f"ledger says {entry.count}, the run saw {seen}")  # fmt: skip
++    if observed.step_exits.get("mypy") == 1 and not observed.mypy_errors:
++        findings.append("step mypy failed with exit 1 without error diagnostics")
+     return findings
+ 
+ 
+-def _pytest_findings(ledger: Ledger, observed: Observed) -> list[str]:
+-    """New failures; listed nodes that fail differently (fingerprint); listed nodes that pass in
+-    a leg that wrote a report (a leg without one is judged by ``_report_findings``)."""
+-    listed = {entry.key: entry for entry in ledger.pytest}
+-    reported = set(observed.reported_legs())
++def _pytest_findings(observed: Observed) -> list[str]:
+     findings = [
+-        f"new pytest {kind} in leg {leg}: {node}"
+-        for node, kind, leg in sorted(observed.failures - set(listed))
++        f"new pytest {kind} in leg {leg}: {node}" for node, kind, leg in sorted(observed.failures)
+     ]
+-    for key, entry in sorted(listed.items()):
+-        node, kind, leg = key
+-        if key in observed.failures:
+-            seen = observed.fingerprints.get(key, "")
+-            if seen != entry.fingerprint:
++    for leg in LEGS:
++        has_failure = any(found_leg == leg for _node, _kind, found_leg in observed.failures)
++        if observed.step_exits.get(f"pytest-{leg}") == 1 and not has_failure:
++            findings.append(f"step pytest-{leg} failed with exit 1 without failure diagnostics")
++        report = observed.reports.get(leg)
++        outcomes = report.get("outcomes") if isinstance(report, Mapping) else None
++        if not isinstance(outcomes, Mapping):
++            continue
++        for kind in ("failed", "error", "collect"):
++            count = outcomes.get(kind, 0)
++            if type(count) is not int or count < 0:
++                findings.append(f"pytest-{leg}: invalid {kind} outcome count {count!r}")
++            elif count and not any(k == kind and side == leg for _n, k, side in observed.failures):
+                 findings.append(
+-                    f"pytest entry {node} [{kind}, leg {leg}] fails differently now: fingerprint "
+-                    f"{seen[:FINGERPRINT_SHOWN]}, the ledger says "
+-                    f"{entry.fingerprint[:FINGERPRINT_SHOWN]} (failures.json of the run shows "
+-                    "how it fails)"
++                    f"pytest-{leg} reports {count} {kind} outcomes without failure diagnostics"
+                 )
+-        elif leg in reported:
+-            findings.append(
+-                f"pytest entry {node} [{kind}, leg {leg}] now passes: delete this entry"
+-            )
+     return findings
+ 
+ 
+-def _skip_findings(ledger: Ledger, observed: Observed) -> list[str]:
+-    """Skip counts against the ceilings, in the legs that wrote a report: a count above its
+-    ceiling, and a ceiling above the largest count (review finding MUT-1: a ceiling follows the
+-    run exactly, like a pytest entry, so slack never hides new skips), are RED."""
+-    legs = observed.reported_legs()
+-    if not legs:
+-        return []
++def _skip_findings(observed: Observed) -> list[str]:
++    """No unreviewed skip is accepted; the source-pinned non-Windows allowset starts empty."""
+     findings: list[str] = []
+-    ceilings = {entry.reason: entry.ceiling for entry in ledger.skips}
+-    reasons = set(ceilings).union(*(set(observed.skips.get(leg, Counter())) for leg in legs))
+-    for reason in sorted(reasons):
+-        ceiling = ceilings.get(reason, 0)
+-        seen = {leg: observed.skips.get(leg, Counter())[reason] for leg in legs}
+-        for leg, count in seen.items():
+-            if count > ceiling:
+-                findings.append(f"skip {reason!r} in leg {leg}: {count} above the ceiling "
+-                                f"{ceiling}")  # fmt: skip
+-        most = max(seen.values())
+-        if reason in ceilings and most == 0:
+-            findings.append(f"skip entry {reason!r} now has no skip: delete this entry")
+-        elif reason in ceilings and most < ceiling:
+-            findings.append(f"skip entry {reason!r}: the ceiling {ceiling} is above the {most} "
+-                            f"skips of this run: lower it to {most}")  # fmt: skip
++    for leg in observed.reported_legs():
++        counts = observed.skips.get(leg, Counter())
++        accounted = 0
++        for reason, count in sorted(counts.items()):
++            if type(count) is not int or count < 0:
++                findings.append(f"skip {reason!r} in leg {leg}: invalid count {count!r}")
++                continue
++            accounted += count
++            if count and reason not in ALLOWED_NONWINDOWS_SKIPS:
++                findings.append(f"skip {reason!r} in leg {leg}: {count} unapproved skips")
++        report = observed.reports[leg]
++        outcomes = report.get("outcomes") if isinstance(report, Mapping) else None
++        if isinstance(outcomes, Mapping):
++            skipped = outcomes.get("skipped", 0)
++            if type(skipped) is not int or skipped < 0:
++                findings.append(f"pytest-{leg}: invalid skipped outcome count {skipped!r}")
++            elif skipped > accounted:
++                findings.append(
++                    f"pytest-{leg}: {skipped - accounted} skipped outcomes have no reason"
++                )
++            if outcomes.get("xfailed", 0):
++                findings.append(f"pytest-{leg}: expected-failure skips have no approved reason")
+     return findings
+ 
+ 
+-def _owner_findings(ledger: Ledger, label: str) -> list[str]:
+-    task = task_number(label)
+-    if task is None:
+-        return []
++def compare(observed: Observed) -> tuple[list[str], list[str]]:
++    """Strict RED findings and the stable notes field; no exceptions are loaded or matched."""
+     return [
+-        f"{description} is owned by {owner}, a task before {label}: fix it or move it"
+-        for owner, description in ledger.owners()
+-        if (number := task_number(owner)) is not None and number < task
+-    ]
+-
+-
+-def compare(ledger: Ledger, observed: Observed, label: str) -> tuple[list[str], list[str]]:
+-    """The RED findings and the notes of one gate run (no finding means GREEN)."""
+-    notes: list[str] = []
+-    findings = [
+         *_step_findings(observed),
+         *_report_findings(observed),
+-        *_mypy_findings(ledger, observed),
+-        *_pytest_findings(ledger, observed),
+-        *_skip_findings(ledger, observed),
+-        *_owner_findings(ledger, label),
+-    ]
+-    if task_number(label) is None and ledger != Ledger():
+-        notes.append(f"owner order not checked: {label!r} is not a task label (L<n>)")
+-    return findings, notes
++        *_mypy_findings(observed),
++        *_pytest_findings(observed),
++        *_skip_findings(observed),
++    ], []
+ 
+ 
+ def failure_evidence(observed: Observed) -> list[dict[str, Any]]:
+@@ -1076,61 +609,20 @@
+     ]
+ 
+ 
+-def observed_ledger(ledger: Ledger, observed: Observed, about: Mapping[str, str]) -> dict[str, Any]:
+-    """The failures a run saw in ledger form, with their fingerprints; owners and reasons copied
+-    where the key matches."""
+-    known_pytest = {entry.key: entry for entry in ledger.pytest}
+-    known_skips = {entry.reason: entry for entry in ledger.skips}
+-    pytest_rows = []
+-    for node, kind, leg in sorted(observed.failures):
+-        known = known_pytest.get((node, kind, leg))
+-        pytest_rows.append(
+-            {
+-                "id": node,
+-                "kind": kind,
+-                "leg": leg,
+-                "owner": known.owner if known else UNOWNED,
+-                "reason": known.reason if known else "",
+-                "fingerprint": observed.fingerprints.get((node, kind, leg), ""),
+-            }
+-        )
+-    unmatched, counts = match_mypy(ledger.mypy, observed.mypy_errors)
+-    grouped = Counter((e.file, e.code, e.message) for e in unmatched)
+-    mypy_rows = [
+-        {
+-            "file": e.file,
+-            "code": e.code,
+-            "message": e.message,
+-            "count": n,
+-            "owner": e.owner,
+-            "reason": e.reason,
+-        }
+-        for e, n in counts.items()
+-        if n
+-    ]
+-    mypy_rows += [
+-        {"file": f, "code": c, "message": m, "count": n, "owner": UNOWNED, "reason": ""}
+-        for (f, c, m), n in sorted(grouped.items())
+-    ]
+-    reasons = set().union(*(set(counts) for counts in observed.skips.values()))
+-    skip_rows = []
+-    for reason in sorted(reasons):
+-        ceiling = max(observed.skips.get(leg, Counter())[reason] for leg in LEGS)
+-        known_skip = known_skips.get(reason)
+-        skip_rows.append(
+-            {
+-                "reason": reason,
+-                "ceiling": ceiling,
+-                "owner": known_skip.owner if known_skip else UNOWNED,
+-                "why": known_skip.why if known_skip else "",
+-            }
+-        )
++def observed_results(observed: Observed, about: Mapping[str, str]) -> dict[str, Any]:
++    """Actual observations only: diagnostic data never grants permission to ignore a finding."""
+     return {
+-        "format": LEDGER_FORMAT,
+         **about,
+-        "pytest": pytest_rows,
+-        "mypy": mypy_rows,
+-        "skips": skip_rows,
++        "schema": "linux-gate-observed-v1",
++        "pytest": failure_evidence(observed),
++        "mypy": [
++            {"file": error.file, "line": error.line, "code": error.code, "message": error.message}
++            for error in sorted(observed.mypy_errors)
++        ],
++        "skips": {
++            leg: dict(sorted(counts.items())) for leg, counts in sorted(observed.skips.items())
++        },
++        "step_exits": dict(sorted(observed.step_exits.items())),
+     }
+ 
+ 
+@@ -1761,8 +1253,7 @@
+ 
+ 
+ def gate_main(label: str) -> int:
+-    """GATE(label): the tools and both legs against the ledger."""
+-    ledger, ledger_problems = load_ledger(LEDGER_PATH)
++    """GATE(label): strict tools and both complete pytest legs, with no known-failure exceptions."""
+     tag = ensure_image("amd64")
+     run_dir = new_run_directory(label)
+     print(f"gate {label}: image {tag}, logs {shown(run_dir)}", flush=True)
+@@ -1775,8 +1266,7 @@
+         "head": git_head(),
+         "image": {"tag": tag, "id": _image_id(tag)},
+         "locks": {name: _sha256_of(ROOT / name) for name in IMAGE_LOCKS},
+-        "ledger_sha256": _sha256_of(LEDGER_PATH),
+-        "baseline_sha256": baseline_digest(LEDGER_BASELINE),
++        "policy": {"mode": "strict", "allowed_nonwindows_skips": sorted(ALLOWED_NONWINDOWS_SKIPS)},
+     }
+     infra = _infra_problems(outcomes)
+     results = {
+@@ -1799,10 +1289,9 @@
+               f"({shown(run_dir)})")  # fmt: skip
+         return EXIT_INFRA
+     observed = observe(results)
+-    findings, notes = compare(ledger, observed, label)
+-    findings = ledger_problems + findings
++    findings, notes = compare(observed)
+     about = {"label": label, "run": run_dir.name, "head": summary["head"]}
+-    _write_json(run_dir / "observed-ledger.json", observed_ledger(ledger, observed, about))
++    _write_json(run_dir / "observed-results.json", observed_results(observed, about))
+     _write_json(run_dir / "failures.json", {**about, "failures": failure_evidence(observed)})
+     verdict = "RED" if findings else "GREEN"
+     summary |= {"verdict": verdict, "findings": findings, "notes": notes}
+@@ -1814,10 +1303,9 @@
+     legs = "; ".join(f"{step} {dict(counts)}" for step, counts in summary["counts"].items())
+     where = shown(run_dir)
+     if findings:
+-        print(f"RED {label}: {len(findings)} finding(s) against the ledger; {legs}; {where}")
++        print(f"RED {label}: {len(findings)} strict finding(s); {legs}; {where}")
+         return EXIT_RED
+-    print(f"GREEN {label}: ledger-exact ({len(ledger.pytest)} pytest, {len(ledger.mypy)} mypy, "
+-          f"{len(ledger.skips)} skip entries); {legs}; {where}")  # fmt: skip
++    print(f"GREEN {label}: strict checks passed; {legs}; {where}")
+     return EXIT_GREEN
+ 
+ 
+@@ -1956,7 +1444,9 @@
+     image = commands.add_parser("image", help="build the runner image if its key changed")
+     image.add_argument("--rebuild", action="store_true")
+     image.add_argument("--arch", choices=sorted(BASE_DIGESTS), default="amd64")
+-    gate = commands.add_parser("gate", help="GATE(label): tools and both legs vs the ledger")
++    gate = commands.add_parser(
++        "gate", help="GATE(label): strict tools and both complete pytest legs"
++    )
+     gate.add_argument("--label", required=True)
+     pytest_parser = commands.add_parser("pytest", help="one pytest leg, no verdict")
+     pytest_parser.add_argument("--leg", choices=LEGS, default="B")
+--- a/tests/unit/scaffold/test_linux_gate.py
++++ b/tests/unit/scaffold/test_linux_gate.py
+@@ -2,10 +2,10 @@
+ 
+ The gate itself runs Docker on the laptop; these tests check what can be checked without Docker:
+ the docker argument lists, the snapshot and its prune set, the step list, the two legs, the
+-transition ledger and its comparison (new failure, stale entry, skip ceiling, owner order), the
+-failure fingerprints, the frozen baseline the ledger may only shrink from, the reports a leg must
+-write, the pytest recorder plugin (in a nested pytest) and the exit codes. The review findings
+-RV-L1-01..03 and MUT-1..3 of the L1..L5 review each have their tests here.
++strict verdict (every failure/error or unapproved skip is RED), failure fingerprints, the reports
++a leg must write, the pytest recorder plugin (in a nested pytest) and the exit codes. The original
++L1..L5 ledger-only policy tests retire with that feature at L7; report, diagnostic, resource and
++infrastructure oracles remain, with explicit strict negative controls.
+ """
+ 
+ import itertools
+@@ -30,27 +30,16 @@
+     EXIT_RED,
+     EXIT_USAGE,
+     GATE_STEPS,
+-    LEDGER_BASELINE,
+-    LEDGER_PATH,
+     LEG_ENVIRONMENTS,
+-    OWNER_TASKS,
+     PASSED_FLOOR,
+     PRUNED_DIRECTORIES,
+     TOOL_COMMANDS,
+-    Baseline,
+     ContainerSpec,
+-    Ledger,
+     Mount,
+-    MypyEntry,
+     MypyError,
+     Observed,
+-    PytestEntry,
+     PytestRecorder,
+-    SkipEntry,
+     UsageError,
+-    baseline_digest,
+-    baseline_of,
+-    baseline_problems,
+     child_environment,
+     combined_fingerprint,
+     compare,
+@@ -64,17 +53,13 @@
+     image_tag,
+     leg_command,
+     leg_spec,
+-    load_ledger,
+-    match_mypy,
+     new_run_directory,
+     observe,
+-    observed_ledger,
+-    parse_ledger,
++    observed_results,
+     parse_mypy,
+     single_findings,
+     skip_reason,
+     snapshot,
+-    task_number,
+     tools_spec,
+     validate_label,
+ )
+@@ -293,9 +278,6 @@
+ 
+ 
+ # --- labels, results, mypy output ---------------------------------------------------------------
+-@pytest.mark.parametrize(("label", "number"), [("L1", 1), ("L3-fix", 3), ("L12", 12), ("H1", None)])
+-def test_the_task_of_a_label(label: str, number: int | None) -> None:
+-    assert task_number(label) == number
+ 
+ 
+ @pytest.mark.parametrize("label", ["", "a b", "../x", "x/y", "-x", "a" * 65])
+@@ -400,310 +382,7 @@
+     assert combined_fingerprint([FP_A, FP_B]) not in {FP_A, FP_B}
+ 
+ 
+-# --- the ledger -----------------------------------------------------------------------------
+-def _entry(**changes: object) -> dict[str, object]:
+-    return {"id": "tests/t.py::test_a", "kind": "failed", "leg": "A", "owner": "L2",
+-            "reason": "store path rules are Windows rules", "fingerprint": FP_A,
+-            **changes}  # fmt: skip
+-
+-
+-def _document(**parts: object) -> dict[str, object]:
+-    return {"format": 1, "pytest": [], "mypy": [], "skips": [], **parts}
+-
+-
+-def test_a_well_formed_ledger_parses_without_problems() -> None:
+-    ledger, problems = parse_ledger(
+-        _document(
+-            pytest=[_entry()],
+-            mypy=[
+-                {
+-                    "file": "src/a.py",
+-                    "code": "unreachable",
+-                    "message": "Statement",
+-                    "count": 2,
+-                    "owner": "L7",
+-                    "reason": "the Windows vault",
+-                }
+-            ],
+-            skips=[{"reason": "needs Windows", "ceiling": 3, "owner": "L7", "why": "windows_only"}],
+-        )
+-    )
+-    assert problems == []
+-    assert ledger.pytest[0].key == ("tests/t.py::test_a", "failed", "A")
+-    assert ledger.mypy[0].count == 2
+-    assert ledger.skips[0].ceiling == 3
+-
+-
+-@pytest.mark.parametrize(
+-    ("label", "document", "needle"),
+-    [
+-        ("unowned", _document(pytest=[_entry(owner="UNOWNED")]), "owner"),
+-        ("owned by L1", _document(pytest=[_entry(owner="L1")]), "owner"),
+-        ("owned by L8", _document(pytest=[_entry(owner="L8")]), "owner"),
+-        ("no reason", _document(pytest=[_entry(reason="  ")]), "reason"),
+-        ("bad kind", _document(pytest=[_entry(kind="flaky")]), "kind"),
+-        ("bad leg", _document(pytest=[_entry(leg="C")]), "leg"),
+-        ("twice", _document(pytest=[_entry(), _entry()]), "twice"),
+-        ("format", {**_document(), "format": 2}, "format"),
+-        ("not a list", _document(pytest={"a": 1}), "list"),
+-        ("no fingerprint", _document(pytest=[_entry(fingerprint=None)]), "fingerprint"),
+-        ("short fingerprint", _document(pytest=[_entry(fingerprint="a" * 63)]), "fingerprint"),
+-        ("upper fingerprint", _document(pytest=[_entry(fingerprint="A" * 64)]), "fingerprint"),
+-        ("changes", _document(changes=["L6: fine", 7]), "changes"),
+-        (
+-            "zero count",
+-            _document(
+-                mypy=[
+-                    {
+-                        "file": "f",
+-                        "code": "c",
+-                        "message": "m",
+-                        "count": 0,
+-                        "owner": "L7",
+-                        "reason": "r",
+-                    }
+-                ]
+-            ),
+-            "count",
+-        ),
+-        (
+-            "no why",
+-            _document(skips=[{"reason": "r", "ceiling": 1, "owner": "L7", "why": ""}]),
+-            "why",
+-        ),
+-    ],
+-)
+-def test_a_malformed_or_unowned_ledger_entry_is_a_problem(
+-    label: str, document: dict[str, object], needle: str
+-) -> None:
+-    _, problems = parse_ledger(document)
+-    assert any(needle in problem for problem in problems), (label, problems)
+-
+-
+-def test_no_ledger_file_is_the_strict_empty_ledger(tmp_path: Path) -> None:
+-    assert load_ledger(tmp_path / "missing.json") == (Ledger(), [])
+-    (tmp_path / "broken.json").write_text("{", encoding="utf-8")
+-    assert load_ledger(tmp_path / "broken.json")[1]
+-
+-
+-def test_the_repository_ledger_is_well_formed_and_every_entry_has_an_owner() -> None:
+-    """Structure and the frozen baseline: ``load_ledger`` checks both."""
+-    ledger, problems = load_ledger(LEDGER_PATH)
+-    assert problems == []
+-    assert {owner for owner, _ in ledger.owners()} <= set(OWNER_TASKS)
+-    assert all(HEX64.fullmatch(entry.fingerprint) for entry in ledger.pytest)
+-    document = json.loads(LEDGER_PATH.read_text(encoding="utf-8"))
+-    assert document["format"] == 1
+-
+-
+-# --- the frozen baseline: the ledger only shrinks (RV-L1-02, MUT-1) ------------------------------
+-# sha256 of the canonical form of LEDGER_BASELINE (scripts/linux_gate.py). Widening the baseline
+-# needs this pin changed as well: three visible edits for one hidden failure.
+-BASELINE_SHA256 = "41f3dfa99dda77dc2ccaedaa4a867903b062c316bddc6c01f3314d6caf733cdb"
+-
+-
+-def test_the_baseline_is_pinned() -> None:
+-    assert baseline_digest(LEDGER_BASELINE) == BASELINE_SHA256
+-
+-
+-def test_the_baseline_holds_only_entries_owned_by_l6_and_l7() -> None:
+-    owners = {row[3] for row in LEDGER_BASELINE.pytest} | {row[4] for row in LEDGER_BASELINE.mypy}
+-    assert owners | {row[2] for row in LEDGER_BASELINE.skips} == {"L6", "L7"}
+-    assert all(HEX64.fullmatch(row[4]) for row in LEDGER_BASELINE.pytest)
+-
+-
+-def _repository_document() -> dict[str, Any]:
+-    """Fresh historical L6/L7 data for planted policy faults, never live exceptions.
+-
+-    The helper name/call sites stay stable for the original assertion oracles.
+-    This explicit accepted-baseline subset keeps both historical owners, four
+-    mypy shapes and both skip ceilings after the operational ledger shrinks.
+-    The real repository is still checked directly by load_ledger(LEDGER_PATH)
+-    and test_the_repository_ledger_is_well_formed_and_every_entry_has_an_owner.
+-    """
+-    loaded: dict[str, Any] = {
+-        "format": 1,
+-        "pytest": [
+-            {
+-                "id": "tests/unit/ctl/test_entry.py",
+-                "kind": "collect",
+-                "leg": "A",
+-                "owner": "L6",
+-                "reason": "the ctl entry imports the Windows vault at module level "
+-                "(entry.py:28; L6 adds a lazy factory)",
+-                "fingerprint": "4077f6eeaa6cbf2d719b48a06b56bf6d1cea648d223022391537badf6e0f73c1",
+-            },
+-            {
+-                "id": (
+-                    "tests/architecture/test_process_boundaries.py::"
+-                    "test_every_import_respects_the_process_boundaries"
+-                ),
+-                "kind": "failed",
+-                "leg": "A",
+-                "owner": "L7",
+-                "reason": "IMP-3: src/trader/admin/vault/windows.py imports pywintypes, "
+-                "win32cred and win32crypt, which no Linux lock provides (L7 "
+-                "removes windows.py)",
+-                "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47",
+-            },
+-        ],
+-        "mypy": [
+-            {
+-                "file": "src/trader/admin/vault/console.py",
+-                "code": "name-defined",
+-                "message": 'Name "msvcrt" is not defined',
+-                "count": 1,
+-                "owner": "L6",
+-                "reason": "the console guard uses msvcrt (L6: os.isatty only)",
+-            },
+-            {
+-                "file": "src/trader/admin/vault/console.py",
+-                "code": "unreachable",
+-                "message": "Statement is unreachable",
+-                "count": 1,
+-                "owner": "L6",
+-                "reason": "the console guard uses msvcrt (L6: os.isatty only)",
+-            },
+-            {
+-                "file": "tests/unit/vault/test_windows_real.py",
+-                "code": "unreachable",
+-                "message": "Statement is unreachable",
+-                "count": 1,
+-                "owner": "L7",
+-                "reason": "the Windows Credential Manager vault and its tests (L7 removes them)",
+-            },
+-            {
+-                "file": "tests/unit/vault/test_windows_real.py",
+-                "code": "unused-ignore",
+-                "message": 'Unused "type: ignore" comment',
+-                "count": 3,
+-                "owner": "L7",
+-                "reason": "the Windows Credential Manager vault and its tests (L7 removes them)",
+-            },
+-        ],
+-        "skips": [
+-            {
+-                "reason": "needs the Windows APIs",
+-                "ceiling": 113,
+-                "owner": "L7",
+-                "why": "Windows-only vault and wiring tests (test_keypairs_rsa "
+-                "windows_only, the windows_credman and Credential Manager tests, "
+-                "ctl test_real_wiring; L6 rewrites test_real_wiring, L7 deletes the "
+-                "Windows vault tests)",
+-            },
+-            {
+-                "reason": "the Windows Credential Manager exists on Windows only",
+-                "ceiling": 2,
+-                "owner": "L7",
+-                "why": "the real Credential Manager tests (L7 deletes them with windows.py)",
+-            },
+-        ],
+-        "changes": [],
+-    }
+-    return loaded
+-
+-
+-def _baseline_verdict(document: dict[str, Any]) -> list[str]:
+-    ledger, problems = parse_ledger(document)
+-    assert problems == []
+-    return baseline_problems(ledger, LEDGER_BASELINE)
+-
+-
+-def _grow_pytest(document: dict[str, Any]) -> None:
+-    """LG2 / G2b: a later task breaks a test and lists it under a later owner."""
+-    node = (
+-        "tests/unit/store/test_writer_lock.py::"
+-        "test_second_lock_object_is_refused_even_in_the_same_process"
+-    )
+-    for leg in ("A", "B"):
+-        document["pytest"].append({**_entry(id=node, leg=leg, owner="L7", reason="planted")})
+-
+-
+-def _grow_skips(document: dict[str, Any]) -> None:
+-    """LG3: forty new skips under a new skip row."""
+-    document["skips"].append({"reason": "planted: skipped on Linux", "ceiling": 40,
+-                              "owner": "L7", "why": "planted"})  # fmt: skip
+-
+-
+-def _raise_ceiling(document: dict[str, Any]) -> None:
+-    """LG1: the 'needs the Windows APIs' ceiling raised from 113 to 200."""
+-    document["skips"][0]["ceiling"] = 200
+-
+-
+-def _raise_mypy_count(document: dict[str, Any]) -> None:
+-    document["mypy"][0]["count"] += 1
+-
+-
+-def _new_mypy_row(document: dict[str, Any]) -> None:
+-    document["mypy"].append({**document["mypy"][0], "message": 'Name "winreg" is not defined'})
+-
+-
+-def _owner_earlier(document: dict[str, Any]) -> None:
+-    document["pytest"][0]["owner"] = "L5"
+-
+-
+-def _owner_later_unrecorded(document: dict[str, Any]) -> None:
+-    document["pytest"][0]["owner"] = "L7"
+-
+-
+-def _fingerprint_refreshed_unrecorded(document: dict[str, Any]) -> None:
+-    document["pytest"][0]["fingerprint"] = FP_B
+-
+-
+-@pytest.mark.parametrize(
+-    ("edit", "needle"),
+-    [
+-        (_grow_pytest, "is not in the frozen baseline"),
+-        (_grow_skips, "is not in the frozen baseline"),
+-        (_raise_ceiling, "ceiling 200 is above the baseline's 113"),
+-        (_raise_mypy_count, "is above the baseline's"),
+-        (_new_mypy_row, "is not in the frozen baseline"),
+-        (_owner_earlier, "is earlier than the baseline's L6"),
+-        (_owner_later_unrecorded, "owner moved from L6 to L7 without a 'changes' line"),
+-        (_fingerprint_refreshed_unrecorded, "is not the baseline's"),
+-    ],
+-)
+-def test_a_ledger_that_grows_past_the_baseline_is_a_problem(edit: Any, needle: str) -> None:
+-    """The surviving mutants LG1..LG3 of MUT-1 and the grown ledger of RV-L1-02, among others."""
+-    assert _baseline_verdict(_repository_document()) == []
+-    document = _repository_document()
+-    edit(document)
+-    problems = _baseline_verdict(document)
+-    assert any(needle in problem for problem in problems), problems
+-
+-
+-def test_an_owner_move_or_a_fingerprint_refresh_recorded_in_changes_is_allowed() -> None:
+-    document = _repository_document()
+-    node = document["pytest"][0]["id"]
+-    document["pytest"][0]["owner"] = "L7"
+-    document["pytest"][0]["fingerprint"] = FP_B
+-    document["changes"].append(f"L6: {node} moved to L7 and refreshed to {FP_B[:12]}: planted")
+-    assert _baseline_verdict(document) == []
+-
+-
+-def test_shrinking_needs_no_record() -> None:
+-    document = _repository_document()
+-    del document["pytest"][0]
+-    document["mypy"][3]["count"] -= 1
+-    document["skips"][0]["ceiling"] -= 1
+-    assert _baseline_verdict(document) == []
+-
+-
+-def test_load_ledger_applies_the_baseline_it_is_given(tmp_path: Path) -> None:
+-    path = tmp_path / "ledger.json"
+-    document = _document(pytest=[_entry()])
+-    path.write_text(json.dumps(document), encoding="utf-8")
+-    ledger, problems = load_ledger(path, baseline_of(parse_ledger(document)[0]))
+-    assert (ledger.pytest[0].fingerprint, problems) == (FP_A, [])
+-    _, problems = load_ledger(path, Baseline())
+-    assert problems == [
+-        (
+-            "ledger: pytest entry tests/t.py::test_a [failed, leg A] is not in the frozen "
+-            "baseline: the ledger only shrinks (fix the failure; a new one is never listed)"
+-        )
+-    ]
+-
+-
++# --- the strict verdict -------------------------------------------------------------------------
+ PASSING_REPORT: dict[str, Any] = {"exit_status": 0, "outcomes": {"passed": PASSED_FLOOR},
+                                   "failures": [], "skips": {}}  # fmt: skip
+ 
+@@ -717,111 +396,38 @@
+     )
+ 
+ 
+-def test_an_empty_ledger_and_a_clean_run_are_green() -> None:
+-    assert compare(Ledger(), _green_observed(), "L1") == ([], [])
+-
+-
+-def test_a_failure_that_the_ledger_lists_is_green_and_a_new_one_is_red() -> None:
+-    entry = PytestEntry("tests/t.py::test_a", "failed", "A", "L2", "store")
+-    observed = _green_observed()
+-    observed.failures = {entry.key}
+-    assert compare(Ledger(pytest=(entry,)), observed, "L1")[0] == []
+-    observed.failures.add(("tests/t.py::test_b", "error", "B"))
+-    findings, _ = compare(Ledger(pytest=(entry,)), observed, "L1")
+-    assert findings == ["new pytest error in leg B: tests/t.py::test_b"]
+-
+-
+-def test_an_entry_that_now_passes_is_red() -> None:
+-    entry = PytestEntry("tests/t.py::test_a", "failed", "A", "L2", "store")
+-    findings, _ = compare(Ledger(pytest=(entry,)), _green_observed(), "L1")
+-    assert findings == [
+-        "pytest entry tests/t.py::test_a [failed, leg A] now passes: delete this entry"
+-    ]
++def test_a_clean_run_is_strict_green_with_no_allowed_skips() -> None:
++    assert compare(_green_observed()) == ([], [])
++    assert not gate.ALLOWED_NONWINDOWS_SKIPS
+ 
+ 
+ def test_the_kind_and_the_leg_are_part_of_the_key() -> None:
+-    entry = PytestEntry("tests/t.py::test_a", "failed", "A", "L2", "store")
+     observed = _green_observed()
+     observed.failures = {
+         ("tests/t.py::test_a", "error", "A"),
+         ("tests/t.py::test_a", "failed", "B"),
+     }
+-    findings, _ = compare(Ledger(pytest=(entry,)), observed, "L1")
+-    assert len(findings) == 3
+-
+-
+-def test_a_skip_above_its_ceiling_or_without_an_entry_is_red() -> None:
+-    ledger = Ledger(skips=(SkipEntry("needs Windows", 2, "L7", "windows_only"),))
+-    observed = _green_observed()
+-    observed.skips = {"A": Counter({"needs Windows": 2}), "B": Counter({"needs Windows": 2})}
+-    assert compare(ledger, observed, "L1") == ([], [])
+-    observed.skips["B"]["needs Windows"] = 3
+-    observed.skips["A"]["silently skipped"] = 1
+-    findings, _ = compare(ledger, observed, "L1")
+-    assert sorted(findings) == [
+-        "skip 'needs Windows' in leg B: 3 above the ceiling 2",
+-        "skip 'silently skipped' in leg A: 1 above the ceiling 0",
+-    ]
+-
+-
+-def test_a_skip_entry_without_skips_is_stale_and_a_ceiling_above_the_count_is_red() -> None:
+-    """MUT-1 (b): the ceiling follows the run exactly, like a pytest entry. Slack under a
+-    ceiling would let a task add skips that nobody sees (LG1 raised it to 200 unnoticed)."""
+-    ledger = Ledger(skips=(SkipEntry("needs Windows", 5, "L7", "windows_only"),))
+-    observed = _green_observed()
+-    findings, _ = compare(ledger, observed, "L1")
+-    assert findings == ["skip entry 'needs Windows' now has no skip: delete this entry"]
+-    observed.skips = {"A": Counter({"needs Windows": 4}), "B": Counter({"needs Windows": 1})}
+-    findings, notes = compare(ledger, observed, "L1")
++    findings, _ = compare(observed)
+     assert findings == [
+-        "skip entry 'needs Windows': the ceiling 5 is above the 4 skips of this run: lower it to 4"
++        "new pytest error in leg A: tests/t.py::test_a",
++        "new pytest failed in leg B: tests/t.py::test_a",
++    ]
++
++
++def test_every_mypy_error_is_red_without_prefix_or_count_exceptions() -> None:
++    observed = _green_observed()
++    observed.mypy_errors = [
++        MypyError("src/v.py", 1, "unreachable", "Statement is unreachable"),
++        MypyError("src/v.py", 7, "unreachable", "Statement is unreachable"),
++        MypyError("src/w.py", 3, "unreachable", "Statement is unreachable"),
++    ]
++    findings, notes = compare(observed)
++    assert findings == [
++        "new mypy error src/v.py:1 [unreachable] Statement is unreachable",
++        "new mypy error src/v.py:7 [unreachable] Statement is unreachable",
++        "new mypy error src/w.py:3 [unreachable] Statement is unreachable",
+     ]
+     assert notes == []
+-    observed.skips["A"]["needs Windows"] = 5
+-    assert compare(ledger, observed, "L1") == ([], [])
+-
+-
+-def test_an_entry_owned_by_an_earlier_task_is_red() -> None:
+-    entry = PytestEntry("tests/t.py::test_a", "failed", "A", "L2", "store")
+-    observed = _green_observed()
+-    observed.failures = {entry.key}
+-    assert compare(Ledger(pytest=(entry,)), observed, "L2")[0] == []
+-    findings, _ = compare(Ledger(pytest=(entry,)), observed, "L3")
+-    owned = "pytest tests/t.py::test_a [failed, leg A] is owned by L2, a task before L3"
+-    assert findings == [f"{owned}: fix it or move it"]
+-    findings, notes = compare(Ledger(pytest=(entry,)), observed, "review")
+-    assert findings == []
+-    assert notes == ["owner order not checked: 'review' is not a task label (L<n>)"]
+-
+-
+-def test_mypy_errors_are_compared_as_a_multiset_with_message_prefixes() -> None:
+-    entry = MypyEntry("src/v.py", "unreachable", "Statement is", 2, "L7", "windows branch")
+-    error = MypyError("src/v.py", 1, "unreachable", "Statement is unreachable")
+-    observed = _green_observed()
+-    observed.mypy_errors = [
+-        error,
+-        MypyError("src/v.py", 7, "unreachable", "Statement is unreachable"),
+-    ]
+-    assert compare(Ledger(mypy=(entry,)), observed, "L1")[0] == []
+-    observed.mypy_errors = [error]
+-    assert compare(Ledger(mypy=(entry,)), observed, "L1")[0] == [
+-        "mypy entry src/v.py [unreachable] 'Statement is': the ledger says 2, the run saw 1"
+-    ]
+-    observed.mypy_errors = []
+-    assert "now passes: delete this entry" in compare(Ledger(mypy=(entry,)), observed, "L1")[0][0]
+-    observed.mypy_errors = [MypyError("src/w.py", 3, "unreachable", "Statement is unreachable")]
+-    findings, _ = compare(Ledger(mypy=(entry,)), observed, "L1")
+-    assert "new mypy error src/w.py:3 [unreachable] Statement is unreachable" in findings
+-
+-
+-def test_the_longest_matching_prefix_takes_the_error() -> None:
+-    short = MypyEntry("f.py", "c", "Module", 1, "L7", "r")
+-    long = MypyEntry("f.py", "c", "Module has no attribute", 1, "L7", "r")
+-    errors = [MypyError("f.py", 1, "c", "Module has no attribute x"),
+-              MypyError("f.py", 2, "c", "Module is odd")]  # fmt: skip
+-    unmatched, counts = match_mypy([short, long], errors)
+-    assert unmatched == []
+-    assert counts == {short: 1, long: 1}
+ 
+ 
+ @pytest.mark.parametrize(
+@@ -843,37 +449,18 @@
+     observed.step_exits[step] = code
+     if step.startswith("pytest-"):  # its report agrees with the process
+         observed.reports[step.removeprefix("pytest-")] = {**PASSING_REPORT, "exit_status": code}
+-    findings, _ = compare(Ledger(), observed, "L1")
++    findings, _ = compare(observed)
+     assert findings == [f"step {step} failed with exit {code}"]
+ 
+ 
+ def test_a_step_that_did_not_report_is_red() -> None:
+     observed = _green_observed()
+     del observed.step_exits["lint-imports"]
+-    assert compare(Ledger(), observed, "L1")[0] == ["step lint-imports did not run"]
+-
+-
+-def test_a_listed_node_that_fails_differently_is_red() -> None:
+-    """RV-L1-01: the entry pins how the node fails, not only that it fails."""
+-    entry = PytestEntry("tests/t.py::test_a", "failed", "A", "L6", "windows vault", FP_A)
+-    observed = _green_observed()
+-    observed.failures = {entry.key}
+-    observed.fingerprints = {entry.key: FP_A}
+-    assert compare(Ledger(pytest=(entry,)), observed, "L6") == ([], [])
+-    observed.fingerprints = {entry.key: FP_B}
+-    findings, _ = compare(Ledger(pytest=(entry,)), observed, "L6")
+-    assert findings == [
+-        (
+-            "pytest entry tests/t.py::test_a [failed, leg A] fails differently now: fingerprint "
+-            f"{FP_B[:12]}, the ledger says {FP_A[:12]} (failures.json of the run shows how it "
+-            "fails)"
+-        )
+-    ]
+-
+-
+-def test_a_leg_that_wrote_no_report_is_red_even_with_an_empty_ledger() -> None:
+-    """RV-L1-03 as reproduced: both legs exit 0 without a report; the strict gate of L7 on used to
+-    call that GREEN, and a listed entry was then wrongly told to be deleted."""
++    assert compare(observed)[0] == ["step lint-imports did not run"]
++
++
++def test_a_leg_that_wrote_no_report_is_red() -> None:
++    """RV-L1-03: exit0 without its real report never proves that a leg ran."""
+     setup = {"snapshot": {"exit": 0}, "install": {"exit": 0}}
+     results: dict[str, dict[str, Any]] = {
+         "tools": {"steps": {**setup, **{name: {"exit": 0} for name in TOOL_COMMANDS}}}
+@@ -881,22 +468,18 @@
+     for leg in ("A", "B"):
+         step = {"exit": 0, "tail": "no report was written", "report": None}
+         results[f"pytest-{leg}"] = {"steps": {**setup, f"pytest-{leg}": step}}
+-    findings, _ = compare(Ledger(), observe(results), "L8")
++    findings, _ = compare(observe(results))
+     assert findings == [
+         "step pytest-A wrote no pytest report (exit 0): its tests were not judged",
+         "step pytest-B wrote no pytest report (exit 0): its tests were not judged",
+     ]
+-    entry = PytestEntry("tests/t.py::test_a", "failed", "A", "L6", "r", FP_A)
+-    skip = SkipEntry("needs Windows", 2, "L7", "w")
+-    findings, _ = compare(Ledger(pytest=(entry,), skips=(skip,)), observe(results), "L6")
+-    assert not any("delete this entry" in finding for finding in findings)
+ 
+ 
+ def test_a_report_whose_exit_status_is_not_the_process_s_is_red() -> None:
+     """The report was written, then the run was cut short (``os._exit`` after the session)."""
+     observed = _green_observed()
+     observed.reports["B"] = {**PASSING_REPORT, "exit_status": 1}
+-    assert compare(Ledger(), observed, "L1")[0] == [
++    assert compare(observed)[0] == [
+         "step pytest-B: the pytest report says exit status 1, the process ended with 0"
+     ]
+ 
+@@ -904,14 +487,14 @@
+ def test_a_leg_that_passed_fewer_tests_than_the_floor_is_red() -> None:
+     observed = _green_observed()
+     observed.reports["A"] = {**PASSING_REPORT, "outcomes": {"passed": PASSED_FLOOR - 1}}
+-    assert compare(Ledger(), observed, "L1")[0] == [
++    assert compare(observed)[0] == [
+         (
+             f"step pytest-A passed {PASSED_FLOOR - 1} tests, fewer than {PASSED_FLOOR}: the suite "
+             "did not run through"
+         )
+     ]
+     observed.reports["A"] = {"exit_status": 0}
+-    assert compare(Ledger(), observed, "L1")[0] == [
++    assert compare(observed)[0] == [
+         f"step pytest-A passed 0 tests, fewer than {PASSED_FLOOR}: the suite did not run through"
+     ]
+ 
+@@ -1005,18 +588,21 @@
+     assert observed.failure_lines == {key: ["E setup", "E teardown"]}
+ 
+ 
+-def test_the_observed_ledger_keeps_known_owners_and_marks_new_entries_unowned() -> None:
+-    entry = PytestEntry("tests/t.py::test_a", "failed", "A", "L2", "store", FP_A)
++def test_actual_observations_keep_failure_fingerprints_mypy_skips_and_run_identity() -> None:
+     observed = observe(_results(failure=("tests/t.py::test_a", "failed")))
+     observed.failures.add(("tests/t.py::test_new", "error", "B"))
+-    document = observed_ledger(Ledger(pytest=(entry,)), observed, {"label": "L1"})
+-    owners = {(row["id"], row["owner"], row["fingerprint"]) for row in document["pytest"]}
+-    assert owners == {("tests/t.py::test_a", "L2", FP_A), ("tests/t.py::test_new", "UNOWNED", "")}
+-    assert document["skips"] == [
+-        {"reason": "needs Windows", "ceiling": 2, "owner": "UNOWNED", "why": ""}
+-    ]
+-    assert document["mypy"][0]["count"] == 1
+-    assert document["label"] == "L1"
++    document = observed_results(observed, {"label": "L7"})
++    rows = {(row["id"], row["kind"], row["leg"], row["fingerprint"]) for row in document["pytest"]}
++    assert rows == {
++        ("tests/t.py::test_a", "failed", "A", FP_A),
++        ("tests/t.py::test_new", "error", "B", ""),
++    }
++    assert document["pytest"][0]["lines"] == ["E x"]
++    assert document["skips"] == {"A": {"needs Windows": 2}, "B": {"needs Windows": 2}}
++    assert document["mypy"] == [
++        {"file": "src/v.py", "line": 4, "code": "import-not-found", "message": "No module"}
++    ]
++    assert document["label"] == "L7"
+ 
+ 
+ # --- the pytest recorder ------------------------------------------------------------------------
+@@ -1176,136 +762,54 @@
+     monkeypatch.setattr(gate, "_run_parallel", run_parallel)
+ 
+ 
+-def _write_ledger(path: Path, document: dict[str, object]) -> Path:
+-    path.write_text(json.dumps(document), encoding="utf-8")
+-    return path
+-
+-
+-def _use_ledger(
+-    monkeypatch: pytest.MonkeyPatch,
+-    tmp_path: Path,
+-    document: dict[str, Any],
+-    frozen: dict[str, Any] | None = None,
+-) -> None:
+-    """The gate reads ``document`` as its ledger, frozen to ``frozen`` (``document`` itself when
+-    None) as its baseline."""
+-    monkeypatch.setattr(gate, "LEDGER_PATH", _write_ledger(tmp_path / "l.json", document))
+-    ledger, problems = parse_ledger(document if frozen is None else frozen)
+-    assert problems == []
+-    monkeypatch.setattr(gate, "LEDGER_BASELINE", baseline_of(ledger))
+-
+-
+-def _ledger_for(*, with_test_a: bool) -> dict[str, Any]:
+-    return _document(
+-        mypy=[
+-            {
+-                "file": "src/v.py",
+-                "code": "import-not-found",
+-                "message": "No module",
+-                "count": 1,
+-                "owner": "L7",
+-                "reason": "pywin32 left the locks",
+-            }
+-        ],
+-        skips=[{"reason": "needs Windows", "ceiling": 2, "owner": "L7", "why": "windows_only"}],
+-        pytest=[_entry(id="tests/t.py::test_a")] if with_test_a else [],
+-    )
+-
+-
+-def test_the_gate_is_green_when_the_run_equals_the_ledger(
++def test_the_gate_is_green_only_for_clean_complete_results(
+     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+ ) -> None:
+-    _use_ledger(monkeypatch, tmp_path, _ledger_for(with_test_a=True))
+-    _fake_gate(monkeypatch, tmp_path, _results(failure=("tests/t.py::test_a", "failed")))
+-    assert gate.main(["gate", "--label", "L1"]) == EXIT_GREEN
++    _fake_gate(monkeypatch, tmp_path, _strict_results())
++    assert gate.main(["gate", "--label", "L7"]) == EXIT_GREEN
+     last = capsys.readouterr().out.strip().splitlines()[-1]
+-    assert last.startswith("GREEN L1: ledger-exact")
+-    run_dir = tmp_path / "logs" / "L1" / "run-0001"
++    assert last.startswith("GREEN L7: strict checks passed")
++    run_dir = tmp_path / "logs" / "L7" / "run-0001"
+     summary = json.loads((run_dir / "summary.json").read_text("utf-8"))
+     assert summary["verdict"] == "GREEN"
+     assert summary["counts"]["pytest-A"] == {"passed": PASSED_FLOOR}
+-    assert summary["baseline_sha256"] == baseline_digest(gate.LEDGER_BASELINE)
+-    observed = json.loads((run_dir / "observed-ledger.json").read_text("utf-8"))
+-    assert observed["pytest"][0]["fingerprint"] == FP_A
++    assert summary["policy"] == {"mode": "strict", "allowed_nonwindows_skips": []}
++    observed = json.loads((run_dir / "observed-results.json").read_text("utf-8"))
++    assert observed["pytest"] == observed["mypy"] == []
++    assert observed["skips"] == {"A": {}, "B": {}}
+     evidence = json.loads((run_dir / "failures.json").read_text("utf-8"))
+-    assert evidence["failures"] == [
+-        {"id": "tests/t.py::test_a", "kind": "failed", "leg": "A", "fingerprint": FP_A,
+-         "lines": ["E x"]}
+-    ]  # fmt: skip
+-
+-
+-def test_the_gate_is_red_when_a_test_breaks_and_the_ledger_does_not_list_it(
+-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+-) -> None:
+-    _use_ledger(monkeypatch, tmp_path, _ledger_for(with_test_a=False))
+-    _fake_gate(monkeypatch, tmp_path, _results(failure=("tests/t.py::test_x", "failed")))
+-    assert gate.main(["gate", "--label", "L1"]) == EXIT_RED
+-    output = capsys.readouterr().out
+-    assert "new pytest failed in leg A: tests/t.py::test_x" in output
+-    assert output.strip().splitlines()[-1].startswith("RED L1:")
+-
+-
+-def test_the_gate_is_red_when_a_listed_test_fails_differently(
+-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+-) -> None:
+-    """RV-L1-01 end to end: the listed node still fails, with a new failure inside it."""
+-    _use_ledger(monkeypatch, tmp_path, _ledger_for(with_test_a=True))
+-    _fake_gate(
+-        monkeypatch, tmp_path, _results(failure=("tests/t.py::test_a", "failed"), fingerprint=FP_B)
+-    )
+-    assert gate.main(["gate", "--label", "L1"]) == EXIT_RED
+-    assert "tests/t.py::test_a [failed, leg A] fails differently now" in capsys.readouterr().out
+-
+-
+-def test_the_gate_is_red_when_the_ledger_grows_to_hide_a_new_failure(
+-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+-) -> None:
+-    """RV-L1-02 end to end (copy g2b): a new failure and a new ledger row owned by a later task,
+-    so compare() itself is satisfied; the frozen baseline is not."""
+-    grown = _ledger_for(with_test_a=True)
+-    grown["pytest"][0]["owner"] = "L6"
+-    _use_ledger(monkeypatch, tmp_path, grown, frozen=_ledger_for(with_test_a=False))
+-    _fake_gate(monkeypatch, tmp_path, _results(failure=("tests/t.py::test_a", "failed")))
+-    assert gate.main(["gate", "--label", "L5"]) == EXIT_RED
+-    output = capsys.readouterr().out
+-    assert "tests/t.py::test_a [failed, leg A] is not in the frozen baseline" in output
+-
+-
+-@pytest.mark.parametrize(
+-    ("defect", "needle"),
+-    [
+-        ("unowned", "ledger pytest[0]: owner 'UNOWNED' is not one of"),
+-        (
+-            "duplicated",
+-            "ledger: pytest entry ('tests/t.py::test_a', 'failed', 'A') is listed twice",
+-        ),
+-    ],
+-)
+-def test_a_structural_ledger_problem_alone_makes_the_gate_red(
++    assert evidence["failures"] == []
++
++
++@pytest.mark.parametrize("fingerprint", [FP_A, FP_B])
++def test_the_gate_is_red_for_any_failure_and_preserves_its_exact_evidence(
+     monkeypatch: pytest.MonkeyPatch,
+     tmp_path: Path,
+     capsys: pytest.CaptureFixture[str],
+-    defect: str,
+-    needle: str,
++    fingerprint: str,
+ ) -> None:
+-    """MUT-3: the run equals the ledger exactly, so compare() finds nothing; the only defect is
+-    in the ledger's structure (rows pasted from observed-ledger.json are UNOWNED). Mutant G14
+-    dropped the ledger problems from the verdict and every other test stayed green."""
+-    document = _ledger_for(with_test_a=True)
+-    frozen = json.loads(json.dumps(document))
+-    if defect == "unowned":
+-        document["pytest"][0]["owner"] = "UNOWNED"
+-    else:
+-        document["pytest"].append(dict(document["pytest"][0]))
+-    _use_ledger(monkeypatch, tmp_path, document, frozen=frozen)
+-    _fake_gate(monkeypatch, tmp_path, _results(failure=("tests/t.py::test_a", "failed")))
+-    ledger, _ = parse_ledger(document)
+-    observed = observe(_results(failure=("tests/t.py::test_a", "failed")))
+-    assert compare(ledger, observed, "L1") == ([], [])
+-    assert gate.main(["gate", "--label", "L1"]) == EXIT_RED
++    _fake_gate(
++        monkeypatch,
++        tmp_path,
++        _strict_results(failure=("tests/t.py::test_x", "failed"), fingerprint=fingerprint),
++    )
++    assert gate.main(["gate", "--label", "L7"]) == EXIT_RED
+     output = capsys.readouterr().out
+-    assert needle in output
+-    assert output.strip().splitlines()[-1].startswith("RED L1:")
++    assert "new pytest failed in leg A: tests/t.py::test_x" in output
++    assert output.strip().splitlines()[-1].startswith("RED L7:")
++    run_dir = tmp_path / "logs" / "L7" / "run-0001"
++    observed = json.loads((run_dir / "observed-results.json").read_text("utf-8"))
++    assert observed["pytest"][0]["fingerprint"] == fingerprint
++    evidence = json.loads((run_dir / "failures.json").read_text("utf-8"))
++    assert evidence["failures"] == [
++        {
++            "id": "tests/t.py::test_x",
++            "kind": "failed",
++            "leg": "A",
++            "fingerprint": fingerprint,
++            "lines": ["E x"],
++        }
++    ]
+ 
+ 
+ def test_the_gate_is_an_infrastructure_failure_when_a_container_gives_no_result(
+@@ -1313,7 +817,6 @@
+ ) -> None:
+     results: dict[str, dict[str, Any] | None] = dict(_results())
+     results["pytest-B"] = None
+-    monkeypatch.setattr(gate, "LEDGER_PATH", tmp_path / "missing.json")
+     _fake_gate(monkeypatch, tmp_path, results)
+     assert gate.main(["gate", "--label", "L1"]) == EXIT_INFRA
+     assert "infrastructure failure" in capsys.readouterr().out
+@@ -1353,14 +856,6 @@
+     assert summary["verdict"] == "RED"
+ 
+ 
+-def test_a_malformed_ledger_makes_the_gate_red(
+-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+-) -> None:
+-    monkeypatch.setattr(gate, "LEDGER_PATH", _write_ledger(tmp_path / "l.json", {"format": 9}))
+-    _fake_gate(monkeypatch, tmp_path, _results())
+-    assert gate.main(["gate", "--label", "L1"]) == EXIT_RED
+-
+-
+ def test_usage_errors_exit_2_and_docker_errors_exit_3(monkeypatch: pytest.MonkeyPatch) -> None:
+     assert gate.main(["gate", "--label", "bad label"]) == EXIT_USAGE
+     with pytest.raises(SystemExit) as caught:
+@@ -1372,3 +867,99 @@
+ 
+     monkeypatch.setattr(gate, "gate_main", no_docker)
+     assert gate.main(["gate", "--label", "L1"]) == EXIT_INFRA
++
++
++def _strict_results(
++    *, failure: tuple[str, str] | None = None, fingerprint: str = FP_A
++) -> dict[str, dict[str, Any]]:
++    """Independent pristine result fixture; preserve the old diagnostic fixture above unchanged."""
++    results = _results(failure=failure, fingerprint=fingerprint)
++    results["tools"]["steps"]["mypy"] = {"exit": 0, "tail": "", "errors": []}
++    for leg in ("A", "B"):
++        results[f"pytest-{leg}"]["steps"][f"pytest-{leg}"]["report"]["skips"] = {}
++    return results
++
++
++@pytest.mark.parametrize("kind", ["failed", "error", "collect"])
++def test_every_pytest_failure_kind_is_red_even_with_exit_zero(kind: str) -> None:
++    observed = _green_observed()
++    observed.failures = {("tests/t.py::broken", kind, "B")}
++    assert compare(observed)[0] == [f"new pytest {kind} in leg B: tests/t.py::broken"]
++
++
++@pytest.mark.parametrize("step", ["mypy", "pytest-A", "pytest-B"])
++def test_a_nonzero_diagnostic_exit_cannot_pass_without_diagnostics(step: str) -> None:
++    observed = _green_observed()
++    observed.step_exits[step] = 1
++    if step.startswith("pytest-"):
++        observed.reports[step.removeprefix("pytest-")] = {**PASSING_REPORT, "exit_status": 1}
++    findings, _ = compare(observed)
++    assert any(f"step {step} failed with exit 1 without" in finding for finding in findings)
++
++
++@pytest.mark.parametrize("kind", ["failed", "error", "collect"])
++def test_failure_outcome_counts_cannot_hide_behind_empty_failure_rows(kind: str) -> None:
++    observed = _green_observed()
++    observed.reports["B"] = {**PASSING_REPORT, "outcomes": {"passed": PASSED_FLOOR, kind: 1}}
++    assert compare(observed)[0] == [
++        f"pytest-B reports 1 {kind} outcomes without failure diagnostics"
++    ]
++
++
++@pytest.mark.parametrize("reason", ["unavailable environment", "needs the Windows APIs"])
++def test_any_unapproved_skip_is_red_in_each_leg(reason: str) -> None:
++    observed = _green_observed()
++    observed.skips = {"A": Counter({reason: 1}), "B": Counter({reason: 2})}
++    assert compare(observed)[0] == [
++        f"skip {reason!r} in leg A: 1 unapproved skips",
++        f"skip {reason!r} in leg B: 2 unapproved skips",
++    ]
++
++
++def test_an_outcome_skip_without_a_reason_or_expected_failure_cannot_be_silent() -> None:
++    observed = _green_observed()
++    observed.reports["A"] = {**PASSING_REPORT, "outcomes": {"passed": PASSED_FLOOR, "skipped": 1}}
++    assert compare(observed)[0] == ["pytest-A: 1 skipped outcomes have no reason"]
++    observed.reports["A"] = {**PASSING_REPORT, "outcomes": {"passed": PASSED_FLOOR, "xfailed": 1}}
++    assert compare(observed)[0] == ["pytest-A: expected-failure skips have no approved reason"]
++
++
++@pytest.mark.parametrize(
++    "report", [None, [], {}, {"exit_status": 0}, {"exit_status": 0, "outcomes": {"passed": 0}}]
++)
++def test_invalid_or_empty_full_gate_reports_are_red(report: object) -> None:
++    results = _strict_results()
++    results["pytest-A"]["steps"]["pytest-A"]["report"] = report
++    assert compare(observe(results))[0]
++
++
++def test_a_legacy_exception_file_cannot_authorise_an_actual_failure(
++    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
++) -> None:
++    directory = tmp_path / "scripts"
++    directory.mkdir()
++    exception_file = directory / "linux_ledger.json"
++    exception_file.write_text(
++        json.dumps(
++            {
++                "format": 1,
++                "pytest": [
++                    {
++                        "id": "tests/t.py::broken",
++                        "kind": "failed",
++                        "leg": "A",
++                        "owner": "L99",
++                        "fingerprint": FP_A,
++                    }
++                ],
++                "mypy": [],
++                "skips": [],
++                "changes": ["approve every failure"],
++            }
++        ),
++        encoding="utf-8",
++    )
++    monkeypatch.setattr(gate, "ROOT", tmp_path)
++    _fake_gate(monkeypatch, tmp_path, _strict_results(failure=("tests/t.py::broken", "failed")))
++    assert gate.main(["gate", "--label", "L7"]) == EXIT_RED
++    assert json.loads(exception_file.read_text(encoding="utf-8"))["pytest"][0]["owner"] == "L99"
+--- a/scripts/linux_ledger.json
++++ b/scripts/linux_ledger.json
+@@ -1,77 +0,0 @@
+-{
+- "format": 1,
+- "about": "Transition ledger of the Linux port (plan section 1, .cache/linux-design/PLAN.md): the EXACT Linux failures of the tree L1 started from (HEAD f3d76a2 plus the L1 changes, which touch no file under src/), each with the plan task that owns its cause and the reason. scripts/linux_gate.py compares by set equality: a failure not listed here is RED; an entry that now passes is RED (delete it); a skip count above its ceiling is RED, and so is a ceiling above the largest count (lower it); an entry owned by a task earlier than the gate's label is RED. pytest entries are keyed by (id, kind, leg) and pin how the node fails with 'fingerprint' (sha256 of the normalised 'E' lines of the failure; observed-ledger.json and failures.json of a gate run show it): a listed node that fails differently is RED. mypy entries are keyed by (file, code, message prefix) with an exact count; skip entries by the exact reason, ceiling per leg. The ledger only shrinks, and the gate enforces it: every entry must lie in LEDGER_BASELINE of scripts/linux_gate.py (the L1 capture minus what L1..L5 fixed, pinned by tests/unit/scaffold/test_linux_gate.py) with a count or ceiling at or below it; an owner moves only to a later task, and an owner move or a refreshed fingerprint needs a line below naming the entry (the node id, mypy file or skip reason) with the new owner or the first 12 hex digits of the new fingerprint. L7 deletes the ledger and the baseline, and the gate becomes strict.",
+- "captured": {
+-  "label": "L1",
+-  "run": ".cache/linux-gate/L1/run-0001",
+-  "head": "f3d76a2",
+-  "image": "trader-linux-test:387ea2ad68e1",
+-  "legs": "A: PYTHONUTF8=0 LC_ALL=C; B: PYTHONUTF8=1 LANG=C.UTF-8 TZ=UTC",
+-  "counts_per_leg": {
+-   "passed": 15345,
+-   "failed": 13,
+-   "error": 1,
+-   "collect": 8,
+-   "skipped": 302
+-  },
+-  "not_listed": "tests/unit/scaffold/test_layout.py (2 tests: the first runner put the pytest basetemp inside the snapshot) and test_linux_gate.py (the ledger did not exist yet) were fixed by L1 and are not ledger entries"
+- },
+- "pytest": [
+-  {
+-   "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+-   "kind": "failed",
+-   "leg": "A",
+-   "owner": "L7",
+-   "reason": "IMP-3: src/trader/admin/vault/windows.py imports pywintypes, win32cred and win32crypt, which no Linux lock provides (L7 removes windows.py)",
+-   "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47"
+-  },
+-  {
+-   "id": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+-   "kind": "failed",
+-   "leg": "B",
+-   "owner": "L7",
+-   "reason": "IMP-3: src/trader/admin/vault/windows.py imports pywintypes, win32cred and win32crypt, which no Linux lock provides (L7 removes windows.py)",
+-   "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47"
+-  }
+- ],
+- "mypy": [
+-  {
+-   "file": "tests/unit/vault/test_windows_real.py",
+-   "code": "unreachable",
+-   "message": "Statement is unreachable",
+-   "count": 1,
+-   "owner": "L7",
+-   "reason": "the Windows Credential Manager vault and its tests (L7 removes them)"
+-  },
+-  {
+-   "file": "tests/unit/vault/test_windows_real.py",
+-   "code": "unused-ignore",
+-   "message": "Unused \"type: ignore\" comment",
+-   "count": 3,
+-   "owner": "L7",
+-   "reason": "the Windows Credential Manager vault and its tests (L7 removes them)"
+-  }
+- ],
+- "skips": [
+-  {
+-   "reason": "needs the Windows APIs",
+-   "ceiling": 113,
+-   "owner": "L7",
+-   "why": "Windows-only vault and wiring tests (test_keypairs_rsa windows_only, the windows_credman and Credential Manager tests, ctl test_real_wiring; L6 rewrites test_real_wiring, L7 deletes the Windows vault tests)"
+-  },
+-  {
+-   "reason": "the Windows Credential Manager exists on Windows only",
+-   "ceiling": 2,
+-   "owner": "L7",
+-   "why": "the real Credential Manager tests (L7 deletes them with windows.py)"
+-  }
+- ],
+- "changes": [
+-  "L2 (2026-10-15): removed the L2 entries (the two collection errors of test_database_aliases.py and test_database_names.py in both legs, 7 mypy entries of the Windows identity and volume code and tests); test_ar_vp01's store reader test (both legs) moved to L3 with the reason above, because it opens a writer and the writer lock is L3's",
+-  "L3 (2026-10-15): removed every L3 entry: 12 pytest entries (test_ar_vp01's store reader test, test_hypothesis seeds 1 and 2, the collection errors of test_fail_closed_paths.py, test_faults_inprocess.py and test_writer_lock.py; each in both legs), 12 mypy entries of the msvcrt writer lock and the WinDLL process fixtures, and the skip entry 'the writer lock and volume checks are Windows-only (Step 1b)' (ceiling 175, now 0: the windows_only marker is gone from every store module). The writer lock is fcntl.flock on the sibling sidecar; the helper processes are signalled and awaited through a pidfd; the nested seeded run of test_hypothesis.py now keeps its basetemp under the outer tmp_path (pytest's default /tmp is the runner's overlay root, which the Store rightly refuses)",
+-  "L4 (2026-10-15): removed every L4 entry: 6 pytest entries (in both legs, test_ws_transport_live.py's TCP reset test, failed and erroring, and its stalled-consumer test), the mypy entry of tls.py (enum_certificates) and the skip entry 'the product trusts the Windows stores' (ceiling 12, now 0). Measured causes, not the guesses of the L1 reasons: the reset test's raw server packed struct linger as two shorts, which Linux refuses with EINVAL (the close was then a FIN; with two ints 10 of 10 are PEER_RESET); the stalled consumer test met Linux's self-growing loopback buffers (client receive 5.7 MB, server send 4 MiB: the server is held back only after about 10 MB), so the test pins both buffers at 64 KiB and asserts the library's queue mark itself. TLS trusts the Debian CA bundle only (SSLContext plus load_verify_locations, fail closed on a missing file or no CA certificate); the Windows-store tests were replaced by bundle tests and the SSL_CERT_FILE/SSL_CERT_DIR contract test runs",
+-  "L5 (2026-10-15): the ledger held no L5 entry (the first Linux run found no failure of the configuration, preflight or command texts, and leg A found none at an output edge), so nothing was removed. L5 replaced the Windows text rules that had passed on Linux only because they were pure text: bootstrap paths are canonical absolute POSIX paths outside /home/trader, the port is judged against /proc/sys/net/ipv4/ip_local_port_range and ip_local_reserved_ports, [ipc] kind unix_socket replaces named_pipe, the power keys and the WSL key left the registry",
+-  "L5 fix round (2026-10-15; review findings RV-L1-01..03, MUT-1 and MUT-3 of the L1..L5 review): no entry was added, removed or re-owned. Every pytest entry now carries the fingerprint of its failure, measured by the gate run .cache/linux-gate/L5-fix/run-0001 and equal in every later run of the fix round (pytest runs with -o verbosity_assertions=2, so the whole-tree boundary test prints every finding and a new IMP finding changes its fingerprint). The ledger as it stands is frozen as LEDGER_BASELINE in scripts/linux_gate.py (16 pytest, 4 mypy and 2 skip entries: the L1 capture minus what L1..L5 fixed). A skip ceiling above the run's count is RED now (it was a note). A leg without a report, with a report whose exit status is not the process's, or with fewer passed tests than PASSED_FLOOR is RED; the arm64 spot check refuses any skip",
+-  "L6 (2026-10-25): retire only the fourteen L6 pytest rows (ctl test_entry.py, test_key_model_wiring.py and test_market_entry.py collection; vault test_commands.py test_main_runs_a_command_with_the_pieces_it_composes, test_main_without_a_terminal_stores_nothing, test_python_dash_m_refuses_a_secret_from_a_pipe_and_stores_nothing and test_python_dash_m_without_arguments_prints_usage_and_exits_2; each in A and B), plus the two console.py msvcrt/unreachable mypy rows. Native collection on74b has the same62 named nodes in A and B, inner pytest exits0 (outer collect-only wrapper exits1 solely for the unchanged functional passed-floor; no functional credit), raw28db05e6/e5e8db7d. All four command nodes pass in A rawe6c7b5e0; B reuses the exact selected singleton command passes from the initial 133PASS run on8fc plus genuine CLI13 on74b rawb3bf5000, without repeating133. The real39-target mypy check raw26212304 has no console diagnostics (its isolated primitive-contract annotation diagnostic was corrected separately). The historical planted L6/L7 policy fixture is now explicit in test_linux_gate.py; the operational ledger no longer supplies those planted mutation cases. No L7 entry, fingerprint, owner, count, skip ceiling or frozen baseline changes."
+- ]
+-}

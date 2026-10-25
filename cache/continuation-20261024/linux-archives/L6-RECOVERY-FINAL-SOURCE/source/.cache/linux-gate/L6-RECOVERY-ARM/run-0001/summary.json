@@ -1,0 +1,59 @@
+{
+ "label": "L6-RECOVERY-ARM",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-25T08:04:59.852072+00:00",
+ "machine": "aarch64",
+ "python": "3.14.8",
+ "max_rss_kib": 338696,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 27.9,
+   "tail": "{\"files\": 1301, \"directories\": 136, \"skipped\": 0}",
+   "files": 1301,
+   "directories": 136,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 52.8,
+   "tail": ""
+  },
+  "pip-check": {
+   "exit": 0,
+   "seconds": 11.2,
+   "tail": "No broken requirements found."
+  },
+  "vp08-runtime": {
+   "exit": 0,
+   "seconds": 49.4,
+   "tail": "      \"version\": \"17.2\"\n    },\n    {\n      \"module\": \"httpx2\",\n      \"distribution\": \"httpx2\",\n      \"ok\": true,\n      \"version\": \"2.13.1\"\n    },\n    {\n      \"module\": \"mcp\",\n      \"distribution\": \"mcp\",\n      \"ok\": true,\n      \"version\": \"2.3.0\"\n    },\n    {\n      \"module\": \"cryptography\",\n      \"distribution\": \"cryptography\",\n      \"ok\": true,\n      \"version\": \"50.0.2\"\n    },\n    {\n      \"module\": \"cryptography.hazmat.primitives.asymmetric.ed25519\",\n      \"distribution\": \"cryptography\",\n      \"ok\": true,\n      \"version\": \"50.0.2\"\n    },\n    {\n      \"module\": \"cryptography.hazmat.primitives.asymmetric.rsa\",\n      \"distribution\": \"cryptography\",\n      \"ok\": true,\n      \"version\": \"50.0.2\"\n    },\n    {\n      \"module\": \"numpy\",\n      \"distribution\": \"numpy\",\n      \"ok\": true,\n      \"version\": \"2.5.3\"\n    }\n  ]\n}"
+  },
+  "vp08-dev": {
+   "exit": 0,
+   "seconds": 43.2,
+   "tail": "      \"version\": \"6.168.5\"\n    },\n    {\n      \"module\": \"coverage\",\n      \"distribution\": \"coverage\",\n      \"ok\": true,\n      \"version\": \"7.16.2\"\n    },\n    {\n      \"module\": \"pytest_cov\",\n      \"distribution\": \"pytest-cov\",\n      \"ok\": true,\n      \"version\": \"7.1.0\"\n    },\n    {\n      \"module\": \"mypy.version\",\n      \"distribution\": \"mypy\",\n      \"ok\": true,\n      \"version\": \"2.4.0\"\n    },\n    {\n      \"module\": \"importlinter\",\n      \"distribution\": \"import-linter\",\n      \"ok\": true,\n      \"version\": \"2.15\"\n    },\n    {\n      \"module\": \"grimp\",\n      \"distribution\": \"grimp\",\n      \"ok\": true,\n      \"version\": \"3.17\"\n    },\n    {\n      \"module\": \"setuptools\",\n      \"distribution\": \"setuptools\",\n      \"ok\": true,\n      \"version\": \"84.0.0\"\n    }\n  ]\n}"
+  },
+  "ruff-src": {
+   "exit": 0,
+   "seconds": 3.2,
+   "tail": "All checks passed!"
+  },
+  "pytest-spot": {
+   "exit": 0,
+   "seconds": 915.0,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 1321
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

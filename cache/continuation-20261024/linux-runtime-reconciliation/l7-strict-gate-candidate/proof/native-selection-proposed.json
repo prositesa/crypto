@@ -1,0 +1,30 @@
+{
+  "module_collection_count": "UNMEASURED until actual pytest; no fabricated pass count",
+  "mutations_proposed_only": [
+    {
+      "fault": "Ignore an actual pytest/collect failure",
+      "primary": "test_every_pytest_failure_kind_is_red_even_with_exit_zero"
+    },
+    {
+      "fault": "Allow a mypy error or exit1 without diagnostics",
+      "primary": "test_every_mypy_error_is_red_without_prefix_or_count_exceptions / test_a_nonzero_diagnostic_exit_cannot_pass_without_diagnostics"
+    },
+    {
+      "fault": "Permit a new skip or skip-without-reason",
+      "primary": "test_any_unapproved_skip_is_red_in_each_leg / test_an_outcome_skip_without_a_reason_or_expected_failure_cannot_be_silent"
+    },
+    {
+      "fault": "Remove report/status/floor checks",
+      "primary": "retained exact no-report/status/floor oracles and test_invalid_or_empty_full_gate_reports_are_red"
+    },
+    {
+      "fault": "Re-enable arbitrary exception JSON as a waiver",
+      "primary": "test_a_legacy_exception_file_cannot_authorise_an_actual_failure"
+    }
+  ],
+  "selection": [
+    "tests/unit/scaffold/test_linux_gate.py"
+  ],
+  "status": "PROPOSED_ONLY_NOT_EXECUTED",
+  "why_whole_own_module": "Strict judging API/export retirement, actual report/fingerprint ports, recorder hooks and container orchestration invariants share this owned module. No broader old1190/133/49/Phase4 cohort proposed. ROOT may choose focused controlled tests first and schedules actual Linux after coherent apply/L6 acceptance."
+}

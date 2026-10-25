@@ -1,0 +1,274 @@
+{
+  "evidence_pins": {
+    "gate-L6-CLOSURE-result.json": "af90a0065e8340c3a277ce75db36c1faf02416e235807f21906b4e1319fcb487",
+    "source\\.cache\\linux-gate\\L6-CLOSURE\\run-0001\\failures.json": "7db2ece3402b8f0ce4fbd952cb7c2353d9c6318cdf743a5ccff0879637379c26",
+    "source\\.cache\\linux-gate\\L6-CLOSURE\\run-0001\\pytest-A.log": "a3bad9964dadd6fd6a440b05e63d0e0ca4a25ae4a54ac4f39141b49cbae08b32",
+    "source\\.cache\\linux-gate\\L6-CLOSURE\\run-0001\\pytest-B.log": "d242a580ff658b29cf45a5e07ed3482e26f794fb0d9a9476a68074fd62577029",
+    "source\\.cache\\linux-gate\\L6-CLOSURE\\run-0001\\summary.json": "7bcd70311831551331dbfa0dadf28d2595e9696f8aeb1efdc3c68002d532881f"
+  },
+  "failure_inventory": {
+    "tests/architecture/test_import_contracts_sb.py::test_each_door_breaks_exactly_the_safe_box_contracts_that_close_it[the risk engine seals]": [
+      {
+        "fingerprint": "5cd77097f50cc3218e32ecb41a95d63e1b764874c5b5758144df7d77334ecd3a",
+        "kind": "failed",
+        "leg": "A"
+      },
+      {
+        "fingerprint": "5cd77097f50cc3218e32ecb41a95d63e1b764874c5b5758144df7d77334ecd3a",
+        "kind": "failed",
+        "leg": "B"
+      }
+    ],
+    "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries": [
+      {
+        "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47",
+        "kind": "failed",
+        "leg": "A"
+      },
+      {
+        "fingerprint": "035b2369db979e3797d6801c5aa5b580e364a3614a25e266a84d92d2eb1e8e47",
+        "kind": "failed",
+        "leg": "B"
+      }
+    ],
+    "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8": [
+      {
+        "fingerprint": "18b7f58f6c33c8a416f6f16b42a38cf297fa1aa25c78885e607d0585d7dcd145",
+        "kind": "failed",
+        "leg": "A"
+      },
+      {
+        "fingerprint": "18b7f58f6c33c8a416f6f16b42a38cf297fa1aa25c78885e607d0585d7dcd145",
+        "kind": "failed",
+        "leg": "B"
+      }
+    ],
+    "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[intel.]": [
+      {
+        "fingerprint": "dded252b606929054d04476c4ee9328a6e18cbae983bfd93426e2a25310bd7e7",
+        "kind": "failed",
+        "leg": "A"
+      },
+      {
+        "fingerprint": "dded252b606929054d04476c4ee9328a6e18cbae983bfd93426e2a25310bd7e7",
+        "kind": "failed",
+        "leg": "B"
+      }
+    ],
+    "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[trigger.]": [
+      {
+        "fingerprint": "c1a5e22c2f904c1f5ccd948a02b529a95ed5dee9997c677f12015296e1662e52",
+        "kind": "failed",
+        "leg": "A"
+      },
+      {
+        "fingerprint": "c1a5e22c2f904c1f5ccd948a02b529a95ed5dee9997c677f12015296e1662e52",
+        "kind": "failed",
+        "leg": "B"
+      }
+    ],
+    "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_above_the_virtual_leverage_bound_is_refused_with_its_code[SIMULATION]": [
+      {
+        "fingerprint": "e42682642d4c12cdcb2722804fc1bd1c2fbbad9b078448f54f140efe1e9516b5",
+        "kind": "failed",
+        "leg": "A"
+      }
+    ],
+    "tests/unit/vault/test_commands.py::test_generate_says_how_to_copy_the_key_and_not_to_save_it_with_a_redirect": [
+      {
+        "fingerprint": "084dab9c736cbb640fc813671c1b35dcdf0eb1e2579af40c2963da72ef016a22",
+        "kind": "failed",
+        "leg": "A"
+      },
+      {
+        "fingerprint": "abe62267d8f364ec09683d4dcf5582b2b959972262ccad588aae6f79d5a3f909",
+        "kind": "failed",
+        "leg": "B"
+      }
+    ],
+    "tests/unit/vault/test_commands.py::test_public_says_on_stderr_how_to_copy_the_key_and_not_to_save_it_with_a_redirect": [
+      {
+        "fingerprint": "089b9d08e74ea83a88075287bf9a67064cb75f9b2fbfb8851c189266cc2ba8e6",
+        "kind": "failed",
+        "leg": "A"
+      },
+      {
+        "fingerprint": "089b9d08e74ea83a88075287bf9a67064cb75f9b2fbfb8851c189266cc2ba8e6",
+        "kind": "failed",
+        "leg": "B"
+      }
+    ]
+  },
+  "findings": [
+    {
+      "cause": "existing negative fixture imports cryptography.hazmat.primitives.ciphers.aead in trader.risk; new valid AR-B-01-VAULT-PRIMITIVES overlaps AR-SB-03, expected exact singleton stale",
+      "cause_status": "PROVEN",
+      "id": "contract-overlap",
+      "legs": [
+        "A",
+        "B"
+      ],
+      "lines": [
+        133,
+        134,
+        135,
+        136
+      ],
+      "minimal_path": "tests/architecture/test_import_contracts_sb.py",
+      "node": "tests/architecture/test_import_contracts_sb.py::test_each_door_breaks_exactly_the_safe_box_contracts_that_close_it[the risk engine seals]",
+      "owner": "ROOT to claim",
+      "proposal": "only this param expected exact pair {SB03, AR-B-01-VAULT-PRIMITIVES}; retain strict exact set and original source fixture/contracts"
+    },
+    {
+      "cause": "tests/unit/vault/test_linux_vault_vectors.py26 explicitly calls _DATA.read_text(encoding=\"ascii\") against unchanged ENC-3 rule",
+      "cause_status": "PROVEN",
+      "id": "utf8",
+      "legs": [
+        "A",
+        "B"
+      ],
+      "lines": [
+        26
+      ],
+      "minimal_path": "tests/unit/vault/test_linux_vault_vectors.py",
+      "node": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+      "owner": "ROOT to claim",
+      "proposal": "change only literal to utf-8; public KAT JSON is UTF8-compatible ASCII, unchanged bytes/schema/oracles; no scanner waiver"
+    },
+    {
+      "cause": "actual refused.verdict singleton CALC_FAILURE at212 instead of native virtual G7 LIMIT_LIQUIDATION_BUFFER; detailed native exception/stage/policy/bound/clock absent in raw failure",
+      "cause_status": "NATIVE_REFUSAL_PROVEN_INTERNAL_CAUSE_NOT_RECORDED",
+      "id": "paper-simulation",
+      "legs": [
+        "A"
+      ],
+      "lines": [
+        192,
+        203,
+        207,
+        208,
+        210,
+        212
+      ],
+      "minimal_path": "tests/unit/ctl/test_paper_engine_end_to_end.py",
+      "node": "tests/unit/ctl/test_paper_engine_end_to_end.py::test_an_entry_above_the_virtual_leverage_bound_is_refused_with_its_code[SIMULATION]",
+      "owner": "ROOT to claim diagnostic; no source edit/native yet",
+      "proposal": "claim single test file; add failure-only safe diagnostic context to unchanged exact reason-code assertion: actual verdict gates.notes/binding/hash fields + actual collected scalar status if already retained; no new clock read substituted for past reading; if needed observation-only native bound/clock call wrapper must preserve actual call/return/throw. Then only original failed SIMULATION node once on source-pinned archive after root release. Passing alone does not explain old cause. No product fix until actual cause.",
+      "source_flow": [
+        "fresh _runtime(book) uses real native SystemClock",
+        "_rig obtains owned corrected moment then retimes manual facts; no old shared runtime fixture here",
+        "native PaperLeverageBound reads brackets/view then owned clock; unusable returns GuardUnavailable and unknown bound",
+        "FixedStageA reads same owned clock, asserts non-None, retains actual moment",
+        "collector guard/leverage selection then StageA pin; engine catches native collection/binding/evaluation/publication failures as CALC_FAILURE with existing gates.notes EVALUATE_FAULT/<stage>",
+        "pure L0 evaluation can independently refuse CALC_FAILURE for unavailable guard/leverage; same code not a unique exception identity"
+      ]
+    },
+    {
+      "cause": "historical-platform disclaimer was inserted into literal GL2.14 owner cells before ARCHITECTURE, MARKET_INTELLIGENCE",
+      "cause_status": "PROVEN",
+      "id": "documented-owner",
+      "legs": [
+        "A",
+        "B"
+      ],
+      "nodes": [
+        "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[intel.]",
+        "tests/unit/config/test_documented_names.py::test_every_namespace_rule_of_the_registry_is_a_row_of_gl_2_14[trigger.]"
+      ],
+      "owner": "ROOT owns docs repair; no registry/test weakening"
+    },
+    {
+      "cause": "old tests demand Windows pipe clip while actual newly authorized Linux console text gives PUBLIC-only container-terminal copy and unchanged UTF8/ASCII/noBOM/private-half warning",
+      "cause_status": "PROVEN",
+      "id": "clipboard-notes",
+      "legs": [
+        "A",
+        "B"
+      ],
+      "nodes": [
+        "tests/unit/vault/test_commands.py::test_generate_says_how_to_copy_the_key_and_not_to_save_it_with_a_redirect",
+        "tests/unit/vault/test_commands.py::test_public_says_on_stderr_how_to_copy_the_key_and_not_to_save_it_with_a_redirect"
+      ],
+      "owner": "ROOT owns exact tests/current-source expected instruction; never restore Windows runtime instruction"
+    },
+    {
+      "cause": "orphan retained windows.py imports pywintypes/win32cred/win32crypt absent on Linux; genuine L7 retirement work already owned separately, no waiver",
+      "cause_status": "PREEXISTING_L7_DEBT",
+      "id": "known-L7",
+      "legs": [
+        "A",
+        "B"
+      ],
+      "node": "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries"
+    }
+  ],
+  "known_L7_leg_findings": 2,
+  "new_leg_findings": 13,
+  "new_unique_nodes": 7,
+  "next": "ROOT claims exact deterministic repairs and one paper diagnostic test file; existing f713 full gate continues naturally, no restart/cancellation",
+  "retained_passes": {
+    "A": 34968,
+    "B": 34969,
+    "not_whole_GREEN": true
+  },
+  "source": {
+    "exit": 1,
+    "head": "924887c1786a967808e4b7865ea29e4e2b501a70",
+    "log_sha256": "4a07e64d19badf7f6150d07911503a2f3852535430e34b92d9e184c940c29b8b",
+    "source_unchanged": true
+  },
+  "source_pins": {
+    "docs/GLOSSARY.md": {
+      "archive_sha256": "f23e33fd911ffbe22246d18f8dfcc28b126582f2e6299489f5567f8f33f1f4d8",
+      "current_worktree_sha256": "f23e33fd911ffbe22246d18f8dfcc28b126582f2e6299489f5567f8f33f1f4d8",
+      "same_current": true
+    },
+    "src/trader/risk/engine.py": {
+      "archive_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "current_worktree_sha256": "f2b979f6a081a84afa574d3fa6571d188c738ff371658b327488e25cfe7a8ec2",
+      "same_current": true
+    },
+    "src/trader/risk/inputs.py": {
+      "archive_sha256": "b96a78deb6f3ad96e0a43957c723891526d72407053254fb45db04c3ff5dbf50",
+      "current_worktree_sha256": "b96a78deb6f3ad96e0a43957c723891526d72407053254fb45db04c3ff5dbf50",
+      "same_current": true
+    },
+    "src/trader/risk/paper_leverage.py": {
+      "archive_sha256": "38df86d8e46c33e76c245432f16b4126280760f86204e6dab8b1b8919d9a993b",
+      "current_worktree_sha256": "38df86d8e46c33e76c245432f16b4126280760f86204e6dab8b1b8919d9a993b",
+      "same_current": true
+    },
+    "tests/architecture/test_import_contracts_sb.py": {
+      "archive_sha256": "e218598eb7f3ebc87d22ad8abafef0b01d67ec95bfd23579580c4319141fae11",
+      "current_worktree_sha256": "e218598eb7f3ebc87d22ad8abafef0b01d67ec95bfd23579580c4319141fae11",
+      "same_current": true
+    },
+    "tests/unit/ctl/test_paper_engine_end_to_end.py": {
+      "archive_sha256": "63915779767bcbf2d5018be4094a0897ef427750eda1894c29fe9efe260b9e6e",
+      "current_worktree_sha256": "63915779767bcbf2d5018be4094a0897ef427750eda1894c29fe9efe260b9e6e",
+      "same_current": true
+    },
+    "tests/unit/ctl/test_risk_engine_wiring.py": {
+      "archive_sha256": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d",
+      "current_worktree_sha256": "5f1cb6768704d596262e42ecbeed2145c4ee0bd7780829c5482f8733a475e38d",
+      "same_current": true
+    },
+    "tests/unit/risk/test_collector.py": {
+      "archive_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+      "current_worktree_sha256": "694312fb1b6e6ee14e15d3eee6af9cd66c434c36163ccae4032fb8c61c36d543",
+      "same_current": true
+    },
+    "tests/unit/vault/test_commands.py": {
+      "archive_sha256": "019656482370c518bd1a0f2e8933bf47d9426c12c08dcef4704e39c2b16a8580",
+      "current_worktree_sha256": "019656482370c518bd1a0f2e8933bf47d9426c12c08dcef4704e39c2b16a8580",
+      "same_current": true
+    },
+    "tests/unit/vault/test_linux_vault_vectors.py": {
+      "archive_sha256": "41e33986c5b7250b9ffc6be68e03199cd205263c6c4ca9bb503c84320f6da325",
+      "current_worktree_sha256": "41e33986c5b7250b9ffc6be68e03199cd205263c6c4ca9bb503c84320f6da325",
+      "same_current": true
+    }
+  },
+  "status": "READ_ONLY_TRIAGE_SIX_DETERMINISTIC_CAUSES_AND_ONE_PAPER_INTERNAL_CAUSE_OPEN",
+  "work_done": "JSON/source read only; no product imports, native/tests, tracked/Git changes or waiver"
+}

@@ -413,7 +413,7 @@ def _sealed_context(launch: Launch, paths: RunPaths, invocation: Invocation) -> 
         },
         ensure_ascii=True,
         separators=(",", ":"),
-    ).encode("ascii")
+    ).encode("utf-8")
     if len(data) > _MAX_CONTEXT:
         raise HelperError("rendered context exceeds bound")
     descriptor = os.memfd_create("image-exec", os.MFD_CLOEXEC | os.MFD_ALLOW_SEALING)
@@ -566,9 +566,9 @@ def _validate_dropped(parent: int, uid: int) -> None:
         or _prctl(_PR_GET_NO_NEW_PRIVS) != 1
     ):
         raise HelperError("post-drop process identity mismatch")
-    status = Path("/proc/self/status").read_text(encoding="ascii")
-    values = dict(line.split(":", 1) for line in status.splitlines() if ":" in line)
-    for key in ("CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb"):
+    status = Path("/proc/self/status").read_bytes()
+    values = dict(line.split(b":", 1) for line in status.splitlines() if b":" in line)
+    for key in (b"CapInh", b"CapPrm", b"CapEff", b"CapBnd", b"CapAmb"):
         if int(values[key].strip(), 16) != 0:
             raise HelperError("post-drop capabilities remain")
     if os.getpgrp() != os.getpid() or os.getppid() != parent:
@@ -681,7 +681,7 @@ def _group_rss(pid: int) -> int:
         if not entry.name.isdecimal():
             continue
         try:
-            fields = (entry / "stat").read_text(encoding="ascii").rsplit(")", 1)[1].split()
+            fields = (entry / "stat").read_bytes().rsplit(b")", 1)[1].split()
         except (FileNotFoundError, ProcessLookupError):
             continue
         if int(fields[2]) == pid:
@@ -777,6 +777,7 @@ def _serve_connection(
     child: _Child | None = None
     completed = False
     handed_off = False
+    primary_error: BaseException | None = None
     try:
         invocation = policy.render(launch, paths)
         _invocation(invocation, launch, paths)
@@ -790,17 +791,34 @@ def _serve_connection(
         result = _monitor(child, connection, clock)
         completed = True
         return result
+    except BaseException as error:
+        primary_error = error
+        raise
     finally:
         try:
-            if child is not None:
-                _close((child.ready,))
-                if not handed_off:
-                    _close(child.stdio)
-                if not completed:
-                    _terminate(child, clock)
-        finally:
-            # Stage cleanup is independent of resource/clock observations and reap errors.
-            shutil.rmtree(paths.run)
+            _finish_stage(child, paths, clock, completed=completed, handed_off=handed_off)
+        except BaseException as cleanup_error:
+            if primary_error is not None:
+                raise BaseExceptionGroup(
+                    "IMAGE call and cleanup failed", [primary_error, cleanup_error]
+                ) from None
+            raise
+
+
+def _finish_stage(
+    child: _Child | None, paths: RunPaths, clock: ClockPort, *,
+    completed: bool, handed_off: bool,
+) -> None:
+    try:
+        if child is not None:
+            _close((child.ready,))
+            if not handed_off:
+                _close(child.stdio)
+            if not completed:
+                _terminate(child, clock)
+    finally:
+        # Stage cleanup is independent of resource/clock observations and reap errors.
+        shutil.rmtree(paths.run)
 
 
 def serve_connection(

@@ -296,7 +296,7 @@ def _root_fixture() -> _Fixture:
             env={"PATH": "/usr/bin:/bin", "LC_ALL": "C"},
             timeout=5,
         )
-        text = help_result.stdout.decode("ascii")
+        text = help_result.stdout.decode("utf-8")
         if help_result.returncode != 0 or not all(option in text for option in required):
             raise RuntimeError("ROOT_NATIVE_INFRA: required native wrapper feature missing")
     root = Path(tempfile.mkdtemp(prefix="brain-image-fixture-", dir="/run"))
@@ -326,12 +326,12 @@ def _fake_cli_text() -> str:
         "from pathlib import Path\n"
         "mode,inputs,marker=sys.argv[1:]\n"
         "initial_umask=os.umask(0o077)\n"
-        "Path(marker).write_text('entered',encoding='ascii')\n"
+        "Path(marker).write_text('entered',encoding='utf-8')\n"
         "if mode in ('timeout','cancel','parent-death','rss','grace-clock-fault'):\n"
         " signal.signal(signal.SIGTERM,signal.SIG_IGN)\n"
         " if mode=='grace-clock-fault':\n"
         "  def survive_term(*unused): Path(marker).write_text('term-seen '+str("
-        "os.getpid()),encoding='ascii')\n"
+        "os.getpid()),encoding='utf-8')\n"
         "  signal.signal(signal.SIGTERM,survive_term)\n"
         " print(json.dumps({'pid':os.getpid()}),flush=True)\n"
         " if mode=='rss': memory=bytearray(1537*1024*1024)\n"
@@ -357,7 +357,7 @@ def _fake_cli_text() -> str:
         "] for p in Path(inputs).iterdir()},\n"
         " 'dirs':{p.name:[p.stat().st_uid,p.stat().st_gid,p.stat().st_mode&511]"
         " for p in Path(inputs).parent.iterdir()},\n"
-        " 'blocked':blocked,'stdin':sys.stdin.buffer.read().decode('ascii')}\n"
+        " 'blocked':blocked,'stdin':sys.stdin.buffer.read().decode('utf-8')}\n"
         "print(json.dumps(result,sort_keys=True),flush=True)\n"
     )
 
@@ -407,14 +407,14 @@ def _client(path: Path, report: int, uid: int, mode: str) -> None:
                 assert connection.recv(1) == b""
                 result = {
                     "ok": True,
-                    "stdout": stdout.decode("ascii"),
-                    "stderr": stderr.decode("ascii"),
+                    "stdout": stdout.decode("utf-8"),
+                    "stderr": stderr.decode("utf-8"),
                 }
             finally:
                 helper._close(stdio[1:])
     except BaseException as error:  # noqa: BLE001 - isolated fixture process reports only type.
         result = {"ok": False, "error_type": type(error).__name__}
-    os.write(report, json.dumps(result).encode("ascii"))
+    os.write(report, json.dumps(result).encode("utf-8"))
     os._exit(0)
 
 
@@ -447,7 +447,7 @@ class _GraceFaultClock:
 
     def monotonic_ns(self) -> int:
         for marker in self.runs.glob("*/cwd/target-entered"):
-            value = marker.read_text(encoding="ascii")
+            value = marker.read_text(encoding="utf-8")
             if value.startswith("term-seen "):
                 self.child_pid = int(value.removeprefix("term-seen "))
                 raise _ClockObservationError("synthetic post-ready grace clock failure")
@@ -608,7 +608,7 @@ def _parent_death_native(fixture: _Fixture, *, race: bool) -> None:
             assert os.WIFSTOPPED(stopped)
         else:
             assert _read_all(child.ready) == b"R"
-        os.write(write_fd, str(child.pid).encode("ascii"))
+        os.write(write_fd, str(child.pid).encode("utf-8"))
         os.close(write_fd)
         select.select([], [], [], _FIXTURE_TIMEOUT)
         os._exit(99)
@@ -633,11 +633,28 @@ def _parent_death_native(fixture: _Fixture, *, race: bool) -> None:
         assert library.prctl(36, 0, 0, 0, 0) == 0
 
 
+def _unicode_comm_native(fixture: _Fixture) -> None:
+    # Native unrelated process comm is not required to be ASCII (or valid UTF-8).
+    old_name = Path("/proc/self/comm").read_bytes().rstrip(b"\n")
+    name = b"image-\xc3\xa9"
+    library = ctypes.CDLL(None, use_errno=True)
+    if library.prctl(15, ctypes.c_char_p(name), 0, 0, 0) != 0:
+        raise RuntimeError("ROOT_NATIVE_INFRA: native process rename unavailable")
+    try:
+        assert Path("/proc/self/comm").read_bytes().rstrip(b"\n") == name
+        # The helper scans this actual unrelated comm while supervising its own CLI group.
+        _inspect_native(fixture)
+    finally:
+        if library.prctl(15, ctypes.c_char_p(old_name), 0, 0, 0) != 0:
+            raise RuntimeError("ROOT_NATIVE_INFRA: native process name restore failed")
+
+
 def _native_main() -> None:
     fixture = _root_fixture()
     findings: list[str] = []
     try:
-        _inspect_native(fixture)
+        _unicode_comm_native(fixture)
+        findings.append("actual_nonASCII_unrelated_comm_does_not_break_native_RSS_scan")
         findings.append("actual1120_peer_1101_child_caps_nnp_pgid_limits_fds_directories")
         for uid in (1000, 1101, 1131):
             _, report = _run_native(fixture, "inspect", uid=uid)

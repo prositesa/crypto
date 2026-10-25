@@ -1,0 +1,84 @@
+{
+  "schema": "independent-source-review-v1",
+  "reviewer": "Codex /root/mv14c_review",
+  "date": "2026-10-25",
+  "status": "CHANGES_REQUESTED",
+  "source_ready_sha256": "204ed09334a6c4df66e0509af86b50f0e33281b6caf4e3bcec422cd9fbaaabbe",
+  "source_files": [
+    {
+      "path": "deploy/router/brain_spawn_helper.py",
+      "sha256": "fcf344a9d888e4791203be08096ae83341bdaabf62af88f58b0aa5e02d6bdce6",
+      "bytes": 28709
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_spawn_helper.py",
+      "sha256": "6e205a48c6f2e8386fe761de1c299be3610b20c9397cef9b502f30a957ee646d",
+      "bytes": 26170
+    }
+  ],
+  "scope": "Only the two frozen IMAGE kernel/component source and test files. Original B6/server/profile cohorts and all source outside these files were reused without re-review.",
+  "new_executions": 0,
+  "native_tests_run_by_reviewer": 0,
+  "producer_imports_by_reviewer": 0,
+  "source_edits": 0,
+  "git_changes": 0,
+  "new_kill_credit": 0,
+  "findings": [
+    {
+      "id": "IMAGE-TEARDOWN-OBSERVATION-FAILURE",
+      "priority": "P1",
+      "path": "deploy/router/brain_spawn_helper.py",
+      "lines": [
+        702,
+        709,
+        784,
+        791
+      ],
+      "evidence": "_terminate performs _now(clock) and _group_rss before unconditional SIGKILL/waitpid. Their valid exception paths escape before KILL/reap; _serve_connection finally then aborts before shutil.rmtree. A TERM-ignoring owned child and its staged run can remain.",
+      "required_repair": "Make KILL and waitpid unconditional despite grace-observation failure, and guarantee stage removal even when teardown raises. Preserve honest failure status rather than inventing successful Exit.",
+      "missing_control": "Genuine-root child ignoring TERM, with a delegated real SystemClock that faults only after ready; prove exact child reaped and run directory removed. No fake UID/time proof.",
+      "basis": "Source control-flow review; not a native reproduced result. Author KR4 accepted finding and is preparing an immutable V2."
+    },
+    {
+      "id": "IMAGE-NONASCII-PROC-COMM",
+      "priority": "P2",
+      "path": "deploy/router/brain_spawn_helper.py",
+      "lines": [
+        676,
+        688
+      ],
+      "evidence": "_group_rss decodes the entire /proc/<pid>/stat using ASCII before discarding comm. Native process comm is not constrained to ASCII by this API, and every /proc entry is inspected; a non-ASCII name causes UnicodeDecodeError before numeric group/RSS fields are reached. Existing ASCII synthetic fixture does not exercise this.",
+      "required_repair": "Read bytes, split after the final b\")\", and parse numeric tail fields with the exact existing pgrp/RSS indices and arithmetic; retain vanished-process handling without broadly suppressing errors.",
+      "missing_control": "An actual root fixture parent with native UTF8 PR_SET_NAME during inspect, restoring its original comm afterwards; actual launch and RSS supervision must complete.",
+      "basis": "Source-supported native input-domain finding; not executed by reviewer. Author KR4 accepted finding and proposed bytes-tail parsing plus genuine root comm control."
+    }
+  ],
+  "reviewed_boundaries": [
+    "Linux/euid0 single-main-thread admission precedes policy/request handling; SO_PEERCRED must be actual1120.",
+    "Missing root-owned policy/clock/run-root/timeout remains HELD. The request cannot supply trusted Launch, render, tree verifier, or explicit keyword composition.",
+    "Launch ties provider to fixed110x UID; populated tree pin alone is not proof. Real verification is called before stage and immediately before fork; SF1 implementation remains absent.",
+    "Root-protected binary/interpreter/bridge/wrappers, root-owned staged inputs, cli-owned private home/cwd/tmp, and explicit bounded environment/argv/input bytes were inspected.",
+    "Root-created sealed memfd and native parent identity authorize the private bridge. The bridge validates post-drop UID/GID/groups/caps/NNP/PGID/PDEATHSIG and closes authority descriptors before CLI exec.",
+    "Three pipe directions/identities/CLOEXEC and unexpected SCM_RIGHTS disposal are explicit; stdio is not handed over before native exec notice EOF confirms the restricted exec transition.",
+    "Process-group RSS and timeout/cancel monitoring, unreaped leader PID retention, TERM5 then KILL semantics and fixed outcome boundaries were inspected, with the two findings above.",
+    "Ordinary pytest requires actual1000; supplemental root entry is separate and refuses missing native capabilities/tools instead of skipping or faking UID. The root fixture uses actual1120 client and1101 child, native kernel observations, real parent-death scheduling barriers and scoped cleanup."
+  ],
+  "test_plan_qualification": {
+    "ordinary_uid1000_static_expected": 21,
+    "supplemental_genuine_root_static_controls": 13,
+    "actual_native_results": null,
+    "notes": "Counts are source plan only. No test collection, module import or native execution by this reviewer. Root supplementary user0 must not replace official default1000 gate."
+  },
+  "explicit_open_boundaries": [
+    "Concrete SF1/table production loader",
+    "Root listener/attestd and actual ExecutionPort wiring",
+    "Actual installed provider CLI/tool behavior and full IMAGE/C12 acceptance",
+    "Four UNKNOWN production pins and runtime registration/attestation",
+    "Any native V2 verification after these source repairs"
+  ],
+  "unchanged_authority": "No SlotPool, policy, caps, timeout, RSS, gate, profile or existing server/profiles65/149 relaxation is proposed. Process-group scope is preserved; this is not a new cgroup requirement.",
+  "source_review_complete": true,
+  "helper_function_count": 44,
+  "named_ordinary_test_function_count": 10,
+  "next": "Author seals a narrow V2 for only the two acknowledged source defects and meaningful native controls; ROOT may integrate and run its approved component checks in parallel with final PR batch review. Keep original204ed receipt and native0 truth."
+}

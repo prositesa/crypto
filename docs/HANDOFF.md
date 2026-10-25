@@ -184,6 +184,12 @@ commit. History stays in git; this file says only what is true now.
   noSMTPsender/recipient orPIIinlogs/repr. Native53plannedfault+newidentity+changedboundary/scope
   checks pendingactualsourcearchive. AcceptedE0/PR10dependencymerge nextbeforefinalfreeze;
   no knownREDS09wholegatereplay/old88or65blindrerun. Factory/UID1120client/S09/B6/B7/B11/fullP6OPEN.
+- **PR13 acceptedE0/PR10 dependency ordinarymerge COMPLETE:** upstreammain531e carries
+  actualaccepted32df6/a63. No conflicts, allprotected domain/harness/SB/brain-testbytes exact
+  includingNEW6/kernel/manifest/grants; 28uniquecontracts/2uniqueplugins. Portaldecision19line
+  byteexact1f655 receivedwithreadme/rules. ROOTfreezesonecoherentcommittedbatchthenfirstNEW
+  fault+identity/affectedboundary/scope checks; no old88/65orwholeknownREDS09replay. Fullsource
+  acceptance/authenticatedclient/normalizer/S09/corpus111/realfactory/portalstillOPEN.
 - **Workflow / NEXT:** userdirectscontinuethroughallremainingstages, documentingeachmeaningful
   result inthisoneHANDOFF/currentrow/sharedmemory. Routineclaimedfixesadvancewithoutmicroreview;
   oneintegratedbatch+requiredauthoritativegates beforeeachverifiedmerge. PR14actuallyMERGED32df6; continue

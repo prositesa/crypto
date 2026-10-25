@@ -16,7 +16,8 @@ import io
 import json
 import subprocess
 import sys
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from pathlib import Path
@@ -1524,21 +1525,24 @@ def test_r12_check_computes_a_preview_on_one_native_public_graph(
     path = tmp_path / "intent.json"
     path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
     wiring = ScenarioRiskWiring()
-    code, stdout, stderr = run_risk_check(
-        wiring,
-        [
-            "check",
-            "--intent",
-            str(path),
-            "--mode",
-            book.value,
-            "--wait-s",
-            "10",
-            "--equity",
-            "10000",
-        ],
-    )
-    assert code == EXIT_OK, (stdout, stderr, wiring.results)
+    with _r12_failure_evidence(wiring.results) as evidence:
+        code, stdout, stderr = run_risk_check(
+            wiring,
+            [
+                "check",
+                "--intent",
+                str(path),
+                "--mode",
+                book.value,
+                "--wait-s",
+                "10",
+                "--equity",
+                "10000",
+            ],
+        )
+    if code != EXIT_OK:
+        evidence.emit_failure()
+    assert code == EXIT_OK, (stdout, stderr, wiring.results, evidence.payload())
     assert stderr == ""
     assert risk_inputs.OFFLINE_GUARD_NOTE in stdout
     for label in (
@@ -1880,24 +1884,27 @@ def test_r12_check_native_calculation_reads_every_position_of_the_explicit_book(
     path = tmp_path / "intent.json"
     path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
     wiring = ScenarioRiskWiring()
-    code, _stdout, stderr = run_risk_check(
-        wiring,
-        [
-            "check",
-            "--intent",
-            str(path),
-            "--book",
-            str(DATA / "book_four_longs.json"),
-            "--wait-s",
-            "1",
-        ],
-    )
-    assert stderr == ""
-    assert wiring.results
-    assert code == exit_code_for_verdict(wiring.results[0].verdict)
-    assert wiring.runtime is not None
-    account = wiring.runtime.account.account(RiskBook.PAPER, VenueId.BINANCE)
-    assert account is not None
+    with _r12_failure_evidence(wiring.results) as evidence:
+        code, _stdout, stderr = run_risk_check(
+            wiring,
+            [
+                "check",
+                "--intent",
+                str(path),
+                "--book",
+                str(DATA / "book_four_longs.json"),
+                "--wait-s",
+                "1",
+            ],
+        )
+        assert stderr == ""
+        assert wiring.results
+        assert code == exit_code_for_verdict(wiring.results[0].verdict)
+        assert wiring.runtime is not None
+        account = wiring.runtime.account.account(RiskBook.PAPER, VenueId.BINANCE)
+    if account is None:
+        evidence.emit_failure()
+    assert account is not None, evidence.payload()
     expected = {row.held.key for row in risk.read_book_file(str(DATA / "book_four_longs.json"))}
     assert len(expected) == 4
     assert {row.key for row in account.positions} == expected
@@ -1963,3 +1970,127 @@ def test_r12_intent_fixtures_use_the_real_strict_intent_schema(filename: str) ->
     intent = parse_intent_json((DATA / filename).read_text(encoding="utf-8"))
     assert intent.book is RiskBook.PAPER
     assert intent.entry_price == Decimal(1000)
+
+
+@dataclass
+class _R12FailureEvidence:
+    """Retain the native bound view without profiling calls or acquiring new observations."""
+
+    results: Sequence[Any]
+    view: Any = None
+    intent: Any = None
+
+    def payload(self) -> dict[str, object]:
+        verdict = None if not self.results else self.results[-1].verdict
+        result: dict[str, object] = {
+            "observation_kind": "RETAINED_NATIVE_VIEW_NO_PROFILER",
+            "codes": () if verdict is None else tuple(code.value for code in verdict.reason_codes),
+            "original_account_bracket": "UNAVAILABLE_NOT_RETAINED_NO_NEW_READING",
+            "timing_qualification": (
+                "Native view retained by one forwarding hook; original cause remains unknown."
+            ),
+        }
+        if self.view is None:
+            return result
+        view = self.view
+        inputs, policy = view.inputs, view.policy
+        if policy is None:
+            result["policy_present"] = False
+            return result
+        settings = policy.gate_policy
+        key = self.intent.instrument_key
+        spec = inputs.instrument(key)
+        market = inputs.market(key)
+        mark = None if market is None else market.mark
+        fees = inputs.fee_rates(key)
+        liquidity = None if market is None else market.liquidity
+        volume = None if liquidity is None else liquidity.volume
+        top = None if liquidity is None else liquidity.top
+        depth = None if liquidity is None else liquidity.depth
+        result["actual_gate_operands"] = {
+            "book": inputs.book.value,
+            "now_utc_ns": inputs.now_utc_ns,
+            "policy_gate_codes": tuple(code.value for code in policy.gate_codes),
+            "spec_present": spec is not None,
+            "onboard_ms": None if spec is None else spec.onboard_ms,
+            "market_present": market is not None,
+            "mark_at": None if mark is None else mark.as_of_utc_ns,
+            "mark_funding_present": mark is not None and mark.funding_rate is not None,
+            "fees_at": None if fees is None else fees.as_of_utc_ns,
+            "max_fee_age_ns": None if settings is None else settings.fee_max_age_ns,
+            "source": None if liquidity is None else liquidity.source.value,
+            "volume_at": None if volume is None else volume.as_of_utc_ns,
+            "volume_value": None if volume is None else str(volume.quote_volume_24h),
+            "min_volume": None if view.limits is None else str(view.limits.min_quote_volume_24h),
+            "top_at": None if top is None else top.as_of_utc_ns,
+            "depth_at": None if depth is None else depth.as_of_utc_ns,
+            "depth_band": None if depth is None else str(depth.band_fraction),
+            "max_price_age_ns": policy.book_terms.max_price_age_ns,
+            "max_depth_age_ns": None if settings is None else settings.depth_snapshot_max_age_ns,
+            "max_account_age_ns": policy.book_terms.max_account_age_ns,
+            "operating_at": inputs.operating.as_of_utc_ns,
+            "max_operating_age_ns": None if settings is None else settings.operating_max_age_ns,
+            "accounts": tuple(
+                (row.venue_id.value, row.as_of_utc_ns, row.reconciled, len(row.positions))
+                for row in inputs.accounts
+            ),
+        }
+        return result
+
+    def emit_failure(self) -> None:
+        """Write bounded allowlisted JSON only after an existing predicate has failed."""
+        encoded = json.dumps(
+            {"r12_failure_evidence": self.payload()},
+            ensure_ascii=True,
+            allow_nan=False,
+            separators=(",", ":"),
+            sort_keys=True,
+        )
+        max_bytes = 32 * 1024
+        if len(encoded) + 1 > max_bytes:
+            encoded = json.dumps(
+                {
+                    "r12_failure_evidence": {
+                        "size_limit_exceeded": True,
+                        "encoded_bytes": len(encoded) + 1,
+                        "max_bytes": max_bytes,
+                    },
+                },
+                ensure_ascii=True,
+                separators=(",", ":"),
+                sort_keys=True,
+            )
+        sys.stderr.write(encoded + "\n")
+
+
+@contextmanager
+def _r12_failure_evidence(results: Sequence[Any]) -> Iterator[_R12FailureEvidence]:
+    """Forward one native view build unchanged; no clock, collection or evaluation call added.
+
+    The engine's bound inputs are retained after its original stamp/ledger/state checks.
+    Its later policy replacement changes only dry_run and reservation_id, not age operands.
+    The original account bracket is not retained and is not reconstructed by a new reading.
+    """
+    from trader.risk import engine as native  # noqa: PLC0415
+    from trader.risk.memory_store import AdmissionStamp, MemoryRiskRepository  # noqa: PLC0415
+    from trader_domain.risk_intent import TradeIntent  # noqa: PLC0415
+
+    evidence = _R12FailureEvidence(results)
+    held = native._increase_view
+
+    def retain(
+        repository: MemoryRiskRepository,
+        original: TradeIntent,
+        packet: native.PreviewPacket,
+        expected: AdmissionStamp,
+        under: native._Under | None = None,
+    ) -> native._View:
+        view = held(repository, original, packet, expected, under)
+        evidence.view, evidence.intent = view, original
+        return view
+
+    native._increase_view = retain
+    try:
+        yield evidence
+    finally:
+        native._increase_view = held

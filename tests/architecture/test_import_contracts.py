@@ -11,21 +11,27 @@ if the contracts were weakened:
   same pyproject.toml).
 """
 
+import hashlib
 import json
 import tomllib
 from pathlib import Path
 from typing import Any
 
 import pytest
+from grimp import ImportGraph
 from importlinter.domain.contract import InvalidContractOptions
 
 from tests.architecture.rules.contracts import (
     CONTRACTS,
     NOT_YET_ENFORCED,
+    P5_DISPATCH_SOURCES,
+    P5_FUTURE_MODULES,
+    P5_TRADE_FACE_SOURCES,
     RISK_PACKAGE,
     ROOT_PACKAGES,
     ContractSpec,
 )
+from tests.architecture.rules.exec_static import ExactOptionalSourcesForbiddenContract
 from tests.architecture.rules.linter import (
     BROKEN,
     KEPT,
@@ -71,6 +77,11 @@ ENFORCED_CONTRACT_IDS = frozenset(
         "AR-SB-01",
         "AR-SB-02",
         "AR-SB-03",
+        "AR-P-05-DISPATCH",
+        "AR-P-05-GUARD",
+        "AR-P-05-TRADEFACE",
+        "AR-P-05-VENUES",
+        "AR-P-05-INV03",
     }
 )
 
@@ -209,7 +220,338 @@ EXTRA_BREAKS: list[tuple[str, str, str, str]] = [
     ("risk to the store", "trader/risk/leak.py", "import trader.store\n", "AR-P-04-RISK"),
     ("risk to admin", "trader/risk/leak.py", "import trader.admin.ctl\n", "AR-P-04-RISK"),
     ("risk to the dashboard", "trader/risk/leak.py", "import trader_dash\n", "AR-P-04-RISK"),
+    ("P5 recon to risk", "trader/recon/leak.py", "import trader.risk\n", "AR-P-05-GUARD"),
+    (
+        "P5 paper to Binance",
+        "trader/adapters/paper/leak.py",
+        "import trader.adapters.binance\n",
+        "AR-P-05-VENUES",
+    ),
+    ("P5 agent to execution", "trader/agent/leak.py", "import trader.execution\n", "AR-P-05-INV03"),
 ]
+
+
+def _phase_5_pattern_covers(module: str, pattern: str) -> bool:
+    """Independent frontier check for the two native wildcard forms used by P5."""
+    if pattern.endswith(".**"):
+        root = pattern[:-3]
+        return module.startswith(root + ".")
+    if ".**." in pattern:
+        root, tail = pattern.split(".**.", 1)
+        return module.startswith(root + ".") and module.endswith("." + tail)
+    return module == pattern
+
+
+def test_phase_5_dispatch_patterns_pin_every_named_future_source() -> None:
+    assert {
+        "trader.execution.dispatch",
+        "trader.execution.emergency",
+        "trader.execution.ejournal",
+        "trader.execution.volatile",
+        "trader.sys.control.emergency_mode",
+    } == P5_DISPATCH_SOURCES
+    named = {
+        "trader.execution.dispatch",
+        "trader.execution.emergency",
+        "trader.execution.ejournal",
+        "trader.execution.volatile",
+        "trader.sys.control.emergency_mode",
+    }
+    assert all(
+        any(_phase_5_pattern_covers(name, pattern) for pattern in P5_DISPATCH_SOURCES)
+        for name in named
+    )
+    assert all(
+        not _phase_5_pattern_covers("trader.execution.oms", pattern)
+        for pattern in P5_DISPATCH_SOURCES
+    )
+
+
+def test_phase_5_forbidden_lists_are_pinned_independently_of_the_contract_specs() -> None:
+    expected = {
+        "AR-P-05-DISPATCH": {
+            "trader.store",
+            "trader.execution.oms",
+            "trader.bus",
+            "trader.recon",
+            "trader.risk",
+            "trader.agent",
+            "trader.tools",
+            "trader.learn",
+            "trader.admin.api",
+            "trader_dash",
+            "trader_ctl",
+            "trader_harness",
+            "trader_shim",
+            "trader_lab",
+        },
+        "AR-P-05-GUARD": {"trader.risk"},
+        "AR-P-05-TRADEFACE": {
+            "trader.adapters.binance.trade_face",
+            "trader.adapters.binance.trade_endpoints",
+            "trader.adapters.binance.user_stream",
+            "trader.adapters.binance.recon_reads",
+            "trader.adapters.binance.license",
+        },
+        "AR-P-05-VENUES": {"trader.adapters.binance", "sqlite3", "sqlalchemy", "alembic"},
+        "AR-P-05-INV03": {"trader.execution", "trader.adapters.binance.trade_face"},
+    }
+    configured = _configured_contracts()
+    for name, modules in expected.items():
+        assert set(configured[name]["forbidden_modules"]) == modules, name
+        assert configured[name]["allow_indirect_imports"] is False, name
+    assert set(configured["AR-P-05-GUARD"]["source_modules"]) == {
+        "trader.execution.guard",
+        "trader.recon",
+    }
+    assert set(configured["AR-P-05-VENUES"]["source_modules"]) == {
+        "trader.adapters.sim",
+        "trader.adapters.paper",
+    }
+    assert set(configured["AR-P-05-INV03"]["source_modules"]) == {
+        "trader.tools",
+        "trader.agent",
+        "trader.learn",
+        "trader_dash",
+        "trader_ctl",
+        "trader_harness",
+        "trader_shim",
+    }
+    assert configured["AR-P-05-TRADEFACE"]["as_packages"] is False
+
+
+def test_the_exact_optional_contract_names_only_the_six_owned_future_leaves() -> None:
+    assert {
+        "trader.execution.dispatch",
+        "trader.execution.emergency",
+        "trader.execution.ejournal",
+        "trader.execution.volatile",
+        "trader.execution.guard",
+        "trader.sys.control.emergency_mode",
+    } == ExactOptionalSourcesForbiddenContract.OPTIONAL_SOURCES
+    assert _configuration()["contract_types"] == [
+        (
+            "vault_primitive_imports: "
+            "tests.architecture.rules.vault_crypto.VaultPrimitiveImportContract"
+        ),
+        (
+            "exact_optional_forbidden: "
+            "tests.architecture.rules.exec_static.ExactOptionalSourcesForbiddenContract"
+        ),
+    ]
+    custom = {
+        name
+        for name, contract in _configured_contracts().items()
+        if contract["type"] == "exact_optional_forbidden"
+    }
+    assert custom == {"AR-P-05-DISPATCH", "AR-P-05-GUARD"}
+
+
+@pytest.mark.parametrize("source", ["trader.recon", "trader.execution.dispatch_typo"])
+def test_a_missing_required_or_misspelled_source_still_raises_the_native_error(source: str) -> None:
+    graph = ImportGraph()
+    graph.add_module("trader")
+    contract = ExactOptionalSourcesForbiddenContract(
+        "negative",
+        {},
+        {
+            "source_modules": [source],
+            "forbidden_modules": ["trader.store"],
+        },
+    )
+    with pytest.raises(ValueError, match="does not exist"):
+        contract.check(graph, verbose=False)
+
+
+def test_the_optional_source_contract_cannot_accept_a_wildcard() -> None:
+    graph = ImportGraph()
+    graph.add_module("trader")
+    contract = ExactOptionalSourcesForbiddenContract(
+        "negative",
+        {},
+        {
+            "source_modules": ["trader.execution.*"],
+            "forbidden_modules": ["trader.store"],
+        },
+    )
+    with pytest.raises(InvalidContractOptions) as refused:
+        contract.check(graph, verbose=False)
+    assert refused.value.errors == {"source_modules": "wildcards are not optional sources"}
+
+
+def test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service() -> None:
+    assert {"trader.sys.preflight", "trader.sys.marketcheck"} <= P5_TRADE_FACE_SOURCES
+    assert "trader.sys.**" not in P5_TRADE_FACE_SOURCES
+    assert "trader.**" not in P5_TRADE_FACE_SOURCES
+    assert not any(
+        _phase_5_pattern_covers("trader.sys.service.wiring", pattern)
+        for pattern in P5_TRADE_FACE_SOURCES
+    )
+    assert not any(
+        _phase_5_pattern_covers("trader.sys.service_extra.wiring", pattern)
+        for pattern in P5_TRADE_FACE_SOURCES
+    )
+    paths = python_files("src/trader")
+    assert paths
+    for path in paths:
+        parts = list(path.relative_to(PROJECT_ROOT / "src").with_suffix("").parts)
+        if parts[-1] == "__init__":
+            parts.pop()
+        module = ".".join(parts)
+        if module == "trader.sys.service" or module.startswith("trader.sys.service."):
+            continue
+        assert any(_phase_5_pattern_covers(module, pattern) for pattern in P5_TRADE_FACE_SOURCES), (
+            module
+        )
+
+
+def test_internal_contract_modules_exist_or_are_exact_future_phase_5_targets() -> None:
+    """Pinned2.15 silently skips absent FORBIDDEN modules; only declared future homes may do so."""
+    assert {
+        "trader.adapters.binance.trade_face",
+        "trader.adapters.binance.trade_endpoints",
+        "trader.adapters.binance.user_stream",
+        "trader.adapters.binance.recon_reads",
+        "trader.adapters.binance.license",
+        "trader.execution.dispatch",
+        "trader.execution.emergency",
+        "trader.execution.ejournal",
+        "trader.execution.volatile",
+        "trader.execution.guard",
+        "trader.execution.oms",
+        "trader.sys.control.emergency_mode",
+        "trader.admin.api",
+    } == P5_FUTURE_MODULES
+    for contract in CONTRACTS:
+        for option in ("source_modules", "forbidden_modules"):
+            for module in contract.options.get(option, frozenset()):
+                if "*" in module or module.split(".", 1)[0] not in ROOT_PACKAGES:
+                    continue
+                path = PROJECT_ROOT / "src" / module.replace(".", "/")
+                assert (
+                    path.with_suffix(".py").is_file()
+                    or (path / "__init__.py").is_file()
+                    or module in P5_FUTURE_MODULES
+                ), module
+
+
+def test_phase_5_closes_only_its_owned_deferred_import_rows() -> None:
+    pending = {row.rule_id for row in NOT_YET_ENFORCED}
+    assert not {"EX-T06 / RC-14", "Guard never imports trader.risk", "INV-03 import path"} & pending
+    assert {
+        "private stream path / listenKey allow-list",
+        "AR-R-01-ENG scope",
+        "AR-R-01-IND scope",
+        "AR-B-03 / AR-B-04 channels",
+        "AR-SB-03 legacy holders",
+    } <= pending
+
+
+@pytest.mark.parametrize("module", ["emergency", "ejournal", "volatile", "emergency_mode"])
+def test_each_future_dispatch_home_is_actually_guarded_by_the_native_linter(
+    module: str, tmp_path: Path
+) -> None:
+    relative = f"trader/execution/{module}.py"
+    files = {}
+    if module == "emergency_mode":
+        relative = "trader/sys/control/emergency_mode.py"
+        files["trader/sys/control/__init__.py"] = ""
+    files[relative] = "import trader.store\n"
+    run = run_import_linter(build_fixture_project(tmp_path, files))
+    assert run.broken() == {_contract_name("AR-P-05-DISPATCH")}, run.output
+    assert run.returncode == 1
+
+
+def test_phase_5_dispatch_indirect_path_is_not_a_direct_import_loophole(tmp_path: Path) -> None:
+    files = {
+        "trader/execution/dispatch.py": "import trader\n",
+        "trader/__init__.py": "import trader.store\n",
+    }
+    run = run_import_linter(build_fixture_project(tmp_path, files))
+    assert run.broken() == {_contract_name("AR-P-05-DISPATCH")}, run.output
+    assert run.returncode == 1
+
+
+@pytest.mark.parametrize(
+    "module", ["trade_face", "trade_endpoints", "user_stream", "recon_reads", "license"]
+)
+def test_phase_5_each_private_face_is_closed_to_ctl(module: str, tmp_path: Path) -> None:
+    files = {
+        "trader/admin/ctl/leak.py": f"import trader.adapters.binance.{module}\n",
+        f"trader/adapters/binance/{module}.py": "",
+    }
+    run = run_import_linter(build_fixture_project(tmp_path, files))
+    assert run.broken() == {_contract_name("AR-P-05-TRADEFACE")}, run.output
+    assert run.returncode == 1
+
+
+def test_phase_5_service_can_compose_the_private_face_without_a_global_exemption(
+    tmp_path: Path,
+) -> None:
+    files = {
+        "trader/sys/service/__init__.py": "",
+        "trader/sys/service/wiring.py": "import trader.adapters.binance.trade_face\n",
+        "trader/adapters/binance/trade_face.py": "",
+    }
+    run = run_import_linter(build_fixture_project(tmp_path, files))
+    assert run.returncode == 0, run.output
+    assert run.broken() == set()
+
+
+@pytest.mark.parametrize(
+    "package", ["adapters", "admin", "execution", "sys/preflight", "sys/marketcheck"]
+)
+def test_phase_5_core_parent_initializers_cannot_import_a_private_face(
+    package: str,
+    tmp_path: Path,
+) -> None:
+    files = {
+        f"trader/{package}/__init__.py": "import trader.adapters.binance.license\n",
+        "trader/adapters/binance/license.py": "",
+    }
+    run = run_import_linter(build_fixture_project(tmp_path, files))
+    expected = {_contract_name("AR-P-05-TRADEFACE")}
+    if package == "execution":
+        expected.add(_contract_name("AR-R-01-ENG"))
+    assert run.broken() == expected, run.output
+    assert run.returncode == 1
+
+
+def test_native_fixture_uses_the_pinned_plugin_and_its_own_complete_product_mirror(
+    tmp_path: Path,
+) -> None:
+    source = "import trader.store\n"
+    project = build_fixture_project(tmp_path, {"trader/execution/dispatch.py": source})
+    run = run_import_linter(project)
+    assert run.broken() == {_contract_name("AR-P-05-DISPATCH")}, run.output
+    records = [
+        json.loads(line.removeprefix("LINTER-PROVENANCE "))
+        for line in run.output.splitlines()
+        if line.startswith("LINTER-PROVENANCE ")
+    ]
+    assert len(records) == 1, run.output
+    proof = records[0]
+    plugin = PROJECT_ROOT / "tests/architecture/rules/exec_static.py"
+    assert proof["plugin"] == {
+        "path": plugin.resolve().as_posix(),
+        "sha256": hashlib.sha256(plugin.read_bytes()).hexdigest(),
+    }
+    assert proof["pythonpath"] == [str(project / "src"), str(PROJECT_ROOT)]
+    assert set(proof["roots"]) == ROOT_PACKAGES
+    for name, actual in proof["roots"].items():
+        directory = project / "src" / name.replace(".", "/")
+        init = directory / "__init__.py"
+        assert init.is_file()
+        assert not init.is_symlink()
+        assert actual == {
+            "origin": init.resolve().as_posix(),
+            "sha256": hashlib.sha256(init.read_bytes()).hexdigest(),
+            "locations": [directory.resolve().as_posix()],
+        }, name
+    producer = project / "src/trader/execution/dispatch.py"
+    assert producer.is_file()
+    assert not producer.is_symlink()
+    assert producer.read_bytes() == source.encode("utf-8")
 
 
 @pytest.mark.parametrize(
@@ -292,7 +634,11 @@ def test_the_primitive_contract_has_exact_scope_and_a_supported_registered_plugi
         (
             "vault_primitive_imports: "
             "tests.architecture.rules.vault_crypto.VaultPrimitiveImportContract"
-        )
+        ),
+        (
+            "exact_optional_forbidden: "
+            "tests.architecture.rules.exec_static.ExactOptionalSourcesForbiddenContract"
+        ),
     ]
     contract = _configured_contracts()[PRIMITIVE_CONTRACT_ID]
     assert contract["type"] == "vault_primitive_imports"

@@ -1,0 +1,23 @@
+from pathlib import Path
+import json,subprocess,hashlib
+root=Path('C:/Users/NSDAA/CRYPTO');base=root/'.cache/continuation-20261024';tree=root/'.claude/worktrees/codex-p5-e0-guardrails';out=base/'pr10-accepted-main-active-propagation/PR14';before=json.loads((out/'before.json').read_text(encoding='utf-8'))
+def git(t,*a):return subprocess.check_output(['git','-c','core.fsmonitor=false',*a],cwd=t,text=True,encoding='utf-8').strip()
+def run(t,*a):return subprocess.run(['git','-c','core.fsmonitor=false',*a],cwd=t,check=True)
+assert git(tree,'rev-parse','HEAD')==before['head'] and git(tree,'rev-parse','MERGE_HEAD')==before['accepted_main'];assert not git(tree,'diff','--name-only','--diff-filter=U');staged=set(git(tree,'diff','--cached','--name-only').splitlines());allowed=set(before['acceptedPR10sourcepaths']);assert staged<=allowed
+# Retained captures are exact accepted blobs; CRLF is original evidence, never normalize it.
+for name in staged-{'docs/HANDOFF.md'}:assert git(tree,'rev-parse',':'+name)==git(tree,'rev-parse',before['accepted_main']+':'+name)
+failed=subprocess.run(['git','diff','--check','--cached'],cwd=tree,capture_output=True);(out/'retained-CRLF-default-diff-check.log').write_bytes(failed.stdout+failed.stderr);assert failed.returncode==2
+check=subprocess.run(['git','-c','core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol','diff','--check','--cached'],cwd=tree,capture_output=True);(out/'retained-CRLF-aware-diff-check.log').write_bytes(check.stdout+check.stderr);assert check.returncode==0
+run(tree,'commit','-m','Merge accepted Kraken foundation into corrected Phase5 guard scope');head=git(tree,'rev-parse','HEAD');blobs={}
+for line in git(tree,'ls-tree','-r',head).splitlines():left,name=line.split('\t');blobs[name]=left.split()[2]
+assert all(blobs.get(n)==oid for n,oid in before['protected_other_blobs'].items());assert set(git(tree,'diff','--name-only',before['head'],head).splitlines())<=allowed;assert not git(tree,'status','--porcelain');run(tree,'push','origin','codex/p5-e0-guardrails');receipt={'head':head,'before':before['head'],'accepted_main':before['accepted_main'],'ordinary_merge':True,'protected_old_e0_blobs_exact':len(before['protected_other_blobs']),'changed_only_accepted_PR10_paths_plus_handoff':sorted(staged),'accepted_PR10_capture_bytes':'EXACT; oldCRLFdefaultdiffwarningpreserved/no normalization; CRLFawarewhitespacecheckPASS','native_affected18':'PASS1d1aad3d unchangedrule/test/nativeorigin; no rerun','required_corrected_source_gate':'PENDING original52643terminalthennecessarynewscopegate'};(out/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n',encoding='utf-8')
+p=root/'docs/HANDOFF.md';old=p.read_bytes();(out/'canonical-HANDOFF.before.md').write_bytes(old);s=old.decode('utf-8');h=s.index('## Historical Now checkpoint before');cur,tail=s[:h],s[h:];cur=cur.replace('ثلاث بوابات على النسخ المدمجة مع Linux جارية.','اكتملت بوابة PR10؛ بوابتا E0 القديمة وأساسات السادسة تواصلان العمل على نسختيهما المجمدتين.',1);entry='''- **PR14 accepted PR10 dependency integrated:** currenthead HEAD_HERE ordinarymerge
+  actualmain d1294b37/verifiedPR10a63. All1292 preexisting E0 blobs outside accepted13sourcepaths+
+  HANDOFF unchanged; guard24718/test332245 and359riskpredicates exact. Original5captureCRLF
+  bytes remainexactacceptedmain, defaultdiffwarningretained/CRLFawarecheckPASS/no normalization.
+  Oldgate52643 immutable1f90 finishesnaturally; thenONErequiredcorrected-sourcegate onthis
+  dependencyintegratedsource. Actualaffected18/1d1aad3d staysqualified/no rerun. PR13 oldscope
+  archive/gate intact; remainingdependencypropagation atcoherenttaskcheckpoints.
+'''.replace('HEAD_HERE',head).replace('All1292','All'+str(len(before['protected_other_blobs'])));a=cur.index('- **Workflow / NEXT:**');cur=cur[:a]+entry+cur[a:];lines=cur.splitlines();task='P5 E0 native phase-gate identity repair';ix=[j for j,x in enumerate(lines) if x.startswith('| '+task+' |')];assert len(ix)==1;vv=lines[ix[0]].split('|');vv[3]=' CORRECTEDSOURCE '+head+' afterordinaryacceptedPR10main; '+str(len(before['protected_other_blobs']))+'protectedoldblobs exact/5capturebytes originalCRLF unchanged. Rule24718/test332245/sourcefinal19407040/native18PASS1d1aad3d retained. Oldgate52643on1f90 thenrequirednewscopegate. ';lines[ix[0]]='|'.join(vv);cur='\n'.join(lines)+'\n';assert p.read_bytes()==old;p.write_bytes((cur+tail).encode('utf-8'))
+for a in [('diff','--check','--','docs/HANDOFF.md'),('add','--','docs/HANDOFF.md'),('commit','-m','docs: record accepted PR10 dependency and exact retained capture bytes'),('push','origin','main')]:run(root,*a)
+print(json.dumps(receipt),flush=True)

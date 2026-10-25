@@ -1,0 +1,1326 @@
+tests/unit/adapters/kraken/data/error_candles_bad_resolution.json:1: trailing whitespace.
++{
+tests/unit/adapters/kraken/data/error_candles_bad_resolution.json:2: trailing whitespace.
++ "header": {
+tests/unit/adapters/kraken/data/error_candles_bad_resolution.json:3: trailing whitespace.
++  "source_url": "https://futures.kraken.com/api/charts/v1/trade/PF_XBTUSD/7m",
+tests/unit/adapters/kraken/data/error_candles_bad_resolution.json:4: trailing whitespace.
++  "http_status": 400,
+tests/unit/adapters/kraken/data/error_candles_bad_resolution.json:5: trailing whitespace.
++  "captured_utc": "2026-10-16 (see probe logs)",
+tests/unit/adapters/kraken/data/error_candles_bad_resolution.json:6: trailing whitespace.
++  "trimmed": false,
+tests/unit/adapters/kraken/data/error_candles_bad_resolution.json:7: trailing whitespace.
++  "note": "charts API answers 400 with plain text, not JSON"
+tests/unit/adapters/kraken/data/error_candles_bad_resolution.json:8: trailing whitespace.
++ },
+tests/unit/adapters/kraken/data/error_candles_bad_resolution.json:9: trailing whitespace.
++ "body": "Invalid resolution"
+tests/unit/adapters/kraken/data/error_funding_hist_not_perp.json:1: trailing whitespace.
++{
+tests/unit/adapters/kraken/data/error_funding_hist_not_perp.json:2: trailing whitespace.
++ "header": {
+tests/unit/adapters/kraken/data/error_funding_hist_not_perp.json:3: trailing whitespace.
++  "source_url": "https://futures.kraken.com/derivatives/api/v3/historical-funding-rates?symbol=FF_XBTUSD_261030",
+tests/unit/adapters/kraken/data/error_funding_hist_not_perp.json:4: trailing whitespace.
++  "http_status": 400,
+tests/unit/adapters/kraken/data/error_funding_hist_not_perp.json:5: trailing whitespace.
++  "captured_utc": "2026-10-16 (see probe logs)",
+tests/unit/adapters/kraken/data/error_funding_hist_not_perp.json:6: trailing whitespace.
++  "trimmed": false,
+tests/unit/adapters/kraken/data/error_funding_hist_not_perp.json:7: trailing whitespace.
++  "note": "error shapes differ: flat 'error' string vs 'errors' list with code"
+tests/unit/adapters/kraken/data/error_funding_hist_not_perp.json:8: trailing whitespace.
++ },
+tests/unit/adapters/kraken/data/error_funding_hist_not_perp.json:9: trailing whitespace.
++ "body": {
+tests/unit/adapters/kraken/data/error_funding_hist_not_perp.json:10: trailing whitespace.
++  "status": "BAD_REQUEST",
+tests/unit/adapters/kraken/data/error_funding_hist_not_perp.json:11: trailing whitespace.
++  "result": "error",
+tests/unit/adapters/kraken/data/error_funding_hist_not_perp.json:12: trailing whitespace.
++  "errors": [
+tests/unit/adapters/kraken/data/error_funding_hist_not_perp.json:13: trailing whitespace.
++   {
+tests/unit/adapters/kraken/data/error_funding_hist_not_perp.json:14: trailing whitespace.
++    "code": 11,
+tests/unit/adapters/kraken/data/error_funding_hist_not_perp.json:15: trailing whitespace.
++    "message": "Argument invalid: symbol"
+tests/unit/adapters/kraken/data/error_funding_hist_not_perp.json:16: trailing whitespace.
++   }
+tests/unit/adapters/kraken/data/error_funding_hist_not_perp.json:17: trailing whitespace.
++  ],
+tests/unit/adapters/kraken/data/error_funding_hist_not_perp.json:18: trailing whitespace.
++  "serverTime": "2026-10-16T04:00:42.006Z"
+tests/unit/adapters/kraken/data/error_funding_hist_not_perp.json:19: trailing whitespace.
++ }
+tests/unit/adapters/kraken/data/error_orderbook_unknown_symbol.json:1: trailing whitespace.
++{
+tests/unit/adapters/kraken/data/error_orderbook_unknown_symbol.json:2: trailing whitespace.
++ "header": {
+tests/unit/adapters/kraken/data/error_orderbook_unknown_symbol.json:3: trailing whitespace.
++  "source_url": "https://futures.kraken.com/derivatives/api/v3/orderbook?symbol=PF_NOSUCHUSD",
+tests/unit/adapters/kraken/data/error_orderbook_unknown_symbol.json:4: trailing whitespace.
++  "http_status": 400,
+tests/unit/adapters/kraken/data/error_orderbook_unknown_symbol.json:5: trailing whitespace.
++  "captured_utc": "2026-10-16 (see probe logs)",
+tests/unit/adapters/kraken/data/error_orderbook_unknown_symbol.json:6: trailing whitespace.
++  "trimmed": false,
+tests/unit/adapters/kraken/data/error_orderbook_unknown_symbol.json:7: trailing whitespace.
++  "note": "error shapes differ: flat 'error' string vs 'errors' list with code"
+tests/unit/adapters/kraken/data/error_orderbook_unknown_symbol.json:8: trailing whitespace.
++ },
+tests/unit/adapters/kraken/data/error_orderbook_unknown_symbol.json:9: trailing whitespace.
++ "body": {
+tests/unit/adapters/kraken/data/error_orderbook_unknown_symbol.json:10: trailing whitespace.
++  "result": "error",
+tests/unit/adapters/kraken/data/error_orderbook_unknown_symbol.json:11: trailing whitespace.
++  "error": "invalidArgument: symbol",
+tests/unit/adapters/kraken/data/error_orderbook_unknown_symbol.json:12: trailing whitespace.
++  "serverTime": "2026-10-16T04:00:35.888Z"
+tests/unit/adapters/kraken/data/error_orderbook_unknown_symbol.json:13: trailing whitespace.
++ }
+tests/unit/adapters/kraken/data/error_unknown_path.json:1: trailing whitespace.
++{
+tests/unit/adapters/kraken/data/error_unknown_path.json:2: trailing whitespace.
++ "header": {
+tests/unit/adapters/kraken/data/error_unknown_path.json:3: trailing whitespace.
++  "source_url": "https://futures.kraken.com/derivatives/api/v3/nosuchpath",
+tests/unit/adapters/kraken/data/error_unknown_path.json:4: trailing whitespace.
++  "http_status": 404,
+tests/unit/adapters/kraken/data/error_unknown_path.json:5: trailing whitespace.
++  "captured_utc": "2026-10-16 (see probe logs)",
+tests/unit/adapters/kraken/data/error_unknown_path.json:6: trailing whitespace.
++  "trimmed": false,
+tests/unit/adapters/kraken/data/error_unknown_path.json:7: trailing whitespace.
++  "note": "error shapes differ: flat 'error' string vs 'errors' list with code"
+tests/unit/adapters/kraken/data/error_unknown_path.json:8: trailing whitespace.
++ },
+tests/unit/adapters/kraken/data/error_unknown_path.json:9: trailing whitespace.
++ "body": {
+tests/unit/adapters/kraken/data/error_unknown_path.json:10: trailing whitespace.
++  "status": "NOT_FOUND",
+tests/unit/adapters/kraken/data/error_unknown_path.json:11: trailing whitespace.
++  "result": "error",
+tests/unit/adapters/kraken/data/error_unknown_path.json:12: trailing whitespace.
++  "errors": [
+tests/unit/adapters/kraken/data/error_unknown_path.json:13: trailing whitespace.
++   {
+tests/unit/adapters/kraken/data/error_unknown_path.json:14: trailing whitespace.
++    "code": 0,
+tests/unit/adapters/kraken/data/error_unknown_path.json:15: trailing whitespace.
++    "message": "404 NOT_FOUND"
+tests/unit/adapters/kraken/data/error_unknown_path.json:16: trailing whitespace.
++   }
+tests/unit/adapters/kraken/data/error_unknown_path.json:17: trailing whitespace.
++  ],
+tests/unit/adapters/kraken/data/error_unknown_path.json:18: trailing whitespace.
++  "serverTime": "2026-10-16T04:00:48.117Z"
+tests/unit/adapters/kraken/data/error_unknown_path.json:19: trailing whitespace.
++ }
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:1: trailing whitespace.
++{
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:2: trailing whitespace.
++ "header": {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:3: trailing whitespace.
++  "source_url": "wss://futures.kraken.com/ws/v1",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:4: trailing whitespace.
++  "captured_utc": "2026-10-16T04:01Z",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:5: trailing whitespace.
++  "trimmed": true,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:6: trailing whitespace.
++  "note": "invalid product and invalid feed answer event 'alert' (docs say 'error'); snapshot seq N then deltas N+1, N+2 ..."
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:7: trailing whitespace.
++ },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:8: trailing whitespace.
++ "messages": [
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:9: trailing whitespace.
++  {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:10: trailing whitespace.
++   "event": "info",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:11: trailing whitespace.
++   "version": 1
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:12: trailing whitespace.
++  },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:13: trailing whitespace.
++  {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:14: trailing whitespace.
++   "event": "alert",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:15: trailing whitespace.
++   "message": "Couldn't subscribe to invalid product `PF_NOSUCHUSD`"
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:16: trailing whitespace.
++  },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:17: trailing whitespace.
++  {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:18: trailing whitespace.
++   "event": "alert",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:19: trailing whitespace.
++   "message": "Couldn't subscribe to invalid feed"
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:20: trailing whitespace.
++  },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:21: trailing whitespace.
++  {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:22: trailing whitespace.
++   "event": "subscribed",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:23: trailing whitespace.
++   "feed": "book",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:24: trailing whitespace.
++   "product_ids": [
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:25: trailing whitespace.
++    "PF_SOLUSD"
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:26: trailing whitespace.
++   ]
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:27: trailing whitespace.
++  },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:28: trailing whitespace.
++  {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:29: trailing whitespace.
++   "feed": "book_snapshot",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:30: trailing whitespace.
++   "product_id": "PF_SOLUSD",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:31: trailing whitespace.
++   "timestamp": 1792123260709,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:32: trailing whitespace.
++   "seq": 9609382,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:33: trailing whitespace.
++   "tickSize": null,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:34: trailing whitespace.
++   "bids": [
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:35: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:36: trailing whitespace.
++     "price": 105.05,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:37: trailing whitespace.
++     "qty": 3.57
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:38: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:39: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:40: trailing whitespace.
++     "price": 105.04,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:41: trailing whitespace.
++     "qty": 10.0
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:42: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:43: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:44: trailing whitespace.
++     "price": 105.03,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:45: trailing whitespace.
++     "qty": 124.33
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:46: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:47: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:48: trailing whitespace.
++     "price": 105.02,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:49: trailing whitespace.
++     "qty": 33.48
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:50: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:51: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:52: trailing whitespace.
++     "price": 105.01,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:53: trailing whitespace.
++     "qty": 56.3
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:54: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:55: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:56: trailing whitespace.
++     "price": 105.0,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:57: trailing whitespace.
++     "qty": 197.83
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:58: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:59: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:60: trailing whitespace.
++     "price": 104.99,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:61: trailing whitespace.
++     "qty": 1063.87
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:62: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:63: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:64: trailing whitespace.
++     "price": 104.98,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:65: trailing whitespace.
++     "qty": 886.58
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:66: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:67: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:68: trailing whitespace.
++     "price": 104.97,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:69: trailing whitespace.
++     "qty": 428.84
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:70: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:71: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:72: trailing whitespace.
++     "price": 104.96,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:73: trailing whitespace.
++     "qty": 2834.86
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:74: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:75: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:76: trailing whitespace.
++     "price": 104.95,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:77: trailing whitespace.
++     "qty": 2444.84
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:78: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:79: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:80: trailing whitespace.
++     "price": 104.94,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:81: trailing whitespace.
++     "qty": 2640.32
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:82: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:83: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:84: trailing whitespace.
++     "price": 104.93,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:85: trailing whitespace.
++     "qty": 505.29
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:86: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:87: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:88: trailing whitespace.
++     "price": 104.92,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:89: trailing whitespace.
++     "qty": 819.66
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:90: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:91: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:92: trailing whitespace.
++     "price": 104.91,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:93: trailing whitespace.
++     "qty": 151.36
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:94: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:95: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:96: trailing whitespace.
++     "price": 104.9,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:97: trailing whitespace.
++     "qty": 12.03
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:98: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:99: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:100: trailing whitespace.
++     "price": 104.89,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:101: trailing whitespace.
++     "qty": 89.17
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:102: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:103: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:104: trailing whitespace.
++     "price": 104.88,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:105: trailing whitespace.
++     "qty": 365.53
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:106: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:107: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:108: trailing whitespace.
++     "price": 104.86,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:109: trailing whitespace.
++     "qty": 18280.78
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:110: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:111: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:112: trailing whitespace.
++     "price": 104.85,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:113: trailing whitespace.
++     "qty": 9504.9
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:114: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:115: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:116: trailing whitespace.
++     "price": 104.84,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:117: trailing whitespace.
++     "qty": 7294.65
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:118: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:119: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:120: trailing whitespace.
++     "price": 104.82,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:121: trailing whitespace.
++     "qty": 454.61
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:122: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:123: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:124: trailing whitespace.
++     "price": 104.81,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:125: trailing whitespace.
++     "qty": 1236.04
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:126: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:127: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:128: trailing whitespace.
++     "price": 104.8,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:129: trailing whitespace.
++     "qty": 0.09
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:130: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:131: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:132: trailing whitespace.
++     "price": 104.79,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:133: trailing whitespace.
++     "qty": 11.85
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:134: trailing whitespace.
++    }
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:135: trailing whitespace.
++   ],
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:136: trailing whitespace.
++   "asks": [
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:137: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:138: trailing whitespace.
++     "price": 105.06,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:139: trailing whitespace.
++     "qty": 16.5
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:140: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:141: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:142: trailing whitespace.
++     "price": 105.07,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:143: trailing whitespace.
++     "qty": 21.99
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:144: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:145: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:146: trailing whitespace.
++     "price": 105.08,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:147: trailing whitespace.
++     "qty": 22.7
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:148: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:149: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:150: trailing whitespace.
++     "price": 105.09,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:151: trailing whitespace.
++     "qty": 58.28
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:152: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:153: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:154: trailing whitespace.
++     "price": 105.1,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:155: trailing whitespace.
++     "qty": 52.22
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:156: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:157: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:158: trailing whitespace.
++     "price": 105.11,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:159: trailing whitespace.
++     "qty": 530.89
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:160: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:161: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:162: trailing whitespace.
++     "price": 105.12,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:163: trailing whitespace.
++     "qty": 211.91
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:164: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:165: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:166: trailing whitespace.
++     "price": 105.13,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:167: trailing whitespace.
++     "qty": 699.82
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:168: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:169: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:170: trailing whitespace.
++     "price": 105.14,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:171: trailing whitespace.
++     "qty": 1969.33
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:172: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:173: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:174: trailing whitespace.
++     "price": 105.15,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:175: trailing whitespace.
++     "qty": 356.6
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:176: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:177: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:178: trailing whitespace.
++     "price": 105.16,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:179: trailing whitespace.
++     "qty": 66.15
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:180: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:181: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:182: trailing whitespace.
++     "price": 105.17,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:183: trailing whitespace.
++     "qty": 12.88
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:184: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:185: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:186: trailing whitespace.
++     "price": 105.18,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:187: trailing whitespace.
++     "qty": 2180.87
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:188: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:189: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:190: trailing whitespace.
++     "price": 105.19,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:191: trailing whitespace.
++     "qty": 484.31
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:192: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:193: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:194: trailing whitespace.
++     "price": 105.2,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:195: trailing whitespace.
++     "qty": 156.41
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:196: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:197: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:198: trailing whitespace.
++     "price": 105.21,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:199: trailing whitespace.
++     "qty": 399.16
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:200: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:201: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:202: trailing whitespace.
++     "price": 105.22,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:203: trailing whitespace.
++     "qty": 659.83
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:204: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:205: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:206: trailing whitespace.
++     "price": 105.23,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:207: trailing whitespace.
++     "qty": 83.44
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:208: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:209: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:210: trailing whitespace.
++     "price": 105.24,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:211: trailing whitespace.
++     "qty": 481.17
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:212: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:213: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:214: trailing whitespace.
++     "price": 105.25,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:215: trailing whitespace.
++     "qty": 392.41
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:216: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:217: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:218: trailing whitespace.
++     "price": 105.26,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:219: trailing whitespace.
++     "qty": 1.25
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:220: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:221: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:222: trailing whitespace.
++     "price": 105.27,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:223: trailing whitespace.
++     "qty": 100.89
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:224: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:225: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:226: trailing whitespace.
++     "price": 105.28,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:227: trailing whitespace.
++     "qty": 3283.25
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:228: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:229: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:230: trailing whitespace.
++     "price": 105.29,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:231: trailing whitespace.
++     "qty": 12544.32
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:232: trailing whitespace.
++    },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:233: trailing whitespace.
++    {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:234: trailing whitespace.
++     "price": 105.3,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:235: trailing whitespace.
++     "qty": 6616.33
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:236: trailing whitespace.
++    }
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:237: trailing whitespace.
++   ],
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:238: trailing whitespace.
++   "_trimmed_to_25_levels_from": [
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:239: trailing whitespace.
++    846,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:240: trailing whitespace.
++    1143
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:241: trailing whitespace.
++   ]
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:242: trailing whitespace.
++  },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:243: trailing whitespace.
++  {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:244: trailing whitespace.
++   "feed": "book",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:245: trailing whitespace.
++   "product_id": "PF_SOLUSD",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:246: trailing whitespace.
++   "side": "buy",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:247: trailing whitespace.
++   "seq": 9609383,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:248: trailing whitespace.
++   "price": 105.05,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:249: trailing whitespace.
++   "qty": 0.0,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:250: trailing whitespace.
++   "timestamp": 1792123260808
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:251: trailing whitespace.
++  },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:252: trailing whitespace.
++  {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:253: trailing whitespace.
++   "feed": "book",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:254: trailing whitespace.
++   "product_id": "PF_SOLUSD",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:255: trailing whitespace.
++   "side": "buy",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:256: trailing whitespace.
++   "seq": 9609384,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:257: trailing whitespace.
++   "price": 105.04,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:258: trailing whitespace.
++   "qty": 13.57,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:259: trailing whitespace.
++   "timestamp": 1792123260811
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:260: trailing whitespace.
++  },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:261: trailing whitespace.
++  {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:262: trailing whitespace.
++   "feed": "book",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:263: trailing whitespace.
++   "product_id": "PF_SOLUSD",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:264: trailing whitespace.
++   "side": "buy",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:265: trailing whitespace.
++   "seq": 9609385,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:266: trailing whitespace.
++   "price": 105.04,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:267: trailing whitespace.
++   "qty": 3.57,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:268: trailing whitespace.
++   "timestamp": 1792123260813
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:269: trailing whitespace.
++  },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:270: trailing whitespace.
++  {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:271: trailing whitespace.
++   "feed": "book",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:272: trailing whitespace.
++   "product_id": "PF_SOLUSD",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:273: trailing whitespace.
++   "side": "buy",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:274: trailing whitespace.
++   "seq": 9609386,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:275: trailing whitespace.
++   "price": 104.36,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:276: trailing whitespace.
++   "qty": 3454.63,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:277: trailing whitespace.
++   "timestamp": 1792123260821
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:278: trailing whitespace.
++  },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:279: trailing whitespace.
++  {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:280: trailing whitespace.
++   "feed": "book",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:281: trailing whitespace.
++   "product_id": "PF_SOLUSD",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:282: trailing whitespace.
++   "side": "buy",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:283: trailing whitespace.
++   "seq": 9609387,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:284: trailing whitespace.
++   "price": 104.46,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:285: trailing whitespace.
++   "qty": 14087.33,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:286: trailing whitespace.
++   "timestamp": 1792123260821
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:287: trailing whitespace.
++  },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:288: trailing whitespace.
++  {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:289: trailing whitespace.
++   "feed": "book",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:290: trailing whitespace.
++   "product_id": "PF_SOLUSD",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:291: trailing whitespace.
++   "side": "sell",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:292: trailing whitespace.
++   "seq": 9609388,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:293: trailing whitespace.
++   "price": 105.63,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:294: trailing whitespace.
++   "qty": 44.21,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:295: trailing whitespace.
++   "timestamp": 1792123260821
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:296: trailing whitespace.
++  },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:297: trailing whitespace.
++  {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:298: trailing whitespace.
++   "feed": "book",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:299: trailing whitespace.
++   "product_id": "PF_SOLUSD",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:300: trailing whitespace.
++   "side": "sell",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:301: trailing whitespace.
++   "seq": 9609389,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:302: trailing whitespace.
++   "price": 105.95,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:303: trailing whitespace.
++   "qty": 95.93,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:304: trailing whitespace.
++   "timestamp": 1792123260821
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:305: trailing whitespace.
++  },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:306: trailing whitespace.
++  {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:307: trailing whitespace.
++   "feed": "book",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:308: trailing whitespace.
++   "product_id": "PF_SOLUSD",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:309: trailing whitespace.
++   "side": "buy",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:310: trailing whitespace.
++   "seq": 9609390,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:311: trailing whitespace.
++   "price": 104.04,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:312: trailing whitespace.
++   "qty": 0.01,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:313: trailing whitespace.
++   "timestamp": 1792123260821
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:314: trailing whitespace.
++  },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:315: trailing whitespace.
++  {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:316: trailing whitespace.
++   "feed": "book",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:317: trailing whitespace.
++   "product_id": "PF_SOLUSD",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:318: trailing whitespace.
++   "side": "sell",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:319: trailing whitespace.
++   "seq": 9609391,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:320: trailing whitespace.
++   "price": 105.84,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:321: trailing whitespace.
++   "qty": 12.59,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:322: trailing whitespace.
++   "timestamp": 1792123260821
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:323: trailing whitespace.
++  },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:324: trailing whitespace.
++  {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:325: trailing whitespace.
++   "feed": "book",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:326: trailing whitespace.
++   "product_id": "PF_SOLUSD",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:327: trailing whitespace.
++   "side": "buy",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:328: trailing whitespace.
++   "seq": 9609392,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:329: trailing whitespace.
++   "price": 104.15,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:330: trailing whitespace.
++   "qty": 0.05,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:331: trailing whitespace.
++   "timestamp": 1792123260821
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:332: trailing whitespace.
++  },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:333: trailing whitespace.
++  {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:334: trailing whitespace.
++   "feed": "book",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:335: trailing whitespace.
++   "product_id": "PF_SOLUSD",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:336: trailing whitespace.
++   "side": "buy",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:337: trailing whitespace.
++   "seq": 9609393,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:338: trailing whitespace.
++   "price": 104.57,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:339: trailing whitespace.
++   "qty": 106.32,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:340: trailing whitespace.
++   "timestamp": 1792123260822
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:341: trailing whitespace.
++  },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:342: trailing whitespace.
++  {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:343: trailing whitespace.
++   "feed": "book",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:344: trailing whitespace.
++   "product_id": "PF_SOLUSD",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:345: trailing whitespace.
++   "side": "sell",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:346: trailing whitespace.
++   "seq": 9609394,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:347: trailing whitespace.
++   "price": 105.53,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:348: trailing whitespace.
++   "qty": 0.0,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:349: trailing whitespace.
++   "timestamp": 1792123260822
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:350: trailing whitespace.
++  },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:351: trailing whitespace.
++  {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:352: trailing whitespace.
++   "feed": "book",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:353: trailing whitespace.
++   "product_id": "PF_SOLUSD",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:354: trailing whitespace.
++   "side": "sell",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:355: trailing whitespace.
++   "seq": 9609395,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:356: trailing whitespace.
++   "price": 105.42,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:357: trailing whitespace.
++   "qty": 16.69,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:358: trailing whitespace.
++   "timestamp": 1792123260822
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:359: trailing whitespace.
++  },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:360: trailing whitespace.
++  {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:361: trailing whitespace.
++   "feed": "book",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:362: trailing whitespace.
++   "product_id": "PF_SOLUSD",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:363: trailing whitespace.
++   "side": "buy",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:364: trailing whitespace.
++   "seq": 9609396,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:365: trailing whitespace.
++   "price": 104.46,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:366: trailing whitespace.
++   "qty": 14134.93,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:367: trailing whitespace.
++   "timestamp": 1792123260835
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:368: trailing whitespace.
++  },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:369: trailing whitespace.
++  {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:370: trailing whitespace.
++   "feed": "book",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:371: trailing whitespace.
++   "product_id": "PF_SOLUSD",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:372: trailing whitespace.
++   "side": "sell",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:373: trailing whitespace.
++   "seq": 9609397,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:374: trailing whitespace.
++   "price": 105.63,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:375: trailing whitespace.
++   "qty": 120.37,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:376: trailing whitespace.
++   "timestamp": 1792123260835
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:377: trailing whitespace.
++  },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:378: trailing whitespace.
++  {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:379: trailing whitespace.
++   "feed": "book",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:380: trailing whitespace.
++   "product_id": "PF_SOLUSD",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:381: trailing whitespace.
++   "side": "buy",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:382: trailing whitespace.
++   "seq": 9609398,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:383: trailing whitespace.
++   "price": 104.04,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:384: trailing whitespace.
++   "qty": 192.31,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:385: trailing whitespace.
++   "timestamp": 1792123260836
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:386: trailing whitespace.
++  },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:387: trailing whitespace.
++  {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:388: trailing whitespace.
++   "feed": "book",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:389: trailing whitespace.
++   "product_id": "PF_SOLUSD",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:390: trailing whitespace.
++   "side": "buy",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:391: trailing whitespace.
++   "seq": 9609399,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:392: trailing whitespace.
++   "price": 104.36,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:393: trailing whitespace.
++   "qty": 3530.79,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:394: trailing whitespace.
++   "timestamp": 1792123260836
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:395: trailing whitespace.
++  },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:396: trailing whitespace.
++  {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:397: trailing whitespace.
++   "feed": "book",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:398: trailing whitespace.
++   "product_id": "PF_SOLUSD",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:399: trailing whitespace.
++   "side": "buy",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:400: trailing whitespace.
++   "seq": 9609400,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:401: trailing whitespace.
++   "price": 104.57,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:402: trailing whitespace.
++   "qty": 125.36,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:403: trailing whitespace.
++   "timestamp": 1792123260836
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:404: trailing whitespace.
++  },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:405: trailing whitespace.
++  {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:406: trailing whitespace.
++   "feed": "book",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:407: trailing whitespace.
++   "product_id": "PF_SOLUSD",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:408: trailing whitespace.
++   "side": "sell",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:409: trailing whitespace.
++   "seq": 9609401,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:410: trailing whitespace.
++   "price": 105.53,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:411: trailing whitespace.
++   "qty": 47.6,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:412: trailing whitespace.
++   "timestamp": 1792123260836
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:413: trailing whitespace.
++  },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:414: trailing whitespace.
++  {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:415: trailing whitespace.
++   "feed": "book",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:416: trailing whitespace.
++   "product_id": "PF_SOLUSD",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:417: trailing whitespace.
++   "side": "buy",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:418: trailing whitespace.
++   "seq": 9609402,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:419: trailing whitespace.
++   "price": 104.15,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:420: trailing whitespace.
++   "qty": 142.85,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:421: trailing whitespace.
++   "timestamp": 1792123260836
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:422: trailing whitespace.
++  },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:423: trailing whitespace.
++  {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:424: trailing whitespace.
++   "feed": "book",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:425: trailing whitespace.
++   "product_id": "PF_SOLUSD",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:426: trailing whitespace.
++   "side": "sell",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:427: trailing whitespace.
++   "seq": 9609403,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:428: trailing whitespace.
++   "price": 105.42,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:429: trailing whitespace.
++   "qty": 35.73,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:430: trailing whitespace.
++   "timestamp": 1792123260836
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:431: trailing whitespace.
++  },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:432: trailing whitespace.
++  {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:433: trailing whitespace.
++   "feed": "book",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:434: trailing whitespace.
++   "product_id": "PF_SOLUSD",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:435: trailing whitespace.
++   "side": "sell",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:436: trailing whitespace.
++   "seq": 9609404,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:437: trailing whitespace.
++   "price": 105.11,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:438: trailing whitespace.
++   "qty": 526.14,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:439: trailing whitespace.
++   "timestamp": 1792123260836
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:440: trailing whitespace.
++  },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:441: trailing whitespace.
++  {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:442: trailing whitespace.
++   "feed": "book",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:443: trailing whitespace.
++   "product_id": "PF_SOLUSD",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:444: trailing whitespace.
++   "side": "sell",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:445: trailing whitespace.
++   "seq": 9609405,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:446: trailing whitespace.
++   "price": 105.84,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:447: trailing whitespace.
++   "qty": 155.39,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:448: trailing whitespace.
++   "timestamp": 1792123260836
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:449: trailing whitespace.
++  },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:450: trailing whitespace.
++  {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:451: trailing whitespace.
++   "feed": "book",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:452: trailing whitespace.
++   "product_id": "PF_SOLUSD",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:453: trailing whitespace.
++   "side": "sell",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:454: trailing whitespace.
++   "seq": 9609406,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:455: trailing whitespace.
++   "price": 105.95,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:456: trailing whitespace.
++   "qty": 288.23,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:457: trailing whitespace.
++   "timestamp": 1792123260837
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:458: trailing whitespace.
++  },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:459: trailing whitespace.
++  {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:460: trailing whitespace.
++   "feed": "book",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:461: trailing whitespace.
++   "product_id": "PF_SOLUSD",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:462: trailing whitespace.
++   "side": "sell",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:463: trailing whitespace.
++   "seq": 9609407,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:464: trailing whitespace.
++   "price": 105.1,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:465: trailing whitespace.
++   "qty": 56.97,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:466: trailing whitespace.
++   "timestamp": 1792123260838
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:467: trailing whitespace.
++  },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:468: trailing whitespace.
++  {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:469: trailing whitespace.
++   "feed": "book",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:470: trailing whitespace.
++   "product_id": "PF_SOLUSD",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:471: trailing whitespace.
++   "side": "sell",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:472: trailing whitespace.
++   "seq": 9609408,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:473: trailing whitespace.
++   "price": 105.13,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:474: trailing whitespace.
++   "qty": 35.91,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:475: trailing whitespace.
++   "timestamp": 1792123260854
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:476: trailing whitespace.
++  },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:477: trailing whitespace.
++  {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:478: trailing whitespace.
++   "feed": "book",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:479: trailing whitespace.
++   "product_id": "PF_SOLUSD",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:480: trailing whitespace.
++   "side": "sell",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:481: trailing whitespace.
++   "seq": 9609409,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:482: trailing whitespace.
++   "price": 105.17,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:483: trailing whitespace.
++   "qty": 676.79,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:484: trailing whitespace.
++   "timestamp": 1792123260854
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:485: trailing whitespace.
++  },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:486: trailing whitespace.
++  {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:487: trailing whitespace.
++   "feed": "book",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:488: trailing whitespace.
++   "product_id": "PF_SOLUSD",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:489: trailing whitespace.
++   "side": "buy",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:490: trailing whitespace.
++   "seq": 9609410,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:491: trailing whitespace.
++   "price": 104.78,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:492: trailing whitespace.
++   "qty": 0.0,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:493: trailing whitespace.
++   "timestamp": 1792123260899
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:494: trailing whitespace.
++  },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:495: trailing whitespace.
++  {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:496: trailing whitespace.
++   "feed": "book",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:497: trailing whitespace.
++   "product_id": "PF_SOLUSD",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:498: trailing whitespace.
++   "side": "buy",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:499: trailing whitespace.
++   "seq": 9609411,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:500: trailing whitespace.
++   "price": 105.03,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:501: trailing whitespace.
++   "qty": 131.44,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:502: trailing whitespace.
++   "timestamp": 1792123260899
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:503: trailing whitespace.
++  },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:504: trailing whitespace.
++  {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:505: trailing whitespace.
++   "feed": "book",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:506: trailing whitespace.
++   "product_id": "PF_SOLUSD",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:507: trailing whitespace.
++   "side": "buy",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:508: trailing whitespace.
++   "seq": 9609412,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:509: trailing whitespace.
++   "price": 104.77,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:510: trailing whitespace.
++   "qty": 2398.22,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:511: trailing whitespace.
++   "timestamp": 1792123260900
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:512: trailing whitespace.
++  },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:513: trailing whitespace.
++  {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:514: trailing whitespace.
++   "feed": "book",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:515: trailing whitespace.
++   "product_id": "PF_SOLUSD",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:516: trailing whitespace.
++   "side": "sell",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:517: trailing whitespace.
++   "seq": 9609413,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:518: trailing whitespace.
++   "price": 105.06,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:519: trailing whitespace.
++   "qty": 28.8,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:520: trailing whitespace.
++   "timestamp": 1792123260902
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:521: trailing whitespace.
++  },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:522: trailing whitespace.
++  {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:523: trailing whitespace.
++   "feed": "book",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:524: trailing whitespace.
++   "product_id": "PF_SOLUSD",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:525: trailing whitespace.
++   "side": "buy",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:526: trailing whitespace.
++   "seq": 9609414,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:527: trailing whitespace.
++   "price": 104.99,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:528: trailing whitespace.
++   "qty": 399.96,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:529: trailing whitespace.
++   "timestamp": 1792123260937
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:530: trailing whitespace.
++  },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:531: trailing whitespace.
++  {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:532: trailing whitespace.
++   "feed": "book",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:533: trailing whitespace.
++   "product_id": "PF_SOLUSD",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:534: trailing whitespace.
++   "side": "buy",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:535: trailing whitespace.
++   "seq": 9609415,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:536: trailing whitespace.
++   "price": 104.96,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:537: trailing whitespace.
++   "qty": 3498.77,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:538: trailing whitespace.
++   "timestamp": 1792123260937
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:539: trailing whitespace.
++  },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:540: trailing whitespace.
++  {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:541: trailing whitespace.
++   "feed": "book",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:542: trailing whitespace.
++   "product_id": "PF_SOLUSD",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:543: trailing whitespace.
++   "side": "sell",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:544: trailing whitespace.
++   "seq": 9609416,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:545: trailing whitespace.
++   "price": 105.13,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:546: trailing whitespace.
++   "qty": 73.18,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:547: trailing whitespace.
++   "timestamp": 1792123260950
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:548: trailing whitespace.
++  },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:549: trailing whitespace.
++  {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:550: trailing whitespace.
++   "feed": "book",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:551: trailing whitespace.
++   "product_id": "PF_SOLUSD",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:552: trailing whitespace.
++   "side": "sell",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:553: trailing whitespace.
++   "seq": 9609417,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:554: trailing whitespace.
++   "price": 105.1,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:555: trailing whitespace.
++   "qty": 52.22,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:556: trailing whitespace.
++   "timestamp": 1792123260958
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:557: trailing whitespace.
++  },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:558: trailing whitespace.
++  {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:559: trailing whitespace.
++   "feed": "book",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:560: trailing whitespace.
++   "product_id": "PF_SOLUSD",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:561: trailing whitespace.
++   "side": "sell",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:562: trailing whitespace.
++   "seq": 9609418,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:563: trailing whitespace.
++   "price": 105.11,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:564: trailing whitespace.
++   "qty": 530.89,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:565: trailing whitespace.
++   "timestamp": 1792123260959
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:566: trailing whitespace.
++  },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:567: trailing whitespace.
++  {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:568: trailing whitespace.
++   "feed": "book",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:569: trailing whitespace.
++   "product_id": "PF_SOLUSD",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:570: trailing whitespace.
++   "side": "buy",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:571: trailing whitespace.
++   "seq": 9609419,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:572: trailing whitespace.
++   "price": 105.03,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:573: trailing whitespace.
++   "qty": 36.24,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:574: trailing whitespace.
++   "timestamp": 1792123260960
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:575: trailing whitespace.
++  },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:576: trailing whitespace.
++  {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:577: trailing whitespace.
++   "feed": "book",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:578: trailing whitespace.
++   "product_id": "PF_SOLUSD",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:579: trailing whitespace.
++   "side": "sell",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:580: trailing whitespace.
++   "seq": 9609420,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:581: trailing whitespace.
++   "price": 105.11,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:582: trailing whitespace.
++   "qty": 526.14,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:583: trailing whitespace.
++   "timestamp": 1792123260960
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:584: trailing whitespace.
++  },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:585: trailing whitespace.
++  {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:586: trailing whitespace.
++   "feed": "book",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:587: trailing whitespace.
++   "product_id": "PF_SOLUSD",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:588: trailing whitespace.
++   "side": "buy",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:589: trailing whitespace.
++   "seq": 9609421,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:590: trailing whitespace.
++   "price": 105.02,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:591: trailing whitespace.
++   "qty": 128.69,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:592: trailing whitespace.
++   "timestamp": 1792123260961
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:593: trailing whitespace.
++  },
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:594: trailing whitespace.
++  {
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:595: trailing whitespace.
++   "feed": "book",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:596: trailing whitespace.
++   "product_id": "PF_SOLUSD",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:597: trailing whitespace.
++   "side": "buy",
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:598: trailing whitespace.
++   "seq": 9610355,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:599: trailing whitespace.
++   "price": 105.01,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:600: trailing whitespace.
++   "qty": 454.51,
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:601: trailing whitespace.
++   "timestamp": 1792123272321
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:602: trailing whitespace.
++  }
+tests/unit/adapters/kraken/data/ws_errors_and_book_sol.json:603: trailing whitespace.
++ ]

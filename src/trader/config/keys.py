@@ -20,7 +20,9 @@ Filled in: Phase 1 (AR-P-01, Step 1b); Phase 2 (AR-P-02) added ``PHASE_2_KEYS`` 
     constants ``risk.inv.*`` (class C) and the paper, data, reconciliation and execution keys the
     risk engine reads, all with the proposed defaults of section 5 of the Phase 4 plan; it moved
     ``exec.intent.ttl_s`` and ``exec.risk.max_verdict_age_ms`` here from the deferred table with
-    their documented defaults. The early brain (brain plan task B0, 2026-10-15) added the
+    their documented defaults. Phase 5 E2 registers PHASE_5_ENTRY_KEYS and removes the three
+    promoted entry policy defaults from deferred; MARKET capping remains a fixed invariant.
+    The early brain (brain plan task B0, 2026-10-15) added the
     ``provider.<id>.enabled`` keys of the five new provider ids, refused as true until their
     adapter task or the user's opt-in, and let ``agy_cli`` be enabled; the user's decision of
     2026-10-23 removed one of those ids, and its key, completely. Multi-venue task MV2 added
@@ -2441,6 +2443,40 @@ SETTLEMENT_KEYS: Final[tuple[AnyKey, ...]] = (
 )
 """The keys of the Kraken task KR1, in the order of the plan."""
 
+# --- Phase 5 execution entry planning (E2; EX-32/34, RD-Q-33) -------------------------------
+# MARKET entry capping is a fixed plan invariant (P5 amendment 6); it has no config switch.
+EXEC_ENTRY_RESTING_ALLOWED: Final = bool_key(
+    "exec.entry.resting_allowed",
+    default=True,
+    source="EXECUTION EX-34, RD-Q-33; P5 E2: resting entries allowed in every book",
+)
+EXEC_ENTRY_GTD_S: Final = int_key(
+    "exec.entry.gtd_s",
+    default=900,
+    ge=601,
+    source="EXECUTION EX-34; P5 E2: goodTillDate must exceed now plus 600 seconds",
+)
+EXEC_ENTRY_GTX_TTL_S: Final = int_key(
+    "exec.entry.gtx_ttl_s",
+    default=900,
+    source="P5 E2, C-12/C-13: GTX stays GTX; guard cancels by id after this positive TTL",
+)
+EXEC_ENTRY_REMAINDER_POLICY: Final[Key[str]] = Key(
+    name="exec.entry.remainder_policy",
+    cls=KeyClass.H,
+    annotation=Literal["CANCEL_AFTER_FIRST_FILL", "KEEP_UNTIL_EXPIRY"],
+    type_name="str",
+    default=with_default("CANCEL_AFTER_FIRST_FILL"),
+    source="EXECUTION EX-32; P5 E2: KEEP_UNTIL_EXPIRY requires WHOLE_POSITION stop cover",
+)
+PHASE_5_ENTRY_KEYS: Final[tuple[AnyKey, ...]] = (
+    EXEC_ENTRY_RESTING_ALLOWED,
+    EXEC_ENTRY_GTD_S,
+    EXEC_ENTRY_GTX_TTL_S,
+    EXEC_ENTRY_REMAINDER_POLICY,
+)
+"""The entry policy keys registered by E2; no duplicate defaults remain deferred."""
+
 REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *STEP_1B_KEYS,
     *PHASE_2_KEYS,
@@ -2448,6 +2484,7 @@ REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *PHASE_3_HUB_KEYS,
     *PHASE_3_HISTORY_KEYS,
     *PHASE_4_KEYS,
+    *PHASE_5_ENTRY_KEYS,
     *MV_KEYS,
     *AGGREGATE_LAYER_KEYS,
     VENUE_KRAKEN_WS_PING_S,

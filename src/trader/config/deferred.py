@@ -110,21 +110,6 @@ DEFERRED_KEYS: Final[tuple[DeferredKey, ...]] = (
         ("exec.retry.backoff_ms", (200, 400, 800)),
         ("exec.resp_type.market_ioc_fok", "RESULT"),
     ),
-    DeferredKey(
-        "exec.entry.resting_allowed",
-        _PHASE_EXEC,
-        default=True,
-        source=f"{_EX13}, EX-34",
-        answer="RD-Q-33",
-        note="USER DEPARTURE 2026-10-09: resting limit entries are allowed from the start "
-        "(the earlier default was false)",
-    ),
-    *_rows(
-        _PHASE_EXEC,
-        f"{_EX13}, EX-34 (GTD must exceed 600 s)",
-        ("exec.entry.gtd_s", 900),
-        ("exec.entry.remainder_policy", "CANCEL_AFTER_FIRST_FILL"),
-    ),
     *_rows(
         _PHASE_EXEC,
         f"{_EX13}, EX-50",

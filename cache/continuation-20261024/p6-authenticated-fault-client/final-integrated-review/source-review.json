@@ -1,0 +1,120 @@
+{
+  "schema": "pr13-authenticated-fault-client-final-integrated-review-v1",
+  "status": "SOURCE_REVIEW_EXTENSION_CLOSED_ZERO_FINDINGS; ORDINARY_NATIVE60_ACCEPTED; GENUINE_UID_AND_S09_PRODUCTION_ACCEPTANCE_PENDING",
+  "reviewer": "e1_contract_spotcheck, independent of authenticated client/runner/normalizer/metadata source author; part of SAME ONE PR13 integrated final batch",
+  "reviewed_source": "bbe6167f79b2e5630c013996498c38307d904228",
+  "current_docs_head_reported_by_ROOT": "e5c0456c29f65e66bbfc869bf72b651eabf47d66",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt",
+  "scope": "Only actual authenticated-client6-file extension; existing observer/server/negative-fault/identity review evidence remains retained and was not replayed.",
+  "source": {
+    "src/trader_harness/supervisor/attest_client.py": {
+      "sha256": "c7f16f74601a7085fe59e69dca67aa11d682fa3f1fb7845de355f29f798174c3",
+      "bytes": 19103,
+      "lines": 510
+    },
+    "src/trader_harness/supervisor/runner.py": {
+      "sha256": "8b4bde5d36ceba42b4ce5af6344cbcde9a579e3616032908e2bddf1aed0c427f",
+      "bytes": 11248,
+      "lines": 260
+    },
+    "src/trader_domain/brain_cli.py": {
+      "sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+      "bytes": 67371,
+      "lines": 1630
+    },
+    "tests/unit/brain/test_attest_client.py": {
+      "sha256": "26506658bb6958922eca83466bfe84d033b094064a84dac21125462bd662468e",
+      "bytes": 12772,
+      "lines": 336
+    },
+    "tests/architecture/rules/scope_brain.py": {
+      "sha256": "b0e55d76f11823016c773c7f560c3ccb06bf7d41c3bdf9ca9584ae1ca1ac780a",
+      "bytes": 2388,
+      "lines": 52
+    },
+    "tests/unit/brain/test_prep_grok.py": {
+      "sha256": "76feb1a01d6c5c35e786042508f9e91004c49d5cc862fbfb2f79a7c7f8954348",
+      "bytes": 8656,
+      "lines": 245
+    }
+  },
+  "source_proof_sha256": "186d525ce4cdee8e1e65588a320e1487aa624d5789fc45995c101934024a03b5",
+  "findings": [],
+  "independent_source_review_extension_closed": true,
+  "ordinary_component_native_accepted": true,
+  "genuine_UID1120_authenticated_fullroute_accepted": false,
+  "S09_closed": false,
+  "full_phase6_accepted": false,
+  "merge_eligible": false,
+  "inspected_composition": [
+    {
+      "topic": "Kernel peer authentication before text and same connection after reply",
+      "paths_lines": [
+        "src/trader_harness/supervisor/attest_client.py:323-344",
+        "src/trader_harness/supervisor/attest_client.py:421-461"
+      ],
+      "assessment": "Actual SO_PEERCRED via writer socket, positive pid/uid1120/native socket inode and exact AF_UNIX endpoint before writer.write; same stamp after strict reply/full context; EOF/no extra bytes before sole mint. Connection/whole exchange timeout explicitly supplied; missing endpoint/runner euid/timeout refuses. One connection/no retry, finally closes/aborts writer."
+    },
+    {
+      "topic": "Independent closed byte codec and explicit context",
+      "paths_lines": [
+        "src/trader_harness/supervisor/attest_client.py:123-312"
+      ],
+      "assessment": "Fixed call.fault/version1/TOOL_EVENT, strict canonical ASCII JSON/UTF8 and duplicate/unknown/missing/coerced fields refused; independent of SAFE_BOX executable code. Explicit episode/kind/call/runner/provider plus digest of complete revalidated original BrainCallRequest includes account/deadline/text/role/model/output schema; PROBE remains refused rather than mapped by guess. Request and context are revalidated around receive and consume."
+    },
+    {
+      "topic": "Instance-owned one-use receipt custody",
+      "paths_lines": [
+        "src/trader_harness/supervisor/attest_client.py:347-372",
+        "src/trader_harness/supervisor/attest_client.py:401-510"
+      ],
+      "assessment": "No public receipt constructor; actual exchange path registers sole receipt in issuer instance WeakSet; consume validates native fields, issuer/context identity, exact original request/provider/account, then removes/marks consumed. Raw decode/int UID/object without membership is refused. This is trusted source/process ownership, not cryptographic protection against arbitrary compromised Python; no such stronger claim accepted."
+    },
+    {
+      "topic": "Runner normalization and existing reason priority",
+      "paths_lines": [
+        "src/trader_harness/supervisor/runner.py:230-271",
+        "src/trader_domain/brain_cli.py:1610-1630",
+        "src/trader_domain/brain_cli.py:1301-1364"
+      ],
+      "assessment": "Only native authenticated receipt enters fault branch, consumed for fixed runner scope. Pure normalizer maps fixed TOOL_EVENT to native tool_uses internal provenance and existing lockdown_fault/classify highest-priority LOCKDOWN_VIOLATION; returns AdmissionRefusal only. No fabricated BrainCallResult/CLI version/vendor tool name/observed time/hash/RunnerStop or new reason. Original successful validation/correlation path preserved by inverse AST proof."
+    },
+    {
+      "topic": "Exact metadata scope",
+      "paths_lines": [
+        "tests/architecture/rules/scope_brain.py:33-49",
+        "tests/unit/brain/test_prep_grok.py:203-225"
+      ],
+      "assessment": "Exactly two SCOPE-NET rows for imports socket and calls open_unix_connection on new client only. Existing package/unknown/restricted assignments unchanged; no PROC/CRED/shared executable/SAFE_BOX import relaxation. Matching one grant test updated, other old prep functions exact."
+    },
+    {
+      "topic": "Ordinary evidence boundary",
+      "paths_lines": [
+        "tests/unit/brain/test_attest_client.py:1-7",
+        "tests/unit/brain/test_attest_client.py:213-255"
+      ],
+      "assessment": "Actual raw packet proves60PASS0fail/error/skip/deselected on bbe/all1404, first frozen source unchanged. New53 include canonical negatives/context mutation/forgery refusal, native uid1000 wrong peer and unchanged success-path control. Ordinary uid1000 never reaches a positive execute/authenticated receipt mint; no positive1120/1134 or full-route credit assigned."
+    }
+  ],
+  "retained_evidence_qualifications": [
+    "Original PR13 source59e2 and prior observer1153/server39d5/new-fault+identitye2b89/metadatafaee remain retained source-bound evidence, not new executions.",
+    "Actual-context static4 Ruff/format/mypy/syntax receipt is source matched; initial typing RED remains preserved.",
+    "Actual ordinary FIRST60 rawd21ea20b independently rehashed and terminal parsed; no old121/73/88/65 cohort replay."
+  ],
+  "required_remaining": [
+    "ROOT genuine isolated Linux UID1120 server / UID1134 runner actual full route including owned pipe/control EOF/cleanup, before-text wrong-peer refusal, real same-call response, single-use consume and normalizer/runner refusal; current helper preparation is not execution evidence.",
+    "S09 actual corpus/111 completeness and actual conformance adapter remains open; fixture.expected_reason cannot produce normalizer input and synthetic UID/receipt/private mint gives no credit.",
+    "Production factory plus trusted profile/release/tree/approval pins, charter/attestation/authority/ledger, B7 DISABLED/human acknowledgement and full runtime/phase gates remain open.",
+    "No accounts/paid requests/router deployment/LIVE/credential access performed or authorized by this bounded review."
+  ],
+  "execution": {
+    "source_edits": 0,
+    "Git_docs_edits": 0,
+    "pytest": 0,
+    "native": 0,
+    "product_imports": 0,
+    "credentials": 0,
+    "accounts": 0,
+    "router": 0
+  }
+}

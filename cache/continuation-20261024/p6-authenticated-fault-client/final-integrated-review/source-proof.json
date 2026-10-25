@@ -1,0 +1,129 @@
+{
+  "schema": "authenticated-fault-client-independent-review-proof-v1",
+  "created_utc": "2026-10-25T20:38:40.246564+00:00",
+  "source": {
+    "src/trader_harness/supervisor/attest_client.py": {
+      "sha256": "c7f16f74601a7085fe59e69dca67aa11d682fa3f1fb7845de355f29f798174c3",
+      "bytes": 19103,
+      "lines": 510
+    },
+    "src/trader_harness/supervisor/runner.py": {
+      "sha256": "8b4bde5d36ceba42b4ce5af6344cbcde9a579e3616032908e2bddf1aed0c427f",
+      "bytes": 11248,
+      "lines": 260
+    },
+    "src/trader_domain/brain_cli.py": {
+      "sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+      "bytes": 67371,
+      "lines": 1630
+    },
+    "tests/unit/brain/test_attest_client.py": {
+      "sha256": "26506658bb6958922eca83466bfe84d033b094064a84dac21125462bd662468e",
+      "bytes": 12772,
+      "lines": 336
+    },
+    "tests/architecture/rules/scope_brain.py": {
+      "sha256": "b0e55d76f11823016c773c7f560c3ccb06bf7d41c3bdf9ca9584ae1ca1ac780a",
+      "bytes": 2388,
+      "lines": 52
+    },
+    "tests/unit/brain/test_prep_grok.py": {
+      "sha256": "76feb1a01d6c5c35e786042508f9e91004c49d5cc862fbfb2f79a7c7f8954348",
+      "bytes": 8656,
+      "lines": 245
+    }
+  },
+  "archive": {
+    "source": "bbe6167f79b2e5630c013996498c38307d904228",
+    "pins": 1404,
+    "manifest_sha256": "34ad72e148f42bb1ef554f09163119e3f710cb5340c4094265927c5f3fac2945",
+    "zip_sha256": "5d61fba28a9c772ed238461c5b660519f00166fa90b1edd7a37aea694a9ec914",
+    "actual_zip_rehashed": true,
+    "owned6_manifest_archive_WT_frozen4_byteexact": true
+  },
+  "preimage_preservation": {
+    "brain_cli_entire_old_prefix_bytes": 66515,
+    "brain_cli_entire_old_prefix_exact": true,
+    "brain_cli_old_function_and_method_AST_exact": 80,
+    "runner_only_old_methods_changed": [
+      "CallPort.execute",
+      "BrainRunner._call"
+    ],
+    "runner_only_new_method": [
+      "BrainRunner._fault_refusal"
+    ],
+    "runner_call_inverse_fault_branch_AST_exact": true,
+    "scope_assignment_delta_only": [
+      "EARLY_BRAIN_GRANTS"
+    ],
+    "scope_exact_NET_rows": [
+      [
+        "src/trader_harness/supervisor/attest_client.py",
+        "SCOPE-NET",
+        "imports socket"
+      ],
+      [
+        "src/trader_harness/supervisor/attest_client.py",
+        "SCOPE-NET",
+        "calls open_unix_connection"
+      ]
+    ],
+    "packages_unknown_restricted_AST_unchanged": true,
+    "prep_old_functions_unchanged_except_one_renamed_grant_test": true,
+    "protected13_rehashed": {
+      "src/trader_domain/brain_catalog.py": "7c7a8caf90547b31ff9ff72fef54d6eef10d1b725c06a4984676042aac32a96e",
+      "src/trader_domain/brain_specs.py": "4ab96215ffdf05c0fe8f51e1c647bdf5aa295f27b55ba1bef7a37577d8535ce9",
+      "src/trader_domain/brain_wire.py": "996df0a47399c0a5d9921ced838c172661e12e835eba8e0313afaa1854c7a70e",
+      "src/trader_domain/clock.py": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+      "src/trader_harness/supervisor/env.py": "a63af78115ebfa17e335b62be75a2b1826e35253408740826e07f9223c22c316",
+      "src/trader_safebox/attestd/call_fault_execution.py": "b9391aa0894043970cf7096aa7dc80c422c9bf03e2fc9feb4c53f59db8ea440f",
+      "src/trader_safebox/attestd/protocol.py": "4e11c612a1d7f48028befdf3f3445000823ad54ef25eae2f9b9a35193a063a2b",
+      "src/trader_safebox/attestd/server.py": "00dce67c102f8f91704d786f1a9b6c6174fcdb838bf5bd89672ded98c862ef84",
+      "src/trader_safebox/attestd/tool_watch.py": "00c3814ad320514a73106a1f6e68bad9dd8c092a1ddef90ef00cd188d7b6333b",
+      "src/trader_safebox/wire.py": "df1dc009309c55e04d442a49dac3e382d4c1072f5ec8f9fb93f5d55371ab7894",
+      "tests/unit/brain/cli_fixtures.py": "507215440c658001a168f02a5b381896b51ff506b3a9075d8824fb5eddb58a1b",
+      "tests/unit/brain/test_fixture_conformance.py": "71a56c30ff83b096d782d5c1fae50d236a0ddac0ed4ecd581767a5e4b58daaa2",
+      "tests/unit/brain/test_runner.py": "bea0248140538019208226572dad3c37ef567ed8725f53acae8c07a71188d24d"
+    }
+  },
+  "ordinary_native": {
+    "result_sha256": "84ebbb556a11aa862bc7dedcdfe2d0a76283917b1a98c7db639b1bbb540bb3c1",
+    "selection_sha256": "8e6275364e85160d64f31db16d18facb5a12f6821630808abc1e0a667bef12e3",
+    "raw_sha256": "d21ea20b28fb7387bb34d435297a90ef91088aed4005880da4a4d474176023ab",
+    "unique_terminal_records": 1,
+    "passed": 60,
+    "failed": 0,
+    "error": 0,
+    "skip": 0,
+    "deselected": 0,
+    "leg": "B",
+    "python": "3.14.8",
+    "machine": "x86_64",
+    "ROOT_breakdown": {
+      "new_file": 53,
+      "exact_grant_fixture": 1,
+      "affected_boundary_checks": 6
+    },
+    "genuine_UID1120_positive": false,
+    "actual_UID1000_wrong_peer_case": true
+  },
+  "authority": {
+    "wire_contract_sha256": "a06c7db878ab50345a482bada1514550dae9f082c5aefbd058036dffb4c51cbc",
+    "architecture_addendum_sha256": "a48e5c4383201c5a5694442986553ac469b074cd13252b0e4bbef16781c22078",
+    "source_ready_sha256": "8af810d4b45ed1a42e62f404f61044a0a09dc989f10da531344e8765d12002bc",
+    "metadata_receipt_sha256": "c035829feed223520ca4ef23246ec7af096fdd080b8c83e745fcedc00092266c",
+    "static_actual_context_receipt_sha256": "31700bac931752eeacc3f7db27e8e98f5c15771c1d297a64a46cacabfa5b4207",
+    "si_plan_sha256": "b0d39253a6cef7c3033678185d012723d7283a6e4a369cb1a8057db2594e909f",
+    "brain_plan_sha256": "bd0b81706aa4db7917cad58ad58e708454ee13d006d60e86c9d23b301b09def2"
+  },
+  "reviewer_actions": {
+    "source_edits": 0,
+    "Git_docs_edits": 0,
+    "pytest": 0,
+    "native": 0,
+    "product_imports": 0,
+    "credentials": 0,
+    "accounts": 0,
+    "router": 0
+  }
+}

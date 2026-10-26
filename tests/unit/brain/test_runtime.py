@@ -7,7 +7,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
-from pydantic_core import PydanticSerializationError
+from pydantic import ValidationError
 
 from tests.unit.brain import pack_builders as packs
 from tests.unit.brain import record_builders as old
@@ -336,7 +336,7 @@ def test_result_binding_and_forged_nested_native_are_not_consumed(
             result = answer(clock, job, **changes)
             if tamper == "nested_usage":
                 object.__setattr__(result.usage, "input_tokens", True)
-                with pytest.raises(PydanticSerializationError):
+                with pytest.raises(ValidationError):
                     runtime.receive(session, result)
             else:
                 assert runtime.receive(session, result) is None

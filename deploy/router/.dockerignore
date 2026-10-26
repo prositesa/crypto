@@ -1,5 +1,10 @@
-# The build context is this folder; only the files that the Dockerfile copies are sent.
+# Build context MUST be deploy/router, never the project/cache/home.
 *
 !entrypoint.sh
 !sshd_config
 !profile.sh
+!supervisor.py
+!supervisor_image.py
+!wrappers.sh
+!health.sh
+!bootstrap.toml

@@ -1,0 +1,114 @@
+{
+  "status": "SOURCE_AUDIT_CONFIRMS_DIMENSIONAL_FLOAT_VIOLATIONS_NO_EDITS_OR_EXECUTION",
+  "owner": "Codex phase8_gemini / ROOT; win-naji",
+  "authority": [
+    {
+      "path": "docs/GLOSSARY.md",
+      "section": "0.5 Numbers",
+      "requirement": "Prices, quantities, balances and currency PnL are decimal strings in JSON and Decimal in code; ratios/probabilities/scores may be floats."
+    },
+    {
+      "path": ".cache/p10-design/PLAN.md",
+      "lines": "431,448-449,730-731,940-942",
+      "requirement": "TierU/L0/PLN3/scout decoder floats are dimensionless only. No float in price, quantity or money. The scanner role or SCAN_GRADE/SAMPLE/PROXY label is not an exception."
+    },
+    {
+      "path": ".cache/p10-design/PLAN.md",
+      "lines": "1235-1245",
+      "interpretation": "OP7 lists raw inputs c,q,Q,q24 alongside actual derived features. c,q,Q,q24 retain their units; the feature heading does not normalize them."
+    }
+  ],
+  "named_fields": [
+    {
+      "field": "KlinePush.close; KlineFeatures.close; _Bar.close",
+      "lines": "282,341,365",
+      "classification": "PRICE",
+      "unit": "quote currency per base unit / exchange contract price",
+      "evidence": "KlinePush doc identifies exchange k.c; state stores it unchanged in _sec_close/_bar_close/_last_close and features.close. Used as c_t/c_ref to derive a dimensionless return."
+    },
+    {
+      "field": "KlinePush.quote_volume; _Bar.quote_volume; baselines/window sums",
+      "lines": "283,366,423-439,591,663-668",
+      "classification": "QUOTE_AMOUNT",
+      "unit": "quote currency (cumulative bar notional, then same-unit increments/sums)",
+      "evidence": "Cumulative q; subtraction and summing preserve currency units. Only vol/baseline produces a dimensionless VR."
+    },
+    {
+      "field": "KlinePush.taker_buy_quote; _sec_taker/_bar_taker/_taker_60",
+      "lines": "284,425,436,592,705-708",
+      "classification": "QUOTE_AMOUNT",
+      "unit": "quote currency (taker-buy subset of cumulative quote amount)",
+      "evidence": "Compared directly to quote_volume303; only (2Q-q)/q removes units."
+    },
+    {
+      "field": "TickerFeatures.quote_volume_24h; TickerScan._quote_volume",
+      "lines": "750-754,766-790",
+      "classification": "QUOTE_AMOUNT",
+      "unit": "USD / venue quote currency amount over24h",
+      "evidence": "TickerFeatures doc explicitly says24hquotevolumeUSD. coinm_quote_volume737-745 returns contracts * USD contract size; scan_shares uses volume directly in scan_log1780-1781."
+    }
+  ],
+  "downstream_price_path": {
+    "path": "KlinePush.close -> SymbolScan price ring/bar/last_close -> KlineFeatures.close -> surge_test -> scan_price -> SurgeTest.price -> SurgeRecord event_price/detect_price",
+    "evidence": [
+      "scan_features532,538,602,606,716",
+      "scan_features1644-1651: Decimal(repr(float_price))",
+      "scan_features1715: price=scan_price(features.close)",
+      "surge.py271,276,526: copies test.price into record/detection"
+    ],
+    "consequence": "The float price is carried into the Decimal record/slippage path. Decimal(repr(float)) does not restore discarded raw decimal digits. The scan_price<=15-significant-digit doc claim is not a specification waiver."
+  },
+  "same_unit_violations_in_same_module": [
+    {
+      "path": "MarkScan.update(p:float,i:float) and _p/_i",
+      "lines": "838-863",
+      "unit": "raw mark/index prices; only p/i-1 is dimensionless"
+    },
+    {
+      "path": "BookTickerProxy.update(b:float,a:float) and _b/_a",
+      "lines": "906-925",
+      "unit": "raw bid/ask prices; only spread/mid is dimensionless"
+    },
+    {
+      "path": "ForcedFlowScan quote input and ForcedFlow forced_*_quote_* outputs",
+      "lines": "950-953,964-1009",
+      "unit": "price*filled_quantity currency amount (SAMPLE describes coverage, not units)"
+    },
+    {
+      "path": "OpenInterestScan.update(open_interest:float) and _ring",
+      "lines": "1033-1065",
+      "unit": "raw open-interest quantity/contracts; only newest/base-1 is a ratio"
+    },
+    {
+      "path": "coinm_quote_volume(volume_contracts:float,contract_size:float)->float",
+      "lines": "737-745",
+      "unit": "contracts and USD/contract produce USD amount, not a ratio"
+    }
+  ],
+  "actually_dimensionless_float_outputs": [
+    "r_1s/r_5s/r_60s/r_5m/r_15m",
+    "VR_5s/VR_60",
+    "TI_60",
+    "sigma of log returns and z scores",
+    "basis_bps/spread_bps",
+    "funding_rate and funding_rate_change",
+    "OI change ratios",
+    "breadth and normalized scan shares"
+  ],
+  "nonfinancial_rate_note": "trades_per_s is a count/time rate explicitly named by OP7. It is separate from price/quantity/money classifications; a dimensionless-only allow-list must use a precise declared normalization/unit rather than silently broadening all floats.",
+  "decoder_inventory": [
+    {
+      "path": "src/trader/adapters/binance/scan_decode.py",
+      "exists": false
+    },
+    {
+      "path": "src/trader/sys/scout",
+      "exists": false
+    }
+  ],
+  "guard_gap": "MONEY_TOKENS currently does not include close, quote, volume, contract_size, p/i or b/a. Existing MON success cannot prove those fields dimensionless. PLN3 needs its explicit field/role allow-list and negative fixtures; do not grant raw fields an exception or rename them as ratios.",
+  "plan_note": "OP8 planned numpyfloat64 bar columns1358 would also require an exact representation for actual price/volume columns underGL0.5/PLN3. That service/barstore does not exist in this inspected source; it is a future integration debt, not a current repaired decoder.",
+  "source_or_test_edits": 0,
+  "native_or_pytest_or_product_runs": 0,
+  "git_or_handoff_operations": 0
+}

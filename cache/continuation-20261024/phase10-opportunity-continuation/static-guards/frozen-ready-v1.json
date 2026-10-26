@@ -1,0 +1,624 @@
+{
+  "format": 1,
+  "owner": "ROOT Codex01a16a93/win-naji; phase9_ensemble as disjoint P10 static-guard author",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\p10-opportunity\\CRYPTO",
+  "branch_as_released": "codex/p10-opportunity",
+  "base_head_as_released_not_git_reverified": "0a5703eca5aa99284d611c6b1165960f001e797e",
+  "state": "OWN2_FROZEN_STATIC_GREEN_NATIVE_NOT_RUN",
+  "files": [
+    {
+      "path": "tests/architecture/rules/plans_static.py",
+      "sha256": "fe8f5c9fb8e7a29ebc9af0393879e49348ddb6c10285b194313213a51440343d",
+      "bytes": 24575,
+      "frozen_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase10-opportunity-continuation\\static-guards\\frozen-ready-v1\\tests\\architecture\\rules\\plans_static.py",
+      "lf_only": true
+    },
+    {
+      "path": "tests/architecture/test_plans_static.py",
+      "sha256": "107c65eae6f5f483a1abb09652f35d8d61b81aa8f604060caf5d3f9a5ff7c7b6",
+      "bytes": 10369,
+      "frozen_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase10-opportunity-continuation\\static-guards\\frozen-ready-v1\\tests\\architecture\\test_plans_static.py",
+      "lf_only": true
+    }
+  ],
+  "rules": [
+    "PLN-1",
+    "PLN-10",
+    "PLN-2",
+    "PLN-3",
+    "PLN-4",
+    "PLN-5",
+    "PLN-6",
+    "PLN-7",
+    "PLN-8",
+    "PLN-9"
+  ],
+  "protected_old_inputs_and_oracles": [
+    {
+      "path": "src/trader_domain/arming.py",
+      "present": true,
+      "sha256": "947f75bdfb52ac2ef07a5f4fd563bc383e292b8d7d673474c1a41285cadb3b8e",
+      "canonical_reference_sha256": "947f75bdfb52ac2ef07a5f4fd563bc383e292b8d7d673474c1a41285cadb3b8e",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "src/trader_domain/btc_state.py",
+      "present": true,
+      "sha256": "f95f85dc141134ac2c6e7d505480209b516a81a71d240d80627cbadb57cf402d",
+      "canonical_reference_sha256": "f95f85dc141134ac2c6e7d505480209b516a81a71d240d80627cbadb57cf402d",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "src/trader_domain/manage_eval.py",
+      "present": true,
+      "sha256": "6f47bfa1832420a8c664a76689c07d9e0e88147618b129b94adcd91838949377",
+      "canonical_reference_sha256": "6f47bfa1832420a8c664a76689c07d9e0e88147618b129b94adcd91838949377",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "src/trader_domain/manage_vocab.py",
+      "present": true,
+      "sha256": "9b081d51e0d87a3c0873acc166c1d9ff47e32bcbefdf707887244d8df81f7b24",
+      "canonical_reference_sha256": "9b081d51e0d87a3c0873acc166c1d9ff47e32bcbefdf707887244d8df81f7b24",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "src/trader_domain/plan_eval.py",
+      "present": true,
+      "sha256": "bdc641c8db0b4711747218db299ea9323f101c4dfa9dda8d434f7346cc2ac282",
+      "canonical_reference_sha256": "bdc641c8db0b4711747218db299ea9323f101c4dfa9dda8d434f7346cc2ac282",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "src/trader_domain/plan_ports.py",
+      "present": false,
+      "future_absence_is_not_implementation_credit": true
+    },
+    {
+      "path": "src/trader_domain/plan_records.py",
+      "present": false,
+      "future_absence_is_not_implementation_credit": true
+    },
+    {
+      "path": "src/trader_domain/plan_vocab.py",
+      "present": true,
+      "sha256": "3611464111aa9aa5cd72c3768aa0cdd94d4c9061ab2bb7808ac08c6c2e95aa3b",
+      "canonical_reference_sha256": "3611464111aa9aa5cd72c3768aa0cdd94d4c9061ab2bb7808ac08c6c2e95aa3b",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "src/trader_domain/regime_v1.py",
+      "present": true,
+      "sha256": "c468597fbc758dddad2c6965e475781420b5d7f5b777efdd825ecf7bdf95fe54",
+      "canonical_reference_sha256": "c468597fbc758dddad2c6965e475781420b5d7f5b777efdd825ecf7bdf95fe54",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "src/trader_domain/rule_specs.py",
+      "present": false,
+      "future_absence_is_not_implementation_credit": true
+    },
+    {
+      "path": "src/trader_domain/scan_features.py",
+      "present": true,
+      "sha256": "e0ef48d31775ccdf88b7f139a99a178641227dd08b103e8a99187741206e90f9",
+      "canonical_reference_sha256": "e0ef48d31775ccdf88b7f139a99a178641227dd08b103e8a99187741206e90f9",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "src/trader_domain/scan_rank.py",
+      "present": true,
+      "sha256": "12280b47272c2fc8cb3e4347f523c10cfe4005cb2829f90595af110484d1d5c0",
+      "canonical_reference_sha256": "12280b47272c2fc8cb3e4347f523c10cfe4005cb2829f90595af110484d1d5c0",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "src/trader_domain/scan_vocab.py",
+      "present": true,
+      "sha256": "ff4009e92ec6f67e0656a65d1d41ffa27cedcd5fb3a1b468e1f9d8ad1b32b7a6",
+      "canonical_reference_sha256": "ff4009e92ec6f67e0656a65d1d41ffa27cedcd5fb3a1b468e1f9d8ad1b32b7a6",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "src/trader_domain/surge.py",
+      "present": true,
+      "sha256": "5e701ffd8f5347794dde90f661fc0b1cddb597d3fda9347501c9ab67326d55be",
+      "canonical_reference_sha256": "5e701ffd8f5347794dde90f661fc0b1cddb597d3fda9347501c9ab67326d55be",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/architecture/rules/clock.py",
+      "present": true,
+      "sha256": "cc0a016f39094340c3983c883ba0fb8fc66a7e437eb891f716fe515a95193f60",
+      "canonical_reference_sha256": "cc0a016f39094340c3983c883ba0fb8fc66a7e437eb891f716fe515a95193f60",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "present": true,
+      "sha256": "c34307ac45bf1ffefd1b4691764492242ceec3ccf278eec96d4e77b6fdefe6ec",
+      "canonical_reference_sha256": "e774bf41fb30ae4cefd9bcf7127ccd8b2ee491fae547d1ab06086f8704e723ff",
+      "canonical_reference_byte_exact": false
+    },
+    {
+      "path": "tests/architecture/rules/exec_static.py",
+      "present": true,
+      "sha256": "a61e74e600e4ecd00fcc981f0e985fa277b8c5551ba0bc6c5a870f1ed4f3a70c",
+      "canonical_reference_sha256": "a61e74e600e4ecd00fcc981f0e985fa277b8c5551ba0bc6c5a870f1ed4f3a70c",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/architecture/rules/imports.py",
+      "present": true,
+      "sha256": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab",
+      "canonical_reference_sha256": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/architecture/rules/money.py",
+      "present": true,
+      "sha256": "7d5138bd07fe3faebddf22a603a6bcf18eaefe1f8d63daa806a127f89459000d",
+      "canonical_reference_sha256": "7d5138bd07fe3faebddf22a603a6bcf18eaefe1f8d63daa806a127f89459000d",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/architecture/rules/scope.py",
+      "present": true,
+      "sha256": "db2f14a2bcccab1b176a8a4c07c3588ad4f5567a534f5cf7c8d5771da989ba1a",
+      "canonical_reference_sha256": "866e9c310e848a382e9302ce1099e6f71649c004976fd4e705625e74e48ca475",
+      "canonical_reference_byte_exact": false
+    },
+    {
+      "path": "tests/architecture/rules/sources.py",
+      "present": true,
+      "sha256": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d",
+      "canonical_reference_sha256": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/position/__init__.py",
+      "present": true,
+      "sha256": "ed7888e04cbe999540aee1919bbe69351383ec11cb896b63202e89990cc4fb47",
+      "canonical_reference_sha256": "ed7888e04cbe999540aee1919bbe69351383ec11cb896b63202e89990cc4fb47",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/position/oracle.py",
+      "present": true,
+      "sha256": "b3f36c046c8e025efe77e9a97088a4757a997b2f6dc340604231c2d5748f1b22",
+      "canonical_reference_sha256": "b3f36c046c8e025efe77e9a97088a4757a997b2f6dc340604231c2d5748f1b22",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/position/support.py",
+      "present": true,
+      "sha256": "49414fa55fd1681a94f89a9e01c3f1faf171dc0e5258c7844e2db03c3815579a",
+      "canonical_reference_sha256": "49414fa55fd1681a94f89a9e01c3f1faf171dc0e5258c7844e2db03c3815579a",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/position/test_manage_eval.py",
+      "present": true,
+      "sha256": "2570b09c8585bb5003e5fc559dd2180632497619847996dc0ee636504be0a433",
+      "canonical_reference_sha256": "2570b09c8585bb5003e5fc559dd2180632497619847996dc0ee636504be0a433",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/position/test_manage_vocab.py",
+      "present": true,
+      "sha256": "3e01d570d3149768d01141d8f87c5217e6ce19e680fde1897180bebe24a2ac7d",
+      "canonical_reference_sha256": "3e01d570d3149768d01141d8f87c5217e6ce19e680fde1897180bebe24a2ac7d",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/position/test_position_properties.py",
+      "present": true,
+      "sha256": "e03e53cf8e9e7dfaa97ed32295315b0b665d25b2b4ffb007d0297f5d2e33c851",
+      "canonical_reference_sha256": "e03e53cf8e9e7dfaa97ed32295315b0b665d25b2b4ffb007d0297f5d2e33c851",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/__init__.py",
+      "present": true,
+      "sha256": "a165590783e1bcbd9138e7c32074c32738a6c6456d905e703d539d63d687c0d7",
+      "canonical_reference_sha256": "a165590783e1bcbd9138e7c32074c32738a6c6456d905e703d539d63d687c0d7",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/data/README.md",
+      "present": true,
+      "sha256": "d3267cf0650f5ffbaece11501a4b2c5ef93ad85016fa543814f167435ab6d697",
+      "canonical_reference_sha256": "d3267cf0650f5ffbaece11501a4b2c5ef93ad85016fa543814f167435ab6d697",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/data/btc_fx3_expected.json",
+      "present": true,
+      "sha256": "9e700244e417f4ced21dd00f272b9ad0ce66665e18f30d93a72397def0f58a1d",
+      "canonical_reference_sha256": "9e700244e417f4ced21dd00f272b9ad0ce66665e18f30d93a72397def0f58a1d",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/data/btc_fx4_expected.json",
+      "present": true,
+      "sha256": "09ddbd63abadc17ecb3dc3e34ff43945cbeb283872c044d2b80b4d5f5669308b",
+      "canonical_reference_sha256": "09ddbd63abadc17ecb3dc3e34ff43945cbeb283872c044d2b80b4d5f5669308b",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/data/fx1_scan.json.gz",
+      "present": true,
+      "sha256": "c36c6838aa44ddb7895b0d897a19d45c0ad06a9e88d750d60197ec541b157894",
+      "canonical_reference_sha256": "c36c6838aa44ddb7895b0d897a19d45c0ad06a9e88d750d60197ec541b157894",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/data/fx4_crash.json.gz",
+      "present": true,
+      "sha256": "44a3926caffb7e4d4fbc91d1ff316da064f12c309efb50981d1c0d6c3344c4ce",
+      "canonical_reference_sha256": "44a3926caffb7e4d4fbc91d1ff316da064f12c309efb50981d1c0d6c3344c4ce",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/data/regime_fx4_expected.json",
+      "present": true,
+      "sha256": "7378efc7f4dadfe684f6acb101003274a093bd42260d69d5abe7803c0db7eb78",
+      "canonical_reference_sha256": "7378efc7f4dadfe684f6acb101003274a093bd42260d69d5abe7803c0db7eb78",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/data/regime_fx6_expected.json",
+      "present": true,
+      "sha256": "adf876af99643ace0b225891616dcbb3e54ac9f494b7fb51ae81797153dae700",
+      "canonical_reference_sha256": "adf876af99643ace0b225891616dcbb3e54ac9f494b7fb51ae81797153dae700",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/data/surge_fx3_expected.json",
+      "present": true,
+      "sha256": "0d1ad8250c958a15487f173e53f10c6f0080fd6656f828fd4adc1488f3274f92",
+      "canonical_reference_sha256": "0d1ad8250c958a15487f173e53f10c6f0080fd6656f828fd4adc1488f3274f92",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/data/surge_fx4_expected.json",
+      "present": true,
+      "sha256": "3d675a71e20c8d38b29fe7fdff19d64c3e29bcba25b3d12e0c2825f0a71ef5c5",
+      "canonical_reference_sha256": "3d675a71e20c8d38b29fe7fdff19d64c3e29bcba25b3d12e0c2825f0a71ef5c5",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/oracles/__init__.py",
+      "present": true,
+      "sha256": "c7816979bb6dcfd3ac62d5e42e4b66aa6726a1a0b491a862ef2f8b15e5111bdf",
+      "canonical_reference_sha256": "c7816979bb6dcfd3ac62d5e42e4b66aa6726a1a0b491a862ef2f8b15e5111bdf",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/oracles/btc_reference.py",
+      "present": true,
+      "sha256": "f8decb9dc3d0a945dc1cad3419ab3536b97cb4e9ec2fd720e973ba8284657581",
+      "canonical_reference_sha256": "f8decb9dc3d0a945dc1cad3419ab3536b97cb4e9ec2fd720e973ba8284657581",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/oracles/flow_reference.py",
+      "present": true,
+      "sha256": "a10f1a243fb759b018fc1b0d0e01ff91fc0a174da8dd4552cc5060bcfcb32774",
+      "canonical_reference_sha256": "a10f1a243fb759b018fc1b0d0e01ff91fc0a174da8dd4552cc5060bcfcb32774",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/oracles/goldens.py",
+      "present": true,
+      "sha256": "adb476dbc579ff37f0cd1acf6ca73fdb0ffaaac6b01f8dbced98989dc678b17c",
+      "canonical_reference_sha256": "adb476dbc579ff37f0cd1acf6ca73fdb0ffaaac6b01f8dbced98989dc678b17c",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/oracles/ranker.py",
+      "present": true,
+      "sha256": "d439e8db50b9c495f2537576526cf7c153f07317ae2413a648e70901e5e14fb3",
+      "canonical_reference_sha256": "d439e8db50b9c495f2537576526cf7c153f07317ae2413a648e70901e5e14fb3",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/oracles/regime_reference.py",
+      "present": true,
+      "sha256": "cfaf47376152c7cbb57d0ae7e69770c06ad829258e70974fe433cdb1bb4ae7f2",
+      "canonical_reference_sha256": "cfaf47376152c7cbb57d0ae7e69770c06ad829258e70974fe433cdb1bb4ae7f2",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/oracles/scan_reference.py",
+      "present": true,
+      "sha256": "644e4c7f8a83e04ba5b563e9f11d77fb475ecfeb44d7fb7766dd0089c3a35998",
+      "canonical_reference_sha256": "644e4c7f8a83e04ba5b563e9f11d77fb475ecfeb44d7fb7766dd0089c3a35998",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/runs.py",
+      "present": true,
+      "sha256": "8e522749adaacff9e0d43a9b9446b342255f020bfaebbea32fbe844493f6e639",
+      "canonical_reference_sha256": "8e522749adaacff9e0d43a9b9446b342255f020bfaebbea32fbe844493f6e639",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/support.py",
+      "present": true,
+      "sha256": "1316c9244a636514b955c5c45fba29a45a4765a49c4d0c96b58e2d3a7408ec05",
+      "canonical_reference_sha256": "1316c9244a636514b955c5c45fba29a45a4765a49c4d0c96b58e2d3a7408ec05",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/test_btc_state.py",
+      "present": true,
+      "sha256": "6bd8ad3cc0911d9fd951d144ada33b356095507c79a640f65320c4b964cea73b",
+      "canonical_reference_sha256": "6bd8ad3cc0911d9fd951d144ada33b356095507c79a640f65320c4b964cea73b",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/test_regime_v1.py",
+      "present": true,
+      "sha256": "2089c3ce99375a68f95e912c39b681c4f9de577b95cb9d589667f5a102b285dc",
+      "canonical_reference_sha256": "2089c3ce99375a68f95e912c39b681c4f9de577b95cb9d589667f5a102b285dc",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/test_scan_features.py",
+      "present": true,
+      "sha256": "210eccd1786a66eec2b9692734dd81364c9aef7aafbec30289c68e2d0a381d7c",
+      "canonical_reference_sha256": "210eccd1786a66eec2b9692734dd81364c9aef7aafbec30289c68e2d0a381d7c",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/test_scan_rank.py",
+      "present": true,
+      "sha256": "bfc2f67e2bbbf5af52371f8bcd4f03b3e5a43e5527c0a9b00aef3c7f081c8449",
+      "canonical_reference_sha256": "bfc2f67e2bbbf5af52371f8bcd4f03b3e5a43e5527c0a9b00aef3c7f081c8449",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/test_scan_vocab.py",
+      "present": true,
+      "sha256": "66b476d454db2905420bd9a073d71db1e32efbef2bef5eda0cb170027f0a2c37",
+      "canonical_reference_sha256": "66b476d454db2905420bd9a073d71db1e32efbef2bef5eda0cb170027f0a2c37",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/test_scanner_canaries.py",
+      "present": true,
+      "sha256": "51e0dabada855cfc90da902aaf3db080a589aeabafdc46d814351b47086480fc",
+      "canonical_reference_sha256": "51e0dabada855cfc90da902aaf3db080a589aeabafdc46d814351b47086480fc",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/test_scanner_goldens.py",
+      "present": true,
+      "sha256": "069722b1d1d8524b28570ca9e23b6e07ad2b310e21d3a7b42499afd3311bcd4f",
+      "canonical_reference_sha256": "069722b1d1d8524b28570ca9e23b6e07ad2b310e21d3a7b42499afd3311bcd4f",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/test_scanner_properties.py",
+      "present": true,
+      "sha256": "119a14edaac4165718cdd3b9e33867e768cab69698f24f9a051cd5f9450fb0f7",
+      "canonical_reference_sha256": "119a14edaac4165718cdd3b9e33867e768cab69698f24f9a051cd5f9450fb0f7",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/test_surge.py",
+      "present": true,
+      "sha256": "d95a9e708acb62cc402b149c55006fcd1aaefee2e48fb17b6ac44b1b30cca23b",
+      "canonical_reference_sha256": "d95a9e708acb62cc402b149c55006fcd1aaefee2e48fb17b6ac44b1b30cca23b",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/trigger/__init__.py",
+      "present": true,
+      "sha256": "013924839335d4556feea89775fdbd5e560cc9eee0f6686548c5e9f4c943f7bd",
+      "canonical_reference_sha256": "013924839335d4556feea89775fdbd5e560cc9eee0f6686548c5e9f4c943f7bd",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/trigger/data/README.md",
+      "present": true,
+      "sha256": "633ccf05f717c4cf2967bb20c04f8942b69c1a021a0d6434d5e9cebc4fca7a2b",
+      "canonical_reference_sha256": "633ccf05f717c4cf2967bb20c04f8942b69c1a021a0d6434d5e9cebc4fca7a2b",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/trigger/data/goldens.json",
+      "present": true,
+      "sha256": "8169da944c446c61f2822e43b36d5bced01c9a152aa167492dc0ea847055106e",
+      "canonical_reference_sha256": "8169da944c446c61f2822e43b36d5bced01c9a152aa167492dc0ea847055106e",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/trigger/data/gt01_btc_w1.json.gz",
+      "present": true,
+      "sha256": "5cb4a27c56746c4cb427a68cfb2e6bac25b9e0ef8acf2537c4121ddd41df5a36",
+      "canonical_reference_sha256": "5cb4a27c56746c4cb427a68cfb2e6bac25b9e0ef8acf2537c4121ddd41df5a36",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/trigger/oracles/__init__.py",
+      "present": true,
+      "sha256": "c37f3632e66a5fdb2483c4a0078cb7d793bdb84af2624208b4022d38cd383c9c",
+      "canonical_reference_sha256": "c37f3632e66a5fdb2483c4a0078cb7d793bdb84af2624208b4022d38cd383c9c",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/trigger/oracles/fraction_eval.py",
+      "present": true,
+      "sha256": "f34d395e87c2e70b0c38ad3bb8de4f4a138555fd63249f587b5d5ed4f0b2f59e",
+      "canonical_reference_sha256": "f34d395e87c2e70b0c38ad3bb8de4f4a138555fd63249f587b5d5ed4f0b2f59e",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/trigger/support/__init__.py",
+      "present": true,
+      "sha256": "2bda43f65223d098a006bfa559a684c920b2000aa80809c04718e1c0e6e82661",
+      "canonical_reference_sha256": "2bda43f65223d098a006bfa559a684c920b2000aa80809c04718e1c0e6e82661",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/trigger/support/bridge.py",
+      "present": true,
+      "sha256": "4016c2161713471550f56634e80a6e1eaf4e86293ab7b677d1fa6f9a51fe0c42",
+      "canonical_reference_sha256": "4016c2161713471550f56634e80a6e1eaf4e86293ab7b677d1fa6f9a51fe0c42",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/trigger/support/events.py",
+      "present": true,
+      "sha256": "9724aed80bf6414257ce2f408075e90b13f014d158e2245cbe194db130466e9b",
+      "canonical_reference_sha256": "9724aed80bf6414257ce2f408075e90b13f014d158e2245cbe194db130466e9b",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/trigger/support/goldens.py",
+      "present": true,
+      "sha256": "8d4e8024a56f0c7b0b14df528caa6c761347fe00a1f7d31928063e650f1643cb",
+      "canonical_reference_sha256": "8d4e8024a56f0c7b0b14df528caa6c761347fe00a1f7d31928063e650f1643cb",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/trigger/support/plans.py",
+      "present": true,
+      "sha256": "e24c981b103e92262b77f3a4545533ef186fd1fefdea8ad32ed1a91ffaa4c749",
+      "canonical_reference_sha256": "e24c981b103e92262b77f3a4545533ef186fd1fefdea8ad32ed1a91ffaa4c749",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/trigger/support/streams.py",
+      "present": true,
+      "sha256": "057ed5d65549a1ae98e969692d3d51509dae5effbe84952a5eb2411ee2b03106",
+      "canonical_reference_sha256": "057ed5d65549a1ae98e969692d3d51509dae5effbe84952a5eb2411ee2b03106",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/trigger/test_arming.py",
+      "present": true,
+      "sha256": "09449c1512986c8e4acdab71d496e87c485807aa9c4f2b897eb55580c5ecaffb",
+      "canonical_reference_sha256": "09449c1512986c8e4acdab71d496e87c485807aa9c4f2b897eb55580c5ecaffb",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/trigger/test_plan_eval_goldens.py",
+      "present": true,
+      "sha256": "65751bc0e776bfbb578382933d24c9cdeaea6f2e25fa63a007bcf4873eede797",
+      "canonical_reference_sha256": "65751bc0e776bfbb578382933d24c9cdeaea6f2e25fa63a007bcf4873eede797",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/trigger/test_plan_eval_inputs.py",
+      "present": true,
+      "sha256": "61da1073e2a68c13a5ac602cc1c0a0544eda991e55ec281822ec7ce995f39c96",
+      "canonical_reference_sha256": "61da1073e2a68c13a5ac602cc1c0a0544eda991e55ec281822ec7ce995f39c96",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/trigger/test_plan_vocab.py",
+      "present": true,
+      "sha256": "2d171763129b70e3729855a963933f9cff1a948740f397b6e8f76f267468da25",
+      "canonical_reference_sha256": "2d171763129b70e3729855a963933f9cff1a948740f397b6e8f76f267468da25",
+      "canonical_reference_byte_exact": true
+    },
+    {
+      "path": "tests/unit/trigger/test_trigger_properties.py",
+      "present": true,
+      "sha256": "bb07a48daa6f8740bd64eec3c6b8d1803acc3ef5fb4d8abc911b75db36512027",
+      "canonical_reference_sha256": "bb07a48daa6f8740bd64eec3c6b8d1803acc3ef5fb4d8abc911b75db36512027",
+      "canonical_reference_byte_exact": true
+    }
+  ],
+  "all_present_protected_inputs_match_canonical_reference": false,
+  "reference_qualification": "Raw canonical-reference byte comparison only; ROOT owns exact Git base/diff/archive qualification.",
+  "fixtures_precede_actual_tree": true,
+  "test_functions": [
+    "test_l0_rejects_every_forbidden_import_family",
+    "test_aliases_dynamic_imports_and_lower_process_doors_cannot_hide_l0_io",
+    "test_l0_host_clock_reads_are_refused",
+    "test_injected_clock_and_exact_values_are_clean",
+    "test_money_float_forms_and_aliases_are_refused",
+    "test_only_explicit_dimensionless_feature_names_may_hold_floats",
+    "test_scan_file_is_not_a_blanket_float_exemption",
+    "test_documented_float_math_support_is_scoped_to_its_helper",
+    "test_only_the_two_owned_plan_entry_sites_may_submit",
+    "test_fast_lane_and_other_plan_files_cannot_submit",
+    "test_risk_increasing_literal_cannot_use_the_exit_submission_site",
+    "test_intent_construction_stays_in_exact_documented_homes",
+    "test_constructor_aliases_and_unchecked_constructor_methods_are_guarded",
+    "test_intelligence_never_calls_the_intake",
+    "test_protected_configuration_write_strings_are_refused",
+    "test_aliases_dicts_fstrings_and_subscript_writes_do_not_hide_protected_keys",
+    "test_reading_configuration_does_not_become_a_write",
+    "test_enum_pin_deletion_change_and_reordering_all_bite",
+    "test_append_only_enum_extension_is_allowed_after_the_pinned_prefix",
+    "test_management_has_no_risk_increasing_action",
+    "test_plans_never_import_the_agent_even_through_alias_or_literal_dynamic_import",
+    "test_the_exact_future_module_list_is_not_a_prefix_exemption",
+    "test_absent_future_enum_modules_are_vacuous_but_present_fixture_is_not",
+    "test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures",
+    "test_actual_present_l0_sources_are_part_of_the_declared_scan"
+  ],
+  "pytest_reserved_request_parameter_absent": true,
+  "static_results": {
+    "ruff": 0,
+    "format": 0,
+    "mypy": 0
+  },
+  "logs": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase10-opportunity-continuation\\static-guards\\ruff-initial.log",
+      "sha256": "d1789657b0c3f2b0feb966567cb8379a0d1f92b2223f04f5402a05a74b462cf7"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase10-opportunity-continuation\\static-guards\\mypy-initial.log",
+      "sha256": "cafa9b5573b99e70ea2354745b670e2dbaddd92a7dc471edffe297d9d6889400"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase10-opportunity-continuation\\static-guards\\ruff-v2.log",
+      "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase10-opportunity-continuation\\static-guards\\mypy-v2.log",
+      "sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase10-opportunity-continuation\\static-guards\\ruff-v3.log",
+      "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase10-opportunity-continuation\\static-guards\\format-v3.log",
+      "sha256": "97d85b4b6c185a05396e2d09a3c304ff0f7cc77f8b7b7bb7989ec6cd875b3898"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase10-opportunity-continuation\\static-guards\\mypy-v3.log",
+      "sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase10-opportunity-continuation\\static-guards\\format-proof.json",
+      "sha256": "fcbcd2bac0dd9ec28e3629b455ee3bca5a86d84343ce60b8bafe79ea43a5ecbe"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase10-opportunity-continuation\\static-guards\\format-proof-v2.json",
+      "sha256": "fcbcd2bac0dd9ec28e3629b455ee3bca5a86d84343ce60b8bafe79ea43a5ecbe"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase10-opportunity-continuation\\static-guards\\format-proof-v3.json",
+      "sha256": "fcbcd2bac0dd9ec28e3629b455ee3bca5a86d84343ce60b8bafe79ea43a5ecbe"
+    }
+  ],
+  "native_pytest_product_provider_calls": 0,
+  "other_source_git_docs_or_metadata_changes": 0,
+  "known_unresolved_scope": [
+    "Actual scan_features.py declares raw close/quote_volume/taker_buy_quote/quote_volume_24h/contract-size and related float carriers; these are not dimensionless and are intentionally absent from PLN-3 allowed feature names. This was found by source inspection, not a native guard verdict. Do not waive or relabel them to get GREEN.",
+    "ExitReason group B pin is the 17 GL2.8+OP3 reasons on the documented future P5 E2 exec_machine.py leaf. Group A is explicitly outside this pin. ROOT must verify exact P5 target identity and group-B order on dependency integration; absent future source gives no acceptance credit.",
+    "Current ManageReason remains its existing separately named enum; no fabricated ExitReason alias or product enum change was introduced.",
+    "Only AST-recognizable call/import/name paths are statically classified; runtime Risk Engine, authority and reduce-only protections remain mandatory.",
+    "OP0 whole-scope contracts, package/source metadata, native fixture/tree result, independent integrated review, authoritative gates and verified merge remain ROOT duties/open."
+  ],
+  "next": "ROOT review exact frozen OWN2, run first new breaking fixtures then actual-tree guard; preserve real PLN3 debt, repair through a separately claimed source scope if confirmed; do not treat static GREEN as OP0/Phase10 completion."
+}

@@ -1,0 +1,48 @@
+{
+  "original_core_source": "fabe06a906c56c6b246c88ff07238b347d30c0cf",
+  "integrated_head_before_board": "3d70f15a70f870538399bbce82db036210b7feb9",
+  "all_previous_core_files_present": true,
+  "all_previous_production_code_outside_bounded_packets_exact": true,
+  "changed_old_files": [
+    "docs/HANDOFF.md",
+    "docs/spec/readme-answers.md",
+    "src/trader_harness/providers/claude/__init__.py",
+    "src/trader_harness/providers/gemini/__init__.py",
+    "tests/architecture/rules/scope_brain.py",
+    "tests/unit/brain/test_prep_grok.py"
+  ],
+  "new_files": [
+    "src/trader/agent/brain/check.py",
+    "src/trader_harness/providers/claude/prep.py",
+    "src/trader_harness/providers/gemini/prep.py",
+    "tests/unit/brain/test_output_check.py",
+    "tests/unit/brain/test_prep_claude.py",
+    "tests/unit/brain/test_prep_gemini.py"
+  ],
+  "owned_pins": {
+    "src/trader_harness/providers/claude/__init__.py": "e3afbbc25961950559000ce6de5e8454cd8ac29777c4df54b8dbf54aa8b9c312",
+    "src/trader_harness/providers/claude/prep.py": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+    "tests/unit/brain/test_prep_claude.py": "9e519f331a0ee3fa26721447f4870ca851fdb687938c1cdd6fbd90487e755c39",
+    "tests/architecture/rules/scope_brain.py": "225b356cac6832c5f60d31121146c267af3ed0a2d438d13c432d47fdfe2e4726",
+    "tests/unit/brain/test_prep_grok.py": "9f3dbac1d00653ffeb7399dd770318b607ad05dc4e28dce857819034d1920f9c",
+    "src/trader_harness/providers/gemini/__init__.py": "f04c8700616dadf5dc665225f040be7a3ae1e80c39c08dfbd39a1cf9d7eb9ce8",
+    "src/trader_harness/providers/gemini/prep.py": "1e6b90d0197546031bf3c743dea025ea7b7940d7e44c1ce768964990e076d0d9",
+    "tests/unit/brain/test_prep_gemini.py": "a12b5bda79f2aa02d9cf4aa417b23a6ad1346454fac009c9e5c2b8984e34c2a9",
+    "src/trader/agent/brain/check.py": "2e229bd475fb54f3ccde6b7c6a709f8445bf8f7c619d0c875f43ab1d574cb7f5",
+    "tests/unit/brain/test_output_check.py": "5bf0271a20d225c0977cf01d6aa76f48ec767684eabd6b1ce76a8f19dfdd4799"
+  },
+  "frozen_native_proofs": {
+    "P7": "d1964fac/113PASS=112new+1affectedcensus",
+    "P8": "84c9672d/76PASS",
+    "P9": "8adf0f2b/38PASS",
+    "Corefailedroots": "b369fdab/4PASS"
+  },
+  "independent_source_parts": [
+    "a7bd414f",
+    "ac7b6d21",
+    "a38dd9c1",
+    "eaa0ec87"
+  ],
+  "whole_gate": "NOT YET RUN ON INTEGRATED SOURCE",
+  "phases_complete": false
+}

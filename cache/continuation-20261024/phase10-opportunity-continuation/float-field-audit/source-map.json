@@ -1,0 +1,363 @@
+{
+  "source_pins": [
+    {
+      "path": "src/trader_domain/scan_features.py",
+      "sha256": "e0ef48d31775ccdf88b7f139a99a178641227dd08b103e8a99187741206e90f9",
+      "bytes": 73334
+    },
+    {
+      "path": "src/trader_domain/surge.py",
+      "sha256": "5e701ffd8f5347794dde90f661fc0b1cddb597d3fda9347501c9ab67326d55be",
+      "bytes": 23772
+    },
+    {
+      "path": "src/trader_domain/scan_rank.py",
+      "sha256": "12280b47272c2fc8cb3e4347f523c10cfe4005cb2829f90595af110484d1d5c0",
+      "bytes": 32437
+    },
+    {
+      "path": "src/trader/adapters/binance/parse_stream.py",
+      "sha256": "a157d5bc20632050b8ebb176a556507ba15f209002951b72e4c1dd68a8799c9a",
+      "bytes": 25053
+    },
+    {
+      "path": "src/trader_domain/market_models.py",
+      "sha256": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+      "bytes": 32489
+    },
+    {
+      "path": "tests/architecture/rules/money.py",
+      "sha256": "7d5138bd07fe3faebddf22a603a6bcf18eaefe1f8d63daa806a127f89459000d",
+      "bytes": 7198
+    },
+    {
+      "path": "docs/GLOSSARY.md",
+      "sha256": "11db257f513929714301f73adce8a44c3480f71747e0f32181331141cdd4abdd",
+      "bytes": 260150
+    },
+    {
+      "path": "docs/spec/RULES-PRECEDENCE.md",
+      "sha256": "53d052ff1d0c1080875e1e0d8cc36ab4f1284271686eeffa6944b8e0b8bc1ccb",
+      "bytes": 13735
+    },
+    {
+      "path": "docs/spec/readme-answers.md",
+      "sha256": "dadedfc2cbed6260f27d8d6a80b0db5e3d78fb3edb18ebe5a7fbdc52a1daab6c",
+      "bytes": 196354
+    },
+    {
+      "path": ".cache/p10-design/PLAN.md",
+      "sha256": "65b1c5214f4ce4c6b66ef340c76892e3b0509ad5d603cc5274bd0ee7e193551d",
+      "bytes": 181861
+    },
+    {
+      "path": "tests/unit/scanner/support.py",
+      "sha256": "1316c9244a636514b955c5c45fba29a45a4765a49c4d0c96b58e2d3a7408ec05",
+      "bytes": 11340
+    },
+    {
+      "path": "tests/unit/scanner/runs.py",
+      "sha256": "8e522749adaacff9e0d43a9b9446b342255f020bfaebbea32fbe844493f6e639",
+      "bytes": 7518
+    },
+    {
+      "path": "tests/unit/scanner/test_scan_features.py",
+      "sha256": "210eccd1786a66eec2b9692734dd81364c9aef7aafbec30289c68e2d0a381d7c",
+      "bytes": 36491
+    },
+    {
+      "path": "tests/unit/scanner/test_scan_rank.py",
+      "sha256": "bfc2f67e2bbbf5af52371f8bcd4f03b3e5a43e5527c0a9b00aef3c7f081c8449",
+      "bytes": 28969
+    },
+    {
+      "path": "tests/unit/scanner/test_surge.py",
+      "sha256": "d95a9e708acb62cc402b149c55006fcd1aaefee2e48fb17b6ac44b1b30cca23b",
+      "bytes": 15585
+    },
+    {
+      "path": "tests/unit/scanner/test_scanner_canaries.py",
+      "sha256": "51e0dabada855cfc90da902aaf3db080a589aeabafdc46d814351b47086480fc",
+      "bytes": 12979
+    },
+    {
+      "path": "tests/unit/scanner/test_scanner_goldens.py",
+      "sha256": "069722b1d1d8524b28570ca9e23b6e07ad2b310e21d3a7b42499afd3311bcd4f",
+      "bytes": 4917
+    },
+    {
+      "path": "tests/unit/scanner/oracles/scan_reference.py",
+      "sha256": "644e4c7f8a83e04ba5b563e9f11d77fb475ecfeb44d7fb7766dd0089c3a35998",
+      "bytes": 10093
+    },
+    {
+      "path": "tests/unit/scanner/oracles/goldens.py",
+      "sha256": "adb476dbc579ff37f0cd1acf6ca73fdb0ffaaac6b01f8dbced98989dc678b17c",
+      "bytes": 11374
+    },
+    {
+      "path": "tests/unit/scanner/data/README.md",
+      "sha256": "d3267cf0650f5ffbaece11501a4b2c5ef93ad85016fa543814f167435ab6d697",
+      "bytes": 2843
+    },
+    {
+      "path": "tests/unit/scanner/data/fx1_scan.json.gz",
+      "sha256": "c36c6838aa44ddb7895b0d897a19d45c0ad06a9e88d750d60197ec541b157894",
+      "bytes": 135976
+    },
+    {
+      "path": "tests/unit/scanner/data/fx4_crash.json.gz",
+      "sha256": "44a3926caffb7e4d4fbc91d1ff316da064f12c309efb50981d1c0d6c3344c4ce",
+      "bytes": 354335
+    }
+  ],
+  "scout_decoder_inventory": [
+    {
+      "path": "src/trader/adapters/binance/scan_decode.py",
+      "exists": false
+    },
+    {
+      "path": "src/trader/sys/scout",
+      "exists": false
+    }
+  ],
+  "float_annotated_public_and_private_fields": [
+    {
+      "class": "KlinePush",
+      "field": "close",
+      "line": 282,
+      "annotation": "float"
+    },
+    {
+      "class": "KlinePush",
+      "field": "quote_volume",
+      "line": 283,
+      "annotation": "float"
+    },
+    {
+      "class": "KlinePush",
+      "field": "taker_buy_quote",
+      "line": 284,
+      "annotation": "float"
+    },
+    {
+      "class": "KlineFeatures",
+      "field": "close",
+      "line": 341,
+      "annotation": "float"
+    },
+    {
+      "class": "KlineFeatures",
+      "field": "r_1s",
+      "line": 342,
+      "annotation": "float | None"
+    },
+    {
+      "class": "KlineFeatures",
+      "field": "r_5s",
+      "line": 343,
+      "annotation": "float | None"
+    },
+    {
+      "class": "KlineFeatures",
+      "field": "r_60s",
+      "line": 344,
+      "annotation": "float | None"
+    },
+    {
+      "class": "KlineFeatures",
+      "field": "r_5m",
+      "line": 345,
+      "annotation": "float | None"
+    },
+    {
+      "class": "KlineFeatures",
+      "field": "r_15m",
+      "line": 346,
+      "annotation": "float | None"
+    },
+    {
+      "class": "KlineFeatures",
+      "field": "vr_5s",
+      "line": 347,
+      "annotation": "float | None"
+    },
+    {
+      "class": "KlineFeatures",
+      "field": "vr_60",
+      "line": 348,
+      "annotation": "float | None"
+    },
+    {
+      "class": "KlineFeatures",
+      "field": "ti_60",
+      "line": 349,
+      "annotation": "float | None"
+    },
+    {
+      "class": "KlineFeatures",
+      "field": "sigma_1m",
+      "line": 350,
+      "annotation": "float | None"
+    },
+    {
+      "class": "KlineFeatures",
+      "field": "z_5s",
+      "line": 351,
+      "annotation": "float | None"
+    },
+    {
+      "class": "KlineFeatures",
+      "field": "z_60",
+      "line": 352,
+      "annotation": "float | None"
+    },
+    {
+      "class": "_Bar",
+      "field": "close",
+      "line": 365,
+      "annotation": "float"
+    },
+    {
+      "class": "_Bar",
+      "field": "quote_volume",
+      "line": 366,
+      "annotation": "float"
+    },
+    {
+      "class": "_Baseline",
+      "field": "median_volume",
+      "line": 374,
+      "annotation": "float | None"
+    },
+    {
+      "class": "_Baseline",
+      "field": "mean_5s_volume",
+      "line": 375,
+      "annotation": "float | None"
+    },
+    {
+      "class": "TickerFeatures",
+      "field": "quote_volume_24h",
+      "line": 753,
+      "annotation": "float"
+    },
+    {
+      "class": "TickerFeatures",
+      "field": "trades_per_s",
+      "line": 754,
+      "annotation": "float | None"
+    },
+    {
+      "class": "MarkFeatures",
+      "field": "basis_bps",
+      "line": 809,
+      "annotation": "float | None"
+    },
+    {
+      "class": "MarkFeatures",
+      "field": "funding_rate",
+      "line": 810,
+      "annotation": "float"
+    },
+    {
+      "class": "MarkFeatures",
+      "field": "funding_rate_change_1h",
+      "line": 811,
+      "annotation": "float | None"
+    },
+    {
+      "class": "SpreadProxy",
+      "field": "spread_bps",
+      "line": 894,
+      "annotation": "float"
+    },
+    {
+      "class": "ForcedFlow",
+      "field": "forced_sell_quote_10s",
+      "line": 950,
+      "annotation": "float"
+    },
+    {
+      "class": "ForcedFlow",
+      "field": "forced_buy_quote_10s",
+      "line": 951,
+      "annotation": "float"
+    },
+    {
+      "class": "ForcedFlow",
+      "field": "forced_sell_quote_60s",
+      "line": 952,
+      "annotation": "float"
+    },
+    {
+      "class": "ForcedFlow",
+      "field": "forced_buy_quote_60s",
+      "line": 953,
+      "annotation": "float"
+    },
+    {
+      "class": "OpenInterestChange",
+      "field": "change_5m",
+      "line": 1022,
+      "annotation": "float | None"
+    },
+    {
+      "class": "OpenInterestChange",
+      "field": "change_1h",
+      "line": 1023,
+      "annotation": "float | None"
+    }
+  ],
+  "captured_fixture_source_fact": {
+    "path": "tests/unit/scanner/data/fx1_scan.json.gz",
+    "kline_columns": [
+      "E",
+      "open_ms",
+      "c",
+      "q",
+      "Q",
+      "n",
+      "x"
+    ],
+    "raw_price_quote_fields_are_strings": true,
+    "first_raw_examples": [
+      "82329.90",
+      "934822.31180",
+      "379851.72370"
+    ],
+    "fixture_adapter": "support.bar_pushes183-185 and test_scan_features384-386 explicitly float(str(raw)) these texts."
+  },
+  "goldens": [
+    {
+      "path": "tests/unit/scanner/data/btc_fx3_expected.json",
+      "file_sha256": "9e700244e417f4ced21dd00f272b9ad0ce66665e18f30d93a72397def0f58a1d",
+      "decision_hash": "ddb6aae8bf8b1da0a4ab3aa169cb368378c964a99f8a450b1fb7c3845e42e71a"
+    },
+    {
+      "path": "tests/unit/scanner/data/btc_fx4_expected.json",
+      "file_sha256": "09ddbd63abadc17ecb3dc3e34ff43945cbeb283872c044d2b80b4d5f5669308b",
+      "decision_hash": "91685000df0d99e2b1dbb4ccf13aeaeaccfb2c37b2f7248e1b7ad5f5ff946653"
+    },
+    {
+      "path": "tests/unit/scanner/data/regime_fx4_expected.json",
+      "file_sha256": "7378efc7f4dadfe684f6acb101003274a093bd42260d69d5abe7803c0db7eb78",
+      "decision_hash": "a39cee92bdbd9d030dbc58c9d6534b7356ad6582c7df9caa5c72b883c7c19e52"
+    },
+    {
+      "path": "tests/unit/scanner/data/regime_fx6_expected.json",
+      "file_sha256": "adf876af99643ace0b225891616dcbb3e54ac9f494b7fb51ae81797153dae700",
+      "decision_hash": "805051c472d670cf84adefaa218ef659d9063369cf2abba0fa8d839e4b5dbc85"
+    },
+    {
+      "path": "tests/unit/scanner/data/surge_fx3_expected.json",
+      "file_sha256": "0d1ad8250c958a15487f173e53f10c6f0080fd6656f828fd4adc1488f3274f92",
+      "decision_hash": "1e38afb73a8d0651f68476280540d757aad3ab4e6cf8bbdec1d252b5b54a8f93"
+    },
+    {
+      "path": "tests/unit/scanner/data/surge_fx4_expected.json",
+      "file_sha256": "3d675a71e20c8d38b29fe7fdff19d64c3e29bcba25b3d12e0c2825f0a71ef5c5",
+      "decision_hash": "e0fa8364085f77b1964dca78cf4184339c7abf04f1dbbe0dba229f65d4b31231"
+    }
+  ]
+}

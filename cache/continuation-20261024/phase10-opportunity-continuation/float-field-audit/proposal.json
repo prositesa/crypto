@@ -1,0 +1,72 @@
+{
+  "status": "PROPOSAL_ONLY_NOT_APPLIED_NOT_ACCEPTANCE",
+  "minimal_coherent_product_repair": [
+    {
+      "path": "src/trader_domain/scan_features.py",
+      "required": "Keep dimensional public inputs/outputs and all intermediate raw-price/amount/quantity state as finite Decimal, including rings, bars, baselines, sums, ticker volume, mark/index/bid/ask, forced quote flow, openinterest and contractsizeconversion. Reuse _exact for finite/nonnegative/positive checks. Compute deltas and totals exactly; do not cast monetary operands to float first."
+    },
+    {
+      "path": "src/trader_domain/scan_features.py",
+      "boundary": "Cancel units by exact Decimal/Fraction division before float conversion: price ratio before scan_log; amount/baseline for VR; (2Q-q)/q for TI; price ratios for basis/spread; OI relative change; liquidity volume divided by an explicit fixed USD reference before logarithm. Retain bounded deterministic float math for the resulting dimensionless features, existing unknown/zero-baseline semantics, thresholds and1E-9featurequantum."
+    },
+    {
+      "path": "src/trader_domain/scan_features.py",
+      "price_path": "Carry the original Decimal close through KlineFeatures/SurgeTest to SurgeRecord. Change scan_price to validate/preserve the exact Decimal (or remove its now-redundant roundtrip with a compatible caller change); never recover money via Decimal(float), Decimal(repr(float)) or Decimal(str(float))."
+    },
+    {
+      "path": "src/trader_domain/surge.py",
+      "required": "Correct only the obsolete docstring claim about reconstructing a scan-grade double price. Existing record/detection assignment consumes Decimal already; no broad rewrite expected."
+    }
+  ],
+  "current_test_adapter_files_expected_to_change": [
+    {
+      "path": "tests/unit/scanner/support.py",
+      "why": "Raw captured strings to Decimal directly; synthetic Fraction/Decimal price and amount builders retain exact values; warmup tuple types become exact."
+    },
+    {
+      "path": "tests/unit/scanner/test_scan_features.py",
+      "why": "Typed helper inputs, capturedfeedadapters and raw amount equality expectations. Keep existing dimensionless float reference tolerance and all semantic predicates; update reference-only adapters to float approximate inputs explicitly if needed."
+    },
+    {
+      "path": "tests/unit/scanner/test_surge.py",
+      "why": "KlineFeatures price fixtures use Decimal; retain record/slippage exact expectations and add meaningful >15digit precision witness."
+    },
+    {
+      "path": "tests/unit/scanner/test_scan_rank.py",
+      "why": "KlineFeatures.close and TickerFeatures.quote_volume_24h fixtures become exact; keep normalized share expectations."
+    },
+    {
+      "path": "tests/unit/scanner/test_scanner_canaries.py",
+      "why": "Captured mark/bidask/forcedamount/OI/ticker fixtures pass Decimal for dimensional fields; dimensionless rates remain separately typed. Preserve no-future-leak controls."
+    },
+    {
+      "path": "tests/unit/scanner/runs.py",
+      "why": "Golden product warmup adapter annotations and feeds match the exact-dimensional API."
+    },
+    {
+      "path": "tests/unit/scanner/oracles/goldens.py",
+      "why": "Only reference feed adapter/type changes may be needed because support is shared; keep the independent float ScanReference implementation separate and unchanged where possible."
+    }
+  ],
+  "guard_owner_coordination": "The already claimed OP0 architecture guard files remain with ROOT/guardowner. They must reject these raw monetary floats; source repair must not whitelist them. A global blind addition of volume/close tokens is broader than this focused classification and should not substitute for explicit PLN3 field/unit proof.",
+  "future_decoder": "src/trader/adapters/binance/scan_decode.py and src/trader/sys/scout are absent. No decoder implementation is needed to repair current L0unittypes. When OP4 is implemented, preserve raw decimal strings into Decimal dimensional fields; float is permitted only after an actual dimensionless normalization. Future raw barstore must use decimal strings or exact scaled integers with explicit scale, not float64 price columns.",
+  "golden_impact": {
+    "preserve_raw_fixture_bytes": [
+      "tests/unit/scanner/data/fx1_scan.json.gz",
+      "tests/unit/scanner/data/fx4_crash.json.gz",
+      "existingFX6andFX3sourcefacts"
+    ],
+    "preserve_initially": "All6 *_expected.json files and PINNED_HASHES in test_scanner_goldens.py. Their decisions are timestamps/kinds/regime transitions; the surge goldens do not serialize the exact raw price. Therefore API/adaptor changes do not themselves require new goldens.",
+    "not_guaranteed": "Exact ratios may alter float rounding or boundary decisions; unchanged golden decisions are not asserted without future affected execution. A tolerance increase, threshold change, or regenerating expected data from product output is not a valid migration.",
+    "validation_when_root_releases": "Use the existing independent reference at unchanged explicit1e-9feature tolerance, exact decimal precision and sub-ULP cumulative-volume witnesses, affected no-leak controls and the impacted surge goldens. If a genuine decision change appears, preserve old goldens/failure and obtain an independently derived explanation/reference result before replacing any expected bytes. Required ARM64 and phasegate evidence remain separate.",
+    "unrelated_replays": "BTC/regime algorithms/source unchanged are not to be routinely replayed merely because all6goldens exist; qualify source/input adapter impact first. No run was made in this audit."
+  },
+  "minimum_file_summary": {
+    "functional_product_files": 1,
+    "product_doc_only_files": 1,
+    "current_test_adapter_or_oracle_boundary_files": 7,
+    "expected_data_files_to_change_without_new_evidence": 0
+  },
+  "source_or_test_edits": 0,
+  "native_or_pytest_or_product_runs": 0
+}

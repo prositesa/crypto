@@ -114,7 +114,7 @@ def test_restart_reset_ten_minutes_and_expire_one_hour() -> None:
         policy.exited((601 + index) * NS, (601 + index) * NS, 1, 1.0)
     assert policy.exited(610 * NS, 610 * NS, 75, 1.0)[0] == sup.State.CRASH_LOOP
     assert policy.exited(4210 * NS, 4210 * NS, 78, 1.0)[0] == sup.State.CONFIGURATION
-    assert len(policy.crashes) == 1
+    assert len(policy.crashes) == 0
 
 
 @pytest.mark.parametrize("jitter", [-0.01, 1.01, float("nan"), float("inf")])
@@ -465,7 +465,7 @@ def test_harden_and_service_launch_refuse_nonroot_before_side_effects(
         sup.harden_root()
     with pytest.raises(sup.SupervisorError, match="root"):
         runtime.start(runtime.services["core"], 0)
-    with pytest.raises(sup.SupervisorError, match="root"):
+    with pytest.raises(sup.SupervisorError, match=r"^control ownership refused$"):
         runtime.listen(1234)
     assert all(row.child is None for row in runtime.services.values())
 
@@ -717,7 +717,8 @@ def test_real_exited_child_is_reaped_once_and_applies_exit78_policy(
         with pytest.raises(ChildProcessError):
             os.waitpid(child.pid, os.WNOHANG)
         runtime._reap(6 * NS)
-        assert row.policy.failures == 1
+        assert row.policy.failures == 0
+        assert not row.policy.crashes
     finally:
         os.close(descriptor)
         if row.child is not None:
@@ -744,3 +745,90 @@ def test_repeated_exit78_always_retries_five_minutes_without_crash_pollution() -
     now = 3400 * NS
     assert policy.exited(now, now, 75, 1.0) == (sup.State.BACKOFF, now + 4 * NS)
     assert tuple(policy.crashes) == (*history, now)
+
+
+def test_healthy_clock_beyond_ten_minutes_never_gets_timeout_flag() -> None:
+    gate = sup.ClockGate(1000 * NS, 0)
+    assert not gate.ready(1000 * NS, 0)
+    assert gate.ready(1030 * NS, 30 * NS)
+    for second in (600, 601, 1200, 3600):
+        assert gate.ready((1000 + second) * NS, second * NS)
+        assert not gate.timed_out
+    fallback = sup.ClockGate(10_000 * NS, 0)
+    assert not fallback.ready(1000 * NS, 0)
+    assert fallback.ready(1600 * NS, 600 * NS)
+    assert fallback.timed_out
+    assert fallback.ready(10_000 * NS, 601 * NS)
+    assert fallback.ready(10_030 * NS, 631 * NS)
+    assert fallback.timed_out
+
+
+def test_core_owned_regular_file_swap_to_fifo_refuses_without_blocking(tmp_path: Path) -> None:
+    program = """
+import importlib.util, json, os, signal, stat, sys
+spec = importlib.util.spec_from_file_location('supervisor_fifo_fixture', sys.argv[1])
+module = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = module
+spec.loader.exec_module(module)
+directory = module.SafeDirectory(__import__('pathlib').Path(sys.argv[2]), os.geteuid())
+directory.write('record', b'synthetic-safe-metadata')
+original_open = os.open
+observed = {}
+def swapped_open(name, flags, mode=0o777, *, dir_fd=None):
+    if name == 'record' and dir_fd == directory.fd and not observed:
+        os.unlink(name, dir_fd=dir_fd)
+        os.mkfifo(name, 0o600, dir_fd=dir_fd)
+        observed['swapped'] = True
+        observed['nonblocking'] = bool(flags & os.O_NONBLOCK)
+        descriptor = original_open(name, flags, mode, dir_fd=dir_fd)
+        observed['opened_fifo'] = stat.S_ISFIFO(os.fstat(descriptor).st_mode)
+        # Restore a regular pathname before SafeDirectory performs its post-open checks.
+        # The opened FD still names the FIFO and must itself be refused.
+        os.unlink(name, dir_fd=dir_fd)
+        replacement = original_open(
+            name, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600, dir_fd=dir_fd
+        )
+        os.write(replacement, b'synthetic-replacement-metadata')
+        os.close(replacement)
+        observed['restored_regular'] = stat.S_ISREG(os.stat(name, dir_fd=dir_fd).st_mode)
+        return descriptor
+    return original_open(name, flags, mode, dir_fd=dir_fd)
+def timeout(number, frame):
+    raise TimeoutError('bounded FIFO-open witness')
+signal.signal(signal.SIGALRM, timeout)
+os.open = swapped_open
+signal.alarm(2)
+code = 0
+try:
+    directory.read('record', 1024)
+except module.SupervisorError as refused:
+    observed['refusal'] = str(refused)
+except TimeoutError:
+    observed['timed_out'] = True
+    code = 2
+else:
+    observed['incorrectly_read'] = True
+    code = 3
+finally:
+    signal.alarm(0)
+    os.open = original_open
+    directory.close()
+print(json.dumps(observed, sort_keys=True))
+sys.exit(code)
+"""
+    env = sup.ServiceSpec("sshd", (sys.executable,), tmp_path).environment()
+    child = sup._fork_exec(
+        (sys.executable, "-I", "-c", program, sup.__file__, str(tmp_path)),
+        tmp_path,
+        env,
+        None,
+    )
+    output, code = _collect(child)
+    assert code == 0, output.decode("utf-8", errors="replace")
+    assert json.loads(output) == {
+        "swapped": True,
+        "nonblocking": True,
+        "opened_fifo": True,
+        "restored_regular": True,
+        "refusal": "file ownership refused",
+    }

@@ -1,0 +1,39 @@
+{
+  "started_utc": "2026-10-26T18:45:14.983009+00:00",
+  "source_head": "c06d475a2c37a96701843eec3cd9684d4dd628fa",
+  "source_files": 1482,
+  "archive_sha256": "95cfcffb0305aba00770e8ce5b757cb22e1661391b4ebb775acfaa87686b377a",
+  "context_pins": {
+    "Dockerfile": "eb179a95b11cd2dc915945dddbd316d0ea22c95006947951899ebee88c113096",
+    ".dockerignore": "41c971fd3478424198a36cf4df4e37105f8eb3b54d0e84d324ce1e878860a174",
+    "entrypoint.sh": "03cec8c26bfdeaf579195743c6d1e7b71657f3b63f3ccb143671a9b0df20f977",
+    "sshd_config": "74227a44821d7eaa6816e9f3337bba0594ff308b989458612ac3502d558c1e5e",
+    "profile.sh": "28b72b630f920a8135fc38a89fa40c6fb5cab311177a21943faf9bacc99dd5d0",
+    "supervisor.py": "fdf77801b3884f7811c84b06c3bcc2ca27df72918c3c69e508eaa905c2bc9ef4",
+    "supervisor_image.py": "f365829c5734ebccbc4c21cd4e36bfffe682ba51fb92a63102afcc3e9db3c0fb",
+    "wrappers.sh": "b2a85c9252e60ecdb987957a205138b7cd49095d442de787617e3ea2e48b70fd",
+    "health.sh": "20d708ba091ea15a1d27ade9047cf93cdd39df1a32f0ea55d88c4ebad9cd5083",
+    "bootstrap.toml": "c985a4c977ffeee37e98a5f729e5e9ef359c75936bf41406738bfcb00cb95fa9"
+  },
+  "context_sha256": "0a32aeefef32662652c5f9467f4b0546987a7d75cbd2ec8b94f9b0a153879cfa",
+  "image_tag": "trader-vps:l9-c06d475a2",
+  "argv": [
+    "docker",
+    "buildx",
+    "build",
+    "--platform",
+    "linux/arm64",
+    "--pull=false",
+    "--load",
+    "--label",
+    "trader.source.head=c06d475a2c37a96701843eec3cd9684d4dd628fa",
+    "--label",
+    "trader.image-context.sha256=0a32aeefef32662652c5f9467f4b0546987a7d75cbd2ec8b94f9b0a153879cfa",
+    "--tag",
+    "trader-vps:l9-c06d475a2",
+    "--file",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-L9-COHERENT-IMAGE-BUILD-SOURCE\\source\\deploy\\router\\Dockerfile",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-L9-COHERENT-IMAGE-BUILD-SOURCE\\source\\deploy\\router"
+  ],
+  "scope": "IMAGE only; uncommitted control/bundle worker source excluded; no production readiness/actual router action"
+}

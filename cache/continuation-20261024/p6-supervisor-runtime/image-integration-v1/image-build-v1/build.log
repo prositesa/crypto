@@ -1,0 +1,90 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 6.37kB 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.14-slim-trixie@sha256:7f47c8ffd4e70e88f7326b68e7df95109597ef66023a1052b7d1ec18390d2604
+#2 ...
+
+#3 [auth] library/python:pull token for registry-1.docker.io
+#3 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.14-slim-trixie@sha256:7f47c8ffd4e70e88f7326b68e7df95109597ef66023a1052b7d1ec18390d2604
+#2 DONE 1.5s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 229B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 92.03kB done
+#5 DONE 0.1s
+
+#6 [ 1/12] FROM docker.io/library/python:3.14-slim-trixie@sha256:7f47c8ffd4e70e88f7326b68e7df95109597ef66023a1052b7d1ec18390d2604
+#6 resolve docker.io/library/python:3.14-slim-trixie@sha256:7f47c8ffd4e70e88f7326b68e7df95109597ef66023a1052b7d1ec18390d2604 0.0s done
+#6 DONE 0.1s
+
+#7 [ 2/12] RUN set -eux;     export DEBIAN_FRONTEND=noninteractive;     apt-get update;     apt-get upgrade -y --no-install-recommends;     apt-get install -y --no-install-recommends         systemd-standalone-sysusers openssh-server tini nodejs npm ca-certificates tzdata         sqlite3 git curl procps less nano tmux;     rm -rf /var/lib/apt/lists/*;     rm -f /etc/ssh/ssh_host_*;     ln -sf /usr/share/zoneinfo/Etc/UTC /etc/localtime;     echo Etc/UTC > /etc/timezone;     useradd --uid 1000 --user-group --create-home --shell /bin/bash trader;     usermod --password '*' trader;     passwd --lock root;     find / -xdev -perm /6000 -type f -exec chmod a-s {} +;     install -d -m 0700 -o root -g root /etc/ssh/keys;     install -d -m 0755 -o root -g root /etc/ssh/authorized_keys /run/sshd;     install -d -m 0750 -o trader -g trader /data
+#7 CACHED
+
+#8 [ 3/12] RUN set -eux;     chown 0:0 /data; chmod 0755 /data;     groupadd --gid 1001 core; groupadd --gid 1002 portal; groupadd --gid 1003 deploy;     groupadd --gid 1004 coresock; groupadd --gid 1005 supctl;     useradd --uid 1001 --gid 1001 --create-home --shell /usr/sbin/nologin core;     useradd --uid 1002 --gid 1002 --create-home --shell /usr/sbin/nologin portal;     useradd --uid 1003 --gid 1003 --create-home --shell /bin/sh deploy;     usermod --password '*' core; usermod --password '*' portal; usermod --password '*' deploy;     usermod --append --groups coresock core; usermod --append --groups coresock portal;     usermod --append --groups coresock,supctl deploy;     install -d -m 0755 -o root -g root /usr/local/lib/trader-vps /etc/trader;     install -d -m 0700 -o core -g core /home/core;     install -d -m 0700 -o portal -g portal /home/portal;     install -d -m 0700 -o deploy -g deploy /home/deploy
+#8 0.302 + chown 0:0 /data
+#8 0.351 + chmod 0755 /data
+#8 0.381 + groupadd --gid 1001 core
+#8 0.536 + groupadd --gid 1002 portal
+#8 0.648 + groupadd --gid 1003 deploy
+#8 0.801 + groupadd --gid 1004 coresock
+#8 0.888 + groupadd --gid 1005 supctl
+#8 1.009 + useradd --uid 1001 --gid 1001 --create-home --shell /usr/sbin/nologin core
+#8 1.252 + useradd --uid 1002 --gid 1002 --create-home --shell /usr/sbin/nologin portal
+#8 1.444 + useradd --uid 1003 --gid 1003 --create-home --shell /bin/sh deploy
+#8 1.616 + usermod --password * core
+#8 1.710 + usermod --password * portal
+#8 1.808 + usermod --password * deploy
+#8 1.909 + usermod --append --groups coresock core
+#8 2.047 + usermod --append --groups coresock portal
+#8 2.185 + usermod --append --groups coresock,supctl deploy
+#8 2.325 + install -d -m 0755 -o root -g root /usr/local/lib/trader-vps /etc/trader
+#8 2.365 + install -d -m 0700 -o core -g core /home/core
+#8 2.402 + install -d -m 0700 -o portal -g portal /home/portal
+#8 2.437 + install -d -m 0700 -o deploy -g deploy /home/deploy
+#8 DONE 2.5s
+
+#9 [ 4/12] COPY --chmod=0644 supervisor.py supervisor_image.py /usr/local/lib/trader-vps/
+#9 DONE 0.1s
+
+#10 [ 5/12] COPY --chmod=0644 bootstrap.toml /etc/trader/bootstrap.toml
+#10 DONE 0.1s
+
+#11 [ 6/12] COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-vault
+#11 DONE 0.2s
+
+#12 [ 7/12] COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-ctl
+#12 DONE 0.2s
+
+#13 [ 8/12] COPY --chmod=0755 health.sh /usr/local/bin/trader-vps-health
+#13 DONE 0.1s
+
+#14 [ 9/12] COPY --chmod=0755 supervisor_image.py /usr/local/sbin/trader-release
+#14 DONE 0.1s
+
+#15 [10/12] COPY --chmod=0644 sshd_config /etc/ssh/sshd_config
+#15 DONE 0.1s
+
+#16 [11/12] COPY --chmod=0644 profile.sh /etc/profile.d/trader-vps.sh
+#16 DONE 0.1s
+
+#17 [12/12] COPY --chmod=0755 entrypoint.sh /usr/local/sbin/trader-vps-entrypoint
+#17 DONE 0.2s
+
+#18 exporting to image
+#18 exporting layers
+#18 exporting layers 1.6s done
+#18 exporting manifest sha256:6698dbc6c13b3b981897e2093c1aef1b28f6fcd82daf2d516d10955d3a28e3e9 0.1s done
+#18 exporting config sha256:953fa9dfd75d72a9921b3de6204438adedcdad8e4797676e5e36e6159dc7f2ad 0.0s done
+#18 exporting attestation manifest sha256:a38f341a1a7fe15ba5004c9f2e155e1c561beb275fb535b78bad061662c7303b 0.0s done
+#18 exporting manifest list sha256:8928d10e6be2aba1a6bf3f23bd0a007ca7035e1149882bf96118b25a94039fb9 0.0s done
+#18 naming to docker.io/library/trader-vps:l9-c06d475a2
+#18 naming to docker.io/library/trader-vps:l9-c06d475a2 done
+#18 DONE 1.9s

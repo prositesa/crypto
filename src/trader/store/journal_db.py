@@ -1,0 +1,220 @@
+"""E4 actual FULL DbJournal; JournalSink metadata never grants dispatch authority.
+
+reserve/mark_sent each commit one write-ahead transaction through the one owner.
+The generic JournalSink has no risk approval payload: IntentRepository.tx1 adds
+its existing intent/reservation CAS in the SAME transaction before an executor
+may use its receipt. No exchange call, signing, token or paper LIVE row is made.
+"""
+
+from __future__ import annotations
+
+import sqlite3
+from dataclasses import replace
+from decimal import Decimal
+from typing import TYPE_CHECKING, Literal
+
+from trader.admin.audit.audit import Audit, AuditContext, now
+from trader.store.errors import StoreError
+from trader.store.migrate import MigrationError, require_full
+from trader.store.repos.base import (
+    effect_hash, insert_pending, load_row, native, outbox_pending, sql_values,
+)
+from trader.store.repos.models import DispatchRow, OrderEventRow, OrderRow
+from trader_domain.canonical_json import loads_strict
+from trader_domain.exec_ids import DispatchKey, DispatchPurpose
+from trader_domain.exec_journal import (
+    DispatchRecord, JournalConflictError, JournalEvidence, SinkFailureError, note_payload,
+)
+from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_records import canonical_json, content_hash, plain_object
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+    from trader.store.connection import WriterConnection
+    from trader.store.writer_thread import WriterThread
+
+
+def key_text(key: DispatchKey) -> str:
+    if type(key) is not DispatchKey or type(key.intent_id) is not str or type(key.purpose) is not DispatchPurpose:
+        raise JournalConflictError("DB_INVALID_KEY")
+    checked = DispatchKey(key.intent_id, key.purpose, key.attempt, key.slice)
+    return canonical_json({"intent_id": checked.intent_id, "purpose": checked.purpose.value,
+                           "attempt": checked.attempt, "slice": checked.slice})
+
+
+def _record(row: DispatchRow) -> DispatchRecord:
+    record = DispatchRecord.from_body(loads_strict(row.record_json.encode("ascii")))
+    if key_text(record.key) != row.dk or record.client_id != row.client_id:
+        raise JournalConflictError("DB_DISPATCH_BINDING_CHANGED")
+    return record
+
+
+class DbJournal:
+    name: Literal["DB"] = "DB"
+
+    def __init__(self, owner: WriterThread, *, timeout_ms: int) -> None:
+        if owner.schema.database_name != "core.db":
+            raise ValueError("DbJournal owns the core dispatch metadata ledger")
+        if type(timeout_ms) is not int or timeout_ms <= 0 or owner.settings.busy_timeout_ms > timeout_ms:
+            raise ValueError("DbJournal requires an explicit writer timeout within its budget")
+        self.owner, self.clock = owner, owner.clock
+
+    def _io[T](self, operation: Callable[[WriterConnection], T]) -> T:
+        try:
+            return self.owner.call(operation)
+        except sqlite3.IntegrityError as error:
+            code = getattr(error, "sqlite_errorcode", None)
+            if code in {sqlite3.SQLITE_CONSTRAINT_UNIQUE, sqlite3.SQLITE_CONSTRAINT_PRIMARYKEY}:
+                raise JournalConflictError("DB_UNIQUE_CONFLICT") from None
+            raise SinkFailureError("DB_CONSTRAINT_FAILED") from None
+        except (sqlite3.Error, StoreError, MigrationError, OSError):
+            raise SinkFailureError("DB_WRITE_FAILED") from None
+
+    def _row(self, record: DispatchRecord) -> DispatchRow:
+        timestamp = now(self.clock)
+        return DispatchRow(
+            dk=key_text(record.key), client_id=record.client_id, intent_id=record.key.intent_id,
+            purpose=record.key.purpose.value, attempt=record.key.attempt, slice=record.key.slice,
+            book=record.scope.book, venue_id=record.scope.venue_id, venue=record.scope.segment,
+            symbol=record.instrument.symbol, family=record.family,
+            kind=None if record.kind is None else record.kind.value,
+            side=None if record.side is None else record.side.value, qty=record.quantity,
+            reduce_only=record.reduce_only, origin=record.origin.value, trade_id=record.trade_id,
+            safety_exit=record.safety_exit, canonical_request=record.canonical_request.decode("ascii"),
+            request_hash=record.request_hash, sign_ts_ms=record.sign_ts_ms, sign_ts=record.sign_ts_ms,
+            recv_window_ms=record.recv_window_ms, horizon_local_ns=record.horizon_local_ns,
+            state="CREATED", outcome_class=None, exchange_id=None, journal_source=record.journal_source,
+            gate_request_sha256=record.gate_request_sha256, tx2_boot_id=record.tx2_boot_id,
+            record_json=canonical_json(record.body()), reserved_utc_ns=timestamp,
+            sent_utc_ns=None, revision=1, ts_utc_ns=timestamp,
+        )
+
+    def reserve_pending(self, writer: WriterConnection, record: DispatchRecord,
+                        *, initial_order: OrderRow | None = None) -> None:
+        """Part of the caller's tx1; no independent commit or authority token."""
+        checked = DispatchRecord.from_body(record.body())
+        key = key_text(checked.key)
+        old = load_row(writer, DispatchRow, (key,), self.clock)
+        if old is not None:
+            if _record(old) != checked:
+                raise JournalConflictError("DB_KEY_CONTENT_CONFLICT")
+            return
+        if checked.client_id is not None and writer.query("SELECT dk FROM dispatch WHERE client_id=?", (checked.client_id,)):
+            raise JournalConflictError("DB_CLIENT_CONTENT_CONFLICT")
+        row = self._row(checked)
+        context = AuditContext(checked.origin.value, "execution.db_journal", checked.scope.book)
+        payload = {"table": "dispatch", "key": key, "phase": "TX1_RESERVED",
+                   "exchange_outcome": None, "after": plain_object(row), "effect_hash": effect_hash(row)}
+        audit = Audit(writer, self.clock).append_pending("DISPATCH_RESERVE", payload, context,
+                                                        input_ref=checked.request_hash)
+        insert_pending(writer, row, audit.sequence)
+        outbox_pending(writer, self.clock, context, "ORDER_SUBMITTED", payload, audit.sequence)
+        if checked.client_id is not None and checked.kind is not None and checked.scope.book is RiskBook.LIVE:
+            order = self.initial_order(checked) if initial_order is None else native(initial_order)
+            if (order.client_id, order.intent_id, order.book, order.venue_id, order.venue, order.symbol) != (
+                checked.client_id, checked.key.intent_id, checked.scope.book, checked.scope.venue_id,
+                checked.scope.segment, checked.instrument.symbol,
+            ):
+                raise JournalConflictError("DB_ORDER_BINDING_CONFLICT")
+            order_payload = {"table": "order", "effect_hash": effect_hash(order), "after": plain_object(order)}
+            order_audit = Audit(writer, self.clock).append_pending("ORDER_CREATED", order_payload, context)
+            insert_pending(writer, order, order_audit.sequence)
+
+    def initial_order(self, record: DispatchRecord) -> OrderRow:
+        return OrderRow(
+            client_id=str(record.client_id), intent_id=record.key.intent_id, kind=record.kind.value,
+            side=None if record.side is None else record.side.value,
+            qty=record.quantity, reduce_only=record.reduce_only, close_position=False,
+            state="CREATED", pending_op="NONE", cum_qty=Decimal(0), origin=record.origin.value,
+            purpose=record.key.purpose.value, attempt=record.key.attempt, book=record.scope.book,
+            venue_id=record.scope.venue_id, venue=record.scope.segment, symbol=record.instrument.symbol,
+            family=record.family, journal_source=record.journal_source,
+            revision=1, ts_utc_ns=now(self.clock),
+        )
+
+    def reserve(self, record: DispatchRecord) -> None:
+        checked = DispatchRecord.from_body(record.body())
+        def apply(writer: WriterConnection) -> None:
+            require_full(writer)
+            with writer.transaction():
+                self.reserve_pending(writer, checked)
+        self._io(apply)
+
+    def _replace_pending(self, writer: WriterConnection, row: DispatchRow,
+                         previous: DispatchRow, action: str) -> None:
+        context = AuditContext(row.origin, "execution.db_journal", row.book)
+        payload = {"table": "dispatch", "key": row.dk, "after": plain_object(row),
+                   "effect_hash": effect_hash(row), "exchange_outcome": None}
+        audit = Audit(writer, self.clock).append_pending(action, payload, context)
+        values = sql_values(row)
+        values.pop("dk")
+        values["audit_seq"] = audit.sequence
+        result = writer.execute('UPDATE dispatch SET '+','.join('"'+name+'"=?' for name in values)+' WHERE dk=? AND revision=?',
+                                (*values.values(), row.dk, previous.revision))
+        if result.rowcount != 1:
+            raise JournalConflictError("DB_DISPATCH_CAS_LOST")
+        outbox_pending(writer, self.clock, context, "ORDER_SUBMITTED", payload, audit.sequence)
+
+    def mark_sent(self, key: DispatchKey) -> None:
+        text = key_text(key)
+        def apply(writer: WriterConnection) -> None:
+            with writer.transaction():
+                old = load_row(writer, DispatchRow, (text,), self.clock)
+                if old is None:
+                    raise JournalConflictError("DB_UNRESERVED_KEY")
+                if old.state == "SENT":
+                    return
+                if old.state != "CREATED":
+                    raise JournalConflictError("DB_NOT_SENDABLE")
+                row = DispatchRow.model_validate({**vars(old), "state": "SENT", "sent_utc_ns": now(self.clock),
+                                                 "revision": old.revision + 1, "ts_utc_ns": now(self.clock)}, strict=True)
+                self._replace_pending(writer, row, old, "TX2_HANDED_TO_GATE")
+                if old.client_id is not None and old.book is RiskBook.LIVE:
+                    order = load_row(writer, OrderRow, (old.client_id,), self.clock)
+                    if order is not None:
+                        updated = OrderRow.model_validate({**vars(order), "state": "SENT", "revision": order.revision+1,
+                                                          "ts_utc_ns": now(self.clock)}, strict=True)
+                        context = AuditContext(old.origin, "execution.db_journal", old.book)
+                        payload = {"table": "order", "effect_hash": effect_hash(updated), "after": plain_object(updated)}
+                        head = Audit(writer, self.clock).append_pending("ORDER_SENT_TO_GATE", payload, context)
+                        values = sql_values(updated);values.pop("client_id");values["audit_seq"] = head.sequence
+                        result = writer.execute('UPDATE "order" SET '+','.join('"'+name+'"=?' for name in values)+' WHERE client_id=? AND revision=?',
+                                                (*values.values(), old.client_id, order.revision))
+                        if result.rowcount != 1:
+                            raise JournalConflictError("DB_ORDER_CAS_LOST")
+        self._io(apply)
+
+    def note(self, key: DispatchKey, evidence: JournalEvidence) -> None:
+        text = key_text(key)
+        encoded = note_payload(key, evidence)
+        def apply(writer: WriterConnection) -> None:
+            with writer.transaction():
+                old = load_row(writer, DispatchRow, (text,), self.clock)
+                if old is None:
+                    raise JournalConflictError("DB_UNRESERVED_KEY")
+                event_hash = content_hash({"dk": text, "evidence": loads_strict(encoded)})
+                if writer.query("SELECT event_id FROM order_event WHERE event_id=?", (event_hash,)):
+                    return
+                row = OrderEventRow(event_id=event_hash, dispatch_key=text, client_id=old.client_id,
+                                    book=old.book, venue_id=old.venue_id, venue=old.venue, symbol=old.symbol,
+                                    source="L", event_kind=type(evidence).__name__, exchange_T=None,
+                                    evidence_json=encoded.decode("ascii"), evidence_hash=content_hash(loads_strict(encoded)),
+                                    ts_utc_ns=now(self.clock))
+                context = AuditContext(old.origin, "execution.db_journal", old.book)
+                payload = {"table": "order_event", "effect_hash": effect_hash(row), "after": plain_object(row)}
+                head = Audit(writer, self.clock).append_pending("DISPATCH_EVIDENCE", payload, context)
+                insert_pending(writer, row, head.sequence)
+                outbox_pending(writer, self.clock, context, "ORDER_SUBMITTED", payload, head.sequence)
+        self._io(apply)
+
+    def load_keys(self) -> tuple[DispatchKey, ...]:
+        def read(writer: WriterConnection) -> tuple[DispatchKey, ...]:
+            rows = writer.query("SELECT dk FROM dispatch ORDER BY dk")
+            result = []
+            for key in rows:
+                row = load_row(writer, DispatchRow, (key[0],), self.clock)
+                if row is None:
+                    raise JournalConflictError("DB_DISPATCH_DISAPPEARED")
+                result.append(_record(row).key)
+            return tuple(result)
+        return self._io(read)

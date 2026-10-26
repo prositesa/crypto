@@ -1,0 +1,93 @@
+{
+  "status": "CLOSED_BOUNDED_INDEPENDENT_SOURCE_REVIEW_NO_ACTIONABLE_FINDINGS_NATIVE_PENDING",
+  "reviewer": "/root/phase8_gemini",
+  "scope": "Only phase9-authored NEW brain_work.py and test_work.py; read-only source review. Own E3 remains frozen and was not reviewed here.",
+  "ready": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\brain-worker-identity-v1\\ready.json",
+    "sha256": "0226097c9a4219fb670c9016799288ee8cc07e63285529d3d4a9a702000a7835",
+    "matches_requested_0226097c": true
+  },
+  "actual_source_pins": {
+    "src/trader_domain/brain_work.py": {
+      "sha256": "6e0967e1a7ac61e2a01f09bfe00201c4a34ff7d7f629e6f623243c9bd140136b",
+      "bytes": 11311,
+      "lines": 299,
+      "ast_sha256": "c90d906184c4f319c5ba0cd67179d6d61a34e13cebf834e579d808eed33fb33d"
+    },
+    "tests/unit/brain/test_work.py": {
+      "sha256": "eaee242d111f3007ba71b7b46504f3c6877899e8b9e90ddeb7daa18460516e43",
+      "bytes": 15239,
+      "lines": 403,
+      "ast_sha256": "c464e9b6708f34c12d3e08bf0cbcfd2122da79b13926ec999927bbca2869dd43"
+    }
+  },
+  "normative": {
+    "plan_path": "C:/Users/NSDAA/CRYPTO/.cache/brain-design/PLAN.md",
+    "sha256": "aa2ee196077e709b47f66204c9895ed04afdc0b187ea4dc201a803cd1d4fa853",
+    "anchors": [
+      "BR-REF-20261026-1:1753-1754 Core-declared provider/account/context work graph and canonical roles/specialty tag",
+      "BR-REF-20261026-2:1756-1757 append-only identity/journal-before-calls; preserve v1/attempt/round/provider identity",
+      "BR-REF-20261026-3:1759-1760 predeclared graph/current budgets/max_parallel1/family voting",
+      "B1:617-640 native requests/IDs; B6 existing Link HELLO/runner direction; B7 existing providers/records/prompts context contracts"
+    ],
+    "existing_types_read": [
+      "brain_ids exact prefixes/bounds/request_id formula",
+      "brain_wire CallPurpose/SchemaId/UtcNs and existing req_ v1 model shape",
+      "brain_identity IdentityBinding context_ref/generation shape",
+      "exchange_models Symbol strict uppercase validation",
+      "canonical_json existing canonical bytes/SHA256/Crockford 130-bit ID mechanism"
+    ],
+    "no_new_product_decisions": true
+  },
+  "findings": [],
+  "boundary_review": {
+    "strict_native_envelopes": "Explicit integer v is mandatory, including bool rejection. Whitelisted exact native model/primitive kinds precede Pydantic handling; raw fields equal model_fields, full fields_set, no extras/private, native enums and tuple-only collections; depth bounded by existing MAX_NESTING. Field/model validation recomputes all nested binding constraints before hashing. Invalid and subclass native models are refused, not admitted as valid work.",
+    "ids_and_hashing": "wrk1_ binds full checked work scope, parent, canonical role and specialty. req2_ additionally binds full WorkItem content/model/schema/prompt/round/attempt; short ID alone does not establish membership. Existing canonical_json reused; no second product encoder. Independently recomputed four literal golden values using stdlib plain mappings and SHA256/Crockford; all match.",
+    "context_scope": "Provider/account/context_ref/generation/hash/cycle/episode+symbol/pack+reference/purpose/deadline enter scope/hash. Episode binds cycle+symbol, DECISION pack binds fullhash/shortref, PROBE excludes pack. Complete graph refuses cross-scope nodes. Runtime current context/authenticated provenance remain outside this value contract.",
+    "parent_topology": "Graph enforces unique/collision-free IDs, one present root coordinator, all parents present and identical immutable scope. done/path traversal rejects cycles; root tree is an explicitly bounded subset of future Core DAG capability. Cross-scope relationships are deferred to explicit journal references.",
+    "fresh_isolation": "validate_dispatch_binding freshly validates/detaches graph and binding; semantic membership compares the complete native worker, not work_id alone. Caller model_copy/model_construct fields are revalidated. Tests include nested bool corruption, envelope pollution and post-check caller mutation.",
+    "same_family_votes": "No vote/quorum/family-diversity/admitted/authority/ready/scheduler/tool fields or consumers were introduced. Canonical role stays Role; specialty is an opaque ASCII tag. Multiple same-provider children gain identity/evidence only. Existing prediction ID semantics of one provider vote/account switching remain unchanged in protected brain_ids.",
+    "version_and_activation": "Existing req_ v1 and AiCallRecord/BrainCallRequest/runner/wire schemas are unchanged. req2_ is deliberately incompatible with req_ v1 transport/journal. Source has only typed data/validation/hash helpers; no scheduler, trusted admission, quota/account rotation, authenticated result delivery or provider call is activated.",
+    "round_attempt": "Existing MAX_ROUND3/MAX_ATTEMPT1 reused. Discussion-role/episode and nonzero-round scope agreement checked at dispatch. Specialty is separate from attempts/rounds/provider; no abuse of existing discriminator fields.",
+    "canonical_graph": "Full declaration digest sorts by work_id; order-independent complete content hash, different complete declarations differ. Fault-injected duplicate hash/cycle tests exercise topology without implying real cryptographic authority."
+  },
+  "protection_and_inverse": {
+    "new_paths_were_absent_in_before_manifest": true,
+    "protected_count": 15,
+    "all15_current_bytes_match_before": true,
+    "details": "review/independent-pin-and-golden-controls.json",
+    "inverse": "OWN2 are additive new paths; removing only these two restores the recorded source scope. All fifteen existing source/tests/config/gate bytes match; no accepted assertion/model/version was replaced. No destructive inverse operation performed."
+  },
+  "independent_golden_control": {
+    "cycle": "cyc_NGH51464Y7C851KZYJD49D22RT",
+    "work": "wrk1_RABX8NX512RWR29Z7WDV6T7PXY",
+    "dispatch": "req2_TREAZN8SRB3A61XKBMA2W8TZSH",
+    "v1": "req_TE977CZJ043B231PRT70GNF9RP",
+    "graph": "ac9c87b47e63af4723356873a51f7f6264085a8d8a34aebe8b2f0bab9f6eb9fe"
+  },
+  "source_only_checks": {
+    "actual_test_function_count": 21,
+    "declared_candidate_rows": "66 static candidates, not a native collection verdict",
+    "project_imports": [
+      "typing",
+      "pydantic",
+      "trader_domain.brain_catalog",
+      "trader_domain.brain_ids",
+      "trader_domain.brain_wire",
+      "trader_domain.canonical_json",
+      "trader_domain.exchange_models"
+    ],
+    "source_or_test_edits": 0,
+    "native_pytest_collection_product_import_execution": 0,
+    "git_handoff_metadata_edits": 0,
+    "router_provider_docker_calls": 0
+  },
+  "retained_open_obligations": [
+    "ROOT first native66 actual verdict and coherent source identity/architecture inputs",
+    "Wire v2 negotiation and journal schema/registry/replay before any req2_ runtime call",
+    "Trusted Core graph producer/current-context admission/account max_parallel1/quota reservation/debit/release/deadline/cancellation",
+    "Authenticated output delivery/consume-once/SafeBox authority and family eligibility/one-voting-unit/quorum consumers",
+    "Full BR-REF/B6/B7/phase/release acceptance; this closed review is bounded source review only"
+  ],
+  "disposition": "No actionable source findings for this additive inactive identity contract. Independent source review CLOSED bounded; native/activation/full phase acceptance remain ROOT-owned and OPEN."
+}

@@ -1,0 +1,46 @@
+{
+  "status": "TESTONLY_FROZEN_ORIGINAL_PRODUCTION_UNCHANGED_EXPECTED_BASELINE_FAILURES_NOT_EXECUTED",
+  "source_sha256": "2d40d25d6e0dc106ae44f562fcc5b67f947c1eb5ae2b72450a2c050e37657ea1",
+  "test_before_sha256": "ec69d78388a76da07ce45821162f47e49ad66408c866dcb4cf139a2ca4604664",
+  "test_after_sha256": "8af46badce95723924ca26a8dc2c393978555f573fcdcb5ae9819cd65049c247",
+  "all_old_top_level_functions_AST_exact": 38,
+  "all_old_assertions_exact": true,
+  "new_test_functions": 2,
+  "new_case_candidates": 4,
+  "selectors": [
+    "tests/unit/recon/test_decisions.py::test_p06_missing_current_positions_without_history_is_unknown_not_pending",
+    "tests/unit/recon/test_decisions.py::test_p08_bound_unknown_native_conditional_fact_never_becomes_missing"
+  ],
+  "native_inputs": [
+    "P06: no history, owned native active stop/journal, known orders+algo stores; current positionsNone",
+    "P08: accepted tp_context/tp_order native matching current owned trade/plan/entrylink+fullCIDjournal; only observed reduce_onlyNone OR close_positionNone OR algo_typeUNKNOWN"
+  ],
+  "intended_unknown_contract": "Missing is not zero or a known mismatch; no cancel/NOTIFY proposal on these unknowns. Existing positive/known-negative contracts and old22 untouched.",
+  "protected_OTHER_OWN5": [
+    {
+      "path": "src/trader_domain/recon_model.py",
+      "sha256": "2d40d25d6e0dc106ae44f562fcc5b67f947c1eb5ae2b72450a2c050e37657ea1"
+    },
+    {
+      "path": "tests/unit/recon/__init__.py",
+      "sha256": "65554370006609c399574bfcbfb79fbddbf78506d05dd165272a380e19506f8f"
+    },
+    {
+      "path": "tests/unit/recon/test_compare.py",
+      "sha256": "ad2443beccc0ba1b3801209ab8395a41d6daa4b2e126ea108d5c7427e3bb5900"
+    },
+    {
+      "path": "tests/unit/recon/test_quarantine.py",
+      "sha256": "d57cfbb500dccc15045759e1d751eb76fd01b47570946b1788e4feacb1956f8a"
+    },
+    {
+      "path": "tests/unit/recon/test_reconcile_properties.py",
+      "sha256": "399d06718a486c44ca2f8fd825517d84af037ac5aa2ac392c017b0d46ff642fc"
+    }
+  ],
+  "native_baseline_to_preserve": "ROOT actual22PASS raw162bc0dcd0f983b13a84caca905372a20c4b25d7e6ccc084442f6b4bb7e58995 on62c4a9b47/1439/ZIP42aa563d, allpinsheld. No owner rerun.",
+  "peer": "p06-p08/review/independent-source-review.json 1317d523 HOLD2",
+  "native_by_owner": 0,
+  "production_changes": 0,
+  "expected_unmeasured": "New4 should fail against unchanged2d40 at intended UNKNOWN classification assertions; ROOT actual baseline must precede source repair."
+}

@@ -1,0 +1,59 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_work.py
+.....................F............................................       [100%]
+=================================== FAILURES ===================================
+__________ test_parent_cycle_guard_bites_even_if_id_check_is_faulted ___________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x714dd8154050>
+
+    def test_parent_cycle_guard_bites_even_if_id_check_is_faulted(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        root = worker()
+        a, b = "wrk1_" + "1" * 26, "wrk1_" + "2" * 26
+        # Cryptographic cycles are not normally constructible; fault only that check
+        # to exercise the independent graph topology defense with native models.
+        original = brain_work.work_id_of
+    
+        def faulted_id(definition: WorkDefinitionV1) -> str:
+            if definition.parent_work_id is None:
+                return original(definition)
+            return b if definition.parent_work_id == a else a
+    
+        monkeypatch.setattr(brain_work, "work_id_of", faulted_id)
+>       one = worker(parent=b, specialty="one")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/brain/test_work.py:235: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+held_scope = None, parent = 'wrk1_22222222222222222222222222'
+role = <Role.SCREENER: 'SCREENER'>, specialty = 'one'
+
+    def worker(
+        *,
+        held_scope: WorkScopeV1 | None = None,
+        parent: str | None = None,
+        role: Role = Role.SCREENER,
+        specialty: str = "coordinator",
+    ) -> WorkItemV1:
+        definition = WorkDefinitionV1(
+            v=1,
+            scope=scope() if held_scope is None else held_scope,
+            parent_work_id=parent,
+            role=role,
+            specialty=specialty,
+        )
+>       return WorkItemV1(v=1, work_id=work_id_of(definition), definition=definition)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for WorkItemV1
+E         Value error, work id does not bind declaration [type=value_error]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/brain/test_work.py:65: ValidationError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_work.py::test_parent_cycle_guard_bites_even_if_id_check_is_faulted
+1 failed, 65 passed in 0.32s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T18:09:05.728074+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 70920, "steps": {"snapshot": {"exit": 0, "seconds": 18.9, "tail": "{\"files\": 1432, \"directories\": 147, \"skipped\": 0}", "files": 1432, "directories": 147, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 65}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_work.py::test_parent_cycle_guard_bites_even_if_id_check_is_faulted", "kind": "failed", "fingerprint": "3b000b6e19905dba003fe207bf121b14230cf3e0ddb11b54c8268f53e82a5dea", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for WorkItemV1", "E         Value error, work id does not bind declaration [type=value_error]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}], "skips": {}}}}}

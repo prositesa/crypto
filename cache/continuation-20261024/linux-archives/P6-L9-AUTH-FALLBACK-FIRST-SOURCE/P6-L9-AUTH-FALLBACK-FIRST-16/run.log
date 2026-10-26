@@ -1,0 +1,556 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups tests/unit/deploy/test_entrypoint_static.py::test_strict_modes_fallback_guards_both_written_key_paths_and_all_ancestors tests/unit/deploy/test_entrypoint_static.py::test_preserved_012_security_functions_are_byte_exact
+FFFFFFFFFFFFFF..                                                         [100%]
+=================================== FAILURES ===================================
+_ test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[0-0-493-dir-0 0 65535\n-True] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_dash_auth_fallback0')
+uid = 0, gid = 0, mode = 493, kind = 'dir', mapping = '0 0 65535\n'
+accepted = True
+
+    @pytest.mark.parametrize(
+        ("uid", "gid", "mode", "kind", "mapping", "accepted"),
+        [
+            (0, 0, 0o755, "dir", "0 0 65535\n", True),
+            (0, 0, 0o644, "file", "0 0 65535\n", True),
+            (1001, 1001, 0o755, "dir", "0 0 65535\n", False),
+            (1002, 1002, 0o755, "dir", "0 0 65535\n", False),
+            (1003, 1003, 0o755, "dir", "0 0 65535\n", False),
+            (0, 1004, 0o775, "dir", "0 0 65535\n", False),
+            (0, 1005, 0o775, "dir", "0 0 65535\n", False),
+            (65534, 0, 0o755, "dir", "0 0 65534\n", True),
+            (65534, 0, 0o755, "dir", "0 0 65535\n", False),
+            (65534, 0, 0o755, "dir", "", False),
+            (65534, 0, 0o755, "dir", "bad map\n", False),
+            (65534, 0, 0o755, "dir", "0 0 65534 extra\n", False),
+            (65534, 0, 0o644, "file", "0 0 65534\n", False),
+            (0, 0, 0o777, "dir", "0 0 65535\n", False),
+        ],
+    )
+    def test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups(
+        tmp_path: Path, uid: int, gid: int, mode: int, kind: str, mapping: str, *, accepted: bool
+    ) -> None:
+        target = tmp_path / "element"
+        if kind == "dir":
+            target.mkdir()
+        else:
+            target.write_text("public-key-fixture", encoding="ascii")
+>       os.chown(target, uid, gid)
+E       PermissionError: [Errno 1] Operation not permitted: '/scratch/basetemp/test_actual_dash_auth_fallback0/element'
+
+tests/unit/deploy/test_entrypoint_static.py:236: PermissionError
+_ test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[0-0-420-file-0 0 65535\n-True] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_dash_auth_fallback1')
+uid = 0, gid = 0, mode = 420, kind = 'file', mapping = '0 0 65535\n'
+accepted = True
+
+    @pytest.mark.parametrize(
+        ("uid", "gid", "mode", "kind", "mapping", "accepted"),
+        [
+            (0, 0, 0o755, "dir", "0 0 65535\n", True),
+            (0, 0, 0o644, "file", "0 0 65535\n", True),
+            (1001, 1001, 0o755, "dir", "0 0 65535\n", False),
+            (1002, 1002, 0o755, "dir", "0 0 65535\n", False),
+            (1003, 1003, 0o755, "dir", "0 0 65535\n", False),
+            (0, 1004, 0o775, "dir", "0 0 65535\n", False),
+            (0, 1005, 0o775, "dir", "0 0 65535\n", False),
+            (65534, 0, 0o755, "dir", "0 0 65534\n", True),
+            (65534, 0, 0o755, "dir", "0 0 65535\n", False),
+            (65534, 0, 0o755, "dir", "", False),
+            (65534, 0, 0o755, "dir", "bad map\n", False),
+            (65534, 0, 0o755, "dir", "0 0 65534 extra\n", False),
+            (65534, 0, 0o644, "file", "0 0 65534\n", False),
+            (0, 0, 0o777, "dir", "0 0 65535\n", False),
+        ],
+    )
+    def test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups(
+        tmp_path: Path, uid: int, gid: int, mode: int, kind: str, mapping: str, *, accepted: bool
+    ) -> None:
+        target = tmp_path / "element"
+        if kind == "dir":
+            target.mkdir()
+        else:
+            target.write_text("public-key-fixture", encoding="ascii")
+>       os.chown(target, uid, gid)
+E       PermissionError: [Errno 1] Operation not permitted: '/scratch/basetemp/test_actual_dash_auth_fallback1/element'
+
+tests/unit/deploy/test_entrypoint_static.py:236: PermissionError
+_ test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[1001-1001-493-dir-0 0 65535\n-False] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_dash_auth_fallback2')
+uid = 1001, gid = 1001, mode = 493, kind = 'dir', mapping = '0 0 65535\n'
+accepted = False
+
+    @pytest.mark.parametrize(
+        ("uid", "gid", "mode", "kind", "mapping", "accepted"),
+        [
+            (0, 0, 0o755, "dir", "0 0 65535\n", True),
+            (0, 0, 0o644, "file", "0 0 65535\n", True),
+            (1001, 1001, 0o755, "dir", "0 0 65535\n", False),
+            (1002, 1002, 0o755, "dir", "0 0 65535\n", False),
+            (1003, 1003, 0o755, "dir", "0 0 65535\n", False),
+            (0, 1004, 0o775, "dir", "0 0 65535\n", False),
+            (0, 1005, 0o775, "dir", "0 0 65535\n", False),
+            (65534, 0, 0o755, "dir", "0 0 65534\n", True),
+            (65534, 0, 0o755, "dir", "0 0 65535\n", False),
+            (65534, 0, 0o755, "dir", "", False),
+            (65534, 0, 0o755, "dir", "bad map\n", False),
+            (65534, 0, 0o755, "dir", "0 0 65534 extra\n", False),
+            (65534, 0, 0o644, "file", "0 0 65534\n", False),
+            (0, 0, 0o777, "dir", "0 0 65535\n", False),
+        ],
+    )
+    def test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups(
+        tmp_path: Path, uid: int, gid: int, mode: int, kind: str, mapping: str, *, accepted: bool
+    ) -> None:
+        target = tmp_path / "element"
+        if kind == "dir":
+            target.mkdir()
+        else:
+            target.write_text("public-key-fixture", encoding="ascii")
+>       os.chown(target, uid, gid)
+E       PermissionError: [Errno 1] Operation not permitted: '/scratch/basetemp/test_actual_dash_auth_fallback2/element'
+
+tests/unit/deploy/test_entrypoint_static.py:236: PermissionError
+_ test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[1002-1002-493-dir-0 0 65535\n-False] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_dash_auth_fallback3')
+uid = 1002, gid = 1002, mode = 493, kind = 'dir', mapping = '0 0 65535\n'
+accepted = False
+
+    @pytest.mark.parametrize(
+        ("uid", "gid", "mode", "kind", "mapping", "accepted"),
+        [
+            (0, 0, 0o755, "dir", "0 0 65535\n", True),
+            (0, 0, 0o644, "file", "0 0 65535\n", True),
+            (1001, 1001, 0o755, "dir", "0 0 65535\n", False),
+            (1002, 1002, 0o755, "dir", "0 0 65535\n", False),
+            (1003, 1003, 0o755, "dir", "0 0 65535\n", False),
+            (0, 1004, 0o775, "dir", "0 0 65535\n", False),
+            (0, 1005, 0o775, "dir", "0 0 65535\n", False),
+            (65534, 0, 0o755, "dir", "0 0 65534\n", True),
+            (65534, 0, 0o755, "dir", "0 0 65535\n", False),
+            (65534, 0, 0o755, "dir", "", False),
+            (65534, 0, 0o755, "dir", "bad map\n", False),
+            (65534, 0, 0o755, "dir", "0 0 65534 extra\n", False),
+            (65534, 0, 0o644, "file", "0 0 65534\n", False),
+            (0, 0, 0o777, "dir", "0 0 65535\n", False),
+        ],
+    )
+    def test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups(
+        tmp_path: Path, uid: int, gid: int, mode: int, kind: str, mapping: str, *, accepted: bool
+    ) -> None:
+        target = tmp_path / "element"
+        if kind == "dir":
+            target.mkdir()
+        else:
+            target.write_text("public-key-fixture", encoding="ascii")
+>       os.chown(target, uid, gid)
+E       PermissionError: [Errno 1] Operation not permitted: '/scratch/basetemp/test_actual_dash_auth_fallback3/element'
+
+tests/unit/deploy/test_entrypoint_static.py:236: PermissionError
+_ test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[1003-1003-493-dir-0 0 65535\n-False] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_dash_auth_fallback4')
+uid = 1003, gid = 1003, mode = 493, kind = 'dir', mapping = '0 0 65535\n'
+accepted = False
+
+    @pytest.mark.parametrize(
+        ("uid", "gid", "mode", "kind", "mapping", "accepted"),
+        [
+            (0, 0, 0o755, "dir", "0 0 65535\n", True),
+            (0, 0, 0o644, "file", "0 0 65535\n", True),
+            (1001, 1001, 0o755, "dir", "0 0 65535\n", False),
+            (1002, 1002, 0o755, "dir", "0 0 65535\n", False),
+            (1003, 1003, 0o755, "dir", "0 0 65535\n", False),
+            (0, 1004, 0o775, "dir", "0 0 65535\n", False),
+            (0, 1005, 0o775, "dir", "0 0 65535\n", False),
+            (65534, 0, 0o755, "dir", "0 0 65534\n", True),
+            (65534, 0, 0o755, "dir", "0 0 65535\n", False),
+            (65534, 0, 0o755, "dir", "", False),
+            (65534, 0, 0o755, "dir", "bad map\n", False),
+            (65534, 0, 0o755, "dir", "0 0 65534 extra\n", False),
+            (65534, 0, 0o644, "file", "0 0 65534\n", False),
+            (0, 0, 0o777, "dir", "0 0 65535\n", False),
+        ],
+    )
+    def test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups(
+        tmp_path: Path, uid: int, gid: int, mode: int, kind: str, mapping: str, *, accepted: bool
+    ) -> None:
+        target = tmp_path / "element"
+        if kind == "dir":
+            target.mkdir()
+        else:
+            target.write_text("public-key-fixture", encoding="ascii")
+>       os.chown(target, uid, gid)
+E       PermissionError: [Errno 1] Operation not permitted: '/scratch/basetemp/test_actual_dash_auth_fallback4/element'
+
+tests/unit/deploy/test_entrypoint_static.py:236: PermissionError
+_ test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[0-1004-509-dir-0 0 65535\n-False] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_dash_auth_fallback5')
+uid = 0, gid = 1004, mode = 509, kind = 'dir', mapping = '0 0 65535\n'
+accepted = False
+
+    @pytest.mark.parametrize(
+        ("uid", "gid", "mode", "kind", "mapping", "accepted"),
+        [
+            (0, 0, 0o755, "dir", "0 0 65535\n", True),
+            (0, 0, 0o644, "file", "0 0 65535\n", True),
+            (1001, 1001, 0o755, "dir", "0 0 65535\n", False),
+            (1002, 1002, 0o755, "dir", "0 0 65535\n", False),
+            (1003, 1003, 0o755, "dir", "0 0 65535\n", False),
+            (0, 1004, 0o775, "dir", "0 0 65535\n", False),
+            (0, 1005, 0o775, "dir", "0 0 65535\n", False),
+            (65534, 0, 0o755, "dir", "0 0 65534\n", True),
+            (65534, 0, 0o755, "dir", "0 0 65535\n", False),
+            (65534, 0, 0o755, "dir", "", False),
+            (65534, 0, 0o755, "dir", "bad map\n", False),
+            (65534, 0, 0o755, "dir", "0 0 65534 extra\n", False),
+            (65534, 0, 0o644, "file", "0 0 65534\n", False),
+            (0, 0, 0o777, "dir", "0 0 65535\n", False),
+        ],
+    )
+    def test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups(
+        tmp_path: Path, uid: int, gid: int, mode: int, kind: str, mapping: str, *, accepted: bool
+    ) -> None:
+        target = tmp_path / "element"
+        if kind == "dir":
+            target.mkdir()
+        else:
+            target.write_text("public-key-fixture", encoding="ascii")
+>       os.chown(target, uid, gid)
+E       PermissionError: [Errno 1] Operation not permitted: '/scratch/basetemp/test_actual_dash_auth_fallback5/element'
+
+tests/unit/deploy/test_entrypoint_static.py:236: PermissionError
+_ test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[0-1005-509-dir-0 0 65535\n-False] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_dash_auth_fallback6')
+uid = 0, gid = 1005, mode = 509, kind = 'dir', mapping = '0 0 65535\n'
+accepted = False
+
+    @pytest.mark.parametrize(
+        ("uid", "gid", "mode", "kind", "mapping", "accepted"),
+        [
+            (0, 0, 0o755, "dir", "0 0 65535\n", True),
+            (0, 0, 0o644, "file", "0 0 65535\n", True),
+            (1001, 1001, 0o755, "dir", "0 0 65535\n", False),
+            (1002, 1002, 0o755, "dir", "0 0 65535\n", False),
+            (1003, 1003, 0o755, "dir", "0 0 65535\n", False),
+            (0, 1004, 0o775, "dir", "0 0 65535\n", False),
+            (0, 1005, 0o775, "dir", "0 0 65535\n", False),
+            (65534, 0, 0o755, "dir", "0 0 65534\n", True),
+            (65534, 0, 0o755, "dir", "0 0 65535\n", False),
+            (65534, 0, 0o755, "dir", "", False),
+            (65534, 0, 0o755, "dir", "bad map\n", False),
+            (65534, 0, 0o755, "dir", "0 0 65534 extra\n", False),
+            (65534, 0, 0o644, "file", "0 0 65534\n", False),
+            (0, 0, 0o777, "dir", "0 0 65535\n", False),
+        ],
+    )
+    def test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups(
+        tmp_path: Path, uid: int, gid: int, mode: int, kind: str, mapping: str, *, accepted: bool
+    ) -> None:
+        target = tmp_path / "element"
+        if kind == "dir":
+            target.mkdir()
+        else:
+            target.write_text("public-key-fixture", encoding="ascii")
+>       os.chown(target, uid, gid)
+E       PermissionError: [Errno 1] Operation not permitted: '/scratch/basetemp/test_actual_dash_auth_fallback6/element'
+
+tests/unit/deploy/test_entrypoint_static.py:236: PermissionError
+_ test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[65534-0-493-dir-0 0 65534\n-True] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_dash_auth_fallback7')
+uid = 65534, gid = 0, mode = 493, kind = 'dir', mapping = '0 0 65534\n'
+accepted = True
+
+    @pytest.mark.parametrize(
+        ("uid", "gid", "mode", "kind", "mapping", "accepted"),
+        [
+            (0, 0, 0o755, "dir", "0 0 65535\n", True),
+            (0, 0, 0o644, "file", "0 0 65535\n", True),
+            (1001, 1001, 0o755, "dir", "0 0 65535\n", False),
+            (1002, 1002, 0o755, "dir", "0 0 65535\n", False),
+            (1003, 1003, 0o755, "dir", "0 0 65535\n", False),
+            (0, 1004, 0o775, "dir", "0 0 65535\n", False),
+            (0, 1005, 0o775, "dir", "0 0 65535\n", False),
+            (65534, 0, 0o755, "dir", "0 0 65534\n", True),
+            (65534, 0, 0o755, "dir", "0 0 65535\n", False),
+            (65534, 0, 0o755, "dir", "", False),
+            (65534, 0, 0o755, "dir", "bad map\n", False),
+            (65534, 0, 0o755, "dir", "0 0 65534 extra\n", False),
+            (65534, 0, 0o644, "file", "0 0 65534\n", False),
+            (0, 0, 0o777, "dir", "0 0 65535\n", False),
+        ],
+    )
+    def test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups(
+        tmp_path: Path, uid: int, gid: int, mode: int, kind: str, mapping: str, *, accepted: bool
+    ) -> None:
+        target = tmp_path / "element"
+        if kind == "dir":
+            target.mkdir()
+        else:
+            target.write_text("public-key-fixture", encoding="ascii")
+>       os.chown(target, uid, gid)
+E       PermissionError: [Errno 1] Operation not permitted: '/scratch/basetemp/test_actual_dash_auth_fallback7/element'
+
+tests/unit/deploy/test_entrypoint_static.py:236: PermissionError
+_ test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[65534-0-493-dir-0 0 65535\n-False] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_dash_auth_fallback8')
+uid = 65534, gid = 0, mode = 493, kind = 'dir', mapping = '0 0 65535\n'
+accepted = False
+
+    @pytest.mark.parametrize(
+        ("uid", "gid", "mode", "kind", "mapping", "accepted"),
+        [
+            (0, 0, 0o755, "dir", "0 0 65535\n", True),
+            (0, 0, 0o644, "file", "0 0 65535\n", True),
+            (1001, 1001, 0o755, "dir", "0 0 65535\n", False),
+            (1002, 1002, 0o755, "dir", "0 0 65535\n", False),
+            (1003, 1003, 0o755, "dir", "0 0 65535\n", False),
+            (0, 1004, 0o775, "dir", "0 0 65535\n", False),
+            (0, 1005, 0o775, "dir", "0 0 65535\n", False),
+            (65534, 0, 0o755, "dir", "0 0 65534\n", True),
+            (65534, 0, 0o755, "dir", "0 0 65535\n", False),
+            (65534, 0, 0o755, "dir", "", False),
+            (65534, 0, 0o755, "dir", "bad map\n", False),
+            (65534, 0, 0o755, "dir", "0 0 65534 extra\n", False),
+            (65534, 0, 0o644, "file", "0 0 65534\n", False),
+            (0, 0, 0o777, "dir", "0 0 65535\n", False),
+        ],
+    )
+    def test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups(
+        tmp_path: Path, uid: int, gid: int, mode: int, kind: str, mapping: str, *, accepted: bool
+    ) -> None:
+        target = tmp_path / "element"
+        if kind == "dir":
+            target.mkdir()
+        else:
+            target.write_text("public-key-fixture", encoding="ascii")
+>       os.chown(target, uid, gid)
+E       PermissionError: [Errno 1] Operation not permitted: '/scratch/basetemp/test_actual_dash_auth_fallback8/element'
+
+tests/unit/deploy/test_entrypoint_static.py:236: PermissionError
+_ test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[65534-0-493-dir--False] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_dash_auth_fallback9')
+uid = 65534, gid = 0, mode = 493, kind = 'dir', mapping = '', accepted = False
+
+    @pytest.mark.parametrize(
+        ("uid", "gid", "mode", "kind", "mapping", "accepted"),
+        [
+            (0, 0, 0o755, "dir", "0 0 65535\n", True),
+            (0, 0, 0o644, "file", "0 0 65535\n", True),
+            (1001, 1001, 0o755, "dir", "0 0 65535\n", False),
+            (1002, 1002, 0o755, "dir", "0 0 65535\n", False),
+            (1003, 1003, 0o755, "dir", "0 0 65535\n", False),
+            (0, 1004, 0o775, "dir", "0 0 65535\n", False),
+            (0, 1005, 0o775, "dir", "0 0 65535\n", False),
+            (65534, 0, 0o755, "dir", "0 0 65534\n", True),
+            (65534, 0, 0o755, "dir", "0 0 65535\n", False),
+            (65534, 0, 0o755, "dir", "", False),
+            (65534, 0, 0o755, "dir", "bad map\n", False),
+            (65534, 0, 0o755, "dir", "0 0 65534 extra\n", False),
+            (65534, 0, 0o644, "file", "0 0 65534\n", False),
+            (0, 0, 0o777, "dir", "0 0 65535\n", False),
+        ],
+    )
+    def test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups(
+        tmp_path: Path, uid: int, gid: int, mode: int, kind: str, mapping: str, *, accepted: bool
+    ) -> None:
+        target = tmp_path / "element"
+        if kind == "dir":
+            target.mkdir()
+        else:
+            target.write_text("public-key-fixture", encoding="ascii")
+>       os.chown(target, uid, gid)
+E       PermissionError: [Errno 1] Operation not permitted: '/scratch/basetemp/test_actual_dash_auth_fallback9/element'
+
+tests/unit/deploy/test_entrypoint_static.py:236: PermissionError
+_ test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[65534-0-493-dir-bad map\n-False] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_dash_auth_fallback10')
+uid = 65534, gid = 0, mode = 493, kind = 'dir', mapping = 'bad map\n'
+accepted = False
+
+    @pytest.mark.parametrize(
+        ("uid", "gid", "mode", "kind", "mapping", "accepted"),
+        [
+            (0, 0, 0o755, "dir", "0 0 65535\n", True),
+            (0, 0, 0o644, "file", "0 0 65535\n", True),
+            (1001, 1001, 0o755, "dir", "0 0 65535\n", False),
+            (1002, 1002, 0o755, "dir", "0 0 65535\n", False),
+            (1003, 1003, 0o755, "dir", "0 0 65535\n", False),
+            (0, 1004, 0o775, "dir", "0 0 65535\n", False),
+            (0, 1005, 0o775, "dir", "0 0 65535\n", False),
+            (65534, 0, 0o755, "dir", "0 0 65534\n", True),
+            (65534, 0, 0o755, "dir", "0 0 65535\n", False),
+            (65534, 0, 0o755, "dir", "", False),
+            (65534, 0, 0o755, "dir", "bad map\n", False),
+            (65534, 0, 0o755, "dir", "0 0 65534 extra\n", False),
+            (65534, 0, 0o644, "file", "0 0 65534\n", False),
+            (0, 0, 0o777, "dir", "0 0 65535\n", False),
+        ],
+    )
+    def test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups(
+        tmp_path: Path, uid: int, gid: int, mode: int, kind: str, mapping: str, *, accepted: bool
+    ) -> None:
+        target = tmp_path / "element"
+        if kind == "dir":
+            target.mkdir()
+        else:
+            target.write_text("public-key-fixture", encoding="ascii")
+>       os.chown(target, uid, gid)
+E       PermissionError: [Errno 1] Operation not permitted: '/scratch/basetemp/test_actual_dash_auth_fallback10/element'
+
+tests/unit/deploy/test_entrypoint_static.py:236: PermissionError
+_ test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[65534-0-493-dir-0 0 65534 extra\n-False] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_dash_auth_fallback11')
+uid = 65534, gid = 0, mode = 493, kind = 'dir', mapping = '0 0 65534 extra\n'
+accepted = False
+
+    @pytest.mark.parametrize(
+        ("uid", "gid", "mode", "kind", "mapping", "accepted"),
+        [
+            (0, 0, 0o755, "dir", "0 0 65535\n", True),
+            (0, 0, 0o644, "file", "0 0 65535\n", True),
+            (1001, 1001, 0o755, "dir", "0 0 65535\n", False),
+            (1002, 1002, 0o755, "dir", "0 0 65535\n", False),
+            (1003, 1003, 0o755, "dir", "0 0 65535\n", False),
+            (0, 1004, 0o775, "dir", "0 0 65535\n", False),
+            (0, 1005, 0o775, "dir", "0 0 65535\n", False),
+            (65534, 0, 0o755, "dir", "0 0 65534\n", True),
+            (65534, 0, 0o755, "dir", "0 0 65535\n", False),
+            (65534, 0, 0o755, "dir", "", False),
+            (65534, 0, 0o755, "dir", "bad map\n", False),
+            (65534, 0, 0o755, "dir", "0 0 65534 extra\n", False),
+            (65534, 0, 0o644, "file", "0 0 65534\n", False),
+            (0, 0, 0o777, "dir", "0 0 65535\n", False),
+        ],
+    )
+    def test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups(
+        tmp_path: Path, uid: int, gid: int, mode: int, kind: str, mapping: str, *, accepted: bool
+    ) -> None:
+        target = tmp_path / "element"
+        if kind == "dir":
+            target.mkdir()
+        else:
+            target.write_text("public-key-fixture", encoding="ascii")
+>       os.chown(target, uid, gid)
+E       PermissionError: [Errno 1] Operation not permitted: '/scratch/basetemp/test_actual_dash_auth_fallback11/element'
+
+tests/unit/deploy/test_entrypoint_static.py:236: PermissionError
+_ test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[65534-0-420-file-0 0 65534\n-False] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_dash_auth_fallback12')
+uid = 65534, gid = 0, mode = 420, kind = 'file', mapping = '0 0 65534\n'
+accepted = False
+
+    @pytest.mark.parametrize(
+        ("uid", "gid", "mode", "kind", "mapping", "accepted"),
+        [
+            (0, 0, 0o755, "dir", "0 0 65535\n", True),
+            (0, 0, 0o644, "file", "0 0 65535\n", True),
+            (1001, 1001, 0o755, "dir", "0 0 65535\n", False),
+            (1002, 1002, 0o755, "dir", "0 0 65535\n", False),
+            (1003, 1003, 0o755, "dir", "0 0 65535\n", False),
+            (0, 1004, 0o775, "dir", "0 0 65535\n", False),
+            (0, 1005, 0o775, "dir", "0 0 65535\n", False),
+            (65534, 0, 0o755, "dir", "0 0 65534\n", True),
+            (65534, 0, 0o755, "dir", "0 0 65535\n", False),
+            (65534, 0, 0o755, "dir", "", False),
+            (65534, 0, 0o755, "dir", "bad map\n", False),
+            (65534, 0, 0o755, "dir", "0 0 65534 extra\n", False),
+            (65534, 0, 0o644, "file", "0 0 65534\n", False),
+            (0, 0, 0o777, "dir", "0 0 65535\n", False),
+        ],
+    )
+    def test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups(
+        tmp_path: Path, uid: int, gid: int, mode: int, kind: str, mapping: str, *, accepted: bool
+    ) -> None:
+        target = tmp_path / "element"
+        if kind == "dir":
+            target.mkdir()
+        else:
+            target.write_text("public-key-fixture", encoding="ascii")
+>       os.chown(target, uid, gid)
+E       PermissionError: [Errno 1] Operation not permitted: '/scratch/basetemp/test_actual_dash_auth_fallback12/element'
+
+tests/unit/deploy/test_entrypoint_static.py:236: PermissionError
+_ test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[0-0-511-dir-0 0 65535\n-False] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_dash_auth_fallback13')
+uid = 0, gid = 0, mode = 511, kind = 'dir', mapping = '0 0 65535\n'
+accepted = False
+
+    @pytest.mark.parametrize(
+        ("uid", "gid", "mode", "kind", "mapping", "accepted"),
+        [
+            (0, 0, 0o755, "dir", "0 0 65535\n", True),
+            (0, 0, 0o644, "file", "0 0 65535\n", True),
+            (1001, 1001, 0o755, "dir", "0 0 65535\n", False),
+            (1002, 1002, 0o755, "dir", "0 0 65535\n", False),
+            (1003, 1003, 0o755, "dir", "0 0 65535\n", False),
+            (0, 1004, 0o775, "dir", "0 0 65535\n", False),
+            (0, 1005, 0o775, "dir", "0 0 65535\n", False),
+            (65534, 0, 0o755, "dir", "0 0 65534\n", True),
+            (65534, 0, 0o755, "dir", "0 0 65535\n", False),
+            (65534, 0, 0o755, "dir", "", False),
+            (65534, 0, 0o755, "dir", "bad map\n", False),
+            (65534, 0, 0o755, "dir", "0 0 65534 extra\n", False),
+            (65534, 0, 0o644, "file", "0 0 65534\n", False),
+            (0, 0, 0o777, "dir", "0 0 65535\n", False),
+        ],
+    )
+    def test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups(
+        tmp_path: Path, uid: int, gid: int, mode: int, kind: str, mapping: str, *, accepted: bool
+    ) -> None:
+        target = tmp_path / "element"
+        if kind == "dir":
+            target.mkdir()
+        else:
+            target.write_text("public-key-fixture", encoding="ascii")
+>       os.chown(target, uid, gid)
+E       PermissionError: [Errno 1] Operation not permitted: '/scratch/basetemp/test_actual_dash_auth_fallback13/element'
+
+tests/unit/deploy/test_entrypoint_static.py:236: PermissionError
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[0-0-493-dir-0 0 65535\n-True]
+FAILED tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[0-0-420-file-0 0 65535\n-True]
+FAILED tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[1001-1001-493-dir-0 0 65535\n-False]
+FAILED tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[1002-1002-493-dir-0 0 65535\n-False]
+FAILED tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[1003-1003-493-dir-0 0 65535\n-False]
+FAILED tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[0-1004-509-dir-0 0 65535\n-False]
+FAILED tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[0-1005-509-dir-0 0 65535\n-False]
+FAILED tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[65534-0-493-dir-0 0 65534\n-True]
+FAILED tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[65534-0-493-dir-0 0 65535\n-False]
+FAILED tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[65534-0-493-dir--False]
+FAILED tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[65534-0-493-dir-bad map\n-False]
+FAILED tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[65534-0-493-dir-0 0 65534 extra\n-False]
+FAILED tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[65534-0-420-file-0 0 65534\n-False]
+FAILED tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[0-0-511-dir-0 0 65535\n-False]
+14 failed, 2 passed in 0.17s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T18:08:50.079294+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 62452, "steps": {"snapshot": {"exit": 0, "seconds": 19.3, "tail": "{\"files\": 1480, \"directories\": 153, \"skipped\": 0}", "files": 1480, "directories": 153, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 14, "passed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[0-0-493-dir-0 0 65535\\n-True]", "kind": "failed", "fingerprint": "4e60d9daebfb1ffa42edcf1014ef4fbd93053ee49fe3100913c60ff33b58152b", "lines": ["E       PermissionError: [Errno 1] Operation not permitted: '<tmp>'"]}, {"id": "tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[0-0-420-file-0 0 65535\\n-True]", "kind": "failed", "fingerprint": "4e60d9daebfb1ffa42edcf1014ef4fbd93053ee49fe3100913c60ff33b58152b", "lines": ["E       PermissionError: [Errno 1] Operation not permitted: '<tmp>'"]}, {"id": "tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[1001-1001-493-dir-0 0 65535\\n-False]", "kind": "failed", "fingerprint": "4e60d9daebfb1ffa42edcf1014ef4fbd93053ee49fe3100913c60ff33b58152b", "lines": ["E       PermissionError: [Errno 1] Operation not permitted: '<tmp>'"]}, {"id": "tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[1002-1002-493-dir-0 0 65535\\n-False]", "kind": "failed", "fingerprint": "4e60d9daebfb1ffa42edcf1014ef4fbd93053ee49fe3100913c60ff33b58152b", "lines": ["E       PermissionError: [Errno 1] Operation not permitted: '<tmp>'"]}, {"id": "tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[1003-1003-493-dir-0 0 65535\\n-False]", "kind": "failed", "fingerprint": "4e60d9daebfb1ffa42edcf1014ef4fbd93053ee49fe3100913c60ff33b58152b", "lines": ["E       PermissionError: [Errno 1] Operation not permitted: '<tmp>'"]}, {"id": "tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[0-1004-509-dir-0 0 65535\\n-False]", "kind": "failed", "fingerprint": "4e60d9daebfb1ffa42edcf1014ef4fbd93053ee49fe3100913c60ff33b58152b", "lines": ["E       PermissionError: [Errno 1] Operation not permitted: '<tmp>'"]}, {"id": "tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[0-1005-509-dir-0 0 65535\\n-False]", "kind": "failed", "fingerprint": "4e60d9daebfb1ffa42edcf1014ef4fbd93053ee49fe3100913c60ff33b58152b", "lines": ["E       PermissionError: [Errno 1] Operation not permitted: '<tmp>'"]}, {"id": "tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[65534-0-493-dir-0 0 65534\\n-True]", "kind": "failed", "fingerprint": "4e60d9daebfb1ffa42edcf1014ef4fbd93053ee49fe3100913c60ff33b58152b", "lines": ["E       PermissionError: [Errno 1] Operation not permitted: '<tmp>'"]}, {"id": "tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[65534-0-493-dir-0 0 65535\\n-False]", "kind": "failed", "fingerprint": "4e60d9daebfb1ffa42edcf1014ef4fbd93053ee49fe3100913c60ff33b58152b", "lines": ["E       PermissionError: [Errno 1] Operation not permitted: '<tmp>'"]}, {"id": "tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[65534-0-493-dir--False]", "kind": "failed", "fingerprint": "4e60d9daebfb1ffa42edcf1014ef4fbd93053ee49fe3100913c60ff33b58152b", "lines": ["E       PermissionError: [Errno 1] Operation not permitted: '<tmp>'"]}, {"id": "tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[65534-0-493-dir-bad map\\n-False]", "kind": "failed", "fingerprint": "4e60d9daebfb1ffa42edcf1014ef4fbd93053ee49fe3100913c60ff33b58152b", "lines": ["E       PermissionError: [Errno 1] Operation not permitted: '<tmp>'"]}, {"id": "tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[65534-0-493-dir-0 0 65534 extra\\n-False]", "kind": "failed", "fingerprint": "4e60d9daebfb1ffa42edcf1014ef4fbd93053ee49fe3100913c60ff33b58152b", "lines": ["E       PermissionError: [Errno 1] Operation not permitted: '<tmp>'"]}, {"id": "tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[65534-0-420-file-0 0 65534\\n-False]", "kind": "failed", "fingerprint": "4e60d9daebfb1ffa42edcf1014ef4fbd93053ee49fe3100913c60ff33b58152b", "lines": ["E       PermissionError: [Errno 1] Operation not permitted: '<tmp>'"]}, {"id": "tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[0-0-511-dir-0 0 65535\\n-False]", "kind": "failed", "fingerprint": "4e60d9daebfb1ffa42edcf1014ef4fbd93053ee49fe3100913c60ff33b58152b", "lines": ["E       PermissionError: [Errno 1] Operation not permitted: '<tmp>'"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[0-0-493-dir-0 0 65535\n-True]
+  - failed: tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[0-0-420-file-0 0 65535\n-True]
+  - failed: tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[1001-1001-493-dir-0 0 65535\n-False]
+  - failed: tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[1002-1002-493-dir-0 0 65535\n-False]
+  - failed: tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[1003-1003-493-dir-0 0 65535\n-False]
+  - failed: tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[0-1004-509-dir-0 0 65535\n-False]
+  - failed: tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[0-1005-509-dir-0 0 65535\n-False]
+  - failed: tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[65534-0-493-dir-0 0 65534\n-True]
+  - failed: tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[65534-0-493-dir-0 0 65535\n-False]
+  - failed: tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[65534-0-493-dir--False]
+  - failed: tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[65534-0-493-dir-bad map\n-False]
+  - failed: tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[65534-0-493-dir-0 0 65534 extra\n-False]
+  - failed: tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[65534-0-420-file-0 0 65534\n-False]
+  - failed: tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[0-0-511-dir-0 0 65535\n-False]
+RED P6-L9-AUTH-FALLBACK-FIRST-16: pytest-B: 15 finding(s)

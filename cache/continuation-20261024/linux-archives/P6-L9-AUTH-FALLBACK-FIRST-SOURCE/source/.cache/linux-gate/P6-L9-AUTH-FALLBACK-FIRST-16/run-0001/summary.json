@@ -1,0 +1,169 @@
+{
+ "label": "P6-L9-AUTH-FALLBACK-FIRST-16",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[0-0-493-dir-0 0 65535\\n-True]",
+  "failed: tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[0-0-420-file-0 0 65535\\n-True]",
+  "failed: tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[1001-1001-493-dir-0 0 65535\\n-False]",
+  "failed: tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[1002-1002-493-dir-0 0 65535\\n-False]",
+  "failed: tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[1003-1003-493-dir-0 0 65535\\n-False]",
+  "failed: tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[0-1004-509-dir-0 0 65535\\n-False]",
+  "failed: tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[0-1005-509-dir-0 0 65535\\n-False]",
+  "failed: tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[65534-0-493-dir-0 0 65534\\n-True]",
+  "failed: tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[65534-0-493-dir-0 0 65535\\n-False]",
+  "failed: tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[65534-0-493-dir--False]",
+  "failed: tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[65534-0-493-dir-bad map\\n-False]",
+  "failed: tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[65534-0-493-dir-0 0 65534 extra\\n-False]",
+  "failed: tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[65534-0-420-file-0 0 65534\\n-False]",
+  "failed: tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[0-0-511-dir-0 0 65535\\n-False]"
+ ],
+ "started_utc": "2026-10-26T18:08:50.079294+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 62452,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 19.3,
+   "tail": "{\"files\": 1480, \"directories\": 153, \"skipped\": 0}",
+   "files": 1480,
+   "directories": 153,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 1.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 14,
+     "passed": 2
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[0-0-493-dir-0 0 65535\\n-True]",
+      "kind": "failed",
+      "fingerprint": "4e60d9daebfb1ffa42edcf1014ef4fbd93053ee49fe3100913c60ff33b58152b",
+      "lines": [
+       "E       PermissionError: [Errno 1] Operation not permitted: '<tmp>'"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[0-0-420-file-0 0 65535\\n-True]",
+      "kind": "failed",
+      "fingerprint": "4e60d9daebfb1ffa42edcf1014ef4fbd93053ee49fe3100913c60ff33b58152b",
+      "lines": [
+       "E       PermissionError: [Errno 1] Operation not permitted: '<tmp>'"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[1001-1001-493-dir-0 0 65535\\n-False]",
+      "kind": "failed",
+      "fingerprint": "4e60d9daebfb1ffa42edcf1014ef4fbd93053ee49fe3100913c60ff33b58152b",
+      "lines": [
+       "E       PermissionError: [Errno 1] Operation not permitted: '<tmp>'"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[1002-1002-493-dir-0 0 65535\\n-False]",
+      "kind": "failed",
+      "fingerprint": "4e60d9daebfb1ffa42edcf1014ef4fbd93053ee49fe3100913c60ff33b58152b",
+      "lines": [
+       "E       PermissionError: [Errno 1] Operation not permitted: '<tmp>'"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[1003-1003-493-dir-0 0 65535\\n-False]",
+      "kind": "failed",
+      "fingerprint": "4e60d9daebfb1ffa42edcf1014ef4fbd93053ee49fe3100913c60ff33b58152b",
+      "lines": [
+       "E       PermissionError: [Errno 1] Operation not permitted: '<tmp>'"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[0-1004-509-dir-0 0 65535\\n-False]",
+      "kind": "failed",
+      "fingerprint": "4e60d9daebfb1ffa42edcf1014ef4fbd93053ee49fe3100913c60ff33b58152b",
+      "lines": [
+       "E       PermissionError: [Errno 1] Operation not permitted: '<tmp>'"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[0-1005-509-dir-0 0 65535\\n-False]",
+      "kind": "failed",
+      "fingerprint": "4e60d9daebfb1ffa42edcf1014ef4fbd93053ee49fe3100913c60ff33b58152b",
+      "lines": [
+       "E       PermissionError: [Errno 1] Operation not permitted: '<tmp>'"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[65534-0-493-dir-0 0 65534\\n-True]",
+      "kind": "failed",
+      "fingerprint": "4e60d9daebfb1ffa42edcf1014ef4fbd93053ee49fe3100913c60ff33b58152b",
+      "lines": [
+       "E       PermissionError: [Errno 1] Operation not permitted: '<tmp>'"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[65534-0-493-dir-0 0 65535\\n-False]",
+      "kind": "failed",
+      "fingerprint": "4e60d9daebfb1ffa42edcf1014ef4fbd93053ee49fe3100913c60ff33b58152b",
+      "lines": [
+       "E       PermissionError: [Errno 1] Operation not permitted: '<tmp>'"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[65534-0-493-dir--False]",
+      "kind": "failed",
+      "fingerprint": "4e60d9daebfb1ffa42edcf1014ef4fbd93053ee49fe3100913c60ff33b58152b",
+      "lines": [
+       "E       PermissionError: [Errno 1] Operation not permitted: '<tmp>'"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[65534-0-493-dir-bad map\\n-False]",
+      "kind": "failed",
+      "fingerprint": "4e60d9daebfb1ffa42edcf1014ef4fbd93053ee49fe3100913c60ff33b58152b",
+      "lines": [
+       "E       PermissionError: [Errno 1] Operation not permitted: '<tmp>'"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[65534-0-493-dir-0 0 65534 extra\\n-False]",
+      "kind": "failed",
+      "fingerprint": "4e60d9daebfb1ffa42edcf1014ef4fbd93053ee49fe3100913c60ff33b58152b",
+      "lines": [
+       "E       PermissionError: [Errno 1] Operation not permitted: '<tmp>'"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[65534-0-420-file-0 0 65534\\n-False]",
+      "kind": "failed",
+      "fingerprint": "4e60d9daebfb1ffa42edcf1014ef4fbd93053ee49fe3100913c60ff33b58152b",
+      "lines": [
+       "E       PermissionError: [Errno 1] Operation not permitted: '<tmp>'"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_entrypoint_static.py::test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups[0-0-511-dir-0 0 65535\\n-False]",
+      "kind": "failed",
+      "fingerprint": "4e60d9daebfb1ffa42edcf1014ef4fbd93053ee49fe3100913c60ff33b58152b",
+      "lines": [
+       "E       PermissionError: [Errno 1] Operation not permitted: '<tmp>'"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

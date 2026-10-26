@@ -1,0 +1,54 @@
+{
+ "label": "BRAIN-WORK-IDENTITY-FIRST-66",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_work.py::test_parent_cycle_guard_bites_even_if_id_check_is_faulted"
+ ],
+ "started_utc": "2026-10-26T18:09:05.728074+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 70920,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 18.9,
+   "tail": "{\"files\": 1432, \"directories\": 147, \"skipped\": 0}",
+   "files": 1432,
+   "directories": 147,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 1.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 65
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_work.py::test_parent_cycle_guard_bites_even_if_id_check_is_faulted",
+      "kind": "failed",
+      "fingerprint": "3b000b6e19905dba003fe207bf121b14230cf3e0ddb11b54c8268f53e82a5dea",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for WorkItemV1",
+       "E         Value error, work id does not bind declaration [type=value_error]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

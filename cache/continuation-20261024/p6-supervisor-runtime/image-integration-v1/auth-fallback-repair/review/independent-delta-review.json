@@ -1,0 +1,148 @@
+{
+  "reviewer": "/root/phase9_ensemble",
+  "scope": "Independent incremental ROOT-authored StrictModes fallback delta ONLY. Reviewer authored the older IMAGE baseline and explicitly does not self-review that older packet. Reuse original independent IMAGE review 3c579f48 for unchanged scope.",
+  "status": "BOUNDED_ROOT_SOURCE_DELTA_APPROVED_NO_CONFIRMED_PRODUCTION_FINDINGS_NATIVE_AND_IMAGE_ACCEPTANCE_PENDING",
+  "reviewed_source_pins": {
+    "deploy/router/entrypoint.sh": "03cec8c26bfdeaf579195743c6d1e7b71657f3b63f3ccb143671a9b0df20f977",
+    "tests/unit/deploy/test_entrypoint_static.py": "c985557012c252cd26b32daa3c3b00b6f8cad3437af2211a5dc8647ed0da91fe"
+  },
+  "original_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-supervisor-runtime\\image-integration-v1\\review\\independent-source-review.json",
+    "sha256": "3c579f482d09875f3f01ae875fde532bfdcd13aa9d6a79cb2b4eb4c5e2fe6fe4",
+    "reused_finding": "IMAGE-P8-01 conditional P2",
+    "original_finding_preserved": true,
+    "new_resolution": "ROOT delta supplies root/unavailable-overflow-only owner policy plus no0022/type/link checks for both written auth paths and every ancestor before selecting StrictModes=no. This resolves the source omission within the fixed trusted canonical kernel UID-map input contract; meaningful native/image proof remains required."
+  },
+  "findings": [],
+  "preservation": {
+    "all13_actual_pins_match_latest_auth_pins_json": true,
+    "actual13_pins": {
+      "deploy/router/Dockerfile": "eb179a95b11cd2dc915945dddbd316d0ea22c95006947951899ebee88c113096",
+      "deploy/router/.dockerignore": "41c971fd3478424198a36cf4df4e37105f8eb3b54d0e84d324ce1e878860a174",
+      "deploy/router/entrypoint.sh": "03cec8c26bfdeaf579195743c6d1e7b71657f3b63f3ccb143671a9b0df20f977",
+      "deploy/router/sshd_config": "74227a44821d7eaa6816e9f3337bba0594ff308b989458612ac3502d558c1e5e",
+      "deploy/router/profile.sh": "28b72b630f920a8135fc38a89fa40c6fb5cab311177a21943faf9bacc99dd5d0",
+      "deploy/router/README.md": "68e85eb91b84f81a22adc024c9f544d7e8dca85b1bbf619c87ee1b0fe21da3aa",
+      "deploy/router/wrappers.sh": "b2a85c9252e60ecdb987957a205138b7cd49095d442de787617e3ea2e48b70fd",
+      "deploy/router/health.sh": "20d708ba091ea15a1d27ade9047cf93cdd39df1a32f0ea55d88c4ebad9cd5083",
+      "deploy/router/bootstrap.toml": "c985a4c977ffeee37e98a5f729e5e9ef359c75936bf41406738bfcb00cb95fa9",
+      "deploy/router/supervisor_image.py": "f365829c5734ebccbc4c21cd4e36bfffe682ba51fb92a63102afcc3e9db3c0fb",
+      "tests/unit/deploy/test_entrypoint_static.py": "c985557012c252cd26b32daa3c3b00b6f8cad3437af2211a5dc8647ed0da91fe",
+      "tests/unit/deploy/test_wrappers_static.py": "1ccfe3b17d858bcc7a4e8d04d4d68cdcd15a0f120ad2a683d0ef5e3ba563cc48",
+      "tests/unit/deploy/test_image_supervisor.py": "96c1b8d2915eb9894e559a55633b8053c166dc959a9733cfebad69d22cb97b93"
+    },
+    "old7_helpers_exact": {
+      "validate_key": {
+        "before": "169b98a128322568b9ba95193033ac14ae1ea9e39d89dac808ff3b4715514847",
+        "after": "169b98a128322568b9ba95193033ac14ae1ea9e39d89dac808ff3b4715514847"
+      },
+      "strict_refusals": {
+        "before": "1c6f4a590c8b9cd00d82ee849092bb22ba3bc42ef55bb87d26fe563f174dcbe0",
+        "after": "1c6f4a590c8b9cd00d82ee849092bb22ba3bc42ef55bb87d26fe563f174dcbe0"
+      },
+      "trader_writable": {
+        "before": "3f71be13ed48d4763ed15799cbb1a6c87160801de63875cbf3eec005d4fddb71",
+        "after": "3f71be13ed48d4763ed15799cbb1a6c87160801de63875cbf3eec005d4fddb71"
+      },
+      "uid_mapped": {
+        "before": "54694b2e2373081c62be137970d86aa931de0926d289b5854bc35bfe4ec35625",
+        "after": "54694b2e2373081c62be137970d86aa931de0926d289b5854bc35bfe4ec35625"
+      },
+      "others_left": {
+        "before": "8a8d1fa2bf89f149a40c6ccd148b67bf06db1a00d6ab98fdf6532b28b7b80269",
+        "after": "8a8d1fa2bf89f149a40c6ccd148b67bf06db1a00d6ab98fdf6532b28b7b80269"
+      },
+      "now_cs": {
+        "before": "2c2916e84e4dc86e45a5ac98642f12355fb9c1307be56ccc20148c4e9bb5fd1b",
+        "after": "2c2916e84e4dc86e45a5ac98642f12355fb9c1307be56ccc20148c4e9bb5fd1b"
+      },
+      "path_up": {
+        "before": "48d3687352b259a360c3547d77bab30e9e9a1d9662ad2ab1e0b7a1c5086ac7c7",
+        "after": "48d3687352b259a360c3547d77bab30e9e9a1d9662ad2ab1e0b7a1c5086ac7c7"
+      }
+    },
+    "initial_package_RUN": "entire unchanged Dockerfile eb179a95 implies original independent exact package-RUN proof 6ff12b7f is retained, no reimplementation/rebuild",
+    "old_test_functions_ast_exact": [
+      "source",
+      "function",
+      "test_preserved_012_security_functions_are_byte_exact",
+      "test_top_key_copy_unset_and_small_fd3_wire_never_export_or_echo_keys",
+      "test_pid1_first_supervisor_then_retained_35_plus8_fallback",
+      "test_image_identities_groups_directory_modes_and_closed_build_context",
+      "test_ssh_deploy_forcecommand_preserves_every_012_hardening_directive",
+      "test_synthetic_actual_dash_fd3_is_fifo_and_child_env_is_clean"
+    ],
+    "old_test_function_count": 8,
+    "old_tests_not_removed_or_weakened": true,
+    "delta_vs_original13": {
+      "deploy/router/entrypoint.sh": {
+        "original": "80f9bf1103b9c2a585f9e4148c9d9a62f985b8fcf04e708e479efd1e74f9a35d",
+        "actual": "03cec8c26bfdeaf579195743c6d1e7b71657f3b63f3ccb143671a9b0df20f977"
+      },
+      "tests/unit/deploy/test_entrypoint_static.py": {
+        "original": "095159c6f4c0ed406b52d7e615684784a40d6ec171f4f57645db4f4c1d481a37",
+        "actual": "c985557012c252cd26b32daa3c3b00b6f8cad3437af2211a5dc8647ed0da91fe"
+      },
+      "tests/unit/deploy/test_image_supervisor.py": {
+        "original": "f0c6ee27c24e9f7bc8b8c986326ed1c00e96dbcaabeabfdf1173b4ae5e726a02",
+        "actual": "96c1b8d2915eb9894e559a55633b8053c166dc959a9733cfebad69d22cb97b93"
+      }
+    },
+    "previous_test_image_supervisor_literal": "96c1 is separately qualified spelling repair from os.rename to Path.rename; reuse original independent disposition and ROOT-reported36retained+ONEactualPASSb3d; this review does not claim fresh37 native passes"
+  },
+  "boundaries_reviewed": [
+    {
+      "anchors": "entrypoint.sh:426-444",
+      "result": "Overflow candidate and each inside/host/count token require digits only, at most10characters and <=uint32max; count>0; malformed/empty/extra-column complete lines fail; any kernel row covering overflow refuses; zero completed rows refuses. Sum of two uint32 values fits target aarch64 signed64 arithmetic. Fixed production argument is /proc/self/uid_map, not caller/provider/credential data."
+    },
+    {
+      "anchors": "entrypoint.sh:445-459",
+      "result": "Reject symlink; require regular file or directory appropriate to traversal; stat failure refuses; reject any group/other write0022 before examining owner. Only owner0 accepted for auth files; directories additionally allow observed overflow owner only after UID-map unavailability proof. Core1001/portal1002/deploy1003/trader1000 and any other mapped nonroot owner cannot pass. No clear-groups inference is used to justify new safety."
+    },
+    {
+      "anchors": "entrypoint.sh:460-468",
+      "result": "Traversal starts file then every directory through/. Dedicated ap_path/ap_kind do not overlap ae_meta/fu_* or preserved path_up outputUP. Nested function positional parameters restore shell-call scope. No helper mutates overflow_uid, KEY_WRITTEN/DEPLOY_KEY_WRITTEN, SSHD_OPTS or private vault variables."
+    },
+    {
+      "anchors": "entrypoint.sh:498-531",
+      "result": "StrictModes=no assignment is gated by existing KEY_WRITTEN and strict refusal branch, old trader/deploy-emptygroup checks AND the new AUTH_FILE path walk AND DEPLOY_AUTH_FILE walk whenever actually written. No written deploykey means no deploy path authorization. If main key absent, fallback remainsoff, a safe availability restriction. Failure leaves SSHD_OPTS empty/StrictModes on."
+    },
+    {
+      "anchors": "test_entrypoint_static.py:204-265",
+      "result": "14 parametrized synthetic actualdash element cases cover rootfile/dir, core/portal/deployowner, actualsupplementary group1004/1005 write, overflowunmapped/mapped, empty/bad/extrafieldmaps, overflowfile andotherwrite. One new static call/traversal case. Actualdash execution is only a proposed ROOT native test, not performed by reviewer."
+    }
+  ],
+  "nonblocking_limits": [
+    {
+      "id": "CANONICAL_PROC_MAP_INPUT",
+      "status": "EXPLICIT_SOURCE_CONTRACT_LIMIT_NOT_PROVEN_PRODUCTION_BYPASS",
+      "detail": "The helper is not a general arbitrary-file parser: while read ignores a final non-LF suffix after a valid complete row, and there is no aggregate inside+count/host+count <=2^32 or overlap check. Example noncanonical fixture text 0 0 1\\n65534 65534 1 without final LF would not check the last row. Production calls the fixed kernel-owned/proc-generated uid_map whose canonical complete rows are the explicit trust assumption. No path allowing provider/runtime input to substitute that file was found. Do not claim generic malformed-file or mid-read-error failclosed certification from this source review. Optional follow-up can harden parsing/fixtures without relaxing the owner policy."
+    },
+    {
+      "id": "AUTH_PATH_TOCTOU",
+      "status": "IMAGE_RUNTIME_PROOF_STILL_REQUIRED",
+      "detail": "Checks are sequential shell metadata/path checks, not an atomic fd-relative tree authorization proof. Root/trusted-mount ownership and kernel-map integrity remain assumptions; no adversarial root/kernel/mount substitution isolation or image capability proof is claimed."
+    },
+    {
+      "id": "SOURCE_PROOF_TEST_PIN_HISTORY",
+      "status": "METADATA_POINTER_REQUIRES_ROOT_CURRENT_QUALIFICATION",
+      "detail": "source-proof.json test_after=dbb2f535 is pre-format historical; latest pins.json and actual WT are c9855570. static-fixed.json reports ASTexact formatting and GREEN. This report is bound to actualc985, not stale intermediatedbb2."
+    }
+  ],
+  "acceptance_and_debt": {
+    "new_candidate_cases": 15,
+    "native_by_reviewer": 0,
+    "ROOT_first_candidates_plus_affected_security1": "PENDING_AT_REVIEW; retain prior37distinct36+1 results, not freshnew proof",
+    "C3": "OPEN unchanged, no Config.Env/PID1 key-retention waiver or attestation",
+    "full_L9_and_image_C1_C7_gate_release_deploy": "OPEN; source review alone grants no runtime/login/trading readiness"
+  },
+  "actions": {
+    "source_edits": 0,
+    "native_tests_product_imports_Docker": 0,
+    "Git_docs_Handoff": 0,
+    "router_provider_calls_credential_reads": 0,
+    "writes": [
+      "auth-fallback-repair/review/independent-delta-review.json"
+    ]
+  }
+}

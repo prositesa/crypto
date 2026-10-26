@@ -1,0 +1,276 @@
+{
+  "reviewer": "/root/phase8_gemini/e2_nested_review; independent of OWN2 author",
+  "utc": "2026-10-26T18:10:53.249471+00:00",
+  "status": "HOLD_TWO_BOUNDED_UNKNOWN_CLASSIFICATION_FINDINGS_SOURCE_ONLY",
+  "scope": "Only P06/P08 delta against accepted800c/200e. Reuses priorfull39f and attribution e271 source reviews; no re-review or rerun of earlier accepted67. No PR23/PR24 action.",
+  "ready_sha256": "0f5ec1f5a7e1cf231e87d364025faccd5fa1539c0e3dc152f4677152ab8a15df",
+  "source_proof_sha256": "7807f10964b051839b0d28a742ce110ffcd0a69f8bb4b0cc903cd149ee007528",
+  "baseline_sha256": "59ccd2808a49783478d09aa4a212048a8ccb997d59a06d7d45f7846cb8df524e",
+  "actual_owned6_pins": {
+    "src/trader_domain/recon_model.py": "2d40d25d6e0dc106ae44f562fcc5b67f947c1eb5ae2b72450a2c050e37657ea1",
+    "tests/unit/recon/__init__.py": "65554370006609c399574bfcbfb79fbddbf78506d05dd165272a380e19506f8f",
+    "tests/unit/recon/test_compare.py": "ad2443beccc0ba1b3801209ab8395a41d6daa4b2e126ea108d5c7427e3bb5900",
+    "tests/unit/recon/test_decisions.py": "ec69d78388a76da07ce45821162f47e49ad66408c866dcb4cf139a2ca4604664",
+    "tests/unit/recon/test_quarantine.py": "d57cfbb500dccc15045759e1d751eb76fd01b47570946b1788e4feacb1956f8a",
+    "tests/unit/recon/test_reconcile_properties.py": "399d06718a486c44ca2f8fd825517d84af037ac5aa2ac392c017b0d46ff642fc"
+  },
+  "findings": [
+    {
+      "id": "E3-P06-P8-01",
+      "priority": "P2",
+      "status": "OPEN_SOURCE_STATE_CLASSIFICATION",
+      "source": "src/trader_domain/recon_model.py",
+      "anchors": [
+        {
+          "start": 1612,
+          "end": 1632
+        },
+        {
+          "start": 1698,
+          "end": 1727
+        }
+      ],
+      "title": "Incomplete history short-circuits UNKNOWN current position evidence into PENDING_FLAT",
+      "witness": "DefaultReconPolicy.flat_reads_required2; native local.previous_reads=(); currentpacket has successful orders/algo stores including one fullyjournal-owned activeSTOP, but positionsNone/failed. orphan_stop_check gets knownownedrows, then _flat_confirmed1617 returnsFalse from missingpreviouscount before checking currentpositions1630. The public result isPENDING_FLAT/actions(), although the current position read isUNKNOWN.",
+      "impact": "No cancellation is produced, so this is a truth/state contract bug, not unauthorized order authority. New public cleanupAPI mislabels missing evidence as ordinary wait for moreflatread samples. Integrated compare still emitsD2UNKNOWN before extras when current positions missing; do not overstate that path.",
+      "missing_test": "test_p06_unknown_required_read_never_counts_as_flat always supplies one previousread; its currentmissing assertion checks actions only. Add missingpositions with insufficienthistory and explicitstateUNKNOWN, plus validfirstflat remainsPENDING.",
+      "minimal_repair": "Validate required current/available sample reads and scope before returning insufficient-countFalse. Only complete knownflat history shortage may bePENDING; failed/missing position or eitherstore remainsUNKNOWN with noactions."
+    },
+    {
+      "id": "E3-P08-P8-02",
+      "priority": "P2",
+      "status": "OPEN_SOURCE_UNKNOWN_NATIVE_FIELDS",
+      "source": "src/trader_domain/recon_model.py",
+      "anchors": [
+        {
+          "start": 1760,
+          "end": 1826
+        },
+        {
+          "start": 1884,
+          "end": 1914
+        }
+      ],
+      "title": "Unknown observed TP fields can become MISSING_TP and a notification proposal",
+      "native_model_proof": "VenueAlgo:424-443 permits reduce_onlyStrictBool|None, close_positionStrictBool|None and nativeAlgoType.UNKNOWN. These are valid unknown observations, not invalid/coerced objects.",
+      "witness": "Reuse tp_context/tp_order native matching currenttrade/requirement, fullCIDjournal andAlgoRecord.entry_client_id. Change only observedVenueAlgo.reduce_only=None, or close_position=None. _tp_level_known accepts knownrequest/side/qty/trigger/working, but final boolean row.reduce_only isTrue or row.close_position isFalse evaluatesFalse. NoNone is returned; _observe_take_profits appends missinglevel and NOTIFY_AI. ExpectedUNKNOWN with emptyactions for unobservednativeconditional flags.",
+      "same_root_gap": "If the same fullyowned/currententry-linked nativeTP row has algo_typeUNKNOWN, candidatefilter1889-1890 drops it before assessing its missing type. The emptycandidate list similarly yieldsMISSING_TP/NOTIFY rather thanUNKNOWN. Foreign rows should still not fulfil ownTP; this concern is specifically a fullscoped owned/currententry-linked candidate.",
+      "impact": "False missingTP advisory, not INV01/newentrygate/orderwriter/actualmessage. Existing UNKNOWN regression covers failedstore/link/status/wrongtrade, but not nullable nativeflags or unknownnativetype.",
+      "minimal_repair": "Require every observedfield used for a VERIFIED/definite-mismatch decision to be known. ReturnUNKNOWN/noactions for missingnativeflags on the boundTP candidate. Preserve relevant boundUNKNOWN-type candidates as unknown rather than silently treating them absent; do not let unrelatedforeign rows fulfil/block a knownownedplan. Keep NOTIFY-only/noTPwriter policy."
+    }
+  ],
+  "bounded_positive_review": [
+    "Completeconsecutiveflat evidence uses sameboot/nonoverlap and requires bothstores+positions; knownnonflat resets latestwindow. Cancellation data includes exactnativeid and ORDER/ALGOnamespace. No blanket cancellation or actualwriter.",
+    "Coreownership requires fullscope/key/CIDjournal and excludes GPS/GFL/GFD even if journaladopted. Foreignstop rows are not cancelled. ActiveABSENT nativequarantine plus matchingAlgoRecord.entry_client_id retains stop; missinglink yieldsUNKNOWN/keepsstop; RELEASED allows laterordinarycleanup.",
+    "TakeProfitRequirement uses explicit native TakeProfitPlan tuple, strictnestedrevalidation and fullaccount/scope/key/currenttrade binding. MissingrequirementUNKNOWN vs explicitemptyNOT_REQUIRED; no inventeddefaultTPrequirement.",
+    "KnownnativeTP matching uses current attributabletrade, fullentryjournal andnativeAlgoRecordlink, exactfamily/side/qty/trigger/basis/reduce/close checks. One actualstore/id cancover atmostonelevel. Normalorderstore requiresactualmissingconditional StopFact fields.",
+    "P08 is separateadvisory through ReconVerdicts/ReconReport. MissingknownTP selects NOTIFY_AI data only, no INV01/NTC/newentrygate/replacementwriter/externalmessage. Existingverifiedstop and foreignexposure attributionfunctions stay ASTexact.",
+    "C-32 PLAN269-270 and FT30void precedence is preserved: EX63armed/preplace NOT_BUILT, no armedVerified/poll/authority gate added. No completed-armed claim."
+  ],
+  "identity_and_reuse": {
+    "before_model": "800cfcbba3108124cc94813974d9ab9369b5bd1fdfc2f3c8a9fc2ff51d2b06ec",
+    "before_tests": "200e3194e14e3501380616cb080804c3ab0f6ea0bfb20f775955372868729dcb",
+    "all_old21_top_test_functions_helpers_AST_exact": true,
+    "old_assertions_in_preserved_functions": 55,
+    "otherOWN4_byte_exact": true,
+    "protected14_actual_pins_exact": [
+      {
+        "path": "src/trader_domain/exec_machine.py",
+        "sha256": "5c7e6d3b21256fb575ab081629ddb8b8bd4c85f136124ff7f1262d8dd733ec27"
+      },
+      {
+        "path": "src/trader_domain/exec_plan.py",
+        "sha256": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e"
+      },
+      {
+        "path": "src/trader_domain/venue_models.py",
+        "sha256": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985"
+      },
+      {
+        "path": "src/trader_domain/venue_ports.py",
+        "sha256": "dfa4bcaee343214cdb55a7d5187ef6ec046aea078972cd26079c634372aa9466"
+      },
+      {
+        "path": "src/trader_domain/exec_ids.py",
+        "sha256": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945"
+      },
+      {
+        "path": "src/trader_domain/risk_inputs.py",
+        "sha256": "18fef05a79c89d6336079af7cdce2fd05cb6d8e85a34fe99d990175a3fa73462"
+      },
+      {
+        "path": "src/trader_domain/risk_ports.py",
+        "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95"
+      },
+      {
+        "path": "src/trader_domain/risk_reservations.py",
+        "sha256": "caf64bd7d89523d322c04ab76a2a95206eca53114fd69f02a466eaa4a8dc6d89"
+      },
+      {
+        "path": "src/trader_domain/venue_keys.py",
+        "sha256": "1f465c80a276ba070284b5f9f80a0e906253c471bf03e35ade26545d86d21f26"
+      },
+      {
+        "path": "src/trader_domain/risk_money.py",
+        "sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7"
+      },
+      {
+        "path": "src/trader_domain/risk_codes.py",
+        "sha256": "0d8cd710af0148e2caa97f0eadf5556fc89aef1cea53dd0fcee7c6e9a89c8c4d"
+      },
+      {
+        "path": "src/trader_domain/outcomes.py",
+        "sha256": "4d891f64acda2d171994a9b00ee34ca43abf4c5be95617c88db7c8c6b5580985"
+      },
+      {
+        "path": "src/trader_domain/guard_wire.py",
+        "sha256": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654"
+      },
+      {
+        "path": "src/trader_domain/user_events.py",
+        "sha256": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f"
+      }
+    ],
+    "effective_fixture_actual_pins_exact": [
+      {
+        "path": "tests/unit/recon/test_decisions.py",
+        "sha256": "ec69d78388a76da07ce45821162f47e49ad66408c866dcb4cf139a2ca4604664"
+      },
+      {
+        "path": "tests/unit/recon/test_compare.py",
+        "sha256": "ad2443beccc0ba1b3801209ab8395a41d6daa4b2e126ea108d5c7427e3bb5900"
+      },
+      {
+        "path": "tests/unit/recon/test_quarantine.py",
+        "sha256": "d57cfbb500dccc15045759e1d751eb76fd01b47570946b1788e4feacb1956f8a"
+      },
+      {
+        "path": "tests/unit/execution/test_algo_table.py",
+        "sha256": "6b6fe36aead105919a5f5effa0c6c99ced33da5560b3421243e334c1430f1f89"
+      },
+      {
+        "path": "tests/unit/execution/test_trade_table.py",
+        "sha256": "71a7f4254ad954a9366fda4ee2a066de6f975d74dc27fd8397ec79aa83cbbda9"
+      },
+      {
+        "path": "tests/unit/execution/test_venue_models.py",
+        "sha256": "ef6baa424060e81a40787b15cd106fa4c80c00fe39bb9ceaf51837742bfbd35e"
+      }
+    ],
+    "primary_actual_pins_exact": [
+      {
+        "path": ".cache/p5-design/PLAN.md",
+        "sha256": "bf8db966e37f713c26dc41530d2b57e439b3ed56be62328182a0e05ed0ae15ac"
+      },
+      {
+        "path": ".cache/p5-design/tables/rc_ft.json",
+        "sha256": "af81f11fb9a85cac3f24363df1c54ec40b6292fa57238ad651ddb23914b85f2b"
+      },
+      {
+        "path": "docs/RECONCILIATION.md",
+        "sha256": "99387b1ce4d1ba7a1ad5011a0924bd5596e00f23e841f4cde9b684af45ec2d59"
+      }
+    ],
+    "changed_existing_top_level_functions": [
+      "_compare_position",
+      "_compare_positions",
+      "_comparison_result",
+      "recon_report"
+    ],
+    "added_top_level_functions": [
+      "_flat_confirmed",
+      "_stop_rows",
+      "_quarantine_stop",
+      "_core_owned_stop",
+      "orphan_stop_check",
+      "_orphan_stop_actions",
+      "_tp_native_fields",
+      "_tp_level_known",
+      "take_profit_check",
+      "_take_profit_packet",
+      "_conditional_identity",
+      "_observe_take_profits",
+      "_compare_protection_extras"
+    ],
+    "attribution_liquidation_projection_verifiedjoin_AST_exact": true,
+    "module_inverse_proof": "Author wholemoduleinversebytes/AST proof retained. Independent complete before/afterdiff reviewed; actual before/afterpins and declaredfunction deltas match. No source edit by reviewer.",
+    "reused_review_pins": [
+      "39fbcf2330819f66c723ce1fce2a5e3b8e3752119aace53173336f0208a15b1c",
+      "e2711c4d77670f31393f0bc4f23a5b398b41e155e142323d553ce7fe2f36a1a5"
+    ]
+  },
+  "case_qualification": {
+    "new14_functions20_literal_cases": [
+      {
+        "selector": "tests/unit/recon/test_decisions.py::test_p06_two_complete_flat_reads_cancel_only_owned_stop_by_native_id",
+        "literal_candidates": 1
+      },
+      {
+        "selector": "tests/unit/recon/test_decisions.py::test_p06_unknown_required_read_never_counts_as_flat",
+        "literal_candidates": 3
+      },
+      {
+        "selector": "tests/unit/recon/test_decisions.py::test_p06_nonflat_sample_resets_consecutive_flat_evidence",
+        "literal_candidates": 1
+      },
+      {
+        "selector": "tests/unit/recon/test_decisions.py::test_p06_absent_quarantine_native_entry_link_keeps_stop_until_release",
+        "literal_candidates": 1
+      },
+      {
+        "selector": "tests/unit/recon/test_decisions.py::test_p06_unknown_quarantine_link_keeps_stop_without_claiming_it_is_verified",
+        "literal_candidates": 1
+      },
+      {
+        "selector": "tests/unit/recon/test_decisions.py::test_p06_foreign_or_guard_stop_is_never_canceled_by_core",
+        "literal_candidates": 2
+      },
+      {
+        "selector": "tests/unit/recon/test_decisions.py::test_p08_missing_requirement_is_unknown_explicit_empty_plan_is_not_required",
+        "literal_candidates": 1
+      },
+      {
+        "selector": "tests/unit/recon/test_decisions.py::test_p08_required_missing_tp_notifies_without_stop_breach_or_new_entry_gate",
+        "literal_candidates": 1
+      },
+      {
+        "selector": "tests/unit/recon/test_decisions.py::test_p08_exact_current_native_tp_level_is_observed_once",
+        "literal_candidates": 1
+      },
+      {
+        "selector": "tests/unit/recon/test_decisions.py::test_p08_unknown_evidence_never_becomes_missing_or_verified",
+        "literal_candidates": 4
+      },
+      {
+        "selector": "tests/unit/recon/test_decisions.py::test_p06_normal_store_stop_uses_normal_native_id_namespace",
+        "literal_candidates": 1
+      },
+      {
+        "selector": "tests/unit/recon/test_decisions.py::test_p08_foreign_tp_cannot_fulfil_current_owned_native_plan",
+        "literal_candidates": 1
+      },
+      {
+        "selector": "tests/unit/recon/test_decisions.py::test_p08_requirement_revalidates_native_plan_and_account_scope",
+        "literal_candidates": 1
+      },
+      {
+        "selector": "tests/unit/recon/test_decisions.py::test_p08_normal_tp_needs_actual_missing_conditional_fields",
+        "literal_candidates": 1
+      }
+    ],
+    "selected_existing2": "Attribution tests selected fresh because Compare/result nowconsume added cleanup/advisory fields; no AST-only behaviourreuse.",
+    "first_native_candidates": 22,
+    "native": "ROOT owns first22 launch/result. No native verdict inferred here; no earlier67 replay. Even a green22 does not cover the two new counterexamples above.",
+    "static": "SavedactualWT Ruff/format/mypy owned2GREEN; no rerun by reviewer."
+  },
+  "unmet_scope": "Two findings need source/regression disposition and affected native result. Other named E3 rows/mutationidentities/phasegate/E13runtime/merge/release remain OPEN; no fullE3/Phase5 acceptance. PR23/PR24 merged facts supplied byROOT require no action here.",
+  "actions": {
+    "source_edits": 0,
+    "native_Docker_or_product_imports": 0,
+    "Git_HANDOFF_memory": 0,
+    "router_provider_or_actual_messages": 0,
+    "writes": [
+      "canonical p06-p08/review/independent-source-review.json only"
+    ]
+  }
+}

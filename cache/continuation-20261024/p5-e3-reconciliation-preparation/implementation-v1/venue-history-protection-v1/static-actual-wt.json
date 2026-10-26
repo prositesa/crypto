@@ -1,0 +1,51 @@
+[
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "check",
+      "src/trader_domain/recon_model.py",
+      "tests/unit/recon/test_compare.py",
+      "tests/unit/recon/test_reconcile_properties.py",
+      "--output-format",
+      "concise"
+    ],
+    "workdir": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "src/trader_domain/recon_model.py",
+      "tests/unit/recon/test_compare.py",
+      "tests/unit/recon/test_reconcile_properties.py"
+    ],
+    "workdir": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+    "exit": 0,
+    "stdout": "3 files already formatted\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "mypy",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e3-reconciliation-preparation\\implementation-v1\\venue-history-protection-v1\\mypy-cache",
+      "src/trader_domain/recon_model.py",
+      "tests/unit/recon/test_compare.py",
+      "tests/unit/recon/test_reconcile_properties.py"
+    ],
+    "workdir": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+    "exit": 1,
+    "stdout": "tests\\unit\\recon\\test_reconcile_properties.py:206: error: Module \"tests.unit.recon.test_compare\" does not explicitly export attribute \"machine\"  [attr-defined]\nFound 1 error in 1 file (checked 3 source files)\n",
+    "stderr": ""
+  }
+]

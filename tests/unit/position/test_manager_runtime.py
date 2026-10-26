@@ -6,6 +6,7 @@ oracles are retained; this module exercises the new runtime boundaries only.
 """
 
 import asyncio
+import warnings
 from copy import deepcopy
 from dataclasses import replace
 from decimal import Decimal
@@ -836,5 +837,63 @@ def test_stop_and_additional_trail_have_distinct_ids_and_independent_effects() -
         assert result.state.stop == D("100.27")
         assert result.state.exchange_trail_placed
         assert not result.pending
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("field", ["origin", "action", "venue", "stop_float"])
+def test_corrupted_native_entry_is_not_rescued_by_official_json_serialization(field: str) -> None:
+    async def scenario() -> None:
+        manager, _, risk, execution, journal = _runtime()
+        trade = _trade()
+        if field == "stop_float":
+            assert trade.entry.protection is not None
+            assert trade.entry.protection.stop is not None
+            object.__setattr__(trade.entry.protection.stop, "trigger_price", 98.0)
+        else:
+            original = getattr(trade.entry, field)
+            object.__setattr__(trade.entry, field, original.value)
+        # Capture diagnostics as ordinary runtime warnings; rejecting a malformed
+        # native object must not depend on pytest's warnings-as-errors policy.
+        with (
+            warnings.catch_warnings(record=True),
+            pytest.raises((TypeError, ValueError), match=r"native|corrupt|decimal string"),
+        ):
+            await manager.open(trade)
+        assert not journal.writes
+        assert not risk.calls
+        assert not execution.calls
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("field", ["mark", "invalidation_truth", "review_action"])
+def test_corrupted_native_event_revalidates_nested_values_before_commit(field: str) -> None:
+    async def scenario() -> None:
+        manager, _, risk, execution, journal = _runtime()
+        await manager.open(_trade())
+        event = _event()
+        if field == "mark":
+            object.__setattr__(event.facts, "mark", 102.5)
+        elif field == "invalidation_truth":
+            invalid = reading(Truth.TRUE, EvidenceKind.DATA)
+            event = replace(event, facts=replace(event.facts, invalidation=(invalid,)))
+            object.__setattr__(invalid, "truth", "TRUE")
+        else:
+            directive = ReviewDirective(
+                action=ManageAction.REDUCE,
+                category=ExitCategory.THESIS_INVALIDATED,
+                state_ver=0,
+                stop=None,
+                reduce_fraction=D("0.3"),
+            )
+            event = replace(event, kind=EventKind.REVIEW, review=directive)
+            object.__setattr__(directive, "action", "REDUCE")
+        before = journal.rows[TRADE_ID]
+        with pytest.raises((TypeError, ValueError), match=r"native|corrupt|Decimal|Truth|action"):
+            await manager.handle(event)
+        assert journal.rows[TRADE_ID] == before
+        assert not risk.calls
+        assert not execution.calls
 
     asyncio.run(scenario())

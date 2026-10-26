@@ -1,0 +1,168 @@
+manual-list-comprehension: Use `list.extend` to create a transformed list
+   --> tests\architecture\rules\plans_static.py:338:13
+    |
+336 |               ref.module == name or ref.module.startswith(name + ".") for name in FORBIDDEN_IMPORTS
+337 |           ):
+338 | /             findings.append(
+339 | |                 Violation(label, ref.line, "PLN-1", f"forbidden L0 import {ref.module}")
+340 | |             )
+    | |_____________^
+341 |       findings.extend(
+342 |           Violation(label, node.lineno, "PLN-1", "star import in pure L0")
+    |
+help: Replace for loop with list.extend
+
+if-with-same-arms: [*] Combine `if` branches using logical `or` operator
+   --> tests\architecture\rules\plans_static.py:437:9
+    |
+435 |               names = ["return"]
+436 |               scope = ".".join(filter(None, (scope, node.name)))
+437 | /         elif isinstance(node, ast.Constant) and isinstance(node.value, float):
+438 | |             names = _float_owner(node, parents) or ["unbound float"]
+439 | |         elif isinstance(node, ast.Call) and _qualified(node.func, resolver, aliases) in {
+440 | |             "float",
+441 | |             "builtins.float",
+442 | |         }:
+443 | |             names = _float_owner(node, parents) or ["unbound float"]
+    | |____________________________________________________________________^
+444 |           for name in names:
+445 |               if not _float_allowed(label, name, scope):
+    |
+help: Combine `if` branches
+    |
+436 |             scope = ".".join(filter(None, (scope, node.name)))
+    -         elif isinstance(node, ast.Constant) and isinstance(node.value, float):
+    -             names = _float_owner(node, parents) or ["unbound float"]
+    -         elif isinstance(node, ast.Call) and _qualified(node.func, resolver, aliases) in {
+437 +         elif isinstance(node, ast.Constant) and isinstance(node.value, float) or isinstance(node, ast.Call) and _qualified(node.func, resolver, aliases) in {
+438 |             "float",
+    |
+
+manual-list-comprehension: Use `list.extend` to create a transformed list
+   --> tests\architecture\rules\plans_static.py:545:13
+    |
+543 |     for ref in imports:
+544 |         if ref.module == "trader.agent" or ref.module.startswith("trader.agent."):
+545 |             findings.append(Violation(label, ref.line, "PLN-10", "plans import the agent"))
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+546 |     for node in ast.walk(tree):
+547 |         if isinstance(node, ast.ImportFrom) and node.level and node.module:
+    |
+help: Replace for loop with list.extend
+
+complex-structure: `scan_plans_static` is too complex (15 > 12)
+   --> tests\architecture\rules\plans_static.py:558:5
+    |
+558 | def scan_plans_static(tree: ast.Module, label: str) -> list[Violation]:
+    |     ^^^^^^^^^^^^^^^^^
+559 |     """Scan exact P10/P11 L0 leaves plus the named application/constructor boundaries."""
+560 |     resolver = Resolver(tree)
+    |
+
+too-many-branches: Too many branches (14 > 12)
+   --> tests\architecture\rules\plans_static.py:558:5
+    |
+558 | def scan_plans_static(tree: ast.Module, label: str) -> list[Violation]:
+    |     ^^^^^^^^^^^^^^^^^
+559 |     """Scan exact P10/P11 L0 leaves plus the named application/constructor boundaries."""
+560 |     resolver = Resolver(tree)
+    |
+
+collapsible-if: [*] Use a single `if` statement instead of nested `if` statements
+   --> tests\architecture\rules\plans_static.py:613:9
+    |
+611 |           if intake and label.startswith(INTEL_ROOT):
+612 |               findings.append(Violation(label, node.lineno, "PLN-6", "intelligence calls the intake"))
+613 | /         if intake and label == PLAN_ROOT + "exits.py":
+614 | |             if any(
+615 | |                 isinstance(part, ast.Attribute) and part.attr in _RISK_INCREASING
+616 | |                 for part in ast.walk(node)
+617 | |             ):
+    | |______________^
+618 |                   findings.append(
+619 |                       Violation(
+    |
+help: Combine `if` statements using `and`
+    |
+612 |             findings.append(Violation(label, node.lineno, "PLN-6", "intelligence calls the intake"))
+    -         if intake and label == PLAN_ROOT + "exits.py":
+    -             if any(
+    -                 isinstance(part, ast.Attribute) and part.attr in _RISK_INCREASING
+    -                 for part in ast.walk(node)
+    -             ):
+    -                 findings.append(
+    -                     Violation(
+    -                         label, node.lineno, "PLN-4", "risk-increasing literal in exit submission"
+    -                     )
+613 +         if intake and label == PLAN_ROOT + "exits.py" and any(
+614 +             isinstance(part, ast.Attribute) and part.attr in _RISK_INCREASING
+615 +             for part in ast.walk(node)
+616 +         ):
+617 +             findings.append(
+618 +                 Violation(
+619 +                     label, node.lineno, "PLN-4", "risk-increasing literal in exit submission"
+620 |                 )
+621 +             )
+622 |     return sorted(set(findings))
+    |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\architecture\test_plans_static.py:7:1
+   |
+ 5 |   """
+ 6 |
+ 7 | / from typing import Final
+ 8 | |
+ 9 | | import pytest
+10 | |
+11 | | from tests.architecture.rules.plans_static import (
+12 | |     ENUM_PINS,
+13 | |     EnumPin,
+14 | |     L0_PLAN_FILES,
+15 | |     TRADE_INTENT_HOMES,
+16 | |     scan_plans_static,
+17 | | )
+18 | | from tests.architecture.rules.sources import (
+19 | |     label_of,
+20 | |     python_files,
+21 | |     rules_of,
+22 | |     scan_files,
+23 | |     scan_text,
+24 | | )
+   | |_^
+25 |
+26 |   PLAN: Final = "src/trader_domain/plan_eval.py"
+   |
+help: Organize imports
+   |
+12 |     ENUM_PINS,
+   -     EnumPin,
+13 |     L0_PLAN_FILES,
+14 |     TRADE_INTENT_HOMES,
+15 +     EnumPin,
+16 |     scan_plans_static,
+   |
+
+line-too-long: Line too long (113 > 100)
+   --> tests\architecture\test_plans_static.py:126:101
+    |
+125 | def test_documented_float_math_support_is_scoped_to_its_helper() -> None:
+126 |     source = "def _log_ratio(numerator: float, denominator: float) -> float:\n    return numerator / denominator"
+    |                                                                                                     ^^^^^^^^^^^^^
+127 |     assert _rules(source, FEATURES) == set()
+128 |     assert "PLN-3" in _rules(source, PLAN)
+    |
+
+line-too-long: Line too long (113 > 100)
+   --> tests\architecture\test_plans_static.py:141:101
+    |
+139 |         "intake.submit(intent)",
+140 |         "send = intake.submit\nlater = send\nlater(intent)",
+141 |         "from trader_domain.plan_ports import PlanIntake as Port\ndef f(route: Port):\n    route.submit(intent)",
+    |                                                                                                     ^^^^^^^^^^^^^
+142 |         "def f(route: PlanIntake):\n    self.sink = route\n    self.sink.submit(intent)",
+143 |     ],
+    |
+
+Found 9 errors.
+[*] 3 fixable with the `--fix` option (2 hidden fixes can be enabled with the `--unsafe-fixes` option).

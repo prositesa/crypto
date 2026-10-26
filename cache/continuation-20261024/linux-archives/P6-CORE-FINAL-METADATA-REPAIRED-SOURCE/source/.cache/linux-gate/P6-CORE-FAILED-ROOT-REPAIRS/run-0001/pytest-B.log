@@ -1,0 +1,7 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded tests/architecture/test_venue_static.py::test_every_listed_branch_still_exists_so_that_no_row_can_hide_a_new_one tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[runtime.heartbeat.interval_s] tests/unit/config/test_properties.py::test_the_type_table_names_exactly_the_registered_keys
+....                                                                     [100%]
+4 passed in 11.68s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T11:28:18.916104+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 101572, "steps": {"snapshot": {"exit": 0, "seconds": 13.2, "tail": "{\"files\": 1460, \"directories\": 152, \"skipped\": 0}", "files": 1460, "directories": 152, "skipped": 0}, "install": {"exit": 0, "seconds": 3.3, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 14.1, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 4}, "deselected": 0, "failures": [], "skips": {}}}}}

@@ -1,0 +1,39 @@
+{
+ "label": "P6-CORE-FAILED-ROOT-REPAIRS",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-26T11:28:18.916104+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 101572,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 13.2,
+   "tail": "{\"files\": 1460, \"directories\": 152, \"skipped\": 0}",
+   "files": 1460,
+   "directories": 152,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 14.1,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 4
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

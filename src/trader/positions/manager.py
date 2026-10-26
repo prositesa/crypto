@@ -367,7 +367,9 @@ def _intent(
             "trade_ref": trade.trade_ref,
             "target_ref": target,
             "trigger_ref": ref,
-            "leg": state.state_ver,
+            # Both stop tightening and the additional trail map to MOVE_PROTECTION.
+            # Their existing IntentKey legs must remain distinct in this version.
+            "leg": state.state_ver * len(ManageAction) + tuple(ManageAction).index(step.action),
             "order_kind": OrderKind.MARKET
             if action in {IntentAction.CLOSE, IntentAction.REDUCE}
             else None,

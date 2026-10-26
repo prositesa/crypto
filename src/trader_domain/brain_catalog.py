@@ -23,6 +23,11 @@ reason, a source, the check date and the re-check dates. The chip is NOT a gate:
 terms gate AP-40 is void (RULES-PRECEDENCE). Enabling a provider whose status is UNCLEAR or NOT
 ALLOWED is the user's explicit act, journaled with the status shown at that moment (task B7).
 
+Gemini official citations (observed 2026-10-26; display references, not network endpoints):
+    https://antigravity.google/docs/faq/
+    https://antigravity.google/docs/cli/headless/
+    https://antigravity.google/schemas/v1/settings.json
+
 Pure L0: no I/O, no clock read; ``recheck_due`` takes the day it judges as an argument.
 """
 
@@ -265,9 +270,9 @@ _CONSUMER_REASON: Final = (
 )
 _GEMINI_CHECKED: Final = date(2026, 10, 26)
 _GEMINI_SOURCE: Final = (
-    "https://antigravity.google/docs/faq/; "
-    "https://antigravity.google/docs/cli/headless/; "
-    "https://antigravity.google/schemas/v1/settings.json"
+    "DOC antigravity.google/docs/faq/; "
+    "antigravity.google/docs/cli/headless/; "
+    "antigravity.google/schemas/v1/settings.json"
 )
 # NOT_ALLOWED classifies current vendor support for this consumer application wrapper. The
 # user's terms-risk decision and the informational, non-gating AP-40 rule above remain in force.

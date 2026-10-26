@@ -1,0 +1,18 @@
+{
+  "tool": "mypy",
+  "command": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+    "-I",
+    "-X",
+    "utf8",
+    "-m",
+    "mypy",
+    "--no-incremental",
+    "--cache-dir",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\native-verdict-boundary-repair\\test-only-v1\\mypy",
+    "tests/unit/execution/test_native_verdict_inputs.py"
+  ],
+  "exit_code": 1,
+  "stdout": "tests\\unit\\execution\\test_native_verdict_inputs.py:63: error: Argument \"verdict\" to \"replace\" of \"IntentRecord\" has incompatible type \"object\"; expected \"RiskVerdict | None\"  [arg-type]\r\ntests\\unit\\execution\\test_native_verdict_inputs.py:73: error: Incompatible types in assignment (expression has type \"IntentDispatchEvidence\", variable has type \"IntentDecisionEvidence\")  [assignment]\r\ntests\\unit\\execution\\test_native_verdict_inputs.py:73: error: Argument \"recheck\" to \"replace\" of \"IntentDispatchEvidence\" has incompatible type \"object\"; expected \"RiskVerdict | None\"  [arg-type]\r\nFound 3 errors in 1 file (checked 1 source file)\r\n",
+  "stderr": ""
+}

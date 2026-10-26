@@ -1,0 +1,12 @@
+unformatted: File would be reformatted
+   --> tests\unit\execution\test_native_verdict_inputs.py:158:48
+    |
+157 |         candidate = own.verdict
+    -         updated, effects = machine.intent_step(
+    -             own, machine.IntentTimeEvidence(own.created_utc_ns)
+    -         )
+158 +         updated, effects = machine.intent_step(own, machine.IntentTimeEvidence(own.created_utc_ns))
+159 |         assert effects == ()
+    |
+
+1 file would be reformatted

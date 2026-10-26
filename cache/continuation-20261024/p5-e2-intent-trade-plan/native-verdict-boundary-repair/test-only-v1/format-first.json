@@ -1,0 +1,13 @@
+{
+  "tool": "format",
+  "command": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+    "format",
+    "--check",
+    "--no-cache",
+    "tests/unit/execution/test_native_verdict_inputs.py"
+  ],
+  "exit_code": 1,
+  "stdout": "unformatted: File would be reformatted\n   --> tests\\unit\\execution\\test_native_verdict_inputs.py:158:48\n    |\n157 |         candidate = own.verdict\n    -         updated, effects = machine.intent_step(\n    -             own, machine.IntentTimeEvidence(own.created_utc_ns)\n    -         )\n158 +         updated, effects = machine.intent_step(own, machine.IntentTimeEvidence(own.created_utc_ns))\n159 |         assert effects == ()\n    |\n\n1 file would be reformatted\n",
+  "stderr": ""
+}

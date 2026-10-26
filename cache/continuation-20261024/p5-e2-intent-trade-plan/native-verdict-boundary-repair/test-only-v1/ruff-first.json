@@ -1,0 +1,12 @@
+{
+  "tool": "ruff",
+  "command": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+    "check",
+    "--no-cache",
+    "tests/unit/execution/test_native_verdict_inputs.py"
+  ],
+  "exit_code": 1,
+  "stdout": "pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception\n   --> tests\\unit\\execution\\test_native_verdict_inputs.py:100:24\n    |\n 98 |     candidate = _rejected()\n 99 |     object.__setattr__(candidate, field, value)\n100 |     with pytest.raises(ValueError):\n    |                        ^^^^^^^^^^\n101 |         _apply(boundary, candidate)\n    |\n\npytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception\n   --> tests\\unit\\execution\\test_native_verdict_inputs.py:130:24\n    |\n128 | ) -> None:\n129 |     candidate = _envelope_fault(_rejected(), fault)\n130 |     with pytest.raises(ValueError):\n    |                        ^^^^^^^^^^\n131 |         _apply(boundary, candidate)\n    |\n\npytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception\n   --> tests\\unit\\execution\\test_native_verdict_inputs.py:145:24\n    |\n143 |     object.__setattr__(candidate, \"approved_quantity\", native_text)\n144 |     assert candidate.verdict_hash == original_hash\n145 |     with pytest.raises(ValueError):\n    |                        ^^^^^^^^^^\n146 |         replace(own, verdict=candidate)\n    |\n\nFound 3 errors.\n",
+  "stderr": ""
+}

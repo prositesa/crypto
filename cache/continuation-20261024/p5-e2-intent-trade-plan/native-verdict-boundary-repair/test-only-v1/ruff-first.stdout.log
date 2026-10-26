@@ -1,0 +1,31 @@
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\execution\test_native_verdict_inputs.py:100:24
+    |
+ 98 |     candidate = _rejected()
+ 99 |     object.__setattr__(candidate, field, value)
+100 |     with pytest.raises(ValueError):
+    |                        ^^^^^^^^^^
+101 |         _apply(boundary, candidate)
+    |
+
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\execution\test_native_verdict_inputs.py:130:24
+    |
+128 | ) -> None:
+129 |     candidate = _envelope_fault(_rejected(), fault)
+130 |     with pytest.raises(ValueError):
+    |                        ^^^^^^^^^^
+131 |         _apply(boundary, candidate)
+    |
+
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\execution\test_native_verdict_inputs.py:145:24
+    |
+143 |     object.__setattr__(candidate, "approved_quantity", native_text)
+144 |     assert candidate.verdict_hash == original_hash
+145 |     with pytest.raises(ValueError):
+    |                        ^^^^^^^^^^
+146 |         replace(own, verdict=candidate)
+    |
+
+Found 3 errors.

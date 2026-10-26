@@ -45,10 +45,11 @@ from trader_domain.manage_vocab import (
     ReviewDirective,
     ReviewOutcome,
     TpSlice,
+    TrailSpec,
     Truth,
 )
 from trader_domain.risk_codes import RiskCode
-from trader_domain.risk_intent import IntentAction, IntentEffect, TradeIntent
+from trader_domain.risk_intent import IntentAction, IntentEffect, IntentOrigin, TradeIntent
 from trader_domain.risk_ports import GateAnswer
 from trader_domain.risk_verdict import FeasibilityAnswer, VerdictDecision
 
@@ -185,7 +186,7 @@ def _trade() -> ManagedTrade:
     return ManagedTrade(
         trade_ref=TRADE_ID,
         entry=entry,
-        profile=make_profile(),
+        profile=make_profile(trail=TrailSpec(exchange_trail=False)),
         filters=make_filters(),
         fill_ns=FILL_NS,
         entry_client_id=CLIENT_ORDER_ID,
@@ -527,13 +528,13 @@ def test_protection_failure_stands_down_for_guard_even_if_event_says_active(
 def test_only_closed_bar_enables_chandelier_fixed_stop_remains() -> None:
     async def scenario() -> None:
         manager, _, _, execution, _ = _runtime()
-        await manager.open(_trade())
+        await manager.open(replace(_trade(), profile=make_profile()))
         await manager.handle(_event(mark="106"))
         moves = [c for c in execution.calls if c.step.action is ManageAction.TIGHTEN_STOP]
         assert moves[0].step.stop == D("100.27")
         # Independent trade/run: the same facts on a closed-bar trigger yield the OP15 chandelier.
         other, _, _, other_execution, _ = _runtime()
-        await other.open(_trade())
+        await other.open(replace(_trade(), profile=make_profile()))
         await other.handle(_event(kind=EventKind.CLOSED_BAR, mark="106"))
         moves = [c for c in other_execution.calls if c.step.action is ManageAction.TIGHTEN_STOP]
         assert moves[0].step.stop == D("101.50")
@@ -649,9 +650,11 @@ def test_invalid_adoption_is_refused_by_native_contract(case: str) -> None:
 
 def _invalid_trade(trade: ManagedTrade, case: str) -> ManagedTrade:
     if case == "manual":
-        return replace(trade, entry=trade.entry.model_copy(update={"origin": "MANUAL"}))
+        return replace(trade, entry=trade.entry.model_copy(update={"origin": IntentOrigin.MANUAL}))
     if case == "direction":
-        return replace(trade, entry=trade.entry.model_copy(update={"action": "ENTER_SHORT"}))
+        return replace(
+            trade, entry=trade.entry.model_copy(update={"action": IntentAction.ENTER_SHORT})
+        )
     if case == "stop":
         return replace(trade, profile=make_profile(stop=D(97)))
     return replace(trade, trade_ref="NEW")
@@ -794,3 +797,44 @@ def test_not_sent_never_carries_observed_effects(effect: str) -> None:
             confirmed_stop=D(98) if effect == "stop" else None,
             confirmed_trail=effect == "trail",
         )
+
+
+def test_stop_and_additional_trail_have_distinct_ids_and_independent_effects() -> None:
+    async def scenario() -> None:
+        manager, _, _, execution, _ = _runtime()
+        await manager.open(replace(_trade(), profile=make_profile()))
+        result = await manager.handle(_event())
+        stop, trail = execution.calls
+        assert stop.step.action is ManageAction.TIGHTEN_STOP
+        assert trail.step.action is ManageAction.ADD_TRAIL
+        assert stop.intent.action is trail.intent.action is IntentAction.MOVE_PROTECTION
+        assert stop.intent.intent_id != trail.intent.intent_id
+        assert stop.intent.leg != trail.intent.leg
+        assert len(result.pending) == 2
+        result = await manager.progress(
+            TRADE_ID,
+            ExecutionProgress(
+                intent_id=stop.intent.intent_id,
+                sequence=1,
+                state=DispatchState.COMPLETED,
+                confirmed_stop=D("100.27"),
+            ),
+        )
+        assert result.state.stop == D("100.27")
+        assert not result.state.exchange_trail_placed
+        assert len(result.pending) == 1
+        assert result.pending[0].command.intent.intent_id == trail.intent.intent_id
+        result = await manager.progress(
+            TRADE_ID,
+            ExecutionProgress(
+                intent_id=trail.intent.intent_id,
+                sequence=1,
+                state=DispatchState.COMPLETED,
+                confirmed_trail=True,
+            ),
+        )
+        assert result.state.stop == D("100.27")
+        assert result.state.exchange_trail_placed
+        assert not result.pending
+
+    asyncio.run(scenario())

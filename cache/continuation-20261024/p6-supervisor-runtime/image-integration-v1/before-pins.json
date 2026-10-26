@@ -1,0 +1,61 @@
+{
+  "owned13": {
+    "deploy/router/Dockerfile": {
+      "exists": true,
+      "sha256": "562733066c8147d6c561e1e368166619bd741230b4c33b237aeb10e472af3ae8"
+    },
+    "deploy/router/.dockerignore": {
+      "exists": true,
+      "sha256": "47e853d8b8b6403310f750eee8b196672a281708550eb4157327b1f0701d7d85"
+    },
+    "deploy/router/entrypoint.sh": {
+      "exists": true,
+      "sha256": "c1815f73b675632776d717acc49def1beb8b5741077ed2ad005189a3d52d8df9"
+    },
+    "deploy/router/sshd_config": {
+      "exists": true,
+      "sha256": "1e997b22a48b7e6413b7433610e9960381bb5924e7fb4282aaf0c7d4717bb9ab"
+    },
+    "deploy/router/profile.sh": {
+      "exists": true,
+      "sha256": "28b72b630f920a8135fc38a89fa40c6fb5cab311177a21943faf9bacc99dd5d0"
+    },
+    "deploy/router/README.md": {
+      "exists": true,
+      "sha256": "0047a072a0626da2d2740206d3ba98c14650938d1f8a285c0189eac1e6a3ec4c"
+    },
+    "deploy/router/wrappers.sh": {
+      "exists": false
+    },
+    "deploy/router/health.sh": {
+      "exists": false
+    },
+    "deploy/router/bootstrap.toml": {
+      "exists": false
+    },
+    "deploy/router/supervisor_image.py": {
+      "exists": false
+    },
+    "tests/unit/deploy/test_entrypoint_static.py": {
+      "exists": false
+    },
+    "tests/unit/deploy/test_wrappers_static.py": {
+      "exists": false
+    },
+    "tests/unit/deploy/test_image_supervisor.py": {
+      "exists": false
+    }
+  },
+  "frozen_inputs": {
+    "deploy/router/supervisor.py": "fdf77801b3884f7811c84b06c3bcc2ca27df72918c3c69e508eaa905c2bc9ef4",
+    "tests/unit/deploy/test_supervisor.py": "aec6dd2055a359477ee237e2bdecd9c99869d9d829923f3c3856a46b86149bf6",
+    "src/trader/config/bootstrap.py": "61c0a90c960778abbd80bfb5fc7e729c9c9dd2f74487927db13d6020f36133e8",
+    "src/trader/admin/ctl/virtual_account.py": "7a0f6703801da32f82982b68ec092c97e14c67bca2493783a03179556dbb021e",
+    "tests/unit/config/test_bootstrap.py": "5e393847c39fd1021c8f51bf1664c2e66eba92820af84aefecf5992aac50c6f6",
+    "tests/unit/ctl/test_virtual_account_wiring.py": "7bf0ea407c877977af5a3c6d4d7d23ab306ec8f0dd389f5d1f271f390c395b50",
+    "pyproject.toml": "fd336fa77e0d008be3752045ba96c9758c4ba71c7f51abd774e6771afbc18cf9",
+    "scripts/linux_gate.py": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e",
+    "deploy/router/brain_spawn_helper.py": "1e00ebf3cb8a516d9b808e6dc00adab9af3849f3936ae237aa5eaa9677de0b32"
+  },
+  "claim": "main563bbf58b/branch02801b770; Rootconfirmedwatch481beforewrite"
+}

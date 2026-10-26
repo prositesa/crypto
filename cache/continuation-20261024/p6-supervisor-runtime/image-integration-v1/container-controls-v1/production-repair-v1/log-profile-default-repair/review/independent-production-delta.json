@@ -1,0 +1,68 @@
+{
+  "status": "SOURCE_CLOSED0_INCREMENTAL_EXPLICIT_NEGATIVE_LOG_OPTION_FIX_NATIVE_AND_ACTUAL_CONTROLS_PENDING",
+  "reviewer": "/root/phase8_gemini/e2_nested_review",
+  "scope": "Only the NEW HOLD1 explicit max-size=-1 finding from review8e7b. Three original C1 source findings and package-data dependency qualification reused without full source/test replay.",
+  "source": {
+    "sha256": "22c0f5ffa178d1e726df978d98fa7a81d648ab2d8267249087094fa129ec5a65",
+    "bytes": 59643
+  },
+  "source_before_sha256": "c292be5b914ebfa64e630d1f5e136fccf0e0810ce58670ba6b20dabe32e82989",
+  "ready_production": {
+    "sha256": "c7967e167c27ad137d48f8a9f7d505069f9104015955824e11035cd4282b5331",
+    "bytes": 2583
+  },
+  "test_HELD": {
+    "sha256": "35dd676a57cc4db66ac0170b561b11edec767460ba36cc42162c3b1ff6b52bff",
+    "bytes": 28882
+  },
+  "pyproject_current_qualified": {
+    "sha256": "7d56fd6e3875517ec25f3d4ecd2035c6dc5a5053d25dcdb1dd17fcf960707a35",
+    "bytes": 40132
+  },
+  "finding_closure": {
+    "id": "CC-P2-EXPLICIT-NEGATIVE-LOG-MAX-SIZE",
+    "disposition": "CLOSED_AT_SOURCE_LEVEL",
+    "reason": "_launch_fixture no longer submits max-size=-1. It requests supported json-file driver and explicit mode=blocking only. _complete_log_profile still requires a native stopped-state dict and actual LogConfig.Type=json-file/Config dict, with Config exactly {mode:blocking}. Thus no explicit or daemon-inherited max-size/rotation option is treated as unlimited; unknown/missing/malformed/mismatched profile stays incomplete. No daemon defaults are changed.",
+    "coverage_boundary": "Absence of max-size in the actual inspected option map uses the documented json-file unlimited default. This source interpretation does not establish actual installed Docker behavior/configuration; ROOT must qualify real inspected profile/complete stream on the immutable measured image."
+  },
+  "controls": {
+    "two_changed_functions": [
+      "_launch_fixture",
+      "_complete_log_profile"
+    ],
+    "all_other_function_AST_exact": 52,
+    "whole_module_two_literal_inverse_bytes_exact": true,
+    "inverse_sha256": "c292be5b914ebfa64e630d1f5e136fccf0e0810ce58670ba6b20dabe32e82989",
+    "old_test_byte_exact": true,
+    "package_data_input": "7d56 current. Prior review8e7b independently proved only explicit eight public SafeBox package-data entries differ from fd336, with every other TOML data equal; do not label all18 protected bytes unchanged.",
+    "unchanged": "Layer scanning/diffID binding/PAX/link coverage, bounded log-reader byte/time/error/EOF checks, stop45/timeout55 and ownership/state checks, typed HostConfig rules, redaction and original probes unchanged by exact inverse."
+  },
+  "primary_sources_reused": [
+    {
+      "url": "https://docs.docker.com/engine/logging/drivers/json-file/",
+      "observed_date": "2026-10-26",
+      "supports": "Positive explicit max-size, unlimited default when option absent."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/moby/moby/v28.0.0/daemon/logger/jsonfilelog/jsonfilelog.go",
+      "lines": [
+        43,
+        54
+      ],
+      "supports": "Absent internal default differs from rejection of explicitly nonpositive max-size."
+    },
+    {
+      "url": "https://docs.docker.com/engine/logging/configure/",
+      "observed_date": "2026-10-26",
+      "supports": "Blocking is the supported default delivery mode; non-blocking buffering can drop logs."
+    }
+  ],
+  "native_qualification": {
+    "first46": "Pending ROOT. None run by reviewer; c292 had no native run. Original80PASS+24FAIL f43a and exact original source/test evidence remain historical.",
+    "unit_limit": "Fake unit Docker/profile data is not real driver acceptance or actual kernel/isolation/capability/log completeness evidence. New bounded capture/actual stopped-profile behavior remains actual-control qualification.",
+    "remaining": "ROOT commit/freeze, first affected46, then actual owned immutable0331 controls. No rebuild inferred by this script-only fix. No IMAGE/C1-C7/L9/fullP6 acceptance."
+  },
+  "findings": [],
+  "reviewer_actions": "Only read/hash/AST and this canonical cache report write; no source/native/Docker/product imports/Git/HANDOFF/metadata/router/provider actions.",
+  "ROOT_next": "Bind exact22c0/test35dd/current7d56 to commit/native46, preserve old failures/passes and previous reviews, qualify actual inspected default log profile and complete bounded stream. Other independently open scope remains open."
+}

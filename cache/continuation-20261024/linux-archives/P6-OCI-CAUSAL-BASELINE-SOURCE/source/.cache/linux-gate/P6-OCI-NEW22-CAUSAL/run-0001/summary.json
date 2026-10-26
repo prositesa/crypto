@@ -1,0 +1,106 @@
+{
+ "label": "P6-OCI-NEW22-CAUSAL",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/deploy/test_container_checks.py::test_bound_oci_root_identity_is_not_confused_with_child_config[index]",
+  "failed: tests/unit/deploy/test_container_checks.py::test_bound_oci_root_identity_is_not_confused_with_child_config[manifest]",
+  "failed: tests/unit/deploy/test_container_checks.py::test_oci_c3_covers_bound_metadata_attestation_and_compressed_bytes[index_annotation]",
+  "failed: tests/unit/deploy/test_container_checks.py::test_oci_c3_covers_bound_metadata_attestation_and_compressed_bytes[attestation]",
+  "failed: tests/unit/deploy/test_container_checks.py::test_oci_c3_covers_bound_metadata_attestation_and_compressed_bytes[gzip_header]",
+  "failed: tests/unit/deploy/test_container_checks.py::test_legacy_config_identity_cannot_certify_unbound_extra_archive_metadata[unbound clean metadata]",
+  "failed: tests/unit/deploy/test_container_checks.py::test_legacy_config_identity_cannot_certify_unbound_extra_archive_metadata[tvk1.AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8.q9BdXA]"
+ ],
+ "started_utc": "2026-10-26T20:39:20.415492+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 67768,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 13.1,
+   "tail": "{\"files\": 1488, \"directories\": 154, \"skipped\": 0}",
+   "files": 1488,
+   "directories": 154,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 7,
+     "passed": 15
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/deploy/test_container_checks.py::test_bound_oci_root_identity_is_not_confused_with_child_config[index]",
+      "kind": "failed",
+      "fingerprint": "193c26304dc70feef68d21637809fd307d2effe3847a664e01c1fb7aa63d6ddb",
+      "lines": [
+       "E               scripts.container_checks.ControlError: IMAGE_CONFIG_BINDING"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_container_checks.py::test_bound_oci_root_identity_is_not_confused_with_child_config[manifest]",
+      "kind": "failed",
+      "fingerprint": "193c26304dc70feef68d21637809fd307d2effe3847a664e01c1fb7aa63d6ddb",
+      "lines": [
+       "E               scripts.container_checks.ControlError: IMAGE_CONFIG_BINDING"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_container_checks.py::test_oci_c3_covers_bound_metadata_attestation_and_compressed_bytes[index_annotation]",
+      "kind": "failed",
+      "fingerprint": "193c26304dc70feef68d21637809fd307d2effe3847a664e01c1fb7aa63d6ddb",
+      "lines": [
+       "E               scripts.container_checks.ControlError: IMAGE_CONFIG_BINDING"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_container_checks.py::test_oci_c3_covers_bound_metadata_attestation_and_compressed_bytes[attestation]",
+      "kind": "failed",
+      "fingerprint": "193c26304dc70feef68d21637809fd307d2effe3847a664e01c1fb7aa63d6ddb",
+      "lines": [
+       "E               scripts.container_checks.ControlError: IMAGE_CONFIG_BINDING"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_container_checks.py::test_oci_c3_covers_bound_metadata_attestation_and_compressed_bytes[gzip_header]",
+      "kind": "failed",
+      "fingerprint": "193c26304dc70feef68d21637809fd307d2effe3847a664e01c1fb7aa63d6ddb",
+      "lines": [
+       "E               scripts.container_checks.ControlError: IMAGE_CONFIG_BINDING"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_container_checks.py::test_legacy_config_identity_cannot_certify_unbound_extra_archive_metadata[unbound clean metadata]",
+      "kind": "failed",
+      "fingerprint": "bcf65b2d425de2b43af1674dae79139e046c09aff7a084bc0c2a8af460191c2b",
+      "lines": [
+       "E       Failed: DID NOT RAISE ControlError"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_container_checks.py::test_legacy_config_identity_cannot_certify_unbound_extra_archive_metadata[tvk1.AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8.q9BdXA]",
+      "kind": "failed",
+      "fingerprint": "bcf65b2d425de2b43af1674dae79139e046c09aff7a084bc0c2a8af460191c2b",
+      "lines": [
+       "E       Failed: DID NOT RAISE ControlError"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

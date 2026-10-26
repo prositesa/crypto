@@ -1,0 +1,18 @@
+{
+  "head": "8abdc873c8500ba4cf6bb33280ac461d8a92f158",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-OCI-CAUSAL-BASELINE-SOURCE\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-OCI-NEW22-CAUSAL",
+    "--",
+    "tests/unit/deploy/test_container_checks.py::test_bound_oci_root_identity_is_not_confused_with_child_config",
+    "tests/unit/deploy/test_container_checks.py::test_oci_c3_covers_bound_metadata_attestation_and_compressed_bytes",
+    "tests/unit/deploy/test_container_checks.py::test_oci_graph_unknown_tampered_or_ambiguous_identity_is_unqualified",
+    "tests/unit/deploy/test_container_checks.py::test_legacy_config_identity_cannot_certify_unbound_extra_archive_metadata"
+  ]
+}

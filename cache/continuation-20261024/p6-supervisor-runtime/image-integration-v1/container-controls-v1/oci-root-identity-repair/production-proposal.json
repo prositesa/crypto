@@ -1,0 +1,32 @@
+{
+  "state": "CACHE_ONLY_NOT_APPLIED; test ff9610e2/source22c0 FROZEN pending ROOT actual baseline",
+  "contract": "Keep legacy config identity only for closed manifest/config/layers archives. OCI requires selected image-ID descriptor reachable exactly from index.json, unique linux/arm64 runtime, exact descriptor sha256+size, root->manifest->config+compressed layers+decoded diffIDs, strict outer docker manifest correspondence. Full graph coverage; unmatched blob/file, unknown node/media/platform, ambiguous runtime or malformed attestation UNQUALIFIED.",
+  "known_attestation": "Observed BuildKit OCI artifact form only: unknown/unknown platform, vnd.docker.reference.type attestation-manifest and reference.digest selected runtime; matching manifest subject; bound empty {} config/data and in-toto Statement/v1 SLSA provenance/v1 with same runtime subject. Scan all metadata/attestation bytes; no signed provenance/authenticity claim. Older/unimplemented formats UNQUALIFIED.",
+  "inspection_consumer": "Optional keyword inspection on scan_image_archive internal API; actual _measure_image passes existing validated image-inspect row. OCI Descriptor digest/media/size must equal selected root and RootFS.Layers equals config diff_ids. Direct offline unit callers validate archive identity only. Legacy engine without Descriptor remains supported, with exact RootFS/image/platform where actual inspection supplied.",
+  "C3": "Scan every raw outer tar byte (headers + compressed payload too), every normalized JSON metadata value, and decoded layer bytes, retaining byte/time caps. Do not extract. Require graph referenced files == all regular archive files; directories canonical only; links/unexpected archive entries UNQUALIFIED. Gzip compressed digest/size AND decoded diffID independently bound; zstd remains UNQUALIFIED.",
+  "existing_affected_consumers": [
+    "scan_image_archive",
+    "_scan_archive",
+    "_scan_layers",
+    "_layer_digest",
+    "_measure_image"
+  ],
+  "retained": "No resource ownership/cleanup/network/SSH/env/health/UID changes. Initial104 distinct source-qualified evidence retained except affected archive scopes rerun only after actual fix.",
+  "primary_observed_2026_10_26": [
+    {
+      "url": "https://raw.githubusercontent.com/moby/moby/master/daemon/containerd/image_inspect.go",
+      "lines": "85-90;103-131",
+      "fact": "image inspect ID derives target.Digest, Descriptor target; architecture/os/rootfs derived from selected config."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/opencontainers/image-spec/main/image-index.md",
+      "lines": "2-5;10-57;80-88",
+      "fact": "Index points at platform manifests. Our safety control refuses ambiguous/unsupported metadata rather than treating unknowns as complete scans."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/moby/buildkit/master/docs/attestations/attestation-storage.md",
+      "lines": "13-35;80-110;147-175",
+      "fact": "Observed OCI artifact attestation uses empty config and subject; unknown platform and reference annotations bind target."
+    }
+  ]
+}

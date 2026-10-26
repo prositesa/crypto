@@ -1,0 +1,325 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_container_checks.py::test_bound_oci_root_identity_is_not_confused_with_child_config tests/unit/deploy/test_container_checks.py::test_oci_c3_covers_bound_metadata_attestation_and_compressed_bytes tests/unit/deploy/test_container_checks.py::test_oci_graph_unknown_tampered_or_ambiguous_identity_is_unqualified tests/unit/deploy/test_container_checks.py::test_legacy_config_identity_cannot_certify_unbound_extra_archive_metadata
+FFFFF...............FF                                                   [100%]
+=================================== FAILURES ===================================
+____ test_bound_oci_root_identity_is_not_confused_with_child_config[index] _____
+
+tmp_path = PosixPath('/scratch/basetemp/test_bound_oci_root_identity_i0')
+root = 'index'
+
+    @pytest.mark.parametrize("root", ["index", "manifest"])
+    def test_bound_oci_root_identity_is_not_confused_with_child_config(
+        tmp_path: Path, root: str
+    ) -> None:
+        path = tmp_path / "image.tar"
+        image, _inspection = oci_archive_fixture(path, root=root)
+>       observed = checks.scan_image_archive(path, image, checks.variants(KEYS))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_container_checks.py:993: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/container_checks.py:686: in scan_image_archive
+    return _scan_archive(path, image, needles, deadline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/scratch/basetemp/test_bound_oci_root_identity_i0/image.tar')
+image = 'sha256:5b5dc22742fab37f34b5c4a625657604fbe8d68e9d4fbbbc0e6f8c82abf388b9'
+needles = (b'\x00\x01\x02\x03\x04\x05\x06\x07\x08\t\n\x0b\x0c\r\x0e\x0f\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1a\x1b\x1c\x1d\...A2B2C2D2E2F303132333435363738393A3B3C3D3E3F', b'202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f', ...)
+deadline = <threading.Event at 0x77ce02c04190: unset>
+
+    def _scan_archive(
+        path: Path, image: str, needles: tuple[bytes, ...], deadline: threading.Event
+    ) -> dict[str, bool]:
+        with tarfile.open(path, "r:*") as archive:
+            names = [item.name for item in archive.getmembers() if item.isfile()]
+            if len(names) != len(set(names)):
+                raise ControlError("IMAGE_ARCHIVE_DUPLICATE")
+            metadata = archive.extractfile("manifest.json")
+            if metadata is None:
+                raise ControlError("IMAGE_MANIFEST_MISSING")
+            rows = strict_json(metadata.read(MAX_REPLY + 1))
+            if type(rows) is not list or len(rows) != 1 or type(rows[0]) is not dict:
+                raise ControlError("IMAGE_MANIFEST_SHAPE")
+            row = rows[0]
+            config, layers = row.get("Config"), row.get("Layers")
+            if type(config) is not str or type(layers) is not list or not layers:
+                raise ControlError("IMAGE_MANIFEST_SHAPE")
+            config_stream = archive.extractfile(config)
+            if config_stream is None:
+                raise ControlError("IMAGE_CONFIG_MISSING")
+            config_bytes = config_stream.read(MAX_REPLY + 1)
+            if digest(config_bytes) != image.removeprefix("sha256:"):
+>               raise ControlError("IMAGE_CONFIG_BINDING")
+E               scripts.container_checks.ControlError: IMAGE_CONFIG_BINDING
+
+scripts/container_checks.py:713: ControlError
+___ test_bound_oci_root_identity_is_not_confused_with_child_config[manifest] ___
+
+tmp_path = PosixPath('/scratch/basetemp/test_bound_oci_root_identity_i1')
+root = 'manifest'
+
+    @pytest.mark.parametrize("root", ["index", "manifest"])
+    def test_bound_oci_root_identity_is_not_confused_with_child_config(
+        tmp_path: Path, root: str
+    ) -> None:
+        path = tmp_path / "image.tar"
+        image, _inspection = oci_archive_fixture(path, root=root)
+>       observed = checks.scan_image_archive(path, image, checks.variants(KEYS))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_container_checks.py:993: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/container_checks.py:686: in scan_image_archive
+    return _scan_archive(path, image, needles, deadline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/scratch/basetemp/test_bound_oci_root_identity_i1/image.tar')
+image = 'sha256:f0042e79fb050719da1f000b0ab8a4cb15539eb70a82f4431c5b78fe29308180'
+needles = (b'\x00\x01\x02\x03\x04\x05\x06\x07\x08\t\n\x0b\x0c\r\x0e\x0f\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1a\x1b\x1c\x1d\...A2B2C2D2E2F303132333435363738393A3B3C3D3E3F', b'202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f', ...)
+deadline = <threading.Event at 0x77ce02c6b490: unset>
+
+    def _scan_archive(
+        path: Path, image: str, needles: tuple[bytes, ...], deadline: threading.Event
+    ) -> dict[str, bool]:
+        with tarfile.open(path, "r:*") as archive:
+            names = [item.name for item in archive.getmembers() if item.isfile()]
+            if len(names) != len(set(names)):
+                raise ControlError("IMAGE_ARCHIVE_DUPLICATE")
+            metadata = archive.extractfile("manifest.json")
+            if metadata is None:
+                raise ControlError("IMAGE_MANIFEST_MISSING")
+            rows = strict_json(metadata.read(MAX_REPLY + 1))
+            if type(rows) is not list or len(rows) != 1 or type(rows[0]) is not dict:
+                raise ControlError("IMAGE_MANIFEST_SHAPE")
+            row = rows[0]
+            config, layers = row.get("Config"), row.get("Layers")
+            if type(config) is not str or type(layers) is not list or not layers:
+                raise ControlError("IMAGE_MANIFEST_SHAPE")
+            config_stream = archive.extractfile(config)
+            if config_stream is None:
+                raise ControlError("IMAGE_CONFIG_MISSING")
+            config_bytes = config_stream.read(MAX_REPLY + 1)
+            if digest(config_bytes) != image.removeprefix("sha256:"):
+>               raise ControlError("IMAGE_CONFIG_BINDING")
+E               scripts.container_checks.ControlError: IMAGE_CONFIG_BINDING
+
+scripts/container_checks.py:713: ControlError
+_ test_oci_c3_covers_bound_metadata_attestation_and_compressed_bytes[index_annotation] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_oci_c3_covers_bound_metad0')
+leak = 'index_annotation'
+
+    @pytest.mark.parametrize("leak", ["index_annotation", "attestation", "gzip_header"])
+    def test_oci_c3_covers_bound_metadata_attestation_and_compressed_bytes(
+        tmp_path: Path, leak: str
+    ) -> None:
+        path = tmp_path / "image.tar"
+        image, _inspection = oci_archive_fixture(path, leak=leak)
+>       observed = checks.scan_image_archive(path, image, checks.variants(KEYS))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_container_checks.py:1004: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/container_checks.py:686: in scan_image_archive
+    return _scan_archive(path, image, needles, deadline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/scratch/basetemp/test_oci_c3_covers_bound_metad0/image.tar')
+image = 'sha256:91f88a6c5ab2bb9d338cea8a44f6c85dd280b85cd62634f6251fe16aa7edc92c'
+needles = (b'\x00\x01\x02\x03\x04\x05\x06\x07\x08\t\n\x0b\x0c\r\x0e\x0f\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1a\x1b\x1c\x1d\...A2B2C2D2E2F303132333435363738393A3B3C3D3E3F', b'202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f', ...)
+deadline = <threading.Event at 0x77ce02918e20: unset>
+
+    def _scan_archive(
+        path: Path, image: str, needles: tuple[bytes, ...], deadline: threading.Event
+    ) -> dict[str, bool]:
+        with tarfile.open(path, "r:*") as archive:
+            names = [item.name for item in archive.getmembers() if item.isfile()]
+            if len(names) != len(set(names)):
+                raise ControlError("IMAGE_ARCHIVE_DUPLICATE")
+            metadata = archive.extractfile("manifest.json")
+            if metadata is None:
+                raise ControlError("IMAGE_MANIFEST_MISSING")
+            rows = strict_json(metadata.read(MAX_REPLY + 1))
+            if type(rows) is not list or len(rows) != 1 or type(rows[0]) is not dict:
+                raise ControlError("IMAGE_MANIFEST_SHAPE")
+            row = rows[0]
+            config, layers = row.get("Config"), row.get("Layers")
+            if type(config) is not str or type(layers) is not list or not layers:
+                raise ControlError("IMAGE_MANIFEST_SHAPE")
+            config_stream = archive.extractfile(config)
+            if config_stream is None:
+                raise ControlError("IMAGE_CONFIG_MISSING")
+            config_bytes = config_stream.read(MAX_REPLY + 1)
+            if digest(config_bytes) != image.removeprefix("sha256:"):
+>               raise ControlError("IMAGE_CONFIG_BINDING")
+E               scripts.container_checks.ControlError: IMAGE_CONFIG_BINDING
+
+scripts/container_checks.py:713: ControlError
+_ test_oci_c3_covers_bound_metadata_attestation_and_compressed_bytes[attestation] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_oci_c3_covers_bound_metad1')
+leak = 'attestation'
+
+    @pytest.mark.parametrize("leak", ["index_annotation", "attestation", "gzip_header"])
+    def test_oci_c3_covers_bound_metadata_attestation_and_compressed_bytes(
+        tmp_path: Path, leak: str
+    ) -> None:
+        path = tmp_path / "image.tar"
+        image, _inspection = oci_archive_fixture(path, leak=leak)
+>       observed = checks.scan_image_archive(path, image, checks.variants(KEYS))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_container_checks.py:1004: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/container_checks.py:686: in scan_image_archive
+    return _scan_archive(path, image, needles, deadline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/scratch/basetemp/test_oci_c3_covers_bound_metad1/image.tar')
+image = 'sha256:fa4b8315c44a64e9cb5666ec9e10cf872a96998200982e5d7dd31a5864b6446e'
+needles = (b'\x00\x01\x02\x03\x04\x05\x06\x07\x08\t\n\x0b\x0c\r\x0e\x0f\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1a\x1b\x1c\x1d\...A2B2C2D2E2F303132333435363738393A3B3C3D3E3F', b'202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f', ...)
+deadline = <threading.Event at 0x77ce02c36f30: unset>
+
+    def _scan_archive(
+        path: Path, image: str, needles: tuple[bytes, ...], deadline: threading.Event
+    ) -> dict[str, bool]:
+        with tarfile.open(path, "r:*") as archive:
+            names = [item.name for item in archive.getmembers() if item.isfile()]
+            if len(names) != len(set(names)):
+                raise ControlError("IMAGE_ARCHIVE_DUPLICATE")
+            metadata = archive.extractfile("manifest.json")
+            if metadata is None:
+                raise ControlError("IMAGE_MANIFEST_MISSING")
+            rows = strict_json(metadata.read(MAX_REPLY + 1))
+            if type(rows) is not list or len(rows) != 1 or type(rows[0]) is not dict:
+                raise ControlError("IMAGE_MANIFEST_SHAPE")
+            row = rows[0]
+            config, layers = row.get("Config"), row.get("Layers")
+            if type(config) is not str or type(layers) is not list or not layers:
+                raise ControlError("IMAGE_MANIFEST_SHAPE")
+            config_stream = archive.extractfile(config)
+            if config_stream is None:
+                raise ControlError("IMAGE_CONFIG_MISSING")
+            config_bytes = config_stream.read(MAX_REPLY + 1)
+            if digest(config_bytes) != image.removeprefix("sha256:"):
+>               raise ControlError("IMAGE_CONFIG_BINDING")
+E               scripts.container_checks.ControlError: IMAGE_CONFIG_BINDING
+
+scripts/container_checks.py:713: ControlError
+_ test_oci_c3_covers_bound_metadata_attestation_and_compressed_bytes[gzip_header] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_oci_c3_covers_bound_metad2')
+leak = 'gzip_header'
+
+    @pytest.mark.parametrize("leak", ["index_annotation", "attestation", "gzip_header"])
+    def test_oci_c3_covers_bound_metadata_attestation_and_compressed_bytes(
+        tmp_path: Path, leak: str
+    ) -> None:
+        path = tmp_path / "image.tar"
+        image, _inspection = oci_archive_fixture(path, leak=leak)
+>       observed = checks.scan_image_archive(path, image, checks.variants(KEYS))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_container_checks.py:1004: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/container_checks.py:686: in scan_image_archive
+    return _scan_archive(path, image, needles, deadline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/scratch/basetemp/test_oci_c3_covers_bound_metad2/image.tar')
+image = 'sha256:4eb0e5df9895ee3e136e372deac74e2cc7454c2a2cf77df5272c9e0b00a4d051'
+needles = (b'\x00\x01\x02\x03\x04\x05\x06\x07\x08\t\n\x0b\x0c\r\x0e\x0f\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1a\x1b\x1c\x1d\...A2B2C2D2E2F303132333435363738393A3B3C3D3E3F', b'202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f', ...)
+deadline = <threading.Event at 0x77ce02c1e970: unset>
+
+    def _scan_archive(
+        path: Path, image: str, needles: tuple[bytes, ...], deadline: threading.Event
+    ) -> dict[str, bool]:
+        with tarfile.open(path, "r:*") as archive:
+            names = [item.name for item in archive.getmembers() if item.isfile()]
+            if len(names) != len(set(names)):
+                raise ControlError("IMAGE_ARCHIVE_DUPLICATE")
+            metadata = archive.extractfile("manifest.json")
+            if metadata is None:
+                raise ControlError("IMAGE_MANIFEST_MISSING")
+            rows = strict_json(metadata.read(MAX_REPLY + 1))
+            if type(rows) is not list or len(rows) != 1 or type(rows[0]) is not dict:
+                raise ControlError("IMAGE_MANIFEST_SHAPE")
+            row = rows[0]
+            config, layers = row.get("Config"), row.get("Layers")
+            if type(config) is not str or type(layers) is not list or not layers:
+                raise ControlError("IMAGE_MANIFEST_SHAPE")
+            config_stream = archive.extractfile(config)
+            if config_stream is None:
+                raise ControlError("IMAGE_CONFIG_MISSING")
+            config_bytes = config_stream.read(MAX_REPLY + 1)
+            if digest(config_bytes) != image.removeprefix("sha256:"):
+>               raise ControlError("IMAGE_CONFIG_BINDING")
+E               scripts.container_checks.ControlError: IMAGE_CONFIG_BINDING
+
+scripts/container_checks.py:713: ControlError
+_ test_legacy_config_identity_cannot_certify_unbound_extra_archive_metadata[unbound clean metadata] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_legacy_config_identity_ca0')
+payload = b'unbound clean metadata'
+
+    @pytest.mark.parametrize("payload", [b"unbound clean metadata", KEYS[0].encode()])
+    def test_legacy_config_identity_cannot_certify_unbound_extra_archive_metadata(
+        tmp_path: Path, payload: bytes
+    ) -> None:
+        path = tmp_path / "image.tar"
+        image = archive_fixture(path, b"innocent")
+        with tarfile.open(path, "a") as archive:
+            item = tarfile.TarInfo("unbound.json")
+            item.size = len(payload)
+            archive.addfile(item, io.BytesIO(payload))
+>       with pytest.raises(checks.ControlError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ControlError
+
+tests/unit/deploy/test_container_checks.py:1049: Failed
+_ test_legacy_config_identity_cannot_certify_unbound_extra_archive_metadata[tvk1.AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8.q9BdXA] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_legacy_config_identity_ca1')
+payload = b'tvk1.AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8.q9BdXA'
+
+    @pytest.mark.parametrize("payload", [b"unbound clean metadata", KEYS[0].encode()])
+    def test_legacy_config_identity_cannot_certify_unbound_extra_archive_metadata(
+        tmp_path: Path, payload: bytes
+    ) -> None:
+        path = tmp_path / "image.tar"
+        image = archive_fixture(path, b"innocent")
+        with tarfile.open(path, "a") as archive:
+            item = tarfile.TarInfo("unbound.json")
+            item.size = len(payload)
+            archive.addfile(item, io.BytesIO(payload))
+>       with pytest.raises(checks.ControlError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ControlError
+
+tests/unit/deploy/test_container_checks.py:1049: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_container_checks.py::test_bound_oci_root_identity_is_not_confused_with_child_config[index]
+FAILED tests/unit/deploy/test_container_checks.py::test_bound_oci_root_identity_is_not_confused_with_child_config[manifest]
+FAILED tests/unit/deploy/test_container_checks.py::test_oci_c3_covers_bound_metadata_attestation_and_compressed_bytes[index_annotation]
+FAILED tests/unit/deploy/test_container_checks.py::test_oci_c3_covers_bound_metadata_attestation_and_compressed_bytes[attestation]
+FAILED tests/unit/deploy/test_container_checks.py::test_oci_c3_covers_bound_metadata_attestation_and_compressed_bytes[gzip_header]
+FAILED tests/unit/deploy/test_container_checks.py::test_legacy_config_identity_cannot_certify_unbound_extra_archive_metadata[unbound clean metadata]
+FAILED tests/unit/deploy/test_container_checks.py::test_legacy_config_identity_cannot_certify_unbound_extra_archive_metadata[tvk1.AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8.q9BdXA]
+7 failed, 15 passed in 0.56s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T20:39:20.415492+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 67768, "steps": {"snapshot": {"exit": 0, "seconds": 13.1, "tail": "{\"files\": 1488, \"directories\": 154, \"skipped\": 0}", "files": 1488, "directories": 154, "skipped": 0}, "install": {"exit": 0, "seconds": 3.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 7, "passed": 15}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_container_checks.py::test_bound_oci_root_identity_is_not_confused_with_child_config[index]", "kind": "failed", "fingerprint": "193c26304dc70feef68d21637809fd307d2effe3847a664e01c1fb7aa63d6ddb", "lines": ["E               scripts.container_checks.ControlError: IMAGE_CONFIG_BINDING"]}, {"id": "tests/unit/deploy/test_container_checks.py::test_bound_oci_root_identity_is_not_confused_with_child_config[manifest]", "kind": "failed", "fingerprint": "193c26304dc70feef68d21637809fd307d2effe3847a664e01c1fb7aa63d6ddb", "lines": ["E               scripts.container_checks.ControlError: IMAGE_CONFIG_BINDING"]}, {"id": "tests/unit/deploy/test_container_checks.py::test_oci_c3_covers_bound_metadata_attestation_and_compressed_bytes[index_annotation]", "kind": "failed", "fingerprint": "193c26304dc70feef68d21637809fd307d2effe3847a664e01c1fb7aa63d6ddb", "lines": ["E               scripts.container_checks.ControlError: IMAGE_CONFIG_BINDING"]}, {"id": "tests/unit/deploy/test_container_checks.py::test_oci_c3_covers_bound_metadata_attestation_and_compressed_bytes[attestation]", "kind": "failed", "fingerprint": "193c26304dc70feef68d21637809fd307d2effe3847a664e01c1fb7aa63d6ddb", "lines": ["E               scripts.container_checks.ControlError: IMAGE_CONFIG_BINDING"]}, {"id": "tests/unit/deploy/test_container_checks.py::test_oci_c3_covers_bound_metadata_attestation_and_compressed_bytes[gzip_header]", "kind": "failed", "fingerprint": "193c26304dc70feef68d21637809fd307d2effe3847a664e01c1fb7aa63d6ddb", "lines": ["E               scripts.container_checks.ControlError: IMAGE_CONFIG_BINDING"]}, {"id": "tests/unit/deploy/test_container_checks.py::test_legacy_config_identity_cannot_certify_unbound_extra_archive_metadata[unbound clean metadata]", "kind": "failed", "fingerprint": "bcf65b2d425de2b43af1674dae79139e046c09aff7a084bc0c2a8af460191c2b", "lines": ["E       Failed: DID NOT RAISE ControlError"]}, {"id": "tests/unit/deploy/test_container_checks.py::test_legacy_config_identity_cannot_certify_unbound_extra_archive_metadata[tvk1.AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8.q9BdXA]", "kind": "failed", "fingerprint": "bcf65b2d425de2b43af1674dae79139e046c09aff7a084bc0c2a8af460191c2b", "lines": ["E       Failed: DID NOT RAISE ControlError"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/deploy/test_container_checks.py::test_bound_oci_root_identity_is_not_confused_with_child_config[index]
+  - failed: tests/unit/deploy/test_container_checks.py::test_bound_oci_root_identity_is_not_confused_with_child_config[manifest]
+  - failed: tests/unit/deploy/test_container_checks.py::test_oci_c3_covers_bound_metadata_attestation_and_compressed_bytes[index_annotation]
+  - failed: tests/unit/deploy/test_container_checks.py::test_oci_c3_covers_bound_metadata_attestation_and_compressed_bytes[attestation]
+  - failed: tests/unit/deploy/test_container_checks.py::test_oci_c3_covers_bound_metadata_attestation_and_compressed_bytes[gzip_header]
+  - failed: tests/unit/deploy/test_container_checks.py::test_legacy_config_identity_cannot_certify_unbound_extra_archive_metadata[unbound clean metadata]
+  - failed: tests/unit/deploy/test_container_checks.py::test_legacy_config_identity_cannot_certify_unbound_extra_archive_metadata[tvk1.AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8.q9BdXA]
+RED P6-OCI-NEW22-CAUSAL: pytest-B: 8 finding(s)

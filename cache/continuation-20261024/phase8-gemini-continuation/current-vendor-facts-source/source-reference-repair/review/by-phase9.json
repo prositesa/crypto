@@ -1,0 +1,179 @@
+{
+  "schema_version": 1,
+  "reviewer": "/root/phase9_ensemble",
+  "independent_of_author": true,
+  "created_utc": "2026-10-26T14:15:36.799174+00:00",
+  "status": "APPROVED_BOUNDED_INCREMENTAL_SOURCE_REFERENCE_REPAIR_NATIVE_PENDING",
+  "findings": [],
+  "scope": "Only incremental docstring/full-URL vs descriptive DOC reference changes and affected assertions; no re-review of prior current-vendor facts or frozen prep.",
+  "ready": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase8-gemini-continuation\\current-vendor-facts-source\\source-reference-repair\\ready.json",
+    "sha256": "6d922e6d6e852dff7b9823138d2f775c84c26dbe97373e9e12ed6d0f4f202455"
+  },
+  "source_pins": {
+    "src/trader_domain/brain_catalog.py": "5ab070cad3576af8d3b78b3dc0c219a4c21b6ca68c914584977f0fce68f4f661",
+    "tests/unit/brain/test_catalog.py": "b32245c11d95c6669dc7af4951caa9048a2c41ed245f5fa827e751b094a1b3d4"
+  },
+  "reused_original_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase8-gemini-continuation\\current-vendor-facts-source\\review\\by-phase7.json",
+    "sha256": "38c2288075493abe9c59b96f5458d889ffb4387d6e1cf054de4106f9b0be1299",
+    "status": "APPROVED_BOUNDED_SOURCE_ZERO_FINDINGS_NATIVE_PENDING",
+    "no_new_vendor_browsing_or_runtime_qualification": true
+  },
+  "independent_inverse_proofs": {
+    "src/trader_domain/brain_catalog.py": {
+      "before_sha256": "2e8c40e0bdedec9ac1ae559e40f33330ed34277b7cd9542abccd679f93f5ef84",
+      "changed_top_nodes": [
+        "__doc__",
+        "_GEMINI_SOURCE"
+      ],
+      "added_top_nodes": [],
+      "module_inverse_ast_exact": true,
+      "old_parameters_preserved_except_no_parameter_edit": true
+    },
+    "tests/unit/brain/test_catalog.py": {
+      "before_sha256": "41094fd48cda35e2d196ed3c5b46d3ebca390ecb52b4ee8feff42a15ed8cc7dc",
+      "changed_top_nodes": [
+        "GEMINI_SOURCE",
+        "test_gemini_current_telemetry_note_does_not_qualify_the_pinned_cli"
+      ],
+      "added_top_nodes": [
+        "test_gemini_source_citations_keep_the_three_exact_official_urls"
+      ],
+      "module_inverse_ast_exact": true,
+      "old_parameters_preserved_except_no_parameter_edit": true
+    }
+  },
+  "dispositions": [
+    "The source change consists solely of adding the exact three citations to the genuine module docstring and changing _GEMINI_SOURCE to DOC domain/path attribution. The source has no added imports, getters, encoders, URL reconstruction, I/O or network consumer.",
+    "The complete test inverse restores the old GEMINI_SOURCE expected constant, one source-path membership predicate in the existing telemetry group and removes only the new exact-URL docstring assertion. No previous parameter scope or case is removed.",
+    "TermsRecord.source remains a plain attribution/display string. _gemini passes it into the frozen register row and terms_of returns the row; recheck_due consumes only date data. Original source-consumer audit is reused and its protected consumers are byte exact. This change does not hide an executable endpoint in documentation.",
+    "scope.py:173 and 911-933 still use _URL.search and _PROVIDER_HOST.search anywhere in non-docstring literals, including folded f-strings. A label preceding https would still be detected. The docstring exclusion at901-908 is the original first-expression documentation rule, not a new exemption or grant.",
+    "The exact full URLs are human-visible in module documentation and independently enumerated in one assertion; metadata retains all three readable domains/paths. New source non-docstring attribution has no URL scheme or reconstructing expression. No claim that a runnable network URL may be disguised as a DOC string is accepted.",
+    "All prior date/status/terms responsibility/reason/telemetry-unverified/version/non-Gemini/provider/plan/role register behaviour is AST exact. Fifteen actual protected files, including ScopeRule/test tripwire, HELD spec, provider prep/env/profile and consumers, match the supplied original pins."
+  ],
+  "URL_documentation_evidence": {
+    "module_docstring_exact_urls": [
+      "https://antigravity.google/docs/faq/",
+      "https://antigravity.google/docs/cli/headless/",
+      "https://antigravity.google/schemas/v1/settings.json"
+    ],
+    "all_HTTP_literals": [
+      {
+        "line": 1,
+        "module_doc": true
+      }
+    ],
+    "metadata_reference": "DOC antigravity.google/docs/faq/; antigravity.google/docs/cli/headless/; antigravity.google/schemas/v1/settings.json",
+    "no_network_operation_or_reconstruction_added": true
+  },
+  "guard_binding": {
+    "path": "tests/architecture/rules/scope.py",
+    "sha256": "866e9c310e848a382e9302ce1099e6f71649c004976fd4e705625e74e48ca475",
+    "URL_regex_line": 173,
+    "literal_search_lines": [
+      911,
+      933
+    ],
+    "docstring_lines": [
+      901,
+      908
+    ],
+    "guard_or_grant_mutation": false,
+    "guard_execution_by_reviewer": 0
+  },
+  "protected15": [
+    {
+      "path": "src/trader_harness/providers/gemini/__init__.py",
+      "sha256": "f04c8700616dadf5dc665225f040be7a3ae1e80c39c08dfbd39a1cf9d7eb9ce8",
+      "actual_exact": true
+    },
+    {
+      "path": "src/trader_harness/providers/gemini/prep.py",
+      "sha256": "1e6b90d0197546031bf3c743dea025ea7b7940d7e44c1ce768964990e076d0d9",
+      "actual_exact": true
+    },
+    {
+      "path": "tests/unit/brain/test_prep_gemini.py",
+      "sha256": "a12b5bda79f2aa02d9cf4aa417b23a6ad1346454fac009c9e5c2b8984e34c2a9",
+      "actual_exact": true
+    },
+    {
+      "path": "src/trader_domain/brain_specs.py",
+      "sha256": "4ab96215ffdf05c0fe8f51e1c647bdf5aa295f27b55ba1bef7a37577d8535ce9",
+      "actual_exact": true
+    },
+    {
+      "path": "src/trader_domain/brain_cli.py",
+      "sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+      "actual_exact": true
+    },
+    {
+      "path": "src/trader_domain/brain_identity.py",
+      "sha256": "8a019e5333ef2245ebc4eba28b69ba1bcc90449c559d4a22d1d0f6ed51e3ef8a",
+      "actual_exact": true
+    },
+    {
+      "path": "src/trader_safebox/attestd/data/deciders.toml",
+      "sha256": "c7cbf963025510fc72314275c960d308eff6743dd907d62c132b5849b63e3c61",
+      "actual_exact": true
+    },
+    {
+      "path": "src/trader_safebox/attestd/spawn_profile.py",
+      "sha256": "6f3d11ab071dbd9d0941c804a8d6ec3dee4b867f6c98f35db1448d97a8440f4b",
+      "actual_exact": true
+    },
+    {
+      "path": "src/trader_harness/supervisor/runner.py",
+      "sha256": "8b4bde5d36ceba42b4ce5af6344cbcde9a579e3616032908e2bddf1aed0c427f",
+      "actual_exact": true
+    },
+    {
+      "path": "src/trader_harness/supervisor/env.py",
+      "sha256": "a63af78115ebfa17e335b62be75a2b1826e35253408740826e07f9223c22c316",
+      "actual_exact": true
+    },
+    {
+      "path": "src/trader_domain/brain_records.py",
+      "sha256": "17d0314b03bf8a93e4ea6152ad8dacbe64dc72a0f6ee23e0bd24a1fd04be355b",
+      "actual_exact": true
+    },
+    {
+      "path": "src/trader/agent/brain/providers_state.py",
+      "sha256": "3cd736be68b8f265ecd18443ca07272882f1e9ea183da54fcb1a3396dda45234",
+      "actual_exact": true
+    },
+    {
+      "path": "src/trader_domain/brain_ensemble.py",
+      "sha256": "9585dc10f8bae94ede799378556a6fb9f312d1b2a086252701cd00071b1279f5",
+      "actual_exact": true
+    },
+    {
+      "path": "tests/architecture/rules/scope.py",
+      "sha256": "866e9c310e848a382e9302ce1099e6f71649c004976fd4e705625e74e48ca475",
+      "actual_exact": true
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "sha256": "5cae53874b105c73280fd2f5d73566783b527da3461377d66bef6b0ab5f4c09c",
+      "actual_exact": true
+    }
+  ],
+  "native_qualification_limits": {
+    "prior_ROOT_run": "70505 / f05c /1428 / ZIP5714cc02 /40PASS+1SourceScopeFAIL retained RED",
+    "fresh_affected_cases_owned_by_ROOT": 10,
+    "breakdown": "context4 + telemetry source reference4 + new exact-doc-URLs1 + actual scope1",
+    "reviewer_native_pytest_product_imports": 0,
+    "not_a_native_GREEN_or_phase_acceptance": true
+  },
+  "review_actions": {
+    "AST_text_hash_reads": true,
+    "cache_review_write_only": true,
+    "source_test_Git_docs_HANDOFF_edits": 0,
+    "native_Docker_provider_login_paid_router_network_calls": 0
+  },
+  "remaining": [
+    "ROOT native10 qualification and disposal of original scope failure on exact combined source",
+    "ROOT integrated acceptance/authoritative gate/Git/HANDOFF; full Phase8 remains OPEN"
+  ]
+}

@@ -237,6 +237,8 @@ and ask for access to the existing source, rather than claiming automatic contin
 
 - Test authoring: pytest reserves the parameter name `request`; never use it in `@pytest.mark.parametrize`. Check new literal parametrize names before the first native run. On a collection error, preserve the result and passing files, fix only the offending variable without changing payloads/assertions, and run the previously uncollected scope only.
 
+- Agent dispatch: send_message communicates only with an already running agent. For an actionable assignment or release to an idle/completed agent, use followup_task (or the actual resume API) and verify its reported running state. Do not count queued messages, pending initialization or completed agents as active progress. Resume the same ownership and reuse existing evidence.
+
 ## 4. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

@@ -147,8 +147,8 @@ Everything else waits for the Linux port:
 
 **trader-vps (unchanged accounts: trader 1000, core 1001, portal 1002, deploy 1003).**
 - core gets a SECOND listener at `/run/trader-brain/brain.sock`:
-  - mode 0666; identity is SO_PEERCRED;
-  - the folder is a mount of `nvme1/link/brain`, owned by core with mode 0711, set by the vps entrypoint on every start.
+  - mode 0660, owned by core:brainrun; identity is still the fixed SO_PEERCRED allowlist;
+  - the folder is a mount of `nvme1/link/brain`, owned by core:brainrun with mode 0710, set by the vps entrypoint on every start.
 - core accepts peer uids 1101-1109 only, mapped to their provider, and AT MOST ONE live connection per uid.
 - A second connection from the same uid, or any other uid (including 0, 1000 and 1002), is refused and recorded as SECURITY_EVENT PEER_REFUSED.
 - The trial CLIs under /home/trader are signed out and removed before vault setup R4 (open question Q12).
@@ -494,7 +494,7 @@ Every key here is class H with AI reach NEVER. They sit under the existing prefi
 | ai.ev_min_r | 0.10 | 0..1 (used from PAPER) | B17 |
 | routing.mode | CONFIG | CONFIG (AUTO later, L9) | B4 |
 | routing.FORECASTER / .BULL / .BEAR / .RISK / .FINAL | section 7, B4 | ordered ProviderId lists | B4 |
-| budget.<id>.max_calls_hour / 5h / day / week | Claude, Gemini, Codex 12 / 45 / 150 / 1050; Grok, Kimi 6 / 20 / 60 / 300; Copilot 2 / 6 / 12 / 80; ollama 2 / 10 / 24 / none | 0..1000 | B7 |
+| budget.<id>.max_calls_hour / 5h / day / week | Claude, Gemini, Codex 12 / 45 / 150 / 1050; Grok, Kimi 6 / 20 / 60 / 300; Copilot 2 / 6 / 12 / 80; ollama 2 / 10 / 24 / none | 0..1000, except Claude/Gemini/Codex week: 0..1050 | B7 |
 | budget.<id>.min_gap_s | 20 (Copilot 300; local 0) | 0..3600 | B7 |
 | budget.<id>.ramp | true | bool (C33) | B7 |
 | budget.<id>.max_parallel | 1 | 1 (Codex is fixed at 1) | B6 |
@@ -1817,3 +1817,12 @@ Portal hierarchy, specialist debate and comparative views
 - PREDICT/PAPER/LIVE tabs derive from actual provenance; early hypothetical mode does not display a simulated account balance
 
 Existing B3 targets/weights, RiskEngine/SafeBox authority, budgets, provider/account isolation, GO LIVE consent and required gates remain binding. Runtime workers/judge/dossier and portal remain OPEN. Backend kernels/candidate cards alone do not implement them. Continue current P5/P6 work alongside independent claimed work.
+
+
+### B7 implementation consistency qualification (2026-10-27, ROOT)
+
+This records narrower implementation choices for the existing B7/B10 scope; it is not a new user permission or a phase acceptance receipt.
+
+- The C8 and section 5.4 weekly call default is already 1050 for Claude, Gemini and Codex. The former generic 0..1000 registry range could not admit that published default. Only those three weekly upper bounds become 1050; all other provider/period bounds and the existing defaults are unchanged. These are call counts, not money or permission to send a request. Existing user values are not raised automatically.
+- The original world-writable 0666 listener edit was rejected twice by automatic approval review. The accepted implementation uses the existing native brainrun group: socket core:brainrun 0660 and parent core:brainrun 0710. The fixed peer UID allowlist, one live connection per UID and UID checks before HELLO are unchanged; core.sock permissions are unchanged. No world-writable fallback, invented numeric GID or skipped group check is permitted. Missing native group or required membership is REFUSED.
+- B10/phase20 IMAGE provisioning must supply the same measured native group mapping in the participating containers, provider membership and the Core membership needed to create/group the socket after privilege drop. Runtime-group provisioning and actual cross-container peer identity remain acceptance dependencies. A local unit fixture is not B10 or RouterOS proof. No live chmod, image deployment, key copy, provider request or router change is performed by this document edit.

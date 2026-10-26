@@ -832,7 +832,10 @@ def test_the_early_brain_packages_are_new_exist_and_name_the_plan() -> None:
     # B6 owns supervisor; Phase 5 already owns execution. Brain cannot claim either core home.
     assert "trader.execution" in PHASE_5_PACKAGES
     assert not {"trader.execution", "trader.agent"} & EARLY_BRAIN_PACKAGES
+<<<<<<< HEAD
     assert "trader.agent.brain" in EARLY_BRAIN_PACKAGES
+=======
+>>>>>>> main
     assert _may_hold_code("trader_harness.supervisor")
 
 

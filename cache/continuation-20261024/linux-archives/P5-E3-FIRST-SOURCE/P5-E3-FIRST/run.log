@@ -1,0 +1,85 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/recon/test_compare.py tests/unit/recon/test_decisions.py tests/unit/recon/test_quarantine.py tests/unit/recon/test_reconcile_properties.py
+......................................F......F...................        [100%]
+=================================== FAILURES ===================================
+_______ test_unknown_permissions_do_not_void_live_but_funds_access_does ________
+
+    def test_unknown_permissions_do_not_void_live_but_funds_access_does() -> None:
+        unknown = replace(
+            f.read(),
+>           permissions=permissions(venue=VenueId.BINANCE, trade=None, verdict=KeyVerdict.UNKNOWN),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        )
+
+tests/unit/recon/test_decisions.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+changes = {'venue': <VenueId.BINANCE: 'BINANCE'>, 'trade': None, 'verdict': <KeyVerdict.UNKNOWN: 'UNKNOWN'>}
+
+    def permissions(**changes: object) -> KeyPermissions:
+        fields: dict[str, object] = {
+            "venue": VenueId.OKX,
+            "trade": True,
+            "read_only": False,
+            "withdraw": False,
+            "transfer": False,
+            "other_groups": (),
+            "ip_bound": True,
+            "expires_at_ms": None,
+            "verdict": PASS,
+            "reasons": (),
+        }
+        fields.update(changes)
+>       return KeyPermissions(**fields)  # type: ignore[arg-type]
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for KeyPermissions
+E         Value error, the verdict is the worst of the findings [type=value_error, input_value={'venue': <VenueId.BINANC...NKNOWN'>, 'reasons': ()}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/venues/test_venue_keys.py:155: ValidationError
+________ test_d13_known_trade_denial_never_becomes_matching_permissions ________
+
+    def test_d13_known_trade_denial_never_becomes_matching_permissions() -> None:
+        read = replace(
+            f.read(),
+>           permissions=permissions(venue=VenueId.BINANCE, trade=False, verdict=KeyVerdict.FAIL),
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        )
+
+tests/unit/recon/test_decisions.py:295: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+changes = {'venue': <VenueId.BINANCE: 'BINANCE'>, 'trade': False, 'verdict': <KeyVerdict.FAIL: 'FAIL'>}
+
+    def permissions(**changes: object) -> KeyPermissions:
+        fields: dict[str, object] = {
+            "venue": VenueId.OKX,
+            "trade": True,
+            "read_only": False,
+            "withdraw": False,
+            "transfer": False,
+            "other_groups": (),
+            "ip_bound": True,
+            "expires_at_ms": None,
+            "verdict": PASS,
+            "reasons": (),
+        }
+        fields.update(changes)
+>       return KeyPermissions(**fields)  # type: ignore[arg-type]
+               ^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for KeyPermissions
+E         Value error, the verdict is the worst of the findings [type=value_error, input_value={'venue': <VenueId.BINANC... 'FAIL'>, 'reasons': ()}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/venues/test_venue_keys.py:155: ValidationError
+=========================== short test summary info ============================
+FAILED tests/unit/recon/test_decisions.py::test_unknown_permissions_do_not_void_live_but_funds_access_does
+FAILED tests/unit/recon/test_decisions.py::test_d13_known_trade_denial_never_becomes_matching_permissions
+2 failed, 63 passed in 2.68s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T15:39:56.209964+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 98160, "steps": {"snapshot": {"exit": 0, "seconds": 29.0, "tail": "{\"files\": 1439, \"directories\": 147, \"skipped\": 0}", "files": 1439, "directories": 147, "skipped": 0}, "install": {"exit": 0, "seconds": 3.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 4.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 63}, "deselected": 0, "failures": [{"id": "tests/unit/recon/test_decisions.py::test_unknown_permissions_do_not_void_live_but_funds_access_does", "kind": "failed", "fingerprint": "fce4f7f2c1e0115974354c5993241efb58497d1a6f85c453e91dba94ef49c3c0", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for KeyPermissions", "E         Value error, the verdict is the worst of the findings [type=value_error, input_value={'venue': <VenueId.BINANC...NKNOWN'>, 'reasons': ()}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/recon/test_decisions.py::test_d13_known_trade_denial_never_becomes_matching_permissions", "kind": "failed", "fingerprint": "e54cad0ec088e756422bf968ac924d78b633527262b3bfa21affb2f44fdb3072", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for KeyPermissions", "E         Value error, the verdict is the worst of the findings [type=value_error, input_value={'venue': <VenueId.BINANC... 'FAIL'>, 'reasons': ()}, input_type=dict]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/recon/test_decisions.py::test_unknown_permissions_do_not_void_live_but_funds_access_does
+  - failed: tests/unit/recon/test_decisions.py::test_d13_known_trade_denial_never_becomes_matching_permissions
+RED P5-E3-FIRST: pytest-B: 3 finding(s)

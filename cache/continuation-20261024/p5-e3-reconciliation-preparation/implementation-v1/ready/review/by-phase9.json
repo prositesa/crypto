@@ -1,0 +1,145 @@
+{
+  "status": "HOLD_INDEPENDENT_BATCH_SOURCE_REVIEW_TWO_ACTIONABLE_FINDINGS_NATIVE_NOT_ACCEPTANCE",
+  "reviewer": "phase9_ensemble",
+  "scope": "Independent review of phase8 authored E3 OWN6 only; read all2731 model lines and4newtestfiles plusinit; accepted UserEvent/VEN/E2 implementations not recoded/re-executed/selfreviewed",
+  "ready": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e3-reconciliation-preparation\\implementation-v1\\ready\\ready.json",
+    "sha256": "28427c2aa752def74e8b8836fe42ccb8c7ee260271c51454e83525e7aa218ccd"
+  },
+  "actual_owned6_pins": {
+    "src/trader_domain/recon_model.py": "492331571b5bdf1ec8e8de4f678f23e4e9c1700febfdf5053ef47715cd82c7eb",
+    "tests/unit/recon/__init__.py": "65554370006609c399574bfcbfb79fbddbf78506d05dd165272a380e19506f8f",
+    "tests/unit/recon/test_compare.py": "ad2443beccc0ba1b3801209ab8395a41d6daa4b2e126ea108d5c7427e3bb5900",
+    "tests/unit/recon/test_decisions.py": "c66d0475a126c1db3b205c3ea9438ae51be336625480a896fe1cd417981fad0e",
+    "tests/unit/recon/test_quarantine.py": "d57cfbb500dccc15045759e1d751eb76fd01b47570946b1788e4feacb1956f8a",
+    "tests/unit/recon/test_reconcile_properties.py": "399d06718a486c44ca2f8fd825517d84af037ac5aa2ac392c017b0d46ff642fc"
+  },
+  "reused_contracts": {
+    "preparation_report": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e3-reconciliation-preparation\\contract-inventory-v1.json",
+      "sha256": "7c05d674a9c9afb26776e705caf8c0b08013979928981ae810cefca942915921"
+    },
+    "adopted_engineering_boundary": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e3-reconciliation-preparation\\implementation-release-notes-v1.json",
+      "sha256": "a17e2746a63470e876e0f5733d6e16ab12bf05eda8b7a28a50548f79f7af35de"
+    },
+    "primary": [
+      ".cache/p5-design/PLAN.md E3:1187-1215, Section7/D1-D16:869-890, AMEND5:2233-2238",
+      "docs/RECONCILIATION.md RC-01..12, RC-O03/RC-P01..08/RC-Q01..06",
+      ".cache/p4-design/PLAN.md H5-04/H5-06:1464-1469",
+      ".cache/si-design/PLAN.md VALID_STOP/COVER/S*_pos:590-606, guard ownership amendment2861",
+      "Native public data contracts HeldPosition/AccountState, VenueResult/VenuePosition/TradeRecord; accepted E2review7fa5+90111 retained, no dependency self-acceptance"
+    ]
+  },
+  "findings": [
+    {
+      "id": "E3-P9-01",
+      "priority": "P1",
+      "status": "OPEN_SOURCE_BUG",
+      "title": "LIQ_REDUCE is proposed for an unattributable foreign position",
+      "source": "src/trader_domain/recon_model.py",
+      "anchors": {
+        "_compare_position": {
+          "start": 1870,
+          "end": 1941
+        },
+        "_compare_liquidation": {
+          "start": 1839,
+          "end": 1867
+        },
+        "_protection_position": {
+          "start": 1319,
+          "end": 1353
+        }
+      },
+      "cause": "_compare_position initializes unexplained=False and leaves it false whenever cached and actual quantities match. _compare_liquidation requires only discrepancy/distance/positiveqty/notunexplained. LiquidationFact has no ownership binding; trades/journal may both be empty. protection_join correctly returns UNKNOWN for this same position but that does not gate the liquidation action.",
+      "minimal_source_only_witness": {
+        "account": "One native Binance USD_M position, same actual/cached position",
+        "actual_fields": {
+          "signed_quantity": "1",
+          "mark_price": "100",
+          "liquidation_price": "60"
+        },
+        "local_fields": {
+          "positions": "(actual_position,)",
+          "trades": "()",
+          "journal_clients": "frozenset()"
+        },
+        "liquidation_fact": {
+          "estimated_price": "50",
+          "required_distance": "0.5",
+          "reduce_fraction": "0.5"
+        },
+        "source_path_result": "oldqty==actualqty -> unexplainedFalse; discrepancy0.2>0.005, distance0.4<0.5, qty0.5 => LIQ_REDUCE0.5. Predicted by source inspection, not executed by reviewer."
+      },
+      "impact": "A future repair consumer receives a reduction proposal for exposure Core has not established it owns; RC-D3/never touch foreign forbids that. No real order was submitted here.",
+      "required_resolution": "Keep informational liquidation drift, but require actual current attributable ownership before proposing LIQ_REDUCE. Reuse one checked active-trade predicate with scope/key/family/side/currentquantity/fullscopedjournal binding, not a new trusted flag or journal prefix alone.",
+      "verification_needed": "ROOT/author TESTONLY foreign regression against exact49233157 first; expect no reducing repair with no active owned trade. Then minimal source repair, first affected tests and peer delta review; native65alone does not close this unrepresented case.",
+      "coordination": "ROOT was notified promptly and released phase8 TESTONLY foreign regression; direct precise witness sent to author. Reviewer did not change source or run the witness."
+    },
+    {
+      "id": "E3-P9-02",
+      "priority": "P2",
+      "status": "OPEN_SOURCE_BUG",
+      "title": "Account projection can attach an unrelated active trade_ref to foreign exposure",
+      "source": "src/trader_domain/recon_model.py",
+      "anchor": {
+        "start": 2410,
+        "end": 2456
+      },
+      "cause": "The trade_ref branch filters only scope/key/nonCLOSED, uniqueness and any entry cid in journal. It does not match trade.family, entry_side or filled_quantity against the current VenuePosition. _protection_position already requires those facts, so stop attribution is refused while trade attribution succeeds for the same mismatch.",
+      "minimal_source_only_witness": {
+        "actual": "Valid native LONG qty1 position plus valid PositionRiskFact with trade_refNone/stopNone",
+        "local": "Exactly one active native TradeRecord on that scope/key; its cid is in journal; it is SHORT or its filled_quantity is2 (while actual qty1). No matching actual owned position has been established.",
+        "source_path_result": "build_account_state recomputes real verdicts, then _project_position still writes trades[0].trade_id into HeldPosition.trade_ref. Projection remains reconciledFalse, but attribution itself is false. Reviewer did not execute this witness."
+      },
+      "impact": "HeldPosition contract defines trade_refNone for a position the program did not open. Falsely binding a foreign/opposite/quantity-mismatched position to an internal trade corrupts Risk attribution and downstream management metadata, even without an entry approval.",
+      "required_resolution": "Assign trade_ref only from unique current attributable trade using the same native ownership predicate as protection/liquidation. Keep real foreign quantity/wallet in AccountState with trade_refNone and stopNone when ownership cannot be established; do not discard exposure.",
+      "verification_needed": "Add native wrong-side/quantity/family/zero-fill active-trade projection counterexamples plus matching-owned positive control; use actual supplementalwallet facts. Verify no invented ownership/reconciled/authority flag."
+    }
+  ],
+  "withdrawn_or_nonblocking_observations": [
+    {
+      "topic": "Closed historical TradeRecord stop values participate in _verified_join floor",
+      "anchor": {
+        "start": 1424,
+        "end": 1461
+      },
+      "disposition": "WITHDRAWN_AS_CONFIRMED_BUG; no actionable counterexample claimed",
+      "reason": "Earlier quick message described historicalstop95/activestop90/keep94/duplicate93 as P2. That example does not establish a violation of actual S*_pos because whole-cover floor moves tighter and tightest valid whole stop is retained. The source observation alone is insufficient; no product finding or required repair is asserted from it."
+    },
+    {
+      "topic": "Quarantine scheduling/age and full stream application",
+      "disposition": "RETAIN_DECLARED_RUNTIME_DEBT_NOT_NEW_CONFIRMED_SOURCE_BUG",
+      "reason": "Q03pure model receives explicit read/monotonic facts; E13 real polling/timers and per-snapshot stream join remain OPEN. No fresh runtime receipt or late-query bound was invented by this review."
+    }
+  ],
+  "bounded_positive_findings": [
+    "Exact native model type/envelope checks and strict Python mapping revalidation detach captured rows/scope; public comparisons/projection revalidate again. No product model import/execution was used by reviewer to assert a pass.",
+    "Missing/partial/failed reads differ from successful empty reads. Missing listing segments/accountfacts leave unknown/unavailable; wrong wallet/leverage/entry defaults are not inserted.",
+    "Quantity remains actual native segment units and VenuePosition validators bind qty_unit; projection reuses real missing-field facts and checks native amount matches.",
+    "GuardSENT membership binds full book/venue/segment/instrument/cid; foreign stops are not treated as owned protection; false native MATCH verdict cannot create reconciled account because compare is recomputed.",
+    "Unknown protection does not produce a PROTECT action, and no runtime network/dispatch/evaluate/risk authority call exists in this L0 module.",
+    "E-vs-T helper uses EventStamp.event_time_ms E with strict cutoff, missing E returnsNone; complete stream application remains explicit debt.",
+    "ReconReport recomputes comparison and never upgrades proposed repairs to REPAIRED; unknown arrays stayNone when source coverage missing."
+  ],
+  "declared_debt_audit": {
+    "artifact": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e3-reconciliation-preparation\\implementation-v1\\ready\\unmet-plan-rows.json",
+    "sha256": "390797fc5cbb92cf8d71d9f7bdcd7b1f33b01289d55ff4d0d351836f46d4dd44",
+    "all_named_rows_remain_OPEN": [
+      "RC-P06 flat/orphan/armed/quarantine exceptions",
+      "RC-P08 TP",
+      "OKXnegativeabsence/twohourfillretention and other-venue absence",
+      "Bybit/OKX/Kraken VALID_STOP facts",
+      "triggered child fill/protection deadlines/lostprogress",
+      "complete trade-close/adoption/excess workflows",
+      "D5flows/D10commissionmerge/D11incomejoin/D15delivery lifecycle",
+      "full per-snapshot RC12streamjoin",
+      "reportREPAIRED/durable receipt/runtimeAccountReader/E13",
+      "mutationidentities M5-31/45/46/47 UNKNOWN and fullE3/Phase5 gates/release/merge"
+    ],
+    "no_false_CLOSED_or_acceptance_from65preparation": true
+  },
+  "native_status": "ROOT reported first65+architecture source65b40/1439/ZIP78eac session30463 RUNNING. No verdict inferred, no reviewer native/tests/process/network/provider/router/Git/source/HANDOFF actions.",
+  "review_disposition": "HOLD two actionable source findings. FullE3/Phase5 OPEN; resolve author regressions/source deltas and independent review before merge; reuse accepted dependency reviews without claiming this reviewer independently accepted its own E2boundary."
+}

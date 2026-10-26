@@ -1,0 +1,160 @@
+{
+  "scan_scope": "All actualP8WTsrc/**/*.py AST imports/names and rg usage across src/config/deploy; canonical comparison found same consumers. No product import/execution.",
+  "imports": [
+    {
+      "path": "src/trader/agent/brain/providers_state.py",
+      "line": 20,
+      "names": [
+        "ProviderId"
+      ]
+    },
+    {
+      "path": "src/trader/config/vocab.py",
+      "line": 23,
+      "names": [
+        "ProviderId"
+      ]
+    },
+    {
+      "path": "src/trader_domain/brain_cli.py",
+      "line": 66,
+      "names": [
+        "ProviderId",
+        "VendorPlan"
+      ]
+    },
+    {
+      "path": "src/trader_domain/brain_context.py",
+      "line": 20,
+      "names": [
+        "ProviderId"
+      ]
+    },
+    {
+      "path": "src/trader_domain/brain_ensemble.py",
+      "line": 77,
+      "names": [
+        "API_KEY_PROVIDERS",
+        "FAMILY_OF",
+        "LOCAL_ROLES",
+        "PLANS_OF",
+        "ProviderFamily",
+        "ProviderId",
+        "Role",
+        "VendorPlan"
+      ]
+    },
+    {
+      "path": "src/trader_domain/brain_grounding.py",
+      "line": 17,
+      "names": [
+        "ProviderId"
+      ]
+    },
+    {
+      "path": "src/trader_domain/brain_identity.py",
+      "line": 27,
+      "names": [
+        "ProviderId"
+      ]
+    },
+    {
+      "path": "src/trader_domain/brain_ids.py",
+      "line": 45,
+      "names": [
+        "ProviderId",
+        "Role"
+      ]
+    },
+    {
+      "path": "src/trader_domain/brain_outputs.py",
+      "line": 82,
+      "names": [
+        "Role"
+      ]
+    },
+    {
+      "path": "src/trader_domain/brain_paired_eval.py",
+      "line": 107,
+      "names": [
+        "FAMILY_OF",
+        "ProviderFamily",
+        "ProviderId",
+        "Role"
+      ]
+    },
+    {
+      "path": "src/trader_domain/brain_records.py",
+      "line": 81,
+      "names": [
+        "API_KEY_PROVIDERS",
+        "ProviderId",
+        "Role",
+        "TermsStatus"
+      ]
+    },
+    {
+      "path": "src/trader_domain/brain_scoring.py",
+      "line": 56,
+      "names": [
+        "ProviderId",
+        "Role"
+      ]
+    },
+    {
+      "path": "src/trader_domain/brain_specs.py",
+      "line": 53,
+      "names": [
+        "ProviderId"
+      ]
+    },
+    {
+      "path": "src/trader_domain/brain_weights.py",
+      "line": 60,
+      "names": [
+        "FAMILY_OF",
+        "ProviderFamily",
+        "ProviderId",
+        "Role"
+      ]
+    },
+    {
+      "path": "src/trader_domain/brain_wire.py",
+      "line": 78,
+      "names": [
+        "ProviderId",
+        "Role"
+      ]
+    },
+    {
+      "path": "src/trader_harness/supervisor/attest_client.py",
+      "line": 26,
+      "names": [
+        "ProviderId"
+      ]
+    },
+    {
+      "path": "src/trader_harness/supervisor/link.py",
+      "line": 36,
+      "names": [
+        "ProviderId"
+      ]
+    }
+  ],
+  "module_imports": [],
+  "external_terms_references": [
+    {
+      "path": "src/trader_domain/brain_records.py",
+      "line": 1087,
+      "name": "TermsStatus"
+    }
+  ],
+  "status_consumer": "brain_records.BrainAdminRecord.terms_status annotation; _consistent only requires notNone on PROVIDER_ENABLE. It does notbranch on UNCLEAR/NOT_ALLOWED.",
+  "existing_lookup_and_warning": "terms_of row lookup and recheck_due date-only warning stay ASTexact. No route/enable consumer importing terms status/register found.",
+  "conclusion": "No automatic enable/deny behavior found that changes with these informational facts. Useroptin/AP40void semantics unchanged.",
+  "protected_consumer_pins": {
+    "src/trader_domain/brain_records.py": "17d0314b03bf8a93e4ea6152ad8dacbe64dc72a0f6ee23e0bd24a1fd04be355b",
+    "src/trader/agent/brain/providers_state.py": "3cd736be68b8f265ecd18443ca07272882f1e9ea183da54fcb1a3396dda45234",
+    "src/trader_domain/brain_ensemble.py": "9585dc10f8bae94ede799378556a6fb9f312d1b2a086252701cd00071b1279f5"
+  }
+}

@@ -1,0 +1,54 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_tripwires.py::test_the_scans_look_at_real_files tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8 tests/architecture/test_tripwires.py::test_no_float_in_a_money_field tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src tests/architecture/test_tripwires.py::test_package_docstrings_name_the_owner_phase_that_the_scope_table_uses tests/architecture/test_tripwires.py::test_the_early_brain_grants_name_a_file_that_exists_and_the_plan tests/architecture/test_tripwires.py::test_the_early_brain_adds_exactly_its_pinned_restricted_grants tests/architecture/test_tripwires.py::test_the_early_brain_packages_are_new_exist_and_name_the_plan tests/architecture/test_tripwires.py::test_packages_that_a_later_phase_owns_are_empty tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src tests/architecture/test_tripwires.py::test_phase_10_opens_exactly_its_pure_packages_and_phase_11_adds_none tests/architecture/test_tripwires.py::test_phase_10_and_11_add_no_restricted_grants tests/architecture/test_tripwires.py::test_phase_10_and_11_grants_name_their_existing_file_and_owner tests/architecture/test_import_contracts.py::test_session_options_cover_every_project_package_and_external_imports tests/architecture/test_import_contracts.py::test_contracts_are_exactly_the_documented_set tests/architecture/test_import_contracts.py::test_the_contract_ids_are_the_pinned_set tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists tests/architecture/test_import_contracts.py::test_no_contract_ignores_an_import tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree tests/architecture/test_import_contracts.py::test_phase_5_dispatch_patterns_pin_every_named_future_source tests/architecture/test_import_contracts.py::test_phase_5_forbidden_lists_are_pinned_independently_of_the_contract_specs tests/architecture/test_import_contracts.py::test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service tests/architecture/test_import_contracts.py::test_internal_contract_modules_exist_or_are_exact_future_phase_5_targets tests/architecture/test_import_contracts.py::test_the_risk_contract_forbids_every_other_core_package_of_the_layout tests/architecture/test_import_contracts.py::test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier tests/architecture/test_venue_static.py::test_the_scans_look_at_real_files tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded tests/architecture/test_venue_static.py::test_every_listed_branch_still_exists_so_that_no_row_can_hide_a_new_one tests/architecture/test_venue_static.py::test_only_the_vocabulary_iterates_the_segments tests/architecture/test_venue_static.py::test_every_mapping_keyed_by_segments_is_total_or_binance_scoped tests/unit/scaffold/test_layout.py::test_package_imports_and_names_owner_document_and_phase[trader_harness.providers.claude] tests/unit/scaffold/test_layout.py::test_package_imports_and_names_owner_document_and_phase[trader.intel] tests/unit/scaffold/test_layout.py::test_every_source_directory_is_a_regular_package tests/unit/scaffold/test_layout.py::test_expected_packages_exist_and_no_stray_top_level_package tests/unit/scaffold/test_layout.py::test_section_6_names_every_package_and_test_directory_of_the_tree tests/unit/scaffold/test_layout.py::test_section_6_names_every_top_level_directory_and_file_of_the_tree tests/architecture/test_plans_static.py::test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures tests/architecture/test_plans_static.py::test_actual_present_l0_sources_are_part_of_the_declared_scan
+........................................................................ [ 69%]
+................F..............                                          [100%]
+=================================== FAILURES ===================================
+____ test_the_risk_contract_forbids_every_other_core_package_of_the_layout _____
+
+    def test_the_risk_contract_forbids_every_other_core_package_of_the_layout() -> None:
+        """Every first-level package of trader (tests/unit/scaffold/test_layout.py) but trader.risk,
+        and every satellite, is forbidden to trader.risk (Phase 4 plan task R0)."""
+        core = {
+            name
+            for name in EXPECTED_PACKAGES
+            if name.startswith("trader.") and name.count(".") == 1 and name != RISK_PACKAGE
+        }
+        satellites = {"trader_harness", "trader_shim", "trader_ctl", "trader_dash", "trader_lab"}
+        assert len(core) == 13
+        spec = next(spec for spec in CONTRACTS if spec.contract_id == "AR-P-04-RISK")
+>       assert spec.options["forbidden_modules"] == frozenset(core | satellites)
+E       AssertionError: assert frozenset({'trader.config', 'trader.recon', 'trader.plans', 'trader_lab', 'trader.bus', 'trader_harness', 'trader.execution', 'trader.sys', 'trader_dash', 'trader.learn', 'trader.intel', 'trader.marketdata', 'trader_ctl', 'trader.admin', 'trader.adapters', 'trader_shim', 'trader.tools', 'trader.agent', 'trader.store'}) == frozenset({'trader.config', 'trader.recon', 'trader_lab', 'trader.bus', 'trader_harness', 'trader.execution', 'trader.sys', 'trader_dash', 'trader.learn', 'trader.intel', 'trader.marketdata', 'trader_ctl', 'trader.admin', 'trader.adapters', 'trader_shim', 'trader.tools', 'trader.agent', 'trader.store'})
+E         
+E         Extra items in the left set:
+E         'trader.plans'
+E         
+E         Full diff:
+E           frozenset({
+E               'trader.adapters',
+E               'trader.admin',
+E               'trader.agent',
+E               'trader.bus',
+E               'trader.config',
+E               'trader.execution',
+E               'trader.intel',
+E               'trader.learn',
+E               'trader.marketdata',
+E         +     'trader.plans',
+E               'trader.recon',
+E               'trader.store',
+E               'trader.sys',
+E               'trader.tools',
+E               'trader_ctl',
+E               'trader_dash',
+E               'trader_harness',
+E               'trader_lab',
+E               'trader_shim',
+E           })
+
+tests/architecture/test_import_contracts.py:637: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_import_contracts.py::test_the_risk_contract_forbids_every_other_core_package_of_the_layout
+1 failed, 102 passed in 55.73s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T14:21:06.389536+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 103588, "steps": {"snapshot": {"exit": 0, "seconds": 21.6, "tail": "{\"files\": 1471, \"directories\": 153, \"skipped\": 0}", "files": 1471, "directories": 153, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 57.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 102}, "deselected": 0, "failures": [{"id": "tests/architecture/test_import_contracts.py::test_the_risk_contract_forbids_every_other_core_package_of_the_layout", "kind": "failed", "fingerprint": "1822146184d77f1372f66a0ab9658031df2dbb422a051b3f5694d4b08a1eaaf7", "lines": ["E       AssertionError: assert frozenset({'trader.config', 'trader.recon', 'trader.plans', 'trader_lab', 'trader.bus', 'trader_harness', 'trader.execution', 'trader.sys', 'trader_dash', 'trader.learn', 'trader.intel', 'trader.marketdata', 'trader_ctl', 'trader.admin', 'trader.adapters', 'trader_shim', 'trader.tools', 'trader.agent', 'trader.store'}) == frozenset({'trader.config', 'trader.recon', '", "E", "E         Extra items in the left set:", "E         'trader.plans'", "E", "E         Full diff:", "E           frozenset({", "E               'trader.adapters',", "E               'trader.admin',", "E               'trader.agent',", "E               'trader.bus',", "E               'trader.config',", "E               'trader.execution',", "E               'trader.intel',", "E               'trader.learn',", "E               'trader.marketdata',", "E         +     'trader.plans',", "E               'trader.recon',", "E               'trader.store',", "E               'trader.sys',", "E               'trader.tools',", "E               'trader_ctl',", "E               'trader_dash',", "E               'trader_harness',", "E               'trader_lab',", "E               'trader_shim',", "E           })"]}], "skips": {}}}}}

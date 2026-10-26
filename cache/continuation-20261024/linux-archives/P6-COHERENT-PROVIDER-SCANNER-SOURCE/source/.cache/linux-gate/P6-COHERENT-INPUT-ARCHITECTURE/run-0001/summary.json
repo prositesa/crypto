@@ -1,0 +1,78 @@
+{
+ "label": "P6-COHERENT-INPUT-ARCHITECTURE",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/architecture/test_import_contracts.py::test_the_risk_contract_forbids_every_other_core_package_of_the_layout"
+ ],
+ "started_utc": "2026-10-26T14:21:06.389536+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 103588,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 21.6,
+   "tail": "{\"files\": 1471, \"directories\": 153, \"skipped\": 0}",
+   "files": 1471,
+   "directories": 153,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 57.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 102
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/architecture/test_import_contracts.py::test_the_risk_contract_forbids_every_other_core_package_of_the_layout",
+      "kind": "failed",
+      "fingerprint": "1822146184d77f1372f66a0ab9658031df2dbb422a051b3f5694d4b08a1eaaf7",
+      "lines": [
+       "E       AssertionError: assert frozenset({'trader.config', 'trader.recon', 'trader.plans', 'trader_lab', 'trader.bus', 'trader_harness', 'trader.execution', 'trader.sys', 'trader_dash', 'trader.learn', 'trader.intel', 'trader.marketdata', 'trader_ctl', 'trader.admin', 'trader.adapters', 'trader_shim', 'trader.tools', 'trader.agent', 'trader.store'}) == frozenset({'trader.config', 'trader.recon', '",
+       "E",
+       "E         Extra items in the left set:",
+       "E         'trader.plans'",
+       "E",
+       "E         Full diff:",
+       "E           frozenset({",
+       "E               'trader.adapters',",
+       "E               'trader.admin',",
+       "E               'trader.agent',",
+       "E               'trader.bus',",
+       "E               'trader.config',",
+       "E               'trader.execution',",
+       "E               'trader.intel',",
+       "E               'trader.learn',",
+       "E               'trader.marketdata',",
+       "E         +     'trader.plans',",
+       "E               'trader.recon',",
+       "E               'trader.store',",
+       "E               'trader.sys',",
+       "E               'trader.tools',",
+       "E               'trader_ctl',",
+       "E               'trader_dash',",
+       "E               'trader_harness',",
+       "E               'trader_lab',",
+       "E               'trader_shim',",
+       "E           })"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

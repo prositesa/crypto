@@ -1,0 +1,81 @@
+{
+  "schema": "PR19-same-final-integrated-independent-expected-head-acceptance-v1",
+  "status": "FINAL_PR19_BATCH_CLOSED_ZERO_FINDINGS_EXPECTED_HEAD_MERGE_ELIGIBLE",
+  "reviewer": "e1_guard_final_review independent of ROOT integration/native release",
+  "utc": "2026-10-26T02:53:14.929008+00:00",
+  "same_integrated_batch": true,
+  "original_gate_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-corrected-gates-final-acceptance\\pr19-gate-review.json",
+    "sha256": "6f9eb26337f843d1abc9dc9fdc5469855dc1cf2692b3ce23a55d9ed3c558c25a"
+  },
+  "full_gate_source_proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-corrected-gates-final-acceptance\\gate-source-proof.json",
+    "sha256": "62704dc300373723cf8934edb41452e5571d51e59a86471b47aa61b1f82a7a4d"
+  },
+  "dependency_PR13_actual_verified_merge_receipt": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-corrected-gates-final-acceptance\\pr13-actual-merge.json",
+    "sha256": "ad5494c47300a681fe61443ba9e8006752f7626c2100a9a17daa1b5aa852252e"
+  },
+  "dependency_actual_merge": "83587ae7da87a87ffcbfe1a2930762dd6b461e36",
+  "accepted_main_from_ROOT_receipt": "8200dc177953036991a038c0a8e19078b779fe3f",
+  "expected_PR19_HEAD": "ff9c30fc7517b0e2024bcc456971328f1dc762cb",
+  "ROOT_committed_head_and_path_names_receipt": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-corrected-gates-final-acceptance\\pr19-accepted-main-integration\\result.json",
+    "sha256": "fd8bae4a089b0454d728762b3b4c0365e24156f5a14fee07f7ca251ad6241854"
+  },
+  "independent_actual_tree_qualification": {
+    "tree": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-sf1-read\\CRYPTO",
+    "known_gate_paths": 1419,
+    "actual_byteexact_to_GREEN_gate": 1418,
+    "different_only": [
+      "docs/HANDOFF.md"
+    ],
+    "HANDOFF_SHA_now": "e34b7da23e2a9ff7341aa30caccf3ae630ad192c20da5073157bde6c98b5fdb4",
+    "all_runtime_tests_metadata_config_package_grants_schema_fixture_mapping_clock_limits_locks_GATE_inputs_exact": true,
+    "AGENTS_exact_to_GREEN_gate": true,
+    "SF1_MANIFEST56_exact_SHA": "8a0b2f4241ea899ab37025c86ed38b2757d07243da7624fa740607abeb00c9c5",
+    "three_original_conflict_stages_preserved": {
+      "stage3\\docs\\HANDOFF.md": "e34b7da23e2a9ff7341aa30caccf3ae630ad192c20da5073157bde6c98b5fdb4",
+      "stage2\\docs\\HANDOFF.md": "4389472f07f67caf1b62125da369fada6aefd2d47bc2643327cd29203fe8c3fe",
+      "stage1\\docs\\HANDOFF.md": "9d816815014b2a28e3c5a392975de263635c440800e1187853d3f4fde7ee1052"
+    },
+    "HANDOFF_narrative_only": "No changed gate/test/product input. Existing finalproof targeted dependency search found only explanatory HANDOFF references. Final expected HEAD contains actual accepted PR13 merge; no incoming new code."
+  },
+  "required_full_PR19_gate": {
+    "source": "40c671dc7e910a99b47483ccab18f5aecd3ef8a7",
+    "ZIP": "2312c770f2a37890ab4f447ff02ca60465d143da308bc6a4a162ed5c98b03798",
+    "raw_sha256": "0a0e4887e30f1e20718df9ed6eda4298f2f7d7db7644552fd26ec94b1b86d41e",
+    "A_passed": 37133,
+    "B_passed": 37133,
+    "failed": 0,
+    "error": 0,
+    "skipped": 0,
+    "deselected": 0,
+    "strict": true,
+    "image": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "tools_contracts28_locks_GREEN": true,
+    "new_gate_replay_required": false
+  },
+  "retained_source_reviews": {
+    "kernel_a870": "a870ad70fba03bad49e7bc38e129ea49adbd3b6957fc37041269d8844714e41d",
+    "dependency_union_9a86": "9a8601b8c7b2fe05acd2b867e4bc8f2cb12da296b6b48edb4921b4ec2d95d0c3",
+    "ownership_f25": "f25ffcf2c09180d02a94c4c874c787237f3d52ed7df343ec23a88e7f228ba582",
+    "source_and_inputs_exact_qualified": true,
+    "original7_107_not_replayed_or_summed": true
+  },
+  "findings": [],
+  "independent_integrated_review_closed": true,
+  "PR19_scope_acceptance": true,
+  "merge_eligible_at_exact_expected_HEAD": true,
+  "GitHub_PR19_merged": false,
+  "full_Phase6_or_production_SF1_accepted": false,
+  "remaining_phase_scope": "Signed release/loader/approval/production RootPolicy/consumer UID-GID and sequence/orphan maintenance/full composition remain separate OPEN. This exact PR provides the bounded reviewed SF1 kernel.",
+  "next": "ROOT verifies remote expected ff9c30fc HEAD, performs ordinary GitHub merge, verifies actual merged=true/closed/merge SHA and canonical code convergence, records HANDOFF/shared memory/sync. No routine permission or test rerun.",
+  "reviewer_actions": {
+    "new_tests_native_Docker": 0,
+    "source_docs_Git_mutations": 0,
+    "product_imports": 0,
+    "cohort_replay": 0,
+    "writes": "Only this additive final PR19 review; originals immutable"
+  }
+}

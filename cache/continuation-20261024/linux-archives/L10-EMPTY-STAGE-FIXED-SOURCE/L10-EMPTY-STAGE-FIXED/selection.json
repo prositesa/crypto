@@ -1,0 +1,23 @@
+{
+  "head": "f4656cf15134886b7a9f98300d71476a3131cf48",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L10-EMPTY-STAGE-FIXED-SOURCE\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "L10-EMPTY-STAGE-FIXED",
+    "--",
+    "tests/unit/deploy/test_release_tool.py::test_failed_first_stage_stat_preserves_unknown_inode_without_poisoning_next_install",
+    "tests/unit/deploy/test_release_tool.py::test_unknown_empty_stage_is_explicitly_held_and_never_adopted_or_removed",
+    "tests/unit/deploy/test_release_tool.py::test_empty_stage_recovery_never_masks_other_unqualified_release_directories",
+    "tests/unit/deploy/test_release_tool.py::test_failed_stage_open_does_not_poison_subsequent_install",
+    "tests/unit/deploy/test_release_tool.py::test_failed_stage_chown_does_not_poison_subsequent_install",
+    "tests/unit/deploy/test_release_tool.py::test_failed_create_never_removes_replacement_directory",
+    "tests/unit/deploy/test_release_tool.py::test_status_list_and_have_are_artifact_facts_not_runtime_readiness",
+    "tests/unit/deploy/test_release_tool.py::test_atomic_publish_failure_cannot_remove_a_competing_directory",
+    "tests/unit/deploy/test_release_tool.py::test_staged_artifact_tampering_never_reaches_a_command"
+  ]
+}

@@ -1,0 +1,76 @@
+941: ### LE2: L0 learning records and the adaptation manifest (size L; new files)
+942: 
+943: **Goal:** the record shapes, the exact cost decomposition, the deterministic C1 autopsy, and the closed manifest that makes "never a hard limit" structural.
+944: 
+945: **Files:**
+946: - new src/trader_domain/learn_records.py, learn_adapt.py, learn_view.py;
+947: - tests/unit/learn/test_records.py, test_adapt.py, test_learn_properties_authority.py (property file 2 of 3).
+948: 
+949: **Public names:**
+950: 
+951: 1. `TrainingExample` v1 (tex_). Frozen, strict, extra=forbid. Field groups:
+952:    - **identity:** trade_id, book, venue, family, symbol, side, origin RULE|BRAIN_PLAN|FAST_PATH|MANUAL, lineage_id, strategy_version_id, rule_version, plan_id or plan_family_id, decision_id, trade_intent_id, limit_set_hash, adapt_set_id, brain_weight_snapshot_hash, fill_model_version, cost_model_version, cluster_id.
+953:    - **timing** (exchange ns): trigger_event_T, decision_ns, order_send_ns, first_fill_T, exit_trigger_T, last_fill_T, holding_s, entry_to_stop_window_ms.
+954:    - **context frozen at decision:**
+955:      - regime_v0 at entry and at exit (UNKNOWN allowed, never missing); BOCPD flag when present;
+956:      - session, sigma_1h, ATR14, spread_bps, depth within 0.5%, distance-weighted imbalance, BTC shock state, funding, OI change, event window;
+957:      - dq verdict, liquidity tercile, pack hash.
+958:    - **brain block per role:**
+959:      - provider, model, cli_version, stance;
+960:      - probabilities, p_tp_first_pct, objection_level, stated_ev_r, confidence_pct (recorded, never a probability);
+961:      - weight in force, latency, dissent flags, self-critique answers (M§17).
+962:    - **plan block:** trigger spec hash; planned entry, stop and TPs; invalidation; valid_until; planned R; requested and approved risk fraction; the full P4 multiplier chain including m_learn and the Kelly state.
+963:    - **execution block:**
+964:      - M_dec, M_arr, fill VWAP, M_exd, exit VWAP;
+965:      - fees by maker or taker and asset; funding events;
+966:      - partials, rejects, latency segments, protection incidents.
+967:    - **path block:** MFE_R and MAE_R with times; barrier label; post-exit excursion at 1 h, 4 h and 24 h; PATH_COMPLETE.
+968:    - **outcome block:**
+969:      - pnl (decimal string), R_gross, R_net, the shortfall components (5.1);
+970:      - exit_reason (M§23); loss_class GOOD|BAD; cause codes;
+971:      - quality_flags; excluded_from_learning (MANUAL, quality).
+972:    - No balance field and no bench field.
+973: 
+974: 2. The C1 autopsy:
+975:    - `shortfall(...)`;
+976:    - `c1_causes(...)`: SLIPPAGE, LATE_ENTRY, STOP_TOO_TIGHT, STOP_TOO_WIDE, EARLY_EXIT, EXECUTION_FAILURE, DATA_QUALITY, WRONG_REGIME, BAD_POSITION_SIZE, RISK_ERROR, OVERTRADING, NEWS, with the tests of the quant section 3.3 and the LR learn.autopsy thresholds;
+977:    - `loss_class(...)`: GOOD_LOSS when process score >= 0.6, realised R within plan + 0.25R, no C1 incident, and the cause is in the good-loss set (LR-11).
+978: 
+979: 3. The manifest and its controls:
+980:    - `CellKey` (lineage_id, family, regime_bucket);
+981:    - `ParamSpec` (name, Decimal lo, hi, grid step, default, direction when raised, frequency_proxy flag);
+982:    - `RuleVersion` (rv_, lineage_id, parent, MAJOR|MINOR, params, spec hash, M§36 fields);
+983:    - `AdaptationSet` (ads_), golden field list:
+984:      - parent_ads_id;
+985:      - champions {lineage: rv_}; challengers {lineage: [rv_, at most K]};
+986:      - cells {CellKey: {state, m_state, m_regime}};
+987:      - m_exec {(family, tercile): m}; symbol_throttles {symbol: {m, until}};
+988:      - brain_weights_ref (ws_); brain_calibration_ref (cs_); routing_ref; cost_model_version;
+989:      - created_utc_ns; change_ids.
+990:    - `ChangeRecord` (chg_): kind, layer, scope, direction (computed), per-key old and new, before and after hash, reason_code, evidence (evs_ snapshot id, n, n_eff, statistic, threshold, e-value, alpha_j and j, CS bounds, concentration report, excluded counts by reason, window), stage, proposer (CODE, an AI with provider, model, cli and episode, or HUMAN), approver, effect time, cooldown_until, probation_until, armed triggers, freeze state, policy hash.
+991:    - `Proposal` (prp_); `DIRECTION_REGISTER`; `classify_change`; `apply_change`; `m_learn_of(set, cell, symbol, family, tercile)`.
+992: 4. `AdaptView` (Protocol): `multiplier(...)`, `version(lineage, book)`, `state(cell)`.
+993: 
+994: **Behaviour:** `apply_change` refuses:
+995: - a layer outside LearnLayer;
+996: - a value outside its ParamSpec, or a step larger than the caps;
+997: - any m outside its discrete set, or above 1;
+998: - a class mismatch between the declared direction and `classify_change`;
+999: - a LOOSEN without a gate verdict ref (except HUMAN undo or restore);
+1000: - any per-symbol LOOSEN.
+1001: 
+1002: **Tests:**
+1003: - The shortfall identity is exact for single, partial and multi-TP legs, long and short, USD-M and COIN-M.
+1004: - C1 cause goldens per code; the GOOD/BAD truth table.
+1005: - Golden manifest field list and hash.
+1006: - Every refusal of apply_change.
+1007: - Properties:
+1008:   - no reachable set has m_learn > 1;
+1009:   - a missing register entry is LOOSEN;
+1010:   - the TrainingExample field-name pin forbids balance and bench names.
+1011: 
+1012: **Mutations:** LM02 (m > 1); LM03 (clamp removed); a bench field accepted; a per-symbol LOOSEN accepted; a missing register entry treated as NEUTRAL.
+1013: 
+1014: **Acceptance:** GATE GREEN; arm64 GREEN.
+1015: 
+1016: **Must NOT:** add free text that any decision reads; import trader.*.

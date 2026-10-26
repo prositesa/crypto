@@ -7,7 +7,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "33343c8d464b6a4654df6a25537831245d943f85",
+ "commit": "f6a5b087fd9b79b3a23fc4c31e25949bed208058",
  "conflicts": [],
  "dirty": false,
  "format": 1,
@@ -9681,19 +9681,154 @@
    "reason": "possible secret (private key)"
   },
   {
-   "bytes": 0,
-   "path": "cache/continuation-20261024/linux-archives/GROUP14-LE1-STATE-FIXED-SOURCE/GROUP14-LE1-FIRST-MC/run.log",
-   "reason": "ChangedWhileReadingError"
+   "bytes": 8555639,
+   "path": "cache/continuation-20261024/linux-archives/GROUP14-LE1-OFF-FIRST-SOURCE/source.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 7258,
+   "path": "cache/continuation-20261024/linux-archives/GROUP14-LE1-OFF-FIRST-SOURCE/source/tests/contract/transport/test_secret_hygiene.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2211,
+   "path": "cache/continuation-20261024/linux-archives/GROUP14-LE1-OFF-FIRST-SOURCE/source/tests/integration/marketdata/data/exchange_info_dapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5131,
+   "path": "cache/continuation-20261024/linux-archives/GROUP14-LE1-OFF-FIRST-SOURCE/source/tests/integration/marketdata/data/exchange_info_fapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4768,
+   "path": "cache/continuation-20261024/linux-archives/GROUP14-LE1-OFF-FIRST-SOURCE/source/tests/integration/marketdata/data/klines_btcusdt.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 34393,
+   "path": "cache/continuation-20261024/linux-archives/GROUP14-LE1-OFF-FIRST-SOURCE/source/tests/integration/marketdata/data/throttled_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 284982,
+   "path": "cache/continuation-20261024/linux-archives/GROUP14-LE1-OFF-FIRST-SOURCE/source/tests/integration/marketdata/data/weekend.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 26925,
+   "path": "cache/continuation-20261024/linux-archives/GROUP14-LE1-OFF-FIRST-SOURCE/source/tests/unit/binance_market/data/mark_arrays.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 13384,
+   "path": "cache/continuation-20261024/linux-archives/GROUP14-LE1-OFF-FIRST-SOURCE/source/tests/unit/brain/test_runner.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 38602,
+   "path": "cache/continuation-20261024/linux-archives/GROUP14-LE1-OFF-FIRST-SOURCE/source/tests/unit/config/test_bootstrap.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10931,
+   "path": "cache/continuation-20261024/linux-archives/GROUP14-LE1-OFF-FIRST-SOURCE/source/tests/unit/config/test_export_and_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 31573,
+   "path": "cache/continuation-20261024/linux-archives/GROUP14-LE1-OFF-FIRST-SOURCE/source/tests/unit/config/test_loader_fail_closed.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9010,
+   "path": "cache/continuation-20261024/linux-archives/GROUP14-LE1-OFF-FIRST-SOURCE/source/tests/unit/config/test_secret_names_and_depth.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10711,
+   "path": "cache/continuation-20261024/linux-archives/GROUP14-LE1-OFF-FIRST-SOURCE/source/tests/unit/ctl/test_public_composition.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 87644,
+   "path": "cache/continuation-20261024/linux-archives/GROUP14-LE1-OFF-FIRST-SOURCE/source/tests/unit/ctl/test_risk_command.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 50557,
+   "path": "cache/continuation-20261024/linux-archives/GROUP14-LE1-OFF-FIRST-SOURCE/source/tests/unit/risk/data/klines_1d.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 48992,
+   "path": "cache/continuation-20261024/linux-archives/GROUP14-LE1-OFF-FIRST-SOURCE/source/tests/unit/risk/data/klines_1h.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 135976,
+   "path": "cache/continuation-20261024/linux-archives/GROUP14-LE1-OFF-FIRST-SOURCE/source/tests/unit/scanner/data/fx1_scan.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 354335,
+   "path": "cache/continuation-20261024/linux-archives/GROUP14-LE1-OFF-FIRST-SOURCE/source/tests/unit/scanner/data/fx4_crash.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 14880,
+   "path": "cache/continuation-20261024/linux-archives/GROUP14-LE1-OFF-FIRST-SOURCE/source/tests/unit/service/test_app.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5867,
+   "path": "cache/continuation-20261024/linux-archives/GROUP14-LE1-OFF-FIRST-SOURCE/source/tests/unit/transport/test_hmac_key.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5136,
+   "path": "cache/continuation-20261024/linux-archives/GROUP14-LE1-OFF-FIRST-SOURCE/source/tests/unit/transport/test_request_signer.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5737,
+   "path": "cache/continuation-20261024/linux-archives/GROUP14-LE1-OFF-FIRST-SOURCE/source/tests/unit/transport/test_scrub_venue_headers.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5536,
+   "path": "cache/continuation-20261024/linux-archives/GROUP14-LE1-OFF-FIRST-SOURCE/source/tests/unit/transport/test_scrubber.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15817,
+   "path": "cache/continuation-20261024/linux-archives/GROUP14-LE1-OFF-FIRST-SOURCE/source/tests/unit/transport/test_signing.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9815,
+   "path": "cache/continuation-20261024/linux-archives/GROUP14-LE1-OFF-FIRST-SOURCE/source/tests/unit/transport/test_signing_rsa.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5507,
+   "path": "cache/continuation-20261024/linux-archives/GROUP14-LE1-OFF-FIRST-SOURCE/source/tests/unit/trigger/data/gt01_btc_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 18024,
+   "path": "cache/continuation-20261024/linux-archives/GROUP14-LE1-OFF-FIRST-SOURCE/source/tests/unit/vault/test_keypairs_rsa.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7211,
+   "path": "cache/continuation-20261024/linux-archives/GROUP14-LE1-OFF-FIRST-SOURCE/source/tests/unit/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
   },
   {
    "bytes": 8555528,
    "path": "cache/continuation-20261024/linux-archives/GROUP14-LE1-STATE-FIXED-SOURCE/source.zip",
    "reason": "excluded suffix"
-  },
-  {
-   "bytes": 0,
-   "path": "cache/continuation-20261024/linux-archives/GROUP14-LE1-STATE-FIXED-SOURCE/source/.cache/linux-gate/GROUP14-LE1-FIRST-MC/run-0001/pytest-B.log",
-   "reason": "ChangedWhileReadingError"
   },
   {
    "bytes": 7258,
@@ -12663,6 +12798,171 @@
   {
    "bytes": 7211,
    "path": "cache/continuation-20261024/linux-archives/L10-EMPTY-STAGE-BASELINE-SOURCE/source/tests/unit/vault/test_scrub.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 0,
+   "path": "cache/continuation-20261024/linux-archives/L10-EMPTY-STAGE-FIXED-SOURCE/L10-EMPTY-STAGE-FIXED/run.log",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 8573831,
+   "path": "cache/continuation-20261024/linux-archives/L10-EMPTY-STAGE-FIXED-SOURCE/source.zip",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 0,
+   "path": "cache/continuation-20261024/linux-archives/L10-EMPTY-STAGE-FIXED-SOURCE/source/.cache/linux-gate/L10-EMPTY-STAGE-FIXED/run-0001/pytest-B.log",
+   "reason": "ChangedWhileReadingError"
+  },
+  {
+   "bytes": 465,
+   "path": "cache/continuation-20261024/linux-archives/L10-EMPTY-STAGE-FIXED-SOURCE/source/deploy/router/bootstrap.toml",
+   "reason": "secret name"
+  },
+  {
+   "bytes": 7258,
+   "path": "cache/continuation-20261024/linux-archives/L10-EMPTY-STAGE-FIXED-SOURCE/source/tests/contract/transport/test_secret_hygiene.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 2211,
+   "path": "cache/continuation-20261024/linux-archives/L10-EMPTY-STAGE-FIXED-SOURCE/source/tests/integration/marketdata/data/exchange_info_dapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 5131,
+   "path": "cache/continuation-20261024/linux-archives/L10-EMPTY-STAGE-FIXED-SOURCE/source/tests/integration/marketdata/data/exchange_info_fapi.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 4768,
+   "path": "cache/continuation-20261024/linux-archives/L10-EMPTY-STAGE-FIXED-SOURCE/source/tests/integration/marketdata/data/klines_btcusdt.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 34393,
+   "path": "cache/continuation-20261024/linux-archives/L10-EMPTY-STAGE-FIXED-SOURCE/source/tests/integration/marketdata/data/throttled_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 284982,
+   "path": "cache/continuation-20261024/linux-archives/L10-EMPTY-STAGE-FIXED-SOURCE/source/tests/integration/marketdata/data/weekend.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 26925,
+   "path": "cache/continuation-20261024/linux-archives/L10-EMPTY-STAGE-FIXED-SOURCE/source/tests/unit/binance_market/data/mark_arrays.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 13384,
+   "path": "cache/continuation-20261024/linux-archives/L10-EMPTY-STAGE-FIXED-SOURCE/source/tests/unit/brain/test_runner.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 40182,
+   "path": "cache/continuation-20261024/linux-archives/L10-EMPTY-STAGE-FIXED-SOURCE/source/tests/unit/config/test_bootstrap.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10931,
+   "path": "cache/continuation-20261024/linux-archives/L10-EMPTY-STAGE-FIXED-SOURCE/source/tests/unit/config/test_export_and_scan.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 31573,
+   "path": "cache/continuation-20261024/linux-archives/L10-EMPTY-STAGE-FIXED-SOURCE/source/tests/unit/config/test_loader_fail_closed.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 9010,
+   "path": "cache/continuation-20261024/linux-archives/L10-EMPTY-STAGE-FIXED-SOURCE/source/tests/unit/config/test_secret_names_and_depth.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 10711,
+   "path": "cache/continuation-20261024/linux-archives/L10-EMPTY-STAGE-FIXED-SOURCE/source/tests/unit/ctl/test_public_composition.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 87644,
+   "path": "cache/continuation-20261024/linux-archives/L10-EMPTY-STAGE-FIXED-SOURCE/source/tests/unit/ctl/test_risk_command.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 11153,
+   "path": "cache/continuation-20261024/linux-archives/L10-EMPTY-STAGE-FIXED-SOURCE/source/tests/unit/deploy/test_entrypoint_static.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 50557,
+   "path": "cache/continuation-20261024/linux-archives/L10-EMPTY-STAGE-FIXED-SOURCE/source/tests/unit/risk/data/klines_1d.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 48992,
+   "path": "cache/continuation-20261024/linux-archives/L10-EMPTY-STAGE-FIXED-SOURCE/source/tests/unit/risk/data/klines_1h.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 135976,
+   "path": "cache/continuation-20261024/linux-archives/L10-EMPTY-STAGE-FIXED-SOURCE/source/tests/unit/scanner/data/fx1_scan.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 354335,
+   "path": "cache/continuation-20261024/linux-archives/L10-EMPTY-STAGE-FIXED-SOURCE/source/tests/unit/scanner/data/fx4_crash.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 14880,
+   "path": "cache/continuation-20261024/linux-archives/L10-EMPTY-STAGE-FIXED-SOURCE/source/tests/unit/service/test_app.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5867,
+   "path": "cache/continuation-20261024/linux-archives/L10-EMPTY-STAGE-FIXED-SOURCE/source/tests/unit/transport/test_hmac_key.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5136,
+   "path": "cache/continuation-20261024/linux-archives/L10-EMPTY-STAGE-FIXED-SOURCE/source/tests/unit/transport/test_request_signer.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5737,
+   "path": "cache/continuation-20261024/linux-archives/L10-EMPTY-STAGE-FIXED-SOURCE/source/tests/unit/transport/test_scrub_venue_headers.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 5536,
+   "path": "cache/continuation-20261024/linux-archives/L10-EMPTY-STAGE-FIXED-SOURCE/source/tests/unit/transport/test_scrubber.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 15817,
+   "path": "cache/continuation-20261024/linux-archives/L10-EMPTY-STAGE-FIXED-SOURCE/source/tests/unit/transport/test_signing.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 9815,
+   "path": "cache/continuation-20261024/linux-archives/L10-EMPTY-STAGE-FIXED-SOURCE/source/tests/unit/transport/test_signing_rsa.py",
+   "reason": "possible secret (private key)"
+  },
+  {
+   "bytes": 5507,
+   "path": "cache/continuation-20261024/linux-archives/L10-EMPTY-STAGE-FIXED-SOURCE/source/tests/unit/trigger/data/gt01_btc_w1.json.gz",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 18024,
+   "path": "cache/continuation-20261024/linux-archives/L10-EMPTY-STAGE-FIXED-SOURCE/source/tests/unit/vault/test_keypairs_rsa.py",
+   "reason": "possible secret (secret assignment)"
+  },
+  {
+   "bytes": 7211,
+   "path": "cache/continuation-20261024/linux-archives/L10-EMPTY-STAGE-FIXED-SOURCE/source/tests/unit/vault/test_scrub.py",
    "reason": "possible secret (private key)"
   },
   {
@@ -40151,7 +40451,7 @@
    "reason": "excluded suffix"
   },
   {
-   "bytes": 839680,
+   "bytes": 843776,
    "path": "cache/continuation-20261024/p14-learning-continuation/le1-kernel-v1/mypy-cache/3.13/cache.12.db",
    "reason": "excluded suffix"
   },
@@ -49668,6 +49968,246 @@
   {
    "bytes": 716800,
    "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/mypy-cache/3.13/cache.9.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1114112,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-final/mypy-cache/3.13/cache.0.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1118208,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-final/mypy-cache/3.13/cache.1.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1630208,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-final/mypy-cache/3.13/cache.10.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 655360,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-final/mypy-cache/3.13/cache.11.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 585728,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-final/mypy-cache/3.13/cache.12.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 856064,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-final/mypy-cache/3.13/cache.13.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 802816,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-final/mypy-cache/3.13/cache.14.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 593920,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-final/mypy-cache/3.13/cache.15.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 872448,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-final/mypy-cache/3.13/cache.2.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2486272,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-final/mypy-cache/3.13/cache.3.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2891776,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-final/mypy-cache/3.13/cache.4.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 905216,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-final/mypy-cache/3.13/cache.5.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 983040,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-final/mypy-cache/3.13/cache.6.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 602112,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-final/mypy-cache/3.13/cache.7.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 413696,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-final/mypy-cache/3.13/cache.8.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 868352,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-final/mypy-cache/3.13/cache.9.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1114112,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-first/mypy-cache/3.13/cache.0.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1118208,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-first/mypy-cache/3.13/cache.1.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1630208,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-first/mypy-cache/3.13/cache.10.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 655360,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-first/mypy-cache/3.13/cache.11.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 585728,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-first/mypy-cache/3.13/cache.12.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 856064,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-first/mypy-cache/3.13/cache.13.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 802816,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-first/mypy-cache/3.13/cache.14.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 598016,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-first/mypy-cache/3.13/cache.15.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 872448,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-first/mypy-cache/3.13/cache.2.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2486272,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-first/mypy-cache/3.13/cache.3.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2891776,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-first/mypy-cache/3.13/cache.4.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 905216,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-first/mypy-cache/3.13/cache.5.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 983040,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-first/mypy-cache/3.13/cache.6.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 602112,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-first/mypy-cache/3.13/cache.7.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 413696,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-first/mypy-cache/3.13/cache.8.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 868352,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-first/mypy-cache/3.13/cache.9.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1114112,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-qualified/mypy-cache/3.13/cache.0.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1118208,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-qualified/mypy-cache/3.13/cache.1.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 1630208,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-qualified/mypy-cache/3.13/cache.10.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 655360,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-qualified/mypy-cache/3.13/cache.11.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 585728,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-qualified/mypy-cache/3.13/cache.12.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 856064,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-qualified/mypy-cache/3.13/cache.13.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 802816,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-qualified/mypy-cache/3.13/cache.14.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 598016,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-qualified/mypy-cache/3.13/cache.15.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 872448,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-qualified/mypy-cache/3.13/cache.2.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2486272,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-qualified/mypy-cache/3.13/cache.3.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 2891776,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-qualified/mypy-cache/3.13/cache.4.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 905216,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-qualified/mypy-cache/3.13/cache.5.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 983040,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-qualified/mypy-cache/3.13/cache.6.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 602112,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-qualified/mypy-cache/3.13/cache.7.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 413696,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-qualified/mypy-cache/3.13/cache.8.db",
+   "reason": "excluded suffix"
+  },
+  {
+   "bytes": 868352,
+   "path": "cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/receiver-empty-stage-recovery-v1/static-qualified/mypy-cache/3.13/cache.9.db",
    "reason": "excluded suffix"
   },
   {
@@ -88182,6 +88722,7 @@
   }
  ],
  "wip_refs": [
+  "sync-wip/win-naji/codex/p5-e2-order-state",
   "sync-wip/win-naji/codex/p9-ensemble",
   "sync-wip/win-naji/kimi/p19-resume-model",
   "sync-wip/win-naji/kimi/p20-release-model",
@@ -88190,7 +88731,7 @@
  "worktrees": [
   {
    "branch": "main",
-   "commit": "33343c8d464b6a4654df6a25537831245d943f85",
+   "commit": "f6a5b087fd9b79b3a23fc4c31e25949bed208058",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
@@ -88208,7 +88749,7 @@
   },
   {
    "branch": "codex/p11-position-management",
-   "commit": "f2b50dc9322e404daa012b38abd2ade8da498079",
+   "commit": "44da11f57c60027ff2a7ec3d20db31266d81d344",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\p11-position-management\\CRYPTO"
   },
@@ -88220,7 +88761,7 @@
   },
   {
    "branch": "codex/p6-supervisor-runtime",
-   "commit": "af2e3df02a5bd068f8a7e4b183b423194f83b43f",
+   "commit": "b3a05f496a8c764af7fb31d95eaa6c65ab52296b",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-supervisor-runtime\\CRYPTO"
   },
@@ -88238,7 +88779,7 @@
   },
   {
    "branch": "codex/p9-ensemble",
-   "commit": "4c49a1fd0bcad8336b05eb6495be489057263a11",
+   "commit": "42a884d4c24270559c7d1202740223741e657546",
    "dirty": true,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\p9-ensemble\\CRYPTO"
   },

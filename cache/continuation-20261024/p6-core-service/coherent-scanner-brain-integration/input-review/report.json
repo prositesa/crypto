@@ -1,0 +1,172 @@
+{
+  "status": "BOUNDED_INPUT_SOURCE_REVIEW_CLOSED_ZERO_FINDINGS_NATIVE_PREFLIGHT_PENDING",
+  "utc": "2026-10-26T14:19:29.785946+00:00",
+  "base_old_red": "127c2840dbed76cc4ece43141988120f91023d30",
+  "qualified_integrated_head": "2d4757cf1e11bdabeb5b6feb99be0f031d651c20",
+  "scope": "read-only git objects/TOML/AST; no source import, no native or product/provider/router call",
+  "changed_files": [
+    "M\tdocs/ARCHITECTURE.md",
+    "M\tdocs/GLOSSARY.md",
+    "M\tdocs/HANDOFF.md",
+    "M\tdocs/spec/readme-answers.md",
+    "M\tpyproject.toml",
+    "A\tsrc/trader/agent/brain/prompts.py",
+    "A\tsrc/trader/plans/__init__.py",
+    "M\tsrc/trader_domain/brain_catalog.py",
+    "M\tsrc/trader_domain/scan_features.py",
+    "M\tsrc/trader_domain/surge.py",
+    "M\tsrc/trader_harness/providers/claude/__init__.py",
+    "M\ttests/architecture/rules/contracts.py",
+    "A\ttests/architecture/rules/plans_static.py",
+    "M\ttests/architecture/rules/scope.py",
+    "M\ttests/architecture/test_import_contracts.py",
+    "A\ttests/architecture/test_plans_static.py",
+    "M\ttests/architecture/test_tripwires.py",
+    "M\ttests/unit/brain/test_catalog.py",
+    "A\ttests/unit/brain/test_prompts.py",
+    "M\ttests/unit/scanner/oracles/goldens.py",
+    "M\ttests/unit/scanner/runs.py",
+    "M\ttests/unit/scanner/support.py",
+    "M\ttests/unit/scanner/test_scan_features.py",
+    "M\ttests/unit/scanner/test_scan_rank.py",
+    "M\ttests/unit/scanner/test_scanner_canaries.py",
+    "M\ttests/unit/scanner/test_surge.py"
+  ],
+  "old_contract_count": 29,
+  "new_contract_count": 32,
+  "old_29_specs_call_AST_exact": true,
+  "old_29_fixtures_and_scalars_AST_exact": true,
+  "only_eight_additive_contract_list_changes": {
+    "AR-R-01-SQL": {
+      "source_modules": {
+        "added": [
+          "trader.plans"
+        ],
+        "removed": []
+      }
+    },
+    "AR-B-01-VAULT": {
+      "source_modules": {
+        "added": [
+          "trader.plans"
+        ],
+        "removed": []
+      }
+    },
+    "AR-D-08-MD": {
+      "forbidden_modules": {
+        "added": [
+          "trader.plans"
+        ],
+        "removed": []
+      }
+    },
+    "AR-P-04-RISK": {
+      "forbidden_modules": {
+        "added": [
+          "trader.plans"
+        ],
+        "removed": []
+      }
+    },
+    "AR-SB-03": {
+      "source_modules": {
+        "added": [
+          "trader.plans"
+        ],
+        "removed": []
+      }
+    },
+    "AR-B-01-VAULT-PRIMITIVES": {
+      "source_modules": {
+        "added": [
+          "trader.plans"
+        ],
+        "removed": []
+      }
+    },
+    "AR-P-05-DISPATCH": {
+      "forbidden_modules": {
+        "added": [
+          "trader.intel",
+          "trader.plans"
+        ],
+        "removed": []
+      }
+    },
+    "AR-P-05-TRADEFACE": {
+      "source_modules": {
+        "added": [
+          "trader.plans",
+          "trader.plans.**"
+        ],
+        "removed": []
+      }
+    }
+  },
+  "session_importlinter_options_exact": true,
+  "all_other_pyproject_configuration_semantically_exact": true,
+  "old_restricted_grant_assignments_AST_exact": [
+    "PHASE_2_GRANTS",
+    "PHASE_3_GRANTS",
+    "PHASE_4_GRANTS",
+    "PHASE_5_GRANTS",
+    "RUNTIME_GRANTS",
+    "LINUX_PORT_GRANTS",
+    "RESTRICTED_GRANT_RULES"
+  ],
+  "new_phase10_11_grants_empty": true,
+  "qualified_component_pins": {
+    "src/trader_harness/providers/claude/prep.py": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+    "src/trader_harness/providers/gemini/prep.py": "1e6b90d0197546031bf3c743dea025ea7b7940d7e44c1ce768964990e076d0d9",
+    "src/trader/agent/brain/check.py": "2e229bd475fb54f3ccde6b7c6a709f8445bf8f7c619d0c875f43ab1d574cb7f5",
+    "src/trader/agent/brain/prompts.py": "83399c917e84ccbf21366881022a78cadb55dca752b7d69adf0f990fec6c0cf7",
+    "src/trader_domain/scan_features.py": "d975b8b392de72f496ff9394d1a30b5a8dd4ac369b8dcd783d1a5d167887f40c",
+    "src/trader_domain/brain_catalog.py": "5ab070cad3576af8d3b78b3dc0c219a4c21b6ca68c914584977f0fce68f4f661",
+    "tests/unit/brain/test_catalog.py": "b32245c11d95c6669dc7af4951caa9048a2c41ed245f5fa827e751b094a1b3d4",
+    "tests/architecture/rules/plans_static.py": "a24263ef8cd50602117ce68d8f8daf3cb9874574172a9d1f361f5066bd603f8f",
+    "tests/architecture/test_plans_static.py": "7586a54f725bc572a4264c4297e113365b958ee876311346a31c0c290824ee08",
+    "tests/unit/scanner/test_scan_features.py": "781f27226644d30d5ffd6885c4758567ab676ecc6561dad4f7f19a1701b73cf5",
+    "tests/unit/brain/test_prompts.py": "8ab5878484faa549485d5fbec3cb19ea1c61650427196bb6afba24dcbef82349"
+  },
+  "unchanged_inputs_pins": {
+    "config/README.md": "f0354597be7bbf549c6cd1b3bb949e00ffc45c7a3c8181dfb594998756a4067b",
+    "config/settings/.gitkeep": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "config/settings/defaults.export.toml": "2cdf260973a002542aefd2cb8eb428b3eed6013ff80e1f67732802092b0bc6ee",
+    "deps/locks/core.lock": "430a88488e50f694aed8a89d4af9793e9d4769261858aea30cce881dfeb15e88",
+    "deps/locks/ctl.lock": "4ebf432edc4694a65aba205f9bfb0745d0337d6de9aae501e83a5226a69da07e",
+    "deps/locks/dash.lock": "03386c64f1d1a0dba5457fecdc5cc31ddc6e678d0a0148afe5c48c84bd6520c6",
+    "deps/locks/harness.lock": "7b0dc7623a37dc8633b08251e55f275f03554aab57476f541157c2501ef0dd7e",
+    "deps/locks/lab.lock": "d5e8a435ce5e07436d08ae56fe8847ed583ebefe224763d4ecfafc08d36e75bd",
+    "deps/locks/safebox.lock": "3543514eb79cd5cc7a8631efc1b71f93b0e33c3cee69e63886ca13f76944f98d",
+    "deps/locks/shim.lock": "c71e688eadb318d5af765a1fbe2959b6272bdc344083b27288e20b9a2dfd04d4",
+    "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+    "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+    "scripts/linux_gate.py": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e",
+    "src/trader/config/__init__.py": "5becaf7537f44121ec44e01d499330f75968c95b6a1bf0a90f5b09de3bb63187",
+    "src/trader/config/bootstrap.py": "f03f48186bfc4b3ef1819fd684773961c32699a929d8cbfefa7715e8239870ad",
+    "src/trader/config/consistency.py": "42dc907724b0992baf1d2148d365bdd55e95cc81a146105ac0948dd90a8913ae",
+    "src/trader/config/deferred.py": "1bc770a28ca96d087693d50f9f7023832e6d2b6fb1dba0eee50b96270ffac762",
+    "src/trader/config/errors.py": "00ea2b0a94c07ed1402f800d34ff6dfbdcf14c4f6cfd1bfdf608a8ced60d12c4",
+    "src/trader/config/export.py": "eaf39d41f0e06297d8e9d7ecac1b9040c3b9d02658bee5d6e64d385518ef189d",
+    "src/trader/config/keys.py": "a06af6be1a166c61da6e6d590cc23789868976143f838691d539fa0194c99b3e",
+    "src/trader/config/phase_gate.py": "4f8de2841b728cf77d2e35e0cbe48ba933d883d7c901d19deb1bfcb931d38b04",
+    "src/trader/config/posture.py": "baa36c6d14246d7bd7da7d2215009028408a35bea003e2a4621a63d6fa9a6286",
+    "src/trader/config/registry.py": "dae6ff2a67cd51a52fb2a78159bd0ca0420ac9565e196d5e3eb78115d255e838",
+    "src/trader/config/rows.py": "23ba7b637dd7aae16dce47a1b44ac3ac4e32a3c132227dad2aa75419e764b25b",
+    "src/trader/config/secret_scan.py": "4349f01e4eb533c8c8638f1c76830387d7c603c3785db8ea4dd92dbc9f654134",
+    "src/trader/config/settings.py": "ac97430864bc334b22387a365083dc9db964c43103aa1af2b37856f55c0d6163",
+    "src/trader/config/vocab.py": "206dd72f8adec1b910e5d8e2ecb7fe34b0d1382f1b33da841025769485013876",
+    "tests/architecture/rules/exec_static.py": "a61e74e600e4ecd00fcc981f0e985fa277b8c5551ba0bc6c5a870f1ed4f3a70c",
+    "tests/architecture/rules/linter.py": "b76069822c1fffe7c71f95d1946fa15f47a5d5ee6f1ade20e7826994a0a6bd9b",
+    "tests/architecture/rules/scope_brain.py": "225b356cac6832c5f60d31121146c267af3ed0a2d438d13c432d47fdfe2e4726",
+    "tests/architecture/rules/vault_crypto.py": "c0d7f9c895d910f20f1b58e6d7da73c496131e559142f27d96e316c126e2b470",
+    "tests/architecture/test_venue_static.py": "196ed2400da49c4515022218ecdeca6c3d2f0e4eeda0acb3617dd0a1a2a3a7a7",
+    "tests/conftest.py": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f"
+  },
+  "claude_init_change": "docstring only, all functional AST retained; fixed package owner document/phase",
+  "new_plans_docstring_owner_phase_manually_verified": true,
+  "native_acceptance": "NOT CLAIMED. Root must run selectors against final exact coherent archive. Existing113/76/38/153/48/93/30 results remain their source-bound bounded evidence; old37638+2 gate remains RED.",
+  "readme_rule": "Root adding explicit dependency-integration paragraph after this fixed head; final archive must record actual docs/spec/readme-answers.md and AGENTS.md pins. Documentation amendment does not authorize runtime capability changes.",
+  "risk_limits": "No weakening/newignore/bypass found in read-only bounded input audit. Full phase acceptance/release/deploy remain OPEN."
+}

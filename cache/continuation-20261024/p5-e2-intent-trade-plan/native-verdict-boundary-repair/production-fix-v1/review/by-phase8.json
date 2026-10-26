@@ -1,0 +1,73 @@
+{
+  "kind": "Independent incremental source review of E2 native verdict boundary production fix",
+  "reviewer": "Codex phase8_gemini; no authorship of this E2 source/test packet",
+  "completed_utc": "2026-10-26T14:19:40.704605+00:00",
+  "disposition": "SOURCE_REVIEW_CLOSED_ZERO_ACTIONABLE_FINDINGS; ROOT_FIRST_REPAIRED_NATIVE_PENDING",
+  "findings": [],
+  "ready": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\native-verdict-boundary-repair\\production-fix-v1\\ready.json",
+    "sha256": "77111a84947cba277c62e01f8bea2c96b38a8c914a92eec63054300f250b31a9"
+  },
+  "source_pins": {
+    "src/trader_domain/exec_machine.py": "5c7e6d3b21256fb575ab081629ddb8b8bd4c85f136124ff7f1262d8dd733ec27",
+    "tests/unit/execution/test_native_verdict_inputs.py": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1"
+  },
+  "source_controls": {
+    "path": "by-phase8-source-controls.json",
+    "sha256": "90111b40763899f25658aa8001bc8ba14fa33c1f3b039b74c39b88e6f61a55d9",
+    "independent_inverse_bytes_exact": true,
+    "independent_inverse_AST_exact": true
+  },
+  "assessment": [
+    {
+      "topic": "Native admission/refusal",
+      "lines": "1837-1857,1908-1916",
+      "result": "Exact current RiskVerdict only at entry. Current nested model types, native dictionaries/plainstringkeys, declared field coverage, native fields-set subset and noextra/private payload are checked. Mapping/subclass/foreigncontainers are rejected before input serialization."
+    },
+    {
+      "topic": "Validator reuse",
+      "lines": "1908-1916; risk_verdict.py134-296",
+      "result": "A fresh dictionary payload reaches the one RiskVerdict.model_validate(...,strict=True) call. LimitUse/GateReport values are fresh dictionaries, so their real field/semantic validators run as nested schema validation. No manual rewrite of risk rules, numeric policy, model config or verdict hash."
+    },
+    {
+      "topic": "No coercion hidden by canonical hash",
+      "lines": "1860-1868,1893-1916",
+      "result": "Supported immutable leaves are exact native scalar kinds and enums; only flat native tuples pass leaf projection. After schema validation, recursive exact type/value comparison refuses Decimaltext or other kind changes even if canonical serialization would hash identically. No input model_dump/to_record occurs in newhelpers."
+    },
+    {
+      "topic": "Snapshot isolation",
+      "lines": "1871-1890",
+      "result": "Every mutable RiskVerdict/LimitUse/GateReport node is projected into fresh plain dictionaries and rebuilt by validation. Caller Pydantic nodes are not retained; shared supported scalar/enum/tuple leaves are immutable under current declared model types. Record/decision/step cloning therefore receives fresh verdict nodes."
+    },
+    {
+      "topic": "Existing protection unchanged",
+      "lines": "1971-1996,2204-2276",
+      "result": "Independent whole-module inverse bytes/AST proves only fivehelpers, three imports and three validation-call replacements. Approval.verify, identity/request binding, recomputedverdict hash, policy/input hashes, staleness/deadline/equality, outcome/duplicate branches and all other old code remain exact."
+    }
+  ],
+  "test_qualification": {
+    "test_bytes_exact": true,
+    "declared_cases": 34,
+    "reviewer_runs": 0,
+    "native_runtime_result": "UNKNOWN during this review",
+    "note": "34 retained regression predicates cover native rejected acceptance, malformednativefields/envelopes, canonicalhash-vs-nativekind and nestedLimitUse snapshot. Existing affected intent/property-input modules remain ROOT compatibility validation; no historic timing/campaign acceptance is transferred to newsource."
+  },
+  "supporting_readonly_crosscheck": {
+    "agent": "/root/phase8_gemini/e2_nested_review",
+    "scope": "Only fivehelpers and current RiskVerdict/LimitUse/GateReport/ExactDecimal definitions",
+    "disposition": "CLOSED0 source-only; no source writes/product imports/native/tests"
+  },
+  "actionable_next": [
+    "ROOT run the first repaired34 regression cases and affected existing intent_table/oms_property_inputs scopes on actual pinned source.",
+    "Preserve original29 distinct failures+5 earlier passes and warning-witness qualification; they are historical baseline, not newsource success.",
+    "Keep strict1.5-second timing2.07RED and fullPhase5 acceptance open; this correctness fix makes no performance claim."
+  ],
+  "actions": {
+    "reviewer_source_or_tests_edits": 0,
+    "Git_HANDOFF_docs": 0,
+    "native_pytest_Docker_timing": 0,
+    "product_imports": 0,
+    "credentials_provider_router": 0
+  },
+  "acceptance_limit": "Independent source review only. No authoritative gate, firstnative, performance, merge, deployment or fullphase acceptance inferred."
+}

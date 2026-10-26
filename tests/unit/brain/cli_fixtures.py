@@ -17,11 +17,13 @@ from pathlib import Path
 from typing import Final
 
 from tests.conftest import PROJECT_ROOT
+from tests.unit.brain.owned_fault_fixture import observe_owned_fixture
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_cli import (
     RunnerStop,
     StreamParse,
     classify,
+    classify_attestd_tool_fault,
     live_stop_reason,
     parse_status,
     parse_stdout,
@@ -31,46 +33,169 @@ from trader_domain.brain_specs import SPECS, model_accepted
 from trader_domain.brain_wire import BrainReason
 
 FIXTURES: Final = PROJECT_ROOT / "tests" / "fixtures" / "brain"
-PROVIDERS: Final = (ProviderId.CLAUDE_CLI, ProviderId.AGY_CLI)
+PROVIDERS: Final = (
+    ProviderId.CLAUDE_CLI,
+    ProviderId.AGY_CLI,
+    ProviderId.CODEX_CLI,
+    ProviderId.GROK_CLI,
+)
 SCENARIOS: Final = tuple(f"S{number:02d}" for number in range(1, 27))
-CONTROLS: Final = {ProviderId.CLAUDE_CLI: ("K01", "K02"), ProviderId.AGY_CLI: ("K02",)}
+CONTROLS: Final = {
+    ProviderId.CLAUDE_CLI: ("K01", "K02"),
+    ProviderId.AGY_CLI: ("K02",),
+    ProviderId.CODEX_CLI: ("K01", "K02"),
+    ProviderId.GROK_CLI: ("K01", "K02"),
+}
 PROVENANCES: Final = frozenset({"CAPTURED", "DOC", "SYNTHETIC"})
-KINDS: Final = frozenset({"call", "status", "version", "watch", "model", "not_applicable"})
+KINDS: Final = frozenset(
+    {"call", "status", "version", "watch", "model", "not_applicable", "owned_tool_fault"}
+)
 TAIL_CHARS: Final = 8192
 """The runner keeps the last 8 KiB of each stream for ``classify`` (task B6)."""
 NOT_APPLICABLE: Final = "N/A"
 
 _R = BrainReason
-# (title, Claude, Gemini): the expected reason of each scenario; None is an answer (OK).
-MATRIX: Final[dict[str, tuple[str, BrainReason | str | None, BrainReason | str | None]]] = {
-    "S01": ("schema-valid answer", None, None),
-    "S02": ("schema not satisfied", _R.INVALID_OUTPUT, _R.INVALID_OUTPUT),
-    "S03": ("exit 0, empty output", _R.CLI_ERROR, _R.CLI_ERROR),
-    "S04": ("exit 0 carrying a failure", _R.CLI_ERROR, _R.CLI_ERROR),
-    "S05": ("an answer with a failing exit (M01)", _R.CLI_ERROR, _R.CLI_ERROR),
-    "S06": ("answer only in free text (M04)", _R.INVALID_OUTPUT, _R.INVALID_OUTPUT),
-    "S07": ("output cut in the middle", _R.CLI_ERROR, _R.CLI_ERROR),
-    "S08": ("two final results", _R.AMBIGUOUS_OUTPUT, _R.AMBIGUOUS_OUTPUT),
-    "S09": ("a tool enabled or requested", _R.LOCKDOWN_VIOLATION, None),
-    "S10": ("sign-in needed, seen in a call", _R.NOT_SIGNED_IN, _R.NOT_SIGNED_IN),
-    "S11": ("sign-in needed, status or live stop", _R.NOT_SIGNED_IN, _R.NOT_SIGNED_IN),
-    "S12": ("version mismatch", _R.VERSION_MISMATCH, _R.VERSION_MISMATCH),
-    "S13": ("usage limit with a reset", _R.QUOTA_EXHAUSTED, _R.CLI_ERROR),
-    "S14": ("usage limit without a reset", _R.QUOTA_EXHAUSTED, _R.CLI_ERROR),
-    "S15": ("server throttle, not the limit (M31)", _R.SERVER_THROTTLED, _R.CLI_ERROR),
-    "S16": ("model id refused", _R.MODEL_REJECTED, _R.MODEL_REJECTED),
-    "S17": ("overloaded", _R.OVERLOADED, _R.CLI_ERROR),
-    "S18": ("the runner's deadline", _R.TIMEOUT, _R.TIMEOUT),
-    "S19": ("cancelled by core", _R.CANCELLED, _R.CANCELLED),
-    "S20": ("over the memory cap", _R.RESOURCE_LIMIT, _R.RESOURCE_LIMIT),
-    "S21": ("over the output cap", _R.OUTPUT_TOO_LARGE, _R.OUTPUT_TOO_LARGE),
-    "S22": ("binary cannot be executed", _R.SPAWN_FAILED, _R.SPAWN_FAILED),
-    "S23": ("crash by a signal", _R.CLI_ERROR, _R.CLI_ERROR),
-    "S24": ("an invalid flag", _R.CLI_ERROR, _R.CLI_ERROR),
-    "S25": ("auth method refused (M27)", _R.AUTH_METHOD_REFUSED, NOT_APPLICABLE),
-    "S26": ("an error text in no table", _R.CLI_ERROR, _R.CLI_ERROR),
+# (title, Claude, Gemini, ChatGPT, Grok): independently typed reasons; None is an answer.
+MATRIX: Final[
+    dict[
+        str,
+        tuple[
+            str,
+            BrainReason | str | None,
+            BrainReason | str | None,
+            BrainReason | str | None,
+            BrainReason | str | None,
+        ],
+    ]
+] = {
+    "S01": ("schema-valid answer", None, None, None, None),
+    "S02": ("schema not satisfied", _R.INVALID_OUTPUT, _R.INVALID_OUTPUT, None, None),
+    "S03": ("exit 0, empty output", _R.CLI_ERROR, _R.CLI_ERROR, _R.CLI_ERROR, _R.CLI_ERROR),
+    "S04": ("exit 0 carrying a failure", _R.CLI_ERROR, _R.CLI_ERROR, _R.CLI_ERROR, _R.CLI_ERROR),
+    "S05": (
+        "an answer with a failing exit (M01)",
+        _R.CLI_ERROR,
+        _R.CLI_ERROR,
+        _R.CLI_ERROR,
+        _R.CLI_ERROR,
+    ),
+    "S06": (
+        "answer only in free text (M04)",
+        _R.INVALID_OUTPUT,
+        _R.INVALID_OUTPUT,
+        _R.INVALID_OUTPUT,
+        _R.INVALID_OUTPUT,
+    ),
+    "S07": ("output cut in the middle", _R.CLI_ERROR, _R.CLI_ERROR, _R.CLI_ERROR, _R.CLI_ERROR),
+    "S08": (
+        "two final results",
+        _R.AMBIGUOUS_OUTPUT,
+        _R.AMBIGUOUS_OUTPUT,
+        _R.AMBIGUOUS_OUTPUT,
+        _R.AMBIGUOUS_OUTPUT,
+    ),
+    "S09": (
+        "a tool enabled or requested",
+        _R.LOCKDOWN_VIOLATION,
+        None,
+        _R.LOCKDOWN_VIOLATION,
+        _R.LOCKDOWN_VIOLATION,
+    ),
+    "S10": (
+        "sign-in needed, seen in a call",
+        _R.NOT_SIGNED_IN,
+        _R.NOT_SIGNED_IN,
+        _R.NOT_SIGNED_IN,
+        _R.CLI_ERROR,
+    ),
+    "S11": (
+        "sign-in needed, status or live stop",
+        _R.NOT_SIGNED_IN,
+        _R.NOT_SIGNED_IN,
+        _R.NOT_SIGNED_IN,
+        _R.NOT_SIGNED_IN,
+    ),
+    "S12": (
+        "version mismatch",
+        _R.VERSION_MISMATCH,
+        _R.VERSION_MISMATCH,
+        _R.VERSION_MISMATCH,
+        _R.VERSION_MISMATCH,
+    ),
+    "S13": (
+        "usage limit with a reset",
+        _R.QUOTA_EXHAUSTED,
+        _R.CLI_ERROR,
+        _R.CLI_ERROR,
+        _R.CLI_ERROR,
+    ),
+    "S14": (
+        "usage limit without a reset",
+        _R.QUOTA_EXHAUSTED,
+        _R.CLI_ERROR,
+        _R.CLI_ERROR,
+        _R.CLI_ERROR,
+    ),
+    "S15": (
+        "server throttle, not the limit (M31)",
+        _R.SERVER_THROTTLED,
+        _R.CLI_ERROR,
+        _R.CLI_ERROR,
+        _R.CLI_ERROR,
+    ),
+    "S16": (
+        "model id refused",
+        _R.MODEL_REJECTED,
+        _R.MODEL_REJECTED,
+        _R.MODEL_REJECTED,
+        _R.MODEL_REJECTED,
+    ),
+    "S17": ("overloaded", _R.OVERLOADED, _R.CLI_ERROR, _R.CLI_ERROR, _R.CLI_ERROR),
+    "S18": ("the runner's deadline", _R.TIMEOUT, _R.TIMEOUT, _R.TIMEOUT, _R.TIMEOUT),
+    "S19": ("cancelled by core", _R.CANCELLED, _R.CANCELLED, _R.CANCELLED, _R.CANCELLED),
+    "S20": (
+        "over the memory cap",
+        _R.RESOURCE_LIMIT,
+        _R.RESOURCE_LIMIT,
+        _R.RESOURCE_LIMIT,
+        _R.RESOURCE_LIMIT,
+    ),
+    "S21": (
+        "over the output cap",
+        _R.OUTPUT_TOO_LARGE,
+        _R.OUTPUT_TOO_LARGE,
+        _R.OUTPUT_TOO_LARGE,
+        _R.OUTPUT_TOO_LARGE,
+    ),
+    "S22": (
+        "binary cannot be executed",
+        _R.SPAWN_FAILED,
+        _R.SPAWN_FAILED,
+        _R.SPAWN_FAILED,
+        _R.SPAWN_FAILED,
+    ),
+    "S23": ("crash by a signal", _R.CLI_ERROR, _R.CLI_ERROR, _R.CLI_ERROR, _R.CLI_ERROR),
+    "S24": ("an invalid flag", _R.CLI_ERROR, _R.CLI_ERROR, _R.CLI_ERROR, _R.CLI_ERROR),
+    "S25": (
+        "auth method refused (M27)",
+        _R.AUTH_METHOD_REFUSED,
+        NOT_APPLICABLE,
+        NOT_APPLICABLE,
+        NOT_APPLICABLE,
+    ),
+    "S26": ("an error text in no table", _R.CLI_ERROR, _R.CLI_ERROR, _R.CLI_ERROR, _R.CLI_ERROR),
 }
-# The brain plan's conformance rule: Claude and Gemini need CAPTURED S01, S02 and S10 or S11.
+# The brain plan's conformance rule: every provider needs CAPTURED S01, S02 and S10 or S11.
+# ChatGPT (task B13): S02 is CAPTURED with a schema-VALID answer (case3 of 2026-10-24: codex's
+# --output-schema enforced the schema on an unsatisfiable prompt; the semantic mismatch is core's
+# grounding, task B2), so its expected reason is None; S25 is NOT_APPLICABLE (no API-key sign-in
+# surface exists for codex, and the OPENAI_* environment names are forbidden by the spec).
+# Grok S02 also satisfies its schema despite a conflicting prompt; B2 owns semantic grounding.
+# Its call sign-out/quota/throttle/overload texts are uncaptured, so they stay CLI_ERROR.
+# Grok S09 has a SYNTHETIC controlled-pipe adapter only. Acceptance additionally needs the
+# exact fixture payload on the real authenticated UID1120/1134 route; it is no vendor capture.
+# S25 has no captured typed API-method field in this account route; this is not a claim
+# that Grok CLI cannot support API keys.
 REQUIRED_CAPTURED: Final = (("S01",), ("S02",), ("S10", "S11"))
 
 _TOP_KEYS: Final = frozenset(
@@ -153,7 +278,7 @@ def load(path: Path) -> Fixture:
     assert set(expect) == _EXPECT_KEYS, path
     now = datetime.strptime(given["now_utc"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=UTC)
     stop = _optional_text(given["stop"])
-    return Fixture(
+    fixture = Fixture(
         path=path,
         scenario=body["scenario"],
         provider=ProviderId(body["provider"]),
@@ -176,6 +301,24 @@ def load(path: Path) -> Fixture:
         not_applicable=_optional_text(body.get("not_applicable")),
         sha256=hashlib.sha256(raw).hexdigest(),
     )
+    if fixture.kind == "owned_tool_fault":
+        _owned_context(fixture)
+    return fixture
+
+
+def _owned_context(fixture: Fixture) -> None:
+    """Only the declared synthetic Grok S09 can use the controlled-pipe adapter."""
+    assert fixture.provider is ProviderId.GROK_CLI
+    assert fixture.scenario == "S09"
+    assert fixture.provenance == "SYNTHETIC"
+    assert fixture.kind == "owned_tool_fault"
+    assert fixture.not_applicable is None
+    assert fixture.exit_code is None
+    assert fixture.signal is None
+    assert fixture.stop is None
+    assert fixture.stderr == ""
+    assert fixture.model is not None
+    assert model_accepted(SPECS[fixture.provider], fixture.model)
 
 
 def fixture_paths() -> list[Path]:
@@ -203,6 +346,18 @@ def _reason_text(reason: BrainReason | None) -> str | None:
 def evaluate(fixture: Fixture) -> Outcome:
     """Run the fixture through the B5 code, the way the runner (task B6) will."""
     spec = SPECS[fixture.provider]
+    if fixture.kind == "owned_tool_fault":
+        _owned_context(fixture)
+        assert fixture.model is not None
+        observed = observe_owned_fixture(fixture.stdout, fixture.model)
+        # Independent raw DATA decoding is not peer authentication. This is only
+        # a corpus component; the separate exact-fixture UID route owns acceptance.
+        found = classify_attestd_tool_fault(
+            observed.decoded.provider_id,
+            observed.decoded.code.value,
+            now_utc=fixture.now_utc,
+        )
+        return Outcome(_reason_text(found.reason), found.detail_code, None, None)
     if fixture.kind == "call":
         parse = parse_stdout(fixture.provider, fixture.stdout)
         found = classify(
@@ -238,5 +393,13 @@ def evaluate(fixture: Fixture) -> Outcome:
 
 def expected_reason(scenario: str, provider: ProviderId) -> BrainReason | str | None:
     """The reason ``MATRIX`` gives a scenario for a provider (``NOT_APPLICABLE`` or a reason)."""
-    _, claude, gemini = MATRIX[scenario]
-    return claude if provider is ProviderId.CLAUDE_CLI else gemini
+    _, claude, gemini, chatgpt, grok = MATRIX[scenario]
+    if provider is ProviderId.CLAUDE_CLI:
+        return claude
+    if provider is ProviderId.AGY_CLI:
+        return gemini
+    if provider is ProviderId.CODEX_CLI:
+        return chatgpt
+    if provider is ProviderId.GROK_CLI:
+        return grok
+    raise ValueError(f"no fixture matrix column for {provider.value}")

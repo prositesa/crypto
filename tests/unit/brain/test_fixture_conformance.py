@@ -1,8 +1,9 @@
-"""The CLI fixture corpus conforms to the brain plan (task B5): every cell, its provenance, its
-outcome, and no secret.
+"""The CLI fixture corpus conforms to the brain plan (tasks B5 and B13): every cell, its
+provenance, its outcome, and no secret.
 
-The scenario matrix S01-S26 runs for both wave-1 providers (Claude, Gemini). Every cell is a file
-with its provenance (CAPTURED, DOC or SYNTHETIC) and its source; Claude and Gemini have CAPTURED
+The scenario matrix S01-S26 runs for every registered provider (Claude, Gemini, ChatGPT and Grok).
+Every cell is a file
+with its provenance (CAPTURED, DOC or SYNTHETIC) and its source; each provider has CAPTURED
 S01, S02 and S10/S11 (the plan's rule; S12 may be SYNTHETIC with a reason). Each file runs through
 the parsers and the classifier and must give the outcome it names, and its expected reason must be
 the one ``MATRIX`` gives (typed in from the plan, never read back). No file may hold an e-mail
@@ -11,8 +12,10 @@ plan B5: "Must NOT ship any unredacted transcript, any e-mail, or any token frag
 """
 
 import hashlib
+import json
 import re
 from collections import Counter
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Final
@@ -36,16 +39,29 @@ from tests.unit.brain.cli_fixtures import (
     fixture_paths,
     load,
 )
+from tests.unit.brain.owned_fault_fixture import observe_owned_fixture
 from trader_domain.brain_catalog import ProviderId, Role
 from trader_domain.brain_cli import lockdown_fault
 from trader_domain.brain_ids import cycle_id_of, request_id_of
 from trader_domain.brain_specs import SPECS
 from trader_domain.brain_wire import BrainCallResult, BrainReason, CallOutcome
+from trader_harness.supervisor.attest_client import FaultReply
+from trader_safebox.attestd.call_fault_execution import ExecutionHeldError
 
 PATHS: Final = fixture_paths()
-CAPTURE_DIRS: Final = {ProviderId.CLAUDE_CLI: "claude", ProviderId.AGY_CLI: "agy"}
+CAPTURE_DIRS: Final = {
+    ProviderId.CLAUDE_CLI: "claude",
+    ProviderId.AGY_CLI: "agy",
+    ProviderId.CODEX_CLI: "codex",
+    ProviderId.GROK_CLI: "grok",
+}
 ACCOUNT: Final = "acc_01JABCDEFGHJKMNPQRSTVWXYZ0"
-MODELS: Final = {ProviderId.CLAUDE_CLI: "sonnet", ProviderId.AGY_CLI: "gemini-3-pro"}
+MODELS: Final = {
+    ProviderId.CLAUDE_CLI: "sonnet",
+    ProviderId.AGY_CLI: "gemini-3-pro",
+    ProviderId.CODEX_CLI: "gpt-6-luna",
+    ProviderId.GROK_CLI: "grok-4.7",
+}
 NS_PER_SECOND: Final = 1_000_000_000
 LATENCY_MS: Final = 3150
 
@@ -78,12 +94,12 @@ def test_the_corpus_has_one_file_per_cell_and_nothing_else() -> None:
     cells = _cells(fixtures)
     assert set(cells) == expected
     assert [cell for cell, count in cells.items() if count > 1] == []
-    assert len(PATHS) == len(expected) == 2 * 26 + 3
+    assert len(PATHS) == len(expected) == 4 * 26 + 7
 
 
-def test_the_matrix_has_s01_to_s26_for_both_providers() -> None:
+def test_the_matrix_has_s01_to_s26_for_every_provider() -> None:
     assert tuple(MATRIX) == SCENARIOS == tuple(f"S{n:02d}" for n in range(1, 27))
-    assert all(title for title, _, _ in MATRIX.values())
+    assert all(title for title, *_ in MATRIX.values())
 
 
 @pytest.mark.parametrize("path", PATHS, ids=lambda path: f"{path.parent.name}/{path.stem}")
@@ -104,11 +120,13 @@ def test_every_cell_names_its_provenance_its_source_and_how_it_was_made() -> Non
         if fixture.provenance == "CAPTURED":
             folder = CAPTURE_DIRS[fixture.provider]
             assert fixture.source.startswith(f".cache/brain-design/captures/{folder}/")
-            assert re.search(r"\(sha256 [0-9a-f]{16}\.\.\., captured 2026-10-15\)", fixture.source)
+            assert re.search(
+                r"\(sha256 [0-9a-f]{16}\.\.\., captured 2026-10-(?:15|24)\)", fixture.source
+            )
 
 
 @pytest.mark.parametrize("provider", PROVIDERS)
-def test_claude_and_gemini_have_captured_s01_s02_and_s10_or_s11(provider: ProviderId) -> None:
+def test_every_provider_has_captured_s01_s02_and_s10_or_s11(provider: ProviderId) -> None:
     captured = {
         fixture.scenario
         for fixture in corpus()
@@ -268,9 +286,147 @@ def test_the_readme_names_the_cache_source_and_the_rules() -> None:
     for needed in (
         ".cache/brain-design/captures/claude/",
         ".cache/brain-design/captures/agy/",
+        ".cache/brain-design/captures/codex/",
+        ".cache/brain-design/captures/grok/",
         "CAPTURED",
         "SYNTHETIC",
         "redact",
         "tests never read `.cache`",
     ):
         assert needed in text, needed
+
+
+def _owned_s09_path() -> Path:
+    return FIXTURES / "grok_cli/s09-documented-tool-event.json"
+
+
+def test_owned_s09_declares_synthetic_component_and_no_cli_result() -> None:
+    fixture = load(_owned_s09_path())
+    assert fixture.provider is ProviderId.GROK_CLI
+    assert fixture.scenario == "S09"
+    assert fixture.provenance == "SYNTHETIC"
+    assert fixture.kind == "owned_tool_fault"
+    assert fixture.exit_code is None
+    assert fixture.signal is None
+    assert fixture.stop is None
+    assert fixture.expect_reason == "PROV.LOCKDOWN_VIOLATION"
+    assert fixture.expect_detail == "tool_use:attestd_tool_event"
+    assert fixture.expect_output_json is None
+    assert fixture.expect_quota_until is None
+    assert "UID1120/1134" in fixture.derivation
+    assert "no vendor capture" in fixture.source
+
+
+def test_owned_s09_observes_real_pipe_then_decodes_only_negative_data() -> None:
+    fixture = load(_owned_s09_path())
+    assert fixture.model is not None
+    observed = observe_owned_fixture(fixture.stdout, fixture.model)
+    assert observed.factory_opens == 1
+    assert observed.control_eofs == 1
+    assert observed.owner_finished
+    assert type(observed.decoded) is FaultReply
+    assert not hasattr(observed.decoded, "consume_for")
+    assert observed.decoded.provider_id is ProviderId.GROK_CLI
+    assert observed.decoded.model == fixture.model
+    assert observed.decoded.code.value == "TOOL_EVENT"
+    assert json.loads(observed.payload)["type"] == "call.fault"
+    assert b"late clean" not in observed.payload
+    assert b"fixture user" not in observed.payload
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("scenario", "S08"),
+        ("provider", "codex_cli"),
+        ("provenance", "CAPTURED"),
+        ("input.exit_code", 0),
+        ("input.signal", 9),
+        ("input.stop", "cancelled"),
+        ("input.model", "not-a-grok-model"),
+        ("input.stderr_lines", ["controlled untrusted text"]),
+    ],
+)
+def test_owned_kind_cannot_be_donated_to_another_cell_or_process_result(
+    tmp_path: Path,
+    field: str,
+    value: object,
+) -> None:
+    raw = json.loads(_owned_s09_path().read_text(encoding="utf-8"))
+    parent, separator, child = field.partition(".")
+    if separator:
+        raw[parent][child] = value
+    else:
+        raw[parent] = value
+    path = tmp_path / "invalid-owned-cell.json"
+    path.write_text(json.dumps(raw), encoding="utf-8")
+    with pytest.raises((AssertionError, ValueError)):
+        load(path)
+
+
+@pytest.mark.parametrize(
+    "stdout",
+    [
+        '{"type":"result","answer":"clean"}\n',
+        '{"metadata":{"type":"tool_call"}}\n',
+        '{"text":"quoted tool_call"}\n',
+        '{"type":"tool_ready"}\n',
+        '{"type":\n',
+    ],
+    ids=["clean", "nested", "quoted", "unrelated", "invalid"],
+)
+def test_controlled_non_events_cannot_become_a_tool_fault(stdout: str) -> None:
+    with pytest.raises(ExecutionHeldError, match="no completed bound tool observation"):
+        observe_owned_fixture(stdout, "grok-4.7")
+
+
+@pytest.mark.parametrize(
+    ("reason", "detail", "quota", "answer"),
+    [
+        pytest.param(
+            None,
+            "donated:metadata",
+            "2026-10-24T16:00:00Z",
+            '{"not":"an observed answer"}',
+            id="donated-answer-and-quota",
+        ),
+        pytest.param(
+            "PROV.CLI_ERROR",
+            "donated:failure",
+            None,
+            None,
+            id="wrong-cli-failure",
+        ),
+    ],
+)
+def test_owned_s09_expected_metadata_cannot_choose_the_observed_outcome(
+    reason: str | None,
+    detail: str | None,
+    quota: str | None,
+    answer: str | None,
+) -> None:
+    original = load(_owned_s09_path())
+    changed = replace(
+        original,
+        expect_reason=reason,
+        expect_detail=detail,
+        expect_quota_until=quota,
+        expect_output_json=answer,
+    )
+    # Only expected metadata was changed; every input/context byte stays fixed.
+    assert (
+        replace(
+            changed,
+            expect_reason=original.expect_reason,
+            expect_detail=original.expect_detail,
+            expect_quota_until=original.expect_quota_until,
+            expect_output_json=original.expect_output_json,
+        )
+        == original
+    )
+    actual = evaluate(changed)
+    assert actual.reason == "PROV.LOCKDOWN_VIOLATION"
+    assert actual.detail_code == "tool_use:attestd_tool_event"
+    assert actual.quota_until_utc is None
+    assert actual.output_json is None
+    assert actual.parse is None

@@ -724,8 +724,10 @@ def test_classify_refuses_a_wrong_call() -> None:
         _classify(parse, now=NOW.astimezone(timezone(timedelta(hours=3))))
     with pytest.raises(ValueError, match="another provider"):
         classify(AGY, 0, None, "", "", parse, now_utc=NOW)
+    with pytest.raises(ValueError, match="another provider"):
+        classify(ProviderId.GROK_CLI, 0, None, "", "", parse, now_utc=NOW)
     with pytest.raises(ValueError, match="no provider spec"):
-        classify(ProviderId.CODEX_CLI, 0, None, "", "", parse, now_utc=NOW)
+        classify(ProviderId.COPILOT_CLI, 0, None, "", "", parse, now_utc=NOW)
 
 
 # --- agy envelope ---------------------------------------------------------------------------------

@@ -574,7 +574,6 @@ def test_reserved_adapters_and_pending_providers_cannot_be_enabled_by_a_row() ->
         "gemini_api",
         "anthropic_api",
         "openai_api",
-        "grok_cli",
         "copilot_cli",
         "kimi_cli",
         "vibe_cli",
@@ -596,6 +595,16 @@ def test_a_human_row_enables_gemini() -> None:
     key = default_registry().resolve("provider.agy_cli.enabled")
     settings = build_settings(valid_bootstrap(), [row(key, "true")])
     assert settings.values["provider.agy_cli.enabled"] is True
+    assert settings.version_of(key) == 1
+
+
+def test_a_human_row_enables_grok_without_changing_its_default() -> None:
+    """B13 permits the configured adapter; an account subscription is a later runtime check."""
+    key = default_registry().resolve("provider.grok_cli.enabled")
+    defaults = build_settings(valid_bootstrap(), [])
+    assert defaults.values[key.name] is False
+    settings = build_settings(valid_bootstrap(), [row(key, "true")])
+    assert settings.values[key.name] is True
     assert settings.version_of(key) == 1
 
 

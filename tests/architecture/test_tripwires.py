@@ -34,6 +34,12 @@ from tests.architecture.rules.scope import (
     scan_scope_law,
     unused_grants,
 )
+from tests.architecture.rules.scope_brain import (
+    BRAIN_PLAN,
+    EARLY_BRAIN_GRANTS,
+    EARLY_BRAIN_PACKAGES,
+    PINNED_BRAIN_RESTRICTED,
+)
 from tests.architecture.rules.scope_kr import (
     KR_GRANTS,
     KR_PACKAGES,
@@ -100,6 +106,12 @@ ALL_GRANTS += SB_GRANTS
 BEFORE_KRAKEN_PACKAGES = CODE_PACKAGES
 CODE_PACKAGES |= KR_PACKAGES
 ALL_GRANTS += KR_GRANTS
+# The early brain (.cache/brain-design/PLAN.md): task B6 introduces the table; task B13's Codex
+# slice adds the ChatGPT provider package, both from tests/architecture/rules/scope_brain.py
+# (appended, as above).
+BEFORE_BRAIN_PACKAGES = CODE_PACKAGES
+CODE_PACKAGES |= EARLY_BRAIN_PACKAGES
+ALL_GRANTS += EARLY_BRAIN_GRANTS
 # L6: one separately pinned Linux file-vault credential import, no generic rule change.
 ALL_GRANTS += LINUX_PORT_GRANTS
 # E0 has no grant. Later tasks change the exact identity pin below alongside their rows.
@@ -785,6 +797,42 @@ def test_the_kraken_package_is_new_exists_and_names_the_plan() -> None:
     # opening the Kraken adapter opens neither its parent package nor an engine of a later phase
     assert not _may_hold_code("trader.adapters")
     assert _may_hold_code("trader.execution")  # E0 opens its home with no grant.
+
+
+# --- the early brain (.cache/brain-design/PLAN.md, tasks B6/B13): its packages and grants ------
+
+
+def test_the_early_brain_grants_name_a_file_that_exists_and_the_plan() -> None:
+    """Vacuously true while EARLY_BRAIN_GRANTS is empty; binds every row a brain task appends."""
+    for grant in EARLY_BRAIN_GRANTS:
+        assert (PROJECT_ROOT / grant.path).is_file(), grant.path
+        assert ".cache/brain-design" in grant.document, grant
+        assert grant.reason.strip(), grant
+
+
+def test_the_early_brain_adds_exactly_its_pinned_restricted_grants() -> None:
+    """The restricted rows EARLY_BRAIN_GRANTS adds (by identity against every earlier table,
+    the Kraken table included) are exactly PINNED_BRAIN_RESTRICTED, in order: empty until task
+    B6 lands its spawner row."""
+    earlier = PHASE_2_GRANTS + PHASE_3_GRANTS + PHASE_4_GRANTS + MV_GRANTS + SB_GRANTS + KR_GRANTS
+    added = new_restricted_grants(earlier, EARLY_BRAIN_GRANTS)
+    assert [(grant.path, grant.rule, grant.detail) for grant in added] == list(
+        PINNED_BRAIN_RESTRICTED
+    )
+
+
+def test_the_early_brain_packages_are_new_exist_and_name_the_plan() -> None:
+    assert not EARLY_BRAIN_PACKAGES & BEFORE_BRAIN_PACKAGES
+    assert set(_packages()) >= EARLY_BRAIN_PACKAGES
+    assert all(_may_hold_code(name) for name in EARLY_BRAIN_PACKAGES)
+    for name in EARLY_BRAIN_PACKAGES:
+        text = (SRC_ROOT / name.replace(".", "/") / "__init__.py").read_text(encoding="utf-8")
+        assert BRAIN_PLAN in text, name
+        assert not names_phase(text, 1), name
+    # B6 owns supervisor; Phase 5 already owns execution. Brain cannot claim either core home.
+    assert "trader.execution" in PHASE_5_PACKAGES
+    assert not {"trader.execution", "trader.agent"} & EARLY_BRAIN_PACKAGES
+    assert _may_hold_code("trader_harness.supervisor")
 
 
 def test_packages_that_a_later_phase_owns_are_empty() -> None:

@@ -6,15 +6,20 @@ from decimal import Decimal
 import pytest
 
 from tests.unit.execution import test_venue_models as native
+from tests.unit.execution.test_algo_table import record as algo_record
 from tests.unit.execution.test_trade_table import trade
 from tests.unit.recon import test_compare as f
+from tests.unit.recon.test_quarantine import quarantine
 from tests.unit.venues.test_venue_keys import permissions
 from trader_domain import recon_model as recon
 from trader_domain import venue_models as vm
 from trader_domain.contract_family import ContractFamily, ContractVenue
 from trader_domain.exchange_models import MarginType, PositionDirection, Side, WorkingType
+from trader_domain.exec_machine import AlgoRecord
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import HeldPosition
+from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_verdict import TakeProfitPlan
 from trader_domain.venue_keys import FindingScope, KeyReason, KeyVerdict, finding, unreported
 from trader_domain.venues import VenueId
 
@@ -404,3 +409,290 @@ def test_account_projection_never_attributes_mismatched_active_trade() -> None:
     assert result.account is not None
     assert result.account.positions[0].trade_ref == active.trade_id
     assert result.account.positions[0].stop_price == D(90)
+
+
+def flat_stop_read(at: int, row: vm.VenueAlgo) -> recon.ReadSet:
+    return f.read(
+        at,
+        segments=(
+            f.packet(at, positions=f.capture((), at=at), algos=f.capture((row,), at=at)),
+            f.packet(at, native.scope(ContractVenue.COIN_M)),
+        ),
+    )
+
+
+def test_p06_two_complete_flat_reads_cancel_only_owned_stop_by_native_id() -> None:
+    row = stop(algo_id="orphan-stop")
+    first, second = flat_stop_read(18 * f.NS, row), flat_stop_read(20 * f.NS, row)
+    local = f.local(journal_clients=frozenset({f.binding(row.client_id or "")}))
+    assert (
+        recon.orphan_stop_check(local, second, f.KEY, recon.ReconPolicy()).state
+        is recon.OrphanStopState.PENDING_FLAT
+    )
+    local = replace(local, previous_reads=(first,))
+    check = recon.orphan_stop_check(local, second, f.KEY, recon.ReconPolicy())
+    assert check.state is recon.OrphanStopState.ORPHAN
+    assert len(check.actions) == 1
+    assert check.actions[0].kind is recon.RepairKind.CANCEL_BY_ID
+    assert check.actions[0].target_id == "orphan-stop"
+    assert check.actions[0].target_store is vm.OrderStore.ALGO
+    result = recon.compare(local, second)
+    assert check.actions[0] in result.actions
+    assert any(v.table_row == "RC-P06" for v in result.verdicts)
+
+
+@pytest.mark.parametrize("field", ["positions", "orders", "algos"])
+def test_p06_unknown_required_read_never_counts_as_flat(field: str) -> None:
+    row = stop()
+    first, second = flat_stop_read(18 * f.NS, row), flat_stop_read(20 * f.NS, row)
+    local = f.local(
+        journal_clients=frozenset({f.binding(row.client_id or "")}), previous_reads=(first,)
+    )
+    missing = replace(second, segments=(f.without(second.segments[0], field), second.segments[1]))
+    assert recon.orphan_stop_check(local, missing, f.KEY, recon.ReconPolicy()).actions == ()
+    broken_history = replace(
+        first, segments=(f.without(first.segments[0], field), first.segments[1])
+    )
+    assert (
+        recon.orphan_stop_check(
+            replace(local, previous_reads=(broken_history,)), second, f.KEY, recon.ReconPolicy()
+        ).state
+        is recon.OrphanStopState.UNKNOWN
+    )
+
+
+def test_p06_nonflat_sample_resets_consecutive_flat_evidence() -> None:
+    row = stop()
+    old, first, second = (
+        flat_stop_read(16 * f.NS, row),
+        flat_stop_read(18 * f.NS, row),
+        flat_stop_read(20 * f.NS, row),
+    )
+    first = replace(
+        first,
+        segments=(
+            replace(first.segments[0], positions=f.capture((f.held(),), at=18 * f.NS)),
+            first.segments[1],
+        ),
+    )
+    local = f.local(
+        journal_clients=frozenset({f.binding(row.client_id or "")}), previous_reads=(old, first)
+    )
+    check = recon.orphan_stop_check(local, second, f.KEY, recon.ReconPolicy())
+    assert check.state is recon.OrphanStopState.PENDING_FLAT
+    assert check.actions == ()
+
+
+def test_p06_absent_quarantine_native_entry_link_keeps_stop_until_release() -> None:
+    row = stop()
+    first, second = flat_stop_read(18 * f.NS, row), flat_stop_read(20 * f.NS, row)
+    q = quarantine()
+    linked = replace(algo_record(), entry_client_id=q.binding.client_id)
+    local = f.local(
+        algos=(linked,),
+        journal_clients=frozenset({f.binding(row.client_id or "")}),
+        previous_reads=(first,),
+        quarantines=(q,),
+    )
+    check = recon.orphan_stop_check(local, second, f.KEY, recon.ReconPolicy())
+    assert check.state is recon.OrphanStopState.RETAINED
+    assert check.retained_ids == (row.algo_id,)
+    assert check.actions == ()
+    released = replace(local, quarantines=(replace(q, state=recon.QuarantineState.RELEASED),))
+    assert (
+        recon.orphan_stop_check(released, second, f.KEY, recon.ReconPolicy()).actions[0].target_id
+        == row.algo_id
+    )
+
+
+def test_p06_unknown_quarantine_link_keeps_stop_without_claiming_it_is_verified() -> None:
+    row = stop()
+    first, second = flat_stop_read(18 * f.NS, row), flat_stop_read(20 * f.NS, row)
+    local = f.local(
+        journal_clients=frozenset({f.binding(row.client_id or "")}),
+        previous_reads=(first,),
+        quarantines=(quarantine(),),
+    )
+    check = recon.orphan_stop_check(local, second, f.KEY, recon.ReconPolicy())
+    assert check.state is recon.OrphanStopState.UNKNOWN
+    assert check.actions == ()
+    assert check.retained_ids == (row.algo_id,)
+    assert recon.protection_join(local, second, f.KEY).kind is recon.ProtectionKind.FLAT
+
+
+@pytest.mark.parametrize("guard", [False, True])
+def test_p06_foreign_or_guard_stop_is_never_canceled_by_core(guard: bool) -> None:
+    row = stop(client_id="gpsL00" + "1" * 26 if guard else "external-stop")
+    first, second = flat_stop_read(18 * f.NS, row), flat_stop_read(20 * f.NS, row)
+    if guard:
+        second = replace(second, sbox_sent_cids=frozenset({f.binding(row.client_id or "")}))
+    local = f.local(
+        previous_reads=(first,),
+        journal_clients=frozenset({f.binding(row.client_id or "")}) if guard else frozenset(),
+    )
+    check = recon.orphan_stop_check(local, second, f.KEY, recon.ReconPolicy())
+    assert check.actions == ()
+
+
+def tp_context() -> tuple[recon.ReconLocalState, recon.ReadSet, recon.TakeProfitRequirement]:
+    active = replace(trade(), filled_quantity=D(1))
+    protective = stop()
+    level = TakeProfitPlan(order_type="TAKE_PROFIT_MARKET", trigger_price=D(120), quantity=D("0.5"))
+    requirement = recon.TakeProfitRequirement(native.scope(), f.KEY, active.trade_id, (level,))
+    local = f.local(
+        positions=(f.held(),),
+        trades=(active,),
+        journal_clients=frozenset({f.binding(), f.binding(protective.client_id or "")}),
+        stop_facts=(stop_fact(protective),),
+    )
+    return local, protected_read(protective), requirement
+
+
+def test_p08_missing_requirement_is_unknown_explicit_empty_plan_is_not_required() -> None:
+    local, read, requirement = tp_context()
+    assert recon.take_profit_check(local, read, f.KEY).state is recon.TakeProfitState.UNKNOWN
+    explicit = replace(local, take_profit_requirements=(replace(requirement, levels=()),))
+    assert (
+        recon.take_profit_check(explicit, read, f.KEY).state is recon.TakeProfitState.NOT_REQUIRED
+    )
+
+
+def test_p08_required_missing_tp_notifies_without_stop_breach_or_new_entry_gate() -> None:
+    local, read, requirement = tp_context()
+    local = replace(local, take_profit_requirements=(requirement,))
+    check = recon.take_profit_check(local, read, f.KEY)
+    assert check.state is recon.TakeProfitState.MISSING
+    assert check.missing == requirement.levels
+    assert check.actions[0].kind is recon.RepairKind.NOTIFY_AI
+    result = recon.compare(local, read)
+    assert recon.protection_join(local, read, f.KEY).kind is recon.ProtectionKind.VERIFIED
+    assert result.consistent
+    assert result.take_profits == (check,)
+    assert all(a.kind is recon.RepairKind.NOTIFY_AI for a in result.actions)
+    report = recon.recon_report(
+        recon.ReportIdentity("report-tp", "POLL", "SYMBOL"), local, read, result
+    )
+    assert report.take_profits == (check,)
+
+
+def tp_order() -> tuple[vm.VenueAlgo, AlgoRecord]:
+    cid = "tkpL00" + "2" * 26
+    row = stop(
+        client_id=cid,
+        algo_id="tp-level-1",
+        algo_type=vm.AlgoType.TAKE_PROFIT_MARKET,
+        trigger_price=D(120),
+        quantity=D("0.5"),
+    )
+    request = native.algo(
+        client_id=cid,
+        algo_type=vm.AlgoType.TAKE_PROFIT_MARKET,
+        trigger_price=D(120),
+        quantity=D("0.5"),
+        close_position=False,
+        reduce_only=True,
+    )
+    record = replace(algo_record(), request=request, entry_client_id=f.CID)
+    return row, record
+
+
+def test_p08_exact_current_native_tp_level_is_observed_once() -> None:
+    local, read, requirement = tp_context()
+    row, record = tp_order()
+    local = replace(
+        local,
+        algos=(record,),
+        journal_clients=local.journal_clients | {f.binding(row.client_id or "")},
+        take_profit_requirements=(requirement,),
+    )
+    read = replace(
+        read, segments=(replace(read.segments[0], algos=f.capture((stop(), row))), read.segments[1])
+    )
+    assert recon.take_profit_check(local, read, f.KEY).state is recon.TakeProfitState.VERIFIED
+    duplicate_level = replace(requirement, levels=(*requirement.levels, *requirement.levels))
+    check = recon.take_profit_check(
+        replace(local, take_profit_requirements=(duplicate_level,)), read, f.KEY
+    )
+    assert check.state is recon.TakeProfitState.MISSING
+    assert len(check.missing) == 1
+
+
+@pytest.mark.parametrize(
+    "variant", ["failed-store", "missing-link", "unknown-status", "wrong-trade"]
+)
+def test_p08_unknown_evidence_never_becomes_missing_or_verified(variant: str) -> None:
+    local, read, requirement = tp_context()
+    row, record = tp_order()
+    local = replace(
+        local,
+        algos=(record,),
+        journal_clients=local.journal_clients | {f.binding(row.client_id or "")},
+        take_profit_requirements=(requirement,),
+    )
+    if variant == "unknown-status":
+        row = row.model_copy(update={"status": vm.AlgoStatus.UNKNOWN})
+    read = replace(
+        read, segments=(replace(read.segments[0], algos=f.capture((stop(), row))), read.segments[1])
+    )
+    if variant == "failed-store":
+        read = replace(read, segments=(replace(read.segments[0], orders=None), read.segments[1]))
+    elif variant == "missing-link":
+        local = replace(local, algos=())
+    elif variant == "wrong-trade":
+        local = replace(
+            local, take_profit_requirements=(replace(requirement, trade_id="trd_" + "9" * 26),)
+        )
+    check = recon.take_profit_check(local, read, f.KEY)
+    assert check.state is recon.TakeProfitState.UNKNOWN
+    assert check.actions == ()
+
+
+def test_p06_normal_store_stop_uses_normal_native_id_namespace() -> None:
+    cid = "stpL00" + "3" * 26
+    row = f.own_order(
+        client_id=cid,
+        order_id="normal-orphan",
+        order_type=vm.AlgoType.STOP_MARKET,
+        reduce_only=True,
+    )
+
+    def sample(at: int) -> recon.ReadSet:
+        return f.read(
+            at,
+            segments=(
+                f.packet(at, orders=f.capture((row,), at=at)),
+                f.packet(at, native.scope(ContractVenue.COIN_M)),
+            ),
+        )
+
+    local = f.local(
+        previous_reads=(sample(18 * f.NS),), journal_clients=frozenset({f.binding(cid)})
+    )
+    check = recon.orphan_stop_check(local, sample(20 * f.NS), f.KEY, recon.ReconPolicy())
+    assert check.actions[0].target_id == "normal-orphan"
+    assert check.actions[0].target_store is vm.OrderStore.ORDER
+
+
+def test_p08_foreign_tp_cannot_fulfil_current_owned_native_plan() -> None:
+    local, read, requirement = tp_context()
+    row, _ = tp_order()
+    foreign = row.model_copy(update={"client_id": "external-tp"})
+    local = replace(local, take_profit_requirements=(requirement,))
+    read = replace(
+        read,
+        segments=(replace(read.segments[0], algos=f.capture((stop(), foreign))), read.segments[1]),
+    )
+    check = recon.take_profit_check(local, read, f.KEY)
+    assert check.state is recon.TakeProfitState.MISSING
+    assert check.actions[0].kind is recon.RepairKind.NOTIFY_AI
+
+
+def test_p08_requirement_revalidates_native_plan_and_account_scope() -> None:
+    local, read, requirement = tp_context()
+    bad = replace(requirement, scope=native.scope(book=RiskBook.PAPER))
+    with pytest.raises(ValueError, match="RECON_TP_SCOPE"):
+        replace(local, take_profit_requirements=(bad,))
+    local = replace(local, take_profit_requirements=(requirement,))
+    object.__setattr__(local.take_profit_requirements[0].levels[0], "quantity", "0.5")
+    with pytest.raises(ValueError, match=r"RECON_|validation error|quantity"):
+        recon.take_profit_check(local, read, f.KEY)

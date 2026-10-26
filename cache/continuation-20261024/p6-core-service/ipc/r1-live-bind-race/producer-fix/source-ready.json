@@ -1,0 +1,19 @@
+{
+  "status": "FROZEN_PRODUCER_FIX_READY_FOR_ROOT_REVIEW_AND_AFFECTED_NATIVE_NO_GATE_ACCEPTANCE",
+  "finding": "L8-IPC-R1",
+  "paths": [
+    "src/trader/sys/service/server.py"
+  ],
+  "sha256": {
+    "src/trader/sys/service/server.py": "4a654f84cea9dac839f4d3360f01fc6300904ce22f2614ee6b1b65eee9b58adc"
+  },
+  "producer_before_sha256": "ec1f7c4ddf8ef131748641708613bb7069710d76c2dc2e887c4a56ab22f27d8f",
+  "held_test_sha256": "0d81aa2f33ee18d64d2c110a477b187a0d7d936253dd90b6f2a9fa639a6c9319",
+  "proof_sha256": "765cabb0a8de50077d218b09d562a0fe04e18bbfbaf9826e2d24f509340cec62",
+  "patch_sha256": "766725997d34d57bc04a58b0eb7bf90f13e530c4338a5a377c96d6ced930002b",
+  "static_sha256": "7566b55c451a31636984ff0e1d1ec3130a564c5eec200dfd47e9558599c38a54",
+  "static_Ruff_format_mypy_GREEN": true,
+  "NET_literal_delta": [],
+  "native_runs": 0,
+  "ROOT_next": "Review source, freeze coherent archive then rerun same existing regression/affected socket scope only. Preserve original baseline. Author made no test, metadata, Git or docs change."
+}

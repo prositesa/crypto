@@ -1,0 +1,64 @@
+{
+  "finding": "L8-IPC-R1",
+  "status": "SOURCE_ONLY_PRODUCER_FIX_STATICGREEN_NATIVE_PENDING",
+  "producer_before_sha256": "ec1f7c4ddf8ef131748641708613bb7069710d76c2dc2e887c4a56ab22f27d8f",
+  "producer_after_sha256": "4a654f84cea9dac839f4d3360f01fc6300904ce22f2614ee6b1b65eee9b58adc",
+  "test_held_sha256": "0d81aa2f33ee18d64d2c110a477b187a0d7d936253dd90b6f2a9fa639a6c9319",
+  "all_top_level_other_AST_exact": true,
+  "all_old_methods_except_three_AST_exact": [
+    "__init__",
+    "path",
+    "active_clients",
+    "_parent",
+    "_prepare_path",
+    "_accept",
+    "close",
+    "_send",
+    "_row",
+    "_serve",
+    "_refuse",
+    "_stream"
+  ],
+  "changed_methods": [
+    "_close_owned",
+    "_configure_endpoint",
+    "start"
+  ],
+  "new_helpers": [
+    "_capture_endpoint",
+    "_unlink_endpoint"
+  ],
+  "descriptor_and_name_ownership": [
+    "Raw AF_UNIX SOCK_STREAM bind fails atomically if any arriving listener owns the path; no unlink on bind.",
+    "Filesystem identity captured only after successful bind in checked owned parent; socket kernel FD inode is never compared to filesystem inode.",
+    "Configure checks same captured path inode and current owner before/after group/mode setting.",
+    "Before asyncio returns the raw socket object remains this start call's owner; on failures it closes the same object. On returned server explicit handoff means Server.close owns that object.",
+    "Only sock= goes to asyncio; path= auto-unlink branch is absent; start_serving=False until configured mode/group.",
+    "Finally closes CoreServer and removes only captured same socket inode/current UID; bind failure has no captured name and preserves any arriving foreign/live listener. close wait errors still execute owned-name cleanup.",
+    "Capture/lstat failures before any positive name identity leave uncertain names untouched rather than deleting a possible replacement. No path-vs-FD inode identity or adversarial same-UID namespace-proof claim."
+  ],
+  "actual_NET_scope_readback": {
+    "scope_sha256": "131ac6b8df0baa4d3f976ee085ff58dde414ca3973fd0eaec8f4c16460e9caa0",
+    "call_name_table_contains_socket": false,
+    "call_name_table_contains_bind": false,
+    "before": [
+      "calls open_unix_connection",
+      "calls start_unix_server",
+      "imports socket"
+    ],
+    "after": [
+      "calls open_unix_connection",
+      "calls start_unix_server",
+      "imports socket"
+    ],
+    "new_literal_grants_required_under_current_scanner": [],
+    "instruction": "Do not add stale calls socket/constructs socket.socket row. ROOT may independently qualify the actual scanner; no scanner/contract/grant edit by author."
+  },
+  "frozen_outside_source": {},
+  "static_result_sha256": "7566b55c451a31636984ff0e1d1ec3130a564c5eec200dfd47e9558599c38a54",
+  "baseline_ROOT_consumed_raw_sha256": "d76848d4b0dff13511749bf27fcd34d5f7714d7338567a25f8fae8fc5bfeff7d",
+  "baseline_status": "ROOT reported actual1CALLFAIL DID NOT RAISE OSError; no setup/skip; not replayed here",
+  "stdlib_basis": "ROOT pinnedPython3.14.8 readback2f188783/stdlib760967; local Windows source7acf7979 is different and not claimed as pinned runtime evidence",
+  "native_runs": 0,
+  "Git_docs_metadata_router_calls": 0
+}

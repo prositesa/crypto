@@ -1,0 +1,103 @@
+{
+  "reviewer": "e1_contract_spotcheck, independent of IPC5/diagnostics47/ROOT metadata; author of config7 and explicitly excluded from its review",
+  "scope": "ONE integrated PR23 source review, non-config ownership only; no per-slice blocking requirement",
+  "disposition": "OTHER_NONCONFIG_REVIEW_COMPLETE_KNOWN_R1_OPEN_FINAL_REBIND_AND_ONE_GLOBAL_STATIC_SCAN_PENDING",
+  "reviewed_source": {
+    "head": "c89dec67639c3884f3b0e1d2508893f44a81d8b3",
+    "all_files": 1452,
+    "source_zip_sha256": "f3a63f6f6d892b11a05800d934b10aeca088cade3a4f086366e69ffa57b70a61",
+    "archive": "C:/Users/NSDAA/CRYPTO/.cache/continuation-20261024/linux-archives/P6-L8-SOCKET-R1-BASELINE-SOURCE",
+    "IPC5_sha256": {
+      "src/trader_domain/health_wire.py": "19e64c151ec9fbf221ed4fcbdeb987c8d2c9e74736200b37c0397409a76e3924",
+      "src/trader/sys/service/server.py": "ec1f7c4ddf8ef131748641708613bb7069710d76c2dc2e887c4a56ab22f27d8f",
+      "tests/unit/service/test_health_wire.py": "3b25c4bd42b38b3023effa0f1e1fa249da2bdce5bc808bae645fa6bae0cc7459",
+      "tests/unit/service/test_server.py": "0d81aa2f33ee18d64d2c110a477b187a0d7d936253dd90b6f2a9fa639a6c9319",
+      "tests/integration/service/test_socket_linux.py": "9116f0277f3fc3d01ad6568eb61abde2e93c54769d4028f9cb3a39f1696e063f"
+    },
+    "diagnostics47_ready_sha256": "c6ef1d830a87093027e9d2825c8a200b09964be663bcdbbbd0c2aee308a5797e",
+    "diagnostics47_author_proof_sha256": "81691f541722155ecde8e2f85e6a74641d1bc456d6d00da08efc3a1bc89ae775",
+    "primary_linux_PLAN_sha256": "e6e503bad214e0a9ef69984a7ab83d5e0b631719f5b97d20308ca73fd033ddd1",
+    "primary_lines": "L8 388–423; public read-only verbs and UID0/1002/1003, 0660 coresock, bounded lifetime; L8 whole gates remain required"
+  },
+  "independent_preservation_proof": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/continuation-20261024/p6-core-service/integrated-review/independent-nonconfig-preservation-proof-v1.json",
+    "sha256": "dc7d73b3638ced46a0aa867128d9416d682e6befeff8b83f26934cbd882bc495",
+    "method": "Read raw source and AST only; verified all47 new/final pins against frozen archive and original29 preimages; independently resolved every old wrapper namespace binding; actual scanner source read without executing it."
+  },
+  "open_findings": [
+    {
+      "id": "L8-IPC-R1",
+      "priority": 2,
+      "origin": "Existing ROOT independent review; independently confirmed, not a duplicate newly counted defect",
+      "path": "src/trader/sys/service/server.py",
+      "lines": [
+        214,
+        219
+      ],
+      "source_sha256": "ec1f7c4ddf8ef131748641708613bb7069710d76c2dc2e887c4a56ab22f27d8f",
+      "problem": "asyncio.start_unix_server(path=...) delegates to pinned Python3.14 create_unix_server, which removes an existing socket before bind. cleanup_socket=False affects close cleanup only. A real live endpoint arriving after _prepare_path is unlinked and replaced; this violates the server's stated live/foreign endpoint preservation.",
+      "required_change": "Use an explicitly owned AF_UNIX socket with raw bind (no pre-bind auto-unlink), transfer sock= to asyncio, and preserve FD/path ownership on every exception/cancellation path. Retain the actual kernel-arrival regression unchanged.",
+      "independent_primary_evidence": {
+        "pinned_stdlib_readback": "C:/Users/NSDAA/CRYPTO/.cache/continuation-20261024/p6-core-service/ipc/ROOT-pinned-asyncio-unlink-readback.json",
+        "stdlib_module_sha256": "760967defab5b28d611c46d7dbd51fd734679837a87a0673837ca5bdff8b1a41",
+        "saved_regression": "tests/unit/service/test_server.py:526–567"
+      },
+      "actual_baseline_qualification": {
+        "source": "c89dec67639c3884f3b0e1d2508893f44a81d8b3",
+        "files": 1452,
+        "exit": 1,
+        "source_unchanged": true,
+        "raw_sha256": "d76848d4b0dff13511749bf27fcd34d5f7714d7338567a25f8fae8fc5bfeff7d",
+        "outcome": "1 product CALL failure at pytest.raises OSError / DID NOT RAISE; zero error/skip/deselection; actual kernel listener installed after checked absence. No passing acceptance inferred.",
+        "author_of_this_review_executed_native": false
+      },
+      "status": "OPEN, ROOT-authorized other owner preparing producer repair; final source and exact fourth NET binding pending"
+    }
+  ],
+  "resolved_findings": [
+    {
+      "id": "L8-METADATA-R2",
+      "priority": 2,
+      "path": "tests/architecture/rules/scope.py",
+      "lines": [
+        820,
+        827
+      ],
+      "paired_test": "tests/architecture/test_tripwires.py:1434–1435",
+      "problem": "Initial grant details used calls asyncio.open_unix_connection / calls asyncio.start_unix_server, but actual _call_findings at1048–1054 emits calls plus attribute name without asyncio. Exact apply_grants cannot consume those two violations and unused-grant scan would retain them.",
+      "source_resolution": "ROOT a5ea4bc26 normalized only those two constants in grants and paired literal test. Independent full AST inverse proved no scanner/rule/capability change.",
+      "resolved_source_pins": {
+        "tests/architecture/rules/scope.py": "131ac6b8df0baa4d3f976ee085ff58dde414ca3973fd0eaec8f4c16460e9caa0",
+        "tests/architecture/test_tripwires.py": "1573e52fe6d242afb666f375f48c7ccb9d01bbafeb8ffb4beedb1a6c87f7fbc7"
+      },
+      "proof": "C:/Users/NSDAA/CRYPTO/.cache/continuation-20261024/p6-core-service/metadata/source-proof-v3-normalization.json",
+      "status": "SOURCE_CLOSED; rebind fourth exact NET raw socket row and run one authorized actual-source global static pass before expensive gate"
+    }
+  ],
+  "reviewed_nonfindings": [
+    "Wire L0 imports only native domain models/canonical codec/Pydantic; closed discriminated verbs, frozen strict fields and native-int v1, unique bounded symbols, 4-byte cap checked before body, exact canonical round-trip, fixed refusal text.",
+    "Server obtains exact kernel SO_PEERCRED before readexactly/header/body/health/view/subscriptions. Config cannot widen nonempty allowset beyond0/1002/1003. Patched unit positives explicitly are seams; actual UID1000 refusal is separate evidence.",
+    "PublicMarketHub Protocol matches actual MarketHub.view/health/subscribe_events signatures in session.py:835–888. Rows use actual immutable native snapshots/verdicts; no watch/unwatch/default rewrite, signer, private stream, execution or provider authority.",
+    "Stream task/feed ownership is explicit: counted bounded DROP_OLDEST queue; pending getter and disconnect task cancelled/awaited in finally; subscription.close always; disconnect/second request releases consumer; listener shutdown cancels/awaits owned tasks.",
+    "Path checks reject foreign/non-socket endpoints and unsafe parent chains, stale removal requires same owned inode and actual refusal. Known R1 remains the one exception in startup. Existing close preserves replaced inode.",
+    "Diagnostics18 implementations retain normalized imports and all nonimport AST/literals;18 compatibility wrappers statically forward every original binding, preserve2 explicit __all__ lists and16 old implicit public-name sets;10 consumer changes are import targets only, sole test change retargets one actual implementation monkeypatch literal with all assertions retained.",
+    "No actual Admin AST import points back to trader.sys after relocation, so moving old diagnostics removes the source graph back-edge. Old39 test import paths remain as compatibility coverage; no native compatibility pass claimed.",
+    "Scope old34 declarations/scanners and old grant objects exact; only old phase3 package/path tables gain the precise diagnostics destination. Old68 tripwire declarations exact. Static diagnostic test now scans actual new implementation and allows only the two prior logical owners or dot descendants; spoofed Admin prefixes remain refused."
+  ],
+  "limits": {
+    "self_authored_config7_reviewed": false,
+    "lifetime6_review_owned_elsewhere": true,
+    "source_mutations_by_reviewer": 0,
+    "Git_mutations": 0,
+    "product_runtime_imports": 0,
+    "native_pytest_Docker_router_paid_calls": 0,
+    "first_general_L8_native": "PENDING",
+    "actual_allowed_kernel_UID_positive": "PENDING; unit peer patch and ordinary UID1000 negative are not a positive",
+    "recorded_loopback_positive": "PENDING; integration source uses actual Phase3 replay/hub plus AF_UNIX, with allowed-UID branch required",
+    "global_static_pass": "ROOT authorized exactly one after repaired producer and exact fourth NET row; deferred to avoid knowingly stale grant inputs",
+    "whole_L8_phase6_merge_acceptance": false,
+    "no_claimed_credential_or_account_reads": true,
+    "no_new_product_obligations": "No direct-child socket-name rule, invented UID/trust bit, extra source grant, relaxed scanner or old-cohort replay required."
+  },
+  "next": "Read final raw-socket producer and ROOT exact fourth NET adoption as SAME review resolution; bind actual bytes, inspect ownership/cancellation delta, then run only the one authorized global source/static rules pass. Preserve this v1 and original R1 failure. ROOT handles affected native tests, authentic UID packet, authoritative gates/HANDOFF/Git."
+}

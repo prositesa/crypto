@@ -1,0 +1,350 @@
+--- a/tests/unit/execution/test_intent_table.py
++++ b/tests/unit/execution/test_intent_table.py
+@@ -11,13 +11,13 @@
+ from tests.unit.execution.test_plan import approval, dispatch, facts
+ from tests.unit.risk.support import make_verdict
+ from trader_domain import exec_machine as m
+-from trader_domain.exchange_models import OrderStatus
+-from trader_domain.guard_wire import GateOrigin
++from trader_domain.exchange_models import OrderStatus, Side
++from trader_domain.guard_wire import GateEffect, GateOrigin
+ from trader_domain.outcomes import classify_read_outcome
+ from trader_domain.risk_codes import RiskCode
+ from trader_domain.risk_intent import IntentEffect
+ from trader_domain.risk_verdict import ApprovedOrderIntent, VerdictDecision
+-from trader_domain.venue_models import OrderRequest, VenueResult
++from trader_domain.venue_models import AlgoRequest, OrderRequest, VenueResult
+ 
+ 
+ def received() -> m.IntentRecord:
+@@ -139,7 +139,18 @@
+     own = approved()
+     sent, _ = m.intent_step(own, tx(own))
+     assert sent.request is not None
+-    primary = normal.order(m.OrderState.UNKNOWN, client_id=sent.request.client_id)
++    primary = normal.order(
++        m.OrderState.UNKNOWN,
++        client_id=sent.request.client_id,
++        scope=sent.scope,
++        key=sent.key,
++        family=sent.family,
++        pre_dispatch_position=normal.position(sent.scope, key=sent.key, family=sent.family),
++        sent_mono_ns=trades.NOW - 2,
++        sent_exchange_ms=0,
++        acceptance_horizon_mono_ns=trades.NOW - 1,
++        quantity=approval().quantity,
++    )
+     result, effects = m.intent_step(
+         sent, m.IntentOrderEvidence(primary, None, approval().stop, None)
+     )
+@@ -152,7 +163,18 @@
+     sent, _ = m.intent_step(own, tx(own))
+     assert sent.request is not None
+     primary = normal.order(
+-        m.OrderState.FILLED, client_id=sent.request.client_id, last_source=m.EvidenceSource.QUERY
++        m.OrderState.FILLED,
++        client_id=sent.request.client_id,
++        last_source=m.EvidenceSource.QUERY,
++        scope=sent.scope,
++        key=sent.key,
++        family=sent.family,
++        pre_dispatch_position=normal.position(sent.scope, key=sent.key, family=sent.family),
++        sent_mono_ns=trades.NOW - 2,
++        sent_exchange_ms=0,
++        acceptance_horizon_mono_ns=trades.NOW - 1,
++        quantity=approval().quantity,
++        cumulative_quantity=approval().quantity,
+     )
+     result, effects = m.intent_step(
+         sent, m.IntentOrderEvidence(primary, None, approval().stop, None)
+@@ -166,7 +188,18 @@
+     own = approved()
+     sent, _ = m.intent_step(own, tx(own))
+     assert sent.request is not None
+-    primary = normal.order(state, client_id=sent.request.client_id)
++    primary = normal.order(
++        state,
++        client_id=sent.request.client_id,
++        scope=sent.scope,
++        key=sent.key,
++        family=sent.family,
++        pre_dispatch_position=normal.position(sent.scope, key=sent.key, family=sent.family),
++        sent_mono_ns=trades.NOW - 2,
++        sent_exchange_ms=0,
++        acceptance_horizon_mono_ns=trades.NOW - 1,
++        quantity=approval().quantity,
++    )
+     failed, _ = m.intent_step(sent, m.IntentOrderEvidence(primary, None, approval().stop, None))
+     assert failed.state is m.IntentState.FAILED
+ 
+@@ -187,6 +220,13 @@
+         order_id="native-primary",
+         last_source=m.EvidenceSource.QUERY,
+         last_observed_mono_ns=trades.NOW,
++        scope=sent.scope,
++        key=sent.key,
++        family=sent.family,
++        pre_dispatch_position=normal.position(sent.scope, key=sent.key, family=sent.family),
++        sent_mono_ns=trades.NOW - 2,
++        sent_exchange_ms=0,
++        acceptance_horizon_mono_ns=trades.NOW - 1,
+     )
+     native_query = normal.snapshot(primary, OrderStatus.FILLED, quantity, order_id="native-primary")
+     accepted = classify_read_outcome(http_status=200)
+@@ -211,7 +251,15 @@
+     assert native_algo is not None
+     assert native_algo.snapshot is not None
+     stop = type(native_algo.snapshot).model_validate(
+-        native_algo.snapshot.model_copy(update={"trigger_price": sent.approval.stop.trigger_price}),
++        native_algo.snapshot.model_copy(
++            update={
++                "scope": sent.scope,
++                "key": sent.key,
++                "family": sent.family,
++                "client_id": "stpP00" + "0" * 26,
++                "trigger_price": sent.approval.stop.trigger_price,
++            }
++        ),
+         strict=True,
+     )
+     now = trades.NOW + 2
+@@ -252,3 +300,55 @@
+     stale = replace(proof, position=replace(proof.position, observed_mono_ns=trades.NOW))
+     with pytest.raises(ValueError, match="E2_STALE_PROTECTION_READ"):
+         m.intent_step(sent, m.IntentOrderEvidence(primary, stale, sent.approval.stop, query))
++
++
++@pytest.mark.parametrize("shape", ["opening", "reduce_only", "whole_position"])
++def test_reducing_verdict_authorizes_only_native_safety_algo(shape: str) -> None:
++    own = received()
++    verdict = make_verdict(
++        effect=IntentEffect.RISK_REDUCING,
++        approved_quantity=None,
++        approved_notional_usd=None,
++        approved_notional_fraction=None,
++        effective_leverage=None,
++        margin_type=None,
++        margin_asset=None,
++        max_loss_fraction=None,
++        worst_case_loss_r=None,
++        risk_reward_net=None,
++        liq_price_estimate=None,
++        liq_distance_fraction=None,
++        liq_required_fraction=None,
++        cvar_contribution_fraction=None,
++        valid_until_utc_ns=None,
++        reservation_id=None,
++    )
++    ready, _ = m.intent_step(own, m.IntentDecisionEvidence(own.created_utc_ns, verdict, None))
++    native = dispatch().protection.stop
++    assert native.envelope is not None
++    request = AlgoRequest.model_validate(
++        native.model_copy(
++            update={
++                "envelope": replace(native.envelope, effect=GateEffect.RISK_REDUCING),
++                "side": Side.BUY if shape == "opening" else Side.SELL,
++                "quantity": None if shape == "whole_position" else Decimal(1),
++                "reduce_only": shape == "reduce_only",
++                "close_position": shape == "whole_position",
++            }
++        ),
++        strict=True,
++    )
++    changed, effects = m.intent_step(
++        ready,
++        m.IntentDispatchEvidence(
++            own.created_utc_ns + 1, own.created_utc_ns + 1, 5_000_000_000, verdict, request
++        ),
++    )
++    if shape == "opening":
++        assert changed.state is m.IntentState.REJECTED
++        assert effects == (m.IntentEffectKind.RELEASE_RESERVATION,)
++        assert changed.dispatch_keys == ()
++    else:
++        assert changed.state is m.IntentState.DISPATCHED
++        assert effects == (m.IntentEffectKind.DISPATCH_RECORDED,)
++        assert changed.request == request
+--- a/tests/unit/execution/test_trade_table.py
++++ b/tests/unit/execution/test_trade_table.py
+@@ -336,3 +336,119 @@
+     )
+     held, _ = m.trade_step(own, m.TradeReconcileEvidence(proof(own), None, wrong))
+     assert held.state is m.TradeState.CLOSING
++
++
++@pytest.mark.parametrize(
++    "distinct", [False, True], ids=["duplicate_native_stop", "two_native_stops"]
++)
++def test_quantity_cover_counts_native_stop_identity_once(distinct: bool) -> None:
++    own = trade(m.TradeState.OPEN_UNPROTECTED)
++    facts = proof(own)
++    assert facts.algos.result.snapshot is not None
++    native = facts.algos.result.snapshot[0]
++    first = type(native).model_validate(
++        native.model_copy(update={"quantity": D(1), "reduce_only": True, "close_position": False}),
++        strict=True,
++    )
++    second = (
++        type(native).model_validate(
++            first.model_copy(
++                update={"algo_id": "second-native-stop", "client_id": "stpL00" + "2" * 26}
++            ),
++            strict=True,
++        )
++        if distinct
++        else first
++    )
++    observed = replace(
++        facts,
++        algos=replace(
++            facts.algos, result=VenueResult(classify_read_outcome(http_status=200), (first, second))
++        ),
++    )
++    changed, effects = m.trade_step(own, m.TradeReconcileEvidence(observed, None, None))
++    if distinct:
++        assert changed.state is m.TradeState.OPEN_PROTECTED
++        assert effects == ()
++    else:
++        assert changed.state is m.TradeState.OPEN_UNPROTECTED
++        assert changed.protection_verified_mono_ns is None
++        assert m.TradeEffectKind.PROTECTION_MISSING in effects
++
++
++@pytest.mark.parametrize("entry_side", [Side.BUY, Side.SELL])
++def test_opposite_position_cannot_verify_this_trade_direction(entry_side: Side) -> None:
++    trigger = D(90) if entry_side is Side.BUY else D(110)
++    own = replace(
++        trade(m.TradeState.OPEN_UNPROTECTED),
++        entry_side=entry_side,
++        stop=trade().stop.model_copy(update={"trigger_price": trigger}),
++    )
++    facts = proof(own)
++    position = facts.position.result.snapshot
++    assert position is not None
++    opposite = type(position).model_validate(
++        position.model_copy(
++            update={
++                "signed_quantity": D(-2) if entry_side is Side.BUY else D(2),
++                "mark_price": D(80) if entry_side is Side.BUY else D(120),
++                "liquidation_price": D(100) if entry_side is Side.BUY else D(80),
++            }
++        ),
++        strict=True,
++    )
++    assert facts.algos.result.snapshot is not None
++    native = facts.algos.result.snapshot[0]
++    stop = type(native).model_validate(
++        native.model_copy(
++            update={
++                "side": Side.BUY if entry_side is Side.BUY else Side.SELL,
++                "trigger_price": trigger,
++            }
++        ),
++        strict=True,
++    )
++    observed = replace(
++        facts,
++        ledger_quantity=opposite.signed_quantity,
++        position=replace(
++            facts.position, result=VenueResult(classify_read_outcome(http_status=200), opposite)
++        ),
++        algos=replace(
++            facts.algos, result=VenueResult(classify_read_outcome(http_status=200), (stop,))
++        ),
++    )
++    changed, effects = m.trade_step(own, m.TradeReconcileEvidence(observed, None, None))
++    assert changed.state is not m.TradeState.OPEN_PROTECTED
++    assert changed.protection_verified_mono_ns is None
++    assert m.TradeEffectKind.VERIFY in effects
++
++
++@pytest.mark.parametrize("change", ["read_503", "uncertain", "move"])
++def test_current_protection_uncertainty_rearms_original_deadline(change: str) -> None:
++    own = trade(m.TradeState.OPEN_UNPROTECTED)
++    verified, _ = m.trade_step(own, m.TradeReconcileEvidence(proof(own), None, None))
++    assert verified.state is m.TradeState.OPEN_PROTECTED
++    assert verified.protection_verified_mono_ns == NOW + 1
++    if change == "read_503":
++        facts = proof(verified, now=NOW + 2)
++        failed = replace(
++            facts,
++            position=replace(
++                facts.position, result=VenueResult(classify_read_outcome(http_status=503), None)
++            ),
++        )
++        evidence: m.TradeEvidence = m.TradeReconcileEvidence(failed, None, None)
++    elif change == "uncertain":
++        evidence = m.TradeCommandEvidence(m.TradeAction.UNCERTAIN, None, NOW + 2, None)
++    else:
++        native = algo.record().request
++        tighter = type(native).model_validate(
++            native.model_copy(update={"trigger_price": D(95)}), strict=True
++        )
++        evidence = m.TradeCommandEvidence(m.TradeAction.ADJUST, tighter, NOW + 2, None)
++    changed, _ = m.trade_step(verified, evidence)
++    assert changed.protection_deadline_mono_ns == DEADLINE
++    _, effects = m.trade_step(changed, m.TimerEvidence(DEADLINE))
++    assert m.TradeEffectKind.PROTECTION_MISSING in effects
++    assert m.TradeEffectKind.EMERGENCY_CLOSE in effects
+--- a/tests/unit/execution/test_plan.py
++++ b/tests/unit/execution/test_plan.py
+@@ -285,7 +285,7 @@
+                 "reduce_only": True,
+                 "stp": StpMode.EXPIRE_MAKER,
+                 "client_id": client_id(
+-                    dispatch_key, ClientIdRole.EMG, BookLetter.LIVE, key.venue, 0
++                    dispatch_key, ClientIdRole.EMG, BookLetter.PAPER, key.venue, 0
+                 ),
+                 "envelope": replace(
+                     ordinary.envelope, origin=GateOrigin.SYSTEM, effect=GateEffect.RISK_REDUCING
+@@ -379,7 +379,13 @@
+         event_time_ms=1,
+         ownership=Ownership.OWN,
+     )
+-    return context, (fill,), inputs.capabilities
++    return (
++        context,
++        (fill,),
++        VenueCapabilities.model_validate(
++            inputs.capabilities.model_copy(update={"scope": own.scope}), strict=True
++        ),
++    )
+ 
+ 
+ def test_protection_plan_uses_actual_position_and_unique_owned_fills() -> None:
+@@ -415,3 +421,35 @@
+         ),
+         plan.Refusal,
+     )
++
++
++@pytest.mark.parametrize("side", [Side.BUY, Side.SELL])
++@pytest.mark.parametrize("tif", [TimeInForce.GTX, TimeInForce.GTC])
++def test_resting_entry_can_wait_inside_the_opposite_quote(side: Side, tif: TimeInForce) -> None:
++    original = approval()
++    assert original.entry_price is not None
++    assert original.provenance is not None
++    trigger = original.stop.trigger_price if side is Side.BUY else D(84_000)
++    native = ApprovedOrderIntent.model_validate(
++        original.model_copy(
++            update={
++                "side": side,
++                "time_in_force": tif,
++                "stop": original.stop.model_copy(update={"trigger_price": trigger}),
++                "provenance": original.provenance.model_copy(update={"declared_stop": trigger}),
++            }
++        )
++    ).sealed()
++    inputs = replace(
++        facts(native),
++        best_opposite=original.entry_price + D("0.1")
++        if side is Side.BUY
++        else original.entry_price - D("0.1"),
++        liquidation_price=D(80_000) if side is Side.BUY else D(90_000),
++    )
++    result = plan.plan_dispatch(native, make_spec(), inputs)
++    assert isinstance(result, plan.DispatchPlan)
++    assert result.request.side is side
++    assert result.request.price == original.entry_price
++    assert result.request.tif is (Tif.GTX if tif is TimeInForce.GTX else Tif.GTD)
++    assert result.request.quantity == native.quantity

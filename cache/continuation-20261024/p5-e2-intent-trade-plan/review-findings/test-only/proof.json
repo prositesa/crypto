@@ -1,0 +1,97 @@
+{
+  "status": "TEST_ONLY_FROZEN_PRODUCER_HOLD_NATIVE_BASELINE_PENDING",
+  "tree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+  "initial_source_ready_sha256": "c5dfe9156938e3905cf75727e79d92a647d6f4a95ea98cf267197b028ba7e2e5",
+  "held_producer_and_property_pins": {
+    "src/trader_domain/exec_machine.py": "5e6819af0488adc81cfc33b4fd3db3ca7da5c7a07bad46c792b68b4faffebe2a",
+    "src/trader_domain/exec_plan.py": "b58cd55a2391617b7fd2dac44300512bb71849b7f1d29b4e6a806e95d5640f92",
+    "tests/unit/execution/test_oms_properties.py": "c55bdd2275f068b891c23319edb5695a427d84ac2142e2e0f4fe365a2bc57421"
+  },
+  "all_OWN6_current_sha256": {
+    "src/trader_domain/exec_machine.py": "5e6819af0488adc81cfc33b4fd3db3ca7da5c7a07bad46c792b68b4faffebe2a",
+    "src/trader_domain/exec_plan.py": "b58cd55a2391617b7fd2dac44300512bb71849b7f1d29b4e6a806e95d5640f92",
+    "tests/unit/execution/test_intent_table.py": "cae432d4e1d415cc111addfb452225add4a080158c08be444d6a602fb1d95442",
+    "tests/unit/execution/test_trade_table.py": "71a7f4254ad954a9366fda4ee2a066de6f975d74dc27fd8397ec79aa83cbbda9",
+    "tests/unit/execution/test_plan.py": "88568f5ded4f2d39c8c8551839666968ce5e04f80b8caca435f159090479085c",
+    "tests/unit/execution/test_oms_properties.py": "c55bdd2275f068b891c23319edb5695a427d84ac2142e2e0f4fe365a2bc57421"
+  },
+  "assert_preservation": {
+    "tests/unit/execution/test_intent_table.py": {
+      "old_test_and_helper_definitions_preserved": 11,
+      "all_original_assert_statement_ASTs_exact": true,
+      "original_assert_count": 34,
+      "new_functions": [
+        "test_reducing_verdict_authorizes_only_native_safety_algo"
+      ]
+    },
+    "tests/unit/execution/test_trade_table.py": {
+      "old_test_and_helper_definitions_preserved": 15,
+      "all_original_assert_statement_ASTs_exact": true,
+      "original_assert_count": 45,
+      "new_functions": [
+        "test_current_protection_uncertainty_rearms_original_deadline",
+        "test_opposite_position_cannot_verify_this_trade_direction",
+        "test_quantity_cover_counts_native_stop_identity_once"
+      ]
+    },
+    "tests/unit/execution/test_plan.py": {
+      "old_test_and_helper_definitions_preserved": 18,
+      "all_original_assert_statement_ASTs_exact": true,
+      "original_assert_count": 66,
+      "new_functions": [
+        "test_resting_entry_can_wait_inside_the_opposite_quote"
+      ]
+    }
+  },
+  "input_corrections": [
+    "Four normal.order call sites (five native cases): explicit sent PAPER scope/key/family, matching pre-dispatch position and actual approved quantity; coherent explicit send/horizon stamps. No normal helper or production invariant edits.",
+    "Completed-intent native stop explicitly bound to sent PAPER scope/key/family/cid; prior input failed before reaching this independent snapshot context.",
+    "SYSTEM native request cid now BookLetter.PAPER to match existing native key/request scope. All original assertions unchanged.",
+    "ProtectionContext was LIVE while capabilities were PAPER; capabilities.scope now exactly own.scope. _build_protection584-590 refused the old mismatch before planner execution. No product repair or causal product-failure credit for these invalid fixtures."
+  ],
+  "finding_witnesses": {
+    "F1": {
+      "function": "test_quantity_cover_counts_native_stop_identity_once",
+      "cases": 2,
+      "native_input": "Position2, qty-stop1 repeated as same(algo_id,client_id) vs two distinct native stops",
+      "independent_oracle": "one native stop cannot cover2; two native stops can"
+    },
+    "F2": {
+      "function": "test_opposite_position_cannot_verify_this_trade_direction",
+      "cases": 2,
+      "native_input": "BUY trade with SHORT/-ledger and valid BUY stop; SELL trade with LONG/+ledger and valid SELL stop",
+      "independent_oracle": "opposite trade direction cannot discharge this trade protection alarm"
+    },
+    "F3": {
+      "function": "test_reducing_verdict_authorizes_only_native_safety_algo",
+      "cases": 3,
+      "native_input": "Validated reducing RiskVerdict with null entry sizing/no approval; validated opening AlgoRequest vs reduce-only and whole-position controls",
+      "independent_oracle": "reduction never dispatches an opening conditional; native safety controls dispatch"
+    },
+    "F4": {
+      "function": "test_resting_entry_can_wait_inside_the_opposite_quote",
+      "cases": 4,
+      "native_input": "Sealed native BUY/SELL approval, GTX/GTC and noncrossing opposite quote; native stop/liquidation/provenance consistent",
+      "independent_oracle": "resting price may wait below ask/above bid with original price/qty unchanged and native GTX/GTD"
+    },
+    "F5": {
+      "function": "test_current_protection_uncertainty_rearms_original_deadline",
+      "cases": 3,
+      "native_input": "Actual successful native protection join then503 read, UNCERTAIN, or tightening MOVE; original deadline timer",
+      "independent_oracle": "stale verification cannot suppress original protection alarm/emergency requirement"
+    }
+  },
+  "new_case_counts_are_source_counts_not_executed_results": true,
+  "original_RED_receipt": {
+    "raw_sha256": "37dfd587d76435bfa5454ed03fac572c9593a311afe4f62640460e884794bb1c",
+    "result": "201PASS+7FAIL0errorSkip; immutable",
+    "invalid_input_cases_are_not_product_causal_failures": true
+  },
+  "static_r1_sha256": "4720bcc3e71f644e51d645f7e8683ebcfbc0042a699f0937b1a9c5c439431c08",
+  "static": "Ruff/mypy/format and syntax GREEN3 actual project context; no pytest/product imports/native",
+  "patch_sha256": "74839880931d60981867d7a7a3741de60de1b82d8d7de11b29e35b593634e6ff",
+  "old_properties_current_c55_entire_byte_exact": true,
+  "old_normal_ALGO_Journal_RM_sources_tests_not_edited": true,
+  "native_and_whole_phase_acceptance": false,
+  "next": "ROOT freeze/commit test-only packet and run only corrected original7 plus new bounded14 native cases. Keep producer HOLD until causal result/release; do not replay201 or required properties/full gate yet."
+}

@@ -237,6 +237,8 @@ LATER_PHASE_CLASSES = frozenset(
         "OkxTradeFace", "TwoLegCoordinator", "VenueEventReader",
         # the Kraken build (.cache/kr-design/PLAN.md, task KR0): reserved for KR16 and KR17
         "KrakenTradeFace", "KrakenUserStream",
+        # Phase 10 OP0: reserve the single plan/arming/fire/exit ownership.
+        "TriggerEngine", "PlanBook", "ArmingBook", "FastLane", "ExitEngine",
     }
 )  # fmt: skip
 _FILLED_IN = re.compile(r"Filled in:(?P<text>.*?)(?:\n(?=\S)|\Z)", re.DOTALL)
@@ -733,6 +735,14 @@ PHASE_4_GRANTS: tuple[Grant, ...] = (
 # The L0 risk modules live in trader_domain (a Step 1b package) as src/trader_domain/risk_*.py;
 # tests/architecture/test_risk_static.py scans both places.
 PHASE_4_PACKAGES = frozenset({"trader.risk"})
+
+# OP0 opens pure plan coordination homes, without any restricted capability.
+_PHASE_10 = "ARCHITECTURE AR-P-10"
+_PHASE_11 = "ARCHITECTURE AR-P-11"
+PHASE_10_PACKAGES = frozenset({"trader.intel", "trader.plans"})
+PHASE_11_PACKAGES: frozenset[str] = frozenset()
+PHASE_10_GRANTS: tuple[Grant, ...] = ()
+PHASE_11_GRANTS: tuple[Grant, ...] = ()
 
 # Phase 5 E0 opens only its named homes. A task must add each actual finding explicitly;
 # opening a package grants no trading, private-stream, credential or network operation.

@@ -1,0 +1,55 @@
+{
+  "status": "EXACT_RELEASED_THREE_FILES_APPLIED_ACTUAL_STATIC_GREEN_NATIVE_UNRUN",
+  "tree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+  "base_HEAD": "1dd1f375493772ec83fdd250ee90b7efcebd8b1f",
+  "root_claim": "canonical0304c06; E2mergeclaim1dd; independent34947473/merge39d6 accepted by ROOT",
+  "sync_lock": "ROOT99764LOCK_BUSY; no lock accessed/cleared",
+  "source_inventory_files": 1432,
+  "tracked_before_new2": 1430,
+  "full_source_pins_sha256": "2378da96ef62bbb71f9c5b1810bbca7dd0259acfd16da0e864a4e11b7ef20325",
+  "candidate_current_pins": {
+    "tests/unit/execution/test_oms_properties.py": "a0f46c548f4ead19bfdb2ececce9707797369aadaa299f249ada2873b524d991",
+    "tests/unit/execution/oms_property_inputs.py": "76e9e8590dac42f29b6f3060107c9e0dd1cdbbc381755ae997606686462683b8",
+    "tests/unit/execution/test_oms_property_inputs.py": "20231f67a5c9752abde1e2fa018a49b0a8da08a92f0f8e6ba8bb1fc314c915f3"
+  },
+  "all_other1430_tracked_bytes_unchanged_except_Pfile": true,
+  "applied_receipt_sha256": "f13e1566cecea3cf034fbd86819b7bc4b9f425a9a173a6a77ab52ca6092dc30f",
+  "original_proposal_f346_sha256": "f3463070cb12bbadcabc2700f43610c385c4c44cae263ba3dd91888418292e85",
+  "actual_static_sha256": "fa16e26b354a72fb01959162c250acc1948494eed43f2cf13f7b2785e74fd4e6",
+  "static_result": "Actual path Ruff/mypy/format GREEN3, syntaxPASS3; no native/tests/property/timing/product imports",
+  "namespace_proof_sha256": "2b0c17c31d84d486e800e4f9c79f9dcb53d80a24f18dcaa9ffa4ae5edf623e17",
+  "actual_dependency_context_pins": {
+    "pyproject.toml": "64515f893504a9ecdad731021f2fba3e9f3831320d4e8b3f64cc5846d185ea7c",
+    "tests/conftest.py": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+    "src/trader_domain/exec_machine.py": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+    "src/trader_domain/exec_plan.py": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e",
+    "src/trader_domain/risk_verdict.py": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+    "src/trader_domain/venue_models.py": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985",
+    "src/trader_domain/venues.py": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff",
+    "src/trader_domain/risk_records.py": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+    "src/trader_domain/risk_limits.py": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b",
+    "src/trader/config/keys.py": "60d82cd1472bde91751cc8a1310286cfe878a91a7b5dbeb63fd86991d951f85d",
+    "tests/unit/risk/support.py": "800b5569c5a036165bb9c28d8e079f2f2cafcc10265681ed6847898a59321751",
+    "tests/unit/risk/input_support.py": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea",
+    "tests/unit/domain/market_support.py": "db3c8369434803491d93db75c6a14d30c5ca415e05b88656e09644c2dfcb4894",
+    "tests/unit/domain/quality_support.py": "d74143da082b98b3b88df5127d63cf89a354bbd70b5dfc7ea8a34f31148f60c8",
+    "tests/unit/execution/test_intent_table.py": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40",
+    "tests/unit/execution/test_plan.py": "cea549e508d5967202d47d37e116f92f91c9a61ce9e5bb54eede6b1fe934a616",
+    "tests/unit/execution/test_trade_table.py": "71a7f4254ad954a9366fda4ee2a066de6f975d74dc27fd8397ec79aa83cbbda9",
+    "tests/unit/execution/test_algo_table.py": "6b6fe36aead105919a5f5effa0c6c99ced33da5560b3421243e334c1430f1f89",
+    "tests/unit/execution/test_order_table.py": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380",
+    "tests/unit/execution/test_user_events.py": "ceabcfd53418e59a5ffc692a4346fad73718e1e63a1485ce920d08692af2d71a"
+  },
+  "actual_config_keys_sha256": "60d82cd1472bde91751cc8a1310286cfe878a91a7b5dbeb63fd86991d951f85d",
+  "old_proposal_to_current_context_deltas": {
+    "src/trader/config/keys.py": {
+      "old_proposal_context": "aec8f70ab0db4ca1fedb0fba54f6d98d6303a6c06f9f414d92abb45884322783",
+      "actual": "60d82cd1472bde91751cc8a1310286cfe878a91a7b5dbeb63fd86991d951f85d"
+    }
+  },
+  "data_semantics": "Same original registry data factories used once, fresh deepcopied immutable native input values per generated example, explicit unchanged elapsed-based UTC. Actual producer/property loops/results remain uncached. Equality proof is a new separate native witness, still pending.",
+  "native_retained_qualification": "ROOT source-d912/c55 four required10000PASS receipts retain original qualification. After OP2 fixture-path change only OP2 requires new10000. Other3 require exact producer/config/namespace qualification and cold full-Pfile integration; no oldOP4thorough replay/credit.",
+  "timing_original_RED": "7PASS/4.04s>1.5; rawfe4890f5b414a04c55360595c7851e7164bd0563ce1c2ba27768485b0da370e2 preserved; new timing unmeasured, no GREENclaim",
+  "author_pytest_native_property_timing_productimports_git_docs": 0,
+  "remaining": "ROOT docs/commit/freeze; equalitywitness3, OP2only thorough10000, one cold wholePfiledev timing, required phase campaign/gates/review/merge. No fullE2/phase acceptance."
+}

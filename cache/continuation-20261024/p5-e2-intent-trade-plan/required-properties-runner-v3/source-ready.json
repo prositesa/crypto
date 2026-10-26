@@ -1,0 +1,53 @@
+{
+  "schema": "OP2-only-required-properties-runner-v3-source-ready-v1",
+  "status": "CACHE_RUNNER_READY_FOR_ROOT_REVIEW_NOT_NATIVE_RELEASED",
+  "runner": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\required-properties-runner-v3\\run_op2_thorough_v3.py",
+  "runner_sha256": "907c56fd31a09e8f18e7629cc9b1dfc500e877fe977446affa6640ece24daa86",
+  "preserved_old_d359": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\run_pinned_required_properties.py",
+    "sha256": "d359e5bfa3101c30f29df0b767c72178712882b0dfbe3245a8ff8ee142aaf8c3",
+    "unchanged": true
+  },
+  "corrected_statistics_patterns_from": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\required-properties-native-qualification\\qualify_required_properties_v3.py",
+    "sha256": "6de41ef60773f8b2172ba6444ef8485db1823b0d0555e10f1df0ad37eb5f6dd7"
+  },
+  "copied_exact_AST_functions_from_timing_helper": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\dev-timing-preparation\\run_whole_pfile_dev_timing_v1.py",
+    "sha256": "988ad692789ae13b70e04d53f50a00a5fd9cf9b38e7000f1b719b445131e50c5",
+    "functions": [
+      "sha",
+      "write_new",
+      "constants",
+      "image_identity",
+      "image_state",
+      "source_state",
+      "zip_members_match"
+    ]
+  },
+  "candidate_source_binding": {
+    "required_new_lean_input_SHA": "76e9e8590dac42f29b6f3060107c9e0dd1cdbbc381755ae997606686462683b8",
+    "selected_property_AST_sha256": "a7590f5bf5c997a1a1659784a2c1952cec58f25ca52403cf6cddb78857624289",
+    "only_node": "tests/unit/execution/test_oms_properties.py::test_op2_approved_payload_immutable_and_one_tx1_dispatch",
+    "final_archive_head": "PENDING_ROOT_FREEZE; no old d912 replay accepted",
+    "no_actual_worktree_identity_claim": true
+  },
+  "reject_fixtures": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\required-properties-runner-v3\\reject-fixtures.json",
+    "sha256": "d8615831f3a2afefe2304f5763b7a265848dec6b852b5c854b8b06cff2056847",
+    "negative_cases": 19
+  },
+  "acceptance": "Exact single OP2 node; one native marker plus actual fresh same-step gate summary/native log; native1PASS0errorFailSkip/deselected; explicit >=10000passing/0failing/max_examples10000; source/ZIP/manifest/runner/allhelperpins stable; actual pre-existing full imageID recorded before and after, same image. No old fullID invented.",
+  "command_template": [
+    "C:/Python314/python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\required-properties-runner-v3\\run_op2_thorough_v3.py",
+    "<FINAL_COHERENT_LEAN_SOURCE_ARCHIVE>",
+    "<NEW_UNIQUE_LABEL>",
+    "907c56fd31a09e8f18e7629cc9b1dfc500e877fe977446affa6640ece24daa86"
+  ],
+  "preconditions": "ROOT reviews/releases exact script and final archive after adopting perf3 and initial external equality3; keep official gate/profile/resource inputs unchanged. Fresh labels/out+archive reservation refuse automatic retry.",
+  "new_native_Docker_pytest_product_imports": 0,
+  "ROOT_review_required": true,
+  "full_E2_or_Phase5_accepted": false
+}

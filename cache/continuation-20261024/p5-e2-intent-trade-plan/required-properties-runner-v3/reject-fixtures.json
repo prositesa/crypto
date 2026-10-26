@@ -1,0 +1,87 @@
+{
+  "schema": "OP2-runner-v3-pure-parser-reject-fixtures-v1",
+  "runner_sha256": "907c56fd31a09e8f18e7629cc9b1dfc500e877fe977446affa6640ece24daa86",
+  "valid_statistics_fixture_accepted": true,
+  "valid_native_summary_fixture_accepted": true,
+  "rejections": [
+    {
+      "case": "missing_explicit_failing",
+      "rejected": true
+    },
+    {
+      "case": "9999_passing",
+      "rejected": true
+    },
+    {
+      "case": "two_failing",
+      "rejected": true
+    },
+    {
+      "case": "duplicate_header",
+      "rejected": true
+    },
+    {
+      "case": "duplicate_count_row",
+      "rejected": true
+    },
+    {
+      "case": "no_MAX_stop",
+      "rejected": true
+    },
+    {
+      "case": "wrong_MAX",
+      "rejected": true
+    },
+    {
+      "case": "unselected_node",
+      "rejected": true
+    },
+    {
+      "case": "setup_failed",
+      "rejected": true
+    },
+    {
+      "case": "extra_skip",
+      "rejected": true
+    },
+    {
+      "case": "deselected",
+      "rejected": true
+    },
+    {
+      "case": "two_passes",
+      "rejected": true
+    },
+    {
+      "case": "snapshot_skipped",
+      "rejected": true
+    },
+    {
+      "case": "missing_report",
+      "rejected": true
+    },
+    {
+      "case": "marker_only",
+      "rejected": true
+    },
+    {
+      "case": "missing_marker",
+      "rejected": true
+    },
+    {
+      "case": "duplicate_marker",
+      "rejected": true
+    },
+    {
+      "case": "missing_fresh_summary",
+      "rejected": true
+    },
+    {
+      "case": "wrong_fresh_label",
+      "rejected": true
+    }
+  ],
+  "full_image_ID_validation_and_ZIP_runner_drift_rejected": true,
+  "fixture_scope": "Synthetic parser data ONLY; no native result, test acceptance, product import, Docker inspection or execution credit.",
+  "native_runs": 0
+}

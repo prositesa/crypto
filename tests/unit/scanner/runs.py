@@ -49,7 +49,7 @@ Json = dict[str, object]
 
 def _surge_run(
     symbol: str,
-    warm: list[tuple[int, float, float]],
+    warm: list[tuple[int, Decimal, Decimal]],
     pushes: list[KlinePush],
     params: ScanFeatureParams,
 ) -> Json:

@@ -117,7 +117,7 @@ def _surge_events() -> list[Event]:
         z_60 = float((index * 7) % 13 - 4)
         vr_60 = float((index * 5) % 9)
         r_60s = z_60 / 500
-        events.append(Event(T0 + index * 750, "push", (z_60, vr_60, r_60s, 1.0 + index / 1000)))
+        events.append(Event(T0 + index * 750, "push", (z_60, vr_60, r_60s, Decimal(1) + Decimal(index) / 1000)))
     return events
 
 
@@ -129,7 +129,7 @@ def _run_surge(events: Sequence[Event]) -> list[object]:
         assert isinstance(z_60, float)
         assert isinstance(vr_60, float)
         assert isinstance(r_60s, float)
-        assert isinstance(close, float)
+        assert isinstance(close, Decimal)
         features = KlineFeatures(
             symbol="ALTUSDT", as_of_ms=event.at_ms, bar_open_ms=event.at_ms - event.at_ms % MINUTE,
             close=close, r_1s=0.0, r_5s=0.0, r_60s=r_60s, r_5m=0.0, r_15m=0.0, vr_5s=1.0,
@@ -157,7 +157,7 @@ def _rows(name: str, symbol: str) -> list[list[object]]:
 
 def _mark_events() -> list[Event]:
     return [
-        Event(int(str(e)), "mark", (float(str(p)), float(str(i)), float(str(r)), int(str(t))))
+        Event(int(str(e)), "mark", (Decimal(str(p)), Decimal(str(i)), float(str(r)), int(str(t))))
         for e, _, p, i, r, t in _rows("mark_rows", "BTCUSDT")
     ]
 
@@ -167,8 +167,8 @@ def _run_mark(events: Sequence[Event]) -> list[object]:
     out: list[object] = []
     for event in events:
         p, i, r, funding_at = event.values
-        assert isinstance(p, float)
-        assert isinstance(i, float)
+        assert isinstance(p, Decimal)
+        assert isinstance(i, Decimal)
         assert isinstance(r, float)
         assert isinstance(funding_at, int)
         scan.update(event.at_ms, p, i, r, funding_at)
@@ -178,7 +178,7 @@ def _run_mark(events: Sequence[Event]) -> list[object]:
 
 def _oi_events() -> list[Event]:
     return [
-        Event(T0 + minute * MINUTE + (minute * 7_919) % 3_000, "oi", (1_000.0 + minute * 3,))
+        Event(T0 + minute * MINUTE + (minute * 7_919) % 3_000, "oi", (Decimal(1000 + minute * 3),))
         for minute in range(150)
     ]
 
@@ -188,7 +188,7 @@ def _run_oi(events: Sequence[Event]) -> list[object]:
     out: list[object] = []
     for event in events:
         value = event.values[0]
-        assert isinstance(value, float)
+        assert isinstance(value, Decimal)
         scan.update(event.at_ms, value)
         out.append(scan.change(event.at_ms))
     return out
@@ -196,7 +196,7 @@ def _run_oi(events: Sequence[Event]) -> list[object]:
 
 def _forced_events() -> list[Event]:
     return [
-        Event(T0 + index * 1_700, "print", ("SELL" if index % 3 else "BUY", 10.0 + index))
+        Event(T0 + index * 1_700, "print", ("SELL" if index % 3 else "BUY", Decimal(10 + index)))
         for index in range(120)
     ]
 
@@ -206,7 +206,7 @@ def _run_forced(events: Sequence[Event]) -> list[object]:
     out: list[object] = []
     for event in events:
         side, volume = event.values
-        assert isinstance(volume, float)
+        assert isinstance(volume, Decimal)
         scan.update(event.at_ms, Side(str(side)), volume)
         out.append(scan.flow(event.at_ms))
     return out
@@ -219,7 +219,7 @@ def _flip_print(event: Event) -> Event:
 
 def _ticker_events() -> list[Event]:
     return [
-        Event(int(str(e)), "ticker", (float(str(q)), int(str(last))))
+        Event(int(str(e)), "ticker", (Decimal(str(q)), int(str(last))))
         for e, _, _, q, last, _ in _rows("ticker_rows", "BTCUSDT")
     ]
 
@@ -229,7 +229,7 @@ def _run_ticker(events: Sequence[Event]) -> list[object]:
     out: list[object] = []
     for event in events:
         volume, last = event.values
-        assert isinstance(volume, float)
+        assert isinstance(volume, Decimal)
         assert isinstance(last, int)
         scan.update(event.at_ms, volume, last)
         out.append(scan.features())
@@ -261,7 +261,7 @@ def _run_proxy(events: Sequence[Event]) -> list[object]:
         bid, _, ask, _ = event.values
         assert isinstance(bid, Decimal)
         assert isinstance(ask, Decimal)
-        proxy.update(event.at_ms, float(bid), float(ask))
+        proxy.update(event.at_ms, bid, ask)
         out.append(proxy.spread(event.at_ms))
     return out
 

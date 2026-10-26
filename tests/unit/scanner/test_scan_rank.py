@@ -137,7 +137,7 @@ def test_the_shortlist_holds_eligible_symbols_only() -> None:
 
 def _features(z_60: float | None, vr_60: float | None) -> KlineFeatures:
     return KlineFeatures(
-        symbol="ALTUSDT", as_of_ms=0, bar_open_ms=0, close=1.0, r_1s=0.0, r_5s=0.0, r_60s=0.0,
+        symbol="ALTUSDT", as_of_ms=0, bar_open_ms=0, close=Decimal(1), r_1s=0.0, r_5s=0.0, r_60s=0.0,
         r_5m=0.0, r_15m=0.0, vr_5s=1.0, vr_60=vr_60, ti_60=0.0, sigma_1m=0.001, z_5s=0.0,
         z_60=z_60, state=FeatureState.OK,
     )  # fmt: skip
@@ -147,7 +147,9 @@ def test_scan_components_are_ramps_and_the_rest_missing() -> None:
     components = scan_components(
         _features(-3.0, 3.0),
         fresh=True,
-        ticker=TickerFeatures(as_of_ms=0, quote_volume_24h=10.0**7.5, trades_per_s=None),
+        ticker=TickerFeatures(
+            as_of_ms=0, quote_volume_24h=Decimal("31622776.601683793"), trades_per_s=None
+        ),
         mark=MarkFeatures(
             as_of_ms=0,
             basis_bps=0.0,

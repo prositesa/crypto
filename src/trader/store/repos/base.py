@@ -116,6 +116,7 @@ def load_row[R: Record](
     *,
     verify_effect: bool = True,
 ) -> R | None:
+    validate_class_home(handle, cls)
     table, primary, _ = ROW_TABLES[cls]
     if len(primary) != len(key):
         raise RepositoryError("ROW_KEY_REFUSED")
@@ -202,11 +203,17 @@ def insert_pending(writer: WriterConnection, record: Record, sequence: int) -> N
     )
 
 
-def validate_home(handle: WriterConnection | ReaderConnection, record: Record) -> None:
-    table = ROW_TABLES[type(record)][0]
+def validate_class_home(handle: WriterConnection | ReaderConnection, cls: type[Record]) -> None:
+    if cls not in ROW_TABLES:
+        raise RepositoryError("ROW_KIND_REFUSED")
+    table = ROW_TABLES[cls][0]
     expected = "paper.db" if table.startswith("paper_") else "core.db"
     if handle.settings.path.name != expected:
         raise RepositoryError("ROW_DATABASE_HOME_REFUSED")
+
+
+def validate_home(handle: WriterConnection | ReaderConnection, record: Record) -> None:
+    validate_class_home(handle, type(record))
 
 
 def revision_of(record: Record) -> int:

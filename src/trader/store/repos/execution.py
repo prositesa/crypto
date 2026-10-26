@@ -22,7 +22,7 @@ from trader.store.repos.base import (
     replace_pending,
 )
 from trader.store.repos.models import DispatchRow, RiskCheckRow, TradeIntentRow
-from trader.store.repos.native import model_copy
+from trader.store.repos.native import intent_copy, model_copy
 from trader.store.repos.reservations import keep_pending, last_snapshot, ledger_copy, ledger_data
 from trader.store.repos.risk import append_pending, checked_record
 from trader_domain.exec_journal import DispatchRecord
@@ -41,6 +41,7 @@ from trader_domain.venues import venue_of
 if TYPE_CHECKING:
     from trader.store.connection import WriterConnection
     from trader.store.writer_thread import WriterThread
+    from trader_domain.clock import Clock
 
 
 def _money(value: object) -> Decimal | None:
@@ -48,7 +49,7 @@ def _money(value: object) -> Decimal | None:
 
 
 def intent_row(intent: TradeIntent, timestamp: int) -> TradeIntentRow:
-    intent = model_copy(TradeIntent, intent)
+    intent = intent_copy(intent)
     values = {name: getattr(intent, name) for name in TradeIntent.model_fields}
     for name in (
         "origin",
@@ -89,6 +90,28 @@ class Tx1Receipt:
     intent_id: str
     ledger: ReservationLedger
     duplicate: bool
+
+
+def _duplicate_ledger(
+    writer: WriterConnection,
+    ledger: ReservationLedger,
+    reservation_id: str,
+    event: ReservationEvent,
+    clock: Clock,
+) -> ReservationLedger:
+    Audit(writer, clock).verify()
+    replay = mark_dispatched(ledger, reservation_id, event)
+    current = last_snapshot(writer, ledger.book)
+    if (
+        replay.faults
+        or current is None
+        or current.get("ledger_revision") != replay.ledger.revision
+        or current.get("ledger") != plain_object(ledger_data(replay.ledger))
+    ):
+        raise RepositoryConflictError("DUPLICATE_COMMITTED_LEDGER_REFUSED")
+    # This detached native value matches the actual committed whole-book snapshot.
+    # It is history data, never a reconstructed admission or LIVE authorization.
+    return replay.ledger
 
 
 class IntentRepository:
@@ -182,7 +205,7 @@ class IntentRepository:
         ledger: ReservationLedger,
         event: ReservationEvent,
     ) -> Tx1Receipt:
-        intent = model_copy(TradeIntent, intent)
+        intent = intent_copy(intent)
         approval = model_copy(ApprovedOrderIntent, approval)
         approval.verify()
         verdict = model_copy(RiskVerdict, verdict)
@@ -267,7 +290,10 @@ class IntentRepository:
                 if present is not None:
                     if present.record_json != canonical_json(record.body()):
                         raise RepositoryConflictError("DISPATCH_CONTENT_REFUSED")
-                    return Tx1Receipt(present.dk, intent.intent_id, copied, duplicate=True)
+                    committed = _duplicate_ledger(
+                        writer, copied, reservation_id, copied_event, self.owner.clock
+                    )
+                    return Tx1Receipt(present.dk, intent.intent_id, committed, duplicate=True)
                 if old.state != "APPROVED":
                     raise RepositoryConflictError("INTENT_NOT_APPROVED")
                 checks = writer.query(

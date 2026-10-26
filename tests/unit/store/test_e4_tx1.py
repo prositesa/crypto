@@ -16,14 +16,14 @@ from trader.store.journal_db import key_text
 from trader.store.repos.base import RepositoryConflictError, load_row
 from trader.store.repos.execution import IntentRepository
 from trader.store.repos.models import DispatchRow, TradeIntentRow
-from trader.store.repos.reservations import ReservationRepository
+from trader.store.repos.reservations import ReservationRepository, ledger_data
 from trader.store.writer_thread import WriterThread
 from trader_domain.canonical_json import loads_strict
 from trader_domain.exec_ids import DispatchKey
 from trader_domain.exec_journal import DispatchRecord
 from trader_domain.risk_book import RiskScope
 from trader_domain.risk_intent import RiskBook, TradeIntent
-from trader_domain.risk_records import GENESIS_HASH, canonical_json
+from trader_domain.risk_records import GENESIS_HASH, canonical_json, plain_object
 from trader_domain.risk_reservations import (
     OrderBinding,
     ReservationEvent,
@@ -159,3 +159,47 @@ def test_tx1_requires_actual_durable_approval_and_current_ledger(owner: WriterTh
     with pytest.raises(RepositoryConflictError, match="INTENT_NOT_APPROVED"):
         repository.tx1(**values._asdict())
     assert owner.call(lambda writer: writer.query("SELECT COUNT(*) FROM dispatch")) == [(0,)]
+
+
+def test_duplicate_receipt_matches_committed_dispatched_ledger_not_original_caller(
+    owner: WriterThread,
+) -> None:
+    values = inputs(owner.clock.now_utc_ns())
+    repository = prepare(owner, values)
+    first = repository.tx1(**values._asdict())
+    repeated = repository.tx1(**values._asdict())
+    assert repeated.duplicate is True
+    assert repeated.ledger == first.ledger
+    assert repeated.ledger is not first.ledger
+    assert repeated.ledger != values.ledger
+    assert repeated.ledger.items[0].binding is not None
+    committed = ReservationRepository(owner).observation(values.ledger.book)
+    assert committed is not None
+    assert committed["ledger_revision"] == repeated.ledger.revision
+    assert committed["ledger"] == plain_object(ledger_data(repeated.ledger))
+    forged = replace(values.ledger, revision=values.ledger.revision + 100)
+    with pytest.raises(RepositoryConflictError, match="DUPLICATE_COMMITTED_LEDGER"):
+        repository.tx1(**{**values._asdict(), "ledger": forged})
+
+
+@pytest.mark.parametrize(
+    ("field", "value"), [("entry_price", "82760"), ("leg", True), ("book", "LIVE")]
+)
+def test_native_intent_bad_kinds_cannot_normalize_through_wire(
+    owner: WriterThread, field: str, value: object
+) -> None:
+    malformed = inputs(owner.clock.now_utc_ns()).intent.model_copy(update={field: value})
+    with pytest.raises(ValueError, match="native"):
+        IntentRepository(owner, timeout_ms=500).receive(malformed)
+    assert owner.call(lambda writer: writer.query("SELECT COUNT(*) FROM trade_intent")) == [(0,)]
+
+
+def test_native_intent_nested_decimal_string_is_refused_before_wire(owner: WriterThread) -> None:
+    intent = inputs(owner.clock.now_utc_ns()).intent
+    assert intent.sizing is not None
+    malformed = intent.model_copy(
+        update={"sizing": intent.sizing.model_copy(update={"value": "0.005"})}
+    )
+    with pytest.raises(ValueError, match="native Decimal"):
+        IntentRepository(owner, timeout_ms=500).receive(malformed)
+    assert owner.call(lambda writer: writer.query("SELECT COUNT(*) FROM audit_log")) == [(0,)]

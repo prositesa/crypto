@@ -1,0 +1,76 @@
+{
+  "claim_commit": "8a872356518f09a0c75c7def94ace187948aa451",
+  "owned_files": [
+    "pyproject.toml",
+    "tests/architecture/rules/scope.py",
+    "tests/architecture/test_tripwires.py",
+    "src/trader/positions/__init__.py"
+  ],
+  "existing_contract_literal_additions": {
+    "AR-R-01-SQL": {
+      "source_modules": [
+        "trader.positions"
+      ]
+    },
+    "AR-B-01-VAULT": {
+      "source_modules": [
+        "trader.positions"
+      ]
+    },
+    "AR-D-08-MD": {
+      "forbidden_modules": [
+        "trader.positions"
+      ]
+    },
+    "AR-P-04-RISK": {
+      "forbidden_modules": [
+        "trader.positions"
+      ]
+    },
+    "AR-SB-03": {
+      "source_modules": [
+        "trader.positions"
+      ]
+    },
+    "AR-B-01-VAULT-PRIMITIVES": {
+      "source_modules": [
+        "trader.positions"
+      ]
+    },
+    "AR-P-05-TRADEFACE": {
+      "source_modules": [
+        "trader.positions",
+        "trader.positions.**"
+      ]
+    },
+    "AR-P-10-INTEL": {
+      "forbidden_modules": [
+        "trader.positions"
+      ]
+    },
+    "AR-P-10-PLANS": {
+      "forbidden_modules": [
+        "trader.positions"
+      ]
+    }
+  },
+  "new_contract": "AR-P-11-POSITIONS",
+  "all_other_existing_contracts_exact": true,
+  "all_existing_fields_except_named_array_additions_exact": true,
+  "cycle_core_satellite_global_contracts_held": true,
+  "grants_held_empty": true,
+  "only_opened_package": "trader.positions",
+  "native_metadata_acceptance": "PENDING ROOT policy diff review + affected architecture; previous runtime component evidence not automatically upgraded",
+  "before_pins": {
+    "pyproject.toml": "fd336fa77e0d008be3752045ba96c9758c4ba71c7f51abd774e6771afbc18cf9",
+    "tests/architecture/rules/scope.py": "db2f14a2bcccab1b176a8a4c07c3588ad4f5567a534f5cf7c8d5771da989ba1a",
+    "tests/architecture/test_tripwires.py": "5a37757161d4b395171cc23d03013df6d850221b8a466c77a4a34e833d83dcf0",
+    "src/trader/positions/__init__.py": "8682bdd6394332e1d4c5fe78452792760108e021f86755e97dbcd33b7996c2a2"
+  },
+  "after_pins": {
+    "pyproject.toml": "5d87ef1126e1e792e305035b8d48183b5565ae18e7765230553d1282ba0aec2f",
+    "tests/architecture/rules/scope.py": "a27aaa98691ba906aef45574efde11bdd5090eb94a751f9c70563a761a89c9b7",
+    "tests/architecture/test_tripwires.py": "6a6bec5344891263c2aa621ab7a47c5c6bb0e6996627e0248260424bc9bd4362",
+    "src/trader/positions/__init__.py": "7796c34801e3ef35a8826f5e152856ac06840bc929010fa6850fc3fcdb0dc5af"
+  }
+}

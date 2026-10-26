@@ -1,0 +1,105 @@
+{
+  "status": "PREPARED_NOT_LAUNCHED",
+  "held_gate_path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-core-service\\scripts\\linux_gate.py",
+  "held_gate_sha256": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e",
+  "official_APIs": {
+    "Mount": {
+      "line": 297,
+      "end_line": 313,
+      "ast_sha256": "b981916dc0b6e939c47c9047da78b3d7806b6cf7511e6dde5842c764de7ba5bd"
+    },
+    "ContainerSpec": {
+      "line": 317,
+      "end_line": 327,
+      "ast_sha256": "65ce0aa43085360b9e844675d9f46679c27b1035ca4a21c4e49acfbc3f4b011d"
+    },
+    "source_mount": {
+      "line": 347,
+      "end_line": 349,
+      "ast_sha256": "06f7120e23ca31df427156a327ff6589fb6ed29ee0cdc83edeab676cd2761460"
+    },
+    "_InnerRun": {
+      "line": 852,
+      "end_line": 928,
+      "ast_sha256": "fc576c364fc551fb211723d01c593672687713fb214b618b23d191b6f1b3282c"
+    },
+    "inner_main": {
+      "line": 931,
+      "end_line": 955,
+      "ast_sha256": "c9191708908472608901594ad718949fddab325abce7a9891d67d39995822616"
+    },
+    "_docker": {
+      "line": 963,
+      "end_line": 979,
+      "ast_sha256": "e8cfbed2e72db4966c68238cd5139b424d89e2d366664d9231f187656498c01c"
+    },
+    "_image_id": {
+      "line": 986,
+      "end_line": 988,
+      "ast_sha256": "4510bcbc3bb271aafbf8b092b492bfd42cd2437be23157efba47321d0dae68f8"
+    },
+    "runner_tag": {
+      "line": 991,
+      "end_line": 995,
+      "ast_sha256": "ea3cc7f50cfce6286d9fa5773aed6e2bdc7c6e52a9f2aa974f357b0e25edafda"
+    },
+    "run_container": {
+      "line": 1099,
+      "end_line": 1131,
+      "ast_sha256": "9f89f2b6faef6e47b8b06315d605a6878f51a7fb05b8cb1650332ebbd24aca15"
+    },
+    "new_run_directory": {
+      "line": 1162,
+      "end_line": 1175,
+      "ast_sha256": "8af950d89bcfbea6489bbe529e97e7dd387c421eaf1268b31bf0b513a8478031"
+    },
+    "_infra_problems": {
+      "line": 1229,
+      "end_line": 1238,
+      "ast_sha256": "858ebd86bf35a036afdb248e8cbf577706c85cda8bb129052b996252d085fccf"
+    },
+    "single_findings": {
+      "line": 1312,
+      "end_line": 1330,
+      "ast_sha256": "6643dbe3b1eb308061d1a8021d6744f6baf7bc95562856187a49a9794509dcc9"
+    },
+    "_single": {
+      "line": 1333,
+      "end_line": 1351,
+      "ast_sha256": "f1fa1980dbe125eea77a2551edff06d27deedc65c337af67c19022662aa1e833"
+    },
+    "arm64_main": {
+      "line": 1354,
+      "end_line": 1364,
+      "ast_sha256": "f1da8b8e7dbface1ee7b67ff95fba13ee814ab2282109e80bbe2e063c74d7e67"
+    }
+  },
+  "ROOT_approved_composition": "ContainerSpec/source_mount/Mount + run_container + _infra_problems + single_findings, with stricter qualification. Actual _single not called because it discards ContainerOutcome exit/timed_out from summary and lacks mandatory/machine identity checks. No function/constant/text monkeypatch.",
+  "official_ARM_parity": [
+    "same _InnerRun.prepare snapshot+offline editable install",
+    "same child_environment(TOOLS_ENVIRONMENT)",
+    "same pip-check",
+    "same vp08-runtime and vp08-dev",
+    "same Ruff src command",
+    "same B leg sanitized environment, official PytestRecorder and pytest-spot name",
+    "all unchanged18 ARM64_SPOT_TESTS then exact9 source-affected files",
+    "same MEMORY_LIMIT4g, uid1000:1000, networkFalse/pullnever and official timeout5400",
+    "no builds, ensure_image, pulls, CPUflags, affinity controls, environment overrides or provider/model calls"
+  ],
+  "new_observation_only": "standard --junitxml writes scratch XML; records every selected file and compares case totals with official report. No filtering/plugin replacement or mandatory-step omission. XML and official result preserved on failures as well as success.",
+  "fail_closed_additions": [
+    "explicit existing imageID required and held official arm64 tag/image architecture read back before/after",
+    "actual aarch64 and Python3.14.8 required",
+    "all seven official mandatory steps plus before/after/coverage steps required with exact integer exit0",
+    "container exit0, no timeout, real nonmissing official result",
+    "no failed/error/collect/skipped/xfailed/xpassed/deselected outcomes",
+    "all27 exact selected files produce passing JUnit cases and match official report total",
+    "all1471 manifest pins in archive/source before/after and copied/work before/after; controls and inputs pinned",
+    "freshlabel refuses overwrite and there is exactly one run_container call; no retry"
+  ],
+  "generated_source_metadata_exception": "Only root .cache/ extras, already created by ROOT official runs, are ignored for source file membership; every manifest pin is checked, no extra outside cache allowed. Held official .cache pruning and snapshot1471/skipped0 required. Controller writes its logs outside archive/source.",
+  "source_loading": "Source-only compile of byte-pinned unchanged official script, preventing .pyc shadowing; no patched ROOT/LOG_ROOT or gate globals.",
+  "qualification_limit": "Affected ARM component with all18 mandatory scopes, not an official CLI arm64 verdict, wholephase completion, router deployment, LIVE authority or replacement for authoritative full amd64 tools+A+B gate.",
+  "coverage_limit": "Exact file selectors+zero deselection/skip+JUnit file coverage are proved; no separate codeobject/Hypothesis trial counter is invented.",
+  "prelaunch_review": "ROOT must review controller and inputs, supply existing immutable arm64 image ID and fresh label, then authorize/perform one launch. No launcher executed during preparation."
+}

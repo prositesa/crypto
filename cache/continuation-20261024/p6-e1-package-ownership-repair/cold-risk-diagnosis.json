@@ -1,0 +1,176 @@
+{
+  "schema": 1,
+  "reviewer": "Codex /root/e1_guard_final_review",
+  "status": "DIAGNOSIS_INCOMPLETE_CAUSE_UNKNOWN",
+  "scope": "Readonly diagnosis of the one newly observed cold-public-risk architecture failure. No run, product/test/doc/Git edit, source import, secret access, clock change, gate relaxation or acceptance.",
+  "sources": {
+    "old_head": "9aa307ff7fdd650eeafe94dfa17e6b17ee1a2c88",
+    "new_head": "cd7969c8d223cf103c8fdb9036901e738084c2d4",
+    "new_manifest_sha256": "af375bb7eb3ea3616104f608ea7a78183cf0f96d444e6acdfaaecfd09e17ba3f",
+    "new_archive_sha256": "3ce4c97364b70a60f38121d4029df42816be64ab6b0af41bd2a1bb0205ea87ec",
+    "file_count": 1417,
+    "only_changed_files": [
+      "docs/HANDOFF.md",
+      "tests/architecture/test_tripwires.py"
+    ],
+    "changed_product_files": [],
+    "relevant_file_pins": {
+      "tests/architecture/test_ctl_risk_scope.py": "c1e41a8b67c1c15c89d5ee0d4a3108a320484a4ca1c8599fbf2bad204c372bb1",
+      "tests/unit/ctl/risk_support.py": "a74b7b6bb04517f6c5c67bb96c02ea5bad3a5fdcbcbdcbf34ce29f804ea957f5",
+      "tests/integration/risk/data/intent_btc_long.json": "1e55b7d8ba6f36d400cb452079edf3613d6368011ec86d403c3d15b64c4c3bed",
+      "tests/unit/binance_market/rest_data/exchange_info_fapi.json": "d4ab51f8b8739bd5598957711ef8bf6ae0522e4e9af2769c54441ac3b4bf9692",
+      "tests/unit/binance_market/rest_data/exchange_info_dapi.json": "249cd5a56daa3ab0bd9402d4cdae3c5841776414e1d12c6ebb854eca9068a4ff",
+      "src/trader/admin/ctl/risk_wiring.py": "8cd551c7ea01444f8a28a413f37f68ca384dc64b56ad6cef7df06aeedcf2c80b",
+      "src/trader/admin/ctl/market_source.py": "e7014c4dffbab170e8f3daad178fd9633badc8910779ec10ade43e08841771db",
+      "src/trader/admin/ctl/virtual_account.py": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+      "src/trader/adapters/binance/market_client.py": "1b635d452aa17cb8a0ae04c19bed3b5867fb7af0e47768c25cf678e7dba4b7ed",
+      "src/trader/adapters/binance/parse_market_rest.py": "0561c549535f73b1ce2ccd83f439fdeb68f0f404c7074f4e9737e53279a01bb2",
+      "src/trader/risk/inputs.py": "b96a78deb6f3ad96e0a43957c723891526d72407053254fb45db04c3ff5dbf50",
+      "src/trader_domain/risk_evaluate.py": "4824da6faadc3beaa6b566c9a16aa9770919f262ef80c88c37fd25f2c344f55d",
+      "src/trader_domain/coin_map.py": "695c6bc3d88e14614b5ca463599834a5379c626bfd1ce1c7d1d8c6be9168f0e7",
+      "src/trader/config/keys.py": "6d6866959fe604bfbd71619d0709a294b97a787fda26f191f257a8e8be6a9f0e"
+    }
+  },
+  "observed": {
+    "result_sha256": "b1a6e2ee7ab4eb4b7c38a9532cd7f403146e0edae418aeadfb8a87c0594b6ff9",
+    "raw_sha256": "fc442a0e5b827c823b002344e3624d7ba969462af0293caef864997320216dc2",
+    "started_utc": "2026-10-26T00:12:06.728093+00:00",
+    "pytest_A": {
+      "passed": 1061,
+      "failed": 1,
+      "errors": 0,
+      "skips": 0,
+      "deselected": 0
+    },
+    "failed_node": "tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter",
+    "result_code": 1,
+    "reason_codes": [
+      "RISK.INSTRUMENT_UNMAPPED"
+    ],
+    "public_data_gaps": [],
+    "used_request_weight": 213,
+    "limits_status": "REGISTRY_DEFAULT",
+    "derived_hash": null,
+    "not_proven": "The positive public command assertion fails before the probe can report its complete module closure. This is not evidence that a credential module was loaded."
+  },
+  "source_chain": [
+    {
+      "file": "tests/architecture/test_ctl_risk_scope.py",
+      "lines": [
+        444,
+        469,
+        500,
+        518
+      ],
+      "evidence": "Cold -I subprocess imports the real public command and ScenarioRiskWiring; assertion result_code==0 precedes final closure marker. No fixture time/environment rewrite is installed by the cold probe."
+    },
+    {
+      "file": "tests/unit/ctl/risk_support.py",
+      "lines": [
+        121,
+        133,
+        169,
+        173,
+        230,
+        268,
+        534,
+        633,
+        636
+      ],
+      "evidence": "Scenario uses SystemClock. Catalog body is captured but listing fetch timestamps are assigned by the actual native client; public time returns current clock time. H1/D1 history derives its current closed-bar window from now_ms. scenario_intent refreshes created_utc_ns from SystemClock."
+    },
+    {
+      "file": "src/trader/adapters/binance/market_client.py",
+      "lines": [
+        366,
+        371
+      ],
+      "evidence": "fetch_listing parses the body using fetched_utc_ns=self._clock.now_utc_ns(), not captured serverTime."
+    },
+    {
+      "file": "src/trader/adapters/binance/parse_market_rest.py",
+      "lines": [
+        298,
+        305,
+        332
+      ],
+      "evidence": "Listing fetched_utc_ns is explicitly the caller host UTC reading; captured serverTime is not a freshness source."
+    },
+    {
+      "file": "src/trader/admin/ctl/market_source.py",
+      "lines": [
+        1565,
+        1595,
+        1647,
+        1682
+      ],
+      "evidence": "Native map uses original fetched listing times min(times); confirms required key MATCHED/nonempty coin/reference before making native CoinMappingFacts. No fabricated confirmation reads."
+    },
+    {
+      "file": "src/trader/config/keys.py",
+      "lines": [
+        2068,
+        2071
+      ],
+      "evidence": "Original instrument maximum age default is 3_600_000ms, not an absolute calendar cutoff."
+    },
+    {
+      "file": "src/trader/risk/inputs.py",
+      "lines": [
+        1575,
+        1576,
+        1606,
+        1614,
+        1766,
+        1775
+      ],
+      "evidence": "The native StageA producer is called; NativeStageAUnavailable is swallowed into None; absent StageA makes mappings=(). Thus the same terminal code can hide any unavailable StageA cause."
+    },
+    {
+      "file": "src/trader_domain/risk_evaluate.py",
+      "lines": [
+        1272,
+        1275,
+        1380,
+        1414
+      ],
+      "evidence": "INSTRUMENT_UNMAPPED means missing mapping or failure of MATCHED/coin/multiplier/reference/freshness/spec/reference equality. The raw verdict does not distinguish these."
+    },
+    {
+      "file": "src/trader/admin/ctl/market_source.py",
+      "lines": [
+        1719,
+        1803,
+        1807,
+        1814
+      ],
+      "evidence": "Other original StageA refusals include source identity/config/clock usability, bar-boundary/chronology changes, missing/invalid native series, derivation errors and changed source publication. Wrapper normalizes AttributeError/KeyError/TypeError/ValueError. The original exception is absent from the saved result."
+    }
+  ],
+  "hypothesis_disposition": {
+    "static_capture_mapping_expired_at_midnight": "NOT_SUPPORTED: neither fetched listing time nor mapping time comes from captured serverTime or a fixed absolute fixture deadline. Do not change the clock or age limit on this hypothesis. This does not rule out an actual observed clock or bar-boundary fault, because no internal timestamps/exception were retained.",
+    "ownership_fix_caused_product_regression": "NOT_SUPPORTED: exact product bytes and relevant fixture/test source are unchanged from old9aa; only HANDOFF and one package ownership test function differ.",
+    "exact_cause": "UNKNOWN: the saved evidence lacks original NativeStageAUnavailable exception and packet coin_mapping/spec/now timestamps."
+  },
+  "minimum_next_step": {
+    "type": "one bounded diagnostic justified by this new failure, ROOT-owned execution",
+    "scope": "Same exact frozen cold public command. Cache-only observer of actual NativeStageAUnavailable raised/propagated at collect_native_stage_a and/or native StageA result; re-raise and retain original outcome. If StageA succeeds, record only original packet mapping key/match/reference/as_of, spec key/presence/as_of, effective now and configured max_age, without constructing replacements.",
+    "preserve": [
+      "actual public command and positive result_code==0 expectation",
+      "native producer, owned map, canonical clock and book/config construction",
+      "all original limits, scope checks, failures, fixtures and gates"
+    ],
+    "do_not": [
+      "change/freeze clock or age limits without a causal observation",
+      "replace mapping/spec or donate MATCHED/verified flags",
+      "count diagnostic evidence as GREEN or retry full gate before cause resolution"
+    ],
+    "why": "The terminal verdict intentionally collapses unavailable StageA into missing mappings. One observer at the original exception boundary resolves that ambiguity with no acceptance bypass."
+  },
+  "acceptance": {
+    "ownership_source_review": "CLOSED0 separately in independent-review.json f25ffcf2",
+    "architecture_preflight": "RED retained",
+    "next_full_PR13_SF1_gates": "HOLD until actual new failure resolved and fresh required gates GREEN",
+    "bounded_component_proofs": "RETAINED; this record neither invalidates nor promotes them to full phase acceptance"
+  }
+}

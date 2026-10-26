@@ -407,38 +407,88 @@ def _float_allowed(label: str, name: str, scope: str) -> bool:
     return label == "src/trader_domain/scan_features.py" and name in _FLOAT_HELPERS.get(scope, ())
 
 
-def _has_float(node: ast.AST, resolver: Resolver, aliases: dict[str, str]) -> bool:
+def _has_float(
+    node: ast.AST,
+    resolver: Resolver,
+    aliases: dict[str, str],
+    float_types: frozenset[str] = frozenset(),
+) -> bool:
     for part in ast.walk(node):
         if isinstance(part, ast.Name | ast.Attribute):
             name = _qualified(part, resolver, aliases)
-            if name is not None and name.rsplit(".", 1)[-1] in FLOAT_TYPE_NAMES:
+            if name is not None and (
+                name.rsplit(".", 1)[-1] in FLOAT_TYPE_NAMES or name in float_types
+            ):
                 return True
         if isinstance(part, ast.Constant) and isinstance(part.value, str):
             try:
                 inner = ast.parse(part.value, mode="eval").body
             except SyntaxError:
                 continue
-            if _has_float(inner, resolver, aliases):
+            if _has_float(inner, resolver, aliases, float_types):
                 return True
     return False
 
 
+def _float_type_names(
+    tree: ast.Module, resolver: Resolver, aliases: dict[str, str]
+) -> frozenset[str]:
+    """Resolve float-bearing PEP695 and ordinary type aliases to a fixed point.
+
+    Names are local syntax, not a dimensionless permission. A field using a
+    resolved alias still needs its own exact allowed owner; cycles add no guess.
+    """
+    bindings: list[tuple[str, ast.expr]] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.TypeAlias):
+            bindings.append((node.name.id, node.value))
+        elif isinstance(node, ast.Assign | ast.AnnAssign) and node.value is not None:
+            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+            bindings.extend(
+                (target.id, node.value) for target in targets if isinstance(target, ast.Name)
+            )
+    found: set[str] = set()
+    for _ in range(len(bindings) + 1):
+        previous = len(found)
+        known = frozenset(found)
+        found.update(
+            name for name, value in bindings if _has_float(value, resolver, aliases, known)
+        )
+        if len(found) == previous:
+            break
+    return frozenset(found)
+
+
+def _dictionary_owner(container: ast.Dict, child: ast.AST) -> list[str]:
+    """A nested dictionary key owns its value before any outer feature name."""
+    for key, value in zip(container.keys, container.values, strict=True):
+        if value is child:
+            if isinstance(key, ast.Constant) and isinstance(key.value, str):
+                return [key.value]
+            return ["unbound dictionary value"]
+    return ["unbound dictionary key"]
+
+
 def _float_owner(node: ast.AST, parents: dict[ast.AST, ast.AST]) -> list[str]:
-    current = parents.get(node)
+    child = node
+    current = parents.get(child)
     while current is not None:
-        if isinstance(current, ast.Assign):
-            return [
-                name for target in current.targets if (name := _target_name(target)) is not None
-            ]
-        if isinstance(current, ast.AnnAssign | ast.AugAssign):
-            name = _target_name(current.target)
-            return [] if name is None else [name]
+        if isinstance(current, ast.Dict | ast.DictComp):
+            return (
+                _dictionary_owner(current, child)
+                if isinstance(current, ast.Dict)
+                else ["unbound dictionary comprehension"]
+            )
+        if isinstance(current, ast.Assign | ast.AnnAssign | ast.AugAssign):
+            targets = current.targets if isinstance(current, ast.Assign) else [current.target]
+            return [name for target in targets if (name := _target_name(target)) is not None]
         if isinstance(current, ast.keyword):
             return [] if current.arg is None else [current.arg]
         if isinstance(current, ast.Return):
             return ["return"]
         if isinstance(current, ast.FunctionDef | ast.AsyncFunctionDef):
             return []
+        child = current
         current = parents.get(current)
     return []
 
@@ -450,22 +500,29 @@ def _float_findings(
     findings = [
         Violation(row.path, row.line, "PLN-3", row.detail) for row in scan_money_floats(tree, label)
     ]
+    float_types = _float_type_names(tree, resolver, aliases)
     for node in ast.walk(tree):
         names: list[str] = []
         scope = _scope(node, parents)
-        if isinstance(node, ast.AnnAssign) and _has_float(node.annotation, resolver, aliases):
+        if isinstance(node, ast.TypeAlias) and _has_float(
+            node.value, resolver, aliases, float_types
+        ):
+            names = [node.name.id]
+        elif isinstance(node, ast.AnnAssign) and _has_float(
+            node.annotation, resolver, aliases, float_types
+        ):
             name = _target_name(node.target)
             names = [] if name is None else [name]
         elif (
             isinstance(node, ast.arg)
             and node.annotation is not None
-            and _has_float(node.annotation, resolver, aliases)
+            and _has_float(node.annotation, resolver, aliases, float_types)
         ):
             names = [node.arg]
         elif (
             isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef)
             and node.returns is not None
-            and _has_float(node.returns, resolver, aliases)
+            and _has_float(node.returns, resolver, aliases, float_types)
         ):
             names = ["return"]
             scope = ".".join(filter(None, (scope, node.name)))
@@ -542,9 +599,10 @@ def _write_findings(
 def _members(node: ast.ClassDef) -> tuple[tuple[str, str], ...]:
     result = []
     for statement in node.body:
-        if isinstance(statement, ast.Assign):
+        if isinstance(statement, ast.Assign | ast.AnnAssign) and statement.value is not None:
             value = statement.value
-            for target in statement.targets:
+            targets = statement.targets if isinstance(statement, ast.Assign) else [statement.target]
+            for target in targets:
                 if isinstance(target, ast.Name):
                     text = (
                         value.value

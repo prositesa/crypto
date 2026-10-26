@@ -209,7 +209,11 @@ def test_fast_first_fill_heads_one_batch_covering_every_open_position_of_the_boo
 def test_periodic_cadence_uses_exchange_clock_and_exact_boundary() -> None:
     async def scenario() -> None:
         queue, clock, _, producer, sink = _queue()
-        await queue.observe(_position(fast=False), sequence=0)
+        position = _position(fast=False)
+        profile = replace(position.profile, time_stop=replace(position.profile.time_stop,
+            hard_hold_ns=2 * INTERVAL_NS))
+        position = replace(position, profile=profile, state=start_state(profile, fill_ns=FILL_NS))
+        await queue.observe(position, sequence=0)
         assert await queue.run_once(producer, sink) is None
         clock.now = FILL_NS + INTERVAL_NS - 1
         assert await queue.run_once(producer, sink) is None
@@ -508,3 +512,24 @@ def test_clock_regression_rejects_before_call() -> None:
 def test_lab_and_simulation_do_not_enter_the_provider_review_queue(book: RiskBook) -> None:
     with pytest.raises(ValueError, match="PAPER/LIVE"):
         _position(book=book)
+
+
+def test_notice_uses_existing_effective_expiry_deadline_instead_of_later_state_deadline() -> None:
+    async def scenario() -> None:
+        queue, clock, _, producer, sink = _queue()
+        position = _position(fast=False)
+        expiry = FILL_NS + 2 * HOUR_NS
+        profile = replace(position.profile, time_stop=replace(position.profile.time_stop,
+            expiry_close_ns=expiry))
+        position = replace(position, profile=profile, state=start_state(profile, fill_ns=FILL_NS))
+        assert position.state.hard_deadline_ns > expiry
+        await queue.observe(position, sequence=0)
+        clock.now = expiry - TIME_STOP_NOTICE_NS - 1
+        assert await queue.run_once(producer, sink) is None
+        clock.now += 1
+        batch = await queue.run_once(producer, sink)
+        assert batch is not None
+        assert batch.purpose is ReviewPurpose.MANAGE
+        assert len(producer.calls) == 1
+
+    asyncio.run(scenario())

@@ -1,0 +1,137 @@
+{
+  "first_native": "NEW_ONLY",
+  "selectors": [
+    {
+      "selector": "tests/unit/recon/test_compare.py::test_okx_expired_unfilled_cancel_history_needs_both_covered_fill_sources",
+      "cases": 1,
+      "hypothesis": false,
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/recon/test_compare.py::test_okx_empty_fills_with_unknown_coverage_never_prove_clear_history",
+      "cases": 8,
+      "hypothesis": false,
+      "parametrize": [
+        "pytest.mark.parametrize(\n    \"gap\", [\"partial\", \"failed\", \"since\", \"until\", \"cut\", \"scope\", \"epoch\", \"stale\"]\n)"
+      ]
+    },
+    {
+      "selector": "tests/unit/recon/test_compare.py::test_okx_order_retention_does_not_waive_old_order_query_cut_or_failed_rows",
+      "cases": 1,
+      "hypothesis": false,
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/recon/test_compare.py::test_history_clear_is_venue_scoped_native_evidence_not_oms_absent",
+      "cases": 4,
+      "hypothesis": false,
+      "parametrize": [
+        "pytest.mark.parametrize(\n    \"segment\",\n    [\n        ContractVenue.USD_M,\n        ContractVenue.BYBIT_LINEAR,\n        ContractVenue.OKX_SWAP,\n        ContractVenue.KRAKEN_PF,\n    ],\n)"
+      ]
+    },
+    {
+      "selector": "tests/unit/recon/test_compare.py::test_matching_fill_survives_other_unknown_history_and_prevents_empty_evidence",
+      "cases": 1,
+      "hypothesis": false,
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/recon/test_compare.py::test_history_cannot_bind_anonymous_fill_when_native_order_id_is_unknown",
+      "cases": 1,
+      "hypothesis": false,
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/recon/test_compare.py::test_history_requires_same_epoch_separate_samples_and_acceptance_cutoff",
+      "cases": 1,
+      "hypothesis": false,
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/recon/test_compare.py::test_history_native_boundary_revalidates_mutated_cut_and_keeps_input_isolated",
+      "cases": 1,
+      "hypothesis": false,
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/recon/test_compare.py::test_generic_venue_stop_cannot_invent_missing_valid_stop_native_fields",
+      "cases": 4,
+      "hypothesis": false,
+      "parametrize": [
+        "pytest.mark.parametrize(\n    \"segment\",\n    [\n        ContractVenue.USD_M,\n        ContractVenue.BYBIT_LINEAR,\n        ContractVenue.OKX_SWAP,\n        ContractVenue.KRAKEN_PF,\n    ],\n)"
+      ]
+    },
+    {
+      "selector": "tests/unit/recon/test_compare.py::test_known_other_reduce_only_conditionals_never_count_as_valid_stop",
+      "cases": 4,
+      "hypothesis": false,
+      "parametrize": [
+        "pytest.mark.parametrize(\n    \"kind\",\n    [\n        vm.AlgoType.STOP,\n        vm.AlgoType.TAKE_PROFIT,\n        vm.AlgoType.TAKE_PROFIT_MARKET,\n        vm.AlgoType.TRAILING_STOP_MARKET,\n    ],\n)"
+      ]
+    },
+    {
+      "selector": "tests/unit/recon/test_compare.py::test_native_known_unsafe_stop_fields_are_invalid",
+      "cases": 4,
+      "hypothesis": false,
+      "parametrize": [
+        "pytest.mark.parametrize(\n    (\"field\", \"value\"),\n    [\n        (\"tif\", TimeInForce.IOC),\n        (\"good_till_date_ms\", 999),\n        (\"limit_price\", D(90)),\n        (\"reduce_only\", False),\n    ],\n)"
+      ]
+    },
+    {
+      "selector": "tests/unit/recon/test_compare.py::test_unknown_stop_native_fields_stay_unknown",
+      "cases": 4,
+      "hypothesis": false,
+      "parametrize": [
+        "pytest.mark.parametrize(\n    (\"field\", \"value\"),\n    [\n        (\"tif\", None),\n        (\"reduce_only\", None),\n        (\"algo_type\", vm.AlgoType.UNKNOWN),\n        (\"status\", AlgoStatus.UNKNOWN),\n    ],\n)"
+      ]
+    },
+    {
+      "selector": "tests/unit/recon/test_compare.py::test_stop_qualification_rejects_mutated_native_fields_without_validator_bypass",
+      "cases": 1,
+      "hypothesis": false,
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/recon/test_compare.py::test_matching_native_order_blocks_history_clear_without_mutating_oms",
+      "cases": 1,
+      "hypothesis": false,
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/recon/test_compare.py::test_native_non_absence_candidate_never_becomes_clear_history",
+      "cases": 2,
+      "hypothesis": false,
+      "parametrize": [
+        "pytest.mark.parametrize(\"state\", [machine.OrderState.ACKED, machine.OrderState.PARTIALLY_FILLED])"
+      ]
+    },
+    {
+      "selector": "tests/unit/recon/test_compare.py::test_history_order_retention_boundary_is_exact_and_does_not_invent_a_global_read_delay",
+      "cases": 1,
+      "hypothesis": false,
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/recon/test_compare.py::test_non_okx_missing_order_history_coverage_is_never_waived_by_old_dispatch",
+      "cases": 1,
+      "hypothesis": false,
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/recon/test_reconcile_properties.py::test_history_coverage_cannot_be_strengthened_by_request_since_only",
+      "cases": 1,
+      "hypothesis": true,
+      "parametrize": []
+    },
+    {
+      "selector": "tests/unit/recon/test_reconcile_properties.py::test_matching_native_fill_never_becomes_empty_history",
+      "cases": 1,
+      "hypothesis": true,
+      "parametrize": []
+    }
+  ],
+  "test_function_count": 19,
+  "collected_cases_static": 42,
+  "hypothesis_test_count": 2,
+  "selection_reason": "Only new APIs/new test functions; no existing production/helper consumer changed. Old63/RC12/P06/P08 and properties not replayed. Counts are AST preflight, not native collection or passes."
+}

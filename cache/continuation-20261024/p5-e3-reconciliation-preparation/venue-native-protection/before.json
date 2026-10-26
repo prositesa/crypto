@@ -1,0 +1,27 @@
+{
+  "claim": "main0f08493c1/E28802adc3d/L97826c3255",
+  "owned": {
+    "src/trader_domain/venue_protection.py": {
+      "exists": false
+    },
+    "tests/unit/venues/test_protection_evidence.py": {
+      "exists": false
+    }
+  },
+  "contract": "ProtectionForm UNKNOWN/INVALID/FORM_VALID; parse_protection(result,payload); copied exact native row plus observed fields, no auth/position/coverage/read-delivery authority. Parent recon author explicitly accepted API.",
+  "required_missing_null": "UNKNOWN; documented omitted optional forbidden arguments mean absence, explicit null is unknown. No invented route or credential/HTTP producer.",
+  "primary_reuse": [
+    "canonical .cache/si-design/PLAN.md:582-593",
+    "canonical .cache/mv-design/PLAN.md:1495,1556",
+    "canonical .cache/kr-design/PLAN.md:1105,2204,KR-W1/RS-KR",
+    "canonical .cache/verify-20261023/mv-kr/KR-01_U-KR-9_triggers-openorders-history.md",
+    "canonical .cache/mv-design/okx-v5/okx-docs-v5-en.txt:17115-17293"
+  ],
+  "observed_official_docs_2026_10_26": [
+    "https://bybit-exchange.github.io/docs/v5/order/open-order",
+    "https://bybit-exchange.github.io/docs/v5/position/trading-stop",
+    "https://docs.kraken.com/api-reference/order-management/get-open-orders",
+    "https://docs.kraken.com/api-reference/order-management/send-order"
+  ],
+  "limits": "Only observed shape; Bybit trading-stop POST has no order response and cannot establish an own protective order. OKX closeFraction1 remains unknown until existing capability rule is supplied; no invented verified capability."
+}

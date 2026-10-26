@@ -1,0 +1,202 @@
+{
+  "status": "FROZEN_STATIC_READY_FOR_ROOT_FIRST_NEW_NATIVE",
+  "claim": "E2 91aaeb0ff/main411d717b8",
+  "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-p5-e2-order-state",
+  "branch": "codex/p5-e2-order-state",
+  "baseline_model": "ffc1c057e14bff962f96c1a9f0b67d4c22052aeedbb9ee41e7b96a798ca71524",
+  "owned6": [
+    {
+      "path": "src/trader_domain/recon_model.py",
+      "before_sha256": "ffc1c057e14bff962f96c1a9f0b67d4c22052aeedbb9ee41e7b96a798ca71524",
+      "after_sha256": "27ecab1f076d6c7e7b901b73511d362f9688014ab9d226bb3350c4b5b2b32a4e",
+      "changed": true,
+      "bytes": 161820,
+      "all_existing_definitions_AST_exact": true,
+      "all_existing_nonimport_statements_AST_exact": true,
+      "whole_file_inverse_bytes_exact": true
+    },
+    {
+      "path": "tests/unit/recon/test_compare.py",
+      "before_sha256": "8e63ff2a12ef70737ff9c125c8249043618259dc7f15fa44811e87a3eb641cb6",
+      "after_sha256": "b6a6e519696016f64ed76a6ee14ed382f1f8183b47b9fbcca588ceef1346b79a",
+      "changed": true,
+      "bytes": 51513,
+      "all_existing_definitions_AST_exact": true,
+      "all_existing_nonimport_statements_AST_exact": true,
+      "whole_file_inverse_bytes_exact": true
+    },
+    {
+      "path": "tests/unit/recon/test_decisions.py",
+      "before_sha256": "8af46badce95723924ca26a8dc2c393978555f573fcdcb5ae9819cd65049c247",
+      "after_sha256": "8af46badce95723924ca26a8dc2c393978555f573fcdcb5ae9819cd65049c247",
+      "changed": false,
+      "bytes": 29895,
+      "all_existing_definitions_AST_exact": true,
+      "all_existing_nonimport_statements_AST_exact": true,
+      "whole_file_inverse_bytes_exact": true
+    },
+    {
+      "path": "tests/unit/recon/test_quarantine.py",
+      "before_sha256": "d57cfbb500dccc15045759e1d751eb76fd01b47570946b1788e4feacb1956f8a",
+      "after_sha256": "d57cfbb500dccc15045759e1d751eb76fd01b47570946b1788e4feacb1956f8a",
+      "changed": false,
+      "bytes": 7672,
+      "all_existing_definitions_AST_exact": true,
+      "all_existing_nonimport_statements_AST_exact": true,
+      "whole_file_inverse_bytes_exact": true
+    },
+    {
+      "path": "tests/unit/recon/test_reconcile_properties.py",
+      "before_sha256": "457b1a70cf97876ef0a11847a132d7f68c0cfa3b0d1e998d3720c6bf8116aa7c",
+      "after_sha256": "99384b884b2494afc62daccf1ed0e658b3295ebae45b9321278e0c33010a9ed0",
+      "changed": true,
+      "bytes": 8684,
+      "all_existing_definitions_AST_exact": true,
+      "all_existing_nonimport_statements_AST_exact": true,
+      "whole_file_inverse_bytes_exact": true
+    },
+    {
+      "path": "tests/unit/recon/__init__.py",
+      "before_sha256": "65554370006609c399574bfcbfb79fbddbf78506d05dd165272a380e19506f8f",
+      "after_sha256": "65554370006609c399574bfcbfb79fbddbf78506d05dd165272a380e19506f8f",
+      "changed": false,
+      "bytes": 85,
+      "all_existing_definitions_AST_exact": true,
+      "all_existing_nonimport_statements_AST_exact": true,
+      "whole_file_inverse_bytes_exact": true
+    }
+  ],
+  "changed3": [
+    "src/trader_domain/recon_model.py",
+    "tests/unit/recon/test_compare.py",
+    "tests/unit/recon/test_reconcile_properties.py"
+  ],
+  "protected14": [
+    {
+      "path": "src/trader_domain/exec_machine.py",
+      "sha256": "5c7e6d3b21256fb575ab081629ddb8b8bd4c85f136124ff7f1262d8dd733ec27",
+      "match": true
+    },
+    {
+      "path": "src/trader_domain/exec_plan.py",
+      "sha256": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e",
+      "match": true
+    },
+    {
+      "path": "src/trader_domain/venue_models.py",
+      "sha256": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985",
+      "match": true
+    },
+    {
+      "path": "src/trader_domain/venue_ports.py",
+      "sha256": "dfa4bcaee343214cdb55a7d5187ef6ec046aea078972cd26079c634372aa9466",
+      "match": true
+    },
+    {
+      "path": "src/trader_domain/exec_ids.py",
+      "sha256": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945",
+      "match": true
+    },
+    {
+      "path": "src/trader_domain/risk_inputs.py",
+      "sha256": "18fef05a79c89d6336079af7cdce2fd05cb6d8e85a34fe99d990175a3fa73462",
+      "match": true
+    },
+    {
+      "path": "src/trader_domain/risk_ports.py",
+      "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+      "match": true
+    },
+    {
+      "path": "src/trader_domain/risk_reservations.py",
+      "sha256": "caf64bd7d89523d322c04ab76a2a95206eca53114fd69f02a466eaa4a8dc6d89",
+      "match": true
+    },
+    {
+      "path": "src/trader_domain/venue_keys.py",
+      "sha256": "1f465c80a276ba070284b5f9f80a0e906253c471bf03e35ade26545d86d21f26",
+      "match": true
+    },
+    {
+      "path": "src/trader_domain/risk_money.py",
+      "sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+      "match": true
+    },
+    {
+      "path": "src/trader_domain/risk_codes.py",
+      "sha256": "0d8cd710af0148e2caa97f0eadf5556fc89aef1cea53dd0fcee7c6e9a89c8c4d",
+      "match": true
+    },
+    {
+      "path": "src/trader_domain/outcomes.py",
+      "sha256": "4d891f64acda2d171994a9b00ee34ca43abf4c5be95617c88db7c8c6b5580985",
+      "match": true
+    },
+    {
+      "path": "src/trader_domain/guard_wire.py",
+      "sha256": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654",
+      "match": true
+    },
+    {
+      "path": "src/trader_domain/user_events.py",
+      "sha256": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f",
+      "match": true
+    }
+  ],
+  "evidence": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e3-reconciliation-preparation\\implementation-v1\\venue-history-protection-v1\\baseline.json",
+      "sha256": "9bdd77bf0ee1e1048be355436048d809e9b87825701f1e2c8e9a554cdba63dd8"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e3-reconciliation-preparation\\implementation-v1\\venue-history-protection-v1\\source-proof.json",
+      "sha256": "deb85e176e608260b91d1c68dc555f1da72ccb11f131abc1a5e9053ca3d528dd"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e3-reconciliation-preparation\\implementation-v1\\venue-history-protection-v1\\static-actual-wt.json",
+      "sha256": "2520b0acfc536beaffb558f30520f8ed922241ab481e93ce4d2d05810fd4a344"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e3-reconciliation-preparation\\implementation-v1\\venue-history-protection-v1\\selectors.json",
+      "sha256": "e7da6c4e23295c157324a0d909733ffae891f3407e6cf8000dfee23d107d0233"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e3-reconciliation-preparation\\implementation-v1\\venue-history-protection-v1\\selectors.txt",
+      "sha256": "6be2d8b831aa32068dc0219ecf495bb4893417aa322ae7512f6b54c1d1c1584f"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e3-reconciliation-preparation\\implementation-v1\\venue-history-protection-v1\\case-coverage.json",
+      "sha256": "e6dd384e0021a3222ff659ccc1454f6916cefae8e104acedcc787f2c2684b53c"
+    }
+  ],
+  "first_native_selectors": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e3-reconciliation-preparation\\implementation-v1\\venue-history-protection-v1\\selectors.txt",
+  "new_test_functions": 19,
+  "collected_cases_static": 42,
+  "hypothesis_tests": 2,
+  "static": "Ruff/checkformat/mypy actualWT3GREEN",
+  "native_runs_by_owner": 0,
+  "retained": "ROOT RC12FIRST5 actual6da554c4/ef846/1439/da1993+independentd507CLOSED0; prior successful RC12/P06/P08/E2 cases not repeated.",
+  "unmet_rows": [
+    {
+      "row": "P5 7.3/7.4 + MV18 OKX retention",
+      "implemented": "Pure per-query captured-history API with explicit actual coverage, strict native rows and epoch/cut/account identity; two chronological observations; dispatch-to-cut coverage; both OKX fills sources required after exact2h order-retention loss.",
+      "unmet": "No native OMS ABSENT transition, by-ID/store/position join, per-venue E2 negative-outcome reducer, authenticated pagination/retention runtime producer or durable quarantine activation."
+    },
+    {
+      "row": "MV17 Bybit / Kraken private histories",
+      "implemented": "The same strict normalized captured native history boundary remains usable for venue-scoped evidence; failed/partial/missing coverage cannot produce HISTORY_CLEAR.",
+      "unmet": "Existing protected native adapters do not yet expose MV17/18/Kraken private history producer contracts. No fabricated endpoints/private payload schemas or authority."
+    },
+    {
+      "row": "SI4.5 / P5 native VALID_STOP fields",
+      "implemented": "Negative form qualifier rejects known unsafe forms, expiring/limit/non-GTC/reduce-only contradictions and explicitly names uncaptured native venue fields; UNKNOWN stays UNKNOWN.",
+      "unmet": "Full strict native field DTO/parsers are separate ROOT child claim8802. This packet does not consume that WIP and does not alter existing protection_join or claim native VALID_STOP completion."
+    },
+    {
+      "row": "Ownership / current accepted E3, E2, RC12/P06/P08",
+      "implemented": "All88 original test functions/295 assertions and all original model helpers/global input statements preserved exactly;14 native deps/effective fixture input pins unchanged. New functions are not wired into previous consumers.",
+      "unmet": "Future consumer wiring must qualify changed effective inputs and meaningful affected old paths. Full runtime/account/cut/epoch producers and E3 phase acceptance remain open."
+    }
+  ],
+  "freeze": "No further OWN6 source edits until ROOT releases. Root owns commit/archive/first native/integrated review. Do not accidentally archive unrelated child venue_protection WIP as complete."
+}

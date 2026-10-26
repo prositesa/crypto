@@ -1,0 +1,295 @@
+{
+  "claim": "E2 91aaeb0ff/main411d717b8",
+  "owned6_controls": [
+    {
+      "path": "src/trader_domain/recon_model.py",
+      "before_sha256": "ffc1c057e14bff962f96c1a9f0b67d4c22052aeedbb9ee41e7b96a798ca71524",
+      "after_sha256": "27ecab1f076d6c7e7b901b73511d362f9688014ab9d226bb3350c4b5b2b32a4e",
+      "changed": true,
+      "bytes": 161820,
+      "all_existing_definitions_AST_exact": true,
+      "all_existing_nonimport_statements_AST_exact": true,
+      "whole_file_inverse_bytes_exact": true
+    },
+    {
+      "path": "tests/unit/recon/test_compare.py",
+      "before_sha256": "8e63ff2a12ef70737ff9c125c8249043618259dc7f15fa44811e87a3eb641cb6",
+      "after_sha256": "b6a6e519696016f64ed76a6ee14ed382f1f8183b47b9fbcca588ceef1346b79a",
+      "changed": true,
+      "bytes": 51513,
+      "all_existing_definitions_AST_exact": true,
+      "all_existing_nonimport_statements_AST_exact": true,
+      "whole_file_inverse_bytes_exact": true
+    },
+    {
+      "path": "tests/unit/recon/test_decisions.py",
+      "before_sha256": "8af46badce95723924ca26a8dc2c393978555f573fcdcb5ae9819cd65049c247",
+      "after_sha256": "8af46badce95723924ca26a8dc2c393978555f573fcdcb5ae9819cd65049c247",
+      "changed": false,
+      "bytes": 29895,
+      "all_existing_definitions_AST_exact": true,
+      "all_existing_nonimport_statements_AST_exact": true,
+      "whole_file_inverse_bytes_exact": true
+    },
+    {
+      "path": "tests/unit/recon/test_quarantine.py",
+      "before_sha256": "d57cfbb500dccc15045759e1d751eb76fd01b47570946b1788e4feacb1956f8a",
+      "after_sha256": "d57cfbb500dccc15045759e1d751eb76fd01b47570946b1788e4feacb1956f8a",
+      "changed": false,
+      "bytes": 7672,
+      "all_existing_definitions_AST_exact": true,
+      "all_existing_nonimport_statements_AST_exact": true,
+      "whole_file_inverse_bytes_exact": true
+    },
+    {
+      "path": "tests/unit/recon/test_reconcile_properties.py",
+      "before_sha256": "457b1a70cf97876ef0a11847a132d7f68c0cfa3b0d1e998d3720c6bf8116aa7c",
+      "after_sha256": "99384b884b2494afc62daccf1ed0e658b3295ebae45b9321278e0c33010a9ed0",
+      "changed": true,
+      "bytes": 8684,
+      "all_existing_definitions_AST_exact": true,
+      "all_existing_nonimport_statements_AST_exact": true,
+      "whole_file_inverse_bytes_exact": true
+    },
+    {
+      "path": "tests/unit/recon/__init__.py",
+      "before_sha256": "65554370006609c399574bfcbfb79fbddbf78506d05dd165272a380e19506f8f",
+      "after_sha256": "65554370006609c399574bfcbfb79fbddbf78506d05dd165272a380e19506f8f",
+      "changed": false,
+      "bytes": 85,
+      "all_existing_definitions_AST_exact": true,
+      "all_existing_nonimport_statements_AST_exact": true,
+      "whole_file_inverse_bytes_exact": true
+    }
+  ],
+  "new_definitions": {
+    "src/trader_domain/recon_model.py": [
+      "HistoryKind",
+      "CoveredHistory",
+      "AbsenceHistorySample",
+      "AbsenceHistoryState",
+      "AbsenceHistoryAssessment",
+      "_history_window_problem",
+      "_history_identity",
+      "_expired_okx_order_history",
+      "_collect_history_sample",
+      "_assess_history_sample",
+      "_history_candidate_problem",
+      "_history_sequence_problem",
+      "assess_absence_history",
+      "ProtectiveFieldState",
+      "ProtectiveFieldAssessment",
+      "_invalid_protective_form",
+      "_invalid_stop_reduction",
+      "qualify_protective_fields"
+    ],
+    "tests/unit/recon/test_compare.py": [
+      "history_order",
+      "history_sample",
+      "history_assessment",
+      "history_pair",
+      "test_okx_expired_unfilled_cancel_history_needs_both_covered_fill_sources",
+      "test_okx_empty_fills_with_unknown_coverage_never_prove_clear_history",
+      "test_okx_order_retention_does_not_waive_old_order_query_cut_or_failed_rows",
+      "test_history_clear_is_venue_scoped_native_evidence_not_oms_absent",
+      "test_matching_fill_survives_other_unknown_history_and_prevents_empty_evidence",
+      "test_history_cannot_bind_anonymous_fill_when_native_order_id_is_unknown",
+      "test_history_requires_same_epoch_separate_samples_and_acceptance_cutoff",
+      "test_history_native_boundary_revalidates_mutated_cut_and_keeps_input_isolated",
+      "stop_fields_row",
+      "test_generic_venue_stop_cannot_invent_missing_valid_stop_native_fields",
+      "test_known_other_reduce_only_conditionals_never_count_as_valid_stop",
+      "test_native_known_unsafe_stop_fields_are_invalid",
+      "test_unknown_stop_native_fields_stay_unknown",
+      "test_stop_qualification_rejects_mutated_native_fields_without_validator_bypass",
+      "history_with_fills",
+      "test_matching_native_order_blocks_history_clear_without_mutating_oms",
+      "test_native_non_absence_candidate_never_becomes_clear_history",
+      "test_history_order_retention_boundary_is_exact_and_does_not_invent_a_global_read_delay",
+      "test_non_okx_missing_order_history_coverage_is_never_waived_by_old_dispatch"
+    ],
+    "tests/unit/recon/test_decisions.py": [],
+    "tests/unit/recon/test_quarantine.py": [],
+    "tests/unit/recon/test_reconcile_properties.py": [
+      "test_history_coverage_cannot_be_strengthened_by_request_since_only",
+      "test_matching_native_fill_never_becomes_empty_history"
+    ],
+    "tests/unit/recon/__init__.py": []
+  },
+  "protected14": [
+    {
+      "path": "src/trader_domain/exec_machine.py",
+      "sha256": "5c7e6d3b21256fb575ab081629ddb8b8bd4c85f136124ff7f1262d8dd733ec27",
+      "match": true
+    },
+    {
+      "path": "src/trader_domain/exec_plan.py",
+      "sha256": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e",
+      "match": true
+    },
+    {
+      "path": "src/trader_domain/venue_models.py",
+      "sha256": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985",
+      "match": true
+    },
+    {
+      "path": "src/trader_domain/venue_ports.py",
+      "sha256": "dfa4bcaee343214cdb55a7d5187ef6ec046aea078972cd26079c634372aa9466",
+      "match": true
+    },
+    {
+      "path": "src/trader_domain/exec_ids.py",
+      "sha256": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945",
+      "match": true
+    },
+    {
+      "path": "src/trader_domain/risk_inputs.py",
+      "sha256": "18fef05a79c89d6336079af7cdce2fd05cb6d8e85a34fe99d990175a3fa73462",
+      "match": true
+    },
+    {
+      "path": "src/trader_domain/risk_ports.py",
+      "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+      "match": true
+    },
+    {
+      "path": "src/trader_domain/risk_reservations.py",
+      "sha256": "caf64bd7d89523d322c04ab76a2a95206eca53114fd69f02a466eaa4a8dc6d89",
+      "match": true
+    },
+    {
+      "path": "src/trader_domain/venue_keys.py",
+      "sha256": "1f465c80a276ba070284b5f9f80a0e906253c471bf03e35ade26545d86d21f26",
+      "match": true
+    },
+    {
+      "path": "src/trader_domain/risk_money.py",
+      "sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+      "match": true
+    },
+    {
+      "path": "src/trader_domain/risk_codes.py",
+      "sha256": "0d8cd710af0148e2caa97f0eadf5556fc89aef1cea53dd0fcee7c6e9a89c8c4d",
+      "match": true
+    },
+    {
+      "path": "src/trader_domain/outcomes.py",
+      "sha256": "4d891f64acda2d171994a9b00ee34ca43abf4c5be95617c88db7c8c6b5580985",
+      "match": true
+    },
+    {
+      "path": "src/trader_domain/guard_wire.py",
+      "sha256": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654",
+      "match": true
+    },
+    {
+      "path": "src/trader_domain/user_events.py",
+      "sha256": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f",
+      "match": true
+    }
+  ],
+  "effective_fixture_codec_input_pins": [
+    {
+      "path": "tests/unit/execution/test_order_table.py",
+      "sha256": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380",
+      "unchanged": true
+    },
+    {
+      "path": "tests/unit/execution/test_algo_table.py",
+      "sha256": "6b6fe36aead105919a5f5effa0c6c99ced33da5560b3421243e334c1430f1f89",
+      "unchanged": true
+    },
+    {
+      "path": "tests/unit/execution/test_venue_models.py",
+      "sha256": "ef6baa424060e81a40787b15cd106fa4c80c00fe39bb9ceaf51837742bfbd35e",
+      "unchanged": true
+    },
+    {
+      "path": "tests/unit/execution/test_user_events.py",
+      "sha256": "ceabcfd53418e59a5ffc692a4346fad73718e1e63a1485ce920d08692af2d71a",
+      "unchanged": true
+    },
+    {
+      "path": "tests/unit/venues/test_venue_keys.py",
+      "sha256": "8fd0f475ab3013376ab99e9cd724d698b1f1c9f4e205829950b22929bf44aef7",
+      "unchanged": true
+    },
+    {
+      "path": "src/trader_domain/canonical_json.py",
+      "sha256": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9",
+      "unchanged": true
+    },
+    {
+      "path": "src/trader_domain/contract_family.py",
+      "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+      "unchanged": true
+    },
+    {
+      "path": "src/trader_domain/exchange_models.py",
+      "sha256": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe",
+      "unchanged": true
+    }
+  ],
+  "primary_pins": [
+    {
+      "path": ".cache/p5-design/PLAN.md",
+      "sha256": "bf8db966e37f713c26dc41530d2b57e439b3ed56be62328182a0e05ed0ae15ac",
+      "line_ranges": [
+        [
+          848,
+          890
+        ],
+        [
+          2098,
+          2098
+        ],
+        [
+          2232,
+          2238
+        ]
+      ]
+    },
+    {
+      "path": ".cache/mv-design/PLAN.md",
+      "sha256": "c3cc2d539ea348e4609eec26bca2d2456b88f57e715566206673696d74024619",
+      "line_ranges": [
+        [
+          1486,
+          1521
+        ],
+        [
+          1544,
+          1573
+        ]
+      ]
+    },
+    {
+      "path": ".cache/si-design/PLAN.md",
+      "sha256": "b0d39253a6cef7c3033678185d012723d7283a6e4a369cb1a8057db2594e909f",
+      "line_ranges": [
+        [
+          582,
+          593
+        ]
+      ]
+    },
+    {
+      "path": ".cache/kr-design/PLAN.md",
+      "sha256": "2162f46920316023fed2f84dc813ff17f60ff5746dc9446d7e70b2a2059b67c7",
+      "line_ranges": []
+    }
+  ],
+  "old_test_functions_AST_exact": 88,
+  "old_assertions_AST_exact": 295,
+  "pytest_reserved_request_preflight": "PASS",
+  "native_runs_by_owner": 0,
+  "input_qualification": "All old definitions and non-import statements including helper/global/fixture input values are exact. New imports in tests are additive; no existing production consumer calls new APIs. Accepted fixture modules and codec inputs pinned unchanged. No unchanged-AST inference after changed effective inputs is used. No old native checks replayed.",
+  "boundaries": [
+    "CapturedRead and generic VEN rows are freshly mapped/strict-validated and isolated via existing _copy_model/_copy_result; no model_validate(existing_instance) proof or model_construct bypass.",
+    "HistoryKind/coverage/cut/epoch metadata are explicit read-owner facts; no authenticated runtime producer implemented or caller trusted boolean. HISTORY_CLEAR describes history only and never changes native OrderRecord/effects.",
+    "OKX old cancelled-unfilled order retention is exactly 2h from native dispatch; both FILLS and FILLS_ARCHIVE remain required and fully covered. Failure/partial/context/age is never waived; order-history coverage alone is disregarded after retention, not reported as proof.",
+    "Positive native history row blocks history-clear even when another read is unknown; it gives no fill credit, adoption, repair, order transition or account authority.",
+    "Two chronological same-epoch history samples required. No invented universal one-second spacing; Binance E2 original _two_not_found >=1s native rule is byte-held.",
+    "ProtectiveFieldAssessment has INVALID/UNKNOWN only: missing native per-venue fields cannot imply FORM_VALID/VALID_STOP. New child venue_protection parser/API is separate work and not consumed by this frozen packet. Existing protection_join untouched."
+  ]
+}

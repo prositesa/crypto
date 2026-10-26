@@ -1,0 +1,92 @@
+{
+  "status": "MINIMAL_ROOT_P2_EXIT78_CLASSIFICATION_REPAIR_STATIC_GREEN_NATIVE_PENDING",
+  "before_ready_sha256": "cc19a63ecf08b5c13e047ee332550acced4991601244d863dd01e654f65e1333",
+  "before_pins": {
+    "deploy/router/supervisor.py": "490ceaa0b980315e94156e589143a01acd10b1cd30b781640c2ae261210f3a30",
+    "tests/unit/deploy/test_supervisor.py": "75c4f429960a9a85b56abd479c064ede4a7f30cb5ec24ff8f2563d659ec65bc8"
+  },
+  "after_pins": {
+    "deploy/router/supervisor.py": {
+      "sha256": "4c1d5f144ac7156005ddb7572301f57f4a8cd2b9c326919d696e1843d4d96504",
+      "bytes": 41494,
+      "lines": 1087
+    },
+    "tests/unit/deploy/test_supervisor.py": {
+      "sha256": "84ab2cb25b398c5dbccb7df53f251d0e0439f849de034928744388b3181087c4",
+      "bytes": 28217,
+      "lines": 746
+    }
+  },
+  "source_delta": "Move existing EXIT_CONFIG return before trailing crash-history mutation/CRASH_LOOP; revise class docstring only. Existing uptime600 reset remains. Configuration exits do not pollute normal-crash count/history",
+  "source_whole_module_inverse_bytes_exact": true,
+  "source_whole_module_inverse_AST_exact": true,
+  "test_delta": {
+    "preserved_old_test_names": [
+      "test_clock_gate_build_mark_stability_and_timeout",
+      "test_clock_gate_step_back_and_slow_offset_drift_reset_window",
+      "test_control_actual_socket_closed_verbs_and_frames",
+      "test_control_authorizes_exact_peer_uid_not_group",
+      "test_control_real_peer_credentials_are_kernel_values",
+      "test_declared_core_requires_watchdog_delivery_and_persisted_mark_is_floor",
+      "test_fifo_custody_fresh_pipes_and_wipe",
+      "test_fixed_environment_and_exact_drop_privileges_command",
+      "test_harden_and_service_launch_refuse_nonroot_before_side_effects",
+      "test_heartbeat_native_integer_freshness_and_process_generation",
+      "test_log_records_do_not_split_secret_tokens_or_join_restarts",
+      "test_log_rotation_retains_eight_total_files",
+      "test_log_scrubs_key_representations_filters_and_rate_limits",
+      "test_payload_limit_and_opaque_malformed_delivery",
+      "test_raw_key_crossing_newlines_and_single_byte_chunks_is_never_logged",
+      "test_real_child_has_only_fixed_environment_fd3_fifo_and_no_extra_fds",
+      "test_real_child_without_key_has_no_fd3_and_exec_failure_is_closed",
+      "test_real_exited_child_is_reaped_once_and_applies_exit78_policy",
+      "test_restart_backoff_cap_jitter_and_crash_loop",
+      "test_restart_refuses_invalid_jitter",
+      "test_restart_refuses_monotonic_regression",
+      "test_restart_reset_ten_minutes_and_expire_one_hour",
+      "test_secure_directory_atomic_mode_and_refusals",
+      "test_service_refuses_invalid_supplementary_groups",
+      "test_status_clock_mark_and_clock_gate_use_actual_supplied_inputs",
+      "test_stop_order_and_budgets_are_idempotent",
+      "test_watchdog_does_not_keep_extending_kill_deadline"
+    ],
+    "old_test_functions_AST_exact": 26,
+    "one_old_test_classification_input": "test_restart_reset_ten_minutes_and_expire_one_hour, event610s code78->75; CRASH_LOOP assertion itself held. The old input embodied the rejected configuration-is-crash interpretation",
+    "new_test": "test_repeated_exit78_always_retries_five_minutes_without_crash_pollution",
+    "new_loop_rows": 12,
+    "new_test_semantics": "Seed2normal crashes;12configuration exits each5min within1hour must retry300s with exactly unchanged crashes/failures; following normal crash remains normal backoff4s/history only gains that normal event",
+    "inverse_whole_test_module_bytes_exact": true,
+    "inverse_whole_test_module_AST_exact": true,
+    "old_assertions": 117,
+    "new_assertions": 122,
+    "no_old_assertions_removed": true
+  },
+  "ROOT_P2_resolution": "ACCEPTED_LITERAL_EXIT78_EVERY5MIN; resolved in source/regression, first native unmeasured. Earlier API choice counting78 is superseded explicitly, original packet retained unchanged",
+  "protected_ROOT_OWN4_still_exact": {
+    "src/trader/config/bootstrap.py": "61c0a90c960778abbd80bfb5fc7e729c9c9dd2f74487927db13d6020f36133e8",
+    "src/trader/admin/ctl/virtual_account.py": "7a0f6703801da32f82982b68ec092c97e14c67bca2493783a03179556dbb021e",
+    "tests/unit/config/test_bootstrap.py": "5e393847c39fd1021c8f51bf1664c2e66eba92820af84aefecf5992aac50c6f6",
+    "tests/unit/ctl/test_virtual_account_wiring.py": "7bf0ea407c877977af5a3c6d4d7d23ab306ec8f0dd389f5d1f271f390c395b50"
+  },
+  "other_input_proof_reused": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-supervisor-runtime\\source-ready-v1\\complete-dependency-compare.json",
+    "sha256": "f5fc9e02f89e41a23b888e666d8b5510f7f1ffb385cea3c9af12f4eaf6dfe1c5",
+    "1465held_plus4qualifiedROOT_plus2declaredDocs": "ROOT owns any later doc metadata pins; worker source delta OWN2 only"
+  },
+  "static": {
+    "ruff.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-supervisor-runtime\\review-repair-exit78-v2\\ruff.txt",
+      "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+    },
+    "format.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-supervisor-runtime\\review-repair-exit78-v2\\format.txt",
+      "sha256": "97d85b4b6c185a05396e2d09a3c304ff0f7cc77f8b7b7bb7989ec6cd875b3898"
+    },
+    "mypy.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-supervisor-runtime\\review-repair-exit78-v2\\mypy.txt",
+      "sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+    }
+  },
+  "author_native_runs": 0,
+  "source_execution": false
+}

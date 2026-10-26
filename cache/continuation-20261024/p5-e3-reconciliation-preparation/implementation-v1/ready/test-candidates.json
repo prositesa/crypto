@@ -1,0 +1,208 @@
+{
+  "modules": [
+    {
+      "path": "tests/unit/recon/test_compare.py",
+      "functions": [
+        {
+          "name": "test_consistent_full_reads_plan_zero_repairs",
+          "cases": 1
+        },
+        {
+          "name": "test_missing_reads_do_not_claim_consistent_or_place_orders",
+          "cases": 6
+        },
+        {
+          "name": "test_a_missing_listing_segment_is_unknown_even_on_an_empty_account",
+          "cases": 1
+        },
+        {
+          "name": "test_open_order_absence_never_rewrites_e2_as_absent",
+          "cases": 1
+        },
+        {
+          "name": "test_normal_decisions_reuse_e2_state_transitions",
+          "cases": 6
+        },
+        {
+          "name": "test_canonical_order_quantity_and_family_must_match_the_journal",
+          "cases": 1
+        },
+        {
+          "name": "test_native_rows_are_isolated_at_capture_and_again_at_public_boundary",
+          "cases": 1
+        },
+        {
+          "name": "test_constructed_or_mutated_native_instances_are_not_validation_proof",
+          "cases": 5
+        },
+        {
+          "name": "test_wrong_row_type_in_an_empty_or_partial_query_is_rejected",
+          "cases": 1
+        },
+        {
+          "name": "test_duplicate_native_fill_ids_are_not_counted_twice",
+          "cases": 1
+        },
+        {
+          "name": "test_unexplained_position_is_frozen_and_never_automatically_protected_or_closed",
+          "cases": 1
+        },
+        {
+          "name": "test_foreign_order_on_held_instrument_is_never_canceled",
+          "cases": 1
+        },
+        {
+          "name": "test_rc12_cross_type_cut_uses_exchange_event_e_and_never_transaction_t",
+          "cases": 1
+        }
+      ],
+      "function_count": 13,
+      "collection_case_candidates": 27,
+      "property_functions": 0
+    },
+    {
+      "path": "tests/unit/recon/test_decisions.py",
+      "functions": [
+        {
+          "name": "test_failed_store_never_becomes_missing_protection_or_a_placement",
+          "cases": 1
+        },
+        {
+          "name": "test_successful_empty_stores_propose_protection_for_attributable_position",
+          "cases": 1
+        },
+        {
+          "name": "test_stop_requires_actual_missing_fields_and_valid_native_cover",
+          "cases": 2
+        },
+        {
+          "name": "test_wrong_side_undercoverage_profit_side_and_liquidation_are_invalid",
+          "cases": 5
+        },
+        {
+          "name": "test_guard_sent_is_fully_scoped_and_tightest_stop_is_kept",
+          "cases": 1
+        },
+        {
+          "name": "test_guard_prefix_without_sent_remains_d14",
+          "cases": 1
+        },
+        {
+          "name": "test_unknown_permissions_do_not_void_live_but_funds_access_does",
+          "cases": 1
+        },
+        {
+          "name": "test_foreign_position_is_in_account_risk_without_fabricated_wallet_or_trade",
+          "cases": 1
+        },
+        {
+          "name": "test_durable_requires_explicit_lifetime_and_same_observation",
+          "cases": 1
+        },
+        {
+          "name": "test_caller_created_match_verdict_does_not_authorize_reconciled_account",
+          "cases": 1
+        },
+        {
+          "name": "test_projection_revalidates_nested_native_risk_facts",
+          "cases": 1
+        },
+        {
+          "name": "test_report_keeps_unknown_arrays_null_and_never_labels_proposals_repaired",
+          "cases": 1
+        },
+        {
+          "name": "test_a_guard_sent_on_another_instrument_does_not_exempt_this_order",
+          "cases": 1
+        },
+        {
+          "name": "test_d13_known_trade_denial_never_becomes_matching_permissions",
+          "cases": 1
+        }
+      ],
+      "function_count": 14,
+      "collection_case_candidates": 19,
+      "property_functions": 0
+    },
+    {
+      "path": "tests/unit/recon/test_quarantine.py",
+      "functions": [
+        {
+          "name": "test_q01_only_explicit_risk_increasing_entry_or_manual_enters_quarantine",
+          "cases": 1
+        },
+        {
+          "name": "test_q03_requires_full_window_and_latest_two_complete_samples",
+          "cases": 1
+        },
+        {
+          "name": "test_failed_required_read_resets_stability_and_never_releases",
+          "cases": 5
+        },
+        {
+          "name": "test_q04_positive_late_fill_adopts_but_keeps_entry_hold_and_full_reservation",
+          "cases": 1
+        },
+        {
+          "name": "test_q06_restart_requires_new_boot_and_restarts_whole_window",
+          "cases": 1
+        },
+        {
+          "name": "test_unresolved_timeout_halts_without_releasing_reservation",
+          "cases": 1
+        },
+        {
+          "name": "test_q05_requires_fresh_quick_and_caps_late_fill_close_to_actual_position",
+          "cases": 1
+        },
+        {
+          "name": "test_history_window_and_fill_cursor_cannot_be_invented_or_partial",
+          "cases": 1
+        },
+        {
+          "name": "test_q05_late_fill_does_not_close_preexisting_position_quantity",
+          "cases": 1
+        },
+        {
+          "name": "test_q05_duplicate_fill_ids_never_authorize_an_excess_close",
+          "cases": 1
+        }
+      ],
+      "function_count": 10,
+      "collection_case_candidates": 14,
+      "property_functions": 0
+    },
+    {
+      "path": "tests/unit/recon/test_reconcile_properties.py",
+      "functions": [
+        {
+          "name": "test_rp2_consistent_empty_account_produces_no_requests",
+          "cases": 1
+        },
+        {
+          "name": "test_rp3_native_row_permutation_does_not_change_decisions",
+          "cases": 1
+        },
+        {
+          "name": "test_rp4_failed_required_read_is_unknown_with_zero_placements",
+          "cases": 1
+        },
+        {
+          "name": "test_rp5_information_loss_never_relaxes_explicit_ntc_partial_order",
+          "cases": 1
+        },
+        {
+          "name": "test_balance_tolerance_matches_fraction_oracle",
+          "cases": 1
+        }
+      ],
+      "function_count": 5,
+      "collection_case_candidates": 5,
+      "property_functions": 5
+    }
+  ],
+  "collection_case_candidates_total": 65,
+  "test_function_total": 42,
+  "hypothesis_property_function_total": 5,
+  "not_native_collection_or_execution": true
+}

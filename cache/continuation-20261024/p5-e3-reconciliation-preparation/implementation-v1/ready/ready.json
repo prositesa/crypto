@@ -1,0 +1,70 @@
+{
+  "status": "FROZEN_BOUNDED_SOURCE_FOR_FIRST_NATIVE_NOT_E3_ACCEPTANCE",
+  "claim": "E3fe292d484a5573aa352ac893141c6944d804d57c/canonical842ad48d; ROOT syncwatch458 confirmed; no manualsyncworker",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+  "branch": "codex/p5-e2-order-state",
+  "owned6": [
+    {
+      "path": "src/trader_domain/recon_model.py",
+      "sha256": "492331571b5bdf1ec8e8de4f678f23e4e9c1700febfdf5053ef47715cd82c7eb",
+      "bytes": 101296,
+      "lines": 2731,
+      "ast_sha256": "2c7234b96babcef6566be8e81b4d9ba369bb78783ab390b6252c7e9cf71bbde0"
+    },
+    {
+      "path": "tests/unit/recon/__init__.py",
+      "sha256": "65554370006609c399574bfcbfb79fbddbf78506d05dd165272a380e19506f8f",
+      "bytes": 85,
+      "lines": 1,
+      "ast_sha256": "bbf5c17b89d55f76904296a5dfd7ad2bde70ca098a41192bd0f12b230983447a"
+    },
+    {
+      "path": "tests/unit/recon/test_compare.py",
+      "sha256": "ad2443beccc0ba1b3801209ab8395a41d6daa4b2e126ea108d5c7427e3bb5900",
+      "bytes": 11752,
+      "lines": 319,
+      "ast_sha256": "0fd5b180c49ea57d0f464854bff7f60a89c3d66bd6fde52f660ec82e63268f0a"
+    },
+    {
+      "path": "tests/unit/recon/test_decisions.py",
+      "sha256": "c66d0475a126c1db3b205c3ea9438ae51be336625480a896fe1cd417981fad0e",
+      "bytes": 11122,
+      "lines": 299,
+      "ast_sha256": "cc3aa650f8334fde816b796019a91a6149a7d5f8e3486af146ba8f38c002e9ad"
+    },
+    {
+      "path": "tests/unit/recon/test_quarantine.py",
+      "sha256": "d57cfbb500dccc15045759e1d751eb76fd01b47570946b1788e4feacb1956f8a",
+      "bytes": 7672,
+      "lines": 205,
+      "ast_sha256": "659095529f6bd7706f9bd26a74dc6c0b29327a52e68f5292389c9e7b06ebdb7e"
+    },
+    {
+      "path": "tests/unit/recon/test_reconcile_properties.py",
+      "sha256": "399d06718a486c44ca2f8fd825517d84af037ac5aa2ac392c017b0d46ff642fc",
+      "bytes": 4548,
+      "lines": 125,
+      "ast_sha256": "717cc37232de143be27d2810c3d1c8b6106545a20872a3e672996cc230d2cdb3"
+    }
+  ],
+  "native_test_selectors": [
+    "tests/unit/recon/test_compare.py",
+    "tests/unit/recon/test_decisions.py",
+    "tests/unit/recon/test_quarantine.py",
+    "tests/unit/recon/test_reconcile_properties.py"
+  ],
+  "test_functions": 42,
+  "collection_case_candidates": 65,
+  "hypothesis_property_functions": 5,
+  "native_or_product_runs_by_owner": 0,
+  "static": "Ruff check/format check/mypy --follow-imports=silent actual WT OWN6 exit0; saved logs",
+  "protected14_all_unchanged": true,
+  "scope": "pure compare/native reducers/typed repair data/Binance protection/native AccountState projection/quarantine/report; partial E3 with named debt",
+  "unmet_plan_rows": "unmet-plan-rows.json",
+  "evidence": [
+    "static-actual-wt.json",
+    "source-controls.json",
+    "test-candidates.json"
+  ],
+  "root_next": "Qualify architecture inputs as required; commit/archive exact OWN6 and run first new tests/unit/recon scope only. Keep phase5/E3 OPEN. No own-source changes after this freeze until ROOT releases it."
+}

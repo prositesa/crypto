@@ -1,0 +1,13 @@
+{
+  "selectors": [
+    "tests/unit/deploy/test_supervisor.py"
+  ],
+  "static_functions": 28,
+  "static_rows_not_collected": 43,
+  "baseline": {
+    "old27functions_preserved": true,
+    "old42rows_preserved_with_one_exit_classification_input_correction": true
+  },
+  "new_regression_selector": "tests/unit/deploy/test_supervisor.py::test_repeated_exit78_always_retries_five_minutes_without_crash_pollution",
+  "ROOT_first_native": "One frozen43row source cohort, actual Linux UID1000; no native by author and no privileged C1-C7 acceptance"
+}

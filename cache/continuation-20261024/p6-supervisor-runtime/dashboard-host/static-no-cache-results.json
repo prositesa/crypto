@@ -1,0 +1,12 @@
+[
+  {
+    "label": "ruff-no-cache",
+    "exit": 1,
+    "tail": "hardcoded-bind-all-interfaces: Possible binding to all interfaces\n   --> tests\\unit\\config\\test_bootstrap.py:988:9\n    |\n986 |     \"host\",\n987 |     [\n988 |         \"0.0.0.0\",\n    |         ^^^^^^^^^\n989 |         \"::\",\n990 |         \"::1\",\n    |\n\nhardcoded-bind-all-interfaces: Possible binding to all interfaces\n   --> tests\\unit\\ctl\\test_virtual_account_wiring.py:526:43\n    |\n524 |     assert type(copied.dashboard.host) is str\n525 |     assert copied.dashboard.host == host\n526 |     original.dashboard.__dict__[\"host\"] = \"0.0.0.0\"\n    |                                           ^^^^^^^^^\n527 |     assert copied.dashboard.host == host\n528 |     assert len(observed_bundles) == 1\n    |\n\nno-slots-in-str-subclass: Subclasses of `str` should define `__slots__`\n   --> tests\\unit\\ctl\\test_virtual_account_wiring.py:534:7\n    |\n534 | class _BorrowedDashboardHost(str):\n    |       ^^^^^^^^^^^^^^^^^^^^^^\n535 |     pass\n    |\n\nhardcoded-bind-all-interfaces: Possible binding to all interfaces\n   --> tests\\unit\\ctl\\test_virtual_account_wiring.py:547:9\n    |\n545 |         b\"172.31.0.2\",\n546 |         _BorrowedDashboardHost(\"172.31.0.2\"),\n547 |         \"0.0.0.0\",\n    |         ^^^^^^^^^\n548 |         \"172.31.0.3\",\n549 |     ],\n    |\n\nFound 4 errors.\n"
+  },
+  {
+    "label": "format-no-cache",
+    "exit": 0,
+    "tail": "4 files already formatted\n"
+  }
+]

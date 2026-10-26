@@ -1,0 +1,42 @@
+hardcoded-bind-all-interfaces: Possible binding to all interfaces
+   --> tests\unit\config\test_bootstrap.py:988:9
+    |
+986 |     "host",
+987 |     [
+988 |         "0.0.0.0",
+    |         ^^^^^^^^^
+989 |         "::",
+990 |         "::1",
+    |
+
+hardcoded-bind-all-interfaces: Possible binding to all interfaces
+   --> tests\unit\ctl\test_virtual_account_wiring.py:526:43
+    |
+524 |     assert type(copied.dashboard.host) is str
+525 |     assert copied.dashboard.host == host
+526 |     original.dashboard.__dict__["host"] = "0.0.0.0"
+    |                                           ^^^^^^^^^
+527 |     assert copied.dashboard.host == host
+528 |     assert len(observed_bundles) == 1
+    |
+
+no-slots-in-str-subclass: Subclasses of `str` should define `__slots__`
+   --> tests\unit\ctl\test_virtual_account_wiring.py:534:7
+    |
+534 | class _BorrowedDashboardHost(str):
+    |       ^^^^^^^^^^^^^^^^^^^^^^
+535 |     pass
+    |
+
+hardcoded-bind-all-interfaces: Possible binding to all interfaces
+   --> tests\unit\ctl\test_virtual_account_wiring.py:547:9
+    |
+545 |         b"172.31.0.2",
+546 |         _BorrowedDashboardHost("172.31.0.2"),
+547 |         "0.0.0.0",
+    |         ^^^^^^^^^
+548 |         "172.31.0.3",
+549 |     ],
+    |
+
+Found 4 errors.

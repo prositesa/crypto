@@ -1,0 +1,324 @@
+{
+  "status": "SOURCE_ONLY_ANNOTATION_FIX_STATIC1GREEN_NATIVE_PENDING",
+  "before_sha256": "a7c13e76ce0dd1fa5334bd44daece5f6dc49fc1bfe46409fa8474e39754c2590",
+  "after_sha256": "f03f48186bfc4b3ef1819fd684773961c32699a929d8cbfefa7715e8239870ad",
+  "inverse_entire_module_AST_exact": true,
+  "actual_runtime_semantic_validator_AST_exact": true,
+  "strict_int_annotation_exact": true,
+  "json_schema_minItems1_declared_via_metadata": true,
+  "runtime_schema_and_diagnostic_native_proof_pending": true,
+  "change": "Only redundant generic Field(min_length=1) replaced by Field(json_schema_extra={minItems:1}); existing AfterValidator still rejects empty/duplicate/nonallowlist after strict integer item validation. No fail-fast/exception filtering/new admission/test relaxation.",
+  "source_reason": "Pydantic generic min_length adds too_short when supplied strict-int items all fail; semantic AfterValidator already owns nonempty. Removing duplicate aggregate runtime check avoids derived INVALID_VALUE alongside WRONG_TYPE without dropping item errors.",
+  "expected_native_outcome": "Invalid string/float/bool items remain sole WRONG_TYPE; empty/duplicate/foreign native ints remain INVALID_VALUE. This is source expectation, not native PASS.",
+  "held_source": {
+    "src/trader/config/keys.py": {
+      "sha256": "a06af6be1a166c61da6e6d590cc23789868976143f838691d539fa0194c99b3e",
+      "expected": "a06af6be1a166c61da6e6d590cc23789868976143f838691d539fa0194c99b3e",
+      "same": true
+    },
+    "src/trader/config/deferred.py": {
+      "sha256": "1bc770a28ca96d087693d50f9f7023832e6d2b6fb1dba0eee50b96270ffac762",
+      "expected": "1bc770a28ca96d087693d50f9f7023832e6d2b6fb1dba0eee50b96270ffac762",
+      "same": true
+    },
+    "tests/unit/config/test_bootstrap.py": {
+      "sha256": "b852e41428b4add8d1fa3fb085d24ef039594ef404fb10796b2a63214b8616a5",
+      "expected": "b852e41428b4add8d1fa3fb085d24ef039594ef404fb10796b2a63214b8616a5",
+      "same": true
+    },
+    "tests/unit/config/test_deferred_keys.py": {
+      "sha256": "4a1a7e03f0f337dd98091f2aa5cd246403c044d48e5f3c91c1535df77e9b06f1",
+      "expected": "4a1a7e03f0f337dd98091f2aa5cd246403c044d48e5f3c91c1535df77e9b06f1",
+      "same": true
+    },
+    "tests/unit/config/test_service_keys.py": {
+      "sha256": "d8e1cf2e0bbab228566854962d43d4ed47d6077aefe33c94bd89a1d4880316c7",
+      "expected": "d8e1cf2e0bbab228566854962d43d4ed47d6077aefe33c94bd89a1d4880316c7",
+      "same": true
+    },
+    "docs/evidence/step-1b/config-deferred-keys-and-bounds.md": {
+      "sha256": "3a06be1c426dd8e3d3709e3c274f5444038d88ee028a5fcaa594bf33e2719110",
+      "expected": "3a06be1c426dd8e3d3709e3c274f5444038d88ee028a5fcaa594bf33e2719110",
+      "same": true
+    },
+    "src/trader/admin/ctl/exchange.py": {
+      "sha256": "ca8772054e2bc15671e865123adce6aa447764682ffc283c7862e07063a6d360",
+      "expected": "ca8772054e2bc15671e865123adce6aa447764682ffc283c7862e07063a6d360",
+      "same": true
+    },
+    "src/trader/admin/ctl/exit_codes.py": {
+      "sha256": "d220f8671f76c3e25dc440fd2562b4ee5d7bb5406b2b7e74fcc67c8d5aa131e4",
+      "expected": "d220f8671f76c3e25dc440fd2562b4ee5d7bb5406b2b7e74fcc67c8d5aa131e4",
+      "same": true
+    },
+    "src/trader/admin/ctl/market.py": {
+      "sha256": "6156c971080f87229c511aa67fae540e18653d220231bedb3670f36ee1b5b28b",
+      "expected": "6156c971080f87229c511aa67fae540e18653d220231bedb3670f36ee1b5b28b",
+      "same": true
+    },
+    "src/trader/admin/ctl/market_args.py": {
+      "sha256": "b4e39cef807160a91ec3c32faa3b2e22c1b1e4c7e92ce0c046498e4e0ae8b59f",
+      "expected": "b4e39cef807160a91ec3c32faa3b2e22c1b1e4c7e92ce0c046498e4e0ae8b59f",
+      "same": true
+    },
+    "src/trader/admin/ctl/market_checks.py": {
+      "sha256": "d1149e07a15b10e579381780fa056f6ea339e4ad6e6ff9417385dbf3737797a7",
+      "expected": "d1149e07a15b10e579381780fa056f6ea339e4ad6e6ff9417385dbf3737797a7",
+      "same": true
+    },
+    "src/trader/admin/ctl/market_history.py": {
+      "sha256": "b019116498a786b562a90a1d32069dff2204771fa484b5abab3f97fe3a876160",
+      "expected": "b019116498a786b562a90a1d32069dff2204771fa484b5abab3f97fe3a876160",
+      "same": true
+    },
+    "src/trader/admin/ctl/market_observe.py": {
+      "sha256": "233cb737f50b6550cd01df9612876e40a3adebfc088cb905f41c359d7a6a11dc",
+      "expected": "233cb737f50b6550cd01df9612876e40a3adebfc088cb905f41c359d7a6a11dc",
+      "same": true
+    },
+    "src/trader/admin/ctl/market_render.py": {
+      "sha256": "35837440a24b5310c1e73ec0f7c489828dce3834a15fec0b2411bbe17b00f48e",
+      "expected": "35837440a24b5310c1e73ec0f7c489828dce3834a15fec0b2411bbe17b00f48e",
+      "same": true
+    },
+    "src/trader/admin/ctl/market_render_observe.py": {
+      "sha256": "11355187059976d4b147218754853d425c757b5758a63289dfb3a70662d5e1ce",
+      "expected": "11355187059976d4b147218754853d425c757b5758a63289dfb3a70662d5e1ce",
+      "same": true
+    },
+    "src/trader/admin/ctl/marketcheck/__init__.py": {
+      "sha256": "05e4becd297aa6f111fea04b25d240fa3413e9e01600ef790af3a674b4b6d152",
+      "expected": "05e4becd297aa6f111fea04b25d240fa3413e9e01600ef790af3a674b4b6d152",
+      "same": true
+    },
+    "src/trader/admin/ctl/marketcheck/checks.py": {
+      "sha256": "6ff9c609302a20bf0a5e22ba1a524eb7636e33de2ae00aa5d50450daeb029187",
+      "expected": "6ff9c609302a20bf0a5e22ba1a524eb7636e33de2ae00aa5d50450daeb029187",
+      "same": true
+    },
+    "src/trader/admin/ctl/marketcheck/checks_data.py": {
+      "sha256": "7b769a9c1a8fec9d043d6501d7b0eb5ec2e9433d304c373f100fae00a866281f",
+      "expected": "7b769a9c1a8fec9d043d6501d7b0eb5ec2e9433d304c373f100fae00a866281f",
+      "same": true
+    },
+    "src/trader/admin/ctl/marketcheck/checks_hub.py": {
+      "sha256": "e921cabb253b0d5ef64e86b96ba734d4473a75b4c1d12047645179e2212a30a8",
+      "expected": "e921cabb253b0d5ef64e86b96ba734d4473a75b4c1d12047645179e2212a30a8",
+      "same": true
+    },
+    "src/trader/admin/ctl/marketcheck/checks_listing.py": {
+      "sha256": "6733f3ef590912696b92cccefd0ac37bc0e95e7d3aa745f7140fa7009e375398",
+      "expected": "6733f3ef590912696b92cccefd0ac37bc0e95e7d3aa745f7140fa7009e375398",
+      "same": true
+    },
+    "src/trader/admin/ctl/marketcheck/checks_streams.py": {
+      "sha256": "55ab91b664e11723d8d32411880f8c2e437bd32221a7e3aba832043820e2ec85",
+      "expected": "55ab91b664e11723d8d32411880f8c2e437bd32221a7e3aba832043820e2ec85",
+      "same": true
+    },
+    "src/trader/admin/ctl/marketcheck/common.py": {
+      "sha256": "1a95eff7bae283af130310a25e89b1e75506e20744289fdf4703f416ef8ff40c",
+      "expected": "1a95eff7bae283af130310a25e89b1e75506e20744289fdf4703f416ef8ff40c",
+      "same": true
+    },
+    "src/trader/admin/ctl/marketcheck/facts.py": {
+      "sha256": "04df12c6f27f1c4c154bcf2d8d0865256624cee69b74ca33068f4dd2e6255830",
+      "expected": "04df12c6f27f1c4c154bcf2d8d0865256624cee69b74ca33068f4dd2e6255830",
+      "same": true
+    },
+    "src/trader/admin/ctl/marketcheck/gather.py": {
+      "sha256": "c0e91eadd838e6ccc07dbee47b1fd3633df9f877ae291ea0d3336addaf63f328",
+      "expected": "c0e91eadd838e6ccc07dbee47b1fd3633df9f877ae291ea0d3336addaf63f328",
+      "same": true
+    },
+    "src/trader/admin/ctl/marketcheck/report.py": {
+      "sha256": "5f3efb91d6d9c1c14f1fa70a1e1a2e40c9ca8d0d3a11d3a4583ff1bee6eda4af",
+      "expected": "5f3efb91d6d9c1c14f1fa70a1e1a2e40c9ca8d0d3a11d3a4583ff1bee6eda4af",
+      "same": true
+    },
+    "src/trader/admin/ctl/marketcheck/runner.py": {
+      "sha256": "19b3593883d3a590277a8b4d6edd625909c42238408a3fc23ac2594ada64c341",
+      "expected": "19b3593883d3a590277a8b4d6edd625909c42238408a3fc23ac2594ada64c341",
+      "same": true
+    },
+    "src/trader/admin/ctl/preflight/__init__.py": {
+      "sha256": "95f9e697f73aab04d25630756fa764db555b5e1c21ecaa1bb069b4f9edb5c527",
+      "expected": "95f9e697f73aab04d25630756fa764db555b5e1c21ecaa1bb069b4f9edb5c527",
+      "same": true
+    },
+    "src/trader/admin/ctl/preflight/checks.py": {
+      "sha256": "e00968c07f0cb7be802a246484aa4e1b5d568374d3ea22544f6e971d8c96e7a7",
+      "expected": "e00968c07f0cb7be802a246484aa4e1b5d568374d3ea22544f6e971d8c96e7a7",
+      "same": true
+    },
+    "src/trader/admin/ctl/preflight/facts.py": {
+      "sha256": "3aafac9eb25b5ac237017c1481a9e9cfa4b1ba1c00bf4d178c70be74830da719",
+      "expected": "3aafac9eb25b5ac237017c1481a9e9cfa4b1ba1c00bf4d178c70be74830da719",
+      "same": true
+    },
+    "src/trader/admin/ctl/preflight/gather.py": {
+      "sha256": "0ead6b5be168030c37c7af4480e16188bcc13acf06b3d03d564f939afaec56ff",
+      "expected": "0ead6b5be168030c37c7af4480e16188bcc13acf06b3d03d564f939afaec56ff",
+      "same": true
+    },
+    "src/trader/admin/ctl/preflight/model.py": {
+      "sha256": "73a3edec7c4dc6ea69ae4e21878feee2428cc79da24d235649885c50bca31867",
+      "expected": "73a3edec7c4dc6ea69ae4e21878feee2428cc79da24d235649885c50bca31867",
+      "same": true
+    },
+    "src/trader/admin/ctl/preflight/report.py": {
+      "sha256": "0d3843e0a162e04e447fa00248914d18ad99b7b16b9fd93debe65c5e93eeb3a4",
+      "expected": "0d3843e0a162e04e447fa00248914d18ad99b7b16b9fd93debe65c5e93eeb3a4",
+      "same": true
+    },
+    "src/trader/admin/ctl/preflight/runner.py": {
+      "sha256": "baca1748edeb677bf3ae4541267f64ac73f9b5392d02e3f4fa84a6e183536382",
+      "expected": "baca1748edeb677bf3ae4541267f64ac73f9b5392d02e3f4fa84a6e183536382",
+      "same": true
+    },
+    "src/trader/admin/ctl/render.py": {
+      "sha256": "f1ff896efa17fec98b5591b54b93368e30c7e5de79d2870ce491e74fe5b00785",
+      "expected": "f1ff896efa17fec98b5591b54b93368e30c7e5de79d2870ce491e74fe5b00785",
+      "same": true
+    },
+    "src/trader/sys/marketcheck/__init__.py": {
+      "sha256": "e7f8548ae839529c3d7fea00f8222437f42908d3e464520ebc6af8391352ace0",
+      "expected": "e7f8548ae839529c3d7fea00f8222437f42908d3e464520ebc6af8391352ace0",
+      "same": true
+    },
+    "src/trader/sys/marketcheck/checks.py": {
+      "sha256": "8bdddb60f67828703bc682760ec2cb5a47f4029c0edb221c1f50f95967d4abcb",
+      "expected": "8bdddb60f67828703bc682760ec2cb5a47f4029c0edb221c1f50f95967d4abcb",
+      "same": true
+    },
+    "src/trader/sys/marketcheck/checks_data.py": {
+      "sha256": "26624993415ea1ecc8a818371c32af550694b3fdd0f09037afffb22698a9c7a3",
+      "expected": "26624993415ea1ecc8a818371c32af550694b3fdd0f09037afffb22698a9c7a3",
+      "same": true
+    },
+    "src/trader/sys/marketcheck/checks_hub.py": {
+      "sha256": "862ff0791da18102000ee74b24f5515f30f6935d8855b797df2685d3e4efe267",
+      "expected": "862ff0791da18102000ee74b24f5515f30f6935d8855b797df2685d3e4efe267",
+      "same": true
+    },
+    "src/trader/sys/marketcheck/checks_listing.py": {
+      "sha256": "089dd9c9377ff87f38fb656831603f1b1e5bb67164454a9e34c8e2cba86cd4e1",
+      "expected": "089dd9c9377ff87f38fb656831603f1b1e5bb67164454a9e34c8e2cba86cd4e1",
+      "same": true
+    },
+    "src/trader/sys/marketcheck/checks_streams.py": {
+      "sha256": "e9f282804b0cf9e3ad6a9b8143d42bfa52eacf655aa77410a0807ad949eecea8",
+      "expected": "e9f282804b0cf9e3ad6a9b8143d42bfa52eacf655aa77410a0807ad949eecea8",
+      "same": true
+    },
+    "src/trader/sys/marketcheck/common.py": {
+      "sha256": "ab5ab5bedee6c86944ece61cecce15f27a3a4fa96455fd6fef59479628fbf5f0",
+      "expected": "ab5ab5bedee6c86944ece61cecce15f27a3a4fa96455fd6fef59479628fbf5f0",
+      "same": true
+    },
+    "src/trader/sys/marketcheck/facts.py": {
+      "sha256": "0180538d08533497462688746fa6f8eb838f49e4332067ff2fed6fff07467ec9",
+      "expected": "0180538d08533497462688746fa6f8eb838f49e4332067ff2fed6fff07467ec9",
+      "same": true
+    },
+    "src/trader/sys/marketcheck/gather.py": {
+      "sha256": "22f613d109a2bfea82bbd30c3454f04f1c49b014076ececfe25390757b83ecda",
+      "expected": "22f613d109a2bfea82bbd30c3454f04f1c49b014076ececfe25390757b83ecda",
+      "same": true
+    },
+    "src/trader/sys/marketcheck/report.py": {
+      "sha256": "492a3d3687554b70a3d1e292698499cf10b089ddcb380023aaa1fe867c9d9e3d",
+      "expected": "492a3d3687554b70a3d1e292698499cf10b089ddcb380023aaa1fe867c9d9e3d",
+      "same": true
+    },
+    "src/trader/sys/marketcheck/runner.py": {
+      "sha256": "e9de080ff3bd83461692cfc7ae635d6132cdccb5e82a18366f583827bb8d6d1b",
+      "expected": "e9de080ff3bd83461692cfc7ae635d6132cdccb5e82a18366f583827bb8d6d1b",
+      "same": true
+    },
+    "src/trader/sys/preflight/__init__.py": {
+      "sha256": "c9e9b251d4bd2c11e51d93472e6aa5470aee43a1f384be11275e2d12fe430b23",
+      "expected": "c9e9b251d4bd2c11e51d93472e6aa5470aee43a1f384be11275e2d12fe430b23",
+      "same": true
+    },
+    "src/trader/sys/preflight/checks.py": {
+      "sha256": "538a75fe2ff3c955794aeb8d10c4382cc2f5f61b6c60965e5b2f9aede48d1cae",
+      "expected": "538a75fe2ff3c955794aeb8d10c4382cc2f5f61b6c60965e5b2f9aede48d1cae",
+      "same": true
+    },
+    "src/trader/sys/preflight/facts.py": {
+      "sha256": "637c5fa701c2bbc28b0f1762c4007e9120e83889f8cb52a11892dbbc3c747296",
+      "expected": "637c5fa701c2bbc28b0f1762c4007e9120e83889f8cb52a11892dbbc3c747296",
+      "same": true
+    },
+    "src/trader/sys/preflight/gather.py": {
+      "sha256": "3cfe09fd8ffc23b0625f14654f7a0f64c66be0943225def88218b835ad0b0e1d",
+      "expected": "3cfe09fd8ffc23b0625f14654f7a0f64c66be0943225def88218b835ad0b0e1d",
+      "same": true
+    },
+    "src/trader/sys/preflight/model.py": {
+      "sha256": "8121f1a2dcd729c1436ee7c71177adbfb6ef3014d67cc9f946d4edd42ae056ac",
+      "expected": "8121f1a2dcd729c1436ee7c71177adbfb6ef3014d67cc9f946d4edd42ae056ac",
+      "same": true
+    },
+    "src/trader/sys/preflight/report.py": {
+      "sha256": "b78ab13bb106489cf69830a917e4747958077cdda5dd42cb2f7d981daf6dfd0f",
+      "expected": "b78ab13bb106489cf69830a917e4747958077cdda5dd42cb2f7d981daf6dfd0f",
+      "same": true
+    },
+    "src/trader/sys/preflight/runner.py": {
+      "sha256": "4cb643ab2ea22b8fc3033cd87e5aa86d74298a0e9593d31e29923b23566a6ae9",
+      "expected": "4cb643ab2ea22b8fc3033cd87e5aa86d74298a0e9593d31e29923b23566a6ae9",
+      "same": true
+    },
+    "tests/unit/marketcheck/test_runner.py": {
+      "sha256": "a98352243e80d5858f8923381280d73e04a6e8efb43c2b6a4651fb6307e46533",
+      "expected": "a98352243e80d5858f8923381280d73e04a6e8efb43c2b6a4651fb6307e46533",
+      "same": true
+    },
+    "src/trader/sys/service/__main__.py": {
+      "sha256": "14c9664ea4d9b47547270f415118317b4ddefe5e141569148527c44fcc40fc66",
+      "expected": "14c9664ea4d9b47547270f415118317b4ddefe5e141569148527c44fcc40fc66",
+      "same": true
+    },
+    "src/trader/sys/service/app.py": {
+      "sha256": "dec67ca5312fcdceba3f9ebec9c3489e2a22470f30248a94b514e77ab11481aa",
+      "expected": "dec67ca5312fcdceba3f9ebec9c3489e2a22470f30248a94b514e77ab11481aa",
+      "same": true
+    },
+    "src/trader/sys/service/selfcheck.py": {
+      "sha256": "ce530d609267271a583a0b816c17bb18ab14e38de86a9cff0daf7d7eb560753f",
+      "expected": "ce530d609267271a583a0b816c17bb18ab14e38de86a9cff0daf7d7eb560753f",
+      "same": true
+    },
+    "tests/integration/service/test_lifecycle.py": {
+      "sha256": "6c2393dc8f453ba4bfdfcc2899ba4a7c398959d1a15e185031ad874598872838",
+      "expected": "6c2393dc8f453ba4bfdfcc2899ba4a7c398959d1a15e185031ad874598872838",
+      "same": true
+    },
+    "tests/unit/service/test_app.py": {
+      "sha256": "8050cccb985af4d4b07fb604bcf70c52d0c6d4d52e03dc9497956581429af716",
+      "expected": "8050cccb985af4d4b07fb604bcf70c52d0c6d4d52e03dc9497956581429af716",
+      "same": true
+    },
+    "tests/unit/service/test_selfcheck.py": {
+      "sha256": "3d255d896d39d450849b1de98557dc38948e520c44efbc615b49b1b71f4c5d07",
+      "expected": "3d255d896d39d450849b1de98557dc38948e520c44efbc615b49b1b71f4c5d07",
+      "same": true
+    },
+    "src/trader/sys/service/server.py": {
+      "sha256": "4a654f84cea9dac839f4d3360f01fc6300904ce22f2614ee6b1b65eee9b58adc",
+      "expected": "4a654f84cea9dac839f4d3360f01fc6300904ce22f2614ee6b1b65eee9b58adc",
+      "same": true
+    },
+    "src/trader/config/registry.py": {
+      "sha256": "dae6ff2a67cd51a52fb2a78159bd0ca0420ac9565e196d5e3eb78115d255e838",
+      "expected": null,
+      "note": "Not edited by author; source current bytes pinned for ROOT."
+    }
+  },
+  "static_sha256": "87721918c43ab8cca6b1a82a06e529660f8615e3685fbadb5ead68282c724821",
+  "root_original_575_receipt": "573PASS+2CALLFAIL/raw1398e257 retained; author did not replay573 or run any native.",
+  "native_runs": 0,
+  "Git_docs_tests_registry_error_mapping_edits": 0
+}

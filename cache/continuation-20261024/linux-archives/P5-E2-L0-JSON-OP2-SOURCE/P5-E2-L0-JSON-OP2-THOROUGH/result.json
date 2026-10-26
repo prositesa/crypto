@@ -1,0 +1,125 @@
+{
+  "source": "269904b03317fcb43a9abdea336fa03fca8595e3",
+  "manifest_pins": 1432,
+  "manifest_sha256": "55e5d3380823727f967991235c9dc77ceac3dbc48796c9dcfd5f156236cb1499",
+  "ZIP_sha256": "a754a8c85a01472f693d3be6a605001b455747403ebe559364f4a99ab5bcdcac",
+  "nodes": [
+    "tests/unit/execution/test_oms_properties.py::test_op2_approved_payload_immutable_and_one_tx1_dispatch"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E2-L0-JSON-OP2-SOURCE\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-E2-L0-JSON-OP2-THOROUGH",
+    "--",
+    "--hypothesis-profile=thorough",
+    "--hypothesis-show-statistics",
+    "tests/unit/execution/test_oms_properties.py::test_op2_approved_payload_immutable_and_one_tx1_dispatch"
+  ],
+  "leg": "B",
+  "profile": "thorough",
+  "required_valid_passing": 10000,
+  "failing_must_be_explicit_zero": true,
+  "settings_max_examples_stop_required": 10000,
+  "runner_SHA_reviewed": "85ac311da2004e8430b79f09982a7d5ac1d867b6aeb1d122aec1a24fc6dcdf0e",
+  "artifacts_before": {
+    "runner": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\required-properties-runner-v4\\run_op2_thorough_v4.py",
+    "runner_sha256": "85ac311da2004e8430b79f09982a7d5ac1d867b6aeb1d122aec1a24fc6dcdf0e",
+    "helpers_observed_sha256": {
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\dev-timing-preparation\\run_whole_pfile_dev_timing_v1.py": "988ad692789ae13b70e04d53f50a00a5fd9cf9b38e7000f1b719b445131e50c5",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\required-properties-native-qualification\\qualify_required_properties_v3.py": "6de41ef60773f8b2172ba6444ef8485db1823b0d0555e10f1df0ad37eb5f6dd7",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\run_pinned_required_properties.py": "d359e5bfa3101c30f29df0b767c72178712882b0dfbe3245a8ff8ee142aaf8c3"
+    },
+    "helpers_match_reviewed_pins": true
+  },
+  "official_image": {
+    "tag": "trader-linux-test:c4c2f8cdce5c",
+    "key": "c4c2f8cdce5c",
+    "amd64_base_digest": "sha256:cfe2e24a75302a15934d37c2d86412893c0aa934dc3a97cbb439d04c01890ca9",
+    "image_derivation_AST_sha256": "8c4c609406d660ca0da386293ebb00641c6a55abdf65e5ce62f7ec6b0b6b77e3"
+  },
+  "gate_sha256": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e",
+  "conftest_sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+  "property_file_sha256": "a0f46c548f4ead19bfdb2ececce9707797369aadaa299f249ada2873b524d991",
+  "lock_sha256": {
+    "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+    "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+  },
+  "Dockerfile_sha256": "23fd6428b283d635ec0d2557a2231a0419b03d392de72be14613f2bec2161edf",
+  "auto_retry": false,
+  "warmup_runs": 0,
+  "extra_settings_or_seeds": null,
+  "actual_worktree_identity_claim": false,
+  "whole_E2_or_phase_acceptance": false,
+  "release_owner": "ROOT exact runner/source review before execution; no execution inferred from cache readiness",
+  "process_exit": 0,
+  "exception": null,
+  "raw_sha256": "a8652eeeb83756f9b12d176dd1e115e9cf72d11bcd8bd372b02147e96362dd89",
+  "before_sha256": "37b1db590373c9c1c5d1914181ecb8ade25ae8e8fbc91495de483b7fa6bdc211",
+  "after_sha256": "37b1db590373c9c1c5d1914181ecb8ade25ae8e8fbc91495de483b7fa6bdc211",
+  "artifacts_after": {
+    "runner": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\required-properties-runner-v4\\run_op2_thorough_v4.py",
+    "runner_sha256": "85ac311da2004e8430b79f09982a7d5ac1d867b6aeb1d122aec1a24fc6dcdf0e",
+    "helpers_observed_sha256": {
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\dev-timing-preparation\\run_whole_pfile_dev_timing_v1.py": "988ad692789ae13b70e04d53f50a00a5fd9cf9b38e7000f1b719b445131e50c5",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\required-properties-native-qualification\\qualify_required_properties_v3.py": "6de41ef60773f8b2172ba6444ef8485db1823b0d0555e10f1df0ad37eb5f6dd7",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\run_pinned_required_properties.py": "d359e5bfa3101c30f29df0b767c72178712882b0dfbe3245a8ff8ee142aaf8c3"
+    },
+    "helpers_match_reviewed_pins": true
+  },
+  "actual_native_result": {
+    "started_utc": "2026-10-26T05:50:26.902126+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 120336,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 17.4,
+        "tail": "{\"files\": 1432, \"directories\": 146, \"skipped\": 0}",
+        "files": 1432,
+        "directories": 146,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.5,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 44.4,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 1
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "statistics": {
+    "tests/unit/execution/test_oms_properties.py::test_op2_approved_payload_immutable_and_one_tx1_dispatch": {
+      "passing": 10000,
+      "failing": 0,
+      "invalid": 0,
+      "valid_passing_min10000_proven": true,
+      "settings_max_examples_stop": 10000
+    }
+  },
+  "validation_error": null,
+  "gate_summary_sha256": "35afb64bb0070f6870de5202ba5e5fee546b49a53a349bef505cd4006f06a0b2",
+  "native_log_sha256": "2d9c19a848e851b3818a4b2e3403fe67f666f1e92aea13bd76d8adc6af4300ec",
+  "source_ZIP_manifest_runner_helpers_unchanged": true,
+  "actual_pre_post_full_image_ID_stable": true,
+  "bounded_OP2_only_required_10000_accepted": true,
+  "historical_full_image_ID_claimed": false
+}

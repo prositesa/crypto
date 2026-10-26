@@ -136,19 +136,6 @@ DEFERRED_KEYS: Final[tuple[DeferredKey, ...]] = (
         ("deadman.countdown_ms", 120_000),
         ("deadman.heartbeat_s", 30),
     ),
-    *_rows(
-        _PHASE_EXEC,
-        f"{_EX13}, EX-16 (the timeout stays far below protect.verify_deadline_ms)",
-        ("exec.journal.db_timeout_ms", 500),
-        ("exec.journal.db_retry_s", 30),
-    ),
-    *_rows(
-        _PHASE_EXEC,
-        f"{_EX13}, EX-15, EX-18",
-        ("exec.ejournal.prealloc_mb", 16),
-        ("exec.ejournal.spare_files", 1),
-        ("exec.ejournal.retain_days", 90),
-    ),
     DeferredKey(
         "protect.preplace.enabled",
         _PHASE_EXEC,

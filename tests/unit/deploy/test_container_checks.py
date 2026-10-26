@@ -1,0 +1,329 @@
+"""Offline adversarial control-runner tests; no Docker/service/credentials invoked."""
+
+import ast
+import base64
+import copy
+import hashlib
+import io
+import json
+import subprocess
+import tarfile
+import threading
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from scripts import container_checks as checks
+
+RUN = "1" * 16
+SOURCE = "2" * 64
+IMAGE = "sha256:" + "3" * 64
+
+
+def fixture_key(raw: bytes) -> str:
+    def encode(value: bytes) -> str:
+        return base64.urlsafe_b64encode(value).rstrip(b"=").decode("ascii")
+    return "tvk1." + encode(raw) + "." + encode(hashlib.sha256(b"trader-vault/1/check" + raw).digest()[:4])
+
+
+KEYS = (fixture_key(bytes(range(32))), fixture_key(bytes(range(32, 64))))
+
+
+def resource(kind: str, suffix: str, identity: str = "4" * 64) -> checks.Resource:
+    return checks.Resource(kind, "cc-fixture-" + RUN + "-" + suffix, identity)
+
+
+def inspection(item: checks.Resource) -> list[dict[str, object]]:
+    labels = {checks.RUN_LABEL: RUN, checks.OWNER_LABEL: SOURCE}
+    row: dict[str, object] = {"Id": item.identity, "Name": item.name, "Labels": labels}
+    if item.kind == "container":
+        row["Name"] = "/" + item.name
+        row["Config"] = {"Labels": labels}
+    else:
+        row["Containers"] = {}
+    return [row]
+
+
+class FakeDocker(checks.Docker):
+    def __init__(self, documents: dict[str, object]) -> None:
+        super().__init__()
+        self.documents = documents
+        self.calls: list[tuple[str, ...]] = []
+
+    def inspect(self, item: checks.Resource) -> object:
+        return self.documents[item.name]
+
+    def call(self, words: tuple[str, ...], *, payload: bytes | None = None,
+             timeout: int = 45) -> bytes:
+        del payload, timeout
+        self.calls.append(words)
+        return b"removed"
+
+
+@pytest.mark.parametrize("data", [None, {}, {"complete": True},
+    {"complete": True, "safe": 1}, {"complete": "true", "safe": True},
+    {"complete": True, "safe": True, "extra": True}])
+def test_unknown_or_spoofed_factsets_never_pass(data: object) -> None:
+    result = checks.judge("C1", data, frozenset({"safe"}))
+    assert result.outcome is checks.Outcome.UNQUALIFIED
+
+
+def test_complete_false_and_observed_failure_are_distinct() -> None:
+    assert checks.judge("C1", {"complete": False, "safe": True},
+                        frozenset({"safe"})).outcome is checks.Outcome.UNQUALIFIED
+    assert checks.judge("C1", {"complete": True, "safe": False},
+                        frozenset({"safe"})).outcome is checks.Outcome.FAIL
+    assert checks.judge("C1", {"complete": True, "safe": True},
+                        frozenset({"safe"})).outcome is checks.Outcome.PASS
+
+
+@pytest.mark.parametrize("payload", [b'{"x":1,"x":2}', b'not-json', b'\xff'])
+def test_malformed_json_has_closed_non_echoing_error(payload: bytes) -> None:
+    with pytest.raises(checks.ControlError, match="JSON_REFUSED") as caught:
+        checks.strict_json(payload)
+    assert payload.decode("ascii", errors="replace") not in str(caught.value)
+
+
+def test_runtime_bootstrap_exception_is_narrow_and_duplicates_refused() -> None:
+    env = ["PATH=/usr/bin", "TRADER_VAULT_KEY=" + KEYS[0], "TRADER_VAULT_KEY_NEXT=" + KEYS[1]]
+    rows: list[dict[str, Any]] = [{"Image": IMAGE, "Config": {"Env": env},
+                                  "State": {"Running": True}}]
+    assert all(checks.runtime_metadata(rows, IMAGE, KEYS).values())
+    env.append("OTHER=" + KEYS[0])
+    assert checks.runtime_metadata(rows, IMAGE, KEYS)["other_env_clean"] is False
+    env.pop()
+    env.append("TRADER_VAULT_KEY=" + KEYS[0])
+    with pytest.raises(checks.ControlError, match="RUNTIME_ENV_DUPLICATE"):
+        checks.runtime_metadata(rows, IMAGE, KEYS)
+
+
+@pytest.mark.parametrize("field,value", [("Image", "wrong"), ("State", {"Running": "true"})])
+def test_runtime_metadata_uses_native_types_and_exact_image(field: str, value: object) -> None:
+    rows = [{"Image": IMAGE, "Config": {"Env": ["TRADER_VAULT_KEY=" + KEYS[0],
+            "TRADER_VAULT_KEY_NEXT=" + KEYS[1]]}, "State": {"Running": True}}]
+    rows[0][field] = value
+    assert not all(checks.runtime_metadata(rows, IMAGE, KEYS).values())
+
+
+@pytest.mark.parametrize("changed", ["run", "owner", "identity", "name", "labels", "shape"])
+def test_cleanup_ownership_rejects_foreign_and_malformed_evidence(changed: str) -> None:
+    item = resource("container", "server")
+    rows: Any = inspection(item)
+    if changed == "run": rows[0]["Config"]["Labels"][checks.RUN_LABEL] = "other"
+    elif changed == "owner": rows[0]["Config"]["Labels"][checks.OWNER_LABEL] = "other"
+    elif changed == "identity": rows[0]["Id"] = "5" * 64
+    elif changed == "name": rows[0]["Name"] = "foreign"
+    elif changed == "labels": rows[0]["Config"]["Labels"] = []
+    else: rows = {}
+    assert checks.owned(rows, item, RUN, SOURCE) is False
+    docker = FakeDocker({item.name: rows})
+    assert checks.cleanup(docker, [item], RUN, SOURCE) is False
+    assert docker.calls == []
+
+
+def test_cleanup_uses_exact_reverse_creation_order_and_refuses_occupied_network() -> None:
+    net = resource("network", "net", "6" * 64)
+    client, server = resource("container", "client"), resource("container", "server", "7" * 64)
+    docs = {row.name: inspection(row) for row in (net, client, server)}
+    docker = FakeDocker(docs)
+    assert checks.cleanup(docker, [net, client, server], RUN, SOURCE) is True
+    assert docker.calls == [("container", "rm", "--force", "--volumes", server.name),
+        ("container", "rm", "--force", "--volumes", client.name), ("network", "rm", net.name)]
+    docs[net.name][0]["Containers"] = {"foreign": {}}
+    docker = FakeDocker(docs)
+    assert checks.cleanup(docker, [net], RUN, SOURCE) is False
+    assert docker.calls == []
+
+
+@pytest.mark.parametrize("name", ["--all", "foreign", "cc-fixture-" + RUN + "-other"])
+def test_resource_names_cannot_be_docker_options_or_broad_cleanup_targets(name: str) -> None:
+    with pytest.raises(checks.ControlError, match="RESOURCE_IDENTITY"):
+        checks.Resource("container", name, "a" * 64)
+
+
+def test_docker_error_receipts_never_persist_stdout_stderr_or_arguments(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    raw = KEYS[0].encode()
+    def denied(*_args: object, **_kwargs: object) -> subprocess.CompletedProcess[bytes]:
+        return subprocess.CompletedProcess((), 7, raw, raw)
+    monkeypatch.setattr(checks.subprocess, "run", denied)
+    docker = checks.Docker()
+    try:
+        with pytest.raises(checks.ControlError, match="DOCKER_COMMAND_REFUSED") as caught:
+            docker.call(("synthetic", KEYS[0]))
+        encoded = json.dumps(docker.receipts)
+        assert KEYS[0] not in encoded
+        assert KEYS[0] not in str(caught.value)
+        assert docker.receipts == [{"exit": 7, "stderr_sha256": checks.digest(raw)}]
+    finally:
+        docker.timer.cancel()
+
+
+def pinned_manifest(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    monkeypatch.setattr(checks, "ROOT", tmp_path / "source")
+    files = {}
+    for name in checks.SOURCE_FILES:
+        path = checks.ROOT / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("synthetic source\n", encoding="utf-8")
+        files[name] = checks.digest(path.read_bytes())
+    logs = tmp_path / "artifacts/build.log"
+    logs.parent.mkdir()
+    logs.write_text("synthetic build\n", encoding="utf-8")
+    path = tmp_path / "manifest.json"
+    path.write_text(json.dumps({"v": 1, "image_id": IMAGE, "files": files, "artifacts": [
+        {"path": "artifacts/build.log", "sha256": checks.digest(logs.read_bytes()), "kind": "BUILD_LOG"}
+    ]}), encoding="utf-8")
+    return path
+
+
+def test_manifest_detects_changed_source_and_changed_build_artifact(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    path = pinned_manifest(tmp_path, monkeypatch)
+    files, artifacts = checks.manifest(path, IMAGE)
+    assert len(files) == 10
+    assert artifacts[0][2] == "BUILD_LOG"
+    artifacts[0][0].write_text("changed", encoding="utf-8")
+    with pytest.raises(checks.ControlError, match="ARTIFACT_CHANGED"):
+        checks.manifest(path, IMAGE)
+    artifacts[0][0].write_text("synthetic build\n", encoding="utf-8")
+    (checks.ROOT / checks.SOURCE_FILES[0]).write_text("changed", encoding="utf-8")
+    with pytest.raises(checks.ControlError, match="SOURCE_CHANGED"):
+        checks.manifest(path, IMAGE)
+
+
+@pytest.mark.parametrize("name", ["/tmp/x", "../artifacts/x", "artifacts/../x", "artifacts\\x",
+                                   "artifacts//x", "artifacts/./x", "artifacts/missing"])
+def test_artifact_paths_cannot_escape_or_alias(tmp_path: Path, name: str) -> None:
+    with pytest.raises(checks.ControlError, match="ARTIFACT_"):
+        checks.safe_relative(tmp_path, name)
+
+
+def test_manifest_link_and_hardlink_refusal(tmp_path: Path) -> None:
+    artifacts = tmp_path / "artifacts"
+    artifacts.mkdir()
+    actual = artifacts / "actual"
+    actual.write_text("fixture", encoding="utf-8")
+    link = artifacts / "linked"
+    link.symlink_to(actual)
+    with pytest.raises(checks.ControlError, match="ARTIFACT_LINK"):
+        checks.safe_relative(tmp_path, "artifacts/linked")
+    link.unlink()
+    link.hardlink_to(actual)
+    with pytest.raises(checks.ControlError, match="ARTIFACT_LINK"):
+        checks.safe_relative(tmp_path, "artifacts/linked")
+
+
+def archive_fixture(path: Path, payload: bytes) -> str:
+    layer_buffer = io.BytesIO()
+    with tarfile.open(fileobj=layer_buffer, mode="w") as layer:
+        item = tarfile.TarInfo("fixture")
+        item.size = len(payload)
+        layer.addfile(item, io.BytesIO(payload))
+    config = b'{"rootfs":{"type":"layers","diff_ids":[]}}'
+    manifest = json.dumps([{"Config": "config.json", "Layers": ["layer.tar"]}]).encode()
+    with tarfile.open(path, "w") as archive:
+        for name, data in (("config.json", config), ("manifest.json", manifest),
+                           ("layer.tar", layer_buffer.getvalue())):
+            item = tarfile.TarInfo(name)
+            item.size = len(data)
+            archive.addfile(item, io.BytesIO(data))
+    return "sha256:" + checks.digest(config)
+
+
+@pytest.mark.parametrize("leak", [b"clean", KEYS[0].encode(), KEYS[0].encode().hex().encode(),
+                                 base64.b64encode(KEYS[0].encode())])
+def test_layer_scan_detects_encoded_master_forms_without_extracting(
+    tmp_path: Path, leak: bytes,
+) -> None:
+    path = tmp_path / "image.tar"
+    image = archive_fixture(path, leak)
+    observed = checks.scan_image_archive(path, image, checks.variants(KEYS))
+    assert observed == {"complete": True, "config_bound": True, "no_key_in_image": leak == b"clean"}
+    assert not (tmp_path / "fixture").exists()
+
+
+def test_archive_config_digest_must_match_selected_image(tmp_path: Path) -> None:
+    path = tmp_path / "image.tar"
+    archive_fixture(path, b"clean")
+    with pytest.raises(checks.ControlError, match="IMAGE_CONFIG_BINDING"):
+        checks.scan_image_archive(path, IMAGE, checks.variants(KEYS))
+
+
+def test_scan_handles_cross_chunk_secret_and_expired_budget() -> None:
+    needle = KEYS[0].encode()
+    buffer = io.BytesIO(b"x" * (1024 * 1024 - 4) + needle + b"tail")
+    clean, count = checks.scan_stream(buffer, (needle,), threading.Event())
+    assert clean is False
+    assert count == 1024 * 1024 - 4 + len(needle) + 4
+    expired = threading.Event()
+    expired.set()
+    with pytest.raises(checks.ControlError, match="SCAN_LIMIT"):
+        checks.scan_stream(io.BytesIO(b"fixture"), (needle,), expired)
+
+
+def report_fixture() -> dict[str, Any]:
+    return {"v": 1, "scope": "C1_C3_C4_AFFECTED_IMAGE", "outcome": "PASS", "image_id": IMAGE,
+        "source_manifest_sha256": SOURCE, "source_pins": {name: SOURCE for name in checks.SOURCE_FILES},
+        "cases": [{"name": name, "outcome": "PASS", "facts": {key: True for key in fields}}
+                  for name, fields in sorted(checks.CASE_FIELDS.items())],
+        "not_measured": checks.NOT_MEASURED.copy(), "original_global_C3_satisfied": False,
+        "phase_complete": False, "command_receipts": [], "failure": None, "resources": []}
+
+
+def test_report_schema_accepts_only_complete_scoped_claims() -> None:
+    report = report_fixture()
+    assert set(checks.CASE_FIELDS) == checks.REQUESTED
+    assert checks.validate_report(report) == report
+    report["cases"][0]["outcome"] = "UNQUALIFIED"
+    report["outcome"] = "UNQUALIFIED"
+    assert checks.validate_report(report) == report
+
+
+@pytest.mark.parametrize("change", ["missing", "duplicate", "unknown", "type", "empty_pass",
+                                     "false_pass", "aggregate", "phase", "old_c3", "raw_receipt"])
+def test_forged_reports_and_payload_smuggling_are_rejected(change: str) -> None:
+    report = report_fixture()
+    if change == "missing": report["cases"].pop()
+    elif change == "duplicate": report["cases"][1] = copy.deepcopy(report["cases"][0])
+    elif change == "unknown": report["cases"][0]["facts"][KEYS[0]] = True
+    elif change == "type": report["cases"][0]["facts"][next(iter(report["cases"][0]["facts"]))] = 1
+    elif change == "empty_pass": report["cases"][0]["facts"] = {}
+    elif change == "false_pass": report["cases"][0]["facts"][next(iter(report["cases"][0]["facts"]))] = False
+    elif change == "aggregate": report["outcome"] = "FAIL"
+    elif change == "phase": report["phase_complete"] = True
+    elif change == "old_c3": report["original_global_C3_satisfied"] = True
+    else: report["command_receipts"] = [{"exit": 0, "stderr_sha256": SOURCE, "raw": KEYS[0]}]
+    with pytest.raises(checks.ControlError, match="REPORT_") as caught:
+        checks.validate_report(report)
+    assert KEYS[0] not in str(caught.value)
+
+
+@pytest.mark.parametrize("exit_code,expected", [(78, checks.Outcome.FAIL),
+    (None, checks.Outcome.UNQUALIFIED), (127, checks.Outcome.UNQUALIFIED)])
+def test_liveness_refusal_never_disappears_behind_other_control_passes(
+    exit_code: int | None, expected: checks.Outcome,
+) -> None:
+    class HealthDocker(checks.Docker):
+        def call(self, words: tuple[str, ...], *, payload: bytes | None = None,
+                 timeout: int = 45) -> bytes:
+            del words, payload, timeout
+            self.last_exit = exit_code
+            raise checks.ControlError("DOCKER_COMMAND_REFUSED")
+    docker = HealthDocker()
+    try:
+        assert checks.health(docker, resource("container", "server")).outcome is expected
+    finally:
+        docker.timer.cancel()
+
+
+def test_embedded_probes_parse_and_lower_uid_program_has_no_master_input() -> None:
+    for program in (checks.ROOT_PROBE, checks.SSH_PROBE, checks.GROUP_PROBE):
+        ast.parse(program)
+    assert "TRADER_VAULT_KEY" not in checks.SSH_PROBE
+    assert "fingerprints" in checks.SSH_PROBE
+    assert "os.getgroups()" in checks.GROUP_PROBE
+    assert "NoNewPrivs" in checks.GROUP_PROBE

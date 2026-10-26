@@ -1,0 +1,10 @@
+{
+  "finding": "L8-IPC-R1",
+  "only_source_file": "tests/unit/service/test_server.py",
+  "producer_held_sha256": "ec1f7c4ddf8ef131748641708613bb7069710d76c2dc2e887c4a56ab22f27d8f",
+  "before_test_sha256": "e8a9d9aefe24a6a1d60565166421cdf5a2417231c9c912e286d0ee5ab6eb5a39",
+  "append_one_test": "test_live_socket_arriving_after_prepare_is_never_unlinked_by_start",
+  "kernel": "actual AF_UNIX bind/listen after original _prepare_path; no request or authentication patch",
+  "expected_old_source": "CALL DID_NOT_RAISE OSError because asyncio path= unlinks/rebinds old listener",
+  "native_runs": 0
+}

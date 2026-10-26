@@ -1,3 +1,59 @@
+# L9 image source0.2.0 (not built or accepted)
+
+This local source integrates the frozen stdlib supervisor while retaining the0.1.2
+PID1 shell, strict SSH validation, base digest, packages and Node/npm environment.
+Build context is ONLY deploy/router. No project cache, home, secret or credentials
+belongs in that context. No new image build, router transfer or C1-C7 acceptance
+is claimed by this source packet.
+
+The default is supervised SSH with state HELD_RELEASE_DECLARATION_UNAVAILABLE.
+Core and portal are not auto-discovered from a made-up manifest. L10's exact
+service declaration/verified release and the watchdog registry delivery remain
+OPEN. The root-only wrappers refuse until that producer is available; their
+stdlib FD3/setpriv API is provided for the later trusted integration.
+
+UIDs: trader1000, core1001, portal1002, deploy1003; groups coresock1004 and
+supctl1005. Core belongs to coresock because its actual native server must chgrp
+core.sock; portal/deploy consume that socket. Deploy has ForceCommand only,
+without PTY/forwarding; its L10 command currently returns a fixed refusal.
+
+The entrypoint copies/unsets TRADER_VAULT_KEY and TRADER_VAULT_KEY_NEXT before
+external commands, sends the bounded two-line L6 payload only on a small dash
+here-document fd3, then unsets the private shell copies. Missing/wrong/malformed
+keys must not stop SSH. Malformed oversized/newline transport is represented by
+a fixed malformed envelope, never logged or put on disk/argv/environment.
+
+C3 remains OPEN: configuring a master key as a Docker/RouterOS environment input
+can retain it in runtime metadata/Config.Env, and shell unset cannot erase the
+initial /proc/1/environ block. This source does not waive that contradiction.
+Root-only wrapper reads of PID1's original block must remain inaccessible to the
+trader identity. The later Q-SI3-1/A3 decision keeps the program vault until SI9;
+this does not open safe-box locks or import safe-box code.
+
+The root run directory is root:supctl0750; core.run is core:coresock0750.
+Data/state, vault and backups are core0700; central logs root:deploy0750,
+portal portal0700, releases deploy0755 and inbox deploy0700. Existing data is
+never recursively re-owned or migrated here. A real migration/release is separate.
+Bootstrap uses disjoint native core data/log paths under state, not overlapping
+paths. The0.0.0.dev0 release text is an explicit uninstalled schema sentinel.
+
+TLS is generated once as portal via local openssl P-256 with IP SAN172.31.0.2,
+under /data/portal/tls. Only its SHA256 fingerprint may be logged. Its private
+TLS key is separate from the master vault key. Liveness checks only the actual
+supervisor identity, fresh private status and its live SSH child; it says nothing
+about exchange connectivity, credentials, providers or trading readiness.
+
+PID1 first TERM-signals the supervisor and allows35s for its ordered shutdown,
+then retains the old8s all-process fallback and reaping. Router stop budget and
+actual SIGCgt, UID/caps/proc denials, FD secrecy, rotation, crash and orphan checks
+need ROOT's new image/native gates. They are not established by static/unit data.
+
+## Retained0.1.2 historical source and measured evidence
+
+Everything below is the unchanged historical0.1.2 README. Its build hashes,
+owners, single-user and8s stop description apply to that old image only; use the
+new source above for current behavior. Do not repeat its completed build tests.
+
 # trader-vps (deploy/router)
 
 A small private "VPS" in ONE container for the user's MikroTik router (CCR2116, RouterOS 7

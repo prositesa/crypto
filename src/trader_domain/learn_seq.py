@@ -99,6 +99,16 @@ class CusumState:
             or type(self.upper) is not bool
         ):
             raise ValueError("invalid native CUSUM state")
+        with localcontext(LEARN_CTX):
+            if self.observations == 0 and self.score not in (_ZERO, quantize(self.h / 2)):
+                raise ValueError("inconsistent zero-observation CUSUM state")
+            maximum_score = (
+                self.h / 2
+                + OUTPUT_QUANTUM
+                + D(self.observations) * (max(_ZERO, self.h / 2 - self.k) + OUTPUT_QUANTUM)
+            )
+            if self.score > maximum_score:
+                raise ValueError("CUSUM state exceeds its clipped-increment bound")
 
     @classmethod
     def register(
@@ -135,10 +145,10 @@ class CusumState:
         value = native_decimal(value)
         _integer(self.observations + 1)
         with localcontext(LEARN_CTX):
-            standardized = (
-                (value - self.reference_mean) if self.upper else (self.reference_mean - value)
-            ) / self.sigma_ref
-            increment = min(self.h / 2, max(-self.h / 2, standardized))
+            band = self.sigma_ref * self.h / 2
+            clipped_value = min(self.reference_mean + band, max(self.reference_mean - band, value))
+            standardized = (clipped_value - self.reference_mean) / self.sigma_ref
+            increment = standardized if self.upper else -standardized
             score = max(D(0), self.score + increment - self.k)
             return replace(self, score=quantize(score), observations=self.observations + 1)
 
@@ -187,6 +197,32 @@ class EbEProcess:
             or min(self.residual_square_sum, self.weight_sum, self.penalty) < 0
         ):
             raise ValueError("EB accumulated observation state is inconsistent")
+        with localcontext(LEARN_CTX):
+            if self.observations == 0:
+                initial = (
+                    self.sum_x,
+                    self.residual_square_sum,
+                    self.weighted_x,
+                    self.weight_sum,
+                    self.penalty,
+                    self.log_e,
+                    self.lower,
+                    self.last_lambda,
+                )
+                if any(value != 0 for value in initial) or self.upper != 1:
+                    raise ValueError("inconsistent zero-observation EB state")
+            else:
+                tolerance = D(self.observations) * OUTPUT_QUANTUM
+                if (
+                    self.residual_square_sum > self.observations + tolerance
+                    or not 0 < self.weight_sum <= D(self.observations) * self.lambda_cap + tolerance
+                    or not 0 <= self.weighted_x <= self.weight_sum + tolerance
+                    or not 0 < self.last_lambda <= self.lambda_cap
+                ):
+                    raise ValueError("EB state violates bounded-observation sums")
+                expected = self.weighted_x - self.null_mean * self.weight_sum - self.penalty
+                if abs(self.log_e - expected) > tolerance:
+                    raise ValueError("EB state log-e does not match its accumulated equation")
 
     @property
     def regularized_mean(self) -> Decimal:

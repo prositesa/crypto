@@ -1166,3 +1166,12 @@ This scheduling choice does not mark earlier phases, FN0 or Phase 17 accepted an
 ## 2026-10-26 — Portal ownership and phases 5-16 continuation
 
 The user confirms Kimi owns Phase17 portal and directs ROOT to coordinate what each phase exposes there. ROOT continues5-16 toward requested completion today, with full scope, required gates, integrated independent review, verified merges/release and current documentation; no duplicated completed work or overlapping Kimi files. The deadline/continuation waive no acceptance, secret isolation or LIVE/paid-request gates. Current FN0 ownership remains in HANDOFF. Coordination uses existing P17PLAN and pinned interface packet.
+
+
+## 2026-10-26 — Start Phase 18 in parallel and preserve progress
+
+User: «طيب اشتغل ب مرحله 18 بالتوازي مع 17 ووثق وين وصلت فيها عشان لو وقفت ولا شئ».
+
+Start Phase 18 security hardening concurrently with Phase 17 on separately claimed files. The first bounded slice is FN15's pure secret-sink scanner in NEW `src/trader/obs/__init__.py`, `src/trader/obs/sink_scanner.py`, and `tests/security/test_secret_sinks.py`, using synthetic canaries only. It does not touch real secrets, Phase 17 files, brain guards, sink wiring, deployment or the router.
+
+Commit small and record actual progress, checks, evidence, remaining work and the exact next step in the existing HANDOFF and shared synchronization so an interruption does not lose work. Parallel work and continuation do not waive V17, FN15/Phase 18 scope, authoritative gates, independent integrated review, verified merge or deployment requirements. No LIVE/paid request or credential access is authorized.

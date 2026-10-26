@@ -1,0 +1,39 @@
+{
+ "label": "GROUP11-METADATA-HTTP-ROOT-FIXED",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-26T22:28:43.712544+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 90132,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 18.0,
+   "tail": "{\"files\": 1475, \"directories\": 154, \"skipped\": 0}",
+   "files": 1475,
+   "directories": 154,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 113.4,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 95
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

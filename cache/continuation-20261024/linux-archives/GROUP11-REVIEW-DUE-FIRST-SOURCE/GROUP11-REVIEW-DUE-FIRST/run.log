@@ -1,0 +1,52 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/position/test_review_due.py
+.F......................                                                 [100%]
+=================================== FAILURES ===================================
+_________ test_periodic_cadence_uses_exchange_clock_and_exact_boundary _________
+
+    def test_periodic_cadence_uses_exchange_clock_and_exact_boundary() -> None:
+        async def scenario() -> None:
+            queue, clock, _, producer, sink = _queue()
+            await queue.observe(_position(fast=False), sequence=0)
+            assert await queue.run_once(producer, sink) is None
+            clock.now = FILL_NS + INTERVAL_NS - 1
+            assert await queue.run_once(producer, sink) is None
+            clock.now += 1
+            batch = await queue.run_once(producer, sink)
+            assert batch is not None
+            assert batch.purpose is ReviewPurpose.MANAGE
+            assert len(producer.calls) == 1
+    
+>       asyncio.run(scenario())
+
+tests/unit/position/test_review_due.py:222: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def scenario() -> None:
+        queue, clock, _, producer, sink = _queue()
+        await queue.observe(_position(fast=False), sequence=0)
+        assert await queue.run_once(producer, sink) is None
+        clock.now = FILL_NS + INTERVAL_NS - 1
+>       assert await queue.run_once(producer, sink) is None
+E       AssertionError: assert ReviewBatch(batch_ref='rvb_DMD154J020SCMS4APWZF252B41', book=<RiskBook.PAPER: 'PAPER'>, positions=(ReviewPosition(book=<RiskBook.PAPER: 'PAPER'>, trade_ref='trd_01JA0000000000000000000000', key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), profile=ExitProfile(side=<PositionDirection.LONG: 'LONG'>, entry_price=Decimal('100.00'), stop=Decimal('98.00'), quantity=Decimal('10.000'), take_profits=(), break_even=BreakEvenSpec(trigger_r=Decimal('1')), trail=TrailSpec(start_r=Decimal('1.5'), atr_multiple=Decimal('3'), exchange_trail=False), time_stop=TimeStopSpec(hard_hold_ns=14400000000000, soft_fraction=Decimal('0.5'), soft_mfe_r=Decimal('0.5'), expiry_close_ns=None), funding=FundingPolicy(lead_s=600, close_fraction=Decimal('0.10'), hard_fraction=Decimal('0.25')), cluster=ClusterPolicy(auto_reduce=False), session=None), funding_model=<FundingModel.DISCRETE: 'DISCRETE'>, state=ManageState(quantity=Decimal('10.000'), stop=Decimal('98.00'), best_mark=Decimal('100.00'), best_at_ns=1760000000000000000, worst_mark=Decimal('100.00'), worst_at_ns=1760000000000000000, fill_ns=1760000000000000000, hard_deadline_ns=1760014400000000000, tp_filled=0, exchange_trail_placed=False, state_ver=0), fast_entry=False, closed=False),), purpose=<ReviewPurpose.MANAGE: 'MANAGE'>, created_ns=1760014399999999999, deadline_ns=1760014519999999999) is None
+
+tests/unit/position/test_review_due.py:215: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/position/test_review_due.py::test_periodic_cadence_uses_exchange_clock_and_exact_boundary
+1 failed, 23 passed in 0.99s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T22:31:42.411227+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 89556, "steps": {"snapshot": {"exit": 0, "seconds": 17.7, "tail": "{\"files\": 1477, \"directories\": 154, \"skipped\": 0}", "files": 1477, "directories": 154, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 23}, "deselected": 0, "failures": [{"id": "tests/unit/position/test_review_due.py::test_periodic_cadence_uses_exchange_clock_and_exact_boundary", "kind": "failed", "fingerprint": "27417c5e2ccf29fb140fe85cd5867e67f0ed6afb81ea4e62b76027d294fb80b6", "lines": ["E       AssertionError: assert ReviewBatch(batch_ref='rvb_DMD154J020SCMS4APWZF252B41', book=<RiskBook.PAPER: 'PAPER'>, positions=(ReviewPosition(book=<RiskBook.PAPER: 'PAPER'>, trade_ref='trd_01JA0000000000000000000000', key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), profile=ExitProfile(side=<PositionDirection.LONG: 'LONG'>, entry_price=Decimal('100.00'), stop=Decimal"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/position/test_review_due.py::test_periodic_cadence_uses_exchange_clock_and_exact_boundary
+RED GROUP11-REVIEW-DUE-FIRST: pytest-B: 2 finding(s)

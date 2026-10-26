@@ -1,0 +1,52 @@
+{
+ "label": "GROUP11-REVIEW-DUE-FIRST",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/position/test_review_due.py::test_periodic_cadence_uses_exchange_clock_and_exact_boundary"
+ ],
+ "started_utc": "2026-10-26T22:31:42.411227+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 89556,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 17.7,
+   "tail": "{\"files\": 1477, \"directories\": 154, \"skipped\": 0}",
+   "files": 1477,
+   "directories": 154,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 23
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/position/test_review_due.py::test_periodic_cadence_uses_exchange_clock_and_exact_boundary",
+      "kind": "failed",
+      "fingerprint": "27417c5e2ccf29fb140fe85cd5867e67f0ed6afb81ea4e62b76027d294fb80b6",
+      "lines": [
+       "E       AssertionError: assert ReviewBatch(batch_ref='rvb_DMD154J020SCMS4APWZF252B41', book=<RiskBook.PAPER: 'PAPER'>, positions=(ReviewPosition(book=<RiskBook.PAPER: 'PAPER'>, trade_ref='trd_01JA0000000000000000000000', key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), profile=ExitProfile(side=<PositionDirection.LONG: 'LONG'>, entry_price=Decimal('100.00'), stop=Decimal"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

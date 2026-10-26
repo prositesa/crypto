@@ -1,0 +1,390 @@
+{
+  "actual_tree_state": {
+    "current_snapshot": {
+      "src/trader_domain/btc_state.py": {
+        "ownership": "phase8 DecimalOWN9; read-only snapshot, not frozen or accepted by this review",
+        "same_as_ready_input": true,
+        "sha256_at_guard_ready": "f95f85dc141134ac2c6e7d505480209b516a81a71d240d80627cbadb57cf402d",
+        "sha256_at_review": "f95f85dc141134ac2c6e7d505480209b516a81a71d240d80627cbadb57cf402d"
+      },
+      "src/trader_domain/regime_v1.py": {
+        "ownership": "phase8 DecimalOWN9; read-only snapshot, not frozen or accepted by this review",
+        "same_as_ready_input": true,
+        "sha256_at_guard_ready": "c468597fbc758dddad2c6965e475781420b5d7f5b777efdd825ecf7bdf95fe54",
+        "sha256_at_review": "c468597fbc758dddad2c6965e475781420b5d7f5b777efdd825ecf7bdf95fe54"
+      },
+      "src/trader_domain/scan_features.py": {
+        "ownership": "phase8 DecimalOWN9; read-only snapshot, not frozen or accepted by this review",
+        "same_as_ready_input": false,
+        "sha256_at_guard_ready": "e0ef48d31775ccdf88b7f139a99a178641227dd08b103e8a99187741206e90f9",
+        "sha256_at_review": "9738ca32b24943d0f15af92e9a44be91074f9072d5e20611bf2426aaf5ba128e"
+      },
+      "src/trader_domain/scan_rank.py": {
+        "ownership": "phase8 DecimalOWN9; read-only snapshot, not frozen or accepted by this review",
+        "same_as_ready_input": true,
+        "sha256_at_guard_ready": "12280b47272c2fc8cb3e4347f523c10cfe4005cb2829f90595af110484d1d5c0",
+        "sha256_at_review": "12280b47272c2fc8cb3e4347f523c10cfe4005cb2829f90595af110484d1d5c0"
+      },
+      "src/trader_domain/scan_vocab.py": {
+        "ownership": "phase8 DecimalOWN9; read-only snapshot, not frozen or accepted by this review",
+        "same_as_ready_input": true,
+        "sha256_at_guard_ready": "ff4009e92ec6f67e0656a65d1d41ffa27cedcd5fb3a1b468e1f9d8ad1b32b7a6",
+        "sha256_at_review": "ff4009e92ec6f67e0656a65d1d41ffa27cedcd5fb3a1b468e1f9d8ad1b32b7a6"
+      },
+      "src/trader_domain/surge.py": {
+        "ownership": "phase8 DecimalOWN9; read-only snapshot, not frozen or accepted by this review",
+        "same_as_ready_input": false,
+        "sha256_at_guard_ready": "5e701ffd8f5347794dde90f661fc0b1cddb597d3fda9347501c9ab67326d55be",
+        "sha256_at_review": "c4d8751144cc3578f7dba0f1638153276b3317ab43776a7c4bb45ff4867398ff"
+      }
+    },
+    "interpretation": "The separately owned Decimal repair is already changing these inputs; this review does not repeat its tests or assert the debt is closed. Unit-bearing float defects remain real until exact repaired source and required tests qualify them. Legitimate dimensionless constants/helper changes may need narrowly reviewed names, not a blanket file waiver.",
+    "original_monetary_float_audit": {
+      "finding": "Raw close, quote amount, mark/index/bid/ask, forced quote flow and OI quantities are dimensional; role/SCAN_GRADE/SAMPLE/PROXY names do not waive Decimal.",
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase10-opportunity-continuation\\float-field-audit\\audit.json",
+      "sha256": "74e183175abb0cec6eb1aa75a8fb2afd292f9db6612ac46e73666e7a20397d3c"
+    }
+  },
+  "agreed_design_preserved": [
+    "PLN1-10 exact documented homes/future-vacuity, named dimensionless math helpers, fixed enum prefixes and Management five-action restriction are valid intended design.",
+    "No demand to ban every imaginable dynamic Python path or to replace runtime Risk/authority/reduce-only protections; findings concern concrete syntax/owners already within the guard's declared obligations.",
+    "No source-policy/grant exception or product rewrite is proposed by this review."
+  ],
+  "coverage_review": {
+    "gaps": "No fixture currently covers PEP695 float aliases, nested monetary values inside an allowed feature container, or initialized annotated appended management members.",
+    "not_exhaustive_dynamic_proof": true,
+    "order": "Fixture tests are declared before test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures; actual-tree result must never waive the above missed syntax.",
+    "positive": "Existing fixtures cover direct/ordinary imported aliases, literal/nonliteral import calls, host clock, scalar dimensionless vs raw close/volume, submit/constructor aliases, protected config strings, ordinary enum deletion/reorder/value change, management Assign extras and actual source discovery."
+  },
+  "exact_source_pins": [
+    {
+      "actual_and_frozen_match": true,
+      "bytes": 24575,
+      "path": "tests/architecture/rules/plans_static.py",
+      "sha256": "fe8f5c9fb8e7a29ebc9af0393879e49348ddb6c10285b194313213a51440343d"
+    },
+    {
+      "actual_and_frozen_match": true,
+      "bytes": 10369,
+      "path": "tests/architecture/test_plans_static.py",
+      "sha256": "107c65eae6f5f483a1abb09652f35d8d61b81aa8f604060caf5d3f9a5ff7c7b6"
+    }
+  ],
+  "findings": [
+    {
+      "cause": "_aliases collects only Assign/AnnAssign; it never binds ast.TypeAlias. _float_findings does not visit TypeAlias values as float annotations. The existing money scanner also matches float spelling directly rather than resolving the new alias. Thus Price is not recognized as float when price:Price is examined.",
+      "counterexample": {
+        "finding": "P10-GUARD-001",
+        "label": "src/trader_domain/scan_features.py",
+        "node_kinds": [
+          "AnnAssign",
+          "Load",
+          "Module",
+          "Name",
+          "Store",
+          "TypeAlias"
+        ],
+        "python_AST_syntax_valid": true,
+        "source": "type Price = float\nprice: Price\n"
+      },
+      "id": "P10-GUARD-001",
+      "lines": [
+        331,
+        333,
+        410,
+        446
+      ],
+      "minimal_fix": "Resolve PEP695 type-alias chains in the same float annotation graph, refusing an unresolved float-bearing unit field without broadening the dimensionless list.",
+      "path": "tests/architecture/rules/plans_static.py",
+      "priority": 1,
+      "required_fixtures": [
+        "type Price = float; price:Price must yield PLN-3 in both an ordinary L0 leaf and scan_features.py.",
+        "A chained PEP695 alias and a nested annotation using it must also be refused for price/quantity.",
+        "Keep the existing exact dimensionless aliases/features positive cases."
+      ],
+      "result_status": "Static source inference of a missed PLN-3 finding; guard/product/tests not executed by reviewer.",
+      "rule": "PLN-3",
+      "title": "PEP695 float aliases hide a unit-bearing annotation"
+    },
+    {
+      "cause": "_float_owner walks through Dict nodes to the outer assignment and returns only r_5s. _float_allowed then accepts that name, although each float is stored under explicit price/quote_volume keys. scan_money_floats does not classify dictionary keys here. The allow-list is thereby broader than scalar dimensionless data.",
+      "counterexample": {
+        "finding": "P10-GUARD-002",
+        "label": "src/trader_domain/scan_features.py",
+        "node_kinds": [
+          "Assign",
+          "Constant",
+          "Dict",
+          "Module",
+          "Name",
+          "Store"
+        ],
+        "python_AST_syntax_valid": true,
+        "source": "r_5s = {'price': 1.0, 'quote_volume': 2.0}\n"
+      },
+      "id": "P10-GUARD-002",
+      "lines": [
+        402,
+        426,
+        429,
+        475,
+        478
+      ],
+      "minimal_fix": "Retain field/key ownership through nested containers so a monetary key overrides an outer dimensionless feature permission; preserve only explicitly dimensionless coefficient/helper containers.",
+      "path": "tests/architecture/rules/plans_static.py",
+      "priority": 1,
+      "required_fixtures": [
+        "r_5s={'price':1.0,'quote_volume':2.0} must yield PLN-3.",
+        "A nested dictionary/list carrying a price/quantity float under an allowed feature/helper must refuse.",
+        "Existing scalar ratios and explicitly dimensionless math coefficient containers remain accepted."
+      ],
+      "result_status": "Static source inference of a missed PLN-3 finding; no runtime or fixture execution credit.",
+      "rule": "PLN-3",
+      "title": "An allowed feature owner masks nested monetary float values"
+    },
+    {
+      "cause": "_members processes ast.Assign only. A valid Python StrEnum class retaining all five pinned members plus ADD:str='ADD' adds a real risk-increasing enum member, but that AnnAssign is absent from raw_members. The pin/prefix/uniqueness and ManageAction approved-member loops therefore never see ADD.",
+      "counterexample": {
+        "finding": "P10-GUARD-003",
+        "label": "src/trader_domain/manage_vocab.py",
+        "node_kinds": [
+          "AnnAssign",
+          "Assign",
+          "ClassDef",
+          "Constant",
+          "ImportFrom",
+          "Load",
+          "Module",
+          "Name",
+          "Store",
+          "alias"
+        ],
+        "python_AST_syntax_valid": true,
+        "source": "from enum import StrEnum\nclass ManageAction(StrEnum):\n    TIGHTEN_STOP = 'TIGHTEN_STOP'\n    ADD_TRAIL = 'ADD_TRAIL'\n    REDUCE = 'REDUCE'\n    CLOSE = 'CLOSE'\n    CANCEL_ENTRY = 'CANCEL_ENTRY'\n    ADD: str = 'ADD'\n"
+      },
+      "id": "P10-GUARD-003",
+      "lines": [
+        542,
+        544,
+        558,
+        566,
+        579
+      ],
+      "minimal_fix": "Include initialized annotated enum members in the independently extracted member sequence, then apply the existing prefix/value/uniqueness and management allow-list predicates unchanged.",
+      "path": "tests/architecture/rules/plans_static.py",
+      "priority": 1,
+      "required_fixtures": [
+        "All five original ManageAction members plus annotated ADD:str='ADD' must specifically yield PLN-9.",
+        "Annotated duplicate/changed pinned member values must trigger PLN-8.",
+        "A plain annotation without a value must not be mistaken for a runtime enum member; reviewed append-only other-enum extensions keep their existing semantics."
+      ],
+      "result_status": "Static source inference of missed PLN-8/9 coverage; AST syntax checked only, no enum class or guard executed.",
+      "rules": [
+        "PLN-8",
+        "PLN-9"
+      ],
+      "title": "Annotated enum members bypass the management no-risk-increase check"
+    }
+  ],
+  "fixture_function_anchors": {
+    "_enum_source": {
+      "end": 218,
+      "start": 216
+    },
+    "_rules": {
+      "end": 35,
+      "start": 34
+    },
+    "test_absent_future_enum_modules_are_vacuous_but_present_fixture_is_not": {
+      "end": 278,
+      "start": 274
+    },
+    "test_actual_present_l0_sources_are_part_of_the_declared_scan": {
+      "end": 300,
+      "start": 286
+    },
+    "test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures": {
+      "end": 283,
+      "start": 281
+    },
+    "test_aliases_dicts_fstrings_and_subscript_writes_do_not_hide_protected_keys": {
+      "end": 209,
+      "start": 206
+    },
+    "test_aliases_dynamic_imports_and_lower_process_doors_cannot_hide_l0_io": {
+      "end": 70,
+      "start": 69
+    },
+    "test_append_only_enum_extension_is_allowed_after_the_pinned_prefix": {
+      "end": 240,
+      "start": 237
+    },
+    "test_constructor_aliases_and_unchecked_constructor_methods_are_guarded": {
+      "end": 179,
+      "start": 178
+    },
+    "test_documented_float_math_support_is_scoped_to_its_helper": {
+      "end": 131,
+      "start": 125
+    },
+    "test_enum_pin_deletion_change_and_reordering_all_bite": {
+      "end": 234,
+      "start": 222
+    },
+    "test_fast_lane_and_other_plan_files_cannot_submit": {
+      "end": 152,
+      "start": 151
+    },
+    "test_injected_clock_and_exact_values_are_clean": {
+      "end": 90,
+      "start": 86
+    },
+    "test_intelligence_never_calls_the_intake": {
+      "end": 186,
+      "start": 185
+    },
+    "test_intent_construction_stays_in_exact_documented_homes": {
+      "end": 163,
+      "start": 160
+    },
+    "test_l0_host_clock_reads_are_refused": {
+      "end": 83,
+      "start": 82
+    },
+    "test_l0_rejects_every_forbidden_import_family": {
+      "end": 54,
+      "start": 53
+    },
+    "test_management_has_no_risk_increasing_action": {
+      "end": 248,
+      "start": 246
+    },
+    "test_money_float_forms_and_aliases_are_refused": {
+      "end": 107,
+      "start": 106
+    },
+    "test_only_explicit_dimensionless_feature_names_may_hold_floats": {
+      "end": 115,
+      "start": 113
+    },
+    "test_only_the_two_owned_plan_entry_sites_may_submit": {
+      "end": 136,
+      "start": 135
+    },
+    "test_plans_never_import_the_agent_even_through_alias_or_literal_dynamic_import": {
+      "end": 264,
+      "start": 261
+    },
+    "test_protected_configuration_write_strings_are_refused": {
+      "end": 193,
+      "start": 191
+    },
+    "test_reading_configuration_does_not_become_a_write": {
+      "end": 213,
+      "start": 212
+    },
+    "test_risk_increasing_literal_cannot_use_the_exit_submission_site": {
+      "end": 156,
+      "start": 155
+    },
+    "test_scan_file_is_not_a_blanket_float_exemption": {
+      "end": 122,
+      "start": 121
+    },
+    "test_the_exact_future_module_list_is_not_a_prefix_exemption": {
+      "end": 271,
+      "start": 267
+    }
+  },
+  "format": 1,
+  "full_OP0_or_phase_acceptance": false,
+  "native_evidence_limit": "ROOT reports113 first baseline passes db5b; partial evidence only, not OP0 acceptance. Reviewer ran no guard, product, pytest/native or tools. Proposed missed-case fixtures remain unexecuted until assigned author/ROOT qualify them.",
+  "ready": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase10-opportunity-continuation\\static-guards\\frozen-ready-v1.json",
+    "sha256": "e4366f89dbddc1bb014a3d140dfa90b8763e4a2a0cbc14f1bd8ea3e3459e071e"
+  },
+  "repair_and_recheck": "Return OWN2 to its original author for the three narrow repairs and causal fixtures; this reviewer can recheck only those diffs/pins from this same inventory without rereading completed context.",
+  "reviewer": "Codex phase7_claude; independent of phase9_ensemble OWN2 author",
+  "reviewer_native_pytest_product_calls": 0,
+  "reviewer_source_Git_HANDOFF_edits": 0,
+  "rule_function_anchors": {
+    "_agent_imports": {
+      "end": 607,
+      "start": 590
+    },
+    "_aliases": {
+      "end": 362,
+      "start": 331
+    },
+    "_annotation_names": {
+      "end": 328,
+      "start": 315
+    },
+    "_boundary_findings": {
+      "end": 664,
+      "start": 628
+    },
+    "_enum_findings": {
+      "end": 587,
+      "start": 558
+    },
+    "_float_allowed": {
+      "end": 407,
+      "start": 402
+    },
+    "_float_findings": {
+      "end": 489,
+      "start": 446
+    },
+    "_float_owner": {
+      "end": 443,
+      "start": 426
+    },
+    "_has_float": {
+      "end": 423,
+      "start": 410
+    },
+    "_import_findings": {
+      "end": 381,
+      "start": 365
+    },
+    "_members": {
+      "end": 555,
+      "start": 542
+    },
+    "_qualified": {
+      "end": 312,
+      "start": 305
+    },
+    "_reference_findings": {
+      "end": 625,
+      "start": 610
+    },
+    "_same_members": {
+      "end": 172,
+      "start": 171
+    },
+    "_scope": {
+      "end": 391,
+      "start": 384
+    },
+    "_strings": {
+      "end": 502,
+      "start": 492
+    },
+    "_target_name": {
+      "end": 399,
+      "start": 394
+    },
+    "_write_findings": {
+      "end": 539,
+      "start": 505
+    },
+    "scan_plans_static": {
+      "end": 689,
+      "start": 667
+    }
+  },
+  "scope": "Only new guards plans_static.py and test_plans_static.py; ROOTmetadata8 and phase8 DecimalOWN9 excluded.",
+  "status": "SOURCE_REVIEW_BLOCKED"
+}

@@ -1,0 +1,73 @@
+[
+  {
+    "name": "importsort",
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "--fix",
+      "--select",
+      "I,F401",
+      "tests/integration/service/test_market_loopback.py"
+    ],
+    "exit": 0,
+    "stdout": "Found 1 error (1 fixed, 0 remaining).\n",
+    "stderr": ""
+  },
+  {
+    "name": "format_apply",
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "--no-cache",
+      "tests/integration/service/test_market_loopback.py"
+    ],
+    "exit": 0,
+    "stdout": "1 file reformatted\n",
+    "stderr": ""
+  },
+  {
+    "name": "ruff",
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "tests/integration/service/test_market_loopback.py"
+    ],
+    "exit": 1,
+    "stdout": "async-busy-wait: Use `asyncio.Event` instead of awaiting `asyncio.sleep` in a `while` loop\n  --> tests\\integration\\service\\test_market_loopback.py:64:9\n   |\n62 |       \"\"\"Bound a condition on real transport progress; do not replace native clocks.\"\"\"\n63 |       async with asyncio.timeout(NETWORK_BOUND_S):\n64 | /         while not predicate():\n65 | |             await asyncio.sleep(CONTROL_POLL_S)\n   | |_______________________________________________^\n\ncomplex-structure: `_run_recorded_market_loopback` is too complex (13 > 12)\n   --> tests\\integration\\service\\test_market_loopback.py:119:11\n    |\n119 | async def _run_recorded_market_loopback(socket_dir: Path) -> None:\n    |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n120 |     \"\"\"Actual-UID helper: UID1000 refusal; genuine0 separately proves public data.\n    |\n\ntoo-many-branches: Too many branches (14 > 12)\n   --> tests\\integration\\service\\test_market_loopback.py:119:11\n    |\n119 | async def _run_recorded_market_loopback(socket_dir: Path) -> None:\n    |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n120 |     \"\"\"Actual-UID helper: UID1000 refusal; genuine0 separately proves public data.\n    |\n\ntoo-many-statements: Too many statements (107 > 50)\n   --> tests\\integration\\service\\test_market_loopback.py:119:11\n    |\n119 | async def _run_recorded_market_loopback(socket_dir: Path) -> None:\n    |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n120 |     \"\"\"Actual-UID helper: UID1000 refusal; genuine0 separately proves public data.\n    |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\integration\\service\\test_market_loopback.py:221:21\n    |\n219 |                     await _until(first_arrived)\n220 |                     value = hub.view.symbol(\"BTCUSDT\")\n221 |                     assert value is not None and value.top is not None\n    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n222 |                     _assert_captured_top(value.top, second=False)\n223 |                     await service.start()\n    |\nhelp: Break down assertion into multiple parts\n    |\n220 |                     value = hub.view.symbol(\"BTCUSDT\")\n    -                     assert value is not None and value.top is not None\n221 +                     assert value is not None\n222 +                     assert value.top is not None\n223 |                     _assert_captured_top(value.top, second=False)\n    |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\integration\\service\\test_market_loopback.py:250:25\n    |\n248 |                         assert len(snapshot.rows) == 1\n249 |                         original = snapshot.rows[0].snapshot\n250 |                         assert original is not None and original.top is not None\n    |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n251 |                         _assert_captured_top(original.top, second=False)\n252 |                         stream_reader, stream_writer = await asyncio.open_unix_connection(\n    |\nhelp: Break down assertion into multiple parts\n    |\n249 |                         original = snapshot.rows[0].snapshot\n    -                         assert original is not None and original.top is not None\n250 +                         assert original is not None\n251 +                         assert original.top is not None\n252 |                         _assert_captured_top(original.top, second=False)\n    |\n\nFound 6 errors.\n[*] 2 fixable with the `--fix` option.\n",
+    "stderr": ""
+  },
+  {
+    "name": "mypy",
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "mypy",
+      "--no-incremental",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-core-service\\recorded-market-loopback\\mypy-cache",
+      "tests/integration/service/test_market_loopback.py"
+    ],
+    "exit": 0,
+    "stdout": "Success: no issues found in 1 source file\n",
+    "stderr": ""
+  },
+  {
+    "name": "formatcheck",
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "--no-cache",
+      "--check",
+      "tests/integration/service/test_market_loopback.py"
+    ],
+    "exit": 0,
+    "stdout": "1 file already formatted\n",
+    "stderr": ""
+  }
+]

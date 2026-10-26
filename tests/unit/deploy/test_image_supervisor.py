@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import os
+import select
 import subprocess
 import sys
 from pathlib import Path
@@ -274,3 +275,37 @@ def test_public_native_ctl_routes_never_receive_a_vault_key_descriptor(
         "status",
     )
     assert "--vault-key-fd" not in spec.argv
+
+
+def test_actual_owned_process_identity_matches_parent_and_self_kernel_views() -> None:
+    program = """
+import importlib.util, json, os, sys
+spec = importlib.util.spec_from_file_location("owned_image_probe", sys.argv[1])
+module = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = module
+spec.loader.exec_module(module)
+state, parent, ticks = module._proc(os.getpid())
+print(json.dumps({"pid": os.getpid(), "parent": parent, "ticks": ticks}), flush=True)
+sys.stdin.readline()
+"""
+    with subprocess.Popen(
+        [sys.executable, "-I", "-B", "-c", program, str(Path(image.__file__).resolve())],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        encoding="utf-8",
+    ) as child:
+        assert child.stdout is not None
+        try:
+            readable, _, _ = select.select([child.stdout], [], [], 5)
+            assert readable, "owned process did not report its identity"
+            packet = json.loads(child.stdout.readline())
+            _, parent, ticks = image._proc(child.pid)
+            assert packet["pid"] == child.pid
+            assert packet["parent"] == parent == os.getpid()
+            assert type(packet["ticks"]) is int
+            assert packet["ticks"] == ticks > 0
+        finally:
+            child.communicate(input="\n", timeout=5)
+        assert child.returncode == 0

@@ -152,7 +152,8 @@ def _object(data: bytes) -> dict[str, object]:
 def _proc(pid: int) -> tuple[str, int, int]:
     if type(pid) is not int or pid <= 1:
         raise ImageError("IMAGE process identity refused")
-    text = Path(f"/proc/{pid}/stat").read_text(encoding="ascii")
+    # Read the kernel leader view; emulation can synthesize the self /stat entry.
+    text = Path(f"/proc/{pid}/task/{pid}/stat").read_text(encoding="utf-8")
     values = text[text.rindex(")") + 2 :].split()
     return values[0], int(values[1]), int(values[19])
 

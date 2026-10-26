@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "reviewer": "phase9_ensemble",
+  "created_utc": "2026-10-26T12:44:07.230604+00:00",
+  "role": "independent review of ROOT-authored context/ancestor/Callable/unit-license delta and its frozen follow-ups only; reviewer authored the retained earlier guard baseline",
+  "disposition": "APPROVED_BOUNDED_ROOT_DELTA_NATIVE_PENDING",
+  "scope": [
+    "tests/architecture/rules/plans_static.py",
+    "tests/architecture/test_plans_static.py"
+  ],
+  "source_pins": {
+    "tests/architecture/rules/plans_static.py": "a24263ef8cd50602117ce68d8f8daf3cb9874574172a9d1f361f5066bd603f8f",
+    "tests/architecture/test_plans_static.py": "7586a54f725bc572a4264c4297e113365b958ee876311346a31c0c290824ee08"
+  },
+  "ready_sha256": "6796077550a586ce6661a4e8e43244fb2c2ea9bb2a3b78935327e2c1d1f44e57",
+  "followup_before_pins": {
+    "tests/architecture/rules/plans_static.py": "92be5fa4bc08cd91f07a84afe27ea6e6641ed875a61dac504e1bb3a5da752439",
+    "tests/architecture/test_plans_static.py": "930aa8f0cf9997fdb84f2d6370c35228d690994ef09c844fdcf6b946566355b5"
+  },
+  "ready_before_sha256": "4dc584552bebbb15a0ed0417f837c2b288cd2fc2dcee1e5b2284c48f79bd33ae",
+  "method": "Read the final frozen diff only; hash actual files, parse AST and apply inverse AST transformations to establish the exact delta. No scanner, fixtures, pytest, native or source writes.",
+  "native_runs": 0,
+  "source_writes": false,
+  "guard_or_fixture_execution": false,
+  "exact_delta_proof": {
+    "source_inverse_ast_restores_previous_module": true,
+    "only_source_semantic_delta": "two _target_names ancestor filters retain dimensional_owner OR unbound-prefix owners",
+    "source_filter_changes": 2,
+    "test_inverse_ast_restores_previous_module": true,
+    "only_test_semantic_delta": "three negative dynamic-intermediate target cases added to the existing parameter list",
+    "test_functions_total": 45,
+    "unchanged_previous_function_count": 44,
+    "one_existing_function_has_only_three_added_parameter_values": true,
+    "all_old_parameter_values_and_order_preserved": true,
+    "all_old_assertions_and_function_bodies_ast_exact": true,
+    "direct_known_feature_and_all_dimensionless_tuple_positive_fixtures_retained": true
+  },
+  "original_evidence_preserved": [
+    {
+      "path": "review/by-phase9-root-guard.json",
+      "sha256": "2e21cc2ded8a8ac0c2a544da505b1ed8e2427ad8c863506f074ca0bfacd55da7",
+      "disposition_at_creation": "HOLD_TWO_STATIC_BYPASSES_ACKNOWLEDGED_BY_ROOT"
+    },
+    {
+      "path": "review/by-phase9-root-guard-followup-v1.json",
+      "sha256": "2c828b1fce079e65ce90e95af80beae222c05795b684085fa857c88866020064",
+      "disposition_at_creation": "HOLD_UNBOUND_TARGET_ANCESTOR_STILL_DROPPED"
+    }
+  ],
+  "finding_resolutions": [
+    {
+      "id": "P10-ROOT-GUARD-001",
+      "status": "RESOLVED_STATIC_SOURCE_NATIVE_PENDING",
+      "resolution_pins": "92be5fa4/930aa8f0, retained in a24263ef/7586a54f",
+      "proof": "Financial ancestors now survive recursive Name/Subscript/Attribute target binding, including annotation-only float handling. The direct/nested financial fixtures remain."
+    },
+    {
+      "id": "P10-ROOT-GUARD-002",
+      "status": "RESOLVED_STATIC_SOURCE_NATIVE_PENDING",
+      "resolution_pins": "92be5fa4/930aa8f0, retained in a24263ef/7586a54f",
+      "proof": "The whole nearest owner group is returned; unknown second tuple/chained-assignment owners cannot borrow the first owner license. Both tuple orders and the all-known positive remain."
+    },
+    {
+      "id": "P10-ROOT-GUARD-003",
+      "status": "RESOLVED_STATIC_SOURCE_NATIVE_PENDING",
+      "resolution_pins": "a24263ef/7586a54f",
+      "proof": "Both Subscript and Attribute target recursion preserve unbound-prefix markers as well as dimensional ancestors. A dynamic intermediate key therefore remains visible to _float_owner refusal at any deeper known feature; AnnAssign uses the same target path. All three negative examples are now fixtures, while direct data[r_5s] with a literal key remains positive."
+    }
+  ],
+  "open_findings": [],
+  "inherited_bounded_observations_from_original_review": [
+    "Exact source-bound dimensionless math licenses were justified against the inspected production Fraction ratio, funding/basis/OI-relative and ramp paths; unchanged by these two follow-ups.",
+    "Callable traversal examines the return type rather than argument models, while typed returned TradeIntent factories still meet the constructor guard; unchanged in both follow-ups.",
+    "No TradeIntent home expansion, MONEY_TOKENS change, arbitrary unbound license, grant, raw risk input or product-source mutation in the reviewed ROOT guard delta."
+  ],
+  "acceptance_limits": [
+    "This closes the independent static review findings against the pinned ROOT-authored delta only; it is not independent re-approval of this reviewer own baseline implementation.",
+    "ROOT owns the first native measurement on the combined frozen guard plus Bound2 source; no combined-tree GREEN or gate acceptance is claimed.",
+    "Prior unit-source pins predate the separately owned raw-bound repair and retain their explicit qualification requirement in ready.json.",
+    "No whole OP0/phase completion, merge, READY, trading authority, activation or inference claim."
+  ]
+}

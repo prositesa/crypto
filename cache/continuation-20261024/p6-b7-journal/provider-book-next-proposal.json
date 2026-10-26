@@ -1,0 +1,195 @@
+{
+  "schema": "p6-b7-provider-book-next-proposal-v1",
+  "status": "READ_ONLY_CACHE_PROPOSAL_NO_SOURCE_CLAIM_OR_IMPLEMENTATION",
+  "tree_inspected": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-b7-journal",
+  "coordination_cache_memory_owner": "C:\\Users\\NSDAA\\CRYPTO",
+  "parent_evidence_retained": "ROOT reports source411bb/all1422/ZIPa034/new59PASS0skip/raw2b5b2445; independent857f/269d and native9e261bbb closed, PR22 attached. This proposal does not reinterpret or replay them.",
+  "primary": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\PLAN.md",
+    "sha256": "ed391e9041ed8b6478da35196c33839acb5acb5c6c311302b0852dbca7ba8b2b",
+    "C4_line111": "One Core-owned JSONL plus in-memory tables derived by replay and daily CHECKPOINT, not brain.db/new audit format.",
+    "C5_line112": "Registry defaults; HUMAN brain.* writes journaled BRAIN_ADMIN before effect; settings.json0600; account metadata only canonical journal/snapshot.",
+    "C12_line119": "Account history retained, cell keys remain provider/model/cli_major/role/target/horizon; two accounts of one provider remain one voter.",
+    "C13_line120": "BLOCKED applies at next call; other switches during QUOTA wait until quota_until; provider pacing never reset; minimum24h between switches except BLOCKED.",
+    "B6_lines889_902": "One account call at a time; sign-in success requires realL1 status then nonce canary; canary after sign-in/version change/quota reset/userclick/idle24h, bounded backoff.",
+    "B7_lines948_998": "ProviderBook/native states, BrainAdmin journal-before-effect, one state record per transition, 3 faults toERROR/cooldown15min..1h, actual link/source/admin tasks.",
+    "UNKNOWN_line542": "UNKNOWN never PASS.",
+    "identity_line1150": "Private bound login email only; KNOWN/ABSENT/UNKNOWN separate from reported auth and readiness; no real email in journal/SSE/logs/prompts/captures."
+  },
+  "source_pins": {
+    "src/trader_domain/brain_records.py": "17d0314b03bf8a93e4ea6152ad8dacbe64dc72a0f6ee23e0bd24a1fd04be355b",
+    "src/trader_domain/brain_identity.py": "8a019e5333ef2245ebc4eba28b69ba1bcc90449c559d4a22d1d0f6ed51e3ef8a",
+    "src/trader_domain/brain_wire.py": "5c128a457dbe77106df1c72ade443838147e1816bfbe91b2b59028b530119855",
+    "src/trader_domain/brain_catalog.py": "7c7a8caf90547b31ff9ff72fef54d6eef10d1b725c06a4984676042aac32a96e",
+    "src/trader_domain/brain_ids.py": "44d7ac801f00623f650e61aa66e483989a4e69cfd4d3b1a46185617e8503ccb5",
+    "src/trader_domain/brain_cli.py": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+    "src/trader/agent/brain/journal.py": "f7fdcf16ef3877afd17817023dd3f7d4b2afc90dca0014d4c02b905835de4cfc",
+    "src/trader_harness/supervisor/runner.py": "8b4bde5d36ceba42b4ce5af6344cbcde9a579e3616032908e2bddf1aed0c427f",
+    "src/trader_harness/supervisor/link.py": "1f9d89c4e4887eef06389583bebfaade58d7d275cb92393f257302a61b0e12e8",
+    "tests/unit/brain/provider_dispatch_fixture.py": "8fa028aa3d14f52f8e0d6819f1ea70a79216a60c5891b1e49b7edc5426d3d168"
+  },
+  "current_gaps": {
+    "scope_of_absence_claim": "Current inspected tree only, not an assertion that no historical proposal/draft exists. Exact class and explicit constructor AST inventory does not rule out unrelated aliases; file/symbol/API review supplies the bounded assessment.",
+    "exact_class_definitions": {
+      "ProviderBook": [],
+      "BrainAdmin": [],
+      "RootPolicy": []
+    },
+    "explicit_ProviderStatusReport_constructor_calls_in_src": [],
+    "L8_app_exists": false,
+    "L8_server_exists": false,
+    "status_DTO_is_not_authority": "ProviderStatusReport stores installed/version_ok/signed_in booleans and tree/version strings. It has no authenticated channel ownership, release-policy comparison, nonce-canary receipt, pending-request correlation or context generation. Native validation is shape validation only.",
+    "existing_runner_not_source_substitute": "BrainRunner has a fixed RunnerScope and an execution port; it explicitly does not implement the CLI/backend or account switching. The fake provider_dispatch_fixture explicitly takes future readiness as input and is not the trusted ProviderBook producer.",
+    "native_account_record_gap": "ProviderStateRecord has provider/account/state/previous/until/reason/fault-count only. BrainAdminRecord has verb/HUMAN/device/provider/account/before+after hashes/terms/switch-reason/code-length; neither persists context_ref, IdentityBinding generation, vendor plan or full account snapshot payload. Do not pretend hashes reconstruct those absent values.",
+    "fault_replay_gap": "First two consecutive failures cannot be persisted by adding same-state ProviderStateRecord: B0 refuses previous==state and B7 forbids one state record per failure. Later live producer must derive the fault run from existing actual AiCallRecord history, not invent a per-failure journal kind or lose it across restart.",
+    "generation_gap": "IdentityBinding exists but there is no current producer of authoritative account/context/generation scope. Runtime increment alone is not proof against an old asynchronous callback after process/context replacement; actual Core connection/request lifetime and canonical account snapshot owner must supply/invalidate scope.",
+    "configuration_gap": "No current B7-specific provider error-cooldown/unknown-quota backoff setting was found in keys.py/deferred.py. The primary gives bounds15min..1h and a quota-unknown backoff obligation, not a complete numeric schedule. First slice does not invent one."
+  },
+  "reuse_existing_types": {
+    "state_and_history": [
+      "ProviderId",
+      "AccountId",
+      "ProviderBookState",
+      "DisabledReason",
+      "ProviderStateRecord",
+      "BrainReason.state_effect/REASON_EFFECTS",
+      "StateEffect",
+      "AiCallRecord",
+      "BrainCallResult",
+      "CallOutcome"
+    ],
+    "admin": [
+      "BrainAdminRecord",
+      "AdminVerb",
+      "SwitchReason",
+      "VendorPlan",
+      "TermsRecord",
+      "TermsStatus",
+      "terms_of"
+    ],
+    "identity": [
+      "IdentityBinding",
+      "IdentityObservation",
+      "IdentityView",
+      "EmailState",
+      "IdentityReason",
+      "IdentitySource",
+      "RefreshState",
+      "parse_identity",
+      "project_identity"
+    ],
+    "durability": [
+      "BrainJournal.open/append/replay/checkpoint",
+      "JournalBrokenError",
+      "JournalEntry",
+      "CheckpointRecord",
+      "canonical_sha256"
+    ],
+    "clock": "Existing injected Clock/ManualClock and native nanosecond bounds; no direct host clock or new wait/poll limit."
+  },
+  "recommended_smallest_now": {
+    "name": "Actual ProviderBook replay/materialization over the held Core journal; readiness producer remains separate pending real source.",
+    "exact_disjoint_new_paths": [
+      "src/trader/agent/brain/providers_state.py",
+      "tests/unit/brain/test_provider_book.py"
+    ],
+    "all_preimages_absent": true,
+    "source_claim_required_before_coding": true,
+    "why_not_a_stub": "It consumes actual durable native transition records, checks their declared previous state, exposes immutable per-account history/current recorded row and supplies the real provider-state projection for the journal digest port. It adds no fabricated connection, ready flag, account registration or synthetic runtime source.",
+    "public_API_proposal": [
+      "ProviderBook(journal: BrainJournal): accept the exact actual native journal owner, rebuild by BrainJournal.replay; do not accept a supplied verified flag, arbitrary state mapping, fake-journal Protocol or status report.",
+      "ProviderBook.rebuild(): atomically derive the snapshot from the same held journal; repeated same-prefix replay is idempotent and appends zero records.",
+      "ProviderBook.state_record(provider_id, account_id) -> ProviderStateRecord | None: last durable native record, explicitly historical state evidence, not inference admission.",
+      "ProviderBook.history(provider_id, account_id) -> tuple[ProviderStateRecord, ...]: immutable complete history from native transition records; keep provider-level None distinct from every account id.",
+      "ProviderBook.snapshot() -> tuple[ProviderStateRecord, ...]: latest native row per exact(provider,account), in deterministic native key order; no second account/config registry.",
+      "provider_state_digest(entries: tuple[JournalEntry, ...]) -> str: same pure native-row reducer and existing canonical_sha256 over sorted native record bodies; no new journal envelope/hash algorithm. This covers only provider-state tables; later Core composition must combine every actually owned derived table before calling it full B7 CHECKPOINT state."
+    ],
+    "replay_semantics": [
+      "A first row for a key must have previous=None; subsequent previous must equal the prior accepted native state. Do not invent a stricter transition matrix absent from the primary.",
+      "Native previous==state is already forbidden; retain that invariant. Reject an inconsistent/missing transition context with a fixed data-free broken-state refusal, never publish a partial new snapshot or repair the journal.",
+      "Unrelated native record kinds do not mutate this table. AiCallRecord is preserved for the later fault-run producer; this first consumer does not relabel its own interpretation as an authenticated live transition.",
+      "No unknown account becomes NEW/OK automatically. No status bool/native DTO/identity email can promote current runtime readiness.",
+      "A recorded OK/OK_WARN from replay is historical evidence only. The first slice has no may_call/ready/connected API and is not wired as a runtime admission source until the actual release/auth/canary owner is present."
+    ],
+    "no_runtime_activation_surface": "No active_account map/setter/switch method is introduced here. BrainAdmin.activate remains the sole future runtime activation path. This slice neither calls a provider nor schedules probes/switches.",
+    "identity_work_now": "Reuse the existing L0 identity projection as a dependency specification only. Do not construct a context/generation from an email, DTO, account label, current trader probe or constant. No identity cache/book or production collector is added in this first slice.",
+    "metadata_expectation": "AR-B-10 covers the new leaf already. No package opening, scope grant, process/network/crypto/config/store import, journal model edit or dependency change should be needed. ROOT checks actual AST after source exists.",
+    "freeze_policy": "Current Journal/contract9 remains frozen and its old59 need no replay without a new concern. New file tests may exercise the existing actual Journal as a dependency without rerunning old test cohorts.",
+    "bounded_acceptance_only": "A passing replay/materialization component is not ProviderBook live-state/identity/C13/Admin/L8/B7/Phase6 closure."
+  },
+  "meaningful_first_slice_tests": [
+    "Write literal native NEW->CHECKING->OK transitions through the real BrainJournal, checkpoint, close/reopen; ProviderBook returns exact native rows/history and literal deterministic snapshot/digest without a replacement codec.",
+    "Two accounts of the same provider and a different provider stay separate by native keys; provider-level account=None is not merged with an account. No new voter/weight cardinality is created.",
+    "A native hash-valid state record with wrong previous context is refused by the semantic reducer; raw journal bytes remain exact and no partial new view is published.",
+    "Rebuild the same complete prefix twice: same snapshot/history/digest and zero extra journal records. Append one actual native transition then rebuild: exactly one added history row.",
+    "Unknown accounts return no row and no implicit ready/OK. Native shape-valid ProviderStatusReport, bool, IdentityObservation or arbitrary supplied state mapping cannot be supplied as journal/readiness authority.",
+    "JournalBrokenError/closed owner prevents fresh snapshots; no guessed fallback or silent skip. Do not catch the failure and continue serving stale state as ready.",
+    "Checkpoint state_digest uses the exact prefix before its own checkpoint; decode with existing B0 functions and compare a literal expected native-record projection, not the implementation-generated expected output.",
+    "No mutation surface for active_account, budgets, account metadata, email, sockets or provider calls; source API/contract checks are explicit while producer duties stay open."
+  ],
+  "coherent_followup_after_real_source_exists": {
+    "existing_owner_instead_of_second_registry": "The same ProviderBook gains account state/identity lifetime; BrainSettings/C5 owns the one canonical account snapshot and BrainAdmin owns HUMAN writes. No independent registry/parser/identity database.",
+    "real_admission_inputs_required": [
+      "L8-owned real listener obtains kernel peer uid, maps it to provider, enforces one connection and HELLO nonce/version/tree checks against actual immutable release policy. A DTO field version_ok=True is never the comparison authority.",
+      "A pending account.check/canary owned by Core is bound to provider/account/execution context/generation and current connection. Late/unsolicited/wrong-account results are rejected before state or identity effects.",
+      "Installed-version/auth mechanism is qualified for the installed official CLI. Real L1 plus exact nonce canary and required paid/inference gates establish readiness; signed_in=True or email KNOWN alone does not.",
+      "Actual TermsRecord/provider plan comes from the existing catalog and canonical HUMAN account snapshot. Missing TermsRecord blocks enable; UNCLEAR/NOT_ALLOWED are displayed and may be HUMAN-enabled under the user amendment, not silently made an extra gate."
+    ],
+    "live_state_producer": [
+      "After genuine source correlation, build one native ProviderStateRecord per state transition, append+fsync it, then publish the new ProviderBook state. Failed/uncertain append leaves the previous published state and refuses further effects.",
+      "Use existing REASON_EFFECTS exactly: server throttle is FAULT, never QUOTA; NONE does not invent a health/ready change; three consecutive qualifying faults lead ERROR with the primary cooldown bounds.",
+      "Recover pre-transition consecutive faults from existing durable AiCallRecord call history. Do not emit illegal same-state ProviderStateRecord on faults1/2 or invent a journal kind.",
+      "QUOTA parks with zero calls until actual reset/backoff policy; expiration enters the required check/canary path rather than silently making OK. Unknown quota_until remains unknown, never0/expired-by-default.",
+      "DISABLED LOCKDOWN/BLOCKED/etc persist through otherwise successful reports. Only the genuine authenticated HUMAN path may acknowledge/unlatch a lockdown; no automatic OK/self-ack."
+    ],
+    "identity_lifetime": [
+      "Single ProviderBook account/process owner creates IdentityBinding from actual current provider/account/context/generation. Only one refresh is in flight for that exact scope/generation.",
+      "Increment/invalidate scope on account/context change, signout, refresh and collector lifetime replacement; reject old callbacks by actual pending ownership as well as project_identity equality/time checks. No persisted email or reused old observation on restart.",
+      "Use parse_identity only for qualified official metadata source; explicit email field only. KNOWN/ABSENT/UNKNOWN and sign-in/readiness stay separate. Unsupported provider/UI/missing metadata stays UNKNOWN.",
+      "Do not read token/JWT/credential files or call a model to get the email. Email remains private memory and authenticated no-store portal-only projection, escaped/bidi-isolated; no journal/generalSSE/log/prompt/evidence email."
+    ],
+    "BrainAdmin_and_C13": [
+      "BrainAdmin.activate is the only runtime path that changes active_account. The QUOTA, signin and fault handlers never switch; no public ProviderBook setter is added.",
+      "Actual portal uid1002 and paired-device/Host/Origin/CSRF ownership must come from L8/P17. A caller actor=HUMAN or device_id string is journal data, not authentication.",
+      "Append the exact native BRAIN_ADMIN before/after hashes/terms/switch reason and fsync BEFORE queuing or applying the effect. Keep history and provider pacing ledgers independent of account choice.",
+      "Target account must be genuinely current OK. BLOCKED takes effect at the next call; other QUOTA switches wait until quota_until; enforce24h except BLOCKED. Record requested/pending versus actually applied state through the existing C5 snapshot/AI_CALL context, not by treating a queued BRAIN_ADMIN request as an already performed switch.",
+      "During reconstruction, distinguish deterministic replay of already committed state from runtime activation. Any static write-site test must prove the explicit BrainAdmin.activate runtime path, with exact documented replay initialization, not a generic setter exemption."
+    ],
+    "later_paths_requiring_separate_claim": [
+      "src/trader/agent/brain/admin.py",
+      "src/trader/agent/brain/settings.py",
+      "src/trader/agent/brain/link.py",
+      "src/trader/agent/brain/budget.py",
+      "src/trader/sys/service/app.py",
+      "src/trader/sys/service/server.py",
+      "tests/unit/brain/test_admin.py",
+      "tests/unit/brain/test_link_server.py",
+      "tests/unit/brain/test_budget.py",
+      "tests/unit/brain/test_account_properties.py",
+      "tests/integration/brain/test_core_runner_loopback.py"
+    ],
+    "existing_tests_to_reuse_not_blindly_replay": [
+      "tests/unit/brain/test_account_identity.py",
+      "existing native B0 record/catalog/wire tests",
+      "current Journal59/old B6 authenticated client proofs"
+    ],
+    "future_native_witnesses": [
+      "Real SO_PEERCRED mismatch/duplicate/lateHELLO and release-pin refusal before any OK; no manually supplied verified-peer proof",
+      "Current nonce canary and actual account correlation; stale generation/other account result changes neither state nor email",
+      "Journal fsync failure between record and state/activation effect leaves no effect",
+      "Quota/sign-in/fault handlers produce0switches; deferred versus BLOCKED next-call/24h and provider budget noreset boundaries",
+      "Two faults before restart plus third recovered from AiCallRecord produces one ERROR transition, never three duplicate same-state journal records",
+      "Human lockdown acknowledgement is authenticated and journaled; successful report without it cannot clear DISABLED",
+      "Private identity lifecycle projects stale/missing/unsupported metadata asUNKNOWN; email excluded from all general surfaces"
+    ]
+  },
+  "decisions_and_unresolved_engineering": [
+    "Recommended ROOT implementation choice now: claim only the two new replay/state-projection paths; keep actual runtime readiness/identity/admin activation unimplemented until the genuine source owner is present. No extra user approval is needed for this bounded continuation.",
+    "Canonical C5 account snapshot must carry/derive plan and execution-context lifecycle in the SAME owner. Current B0 fields cannot reconstruct missing account payloads from hashes alone; resolve its model through the existing settings/journal design, never add a second registry or silently change B0 record/hash format.",
+    "Exact cooldown escalation, unknown-quota backoff, READY/OK_WARN predicates and successful-call fault-reset policy need source/primary reconciliation by ROOT before the live producer; do not silently add numeric defaults or relax existing StateEffect mappings.",
+    "Signed-in router trader context is useful preserved auth evidence, not proof of the future per-provider production uid/HOME/release/context readiness. No additional login, subscription call or account switch is requested by this proposal."
+  ],
+  "source_authored": 0,
+  "tracked_source_docs_git_native_router_provider_operations": 0,
+  "full_ProviderBook_B7_P6_accepted": false
+}

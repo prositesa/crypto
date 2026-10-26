@@ -8,44 +8,41 @@ remain explicit unavailable capabilities. No secret/vault/DB or provider call.
 from __future__ import annotations
 
 import grp
-import json
 import os
 import stat
 from contextlib import suppress
 from pathlib import Path
-from typing import TYPE_CHECKING, Protocol, cast
+from typing import TYPE_CHECKING, Protocol
 
 from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.pack import PackBuild, PackBuilder, PackPolicy
 from trader.agent.brain.providers_state import provider_state_digest
 from trader.agent.brain.runtime import BrainRuntime, RuntimeRefusedError
-from trader.agent.brain.settings import BrainSettings, ProviderBudget
-from trader.config.brain_keys import (
-    AI_EARLY_CADENCE_S,
-    AI_MAX_CONCURRENT_CALLS,
-    CALL_CAP_KEYS,
-    MIN_GAP_KEYS,
-    MODEL_KEYS,
-    PACK_BAR_KEYS,
-    PARALLEL_KEYS,
-    RAMP_KEYS,
-)
-from trader.config.keys import PROVIDER_ENABLED_KEYS, default_registry
+from trader.config.brain_keys import PACK_BAR_KEYS
 from trader.config.secret_scan import looks_like_secret
-from trader.config.settings import Settings
 from trader.marketdata.session import MarketHub
+from trader.sys.service.brain_admin import BrainAdmin, SettingsFile, _value, snapshot
 from trader.sys.service.brain_market import HubFacts
 from trader.sys.service.brain_packs import PackStore
-from trader.sys.service.server import BRAIN_PARENT_MODE, REQUEST_TIMEOUT_S, BrainServer
-from trader_domain.brain_catalog import ProviderId
+from trader.sys.service.server import BRAIN_PARENT_MODE, BrainServer
 from trader_domain.brain_ids import MAX_INT64
 from trader_domain.brain_specs import SPECS
 from trader_domain.clock import NS_PER_MS
 
 if TYPE_CHECKING:
-    from trader.config.registry import Key
+    from trader.config.settings import Settings
     from trader_domain.clock import Clock
     from trader_domain.clock_service import OwnedExchangeTime
+
+__all__ = (
+    "BrainFactory",
+    "BrainLog",
+    "BrainService",
+    "BrainServicePort",
+    "bind_market",
+    "production_brain",
+    "snapshot",
+)
 
 _CORE_UID = 1001
 _BRAIN_SOCKET = Path("/run/trader-brain/brain.sock")
@@ -64,57 +61,6 @@ class BrainServicePort(Protocol):
 
 class BrainFactory(Protocol):
     def __call__(self, settings: Settings, clock: Clock, log: BrainLog) -> BrainServicePort: ...
-
-
-def _value[T](settings: Settings, key: Key[T]) -> T:
-    value = settings.get(key)
-    # Reuse actual registry strict validation even for a mutated internal snapshot.
-    return cast("T", default_registry().parse_value(key, json.dumps(value)))
-
-
-def snapshot(settings: Settings) -> tuple[BrainSettings, dict[tuple[ProviderId, str], str]]:
-    if type(settings) is not Settings:
-        raise RuntimeRefusedError("NATIVE_SETTINGS_REQUIRED")
-    budgets = []
-    for provider in MIN_GAP_KEYS:
-        caps = [
-            _value(settings, CALL_CAP_KEYS[(provider, period)])
-            for period in ("max_calls_hour", "max_calls_5h", "max_calls_day")
-        ]
-        week_key = CALL_CAP_KEYS[(provider, "max_calls_week")]
-        week = None if settings.get_optional(week_key) is None else _value(settings, week_key)
-        hour, five_hours, day = caps
-        budgets.append(
-            ProviderBudget(
-                provider,
-                hour,
-                five_hours,
-                day,
-                week,
-                _value(settings, MIN_GAP_KEYS[provider]),
-                _value(settings, RAMP_KEYS[provider]),
-                _value(settings, PARALLEL_KEYS[provider]),
-            )
-        )
-    enabled = frozenset(
-        provider
-        for provider, key in zip(ProviderId, PROVIDER_ENABLED_KEYS, strict=True)
-        if _value(settings, key)
-    )
-    if not enabled <= frozenset(MIN_GAP_KEYS):
-        raise RuntimeRefusedError("PROVIDER_BUDGET_UNAVAILABLE")
-    models = {
-        (provider, role): _value(settings, key)
-        for (provider, role), key in MODEL_KEYS.items()
-        if settings.get_optional(key) is not None
-    }
-    return BrainSettings(
-        tuple(budgets),
-        enabled,
-        _value(settings, AI_MAX_CONCURRENT_CALLS),
-        _value(settings, AI_EARLY_CADENCE_S),
-        REQUEST_TIMEOUT_S * 1000,
-    ), models
 
 
 def _private_child(parent: Path, name: str) -> Path:
@@ -179,10 +125,12 @@ class BrainService:
         log: BrainLog,
         *,
         packs: PackStore | None = None,
+        admin: BrainAdmin | None = None,
     ) -> None:
         self.runtime, self.server = runtime, server
         self._journal, self._log = journal, log
         self._packs = packs
+        self.admin = admin
         self._closed = False
         self.pack_builder: PackBuilder | None = None
         self._exchange_time: OwnedExchangeTime | None = None
@@ -239,7 +187,11 @@ class BrainService:
                     if self._packs is not None:
                         self._packs.close()
                 finally:
-                    self._journal.close()
+                    try:
+                        if self.admin is not None:
+                            self.admin.close()
+                    finally:
+                        self._journal.close()
 
 
 def production_brain(settings: Settings, clock: Clock, log: BrainLog) -> BrainService:
@@ -249,19 +201,26 @@ def production_brain(settings: Settings, clock: Clock, log: BrainLog) -> BrainSe
     directory = _private_child(brain_directory, "journal")
     journal = BrainJournal.open(directory, clock, state_digest=provider_state_digest)
     packs = None
+    settings_file = None
     try:
         packs = PackStore(_private_child(brain_directory, "packs"))
         runtime = BrainRuntime(
             journal, clock, policy, SPECS, models, prompt_guard=looks_like_secret, charter_hash=None
         )
+        settings_file = SettingsFile(brain_directory, journal, settings)
+        admin = BrainAdmin(settings, runtime, settings_file)
         server = BrainServer(runtime, path=_BRAIN_SOCKET, socket_gid=group)
-        return BrainService(runtime, server, journal, log, packs=packs)
+        return BrainService(runtime, server, journal, log, packs=packs, admin=admin)
     except BaseException:
         try:
             if packs is not None:
                 packs.close()
         finally:
-            journal.close()
+            try:
+                if settings_file is not None:
+                    settings_file.close()
+            finally:
+                journal.close()
         raise
 
 

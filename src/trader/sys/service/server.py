@@ -22,6 +22,8 @@ from trader.agent.brain.runtime import RUNNER_UID_OF, BrainRuntime, RuntimeRefus
 from trader.marketdata.events import EventSubscription, MarketEvent, MarketEventKind
 from trader.marketdata.feeds import FeedClosedError, FeedPolicy
 from trader.marketdata.health import HubHealth
+from trader.sys.service.brain_admin import BrainAdmin
+from trader_domain import brain_adminwire as aw
 from trader_domain import brain_wire as bw
 from trader_domain.brain_records import SecurityEventKind
 from trader_domain.health_wire import (
@@ -49,6 +51,7 @@ from trader_domain.market_ports import MarketView
 LiteralError = Literal["BAD_REQUEST", "UNAVAILABLE", "LIMIT"]
 EventKind = Literal["TOP", "MARK", "VERDICT", "GLOBAL", "UNIVERSE", "INVALIDATED"]
 
+PORTAL_PEER_UID: Final = 1002
 CORE_PEER_UIDS: Final = frozenset({0, 1002, 1003})
 MAX_CLIENTS: Final = 64
 EVENT_QUEUE_LENGTH: Final = 256
@@ -147,6 +150,7 @@ class CoreServer:
             or not allowed_uids <= CORE_PEER_UIDS
         ):
             raise ValueError("peer UIDs must be a nonempty subset of 0/1002/1003")
+        self._admin: BrainAdmin | None = None
         self._hub = hub
         self._health = health
         self._path = path
@@ -158,6 +162,43 @@ class CoreServer:
         self._inode: tuple[int, int] | None = None
         self._closing = False
         self._close_lock = asyncio.Lock()
+
+    def bind_brain_admin(self, admin: BrainAdmin) -> None:
+        if (
+            type(self) is not CoreServer
+            or type(admin) is not BrainAdmin
+            or self._admin is not None
+            or self._closing
+        ):
+            raise ValueError("native Core brain admin owner required")
+        self._admin = admin
+
+    async def _admin_frame(
+        self, frame: bytes, identity: PeerIdentity, native: PeerSocket, writer: asyncio.StreamWriter
+    ) -> bool:
+        if not aw.is_brain_frame(frame):
+            return False
+        # Public health peers0/1003 cannot enter this private path. The field
+        # device_id is trusted only after the real kernel's fixed portalUID.
+        if identity.uid != PORTAL_PEER_UID or peer_identity(native) != identity:
+            return True
+        request = aw.decode_request(frame)
+        reply: aw.AdminReply
+        if self._admin is None:
+            reply = aw.AdminRefused(
+                v=1,
+                request_id=request.request_id,
+                verb="brain.refused",
+                code="CAPABILITY_UNAVAILABLE",
+            )
+        else:
+            reply = self._admin.handle(request)
+        if peer_identity(native) != identity:
+            return True
+        writer.write(aw.encode_reply(reply))
+        async with asyncio.timeout(WRITE_TIMEOUT_S):
+            await writer.drain()
+        return True
 
     @property
     def path(self) -> Path:
@@ -343,42 +384,12 @@ class CoreServer:
             async with asyncio.timeout(REQUEST_TIMEOUT_S):
                 header = await reader.readexactly(FRAME_HEADER_BYTES)
                 size = frame_length(header)
-                request = decode_request(header + await reader.readexactly(size))
+                frame = header + await reader.readexactly(size)
+            if await self._admin_frame(frame, identity, native, writer):
+                return
+            request = decode_request(frame)
             request_id = request.request_id
-            if isinstance(request, HealthRequest):
-                health = self._hub.health()
-                market = MarketHealth(
-                    as_of_mono_ns=health.as_of_mono_ns,
-                    connections=len(health.connections),
-                    parse_errors=health.parse_errors,
-                    unknown_events=health.unknown_events,
-                    dropped=health.feeds.dropped,
-                    conflated=health.feeds.conflated,
-                    rejected=health.feeds.rejected,
-                )
-                await self._send(
-                    writer,
-                    HealthReply(
-                        v=1,
-                        request_id=request_id,
-                        verb="health",
-                        health=self._health(),
-                        market=market,
-                    ),
-                )
-            elif isinstance(request, SnapshotRequest):
-                await self._send(
-                    writer,
-                    SnapshotReply(
-                        v=1,
-                        request_id=request_id,
-                        verb="market.snapshot",
-                        rows=tuple(self._row(s) for s in request.symbols),
-                        global_verdict=self._hub.view.global_verdict(),
-                    ),
-                )
-            else:
-                await self._stream(reader, writer, request)
+            await self._public_request(reader, writer, request)
         except WireError:
             if authorized:
                 await self._refuse(
@@ -395,6 +406,48 @@ class CoreServer:
         finally:
             self._writers.discard(writer)
             await _close_writer(writer)
+
+    async def _public_request(
+        self,
+        reader: asyncio.StreamReader,
+        writer: asyncio.StreamWriter,
+        request: HealthRequest | SnapshotRequest | SubscribeRequest,
+    ) -> None:
+        request_id = request.request_id
+        if isinstance(request, HealthRequest):
+            health = self._hub.health()
+            market = MarketHealth(
+                as_of_mono_ns=health.as_of_mono_ns,
+                connections=len(health.connections),
+                parse_errors=health.parse_errors,
+                unknown_events=health.unknown_events,
+                dropped=health.feeds.dropped,
+                conflated=health.feeds.conflated,
+                rejected=health.feeds.rejected,
+            )
+            await self._send(
+                writer,
+                HealthReply(
+                    v=1,
+                    request_id=request_id,
+                    verb="health",
+                    health=self._health(),
+                    market=market,
+                ),
+            )
+        elif isinstance(request, SnapshotRequest):
+            await self._send(
+                writer,
+                SnapshotReply(
+                    v=1,
+                    request_id=request_id,
+                    verb="market.snapshot",
+                    rows=tuple(self._row(s) for s in request.symbols),
+                    global_verdict=self._hub.view.global_verdict(),
+                ),
+            )
+        else:
+            await self._stream(reader, writer, request)
 
     async def _refuse(
         self, writer: asyncio.StreamWriter, request_id: str | None, code: LiteralError

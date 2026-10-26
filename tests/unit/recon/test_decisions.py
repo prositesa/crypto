@@ -732,3 +732,43 @@ def test_p08_normal_tp_needs_actual_missing_conditional_fields() -> None:
     )
     supplied = replace(local, stop_facts=(*local.stop_facts, actual_fields))
     assert recon.take_profit_check(supplied, read, f.KEY).state is recon.TakeProfitState.VERIFIED
+
+
+def test_p06_missing_current_positions_without_history_is_unknown_not_pending() -> None:
+    row = stop()
+    complete = flat_stop_read(20 * f.NS, row)
+    read = replace(
+        complete, segments=(replace(complete.segments[0], positions=None), complete.segments[1])
+    )
+    local = f.local(previous_reads=(), journal_clients=frozenset({f.binding(row.client_id or "")}))
+    check = recon.orphan_stop_check(local, read, f.KEY, recon.ReconPolicy())
+    assert check.actions == ()
+    assert check.state is recon.OrphanStopState.UNKNOWN
+
+
+@pytest.mark.parametrize(
+    "unknown",
+    [
+        {"reduce_only": None},
+        {"close_position": None},
+        {"algo_type": vm.AlgoType.UNKNOWN},
+    ],
+)
+def test_p08_bound_unknown_native_conditional_fact_never_becomes_missing(
+    unknown: dict[str, object],
+) -> None:
+    local, read, requirement = tp_context()
+    row, record = tp_order()
+    row = row.model_copy(update=unknown)
+    local = replace(
+        local,
+        algos=(record,),
+        journal_clients=local.journal_clients | {f.binding(row.client_id or "")},
+        take_profit_requirements=(requirement,),
+    )
+    read = replace(
+        read, segments=(replace(read.segments[0], algos=f.capture((stop(), row))), read.segments[1])
+    )
+    check = recon.take_profit_check(local, read, f.KEY)
+    assert check.state is recon.TakeProfitState.UNKNOWN
+    assert check.actions == ()

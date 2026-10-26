@@ -1,0 +1,145 @@
+{
+  "status": "UNEXECUTED_NATIVE_CANDIDATES_ONLY",
+  "pytest": [
+    "tests/unit/deploy/test_bundle.py"
+  ],
+  "test_functions": 18,
+  "expected_literal_cases": 44,
+  "cases": [
+    {
+      "selector": "tests/unit/deploy/test_bundle.py::test_two_packs_are_identical_with_reordered_snapshot_and_wheelhouse",
+      "line": 155,
+      "parameters": [],
+      "expected_literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/deploy/test_bundle.py::test_archive_refuses_nonflat_names_without_extracting",
+      "line": 180,
+      "parameters": [
+        {
+          "names": "name",
+          "literal_count": 7
+        }
+      ],
+      "expected_literal_cases": 7
+    },
+    {
+      "selector": "tests/unit/deploy/test_bundle.py::test_archive_refuses_links_and_special_members",
+      "line": 190,
+      "parameters": [
+        {
+          "names": "kind",
+          "literal_count": 5
+        }
+      ],
+      "expected_literal_cases": 5
+    },
+    {
+      "selector": "tests/unit/deploy/test_bundle.py::test_duplicate_extra_truncated_compressed_and_bad_checksum_archives_are_refused",
+      "line": 198,
+      "parameters": [],
+      "expected_literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/deploy/test_bundle.py::test_declared_member_and_whole_archive_caps_fail_before_large_allocation",
+      "line": 216,
+      "parameters": [],
+      "expected_literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/deploy/test_bundle.py::test_manifest_refuses_inconsistent_required_fields",
+      "line": 244,
+      "parameters": [
+        {
+          "names": "fault",
+          "literal_count": 9
+        }
+      ],
+      "expected_literal_cases": 9
+    },
+    {
+      "selector": "tests/unit/deploy/test_bundle.py::test_json_duplicates_nonfinite_and_oversize_are_refused",
+      "line": 268,
+      "parameters": [],
+      "expected_literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/deploy/test_bundle.py::test_receiver_image_and_schema_compatibility_require_actual_explicit_inputs",
+      "line": 276,
+      "parameters": [],
+      "expected_literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/deploy/test_bundle.py::test_foreign_or_unsupported_wheel_abi_is_refused",
+      "line": 301,
+      "parameters": [
+        {
+          "names": "tags",
+          "literal_count": 6
+        }
+      ],
+      "expected_literal_cases": 6
+    },
+    {
+      "selector": "tests/unit/deploy/test_bundle.py::test_lock_to_wheel_exact_membership_and_hash_cannot_be_bypassed_by_manifest_hash",
+      "line": 307,
+      "parameters": [],
+      "expected_literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/deploy/test_bundle.py::test_lock_refuses_unpinned_includes_urls_or_bad_hashes",
+      "line": 342,
+      "parameters": [
+        {
+          "names": "bad",
+          "literal_count": 4
+        }
+      ],
+      "expected_literal_cases": 4
+    },
+    {
+      "selector": "tests/unit/deploy/test_bundle.py::test_wheel_record_and_unsafe_inner_entries_are_checked_without_extraction",
+      "line": 347,
+      "parameters": [],
+      "expected_literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/deploy/test_bundle.py::test_prebuilt_project_wheel_needs_real_source_package_bytes_metadata_and_entries",
+      "line": 367,
+      "parameters": [],
+      "expected_literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/deploy/test_bundle.py::test_snapshot_inputs_refuse_symlink_hardlink_and_changed_pin",
+      "line": 413,
+      "parameters": [],
+      "expected_literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/deploy/test_bundle.py::test_actual_metadata_and_locked_arm_names_have_no_invented_entrypoints",
+      "line": 440,
+      "parameters": [],
+      "expected_literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/deploy/test_bundle.py::test_offline_build_boundary_passes_only_verified_snapshot_and_clean_fixed_inputs",
+      "line": 464,
+      "parameters": [],
+      "expected_literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/deploy/test_bundle.py::test_source_and_wheelhouse_budgets_are_enforced_before_payload_reads",
+      "line": 499,
+      "parameters": [],
+      "expected_literal_cases": 1
+    },
+    {
+      "selector": "tests/unit/deploy/test_bundle.py::test_packer_binds_snapshot_lock_and_checks_output_budget_before_tar",
+      "line": 531,
+      "parameters": [],
+      "expected_literal_cases": 1
+    }
+  ],
+  "actual_double_build": "Still required by ROOT: two REAL offline Linux project-wheel builds from the same verified snapshot/epoch/target with a real pinned backend, qualify actual source package metadata/bytes, pack actual target lock+wheels, compare wheel and tar hashes. Synthetic repeated packs and mocked subprocess test are not this evidence.",
+  "required_affected_inputs": "Root dependency checks must qualify current pyproject/lock/grants/doc/config inputs before any expensive whole gate; this packet makes no previously green gate claim."
+}

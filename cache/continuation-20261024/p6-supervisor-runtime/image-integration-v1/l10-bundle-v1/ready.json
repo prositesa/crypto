@@ -1,0 +1,68 @@
+{
+  "status": "FROZEN_OWN4_STATIC_GREEN_NATIVE_AND_INDEPENDENT_REVIEW_PENDING_NOT_L10_READY",
+  "source": {
+    "deploy/router/release_manifest.py": {
+      "sha256": "570c04425b31f9178d23a012f0840d8a650acd9afbb5331a2d8fe2deda199fa7",
+      "bytes": 26174,
+      "lines": 686
+    },
+    "scripts/deploy/__init__.py": {
+      "sha256": "892eddaa42539ae499ab91404b3048b823b2a1a1262fbd6ea768072b1c51ad85",
+      "bytes": 82,
+      "lines": 1
+    },
+    "scripts/deploy/build_bundle.py": {
+      "sha256": "2d040de4625a95de2729ec746f08be765503388271846c30219214cce32b49ed",
+      "bytes": 23001,
+      "lines": 564
+    },
+    "tests/unit/deploy/test_bundle.py": {
+      "sha256": "101aa96c600226689d16f7e5cabdc5b204d3a90ada46a4e21cb7f10b2a8024a3",
+      "bytes": 20945,
+      "lines": 539
+    }
+  },
+  "tree": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-supervisor-runtime\\CRYPTO",
+  "owner": "/root/phase8_gemini/e2_nested_review",
+  "expected_test_functions": 18,
+  "expected_literal_cases": 44,
+  "static_green": [
+    "ruff-ready",
+    "format-ready",
+    "mypy-ready"
+  ],
+  "evidence": {
+    "engineering-contract-proposal-v1.json": {
+      "sha256": "9285ddfb7dcbe0565dcb984e69ffac8d2a12d49afcd969c26602f64249418b40",
+      "bytes": 3125,
+      "lines": 44
+    },
+    "static-ready.json": {
+      "sha256": "c71662407d30a40791fab52774ff533ab9856375d411aa52fd74ef1e11a7044b",
+      "bytes": 3028,
+      "lines": 99
+    },
+    "source-proof.json": {
+      "sha256": "11437c41ebcbf31b0f271f1bd845414bc6d2ab236ff442258f7f404234c6c1e0",
+      "bytes": 23818,
+      "lines": 709
+    },
+    "selectors.json": {
+      "sha256": "2d28e622519e7f048c2d731e04f3b34540ce1ba1d3a657cb6364741f50988bf0",
+      "bytes": 4955,
+      "lines": 145
+    },
+    "before-proof.json": {
+      "sha256": "aaf92e6b8e529de1e4f5c909c8f8c85f9dc811aa63b12ebf454b7bec35d6095a",
+      "bytes": 1576,
+      "lines": 35
+    }
+  },
+  "pending": [
+    "Independent review of owned four files",
+    "First ROOT Linux native scope on exact frozen source",
+    "Actual offline two-wheel-build and two-pack determinism with real frozen project/lock/wheelhouse",
+    "Required authoritative L10 gates and later release-tool/client/activation scope remain open"
+  ],
+  "held": "No source authority/READY/install/activate/deploy/image inclusion claim; no ROOT-owned metadata/kernel/IMAGE edits. ROOT must append accepted engineering choices to existing L10 plan and record HANDOFF/Git."
+}

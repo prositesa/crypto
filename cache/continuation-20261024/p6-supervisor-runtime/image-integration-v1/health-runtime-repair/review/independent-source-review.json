@@ -1,0 +1,85 @@
+{
+  "reviewer": "phase8_gemini independent source review; no authorship/source edit/native execution",
+  "scope": "Only L9 health-runtime-repair supervisor_image._proc and one actual-owned-child identity regression; prior health source f365/test96c baseline retained; RC12 is frozen and outside this review.",
+  "status": "CLOSED_BOUNDED_SOURCE_REVIEW_0_FINDINGS_RUNTIME_PENDING",
+  "source_pins": {
+    "before": "f365829c5734ebccbc4c21cd4e36bfffe682ba51fb92a63102afcc3e9db3c0fb",
+    "actual_after": "8dcd3014201fa6d865065229ccd295fdea4b959824dd75708d1680817734371e",
+    "test_before": "96c1b8d2915eb9894e559a55633b8053c166dc959a9733cfebad69d22cb97b93",
+    "actual_test_after": "1ccf4e727913d59fd0ad36955a3f9db60b29d3ac958167d9135928904f55cd26"
+  },
+  "author_test_postformat_pin": "1ccf4e727913d59fd0ad36955a3f9db60b29d3ac958167d9135928904f55cd26",
+  "initial_source_proof_test_f280_qualification": "ROOT confirms f280->1cc is Ruff stdin formatting only, select already present. Actual post-format pin reviewed and is authoritative; source8d unchanged. New test AST is bound in author static.json/pins.json; no behavior inferred from hash alone.",
+  "proof": {
+    "only_changed_existing_definition": [
+      "_proc"
+    ],
+    "full_source_inverse_bytes_exact": true,
+    "all_other_module_definitions_AST_exact": true,
+    "liveness_run_services_main_AST_exact": true,
+    "old_test_definitions_AST_exact": 14,
+    "new_test_definitions": [
+      "test_actual_owned_process_identity_matches_parent_and_self_kernel_views"
+    ]
+  },
+  "findings": [],
+  "source_assessment": [
+    {
+      "lines": "deploy/router/supervisor_image.py:152-158",
+      "result": "Exact native int PID>1 still required. Repeated PID in /proc/PID/task/PID/stat fixes the thread-group-leader path; no arbitrary task selection, path input, self fallback or relaxed tick comparison. UTF-8 is explicit/strict; malformed/inaccessible/disappeared proc still raises."
+    },
+    {
+      "lines": "deploy/router/supervisor_image.py:161-195,450-451,475-504",
+      "result": "Writer and reader both call the same _proc. Exact stored start_ticks equality, Z/X/T rejection, monotonic status age [0,HEALTH_AGE_NS], stopping false, native SSH PID RUNNING, SSH direct-parent equality and kill(pid,0) checks are unchanged. Fixed generic refusal78 remains; root-private metadata and scope are unchanged."
+    },
+    {
+      "lines": "tests/unit/deploy/test_image_supervisor.py:280-312",
+      "result": "New test starts its own isolated Python child importing this exact module path. Child reports self PID/parent/start ticks and waits for its owner; parent reads child via _proc and asserts exact PID, actual parent identity, native int ticks and equal positive ticks. select first-output wait and communicate are bounded at5s on the normal owned-child protocol. No fixture equalizer, tick tolerance, skip, fake /proc or emulator grace. Review did not execute it."
+    }
+  ],
+  "primary_sources": [
+    {
+      "url": "https://raw.githubusercontent.com/qemu/qemu/2b81c046252fbfb375ad30632362fc16e6e22bd5/linux-user/syscall.c",
+      "commit": "2b81c046252fbfb375ad30632362fc16e6e22bd5",
+      "observed_date": "2026-10-26",
+      "lines": "7649-7682,7726-7747,7836-7839,7853-7908",
+      "assessment": "The pinned upstream source synthesizes own stat including TaskState start_boottime; its matcher accepts exact self/PID entry suffix, and the task/PID/stat suffix does not match stat. Unmatched opens take the host open path. This supports the proposed mechanism, not installed-emulator version identity or actual fixed-image success."
+    },
+    {
+      "url": "https://docs.kernel.org/filesystems/proc.html",
+      "observed_date": "2026-10-26",
+      "lines": "31-36,183-207",
+      "assessment": "Proc PID directories are process specific; documented stat fields include state, parent PID and boot-relative start time. Missing processes/permissions remain errors."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v6.6/fs/proc/base.c",
+      "version": "v6.6 illustrative pinned primary source, not claimed installed kernel",
+      "lines": "3055-3056,3083,3415",
+      "assessment": "Thread group exposes task directory; process stat and thread stat map to their native proc handlers."
+    },
+    {
+      "url": "https://raw.githubusercontent.com/torvalds/linux/v6.6/fs/proc/array.c",
+      "version": "v6.6 illustrative pinned primary source, not claimed installed kernel",
+      "lines": "526-527,545-571,626-635",
+      "assessment": "Both handlers use do_task_stat; leader task parent/state/start boot time remain native task identity while group accounting differs. The consumed fields retain their meaning."
+    }
+  ],
+  "retained_actual_evidence": [
+    {
+      "path": "../no-key-image-smoke-v1/result.json",
+      "result": "Old image sha256:8928d10e6be2aba1a6bf3f23bd0a007ca7035e1149882bf96118b25a94039fb9 remained running, health78 over75s; rawc14540f72ba4098980bbe45919d0656782ce2bd8cc232edb5f4e76a5325dd518. Still RED/unqualified, not upgraded."
+    },
+    {
+      "path": "../health-diagnostic-v1/result.json",
+      "result": "Diagnostic same PID348 stored75923 vs other-reader75921, SSH parent348 and RUNNING; raw6321589b9c59258120a876f3c093ef1a9e7c8f5fb0ac992ae3a81dce0426fc27. Supports identity-view mismatch; not fixed image acceptance."
+    }
+  ],
+  "required_next": [
+    "ROOT first native exact new identity selector on8d/1cc actual pins, then rebuild image and first fresh smoke. No independent native by reviewer.",
+    "Keep upstream-QEMU causal/version explanation an inference until actual fixed-image evidence; no tolerated start-tick difference, skip, grace, previous RED upgrade or whole C/phase readiness claim."
+  ],
+  "new_native_selector": "tests/unit/deploy/test_image_supervisor.py::test_actual_owned_process_identity_matches_parent_and_self_kernel_views",
+  "reviewer_native_runs": 0,
+  "source_edits": 0,
+  "no_release_readiness_claim": true
+}

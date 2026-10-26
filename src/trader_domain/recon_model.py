@@ -49,13 +49,14 @@ from trader_domain.risk_inputs import (
     WorkingEntryState,
 )
 from trader_domain.risk_intent import IntentEffect, RiskBook
-from trader_domain.risk_verdict import StopPlan
+from trader_domain.risk_verdict import StopPlan, TakeProfitPlan
 from trader_domain.user_events import EventStamp
 from trader_domain.venue_keys import KeyPermissions, KeyVerdict
 from trader_domain.venue_models import (
     AlgoRequest,
     AlgoType,
     OrderSide,
+    OrderStore,
     VenueAlgo,
     VenueBalance,
     VenueConfig,
@@ -888,6 +889,7 @@ class RepairKind(StrEnum):
     LIQ_REDUCE = "LIQ_REDUCE"
     SETTING_CHECK = "SETTING_CHECK"
     REVIEW = "REVIEW"
+    NOTIFY_AI = "NOTIFY_AI"
 
 
 @dataclass(frozen=True, slots=True)
@@ -900,6 +902,7 @@ class RepairAction:
     target_id: str | None
     quantity: Decimal | None
     after_protection_verified: bool = False
+    target_store: OrderStore | None = None
 
     def __post_init__(self) -> None:
         if type(self.kind) is not RepairKind or type(self.scope) is not VenueScope:
@@ -916,6 +919,8 @@ class RepairAction:
             _number(self.quantity, positive=True)
         if type(self.after_protection_verified) is not bool:
             raise ValueError("RECON_REPAIR_TYPE")
+        if self.target_store is not None and type(self.target_store) is not OrderStore:
+            raise ValueError("RECON_REPAIR_STORE")
         scope, key = (
             (_copy_model(self.scope, VenueScope), None)
             if self.key is None
@@ -957,6 +962,7 @@ class ReconVerdicts:
     read_keys: tuple[InstrumentKey, ...]
     order_updates: tuple[OrderRecord, ...] = ()
     algo_updates: tuple[AlgoRecord, ...] = ()
+    take_profits: tuple[TakeProfitCheck, ...] = ()
 
     @property
     def consistent(self) -> bool:
@@ -1060,6 +1066,54 @@ class ContractFact:
             raise ValueError("RECON_CONTRACT_FACT")
 
 
+@dataclass(frozen=True, slots=True)
+class TakeProfitRequirement:
+    scope: VenueScope
+    key: InstrumentKey
+    trade_id: str
+    levels: tuple[TakeProfitPlan, ...]
+
+    def __post_init__(self) -> None:
+        scope, key = _scoped(self.scope, self.key)
+        _text(self.trade_id)
+        if type(self.levels) is not tuple:
+            raise ValueError("RECON_TP_REQUIREMENT")
+        levels = tuple(_copy_model(level, TakeProfitPlan) for level in self.levels)
+        object.__setattr__(self, "scope", scope)
+        object.__setattr__(self, "key", key)
+        object.__setattr__(self, "levels", levels)
+
+
+class TakeProfitState(StrEnum):
+    NOT_REQUIRED = "NOT_REQUIRED"
+    VERIFIED = "VERIFIED"
+    MISSING = "MISSING_TP"
+    UNKNOWN = "UNKNOWN"
+
+
+@dataclass(frozen=True, slots=True)
+class TakeProfitCheck:
+    key: InstrumentKey
+    state: TakeProfitState
+    missing: tuple[TakeProfitPlan, ...]
+    actions: tuple[RepairAction, ...]
+
+
+class OrphanStopState(StrEnum):
+    CLEAR = "CLEAR"
+    PENDING_FLAT = "PENDING_FLAT"
+    UNKNOWN = "UNKNOWN"
+    RETAINED = "RETAINED"
+    ORPHAN = "ORPHAN"
+
+
+@dataclass(frozen=True, slots=True)
+class OrphanStopCheck:
+    state: OrphanStopState
+    actions: tuple[RepairAction, ...]
+    retained_ids: tuple[str, ...] = ()
+
+
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ReconLocalState:
     book: RiskBook
@@ -1084,6 +1138,8 @@ class ReconLocalState:
     equity: Decimal | None = None
     unresolved_since_mono_ns: int | None = None
     live_authorized: bool = False
+    quarantines: tuple[Quarantine, ...] = ()
+    take_profit_requirements: tuple[TakeProfitRequirement, ...] = ()
 
     def __post_init__(self) -> None:
         if type(self.book) is not RiskBook or type(self.venue_id) is not VenueId:
@@ -1094,6 +1150,7 @@ class ReconLocalState:
         self._copy_links()
         self._copy_facts()
         self._copy_history()
+        self._copy_protection_context()
 
     def _copy_records(self) -> None:
         if type(self.orders) is not tuple or any(type(r) is not OrderRecord for r in self.orders):
@@ -1258,6 +1315,24 @@ class ReconLocalState:
         ):
             raise ValueError("RECON_READ_ORDER")
         object.__setattr__(self, "previous_reads", previous)
+
+
+    def _copy_protection_context(self) -> None:
+        if type(self.quarantines) is not tuple or any(type(q) is not Quarantine for q in self.quarantines):
+            raise ValueError("RECON_QUARANTINE_TYPE")
+        quarantines = tuple(replace(q) for q in self.quarantines)
+        if any((q.binding.scope.book, q.binding.scope.venue_id) != (self.book, self.venue_id) for q in quarantines):
+            raise ValueError("RECON_QUARANTINE_SCOPE")
+        if type(self.take_profit_requirements) is not tuple or any(type(r) is not TakeProfitRequirement for r in self.take_profit_requirements):
+            raise ValueError("RECON_TP_REQUIREMENT")
+        requirements = tuple(replace(r) for r in self.take_profit_requirements)
+        if any((r.scope.book, r.scope.venue_id) != (self.book, self.venue_id) for r in requirements):
+            raise ValueError("RECON_TP_SCOPE")
+        ids = [(r.scope, r.key, r.trade_id) for r in requirements]
+        if len(set(ids)) != len(ids):
+            raise ValueError("RECON_DUPLICATE_TP_REQUIREMENT")
+        object.__setattr__(self, "quarantines", quarantines)
+        object.__setattr__(self, "take_profit_requirements", requirements)
 
 
 def _key_order(key: InstrumentKey) -> tuple[str, str]:
@@ -1519,6 +1594,159 @@ def protection_join(local: ReconLocalState, read: ReadSet, key: InstrumentKey) -
     )
 
 
+
+def _flat_confirmed(local: ReconLocalState, read: ReadSet, scope: VenueScope,
+                    key: InstrumentKey, policy: ReconPolicy) -> bool:
+    previous = local.previous_reads[-(policy.flat_reads_required - 1):] if policy.flat_reads_required > 1 else ()
+    if len(previous) + 1 != policy.flat_reads_required:
+        return False
+    last = -1
+    for sample in (*previous, read):
+        if sample.boot_id != read.boot_id or sample.started_mono_ns <= last:
+            return False
+        packet = sample.segment(scope)
+        if packet is None or _rows(packet.orders, VenueOrder) is None or _rows(packet.algos, VenueAlgo) is None:
+            return False
+        positions = _rows(packet.positions, VenuePosition)
+        if positions is None:
+            return False
+        at_key = [p for p in positions if p.key == key]
+        if len(at_key) > 1 or any(p.signed_quantity != 0 for p in at_key):
+            return False
+        last = sample.observed_mono_ns
+    return True
+
+
+def _stop_rows(packet: SegmentReads, key: InstrumentKey) -> tuple[VenueOrder | VenueAlgo, ...] | None:
+    orders, algos = _rows(packet.orders, VenueOrder), _rows(packet.algos, VenueAlgo)
+    if orders is None or algos is None:
+        return None
+    rows: tuple[VenueOrder | VenueAlgo, ...] = (*orders, *algos)
+    return tuple(r for r in rows if r.key == key and (
+        r.algo_type if isinstance(r, VenueAlgo) else r.order_type) in {
+            AlgoType.STOP_MARKET, AlgoType.STOP, AlgoType.TRAILING_STOP_MARKET})
+
+
+def _quarantine_stop(local: ReconLocalState, row: VenueOrder | VenueAlgo) -> bool | None:
+    held = [q for q in local.quarantines if q.entry_hold and
+            (q.binding.scope, q.binding.key, q.family) == (row.scope, row.key, row.family)]
+    if not held:
+        return False
+    links = [a for a in local.algos if (a.scope, a.key, a.family, a.request.client_id) ==
+             (row.scope, row.key, row.family, row.client_id)]
+    if len(links) != 1 or links[0].entry_client_id is None:
+        return None
+    return any(q.binding.client_id == links[0].entry_client_id for q in held)
+
+
+def orphan_stop_check(local: ReconLocalState, read: ReadSet, key: InstrumentKey,
+                      policy: ReconPolicy) -> OrphanStopCheck:
+    """RC-P06: by-ID cleanup only after complete consecutive flat reads.
+
+    Q03 holds remain protected by an actual native entry link. Missing links are
+    UNKNOWN and kept. EX63 armed/preplace is VOID under C-32, never built here.
+    Guard backstops remain the safe-box owner's cleanup responsibility.
+    """
+    local, read, policy = replace(local), replace(read), replace(policy)
+    scope, key = _scoped(VenueScope(book=local.book, venue_id=local.venue_id, segment=key.segment), key)
+    if (local.book, local.venue_id) != (read.book, read.venue_id):
+        raise ValueError("RECON_ACCOUNT_SCOPE")
+    packet = read.segment(scope)
+    rows = None if packet is None else _stop_rows(packet, key)
+    if rows is None:
+        return OrphanStopCheck(OrphanStopState.UNKNOWN, ())
+    ours = [r for r in rows if ownership(_binding(scope, key, r.client_id), local, read) is ReconOwnership.OWN]
+    if not ours:
+        return OrphanStopCheck(OrphanStopState.CLEAR, ())
+    if not _flat_confirmed(local, read, scope, key, policy):
+        return OrphanStopCheck(OrphanStopState.PENDING_FLAT, ())
+    return _orphan_stop_actions(local, ours)
+
+
+def _orphan_stop_actions(local: ReconLocalState, rows: list[VenueOrder | VenueAlgo]) -> OrphanStopCheck:
+    actions: list[RepairAction] = []
+    retained: list[str] = []
+    unknown = False
+    for row in rows:
+        identity = row.algo_id if isinstance(row, VenueAlgo) else row.order_id
+        active = row.status is AlgoStatus.NEW if isinstance(row, VenueAlgo) else row.status in {OrderStatus.NEW, OrderStatus.PARTIALLY_FILLED}
+        hold = _quarantine_stop(local, row)
+        if hold is not False or not active or not row.family.is_known:
+            retained.append(identity)
+            unknown |= hold is None or not active or not row.family.is_known
+            continue
+        actions.append(RepairAction(RepairKind.CANCEL_BY_ID, row.scope, row.key, identity, None,
+            target_store=OrderStore.ALGO if isinstance(row, VenueAlgo) else OrderStore.ORDER))
+    state = OrphanStopState.UNKNOWN if unknown else OrphanStopState.RETAINED if retained else OrphanStopState.ORPHAN
+    return OrphanStopCheck(state, tuple(actions), tuple(sorted(retained)))
+
+
+def _tp_level_known(local: ReconLocalState, row: VenueOrder | VenueAlgo, trade: TradeRecord,
+                    level: TakeProfitPlan, read: ReadSet) -> bool | None:
+    if ownership(_binding(row.scope, row.key, row.client_id), local, read) is not ReconOwnership.OWN:
+        return False
+    links = [a for a in local.algos if (a.scope, a.key, a.family, a.request.client_id) ==
+             (row.scope, row.key, row.family, row.client_id) and a.entry_client_id in trade.entry_client_ids]
+    if len(links) != 1:
+        return None
+    trigger = row.trigger_price if isinstance(row, VenueAlgo) else None
+    if trigger is None:
+        return None
+    return (row.family is trade.family and row.side is (Side.SELL if trade.entry_side is Side.BUY else Side.BUY)
+        and row.quantity == level.quantity and trigger == level.trigger_price and row.reduce_only is True
+        and (not isinstance(row, VenueAlgo) or row.close_position is False))
+
+
+def take_profit_check(local: ReconLocalState, read: ReadSet, key: InstrumentKey) -> TakeProfitCheck:
+    """RC-P08 advisory only: explicit native levels, no INV-01/entry gate or TP writer."""
+    local, read = replace(local), replace(read)
+    scope, key = _scoped(VenueScope(book=local.book, venue_id=local.venue_id, segment=key.segment), key)
+    packet = read.segment(scope)
+    if packet is None or (local.book, local.venue_id) != (read.book, read.venue_id):
+        return TakeProfitCheck(key, TakeProfitState.UNKNOWN, (), ())
+    return _take_profit_packet(local, read, packet, key)
+
+
+def _take_profit_packet(local: ReconLocalState, read: ReadSet, packet: SegmentReads,
+                         key: InstrumentKey) -> TakeProfitCheck:
+    positions, orders, algos = _rows(packet.positions, VenuePosition), _rows(packet.orders, VenueOrder), _rows(packet.algos, VenueAlgo)
+    if positions is None or orders is None or algos is None:
+        return TakeProfitCheck(key, TakeProfitState.UNKNOWN, (), ())
+    at_key = [p for p in positions if p.key == key]
+    trade = _attributable_trade(local, at_key[0]) if len(at_key) == 1 else None
+    requirement = next((r for r in local.take_profit_requirements if trade is not None and
+        (r.scope, r.key, r.trade_id) == (packet.scope, key, trade.trade_id)), None)
+    if trade is None or requirement is None:
+        return TakeProfitCheck(key, TakeProfitState.UNKNOWN, (), ())
+    if not requirement.levels:
+        return TakeProfitCheck(key, TakeProfitState.NOT_REQUIRED, (), ())
+    with localcontext(_ARITHMETIC):
+        if sum((r.quantity for r in requirement.levels), Decimal(0)) > trade.filled_quantity:
+            return TakeProfitCheck(key, TakeProfitState.UNKNOWN, (), ())
+    return _observe_take_profits(local, read, packet, trade, requirement)
+
+
+def _observe_take_profits(local: ReconLocalState, read: ReadSet, packet: SegmentReads,
+                          trade: TradeRecord, requirement: TakeProfitRequirement) -> TakeProfitCheck:
+    orders, algos = _rows(packet.orders, VenueOrder), _rows(packet.algos, VenueAlgo)
+    if orders is None or algos is None:
+        return TakeProfitCheck(requirement.key, TakeProfitState.UNKNOWN, (), ())
+    all_rows: tuple[VenueOrder | VenueAlgo, ...] = (*orders, *algos)
+    rows = [r for r in all_rows if r.key == requirement.key and
+        (r.algo_type if isinstance(r, VenueAlgo) else r.order_type) is AlgoType.TAKE_PROFIT_MARKET and
+        (r.status is AlgoStatus.NEW if isinstance(r, VenueAlgo) else r.status in {OrderStatus.NEW, OrderStatus.PARTIALLY_FILLED})]
+    missing: list[TakeProfitPlan] = []
+    for level in requirement.levels:
+        known = [_tp_level_known(local, r, trade, level, read) for r in rows]
+        if True not in known:
+            if None in known:
+                return TakeProfitCheck(requirement.key, TakeProfitState.UNKNOWN, (), ())
+            missing.append(level)
+    if not missing:
+        return TakeProfitCheck(requirement.key, TakeProfitState.VERIFIED, (), ())
+    action = RepairAction(RepairKind.NOTIFY_AI, requirement.scope, requirement.key, trade.trade_id, None)
+    return TakeProfitCheck(requirement.key, TakeProfitState.MISSING, tuple(missing), (action,))
+
 def _snapshot_signature(packet: SegmentReads) -> tuple[object, ...] | None:
     orders, algos = (_rows(packet.orders, VenueOrder), _rows(packet.algos, VenueAlgo))
     positions = _rows(packet.positions, VenuePosition)
@@ -1602,6 +1830,7 @@ class _Comparison:
         self.halted = False
         self.order_updates: list[OrderRecord] = []
         self.algo_updates: list[AlgoRecord] = []
+        self.take_profits: list[TakeProfitCheck] = []
 
     def emit(
         self,
@@ -1957,6 +2186,17 @@ def _compare_position(c: _Comparison, v: _ReadView, key: InstrumentKey) -> None:
             )
             if not unexplained:
                 c.actions.extend(protection.actions)
+    if actual_qty == 0:
+        cleanup = orphan_stop_check(c.local, c.read, key, c.policy)
+        if cleanup.state is not OrphanStopState.CLEAR:
+            c.emit(DriftRule.D9, v.scope, key, ReconKind.UNKNOWN if cleanup.state is OrphanStopState.UNKNOWN
+                else ReconKind.PENDING if cleanup.state is OrphanStopState.PENDING_FLAT else ReconKind.DRIFT
+                if cleanup.actions else ReconKind.MATCH, "RC-P06")
+            c.actions.extend(cleanup.actions)
+    else:
+        tp = take_profit_check(c.local, c.read, key)
+        c.take_profits.append(tp)
+        c.actions.extend(tp.actions)
     _compare_liquidation(c, v, key, actual_position, unexplained=unexplained)
 
 
@@ -1966,6 +2206,7 @@ def _compare_positions(c: _Comparison, v: _ReadView) -> None:
     keys |= {t.key for t in c.local.trades if t.scope == v.scope}
     if v.positions is not None:
         keys |= {p.key for p in v.positions}
+    keys |= {r.key for r in (*v.observed_orders, *(v.algos or ()))}
     for key in sorted((k for k in keys if k.segment is v.listing), key=_key_order):
         _compare_position(c, v, key)
 
@@ -2242,6 +2483,7 @@ def _comparison_result(c: _Comparison) -> ReconVerdicts:
                 "" if a.key is None else a.key.symbol,
                 a.kind.value,
                 a.target_id or "",
+                "" if a.target_store is None else a.target_store.value,
             ),
         )
     )
@@ -2259,6 +2501,7 @@ def _comparison_result(c: _Comparison) -> ReconVerdicts:
         tuple(sorted(c.read_keys, key=_key_order)),
         tuple(c.order_updates),
         tuple(c.algo_updates),
+        tuple(c.take_profits),
     )
 
 
@@ -2644,6 +2887,7 @@ class ReconReport:
     actual_positions: tuple[VenuePosition, ...] | None
     actual_orders: tuple[VenueOrder, ...] | None
     balance_change_fractions: tuple[tuple[str, Decimal], ...] | None
+    take_profits: tuple[TakeProfitCheck, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -2714,6 +2958,7 @@ def recon_report(
         if order_known and complete_segments
         else None,
         balance_change_fractions=None,
+        take_profits=verdicts.take_profits,
     )
 
 

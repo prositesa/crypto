@@ -1,0 +1,129 @@
+{
+  "status": "SOURCE_CANDIDATE_FROZEN_STATIC_GREEN_FUNCTIONAL_ACCEPTANCE_PENDING",
+  "created_utc": "2026-10-26T00:27:57.059245+00:00",
+  "tree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+  "owner": "e1_contract_spotcheck",
+  "owned6_sha256": {
+    "src/trader_domain/exec_machine.py": "5e6819af0488adc81cfc33b4fd3db3ca7da5c7a07bad46c792b68b4faffebe2a",
+    "src/trader_domain/exec_plan.py": "b58cd55a2391617b7fd2dac44300512bb71849b7f1d29b4e6a806e95d5640f92",
+    "tests/unit/execution/test_intent_table.py": "14bb3ee8f731f03cee5d141833d84d968fa49ea3a1de52f71f8a56490ce65f71",
+    "tests/unit/execution/test_trade_table.py": "8d23f5d3c77192b02ea34033661ac1c0b4a9582e9ecc89a6fbdcb0756beff1b1",
+    "tests/unit/execution/test_plan.py": "13ae2f9cc2fccea48fae197b8edcec1294476de6a2466660a492fdba456212a3",
+    "tests/unit/execution/test_oms_properties.py": "c55bdd2275f068b891c23319edb5695a427d84ac2142e2e0f4fe365a2bc57421"
+  },
+  "baseline_snapshot_sha256": "2a10b2a69b1c818a2f1721adc21c91c1e83daa3ba9e2b3fcb153d2153c01408b",
+  "namespace_proof_sha256": "e0b3282f1477be3758972c21ba8fc7fc6281aefbbd97f27999bd13403d64e965",
+  "old_properties_prefix_sha256": "dcc696c85c411d47b5b745f7683c86584cbbf3f7915ee9a89022fafd09929a03",
+  "old_properties_prefix_bytes": 12137,
+  "old_properties_prefix_byte_exact": true,
+  "old_properties_ast_prefix_exact_and_old_bindings_unchanged": true,
+  "protected_disjoint_files": {
+    "src/trader_domain/exec_journal.py": {
+      "before_sha256": "bad48502e7b8f837ac770eb4a235630a91adb45883c5a2f44ef325b97c218dd0",
+      "current_sha256": "bad48502e7b8f837ac770eb4a235630a91adb45883c5a2f44ef325b97c218dd0",
+      "status": "byte-exact baseline"
+    },
+    "tests/unit/execution/test_order_table.py": {
+      "before_sha256": "a1366666a632f87ad429a0eb7edd9a62e494006a7015ebfa57ac33f2f447a388",
+      "current_sha256": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380",
+      "status": "ROOT-owned additive four-oracle extension; ROOT reports native e088/source a572; not authored or executed here"
+    },
+    "tests/unit/execution/test_algo_table.py": {
+      "before_sha256": "6b6fe36aead105919a5f5effa0c6c99ced33da5560b3421243e334c1430f1f89",
+      "current_sha256": "6b6fe36aead105919a5f5effa0c6c99ced33da5560b3421243e334c1430f1f89",
+      "status": "byte-exact baseline"
+    },
+    "src/trader_domain/user_events.py": {
+      "before_sha256": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f",
+      "current_sha256": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f",
+      "status": "byte-exact baseline"
+    },
+    "tests/unit/execution/test_user_events.py": {
+      "before_sha256": "ceabcfd53418e59a5ffc692a4346fad73718e1e63a1485ce920d08692af2d71a",
+      "current_sha256": "ceabcfd53418e59a5ffc692a4346fad73718e1e63a1485ce920d08692af2d71a",
+      "status": "byte-exact baseline"
+    }
+  },
+  "patch_sha256": "3a0c0c1c925a031723a11e54bc5b58be48ada4f15fe76d76fcda92b34be7296c",
+  "static_receipt": "static-r9.json",
+  "static_receipt_sha256": "2889893f9a16313165be9ce1fa8b8c5da60a022495c757dd6de4e80f6b290e55",
+  "static_result": "Ruff check, mypy actual project context, Ruff format check and syntax compilation without execution: GREEN6",
+  "test_source_structure_counts_not_native_pass_counts": {
+    "tests/unit/execution/test_intent_table.py": {
+      "top_level_test_definitions": 8,
+      "assert_statements": 34
+    },
+    "tests/unit/execution/test_trade_table.py": {
+      "top_level_test_definitions": 12,
+      "assert_statements": 45
+    },
+    "tests/unit/execution/test_plan.py": {
+      "top_level_test_definitions": 14,
+      "assert_statements": 66
+    }
+  },
+  "P4_golden_binding": {
+    "api": "tests.unit.adapters.binance.test_parse_instrument_risk.spec",
+    "captured_as_of": "2026-10-15 05:03:18 UTC",
+    "symbols": [
+      "BTCUSDT",
+      "BTCUSDC",
+      "BTCUSDT_261225",
+      "TSLAUSDT",
+      "XAUUSDT",
+      "BTCUSD_PERP",
+      "BTCUSD_261225"
+    ],
+    "fixture_source_pins": {
+      "tests/unit/adapters/binance/test_parse_instrument_risk.py": "adcb1cdc5ee8f31f265a6f0037af094772c141de6fbbbb6bbe78ebba49d10271",
+      "tests/unit/adapters/binance/data/exchange_info_risk_fapi.json": "f03f82edcc0df68d0109e71f23e7431fa4b99ae867a9eadc3e49aaa5db8bf6a7",
+      "tests/unit/adapters/binance/data/exchange_info_risk_dapi.json": "d93050ad075a4d78f88df926ba1d71095bd5a4e9be21c2db0814dd31c835215f",
+      "tests/unit/adapters/binance/data/README.md": "421636401caa10d76e8c61bd8a2148a79c2f80bdebcc81fe3c8ccf66f5ca021c"
+    },
+    "P4_capture_or_gate_repeated": false
+  },
+  "intent_scope": "Pure intent decision/dispatch/completion table with native approvals, fresh recheck and native terminal query/protection facts; transaction IO and persistence remain runtime work.",
+  "trade_scope": "Pure trade graph, native fills, registered ADD bindings, stop MOVE approval, literal trigger/opaque child query follow-up, monotone watermark and protection alarm facts.",
+  "plan_scope": "Native DispatchPlan/ProtectionPlan/SystemIntent/TWAP data, actual P4 filters/provenance, capped IOC and native GTD/GTX/remainder rules; no runtime sender/IO.",
+  "config_root_owned": [
+    {
+      "name": "exec.entry.gtd_s",
+      "default": 900,
+      "type": "plain int",
+      "range": ">=601 (native GTD >now+600s)"
+    },
+    {
+      "name": "exec.entry.gtx_ttl_s",
+      "default": 900,
+      "type": "plain positive int",
+      "range": ">0"
+    },
+    {
+      "name": "exec.entry.resting_allowed",
+      "default": true,
+      "type": "native bool"
+    },
+    {
+      "name": "exec.entry.remainder_policy",
+      "default": "CANCEL_AFTER_FIRST_FILL",
+      "type": "enum string",
+      "values": [
+        "CANCEL_AFTER_FIRST_FILL",
+        "KEEP_UNTIL_EXPIRY"
+      ],
+      "constraint": "KEEP only verified WHOLE_POSITION cover"
+    }
+  ],
+  "fixed_market_as_capped_ioc": true,
+  "author_executed_pytest_product_imports_native_git_docs_config_router_or_paid_calls": false,
+  "retained_evidence_qualification": "Prior normal124, ALGO122 and Journal30/76 retain their original exact source qualifications; no new pass or 10k credit is claimed. ROOT independently added and checked four normal oracles outside OWN6.",
+  "open_acceptance": [
+    "FIRST three new unit files",
+    "four required OP1/OP2 selectors at actual thorough10000 valid trials each",
+    "one explicit whole changed P-file dev measurement <1.5s (old OP4 only for aggregate timing; no OP4 thorough replay/credit)",
+    "required source-bound E2 causal campaign",
+    "ONE integrated independent E2 review",
+    "authoritative whole E2 gate on exact source before merge",
+    "runtime consumers/transaction/persistence/current native verification remain their designated E11/E12/E14/E4/E5 scopes; no full E2/phase5/phase6 acceptance claim"
+  ]
+}

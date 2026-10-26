@@ -1,0 +1,45 @@
+{
+  "status": "PENDING_ROOT_NATIVE_EXECUTION",
+  "source_sha256": {
+    "src/trader_domain/exec_machine.py": "5e6819af0488adc81cfc33b4fd3db3ca7da5c7a07bad46c792b68b4faffebe2a",
+    "src/trader_domain/exec_plan.py": "b58cd55a2391617b7fd2dac44300512bb71849b7f1d29b4e6a806e95d5640f92",
+    "tests/unit/execution/test_intent_table.py": "14bb3ee8f731f03cee5d141833d84d968fa49ea3a1de52f71f8a56490ce65f71",
+    "tests/unit/execution/test_trade_table.py": "8d23f5d3c77192b02ea34033661ac1c0b4a9582e9ecc89a6fbdcb0756beff1b1",
+    "tests/unit/execution/test_plan.py": "13ae2f9cc2fccea48fae197b8edcec1294476de6a2466660a492fdba456212a3",
+    "tests/unit/execution/test_oms_properties.py": "c55bdd2275f068b891c23319edb5695a427d84ac2142e2e0f4fe365a2bc57421"
+  },
+  "first_unit_files": [
+    "tests/unit/execution/test_intent_table.py",
+    "tests/unit/execution/test_trade_table.py",
+    "tests/unit/execution/test_plan.py"
+  ],
+  "then_properties": {
+    "selectors": [
+      "tests/unit/execution/test_oms_properties.py::test_op1_normal_order_terminal_monotone_and_absence_rules",
+      "tests/unit/execution/test_oms_properties.py::test_op1_literal_q_over_r_over_s_and_unknown_status_laws",
+      "tests/unit/execution/test_oms_properties.py::test_op1_trade_alarm_can_only_be_discharged_by_verified_cover_or_emergency",
+      "tests/unit/execution/test_oms_properties.py::test_op2_approved_payload_immutable_and_one_tx1_dispatch"
+    ],
+    "profile": "thorough",
+    "valid_trials_required_per_selector": 10000,
+    "receipt_requirement": "Actual valid generated examples and exact frozen source/profile; max_examples or dev counts alone are insufficient",
+    "helper": "run_pinned_required_properties.py (ROOT V2 source-pinned helper, independent review retained)"
+  },
+  "changed_property_file_dev_timing": {
+    "path": "tests/unit/execution/test_oms_properties.py",
+    "one_explicit_full_file_measurement": true,
+    "required_seconds_lt": 1.5,
+    "old_OP4_participates_only_in_aggregate_dev_timing": true,
+    "old_OP4_thorough_replay_or_credit": false
+  },
+  "causal_campaign_authority": "P5 PLAN E2 acceptance 1134-1171 and ROOT prepared eight-campaign mapping; preserve original mutant/baseline/restore records and demonstrate actual product calls, not mirror-only assertions.",
+  "gate": "ROOT authoritative scripts/linux_gate.py gate --label P5-E2 on final source after independent integrated review and source-bound required evidence",
+  "do_not_replay": [
+    "old normal124 bounded cohort",
+    "old ALGO122 bounded cohort",
+    "Journal30/76 cohorts",
+    "old E1 OP4 thorough",
+    "P4 gates/captures"
+  ],
+  "candidate_is_not_full_E2_or_phase_acceptance": true
+}

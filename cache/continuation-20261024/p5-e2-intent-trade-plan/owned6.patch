@@ -1,0 +1,2936 @@
+--- a/src/trader_domain/exec_machine.py
++++ b/src/trader_domain/exec_machine.py
+@@ -24,14 +24,27 @@
+     DECIMAL_MAX_EXPONENT,
+     AlgoStatus,
+     OrderStatus,
++    Side,
+ )
+-from trader_domain.exec_ids import OWN_CLIENT_ID_RE, Ownership
++from trader_domain.exec_ids import OWN_CLIENT_ID_RE, DispatchKey, DispatchPurpose, Ownership
++from trader_domain.guard_wire import GateOrigin
+ from trader_domain.outcomes import OutcomeClass
++from trader_domain.risk_codes import RiskCode
++from trader_domain.risk_intent import IntentEffect as RiskIntentEffect
+ from trader_domain.risk_intent import RiskBook
++from trader_domain.risk_verdict import (
++    ApprovedOrderIntent,
++    ApprovedProtectionIntent,
++    RiskVerdict,
++    StopPlan,
++    VerdictDecision,
++)
+ from trader_domain.user_events import AlgoEvent, OrderEvent
+ from trader_domain.venue_models import (
+     AckSemantics,
+     AlgoRequest,
++    CancelRequest,
++    OrderRequest,
+     VenueAlgo,
+     VenueFill,
+     VenueOrder,
+@@ -1782,3 +1795,996 @@
+     except (TypeError, AttributeError):
+         raise ValueError("E2_INVALID_ALGO_EVIDENCE") from None
+     raise ValueError("E2_INVALID_ALGO_EVIDENCE")
++
++
++# P5 E2 tables 5.4/5.5. These immutable models neither commit nor send.
++
++
++class IntentState(StrEnum):
++    RECEIVED = "RECEIVED"
++    REJECTED = "REJECTED"
++    APPROVED = "APPROVED"
++    DISPATCHED = "DISPATCHED"
++    COMPLETED = "COMPLETED"
++    FAILED = "FAILED"
++    EXPIRED = "EXPIRED"
++
++
++class IntentEffectKind(StrEnum):
++    RELEASE_RESERVATION = "RELEASE_RESERVATION"
++    DISPATCH_RECORDED = "DISPATCH_RECORDED"
++    VERIFY_PROTECTION = "VERIFY_PROTECTION"
++    KEEP_FROZEN_RESERVATION = "KEEP_FROZEN_RESERVATION"
++
++
++type IntentApproval = ApprovedOrderIntent | ApprovedProtectionIntent
++type PlannedRequest = OrderRequest | AlgoRequest | CancelRequest
++_INTENT_TERMINAL: Final = frozenset(
++    {IntentState.REJECTED, IntentState.COMPLETED, IntentState.FAILED, IntentState.EXPIRED}
++)
++
++
++def _intent_request(request: PlannedRequest) -> PlannedRequest:
++    if type(request) not in {OrderRequest, AlgoRequest, CancelRequest}:
++        raise ValueError("E2_INVALID_REQUEST")
++    return type(request).model_validate(request, strict=True)
++
++
++def _safety_request(request: PlannedRequest) -> bool:
++    if type(request) is CancelRequest:
++        return True
++    if type(request) is OrderRequest:
++        return request.reduce_only
++    if isinstance(request, AlgoRequest):
++        return request.reduce_only or request.close_position
++    raise ValueError("E2_INVALID_REQUEST")
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class IntentRecord:
++    intent_id: str
++    scope: VenueScope
++    key: InstrumentKey
++    family: ContractFamily
++    origin: GateOrigin
++    created_utc_ns: int
++    ttl_ns: int
++    state: IntentState
++    verdict: RiskVerdict | None
++    approval: IntentApproval | None
++    dispatch_keys: tuple[DispatchKey, ...]
++    request: PlannedRequest | None
++    protected_quantity: Decimal
++
++    def __post_init__(self) -> None:
++        DispatchKey(self.intent_id, DispatchPurpose.PRIMARY, 0, 0)
++        if (
++            type(self.scope) is not VenueScope
++            or type(self.key) is not InstrumentKey
++            or self.key.segment is not self.scope.segment
++            or type(self.family) is not ContractFamily
++            or not self.family.is_known
++            or type(self.origin) is not GateOrigin
++            or type(self.state) is not IntentState
++            or not _uint(self.created_utc_ns)
++            or not _uint(self.ttl_ns)
++            or self.ttl_ns == 0
++            or type(self.dispatch_keys) is not tuple
++            or not _decimal(self.protected_quantity)
++        ):
++            raise ValueError("E2_INVALID_INTENT")
++        if len(set(self.dispatch_keys)) != len(self.dispatch_keys):
++            raise ValueError("E2_DUPLICATE_DISPATCH_KEY")
++        for key in self.dispatch_keys:
++            if type(key) is not DispatchKey or key.intent_id != self.intent_id:
++                raise ValueError("E2_INTENT_IDENTITY_MISMATCH")
++        self._copy_verdict()
++        self._copy_request()
++        self._check_origin()
++
++    def _copy_verdict(self) -> None:
++        if self.verdict is not None:
++            verdict = RiskVerdict.model_validate(self.verdict, strict=True)
++            if (verdict.intent_id, verdict.book, verdict.venue) != (
++                self.intent_id,
++                self.scope.book,
++                self.scope.segment,
++            ):
++                raise ValueError("E2_INTENT_IDENTITY_MISMATCH")
++            object.__setattr__(self, "verdict", verdict)
++        if self.approval is not None:
++            self.approval.verify()
++            if (
++                (
++                    self.approval.intent_id,
++                    self.approval.book,
++                    self.approval.key,
++                    self.approval.family,
++                )
++                != (self.intent_id, self.scope.book, self.key, self.family)
++                or self.verdict is None
++                or self.approval.verdict_hash != self.verdict.verdict_hash
++            ):
++                raise ValueError("E2_APPROVAL_BINDING_MISMATCH")
++
++    def _copy_request(self) -> None:
++        if self.request is not None:
++            request = _intent_request(self.request)
++            if (request.scope, request.key, request.dispatch_key.intent_id) != (
++                self.scope,
++                self.key,
++                self.intent_id,
++            ):
++                raise ValueError("E2_INTENT_IDENTITY_MISMATCH")
++            object.__setattr__(self, "request", request)
++
++    def _check_origin(self) -> None:
++        if self.origin is GateOrigin.SYSTEM:
++            if self.request is None or not _safety_request(self.request):
++                raise ValueError("E2_SYSTEM_RISK_INCREASE")
++            if self.state is IntentState.RECEIVED:
++                raise ValueError("E2_SYSTEM_STARTS_APPROVED")
++        elif self.state in {IntentState.APPROVED, IntentState.DISPATCHED, IntentState.COMPLETED}:
++            if self.verdict is None or self.verdict.decision is VerdictDecision.REJECTED:
++                raise ValueError("E2_MISSING_RISK_VERDICT")
++            if self.verdict.effect is RiskIntentEffect.RISK_INCREASING and self.approval is None:
++                raise ValueError("E2_MISSING_APPROVAL")
++
++
++@dataclass(frozen=True, slots=True)
++class IntentDecisionEvidence:
++    observed_utc_ns: int
++    verdict: RiskVerdict
++    approval: IntentApproval | None
++
++
++@dataclass(frozen=True, slots=True)
++class IntentDispatchEvidence:
++    observed_utc_ns: int
++    verdict_observed_utc_ns: int
++    max_verdict_age_ns: int
++    recheck: RiskVerdict | None
++    request: PlannedRequest
++
++
++@dataclass(frozen=True, slots=True)
++class IntentTimeEvidence:
++    observed_utc_ns: int
++
++
++@dataclass(frozen=True, slots=True)
++class IntentOrderEvidence:
++    primary: OrderRecord | AlgoRecord
++    protection: "ProtectionEvidence | None"
++    required_stop: StopPlan
++    primary_query: ReadObservation[VenueOrder | VenueAlgo] | None
++
++
++type IntentEvidence = (
++    IntentDecisionEvidence | IntentDispatchEvidence | IntentTimeEvidence | IntentOrderEvidence
++)
++
++
++def _intent_expired(record: IntentRecord, now: int) -> bool:
++    _time(now)
++    return (
++        now < record.created_utc_ns
++        or now - record.created_utc_ns >= record.ttl_ns
++        or (record.approval is not None and now > record.approval.valid_until_utc_ns)
++    )
++
++
++def _intent_dispatch(
++    record: IntentRecord, evidence: IntentDispatchEvidence
++) -> tuple[IntentRecord, tuple[IntentEffectKind | RiskCode, ...]]:
++    if record.state is not IntentState.APPROVED:
++        if record.state is IntentState.DISPATCHED or record.state in _INTENT_TERMINAL:
++            return record, (RiskCode.DUPLICATE_INTENT,)
++        raise ValueError("E2_ILLEGAL_INTENT_TRANSITION")
++    if record.origin is not GateOrigin.SYSTEM and _intent_expired(record, evidence.observed_utc_ns):
++        return replace(record, state=IntentState.EXPIRED), (IntentEffectKind.RELEASE_RESERVATION,)
++    request = _intent_request(evidence.request)
++    if (request.scope, request.key, request.dispatch_key.intent_id) != (
++        record.scope,
++        record.key,
++        record.intent_id,
++    ):
++        raise ValueError("E2_INTENT_IDENTITY_MISMATCH")
++    _time(evidence.observed_utc_ns)
++    _time(evidence.verdict_observed_utc_ns)
++    _time(evidence.max_verdict_age_ns)
++    if record.origin is GateOrigin.SYSTEM:
++        if request != record.request or not _safety_request(request):
++            raise ValueError("E2_SYSTEM_REQUEST_CHANGED")
++    else:
++        recheck = evidence.recheck
++        if type(recheck) is not RiskVerdict:
++            raise ValueError("E2_MISSING_RECHECK")
++        recheck = RiskVerdict.model_validate(recheck, strict=True)
++        stale = not (
++            evidence.verdict_observed_utc_ns
++            <= evidence.observed_utc_ns
++            <= evidence.verdict_observed_utc_ns + evidence.max_verdict_age_ns
++        )
++        changed = (
++            record.verdict is None
++            or (recheck.intent_id, recheck.book, recheck.venue)
++            != (record.intent_id, record.scope.book, record.scope.segment)
++            or recheck.limit_set_hash != record.verdict.limit_set_hash
++            or recheck.inputs_hash != record.verdict.inputs_hash
++        )
++        if stale or changed or recheck.dry_run or recheck.decision is VerdictDecision.REJECTED:
++            return replace(record, state=IntentState.REJECTED), (
++                IntentEffectKind.RELEASE_RESERVATION,
++            )
++        if (
++            isinstance(request, OrderRequest)
++            and not request.reduce_only
++            and (recheck.approved_quantity is None or request.quantity > recheck.approved_quantity)
++        ):
++            return replace(record, state=IntentState.REJECTED), (
++                IntentEffectKind.RELEASE_RESERVATION,
++            )
++        approval = record.approval
++        if approval is not None:
++            approval.verify()
++            if type(approval) is ApprovedOrderIntent and (
++                type(request) is not OrderRequest
++                or request.side is not approval.side
++                or request.quantity > approval.quantity
++                or request.reduce_only
++            ):
++                raise ValueError("E2_PLAN_EXCEEDS_APPROVAL")
++    return replace(
++        record, state=IntentState.DISPATCHED, dispatch_keys=(request.dispatch_key,), request=request
++    ), (IntentEffectKind.DISPATCH_RECORDED,)
++
++
++def _intent_decision(
++    record: IntentRecord, evidence: IntentDecisionEvidence
++) -> tuple[IntentRecord, tuple[IntentEffectKind | RiskCode, ...]]:
++    if record.state is not IntentState.RECEIVED:
++        return record, (RiskCode.DUPLICATE_INTENT,)
++    if _intent_expired(record, evidence.observed_utc_ns):
++        return replace(record, state=IntentState.EXPIRED), (IntentEffectKind.RELEASE_RESERVATION,)
++    verdict = RiskVerdict.model_validate(evidence.verdict, strict=True)
++    state = (
++        IntentState.REJECTED
++        if verdict.decision is VerdictDecision.REJECTED
++        else IntentState.APPROVED
++    )
++    if verdict.dry_run:
++        raise ValueError("E2_DRY_RUN_NOT_DISPATCHABLE")
++    updated = replace(record, state=state, verdict=verdict, approval=evidence.approval)
++    return updated, (
++        (IntentEffectKind.RELEASE_RESERVATION,) if state is IntentState.REJECTED else ()
++    )
++
++
++def intent_step(
++    record: IntentRecord, evidence: IntentEvidence
++) -> tuple[IntentRecord, tuple[IntentEffectKind | RiskCode, ...]]:
++    """Pure table5.4; tx1 evidence is supplied by its future transactional owner."""
++    if type(record) is not IntentRecord:
++        raise ValueError("E2_INVALID_INTENT")
++    record = replace(record)
++    if type(evidence) is IntentDispatchEvidence:
++        return _intent_dispatch(record, evidence)
++    if type(evidence) is IntentTimeEvidence:
++        if record.state in {IntentState.RECEIVED, IntentState.APPROVED} and _intent_expired(
++            record, evidence.observed_utc_ns
++        ):
++            return replace(record, state=IntentState.EXPIRED), (
++                IntentEffectKind.RELEASE_RESERVATION,
++            )
++        return record, ()
++    if type(evidence) is IntentDecisionEvidence:
++        return _intent_decision(record, evidence)
++    if type(evidence) is IntentOrderEvidence:
++        return _intent_order(record, evidence)
++    raise ValueError("E2_INVALID_INTENT_EVIDENCE")
++
++
++class ProtectionReadState(StrEnum):
++    UNKNOWN = "UNKNOWN"
++    UNPROTECTED = "UNPROTECTED"
++    PROTECTED = "PROTECTED"
++    FLAT = "FLAT"
++
++
++@dataclass(frozen=True, slots=True)
++class ProtectionEvidence:
++    """Actual bound query observations; the result is derived, never caller-verified."""
++
++    position: ReadObservation[VenuePosition]
++    orders: ReadObservation[tuple[VenueOrder, ...]]
++    algos: ReadObservation[tuple[VenueAlgo, ...]]
++    ledger_quantity: Decimal
++    verification_started_mono_ns: int
++    observed_mono_ns: int
++
++
++def _protection_read[T](
++    read: ReadObservation[T],
++    scope: VenueScope,
++    key: InstrumentKey,
++    family: ContractFamily,
++    client_id: str,
++    minimum: int,
++    now: int,
++) -> VenueResult[T]:
++    if type(read) is not ReadObservation or (read.scope, read.key, read.family, read.client_id) != (
++        scope,
++        key,
++        family,
++        client_id,
++    ):
++        raise ValueError("E2_PROTECTION_BINDING_MISMATCH")
++    _time(read.observed_mono_ns)
++    if not minimum <= read.observed_mono_ns <= now:
++        raise ValueError("E2_STALE_PROTECTION_READ")
++    return _result(read.result)
++
++
++def _protection_snapshots(
++    evidence: ProtectionEvidence,
++    scope: VenueScope,
++    key: InstrumentKey,
++    family: ContractFamily,
++    client_id: str,
++    minimum: int,
++) -> tuple[VenuePosition, tuple[VenueOrder, ...], tuple[VenueAlgo, ...]] | None:
++    position_result = _protection_read(
++        evidence.position, scope, key, family, client_id, minimum, evidence.observed_mono_ns
++    )
++    orders_result = _protection_read(
++        evidence.orders, scope, key, family, client_id, minimum, evidence.observed_mono_ns
++    )
++    algos_result = _protection_read(
++        evidence.algos, scope, key, family, client_id, minimum, evidence.observed_mono_ns
++    )
++    if any(
++        not result.outcome.data_trustworthy or result.snapshot is None
++        for result in (position_result, orders_result, algos_result)
++    ):
++        return None
++    if type(orders_result.snapshot) is not tuple or type(algos_result.snapshot) is not tuple:
++        raise ValueError("E2_INVALID_PROTECTION_READ")
++    if position_result.snapshot is None:
++        return None
++    position = _position(position_result.snapshot)
++    if (position.scope, position.key, position.family) != (scope, key, family):
++        raise ValueError("E2_PROTECTION_BINDING_MISMATCH")
++    orders = tuple(VenueOrder.model_validate(row, strict=True) for row in orders_result.snapshot)
++    algos = tuple(VenueAlgo.model_validate(row, strict=True) for row in algos_result.snapshot)
++    bound_rows: tuple[VenueOrder | VenueAlgo, ...] = (*orders, *algos)
++    for row in bound_rows:
++        if (row.scope, row.key, row.family) != (scope, key, family):
++            raise ValueError("E2_PROTECTION_BINDING_MISMATCH")
++    return position, orders, algos
++
++
++def _position_cover(
++    position: VenuePosition,
++    own_algos: tuple[VenueAlgo, ...],
++    stop: StopPlan,
++) -> tuple[ProtectionReadState, Decimal]:
++    quantity = abs(position.signed_quantity)
++    mark = position.mark_price
++    if mark is None:
++        return ProtectionReadState.UNKNOWN, Decimal(0)
++    long = position.signed_quantity > 0
++    side = Side.SELL if long else Side.BUY
++    cover = Decimal(0)
++    for row in own_algos:
++        trigger = row.trigger_price
++        if (
++            row.status is not AlgoStatus.NEW
++            or row.algo_type.value != "STOP_MARKET"
++            or row.working_type.value != "MARK_PRICE"
++            or row.side is not side
++            or trigger is None
++            or trigger <= 0
++            or (long and not stop.trigger_price <= trigger < mark)
++            or (not long and not mark < trigger <= stop.trigger_price)
++        ):
++            continue
++        liquidation = position.liquidation_price
++        if (
++            liquidation is not None
++            and liquidation > 0
++            and ((long and trigger <= liquidation) or (not long and trigger >= liquidation))
++        ):
++            continue
++        if row.close_position is True and row.quantity is None and row.reduce_only is False:
++            return ProtectionReadState.PROTECTED, quantity
++        if row.reduce_only is True and row.close_position is False and row.quantity is not None:
++            with localcontext(_ARITHMETIC):
++                cover += row.quantity
++    return (
++        (ProtectionReadState.PROTECTED, cover)
++        if cover >= quantity
++        else (ProtectionReadState.UNPROTECTED, cover)
++    )
++
++
++def protection_read(
++    evidence: ProtectionEvidence,
++    scope: VenueScope,
++    key: InstrumentKey,
++    family: ContractFamily,
++    client_id: str,
++    stop: StopPlan,
++    minimum: int,
++) -> tuple[ProtectionReadState, Decimal]:
++    """Pure query join. No native read failure becomes flat or missing protection."""
++    if type(evidence) is not ProtectionEvidence or type(stop) is not StopPlan:
++        raise ValueError("E2_INVALID_PROTECTION_EVIDENCE")
++    _time(evidence.observed_mono_ns)
++    _time(evidence.verification_started_mono_ns)
++    if evidence.verification_started_mono_ns > evidence.observed_mono_ns:
++        raise ValueError("E2_INVALID_VERIFICATION_TIME")
++    if not _decimal(abs(evidence.ledger_quantity)):
++        raise ValueError("E2_INVALID_LEDGER_QUANTITY")
++    snapshots = _protection_snapshots(evidence, scope, key, family, client_id, minimum)
++    if snapshots is None:
++        return ProtectionReadState.UNKNOWN, Decimal(0)
++    position, orders, algos = snapshots
++    own_orders = tuple(row for row in orders if row.ownership is Ownership.OWN)
++    own_algos = tuple(row for row in algos if row.ownership is Ownership.OWN)
++    if any(row.status is OrderStatus.UNKNOWN for row in own_orders) or any(
++        row.status is AlgoStatus.UNKNOWN for row in own_algos
++    ):
++        return ProtectionReadState.UNKNOWN, Decimal(0)
++    working = any(
++        row.status
++        not in {OrderStatus.FILLED, OrderStatus.CANCELED, OrderStatus.EXPIRED, OrderStatus.REJECTED}
++        for row in own_orders
++    ) or any(
++        row.status in {AlgoStatus.NEW, AlgoStatus.TRIGGERING, AlgoStatus.TRIGGERED}
++        for row in own_algos
++    )
++    quantity = abs(position.signed_quantity)
++    if quantity == 0:
++        if evidence.ledger_quantity == 0 and not working:
++            return ProtectionReadState.FLAT, Decimal(0)
++        return ProtectionReadState.UNKNOWN, Decimal(0)
++    if position.signed_quantity != evidence.ledger_quantity or position.mark_price is None:
++        return ProtectionReadState.UNKNOWN, Decimal(0)
++    return _position_cover(position, own_algos, stop)
++
++
++def _intent_query_verified(record: IntentRecord, evidence: IntentOrderEvidence) -> bool:
++    primary, query = evidence.primary, evidence.primary_query
++    if query is None:
++        return False
++    minimum = primary.last_observed_mono_ns
++    result = _protection_read(
++        query,
++        record.scope,
++        record.key,
++        record.family,
++        primary.client_id,
++        0 if minimum is None else minimum,
++        query.observed_mono_ns,
++    )
++    native = result.snapshot
++    if not result.outcome.data_trustworthy or native is None:
++        return False
++    if (native.scope, native.key, native.family) != (record.scope, record.key, record.family):
++        raise ValueError("E2_INTENT_IDENTITY_MISMATCH")
++    if isinstance(native, VenueOrder):
++        if isinstance(primary, OrderRecord):
++            return (
++                native.client_id == primary.client_id
++                and native.order_id == primary.order_id
++                and native.quantity == primary.quantity
++                and native.executed_quantity == primary.cumulative_quantity
++                and primary.state is not None
++                and native.status.value == primary.state.value
++            )
++        return (
++            native.order_id == primary.child_order_id
++            and primary.state is not None
++            and native.status.value == primary.state.value
++            and native.executed_quantity == primary.engine_cumulative_quantity
++            and (
++                native.status is not OrderStatus.FILLED
++                or native.executed_quantity == native.quantity
++            )
++        )
++    return (
++        isinstance(primary, AlgoRecord)
++        and primary.child_order_id is None
++        and native.algo_id == primary.algo_id
++        and native.client_id == primary.client_id
++        and primary.state is not None
++        and native.status.value == primary.state.value
++        and native.status in {AlgoStatus.CANCELED, AlgoStatus.EXPIRED, AlgoStatus.REJECTED}
++    )
++
++
++def _intent_order(
++    record: IntentRecord, evidence: IntentOrderEvidence
++) -> tuple[IntentRecord, tuple[IntentEffectKind | RiskCode, ...]]:
++    if record.state in _INTENT_TERMINAL:
++        return record, ()
++    if record.state is not IntentState.DISPATCHED or record.request is None:
++        raise ValueError("E2_ILLEGAL_INTENT_TRANSITION")
++    primary = replace(evidence.primary)
++    if (primary.scope, primary.key, primary.family, primary.client_id) != (
++        record.scope,
++        record.key,
++        record.family,
++        record.request.client_id,
++    ):
++        raise ValueError("E2_INTENT_IDENTITY_MISMATCH")
++    state = None if primary.state is None else primary.state.value
++    quantity = (
++        primary.cumulative_quantity
++        if isinstance(primary, OrderRecord)
++        else primary.engine_cumulative_quantity
++    )
++    if state == "UNKNOWN":
++        return record, (IntentEffectKind.KEEP_FROZEN_RESERVATION,)
++    if quantity == 0 and state in {"REJECTED", "ABSENT"}:
++        return replace(record, state=IntentState.FAILED), (IntentEffectKind.RELEASE_RESERVATION,)
++    verified = _intent_query_verified(record, evidence)
++    protected = record.protected_quantity
++    protection_status: ProtectionReadState | None = None
++    if evidence.protection is not None:
++        stop = record.approval.stop if record.approval is not None else evidence.required_stop
++        query = evidence.primary_query
++        minimum = 0 if query is None else query.observed_mono_ns
++        protection_status, covered = protection_read(
++            evidence.protection,
++            record.scope,
++            record.key,
++            record.family,
++            primary.client_id,
++            stop,
++            minimum,
++        )
++        if protection_status is ProtectionReadState.PROTECTED and covered >= quantity:
++            protected = max(protected, quantity)
++    updated = replace(record, protected_quantity=protected)
++    increasing = isinstance(record.request, OrderRequest) and not record.request.reduce_only
++    protection_ok = protection_status in {ProtectionReadState.PROTECTED, ProtectionReadState.FLAT}
++    fills_covered = not increasing or protected >= quantity
++    if (
++        verified
++        and state in {"FILLED", "CANCELED", "EXPIRED", "REJECTED", "ABSENT"}
++        and (quantity == 0 or (fills_covered and protection_ok))
++    ):
++        return replace(updated, state=IntentState.COMPLETED), ()
++    return updated, (IntentEffectKind.VERIFY_PROTECTION,)
++
++
++class TradeState(StrEnum):
++    PENDING_ENTRY = "PENDING_ENTRY"
++    OPENING = "OPENING"
++    OPEN_PROTECTED = "OPEN_PROTECTED"
++    OPEN_UNPROTECTED = "OPEN_UNPROTECTED"
++    ADJUSTING = "ADJUSTING"
++    CLOSING = "CLOSING"
++    CLOSED = "CLOSED"
++    UNKNOWN = "UNKNOWN"
++
++
++class TradeAction(StrEnum):
++    ADJUST = "ADJUST"
++    CLOSE = "CLOSE"
++    EMERGENCY_CLOSE = "EMERGENCY_CLOSE"
++    UNCERTAIN = "UNCERTAIN"
++
++
++class TradeEffectKind(StrEnum):
++    PROTECT_FILL = "PROTECT_FILL"
++    VERIFY = "VERIFY"
++    PROTECTION_MISSING = "PROTECTION_MISSING"
++    EMERGENCY_CLOSE = "EMERGENCY_CLOSE"
++    TRADE_COMPLETED = "TRADE_COMPLETED"
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class TradeRecord:
++    trade_id: str
++    scope: VenueScope
++    key: InstrumentKey
++    family: ContractFamily
++    state: TradeState
++    entry_client_id: str
++    entry_client_ids: tuple[str, ...]
++    entry_side: Side
++    reference_price: Decimal
++    stop: StopPlan
++    filled_quantity: Decimal
++    fill_ids: tuple[tuple[str, str], ...]
++    first_fill_mono_ns: int | None
++    protection_deadline_mono_ns: int
++    protection_verified_mono_ns: int | None
++    last_reconcile_mono_ns: int | None
++    closing_client_id: str | None
++    closing_order_id: str | None
++    entry_to_stop_window_ns: int | None
++    slippage_bps: Decimal | None
++    verification_latency_ns: int | None
++
++    def __post_init__(self) -> None:
++        if (
++            type(self.trade_id) is not str
++            or not self.trade_id.startswith("trd_")
++            or type(self.scope) is not VenueScope
++            or type(self.key) is not InstrumentKey
++            or self.scope.segment is not self.key.segment
++            or type(self.family) is not ContractFamily
++            or not self.family.is_known
++            or type(self.state) is not TradeState
++            or type(self.entry_side) is not Side
++            or self.entry_side not in {Side.BUY, Side.SELL}
++            or not _decimal(self.reference_price)
++            or self.reference_price == 0
++            or not _decimal(self.filled_quantity)
++            or type(self.stop) is not StopPlan
++            or type(self.fill_ids) is not tuple
++            or len(set(self.fill_ids)) != len(self.fill_ids)
++            or OWN_CLIENT_ID_RE.fullmatch(self.entry_client_id) is None
++        ):
++            raise ValueError("E2_INVALID_TRADE")
++        if (
++            type(self.entry_client_ids) is not tuple
++            or self.entry_client_id not in self.entry_client_ids
++            or (len(set(self.entry_client_ids)) != len(self.entry_client_ids))
++        ):
++            raise ValueError("E2_INVALID_TRADE_CLIENTS")
++        for identifier in self.entry_client_ids:
++            if (
++                type(identifier) is not str
++                or OWN_CLIENT_ID_RE.fullmatch(identifier) is None
++                or (identifier[3] != _BOOK_LETTER[self.scope.book])
++            ):
++                raise ValueError("E2_INVALID_TRADE_CLIENTS")
++        object.__setattr__(self, "stop", StopPlan.model_validate(self.stop, strict=True))
++        for value in (
++            self.first_fill_mono_ns,
++            self.protection_deadline_mono_ns,
++            self.protection_verified_mono_ns,
++            self.last_reconcile_mono_ns,
++            self.entry_to_stop_window_ns,
++            self.verification_latency_ns,
++        ):
++            if value is not None:
++                _time(value)
++        if (
++            self.closing_client_id is not None
++            and OWN_CLIENT_ID_RE.fullmatch(self.closing_client_id) is None
++        ):
++            raise ValueError("E2_INVALID_TRADE")
++        if self.closing_order_id is not None and (
++            type(self.closing_order_id) is not str
++            or not self.closing_order_id
++            or "\x00" in self.closing_order_id
++        ):
++            raise ValueError("E2_INVALID_TRADE")
++        if self.slippage_bps is not None and not _decimal(abs(self.slippage_bps)):
++            raise ValueError("E2_INVALID_TRADE")
++
++
++@dataclass(frozen=True, slots=True)
++class TradeFillEvidence:
++    fills: tuple[VenueFill, ...]
++    observed_mono_ns: int
++
++
++@dataclass(frozen=True, slots=True)
++class TradeReconcileEvidence:
++    protection: ProtectionEvidence
++    primary: OrderRecord | None
++    closing_order: VenueOrder | None
++
++
++@dataclass(frozen=True, slots=True)
++class TradeCommandEvidence:
++    """Observation of a dispatched command; this model grants no send authority."""
++
++    action: TradeAction
++    request: OrderRequest | AlgoRequest | None
++    observed_mono_ns: int
++    protection_approval: ApprovedProtectionIntent | None
++
++
++type TradeEvidence = (
++    TradeFillEvidence | TradeReconcileEvidence | TradeCommandEvidence | TimerEvidence
++)
++
++
++def _trade_fills(
++    record: TradeRecord, evidence: TradeFillEvidence
++) -> tuple[TradeRecord, tuple[TradeEffectKind, ...]]:
++    if record.state is TradeState.CLOSED or type(evidence.fills) is not tuple:
++        raise ValueError("E2_ILLEGAL_TRADE_TRANSITION")
++    _time(evidence.observed_mono_ns)
++    seen = set(record.fill_ids)
++    quantity = Decimal(0)
++    cost = Decimal(0)
++    for raw in evidence.fills:
++        fill = VenueFill.model_validate(raw, strict=True)
++        if (fill.scope, fill.key, fill.side, fill.ownership) != (
++            record.scope,
++            record.key,
++            record.entry_side,
++            Ownership.OWN,
++        ) or fill.client_id not in record.entry_client_ids:
++            raise ValueError("E2_TRADE_FILL_BINDING_MISMATCH")
++        identity = (fill.order_id, fill.trade_id)
++        if identity not in seen:
++            seen.add(identity)
++            with localcontext(_ARITHMETIC):
++                quantity += fill.quantity
++                cost += fill.quantity * fill.price
++    if quantity == 0:
++        return record, ()
++    first = record.first_fill_mono_ns
++    if first is None:
++        first = evidence.observed_mono_ns
++    with localcontext(_ARITHMETIC):
++        price = cost / quantity
++        batch_slip = (price / record.reference_price - 1) * Decimal(10_000)
++        if record.entry_side is Side.SELL:
++            batch_slip = -batch_slip
++        total = record.filled_quantity + quantity
++        slip: Decimal | None = batch_slip
++        if record.filled_quantity > 0:
++            slip = (
++                None
++                if record.slippage_bps is None
++                else (record.slippage_bps * record.filled_quantity + batch_slip * quantity) / total
++            )
++    state = TradeState.OPENING if record.state is TradeState.PENDING_ENTRY else record.state
++    if state is TradeState.OPEN_PROTECTED:
++        state = TradeState.ADJUSTING
++    return replace(
++        record,
++        state=state,
++        filled_quantity=total,
++        fill_ids=tuple(sorted(seen)),
++        first_fill_mono_ns=first,
++        protection_verified_mono_ns=None,
++        slippage_bps=slip,
++    ), (TradeEffectKind.PROTECT_FILL,)
++
++
++def _trade_flat(
++    record: TradeRecord, updated: TradeRecord, evidence: TradeReconcileEvidence
++) -> tuple[TradeRecord, tuple[TradeEffectKind, ...]]:
++    primary = evidence.primary
++    empty_entry = (
++        record.state is TradeState.PENDING_ENTRY
++        and primary is not None
++        and (primary.scope, primary.key, primary.family, primary.client_id)
++        == (record.scope, record.key, record.family, record.entry_client_id)
++        and primary.state in TERMINAL
++        and primary.cumulative_quantity == 0
++        and primary.last_source is EvidenceSource.QUERY
++    )
++    if record.state in {TradeState.CLOSING, TradeState.UNKNOWN} or empty_entry:
++        return replace(updated, state=TradeState.CLOSED), (TradeEffectKind.TRADE_COMPLETED,)
++    return replace(updated, state=TradeState.UNKNOWN), (TradeEffectKind.VERIFY,)
++
++
++def _trade_close_matches(record: TradeRecord, close: VenueOrder | None) -> bool:
++    if close is None or (close.scope, close.key, close.family, close.ownership) != (
++        record.scope,
++        record.key,
++        record.family,
++        Ownership.OWN,
++    ):
++        return False
++    if record.closing_order_id is not None:
++        return close.order_id == record.closing_order_id
++    return record.closing_client_id is not None and close.client_id == record.closing_client_id
++
++
++def _trade_protected(
++    record: TradeRecord, updated: TradeRecord, evidence: TradeReconcileEvidence
++) -> tuple[TradeRecord, tuple[TradeEffectKind, ...]]:
++    facts = evidence.protection
++    if record.state is TradeState.PENDING_ENTRY:
++        return updated, (TradeEffectKind.VERIFY,)
++    if record.state is TradeState.CLOSING:
++        close = evidence.closing_order
++        if close is None or not _trade_close_matches(record, close):
++            return updated, (TradeEffectKind.VERIFY,)
++        if close.status not in {OrderStatus.CANCELED, OrderStatus.EXPIRED}:
++            return updated, (TradeEffectKind.VERIFY,)
++    first = record.first_fill_mono_ns
++    window = record.entry_to_stop_window_ns
++    if window is None and first is not None:
++        window = facts.observed_mono_ns - first
++    if window is not None and window < 0:
++        raise ValueError("E2_STALE_PROTECTION_READ")
++    return replace(
++        updated,
++        state=TradeState.OPEN_PROTECTED,
++        closing_client_id=None,
++        closing_order_id=None,
++        protection_verified_mono_ns=facts.observed_mono_ns,
++        entry_to_stop_window_ns=window,
++        verification_latency_ns=facts.observed_mono_ns - facts.verification_started_mono_ns,
++    ), ()
++
++
++def _trade_reconcile(
++    record: TradeRecord, evidence: TradeReconcileEvidence
++) -> tuple[TradeRecord, tuple[TradeEffectKind, ...]]:
++    facts = evidence.protection
++    minimum = record.last_reconcile_mono_ns
++    status, _ = protection_read(
++        facts,
++        record.scope,
++        record.key,
++        record.family,
++        record.entry_client_id,
++        record.stop,
++        0 if minimum is None else minimum,
++    )
++    updated = replace(record, last_reconcile_mono_ns=facts.observed_mono_ns)
++    if record.state is TradeState.OPEN_PROTECTED and status is ProtectionReadState.UNPROTECTED:
++        rows = facts.algos.result.snapshot
++        if rows is not None:
++            for row in rows:
++                if (
++                    row.ownership is Ownership.OWN
++                    and row.algo_type.value == "STOP_MARKET"
++                    and (
++                        row.status in {AlgoStatus.TRIGGERING, AlgoStatus.TRIGGERED}
++                        and row.child_order_id is not None
++                        and row.side is not record.entry_side
++                    )
++                ):
++                    return replace(
++                        updated,
++                        state=TradeState.CLOSING,
++                        closing_client_id=None,
++                        closing_order_id=row.child_order_id,
++                        protection_verified_mono_ns=None,
++                    ), (TradeEffectKind.VERIFY,)
++    if status is ProtectionReadState.UNKNOWN:
++        return replace(updated, state=TradeState.UNKNOWN), (TradeEffectKind.VERIFY,)
++    if status is ProtectionReadState.FLAT:
++        return _trade_flat(record, updated, evidence)
++    if status is ProtectionReadState.PROTECTED:
++        return _trade_protected(record, updated, evidence)
++    state = record.state
++    if state not in {TradeState.PENDING_ENTRY, TradeState.CLOSING}:
++        state = TradeState.OPEN_UNPROTECTED
++    effects: tuple[TradeEffectKind, ...] = (TradeEffectKind.PROTECTION_MISSING,)
++    if facts.observed_mono_ns >= record.protection_deadline_mono_ns:
++        effects += (TradeEffectKind.EMERGENCY_CLOSE,)
++    return replace(updated, state=state, protection_verified_mono_ns=None), effects
++
++
++def _trade_timer(
++    record: TradeRecord, evidence: TimerEvidence
++) -> tuple[TradeRecord, tuple[TradeEffectKind, ...]]:
++    _time(evidence.observed_mono_ns)
++    if record.state in {
++        TradeState.OPENING,
++        TradeState.ADJUSTING,
++        TradeState.OPEN_UNPROTECTED,
++        TradeState.UNKNOWN,
++    } and (
++        evidence.observed_mono_ns >= record.protection_deadline_mono_ns
++        and record.protection_verified_mono_ns is None
++    ):
++        state = record.state if record.state is TradeState.UNKNOWN else TradeState.OPEN_UNPROTECTED
++        return replace(record, state=state), (
++            TradeEffectKind.PROTECTION_MISSING,
++            TradeEffectKind.EMERGENCY_CLOSE,
++        )
++    return record, ()
++
++
++def _trade_adjust(
++    record: TradeRecord,
++    evidence: TradeCommandEvidence,
++    request: OrderRequest | AlgoRequest,
++) -> tuple[TradeRecord, tuple[TradeEffectKind, ...]]:
++    if isinstance(request, OrderRequest):
++        if not request.reduce_only:
++            if request.side is not record.entry_side or not request.client_id.startswith("add"):
++                raise ValueError("E2_ADD_BINDING_MISMATCH")
++            clients = tuple(dict.fromkeys((*record.entry_client_ids, request.client_id)))
++            return replace(record, state=TradeState.ADJUSTING, entry_client_ids=clients), ()
++        if request.side is record.entry_side:
++            raise ValueError("E2_REDUCE_BINDING_MISMATCH")
++        return replace(record, state=TradeState.ADJUSTING), ()
++    if request.side is record.entry_side or not (request.reduce_only or request.close_position):
++        raise ValueError("E2_PROTECTION_COMMAND_MISMATCH")
++    if request.algo_type.value != "STOP_MARKET":
++        return replace(record, state=TradeState.ADJUSTING), ()
++    trigger = request.trigger_price
++    if trigger is None or request.working_type.value != "MARK_PRICE" or request.price_protect:
++        raise ValueError("E2_PROTECTION_COMMAND_MISMATCH")
++    loosens = (
++        trigger < record.stop.trigger_price
++        if record.entry_side is Side.BUY
++        else trigger > record.stop.trigger_price
++    )
++    if loosens:
++        approval = evidence.protection_approval
++        if type(approval) is not ApprovedProtectionIntent:
++            raise ValueError("E2_MISSING_PROTECTION_APPROVAL")
++        approval.verify()
++        if (
++            approval.book,
++            approval.key,
++            approval.family,
++            approval.trade_ref,
++            approval.stop.trigger_price,
++        ) != (record.scope.book, record.key, record.family, record.trade_id, trigger):
++            raise ValueError("E2_PROTECTION_APPROVAL_MISMATCH")
++    stop = StopPlan.model_validate(
++        record.stop.model_copy(
++            update={
++                "trigger_price": trigger,
++                "close_position": request.close_position,
++                "quantity": request.quantity,
++            }
++        ),
++        strict=True,
++    )
++    return replace(record, state=TradeState.ADJUSTING, stop=stop), ()
++
++
++def _trade_command(
++    record: TradeRecord, evidence: TradeCommandEvidence
++) -> tuple[TradeRecord, tuple[TradeEffectKind, ...]]:
++    _time(evidence.observed_mono_ns)
++    if evidence.action is TradeAction.UNCERTAIN:
++        if evidence.request is not None:
++            raise ValueError("E2_INVALID_TRADE_COMMAND")
++        return replace(record, state=TradeState.UNKNOWN), (TradeEffectKind.VERIFY,)
++    request = evidence.request
++    if not isinstance(request, (OrderRequest, AlgoRequest)) or (request.scope, request.key) != (
++        record.scope,
++        record.key,
++    ):
++        raise ValueError("E2_TRADE_COMMAND_BINDING_MISMATCH")
++    if evidence.action is TradeAction.ADJUST and record.state is TradeState.OPEN_PROTECTED:
++        return _trade_adjust(record, evidence, request)
++    if evidence.action in {TradeAction.CLOSE, TradeAction.EMERGENCY_CLOSE} and (
++        record.state is TradeState.OPEN_PROTECTED
++        or (
++            record.state is TradeState.OPEN_UNPROTECTED
++            and evidence.action is TradeAction.EMERGENCY_CLOSE
++        )
++    ):
++        if (
++            not isinstance(request, OrderRequest)
++            or not request.reduce_only
++            or request.side is record.entry_side
++        ):
++            raise ValueError("E2_CLOSE_REQUIRES_REDUCE_ONLY")
++        return replace(record, state=TradeState.CLOSING, closing_client_id=request.client_id), ()
++    raise ValueError("E2_ILLEGAL_TRADE_TRANSITION")
++
++
++def trade_step(
++    record: TradeRecord, evidence: TradeEvidence
++) -> tuple[TradeRecord, tuple[TradeEffectKind, ...]]:
++    """GL2.11/EX-TT transitions; only a verified join discharges protection alarms."""
++    if type(record) is not TradeRecord:
++        raise ValueError("E2_INVALID_TRADE")
++    record = replace(record)
++    if record.state is TradeState.CLOSED:
++        return record, ()
++    if type(evidence) is TradeFillEvidence:
++        return _trade_fills(record, evidence)
++    if type(evidence) is TradeReconcileEvidence:
++        return _trade_reconcile(record, evidence)
++    if type(evidence) is TimerEvidence:
++        return _trade_timer(record, evidence)
++    if type(evidence) is TradeCommandEvidence:
++        return _trade_command(record, evidence)
++    raise ValueError("E2_INVALID_TRADE_EVIDENCE")
+--- /dev/null
++++ b/src/trader_domain/exec_plan.py
+@@ -0,0 +1,783 @@
++"""P5 E2 pure dispatch/protection plans; requests are data, never send authority.
++
++All clocks/configuration/native evidence are explicit inputs. Approval, ids and
++venue DTOs retain their existing contracts. Gate bytes and signing stay outside.
++"""
++
++from dataclasses import dataclass, replace
++from decimal import ROUND_CEILING, ROUND_FLOOR, Context, Decimal, localcontext
++from enum import StrEnum
++from typing import Final
++
++from trader_domain.contract_family import ContractVenue
++from trader_domain.exchange_models import Side
++from trader_domain.exec_ids import (
++    BookLetter,
++    ClientIdRole,
++    DispatchKey,
++    DispatchPurpose,
++    Ownership,
++    client_id,
++)
++from trader_domain.exec_machine import TradeRecord
++from trader_domain.guard_wire import AuthorityKind, GateEffect, GateEnvelope, GateOrigin, MarginMode
++from trader_domain.risk_codes import RiskCode
++from trader_domain.risk_inputs import DepthLevel, InstrumentRiskSpec
++from trader_domain.risk_intent import (
++    MAX_TAKE_PROFITS,
++    IntentKey,
++    OrderKind,
++    RiskBook,
++    TimeInForce,
++    WorkingType,
++    trade_intent_id,
++)
++from trader_domain.risk_verdict import ApprovedOrderIntent
++from trader_domain.venue_models import (
++    AlgoRequest,
++    AlgoType,
++    CancelRequest,
++    CapabilityStatus,
++    OrderRequest,
++    RespType,
++    StpMode,
++    Tif,
++    VenueCapabilities,
++    VenueFill,
++    VenuePosition,
++    VenueScope,
++)
++from trader_domain.venues import BINANCE_SEGMENTS, InstrumentKey
++
++_NS: Final = 1_000_000_000
++_BPS: Final = 10_000
++_GTD_MIN_S: Final = 600
++_MATH: Final = Context(prec=180)
++_BOOKS: Final = {
++    RiskBook.LIVE: BookLetter.LIVE,
++    RiskBook.PAPER: BookLetter.PAPER,
++    RiskBook.SIMULATION: BookLetter.SIMULATION,
++    RiskBook.BACKTEST: BookLetter.BACKTEST,
++}
++# A total native-segment policy table avoids a Binance binary fallback for other venues.
++_NO_RESTING: Final = {
++    ContractVenue.USD_M: False,
++    ContractVenue.COIN_M: True,
++    ContractVenue.BYBIT_LINEAR: False,
++    ContractVenue.OKX_SWAP: False,
++    ContractVenue.KRAKEN_PF: False,
++}
++
++
++class RemainderPolicy(StrEnum):
++    CANCEL_AFTER_FIRST_FILL = "CANCEL_AFTER_FIRST_FILL"
++    KEEP_UNTIL_EXPIRY = "KEEP_UNTIL_EXPIRY"
++
++
++@dataclass(frozen=True, slots=True)
++class Refusal:
++    code: RiskCode
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class PlanFacts:
++    scope: VenueScope
++    capabilities: VenueCapabilities
++    dispatch_key: DispatchKey
++    role: ClientIdRole
++    revision: int
++    reference_price: Decimal
++    mark_price: Decimal
++    liquidation_price: Decimal | None
++    best_opposite: Decimal
++    max_slippage_bps: Decimal
++    now_utc_ns: int
++    now_mono_ns: int
++    gtd_s: int
++    gtx_ttl_s: int
++    resting_allowed: bool
++    remainder_policy: RemainderPolicy
++    protection_deadline_mono_ns: int
++
++
++@dataclass(frozen=True, slots=True)
++class ProtectionPlan:
++    stop: AlgoRequest
++    take_profits: tuple[AlgoRequest, ...]
++    trailing: AlgoRequest | None
++    deadline_mono_ns: int
++    remainder_policy: RemainderPolicy
++
++
++@dataclass(frozen=True, slots=True)
++class DispatchPlan:
++    approved: ApprovedOrderIntent
++    request: OrderRequest
++    protection: ProtectionPlan
++    entry_cancel_due_mono_ns: int | None
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class ProtectionContext:
++    trade: TradeRecord
++    revision: int
++    position: VenuePosition
++    spec: InstrumentRiskSpec
++    dispatch_key: DispatchKey
++    envelope: GateEnvelope
++    now_mono_ns: int
++    position_observed_mono_ns: int
++    max_position_age_ns: int
++    remainder_policy: RemainderPolicy
++
++
++@dataclass(frozen=True, slots=True)
++class SystemIntent:
++    key: IntentKey
++    trigger_ref: str
++    purpose: DispatchPurpose
++    request: OrderRequest | AlgoRequest | CancelRequest
++    origin: GateOrigin
++
++    def __post_init__(self) -> None:
++        if (
++            self.origin is not GateOrigin.SYSTEM
++            or self.trigger_ref != self.key.trigger_ref
++            or self.request.dispatch_key.intent_id != trade_intent_id(self.key)
++            or self.request.dispatch_key.purpose is not self.purpose
++        ):
++            raise ValueError("E2_SYSTEM_IDENTITY_MISMATCH")
++        if (self.request.scope.book, self.request.scope.segment, self.request.key.symbol) != (
++            self.key.book,
++            self.key.venue,
++            self.key.symbol,
++        ):
++            raise ValueError("E2_SYSTEM_IDENTITY_MISMATCH")
++        if (
++            isinstance(self.request, (OrderRequest, AlgoRequest))
++            and self.request.envelope is not None
++        ) and (
++            self.request.envelope.origin is not GateOrigin.SYSTEM
++            or self.request.envelope.effect is not GateEffect.RISK_REDUCING
++        ):
++            raise ValueError("E2_SYSTEM_ENVELOPE_MISMATCH")
++        if isinstance(self.request, (OrderRequest, AlgoRequest)) and not (
++            self.request.reduce_only
++            or (type(self.request) is AlgoRequest and self.request.close_position)
++        ):
++            raise ValueError("E2_SYSTEM_RISK_INCREASE")
++
++
++@dataclass(frozen=True, slots=True)
++class TwapSlice:
++    key: DispatchKey
++    quantity: Decimal
++    due_mono_ns: int
++
++
++def _money(value: object, *, zero: bool = False) -> bool:
++    return type(value) is Decimal and value.is_finite() and (value >= 0 if zero else value > 0)
++
++
++def _uint(value: object) -> bool:
++    return type(value) is int and value >= 0
++
++
++def _native_bool(value: object) -> bool:
++    return type(value) is bool
++
++
++def _rounded(value: Decimal, step: Decimal, *, up: bool) -> Decimal:
++    with localcontext(_MATH):
++        rounding = ROUND_CEILING if up else ROUND_FLOOR
++        return (value / step).to_integral_value(rounding=rounding) * step
++
++
++def cap_price(side: Side, reference: Decimal, bps: Decimal, spec: InstrumentRiskSpec) -> Decimal:
++    if (
++        type(side) is not Side
++        or side not in {Side.BUY, Side.SELL}
++        or (not _money(reference) or not _money(bps, zero=True) or bps >= _BPS)
++    ):
++        raise ValueError("E2_INVALID_PRICE_CAP")
++    spec = InstrumentRiskSpec.model_validate(spec, strict=True)
++    with localcontext(_MATH):
++        fraction = bps / Decimal(10_000)
++        cap = reference * (1 + fraction if side is Side.BUY else 1 - fraction)
++    return _rounded(cap, spec.tick, up=side is Side.SELL)
++
++
++def _facts(approved: ApprovedOrderIntent, spec: InstrumentRiskSpec, facts: PlanFacts) -> None:
++    if type(facts) is not PlanFacts or type(facts.scope) is not VenueScope:
++        raise ValueError("E2_INVALID_PLAN_FACTS")
++    if (
++        (approved.book, approved.key, approved.family) != (facts.scope.book, spec.key, spec.family)
++        or (facts.scope.segment, facts.capabilities.scope) != (spec.venue, facts.scope)
++        or facts.dispatch_key.intent_id != approved.intent_id
++    ):
++        raise ValueError("E2_PLAN_BINDING_MISMATCH")
++    if facts.dispatch_key.purpose is not DispatchPurpose.PRIMARY or facts.role not in {
++        ClientIdRole.ENT,
++        ClientIdRole.ADD,
++        ClientIdRole.MAN,
++        ClientIdRole.RPL,
++    }:
++        raise ValueError("E2_INVALID_ENTRY_ROLE")
++    if not all(
++        _uint(value)
++        for value in (
++            facts.now_utc_ns,
++            facts.now_mono_ns,
++            facts.protection_deadline_mono_ns,
++            facts.revision,
++        )
++    ) or not all(type(value) is int and value > 0 for value in (facts.gtd_s, facts.gtx_ttl_s)):
++        raise ValueError("E2_INVALID_PLAN_TIME")
++    if (
++        facts.gtd_s <= _GTD_MIN_S
++        or not _native_bool(facts.resting_allowed)
++        or (not isinstance(facts.remainder_policy, RemainderPolicy))
++    ):
++        raise ValueError("E2_INVALID_PLAN_CONFIG")
++    if not all(
++        _money(value)
++        for value in (
++            facts.reference_price,
++            facts.mark_price,
++            facts.best_opposite,
++        )
++    ) or (facts.liquidation_price is not None and not _money(facts.liquidation_price)):
++        raise ValueError("E2_INVALID_PLAN_PRICE")
++
++
++def _envelope(approved: ApprovedOrderIntent) -> GateEnvelope:
++    provenance = approved.provenance
++    if provenance is None:
++        raise ValueError("E2_MISSING_APPROVAL_PROVENANCE")
++    return GateEnvelope(
++        origin=GateOrigin(provenance.origin.value),
++        effect=GateEffect.RISK_INCREASING,
++        reference_symbol=provenance.reference_symbol,
++        authority_ref=provenance.authority_ref,
++        authority_kind=None
++        if provenance.authority_kind is None
++        else AuthorityKind(provenance.authority_kind.value),
++        declared_stop=provenance.declared_stop,
++        worst_entry_price=provenance.worst_entry_price,
++        target_leverage=approved.target_leverage,
++        margin_type=MarginMode(approved.target_margin_type.value),
++        ceiling_set_sha256=provenance.ceiling_set_sha256,
++        guard_facts_sha256=provenance.guard_snapshot_sha256,
++        facts_seq=provenance.guard_facts_seq,
++        mark_event_ms=provenance.mark_event_ms,
++        bracket_sha256=provenance.bracket_sha256,
++    )
++
++
++def _quantity(quantity: Decimal, price: Decimal, spec: InstrumentRiskSpec, *, market: bool) -> bool:
++    step = spec.market_step if market else spec.step
++    minimum = spec.market_min_qty if market else spec.min_qty
++    maximum = spec.market_max_qty if market else spec.max_qty
++    if not minimum <= quantity <= maximum or _rounded(quantity, step, up=False) != quantity:
++        return False
++    with localcontext(_MATH):
++        notional = quantity * price
++        if spec.contract_size is not None:
++            notional = quantity * spec.contract_size
++        elif spec.contract_value is not None:
++            notional *= spec.contract_value
++    return spec.min_notional is None or notional >= spec.min_notional
++
++
++def _entry_tif(
++    approved: ApprovedOrderIntent, facts: PlanFacts
++) -> tuple[Tif, int | None, int | None]:
++    tif = approved.time_in_force
++    if approved.order_kind is OrderKind.MARKET:
++        return Tif.IOC, None, None
++    if tif in {TimeInForce.GTC, TimeInForce.GTX}:
++        if not facts.resting_allowed or _NO_RESTING[facts.scope.segment]:
++            raise ValueError("E2_RESTING_ENTRY_REFUSED")
++        if tif is TimeInForce.GTX:
++            if facts.capabilities.post_only_tif is not Tif.GTX:
++                raise ValueError("E2_UNVERIFIED_POST_ONLY")
++            return Tif.GTX, None, facts.now_mono_ns + facts.gtx_ttl_s * _NS
++        if not facts.capabilities.gtd:
++            raise ValueError("E2_UNSUPPORTED_GTD")
++        return Tif.GTD, (facts.now_utc_ns // _NS + facts.gtd_s) * 1000, None
++    if tif is TimeInForce.IOC:
++        return Tif.IOC, None, None
++    if tif is TimeInForce.FOK:
++        return Tif.FOK, None, None
++    raise ValueError("E2_INVALID_TIME_IN_FORCE")
++
++
++@dataclass(frozen=True, slots=True)
++class _StopIdentity:
++    scope: VenueScope
++    key: InstrumentKey
++    dispatch: DispatchKey
++    revision: int
++
++
++def _stop_request(
++    identity: _StopIdentity,
++    envelope: GateEnvelope,
++    trigger: Decimal,
++    quantity: Decimal,
++    *,
++    whole: bool,
++    side: Side,
++) -> AlgoRequest:
++    scope, key, dispatch, revision = (
++        identity.scope,
++        identity.key,
++        identity.dispatch,
++        identity.revision,
++    )
++    return AlgoRequest(
++        scope=scope,
++        key=key,
++        dispatch_key=dispatch,
++        envelope=envelope,
++        client_id=client_id(
++            dispatch, ClientIdRole.STP, _BOOKS[scope.book], scope.segment, revision
++        ),
++        side=side,
++        stp=StpMode.EXPIRE_MAKER,
++        resp_type=RespType.ACK,
++        algo_type=AlgoType.STOP_MARKET,
++        quantity=None if whole else quantity,
++        trigger_price=trigger,
++        limit_price=None,
++        tif=None,
++        good_till_date_ms=None,
++        working_type=WorkingType.MARK_PRICE,
++        reduce_only=not whole,
++        close_position=whole,
++        price_protect=False,
++        callback_rate=None,
++        activation_price=None,
++    )
++
++
++def _entry_stop(
++    approved: ApprovedOrderIntent,
++    spec: InstrumentRiskSpec,
++    facts: PlanFacts,
++    envelope: GateEnvelope,
++) -> AlgoRequest:
++    side = Side.SELL if approved.side is Side.BUY else Side.BUY
++    trigger = _rounded(approved.stop.trigger_price, spec.tick, up=approved.side is Side.BUY)
++    entry = approved.entry_price
++    if (
++        entry is None
++        or (approved.side is Side.BUY and not trigger < entry)
++        or (approved.side is Side.SELL and not trigger > entry)
++    ):
++        raise ValueError("E2_STOP_WRONG_SIDE")
++    if (approved.side is Side.BUY and trigger >= facts.mark_price) or (
++        approved.side is Side.SELL and trigger <= facts.mark_price
++    ):
++        raise ValueError("E2_STOP_ALREADY_CROSSED")
++    liquidation = facts.liquidation_price
++    if (
++        liquidation is None
++        or (approved.side is Side.BUY and trigger <= liquidation)
++        or (approved.side is Side.SELL and trigger >= liquidation)
++    ):
++        raise ValueError("E2_STOP_BEYOND_LIQUIDATION")
++    if (
++        facts.scope.book is RiskBook.LIVE
++        and _NO_RESTING[facts.scope.segment]
++        and (not facts.capabilities.algo_params_verified)
++    ):
++        raise ValueError("E2_UNVERIFIED_ALGO_PARAMETERS")
++    whole = (
++        facts.scope.segment in BINANCE_SEGMENTS
++        and facts.capabilities.close_position_stop is not CapabilityStatus.REFUSED
++    )
++    dispatch = DispatchKey(
++        approved.intent_id,
++        DispatchPurpose.PROTECT_STOP,
++        facts.dispatch_key.attempt,
++        facts.dispatch_key.slice,
++    )
++    return replace_request_side(
++        _stop_request(
++            _StopIdentity(facts.scope, approved.key, dispatch, facts.revision),
++            replace(envelope, effect=GateEffect.RISK_REDUCING),
++            trigger,
++            approved.quantity,
++            whole=whole,
++            side=side,
++        ),
++        side,
++    )
++
++
++def replace_request_side(request: AlgoRequest, side: Side) -> AlgoRequest:
++    return AlgoRequest.model_validate(request.model_copy(update={"side": side}), strict=True)
++
++
++def _dispatch_price(
++    approved: ApprovedOrderIntent,
++    spec: InstrumentRiskSpec,
++    facts: PlanFacts,
++    envelope: GateEnvelope,
++) -> Decimal | Refusal:
++    cap = cap_price(approved.side, facts.reference_price, facts.max_slippage_bps, spec)
++    worst = envelope.worst_entry_price
++    if worst is None:
++        raise ValueError("E2_MISSING_WORST_ENTRY")
++    with localcontext(_MATH):
++        upper = (
++            facts.mark_price * spec.percent_price_up
++            if spec.percent_price_up is not None
++            else Decimal("Infinity")
++        )
++        lower = (
++            facts.mark_price * spec.percent_price_down
++            if spec.percent_price_down is not None
++            else Decimal(0)
++        )
++        if spec.market_take_bound is not None:
++            upper = min(upper, facts.mark_price * (1 + spec.market_take_bound))
++            lower = max(lower, facts.mark_price * (1 - spec.market_take_bound))
++    if approved.side is Side.BUY:
++        price = min(cap, upper, worst)
++        if approved.entry_price is not None:
++            price = min(price, approved.entry_price)
++        price = _rounded(price, spec.tick, up=False)
++        if facts.best_opposite > price or price < lower:
++            return Refusal(RiskCode.EXCESSIVE_SLIPPAGE)
++    else:
++        price = max(cap, lower, worst)
++        if approved.entry_price is not None:
++            price = max(price, approved.entry_price)
++        price = _rounded(price, spec.tick, up=True)
++        if facts.best_opposite < price or price > upper:
++            return Refusal(RiskCode.EXCESSIVE_SLIPPAGE)
++    return price
++
++
++def _initial_refusal(
++    approved: ApprovedOrderIntent,
++    spec: InstrumentRiskSpec,
++    facts: PlanFacts,
++) -> Refusal | None:
++    if facts.now_utc_ns > approved.valid_until_utc_ns:
++        return Refusal(RiskCode.STALE_INTENT)
++    if not spec.is_trading:
++        return Refusal(RiskCode.SYMBOL_NOT_ACTIVE)
++    if approved.price_tick != spec.tick or approved.quantity_step != spec.step:
++        return Refusal(RiskCode.CALC_FAILURE)
++    return None
++
++
++def _build_dispatch(
++    approved: ApprovedOrderIntent,
++    spec: InstrumentRiskSpec,
++    facts: PlanFacts,
++) -> DispatchPlan | Refusal:
++    if type(approved) is not ApprovedOrderIntent or type(spec) is not InstrumentRiskSpec:
++        raise ValueError("E2_INVALID_PLAN_INPUT")
++    approved.verify()
++    approved = ApprovedOrderIntent.model_validate(approved, strict=True)
++    spec = InstrumentRiskSpec.model_validate(spec, strict=True)
++    _facts(approved, spec, facts)
++    refusal = _initial_refusal(approved, spec, facts)
++    if refusal is not None:
++        return refusal
++    envelope = _envelope(approved)
++    price = _dispatch_price(approved, spec, facts, envelope)
++    if isinstance(price, Refusal):
++        return price
++    if not _quantity(
++        approved.quantity, price, spec, market=approved.order_kind is OrderKind.MARKET
++    ):
++        return Refusal(RiskCode.SIZE_BELOW_MINIMUM)
++    tif, good_till, cancel_due = _entry_tif(approved, facts)
++    request = OrderRequest(
++        scope=facts.scope,
++        key=approved.key,
++        dispatch_key=facts.dispatch_key,
++        envelope=envelope,
++        client_id=client_id(
++            facts.dispatch_key, facts.role, _BOOKS[approved.book], approved.venue, facts.revision
++        ),
++        side=approved.side,
++        stp=StpMode.EXPIRE_TAKER,
++        resp_type=RespType.RESULT,
++        order_type=OrderKind.LIMIT,
++        quantity=approved.quantity,
++        price=price,
++        tif=tif,
++        good_till_date_ms=good_till,
++        reduce_only=False,
++    )
++    stop = _entry_stop(approved, spec, facts, envelope)
++    if facts.remainder_policy is RemainderPolicy.KEEP_UNTIL_EXPIRY and not stop.close_position:
++        return Refusal(RiskCode.CALC_FAILURE)
++    take_profits = []
++    for index, level in enumerate(approved.take_profits):
++        dispatch = DispatchKey(
++            approved.intent_id,
++            DispatchPurpose.PROTECT_TP,
++            facts.dispatch_key.attempt,
++            facts.dispatch_key.slice * MAX_TAKE_PROFITS + index,
++        )
++        tp = stop.model_copy(
++            update={
++                "dispatch_key": dispatch,
++                "client_id": client_id(
++                    dispatch,
++                    ClientIdRole.TKP,
++                    _BOOKS[approved.book],
++                    approved.venue,
++                    facts.revision,
++                ),
++                "algo_type": AlgoType.TAKE_PROFIT_MARKET,
++                "trigger_price": level.trigger_price,
++                "quantity": level.quantity,
++                "reduce_only": True,
++                "close_position": False,
++            }
++        )
++        take_profits.append(AlgoRequest.model_validate(tp, strict=True))
++    protection = ProtectionPlan(
++        stop, tuple(take_profits), None, facts.protection_deadline_mono_ns, facts.remainder_policy
++    )
++    return DispatchPlan(approved, request, protection, cancel_due)
++
++
++def plan_dispatch(
++    approved: ApprovedOrderIntent,
++    spec: InstrumentRiskSpec,
++    facts: PlanFacts,
++) -> DispatchPlan | Refusal:
++    try:
++        return _build_dispatch(approved, spec, facts)
++    except (ValueError, TypeError, AttributeError, ArithmeticError):
++        return Refusal(RiskCode.CALC_FAILURE)
++
++
++def _build_protection(
++    trade: ProtectionContext,
++    fills: tuple[VenueFill, ...],
++    capabilities: VenueCapabilities,
++) -> ProtectionPlan | Refusal:
++    if not all(
++        _uint(value)
++        for value in (
++            trade.now_mono_ns,
++            trade.position_observed_mono_ns,
++            trade.max_position_age_ns,
++        )
++    ) or not trade.position_observed_mono_ns <= trade.now_mono_ns <= (
++        trade.position_observed_mono_ns + trade.max_position_age_ns
++    ):
++        raise ValueError("E2_STALE_PROTECTION_POSITION")
++    position = VenuePosition.model_validate(trade.position, strict=True)
++    spec = InstrumentRiskSpec.model_validate(trade.spec, strict=True)
++    owned = trade.trade
++    if (position.scope, position.key, position.family, capabilities.scope) != (
++        owned.scope,
++        owned.key,
++        owned.family,
++        owned.scope,
++    ) or (spec.key, spec.family) != (owned.key, owned.family):
++        raise ValueError("E2_PROTECTION_BINDING_MISMATCH")
++    seen: set[tuple[str, str]] = set()
++    quantity = Decimal(0)
++    for raw in fills:
++        fill = VenueFill.model_validate(raw, strict=True)
++        if (
++            (fill.scope, fill.key, fill.ownership)
++            != (
++                owned.scope,
++                owned.key,
++                Ownership.OWN,
++            )
++            or fill.client_id not in owned.entry_client_ids
++            or (fill.order_id, fill.trade_id) in seen
++        ):
++            raise ValueError("E2_INVALID_PROTECTION_FILL")
++        seen.add((fill.order_id, fill.trade_id))
++        with localcontext(_MATH):
++            quantity += fill.quantity
++    if quantity == 0 or quantity < abs(position.signed_quantity):
++        raise ValueError("E2_UNKNOWN_PROTECTION_QUANTITY")
++    if (
++        trade.envelope.declared_stop is None
++        or trade.envelope.effect is not GateEffect.RISK_REDUCING
++    ):
++        raise ValueError("E2_INVALID_PROTECTION_ENVELOPE")
++    long = position.signed_quantity > 0
++    trigger = _rounded(owned.stop.trigger_price, spec.tick, up=long)
++    mark, liquidation = position.mark_price, position.liquidation_price
++    declared = trade.envelope.declared_stop
++    if (
++        mark is None
++        or liquidation is None
++        or not (
++            liquidation < trigger < mark and trigger >= declared
++            if long
++            else mark < trigger < liquidation and trigger <= declared
++        )
++    ):
++        raise ValueError("E2_INVALID_PROTECTION_TRIGGER")
++    whole = (
++        owned.scope.segment in BINANCE_SEGMENTS
++        and capabilities.close_position_stop is not CapabilityStatus.REFUSED
++    )
++    if (
++        owned.scope.book is RiskBook.LIVE
++        and _NO_RESTING[owned.scope.segment]
++        and (not capabilities.algo_params_verified)
++    ):
++        raise ValueError("E2_UNVERIFIED_ALGO_PARAMETERS")
++    stop = replace_request_side(
++        _stop_request(
++            _StopIdentity(owned.scope, owned.key, trade.dispatch_key, trade.revision),
++            trade.envelope,
++            trigger,
++            abs(position.signed_quantity),
++            whole=whole,
++            side=Side.SELL if long else Side.BUY,
++        ),
++        Side.SELL if long else Side.BUY,
++    )
++    if trade.remainder_policy is RemainderPolicy.KEEP_UNTIL_EXPIRY and not whole:
++        raise ValueError("E2_INVALID_REMAINDER_POLICY")
++    return ProtectionPlan(stop, (), None, owned.protection_deadline_mono_ns, trade.remainder_policy)
++
++
++def plan_protection(
++    trade: ProtectionContext,
++    fills: tuple[VenueFill, ...],
++    capabilities: VenueCapabilities,
++) -> ProtectionPlan | Refusal:
++    try:
++        return _build_protection(trade, fills, capabilities)
++    except (ValueError, TypeError, AttributeError, ArithmeticError):
++        return Refusal(RiskCode.CALC_FAILURE)
++
++
++def system_intent(
++    kind: DispatchPurpose,
++    trigger_ref: str,
++    key: IntentKey,
++    request: OrderRequest | AlgoRequest | CancelRequest,
++) -> SystemIntent:
++    """Bind an already planned safety request; never mint an ApprovedOrderIntent."""
++    if kind in {
++        DispatchPurpose.PRIMARY,
++        DispatchPurpose.SETTING_MARGIN,
++        DispatchPurpose.SETTING_LEVERAGE,
++    }:
++        raise ValueError("E2_SYSTEM_RISK_INCREASE")
++    if type(key) is not IntentKey or not trigger_ref or type(trigger_ref) is not str:
++        raise ValueError("E2_INVALID_SYSTEM_TRIGGER")
++    if type(request) not in {OrderRequest, AlgoRequest, CancelRequest}:
++        raise ValueError("E2_INVALID_SYSTEM_REQUEST")
++    try:
++        key = IntentKey.model_validate(key, strict=True)
++        request = type(request).model_validate(request, strict=True)
++    except (ValueError, TypeError, AttributeError):
++        raise ValueError("E2_INVALID_SYSTEM_REQUEST") from None
++    return SystemIntent(key, trigger_ref, kind, request, GateOrigin.SYSTEM)
++
++
++def _visible_depth(approved: ApprovedOrderIntent, depth: tuple[DepthLevel, ...]) -> Decimal:
++    visible = Decimal(0)
++    for price, quantity in depth:
++        if not _money(price) or not _money(quantity, zero=True):
++            raise ValueError("E2_INVALID_DEPTH")
++        cap = approved.entry_price
++        if cap is None:
++            raise ValueError("E2_UNPRICED_TWAP")
++        inside = price <= cap if approved.side is Side.BUY else price >= cap
++        if inside:
++            with localcontext(_MATH):
++                visible += quantity
++    return visible
++
++
++def _build_schedule(
++    approved: ApprovedOrderIntent,
++    depth: tuple[DepthLevel, ...],
++    keys: tuple[DispatchKey, ...],
++    *,
++    now_mono_ns: int,
++    interval_ns: int,
++    max_slices: int,
++    depth_fraction_trigger: Decimal,
++) -> tuple[TwapSlice, ...] | Refusal:
++    approved.verify()
++    if approved.book not in {RiskBook.SIMULATION, RiskBook.PAPER}:
++        return Refusal(RiskCode.CALC_FAILURE)
++    if (
++        not _uint(now_mono_ns)
++        or not _uint(interval_ns)
++        or interval_ns == 0
++        or (
++            type(max_slices) is not int
++            or max_slices < 1
++            or not _money(depth_fraction_trigger)
++            or depth_fraction_trigger > 1
++        )
++        or type(depth) is not tuple
++        or type(keys) is not tuple
++    ):
++        raise ValueError("E2_INVALID_TWAP_FACTS")
++    visible = _visible_depth(approved, depth)
++    if visible == 0:
++        return Refusal(RiskCode.MISSING_ORDER_BOOK)
++    with localcontext(_MATH):
++        per_slice = _rounded(visible * depth_fraction_trigger, approved.quantity_step, up=False)
++        if per_slice <= 0:
++            return Refusal(RiskCode.SIZE_BELOW_MINIMUM)
++        needed = int((approved.quantity / per_slice).to_integral_value(rounding=ROUND_CEILING))
++    count = min(max_slices, needed)
++    if len(keys) != count or len(set(keys)) != count:
++        raise ValueError("E2_INVALID_SLICE_KEYS")
++    result = []
++    remaining = approved.quantity
++    for index, dispatch in enumerate(keys):
++        if (
++            dispatch.intent_id != approved.intent_id
++            or dispatch.purpose is not DispatchPurpose.PRIMARY
++            or (dispatch.slice != index or dispatch.attempt != keys[0].attempt)
++        ):
++            raise ValueError("E2_INVALID_SLICE_KEYS")
++        with localcontext(_MATH):
++            quantity = _rounded(min(per_slice, remaining), approved.quantity_step, up=False)
++            remaining -= quantity
++        if quantity > 0:
++            result.append(TwapSlice(dispatch, quantity, now_mono_ns + index * interval_ns))
++    return tuple(result)
++
++
++def twap_schedule(
++    approved: ApprovedOrderIntent,
++    depth: tuple[DepthLevel, ...],
++    keys: tuple[DispatchKey, ...],
++    *,
++    now_mono_ns: int,
++    interval_ns: int,
++    max_slices: int,
++    depth_fraction_trigger: Decimal,
++) -> tuple[TwapSlice, ...] | Refusal:
++    try:
++        return _build_schedule(
++            approved,
++            depth,
++            keys,
++            now_mono_ns=now_mono_ns,
++            interval_ns=interval_ns,
++            max_slices=max_slices,
++            depth_fraction_trigger=depth_fraction_trigger,
++        )
++    except (ValueError, TypeError, AttributeError, ArithmeticError):
++        return Refusal(RiskCode.CALC_FAILURE)
+--- /dev/null
++++ b/tests/unit/execution/test_intent_table.py
+@@ -0,0 +1,254 @@
++"""Literal intent table guards on native approval/verdict/request records."""
++
++from dataclasses import replace
++from decimal import Decimal
++
++import pytest
++
++from tests.unit.execution import test_algo_table as algo
++from tests.unit.execution import test_order_table as normal
++from tests.unit.execution import test_trade_table as trades
++from tests.unit.execution.test_plan import approval, dispatch, facts
++from tests.unit.risk.support import make_verdict
++from trader_domain import exec_machine as m
++from trader_domain.exchange_models import OrderStatus
++from trader_domain.guard_wire import GateOrigin
++from trader_domain.outcomes import classify_read_outcome
++from trader_domain.risk_codes import RiskCode
++from trader_domain.risk_intent import IntentEffect
++from trader_domain.risk_verdict import ApprovedOrderIntent, VerdictDecision
++from trader_domain.venue_models import OrderRequest, VenueResult
++
++
++def received() -> m.IntentRecord:
++    native = approval()
++    inputs = facts(native)
++    return m.IntentRecord(
++        intent_id=native.intent_id,
++        scope=inputs.scope,
++        key=native.key,
++        family=native.family,
++        origin=GateOrigin.MANUAL,
++        created_utc_ns=native.valid_until_utc_ns - 5_000_000_000,
++        ttl_ns=60_000_000_000,
++        state=m.IntentState.RECEIVED,
++        verdict=None,
++        approval=None,
++        dispatch_keys=(),
++        request=None,
++        protected_quantity=Decimal(0),
++    )
++
++
++def approved() -> m.IntentRecord:
++    own = received()
++    native = approval()
++    result, _ = m.intent_step(
++        own, m.IntentDecisionEvidence(own.created_utc_ns, make_verdict(), native)
++    )
++    assert result.state is m.IntentState.APPROVED
++    return result
++
++
++def tx(own: m.IntentRecord, *, elapsed_ns: int = 1) -> m.IntentDispatchEvidence:
++    return m.IntentDispatchEvidence(
++        own.created_utc_ns + elapsed_ns,
++        own.created_utc_ns + elapsed_ns,
++        5_000_000_000,
++        make_verdict(),
++        dispatch().request,
++    )
++
++
++def test_received_approval_is_native_and_dispatched_once_after_tx1() -> None:
++    own = approved()
++    assert own.approval is not None
++    before = own.approval.model_dump()
++    sent, effects = m.intent_step(own, tx(own))
++    assert sent.state is m.IntentState.DISPATCHED
++    assert effects == (m.IntentEffectKind.DISPATCH_RECORDED,)
++    assert sent.approval is not None
++    assert sent.approval.model_dump() == before
++    assert len(sent.dispatch_keys) == 1
++    duplicate, effects = m.intent_step(sent, tx(own))
++    assert duplicate == sent
++    assert effects == (RiskCode.DUPLICATE_INTENT,)
++
++
++def test_approved_and_dispatched_never_accept_a_revised_payload() -> None:
++    own = approved()
++    native = approval().model_copy(update={"quantity": Decimal("0.001")}).sealed()
++    changed, effects = m.intent_step(
++        own, m.IntentDecisionEvidence(own.created_utc_ns, make_verdict(), native)
++    )
++    assert changed == own
++    assert effects == (RiskCode.DUPLICATE_INTENT,)
++
++
++@pytest.mark.parametrize("kind", ["age", "hash", "quantity", "reject"])
++def test_dispatch_recheck_failure_rejects_and_releases(kind: str) -> None:
++    own = approved()
++    evidence = tx(own)
++    if kind == "age":
++        evidence = replace(
++            evidence, observed_utc_ns=evidence.verdict_observed_utc_ns + 2, max_verdict_age_ns=1
++        )
++    elif kind == "hash":
++        evidence = replace(evidence, recheck=make_verdict(inputs_hash="f" * 64))
++    elif kind == "quantity":
++        evidence = replace(evidence, recheck=make_verdict(approved_quantity=Decimal("0.001")))
++    else:
++        evidence = replace(
++            evidence,
++            recheck=make_verdict(
++                effect=IntentEffect.RISK_REDUCING,
++                decision=VerdictDecision.REJECTED,
++                reason_codes=(RiskCode.CALC_FAILURE,),
++                binding_constraint=None,
++                approved_quantity=None,
++                approved_notional_usd=None,
++                approved_notional_fraction=None,
++                effective_leverage=None,
++                margin_type=None,
++                margin_asset=None,
++                max_loss_fraction=None,
++                worst_case_loss_r=None,
++                risk_reward_net=None,
++                liq_price_estimate=None,
++                liq_distance_fraction=None,
++                liq_required_fraction=None,
++                cvar_contribution_fraction=None,
++                valid_until_utc_ns=None,
++                reservation_id=None,
++            ),
++        )
++    rejected, effects = m.intent_step(own, evidence)
++    assert rejected.state is m.IntentState.REJECTED
++    assert effects == (m.IntentEffectKind.RELEASE_RESERVATION,)
++
++
++def test_approval_expiry_is_not_a_second_dispatch_or_silent_refresh() -> None:
++    own = approved()
++    expired, effects = m.intent_step(own, m.IntentTimeEvidence(own.created_utc_ns + own.ttl_ns))
++    assert expired.state is m.IntentState.EXPIRED
++    assert effects == (m.IntentEffectKind.RELEASE_RESERVATION,)
++    assert m.intent_step(expired, tx(own))[1] == (RiskCode.DUPLICATE_INTENT,)
++
++
++def test_unknown_primary_keeps_intent_dispatched_and_reservation_frozen() -> None:
++    own = approved()
++    sent, _ = m.intent_step(own, tx(own))
++    assert sent.request is not None
++    primary = normal.order(m.OrderState.UNKNOWN, client_id=sent.request.client_id)
++    result, effects = m.intent_step(
++        sent, m.IntentOrderEvidence(primary, None, approval().stop, None)
++    )
++    assert result.state is m.IntentState.DISPATCHED
++    assert effects == (m.IntentEffectKind.KEEP_FROZEN_RESERVATION,)
++
++
++def test_positive_fill_cannot_complete_without_verified_protection_query() -> None:
++    own = approved()
++    sent, _ = m.intent_step(own, tx(own))
++    assert sent.request is not None
++    primary = normal.order(
++        m.OrderState.FILLED, client_id=sent.request.client_id, last_source=m.EvidenceSource.QUERY
++    )
++    result, effects = m.intent_step(
++        sent, m.IntentOrderEvidence(primary, None, approval().stop, None)
++    )
++    assert result.state is m.IntentState.DISPATCHED
++    assert effects == (m.IntentEffectKind.VERIFY_PROTECTION,)
++
++
++@pytest.mark.parametrize("state", [m.OrderState.REJECTED, m.OrderState.ABSENT])
++def test_zero_fill_failed_primary_is_failed_not_completed(state: m.OrderState) -> None:
++    own = approved()
++    sent, _ = m.intent_step(own, tx(own))
++    assert sent.request is not None
++    primary = normal.order(state, client_id=sent.request.client_id)
++    failed, _ = m.intent_step(sent, m.IntentOrderEvidence(primary, None, approval().stop, None))
++    assert failed.state is m.IntentState.FAILED
++
++
++def test_completed_requires_matching_terminal_query_and_current_verified_cover() -> None:
++    own = approved()
++    sent, _ = m.intent_step(own, tx(own))
++    assert sent.request is not None
++    assert sent.approval is not None
++    assert isinstance(sent.request, OrderRequest)
++    assert isinstance(sent.approval, ApprovedOrderIntent)
++    quantity = sent.request.quantity
++    primary = normal.order(
++        m.OrderState.FILLED,
++        client_id=sent.request.client_id,
++        quantity=quantity,
++        cumulative_quantity=quantity,
++        order_id="native-primary",
++        last_source=m.EvidenceSource.QUERY,
++        last_observed_mono_ns=trades.NOW,
++    )
++    native_query = normal.snapshot(primary, OrderStatus.FILLED, quantity, order_id="native-primary")
++    accepted = classify_read_outcome(http_status=200)
++    query = m.ReadObservation(
++        sent.scope,
++        sent.key,
++        sent.family,
++        primary.client_id,
++        trades.NOW + 1,
++        VenueResult(accepted, native_query),
++    )
++    position = normal.position(
++        sent.scope,
++        key=sent.key,
++        family=sent.family,
++        signed_quantity=quantity,
++        mark_price=sent.approval.entry_price,
++        entry_price=sent.approval.entry_price,
++        liquidation_price=Decimal(80_000),
++    )
++    native_algo = algo.observation(algo.record()).result
++    assert native_algo is not None
++    assert native_algo.snapshot is not None
++    stop = type(native_algo.snapshot).model_validate(
++        native_algo.snapshot.model_copy(update={"trigger_price": sent.approval.stop.trigger_price}),
++        strict=True,
++    )
++    now = trades.NOW + 2
++    proof = m.ProtectionEvidence(
++        m.ReadObservation(
++            sent.scope,
++            sent.key,
++            sent.family,
++            primary.client_id,
++            now,
++            VenueResult(accepted, position),
++        ),
++        m.ReadObservation(
++            sent.scope, sent.key, sent.family, primary.client_id, now, VenueResult(accepted, ())
++        ),
++        m.ReadObservation(
++            sent.scope,
++            sent.key,
++            sent.family,
++            primary.client_id,
++            now,
++            VenueResult(accepted, (stop,)),
++        ),
++        quantity,
++        now - 1,
++        now,
++    )
++    completed, effects = m.intent_step(
++        sent, m.IntentOrderEvidence(primary, proof, sent.approval.stop, query)
++    )
++    assert completed.state is m.IntentState.COMPLETED
++    assert completed.protected_quantity == quantity
++    assert effects == ()
++    without_query, _ = m.intent_step(
++        sent, m.IntentOrderEvidence(primary, proof, sent.approval.stop, None)
++    )
++    assert without_query.state is m.IntentState.DISPATCHED
++    stale = replace(proof, position=replace(proof.position, observed_mono_ns=trades.NOW))
++    with pytest.raises(ValueError, match="E2_STALE_PROTECTION_READ"):
++        m.intent_step(sent, m.IntentOrderEvidence(primary, stale, sent.approval.stop, query))
+--- /dev/null
++++ b/tests/unit/execution/test_trade_table.py
+@@ -0,0 +1,338 @@
++"""Literal GL2.11 trade edges using native position/order/algo query observations."""
++
++from dataclasses import replace
++from decimal import Decimal
++
++import pytest
++
++from tests.unit.execution import test_algo_table as algo
++from tests.unit.execution import test_order_table as normal
++from trader_domain import exec_machine as m
++from trader_domain.exchange_models import AlgoStatus, OrderStatus, Side
++from trader_domain.exec_ids import DispatchKey, DispatchPurpose, Ownership
++from trader_domain.outcomes import classify_read_outcome
++from trader_domain.risk_intent import OrderKind, WorkingType
++from trader_domain.risk_verdict import StopPlan
++from trader_domain.venue_models import OrderRequest, RespType, StpMode, VenueFill, VenueResult
++
++D = Decimal
++NOW = 10_000
++DEADLINE = 20_000
++
++
++def trade(state: m.TradeState = m.TradeState.OPENING) -> m.TradeRecord:
++    own = normal.order()
++    return m.TradeRecord(
++        trade_id="trd_" + "0" * 26,
++        scope=own.scope,
++        key=own.key,
++        family=own.family,
++        state=state,
++        entry_client_id=own.client_id,
++        entry_client_ids=(own.client_id,),
++        entry_side=Side.BUY,
++        reference_price=D(100),
++        stop=StopPlan(
++            order_type="STOP_MARKET",
++            trigger_price=D(90),
++            working_type=WorkingType.MARK_PRICE,
++            close_position=True,
++            quantity=None,
++        ),
++        filled_quantity=D(2),
++        fill_ids=(),
++        first_fill_mono_ns=NOW,
++        protection_deadline_mono_ns=DEADLINE,
++        protection_verified_mono_ns=None,
++        last_reconcile_mono_ns=None,
++        closing_client_id=None,
++        closing_order_id=None,
++        entry_to_stop_window_ns=None,
++        slippage_bps=None,
++        verification_latency_ns=None,
++    )
++
++
++def proof(
++    own: m.TradeRecord, *, protected: bool = True, flat: bool = False, now: int = NOW + 1
++) -> m.ProtectionEvidence:
++    position = normal.position(
++        own.scope,
++        key=own.key,
++        family=own.family,
++        signed_quantity=D(0) if flat else D(2),
++        mark_price=D(100),
++        liquidation_price=D(80),
++    )
++    native = algo.observation(algo.record(), observed=now)
++    assert native.result is not None
++    assert native.result.snapshot is not None
++    stop = native.result.snapshot
++    rows = (stop,) if protected and not flat else ()
++    accepted = classify_read_outcome(http_status=200)
++    return m.ProtectionEvidence(
++        m.ReadObservation(
++            own.scope,
++            own.key,
++            own.family,
++            own.entry_client_id,
++            now,
++            VenueResult(accepted, position),
++        ),
++        m.ReadObservation(
++            own.scope, own.key, own.family, own.entry_client_id, now, VenueResult(accepted, ())
++        ),
++        m.ReadObservation(
++            own.scope, own.key, own.family, own.entry_client_id, now, VenueResult(accepted, rows)
++        ),
++        position.signed_quantity,
++        now - 1,
++        now,
++    )
++
++
++def close_request(own: m.TradeRecord) -> OrderRequest:
++    return OrderRequest(
++        scope=own.scope,
++        key=own.key,
++        dispatch_key=DispatchKey("ti_" + "0" * 26, DispatchPurpose.EMERGENCY, 0, 0),
++        envelope=None,
++        client_id="clsL00" + "2" * 26,
++        side=Side.SELL,
++        stp=StpMode.EXPIRE_MAKER,
++        resp_type=RespType.ACK,
++        order_type=OrderKind.MARKET,
++        quantity=D(2),
++        price=None,
++        tif=None,
++        good_till_date_ms=None,
++        reduce_only=True,
++    )
++
++
++@pytest.mark.parametrize(
++    "state",
++    [
++        m.TradeState.OPENING,
++        m.TradeState.ADJUSTING,
++        m.TradeState.OPEN_UNPROTECTED,
++        m.TradeState.UNKNOWN,
++    ],
++)
++def test_verified_query_is_the_only_way_from_opening_to_protected(state: m.TradeState) -> None:
++    own = trade(state)
++    changed, effects = m.trade_step(own, m.TradeReconcileEvidence(proof(own), None, None))
++    assert changed.state is m.TradeState.OPEN_PROTECTED
++    assert changed.entry_to_stop_window_ns == 1
++    assert changed.verification_latency_ns == 1
++    assert effects == ()
++
++
++@pytest.mark.parametrize(
++    "state", [m.TradeState.OPENING, m.TradeState.ADJUSTING, m.TradeState.OPEN_PROTECTED]
++)
++def test_actual_missing_stop_raises_alarm_and_deadline(state: m.TradeState) -> None:
++    own = trade(state)
++    changed, effects = m.trade_step(
++        own, m.TradeReconcileEvidence(proof(own, protected=False, now=DEADLINE), None, None)
++    )
++    assert changed.state is m.TradeState.OPEN_UNPROTECTED
++    assert m.TradeEffectKind.PROTECTION_MISSING in effects
++    assert m.TradeEffectKind.EMERGENCY_CLOSE in effects
++
++
++def test_unprotected_cannot_take_ordinary_close_or_adjust_exit() -> None:
++    own = trade(m.TradeState.OPEN_UNPROTECTED)
++    for action in (m.TradeAction.CLOSE, m.TradeAction.ADJUST):
++        with pytest.raises(ValueError, match="E2_ILLEGAL_TRADE_TRANSITION"):
++            m.trade_step(own, m.TradeCommandEvidence(action, close_request(own), NOW, None))
++    closing, _ = m.trade_step(
++        own, m.TradeCommandEvidence(m.TradeAction.EMERGENCY_CLOSE, close_request(own), NOW, None)
++    )
++    assert closing.state is m.TradeState.CLOSING
++    increasing = close_request(own).model_copy(update={"reduce_only": False})
++    with pytest.raises(ValueError, match="E2_CLOSE_REQUIRES_REDUCE_ONLY"):
++        m.trade_step(
++            own, m.TradeCommandEvidence(m.TradeAction.EMERGENCY_CLOSE, increasing, NOW, None)
++        )
++
++
++def test_unknown_preserves_alarm_and_deadline_and_does_not_become_missing_on_read_failure() -> None:
++    own = trade(m.TradeState.OPEN_UNPROTECTED)
++    unknown, _ = m.trade_step(own, m.TradeCommandEvidence(m.TradeAction.UNCERTAIN, None, NOW, None))
++    assert unknown.state is m.TradeState.UNKNOWN
++    assert unknown.protection_deadline_mono_ns == DEADLINE
++    _, effects = m.trade_step(unknown, m.TimerEvidence(DEADLINE))
++    assert m.TradeEffectKind.EMERGENCY_CLOSE in effects
++    facts = proof(own)
++    failed = replace(
++        facts.position, result=VenueResult(classify_read_outcome(http_status=503), None)
++    )
++    result, effects = m.trade_step(
++        own, m.TradeReconcileEvidence(replace(facts, position=failed), None, None)
++    )
++    assert result.state is m.TradeState.UNKNOWN
++    assert effects == (m.TradeEffectKind.VERIFY,)
++
++
++def test_real_flat_and_ledger_and_cleanup_are_all_needed_for_closed() -> None:
++    own = trade(m.TradeState.CLOSING)
++    facts = proof(own, flat=True)
++    unknown, _ = m.trade_step(
++        own, m.TradeReconcileEvidence(replace(facts, ledger_quantity=D(2)), None, None)
++    )
++    assert unknown.state is m.TradeState.UNKNOWN
++    closed, effects = m.trade_step(own, m.TradeReconcileEvidence(facts, None, None))
++    assert closed.state is m.TradeState.CLOSED
++    assert effects == (m.TradeEffectKind.TRADE_COMPLETED,)
++    assert m.trade_step(closed, m.TimerEvidence(DEADLINE)) == (closed, ())
++
++
++def test_stale_flat_cannot_override_later_open_reconciliation() -> None:
++    own = trade()
++    protected, _ = m.trade_step(own, m.TradeReconcileEvidence(proof(own, now=NOW + 2), None, None))
++    with pytest.raises(ValueError, match="E2_STALE_PROTECTION_READ"):
++        m.trade_step(
++            protected, m.TradeReconcileEvidence(proof(own, flat=True, now=NOW + 1), None, None)
++        )
++
++
++def test_first_native_fill_is_protected_once_and_duplicates_do_not_add_quantity() -> None:
++    own = replace(trade(m.TradeState.PENDING_ENTRY), filled_quantity=D(0), first_fill_mono_ns=None)
++    fill = VenueFill(
++        scope=own.scope,
++        key=own.key,
++        trade_id="fill-1",
++        order_id="entry-1",
++        client_id=own.entry_client_id,
++        side=Side.BUY,
++        quantity=D(2),
++        price=D(101),
++        commission=None,
++        commission_asset=None,
++        realized_pnl=None,
++        event_time_ms=1,
++        ownership=Ownership.OWN,
++    )
++    opened, effects = m.trade_step(own, m.TradeFillEvidence((fill,), NOW))
++    assert opened.state is m.TradeState.OPENING
++    assert opened.filled_quantity == D(2)
++    assert opened.slippage_bps == D(100)
++    assert effects == (m.TradeEffectKind.PROTECT_FILL,)
++    assert m.trade_step(opened, m.TradeFillEvidence((fill,), NOW + 1)) == (opened, ())
++
++
++def test_add_dispatch_binds_new_native_fill_id_without_renaming_the_trade() -> None:
++    own = trade(m.TradeState.OPEN_PROTECTED)
++    add_id = "addL00" + "3" * 26
++    request = OrderRequest.model_validate(
++        close_request(own).model_copy(
++            update={
++                "side": Side.BUY,
++                "reduce_only": False,
++                "client_id": add_id,
++                "quantity": D(1),
++            }
++        ),
++        strict=True,
++    )
++    adjusting, _ = m.trade_step(
++        own, m.TradeCommandEvidence(m.TradeAction.ADJUST, request, NOW, None)
++    )
++    assert adjusting.state is m.TradeState.ADJUSTING
++    assert add_id in adjusting.entry_client_ids
++    fill = VenueFill(
++        scope=own.scope,
++        key=own.key,
++        trade_id="add-fill",
++        order_id="add-order",
++        client_id=add_id,
++        side=Side.BUY,
++        quantity=D(1),
++        price=D(100),
++        commission=None,
++        commission_asset=None,
++        realized_pnl=None,
++        event_time_ms=2,
++        ownership=Ownership.OWN,
++    )
++    with pytest.raises(ValueError, match="E2_TRADE_FILL_BINDING_MISMATCH"):
++        m.trade_step(own, m.TradeFillEvidence((fill,), NOW + 1))
++    changed, effects = m.trade_step(adjusting, m.TradeFillEvidence((fill,), NOW + 1))
++    assert changed.trade_id == own.trade_id
++    assert changed.filled_quantity == D(3)
++    assert changed.first_fill_mono_ns == own.first_fill_mono_ns
++    assert effects == (m.TradeEffectKind.PROTECT_FILL,)
++
++
++def test_move_protection_uses_native_algo_and_requires_approval_for_loosening() -> None:
++    own = trade(m.TradeState.OPEN_PROTECTED)
++    native = algo.record().request
++    tighter = type(native).model_validate(
++        native.model_copy(update={"trigger_price": D(95)}), strict=True
++    )
++    adjusting, _ = m.trade_step(
++        own, m.TradeCommandEvidence(m.TradeAction.ADJUST, tighter, NOW, None)
++    )
++    assert adjusting.state is m.TradeState.ADJUSTING
++    assert adjusting.stop.trigger_price == D(95)
++    assert own.stop.trigger_price == D(90)
++    looser = type(native).model_validate(
++        native.model_copy(update={"trigger_price": D(85)}), strict=True
++    )
++    with pytest.raises(ValueError, match="E2_MISSING_PROTECTION_APPROVAL"):
++        m.trade_step(own, m.TradeCommandEvidence(m.TradeAction.ADJUST, looser, NOW, None))
++
++
++def test_canceled_native_close_with_open_position_returns_only_to_verified_protection() -> None:
++    own = trade(m.TradeState.OPEN_PROTECTED)
++    request = close_request(own)
++    closing, _ = m.trade_step(own, m.TradeCommandEvidence(m.TradeAction.CLOSE, request, NOW, None))
++    assert closing.state is m.TradeState.CLOSING
++    child = normal.order(client_id=request.client_id, quantity=request.quantity)
++    canceled = normal.snapshot(child, OrderStatus.CANCELED, D(0), order_id="native-close")
++    restored, effects = m.trade_step(closing, m.TradeReconcileEvidence(proof(own), None, canceled))
++    assert restored.state is m.TradeState.OPEN_PROTECTED
++    assert effects == ()
++    missing, _ = m.trade_step(
++        closing, m.TradeReconcileEvidence(proof(own, protected=False), None, canceled)
++    )
++    assert missing.state is m.TradeState.CLOSING
++
++
++def test_native_triggered_stop_tracks_actual_child_id_without_inventing_child_client_id() -> None:
++    own = trade(m.TradeState.OPEN_PROTECTED)
++    facts = proof(own)
++    assert facts.algos.result.snapshot is not None
++    row = facts.algos.result.snapshot[0]
++    triggered = type(row).model_validate(
++        row.model_copy(
++            update={"status": AlgoStatus.TRIGGERED, "child_order_id": "000-native-child"}
++        ),
++        strict=True,
++    )
++    observed = replace(
++        facts,
++        algos=replace(
++            facts.algos, result=VenueResult(classify_read_outcome(http_status=200), (triggered,))
++        ),
++    )
++    closing, effects = m.trade_step(own, m.TradeReconcileEvidence(observed, None, None))
++    assert closing.state is m.TradeState.CLOSING
++    assert closing.closing_order_id == "000-native-child"
++    assert closing.closing_client_id is None
++    assert effects == (m.TradeEffectKind.VERIFY,)
++
++
++def test_stop_child_query_uses_native_id_when_client_id_is_unrelated() -> None:
++    own = replace(trade(m.TradeState.CLOSING), closing_order_id="000-native-child")
++    child = normal.order(client_id="redL00" + "4" * 26, quantity=D(2))
++    canceled = normal.snapshot(child, OrderStatus.CANCELED, D(0), order_id="000-native-child")
++    restored, _ = m.trade_step(own, m.TradeReconcileEvidence(proof(own), None, canceled))
++    assert restored.state is m.TradeState.OPEN_PROTECTED
++    assert restored.closing_order_id is None
++    wrong = type(canceled).model_validate(
++        canceled.model_copy(update={"order_id": "unrelated-child"}), strict=True
++    )
++    held, _ = m.trade_step(own, m.TradeReconcileEvidence(proof(own), None, wrong))
++    assert held.state is m.TradeState.CLOSING
+--- /dev/null
++++ b/tests/unit/execution/test_plan.py
+@@ -0,0 +1,417 @@
++"""Literal E2 dispatch/filter/TIF/protection policy controls; no venue I/O."""
++
++from dataclasses import replace
++from decimal import Decimal
++
++import pytest
++
++from tests.unit.adapters.binance.test_parse_instrument_risk import spec as captured_spec
++from tests.unit.execution import test_trade_table as trade_cases
++from tests.unit.risk.input_support import make_spec
++from tests.unit.risk.support import make_approval, make_intent
++from trader_domain import exec_plan as plan
++from trader_domain.contract_family import ContractVenue
++from trader_domain.exchange_models import Side
++from trader_domain.exec_ids import (
++    BookLetter,
++    ClientIdRole,
++    DispatchKey,
++    DispatchPurpose,
++    Ownership,
++    client_id,
++)
++from trader_domain.guard_wire import GateEffect, GateOrigin
++from trader_domain.risk_codes import RiskCode
++from trader_domain.risk_intent import (
++    IntentAction,
++    IntentOrigin,
++    RiskBook,
++    TimeInForce,
++    trade_intent_id,
++)
++from trader_domain.risk_verdict import ApprovalProvenance, ApprovedOrderIntent
++from trader_domain.venue_models import (
++    CapabilityStatus,
++    ConditionalStore,
++    StpMode,
++    Tif,
++    VenueCapabilities,
++    VenueFill,
++    VenueScope,
++)
++from trader_domain.venues import venue_of
++
++D = Decimal
++
++
++def approval() -> ApprovedOrderIntent:
++    native = make_approval(time_in_force=TimeInForce.IOC)
++    assert native.entry_price is not None
++    provenance = ApprovalProvenance(
++        origin=IntentOrigin.MANUAL,
++        reference_symbol="BTC",
++        authority_ref=None,
++        authority_kind=None,
++        declared_stop=native.stop.trigger_price,
++        worst_entry_price=native.entry_price,
++        ceiling_set_sha256="a" * 64,
++        guard_snapshot_sha256="b" * 64,
++        guard_facts_seq=7,
++        mark_event_ms=123,
++        bracket_sha256="c" * 64,
++    )
++    return ApprovedOrderIntent.model_validate(
++        native.model_copy(update={"provenance": provenance})
++    ).sealed()
++
++
++def facts(native: ApprovedOrderIntent) -> plan.PlanFacts:
++    assert native.entry_price is not None
++    scope = VenueScope(book=native.book, venue_id=venue_of(native.venue), segment=native.venue)
++    caps = VenueCapabilities(
++        scope=scope,
++        gtd=True,
++        post_only_tif=Tif.GTX,
++        close_position_stop=CapabilityStatus.VERIFIED,
++        algo_params_verified=True,
++        conditional_store=ConditionalStore.SEPARATE_ALGO,
++    )
++    return plan.PlanFacts(
++        scope=scope,
++        capabilities=caps,
++        dispatch_key=DispatchKey(native.intent_id, DispatchPurpose.PRIMARY, 0, 0),
++        role=ClientIdRole.MAN,
++        revision=0,
++        reference_price=native.entry_price,
++        mark_price=native.entry_price,
++        liquidation_price=D(80_000),
++        best_opposite=native.entry_price,
++        max_slippage_bps=D(15),
++        now_utc_ns=native.valid_until_utc_ns - 1,
++        now_mono_ns=10_000,
++        gtd_s=900,
++        gtx_ttl_s=900,
++        resting_allowed=True,
++        remainder_policy=plan.RemainderPolicy.CANCEL_AFTER_FIRST_FILL,
++        protection_deadline_mono_ns=2_000_010_000,
++    )
++
++
++def dispatch() -> plan.DispatchPlan:
++    native = approval()
++    result = plan.plan_dispatch(native, make_spec(), facts(native))
++    assert isinstance(result, plan.DispatchPlan)
++    return result
++
++
++def test_entry_retains_sealed_native_approval_and_builds_bound_envelope() -> None:
++    native = approval()
++    original = native.model_dump()
++    result = plan.plan_dispatch(native, make_spec(), facts(native))
++    assert isinstance(result, plan.DispatchPlan)
++    assert native.model_dump() == original
++    assert result.request.quantity == native.quantity
++    assert result.request.side is native.side
++    assert result.request.tif is Tif.IOC
++    assert result.request.stp.value == "EXPIRE_TAKER"
++    assert result.request.envelope is not None
++    assert result.request.envelope.origin is GateOrigin.MANUAL
++    assert result.request.envelope.ceiling_set_sha256 == "a" * 64
++    assert result.protection.stop.stp.value == "EXPIRE_MAKER"
++    assert result.protection.stop.working_type.value == "MARK_PRICE"
++    assert result.protection.stop.price_protect is False
++    assert result.protection.stop.trigger_price == native.stop.trigger_price
++
++
++@pytest.mark.parametrize("tif", [TimeInForce.GTC, TimeInForce.GTX])
++def test_post_only_is_never_coerced_to_gtd(tif: TimeInForce) -> None:
++    native = approval().model_copy(update={"time_in_force": tif}).sealed()
++    result = plan.plan_dispatch(native, make_spec(), facts(native))
++    assert isinstance(result, plan.DispatchPlan)
++    if tif is TimeInForce.GTX:
++        assert result.request.tif is Tif.GTX
++        assert result.request.good_till_date_ms is None
++        assert result.entry_cancel_due_mono_ns == 900_000_010_000
++    else:
++        assert result.request.tif is Tif.GTD
++        assert result.request.good_till_date_ms is not None
++        assert result.request.good_till_date_ms > facts(native).now_utc_ns // 1_000_000 + 600_000
++
++
++@pytest.mark.parametrize("bad", [True, 0, 600, -1])
++def test_gtd_minimum_is_not_bool_or_six_hundred_seconds(bad: int) -> None:
++    native = approval()
++    assert isinstance(
++        plan.plan_dispatch(native, make_spec(), replace(facts(native), gtd_s=bad)), plan.Refusal
++    )
++
++
++def test_unknown_or_unsealed_provenance_never_acquires_dispatch_authority() -> None:
++    native = make_approval(time_in_force=TimeInForce.IOC)
++    assert isinstance(plan.plan_dispatch(native, make_spec(), facts(native)), plan.Refusal)
++    native = approval().model_copy(update={"quantity": D(999)})
++    assert isinstance(plan.plan_dispatch(native, make_spec(), facts(native)), plan.Refusal)
++
++
++def test_expired_approval_and_cross_family_spec_refuse_before_request() -> None:
++    native = approval()
++    answer = plan.plan_dispatch(
++        native, make_spec(), replace(facts(native), now_utc_ns=native.valid_until_utc_ns + 1)
++    )
++    assert answer == plan.Refusal(RiskCode.STALE_INTENT)
++    assert isinstance(
++        plan.plan_dispatch(native, make_spec(tick=D("0.01")), facts(native)), plan.Refusal
++    )
++
++
++def test_price_cap_rounds_inward_and_refuses_opposite_price_outside_it() -> None:
++    spec = make_spec()
++
++    assert plan.cap_price(Side.BUY, D(100), D(15), spec) == D("100.1")
++    assert plan.cap_price(Side.SELL, D(100), D(15), spec) == D("99.9")
++    native = approval()
++    result = plan.plan_dispatch(native, spec, replace(facts(native), best_opposite=D(90_000)))
++    assert result == plan.Refusal(RiskCode.EXCESSIVE_SLIPPAGE)
++
++
++def test_stop_cannot_be_looser_or_beyond_actual_liquidation() -> None:
++    native = approval()
++    assert isinstance(
++        plan.plan_dispatch(
++            native, make_spec(), replace(facts(native), liquidation_price=D(82_000))
++        ),
++        plan.Refusal,
++    )
++    assert isinstance(
++        plan.plan_dispatch(native, make_spec(), replace(facts(native), liquidation_price=None)),
++        plan.Refusal,
++    )
++
++
++def test_quantity_cover_cannot_keep_unfilled_remainder() -> None:
++    native = approval()
++    inputs = facts(native)
++    caps = inputs.capabilities.model_copy(update={"close_position_stop": CapabilityStatus.REFUSED})
++    result = plan.plan_dispatch(
++        native,
++        make_spec(),
++        replace(inputs, capabilities=caps, remainder_policy=plan.RemainderPolicy.KEEP_UNTIL_EXPIRY),
++    )
++    assert isinstance(result, plan.Refusal)
++
++
++def test_twap_is_off_for_live_and_requires_distinct_native_slice_keys() -> None:
++    native = approval()
++    assert isinstance(
++        plan.twap_schedule(
++            native,
++            ((D(82_760), D(1)),),
++            (),
++            now_mono_ns=0,
++            interval_ns=1,
++            max_slices=3,
++            depth_fraction_trigger=D("0.1"),
++        ),
++        plan.Refusal,
++    )
++
++
++@pytest.mark.parametrize(
++    ("label", "symbol"),
++    [
++        ("fapi", "BTCUSDT"),
++        ("fapi", "BTCUSDC"),
++        ("fapi", "BTCUSDT_261225"),
++        ("fapi", "TSLAUSDT"),
++        ("fapi", "XAUUSDT"),
++        ("dapi", "BTCUSD_PERP"),
++        ("dapi", "BTCUSD_261225"),
++    ],
++)
++def test_seven_captured_contract_filter_and_identity_plan_goldens(label: str, symbol: str) -> None:
++    # Exact P4 R3 tracked captures of 2026-10-15, without re-fetch/rebuild.
++    spec = captured_spec(symbol)
++    assert spec.venue is (ContractVenue.USD_M if label == "fapi" else ContractVenue.COIN_M)
++    original = approval()
++    price = D(100) if symbol in {"TSLAUSDT", "XAUUSDT"} else D(100_000)
++    trigger = price * D("0.9")
++    native = ApprovedOrderIntent.model_validate(
++        original.model_copy(
++            update={
++                "venue": spec.venue,
++                "symbol": symbol,
++                "family": spec.family,
++                "quantity": D(1),
++                "quantity_step": spec.step,
++                "price_tick": spec.tick,
++                "entry_price": price,
++                "margin_asset": spec.margin_asset,
++                "stop": original.stop.model_copy(update={"trigger_price": trigger}),
++                "provenance": original.provenance.model_copy(
++                    update={"worst_entry_price": price, "declared_stop": trigger}
++                )
++                if original.provenance is not None
++                else None,
++            }
++        )
++    ).sealed()
++    inputs = facts(native)
++    result = plan.plan_dispatch(native, spec, replace(inputs, liquidation_price=price * D("0.8")))
++    assert isinstance(result, plan.DispatchPlan)
++    assert result.request.key.symbol == symbol
++    assert result.request.key.segment is spec.venue
++    assert result.approved.family is spec.family
++    assert result.request.quantity == D(1)
++    assert result.request.price == price
++    assert result.request.tif is Tif.IOC
++    assert result.protection.stop.trigger_price == trigger
++
++
++def test_system_intent_binds_existing_native_ids_and_never_mints_risk_approval() -> None:
++    key = make_intent().intent_key.model_copy(
++        update={
++            "action": IntentAction.CLOSE,
++            "trade_ref": "trd_" + "0" * 26,
++        }
++    )
++    dispatch_key = DispatchKey(trade_intent_id(key), DispatchPurpose.EMERGENCY, 0, 0)
++    ordinary = dispatch().request
++    assert ordinary.envelope is not None
++    request = type(ordinary).model_validate(
++        ordinary.model_copy(
++            update={
++                "dispatch_key": dispatch_key,
++                "side": Side.SELL,
++                "reduce_only": True,
++                "stp": StpMode.EXPIRE_MAKER,
++                "client_id": client_id(
++                    dispatch_key, ClientIdRole.EMG, BookLetter.LIVE, key.venue, 0
++                ),
++                "envelope": replace(
++                    ordinary.envelope, origin=GateOrigin.SYSTEM, effect=GateEffect.RISK_REDUCING
++                ),
++            }
++        ),
++        strict=True,
++    )
++    result = plan.system_intent(DispatchPurpose.EMERGENCY, key.trigger_ref, key, request)
++    assert result.origin is GateOrigin.SYSTEM
++    assert result.request == request
++    with pytest.raises(ValueError, match="E2_SYSTEM_RISK_INCREASE"):
++        plan.system_intent(
++            DispatchPurpose.EMERGENCY,
++            key.trigger_ref,
++            key,
++            request.model_copy(update={"reduce_only": False}),
++        )
++    with pytest.raises(ValueError, match="E2_SYSTEM_IDENTITY_MISMATCH"):
++        plan.system_intent(DispatchPurpose.EMERGENCY, "different-event", key, request)
++
++
++def test_twap_uses_explicit_slice_keys_and_never_counts_depth_beyond_the_cap() -> None:
++    native = approval().model_copy(update={"book": RiskBook.PAPER, "quantity": D("0.006")}).sealed()
++    keys = tuple(
++        DispatchKey(native.intent_id, DispatchPurpose.PRIMARY, 0, index) for index in range(3)
++    )
++    result = plan.twap_schedule(
++        native,
++        ((D(82_760), D("0.02")), (D(90_000), D(1000))),
++        keys,
++        now_mono_ns=123,
++        interval_ns=10,
++        max_slices=3,
++        depth_fraction_trigger=D("0.1"),
++    )
++    assert isinstance(result, tuple)
++    assert [item.quantity for item in result] == [D("0.002")] * 3
++    assert sum((item.quantity for item in result), D(0)) == D("0.006")
++    assert [item.due_mono_ns for item in result] == [123, 133, 143]
++    assert [item.key.slice for item in result] == [0, 1, 2]
++    refused = plan.twap_schedule(
++        native,
++        ((D(82_760), D("0.02")),),
++        (keys[0], keys[0], keys[0]),
++        now_mono_ns=123,
++        interval_ns=10,
++        max_slices=3,
++        depth_fraction_trigger=D("0.1"),
++    )
++    assert isinstance(refused, plan.Refusal)
++
++
++def protection_context() -> tuple[plan.ProtectionContext, tuple[VenueFill, ...], VenueCapabilities]:
++    own = trade_cases.trade()
++    position = trade_cases.proof(own).position.result.snapshot
++    assert position is not None
++    ordinary = dispatch()
++    assert ordinary.request.envelope is not None
++    envelope = replace(
++        ordinary.request.envelope,
++        effect=GateEffect.RISK_REDUCING,
++        declared_stop=D(90),
++        worst_entry_price=D(100),
++    )
++    inputs = facts(approval())
++    context = plan.ProtectionContext(
++        trade=own,
++        revision=0,
++        position=position,
++        spec=make_spec(),
++        dispatch_key=DispatchKey(ordinary.approved.intent_id, DispatchPurpose.PROTECT_STOP, 0, 0),
++        envelope=envelope,
++        now_mono_ns=trade_cases.NOW,
++        position_observed_mono_ns=trade_cases.NOW,
++        max_position_age_ns=1000,
++        remainder_policy=plan.RemainderPolicy.CANCEL_AFTER_FIRST_FILL,
++    )
++    fill = VenueFill(
++        scope=own.scope,
++        key=own.key,
++        trade_id="native-fill",
++        order_id="native-entry",
++        client_id=own.entry_client_id,
++        side=Side.BUY,
++        quantity=D(2),
++        price=D(100),
++        commission=None,
++        commission_asset=None,
++        realized_pnl=None,
++        event_time_ms=1,
++        ownership=Ownership.OWN,
++    )
++    return context, (fill,), inputs.capabilities
++
++
++def test_protection_plan_uses_actual_position_and_unique_owned_fills() -> None:
++    context, fills, caps = protection_context()
++    result = plan.plan_protection(context, fills, caps)
++    assert isinstance(result, plan.ProtectionPlan)
++    assert result.stop.side is Side.SELL
++    assert result.stop.close_position is True
++    assert result.stop.quantity is None
++    assert result.stop.trigger_price == D(90)
++    assert result.stop.working_type.value == "MARK_PRICE"
++    assert result.stop.price_protect is False
++    assert result.deadline_mono_ns == trade_cases.DEADLINE
++    for bad in (
++        (),
++        (fills[0], fills[0]),
++        (fills[0].model_copy(update={"ownership": Ownership.FOREIGN}),),
++    ):
++        assert isinstance(plan.plan_protection(context, bad, caps), plan.Refusal)
++
++
++def test_stale_or_unbound_position_cannot_make_a_protection_plan() -> None:
++    context, fills, caps = protection_context()
++    assert isinstance(
++        plan.plan_protection(replace(context, now_mono_ns=trade_cases.NOW + 1001), fills, caps),
++        plan.Refusal,
++    )
++    assert isinstance(
++        plan.plan_protection(
++            replace(context, position=context.position.model_copy(update={"mark_price": None})),
++            fills,
++            caps,
++        ),
++        plan.Refusal,
++    )
+--- a/tests/unit/execution/test_oms_properties.py
++++ b/tests/unit/execution/test_oms_properties.py
+@@ -327,3 +327,101 @@
+     assert {"FREEZE_ENTRY", "KEEP_RESERVATION", "VERIFY_ORDER"} <= {
+         effect.kind.value for effect in unknown_effects
+     }
++
++
++# E2 intent/trade properties: original full dcc6 bytes above remain unchanged.
++# isort: off
++from tests.unit.execution import test_intent_table as _op2_cases  # noqa: E402
++from tests.unit.execution import test_trade_table as _trade_cases  # noqa: E402
++# isort: on
++
++
++@given(
++    repeats=st.integers(min_value=1, max_value=12),
++    changed_size=st.integers(min_value=1, max_value=10),
++    elapsed_ns=st.integers(min_value=0, max_value=4_000_000_000),
++)
++def test_op2_approved_payload_immutable_and_one_tx1_dispatch(
++    repeats: int, changed_size: int, elapsed_ns: int
++) -> None:
++    current = _op2_cases.approved()
++    assert current.approval is not None
++    original = current.approval.model_dump()
++    original_hash = current.approval.approval_hash
++    evidence = _op2_cases.tx(current, elapsed_ns=elapsed_ns)
++    dispatch_effects = 0
++    for _ in range(repeats):
++        current, effects = _op1_machine.intent_step(current, evidence)
++        dispatch_effects += sum(effect.value == "DISPATCH_RECORDED" for effect in effects)
++        assert current.state.value == "DISPATCHED"
++        assert current.approval is not None
++        assert current.approval.model_dump() == original
++        assert current.approval.approval_hash == original_hash
++        assert len(current.dispatch_keys) == 1
++        assert current.dispatch_keys[0] == evidence.request.dispatch_key
++    assert dispatch_effects == 1
++    assert current.approval is not None
++    assert current.verdict is not None
++    replacement = current.approval.model_copy(
++        update={"quantity": _op1_cases.D(changed_size) * current.approval.quantity_step}
++    ).sealed()
++    late = _op1_machine.IntentDecisionEvidence(current.created_utc_ns, current.verdict, replacement)
++    unchanged, effects = _op1_machine.intent_step(current, late)
++    assert unchanged == current
++    assert [effect.value for effect in effects] == ["RISK.DUPLICATE_INTENT"]
++
++
++@given(
++    actions=st.lists(
++        st.sampled_from(["timer", "unknown", "verify", "ordinary", "emergency"]),
++        min_size=1,
++        max_size=12,
++    )
++)
++def test_op1_trade_alarm_can_only_be_discharged_by_verified_cover_or_emergency(
++    actions: list[str],
++) -> None:
++
++    current = _trade_cases.trade(_op1_machine.TradeState.OPEN_UNPROTECTED)
++    deadline = current.protection_deadline_mono_ns
++    for index, action in enumerate(actions):
++        before = current
++        now = _trade_cases.DEADLINE + index + 1
++        evidence: _op1_machine.TradeEvidence
++        if action == "timer":
++            evidence = _op1_machine.TimerEvidence(now)
++        elif action == "unknown":
++            evidence = _op1_machine.TradeCommandEvidence(
++                _op1_machine.TradeAction.UNCERTAIN, None, now, None
++            )
++        elif action == "verify":
++            evidence = _op1_machine.TradeReconcileEvidence(
++                _trade_cases.proof(current, now=now), None, None
++            )
++        else:
++            kind = (
++                _op1_machine.TradeAction.CLOSE
++                if action == "ordinary"
++                else _op1_machine.TradeAction.EMERGENCY_CLOSE
++            )
++            evidence = _op1_machine.TradeCommandEvidence(
++                kind, _trade_cases.close_request(current), now, None
++            )
++        try:
++            current, effects = _op1_machine.trade_step(before, evidence)
++        except ValueError:
++            # The literal illegal-edge oracle does not read a product transition table.
++            assert action in {"ordinary", "emergency"}
++            assert before.state.value not in {"OPEN_PROTECTED", "OPEN_UNPROTECTED"} or (
++                action == "ordinary" and before.state.value == "OPEN_UNPROTECTED"
++            )
++            continue
++        assert current.protection_deadline_mono_ns == deadline
++        if before.state.value == "OPEN_UNPROTECTED" and current.state.value != "OPEN_UNPROTECTED":
++            assert (
++                (action == "verify" and current.state.value == "OPEN_PROTECTED")
++                or (action == "emergency" and current.state.value == "CLOSING")
++                or (action == "unknown" and current.state.value == "UNKNOWN")
++            )
++        if action == "timer" and before.state.value in {"OPEN_UNPROTECTED", "UNKNOWN"}:
++            assert "EMERGENCY_CLOSE" in {effect.value for effect in effects}

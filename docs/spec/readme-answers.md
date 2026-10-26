@@ -1161,3 +1161,8 @@ User: «أفضل بداية لكيمي حاليًا المرحلة 17: البو�
 Start Kimi Code on Phase 17 portal work in specifically claimed files with explicit data contracts while execution and brain wiring continue in their existing lanes. The first bounded slice is the pure L0 display kernel in NEW `src/trader_domain/portal_view.py` and NEW `tests/unit/domain/test_portal_view.py`, on a separate branch/worktree. It excludes contended execution/brain/config files, portal routes, credential handling, final deployment and production wiring.
 
 This scheduling choice does not mark earlier phases, FN0 or Phase 17 accepted and does not waive dependency validation, authoritative gates, ARM qualification, independent integrated review, verified merge or release/deployment requirements. No LIVE/paid request or secret access is authorized.
+
+
+## 2026-10-26 — Portal ownership and phases 5-16 continuation
+
+The user confirms Kimi owns Phase17 portal and directs ROOT to coordinate what each phase exposes there. ROOT continues5-16 toward requested completion today, with full scope, required gates, integrated independent review, verified merges/release and current documentation; no duplicated completed work or overlapping Kimi files. The deadline/continuation waive no acceptance, secret isolation or LIVE/paid-request gates. Current FN0 ownership remains in HANDOFF. Coordination uses existing P17PLAN and pinned interface packet.

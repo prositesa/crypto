@@ -181,9 +181,12 @@ def _core_peer_uids(value: tuple[int, ...]) -> tuple[int, ...]:
     return value
 
 
+# The after-validator owns nonempty/unique/allowed semantics after strict item parsing.
+# Generic min_length also emits too_short when every supplied item fails int_type;
+# retain truthful minItems metadata without adding a derived empty-list error.
 CorePeerUids = Annotated[
     tuple[Annotated[int, Field(strict=True)], ...],
-    Field(min_length=1),
+    Field(json_schema_extra={"minItems": 1}),
     AfterValidator(_core_peer_uids),
 ]
 

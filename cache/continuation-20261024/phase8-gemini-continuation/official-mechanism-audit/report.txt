@@ -1,0 +1,20 @@
+اكتمل تدقيق المصدر والوثائق الرسمية بتاريخ 2026-10-26؛ تبقى جاهزية Gemini التشغيلية HELD.
+
+AGY هو Antigravity CLI الرسمي من Google، والنسخة المحفوظة في المشروع 1.3.5. تدعم Google تسجيل الحساب والتشغيل المباشر headless، لكن FAQ الحالي يستثني دمج agy داخل تطبيقات أو وكلاء خارجيين من دعم خطط المستهلك. تطبيق CRYPTO يحيط بالأداة بهذه الصورة بحسب المصدر؛ لذلك ثبوت رسمية الأداة لا يثبت دعم Google لهذا الدمج. قرار المستخدم السابق بتحمل شروط المزود باقٍ ولا تنشأ بوابة موافقة جديدة.
+
+المخطط الرسمي الحالي يصف enableTelemetry في settings.json بأنه مهمل ولا يقرأ، بينما يصف toolPermission=strict وuseG1Credits=false. لا يثبت هذا سلوك النسخة 1.3.5، ولا يحول merge_settings النقي إلى تطبيق إعدادات فعلي. الوثائق توثق auto-update بالقيمة true، بينما التحضير المثبت يستخدم 1؛ دلالتها في 1.3.5 غير مؤهلة بمصدر تشغيل عام.
+
+المسار البرمجي الأقرب من الأدلة الحالية هو تحديث سجل Gemini المعلوماتي الموجود في brain_catalog.py واختباراته فقط: مصدر FAQ مباشر وتاريخ فحص خاص بـGemini ووصف صريح لعدم دعم consumer-wrapper، مع بقاء تحمل المستخدم للمخاطر وعدم جعله بوابة تفعيل. لا يحتاج هذا إعادة بناء parser أو تغيير النموذج أو الدخول. بعده تبقى فجوة التطبيق الفعلي للإعدادات وتأهيل النسخة/العزل وإصدار CLI عند مالك attestd/IMAGE؛ لا ينبغي بناء writer يزعم إطفاء telemetry اعتمادًا على المفتاح الحالي وحده.
+
+البدائل الرسمية البرمجية الموثقة هي Gemini Enterprise/Google Cloud أو SDK/API. توثيق SDK البرمجي يسمي API key أو Cloud credentials أو النماذج المحلية، ولا يثبت OAuth للاشتراك الاستهلاكي داخل تطبيق Python عام. لم نعتمد بديلًا أو نثبت حزمة أو نغير الحساب.
+
+تقرير JSON يثبت 24 مسارًا محليًا، وروابط المصادر وتواريخها، وcommit رسمي GeminiCLI cd1b45c2 بتاريخ23أكتوبر وAGY bf1e6e6d بتاريخ24أكتوبر (changelog1.4.7). هذان مرجعان حاليان للوثائق/المستودع وليسا هوية binary1.3.5 المثبت؛ المستودع العام لـAGY لا يحتوي implementation التشغيل.
+
+المراجع:
+- https://antigravity.google/docs/faq/
+- https://antigravity.google/schemas/v1/settings.json
+- https://antigravity.google/docs/install/
+- https://antigravity.google/docs/sdk/overview/
+- https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/
+
+لا تعديل مصدر أو Git أو HANDOFF، ولا اختبارات تنفيذية أو SSH أو تسجيل دخول أو طلبات استدلال. Gemini OWN3 ثابت بايتًا، وBound2 لم يمس.

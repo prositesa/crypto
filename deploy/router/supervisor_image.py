@@ -289,7 +289,7 @@ def execute_wrapper(
             descriptor = keys.pipe(uid=CORE_UID)
             try:
                 os.dup2(descriptor, FD3, inheritable=True)
-                os.set_inheritable(FD3, True)
+                os.set_inheritable(FD3, True)  # noqa: FBT003 -- Native owned FIFO transfer flag.
             finally:
                 if descriptor != FD3:
                     os.close(descriptor)

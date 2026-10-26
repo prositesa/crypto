@@ -331,13 +331,19 @@ image.RELEASES = release.parent
 image.DEPLOY_UID = os.geteuid()
 image.CORE_UID = os.geteuid()
 image.read_pid1_payload = lambda: bytearray(b'current=innocent-native-fixture\nnext=\n')
-k = SimpleNamespace(harden_root=lambda: None, KeyPayload=kernel.KeyPayload, ServiceSpec=kernel.ServiceSpec)
+k = SimpleNamespace(
+    harden_root=lambda: None, KeyPayload=kernel.KeyPayload, ServiceSpec=kernel.ServiceSpec
+)
 original_exec = os.execve
 def native_exec(_path, argv, env):
     assert argv[:3] == ('/usr/bin/setpriv', '--reuid=1001', '--regid=1001')
     assert '--no-new-privs' in argv and '--bounding-set=-all' in argv
     assert '--vault-key-fd' in argv and argv[-4:] == ('--vault-key-fd', '3', 'vault', 'status')
-    check = "import os; assert os.read(3, 128) == b'current=innocent-native-fixture\\nnext=\\n'; print('NATIVE_FIFO_TRANSFERRED')"
+    check = (
+        'import os; assert os.read(3, 128) == '
+        "b'current=innocent-native-fixture\\nnext=\\n'; "
+        "print('NATIVE_FIFO_TRANSFERRED')"
+    )
     original_exec(sys.executable, (sys.executable, '-I', '-c', check), env)
 os.execve = native_exec
 image.execute_wrapper(k, 'vault', release, ('vault', 'status'))

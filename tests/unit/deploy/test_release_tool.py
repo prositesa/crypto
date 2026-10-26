@@ -463,7 +463,7 @@ def test_failed_stage_open_does_not_poison_subsequent_install(
 def test_failed_stage_chown_does_not_poison_subsequent_install(
     root: release.Directory, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    original = release.os.chown
+    original = os.chown
     failed = False
 
     def fail_once(path: object, uid: int, gid: int, **kwargs: object) -> None:
@@ -473,12 +473,12 @@ def test_failed_stage_chown_does_not_poison_subsequent_install(
             raise OSError(errno.EPERM, "synthetic stage-chown failure")
         original(path, uid, gid, **kwargs)
 
-    monkeypatch.setattr(release.os, "chown", fail_once)
+    monkeypatch.setattr(os, "chown", fail_once)
     receiver = release.Receiver(root, UnitCommands(), None, None)
     data = bundle()
     with pytest.raises(OSError, match="synthetic stage-chown failure"):
         receiver.install(data)
-    monkeypatch.setattr(release.os, "chown", original)
+    monkeypatch.setattr(os, "chown", original)
     assert receiver.install(data)["state"] == "STAGED"
 
 
@@ -492,8 +492,8 @@ def test_failed_create_never_removes_replacement_directory(
         directory: release.Directory, child_name: str, *, group: int | None = None
     ) -> release.Directory:
         if directory is root and child_name == name:
-            release.os.rename(name, "retained-original", src_dir_fd=root.fd, dst_dir_fd=root.fd)
-            release.os.mkdir(name, 0o750, dir_fd=root.fd)
+            os.rename(name, "retained-original", src_dir_fd=root.fd, dst_dir_fd=root.fd)
+            os.mkdir(name, 0o750, dir_fd=root.fd)
             (root.path / name / "foreign-marker").write_bytes(b"retained")
             raise OSError(errno.EMFILE, "synthetic replacement")
         return original(directory, child_name, group=group)
@@ -508,7 +508,7 @@ def test_failed_create_never_removes_replacement_directory(
 def test_failed_first_stage_stat_preserves_unknown_inode_without_poisoning_next_install(
     root: release.Directory, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    original = release.os.stat
+    original = os.stat
     created: list[tuple[str, tuple[int, int]]] = []
 
     def fail_once(path: Any, *args: Any, **kwargs: Any) -> os.stat_result:
@@ -523,12 +523,12 @@ def test_failed_first_stage_stat_preserves_unknown_inode_without_poisoning_next_
             raise OSError(errno.EIO, "synthetic first-stage-stat refusal")
         return original(path, *args, **kwargs)
 
-    monkeypatch.setattr(release.os, "stat", fail_once)
+    monkeypatch.setattr(os, "stat", fail_once)
     receiver = release.Receiver(root, UnitCommands(), None, None)
     data = bundle()
     with pytest.raises(OSError, match="synthetic first-stage-stat refusal"):
         receiver.install(data)
-    monkeypatch.setattr(release.os, "stat", original)
+    monkeypatch.setattr(os, "stat", original)
     assert len(created) == 1
     name, identity = created[0]
     outcome = None

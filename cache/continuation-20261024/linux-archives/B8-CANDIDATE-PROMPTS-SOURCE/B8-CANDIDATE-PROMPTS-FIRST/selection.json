@@ -1,0 +1,17 @@
+{
+  "head": "1b4bd7330fb733d5dd301ddac5c11f7cf7ac54b0",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\B8-CANDIDATE-PROMPTS-SOURCE\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "B8-CANDIDATE-PROMPTS-FIRST",
+    "--",
+    "tests/unit/brain/test_prompts.py",
+    "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract"
+  ]
+}

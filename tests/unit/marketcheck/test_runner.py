@@ -638,7 +638,7 @@ def test_the_watch_set_is_taken_over_before_the_hub_can_apply_its_own(
 ) -> None:
     # A coarse look at the listings lets the hub start streaming first; the early take-over keeps
     # it from subscribing the reference set that the plan is about to replace.
-    monkeypatch.setattr("trader.sys.marketcheck.runner.LISTING_POLL_NS", 3_000_000_000)
+    monkeypatch.setattr("trader.admin.ctl.marketcheck.runner.LISTING_POLL_NS", 3_000_000_000)
     rig, _, facts = run_check(CheckPlan(symbols=("ETHUSDT",)))
     assert facts.watch.watched == ("ETHUSDT",)
     names = subscribed_names(rig)

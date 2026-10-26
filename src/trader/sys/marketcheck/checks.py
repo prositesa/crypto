@@ -24,6 +24,11 @@ A check id matches ``^[A-Za-z0-9][A-Za-z0-9._-]{1,63}$`` and never contains symb
 of a book check is in its ``observed``; its id carries the position in the watch set).
 """
 
+# Static compatibility exports; one implementation lives under trader.admin.ctl.
+
+from trader.admin.ctl.marketcheck.checks import (
+    all_checks,
+)
 from trader.sys.marketcheck.checks_data import (
     book_checks,
     check_book_top,
@@ -51,42 +56,38 @@ from trader.sys.marketcheck.checks_listing import (
     check_listing_families,
     check_listing_parse,
 )
-from trader.sys.marketcheck.checks_streams import (
-    check_stream_control,
-    feed_checks,
-    route_checks,
-)
+from trader.sys.marketcheck.checks_streams import check_stream_control, feed_checks, route_checks
 from trader.sys.marketcheck.facts import MarketFacts
 from trader.sys.preflight.model import CheckResult
 from trader_domain.contract_family import ContractVenue
 
-
-def all_checks(facts: MarketFacts) -> tuple[CheckResult, ...]:
-    """Every check of the market check on ``facts``, in the order of the report."""
-    return (
-        check_ready(facts),
-        check_watch(facts),
-        check_clock(facts),
-        check_listing_parse(facts),
-        check_listing_families(facts),
-        check_listing_cross(facts, ContractVenue.USD_M),
-        check_listing_cross(facts, ContractVenue.COIN_M),
-        *route_checks(facts),
-        check_stream_control(facts),
-        *feed_checks(facts),
-        check_mark(facts),
-        check_book_top(facts),
-        check_price(facts),
-        *book_checks(facts),
-        check_pu_chain(facts),
-        check_top_crosscheck(facts),
-        check_candles(facts),
-        check_latency(facts),
-        check_rest_rtt(facts),
-        check_loop_lag(facts),
-        check_reconnects(facts),
-        check_resume(facts),
-        check_reconcile(facts),
-        check_counters(facts),
-        check_breadth(facts),
-    )
+__all__ = [
+    "CheckResult",
+    "ContractVenue",
+    "MarketFacts",
+    "all_checks",
+    "book_checks",
+    "check_book_top",
+    "check_breadth",
+    "check_candles",
+    "check_clock",
+    "check_counters",
+    "check_latency",
+    "check_listing_cross",
+    "check_listing_families",
+    "check_listing_parse",
+    "check_loop_lag",
+    "check_mark",
+    "check_price",
+    "check_pu_chain",
+    "check_ready",
+    "check_reconcile",
+    "check_reconnects",
+    "check_rest_rtt",
+    "check_resume",
+    "check_stream_control",
+    "check_top_crosscheck",
+    "check_watch",
+    "feed_checks",
+    "route_checks",
+]

@@ -1,0 +1,35 @@
+{
+  "schema": "E2-whole-P-file-dev-timing-helper-source-ready-v1",
+  "status": "CACHE_HELPER_READY_SYNTAX_PARSER_ONLY_NOT_EXECUTED_ROOT_REVIEW_REQUIRED",
+  "helper_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\dev-timing-preparation\\run_whole_pfile_dev_timing_v1.py",
+  "helper_sha256": "988ad692789ae13b70e04d53f50a00a5fd9cf9b38e7000f1b719b445131e50c5",
+  "validation_sha256": "5b4fc09acb7df281f1fc92d28dcc635cbc742dac03b0ed1cbf6644123a44098c",
+  "README_sha256": "df7391d3b9cf10e1eb285a50aa6739724d638ef077ae247d27a5a2dc807f2f97",
+  "primary_plan_sha256": "bf8db966e37f713c26dc41530d2b57e439b3ed56be62328182a0e05ed0ae15ac",
+  "primary_line": 1182,
+  "primary_quote": "Acceptance: P5-E2 GREEN; P-file 1 under 1.5 s at dev.",
+  "interpretation": "ROOT explicit whole test_oms_properties.py command; primary has no alternate call-only metric found.",
+  "future_exact_scope": {
+    "official_gate": "archive/source/scripts/linux_gate.py pytest",
+    "leg": "B",
+    "profile": "dev",
+    "whole_file": "tests/unit/execution/test_oms_properties.py",
+    "flags": [
+      "--hypothesis-profile=dev",
+      "--durations=0"
+    ],
+    "threshold": "literal pytest reported whole-file seconds <1.5; equality fails",
+    "call_durations": "diagnostic raw only; never acceptance",
+    "source_ZIP_manifest": "full pre/post pin verification; ZIP member pins prechecked",
+    "image": "official source-derived tag/key/base plus minimal Docker ID/key/arch/OS before/after",
+    "execution_count": "one per final archive; exclusive reservation, no retry/overwrite"
+  },
+  "native_Docker_official_gate_runs": 0,
+  "product_imports": 0,
+  "source_tests_Git_docs_edits": 0,
+  "old_OP4_thorough_replayed": false,
+  "settings_profile_examples_threshold_changed": false,
+  "bounded_timing_acceptance": false,
+  "whole_E2_phase_acceptance": false,
+  "ROOT_next": "Independently review helper, finish current-source thorough trials, then execute exactly once on final frozen archive. Preserve actual raw/result and diagnose any RED without substituting per-call durations."
+}

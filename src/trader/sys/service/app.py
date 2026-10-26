@@ -327,6 +327,7 @@ async def _start_brain(
     owned: AsyncExitStack,
     hub: PublicMarketHub,
     exchange_time: OwnedExchangeTime,
+    core: ServerPort,
 ) -> None:
     if ports.brain_factory is None:
         return
@@ -336,6 +337,8 @@ async def _start_brain(
         if type(brain) is BrainService:
             bind_market(brain, settings, hub, exchange_time)
         await brain.start()
+        if type(brain) is BrainService and type(core) is CoreServer and brain.admin is not None:
+            core.bind_brain_admin(brain.admin)
     except (OSError, ValueError, RuntimeError):
         # B7 failure is isolated: preserve actual MarketHub/Core/vault state.
         ports.log.emit("brain", state="REFUSED", reason="OWNER_OR_CONTEXT_UNAVAILABLE")
@@ -395,7 +398,7 @@ async def run_service(
         )
         owned.push_async_callback(server.close)
         await server.start()
-        await _start_brain(settings, ports, owned, runtime.hub, runtime.exchange_time)
+        await _start_brain(settings, ports, owned, runtime.hub, runtime.exchange_time, server)
         heartbeat = Heartbeat(Path(settings.bootstrap.paths.run_dir))
         owned.callback(heartbeat.close)
         health.service_state = "RUNNING"

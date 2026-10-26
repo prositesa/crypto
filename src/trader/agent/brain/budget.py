@@ -125,6 +125,19 @@ class CallBudget:
         self._anchor_mono: int | None = None
         self._anchor_utc: int | None = None
 
+    def configure(self, settings: BrainSettings) -> None:
+        """Replace only validated limits; never reset ledger or clock progress anchors."""
+        if type(settings) is not BrainSettings:
+            raise ValueError("BRAIN_SETTINGS_REFUSED")
+        fresh = BrainSettings(
+            settings.budgets,
+            settings.enabled,
+            settings.max_concurrent_calls,
+            settings.configured_cadence_s,
+            settings.frame_timeout_ms,
+        )
+        self._settings = fresh
+
     def _now(self) -> int:
         utc, mono = _time(self._clock.now_utc_ns()), _time(self._clock.monotonic_ns())
         if self._last_mono is not None and (

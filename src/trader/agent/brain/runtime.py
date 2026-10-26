@@ -57,6 +57,7 @@ if TYPE_CHECKING:
     from trader_domain.brain_pack import EvidencePack
 
 _FAULT_TRIP = 3
+_MODEL_KEY_FIELDS = 2
 
 # AMENDMENT6 moves brn peers30 above the unchanged provider CLI uid table.
 RUNNER_UID_OF = MappingProxyType({provider: uid + 30 for provider, uid in UID_OF.items()})
@@ -160,6 +161,62 @@ class BrainRuntime:
     @property
     def available(self) -> bool:
         return not self._closed and not self._broken and not self.journal.broken
+
+    def check_configuration(
+        self, settings: BrainSettings, models: Mapping[tuple[ProviderId, str], str]
+    ) -> None:
+        """Synchronous Core-owner preflight; no dispatch or clock/ledger replacement."""
+        if not self.available or type(settings) is not BrainSettings:
+            raise RuntimeRefusedError("CORE_OWNER_REQUIRED")
+        BrainSettings(
+            settings.budgets,
+            settings.enabled,
+            settings.max_concurrent_calls,
+            settings.configured_cadence_s,
+            settings.frame_timeout_ms,
+        )
+        if self._pending or any(not row[3].future.done() for row in self._queue):
+            raise RuntimeRefusedError("CONFIGURATION_CALLS_BUSY")
+        for key, model in models.items():
+            if type(key) is not tuple or len(key) != _MODEL_KEY_FIELDS:
+                raise RuntimeRefusedError("CONFIGURED_MODEL_REQUIRED")
+            provider, role = key
+            if (
+                type(provider) is not ProviderId
+                or type(role) is not str
+                or role not in {"forecaster", "advisor", "final"}
+                or type(model) is not str
+            ):
+                raise RuntimeRefusedError("CONFIGURED_MODEL_REQUIRED")
+            spec = self._specs.get(provider)
+            if spec is None or not model_accepted(spec, model):
+                raise RuntimeRefusedError("CONFIGURED_MODEL_REQUIRED")
+
+    def configure(
+        self, settings: BrainSettings, models: Mapping[tuple[ProviderId, str], str]
+    ) -> None:
+        self.check_configuration(settings, models)
+        fresh = BrainSettings(
+            settings.budgets,
+            settings.enabled,
+            settings.max_concurrent_calls,
+            settings.configured_cadence_s,
+            settings.frame_timeout_ms,
+        )
+        self.budget.configure(fresh)
+        self.settings, self._models = fresh, dict(models)
+        self._canaries.clear()
+        self._wake.set()
+
+    def refuse_configuration(self) -> None:
+        """A detected uncertain projection disables admission; no market owner is touched."""
+        self._broken = True
+        self._canaries.clear()
+        for row in self._queue:
+            self._refuse(row[3], "BRAIN_OWNER_FAILED")
+        for pending in self._pending.values():
+            self._refuse(pending.queued, "BRAIN_OWNER_FAILED")
+        self._wake.set()
 
     def security(
         self,

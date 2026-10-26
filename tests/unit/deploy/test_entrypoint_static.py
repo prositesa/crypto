@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import shlex
 import subprocess
 import sys
@@ -203,3 +204,57 @@ print(json.dumps({'digest': hashlib.sha256(data).hexdigest(),
     }
     if current:
         assert current.encode() not in result.stdout
+
+
+@pytest.mark.parametrize(
+    ("uid", "gid", "mode", "kind", "mapping", "accepted"),
+    [
+        (0, 0, 0o755, "dir", "0 0 65535\n", True),
+        (0, 0, 0o644, "file", "0 0 65535\n", True),
+        (1001, 1001, 0o755, "dir", "0 0 65535\n", False),
+        (1002, 1002, 0o755, "dir", "0 0 65535\n", False),
+        (1003, 1003, 0o755, "dir", "0 0 65535\n", False),
+        (0, 1004, 0o775, "dir", "0 0 65535\n", False),
+        (0, 1005, 0o775, "dir", "0 0 65535\n", False),
+        (65534, 0, 0o755, "dir", "0 0 65534\n", True),
+        (65534, 0, 0o755, "dir", "0 0 65535\n", False),
+        (65534, 0, 0o755, "dir", "", False),
+        (65534, 0, 0o755, "dir", "bad map\n", False),
+        (65534, 0, 0o755, "dir", "0 0 65534 extra\n", False),
+        (65534, 0, 0o644, "file", "0 0 65534\n", False),
+        (0, 0, 0o777, "dir", "0 0 65535\n", False),
+    ],
+)
+def test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups(
+    tmp_path: Path, uid: int, gid: int, mode: int, kind: str, mapping: str, *, accepted: bool
+) -> None:
+    target = tmp_path / "element"
+    if kind == "dir":
+        target.mkdir()
+    else:
+        target.write_text("public-key-fixture", encoding="ascii")
+    os.chown(target, uid, gid)
+    target.chmod(mode)
+    uid_map = tmp_path / "uid-map"
+    uid_map.write_text(mapping, encoding="ascii")
+    entry = source("entrypoint.sh")
+    script = (
+        "overflow_uid=65534\n"
+        + function(entry, "fallback_uid_unavailable")
+        + function(entry, "auth_fallback_element")
+        + "auth_fallback_element "
+        + " ".join(shlex.quote(str(value)) for value in (target, uid_map, kind))
+    )
+    result = subprocess.run(["/bin/dash", "-c", script], capture_output=True, timeout=5, check=False)
+    assert result.returncode == (0 if accepted else 1), result.stderr.decode()
+    assert not result.stdout
+
+
+def test_strict_modes_fallback_guards_both_written_key_paths_and_all_ancestors() -> None:
+    entry = source("entrypoint.sh")
+    assert 'auth_fallback_path_safe "$AUTH_FILE" /proc/self/uid_map' in entry
+    assert 'auth_fallback_path_safe "$DEPLOY_AUTH_FILE" /proc/self/uid_map' in entry
+    guard = function(entry, "auth_fallback_path_safe")
+    assert 'auth_fallback_element "$ap_path" "$2" "$ap_kind" || return 1' in guard
+    assert '[ "$ap_path" != / ] || return 0' in guard
+    assert 'path_up "$ap_path"; ap_path=$UP; ap_kind=dir' in guard

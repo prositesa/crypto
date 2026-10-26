@@ -422,6 +422,51 @@ else
     warn "AUTHORIZED_KEY refused: $REASON."
     warn "Nothing was written: NOBODY CAN LOG IN over SSH until a valid key is set."
 fi
+# Only a proved-unavailable overflow UID may use the historical RouterOS fallback.
+fallback_uid_unavailable() {
+    fu_rows=0
+    case $overflow_uid in '' | *[!0-9]*) return 1 ;; esac
+    [ "${#overflow_uid}" -le 10 ] && [ "$overflow_uid" -le 4294967295 ] || return 1
+    [ -r "$1" ] || return 1
+    while read -r fu_in fu_host fu_count fu_extra; do
+        [ -z "$fu_extra" ] || return 1
+        for fu_value in "$fu_in" "$fu_host" "$fu_count"; do
+            case $fu_value in '' | *[!0-9]*) return 1 ;; esac
+            [ "${#fu_value}" -le 10 ] && [ "$fu_value" -le 4294967295 ] || return 1
+        done
+        [ "$fu_count" -gt 0 ] || return 1
+        if [ "$overflow_uid" -ge "$fu_in" ] && [ "$overflow_uid" -lt $((fu_in + fu_count)) ]; then
+            return 1
+        fi
+        fu_rows=$((fu_rows + 1))
+    done < "$1"
+    [ "$fu_rows" -gt 0 ]
+}
+auth_fallback_element() {
+    [ ! -L "$1" ] || return 1
+    case $3 in
+        file) [ -f "$1" ] || return 1 ;;
+        dir) [ -d "$1" ] || return 1 ;;
+        *) return 1 ;;
+    esac
+    ae_meta=$(stat -c '%u %a' "$1" 2>/dev/null) || return 1
+    [ $((0${ae_meta#* } & 022)) -eq 0 ] || return 1
+    case ${ae_meta% *} in
+        0) return 0 ;;
+        "$overflow_uid") [ "$3" = dir ] && fallback_uid_unavailable "$2" ;;
+        *) return 1 ;;
+    esac
+}
+auth_fallback_path_safe() {
+    ap_path=$1
+    ap_kind=file
+    while :; do
+        auth_fallback_element "$ap_path" "$2" "$ap_kind" || return 1
+        [ "$ap_path" != / ] || return 0
+        path_up "$ap_path"; ap_path=$UP; ap_kind=dir
+    done
+}
+
 # Same strict public-key validator for deploy; no shell/forwarding is granted.
 DEPLOY_AUTH_FILE=$AUTH_DIR/deploy
 DEPLOY_KEY_WRITTEN=
@@ -446,9 +491,9 @@ rm -rf "$WORK_DIR"
 unset AUTHORIZED_KEY
 # What sshd will decide about the key path. If step 1 could not repair it, sshd's StrictModes
 # would refuse the key. That check exists so that nobody but root and the user can change the
-# key file; here trader is the only user, so when trader cannot write the file or any
-# directory above it, this start runs sshd with StrictModes=no (logged), and otherwise
-# StrictModes stays on and nobody can log in.
+# key file. New runtime identities must never own or write any auth ancestor. Only root
+# ancestry and a proved-unavailable RouterOS overflow UID may use the logged fallback;
+# ambiguous ownership, writable groups and mapped non-root owners keep StrictModes on.
 SSHD_OPTS=
 if [ -n "$KEY_WRITTEN" ]; then
     refused=$(strict_refusals "$AUTH_FILE")
@@ -469,11 +514,13 @@ if [ -n "$KEY_WRITTEN" ]; then
                 done
             done
         fi
-        if [ -z "$writable" ]; then
+        if [ -z "$writable" ] && auth_fallback_path_safe "$AUTH_FILE" /proc/self/uid_map \
+            && { [ -z "$DEPLOY_KEY_WRITTEN" ] \
+                || auth_fallback_path_safe "$DEPLOY_AUTH_FILE" /proc/self/uid_map; }; then
             SSHD_OPTS='-o StrictModes=no'
             warn "sshd's StrictModes would refuse the key because of: $refused."
             warn "trader cannot write $AUTH_FILE or any directory above it (checked as trader)," \
-                "so this start runs sshd with StrictModes=no."
+                "all runtime roles are excluded by owner/mode/UID-map checks; StrictModes=no."
         else
             warn "sshd's StrictModes will refuse the key because of: $refused;" \
                 "trader can write: $writable."

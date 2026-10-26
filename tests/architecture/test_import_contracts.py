@@ -23,12 +23,16 @@ from importlinter.domain.contract import InvalidContractOptions
 
 from tests.architecture.rules.contracts import (
     CONTRACTS,
+    CORE_PACKAGES,
     NOT_YET_ENFORCED,
     P5_DISPATCH_SOURCES,
     P5_FUTURE_MODULES,
     P5_TRADE_FACE_SOURCES,
+    P10_ENGINE_PACKAGES,
+    P10_ROOT_ONLY_SOURCES,
     RISK_PACKAGE,
     ROOT_PACKAGES,
+    SATELLITES,
     ContractSpec,
 )
 from tests.architecture.rules.exec_static import ExactOptionalSourcesForbiddenContract
@@ -83,6 +87,9 @@ ENFORCED_CONTRACT_IDS = frozenset(
         "AR-P-05-VENUES",
         "AR-P-05-INV03",
         "AR-B-10-AGENT",
+        "AR-P-10-INTEL",
+        "AR-P-10-PLANS",
+        "AR-P-10-ROOT-ONLY",
     }
 )
 
@@ -285,6 +292,8 @@ def test_phase_5_forbidden_lists_are_pinned_independently_of_the_contract_specs(
             "trader_harness",
             "trader_shim",
             "trader_lab",
+            "trader.plans",
+            "trader.intel",
         },
         "AR-P-05-GUARD": {"trader.risk"},
         "AR-P-05-TRADEFACE": {
@@ -625,7 +634,7 @@ def test_the_risk_contract_forbids_every_other_core_package_of_the_layout() -> N
     satellites = {"trader_harness", "trader_shim", "trader_ctl", "trader_dash", "trader_lab"}
     assert len(core) == 13
     spec = next(spec for spec in CONTRACTS if spec.contract_id == "AR-P-04-RISK")
-    assert spec.options["forbidden_modules"] == frozenset(core | satellites)
+    assert spec.options["forbidden_modules"] == frozenset(core | satellites | {"trader.plans"})
     assert spec.options["source_modules"] == frozenset({RISK_PACKAGE})
     assert spec.scalars["allow_indirect_imports"] is False
 
@@ -659,6 +668,7 @@ def test_the_primitive_contract_has_exact_scope_and_a_supported_registered_plugi
         "trader.sys",
         "trader.marketdata",
         "trader.intel",
+        "trader.plans",
         "trader.risk",
         "trader.execution",
         "trader.recon",
@@ -943,3 +953,44 @@ def test_brain_agent_contract_rejects_a_forbidden_core_import_through_an_indirec
     run = run_import_linter(build_fixture_project(tmp_path, files))
     assert run.returncode == 1, run.output
     assert run.broken() == {_contract_name("AR-B-10-AGENT")}, run.output
+
+
+def test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier() -> None:
+    assert {"trader.intel", "trader.plans"} == P10_ENGINE_PACKAGES
+    assert "trader.plans" in CORE_PACKAGES
+    configured = _configured_contracts()
+    for leaf, home in (("INTEL", "trader.intel"), ("PLANS", "trader.plans")):
+        item = configured[f"AR-P-10-{leaf}"]
+        assert item["type"] == "forbidden"
+        assert set(item["source_modules"]) == {home}
+        assert set(item["forbidden_modules"]) == (CORE_PACKAGES - {home}) | SATELLITES
+        assert item["allow_indirect_imports"] is False
+        assert not item.get("ignore_imports")
+    item = configured["AR-P-10-ROOT-ONLY"]
+    assert set(item["source_modules"]) == P10_ROOT_ONLY_SOURCES
+    assert set(item["forbidden_modules"]) == {
+        "trader.intel",
+        "trader.intel.**",
+        "trader.plans",
+        "trader.plans.**",
+    }
+    assert item["as_packages"] is False
+    assert item["allow_indirect_imports"] is False
+    assert not item.get("ignore_imports")
+    for forbidden in ("trader.**", "trader.sys.**"):
+        assert forbidden not in P10_ROOT_ONLY_SOURCES
+    for home in (*P10_ENGINE_PACKAGES, "trader.sys.service", "trader.sys.service.wiring"):
+        assert not any(_phase_5_pattern_covers(home, p) for p in P10_ROOT_ONLY_SOURCES)
+    paths = python_files("src/trader", *("src/" + name for name in SATELLITES))
+    assert paths
+    for path in paths:
+        parts = list(path.relative_to(PROJECT_ROOT / "src").with_suffix("").parts)
+        if parts[-1] == "__init__":
+            parts.pop()
+        module = ".".join(parts)
+        if any(
+            module == home or module.startswith(home + ".")
+            for home in ("trader.intel", "trader.plans", "trader.sys.service")
+        ):
+            continue
+        assert any(_phase_5_pattern_covers(module, p) for p in P10_ROOT_ONLY_SOURCES), module

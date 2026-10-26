@@ -711,7 +711,11 @@ def test_the_network_tables_hold_the_names_of_the_phase_3_review() -> None:
         "start_unix_server", "connect_accepted_socket",
     } <= NETWORK_CALL_NAMES  # fmt: skip
     assert frozenset({"ctypes"}) == PHASE_3_BARRED_MODULES
-    assert PHASE_3_PATH_PREFIXES == ("src/trader/marketdata/", "src/trader/sys/marketcheck/")
+    assert PHASE_3_PATH_PREFIXES == (
+        "src/trader/marketdata/",
+        "src/trader/sys/marketcheck/",
+        "src/trader/admin/ctl/marketcheck/",
+    )
     assert "ctypes" not in NETWORK_MODULES  # the Vault and the Store use it for good reasons
 
 
@@ -934,7 +938,11 @@ def test_phase_2_packages_are_sub_packages_not_their_parents() -> None:
 
 
 def test_phase_3_packages_are_the_two_named_ones() -> None:
-    assert sorted(PHASE_3_PACKAGES) == ["trader.marketdata", "trader.sys.marketcheck"]
+    assert sorted(PHASE_3_PACKAGES) == [
+        "trader.admin.ctl.marketcheck",
+        "trader.marketdata",
+        "trader.sys.marketcheck",
+    ]
 
 
 def test_phase_3_packages_are_sub_packages_and_new() -> None:

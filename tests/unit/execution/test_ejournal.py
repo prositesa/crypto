@@ -43,7 +43,7 @@ def safety_record(seed: int = 0, /, **changes: object) -> DispatchRecord:
     )
     request = json.loads(base.canonical_request)
     request["client_id"] = cid
-    request["params"]["reduceOnly"] = True
+    request["params"]["reduceOnly"] = "true"
     request["params"]["side"] = "SELL"
     values: dict[str, object] = {
         "key": key,

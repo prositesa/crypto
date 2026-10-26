@@ -1,0 +1,287 @@
+{
+  "acceptance_holds": "ROOT still binds exact source with current guard/shared metadata and qualifies41new plus meaningfully affected native scopes/required gates. No ARM/performance/OP0/Phase10 or router/runtime acceptance is granted here.",
+  "dispositions": [
+    "_source_exact calls unchanged _exact first, retaining Decimal-only/finite and positive/nonnegative semantics. It then reuses unchanged to_decimal40significantdigit/absolute adjusted exponent30 bounds, with fixed data-free error text. It admits no new string/int/float, does not normalize or round, and adds no financial cap.",
+    "All26 raw callsites match the independently inspected classification, including hot-input APIs. coinm_quote_volume validates both raw operands before constructing either Fraction. Other stateful paths retain validation before their corresponding state commit.",
+    "Ordinary zero and0E+/-30 stay accepted for nonnegative inputs; positive prices still reject zero. Oversized encoded zero exponents are refused by existing adjusted() semantics. Fraction(0) is still valid internal state; no zero exception bypasses source bounds.",
+    "The Fraction spy checks finite/40digits/absadjusted30 independently before calling the original Fraction. Therefore a regressed/bypassed production normalizer makes a negative witness fail safely, instead of expanding a huge integer.41new declared cases are reviewed source, not executed here.",
+    "Derived exact sums/products are not reclassified as new exchange inputs. Unchanged _amount_decimal and ratio helpers preserve valid1E60products/1.8E31flow totals without new raw caps. Original financial precision and contexts remain qualified by0851positive dispositions.",
+    "The3existing configuration parameters bucket_volume/half_distance_bps/multiple retain their old finite/sign checks and formulas; this repair does not claim all possible configuration Fraction values are globally resource-bounded.",
+    "All42old test scopes and168assertions are full AST exact.54top-level functions/helpers plus2nested helpers are unchanged; the retained counter54uses top-level scope, not a claim that the file has only54FunctionDef nodes. Other7OWN9 and protected10 assets remain exact.",
+    "Historical153PASS on previous1cfbsource remains historical. No native or phase acceptance is upgraded by this source review."
+  ],
+  "findings": [],
+  "format": 1,
+  "full_phase_or_merge_acceptance": false,
+  "original_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase10-opportunity-continuation\\decimal-precision-repair\\integrated-review\\by-phase7.json",
+    "preserved": true,
+    "sha256": "0851d40ecfd5e3efadeb2fc6c4965e9208e465f44451659ebcd6b60c37db1ade"
+  },
+  "proofs": {
+    "all_old_functions_including_nested_AST_exact": 56,
+    "classification_sha256": "d7bb5ee988cf0a1d262feae96b85a132fa24584163334b971bd2b8c11dfa20d7",
+    "existing_normalizer_sha256": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe",
+    "helpers_AST_exact": [
+      "_exact",
+      "_ratio_float",
+      "_amount_decimal",
+      "_log_ratio",
+      "_median",
+      "_ratio_decimal"
+    ],
+    "inverse_controls_sha256": "0815ffc6862d03b85e914ee3c565c8c1971ac4a6d27147f1dc7c036610f4171f",
+    "inverse_full_source_AST_exact": true,
+    "old_assertions_AST_exact": 168,
+    "old_test_scopes_AST_exact": 42,
+    "old_top_level_functions_helpers_AST_exact": 54,
+    "other7_exact": [
+      {
+        "path": "src/trader_domain/surge.py",
+        "sha256": "c4d8751144cc3578f7dba0f1638153276b3317ab43776a7c4bb45ff4867398ff"
+      },
+      {
+        "path": "tests/unit/scanner/support.py",
+        "sha256": "167baecba0d2041589768d1a1b81bc544058c47e7034f6077b7866b5cd37403f"
+      },
+      {
+        "path": "tests/unit/scanner/test_surge.py",
+        "sha256": "4829f017e8a67ab29db50ee4d18200265f6289f873c48e8eef076c4302db215b"
+      },
+      {
+        "path": "tests/unit/scanner/test_scan_rank.py",
+        "sha256": "dea59bfb393cf2c4b4b15dd96f77c16f27a22bfac4f538bf68bdd78dd6a051da"
+      },
+      {
+        "path": "tests/unit/scanner/test_scanner_canaries.py",
+        "sha256": "911ea59301058bfad5dba0d6f4278987ad2c9d5fede68522d191b23222ea432d"
+      },
+      {
+        "path": "tests/unit/scanner/runs.py",
+        "sha256": "d7aaadb73e3bf87c6e07a685b362f801658229d086ecca1b3ac1e498eaab1f6e"
+      },
+      {
+        "path": "tests/unit/scanner/oracles/goldens.py",
+        "sha256": "c9842449a34afb7693d89baf9b84574cec4ffa1b1c637011c04145988a2e19d2"
+      }
+    ],
+    "protected10_exact": [
+      {
+        "path": "tests/unit/scanner/oracles/scan_reference.py",
+        "sha256": "644e4c7f8a83e04ba5b563e9f11d77fb475ecfeb44d7fb7766dd0089c3a35998"
+      },
+      {
+        "path": "tests/unit/scanner/test_scanner_goldens.py",
+        "sha256": "069722b1d1d8524b28570ca9e23b6e07ad2b310e21d3a7b42499afd3311bcd4f"
+      },
+      {
+        "path": "tests/unit/scanner/data/btc_fx3_expected.json",
+        "sha256": "9e700244e417f4ced21dd00f272b9ad0ce66665e18f30d93a72397def0f58a1d"
+      },
+      {
+        "path": "tests/unit/scanner/data/btc_fx4_expected.json",
+        "sha256": "09ddbd63abadc17ecb3dc3e34ff43945cbeb283872c044d2b80b4d5f5669308b"
+      },
+      {
+        "path": "tests/unit/scanner/data/regime_fx4_expected.json",
+        "sha256": "7378efc7f4dadfe684f6acb101003274a093bd42260d69d5abe7803c0db7eb78"
+      },
+      {
+        "path": "tests/unit/scanner/data/regime_fx6_expected.json",
+        "sha256": "adf876af99643ace0b225891616dcbb3e54ac9f494b7fb51ae81797153dae700"
+      },
+      {
+        "path": "tests/unit/scanner/data/surge_fx3_expected.json",
+        "sha256": "0d1ad8250c958a15487f173e53f10c6f0080fd6656f828fd4adc1488f3274f92"
+      },
+      {
+        "path": "tests/unit/scanner/data/surge_fx4_expected.json",
+        "sha256": "3d675a71e20c8d38b29fe7fdff19d64c3e29bcba25b3d12e0c2825f0a71ef5c5"
+      },
+      {
+        "path": "tests/unit/scanner/data/fx1_scan.json.gz",
+        "sha256": "c36c6838aa44ddb7895b0d897a19d45c0ad06a9e88d750d60197ec541b157894"
+      },
+      {
+        "path": "tests/unit/scanner/data/fx4_crash.json.gz",
+        "sha256": "44a3926caffb7e4d4fbc91d1ff316da064f12c309efb50981d1c0d6c3344c4ce"
+      }
+    ],
+    "raw_calls": [
+      {
+        "field": "close",
+        "line": 337,
+        "scope": "KlinePush.__post_init__"
+      },
+      {
+        "field": "quote_volume",
+        "line": 338,
+        "scope": "KlinePush.__post_init__"
+      },
+      {
+        "field": "taker_buy_quote",
+        "line": 339,
+        "scope": "KlinePush.__post_init__"
+      },
+      {
+        "field": "close",
+        "line": 400,
+        "scope": "KlineFeatures.__post_init__"
+      },
+      {
+        "field": "close",
+        "line": 677,
+        "scope": "SymbolScan.closed_bar"
+      },
+      {
+        "field": "quote_volume",
+        "line": 678,
+        "scope": "SymbolScan.closed_bar"
+      },
+      {
+        "field": "volume_contracts",
+        "line": 800,
+        "scope": "coinm_quote_volume"
+      },
+      {
+        "field": "contract_size",
+        "line": 801,
+        "scope": "coinm_quote_volume"
+      },
+      {
+        "field": "quote_volume_24h",
+        "line": 814,
+        "scope": "TickerFeatures.__post_init__"
+      },
+      {
+        "field": "quote_volume_24h",
+        "line": 839,
+        "scope": "TickerScan.update"
+      },
+      {
+        "field": "p",
+        "line": 913,
+        "scope": "MarkScan.update"
+      },
+      {
+        "field": "i",
+        "line": 914,
+        "scope": "MarkScan.update"
+      },
+      {
+        "field": "b",
+        "line": 981,
+        "scope": "BookTickerProxy.update"
+      },
+      {
+        "field": "a",
+        "line": 982,
+        "scope": "BookTickerProxy.update"
+      },
+      {
+        "field": "quote_volume",
+        "line": 1041,
+        "scope": "ForcedFlowScan.update"
+      },
+      {
+        "field": "open_interest",
+        "line": 1107,
+        "scope": "OpenInterestScan.update"
+      },
+      {
+        "field": "price",
+        "line": 1163,
+        "scope": "_levels"
+      },
+      {
+        "field": "qty",
+        "line": 1164,
+        "scope": "_levels"
+      },
+      {
+        "field": "top value",
+        "line": 1242,
+        "scope": "OrderFlowImbalance.update"
+      },
+      {
+        "field": "qty",
+        "line": 1292,
+        "scope": "TradeFlowImbalance.update"
+      },
+      {
+        "field": "quote_qty",
+        "line": 1371,
+        "scope": "ImpactCoefficient.trade"
+      },
+      {
+        "field": "mid",
+        "line": 1383,
+        "scope": "ImpactCoefficient.mid"
+      },
+      {
+        "field": "qty",
+        "line": 1435,
+        "scope": "Vpin.update"
+      },
+      {
+        "field": "trade_price",
+        "line": 1532,
+        "scope": "FootprintAbsorption.update"
+      },
+      {
+        "field": "qty",
+        "line": 1533,
+        "scope": "FootprintAbsorption.update"
+      },
+      {
+        "field": "value",
+        "line": 1719,
+        "scope": "scan_price"
+      }
+    ],
+    "raw_count": 26,
+    "three_retained_parameters": [
+      [
+        "book_imbalance",
+        "half_distance_bps"
+      ],
+      [
+        "Vpin.__init__",
+        "bucket_volume"
+      ],
+      [
+        "AbsorptionParams.__post_init__",
+        "multiple"
+      ]
+    ]
+  },
+  "ready": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase10-opportunity-continuation\\decimal-precision-repair\\input-bounds-review-repair\\ready.json",
+    "sha256": "d0b98fb8e00ed4a5dc2042df0f27c6e5944233e93dc181d065dfc005b689cde9"
+  },
+  "report_builder_note": "An initial cache-only builder assumed54included nested helper nodes and stopped before writing. Corrected to independently verify54top-level plus2nested AST-exact helpers; source/tests unchanged.",
+  "resolution": {
+    "id": "P10-DECIMAL-P7-001",
+    "reason": "Raw values now pass unchanged Decimal-only finite/sign checks then existing normalized exchange representation bounds before Fraction.",
+    "state": "CLOSED_BY_EXACT_SOURCE_REPAIR"
+  },
+  "reviewer": "phase7_claude; independent Bound2 reviewer resolving original0851",
+  "reviewer_new_native_pytest_product_Git_calls": 0,
+  "reviewer_source_docs_HANDOFF_edits": 0,
+  "scope": "Only the raw-input-bound repair. Prior exact-unit/precision/38assertion-lift review reused without rereading its settled contents.",
+  "source_pins": [
+    {
+      "after": "d975b8b392de72f496ff9394d1a30b5a8dd4ac369b8dcd783d1a5d167887f40c",
+      "before": "9738ca32b24943d0f15af92e9a44be91074f9072d5e20611bf2426aaf5ba128e",
+      "frozen_actual_exact": true,
+      "path": "src/trader_domain/scan_features.py"
+    },
+    {
+      "after": "781f27226644d30d5ffd6885c4758567ab676ecc6561dad4f7f19a1701b73cf5",
+      "before": "0d6b5b4f3e8d4d58371b10f4edf62bd10b9e4eee431c3c6b911f153561a39e5d",
+      "frozen_actual_exact": true,
+      "path": "tests/unit/scanner/test_scan_features.py"
+    }
+  ],
+  "status": "APPROVED_BOUNDED_SOURCE_ZERO_FINDINGS_NATIVE_PENDING"
+}

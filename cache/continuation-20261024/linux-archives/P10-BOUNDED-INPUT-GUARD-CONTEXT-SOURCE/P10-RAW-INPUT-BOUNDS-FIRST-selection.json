@@ -1,0 +1,14 @@
+{
+  "selection": [
+    "tests/unit/scanner/test_scan_features.py::test_every_raw_market_entry_refuses_before_unbounded_fraction",
+    "tests/unit/scanner/test_scan_features.py::test_oversized_coefficients_and_compact_exponents_never_expand_to_fractions",
+    "tests/unit/scanner/test_scan_features.py::test_existing_source_bounds_are_inclusive_and_do_not_round",
+    "tests/unit/scanner/test_scan_features.py::test_derived_exact_amounts_are_not_reclassified_as_new_raw_inputs",
+    "tests/unit/scanner/test_scan_features.py::test_binary_float_dimensional_inputs_are_refused",
+    "tests/unit/scanner/test_scan_features.py::test_exact_price_and_sub_double_cumulative_increments_survive",
+    "tests/unit/scanner/test_scan_features.py::test_exact_quote_products_ignore_ambient_decimal_precision",
+    "tests/unit/scanner/test_scan_features.py::test_quote_flow_totals_keep_sub_double_amounts_at_low_precision",
+    "tests/unit/scanner/test_surge.py::test_source_price_beyond_double_precision_reaches_the_record_unchanged"
+  ],
+  "reason": "Only new and source-affected cases after changed guard/normalized-input checks; no broad153/113 replay"
+}

@@ -1,0 +1,27 @@
+{
+  "root_approval": "EXACT1 DATA identifier grant plus mandatory four-context AST guard, 2026-10-27; no sourceE3 changes",
+  "claim": {
+    "path": "src/trader_domain/recon_model.py",
+    "rule": "SCOPE-STREAM",
+    "detail": "identifier ListenKeyExpired"
+  },
+  "contexts": [
+    "canonical import",
+    "BufferedNativeEvent type union",
+    "_BUFFER_EVENT_TYPES tuple",
+    "_join_event isinstance FULL_RESYNC classification"
+  ],
+  "no_grants": [
+    "calls",
+    "credential",
+    "session",
+    "listenkey creation",
+    "network",
+    "stream I/O"
+  ],
+  "before": {
+    "tests/architecture/rules/scope.py": "c0d05ec63eeb0998cd480e1f8e018c6e2592c0eff1fe6cb2c7d7e4b1a6f270df",
+    "tests/architecture/test_tripwires.py": "f53a1d258f2f15bb8bf9cae9a71424b1669c4914c454509cc6f6716959662326",
+    "src/trader_domain/recon_model.py": "27ecab1f076d6c7e7b901b73511d362f9688014ab9d226bb3350c4b5b2b32a4e"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "format_v1": "<8sIIQ little-endian magic/headerlen/11columns/rowcount>; canonicalJSON header; elevencolumnar signedint64 arrays",
+  "magic": "TRDBAR01",
+  "scale_inputs": "explicit positive source tickSize/stepSize plus quote-unit scale; actual key/family/epoch/timeframe/kind/source; noguessing/float/context rounding",
+  "engineering_bounds": {
+    "rows": 65536,
+    "headerbytes": 65536,
+    "actual_uncompressed_bytes": 67108864,
+    "compressed_bytes": 67108864
+  },
+  "derived": "dayblocks and halfopen gaps from actual closedbars; malformeddeclared index/gaps rejected",
+  "storage": "zlib default6; bounded actual inflate plus EOF/nohidden trailingstream; digestUNCOMPRESSED",
+  "public_primary": "https://raw.githubusercontent.com/binance/binance-public-data/master/README.md",
+  "observed": "2026-10-27",
+  "capture_inventory": "retainedhist-data RESTJSON/S3only; noCSVcaptures; unknownCSVlayouts remainunqualified"
+}

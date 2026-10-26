@@ -1,0 +1,21 @@
+{
+  "scope": "BOUNDED_NATIVE_KERNEL_PTRACE_DENIAL_ACTUAL_ARM_CORE",
+  "source_artifact": "46d94e805/CDC+36lockedwheels",
+  "target_image": "0331d41f",
+  "actual_core_uid": 1001,
+  "attacker_uid": 1000,
+  "same_user_and_pid_namespaces": true,
+  "positive_control_ptrace": 0,
+  "target_ptrace": {
+    "return": -1,
+    "errno": 1,
+    "name": "EPERM"
+  },
+  "matched_target_pid_startticks": true,
+  "controller_raw_sha256": "f18b439b1bc49d31ea3ea74855852255c3f56c8ee50f7977bdb65e2d3f419fa5",
+  "client_raw_sha256": "ce21cd07a60e129de76d8f0a39702380ed97f1018b3caa6679007d0302ccaf89",
+  "original_emulated_ENOSYS_preserved": true,
+  "first_wronghelper_unexecuted_control_preserved": true,
+  "router_gate": false,
+  "full_C4_or_phase_acceptance": false
+}

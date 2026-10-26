@@ -1,0 +1,13 @@
+pytest-composite-assertion: Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:1766:5
+     |
+1764 |         )
+1765 |     }
+1766 |     assert len(actual) == 4 and actual == allowed, "only the four native DATA uses"
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1767 |     protected = {"ListenKeyExpired", "isinstance"}
+1768 |     for node in ast.walk(module):
+     |
+help: Break down assertion into multiple parts
+
+Found 1 error.

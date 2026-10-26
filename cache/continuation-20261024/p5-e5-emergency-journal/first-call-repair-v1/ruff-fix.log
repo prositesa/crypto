@@ -1,0 +1,331 @@
+useless-import-alias: Import alias does not rename original package
+  --> src\trader\admin\audit\audit.py:8:35
+   |
+ 6 | """
+ 7 |
+ 8 | from trader.store.audit_db import AuditContext as AuditContext
+   |                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 9 | from trader.store.audit_db import AuditHead as AuditHead
+10 | from trader.store.audit_db import AuditIntegrityError as AuditIntegrityError
+   |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> src\trader\admin\audit\audit.py:9:35
+   |
+ 8 | from trader.store.audit_db import AuditContext as AuditContext
+ 9 | from trader.store.audit_db import AuditHead as AuditHead
+   |                                   ^^^^^^^^^^^^^^^^^^^^^^
+10 | from trader.store.audit_db import AuditIntegrityError as AuditIntegrityError
+11 | from trader.store.audit_db import AuditLog
+   |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> src\trader\admin\audit\audit.py:10:35
+   |
+ 8 | from trader.store.audit_db import AuditContext as AuditContext
+ 9 | from trader.store.audit_db import AuditHead as AuditHead
+10 | from trader.store.audit_db import AuditIntegrityError as AuditIntegrityError
+   |                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+11 | from trader.store.audit_db import AuditLog
+12 | from trader.store.audit_db import now as now
+   |
+help: Remove import alias
+
+useless-import-alias: Import alias does not rename original package
+  --> src\trader\admin\audit\audit.py:12:35
+   |
+10 | from trader.store.audit_db import AuditIntegrityError as AuditIntegrityError
+11 | from trader.store.audit_db import AuditLog
+12 | from trader.store.audit_db import now as now
+   |                                   ^^^^^^^^^^
+help: Remove import alias
+
+line-too-long: Line too long (102 > 100)
+   --> tests\architecture\rules\scope.py:745:101
+    |
+743 |         _PHASE_5 + " E3/E5; RC12 native DATA expiry notification consumer",
+744 |         "Only the four frozen import/type-union/type-tuple/FULL_RESYNC isinstance contexts; "
+745 |         "mandatory AST guard refuses constructors, aliases, rebinding and extra uses; no stream I/O.",
+    |                                                                                                     ^^
+746 |     ),
+747 |     Grant(
+    |
+
+line-too-long: Line too long (145 > 100)
+    --> tests\architecture\test_tripwires.py:1679:101
+     |
+1677 | â€¦
+1678 | â€¦
+1679 | â€¦ntEvent | ConfigEvent | MarginCallEvent | TradeLiteHint | ListenKeyExpired | StreamState
+     |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1680 | â€¦untEvent, ConfigEvent, MarginCallEvent, TradeLiteHint, ListenKeyExpired, StreamState)
+1681 | â€¦t) -> None:
+     |
+
+line-too-long: Line too long (142 > 100)
+    --> tests\architecture\test_tripwires.py:1680:101
+     |
+1678 | â€¦
+1679 | â€¦untEvent | ConfigEvent | MarginCallEvent | TradeLiteHint | ListenKeyExpired | StreamState
+1680 | â€¦ountEvent, ConfigEvent, MarginCallEvent, TradeLiteHint, ListenKeyExpired, StreamState)
+     |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1681 | â€¦nt) -> None:
+1682 | â€¦
+     |
+
+line-too-long: Line too long (157 > 100)
+    --> tests\architecture\test_tripwires.py:1691:101
+     |
+1689 | â€¦
+1690 | â€¦
+1691 | â€¦ (StreamState, ListenKeyExpired, MarginCallEvent)) else StreamJoinCode.UNSUPPORTED_PROJECTION)
+     |                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1692 | â€¦
+1693 | â€¦
+     |
+
+line-too-long: Line too long (206 > 100)
+    --> tests\architecture\test_tripwires.py:1694:101
+     |
+1692 | â€¦
+1693 | â€¦
+1694 | â€¦t, ast.ImportFrom)) for alias in node.names if alias.name == "ListenKeyExpired" or alias.asname == "ListenKeyExpired"]
+     |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1695 | â€¦
+1696 | â€¦
+     |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+    --> tests\architecture\test_tripwires.py:1706:47
+     |
+1704 |     for template in expected.body[1:]:
+1705 |         assert isinstance(template, (ast.TypeAlias, ast.AnnAssign, ast.FunctionDef))
+1706 |         if isinstance(template, ast.TypeAlias): name = template.name.id
+     |                                               ^
+1707 |         elif isinstance(template, ast.AnnAssign):
+1708 |             assert isinstance(template.target, ast.Name)
+     |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+    --> tests\architecture\test_tripwires.py:1710:13
+     |
+1708 |             assert isinstance(template.target, ast.Name)
+1709 |             name = template.target.id
+1710 |         else: name = template.name
+     |             ^
+1711 |         nodes = [node for node in module.body if
+1712 |             (isinstance(node, ast.TypeAlias) and node.name.id == name) or
+     |
+
+line-too-long: Line too long (113 > 100)
+    --> tests\architecture\test_tripwires.py:1713:101
+     |
+1711 |         nodes = [node for node in module.body if
+1712 |             (isinstance(node, ast.TypeAlias) and node.name.id == name) or
+1713 |             (isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name) and node.target.id == name) or
+     |                                                                                                     ^^^^^^^^^^^^^
+1714 |             (isinstance(node, ast.FunctionDef) and node.name == name)]
+1715 |         assert len(nodes) == 1, "one canonical consumer context"
+     |
+
+line-too-long: Line too long (228 > 100)
+    --> tests\architecture\test_tripwires.py:1718:101
+     |
+1716 | â€¦
+1717 | â€¦
+1718 | â€¦e, (ast.Name, ast.alias)) and (getattr(node, "id", None) == "ListenKeyExpired" or getattr(node, "name", None) == "ListenKeyExpired")}
+     |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1719 | â€¦and (getattr(node, "id", None) == "ListenKeyExpired" or getattr(node, "name", None) == "ListenKeyExpired")}
+1720 | â€¦
+     |
+
+line-too-long: Line too long (202 > 100)
+    --> tests\architecture\test_tripwires.py:1719:101
+     |
+1717 | â€¦
+1718 | â€¦tance(node, (ast.Name, ast.alias)) and (getattr(node, "id", None) == "ListenKeyExpired" or getattr(node, "name", None) == "ListenKeâ€¦
+1719 | â€¦.alias)) and (getattr(node, "id", None) == "ListenKeyExpired" or getattr(node, "name", None) == "ListenKeyExpired")}
+     |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1720 | â€¦
+1721 | â€¦
+     |
+
+pytest-composite-assertion: Assertion should be broken down into multiple parts
+    --> tests\architecture\test_tripwires.py:1720:5
+     |
+1718 |     allowed = {id(node) for context in selected for node in ast.walk(context) if isinstance(node, (ast.Name, ast.alias)) and (getattâ€¦
+1719 |     actual = {id(node) for node in ast.walk(module) if isinstance(node, (ast.Name, ast.alias)) and (getattr(node, "id", None) == "Liâ€¦
+1720 |     assert len(actual) == 4 and actual == allowed, "only the four native DATA uses"
+     |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1721 |     protected = {"ListenKeyExpired", "isinstance"}
+1722 |     for node in ast.walk(module):
+     |
+help: Break down assertion into multiple parts
+
+line-too-long: Line too long (146 > 100)
+    --> tests\architecture\test_tripwires.py:1734:101
+     |
+1732 | â€¦rameter shadowing"
+1733 | â€¦hAs, ast.MatchStar, ast.MatchMapping)):
+1734 | â€¦y, value in ast.iter_fields(node) if key in {"name", "rest"} and isinstance(value, str))
+     |                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1735 | â€¦
+1736 | â€¦
+     |
+
+line-too-long: Line too long (131 > 100)
+    --> tests\architecture\test_tripwires.py:1743:101
+     |
+1741 |     source = (SRC_ROOT / "trader_domain/recon_model.py").read_text(encoding="utf-8")
+1742 |     _assert_e3_expiry_consumer_context(source)
+1743 |     findings = [row for row in scan_scope_law(ast.parse(source), "src/trader_domain/recon_model.py") if row.rule == "SCOPE-STREAM"]
+     |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1744 |     assert len(findings) == 4
+1745 |     grants = tuple(grant for grant in PHASE_5_GRANTS if grant.path == "src/trader_domain/recon_model.py")
+     |
+
+line-too-long: Line too long (105 > 100)
+    --> tests\architecture\test_tripwires.py:1745:101
+     |
+1743 |     findings = [row for row in scan_scope_law(ast.parse(source), "src/trader_domain/recon_model.py") if row.rule == "SCOPE-STREAM"]
+1744 |     assert len(findings) == 4
+1745 |     grants = tuple(grant for grant in PHASE_5_GRANTS if grant.path == "src/trader_domain/recon_model.py")
+     |                                                                                                     ^^^^^
+1746 |     assert len(grants) == 1
+1747 |     assert apply_grants(findings, grants) == []
+     |
+
+line-too-long: Line too long (211 > 100)
+    --> tests\architecture\test_tripwires.py:1752:101
+     |
+1752 | â€¦ort-alias", "foreign-owner", "rebind", "builtin-shadow", "extra-function", "classification", "qualified", "type-shadow"])
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1753 | â€¦:
+1754 | â€¦
+     |
+
+line-too-long: Line too long (372 > 100)
+    --> tests\architecture\test_tripwires.py:1755:101
+     |
+1753 | â€¦
+1754 | â€¦
+1755 | â€¦n", "rebind": "\nListenKeyExpired = object\n", "bâ€¦e-shadow": "\ntype Foo[isinstance] = int\n"}
+     |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^â€¦^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1756 | â€¦
+1757 | â€¦
+     |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+    --> tests\architecture\test_tripwires.py:1758:30
+     |
+1756 |     if fault in additions:
+1757 |         source += additions[fault]
+1758 |     elif fault == "type-call": source = source.replace("| ListenKeyExpired\n", "| ListenKeyExpired()\n", 1)
+     |                              ^
+1759 |     elif fault == "tuple-call": source = source.replace("    ListenKeyExpired,\n    StreamState,\n)\n\n\n@dataclass", "    ListenKeyâ€¦
+1760 |     elif fault == "import-alias": source = source.replace("    ListenKeyExpired,", "    ListenKeyExpired as Alias,", 1)
+     |
+
+line-too-long: Line too long (107 > 100)
+    --> tests\architecture\test_tripwires.py:1758:101
+     |
+1756 |     if fault in additions:
+1757 |         source += additions[fault]
+1758 |     elif fault == "type-call": source = source.replace("| ListenKeyExpired\n", "| ListenKeyExpired()\n", 1)
+     |                                                                                                     ^^^^^^^
+1759 |     elif fault == "tuple-call": source = source.replace("    ListenKeyExpired,\n    StreamState,\n)\n\n\n@dataclass", "    ListenKeyâ€¦
+1760 |     elif fault == "import-alias": source = source.replace("    ListenKeyExpired,", "    ListenKeyExpired as Alias,", 1)
+     |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+    --> tests\architecture\test_tripwires.py:1759:31
+     |
+1757 |         source += additions[fault]
+1758 |     elif fault == "type-call": source = source.replace("| ListenKeyExpired\n", "| ListenKeyExpired()\n", 1)
+1759 |     elif fault == "tuple-call": source = source.replace("    ListenKeyExpired,\n    StreamState,\n)\n\n\n@dataclass", "    ListenKeyâ€¦
+     |                               ^
+1760 |     elif fault == "import-alias": source = source.replace("    ListenKeyExpired,", "    ListenKeyExpired as Alias,", 1)
+1761 |     elif fault == "foreign-owner": source = source.replace("from trader_domain.user_events import (", "from foreign_module import ("â€¦
+     |
+
+line-too-long: Line too long (184 > 100)
+    --> tests\architecture\test_tripwires.py:1759:101
+     |
+1757 | â€¦
+1758 | â€¦, "| ListenKeyExpired()\n", 1)
+1759 | â€¦,\n    StreamState,\n)\n\n\n@dataclass", "    ListenKeyExpired(),\n    StreamState,\n)\n\n\n@dataclass", 1)
+     |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1760 | â€¦ed,", "    ListenKeyExpired as Alias,", 1)
+1761 | â€¦n.user_events import (", "from foreign_module import (", 1)
+     |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+    --> tests\architecture\test_tripwires.py:1760:33
+     |
+1758 |     elif fault == "type-call": source = source.replace("| ListenKeyExpired\n", "| ListenKeyExpired()\n", 1)
+1759 |     elif fault == "tuple-call": source = source.replace("    ListenKeyExpired,\n    StreamState,\n)\n\n\n@dataclass", "    ListenKeyâ€¦
+1760 |     elif fault == "import-alias": source = source.replace("    ListenKeyExpired,", "    ListenKeyExpired as Alias,", 1)
+     |                                 ^
+1761 |     elif fault == "foreign-owner": source = source.replace("from trader_domain.user_events import (", "from foreign_module import ("â€¦
+1762 |     else: source = source.replace("if isinstance(event, (StreamState, ListenKeyExpired, MarginCallEvent))", "if ListenKeyExpired(eveâ€¦
+     |
+
+line-too-long: Line too long (119 > 100)
+    --> tests\architecture\test_tripwires.py:1760:101
+     |
+1758 |     elif fault == "type-call": source = source.replace("| ListenKeyExpired\n", "| ListenKeyExpired()\n", 1)
+1759 |     elif fault == "tuple-call": source = source.replace("    ListenKeyExpired,\n    StreamState,\n)\n\n\n@dataclass", "    ListenKeyâ€¦
+1760 |     elif fault == "import-alias": source = source.replace("    ListenKeyExpired,", "    ListenKeyExpired as Alias,", 1)
+     |                                                                                                     ^^^^^^^^^^^^^^^^^^^
+1761 |     elif fault == "foreign-owner": source = source.replace("from trader_domain.user_events import (", "from foreign_module import ("â€¦
+1762 |     else: source = source.replace("if isinstance(event, (StreamState, ListenKeyExpired, MarginCallEvent))", "if ListenKeyExpired(eveâ€¦
+     |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+    --> tests\architecture\test_tripwires.py:1761:34
+     |
+1759 |     elif fault == "tuple-call": source = source.replace("    ListenKeyExpired,\n    StreamState,\n)\n\n\n@dataclass", "    ListenKeyâ€¦
+1760 |     elif fault == "import-alias": source = source.replace("    ListenKeyExpired,", "    ListenKeyExpired as Alias,", 1)
+1761 |     elif fault == "foreign-owner": source = source.replace("from trader_domain.user_events import (", "from foreign_module import ("â€¦
+     |                                  ^
+1762 |     else: source = source.replace("if isinstance(event, (StreamState, ListenKeyExpired, MarginCallEvent))", "if ListenKeyExpired(eveâ€¦
+1763 |     with pytest.raises(AssertionError):
+     |
+
+line-too-long: Line too long (136 > 100)
+    --> tests\architecture\test_tripwires.py:1761:101
+     |
+1759 | â€¦ce("    ListenKeyExpired,\n    StreamState,\n)\n\n\n@dataclass", "    ListenKeyExpired(),\n    StreamState,\n)\n\n\n@dataclass", 1)
+1760 | â€¦lace("    ListenKeyExpired,", "    ListenKeyExpired as Alias,", 1)
+1761 | â€¦place("from trader_domain.user_events import (", "from foreign_module import (", 1)
+     |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1762 | â€¦t, (StreamState, ListenKeyExpired, MarginCallEvent))", "if ListenKeyExpired(event)", 1)
+1763 | â€¦
+     |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+    --> tests\architecture\test_tripwires.py:1762:9
+     |
+1760 |     elif fault == "import-alias": source = source.replace("    ListenKeyExpired,", "    ListenKeyExpired as Alias,", 1)
+1761 |     elif fault == "foreign-owner": source = source.replace("from trader_domain.user_events import (", "from foreign_module import ("â€¦
+1762 |     else: source = source.replace("if isinstance(event, (StreamState, ListenKeyExpired, MarginCallEvent))", "if ListenKeyExpired(eveâ€¦
+     |         ^
+1763 |     with pytest.raises(AssertionError):
+1764 |         _assert_e3_expiry_consumer_context(source)
+     |
+
+line-too-long: Line too long (140 > 100)
+    --> tests\architecture\test_tripwires.py:1762:101
+     |
+1760 | â€¦ce("    ListenKeyExpired,", "    ListenKeyExpired as Alias,", 1)
+1761 | â€¦ace("from trader_domain.user_events import (", "from foreign_module import (", 1)
+1762 | â€¦ (StreamState, ListenKeyExpired, MarginCallEvent))", "if ListenKeyExpired(event)", 1)
+     |                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1763 | â€¦
+1764 | â€¦
+     |
+
+Found 40 errors (10 fixed, 30 remaining).
+No fixes available (4 hidden fixes can be enabled with the `--unsafe-fixes` option).

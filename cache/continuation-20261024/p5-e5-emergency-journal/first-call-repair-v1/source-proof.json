@@ -1,0 +1,47 @@
+{
+  "pins": {
+    "src/trader/store/audit_db.py": "ce608efaee3c7586cdafcc18aacf19380c8d0288af682fe56c0a9ca7ed69b1c2",
+    "src/trader/admin/audit/audit.py": "2578bc295de99075d9efcd401fc9a061b3d5c4944a5644996bb5bc58f69ef29a",
+    "src/trader/store/repos/base.py": "8626bc4735d16bbabd6c6e95166587bcb1c45eabd5704ad0510f6a9fd2bce4c0",
+    "src/trader/store/repos/events.py": "dd1222d1caa74dd85dd0b2fb64a851ef53359f417b7788ff0ae0393c7e345b84",
+    "src/trader/store/repos/execution.py": "073555ea127de9827671e0af05a0d4cf82d501c5f5ad7f5184bc47a6a794046d",
+    "src/trader/store/repos/portfolio.py": "d146f053bd179a9b5a170a400b8606bb200a361b75cb7438a89bc0ee415aca46",
+    "src/trader/store/repos/reconciliation.py": "cfdd2fe82498fdbde2e66e2c5e32067e1753823328bd93dec95b0d3b6e8ae82b",
+    "src/trader/store/repos/reservations.py": "8cacf48a238cbc30728bfb643150a5ae2e72079838cce1bf0ea75b5cad8604c3",
+    "src/trader/store/repos/risk.py": "a2136ab5949b47498a063da85bff9ff20707e439903d5b05151f609c16813040",
+    "src/trader/execution/emergency_config.py": "0fb357ae96c9bb2f16a8b6c88ce705d32e76cebe18f9c60b4026488e032ee276",
+    "src/trader/store/writer_thread.py": "f2220c640c3e935731ce78ac45b12288583648f1e4ca66f045ddf29a1221ee56",
+    "src/trader/store/journal_db.py": "bcd898b46042984278f895cc922df33cbed62811cb76cb3d7a8d73d194b2a07d",
+    "tests/architecture/rules/scope.py": "be20b12ec57b21b04304d3cd2fad01d8e01312fee27944a6610034f9ca83e6dc",
+    "tests/architecture/test_tripwires.py": "bd104098d09801b8dffd86057624221442147cdcb09acd89589a8bad9dd12755"
+  },
+  "old_audit_implementation_byte_exact_after_only_class_rename": true,
+  "all9_store_importer_AST_exact_after_import_remap": true,
+  "E3_recon_source_byte_exact": true,
+  "all_existing_E5_test_bytes_exact": true,
+  "scope_grant_exact_one": "src/trader_domain/recon_model.py SCOPE-STREAM identifier ListenKeyExpired",
+  "mandatory_guard_contexts": [
+    "canonical import",
+    "BufferedNativeEvent union",
+    "_BUFFER_EVENT_TYPES tuple",
+    "_join_event FULL_RESYNC isinstance"
+  ],
+  "static": [
+    {
+      "name": "ruff",
+      "exit": 0,
+      "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+    },
+    {
+      "name": "format",
+      "exit": 0,
+      "sha256": "8ade315b1e0580eeffa789a3559681b6b76cc93be8fc8c8de4c4d02ae9f2384f"
+    },
+    {
+      "name": "mypy",
+      "exit": 0,
+      "sha256": "e903677c248a6ca6ac9094eed21b5350be088d014c43570c553f047d8f487a0a"
+    }
+  ],
+  "native": 0
+}

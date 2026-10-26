@@ -1,0 +1,62 @@
+[
+  {
+    "command": [
+      "ruff",
+      "check",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\parallel-phases-7-10\\group6-runtime\\clock-facade-v1\\ruff-cache",
+      "src/trader/admin/ctl/market_wiring.py",
+      "src/trader/admin/ctl/market_real_wiring.py",
+      "src/trader/sys/service/app.py",
+      "src/trader/sys/service/brain.py",
+      "tests/unit/ctl/test_market_real_wiring.py",
+      "tests/unit/ctl/market_support.py",
+      "tests/unit/ctl/test_market_watch.py",
+      "tests/unit/service/test_app.py",
+      "tests/unit/brain/test_pack_builder.py"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "ruff",
+      "format",
+      "--check",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\parallel-phases-7-10\\group6-runtime\\clock-facade-v1\\ruff-cache",
+      "src/trader/admin/ctl/market_wiring.py",
+      "src/trader/admin/ctl/market_real_wiring.py",
+      "src/trader/sys/service/app.py",
+      "src/trader/sys/service/brain.py",
+      "tests/unit/ctl/test_market_real_wiring.py",
+      "tests/unit/ctl/market_support.py",
+      "tests/unit/ctl/test_market_watch.py",
+      "tests/unit/service/test_app.py",
+      "tests/unit/brain/test_pack_builder.py"
+    ],
+    "exit": 0,
+    "stdout": "9 files already formatted\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "mypy",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\parallel-phases-7-10\\group6-runtime\\clock-facade-v1\\mypy-cache",
+      "src/trader/admin/ctl/market_wiring.py",
+      "src/trader/admin/ctl/market_real_wiring.py",
+      "src/trader/sys/service/app.py",
+      "src/trader/sys/service/brain.py",
+      "tests/unit/ctl/test_market_real_wiring.py",
+      "tests/unit/ctl/market_support.py",
+      "tests/unit/ctl/test_market_watch.py",
+      "tests/unit/service/test_app.py",
+      "tests/unit/brain/test_pack_builder.py"
+    ],
+    "exit": 0,
+    "stdout": "Success: no issues found in 9 source files\n",
+    "stderr": ""
+  }
+]

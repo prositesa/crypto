@@ -16,6 +16,8 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (single current state; 2026-10-26; exact owners on work board)
 
+- **Brain work identity claim:** ROOTclaimsphase9authorSAMEp9-ensemble branch NEWsrc/trader_domain/brain_work.py andNEWtests/unit/brain/test_work.py only (choosefreshnameifdirectoryconventionrequires, beforewrite). ImplementversionedCoreownedlogicalworker/parent/context/role/dispatchbinding puredataandstrictvalidation againstcurrentB1/B6/B7/B8/BR-REF-1..3. Preservev1brain_ids/records/rolecards/acceptedP9OutputCheck unchanged; noactualscheduler/provider/tool/authorityactivation. Samefamilychildren noquorumcredit; IDsnotabuseattempt/round/provideraliases. ROOTownsmetadata/Git/HANDOFF/native; firstnewunit/sourcepeer afterfreeze, integratedbasequalificationlater.
+
 - **Reference specialist acceptance:** Userreferences examined; existingbrainPLANappend-only BR-REF-20261026-1..7/planSHAaa2ee196077e709b47f66204c9895ed04afdc0b187ea4dc201a803cd1d4fa853/proposalf128ddf4. PerbrainCoreworkers/versionedidentity/familyvoteinvariance/closedjudgment/matchedtargetcalibration/fullfinancialaudit/actualmodeUI obligations, NOTactive/PASSED. ExistingB3/Risk/SafeBox/budgets/isolation held; noexamplethreshold/newprovider/copyscope/profitpromise. ROOTdocs; workeridentity/runtime/portalacceptance next. Agentdispatch now actualfollowup/resumeforcompletedagents, notmessagesassumedrunning.
 
 - **P6 L9 image/wrappers claim:** FIRSTf2f026601/1480/ZIP920086df ACTUAL36PASS+1testliteralFAIL raw10e28242/allpinsheld. ONLYtestoraclecorrected os.rename->Path.rename(actualsource spelling), product13pinsheldexcepttest/proofTLSrename; no acceptancefromstaticstringtest. NEXTfailedONEonly+independentbatchreview. Kernel45/Root39retained; Core/portal/releaseHELD/C3Config.Env/C1-C7/fullIMAGE/L9OPEN.
@@ -57,6 +59,7 @@ commit. History stays in git; this file says only what is true now.
 
 | Task | Machine | State |
 |---|---|---|
+| Brain logical worker identity | win-naji; Codex01a16a93 phase9source/ROOTnative | CLAIMEDnewpurework/dispatchidentity OWN2sameP9branch; acceptedIDs/records/P9sourceFROZEN. No scheduler/provideractivation; newunit+integratedreview next. |
 | Specialist hierarchy and audit acceptance | win-naji; Codex01a16a93 ROOT | Existingplanamendedinplace/proposalf128ddf4; docsrecorded, workeridentity/runtimejudge/UIandqualityacceptanceOPEN; noactivationorprofitclaim. |
 | P6 L9 image, PID1 and wrappers | win-naji; Codex01a16a93 ROOTnative/phase9source | FIRST36PASS+1oracleFAIL10e282; onlyliteraltestcorrection, failedONE next/peerreviewrunning. ActualIMAGE/C3/release/fullL9OPEN. |
 | P6 L9 Linux service supervisor | win-naji; Codex01a16a93 ROOTcoord/phase9source | Kernel1cfc11PASS7e51+34retained=45distinct/peer54cdCLOSED0/staticGREEN. Original40+3RED preserved. Root4closed39. FullIMAGE/C1-C7/gates/deployL9OPEN. |

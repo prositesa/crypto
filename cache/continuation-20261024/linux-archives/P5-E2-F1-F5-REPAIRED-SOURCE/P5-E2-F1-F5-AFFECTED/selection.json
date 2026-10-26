@@ -1,0 +1,26 @@
+{
+  "source": "2bf31a90fbdcf5b1d0bf268101fcb62266d4951d",
+  "pins": 1335,
+  "actualWTbyteexact": true,
+  "leg": "B",
+  "nodes": [
+    "tests/unit/execution/test_intent_table.py",
+    "tests/unit/execution/test_trade_table.py",
+    "tests/unit/execution/test_plan.py"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E2-F1-F5-REPAIRED-SOURCE\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-E2-F1-F5-AFFECTED",
+    "--",
+    "tests/unit/execution/test_intent_table.py",
+    "tests/unit/execution/test_trade_table.py",
+    "tests/unit/execution/test_plan.py"
+  ],
+  "autoretry": false
+}

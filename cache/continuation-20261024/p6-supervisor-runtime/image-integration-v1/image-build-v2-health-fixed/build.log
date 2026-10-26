@@ -1,0 +1,74 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 6.37kB done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/library/python:3.14-slim-trixie@sha256:7f47c8ffd4e70e88f7326b68e7df95109597ef66023a1052b7d1ec18390d2604
+#2 ...
+
+#3 [auth] library/python:pull token for registry-1.docker.io
+#3 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python:3.14-slim-trixie@sha256:7f47c8ffd4e70e88f7326b68e7df95109597ef66023a1052b7d1ec18390d2604
+#2 DONE 2.6s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 229B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 92.13kB 0.0s done
+#5 DONE 0.1s
+
+#6 [ 1/12] FROM docker.io/library/python:3.14-slim-trixie@sha256:7f47c8ffd4e70e88f7326b68e7df95109597ef66023a1052b7d1ec18390d2604
+#6 resolve docker.io/library/python:3.14-slim-trixie@sha256:7f47c8ffd4e70e88f7326b68e7df95109597ef66023a1052b7d1ec18390d2604
+#6 resolve docker.io/library/python:3.14-slim-trixie@sha256:7f47c8ffd4e70e88f7326b68e7df95109597ef66023a1052b7d1ec18390d2604 0.0s done
+#6 DONE 0.1s
+
+#7 [ 2/12] RUN set -eux;     export DEBIAN_FRONTEND=noninteractive;     apt-get update;     apt-get upgrade -y --no-install-recommends;     apt-get install -y --no-install-recommends         systemd-standalone-sysusers openssh-server tini nodejs npm ca-certificates tzdata         sqlite3 git curl procps less nano tmux;     rm -rf /var/lib/apt/lists/*;     rm -f /etc/ssh/ssh_host_*;     ln -sf /usr/share/zoneinfo/Etc/UTC /etc/localtime;     echo Etc/UTC > /etc/timezone;     useradd --uid 1000 --user-group --create-home --shell /bin/bash trader;     usermod --password '*' trader;     passwd --lock root;     find / -xdev -perm /6000 -type f -exec chmod a-s {} +;     install -d -m 0700 -o root -g root /etc/ssh/keys;     install -d -m 0755 -o root -g root /etc/ssh/authorized_keys /run/sshd;     install -d -m 0750 -o trader -g trader /data
+#7 CACHED
+
+#8 [ 3/12] RUN set -eux;     chown 0:0 /data; chmod 0755 /data;     groupadd --gid 1001 core; groupadd --gid 1002 portal; groupadd --gid 1003 deploy;     groupadd --gid 1004 coresock; groupadd --gid 1005 supctl;     useradd --uid 1001 --gid 1001 --create-home --shell /usr/sbin/nologin core;     useradd --uid 1002 --gid 1002 --create-home --shell /usr/sbin/nologin portal;     useradd --uid 1003 --gid 1003 --create-home --shell /bin/sh deploy;     usermod --password '*' core; usermod --password '*' portal; usermod --password '*' deploy;     usermod --append --groups coresock core; usermod --append --groups coresock portal;     usermod --append --groups coresock,supctl deploy;     install -d -m 0755 -o root -g root /usr/local/lib/trader-vps /etc/trader;     install -d -m 0700 -o core -g core /home/core;     install -d -m 0700 -o portal -g portal /home/portal;     install -d -m 0700 -o deploy -g deploy /home/deploy
+#8 CACHED
+
+#9 [ 4/12] COPY --chmod=0644 supervisor.py supervisor_image.py /usr/local/lib/trader-vps/
+#9 DONE 0.2s
+
+#10 [ 5/12] COPY --chmod=0644 bootstrap.toml /etc/trader/bootstrap.toml
+#10 DONE 0.2s
+
+#11 [ 6/12] COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-vault
+#11 DONE 0.3s
+
+#12 [ 7/12] COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-ctl
+#12 DONE 0.2s
+
+#13 [ 8/12] COPY --chmod=0755 health.sh /usr/local/bin/trader-vps-health
+#13 DONE 0.2s
+
+#14 [ 9/12] COPY --chmod=0755 supervisor_image.py /usr/local/sbin/trader-release
+#14 DONE 0.1s
+
+#15 [10/12] COPY --chmod=0644 sshd_config /etc/ssh/sshd_config
+#15 DONE 0.2s
+
+#16 [11/12] COPY --chmod=0644 profile.sh /etc/profile.d/trader-vps.sh
+#16 DONE 0.2s
+
+#17 [12/12] COPY --chmod=0755 entrypoint.sh /usr/local/sbin/trader-vps-entrypoint
+#17 DONE 0.3s
+
+#18 exporting to image
+#18 exporting layers
+#18 exporting layers 2.2s done
+#18 exporting manifest sha256:db4906ce3051d0b73db0b41f7b0be91df979f7e1896a3c16e932fcb85d9a68fe 0.1s done
+#18 exporting config sha256:c921260877d7db5f0405e7b4faf77a7e89f51becfb1374d400357bddcdbba5b7 0.1s done
+#18 exporting attestation manifest sha256:f6ae4d001e0d2c665875330987bb50382d8d93a8785425928048c3bbd1563bb7 0.1s done
+#18 exporting manifest list sha256:0331d41f0445d02cb6933a39e6603ec4b38418044ed4bbb7cdb97582426ed05e
+#18 exporting manifest list sha256:0331d41f0445d02cb6933a39e6603ec4b38418044ed4bbb7cdb97582426ed05e 0.1s done
+#18 naming to docker.io/library/trader-vps:l9-5bd36d4c67
+#18 naming to docker.io/library/trader-vps:l9-5bd36d4c67 0.0s done
+#18 DONE 2.7s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/si8yd64054l2xyoh72fkor30i

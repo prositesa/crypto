@@ -1,0 +1,39 @@
+{
+ "label": "P6-L9-PROC1-BUNDLE44-FIRST",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-26T19:37:48.242557+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 68764,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 15.2,
+   "tail": "{\"files\": 1486, \"directories\": 154, \"skipped\": 0}",
+   "files": 1486,
+   "directories": 154,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 2.3,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 45
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -16,6 +16,8 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (single current state; 2026-10-26; exact owners on work board)
 
+- **Brain work identity claim:** ROOTclaimsphase9authorSAMEp9-ensemble branch NEWsrc/trader_domain/brain_work.py andNEWtests/unit/brain/test_work.py only (choosefreshnameifdirectoryconventionrequires, beforewrite). ImplementversionedCoreownedlogicalworker/parent/context/role/dispatchbinding puredataandstrictvalidation againstcurrentB1/B6/B7/B8/BR-REF-1..3. Preservev1brain_ids/records/rolecards/acceptedP9OutputCheck unchanged; noactualscheduler/provider/tool/authorityactivation. Samefamilychildren noquorumcredit; IDsnotabuseattempt/round/provideraliases. ROOTownsmetadata/Git/HANDOFF/native; firstnewunit/sourcepeer afterfreeze, integratedbasequalificationlater.
+
 - **Canonical / ownership:** C:/Users/NSDAA/CRYPTO ON main is the sole coordination/cache/shared-memory owner. ROOT Codex01a16a93/win-naji owns Git, HANDOFF, existing Claude memory and native releases. Isolated claimed tasktrees only; no alternate memory/cache. UTF8 LF source writes; native preflight requires exact WT/archive bytes. Existing MEMORY.md stale PR4/R11 pointer corrected. Re-read shared files before edits.
 - **Runtime / router:** Userleavinghome withlaptop: newroutertransfers deferreduntilreturn; keep localcoding/Linuxchecks. ActualWindowsSSH04:51:06UTC all12registeredSHAsmatch/home-departure-20261026/b707readback, nothingreadytodeploy. deploy--yes77685returnedLOCK_BUSY(notdeploysuccess); no routerwrites/restartneeded. Do notbreaklock/stopwatcher/propagate7698deletions. Allproduction LinuxONLYCCR2116, Windowsdev/build/test/sync/browser; PR23stillungated/no untestedpromotion.
 - **Binding user decisions:** portal-secrets.md62c5/1f655 permits paired HTTPS portal subscription/trading credential entry; exchange rotates keys. No secrets in AI/source/logs. Q-SI3-1/A3 retains CORE Linux vault/KeyManager untilSI9 beside separate SI3 vault, shared format/KAT DATA only, no cross-import/TMP/LOCKED exception. No LIVE/paid model requests before required gates. Automation automation PAUSED; direct active work continues.
@@ -52,6 +54,7 @@ commit. History stays in git; this file says only what is true now.
 
 | Task | Machine | State |
 |---|---|---|
+| Brain logical worker identity | win-naji; Codex01a16a93 phase9source/ROOTnative | CLAIMEDnewpurework/dispatchidentity OWN2sameP9branch; acceptedIDs/records/P9sourceFROZEN. No scheduler/provideractivation; newunit+integratedreview next. |
 | P6 B8 frozen candidate role-card source reuse | win-naji; Codex01a16a93 ROOTnative; phase9author/phase7review | source1b4bd733 FIRST30PASS1ed4=28new+2boundary/29KEPT; independent842eCLOSED0. Candidateonlynotactivated; NEXT combinedchanged-sourcegate/reuseproof; fullB8OPEN. |
 | Phase 7 Claude provider continuation | win-naji; Codex01a16a93 phase7_claude/ROOT | SOURCE OWN3 released in p7-claude-provider: Claudeinit/prep/testprep only; metadata/envchecks, no credentialcontents/provider calls. ROOT sharedmetadata. |
 | Phase 8 Gemini provider continuation | win-naji; Codex01a16a93 phase8_gemini/ROOT | SOURCE OWN3 released in p8-gemini-provider: Geminiinit/prep/testprep only; puresettings+metadata. PreserveHELDtreepins; ROOTsharedmetadata. |

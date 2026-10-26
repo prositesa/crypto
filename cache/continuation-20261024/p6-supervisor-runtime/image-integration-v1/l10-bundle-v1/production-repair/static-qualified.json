@@ -1,0 +1,46 @@
+[
+  {
+    "label": "ruff",
+    "exit": 0,
+    "output": "All checks passed!\n",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "deploy/router/release_manifest.py",
+      "scripts/deploy/build_bundle.py"
+    ]
+  },
+  {
+    "label": "format",
+    "exit": 0,
+    "output": "2 files already formatted\n",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "--no-cache",
+      "deploy/router/release_manifest.py",
+      "scripts/deploy/build_bundle.py"
+    ]
+  },
+  {
+    "label": "mypy",
+    "exit": 0,
+    "output": "Success: no issues found in 2 source files\n",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "mypy",
+      "--follow-imports=silent",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-supervisor-runtime\\image-integration-v1\\l10-bundle-v1\\production-repair\\mypy-cache",
+      "deploy/router/release_manifest.py",
+      "scripts/deploy/build_bundle.py"
+    ]
+  }
+]

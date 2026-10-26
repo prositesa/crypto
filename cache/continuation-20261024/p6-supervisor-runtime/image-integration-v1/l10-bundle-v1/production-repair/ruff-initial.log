@@ -1,0 +1,30 @@
+complex-structure: `_zip_member` is too complex (17 > 12)
+   --> deploy\router\release_manifest.py:460:5
+    |
+460 | def _zip_member(data: bytes, row: zipfile.ZipInfo, limit: int) -> bytes:
+    |     ^^^^^^^^^^^
+461 |     """Decode actual bytes within budget; declared ZIP length never bounds zlib for us."""
+462 |     start = row.header_offset
+    |
+
+too-many-branches: Too many branches (18 > 12)
+   --> deploy\router\release_manifest.py:460:5
+    |
+460 | def _zip_member(data: bytes, row: zipfile.ZipInfo, limit: int) -> bytes:
+    |     ^^^^^^^^^^^
+461 |     """Decode actual bytes within budget; declared ZIP length never bounds zlib for us."""
+462 |     start = row.header_offset
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `30` with a constant variable
+   --> deploy\router\release_manifest.py:464:36
+    |
+462 |     start = row.header_offset
+463 |     header = data[start : start + 30]
+464 |     if start < 0 or len(header) != 30 or header[:4] != b"PK\x03\x04":
+    |                                    ^^
+465 |         raise BundleError("bundle ZIP local header refused")
+466 |     if (
+    |
+
+Found 3 errors.

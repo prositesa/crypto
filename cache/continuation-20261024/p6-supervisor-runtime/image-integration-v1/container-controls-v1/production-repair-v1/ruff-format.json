@@ -1,0 +1,31 @@
+[
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "scripts/container_checks.py"
+    ],
+    "workdir": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-supervisor-runtime\\CRYPTO",
+    "exit": 1,
+    "stdout": "complex-structure: `_bounded_log_output` is too complex (13 > 12)\n   --> scripts\\container_checks.py:270:5\n    |\n270 | def _bounded_log_output(\n    |     ^^^^^^^^^^^^^^^^^^^\n271 |     command: tuple[str, ...], timeout: int\n272 | ) -> subprocess.CompletedProcess[bytes]:\n    |\n\nFound 1 error.\n",
+    "stderr": "",
+    "source_sha256": "3be7e235017c0c405e71b05c74ba0841517d2dcd38ec21b27cb6da2237fc0d9e",
+    "pyproject_sha256": "fd336fa77e0d008be3752045ba96c9758c4ba71c7f51abd774e6771afbc18cf9"
+  },
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "--check",
+      "--no-cache",
+      "scripts/container_checks.py"
+    ],
+    "workdir": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-supervisor-runtime\\CRYPTO",
+    "exit": 0,
+    "stdout": "1 file already formatted\n",
+    "stderr": "",
+    "source_sha256": "3be7e235017c0c405e71b05c74ba0841517d2dcd38ec21b27cb6da2237fc0d9e",
+    "pyproject_sha256": "fd336fa77e0d008be3752045ba96c9758c4ba71c7f51abd774e6771afbc18cf9"
+  }
+]

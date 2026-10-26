@@ -1,0 +1,46 @@
+[
+  {
+    "label": "ruff",
+    "exit": 1,
+    "output": "complex-structure: `_zip_member` is too complex (17 > 12)\n   --> deploy\\router\\release_manifest.py:460:5\n    |\n460 | def _zip_member(data: bytes, row: zipfile.ZipInfo, limit: int) -> bytes:\n    |     ^^^^^^^^^^^\n461 |     \"\"\"Decode actual bytes within budget; declared ZIP length never bounds zlib for us.\"\"\"\n462 |     start = row.header_offset\n    |\n\ntoo-many-branches: Too many branches (18 > 12)\n   --> deploy\\router\\release_manifest.py:460:5\n    |\n460 | def _zip_member(data: bytes, row: zipfile.ZipInfo, limit: int) -> bytes:\n    |     ^^^^^^^^^^^\n461 |     \"\"\"Decode actual bytes within budget; declared ZIP length never bounds zlib for us.\"\"\"\n462 |     start = row.header_offset\n    |\n\nmagic-value-comparison: Magic value used in comparison, consider replacing `30` with a constant variable\n   --> deploy\\router\\release_manifest.py:464:36\n    |\n462 |     start = row.header_offset\n463 |     header = data[start : start + 30]\n464 |     if start < 0 or len(header) != 30 or header[:4] != b\"PK\\x03\\x04\":\n    |                                    ^^\n465 |         raise BundleError(\"bundle ZIP local header refused\")\n466 |     if (\n    |\n\nFound 3 errors.\n",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "deploy/router/release_manifest.py",
+      "scripts/deploy/build_bundle.py"
+    ]
+  },
+  {
+    "label": "format",
+    "exit": 0,
+    "output": "2 files already formatted\n",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "--no-cache",
+      "deploy/router/release_manifest.py",
+      "scripts/deploy/build_bundle.py"
+    ]
+  },
+  {
+    "label": "mypy",
+    "exit": 0,
+    "output": "Success: no issues found in 2 source files\n",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "mypy",
+      "--follow-imports=silent",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-supervisor-runtime\\image-integration-v1\\l10-bundle-v1\\production-repair\\mypy-cache",
+      "deploy/router/release_manifest.py",
+      "scripts/deploy/build_bundle.py"
+    ]
+  }
+]

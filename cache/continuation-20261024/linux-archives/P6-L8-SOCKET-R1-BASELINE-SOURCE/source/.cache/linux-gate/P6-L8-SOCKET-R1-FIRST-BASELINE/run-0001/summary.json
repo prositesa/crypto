@@ -1,0 +1,52 @@
+{
+ "label": "P6-L8-SOCKET-R1-FIRST-BASELINE",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_server.py::test_live_socket_arriving_after_prepare_is_never_unlinked_by_start"
+ ],
+ "started_utc": "2026-10-26T04:41:36.489467+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 84216,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 14.3,
+   "tail": "{\"files\": 1452, \"directories\": 151, \"skipped\": 0}",
+   "files": 1452,
+   "directories": 151,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_server.py::test_live_socket_arriving_after_prepare_is_never_unlinked_by_start",
+      "kind": "failed",
+      "fingerprint": "4bf00cb3a7bc35c9f18801b874be2c54c7e8b9882a2e8d605758acb1414eedc7",
+      "lines": [
+       "E           Failed: DID NOT RAISE OSError"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

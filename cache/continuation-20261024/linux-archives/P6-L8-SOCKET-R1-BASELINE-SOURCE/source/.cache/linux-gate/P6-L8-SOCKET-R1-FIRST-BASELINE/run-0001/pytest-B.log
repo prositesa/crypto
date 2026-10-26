@@ -1,0 +1,91 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_server.py::test_live_socket_arriving_after_prepare_is_never_unlinked_by_start
+F                                                                        [100%]
+=================================== FAILURES ===================================
+______ test_live_socket_arriving_after_prepare_is_never_unlinked_by_start ______
+
+tmp_path = PosixPath('/scratch/basetemp/test_live_socket_arriving_afte0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7082754dde00>
+
+    def test_live_socket_arriving_after_prepare_is_never_unlinked_by_start(
+        tmp_path: Path,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """Real kernel listener arrives after the checked absence; no peer/auth seam is patched."""
+    
+        async def case() -> None:
+            path = tmp_path / "core.sock"
+            service = server.CoreServer(FakePublicHub(), health, path=path, socket_gid=os.getgid())
+            prepare = server.CoreServer._prepare_path
+            listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+            arrived: list[os.stat_result] = []
+    
+            async def install_after_check(owner: server.CoreServer) -> None:
+                await prepare(owner)
+                listener.bind(str(path))
+                listener.listen(1)
+                arrived.append(path.lstat())
+    
+            monkeypatch.setattr(server.CoreServer, "_prepare_path", install_after_check)
+            try:
+                with pytest.raises(OSError, match=r"in use|exists|live"):
+                    await service.start()
+                assert len(arrived) == 1
+                original = arrived[0]
+                current = path.lstat()
+                assert (current.st_dev, current.st_ino) == (original.st_dev, original.st_ino)
+                assert stat.S_ISSOCK(current.st_mode)
+                assert listener.getsockopt(socket.SOL_SOCKET, socket.SO_ACCEPTCONN) == 1
+                await service.close()
+                current = path.lstat()
+                assert (current.st_dev, current.st_ino) == (original.st_dev, original.st_ino)
+            finally:
+                await service.close()
+                listener.close()
+                if arrived and path.exists():
+                    current = path.lstat()
+                    original = arrived[0]
+                    if (current.st_dev, current.st_ino) == (original.st_dev, original.st_ino):
+                        path.unlink()
+    
+>       asyncio.run(case())
+
+tests/unit/service/test_server.py:567: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def case() -> None:
+        path = tmp_path / "core.sock"
+        service = server.CoreServer(FakePublicHub(), health, path=path, socket_gid=os.getgid())
+        prepare = server.CoreServer._prepare_path
+        listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        arrived: list[os.stat_result] = []
+    
+        async def install_after_check(owner: server.CoreServer) -> None:
+            await prepare(owner)
+            listener.bind(str(path))
+            listener.listen(1)
+            arrived.append(path.lstat())
+    
+        monkeypatch.setattr(server.CoreServer, "_prepare_path", install_after_check)
+        try:
+>           with pytest.raises(OSError, match=r"in use|exists|live"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE OSError
+
+tests/unit/service/test_server.py:547: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_server.py::test_live_socket_arriving_after_prepare_is_never_unlinked_by_start
+1 failed in 0.59s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T04:41:36.489467+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 84216, "steps": {"snapshot": {"exit": 0, "seconds": 14.3, "tail": "{\"files\": 1452, \"directories\": 151, \"skipped\": 0}", "files": 1452, "directories": 151, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_server.py::test_live_socket_arriving_after_prepare_is_never_unlinked_by_start", "kind": "failed", "fingerprint": "4bf00cb3a7bc35c9f18801b874be2c54c7e8b9882a2e8d605758acb1414eedc7", "lines": ["E           Failed: DID NOT RAISE OSError"]}], "skips": {}}}}}

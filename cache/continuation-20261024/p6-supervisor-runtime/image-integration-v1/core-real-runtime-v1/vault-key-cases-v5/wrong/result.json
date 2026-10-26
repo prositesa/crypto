@@ -1,0 +1,30 @@
+{
+  "case": "WRONG",
+  "expected": "KEY_WRONG",
+  "observed": "KEY_WRONG",
+  "qualified": true,
+  "core_raw_sha256": "9f4c259a1ed4a0977cb59f1722522cc10e6a4206f8d2c20582a01d2ed112a07f",
+  "native_profile": {
+    "CapBnd": "0000000000000000",
+    "CapEff": "0000000000000000",
+    "Gid": "1001\t1001\t1001\t1001",
+    "Groups": "1004",
+    "NoNewPrivs": "1",
+    "Uid": "1001\t1001\t1001\t1001"
+  },
+  "actual_heartbeat": {
+    "preflight_state": "UNVERIFIED",
+    "service_state": "RUNNING",
+    "store_state": "WARN",
+    "ts_mono_ns": 12727992722859,
+    "ts_utc_ns": 1793057539358868441,
+    "vault_state": "KEY_WRONG"
+  },
+  "image_ssh_health_after": 0,
+  "no_serialized_key_in_output": true,
+  "candidate_reused": true,
+  "phase_complete": false,
+  "production_activation": false,
+  "owned_container_cleanup_exit": 0,
+  "owned_test_volume_retained": "crypto-real-core-b4929fe618f0-data"
+}

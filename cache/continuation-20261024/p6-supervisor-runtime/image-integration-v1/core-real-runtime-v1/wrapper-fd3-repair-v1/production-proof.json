@@ -1,0 +1,10 @@
+{
+  "production_delta": "ONE os.set_inheritable(FD3,True) after existingdup2",
+  "baseline_original_sha256": "8dcd3014201fa6d865065229ccd295fdea4b959824dd75708d1680817734371e",
+  "test_only_change": "Childfixture pipeowner maps to actual unprivilegedtestUID; actualplannedsetprivargv still1001",
+  "oldtest_prefix_exact": true,
+  "source": {
+    "deploy/router/supervisor_image.py": "632dcc8c8cc6e25abcb88b2d0c2ce218f6c1d0a346d4dee2a666a90dd09ea065",
+    "tests/unit/deploy/test_image_supervisor.py": "44a19981bde2a6ae55d75512b5a500a12f4f9fd63ade17bb402039dd340de315"
+  }
+}

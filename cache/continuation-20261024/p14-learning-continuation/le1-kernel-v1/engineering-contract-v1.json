@@ -1,0 +1,31 @@
+{
+  "LEARN_CTX": {
+    "precision": 34,
+    "rounding": "ROUND_HALF_EVEN",
+    "quantum": "1e-12",
+    "traps": [
+      "DivisionByZero",
+      "InvalidOperation",
+      "Overflow",
+      "FloatOperation"
+    ],
+    "inexact_rounding": "not trapped; exp/ln/sqrt are correctly rounded and inherently inexact; no silent arithmetic-failure fallback"
+  },
+  "windows": "long(all) undecayed; medium90days/recent14days half-life callerexplicit; O(1) sufficientstats+amortizedwindowexpiry; explicit window-capacity fails without droppingraw observations; sourceStore unchanged",
+  "native": "Decimal only/finite; no strings/bool/float coercion; commonint64counts; unknownsamples/variance/factors stayNone",
+  "e_process": "conditional-null primary assumptions required externally; previousmean in prediction variance and currentmean in regularized variance exactlyeq13-15; positive lambda makescompositeone-sidednull conservative",
+  "e_display": "e_value None outsideprec34/1e-12 representability, log_e usable; qsnapshotnotresumable/authenticatedproof",
+  "budget": "exacttheoretical reciprocal level used forthreshold (ceil1e-12), rounded-down displaylevel; preservesliteral20/60/120/200; sequential accountingonly nojournal/epochauthority",
+  "MixtureEta": {
+    "primary": "https://arxiv.org/pdf/1810.08240v9",
+    "evidence": "eq14, Proposition3; sourcewarns empiricalvariance plug-in is NOTcoverageguarantee",
+    "use": "portaldiagnosticonly, never LOOSEN/statisticalapproval"
+  },
+  "fixed_n": {
+    "primary": "https://itl.nist.gov/div898/handbook/prc/section2/prc222.htm",
+    "engineering": "ceil one-sided normal design, notanytimegate/calendarfloor",
+    "planapprox261": "precisealpha.05/power.8/sigma1.3/mu.2 gives262 afterceiling; preserveapproxplanningfactasapprox, no thresholdrelaxation"
+  },
+  "learn_layers": "original9 namesprefixpreserved +documentedL10workinglimits/L11charteradditions/L12strategyplugins; dataonly notconfigauthority",
+  "remaining": "LE0ClassS/config/coreadaptframework underROOTOPEN; LE1tests/MonteCarlo/ARM/mutations/wholegate/review notyetqualified"
+}

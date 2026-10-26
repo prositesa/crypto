@@ -1,0 +1,38 @@
+{
+  "head": "20bfebc325a3e99ab567058aa7f306f04961b3b2",
+  "context_pins": {
+    "deploy/router/Dockerfile": "eb179a95b11cd2dc915945dddbd316d0ea22c95006947951899ebee88c113096",
+    "deploy/router/.dockerignore": "41c971fd3478424198a36cf4df4e37105f8eb3b54d0e84d324ce1e878860a174",
+    "deploy/router/entrypoint.sh": "03cec8c26bfdeaf579195743c6d1e7b71657f3b63f3ccb143671a9b0df20f977",
+    "deploy/router/sshd_config": "74227a44821d7eaa6816e9f3337bba0594ff308b989458612ac3502d558c1e5e",
+    "deploy/router/profile.sh": "28b72b630f920a8135fc38a89fa40c6fb5cab311177a21943faf9bacc99dd5d0",
+    "deploy/router/supervisor.py": "fdf77801b3884f7811c84b06c3bcc2ca27df72918c3c69e508eaa905c2bc9ef4",
+    "deploy/router/supervisor_image.py": "632dcc8c8cc6e25abcb88b2d0c2ce218f6c1d0a346d4dee2a666a90dd09ea065",
+    "deploy/router/wrappers.sh": "b2a85c9252e60ecdb987957a205138b7cd49095d442de787617e3ea2e48b70fd",
+    "deploy/router/health.sh": "20d708ba091ea15a1d27ade9047cf93cdd39df1a32f0ea55d88c4ebad9cd5083",
+    "deploy/router/bootstrap.toml": "c985a4c977ffeee37e98a5f729e5e9ef359c75936bf41406738bfcb00cb95fa9"
+  },
+  "context_sha256": "725a2d5ac3538114bf93e91047f58382609cc2502059cbeb5269936e2b23931c",
+  "argv": [
+    "docker",
+    "buildx",
+    "build",
+    "--platform",
+    "linux/arm64",
+    "--pull=false",
+    "--load",
+    "--label",
+    "trader.source.head=20bfebc325a3e99ab567058aa7f306f04961b3b2",
+    "--label",
+    "trader.image-context.sha256=725a2d5ac3538114bf93e91047f58382609cc2502059cbeb5269936e2b23931c",
+    "--tag",
+    "trader-vps:l9-fd3-20bfebc32",
+    "--file",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L9-WRAPPER-FD3-FIXED-SOURCE\\source\\deploy\\router\\Dockerfile",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L9-WRAPPER-FD3-FIXED-SOURCE\\source\\deploy\\router"
+  ],
+  "changed_context_input": [
+    "supervisor_image.py"
+  ],
+  "reason": "ActualnativeFD3inheritancefix ONEline requiresnewimage; 9otherinputsheld, nooldimagecontrolreplay/reinstall"
+}

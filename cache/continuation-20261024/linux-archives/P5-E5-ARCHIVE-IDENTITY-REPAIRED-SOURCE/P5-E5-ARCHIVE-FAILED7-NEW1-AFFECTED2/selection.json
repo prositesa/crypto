@@ -1,0 +1,24 @@
+{
+  "head": "dea19d5f2c02ee6af17533523c63bfd5e795054f",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E5-ARCHIVE-IDENTITY-REPAIRED-SOURCE\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-E5-ARCHIVE-FAILED7-NEW1-AFFECTED2",
+    "--",
+    "tests/unit/execution/test_ej_replay.py::test_actual_archive_closes_chain_readonly_and_is_idempotent_without_replaying_a_send",
+    "tests/unit/execution/test_ej_replay.py::test_torn_original_is_durable_readonly_before_only_its_incomplete_tail_is_replaced[after-valid-prefix]",
+    "tests/unit/execution/test_ej_replay.py::test_torn_original_is_durable_readonly_before_only_its_incomplete_tail_is_replaced[first-row]",
+    "tests/unit/execution/test_ej_replay.py::test_marker_fsync_failure_has_no_archive_receipt_and_resumes_from_real_sql_lineage",
+    "tests/unit/execution/test_ej_replay.py::test_actual_copy_and_archive_publish_interruptions_resume_without_overwriting_foreign_files[archive-link]",
+    "tests/unit/execution/test_ej_replay.py::test_actual_copy_and_archive_publish_interruptions_resume_without_overwriting_foreign_files[archive-chmod]",
+    "tests/unit/execution/test_ej_replay.py::test_expired_owned_archives_prune_on_later_run_but_never_unknown_or_current_files",
+    "tests/unit/execution/test_ej_replay.py::test_archive_operation_identity_is_persisted_in_real_audit_input_reference",
+    "tests/unit/execution/test_ej_replay.py::test_capture_audit_failure_keeps_raw_artifact_and_original_before_marker",
+    "tests/unit/execution/test_ej_replay.py::test_actual_copy_and_archive_publish_interruptions_resume_without_overwriting_foreign_files[copy-link]"
+  ]
+}

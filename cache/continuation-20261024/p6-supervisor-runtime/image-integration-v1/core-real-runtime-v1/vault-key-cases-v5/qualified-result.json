@@ -1,0 +1,56 @@
+{
+  "status": "BOUNDED_WRAPPER_FIX_AND_FOUR_ACTUAL_CORE_VAULT_STATES_QUALIFIED",
+  "source": "20bfebc325a3e99ab567058aa7f306f04961b3b2",
+  "later_source": "512972e32 nativeboolpragma/innerchildwraps production/childASTexact independentlyqualified",
+  "image": "sha256:701f123a505e3938c196c3b391f26c2f260f13d78d8ca7329763083edb90c103",
+  "wheel": "cdc454900cb9f0c5633fb56b156302a87cd87018b25cc13227008dfbb70a1ec3",
+  "native_result_sha256": "bf524deb822e0ee9fbaa3e578730f9c19d09d347f5e0d40a5993c2948e179c9c",
+  "independent_source_review_sha256": "a2170436653ada8cf8c310ca1e7f2c4411438df7de7e15a046c32119f92354be",
+  "native10_raw": "b501684b5560b08aeca786d81533269db4b984c0d0a51148699d0c879f33b550",
+  "cases": [
+    {
+      "case": "VALID",
+      "expected": "OPEN",
+      "observed": "OPEN",
+      "core_raw_sha256": "20748e1f6be7491fd881ef62fe6990a683e2c617535ad2d8fcea3c00168b24c5",
+      "image_ssh_health_after": 0,
+      "owned_container_cleanup_exit": 0
+    },
+    {
+      "case": "ABSENT",
+      "expected": "KEY_MISSING",
+      "observed": "KEY_MISSING",
+      "core_raw_sha256": "8cc9015cc60382b3fe7854adab619bb662a65ad53fd02c9bdf8fae0247650070",
+      "image_ssh_health_after": 0,
+      "owned_container_cleanup_exit": 0
+    },
+    {
+      "case": "MALFORMED",
+      "expected": "KEY_MALFORMED",
+      "observed": "KEY_MALFORMED",
+      "core_raw_sha256": "295abedddf938947b679273a4406781672c7cb04fe39cda0d82bed9b6ba56678",
+      "image_ssh_health_after": 0,
+      "owned_container_cleanup_exit": 0
+    },
+    {
+      "case": "WRONG",
+      "expected": "KEY_WRONG",
+      "observed": "KEY_WRONG",
+      "core_raw_sha256": "9f4c259a1ed4a0977cb59f1722522cc10e6a4206f8d2c20582a01d2ed112a07f",
+      "image_ssh_health_after": 0,
+      "owned_container_cleanup_exit": 0
+    }
+  ],
+  "raw_prototype_metadata_erratum": "Raw probe not_measured list is inherited from earlier prototype; bounded WRONG case IS observed by its actualheartbeat and authoritative case row above. No raw record is rewritten/upgraded. FullC5 calmrestart/logqualification remains open.",
+  "reuse": "Same owned public CDCcandidate+36pins, zero reinstall; genuinevaultinit via actualnativeIMAGErootwrapper",
+  "not_acceptance": [
+    "C5_CALM_RESTART_AND_LOG",
+    "C6_KILL50",
+    "C7_ROTATE_NEXT",
+    "PID1_VERIFIED_RELEASE_PRODUCER",
+    "CURRENT_B7_E4_INTEGRATION",
+    "ROUTER",
+    "FULL_PHASE6"
+  ],
+  "phase_complete": false
+}

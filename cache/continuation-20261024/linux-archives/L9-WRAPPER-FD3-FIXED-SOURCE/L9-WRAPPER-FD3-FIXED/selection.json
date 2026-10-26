@@ -1,0 +1,20 @@
+{
+  "head": "20bfebc325a3e99ab567058aa7f306f04961b3b2",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L9-WRAPPER-FD3-FIXED-SOURCE\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "L9-WRAPPER-FD3-FIXED",
+    "--",
+    "tests/unit/deploy/test_image_supervisor.py::test_wrapper_owned_fifo_survives_native_exec_when_fd3_is_free_or_occupied",
+    "tests/unit/deploy/test_image_supervisor.py::test_trusted_wrapper_api_uses_actual_native_leading_fd_option",
+    "tests/unit/deploy/test_image_supervisor.py::test_wrapper_rejects_second_key_fd_and_no_native_routes_are_called",
+    "tests/unit/deploy/test_image_supervisor.py::test_cli_wrapper_is_honestly_held_before_credentials_or_release_exec",
+    "tests/unit/deploy/test_image_supervisor.py::test_nonroot_is_refused_before_pid1_or_files",
+    "tests/unit/deploy/test_image_supervisor.py::test_public_native_ctl_routes_do_not_receive_key_fd"
+  ]
+}

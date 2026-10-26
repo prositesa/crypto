@@ -1,0 +1,51 @@
+line-too-long: Line too long (128 > 100)
+   --> src\trader\admin\audit\replay.py:411:101
+    |
+409 |                         raise SinkFailureError("ARCHIVE_AUDIT_KIND_REFUSED")
+410 |                     return _Prepared(sequence, row_hash, timestamp)
+411 |                 head = audit.append_pending(action, payload, AuditContext("SYSTEM", "execution.ej_archive"), input_ref=identity)
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+412 |                 row = writer.query("SELECT ts_utc_ns FROM audit_log WHERE seq=?", (head.sequence,))[0][
+413 |                     0
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> src\trader\admin\audit\replay.py:412:101
+    |
+410 |                     return _Prepared(sequence, row_hash, timestamp)
+411 |                 head = audit.append_pending(action, payload, AuditContext("SYSTEM", "execution.ej_archive"), input_ref=identity)
+412 |                 row = writer.query("SELECT ts_utc_ns FROM audit_log WHERE seq=?", (head.sequence,))[0][
+    |                                                                                                     ^^^
+413 |                     0
+414 |                 ]
+    |
+
+line-too-long: Line too long (124 > 100)
+   --> tests\unit\execution\test_ej_replay.py:612:101
+    |
+612 | def test_archive_operation_identity_is_persisted_in_real_audit_input_reference(tmp_path: Path, owner: WriterThread) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^
+613 |     source(tmp_path)
+614 |     directory=tmp_path/"emergency"
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\execution\test_ej_replay.py:629:12
+    |
+627 |         first.finish("boot-one.ejl")
+628 |         assert owner.call(lambda writer:Audit(writer,owner.clock).verify())==before
+629 |     finally:first.close()
+    |            ^
+630 |     cast("ManualClock",owner.clock).advance_ns(2*DAY_NS)
+631 |     later=archive(directory,owner,boot="boot-three")
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\execution\test_ej_replay.py:642:12
+    |
+640 |         assert len(rows)==2
+641 |         assert all(row[0]==refs[0] for row in rows)
+642 |     finally:later.close()
+    |            ^
+
+Found 5 errors.

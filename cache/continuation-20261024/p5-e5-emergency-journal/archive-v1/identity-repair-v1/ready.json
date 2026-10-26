@@ -1,0 +1,45 @@
+{
+  "pins": {
+    "src/trader/admin/audit/replay.py": "018226c50e2bdaf8f5fcdca457be1106201432c3813e65727233364cccf3553c",
+    "tests/unit/execution/test_ej_replay.py": "c10b1fe17041dc88cc355f349728cbcd7116580d144c964030e7fb5bc8c2a1de"
+  },
+  "static": [
+    {
+      "name": "ruff",
+      "exit": 0,
+      "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+    },
+    {
+      "name": "format",
+      "exit": 0,
+      "sha256": "97d85b4b6c185a05396e2d09a3c304ff0f7cc77f8b7b7bb7989ec6cd875b3898"
+    },
+    {
+      "name": "mypy",
+      "exit": 0,
+      "sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+    }
+  ],
+  "native": 0,
+  "selectors": [
+    "tests/unit/execution/test_ej_replay.py::test_actual_archive_closes_chain_readonly_and_is_idempotent_without_replaying_a_send",
+    "tests/unit/execution/test_ej_replay.py::test_torn_original_is_durable_readonly_before_only_its_incomplete_tail_is_replaced[after-valid-prefix]",
+    "tests/unit/execution/test_ej_replay.py::test_torn_original_is_durable_readonly_before_only_its_incomplete_tail_is_replaced[first-row]",
+    "tests/unit/execution/test_ej_replay.py::test_marker_fsync_failure_has_no_archive_receipt_and_resumes_from_real_sql_lineage",
+    "tests/unit/execution/test_ej_replay.py::test_actual_copy_and_archive_publish_interruptions_resume_without_overwriting_foreign_files[archive-link]",
+    "tests/unit/execution/test_ej_replay.py::test_actual_copy_and_archive_publish_interruptions_resume_without_overwriting_foreign_files[archive-chmod]",
+    "tests/unit/execution/test_ej_replay.py::test_expired_owned_archives_prune_on_later_run_but_never_unknown_or_current_files",
+    "tests/unit/execution/test_ej_replay.py::test_archive_operation_identity_is_persisted_in_real_audit_input_reference",
+    "tests/unit/execution/test_ej_replay.py::test_capture_audit_failure_keeps_raw_artifact_and_original_before_marker",
+    "tests/unit/execution/test_ej_replay.py::test_actual_copy_and_archive_publish_interruptions_resume_without_overwriting_foreign_files[copy-link]"
+  ],
+  "scope": "Archive actual identity persistence repair; no test predicate/schema/parser/authority weakening",
+  "retained": {
+    "passed": 21,
+    "failed": 7,
+    "raw": "83f469b89a0ab398b3a61918d00d6bc963950a91897d5431dfc11374e005eac9"
+  },
+  "proof_sha256": "ba07e1aebb8845f48b05b175fba873181f574966febf73901bb12c406226d1be",
+  "dependency_graph": "Reuse9bb actualPASS from21: import+all other source AST exact; no dependency change. Do not replay graph.",
+  "extended_proof_sha256": "e1a20700290e04ef513e8a110a30da4f514ee92a8aa30515e03bc11b34c9c753"
+}

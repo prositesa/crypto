@@ -1,0 +1,72 @@
+{
+  "head": "9bb518bc8cd34b9cdc82437499e83235146dbaf8",
+  "exit": 1,
+  "source_unchanged": true,
+  "log_sha256": "83f469b89a0ab398b3a61918d00d6bc963950a91897d5431dfc11374e005eac9",
+  "native_outcomes": {
+    "failed": 7,
+    "passed": 21
+  },
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "failures": [
+    {
+      "id": "tests/unit/execution/test_ej_replay.py::test_actual_archive_closes_chain_readonly_and_is_idempotent_without_replaying_a_send",
+      "kind": "failed",
+      "fingerprint": "01827314b669a20e3cf61c509b605ef177ae4686c7eedc91544427a25a09d325",
+      "lines": [
+        "E               trader_domain.exec_journal.SinkFailureError: ARCHIVE_MARKER_AUDIT_BINDING_REFUSED"
+      ]
+    },
+    {
+      "id": "tests/unit/execution/test_ej_replay.py::test_torn_original_is_durable_readonly_before_only_its_incomplete_tail_is_replaced[after-valid-prefix]",
+      "kind": "failed",
+      "fingerprint": "01827314b669a20e3cf61c509b605ef177ae4686c7eedc91544427a25a09d325",
+      "lines": [
+        "E               trader_domain.exec_journal.SinkFailureError: ARCHIVE_MARKER_AUDIT_BINDING_REFUSED"
+      ]
+    },
+    {
+      "id": "tests/unit/execution/test_ej_replay.py::test_torn_original_is_durable_readonly_before_only_its_incomplete_tail_is_replaced[first-row]",
+      "kind": "failed",
+      "fingerprint": "01827314b669a20e3cf61c509b605ef177ae4686c7eedc91544427a25a09d325",
+      "lines": [
+        "E               trader_domain.exec_journal.SinkFailureError: ARCHIVE_MARKER_AUDIT_BINDING_REFUSED"
+      ]
+    },
+    {
+      "id": "tests/unit/execution/test_ej_replay.py::test_marker_fsync_failure_has_no_archive_receipt_and_resumes_from_real_sql_lineage",
+      "kind": "failed",
+      "fingerprint": "8e130d9c059f6e8b82bbe95ab6319ab5ab444b4c2a34d716dcd10fd451422b27",
+      "lines": [
+        "E           trader_domain.exec_journal.SinkFailureError: ARCHIVE_MARKER_AUDIT_BINDING_REFUSED"
+      ]
+    },
+    {
+      "id": "tests/unit/execution/test_ej_replay.py::test_actual_copy_and_archive_publish_interruptions_resume_without_overwriting_foreign_files[archive-link]",
+      "kind": "failed",
+      "fingerprint": "01827314b669a20e3cf61c509b605ef177ae4686c7eedc91544427a25a09d325",
+      "lines": [
+        "E               trader_domain.exec_journal.SinkFailureError: ARCHIVE_MARKER_AUDIT_BINDING_REFUSED"
+      ]
+    },
+    {
+      "id": "tests/unit/execution/test_ej_replay.py::test_actual_copy_and_archive_publish_interruptions_resume_without_overwriting_foreign_files[archive-chmod]",
+      "kind": "failed",
+      "fingerprint": "01827314b669a20e3cf61c509b605ef177ae4686c7eedc91544427a25a09d325",
+      "lines": [
+        "E               trader_domain.exec_journal.SinkFailureError: ARCHIVE_MARKER_AUDIT_BINDING_REFUSED"
+      ]
+    },
+    {
+      "id": "tests/unit/execution/test_ej_replay.py::test_expired_owned_archives_prune_on_later_run_but_never_unknown_or_current_files",
+      "kind": "failed",
+      "fingerprint": "4fa6e6683600a3fe7138f0a44b4f914279743f1892fddf65214805c51c066fab",
+      "lines": [
+        "E                   trader_domain.exec_journal.SinkFailureError: ARCHIVE_UNEXPLAINED_ABSENCE"
+      ]
+    }
+  ],
+  "source_cause": "_audit_once writes Audit.append (no input_ref argument) but looks up by input_ref identity; real SQL stores NULL, so repeated prepare hashes differ and pruning cannot observe prior identity. Existing strict marker refusal is correct; must persist identity using native append_pending under one WriterConnection transaction.",
+  "not_oracle_change": true
+}

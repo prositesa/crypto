@@ -2346,3 +2346,28 @@ Source: .cache/fv-design/PLAN.md section 9.1 "Gaps that affect FUTURES now (foun
   count them; P5-E13 recon classifies the income type. TRADIFI_PERPETUAL is ON at GO LIVE, so this is a futures fix, not FV work.
 - H-FV6 (P5 owner): Binance COIN-M stop types move to POST /dapi/v1/algoOrder (-4120 on /dapi/v1/order after a date "announced
   separately", U-BN-10); P5 already plans algoOrder; keep the capability flag.
+
+
+### E5 engineering clarification — SC9.2 torn tail and immutable archive (2026-10-27)
+
+This implements the existing drop-and-count torn-tail rule and final MERGED step; it is
+not a new user decision, a phase acceptance, or a waiver of EX-18/INV-20. ROOT owns this
+clarification; the E5 owner must qualify the implementation and integrated review.
+
+- Only the unchanged public verifier's explicitly incomplete, non-durable final tail
+  may be replaced. No valid prefix byte, record, hash, order, or parser/kind changes.
+- Before touching that tail, preserve the complete original preallocated file in a
+  read-only forensic artifact; fsync the file and its owned parent and audit the capture.
+  The preserved original bytes are never rewritten. Failure retains the original.
+- Verify and merge the actual SQL lineage and audit head before appending the existing
+  v1 STATE record with payload state=MERGED. Do not invent another closed kind. The
+  marker may replace only that classified incomplete tail after the durable capture.
+- Use the real owned inode, private parent, flock, and bounded preallocated space.
+  Unknown classification, identity change, copy/audit/space/IO failure means refusal;
+  it supplies no outcome, NOT_SENT inference, signing authority, or reopened entry gate.
+- Preserve the accepted read-only archive and its evidence. Crash witnesses must cover
+  raw capture, audit, marker, publish, and restart/idempotence. Current boot and foreign
+  files are never removed. Retention must follow the existing configured policy.
+
+Evidence and original plan: .cache/continuation-20261024/p5-e5-emergency-journal/
+archive-v1/plan-reconciliation-v1/; source interpretation: archive-v1/source-proof.json.

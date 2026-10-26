@@ -1,0 +1,41 @@
+{
+  "reviewer": "Codex phase8_gemini independent of ROOT wrapper author",
+  "disposition": "CLOSED0_BOUNDED_SOURCE",
+  "scope": "original ONEline FD3 fix +nativeexec free/occupied tests; later exactpragma/rawchild formatting qualified independently",
+  "original_source20bf_pins": {
+    "deploy/router/supervisor_image.py": "632dcc8c8cc6e25abcb88b2d0c2ce218f6c1d0a346d4dee2a666a90dd09ea065",
+    "tests/unit/deploy/test_image_supervisor.py": "44a19981bde2a6ae55d75512b5a500a12f4f9fd63ade17bb402039dd340de315"
+  },
+  "current_source512972_pins": {
+    "deploy/router/supervisor_image.py": "69a2500aa4781282c5d9d036cb116e5ef9d23585d80193f8aef1d7865cc1367f",
+    "tests/unit/deploy/test_image_supervisor.py": "1394e24d5ec80df4de33f7a4a18b047cfe3e3d308b08dacf858f1081911c5243"
+  },
+  "archive": "L9-WRAPPER-FD3-FIXED-SOURCE/source",
+  "inverse_wholemodule_remove_one_statement_exact": true,
+  "current_production_module_AST_exact_20bf": true,
+  "current_new_regression_inner_child_AST_exact_20bf": true,
+  "current_outer_test_module_AST_exact_after_qualified_child_literal": true,
+  "original_old_test_prefix_byte_exact": true,
+  "findings": [],
+  "source_reasoning": [
+    "Only FD3 immediately after owned KeyPayload.pipe\u2192dup2 becomes inheritable. SameFD clears existing CLOEXEC; differentFD retains intended destination inheritance. OtherFDs>3 still close, key-free wrapper closes3, and no childenv/argv key field is added.",
+    "If dup2/set_inheritable fails, existing finally closes distinctoriginal/KeyPayload/FD3 before error escape; no permissive fallback. Root/release/path/owner/setpriv/closedenv/LOCKED/boundary checks are byte-held. ExactlineFBT003 suppresses only a required positional bool diagnostic; it changes no execution.",
+    "Regression uses a real native childexec and actualFIFO in free3/occupied3 cases. CORE_UID unit substitution matches native unprivileged fixtureowner while assertions retain plannedsetpriv1001/no-new-privs/bounding-none/vault-key-fd3. It proves descriptor transfer mechanics, not native1001/capability/IMAGE/vault readiness."
+  ],
+  "source_locations": {
+    "execute_wrapper": 268,
+    "set_inheritable": 292,
+    "regression": 315
+  },
+  "retained_native_reference": {
+    "source": "20bfebc32",
+    "reported_by_root": "10PASS rawb501684b5560b08aeca786d81533269db4b984c0d0a51148699d0c879f33b550",
+    "no_semantic_delta_reason_to_repeat": true,
+    "native_by_reviewer": false
+  },
+  "limits": [
+    "ROOT owns actual IMAGE build/fresh genuinevault/Core results and acceptance; this independent source review does not replace them.",
+    "No credential/PID1values/vaultcontent read and no source/Git/HANDOFF/native/router mutation.",
+    "No fullL9/Core/C5/release/phaseclosure claim."
+  ]
+}

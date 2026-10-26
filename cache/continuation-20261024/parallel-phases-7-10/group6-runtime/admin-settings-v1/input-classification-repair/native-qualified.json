@@ -1,0 +1,61 @@
+{
+  "disposition": "BOUNDED_C5_SOURCE_QUALIFIED_INTEGRATED_REVIEW_OPEN",
+  "fixed_result": {
+    "head": "2f96d88bac007ae6b07cacbcf3da561f0b3c70fa",
+    "exit": 0,
+    "source_unchanged": true,
+    "log_sha256": "b1565aff0d85fd5229e71419de35d91609434bf57d7abbae021a302695c8a360"
+  },
+  "gate": {
+    "started_utc": "2026-10-26T23:24:35.862091+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 148412,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 15.8,
+        "tail": "{\"files\": 1491, \"directories\": 153, \"skipped\": 0}",
+        "files": 1491,
+        "directories": 153,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.4,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 25.3,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 21
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "source": "2f96d88bac007ae6b07cacbcf3da561f0b3c70fa",
+  "files": 1491,
+  "archive_sha256": "4c8112ca25ae85c54e119c4c76607e521ccb9ec7ce9bcd12dff105cfb7b669e5",
+  "qualified_C5_distinct": 85,
+  "accounting": "64 retained from original77PASS after13affectedrefreshed +21fresh=(failed4+NEW4+affected13); notfresh85. Other priorpacketcohorts overlap and are not summed.",
+  "original_complete": "7eb2a5c8a/1491/8d81707c 77PASS+4genuineFAIL raw8d92d3e555f017fb7264e6420b208783789130601c5b2dd06ffe82cc3417ab54",
+  "original_interrupted": "afbd82929/1491/d8e99bfa INTERRUPTED_PERFORMANCE raw223e9fe8; ownedcleanup7ec3b698; dots have no qualified case credit",
+  "boundaries": [
+    "actual unitUID1000 wrongpeer refusal; patched allowedUID1002/factory UID/group are unit policy mechanics only",
+    "nativeproductionCoreUID1001+brainrun/parent0710 still required by actual factory, not proven by unit substitutes",
+    "no account/signin/enable/CLI/currentcanary/release tree/charter/authority facts fabricated",
+    "busy configuration refuses; open-call cancellation-aware reconfigure not built",
+    "no actual provider/Auth/paid/LIVE/Router calls",
+    "wholeC5/B7/cycles/routing/phasegates/integratedreview/merge/release remain OPEN"
+  ],
+  "source_proof": "source-proof.json",
+  "first_fixed_selectors": "selectors.json"
+}

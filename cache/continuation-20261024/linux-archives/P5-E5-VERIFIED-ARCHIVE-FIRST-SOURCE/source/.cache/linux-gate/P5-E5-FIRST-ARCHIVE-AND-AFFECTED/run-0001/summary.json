@@ -1,0 +1,106 @@
+{
+ "label": "P5-E5-FIRST-ARCHIVE-AND-AFFECTED",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/execution/test_ej_replay.py::test_actual_archive_closes_chain_readonly_and_is_idempotent_without_replaying_a_send",
+  "failed: tests/unit/execution/test_ej_replay.py::test_torn_original_is_durable_readonly_before_only_its_incomplete_tail_is_replaced[after-valid-prefix]",
+  "failed: tests/unit/execution/test_ej_replay.py::test_torn_original_is_durable_readonly_before_only_its_incomplete_tail_is_replaced[first-row]",
+  "failed: tests/unit/execution/test_ej_replay.py::test_marker_fsync_failure_has_no_archive_receipt_and_resumes_from_real_sql_lineage",
+  "failed: tests/unit/execution/test_ej_replay.py::test_actual_copy_and_archive_publish_interruptions_resume_without_overwriting_foreign_files[archive-link]",
+  "failed: tests/unit/execution/test_ej_replay.py::test_actual_copy_and_archive_publish_interruptions_resume_without_overwriting_foreign_files[archive-chmod]",
+  "failed: tests/unit/execution/test_ej_replay.py::test_expired_owned_archives_prune_on_later_run_but_never_unknown_or_current_files"
+ ],
+ "started_utc": "2026-10-26T23:25:20.369508+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 147372,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 15.9,
+   "tail": "{\"files\": 1478, \"directories\": 150, \"skipped\": 0}",
+   "files": 1478,
+   "directories": 150,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 46.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 7,
+     "passed": 21
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/execution/test_ej_replay.py::test_actual_archive_closes_chain_readonly_and_is_idempotent_without_replaying_a_send",
+      "kind": "failed",
+      "fingerprint": "01827314b669a20e3cf61c509b605ef177ae4686c7eedc91544427a25a09d325",
+      "lines": [
+       "E               trader_domain.exec_journal.SinkFailureError: ARCHIVE_MARKER_AUDIT_BINDING_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_ej_replay.py::test_torn_original_is_durable_readonly_before_only_its_incomplete_tail_is_replaced[after-valid-prefix]",
+      "kind": "failed",
+      "fingerprint": "01827314b669a20e3cf61c509b605ef177ae4686c7eedc91544427a25a09d325",
+      "lines": [
+       "E               trader_domain.exec_journal.SinkFailureError: ARCHIVE_MARKER_AUDIT_BINDING_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_ej_replay.py::test_torn_original_is_durable_readonly_before_only_its_incomplete_tail_is_replaced[first-row]",
+      "kind": "failed",
+      "fingerprint": "01827314b669a20e3cf61c509b605ef177ae4686c7eedc91544427a25a09d325",
+      "lines": [
+       "E               trader_domain.exec_journal.SinkFailureError: ARCHIVE_MARKER_AUDIT_BINDING_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_ej_replay.py::test_marker_fsync_failure_has_no_archive_receipt_and_resumes_from_real_sql_lineage",
+      "kind": "failed",
+      "fingerprint": "8e130d9c059f6e8b82bbe95ab6319ab5ab444b4c2a34d716dcd10fd451422b27",
+      "lines": [
+       "E           trader_domain.exec_journal.SinkFailureError: ARCHIVE_MARKER_AUDIT_BINDING_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_ej_replay.py::test_actual_copy_and_archive_publish_interruptions_resume_without_overwriting_foreign_files[archive-link]",
+      "kind": "failed",
+      "fingerprint": "01827314b669a20e3cf61c509b605ef177ae4686c7eedc91544427a25a09d325",
+      "lines": [
+       "E               trader_domain.exec_journal.SinkFailureError: ARCHIVE_MARKER_AUDIT_BINDING_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_ej_replay.py::test_actual_copy_and_archive_publish_interruptions_resume_without_overwriting_foreign_files[archive-chmod]",
+      "kind": "failed",
+      "fingerprint": "01827314b669a20e3cf61c509b605ef177ae4686c7eedc91544427a25a09d325",
+      "lines": [
+       "E               trader_domain.exec_journal.SinkFailureError: ARCHIVE_MARKER_AUDIT_BINDING_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_ej_replay.py::test_expired_owned_archives_prune_on_later_run_but_never_unknown_or_current_files",
+      "kind": "failed",
+      "fingerprint": "4fa6e6683600a3fe7138f0a44b4f914279743f1892fddf65214805c51c066fab",
+      "lines": [
+       "E                   trader_domain.exec_journal.SinkFailureError: ARCHIVE_UNEXPLAINED_ABSENCE"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,45 @@
+{
+  "source_before": "e0cb69f712b68e6bacdd9e7d5f856032899906c2",
+  "owner": "Codex01a16a93/phase9_ensemble/win-naji autonomous SAME PR20",
+  "exact_NEW_owned_paths": [
+    "tests/contract/venue/__init__.py",
+    "tests/contract/venue/binance_venue.py",
+    "tests/contract/venue/venue_transport.py",
+    "tests/contract/venue/venue_server.py",
+    "tests/contract/venue/venue_stream.py",
+    "tests/contract/venue/faults.py",
+    "tests/contract/venue/wire_facts.py",
+    "tests/contract/venue/suite.py",
+    "tests/contract/venue/fixtures.py",
+    "tests/contract/venue/fidelity_matrix.py",
+    "tests/contract/venue/determinism_child.py",
+    "tests/contract/venue/test_fake_fidelity.py",
+    "tests/contract/venue/test_fake_determinism.py",
+    "tests/contract/venue/test_fake_transport.py",
+    "tests/contract/venue/test_fake_loopback.py",
+    "tests/contract/venue/test_fake_stream.py"
+  ],
+  "paths_absent_before_claim": true,
+  "plan": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p5-design\\PLAN.md",
+    "sha256": "b13191adfa060b3487ffdf1242d6747d49332cdc03bea7cd6231015fa3875f2d",
+    "section": "E6 lines1301-1343; append-only later amendments binding"
+  },
+  "reused_actual_inputs": {
+    "docs/research/binance.md": "07e03509de495882cfe7a436fc4bf6a1f6b5c7b2809d71207cc90d0b6166074c",
+    "src/trader/adapters/base/transport/model.py": "a4e8fb0c18e52211d457f16732429b03c098100804d51836a063347b75aed46e",
+    "src/trader/adapters/base/transport/protocol.py": "d6f749f9122634e2401280cef8d10deeb9a7abd0dceb43c29643c55965a40293",
+    "tests/contract/transport/fake_server.py": "79ae5cbf5d1a1b0dbe43642178ac9d6919610d555c18c645e6e9a867774d110a",
+    "tests/contract/transport/tls_material.py": "1bc3512e7731ad6fe05f4b162ffe3233c4acef6dc49a12932a260e008156acfb",
+    "tests/contract/stream/suite.py": "2f3bdc5d0925e8dce7fed37cb61b23237530d457e842091e1b4a33f4361eb40f"
+  },
+  "scope": "Independent deterministic FakeBinance wire truth, synthetic fixtures only; isolated in-memory and loopback HTTP/TLS/stream test ports. No source product changes, credentials/env/router/provider calls. Models never import reducers/risk/OMS/Store or adapters beyond seam types and L0 models serialized.",
+  "known_dependency": "Current HttpMethod GET only; model accepts internal closed WireRequest for fidelity, real HttpTransport send only native valid requests until E7 adds authorized write methods. Never model_construct or bypass native seam to fake POST acceptance.",
+  "rv_status": "All eight named RV switches explicit counterfactual fixture choices; no unproven vendor default/evidence claimed",
+  "acceptance_open": [
+    "new source/static/native",
+    "120-ish cited fidelity rows/determinism3seeds/faultcausalmutations",
+    "later E7/E8 actual seam and private-face integration",
+    "fullE6/fullPhase5 required gates/review/merge/release"
+  ]
+}

@@ -1,0 +1,573 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_ej_replay.py::test_actual_archive_closes_chain_readonly_and_is_idempotent_without_replaying_a_send tests/unit/execution/test_ej_replay.py::test_torn_original_is_durable_readonly_before_only_its_incomplete_tail_is_replaced tests/unit/execution/test_ej_replay.py::test_capture_fsync_failure_refuses_before_touching_original_tail tests/unit/execution/test_ej_replay.py::test_capture_audit_failure_keeps_raw_artifact_and_original_before_marker tests/unit/execution/test_ej_replay.py::test_marker_fsync_failure_has_no_archive_receipt_and_resumes_from_real_sql_lineage tests/unit/execution/test_ej_replay.py::test_actual_copy_and_archive_publish_interruptions_resume_without_overwriting_foreign_files tests/unit/execution/test_ej_replay.py::test_archive_collision_preserves_foreign_target_and_source tests/unit/execution/test_ej_replay.py::test_archive_refuses_the_current_boot_without_reading_or_claiming_it_merged tests/unit/execution/test_ej_replay.py::test_expired_owned_archives_prune_on_later_run_but_never_unknown_or_current_files tests/unit/execution/test_ej_replay.py::test_tampered_or_unexplained_missing_archive_never_becomes_a_pruned_receipt tests/unit/execution/test_ej_replay.py::test_empty_boot_files_with_identical_bytes_do_not_collide_in_sql_archive_identity tests/unit/execution/test_ej_replay.py::test_archive_resumes_a_fresh_copy_without_removing_an_unknown_pending_name tests/unit/execution/test_ej_replay.py::test_physical_writer_leaves_bounded_space_for_real_merged_line_after_record_limit tests/unit/execution/test_ejournal.py::test_reserve_and_mark_sent_are_real_fsynced_chain_before_a_send_witness tests/unit/execution/test_ejournal.py::test_preallocated_spare_is_adopted_when_new_active_allocation_is_full tests/unit/execution/test_ejournal.py::test_short_writes_are_completed_before_a_successful_reservation tests/unit/execution/test_ej_replay.py::test_merge_twice_is_idempotent_in_real_sql_and_keeps_original_source_immutable tests/unit/execution/test_ej_replay.py::test_torn_final_row_is_not_a_chain_break_and_last_durable_mark_sent_survives tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8 tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module tests/architecture/test_tripwires.py::test_no_float_in_a_money_field tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src
+FFF..F.FF..F................                                             [100%]
+=================================== FAILURES ===================================
+_ test_actual_archive_closes_chain_readonly_and_is_idempotent_without_replaying_a_send _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_archive_closes_cha0')
+owner = <trader.store.writer_thread.WriterThread object at 0x7ee052a64d70>
+
+    def test_actual_archive_closes_chain_readonly_and_is_idempotent_without_replaying_a_send(
+        tmp_path: Path, owner: WriterThread
+    ) -> None:
+        original = source(tmp_path)
+        directory = tmp_path / "emergency"
+        inode = (directory / "boot-one.ejl").stat().st_ino
+        archiver = archive(directory, owner)
+        try:
+            receipt = archiver.finish("boot-one.ejl")
+            path = directory / "archive" / receipt.archive_name
+            data = path.read_bytes()
+            checked = ej_chain_verify(data)
+            assert checked.verified
+            assert not checked.torn_tail
+            assert data[: original.index(b"\0")] == original[: original.index(b"\0")]
+            assert json.loads(checked.rows[-1].payload)["state"] == "MERGED"
+            assert receipt.archive_sha256 == hashlib.sha256(data).hexdigest()
+            assert path.stat().st_ino == inode
+            assert stat.S_IMODE(path.stat().st_mode) == 0o400
+            assert not (directory / "boot-one.ejl").exists()
+            before = owner.call(lambda writer: Audit(writer, owner.clock).verify())
+>           assert archiver.finish("boot-one.ejl") == receipt
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_ej_replay.py:248: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/admin/audit/replay.py:704: in finish
+    return self._finish(ej_file, target, source_fd, target_fd)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.admin.audit.replay.JournalArchive object at 0x7ee052a65160>
+ej_file = 'boot-one.ejl', target = 'boot-one.merged.ejl', source_fd = None
+target_fd = 17
+
+    def _finish(
+        self, ej_file: str, target: str, source_fd: int | None, target_fd: int | None
+    ) -> ArchiveReceipt:
+        if source_fd is None and target_fd is None:
+            raise SinkFailureError("ARCHIVE_SOURCE_MISSING")
+        if source_fd is not None and target_fd is not None:
+            self._same_inode(source_fd, target_fd)
+        directory, name = (
+            (self._root, ej_file) if source_fd is not None else (self.directory, target)
+        )
+        fd = source_fd if source_fd is not None else target_fd
+        if fd is None:
+            raise SinkFailureError("ARCHIVE_SOURCE_MISSING")
+        links = (2,) if source_fd is not None and target_fd is not None else (1,)
+        data = self._read(directory, name, fd, readonly=False, links=links)
+        if source_fd is not None and target_fd is None:
+            sealed, payload, stamp = self._seal(ej_file, source_fd, data)
+        else:
+            original, marker = self._original(ej_file, data)
+            if marker is None:
+                raise SinkFailureError("ARCHIVE_UNSEALED_TARGET")
+            stamp, payload = self._prepare(ej_file, original)
+            # No write to an archived/linked inode: compare its complete marker.
+            start = cast("int", payload["valid_end"])
+            separator = b"" if not start or original[:start].endswith(b"\n") else b"\n"
+            prefix = original[:start] + separator + self._marker(stamp, payload)
+            sealed = prefix + bytes(self.capacity - len(prefix))
+            if data != sealed:
+>               raise SinkFailureError("ARCHIVE_MARKER_AUDIT_BINDING_REFUSED")
+E               trader_domain.exec_journal.SinkFailureError: ARCHIVE_MARKER_AUDIT_BINDING_REFUSED
+
+src/trader/admin/audit/replay.py:739: SinkFailureError
+_ test_torn_original_is_durable_readonly_before_only_its_incomplete_tail_is_replaced[after-valid-prefix] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_torn_original_is_durable_0')
+owner = <trader.store.writer_thread.WriterThread object at 0x7ee05461c550>
+first = False
+
+    @pytest.mark.parametrize("first", [False, True], ids=["after-valid-prefix", "first-row"])
+    def test_torn_original_is_durable_readonly_before_only_its_incomplete_tail_is_replaced(
+        tmp_path: Path, owner: WriterThread, first: bool
+    ) -> None:
+        source(tmp_path)
+        directory = tmp_path / "emergency"
+        original = tear_source(directory, first=first)
+        archiver = archive(directory, owner)
+        try:
+            receipt = archiver.finish("boot-one.ejl")
+            assert receipt.raw_artifact is not None
+            raw_path = directory / "archive" / receipt.raw_artifact
+            assert raw_path.read_bytes() == original
+            assert stat.S_IMODE(raw_path.stat().st_mode) == 0o400
+            checked = ej_chain_verify((directory / "archive" / receipt.archive_name).read_bytes())
+            assert checked.verified
+            assert not checked.torn_tail
+            marker = json.loads(checked.rows[-1].payload)
+            assert marker["torn_bytes"] == len(b'{"ej_seq":4,"payload":')
+            assert marker["torn_sha256"] == hashlib.sha256(b'{"ej_seq":4,"payload":').hexdigest()
+            order = owner.call(
+                lambda writer: writer.query(
+                    "SELECT action FROM audit_log WHERE action IN "
+                    "('EJ_TORN_CAPTURE','EJ_ARCHIVE_PREPARE','EJ_ARCHIVED') ORDER BY seq"
+                )
+            )
+            assert order == [("EJ_TORN_CAPTURE",), ("EJ_ARCHIVE_PREPARE",), ("EJ_ARCHIVED",)]
+            before = owner.call(lambda writer: Audit(writer, owner.clock).verify())
+>           assert archiver.finish("boot-one.ejl") == receipt
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_ej_replay.py:286: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/admin/audit/replay.py:704: in finish
+    return self._finish(ej_file, target, source_fd, target_fd)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.admin.audit.replay.JournalArchive object at 0x7ee051a51810>
+ej_file = 'boot-one.ejl', target = 'boot-one.merged.ejl', source_fd = None
+target_fd = 17
+
+    def _finish(
+        self, ej_file: str, target: str, source_fd: int | None, target_fd: int | None
+    ) -> ArchiveReceipt:
+        if source_fd is None and target_fd is None:
+            raise SinkFailureError("ARCHIVE_SOURCE_MISSING")
+        if source_fd is not None and target_fd is not None:
+            self._same_inode(source_fd, target_fd)
+        directory, name = (
+            (self._root, ej_file) if source_fd is not None else (self.directory, target)
+        )
+        fd = source_fd if source_fd is not None else target_fd
+        if fd is None:
+            raise SinkFailureError("ARCHIVE_SOURCE_MISSING")
+        links = (2,) if source_fd is not None and target_fd is not None else (1,)
+        data = self._read(directory, name, fd, readonly=False, links=links)
+        if source_fd is not None and target_fd is None:
+            sealed, payload, stamp = self._seal(ej_file, source_fd, data)
+        else:
+            original, marker = self._original(ej_file, data)
+            if marker is None:
+                raise SinkFailureError("ARCHIVE_UNSEALED_TARGET")
+            stamp, payload = self._prepare(ej_file, original)
+            # No write to an archived/linked inode: compare its complete marker.
+            start = cast("int", payload["valid_end"])
+            separator = b"" if not start or original[:start].endswith(b"\n") else b"\n"
+            prefix = original[:start] + separator + self._marker(stamp, payload)
+            sealed = prefix + bytes(self.capacity - len(prefix))
+            if data != sealed:
+>               raise SinkFailureError("ARCHIVE_MARKER_AUDIT_BINDING_REFUSED")
+E               trader_domain.exec_journal.SinkFailureError: ARCHIVE_MARKER_AUDIT_BINDING_REFUSED
+
+src/trader/admin/audit/replay.py:739: SinkFailureError
+_ test_torn_original_is_durable_readonly_before_only_its_incomplete_tail_is_replaced[first-row] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_torn_original_is_durable_1')
+owner = <trader.store.writer_thread.WriterThread object at 0x7ee051a51450>
+first = True
+
+    @pytest.mark.parametrize("first", [False, True], ids=["after-valid-prefix", "first-row"])
+    def test_torn_original_is_durable_readonly_before_only_its_incomplete_tail_is_replaced(
+        tmp_path: Path, owner: WriterThread, first: bool
+    ) -> None:
+        source(tmp_path)
+        directory = tmp_path / "emergency"
+        original = tear_source(directory, first=first)
+        archiver = archive(directory, owner)
+        try:
+            receipt = archiver.finish("boot-one.ejl")
+            assert receipt.raw_artifact is not None
+            raw_path = directory / "archive" / receipt.raw_artifact
+            assert raw_path.read_bytes() == original
+            assert stat.S_IMODE(raw_path.stat().st_mode) == 0o400
+            checked = ej_chain_verify((directory / "archive" / receipt.archive_name).read_bytes())
+            assert checked.verified
+            assert not checked.torn_tail
+            marker = json.loads(checked.rows[-1].payload)
+            assert marker["torn_bytes"] == len(b'{"ej_seq":4,"payload":')
+            assert marker["torn_sha256"] == hashlib.sha256(b'{"ej_seq":4,"payload":').hexdigest()
+            order = owner.call(
+                lambda writer: writer.query(
+                    "SELECT action FROM audit_log WHERE action IN "
+                    "('EJ_TORN_CAPTURE','EJ_ARCHIVE_PREPARE','EJ_ARCHIVED') ORDER BY seq"
+                )
+            )
+            assert order == [("EJ_TORN_CAPTURE",), ("EJ_ARCHIVE_PREPARE",), ("EJ_ARCHIVED",)]
+            before = owner.call(lambda writer: Audit(writer, owner.clock).verify())
+>           assert archiver.finish("boot-one.ejl") == receipt
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_ej_replay.py:286: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/admin/audit/replay.py:704: in finish
+    return self._finish(ej_file, target, source_fd, target_fd)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.admin.audit.replay.JournalArchive object at 0x7ee051a52ad0>
+ej_file = 'boot-one.ejl', target = 'boot-one.merged.ejl', source_fd = None
+target_fd = 17
+
+    def _finish(
+        self, ej_file: str, target: str, source_fd: int | None, target_fd: int | None
+    ) -> ArchiveReceipt:
+        if source_fd is None and target_fd is None:
+            raise SinkFailureError("ARCHIVE_SOURCE_MISSING")
+        if source_fd is not None and target_fd is not None:
+            self._same_inode(source_fd, target_fd)
+        directory, name = (
+            (self._root, ej_file) if source_fd is not None else (self.directory, target)
+        )
+        fd = source_fd if source_fd is not None else target_fd
+        if fd is None:
+            raise SinkFailureError("ARCHIVE_SOURCE_MISSING")
+        links = (2,) if source_fd is not None and target_fd is not None else (1,)
+        data = self._read(directory, name, fd, readonly=False, links=links)
+        if source_fd is not None and target_fd is None:
+            sealed, payload, stamp = self._seal(ej_file, source_fd, data)
+        else:
+            original, marker = self._original(ej_file, data)
+            if marker is None:
+                raise SinkFailureError("ARCHIVE_UNSEALED_TARGET")
+            stamp, payload = self._prepare(ej_file, original)
+            # No write to an archived/linked inode: compare its complete marker.
+            start = cast("int", payload["valid_end"])
+            separator = b"" if not start or original[:start].endswith(b"\n") else b"\n"
+            prefix = original[:start] + separator + self._marker(stamp, payload)
+            sealed = prefix + bytes(self.capacity - len(prefix))
+            if data != sealed:
+>               raise SinkFailureError("ARCHIVE_MARKER_AUDIT_BINDING_REFUSED")
+E               trader_domain.exec_journal.SinkFailureError: ARCHIVE_MARKER_AUDIT_BINDING_REFUSED
+
+src/trader/admin/audit/replay.py:739: SinkFailureError
+_ test_marker_fsync_failure_has_no_archive_receipt_and_resumes_from_real_sql_lineage _
+
+tmp_path = PosixPath('/scratch/basetemp/test_marker_fsync_failure_has_0')
+owner = <trader.store.writer_thread.WriterThread object at 0x7ee051a39250>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ee051a3a570>
+
+    def test_marker_fsync_failure_has_no_archive_receipt_and_resumes_from_real_sql_lineage(
+        tmp_path: Path, owner: WriterThread, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        source(tmp_path)
+        directory = tmp_path / "emergency"
+        original = tear_source(directory)
+        source_inode = (directory / "boot-one.ejl").stat().st_ino
+        archiver = archive(directory, owner)
+        native = os.fsync
+    
+        def fail_marker(fd: int) -> None:
+            if os.fstat(fd).st_ino == source_inode:
+                raise OSError("synthetic marker fsync refused")
+            native(fd)
+    
+        monkeypatch.setattr(os, "fsync", fail_marker)
+        try:
+            with pytest.raises(OSError, match="synthetic marker fsync refused"):
+                archiver.finish("boot-one.ejl")
+            assert owner.call(
+                lambda writer: writer.query("SELECT COUNT(*) FROM audit_log WHERE action='EJ_ARCHIVED'")
+            ) == [(0,)]
+            copies = list((directory / "archive").glob("*.raw-*.ejl"))
+            assert copies[0].read_bytes() == original
+            monkeypatch.undo()
+>           archiver.finish("boot-one.ejl")
+
+tests/unit/execution/test_ej_replay.py:378: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/admin/audit/replay.py:704: in finish
+    return self._finish(ej_file, target, source_fd, target_fd)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/audit/replay.py:727: in _finish
+    sealed, payload, stamp = self._seal(ej_file, source_fd, data)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.admin.audit.replay.JournalArchive object at 0x7ee051a3a690>
+ej_file = 'boot-one.ejl', fd = 17
+data = b'{"actor":"CORE","ej_seq":1,"kind":"INTENT","payload":{"key":{"attempt":0,"intent_id":"ti_00000000000000000000000000"...00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00'
+
+    def _seal(
+        self, ej_file: str, fd: int, data: bytes
+    ) -> tuple[bytes, dict[str, object], _Prepared]:
+        original, marker = self._original(ej_file, data)
+        stamp, payload = self._prepare(ej_file, original)
+        encoded = self._marker(stamp, payload)
+        start = cast("int", payload["valid_end"])
+        separator = b"" if not start or original[:start].endswith(b"\n") else b"\n"
+        final_end = start + len(separator) + len(encoded)
+        if final_end > self.capacity:
+            raise SinkFailureError("ARCHIVE_MARKER_NO_SPACE")
+        expected = original[:start] + separator + encoded + bytes(self.capacity - final_end)
+        if marker is not None and data != expected:
+>           raise SinkFailureError("ARCHIVE_MARKER_AUDIT_BINDING_REFUSED")
+E           trader_domain.exec_journal.SinkFailureError: ARCHIVE_MARKER_AUDIT_BINDING_REFUSED
+
+src/trader/admin/audit/replay.py:662: SinkFailureError
+_ test_actual_copy_and_archive_publish_interruptions_resume_without_overwriting_foreign_files[archive-link] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_copy_and_archive_p1')
+owner = <trader.store.writer_thread.WriterThread object at 0x7ee052bb8e20>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ee052bb88d0>
+boundary = 'archive-link'
+
+    @pytest.mark.parametrize("boundary", ["copy-link", "archive-link", "archive-chmod"])
+    def test_actual_copy_and_archive_publish_interruptions_resume_without_overwriting_foreign_files(
+        tmp_path: Path, owner: WriterThread, monkeypatch: pytest.MonkeyPatch, boundary: str
+    ) -> None:
+        source(tmp_path)
+        directory = tmp_path / "emergency"
+        if boundary == "copy-link":
+            tear_source(directory)
+        archiver = archive(directory, owner)
+        native_unlink = os.unlink
+        native_chmod = os.fchmod
+        inode = (directory / "boot-one.ejl").stat().st_ino
+    
+        def fail_unlink(path: str, *, dir_fd: int | None = None) -> None:
+            if (boundary == "copy-link" and str(path).startswith(".copy-")) or (
+                boundary == "archive-link" and str(path) == "boot-one.ejl"
+            ):
+                raise OSError("synthetic publish interruption")
+            native_unlink(path, dir_fd=dir_fd)
+    
+        def fail_chmod(fd: int, mode: int) -> None:
+            if boundary == "archive-chmod" and os.fstat(fd).st_ino == inode:
+                raise OSError("synthetic publish interruption")
+            native_chmod(fd, mode)
+    
+        monkeypatch.setattr(os, "unlink", fail_unlink)
+        monkeypatch.setattr(os, "fchmod", fail_chmod)
+        try:
+            with pytest.raises(OSError, match="synthetic publish interruption"):
+                archiver.finish("boot-one.ejl")
+            monkeypatch.undo()
+>           receipt = archiver.finish("boot-one.ejl")
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_ej_replay.py:422: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/admin/audit/replay.py:704: in finish
+    return self._finish(ej_file, target, source_fd, target_fd)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.admin.audit.replay.JournalArchive object at 0x7ee052bb8f30>
+ej_file = 'boot-one.ejl', target = 'boot-one.merged.ejl', source_fd = 17
+target_fd = 19
+
+    def _finish(
+        self, ej_file: str, target: str, source_fd: int | None, target_fd: int | None
+    ) -> ArchiveReceipt:
+        if source_fd is None and target_fd is None:
+            raise SinkFailureError("ARCHIVE_SOURCE_MISSING")
+        if source_fd is not None and target_fd is not None:
+            self._same_inode(source_fd, target_fd)
+        directory, name = (
+            (self._root, ej_file) if source_fd is not None else (self.directory, target)
+        )
+        fd = source_fd if source_fd is not None else target_fd
+        if fd is None:
+            raise SinkFailureError("ARCHIVE_SOURCE_MISSING")
+        links = (2,) if source_fd is not None and target_fd is not None else (1,)
+        data = self._read(directory, name, fd, readonly=False, links=links)
+        if source_fd is not None and target_fd is None:
+            sealed, payload, stamp = self._seal(ej_file, source_fd, data)
+        else:
+            original, marker = self._original(ej_file, data)
+            if marker is None:
+                raise SinkFailureError("ARCHIVE_UNSEALED_TARGET")
+            stamp, payload = self._prepare(ej_file, original)
+            # No write to an archived/linked inode: compare its complete marker.
+            start = cast("int", payload["valid_end"])
+            separator = b"" if not start or original[:start].endswith(b"\n") else b"\n"
+            prefix = original[:start] + separator + self._marker(stamp, payload)
+            sealed = prefix + bytes(self.capacity - len(prefix))
+            if data != sealed:
+>               raise SinkFailureError("ARCHIVE_MARKER_AUDIT_BINDING_REFUSED")
+E               trader_domain.exec_journal.SinkFailureError: ARCHIVE_MARKER_AUDIT_BINDING_REFUSED
+
+src/trader/admin/audit/replay.py:739: SinkFailureError
+_ test_actual_copy_and_archive_publish_interruptions_resume_without_overwriting_foreign_files[archive-chmod] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_actual_copy_and_archive_p2')
+owner = <trader.store.writer_thread.WriterThread object at 0x7ee051a92e50>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ee051a90450>
+boundary = 'archive-chmod'
+
+    @pytest.mark.parametrize("boundary", ["copy-link", "archive-link", "archive-chmod"])
+    def test_actual_copy_and_archive_publish_interruptions_resume_without_overwriting_foreign_files(
+        tmp_path: Path, owner: WriterThread, monkeypatch: pytest.MonkeyPatch, boundary: str
+    ) -> None:
+        source(tmp_path)
+        directory = tmp_path / "emergency"
+        if boundary == "copy-link":
+            tear_source(directory)
+        archiver = archive(directory, owner)
+        native_unlink = os.unlink
+        native_chmod = os.fchmod
+        inode = (directory / "boot-one.ejl").stat().st_ino
+    
+        def fail_unlink(path: str, *, dir_fd: int | None = None) -> None:
+            if (boundary == "copy-link" and str(path).startswith(".copy-")) or (
+                boundary == "archive-link" and str(path) == "boot-one.ejl"
+            ):
+                raise OSError("synthetic publish interruption")
+            native_unlink(path, dir_fd=dir_fd)
+    
+        def fail_chmod(fd: int, mode: int) -> None:
+            if boundary == "archive-chmod" and os.fstat(fd).st_ino == inode:
+                raise OSError("synthetic publish interruption")
+            native_chmod(fd, mode)
+    
+        monkeypatch.setattr(os, "unlink", fail_unlink)
+        monkeypatch.setattr(os, "fchmod", fail_chmod)
+        try:
+            with pytest.raises(OSError, match="synthetic publish interruption"):
+                archiver.finish("boot-one.ejl")
+            monkeypatch.undo()
+>           receipt = archiver.finish("boot-one.ejl")
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_ej_replay.py:422: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/admin/audit/replay.py:704: in finish
+    return self._finish(ej_file, target, source_fd, target_fd)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.admin.audit.replay.JournalArchive object at 0x7ee051a92150>
+ej_file = 'boot-one.ejl', target = 'boot-one.merged.ejl', source_fd = None
+target_fd = 17
+
+    def _finish(
+        self, ej_file: str, target: str, source_fd: int | None, target_fd: int | None
+    ) -> ArchiveReceipt:
+        if source_fd is None and target_fd is None:
+            raise SinkFailureError("ARCHIVE_SOURCE_MISSING")
+        if source_fd is not None and target_fd is not None:
+            self._same_inode(source_fd, target_fd)
+        directory, name = (
+            (self._root, ej_file) if source_fd is not None else (self.directory, target)
+        )
+        fd = source_fd if source_fd is not None else target_fd
+        if fd is None:
+            raise SinkFailureError("ARCHIVE_SOURCE_MISSING")
+        links = (2,) if source_fd is not None and target_fd is not None else (1,)
+        data = self._read(directory, name, fd, readonly=False, links=links)
+        if source_fd is not None and target_fd is None:
+            sealed, payload, stamp = self._seal(ej_file, source_fd, data)
+        else:
+            original, marker = self._original(ej_file, data)
+            if marker is None:
+                raise SinkFailureError("ARCHIVE_UNSEALED_TARGET")
+            stamp, payload = self._prepare(ej_file, original)
+            # No write to an archived/linked inode: compare its complete marker.
+            start = cast("int", payload["valid_end"])
+            separator = b"" if not start or original[:start].endswith(b"\n") else b"\n"
+            prefix = original[:start] + separator + self._marker(stamp, payload)
+            sealed = prefix + bytes(self.capacity - len(prefix))
+            if data != sealed:
+>               raise SinkFailureError("ARCHIVE_MARKER_AUDIT_BINDING_REFUSED")
+E               trader_domain.exec_journal.SinkFailureError: ARCHIVE_MARKER_AUDIT_BINDING_REFUSED
+
+src/trader/admin/audit/replay.py:739: SinkFailureError
+_ test_expired_owned_archives_prune_on_later_run_but_never_unknown_or_current_files _
+
+tmp_path = PosixPath('/scratch/basetemp/test_expired_owned_archives_pr0')
+owner = <trader.store.writer_thread.WriterThread object at 0x7ee0519056d0>
+
+    def test_expired_owned_archives_prune_on_later_run_but_never_unknown_or_current_files(
+        tmp_path: Path, owner: WriterThread
+    ) -> None:
+        source(tmp_path)
+        directory = tmp_path / "emergency"
+        tear_source(directory)
+        archiver = archive(directory, owner)
+        receipt = archiver.finish("boot-one.ejl")
+        cast("ManualClock", owner.clock).advance_ns(2 * DAY_NS)
+        assert archiver.prune() == ()  # Never in the operation/run that merged it.
+        archiver.close()
+        unknown = directory / "archive/foreign.ejl"
+        unknown.write_bytes(b"preserve unknown")
+        current = directory / "boot-three.ejl"
+        current.write_bytes(b"preserve current")
+        later = archive(directory, owner, boot="boot-three")
+        try:
+            assert later.prune() == (receipt.archive_name,)
+            assert unknown.read_bytes() == b"preserve unknown"
+            assert current.read_bytes() == b"preserve current"
+            assert receipt.raw_artifact is not None
+            assert not (directory / "archive" / receipt.raw_artifact).exists()
+>           assert later.prune() == ()
+                   ^^^^^^^^^^^^^
+
+tests/unit/execution/test_ej_replay.py:487: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/admin/audit/replay.py:946: in prune
+    name = self._prune_one(stamp, payload)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.admin.audit.replay.JournalArchive object at 0x7ee0519f5010>
+stamp = _Prepared(sequence=13, row_hash='6ee75ed22d28a2edc5027adee250ad09bbf302dc0e846b7a1ff56708b03473a3', ts_utc_ns=1000000000)
+payload = {'archive_name': 'boot-one.merged.ejl', 'archive_sha256': '8c2e2a8686e3607e6164e7ebb24ac635614dfc3c6270e477fdc6df2f27fba80f', 'ej_file': 'boot-one.ejl', 'ej_row_hash': 'ba37a60ec65808e156bf2707f8265bcba8902e98f9da9c47703c0c1bdf7e2f4f', ...}
+
+    def _prune_one(self, stamp: _Prepared, payload: dict[str, object]) -> str | None:
+        ej_file, name, source_hash = self._prune_identity(payload)
+        if name in self._merged_run or _archive_name(ej_file) == self.current_boot_id:
+            return None
+        if not self._expired(stamp):
+            return None
+        identity = _source_id(ej_file, source_hash)
+        if self._pruned(identity):
+            return None
+        fd = self._open(self.directory, name, writing=False)
+        observed_absent = fd is None
+        planned = {
+            "v": 1,
+            "ej_file": ej_file,
+            "archive_name": name,
+            "archive_sha256": payload["archive_sha256"],
+            "source_sha256": source_hash,
+            "archived_audit_seq": stamp.sequence,
+            "archived_audit_hash": stamp.row_hash,
+        }
+        try:
+            if fd is not None:
+                data = self._read(self.directory, name, fd, readonly=True)
+                if _digest(data) != payload["archive_sha256"]:
+                    raise SinkFailureError("ARCHIVE_HASH_CHANGED")
+                original, marker = self._original(ej_file, data)
+                if (
+                    marker is None
+                    or _digest(original) != source_hash
+                    or ej_chain_verify(data).rows[-1].row_hash != payload["ej_row_hash"]
+                ):
+                    raise SinkFailureError("ARCHIVE_LINEAGE_REFUSED")
+            else:
+                # A previous prune must already have durably authorized this
+                # exact archive identity before an interrupted unlink can resume.
+                found = self.owner.call(
+                    lambda writer: writer.query(
+                        "SELECT payload_json FROM audit_log "
+                        "WHERE action='EJ_ARCHIVE_PRUNE_PREPARE' AND input_ref=?",
+                        (identity,),
+                    )
+                )
+                if (
+                    len(found) != 1
+                    or type(found[0][0]) is not str
+                    or plain_object(loads_strict(found[0][0].encode("ascii")))
+                    != plain_object(planned)
+                ):
+>                   raise SinkFailureError("ARCHIVE_UNEXPLAINED_ABSENCE")
+E                   trader_domain.exec_journal.SinkFailureError: ARCHIVE_UNEXPLAINED_ABSENCE
+
+src/trader/admin/audit/replay.py:924: SinkFailureError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_ej_replay.py::test_actual_archive_closes_chain_readonly_and_is_idempotent_without_replaying_a_send
+FAILED tests/unit/execution/test_ej_replay.py::test_torn_original_is_durable_readonly_before_only_its_incomplete_tail_is_replaced[after-valid-prefix]
+FAILED tests/unit/execution/test_ej_replay.py::test_torn_original_is_durable_readonly_before_only_its_incomplete_tail_is_replaced[first-row]
+FAILED tests/unit/execution/test_ej_replay.py::test_marker_fsync_failure_has_no_archive_receipt_and_resumes_from_real_sql_lineage
+FAILED tests/unit/execution/test_ej_replay.py::test_actual_copy_and_archive_publish_interruptions_resume_without_overwriting_foreign_files[archive-link]
+FAILED tests/unit/execution/test_ej_replay.py::test_actual_copy_and_archive_publish_interruptions_resume_without_overwriting_foreign_files[archive-chmod]
+FAILED tests/unit/execution/test_ej_replay.py::test_expired_owned_archives_prune_on_later_run_but_never_unknown_or_current_files
+7 failed, 21 passed in 44.72s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T23:25:20.369508+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 147372, "steps": {"snapshot": {"exit": 0, "seconds": 15.9, "tail": "{\"files\": 1478, \"directories\": 150, \"skipped\": 0}", "files": 1478, "directories": 150, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 46.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 7, "passed": 21}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_ej_replay.py::test_actual_archive_closes_chain_readonly_and_is_idempotent_without_replaying_a_send", "kind": "failed", "fingerprint": "01827314b669a20e3cf61c509b605ef177ae4686c7eedc91544427a25a09d325", "lines": ["E               trader_domain.exec_journal.SinkFailureError: ARCHIVE_MARKER_AUDIT_BINDING_REFUSED"]}, {"id": "tests/unit/execution/test_ej_replay.py::test_torn_original_is_durable_readonly_before_only_its_incomplete_tail_is_replaced[after-valid-prefix]", "kind": "failed", "fingerprint": "01827314b669a20e3cf61c509b605ef177ae4686c7eedc91544427a25a09d325", "lines": ["E               trader_domain.exec_journal.SinkFailureError: ARCHIVE_MARKER_AUDIT_BINDING_REFUSED"]}, {"id": "tests/unit/execution/test_ej_replay.py::test_torn_original_is_durable_readonly_before_only_its_incomplete_tail_is_replaced[first-row]", "kind": "failed", "fingerprint": "01827314b669a20e3cf61c509b605ef177ae4686c7eedc91544427a25a09d325", "lines": ["E               trader_domain.exec_journal.SinkFailureError: ARCHIVE_MARKER_AUDIT_BINDING_REFUSED"]}, {"id": "tests/unit/execution/test_ej_replay.py::test_marker_fsync_failure_has_no_archive_receipt_and_resumes_from_real_sql_lineage", "kind": "failed", "fingerprint": "8e130d9c059f6e8b82bbe95ab6319ab5ab444b4c2a34d716dcd10fd451422b27", "lines": ["E           trader_domain.exec_journal.SinkFailureError: ARCHIVE_MARKER_AUDIT_BINDING_REFUSED"]}, {"id": "tests/unit/execution/test_ej_replay.py::test_actual_copy_and_archive_publish_interruptions_resume_without_overwriting_foreign_files[archive-link]", "kind": "failed", "fingerprint": "01827314b669a20e3cf61c509b605ef177ae4686c7eedc91544427a25a09d325", "lines": ["E               trader_domain.exec_journal.SinkFailureError: ARCHIVE_MARKER_AUDIT_BINDING_REFUSED"]}, {"id": "tests/unit/execution/test_ej_replay.py::test_actual_copy_and_archive_publish_interruptions_resume_without_overwriting_foreign_files[archive-chmod]", "kind": "failed", "fingerprint": "01827314b669a20e3cf61c509b605ef177ae4686c7eedc91544427a25a09d325", "lines": ["E               trader_domain.exec_journal.SinkFailureError: ARCHIVE_MARKER_AUDIT_BINDING_REFUSED"]}, {"id": "tests/unit/execution/test_ej_replay.py::test_expired_owned_archives_prune_on_later_run_but_never_unknown_or_current_files", "kind": "failed", "fingerprint": "4fa6e6683600a3fe7138f0a44b4f914279743f1892fddf65214805c51c066fab", "lines": ["E                   trader_domain.exec_journal.SinkFailureError: ARCHIVE_UNEXPLAINED_ABSENCE"]}], "skips": {}}}}}

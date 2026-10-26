@@ -1,0 +1,27 @@
+{
+  "pins": {
+    "src/trader/admin/audit/replay.py": "018226c50e2bdaf8f5fcdca457be1106201432c3813e65727233364cccf3553c",
+    "tests/unit/execution/test_ej_replay.py": "c10b1fe17041dc88cc355f349728cbcd7116580d144c964030e7fb5bc8c2a1de"
+  },
+  "all_old_fixture_test_functions_AST_exact": true,
+  "source_change": "Only _audit_once transaction + native append_pending input_ref=identity; every other old method AST held",
+  "static": [
+    {
+      "name": "ruff",
+      "exit": 0,
+      "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+    },
+    {
+      "name": "format",
+      "exit": 0,
+      "sha256": "97d85b4b6c185a05396e2d09a3c304ff0f7cc77f8b7b7bb7989ec6cd875b3898"
+    },
+    {
+      "name": "mypy",
+      "exit": 0,
+      "sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+    }
+  ],
+  "all_source_AST_exact_except_audit_once": true,
+  "imports_and_dependency_graph_AST_exact": true
+}

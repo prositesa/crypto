@@ -1,0 +1,16 @@
+{
+  "source": "2f96d88bac007ae6b07cacbcf3da561f0b3c70fa",
+  "native_qualification": "85distinct=64retained+21fresh, bounded source notwholephase",
+  "source_files": [
+    "src/trader_domain/brain_adminwire.py",
+    "src/trader/sys/service/brain_admin.py",
+    "src/trader/sys/service/brain.py",
+    "src/trader/sys/service/server.py",
+    "src/trader/sys/service/app.py"
+  ],
+  "private_wire": "AdminRead/AdminWrite\u2192AdminState/AdminRefused, canonical existing core.sock framing/cap; listener actual fixed nativeuid1002 before decode/response; no client uid/actor/auth flag or secret field",
+  "configuration": "only brain.status/brain.roles.set explicit model-key subset/brain.cycle.set registered cycle+budget subset/provider.disable; unsupported owner verbs CAPABILITY_UNAVAILABLE, opencalls CALLS_BUSY",
+  "storage": "SettingsFile(directory, actualBrainJournal, actualSettings) owns privateparentFD/flock/core0600settings.json, originalnativevalidators pervalue, journal/base/effectivehashrecovery. BrainAdmin(base,runtime,files).handle(nativeAdminRequest) fsync BRAIN_ADMIN beforefile/runtime. SourcecodeRegistryoneperowner, publicsnapshotfreshRegistry. No StoreSQL or secondDB opener.",
+  "composition": "production_brain produces BrainService.admin; app._start_brain binds exactly native CoreServer.bind_brain_admin after native BrainService start andactualMarketHub binding; publichealthschemas/permissionsheld",
+  "phase5_future_import": "E4GenericConfigRow is not authentication/activeauthority; perC5 HUMAN-row import+AdminApi remains later explicit consumer, not currently wired"
+}

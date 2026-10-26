@@ -285,3 +285,20 @@ def test_mutated_dispatch_bool_is_not_a_native_timestamp_debit(tmp_path: Path) -
         with pytest.raises(ChainError):
             CallBudget(journal, clock, policy()).reserve(row)
         assert not any(type(e.record) is AiDispatchRecord for e in journal.replay())
+
+
+@pytest.mark.parametrize(("wall_forward_s", "max_hour"), [(11, 12), (3601, 1)])
+def test_wall_forward_without_monotonic_progress_cannot_reopen_budget_or_live_slot(
+    tmp_path: Path, wall_forward_s: int, max_hour: int
+) -> None:
+    clock = ManualClock(old.AT_NS)
+    with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+        enabled(journal, clock)
+        budget = CallBudget(journal, clock, policy(max_hour=max_hour))
+        budget.reserve(debit(clock))
+        clock.step_utc_ns(wall_forward_s * NS_PER_S)
+        assert clock.monotonic_ns() == 0
+        with pytest.raises(BudgetRefusedError) as caught:
+            budget.reserve(debit(clock, 1))
+        assert caught.value.reason is BrainReason.STALE_RESPONSE
+        assert len([e for e in journal.replay() if type(e.record) is AiDispatchRecord]) == 1

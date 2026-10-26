@@ -1,0 +1,59 @@
+{
+  "source": "9a97d622a50861defa4d8571ca065b2377da39c9",
+  "manifest_pins": 1432,
+  "manifest_sha256": "d0f74d9e810b60472de3a24350cc2883bed99a540614377ee5aa4a7f990b810a",
+  "ZIP_sha256": "7e36379cc5c3ea7dc254db43e8a802131bf704e5d15d27b83431947bf01b69e0",
+  "nodes": [
+    "tests/unit/execution/test_oms_properties.py::test_op2_approved_payload_immutable_and_one_tx1_dispatch"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E2-LEAN-OP2-ACCEPTED-MAIN-SOURCE\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-E2-LEAN-OP2-THOROUGH",
+    "--",
+    "--hypothesis-profile=thorough",
+    "--hypothesis-show-statistics",
+    "tests/unit/execution/test_oms_properties.py::test_op2_approved_payload_immutable_and_one_tx1_dispatch"
+  ],
+  "leg": "B",
+  "profile": "thorough",
+  "required_valid_passing": 10000,
+  "failing_must_be_explicit_zero": true,
+  "settings_max_examples_stop_required": 10000,
+  "runner_SHA_reviewed": "907c56fd31a09e8f18e7629cc9b1dfc500e877fe977446affa6640ece24daa86",
+  "artifacts_before": {
+    "runner": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\required-properties-runner-v3\\run_op2_thorough_v3.py",
+    "runner_sha256": "907c56fd31a09e8f18e7629cc9b1dfc500e877fe977446affa6640ece24daa86",
+    "helpers_observed_sha256": {
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\dev-timing-preparation\\run_whole_pfile_dev_timing_v1.py": "988ad692789ae13b70e04d53f50a00a5fd9cf9b38e7000f1b719b445131e50c5",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\required-properties-native-qualification\\qualify_required_properties_v3.py": "6de41ef60773f8b2172ba6444ef8485db1823b0d0555e10f1df0ad37eb5f6dd7",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\run_pinned_required_properties.py": "d359e5bfa3101c30f29df0b767c72178712882b0dfbe3245a8ff8ee142aaf8c3"
+    },
+    "helpers_match_reviewed_pins": true
+  },
+  "official_image": {
+    "tag": "trader-linux-test:c4c2f8cdce5c",
+    "key": "c4c2f8cdce5c",
+    "amd64_base_digest": "sha256:cfe2e24a75302a15934d37c2d86412893c0aa934dc3a97cbb439d04c01890ca9",
+    "image_derivation_AST_sha256": "8c4c609406d660ca0da386293ebb00641c6a55abdf65e5ce62f7ec6b0b6b77e3"
+  },
+  "gate_sha256": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e",
+  "conftest_sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+  "property_file_sha256": "a0f46c548f4ead19bfdb2ececce9707797369aadaa299f249ada2873b524d991",
+  "lock_sha256": {
+    "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+    "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+  },
+  "Dockerfile_sha256": "23fd6428b283d635ec0d2557a2231a0419b03d392de72be14613f2bec2161edf",
+  "auto_retry": false,
+  "warmup_runs": 0,
+  "extra_settings_or_seeds": null,
+  "actual_worktree_identity_claim": false,
+  "whole_E2_or_phase_acceptance": false,
+  "release_owner": "ROOT exact runner/source review before execution; no execution inferred from cache readiness"
+}

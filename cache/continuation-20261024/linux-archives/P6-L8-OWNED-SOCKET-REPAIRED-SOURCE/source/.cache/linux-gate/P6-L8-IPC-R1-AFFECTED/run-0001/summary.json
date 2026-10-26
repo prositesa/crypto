@@ -1,0 +1,52 @@
+{
+ "label": "P6-L8-IPC-R1-AFFECTED",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "collect: tests/unit/service/test_health_wire.py"
+ ],
+ "started_utc": "2026-10-26T05:02:26.587738+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 126656,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 13.8,
+   "tail": "{\"files\": 1452, \"directories\": 151, \"skipped\": 0}",
+   "files": 1452,
+   "directories": 151,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "collect": 1,
+     "passed": 28
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_health_wire.py",
+      "kind": "collect",
+      "fingerprint": "329eba213a30de2deae63598cfb732e06cac12591982ac881b46322c6d108dcb",
+      "lines": [
+       "tests/unit/service/test_health_wire.py::test_request_round_trip_retains_the_exact_native_type: 'request' is a reserved name and cannot be used in @pytest.mark.parametrize"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,12 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/service/test_health_wire.py tests/unit/service/test_server.py tests/integration/service/test_socket_linux.py
+............................                                             [100%]
+==================================== ERRORS ====================================
+___________ ERROR collecting tests/unit/service/test_health_wire.py ____________
+tests/unit/service/test_health_wire.py::test_request_round_trip_retains_the_exact_native_type: 'request' is a reserved name and cannot be used in @pytest.mark.parametrize
+=========================== short test summary info ============================
+ERROR tests/unit/service/test_health_wire.py - Failed: tests/unit/service/tes...
+28 passed, 1 error in 1.85s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T05:02:26.587738+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 126656, "steps": {"snapshot": {"exit": 0, "seconds": 13.8, "tail": "{\"files\": 1452, \"directories\": 151, \"skipped\": 0}", "files": 1452, "directories": 151, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"collect": 1, "passed": 28}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_health_wire.py", "kind": "collect", "fingerprint": "329eba213a30de2deae63598cfb732e06cac12591982ac881b46322c6d108dcb", "lines": ["tests/unit/service/test_health_wire.py::test_request_round_trip_retains_the_exact_native_type: 'request' is a reserved name and cannot be used in @pytest.mark.parametrize"]}], "skips": {}}}}}

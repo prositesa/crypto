@@ -1,0 +1,113 @@
+{
+  "scope": "SAME ONE integrated PR23 independent non-config source review; IPC5, diagnostics47 and ROOT metadata. Own config7 and separately owned lifetime6 product review excluded.",
+  "status": "SOURCE_REVIEW_CLOSED_ZERO_FINDINGS_NATIVE_ACCEPTANCE_PENDING",
+  "original_v1_preserved": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/continuation-20261024/p6-core-service/integrated-review/independent-nonconfig-v1.json",
+    "sha256": "41e528509144ff1228921682a37470fb1acc0490b06306c15193b25df62bf82b"
+  },
+  "source_identity": {
+    "tree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-p6-core-service",
+    "HEAD_at_readback": "a5ea4bc26145ced1b62d37bececa51a14c51e779",
+    "runtime_source_bound_by": "global-ast-source-v1.zip captured code bytes, not assumption of committed source",
+    "server_sha256": "4a654f84cea9dac839f4d3360f01fc6300904ce22f2614ee6b1b65eee9b58adc",
+    "held_regression_sha256": "0d81aa2f33ee18d64d2c110a477b187a0d7d936253dd90b6f2a9fa639a6c9319",
+    "capture_zip_sha256": "4d56e7d30ea7795275778eee90c32590ab61408a00eab6a8c2e96fbb047c1454",
+    "source_manifest_in": "global-ast-source-pass-v1.json",
+    "all_prior_diagnostics47_and_other_IPC4_capture_pins_exact": true
+  },
+  "R1_resolution": {
+    "status": "SOURCE_CLOSED",
+    "changed_old_methods": [
+      "start",
+      "_configure_endpoint",
+      "_close_owned"
+    ],
+    "added_helpers": [
+      "_capture_endpoint",
+      "_unlink_endpoint"
+    ],
+    "whole_server_AST_inverse_exact": true,
+    "all_other_old_methods_top_level_names_imports_constants_peer_before_body_stream_codec_frontiers_AST_exact": true,
+    "raw_bind": "socket.socket(AF_UNIX,SOCK_STREAM) is locally owned. Raw bind refuses an arriving endpoint atomically; no unlink is performed in bind.",
+    "filesystem_ownership": "Name identity acquired only after bind succeeds in previously checked private owned parent. Capture rejects non-socket/foreign UID; configure verifies captured dev/ino/current UID before and after chown/chmod; no invalid comparison of kernel socket FD inode against filesystem inode.",
+    "transfer_and_failure": "asyncio receives only sock=owned, never path=. Before returned listener the same raw object is closed on BaseException; after successful transfer the listener owner closes it. Cleanup runs through close and finally-unlink only for captured same socket inode/current UID.",
+    "cleanup_limit": "Failure before positive pathname identity intentionally leaves uncertain names untouched. Trusted parent/currentUID assumptions remain; no stronger sameUID-adversary proof invented.",
+    "original_native_failure_retained": "c89/all1452/ZIPf3a63f6f, rawd76848d4, actual1CALLFAIL DNR OSError. Reviewer did not rerun.",
+    "new_native_pass_claimed": false
+  },
+  "NET_R2_resolution": {
+    "status": "SOURCE_CLOSED",
+    "exact_three_rows": [
+      {
+        "path": "src/trader/sys/service/server.py",
+        "rule": "SCOPE-NET",
+        "detail": "imports socket",
+        "document": ".cache/linux-design/PLAN.md L8; Linux-only runtime decision",
+        "reason": "SO_PEERCRED on the local public Core socket; no remote or trading authority"
+      },
+      {
+        "path": "src/trader/sys/service/server.py",
+        "rule": "SCOPE-NET",
+        "detail": "calls open_unix_connection",
+        "document": ".cache/linux-design/PLAN.md L8; Linux-only runtime decision",
+        "reason": "No-body liveness probe before recovery of an owned stale local Core socket"
+      },
+      {
+        "path": "src/trader/sys/service/server.py",
+        "rule": "SCOPE-NET",
+        "detail": "calls start_unix_server",
+        "document": ".cache/linux-design/PLAN.md L8; Linux-only runtime decision",
+        "reason": "Read-only health and market Unix listener for allowed kernel peer UIDs"
+      }
+    ],
+    "actual_server_scope_NET": [
+      "calls open_unix_connection",
+      "calls start_unix_server",
+      "imports socket"
+    ],
+    "unused_runtime_or_other_grants": 0,
+    "new_NET_grant_or_scanner_change": false,
+    "v1_qualification_erratum": "v1 anticipated checking a fourth raw-socket NET row; actual current NETWORK_CALL_NAMES contains neither socket nor bind, so no fourth finding or row exists. Exact3 correct leaf details are sufficient and used. No stale fourth row added."
+  },
+  "global_static": {
+    "status": "GLOBAL_AST_STATIC_GREEN",
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/continuation-20261024/p6-core-service/integrated-review/global-ast-source-pass-v1.json",
+    "sha256": "86c6db5254c80cecab406c5ed1ffbb2c9cabd9d46811c9a43ccbbd5dcccd9cf4",
+    "src_files": 366,
+    "all_code_files": 1049,
+    "grants": 57,
+    "counts": {
+      "ungranted_scope": 0,
+      "unused_grants": 0,
+      "import_time_or_mutable_globals": 0,
+      "protected_suppressions": 0,
+      "host_clock_outside_clock_module": 0
+    },
+    "source_before_after_exact": true,
+    "actual_rule_sha256": {
+      "tests/architecture/rules/scope.py": "131ac6b8df0baa4d3f976ee085ff58dde414ca3973fd0eaec8f4c16460e9caa0",
+      "tests/architecture/rules/scope_brain.py": "b0e55d76f11823016c773c7f560c3ccb06bf7d41c3bdf9ca9584ae1ca1ac780a",
+      "tests/architecture/rules/scope_kr.py": "73f05579c9eda057f8bf8034b34c62cc4c00f4f894c3e999851f265e152d144c",
+      "tests/architecture/rules/scope_mv.py": "5afd75604936d840f651de395db510b53ddcd8cab1ecd9adf34543e792f5070d",
+      "tests/architecture/rules/scope_sb.py": "f17ba51f176b27a01d9672a73321324354690ceda59f0fef92bd09a36266527e",
+      "tests/architecture/rules/hygiene.py": "9076bebae76b39916294ae4e817b99cfd6893d8841c45d6b56b1348bd2250faa",
+      "tests/architecture/rules/clock.py": "cc0a016f39094340c3983c883ba0fb8fc66a7e437eb891f716fe515a95193f60"
+    },
+    "method": "ONE authorized actual local-rule AST scan. src scope/grants/unused/hygiene/suppressions; all src/tests/scripts/tools host-clock except native clock module. Actual ALL_GRANTS composition read from test_tripwires AST. Product imports blocked; no pytest collection/test/native.",
+    "host_python": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+    "launcher": "Initial async launcher produced no displayed terminal output; completion established by fully written result artifact and source manifest, with no re-execution. No Docker/native exit0 is claimed."
+  },
+  "no_remaining_source_findings": [],
+  "retained_review": "Diagnostics47 independent inverse dc7d73b3 and original wire/auth/public-view/task cleanup review41e52850 remain applicable by exact captured pins; do not repeat their audits or old cohorts.",
+  "limits": {
+    "config7_independent_self_review": false,
+    "lifetime6_independent_product_review_here": false,
+    "source_Git_metadata_edits_by_reviewer": 0,
+    "product_imports_pytest_native_Docker_router_paid_calls": 0,
+    "kernel_allowed_UID_positive": "PENDING",
+    "first_general_affected_socket_native": "PENDING",
+    "recorded_AF_UNIX_positive": "PENDING",
+    "authoritative_gate_L8_Phase6_deploy_merge_acceptance": false
+  },
+  "ROOT_next": "Commit/freeze exact final source and run first affected native socket/UID/recorded source-bound acceptance plus required authoritative gates. This independent non-config source review is closed; full L8/Phase6/merge acceptance is not inferred."
+}

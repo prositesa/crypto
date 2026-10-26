@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "reviewer": "/root/phase9_ensemble; independent of literal repair author",
+  "created_utc": "2026-10-26T14:40:08.194622+00:00",
+  "status": "APPROVED_BOUNDED_ONE_LITERAL_SOURCE_REPAIR_ZERO_FINDINGS",
+  "findings": [],
+  "scope": "Only tests/architecture/test_import_contracts.py independent risk layout expectation addition; no re-review of original metadata batch.",
+  "proposal": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-core-service\\coherent-scanner-brain-integration\\input-review\\risk-layout-expectation-repair\\proposal.json",
+    "sha256": "5571d16860e3d448fb177c6fb045841c978b166806f25d7db823eecf8592e8a5",
+    "historical_status": "proposal says not applied; actual applied.json and final58fe archive bind the applied after source"
+  },
+  "applied_json_sha256": "fbfc43660261d25cf372d3fbe95f1fd066b8d31ad26b4b02e8843b01f4cce01e",
+  "source": {
+    "before_head": "16cdafd39d13f38b073c9900d77b1d86fa61cc02",
+    "after_head": "58fe764d0f197240113217bdd74c5b38dc5a63df",
+    "before_sha256": "b513b5d41345bb06271089bb6e13f6a23340ed85dfe70dd57d6081e6fe7158fa",
+    "after_sha256": "d5e232eda8933ae4dd062c01acf9bfddaac0631979b8e9264ab995a2aa9c05f5",
+    "path": "tests/architecture/test_import_contracts.py",
+    "line": 637
+  },
+  "independent_proofs": {
+    "inverse_whole_module_bytes_exact": true,
+    "inverse_whole_module_ast_exact": true,
+    "only_changed_function": "test_the_risk_contract_forbids_every_other_core_package_of_the_layout",
+    "old_and_new_counts": {
+      "functions": 55,
+      "assertions": 152
+    },
+    "no_assertions_or_cases_removed": true,
+    "all_other_function_ast_exact": true,
+    "core_layout_13_assertion_preserved": true,
+    "risk_source_module_assertion_preserved": true,
+    "indirect_false_assertion_preserved": true,
+    "equality_operator_preserved": true,
+    "new_literal_independent_of_contract_values": "trader.plans",
+    "not_derived_from_CORE_PACKAGES_or_spec": true,
+    "archive_same1471_membership": true,
+    "archive_only_changed_paths": [
+      "docs/HANDOFF.md",
+      "tests/architecture/test_import_contracts.py"
+    ],
+    "unchanged_other_source_inputs": 1469
+  },
+  "disposition": [
+    "The actual AR-P-04-RISK contract already bans trader.plans via RISK_FORBIDDEN=(CORE_PACKAGES-{RISK_PACKAGE})|SATELLITES. Its policy and configuration are byte exact between16cd and58fe. The repair restores the independent test expectation for that existing stronger ban.",
+    "The existing independently imported EXPECTED_PACKAGES scaffold roster and len(core)==13 remain exact. Adding a literal extra plan home does not derive the expected answer from the contract and does not drop an old core/satellite requirement.",
+    "The assertion remains exact frozenset equality, followed by unchanged risk-only source and allow_indirect_imports=False assertions. No subset relaxation, ignore, waiver, guard/grant, fixture, product, package or config mutation is introduced.",
+    "The source-level delta is one literal-set union only. All55functions and152assertions remain; inverse replacement recovers the entire original module bytes and AST."
+  ],
+  "protected_inputs": [
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "sha256": "c69ccbc8fcb981dd8c10fead7eb33a02135a5454301b17b4d201f18c8f42263d"
+    },
+    {
+      "path": "pyproject.toml",
+      "sha256": "fd336fa77e0d008be3752045ba96c9758c4ba71c7f51abd774e6771afbc18cf9"
+    },
+    {
+      "path": "tests/unit/scaffold/test_layout.py",
+      "sha256": "81858261bb220311936338907815024bc06366c361a244aa3155499b7cbf546d"
+    }
+  ],
+  "native_limits": {
+    "reviewer_native_pytest_Docker_product_imports": 0,
+    "old_preflight": "102PASS+1FAIL95ff retained historical",
+    "ROOT_reported_changed_one": "FIRST1PASS639f reused as ROOT report; not independently rerun",
+    "full_gate": "ROOT61429 running on58fe, no completion/wholegate verdict inferred"
+  },
+  "review_actions": {
+    "read_only_source_AST_hashes": true,
+    "cache_review_write_only": true,
+    "source_Git_HANDOFF_docs_or_gate_edits": 0,
+    "launch_ARM_or_other_native": 0
+  },
+  "acceptance_limits": [
+    "Bounded independent source review only; authoritative gate/full Phase6/deployment remain ROOT-owned and open as applicable.",
+    "Prepared ARM runner remains unlaunched and separately awaits ROOT review."
+  ]
+}

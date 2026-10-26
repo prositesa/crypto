@@ -125,10 +125,10 @@ class RestartPolicy:
             raise SupervisorError("restart timing refused")
         if now - started >= RESET_AFTER * NS:
             self.failures = 0
-        if code == EXIT_CONFIG:
-            return State.CONFIGURATION, now + CONFIG_RETRY * NS
         while self.crashes and now - self.crashes[0] >= HOUR * NS:
             self.crashes.popleft()
+        if code == EXIT_CONFIG:
+            return State.CONFIGURATION, now + CONFIG_RETRY * NS
         self.crashes.append(now)
         self.failures += 1
         if len(self.crashes) > CRASH_LIMIT:
@@ -164,14 +164,17 @@ class ClockGate:
             self.stable_since = mono if wall >= self.floor_ns else None
             self.offset_ns = offset
         self.last_wall, self.last_mono = wall, mono
-        if mono - self.began_ns >= CLOCK_TIMEOUT * NS:
-            self.timed_out = True
-            return True
-        return (
+        stable = (
             self.stable_since is not None
             and wall >= self.floor_ns
             and mono - self.stable_since >= CLOCK_STABLE * NS
         )
+        if stable:
+            return True
+        if mono - self.began_ns >= CLOCK_TIMEOUT * NS:
+            self.timed_out = True
+            return True
+        return False
 
 
 @dataclass(frozen=True, slots=True)
@@ -401,11 +404,22 @@ class SafeDirectory:
     def read(self, name: str, limit: int, *, mode: int = 0o600) -> bytes | None:
         self.target(name, mode=mode)
         try:
-            descriptor = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=self.fd)
+            descriptor = os.open(
+                name,
+                os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC,
+                dir_fd=self.fd,
+            )
         except FileNotFoundError:
             return None
         try:
             info = os.fstat(descriptor)
+            if (
+                not stat.S_ISREG(info.st_mode)
+                or info.st_uid != self.uid
+                or info.st_nlink != 1
+                or stat.S_IMODE(info.st_mode) != mode
+            ):
+                raise SupervisorError("file ownership refused")
             current = os.stat(name, dir_fd=self.fd, follow_symlinks=False)
             self.target(name, mode=mode)
             if (info.st_dev, info.st_ino) != (current.st_dev, current.st_ino):

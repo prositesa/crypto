@@ -1,0 +1,49 @@
+{
+  "status": "ROOT_METADATA4_STATIC_GREEN_NATIVE_AND_BATCH_REVIEW_PENDING",
+  "proof": {
+    "tests/architecture/rules/scope.py": {
+      "before": "866e9c310e848a382e9302ce1099e6f71649c004976fd4e705625e74e48ca475",
+      "after": "8be4c1c4bbbed9f6c26b5954c8090635e70d640c5657b730a8821fac8c5d5699",
+      "old_definitions": 34,
+      "modified_old_definitions": [],
+      "removed_old_definitions": [],
+      "new_definitions": [],
+      "only_modified_old_tables": [
+        "PHASE_3_PATH_PREFIXES",
+        "PHASE_3_PACKAGES"
+      ],
+      "all_old_grant_objects_scanners_and_restricted_rules_AST_exact": true
+    },
+    "tests/architecture/test_tripwires.py": {
+      "before": "264d1d2edd76085b3940aaae84317ceaa6b50802dfc00b92e2a496c141c8457f",
+      "after": "a4b2d2503a750ba2511251243a7265229cd35dab5eb204b9cbe015818b86b001",
+      "old_definitions": 68,
+      "modified_old_definitions": [],
+      "removed_old_definitions": [],
+      "new_definitions": [
+        "test_linux_runtime_has_exact_local_network_grants_and_no_other_capability",
+        "test_linux_runtime_opens_only_the_named_service_package",
+        "test_relocated_marketcheck_keeps_the_phase_3_capability_boundary"
+      ]
+    },
+    "tests/unit/marketcheck/test_static_rules.py": {
+      "before": "56c96aec924b248653a033a4e045fd31f4f2239af1adda93e6c72b8e42d7782b",
+      "after": "b2bbe37cd3c26a673e24926189dede5e894aa10863160fb08b5c6512bc006a71",
+      "old_definitions": 13,
+      "modified_old_definitions": [
+        "test_a_module_never_imports_the_adapters_the_ctl_the_registry_a_key_or_a_socket"
+      ],
+      "removed_old_definitions": [],
+      "new_definitions": [
+        "_diagnostic_dependency",
+        "test_diagnostic_relocation_never_opens_other_admin_imports",
+        "test_diagnostic_relocation_recognizes_the_exact_previous_dependencies"
+      ]
+    }
+  },
+  "static_sha256": "6ec4d4ef541111c477043419c335183f1342063d9519de9fd28d6ecf063016b2",
+  "newpackage_sha256": "16f876fe7463ead40900b5d06aadb9791cf44b260e1acdca6c30b62c7a1cd7d0",
+  "logical_frontier": "Old two Sys diagnostics logical owners only; new admin diagnostics names exact or dot descendants; all other Admin imports including spoofed prefixes refused",
+  "runtime_capabilities": "Only socket import+asyncio.start_unix_server in server.py; no CRED/PROC/STREAM/TRADE/grant/scanner changes",
+  "native": 0
+}

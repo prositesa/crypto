@@ -1,0 +1,25 @@
+{
+  "status": "FROZEN_UNKNOWN_PROPAGATION_MINIMAL_SOURCE_STATIC_GREEN_FIRST_FIXED_PENDING",
+  "source_path": "src/trader_domain/recon_model.py",
+  "source_sha256": "41e96dc57e5c8b657b7c85f5e4ac70adfafc8dcf685499df318c43bb57dc1bb0",
+  "source_lines": 3192,
+  "held_test_sha256": "8af46badce95723924ca26a8dc2c393978555f573fcdcb5ae9819cd65049c247",
+  "first_fixed_selectors": [
+    "tests/unit/recon/test_decisions.py::test_p06_missing_current_positions_without_history_is_unknown_not_pending",
+    "tests/unit/recon/test_decisions.py::test_p08_bound_unknown_native_conditional_fact_never_becomes_missing",
+    "tests/unit/recon/test_decisions.py::test_p06_two_complete_flat_reads_cancel_only_owned_stop_by_native_id",
+    "tests/unit/recon/test_decisions.py::test_p06_unknown_required_read_never_counts_as_flat",
+    "tests/unit/recon/test_decisions.py::test_p06_nonflat_sample_resets_consecutive_flat_evidence",
+    "tests/unit/recon/test_decisions.py::test_p08_required_missing_tp_notifies_without_stop_breach_or_new_entry_gate",
+    "tests/unit/recon/test_decisions.py::test_p08_exact_current_native_tp_level_is_observed_once",
+    "tests/unit/recon/test_decisions.py::test_p08_unknown_evidence_never_becomes_missing_or_verified",
+    "tests/unit/recon/test_decisions.py::test_p08_foreign_tp_cannot_fulfil_current_owned_native_plan",
+    "tests/unit/recon/test_decisions.py::test_p08_normal_tp_needs_actual_missing_conditional_fields"
+  ],
+  "first_fixed_case_candidates": 17,
+  "whole_module_inverse_bytes_AST_exact": true,
+  "protected_OTHER_OWN5_and14_exact": true,
+  "static": "static-production-actual-wt.json Ruff/format/mypy actualWT changed1GREEN",
+  "native_by_owner": 0,
+  "next": "ROOT commit/archive exact source; first fixed17 meaningful NEW4+affected13 only, no old22 blanket replay; peer delta review. No further owned-source edits until release."
+}

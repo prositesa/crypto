@@ -1,0 +1,75 @@
+{
+  "reviewer": "/root/phase8_gemini/e2_nested_review; independent incremental fixture/result review",
+  "utc": "2026-10-26T18:23:04.650491+00:00",
+  "status": "CLOSED0_ONE_FIXTURE_REPAIR_66_DISTINCT_COMPOSITE_NOT_FRESH66",
+  "findings": [],
+  "scope": "Only failedparentcycle nativefixture repair and actual failedONE result. Source6e/fullreview1bce reused; no product re-review/native rerun.",
+  "ready_sha256": "7e16e3a8cb485bf089cdf3ec15f25de6ce302af8ba1ff9617de8002f0bbb7c87",
+  "inverse_proof_sha256": "88c3fd0660c42fb9fb14591e81edae1a199f042bc1581b9ec9794e386b0b65b1",
+  "source_sha256": "6e0967e1a7ac61e2a01f09bfe00201c4a34ff7d7f629e6f623243c9bd140136b",
+  "test_before_sha256": "eaee242d111f3007ba71b7b46504f3c6877899e8b9e90ddeb7daa18460516e43",
+  "test_after_sha256": "fdac16f8ab4eaf156861352ce19cfae197b9c738e1afab0eaca102f506c83ecd",
+  "prior_independent_source_review_sha256": "1bce4da9d8c6c306a5663734ba91e9a35c00e099c61ef0e68c4df7ffbbe236fe",
+  "fixture_review": {
+    "function": "test_parent_cycle_guard_bites_even_if_id_check_is_faulted",
+    "lines": {
+      "start": 220,
+      "end": 248
+    },
+    "only_one_top_level_function_changed": true,
+    "all_other_top_level_function_AST_exact": 24,
+    "inverse_whole_test_bytes_and_AST_exact": true,
+    "original_parentcycle_raises_and_graph_call_AST_exact": true,
+    "no_model_construct_or_model_copy_bypass": true,
+    "construction": "Old worker helper used original imported work_id_of alias while module validator used faultedglobal, causing id-mismatch beforegraph. New native WorkDefinitionV1 and WorkItemV1 constructions explicitly use samefaulted_id callable as modulevalidator, and assert one.work_ida/two.work_idb. Root was constructed beforefault; faultedparentNone delegates to original, so it staysnative-valid.",
+    "guard_path": "Source WorkItemV1:180-186 still checks id/declaration and selfparent. Native WorkGraphV1:196-222 still validates uniqueids/root/scope/parents, then independent parentcycle traversal. Fixture createsa->b->a through validnative models under onlyhash-fault injection, so unchanged ValueError parentcycle assertion now reaches actual topology guard. No production validation weakened."
+  },
+  "native_identity": {
+    "fixed_head": "3ba84c82257f979ea0bc6b24495e9794c5e1857d",
+    "fixed_manifest_sha256": "dc8aa832095efc7642bbb4cde1d21f308c77c2d143bff0fdc2ca71f9ab3f61d1",
+    "fixed_zip_sha256": "e10581c36051337439eb74ce265a8ec6214563077bf70d19f39095bd37e5efcd",
+    "fixed_source_files": 1432,
+    "all1432_source_and_ZIP_pins_membership_exact": true,
+    "original_head": "8fe27e00d4fd1f670b947c5ca0f05f1e846fbc09",
+    "only_changed_manifest_paths": [
+      "docs/HANDOFF.md",
+      "tests/unit/brain/test_work.py"
+    ],
+    "all_other_product_fixture_gate_config_lock_inputs_held": true
+  },
+  "results": {
+    "original": "65PASS+1fixtureFAIL preservedRED, notrelabelledGREEN",
+    "original_raw_sha256": "dd763ac92ca0980cd4515fa84104d126d3989bccf61b4145848afe2534db33cd",
+    "original_failed_id": "tests/unit/brain/test_work.py::test_parent_cycle_guard_bites_even_if_id_check_is_faulted",
+    "fresh_failedONE_actual": {
+      "exit_status": 0,
+      "outcomes": {
+        "passed": 1
+      },
+      "deselected": 0,
+      "failures": [],
+      "skips": {}
+    },
+    "fresh_raw_sha256": "7dcc0171ddbc3f277cb75096f4e490ce5a8c214124128db4bcec941b180e747c",
+    "fresh_result_sha256": "8dcf0d4f2fbd6b58d64332c899c3848370fe06a2b964864db26f7adf8c3829a0",
+    "fresh_machine_python": "x86_64/Python3.14.8",
+    "fresh_snapshot": "1432files/0skipped",
+    "fresh_allstep_nativeint_exits_zero": true,
+    "source_unchanged": true,
+    "qualification": "66distinct coveredcases =65retained originalPASS with exactunchanged inputs/functions +1freshPASS repairedfixture. No fresh66run claimed. Unitcomponent only, not wholephase/activation acceptance."
+  },
+  "static": "Savedactualtestfile Ruff/format/mypyGREEN verified, notrerun.",
+  "open_scope": [
+    "Pure workeridentity data contract only.",
+    "v2wire consumer/runtimeadmission/scheduler/authority and fullphasegates/release remainOPEN; no votes/budget/readiness/call/authentication/dispatch authority inferred."
+  ],
+  "actions": {
+    "source_edits": 0,
+    "native_Docker_product_imports": 0,
+    "Git_HANDOFF_memory": 0,
+    "provider_router_calls": 0,
+    "writes": [
+      "canonical parent-cycle-fixture-repair/review/independent-closure.json only"
+    ]
+  }
+}

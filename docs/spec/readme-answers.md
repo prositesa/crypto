@@ -1116,3 +1116,8 @@ The user instructed: after finishing phases 5 and 6, continue phase 7 and every 
 ## 2026-10-26 — Start phases 7, 8, 9 and 10 in parallel
 
 The user instructed: «ابدا مرحله 7 و 8 و 9 و 10 بالتوازي». Start phase 7 (Claude provider), phase 8 (Gemini provider), phase 9 (multi-AI routing and ensemble) and phase 10 (AI opportunity detection) concurrently on separately claimed branches with disjoint file ownership. This supersedes the earlier sequential-start instruction for these phases. Continue phases 5 and 6 and their running checks; preserve all accepted work and verification evidence. Parallel implementation does not waive dependency validation, complete phase scope, authoritative gates, independent integrated review, verified merges, required release/deployment or current HANDOFF/shared memory. No LIVE, paid provider requests, new sign-in or credential copying is authorized by this scheduling decision. Router writes remain through sync_state.py deploy and deferred while away.
+
+
+## 2026-10-26 — Validate changed dependency inputs before integration gates
+
+The user supplied an explicit AGENTS rule: unchanged test/function AST is not unchanged behaviour when package, grant, documentation or configuration inputs changed. Qualify the actual dependency inputs after a merge and run affected architecture checks before an expensive authoritative gate. Preserve failed or interrupted runs; focused passes never upgrade a RED whole gate to GREEN. This changes verification ordering, not product limits or phase acceptance.

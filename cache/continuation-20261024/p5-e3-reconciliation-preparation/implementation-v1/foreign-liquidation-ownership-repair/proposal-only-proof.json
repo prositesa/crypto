@@ -1,0 +1,22 @@
+{
+  "status": "CACHE_ONLY_NOT_APPLIED_WAIT_ROOT_BASELINE_RELEASE",
+  "actual_model_sha256": "492331571b5bdf1ec8e8de4f678f23e4e9c1700febfdf5053ef47715cd82c7eb",
+  "candidate_sha256": "46ca190b73da5a6ccd7975f5a3fbabb6be4c60f12fcedabb0784a1d49da376ec",
+  "new_helper": "_attributable_trade",
+  "changed_existing": [
+    "_protection_position",
+    "_compare_liquidation",
+    "_project_position"
+  ],
+  "all_other_top_level_function_AST_exact": true,
+  "historical_floor_untouched": true,
+  "criteria": [
+    "unique active trade on full scope/key",
+    "matching native family",
+    "nonzero current position/native filled quantity equality",
+    "entry side matches actual direction",
+    "full scoped journal binding"
+  ],
+  "native": 0,
+  "actual_WT_static_of_candidate": false
+}

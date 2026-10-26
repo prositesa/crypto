@@ -12,7 +12,8 @@ from dataclasses import dataclass
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
-from trader.admin.audit.audit import Audit, AuditContext, now
+from trader.store.audit_db import AuditContext, now
+from trader.store.audit_db import AuditLog as Audit
 from trader.store.journal_db import DbJournal, key_text
 from trader.store.repos.base import (
     Repository,

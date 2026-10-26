@@ -6,7 +6,8 @@ import hashlib
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from trader.admin.audit.audit import Audit, AuditContext, AuditIntegrityError, now
+from trader.store.audit_db import AuditContext, AuditIntegrityError, now
+from trader.store.audit_db import AuditLog as Audit
 from trader.store.repos.base import RepositoryConflictError
 from trader_domain.canonical_json import loads_strict
 from trader_domain.risk_records import JsonObject, canonical_json, plain_object

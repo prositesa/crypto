@@ -86,6 +86,9 @@ class EmergencySnapshot:
             raise EmergencyConfigError("CONFIG_NATIVE_SHAPE_REFUSED")
         self._names()
         self._settings()
+        # JSON objects have no caller insertion-order semantics. Canonical key
+        # ordering preserves every native value while making read-back equal.
+        object.__setattr__(self, "settings", tuple(sorted(self.settings, key=lambda row: row[0])))
 
     def _names(self) -> None:
         if any(type(row) is not tuple or len(row) != PAIR_LENGTH for row in self.venues):

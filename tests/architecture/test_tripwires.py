@@ -124,6 +124,7 @@ PINNED_PHASE_5_RESTRICTED: tuple[tuple[str, str, str], ...] = (
     ("src/trader/admin/audit/audit.py", "SCOPE-LATER", "class Audit"),
     ("src/trader/execution/ejournal.py", "SCOPE-LATER", "class EmergencyJournal"),
     ("src/trader_domain/exec_journal.py", "SCOPE-STREAM", "literal 'listenkey'"),
+    ("src/trader_domain/recon_model.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
     ("src/trader_domain/user_events.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
     ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'ListenKeyExpired'"),
     ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'listenKeyExpired'"),
@@ -423,7 +424,7 @@ def test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations() -> 
         "trader.sys.control",
     } == PHASE_5_PACKAGES
     assert not PHASE_5_PACKAGES & BEFORE_PHASE_5_PACKAGES
-    assert len(PHASE_5_GRANTS) == 11
+    assert len(PHASE_5_GRANTS) == 12
     assert {grant.rule for grant in PHASE_5_GRANTS} == {
         "SCOPE-TRADE",
         "SCOPE-STREAM",
@@ -441,6 +442,7 @@ def test_phase_5_grants_are_pinned_by_identity_and_name_their_owner() -> None:
         ("src/trader/admin/audit/audit.py", "SCOPE-LATER", "class Audit"),
         ("src/trader/execution/ejournal.py", "SCOPE-LATER", "class EmergencyJournal"),
         ("src/trader_domain/exec_journal.py", "SCOPE-STREAM", "literal 'listenkey'"),
+        ("src/trader_domain/recon_model.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
         ("src/trader_domain/user_events.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
         ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'ListenKeyExpired'"),
         ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'listenKeyExpired'"),
@@ -781,6 +783,7 @@ def test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant() -> None:
     exempt = pinned_kraken_stream_grants()
     phase5 = tuple(grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-STREAM")
     assert tuple((grant.path, grant.rule, grant.detail) for grant in phase5) == (
+        ("src/trader_domain/recon_model.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
         ("src/trader_domain/user_events.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
         ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'ListenKeyExpired'"),
         ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'listenKeyExpired'"),
@@ -788,6 +791,9 @@ def test_no_table_but_the_pinned_kraken_rows_holds_a_stream_grant() -> None:
     )
     _assert_e2_journal_denylist_context(_e2_journal_source())
     _assert_e1_expiry_notification_context(_e1_expiry_source())
+    _assert_e3_expiry_consumer_context(
+        (SRC_ROOT / "trader_domain/recon_model.py").read_text(encoding="utf-8")
+    )
     all_rows = [grant for grant in ALL_GRANTS if grant.rule == "SCOPE-STREAM"]
     rows = [row for row in all_rows if not any(row is owned for owned in phase5)]
     assert len(rows) == len(exempt)
@@ -1667,3 +1673,188 @@ def test_e4_e5_class_definition_grants_do_not_follow_names_to_other_homes() -> N
         assert len(other) == 1
         assert other[0].rule == "SCOPE-LATER"
         assert apply_grants(other, grants) == other
+
+
+def _assert_e3_expiry_consumer_context(source: str) -> None:
+    """An exact DATA name grant cannot hide constructing or executing an expiry payload."""
+    module = ast.parse(source)
+    expected = ast.parse("""
+from trader_domain.user_events import ListenKeyExpired
+type BufferedNativeEvent = (
+    OrderEvent | AlgoEvent | AccountEvent | ConfigEvent | MarginCallEvent |
+    TradeLiteHint | ListenKeyExpired | StreamState
+)
+_BUFFER_EVENT_TYPES: Final = (
+    OrderEvent, AlgoEvent, AccountEvent, ConfigEvent, MarginCallEvent,
+    TradeLiteHint, ListenKeyExpired, StreamState
+)
+def _join_event(join: _BufferJoin, buffered: BufferedEvent) -> None:
+    event = buffered.event
+    issue = _event_problem(join.packet, buffered, join.now, join.limits)
+    if issue is not None:
+        join.note(issue, buffered, None)
+    elif isinstance(event, OrderEvent):
+        _apply_buffered_order(join, buffered, event)
+    elif isinstance(event, AlgoEvent):
+        _apply_buffered_algo(join, buffered, event)
+    else:
+        code = (
+            StreamJoinCode.FULL_RESYNC
+            if isinstance(event, (StreamState, ListenKeyExpired, MarginCallEvent))
+            else StreamJoinCode.UNSUPPORTED_PROJECTION
+        )
+        join.note(code, buffered, None)
+""")
+    imports = [
+        (node, alias)
+        for node in ast.walk(module)
+        if isinstance(node, (ast.Import, ast.ImportFrom))
+        for alias in node.names
+        if alias.name == "ListenKeyExpired" or alias.asname == "ListenKeyExpired"
+    ]
+    assert len(imports) == 1, "one canonical notification import"
+    statement, alias = imports[0]
+    assert statement in module.body
+    assert isinstance(statement, ast.ImportFrom)
+    assert statement.level == 0
+    assert statement.module == "trader_domain.user_events"
+    assert alias.asname is None
+    assert alias.name == "ListenKeyExpired"
+    selected: list[ast.AST] = [alias]
+    for template in expected.body[1:]:
+        assert isinstance(template, (ast.TypeAlias, ast.AnnAssign, ast.FunctionDef))
+        if isinstance(template, ast.TypeAlias):
+            name = template.name.id
+        elif isinstance(template, ast.AnnAssign):
+            assert isinstance(template.target, ast.Name)
+            name = template.target.id
+        else:
+            name = template.name
+        nodes = [
+            node
+            for node in module.body
+            if (isinstance(node, ast.TypeAlias) and node.name.id == name)
+            or (
+                isinstance(node, ast.AnnAssign)
+                and isinstance(node.target, ast.Name)
+                and node.target.id == name
+            )
+            or (isinstance(node, ast.FunctionDef) and node.name == name)
+        ]
+        assert len(nodes) == 1, "one canonical consumer context"
+        assert ast.dump(nodes[0]) == ast.dump(template), "exact inert type or resync context"
+        selected.append(nodes[0])
+    allowed = {
+        id(node)
+        for context in selected
+        for node in ast.walk(context)
+        if isinstance(node, (ast.Name, ast.alias))
+        and (
+            getattr(node, "id", None) == "ListenKeyExpired"
+            or getattr(node, "name", None) == "ListenKeyExpired"
+        )
+    }
+    actual = {
+        id(node)
+        for node in ast.walk(module)
+        if isinstance(node, (ast.Name, ast.alias))
+        and (
+            getattr(node, "id", None) == "ListenKeyExpired"
+            or getattr(node, "name", None) == "ListenKeyExpired"
+        )
+    }
+    assert len(actual) == 4, "exactly four native DATA uses"
+    assert actual == allowed, "only the four native DATA uses"
+    protected = {"ListenKeyExpired", "isinstance"}
+    for node in ast.walk(module):
+        if isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):
+            assert node.id not in protected, "no notification/builtin rebinding"
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.arg)):
+            assert (node.arg if isinstance(node, ast.arg) else node.name) not in protected
+        elif isinstance(node, (ast.Global, ast.Nonlocal)):
+            assert not protected.intersection(node.names)
+        elif isinstance(node, ast.Attribute):
+            assert node.attr != "ListenKeyExpired", "no qualified extra notification use"
+        elif isinstance(node, (ast.TypeVar, ast.ParamSpec, ast.TypeVarTuple)):
+            assert node.name not in protected, "no type parameter shadowing"
+        elif isinstance(node, (ast.ExceptHandler, ast.MatchAs, ast.MatchStar, ast.MatchMapping)):
+            assert not protected.intersection(
+                value
+                for key, value in ast.iter_fields(node)
+                if key in {"name", "rest"} and isinstance(value, str)
+            )
+        elif isinstance(node, ast.alias):
+            assert node.name != "*"
+            assert (node.asname or node.name.split(".")[0]) != "isinstance"
+
+
+def test_e3_expiry_consumer_grant_is_exactly_the_four_native_data_contexts() -> None:
+    source = (SRC_ROOT / "trader_domain/recon_model.py").read_text(encoding="utf-8")
+    _assert_e3_expiry_consumer_context(source)
+    findings = [
+        row
+        for row in scan_scope_law(ast.parse(source), "src/trader_domain/recon_model.py")
+        if row.rule == "SCOPE-STREAM"
+    ]
+    assert len(findings) == 4
+    grants = tuple(
+        grant for grant in PHASE_5_GRANTS if grant.path == "src/trader_domain/recon_model.py"
+    )
+    assert len(grants) == 1
+    assert apply_grants(findings, grants) == []
+    other = scan_scope_law(ast.parse(source), "src/trader_domain/copied_recon.py")
+    assert [row for row in apply_grants(other, grants) if row.rule == "SCOPE-STREAM"]
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "constructor",
+        "alias",
+        "type-call",
+        "tuple-call",
+        "import-alias",
+        "foreign-owner",
+        "rebind",
+        "builtin-shadow",
+        "extra-function",
+        "classification",
+        "qualified",
+        "type-shadow",
+    ],
+)
+def test_e3_expiry_consumer_grant_cannot_hide_execution_or_new_binding(fault: str) -> None:
+    source = (SRC_ROOT / "trader_domain/recon_model.py").read_text(encoding="utf-8")
+    additions = {
+        "constructor": "\nListenKeyExpired()\n",
+        "alias": "\nAlias = ListenKeyExpired\n",
+        "rebind": "\nListenKeyExpired = object\n",
+        "builtin-shadow": "\ndef isinstance(value, kind): return True\n",
+        "extra-function": "\ndef invoke(): return ListenKeyExpired()\n",
+        "qualified": "\nuser_events.ListenKeyExpired()\n",
+        "type-shadow": "\ntype Foo[isinstance] = int\n",
+    }
+    if fault in additions:
+        source += additions[fault]
+    elif fault == "type-call":
+        source = source.replace("| ListenKeyExpired\n", "| ListenKeyExpired()\n", 1)
+    elif fault == "tuple-call":
+        source = source.replace(
+            "    ListenKeyExpired,\n    StreamState,\n)\n\n\n@dataclass",
+            "    ListenKeyExpired(),\n    StreamState,\n)\n\n\n@dataclass",
+            1,
+        )
+    elif fault == "import-alias":
+        source = source.replace("    ListenKeyExpired,", "    ListenKeyExpired as Alias,", 1)
+    elif fault == "foreign-owner":
+        source = source.replace(
+            "from trader_domain.user_events import (", "from foreign_module import (", 1
+        )
+    else:
+        source = source.replace(
+            "if isinstance(event, (StreamState, ListenKeyExpired, MarginCallEvent))",
+            "if ListenKeyExpired(event)",
+            1,
+        )
+    with pytest.raises(AssertionError):
+        _assert_e3_expiry_consumer_context(source)

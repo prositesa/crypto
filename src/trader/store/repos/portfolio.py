@@ -9,7 +9,7 @@ from __future__ import annotations
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
-from trader.admin.audit.audit import AuditContext, now
+from trader.store.audit_db import AuditContext, now
 from trader.store.repos.base import Repository
 from trader.store.repos.models import AccountSnapshotRow, FillRow, IncomeRow, PositionRow
 from trader.store.repos.native import model_copy

@@ -12,8 +12,8 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 from typing import TYPE_CHECKING
 
-from trader.admin.audit.audit import Audit
 from trader.store import Store
+from trader.store.audit_db import AuditLog as Audit
 from trader.store.migrate import SchemaFact, migrate, observe_schema, require_full
 
 if TYPE_CHECKING:

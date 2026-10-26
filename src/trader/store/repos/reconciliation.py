@@ -5,7 +5,8 @@ from __future__ import annotations
 from dataclasses import asdict
 from typing import TYPE_CHECKING
 
-from trader.admin.audit.audit import Audit, AuditContext, now
+from trader.store.audit_db import AuditContext, now
+from trader.store.audit_db import AuditLog as Audit
 from trader.store.repos.base import (
     RepositoryConflictError,
     effect_hash,

@@ -12,7 +12,8 @@ import sqlite3
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
-from trader.admin.audit.audit import Audit, AuditContext, now
+from trader.store.audit_db import AuditContext, now
+from trader.store.audit_db import AuditLog as Audit
 from trader.store.errors import StoreError
 from trader.store.migrate import MigrationError, require_full
 from trader.store.repos.base import (

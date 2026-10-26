@@ -15,7 +15,8 @@ from enum import Enum
 from fractions import Fraction
 from typing import TYPE_CHECKING
 
-from trader.admin.audit.audit import Audit, AuditContext, now
+from trader.store.audit_db import AuditContext, now
+from trader.store.audit_db import AuditLog as Audit
 from trader.store.repos.base import (
     RepositoryConflictError,
     effect_hash,

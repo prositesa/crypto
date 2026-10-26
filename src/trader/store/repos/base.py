@@ -7,7 +7,8 @@ from decimal import Decimal
 from enum import Enum
 from typing import TYPE_CHECKING
 
-from trader.admin.audit.audit import Audit, AuditContext, AuditIntegrityError, now
+from trader.store.audit_db import AuditContext, AuditIntegrityError, now
+from trader.store.audit_db import AuditLog as Audit
 from trader.store.migrate import require_full
 from trader.store.repos.models import ROW_TABLES, ConfigRow, Record
 from trader_domain.canonical_json import canonical_bytes

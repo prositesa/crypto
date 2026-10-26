@@ -739,6 +739,15 @@ PHASE_5_PACKAGES = frozenset(
 )  # fmt: skip
 PHASE_5_GRANTS: tuple[Grant, ...] = (
     Grant(
+        "src/trader_domain/recon_model.py",
+        "SCOPE-STREAM",
+        "identifier ListenKeyExpired",
+        _PHASE_5 + " E3/E5; RC12 native DATA expiry notification consumer",
+        "Only the four frozen import/type-union/type-tuple/FULL_RESYNC isinstance contexts; "
+        "mandatory AST guard refuses constructors, aliases, rebinding and extra uses; "
+        "no stream I/O.",
+    ),
+    Grant(
         "src/trader/admin/audit/audit.py",
         "SCOPE-LATER",
         "class Audit",

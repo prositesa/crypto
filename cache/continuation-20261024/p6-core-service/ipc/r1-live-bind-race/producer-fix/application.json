@@ -1,0 +1,17 @@
+{
+  "finding": "L8-IPC-R1",
+  "producer_before_sha256": "ec1f7c4ddf8ef131748641708613bb7069710d76c2dc2e887c4a56ab22f27d8f",
+  "test_held_sha256": "0d81aa2f33ee18d64d2c110a477b187a0d7d936253dd90b6f2a9fa639a6c9319",
+  "only_source_file": "src/trader/sys/service/server.py",
+  "changed_existing_methods": [
+    "start",
+    "_configure_endpoint",
+    "_close_owned"
+  ],
+  "new_helpers": [
+    "_capture_endpoint",
+    "_unlink_endpoint"
+  ],
+  "authority": "raw bind no unlink; path ownership captured only after successful bind; sock= transfer; cleanup owned FD/path on ordinary failures, foreign/replaced inode preserved; no socketFDinode==pathinode assertion",
+  "native_runs": 0
+}

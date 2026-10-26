@@ -1,24 +1,21 @@
 {
   "state": "SOURCE_STATIC_GREEN_NATIVE_PENDING",
   "owned_pins": {
-    "tests/architecture/rules/plans_static.py": "e65500ab428556c86456736681b6e492094504eb6545479cd40d3dd3e0361d3d",
-    "tests/architecture/test_plans_static.py": "064b33ac8dffcf7287bd1741284de82becfce24a14c6a6358629bdbe637f9712"
+    "tests/architecture/rules/plans_static.py": "0c35bfcdc42dbb96d45ca2423489e195ae4d9a7ec181abc49e6ab88035ef707a",
+    "tests/architecture/test_plans_static.py": "9f065dda8084e07bea1c5450a47eccd116c898cdc53fcdbca3e96235d1c5faae"
   },
   "static_results": [
     {
       "tool": "ruff",
-      "exit": 0,
-      "output": "All checks passed!\n"
+      "exit": 0
     },
     {
       "tool": "format",
-      "exit": 0,
-      "output": "2 files already formatted\n"
+      "exit": 0
     },
     {
       "tool": "mypy",
-      "exit": 0,
-      "output": "Success: no issues found in 2 source files\n"
+      "exit": 0
     }
   ],
   "legacy_trade_intent_homes_unchanged": true,
@@ -33,8 +30,9 @@
     "OpenInterestScan.change": "464ddd1e28cf12638534421893524ad9a25ca13cf66d0befe8322f1a475c4838"
   },
   "raw_dimensional_fields_always_refused": true,
-  "financial_ancestor_retained": true,
+  "financial_ancestor_retained": "Includes source-bound raw close/quote/contract-size/OI and MarkScan p/i as well as MONEY_TOKENS; dynamic dictionary containers never inherit an inner allowed feature.",
   "callable_input_type_not_constructor_but_return_factory_still_guarded": true,
   "original_red": "1cfb/53PASS+1actualtreeFAIL911bf15f; peer002R46abe9fd",
-  "native_pending": true
+  "native_pending": true,
+  "source_unit_pin_qualification": "Unit AST pins recorded before separate raw-input bound repair; input validation strengthening must be qualified when combined source freezes, no claim new source already tested."
 }

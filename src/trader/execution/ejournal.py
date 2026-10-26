@@ -44,6 +44,7 @@ if TYPE_CHECKING:
 
 MIB = 1024 * 1024
 MAX_FILE_NAME = 160
+MERGED_RESERVE_BYTES = 4096
 DIRECTORY_MODE = 0o700
 FILE_MODE = 0o600
 BOOT = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,95}")
@@ -390,7 +391,7 @@ class EmergencyJournal:
             prev_hash=self._head,
         )
         encoded = row.encode() + b"\n"
-        if self._end + len(encoded) > self.capacity:
+        if self._end + len(encoded) > self.capacity - MERGED_RESERVE_BYTES:
             raise SinkFailureError("JOURNAL_PREALLOCATION_FULL")
         try:
             self._directory.file_check(self.file_name, self._file)

@@ -1,20 +1,25 @@
 """Real FULL SQL merge and audit checkpoints; no adapter or exchange sends."""
 
+import hashlib
 import json
+import os
+import stat
 from collections.abc import Iterator
 from dataclasses import replace
 from pathlib import Path
+from typing import cast
 
 import pytest
 
 from tests.unit.execution.test_ejournal import physical, private_directory, safety_record
-from trader.admin.audit.audit import Audit
-from trader.admin.audit.replay import EmergencyReplay
+from trader.admin.audit.audit import Audit, AuditContext, AuditHead
+from trader.admin.audit.replay import DAY_NS, EmergencyReplay, JournalArchive
 from trader.store import core_database_settings
+from trader.store.audit_db import AuditLog
 from trader.store.journal_db import DbJournal
 from trader.store.writer_thread import WriterThread
 from trader_domain.clock import ManualClock
-from trader_domain.exec_journal import JournalConflictError, ej_chain_verify
+from trader_domain.exec_journal import JournalConflictError, SinkFailureError, ej_chain_verify
 from trader_domain.exec_machine import LocalAction, LocalEvidence
 
 
@@ -189,3 +194,339 @@ def test_replay_rejects_caller_path_as_source_identity(owner: WriterThread) -> N
     with pytest.raises(ValueError, match="JOURNAL_INVALID_FILE_ID"):
         EmergencyReplay(owner, db_timeout_ms=500).merge("../foreign.ejl", b"")
     assert owner.call(lambda writer: Audit(writer, owner.clock).verify()) == before
+
+
+def archive(directory: Path, owner: WriterThread, *, boot: str = "boot-two") -> JournalArchive:
+    return JournalArchive(
+        directory,
+        owner,
+        owner_uid=os.geteuid(),
+        prealloc_mb=1,
+        current_boot_id=boot,
+        retain_days=1,
+        db_timeout_ms=500,
+    )
+
+
+def tear_source(directory: Path, *, first: bool = False) -> bytes:
+    path = directory / "boot-one.ejl"
+    data = path.read_bytes()
+    end = 0 if first else data.index(b"\0")
+    torn = b'{"ej_seq":4,"payload":'
+    raw = data[:end] + torn + bytes(len(data) - end - len(torn))
+    path.write_bytes(raw)
+    return raw
+
+
+def test_actual_archive_closes_chain_readonly_and_is_idempotent_without_replaying_a_send(
+    tmp_path: Path, owner: WriterThread
+) -> None:
+    original = source(tmp_path)
+    directory = tmp_path / "emergency"
+    inode = (directory / "boot-one.ejl").stat().st_ino
+    archiver = archive(directory, owner)
+    try:
+        receipt = archiver.finish("boot-one.ejl")
+        path = directory / "archive" / receipt.archive_name
+        data = path.read_bytes()
+        checked = ej_chain_verify(data)
+        assert checked.verified
+        assert not checked.torn_tail
+        assert data[: original.index(b"\0")] == original[: original.index(b"\0")]
+        assert json.loads(checked.rows[-1].payload)["state"] == "MERGED"
+        assert receipt.archive_sha256 == hashlib.sha256(data).hexdigest()
+        assert path.stat().st_ino == inode
+        assert stat.S_IMODE(path.stat().st_mode) == 0o400
+        assert not (directory / "boot-one.ejl").exists()
+        before = owner.call(lambda writer: Audit(writer, owner.clock).verify())
+        assert archiver.finish("boot-one.ejl") == receipt
+        assert owner.call(lambda writer: Audit(writer, owner.clock).verify()) == before
+        assert owner.call(lambda writer: writer.query("SELECT COUNT(*) FROM dispatch")) == [(1,)]
+        assert owner.call(
+            lambda writer: writer.query("SELECT COUNT(*) FROM audit_log WHERE action='EJ_ARCHIVED'")
+        ) == [(1,)]
+    finally:
+        archiver.close()
+
+
+@pytest.mark.parametrize("first", [False, True], ids=["after-valid-prefix", "first-row"])
+def test_torn_original_is_durable_readonly_before_only_its_incomplete_tail_is_replaced(
+    tmp_path: Path, owner: WriterThread, first: bool
+) -> None:
+    source(tmp_path)
+    directory = tmp_path / "emergency"
+    original = tear_source(directory, first=first)
+    archiver = archive(directory, owner)
+    try:
+        receipt = archiver.finish("boot-one.ejl")
+        assert receipt.raw_artifact is not None
+        raw_path = directory / "archive" / receipt.raw_artifact
+        assert raw_path.read_bytes() == original
+        assert stat.S_IMODE(raw_path.stat().st_mode) == 0o400
+        checked = ej_chain_verify((directory / "archive" / receipt.archive_name).read_bytes())
+        assert checked.verified
+        assert not checked.torn_tail
+        marker = json.loads(checked.rows[-1].payload)
+        assert marker["torn_bytes"] == len(b'{"ej_seq":4,"payload":')
+        assert marker["torn_sha256"] == hashlib.sha256(b'{"ej_seq":4,"payload":').hexdigest()
+        order = owner.call(
+            lambda writer: writer.query(
+                "SELECT action FROM audit_log WHERE action IN "
+                "('EJ_TORN_CAPTURE','EJ_ARCHIVE_PREPARE','EJ_ARCHIVED') ORDER BY seq"
+            )
+        )
+        assert order == [("EJ_TORN_CAPTURE",), ("EJ_ARCHIVE_PREPARE",), ("EJ_ARCHIVED",)]
+        before = owner.call(lambda writer: Audit(writer, owner.clock).verify())
+        assert archiver.finish("boot-one.ejl") == receipt
+        assert owner.call(lambda writer: Audit(writer, owner.clock).verify()) == before
+    finally:
+        archiver.close()
+
+
+def test_capture_fsync_failure_refuses_before_touching_original_tail(
+    tmp_path: Path, owner: WriterThread, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source(tmp_path)
+    directory = tmp_path / "emergency"
+    original = tear_source(directory)
+    source_inode = (directory / "boot-one.ejl").stat().st_ino
+    archiver = archive(directory, owner)
+    native = os.fsync
+
+    def fail_copy(fd: int) -> None:
+        if stat.S_ISREG(os.fstat(fd).st_mode) and os.fstat(fd).st_ino != source_inode:
+            raise OSError("synthetic raw capture fsync refused")
+        native(fd)
+
+    monkeypatch.setattr(os, "fsync", fail_copy)
+    try:
+        with pytest.raises(OSError, match="synthetic raw capture fsync refused"):
+            archiver.finish("boot-one.ejl")
+        assert (directory / "boot-one.ejl").read_bytes() == original
+        assert owner.call(
+            lambda writer: writer.query(
+                "SELECT COUNT(*) FROM audit_log WHERE action IN "
+                "('EJ_TORN_CAPTURE','EJ_ARCHIVE_PREPARE','EJ_ARCHIVED')"
+            )
+        ) == [(0,)]
+    finally:
+        archiver.close()
+
+
+def test_capture_audit_failure_keeps_raw_artifact_and_original_before_marker(
+    tmp_path: Path, owner: WriterThread, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source(tmp_path)
+    directory = tmp_path / "emergency"
+    original = tear_source(directory)
+    archiver = archive(directory, owner)
+    native = AuditLog.append_pending
+
+    def fail_capture(
+        self: AuditLog, action: str, payload: object, context: AuditContext, **kwargs: str | None
+    ) -> AuditHead:
+        if action == "EJ_TORN_CAPTURE":
+            raise OSError("synthetic capture audit refused")
+        return native(self, action, payload, context, **kwargs)
+
+    monkeypatch.setattr(AuditLog, "append_pending", fail_capture)
+    try:
+        with pytest.raises(OSError, match="synthetic capture audit refused"):
+            archiver.finish("boot-one.ejl")
+        assert (directory / "boot-one.ejl").read_bytes() == original
+        copies = list((directory / "archive").glob("*.raw-*.ejl"))
+        assert len(copies) == 1
+        assert copies[0].read_bytes() == original
+        assert stat.S_IMODE(copies[0].stat().st_mode) == 0o400
+        monkeypatch.undo()
+        assert archiver.finish("boot-one.ejl").raw_artifact == copies[0].name
+    finally:
+        archiver.close()
+
+
+def test_marker_fsync_failure_has_no_archive_receipt_and_resumes_from_real_sql_lineage(
+    tmp_path: Path, owner: WriterThread, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source(tmp_path)
+    directory = tmp_path / "emergency"
+    original = tear_source(directory)
+    source_inode = (directory / "boot-one.ejl").stat().st_ino
+    archiver = archive(directory, owner)
+    native = os.fsync
+
+    def fail_marker(fd: int) -> None:
+        if os.fstat(fd).st_ino == source_inode:
+            raise OSError("synthetic marker fsync refused")
+        native(fd)
+
+    monkeypatch.setattr(os, "fsync", fail_marker)
+    try:
+        with pytest.raises(OSError, match="synthetic marker fsync refused"):
+            archiver.finish("boot-one.ejl")
+        assert owner.call(
+            lambda writer: writer.query("SELECT COUNT(*) FROM audit_log WHERE action='EJ_ARCHIVED'")
+        ) == [(0,)]
+        copies = list((directory / "archive").glob("*.raw-*.ejl"))
+        assert copies[0].read_bytes() == original
+        monkeypatch.undo()
+        archiver.finish("boot-one.ejl")
+        assert owner.call(
+            lambda writer: writer.query(
+                "SELECT COUNT(*) FROM audit_log WHERE action='EJ_ARCHIVE_PREPARE'"
+            )
+        ) == [(1,)]
+        assert owner.call(
+            lambda writer: writer.query("SELECT COUNT(*) FROM audit_log WHERE action='EJ_ARCHIVED'")
+        ) == [(1,)]
+    finally:
+        archiver.close()
+
+
+@pytest.mark.parametrize("boundary", ["copy-link", "archive-link", "archive-chmod"])
+def test_actual_copy_and_archive_publish_interruptions_resume_without_overwriting_foreign_files(
+    tmp_path: Path, owner: WriterThread, monkeypatch: pytest.MonkeyPatch, boundary: str
+) -> None:
+    source(tmp_path)
+    directory = tmp_path / "emergency"
+    if boundary == "copy-link":
+        tear_source(directory)
+    archiver = archive(directory, owner)
+    native_unlink = os.unlink
+    native_chmod = os.fchmod
+    inode = (directory / "boot-one.ejl").stat().st_ino
+
+    def fail_unlink(path: str, *, dir_fd: int | None = None) -> None:
+        if (boundary == "copy-link" and str(path).startswith(".copy-")) or (
+            boundary == "archive-link" and str(path) == "boot-one.ejl"
+        ):
+            raise OSError("synthetic publish interruption")
+        native_unlink(path, dir_fd=dir_fd)
+
+    def fail_chmod(fd: int, mode: int) -> None:
+        if boundary == "archive-chmod" and os.fstat(fd).st_ino == inode:
+            raise OSError("synthetic publish interruption")
+        native_chmod(fd, mode)
+
+    monkeypatch.setattr(os, "unlink", fail_unlink)
+    monkeypatch.setattr(os, "fchmod", fail_chmod)
+    try:
+        with pytest.raises(OSError, match="synthetic publish interruption"):
+            archiver.finish("boot-one.ejl")
+        monkeypatch.undo()
+        receipt = archiver.finish("boot-one.ejl")
+        assert stat.S_IMODE((directory / "archive" / receipt.archive_name).stat().st_mode) == 0o400
+        assert not list((directory / "archive").glob(".copy-*.pending"))
+        assert owner.call(
+            lambda writer: writer.query("SELECT COUNT(*) FROM audit_log WHERE action='EJ_ARCHIVED'")
+        ) == [(1,)]
+    finally:
+        archiver.close()
+
+
+def test_archive_collision_preserves_foreign_target_and_source(
+    tmp_path: Path, owner: WriterThread
+) -> None:
+    original = source(tmp_path)
+    directory = tmp_path / "emergency"
+    archiver = archive(directory, owner)
+    target = directory / "archive/boot-one.merged.ejl"
+    target.write_bytes(b"foreign fixture")
+    target.chmod(0o400)
+    try:
+        with pytest.raises(SinkFailureError, match="ARCHIVE_COLLISION"):
+            archiver.finish("boot-one.ejl")
+        assert target.read_bytes() == b"foreign fixture"
+        assert (directory / "boot-one.ejl").read_bytes() == original
+    finally:
+        archiver.close()
+
+
+def test_archive_refuses_the_current_boot_without_reading_or_claiming_it_merged(
+    tmp_path: Path, owner: WriterThread
+) -> None:
+    source(tmp_path)
+    directory = tmp_path / "emergency"
+    archiver = archive(directory, owner, boot="boot-one")
+    before = owner.call(lambda writer: Audit(writer, owner.clock).verify())
+    try:
+        with pytest.raises(SinkFailureError, match="CURRENT_BOOT"):
+            archiver.finish("boot-one.ejl")
+        assert owner.call(lambda writer: Audit(writer, owner.clock).verify()) == before
+    finally:
+        archiver.close()
+
+
+def test_expired_owned_archives_prune_on_later_run_but_never_unknown_or_current_files(
+    tmp_path: Path, owner: WriterThread
+) -> None:
+    source(tmp_path)
+    directory = tmp_path / "emergency"
+    tear_source(directory)
+    archiver = archive(directory, owner)
+    receipt = archiver.finish("boot-one.ejl")
+    cast("ManualClock", owner.clock).advance_ns(2 * DAY_NS)
+    assert archiver.prune() == ()  # Never in the operation/run that merged it.
+    archiver.close()
+    unknown = directory / "archive/foreign.ejl"
+    unknown.write_bytes(b"preserve unknown")
+    current = directory / "boot-three.ejl"
+    current.write_bytes(b"preserve current")
+    later = archive(directory, owner, boot="boot-three")
+    try:
+        assert later.prune() == (receipt.archive_name,)
+        assert unknown.read_bytes() == b"preserve unknown"
+        assert current.read_bytes() == b"preserve current"
+        assert receipt.raw_artifact is not None
+        assert not (directory / "archive" / receipt.raw_artifact).exists()
+        assert later.prune() == ()
+    finally:
+        later.close()
+
+
+def test_tampered_or_unexplained_missing_archive_never_becomes_a_pruned_receipt(
+    tmp_path: Path, owner: WriterThread
+) -> None:
+    source(tmp_path)
+    directory = tmp_path / "emergency"
+    archiver = archive(directory, owner)
+    receipt = archiver.finish("boot-one.ejl")
+    archiver.close()
+    cast("ManualClock", owner.clock).advance_ns(2 * DAY_NS)
+    target = directory / "archive" / receipt.archive_name
+    later = archive(directory, owner, boot="boot-three")
+    try:
+        target.chmod(0o600)
+        target.write_bytes(b"foreign replacement")
+        target.chmod(0o400)
+        with pytest.raises(SinkFailureError):
+            later.prune()
+        assert target.read_bytes() == b"foreign replacement"
+        target.unlink()
+        with pytest.raises(SinkFailureError, match="UNEXPLAINED_ABSENCE"):
+            later.prune()
+        assert owner.call(
+            lambda writer: writer.query(
+                "SELECT COUNT(*) FROM audit_log WHERE action='EJ_ARCHIVE_PRUNED'"
+            )
+        ) == [(0,)]
+    finally:
+        later.close()
+
+
+def test_empty_boot_files_with_identical_bytes_do_not_collide_in_sql_archive_identity(
+    tmp_path: Path, owner: WriterThread
+) -> None:
+    directory = private_directory(tmp_path)
+    first = physical(directory, "boot-a")
+    first.close()
+    second = physical(directory, "boot-b")
+    second.close()
+    archiver = archive(directory, owner)
+    try:
+        left = archiver.finish("boot-a.ejl")
+        right = archiver.finish("boot-b.ejl")
+        assert left.source_sha256 == right.source_sha256
+        assert left.archive_name != right.archive_name
+        assert left.audit_sequence != right.audit_sequence
+    finally:
+        archiver.close()

@@ -1,0 +1,140 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_intent_table.py::test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval[uncapped_market] tests/unit/execution/test_intent_table.py::test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval[worse_buy_limit] tests/unit/execution/test_intent_table.py::test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval[worse_sell_limit] tests/unit/execution/test_intent_table.py::test_native_planner_entry_conversion_remains_authorized[IOC] tests/unit/execution/test_intent_table.py::test_native_planner_entry_conversion_remains_authorized[FOK] tests/unit/execution/test_intent_table.py::test_native_planner_entry_conversion_remains_authorized[GTC] tests/unit/execution/test_intent_table.py::test_native_planner_entry_conversion_remains_authorized[GTX]
+FFF....                                                                  [100%]
+=================================== FAILURES ===================================
+_ test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval[uncapped_market] _
+
+attack = 'uncapped_market'
+
+    @pytest.mark.parametrize("attack", ["uncapped_market", "worse_buy_limit", "worse_sell_limit"])
+    def test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval(attack: str) -> None:
+        side = Side.SELL if attack == "worse_sell_limit" else Side.BUY
+        own, native, request = _native_entry_plan(side, TimeInForce.IOC)
+        original = native.model_dump()
+        if attack == "uncapped_market":
+            request = OrderRequest.model_validate(
+                request.model_copy(
+                    update={
+                        "order_type": OrderKind.MARKET,
+                        "price": None,
+                        "tif": None,
+                        "good_till_date_ms": None,
+                    }
+                ),
+                strict=True,
+            )
+        else:
+            assert native.entry_price is not None
+            worse = native.entry_price + (native.price_tick if side is Side.BUY else -native.price_tick)
+            request = OrderRequest.model_validate(
+                request.model_copy(update={"price": worse}), strict=True
+            )
+        changed, effects = m.intent_step(
+            own,
+            replace(
+                tx(own, elapsed_ns=native.valid_until_utc_ns - 1 - own.created_utc_ns), request=request
+            ),
+        )
+        assert native.model_dump() == original
+>       assert changed.state is m.IntentState.REJECTED
+E       AssertionError: assert <IntentState.DISPATCHED: 'DISPATCHED'> is <IntentState.REJECTED: 'REJECTED'>
+E        +  where <IntentState.DISPATCHED: 'DISPATCHED'> = IntentRecord(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, origin=<GateOrigin.MANUAL: 'MANUAL'>, created_utc_ns=1791619200000000000, ttl_ns=60000000000, state=<IntentState.DISPATCHED: 'DISPATCHED'>, verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=Decimal('0.030'), approved_notional_usd=Decimal('2482.8'), approved_notional_fraction=Decimal('0.24828'), effective_leverage=2, margin_type=<MarginType.ISOLATED: 'ISOLATED'>, margin_asset='USDT', max_loss_fraction=Decimal('0.0038'), worst_case_loss_r=Decimal('1.02'), risk_reward_net=None, liq_price_estimate=Decimal('41793.8'), liq_distance_fraction=Decimal('0.495'), liq_required_fraction=Decimal('0.08'), cvar_contribution_fraction=Decimal('0.004'), utilization=(LimitUse(code=<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>, used=Decimal('0.0038'), limit=Decimal('0.005'), headroom_after=Decimal('0.0012'), binding_scope=None),), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=1791619205000000000, inputs_hash='b6207d37cb3c31d10036c0f2305064cde7088b1b713f35db91008c77f1af4463', derived_hash='63e10e66d97cdc900bc4fcc3d0e948297df2eddbec835fd8581f463615454f99', engine_version='0.4.0', dry_run=False, reservation_id='rsv-1', binding_scope=None, management_action=None, policy_hash=None, gates=None), approval=ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='b73007f378b9d9d8f750faa0cd97db45c3bcc44eaf0d2f711924a1c3d8dfdbfa', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, side=<Side.BUY: 'BUY'>, quantity=Decimal('0.030'), quantity_step=Decimal('0.001'), order_kind=<OrderKind.LIMIT: 'LIMIT'>, entry_price=Decimal('82760.00'), price_tick=Decimal('0.10'), time_in_force=<TimeInForce.IOC: 'IOC'>, stop=StopPlan(order_type='STOP_MARKET', trigger_price=Decimal('81518.60'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, close_position=True, quantity=None), take_profits=(), reduce_only=False, target_leverage=2, target_margin_type=<MarginType.ISOLATED: 'ISOLATED'>, margin_asset='USDT', preconditions=(<SettingPrecondition.FLAT_FOR_MARGIN_TYPE_CHANGE: 'FLAT_FOR_MARGIN_TYPE_CHANGE'>,), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', inputs_hash='b6207d37cb3c31d10036c0f2305064cde7088b1b713f35db91008c77f1af4463', reservation_id='rsv-1', valid_until_utc_ns=1791619205000000000, provenance=ApprovalProvenance(origin=<IntentOrigin.MANUAL: 'MANUAL'>, reference_symbol='BTC', authority_ref=None, authority_kind=None, declared_stop=Decimal('81518.60'), worst_entry_price=Decimal('82760.00'), ceiling_set_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', guard_snapshot_sha256='bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', guard_facts_seq=7, mark_event_ms=123, bracket_sha256='cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc'), approval_hash='ccf024456fb86c34e1b62ac7805657be3ce4c12fc863c66d39ab85af37a97199'), dispatch_keys=(DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0),), request=OrderRequest(scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0), envelope=GateEnvelope(origin=<GateOrigin.MANUAL: 'MANUAL'>, effect=<GateEffect.RISK_INCREASING: 'RISK_INCREASING'>, reference_symbol='BTC', authority_ref=None, authority_kind=None, declared_stop=Decimal('81518.60'), worst_entry_price=Decimal('82760.00'), target_leverage=2, margin_type=<MarginMode.ISOLATED: 'ISOLATED'>, ceiling_set_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', guard_facts_sha256='bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', facts_seq=7, mark_event_ms=123, bracket_sha256='cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc'), client_id='manP00WW4A1T5X0ECJJXQY75C88623ZY', side=<Side.BUY: 'BUY'>, stp=<StpMode.EXPIRE_TAKER: 'EXPIRE_TAKER'>, resp_type=<RespType.RESULT: 'RESULT'>, order_type=<OrderKind.MARKET: 'MARKET'>, quantity=Decimal('0.030'), price=None, tif=None, good_till_date_ms=None, reduce_only=False), protected_quantity=Decimal('0')).state
+E        +  and   <IntentState.REJECTED: 'REJECTED'> = <enum 'IntentState'>.REJECTED
+E        +    where <enum 'IntentState'> = m.IntentState
+
+tests/unit/execution/test_intent_table.py:425: AssertionError
+_ test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval[worse_buy_limit] _
+
+attack = 'worse_buy_limit'
+
+    @pytest.mark.parametrize("attack", ["uncapped_market", "worse_buy_limit", "worse_sell_limit"])
+    def test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval(attack: str) -> None:
+        side = Side.SELL if attack == "worse_sell_limit" else Side.BUY
+        own, native, request = _native_entry_plan(side, TimeInForce.IOC)
+        original = native.model_dump()
+        if attack == "uncapped_market":
+            request = OrderRequest.model_validate(
+                request.model_copy(
+                    update={
+                        "order_type": OrderKind.MARKET,
+                        "price": None,
+                        "tif": None,
+                        "good_till_date_ms": None,
+                    }
+                ),
+                strict=True,
+            )
+        else:
+            assert native.entry_price is not None
+            worse = native.entry_price + (native.price_tick if side is Side.BUY else -native.price_tick)
+            request = OrderRequest.model_validate(
+                request.model_copy(update={"price": worse}), strict=True
+            )
+        changed, effects = m.intent_step(
+            own,
+            replace(
+                tx(own, elapsed_ns=native.valid_until_utc_ns - 1 - own.created_utc_ns), request=request
+            ),
+        )
+        assert native.model_dump() == original
+>       assert changed.state is m.IntentState.REJECTED
+E       AssertionError: assert <IntentState.DISPATCHED: 'DISPATCHED'> is <IntentState.REJECTED: 'REJECTED'>
+E        +  where <IntentState.DISPATCHED: 'DISPATCHED'> = IntentRecord(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, origin=<GateOrigin.MANUAL: 'MANUAL'>, created_utc_ns=1791619200000000000, ttl_ns=60000000000, state=<IntentState.DISPATCHED: 'DISPATCHED'>, verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=Decimal('0.030'), approved_notional_usd=Decimal('2482.8'), approved_notional_fraction=Decimal('0.24828'), effective_leverage=2, margin_type=<MarginType.ISOLATED: 'ISOLATED'>, margin_asset='USDT', max_loss_fraction=Decimal('0.0038'), worst_case_loss_r=Decimal('1.02'), risk_reward_net=None, liq_price_estimate=Decimal('41793.8'), liq_distance_fraction=Decimal('0.495'), liq_required_fraction=Decimal('0.08'), cvar_contribution_fraction=Decimal('0.004'), utilization=(LimitUse(code=<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>, used=Decimal('0.0038'), limit=Decimal('0.005'), headroom_after=Decimal('0.0012'), binding_scope=None),), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=1791619205000000000, inputs_hash='b6207d37cb3c31d10036c0f2305064cde7088b1b713f35db91008c77f1af4463', derived_hash='63e10e66d97cdc900bc4fcc3d0e948297df2eddbec835fd8581f463615454f99', engine_version='0.4.0', dry_run=False, reservation_id='rsv-1', binding_scope=None, management_action=None, policy_hash=None, gates=None), approval=ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='b73007f378b9d9d8f750faa0cd97db45c3bcc44eaf0d2f711924a1c3d8dfdbfa', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, side=<Side.BUY: 'BUY'>, quantity=Decimal('0.030'), quantity_step=Decimal('0.001'), order_kind=<OrderKind.LIMIT: 'LIMIT'>, entry_price=Decimal('82760.00'), price_tick=Decimal('0.10'), time_in_force=<TimeInForce.IOC: 'IOC'>, stop=StopPlan(order_type='STOP_MARKET', trigger_price=Decimal('81518.60'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, close_position=True, quantity=None), take_profits=(), reduce_only=False, target_leverage=2, target_margin_type=<MarginType.ISOLATED: 'ISOLATED'>, margin_asset='USDT', preconditions=(<SettingPrecondition.FLAT_FOR_MARGIN_TYPE_CHANGE: 'FLAT_FOR_MARGIN_TYPE_CHANGE'>,), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', inputs_hash='b6207d37cb3c31d10036c0f2305064cde7088b1b713f35db91008c77f1af4463', reservation_id='rsv-1', valid_until_utc_ns=1791619205000000000, provenance=ApprovalProvenance(origin=<IntentOrigin.MANUAL: 'MANUAL'>, reference_symbol='BTC', authority_ref=None, authority_kind=None, declared_stop=Decimal('81518.60'), worst_entry_price=Decimal('82760.00'), ceiling_set_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', guard_snapshot_sha256='bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', guard_facts_seq=7, mark_event_ms=123, bracket_sha256='cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc'), approval_hash='ccf024456fb86c34e1b62ac7805657be3ce4c12fc863c66d39ab85af37a97199'), dispatch_keys=(DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0),), request=OrderRequest(scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0), envelope=GateEnvelope(origin=<GateOrigin.MANUAL: 'MANUAL'>, effect=<GateEffect.RISK_INCREASING: 'RISK_INCREASING'>, reference_symbol='BTC', authority_ref=None, authority_kind=None, declared_stop=Decimal('81518.60'), worst_entry_price=Decimal('82760.00'), target_leverage=2, margin_type=<MarginMode.ISOLATED: 'ISOLATED'>, ceiling_set_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', guard_facts_sha256='bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', facts_seq=7, mark_event_ms=123, bracket_sha256='cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc'), client_id='manP00WW4A1T5X0ECJJXQY75C88623ZY', side=<Side.BUY: 'BUY'>, stp=<StpMode.EXPIRE_TAKER: 'EXPIRE_TAKER'>, resp_type=<RespType.RESULT: 'RESULT'>, order_type=<OrderKind.LIMIT: 'LIMIT'>, quantity=Decimal('0.030'), price=Decimal('82760.10'), tif=<TimeInForce.IOC: 'IOC'>, good_till_date_ms=None, reduce_only=False), protected_quantity=Decimal('0')).state
+E        +  and   <IntentState.REJECTED: 'REJECTED'> = <enum 'IntentState'>.REJECTED
+E        +    where <enum 'IntentState'> = m.IntentState
+
+tests/unit/execution/test_intent_table.py:425: AssertionError
+_ test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval[worse_sell_limit] _
+
+attack = 'worse_sell_limit'
+
+    @pytest.mark.parametrize("attack", ["uncapped_market", "worse_buy_limit", "worse_sell_limit"])
+    def test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval(attack: str) -> None:
+        side = Side.SELL if attack == "worse_sell_limit" else Side.BUY
+        own, native, request = _native_entry_plan(side, TimeInForce.IOC)
+        original = native.model_dump()
+        if attack == "uncapped_market":
+            request = OrderRequest.model_validate(
+                request.model_copy(
+                    update={
+                        "order_type": OrderKind.MARKET,
+                        "price": None,
+                        "tif": None,
+                        "good_till_date_ms": None,
+                    }
+                ),
+                strict=True,
+            )
+        else:
+            assert native.entry_price is not None
+            worse = native.entry_price + (native.price_tick if side is Side.BUY else -native.price_tick)
+            request = OrderRequest.model_validate(
+                request.model_copy(update={"price": worse}), strict=True
+            )
+        changed, effects = m.intent_step(
+            own,
+            replace(
+                tx(own, elapsed_ns=native.valid_until_utc_ns - 1 - own.created_utc_ns), request=request
+            ),
+        )
+        assert native.model_dump() == original
+>       assert changed.state is m.IntentState.REJECTED
+E       AssertionError: assert <IntentState.DISPATCHED: 'DISPATCHED'> is <IntentState.REJECTED: 'REJECTED'>
+E        +  where <IntentState.DISPATCHED: 'DISPATCHED'> = IntentRecord(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, origin=<GateOrigin.MANUAL: 'MANUAL'>, created_utc_ns=1791619200000000000, ttl_ns=60000000000, state=<IntentState.DISPATCHED: 'DISPATCHED'>, verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_INCREASING: 'RISK_INCREASING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=Decimal('0.030'), approved_notional_usd=Decimal('2482.8'), approved_notional_fraction=Decimal('0.24828'), effective_leverage=2, margin_type=<MarginType.ISOLATED: 'ISOLATED'>, margin_asset='USDT', max_loss_fraction=Decimal('0.0038'), worst_case_loss_r=Decimal('1.02'), risk_reward_net=None, liq_price_estimate=Decimal('41793.8'), liq_distance_fraction=Decimal('0.495'), liq_required_fraction=Decimal('0.08'), cvar_contribution_fraction=Decimal('0.004'), utilization=(LimitUse(code=<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>, used=Decimal('0.0038'), limit=Decimal('0.005'), headroom_after=Decimal('0.0012'), binding_scope=None),), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=1791619205000000000, inputs_hash='b6207d37cb3c31d10036c0f2305064cde7088b1b713f35db91008c77f1af4463', derived_hash='63e10e66d97cdc900bc4fcc3d0e948297df2eddbec835fd8581f463615454f99', engine_version='0.4.0', dry_run=False, reservation_id='rsv-1', binding_scope=None, management_action=None, policy_hash=None, gates=None), approval=ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='b73007f378b9d9d8f750faa0cd97db45c3bcc44eaf0d2f711924a1c3d8dfdbfa', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, side=<Side.SELL: 'SELL'>, quantity=Decimal('0.030'), quantity_step=Decimal('0.001'), order_kind=<OrderKind.LIMIT: 'LIMIT'>, entry_price=Decimal('82760.00'), price_tick=Decimal('0.10'), time_in_force=<TimeInForce.IOC: 'IOC'>, stop=StopPlan(order_type='STOP_MARKET', trigger_price=Decimal('84000'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, close_position=True, quantity=None), take_profits=(), reduce_only=False, target_leverage=2, target_margin_type=<MarginType.ISOLATED: 'ISOLATED'>, margin_asset='USDT', preconditions=(<SettingPrecondition.FLAT_FOR_MARGIN_TYPE_CHANGE: 'FLAT_FOR_MARGIN_TYPE_CHANGE'>,), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', inputs_hash='b6207d37cb3c31d10036c0f2305064cde7088b1b713f35db91008c77f1af4463', reservation_id='rsv-1', valid_until_utc_ns=1791619205000000000, provenance=ApprovalProvenance(origin=<IntentOrigin.MANUAL: 'MANUAL'>, reference_symbol='BTC', authority_ref=None, authority_kind=None, declared_stop=Decimal('84000'), worst_entry_price=Decimal('82760.00'), ceiling_set_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', guard_snapshot_sha256='bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', guard_facts_seq=7, mark_event_ms=123, bracket_sha256='cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc'), approval_hash='f59fc2316faaf618694135430221e8492222f024b7294a91f453f61f9cdc6be9'), dispatch_keys=(DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0),), request=OrderRequest(scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0), envelope=GateEnvelope(origin=<GateOrigin.MANUAL: 'MANUAL'>, effect=<GateEffect.RISK_INCREASING: 'RISK_INCREASING'>, reference_symbol='BTC', authority_ref=None, authority_kind=None, declared_stop=Decimal('84000'), worst_entry_price=Decimal('82760.00'), target_leverage=2, margin_type=<MarginMode.ISOLATED: 'ISOLATED'>, ceiling_set_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', guard_facts_sha256='bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', facts_seq=7, mark_event_ms=123, bracket_sha256='cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc'), client_id='manP00WW4A1T5X0ECJJXQY75C88623ZY', side=<Side.SELL: 'SELL'>, stp=<StpMode.EXPIRE_TAKER: 'EXPIRE_TAKER'>, resp_type=<RespType.RESULT: 'RESULT'>, order_type=<OrderKind.LIMIT: 'LIMIT'>, quantity=Decimal('0.030'), price=Decimal('82759.90'), tif=<TimeInForce.IOC: 'IOC'>, good_till_date_ms=None, reduce_only=False), protected_quantity=Decimal('0')).state
+E        +  and   <IntentState.REJECTED: 'REJECTED'> = <enum 'IntentState'>.REJECTED
+E        +    where <enum 'IntentState'> = m.IntentState
+
+tests/unit/execution/test_intent_table.py:425: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_intent_table.py::test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval[uncapped_market]
+FAILED tests/unit/execution/test_intent_table.py::test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval[worse_buy_limit]
+FAILED tests/unit/execution/test_intent_table.py::test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval[worse_sell_limit]
+3 failed, 4 passed in 1.82s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T01:31:30.355183+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 112280, "steps": {"snapshot": {"exit": 0, "seconds": 12.3, "tail": "{\"files\": 1335, \"directories\": 139, \"skipped\": 0}", "files": 1335, "directories": 139, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 4}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_intent_table.py::test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval[uncapped_market]", "kind": "failed", "fingerprint": "66524c7be86325b90229d22457c0a992e5d0a993b1cba8d9f3c9bc526fd08429", "lines": ["E       AssertionError: assert <IntentState.DISPATCHED: 'DISPATCHED'> is <IntentState.REJECTED: 'REJECTED'>", "E        +  where <IntentState.DISPATCHED: 'DISPATCHED'> = IntentRecord(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, origin=<GateOrigi", "E        +  and   <IntentState.REJECTED: 'REJECTED'> = <enum 'IntentState'>.REJECTED", "E        +    where <enum 'IntentState'> = m.IntentState"]}, {"id": "tests/unit/execution/test_intent_table.py::test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval[worse_buy_limit]", "kind": "failed", "fingerprint": "b9033de3ae046f0635109c2de6f3af83215ae38415a1488c14dce4f2d02fb219", "lines": ["E       AssertionError: assert <IntentState.DISPATCHED: 'DISPATCHED'> is <IntentState.REJECTED: 'REJECTED'>", "E        +  where <IntentState.DISPATCHED: 'DISPATCHED'> = IntentRecord(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, origin=<GateOrigi", "E        +  and   <IntentState.REJECTED: 'REJECTED'> = <enum 'IntentState'>.REJECTED", "E        +    where <enum 'IntentState'> = m.IntentState"]}, {"id": "tests/unit/execution/test_intent_table.py::test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval[worse_sell_limit]", "kind": "failed", "fingerprint": "d5f8dd95014c26ce51acd5a833ac281d1a89c42377b71f4fc2cf646c4f85d5df", "lines": ["E       AssertionError: assert <IntentState.DISPATCHED: 'DISPATCHED'> is <IntentState.REJECTED: 'REJECTED'>", "E        +  where <IntentState.DISPATCHED: 'DISPATCHED'> = IntentRecord(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, origin=<GateOrigi", "E        +  and   <IntentState.REJECTED: 'REJECTED'> = <enum 'IntentState'>.REJECTED", "E        +    where <enum 'IntentState'> = m.IntentState"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/execution/test_intent_table.py::test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval[uncapped_market]
+  - failed: tests/unit/execution/test_intent_table.py::test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval[worse_buy_limit]
+  - failed: tests/unit/execution/test_intent_table.py::test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval[worse_sell_limit]
+RED P5-E2-F3-ENTRY-BOUNDARY-BASELINE: pytest-B: 4 finding(s)

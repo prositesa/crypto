@@ -1,0 +1,79 @@
+{
+ "label": "P5-E2-F3-ENTRY-BOUNDARY-BASELINE",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/execution/test_intent_table.py::test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval[uncapped_market]",
+  "failed: tests/unit/execution/test_intent_table.py::test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval[worse_buy_limit]",
+  "failed: tests/unit/execution/test_intent_table.py::test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval[worse_sell_limit]"
+ ],
+ "started_utc": "2026-10-26T01:31:30.355183+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 112280,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 12.3,
+   "tail": "{\"files\": 1335, \"directories\": 139, \"skipped\": 0}",
+   "files": 1335,
+   "directories": 139,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3,
+     "passed": 4
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/execution/test_intent_table.py::test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval[uncapped_market]",
+      "kind": "failed",
+      "fingerprint": "66524c7be86325b90229d22457c0a992e5d0a993b1cba8d9f3c9bc526fd08429",
+      "lines": [
+       "E       AssertionError: assert <IntentState.DISPATCHED: 'DISPATCHED'> is <IntentState.REJECTED: 'REJECTED'>",
+       "E        +  where <IntentState.DISPATCHED: 'DISPATCHED'> = IntentRecord(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, origin=<GateOrigi",
+       "E        +  and   <IntentState.REJECTED: 'REJECTED'> = <enum 'IntentState'>.REJECTED",
+       "E        +    where <enum 'IntentState'> = m.IntentState"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_intent_table.py::test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval[worse_buy_limit]",
+      "kind": "failed",
+      "fingerprint": "b9033de3ae046f0635109c2de6f3af83215ae38415a1488c14dce4f2d02fb219",
+      "lines": [
+       "E       AssertionError: assert <IntentState.DISPATCHED: 'DISPATCHED'> is <IntentState.REJECTED: 'REJECTED'>",
+       "E        +  where <IntentState.DISPATCHED: 'DISPATCHED'> = IntentRecord(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, origin=<GateOrigi",
+       "E        +  and   <IntentState.REJECTED: 'REJECTED'> = <enum 'IntentState'>.REJECTED",
+       "E        +    where <enum 'IntentState'> = m.IntentState"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_intent_table.py::test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval[worse_sell_limit]",
+      "kind": "failed",
+      "fingerprint": "d5f8dd95014c26ce51acd5a833ac281d1a89c42377b71f4fc2cf646c4f85d5df",
+      "lines": [
+       "E       AssertionError: assert <IntentState.DISPATCHED: 'DISPATCHED'> is <IntentState.REJECTED: 'REJECTED'>",
+       "E        +  where <IntentState.DISPATCHED: 'DISPATCHED'> = IntentRecord(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, origin=<GateOrigi",
+       "E        +  and   <IntentState.REJECTED: 'REJECTED'> = <enum 'IntentState'>.REJECTED",
+       "E        +    where <enum 'IntentState'> = m.IntentState"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

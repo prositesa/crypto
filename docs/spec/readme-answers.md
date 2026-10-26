@@ -1175,3 +1175,8 @@ User: «طيب اشتغل ب مرحله 18 بالتوازي مع 17 ووثق و�
 Start Phase 18 security hardening concurrently with Phase 17 on separately claimed files. The first bounded slice is FN15's pure secret-sink scanner in NEW `src/trader/obs/__init__.py`, `src/trader/obs/sink_scanner.py`, and `tests/security/test_secret_sinks.py`, using synthetic canaries only. It does not touch real secrets, Phase 17 files, brain guards, sink wiring, deployment or the router.
 
 Commit small and record actual progress, checks, evidence, remaining work and the exact next step in the existing HANDOFF and shared synchronization so an interruption does not lose work. Parallel work and continuation do not waive V17, FN15/Phase 18 scope, authoritative gates, independent integrated review, verified merge or deployment requirements. No LIVE/paid request or credential access is authorized.
+
+
+## 2026-10-27 — Parallel delivery groups and phase ownership
+
+The user confirms ROOT delivers phases5-16 and Kimi delivers17-20, accepting three parallel ROOT groups:5,6-10,11-16. Close and merge actually completed scopes with their required acceptance/review/source identity; keep full phase completion honest. The requested completion deadline does not waive plan scope, phase gates, secret isolation, verified merges/deployment or LIVE/paid-request gates. Existing shared cache/memory/HANDOFF and disjoint file ownership remain mandatory. Earlier portal-only ownership is expanded to17-20; currently claimed ROOT Linux/runtime foundation files stay owned until a concrete qualified handoff to prevent concurrent edits.

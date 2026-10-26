@@ -1,0 +1,99 @@
+{
+  "actionable_source_findings": [],
+  "basis": [
+    "The declared .gemini and antigravity-cli parents must each pass metadata checks before the next descendant lstat; symlink, wrong type, unknown/mismatched owner and incorrect mode refuse.",
+    "The credential entry is judged by final-entry lstat metadata only; no content reader, file writer, environment reader, process or network invocation is present.",
+    "Only the supplied child environment can satisfy the exact AGY_CLI_DISABLE_AUTO_UPDATE=1 requirement; parent environment never supplies it.",
+    "merge_settings makes a new dictionary, preserves unrelated keys/values, changes only the three declared settings and rejects non-string keys without echoing their values.",
+    "settings_refusal requires native bool false for telemetry/credits and native str strict for toolPermission; integer zero and differently typed/valued fields refuse.",
+    "Tests include failure ordering, both declared symlink parents, owner/mode/type/unknown-owner branches, exact three lstat observations with content opens prohibited, nonmutation and exact scalar validation.",
+    "Source and frozen-ready explicitly claim only bounded observations/pure settings transformation; they claim no successful sign-in, subscription, settings application, honored vendor behavior, execution authority or readiness."
+  ],
+  "bounded_source_disposition": "CLOSED_ZERO_FINDINGS",
+  "critical_findings": [],
+  "exact_source_pins": [
+    {
+      "bytes": 402,
+      "lines": 9,
+      "matches_frozen_ready": true,
+      "path": "src/trader_harness/providers/gemini/__init__.py",
+      "sha256": "f04c8700616dadf5dc665225f040be7a3ae1e80c39c08dfbd39a1cf9d7eb9ce8"
+    },
+    {
+      "bytes": 5386,
+      "lines": 153,
+      "matches_frozen_ready": true,
+      "path": "src/trader_harness/providers/gemini/prep.py",
+      "sha256": "1e6b90d0197546031bf3c743dea025ea7b7940d7e44c1ce768964990e076d0d9"
+    },
+    {
+      "bytes": 10748,
+      "lines": 293,
+      "matches_frozen_ready": true,
+      "path": "tests/unit/brain/test_prep_gemini.py",
+      "sha256": "a12b5bda79f2aa02d9cf4aa417b23a6ad1346454fac009c9e5c2b8984e34c2a9"
+    }
+  ],
+  "format": 1,
+  "full_phase_or_merge_acceptance": false,
+  "function_locations": {
+    "account_dir_refusal": {
+      "end": 88,
+      "start": 76
+    },
+    "auth_file_refusal": {
+      "end": 103,
+      "start": 91
+    },
+    "call_refusal": {
+      "end": 131,
+      "start": 113
+    },
+    "environment_refusal": {
+      "end": 110,
+      "start": 106
+    },
+    "merge_settings": {
+      "end": 144,
+      "start": 134
+    },
+    "settings_refusal": {
+      "end": 153,
+      "start": 147
+    },
+    "view_of": {
+      "end": 73,
+      "start": 52
+    }
+  },
+  "git_or_docs_mutations": 0,
+  "integration_holds_not_current_source_findings": [
+    "The privileged caller must bind and validate trusted absolute home/uid and protect its ancestor path; this module intentionally checks only the three relative entries and does not establish that trust.",
+    "Metadata checking is not race-free custody or a capability; attestd/IMAGE must enforce actual open/use and frozen profile/environment independently.",
+    "Pure merge is not settings file application or proof that the pinned vendor honors the settings; production writer and real isolation qualification remain open.",
+    "ROOT shared package census/exact-set metadata, initial native qualification, full required gates and full integrated-batch disposition are still required before merge.",
+    "AGY tree release pins, account/context/generation identity, backend factory and required router release remain open; no source review closes Phase8."
+  ],
+  "new_pytest_or_native_runs": 0,
+  "os_attributes": [
+    "lstat"
+  ],
+  "provider_calls": 0,
+  "retained_shared_sources_verified_unchanged": {
+    "src/trader_domain/brain_cli.py": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+    "src/trader_domain/brain_specs.py": "4ab96215ffdf05c0fe8f51e1c647bdf5aa295f27b55ba1bef7a37577d8535ce9",
+    "src/trader_harness/supervisor/link.py": "1f9d89c4e4887eef06389583bebfaade58d7d275cb92393f257302a61b0e12e8",
+    "src/trader_harness/supervisor/runner.py": "8b4bde5d36ceba42b4ce5af6344cbcde9a579e3616032908e2bddf1aed0c427f",
+    "src/trader_safebox/attestd/data/deciders.toml": "c7cbf963025510fc72314275c960d308eff6743dd907d62c132b5849b63e3c61",
+    "tests/unit/brain/test_cli_parsers.py": "147ecc33270b6035e1252bddbdbc593865d735d38c7da5c388d0eac0e7c008e9",
+    "tests/unit/brain/test_fixture_conformance.py": "37d14990a3a6032b15f78d74c0dc6bbe4e7b0ce331bb9d18c2477bc086fa4120",
+    "tests/unit/brain/test_specs.py": "107fa9839e4dcc92a88b3ad9a8083cc370a15eb3c0a3919c227a8f609f7c5d81"
+  },
+  "review_id": "P8-INTEGRATED-PART-BY-P7-001",
+  "review_method": "Read all three source/test files, inspect expected behavior and boundary claims, verify SHA256 and AST I/O/import surface; no source execution",
+  "reviewer": "Codex phase7_claude; not author of Gemini OWN3",
+  "scope": "Independent integrated-batch source review part, exact Gemini OWN3 only",
+  "source_edits": 0,
+  "source_ready_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase8-gemini-continuation\\frozen-ready.json",
+  "source_ready_sha256": "ec0c5362ef4b18086167e399622c03ebb8d19534621375c41509e5a742e836d1"
+}

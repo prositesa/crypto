@@ -1,0 +1,106 @@
+{
+  "format": 1,
+  "reviewer": "phase9_ensemble / ROOT Codex01a16a93 / win-naji",
+  "role": "Independent disjoint integrated-batch review part; reviewer did not author Phase7 OWN3",
+  "scope": "Exact frozen Phase7 Claude OWN3 source and tests, against retained B5 spec/environment and B6 AMENDMENT6 boundaries",
+  "disposition": "APPROVED_BOUNDED_SOURCE",
+  "open_source_findings": [],
+  "ready_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase7-claude-continuation\\ready.json",
+  "ready_sha256": "e5285e67c463960254a38f931b5e16dcca925b35837d6b2b8aa5a0b272f727b9",
+  "base_head_as_declared_by_ready_not_git_reverified": "c2a8b716d1e0cde5c7b8cc3293169258353fc599",
+  "owned_pins": [
+    {
+      "path": "src/trader_harness/providers/claude/__init__.py",
+      "sha256": "e3afbbc25961950559000ce6de5e8454cd8ac29777c4df54b8dbf54aa8b9c312",
+      "declared_sha256": "e3afbbc25961950559000ce6de5e8454cd8ac29777c4df54b8dbf54aa8b9c312",
+      "worktree_frozen_exact": true,
+      "declared_pin_exact": true
+    },
+    {
+      "path": "src/trader_harness/providers/claude/prep.py",
+      "sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+      "declared_sha256": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+      "worktree_frozen_exact": true,
+      "declared_pin_exact": true
+    },
+    {
+      "path": "tests/unit/brain/test_prep_claude.py",
+      "sha256": "9e519f331a0ee3fa26721447f4870ca851fdb687938c1cdd6fbd90487e755c39",
+      "declared_sha256": "9e519f331a0ee3fa26721447f4870ca851fdb687938c1cdd6fbd90487e755c39",
+      "worktree_frozen_exact": true,
+      "declared_pin_exact": true
+    }
+  ],
+  "proof_pins": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase7-claude-continuation\\inventory.json",
+      "sha256": "602a7a5bf069e73664c0c5658e6d30e27da58df463331dc008fd3175c3fc80d3",
+      "declared_pin_exact": true
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase7-claude-continuation\\source-proof.json",
+      "sha256": "af4959f31f2697582d4beb1126452adf2a760c66a16e3cb511ec1ef2dcd0045a",
+      "declared_pin_exact": true
+    }
+  ],
+  "reviewed_references": [
+    {
+      "path": "src/trader_domain/brain_specs.py",
+      "sha256": "4ab96215ffdf05c0fe8f51e1c647bdf5aa295f27b55ba1bef7a37577d8535ce9",
+      "scope": "CLAUDE_SPEC four static toggles, config directory, env_name_forbidden, constant-only render_env"
+    },
+    {
+      "path": "src/trader_harness/supervisor/env.py",
+      "sha256": "a63af78115ebfa17e335b62be75a2b1826e35253408740826e07f9223c22c316",
+      "scope": "explicit absolute account/run path and no parent environment copy"
+    }
+  ],
+  "function_anchors": {
+    "view_of": {
+      "line": 53,
+      "end_line": 73
+    },
+    "ancestor_refusal": {
+      "line": 76,
+      "end_line": 93
+    },
+    "account_dir_refusal": {
+      "line": 96,
+      "end_line": 108
+    },
+    "auth_file_refusal": {
+      "line": 111,
+      "end_line": 123
+    },
+    "environment_refusal": {
+      "line": 126,
+      "end_line": 134
+    },
+    "call_refusal": {
+      "line": 137,
+      "end_line": 163
+    }
+  },
+  "source_review": [
+    "call_refusal rejects non-native/nonpositive UID and absolute-root/relative/traversal/NUL account homes before lstat.",
+    "environment_refusal checks forbidden names using retained case-insensitive B5 predicate; explicit HOME and CLAUDE_CONFIG_DIR must match; all four static B5 toggles match exact strings before filesystem access.",
+    "call_refusal walks ancestors root-first, stops at first refusal, then checks account home and .claude as owned 0700 directories before the regular owned 0600/0400 .credentials.json entry.",
+    "ancestor_refusal rejects symlink/non-directory/unknown-or-foreign owner, group/other-write and special mode bits; traversal uses owner execute for declared owner and other execute for root-owned ancestors without assuming group membership.",
+    "view_of uses only os.lstat and collapses missing/unreadable metadata into fixed data-free refusal; no file open, stat-follow, environment read, process execution, prep write or credential content read exists in OWN3.",
+    "None means metadata at check time only. Caller UID/environment are explicit expectations, not peer identity or readiness proof. No result/authority/attestation/READY state is produced.",
+    "Tests use fabricated lstat metadata and forbid open/stat/resolve operations; expected values cover fixed environment literals, security refusal order, symlink/kind/owner/mode changes and unavailable metadata without diagnostics."
+  ],
+  "nonblocking_scope_limits_and_remaining_requirements": [
+    "Sequential pathname lstat is a snapshot, not inode custody or a TOCTOU-safe open; a replaced already-checked ancestor can change later lookup. The module states this limit and the future privileged backend must own custody/race closure.",
+    "Environment checks are the explicit HOME/config/static-toggle/retained-forbidden-name boundary, not a new complete environment whitelist or timeout validator. The future frozen launch profile must independently own final env/argv and API/outer timeout.",
+    "AMENDMENT6 execution remains attestd/IMAGE-owned. Runner brn1131 must not gain access to ai1101 credential home via this helper; production invocation/wiring remains open.",
+    "ROOT two shared scope metadata changes, first actual new/affected Linux tests, exact committed-source gates and final integrated batch disposition are still required before merge.",
+    "No provider sign-in/subscription readiness, phase completion or router release is accepted by this source review."
+  ],
+  "static_os_attributes": [
+    "lstat"
+  ],
+  "new_checks_executed": "Hash/AST-only review guards; no runtime execution of product or tests",
+  "native_pytest_provider_calls": 0,
+  "source_git_docs_or_metadata_mutations_by_reviewer": 0
+}

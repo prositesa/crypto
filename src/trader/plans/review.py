@@ -21,7 +21,7 @@ from pydantic import TypeAdapter
 
 from trader_domain.canonical_json import content_id
 from trader_domain.clock import NS_PER_S
-from trader_domain.manage_eval import r_multiple
+from trader_domain.manage_eval import hard_deadline, r_multiple
 from trader_domain.manage_vocab import ExitProfile, FundingModel, ManageState, ReviewDirective
 from trader_domain.risk_intent import MAX_REF_CHARS, RiskBook, TradeRef
 from trader_domain.venues import InstrumentKey
@@ -467,7 +467,7 @@ class ReviewDue:
         slots: list[_Slot] = []
         for old in state.slots:
             slot = old
-            deadline = slot.position.state.hard_deadline_ns
+            deadline = hard_deadline(slot.position.profile, slot.position.state)
             if (
                 deadline - TIME_STOP_NOTICE_NS <= now < deadline
                 and slot.noticed_deadline_ns != deadline

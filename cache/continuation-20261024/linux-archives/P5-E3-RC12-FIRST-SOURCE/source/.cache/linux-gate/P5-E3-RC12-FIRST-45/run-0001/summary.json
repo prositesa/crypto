@@ -1,0 +1,67 @@
+{
+ "label": "P5-E3-RC12-FIRST-45",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/recon/test_compare.py::test_rc12_conflicting_same_identity_is_retained_without_arbitrary_winner",
+  "failed: tests/unit/recon/test_compare.py::test_rc12_algo_uses_native_reducer_without_fabricated_exchange_time"
+ ],
+ "started_utc": "2026-10-26T19:08:25.425069+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 101076,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 31.8,
+   "tail": "{\"files\": 1439, \"directories\": 147, \"skipped\": 0}",
+   "files": 1439,
+   "directories": 147,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 43
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/recon/test_compare.py::test_rc12_conflicting_same_identity_is_retained_without_arbitrary_winner",
+      "kind": "failed",
+      "fingerprint": "241e75ae3a4ff7932ad7b19912592383f9c69e839b6313fe73b1bef1224b1150",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for OrderEvent",
+       "E       key",
+       "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/recon/test_compare.py::test_rc12_algo_uses_native_reducer_without_fabricated_exchange_time",
+      "kind": "failed",
+      "fingerprint": "5dd2ceab46f068630900e9ae294b51d1b179556ff272422ee2704dfbb3b59674",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for AlgoEvent",
+       "E       key",
+       "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

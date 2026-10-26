@@ -1,0 +1,288 @@
+[
+  {
+    "cell": null,
+    "code": "E501",
+    "end_location": {
+      "column": 104,
+      "row": 488
+    },
+    "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-supervisor-runtime\\CRYPTO\\scripts\\container_checks.py",
+    "fix": null,
+    "location": {
+      "column": 101,
+      "row": 488
+    },
+    "message": "Line too long (103 > 100)",
+    "name": "line-too-long",
+    "noqa_row": 493,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/line-too-long"
+  },
+  {
+    "cell": null,
+    "code": "INP001",
+    "end_location": {
+      "column": 1,
+      "row": 1
+    },
+    "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-supervisor-runtime\\CRYPTO\\tests\\unit\\deploy\\test_container_checks.py",
+    "fix": null,
+    "location": {
+      "column": 1,
+      "row": 1
+    },
+    "message": "File `tests\\unit\\deploy\\test_container_checks.py` is part of an implicit namespace package. Add an `__init__.py`.",
+    "name": "implicit-namespace-package",
+    "noqa_row": 1,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/implicit-namespace-package"
+  },
+  {
+    "cell": null,
+    "code": "PT006",
+    "end_location": {
+      "column": 39,
+      "row": 122
+    },
+    "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-supervisor-runtime\\CRYPTO\\tests\\unit\\deploy\\test_container_checks.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "(\"field\", \"value\")",
+          "end_location": {
+            "column": 39,
+            "row": 122
+          },
+          "location": {
+            "column": 26,
+            "row": 122
+          }
+        }
+      ],
+      "message": "Use a `tuple` for the first argument"
+    },
+    "location": {
+      "column": 26,
+      "row": 122
+    },
+    "message": "Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`",
+    "name": "pytest-parametrize-names-wrong-type",
+    "noqa_row": 122,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-parametrize-names-wrong-type"
+  },
+  {
+    "cell": null,
+    "code": "S108",
+    "end_location": {
+      "column": 17,
+      "row": 253
+    },
+    "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-supervisor-runtime\\CRYPTO\\tests\\unit\\deploy\\test_container_checks.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 253
+    },
+    "message": "Probable insecure usage of temporary file or directory: \"/tmp/x\"",
+    "name": "hardcoded-temp-file",
+    "noqa_row": 253,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/hardcoded-temp-file"
+  },
+  {
+    "cell": null,
+    "code": "C420",
+    "end_location": {
+      "column": 70,
+      "row": 355
+    },
+    "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-supervisor-runtime\\CRYPTO\\tests\\unit\\deploy\\test_container_checks.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "dict.fromkeys(checks.SOURCE_FILES, SOURCE)",
+          "end_location": {
+            "column": 70,
+            "row": 355
+          },
+          "location": {
+            "column": 24,
+            "row": 355
+          }
+        }
+      ],
+      "message": "Replace with `dict.fromkeys(iterable)`)"
+    },
+    "location": {
+      "column": 24,
+      "row": 355
+    },
+    "message": "Unnecessary dict comprehension for iterable; use `dict.fromkeys` instead",
+    "name": "unnecessary-dict-comprehension-for-iterable",
+    "noqa_row": 355,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unnecessary-dict-comprehension-for-iterable"
+  },
+  {
+    "cell": null,
+    "code": "C420",
+    "end_location": {
+      "column": 85,
+      "row": 357
+    },
+    "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-supervisor-runtime\\CRYPTO\\tests\\unit\\deploy\\test_container_checks.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "dict.fromkeys(fields, True)",
+          "end_location": {
+            "column": 85,
+            "row": 357
+          },
+          "location": {
+            "column": 56,
+            "row": 357
+          }
+        }
+      ],
+      "message": "Replace with `dict.fromkeys(iterable)`)"
+    },
+    "location": {
+      "column": 56,
+      "row": 357
+    },
+    "message": "Unnecessary dict comprehension for iterable; use `dict.fromkeys` instead",
+    "name": "unnecessary-dict-comprehension-for-iterable",
+    "noqa_row": 357,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unnecessary-dict-comprehension-for-iterable"
+  },
+  {
+    "cell": null,
+    "code": "PT006",
+    "end_location": {
+      "column": 25,
+      "row": 421
+    },
+    "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-supervisor-runtime\\CRYPTO\\tests\\unit\\deploy\\test_container_checks.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "(\"exit_code\", \"expected\")",
+          "end_location": {
+            "column": 25,
+            "row": 421
+          },
+          "location": {
+            "column": 5,
+            "row": 421
+          }
+        }
+      ],
+      "message": "Use a `tuple` for the first argument"
+    },
+    "location": {
+      "column": 5,
+      "row": 421
+    },
+    "message": "Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`",
+    "name": "pytest-parametrize-names-wrong-type",
+    "noqa_row": 421,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-parametrize-names-wrong-type"
+  },
+  {
+    "cell": null,
+    "code": "PT006",
+    "end_location": {
+      "column": 23,
+      "row": 513
+    },
+    "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-supervisor-runtime\\CRYPTO\\tests\\unit\\deploy\\test_container_checks.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "(\"endpoint\", \"allowed\")",
+          "end_location": {
+            "column": 23,
+            "row": 513
+          },
+          "location": {
+            "column": 5,
+            "row": 513
+          }
+        }
+      ],
+      "message": "Use a `tuple` for the first argument"
+    },
+    "location": {
+      "column": 5,
+      "row": 513
+    },
+    "message": "Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`",
+    "name": "pytest-parametrize-names-wrong-type",
+    "noqa_row": 513,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-parametrize-names-wrong-type"
+  },
+  {
+    "cell": null,
+    "code": "PT006",
+    "end_location": {
+      "column": 39,
+      "row": 542
+    },
+    "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-supervisor-runtime\\CRYPTO\\tests\\unit\\deploy\\test_container_checks.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "(\"kind\", \"suffix\")",
+          "end_location": {
+            "column": 39,
+            "row": 542
+          },
+          "location": {
+            "column": 26,
+            "row": 542
+          }
+        }
+      ],
+      "message": "Use a `tuple` for the first argument"
+    },
+    "location": {
+      "column": 26,
+      "row": 542
+    },
+    "message": "Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`",
+    "name": "pytest-parametrize-names-wrong-type",
+    "noqa_row": 542,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-parametrize-names-wrong-type"
+  },
+  {
+    "cell": null,
+    "code": "PLW2901",
+    "end_location": {
+      "column": 21,
+      "row": 585
+    },
+    "filename": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-supervisor-runtime\\CRYPTO\\tests\\unit\\deploy\\test_container_checks.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 585
+    },
+    "message": "`for` loop variable `data` overwritten by assignment target",
+    "name": "redefined-loop-name",
+    "noqa_row": 585,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/redefined-loop-name"
+  }
+]

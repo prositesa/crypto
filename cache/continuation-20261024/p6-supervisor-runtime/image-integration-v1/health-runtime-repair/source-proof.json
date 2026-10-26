@@ -1,0 +1,18 @@
+{
+  "before": "f365829c5734ebccbc4c21cd4e36bfffe682ba51fb92a63102afcc3e9db3c0fb",
+  "after": "8dcd3014201fa6d865065229ccd295fdea4b959824dd75708d1680817734371e",
+  "test_before": "96c1b8d2915eb9894e559a55633b8053c166dc959a9733cfebad69d22cb97b93",
+  "test_after": "f280b7ded710ae68382b6616349b5b691e93aaa1a25f26fe38035a58f69f0910",
+  "only_changed_definition": "_proc",
+  "inverse_whole_source_exact": true,
+  "liveness_and_pid_reuse_equality_checks_unchanged": true,
+  "all_old_test_definitions_AST_exact": true,
+  "baseline_actual_health": "RED78c14540f7",
+  "diagnostic": "actualselfticks75923_vs_other_reader75921_same_pid348/raw6321589b",
+  "basis": "QEMU upstream open_self_stat synthesizes ts.start_boottime; is_proc_myself matches /proc/self/stat or /proc/<selfpid>/stat. Kernel thread-group-leader entry retains real PID identity. No tolerance or readiness bypass.",
+  "primary_sources": [
+    "https://gitlab.com/qemu-project/qemu/-/blob/2b81c046252fbfb375ad30632362fc16e6e22bd5/linux-user/syscall.c",
+    "https://docs.kernel.org/filesystems/proc.html"
+  ],
+  "status": "SOURCE_WRITTEN_STATIC_NATIVE_IMAGE_PENDING"
+}

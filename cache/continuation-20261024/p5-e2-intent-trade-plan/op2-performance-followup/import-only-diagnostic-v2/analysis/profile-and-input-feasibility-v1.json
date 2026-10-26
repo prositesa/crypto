@@ -1,0 +1,258 @@
+{
+  "actual_diagnostic": {
+    "CPUflags_added": [],
+    "actual_image_prepost_exact": {
+      "architecture": "amd64",
+      "gate_key": "c4c2f8cdce5c",
+      "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "os": "linux"
+    },
+    "actual_origins_count": 38,
+    "actual_profile": {
+      "database_type": "DirectoryBasedExampleDatabase",
+      "deadline_is_none": true,
+      "derandomize": false,
+      "max_examples": 100,
+      "name": "dev"
+    },
+    "all2322_raw_pstats_records_equal_JSON": true,
+    "bundle_sha256": "f9c25d9e7627ed96c892148293b2e84d40f75a88c686cb4ffa688ae7184e01e9",
+    "child_sha256": "3dfce6d83499f12a412c7a346c6528b6407d40672842946d073ea54b7cd6d4f6",
+    "cold_domain_before_import": [],
+    "computed_hash_import_calls": [],
+    "cpu_affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ],
+    "diagnostic_only_no_acceptance": true,
+    "full_source_and_private1432_exact": true,
+    "host_sha256": "91168063a9577d8bdcd481251dab47c05e386da1aa2631b70ba30cf88fc30c03",
+    "launch_spec_sha256": "7cfe991cd38a449e5e756ee99d92257b62f5a10dac8badcf336e61b45e82d5f6",
+    "memory": "4g",
+    "native_sha256": "7680b2d44d016795ba6648e9302a66043c6aca5625dd6209c3a0a8af6af3a1a5",
+    "network": "none",
+    "one_child_pid": 8,
+    "parent_pid": 7,
+    "private_after_sha256": "0944ce1c485d9a71cc86d5cfa021ec05f714a3bdfaf092f0b258f81d7c3a57ce",
+    "private_before_sha256": "0944ce1c485d9a71cc86d5cfa021ec05f714a3bdfaf092f0b258f81d7c3a57ce",
+    "profile_functions_sha256": "36225b2da0c1462abfa06ff102f2de7cb66f130e806d582951746346735df80e",
+    "property_collection_draw_trial_calls": [],
+    "pull": "never",
+    "raw_importtime_sha256": "381f4fa54176c9407dff0b50e6f24d4c26414002f358260ba0550da673fd62c1",
+    "raw_prof_sha256": "55849ce224b5de2c4322f2001b04714b66685c95b75c9a64f7f2311141ec7593",
+    "root_release_sha256": "98d580617af0ec98889b410e7dafcb5b5238a7dc8036361488000542aa4e4669",
+    "runtime": {
+      "dont_write_bytecode": true,
+      "hashseed": "1",
+      "ignore_environment": 0,
+      "machine": "x86_64",
+      "platform": "linux",
+      "python": "3.14.8",
+      "uid": 1000,
+      "utf8_mode": 1
+    },
+    "slots": 6,
+    "versions": {
+      "hypothesis": "6.168.5",
+      "pydantic": "2.13.5",
+      "pydantic_core": "2.46.5",
+      "pytest": "9.1.1"
+    }
+  },
+  "actual_hotspots": {
+    "compile_self_row": [
+      {
+        "cumulative_seconds_profiled": 0.187232904,
+        "file": "~",
+        "function": "<built-in method builtins.compile>",
+        "line": 0,
+        "primitive_calls": 705,
+        "self_seconds_profiled": 0.187232904,
+        "total_calls": 705
+      }
+    ],
+    "double_counting_warning": "risk_book cumulative257651us contains risk_inputs191571us; risk_inputs remains required by venue_models. The four removed module self imports total66081us, not257ms, and a newleaf has nonzero unmeasured cost. cProfile cumulative rows overlap each other and module timings. These profiled/importtime values cannot be subtracted from uninstrumented2.07 or certify savings/threshold.",
+    "instrumented_Pfile_import_ns": 937199514,
+    "module_importtime_rows": {
+      "trader_domain.exec_machine": {
+        "cumulative_us": 554372,
+        "module": "trader_domain.exec_machine",
+        "self_us": 50326
+      },
+      "trader_domain.risk_book": {
+        "cumulative_us": 257651,
+        "module": "trader_domain.risk_book",
+        "self_us": 21521
+      },
+      "trader_domain.risk_inputs": {
+        "cumulative_us": 191571,
+        "module": "trader_domain.risk_inputs",
+        "self_us": 114268
+      },
+      "trader_domain.risk_limits": {
+        "cumulative_us": 77304,
+        "module": "trader_domain.risk_limits",
+        "self_us": 33403
+      },
+      "trader_domain.risk_money": {
+        "cumulative_us": 23761,
+        "module": "trader_domain.risk_money",
+        "self_us": 21368
+      },
+      "trader_domain.risk_stats": {
+        "cumulative_us": 20798,
+        "module": "trader_domain.risk_stats",
+        "self_us": 20798
+      },
+      "trader_domain.risk_verdict": {
+        "cumulative_us": 308303,
+        "module": "trader_domain.risk_verdict",
+        "self_us": 50653
+      },
+      "trader_domain.venue_liquidation": {
+        "cumulative_us": 2394,
+        "module": "trader_domain.venue_liquidation",
+        "self_us": 2394
+      },
+      "trader_domain.venue_models": {
+        "cumulative_us": 92708,
+        "module": "trader_domain.venue_models",
+        "self_us": 91310
+      }
+    },
+    "old3candidate_scope_import_exclusive4_sum_us": 66081,
+    "pydantic_nested_rows_do_not_sum": [
+      {
+        "cumulative_seconds_profiled": 0.435083243,
+        "file": "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_model_construction.py",
+        "function": "__new__",
+        "line": 84,
+        "primitive_calls": 152,
+        "self_seconds_profiled": 0.004965115,
+        "total_calls": 152
+      },
+      {
+        "cumulative_seconds_profiled": 0.312095008,
+        "file": "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_model_construction.py",
+        "function": "complete_model_class",
+        "line": 600,
+        "primitive_calls": 151,
+        "self_seconds_profiled": 0.004056068,
+        "total_calls": 151
+      },
+      {
+        "cumulative_seconds_profiled": 0.27442761400000004,
+        "file": "/opt/venv/lib/python3.14/site-packages/pydantic/_internal/_generate_schema.py",
+        "function": "generate_schema",
+        "line": 717,
+        "primitive_calls": 153,
+        "self_seconds_profiled": 0.0018041490000000001,
+        "total_calls": 701
+      }
+    ],
+    "source_profile_setup_ns": 615933131
+  },
+  "analyst": "/root/e1_guard_final_review; authored diagnostic and oldc4d, no independent self-approval",
+  "native_Docker_Git_docs_sourceapply_router_accounts_paidcalls_by_analyst": 0,
+  "old_c4d_and_source_state": {
+    "HOLD": true,
+    "files_overwritten": false,
+    "proposal_ready_sha256": "c4d5e9536caf0575582951fa1ac554fce3ad234f56db5dddecc21cb15543a34e",
+    "reason": "Measured import benefit alone is only limited fourmodule selfcost; repeatedhashruntime not yet observed. No new high-value safe few-file source delta justified by current data.",
+    "refined_source_candidate_created": false,
+    "three_source_applied": false
+  },
+  "one_prioritized_next_step": {
+    "constraints": "ROOT chooses method/release. This report creates no launcher/source claim and authorizes no native. Source/runtimes/capturedinputs/profile data must remain bound; exact previous2.07RED preserved.",
+    "description": "One separately ROOT-reviewed source-bound cold diagnostic child, not a property replay: after exactsource imports, profile phase1 first _payloads() cache miss, phase2 fresh approved()/tx() strict restoration, and phase3 one literal native12dispatch repeat sequence (elapsed_ns1) to split inputpreparation vs IntentRecord native revalidation/hashverification. Capture actual3JSON inputs as byproduct, not expected E2 outputs; no strategy/Hypothesiswrapper/pytestcollection/wholefiletiming/10k replay.",
+    "exact_source_bindings": {
+      "src/trader_domain/exec_machine.py": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+      "src/trader_domain/risk_verdict.py": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+      "tests/fixtures/risk/r10-approved-check-v1.json": "34ed528f803e08d1fd8a6e9f12e24bdcb2d567d35dcfda3dd8c65a80b0aa89cc",
+      "tests/fixtures/risk/r10-approved-check-v2.json": "46e57203392f854ee0a9fecec241f3a376ab040d15500190f4803d39581634ec",
+      "tests/unit/execution/oms_property_inputs.py": "f50f1a4c042a3d922d15a172646dfa2a4a14242bc0dfa52a2a1f8828c6ff7f1a",
+      "tests/unit/execution/test_intent_table.py": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40",
+      "tests/unit/execution/test_oms_properties.py": "a0f46c548f4ead19bfdb2ececce9707797369aadaa299f249ada2873b524d991",
+      "tests/unit/execution/test_oms_property_inputs.py": "20231f67a5c9752abde1e2fa018a49b0a8da08a92f0f8e6ba8bb1fc314c915f3",
+      "tests/unit/execution/test_plan.py": "cea549e508d5967202d47d37e116f92f91c9a61ce9e5bb54eede6b1fe934a616",
+      "tests/unit/risk/support.py": "800b5569c5a036165bb9c28d8e079f2f2cafcc10265681ed6847898a59321751"
+    },
+    "kind": "PRECISE_RUNTIME_PROFILING_DEBT_BEFORE_ANY_NEW_SOURCE_CHANGE",
+    "target_code": [
+      "oms_property_inputs._payloads -> _templates -> native constructors/from_values/sealing",
+      "oms_property_inputs.approved/tx -> strict model_validate_json + IntentRecord",
+      "exec_machine.intent_step -> replace(IntentRecord) -> _copy_verdict -> ApprovedOrderIntent.verify/computed_hash"
+    ],
+    "why_single_priority": "A storedinput resource changes only firstuse and leaves37imports unchanged. Quantify that firstuse and repeatedverify cost before spending source-review/gate effort on an unproven fixture change or applying oldc4d production changes."
+  },
+  "phase_or_timing_acceptance": false,
+  "retained_gate": {
+    "noncall_difference_approx_seconds": "0.79",
+    "raw_sha256": "480d6eebfd6927cbaecff8698fbe9e163e9e9ededf8e7b3ebfe9cb0bea4a0a89",
+    "required_reduction_strictly_gt_seconds": "0.57",
+    "rounded_call_sum_seconds": "1.28",
+    "status": "TIMING_RED_UNCHANGED",
+    "strict_threshold_lt_seconds": "1.5",
+    "whole_file_7PASS_seconds": "2.07"
+  },
+  "source": {
+    "ZIP_sha256": "a754a8c85a01472f693d3be6a605001b455747403ebe559364f4a99ab5bcdcac",
+    "files": 1432,
+    "head": "269904b03317fcb43a9abdea336fa03fca8595e3",
+    "manifest_sha256": "55e5d3380823727f967991235c9dc77ceac3dbc48796c9dcfd5f156236cb1499"
+  },
+  "status": "BOUNDED_ACTUAL_IMPORT_ANALYSIS_INPUT_FIXTURE_NOT_RELEASED_ONE_RUNTIME_ATTRIBUTION_DEBT",
+  "test_input_fixture_feasibility": {
+    "checked_scope": "Existing logical p5-e2-intent-trade-plan JSON/JSONL evidence plus native import packet and actual risk fixture sources. No credentials/transcripts/homewide search. Query approval_json/verdict_json/request_json/approval_hash found none in saved OP2 JSON evidence.",
+    "current_native_import_profile_contains_input_payload": false,
+    "current_payload_lru_cache": "_payloads decorated lru_cache(maxsize=1), returns only original approval/verdict/request JSONstrings. Captured resource would remove ONLY the first cache-miss _templates native58limitconstruction/initialseals; repeated perexample fresh native model_validate_json+IntentRecord/hashverify still required.",
+    "decision": "DO_NOT_APPLY_FIXTURE_FOLLOWUP_YET; no actual matching3JSON capture found and no demonstrated high-value cost reduction",
+    "existing_goldens": [
+      {
+        "mismatch": "R10 record has verdict quantity0.001/enginep4-r10 and no approval/request JSON; currentOP2 requires synthetic0.030/provenance-bearing approval+specificrequest.",
+        "path": "tests/fixtures/risk/r10-approved-check-v1.json",
+        "sha256": "34ed528f803e08d1fd8a6e9f12e24bdcb2d567d35dcfda3dd8c65a80b0aa89cc"
+      },
+      {
+        "mismatch": "Same distinctR10 scenario; not interchangeable OP2 preconditions. No hashes edited/reconstructed to make it match.",
+        "path": "tests/fixtures/risk/r10-approved-check-v2.json",
+        "sha256": "46e57203392f854ee0a9fecec241f3a376ab040d15500190f4803d39581634ec"
+      }
+    ],
+    "hypothetical_minimal_fixture_import_graph": {
+      "actual_source_applied": false,
+      "after_count": 37,
+      "before_count": 37,
+      "method": "Pure AST hypothetical import-only helper, not a source candidate and no payload invented. Kept exactly imports required by unchanged approved()/tx() fresh-validation paths.",
+      "module_name_set_equal": true,
+      "reason": "exec_machine still imports risk_verdict; risk_verdict->risk_book/risk_limits and venue_models->risk_inputs/risk_limits still eagerly build the same model cluster. A fixture resource alone does not remove the measured schema/import work.",
+      "removed_modules": []
+    },
+    "native_input_capture_available_in_checked_task_cache": false,
+    "runtime_cost_missing": "The import-only profiler records0computed_hash and never calls _templates/_payloads/approved/tx/intent_step. It gives no factory-first-use or repeatedapproval-verify timing. No inference that either is fast/slow from these0calls.",
+    "safety_requirements_if_later_capture_supported": [
+      "Exactly current native3JSON input artifacts captured from held source/immutableimage, with all source/model/helper pins. They are inputs to intent_step, not stored E2 state/effect/expected result.",
+      "No patched/made-up hash/golden/model_construct/cachednativeobject; retain fresh strict ApprovedOrderIntent/RiskVerdict/OrderRequest.model_validate_json everyexample plus native IntentRecord+approval.verify.",
+      "Existing independent originalfactory equality3/file20231 unchanged, all7propertyAST/strategies/repeats/assertions/profile/dev100/old12137prefix unchanged."
+    ]
+  },
+  "utc": "2026-10-26T07:17:41.051946+00:00"
+}

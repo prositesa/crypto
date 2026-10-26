@@ -1,0 +1,30 @@
+{
+  "baseline": {
+    "head": "9120e5fac99002fff5f093f57fcc897feb5f000f",
+    "exit": 1,
+    "source_unchanged": true,
+    "log_sha256": "c9687a3bb28202458c506235e462b3a682917c4a2efadce9090a23da18fb6805"
+  },
+  "finding": "genuine reservedpartition name accepted becausepublic Symbol permits uppercase/underscore; not an instrument",
+  "fix": "exact sharedArchivePath.__post_init__ reservedmarker check; native+text paths bothcovered",
+  "production_inverse_bytes_exact": true,
+  "all_old_test_functions_AST_exact": 18,
+  "old63passes": "61BT2+scope/real33graph2; exactguard false for their actual BTC/BTCUSD_PERP/Chinese keys; noAST-onlyassumption",
+  "newtest": "directnativeArchivePath replace with validInstrumentKey for marker must reject",
+  "held_other5pins": {
+    "src/trader_domain/bar_chunk.py": "b30bf95866639db23449634de168c889c59d9092b0761e355c87b341e5c78fba",
+    "tests/unit/lab/test_chunk_codec.py": "098597f9ea74171e699323149f795a5b0cf122c903d79c2805c5dea056f05994",
+    "src/trader/adapters/binance/parse_archive.py": "26fabe91e42b2775c3e15d723c46eaf77005e7d945ce53ebce41dd249618b0ee",
+    "tests/unit/binance/__init__.py": "43227bf1b5626d7060fdfc1fac7cdf769ce2047eaab9f8cae86d1b67057e0f67",
+    "pyproject.toml": "1b3f6a4e1b34cb7608f5ada1d61d48ec1575385d2a2d3b6dc4ac7aa024a69a5a"
+  },
+  "before": {
+    "src/trader/adapters/binance/archive_paths.py": "89bbb4a635b9c904ab6a598d7fb0cc7945cef272334be93fce7b690ba45d5dae",
+    "tests/unit/binance/test_parse_archive.py": "75ea2bf8d6d81b834d3f7a1d2194b5fea6411d18d7e311a50d16f3fa1917a945"
+  },
+  "after": {
+    "src/trader/adapters/binance/archive_paths.py": "1b76519982a56d0f528a359a56635a23ccbc3bff7ce07ce089e1bf66405af2f3",
+    "tests/unit/binance/test_parse_archive.py": "088fa41e20c60fc6987a0cfe7de747bd9dae9961a74f1f567ea6fe5bd5db0656"
+  },
+  "firstfixed5": "failedONE +NEWdirectONE +knownroutes/unicodechecksum/barparser3"
+}

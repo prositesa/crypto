@@ -1,0 +1,37 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/lab/test_chunk_codec.py tests/unit/binance/test_parse_archive.py tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+...........................F....................................         [100%]
+=================================== FAILURES ===================================
+_ test_alias_partition_calendar_and_foreign_routes_fail_closed[data/futures/um/monthly/klines/__HIVE_DEFAULT_PARTITION__/1m/__HIVE_DEFAULT_PARTITION__-1m-1970-01.zip] _
+
+path = 'data/futures/um/monthly/klines/__HIVE_DEFAULT_PARTITION__/1m/__HIVE_DEFAULT_PARTITION__-1m-1970-01.zip'
+
+    @pytest.mark.parametrize(
+        "path",
+        [
+            "/" + BASE,
+            "../" + BASE,
+            BASE.replace("data/futures/um", "data/spot"),
+            BASE.replace("BTCUSDT-1m-1970-01.zip", "part-00001.zip"),
+            BASE.replace("BTCUSDT", "__HIVE_DEFAULT_PARTITION__"),
+            BASE.replace("1970-01.zip", "1970-13.zip"),
+            BASE.replace("BTCUSDT-1m", "ETHUSDT-1m"),
+            BASE.replace("1970-01.zip", "1970-01-01.zip"),
+            BASE + ".exe",
+            BASE + ".CHECKSUM.CHECKSUM",
+            BASE.replace("klines", "unknownData"),
+            BASE.replace("/1m/", "/1s/"),
+        ],
+    )
+    def test_alias_partition_calendar_and_foreign_routes_fail_closed(path: str) -> None:
+>       with pytest.raises(ValueError, match=r"archive|allowed|canonical"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/binance/test_parse_archive.py:96: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/binance/test_parse_archive.py::test_alias_partition_calendar_and_foreign_routes_fail_closed[data/futures/um/monthly/klines/__HIVE_DEFAULT_PARTITION__/1m/__HIVE_DEFAULT_PARTITION__-1m-1970-01.zip]
+1 failed, 63 passed in 17.26s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T23:14:41.946343+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 108976, "steps": {"snapshot": {"exit": 0, "seconds": 22.1, "tail": "{\"files\": 1496, \"directories\": 156, \"skipped\": 0}", "files": 1496, "directories": 156, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 18.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 63}, "deselected": 0, "failures": [{"id": "tests/unit/binance/test_parse_archive.py::test_alias_partition_calendar_and_foreign_routes_fail_closed[data/futures/um/monthly/klines/__HIVE_DEFAULT_PARTITION__/1m/__HIVE_DEFAULT_PARTITION__-1m-1970-01.zip]", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}], "skips": {}}}}}

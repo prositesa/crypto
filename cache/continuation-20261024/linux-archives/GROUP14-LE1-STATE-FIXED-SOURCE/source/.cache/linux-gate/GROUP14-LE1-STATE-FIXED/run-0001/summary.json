@@ -1,0 +1,39 @@
+{
+ "label": "GROUP14-LE1-STATE-FIXED",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-26T23:44:01.844676+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 72992,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 15.1,
+   "tail": "{\"files\": 1507, \"directories\": 158, \"skipped\": 0}",
+   "files": 1507,
+   "directories": 158,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 10
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

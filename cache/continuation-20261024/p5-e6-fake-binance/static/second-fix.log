@@ -1,0 +1,186 @@
+line-too-long: Line too long (152 > 100)
+   --> tests\contract\venue\binance_venue.py:142:101
+    |
+140 | â€¦s: tuple[SymbolRules,...],
+141 | â€¦
+142 | â€¦y(type(row) is not SymbolRules for row in rules) or type(settings) is not SyntheticSettings:
+    |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+143 | â€¦d facts required")
+144 | â€¦
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:144:33
+    |
+142 | â€¦     if type(switches) is not Switches or not rules or any(type(row) is not SymbolRules for row in rules) or type(settings) is not Sâ€¦
+143 | â€¦         raise ValueError("explicit native synthetic world facts required")
+144 | â€¦     switches.__post_init__();settings.__post_init__()
+    |                               ^
+145 | â€¦     self.clock,self.switches=clock,switches
+146 | â€¦     self.rules={(row.segment,row.symbol):row for row in rules}
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:147:39
+    |
+145 |         self.clock,self.switches=clock,switches
+146 |         self.rules={(row.segment,row.symbol):row for row in rules}
+147 |         if len(self.rules)!=len(rules):raise ValueError("duplicate captured symbol")
+    |                                       ^
+148 |         self.wallet=number(settings.wallet);self.bracket_notional=number(settings.bracket_notional)
+149 |         self._signature_key,self._api_key=settings.signature_key,settings.api_key
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:148:44
+    |
+146 |         self.rules={(row.segment,row.symbol):row for row in rules}
+147 |         if len(self.rules)!=len(rules):raise ValueError("duplicate captured symbol")
+148 |         self.wallet=number(settings.wallet);self.bracket_notional=number(settings.bracket_notional)
+    |                                            ^
+149 |         self._signature_key,self._api_key=settings.signature_key,settings.api_key
+150 |         self.require_signatures=settings.require_signatures
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> tests\contract\venue\binance_venue.py:181:101
+    |
+179 |     def _time(self) -> tuple[int, int]:
+180 |         utc, mono = self.clock.now_utc_ns(), self.clock.monotonic_ns()
+181 |         if type(utc) is not int or utc < 0 or type(mono) is not int or mono < 0 or mono < self._last_mono:
+    |                                                                                                     ^^^^^^
+182 |             raise ValueError("native nonregressing synthetic clock required")
+183 |         self._last_mono = mono
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\contract\venue\binance_venue.py:237:101
+    |
+235 |             raise ModelRefusalError(-1118, "Empty new client order id")
+236 |         if len(value) > 36:
+237 |             raise ModelRefusalError(-4015, "Client order id length should not be more than 36 chars")
+    |                                                                                                     ^
+238 |         if CID.fullmatch(value) is None:
+239 |             raise ModelRefusalError(-1100, "Illegal client id")
+    |
+
+line-too-long: Line too long (123 > 100)
+   --> tests\contract\venue\binance_venue.py:304:101
+    |
+302 |         if fault is not None and fault.kind is FaultKind.CONNECT_FAIL:
+303 |             self.log.append(
+304 |                 RequestLog(request.method, request.path, cid, "CONNECT", executed=False, params_sha256=request.params_hash)
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^
+305 |             )
+306 |             raise WireFaultError("CONNECT", "CONNECT_FAIL")
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\contract\venue\binance_venue.py:390:101
+    |
+388 |                 {
+389 |                     "code": -1007,
+390 |                     "msg": "Timeout waiting for response from backend server. Execution status unknown.",
+    |                                                                                                     ^^^^^
+391 |                 },
+392 |             ),
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\contract\venue\binance_venue.py:455:101
+    |
+453 |         raise ModelRefusalError(-1100, "Unsupported synthetic endpoint")
+454 |
+455 |     def _write_route(self,segment: str,leaf: str,method: str,p: dict[str,str]) -> tuple[object,bool]:
+    |                                                                                                     ^
+456 |         if leaf == "allOpenOrders" and method == "DELETE":
+457 |             symbol = self._required(p, "symbol")
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:667:23
+    |
+665 |         direction = 1 if order.side == "BUY" else -1
+666 |         qty=self._reduction_quantity(order,position,direction,qty)
+667 |         if qty is None:return
+    |                       ^
+668 |         order.executed += qty
+669 |         order.quote += qty * px
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\contract\venue\binance_venue.py:801:101
+    |
+799 |             > self.bracket_notional
+800 |         ):
+801 |             raise ModelRefusalError(-2027, "Exceeded the maximum allowable position at current leverage")
+    |                                                                                                     ^^^^^
+802 |         self.leverages[key] = leverage
+803 |         return {
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\contract\venue\binance_venue.py:816:101
+    |
+814 |             for order in self.orders.values()
+815 |         ):
+816 |             raise ModelRefusalError(-4047, "Margin type cannot be changed if there exists open orders")
+    |                                                                                                     ^^^
+817 |         if self.positions.get((segment, symbol), Fraction(0)):
+818 |             raise ModelRefusalError(-4048, "Margin type cannot be changed if there exists position")
+    |
+
+line-too-long: Line too long (105 > 100)
+  --> tests\contract\venue\fixtures.py:80:101
+   |
+78 |         result.extend(SymbolRules(segment,row["symbol"],
+79 |             json.dumps(row,sort_keys=True,separators=(",",":"),ensure_ascii=True).encode("utf-8"),
+80 |             hashlib.sha256(data).hexdigest(),125) for row in body["symbols"] if row["symbol"] in symbols)
+   |                                                                                                     ^^^^^
+81 |     if len(result) != 3:
+82 |         raise ValueError("pinned public fixture symbol missing")
+   |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\contract\venue\fixtures.py:108:101
+    |
+107 | def request(method: str,leaf: str,params: Mapping[str,str] | None=None,*,segment: str="fapi",
+108 |             version: str="v1",signed: bool=False,timestamp_ms: int=1_790_000_000_000) -> WireRequest:
+    |                                                                                                     ^
+109 |     pairs = tuple((params or {}).items())
+110 |     headers: tuple[tuple[str, str], ...] = ()
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\contract\venue\wire_facts.py:129:101
+    |
+128 |     def __post_init__(self) -> None:
+129 |         if type(self.signature_key) is not bytes or not self.signature_key.startswith(b"SYNTHETIC_"):
+    |                                                                                                     ^
+130 |             raise ValueError("synthetic fixture MAC only")
+131 |         if type(self.api_key) is not str or not self.api_key.startswith("SYNTHETIC_") or type(self.require_signatures) is not bool:
+    |
+
+line-too-long: Line too long (131 > 100)
+   --> tests\contract\venue\wire_facts.py:131:101
+    |
+129 |         if type(self.signature_key) is not bytes or not self.signature_key.startswith(b"SYNTHETIC_"):
+130 |             raise ValueError("synthetic fixture MAC only")
+131 |         if type(self.api_key) is not str or not self.api_key.startswith("SYNTHETIC_") or type(self.require_signatures) is not bool:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+132 |             raise ValueError("synthetic fixture auth only")
+133 |         for count in (self.initial_leverage,self.ip_limit,self.order_limit_10s,self.order_limit_1m):
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\wire_facts.py:134:50
+    |
+132 |             raise ValueError("synthetic fixture auth only")
+133 |         for count in (self.initial_leverage,self.ip_limit,self.order_limit_10s,self.order_limit_1m):
+134 |             if type(count) is not int or count<=0:raise ValueError("native fixture bound required")
+    |                                                  ^
+135 |         if number(self.wallet)<0 or number(self.bracket_notional)<=0:
+136 |             raise ValueError("exact synthetic account facts required")
+    |
+
+Found 20 errors (3 fixed, 17 remaining).

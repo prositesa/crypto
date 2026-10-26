@@ -1,0 +1,41 @@
+{
+  "pins": {
+    "tests/contract/venue/binance_venue.py": "26f23abfeaedff1f5b5081566a28887ca19ecf10e72383d721a870149e22b0b3",
+    "tests/contract/venue/faults.py": "6a86caf60bcd442ca65da2b4edc99b9ce4b1accce1087e2f1e0263c9042b7c55",
+    "tests/contract/venue/fixtures.py": "7c45127df8619f842b4256756693d6b482a66d3d06090995a3b8fee3c8190471",
+    "tests/contract/venue/wire_facts.py": "d273aae29a75543523df9ccd77c157f0ab46ed7113f1f681a939894f7ab0a07e",
+    "tests/contract/venue/__init__.py": "04a02b70d70a341be54a764fcab967b3daf6bb99b4fe80b7db24023c4da9ef19"
+  },
+  "static": [
+    {
+      "name": "ruff",
+      "exit": 0,
+      "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+    },
+    {
+      "name": "format",
+      "exit": 0,
+      "sha256": "c6054335d9571c0c59ef2b8af5223d2f5d56a9db5aba43b6f39217add8928601"
+    },
+    {
+      "name": "mypy",
+      "exit": 0,
+      "sha256": "718df785efbbd4b57e63b5f64aff2c5b5592e433447681f759b307f97a3ec96a"
+    }
+  ],
+  "native_runs": 0,
+  "implemented_source_not_acceptance": [
+    "explicit synthetic independent order/algo stores",
+    "native closed wire requests/refusals, HMAC fixture-only checks, public filter pins",
+    "scripted fill/cancel/amend/trigger, reduce-only sign/clamp at fill time",
+    "shared fapi/dapi limiter and execute/refuse/unknown response fault log",
+    "explicit RV switches and nullable commission/entry facts"
+  ],
+  "remaining": [
+    "stream delivery faults/session lifecycle and actual loopback TLS",
+    "native GET-only HttpTransport adapter; E7 write enum still held",
+    "STP/full financial/account event accuracy and further fidelity-driven repair",
+    "cited fidelity matrix/determinism3hashseeds/causal mutation obligations",
+    "focused native and fullE6/phase5 gates/review/merge/deploy"
+  ]
+}

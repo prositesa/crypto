@@ -1,0 +1,33 @@
+{
+  "status": "SOURCE_READY_OWNED7_STATIC_GREEN_NATIVE_PENDING",
+  "owner": "e1_contract_spotcheck Core config7",
+  "source_tree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-p6-core-service",
+  "source_snapshot_head": "893e646aa54fcc91a562f54e0441f25b35a913b2",
+  "claim_head": "6579e2d06c32e8675e15980b21759fcc860eb1d0",
+  "owned7_sha256": {
+    "src/trader/config/bootstrap.py": "a7c13e76ce0dd1fa5334bd44daece5f6dc49fc1bfe46409fa8474e39754c2590",
+    "src/trader/config/keys.py": "a06af6be1a166c61da6e6d590cc23789868976143f838691d539fa0194c99b3e",
+    "src/trader/config/deferred.py": "1bc770a28ca96d087693d50f9f7023832e6d2b6fb1dba0eee50b96270ffac762",
+    "tests/unit/config/test_bootstrap.py": "b852e41428b4add8d1fa3fb085d24ef039594ef404fb10796b2a63214b8616a5",
+    "tests/unit/config/test_deferred_keys.py": "4a1a7e03f0f337dd98091f2aa5cd246403c044d48e5f3c91c1535df77e9b06f1",
+    "tests/unit/config/test_service_keys.py": "d8e1cf2e0bbab228566854962d43d4ed47d6077aefe33c94bd89a1d4880316c7",
+    "docs/evidence/step-1b/config-deferred-keys-and-bounds.md": "3a06be1c426dd8e3d3709e3c274f5444038d88ee028a5fcaa594bf33e2719110"
+  },
+  "artifact_sha256": {
+    "before.json": "5778fa3d06b0cc39889ba37b3804059678ae936c31f63485202d6231199f25df",
+    "renderer.json": "b12d8993321805ec358db1dd979e13730a21fe3a5710c1700a22cf45f8416ec6",
+    "static-r1.json": "9151b33968b770600b47ee24166c1154bfbff0e1d4882a586ac43e89e3eb734b",
+    "static-r2-final-newtest.json": "cb84e610b74fc553d2857fbe784957a8c596eeef379d5a8c1bedf53f27b4d576",
+    "owned7.patch": "5d167ef93189cd7874f4fbcda47700e2217786632ded96015372794b23e05707",
+    "source-proof.json": "bf32cfcd85839caca21611fbfa55c9804fe60390bf910ec5c3d4b8482da17099",
+    "native-plan.json": "2e1fbb2823f32ed6916dc952bd672e08c844636b7189495a95c5b27d15b0301d"
+  },
+  "public_APIs": {
+    "heartbeat": "RUNTIME_HEARTBEAT_INTERVAL_S: Key[int]; existing runtime.heartbeat.interval_s promoted from deferred10 to registered5, strict >=1, classH/runtime AI NEVER",
+    "socket": "settings.bootstrap.ipc_socket_path() -> Path | None; Unix default run_dir/core.sock or explicit canonical descendant of actual run_dir",
+    "peers": "settings.bootstrap.ipc.allowed_peer_uids: tuple[int,...], default(0,1002,1003), nonempty unique subset only",
+    "service": "settings.bootstrap.service.shutdown_timeout_s: int, default20, strict1..20; optional frozen ServiceSection"
+  },
+  "ROOT_next": "Adopt exact owned7 source, add ROOT-owned defaults coverage/export, commit HANDOFF/source, freeze exact archive and run first native affected selection; independent integrated review and required gates remain separate.",
+  "native_executed_by_author": false
+}

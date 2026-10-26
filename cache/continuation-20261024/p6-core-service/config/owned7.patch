@@ -1,0 +1,528 @@
+--- a/src/trader/config/bootstrap.py
++++ b/src/trader/config/bootstrap.py
+@@ -172,6 +172,22 @@
+     AfterValidator(check_not_in_harness_home),
+ ]
+ 
++_CORE_PEER_UIDS: Final = frozenset({0, 1002, 1003})
++
++
++def _core_peer_uids(value: tuple[int, ...]) -> tuple[int, ...]:
++    if not value or len(set(value)) != len(value) or not set(value) <= _CORE_PEER_UIDS:
++        raise ValueError("core peers must be a nonempty unique subset of 0, 1002 and 1003")
++    return value
++
++
++CorePeerUids = Annotated[
++    tuple[Annotated[int, Field(strict=True)], ...],
++    Field(min_length=1),
++    AfterValidator(_core_peer_uids),
++]
++
++
+ _SECTION = ConfigDict(strict=True, extra="forbid", frozen=True)
+ 
+ 
+@@ -197,13 +213,30 @@
+ class IpcSection(BaseModel):
+     """``[ipc]``: the kind of the local control channel (SECURITY.md SC-D01).
+ 
+-    ``unix_socket``: the socket ``run_dir/core.sock`` (``BootstrapConfig.ipc_socket_path``);
++    Optional ``socket_path`` is an absolute canonical file below actual ``run_dir``; its
++    default is ``run_dir/core.sock`` (``BootstrapConfig.ipc_socket_path``). Optional
++    ``allowed_peer_uids`` defaults to ``(0, 1002, 1003)`` and accepts only a nonempty unique
++    subset of those root/portal/deploy identities (L8). Text checks never follow symlinks.
+     ``loopback_tcp``: a token-protected TCP port on 127.0.0.1.
+     """
+ 
+     model_config = _SECTION
+ 
+     kind: IpcKind
++    socket_path: Directory | None = None
++    allowed_peer_uids: CorePeerUids = (0, 1002, 1003)
++
++
++class ServiceSection(BaseModel):
++    """Optional ``[service]``: ``shutdown_timeout_s`` is a strict integer in 1..20, default20.
++
++    Absence keeps the legacy four-table bootstrap valid; the model is always available and
++    frozen. This startup timeout is not a mutable market, risk or live-trading setting.
++    """
++
++    model_config = _SECTION
++
++    shutdown_timeout_s: Annotated[int, Field(strict=True, gt=0, le=20)] = 20
+ 
+ 
+ class ReleaseSection(BaseModel):
+@@ -223,15 +256,18 @@
+     dashboard: DashboardSection
+     ipc: IpcSection
+     release: ReleaseSection
++    service: ServiceSection = Field(default_factory=ServiceSection)
+ 
+     def data_path(self) -> Path:
+         """``paths.data_dir`` as a ``Path``."""
+         return Path(self.paths.data_dir)
+ 
+     def ipc_socket_path(self) -> Path | None:
+-        """``run_dir/core.sock`` when ``[ipc] kind`` is ``unix_socket``; None for loopback TCP."""
++        """The validated Unix endpoint, defaulting to ``run_dir/core.sock``; None for TCP."""
+         if self.ipc.kind is not IpcKind.UNIX_SOCKET:
+             return None
++        if self.ipc.socket_path is not None:
++            return Path(self.ipc.socket_path)
+         return Path(self.paths.run_dir) / IPC_SOCKET_NAME
+ 
+ 
+@@ -257,23 +293,51 @@
+     return issues
+ 
+ 
++def _socket_context(config: BootstrapConfig) -> list[ConfigIssue]:
++    socket = config.ipc.socket_path
++    if socket is None:
++        return []
++    if config.ipc.kind is not IpcKind.UNIX_SOCKET:
++        return [
++            ConfigIssue(
++                IssueKind.CONTRADICTION,
++                "ipc.socket_path",
++                "an explicit socket_path belongs only to unix_socket IPC",
++            )
++        ]
++    if socket == config.paths.run_dir or not is_within(socket, config.paths.run_dir):
++        return [
++            ConfigIssue(
++                IssueKind.CONTRADICTION,
++                "ipc.socket_path",
++                "the Unix socket file must be below the actual paths.run_dir",
++            )
++        ]
++    return []
++
++
+ def _socket_fits(config: BootstrapConfig) -> list[ConfigIssue]:
+-    """With a Unix socket, ``run_dir/core.sock`` and its NUL fit ``sun_path`` (unix(7))."""
+-    socket = config.ipc_socket_path()
+-    if socket is None or len(_utf8(str(socket))) < SUN_PATH_MAX:
++    """The explicit or default Unix endpoint and its NUL fit ``sun_path`` (unix(7))."""
++    if config.ipc.kind is not IpcKind.UNIX_SOCKET:
++        return []
++    socket = config.ipc.socket_path
++    field = "ipc.socket_path" if socket is not None else "paths.run_dir"
++    text = (
++        socket if socket is not None else str(PurePosixPath(config.paths.run_dir) / IPC_SOCKET_NAME)
++    )
++    if len(_utf8(text)) < SUN_PATH_MAX:
+         return []
+     return [
+         ConfigIssue(
+             IssueKind.CONTRADICTION,
+-            "paths.run_dir",
+-            f"with [ipc] kind unix_socket the socket run_dir/{IPC_SOCKET_NAME} must fit the "
+-            f"{SUN_PATH_MAX} bytes of sun_path with its NUL (unix(7)); choose a shorter run_dir",
++            field,
++            f"the Unix socket path and its NUL must fit {SUN_PATH_MAX} bytes of sun_path (unix(7))",
+         )
+     ]
+ 
+ 
+ def _cross_checks(config: BootstrapConfig) -> list[ConfigIssue]:
+-    return _overlaps(config) + _socket_fits(config)
++    return _overlaps(config) + _socket_context(config) + _socket_fits(config)
+ 
+ 
+ def directories_within(config: BootstrapConfig, root: object) -> list[ConfigIssue]:
+--- a/src/trader/config/keys.py
++++ b/src/trader/config/keys.py
+@@ -611,6 +611,16 @@
+     le=SQLITE_INT_MAX,
+     source="research/runtime.md 9.2, DB-03 (SQLite default)",
+ )
++# L8 promotes this existing runtime key; its explicit five-second heartbeat supersedes
++# the older deferred DEPLOYMENT_DESKTOP ten-second proposal. No watchdog/restart key moves.
++RUNTIME_HEARTBEAT_INTERVAL_S: Final = int_key(
++    "runtime.heartbeat.interval_s",
++    default=5,
++    ge=1,
++    source=".cache/linux-design/PLAN.md L8:407 (heartbeat every 5 s; existing key promoted)",
++)
++LINUX_SERVICE_KEYS: Final = (RUNTIME_HEARTBEAT_INTERVAL_S,)
++
+ # The harness (the AI command-line tools) runs under its own Linux account on the router, never as
+ # root and never as an account of the program: core holds the vault key, portal serves the web
+ # page, deploy installs releases (Linux port plan, section 0: trader 1000, core 1001, portal 1002,
+@@ -2454,6 +2464,7 @@
+     *AGGREGATE_LAYER_KEYS,
+     VENUE_KRAKEN_WS_PING_S,
+     *SETTLEMENT_KEYS,
++    *LINUX_SERVICE_KEYS,
+ )
+ 
+ 
+--- a/src/trader/config/deferred.py
++++ b/src/trader/config/deferred.py
+@@ -212,7 +212,6 @@
+         ("runtime.autostart.enabled", True),
+         ("runtime.restart.interval_s", 60),
+         ("runtime.restart.count", 3),
+-        ("runtime.heartbeat.interval_s", 10),
+         ("runtime.heartbeat.alert_after_s", 120),
+         ("runtime.power.gap_detect_s", 30),
+         ("runtime.backup.interval_h", 6),
+--- a/tests/unit/config/test_bootstrap.py
++++ b/tests/unit/config/test_bootstrap.py
+@@ -44,6 +44,7 @@
+     IpcSection,
+     PathsSection,
+     ReleaseSection,
++    ServiceSection,
+     check_directory,
+     is_within,
+     parse_local_port_range,
+@@ -77,10 +78,11 @@
+ 
+ def test_the_schema_holds_paths_port_ipc_kind_and_release_and_nothing_else() -> None:
+     """DP section 6: no secret, no key, no limit, no trading setting."""
+-    assert set(BootstrapConfig.model_fields) == {"paths", "dashboard", "ipc", "release"}
++    assert set(BootstrapConfig.model_fields) == {"paths", "dashboard", "ipc", "release", "service"}
+     assert set(PathsSection.model_fields) == {"data_dir", "backups_dir", "logs_dir", "run_dir"}
+     assert set(DashboardSection.model_fields) == {"port"}
+-    assert set(IpcSection.model_fields) == {"kind"}
++    assert set(IpcSection.model_fields) == {"kind", "socket_path", "allowed_peer_uids"}
++    assert set(ServiceSection.model_fields) == {"shutdown_timeout_s"}
+     assert set(ReleaseSection.model_fields) == {"current"}
+ 
+ 
+@@ -921,13 +923,20 @@
+ 
+ 
+ def test_the_example_file_names_exactly_the_keys_of_the_schema() -> None:
++    """The legacy example is exact for required fields; L8 optional additions stay pinned."""
+     expected = {
+         "paths": set(PathsSection.model_fields),
+         "dashboard": set(DashboardSection.model_fields),
+-        "ipc": set(IpcSection.model_fields),
++        "ipc": set(IpcSection.model_fields) - {"socket_path", "allowed_peer_uids"},
+         "release": set(ReleaseSection.model_fields),
+     }
+     assert example_keys() == expected
++    assert set(IpcSection.model_fields) - example_keys()["ipc"] == {
++        "socket_path",
++        "allowed_peer_uids",
++    }
++    assert set(ServiceSection.model_fields) == {"shutdown_timeout_s"}
++    assert not BootstrapConfig.model_fields["service"].is_required()
+ 
+ 
+ def test_the_example_file_as_shipped_is_not_a_valid_configuration() -> None:
+--- a/tests/unit/config/test_deferred_keys.py
++++ b/tests/unit/config/test_deferred_keys.py
+@@ -16,6 +16,7 @@
+ from tests.conftest import PROJECT_ROOT
+ from trader.config import ConfigError, IssueKind, default_registry
+ from trader.config.deferred import DEFERRED_KEYS, DeferredKey, render_markdown_table
++from trader.config.keys import RUNTIME_HEARTBEAT_INTERVAL_S
+ from trader.config.registry import RESERVED_NAME_RE, DefaultKind
+ from trader.config.secret_scan import looks_like_secret
+ from trader.config.vocab import AiReach, KeyClass
+@@ -315,3 +316,17 @@
+     assert len(lines) == len(DEFERRED_KEYS) + 2
+     assert lines[0].startswith("| Key | Owner phase | Default")
+     assert all(line.startswith("| `") for line in lines[2:])
++
++
++def test_l8_promotes_only_the_heartbeat_interval_and_keeps_other_runtime_rows() -> None:
++    rows = by_name()
++    key = RUNTIME_HEARTBEAT_INTERVAL_S
++    assert key.name == "runtime.heartbeat.interval_s"
++    assert key.name not in rows
++    assert default_registry().resolve(key.name) is key
++    assert key.default.kind is DefaultKind.VALUE
++    assert key.default.value == 5
++    assert rows["runtime.heartbeat.alert_after_s"].default == 120
++    assert rows["runtime.restart.interval_s"].default == 60
++    assert rows["runtime.restart.count"].default == 3
++    assert rows["runtime.power.gap_detect_s"].default == 30
+--- /dev/null
++++ b/tests/unit/config/test_service_keys.py
+@@ -0,0 +1,268 @@
++"""L8 native configuration: private Unix startup policy and class-H heartbeat."""
++
++import json
++from pathlib import Path
++
++import pytest
++
++from tests.unit.config.support import (
++    ANALYST,
++    GOVERNOR,
++    HUMAN,
++    VALID_PATHS,
++    bootstrap_text,
++    row,
++    valid_bootstrap,
++)
++from trader.config import (
++    ConfigError,
++    IssueKind,
++    build_settings,
++    default_registry,
++    load_settings,
++    parse_bootstrap,
++)
++from trader.config.bootstrap import SUN_PATH_MAX, ServiceSection
++from trader.config.keys import RUNTIME_HEARTBEAT_INTERVAL_S
++from trader.config.rows import ActorRef
++from trader.config.vocab import AiReach, KeyClass
++
++
++def _ipc_text(lines: str, *, kind: str = '"unix_socket"', run_dir: str | None = None) -> str:
++    paths = VALID_PATHS if run_dir is None else {**VALID_PATHS, "run_dir": run_dir}
++    return bootstrap_text(paths=paths, kind=kind).replace("[ipc]\n", "[ipc]\n" + lines)
++
++
++def _refused(text: str) -> ConfigError:
++    with pytest.raises(ConfigError) as caught:
++        parse_bootstrap(text)
++    return caught.value
++
++
++def test_legacy_bootstrap_gains_only_frozen_safe_l8_defaults() -> None:
++    config = parse_bootstrap(bootstrap_text())
++    assert config.ipc.socket_path is None
++    assert config.ipc_socket_path() == Path(VALID_PATHS["run_dir"]) / "core.sock"
++    assert config.ipc.allowed_peer_uids == (0, 1002, 1003)
++    assert type(config.ipc.allowed_peer_uids) is tuple
++    assert type(config.service) is ServiceSection
++    assert config.service.shutdown_timeout_s == 20
++    assert type(config.service.shutdown_timeout_s) is int
++    with pytest.raises(ValueError, match="frozen"):
++        config.service.shutdown_timeout_s = 1
++    with pytest.raises(ValueError, match="frozen"):
++        config.ipc.allowed_peer_uids = (1002,)
++
++
++@pytest.mark.parametrize("timeout", [1, 7, 20])
++def test_service_shutdown_is_explicit_and_never_above_twenty_seconds(timeout: int) -> None:
++    config = parse_bootstrap(bootstrap_text(extra=f"[service]\nshutdown_timeout_s = {timeout}\n"))
++    assert config.service.shutdown_timeout_s == timeout
++
++
++@pytest.mark.parametrize(
++    ("literal", "kind"),
++    [
++        ("0", IssueKind.INVALID_VALUE),
++        ("-1", IssueKind.INVALID_VALUE),
++        ("21", IssueKind.INVALID_VALUE),
++        ("20.0", IssueKind.WRONG_TYPE),
++        ('"20"', IssueKind.WRONG_TYPE),
++        ("true", IssueKind.WRONG_TYPE),
++        ("[]", IssueKind.WRONG_TYPE),
++    ],
++)
++def test_service_shutdown_refuses_wrong_types_and_out_of_range(
++    literal: str, kind: IssueKind
++) -> None:
++    error = _refused(bootstrap_text(extra=f"[service]\nshutdown_timeout_s = {literal}\n"))
++    assert error.kinds == {kind}
++    assert [issue.key for issue in error.issues] == ["service.shutdown_timeout_s"]
++
++
++def test_service_has_no_extra_startup_or_trading_fields() -> None:
++    error = _refused(bootstrap_text(extra="[service]\ngo_live = true\n"))
++    assert error.kinds == {IssueKind.UNKNOWN_KEY}
++    assert [issue.key for issue in error.issues] == ["service.go_live"]
++
++
++@pytest.mark.parametrize(
++    ("literal", "expected"),
++    [
++        ("[0]", (0,)),
++        ("[1002, 1003]", (1002, 1003)),
++        ("[1003, 0, 1002]", (1003, 0, 1002)),
++    ],
++)
++def test_core_peer_policy_is_only_the_explicit_privileged_subset(
++    literal: str, expected: tuple[int, ...]
++) -> None:
++    config = parse_bootstrap(_ipc_text(f"allowed_peer_uids = {literal}\n"))
++    assert config.ipc.allowed_peer_uids == expected
++
++
++@pytest.mark.parametrize(
++    ("literal", "kind"),
++    [
++        ("[]", IssueKind.INVALID_VALUE),
++        ("[1002,1002]", IssueKind.INVALID_VALUE),
++        ("[1000]", IssueKind.INVALID_VALUE),
++        ("[1001]", IssueKind.INVALID_VALUE),
++        ("[1120]", IssueKind.INVALID_VALUE),
++        ("[1130]", IssueKind.INVALID_VALUE),
++        ("[1134]", IssueKind.INVALID_VALUE),
++        ("[0,1000]", IssueKind.INVALID_VALUE),
++        ("[-1]", IssueKind.INVALID_VALUE),
++        ("[0,true]", IssueKind.WRONG_TYPE),
++        ('["1002"]', IssueKind.WRONG_TYPE),
++        ("[1002.0]", IssueKind.WRONG_TYPE),
++        ("0", IssueKind.WRONG_TYPE),
++        ("true", IssueKind.WRONG_TYPE),
++    ],
++)
++def test_invalid_or_foreign_peer_uids_never_enter_core_policy(
++    literal: str, kind: IssueKind
++) -> None:
++    error = _refused(_ipc_text(f"allowed_peer_uids = {literal}\n"))
++    assert error.kinds == {kind}
++    assert all(issue.key.startswith("ipc.allowed_peer_uids") for issue in error.issues)
++
++
++def test_explicit_socket_may_be_a_canonical_descendant_of_actual_run_dir() -> None:
++    text = _ipc_text('socket_path = "/run/custom/deep/control.sock"\n', run_dir="/run/custom")
++    config = parse_bootstrap(text)
++    assert config.ipc.socket_path == "/run/custom/deep/control.sock"
++    assert config.ipc_socket_path() == Path("/run/custom/deep/control.sock")
++    outside = _refused(_ipc_text('socket_path = "/data/run/core.sock"\n', run_dir="/run/custom"))
++    assert outside.kinds == {IssueKind.CONTRADICTION}
++    assert [issue.key for issue in outside.issues] == ["ipc.socket_path"]
++
++
++@pytest.mark.parametrize(
++    "path",
++    [
++        "/data/run",
++        "/data/runny/core.sock",
++        "/else/core.sock",
++        "relative.sock",
++        "/data/run/../core.sock",
++        "/data/run/./core.sock",
++        "/data//run/core.sock",
++        "/data/run/core.sock/",
++        "/data/run/core.sock ",
++        "/data/run/\x00.sock",
++        "/data/run/\\sock",
++    ],
++)
++def test_socket_name_cannot_escape_or_hide_a_noncanonical_path(path: str) -> None:
++    error = _refused(_ipc_text(f"socket_path = {json.dumps(path)}\n"))
++    assert error.kinds <= {IssueKind.INVALID_VALUE, IssueKind.CONTRADICTION}
++    assert [issue.key for issue in error.issues] == ["ipc.socket_path"]
++    assert path not in str(error)
++
++
++@pytest.mark.parametrize("literal", ["true", "1", "[]"])
++def test_socket_path_is_text_only(literal: str) -> None:
++    assert _refused(_ipc_text(f"socket_path = {literal}\n")).kinds == {IssueKind.WRONG_TYPE}
++
++
++def test_loopback_tcp_never_accepts_a_second_unix_socket_path() -> None:
++    error = _refused(_ipc_text('socket_path = "/data/run/core.sock"\n', kind='"loopback_tcp"'))
++    assert error.kinds == {IssueKind.CONTRADICTION}
++    assert [issue.key for issue in error.issues] == ["ipc.socket_path"]
++    assert parse_bootstrap(bootstrap_text(kind='"loopback_tcp"')).ipc_socket_path() is None
++
++
++def test_unix_socket_limit_counts_utf8_bytes_and_its_nul() -> None:
++    prefix = "/data/run/"
++    remaining = SUN_PATH_MAX - 1 - len(prefix.encode("utf8"))
++    accepted = prefix + "é" * (remaining // 2) + "x" * (remaining % 2)
++    assert len(accepted.encode("utf8")) == SUN_PATH_MAX - 1
++    config = parse_bootstrap(_ipc_text(f"socket_path = {json.dumps(accepted)}\n"))
++    assert config.ipc.socket_path == accepted
++    error = _refused(_ipc_text(f"socket_path = {json.dumps(accepted + 'x')}\n"))
++    assert error.kinds == {IssueKind.CONTRADICTION}
++    assert [issue.key for issue in error.issues] == ["ipc.socket_path"]
++
++
++def test_socket_text_validation_never_resolves_or_inspects_the_filesystem(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    def unexpected(_self: Path) -> None:
++        raise AssertionError("bootstrap text validation touched the filesystem")
++
++    monkeypatch.setattr(Path, "resolve", unexpected)
++    monkeypatch.setattr(Path, "stat", unexpected)
++    config = parse_bootstrap(_ipc_text('socket_path = "/data/run/deep/core.sock"\n'))
++    assert config.ipc.socket_path == "/data/run/deep/core.sock"
++
++
++def test_l8_heartbeat_is_class_h_ai_never_and_defaults_to_five() -> None:
++    key = RUNTIME_HEARTBEAT_INTERVAL_S
++    registry = default_registry()
++    assert key.name == "runtime.heartbeat.interval_s"
++    assert key.cls is KeyClass.H
++    rule = registry.rule_for(key.name)
++    assert rule is not None
++    assert rule.cls is KeyClass.H
++    assert rule.ai_reach is AiReach.NEVER
++    settings = build_settings(valid_bootstrap())
++    assert settings.get(key) == 5
++    assert type(settings.get(key)) is int
++    assert settings.version_of(key) == 0
++
++
++@pytest.mark.parametrize("seconds", [1, 5, 10, 21, 120])
++def test_human_row_may_set_positive_heartbeat_without_a_shutdown_limit(seconds: int) -> None:
++    key = RUNTIME_HEARTBEAT_INTERVAL_S
++    settings = build_settings(valid_bootstrap(), [row(key, str(seconds), actor=HUMAN)])
++    assert settings.get(key) == seconds
++    assert settings.version_of(key) == 1
++
++
++@pytest.mark.parametrize(
++    ("literal", "kind"),
++    [
++        ("0", IssueKind.INVALID_VALUE),
++        ("-1", IssueKind.INVALID_VALUE),
++        ("true", IssueKind.WRONG_TYPE),
++        ('"5"', IssueKind.WRONG_TYPE),
++        ("5.0", IssueKind.WRONG_TYPE),
++        ("null", IssueKind.WRONG_TYPE),
++        ("[]", IssueKind.WRONG_TYPE),
++    ],
++)
++def test_bad_heartbeat_row_is_refused_instead_of_falling_back_to_five(
++    literal: str, kind: IssueKind
++) -> None:
++    key = RUNTIME_HEARTBEAT_INTERVAL_S
++    with pytest.raises(ConfigError) as caught:
++        build_settings(valid_bootstrap(), [row(key, literal)])
++    assert caught.value.kinds == {kind}
++    assert [issue.key for issue in caught.value.issues] == [key.name]
++
++
++@pytest.mark.parametrize("actor", [GOVERNOR, ANALYST])
++def test_ai_cannot_write_the_runtime_heartbeat_even_with_a_valid_value(actor: ActorRef) -> None:
++    key = RUNTIME_HEARTBEAT_INTERVAL_S
++    with pytest.raises(ConfigError) as caught:
++        build_settings(valid_bootstrap(), [row(key, "7", actor=actor)])
++    assert caught.value.kinds == {IssueKind.CLASS_VIOLATION}
++
++
++def test_ai_cannot_relabel_heartbeat_as_class_a_to_get_a_write() -> None:
++    key = RUNTIME_HEARTBEAT_INTERVAL_S
++    with pytest.raises(ConfigError) as caught:
++        build_settings(valid_bootstrap(), [row(key, "7", actor=ANALYST, key_class=KeyClass.A)])
++    assert caught.value.kinds == {IssueKind.CLASS_MISMATCH, IssueKind.CLASS_VIOLATION}
++
++
++def test_existing_load_settings_pipeline_joins_bootstrap_and_runtime_row(tmp_path: Path) -> None:
++    path = tmp_path / "bootstrap.toml"
++    text = _ipc_text('socket_path = "/data/run/service/core.sock"\nallowed_peer_uids = [0]\n')
++    path.write_text(text + "[service]\nshutdown_timeout_s = 7\n", encoding="utf8")
++    settings = load_settings(path, [row(RUNTIME_HEARTBEAT_INTERVAL_S, "9", actor=HUMAN)])
++    assert settings.get(RUNTIME_HEARTBEAT_INTERVAL_S) == 9
++    assert settings.bootstrap.ipc.allowed_peer_uids == (0,)
++    assert settings.bootstrap.service.shutdown_timeout_s == 7
++    assert settings.bootstrap.ipc_socket_path() == Path("/data/run/service/core.sock")
+--- a/docs/evidence/step-1b/config-deferred-keys-and-bounds.md
++++ b/docs/evidence/step-1b/config-deferred-keys-and-bounds.md
+@@ -72,7 +72,6 @@
+ | `runtime.autostart.enabled` | 19 | true |  | DP section 6, DP 8.1 |
+ | `runtime.restart.interval_s` | 19 | 60 |  | DP section 6, DP 8.1 |
+ | `runtime.restart.count` | 19 | 3 |  | DP section 6, DP 8.1 |
+-| `runtime.heartbeat.interval_s` | 19 | 10 |  | DP section 6, DP 8.1 |
+ | `runtime.heartbeat.alert_after_s` | 19 | 120 |  | DP section 6, DP 8.1 |
+ | `runtime.power.gap_detect_s` | 19 | 30 |  | DP section 6, DP 8.1 |
+ | `runtime.backup.interval_h` | 19 | 6 |  | DP section 6, DP 8.1 |

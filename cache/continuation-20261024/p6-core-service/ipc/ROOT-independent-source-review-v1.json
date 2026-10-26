@@ -1,0 +1,19 @@
+{
+  "reviewer": "ROOT independent ofIPCauthor",
+  "status": "ONE_SOURCE_FINDING_OPEN_NATIVE_BASELINE_PENDING",
+  "source_sha256": "ec1f7c4ddf8ef131748641708613bb7069710d76c2dc2e887c4a56ab22f27d8f",
+  "finding": {
+    "id": "L8-IPC-R1",
+    "severity": "P2",
+    "path": "src/trader/sys/service/server.py",
+    "line": 209,
+    "problem": "asyncio.start_unix_server(path=...) unconditionally removes any socket now at path before binding; cleanup_socket=False disables only close cleanup. A live endpoint appearing after _prepare_path can therefore be unlinked without the stated liveness/identity refusal.",
+    "pinned_runtime_readback": "ROOT-pinned-asyncio-unlink-readback.json",
+    "readback_sha256": "2f188783970b3a347b09cd17e68b48513e8075213a13af3e39e9960d04f91304",
+    "stdlib_python": "3.14.8",
+    "stdlib_module_sha256": "760967defab5b28d611c46d7dbd51fd734679837a87a0673837ca5bdff8b1a41",
+    "repair": "Bind an owned explicit AF_UNIX socket without unlink-on-bind, transfer sock= to asyncio with actual FD/name ownership cleanup; no path= auto-unlink. Add kernel live-endpoint arrival regression.",
+    "baseline_or_native_pass": false
+  },
+  "other_fullreview": "Pending; no source/gate acceptance fromstaticfive"
+}

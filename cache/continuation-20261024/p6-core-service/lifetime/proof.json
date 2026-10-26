@@ -1,0 +1,228 @@
+{
+  "status": "SOURCE_ONLY_AUTHORED_STATIC6GREEN_NATIVE0_REVIEW_AND_NATIVE_PENDING",
+  "source_identity_sha256": "20395a4b90efecfb40506853d683c096c15a04395de956894dabfcda36d311d9",
+  "files": {
+    "src/trader/sys/service/__main__.py": "14c9664ea4d9b47547270f415118317b4ddefe5e141569148527c44fcc40fc66",
+    "src/trader/sys/service/app.py": "dec67ca5312fcdceba3f9ebec9c3489e2a22470f30248a94b514e77ab11481aa",
+    "src/trader/sys/service/selfcheck.py": "ce530d609267271a583a0b816c17bb18ab14e38de86a9cff0daf7d7eb560753f",
+    "tests/integration/service/test_lifecycle.py": "6c2393dc8f453ba4bfdfcc2899ba4a7c398959d1a15e185031ad874598872838",
+    "tests/unit/service/test_app.py": "8050cccb985af4d4b07fb604bcf70c52d0c6d4d52e03dc9497956581429af716",
+    "tests/unit/service/test_selfcheck.py": "3d255d896d39d450849b1de98557dc38948e520c44efbc615b49b1b71f4c5d07"
+  },
+  "source_patch_sha256": "1f769b0b7225cb9726d4ff8ec4afca0865f2265569a70c40fe23be8a8a593769",
+  "owned_archive_sha256": "b5cf7fdf3c307c9b6d6c3bd893b0ddcd9d12bd090660b14eec227a72304d5bfa",
+  "frozen47_unchanged": {
+    "src/trader/admin/ctl/exchange.py": true,
+    "src/trader/admin/ctl/exit_codes.py": true,
+    "src/trader/admin/ctl/market.py": true,
+    "src/trader/admin/ctl/market_args.py": true,
+    "src/trader/admin/ctl/market_checks.py": true,
+    "src/trader/admin/ctl/market_history.py": true,
+    "src/trader/admin/ctl/market_observe.py": true,
+    "src/trader/admin/ctl/market_render.py": true,
+    "src/trader/admin/ctl/market_render_observe.py": true,
+    "src/trader/admin/ctl/marketcheck/__init__.py": true,
+    "src/trader/admin/ctl/marketcheck/checks.py": true,
+    "src/trader/admin/ctl/marketcheck/checks_data.py": true,
+    "src/trader/admin/ctl/marketcheck/checks_hub.py": true,
+    "src/trader/admin/ctl/marketcheck/checks_listing.py": true,
+    "src/trader/admin/ctl/marketcheck/checks_streams.py": true,
+    "src/trader/admin/ctl/marketcheck/common.py": true,
+    "src/trader/admin/ctl/marketcheck/facts.py": true,
+    "src/trader/admin/ctl/marketcheck/gather.py": true,
+    "src/trader/admin/ctl/marketcheck/report.py": true,
+    "src/trader/admin/ctl/marketcheck/runner.py": true,
+    "src/trader/admin/ctl/preflight/__init__.py": true,
+    "src/trader/admin/ctl/preflight/checks.py": true,
+    "src/trader/admin/ctl/preflight/facts.py": true,
+    "src/trader/admin/ctl/preflight/gather.py": true,
+    "src/trader/admin/ctl/preflight/model.py": true,
+    "src/trader/admin/ctl/preflight/report.py": true,
+    "src/trader/admin/ctl/preflight/runner.py": true,
+    "src/trader/admin/ctl/render.py": true,
+    "src/trader/sys/marketcheck/__init__.py": true,
+    "src/trader/sys/marketcheck/checks.py": true,
+    "src/trader/sys/marketcheck/checks_data.py": true,
+    "src/trader/sys/marketcheck/checks_hub.py": true,
+    "src/trader/sys/marketcheck/checks_listing.py": true,
+    "src/trader/sys/marketcheck/checks_streams.py": true,
+    "src/trader/sys/marketcheck/common.py": true,
+    "src/trader/sys/marketcheck/facts.py": true,
+    "src/trader/sys/marketcheck/gather.py": true,
+    "src/trader/sys/marketcheck/report.py": true,
+    "src/trader/sys/marketcheck/runner.py": true,
+    "src/trader/sys/preflight/__init__.py": true,
+    "src/trader/sys/preflight/checks.py": true,
+    "src/trader/sys/preflight/facts.py": true,
+    "src/trader/sys/preflight/gather.py": true,
+    "src/trader/sys/preflight/model.py": true,
+    "src/trader/sys/preflight/report.py": true,
+    "src/trader/sys/preflight/runner.py": true,
+    "tests/unit/marketcheck/test_runner.py": true
+  },
+  "entry_dominance": {
+    "guard_call_line": 12,
+    "app_import_line": 16,
+    "guard_before_import": true,
+    "failure": "75 fixed JSON, no app/production import or argument echo"
+  },
+  "actual_composition": [
+    "Production uses actual SystemClock, Store, core_database_settings from same Settings and wait_for_dead_holder=True, writer held until AsyncExitStack cleanup.",
+    "Actual BinanceMarketWiring.production(settings).runtime(clock), hub.start with its existing configured automatic watch. No replacement engine or private adapter. Runtime context owns hub+transports shutdown.",
+    "Actual native production_vault/read_key_intake fd ownership once; actual filevault.assess STATE. Keys never placed into health/log/repr. Existing native masker retained for logger and released with vault owner; immutable derived-key erasure not claimed.",
+    "CoreServer gets actual ipc_socket_path()/UID subset/core group lookup. No extra basename restriction.",
+    "Atomic Heartbeat held owned directory, nofollow/exclusive temp, fsync/replace, target inode/link/mode and directory identity/mode recheck. No mkdir/chmod of run_dir.0750allowed, foreignwrite refused.",
+    "Actual SIGTERM/SIGINT loop owner, settings-bounded<=20s cleanup; 0 requested stop,78 config and75 runtime failures; no foreign exception text.",
+    "No schema/row repository invented. Genuine empty rows passed to load_settings at entry; version0 defaults logged, supplied Settings rows distinguished. Actual SQLitegrade/version and owned clock estimate logged; preflight UNVERIFIED.",
+    "Selfcheck reuses loader/registry, pins readonly schema, checks native vault directory/primary metadata only; no content/key/fd input."
+  ],
+  "test_functions": 19,
+  "source_cases": 33,
+  "tests": [
+    {
+      "file": "tests/unit/service/test_app.py",
+      "name": "test_locked_vault_keeps_public_hub_and_honest_health_alive",
+      "source_cases": 3
+    },
+    {
+      "file": "tests/unit/service/test_app.py",
+      "name": "test_hub_start_failure_closes_runtime_store_and_vault",
+      "source_cases": 1
+    },
+    {
+      "file": "tests/unit/service/test_app.py",
+      "name": "test_heartbeat_is_atomic_owned_and_records_both_clocks",
+      "source_cases": 1
+    },
+    {
+      "file": "tests/unit/service/test_app.py",
+      "name": "test_heartbeat_refuses_unsafe_existing_target",
+      "source_cases": 3
+    },
+    {
+      "file": "tests/unit/service/test_app.py",
+      "name": "test_heartbeat_refuses_replacement_and_removes_only_own_partial",
+      "source_cases": 1
+    },
+    {
+      "file": "tests/unit/service/test_app.py",
+      "name": "test_cli_bad_arguments_are_config_refusals_without_echo",
+      "source_cases": 5
+    },
+    {
+      "file": "tests/unit/service/test_app.py",
+      "name": "test_bad_bootstrap_closes_owned_descriptor",
+      "source_cases": 1
+    },
+    {
+      "file": "tests/unit/service/test_app.py",
+      "name": "test_runtime_exception_is_75_and_never_prints_foreign_text",
+      "source_cases": 1
+    },
+    {
+      "file": "tests/unit/service/test_app.py",
+      "name": "test_shutdown_timeout_still_closes_other_owned_resources",
+      "source_cases": 1
+    },
+    {
+      "file": "tests/unit/service/test_app.py",
+      "name": "test_actual_public_factory_receives_same_settings_and_resolves_real_group",
+      "source_cases": 1
+    },
+    {
+      "file": "tests/unit/service/test_app.py",
+      "name": "test_json_logs_use_the_existing_registered_custody_masker",
+      "source_cases": 2
+    },
+    {
+      "file": "tests/unit/service/test_app.py",
+      "name": "test_heartbeat_directory_permission_change_refuses_before_replacing_record",
+      "source_cases": 1
+    },
+    {
+      "file": "tests/unit/service/test_selfcheck.py",
+      "name": "test_selfcheck_validates_metadata_without_opening_content",
+      "source_cases": 1
+    },
+    {
+      "file": "tests/unit/service/test_selfcheck.py",
+      "name": "test_selfcheck_refuses_unsafe_or_absent_primary",
+      "source_cases": 5
+    },
+    {
+      "file": "tests/unit/service/test_selfcheck.py",
+      "name": "test_selfcheck_cli_is_guarded_and_accepts_no_key_descriptor",
+      "source_cases": 1
+    },
+    {
+      "file": "tests/unit/service/test_selfcheck.py",
+      "name": "test_selfcheck_bad_bootstrap_does_not_echo_foreign_text",
+      "source_cases": 1
+    },
+    {
+      "file": "tests/integration/service/test_lifecycle.py",
+      "name": "test_real_signals_stop_within_twenty_seconds_and_close_owned_lifetimes",
+      "source_cases": 2
+    },
+    {
+      "file": "tests/integration/service/test_lifecycle.py",
+      "name": "test_actual_guard_precedes_production_imports_and_bad_bootstrap_exits_78",
+      "source_cases": 1
+    },
+    {
+      "file": "tests/integration/service/test_lifecycle.py",
+      "name": "test_protection_refusal_takes_no_key_and_imports_no_production_owner",
+      "source_cases": 1
+    }
+  ],
+  "child_scripts_ast": [
+    {
+      "file": "tests/integration/service/test_lifecycle.py",
+      "line": 20,
+      "child_script_parse_exact": true,
+      "sha256": "e7a6ae4e1b3c381a3dad432b1e176e800f794eaf6c56bc50c05dad2bd1af2999"
+    },
+    {
+      "file": "tests/integration/service/test_lifecycle.py",
+      "line": 103,
+      "child_script_parse_exact": true,
+      "sha256": "f24d5367ce3b2172eb5d88579979de7501603c120933660e03a0f553781d0b6f"
+    },
+    {
+      "file": "tests/integration/service/test_lifecycle.py",
+      "line": 136,
+      "child_script_parse_exact": true,
+      "sha256": "5350b489c02466dd6760c4a07e10cb43c825c2f2a51ccc20aa20b727b8e8396f"
+    }
+  ],
+  "native_test_plan": {
+    "first_selectors": [
+      "tests/unit/service/test_app.py",
+      "tests/unit/service/test_selfcheck.py",
+      "tests/integration/service/test_lifecycle.py"
+    ],
+    "qualification": "Unit fake ports prove lifecycle/state/cleanup control only. Real subprocess tests prove signal owner/atomic5s heartbeat and guard-before-production import. No nativeStore, kernelpeer, venue, releasepolicy, providerready or wholeL8/phase acceptance claimed."
+  },
+  "static_result_sha256": "0b7bef521d696b6d262d05520bd3e863a16b9bd69c963ff399974ea5e43c2fb1",
+  "source_context_pins": {
+    "src/trader/config/bootstrap.py": "a7c13e76ce0dd1fa5334bd44daece5f6dc49fc1bfe46409fa8474e39754c2590",
+    "src/trader/config/keys.py": "a06af6be1a166c61da6e6d590cc23789868976143f838691d539fa0194c99b3e",
+    "src/trader/config/deferred.py": "1bc770a28ca96d087693d50f9f7023832e6d2b6fb1dba0eee50b96270ffac762",
+    "src/trader/config/settings.py": "ac97430864bc334b22387a365083dc9db964c43103aa1af2b37856f55c0d6163",
+    "src/trader/admin/ctl/market_real_wiring.py": "537914746bf38b931b621020a13f7018850ddba9369b22ffd32ae8f0a477c34e",
+    "src/trader/admin/ctl/market_wiring.py": "2ce2c325f961217707b88ffae691f2d69beceadbbd55f9d05e4a2f87c7f36805",
+    "src/trader/admin/vault/production.py": "ac283366f6c002396249a2f0eabfe7cf4b2fe274d98985cf856461e0edec036c",
+    "src/trader/admin/vault/vaultkey.py": "6fb50dbb3e0b1733e9d353be7e07abfdc97f2ca358304e407919e362b2d99cde",
+    "src/trader/admin/vault/filevault.py": "3886a60386080440b1b811069155b10de4c3d1e9cdbe44d6a5da86fd8cd5b331",
+    "src/trader/admin/vault/process_guard.py": "d0fb9498e96f6ef498b02ce1cc878649c9cbca244188017fc566dee22ee256e7",
+    "src/trader/admin/vault/scrub.py": "a73beb637655a9f95dcbf6a3f2e12255c12fe86e46b4351fa0ae5cce1f074c63",
+    "src/trader/store/store.py": "1c153a42346fb1e19ab72d660d3231653fed4171adb4cd9d18feab85d2b7c905",
+    "src/trader/store/settings.py": "dcfa46ff91bf89681a7156198ba1d83f560291286a0b947f63b40a41df211c1f",
+    "src/trader/sys/service/server.py": "ec1f7c4ddf8ef131748641708613bb7069710d76c2dc2e887c4a56ab22f27d8f",
+    "src/trader_domain/health_wire.py": "19e64c151ec9fbf221ed4fcbdeb987c8d2c9e74736200b37c0397409a76e3924",
+    "pyproject.toml": "64515f893504a9ecdad731021f2fba3e9f3831320d4e8b3f64cc5846d185ea7c"
+  },
+  "native_runs": 0,
+  "Git_docs_router_paid_calls": 0,
+  "source_claims_extended": false
+}

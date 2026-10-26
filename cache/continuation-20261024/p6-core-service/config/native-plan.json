@@ -1,0 +1,26 @@
+{
+  "status": "ROOT_FIRST_NATIVE_REQUIRED_NOT_EXECUTED_BY_AUTHOR",
+  "source_snapshot_head": "893e646aa54fcc91a562f54e0441f25b35a913b2",
+  "owned7_sha256": {
+    "src/trader/config/bootstrap.py": "a7c13e76ce0dd1fa5334bd44daece5f6dc49fc1bfe46409fa8474e39754c2590",
+    "src/trader/config/keys.py": "a06af6be1a166c61da6e6d590cc23789868976143f838691d539fa0194c99b3e",
+    "src/trader/config/deferred.py": "1bc770a28ca96d087693d50f9f7023832e6d2b6fb1dba0eee50b96270ffac762",
+    "tests/unit/config/test_bootstrap.py": "b852e41428b4add8d1fa3fb085d24ef039594ef404fb10796b2a63214b8616a5",
+    "tests/unit/config/test_deferred_keys.py": "4a1a7e03f0f337dd98091f2aa5cd246403c044d48e5f3c91c1535df77e9b06f1",
+    "tests/unit/config/test_service_keys.py": "d8e1cf2e0bbab228566854962d43d4ed47d6077aefe33c94bd89a1d4880316c7",
+    "docs/evidence/step-1b/config-deferred-keys-and-bounds.md": "3a06be1c426dd8e3d3709e3c274f5444038d88ee028a5fcaa594bf33e2719110"
+  },
+  "selection": [
+    "tests/unit/config/test_bootstrap.py",
+    "tests/unit/config/test_deferred_keys.py",
+    "tests/unit/config/test_service_keys.py"
+  ],
+  "reason": "Full changed bootstrap/deferred test files plus NEW L8 service/IPC/heartbeat key tests; parser, default registry and row policy inputs changed.",
+  "ROOT_owned_external_followup": {
+    "defaults_coverage": "tests/unit/config/test_defaults.py exact new key coverage plus literal default5; ROOT owns this path",
+    "defaults_export": "config/settings/defaults.export.toml using trader.config.export.render_defaults_toml (src/trader/config/export.py:61)",
+    "add_affected_export_test_nodes_after_ROOT_adoption": true
+  },
+  "acceptance_limits": "Native pending. These source/static receipts do not close Core L8, deployment, ARM, authoritative gate, phase6, or merge prerequisites.",
+  "no_old_E2_UID_ALGO_Journal_gate_replay_requested": true
+}

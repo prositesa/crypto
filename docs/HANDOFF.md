@@ -16,7 +16,7 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (single current state; 2026-10-26; exact owners on work board)
 
-- **Brain work identity claim:** FIRST8fe27e00/1432/fcf1 ACTUAL65PASS+1fixtureFAIL rawdd763ac92ca0980cd4515fa84104d126d3989bccf61b4145848afe2534db33cd/allpinsheld. Independent1bce4da9CLOSED0/4independentgoldens/15protectedheld; ONLYfailedparentcyclefixture fixesimportedalias mismatch(testfdac/ready7e16) source6e0967e1HELD/other65preserved; failedONEnative next. Work/dispatchidentity dataonly; v1/currentwire unchanged, graph/scheduler/journalv2/authdelivery/voting/runtimeOPEN.
+- **Brain work identity claim:** ACTUAL3ba84c822/1432/e105 failedONEPASS0skip raw7dcc0171ddbc3f277cb75096f4e490ce5a8c214124128db4bcec941b180e747c/allpinsheld. Qualified66distinct=65retained+ONEfresh(notfresh66); source6e0967e1held/testfdac fixesnativecyclefixtureonly. Independentfull1bceCLOSED0; incrementalfixture/nativebindingreview NEXT. v1unchanged/no scheduler/journalv2/authority/runtimeactivation; wholeP9OPEN.
 
 - **Reference specialist acceptance:** Userreferences examined; existingbrainPLANappend-only BR-REF-20261026-1..7/planSHAaa2ee196077e709b47f66204c9895ed04afdc0b187ea4dc201a803cd1d4fa853/proposalf128ddf4. PerbrainCoreworkers/versionedidentity/familyvoteinvariance/closedjudgment/matchedtargetcalibration/fullfinancialaudit/actualmodeUI obligations, NOTactive/PASSED. ExistingB3/Risk/SafeBox/budgets/isolation held; noexamplethreshold/newprovider/copyscope/profitpromise. ROOTdocs; workeridentity/runtime/portalacceptance next. Agentdispatch now actualfollowup/resumeforcompletedagents, notmessagesassumedrunning.
 
@@ -59,7 +59,7 @@ commit. History stays in git; this file says only what is true now.
 
 | Task | Machine | State |
 |---|---|---|
-| Brain logical worker identity | win-naji; Codex01a16a93 phase9source/ROOTnative | Actual65PASS+1fixtureFAILdd763/peer1bceCLOSED0; onlytestfdacrepair/ready7e16 pendingfailedONE. Source6eheld; activation/runtimeOPEN. |
+| Brain logical worker identity | win-naji; Codex01a16a93 ROOTnative | ACTUAL3ba84c822/1432/e105 failedONEPASS0skip raw7dcc0171ddbc3f277cb75096f4e490ce5a8c214124128db4bcec941b180e747c/allpinsheld. Qualified66distinct=65retained+ONEfresh(notfresh66); source6e0967e1held/testfdac fixesnativecyclefixtureonly. Independentfull1bceCLOSED0; incrementalfixture/nativebindingreview NEXT. v1unchanged/no scheduler/journalv2/authority/runtimeactivation; wholeP9OPEN. |
 | Specialist hierarchy and audit acceptance | win-naji; Codex01a16a93 ROOT | Existingplanamendedinplace/proposalf128ddf4; docsrecorded, workeridentity/runtimejudge/UIandqualityacceptanceOPEN; noactivationorprofitclaim. |
 | P6 L9 image, PID1 and wrappers | win-naji; Codex01a16a93 phase9testsource/ROOTnative | CLAIMphase9TESTONLYtest_entrypoint_static.py replacesunavailableos.chownfixturewithexplicitdeclaredstatfacts+actualdash/type/mode/mapexecution. No fakeactualUID/C1acceptance; production03cec8/kernel2/otherOWN13held. First14fixturePermissionFAIL+2PASSeda561preserved; sourcepeer7a1CLOSED0 bounded; old37qualifiedretained. ROOTactualUIDC1controlseparate/no capusergaterelax. Newfailed14onlynativeafterfreeze. |
 | P6 L9 Linux service supervisor | win-naji; Codex01a16a93 ROOTcoord/phase9source | Kernel1cfc11PASS7e51+34retained=45distinct/peer54cdCLOSED0/staticGREEN. Original40+3RED preserved. Root4closed39. FullIMAGE/C1-C7/gates/deployL9OPEN. |

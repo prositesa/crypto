@@ -235,6 +235,8 @@ and ask for access to the existing source, rather than claiming automatic contin
 
 - User 2026-10-25: finish phases 5 and 6 completely, then continue phase 7 through the final phase in order without another routine hand-over request. A phase is complete only when its full required scope, authoritative acceptance gates, independent integrated review, verified merges, required deployment/release and current HANDOFF/shared memory are complete. A bounded component pass or merged PR is not whole-phase acceptance. Record any unmet dependency explicitly; never distinguish CLOSED from complete to hide unfinished work. Do not skip phase gates or authorize LIVE/paid requests merely because continuation is authorized. Existing explicitly claimed independent parallel work remains allowed.
 
+- Test authoring: pytest reserves the parameter name `request`; never use it in `@pytest.mark.parametrize`. Check new literal parametrize names before the first native run. On a collection error, preserve the result and passing files, fix only the offending variable without changing payloads/assertions, and run the previously uncollected scope only.
+
 ## 4. Before you stop (or when a usage limit is near)
 
 Commit what is finished, update the board and the "Now" section of `docs/HANDOFF.md`, and run

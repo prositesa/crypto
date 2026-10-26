@@ -1,0 +1,59 @@
+{
+  "B0_records_sha256": "17d0314b03bf8a93e4ea6152ad8dacbe64dc72a0f6ee23e0bd24a1fd04be355b",
+  "author_proof_sha256": "409ff582105db8fbfda031c0cab0aaae46a5153c7500dab0f0fc074d3583c55b",
+  "clock_sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+  "metadata_after": {
+    "tests/architecture/rules/scope_brain.py": "6964e07b6486f9269cece1ec8c9e2e1ecd8bd9264eccec94958cbc1f0f37c938",
+    "tests/architecture/test_tripwires.py": "5cae53874b105c73280fd2f5d73566783b527da3461377d66bef6b0ab5f4c09c",
+    "tests/unit/brain/test_prep_grok.py": "ebc184306c4f6687e5ae16f74f3034c64e7236750aa9eb0fe2e4ab7426e9a741"
+  },
+  "metadata_before": {
+    "tests/architecture/rules/scope_brain.py": "9676ecf6683a34ca16cd123a20a48b6e594ddb40b81c4966c30ce3218fb0ea23",
+    "tests/architecture/test_tripwires.py": "264d1d2edd76085b3940aaae84317ceaa6b50802dfc00b92e2a496c141c8457f",
+    "tests/unit/brain/test_prep_grok.py": "2e4d3e6c760072403819e092dbefcaa2b5a38520b93058e3a45c15f53b0171b4"
+  },
+  "metadata_independent_checks": {
+    "actual_worktree_matches_frozen_afterimages": true,
+    "all_assignment_names_exact": true,
+    "all_grant_and_restricted_assignments_AST_exact": true,
+    "all_original_scope_functions_AST_exact": true,
+    "new_scope_grants": 0,
+    "only_assignment_delta": "EARLY_BRAIN_PACKAGES + trader.agent.brain"
+  },
+  "metadata_ready_sha256": "1a8457b5549c44f5b8a61c40bd19dda8895f7520bbf7d4664fd25b399463b31c",
+  "primary_sha256": "ed391e9041ed8b6478da35196c33839acb5acb5c6c311302b0852dbca7ba8b2b",
+  "schema": 1,
+  "scope": "ONE independent integrated B7 journal/source + ROOT package metadata batch; required AR-B-10 contract3 still pending, not coherent whole B7 source/gate",
+  "source_no_edits_or_imports_native_Git_docs_by_reviewer": true,
+  "source_ready_sha256": "e7ad10fa5dc04d7b57c61432dc93aa8fa1bcee1f0c5f74b034cf0dcff0d2de1a",
+  "source_sha256": {
+    "src/trader/agent/brain/__init__.py": "a05cc289cf15cbd9eb809d026f08d5427d4ad58b4284690126ccfa945d42bcbf",
+    "src/trader/agent/brain/journal.py": "f7fdcf16ef3877afd17817023dd3f7d4b2afc90dca0014d4c02b905835de4cfc",
+    "tests/unit/brain/test_journal.py": "c766e418eed1901549de4f511eecfce9ad86e86c60dccf5f45ccf1e790269276"
+  },
+  "test_source_count": {
+    "by_function": {
+      "test_actual_directory_flock_excludes_second_owner_and_releases_on_close": 1,
+      "test_admin_record_and_actual_fsync_finish_before_a_downstream_effect": 1,
+      "test_append_is_native_hash_chain_and_actual_reopen_preserves_literal_state": 1,
+      "test_archived_day_without_checkpoint_is_refused_even_with_a_valid_cross_day_chain": 1,
+      "test_corrupt_bytes_missing_links_and_noncanonical_lines_are_preserved_and_refused": 8,
+      "test_daily_rotation_has_real_checkpoint_anchor_counts_and_one_continuous_native_chain": 1,
+      "test_failed_state_strategy_never_acknowledges_checkpoint_or_changes_bytes": 1,
+      "test_filesystem_ambiguity_is_never_treated_as_an_empty_or_valid_journal": 6,
+      "test_fsync_failure_never_acknowledges_then_verified_recovery_resyncs_exact_bytes": 1,
+      "test_hash_valid_but_semantically_wrong_daily_anchor_is_refused": 3,
+      "test_invalid_native_input_and_foreign_day_do_not_write_or_break_valid_owner": 1,
+      "test_native_hash_valid_checkpoint_still_must_match_prefix_aggregates_and_state": 3,
+      "test_partial_write_failure_latches_owner_and_preserves_unacknowledged_tail": 1,
+      "test_recovery_requires_actual_fsync_success_and_preserves_existing_bytes": 1,
+      "test_replaced_current_path_is_refused_before_appending_to_either_inode": 1,
+      "test_short_writes_complete_the_same_native_line_before_acknowledgement": 1,
+      "test_sigterm_in_actual_child_mid_write_preserves_tail_and_startup_refuses_it": 1,
+      "test_zero_write_has_no_success_and_does_not_destroy_previous_bytes": 1
+    },
+    "cases": 34,
+    "functions": 18,
+    "native_runs_or_passes_claimed": 0
+  }
+}

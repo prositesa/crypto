@@ -1,0 +1,116 @@
+{
+  "status": "SOURCE_READY_STATIC_GREEN_NATIVE0",
+  "author_paths": [
+    "pyproject.toml",
+    "tests/architecture/rules/contracts.py",
+    "tests/architecture/test_import_contracts.py"
+  ],
+  "source_sha256": {
+    "pyproject.toml": "3b41da6f2300511de712b2e2f074854f67b65e69f4d37472fc3b6ba86435f711",
+    "tests/architecture/rules/contracts.py": "e774bf41fb30ae4cefd9bcf7127ccd8b2ee491fae547d1ab06086f8704e723ff",
+    "tests/architecture/test_import_contracts.py": "8492cc29b82d472f921c396ed580ccb5583358bae6e8c4d8ed4d109134578f0a"
+  },
+  "before_sha256": {
+    "pyproject.toml": "64515f893504a9ecdad731021f2fba3e9f3831320d4e8b3f64cc5846d185ea7c",
+    "tests/architecture/rules/contracts.py": "05f1bb243823c60b7f865ead02994fcfc81713c7f7beac62135d0bd8c50a2ed1",
+    "tests/architecture/test_import_contracts.py": "3bb248dede108183e0c5c01ce6086ca63cf287581e95a66b0f7932668b3f2bfa"
+  },
+  "old28_pyproject_contract_objects_exact": true,
+  "old28_ContractSpec_ASTs_exact": true,
+  "all_other_pyproject_options_plugins_locks_dependencies_exact": true,
+  "contracts_module_inverse_AST_exact_after_removing_new_row_and_new_constant": true,
+  "old_test_definitions_AST_exact_except_one_exact_dual_witness": 51,
+  "new_test_functions": [
+    "test_brain_agent_contract_is_native_and_has_the_exact_primary_import_boundary",
+    "test_brain_agent_contract_rejects_a_forbidden_core_import_through_an_indirect_module"
+  ],
+  "old_EXTRA_BREAKS_AST_exact": true,
+  "old_deferred_table_AST_exact": true,
+  "old_deferred_AI_facing_row": "ABSENT in current source; primary conditional does not require recreating it. No deferred rule changed.",
+  "existing_internal_targets": {
+    "trader.adapters": {
+      "init_exists": true
+    },
+    "trader.admin": {
+      "init_exists": true
+    },
+    "trader.config": {
+      "init_exists": true
+    },
+    "trader.execution": {
+      "init_exists": true
+    },
+    "trader.learn": {
+      "init_exists": true
+    },
+    "trader.marketdata": {
+      "init_exists": true
+    },
+    "trader.risk": {
+      "init_exists": true
+    },
+    "trader.store": {
+      "init_exists": true
+    },
+    "trader.sys": {
+      "init_exists": true
+    },
+    "trader.tools": {
+      "init_exists": true
+    }
+  },
+  "contract_id": "AR-B-10-AGENT",
+  "native_contract_type": "forbidden",
+  "source_modules": [
+    "trader.agent"
+  ],
+  "forbidden_modules_literal": [
+    "cryptography",
+    "httpx2",
+    "multiprocessing",
+    "pty",
+    "socket",
+    "ssl",
+    "subprocess",
+    "trader.adapters",
+    "trader.admin",
+    "trader.config",
+    "trader.execution",
+    "trader.learn",
+    "trader.marketdata",
+    "trader.risk",
+    "trader.store",
+    "trader.sys",
+    "trader.tools",
+    "trader_harness",
+    "websockets"
+  ],
+  "allow_indirect_imports": false,
+  "new_contract_fixture": {
+    "trader/agent/brain/leak.py": "import trader.config\n"
+  },
+  "extra_indirect_fixture": "agent.brain -> trader root -> trader.config; exact B10 breach only required",
+  "old_P5_agent_witness": {
+    "fixture_unchanged": true,
+    "exact_matching_tuple": [
+      "trader/agent/leak.py",
+      "import trader.execution\n",
+      "AR-P-05-INV03"
+    ],
+    "expected_dual_ids": [
+      "AR-P-05-INV03",
+      "AR-B-10-AGENT"
+    ],
+    "all_other_rows_still_original_single_breach": true
+  },
+  "journal_OWN3_unchanged_from_ready_sha256": "e7ad10fa5dc04d7b57c61432dc93aa8fa1bcee1f0c5f74b034cf0dcff0d2de1a",
+  "static_result_sha256": "ff39b70211468a31ae21dc5be5c394c31365f1732738b05428427011050e1a42",
+  "patch_sha256": "abf0e8ab4ed3ea998575f436735767e1e515f565b0b0c87deba08b1658e49fcd",
+  "native_product_imports_pytest_git_docs_router": 0,
+  "new_scope_grants": 0,
+  "remaining": [
+    "ROOT claimed package metadata/tripwire guards, commit with current HANDOFF",
+    "Integrated independent review and exact frozen-source native checks",
+    "Whole B7/Phase6 acceptance remains OPEN; this is a required architecture addition, not phase closure"
+  ]
+}

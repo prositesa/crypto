@@ -1,0 +1,24 @@
+{
+  "status": "PREPARED_NOT_EXECUTED",
+  "selectors": [
+    "tests/architecture/test_import_contracts.py::test_session_options_cover_every_project_package_and_external_imports",
+    "tests/architecture/test_import_contracts.py::test_contracts_are_exactly_the_documented_set",
+    "tests/architecture/test_import_contracts.py::test_the_contract_ids_are_the_pinned_set",
+    "tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-B-10-AGENT]",
+    "tests/architecture/test_import_contracts.py::test_no_contract_ignores_an_import[AR-B-10-AGENT]",
+    "tests/architecture/test_import_contracts.py::test_every_contract_names_its_rule_when_broken[AR-B-10-AGENT]",
+    "tests/architecture/test_import_contracts.py::test_every_contract_has_a_violating_fixture",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+    "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree",
+    "tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-B-10-AGENT]",
+    "tests/architecture/test_import_contracts.py::test_the_empty_mirror_keeps_every_contract",
+    "tests/architecture/test_import_contracts.py::test_internal_contract_modules_exist_or_are_exact_future_phase_5_targets",
+    "tests/architecture/test_import_contracts.py::test_the_market_data_contracts_close_the_doors_their_first_lists_left_open[P5 agent to execution]",
+    "tests/architecture/test_import_contracts.py::test_brain_agent_contract_is_native_and_has_the_exact_primary_import_boundary",
+    "tests/architecture/test_import_contracts.py::test_brain_agent_contract_rejects_a_forbidden_core_import_through_an_indirect_module"
+  ],
+  "source_selector_count": 15,
+  "native": 0,
+  "reason": "New B10 pins/options/direct+indirect negative witnesses, changed exact old P5 dual witness, actual real/empty graph and shared configuration integration. Unchanged old28 fixture cohorts are not selected for blind replay.",
+  "acceptance": "Only actual exact-source native linter/pytest outcomes qualify; parser/config/source faults and setup/timeout do not count as acceptance."
+}

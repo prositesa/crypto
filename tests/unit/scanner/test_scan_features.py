@@ -4,6 +4,7 @@ warm-up, leakage), the array and poll features, the hot-only flow features again
 reference, breadth and the carried rows."""
 
 import math
+from collections.abc import Callable
 from dataclasses import replace
 from decimal import ROUND_HALF_EVEN, Context, Decimal, localcontext
 from fractions import Fraction
@@ -14,6 +15,7 @@ import pytest
 from tests.unit.scanner.oracles import flow_reference as flow
 from tests.unit.scanner.oracles.scan_reference import RefFeatures, RefPush, ScanReference
 from tests.unit.scanner.support import bar_pushes, calm_bars, fx1, shape_pushes
+from trader_domain import scan_features as scan_module
 from trader_domain.exchange_models import Side
 from trader_domain.scan_features import (
     LN2,
@@ -31,6 +33,7 @@ from trader_domain.scan_features import (
     PushOutcome,
     ScanFeatureParams,
     SymbolScan,
+    TickerFeatures,
     TickerScan,
     TradeFlowImbalance,
     Vpin,
@@ -40,6 +43,7 @@ from trader_domain.scan_features import (
     market_breadth,
     merge_features,
     scan_log,
+    scan_price,
     scan_rows,
     scan_snapshot,
 )
@@ -965,3 +969,154 @@ def test_quote_flow_totals_keep_sub_double_amounts_at_low_precision() -> None:
         value = scan.flow(T0 + 1)
     assert value.forced_sell_quote_10s == Decimal("10000000000000000.000000001")
     assert value.forced_sell_quote_60s == Decimal("10000000000000000.000000001")
+
+
+# The shared exchange/Candle envelope applies to raw values, not derived totals.
+RAW_BOUND_CASES: Final[tuple[tuple[str, Callable[[Decimal], object]], ...]] = (
+    ("push_close", lambda value: push((T0, T0), value, Decimal(1))),
+    ("push_quote", lambda value: push((T0, T0), Decimal(1), value)),
+    ("push_taker", lambda value: push((T0, T0), Decimal(1), Decimal(1), taker=value)),
+    ("feature_close", lambda value: replace(_row("ALTUSDT", T0, 0.0), close=value)),
+    ("closed_bar_close", lambda value: SymbolScan("ALTUSDT").closed_bar(T0, value, Decimal(1))),
+    ("closed_bar_quote", lambda value: SymbolScan("ALTUSDT").closed_bar(T0, Decimal(1), value)),
+    ("contract_count", lambda value: coinm_quote_volume(value, Decimal(1))),
+    ("contract_size", lambda value: coinm_quote_volume(Decimal(1), value)),
+    (
+        "ticker_feature_quote",
+        lambda value: TickerFeatures(as_of_ms=T0, quote_volume_24h=value, trades_per_s=None),
+    ),
+    ("ticker_quote", lambda value: TickerScan().update(T0, value, 1)),
+    ("mark_price", lambda value: MarkScan().update(T0, value, Decimal(1), 0.0, T0)),
+    ("index_price", lambda value: MarkScan().update(T0, Decimal(1), value, 0.0, T0)),
+    ("best_bid", lambda value: BookTickerProxy().update(T0, value, Decimal(2))),
+    ("best_ask", lambda value: BookTickerProxy().update(T0, Decimal(1), value)),
+    ("forced_quote", lambda value: ForcedFlowScan().update(T0, Side.SELL, value)),
+    ("open_interest", lambda value: OpenInterestScan().update(T0, value)),
+    (
+        "book_price",
+        lambda value: book_imbalance(
+            [(value, Decimal(1))], [(Decimal(2), Decimal(1))], half_distance_bps=Decimal(5)
+        ),
+    ),
+    (
+        "book_qty",
+        lambda value: book_imbalance(
+            [(Decimal(1), value)], [(Decimal(2), Decimal(1))], half_distance_bps=Decimal(5)
+        ),
+    ),
+    (
+        "top_value",
+        lambda value: OrderFlowImbalance(1000).update(
+            T0, (value, Decimal(1), Decimal(2), Decimal(1))
+        ),
+    ),
+    ("trade_flow_qty", lambda value: TradeFlowImbalance(1000).update(T0, value, Side.BUY)),
+    ("impact_quote", lambda value: ImpactCoefficient(10).trade(T0, value, Side.BUY)),
+    ("impact_mid", lambda value: ImpactCoefficient(10).mid(T0, value)),
+    ("vpin_trade_qty", lambda value: Vpin(Decimal(1), 1).update(value, Side.BUY)),
+    (
+        "footprint_price",
+        lambda value: FootprintAbsorption(
+            AbsorptionParams(window_s=1, baseline_windows=1, multiple=Decimal(2))
+        ).update(T0, value, Decimal(1), Side.BUY),
+    ),
+    (
+        "footprint_qty",
+        lambda value: FootprintAbsorption(
+            AbsorptionParams(window_s=1, baseline_windows=1, multiple=Decimal(2))
+        ).update(T0, Decimal(1), value, Side.BUY),
+    ),
+    ("scan_price", scan_price),
+)
+
+
+def guard_unbounded_fraction_conversion(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Bounded values/zero setup may convert; an oversized Decimal must never do so."""
+    original = Fraction
+
+    def guarded(value: int | Decimal | Fraction = 0) -> Fraction:
+        # Independently spell the existing envelope so a broken/loosened source
+        # normalizer can never make this negative fixture allocate a huge integer.
+        if isinstance(value, Decimal) and (
+            not value.is_finite()
+            or len(value.as_tuple().digits) > 40
+            or abs(value.adjusted()) > 30
+        ):
+            pytest.fail("an unbounded source Decimal reached Fraction conversion")
+        return original(value)
+
+    monkeypatch.setattr(scan_module, "Fraction", guarded)
+
+
+@pytest.mark.parametrize(
+    "make", [case[1] for case in RAW_BOUND_CASES], ids=[case[0] for case in RAW_BOUND_CASES]
+)
+def test_every_raw_market_entry_refuses_before_unbounded_fraction(
+    monkeypatch: pytest.MonkeyPatch, make: Callable[[Decimal], object]
+) -> None:
+    guard_unbounded_fraction_conversion(monkeypatch)
+    with pytest.raises(ValueError, match="normalized decimal bounds"):
+        make(Decimal("1E31"))
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        Decimal("1." + "2" * 40),
+        Decimal("1E31"),
+        Decimal("1E-31"),
+        Decimal("1." + "2" * 10_000),
+        Decimal("1E1000000000"),
+        Decimal("1E-1000000000"),
+        Decimal("0E1000000000"),
+        Decimal("0E-1000000000"),
+    ],
+    ids=[
+        "digits41",
+        "exp31",
+        "exp_minus31",
+        "digits10001",
+        "huge_exp",
+        "huge_negative_exp",
+        "huge_zero_exp",
+        "huge_zero_negative_exp",
+    ],
+)
+def test_oversized_coefficients_and_compact_exponents_never_expand_to_fractions(
+    monkeypatch: pytest.MonkeyPatch, value: Decimal
+) -> None:
+    guard_unbounded_fraction_conversion(monkeypatch)
+    with pytest.raises(ValueError, match="normalized decimal bounds"):
+        coinm_quote_volume(value, Decimal(1))
+
+
+@pytest.mark.parametrize(
+    ("value", "positive"),
+    [
+        (Decimal(0), False),
+        (Decimal("0E30"), False),
+        (Decimal("0E-30"), False),
+        (Decimal("1." + "2" * 39), True),
+        (Decimal("1E30"), True),
+        (Decimal("1E-30"), True),
+    ],
+    ids=["zero", "zero_exp30", "zero_exp_minus30", "digits40", "exp30", "exp_minus30"],
+)
+def test_existing_source_bounds_are_inclusive_and_do_not_round(
+    value: Decimal, positive: bool
+) -> None:
+    close = value if positive else Decimal(1)
+    item = push((T0, T0), close, value)
+    assert item.quote_volume.as_tuple() == value.as_tuple()
+    assert item.close.as_tuple() == close.as_tuple()
+    scan = SymbolScan("ALTUSDT")
+    assert scan.push(item) is PushOutcome.ACCEPTED
+    assert features_of(scan).close == close
+
+
+def test_derived_exact_amounts_are_not_reclassified_as_new_raw_inputs() -> None:
+    assert coinm_quote_volume(Decimal("1E30"), Decimal("1E30")) == Decimal("1E60")
+    scan = ForcedFlowScan()
+    scan.update(T0, Side.SELL, Decimal("9E30"))
+    scan.update(T0 + 1, Side.SELL, Decimal("9E30"))
+    assert scan.flow(T0 + 1).forced_sell_quote_10s == Decimal("1.8E31")

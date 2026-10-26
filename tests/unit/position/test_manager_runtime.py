@@ -855,9 +855,11 @@ def test_corrupted_native_entry_is_not_rescued_by_official_json_serialization(fi
             object.__setattr__(trade.entry, field, original.value)
         # Capture diagnostics as ordinary runtime warnings; rejecting a malformed
         # native object must not depend on pytest's warnings-as-errors policy.
-        with warnings.catch_warnings(record=True):
-            with pytest.raises((TypeError, ValueError), match=r"native|corrupt|decimal string"):
-                await manager.open(trade)
+        with (
+            warnings.catch_warnings(record=True),
+            pytest.raises((TypeError, ValueError), match=r"native|corrupt|decimal string"),
+        ):
+            await manager.open(trade)
         assert not journal.writes
         assert not risk.calls
         assert not execution.calls

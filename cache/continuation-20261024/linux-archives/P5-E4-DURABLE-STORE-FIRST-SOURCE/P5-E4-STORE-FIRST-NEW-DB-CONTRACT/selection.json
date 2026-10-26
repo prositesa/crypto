@@ -1,0 +1,26 @@
+{
+  "head": "2bbaff346fe0ba4371b02679b3f2d8c3552dcc56",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E4-DURABLE-STORE-FIRST-SOURCE\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-E4-STORE-FIRST-NEW-DB-CONTRACT",
+    "--",
+    "tests/unit/store/test_e4_audit.py",
+    "tests/unit/store/test_e4_journal.py",
+    "tests/unit/store/test_e4_migrate.py",
+    "tests/unit/store/test_e4_repositories.py",
+    "tests/unit/store/test_e4_risk.py",
+    "tests/unit/store/test_e4_tx1.py",
+    "tests/unit/store/test_e4_paper.py",
+    "tests/unit/execution/test_journal_sink_contract.py::test_sink_reservation_is_key_idempotent_and_load_keys_is_a_detached_fence[DbJournal]",
+    "tests/unit/execution/test_journal_sink_contract.py::test_sink_refuses_same_key_different_payload_without_turning_it_into_fallback[DbJournal]",
+    "tests/unit/execution/test_journal_sink_contract.py::test_sink_client_id_is_unique_even_across_two_valid_dispatch_keys[DbJournal]",
+    "tests/unit/execution/test_journal_sink_contract.py::test_sink_requires_reservation_before_mark_sent_or_note[DbJournal]",
+    "tests/unit/execution/test_journal_sink_contract.py::test_sink_mark_sent_and_note_keep_the_existing_reservation_key[DbJournal]"
+  ]
+}

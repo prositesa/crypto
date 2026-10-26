@@ -1,0 +1,57 @@
+{
+  "baseline_source": "7205373456b53208be6d62d99d4dcbf012825942",
+  "baseline_log_sha256": "a731dc760b52eb217f13aed610e1c307eab2dd52f0130ad0e52367ac81beba6d",
+  "actual_result": {
+    "passed": 76,
+    "failed": 1,
+    "error": 0,
+    "skipped": 0
+  },
+  "cause": "Actual strict fresh BrainCallResult validation raises ValidationError for usage.input_tokens=True; the test expected PydanticSerializationError. Product refused correctly.",
+  "before_sha256": "e327a2f9f52ced8d7ee60b186f59545d6e14dde289659936af02194ff8d2332d",
+  "after_sha256": "641b54720c2a146e06cb1c3c0f4361455ba31f987ba55858e28c1b3128f1e949",
+  "inverse_whole_module_exact": true,
+  "all_other16_owned_bytes_held": true,
+  "effective_payload_assertions_except_exception_kind_exact": true,
+  "static": [
+    {
+      "command": [
+        "ruff",
+        "check",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\parallel-phases-7-10\\group6-runtime\\brain-assembly-v1\\ruff-cache",
+        "tests\\unit\\brain\\test_runtime.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "ruff",
+        "format",
+        "--check",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\parallel-phases-7-10\\group6-runtime\\brain-assembly-v1\\ruff-cache",
+        "tests\\unit\\brain\\test_runtime.py"
+      ],
+      "exit": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "mypy",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\parallel-phases-7-10\\group6-runtime\\brain-assembly-v1\\mypy-cache",
+        "tests\\unit\\brain\\test_runtime.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 1 source file\n",
+      "stderr": ""
+    }
+  ],
+  "selectors": [
+    "tests/unit/brain/test_runtime.py::test_result_binding_and_forged_nested_native_are_not_consumed[nested_usage]"
+  ]
+}

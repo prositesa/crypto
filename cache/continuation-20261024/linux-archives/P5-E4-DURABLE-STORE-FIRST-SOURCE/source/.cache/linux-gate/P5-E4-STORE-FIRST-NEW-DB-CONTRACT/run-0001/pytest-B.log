@@ -1,0 +1,290 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/store/test_e4_audit.py tests/unit/store/test_e4_journal.py tests/unit/store/test_e4_migrate.py tests/unit/store/test_e4_repositories.py tests/unit/store/test_e4_risk.py tests/unit/store/test_e4_tx1.py tests/unit/store/test_e4_paper.py tests/unit/execution/test_journal_sink_contract.py::test_sink_reservation_is_key_idempotent_and_load_keys_is_a_detached_fence[DbJournal] tests/unit/execution/test_journal_sink_contract.py::test_sink_refuses_same_key_different_payload_without_turning_it_into_fallback[DbJournal] tests/unit/execution/test_journal_sink_contract.py::test_sink_client_id_is_unique_even_across_two_valid_dispatch_keys[DbJournal] tests/unit/execution/test_journal_sink_contract.py::test_sink_requires_reservation_before_mark_sent_or_note[DbJournal] tests/unit/execution/test_journal_sink_contract.py::test_sink_mark_sent_and_note_keep_the_existing_reservation_key[DbJournal]
+............................F......................F...FFF.F.....        [100%]
+=================================== FAILURES ===================================
+____________ test_read_only_repository_uses_real_query_only_handle _____________
+
+self = <trader.store.connection.ReaderConnection object at 0x78f575c34050>
+sql = 'DELETE FROM guard_job', params = ()
+
+    def query(self, sql: str, params: Params = ()) -> list[Row]:
+        """Run a read statement and return all rows.
+    
+        Raises:
+            ReadOnlyViolationError: the statement is denied by the read-only authorizer.
+        """
+        conn = self._connection()
+        try:
+>           cursor = conn.execute(sql, params)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           sqlite3.DatabaseError: not authorized
+
+src/trader/store/connection.py:512: DatabaseError
+
+The above exception was the direct cause of the following exception:
+
+owner = <trader.store.writer_thread.WriterThread object at 0x78f5747e22b0>
+clock = <trader_domain.clock.ManualClock object at 0x78f5747c7a70>
+
+    def test_read_only_repository_uses_real_query_only_handle(
+        owner: WriterThread, clock: ManualClock
+    ) -> None:
+        repository(owner).insert(job(), event_kind="GUARD_JOB_CREATED")
+        with Store(clock) as store:
+            reader = store.open_reader(owner.settings)
+            assert ReaderRepository(reader, clock).get(GuardJobRow, "guard-one") == job()
+            assert reader.query("PRAGMA query_only") == [(1,)]
+            with pytest.raises(StatementRefusedError, match="refused"):
+>               reader.query("DELETE FROM guard_job")
+
+tests/unit/store/test_e4_repositories.py:139: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.connection.ReaderConnection object at 0x78f575c34050>
+sql = 'DELETE FROM guard_job', params = ()
+
+    def query(self, sql: str, params: Params = ()) -> list[Row]:
+        """Run a read statement and return all rows.
+    
+        Raises:
+            ReadOnlyViolationError: the statement is denied by the read-only authorizer.
+        """
+        conn = self._connection()
+        try:
+            cursor = conn.execute(sql, params)
+        except sqlite3.DatabaseError as exc:
+            if _is_authorization_error(exc):
+>               raise ReadOnlyViolationError(f"read-only connection refused: {sql!r}") from exc
+E               trader.store.errors.ReadOnlyViolationError: READ_ONLY_VIOLATION: read-only connection refused: 'DELETE FROM guard_job'
+
+src/trader/store/connection.py:515: ReadOnlyViolationError
+____ test_native_reservation_ledger_is_whole_book_cas_and_keeps_tombstones _____
+
+owner = <trader.store.writer_thread.WriterThread object at 0x78f57477b930>
+
+    def test_native_reservation_ledger_is_whole_book_cas_and_keeps_tombstones(
+        owner: WriterThread,
+    ) -> None:
+        original = make_reservation(book=RiskBook.LIVE)
+        spec = ReservationSpec(original, RiskScope.of_venue(VenueId.BINANCE))
+        empty = empty_ledger(original.book)
+        repository = ReservationRepository(owner)
+        repository.keep(empty, expected_revision=None)
+        ledger = reserve(empty, spec).ledger
+        repository.keep(ledger, expected_revision=0)
+        repository.keep(ledger, expected_revision=0)
+        row = owner.call(
+            lambda writer: load_row(writer, RiskReservationRow, (original.reservation_id,), owner.clock)
+        )
+        assert row is not None
+        assert row.quantity == original.quantity
+        assert row.worst_loss is None
+        assert row.notional is None
+        assert row.filled_num == "0"
+>       assert row.retained_den == "1"
+E       AssertionError: assert '100' == '1'
+E         
+E         - 1
+E         + 100
+
+tests/unit/store/test_e4_risk.py:102: AssertionError
+___ test_tx1_atomic_success_and_idempotent_retry_do_not_grant_send_authority ___
+
+owner = <trader.store.writer_thread.WriterThread object at 0x78f57477b9d0>
+
+    def test_tx1_atomic_success_and_idempotent_retry_do_not_grant_send_authority(
+        owner: WriterThread,
+    ) -> None:
+        values = inputs(owner.clock.now_utc_ns())
+>       repository = prepare(owner, values)
+                     ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/store/test_e4_tx1.py:107: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/store/test_e4_tx1.py:95: in prepare
+    repository.receive(values.intent)
+src/trader/store/repos/execution.py:100: in receive
+    row = intent_row(intent, now(self.owner.clock))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/execution.py:51: in intent_row
+    intent = model_copy(TradeIntent, intent)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'trader_domain.risk_intent.TradeIntent'>
+value = TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22',...s=(), families=(), excluded_symbols=(), sides=(<PositionDirection.LONG: 'LONG'>,)), created_utc_ns=1791619200000000000)
+
+    def model_copy[M: BaseModel](cls: type[M], value: object) -> M:
+        if type(value) is not cls:
+            raise ValueError("repository native model kind refused")
+>       return cls.model_validate(python_tree(value), strict=True)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 4 validation errors for TradeIntent
+E       entry_price
+E         Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('82760.00'), input_type=Decimal]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E       sizing.value
+E         Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('0.005'), input_type=Decimal]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E       protection.stop.trigger_price
+E         Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('81518.60'), input_type=Decimal]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E       invalidation_price
+E         Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('81000.00'), input_type=Decimal]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+src/trader/store/repos/native.py:48: ValidationError
+_____ test_tx1_late_effect_failure_rolls_back_intent_reservation_and_audit _____
+
+owner = <trader.store.writer_thread.WriterThread object at 0x78f5745b4050>
+
+    def test_tx1_late_effect_failure_rolls_back_intent_reservation_and_audit(
+        owner: WriterThread,
+    ) -> None:
+        values = inputs(owner.clock.now_utc_ns())
+>       repository = prepare(owner, values)
+                     ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/store/test_e4_tx1.py:135: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/store/test_e4_tx1.py:95: in prepare
+    repository.receive(values.intent)
+src/trader/store/repos/execution.py:100: in receive
+    row = intent_row(intent, now(self.owner.clock))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/execution.py:51: in intent_row
+    intent = model_copy(TradeIntent, intent)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'trader_domain.risk_intent.TradeIntent'>
+value = TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22',...s=(), families=(), excluded_symbols=(), sides=(<PositionDirection.LONG: 'LONG'>,)), created_utc_ns=1791619200000000000)
+
+    def model_copy[M: BaseModel](cls: type[M], value: object) -> M:
+        if type(value) is not cls:
+            raise ValueError("repository native model kind refused")
+>       return cls.model_validate(python_tree(value), strict=True)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 4 validation errors for TradeIntent
+E       entry_price
+E         Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('82760.00'), input_type=Decimal]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E       sizing.value
+E         Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('0.005'), input_type=Decimal]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E       protection.stop.trigger_price
+E         Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('81518.60'), input_type=Decimal]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E       invalidation_price
+E         Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('81000.00'), input_type=Decimal]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+src/trader/store/repos/native.py:48: ValidationError
+_________ test_tx1_requires_actual_durable_approval_and_current_ledger _________
+
+owner = <trader.store.writer_thread.WriterThread object at 0x78f5745b4910>
+
+    def test_tx1_requires_actual_durable_approval_and_current_ledger(owner: WriterThread) -> None:
+        values = inputs(owner.clock.now_utc_ns())
+        repository = IntentRepository(owner, timeout_ms=500)
+>       repository.receive(values.intent)
+
+tests/unit/store/test_e4_tx1.py:158: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/store/repos/execution.py:100: in receive
+    row = intent_row(intent, now(self.owner.clock))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/execution.py:51: in intent_row
+    intent = model_copy(TradeIntent, intent)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'trader_domain.risk_intent.TradeIntent'>
+value = TradeIntent(book=<RiskBook.LIVE: 'LIVE'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22',...s=(), families=(), excluded_symbols=(), sides=(<PositionDirection.LONG: 'LONG'>,)), created_utc_ns=1791619200000000000)
+
+    def model_copy[M: BaseModel](cls: type[M], value: object) -> M:
+        if type(value) is not cls:
+            raise ValueError("repository native model kind refused")
+>       return cls.model_validate(python_tree(value), strict=True)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 4 validation errors for TradeIntent
+E       entry_price
+E         Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('82760.00'), input_type=Decimal]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E       sizing.value
+E         Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('0.005'), input_type=Decimal]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E       protection.stop.trigger_price
+E         Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('81518.60'), input_type=Decimal]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E       invalidation_price
+E         Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('81000.00'), input_type=Decimal]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+src/trader/store/repos/native.py:48: ValidationError
+________ test_paper_table_cannot_enter_core_even_with_native_paper_row _________
+
+owner = <trader.store.writer_thread.WriterThread object at 0x78f5745b44b0>
+
+    def test_paper_table_cannot_enter_core_even_with_native_paper_row(owner: WriterThread) -> None:
+        repository = Repository(owner, AuditContext("SYSTEM", "paper.mirror", RiskBook.PAPER))
+        with pytest.raises(RepositoryError, match="DATABASE_HOME"):
+>           repository.insert(order(), event_kind="ORDER_SUBMITTED")
+
+tests/unit/store/test_e4_paper.py:67: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader/store/repos/base.py:314: in insert
+    return self.owner.call(apply)
+           ^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:77: in call
+    return self._executor.submit(self._work, operation).result()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:70: in _work
+    return operation(self._writer)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/base.py:293: in apply
+    prior = load_row(writer, type(record), key, self.clock)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/repos/base.py:131: in load_row
+    rows = handle.query(sql, key)
+           ^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.store.connection.WriterConnection object at 0x78f5745ee150>
+sql = 'SELECT "client_id","intent_id","order_id","algo_id","kind","side","type","tif","qty","price","trigger","reduce_only",...d","decision_id","live_stage","journal_source","revision","ts_utc_ns",audit_seq FROM "paper_order" WHERE "client_id"=?'
+params = ('paper-client',)
+
+    def query(self, sql: str, params: Params = ()) -> list[Row]:
+        """Run a read statement on the writer connection and return all rows.
+    
+        Raises:
+            StatementRefusedError: the statement is on the deny-list of ``WriterAuthorizer``.
+        """
+        with _writer_refusals(sql):
+>           cursor = self._connection().execute(sql, params)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           sqlite3.OperationalError: no such table: paper_order
+
+src/trader/store/connection.py:358: OperationalError
+=========================== short test summary info ============================
+FAILED tests/unit/store/test_e4_repositories.py::test_read_only_repository_uses_real_query_only_handle
+FAILED tests/unit/store/test_e4_risk.py::test_native_reservation_ledger_is_whole_book_cas_and_keeps_tombstones
+FAILED tests/unit/store/test_e4_tx1.py::test_tx1_atomic_success_and_idempotent_retry_do_not_grant_send_authority
+FAILED tests/unit/store/test_e4_tx1.py::test_tx1_late_effect_failure_rolls_back_intent_reservation_and_audit
+FAILED tests/unit/store/test_e4_tx1.py::test_tx1_requires_actual_durable_approval_and_current_ledger
+FAILED tests/unit/store/test_e4_paper.py::test_paper_table_cannot_enter_core_even_with_native_paper_row
+6 failed, 59 passed in 25.65s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T21:58:29.884946+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 111880, "steps": {"snapshot": {"exit": 0, "seconds": 15.7, "tail": "{\"files\": 1469, \"directories\": 150, \"skipped\": 0}", "files": 1469, "directories": 150, "skipped": 0}, "install": {"exit": 0, "seconds": 5.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 29.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 6, "passed": 59}, "deselected": 0, "failures": [{"id": "tests/unit/store/test_e4_repositories.py::test_read_only_repository_uses_real_query_only_handle", "kind": "failed", "fingerprint": "bc6f0a49d1442d43bd255b7b8445635579befa5dcb102e602f2481cbf4828d86", "lines": ["E           sqlite3.DatabaseError: not authorized", "E               trader.store.errors.ReadOnlyViolationError: READ_ONLY_VIOLATION: read-only connection refused: 'DELETE FROM guard_job'"]}, {"id": "tests/unit/store/test_e4_risk.py::test_native_reservation_ledger_is_whole_book_cas_and_keeps_tombstones", "kind": "failed", "fingerprint": "386824b39bbbb2ec994585f2ca8c929b6dd6873bee5a81545d47d95fd62f7aae", "lines": ["E       AssertionError: assert '100' == '1'", "E", "E         - 1", "E         + 100"]}, {"id": "tests/unit/store/test_e4_tx1.py::test_tx1_atomic_success_and_idempotent_retry_do_not_grant_send_authority", "kind": "failed", "fingerprint": "99da5a6569c5cf217dd377764a72eb05a4c9ac07e4836e9dd6aabd29250edc42", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 4 validation errors for TradeIntent", "E       entry_price", "E         Value error, a price, quantity or fraction is a decimal string such as \"0.25\" [type=value_error, input_value=Decimal('82760.00'), input_type=Decimal]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error", "E       sizing.value", "E         Value error, a price, quantity or fraction is a decimal string such as \"0.25\" [type=value_error, input_value=Decimal('0.005'), input_type=Decimal]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error", "E       protection.stop.trigger_price", "E         Value error, a price, quantity or fraction is a decimal string such as \"0.25\" [type=value_error, input_value=Decimal('81518.60'), input_type=Decimal]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error", "E       invalidation_price", "E         Value error, a price, quantity or fraction is a decimal string such as \"0.25\" [type=value_error, input_value=Decimal('81000.00'), input_type=Decimal]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/store/test_e4_tx1.py::test_tx1_late_effect_failure_rolls_back_intent_reservation_and_audit", "kind": "failed", "fingerprint": "99da5a6569c5cf217dd377764a72eb05a4c9ac07e4836e9dd6aabd29250edc42", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 4 validation errors for TradeIntent", "E       entry_price", "E         Value error, a price, quantity or fraction is a decimal string such as \"0.25\" [type=value_error, input_value=Decimal('82760.00'), input_type=Decimal]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error", "E       sizing.value", "E         Value error, a price, quantity or fraction is a decimal string such as \"0.25\" [type=value_error, input_value=Decimal('0.005'), input_type=Decimal]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error", "E       protection.stop.trigger_price", "E         Value error, a price, quantity or fraction is a decimal string such as \"0.25\" [type=value_error, input_value=Decimal('81518.60'), input_type=Decimal]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error", "E       invalidation_price", "E         Value error, a price, quantity or fraction is a decimal string such as \"0.25\" [type=value_error, input_value=Decimal('81000.00'), input_type=Decimal]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/store/test_e4_tx1.py::test_tx1_requires_actual_durable_approval_and_current_ledger", "kind": "failed", "fingerprint": "99da5a6569c5cf217dd377764a72eb05a4c9ac07e4836e9dd6aabd29250edc42", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 4 validation errors for TradeIntent", "E       entry_price", "E         Value error, a price, quantity or fraction is a decimal string such as \"0.25\" [type=value_error, input_value=Decimal('82760.00'), input_type=Decimal]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error", "E       sizing.value", "E         Value error, a price, quantity or fraction is a decimal string such as \"0.25\" [type=value_error, input_value=Decimal('0.005'), input_type=Decimal]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error", "E       protection.stop.trigger_price", "E         Value error, a price, quantity or fraction is a decimal string such as \"0.25\" [type=value_error, input_value=Decimal('81518.60'), input_type=Decimal]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error", "E       invalidation_price", "E         Value error, a price, quantity or fraction is a decimal string such as \"0.25\" [type=value_error, input_value=Decimal('81000.00'), input_type=Decimal]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/store/test_e4_paper.py::test_paper_table_cannot_enter_core_even_with_native_paper_row", "kind": "failed", "fingerprint": "399ac5b46407c5474145715e53c5473dd93b2d52a33424e83e7b904dd1e6aa92", "lines": ["E           sqlite3.OperationalError: no such table: paper_order"]}], "skips": {}}}}}

@@ -1,0 +1,39 @@
+{
+  "status": "FOCUSED_COMPONENT_QUALIFIED_77_NOT_WHOLE_PHASE_ACCEPTANCE",
+  "source_head": "fd07839b7991db8ef4836e33ca0bdc650804d17e",
+  "source_files": 1482,
+  "source_archive_sha256": "250a5199ede4c1985c3e71085adb5b0c7a6f48753f0f7122e4628668af825445",
+  "original_result": {
+    "head": "7205373456b53208be6d62d99d4dcbf012825942",
+    "exit": 1,
+    "source_unchanged": true,
+    "log_sha256": "a731dc760b52eb217f13aed610e1c307eab2dd52f0130ad0e52367ac81beba6d"
+  },
+  "repaired_one_result": {
+    "head": "fd07839b7991db8ef4836e33ca0bdc650804d17e",
+    "exit": 0,
+    "source_unchanged": true,
+    "log_sha256": "777c50478f867b570e8e06427e871ffb049d52ffa6558c5bd39594fd587039e4"
+  },
+  "qualified_passes": {
+    "retained": 76,
+    "fresh": 1,
+    "total_distinct": 77
+  },
+  "retained_source_identity": "all1482 paths exist;1480byte-equal, test exception inverse+effective inputs exact, Handoff factualdelta only",
+  "source_delta": [
+    "docs/HANDOFF.md",
+    "tests/unit/brain/test_runtime.py"
+  ],
+  "unchanged_production_and_other16": true,
+  "native_false_readiness_claim": false,
+  "review": "integrated review OPEN",
+  "unmet": [
+    "SAFE BOX charter.get and authority.register actual consumers",
+    "B10 IMAGE brainrun membership/0710 provisioning/release tree pins",
+    "Admin settings repository/account-context owner and startup production client assembly",
+    "B8 actual market cycle/routing/pool/forecast/opportunity runtime",
+    "OP17 review role/schema binding absent in existing wire; no invented enum or coercion",
+    "Integrated review/full phase acceptance/release/deploy OPEN"
+  ]
+}

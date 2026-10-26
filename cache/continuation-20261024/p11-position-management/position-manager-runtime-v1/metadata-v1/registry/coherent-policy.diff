@@ -1,0 +1,445 @@
+diff --git a/pyproject.toml b/pyproject.toml
+index 67e3ecf12..731bf436e 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -365,7 +365,7 @@ broken_contract_guidance = "AR-R-01 (spec item M18): exchange specifics live onl
+ id = "AR-R-01-SQL"
+ name = "AR-R-01: SQL lives in the store package only"
+ type = "forbidden"
+-source_modules = ["trader.config", "trader.bus", "trader.sys", "trader.marketdata", "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.adapters", "trader.agent", "trader.tools", "trader.learn", "trader.admin", "trader.plans"]
++source_modules = ["trader.config", "trader.bus", "trader.sys", "trader.marketdata", "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.adapters", "trader.agent", "trader.tools", "trader.learn", "trader.admin", "trader.plans", "trader.positions"]
+ forbidden_modules = ["sqlite3", "sqlalchemy", "alembic", "apsw"]
+ allow_indirect_imports = true
+ broken_contract_guidance = "AR-R-01 / AR-D-07 SW-1: SQL lives in trader.store (and in read-only dash queries); every other core package reaches the database through a Store repository."
+@@ -374,7 +374,7 @@ broken_contract_guidance = "AR-R-01 / AR-D-07 SW-1: SQL lives in trader.store (a
+ id = "AR-B-01-VAULT"
+ name = "AR-B-01: credential backends stay within the admin package"
+ type = "forbidden"
+-source_modules = ["trader.config", "trader.store", "trader.bus", "trader.sys", "trader.marketdata", "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.adapters", "trader.agent", "trader.tools", "trader.learn", "trader.plans"]
++source_modules = ["trader.config", "trader.store", "trader.bus", "trader.sys", "trader.marketdata", "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.adapters", "trader.agent", "trader.tools", "trader.learn", "trader.plans", "trader.positions"]
+ forbidden_modules = ["win32cred", "win32crypt"]
+ allow_indirect_imports = true
+ broken_contract_guidance = "GLOSSARY 2.2 / SECURITY 4 and the Linux/router amendment: native vault custody belongs in trader.admin. This contract retains the legacy win32cred/win32crypt prohibition outside admin; it grants no permission to use a Windows backend. Linux cryptography boundaries are reviewed separately under L6/L7."
+@@ -414,7 +414,7 @@ id = "AR-D-08-MD"
+ name = "AR-D-08: market data imports L0 ports, never adapters, admin or config"
+ type = "forbidden"
+ source_modules = ["trader.marketdata"]
+-forbidden_modules = ["trader.adapters", "trader.admin", "trader.config", "trader.store", "trader.bus", "trader.sys", "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.agent", "trader.tools", "trader.learn", "trader.plans"]
++forbidden_modules = ["trader.adapters", "trader.admin", "trader.config", "trader.store", "trader.bus", "trader.sys", "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.agent", "trader.tools", "trader.learn", "trader.plans", "trader.positions"]
+ # Indirect imports are checked on purpose (false, and pinned to false by the test): a later engine
+ # that imports trader.marketdata must not reach trader.adapters through it, or AR-R-01-ENG would be
+ # broken by the back door.
+@@ -455,7 +455,7 @@ id = "AR-P-04-RISK"
+ name = "AR-P-04: the risk engine imports no other core package and no satellite"
+ type = "forbidden"
+ source_modules = ["trader.risk"]
+-forbidden_modules = ["trader.config", "trader.store", "trader.bus", "trader.sys", "trader.marketdata", "trader.intel", "trader.execution", "trader.recon", "trader.adapters", "trader.agent", "trader.tools", "trader.learn", "trader.admin", "trader_harness", "trader_shim", "trader_ctl", "trader_dash", "trader_lab", "trader.plans"]
++forbidden_modules = ["trader.config", "trader.store", "trader.bus", "trader.sys", "trader.marketdata", "trader.intel", "trader.execution", "trader.recon", "trader.adapters", "trader.agent", "trader.tools", "trader.learn", "trader.admin", "trader_harness", "trader_shim", "trader_ctl", "trader_dash", "trader_lab", "trader.plans", "trader.positions"]
+ # Indirect imports are checked on purpose (false, and pinned to false by the test): trader.risk
+ # may not reach another core package through a third module either.
+ allow_indirect_imports = false
+@@ -567,7 +567,7 @@ broken_contract_guidance = "AR-SB-02 (si-design C28, TW3): nothing in trader* im
+ id = "AR-SB-03"
+ name = "AR-SB-03: outside the safe box nothing signs, seals or mails"
+ type = "forbidden"
+-source_modules = ["trader_domain", "trader_harness", "trader_shim", "trader_ctl", "trader_dash", "trader_lab", "trader.config", "trader.store", "trader.bus", "trader.sys", "trader.marketdata", "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.agent", "trader.tools", "trader.learn", "trader.adapters.binance", "trader.adapters.bybit", "trader.adapters.okx", "trader.adapters.kraken", "trader.adapters.paper", "trader.adapters.sim", "trader.admin.ctl", "trader.plans"]
++source_modules = ["trader_domain", "trader_harness", "trader_shim", "trader_ctl", "trader_dash", "trader_lab", "trader.config", "trader.store", "trader.bus", "trader.sys", "trader.marketdata", "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.agent", "trader.tools", "trader.learn", "trader.adapters.binance", "trader.adapters.bybit", "trader.adapters.okx", "trader.adapters.kraken", "trader.adapters.paper", "trader.adapters.sim", "trader.admin.ctl", "trader.plans", "trader.positions"]
+ forbidden_modules = ["cryptography", "smtplib"]
+ # Direct imports only: trader.admin.ctl reaches the legacy vault, which imports cryptography until
+ # LX L6 moves it into the safe box. import-linter cannot forbid a sub-package of an external
+@@ -578,7 +578,7 @@ broken_contract_guidance = "AR-SB-03 (si-design 4.9 TW3; P5 AMENDMENT 5 E0): out
+ id = "AR-B-01-VAULT-PRIMITIVES"
+ name = "AR-B-01: cipher and KDF primitives stay in admin"
+ type = "vault_primitive_imports"
+-source_modules = ["trader.config", "trader.store", "trader.bus", "trader.sys", "trader.marketdata", "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.adapters", "trader.agent", "trader.tools", "trader.learn", "trader.plans"]
++source_modules = ["trader.config", "trader.store", "trader.bus", "trader.sys", "trader.marketdata", "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.adapters", "trader.agent", "trader.tools", "trader.learn", "trader.plans", "trader.positions"]
+ forbidden_modules = [
+   "cryptography.hazmat.primitives.ciphers", "cryptography.hazmat.primitives.kdf",
+ ]
+@@ -608,7 +608,7 @@ broken_contract_guidance = "P5 E0 / P4 H5-06: protective Guard and Recon use the
+ id = "AR-P-05-TRADEFACE"
+ name = "AR-P-05: only the service composes the private Binance faces"
+ type = "forbidden"
+-source_modules = ["trader", "trader.config", "trader.store", "trader.bus", "trader.marketdata", "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.adapters", "trader.agent", "trader.tools", "trader.learn", "trader.admin", "trader.config.**", "trader.store.**", "trader.bus.**", "trader.marketdata.**", "trader.intel.**", "trader.risk.**", "trader.execution.**", "trader.recon.**", "trader.adapters.**", "trader.agent.**", "trader.tools.**", "trader.learn.**", "trader.admin.**", "trader.sys", "trader.sys.preflight", "trader.sys.marketcheck", "trader.sys.preflight.**", "trader.sys.marketcheck.**", "trader.sys.control.**", "trader.plans", "trader.plans.**"]
++source_modules = ["trader", "trader.config", "trader.store", "trader.bus", "trader.marketdata", "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.adapters", "trader.agent", "trader.tools", "trader.learn", "trader.admin", "trader.config.**", "trader.store.**", "trader.bus.**", "trader.marketdata.**", "trader.intel.**", "trader.risk.**", "trader.execution.**", "trader.recon.**", "trader.adapters.**", "trader.agent.**", "trader.tools.**", "trader.learn.**", "trader.admin.**", "trader.sys", "trader.sys.preflight", "trader.sys.marketcheck", "trader.sys.preflight.**", "trader.sys.marketcheck.**", "trader.sys.control.**", "trader.plans", "trader.plans.**", "trader.positions", "trader.positions.**"]
+ forbidden_modules = ["trader.adapters.binance.trade_face", "trader.adapters.binance.trade_endpoints", "trader.adapters.binance.user_stream", "trader.adapters.binance.recon_reads", "trader.adapters.binance.license"]
+ allow_indirect_imports = false
+ as_packages = false
+@@ -653,7 +653,7 @@ id = "AR-P-10-INTEL"
+ name = "AR-P-10: intelligence imports only its own package and L0 ports"
+ type = "forbidden"
+ source_modules = ["trader.intel"]
+-forbidden_modules = ["trader.adapters", "trader.admin", "trader.agent", "trader.bus", "trader.config", "trader.execution", "trader.learn", "trader.marketdata", "trader.plans", "trader.recon", "trader.risk", "trader.store", "trader.sys", "trader.tools", "trader_ctl", "trader_dash", "trader_harness", "trader_lab", "trader_shim"]
++forbidden_modules = ["trader.adapters", "trader.admin", "trader.agent", "trader.bus", "trader.config", "trader.execution", "trader.learn", "trader.marketdata", "trader.plans", "trader.recon", "trader.risk", "trader.store", "trader.sys", "trader.tools", "trader_ctl", "trader_dash", "trader_harness", "trader_lab", "trader_shim", "trader.positions"]
+ allow_indirect_imports = false
+ broken_contract_guidance = "OP0: L0 ports and own package only; trader.sys.service alone composes plans and intel. No ignored imports."
+ 
+@@ -662,7 +662,7 @@ id = "AR-P-10-PLANS"
+ name = "AR-P-10: plans import only their own package and L0 ports"
+ type = "forbidden"
+ source_modules = ["trader.plans"]
+-forbidden_modules = ["trader.adapters", "trader.admin", "trader.agent", "trader.bus", "trader.config", "trader.execution", "trader.intel", "trader.learn", "trader.marketdata", "trader.recon", "trader.risk", "trader.store", "trader.sys", "trader.tools", "trader_ctl", "trader_dash", "trader_harness", "trader_lab", "trader_shim"]
++forbidden_modules = ["trader.adapters", "trader.admin", "trader.agent", "trader.bus", "trader.config", "trader.execution", "trader.intel", "trader.learn", "trader.marketdata", "trader.recon", "trader.risk", "trader.store", "trader.sys", "trader.tools", "trader_ctl", "trader_dash", "trader_harness", "trader_lab", "trader_shim", "trader.positions"]
+ allow_indirect_imports = false
+ broken_contract_guidance = "OP0: L0 ports and own package only; trader.sys.service alone composes plans and intel. No ignored imports."
+ 
+@@ -670,8 +670,17 @@ broken_contract_guidance = "OP0: L0 ports and own package only; trader.sys.servi
+ id = "AR-P-10-ROOT-ONLY"
+ name = "AR-P-10: only the service composes intelligence and plans"
+ type = "forbidden"
+-source_modules = ["trader", "trader.adapters", "trader.adapters.**", "trader.admin", "trader.admin.**", "trader.agent", "trader.agent.**", "trader.bus", "trader.bus.**", "trader.config", "trader.config.**", "trader.execution", "trader.execution.**", "trader.learn", "trader.learn.**", "trader.marketdata", "trader.marketdata.**", "trader.recon", "trader.recon.**", "trader.risk", "trader.risk.**", "trader.store", "trader.store.**", "trader.sys", "trader.sys.control.**", "trader.sys.marketcheck", "trader.sys.marketcheck.**", "trader.sys.preflight", "trader.sys.preflight.**", "trader.tools", "trader.tools.**", "trader_ctl", "trader_ctl.**", "trader_dash", "trader_dash.**", "trader_harness", "trader_harness.**", "trader_lab", "trader_lab.**", "trader_shim", "trader_shim.**"]
++source_modules = ["trader", "trader.adapters", "trader.adapters.**", "trader.admin", "trader.admin.**", "trader.agent", "trader.agent.**", "trader.bus", "trader.bus.**", "trader.config", "trader.config.**", "trader.execution", "trader.execution.**", "trader.learn", "trader.learn.**", "trader.marketdata", "trader.marketdata.**", "trader.recon", "trader.recon.**", "trader.risk", "trader.risk.**", "trader.store", "trader.store.**", "trader.sys", "trader.sys.control.**", "trader.sys.marketcheck", "trader.sys.marketcheck.**", "trader.sys.preflight", "trader.sys.preflight.**", "trader.tools", "trader.tools.**", "trader_ctl", "trader_ctl.**", "trader_dash", "trader_dash.**", "trader_harness", "trader_harness.**", "trader_lab", "trader_lab.**", "trader_shim", "trader_shim.**", "trader.positions", "trader.positions.**"]
+ forbidden_modules = ["trader.intel", "trader.intel.**", "trader.plans", "trader.plans.**"]
+ allow_indirect_imports = false
+ as_packages = false
+ broken_contract_guidance = "OP0: L0 ports and own package only; trader.sys.service alone composes plans and intel. No ignored imports."
++
++[[tool.importlinter.contracts]]
++id = "AR-P-11-POSITIONS"
++name = "AR-P-11: position management imports only its own package and L0 ports"
++type = "forbidden"
++source_modules = ["trader.positions"]
++forbidden_modules = ["trader.adapters", "trader.admin", "trader.agent", "trader.bus", "trader.config", "trader.execution", "trader.intel", "trader.learn", "trader.marketdata", "trader.plans", "trader.recon", "trader.risk", "trader.store", "trader.sys", "trader.tools", "trader_ctl", "trader_dash", "trader_harness", "trader_lab", "trader_safebox", "trader_shim", "cryptography", "smtplib", "sqlite3", "sqlalchemy", "alembic", "apsw", "win32cred", "win32crypt", "socket", "ssl", "_socket", "_ssl", "httpx2", "requests", "urllib", "http.client", "websockets", "subprocess", "multiprocessing", "pty"]
++allow_indirect_imports = false
++broken_contract_guidance = "OP16 / AR-P-11: PositionManager takes typed L0 ports; only the composition root supplies risk, execution and journal implementations. No other core or satellite imports, no network, process, SQL, credential or signing capability, no ignored imports."
+diff --git a/src/trader/positions/__init__.py b/src/trader/positions/__init__.py
+index 2cec4daf1..5c148d6cc 100644
+--- a/src/trader/positions/__init__.py
++++ b/src/trader/positions/__init__.py
+@@ -1 +1,5 @@
+-"""Position management runtime; exchange and journal implementations are injected."""
++"""Position management runtime with injected exchange, risk and journal ports.
++
++Owner document: .cache/p10-design/PLAN.md OP15-OP18.
++Filled in: Phase 11 (AR-P-11).
++"""
+diff --git a/tests/architecture/rules/contracts.py b/tests/architecture/rules/contracts.py
+index 62c3ce926..67bd71731 100644
+--- a/tests/architecture/rules/contracts.py
++++ b/tests/architecture/rules/contracts.py
+@@ -187,6 +187,54 @@ class ContractSpec:
+     scalars: Mapping[str, str | bool | int] = field(default_factory=dict)
+ 
+ 
++P11_FRONTIER_SOURCES = frozenset({"trader.positions", "trader.positions.**"})
++P11_POSITIONS_FORBIDDEN = frozenset(
++    {
++        "trader.adapters",
++        "trader.admin",
++        "trader.agent",
++        "trader.bus",
++        "trader.config",
++        "trader.execution",
++        "trader.intel",
++        "trader.learn",
++        "trader.marketdata",
++        "trader.plans",
++        "trader.recon",
++        "trader.risk",
++        "trader.store",
++        "trader.sys",
++        "trader.tools",
++        "trader_ctl",
++        "trader_dash",
++        "trader_harness",
++        "trader_lab",
++        "trader_safebox",
++        "trader_shim",
++        "cryptography",
++        "smtplib",
++        "sqlite3",
++        "sqlalchemy",
++        "alembic",
++        "apsw",
++        "win32cred",
++        "win32crypt",
++        "socket",
++        "ssl",
++        "_socket",
++        "_ssl",
++        "httpx2",
++        "requests",
++        "urllib",
++        "http.client",
++        "websockets",
++        "subprocess",
++        "multiprocessing",
++        "pty",
++    }
++)
++
++
+ CONTRACTS: tuple[ContractSpec, ...] = (
+     ContractSpec(
+         contract_id="AR-R-01",
+@@ -263,7 +311,7 @@ CONTRACTS: tuple[ContractSpec, ...] = (
+         kind="forbidden",
+         document="ARCHITECTURE AR-R-01, AR-D-07 SW-1",
+         options={
+-            "source_modules": CORE_PACKAGES - {"trader.store"},
++            "source_modules": (CORE_PACKAGES - {"trader.store"}) | {"trader.positions"},
+             "forbidden_modules": DATABASE_LIBRARIES,
+         },
+         fixture={"trader/risk/leak.py": "import sqlite3\n"},
+@@ -275,7 +323,7 @@ CONTRACTS: tuple[ContractSpec, ...] = (
+         kind="forbidden",
+         document="GLOSSARY 2.2 (Vault); SECURITY section 4; ARCHITECTURE section 6",
+         options={
+-            "source_modules": CORE_PACKAGES - {"trader.admin"},
++            "source_modules": (CORE_PACKAGES - {"trader.admin"}) | {"trader.positions"},
+             "forbidden_modules": frozenset({"win32cred", "win32crypt"}),
+         },
+         fixture={"trader/adapters/binance/leak.py": "import win32crypt\n"},
+@@ -312,7 +360,7 @@ CONTRACTS: tuple[ContractSpec, ...] = (
+         document="ARCHITECTURE AR-L-01, AR-D-01, AR-R-01, AR-P-03 (Phase 3 plan, section 1.1)",
+         options={
+             "source_modules": frozenset({MARKETDATA_PACKAGE}),
+-            "forbidden_modules": MARKETDATA_FORBIDDEN,
++            "forbidden_modules": (MARKETDATA_FORBIDDEN) | {"trader.positions"},
+         },
+         fixture={"trader/marketdata/leak.py": "import trader.adapters.binance\n"},
+         # Indirect imports ARE checked: an engine that imports marketdata must not reach the
+@@ -346,7 +394,7 @@ CONTRACTS: tuple[ContractSpec, ...] = (
+         document="ARCHITECTURE AR-P-04, AR-R-01, AR-D-01 (Phase 4 plan section 2, task R0)",
+         options={
+             "source_modules": frozenset({RISK_PACKAGE}),
+-            "forbidden_modules": RISK_FORBIDDEN,
++            "forbidden_modules": (RISK_FORBIDDEN) | {"trader.positions"},
+         },
+         fixture={"trader/risk/leak.py": "import trader.config\n"},
+         # Indirect imports ARE checked (pinned to False, not merely absent).
+@@ -434,7 +482,7 @@ CONTRACTS: tuple[ContractSpec, ...] = (
+         kind="forbidden",
+         document="SAFE BOX plan (.cache/si-design/PLAN.md) 4.9 TW3, task SI0; P5 AMENDMENT 5 E0",
+         options={
+-            "source_modules": SB03_SOURCES,
++            "source_modules": (SB03_SOURCES) | {"trader.positions"},
+             "forbidden_modules": SIGNING_AND_MAIL_LIBRARIES,
+         },
+         fixture={
+@@ -450,7 +498,7 @@ CONTRACTS: tuple[ContractSpec, ...] = (
+         kind="vault_primitive_imports",
+         document="Q-SI3-1/A3; Linux L6/L7; SECURITY section 4",
+         options={
+-            "source_modules": CORE_PACKAGES - {"trader.admin"},
++            "source_modules": (CORE_PACKAGES - {"trader.admin"}) | {"trader.positions"},
+             "forbidden_modules": frozenset(
+                 {
+                     "cryptography.hazmat.primitives.ciphers",
+@@ -491,7 +539,7 @@ CONTRACTS: tuple[ContractSpec, ...] = (
+         kind="forbidden",
+         document="P5 PLAN 4.1(c), E0; AMENDMENT 5 (request builders, never a core signer)",
+         options={
+-            "source_modules": P5_TRADE_FACE_SOURCES,
++            "source_modules": (P5_TRADE_FACE_SOURCES) | P11_FRONTIER_SOURCES,
+             "forbidden_modules": P5_TRADE_FACE_MODULES,
+         },
+         fixture={
+@@ -557,7 +605,8 @@ CONTRACTS: tuple[ContractSpec, ...] = (
+         document="ARCHITECTURE AR-P-10; .cache/p10-design/PLAN.md OP0",
+         options={
+             "source_modules": frozenset({"trader.intel"}),
+-            "forbidden_modules": (CORE_PACKAGES - {"trader.intel"}) | SATELLITES,
++            "forbidden_modules": ((CORE_PACKAGES - {"trader.intel"}) | SATELLITES)
++            | {"trader.positions"},
+         },
+         fixture={"trader/intel/leak.py": "import trader.marketdata\n"},
+         scalars={"allow_indirect_imports": False},
+@@ -569,7 +618,8 @@ CONTRACTS: tuple[ContractSpec, ...] = (
+         document="ARCHITECTURE AR-P-10; .cache/p10-design/PLAN.md OP0",
+         options={
+             "source_modules": frozenset({"trader.plans"}),
+-            "forbidden_modules": (CORE_PACKAGES - {"trader.plans"}) | SATELLITES,
++            "forbidden_modules": ((CORE_PACKAGES - {"trader.plans"}) | SATELLITES)
++            | {"trader.positions"},
+         },
+         fixture={"trader/plans/leak.py": "import trader.execution\n"},
+         scalars={"allow_indirect_imports": False},
+@@ -580,12 +630,24 @@ CONTRACTS: tuple[ContractSpec, ...] = (
+         kind="forbidden",
+         document="ARCHITECTURE AR-P-10; .cache/p10-design/PLAN.md OP0",
+         options={
+-            "source_modules": P10_ROOT_ONLY_SOURCES,
++            "source_modules": (P10_ROOT_ONLY_SOURCES) | P11_FRONTIER_SOURCES,
+             "forbidden_modules": P10_ENGINE_TARGETS,
+         },
+         fixture={"trader/agent/leak.py": "import trader.plans\n"},
+         scalars={"allow_indirect_imports": False, "as_packages": False},
+     ),
++    ContractSpec(
++        contract_id="AR-P-11-POSITIONS",
++        name="AR-P-11: position management imports only its own package and L0 ports",
++        kind="forbidden",
++        document="ARCHITECTURE AR-P-11; .cache/p10-design/PLAN.md OP16",
++        options={
++            "source_modules": frozenset({"trader.positions"}),
++            "forbidden_modules": P11_POSITIONS_FORBIDDEN,
++        },
++        fixture={"trader/positions/leak.py": "import trader.tools\n"},
++        scalars={"allow_indirect_imports": False},
++    ),
+ )
+ 
+ 
+diff --git a/tests/architecture/rules/scope.py b/tests/architecture/rules/scope.py
+index 081b55019..2d6f73f80 100644
+--- a/tests/architecture/rules/scope.py
++++ b/tests/architecture/rules/scope.py
+@@ -740,7 +740,7 @@ PHASE_4_PACKAGES = frozenset({"trader.risk"})
+ _PHASE_10 = "ARCHITECTURE AR-P-10"
+ _PHASE_11 = "ARCHITECTURE AR-P-11"
+ PHASE_10_PACKAGES = frozenset({"trader.intel", "trader.plans"})
+-PHASE_11_PACKAGES: frozenset[str] = frozenset()
++PHASE_11_PACKAGES = frozenset({"trader.positions"})
+ PHASE_10_GRANTS: tuple[Grant, ...] = ()
+ PHASE_11_GRANTS: tuple[Grant, ...] = ()
+ 
+diff --git a/tests/architecture/test_import_contracts.py b/tests/architecture/test_import_contracts.py
+index 1685d0d51..8a37ef997 100644
+--- a/tests/architecture/test_import_contracts.py
++++ b/tests/architecture/test_import_contracts.py
+@@ -30,6 +30,8 @@ from tests.architecture.rules.contracts import (
+     P5_TRADE_FACE_SOURCES,
+     P10_ENGINE_PACKAGES,
+     P10_ROOT_ONLY_SOURCES,
++    P11_FRONTIER_SOURCES,
++    P11_POSITIONS_FORBIDDEN,
+     RISK_PACKAGE,
+     ROOT_PACKAGES,
+     SATELLITES,
+@@ -90,6 +92,7 @@ ENFORCED_CONTRACT_IDS = frozenset(
+         "AR-P-10-INTEL",
+         "AR-P-10-PLANS",
+         "AR-P-10-ROOT-ONLY",
++        "AR-P-11-POSITIONS",
+     }
+ )
+ 
+@@ -410,9 +413,10 @@ def test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service
+         module = ".".join(parts)
+         if module == "trader.sys.service" or module.startswith("trader.sys.service."):
+             continue
+-        assert any(_phase_5_pattern_covers(module, pattern) for pattern in P5_TRADE_FACE_SOURCES), (
+-            module
+-        )
++        assert any(
++            _phase_5_pattern_covers(module, pattern)
++            for pattern in P5_TRADE_FACE_SOURCES | P11_FRONTIER_SOURCES
++        ), module
+ 
+ 
+ def test_internal_contract_modules_exist_or_are_exact_future_phase_5_targets() -> None:
+@@ -634,7 +638,9 @@ def test_the_risk_contract_forbids_every_other_core_package_of_the_layout() -> N
+     satellites = {"trader_harness", "trader_shim", "trader_ctl", "trader_dash", "trader_lab"}
+     assert len(core) == 13
+     spec = next(spec for spec in CONTRACTS if spec.contract_id == "AR-P-04-RISK")
+-    assert spec.options["forbidden_modules"] == frozenset(core | satellites | {"trader.plans"})
++    assert spec.options["forbidden_modules"] == frozenset(
++        core | satellites | {"trader.plans", "trader.positions"}
++    )
+     assert spec.options["source_modules"] == frozenset({RISK_PACKAGE})
+     assert spec.scalars["allow_indirect_imports"] is False
+ 
+@@ -669,6 +675,7 @@ def test_the_primitive_contract_has_exact_scope_and_a_supported_registered_plugi
+         "trader.marketdata",
+         "trader.intel",
+         "trader.plans",
++        "trader.positions",
+         "trader.risk",
+         "trader.execution",
+         "trader.recon",
+@@ -963,11 +970,13 @@ def test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier() -> Non
+         item = configured[f"AR-P-10-{leaf}"]
+         assert item["type"] == "forbidden"
+         assert set(item["source_modules"]) == {home}
+-        assert set(item["forbidden_modules"]) == (CORE_PACKAGES - {home}) | SATELLITES
++        assert set(item["forbidden_modules"]) == (CORE_PACKAGES - {home}) | SATELLITES | {
++            "trader.positions"
++        }
+         assert item["allow_indirect_imports"] is False
+         assert not item.get("ignore_imports")
+     item = configured["AR-P-10-ROOT-ONLY"]
+-    assert set(item["source_modules"]) == P10_ROOT_ONLY_SOURCES
++    assert set(item["source_modules"]) == P10_ROOT_ONLY_SOURCES | P11_FRONTIER_SOURCES
+     assert set(item["forbidden_modules"]) == {
+         "trader.intel",
+         "trader.intel.**",
+@@ -993,4 +1002,48 @@ def test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier() -> Non
+             for home in ("trader.intel", "trader.plans", "trader.sys.service")
+         ):
+             continue
+-        assert any(_phase_5_pattern_covers(module, p) for p in P10_ROOT_ONLY_SOURCES), module
++        assert any(
++            _phase_5_pattern_covers(module, p) for p in P10_ROOT_ONLY_SOURCES | P11_FRONTIER_SOURCES
++        ), module
++
++
++def test_positions_contract_is_exactly_own_and_l0_without_capability_exemptions() -> None:
++    item = _configured_contracts()["AR-P-11-POSITIONS"]
++    assert item["type"] == "forbidden"
++    assert set(item["source_modules"]) == {"trader.positions"}
++    assert set(item["forbidden_modules"]) == P11_POSITIONS_FORBIDDEN
++    assert CORE_PACKAGES <= P11_POSITIONS_FORBIDDEN
++    assert SATELLITES <= P11_POSITIONS_FORBIDDEN
++    assert "trader_safebox" in P11_POSITIONS_FORBIDDEN
++    assert "trader_domain" not in P11_POSITIONS_FORBIDDEN
++    assert "trader.positions" not in P11_POSITIONS_FORBIDDEN
++    assert item["allow_indirect_imports"] is False
++    assert "ignore_imports" not in item
++    assert {"trader.positions", "trader.positions.**"} == P11_FRONTIER_SOURCES
++
++
++def test_positions_indirect_core_import_breaks_the_new_contract(tmp_path: Path) -> None:
++    project = build_fixture_project(
++        tmp_path,
++        {
++            "trader/positions/leak.py": "from trader_domain import position_bridge\n",
++            "trader_domain/position_bridge.py": "import trader.tools\n",
++        },
++    )
++    run = run_import_linter(project)
++    assert run.returncode == 1
++    assert _contract_name("AR-P-11-POSITIONS") in run.broken()
++    assert _contract_name("AR-D-01-L0") in run.broken()
++
++
++def test_positions_cannot_import_another_core_through_its_own_helper(tmp_path: Path) -> None:
++    project = build_fixture_project(
++        tmp_path,
++        {
++            "trader/positions/leak.py": "from trader.positions import bridge\n",
++            "trader/positions/bridge.py": "import trader.tools\n",
++        },
++    )
++    run = run_import_linter(project)
++    assert run.returncode == 1
++    assert run.broken() == {_contract_name("AR-P-11-POSITIONS")}
+diff --git a/tests/architecture/test_tripwires.py b/tests/architecture/test_tripwires.py
+index cac37e1f7..1f6e7704c 100644
+--- a/tests/architecture/test_tripwires.py
++++ b/tests/architecture/test_tripwires.py
+@@ -1465,16 +1465,21 @@ def test_relocated_marketcheck_keeps_the_phase_3_capability_boundary() -> None:
+     assert "trader.sys.marketcheck" in PHASE_3_PACKAGES
+ 
+ 
+-def test_phase_10_opens_exactly_its_pure_packages_and_phase_11_adds_none() -> None:
++def test_phase_10_and_11_open_exactly_their_pure_packages() -> None:
+     assert {"trader.intel", "trader.plans"} == PHASE_10_PACKAGES
+-    assert frozenset() == PHASE_11_PACKAGES
++    assert {"trader.positions"} == PHASE_11_PACKAGES
+     assert not PHASE_10_PACKAGES & BEFORE_PHASE_10_PACKAGES
+     assert not PHASE_11_PACKAGES & (BEFORE_PHASE_10_PACKAGES | PHASE_10_PACKAGES)
+-    assert set(_packages()) >= PHASE_10_PACKAGES
++    assert set(_packages()) >= PHASE_10_PACKAGES | PHASE_11_PACKAGES
+     for name in PHASE_10_PACKAGES:
+         source = (_packages()[name] / "__init__.py").read_text(encoding="utf-8")
+         assert names_phase(source, 10), name
+         assert _may_hold_code(name), name
++    for name in PHASE_11_PACKAGES:
++        source = (_packages()[name] / "__init__.py").read_text(encoding="utf-8")
++        assert names_phase(source, 11), name
++        assert "AR-P-11" in source, name
++        assert _may_hold_code(name), name
+ 
+ 
+ def test_phase_10_and_11_add_no_restricted_grants() -> None:

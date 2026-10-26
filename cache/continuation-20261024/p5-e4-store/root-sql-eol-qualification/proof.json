@@ -1,0 +1,20 @@
+{
+  "rows": [
+    {
+      "path": "src/trader/store/migrations/0001_core.sql",
+      "author_crlf_sha256": "f39f1ad5fea5a34ed9253e1af83d1817b18cf5287f2b95b9f5f47b96c06a411f",
+      "actual_committed_archive_lf_sha256": "f5279abc3a7bbc8c532e689b1acb50e14efc481bcf1ab2bb6f55c9824f58340d",
+      "crlf_only": true
+    },
+    {
+      "path": "src/trader/store/migrations/0002_paper.sql",
+      "author_crlf_sha256": "90929aa6444455edcbf724adc26626ae26493a02ce683a7c75540e8a4aae71d3",
+      "actual_committed_archive_lf_sha256": "25621d8fc930c380a91d9cd6e6805473701b2d233f060a7ac29fb3ffaddf922d",
+      "crlf_only": true
+    }
+  ],
+  "native_source": "2bbaff346fe0ba4371b02679b3f2d8c3552dcc56",
+  "archive": "0b37574ea44eda9da9eb9337e942d0d81218f1c8909c29acb0caaf8e6d082278",
+  "all_python_source_held": true,
+  "reason": "Gitautocrlf normalized two SQL resources on firstcommit; nativearchivewasLF; now actualWT exactsameLF, originalCRLF retained. Requalify SQL-bytechecksums against nativearchive; do not silently reuse author raw CRLFpins."
+}

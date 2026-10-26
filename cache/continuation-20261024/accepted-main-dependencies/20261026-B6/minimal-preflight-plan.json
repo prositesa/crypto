@@ -1,0 +1,74 @@
+{
+  "status": "CURRENT_MINIMAL_ROOT_REQUESTED_PREFLIGHT_NATIVE_PENDING",
+  "task": "B6",
+  "head": "b2946a7aeebdcc6dd0f9a482f0d8f8d8f4e9a628",
+  "all_source_manifest_pins": 1421,
+  "archive": "P6-B6-ACCEPTED-MAIN-SOURCE",
+  "archive_manifest_sha256": "808dedd0140c626696ad527ed93253db63b487ca2704940bcfd77948ed40bd42",
+  "ZIP_sha256": "486dc62e1bd8f67cf48fd01ec063e1b88ddc15911af1c3be0fc9d5bc33729a89",
+  "source_proof_sha256": "d848b0492910d991c6b75de1bb9a0b1e9ae3d1f7251ef472a79d5fbb5b37d67c",
+  "selectors": [
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach",
+    "tests/architecture/test_tripwires.py::test_packages_that_a_later_phase_owns_are_empty",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+    "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree"
+  ],
+  "exact_node_source_records": [
+    {
+      "nodeid": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "line": 208,
+      "test_file_sha256": "264d1d2edd76085b3940aaae84317ceaa6b50802dfc00b92e2a496c141c8457f",
+      "function_AST_sha256": "b5c9ff9c0da081c2e1438d98ebcf19ee8f5429eb7ebb269025985f857eb5511a",
+      "group": "global-scope",
+      "changed_input_rationale": "Whole src changed by accepted SF1 and current branch leaves; compare actual findings to complete combined grant tables."
+    },
+    {
+      "nodeid": "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach",
+      "line": 220,
+      "test_file_sha256": "264d1d2edd76085b3940aaae84317ceaa6b50802dfc00b92e2a496c141c8457f",
+      "function_AST_sha256": "38546758936a58be0ff88b096bf68539189ba13b79103330286957c7fc6a197f",
+      "group": "global-unused-grants",
+      "changed_input_rationale": "The historic name scans all current SRC_CODE against ALL_GRANTS; detects stale or mismatched accepted-main grants."
+    },
+    {
+      "nodeid": "tests/architecture/test_tripwires.py::test_packages_that_a_later_phase_owns_are_empty",
+      "line": 838,
+      "test_file_sha256": "264d1d2edd76085b3940aaae84317ceaa6b50802dfc00b92e2a496c141c8457f",
+      "function_AST_sha256": "b498e1a3951cb683399c5907c36657699503025df04b591715506c330361f5bd",
+      "group": "later-package-frontier",
+      "changed_input_rationale": "Global package-content scan must recognize allowed safe-box/brain leaves while parent/later homes remain empty."
+    },
+    {
+      "nodeid": "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+      "line": 163,
+      "test_file_sha256": "3bb248dede108183e0c5c01ce6086ca63cf287581e95a66b0f7932668b3f2bfa",
+      "function_AST_sha256": "8f45066aad545baa12b32aac01ed86c9f081e421edf4ed7b0ecac9f89d5e143e",
+      "group": "native-real-import-graph",
+      "changed_input_rationale": "Accepted new SF1 and ProviderBook/current branch leaves change actual graph input even if contract config AST is identical."
+    },
+    {
+      "nodeid": "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree",
+      "line": 169,
+      "test_file_sha256": "3bb248dede108183e0c5c01ce6086ca63cf287581e95a66b0f7932668b3f2bfa",
+      "function_AST_sha256": "8fed30022219bd2ded9942bde2eb3e7404b2732f88da08e13b7e2e2ee4712742",
+      "group": "native-source-coverage",
+      "changed_input_rationale": "Share the module-scoped real_tree_run with previous selected node; require full actual src file count and positive edges, not empty-linter success."
+    }
+  ],
+  "declared_node_count_not_run": 5,
+  "supersedes_selection_only": "Broader preflight-plan.json13/14nodes was prepared but never executed. Latest ROOT request narrows to actual scope/unused/real graph+coverage/future package ownership.",
+  "prepGrok": "Not selected: source read proves actual literal package/grant sets already match each tree (3B6/4B7); no actual unresolved metadata concern. Its exact source remains pinned in source proof.",
+  "unchanged_grant_metadata": "Omit unchanged restricted/path/config pins from native selection; official gate covers later.",
+  "execution": "ROOT one native invocation on exact archive; two import-contract nodes share module-scoped real_tree_run. All source/helper pins before/after; preserve actual outcomes.",
+  "no_replay": [
+    "oldUID",
+    "old36",
+    "old59",
+    "old26",
+    "whole component files",
+    "old passing restricted metadata checks"
+  ],
+  "author_tests_source_git_mutations": 0,
+  "acceptance": "Preflight only; no whole-gate/phaseGREENinference."
+}

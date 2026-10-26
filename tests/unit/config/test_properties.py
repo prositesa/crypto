@@ -82,7 +82,12 @@ _BOOL_KEYS: Final = (
     "budget.copilot_cli.ramp",
     "budget.ollama.ramp",
 )
-_INT_KEYS: Final = (  # durations, counts, pages, steps (SC-14.2, AI_AGENT.md, DP section 6)
+_INT_KEYS: Final = (  # durations, counts, pages, steps (SC-14.2, AI_AGENT.md, DP section 6    "ai.pack.bars.5m",
+    "ai.pack.bars.15m",
+    "ai.pack.bars.1h",
+    "ai.pack.bars.4h",
+    "ai.pack.bars.1d",
+)
     "phase.live_requires",
     "sec.keycheck.interval_min",
     "sec.gov.loosen_min_interval_s",

@@ -16,6 +16,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Protocol, cast
 
 from trader.agent.brain.journal import BrainJournal
+from trader.agent.brain.pack import PackBuilder,PackPolicy
+from trader.sys.service.brain_market import HubFacts
 from trader.agent.brain.providers_state import provider_state_digest
 from trader.agent.brain.runtime import BrainRuntime, RuntimeRefusedError
 from trader.agent.brain.settings import BrainSettings, ProviderBudget
@@ -26,6 +28,7 @@ from trader.config.brain_keys import (
     MIN_GAP_KEYS,
     MODEL_KEYS,
     PARALLEL_KEYS,
+    PACK_BAR_KEYS,
     RAMP_KEYS,
 )
 from trader.config.keys import PROVIDER_ENABLED_KEYS, default_registry
@@ -169,6 +172,17 @@ class BrainService:
         self.runtime, self.server = runtime, server
         self._journal, self._log = journal, log
         self._closed = False
+        self.pack_builder: PackBuilder|None = None
+        self._pack_policy: PackPolicy|None = None
+
+    def bind_market(self,hub: object,policy: PackPolicy) -> None:
+        if self.pack_builder is not None or self._closed:
+            raise RuntimeRefusedError("MARKET_ALREADY_BOUND_OR_CLOSED")
+        # Native type check belongs to privileged composition, not a caller True.
+        from trader.marketdata.session import MarketHub
+        if type(hub) is not MarketHub:
+            raise RuntimeRefusedError("NATIVE_MARKET_HUB_REQUIRED")
+        self.pack_builder=PackBuilder(HubFacts(hub),policy)
 
     async def start(self) -> None:
         try:
@@ -206,3 +220,7 @@ def production_brain(settings: Settings, clock: Clock, log: BrainLog) -> BrainSe
     except BaseException:
         journal.close()
         raise
+
+
+def bind_market(service: BrainService,settings: Settings,hub: object) -> None:
+    service.bind_market(hub,PackPolicy(tuple(_value(settings,key) for key in PACK_BAR_KEYS.values())))

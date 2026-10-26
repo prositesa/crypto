@@ -13,6 +13,7 @@ from pydantic import Field
 
 from trader.config.registry import AnyKey, Key, unset, with_default
 from trader.config.vocab import KeyClass
+from trader_domain.candles import Timeframe
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_ids import ModelId
 
@@ -113,6 +114,7 @@ AI_EARLY_ENABLED: Final = _boolean("ai.early.enabled", default=False)
 AI_EARLY_CADENCE_S: Final = _integer("ai.early.cadence_s", 900, 300, 86400)
 AI_MAX_CONCURRENT_CALLS: Final = _integer("ai.max_concurrent_calls", 3, 1, 6)
 AI_JOURNAL_PACK_RETENTION_DAYS: Final = _integer("ai.journal.pack_retention_days", 365, 30, 3650)
+PACK_BAR_KEYS: Final = MappingProxyType({tf:_integer(f"ai.pack.bars.{tf.value}",count,0,200) for tf,count in ((Timeframe.M5,24),(Timeframe.M15,32),(Timeframe.H1,48),(Timeframe.H4,30),(Timeframe.D1,30))})
 BRAIN_KEYS: Final[tuple[AnyKey, ...]] = (
     *CALL_CAP_KEYS.values(),
     *MIN_GAP_KEYS.values(),
@@ -123,4 +125,5 @@ BRAIN_KEYS: Final[tuple[AnyKey, ...]] = (
     AI_EARLY_CADENCE_S,
     AI_MAX_CONCURRENT_CALLS,
     AI_JOURNAL_PACK_RETENTION_DAYS,
+    *PACK_BAR_KEYS.values(),
 )

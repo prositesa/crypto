@@ -1,0 +1,165 @@
+"""FN24/FN25 boot and outage data contracts; all timestamps and secrets are synthetic."""
+
+import ast
+from decimal import Decimal
+
+import pytest
+
+from tests.conftest import PROJECT_ROOT
+from trader_domain.outage_model import (
+    BootClass,
+    OutageEvent,
+    OutageEventKind,
+    OutageRecord,
+    OutageWindow,
+    PositionState,
+    ProtectionState,
+    classify_boot,
+)
+
+D = Decimal
+BOOT_A = "123e4567-e89b-12d3-a456-426614174000"
+BOOT_B = "123e4567-e89b-12d3-a456-426614174001"
+
+
+def test_boot_classification_process_and_host() -> None:
+    assert classify_boot(BOOT_A, BOOT_A) is BootClass.PROCESS_RESTART
+    assert classify_boot(BOOT_A, BOOT_B) is BootClass.HOST_REBOOT
+
+
+@pytest.mark.parametrize("bad", ["", "not-a-uuid", BOOT_A.upper(), 1, None])
+def test_invalid_boot_ids_are_refused(bad: object) -> None:
+    with pytest.raises(ValueError, match="boot UUID"):
+        classify_boot(bad, BOOT_A)
+
+
+def test_window_is_half_open_and_has_explicit_precision() -> None:
+    window = OutageWindow(start_ms=1_000, end_ms=2_000, precision_s=10)
+    assert window.duration_ms == 1_000
+    assert window.contains(1_000)
+    assert window.contains(1_999)
+    assert not window.contains(2_000)
+
+
+def test_window_refuses_reversed_time_and_bad_precision() -> None:
+    with pytest.raises(ValueError, match="after start_ms"):
+        OutageWindow(start_ms=2_000, end_ms=1_000)
+    with pytest.raises(ValueError, match="precision_s"):
+        OutageWindow(start_ms=1_000, end_ms=2_000, precision_s=0)
+
+
+def _position(protection: ProtectionState = ProtectionState.VERIFIED) -> PositionState:
+    return PositionState(
+        symbol="BTCUSDT",
+        quantity=D("0.5"),
+        entry_price=D("40000"),
+        mark_price=D("41000"),
+        protection=protection,
+        verified_at_ms=1_500 if protection is ProtectionState.VERIFIED else None,
+    )
+
+
+def test_verified_position_requires_evidence_and_nonzero_native_values() -> None:
+    assert _position().protection is ProtectionState.VERIFIED
+    with pytest.raises(ValueError, match="verified_at_ms"):
+        PositionState(
+            symbol="BTCUSDT",
+            quantity=D("1"),
+            entry_price=D("40000"),
+            mark_price=None,
+            protection=ProtectionState.VERIFIED,
+        )
+    with pytest.raises(ValueError, match="must not be zero"):
+        PositionState(
+            symbol="BTCUSDT",
+            quantity=D(0),
+            entry_price=D("40000"),
+            mark_price=None,
+            protection=ProtectionState.UNKNOWN,
+        )
+    with pytest.raises(ValueError, match="finite Decimal"):
+        PositionState(
+            symbol="BTCUSDT",
+            quantity=D("NaN"),
+            entry_price=D("40000"),
+            mark_price=None,
+            protection=ProtectionState.UNKNOWN,
+        )
+
+
+def test_outage_record_distinguishes_unknown_from_known_empty() -> None:
+    window = OutageWindow(start_ms=1_000, end_ms=2_000)
+    unknown = OutageRecord(boot_class=BootClass.HOST_REBOOT, window=window)
+    flat = OutageRecord(
+        boot_class=BootClass.PROCESS_RESTART,
+        window=window,
+        positions_after=(),
+        gap_events=(),
+    )
+    assert not unknown.is_recovered
+    assert not unknown.all_protected
+    assert flat.all_protected
+
+
+def test_complete_outage_record_accepts_every_gap_event_kind() -> None:
+    window = OutageWindow(start_ms=1_000, end_ms=2_000)
+    events = tuple(
+        OutageEvent(kind=kind, at_ms=1_100 + index * 100)
+        for index, kind in enumerate(OutageEventKind)
+    )
+    record = OutageRecord(
+        boot_class=BootClass.HOST_REBOOT,
+        window=window,
+        nvme_wait_ms=100,
+        container_start_ms=1_050,
+        protected_ms=1_600,
+        recovered_ms=1_700,
+        gap_events=events,
+        positions_before=(_position(),),
+        positions_after=(_position(),),
+    )
+    assert record.is_recovered
+    assert record.all_protected
+    assert len(record.gap_events or ()) == len(OutageEventKind)
+
+
+def test_temporal_inversions_and_out_of_window_events_are_refused() -> None:
+    window = OutageWindow(start_ms=1_000, end_ms=2_000)
+    with pytest.raises(ValueError, match="cannot precede protected_ms"):
+        OutageRecord(
+            boot_class=BootClass.HOST_REBOOT,
+            window=window,
+            protected_ms=1_600,
+            recovered_ms=1_500,
+        )
+    with pytest.raises(ValueError, match="inside the outage window"):
+        OutageRecord(
+            boot_class=BootClass.HOST_REBOOT,
+            window=window,
+            gap_events=(OutageEvent(kind=OutageEventKind.FILL, at_ms=2_000),),
+        )
+    with pytest.raises(ValueError, match="chronologically ordered"):
+        OutageRecord(
+            boot_class=BootClass.HOST_REBOOT,
+            window=window,
+            gap_events=(
+                OutageEvent(kind=OutageEventKind.FILL, at_ms=1_500),
+                OutageEvent(kind=OutageEventKind.FUNDING, at_ms=1_400),
+            ),
+        )
+
+
+def test_outage_model_is_stdlib_only() -> None:
+    path = PROJECT_ROOT / "src" / "trader_domain" / "outage_model.py"
+    tree = ast.parse(path.read_bytes(), filename=str(path))
+    imported: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            imported.update(alias.name.split(".", 1)[0] for alias in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            imported.add(node.module.split(".", 1)[0])
+    assert imported <= {"re", "dataclasses", "decimal", "enum", "typing"}
+    assert not any(
+        isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "open"
+        for node in ast.walk(tree)
+    )

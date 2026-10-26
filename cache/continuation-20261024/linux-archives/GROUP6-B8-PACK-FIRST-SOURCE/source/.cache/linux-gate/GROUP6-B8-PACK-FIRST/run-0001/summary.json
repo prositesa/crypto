@@ -1,0 +1,89 @@
+{
+ "label": "GROUP6-B8-PACK-FIRST",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_pack_builder.py::test_tradfi_requires_current_matching_native_open_session[None]",
+  "failed: tests/unit/brain/test_pack_builder.py::test_tradfi_requires_current_matching_native_open_session[UNKNOWN]",
+  "failed: tests/unit/brain/test_pack_builder.py::test_tradfi_requires_current_matching_native_open_session[NO_TRADING]",
+  "failed: tests/unit/brain/test_pack_builder.py::test_tradfi_requires_current_matching_native_open_session[REGULAR]"
+ ],
+ "started_utc": "2026-10-26T22:09:26.008592+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 156820,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 17.4,
+   "tail": "{\"files\": 1485, \"directories\": 153, \"skipped\": 0}",
+   "files": 1485,
+   "directories": 153,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 48.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 4,
+     "passed": 35
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_pack_builder.py::test_tradfi_requires_current_matching_native_open_session[None]",
+      "kind": "failed",
+      "fingerprint": "9578ab453b0b5ce335eb63e48abbb8a31adb38017fca29b71815bea72f385f51",
+      "lines": [
+       "E           AssertionError: assert 'MARKET_GATE_REFUSED' == 'SESSION_NOT_OPEN'",
+       "E",
+       "E             - SESSION_NOT_OPEN",
+       "E             + MARKET_GATE_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_pack_builder.py::test_tradfi_requires_current_matching_native_open_session[UNKNOWN]",
+      "kind": "failed",
+      "fingerprint": "9578ab453b0b5ce335eb63e48abbb8a31adb38017fca29b71815bea72f385f51",
+      "lines": [
+       "E           AssertionError: assert 'MARKET_GATE_REFUSED' == 'SESSION_NOT_OPEN'",
+       "E",
+       "E             - SESSION_NOT_OPEN",
+       "E             + MARKET_GATE_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_pack_builder.py::test_tradfi_requires_current_matching_native_open_session[NO_TRADING]",
+      "kind": "failed",
+      "fingerprint": "9578ab453b0b5ce335eb63e48abbb8a31adb38017fca29b71815bea72f385f51",
+      "lines": [
+       "E           AssertionError: assert 'MARKET_GATE_REFUSED' == 'SESSION_NOT_OPEN'",
+       "E",
+       "E             - SESSION_NOT_OPEN",
+       "E             + MARKET_GATE_REFUSED"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_pack_builder.py::test_tradfi_requires_current_matching_native_open_session[REGULAR]",
+      "kind": "failed",
+      "fingerprint": "9321d1c8cbd409474f377ede925a77d925c19dc2b017eb75c03b57808ae62443",
+      "lines": [
+       "E           assert None is not None",
+       "E            +  where None = <trader.agent.brain.pack.PackBuild object at 0x?>.pack"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,49 @@
+{
+  "ruff": {
+    "exit_code": 0,
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "tests\\unit\\store\\test_e4_repositories.py",
+      "tests\\unit\\store\\test_e4_risk.py",
+      "tests\\unit\\store\\test_e4_tx1.py",
+      "src\\trader\\store\\repos\\base.py",
+      "src\\trader\\store\\repos\\execution.py",
+      "src\\trader\\store\\repos\\native.py"
+    ],
+    "output": "All checks passed!\n"
+  },
+  "format": {
+    "exit_code": 0,
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "--no-cache",
+      "--check",
+      "tests\\unit\\store\\test_e4_repositories.py",
+      "tests\\unit\\store\\test_e4_risk.py",
+      "tests\\unit\\store\\test_e4_tx1.py",
+      "src\\trader\\store\\repos\\base.py",
+      "src\\trader\\store\\repos\\execution.py",
+      "src\\trader\\store\\repos\\native.py"
+    ],
+    "output": "6 files already formatted\n"
+  },
+  "mypy": {
+    "exit_code": 0,
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+      "--no-incremental",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e4-store\\first-native-repair-v1\\static\\mypy",
+      "tests\\unit\\store\\test_e4_repositories.py",
+      "tests\\unit\\store\\test_e4_risk.py",
+      "tests\\unit\\store\\test_e4_tx1.py",
+      "src\\trader\\store\\repos\\base.py",
+      "src\\trader\\store\\repos\\execution.py",
+      "src\\trader\\store\\repos\\native.py"
+    ],
+    "output": "Success: no issues found in 6 source files\n"
+  }
+}

@@ -1,0 +1,163 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_pack_builder.py tests/unit/config/test_brain_keys.py::test_pack_bar_counts_are_the_published_bounded_human_defaults tests/unit/config/test_brain_keys.py::test_every_new_key_is_class_h_and_ai_never_without_new_namespace tests/unit/config/test_properties.py::test_the_type_table_names_exactly_the_registered_keys tests/unit/config/test_registry.py::test_an_ai_read_of_every_registered_class_h_key_is_refused tests/unit/config/test_registry.py::test_an_ai_write_to_every_registered_class_h_and_c_key_is_refused tests/unit/service/test_app.py::test_brain_component_lifetime_failure_isolated_from_actual_l8_ports tests/unit/service/test_app.py::test_brain_factory_snapshot_uses_registered_caps_and_explicit_models tests/unit/service/test_app.py::test_actual_public_factory_receives_same_settings_and_resolves_real_group tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module tests/architecture/test_tripwires.py::test_no_float_in_a_money_field tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8 tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+...........FFFF........................                                  [100%]
+=================================== FAILURES ===================================
+_______ test_tradfi_requires_current_matching_native_open_session[None] ________
+
+state = None
+
+    @pytest.mark.parametrize(
+        "state", [None, SessionType.UNKNOWN, SessionType.NO_TRADING, SessionType.REGULAR]
+    )
+    def test_tradfi_requires_current_matching_native_open_session(state: SessionType | None) -> None:
+        facts = Facts()
+        record = make_record(underlying_raw="COMMODITY")
+        session = (
+            None
+            if state is None
+            else SessionState(
+                group=SessionGroup.COMMODITY, session_type=state, start_ms=CUT - 1000, end_ms=CUT + 1000
+            )
+        )
+        facts.value = replace(
+            facts.value,
+            record=record,
+            session=session,
+            session_received_mono_ns=None if session is None else 0,
+        )
+        facts.quality = replace(
+            facts.quality, family=ContractFamily.TRADIFI_PERPETUAL, session_group=SessionGroup.COMMODITY
+        )
+        result = PackBuilder(facts, PackPolicy(COUNTS)).build(CUT, ("BTCUSDT",))
+        if state is SessionType.REGULAR:
+            assert result.pack is not None
+            assert result.pack.symbols[0].session is PackSession.REGULAR
+        else:
+            assert result.pack is None
+>           assert result.skipped[0].code == "SESSION_NOT_OPEN"
+E           AssertionError: assert 'MARKET_GATE_REFUSED' == 'SESSION_NOT_OPEN'
+E             
+E             - SESSION_NOT_OPEN
+E             + MARKET_GATE_REFUSED
+
+tests/unit/brain/test_pack_builder.py:192: AssertionError
+______ test_tradfi_requires_current_matching_native_open_session[UNKNOWN] ______
+
+state = <SessionType.UNKNOWN: 'UNKNOWN'>
+
+    @pytest.mark.parametrize(
+        "state", [None, SessionType.UNKNOWN, SessionType.NO_TRADING, SessionType.REGULAR]
+    )
+    def test_tradfi_requires_current_matching_native_open_session(state: SessionType | None) -> None:
+        facts = Facts()
+        record = make_record(underlying_raw="COMMODITY")
+        session = (
+            None
+            if state is None
+            else SessionState(
+                group=SessionGroup.COMMODITY, session_type=state, start_ms=CUT - 1000, end_ms=CUT + 1000
+            )
+        )
+        facts.value = replace(
+            facts.value,
+            record=record,
+            session=session,
+            session_received_mono_ns=None if session is None else 0,
+        )
+        facts.quality = replace(
+            facts.quality, family=ContractFamily.TRADIFI_PERPETUAL, session_group=SessionGroup.COMMODITY
+        )
+        result = PackBuilder(facts, PackPolicy(COUNTS)).build(CUT, ("BTCUSDT",))
+        if state is SessionType.REGULAR:
+            assert result.pack is not None
+            assert result.pack.symbols[0].session is PackSession.REGULAR
+        else:
+            assert result.pack is None
+>           assert result.skipped[0].code == "SESSION_NOT_OPEN"
+E           AssertionError: assert 'MARKET_GATE_REFUSED' == 'SESSION_NOT_OPEN'
+E             
+E             - SESSION_NOT_OPEN
+E             + MARKET_GATE_REFUSED
+
+tests/unit/brain/test_pack_builder.py:192: AssertionError
+____ test_tradfi_requires_current_matching_native_open_session[NO_TRADING] _____
+
+state = <SessionType.NO_TRADING: 'NO_TRADING'>
+
+    @pytest.mark.parametrize(
+        "state", [None, SessionType.UNKNOWN, SessionType.NO_TRADING, SessionType.REGULAR]
+    )
+    def test_tradfi_requires_current_matching_native_open_session(state: SessionType | None) -> None:
+        facts = Facts()
+        record = make_record(underlying_raw="COMMODITY")
+        session = (
+            None
+            if state is None
+            else SessionState(
+                group=SessionGroup.COMMODITY, session_type=state, start_ms=CUT - 1000, end_ms=CUT + 1000
+            )
+        )
+        facts.value = replace(
+            facts.value,
+            record=record,
+            session=session,
+            session_received_mono_ns=None if session is None else 0,
+        )
+        facts.quality = replace(
+            facts.quality, family=ContractFamily.TRADIFI_PERPETUAL, session_group=SessionGroup.COMMODITY
+        )
+        result = PackBuilder(facts, PackPolicy(COUNTS)).build(CUT, ("BTCUSDT",))
+        if state is SessionType.REGULAR:
+            assert result.pack is not None
+            assert result.pack.symbols[0].session is PackSession.REGULAR
+        else:
+            assert result.pack is None
+>           assert result.skipped[0].code == "SESSION_NOT_OPEN"
+E           AssertionError: assert 'MARKET_GATE_REFUSED' == 'SESSION_NOT_OPEN'
+E             
+E             - SESSION_NOT_OPEN
+E             + MARKET_GATE_REFUSED
+
+tests/unit/brain/test_pack_builder.py:192: AssertionError
+______ test_tradfi_requires_current_matching_native_open_session[REGULAR] ______
+
+state = <SessionType.REGULAR: 'REGULAR'>
+
+    @pytest.mark.parametrize(
+        "state", [None, SessionType.UNKNOWN, SessionType.NO_TRADING, SessionType.REGULAR]
+    )
+    def test_tradfi_requires_current_matching_native_open_session(state: SessionType | None) -> None:
+        facts = Facts()
+        record = make_record(underlying_raw="COMMODITY")
+        session = (
+            None
+            if state is None
+            else SessionState(
+                group=SessionGroup.COMMODITY, session_type=state, start_ms=CUT - 1000, end_ms=CUT + 1000
+            )
+        )
+        facts.value = replace(
+            facts.value,
+            record=record,
+            session=session,
+            session_received_mono_ns=None if session is None else 0,
+        )
+        facts.quality = replace(
+            facts.quality, family=ContractFamily.TRADIFI_PERPETUAL, session_group=SessionGroup.COMMODITY
+        )
+        result = PackBuilder(facts, PackPolicy(COUNTS)).build(CUT, ("BTCUSDT",))
+        if state is SessionType.REGULAR:
+>           assert result.pack is not None
+E           assert None is not None
+E            +  where None = <trader.agent.brain.pack.PackBuild object at 0x763bd781d1e0>.pack
+
+tests/unit/brain/test_pack_builder.py:188: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_pack_builder.py::test_tradfi_requires_current_matching_native_open_session[None]
+FAILED tests/unit/brain/test_pack_builder.py::test_tradfi_requires_current_matching_native_open_session[UNKNOWN]
+FAILED tests/unit/brain/test_pack_builder.py::test_tradfi_requires_current_matching_native_open_session[NO_TRADING]
+FAILED tests/unit/brain/test_pack_builder.py::test_tradfi_requires_current_matching_native_open_session[REGULAR]
+4 failed, 35 passed in 46.65s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T22:09:26.008592+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 156820, "steps": {"snapshot": {"exit": 0, "seconds": 17.4, "tail": "{\"files\": 1485, \"directories\": 153, \"skipped\": 0}", "files": 1485, "directories": 153, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 48.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 35}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_pack_builder.py::test_tradfi_requires_current_matching_native_open_session[None]", "kind": "failed", "fingerprint": "9578ab453b0b5ce335eb63e48abbb8a31adb38017fca29b71815bea72f385f51", "lines": ["E           AssertionError: assert 'MARKET_GATE_REFUSED' == 'SESSION_NOT_OPEN'", "E", "E             - SESSION_NOT_OPEN", "E             + MARKET_GATE_REFUSED"]}, {"id": "tests/unit/brain/test_pack_builder.py::test_tradfi_requires_current_matching_native_open_session[UNKNOWN]", "kind": "failed", "fingerprint": "9578ab453b0b5ce335eb63e48abbb8a31adb38017fca29b71815bea72f385f51", "lines": ["E           AssertionError: assert 'MARKET_GATE_REFUSED' == 'SESSION_NOT_OPEN'", "E", "E             - SESSION_NOT_OPEN", "E             + MARKET_GATE_REFUSED"]}, {"id": "tests/unit/brain/test_pack_builder.py::test_tradfi_requires_current_matching_native_open_session[NO_TRADING]", "kind": "failed", "fingerprint": "9578ab453b0b5ce335eb63e48abbb8a31adb38017fca29b71815bea72f385f51", "lines": ["E           AssertionError: assert 'MARKET_GATE_REFUSED' == 'SESSION_NOT_OPEN'", "E", "E             - SESSION_NOT_OPEN", "E             + MARKET_GATE_REFUSED"]}, {"id": "tests/unit/brain/test_pack_builder.py::test_tradfi_requires_current_matching_native_open_session[REGULAR]", "kind": "failed", "fingerprint": "9321d1c8cbd409474f377ede925a77d925c19dc2b017eb75c03b57808ae62443", "lines": ["E           assert None is not None", "E            +  where None = <trader.agent.brain.pack.PackBuild object at 0x?>.pack"]}], "skips": {}}}}}

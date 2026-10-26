@@ -1,0 +1,31 @@
+{
+  "new_and_affected": [
+    "tests/unit/position/test_continuous_funding.py",
+    "tests/unit/position/test_manage_eval.py::test_funding_closes_when_the_payment_reaches_ten_percent_of_r_before_the_exit",
+    "tests/unit/position/test_manage_eval.py::test_funding_held_through_closes_only_at_a_quarter_of_r",
+    "tests/unit/position/test_manage_eval.py::test_funding_that_is_received_never_closes",
+    "tests/unit/position/test_manage_eval.py::test_funding_acts_only_inside_the_lead_window",
+    "tests/unit/position/test_manage_eval.py::test_the_funding_notional_is_at_the_mark",
+    "tests/unit/position/test_manage_eval.py::test_the_funding_budget_is_the_r_of_the_quantity_held",
+    "tests/unit/position/test_manage_eval.py::test_the_soft_funding_close_needs_the_exit_strictly_before_the_next_funding",
+    "tests/unit/position/test_manage_eval.py::test_the_entry_funding_estimate_counts_the_payments_inside_the_hold",
+    "tests/unit/position/test_manage_eval.py::test_a_bar_plan_on_the_paying_side_waits_past_a_near_funding",
+    "tests/unit/position/test_manager_runtime.py::test_continuous_model_rejects_discrete_facts_without_venue_branching",
+    "tests/unit/position/test_manager_runtime.py::test_continuous_funding_publication_dispatches_close_through_real_management_ports",
+    "tests/unit/position/test_manager_runtime.py::test_missing_continuous_publication_is_unknown_and_other_triggers_do_not_replay_it",
+    "tests/unit/position/test_manager_runtime.py::test_first_fill_is_journalled_and_profile_frozen_on_reopen",
+    "tests/unit/position/test_manager_runtime.py::test_prepare_before_risk_and_submit_ack_does_not_move_actual_stop"
+  ],
+  "old_discrete_boundary_functions": [
+    "tests/unit/position/test_manage_eval.py::test_funding_closes_when_the_payment_reaches_ten_percent_of_r_before_the_exit",
+    "tests/unit/position/test_manage_eval.py::test_funding_held_through_closes_only_at_a_quarter_of_r",
+    "tests/unit/position/test_manage_eval.py::test_funding_that_is_received_never_closes",
+    "tests/unit/position/test_manage_eval.py::test_funding_acts_only_inside_the_lead_window",
+    "tests/unit/position/test_manage_eval.py::test_the_funding_notional_is_at_the_mark",
+    "tests/unit/position/test_manage_eval.py::test_the_funding_budget_is_the_r_of_the_quantity_held",
+    "tests/unit/position/test_manage_eval.py::test_the_soft_funding_close_needs_the_exit_strictly_before_the_next_funding",
+    "tests/unit/position/test_manage_eval.py::test_the_entry_funding_estimate_counts_the_payments_inside_the_hold",
+    "tests/unit/position/test_manage_eval.py::test_a_bar_plan_on_the_paying_side_waits_past_a_near_funding"
+  ],
+  "no_old_whole_OP15_replay": true
+}

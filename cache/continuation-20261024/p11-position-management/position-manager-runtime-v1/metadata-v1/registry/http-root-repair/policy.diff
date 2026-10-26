@@ -1,0 +1,97 @@
+diff --git a/pyproject.toml b/pyproject.toml
+index 731bf436e..3b1af8508 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -681,6 +681,6 @@ id = "AR-P-11-POSITIONS"
+ name = "AR-P-11: position management imports only its own package and L0 ports"
+ type = "forbidden"
+ source_modules = ["trader.positions"]
+-forbidden_modules = ["trader.adapters", "trader.admin", "trader.agent", "trader.bus", "trader.config", "trader.execution", "trader.intel", "trader.learn", "trader.marketdata", "trader.plans", "trader.recon", "trader.risk", "trader.store", "trader.sys", "trader.tools", "trader_ctl", "trader_dash", "trader_harness", "trader_lab", "trader_safebox", "trader_shim", "cryptography", "smtplib", "sqlite3", "sqlalchemy", "alembic", "apsw", "win32cred", "win32crypt", "socket", "ssl", "_socket", "_ssl", "httpx2", "requests", "urllib", "http.client", "websockets", "subprocess", "multiprocessing", "pty"]
++forbidden_modules = ["trader.adapters", "trader.admin", "trader.agent", "trader.bus", "trader.config", "trader.execution", "trader.intel", "trader.learn", "trader.marketdata", "trader.plans", "trader.recon", "trader.risk", "trader.store", "trader.sys", "trader.tools", "trader_ctl", "trader_dash", "trader_harness", "trader_lab", "trader_safebox", "trader_shim", "cryptography", "smtplib", "sqlite3", "sqlalchemy", "alembic", "apsw", "win32cred", "win32crypt", "socket", "ssl", "_socket", "_ssl", "httpx2", "requests", "urllib", "http", "websockets", "subprocess", "multiprocessing", "pty"]
+ allow_indirect_imports = false
+ broken_contract_guidance = "OP16 / AR-P-11: PositionManager takes typed L0 ports; only the composition root supplies risk, execution and journal implementations. No other core or satellite imports, no network, process, SQL, credential or signing capability, no ignored imports."
+diff --git a/tests/architecture/rules/contracts.py b/tests/architecture/rules/contracts.py
+index 67bd71731..dce22e5b2 100644
+--- a/tests/architecture/rules/contracts.py
++++ b/tests/architecture/rules/contracts.py
+@@ -226,7 +226,7 @@ P11_POSITIONS_FORBIDDEN = frozenset(
+         "httpx2",
+         "requests",
+         "urllib",
+-        "http.client",
++        "http",
+         "websockets",
+         "subprocess",
+         "multiprocessing",
+diff --git a/tests/architecture/test_import_contracts.py b/tests/architecture/test_import_contracts.py
+index 8a37ef997..f038b74c0 100644
+--- a/tests/architecture/test_import_contracts.py
++++ b/tests/architecture/test_import_contracts.py
+@@ -13,6 +13,9 @@ if the contracts were weakened:
+ 
+ import hashlib
+ import json
++import os
++import subprocess
++import sys
+ import tomllib
+ from pathlib import Path
+ from typing import Any
+@@ -43,6 +46,7 @@ from tests.architecture.rules.linter import (
+     KEPT,
+     LinterRun,
+     build_fixture_project,
++    parse_output,
+     run_import_linter,
+ )
+ from tests.architecture.rules.sources import python_files
+@@ -1047,3 +1051,49 @@ def test_positions_cannot_import_another_core_through_its_own_helper(tmp_path: P
+     run = run_import_linter(project)
+     assert run.returncode == 1
+     assert run.broken() == {_contract_name("AR-P-11-POSITIONS")}
++
++
++def test_positions_http_root_forbids_the_native_http_client(tmp_path: Path) -> None:
++    project = build_fixture_project(
++        tmp_path,
++        {
++            "trader/positions/leak.py": "import http.client\n",
++        },
++    )
++    run = run_import_linter(project)
++    assert run.returncode == 1
++    assert run.broken() == {_contract_name("AR-P-11-POSITIONS")}
++
++
++def test_positions_new_contract_preflights_actual_native_source(tmp_path: Path) -> None:
++    # One real selected contract before the wider fixture batch; malformed
++    # configuration must fail here before multiplying the same diagnostic.
++    done = subprocess.run(
++        [
++            str(Path(sys.executable).with_name("lint-imports")),
++            "--config",
++            str(PROJECT_ROOT / "pyproject.toml"),
++            "--contract",
++            "AR-P-11-POSITIONS",
++            "--cache-dir",
++            str(tmp_path / "cache"),
++        ],
++        cwd=PROJECT_ROOT,
++        env={
++            **os.environ,
++            "PYTHONPATH": os.pathsep.join((str(PROJECT_ROOT / "src"), str(PROJECT_ROOT))),
++            "PYTHONIOENCODING": "utf-8",
++            "NO_COLOR": "1",
++            "COLUMNS": "1000",
++        },
++        capture_output=True,
++        text=True,
++        encoding="utf-8",
++        check=False,
++        timeout=120,
++    )
++    run = parse_output(done.stdout + done.stderr, done.returncode)
++    assert run.returncode == 0, run.output
++    assert run.verdicts == {_contract_name("AR-P-11-POSITIONS"): KEPT}, run.output
++    assert run.files > 0
++    assert run.edges > 0

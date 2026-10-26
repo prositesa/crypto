@@ -1,0 +1,54 @@
+{
+  "baseline_head": "d42e959970fb2a592dafb623d86160d8ab40fbde",
+  "baseline_log": "14e5c529c572db87dcc00f84d91067dd93c9e9da6631f91532fdbd648681602e",
+  "actual_first": {
+    "passed": 35,
+    "failed": 4
+  },
+  "cause": "Native ContractRecord with PERPETUAL + COMMODITY has UNKNOWN family; actual guard refused before session semantics. Fixture now declares native TRADIFI_PERPETUAL; all old assertions and all remaining payloads unchanged.",
+  "native_source_proof": "contract_family._RULES/classify_contract and independently literal test_contract_family.py288 pin TRADIFI_PERPETUAL required. No product relaxation.",
+  "whole_module_inverse": true,
+  "all_other19_owned_bytes_held": true,
+  "static": [
+    {
+      "command": [
+        "ruff",
+        "check",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\parallel-phases-7-10\\group6-runtime\\pack-builder-v1\\ruff-cache",
+        "tests\\unit\\brain\\test_pack_builder.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "ruff",
+        "format",
+        "--check",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\parallel-phases-7-10\\group6-runtime\\pack-builder-v1\\ruff-cache",
+        "tests\\unit\\brain\\test_pack_builder.py"
+      ],
+      "exit": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "mypy",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\parallel-phases-7-10\\group6-runtime\\pack-builder-v1\\mypy-cache",
+        "tests\\unit\\brain\\test_pack_builder.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 1 source file\n",
+      "stderr": ""
+    }
+  ],
+  "selectors": [
+    "tests/unit/brain/test_pack_builder.py::test_tradfi_requires_current_matching_native_open_session"
+  ],
+  "after_sha256": "bb913cf13a42e6730b90a38f53ccd1aed5c427b1bf2d831970954f94de3cc10d"
+}

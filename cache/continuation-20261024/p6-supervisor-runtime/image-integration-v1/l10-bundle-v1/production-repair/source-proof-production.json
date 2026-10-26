@@ -1,0 +1,148 @@
+{
+  "status": "FROZEN_OWN2_MINIMAL_PRODUCTION_REPAIR_STATIC_ONLY",
+  "claim": "main45226d2a/L9 3ff3b3d5",
+  "source": {
+    "deploy/router/release_manifest.py": {
+      "sha256": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb",
+      "bytes": 30915,
+      "lines": 795
+    },
+    "scripts/deploy/build_bundle.py": {
+      "sha256": "53c923551c07b6023d519de8b6ccfc033a08b04f8fcc1963570fe7c41a9d0c6d",
+      "bytes": 22636,
+      "lines": 556
+    }
+  },
+  "controls": [
+    {
+      "path": "deploy/router/release_manifest.py",
+      "before_sha256": "570c04425b31f9178d23a012f0840d8a650acd9afbb5331a2d8fe2deda199fa7",
+      "after_sha256": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb",
+      "whole_module_inverse_bytes_exact": true,
+      "changed_existing_functions": [
+        "wheel_contents",
+        "validate_bundle"
+      ],
+      "all_other_existing_function_AST_exact": 36,
+      "new_functions": [
+        "_inflate",
+        "_zip_member",
+        "metadata_requirements",
+        "require_runtime_pins"
+      ],
+      "removed_functions": []
+    },
+    {
+      "path": "scripts/deploy/build_bundle.py",
+      "before_sha256": "2d040de4625a95de2729ec746f08be765503388271846c30219214cce32b49ed",
+      "after_sha256": "53c923551c07b6023d519de8b6ccfc033a08b04f8fcc1963570fe7c41a9d0c6d",
+      "whole_module_inverse_bytes_exact": true,
+      "changed_existing_functions": [
+        "project_of",
+        "_metadata_requirements",
+        "pack_bundle"
+      ],
+      "all_other_existing_function_AST_exact": 22,
+      "new_functions": [],
+      "removed_functions": []
+    }
+  ],
+  "held": {
+    "tests/unit/deploy/test_bundle.py": {
+      "sha256": "5fa6dc740b57271ca5ac6a4df57d8f198a92e94dd820a45a20dbb99a81fc6abe",
+      "bytes": 25650,
+      "lines": 647
+    },
+    "scripts/deploy/__init__.py": {
+      "sha256": "892eddaa42539ae499ab91404b3048b823b2a1a1262fbd6ea768072b1c51ad85",
+      "bytes": 82,
+      "lines": 1
+    }
+  },
+  "original_review": {
+    "sha256": "cc2534f4c15bb5816ad71acfa7ddf93befbbe185e9b9c36288b4d8f875879baf",
+    "bytes": 15278,
+    "lines": 191
+  },
+  "causal_baseline": {
+    "sha256": "f7e7a6224d011fadc947721ed51af675e17759026a195246cf74cbd0c18d6164",
+    "bytes": 2570,
+    "lines": 62
+  },
+  "fixes": {
+    "L10-P9-01": {
+      "implementation": "wheel_contents retains ZipFile.open local-name/overlap/unsupported-flag validation without any ZipExtFile payload read. _zip_member verifies local method/flags/range; STORED must have exact size. _inflate uses bounded raw zlib.decompress(...,max_length<=64KiB) with at most a sentinel byte over remaining actual member/aggregate budget. It reprocesses unconsumed_tail, drains bounded pending output, requires actual decoder.eof, rejects unused/trailing compressed bytes, and verifies exact declared output length plus CRC.",
+      "limits": "No unbounded decoder.flush/ZipExtFile.read. No encoded payload extraction/import. This establishes supplied payload decode bounds; no actual new native pass/whole-process heap measurement is claimed."
+    },
+    "L10-P9-02": {
+      "implementation": "project_of refuses nonempty or non-list backend-path before installed-backend check/staging/subprocess. Absent or empty list preserves installed-pinned-setuptools mechanism; no in-tree override accepted. Actual current pyproject has no backend-path."
+    },
+    "L10-P9-03": {
+      "implementation": "Existing exact Requires-Dist parser moved into the shared stdlib manifest module; build helper delegates to it, and regex literal is independently exact. Producer compares parsed actual Project.requirements with parse_lock before packing. Receiver parses project wheel METADATA with that same grammar and compares required direct name/version to the same parsed lock before wheel-set checks. No resolver or installed-environment inference.",
+      "existing_runtime_extra_policy": "scripts/lock.py:128,592-599 and module doc27-29 define base + every process group except exact dev for requirements.lock; dev is requirements-dev.lock. pyproject42-43 describes the same union. Runtime pin comparison retains existing extra-equality metadata semantics and excludes dev; no new manifest field/selected-extra API or blanket all-optional rule invented.",
+      "root_authorized_source_inference": "ROOT explicitly confirmed this existing generator rule while work continued.",
+      "actual_static_data_qualification": {
+        "runtime_groups": [
+          "core",
+          "dash",
+          "shim",
+          "harness",
+          "ctl",
+          "lab"
+        ],
+        "excluded_group": "dev",
+        "direct_runtime_pins": {
+          "pydantic": "2.13.5",
+          "sqlalchemy": "2.1.3",
+          "alembic": "1.20.0",
+          "httpx2": "2.13.1",
+          "websockets": "17.2",
+          "cryptography": "50.0.2",
+          "fastapi": "0.142.2",
+          "starlette": "1.7.0",
+          "uvicorn": "0.54.0",
+          "mcp": "2.3.0",
+          "numpy": "2.5.3"
+        },
+        "all_direct_runtime_pins_match_actual_requirements_lock": true,
+        "transitive_closure": "Not reimplemented; existing lock generation/gates and actual offline qualification still own it."
+      },
+      "shared_parser_regex_exact": true
+    }
+  },
+  "effective_inputs": {
+    "pyproject.toml": {
+      "sha256": "fd336fa77e0d008be3752045ba96c9758c4ba71c7f51abd774e6771afbc18cf9",
+      "bytes": 39899,
+      "lines": 677
+    },
+    "requirements.lock": {
+      "sha256": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+      "bytes": 8721,
+      "lines": 134
+    },
+    "deps/lock-manifest.json": {
+      "sha256": "98d04f1b85a53721276516289fec712c6f27758f8768e4875a3458bb70ad7aa9",
+      "bytes": 68365,
+      "lines": 2240
+    },
+    "scripts/lock.py": {
+      "sha256": "29eb3253995a9ed261b211d5363d7cfc96223e5af54784499db15a97c4ac9dda",
+      "bytes": 48719,
+      "lines": 1084
+    },
+    "tests/conftest.py": {
+      "sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+      "bytes": 4067,
+      "lines": 78
+    }
+  },
+  "old_evidence_qualification": "Only these two owned production modules changed; exact test5fa6/init892e held. Kernel/IMAGE/control runner source is outside ownership; author performed no edits there. ROOT Git/archive is authoritative for the whole-tree binding, including other owners disjoint work.",
+  "pending": [
+    "Independent incremental review by phase9 (author cannot self-review)",
+    "ROOT FIRSTFIXED12 actual native on frozen source",
+    "Actual Linux offline two-wheel-build/two-pack and source package resource proof",
+    "Remaining L10 release tool/client/install/activate/rollback/gates and whole phase obligations"
+  ],
+  "actions": "Author only edited owned2 and canonical cache. Ruff/format/mypy executed; no native/pytest/product package imports/pip/Docker/Git/HANDOFF/metadata/provider/router actions."
+}

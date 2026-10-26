@@ -1,0 +1,60 @@
+{
+  "status": "FROZEN_OWN2_PRODUCTION_STATIC_GREEN_FIRST_FIXED12_AND_INDEPENDENT_REVIEW_PENDING",
+  "claim": "main45226d2a/L9 3ff3b3d5",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-supervisor-runtime\\CRYPTO",
+  "source": {
+    "deploy/router/release_manifest.py": {
+      "sha256": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb",
+      "bytes": 30915,
+      "lines": 795
+    },
+    "scripts/deploy/build_bundle.py": {
+      "sha256": "53c923551c07b6023d519de8b6ccfc033a08b04f8fcc1963570fe7c41a9d0c6d",
+      "bytes": 22636,
+      "lines": 556
+    }
+  },
+  "test_and_init_HELD": {
+    "tests/unit/deploy/test_bundle.py": {
+      "sha256": "5fa6dc740b57271ca5ac6a4df57d8f198a92e94dd820a45a20dbb99a81fc6abe",
+      "bytes": 25650,
+      "lines": 647
+    },
+    "scripts/deploy/__init__.py": {
+      "sha256": "892eddaa42539ae499ab91404b3048b823b2a1a1262fbd6ea768072b1c51ad85",
+      "bytes": 82,
+      "lines": 1
+    }
+  },
+  "expected_first_fixed_functions": 10,
+  "expected_first_fixed_cases": 12,
+  "static_green": [
+    "ruff",
+    "format",
+    "mypy"
+  ],
+  "evidence": {
+    "source-proof-production.json": {
+      "sha256": "bb46d48202b41c3532398c88cf603134f728886600d889e6773bf4a56976820c",
+      "bytes": 6923,
+      "lines": 148
+    },
+    "static-production.json": {
+      "sha256": "08632ba0438f35ccd7f02a4da7bf5679c8dd70ee9cd023a916268e966ef03d73",
+      "bytes": 1754,
+      "lines": 62
+    },
+    "selectors-first-fixed.json": {
+      "sha256": "b62a992c3923c495921125aceebf7c0499c81f912a4e2d3769ec9e3054681440",
+      "bytes": 3535,
+      "lines": 46
+    }
+  },
+  "baseline": {
+    "sha256": "f7e7a6224d011fadc947721ed51af675e17759026a195246cf74cbd0c18d6164",
+    "bytes": 2570,
+    "lines": 62
+  },
+  "scope": "Close3 independent source findings only; no test/assertion/payload/grant/metadata/IMAGE/kernel/controlrunner changes. No new resolver, authority/READY or activation/install/deploy.",
+  "ROOT_next": "Commit/archive exact2, obtain incremental independent review, run FIRSTFIXED12 only (newfailed6+oldaffected6). Preserve original44PASS and new6FAIL; then actual offline build/determinism/resource and complete L10 duties remain."
+}

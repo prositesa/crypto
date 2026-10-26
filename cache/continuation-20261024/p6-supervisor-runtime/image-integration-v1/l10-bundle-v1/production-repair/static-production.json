@@ -1,0 +1,62 @@
+{
+  "source": {
+    "deploy/router/release_manifest.py": {
+      "sha256": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb",
+      "bytes": 30915,
+      "lines": 795
+    },
+    "scripts/deploy/build_bundle.py": {
+      "sha256": "53c923551c07b6023d519de8b6ccfc033a08b04f8fcc1963570fe7c41a9d0c6d",
+      "bytes": 22636,
+      "lines": 556
+    }
+  },
+  "results": [
+    {
+      "label": "ruff",
+      "exit": 0,
+      "output": "All checks passed!\n",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "deploy/router/release_manifest.py",
+        "scripts/deploy/build_bundle.py"
+      ]
+    },
+    {
+      "label": "format",
+      "exit": 0,
+      "output": "2 files already formatted\n",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--no-cache",
+        "deploy/router/release_manifest.py",
+        "scripts/deploy/build_bundle.py"
+      ]
+    },
+    {
+      "label": "mypy",
+      "exit": 0,
+      "output": "Success: no issues found in 2 source files\n",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-m",
+        "mypy",
+        "--follow-imports=silent",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-supervisor-runtime\\image-integration-v1\\l10-bundle-v1\\production-repair\\mypy-cache",
+        "deploy/router/release_manifest.py",
+        "scripts/deploy/build_bundle.py"
+      ]
+    }
+  ],
+  "source_changes_after_static": false,
+  "qualification": "Actual owned2 Ruff/format/mypy only; no native product import/build/tests by author."
+}

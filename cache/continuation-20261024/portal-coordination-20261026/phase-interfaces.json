@@ -1,0 +1,128 @@
+{
+  "kind": "Existing product/source interface coordination; no new product scope or acceptance waiver",
+  "authorization": "User2026-10-26 confirms Kimi P17 owner; ROOT coordinates portal and continues5-16 toward requested today target, with documentation/no duplication.",
+  "kimi_current_claim": {
+    "session": "session_bf64e024-0103-4fc4-8e5a-23450d8276af",
+    "branch": "kimi/p17-portal-view",
+    "active_owned_files": [
+      "src/trader_domain/portal_view.py",
+      "tests/unit/domain/test_portal_view.py"
+    ],
+    "root_rule": "No edits to these files or duplicate portal implementation; broader interfaces require disjoint board ownership."
+  },
+  "phase_interfaces": [
+    {
+      "phase": 5,
+      "subject": "Orders and reconciliation",
+      "portal_needs": "Intents/orders/fills; venue/product/account; risk reason; protection; confirmed costs; UNKNOWN/PENDING/incidents and source age.",
+      "binding": "Existing actual typed contract+producer; missing data UNKNOWN/not ready, no synthetic financial/acceptance values."
+    },
+    {
+      "phase": 6,
+      "subject": "ChatGPT provider",
+      "portal_needs": "Official auth/entitlement/model/account email for actual runtime UID; auth is not runtime readiness.",
+      "binding": "Existing actual typed contract+producer; missing data UNKNOWN/not ready, no synthetic financial/acceptance values."
+    },
+    {
+      "phase": 7,
+      "subject": "Claude provider",
+      "portal_needs": "Same provider contract, budget/rate-limit/error/auth-required, never credential/raw auth-file exposure.",
+      "binding": "Existing actual typed contract+producer; missing data UNKNOWN/not ready, no synthetic financial/acceptance values."
+    },
+    {
+      "phase": 8,
+      "subject": "Gemini provider",
+      "portal_needs": "Same provider contract; missing facts stay UNKNOWN, no guessed account identity.",
+      "binding": "Existing actual typed contract+producer; missing data UNKNOWN/not ready, no synthetic financial/acceptance values."
+    },
+    {
+      "phase": 9,
+      "subject": "Routing and ensemble",
+      "portal_needs": "Brain/provider/account/role/work/parent/context/cycle, queue/fallback/cost/timeout and correlation; same-family workers do not inflate quorum/n_eff.",
+      "binding": "Existing actual typed contract+producer; missing data UNKNOWN/not ready, no synthetic financial/acceptance values."
+    },
+    {
+      "phase": 10,
+      "subject": "Opportunity detection",
+      "portal_needs": "Scans/candidates/ranking, freshness and evidence-backed reasons, rejection/NO_TRADE and actual queue.",
+      "binding": "Existing actual typed contract+producer; missing data UNKNOWN/not ready, no synthetic financial/acceptance values."
+    },
+    {
+      "phase": 11,
+      "subject": "Position management",
+      "portal_needs": "Positions/protection, management and exit causes, pending effects and confirmed fills; Risk/Execution own actions.",
+      "binding": "Existing actual typed contract+producer; missing data UNKNOWN/not ready, no synthetic financial/acceptance values."
+    },
+    {
+      "phase": 12,
+      "subject": "Backtesting",
+      "portal_needs": "Dataset/run/version/mode, costs/funding/slippage/latency assumptions, in/out-of-sample and validation state.",
+      "binding": "Existing actual typed contract+producer; missing data UNKNOWN/not ready, no synthetic financial/acceptance values."
+    },
+    {
+      "phase": 13,
+      "subject": "Paper trading",
+      "portal_needs": "Explicit PAPER ledger/equity/trades/rejections/costs and assumptions; separate actual exchange balance.",
+      "binding": "Existing actual typed contract+producer; missing data UNKNOWN/not ready, no synthetic financial/acceptance values."
+    },
+    {
+      "phase": 14,
+      "subject": "Learning",
+      "portal_needs": "Autopsies/evidence, proposed/applied change with before/after/reason/version and allowed adaptive bounds; hard limits human-owned.",
+      "binding": "Existing actual typed contract+producer; missing data UNKNOWN/not ready, no synthetic financial/acceptance values."
+    },
+    {
+      "phase": 15,
+      "subject": "Strategy Lab",
+      "portal_needs": "Candidate/experiment/parameters, walk-forward/out-of-sample/paper evidence and promotion eligibility; missing results honest.",
+      "binding": "Existing actual typed contract+producer; missing data UNKNOWN/not ready, no synthetic financial/acceptance values."
+    },
+    {
+      "phase": 16,
+      "subject": "Champion/Challenger",
+      "portal_needs": "Champion/challenger, matched evidence, promotion/demotion decision and audit reasons; no invented acceptance.",
+      "binding": "Existing actual typed contract+producer; missing data UNKNOWN/not ready, no synthetic financial/acceptance values."
+    }
+  ],
+  "common_fields": [
+    "source/version/contract identity",
+    "venue/product/account/mode",
+    "as-of/freshness",
+    "status/reason including UNKNOWN",
+    "provider/role/work/parent/context when applicable",
+    "Decimal amount and unit",
+    "decision/order/audit correlation",
+    "authorization distinct from display/readiness"
+  ],
+  "authorities": [
+    "master-prompt M11/M20/M25/M52/M53/M56/M57/M62/M65/M66/M77/M79/M80/M81/M84/M85",
+    "current RULES-PRECEDENCE",
+    "existing P17 PLAN later amendments",
+    "existing brain PLAN BR-REF1..7",
+    "HANDOFF current Now/work board"
+  ],
+  "actual_limits": [
+    "Core service mergedPR23 is not a portal server.",
+    "Current inventory has no portal ASGI/__main__ host; trader_dash skeleton is not deployed.",
+    "P5E3/runtime producers incomplete; pure component passes cannot manufacture READY.",
+    "Trader sign-ins do not prove isolated UID/role entitlement."
+  ],
+  "router_observation": {
+    "checked_utc": "2026-10-26T20:08:32.128301+00:00",
+    "router": "172.31.0.2",
+    "planned_url": "https://172.31.0.2",
+    "ssh_22_reachable": true,
+    "tcp_client_443_80_8443": "TIMEOUT",
+    "kernel_listen_tcp_ports": [
+      22
+    ],
+    "kernel_listen_tcp6_ports": [
+      22
+    ],
+    "method": "Read-only Windows OpenSSH python3 /proc/net/tcp{,6}, exit0; ss unavailable exit1",
+    "product_ready": false,
+    "router_files_modified": false
+  },
+  "delivery": "Shared HANDOFF + existing P17PLAN. No Kimi thread exposed by Codex list_threads; existing Kimi session has no wire.jsonl. ACK PENDING, not a falsely claimed chat delivery.",
+  "next_for_kimi": "Read pinned packet/current actual contracts; ACK in SAME HANDOFF. Before expanding FN0, identify exact missing producer/contract and coordinate file ownership."
+}

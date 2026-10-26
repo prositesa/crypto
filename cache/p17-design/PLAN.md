@@ -2035,3 +2035,16 @@ Counts by primary label: unchanged (CONTRADICTED 1, NOT WEB-VERIFIABLE 22, STILL
 
 **REJECTED (no change):**
 - P17-08 compression.zstd in the Python 3.14 base image (:1553, :1893; lane D entry :1979). Finding: VERIFIED is inferred from the build dependencies, and the template read is 3.14.9 while the project pins 3.14.8. Reason: not a defect. The evidence file already states both limits, and the lane D plan impact already adds the build check (import compression.zstd), which the reviewer also keeps as the real confirmation for the pinned digest. Re-checked 2026-10-23: the 3.14.8 revision of the same template (https://raw.githubusercontent.com/docker-library/python/7cc547b3ff/3.14/slim-trixie/Dockerfile, commit of 2026-10-01) also installs libzstd-dev, and upstream commit a83345bce8 (2025-10-08) is titled "Add "zstd" library during build to support "zstd" module in stdlib". Verdict VERIFIED and plan impact stand.
+
+
+## ROOT / Kimi phase-interface coordination (2026-10-26)
+
+User assigns Phase17 portal to Kimi and ROOT to finish5-16 with evidence/no duplication. Active FN0 two-file ownership stays isolated. ROOT owns upstream execution/runtime/release, not those portal files.
+
+Packet `.cache/continuation-20261024/portal-coordination-20261026/phase-interfaces.json`, SHA256 `acb4d0ba23661bdec243112b056c01f186c3dda38b5136fc143acea21fa79288`, maps5-16 display data and actual readiness. It adds no product grant or scope. Read later amendments above; opening Binance-only/two-container prose is historical where superseded.
+
+Read models carry source/version, as-of/freshness, actual mode and UNKNOWN/missing/error reasons. Actions use existing Core verbs/human switches; display is not authority or acceptance. Never synthetic balances, fills, account identity or READY. Provider account email differs from alert sender/recipient.
+
+Actual router: TCP22 only; https://172.31.0.2 is not serving a portal. Core/portal host/release/bootstrap need wiring and independent acceptance.
+
+Kimi: read packet and ACK in SAME HANDOFF; identify exact missing upstream producer/contract before implementing adapters. ROOT updates source/evidence as work closes. No exposed Kimi chat exists in Codex; shared-board receipt remains ACKpending.

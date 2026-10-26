@@ -1,0 +1,37 @@
+{
+  "status": "FROZEN_PRODUCTION_SOURCE_STATIC_GREEN_FIXED_NATIVE_AND_INDEPENDENT_REVIEW_ACTUAL_CONTROLS_PENDING",
+  "claim_main": "45226d2a",
+  "claim_L9": "3ff3b3d5",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-supervisor-runtime\\CRYPTO",
+  "source_path": "scripts/container_checks.py",
+  "source_sha256": "c292be5b914ebfa64e630d1f5e136fccf0e0810ce58670ba6b20dabe32e82989",
+  "test_held_sha256": "35dd676a57cc4db66ac0170b561b11edec767460ba36cc42162c3b1ff6b52bff",
+  "baseline": "Actual source4ed304b7/Python3.14.8/80PASS+24genuineFAIL retained; f43a145234ec9c7b2cf99a356062fe95b461bba36bdf869a2346042c43058b6c. Not fresh repaired qualification.",
+  "static": "GREEN Ruff check --no-cache/format --check --no-cache/mypy --no-incremental actual frozen source/currentWT config",
+  "first_fixed_candidates": 46,
+  "native_selector_file": "selection-production.json",
+  "retained_unaffected_passes": 58,
+  "current_runtime_outcome": "UNQUALIFIED_PENDING_ROOT",
+  "whole_L9_C1_C7_phase_complete": false,
+  "worker_native_Docker_Git_Handoff_router_provider": 0,
+  "unfinished": [
+    "ROOT commit/HANDOFF/first-fixed46 on exact frozen source",
+    "Independent incremental source review, including new bounded capture/actual log profile",
+    "ROOT actual immutable0331 image control; no new image source and no rebuild justified from this script-only delta",
+    "C1/C3/C4 actual observations, missing realCore/C2/fullC4/C5-C7/L10/fullL9 remain separate obligations"
+  ],
+  "artifacts": {
+    "causal-baseline-before.json": "eb569b9f98c6091cb7f9b0cbe2376cc5787c8c0b2e52a4627b14cddb24dbc8fa",
+    "source-proof-production.json": "5624ec299e10a8f4a3422481afef970343df39131f2187619a042002afa8562b",
+    "production-source.diff": "e0e1c0381541ced08348d486e0c40bfdd77b8b2f852713bf8f9793076220cc5c",
+    "inverse-source-ast.py": "0d2e424931b86c600ffda8281e3b805442c3f047374b9836ae1df934a2066e44",
+    "selection-production.json": "511fe1da9fddacf40beb216c0b96aaa1c19894ddfe73de95897598cb2956fc8a",
+    "protected-held.json": "4ce266ac7ef855601b5c86de46ebdb25d4d484b343897605c98e7ebf5f388e45",
+    "ruff-format.json": "ff9675d206eb7957518335a69c4e70e25d80502b0007dded2ca849b1d3a45c89",
+    "mypy.json": "ac684386e2ac4f7ce1def0b515fb434a1e33f71369584fadcf9fecbf86208e56",
+    "ruff-format-qualified.json": "19c289fe19033d6cad552e805d6b7fce4a532c5bf29e03bda9d4fa8229736b0f",
+    "mypy-qualified.json": "6147a862dee5786573d61e98c2131176d9bbefc4d67cd5efc0c9f03748262498",
+    "ruff-format-frozen.json": "02c69f75d1979ef6468295a0fa04adb390e0652b71f204af6aee5e9c6c7aebc0",
+    "mypy-frozen.json": "39963e7d5b6a5f3ceb41453c58d326d275e6f996780282a66d58427303c30226"
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "failed24_exact_native_ids": [
+    "tests/unit/deploy/test_container_checks.py::test_valid_diff_id_cannot_hide_canary_in_layer_metadata[symlink]",
+    "tests/unit/deploy/test_container_checks.py::test_valid_diff_id_cannot_hide_canary_in_layer_metadata[pax]",
+    "tests/unit/deploy/test_container_checks.py::test_log_tail_cannot_certify_complete_clean_history",
+    "tests/unit/deploy/test_container_checks.py::test_missing_host_config_negative_is_not_observed_isolation[Binds]",
+    "tests/unit/deploy/test_container_checks.py::test_missing_host_config_negative_is_not_observed_isolation[PortBindings]",
+    "tests/unit/deploy/test_container_checks.py::test_missing_host_config_negative_is_not_observed_isolation[PublishAllPorts]",
+    "tests/unit/deploy/test_container_checks.py::test_missing_host_config_negative_is_not_observed_isolation[CapAdd]",
+    "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[Binds-False]",
+    "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[Binds-0]",
+    "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[Binds-]",
+    "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[Binds-value3]",
+    "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[PortBindings-False]",
+    "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[PortBindings-0]",
+    "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[PortBindings-]",
+    "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[PortBindings-value7]",
+    "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[PublishAllPorts-None]",
+    "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[PublishAllPorts-0]",
+    "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[PublishAllPorts-]",
+    "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[PublishAllPorts-value11]",
+    "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[PublishAllPorts-value12]",
+    "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[CapAdd-False]",
+    "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[CapAdd-0]",
+    "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[CapAdd-]",
+    "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[CapAdd-value16]"
+  ],
+  "affected_prior_pass_functions": [
+    {
+      "selector": "tests/unit/deploy/test_container_checks.py::test_layer_scan_detects_encoded_master_forms_without_extracting",
+      "candidates": 4,
+      "reason": "raw-layer scan/digest now includes all headers; retain existing regular and encoded payload results"
+    },
+    {
+      "selector": "tests/unit/deploy/test_container_checks.py::test_archive_config_digest_must_match_selected_image",
+      "candidates": 1,
+      "reason": "config binding still precedes newly widened decoded-byte scan"
+    },
+    {
+      "selector": "tests/unit/deploy/test_container_checks.py::test_layer_tampering_cannot_keep_selected_image_config_identity",
+      "candidates": 1,
+      "reason": "_layer_digest returns digest plus scan result; tamper refusal must remain"
+    },
+    {
+      "selector": "tests/unit/deploy/test_container_checks.py::test_namespace_profile_refuses_widened_or_foreign_resources",
+      "candidates": 8,
+      "reason": "negative HostConfig schema changes; old forbidden binds/caps/ports/image/network cases must remain refused"
+    },
+    {
+      "selector": "tests/unit/deploy/test_container_checks.py::test_native_empty_host_config_facts_remain_distinct_from_missing",
+      "candidates": 7,
+      "reason": "legitimate native empty/null/False positives must survive stricter required-field checks"
+    },
+    {
+      "selector": "tests/unit/deploy/test_container_checks.py::test_docker_error_receipts_never_persist_stdout_stderr_or_arguments",
+      "candidates": 1,
+      "reason": "Docker.call adds a log-only bounded branch; existing nonlog subprocess/receipt redaction fallthrough must remain"
+    }
+  ],
+  "first_fixed_ROOT_selectors": [
+    "tests/unit/deploy/test_container_checks.py::test_valid_diff_id_cannot_hide_canary_in_layer_metadata[symlink]",
+    "tests/unit/deploy/test_container_checks.py::test_valid_diff_id_cannot_hide_canary_in_layer_metadata[pax]",
+    "tests/unit/deploy/test_container_checks.py::test_log_tail_cannot_certify_complete_clean_history",
+    "tests/unit/deploy/test_container_checks.py::test_missing_host_config_negative_is_not_observed_isolation[Binds]",
+    "tests/unit/deploy/test_container_checks.py::test_missing_host_config_negative_is_not_observed_isolation[PortBindings]",
+    "tests/unit/deploy/test_container_checks.py::test_missing_host_config_negative_is_not_observed_isolation[PublishAllPorts]",
+    "tests/unit/deploy/test_container_checks.py::test_missing_host_config_negative_is_not_observed_isolation[CapAdd]",
+    "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[Binds-False]",
+    "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[Binds-0]",
+    "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[Binds-]",
+    "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[Binds-value3]",
+    "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[PortBindings-False]",
+    "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[PortBindings-0]",
+    "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[PortBindings-]",
+    "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[PortBindings-value7]",
+    "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[PublishAllPorts-None]",
+    "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[PublishAllPorts-0]",
+    "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[PublishAllPorts-]",
+    "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[PublishAllPorts-value11]",
+    "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[PublishAllPorts-value12]",
+    "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[CapAdd-False]",
+    "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[CapAdd-0]",
+    "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[CapAdd-]",
+    "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[CapAdd-value16]",
+    "tests/unit/deploy/test_container_checks.py::test_layer_scan_detects_encoded_master_forms_without_extracting",
+    "tests/unit/deploy/test_container_checks.py::test_archive_config_digest_must_match_selected_image",
+    "tests/unit/deploy/test_container_checks.py::test_layer_tampering_cannot_keep_selected_image_config_identity",
+    "tests/unit/deploy/test_container_checks.py::test_namespace_profile_refuses_widened_or_foreign_resources",
+    "tests/unit/deploy/test_container_checks.py::test_native_empty_host_config_facts_remain_distinct_from_missing",
+    "tests/unit/deploy/test_container_checks.py::test_docker_error_receipts_never_persist_stdout_stderr_or_arguments"
+  ],
+  "candidate_count": 46,
+  "failed_repair": 24,
+  "affected_prior_pass": 22,
+  "retained_prior_pass_unaffected": 58,
+  "historical_baseline_total": 104,
+  "reason": "Run only genuine failed24 plus22 concretely affected prior passes; no whole104 repeat. Tests remain byte-held.",
+  "pending_separate_actual_Docker_scope": "New bounded Popen stream/EOF/timeout control, explicit lossless log profile plus owned stop and native stopped-state observation are not validated by FakeDocker. ROOT actual0331 control after source review/native; no actual control or C1/C3/C4 pass here.",
+  "worker_native": 0
+}

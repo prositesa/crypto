@@ -1,0 +1,54 @@
+[
+  {
+    "tag": "delete",
+    "before_lines": [
+      43,
+      46
+    ],
+    "after_lines": [
+      43,
+      43
+    ],
+    "restore_before_utf8": "_DIST: Final = re.compile(\n    r\"([A-Za-z0-9_.-]+)==([0-9][A-Za-z0-9.!+_]*)(?:\\s*;\\s*extra\\s*==\\s*[\\\"']([A-Za-z0-9_.-]+)[\\\"'])?\"\n)\n",
+    "replace_after_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "tag": "insert",
+    "before_lines": [
+      216,
+      216
+    ],
+    "after_lines": [
+      213,
+      217
+    ],
+    "restore_before_utf8": "",
+    "replace_after_sha256": "54db50421a56f9c3cbd225a37a773b679688e344256f8f54d015f04cb110b936"
+  },
+  {
+    "tag": "replace",
+    "before_lines": [
+      249,
+      260
+    ],
+    "after_lines": [
+      250,
+      251
+    ],
+    "restore_before_utf8": "    rows: list[str] = message.get_all(\"Requires-Dist\", [])\n    result = set()\n    for row in rows:\n        match = _DIST.fullmatch(row)\n        if match is None:\n            raise rm.BundleError(\"bundle wheel dependency metadata refused\")\n        extra = None if match[3] is None else rm.canonical_name(match[3])\n        result.add((rm.canonical_name(match[1]), rm.release_version(match[2]), extra))\n    if len(rows) != len(result):\n        raise rm.BundleError(\"bundle duplicate wheel dependency metadata\")\n    return frozenset(result)\n",
+    "replace_after_sha256": "d99a16cbad14a2a4cb1436942fb43bd629e5126c34bfedc1d98db8f9a95d9602"
+  },
+  {
+    "tag": "insert",
+    "before_lines": [
+      344,
+      344
+    ],
+    "after_lines": [
+      335,
+      336
+    ],
+    "restore_before_utf8": "",
+    "replace_after_sha256": "471755eadf9fa0379f2db33d50d60b925edd8e7c1901c9a4a686bd2f2d376d97"
+  }
+]

@@ -1,0 +1,108 @@
+suppressible-exception: Use `contextlib.suppress(OSError)` instead of `try`-`except`-`pass`
+   --> deploy\router\supervisor_image.py:292:17
+    |
+290 |               fd = int(entry.name)
+291 |               if fd > FD3:
+292 | /                 try:
+293 | |                     os.close(fd)
+294 | |                 except OSError:
+295 | |                     pass
+    | |________________________^
+296 |           command = spec.command()
+297 |           os.execve(command[0], command, spec.environment())  # noqa: S606 -- Trusted fixed wrapper.
+    |
+help: Replace `try`-`except`-`pass` with `with contextlib.suppress(OSError): ...`
+
+suppressible-exception: Use `contextlib.suppress(OSError)` instead of `try`-`except`-`pass`
+   --> deploy\router\supervisor_image.py:300:9
+    |
+298 |       finally:
+299 |           keys.close()
+300 | /         try:
+301 | |             os.close(FD3)
+302 | |         except OSError:
+303 | |             pass
+    | |________________^
+help: Replace `try`-`except`-`pass` with `with contextlib.suppress(OSError): ...`
+
+replace-stdout-stderr: Prefer `capture_output` over sending `stdout` and `stderr` to `PIPE`
+   --> deploy\router\supervisor_image.py:308:14
+    |
+306 |   def _portal_command(k: Kernel, argv: tuple[str, ...], directory: Path) -> bytes:
+307 |       spec = k.ServiceSpec("portal", argv, directory)
+308 |       result = subprocess.run(  # noqa: S603 -- Fixed local openssl through declared uid/cap drop.
+    |  ______________^
+309 | |         spec.command(),
+310 | |         cwd=directory,
+311 | |         env=spec.environment(),
+312 | |         stdout=subprocess.PIPE,
+313 | |         stderr=subprocess.PIPE,
+314 | |         timeout=30,
+315 | |         check=False,
+316 | |         umask=0o077,
+317 | |     )
+    | |_____^
+318 |       if result.returncode:
+319 |           raise ImageError("IMAGE TLS command refused")
+    |
+help: Replace with `capture_output` keyword argument
+
+suppressible-exception: Use `contextlib.suppress(FileNotFoundError)` instead of `try`-`except`-`pass`
+   --> deploy\router\supervisor_image.py:395:17
+    |
+393 |           if temporary is not None:
+394 |               for name in ("key.pem", "cert.pem"):
+395 | /                 try:
+396 | |                     (temporary / name).unlink()
+397 | |                 except FileNotFoundError:
+398 | |                     pass
+    | |________________________^
+399 |               temporary.rmdir()
+400 |           root.close()
+    |
+help: Replace `try`-`except`-`pass` with `with contextlib.suppress(FileNotFoundError): ...`
+
+raise-within-try: Abstract `raise` to an inner function
+   --> deploy\router\supervisor_image.py:491:13
+    |
+489 |             return 0
+490 |         if words not in {("--serve",), ("--serve", "--strict-modes-no")}:
+491 |             raise ImageError("IMAGE arguments refused")
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+492 |         run_services(k, None, strict_modes_no=words[-1] == "--strict-modes-no")
+493 |         return 0
+    |
+
+try-consider-else: Consider moving this statement to an `else` block
+   --> deploy\router\supervisor_image.py:493:9
+    |
+491 |             raise ImageError("IMAGE arguments refused")
+492 |         run_services(k, None, strict_modes_no=words[-1] == "--strict-modes-no")
+493 |         return 0
+    |         ^^^^^^^^
+494 |     except Exception:  # noqa: BLE001 -- Never echo native errors, argv, child output or keys.
+495 |         sys.stderr.write("IMAGE operation refused\n")
+    |
+
+unused-function-argument: Unused function argument: `pid`
+   --> tests\unit\deploy\test_image_supervisor.py:210:24
+    |
+208 |     )
+209 |
+210 |     def forbidden_kill(pid: int, number: int) -> None:
+    |                        ^^^
+211 |         raise AssertionError("invalid facts must fail before signal check")
+    |
+
+unused-function-argument: Unused function argument: `number`
+   --> tests\unit\deploy\test_image_supervisor.py:210:34
+    |
+208 |     )
+209 |
+210 |     def forbidden_kill(pid: int, number: int) -> None:
+    |                                  ^^^^^^
+211 |         raise AssertionError("invalid facts must fail before signal check")
+    |
+
+Found 8 errors.
+No fixes available (4 hidden fixes can be enabled with the `--unsafe-fixes` option).

@@ -1,0 +1,48 @@
+line-too-long: Line too long (102 > 100)
+  --> tests\unit\deploy\test_image_supervisor.py:41:101
+   |
+39 | )
+40 | def test_malformed_transport_is_fixed_bounded_and_never_echoes_value(block: bytes) -> None:
+41 |     assert image.payload_from_initial_environment(bytearray(block)) == b"current=invalid-key\nnext=\n"
+   |                                                                                                     ^^
+
+line-too-long: Line too long (109 > 100)
+  --> tests\unit\deploy\test_image_supervisor.py:65:101
+   |
+63 | def test_wrapper_rejects_second_key_fd_and_no_native_routes_are_called() -> None:
+64 |     with pytest.raises(image.ImageError, match="arguments"):
+65 |         image.wrapper_command(cast("image.Kernel", kernel), "vault", Path("/release"), ("--vault-key-fd=9",))
+   |                                                                                                     ^^^^^^^^^
+
+line-too-long: Line too long (104 > 100)
+   --> tests\unit\deploy\test_image_supervisor.py:152:101
+    |
+152 | @pytest.mark.parametrize("fault", ["stale", "future", "bool-pid", "zombie", "wrong-parent", "stopping"])
+    |                                                                                                     ^^^^
+153 | def test_liveness_fails_closed_for_partial_or_stale_process_facts(
+154 |     monkeypatch: pytest.MonkeyPatch, fault: str,
+    |
+
+unused-function-argument: Unused function argument: `pid`
+   --> tests\unit\deploy\test_image_supervisor.py:178:24
+    |
+176 |                      999 if fault == "wrong-parent" and pid == 21 else 20, 100),
+177 |     )
+178 |     def forbidden_kill(pid: int, number: int) -> None:
+    |                        ^^^
+179 |         raise AssertionError("invalid facts must fail before signal check")
+180 |     monkeypatch.setattr(image.os, "kill", forbidden_kill)
+    |
+
+unused-function-argument: Unused function argument: `number`
+   --> tests\unit\deploy\test_image_supervisor.py:178:34
+    |
+176 |                      999 if fault == "wrong-parent" and pid == 21 else 20, 100),
+177 |     )
+178 |     def forbidden_kill(pid: int, number: int) -> None:
+    |                                  ^^^^^^
+179 |         raise AssertionError("invalid facts must fail before signal check")
+180 |     monkeypatch.setattr(image.os, "kill", forbidden_kill)
+    |
+
+Found 5 errors.

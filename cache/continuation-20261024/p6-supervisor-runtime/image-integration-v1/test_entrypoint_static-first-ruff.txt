@@ -1,0 +1,41 @@
+line-too-long: Line too long (595 > 100)
+  --> tests\unit\deploy\test_entrypoint_static.py:35:101
+   |
+34 | …
+35 | …47", "strict_refusals": "1c6f4a590c8b9cd00d82ee849…47d77bab30e9e9a1d9662ad2ab1e0b7a1c5086ac7c7"}
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^…^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+36 | …
+37 | …
+   |
+
+line-too-long: Line too long (104 > 100)
+  --> tests\unit\deploy\test_entrypoint_static.py:47:101
+   |
+45 |     assert text.index("unset TRADER_VAULT_KEY TRADER_VAULT_KEY_NEXT") < text.index("set -eu")
+46 |     assert "export _trader" not in text
+47 |     assert "3<<VAULT_PAYLOAD &\ncurrent=${_trader_current}\nnext=${_trader_next}\nVAULT_PAYLOAD" in text
+   |                                                                                                     ^^^^
+48 |     assert 'if [ "${#candidate}" -gt 55 ]; then candidate=invalid-key; fi' in text
+49 |     assert "env --default-signal=INT,QUIT -i" in text
+   |
+
+line-too-long: Line too long (104 > 100)
+  --> tests\unit\deploy\test_entrypoint_static.py:81:101
+   |
+79 |     assert "usermod --append --groups coresock core" in docker
+80 |     assert "usermod --append --groups coresock,supctl deploy" in docker
+81 |     assert "systemd-standalone-sysusers openssh-server tini nodejs npm ca-certificates tzdata" in docker
+   |                                                                                                     ^^^^
+82 |     assert "find / -xdev -perm /6000 -type f -exec chmod a-s {} +" in docker
+83 |     assert 'ENTRYPOINT ["/usr/local/sbin/trader-vps-entrypoint"]' in docker
+   |
+
+line-too-long: Line too long (145 > 100)
+  --> tests\unit\deploy\test_entrypoint_static.py:91:101
+   |
+89 | …", "bootstrap.toml",
+90 | …
+91 | …ytes()).hexdigest() == "28b72b630f920a8135fc38a89fa40c6fb5cab311177a21943faf9bacc99dd5d0"
+   |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Found 19 errors (15 fixed, 4 remaining).

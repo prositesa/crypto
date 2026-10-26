@@ -1,0 +1,8 @@
+deploy\router\supervisor_image.py:208: error: Invalid index type "bytearray" for "dict[bytes, bytes]"; expected type "bytes"  [index]
+deploy\router\supervisor_image.py:208: error: Incompatible types in assignment (expression has type "bytearray", target has type "bytes")  [assignment]
+deploy\router\supervisor_image.py:428: error: Incompatible types in assignment (expression has type "tuple[ServiceSpec, ...]", variable has type "tuple[ServiceSpec]")  [assignment]
+tests\unit\deploy\test_image_supervisor.py:118: error: Module "deploy.router.supervisor_image" does not explicitly export attribute "sys"  [attr-defined]
+tests\unit\deploy\test_image_supervisor.py:167: error: Module "deploy.router.supervisor_image" does not explicitly export attribute "os"  [attr-defined]
+tests\unit\deploy\test_image_supervisor.py:213: error: Module "deploy.router.supervisor_image" does not explicitly export attribute "os"  [attr-defined]
+tests\unit\deploy\test_image_supervisor.py:230: error: Module "deploy.router.supervisor_image" does not explicitly export attribute "subprocess"  [attr-defined]
+Found 7 errors in 2 files (checked 4 source files)

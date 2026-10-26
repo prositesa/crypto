@@ -1,0 +1,12 @@
+line-too-long: Line too long (106 > 100)
+  --> tests\unit\deploy\test_wrappers_static.py:30:101
+   |
+28 |     assert "exec env -i" in text
+29 |     assert "supervisor_image.py --health" in text
+30 |     assert all(word not in text for word in ("curl ", "wget ", "https://", "172.31.", "TRADER_VAULT_KEY"))
+   |                                                                                                     ^^^^^^
+31 |     caller = (DEPLOY / "supervisor_image.py").read_text(encoding="utf-8")
+32 |     assert "def liveness(" in caller
+   |
+
+Found 2 errors (1 fixed, 1 remaining).

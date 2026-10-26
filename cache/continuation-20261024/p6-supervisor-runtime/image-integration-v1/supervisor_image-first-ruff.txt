@@ -1,0 +1,126 @@
+line-too-long: Line too long (104 > 100)
+  --> deploy\router\supervisor_image.py:52:101
+   |
+50 | FD3: Final = 3
+51 | _HELD: Final = "HELD_RELEASE_DECLARATION_UNAVAILABLE"
+52 | _FINGERPRINT: Final = re.compile(r"sha256 Fingerprint=([0-9A-F]{2}(?::[0-9A-F]{2}){31})", re.IGNORECASE)
+   |                                                                                                     ^^^^
+53 | _ENV: Final = {
+54 |     "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+   |
+
+line-too-long: Line too long (104 > 100)
+   --> deploy\router\supervisor_image.py:251:101
+    |
+249 |     for path in (RELEASES, release, release / "venv", release / "venv/bin"):
+250 |         info = path.lstat()
+251 |         if not stat.S_ISDIR(info.st_mode) or info.st_uid not in {0, DEPLOY_UID} or info.st_mode & 0o022:
+    |                                                                                                     ^^^^
+252 |             raise ImageError("IMAGE wrapper release ownership refused")
+253 |     spec = wrapper_command(k, kind, release, arguments)
+    |
+
+suppressible-exception: Use `contextlib.suppress(OSError)` instead of `try`-`except`-`pass`
+   --> deploy\router\supervisor_image.py:267:17
+    |
+265 |               fd = int(entry.name)
+266 |               if fd > FD3:
+267 | /                 try:
+268 | |                     os.close(fd)
+269 | |                 except OSError:
+270 | |                     pass
+    | |________________________^
+271 |           command = spec.command()
+272 |           os.execve(command[0], command, spec.environment())  # noqa: S606 -- Trusted fixed wrapper.
+    |
+help: Replace `try`-`except`-`pass` with `with contextlib.suppress(OSError): ...`
+
+suppressible-exception: Use `contextlib.suppress(OSError)` instead of `try`-`except`-`pass`
+   --> deploy\router\supervisor_image.py:275:9
+    |
+273 |       finally:
+274 |           keys.close()
+275 | /         try:
+276 | |             os.close(FD3)
+277 | |         except OSError:
+278 | |             pass
+    | |________________^
+help: Replace `try`-`except`-`pass` with `with contextlib.suppress(OSError): ...`
+
+replace-stdout-stderr: Prefer `capture_output` over sending `stdout` and `stderr` to `PIPE`
+   --> deploy\router\supervisor_image.py:283:14
+    |
+281 |   def _portal_command(k: Kernel, argv: tuple[str, ...], directory: Path) -> bytes:
+282 |       spec = k.ServiceSpec("portal", argv, directory)
+283 |       result = subprocess.run(  # noqa: S603 -- Fixed local openssl through declared uid/cap drop.
+    |  ______________^
+284 | |         spec.command(), cwd=directory, env=spec.environment(),
+285 | |         stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30, check=False, umask=0o077,
+286 | |     )
+    | |_____^
+287 |       if result.returncode:
+288 |           raise ImageError("IMAGE TLS command refused")
+    |
+help: Replace with `capture_output` keyword argument
+
+suppressible-exception: Use `contextlib.suppress(FileNotFoundError)` instead of `try`-`except`-`pass`
+   --> deploy\router\supervisor_image.py:335:17
+    |
+333 |           if temporary is not None:
+334 |               for name in ("key.pem", "cert.pem"):
+335 | /                 try:
+336 | |                     (temporary / name).unlink()
+337 | |                 except FileNotFoundError:
+338 | |                     pass
+    | |________________________^
+339 |               temporary.rmdir()
+340 |           root.close()
+    |
+help: Replace `try`-`except`-`pass` with `with contextlib.suppress(FileNotFoundError): ...`
+
+line-too-long: Line too long (101 > 100)
+   --> deploy\router\supervisor_image.py:360:101
+    |
+358 |             handles.append(k.SafeDirectory(path, uid))
+359 |         run, logs, state, heartbeat = handles
+360 |         argv = ("/usr/sbin/sshd", "-D", "-e") + (("-o", "StrictModes=no") if strict_modes_no else ())
+    |                                                                                                     ^
+361 |         specs = (k.ServiceSpec("sshd", argv, Path("/")),)
+362 |         build, poll = (0, None)
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> deploy\router\supervisor_image.py:364:101
+    |
+362 |         build, poll = (0, None)
+363 |         if declarations is not None:
+364 |             specs, build, poll = declarations.specs, declarations.built_utc_ns, declarations.watchdog_poll_s
+    |                                                                                                     ^^^^^^^^
+365 |             if specs[0].name != "sshd" or specs[0].argv != argv:
+366 |                 raise ImageError("IMAGE SSH declaration refused")
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> deploy\router\supervisor_image.py:418:13
+    |
+416 |             return 0
+417 |         if words not in {("--serve",), ("--serve", "--strict-modes-no")}:
+418 |             raise ImageError("IMAGE arguments refused")
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+419 |         run_services(k, None, strict_modes_no=words[-1] == "--strict-modes-no")
+420 |         return 0
+    |
+
+try-consider-else: Consider moving this statement to an `else` block
+   --> deploy\router\supervisor_image.py:420:9
+    |
+418 |             raise ImageError("IMAGE arguments refused")
+419 |         run_services(k, None, strict_modes_no=words[-1] == "--strict-modes-no")
+420 |         return 0
+    |         ^^^^^^^^
+421 |     except Exception:  # noqa: BLE001 -- Never echo native errors, argv, child output or keys.
+422 |         sys.stderr.write("IMAGE operation refused\n")
+    |
+
+Found 13 errors (3 fixed, 10 remaining).
+No fixes available (4 hidden fixes can be enabled with the `--unsafe-fixes` option).

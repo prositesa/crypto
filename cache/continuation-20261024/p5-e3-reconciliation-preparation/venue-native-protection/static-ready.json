@@ -1,0 +1,53 @@
+{
+  "source": {
+    "src/trader_domain/venue_protection.py": "eac527ad246fa61a7e35be8ef594a40f5167b6b1295ed8de585182ab498dbe6c",
+    "tests/unit/venues/test_protection_evidence.py": "4f60caa4d4d7e2eb73376c695c6de985bb5471165978fd86b7ff882cd9903a09"
+  },
+  "pins_held": true,
+  "results": [
+    {
+      "label": "ruff",
+      "exit": 0,
+      "output": "All checks passed!\n",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "src/trader_domain/venue_protection.py",
+        "tests/unit/venues/test_protection_evidence.py"
+      ]
+    },
+    {
+      "label": "format",
+      "exit": 0,
+      "output": "2 files already formatted\n",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--no-cache",
+        "src/trader_domain/venue_protection.py",
+        "tests/unit/venues/test_protection_evidence.py"
+      ]
+    },
+    {
+      "label": "mypy",
+      "exit": 0,
+      "output": "Success: no issues found in 2 source files\n",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-m",
+        "mypy",
+        "--follow-imports=silent",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e3-reconciliation-preparation\\venue-native-protection\\mypy-cache",
+        "src/trader_domain/venue_protection.py",
+        "tests/unit/venues/test_protection_evidence.py"
+      ]
+    }
+  ]
+}

@@ -577,9 +577,9 @@ def test_rc12_duplicate_financial_identity_does_not_credit_quantity_twice() -> N
 
 def test_rc12_conflicting_same_identity_is_retained_without_arbitrary_winner() -> None:
     first = stream_order()
-    conflict = ue.OrderEvent.model_validate(
-        {**first.model_dump(mode="python"), "commission": D(2)}, strict=True
-    )
+    values: dict[str, object] = {name: getattr(first, name) for name in ue.OrderEvent.model_fields}
+    values["commission"] = D(2)
+    conflict = ue.OrderEvent.model_validate(values, strict=True)
     result = joined(stream_packet((buffered(first), buffered(conflict))))
     assert result.unresolved
     assert result.orders[0].cumulative_quantity == 0
@@ -672,7 +672,9 @@ def test_rc12_algo_uses_native_reducer_without_fabricated_exchange_time() -> Non
         own, AlgoStatus.TRIGGERING, source=machine.EvidenceSource.STREAM, observed=21 * NS
     )
     assert native_stream.event is not None
-    values = native_stream.event.model_dump(mode="python")
+    values: dict[str, object] = {
+        name: getattr(native_stream.event, name) for name in ue.AlgoEvent.model_fields
+    }
     values["stamp"] = EventStamp(
         scope=own.scope,
         received_mono_ns=21 * NS,

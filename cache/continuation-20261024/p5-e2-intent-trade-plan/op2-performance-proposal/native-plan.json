@@ -1,0 +1,45 @@
+{
+  "status": "PROPOSED_NO_SOURCE_APPLIED_NO_NATIVE_RUN",
+  "ownership_needed_before_apply": [
+    "tests/unit/execution/test_oms_properties.py",
+    "tests/unit/execution/oms_property_inputs.py",
+    "tests/unit/execution/test_oms_property_inputs.py"
+  ],
+  "ROOT_metadata_ownership": "Any required new file/test metadata must be claimed/adopted coherently; no scanner waiver or source-law exemption requested.",
+  "order": [
+    {
+      "step": 1,
+      "selection": [
+        "tests/unit/execution/test_oms_property_inputs.py"
+      ],
+      "source_case_count_not_run": 3,
+      "reason": "Actual native fixture field/canonicalJSON/hash equality, strict validation, fresh object independence, unchanged templates after public producer progression; original factories used only in this external witness."
+    },
+    {
+      "step": 2,
+      "selection": [
+        "tests/unit/execution/test_oms_properties.py::test_op2_approved_payload_immutable_and_one_tx1_dispatch"
+      ],
+      "profile": "thorough",
+      "valid_trials_required": 10000,
+      "reason": "Fixture/import data path changed despite identical property body. Existing old OP2count cannot accept new path."
+    },
+    {
+      "step": 3,
+      "selection": [
+        "tests/unit/execution/test_oms_properties.py"
+      ],
+      "profile": "dev",
+      "one_cold_full_Pfile_measurement": true,
+      "required_seconds_lt": 1.5,
+      "settings_seed_warmup_changes": false,
+      "reason": "Actual meaningful call+import source change; original oldOP4dev participates only in full-file timing, no new oldOP4thorough credit."
+    }
+  ],
+  "preserve_qualify_no_replay": [
+    "Originald912/c55 four10000PASS receipts remain original source evidence.",
+    "Other three required OP1 thorough properties may retain source-qualified evidence after exact AST/context/import namespace review plus actual cold full-file dev integration; do not claim unchanged behavior merely from AST.",
+    "Do not replay oldOP4thorough, normal/ALGO/Journal/P4cohorts or the previous71unit packet."
+  ],
+  "gates": "Integrated review, source-bound causals, official wholeE2gate/merge/phase requirements remain OPEN. If new timing fails, preserve it and diagnose changed cause; no automatic benchmark retry."
+}

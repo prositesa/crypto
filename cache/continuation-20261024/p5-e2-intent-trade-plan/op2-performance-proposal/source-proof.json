@@ -1,0 +1,121 @@
+{
+  "status": "CACHE_ONLY_PERFORMANCE_PROPOSAL_STATIC_GREEN_NATIVE_EQUALITY_AND_TIMING_UNPROVEN",
+  "base_source_commit": "d91221130434f7ce676316f9c7da74e4b068b59a",
+  "base_all_files": 1335,
+  "base_archive_sha256": "37089dfd44d0384956a57972f0bf8881463a8bd5e7afcecb0fb33e9e1c06c1ac",
+  "actual_Pfile_unchanged_sha256": "c55bdd2275f068b891c23319edb5695a427d84ac2142e2e0f4fe365a2bc57421",
+  "candidate_sha256": {
+    "tests/unit/execution/test_oms_properties.py": "a0f46c548f4ead19bfdb2ececce9707797369aadaa299f249ada2873b524d991",
+    "tests/unit/execution/oms_property_inputs.py": "76e9e8590dac42f29b6f3060107c9e0dd1cdbbc381755ae997606686462683b8",
+    "tests/unit/execution/test_oms_property_inputs.py": "20231f67a5c9752abde1e2fa018a49b0a8da08a92f0f8e6ba8bb1fc314c915f3"
+  },
+  "original_property_prefix_bytes": 12137,
+  "original_prefix_sha256": "dcc696c85c411d47b5b745f7683c86584cbbf3f7915ee9a89022fafd09929a03",
+  "prefix_byte_exact": true,
+  "all7_property_function_entire_ASTs_exact": true,
+  "all_generator_decorator_strategy_repeatcounts_and_assertions_exact": true,
+  "only_Pfile_change": "One NEWOP2 module import alias _op2_cases now resolves to lean native-input helper; no other namespace binding changes.",
+  "_op2_cases_alias_users": [
+    "test_op2_approved_payload_immutable_and_one_tx1_dispatch"
+  ],
+  "new_helper_behavior": "Cache only deterministic constant native inputs, using unchanged original make_approval/make_verdict registry data once; return fresh deep copies per generated example and reconstruct original explicit UTC from elapsed_ns. No property/producer outcome caching, model_construct, unchecked field mutation, fake verification or setting/profile/seed/example-count change.",
+  "original_factory_static_basis": {
+    "tests/unit/risk/support.py": {
+      "make_limits": {
+        "line": 81,
+        "function_AST_sha256": "aa8130a7b2ea9d10f6f35107909b0448745e03a0bb4fe961ac0e1e5287ad3970"
+      },
+      "make_intent": {
+        "line": 151,
+        "function_AST_sha256": "297bd2dd452256ed20b11c73eb529010207648baa0d655e46a914e6ea15e7877"
+      },
+      "verdict_fields": {
+        "line": 162,
+        "function_AST_sha256": "83817f7f939a7b60f9a2a2a100a668448b02d6505dab258dc693c74cf10e09d0"
+      },
+      "make_verdict": {
+        "line": 210,
+        "function_AST_sha256": "68c371256910ea0dacbe78b417965afe768f548970edb19b873c37669ed56afb"
+      },
+      "approval_fields": {
+        "line": 215,
+        "function_AST_sha256": "8f991611b4a9d7bad157df166c884f19dc940a6fc3f9cf672f2e4b8b16835c28"
+      },
+      "make_approval": {
+        "line": 256,
+        "function_AST_sha256": "bf5be3b8809c8d9b286233155ce70a7b9ca884a44e4b791ff9c3022c74884737"
+      }
+    },
+    "tests/unit/domain/market_support.py": {
+      "make_record": {
+        "line": 131,
+        "function_AST_sha256": "2a3952a8fa6bb2513b5431b2e72aa702ba47cc97978a582c41d1d58b426ca79d"
+      }
+    },
+    "tests/unit/execution/test_plan.py": {
+      "approval": {
+        "line": 47,
+        "function_AST_sha256": "2eaa6e92dcbf0f62239e11b67aca488cee9ac48dc10a714dd815675855964f37"
+      },
+      "facts": {
+        "line": 68,
+        "function_AST_sha256": "8cdc7b3129b5bab3fad400e80c4a6c68b9b4dcb11c5300eeafb12b89807860d2"
+      },
+      "dispatch": {
+        "line": 100,
+        "function_AST_sha256": "2e69550c6ca88201d6e3d9c876bcf0ac6bb8593e250ce94fec25ecbf5256faeb"
+      }
+    },
+    "tests/unit/execution/test_intent_table.py": {
+      "received": {
+        "line": 25,
+        "function_AST_sha256": "eed535442bfc25c294f8e1f54107dfeaf5a2c8a28adbf1b6c38d4d39be357fa4"
+      },
+      "approved": {
+        "line": 45,
+        "function_AST_sha256": "f601ae70a5012c6c5e248bc27724e25e61014000d81a3423f63d02e5d428c122"
+      },
+      "tx": {
+        "line": 55,
+        "function_AST_sha256": "ddd2008c1b93870109373c92e5fde82aa6a5f112a42cacb48d042dd2fe052369"
+      }
+    }
+  },
+  "immutability_basis": [
+    "IntentRecord and IntentDispatchEvidence are frozen dataclasses.",
+    "ApprovedOrderIntent/RiskVerdict/StopPlan/ApprovalProvenance derive frozen _Answer models.",
+    "VenueScope/OrderRequest use frozen strict _Record with revalidate_instances=always.",
+    "InstrumentKey/DispatchKey/GateEnvelope are frozen native dataclasses; nested input data are native immutable scalars/tuples/models. Fresh deepcopy isolates native model objects."
+  ],
+  "determinism_qualification": "Original selected no-override builders use fixed test timestamps/ULIDs, unchanged registry MappingProxyType defaults and deterministic content hashes. make_record builds a local fixed BTCUSDT dict, not captured-file IO. No risk engine/account/clock/entropy call is part of this proposed helper. Exact native value/serialization/hash/freshness equivalence still requires the separate planned native witness; static reasoning is not PASS evidence.",
+  "context_source_pins_equal_retained_archive": {
+    "pyproject.toml": "64515f893504a9ecdad731021f2fba3e9f3831320d4e8b3f64cc5846d185ea7c",
+    "tests/conftest.py": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+    "src/trader_domain/exec_machine.py": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+    "src/trader_domain/exec_plan.py": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e",
+    "src/trader_domain/risk_verdict.py": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+    "src/trader_domain/venue_models.py": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985",
+    "src/trader_domain/venues.py": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff",
+    "src/trader_domain/risk_records.py": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+    "src/trader_domain/risk_limits.py": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b",
+    "src/trader/config/keys.py": "aec8f70ab0db4ca1fedb0fba54f6d98d6303a6c06f9f414d92abb45884322783",
+    "tests/unit/risk/support.py": "800b5569c5a036165bb9c28d8e079f2f2cafcc10265681ed6847898a59321751",
+    "tests/unit/risk/input_support.py": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea",
+    "tests/unit/domain/market_support.py": "db3c8369434803491d93db75c6a14d30c5ca415e05b88656e09644c2dfcb4894",
+    "tests/unit/domain/quality_support.py": "d74143da082b98b3b88df5127d63cf89a354bbd70b5dfc7ea8a34f31148f60c8",
+    "tests/unit/execution/test_intent_table.py": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40",
+    "tests/unit/execution/test_plan.py": "cea549e508d5967202d47d37e116f92f91c9a61ce9e5bb54eede6b1fe934a616",
+    "tests/unit/execution/test_trade_table.py": "71a7f4254ad954a9366fda4ee2a066de6f975d74dc27fd8397ec79aa83cbbda9",
+    "tests/unit/execution/test_algo_table.py": "6b6fe36aead105919a5f5effa0c6c99ced33da5560b3421243e334c1430f1f89",
+    "tests/unit/execution/test_order_table.py": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380",
+    "tests/unit/execution/test_user_events.py": "ceabcfd53418e59a5ffc692a4346fad73718e1e63a1485ce920d08692af2d71a"
+  },
+  "import_graph_sha256": "d47f50db68e84d653384c2989f186cf959b1ffa7a5a40faee3674dce385f3686",
+  "static_r2_sha256": "0478be6e922c5ee77f33a396da062f7b6959a4f8a6cc0514a58ade1b21894ed1",
+  "format_file_r1_sha256": "8d585facbfd0a21615e2f1b49c84f4f33ec506b52417835db3ee9854178de16a",
+  "original_static_r1_and_stdin_format_diagnostics_preserved": true,
+  "static_scope": "Ruff actual intended path contexts/mypy explicit cache+actual source overlay/syntax PASS3, actual project config; formatter explicit all3 cache files PASS. No tracked source or package placeholder created.",
+  "patch_sha256": "3ffcc6cb3a49afb26e305d3973a5e133ee21e109c86a97ad30e0728024192453",
+  "author_source_edits_pytest_native_product_imports_git_docs": 0,
+  "no_functional_or_timing_acceptance_claim": true
+}

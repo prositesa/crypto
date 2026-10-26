@@ -1,0 +1,24 @@
+{
+  "status": "PERFORMANCE_ACCEPTANCE_OPEN_FIRST_TIMING_RED_PRESERVED",
+  "original_raw_sha256": "fe4890f5b414a04c55360595c7851e7164bd0563ce1c2ba27768485b0da370e2",
+  "original_functional_result": "7PASS0failerrorSkip; gate process GREEN is not timing acceptance",
+  "original_pytest_summary_seconds": 4.04,
+  "primary_seconds_lt": 1.5,
+  "observed_calls_seconds": {
+    "test_op2_approved_payload_immutable_and_one_tx1_dispatch": 1.17,
+    "test_op1_normal_order_terminal_monotone_and_absence_rules": 0.3,
+    "test_op4_raw_classifier_is_total_and_success_requires_clean_http_200": 0.21,
+    "test_op1_trade_alarm_can_only_be_discharged_by_verified_cover_or_emergency": 0.18,
+    "test_cross_book_client_ids_have_distinct_full_ids_and_digest_suffixes": 0.13,
+    "test_op1_literal_q_over_r_over_s_and_unknown_status_laws": 0.13,
+    "test_op4_native_sent_body_never_turns_parse_uncertainty_into_success": 0.12
+  },
+  "observed_call_total_seconds": 2.24,
+  "observed_non_OP2_calls_seconds": 1.07,
+  "observed_residual_collection_setup_framework_seconds": 1.8,
+  "bound_qualification": "If every non-OP2 component stayed as observed, deleting OP2 call entirely would still be about2.87s>1.5s. This is illustrative, not an immutable lower bound: candidate removes heavy collection dependencies too. No claim that1.80s is irreducible or that the new candidate meets1.5s.",
+  "call_optimization": "Old approved()/tx() reruns approval/record/registry-content-hash/verdict/planner setup for every generated example. New helper constructs same native precondition once per fresh process, clones fresh values per example; actual dispatch/duplicates/late-update property loop is unchanged.",
+  "import_optimization": "Static module-level project closure142->60 (83 removed+1 new helper); heavy plan/captured-P4/REST rig/FakeExchange/transport graph is cut. Retained risk.support is a direct actual-registry data dependency. This count is not measured import time.",
+  "witness_boundary": "Equality witness is outside P-file and must run in its own fresh native process; it is not a warmup. The later P-file timing also uses a fresh cold process and counts first fixture construction.",
+  "required_judgment": "Only one actual whole-Pfile dev measurement after an adopted source/import change decides threshold; preserve original4.04RED and any newRED. No blind repeat, threshold relaxation, settings/seed/example reduction or warmup."
+}

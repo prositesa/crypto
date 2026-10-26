@@ -1,0 +1,99 @@
+{
+  "status": "OWNED_NEW1_SOURCE_FROZEN_STATIC_GREEN_NATIVE_PENDING",
+  "source_tree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-p6-core-service",
+  "claim_head": "e9b835d200b845d41d2a6a6bd507745ddcf16115",
+  "actual_HEAD_at_freeze": "e9b835d200b845d41d2a6a6bd507745ddcf16115",
+  "source_path": "tests/integration/service/test_market_loopback.py",
+  "source_sha256": "47a190f1907a09130ed611dade0a3faf075bbd0343f92233eb90b376a7cb2986",
+  "before_absent": true,
+  "only_owned_tracked_path": "tests/integration/service/test_market_loopback.py",
+  "fixture_helper_bytes_unchanged_from_claim_head": {
+    "tests/unit/ctl/test_market_loopback_hub.py": "b6bf5915483ace02cdf47723590c5b84e3eb8bf99525799eb09706be1aaeb4d0",
+    "tests/unit/binance_read/rig.py": "7fa581d6eb3458685b7edcc6525f8ce33a8fbcbaa0e5c8ff344d2ebc94bf0530",
+    "tests/unit/binance_read/fake_exchange.py": "97f61ebf3aff11b9e582c69151ece5ab9f8dc9f0b80b6001e028aa5d765fa62d",
+    "tests/contract/stream/scripted_server.py": "c17e57d7f3aef598348707381aa2ad030c19e2357a494e540bbf9e3134fd52f7",
+    "tests/integration/marketdata/recording.py": "23756ce90d64928105841dee63b80b3506ca9cf285c10dcafdb580d02335ed80",
+    "tests/unit/binance_market/rest_support.py": "ccb6199d5c46ae6bb31f91dd8706ac9eabd5bcf21996c6db7191bac3f6cd19c7",
+    "tests/integration/marketdata/data/weekend.json.gz": "49e48b440eccde529d1c72ebaece4105f505595e21b70c0cae5d5569b8399bb9",
+    "tests/unit/binance_market/rest_data/exchange_info_fapi.json": "d4ab51f8b8739bd5598957711ef8bf6ae0522e4e9af2769c54441ac3b4bf9692",
+    "tests/unit/binance_market/rest_data/depth_btcusdt_l100.json": "827164492b5beaf9d7ab08fe6409aa80fde03e6bf06da1281f05d60cd2d0c458",
+    "tests/unit/binance_market/rest_data/klines_btcusdt_1m_last40.json": "d06ce1d71a84d350f217b90c5b43936b0b790de75dbbd1b4c61284b8064dec12",
+    "tests/unit/binance_market/rest_data/book_tickers_fapi.json": "f906d36642c3063cf6ce96bca1354a57274ec6f83fbce5fb2b2639abe1d56313",
+    "tests/unit/binance_market/rest_data/premium_index_fapi.json": "a83f048c2f37417e06468c6aa2a0d866473860f6965c91e290f9ec7977cd2f26",
+    "tests/unit/binance_market/rest_data/trading_schedule.json": "6414c7d7ff96493176466e75176755e282d3a85c59c46b27dc7ea0ab3921692a",
+    "tests/unit/binance_market/rest_data/exchange_info_dapi.json": "249cd5a56daa3ab0bd9402d4cdae3c5841776414e1d12c6ebb854eca9068a4ff",
+    "tests/unit/binance_market/rest_data/depth_btcusd_perp_l5.json": "1f6f125ec8de8644c4690a822c9bcf6ba40ad5a1212819efe94b05ec333dbd74",
+    "tests/unit/binance_market/rest_data/klines_btcusd_perp_1m_l3.json": "38cd7bd62bb75dc60378e14f7d9c57a088471bd2641d7bbffbce4f307c5326a6",
+    "tests/unit/binance_market/rest_data/book_tickers_dapi.json": "ede4d5726700e52a1f4bc891e6828598480aef922b2655b2314ec7b6a616ddfb",
+    "tests/unit/binance_market/rest_data/premium_index_dapi.json": "4c2ecf28dcf2086ee2bfda21ee217b804634363d4a57c23f1bcebaa3fffc7eac"
+  },
+  "runtime_source_bindings": {
+    "src/trader/sys/service/server.py": "4a654f84cea9dac839f4d3360f01fc6300904ce22f2614ee6b1b65eee9b58adc",
+    "src/trader_domain/health_wire.py": "19e64c151ec9fbf221ed4fcbdeb987c8d2c9e74736200b37c0397409a76e3924",
+    "src/trader/admin/ctl/market_real_wiring.py": "537914746bf38b931b621020a13f7018850ddba9369b22ffd32ae8f0a477c34e",
+    "src/trader/marketdata/session.py": "f87f445fcddc70dfc9942331f98b09f8e6414d38c5a042f19091fc0cedb6efaf",
+    "src/trader/marketdata/events.py": "a1ac8964a36a3aa25ff99cae424c58fe5a7c294942cfd833d66b4e460e8f11d4",
+    "src/trader/marketdata/feeds.py": "5664c0affd3aa8030981d806b3d1715af423cc716f94fd61d717ef7840f6bc21",
+    "src/trader_domain/market_models.py": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8"
+  },
+  "protocol_auth_kernel_not_patched": true,
+  "pytest_tests": [
+    "tests/integration/service/test_market_loopback.py::test_recorded_loopback_obeys_the_actual_kernel_uid"
+  ],
+  "source_expected_collected_case_count_not_actual_collection": 1,
+  "literal_parametrize_names": [],
+  "reserved_pytest_request_parameter_absent": true,
+  "helper_entry": "tests.integration.service.test_market_loopback._run_recorded_market_loopback",
+  "helper_signature": "async def _run_recorded_market_loopback(socket_dir: Path) -> None",
+  "source_collection_precheck": "AST exactly1 testdef; no parametrize/decorator generator or reserved request literal; actual pytest collection not executed by author.",
+  "real_path": "Existing ScriptedWsServer and loopback_rig -> actual BinanceMarketWiring with all origins127.0.0.1 -> native HTTP/WS transports/catalog/decoder/MarketHub -> CoreServer -> actual AF_UNIX clients. Existing exchange control_reply and serve_rest reused unchanged; exact Frame.text from existing recording loader sent unchanged.",
+  "independent_data_oracles": {
+    "capture": "existing Phase3weekend.json.gz via load_recording('weekend').restricted(('BTCUSDT',))",
+    "stream": "fstream/public !bookTicker",
+    "first": {
+      "u": 11781076673682,
+      "bid": "82784.30",
+      "bidQty": "10.565",
+      "ask": "82784.40",
+      "askQty": "4.013",
+      "E": 1791619656426,
+      "T": 1791619656426
+    },
+    "second": {
+      "u": 11781077016503,
+      "bid": "82784.30",
+      "bidQty": "10.880",
+      "ask": "82784.40",
+      "askQty": "3.944",
+      "E": 1791619661438,
+      "T": 1791619661438
+    },
+    "DTO": "native BookTop/sourceSTREAM; Decimal prices and quantities; exactcaptured u/E/T and st1, original snapshot remains unchanged after next published update",
+    "not_a_new_golden": "No fixture/capture copied or mutated; literal cells are independent assertions on existing public capture, not expected values obtained from production parser."
+  },
+  "resource_ownership": "Contextmanager owns both existing scriptedWS servers and ACK task; nativewiring context owns actual hub/transports; actualHub TOP wait subscription closes in finally; eachUnixwriter closes in finally; CoreServer closes in finally; hub0tasks/server0clients/socketremoved/WS0connections asserted. Existing HTTP rig owns its3servers/threads.",
+  "actual_UID_semantics": {
+    "literal_allowset": [
+      0,
+      1002,
+      1003
+    ],
+    "normal_UID1000": "Actual kernel client sends no header/body; EOF/reset is the only accepted result. The first captured row crosses actual TCP to nativehub before denial. No positiveUnixdata credit.",
+    "genuine_UID0": "Samefrozen helper must run under realUID0 to assert snapshot+subscribed2ndcapturedrow; no fabricated UID or authpatch.",
+    "production_Core1001": "Not proved by this helper. Separate E2 genuinepeerpacket owns1001-to-client admission."
+  },
+  "honest_limits": [
+    "Only2existing BTCUSDT recordedrows replayed; captured arrival spacing is not preserved and no wholePhase3replay acceptance is claimed.",
+    "Native SystemClock used; originalOctober10 E/T unchanged. No freshness, provider/account readiness, livevenue or rootUID0-as-productionCore1001 claim.",
+    "Healthcallback honestly grades StoreNOT_OPEN/vaultNOT_ASSESSED/preflightNOT_RUN; thisintegration does not instantiate actualStore/vault/lifetime composition.",
+    "No outsideHTTP/provider/login/paid/router calls; only configured localhostHTTP/WS plusAF_UNIX during ROOTnative."
+  ],
+  "static_final": {
+    "path": "static-r2.json",
+    "sha256": "45fb3172940096e2fd9dfce8d3c2b39fad564f4059e207869aa3a0a7f6441b2d",
+    "actualRuff_mypy_format_syntax_GREEN1": true,
+    "initial_static_RED_preserved": "static-r1.json/source-r1.py; no native/test causal credit"
+  },
+  "pytest_collection_tests_native_by_author": 0,
+  "Git_docs_Handoff_fixture_source_mutations_outside_owned1": 0
+}

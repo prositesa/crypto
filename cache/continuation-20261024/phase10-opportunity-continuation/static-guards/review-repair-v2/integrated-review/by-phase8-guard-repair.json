@@ -1,0 +1,146 @@
+{
+  "reviewer": "Codex phase8_gemini / win-naji; independent of GuardOWN2 author; not an independent reviewer of DecimalOWN9",
+  "review_kind": "Repair recheck as part of single integrated premerge batch; Guard2 only",
+  "status": "SOURCE_REVIEW_HOLD_ONE_ACTIONABLE_NESTED_OWNER_REGRESSION",
+  "ready_sha256": "a988ddd259a48f0c9b8becb9cfe0035e4e4e623ea85c731e1f138ef7f4a48d29",
+  "files": [
+    {
+      "path": "tests/architecture/rules/plans_static.py",
+      "sha256": "aed5d335d5de2709e4ab3e1abd5ce89ab28bb9923c9c07fe547928ef63f3c2cd",
+      "bytes": 26981,
+      "frozen_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase10-opportunity-continuation\\static-guards\\review-repair-v2\\frozen-ready\\tests\\architecture\\rules\\plans_static.py",
+      "lf_only": true,
+      "working_tree_and_frozen_exact": true
+    },
+    {
+      "path": "tests/architecture/test_plans_static.py",
+      "sha256": "64c3812c06e165d8410b33debeb634e7ca3be7bbf4f958ac5307a7f857f92b95",
+      "bytes": 14570,
+      "frozen_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase10-opportunity-continuation\\static-guards\\review-repair-v2\\frozen-ready\\tests\\architecture\\test_plans_static.py",
+      "lf_only": true,
+      "working_tree_and_frozen_exact": true
+    }
+  ],
+  "original_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase10-opportunity-continuation\\integrated-review\\by-phase7-guards.json",
+    "sha256": "3c0840d92b43601126b8a6d57bcab712f603d54e9e765654064c304be84059b3"
+  },
+  "source_proof": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase10-opportunity-continuation\\static-guards\\review-repair-v2\\integrated-review\\by-phase8-guard-repair-source-proof.json",
+    "sha256": "cc77155c30131955c1d8f60c9e966181a81dbb4fb6a2122194abaf07c89dbf37"
+  },
+  "dispositions": [
+    {
+      "id": "P10-GUARD-001",
+      "status": "CLOSED_BY_SOURCE_REPAIR_PENDING_NATIVE_QUALIFICATION",
+      "evidence": "_float_type_names433-459 gathers PEP695 and ordinary aliases; monotonic fixedpoint propagation is bounded by bindings+1 and reads prior iteration names. _has_float410-430 resolves imported aliases, nesting and forward annotation strings. _float_findings496-546 checks the actual alias-bearing annotation owner independently; an allowed alias spelling does not grant permission to price/quantity. New positive/negative direct/chained/nested cases cover original witnesses."
+    },
+    {
+      "id": "P10-GUARD-002",
+      "status": "ORIGINAL_LITERAL_WITNESSES_REPAIRED_BUT_ANCESTOR_REGRESSION_OPEN",
+      "evidence": "Nearest literal monetary dictionary keys now override outer feature/helper names; dynamic keys/comprehensions refuse and coefficient tuple stays positive. But _float_owner472-483 returns at nearestDict before examining a monetary outer assignment/key/keyword, allowing an inner named dimensionless key to erase a governing price/quote owner. See findingP10-GUARD-002R."
+    },
+    {
+      "id": "P10-GUARD-003",
+      "status": "CLOSED_BY_SOURCE_REPAIR_PENDING_NATIVE_QUALIFICATION",
+      "evidence": "_members599-613 includes Assign and initializedAnnAssign in original source order; bare annotation remains absent. Existing _enum_findings616-645 continues exact prefix/value/uniqueness/nonliteral and independent five-action checks. New ADD/LOOSEN_STOP tests require PLN9 while explicitly asserting noPLN8 fallback; annotated duplicate/changed values and valid appends are separately covered."
+    }
+  ],
+  "findings": [
+    {
+      "id": "P10-GUARD-002R",
+      "priority": 1,
+      "title": "Nearest allowed dictionary key erases a governing monetary container owner",
+      "path": "tests/architecture/rules/plans_static.py",
+      "start": 476,
+      "end": 483,
+      "rule": "PLN-3",
+      "counterexamples": [
+        {
+          "source": "price = {'r_5s': 1.0}\n",
+          "label": "src/trader_domain/scan_features.py",
+          "syntax_ast_valid": true,
+          "static_owner_ancestry": [
+            {
+              "kind": "Dict",
+              "literal_owner": "r_5s"
+            },
+            {
+              "kind": "Assign",
+              "literal_owner": "price"
+            }
+          ],
+          "new_float_owner_inferred": "r_5s (returns immediately at firstDict472-483)",
+          "old_float_owner_inferred": "price",
+          "new_inferred_PLN3_result": "No finding: nearest key is explicitly allowed; no Money scanner direct scalar/annotation/call matches. This is source inference, not guard execution.",
+          "regression_of_prior_behavior": true
+        },
+        {
+          "source": "r_5s = {'price': {'r_5s': 1.0}}\n",
+          "label": "src/trader_domain/scan_features.py",
+          "syntax_ast_valid": true,
+          "static_owner_ancestry": [
+            {
+              "kind": "Dict",
+              "literal_owner": "r_5s"
+            },
+            {
+              "kind": "Dict",
+              "literal_owner": "price"
+            },
+            {
+              "kind": "Assign",
+              "literal_owner": "r_5s"
+            }
+          ],
+          "new_float_owner_inferred": "r_5s (returns immediately at firstDict472-483)",
+          "old_float_owner_inferred": "r_5s",
+          "new_inferred_PLN3_result": "No finding: nearest key is explicitly allowed; no Money scanner direct scalar/annotation/call matches. This is source inference, not guard execution.",
+          "regression_of_prior_behavior": false
+        },
+        {
+          "source": "quote_volume = {'r_5s': 1.0}\n",
+          "label": "src/trader_domain/scan_features.py",
+          "syntax_ast_valid": true,
+          "static_owner_ancestry": [
+            {
+              "kind": "Dict",
+              "literal_owner": "r_5s"
+            },
+            {
+              "kind": "Assign",
+              "literal_owner": "quote_volume"
+            }
+          ],
+          "new_float_owner_inferred": "r_5s (returns immediately at firstDict472-483)",
+          "old_float_owner_inferred": "quote_volume",
+          "new_inferred_PLN3_result": "No finding: nearest key is explicitly allowed; no Money scanner direct scalar/annotation/call matches. This is source inference, not guard execution.",
+          "regression_of_prior_behavior": true
+        }
+      ],
+      "cause": "The new early return at the firstDict narrows ownership to r_5s. _float_allowed402-407 accepts that key in the scan file. The prior _float_owner walked through theDict to an outer price assignment and refused it. The generic Money scanner does not inspect nested dict values here. Thus price={r_5s:1.0} is a concrete newly missed representation of float inside a price field, not a request for exhaustive dynamic-Python proof.",
+      "minimum_repair": "Retain/check governing enclosing field/assignment/keyword owners before granting nearest dimensionless-container permission. A monetary ancestor must not be erased by a nested allowed feature key. Add negative fixtures for an outerprice container and a price container nested under an allowedfeature; preserve existing scalar ratios and coefficient-container positives. Do not broaden a file/helper allow-list to fix it.",
+      "suggested_fixture_sources": [
+        "price = {'r_5s': 1.0}",
+        "r_5s = {'price': {'r_5s': 1.0}}",
+        "quote_volume = {'r_5s': 1.0}"
+      ],
+      "evidence_limit": "AST syntax and exact source control-flow inference only; reviewer did not execute the guard, pytest, native jobs or product."
+    }
+  ],
+  "preservation": {
+    "four_modified_functions_two_helpers_exact_scope": true,
+    "old27functions37asserts_AST_exact": true,
+    "new23cases_static_only": true,
+    "imports_globals_permissions_enum_pins_unchanged": true,
+    "no_unreviewed_helper_allowlist_expansion": true
+  },
+  "acceptance_limits": [
+    "ROOT native9954 and scanner64413 were reported RUNNING on source1cfb3a9ea/all1463/ZIP7a47b5f0 at dispatch; this report does not poll them or claim a verdict.",
+    "Native passes of the current23cases cannot donate coverage to the newly identified owner-ancestry regression.",
+    "No full OP0/Phase10 acceptance, runtime authority or actual-tree GREEN is established. DecimalOWN9 is excluded from independent approval; a future legitimate ratio helper permission requires its own exact source proof and targeted fixture."
+  ],
+  "source_edits": 0,
+  "git_handoff_operations": 0,
+  "native_pytest_guard_or_product_execution": 0
+}

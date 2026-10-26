@@ -1,0 +1,781 @@
+{
+  "acceptance_limits": [
+    "No native/pytest/product run by reviewer. Source/static green is not numeric parity, ARM, performance, OP0/OP4/OP7 or Phase10 acceptance.",
+    "ROOT must bind exact source and qualify new seven cases plus affected scanner scopes/goldens; unchanged test AST does not mean unchanged behavior when the production numeric input path changed.",
+    "The input-bound finding remains open before this source packet is claimed fully accepted; actual OP4 decoder/runtime wiring must preserve normalized bounds and data provenance."
+  ],
+  "exact_owned9_pins": [
+    {
+      "after_sha256": "9738ca32b24943d0f15af92e9a44be91074f9072d5e20611bf2426aaf5ba128e",
+      "before_sha256": "e0ef48d31775ccdf88b7f139a99a178641227dd08b103e8a99187741206e90f9",
+      "frozen_and_actual_match": true,
+      "path": "src/trader_domain/scan_features.py"
+    },
+    {
+      "after_sha256": "c4d8751144cc3578f7dba0f1638153276b3317ab43776a7c4bb45ff4867398ff",
+      "before_sha256": "5e701ffd8f5347794dde90f661fc0b1cddb597d3fda9347501c9ab67326d55be",
+      "frozen_and_actual_match": true,
+      "path": "src/trader_domain/surge.py"
+    },
+    {
+      "after_sha256": "167baecba0d2041589768d1a1b81bc544058c47e7034f6077b7866b5cd37403f",
+      "before_sha256": "1316c9244a636514b955c5c45fba29a45a4765a49c4d0c96b58e2d3a7408ec05",
+      "frozen_and_actual_match": true,
+      "path": "tests/unit/scanner/support.py"
+    },
+    {
+      "after_sha256": "0d6b5b4f3e8d4d58371b10f4edf62bd10b9e4eee431c3c6b911f153561a39e5d",
+      "before_sha256": "210eccd1786a66eec2b9692734dd81364c9aef7aafbec30289c68e2d0a381d7c",
+      "frozen_and_actual_match": true,
+      "path": "tests/unit/scanner/test_scan_features.py"
+    },
+    {
+      "after_sha256": "4829f017e8a67ab29db50ee4d18200265f6289f873c48e8eef076c4302db215b",
+      "before_sha256": "d95a9e708acb62cc402b149c55006fcd1aaefee2e48fb17b6ac44b1b30cca23b",
+      "frozen_and_actual_match": true,
+      "path": "tests/unit/scanner/test_surge.py"
+    },
+    {
+      "after_sha256": "dea59bfb393cf2c4b4b15dd96f77c16f27a22bfac4f538bf68bdd78dd6a051da",
+      "before_sha256": "bfc2f67e2bbbf5af52371f8bcd4f03b3e5a43e5527c0a9b00aef3c7f081c8449",
+      "frozen_and_actual_match": true,
+      "path": "tests/unit/scanner/test_scan_rank.py"
+    },
+    {
+      "after_sha256": "911ea59301058bfad5dba0d6f4278987ad2c9d5fede68522d191b23222ea432d",
+      "before_sha256": "51e0dabada855cfc90da902aaf3db080a589aeabafdc46d814351b47086480fc",
+      "frozen_and_actual_match": true,
+      "path": "tests/unit/scanner/test_scanner_canaries.py"
+    },
+    {
+      "after_sha256": "d7aaadb73e3bf87c6e07a685b362f801658229d086ecca1b3ac1e498eaab1f6e",
+      "before_sha256": "8e522749adaacff9e0d43a9b9446b342255f020bfaebbea32fbe844493f6e639",
+      "frozen_and_actual_match": true,
+      "path": "tests/unit/scanner/runs.py"
+    },
+    {
+      "after_sha256": "c9842449a34afb7693d89baf9b84574cec4ffa1b1c637011c04145988a2e19d2",
+      "before_sha256": "adb476dbc579ff37f0cd1acf6ca73fdb0ffaaac6b01f8dbced98989dc678b17c",
+      "frozen_and_actual_match": true,
+      "path": "tests/unit/scanner/oracles/goldens.py"
+    }
+  ],
+  "findings": [
+    {
+      "cause": "_exact checks Decimal/finite/sign only. KlinePush, closed_bar, coinm_quote_volume, MarkScan, BookTickerProxy, ForcedFlowScan and OpenInterestScan do not require a normalized bounded model. Their new paths construct Fraction directly. A short finite Decimal exponent can therefore request an enormous integer/denominator before _ratio_float or _amount_decimal's Inexact trap; finite alone is not a computational size bound.",
+      "existing_bound_evidence": [
+        {
+          "fact": "Existing engineering representation bounds are40significantdigits and absolute adjusted exponent30; to_decimal enforces them.",
+          "lines": [
+            51,
+            54,
+            92,
+            95
+          ],
+          "path": "src/trader_domain/exchange_models.py",
+          "sha256": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe"
+        },
+        {
+          "fact": "Normalized Candle also enforces the same constants.",
+          "lines": [
+            193,
+            199
+          ],
+          "path": "src/trader_domain/candles.py",
+          "sha256": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6"
+        },
+        {
+          "fact": "Existing strict stream normalization enforces the same bound.",
+          "lines": [
+            230,
+            231
+          ],
+          "path": "src/trader/adapters/binance/parse_stream.py",
+          "sha256": "a157d5bc20632050b8ebb176a556507ba15f209002951b72e4c1dd68a8799c9a"
+        }
+      ],
+      "id": "P10-DECIMAL-P7-001",
+      "lines": [
+        209,
+        214,
+        624,
+        633,
+        786
+      ],
+      "path": "src/trader_domain/scan_features.py",
+      "priority": 2,
+      "reachability": "Current src consumers are scan_rank and surge consuming feature values; no current production caller constructs SymbolScan/KlinePush or the new raw APIs, and OP4scan_decode/scout are absent. This is a concrete L0 API/source acceptance gap, not a demonstrated production exploit or current router incident.",
+      "safe_resolution": "Reuse the already documented normalized exchange-number bounds at the raw input boundary, or establish an actual closed typed bounded-source contract before Fraction construction. Do not invent a financial cap, round valid decimals or weaken precision controls. Preserve exact bounded derived Fraction arithmetic/output amounts.",
+      "title": "New raw Decimal entry APIs do not enforce the existing representation bounds before Fraction expansion",
+      "validation_recommendation": "Use small cases immediately outside the existing40digit/adjusted-exp30 envelope and prove rejection precedes Fraction conversion. No giant-number experiment is required or performed by reviewer."
+    }
+  ],
+  "format": 1,
+  "full_phase_or_merge_acceptance": false,
+  "inverse_controls_sha256": "e687fd2d20894f2fc054c901eb54f6fd0b9cc33ff04685490560b55c46b0d485",
+  "patch_sha256": "ce8fa02acc863227935aa51df640935e2616cfe13c2c925d9d7ba1ca3636aa76",
+  "positive_dispositions": [
+    "Dimensional raw prices/quote amounts/OI/contract sizes remain Decimal; running monetary increments and baselines use Fraction without ambient Decimal rounding. No raw price is converted to binary float in production.",
+    "The numerical transitions to float receive an already dimensionless exact quotient: log price ratios, volume/baseline, taker imbalance, basis, spread and OI changes. The24hquote amount explicitly divides by fixed1USD before logarithm; this introduces no new threshold.",
+    "_amount_decimal copies a local50-digit context, expands precision for exact numerator/denominator, uses maximal representable exponent limits locally and traps Inexact. Finite Decimal sums/products have terminating rational denominators; an unexpected nonterminating amount refuses instead of rounding money. This is not a global-context mutation.",
+    "scan_price now returns the validated original Decimal; the exact source-to-SurgeTest/SurgeRecord path is preserved. surge.py has documentation-only differences; runtime AST is identical.",
+    "All old scan constants/thresholds and protected math function ASTs are unchanged. No new numerical risk ceiling, loosened tolerance or product behavior switch is present.",
+    "The38 disclosed old assertion edits are dimensional type adapters or equivalent exact-unit expected expressions: comparison operators/counts and relative tolerance magnitudes remain, and all86 old test scopes are retained. New precision witnesses are additional, not replacement goldens."
+  ],
+  "ready": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase10-opportunity-continuation\\decimal-precision-repair\\source-ready.json",
+    "sha256": "5ccc352cfa36e67fdb77c8cadb27fea50572ed733fbf7d2b561e47b20ea8a1b8"
+  },
+  "reviewer": "Codex phase7_claude; independent of phase8 DecimalOWN9 author",
+  "reviewer_native_pytest_fixture_calls": 0,
+  "reviewer_source_Git_docs_HANDOFF_changes": 0,
+  "status": "SOURCE_REVIEW_BLOCKED_ONE_INPUT_BOUND_CONCERN",
+  "test_and_oracle_qualification": {
+    "changed_old_assertions_reviewed": 38,
+    "fixture_conversion": "Fixed FX3 rational tick/step fixtures are converted to Decimal with a local50-digit context, without changing PUMP_SHAPES or source constants. The old independently coded reference remains byte-identical. No golden expectation was regenerated.",
+    "new_declared_cases_not_run": 7,
+    "new_test_functions": [
+      {
+        "function": "test_binary_float_dimensional_inputs_are_refused",
+        "path": "tests/unit/scanner/test_scan_features.py"
+      },
+      {
+        "function": "test_exact_price_and_sub_double_cumulative_increments_survive",
+        "path": "tests/unit/scanner/test_scan_features.py"
+      },
+      {
+        "function": "test_exact_quote_products_ignore_ambient_decimal_precision",
+        "path": "tests/unit/scanner/test_scan_features.py"
+      },
+      {
+        "function": "test_quote_flow_totals_keep_sub_double_amounts_at_low_precision",
+        "path": "tests/unit/scanner/test_scan_features.py"
+      },
+      {
+        "function": "test_source_price_beyond_double_precision_reaches_the_record_unchanged",
+        "path": "tests/unit/scanner/test_surge.py"
+      }
+    ],
+    "old_scopes": [
+      {
+        "assertions": 1,
+        "comparison_operators_exact": true,
+        "function": "test_scan_log_matches_the_natural_logarithm",
+        "path": "tests/unit/scanner/test_scan_features.py"
+      },
+      {
+        "assertions": 0,
+        "comparison_operators_exact": true,
+        "function": "test_scan_log_refuses_what_has_no_logarithm",
+        "path": "tests/unit/scanner/test_scan_features.py"
+      },
+      {
+        "assertions": 3,
+        "comparison_operators_exact": true,
+        "function": "test_the_constants_are_the_correctly_rounded_values",
+        "path": "tests/unit/scanner/test_scan_features.py"
+      },
+      {
+        "assertions": 0,
+        "comparison_operators_exact": true,
+        "function": "test_a_push_no_exchange_could_send_is_refused",
+        "path": "tests/unit/scanner/test_scan_features.py"
+      },
+      {
+        "assertions": 7,
+        "comparison_operators_exact": true,
+        "function": "test_stale_rewound_and_foreign_pushes_change_nothing",
+        "path": "tests/unit/scanner/test_scan_features.py"
+      },
+      {
+        "assertions": 3,
+        "comparison_operators_exact": true,
+        "function": "test_increments_reset_at_a_new_bar_and_fill_the_windows",
+        "path": "tests/unit/scanner/test_scan_features.py"
+      },
+      {
+        "assertions": 2,
+        "comparison_operators_exact": true,
+        "function": "test_window_references_are_the_close_at_the_end_of_the_grid_second",
+        "path": "tests/unit/scanner/test_scan_features.py"
+      },
+      {
+        "assertions": 3,
+        "comparison_operators_exact": true,
+        "function": "test_baselines_and_sigma_exclude_the_bar_being_evaluated",
+        "path": "tests/unit/scanner/test_scan_features.py"
+      },
+      {
+        "assertions": 6,
+        "comparison_operators_exact": true,
+        "function": "test_features_are_insufficient_data_until_sigma_is_warm",
+        "path": "tests/unit/scanner/test_scan_features.py"
+      },
+      {
+        "assertions": 3,
+        "comparison_operators_exact": true,
+        "function": "test_sigma_never_takes_a_return_across_a_bar_gap",
+        "path": "tests/unit/scanner/test_scan_features.py"
+      },
+      {
+        "assertions": 3,
+        "comparison_operators_exact": true,
+        "function": "test_a_bar_gap_leaves_the_next_bar_without_a_baseline",
+        "path": "tests/unit/scanner/test_scan_features.py"
+      },
+      {
+        "assertions": 6,
+        "comparison_operators_exact": true,
+        "function": "test_closed_bars_fill_close_and_order_the_history",
+        "path": "tests/unit/scanner/test_scan_features.py"
+      },
+      {
+        "assertions": 2,
+        "comparison_operators_exact": true,
+        "function": "test_a_missed_closing_push_closes_the_bar_as_incomplete",
+        "path": "tests/unit/scanner/test_scan_features.py"
+      },
+      {
+        "assertions": 1,
+        "comparison_operators_exact": true,
+        "function": "test_perturbing_future_pushes_changes_no_past_feature",
+        "path": "tests/unit/scanner/test_scan_features.py"
+      },
+      {
+        "assertions": 1,
+        "comparison_operators_exact": true,
+        "function": "test_fx1_bar_windows_match_the_reference",
+        "path": "tests/unit/scanner/test_scan_features.py"
+      },
+      {
+        "assertions": 2,
+        "comparison_operators_exact": true,
+        "function": "test_fx1_intra_minute_pushes_match_the_reference",
+        "path": "tests/unit/scanner/test_scan_features.py"
+      },
+      {
+        "assertions": 1,
+        "comparison_operators_exact": true,
+        "function": "test_fx3_pushes_match_the_reference",
+        "path": "tests/unit/scanner/test_scan_features.py"
+      },
+      {
+        "assertions": 11,
+        "comparison_operators_exact": true,
+        "function": "test_ticker_rate_comes_from_the_deltas_of_the_last_trade_id",
+        "path": "tests/unit/scanner/test_scan_features.py"
+      },
+      {
+        "assertions": 2,
+        "comparison_operators_exact": true,
+        "function": "test_coin_m_volume_is_converted_from_contracts",
+        "path": "tests/unit/scanner/test_scan_features.py"
+      },
+      {
+        "assertions": 14,
+        "comparison_operators_exact": true,
+        "function": "test_mark_features_basis_funding_and_time_to_funding",
+        "path": "tests/unit/scanner/test_scan_features.py"
+      },
+      {
+        "assertions": 8,
+        "comparison_operators_exact": true,
+        "function": "test_the_bookticker_spread_is_a_proxy_with_its_age",
+        "path": "tests/unit/scanner/test_scan_features.py"
+      },
+      {
+        "assertions": 9,
+        "comparison_operators_exact": true,
+        "function": "test_forced_flow_sums_each_side_over_10_and_60_seconds",
+        "path": "tests/unit/scanner/test_scan_features.py"
+      },
+      {
+        "assertions": 6,
+        "comparison_operators_exact": true,
+        "function": "test_the_flow_windows_are_half_open",
+        "path": "tests/unit/scanner/test_scan_features.py"
+      },
+      {
+        "assertions": 9,
+        "comparison_operators_exact": true,
+        "function": "test_open_interest_change_over_5_minutes_and_1_hour_with_its_age",
+        "path": "tests/unit/scanner/test_scan_features.py"
+      },
+      {
+        "assertions": 11,
+        "comparison_operators_exact": true,
+        "function": "test_the_one_hour_changes_hold_on_continuous_feeds",
+        "path": "tests/unit/scanner/test_scan_features.py"
+      },
+      {
+        "assertions": 5,
+        "comparison_operators_exact": true,
+        "function": "test_a_change_needs_a_reference_near_its_target",
+        "path": "tests/unit/scanner/test_scan_features.py"
+      },
+      {
+        "assertions": 3,
+        "comparison_operators_exact": true,
+        "function": "test_trade_flow_and_vpin_match_the_reference_on_fx1",
+        "path": "tests/unit/scanner/test_scan_features.py"
+      },
+      {
+        "assertions": 2,
+        "comparison_operators_exact": true,
+        "function": "test_order_flow_imbalance_matches_the_reference_on_fx1",
+        "path": "tests/unit/scanner/test_scan_features.py"
+      },
+      {
+        "assertions": 2,
+        "comparison_operators_exact": true,
+        "function": "test_impact_coefficient_matches_the_reference_on_fx1",
+        "path": "tests/unit/scanner/test_scan_features.py"
+      },
+      {
+        "assertions": 2,
+        "comparison_operators_exact": true,
+        "function": "test_book_imbalance_matches_the_reference_after_the_spoof_flag",
+        "path": "tests/unit/scanner/test_scan_features.py"
+      },
+      {
+        "assertions": 2,
+        "comparison_operators_exact": true,
+        "function": "test_footprint_absorption_matches_the_reference",
+        "path": "tests/unit/scanner/test_scan_features.py"
+      },
+      {
+        "assertions": 7,
+        "comparison_operators_exact": true,
+        "function": "test_the_footprint_flag_never_outlives_its_window",
+        "path": "tests/unit/scanner/test_scan_features.py"
+      },
+      {
+        "assertions": 2,
+        "comparison_operators_exact": true,
+        "function": "test_the_footprint_normal_counts_empty_windows_as_zero",
+        "path": "tests/unit/scanner/test_scan_features.py"
+      },
+      {
+        "assertions": 0,
+        "comparison_operators_exact": true,
+        "function": "test_hot_accumulators_refuse_out_of_order_events_and_unknown_sides",
+        "path": "tests/unit/scanner/test_scan_features.py"
+      },
+      {
+        "assertions": 3,
+        "comparison_operators_exact": true,
+        "function": "test_breadth_counts_rising_and_falling_pairs",
+        "path": "tests/unit/scanner/test_scan_features.py"
+      },
+      {
+        "assertions": 3,
+        "comparison_operators_exact": true,
+        "function": "test_an_unchanged_symbol_is_carried_with_its_age",
+        "path": "tests/unit/scanner/test_scan_features.py"
+      },
+      {
+        "assertions": 7,
+        "comparison_operators_exact": true,
+        "function": "test_a_stale_or_insufficient_row_is_never_fresh",
+        "path": "tests/unit/scanner/test_scan_features.py"
+      },
+      {
+        "assertions": 4,
+        "comparison_operators_exact": true,
+        "function": "test_the_snapshot_counts_only_fresh_rows_in_its_breadth",
+        "path": "tests/unit/scanner/test_scan_features.py"
+      },
+      {
+        "assertions": 9,
+        "comparison_operators_exact": true,
+        "function": "test_the_alarm_is_edge_triggered_and_re_arms_when_false",
+        "path": "tests/unit/scanner/test_surge.py"
+      },
+      {
+        "assertions": 5,
+        "comparison_operators_exact": true,
+        "function": "test_the_alarm_needs_both_thresholds_inclusive",
+        "path": "tests/unit/scanner/test_surge.py"
+      },
+      {
+        "assertions": 4,
+        "comparison_operators_exact": true,
+        "function": "test_a_dump_alarms_with_its_direction_and_a_flip_alarms_again",
+        "path": "tests/unit/scanner/test_surge.py"
+      },
+      {
+        "assertions": 3,
+        "comparison_operators_exact": true,
+        "function": "test_unknown_features_change_nothing",
+        "path": "tests/unit/scanner/test_surge.py"
+      },
+      {
+        "assertions": 6,
+        "comparison_operators_exact": true,
+        "function": "test_one_record_per_move_until_a_quiet_minute",
+        "path": "tests/unit/scanner/test_surge.py"
+      },
+      {
+        "assertions": 3,
+        "comparison_operators_exact": true,
+        "function": "test_a_direction_flip_opens_a_new_record_at_once",
+        "path": "tests/unit/scanner/test_surge.py"
+      },
+      {
+        "assertions": 4,
+        "comparison_operators_exact": true,
+        "function": "test_a_move_below_four_times_the_cost_is_not_recorded",
+        "path": "tests/unit/scanner/test_surge.py"
+      },
+      {
+        "assertions": 8,
+        "comparison_operators_exact": true,
+        "function": "test_a_record_holds_the_detection_facts_on_any_tier",
+        "path": "tests/unit/scanner/test_surge.py"
+      },
+      {
+        "assertions": 10,
+        "comparison_operators_exact": true,
+        "function": "test_detection_is_the_first_alarming_push_of_the_move",
+        "path": "tests/unit/scanner/test_surge.py"
+      },
+      {
+        "assertions": 2,
+        "comparison_operators_exact": true,
+        "function": "test_a_record_opened_on_an_alarming_push_is_detected_at_once",
+        "path": "tests/unit/scanner/test_surge.py"
+      },
+      {
+        "assertions": 1,
+        "comparison_operators_exact": true,
+        "function": "test_the_parameters_and_the_context_are_checked",
+        "path": "tests/unit/scanner/test_surge.py"
+      },
+      {
+        "assertions": 5,
+        "comparison_operators_exact": true,
+        "function": "test_the_lifecycle_in_time_order_with_the_slippages",
+        "path": "tests/unit/scanner/test_surge.py"
+      },
+      {
+        "assertions": 0,
+        "comparison_operators_exact": true,
+        "function": "test_each_step_is_recorded_once_and_never_before_the_step_it_follows",
+        "path": "tests/unit/scanner/test_surge.py"
+      },
+      {
+        "assertions": 1,
+        "comparison_operators_exact": true,
+        "function": "test_outcomes_are_final_and_consistent",
+        "path": "tests/unit/scanner/test_surge.py"
+      },
+      {
+        "assertions": 0,
+        "comparison_operators_exact": true,
+        "function": "test_path_marks_are_the_op14_horizons_once_and_in_order",
+        "path": "tests/unit/scanner/test_surge.py"
+      },
+      {
+        "assertions": 5,
+        "comparison_operators_exact": true,
+        "function": "test_the_record_is_canonical_json",
+        "path": "tests/unit/scanner/test_surge.py"
+      },
+      {
+        "assertions": 5,
+        "comparison_operators_exact": true,
+        "function": "test_equal_components_with_equal_weights_score_their_value",
+        "path": "tests/unit/scanner/test_scan_rank.py"
+      },
+      {
+        "assertions": 6,
+        "comparison_operators_exact": true,
+        "function": "test_a_missing_component_adds_zero_and_is_flagged",
+        "path": "tests/unit/scanner/test_scan_rank.py"
+      },
+      {
+        "assertions": 0,
+        "comparison_operators_exact": true,
+        "function": "test_bad_components_and_weights_are_refused",
+        "path": "tests/unit/scanner/test_scan_rank.py"
+      },
+      {
+        "assertions": 2,
+        "comparison_operators_exact": true,
+        "function": "test_the_score_agrees_with_the_oracle",
+        "path": "tests/unit/scanner/test_scan_rank.py"
+      },
+      {
+        "assertions": 3,
+        "comparison_operators_exact": true,
+        "function": "test_ties_are_broken_by_symbol_whatever_the_insertion_order",
+        "path": "tests/unit/scanner/test_scan_rank.py"
+      },
+      {
+        "assertions": 2,
+        "comparison_operators_exact": true,
+        "function": "test_the_shortlist_holds_eligible_symbols_only",
+        "path": "tests/unit/scanner/test_scan_rank.py"
+      },
+      {
+        "assertions": 8,
+        "comparison_operators_exact": true,
+        "function": "test_scan_components_are_ramps_and_the_rest_missing",
+        "path": "tests/unit/scanner/test_scan_rank.py"
+      },
+      {
+        "assertions": 3,
+        "comparison_operators_exact": true,
+        "function": "test_a_stale_row_gives_stale_components_never_fresh_values",
+        "path": "tests/unit/scanner/test_scan_rank.py"
+      },
+      {
+        "assertions": 5,
+        "comparison_operators_exact": true,
+        "function": "test_pins_enter_first_and_nobody_before_three_seconds_in_the_top_30",
+        "path": "tests/unit/scanner/test_scan_rank.py"
+      },
+      {
+        "assertions": 3,
+        "comparison_operators_exact": true,
+        "function": "test_the_top_30_fills_at_the_churn_rate_and_an_alarm_enters_at_once",
+        "path": "tests/unit/scanner/test_scan_rank.py"
+      },
+      {
+        "assertions": 5,
+        "comparison_operators_exact": true,
+        "function": "test_a_member_leaves_after_exactly_120_s_outside_the_top_60",
+        "path": "tests/unit/scanner/test_scan_rank.py"
+      },
+      {
+        "assertions": 7,
+        "comparison_operators_exact": true,
+        "function": "test_eviction_family_maxima_sessions_and_the_crypto_reserve",
+        "path": "tests/unit/scanner/test_scan_rank.py"
+      },
+      {
+        "assertions": 2,
+        "comparison_operators_exact": true,
+        "function": "test_an_ineligible_pin_stays_and_an_ineligible_member_leaves",
+        "path": "tests/unit/scanner/test_scan_rank.py"
+      },
+      {
+        "assertions": 1,
+        "comparison_operators_exact": true,
+        "function": "test_a_member_whose_family_disappears_leaves_as_ineligible",
+        "path": "tests/unit/scanner/test_scan_rank.py"
+      },
+      {
+        "assertions": 5,
+        "comparison_operators_exact": true,
+        "function": "test_two_alarms_on_a_full_set_never_evict_each_other",
+        "path": "tests/unit/scanner/test_scan_rank.py"
+      },
+      {
+        "assertions": 1,
+        "comparison_operators_exact": true,
+        "function": "test_a_symbol_without_a_family_never_enters_as_a_non_pin",
+        "path": "tests/unit/scanner/test_scan_rank.py"
+      },
+      {
+        "assertions": 1,
+        "comparison_operators_exact": true,
+        "function": "test_the_configuration_keeps_the_stream_limit",
+        "path": "tests/unit/scanner/test_scan_rank.py"
+      },
+      {
+        "assertions": 2,
+        "comparison_operators_exact": true,
+        "function": "test_pins_beyond_capacity_are_kept_and_nobody_else_enters",
+        "path": "tests/unit/scanner/test_scan_rank.py"
+      },
+      {
+        "assertions": 2,
+        "comparison_operators_exact": true,
+        "function": "test_a_higher_score_never_removes_the_symbol",
+        "path": "tests/unit/scanner/test_scan_rank.py"
+      },
+      {
+        "assertions": 0,
+        "comparison_operators_exact": true,
+        "function": "test_time_must_not_go_backwards",
+        "path": "tests/unit/scanner/test_scan_rank.py"
+      },
+      {
+        "assertions": 1,
+        "comparison_operators_exact": true,
+        "function": "test_a_day_of_hot_set_steps_agrees_with_the_oracle",
+        "path": "tests/unit/scanner/test_scan_rank.py"
+      },
+      {
+        "assertions": 4,
+        "comparison_operators_exact": true,
+        "function": "test_a_simulated_day_fills_every_cycle_and_no_family_starves",
+        "path": "tests/unit/scanner/test_scan_rank.py"
+      },
+      {
+        "assertions": 8,
+        "comparison_operators_exact": true,
+        "function": "test_dedupe_side_flip_sector_cap_and_the_per_cycle_quota",
+        "path": "tests/unit/scanner/test_scan_rank.py"
+      },
+      {
+        "assertions": 3,
+        "comparison_operators_exact": true,
+        "function": "test_the_btc_state_vetoes_against_the_side_and_unknown_vetoes_both",
+        "path": "tests/unit/scanner/test_scan_rank.py"
+      },
+      {
+        "assertions": 3,
+        "comparison_operators_exact": true,
+        "function": "test_closed_sessions_and_empty_margin_assets_consume_no_quota",
+        "path": "tests/unit/scanner/test_scan_rank.py"
+      },
+      {
+        "assertions": 4,
+        "comparison_operators_exact": true,
+        "function": "test_the_daily_cap_bounds_a_whole_day",
+        "path": "tests/unit/scanner/test_scan_rank.py"
+      },
+      {
+        "assertions": 3,
+        "comparison_operators_exact": true,
+        "function": "test_one_row_per_symbol_the_best_admissible",
+        "path": "tests/unit/scanner/test_scan_rank.py"
+      },
+      {
+        "assertions": 1,
+        "comparison_operators_exact": true,
+        "function": "test_candidates_are_permutation_invariant_and_checked",
+        "path": "tests/unit/scanner/test_scan_rank.py"
+      },
+      {
+        "assertions": 0,
+        "comparison_operators_exact": true,
+        "function": "test_btc_state_has_no_leak",
+        "path": "tests/unit/scanner/test_scanner_canaries.py"
+      },
+      {
+        "assertions": 0,
+        "comparison_operators_exact": true,
+        "function": "test_surge_detector_has_no_leak",
+        "path": "tests/unit/scanner/test_scanner_canaries.py"
+      },
+      {
+        "assertions": 1,
+        "comparison_operators_exact": true,
+        "function": "test_no_accumulator_reads_the_future",
+        "path": "tests/unit/scanner/test_scanner_canaries.py"
+      },
+      {
+        "assertions": 0,
+        "comparison_operators_exact": true,
+        "function": "test_the_canary_sees_a_leak",
+        "path": "tests/unit/scanner/test_scanner_canaries.py"
+      }
+    ],
+    "old_scopes_verified": 86,
+    "protected_inputs_verified": [
+      {
+        "byte_exact": true,
+        "path": "tests/unit/scanner/oracles/scan_reference.py",
+        "sha256": "644e4c7f8a83e04ba5b563e9f11d77fb475ecfeb44d7fb7766dd0089c3a35998"
+      },
+      {
+        "byte_exact": true,
+        "path": "tests/unit/scanner/test_scanner_goldens.py",
+        "sha256": "069722b1d1d8524b28570ca9e23b6e07ad2b310e21d3a7b42499afd3311bcd4f"
+      },
+      {
+        "byte_exact": true,
+        "path": "tests/unit/scanner/data/btc_fx3_expected.json",
+        "sha256": "9e700244e417f4ced21dd00f272b9ad0ce66665e18f30d93a72397def0f58a1d"
+      },
+      {
+        "byte_exact": true,
+        "path": "tests/unit/scanner/data/btc_fx4_expected.json",
+        "sha256": "09ddbd63abadc17ecb3dc3e34ff43945cbeb283872c044d2b80b4d5f5669308b"
+      },
+      {
+        "byte_exact": true,
+        "path": "tests/unit/scanner/data/regime_fx4_expected.json",
+        "sha256": "7378efc7f4dadfe684f6acb101003274a093bd42260d69d5abe7803c0db7eb78"
+      },
+      {
+        "byte_exact": true,
+        "path": "tests/unit/scanner/data/regime_fx6_expected.json",
+        "sha256": "adf876af99643ace0b225891616dcbb3e54ac9f494b7fb51ae81797153dae700"
+      },
+      {
+        "byte_exact": true,
+        "path": "tests/unit/scanner/data/surge_fx3_expected.json",
+        "sha256": "0d1ad8250c958a15487f173e53f10c6f0080fd6656f828fd4adc1488f3274f92"
+      },
+      {
+        "byte_exact": true,
+        "path": "tests/unit/scanner/data/surge_fx4_expected.json",
+        "sha256": "3d675a71e20c8d38b29fe7fdff19d64c3e29bcba25b3d12e0c2825f0a71ef5c5"
+      },
+      {
+        "byte_exact": true,
+        "path": "tests/unit/scanner/data/fx1_scan.json.gz",
+        "sha256": "c36c6838aa44ddb7895b0d897a19d45c0ad06a9e88d750d60197ec541b157894"
+      },
+      {
+        "byte_exact": true,
+        "path": "tests/unit/scanner/data/fx4_crash.json.gz",
+        "sha256": "44a3926caffb7e4d4fbc91d1ff316da064f12c309efb50981d1c0d6c3344c4ce"
+      }
+    ],
+    "protected_math_AST_exact": [
+      "scan_log",
+      "ewma_decay",
+      "scan_decimal",
+      "_optional",
+      "_bound",
+      "_direction",
+      "surge_test",
+      "_share",
+      "_ratio_decimal",
+      "book_imbalance"
+    ],
+    "protected_old_constants_AST_exact": [
+      "BAR_RETURN_MINUTES",
+      "BASELINE_BARS",
+      "BPS",
+      "CHANGE_RING_MINUTES",
+      "CHANGE_SLACK_MS",
+      "DEFAULT_ROW_MAX_AGE_MS",
+      "DEFAULT_SIGMA_HALF_LIFE_BARS",
+      "DEFAULT_SIGMA_MIN_BARS",
+      "FEATURE_QUANTUM",
+      "FIVE_SECOND_SLOTS_PER_HOUR",
+      "FORCED_FLOW_WINDOWS_S",
+      "FUNDING_CHANGE_WINDOW_MS",
+      "FUNDING_FULL_RATE",
+      "HOUR_MS",
+      "LIQUIDITY_DECADES",
+      "LN10",
+      "LN2",
+      "LONG_VOLUME_WINDOW_S",
+      "MINUTE_MS",
+      "OI_CHANGE_WINDOWS_MS",
+      "OI_FULL_CHANGE",
+      "PRICE_RING_S",
+      "RATIO_QUANTUM",
+      "RETURN_WINDOWS_S",
+      "SECONDS_PER_MINUTE",
+      "SECOND_MS",
+      "SHORT_VOLUME_WINDOW_S",
+      "VOLATILITY_FULL_Z",
+      "VOLUME_RAMP",
+      "_DECIMAL",
+      "_HALF",
+      "_LOG_SERIES",
+      "_MIN_OLS_POINTS",
+      "_SQRT_5_OVER_60",
+      "_SQRT_HALF"
+    ],
+    "reference_conversion": "Only tests/unit/scanner/oracles/goldens.py converts new typed Decimal fixture inputs back to float for the unchanged ScanReference API. That preserves the historical float-domain oracle; it does not prove new beyond-double price accuracy. Separate exact-Decimal witnesses test high-precision prices, tiny increments/rewinds, products and forced flow. Six expected JSON, two raw gz, ScanReference and ten-golden-test source bytes remain unchanged."
+  }
+}

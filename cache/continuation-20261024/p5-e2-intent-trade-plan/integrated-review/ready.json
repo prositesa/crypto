@@ -1,0 +1,62 @@
+{
+  "schema": "E2-integrated-independent-review-v1",
+  "created_utc": "2026-10-26T00:42:21.219630+00:00",
+  "reviewer": "Codex /root/e2_integrated_review",
+  "status": "CHANGES_REQUIRED",
+  "source_ready_sha256": "c5dfe9156938e3905cf75727e79d92a647d6f4a95ea98cf267197b028ba7e2e5",
+  "review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\integrated-review\\review.md",
+  "review_sha256": "0e224955f2b31735c76e595802212c6f7000b36a2a567ab3bea87a7d8827b1ec",
+  "source_proof_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\integrated-review\\source-proof.json",
+  "source_proof_sha256": "5e3839341920607e2e8d34071721e2443b61f657e1294b4ee796474d04c1324b",
+  "findings": [
+    {
+      "id": "F1",
+      "priority": "P1",
+      "file": "src/trader_domain/exec_machine.py",
+      "line": 2179,
+      "title": "Duplicate native protective rows inflate quantity cover"
+    },
+    {
+      "id": "F2",
+      "priority": "P1",
+      "file": "src/trader_domain/exec_machine.py",
+      "line": 2622,
+      "title": "Protection join accepts direction opposite to the trade"
+    },
+    {
+      "id": "F3",
+      "priority": "P1",
+      "file": "src/trader_domain/exec_machine.py",
+      "line": 2020,
+      "title": "Risk-reducing verdict dispatches opening AlgoRequest"
+    },
+    {
+      "id": "F4",
+      "priority": "P2",
+      "file": "src/trader_domain/exec_plan.py",
+      "line": 452,
+      "title": "Executable-quote restriction incorrectly rejects resting GTX/GTD"
+    },
+    {
+      "id": "F5",
+      "priority": "P1",
+      "file": "src/trader_domain/exec_machine.py",
+      "line": 2652,
+      "title": "Old verified timestamp disables uncertain-trade deadline alarm"
+    }
+  ],
+  "all_frozen_owned6_actual_pins_match": true,
+  "namespace133_old_semantic_identity_and_multiplicity": true,
+  "old87_definition_asts_exact": true,
+  "old_properties12137_byte_exact": true,
+  "runtime_doc_review": "CLOSED bounded source scope a52871177500ec5dc4f6210fba415c9516caa16bc31eb3c0f277a6cd5e917d2b",
+  "tests_run": 0,
+  "native_runs": 0,
+  "product_imports": 0,
+  "source_edits": 0,
+  "Git_edits": 0,
+  "docs_edits": 0,
+  "retained_bounded_reviews_replayed": false,
+  "phase_or_E2_acceptance": false,
+  "next": "ROOT disposition/fix/source re-freeze, affected regressions, four10k, dev<1.5s, finalsource8fault catalogue/native campaign, integrated delta review, P5-E2 authoritative gate"
+}

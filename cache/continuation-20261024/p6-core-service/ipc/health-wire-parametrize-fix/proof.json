@@ -1,0 +1,121 @@
+{
+  "status": "ALPHA_ONLY_SOURCE_STATICGREEN_NATIVE_PENDING",
+  "before_sha256": "3b25c4bd42b38b3023effa0f1e1fa249da2bdce5bc808bae645fa6bae0cc7459",
+  "after_sha256": "918eeb5f6ed67f57e5c20ecfba1607a2cacb76f56733e8b9ffc56942feb240ee",
+  "inverse_module_entire_AST_exact": true,
+  "renamed": "Only decorator string/onearg/threeNameuses request->message. Function names, wire request_id, payload byte values and annotations/assertions unchanged.",
+  "source_test_functions": 10,
+  "source_cases": 27,
+  "case_rows": [
+    {
+      "function": "test_the_public_verb_list_is_exact_and_contains_no_write_path",
+      "source_cases": 1
+    },
+    {
+      "function": "test_request_round_trip_retains_the_exact_native_type",
+      "source_cases": 3
+    },
+    {
+      "function": "test_version_is_an_integer_one_with_no_bool_or_coercion",
+      "source_cases": 5
+    },
+    {
+      "function": "test_untrusted_requests_refuse_unknown_duplicate_missing_or_noncanonical_fields",
+      "source_cases": 9
+    },
+    {
+      "function": "test_symbol_filters_are_nonempty_unique_bounded_and_have_no_spaces",
+      "source_cases": 4
+    },
+    {
+      "function": "test_size_is_rejected_from_the_header_without_a_body",
+      "source_cases": 1
+    },
+    {
+      "function": "test_health_round_trip_preserves_locked_vault_and_unverified_store",
+      "source_cases": 1
+    },
+    {
+      "function": "test_snapshot_round_trip_retains_native_records_decimals_and_closed_verdicts",
+      "source_cases": 1
+    },
+    {
+      "function": "test_native_model_copy_cannot_smuggle_invalid_version_past_encoder",
+      "source_cases": 1
+    },
+    {
+      "function": "test_health_schema_refuses_secret_extra_fields_and_boolean_clocks",
+      "source_cases": 1
+    }
+  ],
+  "assertion_count_before": 15,
+  "assertion_count_after": 15,
+  "parametrize_names": [
+    "message",
+    "version",
+    "payload",
+    "symbols"
+  ],
+  "held_sources": {
+    "src/trader/admin/ctl/exchange.py": true,
+    "src/trader/admin/ctl/exit_codes.py": true,
+    "src/trader/admin/ctl/market.py": true,
+    "src/trader/admin/ctl/market_args.py": true,
+    "src/trader/admin/ctl/market_checks.py": true,
+    "src/trader/admin/ctl/market_history.py": true,
+    "src/trader/admin/ctl/market_observe.py": true,
+    "src/trader/admin/ctl/market_render.py": true,
+    "src/trader/admin/ctl/market_render_observe.py": true,
+    "src/trader/admin/ctl/marketcheck/__init__.py": true,
+    "src/trader/admin/ctl/marketcheck/checks.py": true,
+    "src/trader/admin/ctl/marketcheck/checks_data.py": true,
+    "src/trader/admin/ctl/marketcheck/checks_hub.py": true,
+    "src/trader/admin/ctl/marketcheck/checks_listing.py": true,
+    "src/trader/admin/ctl/marketcheck/checks_streams.py": true,
+    "src/trader/admin/ctl/marketcheck/common.py": true,
+    "src/trader/admin/ctl/marketcheck/facts.py": true,
+    "src/trader/admin/ctl/marketcheck/gather.py": true,
+    "src/trader/admin/ctl/marketcheck/report.py": true,
+    "src/trader/admin/ctl/marketcheck/runner.py": true,
+    "src/trader/admin/ctl/preflight/__init__.py": true,
+    "src/trader/admin/ctl/preflight/checks.py": true,
+    "src/trader/admin/ctl/preflight/facts.py": true,
+    "src/trader/admin/ctl/preflight/gather.py": true,
+    "src/trader/admin/ctl/preflight/model.py": true,
+    "src/trader/admin/ctl/preflight/report.py": true,
+    "src/trader/admin/ctl/preflight/runner.py": true,
+    "src/trader/admin/ctl/render.py": true,
+    "src/trader/sys/marketcheck/__init__.py": true,
+    "src/trader/sys/marketcheck/checks.py": true,
+    "src/trader/sys/marketcheck/checks_data.py": true,
+    "src/trader/sys/marketcheck/checks_hub.py": true,
+    "src/trader/sys/marketcheck/checks_listing.py": true,
+    "src/trader/sys/marketcheck/checks_streams.py": true,
+    "src/trader/sys/marketcheck/common.py": true,
+    "src/trader/sys/marketcheck/facts.py": true,
+    "src/trader/sys/marketcheck/gather.py": true,
+    "src/trader/sys/marketcheck/report.py": true,
+    "src/trader/sys/marketcheck/runner.py": true,
+    "src/trader/sys/preflight/__init__.py": true,
+    "src/trader/sys/preflight/checks.py": true,
+    "src/trader/sys/preflight/facts.py": true,
+    "src/trader/sys/preflight/gather.py": true,
+    "src/trader/sys/preflight/model.py": true,
+    "src/trader/sys/preflight/report.py": true,
+    "src/trader/sys/preflight/runner.py": true,
+    "tests/unit/marketcheck/test_runner.py": true,
+    "src/trader/sys/service/__main__.py": true,
+    "src/trader/sys/service/app.py": true,
+    "src/trader/sys/service/selfcheck.py": true,
+    "tests/integration/service/test_lifecycle.py": true,
+    "tests/unit/service/test_app.py": true,
+    "tests/unit/service/test_selfcheck.py": true,
+    "src/trader/sys/service/server.py": true,
+    "tests/unit/service/test_server.py": true
+  },
+  "static_sha256": "75c5970afb3b415ad2685fd4c967e3b132b2e7ce62384a187c21e8f23f9dda0d",
+  "original_collection_error_ROOT_raw_sha256": "2d3c521b286ea9cdb47d9de14c78715097ad79b94a3753e9f1e1daaaf868cae9",
+  "actual_prior28": "ROOTactualserver25+Linuxsocket3PASS retained; notrerun. Original healthwirecollectionERRORnotupgraded.",
+  "native_runs": 0,
+  "Git_docs_producer_metadata_edits": 0
+}

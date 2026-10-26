@@ -1,0 +1,464 @@
+{
+  "status": "SOURCE_REVIEW_CLOSED_FINDINGS_0_BOUNDED_LIFETIME_CONFIG_ONLY_NATIVE_AND_L8_OPEN",
+  "reviewer": "/root/e1_guard_final_review",
+  "reviewed_at_utc": "2026-10-26T05:11:21.718040+00:00",
+  "tree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/codex-p6-core-service",
+  "scope": {
+    "lifetime6": [
+      "src/trader/sys/service/__main__.py",
+      "src/trader/sys/service/app.py",
+      "src/trader/sys/service/selfcheck.py",
+      "tests/integration/service/test_lifecycle.py",
+      "tests/unit/service/test_app.py",
+      "tests/unit/service/test_selfcheck.py"
+    ],
+    "config7": [
+      "src/trader/config/bootstrap.py",
+      "src/trader/config/keys.py",
+      "src/trader/config/deferred.py",
+      "tests/unit/config/test_bootstrap.py",
+      "tests/unit/config/test_deferred_keys.py",
+      "tests/unit/config/test_service_keys.py",
+      "docs/evidence/step-1b/config-deferred-keys-and-bounds.md"
+    ],
+    "ROOT_defaults_export2": [
+      "tests/unit/config/test_defaults.py",
+      "config/settings/defaults.export.toml"
+    ],
+    "own_IPC_self_review": false,
+    "IPC_metadata_review_owner": "e1_contract_spotcheck",
+    "source_edit_native_pytest_Docker_Git_docs_router_paid_calls": 0
+  },
+  "input_artifact_sha256": {
+    "lifetime/source-ready.json": "c65ba4481e82eddfe2b55da182ad0b6160a058ad4617884fa6bb06bb4ef093b8",
+    "config/source-ready.json": "6536a8817706b0106938e2da91ed775bbd414154ab65153c63da8de60c37a79b",
+    "config/ROOT-defaults-and-export-ready.json": "a9e95fa141a1cbe231b4856ddc54650ec0a4de987e43e03492ef8a1f81f4dfd6",
+    "lifetime/proof.json": "e9002f6b346bcafd4c3cb336c7688b2db7ccdc9dabe97c753f5495a6a727ee58",
+    "lifetime/source.patch": "1f769b0b7225cb9726d4ff8ec4afca0865f2265569a70c40fe23be8a8a593769",
+    "lifetime/owned-source.zip": "b5cf7fdf3c307c9b6d6c3bd893b0ddcd9d12bd090660b14eec227a72304d5bfa",
+    "lifetime/static-v4.json": "0b7bef521d696b6d262d05520bd3e863a16b9bd69c963ff399974ea5e43c2fb1",
+    "config/source-proof.json": "bf32cfcd85839caca21611fbfa55c9804fe60390bf910ec5c3d4b8482da17099",
+    "config/before.json": "5778fa3d06b0cc39889ba37b3804059678ae936c31f63485202d6231199f25df",
+    "config/owned7.patch": "5d167ef93189cd7874f4fbcda47700e2217786632ded96015372794b23e05707",
+    "config/static-r1.json": "9151b33968b770600b47ee24166c1154bfbff0e1d4882a586ac43e89e3eb734b",
+    "config/static-r2-final-newtest.json": "cb84e610b74fc553d2857fbe784957a8c596eeef379d5a8c1bedf53f27b4d576"
+  },
+  "actual_source_sha256": {
+    "src/trader/sys/service/__main__.py": "14c9664ea4d9b47547270f415118317b4ddefe5e141569148527c44fcc40fc66",
+    "src/trader/sys/service/app.py": "dec67ca5312fcdceba3f9ebec9c3489e2a22470f30248a94b514e77ab11481aa",
+    "src/trader/sys/service/selfcheck.py": "ce530d609267271a583a0b816c17bb18ab14e38de86a9cff0daf7d7eb560753f",
+    "tests/integration/service/test_lifecycle.py": "6c2393dc8f453ba4bfdfcc2899ba4a7c398959d1a15e185031ad874598872838",
+    "tests/unit/service/test_app.py": "8050cccb985af4d4b07fb604bcf70c52d0c6d4d52e03dc9497956581429af716",
+    "tests/unit/service/test_selfcheck.py": "3d255d896d39d450849b1de98557dc38948e520c44efbc615b49b1b71f4c5d07",
+    "src/trader/config/bootstrap.py": "a7c13e76ce0dd1fa5334bd44daece5f6dc49fc1bfe46409fa8474e39754c2590",
+    "src/trader/config/keys.py": "a06af6be1a166c61da6e6d590cc23789868976143f838691d539fa0194c99b3e",
+    "src/trader/config/deferred.py": "1bc770a28ca96d087693d50f9f7023832e6d2b6fb1dba0eee50b96270ffac762",
+    "tests/unit/config/test_bootstrap.py": "b852e41428b4add8d1fa3fb085d24ef039594ef404fb10796b2a63214b8616a5",
+    "tests/unit/config/test_deferred_keys.py": "4a1a7e03f0f337dd98091f2aa5cd246403c044d48e5f3c91c1535df77e9b06f1",
+    "tests/unit/config/test_service_keys.py": "d8e1cf2e0bbab228566854962d43d4ed47d6077aefe33c94bd89a1d4880316c7",
+    "docs/evidence/step-1b/config-deferred-keys-and-bounds.md": "3a06be1c426dd8e3d3709e3c274f5444038d88ee028a5fcaa594bf33e2719110",
+    "tests/unit/config/test_defaults.py": "fdf564fc2fa4c0780344541b2999b552c8abebb5e1a1f65197d779d5bf0d1308",
+    "config/settings/defaults.export.toml": "2cdf260973a002542aefd2cb8eb428b3eed6013ff80e1f67732802092b0bc6ee"
+  },
+  "actual_source_matches_ready": {
+    "lifetime/source-ready.json": {
+      "src/trader/sys/service/__main__.py": true,
+      "src/trader/sys/service/app.py": true,
+      "src/trader/sys/service/selfcheck.py": true,
+      "tests/integration/service/test_lifecycle.py": true,
+      "tests/unit/service/test_app.py": true,
+      "tests/unit/service/test_selfcheck.py": true
+    },
+    "config/source-ready.json": {
+      "src/trader/config/bootstrap.py": true,
+      "src/trader/config/keys.py": true,
+      "src/trader/config/deferred.py": true,
+      "tests/unit/config/test_bootstrap.py": true,
+      "tests/unit/config/test_deferred_keys.py": true,
+      "tests/unit/config/test_service_keys.py": true,
+      "docs/evidence/step-1b/config-deferred-keys-and-bounds.md": true
+    },
+    "config/ROOT-defaults-and-export-ready.json": {
+      "tests/unit/config/test_defaults.py": true,
+      "config/settings/defaults.export.toml": true
+    }
+  },
+  "source_identity_lifetime6": "20395a4b90efecfb40506853d683c096c15a04395de956894dabfcda36d311d9",
+  "independent_preservation": {
+    "before_bytes_match_original_receipt": {
+      "src/trader/config/bootstrap.py": true,
+      "src/trader/config/keys.py": true,
+      "src/trader/config/deferred.py": true,
+      "tests/unit/config/test_bootstrap.py": true,
+      "tests/unit/config/test_deferred_keys.py": true,
+      "docs/evidence/step-1b/config-deferred-keys-and-bounds.md": true
+    },
+    "declaration_AST_delta": {
+      "src/trader/config/bootstrap.py": {
+        "changed_old": [
+          "IpcSection",
+          "BootstrapConfig",
+          "_socket_fits",
+          "_cross_checks"
+        ],
+        "removed_old": [],
+        "added": [
+          "_core_peer_uids",
+          "ServiceSection",
+          "_socket_context"
+        ]
+      },
+      "src/trader/config/keys.py": {
+        "changed_old": [],
+        "removed_old": [],
+        "added": []
+      },
+      "src/trader/config/deferred.py": {
+        "changed_old": [],
+        "removed_old": [],
+        "added": []
+      },
+      "tests/unit/config/test_bootstrap.py": {
+        "changed_old": [
+          "test_the_schema_holds_paths_port_ipc_kind_and_release_and_nothing_else",
+          "test_the_example_file_names_exactly_the_keys_of_the_schema"
+        ],
+        "removed_old": [],
+        "added": []
+      },
+      "tests/unit/config/test_deferred_keys.py": {
+        "changed_old": [],
+        "removed_old": [],
+        "added": [
+          "test_l8_promotes_only_the_heartbeat_interval_and_keeps_other_runtime_rows"
+        ]
+      }
+    },
+    "keys_full_inverse_AST_exact_after_only_two_added_declarations_and_LINUX_SERVICE_KEYS_star_removed": true,
+    "test_deferred_all_old_declarations_assertions_exact": true
+  },
+  "actual_consumed_dependency_sha256": {
+    "src/trader/admin/vault/process_guard.py": "d0fb9498e96f6ef498b02ce1cc878649c9cbca244188017fc566dee22ee256e7",
+    "src/trader/admin/vault/production.py": "ac283366f6c002396249a2f0eabfe7cf4b2fe274d98985cf856461e0edec036c",
+    "src/trader/admin/vault/vaultkey.py": "6fb50dbb3e0b1733e9d353be7e07abfdc97f2ca358304e407919e362b2d99cde",
+    "src/trader/admin/vault/filevault.py": "3886a60386080440b1b811069155b10de4c3d1e9cdbe44d6a5da86fd8cd5b331",
+    "src/trader/admin/vault/scrub.py": "a73beb637655a9f95dcbf6a3f2e12255c12fe86e46b4351fa0ae5cce1f074c63",
+    "src/trader/config/settings.py": "ac97430864bc334b22387a365083dc9db964c43103aa1af2b37856f55c0d6163",
+    "src/trader/config/registry.py": "dae6ff2a67cd51a52fb2a78159bd0ca0420ac9565e196d5e3eb78115d255e838",
+    "src/trader/config/vocab.py": "206dd72f8adec1b910e5d8e2ecb7fe34b0d1382f1b33da841025769485013876",
+    "src/trader/admin/ctl/market_real_wiring.py": "537914746bf38b931b621020a13f7018850ddba9369b22ffd32ae8f0a477c34e",
+    "src/trader/admin/ctl/market_wiring.py": "2ce2c325f961217707b88ffae691f2d69beceadbbd55f9d05e4a2f87c7f36805",
+    "src/trader/store/store.py": "1c153a42346fb1e19ab72d660d3231653fed4171adb4cd9d18feab85d2b7c905",
+    "src/trader/store/settings.py": "dcfa46ff91bf89681a7156198ba1d83f560291286a0b947f63b40a41df211c1f",
+    "src/trader_domain/clock.py": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+    "src/trader_domain/health_wire.py": "19e64c151ec9fbf221ed4fcbdeb987c8d2c9e74736200b37c0397409a76e3924",
+    "src/trader/sys/service/server.py": "4a654f84cea9dac839f4d3360f01fc6300904ce22f2614ee6b1b65eee9b58adc"
+  },
+  "retained_lifetime_dependency_pins_except_explicit_server_R1": {
+    "src/trader/config/settings.py": true,
+    "src/trader/admin/ctl/market_real_wiring.py": true,
+    "src/trader/admin/ctl/market_wiring.py": true,
+    "src/trader/admin/vault/production.py": true,
+    "src/trader/admin/vault/vaultkey.py": true,
+    "src/trader/admin/vault/filevault.py": true,
+    "src/trader/admin/vault/process_guard.py": true,
+    "src/trader/admin/vault/scrub.py": true,
+    "src/trader/store/store.py": true,
+    "src/trader/store/settings.py": true,
+    "src/trader_domain/health_wire.py": true
+  },
+  "server_context": {
+    "actual_sha256": "4a654f84cea9dac839f4d3360f01fc6300904ce22f2614ee6b1b65eee9b58adc",
+    "author_lifetime_old_context": "ec1f7c4ddf8ef131748641708613bb7069710d76c2dc2e887c4a56ab22f27d8f",
+    "qualification": "Intentional delivered R1 dependency, not claimed byteexact to old context. Only caller signature/callback ownership is reviewed here; server source/kernel/metadata acceptance is delegated to independent e1_contract reviewer."
+  },
+  "findings": [],
+  "source_obligations": [
+    {
+      "name": "guard_dominance",
+      "location": "src/trader/sys/service/__main__.py:9-18",
+      "result": "guard_process() executes before lazy app import, argument handling or native production/key intake; guard failure emits only fixed PROTECTION_REFUSED JSON and75. No foreign exception text."
+    },
+    {
+      "name": "fd_and_native_masker_custody",
+      "location": "src/trader/sys/service/app.py:105-150; src/trader/admin/vault/production.py:91-135; src/trader/admin/vault/vaultkey.py:305-343",
+      "result": "KeyDescriptor.take transfers once and clears original; production_vault uses actual FIFO intake, registers actual original keys with Masker, derives and wipes original buffers; intake closes its owned descriptor in finally. Later owner/final cleanup closes only untransferred descriptors. Actual masker callback and PatternScrubber protect closed JSON fields; repr/health do not carry key/provider/account material."
+    },
+    {
+      "name": "actual_settings_store_and_market_composition",
+      "location": "src/trader/sys/service/app.py:166-176,320-378",
+      "result": "Exact immutable Settings reaches actual BinanceMarketWiring.production and native Store settings, writer wait_for_dead_holder=True and held ownership. No replacement market engine, fake production factory, new schema, row repository, signer or private network path. Empty-row CLI loading is explicit defaults/version0; SQLite grade and actual clock estimate logged while schema/preflight remains UNVERIFIED."
+    },
+    {
+      "name": "vault_state_is_public_hub_independent",
+      "location": "src/trader/sys/service/app.py:131-144,276-288,347-378; tests/unit/service/test_app.py:178-215",
+      "result": "Actual native assess state is exposed without private content. KEY_MISSING/KEY_WRONG/ABSENT do not gate MarketHub start; store BLOCKER does. Three unit states use explicit fake ports and are not production-key acceptance."
+    },
+    {
+      "name": "heartbeat_atomic_ownership",
+      "location": "src/trader/sys/service/app.py:179-273; tests/unit/service/test_app.py:227-302,419-433",
+      "result": "Held canonical owned directory/no foreign write, nofollow exclusive0600 temporary, native short-write loop/fsync/descriptor-relative replace/directory fsync; regular owned0600/nlink1 target and subsequent inode continuity checked. Own temporary cleanup is inode-bound. No arbitrary mkdir, run_dir permission rewrite or foreign target deletion."
+    },
+    {
+      "name": "lifetime_signal_cleanup_bounds",
+      "location": "src/trader/sys/service/app.py:292-317,330-390; tests/integration/service/test_lifecycle.py:52-98",
+      "result": "Actual event-loop SIGTERM/SIGINT owner sets stop; heartbeat uses registry5 by default. ExitStack LIFO closes heartbeat, public server, wiring hub/transports, Store then vault under configured strict<=20 timeout; signal handlers removed in finally. Tests describe real Linux subprocess signals and actual heartbeat with explicit Store/hub seams, not native DB/venue proof."
+    },
+    {
+      "name": "fixed_errors_and_selfcheck_no_key",
+      "location": "src/trader/sys/service/app.py:393-451; src/trader/sys/service/selfcheck.py:21-90",
+      "result": "CLI emits fixed configuration78/runtime75 with no input/foreign-error echo, exits0 on stop. Selfcheck first guards, rejects --vault-key-fd, reuses loader/registry and exact read-only schema fields/verbs, checks vault directory/file metadata only, and never opens vault contents/decrypts/reads key payload."
+    },
+    {
+      "name": "bootstrap_backward_compatibility_and_path_policy",
+      "location": "src/trader/config/bootstrap.py:175-188,213-271,296-340",
+      "result": "Legacy four tables remain accepted; optional frozen service shutdown1..20(default20), nonempty unique strict int UID subset0/1002/1003(defaultall3). Unix override is canonical text descendant actual run_dir with any basename/subdir and UTF8 sun_path/NUL bound; TCP gets no Unix override. No parse-time filesystem resolution or broadened UID1000/1001/113x policy."
+    },
+    {
+      "name": "heartbeat_registry_precedence_and_H_NEVER",
+      "location": "src/trader/config/keys.py:601-622; tests/unit/config/test_defaults.py:305; config/settings/defaults.export.toml:540-541",
+      "result": "L8 explicit5 supersedes historical deferred10. Only heartbeat row promoted, positive strict integer classH default/AI NEVER with actual registry actor/relabel tests; independent literal default5 and generated export5 agree. No market/trading/API or watchdog authority widening."
+    }
+  ],
+  "static_evidence": {
+    "lifetime/static-v4.json": {
+      "sha256": "0b7bef521d696b6d262d05520bd3e863a16b9bd69c963ff399974ea5e43c2fb1",
+      "record": [
+        {
+          "name": "format",
+          "command": [
+            "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+            "format",
+            "src/trader/sys/service/__main__.py",
+            "src/trader/sys/service/app.py",
+            "src/trader/sys/service/selfcheck.py",
+            "tests/unit/service/test_app.py",
+            "tests/unit/service/test_selfcheck.py",
+            "tests/integration/service/test_lifecycle.py"
+          ],
+          "exit_code": 0,
+          "output": "6 files left unchanged\n"
+        },
+        {
+          "name": "ruff",
+          "command": [
+            "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+            "check",
+            "src/trader/sys/service/__main__.py",
+            "src/trader/sys/service/app.py",
+            "src/trader/sys/service/selfcheck.py",
+            "tests/unit/service/test_app.py",
+            "tests/unit/service/test_selfcheck.py",
+            "tests/integration/service/test_lifecycle.py"
+          ],
+          "exit_code": 0,
+          "output": "All checks passed!\n"
+        },
+        {
+          "name": "formatcheck",
+          "command": [
+            "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+            "format",
+            "--check",
+            "src/trader/sys/service/__main__.py",
+            "src/trader/sys/service/app.py",
+            "src/trader/sys/service/selfcheck.py",
+            "tests/unit/service/test_app.py",
+            "tests/unit/service/test_selfcheck.py",
+            "tests/integration/service/test_lifecycle.py"
+          ],
+          "exit_code": 0,
+          "output": "6 files already formatted\n"
+        },
+        {
+          "name": "mypy",
+          "command": [
+            "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+            "-I",
+            "-m",
+            "mypy",
+            "--cache-dir",
+            "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-core-service\\lifetime\\mypy-cache",
+            "src/trader/sys/service/__main__.py",
+            "src/trader/sys/service/app.py",
+            "src/trader/sys/service/selfcheck.py",
+            "tests/unit/service/test_app.py",
+            "tests/unit/service/test_selfcheck.py",
+            "tests/integration/service/test_lifecycle.py"
+          ],
+          "exit_code": 0,
+          "output": "Success: no issues found in 6 source files\n"
+        }
+      ]
+    },
+    "config/static-r1.json": {
+      "sha256": "9151b33968b770600b47ee24166c1154bfbff0e1d4882a586ac43e89e3eb734b",
+      "record": {
+        "imports": {
+          "command": [
+            "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+            "check",
+            "--no-cache",
+            "--fix",
+            "--select",
+            "I,F401",
+            "src/trader/config/bootstrap.py",
+            "src/trader/config/keys.py",
+            "src/trader/config/deferred.py",
+            "tests/unit/config/test_bootstrap.py",
+            "tests/unit/config/test_deferred_keys.py",
+            "tests/unit/config/test_service_keys.py"
+          ],
+          "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-core-service",
+          "exit": 0,
+          "stdout": "Found 1 error (1 fixed, 0 remaining).\n",
+          "stderr": ""
+        },
+        "format_apply": {
+          "command": [
+            "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+            "format",
+            "--no-cache",
+            "src/trader/config/bootstrap.py",
+            "src/trader/config/keys.py",
+            "src/trader/config/deferred.py",
+            "tests/unit/config/test_bootstrap.py",
+            "tests/unit/config/test_deferred_keys.py",
+            "tests/unit/config/test_service_keys.py"
+          ],
+          "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-core-service",
+          "exit": 0,
+          "stdout": "4 files reformatted, 2 files left unchanged\n",
+          "stderr": ""
+        },
+        "ruff": {
+          "command": [
+            "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+            "check",
+            "--no-cache",
+            "src/trader/config/bootstrap.py",
+            "src/trader/config/keys.py",
+            "src/trader/config/deferred.py",
+            "tests/unit/config/test_bootstrap.py",
+            "tests/unit/config/test_deferred_keys.py",
+            "tests/unit/config/test_service_keys.py"
+          ],
+          "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-core-service",
+          "exit": 0,
+          "stdout": "All checks passed!\n",
+          "stderr": ""
+        },
+        "mypy": {
+          "command": [
+            "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+            "-I",
+            "-X",
+            "utf8",
+            "-m",
+            "mypy",
+            "--no-incremental",
+            "--cache-dir",
+            "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-core-service\\config\\mypy-cache",
+            "src/trader/config/bootstrap.py",
+            "src/trader/config/keys.py",
+            "src/trader/config/deferred.py",
+            "tests/unit/config/test_bootstrap.py",
+            "tests/unit/config/test_deferred_keys.py",
+            "tests/unit/config/test_service_keys.py"
+          ],
+          "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-core-service",
+          "exit": 0,
+          "stdout": "Success: no issues found in 6 source files\n",
+          "stderr": ""
+        },
+        "format": {
+          "command": [
+            "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+            "format",
+            "--no-cache",
+            "--check",
+            "src/trader/config/bootstrap.py",
+            "src/trader/config/keys.py",
+            "src/trader/config/deferred.py",
+            "tests/unit/config/test_bootstrap.py",
+            "tests/unit/config/test_deferred_keys.py",
+            "tests/unit/config/test_service_keys.py"
+          ],
+          "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-core-service",
+          "exit": 0,
+          "stdout": "6 files already formatted\n",
+          "stderr": ""
+        },
+        "syntax_compile_without_execution": "PASS6_PYTHON",
+        "seventh_owned_markdown": "exact existing renderer in renderer.json; not a Python module",
+        "pytest_native_service_account_credential_imports": 0,
+        "authorized_config_renderer_import_record": "renderer.json"
+      }
+    },
+    "config/static-r2-final-newtest.json": {
+      "sha256": "cb84e610b74fc553d2857fbe784957a8c596eeef379d5a8c1bedf53f27b4d576",
+      "record": {
+        "ruff": {
+          "command": [
+            "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+            "check",
+            "--no-cache",
+            "tests/unit/config/test_service_keys.py"
+          ],
+          "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-core-service",
+          "exit": 0,
+          "stdout": "All checks passed!\n",
+          "stderr": ""
+        },
+        "mypy": {
+          "command": [
+            "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+            "-I",
+            "-X",
+            "utf8",
+            "-m",
+            "mypy",
+            "--no-incremental",
+            "--cache-dir",
+            "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-core-service\\config\\mypy-newtest-final-cache",
+            "tests/unit/config/test_service_keys.py"
+          ],
+          "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-core-service",
+          "exit": 0,
+          "stdout": "Success: no issues found in 1 source file\n",
+          "stderr": ""
+        },
+        "format": {
+          "command": [
+            "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+            "format",
+            "--no-cache",
+            "--check",
+            "tests/unit/config/test_service_keys.py"
+          ],
+          "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-core-service",
+          "exit": 0,
+          "stdout": "1 file already formatted\n",
+          "stderr": ""
+        },
+        "syntax_compile_without_execution": "PASS1",
+        "qualification": "Other5Python unchanged after static-r1 GREEN6; final changed test naming verified here. Seventh file is exact authorized renderer output.",
+        "tests_native": 0
+      }
+    }
+  },
+  "source_case_counts_not_executed": {
+    "lifetime_test_functions": 19,
+    "lifetime_cases": 33,
+    "config_new_test_functions": 18
+  },
+  "remaining_acceptance_and_bounds": [
+    "ROOT must bind final coherent source archive and run authoritative required focused/whole gates. This source review executes zero native/tests and does not manufacture native pass counts.",
+    "Separate independent IPC/R1 plus architecture/contract metadata review is required; this reviewer authored IPC and does not self-approve it.",
+    "Real kernel allowed peer UID0/1002 positive and disallowed UID1000, real socket lifecycle and recorded MarketHub integration are separate IPC evidence; no production/router cross-namespace/release claim here.",
+    "Lifetime signal tests inject explicit Store/hub ports; native Store, MarketHub/transport and vault component evidence remains separate, with final actual composition evidence required by ROOT.",
+    "Existing L6 read_key_intake contract requires the inherited writer to finish and close; it adds no read deadline. This review does not claim a hanging writer or arbitrary startup dependency obeys the running-service signal test bound.",
+    "PLAN L8:392 also mentions watchdog interval registry keys. This bounded config slice intentionally promotes heartbeat only; watchdog/restart authority/defaults must remain explicit full-L8 work and must not be inferred closed from this review.",
+    "No full L8, B7, Brain handshake/RootPolicy/provider/account readiness, phases5/6, deployment or LIVE acceptance follows from source closure."
+  ]
+}

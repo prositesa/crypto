@@ -1,0 +1,829 @@
+"""E3 native read boundaries and per-object comparisons; no runtime or gate claims."""
+
+from dataclasses import replace
+from decimal import Decimal
+
+import pytest
+
+from tests.unit.execution import test_algo_table as algos
+from tests.unit.execution import test_order_table as orders
+from tests.unit.execution import test_user_events as event_cases
+from tests.unit.execution import test_venue_models as native
+from tests.unit.venues.test_venue_keys import permissions
+from trader_domain import exec_machine as machine
+from trader_domain import recon_model as recon
+from trader_domain import user_events as ue
+from trader_domain import venue_models as vm
+from trader_domain.contract_family import ContractFamily, ContractVenue
+from trader_domain.exchange_models import AlgoStatus, MarginType, OrderStatus, OrderType, Side
+from trader_domain.exec_ids import Ownership
+from trader_domain.outcomes import ClassifiedOutcome, OutcomeClass
+from trader_domain.risk_codes import RiskCode
+from trader_domain.risk_inputs import AccountModes
+from trader_domain.risk_intent import RiskBook
+from trader_domain.user_events import EventStamp
+from trader_domain.venues import InstrumentKey, VenueId
+
+D = Decimal
+_STREAM_ONE = D(1)
+NS = 1_000_000_000
+CID = "entL00" + "0" * 26
+KEY = InstrumentKey(ContractVenue.USD_M, "BTCUSDT")
+FAMILY = ContractFamily.CRYPTO_PERPETUAL
+
+
+def capture[T](
+    rows: tuple[T, ...], scope: vm.VenueScope | None = None, at: int = 20 * NS
+) -> recon.CapturedRead[tuple[T, ...]]:
+    return recon.CapturedRead(
+        native.scope() if scope is None else scope,
+        at,
+        vm.VenueResult(
+            ClassifiedOutcome(OutcomeClass.ACCEPTED, "synthetic:native-read", 200), rows
+        ),
+        complete=True,
+    )
+
+
+def packet(
+    at: int = 20 * NS, scope: vm.VenueScope | None = None, **changes: object
+) -> recon.SegmentReads:
+    scope = native.scope() if scope is None else scope
+    empty: recon.CapturedRead[tuple[vm.VenueOrder, ...]] = capture((), scope, at)
+    fields: dict[str, object] = {
+        "scope": scope,
+        "orders": empty,
+        "algos": empty,
+        "positions": empty,
+        "fills": empty,
+        "all_orders": empty,
+        "balances": empty,
+        "configs": empty,
+        "income": empty,
+    }
+    fields.update(changes)
+    return recon.SegmentReads(**fields)  # type: ignore[arg-type]
+
+
+def read(at: int = 20 * NS, **changes: object) -> recon.ReadSet:
+    fields: dict[str, object] = {
+        "book": RiskBook.LIVE,
+        "venue_id": VenueId.BINANCE,
+        "boot_id": "boot-a",
+        "started_mono_ns": at - NS,
+        "observed_mono_ns": at,
+        "as_of_utc_ns": 1_700_000_000_000_000_000 + at,
+        "full": True,
+        "segments": (packet(at), packet(at, native.scope(ContractVenue.COIN_M))),
+        "sbox_sent_cids": frozenset(),
+        "modes": AccountModes(one_way=True, single_asset_ok=True, trading_locked=False),
+        "permissions": permissions(venue=VenueId.BINANCE),
+    }
+    fields.update(changes)
+    return recon.ReadSet(**fields)  # type: ignore[arg-type]
+
+
+def local(**changes: object) -> recon.ReconLocalState:
+    fields: dict[str, object] = {"book": RiskBook.LIVE, "venue_id": VenueId.BINANCE}
+    fields.update(changes)
+    return recon.ReconLocalState(**fields)  # type: ignore[arg-type]
+
+
+def own_order(**changes: object) -> vm.VenueOrder:
+    fields: dict[str, object] = {
+        "family": FAMILY,
+        "client_id": CID,
+        "side": Side.BUY,
+        "order_type": vm.AlgoType.LIMIT,
+        "status": OrderStatus.NEW,
+        "quantity": D(10),
+        "executed_quantity": D(0),
+        "price": D(100),
+        "reduce_only": False,
+        "update_time_ms": 1100,
+        "ownership": Ownership.OWN,
+    }
+    fields.update(changes)
+    return native.observed_order(**fields)
+
+
+def held(**changes: object) -> vm.VenuePosition:
+    fields: dict[str, object] = {
+        "family": FAMILY,
+        "signed_quantity": D(1),
+        "entry_price": D(100),
+        "mark_price": D(110),
+        "liquidation_price": D(50),
+        "leverage": 2,
+        "margin_type": MarginType.ISOLATED,
+    }
+    fields.update(changes)
+    return native.position(**fields)
+
+
+def fill(**changes: object) -> vm.VenueFill:
+    fields: dict[str, object] = {
+        "scope": native.scope(),
+        "key": KEY,
+        "trade_id": "fill-1",
+        "order_id": "o1",
+        "client_id": CID,
+        "side": Side.BUY,
+        "quantity": D(1),
+        "price": D(100),
+        "commission": None,
+        "commission_asset": None,
+        "realized_pnl": None,
+        "event_time_ms": 1100,
+        "ownership": Ownership.OWN,
+    }
+    fields.update(changes)
+    return vm.VenueFill.model_validate(fields, strict=True)
+
+
+def binding(cid: str = CID) -> recon.ClientBinding:
+    return recon.ClientBinding(native.scope(), KEY, cid)
+
+
+def without(value: recon.SegmentReads, field: str) -> recon.SegmentReads:
+    if field not in {"orders", "algos", "positions", "fills", "all_orders", "balances", "configs"}:
+        raise ValueError("unknown query fixture")
+    changed = replace(value)
+    object.__setattr__(changed, field, None)
+    return replace(changed)
+
+
+def test_consistent_full_reads_plan_zero_repairs() -> None:
+    result = recon.compare(local(), read())
+    assert result.consistent
+    assert recon.repair_plan(result).actions == ()
+    assert not result.halted
+    assert not result.void_live_authorization
+
+
+@pytest.mark.parametrize(
+    "missing", ["orders", "algos", "positions", "fills", "balances", "configs"]
+)
+def test_missing_reads_do_not_claim_consistent_or_place_orders(missing: str) -> None:
+    p = without(packet(), missing)
+    baseline = (
+        local(tracked_keys=frozenset({KEY}))
+        if missing in {"orders", "algos", "positions"}
+        else local()
+    )
+    result = recon.compare(
+        baseline, read(segments=(p, packet(scope=native.scope(ContractVenue.COIN_M))))
+    )
+    # Missing order stores must remain unknown even while a position happens to be flat.
+    assert not result.consistent
+    assert all(
+        a.kind
+        not in {
+            recon.RepairKind.PROTECT,
+            recon.RepairKind.EMERGENCY_CLOSE,
+            recon.RepairKind.LIQ_REDUCE,
+        }
+        for a in result.actions
+    )
+
+
+def test_a_missing_listing_segment_is_unknown_even_on_an_empty_account() -> None:
+    result = recon.compare(local(), read(segments=(packet(),)))
+    assert not result.consistent
+    assert result.account_entry_hold
+    assert result.actions == ()
+
+
+def test_open_order_absence_never_rewrites_e2_as_absent() -> None:
+    old = orders.order()
+    result = recon.compare(local(orders=(old,)), read())
+    assert old.state is orders.S.SENT
+    assert result.order_updates == ()
+    assert any(
+        v.kind is recon.ReconKind.UNKNOWN and v.table_row == "RC-D09" for v in result.verdicts
+    )
+
+
+@pytest.mark.parametrize(
+    ("status", "executed", "table"),
+    [
+        (OrderStatus.FILLED, D(10), "RC-D01"),
+        (OrderStatus.PARTIALLY_FILLED, D(1), "RC-D02"),
+        (OrderStatus.CANCELED, D(1), "RC-D03"),
+        (OrderStatus.CANCELED, D(0), "RC-D04"),
+        (OrderStatus.REJECTED, D(0), "RC-D05"),
+        (OrderStatus.UNKNOWN, D(0), "RC-D11"),
+    ],
+)
+def test_normal_decisions_reuse_e2_state_transitions(
+    status: OrderStatus, executed: Decimal, table: str
+) -> None:
+    old = orders.order()
+    p = packet(orders=capture((own_order(status=status, executed_quantity=executed),)))
+    result = recon.compare(
+        local(orders=(old,), journal_clients=frozenset({binding()})),
+        read(segments=(p, packet(scope=native.scope(ContractVenue.COIN_M)))),
+    )
+    assert any(v.table_row == table and v.client_id == CID for v in result.verdicts)
+    if status is not OrderStatus.UNKNOWN:
+        assert result.order_updates[0].cumulative_quantity == executed
+    assert old.cumulative_quantity == 0
+
+
+def test_canonical_order_quantity_and_family_must_match_the_journal() -> None:
+    p = packet(orders=capture((own_order(quantity=D(11)),)))
+    result = recon.compare(local(orders=(orders.order(),)), read(segments=(p,)))
+    assert any(
+        v.rule is recon.DriftRule.D1 and v.kind is recon.ReconKind.MISMATCH for v in result.verdicts
+    )
+    assert result.order_updates == ()
+
+
+def test_native_rows_are_isolated_at_capture_and_again_at_public_boundary() -> None:
+    row = held()
+    p = packet(positions=capture((row,)))
+    object.__setattr__(row, "signed_quantity", D(999))
+    assert p.positions is not None
+    assert p.positions.result.snapshot is not None
+    assert p.positions.result.snapshot[0].signed_quantity == 1
+    object.__setattr__(p.positions.result.snapshot[0], "signed_quantity", "1")
+    with pytest.raises(ValueError, match=r"RECON_|validation error|wallet"):
+        read(segments=(p,))
+
+
+@pytest.mark.parametrize("tamper", ["missing", "enum", "nested-scope", "key-kind", "foreign-book"])
+def test_constructed_or_mutated_native_instances_are_not_validation_proof(tamper: str) -> None:
+    row = own_order()
+    if tamper == "missing":
+        object.__delattr__(row, "key")
+    elif tamper == "enum":
+        row = row.model_copy(update={"status": "NEW"})
+    elif tamper == "nested-scope":
+        object.__setattr__(row.scope, "book", "LIVE")
+    elif tamper == "key-kind":
+        object.__setattr__(row.key, "segment", "USD_M")
+    else:
+        row = row.model_copy(update={"scope": native.scope(book=RiskBook.PAPER)})
+    result = vm.VenueResult(
+        ClassifiedOutcome(OutcomeClass.ACCEPTED, "synthetic:bad-instance", 200), (own_order(),)
+    )
+    object.__setattr__(result, "snapshot", (row,))
+    with pytest.raises(ValueError, match=r"RECON_|scope|book|instance"):
+        packet(orders=recon.CapturedRead(native.scope(), 20 * NS, result, complete=True))
+
+
+def test_wrong_row_type_in_an_empty_or_partial_query_is_rejected() -> None:
+    with pytest.raises(ValueError, match="SNAPSHOT_TYPE"):
+        packet(orders=capture((held(),)))
+    incomplete = replace(capture((own_order(),)), complete=False)
+    result = recon.compare(
+        local(orders=(orders.order(),)), read(segments=(packet(orders=incomplete),))
+    )
+    assert not result.consistent
+    assert result.order_updates == ()
+
+
+def test_duplicate_native_fill_ids_are_not_counted_twice() -> None:
+    p = packet(fills=capture((fill(), fill())))
+    with pytest.raises(ValueError, match="DUPLICATE_NATIVE_ID"):
+        recon.compare(local(), read(segments=(p,)))
+
+
+def test_unexplained_position_is_frozen_and_never_automatically_protected_or_closed() -> None:
+    p = packet(positions=capture((held(),)))
+    result = recon.compare(local(tracked_keys=frozenset({KEY})), read(segments=(p,)))
+    assert RiskCode.UNKNOWN_POSITION_STATE in result.ntc
+    assert KEY in result.blocked_keys
+    assert all(
+        a.kind not in {recon.RepairKind.PROTECT, recon.RepairKind.EMERGENCY_CLOSE}
+        for a in result.actions
+    )
+
+
+def test_foreign_order_on_held_instrument_is_never_canceled() -> None:
+    p = packet(
+        orders=capture((own_order(client_id="external-order", ownership=Ownership.FOREIGN),))
+    )
+    result = recon.compare(local(held_keys=frozenset({KEY})), read(segments=(p,)))
+    assert KEY in result.blocked_keys
+    assert all(a.kind is not recon.RepairKind.CANCEL_BY_ID for a in result.actions)
+
+
+def test_rc12_cross_type_cut_uses_exchange_event_e_and_never_transaction_t() -> None:
+    stamp = EventStamp(
+        scope=native.scope(),
+        received_mono_ns=20 * NS,
+        received_utc_ns=3000 * 1_000_000,
+        event_time_ms=2001,
+        transaction_time_ms=1,
+    )
+    assert recon.event_after_snapshot(stamp, native.scope(), 2000 * 1_000_000) is True
+    earlier = stamp.model_copy(update={"event_time_ms": 1999, "transaction_time_ms": 9999})
+    assert recon.event_after_snapshot(earlier, native.scope(), 2000 * 1_000_000) is False
+    unknown = stamp.model_copy(update={"event_time_ms": None})
+    assert recon.event_after_snapshot(unknown, native.scope(), 2000 * 1_000_000) is None
+
+
+# RC12 new inputs deliberately use per-query cuts, not read().as_of_utc_ns.
+def stream_epoch() -> recon.StreamEpoch:
+    return recon.StreamEpoch(native.scope(), "boot-a", 1, 5 * NS)
+
+
+def stream_cut() -> recon.SnapshotCut:
+    return recon.SnapshotCut(
+        stream_epoch(), 10 * NS, 20 * NS, 1900_000_000, 2000_000_000, 2000_000_000
+    )
+
+
+def stream_order(
+    *,
+    event_ms: int | None = 2001,
+    transaction_ms: int = 1990,
+    trade_ms: int = 1120,
+    quantity: Decimal = _STREAM_ONE,
+    status: OrderStatus = OrderStatus.PARTIALLY_FILLED,
+    received: int = 21 * NS,
+) -> ue.OrderEvent:
+    values = event_cases.order_values()
+    values.update(
+        stamp=EventStamp(
+            scope=native.scope(),
+            received_mono_ns=received,
+            received_utc_ns=2100_000_000,
+            event_time_ms=event_ms,
+            transaction_time_ms=transaction_ms,
+        ),
+        order_id="000123",
+        client_id=CID,
+        original_quantity=D(10),
+        last_quantity=quantity,
+        cumulative_quantity=quantity,
+        last_price=D(100),
+        order_price=D(100),
+        average_price=D(100),
+        status=status,
+        exchange_status=status.value,
+        side=Side.BUY,
+        order_type=OrderType.LIMIT,
+        order_trade_time_ms=trade_ms,
+        execution_type="NEW" if status is OrderStatus.NEW else "TRADE",
+        commission=D(1),
+    )
+    return ue.OrderEvent.model_validate(values, strict=True)
+
+
+def stream_packet(events: tuple[recon.BufferedEvent, ...] = ()) -> recon.BufferedStreamInput:
+    row = own_order()
+    observation = machine.ReadObservation(
+        native.scope(),
+        KEY,
+        FAMILY,
+        CID,
+        20 * NS,
+        vm.VenueResult(ClassifiedOutcome(OutcomeClass.ACCEPTED, "synthetic:query", 200), row),
+    )
+    snapshot = recon.OrderStreamSnapshot(orders.order(), observation, stream_cut())
+    return recon.BufferedStreamInput(stream_epoch(), (snapshot,), (), (), events)
+
+
+def buffered(event: recon.BufferedNativeEvent) -> recon.BufferedEvent:
+    return recon.BufferedEvent(stream_epoch(), event)
+
+
+def joined(packet: recon.BufferedStreamInput) -> recon.BufferedStreamJoin:
+    return recon.join_buffered_stream(packet, 22 * NS, recon.BufferJoinLimits(100 * NS, 100 * NS))
+
+
+def test_rc12_applies_later_order_and_preserves_rest_and_native_effects() -> None:
+    event = buffered(stream_order())
+    result = joined(stream_packet((event,)))
+    assert result.orders[0].state is machine.OrderState.PARTIALLY_FILLED
+    assert result.orders[0].cumulative_quantity == D(1)
+    assert result.authoritative_orders[0].read.result.snapshot == own_order()
+    assert result.events == (event,)
+    assert result.unresolved
+    assert any(
+        effect.kind is machine.EffectKind.PROTECT_FILL
+        for row in result.reducer_effects
+        for effect in row.order_effects
+    )
+    assert result.notes[-1].code is recon.StreamJoinCode.NATIVE_UNRESOLVED
+
+
+@pytest.mark.parametrize("exchange_e", [1999, 2000])
+def test_rc12_e_at_or_before_its_read_cut_supersedes_even_later_t(exchange_e: int) -> None:
+    event = buffered(stream_order(event_ms=exchange_e, transaction_ms=9000, trade_ms=9000))
+    result = joined(stream_packet((event,)))
+    assert result.orders[0].cumulative_quantity == D(0)
+    assert result.orders[0].state is machine.OrderState.ACKED
+    assert result.notes[-1].code is recon.StreamJoinCode.SUPERSEDED
+    assert result.events == (event,)
+    assert not result.unresolved
+
+
+def test_rc12_e_inclusion_does_not_rewrite_e2_native_transaction_priority() -> None:
+    event = stream_order(event_ms=2001, transaction_ms=1000, trade_ms=1000)
+    packet = stream_packet((buffered(event),))
+    base = packet.orders[0]
+    seeded, _ = machine.apply_evidence(
+        base.record,
+        machine.OrderEvidence(
+            machine.EvidenceSource.QUERY,
+            base.read.scope,
+            base.read.key,
+            base.read.family,
+            CID,
+            20 * NS,
+            result=base.read.result,
+        ),
+    )
+    expected, effects = machine.apply_evidence(
+        seeded,
+        machine.OrderEvidence(
+            machine.EvidenceSource.STREAM, event.stamp.scope, KEY, FAMILY, CID, 21 * NS, event=event
+        ),
+    )
+    result = joined(packet)
+    assert result.orders == (expected,)
+    assert result.reducer_effects[-1].order_effects == effects
+    assert result.notes[-1].code is not recon.StreamJoinCode.SUPERSEDED
+    assert result.events[0].event.stamp.event_time_ms == 2001
+    assert isinstance(result.events[0].event, ue.OrderEvent)
+    assert result.events[0].event.order_trade_time_ms == 1000
+
+
+@pytest.mark.parametrize("missing", ["epoch", "generation", "buffer-start", "cut", "cut-epoch"])
+def test_rc12_missing_owner_context_is_unknown_and_event_is_retained(missing: str) -> None:
+    packet = stream_packet((buffered(stream_order()),))
+    if missing == "epoch":
+        packet = replace(packet, epoch=None)
+    elif missing in {"generation", "buffer-start"}:
+        epoch = (
+            replace(stream_epoch(), generation=None)
+            if missing == "generation"
+            else replace(stream_epoch(), buffering_started_mono_ns=None)
+        )
+        packet = replace(packet, epoch=epoch)
+    else:
+        cut = None if missing == "cut" else replace(stream_cut(), epoch=None)
+        packet = replace(packet, orders=(replace(packet.orders[0], cut=cut),))
+    result = joined(packet)
+    assert result.unresolved
+    assert result.orders[0].cumulative_quantity == D(0)
+    assert len(result.events) == 1
+    assert result.notes[-1].code in {
+        recon.StreamJoinCode.UNKNOWN_CONTEXT,
+        recon.StreamJoinCode.UNKNOWN_CUT,
+    }
+    assert not any(note.code is recon.StreamJoinCode.APPLIED for note in result.notes)
+
+
+@pytest.mark.parametrize("change", ["generation", "boot", "book", "segment"])
+def test_rc12_foreign_stream_context_never_crosses_snapshot_binding(change: str) -> None:
+    event = stream_order()
+    epoch = stream_epoch()
+    if change == "generation":
+        epoch = replace(epoch, generation=2)
+    elif change == "boot":
+        epoch = replace(epoch, boot_id="boot-b")
+    else:
+        scope = (
+            native.scope(ContractVenue.COIN_M)
+            if change == "segment"
+            else native.scope().model_copy(update={"book": RiskBook.PAPER})
+        )
+        # Native event with a different book is well formed; cross-segment key must also match.
+        values = event.model_dump(mode="python")
+        values["stamp"] = EventStamp(
+            scope=scope,
+            received_mono_ns=21 * NS,
+            received_utc_ns=2100_000_000,
+            event_time_ms=2001,
+            transaction_time_ms=1990,
+        )
+        values["key"] = InstrumentKey(
+            scope.segment, "BTCUSD_PERP" if change == "segment" else "BTCUSDT"
+        )
+        event = ue.OrderEvent.model_validate(values, strict=True)
+    wrapped = recon.BufferedEvent(epoch, event)
+    result = joined(stream_packet((wrapped,)))
+    assert result.unresolved
+    assert result.notes[-1].code is recon.StreamJoinCode.UNKNOWN_CONTEXT
+    assert result.orders[0].cumulative_quantity == D(0)
+    assert result.events == (wrapped,)
+
+
+def test_rc12_no_query_cut_can_be_replaced_by_later_packet_completion() -> None:
+    with pytest.raises(ValueError, match="RECON_QUERY_CUT"):
+        replace(stream_cut(), cut_utc_ns=3000_000_000)
+    packet = stream_packet((buffered(stream_order()),))
+    invalid_receipt = replace(stream_cut(), received_mono_ns=21 * NS)
+    result = joined(replace(packet, orders=(replace(packet.orders[0], cut=invalid_receipt),)))
+    assert result.unresolved
+    assert result.notes[-1].code is recon.StreamJoinCode.UNKNOWN_CUT
+    assert result.orders[0].cumulative_quantity == 0
+
+
+@pytest.mark.parametrize("source", ["read", "event", "future-event", "query-before-buffer"])
+def test_rc12_stale_or_incoherent_sources_do_not_apply(source: str) -> None:
+    packet = stream_packet((buffered(stream_order()),))
+    limits = recon.BufferJoinLimits(
+        NS if source == "read" else 100 * NS, NS // 2 if source == "event" else 100 * NS
+    )
+    if source == "future-event":
+        packet = replace(packet, events=(buffered(stream_order(received=23 * NS)),))
+    elif source == "query-before-buffer":
+        epoch = replace(stream_epoch(), buffering_started_mono_ns=11 * NS)
+        packet = replace(
+            packet,
+            epoch=epoch,
+            orders=(replace(packet.orders[0], cut=replace(stream_cut(), epoch=epoch)),),
+            events=(recon.BufferedEvent(epoch, stream_order()),),
+        )
+    result = recon.join_buffered_stream(packet, 22 * NS, limits)
+    assert result.unresolved
+    assert result.orders[0].cumulative_quantity == 0
+    assert len(result.events) == 1
+    assert result.notes[-1].code in {
+        recon.StreamJoinCode.STALE_SOURCE,
+        recon.StreamJoinCode.UNKNOWN_CUT,
+    }
+
+
+def test_rc12_missing_e_never_falls_back_to_t_or_receive_time() -> None:
+    result = joined(stream_packet((buffered(stream_order(event_ms=None, transaction_ms=3000)),)))
+    assert result.unresolved
+    assert result.notes[-1].code is recon.StreamJoinCode.UNKNOWN_TIME
+    assert result.orders[0].cumulative_quantity == 0
+    assert result.events[0].event.stamp.event_time_ms is None
+
+
+def test_rc12_duplicate_financial_identity_does_not_credit_quantity_twice() -> None:
+    first = buffered(stream_order())
+    second = buffered(stream_order(received=22 * NS))
+    result = joined(stream_packet((second, first)))
+    assert result.orders[0].cumulative_quantity == 1
+    assert len(result.events) == 2
+    assert [note.code for note in result.notes].count(recon.StreamJoinCode.NATIVE_UNRESOLVED) == 1
+    assert result.notes[-1].code is recon.StreamJoinCode.DUPLICATE
+    quantities = [
+        effect.quantity
+        for row in result.reducer_effects
+        for effect in row.order_effects
+        if effect.kind is machine.EffectKind.PROTECT_FILL
+    ]
+    assert quantities == [D(1)]
+
+
+def test_rc12_conflicting_same_identity_is_retained_without_arbitrary_winner() -> None:
+    first = stream_order()
+    values: dict[str, object] = {name: getattr(first, name) for name in ue.OrderEvent.model_fields}
+    values["commission"] = D(2)
+    conflict = ue.OrderEvent.model_validate(values, strict=True)
+    result = joined(stream_packet((buffered(first), buffered(conflict))))
+    assert result.unresolved
+    assert result.orders[0].cumulative_quantity == 0
+    assert len(result.events) == 2
+    assert all(
+        note.code is recon.StreamJoinCode.CONFLICTING_DUPLICATE and note.incident
+        for note in result.notes[-2:]
+    )
+
+
+def test_rc12_terminal_rest_state_never_regresses_on_later_conflicting_stream() -> None:
+    packet = stream_packet((buffered(stream_order(quantity=D(0), status=OrderStatus.NEW)),))
+    base = packet.orders[0]
+    final = own_order(status=OrderStatus.FILLED, executed_quantity=D(10))
+    packet = replace(
+        packet,
+        orders=(
+            replace(
+                base, read=replace(base.read, result=replace(base.read.result, snapshot=final))
+            ),
+        ),
+    )
+    result = joined(packet)
+    assert result.orders[0].state is machine.OrderState.FILLED
+    assert result.orders[0].cumulative_quantity == 10
+    assert result.unresolved
+    assert result.notes[-1].incident
+    assert any(
+        effect.kind is machine.EffectKind.INCIDENT
+        for row in result.reducer_effects
+        for effect in row.order_effects
+    )
+
+
+@pytest.mark.parametrize(("tag", "kind"), event_cases.EVENTS[2:])
+def test_rc12_partial_and_lifecycle_events_are_preserved_without_full_projection(
+    tag: str,
+    kind: type[
+        ue.AccountEvent
+        | ue.ConfigEvent
+        | ue.MarginCallEvent
+        | ue.TradeLiteHint
+        | ue.ListenKeyExpired
+        | ue.StreamState
+    ],
+) -> None:
+    values = event_cases.event_values(tag)
+    values["stamp"] = EventStamp(
+        scope=native.scope(),
+        received_mono_ns=21 * NS,
+        received_utc_ns=2100_000_000,
+        event_time_ms=None if tag == "STREAM_STATE" else 2001,
+        transaction_time_ms=None if tag == "STREAM_STATE" else 1990,
+    )
+    event = buffered(kind.model_validate(values, strict=True))
+    result = joined(stream_packet((event,)))
+    assert result.events == (event,)
+    assert result.unresolved
+    assert result.confirmed_fills == ()
+    assert result.orders[0].cumulative_quantity == 0
+    expected = (
+        recon.StreamJoinCode.FULL_RESYNC
+        if tag in {"STREAM_STATE", "listenKeyExpired", "MARGIN_CALL"}
+        else recon.StreamJoinCode.UNSUPPORTED_PROJECTION
+    )
+    assert result.notes[-1].code is expected
+
+
+def test_rc12_fills_rest_commission_remains_authoritative_not_stream_fee() -> None:
+    packet = stream_packet((buffered(stream_order()),))
+    definitive = fill(commission=D(2), commission_asset="USDT")
+    snapshot = recon.FillStreamSnapshot(capture((definitive,)), stream_cut())
+    result = joined(replace(packet, fills=(snapshot,)))
+    assert result.confirmed_fills == (definitive,)
+    assert result.confirmed_fills[0].commission == D(2)
+    provisional = result.events[0].event
+    assert isinstance(provisional, ue.OrderEvent)
+    assert provisional.commission == D(1)
+    assert result.authoritative_fills == (snapshot,)
+
+
+def test_rc12_algo_uses_native_reducer_without_fabricated_exchange_time() -> None:
+    own = algos.record()
+    query = algos.observation(own, observed=20 * NS)
+    assert query.result is not None
+    read = machine.ReadObservation(
+        own.scope, own.key, own.family, own.client_id, 20 * NS, query.result
+    )
+    native_stream = algos.observation(
+        own, AlgoStatus.TRIGGERING, source=machine.EvidenceSource.STREAM, observed=21 * NS
+    )
+    assert native_stream.event is not None
+    values: dict[str, object] = {
+        name: getattr(native_stream.event, name) for name in ue.AlgoEvent.model_fields
+    }
+    values["stamp"] = EventStamp(
+        scope=own.scope,
+        received_mono_ns=21 * NS,
+        received_utc_ns=2100_000_000,
+        event_time_ms=2001,
+        transaction_time_ms=1990,
+    )
+    event = ue.AlgoEvent.model_validate(values, strict=True)
+    snapshot = recon.AlgoStreamSnapshot(own, read, stream_cut())
+    packet = recon.BufferedStreamInput(stream_epoch(), (), (snapshot,), (), (buffered(event),))
+    seeded, _ = machine.apply_algo_evidence(own, query)
+    expected, effects = machine.apply_algo_evidence(seeded, replace(native_stream, event=event))
+    result = joined(packet)
+    assert result.algos == (expected,)
+    assert result.reducer_effects[-1].algo_effects == effects
+    assert result.events[0].event.stamp.event_time_ms == 2001
+    assert result.algos[0].last_exchange_ms == seeded.last_exchange_ms
+
+
+def test_rc12_failed_native_query_binding_cannot_supply_a_stream_baseline() -> None:
+    packet = stream_packet((buffered(stream_order()),))
+    base = packet.orders[0]
+    alien = replace(base.read, client_id="entL00" + "1" * 26)
+    result = joined(replace(packet, orders=(replace(base, read=alien),)))
+    assert result.unresolved
+    assert result.orders[0] == base.record
+    assert not any(note.code is recon.StreamJoinCode.APPLIED for note in result.notes)
+    assert result.events == packet.events
+
+
+def test_rc12_public_boundary_revalidates_mutated_nested_native_models_and_isolates() -> None:
+    event = stream_order()
+    packet = stream_packet((buffered(event),))
+    result = joined(packet)
+    object.__setattr__(event, "cumulative_quantity", D(9))
+    assert isinstance(result.events[0].event, ue.OrderEvent)
+    assert result.events[0].event.cumulative_quantity == 1
+    object.__setattr__(packet.events[0].event.stamp, "received_mono_ns", True)
+    with pytest.raises(ValueError, match=r"RECON_|validation error"):
+        joined(packet)
+
+
+def test_rc12_unrecognized_native_model_is_rejected_and_empty_unknown_context_is_unknown() -> None:
+    with pytest.raises(ValueError, match="RECON_UNRECOGNIZED_EVENT_MODEL"):
+        recon.BufferedEvent(stream_epoch(), own_order())  # type: ignore[arg-type]
+    empty = recon.BufferedStreamInput(None, (), (), (), ())
+    assert joined(empty).unresolved
+
+
+def test_rc12_cross_type_order_uses_e_even_when_transaction_and_receiver_reverse() -> None:
+    first_values = event_cases.event_values("ACCOUNT_UPDATE")
+    first_values["stamp"] = EventStamp(
+        scope=native.scope(),
+        received_mono_ns=22 * NS,
+        received_utc_ns=2100_000_000,
+        event_time_ms=2001,
+        transaction_time_ms=9000,
+    )
+    second_values = event_cases.event_values("ACCOUNT_CONFIG_UPDATE")
+    second_values["stamp"] = EventStamp(
+        scope=native.scope(),
+        received_mono_ns=21 * NS,
+        received_utc_ns=2100_000_000,
+        event_time_ms=2002,
+        transaction_time_ms=1000,
+    )
+    first = buffered(ue.AccountEvent.model_validate(first_values, strict=True))
+    second = buffered(ue.ConfigEvent.model_validate(second_values, strict=True))
+    result = joined(stream_packet((second, first)))
+    assert result.events == (first, second)
+    assert tuple(note.buffered for note in result.notes[-2:]) == (first, second)
+    assert result.unresolved
+    assert result.orders[0].cumulative_quantity == 0
+
+
+def test_rc12_partial_account_fields_are_not_invented_as_complete_position() -> None:
+    values = event_cases.event_values("ACCOUNT_UPDATE")
+    values.update(
+        stamp=EventStamp(
+            scope=native.scope(),
+            received_mono_ns=21 * NS,
+            received_utc_ns=2100_000_000,
+            event_time_ms=2001,
+            transaction_time_ms=1990,
+        ),
+        positions=(event_cases.position_update(),),
+    )
+    partial = buffered(ue.AccountEvent.model_validate(values, strict=True))
+    result = joined(stream_packet((partial,)))
+    assert result.unresolved
+    assert result.events == (partial,)
+    assert result.notes[-1].code is recon.StreamJoinCode.UNSUPPORTED_PROJECTION
+    assert result.orders[0].cumulative_quantity == 0
+    assert result.confirmed_fills == ()
+
+
+@pytest.mark.parametrize("change", ["unknown-result", "incomplete-fills", "missing-fills-cut"])
+def test_rc12_unavailable_rest_facts_are_not_zero_or_authoritative_fees(change: str) -> None:
+    packet = stream_packet((buffered(stream_order()),))
+    if change == "unknown-result":
+        base = packet.orders[0]
+        failed: vm.VenueResult[vm.VenueOrder] = vm.VenueResult(
+            ClassifiedOutcome(OutcomeClass.INDETERMINATE, "synthetic:unknown", None), None
+        )
+        packet = replace(packet, orders=(replace(base, read=replace(base.read, result=failed)),))
+    else:
+        read = capture((fill(commission=D(2), commission_asset="USDT"),))
+        if change == "incomplete-fills":
+            read = replace(read, complete=False)
+        packet = replace(
+            packet,
+            fills=(
+                recon.FillStreamSnapshot(
+                    read, None if change == "missing-fills-cut" else stream_cut()
+                ),
+            ),
+        )
+    result = joined(packet)
+    assert result.unresolved
+    assert result.confirmed_fills == ()
+    assert result.events == packet.events
+    if change == "unknown-result":
+        assert result.orders[0].cumulative_quantity == 0
+
+
+def test_rc12_malformed_epoch_kind_and_forged_cut_are_revalidated_on_entry() -> None:
+    with pytest.raises(ValueError, match="RECON_TIME"):
+        replace(stream_epoch(), generation=True)
+    packet = stream_packet((buffered(stream_order()),))
+    assert packet.orders[0].cut is not None
+    object.__setattr__(packet.orders[0].cut, "cut_utc_ns", True)
+    with pytest.raises(ValueError, match="RECON_TIME"):
+        joined(packet)
+
+
+@pytest.mark.parametrize("conflict", [False, True])
+def test_rc12_overlapping_rest_fill_reads_never_double_count_or_choose_conflicting_fees(
+    conflict: bool,
+) -> None:
+    first = fill(commission=D(2), commission_asset="USDT")
+    second = fill(commission=D(3) if conflict else D(2), commission_asset="USDT")
+    snapshots = (
+        recon.FillStreamSnapshot(capture((first,)), stream_cut()),
+        recon.FillStreamSnapshot(capture((second,)), stream_cut()),
+    )
+    result = joined(replace(stream_packet(), fills=snapshots))
+    assert result.authoritative_fills == snapshots
+    assert result.confirmed_fills == (() if conflict else (first,))
+    assert result.unresolved is conflict
+    if conflict:
+        assert result.notes[-1].code is recon.StreamJoinCode.CONFLICTING_DUPLICATE
+        assert result.notes[-1].incident

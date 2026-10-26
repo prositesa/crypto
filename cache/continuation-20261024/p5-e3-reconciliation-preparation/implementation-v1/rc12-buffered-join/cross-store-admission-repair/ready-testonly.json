@@ -1,0 +1,33 @@
+{
+  "status": "FROZEN_TESTONLY_CROSS_STORE_NEW2_PLUS_FAILED2_FIRST4_PENDING",
+  "claim": "E2daffde5f8/main872a2ace4",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+  "branch": "codex/p5-e2-order-state",
+  "changed_file": "tests/unit/recon/test_compare.py",
+  "before_sha256": "89a7da0218fe6a1159d3a8a7060b843194c268b188c2820c55b0cf69d5e0ad22",
+  "after_sha256": "8e63ff2a12ef70737ff9c125c8249043618259dc7f15fa44811e87a3eb641cb6",
+  "production_HELD": "4832ebde743c2ca88775d131cd1298f374bea05415919e78531a8abe85675a0b",
+  "properties_HELD": "457b1a70cf97876ef0a11847a132d7f68c0cfa3b0d1e998d3720c6bf8116aa7c",
+  "new_functions_cases": 2,
+  "first_native_cases": 4,
+  "selectors_FIRST4_ONLY": [
+    "tests/unit/recon/test_compare.py::test_rc12_algo_uses_native_reducer_without_fabricated_exchange_time",
+    "tests/unit/recon/test_compare.py::test_rc12_conflicting_same_identity_is_retained_without_arbitrary_winner",
+    "tests/unit/recon/test_compare.py::test_rc12_rejected_algo_baseline_cannot_borrow_order_store_admission",
+    "tests/unit/recon/test_compare.py::test_rc12_rejected_order_baseline_cannot_borrow_algo_store_admission"
+  ],
+  "source_predicted_baseline": "2 fixture corrections PASS and 2 new record-equality safety witnesses FAIL; NOT ACTUAL until ROOT native",
+  "static": "actual WT changed test file Ruff/checkformat/mypy exit0",
+  "native_by_author": 0,
+  "retained43_sourcequalified": true,
+  "full_inverse_prefix_and_prior_defs_exact": true,
+  "protected14_and_effective_fixture_pins_HELD": true,
+  "evidence": {
+    "test-before.py": "89a7da0218fe6a1159d3a8a7060b843194c268b188c2820c55b0cf69d5e0ad22",
+    "proof.json": "953e7cc5781010e8e7ad12911f0d2150a66de16c7320c5f68a7ca28faf505198",
+    "static-actual-wt.json": "efc182ebe651948bfa26b6225811c3d8a9510f85368085e34e48d9d94158993a",
+    "inverse.json": "f23c99c7cfdcbad8c16ffa2883be021de421cd64abdf8076a941e31fb6b38b07",
+    "test.patch": "7aa4cb2c511cde28fb6dca84b6cddfacb979a02680d6feda059536dc067f5c50"
+  },
+  "root_next": "Commit/archive exact test-only source; first native 4 selectors only. Preserve source4832 until actual genuine witness failures then explicit minimal typed-admission source release. No accepted E2/native ID grammar changes or repeat43/4properties."
+}

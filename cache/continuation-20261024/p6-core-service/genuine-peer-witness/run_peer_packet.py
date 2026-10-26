@@ -281,10 +281,25 @@ def main():
         or plan["fixture_sha256"] != sha(fixture)
     ):
         raise Infra("exact reviewed plan differs")
-    exact = [plan[name] for name in ("core_uid", "socket_gid", "client_timeout_s", "fixture_timeout_s", "child_log_cap_bytes", "tmpfs_bytes")]
+    exact = [
+        plan[name]
+        for name in (
+            "core_uid",
+            "socket_gid",
+            "client_timeout_s",
+            "fixture_timeout_s",
+            "child_log_cap_bytes",
+            "tmpfs_bytes",
+        )
+    ]
     if exact != [1001, 1200, 10, 30, 65536, 8388608]:
         raise Infra("reviewed identity/resource bounds differ")
-    if tuple(plan["command"]) != COMMAND or plan["tmpfs_target"] != "/run/brain" or plan["network"] is not False or plan["container_user"] != "0:0":
+    if (
+        tuple(plan["command"]) != COMMAND
+        or plan["tmpfs_target"] != "/run/brain"
+        or plan["network"] is not False
+        or plan["container_user"] != "0:0"
+    ):
         raise Infra("reviewed command/mount/offline root shape differs")
     if not re.fullmatch(r"[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*", args.label):
         raise Infra("fresh bounded label required")

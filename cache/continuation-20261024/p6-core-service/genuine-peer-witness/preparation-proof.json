@@ -1,0 +1,60 @@
+{
+  "status": "FROZEN_CACHE_PACKET_PREPARED_NATIVE0_METHOD_REVIEW_REQUIRED",
+  "sha256": {
+    "peer_fixture.py": "70afe95039a1bb271fbbea06d693b1ccab2ad3ae743d00e6a515cdbd46b1754a",
+    "run_peer_packet.py": "b555f53364b5258f5316f975379351bac91b4565065bfef65f4f1db31a5683e2"
+  },
+  "plan_sha256": "eeb4e2f5688c48520eec17ed59758761e14f8031ad250c524e5543e5dca94ced",
+  "checks": [
+    {
+      "name": "format",
+      "exit_code": 0,
+      "output": "1 file reformatted, 1 file left unchanged\n"
+    },
+    {
+      "name": "syntax-lint",
+      "exit_code": 0,
+      "output": "All checks passed!\n"
+    }
+  ],
+  "compile_without_execution": true,
+  "all1452source_and_ZIP_verified_offline_receipt": "43f5870b9da67f66ce00aeac63cf90222b114f788d230954b06824542babdf09",
+  "actual_child_identity_method": "Explicit os.setgroups([1200]); os.setgid(uid); os.setuid(uid); native getresuid/getresgid/groups/proc/caps/session/PID readbacks.",
+  "original_auth_and_reader_methods_unmodified": true,
+  "passive_observer": "Original peer_identity return contains approved pid/uid/gid only; original StreamReader read API call events counted; no arbitrary local dump or request/peer arg modification. Positive controls sanity-check readexactly events >=2; denied expect all0.",
+  "barrier": "SIGSTOP/SIGCONT native Core scheduling, verifiedStateT, samecompleteframe queued byeach realclient beforeCore resumes; distinct from forcedcleanup which mustbe0.",
+  "role_matrix": {
+    "core_uid": 1001,
+    "allowed": [
+      0,
+      1002,
+      1003
+    ],
+    "denied": [
+      1000,
+      1001,
+      1134
+    ],
+    "group_access_all_roles": [
+      1200
+    ],
+    "parent": "1001:1200/0750",
+    "socket": "1001:1200/0660"
+  },
+  "native_acceptance_pending": {
+    "all6cases_required": true,
+    "all12freshPIDs_realSO_PEERCRED": true,
+    "everychildexit0": true,
+    "allownedFDextras0": true,
+    "allownedSessionsAbsent": true,
+    "forcedcleanup0": true,
+    "fullprivateinventorysame": true,
+    "fullSourceManifestZIPsame": true,
+    "rawcompleteperrole": true,
+    "actualimageIDselectedthroughunchangedgate": "UNKNOWN_UNTIL_ROOT_RUN"
+  },
+  "bounded_scope": "Public admission only. No actual marketloopback, key/login/paidcall, provideraccount, RootPolicy, readiness, routerdeployment, crossPIDnamespace or fullphase acceptance.",
+  "separate_market_helper": "E1contract owns new test_market_loopback.py SHA47a190f1/readyc0276a0f; not invoked/credited by this packet.",
+  "source_Git_docs_product_test_edits": 0,
+  "native_runs": 0
+}

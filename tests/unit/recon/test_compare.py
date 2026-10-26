@@ -577,9 +577,9 @@ def test_rc12_duplicate_financial_identity_does_not_credit_quantity_twice() -> N
 
 def test_rc12_conflicting_same_identity_is_retained_without_arbitrary_winner() -> None:
     first = stream_order()
-    conflict = ue.OrderEvent.model_validate(
-        {**first.model_dump(mode="python"), "commission": D(2)}, strict=True
-    )
+    values: dict[str, object] = {name: getattr(first, name) for name in ue.OrderEvent.model_fields}
+    values["commission"] = D(2)
+    conflict = ue.OrderEvent.model_validate(values, strict=True)
     result = joined(stream_packet((buffered(first), buffered(conflict))))
     assert result.unresolved
     assert result.orders[0].cumulative_quantity == 0
@@ -672,7 +672,9 @@ def test_rc12_algo_uses_native_reducer_without_fabricated_exchange_time() -> Non
         own, AlgoStatus.TRIGGERING, source=machine.EvidenceSource.STREAM, observed=21 * NS
     )
     assert native_stream.event is not None
-    values = native_stream.event.model_dump(mode="python")
+    values: dict[str, object] = {
+        name: getattr(native_stream.event, name) for name in ue.AlgoEvent.model_fields
+    }
     values["stamp"] = EventStamp(
         scope=own.scope,
         received_mono_ns=21 * NS,
@@ -825,3 +827,104 @@ def test_rc12_overlapping_rest_fill_reads_never_double_count_or_choose_conflicti
     if conflict:
         assert result.notes[-1].code is recon.StreamJoinCode.CONFLICTING_DUPLICATE
         assert result.notes[-1].incident
+
+
+def test_rc12_rejected_order_baseline_cannot_borrow_algo_store_admission() -> None:
+    conditional = algos.record()
+    normal = orders.order(client_id=conditional.client_id)
+    row = own_order(client_id=conditional.client_id)
+    # Native models permit this same own CID in the two separate stores. The
+    # ORDER query itself is rejected by E2 because its read binding is different.
+    bad_order_read = machine.ReadObservation(
+        normal.scope,
+        normal.key,
+        normal.family,
+        CID,
+        20 * NS,
+        vm.VenueResult(ClassifiedOutcome(OutcomeClass.ACCEPTED, "synthetic:query", 200), row),
+    )
+    bad_order = recon.OrderStreamSnapshot(normal, bad_order_read, stream_cut())
+    algo_query = algos.observation(conditional, observed=20 * NS)
+    assert algo_query.result is not None
+    good_algo_read = machine.ReadObservation(
+        conditional.scope,
+        conditional.key,
+        conditional.family,
+        conditional.client_id,
+        20 * NS,
+        algo_query.result,
+    )
+    good_algo = recon.AlgoStreamSnapshot(conditional, good_algo_read, stream_cut())
+    normal_event = stream_order()
+    event_values: dict[str, object] = {
+        name: getattr(normal_event, name) for name in ue.OrderEvent.model_fields
+    }
+    event_values["client_id"] = conditional.client_id
+    event = buffered(ue.OrderEvent.model_validate(event_values, strict=True))
+    packet = recon.BufferedStreamInput(stream_epoch(), (bad_order,), (good_algo,), (), (event,))
+    result = joined(packet)
+    assert result.unresolved
+    assert result.orders == (normal,)
+    assert all(row.order_effects == () for row in result.reducer_effects)
+    expected_algo, _ = machine.apply_algo_evidence(conditional, algo_query)
+    assert result.algos == (expected_algo,)
+    assert result.events == (event,)
+
+
+def test_rc12_rejected_algo_baseline_cannot_borrow_order_store_admission() -> None:
+    conditional = algos.record()
+    normal = orders.order(client_id=conditional.client_id)
+    normal_row = own_order(client_id=conditional.client_id)
+    good_order_read = machine.ReadObservation(
+        normal.scope,
+        normal.key,
+        normal.family,
+        normal.client_id,
+        20 * NS,
+        vm.VenueResult(
+            ClassifiedOutcome(OutcomeClass.ACCEPTED, "synthetic:query", 200), normal_row
+        ),
+    )
+    good_order = recon.OrderStreamSnapshot(normal, good_order_read, stream_cut())
+    algo_query = algos.observation(conditional, observed=20 * NS)
+    assert algo_query.result is not None
+    bad_algo_read = machine.ReadObservation(
+        conditional.scope, conditional.key, conditional.family, CID, 20 * NS, algo_query.result
+    )
+    bad_algo = recon.AlgoStreamSnapshot(conditional, bad_algo_read, stream_cut())
+    native_stream = algos.observation(
+        conditional,
+        AlgoStatus.TRIGGERED,
+        source=machine.EvidenceSource.STREAM,
+        observed=21 * NS,
+        child=algos.CHILD_ID,
+    )
+    assert native_stream.event is not None
+    event_values: dict[str, object] = {
+        name: getattr(native_stream.event, name) for name in ue.AlgoEvent.model_fields
+    }
+    event_values["stamp"] = EventStamp(
+        scope=conditional.scope,
+        received_mono_ns=21 * NS,
+        received_utc_ns=2100_000_000,
+        event_time_ms=2001,
+        transaction_time_ms=1990,
+    )
+    event = buffered(ue.AlgoEvent.model_validate(event_values, strict=True))
+    packet = recon.BufferedStreamInput(stream_epoch(), (good_order,), (bad_algo,), (), (event,))
+    result = joined(packet)
+    assert result.unresolved
+    assert result.algos == (conditional,)
+    assert all(row.algo_effects == () for row in result.reducer_effects)
+    normal_query = machine.OrderEvidence(
+        machine.EvidenceSource.QUERY,
+        normal.scope,
+        normal.key,
+        normal.family,
+        normal.client_id,
+        20 * NS,
+        result=good_order_read.result,
+    )
+    expected_order, _ = machine.apply_evidence(normal, normal_query)
+    assert result.orders == (expected_order,)
+    assert result.events == (event,)

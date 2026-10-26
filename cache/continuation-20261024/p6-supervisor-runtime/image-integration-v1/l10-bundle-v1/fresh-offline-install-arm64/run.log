@@ -1,0 +1,9 @@
+Error: [Errno 13] Permission denied: '/scratch/installed/bin/python3.14'
+Traceback (most recent call last):
+  File "/evidence/probe.py", line 5, in <module>
+    subprocess.run([sys.executable,"-I","-m","venv","--copies","/scratch/installed"],check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.14/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['/opt/venv/bin/python', '-I', '-m', 'venv', '--copies', '/scratch/installed']' returned non-zero exit status 1.

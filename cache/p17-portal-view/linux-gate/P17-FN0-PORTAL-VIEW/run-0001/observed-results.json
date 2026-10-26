@@ -1,0 +1,38 @@
+{
+ "label": "P17-FN0-PORTAL-VIEW",
+ "run": "run-0001",
+ "head": "unknown",
+ "schema": "linux-gate-observed-v1",
+ "pytest": [
+  {
+   "id": "tests/unit/ctl/test_stage_a_wiring.py::test_existing_native_listing_closure_blocks_collection_until_actual_composite_repair",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "41fefb0726d4a4c4ce945aa5af89b7da2dad0a79e4e388454492c494e1ac10c5",
+   "lines": [
+    "E               trader_domain.risk_stats.StatsError: RISK.STATS_UNAVAILABLE: no sigma for BTC",
+    "E           trader.risk.inputs.NativeStageAUnavailable: RISK.STATS_UNAVAILABLE: no sigma for BTC"
+   ]
+  }
+ ],
+ "mypy": [],
+ "skips": {
+  "A": {},
+  "B": {}
+ },
+ "step_exits": {
+  "lint-imports": 0,
+  "lock-verify": 0,
+  "mypy": 0,
+  "pytest-A": 0,
+  "pytest-A:install": 0,
+  "pytest-A:snapshot": 0,
+  "pytest-B": 1,
+  "pytest-B:install": 0,
+  "pytest-B:snapshot": 0,
+  "ruff-check": 0,
+  "ruff-format": 0,
+  "tools:install": 0,
+  "tools:snapshot": 0
+ }
+}

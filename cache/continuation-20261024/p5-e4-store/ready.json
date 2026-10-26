@@ -1,0 +1,98 @@
+{
+  "status": "FROZEN_COHERENT_E4_SOURCE_NATIVE_PENDING",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+  "claim": {
+    "E2": "3b32d264e",
+    "main": "5db7b5be0",
+    "latest_root_handoff_only": "681490d1e"
+  },
+  "owned_paths": [
+    "src/trader/store/repos/base.py",
+    "src/trader/store/repos/events.py",
+    "src/trader/store/repos/execution.py",
+    "src/trader/store/repos/models.py",
+    "src/trader/store/repos/native.py",
+    "src/trader/store/repos/portfolio.py",
+    "src/trader/store/repos/reader.py",
+    "src/trader/store/repos/reconciliation.py",
+    "src/trader/store/repos/reservations.py",
+    "src/trader/store/repos/risk.py",
+    "src/trader/store/repos/__init__.py",
+    "src/trader/admin/audit/anchor.py",
+    "src/trader/admin/audit/audit.py",
+    "src/trader/admin/audit/__init__.py",
+    "src/trader/store/migrate.py",
+    "src/trader/store/writer_thread.py",
+    "src/trader/store/journal_db.py",
+    "src/trader/store/authorizer.py",
+    "src/trader/store/__init__.py",
+    "tests/unit/store/e4_crash_child.py",
+    "tests/unit/store/e4_support.py",
+    "tests/unit/store/test_e4_audit.py",
+    "tests/unit/store/test_e4_journal.py",
+    "tests/unit/store/test_e4_migrate.py",
+    "tests/unit/store/test_e4_repositories.py",
+    "tests/unit/store/test_e4_risk.py",
+    "tests/unit/store/test_e4_tx1.py",
+    "tests/unit/execution/test_journal_sink_contract.py",
+    "tests/unit/store/test_e4_paper.py",
+    "src/trader/store/migrations/0001_core.sql",
+    "src/trader/store/migrations/0002_paper.sql",
+    "docs/ARCHITECTURE.md"
+  ],
+  "pins_file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e4-store\\pins.json",
+  "pins_sha256": "61287dcefd7b74c1de40e72c40ea3a32172b1506fcf3455f925e091a0208c62c",
+  "source_proof_file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e4-store\\source-proof.json",
+  "source_proof_sha256": "31ddd62f35df22a762f0e5c57e3a16c18ae54b61a7334d0fe536cfe14139d79a",
+  "ddl_model_proof_sha256": "76d0f606563587bfe64b745d1ed58928184377203f7aae9bf067a4dd6e00f2d3",
+  "schema_table_counts": {
+    "core.db": 33,
+    "paper.db": 8
+  },
+  "typed_row_models": 31,
+  "static": {
+    "ruff": {
+      "status": "GREEN",
+      "log_sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+    },
+    "format": {
+      "status": "GREEN",
+      "log_sha256": "edf21cd8e8c25193cfa247b2e526ee9ac52bb7214ee60ee9c5a4861ced328197"
+    },
+    "mypy": {
+      "status": "GREEN",
+      "log_sha256": "dda4c9b5d4afe91534d9c20ef74d9c9ce814b17a96dcddd45fc05d5dfadf304b"
+    },
+    "files": 29,
+    "actual_worktree": true,
+    "result_sha256": "ebcd74d963d7490b16f1f31cc952537d21a0502435a51d59d11bff383dfbe55e",
+    "cache": "canonical cache only"
+  },
+  "first_new_selection": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e4-store\\first-new-selectors.json",
+    "sha256": "ccd2e07ea6a49c9e11f194dc9e9dd69d5510f1040c52912b14667475290a4fc1",
+    "declared_candidate_total": 65,
+    "test_functions": 41,
+    "shared_db_contract_functions": 5,
+    "collection_executed": false
+  },
+  "native_runs_by_author": 0,
+  "no_product_import_or_sql_execution_by_author": true,
+  "retained_old_proof": "all original shared JournalSink test function/MemoryJournal AST exact; old memory sink native evidence reused, not replayed; Store opener/settings/database_file/volume/guard native policies byte-held against canonical",
+  "metadata_root_owned": [
+    "trader.store package-data migrations/*.sql (exact two resources)",
+    "exact architecture scopes/import contracts for new modules and test helpers",
+    "Git/source delta qualification, HANDOFF/shared memory and native gates"
+  ],
+  "remaining_explicit": [
+    "First ROOT native selected E4 cases, actual SQL resource install, crash/fsync semantics and source identity qualification",
+    "Independent integrated review, required phase mutations/whole Linux/ARM gates and verified PR integration/deployment are not fulfilled by static/source proof",
+    "Actual execution/admission composition must use these atomic APIs with existing RiskGate/DispatchToken producers; no runtime activation/dispatcher/network implemented here",
+    "market.db migration/schema producer remains absent and returns UNKNOWN/None; installer must not infer zero",
+    "No actual live authority is reconstructed from risk_state, reservation history or live_authorization history",
+    "Per-file chains/anchors and transactions only; no cross-file atomicity/global gap-free sequence claim",
+    "External anchor bounded local file is not remote authentication; genuine power-loss/hardware and external trust acceptance remain native gate work",
+    "E3 named producer/venue/deadline/runtime debts remain owned by their existing phase scopes; recording a report does not close them"
+  ],
+  "next": "ROOT metadata/resource additions and one first native selection; then assigned actual execution runtime consumer checkpoint, preserving accepted source/evidence and exact authority boundaries"
+}

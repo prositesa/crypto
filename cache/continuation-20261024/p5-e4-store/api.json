@@ -1,0 +1,43 @@
+{
+  "migrate.py": {
+    "migrate": "migrate(existing WriterConnection, injected Clock) -> observed SchemaFact; FULL only; unknown/nonempty/unversioned/newer/checksum/schema-DDL refuses",
+    "observe_schema": "existing WriterConnection|ReaderConnection -> SchemaFact|None; core.db v1/0001; paper.db v2/0002; market.db None UNKNOWN",
+    "paper_database_settings": "existing DatabaseSettings with literal paper.db/FULL, explicit busy timeout"
+  },
+  "writer_thread.py": {
+    "WriterThread": "one ThreadPoolExecutor worker owns unchanged Store.open_writer/WriterConnection for one file; call()/async run()/schema_fact()/close(); writer lock prevents a second file writer"
+  },
+  "journal_db.py": {
+    "DbJournal": "actual accepted JournalSink reserve/mark_sent/note/load_keys; explicit timeout budget; reserve_pending composes with tx1; no fallback, signing/network/DispatchToken or send authority"
+  },
+  "repos/execution.py": {
+    "IntentRepository": "receive(native TradeIntent), record_verdict(native P4 RiskCheckRecord), tx1(native intent+approval+verdict+dispatch+whole-book ledger+dispatch event) atomic intent CAS/reservation CAS/dispatch/order/audit/outbox; Tx1Receipt is data only"
+  },
+  "repos/risk.py": {
+    "RiskAuditSink": "existing P4 AuditSink head_hash/append; original P4 seals/head retained inside independent SQL audit chain",
+    "SqlRiskStore": "existing RiskStore is_durable/load/save/scenario_set/keep_scenario_set plus explicit load_scope; multiple-venue book-only ambiguity refuses; no restored LIVE authority"
+  },
+  "repos/reservations.py": {
+    "ReservationRepository": "native H1 ledger keep(expected_revision), observation(history JSON only); exact ratio pairs for nonterminating native units; original/binding/events/conflicts/tombstones cannot regress; no SQL->admission authority reconstruction"
+  },
+  "repos/base.py": {
+    "Repository": "exact native explicit row models; typed insert/replace/get; mandatory explicit event_kind (None means audited storage-only observation); CAS audit before effect; no DELETE; H config remains history",
+    "outbox": "business publications only where actual producer semantics exist; risk/reservation history does not synthesize RISK_CHECK_REQUESTED"
+  },
+  "repos/portfolio.py": {
+    "PortfolioRepository": "native VenueFill/Position/Balance/Income revalidated before serialization; actual scoped IDs; unknown wallet/fees/PnL/ownership retained; no foreign adoption or emitted order-fill guess"
+  },
+  "repos/reconciliation.py": {
+    "ReconciliationRepository": "calls actual E3 recon_report(identity,local,read,verdicts), then atomic typed report/findings; missing actual rows stay None; no REPAIRED assertion"
+  },
+  "repos/events.py": {
+    "Outbox": "bounded read, content hash + exact audit payload binding; per-file consumer cursor with monotone gap-bounded CAS; no bus dispatcher loop"
+  },
+  "repos/reader.py": {
+    "ReaderRepository": "typed reads over caller existing Store read-only/query-only handle; no opener"
+  },
+  "admin/audit": {
+    "Audit": "per-file gap-free SHA256(raw previous digest || canonical full audit body), original actor/book/refs/results/payload, native Clock; UPDATE/DELETE trigger+authorizer denied",
+    "Anchor": "fixed per-file JSONL, real O_NOFOLLOW/dir_fd/owner/mode/regular/nlink/size guards; fsync bytes and directory before audited SQL receipt; verify prior anchored DB hashes; SQL failure can leave harmless unacknowledged external evidence"
+  }
+}

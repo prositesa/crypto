@@ -1,0 +1,55 @@
+{
+ "label": "GROUP6-B7-RUNTIME-FIRST",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_runtime.py::test_result_binding_and_forged_nested_native_are_not_consumed[nested_usage]"
+ ],
+ "started_utc": "2026-10-26T21:54:52.061376+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 157344,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 15.6,
+   "tail": "{\"files\": 1482, \"directories\": 153, \"skipped\": 0}",
+   "files": 1482,
+   "directories": 153,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 54.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 76
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_runtime.py::test_result_binding_and_forged_nested_native_are_not_consumed[nested_usage]",
+      "kind": "failed",
+      "fingerprint": "9d6ccd8a4ed23ec3508ff522c373eb69bbacc60c42632d9492aade29e0f387c3",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for BrainCallResult",
+       "E       usage.input_tokens",
+       "E         Input should be a valid integer [type=int_type]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/int_type"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

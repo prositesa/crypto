@@ -1,0 +1,7 @@
+Core now owns a durable AI dispatch queue and a separate kernel-checked brain socket inside the existing Linux service. Each call is charged and fsynced before delivery; uncertain delivery keeps its debit/slot, results are bound to the original session/account/model and consumed once, and brain failures leave the public MarketHub running. This branch also retains the prior reviewed worker identity contracts.
+
+The listener uses socket mode 0660 with native brainrun/parent0710 and the fixed SO_PEERCRED runner allowlist. Registered HUMAN call-count caps preserve the published defaults, including weekly1050 for Claude/Gemini/Codex. Existing v1 wire and 17-record journal corpus remain compatible; req2 capability is explicitly refused.
+
+Validation: Ruff, format and mypy pass on all17 changed source/test files. Focused Linux first run is in progress on immutable source7205373456b53208be6d62d99d4dcbf012825942 (1482 files, archive80f7d857). Integrated review and authoritative phase acceptance remain open.
+
+This draft does not activate providers. Actual SAFE BOX charter/authority consumers, release tree pins, IMAGE brainrun provisioning, durable admin/account-context production, B8 cycle/routing/opportunity composition and OP17 review schema integration remain open. No model calls, sign-in, credentials or deployment occurred.

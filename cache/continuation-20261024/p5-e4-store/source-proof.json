@@ -1,0 +1,50 @@
+{
+  "old_sink_functions_and_memory_class_ast_exact": [
+    "MemoryJournal",
+    "test_fake_exposes_test_only_write_ahead_order_and_keeps_gate_metadata",
+    "test_fake_failure_never_claims_the_failed_operation_committed",
+    "test_sink_client_id_is_unique_even_across_two_valid_dispatch_keys",
+    "test_sink_mark_sent_and_note_keep_the_existing_reservation_key",
+    "test_sink_refuses_same_key_different_payload_without_turning_it_into_fallback",
+    "test_sink_requires_reservation_before_mark_sent_or_note",
+    "test_sink_reservation_is_key_idempotent_and_load_keys_is_a_detached_fence"
+  ],
+  "authorizer_only_audit_update_delete_deny_ast_addition": true,
+  "authorizer_noqa_explanation_only_extra_text": true,
+  "store_init_ast_outside_docstring_exact": true,
+  "protected_store_source": {
+    "src/trader/store/connection.py": {
+      "sha256": "9afb2c6047e85165ad2d3a94f7fd70a369ec3707b7e1666eb999cfbbf22db68f",
+      "canonical_sha256": "9afb2c6047e85165ad2d3a94f7fd70a369ec3707b7e1666eb999cfbbf22db68f",
+      "byte_equal": true
+    },
+    "src/trader/store/store.py": {
+      "sha256": "1c153a42346fb1e19ab72d660d3231653fed4171adb4cd9d18feab85d2b7c905",
+      "canonical_sha256": "1c153a42346fb1e19ab72d660d3231653fed4171adb4cd9d18feab85d2b7c905",
+      "byte_equal": true
+    },
+    "src/trader/store/settings.py": {
+      "sha256": "dcfa46ff91bf89681a7156198ba1d83f560291286a0b947f63b40a41df211c1f",
+      "canonical_sha256": "dcfa46ff91bf89681a7156198ba1d83f560291286a0b947f63b40a41df211c1f",
+      "byte_equal": true
+    },
+    "src/trader/store/database_file.py": {
+      "sha256": "d2ebb03385908682b54ff150559806b3d4386e618805c8ceae6bff16a79ef3a7",
+      "canonical_sha256": "d2ebb03385908682b54ff150559806b3d4386e618805c8ceae6bff16a79ef3a7",
+      "byte_equal": true
+    },
+    "src/trader/store/constants.py": {
+      "sha256": "47e46b8c8cadf38c72512413f2ad674f47f574ee6bb697cd2b8a34ef12331cd9",
+      "canonical_sha256": "47e46b8c8cadf38c72512413f2ad674f47f574ee6bb697cd2b8a34ef12331cd9",
+      "byte_equal": true
+    },
+    "src/trader/store/volume.py": {
+      "sha256": "1c33e1164cd0844d048ebc3301d0c9455d8301d583e3e30ac77840470840dde3",
+      "canonical_sha256": "1c33e1164cd0844d048ebc3301d0c9455d8301d583e3e30ac77840470840dde3",
+      "byte_equal": true
+    }
+  },
+  "canonical_readonly_comparison": "current canonical existing Store source; ROOT Git source qualification still required",
+  "old_architecture_sha256": "404d6cafc335da1cbedbf3f7ce24858104b5ba92a44e235c36a4c943f3d1cfb5",
+  "current_architecture_sha256": "915add2313ae83c36b83e42cf2228ab4c3f41e0a011f1e47ad2c313ad00aec02"
+}

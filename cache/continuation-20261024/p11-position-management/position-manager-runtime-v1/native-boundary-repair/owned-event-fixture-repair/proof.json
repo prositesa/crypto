@@ -1,0 +1,12 @@
+{
+  "production_held": "3ea192c23a8a0e24b3c1dfe4c06479b1913edbcf5d0281d2fbcfbb4d8513cb04",
+  "test_only_changed_targets": [
+    "actual event.facts.invalidation[0]",
+    "actual event.review"
+  ],
+  "before_sha256": "950bf03d7f6699ed6259ee1650d9524f4a8e3f0bc54a02815dbe2d3ca940f029",
+  "after_sha256": "fbfaa5036c55d1319058d994044e86e4a10986fb081230cb65b9fbc3e2c6a273",
+  "all_rejection_assertions_held": true,
+  "cause": "new constructors copy nested values, so corrupting the input alias no longer corrupts the actual event",
+  "native_pending": 2
+}

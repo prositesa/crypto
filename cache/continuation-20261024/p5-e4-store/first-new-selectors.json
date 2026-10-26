@@ -1,0 +1,195 @@
+{
+  "native_runs_by_author": 0,
+  "collection_executed": false,
+  "selectors": [
+    "tests/unit/store/test_e4_audit.py",
+    "tests/unit/store/test_e4_journal.py",
+    "tests/unit/store/test_e4_migrate.py",
+    "tests/unit/store/test_e4_repositories.py",
+    "tests/unit/store/test_e4_risk.py",
+    "tests/unit/store/test_e4_tx1.py",
+    "tests/unit/store/test_e4_paper.py",
+    "tests/unit/execution/test_journal_sink_contract.py::test_sink_reservation_is_key_idempotent_and_load_keys_is_a_detached_fence[DbJournal]",
+    "tests/unit/execution/test_journal_sink_contract.py::test_sink_refuses_same_key_different_payload_without_turning_it_into_fallback[DbJournal]",
+    "tests/unit/execution/test_journal_sink_contract.py::test_sink_client_id_is_unique_even_across_two_valid_dispatch_keys[DbJournal]",
+    "tests/unit/execution/test_journal_sink_contract.py::test_sink_requires_reservation_before_mark_sent_or_note[DbJournal]",
+    "tests/unit/execution/test_journal_sink_contract.py::test_sink_mark_sent_and_note_keep_the_existing_reservation_key[DbJournal]"
+  ],
+  "new_functions": [
+    {
+      "selector": "tests/unit/store/test_e4_audit.py::test_audit_hash_uses_previous_raw_digest_and_exact_canonical_body",
+      "declared_candidates": 1
+    },
+    {
+      "selector": "tests/unit/store/test_e4_audit.py::test_audit_triggers_and_authorizer_both_refuse_mutation",
+      "declared_candidates": 2
+    },
+    {
+      "selector": "tests/unit/store/test_e4_audit.py::test_gap_or_bad_payload_never_verifies",
+      "declared_candidates": 1
+    },
+    {
+      "selector": "tests/unit/store/test_e4_audit.py::test_paper_chain_is_separate_and_cannot_name_live",
+      "declared_candidates": 1
+    },
+    {
+      "selector": "tests/unit/store/test_e4_audit.py::test_external_anchor_is_real_fsynced_bytes_bound_to_database_head",
+      "declared_candidates": 1
+    },
+    {
+      "selector": "tests/unit/store/test_e4_audit.py::test_anchor_refuses_symlink_and_partial_file_without_sql_ack",
+      "declared_candidates": 1
+    },
+    {
+      "selector": "tests/unit/store/test_e4_journal.py::test_sigkill_between_committed_tx1_and_tx2_preserves_created_and_never_replays_send",
+      "declared_candidates": 1
+    },
+    {
+      "selector": "tests/unit/store/test_e4_journal.py::test_client_collision_has_no_fallback_and_cannot_leave_orphan_audit",
+      "declared_candidates": 1
+    },
+    {
+      "selector": "tests/unit/store/test_e4_migrate.py::test_actual_schema_is_strict_full_checksummed_and_idempotent",
+      "declared_candidates": 2
+    },
+    {
+      "selector": "tests/unit/store/test_e4_migrate.py::test_unknown_market_schema_is_not_assumed_zero",
+      "declared_candidates": 1
+    },
+    {
+      "selector": "tests/unit/store/test_e4_migrate.py::test_unversioned_nonempty_database_is_refused_without_touching_old_rows",
+      "declared_candidates": 1
+    },
+    {
+      "selector": "tests/unit/store/test_e4_migrate.py::test_schema_mutation_is_refused_on_observation",
+      "declared_candidates": 3
+    },
+    {
+      "selector": "tests/unit/store/test_e4_migrate.py::test_normal_is_refused_for_core_migrations",
+      "declared_candidates": 1
+    },
+    {
+      "selector": "tests/unit/store/test_e4_migrate.py::test_migration_history_cannot_update_or_delete",
+      "declared_candidates": 1
+    },
+    {
+      "selector": "tests/unit/store/test_e4_repositories.py::test_one_thread_owns_every_operation",
+      "declared_candidates": 1
+    },
+    {
+      "selector": "tests/unit/store/test_e4_repositories.py::test_row_audit_and_outbox_commit_together_and_retry_has_no_new_effect",
+      "declared_candidates": 1
+    },
+    {
+      "selector": "tests/unit/store/test_e4_repositories.py::test_audit_is_inserted_before_materialized_effect",
+      "declared_candidates": 1
+    },
+    {
+      "selector": "tests/unit/store/test_e4_repositories.py::test_effect_failure_rolls_back_audit_and_outbox",
+      "declared_candidates": 1
+    },
+    {
+      "selector": "tests/unit/store/test_e4_repositories.py::test_cas_loser_cannot_overwrite_or_leave_audit",
+      "declared_candidates": 1
+    },
+    {
+      "selector": "tests/unit/store/test_e4_repositories.py::test_unchecked_native_row_is_refused_before_any_effect",
+      "declared_candidates": 4
+    },
+    {
+      "selector": "tests/unit/store/test_e4_repositories.py::test_money_text_is_exact_not_binary_float",
+      "declared_candidates": 1
+    },
+    {
+      "selector": "tests/unit/store/test_e4_repositories.py::test_read_only_repository_uses_real_query_only_handle",
+      "declared_candidates": 1
+    },
+    {
+      "selector": "tests/unit/store/test_e4_repositories.py::test_cursor_ack_is_gap_bounded_cas_and_never_regresses",
+      "declared_candidates": 1
+    },
+    {
+      "selector": "tests/unit/store/test_e4_repositories.py::test_h_config_is_history_only_and_requires_human_actor",
+      "declared_candidates": 1
+    },
+    {
+      "selector": "tests/unit/store/test_e4_repositories.py::test_closed_writer_refuses_queued_work",
+      "declared_candidates": 1
+    },
+    {
+      "selector": "tests/unit/store/test_e4_repositories.py::test_sql_canonical_money_check_bites_without_python_validator",
+      "declared_candidates": 9
+    },
+    {
+      "selector": "tests/unit/store/test_e4_repositories.py::test_native_row_outer_envelope_is_refused",
+      "declared_candidates": 3
+    },
+    {
+      "selector": "tests/unit/store/test_e4_repositories.py::test_native_fill_ids_are_scoped_by_venue_and_unknown_fees_remain_unknown",
+      "declared_candidates": 1
+    },
+    {
+      "selector": "tests/unit/store/test_e4_repositories.py::test_native_balance_preserves_unknown_available_and_fees",
+      "declared_candidates": 1
+    },
+    {
+      "selector": "tests/unit/store/test_e4_repositories.py::test_reconciliation_missing_listing_is_recorded_unknown_never_repaired",
+      "declared_candidates": 1
+    },
+    {
+      "selector": "tests/unit/store/test_e4_repositories.py::test_outbox_rehashed_payload_cannot_replace_its_audited_fact",
+      "declared_candidates": 1
+    },
+    {
+      "selector": "tests/unit/store/test_e4_risk.py::test_real_risk_audit_sink_keeps_original_p4_seals_and_detached_records",
+      "declared_candidates": 1
+    },
+    {
+      "selector": "tests/unit/store/test_e4_risk.py::test_real_risk_store_roundtrip_keeps_scope_and_exact_rationals_without_live_authority",
+      "declared_candidates": 1
+    },
+    {
+      "selector": "tests/unit/store/test_e4_risk.py::test_book_only_risk_load_refuses_multiple_venue_slots",
+      "declared_candidates": 1
+    },
+    {
+      "selector": "tests/unit/store/test_e4_risk.py::test_native_reservation_ledger_is_whole_book_cas_and_keeps_tombstones",
+      "declared_candidates": 1
+    },
+    {
+      "selector": "tests/unit/store/test_e4_risk.py::test_nonterminating_native_quantity_is_never_rounded_into_money",
+      "declared_candidates": 3
+    },
+    {
+      "selector": "tests/unit/store/test_e4_tx1.py::test_tx1_atomic_success_and_idempotent_retry_do_not_grant_send_authority",
+      "declared_candidates": 1
+    },
+    {
+      "selector": "tests/unit/store/test_e4_tx1.py::test_tx1_late_effect_failure_rolls_back_intent_reservation_and_audit",
+      "declared_candidates": 1
+    },
+    {
+      "selector": "tests/unit/store/test_e4_tx1.py::test_tx1_requires_actual_durable_approval_and_current_ledger",
+      "declared_candidates": 1
+    },
+    {
+      "selector": "tests/unit/store/test_e4_paper.py::test_paper_rows_commit_only_to_paper_database",
+      "declared_candidates": 1
+    },
+    {
+      "selector": "tests/unit/store/test_e4_paper.py::test_paper_table_cannot_enter_core_even_with_native_paper_row",
+      "declared_candidates": 1
+    }
+  ],
+  "shared_contract_db_functions": [
+    "test_sink_reservation_is_key_idempotent_and_load_keys_is_a_detached_fence",
+    "test_sink_refuses_same_key_different_payload_without_turning_it_into_fallback",
+    "test_sink_client_id_is_unique_even_across_two_valid_dispatch_keys",
+    "test_sink_requires_reservation_before_mark_sent_or_note",
+    "test_sink_mark_sent_and_note_keep_the_existing_reservation_key"
+  ],
+  "declared_candidate_total": 65,
+  "counts_are_static_predictions_only": true,
+  "exclude_prior_memory_sink_cases": true,
+  "native_reason": "first E4 source qualification: STRICT DDL/resources/schema refusals, real temp Store, writer thread, tx1/tx2/CAS/audit/outbox/anchor/risk ports, SIGKILL and first real DbJournal contract"
+}

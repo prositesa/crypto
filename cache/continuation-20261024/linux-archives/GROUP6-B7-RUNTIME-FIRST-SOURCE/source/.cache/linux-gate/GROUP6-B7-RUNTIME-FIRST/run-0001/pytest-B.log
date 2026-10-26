@@ -1,0 +1,93 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_budget.py tests/unit/brain/test_runtime.py tests/unit/brain/test_link_server.py tests/unit/config/test_brain_keys.py tests/unit/service/test_app.py::test_brain_component_lifetime_failure_isolated_from_actual_l8_ports tests/unit/service/test_app.py::test_brain_factory_snapshot_uses_registered_caps_and_explicit_models tests/unit/service/test_app.py::test_brain_factory_refuses_missing_native_group_without_journal_creation tests/unit/brain/test_records.py::test_dispatch_kind_is_appended_without_replacing_old_v1_corpus tests/unit/brain/test_records.py::test_dispatch_record_refuses_unbound_or_forged_metadata tests/unit/brain/test_records.py::test_dispatch_record_encodes_only_metadata_not_prompt_or_account_email tests/unit/brain/test_records.py::test_every_record_reads_back_to_itself[AI_DISPATCH] tests/unit/brain/test_records.py::test_a_record_refuses_an_unknown_field_and_a_float[AI_DISPATCH] tests/unit/brain/test_records.py::test_every_kind_has_exactly_one_model tests/unit/brain/test_records.py::test_the_sample_journal_has_a_pinned_tip tests/unit/config/test_properties.py::test_the_type_table_names_exactly_the_registered_keys tests/unit/config/test_registry.py::test_an_ai_read_of_every_registered_class_h_key_is_refused tests/unit/config/test_registry.py::test_an_ai_write_to_every_registered_class_h_and_c_key_is_refused tests/unit/service/test_app.py::test_actual_public_factory_receives_same_settings_and_resolves_real_group tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module tests/architecture/test_tripwires.py::test_no_float_in_a_money_field tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8 tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+.........................F.............................................. [ 93%]
+.....                                                                    [100%]
+=================================== FAILURES ===================================
+_ test_result_binding_and_forged_nested_native_are_not_consumed[nested_usage] __
+
+tmp_path = PosixPath('/scratch/basetemp/test_result_binding_and_forged4')
+tamper = 'nested_usage'
+
+    @pytest.mark.parametrize(
+        "tamper", ["account", "model_reported", "cli_version", "future_time", "nested_usage"]
+    )
+    def test_result_binding_and_forged_nested_native_are_not_consumed(
+        tmp_path: Path, tamper: str
+    ) -> None:
+        async def run() -> None:
+            clock = ManualClock(old.AT_NS)
+            with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+                enabled(journal, clock)
+                activation(journal, clock)
+                runtime = owner(journal, clock)
+                channel = Channel(journal)
+                session = connect(runtime, channel)
+                await runtime.start()
+                job = probe(clock)
+                future = runtime.submit(job)
+                await asyncio.wait_for(channel.sent.get(), 1)
+                changes: dict[str, object] = {}
+                if tamper == "account":
+                    changes["account_id"] = "acc_01JABCDEFGHJKMNPQRSTVWXYZ1"
+                elif tamper == "model_reported":
+                    changes["model_reported"] = "claude-opus-4-5"
+                elif tamper == "cli_version":
+                    changes["cli_version"] = "9.9.9"
+                elif tamper == "future_time":
+                    changes["received_utc_ns"] = clock.now_utc_ns() + 1
+                result = answer(clock, job, **changes)
+                if tamper == "nested_usage":
+                    object.__setattr__(result.usage, "input_tokens", True)
+                    with pytest.raises(PydanticSerializationError):
+                        runtime.receive(session, result)
+                else:
+                    assert runtime.receive(session, result) is None
+                assert not future.done()
+                assert runtime.budget.view(P).in_flight == 1
+                assert not any(type(e.record) is AiCallRecord for e in journal.replay())
+                await runtime.close()
+                with pytest.raises(RuntimeRefusedError):
+                    await future
+    
+>       asyncio.run(run())
+
+tests/unit/brain/test_runtime.py:350: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_runtime.py:340: in run
+    runtime.receive(session, result)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.agent.brain.runtime.BrainRuntime object at 0x7887c052c230>
+session = <trader.agent.brain.runtime.Session object at 0x7887c0566840>
+result = BrainCallResult(request_id='req_SV7EDA5SA9F25SP8NX6XXHD443', outcome=<CallOutcome.OK: 'OK'>, reason=None, detail_code=...r_sha256='e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', quota_until_utc_ns=None, lockdown_ok=True)
+
+    def receive(self, session: Session, result: BrainCallResult) -> CallReceipt | None:
+        if (
+            self._sessions.get(session.provider_id) is not session
+            or type(result) is not BrainCallResult
+        ):
+            raise RuntimeRefusedError("CURRENT_SESSION_REQUIRED")
+>       native = BrainCallResult.model_validate(
+            result.model_dump(mode="python", warnings="error"), strict=True
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for BrainCallResult
+E       usage.input_tokens
+E         Input should be a valid integer [type=int_type]
+E           For further information visit https://errors.pydantic.dev/2.13/v/int_type
+
+src/trader/agent/brain/runtime.py:488: ValidationError
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_runtime.py::test_result_binding_and_forged_nested_native_are_not_consumed[nested_usage]
+1 failed, 76 passed in 52.06s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T21:54:52.061376+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 157344, "steps": {"snapshot": {"exit": 0, "seconds": 15.6, "tail": "{\"files\": 1482, \"directories\": 153, \"skipped\": 0}", "files": 1482, "directories": 153, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 54.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 76}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_runtime.py::test_result_binding_and_forged_nested_native_are_not_consumed[nested_usage]", "kind": "failed", "fingerprint": "9d6ccd8a4ed23ec3508ff522c373eb69bbacc60c42632d9492aade29e0f387c3", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for BrainCallResult", "E       usage.input_tokens", "E         Input should be a valid integer [type=int_type]", "E           For further information visit https://errors.pydantic.dev/2.13/v/int_type"]}], "skips": {}}}}}

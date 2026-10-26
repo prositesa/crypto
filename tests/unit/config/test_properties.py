@@ -196,6 +196,11 @@ _INT_KEYS: Final = (  # durations, counts, pages, steps (SC-14.2, AI_AGENT.md, D
     "budget.ollama.max_calls_week",
     "budget.ollama.min_gap_s",
     "budget.ollama.max_parallel",
+    "ai.pack.bars.5m",
+    "ai.pack.bars.15m",
+    "ai.pack.bars.1h",
+    "ai.pack.bars.4h",
+    "ai.pack.bars.1d",
 )
 _FLOAT_KEYS: Final = (  # ratios are floats, never money (GL 0.5); BX-CFG-14
     "rate.ip_weight_fraction",

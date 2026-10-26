@@ -123,3 +123,69 @@ def test_balance_tolerance_matches_fraction_oracle(equity_units: int, cents: int
     expected = abs(Fraction(cents, 100)) <= tolerance
     row = next(v for v in result.verdicts if v.rule is recon.DriftRule.D5)
     assert (row.kind is recon.ReconKind.MATCH) == expected
+
+
+@given(st.integers(min_value=1800, max_value=2200), st.integers(min_value=1, max_value=9000))
+def test_rc12_cut_matches_integer_e_oracle_independent_of_t(
+    exchange_e: int, transaction: int
+) -> None:
+    event = f.buffered(f.stream_order(event_ms=exchange_e, transaction_ms=transaction))
+    result = f.joined(f.stream_packet((event,)))
+    after = exchange_e * 1_000_000 > 2_000_000_000
+    assert (result.orders[0].cumulative_quantity == Decimal(1)) == after
+    assert (result.notes[-1].code is recon.StreamJoinCode.SUPERSEDED) == (not after)
+    assert result.events == (event,)
+
+
+@given(st.permutations((0, 1, 2)))
+def test_rc12_permutation_is_deterministic_with_out_of_order_receiver_and_t(
+    indices: tuple[int, ...],
+) -> None:
+    events = tuple(
+        f.buffered(
+            f.stream_order(
+                event_ms=2001 + index,
+                transaction_ms=9000 - index,
+                trade_ms=1120 + index,
+                quantity=Decimal(index + 1),
+                received=(22 - index) * f.NS,
+            )
+        )
+        for index in range(3)
+    )
+    shuffled = tuple(events[index] for index in indices)
+    result = f.joined(f.stream_packet(shuffled))
+    reference = f.joined(f.stream_packet(events))
+    assert result == reference
+    assert tuple(row.event.stamp.event_time_ms for row in result.events) == (2001, 2002, 2003)
+    assert result.orders[0].cumulative_quantity == 3
+
+
+@given(st.integers(min_value=1, max_value=20))
+def test_rc12_repeated_delivery_has_one_financial_credit(deliveries: int) -> None:
+    event = f.buffered(f.stream_order())
+    result = f.joined(f.stream_packet((event,) * deliveries))
+    assert result.orders[0].cumulative_quantity == 1
+    assert len(result.events) == deliveries
+    assert sum(note.code is recon.StreamJoinCode.APPLIED for note in result.notes) == 1
+    assert (
+        sum(note.code is recon.StreamJoinCode.DUPLICATE for note in result.notes) == deliveries - 1
+    )
+
+
+@given(st.sampled_from(("epoch", "cut", "generation")))
+def test_rc12_information_loss_cannot_apply_stream_or_claim_resolution(missing: str) -> None:
+    packet = f.stream_packet((f.buffered(f.stream_order()),))
+    before = f.joined(packet)
+    if missing == "epoch":
+        weaker = replace(packet, epoch=None)
+    elif missing == "cut":
+        weaker = replace(packet, orders=(replace(packet.orders[0], cut=None),))
+    else:
+        weaker = replace(packet, epoch=replace(f.stream_epoch(), generation=None))
+    after = f.joined(weaker)
+    assert not before.unresolved
+    assert after.unresolved
+    assert after.orders[0].cumulative_quantity == 0
+    assert after.events == before.events
+    assert all(note.code is not recon.StreamJoinCode.APPLIED for note in after.notes)

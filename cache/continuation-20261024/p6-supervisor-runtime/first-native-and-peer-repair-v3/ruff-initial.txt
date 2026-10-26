@@ -1,0 +1,24 @@
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\deploy\test_supervisor.py:468:51
+    |
+466 |     with pytest.raises(sup.SupervisorError, match="root"):
+467 |         runtime.start(runtime.services["core"], 0)
+468 |     with pytest.raises(sup.SupervisorError, match="^control ownership refused$"):
+    |                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+469 |         runtime.listen(1234)
+470 |     assert all(row.child is None for row in runtime.services.values())
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\deploy\test_supervisor.py:788:101
+    |
+786 |         # The opened FD still names the FIFO and must itself be refused.
+787 |         os.unlink(name, dir_fd=dir_fd)
+788 |         replacement = original_open(name, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600, dir_fd=dir_fd)
+    |                                                                                                     ^
+789 |         os.write(replacement, b'synthetic-replacement-metadata')
+790 |         os.close(replacement)
+    |
+
+Found 2 errors.

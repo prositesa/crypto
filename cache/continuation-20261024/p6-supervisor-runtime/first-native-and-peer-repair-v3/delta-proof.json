@@ -1,0 +1,98 @@
+{
+  "status": "OWN2_NATIVE3ORACLE_AND_PEER2SOURCE_REPAIR_FROZEN_STATIC_GREEN_NATIVE_PENDING",
+  "claim": {
+    "branch_result_and_release": "e708a32d830d8dfa18c230c1784a5d1e0228bc0d",
+    "canonical": "3204f77bd",
+    "origin": "ROOT task message, no worker Git/sync"
+  },
+  "original_native": {
+    "source": "631bca31d79b4884f2cedb7e878372f3ec516e26",
+    "allfiles": 1473,
+    "zip": "cbc00df3a50e46a9c79c1b167b0cfc5bd287644be6767d23f38e386639bf4889",
+    "actual": "40PASS+3FAIL",
+    "raw_sha256": "dcdeb23a179a10ba996a8c3c656df1f8cb2fe5a09385142f2aa09f7134213787",
+    "kept": "Original failures and40qualified passing cases are retained; no claim whole43GREEN"
+  },
+  "peer_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-supervisor-runtime\\review\\by-phase8.json",
+    "sha256": "51ce9cd6ed2f7e6dbfa99148d3e0299668eafa5770efa97ff84ee00fc8d895d2",
+    "original_findings_retained": true
+  },
+  "before_source_ready_sha256": "b46ac7381cdaa8f9949de4aade3eaf3fc1cfe2b4829fca40c19768a4c6d91656",
+  "before_pins": {
+    "deploy/router/supervisor.py": "4c1d5f144ac7156005ddb7572301f57f4a8cd2b9c326919d696e1843d4d96504",
+    "tests/unit/deploy/test_supervisor.py": "84ab2cb25b398c5dbccb7df53f251d0e0439f849de034928744388b3181087c4"
+  },
+  "after_pins": {
+    "deploy/router/supervisor.py": {
+      "sha256": "fdf77801b3884f7811c84b06c3bcc2ca27df72918c3c69e508eaa905c2bc9ef4",
+      "bytes": 41917,
+      "lines": 1101
+    },
+    "tests/unit/deploy/test_supervisor.py": {
+      "sha256": "aec6dd2055a359477ee237e2bdecd9c99869d9d829923f3c3856a46b86149bf6",
+      "bytes": 31595,
+      "lines": 834
+    }
+  },
+  "changed_source_functions_exact": [
+    "ClockGate.ready",
+    "RestartPolicy.exited",
+    "SafeDirectory.read"
+  ],
+  "all_other_source_function_AST_exact": 57,
+  "source_whole_module_inverse_BYTES_and_AST_exact": true,
+  "source_repairs": [
+    "Prune expired ordinary crashes before EXIT78 earlyreturn; recent history retained; never count78 or make78 CRASH_LOOP",
+    "Clock stable window returns before timeout branch. Genuine unsatisfied600s fallback still sets flag and retains it after later stability",
+    "SafeDirectory.read uses O_NONBLOCK with NOFOLLOW/CLOEXEC then fstat REGULAR/owner/nlink1/exactmode before matching current inode and boundedread"
+  ],
+  "test_repairs": {
+    "all_old28_test_functions_retained": true,
+    "old25_test_function_AST_exact": true,
+    "corresponding_original_PASS_rows": 40,
+    "three_failed_oracle_changes_only": [
+      "Expired normal deque len1->0 after4210s configretry, no new configcrash entry",
+      "First real78 failures1->0 plus empty normalcrash history assert; real reaping/log/deadline witnesses held",
+      "Only runtime.listen guard match changes root->^control ownership refused$; other2rootguards byte/AST held"
+    ],
+    "two_added_tests": [
+      "test_core_owned_regular_file_swap_to_fifo_refuses_without_blocking",
+      "test_healthy_clock_beyond_ten_minutes_never_gets_timeout_flag"
+    ],
+    "FIFO_witness": "Isolated real fork/exec child,2s SIGALRM +5s parent pidfd wait; actual regularfile->FIFO swap immediately before actualopen, openedFIFO confirmed then path restoredregular to require openedFD validation; fixedpath must return closedrefusal without timeout",
+    "healthy_clock_witness": "Gate opens at30s;600/601/1200/3600s all remain ready with false timeout; independent true600s fallback remains flagged after later stablewindow",
+    "test_whole_module_inverse_BYTES_and_AST_exact": true,
+    "old_assertions": 122,
+    "new_assertions": 135,
+    "no_old_assertions_removed": true
+  },
+  "full_current_static_tests": {
+    "functions": 30,
+    "rows_not_collected": 45
+  },
+  "protected_ROOT4_actualpins_still_exact": {
+    "src/trader/config/bootstrap.py": "61c0a90c960778abbd80bfb5fc7e729c9c9dd2f74487927db13d6020f36133e8",
+    "src/trader/admin/ctl/virtual_account.py": "7a0f6703801da32f82982b68ec092c97e14c67bca2493783a03179556dbb021e",
+    "tests/unit/config/test_bootstrap.py": "5e393847c39fd1021c8f51bf1664c2e66eba92820af84aefecf5992aac50c6f6",
+    "tests/unit/ctl/test_virtual_account_wiring.py": "7bf0ea407c877977af5a3c6d4d7d23ab306ec8f0dd389f5d1f271f390c395b50"
+  },
+  "other_input_qualification_reused": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-supervisor-runtime\\source-ready-v1\\complete-dependency-compare.json",
+  "static": {
+    "ruff-qualified.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-supervisor-runtime\\first-native-and-peer-repair-v3\\ruff-qualified.txt",
+      "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+    },
+    "format-qualified.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-supervisor-runtime\\first-native-and-peer-repair-v3\\format-qualified.txt",
+      "sha256": "97d85b4b6c185a05396e2d09a3c304ff0f7cc77f8b7b7bb7989ec6cd875b3898"
+    },
+    "mypy-qualified.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-supervisor-runtime\\first-native-and-peer-repair-v3\\mypy-qualified.txt",
+      "sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+    }
+  },
+  "author_native_runs": 0,
+  "source_execution": false,
+  "L9_C1_C7_etc": "All original IMAGE/PID1/registry/release/portal/TLS/wrappers/health/UID-caps/native/gates/integratedreview/deployment gaps remainOPEN; Root4dashboardhost remains separatelyqualified"
+}

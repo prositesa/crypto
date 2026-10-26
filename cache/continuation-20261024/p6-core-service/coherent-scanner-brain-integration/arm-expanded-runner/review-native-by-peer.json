@@ -1,0 +1,136 @@
+{
+  "reviewer": "/root/phase8_gemini/e2_nested_review, independent result qualification only",
+  "observed_utc": "2026-10-26T15:48:46.985189+00:00",
+  "status": "QUALIFIED_AFFECTED_ARM_COMPONENT_GREEN_INDEPENDENTLY_CONFIRMED",
+  "findings": [],
+  "run_directory": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-core-service\\coherent-scanner-brain-integration\\arm-expanded-runner\\runs\\P6-COHERENT-ARM-AFFECTED\\run-0001",
+  "scope": "Saved result qualification only. Reuses exact already-reviewed controls c762 and selector expansion c4cf. No source audit replay, Docker/native/test rerun, product import, Git, HANDOFF or memory edit.",
+  "source_identity": {
+    "head": "58fe764d0f197240113217bdd74c5b38dc5a63df",
+    "manifest_sha256": "d4d5af6157719456b310d3fc21e52085e7c9ea313cf799bf864f6df888887888",
+    "manifest_files": 1471,
+    "all1471_manifest_values_sha256": true,
+    "archive_sha256": "6e28f88504b36988e2ab022f291740543de60abb1f9dee480ad5c7c04a5467f4",
+    "input_ready_manifest_selectors_final_identities_equal": true,
+    "source_before_after_exact": true,
+    "work_before_after_exact": true,
+    "actual_run_source_and_work_pin_checks": "All four actual recorded checks return native integer exit0/files1471/all_pins_exact true. Source has exact noncache membership; reviewed exception is only five retained ROOT .cache log files. Work permits generated installation/test files while preserving all1471 pins. Reviewer did not re-audit source or rehash archive members."
+  },
+  "reused_control_binding": {
+    "ready_sha256": "cfce8afaad4d03c03c7afb706ea7d2e1614427717f5905979e44198704ce0c57",
+    "logic_review_sha256": "c76270056cd1c3ce140e8e64225af59e0c7c8dc938ea29900db9b3333166aa90",
+    "delta_review_sha256": "c4cf6f4bab3a5d5ec3a629ca3571ab064994950248e3c7c2b5af7c13d486110c",
+    "control_manifest_sha256": "88bbe890496d4f7cbc2e88024d0572b38fdcb1c68c9e2fb806e397967c0348a0",
+    "selectors_sha256": "324b87a7d41d9285113971fdfc31fb1487a4259e4dc52b63698d72ee6db8da49",
+    "actual_control_pins": {
+      "common.py": "e4ef5d82700ed35099706b15bbbacb735613b089a53c3d7bc9419ac1f3de6f83",
+      "inner.py": "86a3f09ce51b4db0e94a3561bc44ef87712cac9e716574e3db53dac97e4732fe",
+      "run_arm_expanded.py": "8003b3f67fb218f9b5f51aefaa1b08d22cb07bc6163f53d54af4b6608c8f5307"
+    },
+    "all_pins_exact_to_reviewed_inputs": true
+  },
+  "strict_result_checks": {
+    "outer_exit_code": 0,
+    "outer_timed_out": false,
+    "outcome_saved_result_and_raw_embedded_result_equal": true,
+    "machine": "aarch64",
+    "python": "3.14.8",
+    "exact14_steps_all_native_integer_exit0": true,
+    "mandatory7_steps_all_present_and_exit0": true,
+    "snapshot_files": 1471,
+    "snapshot_skipped": 0,
+    "pytest_exit_status": 0,
+    "outcomes": {
+      "passed": 1881
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+  },
+  "independent_junit": {
+    "xml_sha256": "46bb17fe64bacadc399579a1cb6ae04715c33bd1b8779c597deb21e2cf910af5",
+    "embedded_base64_decodes_to_exact_saved_xml": true,
+    "testcases": 1881,
+    "unique_classname_name_pairs": 1881,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "all29_selected_files_positive_and_no_unknown_file": true,
+    "junit_counts_equal_both_saved_coverage_records": true,
+    "mandatory18_cases": 1321,
+    "new11_cases": 560,
+    "file_counts": {
+      "tests/unit/scaffold/test_lock.py": 158,
+      "tests/unit/store/test_volume.py": 75,
+      "tests/unit/store/test_database_names.py": 49,
+      "tests/unit/store/test_database_aliases.py": 46,
+      "tests/unit/store/test_writer_lock.py": 49,
+      "tests/unit/store/test_fault_kill.py": 5,
+      "tests/unit/transport/test_wire_and_tls.py": 166,
+      "tests/contract/stream/test_ws_transport_live.py": 31,
+      "tests/unit/risk/test_risk_math_golden.py": 250,
+      "tests/unit/risk/test_risk_math_properties.py": 22,
+      "tests/unit/risk/test_determinism.py": 77,
+      "tests/safebox/test_guard_rules.py": 157,
+      "tests/safebox/frozen/test_guard_properties.py": 17,
+      "tests/unit/vault/test_linux_vault_vectors.py": 25,
+      "tests/unit/vault/test_file_vault_io.py": 142,
+      "tests/unit/vault/test_linux_cli.py": 30,
+      "tests/unit/transport/test_signing_rsa.py": 11,
+      "tests/unit/vault/test_process_guard.py": 11,
+      "tests/unit/scanner/test_scan_features.py": 113,
+      "tests/unit/scanner/test_surge.py": 17,
+      "tests/unit/scanner/test_scan_rank.py": 28,
+      "tests/unit/scanner/test_scanner_canaries.py": 13,
+      "tests/unit/scanner/test_scanner_goldens.py": 12,
+      "tests/unit/scanner/test_scanner_properties.py": 11,
+      "tests/unit/brain/test_prep_claude.py": 112,
+      "tests/unit/brain/test_prep_gemini.py": 76,
+      "tests/unit/brain/test_output_check.py": 38,
+      "tests/unit/brain/test_prompts.py": 28,
+      "tests/unit/brain/test_catalog.py": 112
+    }
+  },
+  "image_identity": {
+    "before_after_exact": true,
+    "id": "sha256:6be338f89ab4a3dff7328ad516db6cceb970f0dbf5c1e407f4ddb125bf79445e",
+    "os": "linux",
+    "architecture": "arm64",
+    "launch_platform": "linux/arm64"
+  },
+  "diagnostic_timeout": {
+    "container_log_line": 302,
+    "text": "Timeout (0:02:00)!",
+    "meaning": "Faulthandler diagnostic stack dump while scanner golden test was running. Subsequent progress reached100percent and actual pytest exit0/1881passed; outer timed_out false and XML has no failure/error/skip. This is not a timeout failure and it was not suppressed."
+  },
+  "artifact_sha256": {
+    "final.json": "7a67c5f17ba345c9fce58710252f83e6240ffe28d14aab6cac298a9df517bd6f",
+    "official-container-outcome.json": "759a1b0b4620ca110b2620fd26ce1cabcbb4359997caddea2328e290465b918d",
+    "official-result.json": "3b5aa105b4accb10e34e922234820808967ac38007a18315ba9819d393b33970",
+    "coverage.json": "aa33090bfe28232661ae1280031feafde6279322ff736960136a0fd857fe1f1a",
+    "pytest.xml": "46bb17fe64bacadc399579a1cb6ae04715c33bd1b8779c597deb21e2cf910af5",
+    "container.log": "fc5b5c6c25116645b241c287d68da8d5dbae317445bcab66c141e0db2c0bd527",
+    "image-before.json": "849ab1c99898694fe70d030c791c0a4e6466594e73a3c19e8fc5d842dc8947a7",
+    "image-after.json": "849ab1c99898694fe70d030c791c0a4e6466594e73a3c19e8fc5d842dc8947a7",
+    "launch.json": "d1e07c0f218aa270f05dc642e8e7dd83eb7e918cd55bd1e0f1b29e0d91bd3701",
+    "input/manifest.json": "d4d5af6157719456b310d3fc21e52085e7c9ea313cf799bf864f6df888887888",
+    "input/request.json": "aadde8ba0f0f10cc890d92d6073667715f0e354da10fc6a9a7be7e4777417fb7",
+    "input/selectors.json": "324b87a7d41d9285113971fdfc31fb1487a4259e4dc52b63698d72ee6db8da49"
+  },
+  "console_sha256": "75a3a082000082713adcf5d0d514fd0d8eb2f9a4bd45ec52172ef91167abe18f",
+  "qualification_limits": [
+    "Expanded local affected ARM component only; official_cli_arm64_verdict remains false.",
+    "Old1321 evidence on source91df remains historical and distinct; the new source58fe actually reran mandatory18=1321 plus11new=560.",
+    "Does not replace unchanged officialCLIarm64 acceptance or whole authoritative amd64 A/B gate. ROOT reports session61429 ongoing; no whole-phase GREEN/merge/deploy/LIVE inferred."
+  ],
+  "actions": {
+    "native_or_docker_runs": 0,
+    "source_edits": 0,
+    "product_imports": 0,
+    "git_commands": 0,
+    "handoff_memory_edits": 0,
+    "writes": [
+      "canonical arm-expanded-runner/review-native-by-peer.json only"
+    ]
+  }
+}

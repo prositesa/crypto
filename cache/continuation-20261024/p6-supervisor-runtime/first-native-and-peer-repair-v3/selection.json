@@ -1,0 +1,37 @@
+{
+  "status": "ROOT_FIRST_FIXED_NATIVE_SELECTION_ONLY_NOT_EXECUTED",
+  "selectors": [
+    "tests/unit/deploy/test_supervisor.py::test_restart_reset_ten_minutes_and_expire_one_hour",
+    "tests/unit/deploy/test_supervisor.py::test_real_exited_child_is_reaped_once_and_applies_exit78_policy",
+    "tests/unit/deploy/test_supervisor.py::test_harden_and_service_launch_refuse_nonroot_before_side_effects",
+    "tests/unit/deploy/test_supervisor.py::test_healthy_clock_beyond_ten_minutes_never_gets_timeout_flag",
+    "tests/unit/deploy/test_supervisor.py::test_core_owned_regular_file_swap_to_fifo_refuses_without_blocking",
+    "tests/unit/deploy/test_supervisor.py::test_clock_gate_build_mark_stability_and_timeout",
+    "tests/unit/deploy/test_supervisor.py::test_clock_gate_step_back_and_slow_offset_drift_reset_window",
+    "tests/unit/deploy/test_supervisor.py::test_secure_directory_atomic_mode_and_refusals",
+    "tests/unit/deploy/test_supervisor.py::test_heartbeat_native_integer_freshness_and_process_generation",
+    "tests/unit/deploy/test_supervisor.py::test_status_clock_mark_and_clock_gate_use_actual_supplied_inputs",
+    "tests/unit/deploy/test_supervisor.py::test_repeated_exit78_always_retries_five_minutes_without_crash_pollution"
+  ],
+  "static_selected_rows_not_collection": 11,
+  "selection_reason": {
+    "previous_actual_failed3": [
+      "test_harden_and_service_launch_refuse_nonroot_before_side_effects",
+      "test_real_exited_child_is_reaped_once_and_applies_exit78_policy",
+      "test_restart_reset_ten_minutes_and_expire_one_hour"
+    ],
+    "first_new_source_bug_regressions2": [
+      "test_core_owned_regular_file_swap_to_fifo_refuses_without_blocking",
+      "test_healthy_clock_beyond_ten_minutes_never_gets_timeout_flag"
+    ],
+    "previous_passing_but_actual_changed_field_paths6": [
+      "ClockGate build/persistedfloor/fallback and backwards-step/drift",
+      "SafeDirectory atomic regular files/refusal +heartbeat actualread",
+      "status/clockmark integration with same read/gate methods",
+      "recent ordinary crash history is unchanged across repeated78"
+    ],
+    "not_repeated": "34 of original40PASS have unchanged oldtest AST and unmodified applicable helper behavior; full43/45cohort not requested again. ROOT qualifies actual11 then combines with retained34 without claiming fresh45"
+  },
+  "full_current_static_rows_not_collection": 45,
+  "no_old_source_bug_native_reproduction_required": "ROOT explicitly chose source evidence+inverse proof then firstFIXEDnative"
+}

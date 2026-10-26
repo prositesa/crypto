@@ -1,0 +1,35 @@
+{
+  "status": "BOUNDED_PACK_PRODUCER_QUALIFIED_NOT_B8_COMPLETE",
+  "source_head": "2028abe204fe2b64c4d802c7b44d7061b2ef1c80",
+  "files": 1485,
+  "archive_sha256": "4e4dec6f5589cf1c926676ba015c883735b512ef3c2bd1b4cae87113bfb0b69e",
+  "original_result": {
+    "head": "d42e959970fb2a592dafb623d86160d8ab40fbde",
+    "exit": 1,
+    "source_unchanged": true,
+    "log_sha256": "14e5c529c572db87dcc00f84d91067dd93c9e9da6631f91532fdbd648681602e"
+  },
+  "fixed_four": {
+    "head": "2028abe204fe2b64c4d802c7b44d7061b2ef1c80",
+    "exit": 0,
+    "source_unchanged": true,
+    "log_sha256": "3c3ea5ce3feeaa014762f736727b90fb69fa881ab94512a57569fb58ebca2ac9"
+  },
+  "qualified_distinct": {
+    "retained": 35,
+    "fresh": 4,
+    "total": 39
+  },
+  "delta": [
+    "docs/HANDOFF.md",
+    "tests/unit/brain/test_pack_builder.py"
+  ],
+  "production_and_other19_owned_unchanged": true,
+  "whole_module_fixture_inverse": "tradfi-native-fixture-repair/proof.json",
+  "unmet": [
+    "Pack bytes are produced but content-addressed durable pack store is not yet bound.",
+    "Cycle/routing/pool/labels/scores/admin/readiness runtime still open.",
+    "SAFE BOX charter.get/authority.register belongs to ROOT SI6 owner; production decision refusal unchanged.",
+    "No provider activation, release pin, SIGNED source, READY, call, deployment or full phase acceptance."
+  ]
+}

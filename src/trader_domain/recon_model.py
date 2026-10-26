@@ -1614,9 +1614,10 @@ def _flat_confirmed(
         if policy.flat_reads_required > 1
         else ()
     )
-    if len(previous) + 1 != policy.flat_reads_required:
-        return False
+    # Inspect every available required read before classifying history shortage.
+    # A failed current read must remain UNKNOWN even without a previous sample.
     last = -1
+    flat: list[bool] = []
     for sample in (*previous, read):
         if sample.boot_id != read.boot_id or sample.started_mono_ns <= last:
             return None
@@ -1631,10 +1632,11 @@ def _flat_confirmed(
         if positions is None:
             return None
         at_key = [p for p in positions if p.key == key]
-        if len(at_key) > 1 or any(p.signed_quantity != 0 for p in at_key):
-            return False
+        if len(at_key) > 1:
+            return None
+        flat.append(not any(p.signed_quantity != 0 for p in at_key))
         last = sample.observed_mono_ns
-    return True
+    return len(previous) + 1 == policy.flat_reads_required and all(flat)
 
 
 def _stop_rows(
@@ -1809,6 +1811,13 @@ def _tp_level_known(
         or request.close_position is not False
     ):
         return None
+    native_type = row.algo_type if isinstance(row, VenueAlgo) else row.order_type
+    if (
+        row.reduce_only is None
+        or (isinstance(row, VenueAlgo) and row.close_position is None)
+        or native_type is AlgoType.UNKNOWN
+    ):
+        return None
     fields = _tp_native_fields(local, row)
     if fields is None:
         return None
@@ -1871,6 +1880,24 @@ def _conditional_identity(row: VenueOrder | VenueAlgo) -> tuple[str, str]:
     return ("ALGO", row.algo_id) if isinstance(row, VenueAlgo) else ("ORDER", row.order_id)
 
 
+def _tp_candidate(local: ReconLocalState, trade: TradeRecord, row: VenueOrder | VenueAlgo) -> bool:
+    native_type = row.algo_type if isinstance(row, VenueAlgo) else row.order_type
+    if native_type is AlgoType.TAKE_PROFIT_MARKET:
+        return True
+    if native_type is not AlgoType.UNKNOWN:
+        return False
+    binding = _binding(row.scope, row.key, row.client_id)
+    if binding is None or binding not in local.journal_clients:
+        return False
+    return any(
+        (a.scope, a.key, a.family, a.request.client_id)
+        == (row.scope, row.key, row.family, row.client_id)
+        and a.entry_client_id in trade.entry_client_ids
+        and a.request.algo_type is AlgoType.TAKE_PROFIT_MARKET
+        for a in local.algos
+    )
+
+
 def _observe_take_profits(
     local: ReconLocalState,
     read: ReadSet,
@@ -1886,8 +1913,7 @@ def _observe_take_profits(
         r
         for r in all_rows
         if r.key == requirement.key
-        and (r.algo_type if isinstance(r, VenueAlgo) else r.order_type)
-        is AlgoType.TAKE_PROFIT_MARKET
+        and _tp_candidate(local, trade, r)
         and (
             r.status
             in {AlgoStatus.NEW, AlgoStatus.TRIGGERING, AlgoStatus.TRIGGERED, AlgoStatus.UNKNOWN}

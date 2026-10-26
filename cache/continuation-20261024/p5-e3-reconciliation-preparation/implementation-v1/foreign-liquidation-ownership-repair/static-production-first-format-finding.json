@@ -1,0 +1,46 @@
+[
+  {
+    "tool": "ruff",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "src/trader_domain/recon_model.py"
+    ],
+    "workdir": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+    "exit_code": 1,
+    "stdout": "parenthesize-chained-operators: [*] Parenthesize `a and b` expressions when chaining `and` and `or` together, to make the precedence clear\n    --> src\\trader_domain\\recon_model.py:2447:9\n     |\n2445 |           raise ValueError(\"RECON_POSITION_FACT_MISMATCH\")\n2446 |       if (\n2447 | /         row.entry_price is not None\n2448 | |         and original.entry_price != row.entry_price\n     | |___________________________________________________^\n2449 |           or (row.leverage is not None and original.leverage != row.leverage)\n2450 |           or (\n     |\nhelp: Parenthesize the `and` subexpression\n     |\n2446 |     if (\n     -         row.entry_price is not None\n     -         and original.entry_price != row.entry_price\n2447 +         (row.entry_price is not None\n2448 +         and original.entry_price != row.entry_price)\n2449 |         or (row.leverage is not None and original.leverage != row.leverage)\n     |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n",
+    "stderr": ""
+  },
+  {
+    "tool": "format",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "src/trader_domain/recon_model.py"
+    ],
+    "workdir": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+    "exit_code": 0,
+    "stdout": "1 file already formatted\n",
+    "stderr": ""
+  },
+  {
+    "tool": "mypy",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "mypy",
+      "--follow-imports=silent",
+      "src/trader_domain/recon_model.py"
+    ],
+    "workdir": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+    "exit_code": 0,
+    "stdout": "Success: no issues found in 1 source file\r\n",
+    "stderr": ""
+  }
+]

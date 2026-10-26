@@ -49,9 +49,9 @@ CHECKED: Final = date(2026, 10, 15)
 # Current official facts were observed on this day; no restriction start date is inferred.
 GEMINI_CHECKED: Final = date(2026, 10, 26)
 GEMINI_SOURCE: Final = (
-    "https://antigravity.google/docs/faq/; "
-    "https://antigravity.google/docs/cli/headless/; "
-    "https://antigravity.google/schemas/v1/settings.json"
+    "DOC antigravity.google/docs/faq/; "
+    "antigravity.google/docs/cli/headless/; "
+    "antigravity.google/schemas/v1/settings.json"
 )
 GEMINI_CONSUMER_PLANS: Final = (
     VendorPlan.GEMINI_FREE,
@@ -658,7 +658,7 @@ def test_gemini_current_telemetry_note_does_not_qualify_the_pinned_cli(plan: Ven
     assert record is not None
     assert "Current schema ignores enableTelemetry in settings.json" in record.recheck_note
     assert "1.3.5 behavior is unverified" in record.recheck_note
-    assert "https://antigravity.google/schemas/v1/settings.json" in record.source
+    assert "antigravity.google/schemas/v1/settings.json" in record.source
 
 
 def test_gemini_refresh_keeps_all_other_terms_records_and_their_order() -> None:
@@ -693,3 +693,11 @@ def test_gemini_freshness_warning_uses_only_its_new_observation_day() -> None:
     record = _record("agy_cli", "GEMINI_AI_PLUS")
     assert recheck_due(record, date(2026, 11, 25)) is False  # 30 days after observation
     assert recheck_due(record, date(2026, 11, 26)) is True  # 31 days after observation
+
+
+def test_gemini_source_citations_keep_the_three_exact_official_urls() -> None:
+    assert tuple(re.findall(r"https?://[^\s]+", brain_catalog.__doc__ or "")) == (
+        "https://antigravity.google/docs/faq/",
+        "https://antigravity.google/docs/cli/headless/",
+        "https://antigravity.google/schemas/v1/settings.json",
+    )

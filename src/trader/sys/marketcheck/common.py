@@ -19,185 +19,96 @@ Chinese names (LIVE 2026-10-10), so a symbol is written with ``name_list`` or ``
 non-ASCII character becomes a ``\\uXXXX`` escape. A check id never contains symbol text.
 """
 
-from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass
-from types import MappingProxyType
-from typing import Final
+# Static compatibility exports; the implementation lives under trader.admin.ctl.
 
-from trader.sys.preflight.model import MAX_TEXT_CHARS, CheckResult, CheckStatus
-from trader_domain.market_quality import InputKind, InputVerdict, VerdictStatus
+from collections.abc import Iterable as Iterable
+from collections.abc import Mapping as Mapping
+from collections.abc import Sequence as Sequence
+from dataclasses import dataclass as dataclass
+from types import MappingProxyType as MappingProxyType
+from typing import Final as Final
 
-MAX_NAMES: Final = 5
-"""Engineering bound, no document id: names a sentence of a check lists before "and N more"."""
-
-MS_PER_TENTH: Final = 100
-TENTHS_PER_SECOND: Final = 10
-ELLIPSIS: Final = "..."
-LIST_SEPARATOR: Final = ", "
-NO_REASON_TEXT: Final = (
-    "no reason was recorded for this verdict (internal error); it is treated as not passing"
+from trader.admin.ctl.marketcheck.common import (
+    _FROM_VERDICT as _FROM_VERDICT,
 )
-"""What ``conclude`` says when a finding that is not PASS carries no sentence."""
-
-_STATUS_RANK: Final = MappingProxyType(
-    {
-        CheckStatus.PASS: 0,
-        CheckStatus.WARN: 1,
-        CheckStatus.UNKNOWN: 2,
-        CheckStatus.FAIL: 3,
-    }
+from trader.admin.ctl.marketcheck.common import (
+    _STATUS_RANK as _STATUS_RANK,
 )
-_FROM_VERDICT: Final = MappingProxyType(
-    {
-        VerdictStatus.PASS: CheckStatus.PASS,
-        VerdictStatus.WARN: CheckStatus.WARN,
-        VerdictStatus.FAIL: CheckStatus.FAIL,
-        VerdictStatus.UNKNOWN: CheckStatus.UNKNOWN,
-    }
+from trader.admin.ctl.marketcheck.common import (
+    ELLIPSIS as ELLIPSIS,
 )
-
-
-def check_status_of(status: VerdictStatus) -> CheckStatus:
-    """The check status that a verdict status stands for (UNKNOWN stays UNKNOWN, never PASS)."""
-    return _FROM_VERDICT[status]
-
-
-def worst(statuses: Iterable[CheckStatus]) -> CheckStatus:
-    """The worst status of ``statuses``: FAIL, then UNKNOWN, then WARN, then PASS (PASS if none)."""
-    return max(statuses, key=_STATUS_RANK.__getitem__, default=CheckStatus.PASS)
-
-
-@dataclass(frozen=True, slots=True)
-class Finding:
-    """One thing a check found: a status and, for anything but PASS, the sentence that says why."""
-
-    status: CheckStatus
-    text: str = ""
-
-
-def passed(text: str = "") -> Finding:
-    """A PASS finding; ``text`` is an optional note that stays in the detail."""
-    return Finding(CheckStatus.PASS, text)
-
-
-def warn(text: str) -> Finding:
-    """A WARN finding: the check passes with this reason."""
-    return Finding(CheckStatus.WARN, text)
-
-
-def fail(text: str) -> Finding:
-    """A FAIL finding."""
-    return Finding(CheckStatus.FAIL, text)
-
-
-def unknown(text: str) -> Finding:
-    """An UNKNOWN finding: the fact could not be read or proven (never a pass)."""
-    return Finding(CheckStatus.UNKNOWN, text)
-
-
-def ascii_text(text: str) -> str:
-    """``text`` made safe for any console: printable ASCII, other characters escaped or ``?``."""
-    printable = "".join(char if char.isprintable() else "?" for char in text)
-    return printable.encode("ascii", "backslashreplace").decode("ascii")
-
-
-def clip(text: str, limit: int = MAX_TEXT_CHARS) -> str:
-    """``text`` as ASCII, cut to ``limit`` characters with "..." when it was longer."""
-    safe = ascii_text(text)
-    if len(safe) <= limit:
-        return safe
-    return safe[: limit - len(ELLIPSIS)].rstrip() + ELLIPSIS
-
-
-def name_list(names: Sequence[str], limit: int = MAX_NAMES) -> str:
-    """Comma-joined names (ASCII), at most ``limit``, then "and N more"; "none" for no name."""
-    if not names:
-        return "none"
-    shown = [ascii_text(name) for name in names[:limit]]
-    text = LIST_SEPARATOR.join(shown)
-    extra = len(names) - len(shown)
-    return text if extra <= 0 else f"{text} and {extra} more"
-
-
-def counts_text(counts: Mapping[str, int], *, skip_zero: bool = True) -> str:
-    """``name count`` pairs in the order given, zero counts left out unless ``skip_zero`` is off."""
-    parts = [f"{name} {count}" for name, count in counts.items() if count or not skip_zero]
-    return LIST_SEPARATOR.join(parts) if parts else "none"
-
-
-def seconds_text(milliseconds: int | None) -> str:
-    """An age in milliseconds as seconds with one decimal ("0.3 s"), or "not seen"."""
-    if milliseconds is None:
-        return "not seen"
-    tenths = max(milliseconds, 0) // MS_PER_TENTH
-    return f"{tenths // TENTHS_PER_SECOND}.{tenths % TENTHS_PER_SECOND} s"
-
-
-def plural(count: int, noun: str) -> str:
-    """``1 symbol`` and ``2 symbols``."""
-    return f"{count} {noun}" if count == 1 else f"{count} {noun}s"
-
-
-def input_of(inputs: Sequence[InputVerdict], kind: InputKind) -> InputVerdict | None:
-    """The verdict of the input of ``kind`` among ``inputs``, or None."""
-    for item in inputs:
-        if item.kind is kind:
-            return item
-    return None
-
-
-def reasons_text(verdict: InputVerdict) -> str:
-    """The rule ids behind a verdict, comma-joined (``MD-05.LAG_ABOVE_WARN, ...``)."""
-    return LIST_SEPARATOR.join(reason.value for reason in verdict.reasons)
-
-
-def evidence_text(verdict: InputVerdict) -> str:
-    """The numbers behind a verdict (``samples=300, lag_p95_ms=210``), empty if there are none."""
-    return LIST_SEPARATOR.join(f"{name}={value}" for name, value in verdict.evidence)
-
-
-def finding_of_input(verdict: InputVerdict, subject: str) -> Finding:
-    """The finding that an input verdict of the hub stands for: its status, its rule ids, numbers.
-
-    A PASS carries no sentence. Anything else says ``subject``, the state and the rules behind it.
-    """
-    status = check_status_of(verdict.status)
-    if status is CheckStatus.PASS:
-        return passed()
-    numbers = evidence_text(verdict)
-    suffix = f" ({numbers})" if numbers else ""
-    return Finding(status, f"{subject} is {verdict.state.value}: {reasons_text(verdict)}{suffix}.")
-
-
-def conclude(
-    *,
-    check_id: str,
-    title: str,
-    required: str,
-    observed: str,
-    findings: Sequence[Finding],
-    sources: tuple[str, ...] = (),
-) -> CheckResult:
-    """The ``CheckResult`` of a check: the worst finding decides, the sentences are the detail.
-
-    No finding at all is UNKNOWN: a check that looked at nothing proved nothing. A PASS keeps the
-    notes of its PASS findings as detail; a WARN, FAIL or UNKNOWN lists the sentences of every
-    finding that is not PASS first, then the notes.
-    """
-    status = worst(item.status for item in findings) if findings else CheckStatus.UNKNOWN
-    problems = [item.text for item in findings if item.status is not CheckStatus.PASS and item.text]
-    notes = [item.text for item in findings if item.status is CheckStatus.PASS and item.text]
-    sentences = [*problems, *notes]
-    if not findings:
-        sentences = ["the check had nothing to look at, so nothing is proven"]
-    elif status is not CheckStatus.PASS and not problems:
-        sentences = [NO_REASON_TEXT, *notes]
-    return CheckResult(
-        check_id=check_id,
-        title=clip(title),
-        status=status,
-        observed=clip(observed),
-        required=clip(required),
-        detail=clip(" ".join(sentences)),
-        sources=sources,
-    )
+from trader.admin.ctl.marketcheck.common import (
+    LIST_SEPARATOR as LIST_SEPARATOR,
+)
+from trader.admin.ctl.marketcheck.common import (
+    MAX_NAMES as MAX_NAMES,
+)
+from trader.admin.ctl.marketcheck.common import (
+    MS_PER_TENTH as MS_PER_TENTH,
+)
+from trader.admin.ctl.marketcheck.common import (
+    NO_REASON_TEXT as NO_REASON_TEXT,
+)
+from trader.admin.ctl.marketcheck.common import (
+    TENTHS_PER_SECOND as TENTHS_PER_SECOND,
+)
+from trader.admin.ctl.marketcheck.common import (
+    Finding as Finding,
+)
+from trader.admin.ctl.marketcheck.common import (
+    ascii_text as ascii_text,
+)
+from trader.admin.ctl.marketcheck.common import (
+    check_status_of as check_status_of,
+)
+from trader.admin.ctl.marketcheck.common import (
+    clip as clip,
+)
+from trader.admin.ctl.marketcheck.common import (
+    conclude as conclude,
+)
+from trader.admin.ctl.marketcheck.common import (
+    counts_text as counts_text,
+)
+from trader.admin.ctl.marketcheck.common import (
+    evidence_text as evidence_text,
+)
+from trader.admin.ctl.marketcheck.common import (
+    fail as fail,
+)
+from trader.admin.ctl.marketcheck.common import (
+    finding_of_input as finding_of_input,
+)
+from trader.admin.ctl.marketcheck.common import (
+    input_of as input_of,
+)
+from trader.admin.ctl.marketcheck.common import (
+    name_list as name_list,
+)
+from trader.admin.ctl.marketcheck.common import (
+    passed as passed,
+)
+from trader.admin.ctl.marketcheck.common import (
+    plural as plural,
+)
+from trader.admin.ctl.marketcheck.common import (
+    reasons_text as reasons_text,
+)
+from trader.admin.ctl.marketcheck.common import (
+    seconds_text as seconds_text,
+)
+from trader.admin.ctl.marketcheck.common import (
+    unknown as unknown,
+)
+from trader.admin.ctl.marketcheck.common import (
+    warn as warn,
+)
+from trader.admin.ctl.marketcheck.common import (
+    worst as worst,
+)
+from trader.sys.preflight.model import MAX_TEXT_CHARS as MAX_TEXT_CHARS
+from trader.sys.preflight.model import CheckResult as CheckResult
+from trader.sys.preflight.model import CheckStatus as CheckStatus
+from trader_domain.market_quality import InputKind as InputKind
+from trader_domain.market_quality import InputVerdict as InputVerdict
+from trader_domain.market_quality import VerdictStatus as VerdictStatus

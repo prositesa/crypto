@@ -1,0 +1,391 @@
+"""L8 public local health/market service; kernel-authenticated and read-only.
+
+The listener is core.sock, never brain.sock. The actual SO_PEERCRED UID is
+checked before a request byte is read or any health/market provider is called.
+Only the caller's existing public MarketHub view/subscriptions are exposed.
+"""
+
+import asyncio
+import os
+import socket
+import stat
+import struct
+from collections.abc import Callable, Collection
+from contextlib import suppress
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Final, Literal, Protocol, cast
+
+from trader.marketdata.events import EventSubscription, MarketEvent, MarketEventKind
+from trader.marketdata.feeds import FeedClosedError, FeedPolicy
+from trader.marketdata.health import HubHealth
+from trader_domain.health_wire import (
+    FRAME_HEADER_BYTES,
+    MAX_FRAME_BYTES,
+    CoreHealth,
+    CoreReply,
+    ErrorReply,
+    HealthReply,
+    HealthRequest,
+    MarketHealth,
+    MarketRow,
+    MarketUpdate,
+    SnapshotReply,
+    SnapshotRequest,
+    SubscribeRequest,
+    Subscribed,
+    WireError,
+    decode_request,
+    encode_reply,
+    frame_length,
+)
+from trader_domain.market_ports import MarketView
+
+LiteralError = Literal["BAD_REQUEST", "UNAVAILABLE", "LIMIT"]
+EventKind = Literal["TOP", "MARK", "VERDICT", "GLOBAL", "UNIVERSE", "INVALIDATED"]
+
+CORE_PEER_UIDS: Final = frozenset({0, 1002, 1003})
+MAX_CLIENTS: Final = 64
+EVENT_QUEUE_LENGTH: Final = 256
+REQUEST_TIMEOUT_S: Final = 5
+WRITE_TIMEOUT_S: Final = 5
+CLOSE_TIMEOUT_S: Final = 1
+SOCKET_MODE: Final = 0o660
+_PEER: Final = struct.Struct("3i")
+_SUBSCRIBED_KINDS: Final = frozenset(
+    {
+        MarketEventKind.TOP,
+        MarketEventKind.MARK,
+        MarketEventKind.VERDICT,
+        MarketEventKind.GLOBAL,
+        MarketEventKind.UNIVERSE,
+        MarketEventKind.INVALIDATED,
+    }
+)
+
+
+class PublicMarketHub(Protocol):
+    """Exactly the actual hub's local, public read/subscription surface."""
+
+    @property
+    def view(self) -> MarketView: ...
+    def health(self) -> HubHealth: ...
+    def subscribe_events(
+        self,
+        kinds: Collection[MarketEventKind],
+        symbols: Collection[str] | None,
+        maxlen: int,
+        policy: FeedPolicy,
+    ) -> EventSubscription: ...
+
+
+class PeerSocket(Protocol):
+    def getsockopt(self, level: int, optname: int, buflen: int) -> bytes: ...
+
+
+@dataclass(frozen=True, slots=True)
+class PeerIdentity:
+    pid: int
+    uid: int
+    gid: int
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.pid) is not int
+            or self.pid <= 0
+            or any(type(x) is not int or x < 0 for x in (self.uid, self.gid))
+        ):
+            raise ValueError("invalid native peer identity")
+
+
+def peer_identity(peer: PeerSocket) -> PeerIdentity:
+    """Native Linux kernel credentials, never a UID supplied in a frame."""
+    raw = peer.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, _PEER.size)
+    if type(raw) is not bytes or len(raw) != _PEER.size:
+        raise ValueError("kernel peer credentials unavailable")
+    return PeerIdentity(*_PEER.unpack(raw))
+
+
+def peer_allowed(peer: PeerIdentity, allowed_uids: frozenset[int]) -> bool:
+    return peer.uid in allowed_uids
+
+
+async def _close_writer(writer: asyncio.StreamWriter) -> None:
+    writer.close()
+    try:
+        async with asyncio.timeout(CLOSE_TIMEOUT_S):
+            await writer.wait_closed()
+    except (OSError, TimeoutError):
+        pass
+
+
+class CoreServer:
+    """One owner, one event loop. start/close never start/stop the supplied hub."""
+
+    def __init__(
+        self,
+        hub: PublicMarketHub,
+        health: Callable[[], CoreHealth],
+        *,
+        path: Path,
+        socket_gid: int,
+        allowed_uids: frozenset[int] = CORE_PEER_UIDS,
+    ) -> None:
+        if not path.is_absolute() or path.name in {"", ".", "..", "brain.sock"}:
+            raise ValueError("public endpoint must be an absolute public socket path")
+        if type(socket_gid) is not int or socket_gid < 0:
+            raise ValueError("socket_gid is an explicit native group id")
+        if (
+            type(allowed_uids) is not frozenset
+            or not allowed_uids
+            or any(type(uid) is not int for uid in allowed_uids)
+            or not allowed_uids <= CORE_PEER_UIDS
+        ):
+            raise ValueError("peer UIDs must be a nonempty subset of 0/1002/1003")
+        self._hub = hub
+        self._health = health
+        self._path = path
+        self._gid = socket_gid
+        self._allowed = allowed_uids
+        self._server: asyncio.Server | None = None
+        self._tasks: set[asyncio.Task[None]] = set()
+        self._writers: set[asyncio.StreamWriter] = set()
+        self._inode: tuple[int, int] | None = None
+        self._closing = False
+
+    @property
+    def path(self) -> Path:
+        return self._path
+
+    @property
+    def active_clients(self) -> int:
+        return len(self._tasks)
+
+    def _parent(self) -> None:
+        parent = self._path.parent
+        owner = os.geteuid()
+        if parent.resolve(strict=True) != parent:
+            raise ValueError("socket ancestors must not contain symlinks")
+        for ancestor in (parent, *parent.parents):
+            info = ancestor.lstat()
+            sticky_root = info.st_uid == 0 and bool(info.st_mode & stat.S_ISVTX)
+            if (
+                not stat.S_ISDIR(info.st_mode)
+                or info.st_uid not in {0, owner}
+                or (stat.S_IMODE(info.st_mode) & 0o022 and not sticky_root)
+            ):
+                raise ValueError("socket ancestors must be owned real directories")
+        info = parent.lstat()
+        if info.st_uid != owner or stat.S_IMODE(info.st_mode) & 0o022:
+            raise ValueError("socket parent must be owned and not writable by other UIDs")
+        try:
+            self._path.lstat()
+        except FileNotFoundError:
+            return
+        raise FileExistsError("refuse an existing public endpoint; never unlink another listener")
+
+    async def start(self) -> None:
+        if self._server is not None or self._closing:
+            raise RuntimeError("server already started or closed")
+        self._parent()
+        # Python's default automatic unlink is disabled; cleanup checks our actual inode.
+        server = await asyncio.start_unix_server(
+            self._accept,
+            path=self._path,
+            limit=MAX_FRAME_BYTES + FRAME_HEADER_BYTES,
+            start_serving=False,
+            cleanup_socket=False,
+        )
+        self._server = server
+        try:
+            self._configure_endpoint()
+            await server.start_serving()
+        except BaseException:
+            await self.close()
+            raise
+
+    def _configure_endpoint(self) -> None:
+    info = self._path.lstat()
+    self._inode = (info.st_dev, info.st_ino)
+    if not stat.S_ISSOCK(info.st_mode) or info.st_uid != os.geteuid():
+        raise ValueError("bound endpoint identity changed")
+    os.chown(self._path, -1, self._gid, follow_symlinks=False)
+    self._path.chmod(SOCKET_MODE, follow_symlinks=False)
+    info = self._path.lstat()
+    if (
+        (info.st_dev, info.st_ino) != self._inode
+        or not stat.S_ISSOCK(info.st_mode)
+        or stat.S_IMODE(info.st_mode) != SOCKET_MODE
+        or info.st_gid != self._gid
+    ):
+        raise ValueError("bound endpoint mode/group changed")
+
+    def _accept(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+        if self._closing or len(self._tasks) >= MAX_CLIENTS:
+            writer.close()
+            return
+        self._writers.add(writer)
+        task = asyncio.create_task(self._serve(reader, writer))
+        self._tasks.add(task)
+        task.add_done_callback(self._tasks.discard)
+
+    async def close(self) -> None:
+        self._closing = True
+        if self._server is not None:
+            self._server.close()
+            await self._server.wait_closed()
+            self._server = None
+        tasks = tuple(self._tasks)
+        for task in tasks:
+            task.cancel()
+        if tasks:
+            await asyncio.gather(*tasks, return_exceptions=True)
+        if self._writers:
+            await asyncio.gather(*(_close_writer(writer) for writer in tuple(self._writers)))
+        self._writers.clear()
+        if self._inode is not None:
+            try:
+                info = self._path.lstat()
+            except FileNotFoundError:
+                pass
+            else:
+                if (info.st_dev, info.st_ino) == self._inode and stat.S_ISSOCK(info.st_mode):
+                    self._path.unlink()
+            self._inode = None
+
+    async def _send(self, writer: asyncio.StreamWriter, reply: CoreReply) -> None:
+        data = encode_reply(reply)
+        writer.write(data)
+        async with asyncio.timeout(WRITE_TIMEOUT_S):
+            await writer.drain()
+
+    def _row(self, symbol: str) -> MarketRow:
+        view = self._hub.view
+        return MarketRow(symbol=symbol, snapshot=view.symbol(symbol), verdict=view.verdict(symbol))
+
+    async def _serve(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+        request_id: str | None = None
+        authorized = False
+        try:
+            native = cast("PeerSocket", writer.get_extra_info("socket"))
+            identity = peer_identity(native)
+            if not peer_allowed(identity, self._allowed):
+                return
+            authorized = True
+            async with asyncio.timeout(REQUEST_TIMEOUT_S):
+                header = await reader.readexactly(FRAME_HEADER_BYTES)
+                size = frame_length(header)
+                request = decode_request(header + await reader.readexactly(size))
+            request_id = request.request_id
+            if isinstance(request, HealthRequest):
+                health = self._hub.health()
+                market = MarketHealth(
+                    as_of_mono_ns=health.as_of_mono_ns,
+                    connections=len(health.connections),
+                    parse_errors=health.parse_errors,
+                    unknown_events=health.unknown_events,
+                    dropped=health.feeds.dropped,
+                    conflated=health.feeds.conflated,
+                    rejected=health.feeds.rejected,
+                )
+                await self._send(
+                    writer,
+                    HealthReply(
+                        v=1,
+                        request_id=request_id,
+                        verb="health",
+                        health=self._health(),
+                        market=market,
+                    ),
+                )
+            elif isinstance(request, SnapshotRequest):
+                await self._send(
+                    writer,
+                    SnapshotReply(
+                        v=1,
+                        request_id=request_id,
+                        verb="market.snapshot",
+                        rows=tuple(self._row(s) for s in request.symbols),
+                        global_verdict=self._hub.view.global_verdict(),
+                    ),
+                )
+            else:
+                await self._stream(reader, writer, request)
+        except WireError:
+            if authorized:
+                await self._refuse(
+                    writer, request_id, "BAD_REQUEST" if request_id is None else "LIMIT"
+                )
+        except (ValueError, asyncio.IncompleteReadError):
+            if authorized:
+                await self._refuse(writer, request_id, "BAD_REQUEST")
+        except (OSError, TimeoutError, FeedClosedError):
+            pass
+        except (RuntimeError, TypeError, AttributeError):
+            if authorized:
+                await self._refuse(writer, request_id, "UNAVAILABLE")
+        finally:
+            self._writers.discard(writer)
+            await _close_writer(writer)
+
+    async def _refuse(
+        self, writer: asyncio.StreamWriter, request_id: str | None, code: LiteralError
+    ) -> None:
+        with suppress(OSError, TimeoutError, WireError):
+            await self._send(
+                writer, ErrorReply(v=1, request_id=request_id, verb="error", code=code)
+            )
+
+    async def _stream(
+        self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter, request: SubscribeRequest
+    ) -> None:
+        subscription = self._hub.subscribe_events(
+            _SUBSCRIBED_KINDS, request.symbols, EVENT_QUEUE_LENGTH, FeedPolicy.DROP_OLDEST_COUNTED
+        )
+        disconnect: asyncio.Task[bytes] | None = None
+        pending: asyncio.Task[MarketEvent] | None = None
+        try:
+            await self._send(
+                writer, Subscribed(v=1, request_id=request.request_id, verb="market.subscribe")
+            )
+            disconnect = asyncio.create_task(reader.read(1))
+            sequence = 0
+            while True:
+                pending = asyncio.create_task(subscription.get())
+                done, _ = await asyncio.wait(
+                    (disconnect, pending), return_when=asyncio.FIRST_COMPLETED
+                )
+                if disconnect in done:
+                    return
+                event = pending.result()
+                pending = None
+                sequence += 1
+                counts = subscription.counters
+                row = None if event.symbol is None else self._row(event.symbol)
+                global_verdict = self._hub.view.global_verdict()
+                kind = event.kind.value
+                if kind not in {"TOP", "MARK", "VERDICT", "GLOBAL", "UNIVERSE", "INVALIDATED"}:
+                    raise ValueError("unsupported public event")
+                await self._send(
+                    writer,
+                    MarketUpdate(
+                        v=1,
+                        request_id=request.request_id,
+                        verb="market.update",
+                        sequence=sequence,
+                        kind=cast("EventKind", kind),
+                        as_of_mono_ns=event.as_of_mono_ns,
+                        row=row,
+                        global_verdict=global_verdict,
+                        dropped=counts.dropped,
+                        conflated=counts.conflated,
+                        rejected=counts.rejected,
+                    ),
+                )
+        finally:
+            subscription.close()
+            owned = tuple(t for t in (disconnect, pending) if t is not None)
+            for task in owned:
+                task.cancel()
+            if owned:
+                await asyncio.gather(*owned, return_exceptions=True)

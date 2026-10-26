@@ -146,7 +146,11 @@ NETWORK_CALL_NAMES = frozenset(
 # reasons: ``ctypes`` reads the console mode in the Vault and the volume flags in the Store). The
 # import contract AR-D-06-WS bars the same module from ``trader.adapters.binance`` as well.
 PHASE_3_BARRED_MODULES = frozenset({"ctypes"})
-PHASE_3_PATH_PREFIXES = ("src/trader/marketdata/", "src/trader/sys/marketcheck/")
+PHASE_3_PATH_PREFIXES = (
+    "src/trader/marketdata/",
+    "src/trader/sys/marketcheck/",
+    "src/trader/admin/ctl/marketcheck/",
+)
 # Win32 credential names remain permanent bans after L7 removes their two old grants.
 CREDENTIAL_MODULES = frozenset(
     {
@@ -694,7 +698,9 @@ PHASE_3_GRANTS: tuple[Grant, ...] = (
 # Packages whose docstring names Phase 3 as the owner and that may therefore hold code now.
 # `trader.sys` itself stays docstring-only; `trader.sys.marketcheck` does not exist yet (the task
 # that creates it gives it a docstring that names Phase 3, which the tripwire tests then check).
-PHASE_3_PACKAGES = frozenset({"trader.marketdata", "trader.sys.marketcheck"})
+PHASE_3_PACKAGES = frozenset(
+    {"trader.marketdata", "trader.sys.marketcheck", "trader.admin.ctl.marketcheck"}
+)
 
 # Phase 4 (AR-P-04, the risk engine: decision logic only, no order, no network, no new signed
 # request), taken on 2026-10-15 (docs/spec/readme-answers.md, row "Phase 4 plan and its
@@ -793,6 +799,27 @@ PHASE_5_GRANTS: tuple[Grant, ...] = (
         "literal 'listenKeyExpired'",
         _PHASE_5 + " E1/E3; PLAN 1061,1131,L-G; AMEND4/5",
         "Pure expiry notification type; exact export/class/kind/union AST context is guarded.",
+    ),
+)
+
+
+# L8 opens only the public service composition home. Diagnostics retain Phase 3
+# restrictions at their new Admin owner and static Sys compatibility paths above.
+LINUX_RUNTIME_PACKAGES = frozenset({"trader.sys.service"})
+RUNTIME_GRANTS: tuple[Grant, ...] = (
+    Grant(
+        "src/trader/sys/service/server.py",
+        "SCOPE-NET",
+        "imports socket",
+        ".cache/linux-design/PLAN.md L8; Linux-only runtime decision",
+        "SO_PEERCRED on the local public Core socket; no remote or trading authority",
+    ),
+    Grant(
+        "src/trader/sys/service/server.py",
+        "SCOPE-NET",
+        "calls asyncio.start_unix_server",
+        ".cache/linux-design/PLAN.md L8; Linux-only runtime decision",
+        "Read-only health and market Unix listener for allowed kernel peer UIDs",
     ),
 )
 

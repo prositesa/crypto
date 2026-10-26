@@ -15,9 +15,9 @@ from typing import Final
 
 import pytest
 
-import trader.sys.marketcheck as package
+import trader.admin.ctl.marketcheck as package
 from tests.unit.marketcheck.support import healthy_facts
-from trader.sys.marketcheck import (
+from trader.admin.ctl.marketcheck import (
     checks,
     checks_data,
     checks_hub,
@@ -111,7 +111,9 @@ def test_a_module_never_imports_the_adapters_the_ctl_the_registry_a_key_or_a_soc
     path: Path,
 ) -> None:
     for name in imported_names(path):
-        assert not name.startswith(FORBIDDEN_PREFIXES), f"{path.stem} imports {name}"
+        assert (
+            not name.startswith(FORBIDDEN_PREFIXES) or _diagnostic_dependency(name)
+        ), f"{path.stem} imports {name}"
         assert name.split(".")[0] in ALLOWED_ROOTS, f"{path.stem} imports {name}"
 
 
@@ -211,3 +213,35 @@ def test_the_package_asks_for_public_data_only_and_knows_no_key_no_vault_no_priv
         words = code_words(path)
         assert not words & forbidden, (path.stem, words & forbidden)
         assert not any("/private" in word or "userdatastream" in word for word in words)
+
+
+def _diagnostic_dependency(name: str) -> bool:
+    """Only the two former Sys diagnostics owners, never arbitrary Admin code."""
+    return any(
+        name == prefix or name.startswith(prefix + ".")
+        for prefix in ("trader.admin.ctl.marketcheck", "trader.admin.ctl.preflight")
+    )
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "trader.admin",
+        "trader.admin.ctl",
+        "trader.admin.vault",
+        "trader.admin.ctl.market_real_wiring",
+        "trader.admin.ctl.marketcheck_evil",
+        "trader.admin.ctl.preflight_extra",
+    ],
+)
+def test_diagnostic_relocation_never_opens_other_admin_imports(name: str) -> None:
+    assert name.startswith(FORBIDDEN_PREFIXES)
+    assert not _diagnostic_dependency(name)
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["trader.admin.ctl.marketcheck.common", "trader.admin.ctl.preflight.model"],
+)
+def test_diagnostic_relocation_recognizes_the_exact_previous_dependencies(name: str) -> None:
+    assert _diagnostic_dependency(name)

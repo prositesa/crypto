@@ -336,3 +336,119 @@ def test_stop_child_query_uses_native_id_when_client_id_is_unrelated() -> None:
     )
     held, _ = m.trade_step(own, m.TradeReconcileEvidence(proof(own), None, wrong))
     assert held.state is m.TradeState.CLOSING
+
+
+@pytest.mark.parametrize(
+    "distinct", [False, True], ids=["duplicate_native_stop", "two_native_stops"]
+)
+def test_quantity_cover_counts_native_stop_identity_once(distinct: bool) -> None:
+    own = trade(m.TradeState.OPEN_UNPROTECTED)
+    facts = proof(own)
+    assert facts.algos.result.snapshot is not None
+    native = facts.algos.result.snapshot[0]
+    first = type(native).model_validate(
+        native.model_copy(update={"quantity": D(1), "reduce_only": True, "close_position": False}),
+        strict=True,
+    )
+    second = (
+        type(native).model_validate(
+            first.model_copy(
+                update={"algo_id": "second-native-stop", "client_id": "stpL00" + "2" * 26}
+            ),
+            strict=True,
+        )
+        if distinct
+        else first
+    )
+    observed = replace(
+        facts,
+        algos=replace(
+            facts.algos, result=VenueResult(classify_read_outcome(http_status=200), (first, second))
+        ),
+    )
+    changed, effects = m.trade_step(own, m.TradeReconcileEvidence(observed, None, None))
+    if distinct:
+        assert changed.state is m.TradeState.OPEN_PROTECTED
+        assert effects == ()
+    else:
+        assert changed.state is m.TradeState.OPEN_UNPROTECTED
+        assert changed.protection_verified_mono_ns is None
+        assert m.TradeEffectKind.PROTECTION_MISSING in effects
+
+
+@pytest.mark.parametrize("entry_side", [Side.BUY, Side.SELL])
+def test_opposite_position_cannot_verify_this_trade_direction(entry_side: Side) -> None:
+    trigger = D(90) if entry_side is Side.BUY else D(110)
+    own = replace(
+        trade(m.TradeState.OPEN_UNPROTECTED),
+        entry_side=entry_side,
+        stop=trade().stop.model_copy(update={"trigger_price": trigger}),
+    )
+    facts = proof(own)
+    position = facts.position.result.snapshot
+    assert position is not None
+    opposite = type(position).model_validate(
+        position.model_copy(
+            update={
+                "signed_quantity": D(-2) if entry_side is Side.BUY else D(2),
+                "mark_price": D(80) if entry_side is Side.BUY else D(120),
+                "liquidation_price": D(100) if entry_side is Side.BUY else D(80),
+            }
+        ),
+        strict=True,
+    )
+    assert facts.algos.result.snapshot is not None
+    native = facts.algos.result.snapshot[0]
+    stop = type(native).model_validate(
+        native.model_copy(
+            update={
+                "side": Side.BUY if entry_side is Side.BUY else Side.SELL,
+                "trigger_price": trigger,
+            }
+        ),
+        strict=True,
+    )
+    observed = replace(
+        facts,
+        ledger_quantity=opposite.signed_quantity,
+        position=replace(
+            facts.position, result=VenueResult(classify_read_outcome(http_status=200), opposite)
+        ),
+        algos=replace(
+            facts.algos, result=VenueResult(classify_read_outcome(http_status=200), (stop,))
+        ),
+    )
+    changed, effects = m.trade_step(own, m.TradeReconcileEvidence(observed, None, None))
+    assert changed.state is not m.TradeState.OPEN_PROTECTED
+    assert changed.protection_verified_mono_ns is None
+    assert m.TradeEffectKind.VERIFY in effects
+
+
+@pytest.mark.parametrize("change", ["read_503", "uncertain", "move"])
+def test_current_protection_uncertainty_rearms_original_deadline(change: str) -> None:
+    own = trade(m.TradeState.OPEN_UNPROTECTED)
+    verified, _ = m.trade_step(own, m.TradeReconcileEvidence(proof(own), None, None))
+    assert verified.state is m.TradeState.OPEN_PROTECTED
+    assert verified.protection_verified_mono_ns == NOW + 1
+    if change == "read_503":
+        facts = proof(verified, now=NOW + 2)
+        failed = replace(
+            facts,
+            position=replace(
+                facts.position, result=VenueResult(classify_read_outcome(http_status=503), None)
+            ),
+        )
+        evidence: m.TradeEvidence = m.TradeReconcileEvidence(failed, None, None)
+    elif change == "uncertain":
+        evidence = m.TradeCommandEvidence(m.TradeAction.UNCERTAIN, None, NOW + 2, None)
+    else:
+        native = algo.record().request
+        tighter = type(native).model_validate(
+            native.model_copy(update={"trigger_price": D(95)}), strict=True
+        )
+        evidence = m.TradeCommandEvidence(m.TradeAction.ADJUST, tighter, NOW + 2, None)
+    changed, _ = m.trade_step(verified, evidence)
+    assert changed.protection_deadline_mono_ns == DEADLINE
+    _, effects = m.trade_step(changed, m.TimerEvidence(DEADLINE))
+    assert m.TradeEffectKind.PROTECTION_MISSING in effects
+    assert m.TradeEffectKind.EMERGENCY_CLOSE in effects

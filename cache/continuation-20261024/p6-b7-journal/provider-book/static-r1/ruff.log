@@ -1,0 +1,35 @@
+pytest-raises-with-multiple-statements: `pytest.raises()` block should contain a single simple statement
+   --> tests\unit\brain\test_provider_book.py:303:5
+    |
+301 |       book = ProviderBook(journal)
+302 |       journal.close()
+303 | /     with pytest.raises(JournalBrokenError):
+304 | |         if method == "snapshot":
+305 | |             book.snapshot()
+306 | |         elif method == "state_record":
+307 | |             book.state_record(ProviderId.CLAUDE_CLI, ACCOUNT)
+308 | |         elif method == "history":
+309 | |             book.history(ProviderId.CLAUDE_CLI, ACCOUNT)
+310 | |         else:
+311 | |             book.rebuild()
+    | |__________________________^
+
+set-attr-with-constant: [*] Do not call `setattr` with a constant attribute value. It is not any safer than normal property access.
+   --> tests\unit\brain\test_provider_book.py:323:13
+    |
+321 |         assert type(returned) is tuple
+322 |         with pytest.raises(ValidationError, match="frozen_instance"):
+323 |             setattr(returned[0], "state", ProviderBookState.OK)
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+324 |         assert book.state_record(ProviderId.CLAUDE_CLI, ACCOUNT) == record
+    |
+help: Replace `setattr` with assignment
+    |
+322 |         with pytest.raises(ValidationError, match="frozen_instance"):
+    -             setattr(returned[0], "state", ProviderBookState.OK)
+323 +             returned[0].state = ProviderBookState.OK
+324 |         assert book.state_record(ProviderId.CLAUDE_CLI, ACCOUNT) == record
+    |
+
+Found 2 errors.
+[*] 1 fixable with the `--fix` option.

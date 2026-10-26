@@ -1,6 +1,5 @@
 """Container-only cached control. It delegates every test/setup action to the held official gate."""
 import base64
-import importlib.util
 import json
 import os
 from pathlib import Path
@@ -11,10 +10,11 @@ sys.dont_write_bytecode = True
 
 
 def load(name, path):
-    spec = importlib.util.spec_from_file_location(name, path)
-    module = importlib.util.module_from_spec(spec)
+    from types import ModuleType
+    module = ModuleType(name)
+    module.__file__ = str(path)
     sys.modules[name] = module
-    spec.loader.exec_module(module)
+    exec(compile(Path(path).read_bytes(), str(path), "exec"), module.__dict__)
     return module
 
 
@@ -24,13 +24,15 @@ def main():
     common.verify_tree(Path("/arm-control"), request["control_pins"], exact=True)
     manifest = common.read_pinned("/arm-input/manifest.json", request["manifest_sha256"])
     selection = common.read_pinned("/arm-input/selectors.json", request["selectors_sha256"])
-    common.verify_tree("/src", manifest["files"], exact=True)
+    common.verify_tree("/src", manifest["files"], exact=True, ignore_root_cache=True)
     if common.sha("/src/scripts/linux_gate.py") != common.GATE_SHA:
         raise ValueError("official gate pin differs")
     gate = load("arm_held_gate", "/src/scripts/linux_gate.py")
+    if ".cache" not in gate.PRUNED_DIRECTORIES:
+        raise ValueError("official snapshot cache pruning changed")
     chosen = common.selectors(selection, gate, manifest["files"], manifest["head"])
     run = gate._InnerRun(Path(gate.SOURCE_MOUNT))
-    run.steps["source-before"] = {"exit": 0, **common.verify_tree("/src", manifest["files"], exact=True)}
+    run.steps["source-before"] = {"exit": 0, **common.verify_tree("/src", manifest["files"], exact=True, ignore_root_cache=True)}
     good = os.uname().machine == "aarch64" and sys.version.split()[0] == "3.14.8"
     run.steps["arm-identity"] = {"exit": 0 if good else 1, "machine": os.uname().machine, "python": sys.version.split()[0]}
     try:
@@ -59,7 +61,7 @@ def main():
     finally:
         for name, tree, exact in [("source-after", "/src", True), ("work-after", gate.WORK, False)]:
             try:
-                run.steps[name] = {"exit": 0, **common.verify_tree(tree, manifest["files"], exact=exact)}
+                run.steps[name] = {"exit": 0, **common.verify_tree(tree, manifest["files"], exact=exact, ignore_root_cache=exact)}
             except Exception:
                 run.steps[name] = {"exit": 1, "tail": traceback.format_exc()}
         try:

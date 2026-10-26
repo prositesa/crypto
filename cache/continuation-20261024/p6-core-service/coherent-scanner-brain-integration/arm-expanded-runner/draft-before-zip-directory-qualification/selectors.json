@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "head": "16cdafd39d13f38b073c9900d77b1d86fa61cc02",
+  "old_spot_files": [
+    "tests/unit/scaffold/test_lock.py",
+    "tests/unit/store/test_volume.py",
+    "tests/unit/store/test_database_names.py",
+    "tests/unit/store/test_database_aliases.py",
+    "tests/unit/store/test_writer_lock.py",
+    "tests/unit/store/test_fault_kill.py",
+    "tests/unit/transport/test_wire_and_tls.py",
+    "tests/contract/stream/test_ws_transport_live.py",
+    "tests/unit/risk/test_risk_math_golden.py",
+    "tests/unit/risk/test_risk_math_properties.py",
+    "tests/unit/risk/test_determinism.py",
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py",
+    "tests/unit/vault/test_linux_vault_vectors.py",
+    "tests/unit/vault/test_file_vault_io.py",
+    "tests/unit/vault/test_linux_cli.py",
+    "tests/unit/transport/test_signing_rsa.py",
+    "tests/unit/vault/test_process_guard.py"
+  ],
+  "new_test_files": [
+    "tests/unit/scanner/test_scan_features.py",
+    "tests/unit/scanner/test_surge.py",
+    "tests/unit/scanner/test_scan_rank.py",
+    "tests/unit/scanner/test_scanner_goldens.py",
+    "tests/unit/brain/test_prep_claude.py",
+    "tests/unit/brain/test_prep_gemini.py",
+    "tests/unit/brain/test_output_check.py",
+    "tests/unit/brain/test_prompts.py",
+    "tests/unit/brain/test_catalog.py"
+  ],
+  "justification": "The held 91df ARM18 receipt predates coherent P10 Decimal scanner/features/surge/rank/golden and P7/P8 prep, P9 semantic output binding, B8 prompt/catalog additions. Run all mandatory18 plus these exact9 files once against coherent16cd. This component does not replace the authoritative full amd64 gate or authorize deployment/LIVE."
+}

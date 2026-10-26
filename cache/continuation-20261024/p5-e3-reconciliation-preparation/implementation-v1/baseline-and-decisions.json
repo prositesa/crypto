@@ -1,0 +1,132 @@
+{
+  "claim": "E3fe292d484a5573aa352ac893141c6944d804d57c/canonical842ad48d; ROOT syncwatch458 confirmed; no manualsyncworker",
+  "owned6": [
+    "src/trader_domain/recon_model.py",
+    "tests/unit/recon/__init__.py",
+    "tests/unit/recon/test_compare.py",
+    "tests/unit/recon/test_decisions.py",
+    "tests/unit/recon/test_quarantine.py",
+    "tests/unit/recon/test_reconcile_properties.py"
+  ],
+  "before_state": "all6 new/absent",
+  "selected_native14": [
+    {
+      "path": "src/trader_domain/exec_machine.py",
+      "prepared_sha256": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+      "actual_sha256": "5c7e6d3b21256fb575ab081629ddb8b8bd4c85f136124ff7f1262d8dd733ec27",
+      "qualification": "E2 boundary-only fix independently reviewed7fa5/native59ed30 onsourcefe7a; no reuse as wholeE3acceptance"
+    },
+    {
+      "path": "src/trader_domain/exec_plan.py",
+      "prepared_sha256": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e",
+      "actual_sha256": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e",
+      "qualification": "BYTE_EXACT_TO_PREPARATION"
+    },
+    {
+      "path": "src/trader_domain/venue_models.py",
+      "prepared_sha256": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985",
+      "actual_sha256": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985",
+      "qualification": "BYTE_EXACT_TO_PREPARATION"
+    },
+    {
+      "path": "src/trader_domain/venue_ports.py",
+      "prepared_sha256": "dfa4bcaee343214cdb55a7d5187ef6ec046aea078972cd26079c634372aa9466",
+      "actual_sha256": "dfa4bcaee343214cdb55a7d5187ef6ec046aea078972cd26079c634372aa9466",
+      "qualification": "BYTE_EXACT_TO_PREPARATION"
+    },
+    {
+      "path": "src/trader_domain/exec_ids.py",
+      "prepared_sha256": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945",
+      "actual_sha256": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945",
+      "qualification": "BYTE_EXACT_TO_PREPARATION"
+    },
+    {
+      "path": "src/trader_domain/risk_inputs.py",
+      "prepared_sha256": "18fef05a79c89d6336079af7cdce2fd05cb6d8e85a34fe99d990175a3fa73462",
+      "actual_sha256": "18fef05a79c89d6336079af7cdce2fd05cb6d8e85a34fe99d990175a3fa73462",
+      "qualification": "BYTE_EXACT_TO_PREPARATION"
+    },
+    {
+      "path": "src/trader_domain/risk_ports.py",
+      "prepared_sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+      "actual_sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+      "qualification": "BYTE_EXACT_TO_PREPARATION"
+    },
+    {
+      "path": "src/trader_domain/risk_reservations.py",
+      "prepared_sha256": "caf64bd7d89523d322c04ab76a2a95206eca53114fd69f02a466eaa4a8dc6d89",
+      "actual_sha256": "caf64bd7d89523d322c04ab76a2a95206eca53114fd69f02a466eaa4a8dc6d89",
+      "qualification": "BYTE_EXACT_TO_PREPARATION"
+    },
+    {
+      "path": "src/trader_domain/venue_keys.py",
+      "prepared_sha256": "1f465c80a276ba070284b5f9f80a0e906253c471bf03e35ade26545d86d21f26",
+      "actual_sha256": "1f465c80a276ba070284b5f9f80a0e906253c471bf03e35ade26545d86d21f26",
+      "qualification": "BYTE_EXACT_TO_PREPARATION"
+    },
+    {
+      "path": "src/trader_domain/risk_money.py",
+      "prepared_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+      "actual_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+      "qualification": "BYTE_EXACT_TO_PREPARATION"
+    },
+    {
+      "path": "src/trader_domain/risk_codes.py",
+      "prepared_sha256": "0d8cd710af0148e2caa97f0eadf5556fc89aef1cea53dd0fcee7c6e9a89c8c4d",
+      "actual_sha256": "0d8cd710af0148e2caa97f0eadf5556fc89aef1cea53dd0fcee7c6e9a89c8c4d",
+      "qualification": "BYTE_EXACT_TO_PREPARATION"
+    },
+    {
+      "path": "src/trader_domain/outcomes.py",
+      "prepared_sha256": "4d891f64acda2d171994a9b00ee34ca43abf4c5be95617c88db7c8c6b5580985",
+      "actual_sha256": "4d891f64acda2d171994a9b00ee34ca43abf4c5be95617c88db7c8c6b5580985",
+      "qualification": "BYTE_EXACT_TO_PREPARATION"
+    },
+    {
+      "path": "src/trader_domain/guard_wire.py",
+      "prepared_sha256": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654",
+      "actual_sha256": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654",
+      "qualification": "BYTE_EXACT_TO_PREPARATION"
+    },
+    {
+      "path": "src/trader_domain/user_events.py",
+      "prepared_sha256": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f",
+      "actual_sha256": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f",
+      "qualification": "BYTE_EXACT_TO_PREPARATION"
+    }
+  ],
+  "primary": [
+    {
+      "path": ".cache/p5-design/PLAN.md",
+      "sha256": "bf8db966e37f713c26dc41530d2b57e439b3ed56be62328182a0e05ed0ae15ac"
+    },
+    {
+      "path": ".cache/p4-design/PLAN.md",
+      "sha256": "e2b89ffaa86f7a725ac9f8722cb40acba716f0dfcf86495fc7923485ae02d164"
+    },
+    {
+      "path": "docs/RECONCILIATION.md",
+      "sha256": "99387b1ce4d1ba7a1ad5011a0924bd5596e00f23e841f4cde9b684af45ec2d59"
+    },
+    {
+      "path": "docs/spec/RULES-PRECEDENCE.md",
+      "sha256": "53d052ff1d0c1080875e1e0d8cc36ab4f1284271686eeffa6944b8e0b8bc1ccb"
+    }
+  ],
+  "reuse": "UserEvent133/VEN2450/E2 reducers and native wrappers unchanged; acceptedchecks notrerun",
+  "decisions": {
+    "missing_facts": "Explicit unknown/unavailable, no inferredwallet/balance/modes/stop/durable/reconciled",
+    "quantity_units": "Retain native QuantityUnit per segment; no blanketbaseconversion",
+    "RP5": "Explicit partial order of blocked instrument sets/global entry hold and retained reservation holds, never ordinal RiskCode severity; worsen evidence at fixedscope/time with no freshresume proof cannot clearholds",
+    "D6_D7": "Only data for settings-check beforeentry whileflat; open positions adopt/block/alert. No automatic write or change ofaccountmode",
+    "manual_quarantine": "Need explicit risk-increasing effect for a manual entry; never infer entry fromman role alone. Document PLAN N8/Q01 nuance",
+    "mutants_unknown": [
+      "M5-31",
+      "M5-45",
+      "M5-46",
+      "M5-47"
+    ]
+  },
+  "native_or_product_runs": 0,
+  "implementation_state": "STARTING; no sourceyet"
+}

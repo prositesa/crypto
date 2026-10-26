@@ -1,10 +1,10 @@
 """Prepared affected-ARM component runner. ROOT must review and explicitly launch it once."""
 import argparse
 import base64
-import importlib.util
 import json
 from pathlib import Path
 import shutil
+import stat
 import sys
 import traceback
 import zipfile
@@ -13,10 +13,11 @@ sys.dont_write_bytecode = True
 
 
 def load(name, path):
-    spec = importlib.util.spec_from_file_location(name, path)
-    module = importlib.util.module_from_spec(spec)
+    from types import ModuleType
+    module = ModuleType(name)
+    module.__file__ = str(path)
     sys.modules[name] = module
-    spec.loader.exec_module(module)
+    exec(compile(Path(path).read_bytes(), str(path), "exec"), module.__dict__)
     return module
 
 
@@ -52,17 +53,25 @@ def main():
         raise ValueError("archive ZIP pin differs")
     with zipfile.ZipFile(archive / "source.zip") as zipped:
         rows = zipped.infolist()
-        if len({r.filename for r in rows}) != len(rows) or {r.filename for r in rows} != set(manifest["files"]):
-            raise ValueError("ZIP membership differs")
+        members = [r for r in rows if not r.is_dir()]
+        if len({r.filename for r in rows}) != len(rows) or {r.filename for r in members} != set(manifest["files"]):
+            raise ValueError("ZIP file membership differs")
         import hashlib
         for row in rows:
-            if not common.valid_rel(row.filename) or hashlib.sha256(zipped.read(row)).hexdigest() != manifest["files"][row.filename]:
+            if stat.S_ISLNK(row.external_attr >> 16):
+                raise ValueError("ZIP symlink refused")
+            if row.is_dir():
+                if not common.valid_rel(row.filename.rstrip("/")) or not any(n.startswith(row.filename) for n in manifest["files"]):
+                    raise ValueError("ZIP directory is not a manifest ancestor")
+            elif not common.valid_rel(row.filename) or hashlib.sha256(zipped.read(row)).hexdigest() != manifest["files"][row.filename]:
                 raise ValueError("ZIP member pin differs")
     source = archive / "source"
-    common.verify_tree(source, manifest["files"], exact=True)
+    common.verify_tree(source, manifest["files"], exact=True, ignore_root_cache=True)
     if common.sha(source / "scripts/linux_gate.py") != common.GATE_SHA:
         raise ValueError("held official gate differs")
     gate = load("arm_held_gate", source / "scripts/linux_gate.py")
+    if ".cache" not in gate.PRUNED_DIRECTORIES:
+        raise ValueError("official snapshot cache pruning changed")
     gate.validate_label(args.label)
     if (here.parent / "runs" / args.label).exists():
         raise ValueError("fresh label required; no repeat or overwrite")
@@ -129,7 +138,7 @@ def main():
             common.read_pinned(archive / "manifest.json", args.manifest_sha256)
             if common.sha(archive / "source.zip") != manifest["archive_sha256"]:
                 raise ValueError("archive ZIP changed during the run")
-            final["source_after"] = common.verify_tree(source, manifest["files"], exact=True)
+            final["source_after"] = common.verify_tree(source, manifest["files"], exact=True, ignore_root_cache=True)
             common.verify_tree(here, pins, exact=True)
             common.read_pinned(here.parent / "control-manifest.json", args.control_manifest_sha256)
         except BaseException:

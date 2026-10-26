@@ -39,7 +39,7 @@ def valid_rel(name):
     return type(name) is str and name and "\\" not in name and not p.is_absolute() and all(x not in {"", ".", ".."} for x in name.split("/")) and ":" not in name
 
 
-def verify_tree(root, files, exact=False):
+def verify_tree(root, files, exact=False, ignore_root_cache=False):
     root = Path(root).resolve(strict=True)
     if type(files) is not dict or not files:
         raise ValueError("empty or invalid manifest files")
@@ -54,11 +54,13 @@ def verify_tree(root, files, exact=False):
                 raise ValueError("linked source path: " + name)
         if not stat.S_ISREG(path.stat(follow_symlinks=False).st_mode) or sha(path) != pin:
             raise ValueError("source pin differs: " + name)
+    ignored = []
     if exact:
         actual = {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
-        if actual != set(files):
-            raise ValueError("source file membership differs from manifest")
-    return {"files": len(files), "all_pins_exact": True, "exact_membership": exact}
+        ignored = sorted(n for n in actual - set(files) if ignore_root_cache and n.startswith(".cache/"))
+        if actual - set(ignored) != set(files):
+            raise ValueError("source file membership differs outside the official-pruned root cache")
+    return {"files": len(files), "all_pins_exact": True, "strict_exact_membership": exact and not ignore_root_cache, "exact_noncache_membership": exact and ignore_root_cache, "ignored_root_cache_files": ignored}
 
 
 def selectors(document, gate, files, head):

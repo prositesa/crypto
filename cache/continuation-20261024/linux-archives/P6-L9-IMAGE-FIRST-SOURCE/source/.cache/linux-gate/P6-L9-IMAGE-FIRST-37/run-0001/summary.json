@@ -1,0 +1,52 @@
+{
+ "label": "P6-L9-IMAGE-FIRST-37",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/deploy/test_image_supervisor.py::test_tls_configuration_uses_p256_ip_san_atomic_pair_and_fingerprint_only"
+ ],
+ "started_utc": "2026-10-26T17:43:20.241041+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 73032,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 12.1,
+   "tail": "{\"files\": 1480, \"directories\": 153, \"skipped\": 0}",
+   "files": 1480,
+   "directories": 153,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 36
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/deploy/test_image_supervisor.py::test_tls_configuration_uses_p256_ip_san_atomic_pair_and_fingerprint_only",
+      "kind": "failed",
+      "fingerprint": "d777b9e1c344397eb7ca01f716ee33e1794b81fb83aed1ba35759ac4a9219730",
+      "lines": [
+       "E       assert 'os.rename(temporary, target)' in '#!/usr/local/bin/python3 -I\\n# Standalone IMAGE source; Docker COPY supplies executable mode for ForceCommand.\\n\"\"\"L9 IMAGE composition for the frozen stdlib supervisor, never a release authority.\\n\\nThe default is real SSH supervision with Core/portal HELD. L10 has not supplied\\na service declaration/verified release or watchdog registry delivery."
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,33 @@
+def _copy_bootstrap(original: BootstrapConfig) -> BootstrapConfig:
+    """Validate native originals before the actual public bootstrap parser."""
+    raw = _storage(original, BootstrapConfig)
+    sections = (
+        ("paths", PathsSection),
+        ("dashboard", DashboardSection),
+        ("ipc", IpcSection),
+        ("release", ReleaseSection),
+    )
+    lines: list[str] = []
+    for name, kind in sections:
+        section = raw[name]
+        if not isinstance(section, BaseModel):
+            raise TypeError("bootstrap sections must keep their native model types")
+        fields = _storage(section, kind)
+        lines.append(f"[{name}]")
+        for field, value in fields.items():
+            if name == "ipc":
+                if type(value) is not IpcKind:
+                    raise TypeError("original IPC kind must remain a native IpcKind")
+                scalar: str | int = value.value
+            elif name == "dashboard":
+                if type(value) is not int:
+                    raise TypeError("original dashboard port must remain a native integer")
+                scalar = value
+            else:
+                if type(value) is not str:
+                    raise TypeError("original bootstrap text must remain native strings")
+                scalar = value
+            lines.append(f"{field} = {json.dumps(scalar, ensure_ascii=False)}")
+    # The real parser also checks cross-section/path rules; model_validate alone
+    # would not establish those original bootstrap invariants.
+    return parse_bootstrap("\n".join(lines))

@@ -1,0 +1,106 @@
+{
+  "ZIP_sha256": "08d8559516b05329883ad7b3014fe138e75494d56f5e867c855cde556d996802",
+  "actual_terminal": {
+    "errors": 0,
+    "failed": 23,
+    "passed": 3693,
+    "skips": 0
+  },
+  "finding_R12_COPY1": {
+    "cli_chain": "ScenarioRiskWiring.resources -> valid_bootstrap -> R12CheckWiring.check -> build_virtual_account_runtime -> _NativePaperConfiguration.__init__ -> held _COPY_BOOTSTRAP_NATIVE -> _copy_bootstrap before _materialize/bundle/probe/publicHTTP. risk._protected catches Exception and emits type only at1089-1094; explains unexpectedTypeError/requests[]/results[] on the other16 nodes. Their exact exception origin is statically inferred from this common path, not individually observed with a profiler.",
+    "location": "src/trader/admin/ctl/virtual_account.py:273-305, specifically292",
+    "native_proof": "Three catalog_contract nodes have actual traceback risk_support.py:371 -> build_virtual_account_runtime -> _NativePaperConfiguration -> _copy_bootstrap -> TypeError(\"original IPC kind must remain a native IpcKind\") at292. Native execution of these nodes is already in the retained raw.",
+    "negative": "No evidence of relocated marketcheck wrapper monkeypatch failure or constructor incompatibility is needed for this first failure. virtual_account/risk_wiring/risk/risk_support are not among the47 relocation paths. Never infer all remaining assertions pass after this barrier is repaired.",
+    "static_proof": "_storage(IpcSection) returns all3 actual fields in model order. _copy_bootstrap iterates every field and branches only on name==ipc, demanding exact IpcKind for all. kind succeeds, default socket_path=None then necessarily fails (as do valid str socket overrides). allowed_peer_uids is never reached; tuple is also not IpcKind. Default-added fields exist even when bootstrap TOML omits them."
+  },
+  "finding_R12_COPY2": {
+    "detail": "The serializer names paths/dashboard/ipc/release only. New BootstrapConfig.service defaults always exist, but original service.shutdown_timeout_s is ignored; ifCOPY1 alone were bypassed, parser creates default20 and silently loses a valid nondefault shutdown_timeout_s. _storage of ServiceSection is also never performed, so original malformed/missing/extra service storage would not be qualified.",
+    "location": "virtual_account.py sections tuple276-281",
+    "status": "source-proven latent data-loss currently masked byCOPY1"
+  },
+  "instrumented_one_failure_native_needed": false,
+  "manifest_count": 1453,
+  "manifest_sha256": "518c3945d0d9add5bd3aa6c0aded6c7438a38798b36b6fef508be5992aba0e16",
+  "model_field_annotations": {
+    "BootstrapConfig": {
+      "dashboard": "DashboardSection",
+      "ipc": "IpcSection",
+      "paths": "PathsSection",
+      "release": "ReleaseSection",
+      "service": "ServiceSection"
+    },
+    "IpcSection": {
+      "allowed_peer_uids": "CorePeerUids",
+      "kind": "IpcKind",
+      "socket_path": "Directory | None"
+    },
+    "ServiceSection": {
+      "shutdown_timeout_s": "Annotated[int, Field(strict=True, gt=0, le=20)]"
+    }
+  },
+  "native_author_runs": 0,
+  "other4_metadata_owned_by_ROOT": [
+    "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+    "tests/architecture/test_tripwires.py::test_linux_runtime_has_exact_local_network_grants_and_no_other_capability",
+    "tests/unit/boundary/test_scope_rule.py::test_the_network_tables_hold_the_names_of_the_phase_3_review",
+    "tests/unit/boundary/test_scope_rule.py::test_phase_3_packages_are_the_two_named_ones"
+  ],
+  "pins": {
+    "src/trader/admin/ctl/risk.py": "6321c78e6b94a85d9fccac3b0c6eba1854354afc9d97acdb23e5d70a252e12ab",
+    "src/trader/admin/ctl/risk_wiring.py": "8cd551c7ea01444f8a28a413f37f68ca384dc64b56ad6cef7df06aeedcf2c80b",
+    "src/trader/admin/ctl/virtual_account.py": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+    "src/trader/config/bootstrap.py": "f03f48186bfc4b3ef1819fd684773961c32699a929d8cbfefa7715e8239870ad",
+    "tests/unit/config/support.py": "759d1fda5bf1ed61a71f659e8d46888a9b82e7c1cadb882ab1b90212cc45b5bd",
+    "tests/unit/ctl/risk_support.py": "a74b7b6bb04517f6c5c67bb96c02ea5bad3a5fdcbcbdcbf34ce29f804ea957f5",
+    "tests/unit/ctl/test_risk_command.py": "55a76692854c47c916753daaec94f5bfc3bcc5161fa4238e04724fbe7268a82c",
+    "tests/unit/ctl/test_virtual_account_wiring.py": "59e74fe8cdab140741257ff4a5cf86c46cdfcaedb97b27afb78cfd7be02cc3a1"
+  },
+  "raw_sha256": "d746978b954c6c227343045b534af93742cbb8efcaa66baac18276443ec7171d",
+  "reason_no_observer": "The existing three direct native tracebacks already locate the concrete exception exactly; another run would repeat known evidence.",
+  "repair_proposal_ONLY_AFTER_ROOT_CLAIM": {
+    "meaningful_witnesses": [
+      "Legacy four-table bootstrap default copy succeeds and preserves actual defaults.",
+      "Explicit canonical socketdescendant + allowedUIDsubset + nondefault shutdown timeout all preserve exact typedvalues via actual public parser.",
+      "Original-storage attacks for new IPC and service fields are refused before bundle/probe/HTTP; retain existing assertions/nativegraph invariants.",
+      "Crossfield socketoutsideRunDir/badservice/UIDpolicy refuse through actual parser; no testrelaxation."
+    ],
+    "mechanism": [
+      "Import actual ServiceSection and include service in sections; _storage exact original model/completefields/extras/private checks retained.",
+      "Handle fields explicitly: ipc.kind exactIpcKind ->value; ipc.socket_path None ->omit TOML field or exactnative str ->JSON quoted scalar; ipc.allowed_peer_uids exacttuple of exactint ->TOMLarray usingjson; service.shutdown_timeout_s exactint ->scalar. Existing paths/release exactstr and dashboard exactint behavior retained.",
+      "Do not use generic model_dump/coercion or model_validate as substitute for original native type checks. Do not allow list/bool/str/float UID lookalikes or loosen subset/nonempty/unique policy.",
+      "Reparse entire generated text through existing parse_bootstrap, retaining socket/run-dir/path length/canonicality and allowedUID/service crossvalidation. _COPY_BOOTSTRAP_NATIVE held alias resolves actual updated function onimport; do not monkeypatch or bypass native custody."
+    ],
+    "native_followup_ROOT_only": "New focused bootstrap-copy cases + affected failed19 after source freeze; no3693 successfulnode replay without changeddependency. Preserve FIRST23FAIL and historicalR12RED; component repair does not upgrade a wholephase/gate.",
+    "source_paths": [
+      "src/trader/admin/ctl/virtual_account.py"
+    ],
+    "test_paths": [
+      "tests/unit/ctl/test_virtual_account_wiring.py"
+    ]
+  },
+  "risk_failed_nodes19": [
+    "tests/unit/ctl/test_risk_command.py::test_r12_check_computes_a_preview_on_one_native_public_graph[PAPER]",
+    "tests/unit/ctl/test_risk_command.py::test_r12_check_computes_a_preview_on_one_native_public_graph[SIMULATION]",
+    "tests/unit/ctl/test_risk_command.py::test_r12_catalog_read_recovery_requires_a_fresh_native_publication[1-False-True]",
+    "tests/unit/ctl/test_risk_command.py::test_r12_catalog_read_recovery_requires_a_fresh_native_publication[3-False-False]",
+    "tests/unit/ctl/test_risk_command.py::test_r12_catalog_read_recovery_requires_a_fresh_native_publication[0-True-False]",
+    "tests/unit/ctl/test_risk_command.py::test_r12_full_command_missing_or_conflicted_listing_remains_refused[3-False]",
+    "tests/unit/ctl/test_risk_command.py::test_r12_full_command_missing_or_conflicted_listing_remains_refused[0-True]",
+    "tests/unit/ctl/test_risk_command.py::test_r12_check_production_projection_keeps_missing_public_observations_unknown",
+    "tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[risk_listing-503]",
+    "tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[schedule-503]",
+    "tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[klines-503]",
+    "tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[depth-503]",
+    "tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[depth-429]",
+    "tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[schedule-200]",
+    "tests/unit/ctl/test_risk_command.py::test_r12_nontrading_symbol_is_refused_without_requesting_its_depth",
+    "tests/unit/ctl/test_risk_command.py::test_r12_required_clock_and_unexpected_errors_remain_not_run[unexpected]",
+    "tests/unit/ctl/test_risk_command.py::test_r12_invalidated_clock_uses_a_fresh_native_probe_before_corrected_time[native-refresh]",
+    "tests/unit/ctl/test_risk_command.py::test_r12_invalidated_clock_uses_a_fresh_native_probe_before_corrected_time[unavailable]",
+    "tests/unit/ctl/test_risk_command.py::test_r12_check_native_calculation_reads_every_position_of_the_explicit_book"
+  ],
+  "schema": "Core-R12-native-bootstrap-copy-diagnosis-v1",
+  "source_head": "d1d68befe251d25566c3e86b5fa5d0e126c7085c",
+  "status": "CONCRETE_SOURCE_CAUSE_FOUND_NOT_NATIVE_REPAIRED",
+  "tracked_source_tests_docs_Git_edits": 0
+}

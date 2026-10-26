@@ -1,0 +1,78 @@
+{
+  "schema": "l8-diagnostic-metadata-independent-source-delta-v1",
+  "reviewer": "/root/linux_final_review/e1_contract_spotcheck",
+  "disposition": "SOURCE_CLOSED_ZERO_FINDINGS_NATIVE_AFFECTED5_PENDING",
+  "findings": [],
+  "ready_sha256": "f2d60df34f3232bc38b1ae6c792a576480888475d0b7ea6187b7ff70fe1496d9",
+  "reviewed_source_head": "fe3ad29a2d5c510a3189f0a7543c552855b91962",
+  "source_files": 1460,
+  "manifest_sha256": "25eb5e89d86f092fb296a5ed01f3f72d96b033f811e9d670e08ed8e2ea254423",
+  "zip_sha256": "c1140fcca0c4fd45cb102dee45fbdf8d50112323dbb73f6fa6099f1a70bafd13",
+  "rows": [
+    {
+      "path": "tests/unit/service/test_server.py",
+      "before": "0d81aa2f33ee18d64d2c110a477b187a0d7d936253dd90b6f2a9fa639a6c9319",
+      "after": "44819b89e3f9729af947f5502b066a0472ac94db763383ec4b4d6b840a471d9c",
+      "changed_declarations": [
+        "test_start_preserves_existing_file_and_close_preserves_replaced_inode"
+      ],
+      "all_other_module_AST_and_top_level_bindings_exact": true
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "before": "a612f8f521a7cecbe6dbc7142d6cc2e0a430f81ffe8ba4d832c4f942296e41af",
+      "after": "a3b77dfcd33e967f2cce58c15308c3e92036a3f45daf9465b30ebdaae9ef703e",
+      "changed_declarations": [
+        "test_linux_runtime_has_exact_local_network_grants_and_no_other_capability"
+      ],
+      "all_other_module_AST_and_top_level_bindings_exact": true
+    },
+    {
+      "path": "tests/unit/boundary/test_scope_rule.py",
+      "before": "d0fdf5c6487eca7d91af1d0c39fbdf339061cf1213cbe5fbcf88b594542b3a3b",
+      "after": "9246c0ba93d83565fccdfc8265b476ebcf5468ce6e6b5cda4d28f967842dabab",
+      "changed_declarations": [
+        "test_the_network_tables_hold_the_names_of_the_phase_3_review",
+        "test_phase_3_packages_are_the_two_named_ones"
+      ],
+      "all_other_module_AST_and_top_level_bindings_exact": true
+    }
+  ],
+  "actual_archive_delta": [
+    "docs/HANDOFF.md",
+    "tests/architecture/test_tripwires.py",
+    "tests/unit/boundary/test_scope_rule.py",
+    "tests/unit/service/test_server.py"
+  ],
+  "all_other1456tracked_files_exact": true,
+  "held_inputs": {
+    "tests/architecture/rules/scope.py": "131ac6b8df0baa4d3f976ee085ff58dde414ca3973fd0eaec8f4c16460e9caa0",
+    "tests/architecture/rules/scope_sb.py": "f17ba51f176b27a01d9672a73321324354690ceda59f0fef92bd09a36266527e",
+    "scripts/linux_gate.py": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e"
+  },
+  "conclusions": [
+    "Only four named test functions change across three files. All other function/class/module AST/import/global declarations are exact; no product runtime/grant/scanner edits.",
+    "Four read/write calls gain explicitutf8; data literals/path/exception/cleanup/assertion values remain held in the existing inode-preservation oracle.",
+    "Actual RESTRICTED_GRANT_RULES is exactly TRADE/CRED/PROC/LATER/STREAM, so three NET-only RUNTIME_GRANTS produce an empty restricted delta. Exact3leafNET row oracle and path/document/reason checks stay held; no scanner exception or capability relaxation.",
+    "Actual held PHASE_3_PATH_PREFIXES and PHASE_3_PACKAGES include trader.admin.ctl.marketcheck alongside retained sys/marketdata ownership. Two stale literal expectations now exactly match those existing tables; no new table grant or owner was invented by thisrepair."
+  ],
+  "preserved_failure_qualification": {
+    "archive": "P6-L8-METADATA-REPAIRED-SOURCE",
+    "actual_head": "ad31a56c9ffdf1e23efcd6dd952d5b89bfc9370f",
+    "source": "preceding committed source, not3fixes",
+    "actual4fail1pass": "4ab70cb2c7b3b55141d2bd6d4c0b5ab47d1450e121815f78efea407bb4db06b1",
+    "cause": "Inverse-proof script forgot no-comma read_text keyword; failed beforecommit; PowerShell continuedfreeze+run. Preserve actualfailure, nofixedsourcecredit.",
+    "prevention": "Dependents require checked subprocess/exit code plus exactexpectedmanifesthead and3pins beforelaunch."
+  },
+  "actual_wrong_archive": {
+    "head": "ad31a56c9ffdf1e23efcd6dd952d5b89bfc9370f",
+    "files": 1460,
+    "manifest_sha256": "df68f3580c3a34022baab6c315d2448d594961c754671effd989c35f52959712",
+    "zip_sha256": "55527984dd1d8e44e0f819c22b90baff18fbca192a1605fd6b743bf7434685e0",
+    "accept_fixed_source_credit": false
+  },
+  "native_review_runs": 0,
+  "native_acceptance": "ROOT affected5 session12062 pending at review; wrongarchive4FAIL1PASS retained, no upgrade or rerun by reviewer.",
+  "full_L8_or_Phase6_acceptance": false,
+  "scope_limit": "Independent review of ROOT metadata correction only, not self-review of earlier Config7 authored by this reviewer."
+}

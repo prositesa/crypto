@@ -1,0 +1,184 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-10-26T14:07:20.010969+00:00",
+  "owner": "/root/phase9_ensemble",
+  "claim": "E2 64c7f9943 / canonical17d1e1e8a; production FIX authorized after actual one-witness baseline",
+  "status": "SOURCE_FROZEN_STATIC_GREEN_ROOT_FIRST_REPAIRED_NATIVE_PENDING",
+  "source_pins": {
+    "src/trader_domain/exec_machine.py": "5c7e6d3b21256fb575ab081629ddb8b8bd4c85f136124ff7f1262d8dd733ec27",
+    "tests/unit/execution/test_native_verdict_inputs.py": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1"
+  },
+  "before_source_pins": {
+    "src/trader_domain/exec_machine.py": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+    "tests/unit/execution/test_native_verdict_inputs.py": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1"
+  },
+  "small_scope_proof": {
+    "whole_module_inverse_bytes_exact": true,
+    "whole_module_inverse_ast_exact": true,
+    "only_new_top_level_helpers": {
+      "_verdict_fields": {
+        "line": 1837,
+        "end_line": 1857,
+        "ast_sha256": "6e74e0c4c6112959515eccb8ec392de5d04a8a404e0482be2032029958792601"
+      },
+      "_verdict_leaf": {
+        "line": 1860,
+        "end_line": 1868,
+        "ast_sha256": "abb93334a9c2961314bb29e653e631c8a603678afff7e84faf65acba3b1f7538"
+      },
+      "_verdict_payload": {
+        "line": 1871,
+        "end_line": 1890,
+        "ast_sha256": "e3d9d6054ee86b7588f44026ead4a9bd7ce4cd6e12e1968d414debddafc2a151"
+      },
+      "_same_verdict_values": {
+        "line": 1893,
+        "end_line": 1905,
+        "ast_sha256": "4a8363a50e2bcfc418a40f2f12caf21dba0a279e4672736816d2d88d987a2473"
+      },
+      "_intent_verdict": {
+        "line": 1908,
+        "end_line": 1916,
+        "ast_sha256": "0fa7ea2d38cc9522f994157bd0edb00dafa1ba776ce753ac7157179f50dbc45c"
+      }
+    },
+    "only_existing_import_additions": [
+      "enum.Enum",
+      "risk_verdict.GateReport",
+      "risk_verdict.LimitUse"
+    ],
+    "only_old_call_replacements": [
+      {
+        "caller": "IntentRecord._copy_verdict",
+        "line": 1973,
+        "argument": "self.verdict"
+      },
+      {
+        "caller": "_intent_dispatch",
+        "line": 2231,
+        "argument": "recheck"
+      },
+      {
+        "caller": "_intent_decision",
+        "line": 2266,
+        "argument": "evidence.verdict"
+      }
+    ],
+    "old_identity_binding_hash_verify_policy_time_and_duplicate_branches_preserved": true,
+    "all_test_file_bytes_exact": true,
+    "all_34_declared_case_predicates_preserved": true,
+    "new_test_cases": 0,
+    "P4_model_config_and_rules_unchanged": true,
+    "protected_pins": {
+      "src/trader_domain/risk_verdict.py": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+      "src/trader_domain/risk_records.py": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+      "src/trader_domain/canonical_json.py": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9",
+      "tests/unit/execution/test_oms_properties.py": "a0f46c548f4ead19bfdb2ececce9707797369aadaa299f249ada2873b524d991",
+      "tests/unit/execution/oms_property_inputs.py": "f50f1a4c042a3d922d15a172646dfa2a4a14242bc0dfa52a2a1f8828c6ff7f1a",
+      "tests/unit/execution/test_oms_property_inputs.py": "20231f67a5c9752abde1e2fa018a49b0a8da08a92f0f8e6ba8bb1fc314c915f3",
+      "tests/unit/execution/test_intent_table.py": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40"
+    }
+  },
+  "implementation": {
+    "outer_kind": "The entry helper accepts exactly RiskVerdict, not a mapping or a subclass.",
+    "native_envelopes": "Exact declared field dictionary with plain-string keys, native field-set container/subset with plain-string members, no extra/private payload. The same current native shape is checked for the supported nested LimitUse/GateReport nodes.",
+    "projection": "Copy __dict__ into fresh Python dictionaries; supported scalar leaves are exact None/bool/int/str/Decimal or native Enum values, with flat native tuples. Only current RiskVerdict utilization and gates edges project nested native LimitUse/GateReport. No input model_dump, JSON serialization, unchecked model_copy, config change or validation-result cache.",
+    "native_rules": "The one public RiskVerdict.model_validate(payload, strict=True) reruns its real fields and semantic validators; nested model dictionaries invoke native LimitUse/GateReport validators. No manual duplicate of risk rules or numeric policy.",
+    "no_coercion": "Compare projected input and validated output trees by exact value type and value, including tuple/dictionary members. A canonical Decimal string accepted as a schema input becomes Decimal and is refused as a changed native kind before any input serialization or downstream approval/hash check.",
+    "isolation": "Each nested mutable Pydantic node receives a new dictionary for native construction. Shared Decimal/Enum/scalar tuple leaves are immutable data; no caller model node is retained.",
+    "existing_guards": "All approval.verify calls, verdict hash recomputation/binding, identities, scope, request, TTL/staleness, policy/input hash comparisons, outcome branches and duplicate-boundary validation remain in place.",
+    "performance": "Correctness repair only; creates fresh validation work and is not the declined performance/microproposal. No timing gain predicted or measured."
+  },
+  "retained_baseline_evidence": {
+    "first_run": {
+      "source_prefix": "c99bb30e",
+      "file_count": 1433,
+      "ZIP_prefix": "32103d55",
+      "session": "25493 CONSUMED",
+      "raw_sha256": "a083216570e3b815a0483689b5fafe0a23b12a27136f4ffb891d16e4a4583989",
+      "result": "29FAIL + 5PASS / 0errorSkip",
+      "qualification": "28 genuine refusals/snapshot failures; one original warning witness unqualified and preserved"
+    },
+    "repaired_one_witness_run_reported_by_ROOT": {
+      "source_prefix": "4980c7",
+      "file_count": 1433,
+      "ZIP_prefix": "e17784",
+      "session": "33562 CONSUMED",
+      "raw_sha256": "ad362f55b56d32f1ff77a13f836281e2f4519baec25f1fd8f5ef340049fba692",
+      "actual_result": "CALL FAIL DID NOT RAISE ValueError; no primary UserWarning",
+      "witness_reached": "ROOT reported first emitted warning count1 and same canonical hash assertions actually reached"
+    },
+    "qualified_distinct_failures": 29,
+    "retained_prior_passes": 5,
+    "not_a_fresh_34_run": true,
+    "production_baseline_bytes": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+    "old_eight_campaign_proofs_and_2_07_timing": "historical retained before new source qualification; not new-source acceptance"
+  },
+  "static_results": [
+    {
+      "tool": "ruff",
+      "exit_code": 0,
+      "result": "ruff-first.json",
+      "sha256": "6c8bb7a4d0118b79b3c5c949ce7e76862fe39d295345819c81b75dbda0f2ba16",
+      "actual_scope": [
+        "src/trader_domain/exec_machine.py",
+        "tests/unit/execution/test_native_verdict_inputs.py"
+      ]
+    },
+    {
+      "tool": "format",
+      "exit_code": 0,
+      "result": "format-first.json",
+      "sha256": "9d8df0eb906c16d2707dde604be943ebf86931d3bcebddb742faaa1923009427",
+      "actual_scope": [
+        "src/trader_domain/exec_machine.py",
+        "tests/unit/execution/test_native_verdict_inputs.py"
+      ]
+    },
+    {
+      "tool": "mypy",
+      "exit_code": 0,
+      "result": "mypy-first.json",
+      "sha256": "435ac103ecda860d5c27f4e20fbf6d7abd4ca7ab5f81b9e09d2d6e1631c531a6",
+      "actual_scope": [
+        "src/trader_domain/exec_machine.py",
+        "tests/unit/execution/test_native_verdict_inputs.py"
+      ]
+    }
+  ],
+  "internal_readonly_reasoning_crosscheck": {
+    "agent": "verify_reuse_critique",
+    "result": "No actionable functional defect found within new helpers/current native model definitions",
+    "native_or_imports": 0,
+    "is_independent_integrated_acceptance": false
+  },
+  "ROOT_first_repaired_native_selection": {
+    "new_regression_module": "tests/unit/execution/test_native_verdict_inputs.py",
+    "declared_cases": 34,
+    "affected_existing_modules": [
+      "tests/unit/execution/test_intent_table.py",
+      "tests/unit/execution/test_oms_property_inputs.py"
+    ],
+    "selection_status": "Suggested source-affected validation; ROOT owns exact release and runner. No command or native executed here.",
+    "no_automatic_replay": [
+      "old seven-property timing",
+      "old eight-causal campaigns",
+      "unrelated accepted components"
+    ]
+  },
+  "actions": {
+    "product_files_changed": [
+      "src/trader_domain/exec_machine.py"
+    ],
+    "test_files_changed": [],
+    "pytest_native_Docker_timing_runs": 0,
+    "Git_docs_HANDOFF": 0,
+    "credentials_transcripts_provider_router": 0
+  },
+  "acceptance": {
+    "native_repaired_result": "UNKNOWN_NOT_RUN_BY_AGENT",
+    "source_integrated_review": "PENDING_ROOT_BATCH",
+    "whole_gate_or_phase": false,
+    "strict_1_5": "old2.07RED historical unchanged; no new timing claim"
+  }
+}

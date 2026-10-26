@@ -1,0 +1,30 @@
+{
+  "status": "SOURCE_FROZEN_STATIC_GREEN_ROOT_FIRST_REPAIRED_NATIVE_PENDING",
+  "source_pins": {
+    "src/trader_domain/exec_machine.py": "5c7e6d3b21256fb575ab081629ddb8b8bd4c85f136124ff7f1262d8dd733ec27",
+    "tests/unit/execution/test_native_verdict_inputs.py": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1"
+  },
+  "source_proof_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\native-verdict-boundary-repair\\production-fix-v1\\source-proof.json",
+  "source_proof_sha256": "53fd2f72432d28b5c1e41035147dcb743f41dc9cc52b58f90ebde00684fea93f",
+  "all_static_green": true,
+  "test_bytes_preserved": true,
+  "new_cases": 0,
+  "declared_cases": 34,
+  "native_runs": 0,
+  "repaired_native_result": "UNKNOWN",
+  "source_integrated_review": "PENDING",
+  "root_native_selection": {
+    "new_regression_module": "tests/unit/execution/test_native_verdict_inputs.py",
+    "declared_cases": 34,
+    "affected_existing_modules": [
+      "tests/unit/execution/test_intent_table.py",
+      "tests/unit/execution/test_oms_property_inputs.py"
+    ],
+    "selection_status": "Suggested source-affected validation; ROOT owns exact release and runner. No command or native executed here.",
+    "no_automatic_replay": [
+      "old seven-property timing",
+      "old eight-causal campaigns",
+      "unrelated accepted components"
+    ]
+  }
+}

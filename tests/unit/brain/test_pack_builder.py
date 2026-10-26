@@ -166,7 +166,8 @@ def test_missing_or_forged_facts_are_skips_and_never_a_pack(change: str) -> None
 )
 def test_tradfi_requires_current_matching_native_open_session(state: SessionType | None) -> None:
     facts = Facts()
-    record = make_record(underlying_raw="COMMODITY")
+    record = make_record(underlying_raw="COMMODITY", contract_type_raw="TRADIFI_PERPETUAL")
+    assert record.family is ContractFamily.TRADIFI_PERPETUAL
     session = (
         None
         if state is None

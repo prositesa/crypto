@@ -1,0 +1,28 @@
+{
+  "bytecode_output_disabled_only_to_preserve_private_inventory": true,
+  "command": [
+    "/opt/venv/bin/python",
+    "-I",
+    "-c",
+    "import json, sys\nsys.dont_write_bytecode = True\nsys.path[:0] = ['/work/src', '/work']\nresult_code = 0\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\nfrom tests.unit.ctl.risk_support import ScenarioRiskWiring,run_risk_check,scenario_intent\nfrom runpy import run_path as _diag_run_path\n_diag_hook = _diag_run_path('/cold-risk-probe/observer.py')\n_diag_plan = json.loads(open('/cold-risk-probe/plan.json',encoding='utf-8').read())\n_diag_restore = _diag_hook['install']('/cold-risk-output', _diag_plan)\ntry:\n    with TemporaryDirectory() as directory:\n        path=Path(directory)/'intent.json'\n        path.write_text(scenario_intent().model_dump_json(),encoding='utf-8')\n        wiring=ScenarioRiskWiring()\n        result_code,out,err=run_risk_check(wiring,['check','--intent',str(path),'--wait-s','10','--equity','10000'])\n        assert result_code==0,(result_code,out,err,wiring.results)\n        assert wiring.runtime is not None and wiring.hub is not None\n        assert wiring.hub.live_tasks==0 and not wiring.hub.running\n        assert len(wiring.results)==1 and wiring.results[0].verdict.dry_run\nfinally:\n    _diag_restore()\nprint('CTL_RISK_CLOSURE=' + json.dumps([result_code, sorted(sys.modules)]))\n"
+  ],
+  "diagnostic_only": true,
+  "environment": {
+    "HOME": "/home/tester",
+    "LC_ALL": "C",
+    "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+    "PYTHONUTF8": "0"
+  },
+  "executed_child_sha256": "1229b905678dfd4956404140b30a2d5530ba6c8d23e29ceec9cdb09990dda0f5",
+  "gid": 1000,
+  "groups": [
+    1000
+  ],
+  "observer_loaded_after_original_risk_support_import": true,
+  "official_gate_accepted": false,
+  "original_script": "from pathlib import Path\nfrom tempfile import TemporaryDirectory\nfrom tests.unit.ctl.risk_support import ScenarioRiskWiring,run_risk_check,scenario_intent\nwith TemporaryDirectory() as directory:\n    path=Path(directory)/'intent.json'\n    path.write_text(scenario_intent().model_dump_json(),encoding='utf-8')\n    wiring=ScenarioRiskWiring()\n    result_code,out,err=run_risk_check(wiring,['check','--intent',str(path),'--wait-s','10','--equity','10000'])\n    assert result_code==0,(result_code,out,err,wiring.results)\n    assert wiring.runtime is not None and wiring.hub is not None\n    assert wiring.hub.live_tasks==0 and not wiring.hub.running\n    assert len(wiring.results)==1 and wiring.results[0].verdict.dry_run\n",
+  "original_script_sha256": "c0fb1cdd6408bfb813ce53a71629d935e31a3141a65f13f94665a65e720e2ea4",
+  "stdin": "DEVNULL",
+  "timeout_s": 60,
+  "uid": 1000
+}

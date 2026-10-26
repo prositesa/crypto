@@ -428,7 +428,7 @@ ENABLE_OUTCOME: Mapping[ProviderId, str | None] = {
     ProviderId.ANTHROPIC_API: "API-key adapters are reserved",
     ProviderId.OPENAI_API: "API-key adapters are reserved",
     ProviderId.GEMINI_API: "API-key adapters are reserved",
-    ProviderId.GROK_CLI: "arrives in task B13",
+    ProviderId.GROK_CLI: None,
     ProviderId.COPILOT_CLI: "arrives in task B13",
     ProviderId.KIMI_CLI: "arrives in task B14",
     ProviderId.VIBE_CLI: "user decision pending (B15",

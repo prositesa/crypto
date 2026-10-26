@@ -1,0 +1,308 @@
+{
+ "label": "P5-E2-NATIVE-VERDICT-FIRST",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[engine-version-int-record]",
+  "failed: tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[engine-version-int-decision]",
+  "failed: tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[engine-version-int-recheck]",
+  "failed: tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[malformed-input-hash-record]",
+  "failed: tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[malformed-input-hash-decision]",
+  "failed: tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[malformed-input-hash-recheck]",
+  "failed: tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[bool-field-int-record]",
+  "failed: tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[bool-field-int-decision]",
+  "failed: tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[bool-field-int-recheck]",
+  "failed: tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[mapping-record]",
+  "failed: tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[mapping-decision]",
+  "failed: tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[subclass-record]",
+  "failed: tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[subclass-decision]",
+  "failed: tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[dict-extra-record]",
+  "failed: tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[dict-extra-decision]",
+  "failed: tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[dict-extra-recheck]",
+  "failed: tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[model-extra-record]",
+  "failed: tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[model-extra-decision]",
+  "failed: tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[model-extra-recheck]",
+  "failed: tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[private-record]",
+  "failed: tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[private-decision]",
+  "failed: tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[private-recheck]",
+  "failed: tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[field-set-extra-record]",
+  "failed: tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[field-set-extra-decision]",
+  "failed: tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[field-set-extra-recheck]",
+  "failed: tests/unit/execution/test_native_verdict_inputs.py::test_same_canonical_hash_does_not_turn_decimal_text_into_native_quantity",
+  "failed: tests/unit/execution/test_native_verdict_inputs.py::test_verdict_snapshot_does_not_retain_caller_or_nested_model_aliases[record]",
+  "failed: tests/unit/execution/test_native_verdict_inputs.py::test_verdict_snapshot_does_not_retain_caller_or_nested_model_aliases[decision]",
+  "failed: tests/unit/execution/test_native_verdict_inputs.py::test_verdict_snapshot_does_not_retain_caller_or_nested_model_aliases[step]"
+ ],
+ "started_utc": "2026-10-26T13:27:43.446973+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 86848,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 15.0,
+   "tail": "{\"files\": 1433, \"directories\": 146, \"skipped\": 0}",
+   "files": 1433,
+   "directories": 146,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 29,
+     "passed": 5
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[engine-version-int-record]",
+      "kind": "failed",
+      "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+      "lines": [
+       "E       Failed: DID NOT RAISE ValueError"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[engine-version-int-decision]",
+      "kind": "failed",
+      "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+      "lines": [
+       "E       Failed: DID NOT RAISE ValueError"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[engine-version-int-recheck]",
+      "kind": "failed",
+      "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+      "lines": [
+       "E       Failed: DID NOT RAISE ValueError"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[malformed-input-hash-record]",
+      "kind": "failed",
+      "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+      "lines": [
+       "E       Failed: DID NOT RAISE ValueError"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[malformed-input-hash-decision]",
+      "kind": "failed",
+      "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+      "lines": [
+       "E       Failed: DID NOT RAISE ValueError"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[malformed-input-hash-recheck]",
+      "kind": "failed",
+      "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+      "lines": [
+       "E       Failed: DID NOT RAISE ValueError"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[bool-field-int-record]",
+      "kind": "failed",
+      "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+      "lines": [
+       "E       Failed: DID NOT RAISE ValueError"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[bool-field-int-decision]",
+      "kind": "failed",
+      "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+      "lines": [
+       "E       Failed: DID NOT RAISE ValueError"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[bool-field-int-recheck]",
+      "kind": "failed",
+      "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+      "lines": [
+       "E       Failed: DID NOT RAISE ValueError"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[mapping-record]",
+      "kind": "failed",
+      "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+      "lines": [
+       "E       Failed: DID NOT RAISE ValueError"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[mapping-decision]",
+      "kind": "failed",
+      "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+      "lines": [
+       "E       Failed: DID NOT RAISE ValueError"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[subclass-record]",
+      "kind": "failed",
+      "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+      "lines": [
+       "E       Failed: DID NOT RAISE ValueError"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[subclass-decision]",
+      "kind": "failed",
+      "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+      "lines": [
+       "E       Failed: DID NOT RAISE ValueError"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[dict-extra-record]",
+      "kind": "failed",
+      "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+      "lines": [
+       "E       Failed: DID NOT RAISE ValueError"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[dict-extra-decision]",
+      "kind": "failed",
+      "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+      "lines": [
+       "E       Failed: DID NOT RAISE ValueError"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[dict-extra-recheck]",
+      "kind": "failed",
+      "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+      "lines": [
+       "E       Failed: DID NOT RAISE ValueError"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[model-extra-record]",
+      "kind": "failed",
+      "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+      "lines": [
+       "E       Failed: DID NOT RAISE ValueError"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[model-extra-decision]",
+      "kind": "failed",
+      "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+      "lines": [
+       "E       Failed: DID NOT RAISE ValueError"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[model-extra-recheck]",
+      "kind": "failed",
+      "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+      "lines": [
+       "E       Failed: DID NOT RAISE ValueError"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[private-record]",
+      "kind": "failed",
+      "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+      "lines": [
+       "E       Failed: DID NOT RAISE ValueError"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[private-decision]",
+      "kind": "failed",
+      "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+      "lines": [
+       "E       Failed: DID NOT RAISE ValueError"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[private-recheck]",
+      "kind": "failed",
+      "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+      "lines": [
+       "E       Failed: DID NOT RAISE ValueError"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[field-set-extra-record]",
+      "kind": "failed",
+      "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+      "lines": [
+       "E       Failed: DID NOT RAISE ValueError"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[field-set-extra-decision]",
+      "kind": "failed",
+      "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+      "lines": [
+       "E       Failed: DID NOT RAISE ValueError"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[field-set-extra-recheck]",
+      "kind": "failed",
+      "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+      "lines": [
+       "E       Failed: DID NOT RAISE ValueError"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_same_canonical_hash_does_not_turn_decimal_text_into_native_quantity",
+      "kind": "failed",
+      "fingerprint": "bf86f0731fcf558b30cfaa61080a0c858b02faf6577a41f276c246aa9a7a674a",
+      "lines": [
+       "E       UserWarning: Pydantic serializer warnings:",
+       "E         PydanticSerializationUnexpectedValue(Expected `decimal` - serialized value may not be as expected [field_name='approved_quantity', input_value='0.03', input_type=str])"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_verdict_snapshot_does_not_retain_caller_or_nested_model_aliases[record]",
+      "kind": "failed",
+      "fingerprint": "57797dda7a1aca1db424c91f522758232f4c77cb7cf4c4d00b58b581ab432c09",
+      "lines": [
+       "E       AssertionError: assert RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap",
+       "E        +  where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notion"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_verdict_snapshot_does_not_retain_caller_or_nested_model_aliases[decision]",
+      "kind": "failed",
+      "fingerprint": "57797dda7a1aca1db424c91f522758232f4c77cb7cf4c4d00b58b581ab432c09",
+      "lines": [
+       "E       AssertionError: assert RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap",
+       "E        +  where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notion"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_native_verdict_inputs.py::test_verdict_snapshot_does_not_retain_caller_or_nested_model_aliases[step]",
+      "kind": "failed",
+      "fingerprint": "57797dda7a1aca1db424c91f522758232f4c77cb7cf4c4d00b58b581ab432c09",
+      "lines": [
+       "E       AssertionError: assert RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap",
+       "E        +  where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notion"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

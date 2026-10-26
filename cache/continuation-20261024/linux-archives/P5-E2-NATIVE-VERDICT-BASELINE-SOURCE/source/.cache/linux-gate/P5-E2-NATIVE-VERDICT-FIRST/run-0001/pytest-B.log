@@ -1,0 +1,698 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_native_verdict_inputs.py
+...FFFFFFFFFFF.FF.FFFFFFFFFFFFFFFF                                       [100%]
+=================================== FAILURES ===================================
+_ test_invalid_native_field_is_not_hidden_by_rejected_state[engine-version-int-record] _
+
+boundary = 'record', field = 'engine_version', value = 123
+
+    @pytest.mark.parametrize("boundary", _BOUNDARIES)
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            pytest.param("engine_version", 123, id="engine-version-int"),
+            pytest.param("inputs_hash", "not-a-sha256", id="malformed-input-hash"),
+            pytest.param("dry_run", 0, id="bool-field-int"),
+        ],
+    )
+    def test_invalid_native_field_is_not_hidden_by_rejected_state(
+        boundary: _Boundary, field: str, value: object
+    ) -> None:
+        candidate = _rejected()
+        object.__setattr__(candidate, field, value)
+>       with pytest.raises(ValueError, match=r"E2_|validation error"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/execution/test_native_verdict_inputs.py:106: Failed
+_ test_invalid_native_field_is_not_hidden_by_rejected_state[engine-version-int-decision] _
+
+boundary = 'decision', field = 'engine_version', value = 123
+
+    @pytest.mark.parametrize("boundary", _BOUNDARIES)
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            pytest.param("engine_version", 123, id="engine-version-int"),
+            pytest.param("inputs_hash", "not-a-sha256", id="malformed-input-hash"),
+            pytest.param("dry_run", 0, id="bool-field-int"),
+        ],
+    )
+    def test_invalid_native_field_is_not_hidden_by_rejected_state(
+        boundary: _Boundary, field: str, value: object
+    ) -> None:
+        candidate = _rejected()
+        object.__setattr__(candidate, field, value)
+>       with pytest.raises(ValueError, match=r"E2_|validation error"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/execution/test_native_verdict_inputs.py:106: Failed
+_ test_invalid_native_field_is_not_hidden_by_rejected_state[engine-version-int-recheck] _
+
+boundary = 'recheck', field = 'engine_version', value = 123
+
+    @pytest.mark.parametrize("boundary", _BOUNDARIES)
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            pytest.param("engine_version", 123, id="engine-version-int"),
+            pytest.param("inputs_hash", "not-a-sha256", id="malformed-input-hash"),
+            pytest.param("dry_run", 0, id="bool-field-int"),
+        ],
+    )
+    def test_invalid_native_field_is_not_hidden_by_rejected_state(
+        boundary: _Boundary, field: str, value: object
+    ) -> None:
+        candidate = _rejected()
+        object.__setattr__(candidate, field, value)
+>       with pytest.raises(ValueError, match=r"E2_|validation error"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/execution/test_native_verdict_inputs.py:106: Failed
+_ test_invalid_native_field_is_not_hidden_by_rejected_state[malformed-input-hash-record] _
+
+boundary = 'record', field = 'inputs_hash', value = 'not-a-sha256'
+
+    @pytest.mark.parametrize("boundary", _BOUNDARIES)
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            pytest.param("engine_version", 123, id="engine-version-int"),
+            pytest.param("inputs_hash", "not-a-sha256", id="malformed-input-hash"),
+            pytest.param("dry_run", 0, id="bool-field-int"),
+        ],
+    )
+    def test_invalid_native_field_is_not_hidden_by_rejected_state(
+        boundary: _Boundary, field: str, value: object
+    ) -> None:
+        candidate = _rejected()
+        object.__setattr__(candidate, field, value)
+>       with pytest.raises(ValueError, match=r"E2_|validation error"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/execution/test_native_verdict_inputs.py:106: Failed
+_ test_invalid_native_field_is_not_hidden_by_rejected_state[malformed-input-hash-decision] _
+
+boundary = 'decision', field = 'inputs_hash', value = 'not-a-sha256'
+
+    @pytest.mark.parametrize("boundary", _BOUNDARIES)
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            pytest.param("engine_version", 123, id="engine-version-int"),
+            pytest.param("inputs_hash", "not-a-sha256", id="malformed-input-hash"),
+            pytest.param("dry_run", 0, id="bool-field-int"),
+        ],
+    )
+    def test_invalid_native_field_is_not_hidden_by_rejected_state(
+        boundary: _Boundary, field: str, value: object
+    ) -> None:
+        candidate = _rejected()
+        object.__setattr__(candidate, field, value)
+>       with pytest.raises(ValueError, match=r"E2_|validation error"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/execution/test_native_verdict_inputs.py:106: Failed
+_ test_invalid_native_field_is_not_hidden_by_rejected_state[malformed-input-hash-recheck] _
+
+boundary = 'recheck', field = 'inputs_hash', value = 'not-a-sha256'
+
+    @pytest.mark.parametrize("boundary", _BOUNDARIES)
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            pytest.param("engine_version", 123, id="engine-version-int"),
+            pytest.param("inputs_hash", "not-a-sha256", id="malformed-input-hash"),
+            pytest.param("dry_run", 0, id="bool-field-int"),
+        ],
+    )
+    def test_invalid_native_field_is_not_hidden_by_rejected_state(
+        boundary: _Boundary, field: str, value: object
+    ) -> None:
+        candidate = _rejected()
+        object.__setattr__(candidate, field, value)
+>       with pytest.raises(ValueError, match=r"E2_|validation error"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/execution/test_native_verdict_inputs.py:106: Failed
+_ test_invalid_native_field_is_not_hidden_by_rejected_state[bool-field-int-record] _
+
+boundary = 'record', field = 'dry_run', value = 0
+
+    @pytest.mark.parametrize("boundary", _BOUNDARIES)
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            pytest.param("engine_version", 123, id="engine-version-int"),
+            pytest.param("inputs_hash", "not-a-sha256", id="malformed-input-hash"),
+            pytest.param("dry_run", 0, id="bool-field-int"),
+        ],
+    )
+    def test_invalid_native_field_is_not_hidden_by_rejected_state(
+        boundary: _Boundary, field: str, value: object
+    ) -> None:
+        candidate = _rejected()
+        object.__setattr__(candidate, field, value)
+>       with pytest.raises(ValueError, match=r"E2_|validation error"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/execution/test_native_verdict_inputs.py:106: Failed
+_ test_invalid_native_field_is_not_hidden_by_rejected_state[bool-field-int-decision] _
+
+boundary = 'decision', field = 'dry_run', value = 0
+
+    @pytest.mark.parametrize("boundary", _BOUNDARIES)
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            pytest.param("engine_version", 123, id="engine-version-int"),
+            pytest.param("inputs_hash", "not-a-sha256", id="malformed-input-hash"),
+            pytest.param("dry_run", 0, id="bool-field-int"),
+        ],
+    )
+    def test_invalid_native_field_is_not_hidden_by_rejected_state(
+        boundary: _Boundary, field: str, value: object
+    ) -> None:
+        candidate = _rejected()
+        object.__setattr__(candidate, field, value)
+>       with pytest.raises(ValueError, match=r"E2_|validation error"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/execution/test_native_verdict_inputs.py:106: Failed
+_ test_invalid_native_field_is_not_hidden_by_rejected_state[bool-field-int-recheck] _
+
+boundary = 'recheck', field = 'dry_run', value = 0
+
+    @pytest.mark.parametrize("boundary", _BOUNDARIES)
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            pytest.param("engine_version", 123, id="engine-version-int"),
+            pytest.param("inputs_hash", "not-a-sha256", id="malformed-input-hash"),
+            pytest.param("dry_run", 0, id="bool-field-int"),
+        ],
+    )
+    def test_invalid_native_field_is_not_hidden_by_rejected_state(
+        boundary: _Boundary, field: str, value: object
+    ) -> None:
+        candidate = _rejected()
+        object.__setattr__(candidate, field, value)
+>       with pytest.raises(ValueError, match=r"E2_|validation error"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/execution/test_native_verdict_inputs.py:106: Failed
+___ test_native_verdict_envelope_is_not_silently_normalized[mapping-record] ____
+
+boundary = 'record', fault = 'mapping'
+
+    @pytest.mark.parametrize("boundary", _BOUNDARIES)
+    @pytest.mark.parametrize(
+        "fault", ["mapping", "subclass", "dict-extra", "model-extra", "private", "field-set-extra"]
+    )
+    def test_native_verdict_envelope_is_not_silently_normalized(
+        boundary: _Boundary, fault: str
+    ) -> None:
+        candidate = _envelope_fault(_rejected(), fault)
+>       with pytest.raises(ValueError, match=r"E2_|validation error"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/execution/test_native_verdict_inputs.py:136: Failed
+__ test_native_verdict_envelope_is_not_silently_normalized[mapping-decision] ___
+
+boundary = 'decision', fault = 'mapping'
+
+    @pytest.mark.parametrize("boundary", _BOUNDARIES)
+    @pytest.mark.parametrize(
+        "fault", ["mapping", "subclass", "dict-extra", "model-extra", "private", "field-set-extra"]
+    )
+    def test_native_verdict_envelope_is_not_silently_normalized(
+        boundary: _Boundary, fault: str
+    ) -> None:
+        candidate = _envelope_fault(_rejected(), fault)
+>       with pytest.raises(ValueError, match=r"E2_|validation error"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/execution/test_native_verdict_inputs.py:136: Failed
+___ test_native_verdict_envelope_is_not_silently_normalized[subclass-record] ___
+
+boundary = 'record', fault = 'subclass'
+
+    @pytest.mark.parametrize("boundary", _BOUNDARIES)
+    @pytest.mark.parametrize(
+        "fault", ["mapping", "subclass", "dict-extra", "model-extra", "private", "field-set-extra"]
+    )
+    def test_native_verdict_envelope_is_not_silently_normalized(
+        boundary: _Boundary, fault: str
+    ) -> None:
+        candidate = _envelope_fault(_rejected(), fault)
+>       with pytest.raises(ValueError, match=r"E2_|validation error"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/execution/test_native_verdict_inputs.py:136: Failed
+__ test_native_verdict_envelope_is_not_silently_normalized[subclass-decision] __
+
+boundary = 'decision', fault = 'subclass'
+
+    @pytest.mark.parametrize("boundary", _BOUNDARIES)
+    @pytest.mark.parametrize(
+        "fault", ["mapping", "subclass", "dict-extra", "model-extra", "private", "field-set-extra"]
+    )
+    def test_native_verdict_envelope_is_not_silently_normalized(
+        boundary: _Boundary, fault: str
+    ) -> None:
+        candidate = _envelope_fault(_rejected(), fault)
+>       with pytest.raises(ValueError, match=r"E2_|validation error"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/execution/test_native_verdict_inputs.py:136: Failed
+__ test_native_verdict_envelope_is_not_silently_normalized[dict-extra-record] __
+
+boundary = 'record', fault = 'dict-extra'
+
+    @pytest.mark.parametrize("boundary", _BOUNDARIES)
+    @pytest.mark.parametrize(
+        "fault", ["mapping", "subclass", "dict-extra", "model-extra", "private", "field-set-extra"]
+    )
+    def test_native_verdict_envelope_is_not_silently_normalized(
+        boundary: _Boundary, fault: str
+    ) -> None:
+        candidate = _envelope_fault(_rejected(), fault)
+>       with pytest.raises(ValueError, match=r"E2_|validation error"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/execution/test_native_verdict_inputs.py:136: Failed
+_ test_native_verdict_envelope_is_not_silently_normalized[dict-extra-decision] _
+
+boundary = 'decision', fault = 'dict-extra'
+
+    @pytest.mark.parametrize("boundary", _BOUNDARIES)
+    @pytest.mark.parametrize(
+        "fault", ["mapping", "subclass", "dict-extra", "model-extra", "private", "field-set-extra"]
+    )
+    def test_native_verdict_envelope_is_not_silently_normalized(
+        boundary: _Boundary, fault: str
+    ) -> None:
+        candidate = _envelope_fault(_rejected(), fault)
+>       with pytest.raises(ValueError, match=r"E2_|validation error"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/execution/test_native_verdict_inputs.py:136: Failed
+_ test_native_verdict_envelope_is_not_silently_normalized[dict-extra-recheck] __
+
+boundary = 'recheck', fault = 'dict-extra'
+
+    @pytest.mark.parametrize("boundary", _BOUNDARIES)
+    @pytest.mark.parametrize(
+        "fault", ["mapping", "subclass", "dict-extra", "model-extra", "private", "field-set-extra"]
+    )
+    def test_native_verdict_envelope_is_not_silently_normalized(
+        boundary: _Boundary, fault: str
+    ) -> None:
+        candidate = _envelope_fault(_rejected(), fault)
+>       with pytest.raises(ValueError, match=r"E2_|validation error"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/execution/test_native_verdict_inputs.py:136: Failed
+_ test_native_verdict_envelope_is_not_silently_normalized[model-extra-record] __
+
+boundary = 'record', fault = 'model-extra'
+
+    @pytest.mark.parametrize("boundary", _BOUNDARIES)
+    @pytest.mark.parametrize(
+        "fault", ["mapping", "subclass", "dict-extra", "model-extra", "private", "field-set-extra"]
+    )
+    def test_native_verdict_envelope_is_not_silently_normalized(
+        boundary: _Boundary, fault: str
+    ) -> None:
+        candidate = _envelope_fault(_rejected(), fault)
+>       with pytest.raises(ValueError, match=r"E2_|validation error"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/execution/test_native_verdict_inputs.py:136: Failed
+_ test_native_verdict_envelope_is_not_silently_normalized[model-extra-decision] _
+
+boundary = 'decision', fault = 'model-extra'
+
+    @pytest.mark.parametrize("boundary", _BOUNDARIES)
+    @pytest.mark.parametrize(
+        "fault", ["mapping", "subclass", "dict-extra", "model-extra", "private", "field-set-extra"]
+    )
+    def test_native_verdict_envelope_is_not_silently_normalized(
+        boundary: _Boundary, fault: str
+    ) -> None:
+        candidate = _envelope_fault(_rejected(), fault)
+>       with pytest.raises(ValueError, match=r"E2_|validation error"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/execution/test_native_verdict_inputs.py:136: Failed
+_ test_native_verdict_envelope_is_not_silently_normalized[model-extra-recheck] _
+
+boundary = 'recheck', fault = 'model-extra'
+
+    @pytest.mark.parametrize("boundary", _BOUNDARIES)
+    @pytest.mark.parametrize(
+        "fault", ["mapping", "subclass", "dict-extra", "model-extra", "private", "field-set-extra"]
+    )
+    def test_native_verdict_envelope_is_not_silently_normalized(
+        boundary: _Boundary, fault: str
+    ) -> None:
+        candidate = _envelope_fault(_rejected(), fault)
+>       with pytest.raises(ValueError, match=r"E2_|validation error"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/execution/test_native_verdict_inputs.py:136: Failed
+___ test_native_verdict_envelope_is_not_silently_normalized[private-record] ____
+
+boundary = 'record', fault = 'private'
+
+    @pytest.mark.parametrize("boundary", _BOUNDARIES)
+    @pytest.mark.parametrize(
+        "fault", ["mapping", "subclass", "dict-extra", "model-extra", "private", "field-set-extra"]
+    )
+    def test_native_verdict_envelope_is_not_silently_normalized(
+        boundary: _Boundary, fault: str
+    ) -> None:
+        candidate = _envelope_fault(_rejected(), fault)
+>       with pytest.raises(ValueError, match=r"E2_|validation error"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/execution/test_native_verdict_inputs.py:136: Failed
+__ test_native_verdict_envelope_is_not_silently_normalized[private-decision] ___
+
+boundary = 'decision', fault = 'private'
+
+    @pytest.mark.parametrize("boundary", _BOUNDARIES)
+    @pytest.mark.parametrize(
+        "fault", ["mapping", "subclass", "dict-extra", "model-extra", "private", "field-set-extra"]
+    )
+    def test_native_verdict_envelope_is_not_silently_normalized(
+        boundary: _Boundary, fault: str
+    ) -> None:
+        candidate = _envelope_fault(_rejected(), fault)
+>       with pytest.raises(ValueError, match=r"E2_|validation error"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/execution/test_native_verdict_inputs.py:136: Failed
+___ test_native_verdict_envelope_is_not_silently_normalized[private-recheck] ___
+
+boundary = 'recheck', fault = 'private'
+
+    @pytest.mark.parametrize("boundary", _BOUNDARIES)
+    @pytest.mark.parametrize(
+        "fault", ["mapping", "subclass", "dict-extra", "model-extra", "private", "field-set-extra"]
+    )
+    def test_native_verdict_envelope_is_not_silently_normalized(
+        boundary: _Boundary, fault: str
+    ) -> None:
+        candidate = _envelope_fault(_rejected(), fault)
+>       with pytest.raises(ValueError, match=r"E2_|validation error"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/execution/test_native_verdict_inputs.py:136: Failed
+_ test_native_verdict_envelope_is_not_silently_normalized[field-set-extra-record] _
+
+boundary = 'record', fault = 'field-set-extra'
+
+    @pytest.mark.parametrize("boundary", _BOUNDARIES)
+    @pytest.mark.parametrize(
+        "fault", ["mapping", "subclass", "dict-extra", "model-extra", "private", "field-set-extra"]
+    )
+    def test_native_verdict_envelope_is_not_silently_normalized(
+        boundary: _Boundary, fault: str
+    ) -> None:
+        candidate = _envelope_fault(_rejected(), fault)
+>       with pytest.raises(ValueError, match=r"E2_|validation error"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/execution/test_native_verdict_inputs.py:136: Failed
+_ test_native_verdict_envelope_is_not_silently_normalized[field-set-extra-decision] _
+
+boundary = 'decision', fault = 'field-set-extra'
+
+    @pytest.mark.parametrize("boundary", _BOUNDARIES)
+    @pytest.mark.parametrize(
+        "fault", ["mapping", "subclass", "dict-extra", "model-extra", "private", "field-set-extra"]
+    )
+    def test_native_verdict_envelope_is_not_silently_normalized(
+        boundary: _Boundary, fault: str
+    ) -> None:
+        candidate = _envelope_fault(_rejected(), fault)
+>       with pytest.raises(ValueError, match=r"E2_|validation error"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/execution/test_native_verdict_inputs.py:136: Failed
+_ test_native_verdict_envelope_is_not_silently_normalized[field-set-extra-recheck] _
+
+boundary = 'recheck', fault = 'field-set-extra'
+
+    @pytest.mark.parametrize("boundary", _BOUNDARIES)
+    @pytest.mark.parametrize(
+        "fault", ["mapping", "subclass", "dict-extra", "model-extra", "private", "field-set-extra"]
+    )
+    def test_native_verdict_envelope_is_not_silently_normalized(
+        boundary: _Boundary, fault: str
+    ) -> None:
+        candidate = _envelope_fault(_rejected(), fault)
+>       with pytest.raises(ValueError, match=r"E2_|validation error"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/execution/test_native_verdict_inputs.py:136: Failed
+___ test_same_canonical_hash_does_not_turn_decimal_text_into_native_quantity ___
+
+    def test_same_canonical_hash_does_not_turn_decimal_text_into_native_quantity() -> None:
+        own = inputs.approved()
+        assert own.verdict is not None
+        assert own.approval is not None
+        candidate = own.verdict
+        original_hash = candidate.verdict_hash
+        native_text = candidate.to_record()["approved_quantity"]
+        assert type(native_text) is str
+        assert own.approval.verdict_hash == original_hash
+        object.__setattr__(candidate, "approved_quantity", native_text)
+>       assert candidate.verdict_hash == original_hash
+               ^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_native_verdict_inputs.py:150: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/trader_domain/risk_verdict.py:300: in verdict_hash
+    return content_hash(self.to_record())
+                        ^^^^^^^^^^^^^^^^
+src/trader_domain/risk_verdict.py:304: in to_record
+    fields = self.model_dump()
+             ^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'US....4.0', dry_run=False, reservation_id='rsv-1', binding_scope=None, management_action=None, policy_hash=None, gates=None)
+mode = 'python', include = None, exclude = None, context = None, by_alias = None
+exclude_unset = False, exclude_defaults = False, exclude_none = False
+exclude_computed_fields = False, round_trip = False, warnings = True
+fallback = None, serialize_as_any = False, polymorphic_serialization = None
+
+    def model_dump(
+        self,
+        *,
+        mode: Literal['json', 'python'] | str = 'python',
+        include: IncEx | None = None,
+        exclude: IncEx | None = None,
+        context: Any | None = None,
+        by_alias: bool | None = None,
+        exclude_unset: bool = False,
+        exclude_defaults: bool = False,
+        exclude_none: bool = False,
+        exclude_computed_fields: bool = False,
+        round_trip: bool = False,
+        warnings: bool | Literal['none', 'warn', 'error'] = True,
+        fallback: Callable[[Any], Any] | None = None,
+        serialize_as_any: bool = False,
+        polymorphic_serialization: bool | None = None,
+    ) -> dict[str, Any]:
+        """!!! abstract "Usage Documentation"
+            [`model_dump`](../concepts/serialization.md#python-mode)
+    
+        Generate a dictionary representation of the model, optionally specifying which fields to include or exclude.
+    
+        Args:
+            mode: The mode in which `to_python` should run.
+                If mode is 'json', the output will only contain JSON serializable types.
+                If mode is 'python', the output may contain non-JSON-serializable Python objects.
+            include: A set of fields to include in the output.
+            exclude: A set of fields to exclude from the output.
+            context: Additional context to pass to the serializer.
+            by_alias: Whether to use the field's alias in the dictionary key if defined.
+            exclude_unset: Whether to exclude fields that have not been explicitly set.
+            exclude_defaults: Whether to exclude fields that are set to their default value.
+            exclude_none: Whether to exclude fields that have a value of `None`.
+            exclude_computed_fields: Whether to exclude computed fields.
+                While this can be useful for round-tripping, it is usually recommended to use the dedicated
+                `round_trip` parameter instead.
+            round_trip: If True, dumped values should be valid as input for non-idempotent types such as Json[T].
+            warnings: How to handle serialization errors. False/"none" ignores them, True/"warn" logs errors,
+                "error" raises a [`PydanticSerializationError`][pydantic_core.PydanticSerializationError].
+            fallback: A function to call when an unknown value is encountered. If not provided,
+                a [`PydanticSerializationError`][pydantic_core.PydanticSerializationError] error is raised.
+            serialize_as_any: Whether to serialize fields with duck-typing serialization behavior.
+            polymorphic_serialization: Whether to use model and dataclass polymorphic serialization for this call.
+    
+        Returns:
+            A dictionary representation of the model.
+        """
+>       return self.__pydantic_serializer__.to_python(
+            self,
+            mode=mode,
+            by_alias=by_alias,
+            include=include,
+            exclude=exclude,
+            context=context,
+            exclude_unset=exclude_unset,
+            exclude_defaults=exclude_defaults,
+            exclude_none=exclude_none,
+            exclude_computed_fields=exclude_computed_fields,
+            round_trip=round_trip,
+            warnings=warnings,
+            fallback=fallback,
+            serialize_as_any=serialize_as_any,
+            polymorphic_serialization=polymorphic_serialization,
+        )
+E       UserWarning: Pydantic serializer warnings:
+E         PydanticSerializationUnexpectedValue(Expected `decimal` - serialized value may not be as expected [field_name='approved_quantity', input_value='0.03', input_type=str])
+
+/opt/venv/lib/python3.14/site-packages/pydantic/main.py:475: UserWarning
+_ test_verdict_snapshot_does_not_retain_caller_or_nested_model_aliases[record] _
+
+boundary = 'record'
+
+    @pytest.mark.parametrize("boundary", ["record", "decision", "step"])
+    def test_verdict_snapshot_does_not_retain_caller_or_nested_model_aliases(
+        boundary: _SnapshotBoundary,
+    ) -> None:
+        candidate = _rejected()
+        if boundary == "step":
+            own = _apply("record", candidate)
+            assert own.verdict is not None
+            candidate = own.verdict
+            updated, effects = machine.intent_step(own, machine.IntentTimeEvidence(own.created_utc_ns))
+            assert effects == ()
+        else:
+            updated = _apply(boundary, candidate)
+        assert updated.verdict is not None
+        before = candidate.model_dump()
+        before_hash = candidate.verdict_hash
+        assert candidate.utilization
+        caller_use = candidate.utilization[0]
+>       assert updated.verdict is not candidate
+E       AssertionError: assert RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(LimitUse(code=<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>, used=Decimal('0.0038'), limit=Decimal('0.005'), headroom_after=Decimal('0.0012'), binding_scope=None),), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='b6207d37cb3c31d10036c0f2305064cde7088b1b713f35db91008c77f1af4463', derived_hash='63e10e66d97cdc900bc4fcc3d0e948297df2eddbec835fd8581f463615454f99', engine_version='0.4.0', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=None) is not RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(LimitUse(code=<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>, used=Decimal('0.0038'), limit=Decimal('0.005'), headroom_after=Decimal('0.0012'), binding_scope=None),), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='b6207d37cb3c31d10036c0f2305064cde7088b1b713f35db91008c77f1af4463', derived_hash='63e10e66d97cdc900bc4fcc3d0e948297df2eddbec835fd8581f463615454f99', engine_version='0.4.0', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=None)
+E        +  where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(LimitUse(code=<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>, used=Decimal('0.0038'), limit=Decimal('0.005'), headroom_after=Decimal('0.0012'), binding_scope=None),), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='b6207d37cb3c31d10036c0f2305064cde7088b1b713f35db91008c77f1af4463', derived_hash='63e10e66d97cdc900bc4fcc3d0e948297df2eddbec835fd8581f463615454f99', engine_version='0.4.0', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=None) = IntentRecord(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, origin=<GateOrigin.MANUAL: 'MANUAL'>, created_utc_ns=1791619200000000000, ttl_ns=60000000000, state=<IntentState.REJECTED: 'REJECTED'>, verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(LimitUse(code=<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>, used=Decimal('0.0038'), limit=Decimal('0.005'), headroom_after=Decimal('0.0012'), binding_scope=None),), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='b6207d37cb3c31d10036c0f2305064cde7088b1b713f35db91008c77f1af4463', derived_hash='63e10e66d97cdc900bc4fcc3d0e948297df2eddbec835fd8581f463615454f99', engine_version='0.4.0', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=None), approval=None, dispatch_keys=(), request=None, protected_quantity=Decimal('0')).verdict
+
+tests/unit/execution/test_native_verdict_inputs.py:173: AssertionError
+_ test_verdict_snapshot_does_not_retain_caller_or_nested_model_aliases[decision] _
+
+boundary = 'decision'
+
+    @pytest.mark.parametrize("boundary", ["record", "decision", "step"])
+    def test_verdict_snapshot_does_not_retain_caller_or_nested_model_aliases(
+        boundary: _SnapshotBoundary,
+    ) -> None:
+        candidate = _rejected()
+        if boundary == "step":
+            own = _apply("record", candidate)
+            assert own.verdict is not None
+            candidate = own.verdict
+            updated, effects = machine.intent_step(own, machine.IntentTimeEvidence(own.created_utc_ns))
+            assert effects == ()
+        else:
+            updated = _apply(boundary, candidate)
+        assert updated.verdict is not None
+        before = candidate.model_dump()
+        before_hash = candidate.verdict_hash
+        assert candidate.utilization
+        caller_use = candidate.utilization[0]
+>       assert updated.verdict is not candidate
+E       AssertionError: assert RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(LimitUse(code=<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>, used=Decimal('0.0038'), limit=Decimal('0.005'), headroom_after=Decimal('0.0012'), binding_scope=None),), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='b6207d37cb3c31d10036c0f2305064cde7088b1b713f35db91008c77f1af4463', derived_hash='63e10e66d97cdc900bc4fcc3d0e948297df2eddbec835fd8581f463615454f99', engine_version='0.4.0', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=None) is not RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(LimitUse(code=<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>, used=Decimal('0.0038'), limit=Decimal('0.005'), headroom_after=Decimal('0.0012'), binding_scope=None),), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='b6207d37cb3c31d10036c0f2305064cde7088b1b713f35db91008c77f1af4463', derived_hash='63e10e66d97cdc900bc4fcc3d0e948297df2eddbec835fd8581f463615454f99', engine_version='0.4.0', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=None)
+E        +  where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(LimitUse(code=<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>, used=Decimal('0.0038'), limit=Decimal('0.005'), headroom_after=Decimal('0.0012'), binding_scope=None),), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='b6207d37cb3c31d10036c0f2305064cde7088b1b713f35db91008c77f1af4463', derived_hash='63e10e66d97cdc900bc4fcc3d0e948297df2eddbec835fd8581f463615454f99', engine_version='0.4.0', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=None) = IntentRecord(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, origin=<GateOrigin.MANUAL: 'MANUAL'>, created_utc_ns=1791619200000000000, ttl_ns=60000000000, state=<IntentState.REJECTED: 'REJECTED'>, verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(LimitUse(code=<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>, used=Decimal('0.0038'), limit=Decimal('0.005'), headroom_after=Decimal('0.0012'), binding_scope=None),), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='b6207d37cb3c31d10036c0f2305064cde7088b1b713f35db91008c77f1af4463', derived_hash='63e10e66d97cdc900bc4fcc3d0e948297df2eddbec835fd8581f463615454f99', engine_version='0.4.0', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=None), approval=None, dispatch_keys=(), request=None, protected_quantity=Decimal('0')).verdict
+
+tests/unit/execution/test_native_verdict_inputs.py:173: AssertionError
+__ test_verdict_snapshot_does_not_retain_caller_or_nested_model_aliases[step] __
+
+boundary = 'step'
+
+    @pytest.mark.parametrize("boundary", ["record", "decision", "step"])
+    def test_verdict_snapshot_does_not_retain_caller_or_nested_model_aliases(
+        boundary: _SnapshotBoundary,
+    ) -> None:
+        candidate = _rejected()
+        if boundary == "step":
+            own = _apply("record", candidate)
+            assert own.verdict is not None
+            candidate = own.verdict
+            updated, effects = machine.intent_step(own, machine.IntentTimeEvidence(own.created_utc_ns))
+            assert effects == ()
+        else:
+            updated = _apply(boundary, candidate)
+        assert updated.verdict is not None
+        before = candidate.model_dump()
+        before_hash = candidate.verdict_hash
+        assert candidate.utilization
+        caller_use = candidate.utilization[0]
+>       assert updated.verdict is not candidate
+E       AssertionError: assert RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(LimitUse(code=<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>, used=Decimal('0.0038'), limit=Decimal('0.005'), headroom_after=Decimal('0.0012'), binding_scope=None),), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='b6207d37cb3c31d10036c0f2305064cde7088b1b713f35db91008c77f1af4463', derived_hash='63e10e66d97cdc900bc4fcc3d0e948297df2eddbec835fd8581f463615454f99', engine_version='0.4.0', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=None) is not RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(LimitUse(code=<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>, used=Decimal('0.0038'), limit=Decimal('0.005'), headroom_after=Decimal('0.0012'), binding_scope=None),), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='b6207d37cb3c31d10036c0f2305064cde7088b1b713f35db91008c77f1af4463', derived_hash='63e10e66d97cdc900bc4fcc3d0e948297df2eddbec835fd8581f463615454f99', engine_version='0.4.0', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=None)
+E        +  where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(LimitUse(code=<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>, used=Decimal('0.0038'), limit=Decimal('0.005'), headroom_after=Decimal('0.0012'), binding_scope=None),), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='b6207d37cb3c31d10036c0f2305064cde7088b1b713f35db91008c77f1af4463', derived_hash='63e10e66d97cdc900bc4fcc3d0e948297df2eddbec835fd8581f463615454f99', engine_version='0.4.0', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=None) = IntentRecord(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, origin=<GateOrigin.MANUAL: 'MANUAL'>, created_utc_ns=1791619200000000000, ttl_ns=60000000000, state=<IntentState.REJECTED: 'REJECTED'>, verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(LimitUse(code=<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>, used=Decimal('0.0038'), limit=Decimal('0.005'), headroom_after=Decimal('0.0012'), binding_scope=None),), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='b6207d37cb3c31d10036c0f2305064cde7088b1b713f35db91008c77f1af4463', derived_hash='63e10e66d97cdc900bc4fcc3d0e948297df2eddbec835fd8581f463615454f99', engine_version='0.4.0', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=None), approval=None, dispatch_keys=(), request=None, protected_quantity=Decimal('0')).verdict
+
+tests/unit/execution/test_native_verdict_inputs.py:173: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[engine-version-int-record]
+FAILED tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[engine-version-int-decision]
+FAILED tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[engine-version-int-recheck]
+FAILED tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[malformed-input-hash-record]
+FAILED tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[malformed-input-hash-decision]
+FAILED tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[malformed-input-hash-recheck]
+FAILED tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[bool-field-int-record]
+FAILED tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[bool-field-int-decision]
+FAILED tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[bool-field-int-recheck]
+FAILED tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[mapping-record]
+FAILED tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[mapping-decision]
+FAILED tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[subclass-record]
+FAILED tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[subclass-decision]
+FAILED tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[dict-extra-record]
+FAILED tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[dict-extra-decision]
+FAILED tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[dict-extra-recheck]
+FAILED tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[model-extra-record]
+FAILED tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[model-extra-decision]
+FAILED tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[model-extra-recheck]
+FAILED tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[private-record]
+FAILED tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[private-decision]
+FAILED tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[private-recheck]
+FAILED tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[field-set-extra-record]
+FAILED tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[field-set-extra-decision]
+FAILED tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[field-set-extra-recheck]
+FAILED tests/unit/execution/test_native_verdict_inputs.py::test_same_canonical_hash_does_not_turn_decimal_text_into_native_quantity
+FAILED tests/unit/execution/test_native_verdict_inputs.py::test_verdict_snapshot_does_not_retain_caller_or_nested_model_aliases[record]
+FAILED tests/unit/execution/test_native_verdict_inputs.py::test_verdict_snapshot_does_not_retain_caller_or_nested_model_aliases[decision]
+FAILED tests/unit/execution/test_native_verdict_inputs.py::test_verdict_snapshot_does_not_retain_caller_or_nested_model_aliases[step]
+29 failed, 5 passed in 0.70s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T13:27:43.446973+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 86848, "steps": {"snapshot": {"exit": 0, "seconds": 15.0, "tail": "{\"files\": 1433, \"directories\": 146, \"skipped\": 0}", "files": 1433, "directories": 146, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 29, "passed": 5}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[engine-version-int-record]", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[engine-version-int-decision]", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[engine-version-int-recheck]", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[malformed-input-hash-record]", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[malformed-input-hash-decision]", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[malformed-input-hash-recheck]", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[bool-field-int-record]", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[bool-field-int-decision]", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state[bool-field-int-recheck]", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[mapping-record]", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[mapping-decision]", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[subclass-record]", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[subclass-decision]", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[dict-extra-record]", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[dict-extra-decision]", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[dict-extra-recheck]", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[model-extra-record]", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[model-extra-decision]", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[model-extra-recheck]", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[private-record]", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[private-decision]", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[private-recheck]", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[field-set-extra-record]", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[field-set-extra-decision]", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized[field-set-extra-recheck]", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/execution/test_native_verdict_inputs.py::test_same_canonical_hash_does_not_turn_decimal_text_into_native_quantity", "kind": "failed", "fingerprint": "bf86f0731fcf558b30cfaa61080a0c858b02faf6577a41f276c246aa9a7a674a", "lines": ["E       UserWarning: Pydantic serializer warnings:", "E         PydanticSerializationUnexpectedValue(Expected `decimal` - serialized value may not be as expected [field_name='approved_quantity', input_value='0.03', input_type=str])"]}, {"id": "tests/unit/execution/test_native_verdict_inputs.py::test_verdict_snapshot_does_not_retain_caller_or_nested_model_aliases[record]", "kind": "failed", "fingerprint": "57797dda7a1aca1db424c91f522758232f4c77cb7cf4c4d00b58b581ab432c09", "lines": ["E       AssertionError: assert RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap", "E        +  where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notion"]}, {"id": "tests/unit/execution/test_native_verdict_inputs.py::test_verdict_snapshot_does_not_retain_caller_or_nested_model_aliases[decision]", "kind": "failed", "fingerprint": "57797dda7a1aca1db424c91f522758232f4c77cb7cf4c4d00b58b581ab432c09", "lines": ["E       AssertionError: assert RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap", "E        +  where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notion"]}, {"id": "tests/unit/execution/test_native_verdict_inputs.py::test_verdict_snapshot_does_not_retain_caller_or_nested_model_aliases[step]", "kind": "failed", "fingerprint": "57797dda7a1aca1db424c91f522758232f4c77cb7cf4c4d00b58b581ab432c09", "lines": ["E       AssertionError: assert RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, ap", "E        +  where RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notion"]}], "skips": {}}}}}

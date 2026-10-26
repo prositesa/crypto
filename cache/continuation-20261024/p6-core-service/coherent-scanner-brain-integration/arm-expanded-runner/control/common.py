@@ -10,7 +10,9 @@ NEW_TESTS = (
     "tests/unit/scanner/test_scan_features.py",
     "tests/unit/scanner/test_surge.py",
     "tests/unit/scanner/test_scan_rank.py",
+    "tests/unit/scanner/test_scanner_canaries.py",
     "tests/unit/scanner/test_scanner_goldens.py",
+    "tests/unit/scanner/test_scanner_properties.py",
     "tests/unit/brain/test_prep_claude.py",
     "tests/unit/brain/test_prep_gemini.py",
     "tests/unit/brain/test_output_check.py",
@@ -71,8 +73,8 @@ def selectors(document, gate, files, head):
     if type(document["justification"]) is not str or not document["justification"].strip():
         raise ValueError("source-change justification required")
     chosen = [*document["old_spot_files"], *document["new_test_files"]]
-    if len(chosen) != 27 or len(set(chosen)) != len(chosen) or any(not valid_rel(n) or n not in files or not n.endswith(".py") for n in chosen):
-        raise ValueError("selector must be exactly27 pinned test files, with no flags")
+    if len(chosen) != 29 or len(set(chosen)) != len(chosen) or any(not valid_rel(n) or n not in files or not n.endswith(".py") for n in chosen):
+        raise ValueError("selector must be exactly29 pinned test files, with no flags")
     return chosen
 
 
@@ -91,4 +93,4 @@ def coverage(xml_bytes, chosen):
         counts[matches[0]] += 1
     if any(n == 0 for n in counts.values()):
         raise ValueError("a selected test file produced no passing JUnit case")
-    return {"testcases": len(rows), "file_counts": counts, "all27_files_observed": True, "xml_sha256": hashlib.sha256(xml_bytes).hexdigest()}
+    return {"testcases": len(rows), "file_counts": counts, "all29_files_observed": True, "xml_sha256": hashlib.sha256(xml_bytes).hexdigest()}

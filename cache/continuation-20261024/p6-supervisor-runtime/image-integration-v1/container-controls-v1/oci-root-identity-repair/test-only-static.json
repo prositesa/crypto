@@ -1,0 +1,49 @@
+[
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "check",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-supervisor-runtime\\image-integration-v1\\container-controls-v1\\oci-root-identity-repair\\ruff-cache",
+      "tests/unit/deploy/test_container_checks.py",
+      "--output-format",
+      "concise"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": "",
+    "workdir": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-supervisor-runtime\\CRYPTO"
+  },
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "format",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-supervisor-runtime\\image-integration-v1\\container-controls-v1\\oci-root-identity-repair\\ruff-cache",
+      "--check",
+      "tests/unit/deploy/test_container_checks.py"
+    ],
+    "exit": 0,
+    "stdout": "1 file already formatted\n",
+    "stderr": "",
+    "workdir": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-supervisor-runtime\\CRYPTO"
+  },
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "mypy",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-supervisor-runtime\\image-integration-v1\\container-controls-v1\\oci-root-identity-repair\\mypy-cache",
+      "tests/unit/deploy/test_container_checks.py"
+    ],
+    "exit": 0,
+    "stdout": "Success: no issues found in 1 source file\n",
+    "stderr": "",
+    "workdir": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-supervisor-runtime\\CRYPTO"
+  }
+]

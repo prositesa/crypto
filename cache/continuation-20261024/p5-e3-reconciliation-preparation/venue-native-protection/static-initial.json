@@ -1,0 +1,46 @@
+[
+  {
+    "label": "ruff",
+    "exit": 1,
+    "output": "boolean-type-hint-positional-argument: Boolean-typed positional argument in function definition\n   --> src\\trader_domain\\venue_protection.py:203:23\n    |\n201 |         return value\n202 |\n203 |     def require(self, value: bool | None, name: str) -> None:\n    |                       ^^^^^\n204 |         if value is False:\n205 |             self.invalid.append(name)\n    |\nhelp: Consider adding `@typing.override` if changing the function signature would violate the Liskov Substitution Principle\n\nmagic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable\n   --> src\\trader_domain\\venue_protection.py:244:56\n    |\n242 |         held = []\n243 |         for pair in self.native_fields:\n244 |             if type(pair) is not tuple or len(pair) != 2 or pair[0] not in _FIELDS:\n    |                                                        ^\n245 |                 raise ValueError(\"PROTECTION_FIELDS_TYPE\")\n246 |             names.append(pair[0])\n    |\n\ncomplex-structure: `_assess` is too complex (17 > 12)\n   --> src\\trader_domain\\venue_protection.py:456:5\n    |\n456 | def _assess(evidence: ProtectionEvidence) -> _Assessment:\n    |     ^^^^^^^\n457 |     row = evidence.row\n458 |     if not evidence.result.outcome.data_trustworthy or row is None or evidence.unknown:\n    |\n\ntoo-many-branches: Too many branches (19 > 12)\n   --> src\\trader_domain\\venue_protection.py:456:5\n    |\n456 | def _assess(evidence: ProtectionEvidence) -> _Assessment:\n    |     ^^^^^^^\n457 |     row = evidence.row\n458 |     if not evidence.result.outcome.data_trustworthy or row is None or evidence.unknown:\n    |\n\ncollapsible-if: [*] Use a single `if` statement instead of nested `if` statements\n   --> src\\trader_domain\\venue_protection.py:504:5\n    |\n502 |           if row.close_position is True and not assessed.whole_position:\n503 |               assessed = replace(assessed, invalid=(*assessed.invalid, \"native_close_position\"))\n504 | /     if (\n505 | |         type(row) is VenueAlgo\n506 | |         and row.trigger_price is not None\n507 | |         and assessed.trigger_price is not None\n508 | |     ):\n509 | |         if row.trigger_price != assessed.trigger_price:\n    | |_______________________________________________________^\n510 |               return replace(assessed, invalid=(*assessed.invalid, \"trigger_binding\"))\n511 |       return assessed\n    |\nhelp: Combine `if` statements using `and`\n    |\n507 |         and assessed.trigger_price is not None\n    -     ):\n    -         if row.trigger_price != assessed.trigger_price:\n    -             return replace(assessed, invalid=(*assessed.invalid, \"trigger_binding\"))\n508 +     ) and row.trigger_price != assessed.trigger_price:\n509 +         return replace(assessed, invalid=(*assessed.invalid, \"trigger_binding\"))\n510 |     return assessed\n    |\n\ncomplex-structure: `_select` is too complex (18 > 12)\n   --> src\\trader_domain\\venue_protection.py:520:5\n    |\n520 | def _select(\n    |     ^^^^^^^\n521 |     row: NativeRow, payload: object\n522 | ) -> tuple[tuple[tuple[str, NativeScalar], ...], tuple[str, ...]]:\n    |\n\ntoo-many-return-statements: Too many return statements (11 > 6)\n   --> src\\trader_domain\\venue_protection.py:520:5\n    |\n520 | def _select(\n    |     ^^^^^^^\n521 |     row: NativeRow, payload: object\n522 | ) -> tuple[tuple[tuple[str, NativeScalar], ...], tuple[str, ...]]:\n    |\n\ntoo-many-branches: Too many branches (18 > 12)\n   --> src\\trader_domain\\venue_protection.py:520:5\n    |\n520 | def _select(\n    |     ^^^^^^^\n521 |     row: NativeRow, payload: object\n522 | ) -> tuple[tuple[tuple[str, NativeScalar], ...], tuple[str, ...]]:\n    |\n\nambiguous-variable-name: Ambiguous variable name: `O`\n  --> tests\\unit\\venues\\test_protection_evidence.py:28:1\n   |\n26 | D = Decimal\n27 | B = ContractVenue.BYBIT_LINEAR\n28 | O = ContractVenue.OKX_SWAP\n   | ^\n29 | P = ContractVenue.KRAKEN_PF\n30 | CID = \"stpL00\" + \"0\" * 26\n   |\n\npytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`\n   --> tests\\unit\\venues\\test_protection_evidence.py:205:5\n    |\n204 | @pytest.mark.parametrize(\n205 |     \"segment,field,value\",\n    |     ^^^^^^^^^^^^^^^^^^^^^\n206 |     [\n207 |         (B, \"orderType\", \"Limit\"),\n    |\nhelp: Use a `tuple` for the first argument\n\npytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`\n   --> tests\\unit\\venues\\test_protection_evidence.py:252:5\n    |\n251 | @pytest.mark.parametrize(\n252 |     \"segment,field\",\n    |     ^^^^^^^^^^^^^^^\n253 |     [\n254 |         (B, \"closeOnTrigger\"),\n    |\nhelp: Use a `tuple` for the first argument\n\npytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`\n   --> tests\\unit\\venues\\test_protection_evidence.py:311:5\n    |\n310 | @pytest.mark.parametrize(\n311 |     \"segment,field,value\",\n    |     ^^^^^^^^^^^^^^^^^^^^^\n312 |     [\n313 |         (B, \"closeOnTrigger\", \"true\"),\n    |\nhelp: Use a `tuple` for the first argument\n\npytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception\n   --> tests\\unit\\venues\\test_protection_evidence.py:334:24\n    |\n332 |     body = payload(segment)\n333 |     item(body, segment)[field] = value\n334 |     with pytest.raises(ValueError):\n    |                        ^^^^^^^^^^\n335 |         protection.parse_protection(read(native_row(segment)), body)\n    |\n\npytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`\n   --> tests\\unit\\venues\\test_protection_evidence.py:376:5\n    |\n375 | @pytest.mark.parametrize(\n376 |     \"field,value\",\n    |     ^^^^^^^^^^^^^\n377 |     [\n378 |         (\"order_type\", OrderType.LIMIT),\n    |\nhelp: Use a `tuple` for the first argument\n\npytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception\n   --> tests\\unit\\venues\\test_protection_evidence.py:426:24\n    |\n424 |     assert observed.row is not None\n425 |     object.__setattr__(observed.row, \"quantity\", 4.0)\n426 |     with pytest.raises(ValueError):\n    |                        ^^^^^^^^^^\n427 |         _ = observed.form\n    |\n\nFound 15 errors.\n[*] 1 fixable with the `--fix` option (4 hidden fixes can be enabled with the `--unsafe-fixes` option).\n",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "src/trader_domain/venue_protection.py",
+      "tests/unit/venues/test_protection_evidence.py"
+    ]
+  },
+  {
+    "label": "format",
+    "exit": 0,
+    "output": "2 files already formatted\n",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "--no-cache",
+      "src/trader_domain/venue_protection.py",
+      "tests/unit/venues/test_protection_evidence.py"
+    ]
+  },
+  {
+    "label": "mypy",
+    "exit": 1,
+    "output": "src\\trader_domain\\venue_protection.py:218: error: Argument 3 to \"_Assessment\" has incompatible type \"**dict[str, object]\"; expected \"Side | None\"  [arg-type]\nsrc\\trader_domain\\venue_protection.py:218: error: Argument 3 to \"_Assessment\" has incompatible type \"**dict[str, object]\"; expected \"Decimal | None\"  [arg-type]\nsrc\\trader_domain\\venue_protection.py:218: error: Argument 3 to \"_Assessment\" has incompatible type \"**dict[str, object]\"; expected \"bool\"  [arg-type]\nsrc\\trader_domain\\venue_protection.py:218: error: Argument 3 to \"_Assessment\" has incompatible type \"**dict[str, object]\"; expected \"bool | None\"  [arg-type]\nsrc\\trader_domain\\venue_protection.py:219: error: Unused \"type: ignore\" comment  [unused-ignore]\nsrc\\trader_domain\\venue_protection.py:244: error: Left operand of \"or\" is always false  [redundant-expr]\nsrc\\trader_domain\\venue_protection.py:469: error: Item \"VenueOrder\" of \"VenueOrder | VenueAlgo\" has no attribute \"algo_type\"  [union-attr]\nsrc\\trader_domain\\venue_protection.py:481: error: Item \"VenueOrder\" of \"VenueOrder | VenueAlgo\" has no attribute \"limit_price\"  [union-attr]\nsrc\\trader_domain\\venue_protection.py:496: error: Statement is unreachable  [unreachable]\nsrc\\trader_domain\\venue_protection.py:563: error: Item \"VenueOrder\" of \"VenueOrder | VenueAlgo\" has no attribute \"algo_id\"  [union-attr]\nFound 10 errors in 1 file (checked 2 source files)\n",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "mypy",
+      "--follow-imports=silent",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e3-reconciliation-preparation\\venue-native-protection\\mypy-cache",
+      "src/trader_domain/venue_protection.py",
+      "tests/unit/venues/test_protection_evidence.py"
+    ]
+  }
+]

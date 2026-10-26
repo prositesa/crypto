@@ -1,0 +1,11 @@
+src\trader_domain\venue_protection.py:218: error: Argument 3 to "_Assessment" has incompatible type "**dict[str, object]"; expected "Side | None"  [arg-type]
+src\trader_domain\venue_protection.py:218: error: Argument 3 to "_Assessment" has incompatible type "**dict[str, object]"; expected "Decimal | None"  [arg-type]
+src\trader_domain\venue_protection.py:218: error: Argument 3 to "_Assessment" has incompatible type "**dict[str, object]"; expected "bool"  [arg-type]
+src\trader_domain\venue_protection.py:218: error: Argument 3 to "_Assessment" has incompatible type "**dict[str, object]"; expected "bool | None"  [arg-type]
+src\trader_domain\venue_protection.py:219: error: Unused "type: ignore" comment  [unused-ignore]
+src\trader_domain\venue_protection.py:244: error: Left operand of "or" is always false  [redundant-expr]
+src\trader_domain\venue_protection.py:469: error: Item "VenueOrder" of "VenueOrder | VenueAlgo" has no attribute "algo_type"  [union-attr]
+src\trader_domain\venue_protection.py:481: error: Item "VenueOrder" of "VenueOrder | VenueAlgo" has no attribute "limit_price"  [union-attr]
+src\trader_domain\venue_protection.py:496: error: Statement is unreachable  [unreachable]
+src\trader_domain\venue_protection.py:563: error: Item "VenueOrder" of "VenueOrder | VenueAlgo" has no attribute "algo_id"  [union-attr]
+Found 10 errors in 1 file (checked 2 source files)

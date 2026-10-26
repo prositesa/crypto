@@ -1,0 +1,1015 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/recon/test_compare.py::test_okx_expired_unfilled_cancel_history_needs_both_covered_fill_sources tests/unit/recon/test_compare.py::test_okx_empty_fills_with_unknown_coverage_never_prove_clear_history tests/unit/recon/test_compare.py::test_okx_order_retention_does_not_waive_old_order_query_cut_or_failed_rows tests/unit/recon/test_compare.py::test_history_clear_is_venue_scoped_native_evidence_not_oms_absent tests/unit/recon/test_compare.py::test_matching_fill_survives_other_unknown_history_and_prevents_empty_evidence tests/unit/recon/test_compare.py::test_history_cannot_bind_anonymous_fill_when_native_order_id_is_unknown tests/unit/recon/test_compare.py::test_history_requires_same_epoch_separate_samples_and_acceptance_cutoff tests/unit/recon/test_compare.py::test_history_native_boundary_revalidates_mutated_cut_and_keeps_input_isolated tests/unit/recon/test_compare.py::test_generic_venue_stop_cannot_invent_missing_valid_stop_native_fields tests/unit/recon/test_compare.py::test_known_other_reduce_only_conditionals_never_count_as_valid_stop tests/unit/recon/test_compare.py::test_native_known_unsafe_stop_fields_are_invalid tests/unit/recon/test_compare.py::test_unknown_stop_native_fields_stay_unknown tests/unit/recon/test_compare.py::test_stop_qualification_rejects_mutated_native_fields_without_validator_bypass tests/unit/recon/test_compare.py::test_matching_native_order_blocks_history_clear_without_mutating_oms tests/unit/recon/test_compare.py::test_native_non_absence_candidate_never_becomes_clear_history tests/unit/recon/test_compare.py::test_history_order_retention_boundary_is_exact_and_does_not_invent_a_global_read_delay tests/unit/recon/test_compare.py::test_non_okx_missing_order_history_coverage_is_never_waived_by_old_dispatch tests/unit/recon/test_reconcile_properties.py::test_history_coverage_cannot_be_strengthened_by_request_since_only tests/unit/recon/test_reconcile_properties.py::test_matching_native_fill_never_becomes_empty_history
+..................FFFFFFFFFFFFFFFFF.......                               [100%]
+=================================== FAILURES ===================================
+_ test_generic_venue_stop_cannot_invent_missing_valid_stop_native_fields[USD_M] _
+
+segment = <ContractVenue.USD_M: 'USD_M'>
+
+    @pytest.mark.parametrize(
+        "segment",
+        [
+            ContractVenue.USD_M,
+            ContractVenue.BYBIT_LINEAR,
+            ContractVenue.OKX_SWAP,
+            ContractVenue.KRAKEN_PF,
+        ],
+    )
+    def test_generic_venue_stop_cannot_invent_missing_valid_stop_native_fields(
+        segment: ContractVenue,
+    ) -> None:
+>       result = recon.qualify_protective_fields(stop_fields_row(segment))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/recon/test_compare.py:1175: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/recon/test_compare.py:1160: in stop_fields_row
+    return native.observed_algo(**fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+changes = {'scope': VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M... 'family': <ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, 'client_id': 'stpL0000000000000000000000000000', ...}
+
+    def observed_algo(**changes: object) -> vm.VenueAlgo:
+        values: dict[str, object] = {
+            "scope": scope(),
+            "key": InstrumentKey(ContractVenue.USD_M, "BTCUSDT"),
+            "family": ContractFamily.UNKNOWN,
+            "algo_id": "000124",
+            "client_id": None,
+            "child_order_id": None,
+            "side": vm.OrderSide.UNKNOWN,
+            "algo_type": vm.AlgoType.UNKNOWN,
+            "status": vm.AlgoStatus.UNKNOWN,
+            "quantity": None,
+            "trigger_price": None,
+            "limit_price": None,
+            "tif": None,
+            "good_till_date_ms": None,
+            "working_type": exchange_models.WorkingType.UNKNOWN,
+            "reduce_only": None,
+            "close_position": None,
+            "update_time_ms": None,
+            "ownership": Ownership.FOREIGN,
+        }
+        values.update(changes)
+>       return vm.VenueAlgo.model_validate(values)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueAlgo
+E       working_type
+E         Input should be an instance of WorkingType [type=is_instance_of, input_value=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, input_type=WorkingType]
+E           For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of
+
+tests/unit/execution/test_venue_models.py:151: ValidationError
+_ test_generic_venue_stop_cannot_invent_missing_valid_stop_native_fields[BYBIT_LINEAR] _
+
+segment = <ContractVenue.BYBIT_LINEAR: 'BYBIT_LINEAR'>
+
+    @pytest.mark.parametrize(
+        "segment",
+        [
+            ContractVenue.USD_M,
+            ContractVenue.BYBIT_LINEAR,
+            ContractVenue.OKX_SWAP,
+            ContractVenue.KRAKEN_PF,
+        ],
+    )
+    def test_generic_venue_stop_cannot_invent_missing_valid_stop_native_fields(
+        segment: ContractVenue,
+    ) -> None:
+>       result = recon.qualify_protective_fields(stop_fields_row(segment))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/recon/test_compare.py:1175: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/recon/test_compare.py:1160: in stop_fields_row
+    return native.observed_algo(**fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+changes = {'scope': VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BYBIT: 'BYBIT'>, segment=<ContractVenue.BYBIT_LIN... 'family': <ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, 'client_id': 'stpL0000000000000000000000000000', ...}
+
+    def observed_algo(**changes: object) -> vm.VenueAlgo:
+        values: dict[str, object] = {
+            "scope": scope(),
+            "key": InstrumentKey(ContractVenue.USD_M, "BTCUSDT"),
+            "family": ContractFamily.UNKNOWN,
+            "algo_id": "000124",
+            "client_id": None,
+            "child_order_id": None,
+            "side": vm.OrderSide.UNKNOWN,
+            "algo_type": vm.AlgoType.UNKNOWN,
+            "status": vm.AlgoStatus.UNKNOWN,
+            "quantity": None,
+            "trigger_price": None,
+            "limit_price": None,
+            "tif": None,
+            "good_till_date_ms": None,
+            "working_type": exchange_models.WorkingType.UNKNOWN,
+            "reduce_only": None,
+            "close_position": None,
+            "update_time_ms": None,
+            "ownership": Ownership.FOREIGN,
+        }
+        values.update(changes)
+>       return vm.VenueAlgo.model_validate(values)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueAlgo
+E       working_type
+E         Input should be an instance of WorkingType [type=is_instance_of, input_value=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, input_type=WorkingType]
+E           For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of
+
+tests/unit/execution/test_venue_models.py:151: ValidationError
+_ test_generic_venue_stop_cannot_invent_missing_valid_stop_native_fields[OKX_SWAP] _
+
+segment = <ContractVenue.OKX_SWAP: 'OKX_SWAP'>
+
+    @pytest.mark.parametrize(
+        "segment",
+        [
+            ContractVenue.USD_M,
+            ContractVenue.BYBIT_LINEAR,
+            ContractVenue.OKX_SWAP,
+            ContractVenue.KRAKEN_PF,
+        ],
+    )
+    def test_generic_venue_stop_cannot_invent_missing_valid_stop_native_fields(
+        segment: ContractVenue,
+    ) -> None:
+>       result = recon.qualify_protective_fields(stop_fields_row(segment))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/recon/test_compare.py:1175: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/recon/test_compare.py:1160: in stop_fields_row
+    return native.observed_algo(**fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+changes = {'scope': VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.OKX: 'OKX'>, segment=<ContractVenue.OKX_SWAP: 'OK... 'family': <ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, 'client_id': 'stpL0000000000000000000000000000', ...}
+
+    def observed_algo(**changes: object) -> vm.VenueAlgo:
+        values: dict[str, object] = {
+            "scope": scope(),
+            "key": InstrumentKey(ContractVenue.USD_M, "BTCUSDT"),
+            "family": ContractFamily.UNKNOWN,
+            "algo_id": "000124",
+            "client_id": None,
+            "child_order_id": None,
+            "side": vm.OrderSide.UNKNOWN,
+            "algo_type": vm.AlgoType.UNKNOWN,
+            "status": vm.AlgoStatus.UNKNOWN,
+            "quantity": None,
+            "trigger_price": None,
+            "limit_price": None,
+            "tif": None,
+            "good_till_date_ms": None,
+            "working_type": exchange_models.WorkingType.UNKNOWN,
+            "reduce_only": None,
+            "close_position": None,
+            "update_time_ms": None,
+            "ownership": Ownership.FOREIGN,
+        }
+        values.update(changes)
+>       return vm.VenueAlgo.model_validate(values)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueAlgo
+E       working_type
+E         Input should be an instance of WorkingType [type=is_instance_of, input_value=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, input_type=WorkingType]
+E           For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of
+
+tests/unit/execution/test_venue_models.py:151: ValidationError
+_ test_generic_venue_stop_cannot_invent_missing_valid_stop_native_fields[KRAKEN_PF] _
+
+segment = <ContractVenue.KRAKEN_PF: 'KRAKEN_PF'>
+
+    @pytest.mark.parametrize(
+        "segment",
+        [
+            ContractVenue.USD_M,
+            ContractVenue.BYBIT_LINEAR,
+            ContractVenue.OKX_SWAP,
+            ContractVenue.KRAKEN_PF,
+        ],
+    )
+    def test_generic_venue_stop_cannot_invent_missing_valid_stop_native_fields(
+        segment: ContractVenue,
+    ) -> None:
+>       result = recon.qualify_protective_fields(stop_fields_row(segment))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/recon/test_compare.py:1175: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/recon/test_compare.py:1160: in stop_fields_row
+    return native.observed_algo(**fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+changes = {'scope': VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.KRAKEN: 'KRAKEN'>, segment=<ContractVenue.KRAKEN_... 'family': <ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, 'client_id': 'stpL0000000000000000000000000000', ...}
+
+    def observed_algo(**changes: object) -> vm.VenueAlgo:
+        values: dict[str, object] = {
+            "scope": scope(),
+            "key": InstrumentKey(ContractVenue.USD_M, "BTCUSDT"),
+            "family": ContractFamily.UNKNOWN,
+            "algo_id": "000124",
+            "client_id": None,
+            "child_order_id": None,
+            "side": vm.OrderSide.UNKNOWN,
+            "algo_type": vm.AlgoType.UNKNOWN,
+            "status": vm.AlgoStatus.UNKNOWN,
+            "quantity": None,
+            "trigger_price": None,
+            "limit_price": None,
+            "tif": None,
+            "good_till_date_ms": None,
+            "working_type": exchange_models.WorkingType.UNKNOWN,
+            "reduce_only": None,
+            "close_position": None,
+            "update_time_ms": None,
+            "ownership": Ownership.FOREIGN,
+        }
+        values.update(changes)
+>       return vm.VenueAlgo.model_validate(values)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueAlgo
+E       working_type
+E         Input should be an instance of WorkingType [type=is_instance_of, input_value=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, input_type=WorkingType]
+E           For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of
+
+tests/unit/execution/test_venue_models.py:151: ValidationError
+__ test_known_other_reduce_only_conditionals_never_count_as_valid_stop[STOP] ___
+
+kind = <OrderType.STOP: 'STOP'>
+
+    @pytest.mark.parametrize(
+        "kind",
+        [
+            vm.AlgoType.STOP,
+            vm.AlgoType.TAKE_PROFIT,
+            vm.AlgoType.TAKE_PROFIT_MARKET,
+            vm.AlgoType.TRAILING_STOP_MARKET,
+        ],
+    )
+    def test_known_other_reduce_only_conditionals_never_count_as_valid_stop(kind: vm.AlgoType) -> None:
+>       result = recon.qualify_protective_fields(stop_fields_row(algo_type=kind))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/recon/test_compare.py:1196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/recon/test_compare.py:1160: in stop_fields_row
+    return native.observed_algo(**fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+changes = {'scope': VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M... 'family': <ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, 'client_id': 'stpL0000000000000000000000000000', ...}
+
+    def observed_algo(**changes: object) -> vm.VenueAlgo:
+        values: dict[str, object] = {
+            "scope": scope(),
+            "key": InstrumentKey(ContractVenue.USD_M, "BTCUSDT"),
+            "family": ContractFamily.UNKNOWN,
+            "algo_id": "000124",
+            "client_id": None,
+            "child_order_id": None,
+            "side": vm.OrderSide.UNKNOWN,
+            "algo_type": vm.AlgoType.UNKNOWN,
+            "status": vm.AlgoStatus.UNKNOWN,
+            "quantity": None,
+            "trigger_price": None,
+            "limit_price": None,
+            "tif": None,
+            "good_till_date_ms": None,
+            "working_type": exchange_models.WorkingType.UNKNOWN,
+            "reduce_only": None,
+            "close_position": None,
+            "update_time_ms": None,
+            "ownership": Ownership.FOREIGN,
+        }
+        values.update(changes)
+>       return vm.VenueAlgo.model_validate(values)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueAlgo
+E       working_type
+E         Input should be an instance of WorkingType [type=is_instance_of, input_value=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, input_type=WorkingType]
+E           For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of
+
+tests/unit/execution/test_venue_models.py:151: ValidationError
+_ test_known_other_reduce_only_conditionals_never_count_as_valid_stop[TAKE_PROFIT] _
+
+kind = <OrderType.TAKE_PROFIT: 'TAKE_PROFIT'>
+
+    @pytest.mark.parametrize(
+        "kind",
+        [
+            vm.AlgoType.STOP,
+            vm.AlgoType.TAKE_PROFIT,
+            vm.AlgoType.TAKE_PROFIT_MARKET,
+            vm.AlgoType.TRAILING_STOP_MARKET,
+        ],
+    )
+    def test_known_other_reduce_only_conditionals_never_count_as_valid_stop(kind: vm.AlgoType) -> None:
+>       result = recon.qualify_protective_fields(stop_fields_row(algo_type=kind))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/recon/test_compare.py:1196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/recon/test_compare.py:1160: in stop_fields_row
+    return native.observed_algo(**fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+changes = {'scope': VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M... 'family': <ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, 'client_id': 'stpL0000000000000000000000000000', ...}
+
+    def observed_algo(**changes: object) -> vm.VenueAlgo:
+        values: dict[str, object] = {
+            "scope": scope(),
+            "key": InstrumentKey(ContractVenue.USD_M, "BTCUSDT"),
+            "family": ContractFamily.UNKNOWN,
+            "algo_id": "000124",
+            "client_id": None,
+            "child_order_id": None,
+            "side": vm.OrderSide.UNKNOWN,
+            "algo_type": vm.AlgoType.UNKNOWN,
+            "status": vm.AlgoStatus.UNKNOWN,
+            "quantity": None,
+            "trigger_price": None,
+            "limit_price": None,
+            "tif": None,
+            "good_till_date_ms": None,
+            "working_type": exchange_models.WorkingType.UNKNOWN,
+            "reduce_only": None,
+            "close_position": None,
+            "update_time_ms": None,
+            "ownership": Ownership.FOREIGN,
+        }
+        values.update(changes)
+>       return vm.VenueAlgo.model_validate(values)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueAlgo
+E       working_type
+E         Input should be an instance of WorkingType [type=is_instance_of, input_value=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, input_type=WorkingType]
+E           For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of
+
+tests/unit/execution/test_venue_models.py:151: ValidationError
+_ test_known_other_reduce_only_conditionals_never_count_as_valid_stop[TAKE_PROFIT_MARKET] _
+
+kind = <OrderType.TAKE_PROFIT_MARKET: 'TAKE_PROFIT_MARKET'>
+
+    @pytest.mark.parametrize(
+        "kind",
+        [
+            vm.AlgoType.STOP,
+            vm.AlgoType.TAKE_PROFIT,
+            vm.AlgoType.TAKE_PROFIT_MARKET,
+            vm.AlgoType.TRAILING_STOP_MARKET,
+        ],
+    )
+    def test_known_other_reduce_only_conditionals_never_count_as_valid_stop(kind: vm.AlgoType) -> None:
+>       result = recon.qualify_protective_fields(stop_fields_row(algo_type=kind))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/recon/test_compare.py:1196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/recon/test_compare.py:1160: in stop_fields_row
+    return native.observed_algo(**fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+changes = {'scope': VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M... 'family': <ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, 'client_id': 'stpL0000000000000000000000000000', ...}
+
+    def observed_algo(**changes: object) -> vm.VenueAlgo:
+        values: dict[str, object] = {
+            "scope": scope(),
+            "key": InstrumentKey(ContractVenue.USD_M, "BTCUSDT"),
+            "family": ContractFamily.UNKNOWN,
+            "algo_id": "000124",
+            "client_id": None,
+            "child_order_id": None,
+            "side": vm.OrderSide.UNKNOWN,
+            "algo_type": vm.AlgoType.UNKNOWN,
+            "status": vm.AlgoStatus.UNKNOWN,
+            "quantity": None,
+            "trigger_price": None,
+            "limit_price": None,
+            "tif": None,
+            "good_till_date_ms": None,
+            "working_type": exchange_models.WorkingType.UNKNOWN,
+            "reduce_only": None,
+            "close_position": None,
+            "update_time_ms": None,
+            "ownership": Ownership.FOREIGN,
+        }
+        values.update(changes)
+>       return vm.VenueAlgo.model_validate(values)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueAlgo
+E       working_type
+E         Input should be an instance of WorkingType [type=is_instance_of, input_value=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, input_type=WorkingType]
+E           For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of
+
+tests/unit/execution/test_venue_models.py:151: ValidationError
+_ test_known_other_reduce_only_conditionals_never_count_as_valid_stop[TRAILING_STOP_MARKET] _
+
+kind = <OrderType.TRAILING_STOP_MARKET: 'TRAILING_STOP_MARKET'>
+
+    @pytest.mark.parametrize(
+        "kind",
+        [
+            vm.AlgoType.STOP,
+            vm.AlgoType.TAKE_PROFIT,
+            vm.AlgoType.TAKE_PROFIT_MARKET,
+            vm.AlgoType.TRAILING_STOP_MARKET,
+        ],
+    )
+    def test_known_other_reduce_only_conditionals_never_count_as_valid_stop(kind: vm.AlgoType) -> None:
+>       result = recon.qualify_protective_fields(stop_fields_row(algo_type=kind))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/recon/test_compare.py:1196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/recon/test_compare.py:1160: in stop_fields_row
+    return native.observed_algo(**fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+changes = {'scope': VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M... 'family': <ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, 'client_id': 'stpL0000000000000000000000000000', ...}
+
+    def observed_algo(**changes: object) -> vm.VenueAlgo:
+        values: dict[str, object] = {
+            "scope": scope(),
+            "key": InstrumentKey(ContractVenue.USD_M, "BTCUSDT"),
+            "family": ContractFamily.UNKNOWN,
+            "algo_id": "000124",
+            "client_id": None,
+            "child_order_id": None,
+            "side": vm.OrderSide.UNKNOWN,
+            "algo_type": vm.AlgoType.UNKNOWN,
+            "status": vm.AlgoStatus.UNKNOWN,
+            "quantity": None,
+            "trigger_price": None,
+            "limit_price": None,
+            "tif": None,
+            "good_till_date_ms": None,
+            "working_type": exchange_models.WorkingType.UNKNOWN,
+            "reduce_only": None,
+            "close_position": None,
+            "update_time_ms": None,
+            "ownership": Ownership.FOREIGN,
+        }
+        values.update(changes)
+>       return vm.VenueAlgo.model_validate(values)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueAlgo
+E       working_type
+E         Input should be an instance of WorkingType [type=is_instance_of, input_value=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, input_type=WorkingType]
+E           For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of
+
+tests/unit/execution/test_venue_models.py:151: ValidationError
+__________ test_native_known_unsafe_stop_fields_are_invalid[tif-IOC] ___________
+
+field = 'tif', value = <TimeInForce.IOC: 'IOC'>
+
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("tif", TimeInForce.IOC),
+            ("good_till_date_ms", 999),
+            ("limit_price", D(90)),
+            ("reduce_only", False),
+        ],
+    )
+    def test_native_known_unsafe_stop_fields_are_invalid(field: str, value: object) -> None:
+        result = recon.qualify_protective_fields(
+>           stop_fields_row(ContractVenue.OKX_SWAP, **{field: value})
+        )
+
+tests/unit/recon/test_compare.py:1212: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/recon/test_compare.py:1160: in stop_fields_row
+    return native.observed_algo(**fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+changes = {'scope': VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.OKX: 'OKX'>, segment=<ContractVenue.OKX_SWAP: 'OK... 'family': <ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, 'client_id': 'stpL0000000000000000000000000000', ...}
+
+    def observed_algo(**changes: object) -> vm.VenueAlgo:
+        values: dict[str, object] = {
+            "scope": scope(),
+            "key": InstrumentKey(ContractVenue.USD_M, "BTCUSDT"),
+            "family": ContractFamily.UNKNOWN,
+            "algo_id": "000124",
+            "client_id": None,
+            "child_order_id": None,
+            "side": vm.OrderSide.UNKNOWN,
+            "algo_type": vm.AlgoType.UNKNOWN,
+            "status": vm.AlgoStatus.UNKNOWN,
+            "quantity": None,
+            "trigger_price": None,
+            "limit_price": None,
+            "tif": None,
+            "good_till_date_ms": None,
+            "working_type": exchange_models.WorkingType.UNKNOWN,
+            "reduce_only": None,
+            "close_position": None,
+            "update_time_ms": None,
+            "ownership": Ownership.FOREIGN,
+        }
+        values.update(changes)
+>       return vm.VenueAlgo.model_validate(values)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueAlgo
+E       working_type
+E         Input should be an instance of WorkingType [type=is_instance_of, input_value=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, input_type=WorkingType]
+E           For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of
+
+tests/unit/execution/test_venue_models.py:151: ValidationError
+___ test_native_known_unsafe_stop_fields_are_invalid[good_till_date_ms-999] ____
+
+field = 'good_till_date_ms', value = 999
+
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("tif", TimeInForce.IOC),
+            ("good_till_date_ms", 999),
+            ("limit_price", D(90)),
+            ("reduce_only", False),
+        ],
+    )
+    def test_native_known_unsafe_stop_fields_are_invalid(field: str, value: object) -> None:
+        result = recon.qualify_protective_fields(
+>           stop_fields_row(ContractVenue.OKX_SWAP, **{field: value})
+        )
+
+tests/unit/recon/test_compare.py:1212: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/recon/test_compare.py:1160: in stop_fields_row
+    return native.observed_algo(**fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+changes = {'scope': VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.OKX: 'OKX'>, segment=<ContractVenue.OKX_SWAP: 'OK... 'family': <ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, 'client_id': 'stpL0000000000000000000000000000', ...}
+
+    def observed_algo(**changes: object) -> vm.VenueAlgo:
+        values: dict[str, object] = {
+            "scope": scope(),
+            "key": InstrumentKey(ContractVenue.USD_M, "BTCUSDT"),
+            "family": ContractFamily.UNKNOWN,
+            "algo_id": "000124",
+            "client_id": None,
+            "child_order_id": None,
+            "side": vm.OrderSide.UNKNOWN,
+            "algo_type": vm.AlgoType.UNKNOWN,
+            "status": vm.AlgoStatus.UNKNOWN,
+            "quantity": None,
+            "trigger_price": None,
+            "limit_price": None,
+            "tif": None,
+            "good_till_date_ms": None,
+            "working_type": exchange_models.WorkingType.UNKNOWN,
+            "reduce_only": None,
+            "close_position": None,
+            "update_time_ms": None,
+            "ownership": Ownership.FOREIGN,
+        }
+        values.update(changes)
+>       return vm.VenueAlgo.model_validate(values)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueAlgo
+E       working_type
+E         Input should be an instance of WorkingType [type=is_instance_of, input_value=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, input_type=WorkingType]
+E           For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of
+
+tests/unit/execution/test_venue_models.py:151: ValidationError
+_____ test_native_known_unsafe_stop_fields_are_invalid[limit_price-value2] _____
+
+field = 'limit_price', value = Decimal('90')
+
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("tif", TimeInForce.IOC),
+            ("good_till_date_ms", 999),
+            ("limit_price", D(90)),
+            ("reduce_only", False),
+        ],
+    )
+    def test_native_known_unsafe_stop_fields_are_invalid(field: str, value: object) -> None:
+        result = recon.qualify_protective_fields(
+>           stop_fields_row(ContractVenue.OKX_SWAP, **{field: value})
+        )
+
+tests/unit/recon/test_compare.py:1212: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/recon/test_compare.py:1160: in stop_fields_row
+    return native.observed_algo(**fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+changes = {'scope': VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.OKX: 'OKX'>, segment=<ContractVenue.OKX_SWAP: 'OK... 'family': <ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, 'client_id': 'stpL0000000000000000000000000000', ...}
+
+    def observed_algo(**changes: object) -> vm.VenueAlgo:
+        values: dict[str, object] = {
+            "scope": scope(),
+            "key": InstrumentKey(ContractVenue.USD_M, "BTCUSDT"),
+            "family": ContractFamily.UNKNOWN,
+            "algo_id": "000124",
+            "client_id": None,
+            "child_order_id": None,
+            "side": vm.OrderSide.UNKNOWN,
+            "algo_type": vm.AlgoType.UNKNOWN,
+            "status": vm.AlgoStatus.UNKNOWN,
+            "quantity": None,
+            "trigger_price": None,
+            "limit_price": None,
+            "tif": None,
+            "good_till_date_ms": None,
+            "working_type": exchange_models.WorkingType.UNKNOWN,
+            "reduce_only": None,
+            "close_position": None,
+            "update_time_ms": None,
+            "ownership": Ownership.FOREIGN,
+        }
+        values.update(changes)
+>       return vm.VenueAlgo.model_validate(values)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueAlgo
+E       working_type
+E         Input should be an instance of WorkingType [type=is_instance_of, input_value=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, input_type=WorkingType]
+E           For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of
+
+tests/unit/execution/test_venue_models.py:151: ValidationError
+_____ test_native_known_unsafe_stop_fields_are_invalid[reduce_only-False] ______
+
+field = 'reduce_only', value = False
+
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("tif", TimeInForce.IOC),
+            ("good_till_date_ms", 999),
+            ("limit_price", D(90)),
+            ("reduce_only", False),
+        ],
+    )
+    def test_native_known_unsafe_stop_fields_are_invalid(field: str, value: object) -> None:
+        result = recon.qualify_protective_fields(
+>           stop_fields_row(ContractVenue.OKX_SWAP, **{field: value})
+        )
+
+tests/unit/recon/test_compare.py:1212: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/recon/test_compare.py:1160: in stop_fields_row
+    return native.observed_algo(**fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+changes = {'scope': VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.OKX: 'OKX'>, segment=<ContractVenue.OKX_SWAP: 'OK... 'family': <ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, 'client_id': 'stpL0000000000000000000000000000', ...}
+
+    def observed_algo(**changes: object) -> vm.VenueAlgo:
+        values: dict[str, object] = {
+            "scope": scope(),
+            "key": InstrumentKey(ContractVenue.USD_M, "BTCUSDT"),
+            "family": ContractFamily.UNKNOWN,
+            "algo_id": "000124",
+            "client_id": None,
+            "child_order_id": None,
+            "side": vm.OrderSide.UNKNOWN,
+            "algo_type": vm.AlgoType.UNKNOWN,
+            "status": vm.AlgoStatus.UNKNOWN,
+            "quantity": None,
+            "trigger_price": None,
+            "limit_price": None,
+            "tif": None,
+            "good_till_date_ms": None,
+            "working_type": exchange_models.WorkingType.UNKNOWN,
+            "reduce_only": None,
+            "close_position": None,
+            "update_time_ms": None,
+            "ownership": Ownership.FOREIGN,
+        }
+        values.update(changes)
+>       return vm.VenueAlgo.model_validate(values)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueAlgo
+E       working_type
+E         Input should be an instance of WorkingType [type=is_instance_of, input_value=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, input_type=WorkingType]
+E           For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of
+
+tests/unit/execution/test_venue_models.py:151: ValidationError
+____________ test_unknown_stop_native_fields_stay_unknown[tif-None] ____________
+
+field = 'tif', value = None
+
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("tif", None),
+            ("reduce_only", None),
+            ("algo_type", vm.AlgoType.UNKNOWN),
+            ("status", AlgoStatus.UNKNOWN),
+        ],
+    )
+    def test_unknown_stop_native_fields_stay_unknown(field: str, value: object) -> None:
+>       result = recon.qualify_protective_fields(stop_fields_row(ContractVenue.USD_M, **{field: value}))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/recon/test_compare.py:1227: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/recon/test_compare.py:1160: in stop_fields_row
+    return native.observed_algo(**fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+changes = {'scope': VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M... 'family': <ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, 'client_id': 'stpL0000000000000000000000000000', ...}
+
+    def observed_algo(**changes: object) -> vm.VenueAlgo:
+        values: dict[str, object] = {
+            "scope": scope(),
+            "key": InstrumentKey(ContractVenue.USD_M, "BTCUSDT"),
+            "family": ContractFamily.UNKNOWN,
+            "algo_id": "000124",
+            "client_id": None,
+            "child_order_id": None,
+            "side": vm.OrderSide.UNKNOWN,
+            "algo_type": vm.AlgoType.UNKNOWN,
+            "status": vm.AlgoStatus.UNKNOWN,
+            "quantity": None,
+            "trigger_price": None,
+            "limit_price": None,
+            "tif": None,
+            "good_till_date_ms": None,
+            "working_type": exchange_models.WorkingType.UNKNOWN,
+            "reduce_only": None,
+            "close_position": None,
+            "update_time_ms": None,
+            "ownership": Ownership.FOREIGN,
+        }
+        values.update(changes)
+>       return vm.VenueAlgo.model_validate(values)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueAlgo
+E       working_type
+E         Input should be an instance of WorkingType [type=is_instance_of, input_value=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, input_type=WorkingType]
+E           For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of
+
+tests/unit/execution/test_venue_models.py:151: ValidationError
+________ test_unknown_stop_native_fields_stay_unknown[reduce_only-None] ________
+
+field = 'reduce_only', value = None
+
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("tif", None),
+            ("reduce_only", None),
+            ("algo_type", vm.AlgoType.UNKNOWN),
+            ("status", AlgoStatus.UNKNOWN),
+        ],
+    )
+    def test_unknown_stop_native_fields_stay_unknown(field: str, value: object) -> None:
+>       result = recon.qualify_protective_fields(stop_fields_row(ContractVenue.USD_M, **{field: value}))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/recon/test_compare.py:1227: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/recon/test_compare.py:1160: in stop_fields_row
+    return native.observed_algo(**fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+changes = {'scope': VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M... 'family': <ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, 'client_id': 'stpL0000000000000000000000000000', ...}
+
+    def observed_algo(**changes: object) -> vm.VenueAlgo:
+        values: dict[str, object] = {
+            "scope": scope(),
+            "key": InstrumentKey(ContractVenue.USD_M, "BTCUSDT"),
+            "family": ContractFamily.UNKNOWN,
+            "algo_id": "000124",
+            "client_id": None,
+            "child_order_id": None,
+            "side": vm.OrderSide.UNKNOWN,
+            "algo_type": vm.AlgoType.UNKNOWN,
+            "status": vm.AlgoStatus.UNKNOWN,
+            "quantity": None,
+            "trigger_price": None,
+            "limit_price": None,
+            "tif": None,
+            "good_till_date_ms": None,
+            "working_type": exchange_models.WorkingType.UNKNOWN,
+            "reduce_only": None,
+            "close_position": None,
+            "update_time_ms": None,
+            "ownership": Ownership.FOREIGN,
+        }
+        values.update(changes)
+>       return vm.VenueAlgo.model_validate(values)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueAlgo
+E       working_type
+E         Input should be an instance of WorkingType [type=is_instance_of, input_value=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, input_type=WorkingType]
+E           For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of
+
+tests/unit/execution/test_venue_models.py:151: ValidationError
+_______ test_unknown_stop_native_fields_stay_unknown[algo_type-UNKNOWN] ________
+
+field = 'algo_type', value = <OrderType.UNKNOWN: 'UNKNOWN'>
+
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("tif", None),
+            ("reduce_only", None),
+            ("algo_type", vm.AlgoType.UNKNOWN),
+            ("status", AlgoStatus.UNKNOWN),
+        ],
+    )
+    def test_unknown_stop_native_fields_stay_unknown(field: str, value: object) -> None:
+>       result = recon.qualify_protective_fields(stop_fields_row(ContractVenue.USD_M, **{field: value}))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/recon/test_compare.py:1227: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/recon/test_compare.py:1160: in stop_fields_row
+    return native.observed_algo(**fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+changes = {'scope': VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M... 'family': <ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, 'client_id': 'stpL0000000000000000000000000000', ...}
+
+    def observed_algo(**changes: object) -> vm.VenueAlgo:
+        values: dict[str, object] = {
+            "scope": scope(),
+            "key": InstrumentKey(ContractVenue.USD_M, "BTCUSDT"),
+            "family": ContractFamily.UNKNOWN,
+            "algo_id": "000124",
+            "client_id": None,
+            "child_order_id": None,
+            "side": vm.OrderSide.UNKNOWN,
+            "algo_type": vm.AlgoType.UNKNOWN,
+            "status": vm.AlgoStatus.UNKNOWN,
+            "quantity": None,
+            "trigger_price": None,
+            "limit_price": None,
+            "tif": None,
+            "good_till_date_ms": None,
+            "working_type": exchange_models.WorkingType.UNKNOWN,
+            "reduce_only": None,
+            "close_position": None,
+            "update_time_ms": None,
+            "ownership": Ownership.FOREIGN,
+        }
+        values.update(changes)
+>       return vm.VenueAlgo.model_validate(values)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueAlgo
+E       working_type
+E         Input should be an instance of WorkingType [type=is_instance_of, input_value=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, input_type=WorkingType]
+E           For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of
+
+tests/unit/execution/test_venue_models.py:151: ValidationError
+_________ test_unknown_stop_native_fields_stay_unknown[status-UNKNOWN] _________
+
+field = 'status', value = <AlgoStatus.UNKNOWN: 'UNKNOWN'>
+
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("tif", None),
+            ("reduce_only", None),
+            ("algo_type", vm.AlgoType.UNKNOWN),
+            ("status", AlgoStatus.UNKNOWN),
+        ],
+    )
+    def test_unknown_stop_native_fields_stay_unknown(field: str, value: object) -> None:
+>       result = recon.qualify_protective_fields(stop_fields_row(ContractVenue.USD_M, **{field: value}))
+                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/recon/test_compare.py:1227: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/recon/test_compare.py:1160: in stop_fields_row
+    return native.observed_algo(**fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+changes = {'scope': VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M... 'family': <ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, 'client_id': 'stpL0000000000000000000000000000', ...}
+
+    def observed_algo(**changes: object) -> vm.VenueAlgo:
+        values: dict[str, object] = {
+            "scope": scope(),
+            "key": InstrumentKey(ContractVenue.USD_M, "BTCUSDT"),
+            "family": ContractFamily.UNKNOWN,
+            "algo_id": "000124",
+            "client_id": None,
+            "child_order_id": None,
+            "side": vm.OrderSide.UNKNOWN,
+            "algo_type": vm.AlgoType.UNKNOWN,
+            "status": vm.AlgoStatus.UNKNOWN,
+            "quantity": None,
+            "trigger_price": None,
+            "limit_price": None,
+            "tif": None,
+            "good_till_date_ms": None,
+            "working_type": exchange_models.WorkingType.UNKNOWN,
+            "reduce_only": None,
+            "close_position": None,
+            "update_time_ms": None,
+            "ownership": Ownership.FOREIGN,
+        }
+        values.update(changes)
+>       return vm.VenueAlgo.model_validate(values)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueAlgo
+E       working_type
+E         Input should be an instance of WorkingType [type=is_instance_of, input_value=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, input_type=WorkingType]
+E           For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of
+
+tests/unit/execution/test_venue_models.py:151: ValidationError
+_ test_stop_qualification_rejects_mutated_native_fields_without_validator_bypass _
+
+    def test_stop_qualification_rejects_mutated_native_fields_without_validator_bypass() -> None:
+>       row = stop_fields_row()
+              ^^^^^^^^^^^^^^^^^
+
+tests/unit/recon/test_compare.py:1232: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/recon/test_compare.py:1160: in stop_fields_row
+    return native.observed_algo(**fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+changes = {'scope': VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M... 'family': <ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, 'client_id': 'stpL0000000000000000000000000000', ...}
+
+    def observed_algo(**changes: object) -> vm.VenueAlgo:
+        values: dict[str, object] = {
+            "scope": scope(),
+            "key": InstrumentKey(ContractVenue.USD_M, "BTCUSDT"),
+            "family": ContractFamily.UNKNOWN,
+            "algo_id": "000124",
+            "client_id": None,
+            "child_order_id": None,
+            "side": vm.OrderSide.UNKNOWN,
+            "algo_type": vm.AlgoType.UNKNOWN,
+            "status": vm.AlgoStatus.UNKNOWN,
+            "quantity": None,
+            "trigger_price": None,
+            "limit_price": None,
+            "tif": None,
+            "good_till_date_ms": None,
+            "working_type": exchange_models.WorkingType.UNKNOWN,
+            "reduce_only": None,
+            "close_position": None,
+            "update_time_ms": None,
+            "ownership": Ownership.FOREIGN,
+        }
+        values.update(changes)
+>       return vm.VenueAlgo.model_validate(values)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueAlgo
+E       working_type
+E         Input should be an instance of WorkingType [type=is_instance_of, input_value=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, input_type=WorkingType]
+E           For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of
+
+tests/unit/execution/test_venue_models.py:151: ValidationError
+=========================== short test summary info ============================
+FAILED tests/unit/recon/test_compare.py::test_generic_venue_stop_cannot_invent_missing_valid_stop_native_fields[USD_M]
+FAILED tests/unit/recon/test_compare.py::test_generic_venue_stop_cannot_invent_missing_valid_stop_native_fields[BYBIT_LINEAR]
+FAILED tests/unit/recon/test_compare.py::test_generic_venue_stop_cannot_invent_missing_valid_stop_native_fields[OKX_SWAP]
+FAILED tests/unit/recon/test_compare.py::test_generic_venue_stop_cannot_invent_missing_valid_stop_native_fields[KRAKEN_PF]
+FAILED tests/unit/recon/test_compare.py::test_known_other_reduce_only_conditionals_never_count_as_valid_stop[STOP]
+FAILED tests/unit/recon/test_compare.py::test_known_other_reduce_only_conditionals_never_count_as_valid_stop[TAKE_PROFIT]
+FAILED tests/unit/recon/test_compare.py::test_known_other_reduce_only_conditionals_never_count_as_valid_stop[TAKE_PROFIT_MARKET]
+FAILED tests/unit/recon/test_compare.py::test_known_other_reduce_only_conditionals_never_count_as_valid_stop[TRAILING_STOP_MARKET]
+FAILED tests/unit/recon/test_compare.py::test_native_known_unsafe_stop_fields_are_invalid[tif-IOC]
+FAILED tests/unit/recon/test_compare.py::test_native_known_unsafe_stop_fields_are_invalid[good_till_date_ms-999]
+FAILED tests/unit/recon/test_compare.py::test_native_known_unsafe_stop_fields_are_invalid[limit_price-value2]
+FAILED tests/unit/recon/test_compare.py::test_native_known_unsafe_stop_fields_are_invalid[reduce_only-False]
+FAILED tests/unit/recon/test_compare.py::test_unknown_stop_native_fields_stay_unknown[tif-None]
+FAILED tests/unit/recon/test_compare.py::test_unknown_stop_native_fields_stay_unknown[reduce_only-None]
+FAILED tests/unit/recon/test_compare.py::test_unknown_stop_native_fields_stay_unknown[algo_type-UNKNOWN]
+FAILED tests/unit/recon/test_compare.py::test_unknown_stop_native_fields_stay_unknown[status-UNKNOWN]
+FAILED tests/unit/recon/test_compare.py::test_stop_qualification_rejects_mutated_native_fields_without_validator_bypass
+17 failed, 25 passed in 2.88s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T20:37:29.887860+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 103460, "steps": {"snapshot": {"exit": 0, "seconds": 13.8, "tail": "{\"files\": 1439, \"directories\": 147, \"skipped\": 0}", "files": 1439, "directories": 147, "skipped": 0}, "install": {"exit": 0, "seconds": 3.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 4.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 17, "passed": 25}, "deselected": 0, "failures": [{"id": "tests/unit/recon/test_compare.py::test_generic_venue_stop_cannot_invent_missing_valid_stop_native_fields[USD_M]", "kind": "failed", "fingerprint": "5d15f5fbcd85b768e9196f2217744e1bf40ad0385b61209691aaf22673614a38", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueAlgo", "E       working_type", "E         Input should be an instance of WorkingType [type=is_instance_of, input_value=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, input_type=WorkingType]", "E           For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"]}, {"id": "tests/unit/recon/test_compare.py::test_generic_venue_stop_cannot_invent_missing_valid_stop_native_fields[BYBIT_LINEAR]", "kind": "failed", "fingerprint": "5d15f5fbcd85b768e9196f2217744e1bf40ad0385b61209691aaf22673614a38", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueAlgo", "E       working_type", "E         Input should be an instance of WorkingType [type=is_instance_of, input_value=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, input_type=WorkingType]", "E           For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"]}, {"id": "tests/unit/recon/test_compare.py::test_generic_venue_stop_cannot_invent_missing_valid_stop_native_fields[OKX_SWAP]", "kind": "failed", "fingerprint": "5d15f5fbcd85b768e9196f2217744e1bf40ad0385b61209691aaf22673614a38", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueAlgo", "E       working_type", "E         Input should be an instance of WorkingType [type=is_instance_of, input_value=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, input_type=WorkingType]", "E           For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"]}, {"id": "tests/unit/recon/test_compare.py::test_generic_venue_stop_cannot_invent_missing_valid_stop_native_fields[KRAKEN_PF]", "kind": "failed", "fingerprint": "5d15f5fbcd85b768e9196f2217744e1bf40ad0385b61209691aaf22673614a38", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueAlgo", "E       working_type", "E         Input should be an instance of WorkingType [type=is_instance_of, input_value=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, input_type=WorkingType]", "E           For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"]}, {"id": "tests/unit/recon/test_compare.py::test_known_other_reduce_only_conditionals_never_count_as_valid_stop[STOP]", "kind": "failed", "fingerprint": "5d15f5fbcd85b768e9196f2217744e1bf40ad0385b61209691aaf22673614a38", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueAlgo", "E       working_type", "E         Input should be an instance of WorkingType [type=is_instance_of, input_value=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, input_type=WorkingType]", "E           For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"]}, {"id": "tests/unit/recon/test_compare.py::test_known_other_reduce_only_conditionals_never_count_as_valid_stop[TAKE_PROFIT]", "kind": "failed", "fingerprint": "5d15f5fbcd85b768e9196f2217744e1bf40ad0385b61209691aaf22673614a38", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueAlgo", "E       working_type", "E         Input should be an instance of WorkingType [type=is_instance_of, input_value=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, input_type=WorkingType]", "E           For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"]}, {"id": "tests/unit/recon/test_compare.py::test_known_other_reduce_only_conditionals_never_count_as_valid_stop[TAKE_PROFIT_MARKET]", "kind": "failed", "fingerprint": "5d15f5fbcd85b768e9196f2217744e1bf40ad0385b61209691aaf22673614a38", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueAlgo", "E       working_type", "E         Input should be an instance of WorkingType [type=is_instance_of, input_value=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, input_type=WorkingType]", "E           For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"]}, {"id": "tests/unit/recon/test_compare.py::test_known_other_reduce_only_conditionals_never_count_as_valid_stop[TRAILING_STOP_MARKET]", "kind": "failed", "fingerprint": "5d15f5fbcd85b768e9196f2217744e1bf40ad0385b61209691aaf22673614a38", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueAlgo", "E       working_type", "E         Input should be an instance of WorkingType [type=is_instance_of, input_value=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, input_type=WorkingType]", "E           For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"]}, {"id": "tests/unit/recon/test_compare.py::test_native_known_unsafe_stop_fields_are_invalid[tif-IOC]", "kind": "failed", "fingerprint": "5d15f5fbcd85b768e9196f2217744e1bf40ad0385b61209691aaf22673614a38", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueAlgo", "E       working_type", "E         Input should be an instance of WorkingType [type=is_instance_of, input_value=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, input_type=WorkingType]", "E           For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"]}, {"id": "tests/unit/recon/test_compare.py::test_native_known_unsafe_stop_fields_are_invalid[good_till_date_ms-999]", "kind": "failed", "fingerprint": "5d15f5fbcd85b768e9196f2217744e1bf40ad0385b61209691aaf22673614a38", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueAlgo", "E       working_type", "E         Input should be an instance of WorkingType [type=is_instance_of, input_value=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, input_type=WorkingType]", "E           For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"]}, {"id": "tests/unit/recon/test_compare.py::test_native_known_unsafe_stop_fields_are_invalid[limit_price-value2]", "kind": "failed", "fingerprint": "5d15f5fbcd85b768e9196f2217744e1bf40ad0385b61209691aaf22673614a38", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueAlgo", "E       working_type", "E         Input should be an instance of WorkingType [type=is_instance_of, input_value=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, input_type=WorkingType]", "E           For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"]}, {"id": "tests/unit/recon/test_compare.py::test_native_known_unsafe_stop_fields_are_invalid[reduce_only-False]", "kind": "failed", "fingerprint": "5d15f5fbcd85b768e9196f2217744e1bf40ad0385b61209691aaf22673614a38", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueAlgo", "E       working_type", "E         Input should be an instance of WorkingType [type=is_instance_of, input_value=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, input_type=WorkingType]", "E           For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"]}, {"id": "tests/unit/recon/test_compare.py::test_unknown_stop_native_fields_stay_unknown[tif-None]", "kind": "failed", "fingerprint": "5d15f5fbcd85b768e9196f2217744e1bf40ad0385b61209691aaf22673614a38", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueAlgo", "E       working_type", "E         Input should be an instance of WorkingType [type=is_instance_of, input_value=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, input_type=WorkingType]", "E           For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"]}, {"id": "tests/unit/recon/test_compare.py::test_unknown_stop_native_fields_stay_unknown[reduce_only-None]", "kind": "failed", "fingerprint": "5d15f5fbcd85b768e9196f2217744e1bf40ad0385b61209691aaf22673614a38", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueAlgo", "E       working_type", "E         Input should be an instance of WorkingType [type=is_instance_of, input_value=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, input_type=WorkingType]", "E           For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"]}, {"id": "tests/unit/recon/test_compare.py::test_unknown_stop_native_fields_stay_unknown[algo_type-UNKNOWN]", "kind": "failed", "fingerprint": "5d15f5fbcd85b768e9196f2217744e1bf40ad0385b61209691aaf22673614a38", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueAlgo", "E       working_type", "E         Input should be an instance of WorkingType [type=is_instance_of, input_value=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, input_type=WorkingType]", "E           For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"]}, {"id": "tests/unit/recon/test_compare.py::test_unknown_stop_native_fields_stay_unknown[status-UNKNOWN]", "kind": "failed", "fingerprint": "5d15f5fbcd85b768e9196f2217744e1bf40ad0385b61209691aaf22673614a38", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueAlgo", "E       working_type", "E         Input should be an instance of WorkingType [type=is_instance_of, input_value=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, input_type=WorkingType]", "E           For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"]}, {"id": "tests/unit/recon/test_compare.py::test_stop_qualification_rejects_mutated_native_fields_without_validator_bypass", "kind": "failed", "fingerprint": "5d15f5fbcd85b768e9196f2217744e1bf40ad0385b61209691aaf22673614a38", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for VenueAlgo", "E       working_type", "E         Input should be an instance of WorkingType [type=is_instance_of, input_value=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, input_type=WorkingType]", "E           For further information visit https://errors.pydantic.dev/2.13/v/is_instance_of"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/recon/test_compare.py::test_generic_venue_stop_cannot_invent_missing_valid_stop_native_fields[USD_M]
+  - failed: tests/unit/recon/test_compare.py::test_generic_venue_stop_cannot_invent_missing_valid_stop_native_fields[BYBIT_LINEAR]
+  - failed: tests/unit/recon/test_compare.py::test_generic_venue_stop_cannot_invent_missing_valid_stop_native_fields[OKX_SWAP]
+  - failed: tests/unit/recon/test_compare.py::test_generic_venue_stop_cannot_invent_missing_valid_stop_native_fields[KRAKEN_PF]
+  - failed: tests/unit/recon/test_compare.py::test_known_other_reduce_only_conditionals_never_count_as_valid_stop[STOP]
+  - failed: tests/unit/recon/test_compare.py::test_known_other_reduce_only_conditionals_never_count_as_valid_stop[TAKE_PROFIT]
+  - failed: tests/unit/recon/test_compare.py::test_known_other_reduce_only_conditionals_never_count_as_valid_stop[TAKE_PROFIT_MARKET]
+  - failed: tests/unit/recon/test_compare.py::test_known_other_reduce_only_conditionals_never_count_as_valid_stop[TRAILING_STOP_MARKET]
+  - failed: tests/unit/recon/test_compare.py::test_native_known_unsafe_stop_fields_are_invalid[tif-IOC]
+  - failed: tests/unit/recon/test_compare.py::test_native_known_unsafe_stop_fields_are_invalid[good_till_date_ms-999]
+  - failed: tests/unit/recon/test_compare.py::test_native_known_unsafe_stop_fields_are_invalid[limit_price-value2]
+  - failed: tests/unit/recon/test_compare.py::test_native_known_unsafe_stop_fields_are_invalid[reduce_only-False]
+  - failed: tests/unit/recon/test_compare.py::test_unknown_stop_native_fields_stay_unknown[tif-None]
+  - failed: tests/unit/recon/test_compare.py::test_unknown_stop_native_fields_stay_unknown[reduce_only-None]
+  - failed: tests/unit/recon/test_compare.py::test_unknown_stop_native_fields_stay_unknown[algo_type-UNKNOWN]
+  - failed: tests/unit/recon/test_compare.py::test_unknown_stop_native_fields_stay_unknown[status-UNKNOWN]
+  - failed: tests/unit/recon/test_compare.py::test_stop_qualification_rejects_mutated_native_fields_without_validator_bypass
+RED P5-E3-VENUE-HISTORY-NEW42: pytest-B: 18 finding(s)

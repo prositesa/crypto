@@ -1,0 +1,31 @@
+[
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "deploy/router/trader_release.py",
+      "tests/unit/deploy/test_release_tool.py"
+    ],
+    "exit": 1,
+    "stdout": "unused-import: [*] `typing.cast` imported but unused\n  --> deploy\\router\\trader_release.py:28:62\n   |\n26 | from dataclasses import dataclass, fields\n27 | from pathlib import Path\n28 | from typing import TYPE_CHECKING, BinaryIO, Final, Protocol, cast\n   |                                                              ^^^^\n29 |\n30 | from deploy.router import release_manifest as rm\n   |\nhelp: Remove unused import: `typing.cast`\n   |\n27 | from pathlib import Path\n   - from typing import TYPE_CHECKING, BinaryIO, Final, Protocol, cast\n28 + from typing import TYPE_CHECKING, BinaryIO, Final, Protocol\n29 |\n   |\n\ntyping-only-standard-library-import: Move standard library import `collections.abc.Iterator` into a type-checking block\n  --> tests\\unit\\deploy\\test_release_tool.py:15:29\n   |\n13 | import os\n14 | import subprocess\n15 | from collections.abc import Iterator\n   |                             ^^^^^^^^\n16 | from dataclasses import replace\n17 | from pathlib import Path\n   |\nhelp: Move into type-checking block\n\nFound 2 errors.\n[*] 1 fixable with the `--fix` option (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n",
+    "stderr": "",
+    "source_sha256": "d0f5cb3f59a7ff8501caf4cc579160cea01c3f94efeb75bb164c4e9063a38451",
+    "test_sha256": "2292c6e1f0feb3e340857f950d555b865101e4d55abb467d3ead146560d1be6a"
+  },
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "--check",
+      "--no-cache",
+      "deploy/router/trader_release.py",
+      "tests/unit/deploy/test_release_tool.py"
+    ],
+    "exit": 0,
+    "stdout": "2 files already formatted\n",
+    "stderr": "",
+    "source_sha256": "d0f5cb3f59a7ff8501caf4cc579160cea01c3f94efeb75bb164c4e9063a38451",
+    "test_sha256": "2292c6e1f0feb3e340857f950d555b865101e4d55abb467d3ead146560d1be6a"
+  }
+]

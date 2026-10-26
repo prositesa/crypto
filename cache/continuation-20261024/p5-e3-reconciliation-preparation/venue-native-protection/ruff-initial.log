@@ -1,0 +1,171 @@
+boolean-type-hint-positional-argument: Boolean-typed positional argument in function definition
+   --> src\trader_domain\venue_protection.py:203:23
+    |
+201 |         return value
+202 |
+203 |     def require(self, value: bool | None, name: str) -> None:
+    |                       ^^^^^
+204 |         if value is False:
+205 |             self.invalid.append(name)
+    |
+help: Consider adding `@typing.override` if changing the function signature would violate the Liskov Substitution Principle
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+   --> src\trader_domain\venue_protection.py:244:56
+    |
+242 |         held = []
+243 |         for pair in self.native_fields:
+244 |             if type(pair) is not tuple or len(pair) != 2 or pair[0] not in _FIELDS:
+    |                                                        ^
+245 |                 raise ValueError("PROTECTION_FIELDS_TYPE")
+246 |             names.append(pair[0])
+    |
+
+complex-structure: `_assess` is too complex (17 > 12)
+   --> src\trader_domain\venue_protection.py:456:5
+    |
+456 | def _assess(evidence: ProtectionEvidence) -> _Assessment:
+    |     ^^^^^^^
+457 |     row = evidence.row
+458 |     if not evidence.result.outcome.data_trustworthy or row is None or evidence.unknown:
+    |
+
+too-many-branches: Too many branches (19 > 12)
+   --> src\trader_domain\venue_protection.py:456:5
+    |
+456 | def _assess(evidence: ProtectionEvidence) -> _Assessment:
+    |     ^^^^^^^
+457 |     row = evidence.row
+458 |     if not evidence.result.outcome.data_trustworthy or row is None or evidence.unknown:
+    |
+
+collapsible-if: [*] Use a single `if` statement instead of nested `if` statements
+   --> src\trader_domain\venue_protection.py:504:5
+    |
+502 |           if row.close_position is True and not assessed.whole_position:
+503 |               assessed = replace(assessed, invalid=(*assessed.invalid, "native_close_position"))
+504 | /     if (
+505 | |         type(row) is VenueAlgo
+506 | |         and row.trigger_price is not None
+507 | |         and assessed.trigger_price is not None
+508 | |     ):
+509 | |         if row.trigger_price != assessed.trigger_price:
+    | |_______________________________________________________^
+510 |               return replace(assessed, invalid=(*assessed.invalid, "trigger_binding"))
+511 |       return assessed
+    |
+help: Combine `if` statements using `and`
+    |
+507 |         and assessed.trigger_price is not None
+    -     ):
+    -         if row.trigger_price != assessed.trigger_price:
+    -             return replace(assessed, invalid=(*assessed.invalid, "trigger_binding"))
+508 +     ) and row.trigger_price != assessed.trigger_price:
+509 +         return replace(assessed, invalid=(*assessed.invalid, "trigger_binding"))
+510 |     return assessed
+    |
+
+complex-structure: `_select` is too complex (18 > 12)
+   --> src\trader_domain\venue_protection.py:520:5
+    |
+520 | def _select(
+    |     ^^^^^^^
+521 |     row: NativeRow, payload: object
+522 | ) -> tuple[tuple[tuple[str, NativeScalar], ...], tuple[str, ...]]:
+    |
+
+too-many-return-statements: Too many return statements (11 > 6)
+   --> src\trader_domain\venue_protection.py:520:5
+    |
+520 | def _select(
+    |     ^^^^^^^
+521 |     row: NativeRow, payload: object
+522 | ) -> tuple[tuple[tuple[str, NativeScalar], ...], tuple[str, ...]]:
+    |
+
+too-many-branches: Too many branches (18 > 12)
+   --> src\trader_domain\venue_protection.py:520:5
+    |
+520 | def _select(
+    |     ^^^^^^^
+521 |     row: NativeRow, payload: object
+522 | ) -> tuple[tuple[tuple[str, NativeScalar], ...], tuple[str, ...]]:
+    |
+
+ambiguous-variable-name: Ambiguous variable name: `O`
+  --> tests\unit\venues\test_protection_evidence.py:28:1
+   |
+26 | D = Decimal
+27 | B = ContractVenue.BYBIT_LINEAR
+28 | O = ContractVenue.OKX_SWAP
+   | ^
+29 | P = ContractVenue.KRAKEN_PF
+30 | CID = "stpL00" + "0" * 26
+   |
+
+pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`
+   --> tests\unit\venues\test_protection_evidence.py:205:5
+    |
+204 | @pytest.mark.parametrize(
+205 |     "segment,field,value",
+    |     ^^^^^^^^^^^^^^^^^^^^^
+206 |     [
+207 |         (B, "orderType", "Limit"),
+    |
+help: Use a `tuple` for the first argument
+
+pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`
+   --> tests\unit\venues\test_protection_evidence.py:252:5
+    |
+251 | @pytest.mark.parametrize(
+252 |     "segment,field",
+    |     ^^^^^^^^^^^^^^^
+253 |     [
+254 |         (B, "closeOnTrigger"),
+    |
+help: Use a `tuple` for the first argument
+
+pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`
+   --> tests\unit\venues\test_protection_evidence.py:311:5
+    |
+310 | @pytest.mark.parametrize(
+311 |     "segment,field,value",
+    |     ^^^^^^^^^^^^^^^^^^^^^
+312 |     [
+313 |         (B, "closeOnTrigger", "true"),
+    |
+help: Use a `tuple` for the first argument
+
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\venues\test_protection_evidence.py:334:24
+    |
+332 |     body = payload(segment)
+333 |     item(body, segment)[field] = value
+334 |     with pytest.raises(ValueError):
+    |                        ^^^^^^^^^^
+335 |         protection.parse_protection(read(native_row(segment)), body)
+    |
+
+pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`
+   --> tests\unit\venues\test_protection_evidence.py:376:5
+    |
+375 | @pytest.mark.parametrize(
+376 |     "field,value",
+    |     ^^^^^^^^^^^^^
+377 |     [
+378 |         ("order_type", OrderType.LIMIT),
+    |
+help: Use a `tuple` for the first argument
+
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\venues\test_protection_evidence.py:426:24
+    |
+424 |     assert observed.row is not None
+425 |     object.__setattr__(observed.row, "quantity", 4.0)
+426 |     with pytest.raises(ValueError):
+    |                        ^^^^^^^^^^
+427 |         _ = observed.form
+    |
+
+Found 15 errors.
+[*] 1 fixable with the `--fix` option (4 hidden fixes can be enabled with the `--unsafe-fixes` option).

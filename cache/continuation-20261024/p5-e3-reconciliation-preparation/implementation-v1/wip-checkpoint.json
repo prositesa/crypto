@@ -1,24 +1,37 @@
 {
-  "status": "WIP_NOT_FROZEN",
-  "source_sha256": "0aa0c2ec2a0cd73ed92e75b6e76a2a5b80fcfb559c560b5d08f444a1a38207b2",
-  "lines": 1699,
-  "owned_files_written": [
-    "src/trader_domain/recon_model.py",
-    "tests/unit/recon/__init__.py"
+  "status": "WIP_OWN6_COMPLETE_STATIC_PENDING",
+  "source": [
+    {
+      "path": "src/trader_domain/recon_model.py",
+      "sha256": "d579a521db3fb6d56014df50969d3ae2dfe868b9ec9c8e54112f18d57a36c4da",
+      "lines": 2652
+    },
+    {
+      "path": "tests/unit/recon/__init__.py",
+      "sha256": "65554370006609c399574bfcbfb79fbddbf78506d05dd165272a380e19506f8f",
+      "lines": 1
+    },
+    {
+      "path": "tests/unit/recon/test_compare.py",
+      "sha256": "ad2443beccc0ba1b3801209ab8395a41d6daa4b2e126ea108d5c7427e3bb5900",
+      "lines": 319
+    },
+    {
+      "path": "tests/unit/recon/test_decisions.py",
+      "sha256": "16b73a432a2f8525b443ddb89c571e2f63af5cb1e5bc2c52fc63632898edae12",
+      "lines": 266
+    },
+    {
+      "path": "tests/unit/recon/test_quarantine.py",
+      "sha256": "f00dc0fac18b8ef8b055bd4272ff110a88751a972a98495f2cfa9a104fa62125",
+      "lines": 174
+    },
+    {
+      "path": "tests/unit/recon/test_reconcile_properties.py",
+      "sha256": "399d06718a486c44ca2f8fd825517d84af037ac5aa2ac392c017b0d46ff642fc",
+      "lines": 125
+    }
   ],
   "native_runs": 0,
-  "remaining": [
-    "tests four modules",
-    "Ruff/format/mypy",
-    "boundary hardening",
-    "named unimplemented plan rows"
-  ],
-  "unproven": [
-    "OKX absence retention",
-    "RC-P06 armed/quarantine/orphan cancellation",
-    "RC-P08 required TP",
-    "wallet/income flow attribution",
-    "stream E/T join",
-    "mutation identities M5-31/45/46/47"
-  ]
+  "ruff_remaining": 0
 }

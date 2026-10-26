@@ -15,7 +15,7 @@ is carried from the bound original instrument, never inferred from its symbol.
 
 from dataclasses import dataclass, replace
 from decimal import Context, Decimal, localcontext
-from enum import StrEnum
+from enum import Enum, StrEnum
 from typing import Final
 
 from trader_domain.contract_family import ContractFamily, ContractVenue
@@ -36,6 +36,8 @@ from trader_domain.risk_intent import OrderKind, RiskBook, TimeInForce
 from trader_domain.risk_verdict import (
     ApprovedOrderIntent,
     ApprovedProtectionIntent,
+    GateReport,
+    LimitUse,
     RiskVerdict,
     StopPlan,
     VerdictDecision,
@@ -1832,6 +1834,88 @@ def _intent_request(request: PlannedRequest) -> PlannedRequest:
     return type(request).model_validate(request, strict=True)
 
 
+def _verdict_fields(value: RiskVerdict | LimitUse | GateReport) -> dict[str, object]:
+    if type(value) not in {RiskVerdict, LimitUse, GateReport}:
+        raise ValueError("E2_INVALID_VERDICT")
+    fields = type(value).model_fields
+    raw = value.__dict__
+    supplied = value.__pydantic_fields_set__
+    if (
+        type(raw) is not dict
+        or any(type(name) is not str for name in raw)
+        or raw.keys() != fields.keys()
+    ):
+        raise ValueError("E2_INVALID_VERDICT")
+    if (
+        type(supplied) is not set
+        or any(type(name) is not str for name in supplied)
+        or not supplied <= fields.keys()
+        or value.__pydantic_extra__ is not None
+        or value.__pydantic_private__ is not None
+    ):
+        raise ValueError("E2_INVALID_VERDICT")
+    return dict(raw)
+
+
+def _verdict_leaf(value: object) -> object:
+    def native(item: object) -> bool:
+        return item is None or type(item) in {bool, int, str, Decimal} or isinstance(item, Enum)
+
+    if native(value):
+        return value
+    if type(value) is tuple and all(native(item) for item in value):
+        return value
+    raise ValueError("E2_INVALID_VERDICT")
+
+
+def _verdict_payload(value: RiskVerdict | LimitUse | GateReport) -> dict[str, object]:
+    """Snapshot declared native data without serializing a possibly corrupt model."""
+    payload: dict[str, object] = {}
+    for name, item in _verdict_fields(value).items():
+        if type(value) is RiskVerdict and name == "utilization":
+            if type(item) is not tuple:
+                raise ValueError("E2_INVALID_VERDICT")
+            uses = []
+            for use in item:
+                if not isinstance(use, LimitUse) or type(use) is not LimitUse:
+                    raise ValueError("E2_INVALID_VERDICT")
+                uses.append(_verdict_payload(use))
+            payload[name] = tuple(uses)
+        elif type(value) is RiskVerdict and name == "gates" and item is not None:
+            if not isinstance(item, GateReport) or type(item) is not GateReport:
+                raise ValueError("E2_INVALID_VERDICT")
+            payload[name] = _verdict_payload(item)
+        else:
+            payload[name] = _verdict_leaf(item)
+    return payload
+
+
+def _same_verdict_values(original: object, validated: object) -> bool:
+    if type(original) is not type(validated):
+        return False
+    if isinstance(original, dict) and isinstance(validated, dict):
+        return original.keys() == validated.keys() and all(
+            _same_verdict_values(item, validated[name]) for name, item in original.items()
+        )
+    if isinstance(original, tuple) and isinstance(validated, tuple):
+        return len(original) == len(validated) and all(
+            _same_verdict_values(left, right)
+            for left, right in zip(original, validated, strict=True)
+        )
+    return original == validated
+
+
+def _intent_verdict(value: object) -> RiskVerdict:
+    """Revalidate a fresh native snapshot; schema coercion never repairs E2 evidence."""
+    if not isinstance(value, RiskVerdict) or type(value) is not RiskVerdict:
+        raise ValueError("E2_INVALID_VERDICT")
+    payload = _verdict_payload(value)
+    copied = RiskVerdict.model_validate(payload, strict=True)
+    if not _same_verdict_values(payload, _verdict_payload(copied)):
+        raise ValueError("E2_INVALID_VERDICT")
+    return copied
+
+
 def _safety_request(request: PlannedRequest) -> bool:
     if type(request) is CancelRequest:
         return True
@@ -1886,7 +1970,7 @@ class IntentRecord:
 
     def _copy_verdict(self) -> None:
         if self.verdict is not None:
-            verdict = RiskVerdict.model_validate(self.verdict, strict=True)
+            verdict = _intent_verdict(self.verdict)
             if (verdict.intent_id, verdict.book, verdict.venue) != (
                 self.intent_id,
                 self.scope.book,
@@ -2144,7 +2228,7 @@ def _intent_dispatch(
         recheck = evidence.recheck
         if type(recheck) is not RiskVerdict:
             raise ValueError("E2_MISSING_RECHECK")
-        recheck = RiskVerdict.model_validate(recheck, strict=True)
+        recheck = _intent_verdict(recheck)
         stale = not (
             evidence.verdict_observed_utc_ns
             <= evidence.observed_utc_ns
@@ -2179,7 +2263,7 @@ def _intent_decision(
         return record, (RiskCode.DUPLICATE_INTENT,)
     if _intent_expired(record, evidence.observed_utc_ns):
         return replace(record, state=IntentState.EXPIRED), (IntentEffectKind.RELEASE_RESERVATION,)
-    verdict = RiskVerdict.model_validate(evidence.verdict, strict=True)
+    verdict = _intent_verdict(evidence.verdict)
     state = (
         IntentState.REJECTED
         if verdict.decision is VerdictDecision.REJECTED

@@ -1,0 +1,25 @@
+{
+  "head": "1cfc9f1c517c9f5f3df6fb9483aec1ea6801ec14",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L9-SUPERVISOR-FIXED-SOURCE\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "L9-SUPERVISOR-FIXED-AFFECTED",
+    "--",
+    "tests/unit/deploy/test_supervisor.py::test_restart_reset_ten_minutes_and_expire_one_hour",
+    "tests/unit/deploy/test_supervisor.py::test_real_exited_child_is_reaped_once_and_applies_exit78_policy",
+    "tests/unit/deploy/test_supervisor.py::test_harden_and_service_launch_refuse_nonroot_before_side_effects",
+    "tests/unit/deploy/test_supervisor.py::test_healthy_clock_beyond_ten_minutes_never_gets_timeout_flag",
+    "tests/unit/deploy/test_supervisor.py::test_core_owned_regular_file_swap_to_fifo_refuses_without_blocking",
+    "tests/unit/deploy/test_supervisor.py::test_clock_gate_build_mark_stability_and_timeout",
+    "tests/unit/deploy/test_supervisor.py::test_clock_gate_step_back_and_slow_offset_drift_reset_window",
+    "tests/unit/deploy/test_supervisor.py::test_secure_directory_atomic_mode_and_refusals",
+    "tests/unit/deploy/test_supervisor.py::test_heartbeat_native_integer_freshness_and_process_generation",
+    "tests/unit/deploy/test_supervisor.py::test_status_clock_mark_and_clock_gate_use_actual_supplied_inputs",
+    "tests/unit/deploy/test_supervisor.py::test_repeated_exit78_always_retries_five_minutes_without_crash_pollution"
+  ]
+}

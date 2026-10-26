@@ -1,0 +1,119 @@
+{
+  "reviewer": "/root/phase8_gemini/e2_nested_review; independent delta reviewer",
+  "utc": "2026-10-26T16:02:39.915090+00:00",
+  "status": "SOURCE_DELTA_CLOSED0_NATIVE11_PENDING_ROOT",
+  "findings": [],
+  "scope": "Only three method deltas, three failed oracle corrections and two new tests; full-source review51ce reused. No unchanged1100line/E3/source audit replay.",
+  "declared_archive": {
+    "head": "1cfc9f1c517c9f5f3df6fb9483aec1ea6801ec14",
+    "files": 1473,
+    "zip_sha256": "9ddcf3d6fee9cf34a7c8700f5052df2b759ed7f7c79f401caad5f3ce8f521405",
+    "qualifier": "ROOT supplied frozen archive identity; actualowned2pins matched ready/proof/root-archive-pins; no Git/archive replay"
+  },
+  "actual_owned_pins": {
+    "deploy/router/supervisor.py": "fdf77801b3884f7811c84b06c3bcc2ca27df72918c3c69e508eaa905c2bc9ef4",
+    "tests/unit/deploy/test_supervisor.py": "aec6dd2055a359477ee237e2bdecd9c99869d9d829923f3c3856a46b86149bf6"
+  },
+  "evidence_pins": {
+    "ready.json": "8bb06acb68473084dcd25e36c5e4dc0611959addd85c7675ed0a5667d71b4635",
+    "delta-proof.json": "aee0be6beea29620e916e549227875374760762c76b191a595e49e095aa2870b",
+    "selection.json": "50c83d081fdf9b04c82736e75b5aae6f48ca2a118dcf6eeb558f1f9b89c9337d",
+    "root-archive-pins.json": "1e8638929f91897fa72eee21d01077120369f5e9f56de6390da1b386047e9610"
+  },
+  "reused_full_review_sha256": "51ce9cd6ed2f7e6dbfa99148d3e0299668eafa5770efa97ff84ee00fc8d895d2",
+  "resolution": [
+    {
+      "id": "L9-P8-01",
+      "path": "deploy/router/supervisor.py:123; tests/unit/deploy/test_supervisor.py:117",
+      "result": "Source/oracle fixed; native pending",
+      "evidence": "Expired ordinary crash pruning now precedes EXIT78 return, so4210s expires all601..610 history and correct count0.78 never increments/appends or reaches CRASH_LOOP. AST-unchanged repeated78 recent-history witness retained. Earlier minimal suggestion was not mandatory; moving pruning is directly consistent with one-hour history semantics."
+    },
+    {
+      "id": "L9-P8-02",
+      "path": "tests/unit/deploy/test_supervisor.py:692",
+      "result": "Oracle fixed; native pending",
+      "evidence": "First real78 now requires failures0 and empty crash history; reaping-once, actual child/log/305s deadline and cleanup assertions retained."
+    },
+    {
+      "id": "L9-P8-03",
+      "path": "deploy/router/supervisor.py:153; tests/unit/deploy/test_supervisor.py:750",
+      "result": "Source/regression fixed; native pending",
+      "evidence": "Existing stability predicate wins before unsatisfied600s fallback. Healthy30/600/601/1200/3600s trace keeps timed_outfalse. True below-floor600s fallback stays flagged after631s stability. Constants/backward-step/drift behavior unchanged."
+    },
+    {
+      "id": "L9-P8-04",
+      "path": "deploy/router/supervisor.py:404; tests/unit/deploy/test_supervisor.py:767",
+      "result": "Source/FD-witness fixed; native pending",
+      "evidence": "NONBLOCK+NOFOLLOW+CLOEXEC avoids FIFO open wait. Opened FD fstat checks regular/exactuid/nlink1/exactmode, then pathname recheck+inode match+boundedread; finally closes descriptor. New isolated child actually swaps regular to FIFO immediately before originalos.open and confirms openedFIFO, then restores regularpathname before productfstat. Exact ownership-refusal expectation distinguishes new FD validation from existing later inode rejection. Missing NONBLOCK would trip2s alarm; existing parent pidfd/log collection bounds5s and kills/reaps on bound. Synthetic test candidate only, no nativeexecution or IMAGE/UID/caps proof claimed."
+    },
+    {
+      "id": "ACTUAL-FIRST43-NONROOT-ORACLE",
+      "path": "deploy/router/supervisor.py:802; tests/unit/deploy/test_supervisor.py:460",
+      "result": "Oracle fixed; native pending",
+      "evidence": "runtime.listen checks geteuid before endpoint side effects and raises control ownership refused. New anchored regex matches actual guard; unchanged harden_root/start root-refusal/nochild assertions preserve original safety predicates."
+    }
+  ],
+  "inverse_identity": {
+    "deploy/router/supervisor.py": {
+      "old_all_functions": 60,
+      "all_old_retained": true,
+      "changed_old": [
+        "RestartPolicy.exited",
+        "ClockGate.ready",
+        "SafeDirectory.read"
+      ],
+      "exact_old_all_functions": 57,
+      "added": [],
+      "old_assertions": 0,
+      "new_assertions": 0,
+      "whole_module_inverse_bytes_and_AST_exact": true
+    },
+    "tests/unit/deploy/test_supervisor.py": {
+      "old_all_functions": 37,
+      "all_old_retained": true,
+      "changed_old": [
+        "test_restart_reset_ten_minutes_and_expire_one_hour",
+        "test_harden_and_service_launch_refuse_nonroot_before_side_effects",
+        "test_real_exited_child_is_reaped_once_and_applies_exit78_policy"
+      ],
+      "exact_old_all_functions": 34,
+      "added": [
+        "test_healthy_clock_beyond_ten_minutes_never_gets_timeout_flag",
+        "test_core_owned_regular_file_swap_to_fifo_refuses_without_blocking"
+      ],
+      "old_assertions": 122,
+      "new_assertions": 135,
+      "old_top_level_tests": 28,
+      "old_top_level_test_AST_exact": 25,
+      "new_top_level_tests": 30,
+      "old_helpers_AST_exact": 9,
+      "whole_module_inverse_bytes_and_AST_exact": true
+    }
+  },
+  "selection": {
+    "unique_existing_selectors": 11,
+    "scope": "3 priorFAILED+2firstnew+6priorPASS whose actual method input paths changed",
+    "not_rerun": "34 other retained originalPASS; no fresh43/45 PASS claim"
+  },
+  "protected_ROOT_dashboard4_pins_exact": {
+    "src/trader/config/bootstrap.py": "61c0a90c960778abbd80bfb5fc7e729c9c9dd2f74487927db13d6020f36133e8",
+    "src/trader/admin/ctl/virtual_account.py": "7a0f6703801da32f82982b68ec092c97e14c67bca2493783a03179556dbb021e",
+    "tests/unit/config/test_bootstrap.py": "5e393847c39fd1021c8f51bf1664c2e66eba92820af84aefecf5992aac50c6f6",
+    "tests/unit/ctl/test_virtual_account_wiring.py": "7bf0ea407c877977af5a3c6d4d7d23ab306ec8f0dd389f5d1f271f390c395b50"
+  },
+  "static": "Saved Ruff/format/mypy GREEN hashes matched; no rerun by reviewer.",
+  "native_disposition": "ROOT firstFIXED11 pending at review. Original43 actual40PASS+3FAIL rawdcdeb23a/source631b/1473/ZIPcbc00 retained explicitly RED. Source delta has no new findings, but integrated native acceptance remains pending ROOT actual verdict.",
+  "open_acceptance": [
+    "L9/Phase6 OPEN.",
+    "C1-C7/IMAGE/PID1/registry/release/portal/TLS/wrappers/health/UID-caps/native gates/integrated batch/deployment remain governed by original review/ROOT; no authority inferred.",
+    "Separate ROOT dashboardhost4 unchanged;39PASS/e7fb3a15 independent review retained."
+  ],
+  "reviewer_actions": {
+    "source_edits": 0,
+    "native_Docker_or_product_imports": 0,
+    "Git_HANDOFF_memory": 0,
+    "writes": [
+      "canonical first-native-and-peer-repair-v3/review/by-peer.json only"
+    ]
+  }
+}

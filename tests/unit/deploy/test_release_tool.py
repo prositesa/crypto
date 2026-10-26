@@ -503,3 +503,89 @@ def test_failed_create_never_removes_replacement_directory(
         root.create(name)
     assert (root.path / name / "foreign-marker").read_bytes() == b"retained"
     assert (root.path / "retained-original").is_dir()
+
+
+def test_failed_first_stage_stat_preserves_unknown_inode_without_poisoning_next_install(
+    root: release.Directory, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    original = release.os.stat
+    created: list[tuple[str, tuple[int, int]]] = []
+
+    def fail_once(path: Any, *args: Any, **kwargs: Any) -> os.stat_result:
+        if (
+            isinstance(path, str)
+            and path.startswith("stage-")
+            and kwargs.get("dir_fd") == root.fd
+            and not created
+        ):
+            observed = original(path, *args, **kwargs)
+            created.append((path, (observed.st_dev, observed.st_ino)))
+            raise OSError(errno.EIO, "synthetic first-stage-stat refusal")
+        return original(path, *args, **kwargs)
+
+    monkeypatch.setattr(release.os, "stat", fail_once)
+    receiver = release.Receiver(root, UnitCommands(), None, None)
+    data = bundle()
+    with pytest.raises(OSError, match="synthetic first-stage-stat refusal"):
+        receiver.install(data)
+    monkeypatch.setattr(release.os, "stat", original)
+    assert len(created) == 1
+    name, identity = created[0]
+    outcome = None
+    with suppress(OSError):
+        outcome = receiver.install(data)
+    assert outcome is not None, "unreceipted empty stage poisoned the next artifact install"
+    assert outcome["state"] == "STAGED"
+    held = (root.path / name).lstat()
+    assert (held.st_dev, held.st_ino) == identity
+    assert list((root.path / name).iterdir()) == []
+    assert receiver.listing()["incomplete_staging"] == [
+        {"name": name, "state": "HOLD", "reason": "EMPTY_UNRECEIPTED"}
+    ]
+
+
+def test_unknown_empty_stage_is_explicitly_held_and_never_adopted_or_removed(
+    root: release.Directory,
+) -> None:
+    name = "stage-" + "f" * 32
+    directory = root.create(name)
+    identity = directory.identity
+    directory.close()
+    receiver = release.Receiver(root, UnitCommands(), None, None)
+    listing = None
+    with suppress(OSError):
+        listing = receiver.listing()
+    assert listing is not None, "unknown empty stage was mistaken for an accepted release"
+    assert listing["releases"] == []
+    assert listing["incomplete_staging"] == [
+        {"name": name, "state": "HOLD", "reason": "EMPTY_UNRECEIPTED"}
+    ]
+    assert receiver.install(bundle())["state"] == "STAGED"
+    held = (root.path / name).lstat()
+    assert (held.st_dev, held.st_ino) == identity
+    assert list((root.path / name).iterdir()) == []
+
+
+@pytest.mark.parametrize("kind", ["nonempty-unreceipted", "malformed-receipt", "empty-version"])
+def test_empty_stage_recovery_never_masks_other_unqualified_release_directories(
+    root: release.Directory, kind: str
+) -> None:
+    name = "1.2.3" if kind == "empty-version" else "stage-" + "a" * 32
+    directory = root.create(name)
+    identity = directory.identity
+    try:
+        if kind == "nonempty-unreceipted":
+            directory.write("untracked", b"foreign fixture must survive")
+        elif kind == "malformed-receipt":
+            directory.write("receipt.json", b"{}")
+    finally:
+        directory.close()
+    commands = UnitCommands()
+    receiver = release.Receiver(root, commands, None, None)
+    with pytest.raises((OSError, release.ReleaseError)):
+        receiver.listing()
+    with pytest.raises((OSError, release.ReleaseError)):
+        receiver.install(bundle())
+    held = (root.path / name).lstat()
+    assert (held.st_dev, held.st_ino) == identity
+    assert commands.calls == []

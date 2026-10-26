@@ -48,6 +48,7 @@ def main():
             xml = Path(gate.SCRATCH) / "expanded-arm.xml"
             run.pytest("B", [*chosen, "--junitxml=" + str(xml)], step=gate.SPOT_STEP)
             xml_bytes = xml.read_bytes()
+            run.steps["selection-coverage"] = {"exit": 1, "junit_xml_base64": base64.b64encode(xml_bytes).decode("ascii")}
             result = common.coverage(xml_bytes, chosen)
             report = run.steps[gate.SPOT_STEP].get("report")
             if not isinstance(report, dict) or result["testcases"] != report.get("outcomes", {}).get("passed") or report.get("deselected") != 0:

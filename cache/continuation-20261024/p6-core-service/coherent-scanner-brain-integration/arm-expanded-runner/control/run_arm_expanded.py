@@ -27,7 +27,7 @@ def image_info(gate, image_id):
     rows = json.loads(done.stdout)
     if len(rows) != 1 or rows[0].get("Id") != image_id or rows[0].get("Os") != "linux" or rows[0].get("Architecture") != "arm64":
         raise ValueError("pinned image is not linux/arm64")
-    return rows[0]
+    return {key: rows[0].get(key) for key in ("Id", "Os", "Architecture", "RepoTags", "RepoDigests")}
 
 
 def main():
@@ -105,8 +105,8 @@ def main():
                 findings.append("nonpassing, skipped, deselected or incomplete official report")
             evidence = steps.get("selection-coverage", {})
             xml_bytes = base64.b64decode(evidence.get("junit_xml_base64", ""), validate=True)
-            verified = common.coverage(xml_bytes, chosen)
             (run_dir / "pytest.xml").write_bytes(xml_bytes)
+            verified = common.coverage(xml_bytes, chosen)
             if verified["testcases"] != report.get("outcomes", {}).get("passed"):
                 findings.append("host coverage differs from official report")
             common.write(run_dir / "coverage.json", verified)
@@ -143,4 +143,9 @@ def main():
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        code = main()
+    except BaseException:
+        print(json.dumps({"status": "UNQUALIFIED_INPUT_OR_CONTROL_REFUSAL", "traceback": traceback.format_exc()}), flush=True)
+        code = 3
+    raise SystemExit(code)

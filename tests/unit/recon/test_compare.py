@@ -2,6 +2,7 @@
 
 from dataclasses import replace
 from decimal import Decimal
+from typing import cast
 
 import pytest
 
@@ -15,14 +16,21 @@ from trader_domain import recon_model as recon
 from trader_domain import user_events as ue
 from trader_domain import venue_models as vm
 from trader_domain.contract_family import ContractFamily, ContractVenue
-from trader_domain.exchange_models import AlgoStatus, MarginType, OrderStatus, OrderType, Side
+from trader_domain.exchange_models import (
+    AlgoStatus,
+    MarginType,
+    OrderStatus,
+    OrderType,
+    Side,
+    TimeInForce,
+)
 from trader_domain.exec_ids import Ownership
 from trader_domain.outcomes import ClassifiedOutcome, OutcomeClass
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import AccountModes
 from trader_domain.risk_intent import RiskBook
 from trader_domain.user_events import EventStamp
-from trader_domain.venues import InstrumentKey, VenueId
+from trader_domain.venues import InstrumentKey, VenueId, venue_of
 
 D = Decimal
 _STREAM_ONE = D(1)
@@ -928,3 +936,308 @@ def test_rc12_rejected_algo_baseline_cannot_borrow_order_store_admission() -> No
     expected_order, _ = machine.apply_evidence(normal, normal_query)
     assert result.orders == (expected_order,)
     assert result.events == (event,)
+
+
+def history_order(segment: ContractVenue = ContractVenue.OKX_SWAP) -> machine.OrderRecord:
+    scope = vm.VenueScope(book=RiskBook.LIVE, venue_id=venue_of(segment), segment=segment)
+    return orders.order(
+        state=machine.OrderState.UNKNOWN,
+        scope=scope,
+        key=InstrumentKey(segment, "BTCUSDT"),
+        pre_dispatch_position=orders.position(scope),
+    )
+
+
+def history_sample(
+    order: machine.OrderRecord, at: int = 20 * NS, exchange_ms: int = 7_300_000
+) -> recon.AbsenceHistorySample:
+    epoch = recon.StreamEpoch(order.scope, "boot-history", 1, 5 * NS)
+    cut = recon.SnapshotCut(
+        epoch,
+        at - NS,
+        at,
+        (exchange_ms - 1) * 1_000_000,
+        exchange_ms * 1_000_000,
+        exchange_ms * 1_000_000,
+    )
+    history: list[recon.CoveredHistory] = []
+    for kind in recon.HistoryKind:
+        since = (
+            100_000
+            if kind is recon.HistoryKind.ORDERS and order.scope.venue_id is VenueId.OKX
+            else 1000
+        )
+        read: recon.CapturedRead[tuple[vm.VenueOrder, ...]] = replace(
+            capture((), order.scope, at), since_exchange_ms=1000
+        )
+        history.append(recon.CoveredHistory(kind, read, cut, since, exchange_ms))
+    return recon.AbsenceHistorySample(epoch, tuple(history))
+
+
+def history_assessment(
+    order: machine.OrderRecord, samples: tuple[recon.AbsenceHistorySample, ...]
+) -> recon.AbsenceHistoryAssessment:
+    return recon.assess_absence_history(
+        order, samples, 23 * NS, recon.BufferJoinLimits(100 * NS, 100 * NS)
+    )
+
+
+def history_pair(order: machine.OrderRecord) -> tuple[recon.AbsenceHistorySample, ...]:
+    return history_sample(order), history_sample(order, 22 * NS, 7_300_001)
+
+
+def test_okx_expired_unfilled_cancel_history_needs_both_covered_fill_sources() -> None:
+    order = history_order()
+    samples = history_pair(order)
+    result = history_assessment(order, samples)
+    assert result.state is recon.AbsenceHistoryState.HISTORY_CLEAR
+    assert order.state is machine.OrderState.UNKNOWN
+    assert result.orders == ()
+    assert result.fills == ()
+    assert "NATIVE_E2_TRANSITION_STILL_REQUIRED" in result.reasons[0]
+    for missing in (recon.HistoryKind.FILLS, recon.HistoryKind.FILLS_ARCHIVE):
+        weaker = tuple(
+            replace(s, histories=tuple(h for h in s.histories if h.kind is not missing))
+            for s in samples
+        )
+        assert history_assessment(order, weaker).state is recon.AbsenceHistoryState.UNKNOWN
+
+
+@pytest.mark.parametrize(
+    "gap", ["partial", "failed", "since", "until", "cut", "scope", "epoch", "stale"]
+)
+def test_okx_empty_fills_with_unknown_coverage_never_prove_clear_history(gap: str) -> None:
+    order = history_order()
+    first, second = history_pair(order)
+    changed = []
+    for original in second.histories:
+        history = original
+        if history.kind is not recon.HistoryKind.FILLS_ARCHIVE:
+            changed.append(history)
+            continue
+        if gap == "partial":
+            history = replace(history, read=replace(history.read, complete=False))
+        elif gap == "failed":
+            native_read = cast("recon.CapturedRead[tuple[vm.VenueFill, ...]]", history.read)
+            failed: vm.VenueResult[tuple[vm.VenueFill, ...]] = vm.VenueResult(
+                ClassifiedOutcome(OutcomeClass.INDETERMINATE, "synthetic:failed", None), None
+            )
+            history = replace(history, read=replace(native_read, result=failed))
+        elif gap == "since":
+            history = replace(history, coverage_since_ms=1001)
+        elif gap == "until":
+            history = replace(history, coverage_until_ms=7_300_000)
+        elif gap == "cut":
+            history = replace(history, cut=None)
+        elif gap == "scope":
+            scope = vm.VenueScope(
+                book=RiskBook.PAPER, venue_id=VenueId.OKX, segment=order.key.segment
+            )
+            history = replace(history, read=replace(history.read, scope=scope))
+        elif gap == "epoch":
+            assert history.cut is not None
+            history = replace(history, cut=replace(history.cut, epoch=None))
+        else:
+            history = replace(history, read=replace(history.read, received_mono_ns=0))
+        changed.append(history)
+    second = replace(second, histories=tuple(changed))
+    assert history_assessment(order, (first, second)).state is recon.AbsenceHistoryState.UNKNOWN
+
+
+def test_okx_order_retention_does_not_waive_old_order_query_cut_or_failed_rows() -> None:
+    order = history_order()
+    first, second = history_pair(order)
+    for missing_cut in (True, False):
+        histories = []
+        for original in second.histories:
+            history = original
+            if history.kind is recon.HistoryKind.ORDERS:
+                history = (
+                    replace(history, cut=None)
+                    if missing_cut
+                    else replace(history, read=replace(history.read, complete=False))
+                )
+            histories.append(history)
+        bad = replace(second, histories=tuple(histories))
+        assert history_assessment(order, (first, bad)).state is recon.AbsenceHistoryState.UNKNOWN
+
+
+@pytest.mark.parametrize(
+    "segment",
+    [
+        ContractVenue.USD_M,
+        ContractVenue.BYBIT_LINEAR,
+        ContractVenue.OKX_SWAP,
+        ContractVenue.KRAKEN_PF,
+    ],
+)
+def test_history_clear_is_venue_scoped_native_evidence_not_oms_absent(
+    segment: ContractVenue,
+) -> None:
+    order = history_order(segment)
+    result = history_assessment(order, history_pair(order))
+    assert result.state is recon.AbsenceHistoryState.HISTORY_CLEAR
+    assert order.state is machine.OrderState.UNKNOWN
+    assert order.cumulative_quantity == 0
+
+
+def test_matching_fill_survives_other_unknown_history_and_prevents_empty_evidence() -> None:
+    order = history_order()
+    first, second = history_pair(order)
+    matched = fill(scope=order.scope, key=order.key, client_id=order.client_id)
+    histories = []
+    for original in second.histories:
+        h = original
+        if h.kind is recon.HistoryKind.FILLS_ARCHIVE:
+            h = history_with_fills(h, (matched,))
+        elif h.kind is recon.HistoryKind.FILLS:
+            h = replace(h, read=replace(h.read, complete=False))
+        histories.append(h)
+    result = history_assessment(order, (first, replace(second, histories=tuple(histories))))
+    assert result.state is recon.AbsenceHistoryState.FILL_FOUND
+    assert result.fills == (matched,)
+    assert order.cumulative_quantity == 0
+
+
+def test_history_cannot_bind_anonymous_fill_when_native_order_id_is_unknown() -> None:
+    order = history_order()
+    first, second = history_pair(order)
+    anonymous = fill(scope=order.scope, key=order.key, client_id=None)
+    histories = tuple(
+        history_with_fills(h, (anonymous,)) if h.kind is recon.HistoryKind.FILLS else h
+        for h in second.histories
+    )
+    result = history_assessment(order, (first, replace(second, histories=histories)))
+    assert result.state is recon.AbsenceHistoryState.UNKNOWN
+    assert "UNKNOWN_FILL_OR_ORDER_BINDING" in result.reasons
+
+
+def test_history_requires_same_epoch_separate_samples_and_acceptance_cutoff() -> None:
+    order = history_order()
+    first, second = history_pair(order)
+    assert history_assessment(order, (first,)).state is recon.AbsenceHistoryState.UNKNOWN
+    assert history_assessment(order, (first, first)).state is recon.AbsenceHistoryState.UNKNOWN
+    assert second.epoch is not None
+    restarted = replace(second, epoch=replace(second.epoch, generation=2))
+    assert history_assessment(order, (first, restarted)).state is recon.AbsenceHistoryState.UNKNOWN
+    pending = recon.assess_absence_history(
+        order, (first, second), 10 * NS, recon.BufferJoinLimits(100 * NS, 100 * NS)
+    )
+    assert pending.state is recon.AbsenceHistoryState.PENDING
+
+
+def test_history_native_boundary_revalidates_mutated_cut_and_keeps_input_isolated() -> None:
+    order = history_order()
+    first, second = history_pair(order)
+    assert second.histories[0].cut is not None
+    object.__setattr__(second.histories[0].cut, "cut_utc_ns", True)
+    with pytest.raises(ValueError, match="RECON_TIME"):
+        history_assessment(order, (first, second))
+
+
+def stop_fields_row(
+    segment: ContractVenue = ContractVenue.USD_M, **changes: object
+) -> vm.VenueAlgo:
+    scope = vm.VenueScope(book=RiskBook.LIVE, venue_id=venue_of(segment), segment=segment)
+    fields: dict[str, object] = {
+        "scope": scope,
+        "key": InstrumentKey(segment, "BTCUSDT"),
+        "family": FAMILY,
+        "client_id": algos.CID,
+        "side": Side.SELL,
+        "algo_type": vm.AlgoType.STOP_MARKET,
+        "status": AlgoStatus.NEW,
+        "quantity": D(1),
+        "trigger_price": D(90),
+        "limit_price": None,
+        "working_type": vm.WorkingType.MARK_PRICE,
+        "reduce_only": True,
+        "close_position": False,
+        "tif": TimeInForce.GTC,
+        "good_till_date_ms": None,
+    }
+    fields.update(changes)
+    return native.observed_algo(**fields)
+
+
+@pytest.mark.parametrize(
+    "segment",
+    [
+        ContractVenue.USD_M,
+        ContractVenue.BYBIT_LINEAR,
+        ContractVenue.OKX_SWAP,
+        ContractVenue.KRAKEN_PF,
+    ],
+)
+def test_generic_venue_stop_cannot_invent_missing_valid_stop_native_fields(
+    segment: ContractVenue,
+) -> None:
+    result = recon.qualify_protective_fields(stop_fields_row(segment))
+    assert result.state is recon.ProtectiveFieldState.UNKNOWN
+    expected = {
+        ContractVenue.USD_M: "POSITION_SIDE_BOTH",
+        ContractVenue.BYBIT_LINEAR: "CLOSE_ON_TRIGGER_OR_FULL_TPSL",
+        ContractVenue.OKX_SWAP: "SL_ORD_PX_MINUS_ONE",
+        ContractVenue.KRAKEN_PF: "NO_LIMIT_PRICE_OFFSET_VALUE_UNIT",
+    }
+    assert expected[segment] in result.reasons
+
+
+@pytest.mark.parametrize(
+    "kind",
+    [
+        vm.AlgoType.STOP,
+        vm.AlgoType.TAKE_PROFIT,
+        vm.AlgoType.TAKE_PROFIT_MARKET,
+        vm.AlgoType.TRAILING_STOP_MARKET,
+    ],
+)
+def test_known_other_reduce_only_conditionals_never_count_as_valid_stop(kind: vm.AlgoType) -> None:
+    result = recon.qualify_protective_fields(stop_fields_row(algo_type=kind))
+    assert result.state is recon.ProtectiveFieldState.INVALID
+    assert result.reasons == ("NOT_MARKET_STOP_LOSS",)
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("tif", TimeInForce.IOC),
+        ("good_till_date_ms", 999),
+        ("limit_price", D(90)),
+        ("reduce_only", False),
+    ],
+)
+def test_native_known_unsafe_stop_fields_are_invalid(field: str, value: object) -> None:
+    result = recon.qualify_protective_fields(
+        stop_fields_row(ContractVenue.OKX_SWAP, **{field: value})
+    )
+    assert result.state is recon.ProtectiveFieldState.INVALID
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("tif", None),
+        ("reduce_only", None),
+        ("algo_type", vm.AlgoType.UNKNOWN),
+        ("status", AlgoStatus.UNKNOWN),
+    ],
+)
+def test_unknown_stop_native_fields_stay_unknown(field: str, value: object) -> None:
+    result = recon.qualify_protective_fields(stop_fields_row(ContractVenue.USD_M, **{field: value}))
+    assert result.state is recon.ProtectiveFieldState.UNKNOWN
+
+
+def test_stop_qualification_rejects_mutated_native_fields_without_validator_bypass() -> None:
+    row = stop_fields_row()
+    object.__setattr__(row, "reduce_only", 1)
+    with pytest.raises(ValueError, match=r"RECON_|validation error"):
+        recon.qualify_protective_fields(row)
+
+
+def history_with_fills(
+    history: recon.CoveredHistory, rows: tuple[vm.VenueFill, ...]
+) -> recon.CoveredHistory:
+    assert history.kind is not recon.HistoryKind.ORDERS
+    read = cast("recon.CapturedRead[tuple[vm.VenueFill, ...]]", history.read)
+    return replace(history, read=replace(read, result=replace(read.result, snapshot=rows)))

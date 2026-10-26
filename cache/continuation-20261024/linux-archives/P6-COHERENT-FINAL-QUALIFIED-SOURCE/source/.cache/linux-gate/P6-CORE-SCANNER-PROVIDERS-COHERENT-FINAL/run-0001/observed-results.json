@@ -1,0 +1,88 @@
+{
+ "label": "P6-CORE-SCANNER-PROVIDERS-COHERENT-FINAL",
+ "run": "run-0001",
+ "head": "unknown",
+ "schema": "linux-gate-observed-v1",
+ "pytest": [
+  {
+   "id": "tests/architecture/test_import_contracts.py::test_the_primitive_contract_has_exact_scope_and_a_supported_registered_plugin",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "936809a5f67b0791f34616591d06c4f5825a0d47bf1b8cfd8e8cc0dc6b6dbcf7",
+   "lines": [
+    "E       AssertionError: assert {'trader.bus', 'trader.sys', 'trader.plans', 'trader.agent', 'trader.learn', 'trader.execution', 'trader.store', 'trader.adapters', 'trader.risk', 'trader.intel', 'trader.recon', 'trader.config', 'trader.tools', 'trader.marketdata'} == {'trader.bus', 'trader.sys', 'trader.agent', 'trader.learn', 'trader.execution', 'trader.store', 'trader.adapters', 'trader.risk', 't",
+    "E",
+    "E         Extra items in the left set:",
+    "E         'trader.plans'",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E               'trader.adapters',",
+    "E               'trader.agent',",
+    "E               'trader.bus',",
+    "E               'trader.config',",
+    "E               'trader.execution',",
+    "E               'trader.intel',",
+    "E               'trader.learn',",
+    "E               'trader.marketdata',",
+    "E         +     'trader.plans',",
+    "E               'trader.recon',",
+    "E               'trader.risk',",
+    "E               'trader.store',",
+    "E               'trader.sys',",
+    "E               'trader.tools',",
+    "E           }"
+   ]
+  },
+  {
+   "id": "tests/architecture/test_import_contracts.py::test_the_primitive_contract_has_exact_scope_and_a_supported_registered_plugin",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "682029b683a6d74c2e390f93d6b918dd752348c5b0b651eb8ddc39dd3e52e60b",
+   "lines": [
+    "E       AssertionError: assert {'trader.plans', 'trader.intel', 'trader.agent', 'trader.sys', 'trader.learn', 'trader.tools', 'trader.bus', 'trader.risk', 'trader.config', 'trader.execution', 'trader.store', 'trader.adapters', 'trader.recon', 'trader.marketdata'} == {'trader.intel', 'trader.agent', 'trader.sys', 'trader.learn', 'trader.tools', 'trader.bus', 'trader.risk', 'trader.config', 'trader.",
+    "E",
+    "E         Extra items in the left set:",
+    "E         'trader.plans'",
+    "E",
+    "E         Full diff:",
+    "E           {",
+    "E               'trader.adapters',",
+    "E               'trader.agent',",
+    "E               'trader.bus',",
+    "E               'trader.config',",
+    "E               'trader.execution',",
+    "E               'trader.intel',",
+    "E               'trader.learn',",
+    "E               'trader.marketdata',",
+    "E         +     'trader.plans',",
+    "E               'trader.recon',",
+    "E               'trader.risk',",
+    "E               'trader.store',",
+    "E               'trader.sys',",
+    "E               'trader.tools',",
+    "E           }"
+   ]
+  }
+ ],
+ "mypy": [],
+ "skips": {
+  "A": {},
+  "B": {}
+ },
+ "step_exits": {
+  "lint-imports": 0,
+  "lock-verify": 0,
+  "mypy": 0,
+  "pytest-A": 1,
+  "pytest-A:install": 0,
+  "pytest-A:snapshot": 0,
+  "pytest-B": 1,
+  "pytest-B:install": 0,
+  "pytest-B:snapshot": 0,
+  "ruff-check": 0,
+  "ruff-format": 0,
+  "tools:install": 0,
+  "tools:snapshot": 0
+ }
+}

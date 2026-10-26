@@ -32,6 +32,7 @@ from trader.store import DatabaseSettings, SqliteGradeRecord, Store, core_databa
 from trader.sys.service.brain import BrainFactory, BrainService, bind_market, production_brain
 from trader.sys.service.server import CoreServer, PublicMarketHub
 from trader_domain.clock import Clock, SystemClock
+from trader_domain.clock_service import OwnedExchangeTime
 from trader_domain.health_wire import CoreHealth
 
 if TYPE_CHECKING:
@@ -321,7 +322,11 @@ async def _pulse(
 
 
 async def _start_brain(
-    settings: Settings, ports: ServicePorts, owned: AsyncExitStack, hub: PublicMarketHub
+    settings: Settings,
+    ports: ServicePorts,
+    owned: AsyncExitStack,
+    hub: PublicMarketHub,
+    exchange_time: OwnedExchangeTime,
 ) -> None:
     if ports.brain_factory is None:
         return
@@ -329,7 +334,7 @@ async def _start_brain(
         brain = ports.brain_factory(settings, ports.clock, ports.log)
         owned.push_async_callback(brain.close)
         if type(brain) is BrainService:
-            bind_market(brain, settings, hub)
+            bind_market(brain, settings, hub, exchange_time)
         await brain.start()
     except (OSError, ValueError, RuntimeError):
         # B7 failure is isolated: preserve actual MarketHub/Core/vault state.
@@ -390,7 +395,7 @@ async def run_service(
         )
         owned.push_async_callback(server.close)
         await server.start()
-        await _start_brain(settings, ports, owned, runtime.hub)
+        await _start_brain(settings, ports, owned, runtime.hub, runtime.exchange_time)
         heartbeat = Heartbeat(Path(settings.bootstrap.paths.run_dir))
         owned.callback(heartbeat.close)
         health.service_state = "RUNNING"

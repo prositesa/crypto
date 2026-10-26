@@ -330,7 +330,12 @@ class BinanceMarketWiring:
         source.bind(hub)
         try:
             yield MarketRuntime(
-                hub=hub, rest=rest, clock=clock, waiter=waiter, policy=config.policy
+                hub=hub,
+                rest=rest,
+                clock=clock,
+                waiter=waiter,
+                policy=config.policy,
+                exchange_time=bundle.service.exchange_time,
             )
         finally:
             try:

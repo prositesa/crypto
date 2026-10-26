@@ -26,7 +26,14 @@ from trader.store import DatabaseSettings, SqliteGrade, SqliteGradeRecord, Synch
 from trader.sys.service import app, brain
 from trader.sys.service.server import PublicMarketHub
 from trader_domain.brain_catalog import ProviderId
-from trader_domain.clock import Clock, ClockOffsetState, ManualClock, SystemClock
+from trader_domain.clock import (
+    Clock,
+    ClockOffsetState,
+    ClockOffsetUnavailableError,
+    ManualClock,
+    OffsetEstimate,
+    SystemClock,
+)
 from trader_domain.health_wire import CoreHealth
 from trader_domain.market_models import StreamHost
 
@@ -105,6 +112,19 @@ class FakeHub:
         return SimpleNamespace(clock_estimate=SimpleNamespace(state=ClockOffsetState.NO_TRADE))
 
 
+class UnavailableExchangeTime:
+    """Explicit UNIT port for a FakeHub that owns no exchange clock; never authority."""
+
+    def estimate(self) -> OffsetEstimate:
+        raise ClockOffsetUnavailableError("unit port has no exchange clock owner")
+
+    def corrected_utc_ns(self) -> int:
+        raise ClockOffsetUnavailableError("unit port has no exchange clock owner")
+
+    def signing_timestamp_ms(self) -> int:
+        raise ClockOffsetUnavailableError("unit port has no exchange clock owner")
+
+
 class FakeWiring:
     def __init__(self, events: list[str], *, fail_start: bool = False) -> None:
         self.events = events
@@ -126,6 +146,7 @@ class FakeWiring:
                 clock=clock,
                 waiter=cast("Waiter", object()),
                 policy=make_policy(),
+                exchange_time=UnavailableExchangeTime(),
             )
         finally:
             await self.hub.stop()
@@ -508,3 +529,9 @@ def test_brain_factory_refuses_missing_native_group_without_journal_creation(
     monkeypatch.setattr(grp, "getgrnam", missing)
     with pytest.raises(RuntimeError, match="NATIVE_BRAINRUN_GROUP_REQUIRED"):
         brain._native_group()
+
+
+@pytest.mark.parametrize("method", ["estimate", "corrected_utc_ns", "signing_timestamp_ms"])
+def test_fake_runtime_exchange_time_is_explicitly_unavailable(method: str) -> None:
+    with pytest.raises(ClockOffsetUnavailableError):
+        getattr(UnavailableExchangeTime(), method)()

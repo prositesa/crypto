@@ -38,11 +38,14 @@ from trader.sys.service.brain_market import HubFacts
 from trader.sys.service.brain_packs import PackStore
 from trader.sys.service.server import BRAIN_PARENT_MODE, REQUEST_TIMEOUT_S, BrainServer
 from trader_domain.brain_catalog import ProviderId
+from trader_domain.brain_ids import MAX_INT64
 from trader_domain.brain_specs import SPECS
+from trader_domain.clock import NS_PER_MS
 
 if TYPE_CHECKING:
     from trader.config.registry import Key
     from trader_domain.clock import Clock
+    from trader_domain.clock_service import OwnedExchangeTime
 
 _CORE_UID = 1001
 _BRAIN_SOCKET = Path("/run/trader-brain/brain.sock")
@@ -182,14 +185,26 @@ class BrainService:
         self._packs = packs
         self._closed = False
         self.pack_builder: PackBuilder | None = None
+        self._exchange_time: OwnedExchangeTime | None = None
 
-    def bind_market(self, hub: object, policy: PackPolicy) -> None:
+    def bind_market(
+        self, hub: object, policy: PackPolicy, exchange_time: OwnedExchangeTime
+    ) -> None:
         if self.pack_builder is not None or self._closed:
             raise RuntimeRefusedError("MARKET_ALREADY_BOUND_OR_CLOSED")
         # Native type check belongs to privileged composition, not a caller True.
         if type(hub) is not MarketHub:
             raise RuntimeRefusedError("NATIVE_MARKET_HUB_REQUIRED")
         self.pack_builder = PackBuilder(HubFacts(hub), policy)
+        self._exchange_time = exchange_time
+
+    def build_current_pack(self, symbols: tuple[str, ...]) -> PackBuild:
+        if self._closed or self._exchange_time is None:
+            raise RuntimeRefusedError("EXCHANGE_CLOCK_OWNER_UNAVAILABLE")
+        reading = self._exchange_time.corrected_utc_ns()
+        if type(reading) is not int or not 0 <= reading <= MAX_INT64:
+            raise RuntimeRefusedError("EXCHANGE_CLOCK_READING_REFUSED")
+        return self.build_pack(reading // NS_PER_MS, symbols)
 
     def build_pack(self, as_of_exch_ms: int, symbols: tuple[str, ...]) -> PackBuild:
         if self._closed or self.pack_builder is None or self._packs is None:
@@ -213,6 +228,7 @@ class BrainService:
             return
         self._closed = True
         self.pack_builder = None
+        self._exchange_time = None
         try:
             await self.runtime.close()
         finally:
@@ -249,7 +265,11 @@ def production_brain(settings: Settings, clock: Clock, log: BrainLog) -> BrainSe
         raise
 
 
-def bind_market(service: BrainService, settings: Settings, hub: object) -> None:
+def bind_market(
+    service: BrainService, settings: Settings, hub: object, exchange_time: OwnedExchangeTime
+) -> None:
     service.bind_market(
-        hub, PackPolicy(tuple(_value(settings, key) for key in PACK_BAR_KEYS.values()))
+        hub,
+        PackPolicy(tuple(_value(settings, key) for key in PACK_BAR_KEYS.values())),
+        exchange_time,
     )

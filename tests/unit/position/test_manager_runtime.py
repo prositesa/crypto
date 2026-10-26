@@ -1,0 +1,599 @@
+"""P11 runtime tests: durable ordering, lost replies and observed effects.
+
+The ports below are in-memory test doubles. They make no venue, journal adapter,
+HTTP integration or phase-acceptance claim. OP15's existing builders and numeric
+oracles are retained; this module exercises the new runtime boundaries only.
+"""
+
+from copy import deepcopy
+from dataclasses import replace
+from decimal import Decimal
+from typing import Literal
+
+import pytest
+
+from tests.unit.position.support import (
+    FILL_NS,
+    HOLD_NS,
+    HOUR_NS,
+    funding,
+    make_facts,
+    make_filters,
+    make_profile,
+    r_target,
+    reading,
+)
+from tests.unit.risk.support import CLIENT_ORDER_ID, TRADE_ID, intent_document, make_verdict
+from trader.positions.manager import (
+    DispatchState,
+    EventKind,
+    ExecutionAvailability,
+    ExecutionProgress,
+    ManagedTrade,
+    ManagementEvent,
+    ManagementRecord,
+    ManagementRequest,
+    PositionManager,
+)
+from trader_domain.clock import NS_PER_S
+from trader_domain.contract_family import ContractVenue
+from trader_domain.manage_vocab import (
+    EvidenceKind,
+    ExitCategory,
+    ManageAction,
+    ReviewDirective,
+    ReviewOutcome,
+    TpSlice,
+    Truth,
+)
+from trader_domain.risk_codes import RiskCode
+from trader_domain.risk_intent import IntentAction, IntentEffect, TradeIntent
+from trader_domain.risk_ports import GateAnswer
+from trader_domain.risk_verdict import FeasibilityAnswer, VerdictDecision
+
+D = Decimal
+INTERVAL_NS = 60 * NS_PER_S
+
+
+class _Clock:
+    def __init__(self) -> None:
+        self.now = FILL_NS + HOUR_NS
+
+    def corrected_utc_ns(self) -> int:
+        return self.now
+
+
+class _Journal:
+    def __init__(self) -> None:
+        self.rows: dict[str, ManagementRecord] = {}
+        self.writes: list[ManagementRecord] = []
+        self.fail = False
+
+    def load(self, trade_ref: str) -> ManagementRecord | None:
+        return deepcopy(self.rows.get(trade_ref))
+
+    def commit(self, expected_revision: int | None, record: ManagementRecord) -> None:
+        if self.fail:
+            raise OSError("synthetic journal failure")
+        old = self.rows.get(record.trade.trade_ref)
+        actual = old.revision if old is not None else None
+        if actual != expected_revision:
+            raise ValueError("synthetic CAS conflict")
+        self.rows[record.trade.trade_ref] = deepcopy(record)
+        self.writes.append(deepcopy(record))
+
+
+class _Risk:
+    def __init__(self, journal: _Journal) -> None:
+        self.journal = journal
+        self.calls: list[TradeIntent] = []
+        self.reject = False
+        self.tamper: Literal["none", "book", "venue", "intent", "dry"] = "none"
+
+    async def evaluate(self, intent: TradeIntent) -> GateAnswer:
+        row = self.journal.rows[TRADE_ID]
+        assert intent.intent_id in {p.command.intent.intent_id for p in row.pending}
+        self.calls.append(deepcopy(intent))
+        verdict = make_verdict(
+            intent_id=intent.intent_id,
+            book=intent.book,
+            venue=intent.venue,
+            effect=IntentEffect.RISK_REDUCING,
+            decision=VerdictDecision.REJECTED if self.reject else VerdictDecision.APPROVED,
+            reason_codes=(RiskCode.REDUCE_ONLY_REQUIRED,) if self.reject else (),
+            approved_quantity=None,
+            approved_notional_usd=None,
+            approved_notional_fraction=None,
+            effective_leverage=None,
+            margin_type=None,
+            margin_asset=None,
+            max_loss_fraction=None,
+            worst_case_loss_r=None,
+            liq_price_estimate=None,
+            liq_distance_fraction=None,
+            liq_required_fraction=None,
+            cvar_contribution_fraction=None,
+            utilization=(),
+            limit_set_hash=None,
+            limit_set_status=None,
+            valid_until_utc_ns=None,
+            reservation_id=None,
+        )
+        changes: dict[str, object] = {}
+        if self.tamper == "intent":
+            changes["intent_id"] = "ti_00000000000000000000000000"
+        if self.tamper == "book":
+            changes["book"] = "LIVE"
+        if self.tamper == "venue":
+            changes["venue"] = "COIN_M"
+        if self.tamper == "dry":
+            changes["dry_run"] = True
+        verdict = type(verdict).model_validate(verdict.model_dump() | changes)
+        return GateAnswer(verdict=verdict, approval=None)
+
+    async def dry_run(self, intent: TradeIntent) -> GateAnswer:
+        return await self.evaluate(intent)
+
+    async def recheck(self, intent: TradeIntent, prior: GateAnswer) -> GateAnswer:
+        return await self.evaluate(intent)
+
+    async def feasibility(self, intent: TradeIntent) -> FeasibilityAnswer:
+        return FeasibilityAnswer(feasible=True, reason_codes=(), binding_constraint=None)
+
+
+class _Execution:
+    def __init__(self, journal: _Journal) -> None:
+        self.journal = journal
+        self.calls: list[ManagementRequest] = []
+        self.queries: list[str] = []
+        self.reply: ExecutionProgress | None = None
+        self.lost = False
+
+    async def submit(self, command: ManagementRequest, answer: GateAnswer) -> ExecutionProgress:
+        saved = self.journal.rows[TRADE_ID]
+        assert command.intent.intent_id in {p.command.intent.intent_id for p in saved.pending}
+        assert command.intent.intent_id == answer.verdict.intent_id
+        self.calls.append(deepcopy(command))
+        if self.lost:
+            raise OSError("synthetic lost response after dispatch")
+        return self.reply or ExecutionProgress(
+            intent_id=command.intent.intent_id, sequence=0, state=DispatchState.ACKNOWLEDGED
+        )
+
+    async def status(self, intent_id: str) -> ExecutionProgress:
+        self.queries.append(intent_id)
+        return self.reply or ExecutionProgress(
+            intent_id=intent_id, sequence=1, state=DispatchState.UNKNOWN
+        )
+
+
+def _trade() -> ManagedTrade:
+    entry = TradeIntent.model_validate(
+        intent_document(
+            entry_price="100",
+            created_utc_ns=FILL_NS - 1,
+            protection={
+                "stop": {"trigger_price": "98", "working_type": "MARK_PRICE"},
+                "take_profits": [],
+                "trailing": None,
+            },
+        )
+    )
+    return ManagedTrade(
+        trade_ref=TRADE_ID,
+        entry=entry,
+        profile=make_profile(),
+        filters=make_filters(),
+        fill_ns=FILL_NS,
+        entry_client_id=CLIENT_ORDER_ID,
+    )
+
+
+def _runtime() -> tuple[PositionManager, _Clock, _Risk, _Execution, _Journal]:
+    clock, journal = _Clock(), _Journal()
+    risk, execution = _Risk(journal), _Execution(journal)
+    manager = PositionManager(
+        clock=clock, risk=risk, execution=execution, journal=journal, stop_interval_ns=INTERVAL_NS
+    )
+    return manager, clock, risk, execution, journal
+
+
+def _event(
+    *, sequence: int = 0, kind: EventKind = EventKind.MARK, mark: str = "102.5", version: int = 0
+) -> ManagementEvent:
+    return ManagementEvent(
+        trade_ref=TRADE_ID,
+        sequence=sequence,
+        event_ref=f"event:{sequence}",
+        kind=kind,
+        expected_state_ver=version,
+        facts=make_facts(mark=D(mark)),
+    )
+
+
+async def test_first_fill_is_journalled_and_profile_frozen_on_reopen() -> None:
+    manager, _, _, execution, journal = _runtime()
+    first = await manager.open(_trade())
+    assert first.state.fill_ns == FILL_NS
+    assert first.state.hard_deadline_ns == FILL_NS + HOLD_NS
+    assert first.revision == 0
+    assert await manager.open(_trade()) == first
+    assert len(journal.writes) == 1
+    assert not execution.calls
+    with pytest.raises(ValueError, match="different frozen"):
+        await manager.open(replace(_trade(), profile=make_profile(quantity=D(9))))
+
+
+async def test_prepare_before_risk_and_submit_ack_does_not_move_actual_stop() -> None:
+    manager, _, risk, execution, journal = _runtime()
+    await manager.open(_trade())
+    result = await manager.handle(_event())
+    assert result.state.stop == D(98)
+    assert result.decision is not None and result.decision.stop_after == D("100.27")
+    assert len(risk.calls) == len(execution.calls) == 1
+    command = execution.calls[0]
+    assert command.source == "SYSTEM"
+    assert command.step.stop == D("100.27")
+    assert command.intent.action is IntentAction.MOVE_PROTECTION
+    assert command.intent.authority_ref is None and command.intent.authority_kind is None
+    assert command.intent.decision_id == _trade().entry.decision_id
+    assert journal.writes[1].pending[0].state is DispatchState.PREPARED
+    assert result.pending[0].state is DispatchState.ACKNOWLEDGED
+
+
+async def test_confirmed_stop_commits_then_rate_limit_and_state_version_apply() -> None:
+    manager, clock, _, execution, _ = _runtime()
+    await manager.open(_trade())
+    await manager.handle(_event())
+    command = execution.calls[0]
+    result = await manager.progress(
+        TRADE_ID,
+        ExecutionProgress(
+            intent_id=command.intent.intent_id,
+            sequence=1,
+            state=DispatchState.COMPLETED,
+            confirmed_stop=D("100.27"),
+        ),
+    )
+    assert result.state.stop == D("100.27") and result.state.state_ver == 1
+    assert not result.pending
+    clock.now += NS_PER_S
+    result = await manager.handle(
+        _event(sequence=1, kind=EventKind.CLOSED_BAR, mark="106", version=1)
+    )
+    assert all(c.step.action is not ManageAction.TIGHTEN_STOP for c in execution.calls[1:])
+    assert result.trade.profile.stop == D(98)
+    assert result.state.stop == D("100.27")
+
+
+async def test_duplicate_event_and_pending_action_never_resubmit() -> None:
+    manager, _, risk, execution, journal = _runtime()
+    await manager.open(_trade())
+    first = await manager.handle(_event())
+    assert await manager.handle(_event()) == first
+    await manager.handle(_event(sequence=1))
+    assert len(execution.calls) == len(risk.calls) == 1
+    assert journal.rows[TRADE_ID].event_sequence == 1
+
+
+async def test_journal_failure_prevents_risk_and_execution_calls() -> None:
+    manager, _, risk, execution, journal = _runtime()
+    await manager.open(_trade())
+    journal.fail = True
+    with pytest.raises(OSError, match="journal failure"):
+        await manager.handle(_event())
+    assert not risk.calls and not execution.calls
+    assert not journal.rows[TRADE_ID].pending
+
+
+@pytest.mark.parametrize("tamper", ["intent", "book", "venue", "dry"])
+async def test_risk_result_must_bind_actual_intent(
+    tamper: Literal["intent", "book", "venue", "dry"],
+) -> None:
+    manager, _, risk, execution, _ = _runtime()
+    risk.tamper = tamper
+    await manager.open(_trade())
+    with pytest.raises(ValueError, match="bind this"):
+        await manager.handle(_event())
+    assert not execution.calls
+    assert manager.snapshot(TRADE_ID).pending[0].state is DispatchState.PREPARED
+
+
+async def test_rejected_risk_result_is_journalled_without_dispatch() -> None:
+    manager, _, risk, execution, _ = _runtime()
+    risk.reject = True
+    await manager.open(_trade())
+    result = await manager.handle(_event())
+    assert not execution.calls and not result.pending
+    assert result.completed_ids == (risk.calls[0].intent_id,)
+    assert result.state.stop == D(98)
+
+
+async def test_lost_response_recovery_queries_status_without_guessing_not_sent() -> None:
+    manager, clock, risk, execution, journal = _runtime()
+    await manager.open(_trade())
+    execution.lost = True
+    with pytest.raises(OSError, match="lost response"):
+        await manager.handle(_event())
+    intent_id = execution.calls[0].intent.intent_id
+    recovered = PositionManager(
+        clock=clock, risk=risk, execution=execution, journal=journal, stop_interval_ns=INTERVAL_NS
+    )
+    result = await recovered.recover(TRADE_ID)
+    assert execution.queries == [intent_id]
+    assert len(execution.calls) == 1
+    assert result.pending[0].state is DispatchState.UNKNOWN
+    execution.reply = ExecutionProgress(
+        intent_id=intent_id, sequence=2, state=DispatchState.COMPLETED, confirmed_stop=D("100.27")
+    )
+    result = await recovered.recover(TRADE_ID)
+    assert result.state.stop == D("100.27") and not result.pending
+    assert len(execution.calls) == 1
+
+
+async def test_only_proven_not_sent_allows_same_id_retry_after_crash() -> None:
+    manager, _, _, execution, _ = _runtime()
+    await manager.open(_trade())
+    execution.lost = True
+    with pytest.raises(OSError):
+        await manager.handle(_event())
+    intent_id = execution.calls[0].intent.intent_id
+    execution.lost = False
+    execution.reply = ExecutionProgress(
+        intent_id=intent_id, sequence=1, state=DispatchState.NOT_SENT
+    )
+    result = await manager.recover(TRADE_ID)
+    assert execution.queries == [intent_id]
+    assert [c.intent.intent_id for c in execution.calls] == [intent_id, intent_id]
+    assert not result.pending
+
+
+async def test_ack_cannot_later_be_treated_as_never_sent() -> None:
+    manager, _, _, execution, _ = _runtime()
+    await manager.open(_trade())
+    await manager.handle(_event())
+    execution.reply = ExecutionProgress(
+        intent_id=execution.calls[0].intent.intent_id, sequence=1, state=DispatchState.NOT_SENT
+    )
+    with pytest.raises(ValueError, match="contradicts"):
+        await manager.recover(TRADE_ID)
+    assert len(execution.calls) == 1
+
+
+async def test_exchange_clock_deadline_fires_on_tick_and_pending_close_is_unique() -> None:
+    manager, clock, _, execution, _ = _runtime()
+    await manager.open(_trade())
+    clock.now = FILL_NS + HOLD_NS
+    result = await manager.handle(_event(kind=EventKind.DEADLINE, mark="100"))
+    assert execution.calls[0].intent.action is IntentAction.CLOSE
+    assert execution.calls[0].step.quantity == D(10)
+    assert not result.closed and result.remaining_quantity == D(10)
+    await manager.handle(_event(sequence=1, kind=EventKind.DEADLINE, mark="100"))
+    assert len(execution.calls) == 1
+
+
+async def test_cumulative_partial_close_and_terminal_progress_are_idempotent() -> None:
+    manager, clock, _, execution, _ = _runtime()
+    await manager.open(_trade())
+    clock.now = FILL_NS + HOLD_NS
+    await manager.handle(_event(kind=EventKind.DEADLINE, mark="100"))
+    intent_id = execution.calls[0].intent.intent_id
+    first = ExecutionProgress(
+        intent_id=intent_id, sequence=1, state=DispatchState.ACKNOWLEDGED, cumulative_filled=D(3)
+    )
+    result = await manager.progress(TRADE_ID, first)
+    assert result.remaining_quantity == D(7) and result.state.state_ver == 1
+    assert await manager.progress(TRADE_ID, first) == result
+    final = ExecutionProgress(
+        intent_id=intent_id, sequence=2, state=DispatchState.COMPLETED, cumulative_filled=D(10)
+    )
+    result = await manager.progress(TRADE_ID, final)
+    assert result.closed and result.remaining_quantity == 0 and not result.pending
+    assert await manager.progress(TRADE_ID, final) == result
+    assert len(execution.calls) == 1
+
+
+@pytest.mark.parametrize(
+    "bad", ["regress", "overfill", "wrong_intent", "wrong_stop", "completion_no_stop"]
+)
+async def test_malformed_execution_progress_leaves_committed_state_unchanged(bad: str) -> None:
+    manager, _, _, execution, _ = _runtime()
+    await manager.open(_trade())
+    await manager.handle(_event())
+    intent_id = execution.calls[0].intent.intent_id
+    before = manager.snapshot(TRADE_ID)
+    progress = ExecutionProgress(
+        intent_id="ti_00000000000000000000000000" if bad == "wrong_intent" else intent_id,
+        sequence=1,
+        state=DispatchState.COMPLETED
+        if bad == "completion_no_stop"
+        else DispatchState.ACKNOWLEDGED,
+        cumulative_filled=D(11) if bad == "overfill" else D(1) if bad == "regress" else D(0),
+        confirmed_stop=D("100.28") if bad == "wrong_stop" else None,
+    )
+    with pytest.raises(ValueError):
+        await manager.progress(TRADE_ID, progress)
+    assert manager.snapshot(TRADE_ID) == before
+
+
+@pytest.mark.parametrize(
+    "availability",
+    [
+        ExecutionAvailability.EMERGENCY,
+        ExecutionAvailability.FROZEN,
+        ExecutionAvailability.QUARANTINED,
+        ExecutionAvailability.UNPROTECTED,
+    ],
+)
+async def test_guard_owned_symbol_has_no_manager_dispatch(
+    availability: ExecutionAvailability,
+) -> None:
+    manager, clock, risk, execution, _ = _runtime()
+    await manager.open(_trade())
+    clock.now = FILL_NS + HOLD_NS
+    result = await manager.handle(
+        replace(_event(kind=EventKind.DEADLINE), availability=availability)
+    )
+    assert not risk.calls and not execution.calls and result.decision is None
+    assert result.availability is availability
+
+
+@pytest.mark.parametrize("kind", [EventKind.PROTECTION_MISSING, EventKind.STOP_TRIGGERED])
+async def test_protection_failure_stands_down_for_guard_even_if_event_says_active(
+    kind: EventKind,
+) -> None:
+    manager, _, _, execution, _ = _runtime()
+    await manager.open(_trade())
+    result = await manager.handle(_event(kind=kind))
+    assert result.availability is ExecutionAvailability.EMERGENCY
+    assert not execution.calls
+
+
+async def test_only_closed_bar_enables_chandelier_fixed_stop_remains() -> None:
+    manager, _, _, execution, _ = _runtime()
+    await manager.open(_trade())
+    await manager.handle(_event(mark="106"))
+    moves = [c for c in execution.calls if c.step.action is ManageAction.TIGHTEN_STOP]
+    assert moves[0].step.stop == D("100.27")
+    # Independent trade/run: the same facts on a closed-bar trigger yield the OP15 chandelier.
+    other, _, _, other_execution, _ = _runtime()
+    await other.open(_trade())
+    await other.handle(_event(kind=EventKind.CLOSED_BAR, mark="106"))
+    moves = [c for c in other_execution.calls if c.step.action is ManageAction.TIGHTEN_STOP]
+    assert moves[0].step.stop == D("101.50")
+    trails = [c for c in other_execution.calls if c.step.action is ManageAction.ADD_TRAIL]
+    assert len(trails) == 1
+    assert trails[0].intent.protection is not None
+    assert trails[0].intent.protection.stop is not None
+    assert trails[0].intent.protection.stop.trigger_price == D(98)
+    assert other.snapshot(TRADE_ID).state.stop == D(98)
+
+
+async def test_stale_review_is_recorded_and_code_deadline_still_closes() -> None:
+    manager, clock, _, execution, _ = _runtime()
+    await manager.open(_trade())
+    clock.now = FILL_NS + HOLD_NS
+    directive = ReviewDirective(
+        action=None,
+        category=ExitCategory.THESIS_INVALIDATED,
+        state_ver=99,
+        stop=None,
+        reduce_fraction=None,
+    )
+    result = await manager.handle(
+        replace(
+            _event(kind=EventKind.DEADLINE, mark="100"), kind=EventKind.REVIEW, review=directive
+        )
+    )
+    assert result.decision is not None and result.decision.review is ReviewOutcome.STALE
+    assert execution.calls[0].intent.action is IntentAction.CLOSE
+
+
+async def test_data_invalidation_closes_and_sample_invalidation_cannot_close() -> None:
+    for evidence, closes in [(EvidenceKind.DATA, True), (EvidenceKind.SAMPLE, False)]:
+        manager, _, _, execution, _ = _runtime()
+        await manager.open(_trade())
+        event = _event(mark="100")
+        await manager.handle(
+            replace(
+                event, facts=replace(event.facts, invalidation=(reading(Truth.TRUE, evidence),))
+            )
+        )
+        assert any(c.intent.action is IntentAction.CLOSE for c in execution.calls) is closes
+
+
+async def test_external_tp_fill_resizes_cover_and_duplicate_delivery_is_ignored() -> None:
+    manager, _, _, _, _ = _runtime()
+    trade = replace(_trade(), profile=make_profile(take_profits=(r_target("1", "0.3"),)))
+    await manager.open(trade)
+    result = await manager.filled(
+        TRADE_ID,
+        sequence=0,
+        event_ref="fill:tp1",
+        quantity=D(3),
+        take_profit=TpSlice(price=D(102), quantity=D(3), through=1),
+    )
+    assert result.state.quantity == D(7) and result.state.tp_filled == 1
+    assert result.state.state_ver == 1
+    assert await manager.filled(TRADE_ID, sequence=0, event_ref="fill:tp1", quantity=D(3)) == result
+    assert result.trade.profile.quantity == D(10)
+
+
+async def test_only_shorter_deadline_and_event_current_version_are_accepted() -> None:
+    manager, _, _, execution, _ = _runtime()
+    await manager.open(_trade())
+    result = await manager.shorten(TRADE_ID, deadline_ns=FILL_NS + HOUR_NS)
+    assert result.state.state_ver == 1 and result.state.hard_deadline_ns == FILL_NS + HOUR_NS
+    with pytest.raises(ValueError, match="only shortened"):
+        await manager.shorten(TRADE_ID, deadline_ns=FILL_NS + HOLD_NS)
+    with pytest.raises(ValueError, match="old position"):
+        await manager.handle(_event())
+    assert not execution.calls
+
+
+async def test_snapshot_and_port_values_do_not_alias_journalled_state() -> None:
+    manager, _, _, execution, journal = _runtime()
+    await manager.open(_trade())
+    returned = await manager.handle(_event())
+    object.__setattr__(returned.state, "stop", D(1))
+    object.__setattr__(execution.calls[0].step, "stop", D(2))
+    assert manager.snapshot(TRADE_ID).state.stop == D(98)
+    assert journal.rows[TRADE_ID].pending[0].command.step.stop == D("100.27")
+
+
+@pytest.mark.parametrize("case", ["manual", "future", "direction", "stop", "bad_trade"])
+async def test_invalid_adoption_is_refused_before_journal_or_execution(case: str) -> None:
+    manager, clock, _, execution, journal = _runtime()
+    trade = _trade()
+    with pytest.raises(ValueError):
+        if case == "manual":
+            trade = replace(trade, entry=trade.entry.model_copy(update={"origin": "MANUAL"}))
+        elif case == "direction":
+            trade = replace(trade, entry=trade.entry.model_copy(update={"action": "ENTER_SHORT"}))
+        elif case == "stop":
+            trade = replace(trade, profile=make_profile(stop=D(97)))
+        elif case == "bad_trade":
+            trade = replace(trade, trade_ref="NEW")
+        else:
+            clock.now = FILL_NS - 1
+        await manager.open(trade)
+    assert not journal.writes and not execution.calls
+
+
+async def test_clock_regression_and_future_facts_never_dispatch() -> None:
+    manager, clock, _, execution, _ = _runtime()
+    await manager.open(_trade())
+    clock.now -= 1
+    with pytest.raises(ValueError, match="regressed"):
+        await manager.handle(_event())
+    clock.now += 1
+    event = _event()
+    with pytest.raises(ValueError, match="future"):
+        await manager.handle(replace(event, facts=replace(event.facts, now_ns=clock.now + 1)))
+    assert not execution.calls
+
+
+async def test_kraken_discrete_funding_facts_are_not_misapplied_to_continuous_model() -> None:
+    manager, clock, _, execution, _ = _runtime()
+    trade = _trade()
+    trade = replace(
+        trade,
+        entry=trade.entry.model_copy(
+            update={"venue": ContractVenue.KRAKEN_PF, "symbol": "PF_XBTUSD"}
+        ),
+    )
+    await manager.open(trade)
+    event = _event()
+    with pytest.raises(ValueError, match="continuous hourly"):
+        await manager.handle(
+            replace(
+                event,
+                facts=replace(
+                    event.facts,
+                    funding=funding(
+                        "0.0001", at_ns=clock.now + NS_PER_S, following_ns=clock.now + HOUR_NS
+                    ),
+                ),
+            )
+        )
+    assert not execution.calls

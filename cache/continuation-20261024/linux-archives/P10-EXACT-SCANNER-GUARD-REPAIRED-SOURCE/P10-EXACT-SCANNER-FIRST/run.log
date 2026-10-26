@@ -1,0 +1,10 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scanner/test_scan_features.py tests/unit/scanner/test_surge.py tests/unit/scanner/test_scan_rank.py tests/unit/scanner/test_scanner_canaries.py tests/unit/scanner/test_scanner_goldens.py tests/unit/scanner/test_scanner_properties.py
+........................................................................ [ 47%]
+........................................................................ [ 94%]
+.........                                                                [100%]
+153 passed in 20.38s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T12:09:19.918138+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 88680, "steps": {"snapshot": {"exit": 0, "seconds": 10.1, "tail": "{\"files\": 1463, \"directories\": 153, \"skipped\": 0}", "files": 1463, "directories": 153, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 22.2, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 153}, "deselected": 0, "failures": [], "skips": {}}}}}
+GREEN P10-EXACT-SCANNER-FIRST: pytest-B

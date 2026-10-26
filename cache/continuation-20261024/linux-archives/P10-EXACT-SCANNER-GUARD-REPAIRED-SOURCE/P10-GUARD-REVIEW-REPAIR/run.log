@@ -1,0 +1,130 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_plans_static.py::test_pep695_aliases_do_not_hide_the_unit_bearing_annotation tests/architecture/test_plans_static.py::test_pep695_alias_of_an_exact_dimensionless_feature_stays_dimensionless tests/architecture/test_plans_static.py::test_pep695_decimal_alias_chain_is_not_a_float tests/architecture/test_plans_static.py::test_allowed_outer_feature_does_not_own_nested_money_fields tests/architecture/test_plans_static.py::test_nested_containers_cannot_inherit_feature_or_helper_permission tests/architecture/test_plans_static.py::test_existing_dimensionless_coefficient_container_remains_accepted tests/architecture/test_plans_static.py::test_annotated_extra_management_member_fails_its_own_no_increase_rule tests/architecture/test_plans_static.py::test_annotated_enum_values_still_obey_pins_and_unique_values tests/architecture/test_plans_static.py::test_plain_annotation_without_value_does_not_create_a_management_member tests/architecture/test_plans_static.py::test_initialized_annotated_existing_management_members_keep_the_same_pins tests/architecture/test_plans_static.py::test_reviewed_annotated_extension_of_another_enum_stays_append_only tests/architecture/test_plans_static.py::test_money_float_forms_and_aliases_are_refused tests/architecture/test_plans_static.py::test_only_explicit_dimensionless_feature_names_may_hold_floats tests/architecture/test_plans_static.py::test_documented_float_math_support_is_scoped_to_its_helper tests/architecture/test_plans_static.py::test_scan_file_is_not_a_blanket_float_exemption tests/architecture/test_plans_static.py::test_enum_pin_deletion_change_and_reordering_all_bite tests/architecture/test_plans_static.py::test_append_only_enum_extension_is_allowed_after_the_pinned_prefix tests/architecture/test_plans_static.py::test_management_has_no_risk_increasing_action tests/architecture/test_plans_static.py::test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures
+.....................................................F                   [100%]
+=================================== FAILURES ===================================
+______ test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures ______
+
+    def test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures() -> None:
+        findings = scan_files(scan_plans_static, python_files("src"))
+>       assert findings == [], "\n".join(row.render() for row in findings)
+E       AssertionError: src/trader/risk/inputs.py:1683 [PLN-5] TradeIntent constructed outside its exact homes
+E         src/trader/risk/inputs.py:1771 [PLN-5] TradeIntent constructed outside its exact homes
+E         src/trader_domain/scan_features.py:174 [PLN-3] float outside explicit dimensionless feature list: :_LOG_SERIES
+E         src/trader_domain/scan_features.py:175 [PLN-3] float outside explicit dimensionless feature list: :_LOG_SERIES
+E         src/trader_domain/scan_features.py:246 [PLN-3] float outside explicit dimensionless feature list: _ratio_float:return
+E         src/trader_domain/scan_features.py:249 [PLN-3] float outside explicit dimensionless feature list: _ratio_float:value
+E         src/trader_domain/scan_features.py:890 [PLN-3] float outside explicit dimensionless feature list: MarkScan.__init__:_ring
+E         src/trader_domain/scan_features.py:892 [PLN-3] float outside explicit dimensionless feature list: MarkScan.update:r
+E         src/trader_domain/scan_features.py:925 [PLN-3] float outside explicit dimensionless feature list: MarkScan.features:basis
+E         src/trader_domain/scan_features.py:1111 [PLN-3] float outside explicit dimensionless feature list: OpenInterestScan.change:changes
+E         src/trader_domain/scan_features.py:1115 [PLN-3] float outside explicit dimensionless feature list: OpenInterestScan.change:unbound float
+E         src/trader_domain/scan_features.py:1802 [PLN-3] float outside explicit dimensionless feature list: _share:unbound float
+E         src/trader_domain/scan_features.py:1803 [PLN-3] float outside explicit dimensionless feature list: _share:return
+E       assert [Violation(path='src/trader/risk/inputs.py', line=1683, rule='PLN-5', detail='TradeIntent constructed outside its exact homes'), Violation(path='src/trader/risk/inputs.py', line=1771, rule='PLN-5', detail='TradeIntent constructed outside its exact homes'), Violation(path='src/trader_domain/scan_features.py', line=174, rule='PLN-3', detail='float outside explicit dimensionless feature list: :_LOG_SERIES'), Violation(path='src/trader_domain/scan_features.py', line=175, rule='PLN-3', detail='float outside explicit dimensionless feature list: :_LOG_SERIES'), Violation(path='src/trader_domain/scan_features.py', line=246, rule='PLN-3', detail='float outside explicit dimensionless feature list: _ratio_float:return'), Violation(path='src/trader_domain/scan_features.py', line=249, rule='PLN-3', detail='float outside explicit dimensionless feature list: _ratio_float:value'), Violation(path='src/trader_domain/scan_features.py', line=890, rule='PLN-3', detail='float outside explicit dimensionless feature list: MarkScan.__init__:_ring'), Violation(path='src/trader_domain/scan_features.py', line=892, rule='PLN-3', detail='float outside explicit dimensionless feature list: MarkScan.update:r'), Violation(path='src/trader_domain/scan_features.py', line=925, rule='PLN-3', detail='float outside explicit dimensionless feature list: MarkScan.features:basis'), Violation(path='src/trader_domain/scan_features.py', line=1111, rule='PLN-3', detail='float outside explicit dimensionless feature list: OpenInterestScan.change:changes'), Violation(path='src/trader_domain/scan_features.py', line=1115, rule='PLN-3', detail='float outside explicit dimensionless feature list: OpenInterestScan.change:unbound float'), Violation(path='src/trader_domain/scan_features.py', line=1802, rule='PLN-3', detail='float outside explicit dimensionless feature list: _share:unbound float'), Violation(path='src/trader_domain/scan_features.py', line=1803, rule='PLN-3', detail='float outside explicit dimensionless feature list: _share:return')] == []
+E         
+E         Left contains 13 more items, first extra item: Violation(path='src/trader/risk/inputs.py', line=1683, rule='PLN-5', detail='TradeIntent constructed outside its exact homes')
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     Violation(
+E         +         path='src/trader/risk/inputs.py',
+E         +         line=1683,
+E         +         rule='PLN-5',
+E         +         detail='TradeIntent constructed outside its exact homes',
+E         +     ),
+E         +     Violation(
+E         +         path='src/trader/risk/inputs.py',
+E         +         line=1771,
+E         +         rule='PLN-5',
+E         +         detail='TradeIntent constructed outside its exact homes',
+E         +     ),
+E         +     Violation(
+E         +         path='src/trader_domain/scan_features.py',
+E         +         line=174,
+E         +         rule='PLN-3',
+E         +         detail='float outside explicit dimensionless feature list: '
+E         +                ':_LOG_SERIES',
+E         +     ),
+E         +     Violation(
+E         +         path='src/trader_domain/scan_features.py',
+E         +         line=175,
+E         +         rule='PLN-3',
+E         +         detail='float outside explicit dimensionless feature list: '
+E         +                ':_LOG_SERIES',
+E         +     ),
+E         +     Violation(
+E         +         path='src/trader_domain/scan_features.py',
+E         +         line=246,
+E         +         rule='PLN-3',
+E         +         detail='float outside explicit dimensionless feature list: '
+E         +                '_ratio_float:return',
+E         +     ),
+E         +     Violation(
+E         +         path='src/trader_domain/scan_features.py',
+E         +         line=249,
+E         +         rule='PLN-3',
+E         +         detail='float outside explicit dimensionless feature list: '
+E         +                '_ratio_float:value',
+E         +     ),
+E         +     Violation(
+E         +         path='src/trader_domain/scan_features.py',
+E         +         line=890,
+E         +         rule='PLN-3',
+E         +         detail='float outside explicit dimensionless feature list: '
+E         +                'MarkScan.__init__:_ring',
+E         +     ),
+E         +     Violation(
+E         +         path='src/trader_domain/scan_features.py',
+E         +         line=892,
+E         +         rule='PLN-3',
+E         +         detail='float outside explicit dimensionless feature list: '
+E         +                'MarkScan.update:r',
+E         +     ),
+E         +     Violation(
+E         +         path='src/trader_domain/scan_features.py',
+E         +         line=925,
+E         +         rule='PLN-3',
+E         +         detail='float outside explicit dimensionless feature list: '
+E         +                'MarkScan.features:basis',
+E         +     ),
+E         +     Violation(
+E         +         path='src/trader_domain/scan_features.py',
+E         +         line=1111,
+E         +         rule='PLN-3',
+E         +         detail='float outside explicit dimensionless feature list: '
+E         +                'OpenInterestScan.change:changes',
+E         +     ),
+E         +     Violation(
+E         +         path='src/trader_domain/scan_features.py',
+E         +         line=1115,
+E         +         rule='PLN-3',
+E         +         detail='float outside explicit dimensionless feature list: '
+E         +                'OpenInterestScan.change:unbound float',
+E         +     ),
+E         +     Violation(
+E         +         path='src/trader_domain/scan_features.py',
+E         +         line=1802,
+E         +         rule='PLN-3',
+E         +         detail='float outside explicit dimensionless feature list: '
+E         +                '_share:unbound float',
+E         +     ),
+E         +     Violation(
+E         +         path='src/trader_domain/scan_features.py',
+E         +         line=1803,
+E         +         rule='PLN-3',
+E         +         detail='float outside explicit dimensionless feature list: '
+E         +                '_share:return',
+E         +     ),
+E         + ]
+
+tests/architecture/test_plans_static.py:388: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_plans_static.py::test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures
+1 failed, 53 passed in 8.93s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T12:09:19.465801+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 74188, "steps": {"snapshot": {"exit": 0, "seconds": 10.4, "tail": "{\"files\": 1463, \"directories\": 153, \"skipped\": 0}", "files": 1463, "directories": 153, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 10.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 53}, "deselected": 0, "failures": [{"id": "tests/architecture/test_plans_static.py::test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures", "kind": "failed", "fingerprint": "0964941e62975d5456adecfcc5c1275931ad71250018a6278b3451e78f78ccba", "lines": ["E       AssertionError: src/trader/risk/inputs.py:N [PLN-5] TradeIntent constructed outside its exact homes", "E         src/trader/risk/inputs.py:N [PLN-5] TradeIntent constructed outside its exact homes", "E         src/trader_domain/scan_features.py:N [PLN-3] float outside explicit dimensionless feature list: :_LOG_SERIES", "E         src/trader_domain/scan_features.py:N [PLN-3] float outside explicit dimensionless feature list: :_LOG_SERIES", "E         src/trader_domain/scan_features.py:N [PLN-3] float outside explicit dimensionless feature list: _ratio_float:return", "E         src/trader_domain/scan_features.py:N [PLN-3] float outside explicit dimensionless feature list: _ratio_float:value", "E         src/trader_domain/scan_features.py:N [PLN-3] float outside explicit dimensionless feature list: MarkScan.__init__:_ring", "E         src/trader_domain/scan_features.py:N [PLN-3] float outside explicit dimensionless feature list: MarkScan.update:r", "E         src/trader_domain/scan_features.py:N [PLN-3] float outside explicit dimensionless feature list: MarkScan.features:basis", "E         src/trader_domain/scan_features.py:N [PLN-3] float outside explicit dimensionless feature list: OpenInterestScan.change:changes", "E         src/trader_domain/scan_features.py:N [PLN-3] float outside explicit dimensionless feature list: OpenInterestScan.change:unbound float", "E         src/trader_domain/scan_features.py:N [PLN-3] float outside explicit dimensionless feature list: _share:unbound float", "E         src/trader_domain/scan_features.py:N [PLN-3] float outside explicit dimensionless feature list: _share:return", "E       assert [Violation(path='src/trader/risk/inputs.py', line=1683, rule='PLN-5', detail='TradeIntent constructed outside its exact homes'), Violation(path='src/trader/risk/inputs.py', line=1771, rule='PLN-5', detail='TradeIntent constructed outside its exact homes'), Violation(path='src/trader_domain/scan_features.py', line=174, rule='PLN-3', detail='float outside explicit dimensionless featur", "E", "E         Left contains 13 more items, first extra item: Violation(path='src/trader/risk/inputs.py', line=1683, rule='PLN-5', detail='TradeIntent constructed outside its exact homes')", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     Violation(", "E         +         path='src/trader/risk/inputs.py',", "E         +         line=1683,", "E         +         rule='PLN-5',", "E         +         detail='TradeIntent constructed outside its exact homes',", "E         +     ),", "E         +     Violation(", "E         +         path='src/trader/risk/inputs.py',", "E         +         line=1771,", "E         +         rule='PLN-5',", "E         +         detail='TradeIntent constructed outside its exact homes',", "E         +     ),", "E         +     Violation(", "E         +         path='src/trader_domain/scan_features.py',", "E         +         line=174,", "E         +         rule='PLN-3',", "E         +         detail='float outside explicit dimensionless feature list: '", "E         +                ':_LOG_SERIES',", "E         +     ),", "E         +     Violation(", "E         +         path='src/trader_domain/scan_features.py',", "E         +         line=175,", "E         +         rule='PLN-3',", "E         +         detail='float outside explicit dimensionless feature list: '", "E         +                ':_LOG_SERIES',", "E         +     ),", "E         +     Violation(", "E         +         path='src/trader_domain/scan_features.py',", "E         +         line=246,", "E         +         rule='PLN-3',", "E         +         detail='float outside explicit dimensionless feature list: '", "E         +                '_ratio_float:return',", "E         +     ),", "E         +     Violation(", "E         +         path='src/trader_domain/scan_features.py',", "E         +         line=249,", "E         +         rule='PLN-3',", "E         +         detail='float outside explicit dimensionless feature list: '", "E         +                '_ratio_float:value',", "E         +     ),", "E         +     Violation(", "E         +         path='src/trader_domain/scan_features.py',", "E         +         line=890,", "E         +         rule='PLN-3',", "E         +         detail='float outside explicit dimensionless feature list: '", "E         +                'MarkScan.__init__:_ring',", "E         +     ),", "E         +     Violation(", "E         +         path='src/trader_domain/scan_features.py',", "E         +         line=892,", "E         +         rule='PLN-3',", "E         +         detail='float outside explicit dimensionless feature list: '", "E         +                'MarkScan.update:r',", "E         +     ),", "E         +     Violation(", "E         +         path='src/trader_domain/scan_features.py',", "E         +         line=925,", "E         +         rule='PLN-3',", "E         +         detail='float outside explicit dimensionless feature list: '", "E         +                'MarkScan.features:basis',"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/architecture/test_plans_static.py::test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures
+RED P10-GUARD-REVIEW-REPAIR: pytest-B: 2 finding(s)

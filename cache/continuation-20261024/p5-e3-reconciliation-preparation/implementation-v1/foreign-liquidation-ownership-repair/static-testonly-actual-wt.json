@@ -1,0 +1,46 @@
+[
+  {
+    "tool": "ruff",
+    "args": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "tests/unit/recon/test_decisions.py"
+    ],
+    "workdir": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+    "exit_code": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "tool": "format",
+    "args": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "tests/unit/recon/test_decisions.py"
+    ],
+    "workdir": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+    "exit_code": 0,
+    "stdout": "1 file already formatted\n",
+    "stderr": ""
+  },
+  {
+    "tool": "mypy",
+    "args": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "mypy",
+      "--follow-imports=silent",
+      "tests/unit/recon/test_decisions.py"
+    ],
+    "workdir": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+    "exit_code": 0,
+    "stdout": "Success: no issues found in 1 source file\r\n",
+    "stderr": ""
+  }
+]

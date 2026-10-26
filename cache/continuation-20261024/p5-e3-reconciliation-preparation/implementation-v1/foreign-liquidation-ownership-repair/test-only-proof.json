@@ -1,0 +1,85 @@
+{
+  "status": "TESTONLY_ORIGINAL_MODEL_UNCHANGED_BASELINE_NATIVE_REQUIRED",
+  "changed_path": "tests/unit/recon/test_decisions.py",
+  "before_sha256": "c66d0475a126c1db3b205c3ea9438ae51be336625480a896fe1cd417981fad0e",
+  "after_sha256": "200e3194e14e3501380616cb080804c3ab0f6ea0bfb20f775955372868729dcb",
+  "before_all_old_functions": 19,
+  "unchanged_old_functions_AST": [
+    "stop",
+    "stop_fact",
+    "protected_read",
+    "test_failed_store_never_becomes_missing_protection_or_a_placement",
+    "test_successful_empty_stores_propose_protection_for_attributable_position",
+    "test_stop_requires_actual_missing_fields_and_valid_native_cover",
+    "test_wrong_side_undercoverage_profit_side_and_liquidation_are_invalid",
+    "test_guard_sent_is_fully_scoped_and_tightest_stop_is_kept",
+    "test_guard_prefix_without_sent_remains_d14",
+    "projection_fact",
+    "projection",
+    "test_foreign_position_is_in_account_risk_without_fabricated_wallet_or_trade",
+    "test_durable_requires_explicit_lifetime_and_same_observation",
+    "test_caller_created_match_verdict_does_not_authorize_reconciled_account",
+    "test_projection_revalidates_nested_native_risk_facts",
+    "test_report_keeps_unknown_arrays_null_and_never_labels_proposals_repaired",
+    "test_a_guard_sent_on_another_instrument_does_not_exempt_this_order"
+  ],
+  "two_authorized_fixture_changes": [
+    "test_d13_known_trade_denial_never_becomes_matching_permissions",
+    "test_unknown_permissions_do_not_void_live_but_funds_access_does"
+  ],
+  "old_fixture_assertions_exact": true,
+  "fixture_inverse_AST_exact_after_removing_only_reasons": true,
+  "new_tests": [
+    "test_account_projection_never_attributes_mismatched_active_trade",
+    "test_foreign_position_liquidation_drift_never_proposes_reduction"
+  ],
+  "new_collected_cases": 2,
+  "P2_literal_mismatch_variants": [
+    "wrong side SELL vs LONG",
+    "quantity2 vs1",
+    "family QUARTERLY_DELIVERY vs CRYPTO_PERPETUAL",
+    "zero filled quantity vs1"
+  ],
+  "positive_controls": "Each new test also contains a matching current active native trade with full scoped journal binding and verified native stop; informational liquidation drift stays visible; foreign exposure quantity/wallet remain in AccountState.",
+  "protected_owned5": [
+    {
+      "path": "src/trader_domain/recon_model.py",
+      "before_sha256": "492331571b5bdf1ec8e8de4f678f23e4e9c1700febfdf5053ef47715cd82c7eb",
+      "current_sha256": "492331571b5bdf1ec8e8de4f678f23e4e9c1700febfdf5053ef47715cd82c7eb",
+      "exact": true
+    },
+    {
+      "path": "tests/unit/recon/__init__.py",
+      "before_sha256": "65554370006609c399574bfcbfb79fbddbf78506d05dd165272a380e19506f8f",
+      "current_sha256": "65554370006609c399574bfcbfb79fbddbf78506d05dd165272a380e19506f8f",
+      "exact": true
+    },
+    {
+      "path": "tests/unit/recon/test_compare.py",
+      "before_sha256": "ad2443beccc0ba1b3801209ab8395a41d6daa4b2e126ea108d5c7427e3bb5900",
+      "current_sha256": "ad2443beccc0ba1b3801209ab8395a41d6daa4b2e126ea108d5c7427e3bb5900",
+      "exact": true
+    },
+    {
+      "path": "tests/unit/recon/test_quarantine.py",
+      "before_sha256": "d57cfbb500dccc15045759e1d751eb76fd01b47570946b1788e4feacb1956f8a",
+      "current_sha256": "d57cfbb500dccc15045759e1d751eb76fd01b47570946b1788e4feacb1956f8a",
+      "exact": true
+    },
+    {
+      "path": "tests/unit/recon/test_reconcile_properties.py",
+      "before_sha256": "399d06718a486c44ca2f8fd825517d84af037ac5aa2ac392c017b0d46ff642fc",
+      "current_sha256": "399d06718a486c44ca2f8fd825517d84af037ac5aa2ac392c017b0d46ff642fc",
+      "exact": true
+    }
+  ],
+  "original_65_result": "ROOT actual63PASS+2native fixtureFAIL raw9b7c2537769adc7138bdc9ec1fe3a2a163fa733d27393a185d119443611320a4, sourceb40/1439/ZIP78eac. No accepted case rerun by owner.",
+  "first_baseline_selectors": [
+    "tests/unit/recon/test_decisions.py::test_unknown_permissions_do_not_void_live_but_funds_access_does",
+    "tests/unit/recon/test_decisions.py::test_d13_known_trade_denial_never_becomes_matching_permissions",
+    "tests/unit/recon/test_decisions.py::test_foreign_position_liquidation_drift_never_proposes_reduction",
+    "tests/unit/recon/test_decisions.py::test_account_projection_never_attributes_mismatched_active_trade"
+  ],
+  "expected_baseline_not_actual": "Two repaired permission fixtures should pass; two new ownership regressions should fail against model49233157. ROOT must record actual outcomes before production source repair.",
+  "native_runs_by_owner": 0
+}

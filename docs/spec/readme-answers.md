@@ -987,6 +987,11 @@ GitHub merge before marking MERGED. Bounded component acceptance is distinct fro
 acceptance; an invented CLOSED-versus-complete terminology does not replace reporting real
 unfinished work. AGENTS section3 carries this rule for all programmers; CLAUDE imports AGENTS.
 This is workflow/documentation discipline, not a product requirement or a gate waiver.
+User reaffirmation (2026-10-27): update the handoff after every completed step so the other
+assistants can continue from the actual result without repeating completed work. This applies
+to every active agent and branch immediately; source, proof, owner, remaining work and exact
+next step stay in the existing single current Now/work-board row and the same commit.
+
 
 
 ## 2026-10-25 — Reaffirm router-only production and correct Windows remnants

@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Protocol, cast
 
 from trader.agent.brain.journal import BrainJournal
-from trader.agent.brain.pack import PackBuilder, PackPolicy
+from trader.agent.brain.pack import PackBuild, PackBuilder, PackPolicy
 from trader.agent.brain.providers_state import provider_state_digest
 from trader.agent.brain.runtime import BrainRuntime, RuntimeRefusedError
 from trader.agent.brain.settings import BrainSettings, ProviderBudget
@@ -35,6 +35,7 @@ from trader.config.secret_scan import looks_like_secret
 from trader.config.settings import Settings
 from trader.marketdata.session import MarketHub
 from trader.sys.service.brain_market import HubFacts
+from trader.sys.service.brain_packs import PackStore
 from trader.sys.service.server import BRAIN_PARENT_MODE, REQUEST_TIMEOUT_S, BrainServer
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_specs import SPECS
@@ -168,10 +169,11 @@ def _native_group() -> int:
 
 class BrainService:
     def __init__(
-        self, runtime: BrainRuntime, server: BrainServer, journal: BrainJournal, log: BrainLog
+        self, runtime: BrainRuntime, server: BrainServer, journal: BrainJournal, log: BrainLog, *, packs: PackStore|None=None
     ) -> None:
         self.runtime, self.server = runtime, server
         self._journal, self._log = journal, log
+        self._packs=packs
         self._closed = False
         self.pack_builder: PackBuilder | None = None
 
@@ -182,6 +184,14 @@ class BrainService:
         if type(hub) is not MarketHub:
             raise RuntimeRefusedError("NATIVE_MARKET_HUB_REQUIRED")
         self.pack_builder = PackBuilder(HubFacts(hub), policy)
+
+    def build_pack(self,as_of_exch_ms: int,symbols: tuple[str,...]) -> PackBuild:
+        if self._closed or self.pack_builder is None or self._packs is None:
+            raise RuntimeRefusedError("PACK_OWNER_UNAVAILABLE")
+        result=self.pack_builder.build(as_of_exch_ms,symbols)
+        if result.pack is not None:
+            self._packs.put(result.pack)
+        return result
 
     async def start(self) -> None:
         try:
@@ -203,21 +213,28 @@ class BrainService:
             try:
                 await self.server.close()
             finally:
-                self._journal.close()
+                try:
+                    if self._packs is not None:self._packs.close()
+                finally:
+                    self._journal.close()
 
 
 def production_brain(settings: Settings, clock: Clock, log: BrainLog) -> BrainService:
     group = _native_group()
     policy, models = snapshot(settings)
-    directory = _private_child(_private_child(settings.bootstrap.data_path(), "brain"), "journal")
+    brain_directory=_private_child(settings.bootstrap.data_path(),"brain")
+    directory = _private_child(brain_directory,"journal")
     journal = BrainJournal.open(directory, clock, state_digest=provider_state_digest)
+    packs=None
     try:
+        packs=PackStore(_private_child(brain_directory,"packs"))
         runtime = BrainRuntime(
             journal, clock, policy, SPECS, models, prompt_guard=looks_like_secret, charter_hash=None
         )
         server = BrainServer(runtime, path=_BRAIN_SOCKET, socket_gid=group)
-        return BrainService(runtime, server, journal, log)
+        return BrainService(runtime, server, journal, log,packs=packs)
     except BaseException:
+        if packs is not None:packs.close()
         journal.close()
         raise
 

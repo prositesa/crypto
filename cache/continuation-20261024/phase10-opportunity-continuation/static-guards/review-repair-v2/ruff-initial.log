@@ -1,0 +1,25 @@
+too-many-return-statements: Too many return statements (8 > 6)
+   --> tests\architecture\rules\plans_static.py:472:5
+    |
+472 | def _float_owner(node: ast.AST, parents: dict[ast.AST, ast.AST]) -> list[str]:
+    |     ^^^^^^^^^^^^
+473 |     child = node
+474 |     current = parents.get(child)
+    |
+
+implicit-string-concatenation-in-collection-literal: Unparenthesized implicit string concatenation in collection
+   --> tests\architecture\test_plans_static.py:288:13
+    |
+286 |           ("type Base = float\ntype Price = Base\nquantity: list[Price]", "quantity", 3),
+287 |           (
+288 | /             "type Base = float\ntype Prices = tuple[Base, ...]\n"
+289 | |             "type Wrapped = list[Prices]\nentry_price: Wrapped",
+    | |_______________________________________________________________^
+290 |               "entry_price",
+291 |               4,
+    |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+
+Found 2 errors.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

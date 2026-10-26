@@ -1,0 +1,30 @@
+{
+  "format": [
+    {
+      "path": "tests/architecture/rules/plans_static.py",
+      "format_ast_equal": true
+    },
+    {
+      "path": "tests/architecture/test_plans_static.py",
+      "format_ast_equal": true
+    }
+  ],
+  "old_test_functions_and_helpers": 27,
+  "new_only_functions": [
+    "test_pep695_aliases_do_not_hide_the_unit_bearing_annotation",
+    "test_pep695_alias_of_an_exact_dimensionless_feature_stays_dimensionless",
+    "test_pep695_decimal_alias_chain_is_not_a_float",
+    "test_allowed_outer_feature_does_not_own_nested_money_fields",
+    "test_nested_containers_cannot_inherit_feature_or_helper_permission",
+    "test_existing_dimensionless_coefficient_container_remains_accepted",
+    "test_annotated_extra_management_member_fails_its_own_no_increase_rule",
+    "test_annotated_enum_values_still_obey_pins_and_unique_values",
+    "test_plain_annotation_without_value_does_not_create_a_management_member",
+    "test_initialized_annotated_existing_management_members_keep_the_same_pins",
+    "test_reviewed_annotated_extension_of_another_enum_stays_append_only"
+  ],
+  "inverse_remove_new_functions_ast_equal": true,
+  "old_assertions": 37,
+  "old_assertions_preserved": true,
+  "native_calls": 0
+}

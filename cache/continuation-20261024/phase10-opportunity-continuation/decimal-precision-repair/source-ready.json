@@ -1,0 +1,284 @@
+{
+  "status": "OWN9_SOURCE_READY_STATIC_GREEN_NATIVE_PENDING",
+  "owner": "Codex phase8_gemini / ROOT; win-naji",
+  "source_root": "C:\\Users\\NSDAA\\.codex\\worktrees\\p10-opportunity\\CRYPTO",
+  "claims": {
+    "p10": "1d2b9e807",
+    "canonical": "6432975de"
+  },
+  "files": [
+    {
+      "path": "src/trader_domain/scan_features.py",
+      "before_sha256": "e0ef48d31775ccdf88b7f139a99a178641227dd08b103e8a99187741206e90f9",
+      "sha256": "9738ca32b24943d0f15af92e9a44be91074f9072d5e20611bf2426aaf5ba128e",
+      "bytes": 75927,
+      "before_assertions": 0,
+      "after_assertions": 0
+    },
+    {
+      "path": "src/trader_domain/surge.py",
+      "before_sha256": "5e701ffd8f5347794dde90f661fc0b1cddb597d3fda9347501c9ab67326d55be",
+      "sha256": "c4d8751144cc3578f7dba0f1638153276b3317ab43776a7c4bb45ff4867398ff",
+      "bytes": 23768,
+      "before_assertions": 0,
+      "after_assertions": 0
+    },
+    {
+      "path": "tests/unit/scanner/support.py",
+      "before_sha256": "1316c9244a636514b955c5c45fba29a45a4765a49c4d0c96b58e2d3a7408ec05",
+      "sha256": "167baecba0d2041589768d1a1b81bc544058c47e7034f6077b7866b5cd37403f",
+      "bytes": 11663,
+      "before_assertions": 0,
+      "after_assertions": 0
+    },
+    {
+      "path": "tests/unit/scanner/test_scan_features.py",
+      "before_sha256": "210eccd1786a66eec2b9692734dd81364c9aef7aafbec30289c68e2d0a381d7c",
+      "sha256": "0d6b5b4f3e8d4d58371b10f4edf62bd10b9e4eee431c3c6b911f153561a39e5d",
+      "bytes": 40352,
+      "before_assertions": 159,
+      "after_assertions": 168
+    },
+    {
+      "path": "tests/unit/scanner/test_surge.py",
+      "before_sha256": "d95a9e708acb62cc402b149c55006fcd1aaefee2e48fb17b6ac44b1b30cca23b",
+      "sha256": "4829f017e8a67ab29db50ee4d18200265f6289f873c48e8eef076c4302db215b",
+      "bytes": 16166,
+      "before_assertions": 67,
+      "after_assertions": 71
+    },
+    {
+      "path": "tests/unit/scanner/test_scan_rank.py",
+      "before_sha256": "bfc2f67e2bbbf5af52371f8bcd4f03b3e5a43e5527c0a9b00aef3c7f081c8449",
+      "sha256": "dea59bfb393cf2c4b4b15dd96f77c16f27a22bfac4f538bf68bdd78dd6a051da",
+      "bytes": 29026,
+      "before_assertions": 93,
+      "after_assertions": 93
+    },
+    {
+      "path": "tests/unit/scanner/test_scanner_canaries.py",
+      "before_sha256": "51e0dabada855cfc90da902aaf3db080a589aeabafdc46d814351b47086480fc",
+      "sha256": "911ea59301058bfad5dba0d6f4278987ad2c9d5fede68522d191b23222ea432d",
+      "bytes": 13064,
+      "before_assertions": 32,
+      "after_assertions": 32
+    },
+    {
+      "path": "tests/unit/scanner/runs.py",
+      "before_sha256": "8e522749adaacff9e0d43a9b9446b342255f020bfaebbea32fbe844493f6e639",
+      "sha256": "d7aaadb73e3bf87c6e07a685b362f801658229d086ecca1b3ac1e498eaab1f6e",
+      "bytes": 7522,
+      "before_assertions": 1,
+      "after_assertions": 1
+    },
+    {
+      "path": "tests/unit/scanner/oracles/goldens.py",
+      "before_sha256": "adb476dbc579ff37f0cd1acf6ca73fdb0ffaaac6b01f8dbced98989dc678b17c",
+      "sha256": "c9842449a34afb7693d89baf9b84574cec4ffa1b1c637011c04145988a2e19d2",
+      "bytes": 11497,
+      "before_assertions": 0,
+      "after_assertions": 0
+    }
+  ],
+  "protected": [
+    {
+      "path": "tests/unit/scanner/oracles/scan_reference.py",
+      "sha256": "644e4c7f8a83e04ba5b563e9f11d77fb475ecfeb44d7fb7766dd0089c3a35998",
+      "byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/test_scanner_goldens.py",
+      "sha256": "069722b1d1d8524b28570ca9e23b6e07ad2b310e21d3a7b42499afd3311bcd4f",
+      "byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/data/btc_fx3_expected.json",
+      "sha256": "9e700244e417f4ced21dd00f272b9ad0ce66665e18f30d93a72397def0f58a1d",
+      "byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/data/btc_fx4_expected.json",
+      "sha256": "09ddbd63abadc17ecb3dc3e34ff43945cbeb283872c044d2b80b4d5f5669308b",
+      "byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/data/regime_fx4_expected.json",
+      "sha256": "7378efc7f4dadfe684f6acb101003274a093bd42260d69d5abe7803c0db7eb78",
+      "byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/data/regime_fx6_expected.json",
+      "sha256": "adf876af99643ace0b225891616dcbb3e54ac9f494b7fb51ae81797153dae700",
+      "byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/data/surge_fx3_expected.json",
+      "sha256": "0d1ad8250c958a15487f173e53f10c6f0080fd6656f828fd4adc1488f3274f92",
+      "byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/data/surge_fx4_expected.json",
+      "sha256": "3d675a71e20c8d38b29fe7fdff19d64c3e29bcba25b3d12e0c2825f0a71ef5c5",
+      "byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/data/fx1_scan.json.gz",
+      "sha256": "c36c6838aa44ddb7895b0d897a19d45c0ad06a9e88d750d60197ec541b157894",
+      "byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/data/fx4_crash.json.gz",
+      "sha256": "44a3926caffb7e4d4fbc91d1ff316da064f12c309efb50981d1c0d6c3344c4ce",
+      "byte_exact": true
+    }
+  ],
+  "inverse_controls": "inverse-controls.json",
+  "old_test_scopes_preserved": 86,
+  "changed_old_assertions_explicitly_disclosed": 38,
+  "new_test_functions": [
+    {
+      "path": "tests/unit/scanner/test_scan_features.py",
+      "function": "test_binary_float_dimensional_inputs_are_refused"
+    },
+    {
+      "path": "tests/unit/scanner/test_scan_features.py",
+      "function": "test_exact_price_and_sub_double_cumulative_increments_survive"
+    },
+    {
+      "path": "tests/unit/scanner/test_scan_features.py",
+      "function": "test_exact_quote_products_ignore_ambient_decimal_precision"
+    },
+    {
+      "path": "tests/unit/scanner/test_scan_features.py",
+      "function": "test_quote_flow_totals_keep_sub_double_amounts_at_low_precision"
+    },
+    {
+      "path": "tests/unit/scanner/test_surge.py",
+      "function": "test_source_price_beyond_double_precision_reaches_the_record_unchanged"
+    }
+  ],
+  "new_declared_cases_not_execution": 7,
+  "static_checks": {
+    "ruff-ready.json": {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "--output-format",
+        "concise",
+        "src/trader_domain/scan_features.py",
+        "src/trader_domain/surge.py",
+        "tests/unit/scanner/support.py",
+        "tests/unit/scanner/test_scan_features.py",
+        "tests/unit/scanner/test_surge.py",
+        "tests/unit/scanner/test_scan_rank.py",
+        "tests/unit/scanner/test_scanner_canaries.py",
+        "tests/unit/scanner/runs.py",
+        "tests/unit/scanner/oracles/goldens.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\.codex\\worktrees\\p10-opportunity\\CRYPTO",
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format-ready.json": {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--no-cache",
+        "--check",
+        "src/trader_domain/scan_features.py",
+        "src/trader_domain/surge.py",
+        "tests/unit/scanner/support.py",
+        "tests/unit/scanner/test_scan_features.py",
+        "tests/unit/scanner/test_surge.py",
+        "tests/unit/scanner/test_scan_rank.py",
+        "tests/unit/scanner/test_scanner_canaries.py",
+        "tests/unit/scanner/runs.py",
+        "tests/unit/scanner/oracles/goldens.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\.codex\\worktrees\\p10-opportunity\\CRYPTO",
+      "exit_code": 0,
+      "stdout": "9 files already formatted\n",
+      "stderr": ""
+    },
+    "mypy-final.json": {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--config-file",
+        "pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase10-opportunity-continuation\\decimal-precision-repair\\mypy-cache",
+        "--no-incremental",
+        "src/trader_domain/scan_features.py",
+        "src/trader_domain/surge.py",
+        "tests/unit/scanner/support.py",
+        "tests/unit/scanner/test_scan_features.py",
+        "tests/unit/scanner/test_surge.py",
+        "tests/unit/scanner/test_scan_rank.py",
+        "tests/unit/scanner/test_scanner_canaries.py",
+        "tests/unit/scanner/runs.py",
+        "tests/unit/scanner/oracles/goldens.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\.codex\\worktrees\\p10-opportunity\\CRYPTO",
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 9 source files\r\n",
+      "stderr": ""
+    },
+    "mypy-ready-affected2.json": {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--config-file",
+        "pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase10-opportunity-continuation\\decimal-precision-repair\\mypy-cache",
+        "--no-incremental",
+        "tests/unit/scanner/test_scan_features.py",
+        "tests/unit/scanner/test_scan_rank.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\.codex\\worktrees\\p10-opportunity\\CRYPTO",
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 2 source files\r\n",
+      "stderr": ""
+    }
+  },
+  "type_check_binding": "All9 passed mypy-final; only the2testfiles later changed for literal formatting/pureinvalid-dict assignment placement, and both passed mypy-ready-affected2. Theother7sourcefiles remained unchanged.",
+  "behavior": [
+    "Public dimensional inputs/outputs and source prices remain finite Decimal. Private running sums and baselines use exact Fraction intermediates; ambient Decimal precision cannot erase increments.",
+    "Only dimensionless exact quotients convert to float; raw prices never do. 24hquotevolume uses explicit fixed1USD unit before logarithm, with original6/9ramp unchanged.",
+    "Surge price is the original Decimal; scan_price no longer reconstructs a binaryfloat. Forcedquote sums and COIN-M products return exact terminating Decimal with Inexact trapped locally.",
+    "New precision witnesses cover>15significantdigit price through the record, tiny cumulative quote delta/rewind, tiny forcedquote totals, lowambientprecision products, and binaryfloatdimensional refusal."
+  ],
+  "finite_refusal": "Existing _exact finite/nonnegative/positive validation reused. Nonfinite dimensionless conversion refuses; unexpected nonterminating amount conversion raises via local Inexact trap.",
+  "existing_preserved": [
+    "All6expectedJSON,2rawgz,ScanReferenceandtest_scanner_goldens byteexact.",
+    "Alloriginalscanconstants/thresholds,FEATURE_TOLERANCE1e-9,fixturePUMP_SHAPES/BTCsegments,andprotectedmathASTexact.",
+    "Everyoldtestfunction retained its assertion count/comparisonoperators and parametrized case counts; type-adapted assertions are explicitly listed for independent review."
+  ],
+  "remaining": [
+    "ROOT must review the owned9patch and disclosed type-adapter changes, checkpoint withHANDOFF/Git, bind an exact archive and release the first new/affected native run.",
+    "No oldnative replay was performed; no golden decision parity, ARM64, performance, OP0/OP4/OP7 or fullPhase10acceptance is claimed.",
+    "CommonOP0guard/architecturemetadata stay withROOT/guardowner. Futureproductscan_decode/scout remain absent in this source scope."
+  ],
+  "source_files_changed_by_worker": 9,
+  "extra_source_files_changed_by_worker": 0,
+  "native_or_pytest_or_product_runs": 0,
+  "git_or_handoff_operations": 0,
+  "preserved_first_diagnostics": [
+    "ruff-first.json",
+    "mypy-first.json",
+    "ruff-final.json"
+  ]
+}

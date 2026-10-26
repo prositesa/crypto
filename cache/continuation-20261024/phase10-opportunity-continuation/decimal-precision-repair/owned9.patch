@@ -1,0 +1,1528 @@
+--- a/src/trader_domain/scan_features.py
++++ b/src/trader_domain/scan_features.py
+@@ -2,10 +2,11 @@
+ streams and the polls, the hot-only flow features, breadth and the carried scan rows (L0).
+ 
+ "How unusual is what this pair is doing right now, measured the same way for all 823 pairs, cheaply
+-enough for the scout?" Every feature here is DIMENSIONLESS (a return, a ratio, a z-score, an
+-imbalance) or a time; nothing here holds a balance, a size or a PnL.
+-
+-From kline pushes (``SymbolScan``; scan-grade floats, plan 4.1 tier U):
++enough for the scout?" Derived features are dimensionless (returns, ratios, z-scores and
++imbalances) or times. Their raw prices, quantities and quote amounts remain Decimal;
++exact Fraction intermediates cancel units before any float conversion.
++
++From kline pushes (``SymbolScan``; exact inputs and scan-grade ratios, plan 4.1 tier U):
+ 
+ * the close ``c`` and the event time ``E``; a 1 s ring of 900 s (``PRICE_RING_S``) keeping, per
+   second (``E // 1000``), the last close and the volume increments of that second;
+@@ -98,7 +99,7 @@
+ from collections import deque
+ from collections.abc import Iterable, Mapping, Sequence
+ from dataclasses import dataclass
+-from decimal import ROUND_HALF_EVEN, Context, Decimal, localcontext
++from decimal import MAX_EMAX, MIN_EMIN, ROUND_HALF_EVEN, Context, Decimal, Inexact, localcontext
+ from enum import StrEnum
+ from fractions import Fraction
+ from types import MappingProxyType
+@@ -157,6 +158,8 @@
+ """|z_60| at which the volatility share is 1 (the alarm level, UNCALIBRATED)."""
+ VOLUME_RAMP: Final = (Decimal(1), Decimal(5))
+ """VR_60 from 1 (normal) to 5 (the alarm level) maps onto [0, 1] (UNCALIBRATED)."""
++LIQUIDITY_UNIT_USD: Final = Decimal(1)
++"""The fixed USD unit cancelling the 24 h quote amount before log10; not a new threshold."""
+ LIQUIDITY_DECADES: Final = (Decimal(6), Decimal(9))
+ """log10 of the 24 h quote volume: 1 M -> 0, 1 B -> 1 (UNCALIBRATED)."""
+ FUNDING_FULL_RATE: Final = Decimal("0.001")
+@@ -240,8 +243,33 @@
+     return exponent * LN2 + 2.0 * s * series
+ 
+ 
+-def _log_ratio(numerator: float, denominator: float) -> float:
+-    return scan_log(numerator / denominator)
++def _ratio_float(ratio: Fraction) -> float:
++    """Convert only an already dimensionless exact ratio; non-finite results refuse."""
++    try:
++        value = float(ratio)
++    except OverflowError:
++        raise ValueError("dimensionless scan ratio is outside the float range") from None
++    return _signed(value, "dimensionless ratio")
++
++
++def _amount_decimal(value: Fraction) -> Decimal:
++    """An exact terminating amount back to Decimal, without ambient precision loss.
++
++    Inputs arise only from finite Decimal amounts and exact sums/products. The
++    denominator bit length bounds the decimal places needed for powers of 2/5;
++    an unexpected non-terminating fraction raises instead of rounding money.
++    """
++    with localcontext(_DECIMAL) as context:
++        context.prec = max(
++            context.prec, len(str(abs(value.numerator))) + value.denominator.bit_length() + 1
++        )
++        context.Emax, context.Emin = MAX_EMAX, MIN_EMIN
++        context.traps[Inexact] = True
++        return Decimal(value.numerator) / Decimal(value.denominator)
++
++
++def _log_ratio(numerator: Decimal, denominator: Decimal) -> float:
++    return scan_log(_ratio_float(Fraction(numerator) / Fraction(denominator)))
+ 
+ 
+ def ewma_decay(half_life: int) -> float:
+@@ -255,12 +283,12 @@
+         return float((-(Decimal(2).ln()) / Decimal(bars)).exp())
+ 
+ 
+-def _median(values: Sequence[float]) -> float:
++def _median(values: Sequence[Decimal]) -> Fraction:
+     ordered = sorted(values)
+     middle = len(ordered) // _HALF
+     if len(ordered) % _HALF:
+-        return ordered[middle]
+-    return (ordered[middle - 1] + ordered[middle]) / 2.0
++        return Fraction(ordered[middle])
++    return (Fraction(ordered[middle - 1]) + Fraction(ordered[middle])) / _HALF
+ 
+ 
+ # ---------------------------------------------------------------------------------------------
+@@ -279,9 +307,9 @@
+     symbol: str
+     event_ms: int
+     open_ms: int
+-    close: float
+-    quote_volume: float
+-    taker_buy_quote: float
++    close: Decimal
++    quote_volume: Decimal
++    taker_buy_quote: Decimal
+     trades: int
+     closed: bool
+ 
+@@ -291,9 +319,9 @@
+         _whole(self.event_ms, "event_ms")
+         _whole(self.open_ms, "open_ms")
+         _whole(self.trades, "trades")
+-        _finite(self.close, "close", positive=True)
+-        _finite(self.quote_volume, "quote_volume")
+-        _finite(self.taker_buy_quote, "taker_buy_quote")
++        _exact(self.close, "close", positive=True)
++        _exact(self.quote_volume, "quote_volume")
++        _exact(self.taker_buy_quote, "taker_buy_quote")
+         if type(self.closed) is not bool:
+             raise ValueError("closed must be a bool")
+         if self.open_ms % MINUTE_MS != 0:
+@@ -332,13 +360,13 @@
+     """The kline features of one pair as of its newest applied push (``as_of_ms`` = its E).
+ 
+     A None is a feature that cannot be formed; ``state`` is OK only when none is None. Every value
+-    is scan-grade and dimensionless.
++    except the exact Decimal close is scan-grade and dimensionless.
+     """
+ 
+     symbol: str
+     as_of_ms: int
+     bar_open_ms: int
+-    close: float
++    close: Decimal
+     r_1s: float | None
+     r_5s: float | None
+     r_60s: float | None
+@@ -353,6 +381,9 @@
+     state: FeatureState
+     label: ValueLabel = ValueLabel.SCAN_GRADE
+ 
++    def __post_init__(self) -> None:
++        _exact(self.close, "close", positive=True)
++
+     @property
+     def bar_close_ms(self) -> int:
+         """The kline's ``T``: the close time of the bar the newest push belongs to."""
+@@ -362,8 +393,8 @@
+ @dataclass(frozen=True, slots=True)
+ class _Bar:
+     open_ms: int
+-    close: float
+-    quote_volume: float
++    close: Decimal
++    quote_volume: Decimal
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+@@ -371,8 +402,8 @@
+     """The volume baselines of the bar opening at ``applies_open_ms`` (from the bars before it)."""
+ 
+     applies_open_ms: int
+-    median_volume: float | None
+-    mean_5s_volume: float | None
++    median_volume: Fraction | None
++    mean_5s_volume: Fraction | None
+ 
+ 
+ class SymbolScan:
+@@ -420,23 +451,23 @@
+         self._params = params if params is not None else ScanFeatureParams()
+         self._decay = ewma_decay(self._params.sigma_half_life_bars)
+         self._sec_id: list[int] = [-1] * PRICE_RING_S
+-        self._sec_close: list[float] = [0.0] * PRICE_RING_S
+-        self._sec_quote: list[float] = [0.0] * PRICE_RING_S
+-        self._sec_taker: list[float] = [0.0] * PRICE_RING_S
++        self._sec_close: list[Decimal] = [Decimal(0)] * PRICE_RING_S
++        self._sec_quote: list[Fraction] = [Fraction(0)] * PRICE_RING_S
++        self._sec_taker: list[Fraction] = [Fraction(0)] * PRICE_RING_S
+         self._sec_trades: list[int] = [0] * PRICE_RING_S
+         self._seconds: deque[int] = deque()  # the seconds the ring holds, ascending
+         self._last_second = -1
+         self._last_event_ms = -1
+-        self._last_close = 0.0
+-        self._vol_5 = 0.0
+-        self._vol_60 = 0.0
+-        self._taker_60 = 0.0
++        self._last_close = Decimal(0)
++        self._vol_5 = Fraction(0)
++        self._vol_60 = Fraction(0)
++        self._taker_60 = Fraction(0)
+         self._trades_60 = 0
+         self._bar_open_ms = -1
+-        self._bar_quote = 0.0
+-        self._bar_taker = 0.0
++        self._bar_quote = Decimal(0)
++        self._bar_taker = Decimal(0)
+         self._bar_trades = 0
+-        self._bar_close = 0.0
++        self._bar_close = Decimal(0)
+         self._bar_closed = False
+         self._bars: deque[_Bar] = deque(maxlen=BASELINE_BARS + 1)
+         self._ewma_num = 0.0
+@@ -486,15 +517,15 @@
+         if second <= self._last_second:
+             return
+         if self._last_second < 0 or second - self._last_second > LONG_VOLUME_WINDOW_S:
+-            self._vol_5 = self._vol_60 = self._taker_60 = 0.0
++            self._vol_5 = self._vol_60 = self._taker_60 = Fraction(0)
+             self._trades_60 = 0
+         else:
+             for moment in range(self._last_second + 1, second + 1):
+                 self._leave(moment - SHORT_VOLUME_WINDOW_S, short=True)
+                 self._leave(moment - LONG_VOLUME_WINDOW_S, short=False)
+-            self._vol_5 = max(self._vol_5, 0.0)
+-            self._vol_60 = max(self._vol_60, 0.0)
+-            self._taker_60 = max(self._taker_60, 0.0)
++            self._vol_5 = max(self._vol_5, Fraction(0))
++            self._vol_60 = max(self._vol_60, Fraction(0))
++            self._taker_60 = max(self._taker_60, Fraction(0))
+         self._last_second = second
+         while self._seconds and self._seconds[0] <= second - PRICE_RING_S:
+             self._seconds.popleft()
+@@ -504,8 +535,8 @@
+         index = second % PRICE_RING_S
+         if self._sec_id[index] != second:
+             self._sec_id[index] = second
+-            self._sec_quote[index] = 0.0
+-            self._sec_taker[index] = 0.0
++            self._sec_quote[index] = Fraction(0)
++            self._sec_taker[index] = Fraction(0)
+             self._sec_trades[index] = 0
+             self._seconds.append(second)
+         return index
+@@ -516,12 +547,14 @@
+             return
+         short = [self._slot(self._last_second - lag) for lag in range(SHORT_VOLUME_WINDOW_S)]
+         long = [self._slot(self._last_second - lag) for lag in range(LONG_VOLUME_WINDOW_S)]
+-        self._vol_5 = math.fsum(self._sec_quote[i] for i in short if i is not None)
+-        self._vol_60 = math.fsum(self._sec_quote[i] for i in long if i is not None)
+-        self._taker_60 = math.fsum(self._sec_taker[i] for i in long if i is not None)
++        self._vol_5 = sum((self._sec_quote[i] for i in short if i is not None), Fraction(0))
++        self._vol_60 = sum((self._sec_quote[i] for i in long if i is not None), Fraction(0))
++        self._taker_60 = sum((self._sec_taker[i] for i in long if i is not None), Fraction(0))
+         self._trades_60 = sum(self._sec_trades[i] for i in long if i is not None)
+ 
+-    def _record(self, event_ms: int, close: float, increments: tuple[float, float, int]) -> None:
++    def _record(
++        self, event_ms: int, close: Decimal, increments: tuple[Fraction, Fraction, int]
++    ) -> None:
+         second = event_ms // SECOND_MS
+         self._advance(second)
+         index = self._claim(second)
+@@ -537,7 +570,7 @@
+         self._last_event_ms = event_ms
+         self._last_close = close
+ 
+-    def _reference(self, second: int) -> float | None:
++    def _reference(self, second: int) -> Decimal | None:
+         """The close at the end of slot ``second`` (None when the ring holds no close by then):
+         the slot itself when it holds data, else the newest held second before it (a binary
+         search over the held seconds, never a walk over empty slots)."""
+@@ -588,16 +621,20 @@
+         if stale or (kline.open_ms == self._bar_open_ms and self._bar_closed):
+             return PushOutcome.STALE
+         increments = (
+-            kline.quote_volume - self._bar_quote,
+-            kline.taker_buy_quote - self._bar_taker,
++            Fraction(kline.quote_volume) - Fraction(self._bar_quote),
++            Fraction(kline.taker_buy_quote) - Fraction(self._bar_taker),
+             kline.trades - self._bar_trades,
+         )
+         if kline.open_ms > self._bar_open_ms:
+             self._close_forming(complete=False)
+             self._bar_open_ms = kline.open_ms
+             self._bar_closed = False
+-            increments = (kline.quote_volume, kline.taker_buy_quote, kline.trades)
+-        elif min(increments) < 0:
++            increments = (
++                Fraction(kline.quote_volume),
++                Fraction(kline.taker_buy_quote),
++                kline.trades,
++            )
++        elif any(value < 0 for value in increments):
+             return PushOutcome.REWOUND
+         self._record(kline.event_ms, kline.close, increments)
+         self._bar_quote = kline.quote_volume
+@@ -608,7 +645,7 @@
+             self._close_forming(complete=True)
+         return PushOutcome.ACCEPTED
+ 
+-    def closed_bar(self, open_ms: int, close: float, quote_volume: float) -> bool:
++    def closed_bar(self, open_ms: int, close: Decimal, quote_volume: Decimal) -> bool:
+         """Add one closed bar from the bar store or REST (warm-up and gap fill).
+ 
+         Accepted only when it is newer than every closed bar. A forming bar of an EARLIER minute is
+@@ -622,8 +659,8 @@
+             ValueError: a value is not finite or the open time is not on a minute.
+         """
+         _whole(open_ms, "open_ms")
+-        _finite(close, "close", positive=True)
+-        _finite(quote_volume, "quote_volume")
++        _exact(close, "close", positive=True)
++        _exact(quote_volume, "quote_volume")
+         if open_ms % MINUTE_MS != 0:
+             raise ValueError("open_ms is not on a minute boundary")
+         if self._bars and open_ms <= self._bars[-1].open_ms:
+@@ -639,7 +676,7 @@
+         self._finish_bar(_Bar(open_ms, close, quote_volume))
+         return True
+ 
+-    def _seed(self, second: int, close: float) -> None:
++    def _seed(self, second: int, close: Decimal) -> None:
+         """Keep a REST close as the close at the end of ``second`` (newer than the ring only)."""
+         if second <= self._last_second:
+             return
+@@ -664,7 +701,8 @@
+             self._baseline = _Baseline(
+                 applies_open_ms,
+                 _median(volumes),
+-                math.fsum(volumes) / FIVE_SECOND_SLOTS_PER_HOUR,
++                sum((Fraction(value) for value in volumes), Fraction(0))
++                / FIVE_SECOND_SLOTS_PER_HOUR,
+             )
+         else:
+             self._baseline = _Baseline(applies_open_ms, None, None)
+@@ -701,11 +739,15 @@
+         sigma = self._sigma_for(self._bar_open_ms)
+         r_1s, r_5s, r_60s = (self._return(window) for window in RETURN_WINDOWS_S)
+         r_5m, r_15m = (self._bar_return(minutes) for minutes in BAR_RETURN_MINUTES)
+-        vr_5s = self._vol_5 / baseline.mean_5s_volume if baseline.mean_5s_volume else None
+-        vr_60 = self._vol_60 / baseline.median_volume if baseline.median_volume else None
++        vr_5s = (
++            _ratio_float(self._vol_5 / baseline.mean_5s_volume) if baseline.mean_5s_volume else None
++        )
++        vr_60 = (
++            _ratio_float(self._vol_60 / baseline.median_volume) if baseline.median_volume else None
++        )
+         ti_60 = None
+         if self._vol_60 > 0:
+-            ti_60 = (2.0 * self._taker_60 - self._vol_60) / self._vol_60
++            ti_60 = _ratio_float((2 * self._taker_60 - self._vol_60) / self._vol_60)
+         z_5s = r_5s / (sigma * _SQRT_5_OVER_60) if sigma and r_5s is not None else None
+         z_60 = r_60s / sigma if sigma and r_60s is not None else None
+         values = (r_1s, r_5s, r_60s, r_5m, r_15m, vr_5s, vr_60, ti_60, sigma, z_5s, z_60)
+@@ -734,14 +776,15 @@
+ # ---------------------------------------------------------------------------------------------
+ 
+ 
+-def coinm_quote_volume(volume_contracts: float, contract_size: float) -> float:
++def coinm_quote_volume(volume_contracts: Decimal, contract_size: Decimal) -> Decimal:
+     """A COIN-M 24 h volume in USD: contracts times the contract size in USD (ticker ``v``).
+ 
+     Raises:
+-        ValueError: a value is not a finite float, or the contract size is not above zero.
++        ValueError: a value is not a finite Decimal, or the contract size is not above zero.
+     """
+-    return _finite(volume_contracts, "volume_contracts") * _finite(
+-        contract_size, "contract_size", positive=True
++    return _amount_decimal(
++        Fraction(_exact(volume_contracts, "volume_contracts"))
++        * Fraction(_exact(contract_size, "contract_size", positive=True))
+     )
+ 
+ 
+@@ -750,8 +793,11 @@
+     """The ticker-array features of one pair: 24 h quote volume (USD) and trades per second."""
+ 
+     as_of_ms: int
+-    quote_volume_24h: float
++    quote_volume_24h: Decimal
+     trades_per_s: float | None
++
++    def __post_init__(self) -> None:
++        _exact(self.quote_volume_24h, "quote_volume_24h")
+ 
+ 
+ class TickerScan:
+@@ -763,10 +809,10 @@
+         """No row yet."""
+         self._event_ms = -1
+         self._last_trade_id = -1
+-        self._quote_volume = 0.0
++        self._quote_volume = Decimal(0)
+         self._rate: float | None = None
+ 
+-    def update(self, event_ms: int, quote_volume_24h: float, last_trade_id: int) -> bool:
++    def update(self, event_ms: int, quote_volume_24h: Decimal, last_trade_id: int) -> bool:
+         """Apply one row; False (ignored) when it is not newer than the last one.
+ 
+         The rate is ``(L - L_prev) / (E - E_prev)`` per second; a smaller ``L`` (a reset) gives no
+@@ -776,7 +822,7 @@
+             ValueError: a value is out of range.
+         """
+         moment = _whole(event_ms, "event_ms")
+-        volume = _finite(quote_volume_24h, "quote_volume_24h")
++        volume = _exact(quote_volume_24h, "quote_volume_24h")
+         trade_id = _whole(last_trade_id, "last_trade_id")
+         if moment <= self._event_ms:
+             return False
+@@ -812,14 +858,14 @@
+     funding_in_ms: int
+ 
+ 
+-def _keep_per_minute(ring: deque[tuple[int, float]], moment: int, value: float) -> None:
++def _keep_per_minute[Number](ring: deque[tuple[int, Number]], moment: int, value: Number) -> None:
+     """Keep ``(moment, value)`` as the LAST row of its minute (newer than every kept row)."""
+     if ring and ring[-1][0] // MINUTE_MS == moment // MINUTE_MS:
+         ring.pop()
+     ring.append((moment, value))
+ 
+ 
+-def _reference_value(ring: deque[tuple[int, float]], target_ms: int) -> float | None:
++def _reference_value[Number](ring: deque[tuple[int, Number]], target_ms: int) -> Number | None:
+     """The value of the newest kept row at or before ``target_ms``, when it lies less than
+     ``CHANGE_SLACK_MS`` before it; None otherwise."""
+     position = bisect_right(ring, target_ms, key=lambda row: row[0]) - 1
+@@ -837,21 +883,21 @@
+     def __init__(self) -> None:
+         """No row yet."""
+         self._event_ms = -1
+-        self._p = 0.0
+-        self._i = 0.0
++        self._p = Decimal(0)
++        self._i = Decimal(0)
+         self._rate = 0.0
+         self._next_funding_ms = 0
+         self._ring: deque[tuple[int, float]] = deque(maxlen=CHANGE_RING_MINUTES)
+ 
+-    def update(self, event_ms: int, p: float, i: float, r: float, next_funding_ms: int) -> bool:
++    def update(self, event_ms: int, p: Decimal, i: Decimal, r: float, next_funding_ms: int) -> bool:
+         """Apply one row of ``!markPrice@arr``; False (ignored) when it is not newer.
+ 
+         Raises:
+             ValueError: a value is out of range.
+         """
+         moment = _whole(event_ms, "event_ms")
+-        level = _finite(p, "p", positive=True)
+-        index = _finite(i, "i")
++        level = _exact(p, "p", positive=True)
++        index = _exact(i, "i")
+         rate = _signed(r, "r")
+         funding_at = _whole(next_funding_ms, "next_funding_ms")
+         if moment <= self._event_ms:
+@@ -875,7 +921,11 @@
+         now = max(_whole(now_ms, "now_ms"), self._event_ms)
+         if self._event_ms < 0:
+             return None
+-        basis = (self._p / self._i - 1.0) * BPS if self._i > 0 else None
++        basis = (
++            (_ratio_float(Fraction(self._p) / Fraction(self._i)) - 1.0) * BPS
++            if self._i > 0
++            else None
++        )
+         earlier = _reference_value(self._ring, self._event_ms - FUNDING_CHANGE_WINDOW_MS)
+         change = None if earlier is None else self._rate - earlier
+         return MarkFeatures(
+@@ -904,18 +954,18 @@
+     def __init__(self) -> None:
+         """No row yet."""
+         self._event_ms = -1
+-        self._b = 0.0
+-        self._a = 0.0
+-
+-    def update(self, event_ms: int, b: float, a: float) -> bool:
++        self._b = Decimal(0)
++        self._a = Decimal(0)
++
++    def update(self, event_ms: int, b: Decimal, a: Decimal) -> bool:
+         """Apply one row (``b``, ``a``); False when not newer or crossed.
+ 
+         Raises:
+             ValueError: a value is out of range.
+         """
+         moment = _whole(event_ms, "event_ms")
+-        best_bid = _finite(b, "b", positive=True)
+-        best_ask = _finite(a, "a", positive=True)
++        best_bid = _exact(b, "b", positive=True)
++        best_ask = _exact(a, "a", positive=True)
+         if moment <= self._event_ms or best_ask < best_bid:
+             return False
+         self._event_ms = moment
+@@ -933,9 +983,10 @@
+         now = _whole(now_ms, "now_ms")
+         if self._event_ms < 0:
+             return None
+-        middle = (self._b + self._a) / 2.0
++        middle = (Fraction(self._b) + Fraction(self._a)) / _HALF
+         return SpreadProxy(
+-            spread_bps=(self._a - self._b) / middle * BPS, age_ms=max(now - self._event_ms, 0)
++            spread_bps=_ratio_float((Fraction(self._a) - Fraction(self._b)) / middle) * BPS,
++            age_ms=max(now - self._event_ms, 0),
+         )
+ 
+ 
+@@ -947,10 +998,10 @@
+     """
+ 
+     as_of_ms: int
+-    forced_sell_quote_10s: float
+-    forced_buy_quote_10s: float
+-    forced_sell_quote_60s: float
+-    forced_buy_quote_60s: float
++    forced_sell_quote_10s: Decimal
++    forced_buy_quote_10s: Decimal
++    forced_sell_quote_60s: Decimal
++    forced_buy_quote_60s: Decimal
+     label: ValueLabel = ValueLabel.SAMPLE
+ 
+ 
+@@ -961,9 +1012,9 @@
+ 
+     def __init__(self) -> None:
+         """No print yet."""
+-        self._prints: deque[tuple[int, Side, float]] = deque()
+-
+-    def update(self, event_ms: int, order_side: Side, quote_volume: float) -> bool:
++        self._prints: deque[tuple[int, Side, Decimal]] = deque()
++
++    def update(self, event_ms: int, order_side: Side, quote_volume: Decimal) -> bool:
+         """Add one print (the order's side and ``average price x filled quantity``).
+ 
+         Prints must arrive in E order; an older one is ignored (False).
+@@ -973,7 +1024,7 @@
+         """
+         moment = _whole(event_ms, "event_ms")
+         side = _taker(order_side)
+-        volume = _finite(quote_volume, "quote_volume")
++        volume = _exact(quote_volume, "quote_volume")
+         if self._prints and moment < self._prints[-1][0]:
+             return False
+         horizon = moment - FORCED_FLOW_WINDOWS_S[-1] * SECOND_MS
+@@ -993,23 +1044,23 @@
+         if self._prints:
+             now = max(now, self._prints[-1][0])
+         short_ms, long_ms = (seconds * SECOND_MS for seconds in FORCED_FLOW_WINDOWS_S)
+-        sell_short = buy_short = sell_long = buy_long = 0.0
++        sell_short = buy_short = sell_long = buy_long = Fraction(0)
+         for moment, side, volume in self._prints:
+             if moment <= now - long_ms:
+                 continue
+             recent = moment > now - short_ms
+             if side is Side.SELL:
+-                sell_long += volume
+-                sell_short += volume if recent else 0.0
++                sell_long += Fraction(volume)
++                sell_short += Fraction(volume) if recent else Fraction(0)
+             else:
+-                buy_long += volume
+-                buy_short += volume if recent else 0.0
++                buy_long += Fraction(volume)
++                buy_short += Fraction(volume) if recent else Fraction(0)
+         return ForcedFlow(
+             as_of_ms=now,
+-            forced_sell_quote_10s=sell_short,
+-            forced_buy_quote_10s=buy_short,
+-            forced_sell_quote_60s=sell_long,
+-            forced_buy_quote_60s=buy_long,
++            forced_sell_quote_10s=_amount_decimal(sell_short),
++            forced_buy_quote_10s=_amount_decimal(buy_short),
++            forced_sell_quote_60s=_amount_decimal(sell_long),
++            forced_buy_quote_60s=_amount_decimal(buy_long),
+         )
+ 
+ 
+@@ -1030,16 +1081,16 @@
+ 
+     def __init__(self) -> None:
+         """No poll yet."""
+-        self._ring: deque[tuple[int, float]] = deque(maxlen=CHANGE_RING_MINUTES)
+-
+-    def update(self, as_of_ms: int, open_interest: float) -> bool:
++        self._ring: deque[tuple[int, Decimal]] = deque(maxlen=CHANGE_RING_MINUTES)
++
++    def update(self, as_of_ms: int, open_interest: Decimal) -> bool:
+         """Apply one poll; False (ignored) when it is not newer than the last one.
+ 
+         Raises:
+             ValueError: a value is out of range.
+         """
+         moment = _whole(as_of_ms, "as_of_ms")
+-        value = _finite(open_interest, "open_interest")
++        value = _exact(open_interest, "open_interest")
+         if self._ring and moment <= self._ring[-1][0]:
+             return False
+         _keep_per_minute(self._ring, moment, value)
+@@ -1060,7 +1111,11 @@
+         changes: list[float | None] = []
+         for window in OI_CHANGE_WINDOWS_MS:
+             base = _reference_value(self._ring, moment - window)
+-            changes.append(newest / base - 1.0 if base is not None and base > 0 else None)
++            changes.append(
++                _ratio_float(Fraction(newest) / Fraction(base)) - 1.0
++                if base is not None and base > 0
++                else None
++            )
+         return OpenInterestChange(
+             as_of_ms=moment,
+             age_ms=max(now - moment, 0),
+@@ -1641,14 +1696,13 @@
+     return exact.quantize(FEATURE_QUANTUM, rounding=ROUND_HALF_EVEN, context=_DECIMAL)
+ 
+ 
+-def scan_price(value: float) -> Decimal:
+-    """A scan-grade price as the shortest decimal text that reads back as the same double (the
+-    exchange's own text for every price of at most 15 significant digits).
++def scan_price(value: Decimal) -> Decimal:
++    """Preserve the exact source price, without a binary-float round trip.
+ 
+     Raises:
+-        ValueError: ``value`` is not a finite float above zero.
++        ValueError: ``value`` is not a finite Decimal above zero.
+     """
+-    return Decimal(repr(_finite(value, "value", positive=True)))
++    return _exact(value, "value", positive=True)
+ 
+ 
+ def _optional(value: float | None) -> Decimal | None:
+@@ -1777,7 +1831,11 @@
+         )
+         volume = insufficient if vr_60 is None else _share(vr_60, *VOLUME_RAMP)
+     if ticker is not None and ticker.quote_volume_24h > 0:
+-        liquidity = _share(scan_log(ticker.quote_volume_24h) / LN10, *LIQUIDITY_DECADES)
++        liquidity = _share(
++            scan_log(_ratio_float(Fraction(ticker.quote_volume_24h) / Fraction(LIQUIDITY_UNIT_USD)))
++            / LN10,
++            *LIQUIDITY_DECADES,
++        )
+     if mark is not None:
+         funding = _share(abs(mark.funding_rate), Decimal(0), FUNDING_FULL_RATE)
+     if open_interest is not None:
+--- a/src/trader_domain/surge.py
++++ b/src/trader_domain/surge.py
+@@ -32,8 +32,8 @@
+ bps against the detect price and against the E price (positive = worse for the side traded), the
+ outcome (OPEN, then TRADED or SKIPPED with its ``MissReason``) and the path marks at +1, +5, +15,
+ +60 min and +24 h (filled by OP14). The trading steps (send, acknowledgement, fill) need an OPEN
+-outcome: a SKIPPED record never gets a fill. Prices are ``Decimal``: the scan-grade close is
+-carried as the shortest decimal text that reads back as the same double (``scan_price``). The
++outcome: a SKIPPED record never gets a fill. Prices are ``Decimal``: the original exact close is
++carried unchanged through ``scan_price``; no binary-float price is reconstructed. The
+ feature values are carried as ``Decimal`` quantised to 1E-9. ``surge_id`` is
+ ``scan_vocab.surge_id_of`` (symbol, kind, first E).
+ 
+--- a/tests/unit/scanner/support.py
++++ b/tests/unit/scanner/support.py
+@@ -17,7 +17,7 @@
+ import gzip
+ import json
+ from dataclasses import dataclass
+-from decimal import Decimal
++from decimal import Context, Decimal, localcontext
+ from fractions import Fraction
+ from functools import cache
+ from pathlib import Path
+@@ -173,6 +173,12 @@
+     ]
+ 
+ 
++def decimal_fraction(value: Fraction) -> Decimal:
++    """An exact terminating price/amount of the fixed FX-3 tick/step fixture."""
++    with localcontext(Context(prec=50)):
++        return Decimal(value.numerator) / Decimal(value.denominator)
++
++
+ def bar_pushes(symbol: str, rows: list[list[object]]) -> list[KlinePush]:
+     """One closing push per bar row ``[open_ms, c, q, ...]``, at ``E = open + 60 s``."""
+     return [
+@@ -180,9 +186,9 @@
+             symbol=symbol,
+             event_ms=int(str(row[0])) + MINUTE_MS,
+             open_ms=int(str(row[0])),
+-            close=float(str(row[1])),
+-            quote_volume=float(str(row[2])),
+-            taker_buy_quote=float(str(row[4])) if len(row) > 4 else 0.0,
++            close=Decimal(str(row[1])),
++            quote_volume=Decimal(str(row[2])),
++            taker_buy_quote=Decimal(str(row[4])) if len(row) > 4 else Decimal(0),
+             trades=int(str(row[3])) if len(row) > 3 else 0,
+             closed=True,
+         )
+@@ -269,9 +275,9 @@
+                     symbol=symbol,
+                     event_ms=EPOCH + boundary,
+                     open_ms=EPOCH + bar_open,
+-                    close=float(close),
+-                    quote_volume=float(quote),
+-                    taker_buy_quote=float(taker),
++                    close=decimal_fraction(close),
++                    quote_volume=decimal_fraction(quote),
++                    taker_buy_quote=decimal_fraction(taker),
+                     trades=count,
+                     closed=minute_end,
+                 )
+@@ -285,17 +291,17 @@
+     return pushes
+ 
+ 
+-def calm_bars(name: str, bars: int = CALM_BARS) -> list[tuple[int, float, float]]:
++def calm_bars(name: str, bars: int = CALM_BARS) -> list[tuple[int, Decimal, Decimal]]:
+     """``bars`` closed 1m bars before ``EPOCH``: (open_ms, close, quote_volume), the close
+     alternating +-2 bps around the base, the volume of the shape's first (calm) segment."""
+     shape = PUMP_SHAPES[name]
+     base = Fraction(shape.base)
+     t0, t1, _b0, _b1, rate, usd, _buy, _spread = shape.segments[0]
+     del t0, t1
+-    volume = float(Fraction(rate * usd * 60))
+-    rows: list[tuple[int, float, float]] = []
++    volume = Decimal(rate * usd * 60)
++    rows: list[tuple[int, Decimal, Decimal]] = []
+     for index in range(bars):
+         sign = 1 if index % 2 == 0 else -1
+         close = base * (1 + Fraction(sign * CALM_ZIGZAG_BPS, 10_000))
+-        rows.append((EPOCH - (bars - index) * MINUTE_MS, float(close), volume))
++        rows.append((EPOCH - (bars - index) * MINUTE_MS, decimal_fraction(close), volume))
+     return rows
+--- a/tests/unit/scanner/test_scan_features.py
++++ b/tests/unit/scanner/test_scan_features.py
+@@ -5,7 +5,7 @@
+ 
+ import math
+ from dataclasses import replace
+-from decimal import ROUND_HALF_EVEN, Context, Decimal
++from decimal import ROUND_HALF_EVEN, Context, Decimal, localcontext
+ from fractions import Fraction
+ from typing import Any, Final
+ 
+@@ -59,10 +59,10 @@
+ 
+ def push(
+     timing: tuple[int, int],
+-    close: float,
+-    quote: float,
++    close: Decimal,
++    quote: Decimal,
+     *,
+-    taker: float = 0.0,
++    taker: Decimal = Decimal(0),
+     trades: int = 0,
+     closed: bool = False,
+ ) -> KlinePush:
+@@ -79,11 +79,11 @@
+     )
+ 
+ 
+-def warmed(bars: int = 60, *, volume: float = 60.0, sigma_min: int = 30) -> SymbolScan:
++def warmed(bars: int = 60, *, volume: Decimal = Decimal(60), sigma_min: int = 30) -> SymbolScan:
+     """A state warmed by ``bars`` closed bars before T0 (closes +-2 bps around 1.0)."""
+     scan = SymbolScan("ALTUSDT", ScanFeatureParams(sigma_min_bars=sigma_min))
+     for index in range(bars):
+-        close = 1.0002 if index % 2 == 0 else 0.9998
++        close = Decimal("1.0002") if index % 2 == 0 else Decimal("0.9998")
+         scan.closed_bar(T0 - (bars - index) * MINUTE, close, volume)
+     return scan
+ 
+@@ -111,7 +111,13 @@
+     """The pushes for the reference."""
+     return [
+         RefPush(
+-            p.event_ms, p.open_ms, p.close, p.quote_volume, p.taker_buy_quote, p.trades, p.closed
++            p.event_ms,
++            p.open_ms,
++            float(p.close),
++            float(p.quote_volume),
++            float(p.taker_buy_quote),
++            p.trades,
++            p.closed,
+         )
+         for p in pushes
+     ]
+@@ -163,10 +169,10 @@
+ @pytest.mark.parametrize(
+     "fields",
+     [
+-        {"close": 0.0},
+-        {"close": math.nan},
+-        {"quote_volume": -1.0},
+-        {"taker_buy_quote": 11.0},
++        {"close": Decimal(0)},
++        {"close": Decimal("NaN")},
++        {"quote_volume": Decimal("-1.0")},
++        {"taker_buy_quote": Decimal(11)},
+         {"open_ms": T0 + 1},
+         {"event_ms": T0 - 1},
+         {"trades": -1},
+@@ -176,31 +182,62 @@
+     ],
+ )
+ def test_a_push_no_exchange_could_send_is_refused(fields: dict[str, Any]) -> None:
+-    good = push((T0 + 500, T0), 1.0, 10.0, taker=5.0)
++    good = push((T0 + 500, T0), Decimal("1.0"), Decimal("10.0"), taker=Decimal("5.0"))
+     with pytest.raises(ValueError, match=r"must|exceeds|before|boundary"):
+         replace(good, **fields)
+ 
+ 
+ def test_stale_rewound_and_foreign_pushes_change_nothing() -> None:
+     scan = warmed()
+-    assert scan.push(push((T0 + 1_500, T0), 1.0, 10.0)) is PushOutcome.ACCEPTED
++    assert (
++        scan.push(push((T0 + 1_500, T0), Decimal("1.0"), Decimal("10.0"))) is PushOutcome.ACCEPTED
++    )
+     before = features_of(scan)
+-    assert scan.push(push((T0 + 1_400, T0), 1.1, 20.0)) is PushOutcome.STALE
+-    assert scan.push(push((T0 + 2_000, T0), 1.1, 5.0)) is PushOutcome.REWOUND
++    assert scan.push(push((T0 + 1_400, T0), Decimal("1.1"), Decimal("20.0"))) is PushOutcome.STALE
++    assert scan.push(push((T0 + 2_000, T0), Decimal("1.1"), Decimal("5.0"))) is PushOutcome.REWOUND
+     assert features_of(scan) == before
+-    assert scan.push(push((T0 + 59_999, T0), 1.0, 12.0, closed=True)) is PushOutcome.ACCEPTED
+-    assert scan.push(push((T0 + 60_100, T0), 1.0, 13.0)) is PushOutcome.STALE
+-    assert scan.push(push((T0 + 60_200, T0 - MINUTE), 1.0, 13.0)) is PushOutcome.STALE
++    assert (
++        scan.push(push((T0 + 59_999, T0), Decimal("1.0"), Decimal("12.0"), closed=True))
++        is PushOutcome.ACCEPTED
++    )
++    assert scan.push(push((T0 + 60_100, T0), Decimal("1.0"), Decimal("13.0"))) is PushOutcome.STALE
++    assert (
++        scan.push(push((T0 + 60_200, T0 - MINUTE), Decimal("1.0"), Decimal("13.0")))
++        is PushOutcome.STALE
++    )
+     with pytest.raises(ValueError, match="another symbol"):
+-        scan.push(replace(push((T0 + 61_000, T0 + MINUTE), 1.0, 1.0), symbol="BTCUSDT"))
++        scan.push(
++            replace(
++                push((T0 + 61_000, T0 + MINUTE), Decimal("1.0"), Decimal("1.0")), symbol="BTCUSDT"
++            )
++        )
+ 
+ 
+ def test_increments_reset_at_a_new_bar_and_fill_the_windows() -> None:
+     """dq is the difference of cumulative values within a bar and starts from zero at x = true."""
+-    scan = warmed(volume=60.0)
+-    scan.push(push((T0 + 58_000, T0), 1.0, 10.0, taker=6.0, trades=2))
+-    scan.push(push((T0 + 59_500, T0), 1.0, 25.0, taker=20.0, trades=5, closed=True))
+-    scan.push(push((T0 + 60_400, T0 + MINUTE), 1.0, 4.0, taker=1.0, trades=1))
++    scan = warmed(volume=Decimal(60))
++    scan.push(
++        push((T0 + 58_000, T0), Decimal("1.0"), Decimal("10.0"), taker=Decimal("6.0"), trades=2)
++    )
++    scan.push(
++        push(
++            (T0 + 59_500, T0),
++            Decimal("1.0"),
++            Decimal("25.0"),
++            taker=Decimal("20.0"),
++            trades=5,
++            closed=True,
++        )
++    )
++    scan.push(
++        push(
++            (T0 + 60_400, T0 + MINUTE),
++            Decimal("1.0"),
++            Decimal("4.0"),
++            taker=Decimal("1.0"),
++            trades=1,
++        )
++    )
+     value = features_of(scan)
+     # vol(60 s) = 10 + 15 + 4; the new bar's baseline is the 60 bars before it (59 calm + 25)
+     baseline = sorted([60.0] * 59 + [25.0])
+@@ -214,9 +251,9 @@
+ def test_window_references_are_the_close_at_the_end_of_the_grid_second() -> None:
+     """r_1s compares with the close at the END of the previous second, not the push 1 s before."""
+     scan = warmed()
+-    scan.push(push((T0 + 1_250, T0), 1.0, 1.0))
+-    scan.push(push((T0 + 1_750, T0), 1.1, 2.0))
+-    scan.push(push((T0 + 2_100, T0), 1.2, 3.0))
++    scan.push(push((T0 + 1_250, T0), Decimal("1.0"), Decimal("1.0")))
++    scan.push(push((T0 + 1_750, T0), Decimal("1.1"), Decimal("2.0")))
++    scan.push(push((T0 + 2_100, T0), Decimal("1.2"), Decimal("3.0")))
+     value = features_of(scan)
+     assert value.r_1s == pytest.approx(math.log(1.2 / 1.1), rel=1e-14)
+     # 60 s back (second T0 - 58 s) is in the warm-up: the newest bar END at or before it is the
+@@ -226,8 +263,8 @@
+ 
+ def test_baselines_and_sigma_exclude_the_bar_being_evaluated() -> None:
+     """A surge bar's own volume and return never enter its own VR_60 or z_60 (plan 6.6)."""
+-    scan = warmed(volume=60.0)
+-    scan.push(push((T0 + 59_000, T0), 1.05, 6_000.0, closed=True))
++    scan = warmed(volume=Decimal(60))
++    scan.push(push((T0 + 59_000, T0), Decimal("1.05"), Decimal("6000.0"), closed=True))
+     value = features_of(scan)
+     assert value.vr_60 == pytest.approx(6_000.0 / 60.0, rel=1e-12)
+     returns = [math.log(0.9998 / 1.0002), math.log(1.0002 / 0.9998)] * 30
+@@ -242,13 +279,13 @@
+ 
+ def test_features_are_insufficient_data_until_sigma_is_warm() -> None:
+     cold = warmed(bars=60, sigma_min=60)
+-    cold.push(push((T0 + 1_000, T0), 1.0, 1.0))
++    cold.push(push((T0 + 1_000, T0), Decimal("1.0"), Decimal("1.0")))
+     value = features_of(cold)
+     assert value.sigma_1m is None
+     assert value.z_60 is None
+     assert value.state is FeatureState.INSUFFICIENT_DATA
+     warm = warmed(bars=61, sigma_min=60)
+-    warm.push(push((T0 + 1_000, T0), 1.0, 1.0))
++    warm.push(push((T0 + 1_000, T0), Decimal("1.0"), Decimal("1.0")))
+     assert features_of(warm).state is FeatureState.OK
+     assert features_of(warm).label is ValueLabel.SCAN_GRADE
+     assert SymbolScan("ALTUSDT").features() is None
+@@ -258,9 +295,9 @@
+     """A bar after a gap adds no return; the next contiguous bar adds its own (decided in the
+     hand-off; scan_features keeps the window across the gap)."""
+     scan = warmed(bars=60, sigma_min=30)
+-    assert scan.closed_bar(T0 + MINUTE, 1.5, 60.0)
+-    assert scan.closed_bar(T0 + 2 * MINUTE, 1.5, 60.0)
+-    scan.push(push((T0 + 3 * MINUTE + 1_000, T0 + 3 * MINUTE), 1.5, 1.0))
++    assert scan.closed_bar(T0 + MINUTE, Decimal("1.5"), Decimal("60.0"))
++    assert scan.closed_bar(T0 + 2 * MINUTE, Decimal("1.5"), Decimal("60.0"))
++    scan.push(push((T0 + 3 * MINUTE + 1_000, T0 + 3 * MINUTE), Decimal("1.5"), Decimal("1.0")))
+     value = features_of(scan)
+     calm = [math.log(0.9998 / 1.0002), math.log(1.0002 / 0.9998)] * 30
+     returns = [*calm[:59], 0.0]
+@@ -274,7 +311,7 @@
+ 
+ def test_a_bar_gap_leaves_the_next_bar_without_a_baseline() -> None:
+     scan = warmed()
+-    scan.push(push((T0 + 2 * MINUTE + 1_000, T0 + 2 * MINUTE), 1.0, 1.0))
++    scan.push(push((T0 + 2 * MINUTE + 1_000, T0 + 2 * MINUTE), Decimal("1.0"), Decimal("1.0")))
+     value = features_of(scan)
+     assert value.vr_60 is None
+     assert value.sigma_1m is None
+@@ -283,22 +320,25 @@
+ 
+ def test_closed_bars_fill_close_and_order_the_history() -> None:
+     scan = warmed()
+-    assert scan.closed_bar(T0 - 5 * MINUTE, 1.0, 1.0) is False
+-    scan.push(push((T0 + 1_000, T0), 1.0, 5.0))
+-    assert scan.closed_bar(T0, 1.01, 80.0) is True
++    assert scan.closed_bar(T0 - 5 * MINUTE, Decimal("1.0"), Decimal("1.0")) is False
++    scan.push(push((T0 + 1_000, T0), Decimal("1.0"), Decimal("5.0")))
++    assert scan.closed_bar(T0, Decimal("1.01"), Decimal("80.0")) is True
+     assert scan.incomplete_bars == 0
+-    scan.push(push((T0 + MINUTE + 1_000, T0 + MINUTE), 1.0, 5.0))
+-    assert scan.closed_bar(T0 + 3 * MINUTE, 1.0, 9.0) is True
++    scan.push(push((T0 + MINUTE + 1_000, T0 + MINUTE), Decimal("1.0"), Decimal("5.0")))
++    assert scan.closed_bar(T0 + 3 * MINUTE, Decimal("1.0"), Decimal("9.0")) is True
+     assert scan.incomplete_bars == 1
+-    assert scan.push(push((T0 + 3 * MINUTE + 100, T0 + 3 * MINUTE), 1.0, 9.0)) is PushOutcome.STALE
++    assert (
++        scan.push(push((T0 + 3 * MINUTE + 100, T0 + 3 * MINUTE), Decimal("1.0"), Decimal("9.0")))
++        is PushOutcome.STALE
++    )
+     with pytest.raises(ValueError, match="boundary"):
+-        scan.closed_bar(T0 + 1, 1.0, 1.0)
++        scan.closed_bar(T0 + 1, Decimal("1.0"), Decimal("1.0"))
+ 
+ 
+ def test_a_missed_closing_push_closes_the_bar_as_incomplete() -> None:
+     scan = warmed()
+-    scan.push(push((T0 + 1_000, T0), 1.0, 5.0))
+-    scan.push(push((T0 + MINUTE + 1_000, T0 + MINUTE), 1.0, 1.0))
++    scan.push(push((T0 + 1_000, T0), Decimal("1.0"), Decimal("5.0")))
++    scan.push(push((T0 + MINUTE + 1_000, T0 + MINUTE), Decimal("1.0"), Decimal("1.0")))
+     assert scan.incomplete_bars == 1
+     assert scan.last_event_ms == T0 + MINUTE + 1_000
+ 
+@@ -321,7 +361,12 @@
+     base = run(pushes)
+     for cut in (10, 160, 170, len(pushes) - 2):
+         changed = pushes[: cut + 1] + [
+-            replace(p, close=p.close * 1.05, quote_volume=p.quote_volume * 3, taker_buy_quote=0.0)
++            replace(
++                p,
++                close=p.close * Decimal("1.05"),
++                quote_volume=p.quote_volume * 3,
++                taker_buy_quote=Decimal(0),
++            )
+             for p in pushes[cut + 1 :]
+         ]
+         assert run(changed)[: cut + 1] == base[: cut + 1]
+@@ -332,7 +377,7 @@
+ 
+ def _compare(
+     symbol: str,
+-    warm: list[tuple[int, float, float]],
++    warm: list[tuple[int, Decimal, Decimal]],
+     pushes: list[KlinePush],
+     params: ScanFeatureParams,
+ ) -> int:
+@@ -340,7 +385,7 @@
+     for open_ms, close, quote in warm:
+         scan.closed_bar(open_ms, close, quote)
+     reference = ScanReference(
+-        warm,
++        [(moment, float(close), float(quote)) for moment, close, quote in warm],
+         ref_pushes(pushes),
+         half_life=params.sigma_half_life_bars,
+         sigma_min_bars=params.sigma_min_bars,
+@@ -372,7 +417,7 @@
+     raw: list[list[object]] = document["kline_pushes"]  # type: ignore[assignment]
+     first_open = int(str(raw[0][1]))
+     warm = [
+-        (int(str(r[0])), float(str(r[1])), float(str(r[2])))
++        (int(str(r[0])), Decimal(str(r[1])), Decimal(str(r[2])))
+         for r in rows
+         if int(str(r[0])) < first_open
+     ]
+@@ -381,9 +426,9 @@
+             symbol="BTCUSDT",
+             event_ms=int(str(e)),
+             open_ms=int(str(t)),
+-            close=float(str(c)),
+-            quote_volume=float(str(q)),
+-            taker_buy_quote=float(str(qq)),
++            close=Decimal(str(c)),
++            quote_volume=Decimal(str(q)),
++            taker_buy_quote=Decimal(str(qq)),
+             trades=int(str(n)),
+             closed=x is True,
+         )
+@@ -410,10 +455,10 @@
+     for event, symbol, _, quote, last_id, _ in rows:
+         if symbol != "BTCUSDT":
+             continue
+-        assert scan.update(int(str(event)), float(str(quote)), int(str(last_id)))
++        assert scan.update(int(str(event)), Decimal(str(quote)), int(str(last_id)))
+         value = scan.features()
+         assert value is not None
+-        assert value.quote_volume_24h == float(str(quote))
++        assert value.quote_volume_24h == Decimal(str(quote))
+         if previous is None:
+             assert value.trades_per_s is None
+         else:
+@@ -421,8 +466,8 @@
+             assert value.trades_per_s == (int(str(last_id)) - int(str(previous[4]))) / elapsed
+         previous = [event, symbol, None, quote, last_id]
+     assert previous is not None
+-    assert not scan.update(int(str(previous[0])), 1.0, 1)
+-    assert scan.update(int(str(previous[0])) + 1, 1.0, 1)
++    assert not scan.update(int(str(previous[0])), Decimal("1.0"), 1)
++    assert scan.update(int(str(previous[0])) + 1, Decimal("1.0"), 1)
+     assert scan.features() is not None
+     assert scan.features().trades_per_s is None  # type: ignore[union-attr]
+     assert TickerScan().features() is None
+@@ -432,10 +477,10 @@
+     rows: list[list[object]] = fx1()["ticker_rows"]  # type: ignore[assignment]
+     coin_m = [row for row in rows if row[1] == "BTCUSD_PERP"]
+     assert coin_m
+-    contracts = float(str(coin_m[0][2]))
+-    assert coinm_quote_volume(contracts, 100.0) == contracts * 100.0
++    contracts = Decimal(str(coin_m[0][2]))
++    assert coinm_quote_volume(contracts, Decimal("100.0")) == contracts * Decimal(100)
+     with pytest.raises(ValueError, match="contract_size"):
+-        coinm_quote_volume(contracts, 0.0)
++        coinm_quote_volume(contracts, Decimal("0.0"))
+ 
+ 
+ def test_mark_features_basis_funding_and_time_to_funding() -> None:
+@@ -445,7 +490,7 @@
+         if symbol != "BTCUSDT":
+             continue
+         assert scan.update(
+-            int(str(event)), float(str(p)), float(str(i)), float(str(r)), int(str(funding_at))
++            int(str(event)), Decimal(str(p)), Decimal(str(i)), float(str(r)), int(str(funding_at))
+         )
+         value = scan.features(int(str(event)) + 250)
+         assert value is not None
+@@ -456,14 +501,14 @@
+         assert value.funding_rate_change_1h is None
+         assert value.funding_in_ms == int(str(funding_at)) - int(str(event)) - 250
+     synthetic = MarkScan()
+-    synthetic.update(T0, 100.0, 100.0, 0.0001, T0 + 7_200_000)
+-    synthetic.update(T0 + 3_600_000, 101.0, 100.0, 0.0003, T0 + 7_200_000)
++    synthetic.update(T0, Decimal("100.0"), Decimal("100.0"), 0.0001, T0 + 7_200_000)
++    synthetic.update(T0 + 3_600_000, Decimal("101.0"), Decimal("100.0"), 0.0003, T0 + 7_200_000)
+     value = synthetic.features(T0 + 8_000_000)
+     assert value is not None
+     assert value.funding_rate_change_1h == pytest.approx(0.0002, rel=1e-12)
+     assert value.basis_bps == pytest.approx(100.0, rel=1e-12)
+     assert value.funding_in_ms == 0
+-    assert not synthetic.update(T0, 1.0, 1.0, 0.0, T0)
++    assert not synthetic.update(T0, Decimal("1.0"), Decimal("1.0"), 0.0, T0)
+     # a now before the newest row (the exchange E leads the corrected clock) reads at that row
+     skewed = synthetic.features(T0)
+     assert skewed is not None
+@@ -474,22 +519,22 @@
+ def test_the_bookticker_spread_is_a_proxy_with_its_age() -> None:
+     proxy = BookTickerProxy()
+     assert proxy.spread(T0) is None
+-    assert proxy.update(T0, 99.0, 101.0)
++    assert proxy.update(T0, Decimal("99.0"), Decimal("101.0"))
+     value = proxy.spread(T0 + 4_000)
+     assert value is not None
+     assert value.spread_bps == pytest.approx(200.0, rel=1e-12)
+     assert value.age_ms == 4_000
+     assert value.label is ValueLabel.PROXY
+-    assert not proxy.update(T0 + 1, 101.0, 99.0)
+-    assert not proxy.update(T0, 99.0, 101.0)
++    assert not proxy.update(T0 + 1, Decimal("101.0"), Decimal("99.0"))
++    assert not proxy.update(T0, Decimal("99.0"), Decimal("101.0"))
+ 
+ 
+ def test_forced_flow_sums_each_side_over_10_and_60_seconds() -> None:
+     rows: list[list[object]] = fx1()["force_orders"]  # type: ignore[assignment]
+     scan = ForcedFlowScan()
+-    sells = buys = 0.0
++    sells = buys = Decimal(0)
+     for event, _, side, average, filled, _ in rows:
+-        volume = float(str(average)) * float(str(filled))
++        volume = Decimal(str(average)) * Decimal(str(filled))
+         assert scan.update(int(str(event)), Side(str(side)), volume)
+         if side == "SELL":
+             sells += volume
+@@ -498,28 +543,28 @@
+     last = max(int(str(row[0])) for row in rows)
+     value = scan.flow(last)
+     assert value.label is ValueLabel.SAMPLE
+-    assert value.forced_sell_quote_60s == pytest.approx(sells, rel=1e-12)
+-    assert value.forced_buy_quote_60s == pytest.approx(buys, rel=1e-12)
++    assert value.forced_sell_quote_60s == pytest.approx(sells, rel=Decimal("1e-12"))
++    assert value.forced_buy_quote_60s == pytest.approx(buys, rel=Decimal("1e-12"))
+     synthetic = ForcedFlowScan()
+-    synthetic.update(T0, Side.SELL, 100.0)
+-    synthetic.update(T0 + 50_000, Side.BUY, 7.0)
++    synthetic.update(T0, Side.SELL, Decimal("100.0"))
++    synthetic.update(T0 + 50_000, Side.BUY, Decimal("7.0"))
+     later = synthetic.flow(T0 + 55_000)
+-    assert (later.forced_sell_quote_10s, later.forced_sell_quote_60s) == (0.0, 100.0)
+-    assert (later.forced_buy_quote_10s, later.forced_buy_quote_60s) == (7.0, 7.0)
++    assert (later.forced_sell_quote_10s, later.forced_sell_quote_60s) == (Decimal(0), Decimal(100))
++    assert (later.forced_buy_quote_10s, later.forced_buy_quote_60s) == (Decimal(7), Decimal(7))
+     gone = synthetic.flow(T0 + 60_000)
+     assert gone.forced_sell_quote_60s == 0.0
+-    assert not synthetic.update(T0 + 1, Side.SELL, 1.0)
++    assert not synthetic.update(T0 + 1, Side.SELL, Decimal("1.0"))
+     with pytest.raises(ValueError, match="BUY or SELL"):
+-        synthetic.update(T0 + 60_000, Side.UNKNOWN, 1.0)
++        synthetic.update(T0 + 60_000, Side.UNKNOWN, Decimal("1.0"))
+     assert synthetic.flow(T0) == synthetic.flow(T0 + 50_000)
+ 
+ 
+ def test_the_flow_windows_are_half_open() -> None:
+     """(now - w, now]: a print or a trade exactly w old is out of the window."""
+     forced = ForcedFlowScan()
+-    forced.update(T0, Side.SELL, 100.0)
++    forced.update(T0, Side.SELL, Decimal("100.0"))
+     edge = forced.flow(T0 + 10_000)
+-    assert (edge.forced_sell_quote_10s, edge.forced_sell_quote_60s) == (0.0, 100.0)
++    assert (edge.forced_sell_quote_10s, edge.forced_sell_quote_60s) == (Decimal(0), Decimal(100))
+     assert forced.flow(T0 + 9_999).forced_sell_quote_10s == 100.0
+     assert forced.flow(T0 + 60_000).forced_sell_quote_60s == 0.0
+     inside = TradeFlowImbalance(5_000)
+@@ -535,28 +580,28 @@
+ def test_open_interest_change_over_5_minutes_and_1_hour_with_its_age() -> None:
+     scan = OpenInterestScan()
+     assert scan.change(T0) is None
+-    scan.update(T0, 1000.0)
+-    scan.update(T0 + 3_000_000, 1100.0)
+-    scan.update(T0 + 3_000_500, 1150.0)
+-    scan.update(T0 + 3_300_000, 1200.0)
+-    scan.update(T0 + 3_600_000, 1260.0)
++    scan.update(T0, Decimal("1000.0"))
++    scan.update(T0 + 3_000_000, Decimal("1100.0"))
++    scan.update(T0 + 3_000_500, Decimal("1150.0"))
++    scan.update(T0 + 3_300_000, Decimal("1200.0"))
++    scan.update(T0 + 3_600_000, Decimal("1260.0"))
+     value = scan.change(T0 + 3_605_000)
+     assert value is not None
+     assert value.age_ms == 5_000
+     assert value.change_5m == pytest.approx(1260.0 / 1200.0 - 1, rel=1e-12)
+     assert value.change_1h == pytest.approx(1260.0 / 1000.0 - 1, rel=1e-12)
+     young = OpenInterestScan()
+-    young.update(T0, 1.0)
++    young.update(T0, Decimal("1.0"))
+     first = young.change(T0)
+     assert first is not None
+     assert (first.change_5m, first.change_1h) == (None, None)
+-    assert not young.update(T0, 2.0)
++    assert not young.update(T0, Decimal("2.0"))
+     assert young.change(T0 - 5_000) == first  # a skewed now reads age 0
+ 
+ 
+-def _newest_at_or_before(
+-    last_of_minute: dict[int, tuple[int, float]], target: int
+-) -> tuple[int, float] | None:
++def _newest_at_or_before[Number](
++    last_of_minute: dict[int, tuple[int, Number]], target: int
++) -> tuple[int, Number] | None:
+     """Brute force over the LAST row of each minute (every minute of these feeds has rows, so the
+     answer is in one of the four minutes up to the target's): the newest at or before
+     ``target``."""
+@@ -579,7 +624,7 @@
+         moment = T0 + second * 1_000 + 250
+         rate = 0.0001 + second * 1e-9
+         rows[moment // MINUTE] = (moment, rate)
+-        assert mark.update(moment, 100.0, 100.0, rate, T0 + 8 * 3_600_000)
++        assert mark.update(moment, Decimal("100.0"), Decimal("100.0"), rate, T0 + 8 * 3_600_000)
+         if second < 3_662:
+             continue
+         value = mark.features(moment)
+@@ -593,11 +638,11 @@
+         assert value.funding_rate_change_1h == rate - reference[1]
+     assert missing == 0
+     polls = OpenInterestScan()
+-    polled: dict[int, tuple[int, float]] = {}
++    polled: dict[int, tuple[int, Decimal]] = {}
+     for minute in range(130):
+         moment = T0 + minute * MINUTE + 10_000 + (minute * 7_919) % 4_001 - 2_000
+-        polled[moment // MINUTE] = (moment, 1_000.0 + minute)
+-        assert polls.update(moment, 1_000.0 + minute)
++        polled[moment // MINUTE] = (moment, Decimal(1000) + minute)
++        assert polls.update(moment, Decimal(1000) + minute)
+         if minute < 62:
+             continue
+         change = polls.change(moment)
+@@ -605,18 +650,18 @@
+         assert change.change_1h is not None
+         base = _newest_at_or_before(polled, moment - 3_600_000)
+         assert base is not None
+-        assert change.change_1h == (1_000.0 + minute) / base[1] - 1.0
++        assert change.change_1h == float(Fraction(1000 + minute) / Fraction(base[1])) - 1.0
+ 
+ 
+ def test_a_change_needs_a_reference_near_its_target() -> None:
+     """A reference more than 2 min before E - w gives None, never a change over a longer window."""
+     polls = OpenInterestScan()
+-    polls.update(T0, 1_000.0)
+-    polls.update(T0 + 3_600_000 + 119_999, 1_100.0)
++    polls.update(T0, Decimal("1000.0"))
++    polls.update(T0 + 3_600_000 + 119_999, Decimal("1100.0"))
+     near = polls.change(T0 + 3_600_000 + 119_999)
+     assert near is not None
+     assert near.change_1h == pytest.approx(0.1, rel=1e-12)
+-    polls.update(T0 + 3_600_000 + 120_000, 1_200.0)
++    polls.update(T0 + 3_600_000 + 120_000, Decimal("1200.0"))
+     far = polls.change(T0 + 3_600_000 + 120_000)
+     assert far is not None
+     assert far.change_1h is None
+@@ -818,7 +863,8 @@
+     symbol: str, as_of: int, r_15m: float | None, state: FeatureState = FeatureState.OK
+ ) -> KlineFeatures:
+     return KlineFeatures(
+-        symbol=symbol, as_of_ms=as_of, bar_open_ms=as_of - as_of % MINUTE, close=1.0, r_1s=0.0,
++        symbol=symbol, as_of_ms=as_of, bar_open_ms=as_of - as_of % MINUTE,
++        close=Decimal(1), r_1s=0.0,
+         r_5s=0.0, r_60s=0.0, r_5m=0.0, r_15m=r_15m, vr_5s=1.0, vr_60=1.0, ti_60=0.0, sigma_1m=0.001,
+         z_5s=0.0, z_60=0.0, state=state,
+     )  # fmt: skip
+@@ -879,3 +925,43 @@
+     assert [row.symbol for row in snapshot.rows] == ["NEWUSDT", "OLDUSDT", "UPUSDT"]
+     assert (snapshot.breadth.rising, snapshot.breadth.falling, snapshot.breadth.known) == (1, 1, 2)
+     assert snapshot.label is ValueLabel.SCAN_GRADE
++
++
++def test_exact_price_and_sub_double_cumulative_increments_survive() -> None:
++    """A tiny positive dq must not disappear beside a large cumulative quote amount."""
++    scan = warmed(volume=Decimal(1))
++    price = Decimal("12345678901234567.123456789")
++    first = Decimal(10000000000000000)
++    second = Decimal("10000000000000000.000000001")
++    assert scan.push(push((T0 + 1_000, T0), price, first)) is PushOutcome.ACCEPTED
++    assert scan.push(push((T0 + 7_000, T0), price, second)) is PushOutcome.ACCEPTED
++    value = features_of(scan)
++    assert value.close == price
++    # The first push has left vol(5s); the exact increment is 1E-9, baseline mean5 is 1/12.
++    assert value.vr_5s == pytest.approx(1.2e-8, rel=1e-12)
++    assert scan.push(push((T0 + 7_001, T0), price, first)) is PushOutcome.REWOUND
++    assert features_of(scan) == value
++
++
++@pytest.mark.parametrize("field", ["close", "quote_volume", "taker_buy_quote"])
++def test_binary_float_dimensional_inputs_are_refused(field: str) -> None:
++    good = push((T0, T0), Decimal(1), Decimal(10), taker=Decimal(5))
++    invalid: dict[str, Any] = {field: 1.0}
++    with pytest.raises(ValueError, match="finite Decimal"):
++        replace(good, **invalid)
++
++
++def test_exact_quote_products_ignore_ambient_decimal_precision() -> None:
++    with localcontext(Context(prec=4)):
++        got = coinm_quote_volume(Decimal("12345678901234567.89"), Decimal("0.000000001"))
++    assert got == Decimal("12345678.90123456789")
++
++
++def test_quote_flow_totals_keep_sub_double_amounts_at_low_precision() -> None:
++    scan = ForcedFlowScan()
++    with localcontext(Context(prec=4)):
++        scan.update(T0, Side.SELL, Decimal(10000000000000000))
++        scan.update(T0 + 1, Side.SELL, Decimal("0.000000001"))
++        value = scan.flow(T0 + 1)
++    assert value.forced_sell_quote_10s == Decimal("10000000000000000.000000001")
++    assert value.forced_sell_quote_60s == Decimal("10000000000000000.000000001")
+--- a/tests/unit/scanner/test_surge.py
++++ b/tests/unit/scanner/test_surge.py
+@@ -47,7 +47,7 @@
+     z_60: float | None = 0.0,
+     vr_60: float | None = 1.0,
+     r_60s: float | None = 0.0,
+-    close: float = 1.07,
++    close: Decimal = Decimal("1.07"),
+     symbol: str = "ALTUSDT",
+ ) -> KlineFeatures:
+     """Kline features with the three values the detector reads."""
+@@ -173,7 +173,7 @@
+ def test_a_record_holds_the_detection_facts_on_any_tier() -> None:
+     detector = SurgeDetector()
+     record = detector.observe(
+-        feats(T0 + 250, z_60=7.123456789123, vr_60=None, r_60s=0.0123, close=1.0701),
++        feats(T0 + 250, z_60=7.123456789123, vr_60=None, r_60s=0.0123, close=Decimal("1.0701")),
+         ctx(T0 + 250, tier=Tier.HOT),
+     ).record
+     assert record is not None
+@@ -195,12 +195,14 @@
+     """Review round 2: a move recorded on its first qualifying push (no volume yet) is detected at
+     the push where its alarm holds; the two slippages then differ (they were always equal)."""
+     detector = SurgeDetector()
+-    opened = detector.observe(feats(T0, z_60=7.0, vr_60=2.0, r_60s=0.02, close=1.07), ctx(T0))
++    opened = detector.observe(
++        feats(T0, z_60=7.0, vr_60=2.0, r_60s=0.02, close=Decimal("1.07")), ctx(T0)
++    )
+     record = opened.record
+     assert record is not None
+     assert (record.detect_ms, opened.detection, opened.alarm) == (None, None, None)
+     later = detector.observe(
+-        feats(T0 + 2_000, z_60=9.0, vr_60=6.0, r_60s=0.03, close=1.08), ctx(T0 + 2_000)
++        feats(T0 + 2_000, z_60=9.0, vr_60=6.0, r_60s=0.03, close=Decimal("1.08")), ctx(T0 + 2_000)
+     )
+     assert later.record is None
+     assert later.alarm is not None
+@@ -208,7 +210,7 @@
+         surge_id=record.surge_id, detect_ms=T0 + 2_151, detect_price=Decimal("1.08")
+     )
+     again = detector.observe(
+-        feats(T0 + 3_000, z_60=9.5, vr_60=7.0, r_60s=0.03, close=1.09), ctx(T0 + 3_000)
++        feats(T0 + 3_000, z_60=9.5, vr_60=7.0, r_60s=0.03, close=Decimal("1.09")), ctx(T0 + 3_000)
+     )
+     assert again.detection is None
+     detected = with_detection(record, later.detection)
+@@ -237,7 +239,7 @@
+ def test_a_record_opened_on_an_alarming_push_is_detected_at_once() -> None:
+     record = (
+         SurgeDetector()
+-        .observe(feats(T0, z_60=8.0, vr_60=6.0, r_60s=0.02, close=1.07), ctx(T0))
++        .observe(feats(T0, z_60=8.0, vr_60=6.0, r_60s=0.02, close=Decimal("1.07")), ctx(T0))
+         .record
+     )
+     assert record is not None
+@@ -273,7 +275,9 @@
+     """A record of a PUMP detected at T0 + 401 at 1.0701."""
+     record = (
+         SurgeDetector()
+-        .observe(feats(T0 + 250, z_60=8.0, vr_60=6.0, r_60s=0.02, close=1.0701), ctx(T0 + 250))
++        .observe(
++            feats(T0 + 250, z_60=8.0, vr_60=6.0, r_60s=0.02, close=Decimal("1.0701")), ctx(T0 + 250)
++        )
+         .record
+     )
+     assert record is not None
+@@ -376,3 +380,14 @@
+     assert flat["miss_reason"] == "NOT_ARMED"
+     assert flat["event_price"] == "1.0701"
+     assert flat["label"] == "SCAN_GRADE"
++
++
++def test_source_price_beyond_double_precision_reaches_the_record_unchanged() -> None:
++    price = Decimal("12345678901234567.123456789")
++    found = SurgeDetector().observe(
++        feats(T0, z_60=8.0, vr_60=6.0, r_60s=0.02, close=price), ctx(T0)
++    )
++    assert found.record is not None
++    assert found.record.event_price == price
++    assert found.record.detect_price == price
++    assert found.record.to_record()["event_price"] == "12345678901234567.123456789"
+--- a/tests/unit/scanner/test_scan_rank.py
++++ b/tests/unit/scanner/test_scan_rank.py
+@@ -137,7 +137,8 @@
+ 
+ def _features(z_60: float | None, vr_60: float | None) -> KlineFeatures:
+     return KlineFeatures(
+-        symbol="ALTUSDT", as_of_ms=0, bar_open_ms=0, close=1.0, r_1s=0.0, r_5s=0.0, r_60s=0.0,
++        symbol="ALTUSDT", as_of_ms=0, bar_open_ms=0,
++        close=Decimal(1), r_1s=0.0, r_5s=0.0, r_60s=0.0,
+         r_5m=0.0, r_15m=0.0, vr_5s=1.0, vr_60=vr_60, ti_60=0.0, sigma_1m=0.001, z_5s=0.0,
+         z_60=z_60, state=FeatureState.OK,
+     )  # fmt: skip
+@@ -147,7 +148,9 @@
+     components = scan_components(
+         _features(-3.0, 3.0),
+         fresh=True,
+-        ticker=TickerFeatures(as_of_ms=0, quote_volume_24h=10.0**7.5, trades_per_s=None),
++        ticker=TickerFeatures(
++            as_of_ms=0, quote_volume_24h=Decimal("31622776.601683793"), trades_per_s=None
++        ),
+         mark=MarkFeatures(
+             as_of_ms=0,
+             basis_bps=0.0,
+--- a/tests/unit/scanner/test_scanner_canaries.py
++++ b/tests/unit/scanner/test_scanner_canaries.py
+@@ -117,7 +117,11 @@
+         z_60 = float((index * 7) % 13 - 4)
+         vr_60 = float((index * 5) % 9)
+         r_60s = z_60 / 500
+-        events.append(Event(T0 + index * 750, "push", (z_60, vr_60, r_60s, 1.0 + index / 1000)))
++        events.append(
++            Event(
++                T0 + index * 750, "push", (z_60, vr_60, r_60s, Decimal(1) + Decimal(index) / 1000)
++            )
++        )
+     return events
+ 
+ 
+@@ -129,7 +133,7 @@
+         assert isinstance(z_60, float)
+         assert isinstance(vr_60, float)
+         assert isinstance(r_60s, float)
+-        assert isinstance(close, float)
++        assert isinstance(close, Decimal)
+         features = KlineFeatures(
+             symbol="ALTUSDT", as_of_ms=event.at_ms, bar_open_ms=event.at_ms - event.at_ms % MINUTE,
+             close=close, r_1s=0.0, r_5s=0.0, r_60s=r_60s, r_5m=0.0, r_15m=0.0, vr_5s=1.0,
+@@ -157,7 +161,7 @@
+ 
+ def _mark_events() -> list[Event]:
+     return [
+-        Event(int(str(e)), "mark", (float(str(p)), float(str(i)), float(str(r)), int(str(t))))
++        Event(int(str(e)), "mark", (Decimal(str(p)), Decimal(str(i)), float(str(r)), int(str(t))))
+         for e, _, p, i, r, t in _rows("mark_rows", "BTCUSDT")
+     ]
+ 
+@@ -167,8 +171,8 @@
+     out: list[object] = []
+     for event in events:
+         p, i, r, funding_at = event.values
+-        assert isinstance(p, float)
+-        assert isinstance(i, float)
++        assert isinstance(p, Decimal)
++        assert isinstance(i, Decimal)
+         assert isinstance(r, float)
+         assert isinstance(funding_at, int)
+         scan.update(event.at_ms, p, i, r, funding_at)
+@@ -178,7 +182,7 @@
+ 
+ def _oi_events() -> list[Event]:
+     return [
+-        Event(T0 + minute * MINUTE + (minute * 7_919) % 3_000, "oi", (1_000.0 + minute * 3,))
++        Event(T0 + minute * MINUTE + (minute * 7_919) % 3_000, "oi", (Decimal(1000 + minute * 3),))
+         for minute in range(150)
+     ]
+ 
+@@ -188,7 +192,7 @@
+     out: list[object] = []
+     for event in events:
+         value = event.values[0]
+-        assert isinstance(value, float)
++        assert isinstance(value, Decimal)
+         scan.update(event.at_ms, value)
+         out.append(scan.change(event.at_ms))
+     return out
+@@ -196,7 +200,7 @@
+ 
+ def _forced_events() -> list[Event]:
+     return [
+-        Event(T0 + index * 1_700, "print", ("SELL" if index % 3 else "BUY", 10.0 + index))
++        Event(T0 + index * 1_700, "print", ("SELL" if index % 3 else "BUY", Decimal(10 + index)))
+         for index in range(120)
+     ]
+ 
+@@ -206,7 +210,7 @@
+     out: list[object] = []
+     for event in events:
+         side, volume = event.values
+-        assert isinstance(volume, float)
++        assert isinstance(volume, Decimal)
+         scan.update(event.at_ms, Side(str(side)), volume)
+         out.append(scan.flow(event.at_ms))
+     return out
+@@ -219,7 +223,7 @@
+ 
+ def _ticker_events() -> list[Event]:
+     return [
+-        Event(int(str(e)), "ticker", (float(str(q)), int(str(last))))
++        Event(int(str(e)), "ticker", (Decimal(str(q)), int(str(last))))
+         for e, _, _, q, last, _ in _rows("ticker_rows", "BTCUSDT")
+     ]
+ 
+@@ -229,7 +233,7 @@
+     out: list[object] = []
+     for event in events:
+         volume, last = event.values
+-        assert isinstance(volume, float)
++        assert isinstance(volume, Decimal)
+         assert isinstance(last, int)
+         scan.update(event.at_ms, volume, last)
+         out.append(scan.features())
+@@ -261,7 +265,7 @@
+         bid, _, ask, _ = event.values
+         assert isinstance(bid, Decimal)
+         assert isinstance(ask, Decimal)
+-        proxy.update(event.at_ms, float(bid), float(ask))
++        proxy.update(event.at_ms, bid, ask)
+         out.append(proxy.spread(event.at_ms))
+     return out
+ 
+--- a/tests/unit/scanner/runs.py
++++ b/tests/unit/scanner/runs.py
+@@ -49,7 +49,7 @@
+ 
+ def _surge_run(
+     symbol: str,
+-    warm: list[tuple[int, float, float]],
++    warm: list[tuple[int, Decimal, Decimal]],
+     pushes: list[KlinePush],
+     params: ScanFeatureParams,
+ ) -> Json:
+--- a/tests/unit/scanner/oracles/goldens.py
++++ b/tests/unit/scanner/oracles/goldens.py
+@@ -74,8 +74,12 @@
+     return hashlib.sha256(text.encode("ascii")).hexdigest()
+ 
+ 
+-def _surge(warm: list[tuple[int, float, float]], pushes: list[RefPush], sigma_min: int) -> Json:
+-    ref = ScanReference(warm, pushes, sigma_min_bars=sigma_min)
++def _surge(warm: list[tuple[int, Decimal, Decimal]], pushes: list[RefPush], sigma_min: int) -> Json:
++    ref = ScanReference(
++        [(moment, float(close), float(quote)) for moment, close, quote in warm],
++        pushes,
++        sigma_min_bars=sigma_min,
++    )
+     sequence = [(push.event_ms, ref.features(k)) for k, push in enumerate(pushes)]
+     alarms, records = surge_decisions(sequence, SurgeRules(cost=SURGE_COST))
+     return {
+@@ -90,9 +94,9 @@
+         RefPush(
+             push.event_ms,
+             push.open_ms,
+-            push.close,
+-            push.quote_volume,
+-            push.taker_buy_quote,
++            float(push.close),
++            float(push.quote_volume),
++            float(push.taker_buy_quote),
+             push.trades,
+             push.closed,
+         )

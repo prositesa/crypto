@@ -331,7 +331,7 @@ def test_op1_literal_q_over_r_over_s_and_unknown_status_laws(
 
 # E2 intent/trade properties: original full dcc6 bytes above remain unchanged.
 # isort: off
-from tests.unit.execution import test_intent_table as _op2_cases  # noqa: E402
+from tests.unit.execution import oms_property_inputs as _op2_cases  # noqa: E402
 from tests.unit.execution import test_trade_table as _trade_cases  # noqa: E402
 # isort: on
 

@@ -1,0 +1,12 @@
+too-many-branches: Too many branches (13 > 12)
+   --> src\trader\admin\audit\replay.py:845:9
+    |
+843 |         return observed - stamp.ts_utc_ns >= self.retain_days * DAY_NS
+844 |
+845 |     def _prune_one(self, stamp: _Prepared, payload: dict[str, object]) -> str | None:
+    |         ^^^^^^^^^^
+846 |         required = {
+847 |             "v",
+    |
+
+Found 1 error.

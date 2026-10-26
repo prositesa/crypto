@@ -1,0 +1,147 @@
+"""Private C5 codec: strict bytes/forged models, no native peer or provider authority."""
+
+import json
+
+import pytest
+from pydantic import ValidationError
+
+from trader_domain import brain_adminwire as aw
+from trader_domain.brain_catalog import ProviderId
+from trader_domain.brain_records import AdminVerb
+from trader_domain.canonical_json import canonical_bytes
+from trader_domain.health_wire import MAX_FRAME_BYTES, READ_ONLY_VERBS, WireError
+
+
+def write() -> aw.AdminWrite:
+    return aw.AdminWrite(
+        v=1,
+        request_id="admin-1",
+        verb=AdminVerb.CYCLE_SET,
+        device_id="synthetic-portal",
+        provider_id=None,
+        if_settings_sha256="a" * 64,
+        changes=(aw.SettingChange(key="ai.early.cadence_s", value=1200),),
+    )
+
+
+def test_exact_private_verbs_and_canonical_roundtrip_leave_public_table_unchanged() -> None:
+    assert aw.READ_VERBS == (
+        "brain.status",
+        "brain.stream",
+        "brain.scoreboard",
+        "brain.calibration",
+        "brain.log",
+        "brain.discussion",
+    )
+    assert tuple(v.value for v in AdminVerb) == (
+        "brain.provider.enable",
+        "brain.provider.disable",
+        "brain.account.add",
+        "brain.signin.start",
+        "brain.signin.code",
+        "brain.signin.cancel",
+        "brain.account.activate",
+        "brain.account.signout",
+        "brain.account.remove",
+        "brain.test",
+        "brain.roles.set",
+        "brain.cycle.set",
+        "brain.cli.activate",
+    )
+    assert READ_ONLY_VERBS == ("health", "market.snapshot", "market.subscribe")
+    for message in (write(), aw.AdminRead(v=1, request_id="read-1", verb="brain.status")):
+        encoded = aw.encode_request(message)
+        assert aw.decode_request(encoded) == message
+        assert encoded[4:] == canonical_bytes(message.model_dump(mode="python"))
+        assert aw.is_brain_frame(encoded)
+
+
+@pytest.mark.parametrize(
+    "attack",
+    [
+        "bool_version",
+        "actor",
+        "uid",
+        "credential",
+        "verb",
+        "missing",
+        "float",
+        "duplicate",
+        "oversize_text",
+    ],
+)
+def test_client_cannot_add_identity_secret_unknown_verb_or_coerce_value(attack: str) -> None:
+    values = json.loads(aw.encode_request(write())[4:])
+    if attack == "bool_version":
+        values["v"] = True
+    elif attack == "actor":
+        values["actor"] = "HUMAN"
+    elif attack == "uid":
+        values["uid"] = 1002
+    elif attack == "credential":
+        values["code"] = "synthetic-never-a-code-field"
+    elif attack == "verb":
+        values["verb"] = "brain.go_live"
+    elif attack == "missing":
+        del values["device_id"]
+    elif attack == "float":
+        values["changes"][0]["value"] = 1200.0
+    elif attack == "duplicate":
+        values["changes"] *= 2
+    else:
+        values["changes"][0]["value"] = "x" * 129
+    # Ordinary JSON preserves the float witness; canonical framing is checked too.
+    payload = json.dumps(values, sort_keys=True, separators=(",", ":")).encode()
+    with pytest.raises(WireError):
+        aw.decode_request(len(payload).to_bytes(4, "big") + payload)
+
+
+@pytest.mark.parametrize("attack", ["top", "nested", "provider_enum", "verb_enum"])
+def test_existing_frozen_instances_reenter_native_and_nested_validation(attack: str) -> None:
+    message = write()
+    if attack == "top":
+        object.__setattr__(message, "v", True)
+    elif attack == "nested":
+        object.__setattr__(message.changes[0], "value", 1.25)
+    elif attack == "provider_enum":
+        object.__setattr__(message, "provider_id", ProviderId.CLAUDE_CLI.value)
+    else:
+        object.__setattr__(message, "verb", AdminVerb.CYCLE_SET.value)
+    with pytest.raises(WireError):
+        aw.encode_request(message)
+
+
+@pytest.mark.parametrize("attack", ["duplicate_json", "whitespace", "truncated", "zero", "cap"])
+def test_frame_bounds_and_canonical_json_are_enforced_before_authority(attack: str) -> None:
+    frame = aw.encode_request(write())
+    if attack == "duplicate_json":
+        body = frame[4:-1] + b',"v":1}'
+        frame = len(body).to_bytes(4, "big") + body
+    elif attack == "whitespace":
+        body = frame[4:] + b" "
+        frame = len(body).to_bytes(4, "big") + body
+    elif attack == "truncated":
+        frame = frame[:-1]
+    elif attack == "zero":
+        frame = bytes(4)
+    else:
+        frame = (MAX_FRAME_BYTES + 1).to_bytes(4, "big")
+    with pytest.raises(WireError):
+        aw.decode_request(frame)
+
+
+def test_changes_cap_and_native_types_have_no_unbounded_arbitrary_json_container() -> None:
+    with pytest.raises(ValidationError):
+        aw.AdminWrite(
+            v=1,
+            request_id="bound",
+            verb=AdminVerb.CYCLE_SET,
+            device_id="synthetic-portal",
+            provider_id=None,
+            if_settings_sha256="a" * 64,
+            changes=tuple(aw.SettingChange(key=f"ai.test.n{i}", value=i) for i in range(65)),
+        )
+    with pytest.raises(ValidationError):
+        aw.SettingChange.model_validate(
+            {"key": "ai.early.cadence_s", "value": {"unbounded": [1, 2]}}
+        )

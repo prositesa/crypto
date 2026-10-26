@@ -1,0 +1,41 @@
+[
+  {
+    "command": [
+      "ruff",
+      "check",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\parallel-phases-7-10\\group6-runtime\\admin-settings-v1\\registry-owner-repair\\ruff-cache",
+      "src/trader/sys/service/brain_admin.py",
+      "tests/unit/brain/test_admin.py"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "ruff",
+      "format",
+      "--check",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\parallel-phases-7-10\\group6-runtime\\admin-settings-v1\\registry-owner-repair\\ruff-cache",
+      "src/trader/sys/service/brain_admin.py",
+      "tests/unit/brain/test_admin.py"
+    ],
+    "exit": 0,
+    "stdout": "2 files already formatted\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "mypy",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\parallel-phases-7-10\\group6-runtime\\admin-settings-v1\\registry-owner-repair\\mypy-cache",
+      "src/trader/sys/service/brain_admin.py",
+      "tests/unit/brain/test_admin.py"
+    ],
+    "exit": 1,
+    "stdout": "tests\\unit\\brain\\test_admin.py:653: error: Module \"trader.sys.service.brain_admin\" does not explicitly export attribute \"default_registry\"  [attr-defined]\nFound 1 error in 1 file (checked 2 source files)\n",
+    "stderr": ""
+  }
+]

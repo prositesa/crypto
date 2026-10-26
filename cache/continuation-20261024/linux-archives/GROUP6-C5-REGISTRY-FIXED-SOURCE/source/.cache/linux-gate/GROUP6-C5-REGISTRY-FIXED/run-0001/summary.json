@@ -1,0 +1,91 @@
+{
+ "label": "GROUP6-C5-REGISTRY-FIXED",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_admin.py::test_wrong_scope_coercion_missing_required_or_unaccepted_model_has_no_journal_or_effect[changes0-brain.cycle.set-None]",
+  "failed: tests/unit/brain/test_admin.py::test_wrong_scope_coercion_missing_required_or_unaccepted_model_has_no_journal_or_effect[changes4-brain.cycle.set-None]",
+  "failed: tests/unit/brain/test_admin.py::test_wrong_scope_coercion_missing_required_or_unaccepted_model_has_no_journal_or_effect[changes5-brain.cycle.set-None]",
+  "failed: tests/unit/brain/test_admin.py::test_wrong_scope_coercion_missing_required_or_unaccepted_model_has_no_journal_or_effect[changes6-brain.roles.set-claude_cli]"
+ ],
+ "started_utc": "2026-10-26T23:20:20.408864+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 155452,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 13.2,
+   "tail": "{\"files\": 1491, \"directories\": 153, \"skipped\": 0}",
+   "files": 1491,
+   "directories": 153,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 50.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 4,
+     "passed": 77
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_admin.py::test_wrong_scope_coercion_missing_required_or_unaccepted_model_has_no_journal_or_effect[changes0-brain.cycle.set-None]",
+      "kind": "failed",
+      "fingerprint": "1fae51c194363126eb22e80c444286728ac8369d5581aef7f78b89ef0d4bf6cb",
+      "lines": [
+       "E           AssertionError: assert 'PENDING_OR_BROKEN' == 'SETTINGS_REFUSED'",
+       "E",
+       "E             - SETTINGS_REFUSED",
+       "E             + PENDING_OR_BROKEN"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_admin.py::test_wrong_scope_coercion_missing_required_or_unaccepted_model_has_no_journal_or_effect[changes4-brain.cycle.set-None]",
+      "kind": "failed",
+      "fingerprint": "1fae51c194363126eb22e80c444286728ac8369d5581aef7f78b89ef0d4bf6cb",
+      "lines": [
+       "E           AssertionError: assert 'PENDING_OR_BROKEN' == 'SETTINGS_REFUSED'",
+       "E",
+       "E             - SETTINGS_REFUSED",
+       "E             + PENDING_OR_BROKEN"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_admin.py::test_wrong_scope_coercion_missing_required_or_unaccepted_model_has_no_journal_or_effect[changes5-brain.cycle.set-None]",
+      "kind": "failed",
+      "fingerprint": "1fae51c194363126eb22e80c444286728ac8369d5581aef7f78b89ef0d4bf6cb",
+      "lines": [
+       "E           AssertionError: assert 'PENDING_OR_BROKEN' == 'SETTINGS_REFUSED'",
+       "E",
+       "E             - SETTINGS_REFUSED",
+       "E             + PENDING_OR_BROKEN"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_admin.py::test_wrong_scope_coercion_missing_required_or_unaccepted_model_has_no_journal_or_effect[changes6-brain.roles.set-claude_cli]",
+      "kind": "failed",
+      "fingerprint": "1fae51c194363126eb22e80c444286728ac8369d5581aef7f78b89ef0d4bf6cb",
+      "lines": [
+       "E           AssertionError: assert 'PENDING_OR_BROKEN' == 'SETTINGS_REFUSED'",
+       "E",
+       "E             - SETTINGS_REFUSED",
+       "E             + PENDING_OR_BROKEN"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

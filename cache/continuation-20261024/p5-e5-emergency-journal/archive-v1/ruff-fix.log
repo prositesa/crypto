@@ -1,0 +1,1234 @@
+line-too-long: Line too long (143 > 100)
+   --> src\trader\admin\audit\replay.py:350:101
+    |
+348 | â€¦
+349 | â€¦
+350 | â€¦utc_ns,payload_json FROM audit_log WHERE action=? AND input_ref=?", (action, identity))
+    |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+351 | â€¦
+352 | â€¦ not str or plain_object(loads_strict(rows[0][3].encode("ascii"))) != plain_object(payload):
+    |
+
+line-too-long: Line too long (148 > 100)
+   --> src\trader\admin\audit\replay.py:352:101
+    |
+350 | â€¦c_ns,payload_json FROM audit_log WHERE action=? AND input_ref=?", (action, identity))
+351 | â€¦
+352 | â€¦ot str or plain_object(loads_strict(rows[0][3].encode("ascii"))) != plain_object(payload):
+    |                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+353 | â€¦CONFLICT")
+354 | â€¦]
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> src\trader\admin\audit\replay.py:355:101
+    |
+353 |                     raise SinkFailureError("ARCHIVE_AUDIT_CONFLICT")
+354 |                 sequence, row_hash, timestamp = rows[0][:3]
+355 |                 if type(sequence) is not int or type(row_hash) is not str or type(timestamp) is not int:
+    |                                                                                                     ^^^^
+356 |                     raise SinkFailureError("ARCHIVE_AUDIT_KIND_REFUSED")
+357 |                 return _Prepared(sequence, row_hash, timestamp)
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader\admin\audit\replay.py:359:101
+    |
+357 |                 return _Prepared(sequence, row_hash, timestamp)
+358 |             head = audit.append(action, payload, AuditContext("SYSTEM", "execution.ej_archive"))
+359 |             row = writer.query("SELECT ts_utc_ns FROM audit_log WHERE seq=?", (head.sequence,))[0][0]
+    |                                                                                                     ^
+360 |             if type(row) is not int:
+361 |                 raise SinkFailureError("ARCHIVE_AUDIT_KIND_REFUSED")
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader\admin\audit\replay.py:371:101
+    |
+369 |         if existing is not None:
+370 |             try:
+371 |                 if self._read(self.directory, name, existing, readonly=True, links=(1,2)) != original:
+    |                                                                                                     ^^
+372 |                     raise SinkFailureError("ARCHIVE_RAW_COLLISION")
+373 |                 if os.fstat(existing).st_nlink == 2:
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+   --> src\trader\admin\audit\replay.py:373:51
+    |
+371 |                 if self._read(self.directory, name, existing, readonly=True, links=(1,2)) != original:
+372 |                     raise SinkFailureError("ARCHIVE_RAW_COLLISION")
+373 |                 if os.fstat(existing).st_nlink == 2:
+    |                                                   ^
+374 |                     self._recover_copy_link(ej_file, name, existing, original)
+375 |             finally:
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> src\trader\admin\audit\replay.py:380:101
+    |
+378 |             self._copy_raw(name, original)
+379 |         # The full bytes and parent are already fsynced before this audited receipt.
+380 |         self._audit_once("EJ_TORN_CAPTURE", _source_id(ej_file, source_hash), {"v": 1, "ej_file": ej_file,
+    |                                                                                                     ^^^^^^
+381 |             "raw_artifact": name, "source_sha256": source_hash, "bytes": len(original),
+382 |             "torn_bytes": len(torn), "torn_sha256": _digest(torn)})
+    |
+
+os-listdir: Use `pathlib.Path.iterdir()` instead.
+   --> src\trader\admin\audit\replay.py:389:26
+    |
+387 |         prefix = ".copy-"+_digest(original)[:16]+"-"
+388 |         matches = []
+389 |         for candidate in os.listdir(self.directory.fd):
+    |                          ^^^^^^^^^^
+390 |             if not candidate.startswith(prefix) or not candidate.endswith(".pending"):
+391 |                 continue
+    |
+help: Replace with `Path(...).iterdir()`
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+   --> src\trader\admin\audit\replay.py:393:31
+    |
+391 |                 continue
+392 |             middle = candidate.removeprefix(prefix).removesuffix(".pending").split("-")
+393 |             if len(middle) != 2 or any(not piece or any(c not in "0123456789abcdef" for c in piece) for piece in middle):
+    |                               ^
+394 |                 continue
+395 |             info = os.stat(candidate, dir_fd=self.directory.fd, follow_symlinks=False)
+    |
+
+line-too-long: Line too long (121 > 100)
+   --> src\trader\admin\audit\replay.py:393:101
+    |
+391 |                 continue
+392 |             middle = candidate.removeprefix(prefix).removesuffix(".pending").split("-")
+393 |             if len(middle) != 2 or any(not piece or any(c not in "0123456789abcdef" for c in piece) for piece in middle):
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^
+394 |                 continue
+395 |             info = os.stat(candidate, dir_fd=self.directory.fd, follow_symlinks=False)
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> src\trader\admin\audit\replay.py:396:70
+    |
+394 |                 continue
+395 |             info = os.stat(candidate, dir_fd=self.directory.fd, follow_symlinks=False)
+396 |             if (info.st_dev,info.st_ino) == (held.st_dev,held.st_ino): matches.append(candidate)
+    |                                                                      ^
+397 |         if len(matches) != 1:
+398 |             raise SinkFailureError("ARCHIVE_RAW_LINK_REFUSED")
+    |
+
+line-too-long: Line too long (117 > 100)
+   --> src\trader\admin\audit\replay.py:436:101
+    |
+434 |             os.fsync(fd)
+435 |             self._check(self.directory, pending, fd, readonly=True)
+436 |             os.link(pending, name, src_dir_fd=self.directory.fd, dst_dir_fd=self.directory.fd, follow_symlinks=False)
+    |                                                                                                     ^^^^^^^^^^^^^^^^^
+437 |             linked = True
+438 |             self._check(self.directory, name, fd, readonly=True, links=(2,))
+    |
+
+line-too-long: Line too long (118 > 100)
+   --> src\trader\admin\audit\replay.py:465:101
+    |
+463 |             raise SinkFailureError("ARCHIVE_MARKER_REFUSED")
+464 |         source_end, valid_end = marker["source_end"], marker["valid_end"]
+465 |         if type(source_end) is not int or type(valid_end) is not int or not 0 <= valid_end <= source_end <= len(data):
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^
+466 |             raise SinkFailureError("ARCHIVE_MARKER_REFUSED")
+467 |         raw = marker["raw_artifact"]
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `64` with a constant variable
+   --> src\trader\admin\audit\replay.py:472:58
+    |
+470 |         else:
+471 |             digest = marker["source_sha256"]
+472 |             if type(digest) is not str or len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+    |                                                          ^^
+473 |                 raise SinkFailureError("ARCHIVE_MARKER_REFUSED")
+474 |             expected_raw = _archive_name(ej_file)+".raw-"+digest[:32]+".ejl"
+    |
+
+line-too-long: Line too long (112 > 100)
+   --> src\trader\admin\audit\replay.py:472:101
+    |
+470 |         else:
+471 |             digest = marker["source_sha256"]
+472 |             if type(digest) is not str or len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+    |                                                                                                     ^^^^^^^^^^^^
+473 |                 raise SinkFailureError("ARCHIVE_MARKER_REFUSED")
+474 |             expected_raw = _archive_name(ej_file)+".raw-"+digest[:32]+".ejl"
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> src\trader\admin\audit\replay.py:494:19
+    |
+492 |             raise SinkFailureError("ARCHIVE_REPLAY_REFUSED")
+493 |         end = original.find(b"\0")
+494 |         if end < 0: end = len(original)
+    |                   ^
+495 |         meaningful = original[:end]
+496 |         valid_end = len(meaningful)
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> src\trader\admin\audit\replay.py:507:101
+    |
+505 |             "torn_bytes": len(torn), "torn_sha256": _digest(torn) if torn else None,
+506 |             "raw_artifact": raw}
+507 |         stamp = self._audit_once("EJ_ARCHIVE_PREPARE", _source_id(ej_file, _digest(original)), payload)
+    |                                                                                                     ^^^
+508 |         return stamp, payload
+    |
+
+line-too-long: Line too long (120 > 100)
+   --> src\trader\admin\audit\replay.py:511:101
+    |
+510 |     def _marker(self, stamp: _Prepared, payload: dict[str, object]) -> bytes:
+511 |         marker = {key: value for key, value in payload.items() if key not in {"ej_file", "last_ej_seq", "last_ej_hash"}}
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^
+512 |         marker.update({"state": "MERGED", "audit_seq": stamp.sequence, "audit_hash": stamp.row_hash})
+513 |         row = EjRow.seal(ej_seq=cast("int", payload["last_ej_seq"])+1,
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader\admin\audit\replay.py:512:101
+    |
+510 |     def _marker(self, stamp: _Prepared, payload: dict[str, object]) -> bytes:
+511 |         marker = {key: value for key, value in payload.items() if key not in {"ej_file", "last_ej_seq", "last_ej_hash"}}
+512 |         marker.update({"state": "MERGED", "audit_seq": stamp.sequence, "audit_hash": stamp.row_hash})
+    |                                                                                                     ^
+513 |         row = EjRow.seal(ej_seq=cast("int", payload["last_ej_seq"])+1,
+514 |             ts_utc_ns=stamp.ts_utc_ns, kind=EjKind.STATE, actor="SYSTEM",
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader\admin\audit\replay.py:522:101
+    |
+520 |         return encoded
+521 |
+522 |     def _seal(self, ej_file: str, fd: int, data: bytes) -> tuple[bytes, dict[str, object], _Prepared]:
+    |                                                                                                     ^^
+523 |         original, marker = self._original(ej_file, data)
+524 |         stamp, payload = self._prepare(ej_file, original)
+    |
+
+line-too-long: Line too long (115 > 100)
+   --> src\trader\admin\audit\replay.py:547:101
+    |
+545 |     def _move(self, ej_file: str, target: str, source_fd: int, target_fd: int | None) -> None:
+546 |         if target_fd is None:
+547 |             os.link(ej_file, target, src_dir_fd=self._root.fd, dst_dir_fd=self.directory.fd, follow_symlinks=False)
+    |                                                                                                     ^^^^^^^^^^^^^^^
+548 |         else:
+549 |             self._same_inode(source_fd, target_fd)
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> src\trader\admin\audit\replay.py:571:41
+    |
+569 |                 return self._finish(ej_file, target, source_fd, target_fd)
+570 |             finally:
+571 |                 if source_fd is not None: os.close(source_fd)
+    |                                         ^
+572 |                 if target_fd is not None: os.close(target_fd)
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> src\trader\admin\audit\replay.py:572:41
+    |
+570 |             finally:
+571 |                 if source_fd is not None: os.close(source_fd)
+572 |                 if target_fd is not None: os.close(target_fd)
+    |                                         ^
+573 |
+574 |     def _finish(self, ej_file: str, target: str, source_fd: int | None, target_fd: int | None) -> ArchiveReceipt:
+    |
+
+line-too-long: Line too long (113 > 100)
+   --> src\trader\admin\audit\replay.py:574:101
+    |
+572 |                 if target_fd is not None: os.close(target_fd)
+573 |
+574 |     def _finish(self, ej_file: str, target: str, source_fd: int | None, target_fd: int | None) -> ArchiveReceipt:
+    |                                                                                                     ^^^^^^^^^^^^^
+575 |         if source_fd is None and target_fd is None:
+576 |             raise SinkFailureError("ARCHIVE_SOURCE_MISSING")
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader\admin\audit\replay.py:579:101
+    |
+577 |         if source_fd is not None and target_fd is not None:
+578 |             self._same_inode(source_fd, target_fd)
+579 |         directory, name = (self._root, ej_file) if source_fd is not None else (self.directory, target)
+    |                                                                                                     ^^
+580 |         fd = source_fd if source_fd is not None else target_fd
+581 |         assert fd is not None
+    |
+
+assert: Use of `assert` detected
+   --> src\trader\admin\audit\replay.py:581:9
+    |
+579 |         directory, name = (self._root, ej_file) if source_fd is not None else (self.directory, target)
+580 |         fd = source_fd if source_fd is not None else target_fd
+581 |         assert fd is not None
+    |         ^^^^^^
+582 |         links = (2,) if source_fd is not None and target_fd is not None else (1,)
+583 |         data = self._read(directory, name, fd, readonly=False, links=links)
+    |
+
+line-too-long: Line too long (121 > 100)
+   --> src\trader\admin\audit\replay.py:613:101
+    |
+611 |             "torn_bytes": payload["torn_bytes"], "raw_artifact": payload["raw_artifact"],
+612 |             "prepare_seq": stamp.sequence, "prepare_hash": stamp.row_hash}
+613 |         completed = self._audit_once("EJ_ARCHIVED", _source_id(ej_file, cast("str", payload["source_sha256"])), archived)
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^
+614 |         self._merged_run.add(target)
+615 |         return ArchiveReceipt(ej_file, target, cast("str",payload["source_sha256"]), _digest(sealed),
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader\admin\audit\replay.py:615:101
+    |
+613 |         completed = self._audit_once("EJ_ARCHIVED", _source_id(ej_file, cast("str", payload["source_sha256"])), archived)
+614 |         self._merged_run.add(target)
+615 |         return ArchiveReceipt(ej_file, target, cast("str",payload["source_sha256"]), _digest(sealed),
+    |                                                                                                     ^
+616 |             cast("str",archived["ej_row_hash"]), completed.sequence, completed.row_hash,
+617 |             completed.ts_utc_ns, cast("int",payload["torn_bytes"]), cast("str | None",payload["raw_artifact"]))
+    |
+
+line-too-long: Line too long (111 > 100)
+   --> src\trader\admin\audit\replay.py:617:101
+    |
+615 |         return ArchiveReceipt(ej_file, target, cast("str",payload["source_sha256"]), _digest(sealed),
+616 |             cast("str",archived["ej_row_hash"]), completed.sequence, completed.row_hash,
+617 |             completed.ts_utc_ns, cast("int",payload["torn_bytes"]), cast("str | None",payload["raw_artifact"]))
+    |                                                                                                     ^^^^^^^^^^^
+618 |
+619 |     def _archive_rows(self) -> tuple[tuple[_Prepared, dict[str, object]], ...]:
+    |
+
+line-too-long: Line too long (121 > 100)
+   --> src\trader\admin\audit\replay.py:624:101
+    |
+622 |             rows=[]
+623 |             for sequence,row_hash,timestamp,payload in writer.query(
+624 |                     "SELECT seq,row_hash,ts_utc_ns,payload_json FROM audit_log WHERE action='EJ_ARCHIVED' ORDER BY seq"):
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^
+625 |                 if type(sequence) is not int or type(row_hash) is not str or type(timestamp) is not int or type(payload) is not str:
+626 |                     raise SinkFailureError("ARCHIVE_RECEIPT_KIND_REFUSED")
+    |
+
+line-too-long: Line too long (132 > 100)
+   --> src\trader\admin\audit\replay.py:625:101
+    |
+623 |             for sequence,row_hash,timestamp,payload in writer.query(
+624 |                     "SELECT seq,row_hash,ts_utc_ns,payload_json FROM audit_log WHERE action='EJ_ARCHIVED' ORDER BY seq"):
+625 |                 if type(sequence) is not int or type(row_hash) is not str or type(timestamp) is not int or type(payload) is not str:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+626 |                     raise SinkFailureError("ARCHIVE_RECEIPT_KIND_REFUSED")
+627 |                 rows.append((_Prepared(sequence,row_hash,timestamp),plain_object(loads_strict(payload.encode("ascii")))))
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> src\trader\admin\audit\replay.py:633:101
+    |
+631 |     def _pruned(self, identity: str) -> bool:
+632 |         return self.owner.call(lambda writer: bool(writer.query(
+633 |             "SELECT seq FROM audit_log WHERE action='EJ_ARCHIVE_PRUNED' AND input_ref=?", (identity,))))
+    |                                                                                                     ^^^^
+634 |
+635 |     def _prune_raw(self, payload: dict[str, object]) -> None:
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> src\trader\admin\audit\replay.py:637:23
+    |
+635 |     def _prune_raw(self, payload: dict[str, object]) -> None:
+636 |         raw = payload["raw_artifact"]
+637 |         if raw is None: return
+    |                       ^
+638 |         source_hash = payload["source_sha256"]
+639 |         ej_file = payload["ej_file"]
+    |
+
+line-too-long: Line too long (157 > 100)
+   --> src\trader\admin\audit\replay.py:640:101
+    |
+638 | â€¦
+639 | â€¦
+640 | â€¦ or type(ej_file) is not str or raw != _archive_name(ej_file)+".raw-"+source_hash[:32]+".ejl":
+    |                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+641 | â€¦
+642 | â€¦
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> src\trader\admin\audit\replay.py:643:22
+    |
+641 |             raise SinkFailureError("ARCHIVE_RAW_NAME_REFUSED")
+642 |         fd = self._open(self.directory, raw, writing=False)
+643 |         if fd is None: return  # Interrupted pruning; no foreign resource is assumed.
+    |                      ^
+644 |         try:
+645 |             data=self._read(self.directory,raw,fd,readonly=True)
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> src\trader\admin\audit\replay.py:646:44
+    |
+644 |         try:
+645 |             data=self._read(self.directory,raw,fd,readonly=True)
+646 |             if _digest(data) != source_hash: raise SinkFailureError("ARCHIVE_RAW_CHANGED")
+    |                                            ^
+647 |             self._check(self.directory,raw,fd,readonly=True)
+648 |             os.unlink(raw,dir_fd=self.directory.fd)
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> src\trader\admin\audit\replay.py:650:16
+    |
+648 |             os.unlink(raw,dir_fd=self.directory.fd)
+649 |             os.fsync(self.directory.fd)
+650 |         finally: os.close(fd)
+    |                ^
+651 |
+652 |     def _prune_one(self, stamp: _Prepared, payload: dict[str, object]) -> str | None:
+    |
+
+complex-structure: `_prune_one` is too complex (13 > 12)
+   --> src\trader\admin\audit\replay.py:652:9
+    |
+650 |         finally: os.close(fd)
+651 |
+652 |     def _prune_one(self, stamp: _Prepared, payload: dict[str, object]) -> str | None:
+    |         ^^^^^^^^^^
+653 |         required={"v","ej_file","archive_name","source_sha256","archive_sha256",
+654 |             "ej_row_hash","torn_bytes","raw_artifact","prepare_seq","prepare_hash"}
+    |
+
+too-many-branches: Too many branches (14 > 12)
+   --> src\trader\admin\audit\replay.py:652:9
+    |
+650 |         finally: os.close(fd)
+651 |
+652 |     def _prune_one(self, stamp: _Prepared, payload: dict[str, object]) -> str | None:
+    |         ^^^^^^^^^^
+653 |         required={"v","ej_file","archive_name","source_sha256","archive_sha256",
+654 |             "ej_row_hash","torn_bytes","raw_artifact","prepare_seq","prepare_hash"}
+    |
+
+line-too-long: Line too long (139 > 100)
+   --> src\trader\admin\audit\replay.py:658:101
+    |
+656 | â€¦FUSED")
+657 | â€¦yload["archive_name"],payload["source_sha256"]
+658 | â€¦ot str or type(source_hash) is not str or name!=_archive_name(ej_file)+".merged.ejl":
+    |                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+659 | â€¦FUSED")
+660 | â€¦j_file)==self.current_boot_id:
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> src\trader\admin\audit\replay.py:667:34
+    |
+665 |             return None
+666 |         identity=_source_id(ej_file,source_hash)
+667 |         if self._pruned(identity): return None
+    |                                  ^
+668 |         fd=self._open(self.directory,name,writing=False)
+669 |         observed_absent=fd is None
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> src\trader\admin\audit\replay.py:675:60
+    |
+673 | â€¦     if fd is not None:
+674 | â€¦         data=self._read(self.directory,name,fd,readonly=True)
+675 | â€¦         if _digest(data)!=payload["archive_sha256"]: raise SinkFailureError("ARCHIVE_HASH_CHANGED")
+    |                                                      ^
+676 | â€¦         original,marker=self._original(ej_file,data)
+677 | â€¦         if marker is None or _digest(original)!=source_hash or ej_chain_verify(data).rows[-1].row_hash!=payload["ej_row_hash"]:
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> src\trader\admin\audit\replay.py:675:101
+    |
+673 | â€¦     if fd is not None:
+674 | â€¦         data=self._read(self.directory,name,fd,readonly=True)
+675 | â€¦         if _digest(data)!=payload["archive_sha256"]: raise SinkFailureError("ARCHIVE_HASH_CHANGED")
+    |                                                                                               ^^^^^^^
+676 | â€¦         original,marker=self._original(ej_file,data)
+677 | â€¦         if marker is None or _digest(original)!=source_hash or ej_chain_verify(data).rows[-1].row_hash!=payload["ej_row_hash"]:
+    |
+
+line-too-long: Line too long (135 > 100)
+   --> src\trader\admin\audit\replay.py:677:101
+    |
+675 | â€¦ha256"]: raise SinkFailureError("ARCHIVE_HASH_CHANGED")
+676 | â€¦le,data)
+677 | â€¦l)!=source_hash or ej_chain_verify(data).rows[-1].row_hash!=payload["ej_row_hash"]:
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+678 | â€¦LINEAGE_REFUSED")
+679 | â€¦
+    |
+
+line-too-long: Line too long (126 > 100)
+   --> src\trader\admin\audit\replay.py:683:101
+    |
+681 | â€¦     # exact archive identity before an interrupted unlink can resume.
+682 | â€¦     found=self.owner.call(lambda writer: writer.query(
+683 | â€¦         "SELECT payload_json FROM audit_log WHERE action='EJ_ARCHIVE_PRUNE_PREPARE' AND input_ref=?",(identity,)))
+    |                                                                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+684 | â€¦     if len(found)!=1 or type(found[0][0]) is not str or plain_object(loads_strict(found[0][0].encode("ascii")))!=plain_object(plannâ€¦
+685 | â€¦         raise SinkFailureError("ARCHIVE_UNEXPLAINED_ABSENCE")
+    |
+
+line-too-long: Line too long (147 > 100)
+   --> src\trader\admin\audit\replay.py:684:101
+    |
+682 | â€¦r.query(
+683 | â€¦ERE action='EJ_ARCHIVE_PRUNE_PREPARE' AND input_ref=?",(identity,)))
+684 | â€¦ot str or plain_object(loads_strict(found[0][0].encode("ascii")))!=plain_object(planned):
+    |                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+685 | â€¦AINED_ABSENCE")
+686 | â€¦entity,planned)
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> src\trader\admin\audit\replay.py:695:30
+    |
+693 |             return None if observed_absent else name
+694 |         finally:
+695 |             if fd is not None: os.close(fd)
+    |                              ^
+696 |
+697 |     def prune(self) -> tuple[str, ...]:
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> src\trader\admin\audit\replay.py:703:36
+    |
+701 |             for stamp,payload in self._archive_rows():
+702 |                 name=self._prune_one(stamp,payload)
+703 |                 if name is not None: removed.append(name)
+    |                                    ^
+704 |             return tuple(removed)
+    |
+
+line-too-long: Line too long (134 > 100)
+   --> tests\unit\execution\test_ej_replay.py:215:101
+    |
+215 | def test_actual_archive_closes_chain_readonly_and_is_idempotent_without_replaying_a_send(tmp_path: Path, owner: WriterThread) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+216 |     original=source(tmp_path); directory=tmp_path/"emergency"
+217 |     inode=(directory/"boot-one.ejl").stat().st_ino
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ej_replay.py:216:30
+    |
+215 | def test_actual_archive_closes_chain_readonly_and_is_idempotent_without_replaying_a_send(tmp_path: Path, owner: WriterThread) -> None:
+216 |     original=source(tmp_path); directory=tmp_path/"emergency"
+    |                              ^
+217 |     inode=(directory/"boot-one.ejl").stat().st_ino
+218 |     archiver=archive(directory,owner)
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ej_replay.py:222:31
+    |
+220 |         receipt=archiver.finish("boot-one.ejl")
+221 |         path=directory/"archive"/receipt.archive_name
+222 |         data=path.read_bytes(); checked=ej_chain_verify(data)
+    |                               ^
+223 |         assert checked.verified
+224 |         assert not checked.torn_tail
+    |
+
+line-too-long: Line too long (122 > 100)
+   --> tests\unit\execution\test_ej_replay.py:235:101
+    |
+233 |         assert owner.call(lambda writer:Audit(writer,owner.clock).verify())==before
+234 |         assert owner.call(lambda writer:writer.query("SELECT COUNT(*) FROM dispatch"))==[(1,)]
+235 |         assert owner.call(lambda writer:writer.query("SELECT COUNT(*) FROM audit_log WHERE action='EJ_ARCHIVED'"))==[(1,)]
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^
+236 |     finally: archiver.close()
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\execution\test_ej_replay.py:236:12
+    |
+234 |         assert owner.call(lambda writer:writer.query("SELECT COUNT(*) FROM dispatch"))==[(1,)]
+235 |         assert owner.call(lambda writer:writer.query("SELECT COUNT(*) FROM audit_log WHERE action='EJ_ARCHIVED'"))==[(1,)]
+236 |     finally: archiver.close()
+    |            ^
+
+line-too-long: Line too long (145 > 100)
+   --> tests\unit\execution\test_ej_replay.py:240:101
+    |
+239 | â€¦-valid-prefix","first-row"])
+240 | â€¦s_incomplete_tail_is_replaced(tmp_path: Path, owner: WriterThread, first: bool) -> None:
+    |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+241 | â€¦inal=tear_source(directory,first=first)
+242 | â€¦
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ej_replay.py:241:21
+    |
+239 | @pytest.mark.parametrize("first",[False,True],ids=["after-valid-prefix","first-row"])
+240 | def test_torn_original_is_durable_readonly_before_only_its_incomplete_tail_is_replaced(tmp_path: Path, owner: WriterThread, first: boâ€¦
+241 |     source(tmp_path);directory=tmp_path/"emergency"; original=tear_source(directory,first=first)
+    |                     ^
+242 |     archiver=archive(directory,owner)
+243 |     try:
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ej_replay.py:241:52
+    |
+239 | @pytest.mark.parametrize("first",[False,True],ids=["after-valid-prefix","first-row"])
+240 | def test_torn_original_is_durable_readonly_before_only_its_incomplete_tail_is_replaced(tmp_path: Path, owner: WriterThread, first: boâ€¦
+241 |     source(tmp_path);directory=tmp_path/"emergency"; original=tear_source(directory,first=first)
+    |                                                    ^
+242 |     archiver=archive(directory,owner)
+243 |     try:
+    |
+
+line-too-long: Line too long (168 > 100)
+   --> tests\unit\execution\test_ej_replay.py:255:101
+    |
+253 | â€¦
+254 | â€¦payload":').hexdigest()
+255 | â€¦ROM audit_log WHERE action IN ('EJ_TORN_CAPTURE','EJ_ARCHIVE_PREPARE','EJ_ARCHIVED') ORDER BY seq"))
+    |                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+256 | â€¦("EJ_ARCHIVED",)]
+257 | â€¦rify())
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\execution\test_ej_replay.py:260:12
+    |
+258 |         assert archiver.finish("boot-one.ejl")==receipt
+259 |         assert owner.call(lambda writer:Audit(writer,owner.clock).verify())==before
+260 |     finally: archiver.close()
+    |            ^
+
+line-too-long: Line too long (147 > 100)
+   --> tests\unit\execution\test_ej_replay.py:263:101
+    |
+263 | â€¦ginal_tail(tmp_path: Path, owner: WriterThread, monkeypatch: pytest.MonkeyPatch) -> None:
+    |                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+264 | â€¦al=tear_source(directory)
+265 | â€¦
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ej_replay.py:264:21
+    |
+263 | def test_capture_fsync_failure_refuses_before_touching_original_tail(tmp_path: Path, owner: WriterThread, monkeypatch: pytest.MonkeyPâ€¦
+264 |     source(tmp_path);directory=tmp_path/"emergency";original=tear_source(directory)
+    |                     ^
+265 |     source_inode=(directory/"boot-one.ejl").stat().st_ino
+266 |     archiver=archive(directory,owner);native=os.fsync
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ej_replay.py:264:52
+    |
+263 | def test_capture_fsync_failure_refuses_before_touching_original_tail(tmp_path: Path, owner: WriterThread, monkeypatch: pytest.MonkeyPâ€¦
+264 |     source(tmp_path);directory=tmp_path/"emergency";original=tear_source(directory)
+    |                                                    ^
+265 |     source_inode=(directory/"boot-one.ejl").stat().st_ino
+266 |     archiver=archive(directory,owner);native=os.fsync
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ej_replay.py:266:38
+    |
+264 |     source(tmp_path);directory=tmp_path/"emergency";original=tear_source(directory)
+265 |     source_inode=(directory/"boot-one.ejl").stat().st_ino
+266 |     archiver=archive(directory,owner);native=os.fsync
+    |                                      ^
+267 |     def fail_copy(fd: int) -> None:
+268 |         if stat.S_ISREG(os.fstat(fd).st_mode) and os.fstat(fd).st_ino!=source_inode:
+    |
+
+line-too-long: Line too long (166 > 100)
+   --> tests\unit\execution\test_ej_replay.py:276:101
+    |
+274 | â€¦
+275 | â€¦
+276 | â€¦*) FROM audit_log WHERE action IN ('EJ_TORN_CAPTURE','EJ_ARCHIVE_PREPARE','EJ_ARCHIVED')"))==[(0,)]
+    |                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+277 | â€¦
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\execution\test_ej_replay.py:277:12
+    |
+275 |         assert (directory/"boot-one.ejl").read_bytes()==original
+276 |         assert owner.call(lambda writer:writer.query("SELECT COUNT(*) FROM audit_log WHERE action IN ('EJ_TORN_CAPTURE','EJ_ARCHIVE_Pâ€¦
+277 |     finally: archiver.close()
+    |            ^
+
+line-too-long: Line too long (155 > 100)
+   --> tests\unit\execution\test_ej_replay.py:280:101
+    |
+280 | â€¦_before_marker(tmp_path: Path, owner: WriterThread, monkeypatch: pytest.MonkeyPatch) -> None:
+    |                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+281 | â€¦ear_source(directory)
+282 | â€¦ending
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ej_replay.py:281:21
+    |
+280 | def test_capture_audit_failure_keeps_raw_artifact_and_original_before_marker(tmp_path: Path, owner: WriterThread, monkeypatch: pytestâ€¦
+281 |     source(tmp_path);directory=tmp_path/"emergency";original=tear_source(directory)
+    |                     ^
+282 |     archiver=archive(directory,owner);native=AuditLog.append_pending
+283 |     def fail_capture(self: AuditLog, action: str, *args: object, **kwargs: object) -> object:
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ej_replay.py:281:52
+    |
+280 | def test_capture_audit_failure_keeps_raw_artifact_and_original_before_marker(tmp_path: Path, owner: WriterThread, monkeypatch: pytestâ€¦
+281 |     source(tmp_path);directory=tmp_path/"emergency";original=tear_source(directory)
+    |                                                    ^
+282 |     archiver=archive(directory,owner);native=AuditLog.append_pending
+283 |     def fail_capture(self: AuditLog, action: str, *args: object, **kwargs: object) -> object:
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ej_replay.py:282:38
+    |
+280 | def test_capture_audit_failure_keeps_raw_artifact_and_original_before_marker(tmp_path: Path, owner: WriterThread, monkeypatch: pytestâ€¦
+281 |     source(tmp_path);directory=tmp_path/"emergency";original=tear_source(directory)
+282 |     archiver=archive(directory,owner);native=AuditLog.append_pending
+    |                                      ^
+283 |     def fail_capture(self: AuditLog, action: str, *args: object, **kwargs: object) -> object:
+284 |         if action=="EJ_TORN_CAPTURE":raise OSError("synthetic capture audit refused")
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\execution\test_ej_replay.py:284:37
+    |
+282 |     archiver=archive(directory,owner);native=AuditLog.append_pending
+283 |     def fail_capture(self: AuditLog, action: str, *args: object, **kwargs: object) -> object:
+284 |         if action=="EJ_TORN_CAPTURE":raise OSError("synthetic capture audit refused")
+    |                                     ^
+285 |         return native(self,action,*args,**kwargs)
+286 |     monkeypatch.setattr(AuditLog,"append_pending",fail_capture)
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\execution\test_ej_replay.py:297:12
+    |
+295 |         monkeypatch.undo()
+296 |         assert archiver.finish("boot-one.ejl").raw_artifact==copies[0].name
+297 |     finally:archiver.close()
+    |            ^
+
+line-too-long: Line too long (165 > 100)
+   --> tests\unit\execution\test_ej_replay.py:300:101
+    |
+300 | â€¦om_real_sql_lineage(tmp_path: Path, owner: WriterThread, monkeypatch: pytest.MonkeyPatch) -> None:
+    |                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+301 | â€¦ource(directory)
+302 | â€¦
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ej_replay.py:301:21
+    |
+300 | def test_marker_fsync_failure_has_no_archive_receipt_and_resumes_from_real_sql_lineage(tmp_path: Path, owner: WriterThread, monkeypatâ€¦
+301 |     source(tmp_path);directory=tmp_path/"emergency";original=tear_source(directory)
+    |                     ^
+302 |     source_inode=(directory/"boot-one.ejl").stat().st_ino
+303 |     archiver=archive(directory,owner);native=os.fsync
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ej_replay.py:301:52
+    |
+300 | def test_marker_fsync_failure_has_no_archive_receipt_and_resumes_from_real_sql_lineage(tmp_path: Path, owner: WriterThread, monkeypatâ€¦
+301 |     source(tmp_path);directory=tmp_path/"emergency";original=tear_source(directory)
+    |                                                    ^
+302 |     source_inode=(directory/"boot-one.ejl").stat().st_ino
+303 |     archiver=archive(directory,owner);native=os.fsync
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ej_replay.py:303:38
+    |
+301 |     source(tmp_path);directory=tmp_path/"emergency";original=tear_source(directory)
+302 |     source_inode=(directory/"boot-one.ejl").stat().st_ino
+303 |     archiver=archive(directory,owner);native=os.fsync
+    |                                      ^
+304 |     def fail_marker(fd: int) -> None:
+305 |         if os.fstat(fd).st_ino==source_inode:raise OSError("synthetic marker fsync refused")
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\execution\test_ej_replay.py:305:45
+    |
+303 |     archiver=archive(directory,owner);native=os.fsync
+304 |     def fail_marker(fd: int) -> None:
+305 |         if os.fstat(fd).st_ino==source_inode:raise OSError("synthetic marker fsync refused")
+    |                                             ^
+306 |         native(fd)
+307 |     monkeypatch.setattr(os,"fsync",fail_marker)
+    |
+
+line-too-long: Line too long (122 > 100)
+   --> tests\unit\execution\test_ej_replay.py:311:101
+    |
+309 |         with pytest.raises(OSError,match="synthetic marker fsync refused"):
+310 |             archiver.finish("boot-one.ejl")
+311 |         assert owner.call(lambda writer:writer.query("SELECT COUNT(*) FROM audit_log WHERE action='EJ_ARCHIVED'"))==[(0,)]
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^
+312 |         copies=list((directory/"archive").glob("*.raw-*.ejl"))
+313 |         assert copies[0].read_bytes()==original
+    |
+
+line-too-long: Line too long (129 > 100)
+   --> tests\unit\execution\test_ej_replay.py:316:101
+    |
+314 |         monkeypatch.undo()
+315 |         archiver.finish("boot-one.ejl")
+316 |         assert owner.call(lambda writer:writer.query("SELECT COUNT(*) FROM audit_log WHERE action='EJ_ARCHIVE_PREPARE'"))==[(1,)]
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+317 |         assert owner.call(lambda writer:writer.query("SELECT COUNT(*) FROM audit_log WHERE action='EJ_ARCHIVED'"))==[(1,)]
+318 |     finally:archiver.close()
+    |
+
+line-too-long: Line too long (122 > 100)
+   --> tests\unit\execution\test_ej_replay.py:317:101
+    |
+315 |         archiver.finish("boot-one.ejl")
+316 |         assert owner.call(lambda writer:writer.query("SELECT COUNT(*) FROM audit_log WHERE action='EJ_ARCHIVE_PREPARE'"))==[(1,)]
+317 |         assert owner.call(lambda writer:writer.query("SELECT COUNT(*) FROM audit_log WHERE action='EJ_ARCHIVED'"))==[(1,)]
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^
+318 |     finally:archiver.close()
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\execution\test_ej_replay.py:318:12
+    |
+316 |         assert owner.call(lambda writer:writer.query("SELECT COUNT(*) FROM audit_log WHERE action='EJ_ARCHIVE_PREPARE'"))==[(1,)]
+317 |         assert owner.call(lambda writer:writer.query("SELECT COUNT(*) FROM audit_log WHERE action='EJ_ARCHIVED'"))==[(1,)]
+318 |     finally:archiver.close()
+    |            ^
+
+line-too-long: Line too long (189 > 100)
+   --> tests\unit\execution\test_ej_replay.py:322:101
+    |
+321 | â€¦])
+322 | â€¦ng_foreign_files(tmp_path: Path, owner: WriterThread, monkeypatch: pytest.MonkeyPatch, boundary: str) -> None:
+    |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+323 | â€¦
+324 | â€¦
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ej_replay.py:323:21
+    |
+321 | @pytest.mark.parametrize("boundary",["copy-link","archive-link","archive-chmod"])
+322 | def test_actual_copy_and_archive_publish_interruptions_resume_without_overwriting_foreign_files(tmp_path: Path, owner: WriterThread, â€¦
+323 |     source(tmp_path);directory=tmp_path/"emergency"
+    |                     ^
+324 |     if boundary=="copy-link":tear_source(directory)
+325 |     archiver=archive(directory,owner)
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\execution\test_ej_replay.py:324:29
+    |
+322 | def test_actual_copy_and_archive_publish_interruptions_resume_without_overwriting_foreign_files(tmp_path: Path, owner: WriterThread, â€¦
+323 |     source(tmp_path);directory=tmp_path/"emergency"
+324 |     if boundary=="copy-link":tear_source(directory)
+    |                             ^
+325 |     archiver=archive(directory,owner)
+326 |     native_unlink=os.unlink; native_chmod=os.fchmod
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ej_replay.py:326:28
+    |
+324 |     if boundary=="copy-link":tear_source(directory)
+325 |     archiver=archive(directory,owner)
+326 |     native_unlink=os.unlink; native_chmod=os.fchmod
+    |                            ^
+327 |     inode=(directory/"boot-one.ejl").stat().st_ino
+328 |     def fail_unlink(path: str, *, dir_fd: int | None=None) -> None:
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ej_replay.py:337:49
+    |
+335 |             raise OSError("synthetic publish interruption")
+336 |         native_chmod(fd,mode)
+337 |     monkeypatch.setattr(os,"unlink",fail_unlink);monkeypatch.setattr(os,"fchmod",fail_chmod)
+    |                                                 ^
+338 |     try:
+339 |         with pytest.raises(OSError,match="synthetic publish interruption"):
+    |
+
+line-too-long: Line too long (122 > 100)
+   --> tests\unit\execution\test_ej_replay.py:345:101
+    |
+343 |         assert stat.S_IMODE((directory/"archive"/receipt.archive_name).stat().st_mode)==0o400
+344 |         assert not list((directory/"archive").glob(".copy-*.pending"))
+345 |         assert owner.call(lambda writer:writer.query("SELECT COUNT(*) FROM audit_log WHERE action='EJ_ARCHIVED'"))==[(1,)]
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^
+346 |     finally:archiver.close()
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\execution\test_ej_replay.py:346:12
+    |
+344 |         assert not list((directory/"archive").glob(".copy-*.pending"))
+345 |         assert owner.call(lambda writer:writer.query("SELECT COUNT(*) FROM audit_log WHERE action='EJ_ARCHIVED'"))==[(1,)]
+346 |     finally:archiver.close()
+    |            ^
+
+line-too-long: Line too long (108 > 100)
+   --> tests\unit\execution\test_ej_replay.py:349:101
+    |
+349 | def test_archive_collision_preserves_foreign_target_and_source(tmp_path: Path, owner: WriterThread) -> None:
+    |                                                                                                     ^^^^^^^^
+350 |     original=source(tmp_path);directory=tmp_path/"emergency";archiver=archive(directory,owner)
+351 |     target=directory/"archive/boot-one.merged.ejl";target.write_bytes(b"foreign fixture");target.chmod(0o400)
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ej_replay.py:350:30
+    |
+349 | def test_archive_collision_preserves_foreign_target_and_source(tmp_path: Path, owner: WriterThread) -> None:
+350 |     original=source(tmp_path);directory=tmp_path/"emergency";archiver=archive(directory,owner)
+    |                              ^
+351 |     target=directory/"archive/boot-one.merged.ejl";target.write_bytes(b"foreign fixture");target.chmod(0o400)
+352 |     try:
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ej_replay.py:350:61
+    |
+349 | def test_archive_collision_preserves_foreign_target_and_source(tmp_path: Path, owner: WriterThread) -> None:
+350 |     original=source(tmp_path);directory=tmp_path/"emergency";archiver=archive(directory,owner)
+    |                                                             ^
+351 |     target=directory/"archive/boot-one.merged.ejl";target.write_bytes(b"foreign fixture");target.chmod(0o400)
+352 |     try:
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ej_replay.py:351:51
+    |
+349 | def test_archive_collision_preserves_foreign_target_and_source(tmp_path: Path, owner: WriterThread) -> None:
+350 |     original=source(tmp_path);directory=tmp_path/"emergency";archiver=archive(directory,owner)
+351 |     target=directory/"archive/boot-one.merged.ejl";target.write_bytes(b"foreign fixture");target.chmod(0o400)
+    |                                                   ^
+352 |     try:
+353 |         with pytest.raises(SinkFailureError,match="ARCHIVE_COLLISION"):
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ej_replay.py:351:90
+    |
+349 | def test_archive_collision_preserves_foreign_target_and_source(tmp_path: Path, owner: WriterThread) -> None:
+350 |     original=source(tmp_path);directory=tmp_path/"emergency";archiver=archive(directory,owner)
+351 |     target=directory/"archive/boot-one.merged.ejl";target.write_bytes(b"foreign fixture");target.chmod(0o400)
+    |                                                                                          ^
+352 |     try:
+353 |         with pytest.raises(SinkFailureError,match="ARCHIVE_COLLISION"):
+    |
+
+line-too-long: Line too long (109 > 100)
+   --> tests\unit\execution\test_ej_replay.py:351:101
+    |
+349 | def test_archive_collision_preserves_foreign_target_and_source(tmp_path: Path, owner: WriterThread) -> None:
+350 |     original=source(tmp_path);directory=tmp_path/"emergency";archiver=archive(directory,owner)
+351 |     target=directory/"archive/boot-one.merged.ejl";target.write_bytes(b"foreign fixture");target.chmod(0o400)
+    |                                                                                                     ^^^^^^^^^
+352 |     try:
+353 |         with pytest.raises(SinkFailureError,match="ARCHIVE_COLLISION"):
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\execution\test_ej_replay.py:357:12
+    |
+355 |         assert target.read_bytes()==b"foreign fixture"
+356 |         assert (directory/"boot-one.ejl").read_bytes()==original
+357 |     finally:archiver.close()
+    |            ^
+
+line-too-long: Line too long (125 > 100)
+   --> tests\unit\execution\test_ej_replay.py:360:101
+    |
+360 | def test_archive_refuses_the_current_boot_without_reading_or_claiming_it_merged(tmp_path: Path, owner: WriterThread) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+361 |     source(tmp_path);directory=tmp_path/"emergency";archiver=archive(directory,owner,boot="boot-one")
+362 |     before=owner.call(lambda writer:Audit(writer,owner.clock).verify())
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ej_replay.py:361:21
+    |
+360 | def test_archive_refuses_the_current_boot_without_reading_or_claiming_it_merged(tmp_path: Path, owner: WriterThread) -> None:
+361 |     source(tmp_path);directory=tmp_path/"emergency";archiver=archive(directory,owner,boot="boot-one")
+    |                     ^
+362 |     before=owner.call(lambda writer:Audit(writer,owner.clock).verify())
+363 |     try:
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ej_replay.py:361:52
+    |
+360 | def test_archive_refuses_the_current_boot_without_reading_or_claiming_it_merged(tmp_path: Path, owner: WriterThread) -> None:
+361 |     source(tmp_path);directory=tmp_path/"emergency";archiver=archive(directory,owner,boot="boot-one")
+    |                                                    ^
+362 |     before=owner.call(lambda writer:Audit(writer,owner.clock).verify())
+363 |     try:
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\execution\test_ej_replay.py:367:12
+    |
+365 |             archiver.finish("boot-one.ejl")
+366 |         assert owner.call(lambda writer:Audit(writer,owner.clock).verify())==before
+367 |     finally:archiver.close()
+    |            ^
+
+line-too-long: Line too long (131 > 100)
+   --> tests\unit\execution\test_ej_replay.py:370:101
+    |
+370 | def test_expired_owned_archives_prune_on_later_run_but_never_unknown_or_current_files(tmp_path: Path, owner: WriterThread) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+371 |     source(tmp_path);directory=tmp_path/"emergency";tear_source(directory)
+372 |     archiver=archive(directory,owner);receipt=archiver.finish("boot-one.ejl")
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ej_replay.py:371:21
+    |
+370 | def test_expired_owned_archives_prune_on_later_run_but_never_unknown_or_current_files(tmp_path: Path, owner: WriterThread) -> None:
+371 |     source(tmp_path);directory=tmp_path/"emergency";tear_source(directory)
+    |                     ^
+372 |     archiver=archive(directory,owner);receipt=archiver.finish("boot-one.ejl")
+373 |     cast("ManualClock",owner.clock).advance_ns(2*DAY_NS)
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ej_replay.py:371:52
+    |
+370 | def test_expired_owned_archives_prune_on_later_run_but_never_unknown_or_current_files(tmp_path: Path, owner: WriterThread) -> None:
+371 |     source(tmp_path);directory=tmp_path/"emergency";tear_source(directory)
+    |                                                    ^
+372 |     archiver=archive(directory,owner);receipt=archiver.finish("boot-one.ejl")
+373 |     cast("ManualClock",owner.clock).advance_ns(2*DAY_NS)
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ej_replay.py:372:38
+    |
+370 | def test_expired_owned_archives_prune_on_later_run_but_never_unknown_or_current_files(tmp_path: Path, owner: WriterThread) -> None:
+371 |     source(tmp_path);directory=tmp_path/"emergency";tear_source(directory)
+372 |     archiver=archive(directory,owner);receipt=archiver.finish("boot-one.ejl")
+    |                                      ^
+373 |     cast("ManualClock",owner.clock).advance_ns(2*DAY_NS)
+374 |     assert archiver.prune()==()  # Never in the operation/run that merged it.
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ej_replay.py:376:44
+    |
+374 |     assert archiver.prune()==()  # Never in the operation/run that merged it.
+375 |     archiver.close()
+376 |     unknown=directory/"archive/foreign.ejl";unknown.write_bytes(b"preserve unknown")
+    |                                            ^
+377 |     current=directory/"boot-three.ejl";current.write_bytes(b"preserve current")
+378 |     later=archive(directory,owner,boot="boot-three")
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ej_replay.py:377:39
+    |
+375 |     archiver.close()
+376 |     unknown=directory/"archive/foreign.ejl";unknown.write_bytes(b"preserve unknown")
+377 |     current=directory/"boot-three.ejl";current.write_bytes(b"preserve current")
+    |                                       ^
+378 |     later=archive(directory,owner,boot="boot-three")
+379 |     try:
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\execution\test_ej_replay.py:386:12
+    |
+384 |         assert not (directory/"archive"/receipt.raw_artifact).exists()
+385 |         assert later.prune()==()
+386 |     finally:later.close()
+    |            ^
+
+line-too-long: Line too long (125 > 100)
+   --> tests\unit\execution\test_ej_replay.py:389:101
+    |
+389 | def test_tampered_or_unexplained_missing_archive_never_becomes_a_pruned_receipt(tmp_path: Path, owner: WriterThread) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+390 |     source(tmp_path);directory=tmp_path/"emergency";archiver=archive(directory,owner)
+391 |     receipt=archiver.finish("boot-one.ejl");archiver.close()
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ej_replay.py:390:21
+    |
+389 | def test_tampered_or_unexplained_missing_archive_never_becomes_a_pruned_receipt(tmp_path: Path, owner: WriterThread) -> None:
+390 |     source(tmp_path);directory=tmp_path/"emergency";archiver=archive(directory,owner)
+    |                     ^
+391 |     receipt=archiver.finish("boot-one.ejl");archiver.close()
+392 |     cast("ManualClock",owner.clock).advance_ns(2*DAY_NS)
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ej_replay.py:390:52
+    |
+389 | def test_tampered_or_unexplained_missing_archive_never_becomes_a_pruned_receipt(tmp_path: Path, owner: WriterThread) -> None:
+390 |     source(tmp_path);directory=tmp_path/"emergency";archiver=archive(directory,owner)
+    |                                                    ^
+391 |     receipt=archiver.finish("boot-one.ejl");archiver.close()
+392 |     cast("ManualClock",owner.clock).advance_ns(2*DAY_NS)
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ej_replay.py:391:44
+    |
+389 | def test_tampered_or_unexplained_missing_archive_never_becomes_a_pruned_receipt(tmp_path: Path, owner: WriterThread) -> None:
+390 |     source(tmp_path);directory=tmp_path/"emergency";archiver=archive(directory,owner)
+391 |     receipt=archiver.finish("boot-one.ejl");archiver.close()
+    |                                            ^
+392 |     cast("ManualClock",owner.clock).advance_ns(2*DAY_NS)
+393 |     target=directory/"archive"/receipt.archive_name
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ej_replay.py:396:28
+    |
+394 |     later=archive(directory,owner,boot="boot-three")
+395 |     try:
+396 |         target.chmod(0o600);target.write_bytes(b"foreign replacement");target.chmod(0o400)
+    |                            ^
+397 |         with pytest.raises(SinkFailureError):later.prune()
+398 |         assert target.read_bytes()==b"foreign replacement"
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ej_replay.py:396:71
+    |
+394 |     later=archive(directory,owner,boot="boot-three")
+395 |     try:
+396 |         target.chmod(0o600);target.write_bytes(b"foreign replacement");target.chmod(0o400)
+    |                                                                       ^
+397 |         with pytest.raises(SinkFailureError):later.prune()
+398 |         assert target.read_bytes()==b"foreign replacement"
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\execution\test_ej_replay.py:397:45
+    |
+395 |     try:
+396 |         target.chmod(0o600);target.write_bytes(b"foreign replacement");target.chmod(0o400)
+397 |         with pytest.raises(SinkFailureError):later.prune()
+    |                                             ^
+398 |         assert target.read_bytes()==b"foreign replacement"
+399 |         target.unlink()
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\execution\test_ej_replay.py:400:73
+    |
+398 |         assert target.read_bytes()==b"foreign replacement"
+399 |         target.unlink()
+400 |         with pytest.raises(SinkFailureError,match="UNEXPLAINED_ABSENCE"):later.prune()
+    |                                                                         ^
+401 |         assert owner.call(lambda writer:writer.query("SELECT COUNT(*) FROM audit_log WHERE action='EJ_ARCHIVE_PRUNED'"))==[(0,)]
+402 |     finally:later.close()
+    |
+
+line-too-long: Line too long (128 > 100)
+   --> tests\unit\execution\test_ej_replay.py:401:101
+    |
+399 |         target.unlink()
+400 |         with pytest.raises(SinkFailureError,match="UNEXPLAINED_ABSENCE"):later.prune()
+401 |         assert owner.call(lambda writer:writer.query("SELECT COUNT(*) FROM audit_log WHERE action='EJ_ARCHIVE_PRUNED'"))==[(0,)]
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+402 |     finally:later.close()
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\execution\test_ej_replay.py:402:12
+    |
+400 |         with pytest.raises(SinkFailureError,match="UNEXPLAINED_ABSENCE"):later.prune()
+401 |         assert owner.call(lambda writer:writer.query("SELECT COUNT(*) FROM audit_log WHERE action='EJ_ARCHIVE_PRUNED'"))==[(0,)]
+402 |     finally:later.close()
+    |            ^
+
+line-too-long: Line too long (131 > 100)
+   --> tests\unit\execution\test_ej_replay.py:405:101
+    |
+405 | def test_empty_boot_files_with_identical_bytes_do_not_collide_in_sql_archive_identity(tmp_path: Path, owner: WriterThread) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+406 |     directory=private_directory(tmp_path)
+407 |     first=physical(directory,"boot-a");first.close()
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ej_replay.py:407:39
+    |
+405 | def test_empty_boot_files_with_identical_bytes_do_not_collide_in_sql_archive_identity(tmp_path: Path, owner: WriterThread) -> None:
+406 |     directory=private_directory(tmp_path)
+407 |     first=physical(directory,"boot-a");first.close()
+    |                                       ^
+408 |     second=physical(directory,"boot-b");second.close()
+409 |     archiver=archive(directory,owner)
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ej_replay.py:408:40
+    |
+406 |     directory=private_directory(tmp_path)
+407 |     first=physical(directory,"boot-a");first.close()
+408 |     second=physical(directory,"boot-b");second.close()
+    |                                        ^
+409 |     archiver=archive(directory,owner)
+410 |     try:
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ej_replay.py:411:43
+    |
+409 |     archiver=archive(directory,owner)
+410 |     try:
+411 |         left=archiver.finish("boot-a.ejl");right=archiver.finish("boot-b.ejl")
+    |                                           ^
+412 |         assert left.source_sha256==right.source_sha256
+413 |         assert left.archive_name!=right.archive_name
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\execution\test_ej_replay.py:415:12
+    |
+413 |         assert left.archive_name!=right.archive_name
+414 |         assert left.audit_sequence!=right.audit_sequence
+415 |     finally:archiver.close()
+    |            ^
+
+Found 125 errors (6 fixed, 119 remaining).

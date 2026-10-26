@@ -1,0 +1,6 @@
+src\trader\admin\audit\replay.py:586: error: Incompatible return value type (got "tuple[bytes, dict[str, JsonValue]]", expected "tuple[bytes, dict[str, object] | None]")  [return-value]
+src\trader\admin\audit\replay.py:791: error: Argument 1 to "tuple" has incompatible type "list[tuple[_Prepared, dict[str, JsonValue]]]"; expected "Iterable[tuple[_Prepared, dict[str, object]]]"  [arg-type]
+tests\unit\execution\test_ej_replay.py:326: error: Argument 3 has incompatible type "*tuple[object, ...]"; expected "AuditContext"  [arg-type]
+tests\unit\execution\test_ej_replay.py:326: error: Argument 4 has incompatible type "**dict[str, object]"; expected "AuditContext"  [arg-type]
+tests\unit\execution\test_ej_replay.py:326: error: Argument 4 has incompatible type "**dict[str, object]"; expected "str | None"  [arg-type]
+Found 5 errors in 2 files (checked 3 source files)

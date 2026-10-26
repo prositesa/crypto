@@ -948,6 +948,7 @@ def _attestation(
         document.get("subject"), frozenset({OCI_MANIFEST})
     ) != _descriptor(runtime, frozenset({OCI_MANIFEST})):
         raise ControlError("IMAGE_DESCRIPTOR_BINDING")
+    graph.bind(document.get("subject"), frozenset({OCI_MANIFEST}))
     empty = graph.bind(document.get("config"), frozenset({OCI_EMPTY}))
     if graph.read(empty) != b"{}":
         raise ControlError("IMAGE_METADATA_UNQUALIFIED")

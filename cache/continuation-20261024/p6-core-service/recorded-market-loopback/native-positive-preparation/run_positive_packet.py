@@ -260,6 +260,8 @@ def main():
         "Core1001_crosscontainer_L8_P6_router_accepted": False,
     }
     exitcode = 3
+    gate = None
+    image = None
     try:
         gate = commons.load_gate(source)
         if gate.SLOT_COUNT != 6 or gate.MEMORY_LIMIT != "4g":
@@ -329,6 +331,7 @@ def main():
                 "timeout": outcome.timed_out,
                 "inner": outcome.result,
                 "actual_immutable_image_id": image,
+                "image_id_before": image,
                 "image_key": key,
                 "image_tag": tag,
             }
@@ -356,6 +359,18 @@ def main():
         result["error"] = str(error) if isinstance(error, Infra) else "launcher failure; retain raw"
         exitcode = 3
     finally:
+        if image is not None and gate is not None:
+            try:
+                image_after = gate._image_id(image)
+                result["image_id_after"] = image_after
+                result["immutable_image_prepost_exact"] = image_after == image
+                if image_after != image:
+                    raise Infra("immutable official image identity differs")
+            except Exception:
+                result["status"] = "INFRA_IMAGE_AUTHORITY"
+                result["immutable_image_prepost_exact"] = False
+                result["positive_count"] = 0
+                exitcode = 3
         try:
             final, _ = verify_archive(args.archive, plan, commons, check_zip=False)
             write(out / "source-after.json", commons.inventory(final))

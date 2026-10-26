@@ -1,0 +1,144 @@
+{
+ "label": "P6-L8-METADATA-AFFECTED-FIRST",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+  "failed: tests/architecture/test_tripwires.py::test_linux_runtime_has_exact_local_network_grants_and_no_other_capability",
+  "failed: tests/unit/boundary/test_scope_rule.py::test_the_network_tables_hold_the_names_of_the_phase_3_review",
+  "failed: tests/unit/boundary/test_scope_rule.py::test_phase_3_packages_are_the_two_named_ones"
+ ],
+ "started_utc": "2026-10-26T06:35:36.093959+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 99056,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 15.0,
+   "tail": "{\"files\": 1460, \"directories\": 152, \"skipped\": 0}",
+   "files": 1460,
+   "directories": 152,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 7.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 4,
+     "passed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+      "kind": "failed",
+      "fingerprint": "f2220a667168e77def295a504f7ba3c6e0e8b9eaf6ecc4222034fa00c8c31982",
+      "lines": [
+       "E       AssertionError: assert ['tests/unit/service/test_server.py:N [ENC-1] .write_text(): text mode without an explicit encoding', 'tests/unit/service/test_server.py:N [ENC-1] .read_text(): text mode without an explicit encoding', 'tests/unit/service/test_server.py:N [ENC-1] .write_text(): text mode without an explicit encoding', 'tests/unit/service/test_server.py:N [ENC-1] .read_text(): text mo",
+       "E",
+       "E         Left contains 4 more items, first extra item: 'tests/unit/service/test_server.py:N [ENC-1] .write_text(): text mode without an explicit encoding'",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     'tests/unit/service/test_server.py:N [ENC-1] .write_text(): text mode '",
+       "E         +     'without an explicit encoding',",
+       "E         +     'tests/unit/service/test_server.py:N [ENC-1] .read_text(): text mode '",
+       "E         +     'without an explicit encoding',",
+       "E         +     'tests/unit/service/test_server.py:N [ENC-1] .write_text(): text mode '",
+       "E         +     'without an explicit encoding',",
+       "E         +     'tests/unit/service/test_server.py:N [ENC-1] .read_text(): text mode '",
+       "E         +     'without an explicit encoding',",
+       "E         + ]"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_linux_runtime_has_exact_local_network_grants_and_no_other_capability",
+      "kind": "failed",
+      "fingerprint": "373c0ab73b17ac4fd99ae5697e0fe3936feb59b9796d9a393b378cbc73995146",
+      "lines": [
+       "E       AssertionError: assert [] == [Grant(path='src/trader/sys/service/server.py', rule='SCOPE-NET', detail='imports socket', document='.cache/linux-design/PLAN.md L8; Linux-only runtime decision', reason='SO_PEERCRED on the local public Core socket; no remote or trading authority'), Grant(path='src/trader/sys/service/server.py', rule='SCOPE-NET', detail='calls open_unix_connection', document='.",
+       "E",
+       "E         Right contains 3 more items, first extra item: Grant(path='src/trader/sys/service/server.py', rule='SCOPE-NET', detail='imports socket', document='.cache/linux-desig...L8; Linux-only runtime decision', reason='SO_PEERCRED on the local public Core socket; no remote or trading authority')",
+       "E",
+       "E         Full diff:",
+       "E         + []",
+       "E         - [",
+       "E         -     Grant(",
+       "E         -         path='src/trader/sys/service/server.py',",
+       "E         -         rule='SCOPE-NET',",
+       "E         -         detail='imports socket',",
+       "E         -         document='.cache/linux-design/PLAN.md L8; Linux-only runtime decision',",
+       "E         -         reason='SO_PEERCRED on the local public Core socket; no remote or '",
+       "E         -                'trading authority',",
+       "E         -     ),",
+       "E         -     Grant(",
+       "E         -         path='src/trader/sys/service/server.py',",
+       "E         -         rule='SCOPE-NET',",
+       "E         -         detail='calls open_unix_connection',",
+       "E         -         document='.cache/linux-design/PLAN.md L8; Linux-only runtime decision',",
+       "E         -         reason='No-body liveness probe before recovery of an owned stale local '",
+       "E         -                'Core socket',",
+       "E         -     ),",
+       "E         -     Grant(",
+       "E         -         path='src/trader/sys/service/server.py',",
+       "E         -         rule='SCOPE-NET',",
+       "E         -         detail='calls start_unix_server',",
+       "E         -         document='.cache/linux-design/PLAN.md L8; Linux-only runtime decision',",
+       "E         -         reason='Read-only health and market Unix listener for allowed kernel '",
+       "E         -                'peer UIDs',",
+       "E         -     ),",
+       "E         - ]"
+      ]
+     },
+     {
+      "id": "tests/unit/boundary/test_scope_rule.py::test_the_network_tables_hold_the_names_of_the_phase_3_review",
+      "kind": "failed",
+      "fingerprint": "ba309dbc564ae8d65aed5bd812d6d912cb18ba868ce0e71e6108e234065b6be6",
+      "lines": [
+       "E       AssertionError: assert ('src/trader/marketdata/', 'src/trader/sys/marketcheck/', 'src/trader/admin/ctl/marketcheck/') == ('src/trader/marketdata/', 'src/trader/sys/marketcheck/')",
+       "E",
+       "E         Left contains one more item: 'src/trader/admin/ctl/marketcheck/'",
+       "E",
+       "E         Full diff:",
+       "E           (",
+       "E               'src/trader/marketdata/',",
+       "E               'src/trader/sys/marketcheck/',",
+       "E         +     'src/trader/admin/ctl/marketcheck/',",
+       "E           )"
+      ]
+     },
+     {
+      "id": "tests/unit/boundary/test_scope_rule.py::test_phase_3_packages_are_the_two_named_ones",
+      "kind": "failed",
+      "fingerprint": "a0198d8ae1aadb538bc89c4d79f9aaa5f74e3dbddb5fd7947a0b68560fe05fac",
+      "lines": [
+       "E       AssertionError: assert ['trader.admin.ctl.marketcheck', 'trader.marketdata', 'trader.sys.marketcheck'] == ['trader.marketdata', 'trader.sys.marketcheck']",
+       "E",
+       "E         At index 0 diff: 'trader.admin.ctl.marketcheck' != 'trader.marketdata'",
+       "E         Left contains one more item: 'trader.sys.marketcheck'",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E         +     'trader.admin.ctl.marketcheck',",
+       "E               'trader.marketdata',",
+       "E               'trader.sys.marketcheck',",
+       "E           ]"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

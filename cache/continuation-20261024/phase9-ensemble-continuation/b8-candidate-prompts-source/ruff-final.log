@@ -1,0 +1,20 @@
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+   --> tests\unit\brain\test_prompts.py:164:18
+    |
+162 |     with pytest.raises(TypeError):
+163 |         setitem(
+164 |             cast(MutableMapping[Role, CandidateRolePrompt], CANDIDATE_ROLE_PROMPTS),
+    |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+165 |             Role.FINAL,
+166 |             original,
+    |
+help: Add quotes
+    |
+163 |         setitem(
+    -             cast(MutableMapping[Role, CandidateRolePrompt], CANDIDATE_ROLE_PROMPTS),
+164 +             cast("MutableMapping[Role, CandidateRolePrompt]", CANDIDATE_ROLE_PROMPTS),
+165 |             Role.FINAL,
+    |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

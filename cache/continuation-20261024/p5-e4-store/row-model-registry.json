@@ -1,0 +1,230 @@
+{
+  "TradeIntentRow": {
+    "table": "trade_intent",
+    "primary": [
+      "intent_id"
+    ],
+    "append_only": false
+  },
+  "DispatchRow": {
+    "table": "dispatch",
+    "primary": [
+      "dk"
+    ],
+    "append_only": false
+  },
+  "OrderRow": {
+    "table": "order",
+    "primary": [
+      "client_id"
+    ],
+    "append_only": false
+  },
+  "OrderEventRow": {
+    "table": "order_event",
+    "primary": [
+      "event_id"
+    ],
+    "append_only": true
+  },
+  "FillRow": {
+    "table": "fill",
+    "primary": [
+      "venue_id",
+      "venue",
+      "symbol",
+      "trade_id"
+    ],
+    "append_only": true
+  },
+  "ProtectionCheckRow": {
+    "table": "protection_check",
+    "primary": [
+      "check_id"
+    ],
+    "append_only": true
+  },
+  "GuardJobRow": {
+    "table": "guard_job",
+    "primary": [
+      "job_id"
+    ],
+    "append_only": false
+  },
+  "PositionRow": {
+    "table": "position",
+    "primary": [
+      "book",
+      "venue_id",
+      "venue",
+      "symbol"
+    ],
+    "append_only": false
+  },
+  "TradeRow": {
+    "table": "trade",
+    "primary": [
+      "trade_id"
+    ],
+    "append_only": false
+  },
+  "TradeLegRow": {
+    "table": "trade_leg",
+    "primary": [
+      "leg_id"
+    ],
+    "append_only": true
+  },
+  "AccountSnapshotRow": {
+    "table": "account_snapshot",
+    "primary": [
+      "snapshot_id"
+    ],
+    "append_only": true
+  },
+  "IncomeRow": {
+    "table": "income",
+    "primary": [
+      "income_id"
+    ],
+    "append_only": true
+  },
+  "QuarantineRow": {
+    "table": "quarantine",
+    "primary": [
+      "quarantine_id"
+    ],
+    "append_only": false
+  },
+  "ExchangeCursorRow": {
+    "table": "exchange_cursor",
+    "primary": [
+      "cursor_id"
+    ],
+    "append_only": false
+  },
+  "ReconciliationRunRow": {
+    "table": "reconciliation_run",
+    "primary": [
+      "report_id"
+    ],
+    "append_only": true
+  },
+  "ReconFindingRow": {
+    "table": "recon_finding",
+    "primary": [
+      "finding_id"
+    ],
+    "append_only": true
+  },
+  "SecurityEventRow": {
+    "table": "security_event",
+    "primary": [
+      "event_id"
+    ],
+    "append_only": true
+  },
+  "SystemStateLogRow": {
+    "table": "system_state_log",
+    "primary": [
+      "state_id"
+    ],
+    "append_only": true
+  },
+  "NtcWindowRow": {
+    "table": "ntc_window",
+    "primary": [
+      "window_id"
+    ],
+    "append_only": true
+  },
+  "PhaseGateRow": {
+    "table": "phase_gate",
+    "primary": [
+      "gate_id"
+    ],
+    "append_only": true
+  },
+  "LiveAuthorizationRow": {
+    "table": "live_authorization",
+    "primary": [
+      "authorization_id"
+    ],
+    "append_only": true
+  },
+  "ConfigRow": {
+    "table": "config",
+    "primary": [
+      "key",
+      "version"
+    ],
+    "append_only": true
+  },
+  "RiskLimitSetRow": {
+    "table": "risk_limit_set",
+    "primary": [
+      "limit_set_hash"
+    ],
+    "append_only": true
+  },
+  "RiskCheckRow": {
+    "table": "risk_check",
+    "primary": [
+      "check_id"
+    ],
+    "append_only": true
+  },
+  "RiskEventRow": {
+    "table": "risk_event",
+    "primary": [
+      "event_id"
+    ],
+    "append_only": true
+  },
+  "RiskStateRow": {
+    "table": "risk_state",
+    "primary": [
+      "book",
+      "scope_key"
+    ],
+    "append_only": false
+  },
+  "RiskReservationRow": {
+    "table": "risk_reservation",
+    "primary": [
+      "reservation_id"
+    ],
+    "append_only": false
+  },
+  "ScenarioSetRow": {
+    "table": "scenario_set",
+    "primary": [
+      "scenario_set_hash"
+    ],
+    "append_only": true
+  },
+  "PaperOrderRow": {
+    "table": "paper_order",
+    "primary": [
+      "client_id"
+    ],
+    "append_only": false
+  },
+  "PaperFillRow": {
+    "table": "paper_fill",
+    "primary": [
+      "venue_id",
+      "venue",
+      "symbol",
+      "trade_id"
+    ],
+    "append_only": true
+  },
+  "PaperTradeRow": {
+    "table": "paper_trade",
+    "primary": [
+      "trade_id"
+    ],
+    "append_only": false
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "controls": [
+    {
+      "path": "scripts/container_checks.py",
+      "before_sha256": "22c0f5ffa178d1e726df978d98fa7a81d648ab2d8267249087094fa129ec5a65",
+      "after_sha256": "bb725099d4e2f55b0f00b3ca54ff366e0dd0a87f165631af0b4cfedfc5cd276f",
+      "whole_file_inverse_bytes_exact": true
+    },
+    {
+      "path": "tests/unit/deploy/test_container_checks.py",
+      "before_sha256": "ff9610e20362a6cf2bef53f52f117791203a11aac6b829a603ee5bc2445d605c",
+      "after_sha256": "d339714c56bc3b47186fbe6cb291c019bcf150fa7ffe99aa93ecce6582bc3e1d",
+      "whole_file_inverse_bytes_exact": true
+    }
+  ],
+  "changed_existing_functions": [
+    "_measure_image",
+    "_scan_archive",
+    "_scan_layers",
+    "scan_image_archive"
+  ],
+  "all_other_existing_functions_classes_AST_exact": true,
+  "all_old_nondefinition_statements_exact_except_FAILURE_CODES": true,
+  "new_closed_failure_codes": [
+    "IMAGE_DESCRIPTOR_BINDING",
+    "IMAGE_METADATA_UNQUALIFIED",
+    "IMAGE_ARCHIVE_UNQUALIFIED"
+  ],
+  "all_original_test_functions_assertions_inputs_AST_exact": true,
+  "all_baseline_new22_functions_assertions_fixture_inputs_AST_exact": true,
+  "baseline22_native": "actual7FAIL15PASS raw3598c53e5510c9d894dc47c9d7f162ca4cef96a3e7450275c78d8dababb01d59",
+  "original_test_functions": 28,
+  "original_assertions": 61,
+  "old104_distinct_retention": "Unrelated scopes retained per ROOT native evidence; only8 archive cases affected/replayed, no whole104 rerun.",
+  "effective_dependency_pins": [
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-supervisor-runtime\\CRYPTO\\pyproject.toml",
+      "sha256": "7d56fd6e3875517ec25f3d4ecd2035c6dc5a5053d25dcdb1dd17fcf960707a35"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-supervisor-runtime\\CRYPTO\\deploy\\router\\Dockerfile",
+      "sha256": "eb179a95b11cd2dc915945dddbd316d0ea22c95006947951899ebee88c113096"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-supervisor-runtime\\CRYPTO\\deploy\\router\\.dockerignore",
+      "sha256": "41c971fd3478424198a36cf4df4e37105f8eb3b54d0e84d324ce1e878860a174"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-supervisor-runtime\\CRYPTO\\deploy\\router\\entrypoint.sh",
+      "sha256": "03cec8c26bfdeaf579195743c6d1e7b71657f3b63f3ccb143671a9b0df20f977"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-supervisor-runtime\\CRYPTO\\deploy\\router\\sshd_config",
+      "sha256": "74227a44821d7eaa6816e9f3337bba0594ff308b989458612ac3502d558c1e5e"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-supervisor-runtime\\CRYPTO\\deploy\\router\\profile.sh",
+      "sha256": "28b72b630f920a8135fc38a89fa40c6fb5cab311177a21943faf9bacc99dd5d0"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-supervisor-runtime\\CRYPTO\\deploy\\router\\supervisor.py",
+      "sha256": "fdf77801b3884f7811c84b06c3bcc2ca27df72918c3c69e508eaa905c2bc9ef4"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-supervisor-runtime\\CRYPTO\\deploy\\router\\supervisor_image.py",
+      "sha256": "8dcd3014201fa6d865065229ccd295fdea4b959824dd75708d1680817734371e"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-supervisor-runtime\\CRYPTO\\deploy\\router\\wrappers.sh",
+      "sha256": "b2a85c9252e60ecdb987957a205138b7cd49095d442de787617e3ea2e48b70fd"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-supervisor-runtime\\CRYPTO\\deploy\\router\\health.sh",
+      "sha256": "20d708ba091ea15a1d27ade9047cf93cdd39df1a32f0ea55d88c4ebad9cd5083"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-supervisor-runtime\\CRYPTO\\deploy\\router\\bootstrap.toml",
+      "sha256": "c985a4c977ffeee37e98a5f729e5e9ef359c75936bf41406738bfcb00cb95fa9"
+    }
+  ],
+  "new_public_or_import_dependencies": "None; Python stdlib only; no grants/network/runtime/image/kernel/wheel edits.",
+  "input_qualification": "Existing helpers/globals/fixtures byte/AST exact except4 explicit archive/inspection consumers and expanded closed diagnostic-code set. New diagnostic strings do not collide with old report fixture values; old raw failure/receipt payload-smuggling remains rejected. New graph constants only used in new helpers. Actual SOURCE_FILES bytes pinned; native image binding will be rechecked by ROOT actual IMAGE controls, no source/native identity inferred from unit passes.",
+  "native_runs_by_worker": 0,
+  "pytest_reserved_request_preflight": "PASS",
+  "boundaries": [
+    "Legacy only closed manifest/config/layers graph; config digest immutable image ID. OCI index/manifest root descriptor selected from index.json matches requested SHA and every reachable descriptor byte size/content hash.",
+    "Unique linux/arm64 config/manifest and inspected Descriptor/RootFS chain; duplicate/unknown platforms, unknown/extra/unbound blobs and unsupported graph forms raise closed error before runtime resources.",
+    "C3 scans every raw outer tar byte incl compressed headers/payload, JSON normalized metadata, known bound BuildKit OCI attestation and all decoded layer bytes; gzip raw hash/size and diffIDs separately verified. Raw+decoded aggregate byte caps and existing90s deadline remain.",
+    "Provenance content binding is not signature verification/authentication. Known current OCI artifact form only; unsupported legacy BuildKit/metadata formats remain UNQUALIFIED.",
+    "Resource ownership/cleanup, SSH key tmpfs/env exposure scope, UID/groups/caps, health, socket/Core readiness and all embedded probes are unchanged. NoC1/C3/C4 actualIMAGE/phase-complete claim."
+  ]
+}

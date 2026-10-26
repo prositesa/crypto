@@ -1,0 +1,46 @@
+{
+  "baseline_new22": [
+    {
+      "selector": "tests/unit/deploy/test_container_checks.py::test_bound_oci_root_identity_is_not_confused_with_child_config",
+      "cases": 2
+    },
+    {
+      "selector": "tests/unit/deploy/test_container_checks.py::test_oci_c3_covers_bound_metadata_attestation_and_compressed_bytes",
+      "cases": 3
+    },
+    {
+      "selector": "tests/unit/deploy/test_container_checks.py::test_oci_graph_unknown_tampered_or_ambiguous_identity_is_unqualified",
+      "cases": 15
+    },
+    {
+      "selector": "tests/unit/deploy/test_container_checks.py::test_legacy_config_identity_cannot_certify_unbound_extra_archive_metadata",
+      "cases": 2
+    }
+  ],
+  "new_inspection_consumer5": [
+    {
+      "selector": "tests/unit/deploy/test_container_checks.py::test_actual_image_measurement_binds_inspected_root_descriptor_and_rootfs",
+      "cases": 5
+    }
+  ],
+  "affected_legacy8": [
+    {
+      "selector": "tests/unit/deploy/test_container_checks.py::test_layer_scan_detects_encoded_master_forms_without_extracting",
+      "cases": 4
+    },
+    {
+      "selector": "tests/unit/deploy/test_container_checks.py::test_archive_config_digest_must_match_selected_image",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/deploy/test_container_checks.py::test_layer_tampering_cannot_keep_selected_image_config_identity",
+      "cases": 1
+    },
+    {
+      "selector": "tests/unit/deploy/test_container_checks.py::test_valid_diff_id_cannot_hide_canary_in_layer_metadata",
+      "cases": 2
+    }
+  ],
+  "total_collected_cases_static": 35,
+  "reason": "Replay7 failed +15 changed branch assertions in baseline22; first5 actual-inspection consumer cases;8 meaningful legacy archive/config/diffID/metadata cases affected by rewritten archive path. Retain104 unrelated distinct/46+58 qualified scopes; no blanket whole-suite replay."
+}

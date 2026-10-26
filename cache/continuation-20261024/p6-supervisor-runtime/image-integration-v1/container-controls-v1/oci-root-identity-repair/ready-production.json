@@ -1,0 +1,32 @@
+{
+  "status": "PRODUCTION_FROZEN_STATIC_READY_FOR_ROOT_FIRST_FIXED35",
+  "claim": "ebec2003b/mainb2bc176b9; ROOT release after actual22",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-supervisor-runtime\\CRYPTO",
+  "owned2": [
+    {
+      "path": "scripts/container_checks.py",
+      "before_sha256": "22c0f5ffa178d1e726df978d98fa7a81d648ab2d8267249087094fa129ec5a65",
+      "after_sha256": "bb725099d4e2f55b0f00b3ca54ff366e0dd0a87f165631af0b4cfedfc5cd276f",
+      "whole_file_inverse_bytes_exact": true
+    },
+    {
+      "path": "tests/unit/deploy/test_container_checks.py",
+      "before_sha256": "ff9610e20362a6cf2bef53f52f117791203a11aac6b829a603ee5bc2445d605c",
+      "after_sha256": "d339714c56bc3b47186fbe6cb291c019bcf150fa7ffe99aa93ecce6582bc3e1d",
+      "whole_file_inverse_bytes_exact": true
+    }
+  ],
+  "static": "actualWT Ruff/checkformat/mypy GREEN2",
+  "native_runs_by_worker": 0,
+  "first_fixed_cases_static": 35,
+  "selectors": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-supervisor-runtime\\image-integration-v1\\container-controls-v1\\oci-root-identity-repair\\selectors-first-fixed.txt",
+  "evidence": {
+    "production-release.json": "d1c8aef6f61bcca6e4b46cc580a02ce58f7a637f318a0ff9534b8c80dc8a8697",
+    "production-static-actual-wt.json": "ddb755de8bdf273da294e85ebd8e31cb2d776dc869fd2bc1132b13d1046e6233",
+    "production-source-proof.json": "f5c8f5a53f18e8f4e6dc6dea8d04afc3e469d6bb0f2f982f76d5c02c172b61fc",
+    "source-primary-proof.json": "7fb6e03d8854368e1abb5626146eaa447f619cb495b83a0cb60aefcf8dfa83f7",
+    "selectors-first-fixed.json": "bb37ae04a986ca3c38f828afc97a323532402d37b5306378884844f159c5d61b"
+  },
+  "baseline_failure_preserved": "7 genuineFAIL15PASS raw3598c53e5510c9d894dc47c9d7f162ca4cef96a3e7450275c78d8dababb01d59",
+  "next": "ROOT commit/archive native35, then actual immutable ARM image control. Freeze OWN2 until ROOT release. Unit transport tests do not prove native UID/caps/runtime readiness."
+}

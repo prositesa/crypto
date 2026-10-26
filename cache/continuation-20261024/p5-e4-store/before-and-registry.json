@@ -1,0 +1,46 @@
+{
+  "claim_main": "5db7b5be0",
+  "claim_E2": "3b32d264e",
+  "table_registry_first": true,
+  "before_sha256": "404d6cafc335da1cbedbf3f7ce24858104b5ba92a44e235c36a4c943f3d1cfb5",
+  "after_sha256": "e509843813ac4dee99e2a4973b07fea55e3aabdabcd882aa544c8b66087187d9",
+  "only5_registry_literal_additions": [
+    [
+      "`trade_intent` [M], `order` [M], `order_event` [A], `fill` [A], `protection_check` [A], `guard_job` [M]",
+      "`trade_intent` [M], `dispatch` [M], `order` [M], `order_event` [A], `fill` [A], `protection_check` [A], `guard_job` [M]"
+    ],
+    [
+      "`risk_event` [A], `portfolio_snapshot` [A]",
+      "`risk_event` [A], `portfolio_snapshot` [A], `scenario_set` [A]"
+    ],
+    [
+      "`sim_run` [A], `paper_order` [M], `paper_fill` [A], `paper_trade` [M]",
+      "`sim_run` [A]; `paper_order` [M], `paper_fill` [A], `paper_trade` [M] in separate `paper.db`"
+    ],
+    [
+      "`notification_log` [A], `incident` [A], `reconciliation_run` [A]",
+      "`notification_log` [A], `incident` [A], `reconciliation_run` [A], `recon_finding` [A], `quarantine` [M], `exchange_cursor` [M]"
+    ],
+    [
+      "`schema_migrations` [A], `system_state_log` [A]",
+      "`schema_migrations` [A] (per-file in `core.db` and `paper.db`), `system_state_log` [A]"
+    ]
+  ],
+  "inverse_bytes_exact": true,
+  "protected_before": {
+    "src/trader/store/connection.py": "9afb2c6047e85165ad2d3a94f7fd70a369ec3707b7e1666eb999cfbbf22db68f",
+    "src/trader/store/store.py": "1c153a42346fb1e19ab72d660d3231653fed4171adb4cd9d18feab85d2b7c905",
+    "src/trader/store/database_file.py": "d2ebb03385908682b54ff150559806b3d4386e618805c8ceae6bff16a79ef3a7",
+    "src/trader/store/settings.py": "dcfa46ff91bf89681a7156198ba1d83f560291286a0b947f63b40a41df211c1f",
+    "src/trader/store/volume.py": "1c33e1164cd0844d048ebc3301d0c9455d8301d583e3e30ac77840470840dde3",
+    "src/trader/store/authorizer.py": "cf2c67e9b68ae17f55e954943ac955ecf9b55b975824020df6f0eedb478c7e14",
+    "src/trader/store/__init__.py": "0535152f32aa09f6a5a47f0e2bc27eb908f2fba63f24548d46edc4a3886ca2f8",
+    "src/trader_domain/exec_machine.py": "5c7e6d3b21256fb575ab081629ddb8b8bd4c85f136124ff7f1262d8dd733ec27",
+    "src/trader_domain/exec_journal.py": "bad48502e7b8f837ac770eb4a235630a91adb45883c5a2f44ef325b97c218dd0",
+    "src/trader_domain/risk_records.py": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+    "src/trader_domain/risk_ports.py": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+    "tests/unit/execution/test_journal_sink_contract.py": "53ba5dd3240055a1c9d2e526f2f139544afffa349fd68287afdd61f718a4b96c",
+    "pyproject.toml": "64515f893504a9ecdad731021f2fba3e9f3831320d4e8b3f64cc5846d185ea7c",
+    "scripts/linux_gate.py": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e"
+  }
+}

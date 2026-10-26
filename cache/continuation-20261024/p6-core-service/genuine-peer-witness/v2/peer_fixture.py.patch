@@ -1,0 +1,129 @@
+--- v1/peer_fixture.py
++++ v2/peer_fixture.py
+@@ -445,6 +445,8 @@
+             core_ready = None
+             raw = []
+             cleanup = []
++            cleanup_errors = []
++            primary_failure = None
+             env = {
+                 "PATH": "/opt/venv/bin:/usr/local/bin:/usr/bin:/bin",
+                 "HOME": str(PRIVATE),
+@@ -514,43 +516,81 @@
+                 core_process.stdin.write(b"STOP\n")
+                 core_process.stdin.flush()
+                 core_process.wait(timeout=plan["fixture_timeout_s"])
++            except BaseException as error:
++                primary_failure = error
++                raise
+             finally:
+-                for child in (client_process, core_process):
+-                    cleanup.extend(stop_owned(child, plan["fixture_timeout_s"]))
+-                if core_process is not None and core_process.stdin is not None:
+-                    core_process.stdin.close()
+-                for handle in handles.values():
+-                    handle.close()
+-                for fd in (core_r, core_w, client_r, client_w):
+-                    if fd >= 0:
+-                        with suppress(OSError):
+-                            os.close(fd)
+-                for name in handles:
+-                    path = folder / name
+-                    size = path.stat().st_size
+-                    with path.open("rb") as stream:
+-                        data = stream.read(plan["child_log_cap_bytes"])
+-                    target = OUTPUT / f"{index}-{name}"
+-                    target.write_bytes(data)
+-                    raw.append(
+-                        {
+-                            "name": target.name,
+-                            "size": size,
+-                            "captured_bytes": len(data),
+-                            "sha256": sha(target),
+-                            "truncated": len(data) != size,
+-                        }
+-                    )
+-                write(OUTPUT / f"{index}-raw-manifest.json", raw)
+-                if ENDPOINT.exists() and core_ready is not None:
+-                    current = ENDPOINT.lstat()
+-                    bound = core_ready["socket"]
+-                    if (
+-                        (current.st_dev, current.st_ino) == (bound["dev"], bound["ino"])
+-                        and stat.S_ISSOCK(current.st_mode)
+-                        and current.st_uid == 1001
+-                    ):
+-                        ENDPOINT.unlink()
++                # Resume the owned Core before any other cleanup can wait or fail.
++                try:
++                    if core_process is not None:
++                        with suppress(ProcessLookupError):
++                            os.kill(core_process.pid, signal.SIGCONT)
++                except BaseException as error:
++                    cleanup_errors.append(("resume_core", error))
++                for stage, child in (("client", client_process), ("core", core_process)):
++                    try:
++                        cleanup.extend(stop_owned(child, plan["fixture_timeout_s"]))
++                    except BaseException as error:
++                        cleanup_errors.append((stage, error))
++                try:
++                    if core_process is not None and core_process.stdin is not None:
++                        core_process.stdin.close()
++                    for handle in handles.values():
++                        handle.close()
++                    for fd in (core_r, core_w, client_r, client_w):
++                        if fd >= 0:
++                            with suppress(OSError):
++                                os.close(fd)
++                    for name in handles:
++                        path = folder / name
++                        size = path.stat().st_size
++                        with path.open("rb") as stream:
++                            data = stream.read(plan["child_log_cap_bytes"])
++                        target = OUTPUT / f"{index}-{name}"
++                        target.write_bytes(data)
++                        raw.append(
++                            {
++                                "name": target.name,
++                                "size": size,
++                                "captured_bytes": len(data),
++                                "sha256": sha(target),
++                                "truncated": len(data) != size,
++                            }
++                        )
++                    write(OUTPUT / f"{index}-raw-manifest.json", raw)
++                    if ENDPOINT.exists() and core_ready is not None:
++                        current = ENDPOINT.lstat()
++                        bound = core_ready["socket"]
++                        if (
++                            (current.st_dev, current.st_ino) == (bound["dev"], bound["ino"])
++                            and stat.S_ISSOCK(current.st_mode)
++                            and current.st_uid == 1001
++                        ):
++                            ENDPOINT.unlink()
++                except BaseException as error:
++                    cleanup_errors.append(("capture_and_release", error))
++                if cleanup_errors:
++                    report = [
++                        {"stage": stage, "exception": type(error).__name__}
++                        for stage, error in cleanup_errors
++                    ]
++                    try:
++                        write(OUTPUT / f"{index}-cleanup-errors.json", report)
++                    except BaseException as error:
++                        cleanup_errors.append(("cleanup_error_record", error))
++                    if primary_failure is not None:
++                        BaseException.add_note(
++                            primary_failure,
++                            "Owned fixture cleanup errors: "
++                            + ", ".join(
++                                stage + "=" + type(error).__name__
++                                for stage, error in cleanup_errors
++                            ),
++                        )
++                    else:
++                        raise BaseExceptionGroup(
++                            "owned fixture cleanup failures", [error for _, error in cleanup_errors]
++                        )
+             assert core_process is not None and client_process is not None
+             assert core_process.returncode == client_process.returncode == 0
+             assert cleanup == [] and not any(row["truncated"] for row in raw)

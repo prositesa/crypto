@@ -1,0 +1,34 @@
+{
+  "status": "CACHEONLY_METHOD_P2_FIXED_SOURCE_REVIEW_PENDING_NATIVE0",
+  "finding": "L8-PEER-METHOD-R1",
+  "old_method_review_sha256": "845e4bae67f59843e5efbcf72033c227f30af9afe3b9e9210fcf4a736f70e827",
+  "v1_preserved": {
+    "source-ready.json": "3e5d99b4816d5d24fb17e0b452248ea0c29f75dde889a5ee25ceb1313f5f5893",
+    "peer_fixture.py": "70afe95039a1bb271fbbea06d693b1ccab2ad3ae743d00e6a515cdbd46b1754a",
+    "run_peer_packet.py": "b555f53364b5258f5316f975379351bac91b4565065bfef65f4f1db31a5683e2",
+    "plan.json": "eeb4e2f5688c48520eec17ed59758761e14f8031ad250c524e5543e5dca94ced"
+  },
+  "fixture_sha256": "b0694ecfa6efc01dd85e802ac4dc923068f0bd567c43782b4eaf88b1f0aba557",
+  "launcher_sha256": "d28b169f8d2739beadc3a7a4338f29b8f40e5e71296bbea5a16e2321357b1445",
+  "plan_sha256": "9402fa8331176feb3fd90cb837e99d362b0326b40ebd2b9b24b892883d611c9e",
+  "inverse_fixture_entire_AST_exact": true,
+  "inverse_launcher_entire_AST_exact_except_nested_depth_anchor": true,
+  "main_protocol_try_body_AST_exact": true,
+  "old_raw_FD_path_cleanup_AST_exact_inside_guard": true,
+  "all_identity_frame_profile_oracles_source_AST_unchanged": true,
+  "plan_only_fixture_SHA_changed": true,
+  "failure_path_change": [
+    "Capture primary BaseException and re-raise before finally so its original type/traceback survive cleanup.",
+    "First effective finally action resumes actual owned Core PID via SIGCONT, suppressing only ProcessLookupError. Other errors are recorded, never credited.",
+    "Client and Core stop_owned calls are guarded independently so a client wait exception cannot bypass Core cleanup.",
+    "Unexpected resume/cleanup/raw-release errors are recorded as closed stage+exception-type metadata. If a primary failure exists add typed note and let original exception propagate; otherwise raise BaseExceptionGroup. All failures remain nonzero/zero credit."
+  ],
+  "launcher_path_qualification": "v2 is nested one level: CACHE HERE.parents[2] resolves SAME canonical continuation root; all run/selection/strict parser/source/image/cleanup logic otherwise exact.",
+  "same_archive_head": "e9b835d200b845d41d2a6a6bd507745ddcf16115",
+  "same1452source_manifest_SHA": "ecbc5777df75efb9bd5a7fd45f87fad4f0bc71d9e7b1946bafe2bb34f18ad30a",
+  "sameZIP_SHA": "00cfaa4506bef008ef87168bac8704b1f1da182efea140cf323c297bb9f910f2",
+  "same_resources_roles_barrier_oracles": true,
+  "no_product_test_Git_docs_or_native": true,
+  "native_witness_required_for_method_delta": false,
+  "ROOT_next": "Independent reviewer845e closes SAME bounded delta; ROOT only then dispatches complete packet with v2source-ready hash."
+}

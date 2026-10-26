@@ -570,19 +570,27 @@ def root(plan_path):
                 except BaseException as error:
                     cleanup_errors.append(("capture_and_release", error))
                 if cleanup_errors:
-                    report = [{"stage": stage, "exception": type(error).__name__}
-                              for stage, error in cleanup_errors]
+                    report = [
+                        {"stage": stage, "exception": type(error).__name__}
+                        for stage, error in cleanup_errors
+                    ]
                     try:
                         write(OUTPUT / f"{index}-cleanup-errors.json", report)
                     except BaseException as error:
                         cleanup_errors.append(("cleanup_error_record", error))
                     if primary_failure is not None:
-                        BaseException.add_note(primary_failure, "Owned fixture cleanup errors: " +
-                            ", ".join(stage + "=" + type(error).__name__
-                                      for stage, error in cleanup_errors))
+                        BaseException.add_note(
+                            primary_failure,
+                            "Owned fixture cleanup errors: "
+                            + ", ".join(
+                                stage + "=" + type(error).__name__
+                                for stage, error in cleanup_errors
+                            ),
+                        )
                     else:
-                        raise BaseExceptionGroup("owned fixture cleanup failures",
-                                                 [error for _, error in cleanup_errors])
+                        raise BaseExceptionGroup(
+                            "owned fixture cleanup failures", [error for _, error in cleanup_errors]
+                        )
             assert core_process is not None and client_process is not None
             assert core_process.returncode == client_process.returncode == 0
             assert cleanup == [] and not any(row["truncated"] for row in raw)

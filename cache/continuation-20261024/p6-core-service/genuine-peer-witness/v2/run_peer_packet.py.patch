@@ -1,0 +1,11 @@
+--- v1/run_peer_packet.py
++++ v2/run_peer_packet.py
+@@ -16,7 +16,7 @@
+ from pathlib import Path, PurePosixPath
+ 
+ HERE = Path(__file__).resolve().parent
+-CACHE = HERE.parents[1]
++CACHE = HERE.parents[2]
+ COMMON = CACHE / "p6-grok-s09-owned-fault/root-route-v2/run_uid_route.py"
+ COMMON_SHA = "4820e7754f17d94c82358debd37f1b655877caa7573cfac1bc7b2512a095e32c"
+ GATE_SHA = "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e"

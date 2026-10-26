@@ -47,7 +47,7 @@ def feats(
     z_60: float | None = 0.0,
     vr_60: float | None = 1.0,
     r_60s: float | None = 0.0,
-    close: float = 1.07,
+    close: Decimal = Decimal("1.07"),
     symbol: str = "ALTUSDT",
 ) -> KlineFeatures:
     """Kline features with the three values the detector reads."""
@@ -173,7 +173,7 @@ def test_a_move_below_four_times_the_cost_is_not_recorded() -> None:
 def test_a_record_holds_the_detection_facts_on_any_tier() -> None:
     detector = SurgeDetector()
     record = detector.observe(
-        feats(T0 + 250, z_60=7.123456789123, vr_60=None, r_60s=0.0123, close=1.0701),
+        feats(T0 + 250, z_60=7.123456789123, vr_60=None, r_60s=0.0123, close=Decimal("1.0701")),
         ctx(T0 + 250, tier=Tier.HOT),
     ).record
     assert record is not None
@@ -195,12 +195,14 @@ def test_detection_is_the_first_alarming_push_of_the_move() -> None:
     """Review round 2: a move recorded on its first qualifying push (no volume yet) is detected at
     the push where its alarm holds; the two slippages then differ (they were always equal)."""
     detector = SurgeDetector()
-    opened = detector.observe(feats(T0, z_60=7.0, vr_60=2.0, r_60s=0.02, close=1.07), ctx(T0))
+    opened = detector.observe(
+        feats(T0, z_60=7.0, vr_60=2.0, r_60s=0.02, close=Decimal("1.07")), ctx(T0)
+    )
     record = opened.record
     assert record is not None
     assert (record.detect_ms, opened.detection, opened.alarm) == (None, None, None)
     later = detector.observe(
-        feats(T0 + 2_000, z_60=9.0, vr_60=6.0, r_60s=0.03, close=1.08), ctx(T0 + 2_000)
+        feats(T0 + 2_000, z_60=9.0, vr_60=6.0, r_60s=0.03, close=Decimal("1.08")), ctx(T0 + 2_000)
     )
     assert later.record is None
     assert later.alarm is not None
@@ -208,7 +210,7 @@ def test_detection_is_the_first_alarming_push_of_the_move() -> None:
         surge_id=record.surge_id, detect_ms=T0 + 2_151, detect_price=Decimal("1.08")
     )
     again = detector.observe(
-        feats(T0 + 3_000, z_60=9.5, vr_60=7.0, r_60s=0.03, close=1.09), ctx(T0 + 3_000)
+        feats(T0 + 3_000, z_60=9.5, vr_60=7.0, r_60s=0.03, close=Decimal("1.09")), ctx(T0 + 3_000)
     )
     assert again.detection is None
     detected = with_detection(record, later.detection)
@@ -237,7 +239,7 @@ def test_detection_is_the_first_alarming_push_of_the_move() -> None:
 def test_a_record_opened_on_an_alarming_push_is_detected_at_once() -> None:
     record = (
         SurgeDetector()
-        .observe(feats(T0, z_60=8.0, vr_60=6.0, r_60s=0.02, close=1.07), ctx(T0))
+        .observe(feats(T0, z_60=8.0, vr_60=6.0, r_60s=0.02, close=Decimal("1.07")), ctx(T0))
         .record
     )
     assert record is not None
@@ -273,7 +275,9 @@ def opened() -> SurgeRecord:
     """A record of a PUMP detected at T0 + 401 at 1.0701."""
     record = (
         SurgeDetector()
-        .observe(feats(T0 + 250, z_60=8.0, vr_60=6.0, r_60s=0.02, close=1.0701), ctx(T0 + 250))
+        .observe(
+            feats(T0 + 250, z_60=8.0, vr_60=6.0, r_60s=0.02, close=Decimal("1.0701")), ctx(T0 + 250)
+        )
         .record
     )
     assert record is not None
@@ -376,3 +380,14 @@ def test_the_record_is_canonical_json() -> None:
     assert flat["miss_reason"] == "NOT_ARMED"
     assert flat["event_price"] == "1.0701"
     assert flat["label"] == "SCAN_GRADE"
+
+
+def test_source_price_beyond_double_precision_reaches_the_record_unchanged() -> None:
+    price = Decimal("12345678901234567.123456789")
+    found = SurgeDetector().observe(
+        feats(T0, z_60=8.0, vr_60=6.0, r_60s=0.02, close=price), ctx(T0)
+    )
+    assert found.record is not None
+    assert found.record.event_price == price
+    assert found.record.detect_price == price
+    assert found.record.to_record()["event_price"] == "12345678901234567.123456789"

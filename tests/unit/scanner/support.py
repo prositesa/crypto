@@ -17,7 +17,7 @@ the FX-3 pump shapes expanded into kline pushes.
 import gzip
 import json
 from dataclasses import dataclass
-from decimal import Decimal
+from decimal import Context, Decimal, localcontext
 from fractions import Fraction
 from functools import cache
 from pathlib import Path
@@ -173,6 +173,12 @@ def fx6_candles(symbol: str) -> list[Candle]:
     ]
 
 
+def decimal_fraction(value: Fraction) -> Decimal:
+    """An exact terminating price/amount of the fixed FX-3 tick/step fixture."""
+    with localcontext(Context(prec=50)):
+        return Decimal(value.numerator) / Decimal(value.denominator)
+
+
 def bar_pushes(symbol: str, rows: list[list[object]]) -> list[KlinePush]:
     """One closing push per bar row ``[open_ms, c, q, ...]``, at ``E = open + 60 s``."""
     return [
@@ -180,9 +186,9 @@ def bar_pushes(symbol: str, rows: list[list[object]]) -> list[KlinePush]:
             symbol=symbol,
             event_ms=int(str(row[0])) + MINUTE_MS,
             open_ms=int(str(row[0])),
-            close=float(str(row[1])),
-            quote_volume=float(str(row[2])),
-            taker_buy_quote=float(str(row[4])) if len(row) > 4 else 0.0,
+            close=Decimal(str(row[1])),
+            quote_volume=Decimal(str(row[2])),
+            taker_buy_quote=Decimal(str(row[4])) if len(row) > 4 else Decimal(0),
             trades=int(str(row[3])) if len(row) > 3 else 0,
             closed=True,
         )
@@ -269,9 +275,9 @@ def shape_pushes(name: str, symbol: str = "ALTUSDT") -> list[KlinePush]:
                     symbol=symbol,
                     event_ms=EPOCH + boundary,
                     open_ms=EPOCH + bar_open,
-                    close=float(close),
-                    quote_volume=float(quote),
-                    taker_buy_quote=float(taker),
+                    close=decimal_fraction(close),
+                    quote_volume=decimal_fraction(quote),
+                    taker_buy_quote=decimal_fraction(taker),
                     trades=count,
                     closed=minute_end,
                 )
@@ -285,17 +291,17 @@ def shape_pushes(name: str, symbol: str = "ALTUSDT") -> list[KlinePush]:
     return pushes
 
 
-def calm_bars(name: str, bars: int = CALM_BARS) -> list[tuple[int, float, float]]:
+def calm_bars(name: str, bars: int = CALM_BARS) -> list[tuple[int, Decimal, Decimal]]:
     """``bars`` closed 1m bars before ``EPOCH``: (open_ms, close, quote_volume), the close
     alternating +-2 bps around the base, the volume of the shape's first (calm) segment."""
     shape = PUMP_SHAPES[name]
     base = Fraction(shape.base)
     t0, t1, _b0, _b1, rate, usd, _buy, _spread = shape.segments[0]
     del t0, t1
-    volume = float(Fraction(rate * usd * 60))
-    rows: list[tuple[int, float, float]] = []
+    volume = Decimal(rate * usd * 60)
+    rows: list[tuple[int, Decimal, Decimal]] = []
     for index in range(bars):
         sign = 1 if index % 2 == 0 else -1
         close = base * (1 + Fraction(sign * CALM_ZIGZAG_BPS, 10_000))
-        rows.append((EPOCH - (bars - index) * MINUTE_MS, float(close), volume))
+        rows.append((EPOCH - (bars - index) * MINUTE_MS, decimal_fraction(close), volume))
     return rows

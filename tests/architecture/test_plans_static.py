@@ -278,6 +278,110 @@ def test_absent_future_enum_modules_are_vacuous_but_present_fixture_is_not() -> 
     assert _rules("pass", "src/trader/unrelated.py") == set()
 
 
+@pytest.mark.parametrize("label", [PLAN, FEATURES])
+@pytest.mark.parametrize(
+    ("source", "field", "line"),
+    [
+        ("type Price = float\nprice: Price", "price", 2),
+        ("type Base = float\ntype Price = Base\nquantity: list[Price]", "quantity", 3),
+        (
+            (
+                "type Base = float\ntype Prices = tuple[Base, ...]\n"
+                "type Wrapped = list[Prices]\nentry_price: Wrapped"
+            ),
+            "entry_price",
+            4,
+        ),
+    ],
+)
+def test_pep695_aliases_do_not_hide_the_unit_bearing_annotation(
+    label: str, source: str, field: str, line: int
+) -> None:
+    findings = scan_text(scan_plans_static, source, label)
+    assert any(row.rule == "PLN-3" and row.line == line and field in row.detail for row in findings)
+
+
+def test_pep695_alias_of_an_exact_dimensionless_feature_stays_dimensionless() -> None:
+    source = "type r_5s = float\nz_5s: r_5s = 0.0"
+    assert _rules(source, FEATURES) == set()
+
+
+@pytest.mark.parametrize("label", [PLAN, FEATURES])
+def test_pep695_decimal_alias_chain_is_not_a_float(label: str) -> None:
+    source = "from decimal import Decimal\ntype Base = Decimal\ntype Price = Base\nprice: Price"
+    assert _rules(source, label) == set()
+
+
+def test_allowed_outer_feature_does_not_own_nested_money_fields() -> None:
+    source = "r_5s = {'price': 1.0, 'quote_volume': 2.0}"
+    findings = scan_text(scan_plans_static, source, FEATURES)
+    assert any(row.rule == "PLN-3" and ":price" in row.detail for row in findings)
+    assert any(row.rule == "PLN-3" and ":quote_volume" in row.detail for row in findings)
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "r_5s = [{'nested': [{'quantity': 1.0}]}]",
+        "_ATANH_COEFF = {'price': [1.0]}",
+        "def scan_log(value: float) -> float:\n    return {'price': 1.0}",
+        "key = 'price'\nr_5s = {key: 1.0}",
+    ],
+)
+def test_nested_containers_cannot_inherit_feature_or_helper_permission(source: str) -> None:
+    assert "PLN-3" in _rules(source, FEATURES)
+
+
+def test_existing_dimensionless_coefficient_container_remains_accepted() -> None:
+    assert _rules("_ATANH_COEFF = (1.0, 1.0 / 3.0)", FEATURES) == set()
+
+
+@pytest.mark.parametrize("extra", ["ADD", "LOOSEN_STOP"])
+def test_annotated_extra_management_member_fails_its_own_no_increase_rule(extra: str) -> None:
+    members = (
+        ("TIGHTEN_STOP", "TIGHTEN_STOP"),
+        ("ADD_TRAIL", "ADD_TRAIL"),
+        ("REDUCE", "REDUCE"),
+        ("CLOSE", "CLOSE"),
+        ("CANCEL_ENTRY", "CANCEL_ENTRY"),
+    )
+    source = _enum_source("ManageAction", members) + f"    {extra}: str = {extra!r}\n"
+    rules = _rules(source, "src/trader_domain/manage_vocab.py")
+    assert "PLN-9" in rules
+    assert "PLN-8" not in rules
+
+
+@pytest.mark.parametrize("mutation", ["changed", "alias"])
+def test_annotated_enum_values_still_obey_pins_and_unique_values(mutation: str) -> None:
+    pin = next(pin for pin in ENUM_PINS if pin.name == "ManageAction")
+    source = _enum_source(pin.name, pin.members)
+    if mutation == "changed":
+        source = source.replace("TIGHTEN_STOP = 'TIGHTEN_STOP'", "TIGHTEN_STOP: str = 'CHANGED'")
+    else:
+        source += "    ALIAS: str = 'CLOSE'\n"
+    assert "PLN-8" in _rules(source, pin.path)
+
+
+def test_plain_annotation_without_value_does_not_create_a_management_member() -> None:
+    pin = next(pin for pin in ENUM_PINS if pin.name == "ManageAction")
+    source = _enum_source(pin.name, pin.members) + "    ADD: str\n"
+    assert _rules(source, pin.path) == set()
+
+
+def test_initialized_annotated_existing_management_members_keep_the_same_pins() -> None:
+    pin = next(pin for pin in ENUM_PINS if pin.name == "ManageAction")
+    source = _enum_source(pin.name, pin.members)
+    for key, value in pin.members:
+        source = source.replace(f"{key} = {value!r}", f"{key}: str = {value!r}")
+    assert _rules(source, pin.path) == set()
+
+
+def test_reviewed_annotated_extension_of_another_enum_stays_append_only() -> None:
+    pin = ENUM_PINS[0]
+    source = _enum_source(pin.name, pin.members) + "    REVIEWED_APPEND: str = 'REVIEWED_APPEND'\n"
+    assert "PLN-8" not in _rules(source, pin.path)
+
+
 def test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures() -> None:
     findings = scan_files(scan_plans_static, python_files("src"))
     assert findings == [], "\n".join(row.render() for row in findings)

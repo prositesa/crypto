@@ -1,0 +1,26 @@
+{
+  "task": "B6",
+  "previous_head": "1fb1729228983dc0bfc56f5686ec4642a60daf2e",
+  "accepted_main": "6cba3ed5d7bb3d456a696485fd7e3f14aba66cce",
+  "head": "b2946a7aeebdcc6dd0f9a482f0d8f8d8f4e9a628",
+  "actual_PR13_merge": "83587ae7da87a87ffcbfe1a2930762dd6b461e36",
+  "actual_PR19_merge": "4d8fa9420db47e6e5c9ad13f1d057971b75acf32",
+  "source_files_before": 1419,
+  "source_files_after": 1421,
+  "actual_changed_paths": [
+    "docs/HANDOFF.md",
+    "src/trader_safebox/data/MANIFEST.toml",
+    "src/trader_safebox/fsio.py",
+    "tests/safebox/frozen/test_fsio.py"
+  ],
+  "own_preserved_sha256": {
+    "src/trader_harness/supervisor/link.py": "1f9d89c4e4887eef06389583bebfaade58d7d275cb92393f257302a61b0e12e8",
+    "tests/unit/brain/test_link_client.py": "17c30a858e8c2461d2bd589e81cb9f0770164b3661733c358514308d71fa17df",
+    "src/trader_domain/brain_wire.py": "5c128a457dbe77106df1c72ade443838147e1816bfbe91b2b59028b530119855"
+  },
+  "conflicts_preserved": [
+    "docs/HANDOFF.md"
+  ],
+  "new_native_tests": 0,
+  "next": "Affected architecture inputs preflight, then one authoritative coherent gate; no old bounded native replay"
+}

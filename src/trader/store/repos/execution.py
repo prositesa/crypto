@@ -1,0 +1,347 @@
+"""Durable intent admission and tx1; receipts carry no permission to send.
+
+E2/admission remains the producer of approvals and dispatch records. This store
+checks their existing seals/bindings, fences the native whole-book ledger and
+commits intent CAS + reservation + dispatch + order + audit + outbox together.
+No database read can reconstruct a DispatchToken or restore LIVE authority.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from decimal import Decimal
+from typing import TYPE_CHECKING
+
+from trader.admin.audit.audit import AuditContext, now
+from trader.store.journal_db import DbJournal, key_text
+from trader.store.repos.base import (
+    Repository,
+    RepositoryConflictError,
+    load_row,
+    replace_pending,
+)
+from trader.store.repos.models import DispatchRow, RiskCheckRow, TradeIntentRow
+from trader.store.repos.native import model_copy
+from trader.store.repos.reservations import keep_pending, last_snapshot, ledger_copy, ledger_data
+from trader.store.repos.risk import append_pending, checked_record
+from trader_domain.exec_journal import DispatchRecord
+from trader_domain.risk_intent import TradeIntent
+from trader_domain.risk_records import RiskCheckRecord, canonical_json, content_hash, plain_object
+from trader_domain.risk_reservations import (
+    ReservationEvent,
+    ReservationLedger,
+    ReservationPhase,
+    expire,
+    mark_dispatched,
+)
+from trader_domain.risk_verdict import ApprovedOrderIntent, RiskVerdict, VerdictDecision
+from trader_domain.venues import venue_of
+
+if TYPE_CHECKING:
+    from trader.store.connection import WriterConnection
+    from trader.store.writer_thread import WriterThread
+
+
+def _money(value: object) -> Decimal | None:
+    return None if value is None else Decimal(str(value))
+
+
+def intent_row(intent: TradeIntent, timestamp: int) -> TradeIntentRow:
+    intent = model_copy(TradeIntent, intent)
+    values = {name: getattr(intent, name) for name in TradeIntent.model_fields}
+    for name in (
+        "origin",
+        "action",
+        "order_kind",
+        "time_in_force",
+        "margin_type_pref",
+        "timeframe",
+        "authority_kind",
+    ):
+        value = values.pop(name)
+        values[name] = None if value is None else value.value
+    for name in TradeIntentRow.money_fields:
+        values[name] = _money(getattr(intent, name))
+    for name in ("sizing", "protection", "authority_scope"):
+        value = values.pop(name)
+        values[name + "_json"] = None if value is None else canonical_json(value)
+    values["evidence_refs_json"] = canonical_json(values.pop("evidence_refs"))
+    body = plain_object(intent)
+    return TradeIntentRow.model_validate(
+        {
+            **values,
+            "venue_id": venue_of(intent.venue),
+            "intent_id": intent.intent_id,
+            "state": "RECEIVED",
+            "content_hash": content_hash(body),
+            "intent_json": canonical_json(body),
+            "revision": 1,
+            "ts_utc_ns": timestamp,
+        },
+        strict=True,
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class Tx1Receipt:
+    dispatch_key: str
+    intent_id: str
+    ledger: ReservationLedger
+    duplicate: bool
+
+
+class IntentRepository:
+    def __init__(self, owner: WriterThread, *, timeout_ms: int) -> None:
+        self.owner = owner
+        self.journal = DbJournal(owner, timeout_ms=timeout_ms)
+
+    def receive(self, intent: TradeIntent) -> TradeIntentRow:
+        row = intent_row(intent, now(self.owner.clock))
+        return Repository(self.owner, AuditContext(row.origin, "intent.receive", row.book)).insert(
+            row, event_kind="INTENT_RECEIVED"
+        )
+
+    def record_verdict(self, proposed: RiskCheckRecord) -> TradeIntentRow:
+        checked = checked_record(proposed)
+        if type(checked) is not RiskCheckRecord:
+            raise ValueError("native risk check required")
+        verdict = RiskVerdict.from_record(checked.verdict)
+        intent = TradeIntent.model_validate_json(canonical_json(checked.intent), strict=True)
+        if (intent.intent_id, intent.book, intent.venue) != (
+            verdict.intent_id,
+            verdict.book,
+            verdict.venue,
+        ):
+            raise ValueError("intent/verdict binding refused")
+
+        def write(writer: WriterConnection) -> TradeIntentRow:
+            with writer.transaction():
+                old = load_row(writer, TradeIntentRow, (checked.intent_id,), self.owner.clock)
+                if old is None or old.content_hash != content_hash(plain_object(intent)):
+                    raise RepositoryConflictError("INTENT_NOT_RECEIVED")
+                state = (
+                    "APPROVED"
+                    if verdict.decision
+                    in {VerdictDecision.APPROVED, VerdictDecision.APPROVED_CLIPPED}
+                    else "REJECTED"
+                )
+                if old.state == state:
+                    rows = writer.query(
+                        "SELECT record_hash FROM risk_check WHERE check_id=?",
+                        (checked.record_hash,),
+                    )
+                    if rows:
+                        return old
+                if old.state != "RECEIVED":
+                    raise RepositoryConflictError("INTENT_ALREADY_DECIDED")
+                append_pending(writer, self.owner, checked)
+                row = TradeIntentRow.model_validate(
+                    {
+                        **vars(old),
+                        "state": state,
+                        "revision": old.revision + 1,
+                        "ts_utc_ns": now(self.owner.clock),
+                    },
+                    strict=True,
+                )
+                replace_pending(
+                    writer,
+                    row,
+                    old,
+                    self.owner.clock,
+                    AuditContext("SYSTEM", "intent.verdict", row.book),
+                    "INTENT_DECIDED",
+                )
+                return row
+
+        return self.owner.call(write)
+
+    def tx1(  # noqa: C901, PLR0915 - fixed native contract checks in one atomic operation
+        self,
+        *,
+        intent: TradeIntent,
+        approval: ApprovedOrderIntent,
+        verdict: RiskVerdict,
+        dispatch: DispatchRecord,
+        ledger: ReservationLedger,
+        event: ReservationEvent,
+    ) -> Tx1Receipt:
+        intent = model_copy(TradeIntent, intent)
+        approval = model_copy(ApprovedOrderIntent, approval)
+        approval.verify()
+        verdict = model_copy(RiskVerdict, verdict)
+        record = DispatchRecord.from_body(dispatch.body())
+        copied = ledger_copy(ledger)
+        copied_event = ledger_copy(event)
+        if type(copied) is not ReservationLedger or type(copied_event) is not ReservationEvent:
+            raise ValueError("native ledger/event required")
+        if (intent.intent_id, intent.book, intent.venue, intent.symbol) != (
+            approval.intent_id,
+            approval.book,
+            approval.venue,
+            approval.symbol,
+        ):
+            raise ValueError("approval intent binding refused")
+        if (
+            verdict.intent_id,
+            verdict.book,
+            verdict.venue,
+            verdict.verdict_hash,
+            verdict.reservation_id,
+            verdict.inputs_hash,
+            verdict.limit_set_hash,
+        ) != (
+            approval.intent_id,
+            approval.book,
+            approval.venue,
+            approval.verdict_hash,
+            approval.reservation_id,
+            approval.inputs_hash,
+            approval.limit_set_hash,
+        ):
+            raise ValueError("approval verdict binding refused")
+        if (
+            verdict.decision not in {VerdictDecision.APPROVED, VerdictDecision.APPROVED_CLIPPED}
+            or verdict.dry_run
+            or approval.reservation_id is None
+        ):
+            raise ValueError("real approved reservation required")
+        if (
+            record.key.intent_id,
+            record.scope.book,
+            record.instrument,
+            record.family,
+            record.side,
+            record.quantity,
+            record.client_id,
+        ) != (
+            intent.intent_id,
+            approval.book,
+            approval.key,
+            approval.family,
+            approval.side,
+            approval.quantity,
+            copied_event.binding.client_order_id,
+        ):
+            raise ValueError("dispatch approval binding refused")
+        if copied.book is not approval.book or copied_event.binding.key != approval.key:
+            raise ValueError("reservation dispatch scope refused")
+
+        if (approval.quantity, approval.margin_asset, approval.valid_until_utc_ns) != (
+            verdict.approved_quantity,
+            verdict.margin_asset,
+            verdict.valid_until_utc_ns,
+        ):
+            raise ValueError("approval sizing/expiry verdict binding refused")
+        if (
+            copied_event.binding.book is not approval.book
+            or copied_event.evidence_sha256 != record.request_hash
+        ):
+            raise ValueError("reservation event/request binding refused")
+        reservation_id = approval.reservation_id
+        if reservation_id is None:
+            raise ValueError("reservation identity required")
+
+        def write(writer: WriterConnection) -> Tx1Receipt:
+            with writer.transaction():
+                old = load_row(writer, TradeIntentRow, (intent.intent_id,), self.owner.clock)
+                if old is None or old.content_hash != content_hash(plain_object(intent)):
+                    raise RepositoryConflictError("INTENT_CONTENT_REFUSED")
+                present = load_row(writer, DispatchRow, (key_text(record.key),), self.owner.clock)
+                if present is not None:
+                    if present.record_json != canonical_json(record.body()):
+                        raise RepositoryConflictError("DISPATCH_CONTENT_REFUSED")
+                    return Tx1Receipt(present.dk, intent.intent_id, copied, duplicate=True)
+                if old.state != "APPROVED":
+                    raise RepositoryConflictError("INTENT_NOT_APPROVED")
+                checks = writer.query(
+                    "SELECT check_id FROM risk_check WHERE verdict_id=?", (verdict.verdict_hash,)
+                )
+                if (
+                    len(checks) != 1
+                    or load_row(writer, RiskCheckRow, (checks[0][0],), self.owner.clock) is None
+                ):
+                    raise RepositoryConflictError("DURABLE_RISK_CHECK_REQUIRED")
+                current = last_snapshot(writer, copied.book)
+                if current is None or current.get("ledger") != plain_object(ledger_data(copied)):
+                    raise RepositoryConflictError("RESERVATION_SNAPSHOT_CAS_LOST")
+                timestamp = now(self.owner.clock)
+                if timestamp >= approval.valid_until_utc_ns:
+                    raise RepositoryConflictError("APPROVAL_EXPIRED")
+                expired = expire(copied, timestamp).ledger
+                item = next(
+                    (
+                        item
+                        for item in expired.items
+                        if item.spec.original.reservation_id == approval.reservation_id
+                    ),
+                    None,
+                )
+                if (
+                    item is None
+                    or item.phase is not ReservationPhase.RESERVED
+                    or item.spec.original.intent_id != intent.intent_id
+                ):
+                    raise RepositoryConflictError("RESERVATION_NOT_RESERVED")
+                original = item.spec.original
+                if (
+                    original.book,
+                    original.key,
+                    original.quantity,
+                    original.margin_asset,
+                    original.entry_price,
+                    original.stop_price,
+                    original.valid_until_utc_ns,
+                    original.trade_ref,
+                ) != (
+                    approval.book,
+                    approval.key,
+                    approval.quantity,
+                    approval.margin_asset,
+                    approval.entry_price,
+                    approval.stop.trigger_price,
+                    approval.valid_until_utc_ns,
+                    copied_event.binding.trade_ref,
+                ):
+                    raise RepositoryConflictError("RESERVATION_APPROVAL_BINDING_REFUSED")
+                transition = mark_dispatched(expired, reservation_id, copied_event)
+                if transition.faults or not transition.changed:
+                    raise RepositoryConflictError("RESERVATION_DISPATCH_REFUSED")
+                context = AuditContext(intent.origin.value, "intent.tx1", intent.book)
+                row = TradeIntentRow.model_validate(
+                    {
+                        **vars(old),
+                        "state": "DISPATCHED",
+                        "revision": old.revision + 1,
+                        "ts_utc_ns": timestamp,
+                    },
+                    strict=True,
+                )
+                replace_pending(writer, row, old, self.owner.clock, context, "TX1_INTENT_CAS")
+                keep_pending(writer, self.owner, transition.ledger, copied.revision)
+                if record.scope.book.value != "LIVE":
+                    raise RepositoryConflictError("TX1_REAL_ORDER_REQUIRES_LIVE_BOOK")
+                initial = self.journal.initial_order(record)
+                order = type(initial).model_validate(
+                    {
+                        **vars(initial),
+                        "margin_asset": approval.margin_asset,
+                        "limit_set_hash": approval.limit_set_hash,
+                        "verdict_id": approval.verdict_hash,
+                        "reservation_id": approval.reservation_id,
+                        "strategy_version_id": intent.strategy_version_id,
+                        "decision_id": intent.decision_id,
+                        "price": approval.entry_price,
+                        "order_type": approval.order_kind.value,
+                        "tif": None
+                        if approval.time_in_force is None
+                        else approval.time_in_force.value,
+                    },
+                    strict=True,
+                )
+                self.journal.reserve_pending(writer, record, initial_order=order)
+                return Tx1Receipt(
+                    key_text(record.key), intent.intent_id, transition.ledger, duplicate=False
+                )
+
+        return self.owner.call(write)

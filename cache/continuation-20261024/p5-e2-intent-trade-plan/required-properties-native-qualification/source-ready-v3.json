@@ -1,0 +1,63 @@
+{
+  "schema": "E2-required-properties-qualification-v3-ready",
+  "status": "OFFLINE_QUALIFICATION_READY_NATIVE_FOUR_10K_PROVEN_ROOT_REVIEW_PENDING",
+  "parser_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\required-properties-native-qualification\\qualify_required_properties_v3.py",
+  "parser_sha256": "6de41ef60773f8b2172ba6444ef8485db1823b0d0555e10f1df0ad37eb5f6dd7",
+  "fixtures_sha256": "161b7adc0d5357bd0dd93fd18ac7920f2d5c72aeabb4e24b3fa8899333de85a0",
+  "qualified_receipt_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\required-properties-native-qualification\\qualified-result-v3.json",
+  "qualified_receipt_sha256": "ecd611caadf8de83824a8e464e293b21819e2c8eea55262e66e627f30b40acf6",
+  "README_sha256": "d43f20f926c1d0fa77f86c2bb7cb587de99cebc5e0a522cc3501217cc4a6af2a",
+  "source": "d91221130434f7ce676316f9c7da74e4b068b59a",
+  "manifest_count": 1335,
+  "ZIP_sha256": "37089dfd44d0384956a57972f0bf8881463a8bd5e7afcecb0fb33e9e1c06c1ac",
+  "raw_sha256": "4d7a6b68d0ca1fb1c895a96722c52828b3abe21f81e8c96c45ce531b02547be4",
+  "native_report": {
+    "exit_status": 0,
+    "outcomes": {
+      "passed": 4
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+  },
+  "statistics": {
+    "tests/unit/execution/test_oms_properties.py::test_op1_normal_order_terminal_monotone_and_absence_rules": {
+      "passing": 10000,
+      "failing": 0,
+      "invalid": 748,
+      "valid_passing_min10000_proven": true,
+      "settings_max_examples_stop": 10000
+    },
+    "tests/unit/execution/test_oms_properties.py::test_op1_literal_q_over_r_over_s_and_unknown_status_laws": {
+      "passing": 10000,
+      "failing": 0,
+      "invalid": 0,
+      "valid_passing_min10000_proven": true,
+      "settings_max_examples_stop": 10000
+    },
+    "tests/unit/execution/test_oms_properties.py::test_op1_trade_alarm_can_only_be_discharged_by_verified_cover_or_emergency": {
+      "passing": 10000,
+      "failing": 0,
+      "invalid": 694,
+      "valid_passing_min10000_proven": true,
+      "settings_max_examples_stop": 10000
+    },
+    "tests/unit/execution/test_oms_properties.py::test_op2_approved_payload_immutable_and_one_tx1_dispatch": {
+      "passing": 10000,
+      "failing": 0,
+      "invalid": 0,
+      "valid_passing_min10000_proven": true,
+      "settings_max_examples_stop": 10000
+    }
+  },
+  "original_V2_result_preserved_false": true,
+  "original_wrapper_preserved": "d359e5bfa3101c30f29df0b767c72178712882b0dfbe3245a8ff8ee142aaf8c3",
+  "historical_image_identity": "Actual container tag/key and source mount recorded by daemon events; full historical imageID unavailable, not fabricated.",
+  "historical_events_sha256": "4db8c90e53f802dd656679107bba168b424c2a55e7b63eefabfcc2a0ae73f5eb",
+  "synthetic_parser_fixtures": 9,
+  "native_replays_product_imports_by_reviewer": 0,
+  "source_tests_Git_docs_profile_deadline_changes": 0,
+  "OP4_thorough_replayed": false,
+  "whole_E2_phase_acceptance": false,
+  "ROOT_next": "Review strict V3 and qualify existing four10k result without rerun; then review/run timinghelper67e03 once. Preserve all original artifacts and imageID limitation; later gate records fullID."
+}

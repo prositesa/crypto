@@ -1,0 +1,55 @@
+{
+  "schema": "E2-required-property-parser-v3-offline-fixtures",
+  "status": "PASS_SYNTHETIC_STDLIB_FIXTURES_NOT_NATIVE",
+  "parser_sha256": "6de41ef60773f8b2172ba6444ef8485db1823b0d0555e10f1df0ad37eb5f6dd7",
+  "fixtures": [
+    {
+      "fixture": "current_format",
+      "expected_acceptance": true,
+      "actual_acceptance": true
+    },
+    {
+      "fixture": "explicit_0invalid",
+      "expected_acceptance": true,
+      "actual_acceptance": true
+    },
+    {
+      "fixture": "missing_failing",
+      "expected_acceptance": false,
+      "actual_acceptance": false
+    },
+    {
+      "fixture": "9999_valid",
+      "expected_acceptance": false,
+      "actual_acceptance": false
+    },
+    {
+      "fixture": "2_failing",
+      "expected_acceptance": false,
+      "actual_acceptance": false
+    },
+    {
+      "fixture": "partial3nodes",
+      "expected_acceptance": false,
+      "actual_acceptance": false
+    },
+    {
+      "fixture": "duplicate_node",
+      "expected_acceptance": false,
+      "actual_acceptance": false
+    },
+    {
+      "fixture": "duplicate_countrow",
+      "expected_acceptance": false,
+      "actual_acceptance": false
+    },
+    {
+      "fixture": "missing_stop",
+      "expected_acceptance": false,
+      "actual_acceptance": false
+    }
+  ],
+  "native_runs": 0,
+  "product_imports": 0,
+  "original_source_raw_result_modified": false
+}

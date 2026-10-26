@@ -1,0 +1,154 @@
+{
+  "schema": "E2-required-properties-native-qualification-v3",
+  "status": "BOUNDED_REQUIRED_FOUR_10K_TRIALS_QUALIFIED_OFFLINE_NATIVE0",
+  "reviewer": "Codex /root/e2_integrated_review",
+  "source": "d91221130434f7ce676316f9c7da74e4b068b59a",
+  "manifest_pin_count": 1335,
+  "all1335_source_and_ZIP_member_hashes_independently_match": true,
+  "ZIP_sha256": "37089dfd44d0384956a57972f0bf8881463a8bd5e7afcecb0fb33e9e1c06c1ac",
+  "preserved_original_paths": {
+    "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E2-F3-ENTRY-BOUNDARY-REPAIRED-SOURCE\\P5-E2-REQUIRED-OP1-OP2-THOROUGH\\run.log",
+    "V2_result": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E2-F3-ENTRY-BOUNDARY-REPAIRED-SOURCE\\P5-E2-REQUIRED-OP1-OP2-THOROUGH\\result.json",
+    "selection": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E2-F3-ENTRY-BOUNDARY-REPAIRED-SOURCE\\P5-E2-REQUIRED-OP1-OP2-THOROUGH\\selection.json",
+    "manifest": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E2-F3-ENTRY-BOUNDARY-REPAIRED-SOURCE\\manifest.json",
+    "ZIP": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E2-F3-ENTRY-BOUNDARY-REPAIRED-SOURCE\\source.zip",
+    "events": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\required-properties-image-readback\\events.jsonl",
+    "original_wrapper": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\run_pinned_required_properties.py"
+  },
+  "preserved_original_sha256": {
+    "raw": "4d7a6b68d0ca1fb1c895a96722c52828b3abe21f81e8c96c45ce531b02547be4",
+    "V2_result": "dfc441bf40e8ad7c97b3231b91c19b8ebde4d6889e1fd779493050fce5192e40",
+    "selection": "994ced0407d3ad5fe97b6ac0de7720c1bfdcce5ba1482e01125b92cc21229c2d",
+    "manifest": "b1adf993aec5445ba1b054e7183fad26ea6f756640ad55b4b0d6c2648fd78bee",
+    "ZIP": "37089dfd44d0384956a57972f0bf8881463a8bd5e7afcecb0fb33e9e1c06c1ac",
+    "events": "4db8c90e53f802dd656679107bba168b424c2a55e7b63eefabfcc2a0ae73f5eb",
+    "original_wrapper": "d359e5bfa3101c30f29df0b767c72178712882b0dfbe3245a8ff8ee142aaf8c3"
+  },
+  "original_files_unchanged_after_qualification": true,
+  "selection": {
+    "head": "d91221130434f7ce676316f9c7da74e4b068b59a",
+    "pins": 1335,
+    "zip_sha256": "37089dfd44d0384956a57972f0bf8881463a8bd5e7afcecb0fb33e9e1c06c1ac",
+    "nodes": [
+      "tests/unit/execution/test_oms_properties.py::test_op1_normal_order_terminal_monotone_and_absence_rules",
+      "tests/unit/execution/test_oms_properties.py::test_op1_literal_q_over_r_over_s_and_unknown_status_laws",
+      "tests/unit/execution/test_oms_properties.py::test_op1_trade_alarm_can_only_be_discharged_by_verified_cover_or_emergency",
+      "tests/unit/execution/test_oms_properties.py::test_op2_approved_payload_immutable_and_one_tx1_dispatch"
+    ],
+    "command": [
+      "C:\\Python314\\python.exe",
+      "-I",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E2-F3-ENTRY-BOUNDARY-REPAIRED-SOURCE\\source\\scripts\\linux_gate.py",
+      "pytest",
+      "--leg",
+      "B",
+      "--label",
+      "P5-E2-REQUIRED-OP1-OP2-THOROUGH",
+      "--",
+      "--hypothesis-profile=thorough",
+      "--hypothesis-show-statistics",
+      "tests/unit/execution/test_oms_properties.py::test_op1_normal_order_terminal_monotone_and_absence_rules",
+      "tests/unit/execution/test_oms_properties.py::test_op1_literal_q_over_r_over_s_and_unknown_status_laws",
+      "tests/unit/execution/test_oms_properties.py::test_op1_trade_alarm_can_only_be_discharged_by_verified_cover_or_emergency",
+      "tests/unit/execution/test_oms_properties.py::test_op2_approved_payload_immutable_and_one_tx1_dispatch"
+    ],
+    "gate_sha256": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e",
+    "conftest_sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+    "profile": "thorough",
+    "database": "None per pinned conftest",
+    "scope": "Required current-source OP1/OP2 trials only; no OP4 or whole gate replay",
+    "autoretry": false,
+    "actual_worktree_identity_claim": false
+  },
+  "actual_native_report": {
+    "exit_status": 0,
+    "outcomes": {
+      "passed": 4
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+  },
+  "statistics": {
+    "tests/unit/execution/test_oms_properties.py::test_op1_normal_order_terminal_monotone_and_absence_rules": {
+      "passing": 10000,
+      "failing": 0,
+      "invalid": 748,
+      "valid_passing_min10000_proven": true,
+      "settings_max_examples_stop": 10000
+    },
+    "tests/unit/execution/test_oms_properties.py::test_op1_literal_q_over_r_over_s_and_unknown_status_laws": {
+      "passing": 10000,
+      "failing": 0,
+      "invalid": 0,
+      "valid_passing_min10000_proven": true,
+      "settings_max_examples_stop": 10000
+    },
+    "tests/unit/execution/test_oms_properties.py::test_op1_trade_alarm_can_only_be_discharged_by_verified_cover_or_emergency": {
+      "passing": 10000,
+      "failing": 0,
+      "invalid": 694,
+      "valid_passing_min10000_proven": true,
+      "settings_max_examples_stop": 10000
+    },
+    "tests/unit/execution/test_oms_properties.py::test_op2_approved_payload_immutable_and_one_tx1_dispatch": {
+      "passing": 10000,
+      "failing": 0,
+      "invalid": 0,
+      "valid_passing_min10000_proven": true,
+      "settings_max_examples_stop": 10000
+    }
+  },
+  "required_valid10000_each_explicit0failing_proven": true,
+  "native_pytest_summary_literal": "4 passed in 197.19s (0:03:17)",
+  "actual_native_exit": 0,
+  "actual_gate_summary_sha256": "896910216826a95ebf52172a3ac78b815442a642aa20cd226e8f4bb5c5f6f345",
+  "actual_gate_log_sha256": "a4a8cb824dc92d2dd5873f3e7e0228e4997b4dee373887a7ea2788a4dfc4d4ca",
+  "gate_script_sha256": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e",
+  "conftest_sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+  "property_file_sha256": "c55bdd2275f068b891c23319edb5695a427d84ac2142e2e0f4fe365a2bc57421",
+  "runtime": {
+    "python": "3.14.8",
+    "machine": "x86_64",
+    "started_utc": "2026-10-26T01:48:12.553629+00:00"
+  },
+  "historical_container_image_binding": {
+    "container_id": "f6a5c79d44bdd642a5c7451cd3ca0d5096260beed2eada158aa34d9624baa8a8",
+    "event_actions": [
+      "create",
+      "attach",
+      "start",
+      "die",
+      "destroy"
+    ],
+    "die_exit": 0,
+    "reported_exec_seconds": "215",
+    "actual_historical_tag": "trader-linux-test:c4c2f8cdce5c",
+    "actual_inherited_image_key": "c4c2f8cdce5c",
+    "source_mount": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E2-F3-ENTRY-BOUNDARY-REPAIRED-SOURCE\\source",
+    "platform_from_official_ContainerSpec": "linux/amd64",
+    "pinned_base_digest": "sha256:cfe2e24a75302a15934d37c2d86412893c0aa934dc3a97cbb439d04c01890ca9",
+    "Dockerfile_and_lock_sha256": {
+      "scripts/linux-runner.Dockerfile": "23fd6428b283d635ec0d2557a2231a0419b03d392de72be14613f2bec2161edf",
+      "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+      "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+    },
+    "historical_full_image_ID": null,
+    "limitation": "Full image ID is not recorded by historical events or single summary; current inspect is not proof of prior execution. No full SHA is invented. Future E2fullgate records fullID."
+  },
+  "timeout_diagnostic": {
+    "raw_faulthandler120s_text_seen": true,
+    "pinned_pyproject_faulthandler_timeout_seconds": 120,
+    "pyproject_sha256": "64515f893504a9ecdad731021f2fba3e9f3831320d4e8b3f64cc5846d185ea7c",
+    "official_gate_pytest_timeout_seconds": 7200,
+    "classification": "Diagnostic stack dump at120s; pytest completed197.19s, native exit0, report4PASS and historical container die0. Not a job timeout. No deadline modified."
+  },
+  "V2_disposition": "Original required_valid_10000_each_proven=false and raw remain untouched. Empty lists result from regex expecting 'passing examples' while pinned native output is '10000 passing, 0 failing, and N invalid test cases'. ROOT reported wrapper exit1; preserved result.exit0 is native subprocess exit, not wrapper acceptance.",
+  "native_runs_by_reviewer": 0,
+  "product_imports": 0,
+  "source_tests_Git_docs_settings_changes": 0,
+  "profile": "thorough unchanged",
+  "OP4_thorough_replayed": false,
+  "whole_E2_or_phase_acceptance": false,
+  "next": "ROOT reviews this V3 qualification, then the separate whole-Pfile dev timing helper67e03 may run once; mutation campaign/gate remain separate."
+}

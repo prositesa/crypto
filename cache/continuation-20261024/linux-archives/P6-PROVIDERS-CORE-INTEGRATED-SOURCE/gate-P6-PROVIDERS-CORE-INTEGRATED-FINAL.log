@@ -2,3 +2,8 @@ gate P6-PROVIDERS-CORE-INTEGRATED-FINAL: image trader-linux-test:c4c2f8cdce5c, l
 started tools
 started pytest-A
 started pytest-B
+  - new pytest failed in leg A: tests/architecture/test_tripwires.py::test_the_early_brain_packages_are_new_exist_and_name_the_plan
+  - new pytest failed in leg B: tests/architecture/test_tripwires.py::test_the_early_brain_packages_are_new_exist_and_name_the_plan
+  - new pytest failed in leg A: tests/unit/scaffold/test_layout.py::test_package_imports_and_names_owner_document_and_phase[trader_harness.providers.claude]
+  - new pytest failed in leg B: tests/unit/scaffold/test_layout.py::test_package_imports_and_names_owner_document_and_phase[trader_harness.providers.claude]
+RED P6-PROVIDERS-CORE-INTEGRATED-FINAL: 4 strict finding(s); pytest-B {'failed': 2, 'passed': 37638}; pytest-A {'failed': 2, 'passed': 37638}; .cache/linux-gate/P6-PROVIDERS-CORE-INTEGRATED-FINAL/run-0001

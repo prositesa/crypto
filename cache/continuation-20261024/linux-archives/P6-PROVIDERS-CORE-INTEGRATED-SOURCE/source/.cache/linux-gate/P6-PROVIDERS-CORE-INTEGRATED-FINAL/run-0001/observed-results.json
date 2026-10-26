@@ -1,0 +1,72 @@
+{
+ "label": "P6-PROVIDERS-CORE-INTEGRATED-FINAL",
+ "run": "run-0001",
+ "head": "unknown",
+ "schema": "linux-gate-observed-v1",
+ "pytest": [
+  {
+   "id": "tests/architecture/test_tripwires.py::test_the_early_brain_packages_are_new_exist_and_name_the_plan",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "87f8ac2089dcab8686ccb293387f555eddaa344586ac7745e17a9b7a6929632f",
+   "lines": [
+    "E           AssertionError: trader_harness.providers.claude",
+    "E           assert '.cache/brain-design/PLAN.md' in '\"\"\"Claude pre-call metadata checks, brain plan B6 and Phase 7 (AR-P-07).\\n\\nOnly local assertions live here. Brain AMENDMENT 6 leaves actual CLI execution,\\ncredential custody, official sign-in and attestation with the privileged backend.\\nThis package does not establish a valid subscription or production readiness.\\n\"\"\"\\n'"
+   ]
+  },
+  {
+   "id": "tests/architecture/test_tripwires.py::test_the_early_brain_packages_are_new_exist_and_name_the_plan",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "87f8ac2089dcab8686ccb293387f555eddaa344586ac7745e17a9b7a6929632f",
+   "lines": [
+    "E           AssertionError: trader_harness.providers.claude",
+    "E           assert '.cache/brain-design/PLAN.md' in '\"\"\"Claude pre-call metadata checks, brain plan B6 and Phase 7 (AR-P-07).\\n\\nOnly local assertions live here. Brain AMENDMENT 6 leaves actual CLI execution,\\ncredential custody, official sign-in and attestation with the privileged backend.\\nThis package does not establish a valid subscription or production readiness.\\n\"\"\"\\n'"
+   ]
+  },
+  {
+   "id": "tests/unit/scaffold/test_layout.py::test_package_imports_and_names_owner_document_and_phase[trader_harness.providers.claude]",
+   "kind": "failed",
+   "leg": "A",
+   "fingerprint": "7f738a93e2bd072e1dd4fc092bb2bee622370dc1c6f06a5f78f10540a0b341e2",
+   "lines": [
+    "E       AssertionError: trader_harness.providers.claude: docstring must name the owner document",
+    "E       assert None",
+    "E        +  where None = <built-in method search of re.Pattern object at 0x?>('Claude pre-call metadata checks, brain plan B6 and Phase 7 (AR-P-07).\\n\\nOnly local assertions live here. Brain AMENDMENT 6 leaves actual CLI execution,\\ncredential custody, official sign-in and attestation with the privileged backend.\\nThis package does not establish a valid subscription or production readiness.\\n')",
+    "E        +    where <built-in method search of re.Pattern object at 0x?> = re.compile('Owner document:\\\\s+\\\\S').search"
+   ]
+  },
+  {
+   "id": "tests/unit/scaffold/test_layout.py::test_package_imports_and_names_owner_document_and_phase[trader_harness.providers.claude]",
+   "kind": "failed",
+   "leg": "B",
+   "fingerprint": "7f738a93e2bd072e1dd4fc092bb2bee622370dc1c6f06a5f78f10540a0b341e2",
+   "lines": [
+    "E       AssertionError: trader_harness.providers.claude: docstring must name the owner document",
+    "E       assert None",
+    "E        +  where None = <built-in method search of re.Pattern object at 0x?>('Claude pre-call metadata checks, brain plan B6 and Phase 7 (AR-P-07).\\n\\nOnly local assertions live here. Brain AMENDMENT 6 leaves actual CLI execution,\\ncredential custody, official sign-in and attestation with the privileged backend.\\nThis package does not establish a valid subscription or production readiness.\\n')",
+    "E        +    where <built-in method search of re.Pattern object at 0x?> = re.compile('Owner document:\\\\s+\\\\S').search"
+   ]
+  }
+ ],
+ "mypy": [],
+ "skips": {
+  "A": {},
+  "B": {}
+ },
+ "step_exits": {
+  "lint-imports": 0,
+  "lock-verify": 0,
+  "mypy": 0,
+  "pytest-A": 1,
+  "pytest-A:install": 0,
+  "pytest-A:snapshot": 0,
+  "pytest-B": 1,
+  "pytest-B:install": 0,
+  "pytest-B:snapshot": 0,
+  "ruff-check": 0,
+  "ruff-format": 0,
+  "tools:install": 0,
+  "tools:snapshot": 0
+ }
+}

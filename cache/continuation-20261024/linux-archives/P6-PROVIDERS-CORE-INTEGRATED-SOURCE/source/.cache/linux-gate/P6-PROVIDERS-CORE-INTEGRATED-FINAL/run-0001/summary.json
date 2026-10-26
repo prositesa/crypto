@@ -1,0 +1,74 @@
+{
+ "label": "P6-PROVIDERS-CORE-INTEGRATED-FINAL",
+ "run": "run-0001",
+ "head": "unknown",
+ "image": {
+  "tag": "trader-linux-test:c4c2f8cdce5c",
+  "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+ },
+ "locks": {
+  "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+  "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+ },
+ "policy": {
+  "mode": "strict",
+  "allowed_nonwindows_skips": []
+ },
+ "containers": {
+  "tools": {
+   "started_utc": "2026-10-26T11:36:54.120990+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 181956,
+   "durations": {
+    "snapshot": 11.9,
+    "install": 2.7,
+    "ruff-check": 0.5,
+    "ruff-format": 0.1,
+    "mypy": 2.2,
+    "lint-imports": 1.6,
+    "lock-verify": 0.3
+   }
+  },
+  "pytest-B": {
+   "started_utc": "2026-10-26T11:36:53.837017+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 1059204,
+   "durations": {
+    "snapshot": 5.4,
+    "install": 2.9,
+    "pytest-B": 4417.5
+   }
+  },
+  "pytest-A": {
+   "started_utc": "2026-10-26T11:36:53.837028+00:00",
+   "machine": "x86_64",
+   "python": "3.14.8",
+   "max_rss_kib": 1058668,
+   "durations": {
+    "snapshot": 5.4,
+    "install": 2.9,
+    "pytest-A": 4422.4
+   }
+  }
+ },
+ "counts": {
+  "pytest-B": {
+   "failed": 2,
+   "passed": 37638
+  },
+  "pytest-A": {
+   "failed": 2,
+   "passed": 37638
+  }
+ },
+ "verdict": "RED",
+ "findings": [
+  "new pytest failed in leg A: tests/architecture/test_tripwires.py::test_the_early_brain_packages_are_new_exist_and_name_the_plan",
+  "new pytest failed in leg B: tests/architecture/test_tripwires.py::test_the_early_brain_packages_are_new_exist_and_name_the_plan",
+  "new pytest failed in leg A: tests/unit/scaffold/test_layout.py::test_package_imports_and_names_owner_document_and_phase[trader_harness.providers.claude]",
+  "new pytest failed in leg B: tests/unit/scaffold/test_layout.py::test_package_imports_and_names_owner_document_and_phase[trader_harness.providers.claude]"
+ ],
+ "notes": []
+}

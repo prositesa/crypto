@@ -1,0 +1,45 @@
+{
+  "status": "FROZEN_PURE_NATIVE_FORM_API_NOT_AUTHORITY",
+  "signature": "parse_protection[T: VenueOrder | VenueAlgo](result: VenueResult[T], payload: object) -> ProtectionEvidence",
+  "exports": [
+    "ProtectionForm",
+    "ProtectionEvidence",
+    "parse_protection"
+  ],
+  "enum": [
+    "UNKNOWN",
+    "INVALID",
+    "FORM_VALID"
+  ],
+  "properties": [
+    "result",
+    "row",
+    "store",
+    "native_fields",
+    "form",
+    "missing_fields",
+    "reasons",
+    "side",
+    "quantity",
+    "trigger_price",
+    "whole_position",
+    "one_way",
+    "no_expiry"
+  ],
+  "form": "Derived property, not an init argument; never ownership, active position protection, authenticated query/delivery or Risk/release readiness. Missing/null/failed/unknown enum remains UNKNOWN; known contradictory fields INVALID. Parent must gate consumption on form and bind evidence.row to the exact actual source row including store/scope/key/IDs.",
+  "payload_contract": "A complete supplied decoded native response envelope, not an invented request body: Bybit retCode/result.category/list; OKX code/data; PF result/openOrders. Exact native-id unique selection, symbol/client binding and native store; no cross-store CID fallback. Unknown extra fields ignored, only known scalar fields retained. No raw wire parser or HTTP client.",
+  "expiry": "Bybit requires observed raw GTC; SWAP/PF require explicit supplied native row TIF GTC. Unreported normalized expiry remains UNKNOWN; no GTC default fabricated from absent wire fields.",
+  "typed_unknowns": [
+    "Trading-stop POST response has no order readback and cannot alone give FORM_VALID",
+    "closeFraction1 stays UNKNOWN without existing capability evidence; no verified capability invented",
+    "Failed VenueResult cannot carry a snapshot by existing VEN constructor; failure fixtures preserve this contract",
+    "Bybit Full recognized only through linked queried StopLoss with native Full/Market/MarkPrice fields",
+    "PF one-way derives from existing documented net-by-design venue contract; actual read/auth/freshness remains upstream"
+  ],
+  "numeric": "Existing exchange_models.to_decimal finite40digit/adjusted-exponent bounds reused before Fraction arithmetic. Native floats/boolean money refused. No new financial threshold.",
+  "bounds": {
+    "native_rows": 10000,
+    "known_scalar_text_chars": 1024
+  },
+  "consumer_coordination": "Parent /root/phase8_gemini accepted this API and does not duplicate native types. Parent retains actual join/owned positions/coverage/loss side/price floor/ACK/freshness and consumer source ownership."
+}

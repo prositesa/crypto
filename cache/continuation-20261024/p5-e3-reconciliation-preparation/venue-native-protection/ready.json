@@ -1,0 +1,55 @@
+{
+  "status": "FROZEN_OWNNEW2_STATIC_GREEN_FIRST_NATIVE_AND_CONSUMER_INTEGRATION_PENDING",
+  "claim": "main0f08493c1/E28802adc3d/L97826c3255",
+  "source": {
+    "src/trader_domain/venue_protection.py": {
+      "sha256": "c53b322b9277f04cbacc138b9aa7e535da8ed5800249723f44d45f7f1109a8b5",
+      "bytes": 26474,
+      "lines": 718
+    },
+    "tests/unit/venues/test_protection_evidence.py": {
+      "sha256": "e32a7cddca221acf12e8bea2c13098868e39ebfad272b9868c563fbc138d8919",
+      "bytes": 19912,
+      "lines": 575
+    }
+  },
+  "new_test_functions": 21,
+  "new_native_case_candidates": 129,
+  "concretely_affected_architecture_cases": 4,
+  "static_green": [
+    "ruff",
+    "format",
+    "mypy"
+  ],
+  "protected14_HELD": true,
+  "evidence": {
+    "before.json": {
+      "sha256": "dcebdf93841e0fdfd9904753b168038b07fac8a69de62b05d795df53fb9f2804",
+      "bytes": 1566,
+      "lines": 27
+    },
+    "api.json": {
+      "sha256": "da0cf9c2fa5c8ae06703cf254cc39d0dbaae79fed81894d84ecf5cfa8da30181",
+      "bytes": 2593,
+      "lines": 45
+    },
+    "selectors.json": {
+      "sha256": "d68fc3f1294f8d51d51d22cd0094770f3c66865d4a106c70d33eb4af5c5f87bb",
+      "bytes": 7739,
+      "lines": 268
+    },
+    "source-proof.json": {
+      "sha256": "09dd960a2532651ccb0d66396a07f139c3cc72788474b3d9ba00ef4b92d37be9",
+      "bytes": 10904,
+      "lines": 228
+    },
+    "static-final-bound.json": {
+      "sha256": "52ebcdc784e81f49200c86a6abafeb6c83783ff0b05771d247eedebf34882dbe",
+      "bytes": 1552,
+      "lines": 53
+    }
+  },
+  "ROOT_next": "Commit/archive owned NEW2 coherently, run first129 NEW cases plus four exact VEN architecture consumers; retain any failure. Coordinate parent bounded consumer release and integrated batch review. No P5/E3/runtime/venue activation/VALID_STOP position authority acceptance from this packet.",
+  "native_by_author": 0,
+  "paid_auth_router_by_author": 0
+}

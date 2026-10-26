@@ -1,0 +1,228 @@
+{
+  "status": "OWNNEW2_STATIC_ONLY_NATIVE_AND_INTEGRATED_REVIEW_PENDING",
+  "claim": "main0f08493c1/E28802adc3d/L97826c3255",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+  "source": {
+    "src/trader_domain/venue_protection.py": {
+      "sha256": "c53b322b9277f04cbacc138b9aa7e535da8ed5800249723f44d45f7f1109a8b5",
+      "bytes": 26474,
+      "lines": 718
+    },
+    "tests/unit/venues/test_protection_evidence.py": {
+      "sha256": "e32a7cddca221acf12e8bea2c13098868e39ebfad272b9868c563fbc138d8919",
+      "bytes": 19912,
+      "lines": 575
+    }
+  },
+  "before": {
+    "sha256": "dcebdf93841e0fdfd9904753b168038b07fac8a69de62b05d795df53fb9f2804",
+    "bytes": 1566,
+    "lines": 27
+  },
+  "new_only_inverse": "Before both exact paths were absent as observed before writing. Removing only these new paths restores their baseline after preserving frozen-source bytes. No pre-existing source/test file edited by author. ROOT Git diff/commit/archive binds whole source and other owners WIP.",
+  "protected14": [
+    {
+      "path": "src/trader_domain/exec_machine.py",
+      "expected": "5c7e6d3b21256fb575ab081629ddb8b8bd4c85f136124ff7f1262d8dd733ec27",
+      "actual": "5c7e6d3b21256fb575ab081629ddb8b8bd4c85f136124ff7f1262d8dd733ec27",
+      "held": true
+    },
+    {
+      "path": "src/trader_domain/exec_plan.py",
+      "expected": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e",
+      "actual": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e",
+      "held": true
+    },
+    {
+      "path": "src/trader_domain/venue_models.py",
+      "expected": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985",
+      "actual": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985",
+      "held": true
+    },
+    {
+      "path": "src/trader_domain/venue_ports.py",
+      "expected": "dfa4bcaee343214cdb55a7d5187ef6ec046aea078972cd26079c634372aa9466",
+      "actual": "dfa4bcaee343214cdb55a7d5187ef6ec046aea078972cd26079c634372aa9466",
+      "held": true
+    },
+    {
+      "path": "src/trader_domain/exec_ids.py",
+      "expected": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945",
+      "actual": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945",
+      "held": true
+    },
+    {
+      "path": "src/trader_domain/risk_inputs.py",
+      "expected": "18fef05a79c89d6336079af7cdce2fd05cb6d8e85a34fe99d990175a3fa73462",
+      "actual": "18fef05a79c89d6336079af7cdce2fd05cb6d8e85a34fe99d990175a3fa73462",
+      "held": true
+    },
+    {
+      "path": "src/trader_domain/risk_ports.py",
+      "expected": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+      "actual": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+      "held": true
+    },
+    {
+      "path": "src/trader_domain/risk_reservations.py",
+      "expected": "caf64bd7d89523d322c04ab76a2a95206eca53114fd69f02a466eaa4a8dc6d89",
+      "actual": "caf64bd7d89523d322c04ab76a2a95206eca53114fd69f02a466eaa4a8dc6d89",
+      "held": true
+    },
+    {
+      "path": "src/trader_domain/venue_keys.py",
+      "expected": "1f465c80a276ba070284b5f9f80a0e906253c471bf03e35ade26545d86d21f26",
+      "actual": "1f465c80a276ba070284b5f9f80a0e906253c471bf03e35ade26545d86d21f26",
+      "held": true
+    },
+    {
+      "path": "src/trader_domain/risk_money.py",
+      "expected": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+      "actual": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+      "held": true
+    },
+    {
+      "path": "src/trader_domain/risk_codes.py",
+      "expected": "0d8cd710af0148e2caa97f0eadf5556fc89aef1cea53dd0fcee7c6e9a89c8c4d",
+      "actual": "0d8cd710af0148e2caa97f0eadf5556fc89aef1cea53dd0fcee7c6e9a89c8c4d",
+      "held": true
+    },
+    {
+      "path": "src/trader_domain/outcomes.py",
+      "expected": "4d891f64acda2d171994a9b00ee34ca43abf4c5be95617c88db7c8c6b5580985",
+      "actual": "4d891f64acda2d171994a9b00ee34ca43abf4c5be95617c88db7c8c6b5580985",
+      "held": true
+    },
+    {
+      "path": "src/trader_domain/guard_wire.py",
+      "expected": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654",
+      "actual": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654",
+      "held": true
+    },
+    {
+      "path": "src/trader_domain/user_events.py",
+      "expected": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f",
+      "actual": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f",
+      "held": true
+    }
+  ],
+  "effective_input_pins": {
+    "src/trader_domain/venues.py": {
+      "sha256": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff",
+      "bytes": 18424,
+      "lines": 413
+    },
+    "src/trader_domain/contract_family.py": {
+      "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631",
+      "bytes": 30353,
+      "lines": 709
+    },
+    "src/trader_domain/exchange_models.py": {
+      "sha256": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe",
+      "bytes": 29605,
+      "lines": 833
+    },
+    "src/trader_domain/outcomes.py": {
+      "sha256": "4d891f64acda2d171994a9b00ee34ca43abf4c5be95617c88db7c8c6b5580985",
+      "bytes": 31072,
+      "lines": 816
+    },
+    "src/trader_domain/risk_intent.py": {
+      "sha256": "87d4b45aca4eb146862d68f0215765928eab08409c04300e64a50c9eb08a6693",
+      "bytes": 36653,
+      "lines": 905
+    },
+    "tests/architecture/test_venue_static.py": {
+      "sha256": "40e86b8f2c7231f3b19449959dde19d361384b47f9f27df97dfc06262d6c1990",
+      "bytes": 60559,
+      "lines": 1514
+    },
+    "pyproject.toml": {
+      "sha256": "64515f893504a9ecdad731021f2fba3e9f3831320d4e8b3f64cc5846d185ea7c",
+      "bytes": 36240,
+      "lines": 662
+    }
+  },
+  "primary_sources": [
+    {
+      "path": ".cache/si-design/PLAN.md",
+      "lines": "582-593",
+      "sha256": "b0d39253a6cef7c3033678185d012723d7283a6e4a369cb1a8057db2594e909f",
+      "role": "VALID_STOP forms and acknowledged/position/floor obligations; this packet only supplies native shape fields."
+    },
+    {
+      "path": ".cache/p5-design/PLAN.md",
+      "lines": "2232-2258",
+      "sha256": "bf8db966e37f713c26dc41530d2b57e439b3ed56be62328182a0e05ed0ae15ac",
+      "role": "Current P5 amendments require the SI form; guard adoption/coverage remains recon owner."
+    },
+    {
+      "path": ".cache/mv-design/PLAN.md",
+      "lines": "1490-1502,1550-1560",
+      "sha256": "c3cc2d539ea348e4609eec26bca2d2456b88f57e715566206673696d74024619",
+      "role": "Linear Market/MarkPrice/reduceOnly/closeOnTrigger, SWAP conditional/oco SL market sentinel; closeFraction capability remains unverified."
+    },
+    {
+      "path": ".cache/mv-design/okx-v5/okx-docs-v5-en.txt",
+      "lines": "17115-17293",
+      "sha256": "bb863fc767303c52d6029a004b8b6ed9cbb8c82f3f1598d86e466f2456aaffbe",
+      "role": "Retained primary official order-algo field schema; current online full page exceeded web-reader limit, so no fresh online OKX-schema claim."
+    },
+    {
+      "path": ".cache/kr-design/PLAN.md",
+      "lines": "1105,2204,KR-W1/RS-KR",
+      "sha256": "2162f46920316023fed2f84dc813ff17f60ff5746dc9446d7e70b2a2059b67c7",
+      "role": "Net by design, supported stp form and no-limit arguments. No order-expiry fact is inferred from key-expiry text."
+    },
+    {
+      "path": ".cache/verify-20261023/mv-kr/KR-01_U-KR-9_triggers-openorders-history.md",
+      "sha256": "9ca23e3ed3d918a872db4ba4de9e71637ce45c2cb6f5464da9b29fcb3ba70cf3",
+      "role": "Retained document-level verified openorders fields/status and stop/stp spelling mismatch; live/rests-while-flat drill remains open."
+    }
+  ],
+  "current_official_docs": [
+    {
+      "url": "https://bybit-exchange.github.io/docs/v5/order/open-order",
+      "observed_date": "2026-10-26",
+      "actual_account_query": false
+    },
+    {
+      "url": "https://bybit-exchange.github.io/docs/v5/position/trading-stop",
+      "observed_date": "2026-10-26",
+      "actual_account_query": false
+    },
+    {
+      "url": "https://docs.kraken.com/api-reference/order-management/get-open-orders",
+      "observed_date": "2026-10-26",
+      "actual_account_query": false
+    },
+    {
+      "url": "https://docs.kraken.com/api-reference/order-management/send-order",
+      "observed_date": "2026-10-26",
+      "actual_account_query": false
+    }
+  ],
+  "source_constraints": {
+    "no_product_imports_executed": true,
+    "no_HTTP_or_IO_or_credentials_in_module": true,
+    "no_recon_or_safebox_import": true,
+    "no_bool_verified_hashproof_auth": "No verified/ready/authentication flag or hash is accepted. Existing ClassifiedOutcome and raw envelope success are captured declared data only.",
+    "observed_working_type": "Source/test import exchange_models.WorkingType for VenueAlgo observed rows, not venue_models.WorkingType request enum.",
+    "architecture_choice": "Select native account protocols by VenueId from the strictly copied VenueScope. Supported raw product category/instType remains explicit. No segment binary fallback, source registration/grant modification or new product readiness assertion.",
+    "static_OWN2": "Ruff/checkformat/mypy GREEN on exact source pins, static-final-bound.json; previous WIP errors retained.",
+    "ad_hoc_AST_inventory": "No ContractVenue references/branches or forbidden VEN-4 name/literal/comment found; this is static data inspection only, not native architecture qualification."
+  },
+  "meaningful_witnesses": [
+    "All three literal native form positives; Full linked stop query vs empty trading-stop response; documented stop/stp aliases; oco SL-only interpretation",
+    "Known nonprotective native fields, missing/null required values, failed reads, malformed native kind/float/bool financial values, unknown native/normalized enums",
+    "Exact native id/client/symbol binding, ambiguous duplicate id, wrong actual store, normalized row conflicts, no fabricated expiry/capability",
+    "Input isolation, fresh anti-forgery native validation on assessment, derived form recomputation, foreign ownership remains for recon, nonzero fills contradict pending/untouched state"
+  ],
+  "unmet": [
+    "First ROOT Linux129new native cases and four affected architecture checks on exact frozen/coherent source",
+    "Consumer integration with parent recon and independent integrated batch review before merge",
+    "Actual HTTP/safe-box/private read producer, complete page coverage/authentication/account routing/read receipt/freshness/epoch/durable storage",
+    "Actual position/ownership/family/unit/quantity cover/loss-side/floor/ACK checks and required E3/phase gates/deployment"
+  ],
+  "actions": "Only owned NEW2 source writes and canonical cache; no protected14/parentOWN6/E4/metadata/docs/Git/HANDOFF/native/pytest/product import/provider/router/credential actions."
+}

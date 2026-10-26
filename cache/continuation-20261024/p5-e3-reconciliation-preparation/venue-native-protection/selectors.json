@@ -1,0 +1,268 @@
+{
+  "new_test_file": "tests/unit/venues/test_protection_evidence.py",
+  "new_test_functions": 21,
+  "new_case_candidates": 129,
+  "cases": [
+    {
+      "selector": "tests/unit/venues/test_protection_evidence.py::test_literal_complete_form_is_only_form_evidence",
+      "line": 163,
+      "case_candidates": 3,
+      "parameters": [
+        {
+          "names": [
+            "segment"
+          ],
+          "literal_count": 3
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/venues/test_protection_evidence.py::test_full_stop_loss_is_distinct_from_unlinked_trading_stop_response",
+      "line": 182,
+      "case_candidates": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/venues/test_protection_evidence.py::test_documented_native_stop_spellings_are_both_observed",
+      "line": 198,
+      "case_candidates": 2,
+      "parameters": [
+        {
+          "names": [
+            "alias"
+          ],
+          "literal_count": 2
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/venues/test_protection_evidence.py::test_known_nonprotective_native_facts_are_invalid",
+      "line": 242,
+      "case_candidates": 30,
+      "parameters": [
+        {
+          "names": [
+            "segment",
+            "field",
+            "value"
+          ],
+          "literal_count": 30
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/venues/test_protection_evidence.py::test_missing_and_null_required_native_fields_stay_unknown",
+      "line": 272,
+      "case_candidates": 24,
+      "parameters": [
+        {
+          "names": [
+            "segment",
+            "field"
+          ],
+          "literal_count": 12
+        },
+        {
+          "names": [
+            "remove"
+          ],
+          "literal_count": 2
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/venues/test_protection_evidence.py::test_failed_reads_cannot_grant_form_from_even_complete_payload",
+      "line": 301,
+      "case_candidates": 21,
+      "parameters": [
+        {
+          "names": [
+            "segment"
+          ],
+          "literal_count": 3
+        },
+        {
+          "names": [
+            "outcome"
+          ],
+          "literal_count": 7
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/venues/test_protection_evidence.py::test_malformed_native_kinds_are_never_truthy_or_lossy",
+      "line": 330,
+      "case_candidates": 12,
+      "parameters": [
+        {
+          "names": [
+            "segment",
+            "field",
+            "value"
+          ],
+          "literal_count": 12
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/venues/test_protection_evidence.py::test_exact_id_symbol_client_binding_and_duplicate_id_remain_fail_closed",
+      "line": 342,
+      "case_candidates": 3,
+      "parameters": [
+        {
+          "names": [
+            "segment"
+          ],
+          "literal_count": 3
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/venues/test_protection_evidence.py::test_raw_cross_store_id_cannot_turn_an_order_into_an_algo_snapshot",
+      "line": 365,
+      "case_candidates": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/venues/test_protection_evidence.py::test_raw_positive_flags_cannot_rewrite_conflicting_normalized_native_row",
+      "line": 387,
+      "case_candidates": 4,
+      "parameters": [
+        {
+          "names": [
+            "field",
+            "value"
+          ],
+          "literal_count": 4
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/venues/test_protection_evidence.py::test_close_fraction_missing_capability_and_null_optional_limits_are_unknown",
+      "line": 401,
+      "case_candidates": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/venues/test_protection_evidence.py::test_supplied_read_and_payload_are_copied_and_form_is_recomputed",
+      "line": 415,
+      "case_candidates": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/venues/test_protection_evidence.py::test_foreign_ownership_and_position_geometry_are_not_claimed_by_form",
+      "line": 433,
+      "case_candidates": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/venues/test_protection_evidence.py::test_empty_legacy_client_alias_is_not_a_second_order_and_conflicts_are_not_chosen",
+      "line": 448,
+      "case_candidates": 2,
+      "parameters": [
+        {
+          "names": [
+            "legacy"
+          ],
+          "literal_count": 2
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/venues/test_protection_evidence.py::test_unknown_native_enum_value_is_unknown_not_a_guessed_form",
+      "line": 473,
+      "case_candidates": 8,
+      "parameters": [
+        {
+          "names": [
+            "segment",
+            "field"
+          ],
+          "literal_count": 8
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/venues/test_protection_evidence.py::test_unknown_normalized_native_enum_is_not_superseded_by_raw_positive",
+      "line": 492,
+      "case_candidates": 4,
+      "parameters": [
+        {
+          "names": [
+            "field",
+            "value"
+          ],
+          "literal_count": 4
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/venues/test_protection_evidence.py::test_unreported_native_expiry_is_not_invented_from_absent_wire_tif",
+      "line": 507,
+      "case_candidates": 2,
+      "parameters": [
+        {
+          "names": [
+            "segment"
+          ],
+          "literal_count": 2
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/venues/test_protection_evidence.py::test_native_error_envelope_cannot_be_overridden_by_supplied_accepted_class",
+      "line": 522,
+      "case_candidates": 3,
+      "parameters": [
+        {
+          "names": [
+            "segment"
+          ],
+          "literal_count": 3
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/venues/test_protection_evidence.py::test_native_response_code_types_remain_strict",
+      "line": 536,
+      "case_candidates": 3,
+      "parameters": [
+        {
+          "names": [
+            "segment",
+            "field",
+            "value"
+          ],
+          "literal_count": 3
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/venues/test_protection_evidence.py::test_oco_stop_leg_and_native_code_metadata_are_retained_without_tp_inference",
+      "line": 545,
+      "case_candidates": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/venues/test_protection_evidence.py::test_untriggered_or_untouched_status_cannot_hide_consistent_nonzero_execution",
+      "line": 561,
+      "case_candidates": 2,
+      "parameters": [
+        {
+          "names": [
+            "segment"
+          ],
+          "literal_count": 2
+        }
+      ]
+    }
+  ],
+  "concretely_affected_architecture": [
+    "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+    "tests/architecture/test_venue_static.py::test_only_the_vocabulary_iterates_the_segments",
+    "tests/architecture/test_venue_static.py::test_every_mapping_keyed_by_segments_is_total_or_binance_scoped",
+    "tests/architecture/test_venue_static.py::test_no_l0_venue_or_risk_module_names_a_binance_host_path_or_package"
+  ],
+  "rationale": "New L0 venue module changes source file inventory read by VEN-1..4; dispatch uses actual account VenueId/validated VenueScope, not a partial ContractVenue branch or mapping. Do not edit/widen registry/grants. ROOT runs actual affected architecture checks; local AST inventory is not their PASS.",
+  "no_old_replay": "All native candidates here are NEW; protected E1/E2/VEN source held. Existing native passes are not claimed for this new packet."
+}

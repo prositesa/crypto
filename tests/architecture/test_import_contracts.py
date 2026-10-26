@@ -82,6 +82,7 @@ ENFORCED_CONTRACT_IDS = frozenset(
         "AR-P-05-TRADEFACE",
         "AR-P-05-VENUES",
         "AR-P-05-INV03",
+        "AR-B-10-AGENT",
     }
 )
 
@@ -564,7 +565,16 @@ def test_the_market_data_contracts_close_the_doors_their_first_lists_left_open(
 ) -> None:
     spec = next(spec for spec in CONTRACTS if spec.contract_id == contract_id)
     run = run_import_linter(build_fixture_project(tmp_path, {path: source}))
-    assert run.broken() == {spec.name}, run.output
+    expected = {spec.name}
+    # B7 adds a second boundary to this exact retained P5 witness only. Every other
+    # EXTRA_BREAKS row still requires its original single contract to be broken.
+    if (path, source, contract_id) == (
+        "trader/agent/leak.py",
+        "import trader.execution\n",
+        "AR-P-05-INV03",
+    ):
+        expected.add(_contract_name("AR-B-10-AGENT"))
+    assert run.broken() == expected, run.output
 
 
 def _contract_name(contract_id: str) -> str:
@@ -886,3 +896,50 @@ def test_a_fixture_without_a_configured_regular_root_cannot_fall_back_to_real_so
     assert run.returncode != 0, run.output
     assert "fixture package origin mismatch: trader" in run.output
     assert run.verdicts == {}
+
+
+# B7 pins are literal and independent of the CONTRACTS/BRAIN_AGENT_FORBIDDEN producers.
+def test_brain_agent_contract_is_native_and_has_the_exact_primary_import_boundary() -> None:
+    configured = _configured_contracts()["AR-B-10-AGENT"]
+    expected = {
+        "trader.adapters",
+        "trader.admin",
+        "trader.config",
+        "trader.execution",
+        "trader.marketdata",
+        "trader.risk",
+        "trader.store",
+        "trader.sys",
+        "trader.tools",
+        "trader.learn",
+        "trader_harness",
+        "cryptography",
+        "socket",
+        "ssl",
+        "httpx2",
+        "websockets",
+        "subprocess",
+        "multiprocessing",
+        "pty",
+    }
+    assert configured["type"] == "forbidden"
+    assert set(configured["source_modules"]) == {"trader.agent"}
+    assert set(configured["forbidden_modules"]) == expected
+    assert configured["allow_indirect_imports"] is False
+    spec = next(item for item in CONTRACTS if item.contract_id == "AR-B-10-AGENT")
+    assert spec.options["source_modules"] == frozenset({"trader.agent"})
+    assert spec.options["forbidden_modules"] == frozenset(expected)
+    assert spec.scalars == {"allow_indirect_imports": False}
+    assert spec.fixture == {"trader/agent/brain/leak.py": "import trader.config\n"}
+
+
+def test_brain_agent_contract_rejects_a_forbidden_core_import_through_an_indirect_module(
+    tmp_path: Path,
+) -> None:
+    files = {
+        "trader/agent/brain/leak.py": "import trader\n",
+        "trader/__init__.py": "import trader.config\n",
+    }
+    run = run_import_linter(build_fixture_project(tmp_path, files))
+    assert run.returncode == 1, run.output
+    assert run.broken() == {_contract_name("AR-B-10-AGENT")}, run.output

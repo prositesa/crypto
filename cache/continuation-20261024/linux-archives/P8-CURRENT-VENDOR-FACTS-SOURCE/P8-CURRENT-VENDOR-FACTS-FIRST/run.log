@@ -1,0 +1,37 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_catalog.py::test_gemini_facts_distinguish_official_cli_from_consumer_application_wrapping tests/unit/brain/test_catalog.py::test_gemini_current_telemetry_note_does_not_qualify_the_pinned_cli tests/unit/brain/test_catalog.py::test_gemini_refresh_keeps_all_other_terms_records_and_their_order tests/unit/brain/test_catalog.py::test_gemini_freshness_warning_uses_only_its_new_observation_day tests/unit/brain/test_catalog.py::test_the_register_rows_equal_section_4_of_the_brain_plan tests/unit/brain/test_catalog.py::test_every_row_is_one_ascii_line_with_a_source_and_the_check_day tests/unit/brain/test_catalog.py::test_the_reasons_that_the_plan_names_are_carried tests/unit/brain/test_catalog.py::test_the_register_carries_a_version tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+........................................F                                [100%]
+=================================== FAILURES ===================================
+_____________________ test_step_1b_scope_law_holds_in_src ______________________
+
+    def test_step_1b_scope_law_holds_in_src() -> None:
+        """No network, credential, process, order, later-phase or private-stream code anywhere in
+        src/, except the findings that PHASE_2_GRANTS and PHASE_3_GRANTS name one by one.
+    
+        The name is kept from Step 1b (the Step 1b report cites it); the scan is the same (plus the
+        SCOPE-STREAM rule of Phase 3) and the exceptions are the exact, documented grants of
+        tests/architecture/rules/scope.py.
+        """
+        findings = scan_files(scan_scope_law, SRC_CODE)
+>       assert _render(apply_grants(findings, ALL_GRANTS)) == []
+E       assert ["src/trader_domain/brain_catalog.py:268 [SCOPE-URL] literal 'https://antigravity.google/docs/faq/; https://antigravity.go'"] == []
+E         
+E         Left contains one more item: "src/trader_domain/brain_catalog.py:268 [SCOPE-URL] literal 'https://antigravity.google/docs/faq/; https://antigravity.go'"
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader_domain/brain_catalog.py:268 [SCOPE-URL] literal '
+E         +     "'https://antigravity.google/docs/faq/; https://antigravity.go'",
+E         + ]
+
+tests/architecture/test_tripwires.py:217: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+1 failed, 40 passed in 17.33s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T13:45:33.818696+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 98968, "steps": {"snapshot": {"exit": 0, "seconds": 14.4, "tail": "{\"files\": 1428, \"directories\": 147, \"skipped\": 0}", "files": 1428, "directories": 147, "skipped": 0}, "install": {"exit": 0, "seconds": 3.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 19.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 40}, "deselected": 0, "failures": [{"id": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src", "kind": "failed", "fingerprint": "68e0df91cb3372d0929f665c4c8649b37a07b58bfd174b9ffe7d56a21b09b46a", "lines": ["E       assert [\"src/trader_domain/brain_catalog.py:N [SCOPE-URL] literal 'https://antigravity.google/docs/faq/; https://antigravity.go'\"] == []", "E", "E         Left contains one more item: \"src/trader_domain/brain_catalog.py:N [SCOPE-URL] literal 'https://antigravity.google/docs/faq/; https://antigravity.go'\"", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'src/trader_domain/brain_catalog.py:N [SCOPE-URL] literal '", "E         +     \"'https://antigravity.google/docs/faq/; https://antigravity.go'\",", "E         + ]"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+RED P8-CURRENT-VENDOR-FACTS-FIRST: pytest-B: 2 finding(s)

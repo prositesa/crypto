@@ -1,0 +1,61 @@
+{
+ "label": "P8-CURRENT-VENDOR-FACTS-FIRST",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"
+ ],
+ "started_utc": "2026-10-26T13:45:33.818696+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 98968,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 14.4,
+   "tail": "{\"files\": 1428, \"directories\": 147, \"skipped\": 0}",
+   "files": 1428,
+   "directories": 147,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 19.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 40
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "kind": "failed",
+      "fingerprint": "68e0df91cb3372d0929f665c4c8649b37a07b58bfd174b9ffe7d56a21b09b46a",
+      "lines": [
+       "E       assert [\"src/trader_domain/brain_catalog.py:N [SCOPE-URL] literal 'https://antigravity.google/docs/faq/; https://antigravity.go'\"] == []",
+       "E",
+       "E         Left contains one more item: \"src/trader_domain/brain_catalog.py:N [SCOPE-URL] literal 'https://antigravity.google/docs/faq/; https://antigravity.go'\"",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     'src/trader_domain/brain_catalog.py:N [SCOPE-URL] literal '",
+       "E         +     \"'https://antigravity.google/docs/faq/; https://antigravity.go'\",",
+       "E         + ]"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

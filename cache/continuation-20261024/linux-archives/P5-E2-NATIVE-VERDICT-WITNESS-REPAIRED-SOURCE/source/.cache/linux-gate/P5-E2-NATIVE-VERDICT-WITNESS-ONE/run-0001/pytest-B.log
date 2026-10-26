@@ -1,0 +1,46 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_native_verdict_inputs.py::test_same_canonical_hash_does_not_turn_decimal_text_into_native_quantity
+F                                                                        [100%]
+=================================== FAILURES ===================================
+___ test_same_canonical_hash_does_not_turn_decimal_text_into_native_quantity ___
+
+    def test_same_canonical_hash_does_not_turn_decimal_text_into_native_quantity() -> None:
+        own = inputs.approved()
+        assert own.verdict is not None
+        assert own.approval is not None
+        candidate = own.verdict
+        original_hash = candidate.verdict_hash
+        native_text = candidate.to_record()["approved_quantity"]
+        assert type(native_text) is str
+        assert own.approval.verdict_hash == original_hash
+        object.__setattr__(candidate, "approved_quantity", native_text)
+    
+        def require_refusal_before_a_second_serialization() -> None:
+            assert candidate.verdict_hash == original_hash
+            assert len(emitted) == 1
+            assert "field_name='approved_quantity'" in str(emitted[0].message)
+            with pytest.raises(ValueError, match=r"E2_|validation error"):
+                replace(own, verdict=candidate)
+            assert len(emitted) == 1, "native refusal must precede invalid-value serialization"
+    
+        with pytest.warns(UserWarning, match="Pydantic serializer warnings:") as emitted:
+>           require_refusal_before_a_second_serialization()
+
+tests/unit/execution/test_native_verdict_inputs.py:160: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def require_refusal_before_a_second_serialization() -> None:
+        assert candidate.verdict_hash == original_hash
+        assert len(emitted) == 1
+        assert "field_name='approved_quantity'" in str(emitted[0].message)
+>       with pytest.raises(ValueError, match=r"E2_|validation error"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/execution/test_native_verdict_inputs.py:155: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_native_verdict_inputs.py::test_same_canonical_hash_does_not_turn_decimal_text_into_native_quantity
+1 failed in 0.79s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T13:45:28.008476+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 81756, "steps": {"snapshot": {"exit": 0, "seconds": 14.3, "tail": "{\"files\": 1433, \"directories\": 146, \"skipped\": 0}", "files": 1433, "directories": 146, "skipped": 0}, "install": {"exit": 0, "seconds": 3.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_native_verdict_inputs.py::test_same_canonical_hash_does_not_turn_decimal_text_into_native_quantity", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}], "skips": {}}}}}

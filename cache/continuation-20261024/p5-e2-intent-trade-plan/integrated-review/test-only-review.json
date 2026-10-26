@@ -1,0 +1,117 @@
+{
+  "schema": "E2-test-only-integrated-independent-review-v1",
+  "created_utc": "2026-10-26T00:56:31.585869+00:00",
+  "reviewer": "Codex /root/e2_integrated_review",
+  "status": "CLOSED_BOUNDED_TEST_SOURCE_REVIEW_NATIVE_PENDING",
+  "source_ready_sha256": "e8d9301e6690d7284b98c1be81513685e3941533c019980d47702271d4ab76fb",
+  "source_receipt_expected_prefix": "e8d9301e",
+  "actual_OWN6_pins": {
+    "src/trader_domain/exec_machine.py": {
+      "expected": "5e6819af0488adc81cfc33b4fd3db3ca7da5c7a07bad46c792b68b4faffebe2a",
+      "actual": "5e6819af0488adc81cfc33b4fd3db3ca7da5c7a07bad46c792b68b4faffebe2a",
+      "match": true
+    },
+    "src/trader_domain/exec_plan.py": {
+      "expected": "b58cd55a2391617b7fd2dac44300512bb71849b7f1d29b4e6a806e95d5640f92",
+      "actual": "b58cd55a2391617b7fd2dac44300512bb71849b7f1d29b4e6a806e95d5640f92",
+      "match": true
+    },
+    "tests/unit/execution/test_intent_table.py": {
+      "expected": "cae432d4e1d415cc111addfb452225add4a080158c08be444d6a602fb1d95442",
+      "actual": "cae432d4e1d415cc111addfb452225add4a080158c08be444d6a602fb1d95442",
+      "match": true
+    },
+    "tests/unit/execution/test_trade_table.py": {
+      "expected": "71a7f4254ad954a9366fda4ee2a066de6f975d74dc27fd8397ec79aa83cbbda9",
+      "actual": "71a7f4254ad954a9366fda4ee2a066de6f975d74dc27fd8397ec79aa83cbbda9",
+      "match": true
+    },
+    "tests/unit/execution/test_plan.py": {
+      "expected": "88568f5ded4f2d39c8c8551839666968ce5e04f80b8caca435f159090479085c",
+      "actual": "88568f5ded4f2d39c8c8551839666968ce5e04f80b8caca435f159090479085c",
+      "match": true
+    },
+    "tests/unit/execution/test_oms_properties.py": {
+      "expected": "c55bdd2275f068b891c23319edb5695a427d84ac2142e2e0f4fe365a2bc57421",
+      "actual": "c55bdd2275f068b891c23319edb5695a427d84ac2142e2e0f4fe365a2bc57421",
+      "match": true
+    }
+  },
+  "producer_property_hold_preserved": true,
+  "assertions_and_decorators": {
+    "tests/unit/execution/test_intent_table.py": {
+      "old_definitions_preserved": true,
+      "old_definition_count": 11,
+      "old_assert_count": 34,
+      "all_original_assert_statement_ASTs_and_order_exact": true,
+      "all_original_test_decorators_exact": true,
+      "added_functions": [
+        "test_reducing_verdict_authorizes_only_native_safety_algo"
+      ]
+    },
+    "tests/unit/execution/test_trade_table.py": {
+      "old_definitions_preserved": true,
+      "old_definition_count": 15,
+      "old_assert_count": 45,
+      "all_original_assert_statement_ASTs_and_order_exact": true,
+      "all_original_test_decorators_exact": true,
+      "added_functions": [
+        "test_current_protection_uncertainty_rearms_original_deadline",
+        "test_opposite_position_cannot_verify_this_trade_direction",
+        "test_quantity_cover_counts_native_stop_identity_once"
+      ]
+    },
+    "tests/unit/execution/test_plan.py": {
+      "old_definitions_preserved": true,
+      "old_definition_count": 18,
+      "old_assert_count": 66,
+      "all_original_assert_statement_ASTs_and_order_exact": true,
+      "all_original_test_decorators_exact": true,
+      "added_functions": [
+        "test_resting_entry_can_wait_inside_the_opposite_quote"
+      ]
+    }
+  },
+  "new_parametrized_cases_by_function": {
+    "test_reducing_verdict_authorizes_only_native_safety_algo": 3,
+    "test_quantity_cover_counts_native_stop_identity_once": 2,
+    "test_opposite_position_cannot_verify_this_trade_direction": 2,
+    "test_current_protection_uncertainty_rearms_original_deadline": 3,
+    "test_resting_entry_can_wait_inside_the_opposite_quote": 4
+  },
+  "new_case_count_source_only": 14,
+  "corrected_original_selectors": 7,
+  "total_bounded_cases_source_only": 21,
+  "native_fixture_review": {
+    "original7": "Correct actual PAPER request scope/key/family/quantity/cid and coherent send/horizon facts; native stop rebound PAPER; SYSTEM cid uses PAPER matching native key/scope; protection capabilities now bind existing LIVE trade scope. The original34/45/66 assertions are exact. No production invariant changed.",
+    "F1": "Valid native qty1 reduced stop repeated vs distinct algo_id/client_id, native position/ledger2; one negative and one positive identity control.",
+    "F2": "Both opposite native position directions use matching signed ledger and valid native stop side/trigger/mark/liquidation, avoiding unrelated invalid-trigger failures. Direction oracle is the original trade.",
+    "F3": "Approved risk-reducing verdict has all entry size fields null and no approval; native STOP_MARKET opening/reduce-only/whole-position shapes strictly revalidated. Identity, envelope and risk freshness otherwise match. One negative and two native safety controls.",
+    "F4": "Sealed BUY/SELL GTX/GTC approvals retain quantity/entry price, aligned opposite loss-side stops/provenance and actual liquidation; quote strictly outside resting limit in each correct direction. Native GTX/GTD is asserted.",
+    "F5": "Starts from actual successful protection join and timestamp, then503/UNCERTAIN/MOVE with later observation and original unchanged deadline; no forged verified flag."
+  },
+  "findings": [],
+  "baseline_source_prediction_only": {
+    "original_corrected_pass": 7,
+    "positive_control_pass": 3,
+    "finding_product_call_failures": 11,
+    "expected_total": 21,
+    "not_native_evidence": true,
+    "no_acceptance_from_prediction": true
+  },
+  "parent_remaining_product_findings": [
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5"
+  ],
+  "original_201_plus_7_raw_sha256": "37dfd587d76435bfa5454ed03fac572c9593a311afe4f62640460e884794bb1c",
+  "source_edits": 0,
+  "Git_docs_edits": 0,
+  "native_tests_product_imports": 0,
+  "old201_replayed": false,
+  "sync_invoked_this_followup": false,
+  "whole_E2_acceptance": false,
+  "next": "ROOT freezes exact packet, runs bounded21 and preserves actual causal failures/setup separation, then releases one batched producer repair. No source review prediction is native credit."
+}

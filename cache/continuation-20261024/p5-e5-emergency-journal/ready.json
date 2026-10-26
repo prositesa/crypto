@@ -1,0 +1,91 @@
+{
+  "scope": "E5 SOURCE+STATIC only; real safety journal consumer and FULL SQL replay; not full E5",
+  "pins": {
+    "src/trader/execution/ejournal.py": "fe33b86e0c39e1134c0afd97535c6319b6082bb493fb88aa1741379b55f875c9",
+    "src/trader/execution/volatile.py": "a747c32f8c60312f0a9b54628b469076719e84decab56113315c487576fe9e49",
+    "src/trader/execution/emergency_config.py": "32faf189327acccca36e4fced9df2add745e20444c35dce4f6d0eef0d4d41ec1",
+    "src/trader/admin/audit/replay.py": "7f2682db87c07d84132fda02f7e3810a5e610d7758d8f37cbcce824776263a0f",
+    "tests/unit/execution/test_ejournal.py": "dee87beaff689cedbdb4a053394ea4598ab5243f0004a029ba8a95f02d975d5c",
+    "tests/unit/execution/test_emergency_config.py": "b697c5bc0c97d94799316cb2c3696ee1e164b7992b6409c3c96f34d32ea829d2",
+    "tests/unit/execution/test_ej_replay.py": "039078782eb1791f73f2d260fde2a1cb61451bda124fbba1e0497f5014d160ec",
+    "tests/unit/execution/test_journal_sink_contract.py": "d417d8a201b5affb34b066b4f6e3cce778e29af6790f108f403faf508d2491d4",
+    "src/trader/config/keys.py": "fa7bc99f8de27aaf4d1428d84ab637954a57578d5fbe4edbb883df1e1500e680",
+    "src/trader/config/deferred.py": "7e15057ec785dfa88056cc1814ab94e9e51bd405865cb30f58da273b76077d9f",
+    "tests/unit/config/test_journal_keys.py": "4f3a0f94a74c95cc9db55ce74a675daa861946d782a3dbd2b890a772e17628d2",
+    "docs/evidence/step-1b/config-deferred-keys-and-bounds.md": "f008d1c71ea61bf9139dd0db8c4ea8fb31258e8a8f8f8162ea7f4e87d2b0fb15",
+    "tests/architecture/rules/scope.py": "c0d05ec63eeb0998cd480e1f8e018c6e2592c0eff1fe6cb2c7d7e4b1a6f270df",
+    "tests/architecture/test_tripwires.py": "f53a1d258f2f15bb8bf9cae9a71424b1669c4914c454509cc6f6716959662326",
+    "src/trader/store/writer_thread.py": "9f443e72ba28e2f205afc41c217d67f0b7aa56ae67aa5f66a8763cfbea12ef72",
+    "src/trader/store/journal_db.py": "3d1da0ef513e48755c5b5336cb0c95cdc3dc7a57c5a93d4855d10ebd2f2434a2"
+  },
+  "proof_sha256": "8027145ea538a45d0c1b12893cbf2d5bce27f5607cc3d409a76734df90f1f2d0",
+  "static": [
+    {
+      "tool": "ruff",
+      "exit": 0,
+      "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+    },
+    {
+      "tool": "format",
+      "exit": 0,
+      "sha256": "bc73a77dd86a8368b7787c2f9370d35f886cf551e8c354f321136d3dd1997b0a"
+    },
+    {
+      "tool": "mypy",
+      "exit": 0,
+      "sha256": "61a62a318fa6bf09a97778c351a33c9175e14fc182f248ae957f3efef9249a7b"
+    }
+  ],
+  "native_runs": 0,
+  "candidate_functions": {
+    "tests/unit/execution/test_ejournal.py": 17,
+    "tests/unit/execution/test_emergency_config.py": 6,
+    "tests/unit/execution/test_ej_replay.py": 8,
+    "tests/unit/config/test_journal_keys.py": 3
+  },
+  "selectors": [
+    "tests/unit/execution/test_ejournal.py",
+    "tests/unit/execution/test_emergency_config.py",
+    "tests/unit/execution/test_ej_replay.py",
+    "tests/unit/config/test_journal_keys.py",
+    "tests/unit/execution/test_journal_sink_contract.py::test_sink_reservation_is_key_idempotent_and_load_keys_is_a_detached_fence[EmergencyJournal]",
+    "tests/unit/execution/test_journal_sink_contract.py::test_sink_refuses_same_key_different_payload_without_turning_it_into_fallback[EmergencyJournal]",
+    "tests/unit/execution/test_journal_sink_contract.py::test_sink_client_id_is_unique_even_across_two_valid_dispatch_keys[EmergencyJournal]",
+    "tests/unit/execution/test_journal_sink_contract.py::test_sink_requires_reservation_before_mark_sent_or_note[EmergencyJournal]",
+    "tests/unit/execution/test_journal_sink_contract.py::test_sink_mark_sent_and_note_keep_the_existing_reservation_key[EmergencyJournal]",
+    "tests/unit/execution/test_journal_sink_contract.py::test_sink_reservation_is_key_idempotent_and_load_keys_is_a_detached_fence[VolatileJournal]",
+    "tests/unit/execution/test_journal_sink_contract.py::test_sink_refuses_same_key_different_payload_without_turning_it_into_fallback[VolatileJournal]",
+    "tests/unit/execution/test_journal_sink_contract.py::test_sink_client_id_is_unique_even_across_two_valid_dispatch_keys[VolatileJournal]",
+    "tests/unit/execution/test_journal_sink_contract.py::test_sink_requires_reservation_before_mark_sent_or_note[VolatileJournal]",
+    "tests/unit/execution/test_journal_sink_contract.py::test_sink_mark_sent_and_note_keep_the_existing_reservation_key[VolatileJournal]",
+    "tests/unit/execution/test_journal_sink_contract.py::test_sink_reservation_is_key_idempotent_and_load_keys_is_a_detached_fence[DbJournal]",
+    "tests/unit/execution/test_journal_sink_contract.py::test_sink_refuses_same_key_different_payload_without_turning_it_into_fallback[DbJournal]",
+    "tests/unit/execution/test_journal_sink_contract.py::test_sink_client_id_is_unique_even_across_two_valid_dispatch_keys[DbJournal]",
+    "tests/unit/execution/test_journal_sink_contract.py::test_sink_requires_reservation_before_mark_sent_or_note[DbJournal]",
+    "tests/unit/execution/test_journal_sink_contract.py::test_sink_mark_sent_and_note_keep_the_existing_reservation_key[DbJournal]",
+    "tests/unit/store/test_e4_journal.py::test_sigkill_between_committed_tx1_and_tx2_preserves_created_and_never_replays_send",
+    "tests/unit/store/test_e4_journal.py::test_client_collision_has_no_fallback_and_cannot_leave_orphan_audit",
+    "tests/unit/config/test_deferred_keys.py::test_no_key_is_both_registered_and_deferred",
+    "tests/unit/config/test_deferred_keys.py::test_execution_section_13_lists_nothing_that_is_neither_registered_nor_deferred",
+    "tests/unit/config/test_deferred_keys.py::test_the_evidence_table_is_the_rendering_of_the_code",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+    "tests/architecture/test_tripwires.py::test_no_float_in_a_money_field",
+    "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+    "tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src",
+    "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+    "tests/architecture/test_tripwires.py::test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations",
+    "tests/architecture/test_tripwires.py::test_phase_5_grants_are_pinned_by_identity_and_name_their_owner",
+    "tests/architecture/test_tripwires.py::test_e4_e5_class_definition_grants_do_not_follow_names_to_other_homes",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+    "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree"
+  ],
+  "not_done": [
+    "full RC-C01 configuration inventory and audit->EC->DB settings transaction integration",
+    "actual recovery entry gate/native exchange query integration",
+    "MERGED final line/readonly archival/retention (accepted L0 EjKind has no MERGED; no silent v1 change)",
+    "actual Notify/security observer composition beyond injected port",
+    "required E5 ARM/mutations/authoritative gates/integrated review/merge/deploy",
+    "full E4 and Phase5 acceptance"
+  ]
+}

@@ -1,0 +1,70 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_ejournal.py tests/unit/execution/test_emergency_config.py tests/unit/execution/test_ej_replay.py tests/unit/config/test_journal_keys.py tests/unit/execution/test_journal_sink_contract.py::test_sink_reservation_is_key_idempotent_and_load_keys_is_a_detached_fence[EmergencyJournal] tests/unit/execution/test_journal_sink_contract.py::test_sink_refuses_same_key_different_payload_without_turning_it_into_fallback[EmergencyJournal] tests/unit/execution/test_journal_sink_contract.py::test_sink_client_id_is_unique_even_across_two_valid_dispatch_keys[EmergencyJournal] tests/unit/execution/test_journal_sink_contract.py::test_sink_requires_reservation_before_mark_sent_or_note[EmergencyJournal] tests/unit/execution/test_journal_sink_contract.py::test_sink_mark_sent_and_note_keep_the_existing_reservation_key[EmergencyJournal] tests/unit/execution/test_journal_sink_contract.py::test_sink_reservation_is_key_idempotent_and_load_keys_is_a_detached_fence[VolatileJournal] tests/unit/execution/test_journal_sink_contract.py::test_sink_refuses_same_key_different_payload_without_turning_it_into_fallback[VolatileJournal] tests/unit/execution/test_journal_sink_contract.py::test_sink_client_id_is_unique_even_across_two_valid_dispatch_keys[VolatileJournal] tests/unit/execution/test_journal_sink_contract.py::test_sink_requires_reservation_before_mark_sent_or_note[VolatileJournal] tests/unit/execution/test_journal_sink_contract.py::test_sink_mark_sent_and_note_keep_the_existing_reservation_key[VolatileJournal] tests/unit/execution/test_journal_sink_contract.py::test_sink_reservation_is_key_idempotent_and_load_keys_is_a_detached_fence[DbJournal] tests/unit/execution/test_journal_sink_contract.py::test_sink_refuses_same_key_different_payload_without_turning_it_into_fallback[DbJournal] tests/unit/execution/test_journal_sink_contract.py::test_sink_client_id_is_unique_even_across_two_valid_dispatch_keys[DbJournal] tests/unit/execution/test_journal_sink_contract.py::test_sink_requires_reservation_before_mark_sent_or_note[DbJournal] tests/unit/execution/test_journal_sink_contract.py::test_sink_mark_sent_and_note_keep_the_existing_reservation_key[DbJournal] tests/unit/store/test_e4_journal.py::test_sigkill_between_committed_tx1_and_tx2_preserves_created_and_never_replays_send tests/unit/store/test_e4_journal.py::test_client_collision_has_no_fallback_and_cannot_leave_orphan_audit tests/unit/config/test_deferred_keys.py::test_no_key_is_both_registered_and_deferred tests/unit/config/test_deferred_keys.py::test_execution_section_13_lists_nothing_that_is_neither_registered_nor_deferred tests/unit/config/test_deferred_keys.py::test_the_evidence_table_is_the_rendering_of_the_code tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8 tests/architecture/test_tripwires.py::test_no_float_in_a_money_field tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module tests/architecture/test_tripwires.py::test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations tests/architecture/test_tripwires.py::test_phase_5_grants_are_pinned_by_identity_and_name_their_owner tests/architecture/test_tripwires.py::test_e4_e5_class_definition_grants_do_not_follow_names_to_other_homes tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree
+ERROR: found no collectors for /work/tests/unit/execution/test_journal_sink_contract.py::test_sink_reservation_is_key_idempotent_and_load_keys_is_a_detached_fence
+
+ERROR: found no collectors for /work/tests/unit/execution/test_journal_sink_contract.py::test_sink_refuses_same_key_different_payload_without_turning_it_into_fallback
+
+ERROR: found no collectors for /work/tests/unit/execution/test_journal_sink_contract.py::test_sink_client_id_is_unique_even_across_two_valid_dispatch_keys
+
+ERROR: found no collectors for /work/tests/unit/execution/test_journal_sink_contract.py::test_sink_requires_reservation_before_mark_sent_or_note
+
+ERROR: found no collectors for /work/tests/unit/execution/test_journal_sink_contract.py::test_sink_mark_sent_and_note_keep_the_existing_reservation_key
+
+ERROR: found no collectors for /work/tests/unit/execution/test_journal_sink_contract.py::test_sink_reservation_is_key_idempotent_and_load_keys_is_a_detached_fence
+
+ERROR: found no collectors for /work/tests/unit/execution/test_journal_sink_contract.py::test_sink_refuses_same_key_different_payload_without_turning_it_into_fallback
+
+ERROR: found no collectors for /work/tests/unit/execution/test_journal_sink_contract.py::test_sink_client_id_is_unique_even_across_two_valid_dispatch_keys
+
+ERROR: found no collectors for /work/tests/unit/execution/test_journal_sink_contract.py::test_sink_requires_reservation_before_mark_sent_or_note
+
+ERROR: found no collectors for /work/tests/unit/execution/test_journal_sink_contract.py::test_sink_mark_sent_and_note_keep_the_existing_reservation_key
+
+ERROR: found no collectors for /work/tests/unit/execution/test_journal_sink_contract.py::test_sink_reservation_is_key_idempotent_and_load_keys_is_a_detached_fence
+
+ERROR: found no collectors for /work/tests/unit/execution/test_journal_sink_contract.py::test_sink_refuses_same_key_different_payload_without_turning_it_into_fallback
+
+ERROR: found no collectors for /work/tests/unit/execution/test_journal_sink_contract.py::test_sink_client_id_is_unique_even_across_two_valid_dispatch_keys
+
+ERROR: found no collectors for /work/tests/unit/execution/test_journal_sink_contract.py::test_sink_requires_reservation_before_mark_sent_or_note
+
+ERROR: found no collectors for /work/tests/unit/execution/test_journal_sink_contract.py::test_sink_mark_sent_and_note_keep_the_existing_reservation_key
+
+
+==================================== ERRORS ====================================
+_____ ERROR collecting tests/unit/execution/test_journal_sink_contract.py ______
+tests/unit/execution/test_journal_sink_contract.py:16: in <module>
+    from tests.unit.execution.test_ejournal import physical, private_directory, safety_record
+<frozen importlib._bootstrap>:1371: in _find_and_load
+    ???
+<frozen importlib._bootstrap>:1342: in _find_and_load_unlocked
+    ???
+<frozen importlib._bootstrap>:938: in _load_unlocked
+    ???
+/opt/venv/lib/python3.14/site-packages/_pytest/assertion/rewrite.py:188: in exec_module
+    exec(co, module.__dict__)
+tests/unit/execution/test_ejournal.py:306: in <module>
+    [ordinary_record(), safety_record(origin=GateOrigin.AI), safety_record(safety_exit=False)],
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_ejournal.py:60: in safety_record
+    return ordinary_record(seed, **values)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_journal_model.py:118: in make_record
+    return journal.DispatchRecord(
+<string>:23: in __init__
+    ???
+src/trader_domain/exec_journal.py:272: in __post_init__
+    _request_binding(self.canonical_request, self.scope, self.key, self.client_id)
+src/trader_domain/exec_journal.py:215: in _request_binding
+    raise JournalModelError("JOURNAL_INVALID_REQUEST") from None
+E   trader_domain.exec_journal.JournalModelError: JOURNAL_INVALID_REQUEST
+=========================== short test summary info ============================
+ERROR tests/unit/execution/test_journal_sink_contract.py - trader_domain.exec...
+1 error in 1.51s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T22:56:12.956635+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 108340, "steps": {"snapshot": {"exit": 0, "seconds": 15.7, "tail": "{\"files\": 1477, \"directories\": 150, \"skipped\": 0}", "files": 1477, "directories": 150, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 4, "seconds": 3.4, "tail": "", "report": {"exit_status": 4, "outcomes": {"collect": 1}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_journal_sink_contract.py", "kind": "collect", "fingerprint": "e0fe3398fd11d18d6bbbbe0d32361f3fe4a5b785d3631740f58f7223e444b893", "lines": ["E   trader_domain.exec_journal.JournalModelError: JOURNAL_INVALID_REQUEST"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 4
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - collect: tests/unit/execution/test_journal_sink_contract.py
+RED P5-E5-FIRST-NEW-AND-AFFECTED: pytest-B: 3 finding(s)

@@ -1,0 +1,52 @@
+{
+ "label": "P5-E5-FIRST-NEW-AND-AFFECTED",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 4",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "collect: tests/unit/execution/test_journal_sink_contract.py"
+ ],
+ "started_utc": "2026-10-26T22:56:12.956635+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 108340,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 15.7,
+   "tail": "{\"files\": 1477, \"directories\": 150, \"skipped\": 0}",
+   "files": 1477,
+   "directories": 150,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 4,
+   "seconds": 3.4,
+   "tail": "",
+   "report": {
+    "exit_status": 4,
+    "outcomes": {
+     "collect": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/execution/test_journal_sink_contract.py",
+      "kind": "collect",
+      "fingerprint": "e0fe3398fd11d18d6bbbbe0d32361f3fe4a5b785d3631740f58f7223e444b893",
+      "lines": [
+       "E   trader_domain.exec_journal.JournalModelError: JOURNAL_INVALID_REQUEST"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

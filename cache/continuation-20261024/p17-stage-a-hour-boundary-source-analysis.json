@@ -1,0 +1,19 @@
+{
+  "type": "READ_ONLY_SOURCE_INFERENCE_NOT_CONFIRMED_CAUSE",
+  "pr": 26,
+  "delivered_comment_id": 6429218615,
+  "source_lines": {
+    "tests/unit/ctl/test_stage_a_wiring.py": [
+      223,
+      279,
+      299,
+      305,
+      307,
+      572,
+      575
+    ]
+  },
+  "failure_created_ns": 1793048401517564410,
+  "hypothesis": "RealSystemClockhourcanchangeafterone-timehistorybootstrap; idlefakeStreamtransportdoesnotrefreshH1. Existingstatisticsfailclosedconditionmaybecorrect; fixturemustpreparefreshnativehistorywithoutfakingclockorrelaxingpolicy. OwnerKimiinvestigates; no sourcechanges/rerunsbyROOT.",
+  "whole_gate": "RED retained"
+}

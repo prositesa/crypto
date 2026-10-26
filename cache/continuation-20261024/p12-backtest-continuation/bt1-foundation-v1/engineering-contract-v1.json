@@ -9,7 +9,8 @@
     "kind_rank": "enumeration order in P12 BT1 replay union, explicit v1",
     "rng_namespace": "SHA256 canonical [lab-splitmix64-v1,seed,experiment,trial,purpose], first8bytes bigendian; raw mixer matches primary",
     "wire": "strict frozen revalidated Pydantic; duplicate-key/fractional-number reader loads_strict; existing canonical_bytes and risk_records.plain_object",
-    "no_new_config_keys": true
+    "no_new_config_keys": true,
+    "derived_numeric_text_bound": "4096 rendered chars estimated from Decimal tuple before format; zero canonicalizes to0; no 40-digit raw bound applied to derived metrics; revalidate before serialization"
   },
   "required_future": "ARM seals/wholegate/mutations/integratedreview/actualreplayproducer, not accepted by focused BT1"
 }

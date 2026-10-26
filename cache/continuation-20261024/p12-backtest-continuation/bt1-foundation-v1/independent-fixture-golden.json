@@ -1,0 +1,113 @@
+{
+  "job": {
+    "experiment": {
+      "experiment_ref": "exp-synthetic",
+      "hypothesis": "closed-bar fixture only",
+      "rule_spec_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "param_spec_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "grid_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "universe_rule_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "window": {
+        "start_ns": 0,
+        "end_ns": 1000
+      },
+      "split_plan_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "models": {
+        "fill_model_version": "fill-v1",
+        "cost_model_version": "cost-v1",
+        "latency_model_version": "latency-v1"
+      },
+      "seeds": [
+        7
+      ],
+      "success_keys": [
+        "expectancy_r"
+      ],
+      "origin": "USER"
+    },
+    "trial_ref": "trial-0001",
+    "parameters_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "shard": 0,
+    "context": {
+      "models": {
+        "fill_model_version": "fill-v1",
+        "cost_model_version": "cost-v1",
+        "latency_model_version": "latency-v1"
+      },
+      "data_tier": "T0",
+      "data_manifest_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "limit_set_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "code_version": {
+        "src_tree_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "lock_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "cpython_version": "3.14.8",
+        "libmpdec_version": "4.0.1"
+      },
+      "seed": 7,
+      "book": "BACKTEST",
+      "calibration": "UNCALIBRATED",
+      "calibration_ref": null,
+      "hypothetical": true,
+      "labels": [
+        "ESTIMATE"
+      ]
+    }
+  },
+  "manifest": {
+    "job_sha256": "4e57e23c121a1b02fc6116530743a5425238df5833ba3dc3c8a7b6c637ca112a",
+    "data_manifest_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "code_version": {
+      "src_tree_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "lock_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "cpython_version": "3.14.8",
+      "libmpdec_version": "4.0.1"
+    },
+    "models": {
+      "fill_model_version": "fill-v1",
+      "cost_model_version": "cost-v1",
+      "latency_model_version": "latency-v1"
+    },
+    "seeds": [
+      7
+    ]
+  },
+  "report": {
+    "kind": "REPORT",
+    "experiment_ref": "exp-synthetic",
+    "trial_ref": "trial-0001",
+    "sequence": 0,
+    "context": {
+      "models": {
+        "fill_model_version": "fill-v1",
+        "cost_model_version": "cost-v1",
+        "latency_model_version": "latency-v1"
+      },
+      "data_tier": "T0",
+      "data_manifest_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "limit_set_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "code_version": {
+        "src_tree_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "lock_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "cpython_version": "3.14.8",
+        "libmpdec_version": "4.0.1"
+      },
+      "seed": 7,
+      "book": "BACKTEST",
+      "calibration": "UNCALIBRATED",
+      "calibration_ref": null,
+      "hypothetical": true,
+      "labels": [
+        "ESTIMATE"
+      ]
+    },
+    "trade_count": 2,
+    "metrics": [
+      {
+        "name": "expectancy_r",
+        "value": "0.125"
+      }
+    ]
+  },
+  "seal": "f4d32df257f99d4fe1fb3316ca2b89c50643f84f09abb7e554209480f971493f",
+  "method": "stdlib explicit literal dictionaries only, no product imports/actualdata"
+}

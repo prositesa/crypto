@@ -1152,3 +1152,12 @@ The user reaffirmed that EACH connected eligible brain has its own specialist ag
 ### 2026-10-26 implementation reconciliation of the existing automatic-unlock approval
 
 No new user decision: the Linux port approvals2026-10-15 row already selects RouterOS container environment as the automatic vault-master bootstrap source. The derived Linux-plan global Config.Env prohibition contradicted that chosen source. ROOT reconciled the existing plan and precedence notes to distinguish trusted runtime bootstrap metadata from prohibited baked-image/application/log/child-environment secrets, after independent audits b6422cd1/498dbeba. Actual root/admin visibility and denial to other roles still need native evidence; old C3 is not relabelled PASS. This changes no SafeBox LOCKED/boundary assertion or vault backend, grants no AI access and does not authorize LIVE or paid calls.
+
+
+## 2026-10-26 — Start Phase 17 portal in isolated contract files
+
+User: «أفضل بداية لكيمي حاليًا المرحلة 17: البورتال، بملفات محددة وعقود بيانات واضحة، بينما نكمل التنفيذ وربط العقول. هذا أوفر من دخوله على ملفات نشتغل عليها الآن أو محاولة النشر النهائي قبل جاهزية التشغيل».
+
+Start Kimi Code on Phase 17 portal work in specifically claimed files with explicit data contracts while execution and brain wiring continue in their existing lanes. The first bounded slice is the pure L0 display kernel in NEW `src/trader_domain/portal_view.py` and NEW `tests/unit/domain/test_portal_view.py`, on a separate branch/worktree. It excludes contended execution/brain/config files, portal routes, credential handling, final deployment and production wiring.
+
+This scheduling choice does not mark earlier phases, FN0 or Phase 17 accepted and does not waive dependency validation, authoritative gates, ARM qualification, independent integrated review, verified merge or release/deployment requirements. No LIVE/paid request or secret access is authorized.

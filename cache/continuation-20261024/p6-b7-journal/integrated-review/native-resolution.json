@@ -1,0 +1,57 @@
+{
+  "actual_native": {
+    "actualWT_at_start_byteexact_ROOT_receipt": true,
+    "breakdown": "34new journal +15affected native contract selectors +10 ROOT architecture/metadata guards; no old B0 cohort replay",
+    "deselected": 0,
+    "failures": [],
+    "install_exit": 0,
+    "leg": "B",
+    "machine": "x86_64",
+    "outcomes": {
+      "passed": 59
+    },
+    "python": "3.14.8",
+    "raw_sha256": "2b5b24452c369b1a107a74a647608d67da4e43151ab734e06a3bb00c1acb5c8e",
+    "result_sha256": "e9956424b26bf4a3a67dd1148949cc5c6e1c358ffdbe32626530a42a4f72862f",
+    "selection": "===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_journal.py tests/architecture/test_import_contracts.py::test_session_options_cover_every_project_package_and_external_imports tests/architecture/test_import_contracts.py::test_contracts_are_exactly_the_documented_set tests/architecture/test_import_contracts.py::test_the_contract_ids_are_the_pinned_set tests/architecture/test_import_contracts.py::test_contract_options_match_the_documented_module_lists[AR-B-10-AGENT] tests/architecture/test_import_contracts.py::test_no_contract_ignores_an_import[AR-B-10-AGENT] tests/architecture/test_import_contracts.py::test_every_contract_names_its_rule_when_broken[AR-B-10-AGENT] tests/architecture/test_import_contracts.py::test_every_contract_has_a_violating_fixture tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree tests/architecture/test_import_contracts.py::test_violating_fixture_breaks_exactly_its_contract[AR-B-10-AGENT] tests/architecture/test_import_contracts.py::test_the_empty_mirror_keeps_every_contract tests/architecture/test_import_contracts.py::test_internal_contract_modules_exist_or_are_exact_future_phase_5_targets tests/architecture/test_import_contracts.py::test_the_market_data_contracts_close_the_doors_their_first_lists_left_open[P5 agent to execution] tests/architecture/test_import_contracts.py::test_brain_agent_contract_is_native_and_has_the_exact_primary_import_boundary tests/architecture/test_import_contracts.py::test_brain_agent_contract_rejects_a_forbidden_core_import_through_an_indirect_module tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach tests/architecture/test_tripwires.py::test_package_docstrings_name_the_owner_phase_that_the_scope_table_uses tests/architecture/test_tripwires.py::test_the_early_brain_grants_name_a_file_that_exists_and_the_plan tests/architecture/test_tripwires.py::test_the_early_brain_adds_exactly_its_pinned_restricted_grants tests/architecture/test_tripwires.py::test_the_early_brain_packages_are_new_exist_and_name_the_plan tests/architecture/test_tripwires.py::test_packages_that_a_later_phase_owns_are_empty tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8 tests/unit/brain/test_prep_grok.py::test_scope_adds_only_grok_and_the_exact_local_attestd_link",
+    "skips": {},
+    "snapshot_files": 1422,
+    "snapshot_skipped": 0,
+    "source_unchanged_ROOT_receipt": true,
+    "started_utc": "2026-10-26T01:34:03.628668+00:00"
+  },
+  "all1422_source_hashes_independently_match_manifest": true,
+  "archive_manifest_sha256": "5f03159665caa7920e4d2b66746f89d85b7b7121a7a78f49e75f358dfa6be54a",
+  "archive_zip_sha256": "a03406445455027a3a7c47836248a0050c92eaf522f6dab602e56a37ea2491b2",
+  "bounded_acceptance": [
+    "Required fsync-before-publication/native replay/semantic checkpoints/flock/real SIGTERM owner tests actually passed on reviewed source",
+    "Native AR-B-10 real-tree/direct and indirect negative controls, exact19 target pins and exact old dual P5 witness passed",
+    "Affected package/grant/clock/text architecture guards passed on coherent source; original grants/restricted rows remain qualified from retained source review"
+  ],
+  "extends_contract_resolution_sha256": "269d448e1d53755f526c78c14d6e841a9e1175b9d661b6d4396ba1b3d6caabaf",
+  "extends_source_review_sha256": "857f9eb55867a579f3946a97dab99f4b95be87153efc250f51b7e5febebd13b4",
+  "limits": [
+    "This closes only the delivered Journal+mandatory AR-B-10 bounded slice with ROOT metadata. No full B7/Phase6 acceptance or merge is inferred.",
+    "state_digest must still be supplied by trusted actual Core production composition; test reducer is synthetic only.",
+    "No independent expected tip: valid final-prefix rollback remains undetectable and unclaimed.",
+    "ProviderBook/Admin/Budgets/link-server/L8/RootPolicy/portal/production integration, required full gates/deployment/release remain OPEN."
+  ],
+  "native_runs_replayed_by_reviewer": 0,
+  "native_source": "411bb7563c4377bc0c0af4877216bb8fcceb7e99",
+  "open_findings": [],
+  "reviewed9_source_hashes": {
+    "pyproject.toml": "3b41da6f2300511de712b2e2f074854f67b65e69f4d37472fc3b6ba86435f711",
+    "src/trader/agent/brain/__init__.py": "a05cc289cf15cbd9eb809d026f08d5427d4ad58b4284690126ccfa945d42bcbf",
+    "src/trader/agent/brain/journal.py": "f7fdcf16ef3877afd17817023dd3f7d4b2afc90dca0014d4c02b905835de4cfc",
+    "tests/architecture/rules/contracts.py": "e774bf41fb30ae4cefd9bcf7127ccd8b2ee491fae547d1ab06086f8704e723ff",
+    "tests/architecture/rules/scope_brain.py": "6964e07b6486f9269cece1ec8c9e2e1ecd8bd9264eccec94958cbc1f0f37c938",
+    "tests/architecture/test_import_contracts.py": "8492cc29b82d472f921c396ed580ccb5583358bae6e8c4d8ed4d109134578f0a",
+    "tests/architecture/test_tripwires.py": "5cae53874b105c73280fd2f5d73566783b527da3461377d66bef6b0ab5f4c09c",
+    "tests/unit/brain/test_journal.py": "c766e418eed1901549de4f511eecfce9ad86e86c60dccf5f45ccf1e790269276",
+    "tests/unit/brain/test_prep_grok.py": "ebc184306c4f6687e5ae16f74f3034c64e7236750aa9eb0fe2e4ab7426e9a741"
+  },
+  "reviewer": "Codex /root/e1_guard_final_review",
+  "schema": 1,
+  "source_docs_Git_native_edits_or_runs_by_reviewer": 0,
+  "status": "BOUNDED_JOURNAL_AR_B10_CLOSED0_ACTUAL_FIRST59"
+}

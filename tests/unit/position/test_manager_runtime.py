@@ -41,6 +41,7 @@ from trader_domain.clock import NS_PER_S
 from trader_domain.contract_family import ContractVenue
 from trader_domain.manage_vocab import (
     EvidenceKind,
+    FundingModel,
     ExitCategory,
     ManageAction,
     ReviewDirective,
@@ -188,6 +189,7 @@ def _trade() -> ManagedTrade:
         trade_ref=TRADE_ID,
         entry=entry,
         profile=make_profile(trail=TrailSpec(exchange_trail=False)),
+        funding_model=FundingModel.DISCRETE,
         filters=make_filters(),
         fill_ns=FILL_NS,
         entry_client_id=CLIENT_ORDER_ID,
@@ -690,16 +692,11 @@ def test_clock_regression_and_future_facts_never_dispatch() -> None:
     asyncio.run(scenario())
 
 
-def test_kraken_discrete_funding_facts_are_not_misapplied_to_continuous_model() -> None:
+def test_continuous_model_rejects_discrete_facts_without_venue_branching() -> None:
     async def scenario() -> None:
         manager, clock, _, execution, _ = _runtime()
         trade = _trade()
-        trade = replace(
-            trade,
-            entry=trade.entry.model_copy(
-                update={"venue": ContractVenue.KRAKEN_PF, "symbol": "PF_XBTUSD"}
-            ),
-        )
+        trade = replace(trade, funding_model=FundingModel.CONTINUOUS_HOURLY)
         await manager.open(trade)
         event = _event()
         with pytest.raises(ValueError, match="continuous hourly"):

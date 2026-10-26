@@ -1,0 +1,19 @@
+too-many-return-statements: Too many return statements (9 > 6)
+   --> tests\architecture\rules\plans_static.py:333:5
+    |
+333 | def _annotation_names(annotation: ast.AST, resolver: Resolver) -> list[str]:
+    |     ^^^^^^^^^^^^^^^^^
+334 |     if isinstance(annotation, ast.Name | ast.Attribute):
+335 |         name = resolver.qualified(annotation)
+    |
+
+too-many-return-statements: Too many return statements (8 > 6)
+   --> tests\architecture\rules\plans_static.py:521:5
+    |
+521 | def _owner_step(node: ast.AST, child: ast.AST) -> tuple[list[str], bool]:
+    |     ^^^^^^^^^^^
+522 |     if isinstance(node, ast.Dict):
+523 |         return _dictionary_owner(node, child), False
+    |
+
+Found 2 errors.

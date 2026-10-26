@@ -1,0 +1,512 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/position/test_manager_runtime.py
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF...                           [100%]
+=================================== FAILURES ===================================
+__________ test_first_fill_is_journalled_and_profile_frozen_on_reopen __________
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+______ test_prepare_before_risk_and_submit_ack_does_not_move_actual_stop _______
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+_____ test_confirmed_stop_commits_then_rate_limit_and_state_version_apply ______
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+____________ test_duplicate_event_and_pending_action_never_resubmit ____________
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+____________ test_journal_failure_prevents_risk_and_execution_calls ____________
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+_______________ test_risk_result_must_bind_actual_intent[intent] _______________
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+________________ test_risk_result_must_bind_actual_intent[book] ________________
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+_______________ test_risk_result_must_bind_actual_intent[venue] ________________
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+________________ test_risk_result_must_bind_actual_intent[dry] _________________
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+___________ test_rejected_risk_result_is_journalled_without_dispatch ___________
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+_____ test_lost_response_recovery_queries_status_without_guessing_not_sent _____
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+__________ test_only_proven_not_sent_allows_same_id_retry_after_crash __________
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+________________ test_ack_cannot_later_be_treated_as_never_sent ________________
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+____ test_exchange_clock_deadline_fires_on_tick_and_pending_close_is_unique ____
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+______ test_cumulative_partial_close_and_terminal_progress_are_idempotent ______
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+_ test_malformed_execution_progress_leaves_committed_state_unchanged[non_exit_fill] _
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+_ test_malformed_execution_progress_leaves_committed_state_unchanged[overfill] _
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+_ test_malformed_execution_progress_leaves_committed_state_unchanged[wrong_intent] _
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+_ test_malformed_execution_progress_leaves_committed_state_unchanged[wrong_stop] _
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+_ test_malformed_execution_progress_leaves_committed_state_unchanged[completion_no_stop] _
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+__________ test_guard_owned_symbol_has_no_manager_dispatch[EMERGENCY] __________
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+___________ test_guard_owned_symbol_has_no_manager_dispatch[FROZEN] ____________
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+_________ test_guard_owned_symbol_has_no_manager_dispatch[QUARANTINED] _________
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+_________ test_guard_owned_symbol_has_no_manager_dispatch[UNPROTECTED] _________
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+_ test_protection_failure_stands_down_for_guard_even_if_event_says_active[PROTECTION_MISSING] _
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+_ test_protection_failure_stands_down_for_guard_even_if_event_says_active[STOP_TRIGGERED] _
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+__________ test_only_closed_bar_enables_chandelier_fixed_stop_remains __________
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+_________ test_stale_review_is_recorded_and_code_deadline_still_closes _________
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+______ test_data_invalidation_closes_and_sample_invalidation_cannot_close ______
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+____ test_external_tp_fill_resizes_cover_and_duplicate_delivery_is_ignored _____
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+______ test_only_shorter_deadline_and_event_current_version_are_accepted _______
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+_________ test_snapshot_and_port_values_do_not_alias_journalled_state __________
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+_________ test_invalid_adoption_is_refused_by_native_contract[manual] __________
+
+case = 'manual'
+
+    @pytest.mark.parametrize("case", ["manual", "direction", "stop", "bad_trade"])
+    def test_invalid_adoption_is_refused_by_native_contract(case: str) -> None:
+>       trade = _trade()
+                ^^^^^^^^
+
+tests/unit/position/test_manager_runtime.py:565: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/position/test_manager_runtime.py:185: in _trade
+    return ManagedTrade(
+<string>:9: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ManagedTrade(trade_ref='trd_01JA0000000000000000000000', entry=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<Int...ional=Decimal('5'), contract_size=None), fill_ns=1760000000000000000, entry_client_id='ent-01JB0000000000000000000000')
+
+    def __post_init__(self) -> None:
+>       entry = TradeIntent.model_validate(self.entry.model_dump())
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 4 validation errors for TradeIntent
+E       entry_price
+E         Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('100'), input_type=Decimal]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E       sizing.value
+E         Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('0.005'), input_type=Decimal]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E       protection.stop.trigger_price
+E         Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('98'), input_type=Decimal]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E       invalidation_price
+E         Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('81000.00'), input_type=Decimal]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+src/trader/positions/manager.py:142: ValidationError
+________ test_invalid_adoption_is_refused_by_native_contract[direction] ________
+
+case = 'direction'
+
+    @pytest.mark.parametrize("case", ["manual", "direction", "stop", "bad_trade"])
+    def test_invalid_adoption_is_refused_by_native_contract(case: str) -> None:
+>       trade = _trade()
+                ^^^^^^^^
+
+tests/unit/position/test_manager_runtime.py:565: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/position/test_manager_runtime.py:185: in _trade
+    return ManagedTrade(
+<string>:9: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ManagedTrade(trade_ref='trd_01JA0000000000000000000000', entry=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<Int...ional=Decimal('5'), contract_size=None), fill_ns=1760000000000000000, entry_client_id='ent-01JB0000000000000000000000')
+
+    def __post_init__(self) -> None:
+>       entry = TradeIntent.model_validate(self.entry.model_dump())
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 4 validation errors for TradeIntent
+E       entry_price
+E         Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('100'), input_type=Decimal]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E       sizing.value
+E         Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('0.005'), input_type=Decimal]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E       protection.stop.trigger_price
+E         Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('98'), input_type=Decimal]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E       invalidation_price
+E         Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('81000.00'), input_type=Decimal]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+src/trader/positions/manager.py:142: ValidationError
+__________ test_invalid_adoption_is_refused_by_native_contract[stop] ___________
+
+case = 'stop'
+
+    @pytest.mark.parametrize("case", ["manual", "direction", "stop", "bad_trade"])
+    def test_invalid_adoption_is_refused_by_native_contract(case: str) -> None:
+>       trade = _trade()
+                ^^^^^^^^
+
+tests/unit/position/test_manager_runtime.py:565: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/position/test_manager_runtime.py:185: in _trade
+    return ManagedTrade(
+<string>:9: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ManagedTrade(trade_ref='trd_01JA0000000000000000000000', entry=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<Int...ional=Decimal('5'), contract_size=None), fill_ns=1760000000000000000, entry_client_id='ent-01JB0000000000000000000000')
+
+    def __post_init__(self) -> None:
+>       entry = TradeIntent.model_validate(self.entry.model_dump())
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 4 validation errors for TradeIntent
+E       entry_price
+E         Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('100'), input_type=Decimal]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E       sizing.value
+E         Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('0.005'), input_type=Decimal]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E       protection.stop.trigger_price
+E         Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('98'), input_type=Decimal]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E       invalidation_price
+E         Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('81000.00'), input_type=Decimal]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+src/trader/positions/manager.py:142: ValidationError
+________ test_invalid_adoption_is_refused_by_native_contract[bad_trade] ________
+
+case = 'bad_trade'
+
+    @pytest.mark.parametrize("case", ["manual", "direction", "stop", "bad_trade"])
+    def test_invalid_adoption_is_refused_by_native_contract(case: str) -> None:
+>       trade = _trade()
+                ^^^^^^^^
+
+tests/unit/position/test_manager_runtime.py:565: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/position/test_manager_runtime.py:185: in _trade
+    return ManagedTrade(
+<string>:9: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ManagedTrade(trade_ref='trd_01JA0000000000000000000000', entry=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<Int...ional=Decimal('5'), contract_size=None), fill_ns=1760000000000000000, entry_client_id='ent-01JB0000000000000000000000')
+
+    def __post_init__(self) -> None:
+>       entry = TradeIntent.model_validate(self.entry.model_dump())
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 4 validation errors for TradeIntent
+E       entry_price
+E         Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('100'), input_type=Decimal]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E       sizing.value
+E         Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('0.005'), input_type=Decimal]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E       protection.stop.trigger_price
+E         Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('98'), input_type=Decimal]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+E       invalidation_price
+E         Value error, a price, quantity or fraction is a decimal string such as "0.25" [type=value_error, input_value=Decimal('81000.00'), input_type=Decimal]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+src/trader/positions/manager.py:142: ValidationError
+_________ test_future_first_fill_is_refused_before_journal_or_dispatch _________
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+____________ test_clock_regression_and_future_facts_never_dispatch _____________
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+__ test_kraken_discrete_funding_facts_are_not_misapplied_to_continuous_model ___
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+________ test_concurrent_duplicate_deliveries_have_one_durable_dispatch ________
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+_______ test_review_reduce_uses_existing_merge_and_partial_fill_progress _______
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+_ test_live_stopped_persists_wind_down_and_code_exit_does_not_wait_for_brains __
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+_____ test_external_fill_preserves_more_than_context_precision_of_quantity _____
+async def functions are not natively supported.
+You need to install a suitable plugin for your async framework, for example:
+  - anyio
+  - pytest-asyncio
+  - pytest-tornasync
+  - pytest-trio
+  - pytest-twisted
+=========================== short test summary info ============================
+FAILED tests/unit/position/test_manager_runtime.py::test_first_fill_is_journalled_and_profile_frozen_on_reopen
+FAILED tests/unit/position/test_manager_runtime.py::test_prepare_before_risk_and_submit_ack_does_not_move_actual_stop
+FAILED tests/unit/position/test_manager_runtime.py::test_confirmed_stop_commits_then_rate_limit_and_state_version_apply
+FAILED tests/unit/position/test_manager_runtime.py::test_duplicate_event_and_pending_action_never_resubmit
+FAILED tests/unit/position/test_manager_runtime.py::test_journal_failure_prevents_risk_and_execution_calls
+FAILED tests/unit/position/test_manager_runtime.py::test_risk_result_must_bind_actual_intent[intent]
+FAILED tests/unit/position/test_manager_runtime.py::test_risk_result_must_bind_actual_intent[book]
+FAILED tests/unit/position/test_manager_runtime.py::test_risk_result_must_bind_actual_intent[venue]
+FAILED tests/unit/position/test_manager_runtime.py::test_risk_result_must_bind_actual_intent[dry]
+FAILED tests/unit/position/test_manager_runtime.py::test_rejected_risk_result_is_journalled_without_dispatch
+FAILED tests/unit/position/test_manager_runtime.py::test_lost_response_recovery_queries_status_without_guessing_not_sent
+FAILED tests/unit/position/test_manager_runtime.py::test_only_proven_not_sent_allows_same_id_retry_after_crash
+FAILED tests/unit/position/test_manager_runtime.py::test_ack_cannot_later_be_treated_as_never_sent
+FAILED tests/unit/position/test_manager_runtime.py::test_exchange_clock_deadline_fires_on_tick_and_pending_close_is_unique
+FAILED tests/unit/position/test_manager_runtime.py::test_cumulative_partial_close_and_terminal_progress_are_idempotent
+FAILED tests/unit/position/test_manager_runtime.py::test_malformed_execution_progress_leaves_committed_state_unchanged[non_exit_fill]
+FAILED tests/unit/position/test_manager_runtime.py::test_malformed_execution_progress_leaves_committed_state_unchanged[overfill]
+FAILED tests/unit/position/test_manager_runtime.py::test_malformed_execution_progress_leaves_committed_state_unchanged[wrong_intent]
+FAILED tests/unit/position/test_manager_runtime.py::test_malformed_execution_progress_leaves_committed_state_unchanged[wrong_stop]
+FAILED tests/unit/position/test_manager_runtime.py::test_malformed_execution_progress_leaves_committed_state_unchanged[completion_no_stop]
+FAILED tests/unit/position/test_manager_runtime.py::test_guard_owned_symbol_has_no_manager_dispatch[EMERGENCY]
+FAILED tests/unit/position/test_manager_runtime.py::test_guard_owned_symbol_has_no_manager_dispatch[FROZEN]
+FAILED tests/unit/position/test_manager_runtime.py::test_guard_owned_symbol_has_no_manager_dispatch[QUARANTINED]
+FAILED tests/unit/position/test_manager_runtime.py::test_guard_owned_symbol_has_no_manager_dispatch[UNPROTECTED]
+FAILED tests/unit/position/test_manager_runtime.py::test_protection_failure_stands_down_for_guard_even_if_event_says_active[PROTECTION_MISSING]
+FAILED tests/unit/position/test_manager_runtime.py::test_protection_failure_stands_down_for_guard_even_if_event_says_active[STOP_TRIGGERED]
+FAILED tests/unit/position/test_manager_runtime.py::test_only_closed_bar_enables_chandelier_fixed_stop_remains
+FAILED tests/unit/position/test_manager_runtime.py::test_stale_review_is_recorded_and_code_deadline_still_closes
+FAILED tests/unit/position/test_manager_runtime.py::test_data_invalidation_closes_and_sample_invalidation_cannot_close
+FAILED tests/unit/position/test_manager_runtime.py::test_external_tp_fill_resizes_cover_and_duplicate_delivery_is_ignored
+FAILED tests/unit/position/test_manager_runtime.py::test_only_shorter_deadline_and_event_current_version_are_accepted
+FAILED tests/unit/position/test_manager_runtime.py::test_snapshot_and_port_values_do_not_alias_journalled_state
+FAILED tests/unit/position/test_manager_runtime.py::test_invalid_adoption_is_refused_by_native_contract[manual]
+FAILED tests/unit/position/test_manager_runtime.py::test_invalid_adoption_is_refused_by_native_contract[direction]
+FAILED tests/unit/position/test_manager_runtime.py::test_invalid_adoption_is_refused_by_native_contract[stop]
+FAILED tests/unit/position/test_manager_runtime.py::test_invalid_adoption_is_refused_by_native_contract[bad_trade]
+FAILED tests/unit/position/test_manager_runtime.py::test_future_first_fill_is_refused_before_journal_or_dispatch
+FAILED tests/unit/position/test_manager_runtime.py::test_clock_regression_and_future_facts_never_dispatch
+FAILED tests/unit/position/test_manager_runtime.py::test_kraken_discrete_funding_facts_are_not_misapplied_to_continuous_model
+FAILED tests/unit/position/test_manager_runtime.py::test_concurrent_duplicate_deliveries_have_one_durable_dispatch
+FAILED tests/unit/position/test_manager_runtime.py::test_review_reduce_uses_existing_merge_and_partial_fill_progress
+FAILED tests/unit/position/test_manager_runtime.py::test_live_stopped_persists_wind_down_and_code_exit_does_not_wait_for_brains
+FAILED tests/unit/position/test_manager_runtime.py::test_external_fill_preserves_more_than_context_precision_of_quantity
+43 failed, 3 passed in 1.04s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T21:33:21.550835+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 86492, "steps": {"snapshot": {"exit": 0, "seconds": 12.2, "tail": "{\"files\": 1474, \"directories\": 154, \"skipped\": 0}", "files": 1474, "directories": 154, "skipped": 0}, "install": {"exit": 0, "seconds": 6.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 4.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 43, "passed": 3}, "deselected": 0, "failures": [{"id": "tests/unit/position/test_manager_runtime.py::test_first_fill_is_journalled_and_profile_frozen_on_reopen", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_prepare_before_risk_and_submit_ack_does_not_move_actual_stop", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_confirmed_stop_commits_then_rate_limit_and_state_version_apply", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_duplicate_event_and_pending_action_never_resubmit", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_journal_failure_prevents_risk_and_execution_calls", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_risk_result_must_bind_actual_intent[intent]", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_risk_result_must_bind_actual_intent[book]", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_risk_result_must_bind_actual_intent[venue]", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_risk_result_must_bind_actual_intent[dry]", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_rejected_risk_result_is_journalled_without_dispatch", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_lost_response_recovery_queries_status_without_guessing_not_sent", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_only_proven_not_sent_allows_same_id_retry_after_crash", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_ack_cannot_later_be_treated_as_never_sent", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_exchange_clock_deadline_fires_on_tick_and_pending_close_is_unique", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_cumulative_partial_close_and_terminal_progress_are_idempotent", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_malformed_execution_progress_leaves_committed_state_unchanged[non_exit_fill]", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_malformed_execution_progress_leaves_committed_state_unchanged[overfill]", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_malformed_execution_progress_leaves_committed_state_unchanged[wrong_intent]", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_malformed_execution_progress_leaves_committed_state_unchanged[wrong_stop]", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_malformed_execution_progress_leaves_committed_state_unchanged[completion_no_stop]", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_guard_owned_symbol_has_no_manager_dispatch[EMERGENCY]", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_guard_owned_symbol_has_no_manager_dispatch[FROZEN]", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_guard_owned_symbol_has_no_manager_dispatch[QUARANTINED]", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_guard_owned_symbol_has_no_manager_dispatch[UNPROTECTED]", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_protection_failure_stands_down_for_guard_even_if_event_says_active[PROTECTION_MISSING]", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_protection_failure_stands_down_for_guard_even_if_event_says_active[STOP_TRIGGERED]", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_only_closed_bar_enables_chandelier_fixed_stop_remains", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_stale_review_is_recorded_and_code_deadline_still_closes", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_data_invalidation_closes_and_sample_invalidation_cannot_close", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_external_tp_fill_resizes_cover_and_duplicate_delivery_is_ignored", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_only_shorter_deadline_and_event_current_version_are_accepted", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_snapshot_and_port_values_do_not_alias_journalled_state", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_invalid_adoption_is_refused_by_native_contract[manual]", "kind": "failed", "fingerprint": "c4d269eeeecd27794f69941b6db8e504025c13162c8faa5d281fac56b4c24439", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 4 validation errors for TradeIntent", "E       entry_price", "E         Value error, a price, quantity or fraction is a decimal string such as \"0.25\" [type=value_error, input_value=Decimal('100'), input_type=Decimal]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error", "E       sizing.value", "E         Value error, a price, quantity or fraction is a decimal string such as \"0.25\" [type=value_error, input_value=Decimal('0.005'), input_type=Decimal]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error", "E       protection.stop.trigger_price", "E         Value error, a price, quantity or fraction is a decimal string such as \"0.25\" [type=value_error, input_value=Decimal('98'), input_type=Decimal]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error", "E       invalidation_price", "E         Value error, a price, quantity or fraction is a decimal string such as \"0.25\" [type=value_error, input_value=Decimal('81000.00'), input_type=Decimal]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_invalid_adoption_is_refused_by_native_contract[direction]", "kind": "failed", "fingerprint": "c4d269eeeecd27794f69941b6db8e504025c13162c8faa5d281fac56b4c24439", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 4 validation errors for TradeIntent", "E       entry_price", "E         Value error, a price, quantity or fraction is a decimal string such as \"0.25\" [type=value_error, input_value=Decimal('100'), input_type=Decimal]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error", "E       sizing.value", "E         Value error, a price, quantity or fraction is a decimal string such as \"0.25\" [type=value_error, input_value=Decimal('0.005'), input_type=Decimal]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error", "E       protection.stop.trigger_price", "E         Value error, a price, quantity or fraction is a decimal string such as \"0.25\" [type=value_error, input_value=Decimal('98'), input_type=Decimal]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error", "E       invalidation_price", "E         Value error, a price, quantity or fraction is a decimal string such as \"0.25\" [type=value_error, input_value=Decimal('81000.00'), input_type=Decimal]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_invalid_adoption_is_refused_by_native_contract[stop]", "kind": "failed", "fingerprint": "c4d269eeeecd27794f69941b6db8e504025c13162c8faa5d281fac56b4c24439", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 4 validation errors for TradeIntent", "E       entry_price", "E         Value error, a price, quantity or fraction is a decimal string such as \"0.25\" [type=value_error, input_value=Decimal('100'), input_type=Decimal]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error", "E       sizing.value", "E         Value error, a price, quantity or fraction is a decimal string such as \"0.25\" [type=value_error, input_value=Decimal('0.005'), input_type=Decimal]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error", "E       protection.stop.trigger_price", "E         Value error, a price, quantity or fraction is a decimal string such as \"0.25\" [type=value_error, input_value=Decimal('98'), input_type=Decimal]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error", "E       invalidation_price", "E         Value error, a price, quantity or fraction is a decimal string such as \"0.25\" [type=value_error, input_value=Decimal('81000.00'), input_type=Decimal]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_invalid_adoption_is_refused_by_native_contract[bad_trade]", "kind": "failed", "fingerprint": "c4d269eeeecd27794f69941b6db8e504025c13162c8faa5d281fac56b4c24439", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 4 validation errors for TradeIntent", "E       entry_price", "E         Value error, a price, quantity or fraction is a decimal string such as \"0.25\" [type=value_error, input_value=Decimal('100'), input_type=Decimal]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error", "E       sizing.value", "E         Value error, a price, quantity or fraction is a decimal string such as \"0.25\" [type=value_error, input_value=Decimal('0.005'), input_type=Decimal]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error", "E       protection.stop.trigger_price", "E         Value error, a price, quantity or fraction is a decimal string such as \"0.25\" [type=value_error, input_value=Decimal('98'), input_type=Decimal]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error", "E       invalidation_price", "E         Value error, a price, quantity or fraction is a decimal string such as \"0.25\" [type=value_error, input_value=Decimal('81000.00'), input_type=Decimal]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_future_first_fill_is_refused_before_journal_or_dispatch", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_clock_regression_and_future_facts_never_dispatch", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_kraken_discrete_funding_facts_are_not_misapplied_to_continuous_model", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_concurrent_duplicate_deliveries_have_one_durable_dispatch", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_review_reduce_uses_existing_merge_and_partial_fill_progress", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_live_stopped_persists_wind_down_and_code_exit_does_not_wait_for_brains", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_external_fill_preserves_more_than_context_precision_of_quantity", "kind": "failed", "fingerprint": "2319138ee08d56bbd56ec8f017976c80a8bab52039e61454a7cea42b036e934d", "lines": ["async def functions are not natively supported.", "You need to install a suitable plugin for your async framework, for example:", "  - anyio", "  - pytest-asyncio", "  - pytest-tornasync", "  - pytest-trio", "  - pytest-twisted"]}], "skips": {}}}}}

@@ -1,0 +1,81 @@
+{
+  "schema": "e2-causal8-independent-actual-review-v1",
+  "reviewer": "/root/linux_final_review/e1_contract_spotcheck",
+  "disposition": "CLOSED_ZERO_ACTIONABLE_FINDINGS_FOR_ACTUAL_EIGHT_CAUSAL_CONTROLS_ONLY",
+  "findings": [],
+  "source_head": "269904b03317fcb43a9abdea336fa03fca8595e3",
+  "source_file_count": 1432,
+  "source_archive_sha256": "a754a8c85a01472f693d3be6a605001b455747403ebe559364f4a99ab5bcdcac",
+  "source_manifest_sha256": "55e5d3380823727f967991235c9dc77ceac3dbc48796c9dcfd5f156236cb1499",
+  "bundle_sha256": "f54a41386800b5c6c9507f6253ed00718493ecf1e9e12662abefe3f775491275",
+  "catalogue_sha256": "68bf399d0d2aaea62d3dcfdcc9793d842bc7fb5df3504ead31d9b5cdac8d19db",
+  "independence_limit": "Independent review of campaign execution evidence, isolation, causal observations and honest attribution. This reviewer authored earlier E2 product/test portions, so this is not an independent source review of that authored producer. Existing separate integrated source reviews remain required/reusable.",
+  "evidence": {
+    "strict_audit": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\campaign-preparation\\audits\\P5-E2-CAUSAL8-269904-01-strict-first.json",
+      "sha256": "46edd84e4d0b10261b421d588d90e62f15c53ef69dd7ddb9ec6805f405c7f5d3"
+    },
+    "results": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\campaign-preparation\\assemblies\\P5-E2-CAUSAL8-269904-01\\run\\results.json",
+      "sha256": "2dd583bd7a1bc1cc4c6f49aad867e2929ac3f2fe5f600ad2820f02709b73c271"
+    },
+    "host_result": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\campaign-preparation\\assemblies\\P5-E2-CAUSAL8-269904-01\\run\\host-result.json",
+      "sha256": "5347b2feab741a4019fc3d1a8d86d1acf2e0fa31b413ce6a72859823fb7ac1dc"
+    },
+    "ROOT_actual_primary_cause_review": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\campaign-preparation\\assemblies\\P5-E2-CAUSAL8-269904-01\\ROOT-actual-primary-cause-review.json",
+      "sha256": "8a9bf977874a357db80b8bea4d11a771065c5cf447d754e490aa6baa2ff093e3"
+    },
+    "verification_proof": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\campaign-preparation\\assemblies\\P5-E2-CAUSAL8-269904-01\\independent-review\\verification-proof-v1.json",
+      "sha256": "08c9bc2daea26ffc8f85654a53ac9907e062982b28163182c5e5a533f75ded75"
+    }
+  },
+  "accepted_current_known_or_NEW_causal_obligations": 8,
+  "accepted_ids": [
+    "E2-KNOWN-GTX-AS-GTD",
+    "NEW-E2-CF-01-TERMINAL-REGRESSION",
+    "NEW-E2-CF-02-CUMULATIVE-DECREASE",
+    "NEW-E2-CF-03-EQUAL-TIME-Q-S-PRECEDENCE",
+    "NEW-E2-CF-04-UNKNOWN-ENUM-AS-ACKED",
+    "NEW-E2-CF-05-ABSENCE-MISSING-CROSSCHECK",
+    "NEW-E2-CF-06-APPROVED-BODY-REWRITE",
+    "NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION"
+  ],
+  "qualifications": [
+    "CF01 actual failures are CANCELED/EXPIRED zero-fill -> ACKED at test_order_table:1060, before incident assertion; unchanged constructor invariants and ABSENT positive control remain.",
+    "CF03 actual equal-time Q-S failure is present at test_order_table:541, also Q-R and R-S; no invented parameter IDs.",
+    "CF06 actual first input uses resealed Decimal(0.001), native step0.001, already-APPROVED record; changed==own fails at test_intent_table:86. This proves late replay frozen-body preservation. It does not prove a legal state-changing transition, actual0.031 input, or transport/send behavior.",
+    "CF07 is duplicate pure DISPATCH_RECORDED authorization effect on identical full DispatchKey/request, not a demonstrated external send.",
+    "GTX case reaches a valid native DispatchPlan/GTD request and fails tif identity135; no setup/type/refusal credit."
+  ],
+  "historical_original7IDs": {
+    "status": "UNKNOWN_UNRECOVERED_UNALIASED",
+    "ids": [
+      "M5-10",
+      "M5-18",
+      "M5-22",
+      "M5-23",
+      "M5-24",
+      "M5-25",
+      "M5-34"
+    ],
+    "accepted_credit": 0
+  },
+  "preserved_failures": "Original historical failures, preparation-stage native_runs0/accepted_credit0 catalogue, strict candidate audit and raw runtime reports retained without overwrite. This additive review records acceptance of the actual bounded eight.",
+  "review_actions": {
+    "new_native_runs": 0,
+    "tests_or_gate_rerun": 0,
+    "source_or_Git_changes": 0,
+    "credentials_or_transcripts_read": false
+  },
+  "remaining_acceptance_limits": [
+    "No full E2 acceptance: required authoritative full gate remains separate.",
+    "Whole property-file dev timing limit1.5s remains RED under the existing preserved evidence; this review provides no timing waiver.",
+    "Historical missing seven mutation definitions remain UNKNOWN, with no alias or recovered ID claim.",
+    "No full Phase5, production/LIVE, transport-send or router acceptance."
+  ],
+  "E2_accepted": false,
+  "Phase5_accepted": false
+}

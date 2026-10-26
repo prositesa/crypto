@@ -1,0 +1,92 @@
+{
+  "checks": [
+    {
+      "actual_accept": true,
+      "case": "synthetic_complete_shape",
+      "expected_accept": true,
+      "fixture_only": true
+    },
+    {
+      "actual_accept": false,
+      "case": "missing_stream_oracle",
+      "expected_accept": false,
+      "fixture_only": true
+    },
+    {
+      "actual_accept": false,
+      "case": "wrong_actual_uid",
+      "expected_accept": false,
+      "fixture_only": true
+    },
+    {
+      "actual_accept": false,
+      "case": "two_helper_calls",
+      "expected_accept": false,
+      "fixture_only": true
+    },
+    {
+      "actual_accept": false,
+      "case": "nonzero_native_exit",
+      "expected_accept": false,
+      "fixture_only": true
+    },
+    {
+      "actual_accept": false,
+      "case": "pending_task",
+      "expected_accept": false,
+      "fixture_only": true
+    },
+    {
+      "actual_accept": false,
+      "case": "leaked_fd",
+      "expected_accept": false,
+      "fixture_only": true
+    },
+    {
+      "actual_accept": false,
+      "case": "wrong_stream_update",
+      "expected_accept": false,
+      "fixture_only": true
+    },
+    {
+      "actual_accept": false,
+      "case": "changed_snapshot",
+      "expected_accept": false,
+      "fixture_only": true
+    },
+    {
+      "actual_accept": true,
+      "case": "same_numeric_decimal_representation",
+      "expected_accept": true,
+      "fixture_only": true
+    },
+    {
+      "actual_accept": false,
+      "case": "duplicate_terminal",
+      "expected_accept": false,
+      "fixture_only": true
+    },
+    {
+      "actual_accept": false,
+      "case": "capture_mutated",
+      "expected_accept": false,
+      "fixture_only": true
+    },
+    {
+      "actual_accept": false,
+      "case": "scope_overclaim",
+      "expected_accept": false,
+      "fixture_only": true
+    },
+    {
+      "actual_accept": false,
+      "case": "private_inventory_missing_source",
+      "expected_accept": false,
+      "fixture_only": true
+    }
+  ],
+  "helper_product_execution": false,
+  "native_runs": 0,
+  "status": "OFFLINE_READER_SHAPE_CHECKS_PASS",
+  "synthetic_evidence_not_acceptance": true
+}

@@ -1,0 +1,46 @@
+{
+  "owner": "ROOT",
+  "reason": "actual4metadatafailures d746 afterL8 owner/source additions; preserve scanner tables/restrictedrules/grants/product",
+  "rows": [
+    {
+      "path": "tests/unit/service/test_server.py",
+      "before": "0d81aa2f33ee18d64d2c110a477b187a0d7d936253dd90b6f2a9fa639a6c9319",
+      "after": "44819b89e3f9729af947f5502b066a0472ac94db763383ec4b4d6b840a471d9c",
+      "changed_declarations": [
+        "test_start_preserves_existing_file_and_close_preserves_replaced_inode"
+      ]
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "before": "a612f8f521a7cecbe6dbc7142d6cc2e0a430f81ffe8ba4d832c4f942296e41af",
+      "after": "a3b77dfcd33e967f2cce58c15308c3e92036a3f45daf9465b30ebdaae9ef703e",
+      "changed_declarations": [
+        "test_linux_runtime_has_exact_local_network_grants_and_no_other_capability"
+      ]
+    },
+    {
+      "path": "tests/unit/boundary/test_scope_rule.py",
+      "before": "d0fdf5c6487eca7d91af1d0c39fbdf339061cf1213cbe5fbcf88b594542b3a3b",
+      "after": "9246c0ba93d83565fccdfc8265b476ebcf5468ce6e6b5cda4d28f967842dabab",
+      "changed_declarations": [
+        "test_the_network_tables_hold_the_names_of_the_phase_3_review",
+        "test_phase_3_packages_are_the_two_named_ones"
+      ]
+    }
+  ],
+  "runtime_source_edits": 0,
+  "native_runs": 0,
+  "status": "TEST_METADATA_AND_EXPLICIT_UTF8_ONLY_STATIC_GREEN_NATIVE_PENDING",
+  "ruff_check": true,
+  "ruff_format": true,
+  "scanner_tables_grants_restrictedrules_runtime_unchanged": true,
+  "baseline_qualification": "SCOPE-NET absent from immutable RESTRICTED_GRANT_RULES; restricted delta empty; exactthree NET rows remain pinned and unique.",
+  "preserved_wrong_archive_attempt": {
+    "archive": "P6-L8-METADATA-REPAIRED-SOURCE",
+    "actual_head": "ad31a56c9ffdf1e23efcd6dd952d5b89bfc9370f",
+    "source": "preceding committed source, not3fixes",
+    "actual4fail1pass": "4ab70cb2c7b3b55141d2bd6d4c0b5ab47d1450e121815f78efea407bb4db06b1",
+    "cause": "Inverse-proof script forgot no-comma read_text keyword; failed beforecommit; PowerShell continuedfreeze+run. Preserve actualfailure, nofixedsourcecredit.",
+    "prevention": "Dependents require checked subprocess/exit code plus exactexpectedmanifesthead and3pins beforelaunch."
+  }
+}

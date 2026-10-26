@@ -22,7 +22,7 @@ from typing import Protocol
 
 from pydantic import TypeAdapter
 
-from trader_domain.contract_family import ContractVenue
+from trader_domain.contract_family import ContractVenue, decimal_text
 from trader_domain.exchange_models import DECIMAL_MAX_DIGITS
 from trader_domain.manage_eval import (
     after_reduce,
@@ -53,11 +53,9 @@ from trader_domain.risk_intent import (
     IntentOrigin,
     OrderKind,
     ProtectionSpec,
-    StopSpec,
     TargetRef,
     TradeIntent,
     TradeRef,
-    TrailingSpec,
     WorkingType,
 )
 from trader_domain.risk_ports import GateAnswer, RiskGate
@@ -139,7 +137,8 @@ class ManagedTrade:
     entry_client_id: str | None = None
 
     def __post_init__(self) -> None:
-        entry = TradeIntent.model_validate(self.entry.model_dump())
+        entry = TradeIntent.model_validate(self.entry.model_dump(mode="json"))
+        object.__setattr__(self, "entry", entry)
         if entry.origin is IntentOrigin.MANUAL:
             raise ValueError("RISK.SYMBOL_LOCKED_MANUAL: management never adopts manual trades")
         if entry.action not in {IntentAction.ENTER_LONG, IntentAction.ENTER_SHORT}:
@@ -337,17 +336,24 @@ def _intent(
         raise ValueError("a cancel needs the actual owned entry client id")
     protection = None
     if action is IntentAction.MOVE_PROTECTION:
-        protection = ProtectionSpec(
-            stop=StopSpec(
-                trigger_price=step.stop if step.stop is not None else state.stop,
-                working_type=WorkingType.MARK_PRICE,
-            ),
-            take_profits=(),
-            trailing=(
-                TrailingSpec(activation_price=step.activate_price, callback_rate=step.callback_rate)
+        protection = ProtectionSpec.model_validate(
+            {
+                "stop": {
+                    "trigger_price": decimal_text(
+                        step.stop if step.stop is not None else state.stop
+                    ),
+                    "working_type": WorkingType.MARK_PRICE.value,
+                },
+                "take_profits": [],
+                "trailing": {
+                    "activation_price": decimal_text(step.activate_price)
+                    if step.activate_price is not None
+                    else None,
+                    "callback_rate": decimal_text(step.callback_rate),
+                }
                 if step.callback_rate is not None
-                else None
-            ),
+                else None,
+            }
         )
     fraction = None
     if action is IntentAction.REDUCE:
@@ -355,7 +361,7 @@ def _intent(
             raise ValueError("a reduction needs its OP15 quantity")
         fraction = _fraction(step.quantity, state.quantity)
     return TradeIntent.model_validate(
-        trade.entry.model_dump()
+        trade.entry.model_dump(mode="json")
         | {
             "action": action,
             "trade_ref": trade.trade_ref,
@@ -368,7 +374,7 @@ def _intent(
             "entry_price": None,
             "time_in_force": None,
             "sizing": None,
-            "reduce_fraction": fraction,
+            "reduce_fraction": decimal_text(fraction) if fraction is not None else None,
             "leverage_request": None,
             "margin_type_pref": None,
             "protection": protection,

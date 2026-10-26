@@ -383,6 +383,67 @@ def test_reviewed_annotated_extension_of_another_enum_stays_append_only() -> Non
     assert "PLN-8" not in _rules(source, pin.path)
 
 
+@pytest.mark.parametrize(
+    "source",
+    [
+        "price = {'r_5s': 1.0}",
+        "r_5s = {'price': {'r_5s': 1.0}}",
+        "quote_volume = {'r_5s': 1.0}",
+        "close = {'r_5s': [1.0]}",
+        "data['quote_volume'] = {'r_5s': 1.0}",
+        "consume(price={'r_5s': 1.0})",
+    ],
+)
+def test_a_financial_ancestor_cannot_borrow_an_inner_feature_permission(source: str) -> None:
+    assert "PLN-3" in _rules(source, FEATURES)
+
+
+def test_an_inner_dimensionless_field_does_not_hide_money_from_a_math_helper() -> None:
+    source = "def _ratio_float(ratio):\n    return {'price': {'r_5s': 1.0}}"
+    assert "PLN-3" in _rules(source, FEATURES)
+
+
+def test_an_input_model_of_a_callable_is_not_the_callables_own_type() -> None:
+    source = (
+        "from collections.abc import Callable\n"
+        "from trader_domain.risk_intent import TradeIntent\n"
+        "def collect(producer: Callable[[TradeIntent], object], intent: TradeIntent):\n"
+        "    return producer(intent)"
+    )
+    assert "PLN-5" not in _rules(source, "src/trader/risk/inputs.py")
+
+
+@pytest.mark.parametrize("kind", ["Callable[[], TradeIntent]", "type[TradeIntent]"])
+def test_real_typed_intent_factories_remain_constructors_outside_their_homes(kind: str) -> None:
+    source = (
+        "from collections.abc import Callable\n"
+        "from trader_domain.risk_intent import TradeIntent\n"
+        f"def collect(producer: {kind}):\n    return producer()"
+    )
+    assert "PLN-5" in _rules(source, "src/trader/risk/inputs.py")
+
+
+def test_only_the_reviewed_math_bindings_are_licensed_in_their_exact_scopes() -> None:
+    source = (
+        "from fractions import Fraction\n"
+        "_LOG_SERIES = (1.0, 1.0 / 3.0)\n"
+        "def _ratio_float(ratio: Fraction) -> float:\n    value = float(ratio)\n    return value\n"
+        "class MarkScan:\n"
+        "    def __init__(self):\n        self._ring: list[float] = []\n"
+        "    def update(self, r: float): pass\n"
+        "    def features(self):\n        basis = 1.0\n        return basis\n"
+        "class OpenInterestScan:\n"
+        "    def change(self):\n        changes: list[float] = []\n"
+        "        changes.append(1.0)\n        return changes\n"
+        "def _share(value: float, low, high):\n"
+        "    bottom, top = float(low), float(high)\n"
+        "    return min(1.0, max(0.0, (value-bottom)/(top-bottom)))"
+    )
+    assert "PLN-3" not in _rules(source, FEATURES)
+    assert "PLN-3" in _rules(source, PLAN)
+    assert "PLN-3" in _rules(source.replace("class MarkScan:", "class ForeignScan:"), FEATURES)
+
+
 def test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures() -> None:
     findings = scan_files(scan_plans_static, python_files("src"))
     assert findings == [], "\n".join(row.render() for row in findings)

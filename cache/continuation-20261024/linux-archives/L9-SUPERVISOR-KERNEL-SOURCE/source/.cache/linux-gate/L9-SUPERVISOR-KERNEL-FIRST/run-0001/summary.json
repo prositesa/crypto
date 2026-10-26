@@ -1,0 +1,76 @@
+{
+ "label": "L9-SUPERVISOR-KERNEL-FIRST",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/deploy/test_supervisor.py::test_restart_reset_ten_minutes_and_expire_one_hour",
+  "failed: tests/unit/deploy/test_supervisor.py::test_harden_and_service_launch_refuse_nonroot_before_side_effects",
+  "failed: tests/unit/deploy/test_supervisor.py::test_real_exited_child_is_reaped_once_and_applies_exit78_policy"
+ ],
+ "started_utc": "2026-10-26T15:32:36.456956+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 66228,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 27.2,
+   "tail": "{\"files\": 1473, \"directories\": 153, \"skipped\": 0}",
+   "files": 1473,
+   "directories": 153,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.2,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3,
+     "passed": 40
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/deploy/test_supervisor.py::test_restart_reset_ten_minutes_and_expire_one_hour",
+      "kind": "failed",
+      "fingerprint": "0cccbffb3c96be208130e61c75c408ef8cff4b8c0af4c46acd01d66faf34950b",
+      "lines": [
+       "E       assert 11 == 1",
+       "E        +  where 11 = len(deque([600000000000, 601000000000, 602000000000, 603000000000, 604000000000, 605000000000, 606000000000, 607000000000, 608000000000, 609000000000, 610000000000]))",
+       "E        +    where deque([600000000000, 601000000000, 602000000000, 603000000000, 604000000000, 605000000000, 606000000000, 607000000000, 608000000000, 609000000000, 610000000000]) = RestartPolicy(failures=11, crashes=deque([600000000000, 601000000000, 602000000000, 603000000000, 604000000000, 605000000000, 606000000000, 607000000000, 608000000000, 609000000000, 610000000000])).crashes"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_supervisor.py::test_harden_and_service_launch_refuse_nonroot_before_side_effects",
+      "kind": "failed",
+      "fingerprint": "01f53a6a11266748c5bf227a64514478051e8edf54769dafe21fd22b7dbdbfef",
+      "lines": [
+       "E       AssertionError: Regex pattern did not match.",
+       "E         Expected regex: 'root'",
+       "E         Actual message: 'control ownership refused'"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_supervisor.py::test_real_exited_child_is_reaped_once_and_applies_exit78_policy",
+      "kind": "failed",
+      "fingerprint": "c6b30081febc9e9aeed464e69c9a7e66f4e4a52606291bee13c706d4026b5e59",
+      "lines": [
+       "E           AssertionError: assert 0 == 1",
+       "E            +  where 0 = RestartPolicy(failures=0, crashes=deque([])).failures",
+       "E            +    where RestartPolicy(failures=0, crashes=deque([])) = Runtime(spec=ServiceSpec(name='core', argv=('<tmp>', '-I', '-B', '-m', 'trader.sys.service', '--bootstrap', '<tmp>', '--vault-key-fd', '3'), cwd=PosixPath('<tmp>'), supplementary_groups=(2345,), nproc=512), policy=RestartPolicy(failures=0, crashes=deque([])), child=None, state=<State.CONFIGURATION: 'CONFIGURATION'>, started=0, "
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

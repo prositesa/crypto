@@ -1,0 +1,91 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_supervisor.py
+.F..........................F............F.                              [100%]
+=================================== FAILURES ===================================
+______________ test_restart_reset_ten_minutes_and_expire_one_hour ______________
+
+    def test_restart_reset_ten_minutes_and_expire_one_hour() -> None:
+        policy = sup.RestartPolicy(failures=8)
+        assert policy.exited(0, 600 * NS, 1, 1.0) == (sup.State.BACKOFF, 601 * NS)
+        assert policy.failures == 1
+        for index in range(9):
+            policy.exited((601 + index) * NS, (601 + index) * NS, 1, 1.0)
+        assert policy.exited(610 * NS, 610 * NS, 75, 1.0)[0] == sup.State.CRASH_LOOP
+        assert policy.exited(4210 * NS, 4210 * NS, 78, 1.0)[0] == sup.State.CONFIGURATION
+>       assert len(policy.crashes) == 1
+E       assert 11 == 1
+E        +  where 11 = len(deque([600000000000, 601000000000, 602000000000, 603000000000, 604000000000, 605000000000, 606000000000, 607000000000, 608000000000, 609000000000, 610000000000]))
+E        +    where deque([600000000000, 601000000000, 602000000000, 603000000000, 604000000000, 605000000000, 606000000000, 607000000000, 608000000000, 609000000000, 610000000000]) = RestartPolicy(failures=11, crashes=deque([600000000000, 601000000000, 602000000000, 603000000000, 604000000000, 605000000000, 606000000000, 607000000000, 608000000000, 609000000000, 610000000000])).crashes
+
+tests/unit/deploy/test_supervisor.py:117: AssertionError
+______ test_harden_and_service_launch_refuse_nonroot_before_side_effects _______
+
+runtime = <deploy.router.supervisor.Supervisor object at 0x7f54be716360>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f54be717790>
+
+    def test_harden_and_service_launch_refuse_nonroot_before_side_effects(
+        runtime: sup.Supervisor, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(os, "geteuid", lambda: 1000)
+        with pytest.raises(sup.SupervisorError, match="root"):
+            sup.harden_root()
+        with pytest.raises(sup.SupervisorError, match="root"):
+            runtime.start(runtime.services["core"], 0)
+>       with pytest.raises(sup.SupervisorError, match="root"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'root'
+E         Actual message: 'control ownership refused'
+
+tests/unit/deploy/test_supervisor.py:468: AssertionError
+_______ test_real_exited_child_is_reaped_once_and_applies_exit78_policy ________
+
+runtime = <deploy.router.supervisor.Supervisor object at 0x7f54be717460>
+
+    def test_real_exited_child_is_reaped_once_and_applies_exit78_policy(
+        runtime: sup.Supervisor,
+    ) -> None:
+        row = runtime.services["core"]
+        child = sup._fork_exec(
+            (sys.executable, "-I", "-c", "import sys; print('ordinary child log'); sys.exit(78)"),
+            row.spec.cwd,
+            row.spec.environment(),
+            None,
+        )
+        row.child, row.started = child, 0
+        runtime.selector.register(child.log_fd, selectors.EVENT_READ, row)
+        descriptor = os.pidfd_open(child.pid)
+        poller = select.poll()
+        poller.register(descriptor, select.POLLIN)
+        try:
+            assert poller.poll(5000), "synthetic exit child exceeded bounded wait"
+            runtime._reap(5 * NS)
+            observed = runtime.services["core"]
+            assert observed.child is None
+            assert observed.state == sup.State.CONFIGURATION
+            assert row.retry_at == 305 * NS
+            assert (runtime.logs.directory.path / "core.log").read_text(encoding="utf-8") == (
+                "ordinary child log\nstate CONFIGURATION\n"
+            )
+            with pytest.raises(ChildProcessError):
+                os.waitpid(child.pid, os.WNOHANG)
+            runtime._reap(6 * NS)
+>           assert row.policy.failures == 1
+E           AssertionError: assert 0 == 1
+E            +  where 0 = RestartPolicy(failures=0, crashes=deque([])).failures
+E            +    where RestartPolicy(failures=0, crashes=deque([])) = Runtime(spec=ServiceSpec(name='core', argv=('/scratch/basetemp/test_real_exited_child_is_reap0/venv/bin/python', '-I', '-B', '-m', 'trader.sys.service', '--bootstrap', '/scratch/basetemp/test_real_exited_child_is_reap0/bootstrap.toml', '--vault-key-fd', '3'), cwd=PosixPath('/scratch/basetemp/test_real_exited_child_is_reap0'), supplementary_groups=(2345,), nproc=512), policy=RestartPolicy(failures=0, crashes=deque([])), child=None, state=<State.CONFIGURATION: 'CONFIGURATION'>, started=0, retry_at=305000000000, kill_at=None, dropping_line=False).policy
+
+tests/unit/deploy/test_supervisor.py:720: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_supervisor.py::test_restart_reset_ten_minutes_and_expire_one_hour
+FAILED tests/unit/deploy/test_supervisor.py::test_harden_and_service_launch_refuse_nonroot_before_side_effects
+FAILED tests/unit/deploy/test_supervisor.py::test_real_exited_child_is_reaped_once_and_applies_exit78_policy
+3 failed, 40 passed in 0.92s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T15:32:36.456956+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 66228, "steps": {"snapshot": {"exit": 0, "seconds": 27.2, "tail": "{\"files\": 1473, \"directories\": 153, \"skipped\": 0}", "files": 1473, "directories": 153, "skipped": 0}, "install": {"exit": 0, "seconds": 3.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 40}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_supervisor.py::test_restart_reset_ten_minutes_and_expire_one_hour", "kind": "failed", "fingerprint": "0cccbffb3c96be208130e61c75c408ef8cff4b8c0af4c46acd01d66faf34950b", "lines": ["E       assert 11 == 1", "E        +  where 11 = len(deque([600000000000, 601000000000, 602000000000, 603000000000, 604000000000, 605000000000, 606000000000, 607000000000, 608000000000, 609000000000, 610000000000]))", "E        +    where deque([600000000000, 601000000000, 602000000000, 603000000000, 604000000000, 605000000000, 606000000000, 607000000000, 608000000000, 609000000000, 610000000000]) = RestartPolicy(failures=11, crashes=deque([600000000000, 601000000000, 602000000000, 603000000000, 604000000000, 605000000000, 606000000000, 607000000000, 608000000000, 609000000000, 610000000000])).crashes"]}, {"id": "tests/unit/deploy/test_supervisor.py::test_harden_and_service_launch_refuse_nonroot_before_side_effects", "kind": "failed", "fingerprint": "01f53a6a11266748c5bf227a64514478051e8edf54769dafe21fd22b7dbdbfef", "lines": ["E       AssertionError: Regex pattern did not match.", "E         Expected regex: 'root'", "E         Actual message: 'control ownership refused'"]}, {"id": "tests/unit/deploy/test_supervisor.py::test_real_exited_child_is_reaped_once_and_applies_exit78_policy", "kind": "failed", "fingerprint": "c6b30081febc9e9aeed464e69c9a7e66f4e4a52606291bee13c706d4026b5e59", "lines": ["E           AssertionError: assert 0 == 1", "E            +  where 0 = RestartPolicy(failures=0, crashes=deque([])).failures", "E            +    where RestartPolicy(failures=0, crashes=deque([])) = Runtime(spec=ServiceSpec(name='core', argv=('<tmp>', '-I', '-B', '-m', 'trader.sys.service', '--bootstrap', '<tmp>', '--vault-key-fd', '3'), cwd=PosixPath('<tmp>'), supplementary_groups=(2345,), nproc=512), policy=RestartPolicy(failures=0, crashes=deque([])), child=None, state=<State.CONFIGURATION: 'CONFIGURATION'>, started=0, "]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/deploy/test_supervisor.py::test_restart_reset_ten_minutes_and_expire_one_hour
+  - failed: tests/unit/deploy/test_supervisor.py::test_harden_and_service_launch_refuse_nonroot_before_side_effects
+  - failed: tests/unit/deploy/test_supervisor.py::test_real_exited_child_is_reaped_once_and_applies_exit78_policy
+RED L9-SUPERVISOR-KERNEL-FIRST: pytest-B: 4 finding(s)

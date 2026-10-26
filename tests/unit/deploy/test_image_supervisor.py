@@ -309,3 +309,51 @@ sys.stdin.readline()
         finally:
             child.communicate(input="\n", timeout=5)
         assert child.returncode == 0
+
+
+@pytest.mark.parametrize("occupied_fd3", [False, True])
+def test_wrapper_owned_fifo_survives_native_exec_when_fd3_is_free_or_occupied(
+    tmp_path: Path, occupied_fd3: bool
+) -> None:
+    code = r"""
+import os, sys
+from pathlib import Path
+from types import SimpleNamespace
+sys.path.insert(0, sys.argv[1])
+from deploy.router import supervisor as kernel
+from deploy.router import supervisor_image as image
+release = Path(sys.argv[2])
+(release / 'venv/bin').mkdir(parents=True, mode=0o755)
+if sys.argv[3] == 'occupied':
+    assert os.open('/dev/null', os.O_RDONLY | os.O_CLOEXEC) == 3
+image.require_root = lambda: None
+image.RELEASES = release.parent
+image.DEPLOY_UID = os.geteuid()
+image.read_pid1_payload = lambda: bytearray(b'current=innocent-native-fixture\nnext=\n')
+k = SimpleNamespace(harden_root=lambda: None, KeyPayload=kernel.KeyPayload, ServiceSpec=kernel.ServiceSpec)
+original_exec = os.execve
+def native_exec(_path, argv, env):
+    assert argv[:3] == ('/usr/bin/setpriv', '--reuid=1001', '--regid=1001')
+    assert '--no-new-privs' in argv and '--bounding-set=-all' in argv
+    assert '--vault-key-fd' in argv and argv[-4:] == ('--vault-key-fd', '3', 'vault', 'status')
+    check = "import os; assert os.read(3, 128) == b'current=innocent-native-fixture\\nnext=\\n'; print('NATIVE_FIFO_TRANSFERRED')"
+    original_exec(sys.executable, (sys.executable, '-I', '-c', check), env)
+os.execve = native_exec
+image.execute_wrapper(k, 'vault', release, ('vault', 'status'))
+"""
+    result = subprocess.run(
+        (
+            sys.executable,
+            "-I",
+            "-c",
+            code,
+            str(Path(image.__file__).resolve().parents[2]),
+            str(tmp_path / "release"),
+            "occupied" if occupied_fd3 else "free",
+        ),
+        capture_output=True,
+        check=False,
+        timeout=30,
+    )
+    assert result.returncode == 0, result.stderr.decode("utf-8")
+    assert result.stdout == b"NATIVE_FIFO_TRANSFERRED\n"

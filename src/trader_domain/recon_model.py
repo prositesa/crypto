@@ -1316,6 +1316,31 @@ class _StopAssessment:
     invalid: bool = False
 
 
+def _attributable_trade(local: ReconLocalState, position: VenuePosition) -> TradeRecord | None:
+    """One native current trade relation; equal quantities alone establish no ownership."""
+    active = [
+        t
+        for t in local.trades
+        if (t.scope, t.key) == (position.scope, position.key) and t.state is not TradeState.CLOSED
+    ]
+    if len(active) != 1:
+        return None
+    trade = active[0]
+    if (
+        position.signed_quantity == 0
+        or trade.family is not position.family
+        or trade.filled_quantity != abs(position.signed_quantity)
+        or trade.entry_side is not (Side.BUY if position.signed_quantity > 0 else Side.SELL)
+    ):
+        return None
+    if not any(
+        ClientBinding(position.scope, position.key, cid) in local.journal_clients
+        for cid in trade.entry_client_ids
+    ):
+        return None
+    return trade
+
+
 def _protection_position(
     local: ReconLocalState, read: ReadSet, key: InstrumentKey
 ) -> VenuePosition | ProtectionKind:
@@ -1338,19 +1363,11 @@ def _protection_position(
     if not at_key or at_key[0].signed_quantity == 0:
         return ProtectionKind.FLAT
     position = at_key[0]
-    attributable = any(
-        t.key == key
-        and t.scope == scope
-        and t.family is position.family
-        and t.state is not TradeState.CLOSED
-        and t.filled_quantity == abs(position.signed_quantity)
-        and t.entry_side is (Side.BUY if position.signed_quantity > 0 else Side.SELL)
-        and any(
-            ClientBinding(scope, key, cid) in local.journal_clients for cid in t.entry_client_ids
-        )
-        for t in local.trades
+    return (
+        position
+        if _attributable_trade(local, position) is not None and position.family.is_known
+        else ProtectionKind.UNKNOWN
     )
-    return at_key[0] if attributable and at_key[0].family.is_known else ProtectionKind.UNKNOWN
 
 
 def _stop_assessment(
@@ -1863,7 +1880,9 @@ def _compare_liquidation(
             close = discrepancy > c.policy.liquidation_fraction and distance < liq.required_distance
             qty = abs(actual_position.signed_quantity) * liq.reduce_fraction
         c.emit(DriftRule.D4, v.scope, key, ReconKind.DRIFT if close else ReconKind.MATCH, "D4")
-        if close and qty > 0 and (not unexplained):
+        if (close and qty > 0 and (not unexplained)) and _attributable_trade(
+            c.local, actual_position
+        ) is not None:
             c.actions.append(RepairAction(RepairKind.LIQ_REDUCE, v.scope, key, None, qty))
 
 
@@ -2435,20 +2454,8 @@ def _project_position(c: _Projection, scope: VenueScope, row: VenuePosition) -> 
     ):
         raise ValueError("RECON_POSITION_FACT_MISMATCH")
     joined = protection_join(c.local, c.read, row.key)
-    trades = [
-        t
-        for t in c.local.trades
-        if t.key == row.key and t.scope == scope and (t.state is not TradeState.CLOSED)
-    ]
-    trade_ref = (
-        trades[0].trade_id
-        if len(trades) == 1
-        and any(
-            b in c.local.journal_clients
-            for b in (ClientBinding(scope, row.key, cid) for cid in trades[0].entry_client_ids)
-        )
-        else None
-    )
+    attributed_trade = _attributable_trade(c.local, row)
+    trade_ref = None if attributed_trade is None else attributed_trade.trade_id
     payload = cast("dict[str, object]", _payload(original))
     payload["stop_price"] = joined.stop_price if joined.kind is ProtectionKind.VERIFIED else None
     payload["trade_ref"] = trade_ref

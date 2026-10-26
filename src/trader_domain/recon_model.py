@@ -16,6 +16,7 @@ from typing import Final, cast
 from pydantic import BaseModel
 
 from trader_domain.contract_family import ContractFamily, ContractVenue
+from trader_domain.canonical_json import canonical_sha256
 from trader_domain.exchange_models import (
     AlgoStatus,
     OrderStatus,
@@ -50,7 +51,7 @@ from trader_domain.risk_inputs import (
 )
 from trader_domain.risk_intent import IntentEffect, RiskBook
 from trader_domain.risk_verdict import StopPlan, TakeProfitPlan
-from trader_domain.user_events import EventStamp
+from trader_domain.user_events import (EventStamp, OrderEvent, AlgoEvent, AccountEvent, ConfigEvent, MarginCallEvent, TradeLiteHint, ListenKeyExpired, StreamState)
 from trader_domain.venue_keys import KeyPermissions, KeyVerdict
 from trader_domain.venue_models import (
     AlgoRequest,
@@ -3190,3 +3191,451 @@ def event_after_snapshot(
         if stamp.event_time_ms is None
         else stamp.event_time_ms * 1000000 > snapshot_as_of_utc_ns
     )
+
+
+# RC12 inputs below are captured owner facts, not in-band credentials or authority.
+type BufferedNativeEvent = OrderEvent | AlgoEvent | AccountEvent | ConfigEvent | MarginCallEvent | TradeLiteHint | ListenKeyExpired | StreamState
+_BUFFER_EVENT_TYPES: Final = (OrderEvent, AlgoEvent, AccountEvent, ConfigEvent, MarginCallEvent, TradeLiteHint, ListenKeyExpired, StreamState)
+
+
+@dataclass(frozen=True, slots=True)
+class StreamEpoch:
+    scope: VenueScope
+    boot_id: str
+    generation: int | None
+    buffering_started_mono_ns: int | None
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "scope", _copy_model(self.scope, VenueScope))
+        _text(self.boot_id)
+        if self.generation is not None:
+            _time(self.generation)
+        if self.buffering_started_mono_ns is not None:
+            _time(self.buffering_started_mono_ns)
+
+
+@dataclass(frozen=True, slots=True)
+class SnapshotCut:
+    """One particular query's measured Clock envelope; never a packet's later completion."""
+    epoch: StreamEpoch | None
+    request_started_mono_ns: int
+    received_mono_ns: int
+    request_started_utc_ns: int
+    received_utc_ns: int
+    cut_utc_ns: int
+
+    def __post_init__(self) -> None:
+        if self.epoch is not None:
+            if type(self.epoch) is not StreamEpoch:
+                raise ValueError("RECON_STREAM_EPOCH")
+            object.__setattr__(self, "epoch", replace(self.epoch))
+        if _time(self.request_started_mono_ns) > _time(self.received_mono_ns):
+            raise ValueError("RECON_QUERY_WINDOW")
+        if not _time(self.request_started_utc_ns) <= _time(self.cut_utc_ns) <= _time(self.received_utc_ns):
+            raise ValueError("RECON_QUERY_CUT")
+
+
+@dataclass(frozen=True, slots=True)
+class BufferedEvent:
+    epoch: StreamEpoch | None
+    event: BufferedNativeEvent
+
+    def __post_init__(self) -> None:
+        if self.epoch is not None:
+            if type(self.epoch) is not StreamEpoch:
+                raise ValueError("RECON_STREAM_EPOCH")
+            object.__setattr__(self, "epoch", replace(self.epoch))
+        if type(self.event) not in _BUFFER_EVENT_TYPES:
+            raise ValueError("RECON_UNRECOGNIZED_EVENT_MODEL")
+        object.__setattr__(self, "event", _copy_model(self.event, type(self.event)))
+
+
+def _copy_stream_read[T: VenueOrder | VenueAlgo](read: ReadObservation[T]) -> ReadObservation[T]:
+    if type(read) is not ReadObservation:
+        raise ValueError("RECON_STREAM_READ")
+    binding = ClientBinding(read.scope, read.key, read.client_id)
+    if type(read.family) is not ContractFamily or not read.family.is_known:
+        raise ValueError("RECON_FAMILY")
+    _time(read.observed_mono_ns)
+    result = _copy_result(read.result)
+    return replace(read, scope=binding.scope, key=binding.key, result=result)
+
+
+@dataclass(frozen=True, slots=True)
+class OrderStreamSnapshot:
+    record: OrderRecord
+    read: ReadObservation[VenueOrder]
+    cut: SnapshotCut | None
+
+    def __post_init__(self) -> None:
+        if type(self.record) is not OrderRecord:
+            raise ValueError("RECON_STREAM_ORDER")
+        held = ReconLocalState(book=self.record.scope.book, venue_id=self.record.scope.venue_id, orders=(self.record,))
+        object.__setattr__(self, "record", held.orders[0])
+        object.__setattr__(self, "read", _copy_stream_read(self.read))
+        if self.cut is not None:
+            if type(self.cut) is not SnapshotCut:
+                raise ValueError("RECON_QUERY_CUT")
+            object.__setattr__(self, "cut", replace(self.cut))
+
+
+@dataclass(frozen=True, slots=True)
+class AlgoStreamSnapshot:
+    record: AlgoRecord
+    read: ReadObservation[VenueAlgo]
+    cut: SnapshotCut | None
+
+    def __post_init__(self) -> None:
+        if type(self.record) is not AlgoRecord:
+            raise ValueError("RECON_STREAM_ALGO")
+        held = ReconLocalState(book=self.record.scope.book, venue_id=self.record.scope.venue_id, algos=(self.record,))
+        object.__setattr__(self, "record", held.algos[0])
+        object.__setattr__(self, "read", _copy_stream_read(self.read))
+        if self.cut is not None:
+            if type(self.cut) is not SnapshotCut:
+                raise ValueError("RECON_QUERY_CUT")
+            object.__setattr__(self, "cut", replace(self.cut))
+
+
+@dataclass(frozen=True, slots=True)
+class BufferJoinLimits:
+    """Actual injected source-age limits; this model ratifies no new default."""
+    max_read_age_ns: int
+    max_event_age_ns: int
+
+    def __post_init__(self) -> None:
+        if _time(self.max_read_age_ns) == 0 or _time(self.max_event_age_ns) == 0:
+            raise ValueError("RECON_STREAM_AGE_LIMIT")
+
+
+class StreamJoinCode(StrEnum):
+    REST_APPLIED = "REST_APPLIED"
+    SUPERSEDED = "SUPERSEDED_BY_THIS_REST_CUT"
+    APPLIED = "APPLIED_NATIVE_REDUCER"
+    DUPLICATE = "DUPLICATE"
+    UNKNOWN_CONTEXT = "UNKNOWN_CONTEXT"
+    UNKNOWN_CUT = "UNKNOWN_QUERY_CUT"
+    STALE_SOURCE = "STALE_SOURCE"
+    UNKNOWN_TIME = "UNKNOWN_EXCHANGE_E"
+    UNKNOWN_BINDING = "UNKNOWN_BINDING"
+    CONFLICTING_DUPLICATE = "CONFLICTING_DUPLICATE"
+    NATIVE_UNRESOLVED = "NATIVE_UNRESOLVED"
+    UNSUPPORTED_PROJECTION = "NATIVE_PARTIAL_PROJECTION_REQUIRES_READ"
+    FULL_RESYNC = "LIFECYCLE_REQUIRES_FULL_RESYNC"
+
+
+@dataclass(frozen=True, slots=True)
+class StreamJoinNote:
+    code: StreamJoinCode
+    buffered: BufferedEvent | None
+    client_id: str | None
+    incident: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class BufferedStreamJoin:
+    """Snapshot and stream facts remain distinct; no reconstructed full account/authority."""
+    authoritative_orders: tuple[OrderStreamSnapshot, ...]
+    authoritative_algos: tuple[AlgoStreamSnapshot, ...]
+    orders: tuple[OrderRecord, ...]
+    algos: tuple[AlgoRecord, ...]
+    events: tuple[BufferedEvent, ...]
+    notes: tuple[StreamJoinNote, ...]
+    authoritative_fills: tuple["FillStreamSnapshot", ...]
+    confirmed_fills: tuple[VenueFill, ...]
+
+    @property
+    def unresolved(self) -> bool:
+        resolved = {StreamJoinCode.REST_APPLIED, StreamJoinCode.SUPERSEDED, StreamJoinCode.APPLIED, StreamJoinCode.DUPLICATE}
+        return any(note.code not in resolved for note in self.notes)
+
+
+@dataclass(frozen=True, slots=True)
+class FillStreamSnapshot:
+    read: CapturedRead[tuple[VenueFill, ...]]
+    cut: SnapshotCut | None
+
+    def __post_init__(self) -> None:
+        if type(self.read) is not CapturedRead:
+            raise ValueError("RECON_STREAM_READ")
+        read = replace(self.read)
+        _rows(read, VenueFill)
+        object.__setattr__(self, "read", read)
+        if self.cut is not None:
+            if type(self.cut) is not SnapshotCut:
+                raise ValueError("RECON_QUERY_CUT")
+            object.__setattr__(self, "cut", replace(self.cut))
+
+
+@dataclass(frozen=True, slots=True)
+class BufferedStreamInput:
+    epoch: StreamEpoch | None
+    orders: tuple[OrderStreamSnapshot, ...]
+    algos: tuple[AlgoStreamSnapshot, ...]
+    fills: tuple[FillStreamSnapshot, ...]
+    events: tuple[BufferedEvent, ...]
+
+    def __post_init__(self) -> None:
+        if self.epoch is not None:
+            if type(self.epoch) is not StreamEpoch:
+                raise ValueError("RECON_STREAM_EPOCH")
+            object.__setattr__(self, "epoch", replace(self.epoch))
+        for name, kind in (("orders", OrderStreamSnapshot), ("algos", AlgoStreamSnapshot),
+                           ("fills", FillStreamSnapshot), ("events", BufferedEvent)):
+            values = getattr(self, name)
+            if type(values) is not tuple or any(type(value) is not kind for value in values):
+                raise ValueError("RECON_STREAM_INPUT")
+            object.__setattr__(self, name, tuple(replace(value) for value in values))
+
+
+def _epoch_known(epoch: StreamEpoch | None) -> bool:
+    return epoch is not None and epoch.generation is not None and epoch.buffering_started_mono_ns is not None
+
+
+def _cut_problem(epoch: StreamEpoch | None, cut: SnapshotCut | None, scope: VenueScope,
+                 received: int, now: int, limits: BufferJoinLimits) -> StreamJoinCode | None:
+    if not _epoch_known(epoch):
+        return StreamJoinCode.UNKNOWN_CONTEXT
+    if cut is None:
+        return StreamJoinCode.UNKNOWN_CUT
+    if cut.epoch != epoch or epoch is None or scope != epoch.scope:
+        return StreamJoinCode.UNKNOWN_CONTEXT
+    if (cut.received_mono_ns != received or epoch.buffering_started_mono_ns is None
+            or epoch.buffering_started_mono_ns > cut.request_started_mono_ns):
+        return StreamJoinCode.UNKNOWN_CUT
+    if received > now or now - received > limits.max_read_age_ns:
+        return StreamJoinCode.STALE_SOURCE
+    return None
+
+
+def _event_facts(event: BufferedNativeEvent) -> dict[str, object]:
+    facts = event.model_dump(mode="python")
+    # Receiver stamps are not financial identity; native fields remain unmodified.
+    facts.pop("stamp")
+    return facts
+
+
+def _event_identity(buffered: BufferedEvent) -> str:
+    event = buffered.event
+    if isinstance(event, OrderEvent):
+        identity: object = (event.client_id, event.order_id, event.execution_type,
+            event.status, event.cumulative_quantity, event.trade_id, event.modification_id)
+    elif isinstance(event, AlgoEvent):
+        identity = (event.client_algo_id, event.algo_id, event.status, event.child_order_id,
+                    event.actual_quantity, event.trigger_time_ms)
+    else:
+        identity = (event.kind, event.stamp.event_time_ms, canonical_sha256(_event_facts(event)))
+    return canonical_sha256({"epoch": None if buffered.epoch is None else {
+        "scope": buffered.epoch.scope.model_dump(mode="python"), "boot_id": buffered.epoch.boot_id,
+        "generation": buffered.epoch.generation,
+        "buffering_started_mono_ns": buffered.epoch.buffering_started_mono_ns}, "identity": identity})
+
+
+def _event_order(buffered: BufferedEvent) -> tuple[bool, int, str, str, int]:
+    stamp = buffered.event.stamp
+    # Missing E sorts last; zero here is an ordering placeholder, never a native E.
+    return (stamp.event_time_ms is None, 0 if stamp.event_time_ms is None else stamp.event_time_ms,
+            buffered.event.kind, _event_identity(buffered), stamp.received_mono_ns)
+
+
+def _event_problem(packet: BufferedStreamInput, buffered: BufferedEvent,
+                   now: int, limits: BufferJoinLimits) -> StreamJoinCode | None:
+    epoch, stamp = packet.epoch, buffered.event.stamp
+    if not _epoch_known(epoch) or buffered.epoch != epoch or epoch is None or stamp.scope != epoch.scope:
+        return StreamJoinCode.UNKNOWN_CONTEXT
+    if epoch.buffering_started_mono_ns is None or stamp.received_mono_ns < epoch.buffering_started_mono_ns:
+        return StreamJoinCode.UNKNOWN_CONTEXT
+    if stamp.received_mono_ns > now or now - stamp.received_mono_ns > limits.max_event_age_ns:
+        return StreamJoinCode.STALE_SOURCE
+    return None
+
+
+class _BufferJoin:
+    def __init__(self, packet: BufferedStreamInput, now: int, limits: BufferJoinLimits) -> None:
+        self.packet, self.now, self.limits = packet, now, limits
+        self.orders: dict[tuple[VenueScope, InstrumentKey, str], OrderRecord] = {}
+        self.algos: dict[tuple[VenueScope, InstrumentKey, str], AlgoRecord] = {}
+        self.order_bases: dict[tuple[VenueScope, InstrumentKey, str], OrderStreamSnapshot] = {}
+        self.algo_bases: dict[tuple[VenueScope, InstrumentKey, str], AlgoStreamSnapshot] = {}
+        self.notes: list[StreamJoinNote] = []
+        self.confirmed_fills: list[VenueFill] = []
+
+    def note(self, code: StreamJoinCode, event: BufferedEvent | None, cid: str | None,
+             *, incident: bool = False) -> None:
+        self.notes.append(StreamJoinNote(code, event, cid, incident=incident))
+
+    def seed_orders(self) -> None:
+        for base in self.packet.orders:
+            old, read = base.record, base.read
+            key = (old.scope, old.key, old.client_id)
+            if key in self.orders:
+                raise ValueError("RECON_DUPLICATE_STREAM_BASE")
+            self.orders[key], self.order_bases[key] = old, base
+            issue = _cut_problem(self.packet.epoch, base.cut, read.scope, read.observed_mono_ns, self.now, self.limits)
+            if issue is not None:
+                self.note(issue, None, old.client_id)
+                continue
+            if not read.result.outcome.data_trustworthy or read.result.snapshot is None:
+                self.note(StreamJoinCode.NATIVE_UNRESOLVED, None, old.client_id)
+                continue
+            try:
+                updated, _effects = apply_evidence(old, OrderEvidence(EvidenceSource.QUERY,
+                    read.scope, read.key, read.family, read.client_id, read.observed_mono_ns, result=read.result))
+            except ValueError:
+                self.note(StreamJoinCode.NATIVE_UNRESOLVED, None, old.client_id, incident=True)
+                continue
+            self.orders[key] = updated
+            self.note(StreamJoinCode.REST_APPLIED, None, old.client_id)
+
+    def seed_algos(self) -> None:
+        for base in self.packet.algos:
+            old, read = base.record, base.read
+            key = (old.scope, old.key, old.client_id)
+            if key in self.algos:
+                raise ValueError("RECON_DUPLICATE_STREAM_BASE")
+            self.algos[key], self.algo_bases[key] = old, base
+            issue = _cut_problem(self.packet.epoch, base.cut, read.scope, read.observed_mono_ns, self.now, self.limits)
+            if issue is not None:
+                self.note(issue, None, old.client_id)
+                continue
+            if not read.result.outcome.data_trustworthy or read.result.snapshot is None:
+                self.note(StreamJoinCode.NATIVE_UNRESOLVED, None, old.client_id)
+                continue
+            try:
+                updated, _effects = apply_algo_evidence(old, AlgoEvidence(EvidenceSource.QUERY,
+                    read.scope, read.key, read.family, read.client_id, read.observed_mono_ns, result=read.result))
+            except ValueError:
+                self.note(StreamJoinCode.NATIVE_UNRESOLVED, None, old.client_id, incident=True)
+                continue
+            self.algos[key] = updated
+            self.note(StreamJoinCode.REST_APPLIED, None, old.client_id)
+
+    def seed_fills(self) -> None:
+        for base in self.packet.fills:
+            issue = _cut_problem(self.packet.epoch, base.cut, base.read.scope,
+                base.read.received_mono_ns, self.now, self.limits)
+            rows = _rows(base.read, VenueFill)
+            if issue is not None or rows is None:
+                self.note(StreamJoinCode.NATIVE_UNRESOLVED if issue is None else issue, None, None)
+            else:
+                self.confirmed_fills.extend(rows)
+
+
+def _event_after_base(join: _BufferJoin, buffered: BufferedEvent,
+                      base: OrderStreamSnapshot | AlgoStreamSnapshot) -> bool:
+    read = base.read
+    issue = _cut_problem(join.packet.epoch, base.cut, read.scope, read.observed_mono_ns, join.now, join.limits)
+    if issue is not None or not read.result.outcome.data_trustworthy or read.result.snapshot is None:
+        join.note(StreamJoinCode.NATIVE_UNRESOLVED if issue is None else issue, buffered, read.client_id)
+        return False
+    if base.cut is None:
+        raise ValueError("RECON_QUERY_CUT")
+    after = event_after_snapshot(buffered.event.stamp, read.scope, base.cut.cut_utc_ns)
+    if after is not True:
+        join.note(StreamJoinCode.UNKNOWN_TIME if after is None else StreamJoinCode.SUPERSEDED,
+            buffered, read.client_id)
+        return False
+    return True
+
+
+def _apply_buffered_order(join: _BufferJoin, buffered: BufferedEvent, event: OrderEvent) -> None:
+    matches = [key for key, old in join.orders.items() if (old.scope, old.key) == (event.stamp.scope, event.key)
+        and (old.client_id == event.client_id if event.client_id is not None else old.order_id == event.order_id)]
+    if len(matches) != 1:
+        join.note(StreamJoinCode.UNKNOWN_BINDING, buffered, event.client_id)
+        return
+    key = matches[0]
+    base = join.order_bases[key]
+    if not _event_after_base(join, buffered, base):
+        return
+    try:
+        updated, effects = apply_evidence(join.orders[key], OrderEvidence(EvidenceSource.STREAM,
+            event.stamp.scope, event.key, base.record.family, base.record.client_id,
+            event.stamp.received_mono_ns, event=event))
+    except ValueError:
+        join.note(StreamJoinCode.NATIVE_UNRESOLVED, buffered, event.client_id, incident=True)
+        return
+    join.orders[key] = updated
+    incident = any(e.kind.value == "INCIDENT" for e in effects)
+    unresolved = updated.state is None or updated.state.value in {"UNKNOWN", "ACCEPTED_PENDING"}
+    join.note(StreamJoinCode.NATIVE_UNRESOLVED if unresolved else StreamJoinCode.APPLIED,
+        buffered, base.record.client_id, incident=incident)
+
+
+def _apply_buffered_algo(join: _BufferJoin, buffered: BufferedEvent, event: AlgoEvent) -> None:
+    matches = [key for key, old in join.algos.items() if (old.scope, old.key) == (event.stamp.scope, event.key)
+        and (old.client_id == event.client_algo_id if event.client_algo_id is not None else old.algo_id == event.algo_id)]
+    if len(matches) != 1:
+        join.note(StreamJoinCode.UNKNOWN_BINDING, buffered, event.client_algo_id)
+        return
+    key = matches[0]
+    base = join.algo_bases[key]
+    if not _event_after_base(join, buffered, base):
+        return
+    try:
+        updated, effects = apply_algo_evidence(join.algos[key], AlgoEvidence(EvidenceSource.STREAM,
+            event.stamp.scope, event.key, base.record.family, base.record.client_id,
+            event.stamp.received_mono_ns, event=event))
+    except ValueError:
+        join.note(StreamJoinCode.NATIVE_UNRESOLVED, buffered, event.client_algo_id, incident=True)
+        return
+    join.algos[key] = updated
+    incident = any(e.kind.value in {"INCIDENT", "ENGINE_FAULT"} for e in effects)
+    unresolved = updated.state is None or updated.state.value in {"UNKNOWN", "ACCEPTED_PENDING"}
+    join.note(StreamJoinCode.NATIVE_UNRESOLVED if unresolved else StreamJoinCode.APPLIED,
+        buffered, base.record.client_id, incident=incident)
+
+
+def _join_event(join: _BufferJoin, buffered: BufferedEvent) -> None:
+    event = buffered.event
+    issue = _event_problem(join.packet, buffered, join.now, join.limits)
+    if issue is not None:
+        join.note(issue, buffered, None)
+    elif isinstance(event, OrderEvent):
+        _apply_buffered_order(join, buffered, event)
+    elif isinstance(event, AlgoEvent):
+        _apply_buffered_algo(join, buffered, event)
+    else:
+        # These native partial/lifecycle payloads are retained, never converted to
+        # a fabricated complete VenuePosition/AccountState/fill or healthy cache.
+        code = StreamJoinCode.FULL_RESYNC if isinstance(event, (StreamState, ListenKeyExpired, MarginCallEvent)) else StreamJoinCode.UNSUPPORTED_PROJECTION
+        join.note(code, buffered, None)
+
+
+def join_buffered_stream(packet: BufferedStreamInput, now_mono_ns: int,
+                         limits: BufferJoinLimits) -> BufferedStreamJoin:
+    """RC12 ORDER/ALGO by-ID kernel. Per-query E cut and native within-type reducers differ.
+
+    E alone decides snapshot inclusion and cross-type buffer order. Native E2
+    still owns its transaction/update-time priority and terminal-state rules;
+    this kernel never rewrites native T or invents missing fields to force apply.
+    Other UserEvents are retained as unresolved provisional observations. No
+    runtime freshness/authentication/full-resync completion or READY is granted.
+    """
+    if type(packet) is not BufferedStreamInput or type(limits) is not BufferJoinLimits:
+        raise ValueError("RECON_STREAM_INPUT")
+    packet, limits = replace(packet), replace(limits)
+    _time(now_mono_ns)
+    joined = _BufferJoin(packet, now_mono_ns, limits)
+    joined.seed_orders()
+    joined.seed_algos()
+    joined.seed_fills()
+    events = tuple(sorted(packet.events, key=_event_order))
+    fingerprints: dict[str, set[str]] = {}
+    for buffered in events:
+        fingerprints.setdefault(_event_identity(buffered), set()).add(canonical_sha256(_event_facts(buffered.event)))
+    seen: set[str] = set()
+    for buffered in events:
+        identity = _event_identity(buffered)
+        if len(fingerprints[identity]) > 1:
+            joined.note(StreamJoinCode.CONFLICTING_DUPLICATE, buffered, None, incident=True)
+        elif identity in seen:
+            joined.note(StreamJoinCode.DUPLICATE, buffered, None)
+        else:
+            seen.add(identity)
+            _join_event(joined, buffered)
+    order_keys = sorted(joined.orders, key=lambda key: (key[0].segment.value, key[1].symbol, key[2]))
+    algo_keys = sorted(joined.algos, key=lambda key: (key[0].segment.value, key[1].symbol, key[2]))
+    return BufferedStreamJoin(packet.orders, packet.algos, tuple(joined.orders[key] for key in order_keys),
+        tuple(joined.algos[key] for key in algo_keys), events, tuple(joined.notes),
+        packet.fills, tuple(joined.confirmed_fills))

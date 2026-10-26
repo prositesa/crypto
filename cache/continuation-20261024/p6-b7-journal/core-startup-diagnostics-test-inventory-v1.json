@@ -1,0 +1,1571 @@
+{
+  "schema": "L8-diagnostics-old-import-and-patch-inventory-v1",
+  "method": "rg file selection then AST of matching files only; no product imports or tests. Literal fixtures/architecture expectations separated from real imports.",
+  "decision_sha256": "45a8bfef8f299fd39ab011edd92a815669940c8c44f14ee9fa1aa7a0595c7a95",
+  "entries": [
+    {
+      "path": "tests/unit/marketcheck/test_static_rules.py",
+      "sha256": "56c96aec924b248653a033a4e045fd31f4f2239af1adda93e6c72b8e42d7782b",
+      "imports": [
+        {
+          "line": 18,
+          "module": "trader.sys.marketcheck",
+          "alias": "package"
+        },
+        {
+          "line": 20,
+          "module": "trader.sys.marketcheck",
+          "names": [
+            "checks",
+            "checks_data",
+            "checks_hub",
+            "checks_listing",
+            "checks_streams",
+            "common",
+            "facts",
+            "gather",
+            "report",
+            "runner"
+          ]
+        }
+      ],
+      "old_path_literals": [],
+      "patch_calls_in_same_file": []
+    },
+    {
+      "path": "tests/unit/marketcheck/test_runner_observation.py",
+      "sha256": "7df3896a7ba32cacc444488897ad0dcae24d807b0a2e084746a3d7773b174908",
+      "imports": [
+        {
+          "line": 19,
+          "module": "trader.sys.marketcheck.facts",
+          "names": [
+            "RestRead"
+          ]
+        },
+        {
+          "line": 20,
+          "module": "trader.sys.marketcheck.runner",
+          "names": [
+            "CheckPlan",
+            "CrossCheckReads",
+            "HubObservation",
+            "Observation",
+            "observe_hub",
+            "read_cross_check",
+            "unread_cross_check"
+          ]
+        }
+      ],
+      "old_path_literals": [],
+      "patch_calls_in_same_file": []
+    },
+    {
+      "path": "tests/unit/marketcheck/test_checks_streams.py",
+      "sha256": "d7d6eb7c8cd05598bdd94ce6910deee8f40243aa5d182ca30fc35768fa3a57f2",
+      "imports": [
+        {
+          "line": 23,
+          "module": "trader.sys.marketcheck.checks_streams",
+          "names": [
+            "CHECK_STREAM_CONTROL",
+            "check_feed",
+            "check_route",
+            "check_stream_control",
+            "feed_checks",
+            "route_check_id",
+            "route_checks"
+          ]
+        },
+        {
+          "line": 32,
+          "module": "trader.sys.marketcheck.facts",
+          "names": [
+            "CellKind",
+            "MarketFacts"
+          ]
+        },
+        {
+          "line": 33,
+          "module": "trader.sys.preflight.model",
+          "names": [
+            "CHECK_ID_PATTERN",
+            "CheckResult",
+            "CheckStatus"
+          ]
+        }
+      ],
+      "old_path_literals": [],
+      "patch_calls_in_same_file": []
+    },
+    {
+      "path": "tests/unit/marketcheck/test_runner.py",
+      "sha256": "b4ef45371ceda170aa2425e0dcc7097fca92d0a4b7814a7ae0c2ca39ce92ed25",
+      "imports": [
+        {
+          "line": 23,
+          "module": "trader.sys.marketcheck.facts",
+          "names": [
+            "MarketFacts",
+            "RestRead"
+          ]
+        },
+        {
+          "line": 24,
+          "module": "trader.sys.marketcheck.report",
+          "names": [
+            "evaluate_market_check"
+          ]
+        },
+        {
+          "line": 25,
+          "module": "trader.sys.marketcheck.runner",
+          "names": [
+            "MAX_WINDOW_S",
+            "CheckPlan",
+            "RestReader",
+            "_window_ns",
+            "apply_watch",
+            "collect_market_facts",
+            "restore_watch",
+            "run_market_check"
+          ]
+        },
+        {
+          "line": 35,
+          "module": "trader.sys.preflight.model",
+          "names": [
+            "CheckStatus",
+            "PreflightReport"
+          ]
+        }
+      ],
+      "old_path_literals": [
+        {
+          "line": 641,
+          "value": "trader.sys.marketcheck.runner.LISTING_POLL_NS",
+          "longer_than300": false
+        }
+      ],
+      "patch_calls_in_same_file": [
+        {
+          "line": 641,
+          "call": "monkeypatch.setattr('trader.sys.marketcheck.runner.LISTING_POLL_NS', 3000000000)"
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/marketcheck/test_checks_listing.py",
+      "sha256": "da1e7833395576bf2126bff477afe20e200cff101c19f814f2632de53d510550",
+      "imports": [
+        {
+          "line": 28,
+          "module": "trader.sys.marketcheck.checks_listing",
+          "names": [
+            "CHECK_LISTING_CROSS",
+            "CHECK_LISTING_CROSS_COINM",
+            "CHECK_LISTING_FAMILIES",
+            "CHECK_LISTING_PARSE",
+            "book_tickers_of",
+            "check_listing_cross",
+            "check_listing_families",
+            "check_listing_parse",
+            "exchange_info_of"
+          ]
+        },
+        {
+          "line": 39,
+          "module": "trader.sys.marketcheck.facts",
+          "names": [
+            "RestRead"
+          ]
+        },
+        {
+          "line": 40,
+          "module": "trader.sys.preflight.checks",
+          "names": [
+            "cross_check_listing"
+          ]
+        },
+        {
+          "line": 41,
+          "module": "trader.sys.preflight.model",
+          "names": [
+            "CheckStatus"
+          ]
+        }
+      ],
+      "old_path_literals": [],
+      "patch_calls_in_same_file": []
+    },
+    {
+      "path": "tests/unit/marketcheck/test_report.py",
+      "sha256": "ebcbb118b20b9b6d4c2517b1393e6a26e834c1d717bb54ca275b12ce9dbb6f73",
+      "imports": [
+        {
+          "line": 34,
+          "module": "trader.sys.marketcheck.checks",
+          "names": [
+            "all_checks"
+          ]
+        },
+        {
+          "line": 35,
+          "module": "trader.sys.marketcheck.facts",
+          "names": [
+            "MarketFacts",
+            "RestRead",
+            "WatchFacts"
+          ]
+        },
+        {
+          "line": 36,
+          "module": "trader.sys.marketcheck.report",
+          "names": [
+            "NV_DEEP_BOOK",
+            "NV_WEEKEND",
+            "NV_WINDOW",
+            "SUBJECT_MARKET",
+            "evaluate_market_check",
+            "exchange_weekday",
+            "not_verified_items",
+            "weekend_note"
+          ]
+        },
+        {
+          "line": 46,
+          "module": "trader.sys.preflight.model",
+          "names": [
+            "CHECK_ID_PATTERN",
+            "CheckStatus",
+            "PreflightReport"
+          ]
+        }
+      ],
+      "old_path_literals": [],
+      "patch_calls_in_same_file": []
+    },
+    {
+      "path": "tests/unit/venues/test_segment_guards.py",
+      "sha256": "48d015817cadc015f4485bc3b1d7e08fc761cfbc42819fe3ac9eea2393ca0158",
+      "imports": [
+        {
+          "line": 33,
+          "module": "trader.sys.marketcheck.checks_listing",
+          "names": [
+            "check_listing_cross"
+          ]
+        },
+        {
+          "line": 34,
+          "module": "trader.sys.marketcheck.facts",
+          "names": [
+            "MarketFacts"
+          ]
+        }
+      ],
+      "old_path_literals": [],
+      "patch_calls_in_same_file": []
+    },
+    {
+      "path": "tests/unit/boundary/test_scope_rule.py",
+      "sha256": "d0fdf5c6487eca7d91af1d0c39fbdf339061cf1213cbe5fbcf88b594542b3a3b",
+      "imports": [],
+      "old_path_literals": [
+        {
+          "line": 937,
+          "value": "trader.sys.marketcheck",
+          "longer_than300": false
+        }
+      ],
+      "patch_calls_in_same_file": [
+        {
+          "line": 1314,
+          "call": "monkeypatch.context()"
+        },
+        {
+          "line": 1315,
+          "call": "patch.setattr(scope_rule, '_identifiers', identifiers)"
+        },
+        {
+          "line": 1154,
+          "call": "monkeypatch.context()"
+        },
+        {
+          "line": 1155,
+          "call": "patch.setattr(scope_rule, '_identifiers', identifiers)"
+        },
+        {
+          "line": 1217,
+          "call": "monkeypatch.context()"
+        },
+        {
+          "line": 1218,
+          "call": "patch.setattr(ast, 'Name', AliasedName)"
+        },
+        {
+          "line": 1255,
+          "call": "monkeypatch.context()"
+        },
+        {
+          "line": 1256,
+          "call": "patch.setattr(scope_rule, '_STREAM_IDENTIFIER', scope_rule._STREAM_IDENTIFIER)"
+        },
+        {
+          "line": 1295,
+          "call": "monkeypatch.context()"
+        },
+        {
+          "line": 1296,
+          "call": "patch.setattr(scope_rule, '_identifiers', lambda _node: ['listen_key'])"
+        },
+        {
+          "line": 1297,
+          "call": "patch.setattr(scope_rule, '_STREAM_IDENTIFIER', Search())"
+        },
+        {
+          "line": 1298,
+          "call": "patch.setattr(scope_rule, '_STREAM_WRITE_VERBS', Members())"
+        },
+        {
+          "line": 1344,
+          "call": "monkeypatch.context()"
+        },
+        {
+          "line": 1345,
+          "call": "patch.setattr(scope_rule, '_identifiers', identifiers)"
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/venues/test_binance_key_preflight.py",
+      "sha256": "12a1685bd865976b4749d9f5d8c2e816c06b27218936b0e846239d1a43cf3a5b",
+      "imports": [
+        {
+          "line": 19,
+          "module": "trader.sys.preflight.checks",
+          "names": [
+            "check_key_futures_permission",
+            "check_key_model",
+            "check_key_other_trading_permissions",
+            "check_key_trading_scope",
+            "check_key_transfer_flags"
+          ]
+        },
+        {
+          "line": 26,
+          "module": "trader.sys.preflight.facts",
+          "names": [
+            "ExchangeFacts"
+          ]
+        }
+      ],
+      "old_path_literals": [
+        {
+          "line": 1,
+          "value": "The Binance key verdict equals the preflight's (multi-venue plan task MV2: \"Binance wraps the\nexisting ExchangeKeyModel\").\n\n``judge_binance`` (trader_domain.binance_keys) must say what the four key checks and the key-model\nstatement of the preflight (``trader.sys.preflight.checks``, BX-DC-14) say to",
+          "longer_than300": true
+        }
+      ],
+      "patch_calls_in_same_file": []
+    },
+    {
+      "path": "tests/unit/marketcheck/test_gather.py",
+      "sha256": "23737a61f2924ffcef7910ef91a190926379cfed60319b5041bbe13871e1bbf1",
+      "imports": [
+        {
+          "line": 21,
+          "module": "trader.sys.marketcheck.facts",
+          "names": [
+            "CellKind",
+            "ProbeCell",
+            "link_order_key"
+          ]
+        },
+        {
+          "line": 22,
+          "module": "trader.sys.marketcheck.gather",
+          "names": [
+            "NO_SNAPSHOT",
+            "LinkSnapshot",
+            "all_connection_facts",
+            "connection_facts",
+            "connection_verdicts",
+            "kind_counts",
+            "probe_cells",
+            "snapshot_links",
+            "watched_hosts"
+          ]
+        }
+      ],
+      "old_path_literals": [],
+      "patch_calls_in_same_file": []
+    },
+    {
+      "path": "tests/unit/marketcheck/test_facts.py",
+      "sha256": "f763997ffb4c422f896936389fa3c51b3345bfdd0aaaeb4da55b8a665755988f",
+      "imports": [
+        {
+          "line": 12,
+          "module": "trader.sys.marketcheck.facts",
+          "names": [
+            "ALWAYS_ON_LINKS",
+            "EXPECTED_CELLS",
+            "CellKind",
+            "ProbeCell",
+            "RestRead",
+            "WatchFacts",
+            "link_names"
+          ]
+        }
+      ],
+      "old_path_literals": [],
+      "patch_calls_in_same_file": []
+    },
+    {
+      "path": "tests/unit/marketcheck/test_common.py",
+      "sha256": "f76b207704024664e7bf0efe6030401eb3816aeb23c38774b12bfc03bd5bea45",
+      "imports": [
+        {
+          "line": 12,
+          "module": "trader.sys.marketcheck.common",
+          "names": [
+            "ELLIPSIS",
+            "NO_REASON_TEXT",
+            "Finding",
+            "ascii_text",
+            "check_status_of",
+            "clip",
+            "conclude",
+            "counts_text",
+            "fail",
+            "finding_of_input",
+            "input_of",
+            "name_list",
+            "passed",
+            "plural",
+            "seconds_text",
+            "unknown",
+            "warn",
+            "worst"
+          ]
+        },
+        {
+          "line": 32,
+          "module": "trader.sys.preflight.model",
+          "names": [
+            "MAX_TEXT_CHARS",
+            "CheckStatus"
+          ]
+        }
+      ],
+      "old_path_literals": [],
+      "patch_calls_in_same_file": []
+    },
+    {
+      "path": "tests/unit/marketcheck/test_checks_hub.py",
+      "sha256": "c046e3c9ea13daa43bcfd17c0ed10da5c28f273e3cdba96e57a60da06cce9555",
+      "imports": [
+        {
+          "line": 29,
+          "module": "trader.sys.marketcheck.checks_hub",
+          "names": [
+            "CHECK_CLOCK",
+            "CHECK_COUNTERS",
+            "CHECK_LATENCY",
+            "CHECK_LOOP_LAG",
+            "CHECK_READY",
+            "CHECK_RECONCILE",
+            "CHECK_RECONNECTS",
+            "CHECK_REST_RTT",
+            "CHECK_RESUME",
+            "CHECK_WATCH",
+            "PARSE_ERROR_FAIL_PERCENT",
+            "check_clock",
+            "check_counters",
+            "check_latency",
+            "check_loop_lag",
+            "check_ready",
+            "check_reconcile",
+            "check_reconnects",
+            "check_rest_rtt",
+            "check_resume",
+            "check_watch"
+          ]
+        },
+        {
+          "line": 52,
+          "module": "trader.sys.marketcheck.facts",
+          "names": [
+            "MarketFacts",
+            "WatchFacts"
+          ]
+        },
+        {
+          "line": 53,
+          "module": "trader.sys.preflight.model",
+          "names": [
+            "CheckStatus"
+          ]
+        }
+      ],
+      "old_path_literals": [],
+      "patch_calls_in_same_file": []
+    },
+    {
+      "path": "tests/unit/marketcheck/test_checks_data.py",
+      "sha256": "9247c8f46416052e6c3dc49c1b1d7b1a6acdb73ce37217c5ee0acba0ce40e3e6",
+      "imports": [
+        {
+          "line": 26,
+          "module": "trader.sys.marketcheck.checks_data",
+          "names": [
+            "CHECK_BOOK_TOP",
+            "CHECK_BREADTH",
+            "CHECK_CANDLES",
+            "CHECK_MARK",
+            "CHECK_PRICE",
+            "book_check_id",
+            "book_checks",
+            "check_book_top",
+            "check_breadth",
+            "check_candles",
+            "check_mark",
+            "check_price",
+            "check_pu_chain",
+            "check_top_crosscheck"
+          ]
+        },
+        {
+          "line": 42,
+          "module": "trader.sys.marketcheck.facts",
+          "names": [
+            "MarketFacts"
+          ]
+        },
+        {
+          "line": 43,
+          "module": "trader.sys.preflight.model",
+          "names": [
+            "CheckResult",
+            "CheckStatus"
+          ]
+        }
+      ],
+      "old_path_literals": [],
+      "patch_calls_in_same_file": []
+    },
+    {
+      "path": "tests/unit/marketcheck/support.py",
+      "sha256": "08a30b1226ed954b0738e6e9df72f41bfc2dcbbe09864a24bbc200553060f8bb",
+      "imports": [
+        {
+          "line": 42,
+          "module": "trader.sys.marketcheck.facts",
+          "names": [
+            "EXPECTED_CELLS",
+            "ConnectionFacts",
+            "MarketFacts",
+            "ProbeCell",
+            "RestRead",
+            "WatchFacts"
+          ]
+        },
+        {
+          "line": 50,
+          "module": "trader.sys.preflight.model",
+          "names": [
+            "CheckResult",
+            "CheckStatus"
+          ]
+        }
+      ],
+      "old_path_literals": [],
+      "patch_calls_in_same_file": []
+    },
+    {
+      "path": "tests/unit/domain/test_market_quality.py",
+      "sha256": "8894c84935171ccd21d6c156cef725bc13c6d45c425ea18d50d86f376da19a06",
+      "imports": [
+        {
+          "line": 101,
+          "module": "trader.sys.preflight.model",
+          "names": [
+            "CheckStatus"
+          ]
+        }
+      ],
+      "old_path_literals": [],
+      "patch_calls_in_same_file": []
+    },
+    {
+      "path": "tests/unit/ctl/test_verdict_and_wait.py",
+      "sha256": "c997131d5604423771b918aa7e3eb04cb7b3dbdab07e61feb5ea45ba30c4521b",
+      "imports": [
+        {
+          "line": 20,
+          "module": "trader.sys.preflight.facts",
+          "names": [
+            "ReadFailure",
+            "describe_outcome"
+          ]
+        },
+        {
+          "line": 21,
+          "module": "trader.sys.preflight.model",
+          "names": [
+            "CheckResult",
+            "CheckStatus",
+            "PreflightReport"
+          ]
+        }
+      ],
+      "old_path_literals": [],
+      "patch_calls_in_same_file": []
+    },
+    {
+      "path": "tests/unit/ctl/test_trading_status_check.py",
+      "sha256": "c7100b5f0ebc42dae624b7e9f59acfc712ed15f30e6592cef9567158f2c69a0c",
+      "imports": [
+        {
+          "line": 49,
+          "module": "trader.sys.preflight",
+          "names": [
+            "StatusOptions",
+            "checks",
+            "run_exchange_status",
+            "run_public_probe"
+          ]
+        },
+        {
+          "line": 55,
+          "module": "trader.sys.preflight.checks",
+          "names": [
+            "CHECK_TRADING_STATUS"
+          ]
+        },
+        {
+          "line": 56,
+          "module": "trader.sys.preflight.facts",
+          "names": [
+            "ExchangeFacts",
+            "ReadFailure"
+          ]
+        },
+        {
+          "line": 57,
+          "module": "trader.sys.preflight.gather",
+          "names": [
+            "gather_exchange_facts",
+            "gather_public_facts"
+          ]
+        },
+        {
+          "line": 58,
+          "module": "trader.sys.preflight.model",
+          "names": [
+            "MAX_TEXT_CHARS",
+            "CheckResult",
+            "CheckStatus",
+            "PreflightReport"
+          ]
+        },
+        {
+          "line": 59,
+          "module": "trader.sys.preflight.report",
+          "names": [
+            "evaluate_exchange_status"
+          ]
+        }
+      ],
+      "old_path_literals": [],
+      "patch_calls_in_same_file": []
+    },
+    {
+      "path": "tests/unit/ctl/test_risk_command.py",
+      "sha256": "55a76692854c47c916753daaec94f5bfc3bcc5161fa4238e04724fbe7268a82c",
+      "imports": [],
+      "old_path_literals": [
+        {
+          "line": 1335,
+          "value": "trader.sys.preflight",
+          "longer_than300": false
+        }
+      ],
+      "patch_calls_in_same_file": [
+        {
+          "line": 1202,
+          "call": "monkeypatch.setattr(sys, 'argv', ['ctl', 'risk', 'limits', '--json'])"
+        },
+        {
+          "line": 1665,
+          "call": "monkeypatch.setattr(risk_wiring, '_bootstrap_risk_listings', wiring.observe_catalog_bootstrap(risk_wiring._bootstrap_risk_listings))"
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/ctl/test_render.py",
+      "sha256": "1952268e03d29c577d891e11fd80ffa4dbb4fce81186bae785d7826e46c691cd",
+      "imports": [
+        {
+          "line": 28,
+          "module": "trader.sys.preflight",
+          "names": [
+            "PublicRun",
+            "StatusOptions",
+            "StatusRun",
+            "run_exchange_status",
+            "run_public_probe"
+          ]
+        },
+        {
+          "line": 35,
+          "module": "trader.sys.preflight.report",
+          "names": [
+            "ConfiguredStatusOptions"
+          ]
+        }
+      ],
+      "old_path_literals": [],
+      "patch_calls_in_same_file": []
+    },
+    {
+      "path": "tests/unit/ctl/test_read_notes.py",
+      "sha256": "f1b654740c34110eced14d2e7b866f564493aebac320fd6fe1c64ff7463c404f",
+      "imports": [
+        {
+          "line": 26,
+          "module": "trader.sys.preflight",
+          "names": [
+            "StatusOptions",
+            "run_exchange_status",
+            "run_public_probe"
+          ]
+        },
+        {
+          "line": 27,
+          "module": "trader.sys.preflight.checks",
+          "names": [
+            "check_ping_info",
+            "format_age",
+            "unknown_value_texts"
+          ]
+        },
+        {
+          "line": 28,
+          "module": "trader.sys.preflight.facts",
+          "names": [
+            "PublicFacts"
+          ]
+        },
+        {
+          "line": 29,
+          "module": "trader.sys.preflight.gather",
+          "names": [
+            "gather_exchange_facts",
+            "gather_public_facts"
+          ]
+        },
+        {
+          "line": 30,
+          "module": "trader.sys.preflight.model",
+          "names": [
+            "CheckStatus"
+          ]
+        }
+      ],
+      "old_path_literals": [],
+      "patch_calls_in_same_file": []
+    },
+    {
+      "path": "tests/unit/ctl/test_preflight_report.py",
+      "sha256": "52292d9d2a25b9e57e8f8222af7ca163a767118f9135d41be4a4b496926737bd",
+      "imports": [
+        {
+          "line": 17,
+          "module": "trader.sys.preflight",
+          "names": [
+            "StatusOptions"
+          ]
+        },
+        {
+          "line": 18,
+          "module": "trader.sys.preflight.facts",
+          "names": [
+            "REFUSAL_HINTS",
+            "PublicFacts",
+            "ReadFailure"
+          ]
+        },
+        {
+          "line": 19,
+          "module": "trader.sys.preflight.model",
+          "names": [
+            "PASSING_STATUSES",
+            "CheckResult",
+            "CheckStatus",
+            "NotVerified",
+            "PreflightReport",
+            "ProbeResult"
+          ]
+        },
+        {
+          "line": 27,
+          "module": "trader.sys.preflight.report",
+          "names": [
+            "PROBE_ED25519",
+            "PROBE_PERMISSIONS",
+            "PROBE_STREAM",
+            "evaluate_exchange_status",
+            "evaluate_public_probe",
+            "not_verified_items",
+            "probe_answers",
+            "public_not_verified_items"
+          ]
+        }
+      ],
+      "old_path_literals": [],
+      "patch_calls_in_same_file": []
+    },
+    {
+      "path": "tests/unit/ctl/test_preflight_gather.py",
+      "sha256": "2b026e16442a3e6c8b3cb6b0ab5dd04d278f6d96a4a3fb57e70e24bb3ce8a97f",
+      "imports": [
+        {
+          "line": 15,
+          "module": "trader.sys.preflight",
+          "names": [
+            "StatusOptions",
+            "run_exchange_status",
+            "run_public_probe"
+          ]
+        },
+        {
+          "line": 16,
+          "module": "trader.sys.preflight.facts",
+          "names": [
+            "REFUSAL_HINTS",
+            "ExchangeFacts",
+            "PublicFacts",
+            "ReadFailure"
+          ]
+        },
+        {
+          "line": 17,
+          "module": "trader.sys.preflight.gather",
+          "names": [
+            "MAX_CONSECUTIVE_FAILURES",
+            "gather_exchange_facts",
+            "gather_public_facts",
+            "margin_scope",
+            "symbols_in_use"
+          ]
+        },
+        {
+          "line": 24,
+          "module": "trader.sys.preflight.model",
+          "names": [
+            "CheckStatus"
+          ]
+        }
+      ],
+      "old_path_literals": [],
+      "patch_calls_in_same_file": []
+    },
+    {
+      "path": "tests/architecture/test_tripwires.py",
+      "sha256": "264d1d2edd76085b3940aaae84317ceaa6b50802dfc00b92e2a496c141c8457f",
+      "imports": [],
+      "old_path_literals": [
+        {
+          "line": 359,
+          "value": "trader.sys.marketcheck",
+          "longer_than300": false
+        }
+      ],
+      "patch_calls_in_same_file": []
+    },
+    {
+      "path": "tests/unit/ctl/test_preflight_checks.py",
+      "sha256": "4dad1e75eec604f07c31011e388f06cdec52e4e40c1bd01c6578014e3c15c6d1",
+      "imports": [
+        {
+          "line": 27,
+          "module": "trader.sys.preflight",
+          "names": [
+            "checks"
+          ]
+        },
+        {
+          "line": 28,
+          "module": "trader.sys.preflight.facts",
+          "names": [
+            "REFUSAL_HINTS",
+            "ExchangeFacts",
+            "PublicFacts",
+            "StatusOptions"
+          ]
+        },
+        {
+          "line": 29,
+          "module": "trader.sys.preflight.model",
+          "names": [
+            "MAX_TEXT_CHARS",
+            "PASSING_STATUSES",
+            "CheckResult",
+            "CheckStatus"
+          ]
+        }
+      ],
+      "old_path_literals": [],
+      "patch_calls_in_same_file": []
+    },
+    {
+      "path": "tests/architecture/test_import_contracts.py",
+      "sha256": "3bb248dede108183e0c5c01ce6086ca63cf287581e95a66b0f7932668b3f2bfa",
+      "imports": [],
+      "old_path_literals": [
+        {
+          "line": 383,
+          "value": "trader.sys.preflight",
+          "longer_than300": false
+        },
+        {
+          "line": 383,
+          "value": "trader.sys.marketcheck",
+          "longer_than300": false
+        }
+      ],
+      "patch_calls_in_same_file": []
+    },
+    {
+      "path": "tests/unit/ctl/test_market_watch.py",
+      "sha256": "6d8c145b2c8231e9bcea9e1b766b07bae258aa770128cff45f3ceec67831d1dc",
+      "imports": [
+        {
+          "line": 43,
+          "module": "trader.sys.preflight.model",
+          "names": [
+            "CheckResult",
+            "CheckStatus",
+            "PreflightReport"
+          ]
+        }
+      ],
+      "old_path_literals": [],
+      "patch_calls_in_same_file": [
+        {
+          "line": 221,
+          "call": "monkeypatch.setattr(market_observe, 'evaluate_market_check', lambda _facts: report_of(*statuses))"
+        },
+        {
+          "line": 236,
+          "call": "monkeypatch.setattr(market_observe, 'evaluate_market_check', lambda _facts: report_of(CheckStatus.PASS))"
+        },
+        {
+          "line": 277,
+          "call": "monkeypatch.setattr(market_observe, 'evaluate_market_check', lambda _facts: report_of(status))"
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/ctl/test_market_render_observe.py",
+      "sha256": "9faef4d646263b09924bf13b98d717ca0d519cb8bb567a0b5b1c365bff8bc761",
+      "imports": [
+        {
+          "line": 35,
+          "module": "trader.sys.marketcheck.facts",
+          "names": [
+            "MarketFacts",
+            "WatchFacts"
+          ]
+        }
+      ],
+      "old_path_literals": [],
+      "patch_calls_in_same_file": []
+    },
+    {
+      "path": "tests/architecture/rules/contracts.py",
+      "sha256": "05f1bb243823c60b7f865ead02994fcfc81713c7f7beac62135d0bd8c50a2ed1",
+      "imports": [],
+      "old_path_literals": [
+        {
+          "line": 133,
+          "value": "trader.sys.preflight",
+          "longer_than300": false
+        },
+        {
+          "line": 134,
+          "value": "trader.sys.marketcheck",
+          "longer_than300": false
+        },
+        {
+          "line": 135,
+          "value": "trader.sys.preflight.**",
+          "longer_than300": false
+        },
+        {
+          "line": 136,
+          "value": "trader.sys.marketcheck.**",
+          "longer_than300": false
+        }
+      ],
+      "patch_calls_in_same_file": []
+    },
+    {
+      "path": "tests/unit/ctl/test_market_render.py",
+      "sha256": "03d42ad5aadef1bbc8218a13207427d98c055d49a536f08b3cd465048c3c54eb",
+      "imports": [
+        {
+          "line": 27,
+          "module": "trader.sys.marketcheck.facts",
+          "names": [
+            "MarketFacts",
+            "RestRead"
+          ]
+        },
+        {
+          "line": 28,
+          "module": "trader.sys.marketcheck.report",
+          "names": [
+            "evaluate_market_check"
+          ]
+        },
+        {
+          "line": 29,
+          "module": "trader.sys.preflight.model",
+          "names": [
+            "CheckResult",
+            "CheckStatus",
+            "PreflightReport"
+          ]
+        }
+      ],
+      "old_path_literals": [],
+      "patch_calls_in_same_file": []
+    },
+    {
+      "path": "tests/architecture/rules/scope.py",
+      "sha256": "866e9c310e848a382e9302ce1099e6f71649c004976fd4e705625e74e48ca475",
+      "imports": [],
+      "old_path_literals": [
+        {
+          "line": 659,
+          "value": "trader.sys.preflight",
+          "longer_than300": false
+        },
+        {
+          "line": 697,
+          "value": "trader.sys.marketcheck",
+          "longer_than300": false
+        }
+      ],
+      "patch_calls_in_same_file": []
+    },
+    {
+      "path": "tests/unit/ctl/test_exit_codes.py",
+      "sha256": "9be942bff5c2eb372b8379da98c1b6efd555867c95ab499c186606347bcae593",
+      "imports": [
+        {
+          "line": 15,
+          "module": "trader.sys.preflight.model",
+          "names": [
+            "CheckResult",
+            "CheckStatus",
+            "PreflightReport"
+          ]
+        }
+      ],
+      "old_path_literals": [],
+      "patch_calls_in_same_file": []
+    },
+    {
+      "path": "tests/unit/ctl/test_market_args_diagnostics.py",
+      "sha256": "b0bfcbef97ff1b586d91e1fbc70143a271ccaaa25487854f38e3dc0f238414cc",
+      "imports": [
+        {
+          "line": 31,
+          "module": "trader.sys.marketcheck.runner",
+          "names": [
+            "MAX_REQUESTED_SYMBOLS",
+            "MAX_WINDOW_S"
+          ]
+        }
+      ],
+      "old_path_literals": [],
+      "patch_calls_in_same_file": []
+    },
+    {
+      "path": "tests/unit/ctl/test_market_listing_unread.py",
+      "sha256": "bc726ac282a57d4ae66f6e8c42b554f0db470e814313c55f65ae889c842bd359",
+      "imports": [
+        {
+          "line": 20,
+          "module": "trader.sys.marketcheck.checks_hub",
+          "names": [
+            "check_watch"
+          ]
+        },
+        {
+          "line": 21,
+          "module": "trader.sys.marketcheck.facts",
+          "names": [
+            "WatchFacts"
+          ]
+        },
+        {
+          "line": 22,
+          "module": "trader.sys.preflight.model",
+          "names": [
+            "CheckStatus"
+          ]
+        }
+      ],
+      "old_path_literals": [],
+      "patch_calls_in_same_file": []
+    },
+    {
+      "path": "tests/unit/ctl/test_exchange_commands.py",
+      "sha256": "98ab720765a63dab9090fc3116fb433dd827c1c5a59f60c8145407d0644df83f",
+      "imports": [
+        {
+          "line": 53,
+          "module": "trader.sys.preflight",
+          "names": [
+            "CheckStatus",
+            "StatusOptions"
+          ]
+        },
+        {
+          "line": 54,
+          "module": "trader.sys.preflight.checks",
+          "names": [
+            "LeverageCaps"
+          ]
+        },
+        {
+          "line": 55,
+          "module": "trader.sys.preflight.report",
+          "names": [
+            "ConfiguredStatusOptions",
+            "evaluate_exchange_status",
+            "leverage_caps_in_force"
+          ]
+        }
+      ],
+      "old_path_literals": [],
+      "patch_calls_in_same_file": [
+        {
+          "line": 204,
+          "call": "monkeypatch.setattr('trader.admin.ctl.exchange.ReadOnlyAdapterView', Spy)"
+        },
+        {
+          "line": 460,
+          "call": "monkeypatch.setattr(exchange, 'effective_leverage_caps', refused)"
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/ctl/test_market_args.py",
+      "sha256": "7601e9852257f7b324d691cb8129dcfb3fdc1a5f9ea65304937b1926b2539116",
+      "imports": [
+        {
+          "line": 17,
+          "module": "trader.sys.marketcheck.runner",
+          "names": [
+            "MAX_REQUESTED_SYMBOLS",
+            "MAX_WINDOW_S"
+          ]
+        }
+      ],
+      "old_path_literals": [],
+      "patch_calls_in_same_file": []
+    },
+    {
+      "path": "tests/unit/ctl/test_market_checks.py",
+      "sha256": "c2205b9e660805e7d1ed81ddf1842132b2943e2541100ceba92405ada2c52080",
+      "imports": [
+        {
+          "line": 48,
+          "module": "trader.sys.marketcheck.facts",
+          "names": [
+            "RestRead",
+            "WatchFacts"
+          ]
+        },
+        {
+          "line": 49,
+          "module": "trader.sys.preflight.model",
+          "names": [
+            "CHECK_ID_PATTERN",
+            "CheckResult",
+            "CheckStatus"
+          ]
+        }
+      ],
+      "old_path_literals": [],
+      "patch_calls_in_same_file": []
+    },
+    {
+      "path": "tests/unit/ctl/support.py",
+      "sha256": "39c3b2f0d52ddcb33715efe9c026a30a9cdf3572c479a7f9a88f27d15a93660d",
+      "imports": [
+        {
+          "line": 35,
+          "module": "trader.sys.preflight.facts",
+          "names": [
+            "ExchangeFacts",
+            "ReadFailure"
+          ]
+        }
+      ],
+      "old_path_literals": [],
+      "patch_calls_in_same_file": []
+    },
+    {
+      "path": "tests/unit/ctl/test_margin_type_check.py",
+      "sha256": "d59f32dc70e074d3af42eb53056ff48fa82e962626d672aa68fc5177dcfc33e9",
+      "imports": [
+        {
+          "line": 40,
+          "module": "trader.sys.preflight",
+          "names": [
+            "StatusOptions",
+            "checks"
+          ]
+        },
+        {
+          "line": 41,
+          "module": "trader.sys.preflight.checks",
+          "names": [
+            "ANSWER_MARGIN_TYPE",
+            "CHECK_MARGIN_TYPE"
+          ]
+        },
+        {
+          "line": 42,
+          "module": "trader.sys.preflight.model",
+          "names": [
+            "MAX_TEXT_CHARS",
+            "PASSING_STATUSES",
+            "CheckResult",
+            "CheckStatus",
+            "PreflightReport"
+          ]
+        },
+        {
+          "line": 49,
+          "module": "trader.sys.preflight.report",
+          "names": [
+            "evaluate_exchange_status"
+          ]
+        }
+      ],
+      "old_path_literals": [],
+      "patch_calls_in_same_file": []
+    },
+    {
+      "path": "tests/unit/ctl/test_market_diagnostics_common.py",
+      "sha256": "d7aa6f94c176613c4c220d007b8b4f57d998fedae4ea4da73c8b5e56589bd695",
+      "imports": [
+        {
+          "line": 26,
+          "module": "trader.sys.preflight.model",
+          "names": [
+            "CheckResult",
+            "CheckStatus",
+            "PreflightReport"
+          ]
+        }
+      ],
+      "old_path_literals": [],
+      "patch_calls_in_same_file": [
+        {
+          "line": 100,
+          "call": "monkeypatch.setattr(market_observe, 'book_report', lambda _facts: report_of(*statuses))"
+        },
+        {
+          "line": 110,
+          "call": "monkeypatch.setattr(market_history, 'bootstrap_report', lambda _facts: report_of(*statuses))"
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/ctl/test_market_candles.py",
+      "sha256": "7792259600c468d7c1ac5139d0b72db4693321ce309a1253111ffe94abd20a8a",
+      "imports": [
+        {
+          "line": 36,
+          "module": "trader.sys.preflight.model",
+          "names": [
+            "CheckResult",
+            "CheckStatus",
+            "PreflightReport"
+          ]
+        }
+      ],
+      "old_path_literals": [],
+      "patch_calls_in_same_file": [
+        {
+          "line": 506,
+          "call": "monkeypatch.setattr(market_history, 'candles_report', lambda _facts: report)"
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/ctl/test_coin_m_check.py",
+      "sha256": "b30f3fd1cc06601e6713be9c9b4b57115bfe629a4fe59dc4c287f56815e197a3",
+      "imports": [
+        {
+          "line": 57,
+          "module": "trader.sys.preflight",
+          "names": [
+            "StatusOptions",
+            "checks",
+            "run_exchange_status",
+            "run_public_probe"
+          ]
+        },
+        {
+          "line": 58,
+          "module": "trader.sys.preflight.facts",
+          "names": [
+            "ExchangeFacts",
+            "ReadFailure",
+            "describe_outcome"
+          ]
+        },
+        {
+          "line": 59,
+          "module": "trader.sys.preflight.gather",
+          "names": [
+            "gather_exchange_facts"
+          ]
+        },
+        {
+          "line": 60,
+          "module": "trader.sys.preflight.model",
+          "names": [
+            "MAX_TEXT_CHARS",
+            "CheckResult",
+            "CheckStatus",
+            "ProbeResult"
+          ]
+        },
+        {
+          "line": 61,
+          "module": "trader.sys.preflight.report",
+          "names": [
+            "PROBE_COIN_M",
+            "evaluate_exchange_status",
+            "probe_answers"
+          ]
+        }
+      ],
+      "old_path_literals": [],
+      "patch_calls_in_same_file": []
+    },
+    {
+      "path": "tests/unit/ctl/test_key_model_report.py",
+      "sha256": "cca613ee47acc9fbb061b72f968faac87eff90f64503e9ced1ff5886c9dc75e9",
+      "imports": [
+        {
+          "line": 41,
+          "module": "trader.sys.preflight",
+          "names": [
+            "StatusOptions",
+            "run_exchange_status"
+          ]
+        },
+        {
+          "line": 42,
+          "module": "trader.sys.preflight.model",
+          "names": [
+            "CheckResult",
+            "CheckStatus",
+            "PreflightReport"
+          ]
+        },
+        {
+          "line": 43,
+          "module": "trader.sys.preflight.report",
+          "names": [
+            "SUBJECT_STATUS",
+            "SUBJECT_STATUS_SINGLE_KEY",
+            "evaluate_exchange_status"
+          ]
+        }
+      ],
+      "old_path_literals": [],
+      "patch_calls_in_same_file": []
+    },
+    {
+      "path": "tests/unit/ctl/test_listing_check.py",
+      "sha256": "0510b5e9fc8f244ff4936f4a866e444930684538b8e15829a6d90c7df38a2f4d",
+      "imports": [
+        {
+          "line": 18,
+          "module": "trader.sys.preflight",
+          "names": [
+            "checks"
+          ]
+        },
+        {
+          "line": 19,
+          "module": "trader.sys.preflight.checks",
+          "names": [
+            "BOOK_LIVE_WITHIN_MS",
+            "BOOK_OLD_AFTER_MINUTES",
+            "BOOK_OLD_AFTER_MS",
+            "CHECK_LISTING_LIVE",
+            "CHECK_PING_INFO",
+            "check_ping_info",
+            "check_status_listing",
+            "cross_check_listing",
+            "delivery_date"
+          ]
+        },
+        {
+          "line": 30,
+          "module": "trader.sys.preflight.facts",
+          "names": [
+            "ExchangeFacts",
+            "PublicFacts"
+          ]
+        },
+        {
+          "line": 31,
+          "module": "trader.sys.preflight.model",
+          "names": [
+            "MAX_TEXT_CHARS",
+            "PASSING_STATUSES",
+            "CheckStatus"
+          ]
+        }
+      ],
+      "old_path_literals": [],
+      "patch_calls_in_same_file": []
+    },
+    {
+      "path": "tests/unit/ctl/test_market_commands.py",
+      "sha256": "bf19dc1fd60bdcd191b8b551426acd9a032088895e10b84445910a3eacaa3735",
+      "imports": [
+        {
+          "line": 35,
+          "module": "trader.sys.marketcheck.facts",
+          "names": [
+            "MarketFacts"
+          ]
+        },
+        {
+          "line": 36,
+          "module": "trader.sys.preflight.model",
+          "names": [
+            "CheckResult",
+            "CheckStatus",
+            "PreflightReport"
+          ]
+        }
+      ],
+      "old_path_literals": [],
+      "patch_calls_in_same_file": [
+        {
+          "line": 410,
+          "call": "monkeypatch.setattr(market, 'collect_market_facts', collect)"
+        },
+        {
+          "line": 411,
+          "call": "monkeypatch.setattr(market, 'evaluate_market_check', lambda _facts: report)"
+        },
+        {
+          "line": 496,
+          "call": "monkeypatch.setattr(market, 'collect_market_facts', explode)"
+        }
+      ]
+    },
+    {
+      "path": "tests/unit/ctl/test_key_model_checks.py",
+      "sha256": "cd0dc4a0eb8eab059151f431a006cacf82f6916e9bf4e561c2058fb6c225f820",
+      "imports": [
+        {
+          "line": 35,
+          "module": "trader.sys.preflight",
+          "names": [
+            "checks"
+          ]
+        },
+        {
+          "line": 36,
+          "module": "trader.sys.preflight.facts",
+          "names": [
+            "ExchangeFacts"
+          ]
+        },
+        {
+          "line": 37,
+          "module": "trader.sys.preflight.model",
+          "names": [
+            "MAX_TEXT_CHARS",
+            "CheckResult",
+            "CheckStatus"
+          ]
+        }
+      ],
+      "old_path_literals": [],
+      "patch_calls_in_same_file": []
+    }
+  ],
+  "import_only_update_files": [
+    "tests/unit/marketcheck/test_static_rules.py",
+    "tests/unit/marketcheck/test_runner_observation.py",
+    "tests/unit/marketcheck/test_checks_streams.py",
+    "tests/unit/marketcheck/test_runner.py",
+    "tests/unit/marketcheck/test_checks_listing.py",
+    "tests/unit/marketcheck/test_report.py",
+    "tests/unit/venues/test_segment_guards.py",
+    "tests/unit/venues/test_binance_key_preflight.py",
+    "tests/unit/marketcheck/test_gather.py",
+    "tests/unit/marketcheck/test_facts.py",
+    "tests/unit/marketcheck/test_common.py",
+    "tests/unit/marketcheck/test_checks_hub.py",
+    "tests/unit/marketcheck/test_checks_data.py",
+    "tests/unit/marketcheck/support.py",
+    "tests/unit/domain/test_market_quality.py",
+    "tests/unit/ctl/test_verdict_and_wait.py",
+    "tests/unit/ctl/test_trading_status_check.py",
+    "tests/unit/ctl/test_render.py",
+    "tests/unit/ctl/test_read_notes.py",
+    "tests/unit/ctl/test_preflight_report.py",
+    "tests/unit/ctl/test_preflight_gather.py",
+    "tests/unit/ctl/test_preflight_checks.py",
+    "tests/unit/ctl/test_market_watch.py",
+    "tests/unit/ctl/test_market_render_observe.py",
+    "tests/unit/ctl/test_market_render.py",
+    "tests/unit/ctl/test_exit_codes.py",
+    "tests/unit/ctl/test_market_args_diagnostics.py",
+    "tests/unit/ctl/test_market_listing_unread.py",
+    "tests/unit/ctl/test_exchange_commands.py",
+    "tests/unit/ctl/test_market_args.py",
+    "tests/unit/ctl/test_market_checks.py",
+    "tests/unit/ctl/support.py",
+    "tests/unit/ctl/test_margin_type_check.py",
+    "tests/unit/ctl/test_market_diagnostics_common.py",
+    "tests/unit/ctl/test_market_candles.py",
+    "tests/unit/ctl/test_coin_m_check.py",
+    "tests/unit/ctl/test_key_model_report.py",
+    "tests/unit/ctl/test_listing_check.py",
+    "tests/unit/ctl/test_market_commands.py",
+    "tests/unit/ctl/test_key_model_checks.py"
+  ],
+  "nonimport_fixture_or_metadata_files": [
+    "tests/unit/boundary/test_scope_rule.py",
+    "tests/unit/ctl/test_risk_command.py",
+    "tests/architecture/test_tripwires.py",
+    "tests/architecture/test_import_contracts.py",
+    "tests/architecture/rules/contracts.py",
+    "tests/architecture/rules/scope.py"
+  ],
+  "native_runs": 0,
+  "source_edits": 0,
+  "note": "Keep oldAPIstaticexport coverage. Ordinary unit implementation tests may point to newowner; update oldmodule monkeypatch target to newowner explicitly, preserve assertions/definitions. Metadata fixture paths are not all automatic replacements."
+}

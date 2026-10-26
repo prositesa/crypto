@@ -27,16 +27,53 @@
   ],
   "relocation_consumers": [
     "src/trader/admin/ctl/exchange.py",
-    "src/trader/admin/ctl/market.py"
+    "src/trader/admin/ctl/exit_codes.py",
+    "src/trader/admin/ctl/market.py",
+    "src/trader/admin/ctl/market_args.py",
+    "src/trader/admin/ctl/market_checks.py",
+    "src/trader/admin/ctl/market_history.py",
+    "src/trader/admin/ctl/market_observe.py",
+    "src/trader/admin/ctl/market_render.py",
+    "src/trader/admin/ctl/market_render_observe.py",
+    "src/trader/admin/ctl/render.py"
   ],
   "source_ownership": {
-    "e2_integrated_review": "Only proposed diagnostics18/newadmin diagnostic destinations+2admin consumers after ROOT reviewed exact source release; no Git/docs/metadata writes",
+    "e2_integrated_review": "Existing18 diagnostics->new18 static implementations +18 old static wrappers +all10actualadminconsumers; ONLY imported target spellings and wrappers, preserve normalized implementation AST; no metadata/Git/docs. tests/unit/marketcheck/test_runner.py ONLY exact monkeypatch target string correction.",
     "ROOT": "config bootstrap/keys/deferred/evidence/configtests; architecture tables/tests/contracts if exact additions/migrations; service __init__/__main__/app/selfcheck and lifecycle tests; Git/HANDOFF/native",
-    "e1_contract_spotcheck_future": "health_wire/server and dedicated tests ONLY after performance delivery and explicit release"
+    "e1_guard_final_review": [
+      "src/trader_domain/health_wire.py",
+      "src/trader/sys/service/server.py",
+      "tests/unit/service/test_health_wire.py",
+      "tests/unit/service/test_server.py",
+      "tests/integration/service/test_socket_linux.py"
+    ]
   },
   "security": "Linux own COREvault state-only/public MarketHub/read-only health/market IPC0,1002,1003; no Signer, no ExecEngine, no fake RootPolicy or providerready; real production signedpolicy/brain listener remain separate",
   "no_code_written_yet": true,
   "routing": "public L8 core.sock uid0/1002/1003 is not brain.sock 113x; no UID_OF110x donation",
   "claim_commit": "88d3b223ceb8489c5277b99add10aa449d33690a",
-  "published": true
+  "published": true,
+  "diagnostic_destinations": [
+    "src/trader/admin/ctl/preflight/__init__.py",
+    "src/trader/admin/ctl/preflight/checks.py",
+    "src/trader/admin/ctl/preflight/facts.py",
+    "src/trader/admin/ctl/preflight/gather.py",
+    "src/trader/admin/ctl/preflight/model.py",
+    "src/trader/admin/ctl/preflight/report.py",
+    "src/trader/admin/ctl/preflight/runner.py",
+    "src/trader/admin/ctl/marketcheck/__init__.py",
+    "src/trader/admin/ctl/marketcheck/checks.py",
+    "src/trader/admin/ctl/marketcheck/checks_data.py",
+    "src/trader/admin/ctl/marketcheck/checks_hub.py",
+    "src/trader/admin/ctl/marketcheck/checks_listing.py",
+    "src/trader/admin/ctl/marketcheck/checks_streams.py",
+    "src/trader/admin/ctl/marketcheck/common.py",
+    "src/trader/admin/ctl/marketcheck/facts.py",
+    "src/trader/admin/ctl/marketcheck/gather.py",
+    "src/trader/admin/ctl/marketcheck/report.py",
+    "src/trader/admin/ctl/marketcheck/runner.py"
+  ],
+  "correction": "Earlier2consumer proposal not released; actual complete10/31imports adopted before source writes",
+  "native_release": "ROOT only",
+  "source_proposal_sha256": "45a8bfef8f299fd39ab011edd92a815669940c8c44f14ee9fa1aa7a0595c7a95"
 }

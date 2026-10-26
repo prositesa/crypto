@@ -1,0 +1,76 @@
+[
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "check",
+      "--output-format",
+      "json",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p14-learning-continuation\\le1-kernel-v1\\ruff-cache",
+      "src/trader_domain/learn_vocab.py",
+      "src/trader_domain/learn_stats.py",
+      "src/trader_domain/learn_seq.py",
+      "tests/unit/learn/__init__.py",
+      "tests/unit/learn/test_vocab.py",
+      "tests/unit/learn/test_stats.py",
+      "tests/unit/learn/test_seq.py",
+      "tests/unit/learn/test_learn_properties_stats.py",
+      "tests/unit/learn/test_worlds.py",
+      "tests/unit/learn/support/__init__.py",
+      "tests/unit/learn/support/worlds.py"
+    ],
+    "exit": 0,
+    "stdout": "[]",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p14-learning-continuation\\le1-kernel-v1\\ruff-cache",
+      "src/trader_domain/learn_vocab.py",
+      "src/trader_domain/learn_stats.py",
+      "src/trader_domain/learn_seq.py",
+      "tests/unit/learn/__init__.py",
+      "tests/unit/learn/test_vocab.py",
+      "tests/unit/learn/test_stats.py",
+      "tests/unit/learn/test_seq.py",
+      "tests/unit/learn/test_learn_properties_stats.py",
+      "tests/unit/learn/test_worlds.py",
+      "tests/unit/learn/support/__init__.py",
+      "tests/unit/learn/support/worlds.py"
+    ],
+    "exit": 0,
+    "stdout": "11 files already formatted\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "mypy",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p14-learning-continuation\\le1-kernel-v1\\mypy-cache",
+      "src/trader_domain/learn_vocab.py",
+      "src/trader_domain/learn_stats.py",
+      "src/trader_domain/learn_seq.py",
+      "tests/unit/learn/__init__.py",
+      "tests/unit/learn/test_vocab.py",
+      "tests/unit/learn/test_stats.py",
+      "tests/unit/learn/test_seq.py",
+      "tests/unit/learn/test_learn_properties_stats.py",
+      "tests/unit/learn/test_worlds.py",
+      "tests/unit/learn/support/__init__.py",
+      "tests/unit/learn/support/worlds.py"
+    ],
+    "exit": 1,
+    "stdout": "tests\\unit\\learn\\test_stats.py:150: error: Item \"None\" of \"Bounds | None\" has no attribute \"lower\"  [union-attr]\ntests\\unit\\learn\\test_stats.py:151: error: Item \"None\" of \"Bounds | None\" has no attribute \"upper\"  [union-attr]\nFound 2 errors in 1 file (checked 11 source files)\n",
+    "stderr": ""
+  }
+]

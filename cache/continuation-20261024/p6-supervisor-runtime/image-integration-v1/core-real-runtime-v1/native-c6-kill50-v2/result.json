@@ -1,0 +1,42 @@
+{
+  "qualified": true,
+  "image": "sha256:701f123a505e3938c196c3b391f26c2f260f13d78d8ca7329763083edb90c103",
+  "native": {
+    "scope": "ACTUAL_IMAGE_C6_CONTROLLED_PROCESS_DEATH",
+    "sigkills": 50,
+    "publication_checkpoints": [
+      10,
+      10,
+      10,
+      10,
+      10
+    ],
+    "native_profile": {
+      "Uid": "1001\t1001\t1001\t1001",
+      "Gid": "1001\t1001\t1001\t1001",
+      "Groups": "1004",
+      "CapEff": "0000000000000000",
+      "CapBnd": "0000000000000000",
+      "NoNewPrivs": "1"
+    },
+    "primary_authenticated_after_each": true,
+    "retained_entry_before_or_after_only": true,
+    "backup_count_max": 10,
+    "candidate_reinstalled": false,
+    "physical_power_loss": false,
+    "phase_complete": false
+  },
+  "raw_sha256": "c31c2dad6f0a9e87c850f634ea60cd1069ad12ffe9130fad5b0be48328d293e5",
+  "image_ssh_health_after": 0,
+  "scope": "BOUNDED_ACTUAL_IMAGE_C6_SIGKILL50",
+  "not_acceptance": [
+    "FULL_L9",
+    "PID1_RELEASE_SELECTION",
+    "CURRENT_B7_E4",
+    "ROUTER",
+    "PHYSICAL_POWER_LOSS"
+  ],
+  "phase_complete": false,
+  "owned_container_cleanup_exit": 0,
+  "owned_volume_retained": "crypto-real-core-b4929fe618f0-data"
+}

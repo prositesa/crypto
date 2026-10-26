@@ -1,0 +1,26 @@
+unformatted: File would be reformatted
+   --> src\trader\agent\brain\check.py:128:12
+    |
+127 |             return Abstain(BrainReason.LATE, "answer received after the call deadline")
+    -         if (
+    -             result.started_utc_ns < self._started_utc_ns
+    -             or result.received_utc_ns > now_utc_ns
+    -         ):
+128 +         if result.started_utc_ns < self._started_utc_ns or result.received_utc_ns > now_utc_ns:
+129 |             return Abstain(BrainReason.STALE_RESPONSE, "answer time is outside this call")
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\brain\test_output_check.py:98:6
+    |
+97  |     ("schema_id", "symbol", "answer_type"),
+    -     [(FORECAST, None, ForecastV1), (ADVISOR, "BTCUSDT", AdvisorV1), (DECISION, "BTCUSDT", DecisionV1)],
+98  +     [
+99  +         (FORECAST, None, ForecastV1),
+100 +         (ADVISOR, "BTCUSDT", AdvisorV1),
+101 +         (DECISION, "BTCUSDT", DecisionV1),
+102 +     ],
+103 | )
+    |
+
+2 files would be reformatted

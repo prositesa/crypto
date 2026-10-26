@@ -1,0 +1,29 @@
+{
+  "initial_direct_format": {
+    "exit_code": 1,
+    "stderr": "Failed to write tests/unit/brain/test_prep_gemini.py: Access is denied. (os error 5); 2 files left unchanged"
+  },
+  "stdin_format": [
+    {
+      "path": "src/trader_harness/providers/gemini/__init__.py",
+      "exit_code": 0,
+      "stderr": "",
+      "before_sha256": "f04c8700616dadf5dc665225f040be7a3ae1e80c39c08dfbd39a1cf9d7eb9ce8",
+      "after_sha256": "f04c8700616dadf5dc665225f040be7a3ae1e80c39c08dfbd39a1cf9d7eb9ce8"
+    },
+    {
+      "path": "src/trader_harness/providers/gemini/prep.py",
+      "exit_code": 0,
+      "stderr": "",
+      "before_sha256": "1e6b90d0197546031bf3c743dea025ea7b7940d7e44c1ce768964990e076d0d9",
+      "after_sha256": "1e6b90d0197546031bf3c743dea025ea7b7940d7e44c1ce768964990e076d0d9"
+    },
+    {
+      "path": "tests/unit/brain/test_prep_gemini.py",
+      "exit_code": 0,
+      "stderr": "",
+      "before_sha256": "1b5ff4fd88fc922341637f218dce0ffa0c4cc11ac563c2aac433b995a572a6f3",
+      "after_sha256": "8a2dcdf6f41daa2415a5d3aebbbc38f64ecde9ac483f35c5906b17c1f3bad7cb"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "ruff_check": {
+    "exit_code": 1,
+    "diagnostic": "tests/unit/brain/test_prep_gemini.py:292:42 pytest-raises-ambiguous-pattern; match needs raw literal"
+  },
+  "ruff_format_check": {
+    "exit_code": 0,
+    "stdout": "3 files already formatted"
+  },
+  "repair": "Only the regex pattern literal became raw; assertion and payload unchanged."
+}

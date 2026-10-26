@@ -1,0 +1,41 @@
+[
+  {
+    "check": "ruff-check",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "--output-format",
+      "concise",
+      "src/trader_harness/providers/gemini/__init__.py",
+      "src/trader_harness/providers/gemini/prep.py",
+      "tests/unit/brain/test_prep_gemini.py"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\.codex\\worktrees\\p8-gemini-provider\\CRYPTO",
+    "exit_code": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "check": "ruff-format-check",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-m",
+      "ruff",
+      "format",
+      "--no-cache",
+      "--check",
+      "src/trader_harness/providers/gemini/__init__.py",
+      "src/trader_harness/providers/gemini/prep.py",
+      "tests/unit/brain/test_prep_gemini.py"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\.codex\\worktrees\\p8-gemini-provider\\CRYPTO",
+    "exit_code": 0,
+    "stdout": "3 files already formatted\n",
+    "stderr": ""
+  }
+]

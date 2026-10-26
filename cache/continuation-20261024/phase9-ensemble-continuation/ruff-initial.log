@@ -1,0 +1,41 @@
+runtime-import-in-type-checking-block: Move import `trader_domain.clock.Clock` out of type-checking block. Import is used for more than type hinting.
+  --> src\trader\agent\brain\check.py:33:37
+   |
+32 | if TYPE_CHECKING:
+33 |     from trader_domain.clock import Clock
+   |                                     ^^^^^
+   |
+  ::: src\trader\agent\brain\check.py:81:16
+   |
+79 |         request: BrainCallRequest,
+80 |         pack: EvidencePack,
+81 |         clock: Clock,
+   |                ----- Used at runtime here
+82 |         *,
+83 |         provider: ProviderId,
+   |
+help: Move out of type-checking block
+
+too-many-return-statements: Too many return statements (8 > 6)
+   --> src\trader\agent\brain\check.py:135:9
+    |
+133 |         return None
+134 |
+135 |     def check(self, result: BrainCallResult) -> Parsed | Abstain:
+    |         ^^^^^
+136 |         """Capture Core receipt time, bind the native result, then apply unchanged B2 checks.
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\brain\test_output_check.py:98:101
+    |
+ 96 | @pytest.mark.parametrize(
+ 97 |     ("schema_id", "symbol", "answer_type"),
+ 98 |     [(FORECAST, None, ForecastV1), (ADVISOR, "BTCUSDT", AdvisorV1), (DECISION, "BTCUSDT", DecisionV1)],
+    |                                                                                                     ^^^
+ 99 | )
+100 | def test_native_answers_reach_the_existing_semantic_models(
+    |
+
+Found 3 errors.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

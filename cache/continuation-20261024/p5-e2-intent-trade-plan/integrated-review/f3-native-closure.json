@@ -1,0 +1,77 @@
+{
+  "schema": "E2-F3-bounded-native-closure-v1",
+  "created_utc": "2026-10-26T01:50:19.892911+00:00",
+  "reviewer": "Codex /root/e2_integrated_review",
+  "status": "F3_BOUNDED_SOURCE_AND_NATIVE_DELTA_CLOSED",
+  "source_review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\integrated-review\\f3-final-source-delta-v2.json",
+  "source_review_sha256": "1950abbd112c23a9c00a1fdc7d03dc22d193a040eba9dcbafad646f4c692abb8",
+  "source_ready_sha256": "0cc8d4c4a31676833239797d13b99ac534eba1e4f488c4945e38113d400db7b8",
+  "source": "d91221130434f7ce676316f9c7da74e4b068b59a",
+  "manifest_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E2-F3-ENTRY-BOUNDARY-REPAIRED-SOURCE\\manifest.json",
+  "manifest_sha256": "b1adf993aec5445ba1b054e7183fad26ea6f756640ad55b4b0d6c2648fd78bee",
+  "manifest_pin_count": 1335,
+  "all1335_archive_source_hashes_match": true,
+  "all1335_ZIP_member_hashes_match": true,
+  "ZIP_sha256": "37089dfd44d0384956a57972f0bf8881463a8bd5e7afcecb0fb33e9e1c06c1ac",
+  "OWN6_archive_and_current_tasktree_match": {
+    "src/trader_domain/exec_machine.py": {
+      "expected": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+      "archive_source": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+      "actual_tasktree": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06"
+    },
+    "src/trader_domain/exec_plan.py": {
+      "expected": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e",
+      "archive_source": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e",
+      "actual_tasktree": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e"
+    },
+    "tests/unit/execution/test_plan.py": {
+      "expected": "cea549e508d5967202d47d37e116f92f91c9a61ce9e5bb54eede6b1fe934a616",
+      "archive_source": "cea549e508d5967202d47d37e116f92f91c9a61ce9e5bb54eede6b1fe934a616",
+      "actual_tasktree": "cea549e508d5967202d47d37e116f92f91c9a61ce9e5bb54eede6b1fe934a616"
+    },
+    "tests/unit/execution/test_trade_table.py": {
+      "expected": "71a7f4254ad954a9366fda4ee2a066de6f975d74dc27fd8397ec79aa83cbbda9",
+      "archive_source": "71a7f4254ad954a9366fda4ee2a066de6f975d74dc27fd8397ec79aa83cbbda9",
+      "actual_tasktree": "71a7f4254ad954a9366fda4ee2a066de6f975d74dc27fd8397ec79aa83cbbda9"
+    },
+    "tests/unit/execution/test_oms_properties.py": {
+      "expected": "c55bdd2275f068b891c23319edb5695a427d84ac2142e2e0f4fe365a2bc57421",
+      "archive_source": "c55bdd2275f068b891c23319edb5695a427d84ac2142e2e0f4fe365a2bc57421",
+      "actual_tasktree": "c55bdd2275f068b891c23319edb5695a427d84ac2142e2e0f4fe365a2bc57421"
+    },
+    "tests/unit/execution/test_intent_table.py": {
+      "expected": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40",
+      "archive_source": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40",
+      "actual_tasktree": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40"
+    }
+  },
+  "raw_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E2-F3-ENTRY-BOUNDARY-REPAIRED-SOURCE\\P5-E2-F3-ENTRY-BOUNDARY-AFFECTED\\run.log",
+  "raw_sha256": "dec647299b37ff5cc3050d3ba73ebe479e1bd106b3d322153c24659556ee291b",
+  "root_result_sha256": "b64e294f8a3c179840ff5c8ab4e1763e7cd7e6d65c5909c0e8ba6bad82e8c0a9",
+  "selection_sha256": "7d817fc8b353188f2e394a9761c35d5ab720dcc36dbda056219c2e7aaba3d591",
+  "gate_script_sha256": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e",
+  "gate_summary_sha256": "32f6b0085512a4751cfa01f79eb0f874459cdfc418022b5166f16630ff8f2b59",
+  "gate_summary_head": "unknown in gitless archive; exact d912 source proven by manifest+ZIP+1335bytes, no Githead fabricated",
+  "selection": "Whole affected intentfile; new7 not duplicated; original71/oldcohorts not replayed by reviewer",
+  "leg": "B",
+  "python": "3.14.8",
+  "machine": "x86_64",
+  "actual_report": {
+    "exit_status": 0,
+    "outcomes": {
+      "passed": 22
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+  },
+  "all_container_steps_exit0": true,
+  "recorded_result_exit": 0,
+  "baseline_retained": "3CALLAssertionFAIL+4PASS rawd6d7de2c remains historical failing baseline; no repeated baseline",
+  "native_runs_by_reviewer": 0,
+  "product_imports": 0,
+  "source_Git_docs_changes": 0,
+  "F3_native_closure": true,
+  "whole_E2_or_phase_acceptance": false,
+  "remaining": "Requiredfour10k properties, dev wholeP-file timing<1.5s, adopted8causal campaign, final integrated acceptance/gate/verifiedmerge remain separate."
+}

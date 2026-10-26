@@ -1,0 +1,199 @@
+{
+  "claim_p10": "1d2b9e807",
+  "claim_canonical": "6432975de",
+  "root": "C:\\Users\\NSDAA\\.codex\\worktrees\\p10-opportunity\\CRYPTO",
+  "owned": [
+    {
+      "path": "src/trader_domain/scan_features.py",
+      "sha256": "e0ef48d31775ccdf88b7f139a99a178641227dd08b103e8a99187741206e90f9",
+      "test_functions": [],
+      "assertions": 0
+    },
+    {
+      "path": "src/trader_domain/surge.py",
+      "sha256": "5e701ffd8f5347794dde90f661fc0b1cddb597d3fda9347501c9ab67326d55be",
+      "test_functions": [],
+      "assertions": 0
+    },
+    {
+      "path": "tests/unit/scanner/support.py",
+      "sha256": "1316c9244a636514b955c5c45fba29a45a4765a49c4d0c96b58e2d3a7408ec05",
+      "test_functions": [],
+      "assertions": 0
+    },
+    {
+      "path": "tests/unit/scanner/test_scan_features.py",
+      "sha256": "210eccd1786a66eec2b9692734dd81364c9aef7aafbec30289c68e2d0a381d7c",
+      "test_functions": [
+        "test_scan_log_matches_the_natural_logarithm",
+        "test_scan_log_refuses_what_has_no_logarithm",
+        "test_the_constants_are_the_correctly_rounded_values",
+        "test_a_push_no_exchange_could_send_is_refused",
+        "test_stale_rewound_and_foreign_pushes_change_nothing",
+        "test_increments_reset_at_a_new_bar_and_fill_the_windows",
+        "test_window_references_are_the_close_at_the_end_of_the_grid_second",
+        "test_baselines_and_sigma_exclude_the_bar_being_evaluated",
+        "test_features_are_insufficient_data_until_sigma_is_warm",
+        "test_sigma_never_takes_a_return_across_a_bar_gap",
+        "test_a_bar_gap_leaves_the_next_bar_without_a_baseline",
+        "test_closed_bars_fill_close_and_order_the_history",
+        "test_a_missed_closing_push_closes_the_bar_as_incomplete",
+        "test_perturbing_future_pushes_changes_no_past_feature",
+        "test_fx1_bar_windows_match_the_reference",
+        "test_fx1_intra_minute_pushes_match_the_reference",
+        "test_fx3_pushes_match_the_reference",
+        "test_ticker_rate_comes_from_the_deltas_of_the_last_trade_id",
+        "test_coin_m_volume_is_converted_from_contracts",
+        "test_mark_features_basis_funding_and_time_to_funding",
+        "test_the_bookticker_spread_is_a_proxy_with_its_age",
+        "test_forced_flow_sums_each_side_over_10_and_60_seconds",
+        "test_the_flow_windows_are_half_open",
+        "test_open_interest_change_over_5_minutes_and_1_hour_with_its_age",
+        "test_the_one_hour_changes_hold_on_continuous_feeds",
+        "test_a_change_needs_a_reference_near_its_target",
+        "test_trade_flow_and_vpin_match_the_reference_on_fx1",
+        "test_order_flow_imbalance_matches_the_reference_on_fx1",
+        "test_impact_coefficient_matches_the_reference_on_fx1",
+        "test_book_imbalance_matches_the_reference_after_the_spoof_flag",
+        "test_footprint_absorption_matches_the_reference",
+        "test_the_footprint_flag_never_outlives_its_window",
+        "test_the_footprint_normal_counts_empty_windows_as_zero",
+        "test_hot_accumulators_refuse_out_of_order_events_and_unknown_sides",
+        "test_breadth_counts_rising_and_falling_pairs",
+        "test_an_unchanged_symbol_is_carried_with_its_age",
+        "test_a_stale_or_insufficient_row_is_never_fresh",
+        "test_the_snapshot_counts_only_fresh_rows_in_its_breadth"
+      ],
+      "assertions": 159
+    },
+    {
+      "path": "tests/unit/scanner/test_surge.py",
+      "sha256": "d95a9e708acb62cc402b149c55006fcd1aaefee2e48fb17b6ac44b1b30cca23b",
+      "test_functions": [
+        "test_the_alarm_is_edge_triggered_and_re_arms_when_false",
+        "test_the_alarm_needs_both_thresholds_inclusive",
+        "test_a_dump_alarms_with_its_direction_and_a_flip_alarms_again",
+        "test_unknown_features_change_nothing",
+        "test_one_record_per_move_until_a_quiet_minute",
+        "test_a_direction_flip_opens_a_new_record_at_once",
+        "test_a_move_below_four_times_the_cost_is_not_recorded",
+        "test_a_record_holds_the_detection_facts_on_any_tier",
+        "test_detection_is_the_first_alarming_push_of_the_move",
+        "test_a_record_opened_on_an_alarming_push_is_detected_at_once",
+        "test_the_parameters_and_the_context_are_checked",
+        "test_the_lifecycle_in_time_order_with_the_slippages",
+        "test_each_step_is_recorded_once_and_never_before_the_step_it_follows",
+        "test_outcomes_are_final_and_consistent",
+        "test_path_marks_are_the_op14_horizons_once_and_in_order",
+        "test_the_record_is_canonical_json"
+      ],
+      "assertions": 67
+    },
+    {
+      "path": "tests/unit/scanner/test_scan_rank.py",
+      "sha256": "bfc2f67e2bbbf5af52371f8bcd4f03b3e5a43e5527c0a9b00aef3c7f081c8449",
+      "test_functions": [
+        "test_equal_components_with_equal_weights_score_their_value",
+        "test_a_missing_component_adds_zero_and_is_flagged",
+        "test_bad_components_and_weights_are_refused",
+        "test_the_score_agrees_with_the_oracle",
+        "test_ties_are_broken_by_symbol_whatever_the_insertion_order",
+        "test_the_shortlist_holds_eligible_symbols_only",
+        "test_scan_components_are_ramps_and_the_rest_missing",
+        "test_a_stale_row_gives_stale_components_never_fresh_values",
+        "test_pins_enter_first_and_nobody_before_three_seconds_in_the_top_30",
+        "test_the_top_30_fills_at_the_churn_rate_and_an_alarm_enters_at_once",
+        "test_a_member_leaves_after_exactly_120_s_outside_the_top_60",
+        "test_eviction_family_maxima_sessions_and_the_crypto_reserve",
+        "test_an_ineligible_pin_stays_and_an_ineligible_member_leaves",
+        "test_a_member_whose_family_disappears_leaves_as_ineligible",
+        "test_two_alarms_on_a_full_set_never_evict_each_other",
+        "test_a_symbol_without_a_family_never_enters_as_a_non_pin",
+        "test_the_configuration_keeps_the_stream_limit",
+        "test_pins_beyond_capacity_are_kept_and_nobody_else_enters",
+        "test_a_higher_score_never_removes_the_symbol",
+        "test_time_must_not_go_backwards",
+        "test_a_day_of_hot_set_steps_agrees_with_the_oracle",
+        "test_a_simulated_day_fills_every_cycle_and_no_family_starves",
+        "test_dedupe_side_flip_sector_cap_and_the_per_cycle_quota",
+        "test_the_btc_state_vetoes_against_the_side_and_unknown_vetoes_both",
+        "test_closed_sessions_and_empty_margin_assets_consume_no_quota",
+        "test_the_daily_cap_bounds_a_whole_day",
+        "test_one_row_per_symbol_the_best_admissible",
+        "test_candidates_are_permutation_invariant_and_checked"
+      ],
+      "assertions": 93
+    },
+    {
+      "path": "tests/unit/scanner/test_scanner_canaries.py",
+      "sha256": "51e0dabada855cfc90da902aaf3db080a589aeabafdc46d814351b47086480fc",
+      "test_functions": [
+        "test_btc_state_has_no_leak",
+        "test_surge_detector_has_no_leak",
+        "test_no_accumulator_reads_the_future",
+        "test_the_canary_sees_a_leak"
+      ],
+      "assertions": 32
+    },
+    {
+      "path": "tests/unit/scanner/runs.py",
+      "sha256": "8e522749adaacff9e0d43a9b9446b342255f020bfaebbea32fbe844493f6e639",
+      "test_functions": [],
+      "assertions": 1
+    },
+    {
+      "path": "tests/unit/scanner/oracles/goldens.py",
+      "sha256": "adb476dbc579ff37f0cd1acf6ca73fdb0ffaaac6b01f8dbced98989dc678b17c",
+      "test_functions": [],
+      "assertions": 0
+    }
+  ],
+  "protected": [
+    {
+      "path": "tests/unit/scanner/oracles/scan_reference.py",
+      "sha256": "644e4c7f8a83e04ba5b563e9f11d77fb475ecfeb44d7fb7766dd0089c3a35998"
+    },
+    {
+      "path": "tests/unit/scanner/test_scanner_goldens.py",
+      "sha256": "069722b1d1d8524b28570ca9e23b6e07ad2b310e21d3a7b42499afd3311bcd4f"
+    },
+    {
+      "path": "tests/unit/scanner/data/btc_fx3_expected.json",
+      "sha256": "9e700244e417f4ced21dd00f272b9ad0ce66665e18f30d93a72397def0f58a1d"
+    },
+    {
+      "path": "tests/unit/scanner/data/btc_fx4_expected.json",
+      "sha256": "09ddbd63abadc17ecb3dc3e34ff43945cbeb283872c044d2b80b4d5f5669308b"
+    },
+    {
+      "path": "tests/unit/scanner/data/regime_fx4_expected.json",
+      "sha256": "7378efc7f4dadfe684f6acb101003274a093bd42260d69d5abe7803c0db7eb78"
+    },
+    {
+      "path": "tests/unit/scanner/data/regime_fx6_expected.json",
+      "sha256": "adf876af99643ace0b225891616dcbb3e54ac9f494b7fb51ae81797153dae700"
+    },
+    {
+      "path": "tests/unit/scanner/data/surge_fx3_expected.json",
+      "sha256": "0d1ad8250c958a15487f173e53f10c6f0080fd6656f828fd4adc1488f3274f92"
+    },
+    {
+      "path": "tests/unit/scanner/data/surge_fx4_expected.json",
+      "sha256": "3d675a71e20c8d38b29fe7fdff19d64c3e29bcba25b3d12e0c2825f0a71ef5c5"
+    },
+    {
+      "path": "tests/unit/scanner/data/fx1_scan.json.gz",
+      "sha256": "c36c6838aa44ddb7895b0d897a19d45c0ad06a9e88d750d60197ec541b157894"
+    },
+    {
+      "path": "tests/unit/scanner/data/fx4_crash.json.gz",
+      "sha256": "44a3926caffb7e4d4fbc91d1ff316da064f12c309efb50981d1c0d6c3344c4ce"
+    }
+  ],
+  "product_consumers": [
+    "src/trader_domain/surge.py",
+    "src/trader_domain/scan_rank.py"
+  ],
+  "additional_product_decoder": "scan_decode.py/sys/scout absent; no decoder source edited",
+  "product_or_native_runs": 0
+}

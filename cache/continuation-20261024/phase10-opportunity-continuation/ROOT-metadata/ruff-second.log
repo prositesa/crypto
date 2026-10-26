@@ -1,0 +1,216 @@
+line-too-long: Line too long (109 > 100)
+  --> tests\architecture\rules\contracts.py:54:101
+   |
+52 |     {
+53 |         "trader.config", "trader.store", "trader.bus", "trader.sys", "trader.marketdata",
+54 |         "trader.intel", "trader.plans", "trader.risk", "trader.execution", "trader.recon", "trader.adapters",
+   |                                                                                                     ^^^^^^^^^
+55 |         "trader.agent", "trader.tools", "trader.learn", "trader.admin",
+56 |     }
+   |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\architecture\test_import_contracts.py:14:1
+   |
+12 |   """
+13 |
+14 | / import hashlib
+15 | | import json
+16 | | import tomllib
+17 | | from pathlib import Path
+18 | | from typing import Any
+19 | |
+20 | | import pytest
+21 | | from grimp import ImportGraph
+22 | | from importlinter.domain.contract import InvalidContractOptions
+23 | |
+24 | | from tests.architecture.rules.contracts import (
+25 | |     CONTRACTS,
+26 | |     CORE_PACKAGES,
+27 | |     NOT_YET_ENFORCED,
+28 | |     P10_ENGINE_PACKAGES,
+29 | |     P10_ROOT_ONLY_SOURCES,
+30 | |     SATELLITES,
+31 | |     P5_DISPATCH_SOURCES,
+32 | |     P5_FUTURE_MODULES,
+33 | |     P5_TRADE_FACE_SOURCES,
+34 | |     RISK_PACKAGE,
+35 | |     ROOT_PACKAGES,
+36 | |     ContractSpec,
+37 | | )
+38 | | from tests.architecture.rules.exec_static import ExactOptionalSourcesForbiddenContract
+39 | | from tests.architecture.rules.linter import (
+40 | |     BROKEN,
+41 | |     KEPT,
+42 | |     LinterRun,
+43 | |     build_fixture_project,
+44 | |     run_import_linter,
+45 | | )
+46 | | from tests.architecture.rules.sources import python_files
+47 | | from tests.architecture.rules.vault_crypto import (
+48 | |     PrimitiveScanError,
+49 | |     VaultPrimitiveImportContract,
+50 | |     scan_primitive_imports,
+51 | |     scan_primitive_packages,
+52 | | )
+53 | | from tests.conftest import PROJECT_ROOT
+54 | | from tests.unit.scaffold.test_layout import EXPECTED_PACKAGES
+   | |_____________________________________________________________^
+55 |
+56 |   # The ids of the enforced contracts, typed in again (never derived from CONTRACTS): the second,
+   |
+help: Organize imports
+   |
+27 |     NOT_YET_ENFORCED,
+   -     P10_ENGINE_PACKAGES,
+   -     P10_ROOT_ONLY_SOURCES,
+   -     SATELLITES,
+28 |     P5_DISPATCH_SOURCES,
+29 |     P5_FUTURE_MODULES,
+30 |     P5_TRADE_FACE_SOURCES,
+31 +     P10_ENGINE_PACKAGES,
+32 +     P10_ROOT_ONLY_SOURCES,
+33 |     RISK_PACKAGE,
+34 |     ROOT_PACKAGES,
+35 +     SATELLITES,
+36 |     ContractSpec,
+   |
+
+yoda-conditions: [*] Yoda condition detected
+   --> tests\architecture\test_import_contracts.py:958:12
+    |
+957 | def test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier() -> None:
+958 |     assert P10_ENGINE_PACKAGES == {"trader.intel", "trader.plans"}
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+959 |     assert "trader.plans" in CORE_PACKAGES
+960 |     configured = _configured_contracts()
+    |
+    |
+957 | def test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier() -> None:
+    -     assert P10_ENGINE_PACKAGES == {"trader.intel", "trader.plans"}
+958 +     assert {"trader.intel", "trader.plans"} == P10_ENGINE_PACKAGES
+959 |     assert "trader.plans" in CORE_PACKAGES
+    |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\architecture\test_tripwires.py:9:1
+   |
+ 7 |   """
+ 8 |
+ 9 | / import ast
+10 | | from copy import deepcopy
+11 | | from pathlib import Path
+12 | |
+13 | | import pytest
+14 | |
+15 | | from tests.architecture.rules.clock import CLOCK_MODULE, scan_host_clock
+16 | | from tests.architecture.rules.encoding import open_call_count, scan_encodings
+17 | | from tests.architecture.rules.hygiene import scan_import_time_state, scan_suppressions
+18 | | from tests.architecture.rules.money import scan_money_floats
+19 | | from tests.architecture.rules.scope import (
+20 | |     LINUX_PORT_GRANTS,
+21 | |     LINUX_RUNTIME_PACKAGES,
+22 | |     PHASE_10_GRANTS,
+23 | |     PHASE_10_PACKAGES,
+24 | |     PHASE_11_GRANTS,
+25 | |     PHASE_11_PACKAGES,
+26 | |     PHASE_2_GRANTS,
+27 | |     PHASE_2_PACKAGES,
+28 | |     PHASE_3_GRANTS,
+29 | |     PHASE_3_PACKAGES,
+30 | |     PHASE_4_GRANTS,
+31 | |     PHASE_4_PACKAGES,
+32 | |     PHASE_5_GRANTS,
+33 | |     PHASE_5_PACKAGES,
+34 | |     RUNTIME_GRANTS,
+35 | |     Grant,
+36 | |     apply_grants,
+37 | |     names_phase,
+38 | |     new_restricted_grants,
+39 | |     package_content_findings,
+40 | |     scan_scope_law,
+41 | |     unused_grants,
+42 | | )
+43 | | from tests.architecture.rules.scope_brain import (
+44 | |     BRAIN_PLAN,
+45 | |     EARLY_BRAIN_GRANTS,
+46 | |     EARLY_BRAIN_PACKAGES,
+47 | |     PINNED_BRAIN_RESTRICTED,
+48 | | )
+49 | | from tests.architecture.rules.scope_kr import (
+50 | |     KR_GRANTS,
+51 | |     KR_PACKAGES,
+52 | |     KR_PLAN,
+53 | |     PINNED_KR_RESTRICTED,
+54 | |     PINNED_KR_STREAM,
+55 | |     pinned_kraken_stream_grants,
+56 | | )
+57 | | from tests.architecture.rules.scope_mv import MV_GRANTS, MV_PACKAGES, MV_PLAN, PINNED_MV_RESTRICTED
+58 | | from tests.architecture.rules.scope_sb import PINNED_SB_RESTRICTED, SB_GRANTS, SB_PACKAGES, SB_PLAN
+59 | | from tests.architecture.rules.sources import (
+60 | |     CODE_ROOTS,
+61 | |     SRC_ROOT,
+62 | |     Violation,
+63 | |     label_of,
+64 | |     parse_source,
+65 | |     python_files,
+66 | |     scan_files,
+67 | | )
+68 | | from tests.conftest import PROJECT_ROOT
+   | |_______________________________________^
+69 |
+70 |   ALL_CODE = python_files(*CODE_ROOTS)
+   |
+help: Organize imports
+   |
+21 |     LINUX_RUNTIME_PACKAGES,
+   -     PHASE_10_GRANTS,
+   -     PHASE_10_PACKAGES,
+   -     PHASE_11_GRANTS,
+   -     PHASE_11_PACKAGES,
+22 |     PHASE_2_GRANTS,
+--------------------------------------------------------------------------------
+29 |     PHASE_5_PACKAGES,
+30 +     PHASE_10_GRANTS,
+31 +     PHASE_10_PACKAGES,
+32 +     PHASE_11_GRANTS,
+33 +     PHASE_11_PACKAGES,
+34 |     RUNTIME_GRANTS,
+   |
+
+yoda-conditions: [*] Yoda condition detected
+    --> tests\architecture\test_tripwires.py:1469:12
+     |
+1468 | def test_phase_10_opens_exactly_its_pure_packages_and_phase_11_adds_none() -> None:
+1469 |     assert PHASE_10_PACKAGES == {"trader.intel", "trader.plans"}
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1470 |     assert PHASE_11_PACKAGES == frozenset()
+1471 |     assert not PHASE_10_PACKAGES & BEFORE_PHASE_10_PACKAGES
+     |
+     |
+1468 | def test_phase_10_opens_exactly_its_pure_packages_and_phase_11_adds_none() -> None:
+     -     assert PHASE_10_PACKAGES == {"trader.intel", "trader.plans"}
+1469 +     assert {"trader.intel", "trader.plans"} == PHASE_10_PACKAGES
+1470 |     assert PHASE_11_PACKAGES == frozenset()
+     |
+
+yoda-conditions: [*] Yoda condition detected
+    --> tests\architecture\test_tripwires.py:1470:12
+     |
+1468 | def test_phase_10_opens_exactly_its_pure_packages_and_phase_11_adds_none() -> None:
+1469 |     assert PHASE_10_PACKAGES == {"trader.intel", "trader.plans"}
+1470 |     assert PHASE_11_PACKAGES == frozenset()
+     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1471 |     assert not PHASE_10_PACKAGES & BEFORE_PHASE_10_PACKAGES
+1472 |     assert not PHASE_11_PACKAGES & (BEFORE_PHASE_10_PACKAGES | PHASE_10_PACKAGES)
+     |
+help: Rewrite as `frozenset() == PHASE_11_PACKAGES`
+     |
+1469 |     assert PHASE_10_PACKAGES == {"trader.intel", "trader.plans"}
+     -     assert PHASE_11_PACKAGES == frozenset()
+1470 +     assert frozenset() == PHASE_11_PACKAGES
+1471 |     assert not PHASE_10_PACKAGES & BEFORE_PHASE_10_PACKAGES
+     |
+
+Found 6 errors.
+[*] 5 fixable with the `--fix` option.

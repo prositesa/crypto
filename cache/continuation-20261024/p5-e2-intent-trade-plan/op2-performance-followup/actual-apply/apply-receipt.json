@@ -1,0 +1,38 @@
+{
+  "status": "EXACT_REVIEWED_HELPER_APPLIED_STATIC_PENDING_NATIVE0",
+  "utc": "2026-10-26T05:19:44.120692+00:00",
+  "source_claim_head": "19b5c6a54cdac1f663601def205d24539d1d48d9",
+  "ROOT_release": "main1092/E2same19b5 parent source release; no Git operation by child",
+  "proposal_ready_sha256": "57c9cf9daaccb0ea4e1a65f5e457e5f1bceb3fc4d4aff5f9f192a1fe06db636e",
+  "independent_review_sha256": "971abdbbd84cc3938f0cc8b4dfcb60a93e0a3f29f5504064d05d0d9cf1ad9517",
+  "before_helper_sha256": "76e9e8590dac42f29b6f3060107c9e0dd1cdbbc381755ae997606686462683b8",
+  "candidate_actual_sha256": "f50f1a4c042a3d922d15a172646dfa2a4a14242bc0dfa52a2a1f8828c6ff7f1a",
+  "exact_candidate_bytes": true,
+  "UTF8_LF": true,
+  "source_namespace_count": 1352,
+  "full_source_namespace_only_change": {
+    "tests/unit/execution/oms_property_inputs.py": {
+      "before": "76e9e8590dac42f29b6f3060107c9e0dd1cdbbc381755ae997606686462683b8",
+      "after": "f50f1a4c042a3d922d15a172646dfa2a4a14242bc0dfa52a2a1f8828c6ff7f1a"
+    }
+  },
+  "held_source_pins": {
+    "tests/unit/execution/test_oms_properties.py": "a0f46c548f4ead19bfdb2ececce9707797369aadaa299f249ada2873b524d991",
+    "tests/unit/execution/test_oms_property_inputs.py": "20231f67a5c9752abde1e2fa018a49b0a8da08a92f0f8e6ba8bb1fc314c915f3",
+    "src/trader_domain/exec_machine.py": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+    "src/trader_domain/exec_plan.py": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e",
+    "src/trader/config/keys.py": "60d82cd1472bde91751cc8a1310286cfe878a91a7b5dbeb63fd86991d951f85d"
+  },
+  "old12137prefix_sha256": "dcc696c85c411d47b5b745f7683c86584cbbf3f7915ee9a89022fafd09929a03",
+  "all7_function_AST": {
+    "test_op4_raw_classifier_is_total_and_success_requires_clean_http_200": "e39e1c84bd559ed9913268004437b3cd5e5451746766ffbbd2ae39d72136555f",
+    "test_op4_native_sent_body_never_turns_parse_uncertainty_into_success": "653d0b5a898b49ba2da36d4c86f37d35660ae5b03b93b8ceb6da4a621d797c93",
+    "test_cross_book_client_ids_have_distinct_full_ids_and_digest_suffixes": "fdaa540042434b270cb6e35167c376c81dd9f2ab6e119ff109eb9b1a74978c6f",
+    "test_op1_normal_order_terminal_monotone_and_absence_rules": "db17bfa73767be1b544b0cda2f9e165a67499451a59a5058efa1868ad0d505b4",
+    "test_op1_literal_q_over_r_over_s_and_unknown_status_laws": "548e49678fb582de72768815a9ff60d5f58f764645e667285c14f4b6b06e0372",
+    "test_op2_approved_payload_immutable_and_one_tx1_dispatch": "a7590f5bf5c997a1a1659784a2c1952cec58f25ca52403cf6cddb78857624289",
+    "test_op1_trade_alarm_can_only_be_discharged_by_verified_cover_or_emergency": "74ffe61e90e66c18600914d42c1eb64d341dde4cc388df28a2faa8f1450aa85b"
+  },
+  "namespace_property_file_whole_exact": true,
+  "native_pytest_product_import_Git_docs_router_paid_calls": 0
+}

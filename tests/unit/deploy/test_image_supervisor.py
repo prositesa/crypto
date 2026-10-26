@@ -329,6 +329,7 @@ if sys.argv[3] == 'occupied':
 image.require_root = lambda: None
 image.RELEASES = release.parent
 image.DEPLOY_UID = os.geteuid()
+image.CORE_UID = os.geteuid()
 image.read_pid1_payload = lambda: bytearray(b'current=innocent-native-fixture\nnext=\n')
 k = SimpleNamespace(harden_root=lambda: None, KeyPayload=kernel.KeyPayload, ServiceSpec=kernel.ServiceSpec)
 original_exec = os.execve

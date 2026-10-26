@@ -2,10 +2,11 @@
 streams and the polls, the hot-only flow features, breadth and the carried scan rows (L0).
 
 "How unusual is what this pair is doing right now, measured the same way for all 823 pairs, cheaply
-enough for the scout?" Every feature here is DIMENSIONLESS (a return, a ratio, a z-score, an
-imbalance) or a time; nothing here holds a balance, a size or a PnL.
+enough for the scout?" Derived features are dimensionless (returns, ratios, z-scores and
+imbalances) or times. Their raw prices, quantities and quote amounts remain Decimal;
+exact Fraction intermediates cancel units before any float conversion.
 
-From kline pushes (``SymbolScan``; scan-grade floats, plan 4.1 tier U):
+From kline pushes (``SymbolScan``; exact inputs and scan-grade ratios, plan 4.1 tier U):
 
 * the close ``c`` and the event time ``E``; a 1 s ring of 900 s (``PRICE_RING_S``) keeping, per
   second (``E // 1000``), the last close and the volume increments of that second;
@@ -98,7 +99,7 @@ from bisect import bisect_right
 from collections import deque
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
-from decimal import ROUND_HALF_EVEN, Context, Decimal, localcontext
+from decimal import MAX_EMAX, MIN_EMIN, ROUND_HALF_EVEN, Context, Decimal, Inexact, localcontext
 from enum import StrEnum
 from fractions import Fraction
 from types import MappingProxyType
@@ -157,6 +158,8 @@ VOLATILITY_FULL_Z: Final = Decimal(6)
 """|z_60| at which the volatility share is 1 (the alarm level, UNCALIBRATED)."""
 VOLUME_RAMP: Final = (Decimal(1), Decimal(5))
 """VR_60 from 1 (normal) to 5 (the alarm level) maps onto [0, 1] (UNCALIBRATED)."""
+LIQUIDITY_UNIT_USD: Final = Decimal(1)
+"""The fixed USD unit cancelling the 24 h quote amount before log10; not a new threshold."""
 LIQUIDITY_DECADES: Final = (Decimal(6), Decimal(9))
 """log10 of the 24 h quote volume: 1 M -> 0, 1 B -> 1 (UNCALIBRATED)."""
 FUNDING_FULL_RATE: Final = Decimal("0.001")
@@ -240,8 +243,33 @@ def scan_log(value: float) -> float:
     return exponent * LN2 + 2.0 * s * series
 
 
-def _log_ratio(numerator: float, denominator: float) -> float:
-    return scan_log(numerator / denominator)
+def _ratio_float(ratio: Fraction) -> float:
+    """Convert only an already dimensionless exact ratio; non-finite results refuse."""
+    try:
+        value = float(ratio)
+    except OverflowError:
+        raise ValueError("dimensionless scan ratio is outside the float range") from None
+    return _signed(value, "dimensionless ratio")
+
+
+def _amount_decimal(value: Fraction) -> Decimal:
+    """An exact terminating amount back to Decimal, without ambient precision loss.
+
+    Inputs arise only from finite Decimal amounts and exact sums/products. The
+    denominator bit length bounds the decimal places needed for powers of 2/5;
+    an unexpected non-terminating fraction raises instead of rounding money.
+    """
+    with localcontext(_DECIMAL) as context:
+        context.prec = max(
+            context.prec, len(str(abs(value.numerator))) + value.denominator.bit_length() + 1
+        )
+        context.Emax, context.Emin = MAX_EMAX, MIN_EMIN
+        context.traps[Inexact] = True
+        return Decimal(value.numerator) / Decimal(value.denominator)
+
+
+def _log_ratio(numerator: Decimal, denominator: Decimal) -> float:
+    return scan_log(_ratio_float(Fraction(numerator) / Fraction(denominator)))
 
 
 def ewma_decay(half_life: int) -> float:
@@ -255,12 +283,12 @@ def ewma_decay(half_life: int) -> float:
         return float((-(Decimal(2).ln()) / Decimal(bars)).exp())
 
 
-def _median(values: Sequence[float]) -> float:
+def _median(values: Sequence[Decimal]) -> Fraction:
     ordered = sorted(values)
     middle = len(ordered) // _HALF
     if len(ordered) % _HALF:
-        return ordered[middle]
-    return (ordered[middle - 1] + ordered[middle]) / 2.0
+        return Fraction(ordered[middle])
+    return (Fraction(ordered[middle - 1]) + Fraction(ordered[middle])) / _HALF
 
 
 # ---------------------------------------------------------------------------------------------
@@ -279,9 +307,9 @@ class KlinePush:
     symbol: str
     event_ms: int
     open_ms: int
-    close: float
-    quote_volume: float
-    taker_buy_quote: float
+    close: Decimal
+    quote_volume: Decimal
+    taker_buy_quote: Decimal
     trades: int
     closed: bool
 
@@ -291,9 +319,9 @@ class KlinePush:
         _whole(self.event_ms, "event_ms")
         _whole(self.open_ms, "open_ms")
         _whole(self.trades, "trades")
-        _finite(self.close, "close", positive=True)
-        _finite(self.quote_volume, "quote_volume")
-        _finite(self.taker_buy_quote, "taker_buy_quote")
+        _exact(self.close, "close", positive=True)
+        _exact(self.quote_volume, "quote_volume")
+        _exact(self.taker_buy_quote, "taker_buy_quote")
         if type(self.closed) is not bool:
             raise ValueError("closed must be a bool")
         if self.open_ms % MINUTE_MS != 0:
@@ -332,13 +360,13 @@ class KlineFeatures:
     """The kline features of one pair as of its newest applied push (``as_of_ms`` = its E).
 
     A None is a feature that cannot be formed; ``state`` is OK only when none is None. Every value
-    is scan-grade and dimensionless.
+    except the exact Decimal close is scan-grade and dimensionless.
     """
 
     symbol: str
     as_of_ms: int
     bar_open_ms: int
-    close: float
+    close: Decimal
     r_1s: float | None
     r_5s: float | None
     r_60s: float | None
@@ -353,6 +381,9 @@ class KlineFeatures:
     state: FeatureState
     label: ValueLabel = ValueLabel.SCAN_GRADE
 
+    def __post_init__(self) -> None:
+        _exact(self.close, "close", positive=True)
+
     @property
     def bar_close_ms(self) -> int:
         """The kline's ``T``: the close time of the bar the newest push belongs to."""
@@ -362,8 +393,8 @@ class KlineFeatures:
 @dataclass(frozen=True, slots=True)
 class _Bar:
     open_ms: int
-    close: float
-    quote_volume: float
+    close: Decimal
+    quote_volume: Decimal
 
 
 @dataclass(frozen=True, slots=True)
@@ -371,8 +402,8 @@ class _Baseline:
     """The volume baselines of the bar opening at ``applies_open_ms`` (from the bars before it)."""
 
     applies_open_ms: int
-    median_volume: float | None
-    mean_5s_volume: float | None
+    median_volume: Fraction | None
+    mean_5s_volume: Fraction | None
 
 
 class SymbolScan:
@@ -420,23 +451,23 @@ class SymbolScan:
         self._params = params if params is not None else ScanFeatureParams()
         self._decay = ewma_decay(self._params.sigma_half_life_bars)
         self._sec_id: list[int] = [-1] * PRICE_RING_S
-        self._sec_close: list[float] = [0.0] * PRICE_RING_S
-        self._sec_quote: list[float] = [0.0] * PRICE_RING_S
-        self._sec_taker: list[float] = [0.0] * PRICE_RING_S
+        self._sec_close: list[Decimal] = [Decimal(0)] * PRICE_RING_S
+        self._sec_quote: list[Fraction] = [Fraction(0)] * PRICE_RING_S
+        self._sec_taker: list[Fraction] = [Fraction(0)] * PRICE_RING_S
         self._sec_trades: list[int] = [0] * PRICE_RING_S
         self._seconds: deque[int] = deque()  # the seconds the ring holds, ascending
         self._last_second = -1
         self._last_event_ms = -1
-        self._last_close = 0.0
-        self._vol_5 = 0.0
-        self._vol_60 = 0.0
-        self._taker_60 = 0.0
+        self._last_close = Decimal(0)
+        self._vol_5 = Fraction(0)
+        self._vol_60 = Fraction(0)
+        self._taker_60 = Fraction(0)
         self._trades_60 = 0
         self._bar_open_ms = -1
-        self._bar_quote = 0.0
-        self._bar_taker = 0.0
+        self._bar_quote = Decimal(0)
+        self._bar_taker = Decimal(0)
         self._bar_trades = 0
-        self._bar_close = 0.0
+        self._bar_close = Decimal(0)
         self._bar_closed = False
         self._bars: deque[_Bar] = deque(maxlen=BASELINE_BARS + 1)
         self._ewma_num = 0.0
@@ -486,15 +517,15 @@ class SymbolScan:
         if second <= self._last_second:
             return
         if self._last_second < 0 or second - self._last_second > LONG_VOLUME_WINDOW_S:
-            self._vol_5 = self._vol_60 = self._taker_60 = 0.0
+            self._vol_5 = self._vol_60 = self._taker_60 = Fraction(0)
             self._trades_60 = 0
         else:
             for moment in range(self._last_second + 1, second + 1):
                 self._leave(moment - SHORT_VOLUME_WINDOW_S, short=True)
                 self._leave(moment - LONG_VOLUME_WINDOW_S, short=False)
-            self._vol_5 = max(self._vol_5, 0.0)
-            self._vol_60 = max(self._vol_60, 0.0)
-            self._taker_60 = max(self._taker_60, 0.0)
+            self._vol_5 = max(self._vol_5, Fraction(0))
+            self._vol_60 = max(self._vol_60, Fraction(0))
+            self._taker_60 = max(self._taker_60, Fraction(0))
         self._last_second = second
         while self._seconds and self._seconds[0] <= second - PRICE_RING_S:
             self._seconds.popleft()
@@ -504,8 +535,8 @@ class SymbolScan:
         index = second % PRICE_RING_S
         if self._sec_id[index] != second:
             self._sec_id[index] = second
-            self._sec_quote[index] = 0.0
-            self._sec_taker[index] = 0.0
+            self._sec_quote[index] = Fraction(0)
+            self._sec_taker[index] = Fraction(0)
             self._sec_trades[index] = 0
             self._seconds.append(second)
         return index
@@ -516,12 +547,12 @@ class SymbolScan:
             return
         short = [self._slot(self._last_second - lag) for lag in range(SHORT_VOLUME_WINDOW_S)]
         long = [self._slot(self._last_second - lag) for lag in range(LONG_VOLUME_WINDOW_S)]
-        self._vol_5 = math.fsum(self._sec_quote[i] for i in short if i is not None)
-        self._vol_60 = math.fsum(self._sec_quote[i] for i in long if i is not None)
-        self._taker_60 = math.fsum(self._sec_taker[i] for i in long if i is not None)
+        self._vol_5 = sum((self._sec_quote[i] for i in short if i is not None), Fraction(0))
+        self._vol_60 = sum((self._sec_quote[i] for i in long if i is not None), Fraction(0))
+        self._taker_60 = sum((self._sec_taker[i] for i in long if i is not None), Fraction(0))
         self._trades_60 = sum(self._sec_trades[i] for i in long if i is not None)
 
-    def _record(self, event_ms: int, close: float, increments: tuple[float, float, int]) -> None:
+    def _record(self, event_ms: int, close: Decimal, increments: tuple[Fraction, Fraction, int]) -> None:
         second = event_ms // SECOND_MS
         self._advance(second)
         index = self._claim(second)
@@ -537,7 +568,7 @@ class SymbolScan:
         self._last_event_ms = event_ms
         self._last_close = close
 
-    def _reference(self, second: int) -> float | None:
+    def _reference(self, second: int) -> Decimal | None:
         """The close at the end of slot ``second`` (None when the ring holds no close by then):
         the slot itself when it holds data, else the newest held second before it (a binary
         search over the held seconds, never a walk over empty slots)."""
@@ -588,15 +619,15 @@ class SymbolScan:
         if stale or (kline.open_ms == self._bar_open_ms and self._bar_closed):
             return PushOutcome.STALE
         increments = (
-            kline.quote_volume - self._bar_quote,
-            kline.taker_buy_quote - self._bar_taker,
+            Fraction(kline.quote_volume) - Fraction(self._bar_quote),
+            Fraction(kline.taker_buy_quote) - Fraction(self._bar_taker),
             kline.trades - self._bar_trades,
         )
         if kline.open_ms > self._bar_open_ms:
             self._close_forming(complete=False)
             self._bar_open_ms = kline.open_ms
             self._bar_closed = False
-            increments = (kline.quote_volume, kline.taker_buy_quote, kline.trades)
+            increments = (Fraction(kline.quote_volume), Fraction(kline.taker_buy_quote), kline.trades)
         elif min(increments) < 0:
             return PushOutcome.REWOUND
         self._record(kline.event_ms, kline.close, increments)
@@ -608,7 +639,7 @@ class SymbolScan:
             self._close_forming(complete=True)
         return PushOutcome.ACCEPTED
 
-    def closed_bar(self, open_ms: int, close: float, quote_volume: float) -> bool:
+    def closed_bar(self, open_ms: int, close: Decimal, quote_volume: Decimal) -> bool:
         """Add one closed bar from the bar store or REST (warm-up and gap fill).
 
         Accepted only when it is newer than every closed bar. A forming bar of an EARLIER minute is
@@ -622,8 +653,8 @@ class SymbolScan:
             ValueError: a value is not finite or the open time is not on a minute.
         """
         _whole(open_ms, "open_ms")
-        _finite(close, "close", positive=True)
-        _finite(quote_volume, "quote_volume")
+        _exact(close, "close", positive=True)
+        _exact(quote_volume, "quote_volume")
         if open_ms % MINUTE_MS != 0:
             raise ValueError("open_ms is not on a minute boundary")
         if self._bars and open_ms <= self._bars[-1].open_ms:
@@ -639,7 +670,7 @@ class SymbolScan:
         self._finish_bar(_Bar(open_ms, close, quote_volume))
         return True
 
-    def _seed(self, second: int, close: float) -> None:
+    def _seed(self, second: int, close: Decimal) -> None:
         """Keep a REST close as the close at the end of ``second`` (newer than the ring only)."""
         if second <= self._last_second:
             return
@@ -664,7 +695,7 @@ class SymbolScan:
             self._baseline = _Baseline(
                 applies_open_ms,
                 _median(volumes),
-                math.fsum(volumes) / FIVE_SECOND_SLOTS_PER_HOUR,
+                sum((Fraction(value) for value in volumes), Fraction(0)) / FIVE_SECOND_SLOTS_PER_HOUR,
             )
         else:
             self._baseline = _Baseline(applies_open_ms, None, None)
@@ -701,11 +732,11 @@ class SymbolScan:
         sigma = self._sigma_for(self._bar_open_ms)
         r_1s, r_5s, r_60s = (self._return(window) for window in RETURN_WINDOWS_S)
         r_5m, r_15m = (self._bar_return(minutes) for minutes in BAR_RETURN_MINUTES)
-        vr_5s = self._vol_5 / baseline.mean_5s_volume if baseline.mean_5s_volume else None
-        vr_60 = self._vol_60 / baseline.median_volume if baseline.median_volume else None
+        vr_5s = _ratio_float(self._vol_5 / baseline.mean_5s_volume) if baseline.mean_5s_volume else None
+        vr_60 = _ratio_float(self._vol_60 / baseline.median_volume) if baseline.median_volume else None
         ti_60 = None
         if self._vol_60 > 0:
-            ti_60 = (2.0 * self._taker_60 - self._vol_60) / self._vol_60
+            ti_60 = _ratio_float((2 * self._taker_60 - self._vol_60) / self._vol_60)
         z_5s = r_5s / (sigma * _SQRT_5_OVER_60) if sigma and r_5s is not None else None
         z_60 = r_60s / sigma if sigma and r_60s is not None else None
         values = (r_1s, r_5s, r_60s, r_5m, r_15m, vr_5s, vr_60, ti_60, sigma, z_5s, z_60)
@@ -734,14 +765,15 @@ class SymbolScan:
 # ---------------------------------------------------------------------------------------------
 
 
-def coinm_quote_volume(volume_contracts: float, contract_size: float) -> float:
+def coinm_quote_volume(volume_contracts: Decimal, contract_size: Decimal) -> Decimal:
     """A COIN-M 24 h volume in USD: contracts times the contract size in USD (ticker ``v``).
 
     Raises:
-        ValueError: a value is not a finite float, or the contract size is not above zero.
+        ValueError: a value is not a finite Decimal, or the contract size is not above zero.
     """
-    return _finite(volume_contracts, "volume_contracts") * _finite(
-        contract_size, "contract_size", positive=True
+    return _amount_decimal(
+        Fraction(_exact(volume_contracts, "volume_contracts"))
+        * Fraction(_exact(contract_size, "contract_size", positive=True))
     )
 
 
@@ -750,8 +782,11 @@ class TickerFeatures:
     """The ticker-array features of one pair: 24 h quote volume (USD) and trades per second."""
 
     as_of_ms: int
-    quote_volume_24h: float
+    quote_volume_24h: Decimal
     trades_per_s: float | None
+
+    def __post_init__(self) -> None:
+        _exact(self.quote_volume_24h, "quote_volume_24h")
 
 
 class TickerScan:
@@ -763,10 +798,10 @@ class TickerScan:
         """No row yet."""
         self._event_ms = -1
         self._last_trade_id = -1
-        self._quote_volume = 0.0
+        self._quote_volume = Decimal(0)
         self._rate: float | None = None
 
-    def update(self, event_ms: int, quote_volume_24h: float, last_trade_id: int) -> bool:
+    def update(self, event_ms: int, quote_volume_24h: Decimal, last_trade_id: int) -> bool:
         """Apply one row; False (ignored) when it is not newer than the last one.
 
         The rate is ``(L - L_prev) / (E - E_prev)`` per second; a smaller ``L`` (a reset) gives no
@@ -776,7 +811,7 @@ class TickerScan:
             ValueError: a value is out of range.
         """
         moment = _whole(event_ms, "event_ms")
-        volume = _finite(quote_volume_24h, "quote_volume_24h")
+        volume = _exact(quote_volume_24h, "quote_volume_24h")
         trade_id = _whole(last_trade_id, "last_trade_id")
         if moment <= self._event_ms:
             return False
@@ -812,14 +847,14 @@ class MarkFeatures:
     funding_in_ms: int
 
 
-def _keep_per_minute(ring: deque[tuple[int, float]], moment: int, value: float) -> None:
+def _keep_per_minute[Number](ring: deque[tuple[int, Number]], moment: int, value: Number) -> None:
     """Keep ``(moment, value)`` as the LAST row of its minute (newer than every kept row)."""
     if ring and ring[-1][0] // MINUTE_MS == moment // MINUTE_MS:
         ring.pop()
     ring.append((moment, value))
 
 
-def _reference_value(ring: deque[tuple[int, float]], target_ms: int) -> float | None:
+def _reference_value[Number](ring: deque[tuple[int, Number]], target_ms: int) -> Number | None:
     """The value of the newest kept row at or before ``target_ms``, when it lies less than
     ``CHANGE_SLACK_MS`` before it; None otherwise."""
     position = bisect_right(ring, target_ms, key=lambda row: row[0]) - 1
@@ -837,21 +872,21 @@ class MarkScan:
     def __init__(self) -> None:
         """No row yet."""
         self._event_ms = -1
-        self._p = 0.0
-        self._i = 0.0
+        self._p = Decimal(0)
+        self._i = Decimal(0)
         self._rate = 0.0
         self._next_funding_ms = 0
         self._ring: deque[tuple[int, float]] = deque(maxlen=CHANGE_RING_MINUTES)
 
-    def update(self, event_ms: int, p: float, i: float, r: float, next_funding_ms: int) -> bool:
+    def update(self, event_ms: int, p: Decimal, i: Decimal, r: float, next_funding_ms: int) -> bool:
         """Apply one row of ``!markPrice@arr``; False (ignored) when it is not newer.
 
         Raises:
             ValueError: a value is out of range.
         """
         moment = _whole(event_ms, "event_ms")
-        level = _finite(p, "p", positive=True)
-        index = _finite(i, "i")
+        level = _exact(p, "p", positive=True)
+        index = _exact(i, "i")
         rate = _signed(r, "r")
         funding_at = _whole(next_funding_ms, "next_funding_ms")
         if moment <= self._event_ms:
@@ -875,7 +910,7 @@ class MarkScan:
         now = max(_whole(now_ms, "now_ms"), self._event_ms)
         if self._event_ms < 0:
             return None
-        basis = (self._p / self._i - 1.0) * BPS if self._i > 0 else None
+        basis = (_ratio_float(Fraction(self._p) / Fraction(self._i)) - 1.0) * BPS if self._i > 0 else None
         earlier = _reference_value(self._ring, self._event_ms - FUNDING_CHANGE_WINDOW_MS)
         change = None if earlier is None else self._rate - earlier
         return MarkFeatures(
@@ -904,18 +939,18 @@ class BookTickerProxy:
     def __init__(self) -> None:
         """No row yet."""
         self._event_ms = -1
-        self._b = 0.0
-        self._a = 0.0
+        self._b = Decimal(0)
+        self._a = Decimal(0)
 
-    def update(self, event_ms: int, b: float, a: float) -> bool:
+    def update(self, event_ms: int, b: Decimal, a: Decimal) -> bool:
         """Apply one row (``b``, ``a``); False when not newer or crossed.
 
         Raises:
             ValueError: a value is out of range.
         """
         moment = _whole(event_ms, "event_ms")
-        best_bid = _finite(b, "b", positive=True)
-        best_ask = _finite(a, "a", positive=True)
+        best_bid = _exact(b, "b", positive=True)
+        best_ask = _exact(a, "a", positive=True)
         if moment <= self._event_ms or best_ask < best_bid:
             return False
         self._event_ms = moment
@@ -933,9 +968,9 @@ class BookTickerProxy:
         now = _whole(now_ms, "now_ms")
         if self._event_ms < 0:
             return None
-        middle = (self._b + self._a) / 2.0
+        middle = (Fraction(self._b) + Fraction(self._a)) / _HALF
         return SpreadProxy(
-            spread_bps=(self._a - self._b) / middle * BPS, age_ms=max(now - self._event_ms, 0)
+            spread_bps=_ratio_float((Fraction(self._a) - Fraction(self._b)) / middle) * BPS, age_ms=max(now - self._event_ms, 0)
         )
 
 
@@ -947,10 +982,10 @@ class ForcedFlow:
     """
 
     as_of_ms: int
-    forced_sell_quote_10s: float
-    forced_buy_quote_10s: float
-    forced_sell_quote_60s: float
-    forced_buy_quote_60s: float
+    forced_sell_quote_10s: Decimal
+    forced_buy_quote_10s: Decimal
+    forced_sell_quote_60s: Decimal
+    forced_buy_quote_60s: Decimal
     label: ValueLabel = ValueLabel.SAMPLE
 
 
@@ -961,9 +996,9 @@ class ForcedFlowScan:
 
     def __init__(self) -> None:
         """No print yet."""
-        self._prints: deque[tuple[int, Side, float]] = deque()
+        self._prints: deque[tuple[int, Side, Decimal]] = deque()
 
-    def update(self, event_ms: int, order_side: Side, quote_volume: float) -> bool:
+    def update(self, event_ms: int, order_side: Side, quote_volume: Decimal) -> bool:
         """Add one print (the order's side and ``average price x filled quantity``).
 
         Prints must arrive in E order; an older one is ignored (False).
@@ -973,7 +1008,7 @@ class ForcedFlowScan:
         """
         moment = _whole(event_ms, "event_ms")
         side = _taker(order_side)
-        volume = _finite(quote_volume, "quote_volume")
+        volume = _exact(quote_volume, "quote_volume")
         if self._prints and moment < self._prints[-1][0]:
             return False
         horizon = moment - FORCED_FLOW_WINDOWS_S[-1] * SECOND_MS
@@ -993,23 +1028,23 @@ class ForcedFlowScan:
         if self._prints:
             now = max(now, self._prints[-1][0])
         short_ms, long_ms = (seconds * SECOND_MS for seconds in FORCED_FLOW_WINDOWS_S)
-        sell_short = buy_short = sell_long = buy_long = 0.0
+        sell_short = buy_short = sell_long = buy_long = Fraction(0)
         for moment, side, volume in self._prints:
             if moment <= now - long_ms:
                 continue
             recent = moment > now - short_ms
             if side is Side.SELL:
-                sell_long += volume
-                sell_short += volume if recent else 0.0
+                sell_long += Fraction(volume)
+                sell_short += Fraction(volume) if recent else Fraction(0)
             else:
-                buy_long += volume
-                buy_short += volume if recent else 0.0
+                buy_long += Fraction(volume)
+                buy_short += Fraction(volume) if recent else Fraction(0)
         return ForcedFlow(
             as_of_ms=now,
-            forced_sell_quote_10s=sell_short,
-            forced_buy_quote_10s=buy_short,
-            forced_sell_quote_60s=sell_long,
-            forced_buy_quote_60s=buy_long,
+            forced_sell_quote_10s=_amount_decimal(sell_short),
+            forced_buy_quote_10s=_amount_decimal(buy_short),
+            forced_sell_quote_60s=_amount_decimal(sell_long),
+            forced_buy_quote_60s=_amount_decimal(buy_long),
         )
 
 
@@ -1030,16 +1065,16 @@ class OpenInterestScan:
 
     def __init__(self) -> None:
         """No poll yet."""
-        self._ring: deque[tuple[int, float]] = deque(maxlen=CHANGE_RING_MINUTES)
+        self._ring: deque[tuple[int, Decimal]] = deque(maxlen=CHANGE_RING_MINUTES)
 
-    def update(self, as_of_ms: int, open_interest: float) -> bool:
+    def update(self, as_of_ms: int, open_interest: Decimal) -> bool:
         """Apply one poll; False (ignored) when it is not newer than the last one.
 
         Raises:
             ValueError: a value is out of range.
         """
         moment = _whole(as_of_ms, "as_of_ms")
-        value = _finite(open_interest, "open_interest")
+        value = _exact(open_interest, "open_interest")
         if self._ring and moment <= self._ring[-1][0]:
             return False
         _keep_per_minute(self._ring, moment, value)
@@ -1060,7 +1095,7 @@ class OpenInterestScan:
         changes: list[float | None] = []
         for window in OI_CHANGE_WINDOWS_MS:
             base = _reference_value(self._ring, moment - window)
-            changes.append(newest / base - 1.0 if base is not None and base > 0 else None)
+            changes.append(_ratio_float(Fraction(newest) / Fraction(base)) - 1.0 if base is not None and base > 0 else None)
         return OpenInterestChange(
             as_of_ms=moment,
             age_ms=max(now - moment, 0),
@@ -1641,14 +1676,13 @@ def scan_decimal(value: float) -> Decimal:
     return exact.quantize(FEATURE_QUANTUM, rounding=ROUND_HALF_EVEN, context=_DECIMAL)
 
 
-def scan_price(value: float) -> Decimal:
-    """A scan-grade price as the shortest decimal text that reads back as the same double (the
-    exchange's own text for every price of at most 15 significant digits).
+def scan_price(value: Decimal) -> Decimal:
+    """Preserve the exact source price, without a binary-float round trip.
 
     Raises:
-        ValueError: ``value`` is not a finite float above zero.
+        ValueError: ``value`` is not a finite Decimal above zero.
     """
-    return Decimal(repr(_finite(value, "value", positive=True)))
+    return _exact(value, "value", positive=True)
 
 
 def _optional(value: float | None) -> Decimal | None:
@@ -1777,7 +1811,11 @@ def scan_shares(
         )
         volume = insufficient if vr_60 is None else _share(vr_60, *VOLUME_RAMP)
     if ticker is not None and ticker.quote_volume_24h > 0:
-        liquidity = _share(scan_log(ticker.quote_volume_24h) / LN10, *LIQUIDITY_DECADES)
+        liquidity = _share(
+            scan_log(_ratio_float(Fraction(ticker.quote_volume_24h) / Fraction(LIQUIDITY_UNIT_USD)))
+            / LN10,
+            *LIQUIDITY_DECADES,
+        )
     if mark is not None:
         funding = _share(abs(mark.funding_rate), Decimal(0), FUNDING_FULL_RATE)
     if open_interest is not None:

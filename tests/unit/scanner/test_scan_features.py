@@ -59,10 +59,10 @@ _CTX: Final = Context(prec=50, rounding=ROUND_HALF_EVEN)
 
 def push(
     timing: tuple[int, int],
-    close: float,
-    quote: float,
+    close: Decimal,
+    quote: Decimal,
     *,
-    taker: float = 0.0,
+    taker: Decimal = Decimal(0),
     trades: int = 0,
     closed: bool = False,
 ) -> KlinePush:
@@ -79,11 +79,11 @@ def push(
     )
 
 
-def warmed(bars: int = 60, *, volume: float = 60.0, sigma_min: int = 30) -> SymbolScan:
+def warmed(bars: int = 60, *, volume: Decimal = Decimal(60), sigma_min: int = 30) -> SymbolScan:
     """A state warmed by ``bars`` closed bars before T0 (closes +-2 bps around 1.0)."""
     scan = SymbolScan("ALTUSDT", ScanFeatureParams(sigma_min_bars=sigma_min))
     for index in range(bars):
-        close = 1.0002 if index % 2 == 0 else 0.9998
+        close = Decimal("1.0002") if index % 2 == 0 else Decimal("0.9998")
         scan.closed_bar(T0 - (bars - index) * MINUTE, close, volume)
     return scan
 
@@ -111,7 +111,7 @@ def ref_pushes(pushes: list[KlinePush]) -> list[RefPush]:
     """The pushes for the reference."""
     return [
         RefPush(
-            p.event_ms, p.open_ms, p.close, p.quote_volume, p.taker_buy_quote, p.trades, p.closed
+            p.event_ms, p.open_ms, float(p.close), float(p.quote_volume), float(p.taker_buy_quote), p.trades, p.closed
         )
         for p in pushes
     ]
@@ -176,31 +176,31 @@ def test_the_constants_are_the_correctly_rounded_values() -> None:
     ],
 )
 def test_a_push_no_exchange_could_send_is_refused(fields: dict[str, Any]) -> None:
-    good = push((T0 + 500, T0), 1.0, 10.0, taker=5.0)
+    good = push((T0 + 500, T0), Decimal('1.0'), Decimal('10.0'), taker=Decimal('5.0'))
     with pytest.raises(ValueError, match=r"must|exceeds|before|boundary"):
         replace(good, **fields)
 
 
 def test_stale_rewound_and_foreign_pushes_change_nothing() -> None:
     scan = warmed()
-    assert scan.push(push((T0 + 1_500, T0), 1.0, 10.0)) is PushOutcome.ACCEPTED
+    assert scan.push(push((T0 + 1_500, T0), Decimal('1.0'), Decimal('10.0'))) is PushOutcome.ACCEPTED
     before = features_of(scan)
-    assert scan.push(push((T0 + 1_400, T0), 1.1, 20.0)) is PushOutcome.STALE
-    assert scan.push(push((T0 + 2_000, T0), 1.1, 5.0)) is PushOutcome.REWOUND
+    assert scan.push(push((T0 + 1_400, T0), Decimal('1.1'), Decimal('20.0'))) is PushOutcome.STALE
+    assert scan.push(push((T0 + 2_000, T0), Decimal('1.1'), Decimal('5.0'))) is PushOutcome.REWOUND
     assert features_of(scan) == before
-    assert scan.push(push((T0 + 59_999, T0), 1.0, 12.0, closed=True)) is PushOutcome.ACCEPTED
-    assert scan.push(push((T0 + 60_100, T0), 1.0, 13.0)) is PushOutcome.STALE
-    assert scan.push(push((T0 + 60_200, T0 - MINUTE), 1.0, 13.0)) is PushOutcome.STALE
+    assert scan.push(push((T0 + 59_999, T0), Decimal('1.0'), Decimal('12.0'), closed=True)) is PushOutcome.ACCEPTED
+    assert scan.push(push((T0 + 60_100, T0), Decimal('1.0'), Decimal('13.0'))) is PushOutcome.STALE
+    assert scan.push(push((T0 + 60_200, T0 - MINUTE), Decimal('1.0'), Decimal('13.0'))) is PushOutcome.STALE
     with pytest.raises(ValueError, match="another symbol"):
-        scan.push(replace(push((T0 + 61_000, T0 + MINUTE), 1.0, 1.0), symbol="BTCUSDT"))
+        scan.push(replace(push((T0 + 61_000, T0 + MINUTE), Decimal('1.0'), Decimal('1.0')), symbol="BTCUSDT"))
 
 
 def test_increments_reset_at_a_new_bar_and_fill_the_windows() -> None:
     """dq is the difference of cumulative values within a bar and starts from zero at x = true."""
     scan = warmed(volume=60.0)
-    scan.push(push((T0 + 58_000, T0), 1.0, 10.0, taker=6.0, trades=2))
-    scan.push(push((T0 + 59_500, T0), 1.0, 25.0, taker=20.0, trades=5, closed=True))
-    scan.push(push((T0 + 60_400, T0 + MINUTE), 1.0, 4.0, taker=1.0, trades=1))
+    scan.push(push((T0 + 58_000, T0), Decimal('1.0'), Decimal('10.0'), taker=Decimal('6.0'), trades=2))
+    scan.push(push((T0 + 59_500, T0), Decimal('1.0'), Decimal('25.0'), taker=Decimal('20.0'), trades=5, closed=True))
+    scan.push(push((T0 + 60_400, T0 + MINUTE), Decimal('1.0'), Decimal('4.0'), taker=Decimal('1.0'), trades=1))
     value = features_of(scan)
     # vol(60 s) = 10 + 15 + 4; the new bar's baseline is the 60 bars before it (59 calm + 25)
     baseline = sorted([60.0] * 59 + [25.0])
@@ -214,9 +214,9 @@ def test_increments_reset_at_a_new_bar_and_fill_the_windows() -> None:
 def test_window_references_are_the_close_at_the_end_of_the_grid_second() -> None:
     """r_1s compares with the close at the END of the previous second, not the push 1 s before."""
     scan = warmed()
-    scan.push(push((T0 + 1_250, T0), 1.0, 1.0))
-    scan.push(push((T0 + 1_750, T0), 1.1, 2.0))
-    scan.push(push((T0 + 2_100, T0), 1.2, 3.0))
+    scan.push(push((T0 + 1_250, T0), Decimal('1.0'), Decimal('1.0')))
+    scan.push(push((T0 + 1_750, T0), Decimal('1.1'), Decimal('2.0')))
+    scan.push(push((T0 + 2_100, T0), Decimal('1.2'), Decimal('3.0')))
     value = features_of(scan)
     assert value.r_1s == pytest.approx(math.log(1.2 / 1.1), rel=1e-14)
     # 60 s back (second T0 - 58 s) is in the warm-up: the newest bar END at or before it is the
@@ -227,7 +227,7 @@ def test_window_references_are_the_close_at_the_end_of_the_grid_second() -> None
 def test_baselines_and_sigma_exclude_the_bar_being_evaluated() -> None:
     """A surge bar's own volume and return never enter its own VR_60 or z_60 (plan 6.6)."""
     scan = warmed(volume=60.0)
-    scan.push(push((T0 + 59_000, T0), 1.05, 6_000.0, closed=True))
+    scan.push(push((T0 + 59_000, T0), Decimal('1.05'), Decimal('6000.0'), closed=True))
     value = features_of(scan)
     assert value.vr_60 == pytest.approx(6_000.0 / 60.0, rel=1e-12)
     returns = [math.log(0.9998 / 1.0002), math.log(1.0002 / 0.9998)] * 30
@@ -242,13 +242,13 @@ def test_baselines_and_sigma_exclude_the_bar_being_evaluated() -> None:
 
 def test_features_are_insufficient_data_until_sigma_is_warm() -> None:
     cold = warmed(bars=60, sigma_min=60)
-    cold.push(push((T0 + 1_000, T0), 1.0, 1.0))
+    cold.push(push((T0 + 1_000, T0), Decimal('1.0'), Decimal('1.0')))
     value = features_of(cold)
     assert value.sigma_1m is None
     assert value.z_60 is None
     assert value.state is FeatureState.INSUFFICIENT_DATA
     warm = warmed(bars=61, sigma_min=60)
-    warm.push(push((T0 + 1_000, T0), 1.0, 1.0))
+    warm.push(push((T0 + 1_000, T0), Decimal('1.0'), Decimal('1.0')))
     assert features_of(warm).state is FeatureState.OK
     assert features_of(warm).label is ValueLabel.SCAN_GRADE
     assert SymbolScan("ALTUSDT").features() is None
@@ -258,9 +258,9 @@ def test_sigma_never_takes_a_return_across_a_bar_gap() -> None:
     """A bar after a gap adds no return; the next contiguous bar adds its own (decided in the
     hand-off; scan_features keeps the window across the gap)."""
     scan = warmed(bars=60, sigma_min=30)
-    assert scan.closed_bar(T0 + MINUTE, 1.5, 60.0)
-    assert scan.closed_bar(T0 + 2 * MINUTE, 1.5, 60.0)
-    scan.push(push((T0 + 3 * MINUTE + 1_000, T0 + 3 * MINUTE), 1.5, 1.0))
+    assert scan.closed_bar(T0 + MINUTE, Decimal('1.5'), Decimal('60.0'))
+    assert scan.closed_bar(T0 + 2 * MINUTE, Decimal('1.5'), Decimal('60.0'))
+    scan.push(push((T0 + 3 * MINUTE + 1_000, T0 + 3 * MINUTE), Decimal('1.5'), Decimal('1.0')))
     value = features_of(scan)
     calm = [math.log(0.9998 / 1.0002), math.log(1.0002 / 0.9998)] * 30
     returns = [*calm[:59], 0.0]
@@ -274,7 +274,7 @@ def test_sigma_never_takes_a_return_across_a_bar_gap() -> None:
 
 def test_a_bar_gap_leaves_the_next_bar_without_a_baseline() -> None:
     scan = warmed()
-    scan.push(push((T0 + 2 * MINUTE + 1_000, T0 + 2 * MINUTE), 1.0, 1.0))
+    scan.push(push((T0 + 2 * MINUTE + 1_000, T0 + 2 * MINUTE), Decimal('1.0'), Decimal('1.0')))
     value = features_of(scan)
     assert value.vr_60 is None
     assert value.sigma_1m is None
@@ -283,22 +283,22 @@ def test_a_bar_gap_leaves_the_next_bar_without_a_baseline() -> None:
 
 def test_closed_bars_fill_close_and_order_the_history() -> None:
     scan = warmed()
-    assert scan.closed_bar(T0 - 5 * MINUTE, 1.0, 1.0) is False
-    scan.push(push((T0 + 1_000, T0), 1.0, 5.0))
-    assert scan.closed_bar(T0, 1.01, 80.0) is True
+    assert scan.closed_bar(T0 - 5 * MINUTE, Decimal('1.0'), Decimal('1.0')) is False
+    scan.push(push((T0 + 1_000, T0), Decimal('1.0'), Decimal('5.0')))
+    assert scan.closed_bar(T0, Decimal('1.01'), Decimal('80.0')) is True
     assert scan.incomplete_bars == 0
-    scan.push(push((T0 + MINUTE + 1_000, T0 + MINUTE), 1.0, 5.0))
-    assert scan.closed_bar(T0 + 3 * MINUTE, 1.0, 9.0) is True
+    scan.push(push((T0 + MINUTE + 1_000, T0 + MINUTE), Decimal('1.0'), Decimal('5.0')))
+    assert scan.closed_bar(T0 + 3 * MINUTE, Decimal('1.0'), Decimal('9.0')) is True
     assert scan.incomplete_bars == 1
-    assert scan.push(push((T0 + 3 * MINUTE + 100, T0 + 3 * MINUTE), 1.0, 9.0)) is PushOutcome.STALE
+    assert scan.push(push((T0 + 3 * MINUTE + 100, T0 + 3 * MINUTE), Decimal('1.0'), Decimal('9.0'))) is PushOutcome.STALE
     with pytest.raises(ValueError, match="boundary"):
-        scan.closed_bar(T0 + 1, 1.0, 1.0)
+        scan.closed_bar(T0 + 1, Decimal('1.0'), Decimal('1.0'))
 
 
 def test_a_missed_closing_push_closes_the_bar_as_incomplete() -> None:
     scan = warmed()
-    scan.push(push((T0 + 1_000, T0), 1.0, 5.0))
-    scan.push(push((T0 + MINUTE + 1_000, T0 + MINUTE), 1.0, 1.0))
+    scan.push(push((T0 + 1_000, T0), Decimal('1.0'), Decimal('5.0')))
+    scan.push(push((T0 + MINUTE + 1_000, T0 + MINUTE), Decimal('1.0'), Decimal('1.0')))
     assert scan.incomplete_bars == 1
     assert scan.last_event_ms == T0 + MINUTE + 1_000
 
@@ -332,7 +332,7 @@ def test_perturbing_future_pushes_changes_no_past_feature() -> None:
 
 def _compare(
     symbol: str,
-    warm: list[tuple[int, float, float]],
+    warm: list[tuple[int, Decimal, Decimal]],
     pushes: list[KlinePush],
     params: ScanFeatureParams,
 ) -> int:
@@ -340,7 +340,7 @@ def _compare(
     for open_ms, close, quote in warm:
         scan.closed_bar(open_ms, close, quote)
     reference = ScanReference(
-        warm,
+        [(moment, float(close), float(quote)) for moment, close, quote in warm],
         ref_pushes(pushes),
         half_life=params.sigma_half_life_bars,
         sigma_min_bars=params.sigma_min_bars,
@@ -372,7 +372,7 @@ def test_fx1_intra_minute_pushes_match_the_reference() -> None:
     raw: list[list[object]] = document["kline_pushes"]  # type: ignore[assignment]
     first_open = int(str(raw[0][1]))
     warm = [
-        (int(str(r[0])), float(str(r[1])), float(str(r[2])))
+        (int(str(r[0])), Decimal(str(r[1])), Decimal(str(r[2])))
         for r in rows
         if int(str(r[0])) < first_open
     ]
@@ -381,9 +381,9 @@ def test_fx1_intra_minute_pushes_match_the_reference() -> None:
             symbol="BTCUSDT",
             event_ms=int(str(e)),
             open_ms=int(str(t)),
-            close=float(str(c)),
-            quote_volume=float(str(q)),
-            taker_buy_quote=float(str(qq)),
+            close=Decimal(str(c)),
+            quote_volume=Decimal(str(q)),
+            taker_buy_quote=Decimal(str(qq)),
             trades=int(str(n)),
             closed=x is True,
         )
@@ -410,10 +410,10 @@ def test_ticker_rate_comes_from_the_deltas_of_the_last_trade_id() -> None:
     for event, symbol, _, quote, last_id, _ in rows:
         if symbol != "BTCUSDT":
             continue
-        assert scan.update(int(str(event)), float(str(quote)), int(str(last_id)))
+        assert scan.update(int(str(event)), Decimal(str(quote)), int(str(last_id)))
         value = scan.features()
         assert value is not None
-        assert value.quote_volume_24h == float(str(quote))
+        assert value.quote_volume_24h == Decimal(str(quote))
         if previous is None:
             assert value.trades_per_s is None
         else:
@@ -421,8 +421,8 @@ def test_ticker_rate_comes_from_the_deltas_of_the_last_trade_id() -> None:
             assert value.trades_per_s == (int(str(last_id)) - int(str(previous[4]))) / elapsed
         previous = [event, symbol, None, quote, last_id]
     assert previous is not None
-    assert not scan.update(int(str(previous[0])), 1.0, 1)
-    assert scan.update(int(str(previous[0])) + 1, 1.0, 1)
+    assert not scan.update(int(str(previous[0])), Decimal('1.0'), 1)
+    assert scan.update(int(str(previous[0])) + 1, Decimal('1.0'), 1)
     assert scan.features() is not None
     assert scan.features().trades_per_s is None  # type: ignore[union-attr]
     assert TickerScan().features() is None
@@ -432,10 +432,10 @@ def test_coin_m_volume_is_converted_from_contracts() -> None:
     rows: list[list[object]] = fx1()["ticker_rows"]  # type: ignore[assignment]
     coin_m = [row for row in rows if row[1] == "BTCUSD_PERP"]
     assert coin_m
-    contracts = float(str(coin_m[0][2]))
-    assert coinm_quote_volume(contracts, 100.0) == contracts * 100.0
+    contracts = Decimal(str(coin_m[0][2]))
+    assert coinm_quote_volume(contracts, Decimal('100.0')) == contracts * 100.0
     with pytest.raises(ValueError, match="contract_size"):
-        coinm_quote_volume(contracts, 0.0)
+        coinm_quote_volume(contracts, Decimal('0.0'))
 
 
 def test_mark_features_basis_funding_and_time_to_funding() -> None:
@@ -445,7 +445,7 @@ def test_mark_features_basis_funding_and_time_to_funding() -> None:
         if symbol != "BTCUSDT":
             continue
         assert scan.update(
-            int(str(event)), float(str(p)), float(str(i)), float(str(r)), int(str(funding_at))
+            int(str(event)), Decimal(str(p)), Decimal(str(i)), float(str(r)), int(str(funding_at))
         )
         value = scan.features(int(str(event)) + 250)
         assert value is not None
@@ -456,14 +456,14 @@ def test_mark_features_basis_funding_and_time_to_funding() -> None:
         assert value.funding_rate_change_1h is None
         assert value.funding_in_ms == int(str(funding_at)) - int(str(event)) - 250
     synthetic = MarkScan()
-    synthetic.update(T0, 100.0, 100.0, 0.0001, T0 + 7_200_000)
-    synthetic.update(T0 + 3_600_000, 101.0, 100.0, 0.0003, T0 + 7_200_000)
+    synthetic.update(T0, Decimal('100.0'), Decimal('100.0'), 0.0001, T0 + 7_200_000)
+    synthetic.update(T0 + 3_600_000, Decimal('101.0'), Decimal('100.0'), 0.0003, T0 + 7_200_000)
     value = synthetic.features(T0 + 8_000_000)
     assert value is not None
     assert value.funding_rate_change_1h == pytest.approx(0.0002, rel=1e-12)
     assert value.basis_bps == pytest.approx(100.0, rel=1e-12)
     assert value.funding_in_ms == 0
-    assert not synthetic.update(T0, 1.0, 1.0, 0.0, T0)
+    assert not synthetic.update(T0, Decimal('1.0'), Decimal('1.0'), 0.0, T0)
     # a now before the newest row (the exchange E leads the corrected clock) reads at that row
     skewed = synthetic.features(T0)
     assert skewed is not None
@@ -474,22 +474,22 @@ def test_mark_features_basis_funding_and_time_to_funding() -> None:
 def test_the_bookticker_spread_is_a_proxy_with_its_age() -> None:
     proxy = BookTickerProxy()
     assert proxy.spread(T0) is None
-    assert proxy.update(T0, 99.0, 101.0)
+    assert proxy.update(T0, Decimal('99.0'), Decimal('101.0'))
     value = proxy.spread(T0 + 4_000)
     assert value is not None
     assert value.spread_bps == pytest.approx(200.0, rel=1e-12)
     assert value.age_ms == 4_000
     assert value.label is ValueLabel.PROXY
-    assert not proxy.update(T0 + 1, 101.0, 99.0)
-    assert not proxy.update(T0, 99.0, 101.0)
+    assert not proxy.update(T0 + 1, Decimal('101.0'), Decimal('99.0'))
+    assert not proxy.update(T0, Decimal('99.0'), Decimal('101.0'))
 
 
 def test_forced_flow_sums_each_side_over_10_and_60_seconds() -> None:
     rows: list[list[object]] = fx1()["force_orders"]  # type: ignore[assignment]
     scan = ForcedFlowScan()
-    sells = buys = 0.0
+    sells = buys = Decimal(0)
     for event, _, side, average, filled, _ in rows:
-        volume = float(str(average)) * float(str(filled))
+        volume = Decimal(str(average)) * Decimal(str(filled))
         assert scan.update(int(str(event)), Side(str(side)), volume)
         if side == "SELL":
             sells += volume
@@ -498,26 +498,26 @@ def test_forced_flow_sums_each_side_over_10_and_60_seconds() -> None:
     last = max(int(str(row[0])) for row in rows)
     value = scan.flow(last)
     assert value.label is ValueLabel.SAMPLE
-    assert value.forced_sell_quote_60s == pytest.approx(sells, rel=1e-12)
-    assert value.forced_buy_quote_60s == pytest.approx(buys, rel=1e-12)
+    assert value.forced_sell_quote_60s == pytest.approx(sells, rel=Decimal("1e-12"))
+    assert value.forced_buy_quote_60s == pytest.approx(buys, rel=Decimal("1e-12"))
     synthetic = ForcedFlowScan()
-    synthetic.update(T0, Side.SELL, 100.0)
-    synthetic.update(T0 + 50_000, Side.BUY, 7.0)
+    synthetic.update(T0, Side.SELL, Decimal('100.0'))
+    synthetic.update(T0 + 50_000, Side.BUY, Decimal('7.0'))
     later = synthetic.flow(T0 + 55_000)
     assert (later.forced_sell_quote_10s, later.forced_sell_quote_60s) == (0.0, 100.0)
     assert (later.forced_buy_quote_10s, later.forced_buy_quote_60s) == (7.0, 7.0)
     gone = synthetic.flow(T0 + 60_000)
     assert gone.forced_sell_quote_60s == 0.0
-    assert not synthetic.update(T0 + 1, Side.SELL, 1.0)
+    assert not synthetic.update(T0 + 1, Side.SELL, Decimal('1.0'))
     with pytest.raises(ValueError, match="BUY or SELL"):
-        synthetic.update(T0 + 60_000, Side.UNKNOWN, 1.0)
+        synthetic.update(T0 + 60_000, Side.UNKNOWN, Decimal('1.0'))
     assert synthetic.flow(T0) == synthetic.flow(T0 + 50_000)
 
 
 def test_the_flow_windows_are_half_open() -> None:
     """(now - w, now]: a print or a trade exactly w old is out of the window."""
     forced = ForcedFlowScan()
-    forced.update(T0, Side.SELL, 100.0)
+    forced.update(T0, Side.SELL, Decimal('100.0'))
     edge = forced.flow(T0 + 10_000)
     assert (edge.forced_sell_quote_10s, edge.forced_sell_quote_60s) == (0.0, 100.0)
     assert forced.flow(T0 + 9_999).forced_sell_quote_10s == 100.0
@@ -535,28 +535,28 @@ def test_the_flow_windows_are_half_open() -> None:
 def test_open_interest_change_over_5_minutes_and_1_hour_with_its_age() -> None:
     scan = OpenInterestScan()
     assert scan.change(T0) is None
-    scan.update(T0, 1000.0)
-    scan.update(T0 + 3_000_000, 1100.0)
-    scan.update(T0 + 3_000_500, 1150.0)
-    scan.update(T0 + 3_300_000, 1200.0)
-    scan.update(T0 + 3_600_000, 1260.0)
+    scan.update(T0, Decimal('1000.0'))
+    scan.update(T0 + 3_000_000, Decimal('1100.0'))
+    scan.update(T0 + 3_000_500, Decimal('1150.0'))
+    scan.update(T0 + 3_300_000, Decimal('1200.0'))
+    scan.update(T0 + 3_600_000, Decimal('1260.0'))
     value = scan.change(T0 + 3_605_000)
     assert value is not None
     assert value.age_ms == 5_000
     assert value.change_5m == pytest.approx(1260.0 / 1200.0 - 1, rel=1e-12)
     assert value.change_1h == pytest.approx(1260.0 / 1000.0 - 1, rel=1e-12)
     young = OpenInterestScan()
-    young.update(T0, 1.0)
+    young.update(T0, Decimal('1.0'))
     first = young.change(T0)
     assert first is not None
     assert (first.change_5m, first.change_1h) == (None, None)
-    assert not young.update(T0, 2.0)
+    assert not young.update(T0, Decimal('2.0'))
     assert young.change(T0 - 5_000) == first  # a skewed now reads age 0
 
 
-def _newest_at_or_before(
-    last_of_minute: dict[int, tuple[int, float]], target: int
-) -> tuple[int, float] | None:
+def _newest_at_or_before[Number](
+    last_of_minute: dict[int, tuple[int, Number]], target: int
+) -> tuple[int, Number] | None:
     """Brute force over the LAST row of each minute (every minute of these feeds has rows, so the
     answer is in one of the four minutes up to the target's): the newest at or before
     ``target``."""
@@ -579,7 +579,7 @@ def test_the_one_hour_changes_hold_on_continuous_feeds() -> None:
         moment = T0 + second * 1_000 + 250
         rate = 0.0001 + second * 1e-9
         rows[moment // MINUTE] = (moment, rate)
-        assert mark.update(moment, 100.0, 100.0, rate, T0 + 8 * 3_600_000)
+        assert mark.update(moment, Decimal('100.0'), Decimal('100.0'), rate, T0 + 8 * 3_600_000)
         if second < 3_662:
             continue
         value = mark.features(moment)
@@ -593,11 +593,11 @@ def test_the_one_hour_changes_hold_on_continuous_feeds() -> None:
         assert value.funding_rate_change_1h == rate - reference[1]
     assert missing == 0
     polls = OpenInterestScan()
-    polled: dict[int, tuple[int, float]] = {}
+    polled: dict[int, tuple[int, Decimal]] = {}
     for minute in range(130):
         moment = T0 + minute * MINUTE + 10_000 + (minute * 7_919) % 4_001 - 2_000
-        polled[moment // MINUTE] = (moment, 1_000.0 + minute)
-        assert polls.update(moment, 1_000.0 + minute)
+        polled[moment // MINUTE] = (moment, Decimal(1000) + minute)
+        assert polls.update(moment, Decimal(1000) + minute)
         if minute < 62:
             continue
         change = polls.change(moment)
@@ -605,18 +605,18 @@ def test_the_one_hour_changes_hold_on_continuous_feeds() -> None:
         assert change.change_1h is not None
         base = _newest_at_or_before(polled, moment - 3_600_000)
         assert base is not None
-        assert change.change_1h == (1_000.0 + minute) / base[1] - 1.0
+        assert change.change_1h == float(Fraction(1000 + minute) / Fraction(base[1])) - 1.0
 
 
 def test_a_change_needs_a_reference_near_its_target() -> None:
     """A reference more than 2 min before E - w gives None, never a change over a longer window."""
     polls = OpenInterestScan()
-    polls.update(T0, 1_000.0)
-    polls.update(T0 + 3_600_000 + 119_999, 1_100.0)
+    polls.update(T0, Decimal('1000.0'))
+    polls.update(T0 + 3_600_000 + 119_999, Decimal('1100.0'))
     near = polls.change(T0 + 3_600_000 + 119_999)
     assert near is not None
     assert near.change_1h == pytest.approx(0.1, rel=1e-12)
-    polls.update(T0 + 3_600_000 + 120_000, 1_200.0)
+    polls.update(T0 + 3_600_000 + 120_000, Decimal('1200.0'))
     far = polls.change(T0 + 3_600_000 + 120_000)
     assert far is not None
     assert far.change_1h is None
@@ -818,7 +818,7 @@ def _row(
     symbol: str, as_of: int, r_15m: float | None, state: FeatureState = FeatureState.OK
 ) -> KlineFeatures:
     return KlineFeatures(
-        symbol=symbol, as_of_ms=as_of, bar_open_ms=as_of - as_of % MINUTE, close=1.0, r_1s=0.0,
+        symbol=symbol, as_of_ms=as_of, bar_open_ms=as_of - as_of % MINUTE, close=Decimal('1.0'), r_1s=0.0,
         r_5s=0.0, r_60s=0.0, r_5m=0.0, r_15m=r_15m, vr_5s=1.0, vr_60=1.0, ti_60=0.0, sigma_1m=0.001,
         z_5s=0.0, z_60=0.0, state=state,
     )  # fmt: skip

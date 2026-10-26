@@ -74,8 +74,11 @@ def decision_hash(document: object) -> str:
     return hashlib.sha256(text.encode("ascii")).hexdigest()
 
 
-def _surge(warm: list[tuple[int, float, float]], pushes: list[RefPush], sigma_min: int) -> Json:
-    ref = ScanReference(warm, pushes, sigma_min_bars=sigma_min)
+def _surge(warm: list[tuple[int, Decimal, Decimal]], pushes: list[RefPush], sigma_min: int) -> Json:
+    ref = ScanReference(
+        [(moment, float(close), float(quote)) for moment, close, quote in warm],
+        pushes, sigma_min_bars=sigma_min,
+    )
     sequence = [(push.event_ms, ref.features(k)) for k, push in enumerate(pushes)]
     alarms, records = surge_decisions(sequence, SurgeRules(cost=SURGE_COST))
     return {
@@ -90,9 +93,9 @@ def ref_pushes(pushes: Sequence[KlinePush]) -> list[RefPush]:
         RefPush(
             push.event_ms,
             push.open_ms,
-            push.close,
-            push.quote_volume,
-            push.taker_buy_quote,
+            float(push.close),
+            float(push.quote_volume),
+            float(push.taker_buy_quote),
             push.trades,
             push.closed,
         )

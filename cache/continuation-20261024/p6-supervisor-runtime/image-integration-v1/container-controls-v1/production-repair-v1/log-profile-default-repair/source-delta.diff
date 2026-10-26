@@ -1,0 +1,20 @@
+--- before-c292/scripts/container_checks.py
++++ after22c0/scripts/container_checks.py
+@@ -1255,8 +1255,6 @@
+             "--log-driver",
+             "json-file",
+             "--log-opt",
+-            "max-size=-1",
+-            "--log-opt",
+             "mode=blocking",
+             "--env",
+             "AUTHORIZED_KEY=" + public.decode("ascii"),
+@@ -1473,7 +1471,7 @@
+         and type(logging) is dict
+         and logging.get("Type") == "json-file"
+         and type(logging.get("Config")) is dict
+-        and logging["Config"] == {"max-size": "-1", "mode": "blocking"}
++        and logging["Config"] == {"mode": "blocking"}
+     )
+ 
+ 

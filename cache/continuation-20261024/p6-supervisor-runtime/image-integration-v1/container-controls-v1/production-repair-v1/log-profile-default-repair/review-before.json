@@ -1,0 +1,244 @@
+{
+  "status": "HOLD_1_NEW_P2_ORIGINAL3_SOURCE_CLOSED_NATIVE_AND_ACTUAL_CONTROLS_PENDING",
+  "reviewer": "/root/phase8_gemini/e2_nested_review",
+  "independence": "Reviewer did not author scripts/container_checks.py or its tests. L10 authored files remain frozen and were not reviewed here.",
+  "ready": {
+    "sha256": "2aed493c7c319d027b4eacd96e3b833df59070d29bbda8dab7907c174f46aa33",
+    "bytes": 2702,
+    "lines": 37
+  },
+  "source": {
+    "sha256": "c292be5b914ebfa64e630d1f5e136fccf0e0810ce58670ba6b20dabe32e82989",
+    "bytes": 59713,
+    "lines": 1629
+  },
+  "source_before_sha256": "cfcb5a48a40ae50b3c23c197d2d8a5b741a1b118b3c3b64a2db7f6820740a898",
+  "test_HELD": {
+    "sha256": "35dd676a57cc4db66ac0170b561b11edec767460ba36cc42162c3b1ff6b52bff",
+    "bytes": 28882,
+    "lines": 804
+  },
+  "changed_functions": [
+    "Docker.call",
+    "_scan_layers",
+    "_layer_digest",
+    "_isolated_container",
+    "_launch_fixture",
+    "_logs",
+    "run"
+  ],
+  "other_old_functions_AST_exact": 42,
+  "module_inverse_AST_exact": true,
+  "protected18": [
+    {
+      "path": "deploy/router/Dockerfile",
+      "expected": "eb179a95b11cd2dc915945dddbd316d0ea22c95006947951899ebee88c113096",
+      "actual": "eb179a95b11cd2dc915945dddbd316d0ea22c95006947951899ebee88c113096",
+      "held": true
+    },
+    {
+      "path": "deploy/router/.dockerignore",
+      "expected": "41c971fd3478424198a36cf4df4e37105f8eb3b54d0e84d324ce1e878860a174",
+      "actual": "41c971fd3478424198a36cf4df4e37105f8eb3b54d0e84d324ce1e878860a174",
+      "held": true
+    },
+    {
+      "path": "deploy/router/entrypoint.sh",
+      "expected": "03cec8c26bfdeaf579195743c6d1e7b71657f3b63f3ccb143671a9b0df20f977",
+      "actual": "03cec8c26bfdeaf579195743c6d1e7b71657f3b63f3ccb143671a9b0df20f977",
+      "held": true
+    },
+    {
+      "path": "deploy/router/sshd_config",
+      "expected": "74227a44821d7eaa6816e9f3337bba0594ff308b989458612ac3502d558c1e5e",
+      "actual": "74227a44821d7eaa6816e9f3337bba0594ff308b989458612ac3502d558c1e5e",
+      "held": true
+    },
+    {
+      "path": "deploy/router/profile.sh",
+      "expected": "28b72b630f920a8135fc38a89fa40c6fb5cab311177a21943faf9bacc99dd5d0",
+      "actual": "28b72b630f920a8135fc38a89fa40c6fb5cab311177a21943faf9bacc99dd5d0",
+      "held": true
+    },
+    {
+      "path": "deploy/router/README.md",
+      "expected": "68e85eb91b84f81a22adc024c9f544d7e8dca85b1bbf619c87ee1b0fe21da3aa",
+      "actual": "68e85eb91b84f81a22adc024c9f544d7e8dca85b1bbf619c87ee1b0fe21da3aa",
+      "held": true
+    },
+    {
+      "path": "deploy/router/wrappers.sh",
+      "expected": "b2a85c9252e60ecdb987957a205138b7cd49095d442de787617e3ea2e48b70fd",
+      "actual": "b2a85c9252e60ecdb987957a205138b7cd49095d442de787617e3ea2e48b70fd",
+      "held": true
+    },
+    {
+      "path": "deploy/router/health.sh",
+      "expected": "20d708ba091ea15a1d27ade9047cf93cdd39df1a32f0ea55d88c4ebad9cd5083",
+      "actual": "20d708ba091ea15a1d27ade9047cf93cdd39df1a32f0ea55d88c4ebad9cd5083",
+      "held": true
+    },
+    {
+      "path": "deploy/router/bootstrap.toml",
+      "expected": "c985a4c977ffeee37e98a5f729e5e9ef359c75936bf41406738bfcb00cb95fa9",
+      "actual": "c985a4c977ffeee37e98a5f729e5e9ef359c75936bf41406738bfcb00cb95fa9",
+      "held": true
+    },
+    {
+      "path": "deploy/router/supervisor_image.py",
+      "expected": "8dcd3014201fa6d865065229ccd295fdea4b959824dd75708d1680817734371e",
+      "actual": "8dcd3014201fa6d865065229ccd295fdea4b959824dd75708d1680817734371e",
+      "held": true
+    },
+    {
+      "path": "deploy/router/supervisor.py",
+      "expected": "fdf77801b3884f7811c84b06c3bcc2ca27df72918c3c69e508eaa905c2bc9ef4",
+      "actual": "fdf77801b3884f7811c84b06c3bcc2ca27df72918c3c69e508eaa905c2bc9ef4",
+      "held": true
+    },
+    {
+      "path": "tests/unit/deploy/test_supervisor.py",
+      "expected": "aec6dd2055a359477ee237e2bdecd9c99869d9d829923f3c3856a46b86149bf6",
+      "actual": "aec6dd2055a359477ee237e2bdecd9c99869d9d829923f3c3856a46b86149bf6",
+      "held": true
+    },
+    {
+      "path": "src/trader/config/bootstrap.py",
+      "expected": "61c0a90c960778abbd80bfb5fc7e729c9c9dd2f74487927db13d6020f36133e8",
+      "actual": "61c0a90c960778abbd80bfb5fc7e729c9c9dd2f74487927db13d6020f36133e8",
+      "held": true
+    },
+    {
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "expected": "7a0f6703801da32f82982b68ec092c97e14c67bca2493783a03179556dbb021e",
+      "actual": "7a0f6703801da32f82982b68ec092c97e14c67bca2493783a03179556dbb021e",
+      "held": true
+    },
+    {
+      "path": "tests/unit/config/test_bootstrap.py",
+      "expected": "5e393847c39fd1021c8f51bf1664c2e66eba92820af84aefecf5992aac50c6f6",
+      "actual": "5e393847c39fd1021c8f51bf1664c2e66eba92820af84aefecf5992aac50c6f6",
+      "held": true
+    },
+    {
+      "path": "tests/unit/ctl/test_virtual_account_wiring.py",
+      "expected": "7bf0ea407c877977af5a3c6d4d7d23ab306ec8f0dd389f5d1f271f390c395b50",
+      "actual": "7bf0ea407c877977af5a3c6d4d7d23ab306ec8f0dd389f5d1f271f390c395b50",
+      "held": true
+    },
+    {
+      "path": "pyproject.toml",
+      "expected": "fd336fa77e0d008be3752045ba96c9758c4ba71c7f51abd774e6771afbc18cf9",
+      "actual": "7d56fd6e3875517ec25f3d4ecd2035c6dc5a5053d25dcdb1dd17fcf960707a35",
+      "held": false
+    },
+    {
+      "path": "scripts/linux_gate.py",
+      "expected": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e",
+      "actual": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e",
+      "held": true
+    }
+  ],
+  "findings": [
+    {
+      "id": "CC-P2-EXPLICIT-NEGATIVE-LOG-MAX-SIZE",
+      "priority": 2,
+      "status": "OPEN_PRIMARY_SOURCE_PROVEN_NO_DOCKER_EXECUTION",
+      "file": "scripts/container_checks.py",
+      "lines": [
+        1258,
+        1476
+      ],
+      "title": "The explicit unlimited log option is rejected by the actual Docker json-file driver",
+      "problem": "_launch_fixture supplies --log-opt max-size=-1 while _complete_log_profile requires the resulting Config to contain that exact option. Docker unlimited logging is its internal default when max-size is absent; an explicitly supplied max-size must parse to a positive value. Thus the runner cannot start its measured server under this profile. This is a start/qualification failure, not a newly demonstrated false PASS or authority escape.",
+      "primary_evidence": [
+        {
+          "url": "https://docs.docker.com/engine/logging/drivers/json-file/",
+          "observed_date": "2026-10-26",
+          "location": "Options table, max-size",
+          "supports": "Option accepts a positive size; absent setting has unlimited default."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/moby/moby/v28.0.0/daemon/logger/jsonfilelog/jsonfilelog.go",
+          "version": "v28.0.0",
+          "observed_date": "2026-10-26",
+          "lines": [
+            43,
+            54
+          ],
+          "supports": "New initializes capval=-1, then rejects capval<=0 if max-size is explicitly present."
+        },
+        {
+          "url": "https://raw.githubusercontent.com/moby/moby/master/daemon/logger/jsonfilelog/jsonfilelog.go",
+          "observed_date": "2026-10-26",
+          "lines": [
+            34,
+            45
+          ],
+          "supports": "Current official source retains the same absent-default/explicit-positive distinction; master is current observational evidence, not a pinned installed daemon identity."
+        }
+      ],
+      "native_scope": "No Docker/API/native call by reviewer. Installed daemon version was not independently observed. The documented explicit-option contract and official versioned/current implementations demonstrate this source error; ROOT owns actual host qualification.",
+      "minimal_repair": "Omit max-size in container creation, keep explicit json-file and mode=blocking, then inspect the actual stopped owned container LogConfig. Require absence of max-size (including inherited rotation settings) plus the supported blocking profile; do not change daemon configuration or reinterpret a rotated/truncated history as complete. If the host imposes rotation/defaults that cannot establish full history, fail closed as UNQUALIFIED. Adjust only the narrowly relevant source/oracle if ROOT releases ownership.",
+      "test_gap": "Current fake Docker tests do not execute real container creation nor validate this driver option; passing the proposed unit46 would not prove it accepted. A meaningful new constructor/profile counterexample or actual controlled Docker receipt must qualify the correction."
+    }
+  ],
+  "original_finding_closure": [
+    {
+      "id": "CC-P2-LAYER-METADATA-BLIND-SPOT",
+      "status": "SOURCE_CLOSED",
+      "evidence": "_layer_digest773 hashes and scans every decoded layer byte, including link/PAX/xattr/tar metadata, using overlap=max(needle lengths)-1 across 1MiB chunks. _scan_layers binds this actual diffID before combining raw-layer cleanliness with retained regular-file/name scans. Raw/gzip support and ZSTD unqualification remain. Per-layer byte and90s lifetime checks remain; no layer extraction. Symlink/PAX known-diffID fixtures target the original gap."
+    },
+    {
+      "id": "CC-P2-LOG-TAIL-FALSE-CLEAN",
+      "status": "SOURCE_TAIL_GAP_CLOSED_BUT_NEW_PROFILE_START_BUG_OPEN",
+      "evidence": "_logs has no tail/since filtering. Docker.call selects a log-only bounded Popen path: two64KiB reader threads, each <=2MiB, incomplete marker on overflow/read error, kill/reap and finite waits/joins. Partial buffers cannot return a complete result after timeout/error/overflow/live reader. Both stdout and stderr are scanned before inspect overwrites last_stderr. Runtime is stopped after ownership inspection with45s stop/55s command budget (held entrypoint35+8s). Stopped ownership/profile/budget/previousdata completeness are required; logs exceptions propagate to run UNQUALIFIED. Explicit negative max-size is separately invalid and prevents actual profile acceptance."
+    },
+    {
+      "id": "CC-P2-MISSING-INSPECT-NEGATIVES",
+      "status": "SOURCE_CLOSED",
+      "evidence": "_host_negatives1093 requires all five keys. Privileged and PublishAllPorts are native False; Binds/CapAdd native empty lists or null, PortBindings native empty dict or null. Missing fields and falsy wrong native types cannot satisfy the predicate. Image/network/mount boundaries remain in _isolated_container, with legitimate empty/null fixture positives retained."
+    }
+  ],
+  "other_source_checks": {
+    "bounds_and_partial_output": "Per-stream memory limits are checked before append; negative exit/oversize/timeout/read failure/incomplete threads cannot yield a passing Docker.call. Completed return only covers stopped measured fixture logs, not prior/global history. No raw logs/keys persist to receipts.",
+    "stop_ownership": "run re-inspects exact expected name/identity/run/source labels before stop; after retrieval _logs rechecks ownership and Running is False. Trusted local Docker/admin ownership boundary remains explicit; source does not authenticate that daemon.",
+    "state_complete": "C3_DATA starts UNQUALIFIED with complete=False; judge removes complete from stored facts, so merging prior facts cannot override the newly observed completeness value. RUN budget expiration blocks complete.",
+    "full_layer_byte_identity": "Digest and needle scan share the same full decoded layer pass, including tar trailer/padding/header bytes. A mismatch refuses the layer. Complete is still bounded to the selected provided Docker archive/config, not a producer signature."
+  },
+  "primary_delivery_mode": {
+    "url": "https://docs.docker.com/engine/logging/configure/",
+    "observed_date": "2026-10-26",
+    "location": "Configure delivery mode",
+    "supports": "blocking is the default supported mode; non-blocking buffering may drop messages. Source explicit mode=blocking is supported. This does not make explicit max-size=-1 valid."
+  },
+  "native_qualification": {
+    "baseline_ROOT_reported": "Original4ed304b7/Python3.14.8/80PASS+24genuineFAIL rawf43a1452 retained. Reviewer did not replay or independently audit native logs here.",
+    "fixed46": "Pending ROOT at review; unitFake tests are not actual kernel/namespace/capability/daemon/log-driver acceptance.",
+    "new_helpers": "The frozen unit module has no direct bounded-Popen/log-profile positive/timeout/overflow test. Existing log-tail fake overrides Docker.call and provides unknown inspect data, so its pass only witnesses no tail false-clean, not these new real-transport mechanisms. Source checks are bounded review evidence only.",
+    "phase_limits": "No actual immutable0331 Docker control, C1-C7/IMAGE/L9/P6 acceptance or LIVE/release claim from this review."
+  },
+  "reviewer_actions": "Read-only source/hash/AST plus official Docker/Moby primary browsing and this canonical cache report. No source/native/Docker/product imports/Git/HANDOFF/metadata/provider/router actions.",
+  "ROOT_next": "Preserve finalc292/test35dd/ready2aed/current baseline. Repair or formally qualify the explicit-negative log option under a new source release; obtain meaningful affected evidence, then reuse the three closed original source checks and qualify actual immutable image controls. No broad unit replay or image rebuild is inferred.",
+  "dependency_input_qualification": {
+    "status": "17_PROTECTED_BYTES_HELD_PYPROJECT_CHANGED_BY_ROOT_SCOPE_QUALIFIED_NOT_UNCHANGED18",
+    "pyproject_before_sha256": "fd336fa77e0d008be3752045ba96c9758c4ba71c7f51abd774e6771afbc18cf9",
+    "pyproject_current_sha256": "7d56fd6e3875517ec25f3d4ecd2035c6dc5a5053d25dcdb1dd17fcf960707a35",
+    "ROOT_reported_commits": "L9 46d94e805 / main ac8de pointer",
+    "ROOT_evidence_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-supervisor-runtime\\image-integration-v1\\l10-bundle-v1\\package-resource-repair\\proof.json",
+    "ROOT_evidence_sha256": "23b3860115adfe50c3787369896f379bc7ef70cbaa05cb2369ea46d8e735a6d7",
+    "independent_data_comparison": "Both TOML documents parsed as data. Restoring only tool.setuptools.package-data makes the complete TOML data exact; all original package-data entries exact. New explicit entries name precisely the eight missing public SafeBox JSON/TOML resources from ROOT proof. Dependencies/version/build backend/pytest/Ruff/mypy/grants/product settings unchanged.",
+    "added_public_resources": [
+      "trader_safebox/attestd/data/deciders.toml",
+      "trader_safebox/data/MANIFEST.toml",
+      "trader_safebox/data/allowlist/kraken.json",
+      "trader_safebox/data/ceilings.default.json",
+      "trader_safebox/data/egress.toml",
+      "trader_safebox/data/ladders.json",
+      "trader_safebox/data/peers.toml",
+      "trader_safebox/si/data/paths.toml"
+    ],
+    "effect_on_review": "This is a known ROOT metadata repair after the initial actual offline wheel failed resource qualification; it is not a C1 author edit. C1 runner/probe globals and SOURCE_FILES remain AST exact and no product package imports were added. Saved source review remains bound to c292/test35dd; current tool/test configuration data is equal. Do not claim all18 protected bytes unchanged or infer a new image rebuild.",
+    "native_limit": "ROOT actual repaired wheel/resource build is still pending; original raw wheel was not retained per proof and its failed-build receipt stays historical. No repaired build or complete L10 acceptance is inferred."
+  }
+}

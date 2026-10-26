@@ -1,0 +1,135 @@
+{
+  "status": "CLOSED_0_INCREMENTAL_SOURCE_REVIEW_ORIGINAL3_RESOLVED",
+  "reviewer": "phase9 independent read-only L10 review, not author; no source/test edits, product imports, native/Docker/network/Git/HANDOFF. Own C1 excluded.",
+  "ready_sha256": "c5e9bce15ee06c1b79c3fbb7cd8a6852a0bd189319537073525625227a5baaaf",
+  "actual_pins": {
+    "deploy/router/release_manifest.py": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb",
+    "scripts/deploy/build_bundle.py": "53c923551c07b6023d519de8b6ccfc033a08b04f8fcc1963570fe7c41a9d0c6d",
+    "tests/unit/deploy/test_bundle.py": "5fa6dc740b57271ca5ac6a4df57d8f198a92e94dd820a45a20dbb99a81fc6abe",
+    "scripts/deploy/__init__.py": "892eddaa42539ae499ab91404b3048b823b2a1a1262fbd6ea768072b1c51ad85"
+  },
+  "original_review_sha256": "cc2534f4c15bb5816ad71acfa7ddf93befbbe185e9b9c36288b4d8f875879baf",
+  "findings": [],
+  "resolutions": [
+    {
+      "id": "L10-P9-01",
+      "status": "SOURCE_RESOLVED",
+      "lines": "release_manifest.py462-564",
+      "evidence": "ZipFile.open retains local-name/overlap/unsupported-flag validation without payload reads. _zip_member bounds compressed interval and validates local method/flags. STORED exact sizes; raw DEFLATE max_length<=64KiB and remaining budget+1 sentinel prevent retaining overruns. unconsumed_tail and pending output drained boundedly; EOF mandatory; unused/pending or later bytes after EOF rejected. Actual final length+CRC checked under member/aggregate budgets. No unbounded flush/ZipExtFile.read/archive.read(row), extract or import.",
+      "limits": "Decoded-byte bounds do not claim whole-process peak heap; retained data and join copies coexist. Dedicated malformed-stream runtime outcomes are not invented from source."
+    },
+    {
+      "id": "L10-P9-02",
+      "status": "SOURCE_RESOLVED",
+      "lines": "build_bundle.py203-223",
+      "evidence": "Reject non-list or nonempty backend-path before trusting installed pinned setuptools. Absent/empty list cannot insert in-tree backend. Retains clean offline frontend/pin/source checks; current project has no backend-path."
+    },
+    {
+      "id": "L10-P9-03",
+      "status": "SOURCE_RESOLVED",
+      "lines": "build_bundle.py248-251,329-336; release_manifest.py644-669,768-794; lock.py27-29,128,447-453,592-599",
+      "evidence": "Existing Requires-Dist exact-pin/extra-equality parser shared unchanged (regex byte-equal). Producer checks qualified actual source requirements against parsed source lock before pack. Receiver parses wheel metadata and checks direct pins before retained complete lock/wheel set/version/hash checks. Missing/wrong direct versions no longer hide behind self-consistent artifact hashes. Actual base+all non-dev process groups match existing generator; no resolver/default/selected-extra schema added.",
+      "current_groups": [
+        "core",
+        "ctl",
+        "dash",
+        "dev",
+        "harness",
+        "lab",
+        "shim"
+      ],
+      "limits": "Current canonical groups/existing exact-pin marker subset qualified. Future group/marker policy requires fresh review. Transitive closure remains generator/gates; receiver binds declared wheel metadata to lock, never authenticates independent source provenance from caller labels."
+    }
+  ],
+  "independent_inverse": [
+    {
+      "path": "deploy/router/release_manifest.py",
+      "before_sha256": "570c04425b31f9178d23a012f0840d8a650acd9afbb5331a2d8fe2deda199fa7",
+      "after_sha256": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb",
+      "inverse_bytes_exact": true,
+      "changed": [
+        "wheel_contents",
+        "validate_bundle"
+      ],
+      "other_old_functions_AST_exact": 36
+    },
+    {
+      "path": "scripts/deploy/build_bundle.py",
+      "before_sha256": "2d040de4625a95de2729ec746f08be765503388271846c30219214cce32b49ed",
+      "after_sha256": "53c923551c07b6023d519de8b6ccfc033a08b04f8fcc1963570fe7c41a9d0c6d",
+      "inverse_bytes_exact": true,
+      "changed": [
+        "project_of",
+        "_metadata_requirements",
+        "pack_bundle"
+      ],
+      "other_old_functions_AST_exact": 22
+    }
+  ],
+  "old_functions_AST_exact": 58,
+  "parser_regex_exact": true,
+  "held_test_and_init": true,
+  "effective_inputs": [
+    {
+      "path": "pyproject.toml",
+      "old": "fd336fa77e0d008be3752045ba96c9758c4ba71c7f51abd774e6771afbc18cf9",
+      "actual": "7d56fd6e3875517ec25f3d4ecd2035c6dc5a5053d25dcdb1dd17fcf960707a35",
+      "byte_held": false
+    },
+    {
+      "path": "requirements.lock",
+      "old": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+      "actual": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+      "byte_held": true
+    },
+    {
+      "path": "deps/lock-manifest.json",
+      "old": "98d04f1b85a53721276516289fec712c6f27758f8768e4875a3458bb70ad7aa9",
+      "actual": "98d04f1b85a53721276516289fec712c6f27758f8768e4875a3458bb70ad7aa9",
+      "byte_held": true
+    },
+    {
+      "path": "scripts/lock.py",
+      "old": "29eb3253995a9ed261b211d5363d7cfc96223e5af54784499db15a97c4ac9dda",
+      "actual": "29eb3253995a9ed261b211d5363d7cfc96223e5af54784499db15a97c4ac9dda",
+      "byte_held": true
+    },
+    {
+      "path": "tests/conftest.py",
+      "old": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+      "actual": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+      "byte_held": true
+    }
+  ],
+  "intentional_ROOT_package_data_delta": {
+    "old_pyproject": "fd336fa77e0d008be3752045ba96c9758c4ba71c7f51abd774e6771afbc18cf9",
+    "actual_pyproject": "7d56fd6e3875517ec25f3d4ecd2035c6dc5a5053d25dcdb1dd17fcf960707a35",
+    "whole_TOML_equal_outside_package_data_independently_verified": true,
+    "new_public_resources": [
+      "attestd/data/deciders.toml",
+      "data/MANIFEST.toml",
+      "data/allowlist/kraken.json",
+      "data/ceilings.default.json",
+      "data/egress.toml",
+      "data/ladders.json",
+      "data/peers.toml",
+      "si/data/paths.toml"
+    ],
+    "all_other_product_build_backend_dependency_tool_grant_Ruff_mypy_contract_inputs_TOML_held": true,
+    "effect": "Changes actual wheel package resources, not parser/backend/lock policy. ROOT real first offline build4ed failed8missingresources exit78/e4afb2e0/wheel0b3f, retained. Repaired actual two-build qualification remains mandatory; do not call all inputs byte-held or reuse old mocked build as actual packaging proof.",
+    "ROOT_evidence": "package-resource-repair/proof.json"
+  },
+  "native_evidence": {
+    "reviewer_runs": 0,
+    "original_new6": "RealLinux3.14.8/source4ed304b7/1488/ZIP484c2ec1 sixFAIL f43a145234ec9c7b2cf99a356062fe95b461bba36bdf869a2346042c43058b6c retained",
+    "ROOT_actual_fixed12": "ROOT reported12PASS on46d94e/1488/ZIPd11648bf1b3f2dfbb49e9fe50d83862f818fcb8285cce172eade6a1216990072, raw25bda445feff7434af51366457df743b2beec264e04204bdf97489f77d08fbb8. Reused, not rerun/reviewer native.",
+    "old44": "Retained historical focused evidence, not wholeL10 pass",
+    "actual_repaired_two_builds_two_packs": "OPEN_ROOT_NEXT"
+  },
+  "unclosed": [
+    "Actual repaired offline two builds/two identical packs/package-resource proof",
+    "Observed compatibility schemas/ABI/version; caller input labels grant no authority",
+    "Installer/activation/rollback/client/release machinery and authoritative fullL10/fullPhase6 obligations remain OPEN"
+  ],
+  "disposition": "Original cc2533 source findings resolved; zero new actionable source finding in pinned delta. CLOSED0 is source review only; no READY/release/install authority or whole-phase acceptance. Full build acceptance awaits actual repaired offline proof."
+}

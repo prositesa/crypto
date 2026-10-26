@@ -1,0 +1,492 @@
+[
+  {
+    "cell": null,
+    "code": "RUF022",
+    "end_location": {
+      "column": 2,
+      "row": 207
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-core-service\\src\\trader\\sys\\marketcheck\\checks_data.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "[\n    \"CHECK_BOOK_PREFIX\",\n    \"CHECK_BOOK_TOP\",\n    \"CHECK_BREADTH\",\n    \"CHECK_CANDLES\",\n    \"CHECK_MARK\",\n    \"CHECK_PRICE\",\n    \"CHECK_PU_CHAIN\",\n    \"CHECK_TOP_CROSS\",\n    \"MAX_REASONS_SHOWN\",\n    \"BookHealth\",\n    \"BookState\",\n    \"CheckResult\",\n    \"CheckStatus\",\n    \"Counter\",\n    \"DataState\",\n    \"Final\",\n    \"Finding\",\n    \"InputKind\",\n    \"InputVerdict\",\n    \"MarketFacts\",\n    \"Reason\",\n    \"SymbolVerdict\",\n    \"SyncReason\",\n    \"book_check_id\",\n    \"book_checks\",\n    \"check_book_top\",\n    \"check_breadth\",\n    \"check_candles\",\n    \"check_mark\",\n    \"check_price\",\n    \"check_pu_chain\",\n    \"check_status_of\",\n    \"check_top_crosscheck\",\n    \"conclude\",\n    \"dataclass\",\n    \"fail\",\n    \"field\",\n    \"finding_of_input\",\n    \"input_of\",\n    \"name_list\",\n    \"passed\",\n    \"plural\",\n    \"seconds_text\",\n    \"status_of\",\n    \"unknown\",\n    \"warn\",\n]",
+          "end_location": {
+            "column": 2,
+            "row": 207
+          },
+          "location": {
+            "column": 11,
+            "row": 160
+          }
+        }
+      ],
+      "message": "Apply an isort-style sorting to `__all__`"
+    },
+    "location": {
+      "column": 11,
+      "row": 160
+    },
+    "message": "`__all__` is not sorted",
+    "name": "unsorted-dunder-all",
+    "noqa_row": 160,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-dunder-all"
+  },
+  {
+    "cell": null,
+    "code": "RUF022",
+    "end_location": {
+      "column": 2,
+      "row": 198
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-core-service\\src\\trader\\sys\\marketcheck\\checks_hub.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "[\n    \"BINANCE_SEGMENTS\",\n    \"CHECK_CLOCK\",\n    \"CHECK_COUNTERS\",\n    \"CHECK_LATENCY\",\n    \"CHECK_LOOP_LAG\",\n    \"CHECK_READY\",\n    \"CHECK_RECONCILE\",\n    \"CHECK_RECONNECTS\",\n    \"CHECK_REST_RTT\",\n    \"CHECK_RESUME\",\n    \"CHECK_WATCH\",\n    \"NS_PER_MS\",\n    \"PARSE_ERROR_FAIL_PERCENT\",\n    \"PERCENT_FULL\",\n    \"CheckResult\",\n    \"Final\",\n    \"Finding\",\n    \"HealthFlag\",\n    \"InputKind\",\n    \"MarketFacts\",\n    \"MarketRestFault\",\n    \"StoreCounters\",\n    \"check_clock\",\n    \"check_counters\",\n    \"check_latency\",\n    \"check_loop_lag\",\n    \"check_ready\",\n    \"check_reconcile\",\n    \"check_reconnects\",\n    \"check_rest_rtt\",\n    \"check_resume\",\n    \"check_watch\",\n    \"conclude\",\n    \"fail\",\n    \"finding_of_input\",\n    \"input_of\",\n    \"name_list\",\n    \"passed\",\n    \"plural\",\n    \"preflight_checks\",\n    \"unknown\",\n    \"warn\",\n]",
+          "end_location": {
+            "column": 2,
+            "row": 198
+          },
+          "location": {
+            "column": 11,
+            "row": 155
+          }
+        }
+      ],
+      "message": "Apply an isort-style sorting to `__all__`"
+    },
+    "location": {
+      "column": 11,
+      "row": 155
+    },
+    "message": "`__all__` is not sorted",
+    "name": "unsorted-dunder-all",
+    "noqa_row": 155,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-dunder-all"
+  },
+  {
+    "cell": null,
+    "code": "RUF022",
+    "end_location": {
+      "column": 2,
+      "row": 174
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-core-service\\src\\trader\\sys\\marketcheck\\checks_listing.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "[\n    \"CHECK_LISTING_CROSS\",\n    \"CHECK_LISTING_CROSS_COINM\",\n    \"CHECK_LISTING_FAMILIES\",\n    \"CHECK_LISTING_PARSE\",\n    \"FAMILY_GROUPS\",\n    \"BookTicker\",\n    \"BookTickers\",\n    \"BookTopBatch\",\n    \"CheckResult\",\n    \"ContractFamily\",\n    \"ContractRecord\",\n    \"ContractVenue\",\n    \"Decimal\",\n    \"ExchangeInfo\",\n    \"Final\",\n    \"Finding\",\n    \"InstrumentSpec\",\n    \"Listing\",\n    \"MarketFacts\",\n    \"PublicFacts\",\n    \"ReadFailure\",\n    \"RestRead\",\n    \"SymbolStatus\",\n    \"book_tickers_of\",\n    \"check_listing_cross\",\n    \"check_listing_families\",\n    \"check_listing_parse\",\n    \"conclude\",\n    \"exchange_info_of\",\n    \"fail\",\n    \"instrument_spec_of\",\n    \"listing_source\",\n    \"name_list\",\n    \"passed\",\n    \"plural\",\n    \"preflight_checks\",\n    \"require_binance_segment\",\n    \"unknown\",\n    \"warn\",\n]",
+          "end_location": {
+            "column": 2,
+            "row": 174
+          },
+          "location": {
+            "column": 11,
+            "row": 134
+          }
+        }
+      ],
+      "message": "Apply an isort-style sorting to `__all__`"
+    },
+    "location": {
+      "column": 11,
+      "row": 134
+    },
+    "message": "`__all__` is not sorted",
+    "name": "unsorted-dunder-all",
+    "noqa_row": 134,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-dunder-all"
+  },
+  {
+    "cell": null,
+    "code": "RUF022",
+    "end_location": {
+      "column": 2,
+      "row": 128
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-core-service\\src\\trader\\sys\\marketcheck\\checks_streams.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "[\n    \"BLOCKING_FLAGS\",\n    \"CHECK_FEED_PREFIX\",\n    \"CHECK_ROUTE_PREFIX\",\n    \"CHECK_STREAM_CONTROL\",\n    \"CONTROL_FAILURES\",\n    \"MS_PER_SECOND\",\n    \"CheckResult\",\n    \"ConnectionFacts\",\n    \"Final\",\n    \"Finding\",\n    \"HealthFlag\",\n    \"LinkFailureKind\",\n    \"LinkPhase\",\n    \"MarketFacts\",\n    \"ProbeCell\",\n    \"check_feed\",\n    \"check_route\",\n    \"check_stream_control\",\n    \"conclude\",\n    \"fail\",\n    \"feed_check_id\",\n    \"feed_checks\",\n    \"finding_of_input\",\n    \"link_names\",\n    \"passed\",\n    \"route_check_id\",\n    \"route_checks\",\n    \"seconds_text\",\n    \"unknown\",\n    \"warn\",\n]",
+          "end_location": {
+            "column": 2,
+            "row": 128
+          },
+          "location": {
+            "column": 11,
+            "row": 97
+          }
+        }
+      ],
+      "message": "Apply an isort-style sorting to `__all__`"
+    },
+    "location": {
+      "column": 11,
+      "row": 97
+    },
+    "message": "`__all__` is not sorted",
+    "name": "unsorted-dunder-all",
+    "noqa_row": 97,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-dunder-all"
+  },
+  {
+    "cell": null,
+    "code": "RUF022",
+    "end_location": {
+      "column": 2,
+      "row": 105
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-core-service\\src\\trader\\sys\\marketcheck\\common.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "[\n    \"ELLIPSIS\",\n    \"LIST_SEPARATOR\",\n    \"MAX_NAMES\",\n    \"MAX_TEXT_CHARS\",\n    \"MS_PER_TENTH\",\n    \"NO_REASON_TEXT\",\n    \"TENTHS_PER_SECOND\",\n    \"CheckResult\",\n    \"CheckStatus\",\n    \"Final\",\n    \"Finding\",\n    \"InputKind\",\n    \"InputVerdict\",\n    \"Iterable\",\n    \"Mapping\",\n    \"MappingProxyType\",\n    \"Sequence\",\n    \"VerdictStatus\",\n    \"ascii_text\",\n    \"check_status_of\",\n    \"clip\",\n    \"conclude\",\n    \"counts_text\",\n    \"dataclass\",\n    \"evidence_text\",\n    \"fail\",\n    \"finding_of_input\",\n    \"input_of\",\n    \"name_list\",\n    \"passed\",\n    \"plural\",\n    \"reasons_text\",\n    \"seconds_text\",\n    \"unknown\",\n    \"warn\",\n    \"worst\",\n]",
+          "end_location": {
+            "column": 2,
+            "row": 105
+          },
+          "location": {
+            "column": 11,
+            "row": 68
+          }
+        }
+      ],
+      "message": "Apply an isort-style sorting to `__all__`"
+    },
+    "location": {
+      "column": 11,
+      "row": 68
+    },
+    "message": "`__all__` is not sorted",
+    "name": "unsorted-dunder-all",
+    "noqa_row": 68,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-dunder-all"
+  },
+  {
+    "cell": null,
+    "code": "RUF022",
+    "end_location": {
+      "column": 2,
+      "row": 97
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-core-service\\src\\trader\\sys\\marketcheck\\facts.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "[\n    \"ALL_LINKS\",\n    \"ALWAYS_ON_LINKS\",\n    \"DSTREAM\",\n    \"EXPECTED_CELLS\",\n    \"FSTREAM\",\n    \"LINK_SEPARATOR\",\n    \"MARKET\",\n    \"PUBLIC\",\n    \"BookTopBatch\",\n    \"CellKind\",\n    \"CellSpec\",\n    \"ConnectionFacts\",\n    \"ContractVenue\",\n    \"Final\",\n    \"GlobalVerdict\",\n    \"HealthFlag\",\n    \"HubDiagnostics\",\n    \"HubHealth\",\n    \"InputVerdict\",\n    \"LinkFailureKind\",\n    \"LinkPhase\",\n    \"Listing\",\n    \"MarketFacts\",\n    \"OffsetEstimate\",\n    \"ProbeCell\",\n    \"RestRead\",\n    \"Sequence\",\n    \"StrEnum\",\n    \"SymbolVerdict\",\n    \"WatchFacts\",\n    \"dataclass\",\n    \"link_names\",\n    \"link_order_key\",\n    \"math\",\n    \"require_binance_segment\",\n]",
+          "end_location": {
+            "column": 2,
+            "row": 97
+          },
+          "location": {
+            "column": 11,
+            "row": 61
+          }
+        }
+      ],
+      "message": "Apply an isort-style sorting to `__all__`"
+    },
+    "location": {
+      "column": 11,
+      "row": 61
+    },
+    "message": "`__all__` is not sorted",
+    "name": "unsorted-dunder-all",
+    "noqa_row": 61,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-dunder-all"
+  },
+  {
+    "cell": null,
+    "code": "RUF022",
+    "end_location": {
+      "column": 2,
+      "row": 85
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-core-service\\src\\trader\\sys\\marketcheck\\gather.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "[\n    \"EXPECTED_CELLS\",\n    \"LINK_SEPARATOR\",\n    \"NO_SNAPSHOT\",\n    \"NS_PER_MS\",\n    \"CellKind\",\n    \"ConnectionFacts\",\n    \"ConnectionVerdict\",\n    \"Final\",\n    \"HubDiagnostics\",\n    \"InputVerdict\",\n    \"Iterable\",\n    \"LinkCounters\",\n    \"LinkSnapshot\",\n    \"LinkStatus\",\n    \"Mapping\",\n    \"MappingProxyType\",\n    \"ProbeCell\",\n    \"all_connection_facts\",\n    \"connection_facts\",\n    \"connection_verdicts\",\n    \"dataclass\",\n    \"kind_counts\",\n    \"link_order_key\",\n    \"probe_cells\",\n    \"snapshot_links\",\n    \"watched_hosts\",\n]",
+          "end_location": {
+            "column": 2,
+            "row": 85
+          },
+          "location": {
+            "column": 11,
+            "row": 58
+          }
+        }
+      ],
+      "message": "Apply an isort-style sorting to `__all__`"
+    },
+    "location": {
+      "column": 11,
+      "row": 58
+    },
+    "message": "`__all__` is not sorted",
+    "name": "unsorted-dunder-all",
+    "noqa_row": 58,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-dunder-all"
+  },
+  {
+    "cell": null,
+    "code": "RUF022",
+    "end_location": {
+      "column": 2,
+      "row": 68
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-core-service\\src\\trader\\sys\\marketcheck\\report.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "[\n    \"NS_PER_MS\",\n    \"NV_DEEP_BOOK\",\n    \"NV_WEEKEND\",\n    \"NV_WINDOW\",\n    \"SATURDAY\",\n    \"SUBJECT_MARKET\",\n    \"SUNDAY\",\n    \"WEEKEND_DAYS\",\n    \"Final\",\n    \"MarketFacts\",\n    \"NotVerified\",\n    \"PreflightReport\",\n    \"all_checks\",\n    \"evaluate_market_check\",\n    \"exchange_weekday\",\n    \"not_verified_items\",\n    \"utc_datetime_from_ns\",\n    \"weekend_note\",\n]",
+          "end_location": {
+            "column": 2,
+            "row": 68
+          },
+          "location": {
+            "column": 11,
+            "row": 49
+          }
+        }
+      ],
+      "message": "Apply an isort-style sorting to `__all__`"
+    },
+    "location": {
+      "column": 11,
+      "row": 49
+    },
+    "message": "`__all__` is not sorted",
+    "name": "unsorted-dunder-all",
+    "noqa_row": 49,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-dunder-all"
+  },
+  {
+    "cell": null,
+    "code": "RUF022",
+    "end_location": {
+      "column": 2,
+      "row": 178
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-core-service\\src\\trader\\sys\\marketcheck\\runner.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "[\n    \"LISTING_POLL_NS\",\n    \"MAX_FAILURE_CHARS\",\n    \"MAX_REQUESTED_SYMBOLS\",\n    \"MAX_WINDOW_S\",\n    \"NS_PER_S\",\n    \"READY_WAIT_S\",\n    \"VENUES\",\n    \"Any\",\n    \"Awaitable\",\n    \"BookTopBatch\",\n    \"Callable\",\n    \"CheckPlan\",\n    \"CheckRuntime\",\n    \"Clock\",\n    \"ContractFamily\",\n    \"ContractVenue\",\n    \"CrossCheckReads\",\n    \"Final\",\n    \"HubObservation\",\n    \"LinkSnapshot\",\n    \"Mapping\",\n    \"MappingProxyType\",\n    \"MarketFacts\",\n    \"MarketHub\",\n    \"MarketRest\",\n    \"MarketRestError\",\n    \"MarketRestFault\",\n    \"Observation\",\n    \"PreflightReport\",\n    \"Protocol\",\n    \"QualityPolicy\",\n    \"ReferenceRole\",\n    \"RestRead\",\n    \"RestReader\",\n    \"Waiter\",\n    \"WatchFacts\",\n    \"all_connection_facts\",\n    \"apply_watch\",\n    \"ascii_text\",\n    \"assemble_facts\",\n    \"clip\",\n    \"collect_market_facts\",\n    \"connection_verdicts\",\n    \"dataclass\",\n    \"evaluate_market_check\",\n    \"math\",\n    \"observe_hub\",\n    \"read_cross_check\",\n    \"restore_watch\",\n    \"run_market_check\",\n    \"snapshot_links\",\n    \"unread_cross_check\",\n]",
+          "end_location": {
+            "column": 2,
+            "row": 178
+          },
+          "location": {
+            "column": 11,
+            "row": 125
+          }
+        }
+      ],
+      "message": "Apply an isort-style sorting to `__all__`"
+    },
+    "location": {
+      "column": 11,
+      "row": 125
+    },
+    "message": "`__all__` is not sorted",
+    "name": "unsorted-dunder-all",
+    "noqa_row": 125,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-dunder-all"
+  },
+  {
+    "cell": null,
+    "code": "RUF022",
+    "end_location": {
+      "column": 2,
+      "row": 927
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-core-service\\src\\trader\\sys\\preflight\\checks.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "[\n    \"ANSWER_ACCOUNT_SETUP\",\n    \"ANSWER_KEY_MODEL\",\n    \"ANSWER_MARGIN_TYPE\",\n    \"BOOK_LIVE_WITHIN_MS\",\n    \"BOOK_OLD_AFTER_MINUTES\",\n    \"BOOK_OLD_AFTER_MS\",\n    \"CHECK_ASSET_MODE\",\n    \"CHECK_AUTO_ADD_MARGIN\",\n    \"CHECK_CAN_TRADE\",\n    \"CHECK_CLOCK\",\n    \"CHECK_COINM_FLAT\",\n    \"CHECK_FOREIGN_STATE\",\n    \"CHECK_KEY_FUTURES\",\n    \"CHECK_KEY_MODEL\",\n    \"CHECK_KEY_OTHER_TRADING\",\n    \"CHECK_KEY_TRADING_SCOPE\",\n    \"CHECK_KEY_TRANSFER_FLAGS\",\n    \"CHECK_LEVERAGE_CAP\",\n    \"CHECK_LISTING_LIVE\",\n    \"CHECK_MARGIN_TYPE\",\n    \"CHECK_PING_INFO\",\n    \"CHECK_PING_TIME\",\n    \"CHECK_POSITION_MODE\",\n    \"CHECK_SQLITE\",\n    \"CHECK_TRADING_STATUS\",\n    \"HTTP_FORBIDDEN\",\n    \"HTTP_UNAUTHORIZED\",\n    \"LEVERAGE_FLAG_SOURCE\",\n    \"MAX_LISTED\",\n    \"MAX_TEXT_CHARS\",\n    \"NS_PER_MS\",\n    \"OP_COIN_M\",\n    \"REFUSAL_HINTS\",\n    \"UTC_TEXT_FORMAT\",\n    \"ApiRestrictions\",\n    \"BookTickers\",\n    \"Callable\",\n    \"CheckResult\",\n    \"CheckStatus\",\n    \"ClockOffsetState\",\n    \"CoinMOrder\",\n    \"CoinMPosition\",\n    \"Collection\",\n    \"ContractFamily\",\n    \"ContractType\",\n    \"Counter\",\n    \"Decimal\",\n    \"ExchangeFacts\",\n    \"ExchangeInfo\",\n    \"ExchangeKeyModel\",\n    \"Final\",\n    \"LeverageCaps\",\n    \"ListingCrossCheck\",\n    \"ListingSource\",\n    \"Mapping\",\n    \"MappingProxyType\",\n    \"MarginType\",\n    \"OffsetEstimate\",\n    \"OffsetReason\",\n    \"Position\",\n    \"PublicFacts\",\n    \"ReadDiagnostics\",\n    \"ReadFailure\",\n    \"Sequence\",\n    \"SqliteGrade\",\n    \"SqliteGradeRecord\",\n    \"StatusOptions\",\n    \"SymbolConfig\",\n    \"SymbolStatus\",\n    \"TradingIndicator\",\n    \"check_api_trading_status\",\n    \"check_asset_mode\",\n    \"check_auto_add_margin\",\n    \"check_can_trade\",\n    \"check_clock\",\n    \"check_coinm_flat\",\n    \"check_foreign_state\",\n    \"check_key_futures_permission\",\n    \"check_key_model\",\n    \"check_key_other_trading_permissions\",\n    \"check_key_trading_scope\",\n    \"check_key_transfer_flags\",\n    \"check_leverage_cap\",\n    \"check_listing\",\n    \"check_margin_type\",\n    \"check_ping_info\",\n    \"check_ping_time\",\n    \"check_position_mode\",\n    \"check_sqlite\",\n    \"check_status_listing\",\n    \"cross_check_listing\",\n    \"dataclass\",\n    \"date\",\n    \"delivery_date\",\n    \"figures_text\",\n    \"format_age\",\n    \"format_decimal\",\n    \"format_utc_ms\",\n    \"listed\",\n    \"ns_to_ms\",\n    \"proven_offset_ms\",\n    \"recovery_text\",\n    \"unknown_value_texts\",\n    \"utc_datetime_from_ns\",\n]",
+          "end_location": {
+            "column": 2,
+            "row": 927
+          },
+          "location": {
+            "column": 11,
+            "row": 822
+          }
+        }
+      ],
+      "message": "Apply an isort-style sorting to `__all__`"
+    },
+    "location": {
+      "column": 11,
+      "row": 822
+    },
+    "message": "`__all__` is not sorted",
+    "name": "unsorted-dunder-all",
+    "noqa_row": 822,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-dunder-all"
+  },
+  {
+    "cell": null,
+    "code": "RUF022",
+    "end_location": {
+      "column": 2,
+      "row": 104
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-core-service\\src\\trader\\sys\\preflight\\facts.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "[\n    \"HTTP_FORBIDDEN\",\n    \"HTTP_TEAPOT_BAN\",\n    \"HTTP_TOO_MANY_REQUESTS\",\n    \"HTTP_UNAUTHORIZED\",\n    \"KEY_REFUSAL_STATUSES\",\n    \"MAX_SYMBOLS_IN_SCOPE\",\n    \"REFUSAL_HINTS\",\n    \"AccountConfig\",\n    \"AccountSnapshot\",\n    \"ApiRestrictions\",\n    \"ApiTradingStatus\",\n    \"Balance\",\n    \"BaseModel\",\n    \"BookTickers\",\n    \"ClassifiedOutcome\",\n    \"CoinMHoldings\",\n    \"ConfigDict\",\n    \"ExchangeFacts\",\n    \"ExchangeInfo\",\n    \"Field\",\n    \"Final\",\n    \"ListingSource\",\n    \"Mapping\",\n    \"MappingProxyType\",\n    \"OffsetEstimate\",\n    \"OutcomeClass\",\n    \"Position\",\n    \"Protocol\",\n    \"PublicFacts\",\n    \"ReadDiagnostics\",\n    \"ReadFailure\",\n    \"Self\",\n    \"StatusOptions\",\n    \"Symbol\",\n    \"SymbolConfig\",\n    \"WorkingOrders\",\n    \"dataclass\",\n    \"describe_outcome\",\n    \"field\",\n    \"model_validator\",\n]",
+          "end_location": {
+            "column": 2,
+            "row": 104
+          },
+          "location": {
+            "column": 11,
+            "row": 63
+          }
+        }
+      ],
+      "message": "Apply an isort-style sorting to `__all__`"
+    },
+    "location": {
+      "column": 11,
+      "row": 63
+    },
+    "message": "`__all__` is not sorted",
+    "name": "unsorted-dunder-all",
+    "noqa_row": 63,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-dunder-all"
+  },
+  {
+    "cell": null,
+    "code": "RUF022",
+    "end_location": {
+      "column": 2,
+      "row": 157
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-core-service\\src\\trader\\sys\\preflight\\gather.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "[\n    \"HALTING_CLASSES\",\n    \"MAX_CONSECUTIVE_FAILURES\",\n    \"OP_ACCOUNT\",\n    \"OP_ACCOUNT_CONFIG\",\n    \"OP_BALANCES\",\n    \"OP_BOOK_TICKERS\",\n    \"OP_COIN_M\",\n    \"OP_CONNECT\",\n    \"OP_DIAGNOSTICS\",\n    \"OP_EXCHANGE_INFO\",\n    \"OP_OFFSET\",\n    \"OP_PERMISSIONS\",\n    \"OP_POSITIONS\",\n    \"OP_SERVER_TIME\",\n    \"OP_SYMBOL_CONFIG\",\n    \"OP_TRADING_STATUS\",\n    \"OP_WORKING_ORDERS\",\n    \"REFUSAL_HINTS\",\n    \"TRANSPORT_LEVEL_CLASSES\",\n    \"Awaitable\",\n    \"BookTickers\",\n    \"Callable\",\n    \"CoinMHoldings\",\n    \"CoinMSource\",\n    \"DiagnosticsSource\",\n    \"ExchangeAdapter\",\n    \"ExchangeFacts\",\n    \"ExchangeInfo\",\n    \"ExchangeReadError\",\n    \"Final\",\n    \"OutcomeClass\",\n    \"Position\",\n    \"PublicFacts\",\n    \"ReadDiagnostics\",\n    \"ReadFailure\",\n    \"StatusOptions\",\n    \"WorkingOrders\",\n    \"dataclass\",\n    \"describe_outcome\",\n    \"gather_exchange_facts\",\n    \"gather_public_facts\",\n    \"margin_scope\",\n    \"symbols_in_use\",\n]",
+          "end_location": {
+            "column": 2,
+            "row": 157
+          },
+          "location": {
+            "column": 11,
+            "row": 113
+          }
+        }
+      ],
+      "message": "Apply an isort-style sorting to `__all__`"
+    },
+    "location": {
+      "column": 11,
+      "row": 113
+    },
+    "message": "`__all__` is not sorted",
+    "name": "unsorted-dunder-all",
+    "noqa_row": 113,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-dunder-all"
+  },
+  {
+    "cell": null,
+    "code": "RUF022",
+    "end_location": {
+      "column": 2,
+      "row": 62
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-core-service\\src\\trader\\sys\\preflight\\model.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "[\n    \"CHECK_ID_PATTERN\",\n    \"MAX_TEXT_CHARS\",\n    \"PASSING_STATUSES\",\n    \"BaseModel\",\n    \"CheckResult\",\n    \"CheckStatus\",\n    \"ConfigDict\",\n    \"Field\",\n    \"Final\",\n    \"Mapping\",\n    \"NotVerified\",\n    \"PreflightReport\",\n    \"ProbeAnswer\",\n    \"ProbeResult\",\n    \"Self\",\n    \"StrEnum\",\n    \"model_validator\",\n]",
+          "end_location": {
+            "column": 2,
+            "row": 62
+          },
+          "location": {
+            "column": 11,
+            "row": 44
+          }
+        }
+      ],
+      "message": "Apply an isort-style sorting to `__all__`"
+    },
+    "location": {
+      "column": 11,
+      "row": 44
+    },
+    "message": "`__all__` is not sorted",
+    "name": "unsorted-dunder-all",
+    "noqa_row": 44,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-dunder-all"
+  },
+  {
+    "cell": null,
+    "code": "RUF022",
+    "end_location": {
+      "column": 2,
+      "row": 159
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-core-service\\src\\trader\\sys\\preflight\\report.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "[\n    \"HTTP_FORBIDDEN\",\n    \"HTTP_OK\",\n    \"KEY_REFUSAL_STATUSES\",\n    \"OP_ACCOUNT_CONFIG\",\n    \"OP_COIN_M\",\n    \"OP_PERMISSIONS\",\n    \"OP_TRADING_STATUS\",\n    \"PROBE_COIN_M\",\n    \"PROBE_ED25519\",\n    \"PROBE_PERMISSIONS\",\n    \"PROBE_STREAM\",\n    \"REFUSAL_HINTS\",\n    \"SIGNED_FAPI_OPERATIONS\",\n    \"SUBJECT_PING\",\n    \"SUBJECT_STATUS\",\n    \"SUBJECT_STATUS_SINGLE_KEY\",\n    \"CheckResult\",\n    \"ConfiguredStatusOptions\",\n    \"ExchangeFacts\",\n    \"ExchangeKeyModel\",\n    \"Final\",\n    \"InstanceOf\",\n    \"NotVerified\",\n    \"OutcomeClass\",\n    \"PreflightReport\",\n    \"ProbeAnswer\",\n    \"ProbeResult\",\n    \"PublicFacts\",\n    \"ReadFailure\",\n    \"SqliteGradeRecord\",\n    \"StatusOptions\",\n    \"checks\",\n    \"evaluate_exchange_status\",\n    \"evaluate_public_probe\",\n    \"leverage_caps_in_force\",\n    \"not_verified_items\",\n    \"probe_answers\",\n    \"public_not_verified_items\",\n    \"status_subject\",\n]",
+          "end_location": {
+            "column": 2,
+            "row": 159
+          },
+          "location": {
+            "column": 11,
+            "row": 119
+          }
+        }
+      ],
+      "message": "Apply an isort-style sorting to `__all__`"
+    },
+    "location": {
+      "column": 11,
+      "row": 119
+    },
+    "message": "`__all__` is not sorted",
+    "name": "unsorted-dunder-all",
+    "noqa_row": 119,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unsorted-dunder-all"
+  }
+]

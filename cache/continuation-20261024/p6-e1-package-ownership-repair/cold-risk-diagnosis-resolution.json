@@ -1,0 +1,180 @@
+{
+  "acceptance": {
+    "V2_diagnostic_gate_acceptance": false,
+    "full_PR13_SF1_B6_phase_acceptance": false,
+    "old_preflight_RED_retained": true,
+    "original_reports_immutable": true,
+    "ownership_source_review_CLOSED0_retained": true
+  },
+  "hypothesis_status": {
+    "V2success": "NONREPRODUCTION_ONLY",
+    "actual_repair": "NONE",
+    "original_exact_cause": "UNKNOWN",
+    "paid_API_router_secret_access": 0,
+    "wait10_coverage": "SPECIFIC_UNPROVEN_HYPOTHESIS"
+  },
+  "native_original_observation": {
+    "decision_bars_count": 1,
+    "entered": {
+      "monotonic_ns": 112499049578,
+      "wall_utc_ns": 1792976358306549037
+    },
+    "exact_native_packet": true,
+    "instrument_references": [
+      {
+        "instrument": {
+          "segment": "USD_M",
+          "symbol": "BTCUSDT"
+        },
+        "reference": {
+          "segment": "USD_M",
+          "symbol": "BTCUSDT"
+        }
+      }
+    ],
+    "intent": {
+      "book": "PAPER",
+      "created_utc_ns": 1792976353316309758,
+      "key": {
+        "segment": "USD_M",
+        "symbol": "BTCUSDT"
+      },
+      "reference_symbol": "BTCUSDT",
+      "timeframe": "1h"
+    },
+    "mappings": [
+      {
+        "age_at_packet_ns": 4564898649,
+        "as_of_ms": 1792976353883,
+        "coin": "BTC",
+        "match": "MATCHED",
+        "multiplier": "1",
+        "reference_symbol": "BTCUSDT",
+        "symbol": "BTCUSDT",
+        "venue": "USD_M"
+      }
+    ],
+    "owned_spec_after_call": {
+      "as_of_utc_ns": 1792976358275944371,
+      "family": "CRYPTO_PERPETUAL",
+      "kind": "InstrumentRiskSpec",
+      "present": true,
+      "symbol": "BTCUSDT",
+      "venue": "USD_M"
+    },
+    "packet_now_utc_ns": 1792976358447898649,
+    "return_object_id": 127640281044624,
+    "same_original_return_and_native_method_restored": true,
+    "series_count": 1,
+    "timing_limit": "wrapper duration is an upper bound on original producer duration; includes observer entry/exit work. Successful spec projection is an actual owned post-call observation, not a replacement or proof of every historical read.",
+    "timings": {
+      "intent_age_at_packet_ns": 5131588891,
+      "mapping_age_at_packet_ns": 4564898649,
+      "maximum_instrument_age_ns": 3600000000000,
+      "spec_age_at_packet_ns": 171954278,
+      "wrapper_upper_bound_ns": 241051710
+    }
+  },
+  "next_focused_check": {
+    "future_programming_target_if_needed": {
+      "fixture_source": "tests/unit/ctl/risk_support.py::PublicScenarioHttp / ScenarioRiskWiring",
+      "focused_test_proposal": "NEW tests/unit/ctl/test_risk_check_stage_a_readiness.py: controlled real native-history delivery at the readiness boundary; observe actual D1/H1/decision coverage, gate state, original deadline and original StageA. Compare completed-native-history control with a held required-history control, without injecting a verified flag, desired exception or verdict. First establish whether the hypothesized readiness route actually occurs; do not widen wait/limits or change product from an unproven cause.",
+      "minimal_diagnostic_observer": "If the original node fails again, retain actual collect_native_stage_a exception and actual deadline passed into _bootstrap_risk_listings plus native coverage at entry/exit. Pass every original argument/object through unchanged.",
+      "product_source": "src/trader/admin/ctl/risk_wiring.py::_bootstrap_market (380-414) and _bootstrap_risk_listings (351-377)"
+    },
+    "legs": [
+      "A",
+      "B"
+    ],
+    "mode": "ROOT will run original unmodified failed node only as focused verification of the concrete original concern. A pass is nonreproduction; do not label an implemented repair or replace a strict whole gate. No1061/fullgate retry in this diagnosis.",
+    "nodes_only": [
+      "tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter"
+    ]
+  },
+  "retained_original": {
+    "failed_node": "tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter",
+    "outcome": "1061PASS + 1FAIL; actual public dry-run returns1/RISK.INSTRUMENT_UNMAPPED",
+    "raw_sha256": "fc442a0e5b827c823b002344e3624d7ba969462af0293caef864997320216dc2",
+    "still_RED": true,
+    "unknown_diagnosis_sha256": "5dcb4e482ea3db9c96bedf3672734337477ef1cb9928ede4cccc1c58eb60756e"
+  },
+  "reviewer": "Codex /root/e1_guard_final_review",
+  "schema": 1,
+  "scope": "SAME diagnosis extension: review saved V2 actual result and original cold-source path. No native/source/docs/Git changes or runs by reviewer.",
+  "source": "cd7969c8d223cf103c8fdb9036901e738084c2d4",
+  "source_diagnosis": [
+    {
+      "fact": "The original readiness loop has a monotonic request.wait_s deadline (10s here). It checks watched/D1 min_days/incomplete and actual hub gate. On timeout it continues to native risk listings/schedule/depth and preview; it does not throw a process timeout or fabricate complete history.",
+      "interpretation": "Concrete possible route: an incomplete native dependency remains after bounded readiness, so StageA can be unavailable. Not evidence that this occurred in fc442.",
+      "source": "src/trader/admin/ctl/risk_wiring.py:380-414"
+    },
+    {
+      "fact": "Actual StageA requires native source/config/clock and original H1/D1/decision series with consistent chronology/publication. Any absence/validation refusal can raise NativeStageAUnavailable.",
+      "interpretation": "The original failure log lacks this exception and actual native coverage/deadline timestamps.",
+      "source": "src/trader/admin/ctl/market_source.py:1719-1814"
+    },
+    {
+      "fact": "NativeStageAUnavailable becomes None and mappings=(); risk_evaluate.mappings then emits INSTRUMENT_UNMAPPED.",
+      "interpretation": "The terminal code alone cannot identify mapping expiry versus StageA readiness/other dependency failure.",
+      "source": "src/trader/risk/inputs.py:1575-1606,1766-1773"
+    },
+    {
+      "fact": "Actual command uses asyncio.run/check/collect; StageA is synchronous. No to_thread/run_in_executor/thread timeout appears in this checked path. The outer cold subprocess has timeout60, but fc442 produced a normal verdict and AssertionError, not TimeoutExpired.",
+      "interpretation": "Do not call the old failure a thread/process timeout. Scheduler/resource pressure affecting the 10s readiness budget remains unmeasured.",
+      "source": "src/trader/admin/ctl/risk.py:1052; src/trader/risk/inputs.py:1503-1576; src/trader/risk/engine.py:1584-1668"
+    },
+    {
+      "fact": "Cold -I child starts a new interpreter, fixes /work/src and /work paths and builds a fresh ScenarioRiskWiring. The cached _sources() is only a parent-process AST-source index. Earlier seeded credential controls write tmp_path and launch separate cold children. No environment/clock mutation appears in this module.",
+      "interpretation": "No demonstrated direct shared-Python-state/runtime-cache contamination from predecessor controls. Original private pycache/load/CPU observations were not retained, so do not claim all timing/cache conditions identical.",
+      "source": "tests/architecture/test_ctl_risk_scope.py:444-518"
+    },
+    {
+      "fact": "test_ctl_risk_scope.py is first selected file; failed actual cold node is case35 after34 earlier cases in that file. Remaining architecture files execute later.",
+      "interpretation": "No reason to replay the other1027 architecture cases to investigate this node.",
+      "source": "original fc442 raw pytest selection and progress"
+    },
+    {
+      "fact": "Fresh SystemClock, dynamic public time/klines, default nonconflicting native resources, captured static catalog fields and refreshed intent time. Native spec/map times derive from actual fetch.",
+      "interpretation": "Static midnight-expiring fixture hypothesis remains unsupported; do not change clock, freshness or limits. The original run period at00:12\u201300:15 is also away from ordinary H1/D1 boundary, absent an unobserved clock jump.",
+      "source": "tests/unit/ctl/risk_support.py:121-133,169-173,230-268,334-354,531-625,633-636"
+    }
+  ],
+  "source_file_count": 1417,
+  "status": "UNKNOWN_ORIGINAL_CAUSE_NONREPRODUCTION_ONLY",
+  "v2_actual": {
+    "actual_child_sha256": "1229b905678dfd4956404140b30a2d5530ba6c8d23e29ceec9cdb09990dda0f5",
+    "actual_child_vs_preview": "same normalized text and AST; raw SHA differs because preparation used Windows CRLF and Linux writes LF",
+    "all1417_source_unchanged": true,
+    "child_stderr_bytes": 0,
+    "child_stdout_sha256": "7d362ebeb8b38cc15458f32e07a588b84c56fdb8655e9faafa684c4baed751f4",
+    "cold_selection_sha256": "2634fe4ba1391f7ef956af09ae16b5a07a6d17e1b7a036a00256d51792916fa9",
+    "cold_timeout": false,
+    "hook_sha256": "f90db1d15072eb3c7e8c0aaf01789eefd4d398022b0f3b6115fde335a739fa03",
+    "host_result_sha256": "8dad02e2bde410eb9dfb90669075a722c4c079846dd37b4de3a7b5e4e2332c88",
+    "logging_errors": [],
+    "native_child_returncode": 0,
+    "native_witness_sha256": "291307531c543b69dfd14b0ca426f6e0dfbf5d552d033636b27c74cd88605917",
+    "observer_calls": 1,
+    "original_command_and_assertions_AST_exact": true,
+    "original_exceptions": 0,
+    "outer_run_seconds": 7.3,
+    "prepared_preview_sha256": "880595ef1dd294f219eec214a88be8414a86e86e16f42771090a2aa4a9220b78",
+    "private_all_postinstall_files": 1417,
+    "private_inventory_sha256": "8658c754d72a8ad982dd483488450e41c1fcd377c71dc58bdf604dfcb6ffecb6",
+    "private_inventory_unchanged": true,
+    "profile": {
+      "cold_environment": {
+        "HOME": "/home/tester",
+        "LC_ALL": "C",
+        "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "PYTHONUTF8": "0"
+      },
+      "gid": 1000,
+      "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+      "network": "none",
+      "uid": 1000
+    },
+    "raw_sha256": "c01b4d64a41d54b5f868b8f666df06e967a879600b5ba52dd9d6ec83d119a3f6",
+    "started_utc": "2026-10-26T00:58:55.891478+00:00"
+  }
+}

@@ -1,0 +1,1096 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_container_checks.py tests/unit/deploy/test_bundle.py::test_zip_member_payload_reads_must_have_an_actual_bound tests/unit/deploy/test_bundle.py::test_small_deflate_cannot_hide_actual_payload_behind_a_one_byte_declaration tests/unit/deploy/test_bundle.py::test_project_backend_path_override_is_refused_before_any_backend_execution tests/unit/deploy/test_bundle.py::test_project_direct_requirement_must_be_present_at_its_version_in_lock
+........................................................................ [ 65%]
+.FFFFFFFFFFFFFFFFFFFFFFFF.......FFFFFF                                   [100%]
+=================================== FAILURES ===================================
+_______ test_valid_diff_id_cannot_hide_canary_in_layer_metadata[symlink] _______
+
+tmp_path = PosixPath('/scratch/basetemp/test_valid_diff_id_cannot_hide0')
+metadata = 'symlink'
+
+    @pytest.mark.parametrize("metadata", ["symlink", "pax"])
+    def test_valid_diff_id_cannot_hide_canary_in_layer_metadata(tmp_path: Path, metadata: str) -> None:
+        path = tmp_path / "image.tar"
+        image = metadata_archive_fixture(path, metadata)
+        observed = checks.scan_image_archive(path, image, checks.variants(KEYS))
+        assert observed["config_bound"] is True
+        assert observed["complete"] is True
+>       assert observed["no_key_in_image"] is False
+E       assert True is False
+
+tests/unit/deploy/test_container_checks.py:644: AssertionError
+_________ test_valid_diff_id_cannot_hide_canary_in_layer_metadata[pax] _________
+
+tmp_path = PosixPath('/scratch/basetemp/test_valid_diff_id_cannot_hide1')
+metadata = 'pax'
+
+    @pytest.mark.parametrize("metadata", ["symlink", "pax"])
+    def test_valid_diff_id_cannot_hide_canary_in_layer_metadata(tmp_path: Path, metadata: str) -> None:
+        path = tmp_path / "image.tar"
+        image = metadata_archive_fixture(path, metadata)
+        observed = checks.scan_image_archive(path, image, checks.variants(KEYS))
+        assert observed["config_bound"] is True
+        assert observed["complete"] is True
+>       assert observed["no_key_in_image"] is False
+E       assert True is False
+
+tests/unit/deploy/test_container_checks.py:644: AssertionError
+_____________ test_log_tail_cannot_certify_complete_clean_history ______________
+
+    def test_log_tail_cannot_certify_complete_clean_history() -> None:
+        server = resource("container", "server")
+        # Only 30KiB of synthetic logs; the leak precedes the last 10000 records.
+        lines = (KEYS[0].encode() + b"\n",) + (b"ok\n",) * 10001
+        full_history = b"".join(lines)
+        needles = checks.variants(KEYS)
+        assert len(full_history) < 32 * 1024
+        assert checks.contains(full_history, needles) is True
+        assert checks.contains(b"".join(lines[-10000:]), needles) is False
+    
+        class LogDocker(FakeDocker):
+            def call(
+                self, words: tuple[str, ...], *, payload: bytes | None = None, timeout: int = 45
+            ) -> bytes:
+                del payload, timeout
+                assert words[:2] == ("container", "logs")
+                assert words[-1] == server.name
+                self.calls.append(words)
+                self.last_exit = 0
+                self.last_stderr = b"innocent stderr\n"
+                if "--tail" in words:
+                    count = int(words[words.index("--tail") + 1])
+                    assert 0 < count <= len(lines)
+                    return b"".join(lines[-count:])
+                return full_history
+    
+        docker = LogDocker({})
+        prior = checks.Case(
+            "C3_DATA",
+            checks.Outcome.UNQUALIFIED,
+            {"data_complete": True, "keys_match": True, "no_key_on_data": True, "logs_clean": False},
+        )
+        cases = {"C3_DATA": prior}
+        session = checks.RunState(
+            docker=docker,
+            image=IMAGE,
+            resources=[server],
+            run_id=RUN,
+            source_hash=SOURCE,
+            prefix="cc-fixture-" + RUN,
+            keys=KEYS,
+            needles=needles,
+            source_pins={},
+            artifacts=(),
+        )
+        try:
+            checks._logs(session, server, cases)
+            assert docker.calls
+>           assert cases["C3_DATA"].outcome is not checks.Outcome.PASS
+E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>
+E            +  where <Outcome.PASS: 'PASS'> = Case(name='C3_DATA', outcome=<Outcome.PASS: 'PASS'>, facts={'data_complete': True, 'keys_match': True, 'no_key_on_data': True, 'logs_clean': True}).outcome
+E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS
+E            +    where <enum 'Outcome'> = checks.Outcome
+
+tests/unit/deploy/test_container_checks.py:697: AssertionError
+______ test_missing_host_config_negative_is_not_observed_isolation[Binds] ______
+
+field = 'Binds'
+
+    @pytest.mark.parametrize("field", ["Binds", "PortBindings", "PublishAllPorts", "CapAdd"])
+    def test_missing_host_config_negative_is_not_observed_isolation(field: str) -> None:
+        net, peers, docs = isolation_fixture()
+        docker = FakeDocker(docs)
+        try:
+            assert checks.isolation(docker, net, peers, IMAGE).outcome is checks.Outcome.PASS
+            del docs[peers[1].name][0]["HostConfig"][field]
+            observed = checks.isolation(docker, net, peers, IMAGE)
+>           assert observed.outcome is not checks.Outcome.PASS
+E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>
+E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome
+E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS
+E            +    where <enum 'Outcome'> = checks.Outcome
+
+tests/unit/deploy/test_container_checks.py:742: AssertionError
+__ test_missing_host_config_negative_is_not_observed_isolation[PortBindings] ___
+
+field = 'PortBindings'
+
+    @pytest.mark.parametrize("field", ["Binds", "PortBindings", "PublishAllPorts", "CapAdd"])
+    def test_missing_host_config_negative_is_not_observed_isolation(field: str) -> None:
+        net, peers, docs = isolation_fixture()
+        docker = FakeDocker(docs)
+        try:
+            assert checks.isolation(docker, net, peers, IMAGE).outcome is checks.Outcome.PASS
+            del docs[peers[1].name][0]["HostConfig"][field]
+            observed = checks.isolation(docker, net, peers, IMAGE)
+>           assert observed.outcome is not checks.Outcome.PASS
+E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>
+E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome
+E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS
+E            +    where <enum 'Outcome'> = checks.Outcome
+
+tests/unit/deploy/test_container_checks.py:742: AssertionError
+_ test_missing_host_config_negative_is_not_observed_isolation[PublishAllPorts] _
+
+field = 'PublishAllPorts'
+
+    @pytest.mark.parametrize("field", ["Binds", "PortBindings", "PublishAllPorts", "CapAdd"])
+    def test_missing_host_config_negative_is_not_observed_isolation(field: str) -> None:
+        net, peers, docs = isolation_fixture()
+        docker = FakeDocker(docs)
+        try:
+            assert checks.isolation(docker, net, peers, IMAGE).outcome is checks.Outcome.PASS
+            del docs[peers[1].name][0]["HostConfig"][field]
+            observed = checks.isolation(docker, net, peers, IMAGE)
+>           assert observed.outcome is not checks.Outcome.PASS
+E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>
+E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome
+E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS
+E            +    where <enum 'Outcome'> = checks.Outcome
+
+tests/unit/deploy/test_container_checks.py:742: AssertionError
+_____ test_missing_host_config_negative_is_not_observed_isolation[CapAdd] ______
+
+field = 'CapAdd'
+
+    @pytest.mark.parametrize("field", ["Binds", "PortBindings", "PublishAllPorts", "CapAdd"])
+    def test_missing_host_config_negative_is_not_observed_isolation(field: str) -> None:
+        net, peers, docs = isolation_fixture()
+        docker = FakeDocker(docs)
+        try:
+            assert checks.isolation(docker, net, peers, IMAGE).outcome is checks.Outcome.PASS
+            del docs[peers[1].name][0]["HostConfig"][field]
+            observed = checks.isolation(docker, net, peers, IMAGE)
+>           assert observed.outcome is not checks.Outcome.PASS
+E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>
+E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome
+E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS
+E            +    where <enum 'Outcome'> = checks.Outcome
+
+tests/unit/deploy/test_container_checks.py:742: AssertionError
+___ test_falsy_wrong_host_config_types_cannot_attest_isolation[Binds-False] ____
+
+field = 'Binds', value = False
+
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("Binds", False),
+            ("Binds", 0),
+            ("Binds", ""),
+            ("Binds", {}),
+            ("PortBindings", False),
+            ("PortBindings", 0),
+            ("PortBindings", ""),
+            ("PortBindings", []),
+            ("PublishAllPorts", None),
+            ("PublishAllPorts", 0),
+            ("PublishAllPorts", ""),
+            ("PublishAllPorts", []),
+            ("PublishAllPorts", {}),
+            ("CapAdd", False),
+            ("CapAdd", 0),
+            ("CapAdd", ""),
+            ("CapAdd", {}),
+        ],
+    )
+    def test_falsy_wrong_host_config_types_cannot_attest_isolation(field: str, value: object) -> None:
+        net, peers, docs = isolation_fixture()
+        docker = FakeDocker(docs)
+        try:
+            assert checks.isolation(docker, net, peers, IMAGE).outcome is checks.Outcome.PASS
+            docs[peers[1].name][0]["HostConfig"][field] = value
+            observed = checks.isolation(docker, net, peers, IMAGE)
+>           assert observed.outcome is not checks.Outcome.PASS
+E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>
+E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome
+E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS
+E            +    where <enum 'Outcome'> = checks.Outcome
+
+tests/unit/deploy/test_container_checks.py:777: AssertionError
+_____ test_falsy_wrong_host_config_types_cannot_attest_isolation[Binds-0] ______
+
+field = 'Binds', value = 0
+
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("Binds", False),
+            ("Binds", 0),
+            ("Binds", ""),
+            ("Binds", {}),
+            ("PortBindings", False),
+            ("PortBindings", 0),
+            ("PortBindings", ""),
+            ("PortBindings", []),
+            ("PublishAllPorts", None),
+            ("PublishAllPorts", 0),
+            ("PublishAllPorts", ""),
+            ("PublishAllPorts", []),
+            ("PublishAllPorts", {}),
+            ("CapAdd", False),
+            ("CapAdd", 0),
+            ("CapAdd", ""),
+            ("CapAdd", {}),
+        ],
+    )
+    def test_falsy_wrong_host_config_types_cannot_attest_isolation(field: str, value: object) -> None:
+        net, peers, docs = isolation_fixture()
+        docker = FakeDocker(docs)
+        try:
+            assert checks.isolation(docker, net, peers, IMAGE).outcome is checks.Outcome.PASS
+            docs[peers[1].name][0]["HostConfig"][field] = value
+            observed = checks.isolation(docker, net, peers, IMAGE)
+>           assert observed.outcome is not checks.Outcome.PASS
+E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>
+E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome
+E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS
+E            +    where <enum 'Outcome'> = checks.Outcome
+
+tests/unit/deploy/test_container_checks.py:777: AssertionError
+______ test_falsy_wrong_host_config_types_cannot_attest_isolation[Binds-] ______
+
+field = 'Binds', value = ''
+
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("Binds", False),
+            ("Binds", 0),
+            ("Binds", ""),
+            ("Binds", {}),
+            ("PortBindings", False),
+            ("PortBindings", 0),
+            ("PortBindings", ""),
+            ("PortBindings", []),
+            ("PublishAllPorts", None),
+            ("PublishAllPorts", 0),
+            ("PublishAllPorts", ""),
+            ("PublishAllPorts", []),
+            ("PublishAllPorts", {}),
+            ("CapAdd", False),
+            ("CapAdd", 0),
+            ("CapAdd", ""),
+            ("CapAdd", {}),
+        ],
+    )
+    def test_falsy_wrong_host_config_types_cannot_attest_isolation(field: str, value: object) -> None:
+        net, peers, docs = isolation_fixture()
+        docker = FakeDocker(docs)
+        try:
+            assert checks.isolation(docker, net, peers, IMAGE).outcome is checks.Outcome.PASS
+            docs[peers[1].name][0]["HostConfig"][field] = value
+            observed = checks.isolation(docker, net, peers, IMAGE)
+>           assert observed.outcome is not checks.Outcome.PASS
+E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>
+E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome
+E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS
+E            +    where <enum 'Outcome'> = checks.Outcome
+
+tests/unit/deploy/test_container_checks.py:777: AssertionError
+___ test_falsy_wrong_host_config_types_cannot_attest_isolation[Binds-value3] ___
+
+field = 'Binds', value = {}
+
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("Binds", False),
+            ("Binds", 0),
+            ("Binds", ""),
+            ("Binds", {}),
+            ("PortBindings", False),
+            ("PortBindings", 0),
+            ("PortBindings", ""),
+            ("PortBindings", []),
+            ("PublishAllPorts", None),
+            ("PublishAllPorts", 0),
+            ("PublishAllPorts", ""),
+            ("PublishAllPorts", []),
+            ("PublishAllPorts", {}),
+            ("CapAdd", False),
+            ("CapAdd", 0),
+            ("CapAdd", ""),
+            ("CapAdd", {}),
+        ],
+    )
+    def test_falsy_wrong_host_config_types_cannot_attest_isolation(field: str, value: object) -> None:
+        net, peers, docs = isolation_fixture()
+        docker = FakeDocker(docs)
+        try:
+            assert checks.isolation(docker, net, peers, IMAGE).outcome is checks.Outcome.PASS
+            docs[peers[1].name][0]["HostConfig"][field] = value
+            observed = checks.isolation(docker, net, peers, IMAGE)
+>           assert observed.outcome is not checks.Outcome.PASS
+E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>
+E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome
+E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS
+E            +    where <enum 'Outcome'> = checks.Outcome
+
+tests/unit/deploy/test_container_checks.py:777: AssertionError
+_ test_falsy_wrong_host_config_types_cannot_attest_isolation[PortBindings-False] _
+
+field = 'PortBindings', value = False
+
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("Binds", False),
+            ("Binds", 0),
+            ("Binds", ""),
+            ("Binds", {}),
+            ("PortBindings", False),
+            ("PortBindings", 0),
+            ("PortBindings", ""),
+            ("PortBindings", []),
+            ("PublishAllPorts", None),
+            ("PublishAllPorts", 0),
+            ("PublishAllPorts", ""),
+            ("PublishAllPorts", []),
+            ("PublishAllPorts", {}),
+            ("CapAdd", False),
+            ("CapAdd", 0),
+            ("CapAdd", ""),
+            ("CapAdd", {}),
+        ],
+    )
+    def test_falsy_wrong_host_config_types_cannot_attest_isolation(field: str, value: object) -> None:
+        net, peers, docs = isolation_fixture()
+        docker = FakeDocker(docs)
+        try:
+            assert checks.isolation(docker, net, peers, IMAGE).outcome is checks.Outcome.PASS
+            docs[peers[1].name][0]["HostConfig"][field] = value
+            observed = checks.isolation(docker, net, peers, IMAGE)
+>           assert observed.outcome is not checks.Outcome.PASS
+E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>
+E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome
+E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS
+E            +    where <enum 'Outcome'> = checks.Outcome
+
+tests/unit/deploy/test_container_checks.py:777: AssertionError
+__ test_falsy_wrong_host_config_types_cannot_attest_isolation[PortBindings-0] __
+
+field = 'PortBindings', value = 0
+
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("Binds", False),
+            ("Binds", 0),
+            ("Binds", ""),
+            ("Binds", {}),
+            ("PortBindings", False),
+            ("PortBindings", 0),
+            ("PortBindings", ""),
+            ("PortBindings", []),
+            ("PublishAllPorts", None),
+            ("PublishAllPorts", 0),
+            ("PublishAllPorts", ""),
+            ("PublishAllPorts", []),
+            ("PublishAllPorts", {}),
+            ("CapAdd", False),
+            ("CapAdd", 0),
+            ("CapAdd", ""),
+            ("CapAdd", {}),
+        ],
+    )
+    def test_falsy_wrong_host_config_types_cannot_attest_isolation(field: str, value: object) -> None:
+        net, peers, docs = isolation_fixture()
+        docker = FakeDocker(docs)
+        try:
+            assert checks.isolation(docker, net, peers, IMAGE).outcome is checks.Outcome.PASS
+            docs[peers[1].name][0]["HostConfig"][field] = value
+            observed = checks.isolation(docker, net, peers, IMAGE)
+>           assert observed.outcome is not checks.Outcome.PASS
+E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>
+E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome
+E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS
+E            +    where <enum 'Outcome'> = checks.Outcome
+
+tests/unit/deploy/test_container_checks.py:777: AssertionError
+__ test_falsy_wrong_host_config_types_cannot_attest_isolation[PortBindings-] ___
+
+field = 'PortBindings', value = ''
+
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("Binds", False),
+            ("Binds", 0),
+            ("Binds", ""),
+            ("Binds", {}),
+            ("PortBindings", False),
+            ("PortBindings", 0),
+            ("PortBindings", ""),
+            ("PortBindings", []),
+            ("PublishAllPorts", None),
+            ("PublishAllPorts", 0),
+            ("PublishAllPorts", ""),
+            ("PublishAllPorts", []),
+            ("PublishAllPorts", {}),
+            ("CapAdd", False),
+            ("CapAdd", 0),
+            ("CapAdd", ""),
+            ("CapAdd", {}),
+        ],
+    )
+    def test_falsy_wrong_host_config_types_cannot_attest_isolation(field: str, value: object) -> None:
+        net, peers, docs = isolation_fixture()
+        docker = FakeDocker(docs)
+        try:
+            assert checks.isolation(docker, net, peers, IMAGE).outcome is checks.Outcome.PASS
+            docs[peers[1].name][0]["HostConfig"][field] = value
+            observed = checks.isolation(docker, net, peers, IMAGE)
+>           assert observed.outcome is not checks.Outcome.PASS
+E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>
+E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome
+E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS
+E            +    where <enum 'Outcome'> = checks.Outcome
+
+tests/unit/deploy/test_container_checks.py:777: AssertionError
+_ test_falsy_wrong_host_config_types_cannot_attest_isolation[PortBindings-value7] _
+
+field = 'PortBindings', value = []
+
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("Binds", False),
+            ("Binds", 0),
+            ("Binds", ""),
+            ("Binds", {}),
+            ("PortBindings", False),
+            ("PortBindings", 0),
+            ("PortBindings", ""),
+            ("PortBindings", []),
+            ("PublishAllPorts", None),
+            ("PublishAllPorts", 0),
+            ("PublishAllPorts", ""),
+            ("PublishAllPorts", []),
+            ("PublishAllPorts", {}),
+            ("CapAdd", False),
+            ("CapAdd", 0),
+            ("CapAdd", ""),
+            ("CapAdd", {}),
+        ],
+    )
+    def test_falsy_wrong_host_config_types_cannot_attest_isolation(field: str, value: object) -> None:
+        net, peers, docs = isolation_fixture()
+        docker = FakeDocker(docs)
+        try:
+            assert checks.isolation(docker, net, peers, IMAGE).outcome is checks.Outcome.PASS
+            docs[peers[1].name][0]["HostConfig"][field] = value
+            observed = checks.isolation(docker, net, peers, IMAGE)
+>           assert observed.outcome is not checks.Outcome.PASS
+E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>
+E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome
+E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS
+E            +    where <enum 'Outcome'> = checks.Outcome
+
+tests/unit/deploy/test_container_checks.py:777: AssertionError
+_ test_falsy_wrong_host_config_types_cannot_attest_isolation[PublishAllPorts-None] _
+
+field = 'PublishAllPorts', value = None
+
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("Binds", False),
+            ("Binds", 0),
+            ("Binds", ""),
+            ("Binds", {}),
+            ("PortBindings", False),
+            ("PortBindings", 0),
+            ("PortBindings", ""),
+            ("PortBindings", []),
+            ("PublishAllPorts", None),
+            ("PublishAllPorts", 0),
+            ("PublishAllPorts", ""),
+            ("PublishAllPorts", []),
+            ("PublishAllPorts", {}),
+            ("CapAdd", False),
+            ("CapAdd", 0),
+            ("CapAdd", ""),
+            ("CapAdd", {}),
+        ],
+    )
+    def test_falsy_wrong_host_config_types_cannot_attest_isolation(field: str, value: object) -> None:
+        net, peers, docs = isolation_fixture()
+        docker = FakeDocker(docs)
+        try:
+            assert checks.isolation(docker, net, peers, IMAGE).outcome is checks.Outcome.PASS
+            docs[peers[1].name][0]["HostConfig"][field] = value
+            observed = checks.isolation(docker, net, peers, IMAGE)
+>           assert observed.outcome is not checks.Outcome.PASS
+E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>
+E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome
+E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS
+E            +    where <enum 'Outcome'> = checks.Outcome
+
+tests/unit/deploy/test_container_checks.py:777: AssertionError
+_ test_falsy_wrong_host_config_types_cannot_attest_isolation[PublishAllPorts-0] _
+
+field = 'PublishAllPorts', value = 0
+
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("Binds", False),
+            ("Binds", 0),
+            ("Binds", ""),
+            ("Binds", {}),
+            ("PortBindings", False),
+            ("PortBindings", 0),
+            ("PortBindings", ""),
+            ("PortBindings", []),
+            ("PublishAllPorts", None),
+            ("PublishAllPorts", 0),
+            ("PublishAllPorts", ""),
+            ("PublishAllPorts", []),
+            ("PublishAllPorts", {}),
+            ("CapAdd", False),
+            ("CapAdd", 0),
+            ("CapAdd", ""),
+            ("CapAdd", {}),
+        ],
+    )
+    def test_falsy_wrong_host_config_types_cannot_attest_isolation(field: str, value: object) -> None:
+        net, peers, docs = isolation_fixture()
+        docker = FakeDocker(docs)
+        try:
+            assert checks.isolation(docker, net, peers, IMAGE).outcome is checks.Outcome.PASS
+            docs[peers[1].name][0]["HostConfig"][field] = value
+            observed = checks.isolation(docker, net, peers, IMAGE)
+>           assert observed.outcome is not checks.Outcome.PASS
+E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>
+E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome
+E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS
+E            +    where <enum 'Outcome'> = checks.Outcome
+
+tests/unit/deploy/test_container_checks.py:777: AssertionError
+_ test_falsy_wrong_host_config_types_cannot_attest_isolation[PublishAllPorts-] _
+
+field = 'PublishAllPorts', value = ''
+
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("Binds", False),
+            ("Binds", 0),
+            ("Binds", ""),
+            ("Binds", {}),
+            ("PortBindings", False),
+            ("PortBindings", 0),
+            ("PortBindings", ""),
+            ("PortBindings", []),
+            ("PublishAllPorts", None),
+            ("PublishAllPorts", 0),
+            ("PublishAllPorts", ""),
+            ("PublishAllPorts", []),
+            ("PublishAllPorts", {}),
+            ("CapAdd", False),
+            ("CapAdd", 0),
+            ("CapAdd", ""),
+            ("CapAdd", {}),
+        ],
+    )
+    def test_falsy_wrong_host_config_types_cannot_attest_isolation(field: str, value: object) -> None:
+        net, peers, docs = isolation_fixture()
+        docker = FakeDocker(docs)
+        try:
+            assert checks.isolation(docker, net, peers, IMAGE).outcome is checks.Outcome.PASS
+            docs[peers[1].name][0]["HostConfig"][field] = value
+            observed = checks.isolation(docker, net, peers, IMAGE)
+>           assert observed.outcome is not checks.Outcome.PASS
+E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>
+E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome
+E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS
+E            +    where <enum 'Outcome'> = checks.Outcome
+
+tests/unit/deploy/test_container_checks.py:777: AssertionError
+_ test_falsy_wrong_host_config_types_cannot_attest_isolation[PublishAllPorts-value11] _
+
+field = 'PublishAllPorts', value = []
+
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("Binds", False),
+            ("Binds", 0),
+            ("Binds", ""),
+            ("Binds", {}),
+            ("PortBindings", False),
+            ("PortBindings", 0),
+            ("PortBindings", ""),
+            ("PortBindings", []),
+            ("PublishAllPorts", None),
+            ("PublishAllPorts", 0),
+            ("PublishAllPorts", ""),
+            ("PublishAllPorts", []),
+            ("PublishAllPorts", {}),
+            ("CapAdd", False),
+            ("CapAdd", 0),
+            ("CapAdd", ""),
+            ("CapAdd", {}),
+        ],
+    )
+    def test_falsy_wrong_host_config_types_cannot_attest_isolation(field: str, value: object) -> None:
+        net, peers, docs = isolation_fixture()
+        docker = FakeDocker(docs)
+        try:
+            assert checks.isolation(docker, net, peers, IMAGE).outcome is checks.Outcome.PASS
+            docs[peers[1].name][0]["HostConfig"][field] = value
+            observed = checks.isolation(docker, net, peers, IMAGE)
+>           assert observed.outcome is not checks.Outcome.PASS
+E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>
+E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome
+E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS
+E            +    where <enum 'Outcome'> = checks.Outcome
+
+tests/unit/deploy/test_container_checks.py:777: AssertionError
+_ test_falsy_wrong_host_config_types_cannot_attest_isolation[PublishAllPorts-value12] _
+
+field = 'PublishAllPorts', value = {}
+
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("Binds", False),
+            ("Binds", 0),
+            ("Binds", ""),
+            ("Binds", {}),
+            ("PortBindings", False),
+            ("PortBindings", 0),
+            ("PortBindings", ""),
+            ("PortBindings", []),
+            ("PublishAllPorts", None),
+            ("PublishAllPorts", 0),
+            ("PublishAllPorts", ""),
+            ("PublishAllPorts", []),
+            ("PublishAllPorts", {}),
+            ("CapAdd", False),
+            ("CapAdd", 0),
+            ("CapAdd", ""),
+            ("CapAdd", {}),
+        ],
+    )
+    def test_falsy_wrong_host_config_types_cannot_attest_isolation(field: str, value: object) -> None:
+        net, peers, docs = isolation_fixture()
+        docker = FakeDocker(docs)
+        try:
+            assert checks.isolation(docker, net, peers, IMAGE).outcome is checks.Outcome.PASS
+            docs[peers[1].name][0]["HostConfig"][field] = value
+            observed = checks.isolation(docker, net, peers, IMAGE)
+>           assert observed.outcome is not checks.Outcome.PASS
+E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>
+E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome
+E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS
+E            +    where <enum 'Outcome'> = checks.Outcome
+
+tests/unit/deploy/test_container_checks.py:777: AssertionError
+___ test_falsy_wrong_host_config_types_cannot_attest_isolation[CapAdd-False] ___
+
+field = 'CapAdd', value = False
+
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("Binds", False),
+            ("Binds", 0),
+            ("Binds", ""),
+            ("Binds", {}),
+            ("PortBindings", False),
+            ("PortBindings", 0),
+            ("PortBindings", ""),
+            ("PortBindings", []),
+            ("PublishAllPorts", None),
+            ("PublishAllPorts", 0),
+            ("PublishAllPorts", ""),
+            ("PublishAllPorts", []),
+            ("PublishAllPorts", {}),
+            ("CapAdd", False),
+            ("CapAdd", 0),
+            ("CapAdd", ""),
+            ("CapAdd", {}),
+        ],
+    )
+    def test_falsy_wrong_host_config_types_cannot_attest_isolation(field: str, value: object) -> None:
+        net, peers, docs = isolation_fixture()
+        docker = FakeDocker(docs)
+        try:
+            assert checks.isolation(docker, net, peers, IMAGE).outcome is checks.Outcome.PASS
+            docs[peers[1].name][0]["HostConfig"][field] = value
+            observed = checks.isolation(docker, net, peers, IMAGE)
+>           assert observed.outcome is not checks.Outcome.PASS
+E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>
+E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome
+E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS
+E            +    where <enum 'Outcome'> = checks.Outcome
+
+tests/unit/deploy/test_container_checks.py:777: AssertionError
+_____ test_falsy_wrong_host_config_types_cannot_attest_isolation[CapAdd-0] _____
+
+field = 'CapAdd', value = 0
+
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("Binds", False),
+            ("Binds", 0),
+            ("Binds", ""),
+            ("Binds", {}),
+            ("PortBindings", False),
+            ("PortBindings", 0),
+            ("PortBindings", ""),
+            ("PortBindings", []),
+            ("PublishAllPorts", None),
+            ("PublishAllPorts", 0),
+            ("PublishAllPorts", ""),
+            ("PublishAllPorts", []),
+            ("PublishAllPorts", {}),
+            ("CapAdd", False),
+            ("CapAdd", 0),
+            ("CapAdd", ""),
+            ("CapAdd", {}),
+        ],
+    )
+    def test_falsy_wrong_host_config_types_cannot_attest_isolation(field: str, value: object) -> None:
+        net, peers, docs = isolation_fixture()
+        docker = FakeDocker(docs)
+        try:
+            assert checks.isolation(docker, net, peers, IMAGE).outcome is checks.Outcome.PASS
+            docs[peers[1].name][0]["HostConfig"][field] = value
+            observed = checks.isolation(docker, net, peers, IMAGE)
+>           assert observed.outcome is not checks.Outcome.PASS
+E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>
+E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome
+E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS
+E            +    where <enum 'Outcome'> = checks.Outcome
+
+tests/unit/deploy/test_container_checks.py:777: AssertionError
+_____ test_falsy_wrong_host_config_types_cannot_attest_isolation[CapAdd-] ______
+
+field = 'CapAdd', value = ''
+
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("Binds", False),
+            ("Binds", 0),
+            ("Binds", ""),
+            ("Binds", {}),
+            ("PortBindings", False),
+            ("PortBindings", 0),
+            ("PortBindings", ""),
+            ("PortBindings", []),
+            ("PublishAllPorts", None),
+            ("PublishAllPorts", 0),
+            ("PublishAllPorts", ""),
+            ("PublishAllPorts", []),
+            ("PublishAllPorts", {}),
+            ("CapAdd", False),
+            ("CapAdd", 0),
+            ("CapAdd", ""),
+            ("CapAdd", {}),
+        ],
+    )
+    def test_falsy_wrong_host_config_types_cannot_attest_isolation(field: str, value: object) -> None:
+        net, peers, docs = isolation_fixture()
+        docker = FakeDocker(docs)
+        try:
+            assert checks.isolation(docker, net, peers, IMAGE).outcome is checks.Outcome.PASS
+            docs[peers[1].name][0]["HostConfig"][field] = value
+            observed = checks.isolation(docker, net, peers, IMAGE)
+>           assert observed.outcome is not checks.Outcome.PASS
+E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>
+E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome
+E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS
+E            +    where <enum 'Outcome'> = checks.Outcome
+
+tests/unit/deploy/test_container_checks.py:777: AssertionError
+__ test_falsy_wrong_host_config_types_cannot_attest_isolation[CapAdd-value16] __
+
+field = 'CapAdd', value = {}
+
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("Binds", False),
+            ("Binds", 0),
+            ("Binds", ""),
+            ("Binds", {}),
+            ("PortBindings", False),
+            ("PortBindings", 0),
+            ("PortBindings", ""),
+            ("PortBindings", []),
+            ("PublishAllPorts", None),
+            ("PublishAllPorts", 0),
+            ("PublishAllPorts", ""),
+            ("PublishAllPorts", []),
+            ("PublishAllPorts", {}),
+            ("CapAdd", False),
+            ("CapAdd", 0),
+            ("CapAdd", ""),
+            ("CapAdd", {}),
+        ],
+    )
+    def test_falsy_wrong_host_config_types_cannot_attest_isolation(field: str, value: object) -> None:
+        net, peers, docs = isolation_fixture()
+        docker = FakeDocker(docs)
+        try:
+            assert checks.isolation(docker, net, peers, IMAGE).outcome is checks.Outcome.PASS
+            docs[peers[1].name][0]["HostConfig"][field] = value
+            observed = checks.isolation(docker, net, peers, IMAGE)
+>           assert observed.outcome is not checks.Outcome.PASS
+E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>
+E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome
+E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS
+E            +    where <enum 'Outcome'> = checks.Outcome
+
+tests/unit/deploy/test_container_checks.py:777: AssertionError
+__________ test_zip_member_payload_reads_must_have_an_actual_bound[0] __________
+
+compression = 0
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7aa0234c9c50>
+
+    @pytest.mark.parametrize("compression", [zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED])
+    def test_zip_member_payload_reads_must_have_an_actual_bound(
+        compression: int,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        payload = b"small ordinary ZIP control" * 2
+        data = _small_zip_payload(payload, compression)
+        original = zipfile.ZipExtFile.read
+        requests: list[int] = []
+    
+        def guarded_read(member: zipfile.ZipExtFile, size: int = -1) -> bytes:
+            requests.append(size)
+            assert 0 <= size <= rm.MAX_MEMBER + 1, "unbounded ZIP member payload read"
+            return original(member, size)
+    
+        monkeypatch.setattr(zipfile.ZipExtFile, "read", guarded_read)
+>       assert rm.wheel_contents(data) == {"payload.bin": payload}
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_bundle.py:568: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/router/release_manifest.py:485: in wheel_contents
+    contents[name] = archive.read(row)
+                     ^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/zipfile/__init__.py:1716: in read
+    return fp.read()
+           ^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+member = <zipfile.ZipExtFile [closed]>, size = -1
+
+    def guarded_read(member: zipfile.ZipExtFile, size: int = -1) -> bytes:
+        requests.append(size)
+>       assert 0 <= size <= rm.MAX_MEMBER + 1, "unbounded ZIP member payload read"
+E       AssertionError: unbounded ZIP member payload read
+E       assert 0 <= -1
+
+tests/unit/deploy/test_bundle.py:564: AssertionError
+__________ test_zip_member_payload_reads_must_have_an_actual_bound[8] __________
+
+compression = 8
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7aa0234ca150>
+
+    @pytest.mark.parametrize("compression", [zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED])
+    def test_zip_member_payload_reads_must_have_an_actual_bound(
+        compression: int,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        payload = b"small ordinary ZIP control" * 2
+        data = _small_zip_payload(payload, compression)
+        original = zipfile.ZipExtFile.read
+        requests: list[int] = []
+    
+        def guarded_read(member: zipfile.ZipExtFile, size: int = -1) -> bytes:
+            requests.append(size)
+            assert 0 <= size <= rm.MAX_MEMBER + 1, "unbounded ZIP member payload read"
+            return original(member, size)
+    
+        monkeypatch.setattr(zipfile.ZipExtFile, "read", guarded_read)
+>       assert rm.wheel_contents(data) == {"payload.bin": payload}
+               ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/deploy/test_bundle.py:568: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+deploy/router/release_manifest.py:485: in wheel_contents
+    contents[name] = archive.read(row)
+                     ^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/zipfile/__init__.py:1716: in read
+    return fp.read()
+           ^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+member = <zipfile.ZipExtFile [closed]>, size = -1
+
+    def guarded_read(member: zipfile.ZipExtFile, size: int = -1) -> bytes:
+        requests.append(size)
+>       assert 0 <= size <= rm.MAX_MEMBER + 1, "unbounded ZIP member payload read"
+E       AssertionError: unbounded ZIP member payload read
+E       assert 0 <= -1
+
+tests/unit/deploy/test_bundle.py:564: AssertionError
+_ test_small_deflate_cannot_hide_actual_payload_behind_a_one_byte_declaration __
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7aa0234d5220>
+
+    def test_small_deflate_cannot_hide_actual_payload_behind_a_one_byte_declaration(
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        data = bytearray(_small_zip_payload(b"A" * 4096, zipfile.ZIP_DEFLATED))
+        prefix = _small_zip_payload(b"A", zipfile.ZIP_STORED)
+        central = data.find(b"PK\x01\x02")
+        prefix_central = prefix.find(b"PK\x01\x02")
+        assert data[:4] == b"PK\x03\x04"
+        assert central > 0
+        assert prefix_central > 0
+        prefix_crc = struct.unpack_from("<I", prefix, prefix_central + 16)[0]
+        # Local and central CRC/declared length describe just the prefix. The actual
+        # compressed stream and compressed lengths still encode all 4096 bytes.
+        struct.pack_into("<I", data, 14, prefix_crc)
+        struct.pack_into("<I", data, 22, 1)
+        struct.pack_into("<I", data, central + 16, prefix_crc)
+        struct.pack_into("<I", data, central + 24, 1)
+        assert len(data) < 256
+        monkeypatch.setattr(rm, "MAX_MEMBER", 256)
+        monkeypatch.setattr(rm, "MAX_WHEEL_UNPACKED", 512)
+>       with pytest.raises(rm.BundleError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BundleError
+
+tests/unit/deploy/test_bundle.py:594: Failed
+__ test_project_backend_path_override_is_refused_before_any_backend_execution __
+
+    def test_project_backend_path_override_is_refused_before_any_backend_execution() -> None:
+        _, snapshot, _, _, _ = inputs()
+        assert build.project_of(snapshot).backend_pin == "setuptools==84.0.0"
+        replacement = PYPROJECT.replace(
+            b'build-backend = "setuptools.build_meta"\n',
+            b'build-backend = "setuptools.build_meta"\nbackend-path = ["custom_backend"]\n',
+        )
+        assert replacement != PYPROJECT
+        files = {
+            **dict(snapshot.files),
+            "pyproject.toml": replacement,
+            "custom_backend/setuptools/__init__.py": b"",
+            "custom_backend/setuptools/build_meta.py": b'raise RuntimeError("must never execute")\n',
+        }
+        changed = build.snapshot_of(files, "a" * 40, dirty=False)
+        # project_of parses supplied data only; this test never invokes pip/imports
+        # a backend, even when the producer incorrectly accepts its declaration.
+>       with pytest.raises(rm.BundleError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BundleError
+
+tests/unit/deploy/test_bundle.py:615: Failed
+_ test_project_direct_requirement_must_be_present_at_its_version_in_lock[missing] _
+
+fault = 'missing'
+
+    @pytest.mark.parametrize("fault", ["missing", "wrong-version"])
+    def test_project_direct_requirement_must_be_present_at_its_version_in_lock(fault: str) -> None:
+        spec, snapshot, project, lock, dependencies = inputs()
+        assert build.project_of(snapshot).requirements == frozenset(
+            {("dep-a", "1.0", None), ("dep-b", "1.0", None)}
+        )
+        reduced = (
+            b"\n".join(line for line in lock.splitlines() if not line.startswith(b"dep-b==")) + b"\n"
+        )
+        wheels = {
+            name: content for name, content in dependencies.items() if not name.startswith("dep_b-")
+        }
+        if fault == "wrong-version":
+            name = "dep_b-2.0-py3-none-any.whl"
+            content = wheel(name)
+            wheels[name] = content
+            reduced += b"dep-b==2.0 --hash=sha256:" + rm.digest(content).encode("ascii") + b"\n"
+        changed = build.snapshot_of(
+            {**dict(snapshot.files), rm.LOCK_NAME: reduced},
+            "a" * 40,
+            dirty=False,
+        )
+        assert (
+            build.qualify_project(changed, *project, TARGET).requirements
+            == build.project_of(snapshot).requirements
+        )
+        assert dict(changed.files)[rm.LOCK_NAME] == reduced
+>       with pytest.raises(rm.BundleError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BundleError
+
+tests/unit/deploy/test_bundle.py:646: Failed
+_ test_project_direct_requirement_must_be_present_at_its_version_in_lock[wrong-version] _
+
+fault = 'wrong-version'
+
+    @pytest.mark.parametrize("fault", ["missing", "wrong-version"])
+    def test_project_direct_requirement_must_be_present_at_its_version_in_lock(fault: str) -> None:
+        spec, snapshot, project, lock, dependencies = inputs()
+        assert build.project_of(snapshot).requirements == frozenset(
+            {("dep-a", "1.0", None), ("dep-b", "1.0", None)}
+        )
+        reduced = (
+            b"\n".join(line for line in lock.splitlines() if not line.startswith(b"dep-b==")) + b"\n"
+        )
+        wheels = {
+            name: content for name, content in dependencies.items() if not name.startswith("dep_b-")
+        }
+        if fault == "wrong-version":
+            name = "dep_b-2.0-py3-none-any.whl"
+            content = wheel(name)
+            wheels[name] = content
+            reduced += b"dep-b==2.0 --hash=sha256:" + rm.digest(content).encode("ascii") + b"\n"
+        changed = build.snapshot_of(
+            {**dict(snapshot.files), rm.LOCK_NAME: reduced},
+            "a" * 40,
+            dirty=False,
+        )
+        assert (
+            build.qualify_project(changed, *project, TARGET).requirements
+            == build.project_of(snapshot).requirements
+        )
+        assert dict(changed.files)[rm.LOCK_NAME] == reduced
+>       with pytest.raises(rm.BundleError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BundleError
+
+tests/unit/deploy/test_bundle.py:646: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_container_checks.py::test_valid_diff_id_cannot_hide_canary_in_layer_metadata[symlink]
+FAILED tests/unit/deploy/test_container_checks.py::test_valid_diff_id_cannot_hide_canary_in_layer_metadata[pax]
+FAILED tests/unit/deploy/test_container_checks.py::test_log_tail_cannot_certify_complete_clean_history
+FAILED tests/unit/deploy/test_container_checks.py::test_missing_host_config_negative_is_not_observed_isolation[Binds]
+FAILED tests/unit/deploy/test_container_checks.py::test_missing_host_config_negative_is_not_observed_isolation[PortBindings]
+FAILED tests/unit/deploy/test_container_checks.py::test_missing_host_config_negative_is_not_observed_isolation[PublishAllPorts]
+FAILED tests/unit/deploy/test_container_checks.py::test_missing_host_config_negative_is_not_observed_isolation[CapAdd]
+FAILED tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[Binds-False]
+FAILED tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[Binds-0]
+FAILED tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[Binds-]
+FAILED tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[Binds-value3]
+FAILED tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[PortBindings-False]
+FAILED tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[PortBindings-0]
+FAILED tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[PortBindings-]
+FAILED tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[PortBindings-value7]
+FAILED tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[PublishAllPorts-None]
+FAILED tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[PublishAllPorts-0]
+FAILED tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[PublishAllPorts-]
+FAILED tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[PublishAllPorts-value11]
+FAILED tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[PublishAllPorts-value12]
+FAILED tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[CapAdd-False]
+FAILED tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[CapAdd-0]
+FAILED tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[CapAdd-]
+FAILED tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[CapAdd-value16]
+FAILED tests/unit/deploy/test_bundle.py::test_zip_member_payload_reads_must_have_an_actual_bound[0]
+FAILED tests/unit/deploy/test_bundle.py::test_zip_member_payload_reads_must_have_an_actual_bound[8]
+FAILED tests/unit/deploy/test_bundle.py::test_small_deflate_cannot_hide_actual_payload_behind_a_one_byte_declaration
+FAILED tests/unit/deploy/test_bundle.py::test_project_backend_path_override_is_refused_before_any_backend_execution
+FAILED tests/unit/deploy/test_bundle.py::test_project_direct_requirement_must_be_present_at_its_version_in_lock[missing]
+FAILED tests/unit/deploy/test_bundle.py::test_project_direct_requirement_must_be_present_at_its_version_in_lock[wrong-version]
+30 failed, 80 passed in 0.83s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T19:52:36.728528+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 70368, "steps": {"snapshot": {"exit": 0, "seconds": 11.2, "tail": "{\"files\": 1488, \"directories\": 154, \"skipped\": 0}", "files": 1488, "directories": 154, "skipped": 0}, "install": {"exit": 0, "seconds": 3.1, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 30, "passed": 80}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_container_checks.py::test_valid_diff_id_cannot_hide_canary_in_layer_metadata[symlink]", "kind": "failed", "fingerprint": "565c38c37320a74bd3f091b66a0bba6bf709a25fdc354552c3cc4faaa57fdf35", "lines": ["E       assert True is False"]}, {"id": "tests/unit/deploy/test_container_checks.py::test_valid_diff_id_cannot_hide_canary_in_layer_metadata[pax]", "kind": "failed", "fingerprint": "565c38c37320a74bd3f091b66a0bba6bf709a25fdc354552c3cc4faaa57fdf35", "lines": ["E       assert True is False"]}, {"id": "tests/unit/deploy/test_container_checks.py::test_log_tail_cannot_certify_complete_clean_history", "kind": "failed", "fingerprint": "e4cbf6463ce5134a3b19d198f9c36fc2862ba03b452c12e2e3c7bbc5b06e0204", "lines": ["E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>", "E            +  where <Outcome.PASS: 'PASS'> = Case(name='C3_DATA', outcome=<Outcome.PASS: 'PASS'>, facts={'data_complete': True, 'keys_match': True, 'no_key_on_data': True, 'logs_clean': True}).outcome", "E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS", "E            +    where <enum 'Outcome'> = checks.Outcome"]}, {"id": "tests/unit/deploy/test_container_checks.py::test_missing_host_config_negative_is_not_observed_isolation[Binds]", "kind": "failed", "fingerprint": "3aa52b69a4407e8665f4fb5d479f5f37bb674ec277a63e3115150d5b2242bfda", "lines": ["E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>", "E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome", "E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS", "E            +    where <enum 'Outcome'> = checks.Outcome"]}, {"id": "tests/unit/deploy/test_container_checks.py::test_missing_host_config_negative_is_not_observed_isolation[PortBindings]", "kind": "failed", "fingerprint": "3aa52b69a4407e8665f4fb5d479f5f37bb674ec277a63e3115150d5b2242bfda", "lines": ["E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>", "E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome", "E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS", "E            +    where <enum 'Outcome'> = checks.Outcome"]}, {"id": "tests/unit/deploy/test_container_checks.py::test_missing_host_config_negative_is_not_observed_isolation[PublishAllPorts]", "kind": "failed", "fingerprint": "3aa52b69a4407e8665f4fb5d479f5f37bb674ec277a63e3115150d5b2242bfda", "lines": ["E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>", "E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome", "E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS", "E            +    where <enum 'Outcome'> = checks.Outcome"]}, {"id": "tests/unit/deploy/test_container_checks.py::test_missing_host_config_negative_is_not_observed_isolation[CapAdd]", "kind": "failed", "fingerprint": "3aa52b69a4407e8665f4fb5d479f5f37bb674ec277a63e3115150d5b2242bfda", "lines": ["E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>", "E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome", "E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS", "E            +    where <enum 'Outcome'> = checks.Outcome"]}, {"id": "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[Binds-False]", "kind": "failed", "fingerprint": "3aa52b69a4407e8665f4fb5d479f5f37bb674ec277a63e3115150d5b2242bfda", "lines": ["E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>", "E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome", "E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS", "E            +    where <enum 'Outcome'> = checks.Outcome"]}, {"id": "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[Binds-0]", "kind": "failed", "fingerprint": "3aa52b69a4407e8665f4fb5d479f5f37bb674ec277a63e3115150d5b2242bfda", "lines": ["E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>", "E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome", "E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS", "E            +    where <enum 'Outcome'> = checks.Outcome"]}, {"id": "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[Binds-]", "kind": "failed", "fingerprint": "3aa52b69a4407e8665f4fb5d479f5f37bb674ec277a63e3115150d5b2242bfda", "lines": ["E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>", "E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome", "E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS", "E            +    where <enum 'Outcome'> = checks.Outcome"]}, {"id": "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[Binds-value3]", "kind": "failed", "fingerprint": "3aa52b69a4407e8665f4fb5d479f5f37bb674ec277a63e3115150d5b2242bfda", "lines": ["E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>", "E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome", "E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS", "E            +    where <enum 'Outcome'> = checks.Outcome"]}, {"id": "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[PortBindings-False]", "kind": "failed", "fingerprint": "3aa52b69a4407e8665f4fb5d479f5f37bb674ec277a63e3115150d5b2242bfda", "lines": ["E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>", "E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome", "E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS", "E            +    where <enum 'Outcome'> = checks.Outcome"]}, {"id": "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[PortBindings-0]", "kind": "failed", "fingerprint": "3aa52b69a4407e8665f4fb5d479f5f37bb674ec277a63e3115150d5b2242bfda", "lines": ["E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>", "E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome", "E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS", "E            +    where <enum 'Outcome'> = checks.Outcome"]}, {"id": "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[PortBindings-]", "kind": "failed", "fingerprint": "3aa52b69a4407e8665f4fb5d479f5f37bb674ec277a63e3115150d5b2242bfda", "lines": ["E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>", "E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome", "E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS", "E            +    where <enum 'Outcome'> = checks.Outcome"]}, {"id": "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[PortBindings-value7]", "kind": "failed", "fingerprint": "3aa52b69a4407e8665f4fb5d479f5f37bb674ec277a63e3115150d5b2242bfda", "lines": ["E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>", "E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome", "E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS", "E            +    where <enum 'Outcome'> = checks.Outcome"]}, {"id": "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[PublishAllPorts-None]", "kind": "failed", "fingerprint": "3aa52b69a4407e8665f4fb5d479f5f37bb674ec277a63e3115150d5b2242bfda", "lines": ["E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>", "E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome", "E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS", "E            +    where <enum 'Outcome'> = checks.Outcome"]}, {"id": "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[PublishAllPorts-0]", "kind": "failed", "fingerprint": "3aa52b69a4407e8665f4fb5d479f5f37bb674ec277a63e3115150d5b2242bfda", "lines": ["E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>", "E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome", "E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS", "E            +    where <enum 'Outcome'> = checks.Outcome"]}, {"id": "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[PublishAllPorts-]", "kind": "failed", "fingerprint": "3aa52b69a4407e8665f4fb5d479f5f37bb674ec277a63e3115150d5b2242bfda", "lines": ["E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>", "E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome", "E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS", "E            +    where <enum 'Outcome'> = checks.Outcome"]}, {"id": "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[PublishAllPorts-value11]", "kind": "failed", "fingerprint": "3aa52b69a4407e8665f4fb5d479f5f37bb674ec277a63e3115150d5b2242bfda", "lines": ["E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>", "E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome", "E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS", "E            +    where <enum 'Outcome'> = checks.Outcome"]}, {"id": "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[PublishAllPorts-value12]", "kind": "failed", "fingerprint": "3aa52b69a4407e8665f4fb5d479f5f37bb674ec277a63e3115150d5b2242bfda", "lines": ["E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>", "E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome", "E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS", "E            +    where <enum 'Outcome'> = checks.Outcome"]}, {"id": "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[CapAdd-False]", "kind": "failed", "fingerprint": "3aa52b69a4407e8665f4fb5d479f5f37bb674ec277a63e3115150d5b2242bfda", "lines": ["E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>", "E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome", "E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS", "E            +    where <enum 'Outcome'> = checks.Outcome"]}, {"id": "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[CapAdd-0]", "kind": "failed", "fingerprint": "3aa52b69a4407e8665f4fb5d479f5f37bb674ec277a63e3115150d5b2242bfda", "lines": ["E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>", "E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome", "E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS", "E            +    where <enum 'Outcome'> = checks.Outcome"]}, {"id": "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[CapAdd-]", "kind": "failed", "fingerprint": "3aa52b69a4407e8665f4fb5d479f5f37bb674ec277a63e3115150d5b2242bfda", "lines": ["E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>", "E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome", "E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS", "E            +    where <enum 'Outcome'> = checks.Outcome"]}, {"id": "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[CapAdd-value16]", "kind": "failed", "fingerprint": "3aa52b69a4407e8665f4fb5d479f5f37bb674ec277a63e3115150d5b2242bfda", "lines": ["E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>", "E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome", "E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS", "E            +    where <enum 'Outcome'> = checks.Outcome"]}, {"id": "tests/unit/deploy/test_bundle.py::test_zip_member_payload_reads_must_have_an_actual_bound[0]", "kind": "failed", "fingerprint": "22bcfcc3a2653a68f8f63613a42e88d6ad2d0238bd63a884459446c80ba0799b", "lines": ["E       AssertionError: unbounded ZIP member payload read", "E       assert 0 <= -1"]}, {"id": "tests/unit/deploy/test_bundle.py::test_zip_member_payload_reads_must_have_an_actual_bound[8]", "kind": "failed", "fingerprint": "22bcfcc3a2653a68f8f63613a42e88d6ad2d0238bd63a884459446c80ba0799b", "lines": ["E       AssertionError: unbounded ZIP member payload read", "E       assert 0 <= -1"]}, {"id": "tests/unit/deploy/test_bundle.py::test_small_deflate_cannot_hide_actual_payload_behind_a_one_byte_declaration", "kind": "failed", "fingerprint": "c26a4ceee8b86c5d34a03838bc5560d4eecc2de9dbb7d0dfb6ed54f5554eb426", "lines": ["E       Failed: DID NOT RAISE BundleError"]}, {"id": "tests/unit/deploy/test_bundle.py::test_project_backend_path_override_is_refused_before_any_backend_execution", "kind": "failed", "fingerprint": "c26a4ceee8b86c5d34a03838bc5560d4eecc2de9dbb7d0dfb6ed54f5554eb426", "lines": ["E       Failed: DID NOT RAISE BundleError"]}, {"id": "tests/unit/deploy/test_bundle.py::test_project_direct_requirement_must_be_present_at_its_version_in_lock[missing]", "kind": "failed", "fingerprint": "c26a4ceee8b86c5d34a03838bc5560d4eecc2de9dbb7d0dfb6ed54f5554eb426", "lines": ["E       Failed: DID NOT RAISE BundleError"]}, {"id": "tests/unit/deploy/test_bundle.py::test_project_direct_requirement_must_be_present_at_its_version_in_lock[wrong-version]", "kind": "failed", "fingerprint": "c26a4ceee8b86c5d34a03838bc5560d4eecc2de9dbb7d0dfb6ed54f5554eb426", "lines": ["E       Failed: DID NOT RAISE BundleError"]}], "skips": {}}}}}

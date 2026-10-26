@@ -466,12 +466,19 @@ def test_failed_stage_chown_does_not_poison_subsequent_install(
     original = os.chown
     failed = False
 
-    def fail_once(path: object, uid: int, gid: int, **kwargs: object) -> None:
+    def fail_once(
+        path: int | str | bytes | os.PathLike[str] | os.PathLike[bytes],
+        uid: int,
+        gid: int,
+        *,
+        dir_fd: int | None = None,
+        follow_symlinks: bool = True,
+    ) -> None:
         nonlocal failed
         if isinstance(path, str) and path.startswith("stage-") and not failed:
             failed = True
             raise OSError(errno.EPERM, "synthetic stage-chown failure")
-        original(path, uid, gid, **kwargs)
+        original(path, uid, gid, dir_fd=dir_fd, follow_symlinks=follow_symlinks)
 
     monkeypatch.setattr(os, "chown", fail_once)
     receiver = release.Receiver(root, UnitCommands(), None, None)

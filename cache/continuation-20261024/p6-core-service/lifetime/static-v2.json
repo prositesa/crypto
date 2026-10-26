@@ -1,0 +1,22 @@
+[
+  {
+    "name": "imports",
+    "exit_code": 0,
+    "output": "Found 2 errors (2 fixed, 0 remaining).\n"
+  },
+  {
+    "name": "format",
+    "exit_code": 0,
+    "output": "1 file reformatted, 5 files left unchanged\n"
+  },
+  {
+    "name": "ruff",
+    "exit_code": 1,
+    "output": "[{\"code\": \"PLC0415\", \"file\": \"tests\\\\unit\\\\service\\\\test_app.py\", \"line\": 391, \"message\": \"`import` should be at the top-level of a file\"}]"
+  },
+  {
+    "name": "mypy",
+    "exit_code": 1,
+    "output": "tests\\unit\\service\\test_app.py:378: error: Module \"trader.sys.service.app\" does not explicitly export attribute \"BinanceMarketWiring\"  [attr-defined]\ntests\\unit\\service\\test_app.py:381: error: Name \"app.BinanceMarketWiring\" is not defined  [name-defined]\ntests\\unit\\service\\test_app.py:389: error: Module \"trader.sys.service.app\" does not explicitly export attribute \"BinanceMarketWiring\"  [attr-defined]\ntests\\unit\\service\\test_app.py:398: error: Module \"trader.sys.service.app\" does not explicitly export attribute \"BinanceMarketWiring\"  [attr-defined]\nFound 4 errors in 1 file (checked 6 source files)\n"
+  }
+]

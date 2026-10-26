@@ -1,0 +1,90 @@
+{
+  "after": {
+    "src/trader/admin/ctl/virtual_account.py": "d05cd1b913922e8d3618f3c5c1af0f57fe2e4a8a1df816ce1761f5ca6a20f1f1",
+    "tests/unit/ctl/test_virtual_account_wiring.py": "5f2178a1b467bd0d775b0d1ab4ce4dc6e7b4bab02a1a152089f01c8cdd90aaec"
+  },
+  "all_old_test_module_ast_preserved_except_added_imports": true,
+  "before": {
+    "src/trader/admin/ctl/virtual_account.py": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550",
+    "tests/unit/ctl/test_virtual_account_wiring.py": "59e74fe8cdab140741257ff4a5cf86c46cdfcaedb97b27afb78cfd7be02cc3a1"
+  },
+  "claim_ROOT_head": "dec588 (ROOT published)",
+  "claim_owner": "e2_integrated_review",
+  "held_related_source_exact_vs_original1453_archive": {
+    "src/trader/config/bootstrap.py": "f03f48186bfc4b3ef1819fd684773961c32699a929d8cbfefa7715e8239870ad",
+    "src/trader/config/deferred.py": "1bc770a28ca96d087693d50f9f7023832e6d2b6fb1dba0eee50b96270ffac762",
+    "src/trader/config/keys.py": "a06af6be1a166c61da6e6d590cc23789868976143f838691d539fa0194c99b3e",
+    "src/trader/sys/service/server.py": "4a654f84cea9dac839f4d3360f01fc6300904ce22f2614ee6b1b65eee9b58adc",
+    "src/trader_domain/health_wire.py": "19e64c151ec9fbf221ed4fcbdeb987c8d2c9e74736200b37c0397409a76e3924",
+    "tests/unit/ctl/risk_support.py": "a74b7b6bb04517f6c5c67bb96c02ea5bad3a5fdcbcbdcbf34ce29f804ea957f5",
+    "tests/unit/ctl/test_risk_command.py": "55a76692854c47c916753daaec94f5bfc3bcc5161fa4238e04724fbe7268a82c"
+  },
+  "line_endings": {
+    "after": "Only claimed2 files UTF8LF/noBOM; unrelatedfiles notwritten",
+    "before_preserved_bytes": {
+      "src/trader/admin/ctl/virtual_account.py": {
+        "CRLF": 0,
+        "LF": 3089,
+        "raw_sha256": "f22c48bb9ad24ad9d8d05ea206684653a0484d4c87830934bef0ae0362638550"
+      },
+      "tests/unit/ctl/test_virtual_account_wiring.py": {
+        "CRLF": 0,
+        "LF": 351,
+        "raw_sha256": "59e74fe8cdab140741257ff4a5cf86c46cdfcaedb97b27afb78cfd7be02cc3a1"
+      }
+    }
+  },
+  "native_author_runs": 0,
+  "negative_witness": "All refusals assert zero observedbundle, HTTPrequests[], clocktrace[], borrowedtransport remainsopen.",
+  "new_source_cases": {
+    "default_custom_PAPER_SIMULATION": 4,
+    "exact_storage": 6,
+    "strict_type_and_parser_boundaries": 15,
+    "total": 25
+  },
+  "new_test_functions": [
+    "test_native_bootstrap_copy_keeps_ipc_and_service_fields",
+    "test_native_bootstrap_new_fields_refuse_original_tampering_before_io",
+    "test_native_bootstrap_new_sections_keep_exact_original_storage"
+  ],
+  "new_test_parametrize_names_safe": [
+    "book",
+    "custom",
+    "section",
+    "field",
+    "value",
+    "attack"
+  ],
+  "old_assertion_count": 68,
+  "old_definition_count": 13,
+  "old_definitions": [
+    "_args",
+    "observed_bundles",
+    "_owner",
+    "test_native_registered_default_is_one_scalar_one_bundle_and_actual_clock",
+    "test_real_row_loader_binds_exact_selected_capital_version_actor_and_timestamp",
+    "test_original_bootstrap_rows_and_actor_graphs_fail_before_bundle_or_probe",
+    "test_invalid_selected_capital_or_row_authority_does_not_fallback_to_default",
+    "test_native_scope_rejects_unsupported_book_before_configuration_or_io",
+    "test_public_factory_has_only_original_inputs_not_donated_accounts_or_observations",
+    "test_physical_probe_error_returns_no_ready_result_and_does_not_close_borrowed_transport",
+    "test_cancelled_actual_provider_await_has_no_ready_result_or_borrowed_cleanup",
+    "test_actual_probe_stale_does_not_retry_or_materialize_pending_book",
+    "test_genesis_failure_preserves_actual_prior_clock_install_without_returning_ready"
+  ],
+  "original_diagnosis_sha256": "3535ac6cefb2189077044a2af82cf701d9f040a2da7b25a2e64aab6cc408f04f",
+  "original_failure_raw_sha256": "d746978b954c6c227343045b534af93742cbb8efcaa66baac18276443ec7171d",
+  "passive_positive_witness": "Observe original held _copy_bootstrap code return during actual build_virtual_account_runtime; preserve existing bundle observer; no factory/helper patch; literal defaults/customsocket/subset/shutdown and PAPER/SIMULATION association.",
+  "product_complete_delta": "Import ServiceSection + _copy_bootstrap fieldwise native serialization only. All other AST including _storage/native custody tables/guards exact.",
+  "product_inverse_ast_exact": true,
+  "schema": "Core-native-bootstrap-copy-repair-proof-v1",
+  "scope": "Source repair/static only. ROOT must freeze/run affected19+new25. Original3693PASS/23FAIL and historicalR12RED retained; no fullgate/phase acceptance.",
+  "static_sha256": "d2168b844e709261183a6ec9037857266d1fde0edbe82c56ab5a2e5eb5845a08",
+  "strict_semantics": [
+    "Everyoriginal section must be exact native model with complete exact storage/no extras/private.",
+    "ipc.kind remains exact nativeIpcKind; optional socket onlynative str/None; onlysocketNone omitted becauseTOML has noNULL.",
+    "UIDs original tuple/exactint then unchanged nativeparser nonempty/unique/allowed subset. No bool/float/string/list coercion.",
+    "Service original nativeinteger then unchangedparser1..20; all valid original shutdown values preserved.",
+    "Existing actual parse_bootstrap crosssection/path/canonicality/sun_path checks retained; no modeldump/modelconstruct/configloader replacement."
+  ]
+}

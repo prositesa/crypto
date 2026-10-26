@@ -1,0 +1,26 @@
+{
+  "ROOT_next": "Commit withHANDOFF; exactsourcefreeze; FIRST affected19 nativeR12 +new3selectors25cases; independentintegratedreview; no3693replay withoutnewconcern.",
+  "native_author_runs": 0,
+  "new_selectors": [
+    "tests/unit/ctl/test_virtual_account_wiring.py::test_native_bootstrap_copy_keeps_ipc_and_service_fields",
+    "tests/unit/ctl/test_virtual_account_wiring.py::test_native_bootstrap_new_fields_refuse_original_tampering_before_io",
+    "tests/unit/ctl/test_virtual_account_wiring.py::test_native_bootstrap_new_sections_keep_exact_original_storage"
+  ],
+  "new_source_cases": 25,
+  "old_assertions_exact": 68,
+  "old_test_definitions_exact": 13,
+  "owner": "e2_integrated_review",
+  "paths": [
+    "src/trader/admin/ctl/virtual_account.py",
+    "tests/unit/ctl/test_virtual_account_wiring.py"
+  ],
+  "proof_sha256": "3bc46a2f4355c46dee7da00c87599532124d4ccaeec756791ce544f2bb0bc361",
+  "schema": "Core-native-bootstrap-copy-repair-ready-v1",
+  "sha256": {
+    "src/trader/admin/ctl/virtual_account.py": "d05cd1b913922e8d3618f3c5c1af0f57fe2e4a8a1df816ce1761f5ca6a20f1f1",
+    "tests/unit/ctl/test_virtual_account_wiring.py": "5f2178a1b467bd0d775b0d1ab4ce4dc6e7b4bab02a1a152089f01c8cdd90aaec"
+  },
+  "source_identity_sha256": "cee962592848a1f09214ade0b36c4e8842e4e01caeccae0d2e2e38bfb51e4b29",
+  "static_sha256": "d2168b844e709261183a6ec9037857266d1fde0edbe82c56ab5a2e5eb5845a08",
+  "status": "FROZEN_SOURCE_STATIC_GREEN_NATIVE_PENDING_ROOT"
+}

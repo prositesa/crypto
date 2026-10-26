@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "status": "PROPOSED_ENGINEERING_BOUNDARIES_NOT_SOURCE_ACCEPTANCE",
+  "parent_report": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e3-reconciliation-preparation\\contract-inventory-v1.json",
+    "sha256": "7c05d674a9c9afb26776e705caf8c0b08013979928981ae810cefca942915921"
+  },
+  "allowed_import_proposal": {
+    "project_namespace": "trader_domain only; no other project package directly or indirectly (AR-D-01-L0).",
+    "explicit_native_modules": [
+      "exec_ids",
+      "exec_machine",
+      "exec_plan",
+      "venue_models",
+      "venue_ports (typing only if needed)",
+      "risk_inputs",
+      "risk_intent",
+      "risk_codes",
+      "risk_reservations (types/pure transitions only)",
+      "venues",
+      "contract_family",
+      "exchange_models",
+      "outcomes",
+      "guard_wire (data only)",
+      "venue_keys",
+      "risk_money (native facts/helper only)",
+      "user_events (accepted types only)",
+      "canonical_json only if exact deterministic report identity requires it"
+    ],
+    "standard_library": [
+      "dataclasses",
+      "decimal with explicit Context/localcontext",
+      "enum",
+      "typing",
+      "collections.abc",
+      "fractions for tests"
+    ],
+    "third_party": "No new dependency. Existing strict Pydantic native models may be revalidated via their APIs; a new model should be frozen/strict without validation bypass.",
+    "prohibited": [
+      "trader.* including trader.recon/trader.risk/evaluate and adapter/config/store namespaces",
+      "trader_safebox",
+      "credential/vault/crypto backend imports",
+      "sqlite3/sqlalchemy/alembic/apsw",
+      "socket/httpx/websockets or runtime transport calls",
+      "filesystem and environment reads",
+      "host time/random/UUID/entropy",
+      "new NET/PROC/credential grants"
+    ],
+    "validity_helper_note": "P4 H5-06 permits only the existing L0 reduce_only_valid function if actual repair legality needs it; never invoke risk evaluate or import trader.risk. Add this direct helper only when required by a concrete repair action, not as an alternate RiskGate."
+  },
+  "account_projection_clarifications": [
+    "H5-04 positive path must construct native AccountState with reconciled=True only when source completeness and actual reconciliation establish it; durable is explicit actual account lifetime, never inferred from read success.",
+    "AccountState already admits reconciled=False. If complete native exposure is available but local/read reconciliation is unresolved, an engineering implementation may expose that accurate non-entry-usable projection with reconciled=False, or return explicit unavailable. It must not hide foreign exposure or call either form CLEAN.",
+    "A known unprotected position is a real position, not a missing account fact. Preserve it with stop_price=None when no verified owned stop exists; do not invent protected=True or require a fictitious stop to make AccountState. Protection planning/entry holds remain explicit.",
+    "VenuePosition/Balance omissions must be supplied by explicit actual supplementary account facts. Until a real reader can provide isolatedWallet/available/margin balance and needed modes, return unavailable/unknown; do not add zero/1 or reuse mark as entry.",
+    "Quantity stays native segment units as HeldPosition documents (risk_inputs999-1008); validate VenuePosition.qty_unit and ContractFamily/key. No blanket conversion to base units."
+  ],
+  "verification": {
+    "selected_source_pins_match_existing_archive_manifest": true,
+    "selected_native_files": 14,
+    "drift_rows": 16,
+    "new_source_executed": 0,
+    "pytest_or_native": 0,
+    "tracked_changes": 0,
+    "validation": "Read saved JSON and compared selected file hashes to existing manifest; no old test or acceptance rerun."
+  },
+  "release": "Ready for ROOT technical adoption and a NEW model/tests source claim. M5-31/45/46/47 remain UNKNOWN; E2 unmerged and future runtime E13 remain explicit."
+}

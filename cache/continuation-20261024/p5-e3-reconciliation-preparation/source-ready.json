@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "status": "E3_NEW_MODEL_PREPARATION_READY_NOT_SOURCE_ACCEPTANCE",
+  "report": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e3-reconciliation-preparation\\contract-inventory-v1.json",
+    "sha256": "7c05d674a9c9afb26776e705caf8c0b08013979928981ae810cefca942915921"
+  },
+  "source_pins": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e3-reconciliation-preparation\\source-pins-v1.json",
+    "sha256": "efe153fea159d0d67871a1537581f58c5d341226b29bffd2d486d8fa1dc23089"
+  },
+  "source_archive": {
+    "head": "269904b03317fcb43a9abdea336fa03fca8595e3",
+    "zip_sha256": "a754a8c85a01472f693d3be6a605001b455747403ebe559364f4a99ab5bcdcac",
+    "all_files": 1432
+  },
+  "minimal_next_source": [
+    "src/trader_domain/recon_model.py",
+    "tests/unit/recon/__init__.py",
+    "tests/unit/recon/test_compare.py",
+    "tests/unit/recon/test_decisions.py",
+    "tests/unit/recon/test_quarantine.py",
+    "tests/unit/recon/test_reconcile_properties.py"
+  ],
+  "findings": "No new implementation exists in this task. Typed source/fact gaps and engineering decisions are proposals, not product findings or GREEN.",
+  "original_mutants_unknown": [
+    "M5-31",
+    "M5-45",
+    "M5-46",
+    "M5-47"
+  ],
+  "native_or_kill_credit": 0,
+  "reuses": [
+    "accepted UserEvent133",
+    "VEN2450",
+    "E2 typed source contracts frozen 269904, still unmerged"
+  ],
+  "ROOT_next": "Review/adopt API and explicit technical clarification; publish disjoint new-source/test claim, then implement without repeating completed event/venue work."
+}

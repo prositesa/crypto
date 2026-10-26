@@ -1,0 +1,639 @@
+{
+  "schema": 1,
+  "source_head": "269904b03317fcb43a9abdea336fa03fca8595e3",
+  "archive_sha256": "a754a8c85a01472f693d3be6a605001b455747403ebe559364f4a99ab5bcdcac",
+  "manifest_sha256": "55e5d3380823727f967991235c9dc77ceac3dbc48796c9dcfd5f156236cb1499",
+  "archive_file_count": 1432,
+  "archive_identity_origin": "Existing immutable archive manifest; no Git/native/full-gate replay.",
+  "primary": {
+    ".cache/p5-design/PLAN.md": {
+      "sha256": "bf8db966e37f713c26dc41530d2b57e439b3ed56be62328182a0e05ed0ae15ac",
+      "source": "canonical actual current primary"
+    },
+    ".cache/p4-design/PLAN.md": {
+      "sha256": "e2b89ffaa86f7a725ac9f8722cb40acba716f0dfcf86495fc7923485ae02d164",
+      "source": "canonical actual current primary"
+    },
+    "docs/RECONCILIATION.md": {
+      "sha256": "99387b1ce4d1ba7a1ad5011a0924bd5596e00f23e841f4cde9b684af45ec2d59",
+      "source": "canonical actual current primary"
+    },
+    "docs/spec/RULES-PRECEDENCE.md": {
+      "sha256": "53d052ff1d0c1080875e1e0d8cc36ab4f1284271686eeffa6944b8e0b8bc1ccb",
+      "source": "canonical actual current primary"
+    }
+  },
+  "selected_native_source": {
+    "src/trader_domain/exec_machine.py": {
+      "sha256": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+      "manifest_value": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+      "declarations": {
+        "OrderRecord": {
+          "lines": [
+            171,
+            255
+          ],
+          "ast_sha256": "32dc0f7ee7a768d59a8b30a17bb0f2d1bc501b80b732a5b9613c1112d40d5316"
+        },
+        "ReadObservation": {
+          "lines": [
+            280,
+            288
+          ],
+          "ast_sha256": "4b8c7009ac9c1c31c1cfd342f2203a98d63c3046c0d6cab84aed0a99fdda43fe"
+        },
+        "apply_evidence": {
+          "lines": [
+            878,
+            914
+          ],
+          "ast_sha256": "d8847a9167db59f442199b8b1148526bfae5f578bd7c58a61eec6dd71306eb61"
+        },
+        "AlgoRecord": {
+          "lines": [
+            971,
+            1081
+          ],
+          "ast_sha256": "ff4caaf756e46835b35e776ff9afb16f222d90db88ecc841c0bd8821d4dd8efb"
+        },
+        "apply_algo_evidence": {
+          "lines": [
+            1770,
+            1799
+          ],
+          "ast_sha256": "af8ffde601f3fc55f1009b98d9b3364724c422314e2704e53489b6dd2d487076"
+        },
+        "IntentRecord": {
+          "lines": [
+            1846,
+            1933
+          ],
+          "ast_sha256": "aadd064e90c3c2d2adf5677cae9ba20acdd494295022cd3dbe2507e2ed886d87"
+        },
+        "intent_step": {
+          "lines": [
+            2196,
+            2217
+          ],
+          "ast_sha256": "163970eaed1c3e4c0238f8ce9f0ad33d199314117e6301314cbd89fa31ed9aba"
+        },
+        "ProtectionReadState": {
+          "lines": [
+            2220,
+            2224
+          ],
+          "ast_sha256": "c2b99225d77930a7a36592121e7f9d3c51b52f22d2b084de1352eec8395a8e0b"
+        },
+        "ProtectionEvidence": {
+          "lines": [
+            2228,
+            2236
+          ],
+          "ast_sha256": "1af29c44d5f188e2b09b41468a2aed80dab52d6a21fc5024a230d676705749bc"
+        },
+        "protection_read": {
+          "lines": [
+            2364,
+            2407
+          ],
+          "ast_sha256": "283290d6eacac9b3f74afc515fca394ba86f2bce068c9f40b029936590b850ea"
+        },
+        "TradeRecord": {
+          "lines": [
+            2543,
+            2623
+          ],
+          "ast_sha256": "f35cd070720c906500b422b73c43bbc09a1a422913cef9a3efd0a19cc225d506"
+        },
+        "TradeReconcileEvidence": {
+          "lines": [
+            2633,
+            2636
+          ],
+          "ast_sha256": "1a42f3cc3f76a11dadaa2b813c9c9409318117b4c4d48f86dfec5403309e46cf"
+        },
+        "trade_step": {
+          "lines": [
+            2944,
+            2961
+          ],
+          "ast_sha256": "96ce79987c43d5f8f59679da0d75805e291f62b40f7ea9b213ce649ba72cdcfb"
+        }
+      },
+      "purpose": "Read-only type/API identity; not acceptance or rerun of previous cohort."
+    },
+    "src/trader_domain/exec_plan.py": {
+      "sha256": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e",
+      "manifest_value": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e",
+      "declarations": {
+        "PlanFacts": {
+          "lines": [
+            83,
+            100
+          ],
+          "ast_sha256": "afa82c8535e504c91acde44a2fd0ac2cc7aa6e9701141f617902b0b1db834877"
+        },
+        "ProtectionPlan": {
+          "lines": [
+            104,
+            109
+          ],
+          "ast_sha256": "087376cda123f400f3c59bd1a6aa45f0c20abb8b868f7e9656d8f23269dbe003"
+        },
+        "DispatchPlan": {
+          "lines": [
+            113,
+            117
+          ],
+          "ast_sha256": "ce65a511b13cf8a74107625790e09825c0f36c47fd282badf4cbfd77e6c2db36"
+        },
+        "ProtectionContext": {
+          "lines": [
+            121,
+            131
+          ],
+          "ast_sha256": "ff2165f87aa02bcfec901afe953908dda5d8b7a8d4755663cc9e3f54f4201e88"
+        },
+        "SystemIntent": {
+          "lines": [
+            135,
+            168
+          ],
+          "ast_sha256": "e79e418deab351af58b07d91a0755b0e1be2a1bcda145661563aeb48462804bd"
+        },
+        "plan_dispatch": {
+          "lines": [
+            568,
+            576
+          ],
+          "ast_sha256": "826906a285f4e28642523274f6bfe8d626829157b8716744622d3f9391726c45"
+        },
+        "plan_protection": {
+          "lines": [
+            675,
+            683
+          ],
+          "ast_sha256": "ccf17a2664f2b52688e3eabf6908cbc6188734b9d3424677b08a8f01eacd2810"
+        },
+        "system_intent": {
+          "lines": [
+            686,
+            708
+          ],
+          "ast_sha256": "543772b3c02796843534cd0fa9268f42d75f9fa013ff237349e02234178daf6c"
+        }
+      },
+      "purpose": "Read-only type/API identity; not acceptance or rerun of previous cohort."
+    },
+    "src/trader_domain/venue_models.py": {
+      "sha256": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985",
+      "manifest_value": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985",
+      "declarations": {
+        "VenueScope": {
+          "lines": [
+            193,
+            204
+          ],
+          "ast_sha256": "d4c0cf1cca9ecbeba65fcb2fb7a42ef359b2b926e98b6eb8cd5f2f38326b9cd6"
+        },
+        "VenueOrder": {
+          "lines": [
+            398,
+            421
+          ],
+          "ast_sha256": "1edf368054d6999cec47195a4e9ecc94c6e5c3a725dfc999439c9dc44ad69ac6"
+        },
+        "VenueAlgo": {
+          "lines": [
+            424,
+            443
+          ],
+          "ast_sha256": "e919e8b790bfbba91dff09938e614f7c9555cdb501ece3c59cf871c05658acf3"
+        },
+        "VenueFill": {
+          "lines": [
+            446,
+            459
+          ],
+          "ast_sha256": "48d24cd6a3c3c0c4c0859411055618f9be79b1fc6a4e132925ee375feb33a4a7"
+        },
+        "VenuePosition": {
+          "lines": [
+            462,
+            481
+          ],
+          "ast_sha256": "0abedcfe47966efa55d2d94848992fa05b33f3a373168d67cd76ca558c51d65f"
+        },
+        "VenueBalance": {
+          "lines": [
+            484,
+            492
+          ],
+          "ast_sha256": "cfcd63e19560cbcd2101a29cc1b58737bb1d1225467d7bf700fa876363760a1e"
+        },
+        "VenueIncome": {
+          "lines": [
+            495,
+            515
+          ],
+          "ast_sha256": "e92e5d8d1c1fc5767604d5744892ccaac19dcb4bc8f24068e552c84b70ed29a1"
+        },
+        "VenueConfig": {
+          "lines": [
+            529,
+            589
+          ],
+          "ast_sha256": "5129c3f09d2b4e106c642bd49e88ff4dd5790655b4258eb6e01d68889d571652"
+        },
+        "VenueCapabilities": {
+          "lines": [
+            592,
+            625
+          ],
+          "ast_sha256": "1b515693a456758f875bebc65095c3bfe5d2cbbe1f82b95192dd3a9f763fbdc9"
+        },
+        "VenueResult": {
+          "lines": [
+            704,
+            751
+          ],
+          "ast_sha256": "30917314457e2e18ba4d38e212981e050c814ac7b497c2107c69c5ecf47534a8"
+        }
+      },
+      "purpose": "Read-only type/API identity; not acceptance or rerun of previous cohort."
+    },
+    "src/trader_domain/venue_ports.py": {
+      "sha256": "dfa4bcaee343214cdb55a7d5187ef6ec046aea078972cd26079c634372aa9466",
+      "manifest_value": "dfa4bcaee343214cdb55a7d5187ef6ec046aea078972cd26079c634372aa9466",
+      "declarations": {
+        "VenueReads": {
+          "lines": [
+            59,
+            147
+          ],
+          "ast_sha256": "7325ff0e7cf611ff7ccb73f02c6623e826cdaabb15e66c6353f949c551d6c937"
+        },
+        "VenueWrites": {
+          "lines": [
+            150,
+            182
+          ],
+          "ast_sha256": "9e7a385f2f3f5a2a662834afcffe66799b9d132db74f7d04f993b3c947d80fe7"
+        },
+        "VenueEvents": {
+          "lines": [
+            185,
+            191
+          ],
+          "ast_sha256": "36b3cb50cc9c2d3065d37aefc6fa49fa37364f10141a97581572604721fcb3cc"
+        }
+      },
+      "purpose": "Read-only type/API identity; not acceptance or rerun of previous cohort."
+    },
+    "src/trader_domain/exec_ids.py": {
+      "sha256": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945",
+      "manifest_value": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945",
+      "declarations": {
+        "ClientIdRole": {
+          "lines": [
+            22,
+            44
+          ],
+          "ast_sha256": "01c4490dd03d0eb8388464811d3efb4233cfa56b80dee86fad7b7f41e9c3dffb"
+        },
+        "BookLetter": {
+          "lines": [
+            47,
+            53
+          ],
+          "ast_sha256": "26378bb6fcd7c9d6133ffabd0a61fe1efa4b328ff6d825c1580aa680994aa0f0"
+        },
+        "DispatchPurpose": {
+          "lines": [
+            56,
+            72
+          ],
+          "ast_sha256": "309bd32aeaa10b11e5c7579e816697fb881abadf4057740064a4f5a5e0a55c3c"
+        },
+        "Ownership": {
+          "lines": [
+            75,
+            82
+          ],
+          "ast_sha256": "92a4c93af7d650923da79348fa19e3f83351c2e3757c455701a51edec5358a6a"
+        },
+        "DispatchKey": {
+          "lines": [
+            104,
+            122
+          ],
+          "ast_sha256": "bc65340d6c3407eea74047af429776618665b38961979ddf472f75b26068408f"
+        },
+        "client_id": {
+          "lines": [
+            125,
+            164
+          ],
+          "ast_sha256": "c0daf4fc530d2324192a658e77147459b0a4673b9b33720b568fe960d0fe96db"
+        },
+        "classify_client_id": {
+          "lines": [
+            167,
+            176
+          ],
+          "ast_sha256": "b1e666ec8f90262a959a8e4862debd0ac295eefcc460f1d2a9221312c996302e"
+        }
+      },
+      "purpose": "Read-only type/API identity; not acceptance or rerun of previous cohort."
+    },
+    "src/trader_domain/risk_inputs.py": {
+      "sha256": "18fef05a79c89d6336079af7cdce2fd05cb6d8e85a34fe99d990175a3fa73462",
+      "manifest_value": "18fef05a79c89d6336079af7cdce2fd05cb6d8e85a34fe99d990175a3fa73462",
+      "declarations": {
+        "InstrumentRiskSpec": {
+          "lines": [
+            495,
+            651
+          ],
+          "ast_sha256": "626074ca377800942017eb0843cc1baeb9fd90d77e101176993f00e519a6881e"
+        },
+        "PoolBalance": {
+          "lines": [
+            906,
+            919
+          ],
+          "ast_sha256": "373a6f3a1847faf5b60f62f2d6aee66f20b1dcb4b31e8018dd24390aafdb9d2b"
+        },
+        "HeldPosition": {
+          "lines": [
+            999,
+            1033
+          ],
+          "ast_sha256": "5baad76d2fd02207fa5f69348e2ff2120c577676ab28c33bb745eab9b0ea10f6"
+        },
+        "WorkingEntry": {
+          "lines": [
+            1044,
+            1060
+          ],
+          "ast_sha256": "0ef07a31618b0638e631b2fc0af95ec32352c208f6f415f3903dceddcfe008a5"
+        },
+        "AccountModes": {
+          "lines": [
+            1116,
+            1196
+          ],
+          "ast_sha256": "07a13657586f26b9edbad4537fa2fcf2798c449baf8e6a355a79bfb4ff2c2af6"
+        },
+        "AccountState": {
+          "lines": [
+            1213,
+            1334
+          ],
+          "ast_sha256": "2f9f032d7b04717966b0eb6e2cdabff3c762af99b7c17098d59e33efd8cdbab0"
+        },
+        "ReconciliationStatus": {
+          "lines": [
+            1337,
+            1342
+          ],
+          "ast_sha256": "e5a9bc5998b08eaeffd5bcb9702a57e3f1c8f3ed6d63aa10e3daa412df1d4153"
+        },
+        "FundingSample": {
+          "lines": [
+            1417,
+            1432
+          ],
+          "ast_sha256": "89f1e3c5283b1460298b65103d71bc2b6c21c010ce98c0ab50e7247a61716422"
+        },
+        "SessionSegment": {
+          "lines": [
+            1826,
+            1850
+          ],
+          "ast_sha256": "acd69dcb137ebbf2b8ef35b371ac075e1ce32aa7b383bd8dea2c393bcb59404d"
+        }
+      },
+      "purpose": "Read-only type/API identity; not acceptance or rerun of previous cohort."
+    },
+    "src/trader_domain/risk_ports.py": {
+      "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+      "manifest_value": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+      "declarations": {
+        "AccountReader": {
+          "lines": [
+            122,
+            129
+          ],
+          "ast_sha256": "9e2abeb77a3a21a139a7f04aab96dd9c086ba79f0625503501079f21416f8a4a"
+        }
+      },
+      "purpose": "Read-only type/API identity; not acceptance or rerun of previous cohort."
+    },
+    "src/trader_domain/risk_reservations.py": {
+      "sha256": "caf64bd7d89523d322c04ab76a2a95206eca53114fd69f02a466eaa4a8dc6d89",
+      "manifest_value": "caf64bd7d89523d322c04ab76a2a95206eca53114fd69f02a466eaa4a8dc6d89",
+      "declarations": {
+        "ReservationItem": {
+          "lines": [
+            139,
+            196
+          ],
+          "ast_sha256": "6d6a124d85177c99c1727768346f68acd6ca45cc277254d01db226f80a94e26e"
+        },
+        "ReservationLedger": {
+          "lines": [
+            200,
+            208
+          ],
+          "ast_sha256": "af4b6be91b39c85577e61d063ea1b2b35c435ccd6339886242ff051b03a05f3b"
+        },
+        "ReservationProjection": {
+          "lines": [
+            232,
+            262
+          ],
+          "ast_sha256": "113e308acc6d711d9817c1f1beeb55e46218958dfd4dd166f0585d6ca1fa316d"
+        },
+        "mark_unknown": {
+          "lines": [
+            682,
+            686
+          ],
+          "ast_sha256": "2e4939b855b621dd0307fe36884110ee20ef45907504ce5bc61d4a8e9e947523"
+        },
+        "apply_fill": {
+          "lines": [
+            689,
+            693
+          ],
+          "ast_sha256": "31e41f6d4e34dfa202182469ac9c58c2e81d604eb126e0a8af82b2d802ba4f36"
+        },
+        "confirm_terminal": {
+          "lines": [
+            696,
+            700
+          ],
+          "ast_sha256": "5b12e8fd8b5f3e09b2b9e1b636eb2de747d998eb2893463f399ad9434b541767"
+        },
+        "reservation_views": {
+          "lines": [
+            773,
+            790
+          ],
+          "ast_sha256": "87a0ca10071c26685baa0c3abe3d356222c2e657acca474fa8f68368cca94636"
+        }
+      },
+      "purpose": "Read-only type/API identity; not acceptance or rerun of previous cohort."
+    },
+    "src/trader_domain/venue_keys.py": {
+      "sha256": "1f465c80a276ba070284b5f9f80a0e906253c471bf03e35ade26545d86d21f26",
+      "manifest_value": "1f465c80a276ba070284b5f9f80a0e906253c471bf03e35ade26545d86d21f26",
+      "declarations": {
+        "KeyPermissions": {
+          "lines": [
+            281,
+            358
+          ],
+          "ast_sha256": "0a7aedbc8aa3050b0b73c0a128700953f8f75c1126b0b69dd7092ff521c9d191"
+        }
+      },
+      "purpose": "Read-only type/API identity; not acceptance or rerun of previous cohort."
+    },
+    "src/trader_domain/risk_money.py": {
+      "sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+      "manifest_value": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+      "declarations": {
+        "LiquidationEstimate": {
+          "lines": [
+            683,
+            701
+          ],
+          "ast_sha256": "e6a1898a64b6f52f36674b64edbae40d90f6d87a25caad590a01ea2e1f9b7f50"
+        }
+      },
+      "purpose": "Read-only type/API identity; not acceptance or rerun of previous cohort."
+    },
+    "src/trader_domain/risk_codes.py": {
+      "sha256": "0d8cd710af0148e2caa97f0eadf5556fc89aef1cea53dd0fcee7c6e9a89c8c4d",
+      "manifest_value": "0d8cd710af0148e2caa97f0eadf5556fc89aef1cea53dd0fcee7c6e9a89c8c4d",
+      "declarations": {
+        "RiskCode": {
+          "lines": [
+            75,
+            218
+          ],
+          "ast_sha256": "ede3cddb7a90771add58dd2002965fddb89e875c42ae611499b59d00026d5d87"
+        },
+        "catalogue_order": {
+          "lines": [
+            285,
+            297
+          ],
+          "ast_sha256": "431881cc5e609d8e010c6af45e5b5069566dd3c34ff12fa079e14ca07764de45"
+        }
+      },
+      "purpose": "Read-only type/API identity; not acceptance or rerun of previous cohort."
+    },
+    "src/trader_domain/outcomes.py": {
+      "sha256": "4d891f64acda2d171994a9b00ee34ca43abf4c5be95617c88db7c8c6b5580985",
+      "manifest_value": "4d891f64acda2d171994a9b00ee34ca43abf4c5be95617c88db7c8c6b5580985",
+      "declarations": {
+        "OutcomeClass": {
+          "lines": [
+            46,
+            56
+          ],
+          "ast_sha256": "7738fb4e728226bbd79d7793912a6c5599882daa9486cec8b24c3a279037a6a3"
+        },
+        "ClassifiedOutcome": {
+          "lines": [
+            112,
+            157
+          ],
+          "ast_sha256": "63c163f3554b2bf5b81b01803ed62d220e76c934d21d890e759889ace2c17479"
+        }
+      },
+      "purpose": "Read-only type/API identity; not acceptance or rerun of previous cohort."
+    },
+    "src/trader_domain/guard_wire.py": {
+      "sha256": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654",
+      "manifest_value": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654",
+      "declarations": {
+        "PermissionState": {
+          "lines": [
+            268,
+            274
+          ],
+          "ast_sha256": "535292072e80c1de7dd0f5fe366eb81ee4a4773ef506321c4135819c9e86d882"
+        },
+        "VenueGuardFacts": {
+          "lines": [
+            490,
+            519
+          ],
+          "ast_sha256": "e0aadf6b572deb73a25d4e95e05bfc60f7d480325a1bae561a6897fc02b81f8f"
+        }
+      },
+      "purpose": "Read-only type/API identity; not acceptance or rerun of previous cohort."
+    },
+    "src/trader_domain/user_events.py": {
+      "sha256": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f",
+      "manifest_value": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f",
+      "declarations": {
+        "OrderEvent": {
+          "lines": [
+            127,
+            164
+          ],
+          "ast_sha256": "80242c68bfec8d2483ac8a510ba2c72bda994921de5628aefcc7421669d5eeff"
+        },
+        "AlgoEvent": {
+          "lines": [
+            167,
+            196
+          ],
+          "ast_sha256": "e7b1876e25d0896d73d16fbde416a2b2c990f4cdea0571008d6939ce163c3c6c"
+        },
+        "AccountEvent": {
+          "lines": [
+            199,
+            215
+          ],
+          "ast_sha256": "cc508625325debed7e43e5e69e8c250a250b68b79141cc0a1e8691fd34bd92ef"
+        },
+        "ConfigEvent": {
+          "lines": [
+            218,
+            233
+          ],
+          "ast_sha256": "7f3505adcde06507f28df72400dae6ad129d46e63ec2e58a950f3d4b41df053a"
+        },
+        "TradeLiteHint": {
+          "lines": [
+            243,
+            255
+          ],
+          "ast_sha256": "65f5825aed347393c4caebd4ca8da801dce531fc9c9d3d179d07d971495dd44b"
+        },
+        "ListenKeyExpired": {
+          "lines": [
+            258,
+            262
+          ],
+          "ast_sha256": "92fb8f47b781dfb85bda163a0f01cc9732e7c2509360e67a64fd3d06ff5cfafe"
+        },
+        "StreamState": {
+          "lines": [
+            275,
+            298
+          ],
+          "ast_sha256": "0706bf6894ed2440e385ed9834f2bef50780cddd7e50e0653fb5ba51159b7e67"
+        }
+      },
+      "purpose": "Read-only type/API identity; not acceptance or rerun of previous cohort."
+    }
+  },
+  "e2_dependency_status": "UNMERGED; these E2 models/plans are a coherent frozen implementation dependency, not accepted main.",
+  "accepted_reuse": "UserEvent133 and VEN2450 remain accepted unchanged; no normalization/event/venue trial requested or performed."
+}

@@ -1,0 +1,687 @@
+{
+  "schema": 1,
+  "status": "PREPARATION_READY_SOURCE_IMPLEMENTATION_OPEN",
+  "owner": "/root/e1_guard_final_review; cache only, ROOT owns tracked claim/source release and gates",
+  "claim_origin": "ROOT reports canonical main faa359 + current HANDOFF Now/work-board E3 claim. No Git/docs edit by this agent.",
+  "scope": {
+    "new_component": "P5 E3 pure reconciliation model, comparison, decision/repair data, quarantine and AccountState builder",
+    "no_duplicate_work": [
+      "Accepted UserEvent133 / normalization / event goldens",
+      "VEN2450",
+      "E2 order/ALGO/intent/trade reducers and plan source acceptance",
+      "Native mutation/full-gate evidence already retained"
+    ],
+    "absent_source_origin": "ROOT already verified recon_model.py and tests/unit/recon absent; no duplicate absence search performed.",
+    "not_claimed": [
+      "P5-E3 GREEN",
+      "whole Phase5 completion",
+      "runtime Recon/read scheduler/Store persistence (E13)",
+      "actual safe-box write.status or venue I/O",
+      "mutation kill credit",
+      "independent review of new implementation not written yet"
+    ]
+  },
+  "dependencies": {
+    "frozen_e2": {
+      "head": "269904b03317fcb43a9abdea336fa03fca8595e3",
+      "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E2-L0-JSON-OP2-SOURCE",
+      "all_files": 1432,
+      "zip_sha256": "a754a8c85a01472f693d3be6a605001b455747403ebe559364f4a99ab5bcdcac",
+      "status": "UNMERGED dependency, integration/source qualification required before any gate/merge"
+    },
+    "accepted_main_events": "Reuse accepted UserEvent133 unchanged. Event normalization and VEN work are not E3 recoding tasks.",
+    "future_runtime": "E13 owns VenueReads invocation, FULL/QUICK loops, actual guard write.status fill of sbox_sent_cids, persistence/restart recovery/AccountReader port, and report delivery."
+  },
+  "primary_contract": {
+    "core": {
+      "path": ".cache/p5-design/PLAN.md",
+      "lines": [
+        1187,
+        1215
+      ]
+    },
+    "layer": {
+      "path": ".cache/p5-design/PLAN.md",
+      "lines": [
+        311,
+        320
+      ]
+    },
+    "reads_compare": {
+      "path": ".cache/p5-design/PLAN.md",
+      "lines": [
+        826,
+        862
+      ]
+    },
+    "drift": {
+      "path": ".cache/p5-design/PLAN.md",
+      "lines": [
+        869,
+        890
+      ]
+    },
+    "h5_04": {
+      "path": ".cache/p4-design/PLAN.md",
+      "lines": [
+        1464,
+        1469
+      ]
+    },
+    "multi_venue": {
+      "path": ".cache/p5-design/PLAN.md",
+      "lines": [
+        2098,
+        2109
+      ]
+    },
+    "guard_amendment": {
+      "path": ".cache/p5-design/PLAN.md",
+      "lines": [
+        2233,
+        2238
+      ]
+    },
+    "actual_guard_read_owner": {
+      "path": ".cache/p5-design/PLAN.md",
+      "lines": [
+        2267,
+        2267
+      ]
+    },
+    "rest_event_order": {
+      "path": "docs/RECONCILIATION.md",
+      "lines": [
+        27,
+        27
+      ]
+    },
+    "durable_live_amendment": {
+      "path": ".cache/p5-design/PLAN.md",
+      "lines": [
+        2086,
+        2093
+      ]
+    }
+  },
+  "minimum_source_ownership_proposal": [
+    {
+      "owner": "One claimed E3 producer author",
+      "paths": [
+        "src/trader_domain/recon_model.py"
+      ],
+      "mode": "NEW ONLY; no concurrent edit to E2 files/user_events/venue types/registry/runtime",
+      "contents": [
+        "ReadSet and strict frozen native evidence/local-state inputs",
+        "ReconVerdicts and null-safe ReconReport",
+        "DriftRule D1..D16 decisions",
+        "protection_join and repair_plan (pure data, no submit)",
+        "quarantine transitions including restart data",
+        "build_account_state explicit H5-04 projection"
+      ]
+    },
+    {
+      "owner": "Same producer author or separately claimed test author after API freeze",
+      "paths": [
+        "tests/unit/recon/__init__.py",
+        "tests/unit/recon/test_compare.py",
+        "tests/unit/recon/test_decisions.py",
+        "tests/unit/recon/test_quarantine.py",
+        "tests/unit/recon/test_reconcile_properties.py"
+      ],
+      "mode": "NEW ONLY; __init__ doc only; exactly one P-file3, only properties inside it; no test_user_events recreation",
+      "contents": [
+        "Table cases RC-D01..D11, O01..O11, P01..P08, Q01..Q06 + all D1..D16",
+        "AccountState success and strict missing-fact/cross-scope refusal cases in test_compare",
+        "RP-2..RP-5 independent oracle properties"
+      ]
+    },
+    {
+      "owner": "ROOT architecture/config owner, disjoint from producer",
+      "paths": [
+        "tests/architecture/rules/scope.py",
+        "tests/architecture/test_tripwires.py",
+        "other actual exact metadata findings only after scanner"
+      ],
+      "mode": "Actual named new-source findings only; no scanner relaxation/new runtime capability",
+      "contents": [
+        "Open only claimed pure E3 model and tests with exact primary grants if scanner requires; retain restricted grant identities/original scans"
+      ]
+    }
+  ],
+  "engineering_api_proposal_not_prescribed_signature": {
+    "ReadSet": "Frozen per (RiskBook, VenueId), containing explicit segment-scoped native query results and per-observation exchange UTC / local monotonic receipts; complete-key coverage, read-window/retention facts, and sbox_sent_cids: frozenset[str]. Do not flatten failed/omitted reads to ().",
+    "compare": "compare(local: ReconLocalState, read: ReadSet) -> ReconVerdicts; local contains policy/time facts explicitly, native OrderRecord/AlgoRecord/TradeRecord tuples, journal and fill identities, expected config/balances, quarantine and current NTC evidence. No clock read/default.",
+    "protection_join": "protection_join(local: ReconLocalState, read: ReadSet, key: InstrumentKey) -> ProtectionJoin; granular RC-P verdict and by-id candidates; native scope/family validation, both stores, foreign exclusion, AMEND5 SENT ownership and tightest VALID_STOP. Existing protection_read can supply coverage evidence where exact assumptions match; its four-state result is not the full RC-P classifier.",
+    "repair_plan": "repair_plan(local: ReconLocalState, read: ReadSet, verdicts: ReconVerdicts) -> RepairPlan; frozen finite action data keyed by book/venue/key/cid/purpose, not send authority. A consistent or read-UNKNOWN state yields zero placement actions; required re-read actions may be separate. When all necessary typed facts are available, system_intent/SystemIntent and native CancelRequest/OrderRequest/AlgoRequest are reusable; never fake GateEnvelope, ApprovedIntent, DispatchToken, CID, or protection facts to manufacture them.",
+    "build_account_state": "build_account_state(local: ReconLocalState, read: ReadSet, verdicts: ReconVerdicts, *, inputs: AccountBuildInputs) -> AccountBuildResult; inputs requires explicit durability source and native account projection facts/modes/optional settlement pool, not default durable/protected/reconciled booleans. Result has account: AccountState | None and explicit unavailable reasons; successful CLEAN/source-complete projection sets reconciled=True and actual durability, with H5-04 durable=True only for actual durable account. AccountReader consumer returns None while unavailable.",
+    "AccountBuildInputs": "Frozen typed supplementary fact input owned by real account/read composition. Must cover per-pool available+margin balance, per-position isolatedWallet/leverage/entry/margin fields and unit identity, explicit modes, ownership/trade linkage, and read receipt binding. New L0 input schema is an engineering choice, not a claim that current VenuePosition/VenueBalance contain missing fields.",
+    "quarantine": "Frozen serializable Quarantine record and pure step(local,read,now_mono_ns)->new record/effects; never persist or wait itself. Explicit release proof needs elapsed configured quarantine window plus latest consecutive complete pre-entry-equivalent reads. On restart use explicit recovery reset input; runtime E13 persists original absent/pre-entry record.",
+    "ReconReport": "Explicit externally supplied report_id/trigger/scope/book/exchange-corrected as_of; actual native projections and null unknowns. No random/ULID minting, wallclock, raw HTTP/native text, credentials, or fabricated success. BELIEF_CORRECTED is a structured change code."
+  },
+  "field_source_map": [
+    {
+      "field": "book / venue / segment / instrument / family",
+      "reuse": [
+        "VenueScope",
+        "RiskBook",
+        "VenueId",
+        "InstrumentKey",
+        "ContractFamily"
+      ],
+      "owner": "caller binds every native row/query to packet scope; failed cross-scope/family mismatch is UNKNOWN/refusal, never reused across venue"
+    },
+    {
+      "field": "order/algo local and native status, z, ids, child order id",
+      "reuse": [
+        "OrderRecord",
+        "AlgoRecord",
+        "VenueOrder",
+        "VenueAlgo",
+        "ReadObservation"
+      ],
+      "owner": "E2 native machine evidence; compare must not implement a weaker parallel OMS transition"
+    },
+    {
+      "field": "fills and flow explanation",
+      "reuse": [
+        "VenueFill",
+        "VenueIncome",
+        "accepted UserEvent AccountEvent/OrderEvent/TradeLiteHint"
+      ],
+      "owner": "REST userTrades authoritative; dedupe (venue,key,trade_id); stream hint never final missing-fill proof"
+    },
+    {
+      "field": "normal/algo/position query outcomes",
+      "reuse": [
+        "VenueResult",
+        "ClassifiedOutcome.data_trustworthy",
+        "VenueReads"
+      ],
+      "owner": "caller supplies actual results; ACCEPTED+snapshot required; ACCEPTED with None is still unavailable; empty tuple requires actual complete successful read"
+    },
+    {
+      "field": "guard backstop ownership",
+      "reuse": [
+        "ClientIdRole GPS/GFL/GFD",
+        "classify_client_id",
+        "RiskCode.GUARD_BACKSTOP"
+      ],
+      "new": "Recon-local GUARD_BACKSTOP classification + ReadSet.sbox_sent_cids",
+      "owner": "actual write.status consumer; own-looking shape alone is not SENT/adoption authority"
+    },
+    {
+      "field": "position risk projection",
+      "reuse": [
+        "HeldPosition",
+        "InstrumentRiskSpec",
+        "VenuePosition"
+      ],
+      "gap": "VenuePosition has no isolatedWallet; leverage/entry_price/margin_asset may be None; HeldPosition requires strict native quantities and ISOLATED wallet. Require explicit source-complete AccountBuildInputs; no zero/one/mark-price replacement."
+    },
+    {
+      "field": "balance risk projection",
+      "reuse": [
+        "PoolBalance",
+        "VenueBalance",
+        "SettlementPool"
+      ],
+      "gap": "PoolBalance requires available and margin balance; VenueBalance allows unknown available and unrealized. Compute margin only from explicit known native facts when semantics are proven; otherwise unavailable. Never fill from wallet alone."
+    },
+    {
+      "field": "modes / restrictions / permissions",
+      "reuse": [
+        "AccountModes",
+        "VenueConfig",
+        "KeyPermissions",
+        "PermissionState"
+      ],
+      "owner": "actual adapter-normalized facts; absent/None remains unknown; never synthesize one_way/single_asset/permission OFF"
+    },
+    {
+      "field": "H5-04 account",
+      "reuse": [
+        "AccountState",
+        "AccountReader.account(book,venue)->AccountState|None"
+      ],
+      "owner": "reconciled only after complete consistent validation; foreign exposure still included; own trade_ref only when journal-linked; stop_price only verified own/guard SENT stop, never foreign"
+    },
+    {
+      "field": "reservation custody / late ABSENT",
+      "reuse": [
+        "ReservationLedger",
+        "ReservationProjection",
+        "mark_unknown",
+        "apply_fill",
+        "confirm_terminal"
+      ],
+      "owner": "pure actions/reference data in E3; actual ledger transition writer in OMS/E13. Hold full reservation until Q03 or adoption; no stale/failed read releases it"
+    },
+    {
+      "field": "funding, session, liquidation",
+      "reuse": [
+        "FundingSample",
+        "SessionSegment",
+        "LiquidationEstimate",
+        "VenueIncome",
+        "ContractFamily"
+      ],
+      "owner": "explicit upstream typed facts/time windows; D11/D15/D16 do not infer absent data or borrow Binance-only fields"
+    },
+    {
+      "field": "NTC result ordering",
+      "reuse": [
+        "RiskCode",
+        "catalogue_order"
+      ],
+      "owner": "catalogue_order is deterministic output order, not severity lattice. Preserve per-scope holds; do not invent numeric severity from enum order."
+    }
+  ],
+  "drift_rules": [
+    {
+      "id": "D1",
+      "primary": {
+        "path": ".cache/p5-design/PLAN.md",
+        "lines": [
+          873,
+          873
+        ]
+      },
+      "decision": "Order status/z by native cid; 0 steps; settle PENDING then adopt+freeze until two stable reads; terminal contradiction incident.",
+      "required_fact_sources": "OrderRecord + VenueOrder + explicit settle/stable-read context"
+    },
+    {
+      "id": "D2",
+      "primary": {
+        "path": ".cache/p5-design/PLAN.md",
+        "lines": [
+          874,
+          874
+        ]
+      },
+      "decision": "Position versus fill ledger; explained fills adopt/reverify; unexplained or side flip freeze/UNKNOWN_POSITION_STATE/EXCHANGE_FAULT; halt at configured resolve limit; excess ti_ follows N12.",
+      "required_fact_sources": "VenuePosition/VenueFill + verified ledger/approval and explicit elapsed monotonic facts"
+    },
+    {
+      "id": "D3",
+      "primary": {
+        "path": ".cache/p5-design/PLAN.md",
+        "lines": [
+          875,
+          875
+        ]
+      },
+      "decision": "Foreign on traded/held symbol freezes, never touches; elsewhere record; include exposure in Risk.",
+      "required_fact_sources": "Ownership + explicit active/held key set + AccountState"
+    },
+    {
+      "id": "D4",
+      "primary": {
+        "path": ".cache/p5-design/PLAN.md",
+        "lines": [
+          876,
+          876
+        ]
+      },
+      "decision": "Liquidation difference beyond .005 and nearer than required plans LIQ_REDUCE/lqr, never margin addition.",
+      "required_fact_sources": "VenuePosition + LiquidationEstimate + explicit protection reduction fraction"
+    },
+    {
+      "id": "D5",
+      "primary": {
+        "path": ".cache/p5-design/PLAN.md",
+        "lines": [
+          877,
+          877
+        ]
+      },
+      "decision": "Balance tolerance max(.0005*equity,.01); explained flows adopt/P4 day ledger; withdrawal void/halt; unexplained inconsistent then halt.",
+      "required_fact_sources": "VenueBalance/VenueIncome + explicit prior balance/equity/flow ledger + accepted AccountEvent hints"
+    },
+    {
+      "id": "D6",
+      "primary": {
+        "path": ".cache/p5-design/PLAN.md",
+        "lines": [
+          878,
+          878
+        ]
+      },
+      "decision": "Leverage exact; flat reset before entry; open adopt for Risk/block entries+ADD; no lowering open isolated leverage.",
+      "required_fact_sources": "VenueConfig/VenuePosition + explicit expected leverage"
+    },
+    {
+      "id": "D7",
+      "primary": {
+        "path": ".cache/p5-design/PLAN.md",
+        "lines": [
+          879,
+          879
+        ]
+      },
+      "decision": "Margin mode exact; flat reset before entry; open adopt/block/alert.",
+      "required_fact_sources": "VenueConfig/VenuePosition + explicit expected margin mode"
+    },
+    {
+      "id": "D8",
+      "primary": {
+        "path": ".cache/p5-design/PLAN.md",
+        "lines": [
+          880,
+          880
+        ]
+      },
+      "decision": "Unsupported dual-side/multi-assets blocks increases, reductions allowed, no mode write.",
+      "required_fact_sources": "AccountModes/VenueConfig"
+    },
+    {
+      "id": "D9",
+      "primary": {
+        "path": ".cache/p5-design/PLAN.md",
+        "lines": [
+          881,
+          881
+        ]
+      },
+      "decision": "Protection join; protect first; deadline close if unverifiable; duplicates by id with AMEND5 tightest guard-stop restriction.",
+      "required_fact_sources": "ProtectionEvidence + native requests/stop plan + explicit deadline/current monotonic time"
+    },
+    {
+      "id": "D10",
+      "primary": {
+        "path": ".cache/p5-design/PLAN.md",
+        "lines": [
+          882,
+          882
+        ]
+      },
+      "decision": "Fills exact (venue,symbol,trade id); missing requests READ, dedupe; REST final commission supersedes provisional stream.",
+      "required_fact_sources": "VenueFill + accepted UserEvent types; no normalization changes"
+    },
+    {
+      "id": "D11",
+      "primary": {
+        "path": ".cache/p5-design/PLAN.md",
+        "lines": [
+          883,
+          883
+        ]
+      },
+      "decision": "Funding actual vs rate*notional, relative 1e-6; informational drift incident.",
+      "required_fact_sources": "VenueIncome + explicit funding interval/rate/notional facts, Decimal"
+    },
+    {
+      "id": "D12",
+      "primary": {
+        "path": ".cache/p5-design/PLAN.md",
+        "lines": [
+          884,
+          884
+        ]
+      },
+      "decision": "Native restrictions/locked/reduce-only block entries; reductions continue. Binance literal errors only under Binance segment.",
+      "required_fact_sources": "VenueConfig.trading_status + adapter-normalized outcome; no universal Binance error fallback"
+    },
+    {
+      "id": "D13",
+      "primary": {
+        "path": ".cache/p5-design/PLAN.md",
+        "lines": [
+          885,
+          885
+        ]
+      },
+      "decision": "Permissions baseline drift: funds access void/halt; other alert. Unknown is not permission OFF.",
+      "required_fact_sources": "KeyPermissions/PermissionState + explicit baseline/current receipt"
+    },
+    {
+      "id": "D14",
+      "primary": {
+        "path": ".cache/p5-design/PLAN.md",
+        "lines": [
+          886,
+          886
+        ]
+      },
+      "decision": "Own shape without journal: cancel entry by id/adopt protective + durability incident/EXCHANGE_FAULT/N13 except authenticated guard SENT.",
+      "required_fact_sources": "classify_client_id + local journal identities + ReadSet.sbox_sent_cids from actual write.status consumer"
+    },
+    {
+      "id": "D15",
+      "primary": {
+        "path": ".cache/p5-design/PLAN.md",
+        "lines": [
+          887,
+          887
+        ]
+      },
+      "decision": "Delivery settlement prefix or contract-status+flat; no alarm; read/adopt or establish absent for delivered-symbol orders.",
+      "required_fact_sources": "Native exchange Ownership + ContractFamily/current symbol status + explicit flat reads; never infer blanket cancellation"
+    },
+    {
+      "id": "D16",
+      "primary": {
+        "path": ".cache/p5-design/PLAN.md",
+        "lines": [
+          888,
+          888
+        ]
+      },
+      "decision": "Closed TradFi session: silent/frozen-index is not fault; keep stops; P4 blocks entries.",
+      "required_fact_sources": "SessionSegment/contract session facts + explicit exchange UTC moment"
+    }
+  ],
+  "test_oracle_and_acceptance_proposal": {
+    "table_selectors": [
+      {
+        "file": "tests/unit/recon/test_compare.py",
+        "families": [
+          "MATCH/DRIFT/PENDING/MISMATCH/UNKNOWN native object joins",
+          "RC-D01..RC-D11",
+          "H5-04 complete and unavailable projections"
+        ]
+      },
+      {
+        "file": "tests/unit/recon/test_decisions.py",
+        "families": [
+          "RC-O01..RC-O11",
+          "RC-P01..RC-P08",
+          "D1..D16",
+          "AMEND4 OKX retention/fill resolution",
+          "AMEND5 SENT/NEVER_SENT/UNKNOWN guard cases and tightest stop"
+        ]
+      },
+      {
+        "file": "tests/unit/recon/test_quarantine.py",
+        "families": [
+          "RC-Q01..RC-Q06",
+          "boundary exactly configured duration and stable-read count",
+          "failed latest read resets/delays stability",
+          "late own order/algo/fill adoption/protection",
+          "post-release excess bounded to position; restart full quarantine"
+        ]
+      }
+    ],
+    "extra_critical_oracles": [
+      "No resend from UNKNOWN/ABSENT; consistent state plans zero placement requests",
+      "Single failed read in any required store -> UNKNOWN/zero placement, not flat/MISSING",
+      "Permutation of rows across independent reads cannot change deterministic result/action ordering",
+      "FOREIGN stops never provide coverage, foreign orders/positions never targeted",
+      "Same cid across books/venues/family/key cannot cross-adopt; ids remain strings",
+      "FINISHED alone is not fill/closed success; child native result and explicit position are required",
+      "Q03 needs all orders since SENT + fills cursor + both stores + by-cid + position; matching own cid in any blocks release",
+      "gps/gfl/gfd only exempt D14 with actual scoped SENT membership; NEVER_SENT/UNKNOWN/no check stays D14",
+      "Tighter than S*_pos protective guard stop never canceled; looser guard duplicate not Core-canceled",
+      "Account inputs missing isolatedWallet/available balance/leverage/entry or modes cannot produce fabricated AccountState",
+      "D8/D12 reductions continue; no mode write or book flatten",
+      "report unknown values remain null and no raw native text or permissions/credential data leaks"
+    ],
+    "properties": [
+      {
+        "id": "RP-2",
+        "name": "test_consistent_reconcile_plans_no_requests",
+        "oracle": "Independent plain-dict/Fraction consistent local/read pairs; zero placement/cancel/repair requests, not just equal successive outputs."
+      },
+      {
+        "id": "RP-3",
+        "name": "test_reconcile_is_permutation_invariant",
+        "oracle": "Permute real native rows in multiple independent datasets without changing identities/cross-clock rules; compare canonical verdict/action facts."
+      },
+      {
+        "id": "RP-4",
+        "name": "test_required_read_failure_is_unknown_and_no_placement",
+        "oracle": "Vary which actual required native query fails or is missing across order/algo/position/full-account reads; UNKNOWN and zero placement."
+      },
+      {
+        "id": "RP-5",
+        "name": "test_worsening_evidence_cannot_release_entry_hold",
+        "oracle": "Engineering clarification proposed: for same scope/time and no fresh stable-resume proof, replace a complete fact by UNKNOWN/add unresolved quarantine or fault; independent blocked-scope/hold-set oracle must not become less restrictive. Do not use RiskCode enum ordinal as severity; exact partial order is to be pinned before property freeze."
+      }
+    ],
+    "native_plan_after_source_freeze": [
+      "Run source static/format/mypy and actual new scope/import/guard checks, retaining old scanner/grants.",
+      "ROOT runs first new E3 table/property source cohort on exact coherent archive after E2 integration/source qualification. Existing UserEvent133/VEN2450 not replayed absent a concrete changed dependency.",
+      "Required mutation semantics must be recovered or an explicit verification clarification/new catalogue adopted; baseline/full producer fault/designated CALL oracle/byte-exact restoration/fresh GREEN per released campaign. No kill credit from IDs alone.",
+      "P5-E3 authoritative GREEN on exact merge source + independent integrated implementation review and verified merge; the new model slice is not E13 or whole P5.",
+      "Final whole P5 three-property thorough exit remains V; do not claim it from E3 dev property passes."
+    ],
+    "property_rules": {
+      "source": {
+        "path": ".cache/p5-design/PLAN.md",
+        "lines": [
+          460,
+          469
+        ]
+      },
+      "single_P_file_3": "tests/unit/recon/test_reconcile_properties.py; properties only, no local max_examples override; independent Fraction/plain-dict oracle; native configured profiles; no estimated timing PASS",
+      "future_RP_1": "E13 adds real Recon/SimExchange convergence <=3 passes; not this pure model proof"
+    }
+  },
+  "mutation_inventory": {
+    "M5-31": {
+      "status": "UNKNOWN",
+      "meaning": "Not defined by primary PLAN occurrences or the only current p5-design file. No alias/kill assigned."
+    },
+    "M5-45": {
+      "status": "UNKNOWN",
+      "meaning": "Same bounded primary gap."
+    },
+    "M5-46": {
+      "status": "UNKNOWN",
+      "meaning": "Same bounded primary gap."
+    },
+    "M5-47": {
+      "status": "UNKNOWN",
+      "meaning": "Same bounded primary gap."
+    },
+    "M5-55": {
+      "status": "SEMANTIC_KNOWN_BINDING_PENDING",
+      "meaning": "Cross-type ordering by T instead of E. Preserve accepted event normalization; bind future recon buffered-event/read watermark consumer and an actual native oracle before fault release.",
+      "source": {
+        "path": ".cache/p5-design/PLAN.md",
+        "lines": [
+          1211,
+          1211
+        ]
+      }
+    },
+    "NEW_GUARD_SENT_D14": {
+      "status": "REQUIRED_TEXT_ONLY_NO_NUMERIC_ID",
+      "meaning": "gps treated as D14 despite actual SENT. Not aliased to an unknown M5 ID.",
+      "source": {
+        "path": ".cache/p5-design/PLAN.md",
+        "lines": [
+          2238,
+          2238
+        ]
+      }
+    },
+    "NEW_GUARD_WITHOUT_SENT": {
+      "status": "REQUIRED_TEXT_ONLY_NO_NUMERIC_ID",
+      "meaning": "gps exempted without sbox SENT. Not aliased to an unknown M5 ID.",
+      "source": {
+        "path": ".cache/p5-design/PLAN.md",
+        "lines": [
+          2238,
+          2238
+        ]
+      }
+    },
+    "bounded_search": "Canonical .cache/p5-design contains PLAN.md only; E3 and E13 list opaque IDs, and PLAN line4 mentions five original investigators without an actual linked report path. No transcripts/credentials/Git history read; no semantics invented. ROOT may adopt a truthful NEW source-bound catalogue later with original IDs explicitly UNKNOWN."
+  },
+  "integration_choices_for_ROOT_technical_review": [
+    {
+      "topic": "D6/D7 flat configuration reset vs older RC-O10 no-auto-fix",
+      "evidence": [
+        {
+          "path": ".cache/p5-design/PLAN.md",
+          "lines": [
+            878,
+            879
+          ]
+        },
+        {
+          "path": "docs/RECONCILIATION.md",
+          "lines": [
+            124,
+            124
+          ]
+        }
+      ],
+      "proposal": "Follow the explicit P5 pure D6/D7 branch: only flat plans a pre-entry setting request through ExecEngine; never change open position settings or modes. Record technical precedence/clarification before freeze; no user permission required for safe signature choice."
+    },
+    {
+      "topic": "REST/buffer cross-type order",
+      "evidence": [
+        {
+          "path": "docs/RECONCILIATION.md",
+          "lines": [
+            27,
+            27
+          ]
+        },
+        {
+          "path": ".cache/p5-design/PLAN.md",
+          "lines": [
+            912,
+            912
+          ]
+        },
+        {
+          "path": ".cache/p5-design/PLAN.md",
+          "lines": [
+            1211,
+            1211
+          ]
+        }
+      ],
+      "proposal": "Use event E for cross-type ordering/watermark semantics per RC-12 and M5-55; preserve raw T for per-type native semantics. PLAN S10 old T wording conflicts; do not silently implement it or reopen accepted normalizers."
+    },
+    {
+      "topic": "RP-5 precise partial order",
+      "evidence": [
+        {
+          "path": ".cache/p5-design/PLAN.md",
+          "lines": [
+            1209,
+            1209
+          ]
+        }
+      ],
+      "proposal": "Pin worsening-evidence/per-scope hold relation with independent oracle before property source acceptance; no ordinal severity from catalogue_order."
+    }
+  ],
+  "release_recommendation": "ROOT may now claim the NEW recon_model + NEW recon tests as one coherent source task on a dependency-aware branch. Freeze API/typed supplemental account facts, implement all D/RC/Q branches with explicit clocks/config. ROOT separately owns exact architectural metadata; independent integrated review after delivery. Opaque original mutation debt and future E13/runtime work remain explicit.",
+  "activities": {
+    "native": 0,
+    "docker": 0,
+    "pytest": 0,
+    "git_commands": 0,
+    "tracked_source_writes": 0,
+    "tracked_docs_writes": 0,
+    "router_calls": 0,
+    "paid_calls": 0,
+    "existing_cohort_replays": 0,
+    "cache_writes_only": true
+  }
+}

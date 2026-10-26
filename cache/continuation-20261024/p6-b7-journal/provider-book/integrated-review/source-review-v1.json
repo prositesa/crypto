@@ -1,0 +1,130 @@
+{
+  "schema": "PR22-ProviderBook-NEW2-integrated-independent-source-review-v1",
+  "status": "CLOSED_BOUNDED_SOURCE_REVIEW_FIRST_NATIVE23_PENDING",
+  "reviewer": "Codex /root/e2_integrated_review",
+  "source_ready_sha256": "aaa0c38c2b4826379d84b7771f2cbf2dc3bca16cdf21b8741bf5e311e665d190",
+  "NEW2_actual_and_frozen_pins": {
+    "src/trader/agent/brain/providers_state.py": {
+      "expected": "3cd736be68b8f265ecd18443ca07272882f1e9ea183da54fcb1a3396dda45234",
+      "actual": "3cd736be68b8f265ecd18443ca07272882f1e9ea183da54fcb1a3396dda45234",
+      "match": true,
+      "frozen_afterimage_match": true
+    },
+    "tests/unit/brain/test_provider_book.py": {
+      "expected": "a22e3fd8e9e2bdf2ca7fa904f0d8ead14c0d8fec630b22cf1120c2eb917ed7b2",
+      "actual": "a22e3fd8e9e2bdf2ca7fa904f0d8ead14c0d8fec630b22cf1120c2eb917ed7b2",
+      "match": true,
+      "frozen_afterimage_match": true
+    }
+  },
+  "frozen9_actual_pins": {
+    "src/trader/agent/brain/__init__.py": {
+      "expected": "a05cc289cf15cbd9eb809d026f08d5427d4ad58b4284690126ccfa945d42bcbf",
+      "actual": "a05cc289cf15cbd9eb809d026f08d5427d4ad58b4284690126ccfa945d42bcbf",
+      "match": true
+    },
+    "src/trader/agent/brain/journal.py": {
+      "expected": "f7fdcf16ef3877afd17817023dd3f7d4b2afc90dca0014d4c02b905835de4cfc",
+      "actual": "f7fdcf16ef3877afd17817023dd3f7d4b2afc90dca0014d4c02b905835de4cfc",
+      "match": true
+    },
+    "tests/unit/brain/test_journal.py": {
+      "expected": "c766e418eed1901549de4f511eecfce9ad86e86c60dccf5f45ccf1e790269276",
+      "actual": "c766e418eed1901549de4f511eecfce9ad86e86c60dccf5f45ccf1e790269276",
+      "match": true
+    },
+    "pyproject.toml": {
+      "expected": "3b41da6f2300511de712b2e2f074854f67b65e69f4d37472fc3b6ba86435f711",
+      "actual": "3b41da6f2300511de712b2e2f074854f67b65e69f4d37472fc3b6ba86435f711",
+      "match": true
+    },
+    "tests/architecture/rules/contracts.py": {
+      "expected": "e774bf41fb30ae4cefd9bcf7127ccd8b2ee491fae547d1ab06086f8704e723ff",
+      "actual": "e774bf41fb30ae4cefd9bcf7127ccd8b2ee491fae547d1ab06086f8704e723ff",
+      "match": true
+    },
+    "tests/architecture/test_import_contracts.py": {
+      "expected": "8492cc29b82d472f921c396ed580ccb5583358bae6e8c4d8ed4d109134578f0a",
+      "actual": "8492cc29b82d472f921c396ed580ccb5583358bae6e8c4d8ed4d109134578f0a",
+      "match": true
+    },
+    "tests/architecture/rules/scope_brain.py": {
+      "expected": "6964e07b6486f9269cece1ec8c9e2e1ecd8bd9264eccec94958cbc1f0f37c938",
+      "actual": "6964e07b6486f9269cece1ec8c9e2e1ecd8bd9264eccec94958cbc1f0f37c938",
+      "match": true
+    },
+    "tests/architecture/test_tripwires.py": {
+      "expected": "5cae53874b105c73280fd2f5d73566783b527da3461377d66bef6b0ab5f4c09c",
+      "actual": "5cae53874b105c73280fd2f5d73566783b527da3461377d66bef6b0ab5f4c09c",
+      "match": true
+    },
+    "tests/unit/brain/test_prep_grok.py": {
+      "expected": "ebc184306c4f6687e5ae16f74f3034c64e7236750aa9eb0fe2e4ab7426e9a741",
+      "actual": "ebc184306c4f6687e5ae16f74f3034c64e7236750aa9eb0fe2e4ab7426e9a741",
+      "match": true
+    }
+  },
+  "all_frozen9_byteexact": true,
+  "static3_result_sha256": "d35c81abbc8d57c516b8b32dc8fd84e975ee9584b3fd8f1ed115eedff07aab40",
+  "author_static3_exit0_verified_not_rerun": true,
+  "primary_plan_sha256": "ed391e9041ed8b6478da35196c33839acb5acb5c6c311302b0852dbca7ba8b2b",
+  "primary_scope": {
+    "C4_line111": "Core-owned hashchainedjournal and derived replay tables; no second account registry.",
+    "B7_lines948_985": "ProviderBook native peraccount states; fulllink/budget/settings/admin/runtime acceptance remains outsideNEW2."
+  },
+  "bounded_review": {
+    "actual_owner": "Exacttype BrainJournal construction; replay dispatched through actual class, no fakejournal protocol/DTO/verified flag substitute. BrainJournal.replay enforces held owner health/open state before returning verified durable native entries.",
+    "native_validation": "Every exact JournalEntry/native registered record is re-encoded and checked by existing verify_chain; native record validators, contenthash and previoushash linkage rechecked. No unchecked mapping hash or new codec/schema.",
+    "transition_context": "For each(provider,account includingNone), first.previous isNone and subsequent.previous is exact preceding native state. No inferred NEW state or invented transition matrix.",
+    "atomic_refusal": "Complete local projection validated before one MappingProxyType publication. Hash-valid wrongprevious raisesdatafreeJournalBroken and latches allviews. The old published map/raw bytes are preserved, not exposed as fresh afterfailure.",
+    "immutability": "Frozen existing nativeProviderStateRecord rows, immutable tuplehistories and copied MappingProxyType map. Stable sort(provider.value, accountNone beforevalidnonemptyid) and exactdistinct keys.",
+    "same_prefix": "rebuild replays the same authoritativeprefix without writes; sameprefix materializes equivalent immutable histories, and a realaddedtransition appears once afterrebuild. Old returnedtuples remain explicitly historicalprefix snapshots.",
+    "closed_broken_owner": "Getter/rebuild invoke BrainJournal.replay through class; closed or IOfailure-latched actualowner raisesbeforeview, with no stalecache fallback. Existing retainedJournal scope is qualified by exactproducer/config/contract9 pins, not re-executed.",
+    "digest": "Existing canonical_sha256 over sorted lastnative row bodies only; globalchain and semanticprevious checked first. Empty and explicitOK literaloracles independently reproduced withstdlib. Unrelated records still validate but do not alterprovider-onlydigest. This is not the complete laterB7CHECKPOINTstate.",
+    "no_authority": "Public methods are historicalrecordviews/rebuild only; no ready/may_call/active_account/activate, no statusproof/auth/identity collector, no provider/modelcall, no registry replacement or live transition producer."
+  },
+  "source_test_counts": {
+    "test_real_empty_journal_has_no_guessed_account_or_state_and_literal_digest": 1,
+    "test_actual_append_checkpoint_reopen_rebuilds_exact_native_rows_and_literal_state": 1,
+    "test_provider_account_and_provider_level_none_are_distinct_native_keys": 1,
+    "test_rebuild_is_idempotent_without_writes_and_publishes_one_added_transition": 1,
+    "test_wrong_previous_refuses_whole_rebuild_without_partial_publication_or_raw_repair": 1,
+    "test_missing_or_repeated_initial_context_is_not_inferred_or_silently_skipped": 2,
+    "test_unrelated_native_records_change_neither_provider_table_nor_state_digest": 1,
+    "test_only_actual_journal_owner_can_construct_book_not_dto_or_verified_flag": 6,
+    "test_closed_actual_journal_refuses_every_view_instead_of_serving_stale_state": 4,
+    "test_frozen_native_history_is_not_mutable_by_the_consumer": 1,
+    "test_broken_actual_journal_prevents_provider_views_even_with_an_old_valid_snapshot": 1,
+    "test_digest_refuses_non_native_or_invalid_chain_instead_of_hashing_an_unchecked_mapping": 3
+  },
+  "total_source_cases": 23,
+  "public_methods": [
+    "rebuild",
+    "state_record",
+    "history",
+    "snapshot"
+  ],
+  "independent_literal_digest_oracles": {
+    "empty": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "last_explicit_OK_body": "f46c4bdb61c307d529b47f7fc8a9102b136f89483fcc34804a52f6c07b80c319"
+  },
+  "dependency_context_pins": {
+    "src/trader_domain/brain_records.py": "17d0314b03bf8a93e4ea6152ad8dacbe64dc72a0f6ee23e0bd24a1fd04be355b",
+    "src/trader_domain/brain_catalog.py": "7c7a8caf90547b31ff9ff72fef54d6eef10d1b725c06a4984676042aac32a96e",
+    "src/trader_domain/brain_ids.py": "44d7ac801f00623f650e61aa66e483989a4e69cfd4d3b1a46185617e8503ccb5",
+    "src/trader_domain/canonical_json.py": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9",
+    "src/trader_domain/brain_identity.py": "8a019e5333ef2245ebc4eba28b69ba1bcc90449c559d4a22d1d0f6ed51e3ef8a",
+    "src/trader_domain/brain_wire.py": "5c128a457dbe77106df1c72ade443838147e1816bfbe91b2b59028b530119855"
+  },
+  "limitations": [
+    "No native result asserted here; ROOT FIRST23 and affected actualgraph/scope preflight remain separate.",
+    "Views are snapshots of lastcompletedrebuild, not an automatic live accountstatus/readiness stream. Composition owner must integrate actualnewprefix processing later.",
+    "FullProviderBook liveadmission/L8/release/canary/C5accountidentity/BrainAdmin/budgets/fullB7/P6 are OPEN.",
+    "No old59/B0/B6/UID/S09/OP4/E2/thorough40k replay."
+  ],
+  "findings": [],
+  "native_runs_product_imports_by_reviewer": 0,
+  "source_Git_docs_edits": 0,
+  "whole_ProviderBook_B7_P6_acceptance": false,
+  "next": "ROOT consumes bounded source review with frozen actualNEW2, FIRST23 actualLinux + newgraph/scope checks; retain59 source-qualified and reportnative outcomes exactly."
+}

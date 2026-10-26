@@ -1,0 +1,121 @@
+{
+  "status": "FROZEN_MINIMAL_ATTRIBUTION_SOURCE_FIX_STATIC_GREEN_FIRST_FIXED_NATIVE_PENDING",
+  "before_model_sha256": "492331571b5bdf1ec8e8de4f678f23e4e9c1700febfdf5053ef47715cd82c7eb",
+  "after_model_sha256": "800cfcbba3108124cc94813974d9ab9369b5bd1fdfc2f3c8a9fc2ff51d2b06ec",
+  "new_helper": "_attributable_trade",
+  "changed_existing_functions": [
+    "_protection_position",
+    "_compare_liquidation",
+    "_project_position"
+  ],
+  "full_module_inverse_bytes_exact": true,
+  "full_module_inverse_AST_exact": true,
+  "all_other_top_level_function_AST_exact": true,
+  "floor_verified_join_AST_exact": true,
+  "candidate46ca_vs_final800c_AST_exact": true,
+  "format_only_adjustment": "RUF021 explicit parentheses in already changed _project_position; initial static finding preserved; no AST change",
+  "test200e_unchanged": true,
+  "other_owned4_unchanged": [
+    {
+      "path": "tests/unit/recon/__init__.py",
+      "sha256": "65554370006609c399574bfcbfb79fbddbf78506d05dd165272a380e19506f8f"
+    },
+    {
+      "path": "tests/unit/recon/test_compare.py",
+      "sha256": "ad2443beccc0ba1b3801209ab8395a41d6daa4b2e126ea108d5c7427e3bb5900"
+    },
+    {
+      "path": "tests/unit/recon/test_quarantine.py",
+      "sha256": "d57cfbb500dccc15045759e1d751eb76fd01b47570946b1788e4feacb1956f8a"
+    },
+    {
+      "path": "tests/unit/recon/test_reconcile_properties.py",
+      "sha256": "399d06718a486c44ca2f8fd825517d84af037ac5aa2ac392c017b0d46ff642fc"
+    }
+  ],
+  "protected14_unchanged": true,
+  "actual_baseline": "ROOT 2permission-fixture PASS +2genuineownership FAIL raw56c9f49095792a24e0c5785267f0d71a5c1c90ef4066e70dca2d23d019d1f3c7 on761d0aa2/1439/ZIPe596f840; P2 later loop assertions/positives were not credited",
+  "effective_fixture_pins": [
+    {
+      "path": "tests/unit/recon/test_decisions.py",
+      "sha256": "200e3194e14e3501380616cb080804c3ab0f6ea0bfb20f775955372868729dcb",
+      "qualification": "actual effective fixture input pinned for first-fixed scope; no unchanged-behaviour claim from unchanged test AST"
+    },
+    {
+      "path": "tests/unit/recon/test_compare.py",
+      "sha256": "ad2443beccc0ba1b3801209ab8395a41d6daa4b2e126ea108d5c7427e3bb5900",
+      "qualification": "actual effective fixture input pinned for first-fixed scope; no unchanged-behaviour claim from unchanged test AST"
+    },
+    {
+      "path": "tests/unit/execution/test_trade_table.py",
+      "sha256": "71a7f4254ad954a9366fda4ee2a066de6f975d74dc27fd8397ec79aa83cbbda9",
+      "qualification": "actual effective fixture input pinned for first-fixed scope; no unchanged-behaviour claim from unchanged test AST"
+    },
+    {
+      "path": "tests/unit/execution/test_order_table.py",
+      "sha256": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380",
+      "qualification": "actual effective fixture input pinned for first-fixed scope; no unchanged-behaviour claim from unchanged test AST"
+    },
+    {
+      "path": "tests/unit/execution/test_venue_models.py",
+      "sha256": "ef6baa424060e81a40787b15cd106fa4c80c00fe39bb9ceaf51837742bfbd35e",
+      "qualification": "actual effective fixture input pinned for first-fixed scope; no unchanged-behaviour claim from unchanged test AST"
+    },
+    {
+      "path": "tests/unit/venues/test_venue_keys.py",
+      "sha256": "8fd0f475ab3013376ab99e9cd724d698b1f1c9f4e205829950b22929bf44aef7",
+      "qualification": "actual effective fixture input pinned for first-fixed scope; no unchanged-behaviour claim from unchanged test AST"
+    }
+  ],
+  "first_fixed_selectors": [
+    {
+      "selector": "tests/unit/recon/test_decisions.py::test_foreign_position_liquidation_drift_never_proposes_reduction",
+      "case_candidates": 1,
+      "effective_input_qualification": "ACTUALFAIL baseline; same local/actual native qty1, mark100/liq60, no active trade/journal; informationalD4 retained; then matching active trade/owned validstop positive reached only after repair"
+    },
+    {
+      "selector": "tests/unit/recon/test_decisions.py::test_account_projection_never_attributes_mismatched_active_trade",
+      "case_candidates": 1,
+      "effective_input_qualification": "ACTUALFAIL baseline at first side mismatch; four literal wrong-side/qty2/family/zerofill assertions and native owned positive must all reach after repair; foreign quantity/wallet stay present"
+    },
+    {
+      "selector": "tests/unit/recon/test_decisions.py::test_failed_store_never_becomes_missing_protection_or_a_placement",
+      "case_candidates": 1,
+      "effective_input_qualification": "Failed algo read returnsUNKNOWN before attribution; supplied activeTrade qty1/family/side/book/journal still native and isolated"
+    },
+    {
+      "selector": "tests/unit/recon/test_decisions.py::test_successful_empty_stores_propose_protection_for_attributable_position",
+      "case_candidates": 1,
+      "effective_input_qualification": "Native active OPENING trade qty1 BUY matches LONG qty1/FAMILY/scope and full journal binding; empty stores still propose PROTECT"
+    },
+    {
+      "selector": "tests/unit/recon/test_decisions.py::test_stop_requires_actual_missing_fields_and_valid_native_cover",
+      "case_candidates": 2,
+      "effective_input_qualification": "Same owned relation plus own stp binding; one missing native StopFact staysUNKNOWN, one supplied actual fact verifiesstop90"
+    },
+    {
+      "selector": "tests/unit/recon/test_decisions.py::test_wrong_side_undercoverage_profit_side_and_liquidation_are_invalid",
+      "case_candidates": 5,
+      "effective_input_qualification": "Matching owned position remains attributable before five actual stop-field invalidity variants; ownership fix must not hide invalid protection"
+    },
+    {
+      "selector": "tests/unit/recon/test_decisions.py::test_guard_sent_is_fully_scoped_and_tightest_stop_is_kept",
+      "case_candidates": 1,
+      "effective_input_qualification": "Matching activeTrade qty1 BUY with full entry journal and actual stop facts; SENTguardstop95 retained/core90duplicate handled by unchanged verified_join; guard is not D14"
+    },
+    {
+      "selector": "tests/unit/recon/test_decisions.py::test_foreign_position_is_in_account_risk_without_fabricated_wallet_or_trade",
+      "case_candidates": 1,
+      "effective_input_qualification": "No active trade/no journal; native actual LONGqty1 and explicit wallet25 supplement remain exposure, trade_ref/stopNone and unreconciled"
+    },
+    {
+      "selector": "tests/unit/recon/test_compare.py::test_unexplained_position_is_frozen_and_never_automatically_protected_or_closed",
+      "case_candidates": 1,
+      "effective_input_qualification": "No local owned trade, actual LONGqty1; new shared helper must not make unexplained foreign exposure writable"
+    }
+  ],
+  "first_fixed_case_candidates": 14,
+  "reuse_limit": "Affected old passing cases selected above require fresh evidence because attribution helper behaviour changed. No blanket unchanged-behaviour claim from test AST; original63/E2 not rerun by owner. ROOT qualifies immutable snapshot inputs/architecture before authoritative gate.",
+  "native_runs_by_owner": 0,
+  "remaining_debt": "All named E3 debt retained from implementation-v1/ready/unmet-plan-rows.json; withdrawn historicalfloor observation not made required debt."
+}

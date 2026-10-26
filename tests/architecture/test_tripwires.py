@@ -1431,8 +1431,8 @@ def test_linux_runtime_has_exact_local_network_grants_and_no_other_capability() 
     rows = [(row.path, row.rule, row.detail) for row in RUNTIME_GRANTS]
     assert rows == [
         ("src/trader/sys/service/server.py", "SCOPE-NET", "imports socket"),
-        ("src/trader/sys/service/server.py", "SCOPE-NET", "calls asyncio.open_unix_connection"),
-        ("src/trader/sys/service/server.py", "SCOPE-NET", "calls asyncio.start_unix_server"),
+        ("src/trader/sys/service/server.py", "SCOPE-NET", "calls open_unix_connection"),
+        ("src/trader/sys/service/server.py", "SCOPE-NET", "calls start_unix_server"),
     ]
     assert new_restricted_grants(BEFORE_LINUX_RUNTIME_GRANTS, RUNTIME_GRANTS) == list(
         RUNTIME_GRANTS

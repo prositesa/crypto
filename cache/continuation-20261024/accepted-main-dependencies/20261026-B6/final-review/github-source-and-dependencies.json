@@ -1,0 +1,343 @@
+{
+  "api": "GitHub connector read-only get_pr_info and compare_commits; no Git commands or remote mutation",
+  "branches": {
+    "B6": {
+      "pr": {
+        "url": "https://github.com/prositesa/crypto/pull/21",
+        "number": 21,
+        "state": "open",
+        "merged": false,
+        "draft": true,
+        "mergeable": false,
+        "base": "main",
+        "base_sha": "6cba3ed5d7bb3d456a696485fd7e3f14aba66cce",
+        "head": "codex/p6-b6-link",
+        "head_sha": "8dadf40584e21adb1d4b44641a307ea3deb89b8f",
+        "merge_commit_sha": null,
+        "merged_at": null,
+        "title": "Add authenticated Core brain link client and bounded frame lifecycle"
+      },
+      "gate_to_current": {
+        "repository_full_name": "prositesa/crypto",
+        "base": "b2946a7aeebdcc6dd0f9a482f0d8f8d8f4e9a628",
+        "head": "8dadf40584e21adb1d4b44641a307ea3deb89b8f",
+        "status": "ahead",
+        "ahead_by": 3,
+        "behind_by": 0,
+        "total_commits": 3,
+        "too_large": null,
+        "base_commit": {
+          "sha": "b2946a7aeebdcc6dd0f9a482f0d8f8d8f4e9a628",
+          "url": "https://api.github.com/repos/prositesa/crypto/commits/b2946a7aeebdcc6dd0f9a482f0d8f8d8f4e9a628",
+          "html_url": "https://github.com/prositesa/crypto/commit/b2946a7aeebdcc6dd0f9a482f0d8f8d8f4e9a628"
+        },
+        "merge_base_commit": {
+          "sha": "b2946a7aeebdcc6dd0f9a482f0d8f8d8f4e9a628",
+          "url": "https://api.github.com/repos/prositesa/crypto/commits/b2946a7aeebdcc6dd0f9a482f0d8f8d8f4e9a628",
+          "html_url": "https://github.com/prositesa/crypto/commit/b2946a7aeebdcc6dd0f9a482f0d8f8d8f4e9a628"
+        },
+        "files": [
+          {
+            "filename": "docs/HANDOFF.md",
+            "status": "modified",
+            "additions": 9,
+            "deletions": 9,
+            "changes": 18,
+            "previous_filename": null
+          }
+        ]
+      },
+      "PR19_merge_ancestry": {
+        "repository_full_name": "prositesa/crypto",
+        "base": "4d8fa9420db47e6e5c9ad13f1d057971b75acf32",
+        "head": "8dadf40584e21adb1d4b44641a307ea3deb89b8f",
+        "status": "ahead",
+        "ahead_by": 16,
+        "behind_by": 0,
+        "total_commits": 16,
+        "too_large": null,
+        "base_commit": {
+          "sha": "4d8fa9420db47e6e5c9ad13f1d057971b75acf32",
+          "url": "https://api.github.com/repos/prositesa/crypto/commits/4d8fa9420db47e6e5c9ad13f1d057971b75acf32",
+          "html_url": "https://github.com/prositesa/crypto/commit/4d8fa9420db47e6e5c9ad13f1d057971b75acf32"
+        },
+        "merge_base_commit": {
+          "sha": "4d8fa9420db47e6e5c9ad13f1d057971b75acf32",
+          "url": "https://api.github.com/repos/prositesa/crypto/commits/4d8fa9420db47e6e5c9ad13f1d057971b75acf32",
+          "html_url": "https://github.com/prositesa/crypto/commit/4d8fa9420db47e6e5c9ad13f1d057971b75acf32"
+        },
+        "files": [
+          {
+            "filename": "docs/HANDOFF.md",
+            "status": "modified",
+            "additions": 11,
+            "deletions": 11,
+            "changes": 22,
+            "previous_filename": null
+          },
+          {
+            "filename": "src/trader_domain/brain_wire.py",
+            "status": "modified",
+            "additions": 9,
+            "deletions": 1,
+            "changes": 10,
+            "previous_filename": null
+          },
+          {
+            "filename": "src/trader_harness/supervisor/link.py",
+            "status": "added",
+            "additions": 319,
+            "deletions": 0,
+            "changes": 319,
+            "previous_filename": null
+          },
+          {
+            "filename": "tests/architecture/rules/scope_brain.py",
+            "status": "modified",
+            "additions": 18,
+            "deletions": 3,
+            "changes": 21,
+            "previous_filename": null
+          },
+          {
+            "filename": "tests/unit/brain/test_link_client.py",
+            "status": "added",
+            "additions": 374,
+            "deletions": 0,
+            "changes": 374,
+            "previous_filename": null
+          },
+          {
+            "filename": "tests/unit/brain/test_prep_grok.py",
+            "status": "modified",
+            "additions": 6,
+            "deletions": 0,
+            "changes": 6,
+            "previous_filename": null
+          }
+        ]
+      }
+    },
+    "B7": {
+      "pr": {
+        "url": "https://github.com/prositesa/crypto/pull/22",
+        "number": 22,
+        "state": "open",
+        "merged": false,
+        "draft": true,
+        "mergeable": false,
+        "base": "main",
+        "base_sha": "6cba3ed5d7bb3d456a696485fd7e3f14aba66cce",
+        "head": "codex/p6-b7-journal",
+        "head_sha": "b40c39f0182a5818358af3138895391cb1a6b86d",
+        "merge_commit_sha": null,
+        "merged_at": null,
+        "title": "Add durable Core brain journal and provider state replay"
+      },
+      "gate_to_current": {
+        "repository_full_name": "prositesa/crypto",
+        "base": "dd628238bb16fa095a4047edccf758b5ab3f4972",
+        "head": "b40c39f0182a5818358af3138895391cb1a6b86d",
+        "status": "ahead",
+        "ahead_by": 3,
+        "behind_by": 0,
+        "total_commits": 3,
+        "too_large": null,
+        "base_commit": {
+          "sha": "dd628238bb16fa095a4047edccf758b5ab3f4972",
+          "url": "https://api.github.com/repos/prositesa/crypto/commits/dd628238bb16fa095a4047edccf758b5ab3f4972",
+          "html_url": "https://github.com/prositesa/crypto/commit/dd628238bb16fa095a4047edccf758b5ab3f4972"
+        },
+        "merge_base_commit": {
+          "sha": "dd628238bb16fa095a4047edccf758b5ab3f4972",
+          "url": "https://api.github.com/repos/prositesa/crypto/commits/dd628238bb16fa095a4047edccf758b5ab3f4972",
+          "html_url": "https://github.com/prositesa/crypto/commit/dd628238bb16fa095a4047edccf758b5ab3f4972"
+        },
+        "files": [
+          {
+            "filename": "docs/HANDOFF.md",
+            "status": "modified",
+            "additions": 9,
+            "deletions": 9,
+            "changes": 18,
+            "previous_filename": null
+          }
+        ]
+      },
+      "PR19_merge_ancestry": {
+        "repository_full_name": "prositesa/crypto",
+        "base": "4d8fa9420db47e6e5c9ad13f1d057971b75acf32",
+        "head": "b40c39f0182a5818358af3138895391cb1a6b86d",
+        "status": "ahead",
+        "ahead_by": 23,
+        "behind_by": 0,
+        "total_commits": 23,
+        "too_large": null,
+        "base_commit": {
+          "sha": "4d8fa9420db47e6e5c9ad13f1d057971b75acf32",
+          "url": "https://api.github.com/repos/prositesa/crypto/commits/4d8fa9420db47e6e5c9ad13f1d057971b75acf32",
+          "html_url": "https://github.com/prositesa/crypto/commit/4d8fa9420db47e6e5c9ad13f1d057971b75acf32"
+        },
+        "merge_base_commit": {
+          "sha": "4d8fa9420db47e6e5c9ad13f1d057971b75acf32",
+          "url": "https://api.github.com/repos/prositesa/crypto/commits/4d8fa9420db47e6e5c9ad13f1d057971b75acf32",
+          "html_url": "https://github.com/prositesa/crypto/commit/4d8fa9420db47e6e5c9ad13f1d057971b75acf32"
+        },
+        "files": [
+          {
+            "filename": "docs/HANDOFF.md",
+            "status": "modified",
+            "additions": 11,
+            "deletions": 11,
+            "changes": 22,
+            "previous_filename": null
+          },
+          {
+            "filename": "pyproject.toml",
+            "status": "modified",
+            "additions": 15,
+            "deletions": 0,
+            "changes": 15,
+            "previous_filename": null
+          },
+          {
+            "filename": "src/trader/agent/brain/__init__.py",
+            "status": "added",
+            "additions": 5,
+            "deletions": 0,
+            "changes": 5,
+            "previous_filename": null
+          },
+          {
+            "filename": "src/trader/agent/brain/journal.py",
+            "status": "added",
+            "additions": 388,
+            "deletions": 0,
+            "changes": 388,
+            "previous_filename": null
+          },
+          {
+            "filename": "src/trader/agent/brain/providers_state.py",
+            "status": "added",
+            "additions": 150,
+            "deletions": 0,
+            "changes": 150,
+            "previous_filename": null
+          },
+          {
+            "filename": "src/trader_domain/brain_wire.py",
+            "status": "modified",
+            "additions": 9,
+            "deletions": 1,
+            "changes": 10,
+            "previous_filename": null
+          },
+          {
+            "filename": "src/trader_harness/supervisor/link.py",
+            "status": "added",
+            "additions": 319,
+            "deletions": 0,
+            "changes": 319,
+            "previous_filename": null
+          },
+          {
+            "filename": "tests/architecture/rules/contracts.py",
+            "status": "modified",
+            "additions": 24,
+            "deletions": 0,
+            "changes": 24,
+            "previous_filename": null
+          },
+          {
+            "filename": "tests/architecture/rules/scope_brain.py",
+            "status": "modified",
+            "additions": 23,
+            "deletions": 6,
+            "changes": 29,
+            "previous_filename": null
+          },
+          {
+            "filename": "tests/architecture/test_import_contracts.py",
+            "status": "modified",
+            "additions": 58,
+            "deletions": 1,
+            "changes": 59,
+            "previous_filename": null
+          },
+          {
+            "filename": "tests/architecture/test_tripwires.py",
+            "status": "modified",
+            "additions": 1,
+            "deletions": 0,
+            "changes": 1,
+            "previous_filename": null
+          },
+          {
+            "filename": "tests/unit/brain/test_journal.py",
+            "status": "added",
+            "additions": 595,
+            "deletions": 0,
+            "changes": 595,
+            "previous_filename": null
+          },
+          {
+            "filename": "tests/unit/brain/test_link_client.py",
+            "status": "added",
+            "additions": 374,
+            "deletions": 0,
+            "changes": 374,
+            "previous_filename": null
+          },
+          {
+            "filename": "tests/unit/brain/test_prep_grok.py",
+            "status": "modified",
+            "additions": 7,
+            "deletions": 0,
+            "changes": 7,
+            "previous_filename": null
+          },
+          {
+            "filename": "tests/unit/brain/test_provider_book.py",
+            "status": "added",
+            "additions": 373,
+            "deletions": 0,
+            "changes": 373,
+            "previous_filename": null
+          }
+        ]
+      }
+    }
+  },
+  "merged_dependencies": {
+    "13": {
+      "url": "https://github.com/prositesa/crypto/pull/13",
+      "number": 13,
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "mergeable": false,
+      "base": "main",
+      "base_sha": "46ad74875a41c35adcb00450d07116380923c953",
+      "head": "kimi/p6-chatgpt-provider",
+      "head_sha": "5f2213c5f3d4d5ddc877cf9198874f67509a33ee",
+      "merge_commit_sha": "83587ae7da87a87ffcbfe1a2930762dd6b461e36",
+      "merged_at": "2026-10-26T02:48:40Z",
+      "title": "Add provider protocols, attestd fault transport and verified Grok S09 fixture"
+    },
+    "19": {
+      "url": "https://github.com/prositesa/crypto/pull/19",
+      "number": 19,
+      "state": "closed",
+      "merged": true,
+      "draft": false,
+      "mergeable": false,
+      "base": "main",
+      "base_sha": "83587ae7da87a87ffcbfe1a2930762dd6b461e36",
+      "head": "codex/p6-sf1-read",
+      "head_sha": "ff9c30fc7517b0e2024bcc456971328f1dc762cb",
+      "merge_commit_sha": "4d8fa9420db47e6e5c9ad13f1d057971b75acf32",
+      "merged_at": "2026-10-26T02:54:26Z",
+      "title": "Add verified shared-file reads and atomic writes for SF1"
+    }
+  }
+}

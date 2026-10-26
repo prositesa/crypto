@@ -1,0 +1,18 @@
+{
+  "head": "d1d68befe251d25566c3e86b5fa5d0e126c7085c",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-L8-UID-AND-RECORDED-SOURCE\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-L8-UID-AND-RECORDED-FIRST",
+    "--",
+    "tests/unit/config/test_service_keys.py::test_invalid_or_foreign_peer_uids_never_enter_core_policy",
+    "tests/unit/config/test_service_keys.py::test_core_peer_policy_is_only_the_explicit_privileged_subset",
+    "tests/unit/config/test_service_keys.py::test_legacy_bootstrap_gains_only_frozen_safe_l8_defaults",
+    "tests/integration/service/test_market_loopback.py::test_recorded_loopback_obeys_the_actual_kernel_uid"
+  ]
+}

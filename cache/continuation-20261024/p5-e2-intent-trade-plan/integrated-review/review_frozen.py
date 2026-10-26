@@ -46,7 +46,7 @@ historical=lambda b:[l for l in decode(b).splitlines() if 'NTFS' in l or 'FlushF
 oldbody=decode(docbefore).split('## Amendments 2026-10-09',1)[1]
 newbody=decode(docafter).split('Source: `spec/readme-answers.md`',1)[1]
 oldbody=oldbody.split('Source: `spec/readme-answers.md`',1)[1]
-dependencies=['src/trader_domain/venue_models.py','src/trader_domain/exec_ids.py','src/trader_domain/risk_verdict.py','src/trader_domain/risk_intent.py','src/trader_domain/guard_wire.py','src/trader_domain/risk_spec.py','src/trader_domain/exchange_models.py','src/trader_domain/outcomes.py','tests/unit/execution/test_order_table.py','tests/unit/execution/test_algo_table.py','tests/unit/risk/support.py']
+dependencies=['src/trader_domain/venue_models.py','src/trader_domain/exec_ids.py','src/trader_domain/risk_verdict.py','src/trader_domain/risk_intent.py','src/trader_domain/guard_wire.py','src/trader_domain/risk_inputs.py','src/trader_domain/contract_family.py','src/trader_domain/venues.py','src/trader_domain/user_events.py','src/trader_domain/exchange_models.py','src/trader_domain/outcomes.py','tests/unit/execution/test_order_table.py','tests/unit/execution/test_algo_table.py','tests/unit/risk/support.py']
 proof={
  'schema':'E2-integrated-review-source-proof-v1',
  'reviewer':'Codex /root/e2_integrated_review',
@@ -66,3 +66,4 @@ proof={
 }
 (out/'source-proof.json').write_text(json.dumps(proof,indent=2)+'\n',encoding='utf-8')
 print(json.dumps({'pins_match':all(x['match'] for x in pins.values()),'namespace':{k:v for k,v in proof['namespace'].items() if k!='new_names'},'properties':proof['old_properties'],'doc':proof['doc'],'proof_sha256':sha((out/'source-proof.json').read_bytes())},indent=2))
+

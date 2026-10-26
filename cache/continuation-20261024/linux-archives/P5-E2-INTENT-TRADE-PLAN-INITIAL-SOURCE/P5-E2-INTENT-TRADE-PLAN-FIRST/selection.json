@@ -1,0 +1,28 @@
+{
+  "source": "e10b26461fc031d7431a7e7f2669cb78ec9eac12",
+  "pins": 1335,
+  "actualWTbyteexact": true,
+  "leg": "A",
+  "nodes": [
+    "tests/unit/execution/test_intent_table.py",
+    "tests/unit/execution/test_trade_table.py",
+    "tests/unit/execution/test_plan.py",
+    "tests/architecture/test_venue_static.py"
+  ],
+  "argv": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E2-INTENT-TRADE-PLAN-INITIAL-SOURCE\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "A",
+    "--label",
+    "P5-E2-INTENT-TRADE-PLAN-FIRST",
+    "--",
+    "tests/unit/execution/test_intent_table.py",
+    "tests/unit/execution/test_trade_table.py",
+    "tests/unit/execution/test_plan.py",
+    "tests/architecture/test_venue_static.py"
+  ],
+  "autoretry": false
+}

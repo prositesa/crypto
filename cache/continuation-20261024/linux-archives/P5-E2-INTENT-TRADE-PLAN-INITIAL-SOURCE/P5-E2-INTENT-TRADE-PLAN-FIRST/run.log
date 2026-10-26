@@ -1,0 +1,285 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_intent_table.py tests/unit/execution/test_trade_table.py tests/unit/execution/test_plan.py tests/architecture/test_venue_static.py
+.......FFFFF.....................................F.F.................... [ 34%]
+........................................................................ [ 69%]
+................................................................         [100%]
+=================================== FAILURES ===================================
+_____ test_unknown_primary_keeps_intent_dispatched_and_reservation_frozen ______
+
+    def test_unknown_primary_keeps_intent_dispatched_and_reservation_frozen() -> None:
+        own = approved()
+        sent, _ = m.intent_step(own, tx(own))
+        assert sent.request is not None
+>       primary = normal.order(m.OrderState.UNKNOWN, client_id=sent.request.client_id)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_intent_table.py:142: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/test_order_table.py:107: in order
+    return machine.OrderRecord(
+<string>:23: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.scope) is not VenueScope
+            or type(self.key) is not InstrumentKey
+            or type(self.family) is not ContractFamily
+            or self.key.segment is not self.scope.segment
+            or type(self.client_id) is not str
+            or OWN_CLIENT_ID_RE.fullmatch(self.client_id) is None
+            or self.client_id[3] != _BOOK_LETTER[self.scope.book]
+            or not _decimal(self.quantity)
+            or self.quantity <= 0
+            or not _decimal(self.cumulative_quantity)
+            or not _uint(self.settle_window_ns)
+            or (self.state is not None and type(self.state) is not OrderState)
+            or type(self.pending_op) is not PendingOp
+        ):
+>           raise ValueError("E2_INVALID_ORDER")
+E           ValueError: E2_INVALID_ORDER
+
+src/trader_domain/exec_machine.py:207: ValueError
+_____ test_positive_fill_cannot_complete_without_verified_protection_query _____
+
+    def test_positive_fill_cannot_complete_without_verified_protection_query() -> None:
+        own = approved()
+        sent, _ = m.intent_step(own, tx(own))
+        assert sent.request is not None
+>       primary = normal.order(
+            m.OrderState.FILLED, client_id=sent.request.client_id, last_source=m.EvidenceSource.QUERY
+        )
+
+tests/unit/execution/test_intent_table.py:154: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/test_order_table.py:107: in order
+    return machine.OrderRecord(
+<string>:23: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen....QUERY: 'Q'>, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.scope) is not VenueScope
+            or type(self.key) is not InstrumentKey
+            or type(self.family) is not ContractFamily
+            or self.key.segment is not self.scope.segment
+            or type(self.client_id) is not str
+            or OWN_CLIENT_ID_RE.fullmatch(self.client_id) is None
+            or self.client_id[3] != _BOOK_LETTER[self.scope.book]
+            or not _decimal(self.quantity)
+            or self.quantity <= 0
+            or not _decimal(self.cumulative_quantity)
+            or not _uint(self.settle_window_ns)
+            or (self.state is not None and type(self.state) is not OrderState)
+            or type(self.pending_op) is not PendingOp
+        ):
+>           raise ValueError("E2_INVALID_ORDER")
+E           ValueError: E2_INVALID_ORDER
+
+src/trader_domain/exec_machine.py:207: ValueError
+_______ test_zero_fill_failed_primary_is_failed_not_completed[REJECTED] ________
+
+state = <OrderState.REJECTED: 'REJECTED'>
+
+    @pytest.mark.parametrize("state", [m.OrderState.REJECTED, m.OrderState.ABSENT])
+    def test_zero_fill_failed_primary_is_failed_not_completed(state: m.OrderState) -> None:
+        own = approved()
+        sent, _ = m.intent_step(own, tx(own))
+        assert sent.request is not None
+>       primary = normal.order(state, client_id=sent.request.client_id)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_intent_table.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/test_order_table.py:107: in order
+    return machine.OrderRecord(
+<string>:23: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.scope) is not VenueScope
+            or type(self.key) is not InstrumentKey
+            or type(self.family) is not ContractFamily
+            or self.key.segment is not self.scope.segment
+            or type(self.client_id) is not str
+            or OWN_CLIENT_ID_RE.fullmatch(self.client_id) is None
+            or self.client_id[3] != _BOOK_LETTER[self.scope.book]
+            or not _decimal(self.quantity)
+            or self.quantity <= 0
+            or not _decimal(self.cumulative_quantity)
+            or not _uint(self.settle_window_ns)
+            or (self.state is not None and type(self.state) is not OrderState)
+            or type(self.pending_op) is not PendingOp
+        ):
+>           raise ValueError("E2_INVALID_ORDER")
+E           ValueError: E2_INVALID_ORDER
+
+src/trader_domain/exec_machine.py:207: ValueError
+________ test_zero_fill_failed_primary_is_failed_not_completed[ABSENT] _________
+
+state = <OrderState.ABSENT: 'ABSENT'>
+
+    @pytest.mark.parametrize("state", [m.OrderState.REJECTED, m.OrderState.ABSENT])
+    def test_zero_fill_failed_primary_is_failed_not_completed(state: m.OrderState) -> None:
+        own = approved()
+        sent, _ = m.intent_step(own, tx(own))
+        assert sent.request is not None
+>       primary = normal.order(state, client_id=sent.request.client_id)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/execution/test_intent_table.py:169: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/test_order_table.py:107: in order
+    return machine.OrderRecord(
+<string>:23: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen..._source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.scope) is not VenueScope
+            or type(self.key) is not InstrumentKey
+            or type(self.family) is not ContractFamily
+            or self.key.segment is not self.scope.segment
+            or type(self.client_id) is not str
+            or OWN_CLIENT_ID_RE.fullmatch(self.client_id) is None
+            or self.client_id[3] != _BOOK_LETTER[self.scope.book]
+            or not _decimal(self.quantity)
+            or self.quantity <= 0
+            or not _decimal(self.cumulative_quantity)
+            or not _uint(self.settle_window_ns)
+            or (self.state is not None and type(self.state) is not OrderState)
+            or type(self.pending_op) is not PendingOp
+        ):
+>           raise ValueError("E2_INVALID_ORDER")
+E           ValueError: E2_INVALID_ORDER
+
+src/trader_domain/exec_machine.py:207: ValueError
+__ test_completed_requires_matching_terminal_query_and_current_verified_cover __
+
+    def test_completed_requires_matching_terminal_query_and_current_verified_cover() -> None:
+        own = approved()
+        sent, _ = m.intent_step(own, tx(own))
+        assert sent.request is not None
+        assert sent.approval is not None
+        assert isinstance(sent.request, OrderRequest)
+        assert isinstance(sent.approval, ApprovedOrderIntent)
+        quantity = sent.request.quantity
+>       primary = normal.order(
+            m.OrderState.FILLED,
+            client_id=sent.request.client_id,
+            quantity=quantity,
+            cumulative_quantity=quantity,
+            order_id="native-primary",
+            last_source=m.EvidenceSource.QUERY,
+            last_observed_mono_ns=trades.NOW,
+        )
+
+tests/unit/execution/test_intent_table.py:182: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/execution/test_order_table.py:107: in order
+    return machine.OrderRecord(
+<string>:23: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVen...QUERY: 'Q'>, last_exchange_ms=None, last_observed_mono_ns=10000, verification_due_mono_ns=None, expiry_reason_raw=None)
+
+    def __post_init__(self) -> None:
+        if (
+            type(self.scope) is not VenueScope
+            or type(self.key) is not InstrumentKey
+            or type(self.family) is not ContractFamily
+            or self.key.segment is not self.scope.segment
+            or type(self.client_id) is not str
+            or OWN_CLIENT_ID_RE.fullmatch(self.client_id) is None
+            or self.client_id[3] != _BOOK_LETTER[self.scope.book]
+            or not _decimal(self.quantity)
+            or self.quantity <= 0
+            or not _decimal(self.cumulative_quantity)
+            or not _uint(self.settle_window_ns)
+            or (self.state is not None and type(self.state) is not OrderState)
+            or type(self.pending_op) is not PendingOp
+        ):
+>           raise ValueError("E2_INVALID_ORDER")
+E           ValueError: E2_INVALID_ORDER
+
+src/trader_domain/exec_machine.py:207: ValueError
+__ test_system_intent_binds_existing_native_ids_and_never_mints_risk_approval __
+
+    def test_system_intent_binds_existing_native_ids_and_never_mints_risk_approval() -> None:
+        key = make_intent().intent_key.model_copy(
+            update={
+                "action": IntentAction.CLOSE,
+                "trade_ref": "trd_" + "0" * 26,
+            }
+        )
+        dispatch_key = DispatchKey(trade_intent_id(key), DispatchPurpose.EMERGENCY, 0, 0)
+        ordinary = dispatch().request
+        assert ordinary.envelope is not None
+>       request = type(ordinary).model_validate(
+            ordinary.model_copy(
+                update={
+                    "dispatch_key": dispatch_key,
+                    "side": Side.SELL,
+                    "reduce_only": True,
+                    "stp": StpMode.EXPIRE_MAKER,
+                    "client_id": client_id(
+                        dispatch_key, ClientIdRole.EMG, BookLetter.LIVE, key.venue, 0
+                    ),
+                    "envelope": replace(
+                        ordinary.envelope, origin=GateOrigin.SYSTEM, effect=GateEffect.RISK_REDUCING
+                    ),
+                }
+            ),
+            strict=True,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for OrderRequest
+E         Value error, client id and request must name the same book [type=value_error, input_value=OrderRequest(scope=VenueS...=None, reduce_only=True), input_type=OrderRequest]
+E           For further information visit https://errors.pydantic.dev/2.13/v/value_error
+
+tests/unit/execution/test_plan.py:280: ValidationError
+_______ test_protection_plan_uses_actual_position_and_unique_owned_fills _______
+
+    def test_protection_plan_uses_actual_position_and_unique_owned_fills() -> None:
+        context, fills, caps = protection_context()
+        result = plan.plan_protection(context, fills, caps)
+>       assert isinstance(result, plan.ProtectionPlan)
+E       AssertionError: assert False
+E        +  where False = isinstance(Refusal(code=<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>), <class 'trader_domain.exec_plan.ProtectionPlan'>)
+E        +    where <class 'trader_domain.exec_plan.ProtectionPlan'> = plan.ProtectionPlan
+
+tests/unit/execution/test_plan.py:388: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_intent_table.py::test_unknown_primary_keeps_intent_dispatched_and_reservation_frozen
+FAILED tests/unit/execution/test_intent_table.py::test_positive_fill_cannot_complete_without_verified_protection_query
+FAILED tests/unit/execution/test_intent_table.py::test_zero_fill_failed_primary_is_failed_not_completed[REJECTED]
+FAILED tests/unit/execution/test_intent_table.py::test_zero_fill_failed_primary_is_failed_not_completed[ABSENT]
+FAILED tests/unit/execution/test_intent_table.py::test_completed_requires_matching_terminal_query_and_current_verified_cover
+FAILED tests/unit/execution/test_plan.py::test_system_intent_binds_existing_native_ids_and_never_mints_risk_approval
+FAILED tests/unit/execution/test_plan.py::test_protection_plan_uses_actual_position_and_unique_owned_fills
+7 failed, 201 passed in 17.38s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T00:40:57.322213+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 133208, "steps": {"snapshot": {"exit": 0, "seconds": 20.0, "tail": "{\"files\": 1335, \"directories\": 139, \"skipped\": 0}", "files": 1335, "directories": 139, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 19.1, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 7, "passed": 201}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_intent_table.py::test_unknown_primary_keeps_intent_dispatched_and_reservation_frozen", "kind": "failed", "fingerprint": "e6c43acaa6ebb7792fd00c1a1b9be4eca7bde8cdda3db5900c4475290aaee0fd", "lines": ["E           ValueError: E2_INVALID_ORDER"]}, {"id": "tests/unit/execution/test_intent_table.py::test_positive_fill_cannot_complete_without_verified_protection_query", "kind": "failed", "fingerprint": "e6c43acaa6ebb7792fd00c1a1b9be4eca7bde8cdda3db5900c4475290aaee0fd", "lines": ["E           ValueError: E2_INVALID_ORDER"]}, {"id": "tests/unit/execution/test_intent_table.py::test_zero_fill_failed_primary_is_failed_not_completed[REJECTED]", "kind": "failed", "fingerprint": "e6c43acaa6ebb7792fd00c1a1b9be4eca7bde8cdda3db5900c4475290aaee0fd", "lines": ["E           ValueError: E2_INVALID_ORDER"]}, {"id": "tests/unit/execution/test_intent_table.py::test_zero_fill_failed_primary_is_failed_not_completed[ABSENT]", "kind": "failed", "fingerprint": "e6c43acaa6ebb7792fd00c1a1b9be4eca7bde8cdda3db5900c4475290aaee0fd", "lines": ["E           ValueError: E2_INVALID_ORDER"]}, {"id": "tests/unit/execution/test_intent_table.py::test_completed_requires_matching_terminal_query_and_current_verified_cover", "kind": "failed", "fingerprint": "e6c43acaa6ebb7792fd00c1a1b9be4eca7bde8cdda3db5900c4475290aaee0fd", "lines": ["E           ValueError: E2_INVALID_ORDER"]}, {"id": "tests/unit/execution/test_plan.py::test_system_intent_binds_existing_native_ids_and_never_mints_risk_approval", "kind": "failed", "fingerprint": "b6d8375dc7a03d0b46d0a1c8ad901815122c888e19784c089c78eb5bce10cdb3", "lines": ["E       pydantic_core._pydantic_core.ValidationError: 1 validation error for OrderRequest", "E         Value error, client id and request must name the same book [type=value_error, input_value=OrderRequest(scope=VenueS...=None, reduce_only=True), input_type=OrderRequest]", "E           For further information visit https://errors.pydantic.dev/2.13/v/value_error"]}, {"id": "tests/unit/execution/test_plan.py::test_protection_plan_uses_actual_position_and_unique_owned_fills", "kind": "failed", "fingerprint": "9c4bb0cbf1b7a75b05b4bc75eb8827eff619814ab94ef61e2e76ad1e17bcfc43", "lines": ["E       AssertionError: assert False", "E        +  where False = isinstance(Refusal(code=<RiskCode.CALC_FAILURE: 'RISK.CALC_FAILURE'>), <class 'trader_domain.exec_plan.ProtectionPlan'>)", "E        +    where <class 'trader_domain.exec_plan.ProtectionPlan'> = plan.ProtectionPlan"]}], "skips": {}}}}}
+  - step pytest-A failed with exit 1
+  - failed: tests/unit/execution/test_intent_table.py::test_unknown_primary_keeps_intent_dispatched_and_reservation_frozen
+  - failed: tests/unit/execution/test_intent_table.py::test_positive_fill_cannot_complete_without_verified_protection_query
+  - failed: tests/unit/execution/test_intent_table.py::test_zero_fill_failed_primary_is_failed_not_completed[REJECTED]
+  - failed: tests/unit/execution/test_intent_table.py::test_zero_fill_failed_primary_is_failed_not_completed[ABSENT]
+  - failed: tests/unit/execution/test_intent_table.py::test_completed_requires_matching_terminal_query_and_current_verified_cover
+  - failed: tests/unit/execution/test_plan.py::test_system_intent_binds_existing_native_ids_and_never_mints_risk_approval
+  - failed: tests/unit/execution/test_plan.py::test_protection_plan_uses_actual_position_and_unique_owned_fills
+RED P5-E2-INTENT-TRADE-PLAN-FIRST: pytest-A: 8 finding(s)

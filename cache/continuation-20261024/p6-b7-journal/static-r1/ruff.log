@@ -1,0 +1,251 @@
+error-suffix-on-exception-name: Exception name `JournalBroken` should be named with an Error suffix
+  --> src\trader\agent\brain\journal.py:61:7
+   |
+61 | class JournalBroken(RuntimeError):
+   |       ^^^^^^^^^^^^^
+62 |     """A fixed, data-free refusal; composition disables the brain, never the hub."""
+   |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> src\trader\agent\brain\journal.py:134:17
+    |
+132 |             info = os.fstat(self._dir_fd)
+133 |             if info.st_uid != os.geteuid() or stat.S_IMODE(info.st_mode) & 0o077:
+134 |                 raise JournalBroken
+    |                 ^^^^^^^^^^^^^^^^^^^
+135 |             fcntl.flock(self._dir_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+136 |             self._restore()
+    |
+
+blind-except: Do not catch blind exception: `Exception`
+   --> src\trader\agent\brain\journal.py:137:16
+    |
+135 |             fcntl.flock(self._dir_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+136 |             self._restore()
+137 |         except Exception:
+    |                ^^^^^^^^^
+138 |             self._broken = True
+139 |             self.close()
+    |
+
+blind-except: Do not catch blind exception: `Exception`
+   --> src\trader\agent\brain\journal.py:180:16
+    |
+178 |             self._day_for(day, now)
+179 |             return self._append(native)
+180 |         except Exception:
+    |                ^^^^^^^^^
+181 |             self._broken = True
+182 |             raise JournalBroken from None
+    |
+
+blind-except: Do not catch blind exception: `Exception`
+   --> src\trader\agent\brain\journal.py:194:16
+    |
+192 |             self._day_for(day, now)
+193 |             return self._checkpoint(now)
+194 |         except Exception:
+    |                ^^^^^^^^^
+195 |             self._broken = True
+196 |             raise JournalBroken from None
+    |
+
+os-listdir: Use `pathlib.Path.iterdir()` instead.
+   --> src\trader\agent\brain\journal.py:238:60
+    |
+237 |     def _restore(self) -> None:
+238 |         names = sorted((_name_day(name), name) for name in os.listdir(self._directory()))
+    |                                                            ^^^^^^^^^^
+239 |         for index, (day, name) in enumerate(names):
+240 |             old_tip = self.tip
+    |
+help: Replace with `Path(...).iterdir()`
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\brain\test_journal.py:108:101
+    |
+108 | def test_append_is_native_hash_chain_and_actual_reopen_preserves_literal_state(tmp_path: Path) -> None:
+    |                                                                                                     ^^^
+109 |     clock = ManualClock(START_NS)
+110 |     with BrainJournal.open(tmp_path, clock, state_digest=state_digest) as owner:
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\brain\test_journal.py:111:9
+    |
+109 |     clock = ManualClock(START_NS)
+110 |     with BrainJournal.open(tmp_path, clock, state_digest=state_digest) as owner:
+111 |         assert owner.replay() == () and owner.tip == GENESIS_HASH
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+112 |         first = owner.append(transition(clock))
+113 |         second = owner.append(transition(clock, ProviderBookState.NEW, ProviderBookState.OK))
+    |
+help: Break down assertion into multiple parts
+    |
+110 |     with BrainJournal.open(tmp_path, clock, state_digest=state_digest) as owner:
+    -         assert owner.replay() == () and owner.tip == GENESIS_HASH
+111 +         assert owner.replay() == ()
+112 +         assert owner.tip == GENESIS_HASH
+113 |         first = owner.append(transition(clock))
+    |
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\brain\test_journal.py:203:45
+    |
+202 |     monkeypatch.setattr(journal, "_write", partial_then_fail)
+203 |     with pytest.raises(JournalBroken, match="^JOURNAL_BROKEN$"):
+    |                                             ^^^^^^^^^^^^^^^^^^
+204 |         owner.append(admin(clock))
+205 |     assert owner.broken
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\brain\test_journal.py:216:5
+    |
+214 |     owner.close()
+215 |     damaged = path.read_bytes()
+216 |     assert damaged.startswith(before) and len(damaged) == len(before) + 31
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+217 |     with pytest.raises(JournalBroken):
+218 |         BrainJournal.open(tmp_path, clock, state_digest=state_digest)
+    |
+help: Break down assertion into multiple parts
+    |
+215 |     damaged = path.read_bytes()
+    -     assert damaged.startswith(before) and len(damaged) == len(before) + 31
+216 +     assert damaged.startswith(before)
+217 +     assert len(damaged) == len(before) + 31
+218 |     with pytest.raises(JournalBroken):
+    |
+
+line-too-long: Line too long (111 > 100)
+   --> tests\unit\brain\test_journal.py:288:101
+    |
+286 |     assert anchor.record.utc_day == clock.now_utc_ns() // DAY_NS
+287 |     assert last.prev_hash == anchor.record_hash
+288 |     assert verify_chain(old_path.read_bytes().splitlines() + second_path.read_bytes().splitlines()) == complete
+    |                                                                                                     ^^^^^^^^^^^
+289 |     with BrainJournal.open(tmp_path, clock, state_digest=state_digest) as recovered:
+290 |         assert recovered.replay() == complete
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\brain\test_journal.py:294:101
+    |
+293 | @pytest.mark.parametrize(
+294 |     "damage", ["bitflip", "space", "no_newline", "truncated", "oversize", "blank", "delete", "reorder"]
+    |                                                                                                     ^^^
+295 | )
+296 | def test_corrupt_bytes_missing_links_and_noncanonical_lines_are_preserved_and_refused(
+    |
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\brain\test_journal.py:321:45
+    |
+319 |     damaged = b"".join(lines)
+320 |     path.write_bytes(damaged)
+321 |     with pytest.raises(JournalBroken, match="^JOURNAL_BROKEN$"):
+    |                                             ^^^^^^^^^^^^^^^^^^
+322 |         BrainJournal.open(tmp_path, clock, state_digest=state_digest)
+323 |     assert path.read_bytes() == damaged
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\brain\test_journal.py:336:101
+    |
+335 | @pytest.mark.parametrize("field", ["tip", "count", "day"])
+336 | def test_hash_valid_but_semantically_wrong_daily_anchor_is_refused(tmp_path: Path, field: str) -> None:
+    |                                                                                                     ^^^
+337 |     clock = ManualClock(START_NS)
+338 |     with BrainJournal.open(tmp_path, clock, state_digest=state_digest) as owner:
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\brain\test_journal.py:349:101
+    |
+347 |     update: dict[str, object] = {
+348 |         "previous_last_hash": GENESIS_HASH
+349 |     } if field == "tip" else {"previous_records": anchor.previous_records + 1} if field == "count" else {
+    |                                                                                                     ^^^^^
+350 |         "utc_day": anchor.utc_day + 1
+351 |     }
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\brain\test_journal.py:419:101
+    |
+419 | def test_failed_state_strategy_never_acknowledges_checkpoint_or_changes_bytes(tmp_path: Path) -> None:
+    |                                                                                                     ^^
+420 |     clock = ManualClock(START_NS)
+    |
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\brain\test_journal.py:468:45
+    |
+466 |         elif kind == "empty":
+467 |             path.write_bytes(b"")
+468 |     with pytest.raises(JournalBroken, match="^JOURNAL_BROKEN$"):
+    |                                             ^^^^^^^^^^^^^^^^^^
+469 |         BrainJournal.open(tmp_path, clock, state_digest=state_digest)
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+line-too-long: Line too long (104 > 100)
+   --> tests\unit\brain\test_journal.py:488:101
+    |
+488 | def test_invalid_native_input_and_foreign_day_do_not_write_or_break_valid_owner(tmp_path: Path) -> None:
+    |                                                                                                     ^^^^
+489 |     clock = ManualClock(START_NS)
+490 |     with BrainJournal.open(tmp_path, clock, state_digest=state_digest) as owner:
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\brain\test_journal.py:505:9
+    |
+503 |         with pytest.raises(ValueError, match="current journal day"):
+504 |             owner.append(stale)
+505 |         assert owner.replay() == () and not owner.broken
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+506 |         assert list(tmp_path.iterdir()) == []
+    |
+help: Break down assertion into multiple parts
+    |
+504 |             owner.append(stale)
+    -         assert owner.replay() == () and not owner.broken
+505 +         assert owner.replay() == ()
+506 +         assert not owner.broken
+507 |         assert list(tmp_path.iterdir()) == []
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\brain\test_journal.py:526:101
+    |
+526 | def test_sigterm_in_actual_child_mid_write_preserves_tail_and_startup_refuses_it(tmp_path: Path) -> None:
+    |                                                                                                     ^^^^^
+527 |     clock = ManualClock(START_NS)
+528 |     with BrainJournal.open(tmp_path, clock, state_digest=state_digest) as owner:
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\brain\test_journal.py:567:5
+    |
+565 |     assert result.returncode == -signal.SIGTERM, (result.returncode, result.stderr)
+566 |     damaged = path.read_bytes()
+567 |     assert damaged.startswith(before) and len(damaged) == len(before) + 17
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+568 |     with pytest.raises(JournalBroken):
+569 |         BrainJournal.open(tmp_path, clock, state_digest=state_digest)
+    |
+help: Break down assertion into multiple parts
+    |
+566 |     damaged = path.read_bytes()
+    -     assert damaged.startswith(before) and len(damaged) == len(before) + 17
+567 +     assert damaged.startswith(before)
+568 +     assert len(damaged) == len(before) + 17
+569 |     with pytest.raises(JournalBroken):
+    |
+
+Found 21 errors.
+[*] 4 fixable with the `--fix` option.

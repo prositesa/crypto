@@ -1,0 +1,93 @@
+{
+  "imports": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--fix",
+      "--select",
+      "I,F401",
+      "src/trader_domain/exec_machine.py",
+      "src/trader_domain/exec_plan.py",
+      "tests/unit/execution/test_plan.py"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  "format_apply": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--no-cache",
+      "src/trader_domain/exec_machine.py",
+      "src/trader_domain/exec_plan.py",
+      "tests/unit/execution/test_plan.py"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+    "exit": 0,
+    "stdout": "3 files reformatted\n",
+    "stderr": ""
+  },
+  "ruff": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "src/trader_domain/exec_machine.py",
+      "src/trader_domain/exec_plan.py",
+      "tests/unit/execution/test_plan.py",
+      "tests/unit/execution/test_intent_table.py",
+      "tests/unit/execution/test_trade_table.py",
+      "tests/unit/execution/test_oms_properties.py"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  "mypy": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-X",
+      "utf8",
+      "-m",
+      "mypy",
+      "--no-incremental",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\review-findings\\producer-repair\\mypy-cache",
+      "src/trader_domain/exec_machine.py",
+      "src/trader_domain/exec_plan.py",
+      "tests/unit/execution/test_plan.py",
+      "tests/unit/execution/test_intent_table.py",
+      "tests/unit/execution/test_trade_table.py",
+      "tests/unit/execution/test_oms_properties.py"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+    "exit": 0,
+    "stdout": "Success: no issues found in 6 source files\n",
+    "stderr": ""
+  },
+  "format": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--no-cache",
+      "--check",
+      "src/trader_domain/exec_machine.py",
+      "src/trader_domain/exec_plan.py",
+      "tests/unit/execution/test_plan.py",
+      "tests/unit/execution/test_intent_table.py",
+      "tests/unit/execution/test_trade_table.py",
+      "tests/unit/execution/test_oms_properties.py"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+    "exit": 0,
+    "stdout": "6 files already formatted\n",
+    "stderr": ""
+  },
+  "syntax_compile_without_execution": "PASS6",
+  "pytest_native_productimports": 0
+}

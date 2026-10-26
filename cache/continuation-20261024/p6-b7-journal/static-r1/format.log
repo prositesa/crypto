@@ -1,0 +1,86 @@
+unformatted: File would be reformatted
+   --> tests\unit\brain\test_journal.py:108:80
+    |
+107 |
+    - def test_append_is_native_hash_chain_and_actual_reopen_preserves_literal_state(tmp_path: Path) -> None:
+108 + def test_append_is_native_hash_chain_and_actual_reopen_preserves_literal_state(
+109 +     tmp_path: Path,
+110 + ) -> None:
+111 |     clock = ManualClock(START_NS)
+--------------------------------------------------------------------------------
+289 |     assert last.prev_hash == anchor.record_hash
+    -     assert verify_chain(old_path.read_bytes().splitlines() + second_path.read_bytes().splitlines()) == complete
+290 +     assert (
+291 +         verify_chain(old_path.read_bytes().splitlines() + second_path.read_bytes().splitlines())
+292 +         == complete
+293 +     )
+294 |     with BrainJournal.open(tmp_path, clock, state_digest=state_digest) as recovered:
+--------------------------------------------------------------------------------
+298 | @pytest.mark.parametrize(
+    -     "damage", ["bitflip", "space", "no_newline", "truncated", "oversize", "blank", "delete", "reorder"]
+299 +     "damage",
+300 +     ["bitflip", "space", "no_newline", "truncated", "oversize", "blank", "delete", "reorder"],
+301 | )
+--------------------------------------------------------------------------------
+341 | @pytest.mark.parametrize("field", ["tip", "count", "day"])
+    - def test_hash_valid_but_semantically_wrong_daily_anchor_is_refused(tmp_path: Path, field: str) -> None:
+342 + def test_hash_valid_but_semantically_wrong_daily_anchor_is_refused(
+343 +     tmp_path: Path, field: str
+344 + ) -> None:
+345 |     clock = ManualClock(START_NS)
+--------------------------------------------------------------------------------
+354 |     assert isinstance(anchor, DayAnchorRecord)
+    -     update: dict[str, object] = {
+    -         "previous_last_hash": GENESIS_HASH
+    -     } if field == "tip" else {"previous_records": anchor.previous_records + 1} if field == "count" else {
+    -         "utc_day": anchor.utc_day + 1
+    -     }
+355 +     update: dict[str, object] = (
+356 +         {"previous_last_hash": GENESIS_HASH}
+357 +         if field == "tip"
+358 +         else {"previous_records": anchor.previous_records + 1}
+359 +         if field == "count"
+360 +         else {"utc_day": anchor.utc_day + 1}
+361 +     )
+362 |     records[0] = anchor.model_copy(update=update)
+--------------------------------------------------------------------------------
+428 |
+    - def test_failed_state_strategy_never_acknowledges_checkpoint_or_changes_bytes(tmp_path: Path) -> None:
+429 + def test_failed_state_strategy_never_acknowledges_checkpoint_or_changes_bytes(
+430 +     tmp_path: Path,
+431 + ) -> None:
+432 |     clock = ManualClock(START_NS)
+--------------------------------------------------------------------------------
+499 |
+    - def test_invalid_native_input_and_foreign_day_do_not_write_or_break_valid_owner(tmp_path: Path) -> None:
+500 + def test_invalid_native_input_and_foreign_day_do_not_write_or_break_valid_owner(
+501 +     tmp_path: Path,
+502 + ) -> None:
+503 |     clock = ManualClock(START_NS)
+--------------------------------------------------------------------------------
+510 |                 DayAnchorRecord(
+    -                     at_utc_ns=START_NS, utc_day=20_000,
+    -                     previous_last_hash=GENESIS_HASH, previous_records=0,
+511 +                     at_utc_ns=START_NS,
+512 +                     utc_day=20_000,
+513 +                     previous_last_hash=GENESIS_HASH,
+514 +                     previous_records=0,
+515 |                 )
+--------------------------------------------------------------------------------
+541 |
+    - def test_sigterm_in_actual_child_mid_write_preserves_tail_and_startup_refuses_it(tmp_path: Path) -> None:
+542 + def test_sigterm_in_actual_child_mid_write_preserves_tail_and_startup_refuses_it(
+543 +     tmp_path: Path,
+544 + ) -> None:
+545 |     clock = ManualClock(START_NS)
+--------------------------------------------------------------------------------
+580 |         [sys.executable, "-I", "-c", child, str(tmp_path), str(source), str(START_NS)],
+    -         stdin=subprocess.DEVNULL, capture_output=True, check=False, timeout=30,
+581 +         stdin=subprocess.DEVNULL,
+582 +         capture_output=True,
+583 +         check=False,
+584 +         timeout=30,
+585 |     )
+    |
+
+1 file would be reformatted, 2 files already formatted

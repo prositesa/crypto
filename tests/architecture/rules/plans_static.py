@@ -1,0 +1,621 @@
+"""PLN-1..10 of .cache/p10-design/PLAN.md OP0, with exact future leaves.
+
+The fixtures run before the tree. These guards grant no runtime authority and
+add no source-policy/grant exception. A future module is vacuous while absent;
+once present, its own AST is checked. Float permissions name dimensionless scan
+features and their numeric helpers, never the entire scan module or a money field.
+"""
+
+import ast
+from dataclasses import dataclass
+from typing import Final
+
+from tests.architecture.rules.clock import scan_host_clock
+from tests.architecture.rules.contracts import HTTP_LIBRARIES
+from tests.architecture.rules.imports import collect_imports
+from tests.architecture.rules.money import (
+    FLOAT_TYPE_NAMES,
+    MONEY_TOKENS,
+    is_money_name,
+    name_tokens,
+    scan_money_floats,
+)
+from tests.architecture.rules.scope import (
+    NETWORK_CALL_NAMES,
+    NETWORK_MODULES,
+    PROCESS_CALLS,
+    PROCESS_MODULES,
+)
+from tests.architecture.rules.sources import Resolver, Violation
+
+L0_PLAN_FILES: Final = frozenset(
+    f"src/trader_domain/{name}.py"
+    for name in (
+        "plan_vocab",
+        "arming",
+        "plan_eval",
+        "rule_specs",
+        "scan_vocab",
+        "scan_features",
+        "scan_rank",
+        "btc_state",
+        "surge",
+        "regime_v1",
+        "manage_vocab",
+        "manage_eval",
+        "plan_records",
+        "plan_ports",
+    )
+)
+PLAN_ROOT: Final = "src/trader/plans/"
+INTEL_ROOT: Final = "src/trader/intel/"
+SUBMIT_HOMES: Final = frozenset({PLAN_ROOT + "trigger.py", PLAN_ROOT + "exits.py"})
+TRADE_INTENT_HOMES: Final = frozenset(
+    {
+        "src/trader_domain/plan_eval.py",  # OP6
+        "src/trader_domain/manage_eval.py",  # OP15
+        "src/trader_domain/risk_intent.py",  # P4 R2 strict parser
+        "src/trader/agent/brain/intent.py",  # brain B16
+        "src/trader/execution/intake.py",  # P5 E11
+    }
+)
+FLOAT_FILES: Final = frozenset(
+    {"src/trader_domain/scan_features.py", "src/trader/adapters/binance/scan_decode.py"}
+)
+"""Only the two exact files named by OP0 and section4.2; no package exemption."""
+DIMENSIONLESS_FEATURES: Final = frozenset(
+    {
+        "r_1s",
+        "r_5s",
+        "r_60s",
+        "r_5m",
+        "r_15m",
+        "vr_5s",
+        "vr_60",
+        "ti_60",
+        "sigma_1m",
+        "z_5s",
+        "z_60",
+        "basis_bps",
+        "funding_rate",
+        "funding_rate_change_1h",
+        "spread_bps",
+        "change_5m",
+        "change_1h",
+        "trades_per_s",
+        "_ewma_num",
+        "_ewma_den",
+        "_decay",
+        "_sigmas",
+        "_rate",
+        "LN2",
+        "LN10",
+        "_SQRT_HALF",
+        "_ATANH_COEFF",
+    }
+)
+"""OP7 named returns/ratios/sigma/imbalance/basis/funding/rates and their fixed math state.
+
+Raw close, quote volume, contract size and open interest are not dimensionless;
+the current tree is allowed to reveal debt rather than silently rename them.
+"""
+_FLOAT_HELPERS: Final = {
+    "_finite": frozenset({"return"}),
+    "_signed": frozenset({"return"}),
+    "scan_log": frozenset({"value", "return", "mantissa", "series", "s", "s2"}),
+    "_log_ratio": frozenset({"numerator", "denominator", "return"}),
+    "ewma_decay": frozenset({"return"}),
+    "SymbolScan._sigma_for": frozenset({"return"}),
+    "SymbolScan._bar_return": frozenset({"return"}),
+    "SymbolScan._return": frozenset({"return"}),
+    "scan_decimal": frozenset({"value"}),
+    "_optional": frozenset({"value"}),
+    "_direction": frozenset({"value"}),
+    "_share": frozenset({"value"}),
+}
+FORBIDDEN_IMPORTS: Final = (
+    NETWORK_MODULES
+    | HTTP_LIBRARIES
+    | PROCESS_MODULES
+    | {
+        "asyncio.subprocess",
+        "_posixsubprocess",
+        "random",
+        "_random",
+        "secrets",
+        "uuid",
+        "numpy",
+        "scipy",
+    }
+)
+_FORBIDDEN_CALLS: Final = PROCESS_CALLS | {"os.urandom"}
+_CONSTRUCTORS: Final = frozenset(
+    {"model_validate", "model_validate_json", "model_construct", "parse_obj", "parse_raw"}
+)
+_WRITE_VERBS: Final = frozenset(
+    {
+        "set",
+        "write",
+        "update",
+        "patch",
+        "delete",
+        "remove",
+        "apply",
+        "put",
+        "setdefault",
+        "__setitem__",
+    }
+)
+_PROTECTED_KEYS: Final = ("risk.limits", "bench", "promo.", "learn.")
+_MANAGE_ACTIONS: Final = ("TIGHTEN_STOP", "ADD_TRAIL", "REDUCE", "CLOSE", "CANCEL_ENTRY")
+_RISK_INCREASING: Final = frozenset({"ADD", "ENTER_LONG", "ENTER_SHORT", "INCREASE", "OPEN"})
+
+
+@dataclass(frozen=True, slots=True)
+class EnumPin:
+    """An independently spelled existing enum prefix, retained across appends."""
+
+    path: str
+    name: str
+    members: tuple[tuple[str, str], ...]
+
+
+def _same_members(names: tuple[str, ...]) -> tuple[tuple[str, str], ...]:
+    return tuple((name, name) for name in names)
+
+
+ENUM_PINS: Final = (
+    EnumPin(
+        "src/trader_domain/plan_vocab.py",
+        "PredicateKind",
+        _same_members(
+            (
+                "PRICE_CROSS",
+                "PRICE_LEVEL",
+                "RETURN",
+                "HOUR_TO_DATE",
+                "RANGE_POSITION",
+                "VOLUME_RATIO",
+                "TAKER_IMBALANCE",
+                "BOOK_IMBALANCE",
+                "SPREAD",
+                "DEPTH",
+                "LIQ_FLOW",
+                "OI_CHANGE",
+                "FUNDING",
+                "TIME_TO_FUNDING",
+                "PREMIUM",
+                "BASIS",
+                "MINUTE_OF_HOUR",
+                "HOUR_OF_DAY",
+                "DAY_OF_WEEK",
+                "TIME_TO_HOUR_CLOSE",
+                "EVENT_WINDOW",
+                "SESSION_STATE",
+                "BTC_SHOCK",
+                "BTC_CALM",
+                "REGIME_IS",
+                "TREND_STATE",
+                "DONCHIAN_BREAK",
+                "RANGE_STATE",
+                "COMPRESSION",
+                "VOL_REGIME",
+                "CHANGE_ALARM",
+                "BREADTH",
+                "LIQ_CLUSTER_DIST",
+                "SURGE_ALARM",
+            )
+        ),
+    ),
+    EnumPin(
+        "src/trader_domain/scan_vocab.py",
+        "MissReason",
+        _same_members(
+            (
+                "NOT_ARMED",
+                "ARMING_EXPIRED",
+                "NO_AUTHORITY",
+                "AI_UNAVAILABLE",
+                "QUOTA",
+                "NOT_SHORTLISTED",
+                "NOT_HOT",
+                "NO_BOOK",
+                "DATA_QUALITY",
+                "DATA_GAP",
+                "SCOUT_DOWN",
+                "ROUTER_DOWN",
+                "UNDETECTED",
+                "BELOW_VOLUME_FLOOR",
+                "SPREAD",
+                "LISTING_COOLDOWN",
+                "SESSION_CLOSED",
+                "BTC_SHOCK_VETO",
+                "REGIME_BLOCK",
+                "LINEAGE_OFF",
+                "STAGE_SIMULATION",
+                "COST_GATE",
+                "RISK_REJECTED",
+                "FAST_BUDGET",
+                "SLIPPAGE_CAP",
+                "IOC_NOT_FILLED",
+                "LATE",
+                "CAPACITY",
+                "ALGO_SLOTS",
+                "MANUAL_LOCK",
+                "POSITION_CONFLICT",
+                "MAX_POSITIONS",
+                "NO_ROUTE",
+                "GATE_REFUSED",
+                "GUARD_BLOCKED",
+            )
+        ),
+    ),
+    EnumPin("src/trader_domain/manage_vocab.py", "ManageAction", _same_members(_MANAGE_ACTIONS)),
+    EnumPin(
+        "src/trader_domain/exec_machine.py",
+        "ExitReason",
+        _same_members(
+            (
+                "THESIS_INVALIDATED",
+                "REGIME_CHANGE",
+                "TARGET_REACHED",
+                "MOMENTUM_EXHAUSTION",
+                "REVERSAL",
+                "RISK_INCREASE",
+                "LIQUIDITY_CHANGE",
+                "BETTER_OPPORTUNITY",
+                "PORTFOLIO_RISK",
+                "EMERGENCY",
+                "STOP_LOSS_HIT",
+                "TAKE_PROFIT_HIT",
+                "TRAILING_STOP_HIT",
+                "LIQUIDATION",
+                "ADL",
+                "WIND_DOWN",
+                "AI_OUTAGE_POLICY",
+                "PROTECTION_UNVERIFIABLE",
+                "STAGE_DEMOTION",
+                "ACCOUNT_BREACH",
+                "EXTERNAL_CLOSE",
+                "TIME_STOP_HIT",
+                "PLAN_INVALIDATED",
+                "FUNDING_AVOIDANCE",
+                "CLUSTER_DRIFT_REDUCE",
+                "TRADFI_SESSION_CLOSE",
+                "BTC_SHOCK_TIGHTEN",
+            )
+        ),
+    ),
+)
+"""TV34 and MissReason35 include the accepted appends; ExitReason uses GL2.8 + OP3 groupB."""
+
+
+def _qualified(node: ast.expr, resolver: Resolver, aliases: dict[str, str]) -> str | None:
+    raw = resolver.qualified(node)
+    if raw is not None and raw in aliases:
+        return aliases[raw]
+    if isinstance(node, ast.Attribute):
+        base = _qualified(node.value, resolver, aliases)
+        return None if base is None else aliases.get(f"{base}.{node.attr}", f"{base}.{node.attr}")
+    return raw
+
+
+def _aliases(tree: ast.Module, resolver: Resolver) -> dict[str, str]:
+    aliases: dict[str, str] = {}
+    assignments = [node for node in ast.walk(tree) if isinstance(node, ast.Assign | ast.AnnAssign)]
+    for node in ast.walk(tree):
+        if isinstance(node, ast.arg) and node.annotation is not None:
+            names = [
+                resolver.qualified(part)
+                for part in ast.walk(node.annotation)
+                if isinstance(part, ast.Name | ast.Attribute)
+            ]
+            if any(name is not None and name.rsplit(".", 1)[-1] == "PlanIntake" for name in names):
+                aliases[node.arg] = "PlanIntake"
+    for _ in range(len(assignments) + 1):
+        changed = False
+        for node in assignments:
+            if node.value is None:
+                continue
+            name = _qualified(node.value, resolver, aliases)
+            for target in node.targets if isinstance(node, ast.Assign) else [node.target]:
+                bound = resolver.qualified(target)
+                if bound is not None and name is not None and aliases.get(bound) != name:
+                    aliases[bound] = name
+                    changed = True
+        if not changed:
+            break
+    return aliases
+
+
+def _import_findings(tree: ast.Module, label: str) -> list[Violation]:
+    imports, dynamic = collect_imports(tree)
+    findings = [Violation(label, line, "PLN-1", "nonliteral import in pure L0") for line in dynamic]
+    findings.extend(
+        Violation(label, ref.line, "PLN-1", f"forbidden L0 import {ref.module}")
+        for ref in imports
+        if ref.module in _FORBIDDEN_CALLS or any(
+            ref.module == name or ref.module.startswith(name + ".") for name in FORBIDDEN_IMPORTS
+        )
+    )
+    findings.extend(
+        Violation(label, node.lineno, "PLN-1", "star import in pure L0")
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ImportFrom) and any(alias.name == "*" for alias in node.names)
+    )
+    return findings
+
+
+def _scope(node: ast.AST, parents: dict[ast.AST, ast.AST]) -> str:
+    names = []
+    parent = parents.get(node)
+    while parent is not None:
+        if isinstance(parent, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef):
+            names.append(parent.name)
+        parent = parents.get(parent)
+    return ".".join(reversed(names))
+
+
+def _target_name(node: ast.expr) -> str | None:
+    if isinstance(node, ast.Name):
+        return node.id
+    if isinstance(node, ast.Attribute):
+        return node.attr
+    return None
+
+
+def _float_allowed(label: str, name: str, scope: str) -> bool:
+    if label not in FLOAT_FILES or is_money_name(name):
+        return False
+    if name in DIMENSIONLESS_FEATURES:
+        return True
+    return label == "src/trader_domain/scan_features.py" and name in _FLOAT_HELPERS.get(scope, ())
+
+
+def _has_float(node: ast.AST, resolver: Resolver, aliases: dict[str, str]) -> bool:
+    for part in ast.walk(node):
+        if isinstance(part, ast.Name | ast.Attribute):
+            name = _qualified(part, resolver, aliases)
+            if name is not None and name.rsplit(".", 1)[-1] in FLOAT_TYPE_NAMES:
+                return True
+        if isinstance(part, ast.Constant) and isinstance(part.value, str):
+            try:
+                inner = ast.parse(part.value, mode="eval").body
+            except SyntaxError:
+                continue
+            if _has_float(inner, resolver, aliases):
+                return True
+    return False
+
+
+def _float_owner(node: ast.AST, parents: dict[ast.AST, ast.AST]) -> list[str]:
+    current = parents.get(node)
+    while current is not None:
+        if isinstance(current, ast.Assign):
+            return [
+                name for target in current.targets if (name := _target_name(target)) is not None
+            ]
+        if isinstance(current, ast.AnnAssign | ast.AugAssign):
+            name = _target_name(current.target)
+            return [] if name is None else [name]
+        if isinstance(current, ast.keyword):
+            return [] if current.arg is None else [current.arg]
+        if isinstance(current, ast.Return):
+            return ["return"]
+        if isinstance(current, ast.FunctionDef | ast.AsyncFunctionDef):
+            return []
+        current = parents.get(current)
+    return []
+
+
+def _float_findings(
+    tree: ast.Module, label: str, resolver: Resolver, aliases: dict[str, str]
+) -> list[Violation]:
+    parents = {child: parent for parent in ast.walk(tree) for child in ast.iter_child_nodes(parent)}
+    findings = [
+        Violation(row.path, row.line, "PLN-3", row.detail) for row in scan_money_floats(tree, label)
+    ]
+    for node in ast.walk(tree):
+        names: list[str] = []
+        scope = _scope(node, parents)
+        if isinstance(node, ast.AnnAssign) and _has_float(node.annotation, resolver, aliases):
+            name = _target_name(node.target)
+            names = [] if name is None else [name]
+        elif (
+            isinstance(node, ast.arg)
+            and node.annotation is not None
+            and _has_float(node.annotation, resolver, aliases)
+        ):
+            names = [node.arg]
+        elif (
+            isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef)
+            and node.returns is not None
+            and _has_float(node.returns, resolver, aliases)
+        ):
+            names = ["return"]
+            scope = ".".join(filter(None, (scope, node.name)))
+        elif (isinstance(node, ast.Constant) and isinstance(node.value, float)) or (
+            isinstance(node, ast.Call)
+            and _qualified(node.func, resolver, aliases) in {"float", "builtins.float"}
+        ):
+            names = _float_owner(node, parents) or ["unbound float"]
+        for name in names:
+            if not _float_allowed(label, name, scope):
+                money = bool(name_tokens(name) & MONEY_TOKENS)
+                detail = f"float outside explicit dimensionless feature list: {scope}:{name}"
+                findings.append(
+                    Violation(label, getattr(node, "lineno", 1), "PLN-3", ("money " if money else "") + detail)
+                )
+    return findings
+
+
+def _strings(node: ast.AST, literals: dict[str, tuple[str, ...]]) -> tuple[str, ...]:
+    if isinstance(node, ast.Name):
+        return literals.get(node.id, ())
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+        left, right = _strings(node.left, literals), _strings(node.right, literals)
+        return tuple(a + b for a in left for b in right) if left and right else left + right
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return (node.value,)
+    return tuple(
+        value for child in ast.iter_child_nodes(node) for value in _strings(child, literals)
+    )
+
+
+def _write_findings(
+    tree: ast.Module, label: str, resolver: Resolver, aliases: dict[str, str]
+) -> list[Violation]:
+    literals: dict[str, tuple[str, ...]] = {}
+    assignments = [node for node in ast.walk(tree) if isinstance(node, ast.Assign | ast.AnnAssign)]
+    for _ in range(len(assignments) + 1):
+        for node in assignments:
+            if node.value is not None:
+                for target in node.targets if isinstance(node, ast.Assign) else [node.target]:
+                    if isinstance(target, ast.Name):
+                        literals[target.id] = _strings(node.value, literals)
+    findings = []
+    for operation in ast.walk(tree):
+        values: tuple[str, ...] = ()
+        if isinstance(operation, ast.Call):
+            name = _qualified(operation.func, resolver, aliases) or ""
+            terminal = name.rsplit(".", 1)[-1]
+            if terminal in _WRITE_VERBS or terminal.startswith(
+                ("set_", "write_", "update_", "patch_")
+            ):
+                values = _strings(operation, literals)
+        elif isinstance(operation, ast.Subscript) and isinstance(operation.ctx, ast.Store | ast.Del):
+            values = _strings(operation.slice, literals)
+        if any(value.startswith(_PROTECTED_KEYS) for value in values):
+            findings.append(
+                Violation(label, operation.lineno, "PLN-7", "protected configuration write key")
+            )
+    return findings
+
+
+def _members(node: ast.ClassDef) -> tuple[tuple[str, str], ...]:
+    result = []
+    for statement in node.body:
+        if isinstance(statement, ast.Assign):
+            value = statement.value
+            for target in statement.targets:
+                if isinstance(target, ast.Name):
+                    text = (
+                        value.value
+                        if isinstance(value, ast.Constant) and isinstance(value.value, str)
+                        else "<nonliteral>"
+                    )
+                    result.append((target.id, text))
+    return tuple(result)
+
+
+def _enum_findings(tree: ast.Module, label: str) -> list[Violation]:
+    findings = []
+    for pin in ENUM_PINS:
+        if pin.path != label:
+            continue
+        classes = [
+            node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == pin.name
+        ]
+        members = _members(classes[0]) if len(classes) == 1 else ()
+        if (
+            members[: len(pin.members)] != pin.members
+            or len({value for _, value in members}) != len(members)
+            or any(value == "<nonliteral>" for _, value in members)
+        ):
+            line = classes[0].lineno if classes else 1
+            findings.append(Violation(label, line, "PLN-8", f"{pin.name} pinned prefix changed"))
+        if pin.name == "ManageAction":
+            for key, value in members:
+                if key not in _MANAGE_ACTIONS or value != key:
+                    findings.append(
+                        Violation(
+                            label, classes[0].lineno, "PLN-9", f"unapproved management action {key}"
+                        )
+                    )
+    return findings
+
+
+def _agent_imports(tree: ast.Module, label: str) -> list[Violation]:
+    imports, dynamic = collect_imports(tree)
+    findings = [Violation(label, line, "PLN-10", "nonliteral plans import") for line in dynamic]
+    findings.extend(
+        Violation(label, ref.line, "PLN-10", "plans import the agent")
+        for ref in imports
+        if ref.module == "trader.agent" or ref.module.startswith("trader.agent.")
+    )
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and node.level and node.module:
+            package = label.removeprefix("src/").split("/")[:-1]
+            prefix = package[: len(package) - node.level + 1]
+            module = ".".join((*prefix, node.module))
+            if module == "trader.agent" or module.startswith("trader.agent."):
+                findings.append(
+                    Violation(label, node.lineno, "PLN-10", "relative plans import the agent")
+                )
+    return findings
+
+
+def _reference_findings(
+    tree: ast.Module, label: str, resolver: Resolver, aliases: dict[str, str]
+) -> list[Violation]:
+    findings = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Name | ast.Attribute):
+            name = _qualified(node, resolver, aliases)
+            if name in _FORBIDDEN_CALLS or (
+                name is not None and name.rsplit(".", 1)[-1] in NETWORK_CALL_NAMES
+            ):
+                findings.append(Violation(label, node.lineno, "PLN-1", "network/process/entropy reference in pure L0"))
+    return findings
+
+
+def _boundary_findings(
+    call: ast.Call, label: str, resolver: Resolver, aliases: dict[str, str]
+) -> list[Violation]:
+    name = _qualified(call.func, resolver, aliases) or ""
+    parts = name.split(".")
+    terminal = parts[-1]
+    findings = []
+    constructor = terminal == "TradeIntent" or (
+        terminal in _CONSTRUCTORS and len(parts) > 1 and parts[-2] == "TradeIntent"
+    )
+    if constructor and label not in TRADE_INTENT_HOMES:
+        findings.append(Violation(label, call.lineno, "PLN-5", "TradeIntent constructed outside its exact homes"))
+    intake = terminal == "submit" and (
+        label.startswith((PLAN_ROOT, INTEL_ROOT)) or "PlanIntake" in parts or "plan_intake" in parts
+    )
+    if intake and label not in SUBMIT_HOMES:
+        findings.append(Violation(label, call.lineno, "PLN-4", "intake submission outside trigger/exits"))
+    if intake and label.startswith(INTEL_ROOT):
+        findings.append(Violation(label, call.lineno, "PLN-6", "intelligence calls the intake"))
+    if intake and label == PLAN_ROOT + "exits.py" and any(
+        isinstance(part, ast.Attribute) and part.attr in _RISK_INCREASING
+        for part in ast.walk(call)
+    ):
+        findings.append(Violation(label, call.lineno, "PLN-4", "risk-increasing literal in exit submission"))
+    return findings
+
+
+def scan_plans_static(tree: ast.Module, label: str) -> list[Violation]:
+    """Scan exact P10/P11 L0 leaves plus the named application/constructor boundaries."""
+    resolver = Resolver(tree)
+    aliases = _aliases(tree, resolver)
+    findings = _enum_findings(tree, label)
+    if label in L0_PLAN_FILES:
+        findings.extend(_import_findings(tree, label))
+        findings.extend(
+            Violation(row.path, row.line, "PLN-2", row.detail)
+            for row in scan_host_clock(tree, label)
+        )
+    if label in L0_PLAN_FILES or label in FLOAT_FILES:
+        findings.extend(_float_findings(tree, label, resolver, aliases))
+    if label.startswith((PLAN_ROOT, INTEL_ROOT)):
+        findings.extend(_write_findings(tree, label, resolver, aliases))
+    if label.startswith(PLAN_ROOT):
+        findings.extend(_agent_imports(tree, label))
+    if label in L0_PLAN_FILES:
+        findings.extend(_reference_findings(tree, label, resolver, aliases))
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call):
+            findings.extend(_boundary_findings(node, label, resolver, aliases))
+    return sorted(set(findings))

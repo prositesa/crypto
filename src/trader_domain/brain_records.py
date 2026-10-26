@@ -211,6 +211,7 @@ class RecordKind(StrEnum):
     SECURITY_EVENT = "SECURITY_EVENT"
     DAY_ANCHOR = "DAY_ANCHOR"
     CHECKPOINT = "CHECKPOINT"
+    AI_DISPATCH = "AI_DISPATCH"
 
 
 class AbortReason(StrEnum):
@@ -443,6 +444,70 @@ class CycleAbortedRecord(BrainRecord):
 
 
 # --- calls --------------------------------------------------------------------------------------
+
+
+class AiDispatchRecord(BrainRecord):
+    """Core fsyncs this debit BEFORE sending a v1 request; no prompt/credential bytes.
+
+    A dispatch may have executed when delivery is uncertain. Replay never refunds
+    it or fabricates a completed answer. v1 AI_CALL records and wire stay exact;
+    worker req2 cannot be represented by this record and must be refused.
+    """
+
+    kind: Literal[RecordKind.AI_DISPATCH] = RecordKind.AI_DISPATCH
+    request_id: RequestId
+    cycle_id: CycleId
+    episode_id: EpisodeId | None
+    symbol: PackSymbol | None
+    provider_id: ProviderId
+    account_id: AccountId
+    model_id: ModelId
+    role: Role
+    purpose: CallPurpose
+    round_no: RoundNo
+    attempt: AttemptNo
+    output_schema_id: SchemaId
+    pack_sha256: Sha256Hex | None
+    pack_ref: PackRef | None
+    prompt_sha256: Sha256Hex
+    charter_sha256: Sha256Hex | None
+    context_ref: Annotated[StrictStr, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$")]
+    context_generation: Annotated[StrictInt, Field(ge=0, le=MAX_INT64)]
+    context_sha256: Sha256Hex
+    deadline_utc_ns: UtcNs
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        in_episode = self.role in _DISCUSSION_ROLES
+        if in_episode != (self.episode_id is not None) or in_episode != (self.symbol is not None):
+            raise ValueError("dispatch episode scope differs")
+        if (
+            self.episode_id is not None
+            and self.symbol is not None
+            and self.episode_id != episode_id_of(self.cycle_id, self.symbol)
+        ):
+            raise ValueError("dispatch episode differs")
+        if (self.round_no != 0) != in_episode:
+            raise ValueError("dispatch round differs")
+        scope = self.cycle_id if self.episode_id is None else self.episode_id
+        if self.request_id != request_id_of(
+            scope, self.role, self.provider_id, self.attempt, round_no=self.round_no
+        ):
+            raise ValueError("dispatch v1 request differs")
+        decision = self.purpose is CallPurpose.DECISION
+        if decision != (self.pack_sha256 is not None) or decision != (
+            self.charter_sha256 is not None
+        ):
+            raise ValueError("decision needs pack and actual charter binding")
+        if (
+            (self.pack_sha256 is None) != (self.pack_ref is None)
+            or (self.pack_sha256 is not None
+            and self.pack_ref != pack_ref_of(self.pack_sha256))
+        ):
+            raise ValueError("dispatch pack differs")
+        if self.deadline_utc_ns < self.at_utc_ns:
+            raise ValueError("dispatch deadline elapsed")
+        return self
 
 
 class AiCallRecord(BrainRecord):
@@ -1168,6 +1233,7 @@ RECORD_MODELS: Final[Mapping[RecordKind, type[BrainRecord]]] = MappingProxyType(
         RecordKind.SECURITY_EVENT: SecurityEventRecord,
         RecordKind.DAY_ANCHOR: DayAnchorRecord,
         RecordKind.CHECKPOINT: CheckpointRecord,
+        RecordKind.AI_DISPATCH: AiDispatchRecord,
     }
 )
 """The model of every record kind; a kind without a model is a test failure."""

@@ -36,6 +36,7 @@ from trader_domain.brain_records import (
     AbortReason,
     AdminVerb,
     AiCallRecord,
+    AiDispatchRecord,
     BrainAdminRecord,
     BrainRecord,
     CalibrationSnapshotRecord,
@@ -269,4 +270,13 @@ def sample_records() -> dict[RecordKind, BrainRecord]:
             state_sha256=OTHER_SHA,
         ),
     ]
+    records.append(AiDispatchRecord(
+        at_utc_ns=AT_NS, request_id=FORECAST_REQUEST, cycle_id=CYCLE,
+        episode_id=None, symbol=None, provider_id=P.CLAUDE_CLI, account_id=ACCOUNT,
+        model_id=MODEL, role=Role.FORECASTER, purpose=CallPurpose.DECISION,
+        round_no=0, attempt=0, output_schema_id="brain.forecast.v1",
+        pack_sha256=PACK_SHA, pack_ref=PACK_REF, prompt_sha256=OTHER_SHA,
+        charter_sha256=EMPTY_SHA, context_ref="core:fixture", context_generation=1,
+        context_sha256=OTHER_SHA, deadline_utc_ns=AT_NS + 100_000_000_000,
+    ))
     return {record.kind: record for record in records}

@@ -1,0 +1,63 @@
+{
+  "production_all6_exact": {
+    "src/trader_domain/lab_vocab.py": "006495eea9bc01dbf5e6133cc869e8728b34aec1e42ce6889fb7a3b611edc49b",
+    "src/trader_domain/replay_events.py": "683d0a01818dc5afd58d7aa90a53d7f24f83de5d934c68c24193f40787b7404d",
+    "src/trader_domain/data_manifest.py": "e8d3e65dde891f00eff5c40fde209f54131507b641815b0462f0a7e3bd06b6c2",
+    "src/trader_domain/lab_rng.py": "da0da9caa790c3c4361c3e173cf346db23b2ee88ef0dbac2b29dab11778e7af9",
+    "src/trader_domain/lab_records.py": "1030c3220283b893fe21e11f0cd534932c6075d11e1672b51ac828ae2f18bdeb",
+    "src/trader_domain/lab_spec.py": "7c441908a836d387eb934c24070d91daf83de65c2a11d210ea65a629d941bf4f"
+  },
+  "baseline_result": {
+    "head": "a5b595d8799d283f39c5afbc6f38b29a62726cff",
+    "exit": 1,
+    "source_unchanged": true,
+    "log_sha256": "84e7d4d913e8a600645c6723a360503c61595d740847e431bd1da583aa6df204"
+  },
+  "classification": "4strictnativekey->dict fixture failures; fifth premature public finite_number rejection not runtimeacceptance",
+  "fixture_fix": "native model_copy(update) then public model_validate; preserve typed InstrumentKey; no product/source coercion",
+  "derived_numeric_oracle": "1e5000 explicitly finite_number early;1e-5000 allocation bound retained; NEW5001digits near1 allocationbound",
+  "new_fixed_cases": 7,
+  "retained92": "90otherBT1+scope/real33graph2 actual sameproduction; no wholeBT1GREEN",
+  "before": {
+    "tests/unit/lab/test_data_manifest.py": "9b41a1cebf9640c4313b086c2498b4cc7dc7cd886137f0e87edfc60bd6f992b6",
+    "tests/unit/lab/test_lab_records.py": "00748beacfc7cd204b7d2641f5075b402df2b91d1a6969ba550285a9bf352372"
+  },
+  "after": {
+    "tests/unit/lab/test_data_manifest.py": "eda50a4dd7eb46e68bd51d33ce7f83f8de4d91ae5398ecf4e772255548923e46",
+    "tests/unit/lab/test_lab_records.py": "7955852fc4f28b45f7f8932bc3d17a88894590cf2beeab4854888fb4b038ac81"
+  },
+  "tests/unit/lab/test_data_manifest.py": {
+    "old_functions_held": [
+      "test_manifest_canonical_round_trip_and_actual_file_bytes",
+      "test_epoch_listed_interval_is_half_open_and_includes_delisting",
+      "test_manifest_names_cannot_escape_or_alias_an_archive_member",
+      "test_format_version_is_exact_integer_one_not_boolean"
+    ],
+    "changed_only": [
+      "test_changed_source_or_multiplier_or_labels_changes_the_merkle_root",
+      "test_complete_snapshot_cannot_claim_an_inactive_or_missing_known_epoch",
+      "test_duplicate_names_unknown_epoch_and_overlapping_epochs_reject",
+      "test_incomplete_universe_retains_survivorship_risk_label"
+    ]
+  },
+  "tests/unit/lab/test_lab_records.py": {
+    "old_functions_held": [
+      "test_all_result_records_round_trip_and_preserve_exact_decimal_text",
+      "test_seal_has_a_literal_golden_and_round_trips",
+      "test_seal_is_invariant_under_python_hash_seed_in_isolated_process",
+      "test_field_insertion_order_and_ambient_decimal_precision_cannot_change_seal",
+      "test_seal_rejects_foreign_rows_instead_of_pooling_results",
+      "test_record_order_and_duplicate_sequence_are_not_implicitly_repaired",
+      "test_changed_record_value_changes_seal_and_null_metric_stays_unknown",
+      "test_financial_and_statistical_values_never_coerce_float_or_nonfinite",
+      "test_derived_metric_precision_is_preserved_without_an_invented_financial_bound",
+      "test_wrong_registered_job_hash_cannot_be_sealed_as_an_experiment_or_trial",
+      "test_native_float_corruption_cannot_be_serialized_as_exact_metric",
+      "test_seal_format_version_is_exact_integer_one",
+      "test_record_union_rejects_unknown_kind_instead_of_generic_success"
+    ],
+    "changed_only": [
+      "test_huge_derived_decimal_text_rejects_before_format_allocation"
+    ]
+  }
+}

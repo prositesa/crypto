@@ -1,0 +1,32 @@
+{
+  "source": "1ad8a08465ae3148ec2fcd03fe521c64e33653f1",
+  "files": 1477,
+  "zip_sha256": "1382257276b098d27956815207b32c3d07319ba057a15994a9ea90ee412c82d9",
+  "raw_sha256": "55be774ad79f19dd00b9908f94c162b0e435f687033fc07b91f1b375e5cf420b",
+  "actual_machine": "x86_64",
+  "actual_python": "3.14.8",
+  "outcomes": {
+    "collect_error": 1,
+    "passed": 0
+  },
+  "classification": "Fixture supplied bool true where accepted WriteRequest.params is Mapping[str,str]; strict source rejection is correct. No new case reached call. All35selectors remain unexecuted, so rerun after exact one-line fixture repair is not passed-cohort replay.",
+  "source_pins_held": true,
+  "source_not_changed": true,
+  "test_original_sha256": "dee87beaff689cedbdb4a053394ea4598ab5243f0004a029ba8a95f02d975d5c",
+  "test_fixed_sha256": "7f1cdce37dc086f591ff2f2262df3d2ba7f91943075c14f0236a8dcb6f52b53c",
+  "all_test_function_ast_exact": true,
+  "static": [
+    {
+      "name": "ruff",
+      "exit": 0
+    },
+    {
+      "name": "format",
+      "exit": 0
+    },
+    {
+      "name": "mypy",
+      "exit": 0
+    }
+  ]
+}

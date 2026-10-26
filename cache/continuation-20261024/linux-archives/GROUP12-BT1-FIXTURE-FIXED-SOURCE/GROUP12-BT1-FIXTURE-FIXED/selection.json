@@ -1,0 +1,19 @@
+{
+  "head": "8efb7125b0420280a3c338cb345697e81c4e5ea3",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\GROUP12-BT1-FIXTURE-FIXED-SOURCE\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "GROUP12-BT1-FIXTURE-FIXED",
+    "--",
+    "tests/unit/lab/test_data_manifest.py::test_changed_source_or_multiplier_or_labels_changes_the_merkle_root",
+    "tests/unit/lab/test_data_manifest.py::test_complete_snapshot_cannot_claim_an_inactive_or_missing_known_epoch",
+    "tests/unit/lab/test_data_manifest.py::test_duplicate_names_unknown_epoch_and_overlapping_epochs_reject",
+    "tests/unit/lab/test_data_manifest.py::test_incomplete_universe_retains_survivorship_risk_label",
+    "tests/unit/lab/test_lab_records.py::test_huge_derived_decimal_text_rejects_before_format_allocation"
+  ]
+}

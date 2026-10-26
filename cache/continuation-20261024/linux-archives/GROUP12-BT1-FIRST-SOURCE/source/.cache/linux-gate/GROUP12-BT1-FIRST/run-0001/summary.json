@@ -1,0 +1,99 @@
+{
+ "label": "GROUP12-BT1-FIRST",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/lab/test_data_manifest.py::test_changed_source_or_multiplier_or_labels_changes_the_merkle_root",
+  "failed: tests/unit/lab/test_data_manifest.py::test_duplicate_names_unknown_epoch_and_overlapping_epochs_reject",
+  "failed: tests/unit/lab/test_data_manifest.py::test_complete_snapshot_cannot_claim_an_inactive_or_missing_known_epoch",
+  "failed: tests/unit/lab/test_data_manifest.py::test_incomplete_universe_retains_survivorship_risk_label",
+  "failed: tests/unit/lab/test_lab_records.py::test_huge_derived_decimal_text_rejects_before_format_allocation[number0]"
+ ],
+ "started_utc": "2026-10-26T22:58:46.695646+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 99368,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 15.9,
+   "tail": "{\"files\": 1490, \"directories\": 155, \"skipped\": 0}",
+   "files": 1490,
+   "directories": 155,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 22.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 5,
+     "passed": 92
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/lab/test_data_manifest.py::test_changed_source_or_multiplier_or_labels_changes_the_merkle_root",
+      "kind": "failed",
+      "fingerprint": "74e4fae526d4e849d5c570354436254f24328d383f7910f95974dd5c8046c1f1",
+      "lines": [
+       "E       pydantic_core._pydantic_core.ValidationError: 1 validation error for InstrumentEpoch",
+       "E       key",
+       "E         Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]",
+       "E           For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type"
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_data_manifest.py::test_duplicate_names_unknown_epoch_and_overlapping_epochs_reject",
+      "kind": "failed",
+      "fingerprint": "ce9669d1f6cb0883a97e6d5fc0484e6dcf1c7d9d58a2c7e676333ea8107318a2",
+      "lines": [
+       "E       AssertionError: Regex pattern did not match.",
+       "E         Expected regex: 'distinct supplied'",
+       "E         Actual message: \"1 validation error for DataManifest\\nepochs.0.key\\n  Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]\\n    For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type\""
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_data_manifest.py::test_complete_snapshot_cannot_claim_an_inactive_or_missing_known_epoch",
+      "kind": "failed",
+      "fingerprint": "1af8e67420bc9ff6b5a923d3fcaa32b3ef13801035ab5d2b8207d4b3b9ea7850",
+      "lines": [
+       "E           AssertionError: Regex pattern did not match.",
+       "E             Expected regex: 'listed|every known'",
+       "E             Actual message: \"1 validation error for DataManifest\\nepochs.0.key\\n  Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]\\n    For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type\""
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_data_manifest.py::test_incomplete_universe_retains_survivorship_risk_label",
+      "kind": "failed",
+      "fingerprint": "d9be0a3181e5e1b4ce80ce089926a5f5ff7e3b7d317583679de4915630288fa6",
+      "lines": [
+       "E       AssertionError: Regex pattern did not match.",
+       "E         Expected regex: 'SURVIVORSHIP_RISK'",
+       "E         Actual message: \"1 validation error for DataManifest\\nepochs.0.key\\n  Input should be an instance of InstrumentKey [type=dataclass_exact_type, input_value={'segment': <ContractVenu...'>, 'symbol': 'BTCUSDT'}, input_type=dict]\\n    For further information visit https://errors.pydantic.dev/2.13/v/dataclass_exact_type\""
+      ]
+     },
+     {
+      "id": "tests/unit/lab/test_lab_records.py::test_huge_derived_decimal_text_rejects_before_format_allocation[number0]",
+      "kind": "failed",
+      "fingerprint": "0fe0ce445c8ee86acaeeda10158f7224076e43061839f780b9301a645aad57c7",
+      "lines": [
+       "E       AssertionError: Regex pattern did not match.",
+       "E         Expected regex: 'allocation bound'",
+       "E         Actual message: \"1 validation error for ReportMetric\\nvalue\\n  Input should be a finite number [type=finite_number, input_value=Decimal('1E+5000'), input_type=Decimal]\\n    For further information visit https://errors.pydantic.dev/2.13/v/finite_number\""
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

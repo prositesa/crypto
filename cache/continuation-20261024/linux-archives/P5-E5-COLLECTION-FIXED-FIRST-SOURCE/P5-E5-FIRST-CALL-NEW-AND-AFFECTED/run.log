@@ -1,0 +1,508 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_ejournal.py tests/unit/execution/test_emergency_config.py tests/unit/execution/test_ej_replay.py tests/unit/config/test_journal_keys.py tests/unit/execution/test_journal_sink_contract.py::test_sink_reservation_is_key_idempotent_and_load_keys_is_a_detached_fence[EmergencyJournal] tests/unit/execution/test_journal_sink_contract.py::test_sink_refuses_same_key_different_payload_without_turning_it_into_fallback[EmergencyJournal] tests/unit/execution/test_journal_sink_contract.py::test_sink_client_id_is_unique_even_across_two_valid_dispatch_keys[EmergencyJournal] tests/unit/execution/test_journal_sink_contract.py::test_sink_requires_reservation_before_mark_sent_or_note[EmergencyJournal] tests/unit/execution/test_journal_sink_contract.py::test_sink_mark_sent_and_note_keep_the_existing_reservation_key[EmergencyJournal] tests/unit/execution/test_journal_sink_contract.py::test_sink_reservation_is_key_idempotent_and_load_keys_is_a_detached_fence[VolatileJournal] tests/unit/execution/test_journal_sink_contract.py::test_sink_refuses_same_key_different_payload_without_turning_it_into_fallback[VolatileJournal] tests/unit/execution/test_journal_sink_contract.py::test_sink_client_id_is_unique_even_across_two_valid_dispatch_keys[VolatileJournal] tests/unit/execution/test_journal_sink_contract.py::test_sink_requires_reservation_before_mark_sent_or_note[VolatileJournal] tests/unit/execution/test_journal_sink_contract.py::test_sink_mark_sent_and_note_keep_the_existing_reservation_key[VolatileJournal] tests/unit/execution/test_journal_sink_contract.py::test_sink_reservation_is_key_idempotent_and_load_keys_is_a_detached_fence[DbJournal] tests/unit/execution/test_journal_sink_contract.py::test_sink_refuses_same_key_different_payload_without_turning_it_into_fallback[DbJournal] tests/unit/execution/test_journal_sink_contract.py::test_sink_client_id_is_unique_even_across_two_valid_dispatch_keys[DbJournal] tests/unit/execution/test_journal_sink_contract.py::test_sink_requires_reservation_before_mark_sent_or_note[DbJournal] tests/unit/execution/test_journal_sink_contract.py::test_sink_mark_sent_and_note_keep_the_existing_reservation_key[DbJournal] tests/unit/store/test_e4_journal.py::test_sigkill_between_committed_tx1_and_tx2_preserves_created_and_never_replays_send tests/unit/store/test_e4_journal.py::test_client_collision_has_no_fallback_and_cannot_leave_orphan_audit tests/unit/config/test_deferred_keys.py::test_no_key_is_both_registered_and_deferred tests/unit/config/test_deferred_keys.py::test_execution_section_13_lists_nothing_that_is_neither_registered_nor_deferred tests/unit/config/test_deferred_keys.py::test_the_evidence_table_is_the_rendering_of_the_code tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8 tests/architecture/test_tripwires.py::test_no_float_in_a_money_field tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module tests/architecture/test_tripwires.py::test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations tests/architecture/test_tripwires.py::test_phase_5_grants_are_pinned_by_identity_and_name_their_owner tests/architecture/test_tripwires.py::test_e4_e5_class_definition_grants_do_not_follow_names_to_other_homes tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree
+.........................FFF........F................................... [ 69%]
+....................F........F.                                          [100%]
+=================================== FAILURES ===================================
+_____ test_ab_slots_survive_one_torn_copy_and_never_fall_back_to_defaults ______
+
+tmp_path = PosixPath('/scratch/basetemp/test_ab_slots_survive_one_torn0')
+
+    def test_ab_slots_survive_one_torn_copy_and_never_fall_back_to_defaults(tmp_path: Path) -> None:
+        directory = private_directory(tmp_path)
+        store = EmergencyConfigStore(directory, ManualClock(1_000_000_000), owner_uid=os.geteuid())
+        try:
+            with pytest.raises(EmergencyConfigError, match="UNAVAILABLE"):
+                store.load()
+            store.save(snapshot())
+            store.save(snapshot(2))
+>           assert store.load() == snapshot(2)
+E           AssertionError: assert EmergencySnapshot(generation=2, ts_utc_ns=1000000000, boot_id='fixture-boot', venues=((<VenueId.BINANCE: 'BINANCE'>, <ContractVenue.USD_M: 'USD_M'>),), symbols=(InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'),), settings=(('exec.acceptance_margin_ms', 100), ('exec.close.limit_ttl_s', 10), ('exec.close.method_default', 'MARKET'), ('exec.http.write_timeout_ms', 10000), ('exec.recv_window_write_ms', 3000), ('protect.backstop.breach_hold_s', 1), ('protect.backstop.enabled', True), ('protect.price_protect', True), ('protect.replace.max_gap_ms', 500), ('protect.trigger_stall_ms', 1000), ('protect.verify_deadline_ms', 1500), ('protect.working_type', <WorkingType.MARK_PRICE: 'MARK_PRICE'>), ('recon.poll_s.coinm_algo', 5))) == EmergencySnapshot(generation=2, ts_utc_ns=1000000000, boot_id='fixture-boot', venues=((<VenueId.BINANCE: 'BINANCE'>, <ContractVenue.USD_M: 'USD_M'>),), symbols=(InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'),), settings=(('exec.recv_window_write_ms', 3000), ('exec.acceptance_margin_ms', 100), ('exec.http.write_timeout_ms', 10000), ('protect.verify_deadline_ms', 1500), ('protect.trigger_stall_ms', 1000), ('protect.working_type', <WorkingType.MARK_PRICE: 'MARK_PRICE'>), ('protect.price_protect', True), ('protect.backstop.enabled', True), ('protect.backstop.breach_hold_s', 1), ('protect.replace.max_gap_ms', 500), ('exec.close.method_default', 'MARKET'), ('exec.close.limit_ttl_s', 10), ('recon.poll_s.coinm_algo', 5)))
+E             
+E             Matching attributes:
+E             ['generation', 'ts_utc_ns', 'boot_id', 'venues', 'symbols']
+E             Differing attributes:
+E             ['settings']
+E             
+E             Drill down into differing attribute settings:
+E               settings: (('exec.acceptance_margin_ms', 100), ('exec.close.limit_ttl_s', 10), ('exec.close.method_default', 'MARKET'), ('exec.http.write_timeout_ms', 10000), ('exec.recv_window_write_ms', 3000), ('protect.backstop.breach_hold_s', 1), ('protect.backstop.enabled', True), ('protect.price_protect', True), ('protect.replace.max_gap_ms', 500), ('protect.trigger_stall_ms', 1000), ('protect.verify_deadline_ms', 1500), ('protect.working_type', <WorkingType.MARK_PRICE: 'MARK_PRICE'>), ('recon.poll_s.coinm_algo', 5)) != (('exec.recv_window_write_ms', 3000), ('exec.acceptance_margin_ms', 100), ('exec.http.write_timeout_ms', 10000), ('protect.verify_deadline_ms', 1500), ('protect.trigger_stall_ms', 1000), ('protect.working_type', <WorkingType.MARK_PRICE: 'MARK_PRICE'>), ('protect.price_protect', True), ('protect.backstop.enabled', True), ('protect.backstop.breach_hold_s', 1), ('protect.replace.max_gap_ms', 500), ('exec.close.method_default', 'MARKET'), ('exec.close.limit_ttl_s', 10), ('recon.poll_s.coinm_algo', 5))
+E               At index 0 diff: ('exec.acceptance_margin_ms', 100) != ('exec.recv_window_write_ms', 3000)
+E               
+E               Full diff:
+E                 (
+E               -     (
+E               -         'exec.recv_window_write_ms',
+E               -         3000,
+E               -     ),
+E                     (
+E                         'exec.acceptance_margin_ms',
+E                         100,
+E               +     ),
+E               +     (
+E               +         'exec.close.limit_ttl_s',
+E               +         10,
+E               +     ),
+E               +     (
+E               +         'exec.close.method_default',
+E               +         'MARKET',
+E                     ),
+E                     (
+E                         'exec.http.write_timeout_ms',
+E                         10000,
+E                     ),
+E                     (
+E               -         'protect.verify_deadline_ms',
+E               +         'exec.recv_window_write_ms',
+E               -         1500,
+E               ?         ^^
+E               +         3000,
+E               ?         ^^
+E               +     ),
+E               +     (
+E               +         'protect.backstop.breach_hold_s',
+E               +         1,
+E               +     ),
+E               +     (
+E               +         'protect.backstop.enabled',
+E               +         True,
+E               +     ),
+E               +     (
+E               +         'protect.price_protect',
+E               +         True,
+E               +     ),
+E               +     (
+E               +         'protect.replace.max_gap_ms',
+E               +         500,
+E                     ),
+E                     (
+E                         'protect.trigger_stall_ms',
+E                         1000,
+E                     ),
+E                     (
+E               +         'protect.verify_deadline_ms',
+E               +         1500,
+E               +     ),
+E               +     (
+E                         'protect.working_type',
+E                         <WorkingType.MARK_PRICE: 'MARK_PRICE'>,
+E               -     ),
+E               -     (
+E               -         'protect.price_protect',
+E               -         True,
+E               -     ),
+E               -     (
+E               -         'protect.backstop.enabled',
+E               -         True,
+E               -     ),
+E               -     (
+E               -         'protect.backstop.breach_hold_s',
+E               -         1,
+E               -     ),
+E               -     (
+E               -         'protect.replace.max_gap_ms',
+E               -         500,
+E               -     ),
+E               -     (
+E               -         'exec.close.method_default',
+E               -         'MARKET',
+E               -     ),
+E               -     (
+E               -         'exec.close.limit_ttl_s',
+E               -         10,
+E                     ),
+E                     (
+E                         'recon.poll_s.coinm_algo',
+E                         5,
+E                     ),
+E                 )
+
+tests/unit/execution/test_emergency_config.py:56: AssertionError
+_ test_inactive_slot_fsync_failure_preserves_old_snapshot_and_cleans_only_own_temp _
+
+tmp_path = PosixPath('/scratch/basetemp/test_inactive_slot_fsync_failu0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7887bc56f9b0>
+
+    def test_inactive_slot_fsync_failure_preserves_old_snapshot_and_cleans_only_own_temp(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        directory = private_directory(tmp_path)
+        store = EmergencyConfigStore(directory, ManualClock(1_000_000_000), owner_uid=os.geteuid())
+        store.save(snapshot())
+        unknown = directory / ".ec-old.pending"
+        unknown.write_bytes(b"do not remove")
+        unknown.chmod(0o600)
+        native = os.fsync
+    
+        def fail_file(fd: int) -> None:
+            if stat.S_ISREG(os.fstat(fd).st_mode):
+                raise OSError("synthetic pending fsync refused")
+            native(fd)
+    
+        monkeypatch.setattr(os, "fsync", fail_file)
+        try:
+            with pytest.raises(OSError, match="synthetic pending fsync refused"):
+                store.save(snapshot(2))
+>           assert store.load() == snapshot()
+E           AssertionError: assert EmergencySnapshot(generation=1, ts_utc_ns=1000000000, boot_id='fixture-boot', venues=((<VenueId.BINANCE: 'BINANCE'>, <ContractVenue.USD_M: 'USD_M'>),), symbols=(InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'),), settings=(('exec.acceptance_margin_ms', 100), ('exec.close.limit_ttl_s', 10), ('exec.close.method_default', 'MARKET'), ('exec.http.write_timeout_ms', 10000), ('exec.recv_window_write_ms', 3000), ('protect.backstop.breach_hold_s', 1), ('protect.backstop.enabled', True), ('protect.price_protect', True), ('protect.replace.max_gap_ms', 500), ('protect.trigger_stall_ms', 1000), ('protect.verify_deadline_ms', 1500), ('protect.working_type', <WorkingType.MARK_PRICE: 'MARK_PRICE'>), ('recon.poll_s.coinm_algo', 5))) == EmergencySnapshot(generation=1, ts_utc_ns=1000000000, boot_id='fixture-boot', venues=((<VenueId.BINANCE: 'BINANCE'>, <ContractVenue.USD_M: 'USD_M'>),), symbols=(InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'),), settings=(('exec.recv_window_write_ms', 3000), ('exec.acceptance_margin_ms', 100), ('exec.http.write_timeout_ms', 10000), ('protect.verify_deadline_ms', 1500), ('protect.trigger_stall_ms', 1000), ('protect.working_type', <WorkingType.MARK_PRICE: 'MARK_PRICE'>), ('protect.price_protect', True), ('protect.backstop.enabled', True), ('protect.backstop.breach_hold_s', 1), ('protect.replace.max_gap_ms', 500), ('exec.close.method_default', 'MARKET'), ('exec.close.limit_ttl_s', 10), ('recon.poll_s.coinm_algo', 5)))
+E             
+E             Matching attributes:
+E             ['generation', 'ts_utc_ns', 'boot_id', 'venues', 'symbols']
+E             Differing attributes:
+E             ['settings']
+E             
+E             Drill down into differing attribute settings:
+E               settings: (('exec.acceptance_margin_ms', 100), ('exec.close.limit_ttl_s', 10), ('exec.close.method_default', 'MARKET'), ('exec.http.write_timeout_ms', 10000), ('exec.recv_window_write_ms', 3000), ('protect.backstop.breach_hold_s', 1), ('protect.backstop.enabled', True), ('protect.price_protect', True), ('protect.replace.max_gap_ms', 500), ('protect.trigger_stall_ms', 1000), ('protect.verify_deadline_ms', 1500), ('protect.working_type', <WorkingType.MARK_PRICE: 'MARK_PRICE'>), ('recon.poll_s.coinm_algo', 5)) != (('exec.recv_window_write_ms', 3000), ('exec.acceptance_margin_ms', 100), ('exec.http.write_timeout_ms', 10000), ('protect.verify_deadline_ms', 1500), ('protect.trigger_stall_ms', 1000), ('protect.working_type', <WorkingType.MARK_PRICE: 'MARK_PRICE'>), ('protect.price_protect', True), ('protect.backstop.enabled', True), ('protect.backstop.breach_hold_s', 1), ('protect.replace.max_gap_ms', 500), ('exec.close.method_default', 'MARKET'), ('exec.close.limit_ttl_s', 10), ('recon.poll_s.coinm_algo', 5))
+E               At index 0 diff: ('exec.acceptance_margin_ms', 100) != ('exec.recv_window_write_ms', 3000)
+E               
+E               Full diff:
+E                 (
+E               -     (
+E               -         'exec.recv_window_write_ms',
+E               -         3000,
+E               -     ),
+E                     (
+E                         'exec.acceptance_margin_ms',
+E                         100,
+E               +     ),
+E               +     (
+E               +         'exec.close.limit_ttl_s',
+E               +         10,
+E               +     ),
+E               +     (
+E               +         'exec.close.method_default',
+E               +         'MARKET',
+E                     ),
+E                     (
+E                         'exec.http.write_timeout_ms',
+E                         10000,
+E                     ),
+E                     (
+E               -         'protect.verify_deadline_ms',
+E               +         'exec.recv_window_write_ms',
+E               -         1500,
+E               ?         ^^
+E               +         3000,
+E               ?         ^^
+E               +     ),
+E               +     (
+E               +         'protect.backstop.breach_hold_s',
+E               +         1,
+E               +     ),
+E               +     (
+E               +         'protect.backstop.enabled',
+E               +         True,
+E               +     ),
+E               +     (
+E               +         'protect.price_protect',
+E               +         True,
+E               +     ),
+E               +     (
+E               +         'protect.replace.max_gap_ms',
+E               +         500,
+E                     ),
+E                     (
+E                         'protect.trigger_stall_ms',
+E                         1000,
+E                     ),
+E                     (
+E               +         'protect.verify_deadline_ms',
+E               +         1500,
+E               +     ),
+E               +     (
+E                         'protect.working_type',
+E                         <WorkingType.MARK_PRICE: 'MARK_PRICE'>,
+E               -     ),
+E               -     (
+E               -         'protect.price_protect',
+E               -         True,
+E               -     ),
+E               -     (
+E               -         'protect.backstop.enabled',
+E               -         True,
+E               -     ),
+E               -     (
+E               -         'protect.backstop.breach_hold_s',
+E               -         1,
+E               -     ),
+E               -     (
+E               -         'protect.replace.max_gap_ms',
+E               -         500,
+E               -     ),
+E               -     (
+E               -         'exec.close.method_default',
+E               -         'MARKET',
+E               -     ),
+E               -     (
+E               -         'exec.close.limit_ttl_s',
+E               -         10,
+E                     ),
+E                     (
+E                         'recon.poll_s.coinm_algo',
+E                         5,
+E                     ),
+E                 )
+
+tests/unit/execution/test_emergency_config.py:88: AssertionError
+__________ test_snapshot_generations_are_idempotent_but_never_regress __________
+
+tmp_path = PosixPath('/scratch/basetemp/test_snapshot_generations_are_0')
+
+    def test_snapshot_generations_are_idempotent_but_never_regress(tmp_path: Path) -> None:
+        directory = private_directory(tmp_path)
+        store = EmergencyConfigStore(directory, ManualClock(1_000_000_000), owner_uid=os.geteuid())
+        try:
+            store.save(snapshot(2))
+            before = (directory / "emergency.a.json").read_bytes()
+>           store.save(snapshot(2))
+
+tests/unit/execution/test_emergency_config.py:101: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.execution.emergency_config.EmergencyConfigStore object at 0x7887bc4eb390>
+snapshot = EmergencySnapshot(generation=2, ts_utc_ns=1000000000, boot_id='fixture-boot', venues=((<VenueId.BINANCE: 'BINANCE'>, <...ap_ms', 500), ('exec.close.method_default', 'MARKET'), ('exec.close.limit_ttl_s', 10), ('recon.poll_s.coinm_algo', 5)))
+
+    def save(self, snapshot: EmergencySnapshot) -> None:
+        encoded = _encode(snapshot)
+        with self._mutex:
+            lock = self._directory.acquire(".config.lock")
+            descriptor = -1
+            pending = None
+            try:
+                current = self._read()
+                if current is not None and current[1] == snapshot:
+                    return
+                if current is not None and snapshot.generation <= current[1].generation:
+>                   raise EmergencyConfigError("CONFIG_GENERATION_REGRESSION")
+E                   trader.execution.emergency_config.EmergencyConfigError: CONFIG_GENERATION_REGRESSION
+
+src/trader/execution/emergency_config.py:297: EmergencyConfigError
+____ test_snapshot_is_detached_and_omits_authority_credentials_and_balances ____
+
+tmp_path = PosixPath('/scratch/basetemp/test_snapshot_is_detached_and_0')
+
+    def test_snapshot_is_detached_and_omits_authority_credentials_and_balances(tmp_path: Path) -> None:
+        directory = private_directory(tmp_path)
+        store = EmergencyConfigStore(directory, ManualClock(1_000_000_000), owner_uid=os.geteuid())
+        try:
+            store.save(snapshot())
+            body = (directory / "emergency.a.json").read_text(encoding="utf-8")
+            assert "live_authorized" not in body
+            assert "password" not in body
+            assert "balance" not in body
+>           assert store.load() == snapshot()
+E           AssertionError: assert EmergencySnapshot(generation=1, ts_utc_ns=1000000000, boot_id='fixture-boot', venues=((<VenueId.BINANCE: 'BINANCE'>, <ContractVenue.USD_M: 'USD_M'>),), symbols=(InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'),), settings=(('exec.acceptance_margin_ms', 100), ('exec.close.limit_ttl_s', 10), ('exec.close.method_default', 'MARKET'), ('exec.http.write_timeout_ms', 10000), ('exec.recv_window_write_ms', 3000), ('protect.backstop.breach_hold_s', 1), ('protect.backstop.enabled', True), ('protect.price_protect', True), ('protect.replace.max_gap_ms', 500), ('protect.trigger_stall_ms', 1000), ('protect.verify_deadline_ms', 1500), ('protect.working_type', <WorkingType.MARK_PRICE: 'MARK_PRICE'>), ('recon.poll_s.coinm_algo', 5))) == EmergencySnapshot(generation=1, ts_utc_ns=1000000000, boot_id='fixture-boot', venues=((<VenueId.BINANCE: 'BINANCE'>, <ContractVenue.USD_M: 'USD_M'>),), symbols=(InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'),), settings=(('exec.recv_window_write_ms', 3000), ('exec.acceptance_margin_ms', 100), ('exec.http.write_timeout_ms', 10000), ('protect.verify_deadline_ms', 1500), ('protect.trigger_stall_ms', 1000), ('protect.working_type', <WorkingType.MARK_PRICE: 'MARK_PRICE'>), ('protect.price_protect', True), ('protect.backstop.enabled', True), ('protect.backstop.breach_hold_s', 1), ('protect.replace.max_gap_ms', 500), ('exec.close.method_default', 'MARKET'), ('exec.close.limit_ttl_s', 10), ('recon.poll_s.coinm_algo', 5)))
+E             
+E             Matching attributes:
+E             ['generation', 'ts_utc_ns', 'boot_id', 'venues', 'symbols']
+E             Differing attributes:
+E             ['settings']
+E             
+E             Drill down into differing attribute settings:
+E               settings: (('exec.acceptance_margin_ms', 100), ('exec.close.limit_ttl_s', 10), ('exec.close.method_default', 'MARKET'), ('exec.http.write_timeout_ms', 10000), ('exec.recv_window_write_ms', 3000), ('protect.backstop.breach_hold_s', 1), ('protect.backstop.enabled', True), ('protect.price_protect', True), ('protect.replace.max_gap_ms', 500), ('protect.trigger_stall_ms', 1000), ('protect.verify_deadline_ms', 1500), ('protect.working_type', <WorkingType.MARK_PRICE: 'MARK_PRICE'>), ('recon.poll_s.coinm_algo', 5)) != (('exec.recv_window_write_ms', 3000), ('exec.acceptance_margin_ms', 100), ('exec.http.write_timeout_ms', 10000), ('protect.verify_deadline_ms', 1500), ('protect.trigger_stall_ms', 1000), ('protect.working_type', <WorkingType.MARK_PRICE: 'MARK_PRICE'>), ('protect.price_protect', True), ('protect.backstop.enabled', True), ('protect.backstop.breach_hold_s', 1), ('protect.replace.max_gap_ms', 500), ('exec.close.method_default', 'MARKET'), ('exec.close.limit_ttl_s', 10), ('recon.poll_s.coinm_algo', 5))
+E               At index 0 diff: ('exec.acceptance_margin_ms', 100) != ('exec.recv_window_write_ms', 3000)
+E               
+E               Full diff:
+E                 (
+E               -     (
+E               -         'exec.recv_window_write_ms',
+E               -         3000,
+E               -     ),
+E                     (
+E                         'exec.acceptance_margin_ms',
+E                         100,
+E               +     ),
+E               +     (
+E               +         'exec.close.limit_ttl_s',
+E               +         10,
+E               +     ),
+E               +     (
+E               +         'exec.close.method_default',
+E               +         'MARKET',
+E                     ),
+E                     (
+E                         'exec.http.write_timeout_ms',
+E                         10000,
+E                     ),
+E                     (
+E               -         'protect.verify_deadline_ms',
+E               +         'exec.recv_window_write_ms',
+E               -         1500,
+E               ?         ^^
+E               +         3000,
+E               ?         ^^
+E               +     ),
+E               +     (
+E               +         'protect.backstop.breach_hold_s',
+E               +         1,
+E               +     ),
+E               +     (
+E               +         'protect.backstop.enabled',
+E               +         True,
+E               +     ),
+E               +     (
+E               +         'protect.price_protect',
+E               +         True,
+E               +     ),
+E               +     (
+E               +         'protect.replace.max_gap_ms',
+E               +         500,
+E                     ),
+E                     (
+E                         'protect.trigger_stall_ms',
+E                         1000,
+E                     ),
+E                     (
+E               +         'protect.verify_deadline_ms',
+E               +         1500,
+E               +     ),
+E               +     (
+E                         'protect.working_type',
+E                         <WorkingType.MARK_PRICE: 'MARK_PRICE'>,
+E               -     ),
+E               -     (
+E               -         'protect.price_protect',
+E               -         True,
+E               -     ),
+E               -     (
+E               -         'protect.backstop.enabled',
+E               -         True,
+E               -     ),
+E               -     (
+E               -         'protect.backstop.breach_hold_s',
+E               -         1,
+E               -     ),
+E               -     (
+E               -         'protect.replace.max_gap_ms',
+E               -         500,
+E               -     ),
+E               -     (
+E               -         'exec.close.method_default',
+E               -         'MARKET',
+E               -     ),
+E               -     (
+E               -         'exec.close.limit_ttl_s',
+E               -         10,
+E                     ),
+E                     (
+E                         'recon.poll_s.coinm_algo',
+E                         5,
+E                     ),
+E                 )
+
+tests/unit/execution/test_emergency_config.py:166: AssertionError
+_____________________ test_step_1b_scope_law_holds_in_src ______________________
+
+    def test_step_1b_scope_law_holds_in_src() -> None:
+        """No network, credential, process, order, later-phase or private-stream code anywhere in
+        src/, except the findings that PHASE_2_GRANTS and PHASE_3_GRANTS name one by one.
+    
+        The name is kept from Step 1b (the Step 1b report cites it); the scan is the same (plus the
+        SCOPE-STREAM rule of Phase 3) and the exceptions are the exact, documented grants of
+        tests/architecture/rules/scope.py.
+        """
+        _assert_e2_journal_denylist_context(_e2_journal_source())
+        findings = scan_files(scan_scope_law, SRC_CODE)
+>       assert _render(apply_grants(findings, ALL_GRANTS)) == []
+E       AssertionError: assert ['src/trader_domain/recon_model.py:63 [SCOPE-STREAM] identifier ListenKeyExpired', 'src/trader_domain/recon_model.py:3218 [SCOPE-STREAM] identifier ListenKeyExpired', 'src/trader_domain/recon_model.py:3228 [SCOPE-STREAM] identifier ListenKeyExpired', 'src/trader_domain/recon_model.py:3901 [SCOPE-STREAM] identifier ListenKeyExpired'] == []
+E         
+E         Left contains 4 more items, first extra item: 'src/trader_domain/recon_model.py:63 [SCOPE-STREAM] identifier ListenKeyExpired'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader_domain/recon_model.py:63 [SCOPE-STREAM] identifier '
+E         +     'ListenKeyExpired',
+E         +     'src/trader_domain/recon_model.py:3218 [SCOPE-STREAM] identifier '
+E         +     'ListenKeyExpired',
+E         +     'src/trader_domain/recon_model.py:3228 [SCOPE-STREAM] identifier '
+E         +     'ListenKeyExpired',
+E         +     'src/trader_domain/recon_model.py:3901 [SCOPE-STREAM] identifier '
+E         +     'ListenKeyExpired',
+E         + ]
+
+tests/architecture/test_tripwires.py:222: AssertionError
+___________________ test_the_real_tree_keeps_every_contract ____________________
+
+real_tree_run = LinterRun(returncode=1, verdicts={'AR-R-01: satellite processes never import the process core': 'KEPT', 'AR-R-01: sate.../work/src/trader_shim/__init__.py", "sha256": "0115ad04b299a90d6c0b815a6d14ca137b866c2627586715a80121364d4195e2"}}}\n')
+
+    def test_the_real_tree_keeps_every_contract(real_tree_run: LinterRun) -> None:
+>       assert real_tree_run.returncode == 0, real_tree_run.output
+E       AssertionError: IMPORT_LINTER_ORIGINS {"tests.architecture.rules.vault_crypto": "/work/tests/architecture/rules/vault_crypto.py", "trader": "/work/src/trader/__init__.py", "trader_ctl": "/work/src/trader_ctl/__init__.py", "trader_dash": "/work/src/trader_dash/__init__.py", "trader_domain": "/work/src/trader_domain/__init__.py", "trader_harness": "/work/src/trader_harness/__init__.py", "trader_lab": "/work/src/trader_lab/__init__.py", "trader_safebox": "/work/src/trader_safebox/__init__.py", "trader_shim": "/work/src/trader_shim/__init__.py"}
+E         
+E         ---------
+E         Contracts
+E         ---------
+E         
+E         Analyzed 428 files, 3642 dependencies.
+E         --------------------------------------
+E         
+E         AR-R-01: satellite processes never import the process core KEPT
+E         AR-R-01: satellite processes do not import each other KEPT
+E         AR-D-01: trader_domain (L0) imports no other project package KEPT
+E         SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+E         AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+E         AR-R-01: engines never import adapters KEPT
+E         AR-R-01: SQL lives in the store package only KEPT
+E         AR-B-01: credential backends stay within the admin package KEPT
+E         AR-D-01: core sub-packages form no import cycle BROKEN
+E         AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+E         AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+E         AR-D-06: only the transport package speaks WebSocket KEPT
+E         AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+E         AR-P-04: the risk engine imports no other core package and no satellite KEPT
+E         AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT
+E         AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT
+E         AR-MV: the four venue adapters do not import each other KEPT
+E         AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT
+E         AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT
+E         AR-SB-01: the safe box imports no trader package KEPT
+E         AR-SB-02: no trader package imports the safe box KEPT
+E         AR-SB-03: outside the safe box nothing signs, seals or mails KEPT
+E         AR-B-01: cipher and KDF primitives stay in admin KEPT
+E         AR-P-05: dispatch and emergency never reach durable services or engines KEPT
+E         AR-P-05: protection and reconciliation never call the risk engine KEPT
+E         AR-P-05: only the service composes the private Binance faces KEPT
+E         AR-P-05: simulation and paper never reach Binance or a database KEPT
+E         AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT
+E         
+E         Contracts: 27 kept, 1 broken.
+E         
+E         
+E         ----------------
+E         Broken contracts
+E         ----------------
+E         
+E         AR-D-01: core sub-packages form no import cycle
+E         -----------------------------------------------
+E         
+E         No cycles are allowed in trader.
+E         It could be made acyclic by removing 1 dependency:
+E         
+E         - .store -> .admin (9 imports)
+E         
+E         AR-D-01: layers import downwards only, so no two sibling packages of trader (or of trader.adapters) may import each other, directly or indirectly. The documents do not yet map packages to layers (see NOT_YET_ENFORCED, tests/architecture/rules/contracts.py).
+E         
+E         LINTER-PROVENANCE {"plugin": {"path": "/work/tests/architecture/rules/exec_static.py", "sha256": "a61e74e600e4ecd00fcc981f0e985fa277b8c5551ba0bc6c5a870f1ed4f3a70c"}, "pythonpath": ["/work/src", "/work"], "roots": {"trader": {"locations": ["/work/src/trader"], "origin": "/work/src/trader/__init__.py", "sha256": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559"}, "trader_ctl": {"locations": ["/work/src/trader_ctl"], "origin": "/work/src/trader_ctl/__init__.py", "sha256": "bee15a36088786eeff5793532d8bac2888a9c13f394134c92c954c89bafb74fc"}, "trader_dash": {"locations": ["/work/src/trader_dash"], "origin": "/work/src/trader_dash/__init__.py", "sha256": "995d5e351baa735cafad001d30be90067eb15b1659edc715cf4c613fd4521ab4"}, "trader_domain": {"locations": ["/work/src/trader_domain"], "origin": "/work/src/trader_domain/__init__.py", "sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06"}, "trader_harness": {"locations": ["/work/src/trader_harness"], "origin": "/work/src/trader_harness/__init__.py", "sha256": "73ae2e2e0234aeca19ebe3650fbfcc3322f67e6d349f339a5e001c22689e4819"}, "trader_lab": {"locations": ["/work/src/trader_lab"], "origin": "/work/src/trader_lab/__init__.py", "sha256": "19fd7c7ecbdd1c7e3d1af9c794cac134ffb43c71dc01f2dca5b53dc7bad99e24"}, "trader_safebox": {"locations": ["/work/src/trader_safebox"], "origin": "/work/src/trader_safebox/__init__.py", "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58"}, "trader_shim": {"locations": ["/work/src/trader_shim"], "origin": "/work/src/trader_shim/__init__.py", "sha256": "0115ad04b299a90d6c0b815a6d14ca137b866c2627586715a80121364d4195e2"}}}
+E         
+E       assert 1 == 0
+E        +  where 1 = LinterRun(returncode=1, verdicts={'AR-R-01: satellite processes never import the process core': 'KEPT', 'AR-R-01: satellite processes do not import each other': 'KEPT', 'AR-D-01: trader_domain (L0) imports no other project package': 'KEPT', 'SW-4: shim, harness, lab and the shared domain never import a database library': 'KEPT', 'AR-B-01: satellite processes and the shared domain hold no credentials': 'KEPT', 'AR-R-01: engines never import adapters': 'KEPT', 'AR-R-01: SQL lives in the store package only': 'KEPT', 'AR-B-01: credential backends stay within the admin package': 'KEPT', 'AR-D-01: core sub-packages form no import cycle': 'BROKEN', 'AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam': 'KEPT', 'AR-D-08: market data imports L0 ports, never adapters, admin or config': 'KEPT', 'AR-D-06: only the transport package speaks WebSocket': 'KEPT', 'AR-T-03: keyring is not used anywhere (CRED-04)': 'KEPT', 'AR-P-04: the risk engine imports no other core package and no satellite': 'KEPT', 'AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam': 'KEPT', 'AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves': 'KEPT', 'AR-MV: the four venue adapters do not import each other': 'KEPT', 'AR-D-06: the Kraken adapter reaches HTTP only through the seam': 'KEPT', 'AR-D-06: the Kraken adapter does not speak WebSocket itself': 'KEPT', 'AR-SB-01: the safe box imports no trader package': 'KEPT', 'AR-SB-02: no trader package imports the safe box': 'KEPT', 'AR-SB-03: outside the safe box nothing signs, seals or mails': 'KEPT', 'AR-B-01: cipher and KDF primitives stay in admin': 'KEPT', 'AR-P-05: dispatch and emergency never reach durable services or engines': 'KEPT', 'AR-P-05: protection and reconciliation never call the risk engine': 'KEPT', 'AR-P-05: only the service composes the private Binance faces': 'KEPT', 'AR-P-05: simulation and paper never reach Binance or a database': 'KEPT', 'AR-P-05: AI-facing code ends at an intent and never reaches execution': 'KEPT'}, files=428, edges=3642, output='IMPORT_LINTER_ORIGINS {"tests.architecture.rules.vault_crypto": "/work/tests/architecture/rules/vault_crypto.py", "trader": "/work/src/trader/__init__.py", "trader_ctl": "/work/src/trader_ctl/__init__.py", "trader_dash": "/work/src/trader_dash/__init__.py", "trader_domain": "/work/src/trader_domain/__init__.py", "trader_harness": "/work/src/trader_harness/__init__.py", "trader_lab": "/work/src/trader_lab/__init__.py", "trader_safebox": "/work/src/trader_safebox/__init__.py", "trader_shim": "/work/src/trader_shim/__init__.py"}\n\n---------\nContracts\n---------\n\nAnalyzed 428 files, 3642 dependencies.\n--------------------------------------\n\nAR-R-01: satellite processes never import the process core KEPT\nAR-R-01: satellite processes do not import each other KEPT\nAR-D-01: trader_domain (L0) imports no other project package KEPT\nSW-4: shim, harness, lab and the shared domain never import a database library KEPT\nAR-B-01: satellite processes and the shared domain hold no credentials KEPT\nAR-R-01: engines never import adapters KEPT\nAR-R-01: SQL lives in the store package only KEPT\nAR-B-01: credential backends stay within the admin package KEPT\nAR-D-01: core sub-packages form no import cycle BROKEN\nAR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\nAR-D-08: market data imports L0 ports, never adapters, admin or config KEPT\nAR-D-06: only the transport package speaks WebSocket KEPT\nAR-T-03: keyring is not used anywhere (CRED-04) KEPT\nAR-P-04: the risk engine imports no other core package and no satellite KEPT\nAR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\nAR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\nAR-MV: the four venue adapters do not import each other KEPT\nAR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT\nAR-D-06: the Kraken adapter does not speak WebSocket itself KEPT\nAR-SB-01: the safe box imports no trader package KEPT\nAR-SB-02: no trader package imports the safe box KEPT\nAR-SB-03: outside the safe box nothing signs, seals or mails KEPT\nAR-B-01: cipher and KDF primitives stay in admin KEPT\nAR-P-05: dispatch and emergency never reach durable services or engines KEPT\nAR-P-05: protection and reconciliation never call the risk engine KEPT\nAR-P-05: only the service composes the private Binance faces KEPT\nAR-P-05: simulation and paper never reach Binance or a database KEPT\nAR-P-05: AI-facing code ends at an intent and never reaches execution KEPT\n\nContracts: 27 kept, 1 broken.\n\n\n----------------\nBroken contracts\n----------------\n\nAR-D-01: core sub-packages form no import cycle\n-----------------------------------------------\n\nNo cycles are allowed in trader.\nIt could be made acyclic by removing 1 dependency:\n\n- .store -> .admin (9 imports)\n\nAR-D-01: layers import downwards only, so no two sibling packages of trader (or of trader.adapters) may import each other, directly or indirectly. The documents do not yet map packages to layers (see NOT_YET_ENFORCED, tests/architecture/rules/contracts.py).\n\nLINTER-PROVENANCE {"plugin": {"path": "/work/tests/architecture/rules/exec_static.py", "sha256": "a61e74e600e4ecd00fcc981f0e985fa277b8c5551ba0bc6c5a870f1ed4f3a70c"}, "pythonpath": ["/work/src", "/work"], "roots": {"trader": {"locations": ["/work/src/trader"], "origin": "/work/src/trader/__init__.py", "sha256": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559"}, "trader_ctl": {"locations": ["/work/src/trader_ctl"], "origin": "/work/src/trader_ctl/__init__.py", "sha256": "bee15a36088786eeff5793532d8bac2888a9c13f394134c92c954c89bafb74fc"}, "trader_dash": {"locations": ["/work/src/trader_dash"], "origin": "/work/src/trader_dash/__init__.py", "sha256": "995d5e351baa735cafad001d30be90067eb15b1659edc715cf4c613fd4521ab4"}, "trader_domain": {"locations": ["/work/src/trader_domain"], "origin": "/work/src/trader_domain/__init__.py", "sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06"}, "trader_harness": {"locations": ["/work/src/trader_harness"], "origin": "/work/src/trader_harness/__init__.py", "sha256": "73ae2e2e0234aeca19ebe3650fbfcc3322f67e6d349f339a5e001c22689e4819"}, "trader_lab": {"locations": ["/work/src/trader_lab"], "origin": "/work/src/trader_lab/__init__.py", "sha256": "19fd7c7ecbdd1c7e3d1af9c794cac134ffb43c71dc01f2dca5b53dc7bad99e24"}, "trader_safebox": {"locations": ["/work/src/trader_safebox"], "origin": "/work/src/trader_safebox/__init__.py", "sha256": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58"}, "trader_shim": {"locations": ["/work/src/trader_shim"], "origin": "/work/src/trader_shim/__init__.py", "sha256": "0115ad04b299a90d6c0b815a6d14ca137b866c2627586715a80121364d4195e2"}}}\n').returncode
+
+tests/architecture/test_import_contracts.py:164: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_emergency_config.py::test_ab_slots_survive_one_torn_copy_and_never_fall_back_to_defaults
+FAILED tests/unit/execution/test_emergency_config.py::test_inactive_slot_fsync_failure_preserves_old_snapshot_and_cleans_only_own_temp
+FAILED tests/unit/execution/test_emergency_config.py::test_snapshot_generations_are_idempotent_but_never_regress
+FAILED tests/unit/execution/test_emergency_config.py::test_snapshot_is_detached_and_omits_authority_credentials_and_balances
+FAILED tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+FAILED tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+6 failed, 97 passed in 58.08s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T22:58:15.156030+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 127220, "steps": {"snapshot": {"exit": 0, "seconds": 17.3, "tail": "{\"files\": 1477, \"directories\": 150, \"skipped\": 0}", "files": 1477, "directories": 150, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 60.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 6, "passed": 97}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_emergency_config.py::test_ab_slots_survive_one_torn_copy_and_never_fall_back_to_defaults", "kind": "failed", "fingerprint": "86119a68b1e078e946fb823e8e96a7ea3e1a39a0b23c43548c7776d53ac7d010", "lines": ["E           AssertionError: assert EmergencySnapshot(generation=2, ts_utc_ns=1000000000, boot_id='fixture-boot', venues=((<VenueId.BINANCE: 'BINANCE'>, <ContractVenue.USD_M: 'USD_M'>),), symbols=(InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'),), settings=(('exec.acceptance_margin_ms', 100), ('exec.close.limit_ttl_s', 10), ('exec.close.method_default', 'MARKET'), ('exec.htt", "E", "E             Matching attributes:", "E             ['generation', 'ts_utc_ns', 'boot_id', 'venues', 'symbols']", "E             Differing attributes:", "E             ['settings']", "E", "E             Drill down into differing attribute settings:", "E               settings: (('exec.acceptance_margin_ms', 100), ('exec.close.limit_ttl_s', 10), ('exec.close.method_default', 'MARKET'), ('exec.http.write_timeout_ms', 10000), ('exec.recv_window_write_ms', 3000), ('protect.backstop.breach_hold_s', 1), ('protect.backstop.enabled', True), ('protect.price_protect', True), ('protect.replace.max_gap_ms', 500), ('protect.trigger_stall_ms', 1000), ('prote", "E               At index 0 diff: ('exec.acceptance_margin_ms', 100) != ('exec.recv_window_write_ms', 3000)", "E", "E               Full diff:", "E                 (", "E               -     (", "E               -         'exec.recv_window_write_ms',", "E               -         3000,", "E               -     ),", "E                     (", "E                         'exec.acceptance_margin_ms',", "E                         100,", "E               +     ),", "E               +     (", "E               +         'exec.close.limit_ttl_s',", "E               +         10,", "E               +     ),", "E               +     (", "E               +         'exec.close.method_default',", "E               +         'MARKET',", "E                     ),", "E                     (", "E                         'exec.http.write_timeout_ms',", "E                         10000,", "E                     ),", "E                     (", "E               -         'protect.verify_deadline_ms',", "E               +         'exec.recv_window_write_ms',", "E               -         1500,", "E               ?         ^^", "E               +         3000,", "E               ?         ^^", "E               +     ),", "E               +     (", "E               +         'protect.backstop.breach_hold_s',", "E               +         1,", "E               +     ),", "E               +     (", "E               +         'protect.backstop.enabled',", "E               +         True,", "E               +     ),", "E               +     (", "E               +         'protect.price_protect',", "E               +         True,", "E               +     ),", "E               +     (", "E               +         'protect.replace.max_gap_ms',", "E               +         500,", "E                     ),", "E                     (", "E                         'protect.trigger_stall_ms',", "E                         1000,", "E                     ),", "E                     (", "E               +         'protect.verify_deadline_ms',", "E               +         1500,", "E               +     ),", "E               +     (", "E                         'protect.working_type',", "E                         <WorkingType.MARK_PRICE: 'MARK_PRICE'>,", "E               -     ),", "E               -     (", "E               -         'protect.price_protect',", "E               -         True,", "E               -     ),", "E               -     (", "E               -         'protect.backstop.enabled',", "E               -         True,", "E               -     ),", "E               -     (", "E               -         'protect.backstop.breach_hold_s',", "E               -         1,"]}, {"id": "tests/unit/execution/test_emergency_config.py::test_inactive_slot_fsync_failure_preserves_old_snapshot_and_cleans_only_own_temp", "kind": "failed", "fingerprint": "498211265d9657febcf9ea30decf2168693e6579b77c474126fb2dde27a0f651", "lines": ["E           AssertionError: assert EmergencySnapshot(generation=1, ts_utc_ns=1000000000, boot_id='fixture-boot', venues=((<VenueId.BINANCE: 'BINANCE'>, <ContractVenue.USD_M: 'USD_M'>),), symbols=(InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'),), settings=(('exec.acceptance_margin_ms', 100), ('exec.close.limit_ttl_s', 10), ('exec.close.method_default', 'MARKET'), ('exec.htt", "E", "E             Matching attributes:", "E             ['generation', 'ts_utc_ns', 'boot_id', 'venues', 'symbols']", "E             Differing attributes:", "E             ['settings']", "E", "E             Drill down into differing attribute settings:", "E               settings: (('exec.acceptance_margin_ms', 100), ('exec.close.limit_ttl_s', 10), ('exec.close.method_default', 'MARKET'), ('exec.http.write_timeout_ms', 10000), ('exec.recv_window_write_ms', 3000), ('protect.backstop.breach_hold_s', 1), ('protect.backstop.enabled', True), ('protect.price_protect', True), ('protect.replace.max_gap_ms', 500), ('protect.trigger_stall_ms', 1000), ('prote", "E               At index 0 diff: ('exec.acceptance_margin_ms', 100) != ('exec.recv_window_write_ms', 3000)", "E", "E               Full diff:", "E                 (", "E               -     (", "E               -         'exec.recv_window_write_ms',", "E               -         3000,", "E               -     ),", "E                     (", "E                         'exec.acceptance_margin_ms',", "E                         100,", "E               +     ),", "E               +     (", "E               +         'exec.close.limit_ttl_s',", "E               +         10,", "E               +     ),", "E               +     (", "E               +         'exec.close.method_default',", "E               +         'MARKET',", "E                     ),", "E                     (", "E                         'exec.http.write_timeout_ms',", "E                         10000,", "E                     ),", "E                     (", "E               -         'protect.verify_deadline_ms',", "E               +         'exec.recv_window_write_ms',", "E               -         1500,", "E               ?         ^^", "E               +         3000,", "E               ?         ^^", "E               +     ),", "E               +     (", "E               +         'protect.backstop.breach_hold_s',", "E               +         1,", "E               +     ),", "E               +     (", "E               +         'protect.backstop.enabled',", "E               +         True,", "E               +     ),", "E               +     (", "E               +         'protect.price_protect',", "E               +         True,", "E               +     ),", "E               +     (", "E               +         'protect.replace.max_gap_ms',", "E               +         500,", "E                     ),", "E                     (", "E                         'protect.trigger_stall_ms',", "E                         1000,", "E                     ),", "E                     (", "E               +         'protect.verify_deadline_ms',", "E               +         1500,", "E               +     ),", "E               +     (", "E                         'protect.working_type',", "E                         <WorkingType.MARK_PRICE: 'MARK_PRICE'>,", "E               -     ),", "E               -     (", "E               -         'protect.price_protect',", "E               -         True,", "E               -     ),", "E               -     (", "E               -         'protect.backstop.enabled',", "E               -         True,", "E               -     ),", "E               -     (", "E               -         'protect.backstop.breach_hold_s',", "E               -         1,"]}, {"id": "tests/unit/execution/test_emergency_config.py::test_snapshot_generations_are_idempotent_but_never_regress", "kind": "failed", "fingerprint": "1cacf07d11ee8165118ad3f38b980aa88eabe5f1acb22895c9e0c21c7a988fbe", "lines": ["E                   trader.execution.emergency_config.EmergencyConfigError: CONFIG_GENERATION_REGRESSION"]}, {"id": "tests/unit/execution/test_emergency_config.py::test_snapshot_is_detached_and_omits_authority_credentials_and_balances", "kind": "failed", "fingerprint": "498211265d9657febcf9ea30decf2168693e6579b77c474126fb2dde27a0f651", "lines": ["E           AssertionError: assert EmergencySnapshot(generation=1, ts_utc_ns=1000000000, boot_id='fixture-boot', venues=((<VenueId.BINANCE: 'BINANCE'>, <ContractVenue.USD_M: 'USD_M'>),), symbols=(InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'),), settings=(('exec.acceptance_margin_ms', 100), ('exec.close.limit_ttl_s', 10), ('exec.close.method_default', 'MARKET'), ('exec.htt", "E", "E             Matching attributes:", "E             ['generation', 'ts_utc_ns', 'boot_id', 'venues', 'symbols']", "E             Differing attributes:", "E             ['settings']", "E", "E             Drill down into differing attribute settings:", "E               settings: (('exec.acceptance_margin_ms', 100), ('exec.close.limit_ttl_s', 10), ('exec.close.method_default', 'MARKET'), ('exec.http.write_timeout_ms', 10000), ('exec.recv_window_write_ms', 3000), ('protect.backstop.breach_hold_s', 1), ('protect.backstop.enabled', True), ('protect.price_protect', True), ('protect.replace.max_gap_ms', 500), ('protect.trigger_stall_ms', 1000), ('prote", "E               At index 0 diff: ('exec.acceptance_margin_ms', 100) != ('exec.recv_window_write_ms', 3000)", "E", "E               Full diff:", "E                 (", "E               -     (", "E               -         'exec.recv_window_write_ms',", "E               -         3000,", "E               -     ),", "E                     (", "E                         'exec.acceptance_margin_ms',", "E                         100,", "E               +     ),", "E               +     (", "E               +         'exec.close.limit_ttl_s',", "E               +         10,", "E               +     ),", "E               +     (", "E               +         'exec.close.method_default',", "E               +         'MARKET',", "E                     ),", "E                     (", "E                         'exec.http.write_timeout_ms',", "E                         10000,", "E                     ),", "E                     (", "E               -         'protect.verify_deadline_ms',", "E               +         'exec.recv_window_write_ms',", "E               -         1500,", "E               ?         ^^", "E               +         3000,", "E               ?         ^^", "E               +     ),", "E               +     (", "E               +         'protect.backstop.breach_hold_s',", "E               +         1,", "E               +     ),", "E               +     (", "E               +         'protect.backstop.enabled',", "E               +         True,", "E               +     ),", "E               +     (", "E               +         'protect.price_protect',", "E               +         True,", "E               +     ),", "E               +     (", "E               +         'protect.replace.max_gap_ms',", "E               +         500,", "E                     ),", "E                     (", "E                         'protect.trigger_stall_ms',", "E                         1000,", "E                     ),", "E                     (", "E               +         'protect.verify_deadline_ms',", "E               +         1500,", "E               +     ),", "E               +     (", "E                         'protect.working_type',", "E                         <WorkingType.MARK_PRICE: 'MARK_PRICE'>,", "E               -     ),", "E               -     (", "E               -         'protect.price_protect',", "E               -         True,", "E               -     ),", "E               -     (", "E               -         'protect.backstop.enabled',", "E               -         True,", "E               -     ),", "E               -     (", "E               -         'protect.backstop.breach_hold_s',", "E               -         1,"]}, {"id": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src", "kind": "failed", "fingerprint": "6d9662d2dd0bc8fed263e56921e6116f35b68935994f3b0aedd01da7286beebf", "lines": ["E       AssertionError: assert ['src/trader_domain/recon_model.py:N [SCOPE-STREAM] identifier ListenKeyExpired', 'src/trader_domain/recon_model.py:N [SCOPE-STREAM] identifier ListenKeyExpired', 'src/trader_domain/recon_model.py:N [SCOPE-STREAM] identifier ListenKeyExpired', 'src/trader_domain/recon_model.py:N [SCOPE-STREAM] identifier ListenKeyExpired'] == []", "E", "E         Left contains 4 more items, first extra item: 'src/trader_domain/recon_model.py:N [SCOPE-STREAM] identifier ListenKeyExpired'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'src/trader_domain/recon_model.py:N [SCOPE-STREAM] identifier '", "E         +     'ListenKeyExpired',", "E         +     'src/trader_domain/recon_model.py:N [SCOPE-STREAM] identifier '", "E         +     'ListenKeyExpired',", "E         +     'src/trader_domain/recon_model.py:N [SCOPE-STREAM] identifier '", "E         +     'ListenKeyExpired',", "E         +     'src/trader_domain/recon_model.py:N [SCOPE-STREAM] identifier '", "E         +     'ListenKeyExpired',", "E         + ]"]}, {"id": "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract", "kind": "failed", "fingerprint": "a1cddf96174eb44ee521b532cfc43db1044685537d1ebf320c0a601e74be4d95", "lines": ["E       AssertionError: IMPORT_LINTER_ORIGINS {\"tests.architecture.rules.vault_crypto\": \"/work/tests/architecture/rules/vault_crypto.py\", \"trader\": \"/work/src/trader/__init__.py\", \"trader_ctl\": \"/work/src/trader_ctl/__init__.py\", \"trader_dash\": \"/work/src/trader_dash/__init__.py\", \"trader_domain\": \"/work/src/trader_domain/__init__.py\", \"trader_harness\": \"/work/src/trader_harness/__init__.py\", \"tra", "E", "E         ---------", "E         Contracts", "E         ---------", "E", "E         Analyzed 428 files, 3642 dependencies.", "E         --------------------------------------", "E", "E         AR-R-01: satellite processes never import the process core KEPT", "E         AR-R-01: satellite processes do not import each other KEPT", "E         AR-D-01: trader_domain (L0) imports no other project package KEPT", "E         SW-4: shim, harness, lab and the shared domain never import a database library KEPT", "E         AR-B-01: satellite processes and the shared domain hold no credentials KEPT", "E         AR-R-01: engines never import adapters KEPT", "E         AR-R-01: SQL lives in the store package only KEPT", "E         AR-B-01: credential backends stay within the admin package KEPT", "E         AR-D-01: core sub-packages form no import cycle BROKEN", "E         AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT", "E         AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT", "E         AR-D-06: only the transport package speaks WebSocket KEPT", "E         AR-T-03: keyring is not used anywhere (CRED-04) KEPT", "E         AR-P-04: the risk engine imports no other core package and no satellite KEPT", "E         AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT", "E         AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT", "E         AR-MV: the four venue adapters do not import each other KEPT", "E         AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT", "E         AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT", "E         AR-SB-01: the safe box imports no trader package KEPT", "E         AR-SB-02: no trader package imports the safe box KEPT", "E         AR-SB-03: outside the safe box nothing signs, seals or mails KEPT", "E         AR-B-01: cipher and KDF primitives stay in admin KEPT", "E         AR-P-05: dispatch and emergency never reach durable services or engines KEPT", "E         AR-P-05: protection and reconciliation never call the risk engine KEPT", "E         AR-P-05: only the service composes the private Binance faces KEPT", "E         AR-P-05: simulation and paper never reach Binance or a database KEPT", "E         AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT", "E", "E         Contracts: 27 kept, 1 broken.", "E", "E", "E         ----------------", "E         Broken contracts", "E         ----------------", "E", "E         AR-D-01: core sub-packages form no import cycle", "E         -----------------------------------------------", "E", "E         No cycles are allowed in trader.", "E         It could be made acyclic by removing 1 dependency:", "E", "E         - .store -> .admin (9 imports)", "E", "E         AR-D-01: layers import downwards only, so no two sibling packages of trader (or of trader.adapters) may import each other, directly or indirectly. The documents do not yet map packages to layers (see NOT_YET_ENFORCED, tests/architecture/rules/contracts.py).", "E", "E         LINTER-PROVENANCE {\"plugin\": {\"path\": \"/work/tests/architecture/rules/exec_static.py\", \"sha256\": \"a61e74e600e4ecd00fcc981f0e985fa277b8c5551ba0bc6c5a870f1ed4f3a70c\"}, \"pythonpath\": [\"/work/src\", \"/work\"], \"roots\": {\"trader\": {\"locations\": [\"/work/src/trader\"], \"origin\": \"/work/src/trader/__init__.py\", \"sha256\": \"56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559\"}, \"trader_c", "E", "E       assert 1 == 0", "E        +  where 1 = LinterRun(returncode=1, verdicts={'AR-R-01: satellite processes never import the process core': 'KEPT', 'AR-R-01: satellite processes do not import each other': 'KEPT', 'AR-D-01: trader_domain (L0) imports no other project package': 'KEPT', 'SW-4: shim, harness, lab and the shared domain never import a database library': 'KEPT', 'AR-B-01: satellite processes and the shared do"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/execution/test_emergency_config.py::test_ab_slots_survive_one_torn_copy_and_never_fall_back_to_defaults
+  - failed: tests/unit/execution/test_emergency_config.py::test_inactive_slot_fsync_failure_preserves_old_snapshot_and_cleans_only_own_temp
+  - failed: tests/unit/execution/test_emergency_config.py::test_snapshot_generations_are_idempotent_but_never_regress
+  - failed: tests/unit/execution/test_emergency_config.py::test_snapshot_is_detached_and_omits_authority_credentials_and_balances
+  - failed: tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src
+  - failed: tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+RED P5-E5-FIRST-CALL-NEW-AND-AFFECTED: pytest-B: 7 finding(s)

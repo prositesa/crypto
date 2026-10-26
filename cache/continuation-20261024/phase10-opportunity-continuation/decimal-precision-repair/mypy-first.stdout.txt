@@ -1,0 +1,13 @@
+src\trader_domain\scan_features.py:637: error: Unsupported operand types for > ("int" and "SupportsDunderGT[Any]")  [operator]
+src\trader_domain\scan_features.py:637: note: Left operand is of type "SupportsDunderLT[Any] | SupportsDunderGT[Any]"
+tests\unit\scanner\test_scanner_canaries.py:135: error: Argument "close" to "KlineFeatures" has incompatible type "float"; expected "Decimal"  [arg-type]
+tests\unit\scanner\test_scan_features.py:364: error: Unsupported operand types for * ("Decimal" and "float")  [operator]
+tests\unit\scanner\test_scan_features.py:364: error: Argument "taker_buy_quote" to "replace" of "KlinePush" has incompatible type "float"; expected "Decimal"  [arg-type]
+tests\unit\scanner\test_scan_features.py:547: error: Non-overlapping equality check (left operand type: "tuple[Decimal, Decimal]", right operand type: "tuple[float, float]")  [comparison-overlap]
+tests\unit\scanner\test_scan_features.py:548: error: Non-overlapping equality check (left operand type: "tuple[Decimal, Decimal]", right operand type: "tuple[float, float]")  [comparison-overlap]
+tests\unit\scanner\test_scan_features.py:562: error: Non-overlapping equality check (left operand type: "tuple[Decimal, Decimal]", right operand type: "tuple[float, float]")  [comparison-overlap]
+tests\unit\scanner\test_scan_features.py:944: error: Argument 2 to "replace" of "KlinePush" has incompatible type "**dict[str, float]"; expected "str"  [arg-type]
+tests\unit\scanner\test_scan_features.py:944: error: Argument 2 to "replace" of "KlinePush" has incompatible type "**dict[str, float]"; expected "int"  [arg-type]
+tests\unit\scanner\test_scan_features.py:944: error: Argument 2 to "replace" of "KlinePush" has incompatible type "**dict[str, float]"; expected "Decimal"  [arg-type]
+tests\unit\scanner\test_scan_features.py:944: error: Argument 2 to "replace" of "KlinePush" has incompatible type "**dict[str, float]"; expected "bool"  [arg-type]
+Found 11 errors in 3 files (checked 9 source files)

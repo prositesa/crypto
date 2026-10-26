@@ -1,0 +1,12 @@
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\deploy\test_supervisor.py:639:101
+    |
+637 |             runtime._feed_log(row, bytes((byte,)), 0)
+638 |         assert (runtime.logs.directory.path / "core.log").read_bytes() == b"WARNING ***\n"
+639 |         assert cast("io.StringIO", runtime.logs.stdout).getvalue() == "supervisor core: WARNING ***\n"
+    |                                                                                                     ^^
+640 |         assert not row.secret_tail
+641 |     finally:
+    |
+
+Found 1 error.

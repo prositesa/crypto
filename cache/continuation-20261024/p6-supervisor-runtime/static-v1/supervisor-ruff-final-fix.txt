@@ -1,0 +1,12 @@
+line-too-long: Line too long (106 > 100)
+   --> deploy\router\supervisor.py:497:101
+    |
+495 |         self.directory, self.stdout = directory, stdout
+496 |         self._patterns = tuple(
+497 |             sorted({_CONTROL.sub("", value) for value in keys.patterns() if value}, key=len, reverse=True)
+    |                                                                                                     ^^^^^^
+498 |         )
+499 |         self._raw_patterns = keys.byte_patterns()
+    |
+
+Found 1 error.

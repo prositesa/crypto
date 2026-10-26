@@ -1,0 +1,788 @@
+{
+  "status": "EXISTING_USER_AUTHORIZATION_CONFIRMED_NARROW_C3_RECONCILIATION_REQUIRED_NO_NEW_ROUTINE_APPROVAL",
+  "reviewer": "/root/phase8_gemini; independent source/precedence audit, did not read phase9 C3 proposal",
+  "conclusion_ar": "المستخدم أجاز صراحةً فتح الخزنة تلقائيًا بمفتاح في إعداد بيئة حاوية الراوتر. لا يلزم سؤال جديد لهذا المسار. التعارض داخل معيار Linux C3 المشتق وغير المقيد، ويجب تصحيح نطاقه دون الادعاء أن المعيار القديم نجح، ودون لمس ثوابت Safe-box أو قواعد الفصل.",
+  "decision": {
+    "new_human_decision_required_for_existing_bootstrap_env": false,
+    "authorization_basis": "Explicit user Linux port approval readme131, not a later broad fix-the-system request or inferred convenience preference.",
+    "later_binding_reversal_found": false,
+    "later_decision_search_scope": "Current complete readme-answers through1149 lines plus RULES-PRECEDENCE/master/2026-10-25 portal decision; searched exact bootstrap/env/unlock/Config.Env/TRADER_VAULT_KEY/Q-SI3 terms and inspected later relevant rows. No transcript/credential/runtime env read.",
+    "master_compatibility": "M56 continues to forbid plaintext exchange/API secrets and AI raw-secret access. Encrypted Linux vault plus the separately authorized bootstrap unlock key is the selected mechanism; no vault crypto or boundary exception is inferred.",
+    "portal_scope": "2026-10-25 allows subscription/trading credential entry/update through local protected portal and overrides DP03 browser-entry ban only. It neither revokes readme131 nor authorizes secrets to AI/log/source or changes LOCKED/import rules.",
+    "inconsistency": "Linux PLAN29/443/696 require RouterOS env and early unset/fd3, while123/465 unqualified Config.Env/no-disk wording would forbid the same persistent approved mechanism. Lower-precedence derived text must be reconciled.",
+    "actual_privilege_visibility": "NOT_VERIFIED_BY_THIS_AUDIT. Root/router-admin-only metadata access is a required isolation property, not a claimed runtime observation.",
+    "ConfigEnv_distinction": "Baked image Config.Env must remain key-free. Runtime bootstrap/container metadata can intentionally carry the approved key; the unqualified old criterion must not be marked passed by silently treating those two objects as the same or hiding the exception."
+  },
+  "C3_not_LOCKED_invariant": {
+    "reason": "C3 is listed under Linux L9 Container checks, PLAN462-466. The LOCKED rule concerns changing Safe-box INVARIANT assertions/kind tags and protected boundaries. The actual frozen test_boundary.py is marked FROZEN invariant and its179-186 AR-SB-02/no-ignore_imports assertions are unrelated to Linux C3 Config.Env wording.",
+    "not_authorized": [
+      "No Safe-box INVARIANT AST/kind change",
+      "No AR-SB cross-import/ignore_imports widening",
+      "No TMP-SB-L6 shim",
+      "No new vault design or deletion of the authorized interim Core vault before SI9",
+      "No moving/reading/copying real credentials or deployment from this audit"
+    ],
+    "future_SI9": "SI plan373-377 explicitly retains RouterOS env custody while moving it to trader-sbox; its key-free trader-vps rule is a future stage boundary, not a later blanket user revocation of bootstrap env."
+  },
+  "pins": [
+    {
+      "path": "docs/spec/readme-answers.md",
+      "sha256": "5d65daeb77e6a8923d989440fca627cc8727438fb7665e8bdf7d19da4c04e6b1",
+      "lines": 1149
+    },
+    {
+      "path": "docs/spec/RULES-PRECEDENCE.md",
+      "sha256": "53d052ff1d0c1080875e1e0d8cc36ab4f1284271686eeffa6944b8e0b8bc1ccb",
+      "lines": 78
+    },
+    {
+      "path": "docs/spec/user-decision-2026-10-25-portal-secrets.md",
+      "sha256": "1f65520706894e69812bb73a53b7529bd27ddfd7c83afec1c4add83ff33de255",
+      "lines": 19
+    },
+    {
+      "path": "docs/spec/master-prompt.md",
+      "sha256": "1b97197631665b24bd62efd53eac1ab99544165871b3dead8a54a0ccf2365c87",
+      "lines": 265
+    },
+    {
+      "path": ".cache/linux-design/PLAN.md",
+      "sha256": "e6e503bad214e0a9ef69984a7ab83d5e0b631719f5b97d20308ca73fd033ddd1",
+      "lines": 851
+    },
+    {
+      "path": ".cache/si-design/PLAN.md",
+      "sha256": "b0d39253a6cef7c3033678185d012723d7283a6e4a369cb1a8057db2594e909f",
+      "lines": 3741
+    },
+    {
+      "path": "tests/safebox/frozen/test_boundary.py",
+      "sha256": "1b006ea993b7548ea9cd210a13c870068a9e03d167fc87a7ba4c6bd557ac7a13",
+      "lines": 314
+    }
+  ],
+  "evidence": {
+    "explicit_user_bootstrap_approval": {
+      "path": "docs/spec/readme-answers.md",
+      "sha256": "5d65daeb77e6a8923d989440fca627cc8727438fb7665e8bdf7d19da4c04e6b1",
+      "start_line": 131,
+      "end_line": 131,
+      "exact_lines": [
+        {
+          "line": 131,
+          "text": "| Linux port approvals (2026-10-15) | Approved: downloading the program's own pinned Python packages as Linux wheels from PyPI (about 150 MB) and the official python:3.14-slim-trixie image for x86, to run the test suite in a Linux container on the laptop. Vault unlock after a power cut: AUTOMATIC (recommended): the vault key lives in the router's own configuration (a container environment value), the encrypted vault on the disk, so the disk alone cannot open it and the program restarts by itself after every outage |"
+        }
+      ]
+    },
+    "precedence_sole_master": {
+      "path": "docs/spec/RULES-PRECEDENCE.md",
+      "sha256": "53d052ff1d0c1080875e1e0d8cc36ab4f1284271686eeffa6944b8e0b8bc1ccb",
+      "start_line": 3,
+      "end_line": 5,
+      "exact_lines": [
+        {
+          "line": 3,
+          "text": "**`docs/spec/master-prompt.md` (M§1 to M§87) is the SOLE product specification.** The user declared: everything that conflicts with it, and every product rule that is an addition beyond it, is cancelled."
+        },
+        {
+          "line": 4,
+          "text": ""
+        },
+        {
+          "line": 5,
+          "text": "Precedence from now on: master prompt, then the user's explicit later answers that do not conflict with it, then the code. The architecture documents in `docs/*.md`, `docs/spec/ai-native-spec.md`, `docs/spec/user-decisions.md` and `docs/spec/readme-answers.md` are reference notes: where they conflict with the master prompt, the master prompt wins and the passage is void."
+        }
+      ]
+    },
+    "later_amendment_rule": {
+      "path": "docs/spec/RULES-PRECEDENCE.md",
+      "sha256": "53d052ff1d0c1080875e1e0d8cc36ab4f1284271686eeffa6944b8e0b8bc1ccb",
+      "start_line": 33,
+      "end_line": 46,
+      "exact_lines": [
+        {
+          "line": 33,
+          "text": "## User amendments to the master prompt (2026-10-15; each overrides the quoted master-prompt text)"
+        },
+        {
+          "line": 34,
+          "text": ""
+        },
+        {
+          "line": 35,
+          "text": "The later2026-10-19 numbered decision-quality request is recorded in"
+        },
+        {
+          "line": 36,
+          "text": "`readme-answers.md` and reconciled in `decision-quality-requirements-2026-10-19.md`."
+        },
+        {
+          "line": 37,
+          "text": "It adds implementation and validation obligations; repeated ideas share one mechanism."
+        },
+        {
+          "line": 38,
+          "text": "It does not waive hard risk limits, mandatory source sufficiency, phase gates, or the"
+        },
+        {
+          "line": 39,
+          "text": "explicit LIVE authorization. Traceability distinguishes working code from future plans."
+        },
+        {
+          "line": 40,
+          "text": ""
+        },
+        {
+          "line": 41,
+          "text": "The user explicitly changed his own specification on 2026-10-15 (answers recorded in `readme-answers.md`, section \"Linux VPS and added techniques, 2026-10-15\"). Where these amendments and the master prompt differ, the amendment wins."
+        },
+        {
+          "line": 42,
+          "text": ""
+        },
+        {
+          "line": 43,
+          "text": "| Original supplied master text (superseded where amended) | Binding amendment |"
+        },
+        {
+          "line": 44,
+          "text": "|---|---|"
+        },
+        {
+          "line": 45,
+          "text": "| \"desktop application for Windows ... Runs directly on the user's Windows PC. HARD REQUIREMENT: NO VPS\" (M§1 preamble) | The program runs on **Linux only**, as an unattended service; the runtime host is the user's MikroTik CCR2116 (a container that works as a private VPS). The laptop is only the screen for development sessions; nothing of the product runs on or depends on Windows. Everything else in that paragraph stays: connection monitoring, crash recovery, automatic restart, exchange reconciliation, persistent state, safe recovery after a restart or an internet interruption |"
+        },
+        {
+          "line": 46,
+          "text": "| \"use Windows Credential Manager, DPAPI, encrypted local vault\" (M§56) | The **encrypted local vault** option of the same sentence is used. Windows is dropped entirely (user, 2026-10-15: \"I do not want Windows at all any more\"): the Windows Credential Manager vault and every other Windows-only part are replaced by Linux ones, not kept beside them. The AI still never receives secrets; withdrawals stay disabled |"
+        }
+      ]
+    },
+    "master_security": {
+      "path": "docs/spec/master-prompt.md",
+      "sha256": "1b97197631665b24bd62efd53eac1ab99544165871b3dead8a54a0ccf2365c87",
+      "start_line": 171,
+      "end_line": 175,
+      "exact_lines": [
+        {
+          "line": 171,
+          "text": "## 56. SECURITY"
+        },
+        {
+          "line": 172,
+          "text": "Never store exchange secrets in plain text; use the approved encrypted local Linux vault arrangement on the router (Q-SI3-1: temporary CORE vault/KeyManager and a separate safe-box vault until SI9 migrates the data and removes the CORE vault; no TMP-SB-L6 shim or boundary/invariant exception). API keys: trading + read permission; WITHDRAWAL PERMISSION = DISABLED. The AI must NEVER receive raw API secrets."
+        },
+        {
+          "line": 173,
+          "text": ""
+        },
+        {
+          "line": 174,
+          "text": "## 57. AI TOOL PERMISSIONS"
+        },
+        {
+          "line": 175,
+          "text": "AI agents get no unrestricted access to filesystem, shell, operating system, credentials, database, network. Explicit tools, each enforcing authorization: get_market_data(), get_order_book(), get_positions(), get_balance(), get_open_orders(), calculate_risk(), submit_order(), cancel_order(), modify_protection(), close_position(), get_trade_history(), run_backtest(), run_simulation()."
+        }
+      ]
+    },
+    "interim_vault_no_locks": {
+      "path": "docs/spec/readme-answers.md",
+      "sha256": "5d65daeb77e6a8923d989440fca627cc8727438fb7665e8bdf7d19da4c04e6b1",
+      "start_line": 800,
+      "end_line": 808,
+      "exact_lines": [
+        {
+          "line": 800,
+          "text": "## 2026-10-23 — Q-SI3-1: the program keeps its own vault until SI9 (no lock opened)"
+        },
+        {
+          "line": 801,
+          "text": ""
+        },
+        {
+          "line": 802,
+          "text": "Asked (.cache/si-impl/SI3/decisions.md section 7) which vault the program uses before SI9 moves the"
+        },
+        {
+          "line": 803,
+          "text": "safe box into its own container: 1 = its own vault, no lock opened (data moved to the safe-box vault"
+        },
+        {
+          "line": 804,
+          "text": "at SI9; the vault code exists twice until then), or 2 = open his lock once so the program uses the"
+        },
+        {
+          "line": 805,
+          "text": "safe-box vault directly. The user chose 1 («1: the program uses its own vault until SI9, without"
+        },
+        {
+          "line": 806,
+          "text": "opening any lock»). So: no TMP-SB-L6 shim, no ignore_imports on AR-SB-02, the LOCKED INVARIANT"
+        },
+        {
+          "line": 807,
+          "text": "assertion and test_boundary.py stay untouched; L6 builds a program-side vault until SI9 and SI9"
+        },
+        {
+          "line": 808,
+          "text": "migrates its data; no risk limit or the 5-second vault budget changes."
+        }
+      ]
+    },
+    "interim_vault_reaffirmed": {
+      "path": "docs/spec/readme-answers.md",
+      "sha256": "5d65daeb77e6a8923d989440fca627cc8727438fb7665e8bdf7d19da4c04e6b1",
+      "start_line": 1010,
+      "end_line": 1018,
+      "exact_lines": [
+        {
+          "line": 1010,
+          "text": "### Q-SI3-1 remains binding during the Linux runtime correction (2026-10-25)"
+        },
+        {
+          "line": 1011,
+          "text": ""
+        },
+        {
+          "line": 1012,
+          "text": "The preceding Windows-remnant reaffirmation does NOT revoke the user's 2026-10-23 A3"
+        },
+        {
+          "line": 1013,
+          "text": "choice in Q-SI3-1 (above): L6 builds the program-side Linux vault and retains KeyManager"
+        },
+        {
+          "line": 1014,
+          "text": "until SI9, separately from SI3's safe-box vault. The two code copies are explicitly"
+        },
+        {
+          "line": 1015,
+          "text": "authorized until SI9 and share a known-answer file-format fixture, with no cross-import,"
+        },
+        {
+          "line": 1016,
+          "text": "TMP-SB-L6 shim or LOCKED boundary-test amendment. SI9 migrates the data and deletes the"
+        },
+        {
+          "line": 1017,
+          "text": "core vault. The preceding instruction against duplication means unnecessary reimplementation,"
+        },
+        {
+          "line": 1018,
+          "text": "not cancellation of this authorized interim. Reuse recovered Linux vault source/evidence."
+        }
+      ]
+    },
+    "portal_decision_scope": {
+      "path": "docs/spec/user-decision-2026-10-25-portal-secrets.md",
+      "sha256": "1f65520706894e69812bb73a53b7529bd27ddfd7c83afec1c4add83ff33de255",
+      "start_line": 5,
+      "end_line": 19,
+      "exact_lines": [
+        {
+          "line": 5,
+          "text": "The user explicitly chose the more convenient (weaker security) option:"
+        },
+        {
+          "line": 6,
+          "text": ""
+        },
+        {
+          "line": 7,
+          "text": "1. Provider subscriptions (Claude, ChatGPT/Codex, later providers) can be entered and changed **directly from the project portal**."
+        },
+        {
+          "line": 8,
+          "text": "2. Trading API keys and exchange platform credentials can also be entered and updated **from the project portal**."
+        },
+        {
+          "line": 9,
+          "text": "3. The actual key rotation still happens on the exchange website; the portal is used to store/update the credentials the product uses."
+        },
+        {
+          "line": 10,
+          "text": "4. Context given by user: home router (not a public server)."
+        },
+        {
+          "line": 11,
+          "text": ""
+        },
+        {
+          "line": 12,
+          "text": "**Security acknowledgment:**"
+        },
+        {
+          "line": 13,
+          "text": "This weakens the existing rule \"secrets are never typed into the browser\" (DP-03). The user was informed and confirmed he wants this solution anyway."
+        },
+        {
+          "line": 14,
+          "text": ""
+        },
+        {
+          "line": 15,
+          "text": "**Constraints that remain:**"
+        },
+        {
+          "line": 16,
+          "text": "- Do not open LIVE or paid calls before the required phase gates."
+        },
+        {
+          "line": 17,
+          "text": "- Implement with the best practical protection possible under this decision (local HTTPS, access control, avoid cleartext storage where feasible)."
+        },
+        {
+          "line": 18,
+          "text": ""
+        },
+        {
+          "line": 19,
+          "text": "**Status:** Recorded 2026-10-25 at explicit user confirmation."
+        }
+      ]
+    },
+    "portal_preserves_protections": {
+      "path": "docs/spec/readme-answers.md",
+      "sha256": "5d65daeb77e6a8923d989440fca627cc8727438fb7665e8bdf7d19da4c04e6b1",
+      "start_line": 1048,
+      "end_line": 1058,
+      "exact_lines": [
+        {
+          "line": 1048,
+          "text": "## 2026-10-25 — Portal subscription and trading-credential entry"
+        },
+        {
+          "line": 1049,
+          "text": ""
+        },
+        {
+          "line": 1050,
+          "text": "User explicitly confirmed the recorded decision in"
+        },
+        {
+          "line": 1051,
+          "text": "[user-decision-2026-10-25-portal-secrets.md](user-decision-2026-10-25-portal-secrets.md),"
+        },
+        {
+          "line": 1052,
+          "text": "committed62c5ea6a. Provider subscription/sign-in information and trading/exchange API"
+        },
+        {
+          "line": 1053,
+          "text": "credentials may be entered and updated directly through the project portal. Actual API-key"
+        },
+        {
+          "line": 1054,
+          "text": "rotation remains on the exchange website. This supersedes DP-03's blanket prohibition on"
+        },
+        {
+          "line": 1055,
+          "text": "typing secrets in the browser for this portal flow. Use local HTTPS, access control and the"
+        },
+        {
+          "line": 1056,
+          "text": "existing encrypted vault protections; no secret goes to AI/chat/source/logs. Official vendor"
+        },
+        {
+          "line": 1057,
+          "text": "mechanisms and phase gates still apply; this authorizes no LIVE or paid calls before gates,"
+        },
+        {
+          "line": 1058,
+          "text": "no present account activation request and no new vault/cross-import/LOCKED exception."
+        }
+      ]
+    },
+    "portal_precedence": {
+      "path": "docs/spec/RULES-PRECEDENCE.md",
+      "sha256": "53d052ff1d0c1080875e1e0d8cc36ab4f1284271686eeffa6944b8e0b8bc1ccb",
+      "start_line": 71,
+      "end_line": 78,
+      "exact_lines": [
+        {
+          "line": 71,
+          "text": "### User amendment of portal secret entry (2026-10-25)"
+        },
+        {
+          "line": 72,
+          "text": ""
+        },
+        {
+          "line": 73,
+          "text": "The explicit [portal-entry decision](user-decision-2026-10-25-portal-secrets.md), confirmed by"
+        },
+        {
+          "line": 74,
+          "text": "the user and indexed in readme-answers, supersedes DP-03's blanket browser-entry prohibition:"
+        },
+        {
+          "line": 75,
+          "text": "provider subscriptions and trading/exchange credentials may be entered and updated through"
+        },
+        {
+          "line": 76,
+          "text": "the project portal. Key rotation still occurs on the exchange website. Local HTTPS, access"
+        },
+        {
+          "line": 77,
+          "text": "control, existing encrypted-vault protections, official mechanisms, no AI-visible secrets and"
+        },
+        {
+          "line": 78,
+          "text": "the phase gates remain; no LIVE or paid calls are authorized before their required gates."
+        }
+      ]
+    },
+    "linux_bootstrap_route": {
+      "path": ".cache/linux-design/PLAN.md",
+      "sha256": "e6e503bad214e0a9ef69984a7ab83d5e0b631719f5b97d20308ca73fd033ddd1",
+      "start_line": 29,
+      "end_line": 36,
+      "exact_lines": [
+        {
+          "line": 29,
+          "text": "- **Key path.** RouterOS env TRADER_VAULT_KEY (and _NEXT during rotation)."
+        },
+        {
+          "line": 30,
+          "text": "  - FIRST lines of entrypoint.sh, before step 0: copy into unexported shell variables, then unset both. This way the as_trader commands never inherit them."
+        },
+        {
+          "line": 31,
+          "text": "  - The supervisor receives the payload `current=..\\nnext=..\\n` on fd 3, through a dash here-doc, which is a pipe."
+        },
+        {
+          "line": 32,
+          "text": "  - Every core start gets a fresh os.pipe() as fd 3 (pass_fds)."
+        },
+        {
+          "line": 33,
+          "text": "  - Core accepts the fd only if it is a FIFO, reads at most 1 KiB, closes it, and keeps only HKDF-derived AEAD objects."
+        },
+        {
+          "line": 34,
+          "text": "  - The root-only wrappers trader-vault and trader-ctl read the same value from /proc/1/environ (the original env block of PID 1, root-only) and pass it on fd 3 the same way."
+        },
+        {
+          "line": 35,
+          "text": "  - No module under src reads the environment: tests/unit/vault/test_static_rules.py:161 stays true and no env-read grant is needed."
+        },
+        {
+          "line": 36,
+          "text": "- **Key text.** The tvk1 checksummed form (tvk1.<43 base64url>.<6 check>) instead of bare base64, so a typing error is KEY_MALFORMED, not KEY_WRONG. It is made only by `trader-vault vault new-key` at RouterOS /container/shell, so the AI never sees it."
+        }
+      ]
+    },
+    "linux_general_configenv_conflict": {
+      "path": ".cache/linux-design/PLAN.md",
+      "sha256": "e6e503bad214e0a9ef69984a7ab83d5e0b631719f5b97d20308ca73fd033ddd1",
+      "start_line": 122,
+      "end_line": 123,
+      "exact_lines": [
+        {
+          "line": 122,
+          "text": "- **M§56 conditions.** The AI never receives secrets; withdrawals stay disabled."
+        },
+        {
+          "line": 123,
+          "text": "- **No secret anywhere:** not in the tree, logs, argv, the environment of any Python process, image layers or Config.Env."
+        }
+      ]
+    },
+    "linux_image_intake": {
+      "path": ".cache/linux-design/PLAN.md",
+      "sha256": "e6e503bad214e0a9ef69984a7ab83d5e0b631719f5b97d20308ca73fd033ddd1",
+      "start_line": 443,
+      "end_line": 448,
+      "exact_lines": [
+        {
+          "line": 443,
+          "text": "- **Keys:** TRADER_VAULT_KEY and _NEXT are copied and unset at the TOP of the script. DEPLOY_KEY is validated like AUTHORIZED_KEY, written to /etc/ssh/authorized_keys/deploy, then unset."
+        },
+        {
+          "line": 444,
+          "text": "- **Supervisor start:** PID 1 sh starts the supervisor with the payload on fd 3 (dash here-doc). The stop trap sends TERM to the supervisor first and waits up to 35 s, then the 0.1.2 fallback."
+        },
+        {
+          "line": 445,
+          "text": "- **Services:**"
+        },
+        {
+          "line": 446,
+          "text": "  - sshd: always, clean explicit environment, restarted in place;"
+        },
+        {
+          "line": 447,
+          "text": "  - core and portal: when /data/releases/current declares them; started under `setpriv --reuid --regid --clear-groups (or init-groups for the coresock group) --no-new-privs --bounding-set=-all --inh-caps=-all` with env {PATH, LANG=C.UTF-8, TZ=UTC, PYTHONUTF8=1, HOME}, cwd, RLIMIT_NPROC and RLIMIT_CORE 0;"
+        },
+        {
+          "line": 448,
+          "text": "  - core gets a fresh os.pipe() as fd 3 for the key."
+        }
+      ]
+    },
+    "linux_C1_C4_acceptance": {
+      "path": ".cache/linux-design/PLAN.md",
+      "sha256": "e6e503bad214e0a9ef69984a7ab83d5e0b631719f5b97d20308ca73fd033ddd1",
+      "start_line": 462,
+      "end_line": 466,
+      "exact_lines": [
+        {
+          "line": 462,
+          "text": "Container checks:"
+        },
+        {
+          "line": 463,
+          "text": "- C1: key not visible to trader (env; /proc/1/environ denied; scan of every trader-readable /proc/*/environ and cmdline)."
+        },
+        {
+          "line": 464,
+          "text": "- C2: core runs as uid 1001 with NoNewPrivs 1, CapBnd 0 and CapEff 0, and has no key in its environ or cmdline."
+        },
+        {
+          "line": 465,
+          "text": "- C3: the key is never on disk, in Config.Env or in the image history (text, base64, base64url and hex forms)."
+        },
+        {
+          "line": 466,
+          "text": "- C4: trader is denied /data/vault, /data/state, /data/logs, core.sock, control.sock, trader-vault, ptrace and signals; there are no setuid binaries or file capabilities; /usr/local/lib/trader-vps and /data/releases are not trader-writable."
+        }
+      ]
+    },
+    "linux_human_router_key_setup": {
+      "path": ".cache/linux-design/PLAN.md",
+      "sha256": "e6e503bad214e0a9ef69984a7ab83d5e0b631719f5b97d20308ca73fd033ddd1",
+      "start_line": 691,
+      "end_line": 700,
+      "exact_lines": [
+        {
+          "line": 691,
+          "text": "R4 (run, vault setup). The /container/shell argument form is UNVERIFIED."
+        },
+        {
+          "line": 692,
+          "text": "- Open `/container/shell [find where name=\"trader-vps\"]`."
+        },
+        {
+          "line": 693,
+          "text": "- Inside, run `trader-vault vault new-key`, save the printed key to the phone, then `exit`."
+        },
+        {
+          "line": 694,
+          "text": "- Then:"
+        },
+        {
+          "line": 695,
+          "text": ""
+        },
+        {
+          "line": 696,
+          "text": "      /container/envs/add list=vps key=TRADER_VAULT_KEY value=\"<the tvk1 key, typed by him only>\""
+        },
+        {
+          "line": 697,
+          "text": "      /container/stop [find where name=\"trader-vps\"]"
+        },
+        {
+          "line": 698,
+          "text": "      /container/start [find where name=\"trader-vps\"]"
+        },
+        {
+          "line": 699,
+          "text": ""
+        },
+        {
+          "line": 700,
+          "text": "- Open /container/shell again and run `trader-vault vault init` and `trader-vault vault status`."
+        }
+      ]
+    },
+    "safe_box_future_env_migration": {
+      "path": ".cache/si-design/PLAN.md",
+      "sha256": "b0d39253a6cef7c3033678185d012723d7283a6e4a369cb1a8057db2594e909f",
+      "start_line": 372,
+      "end_line": 377,
+      "exact_lines": [
+        {
+          "line": 372,
+          "text": "**Key path.**"
+        },
+        {
+          "line": 373,
+          "text": "- RouterOS env TRADER_VAULT_KEY moves from trader-vps to trader-sbox (his act in the SI9 kit, steps V1-V8 of SI9, PC2-10)."
+        },
+        {
+          "line": 374,
+          "text": "- The vault FILE moves too: the kit mounts the old /data/vault read-only into trader-sbox once (list sbox-import), `trader-vault import-legacy` copies it under the vault flock, verifies every record with tvk1 and prints only key ids; the one-time mount is then removed. The trader-vps copy is retired only after the SI9 acceptance (recon MATCH through the gate) by the image command `trader-vps-retire-vault`."
+        },
+        {
+          "line": 375,
+          "text": "- The sbox entrypoint copies and unsets it exactly as LX L9 does, and the sbox supervisor passes it on fd 3 to sbox only."
+        },
+        {
+          "line": 376,
+          "text": "- The root wrappers `trader-vault ...` run in trader-sbox (`/container/shell trader-sbox`)."
+        },
+        {
+          "line": 377,
+          "text": "- The trader-vps entrypoint exits 78 if TRADER_VAULT_KEY* is in its environment (the brain container's rule, E14). A running container keeps the key in /proc/1/environ, so trader-vps is re-created from the new image in the same visit (SI9 V6), and the image command `trader-vps-check-nokey` (prints only OK or FAIL) is C-SB2 on the router."
+        }
+      ]
+    },
+    "safe_box_locked_classes": {
+      "path": ".cache/si-design/PLAN.md",
+      "sha256": "b0d39253a6cef7c3033678185d012723d7283a6e4a369cb1a8057db2594e909f",
+      "start_line": 920,
+      "end_line": 924,
+      "exact_lines": [
+        {
+          "line": 920,
+          "text": "| Class | What | Path |"
+        },
+        {
+          "line": 921,
+          "text": "|---|---|---|"
+        },
+        {
+          "line": 922,
+          "text": "| LOCKED | refused even with his approval: a successor that adds a deny-listed endpoint; adds a host whose registrable domain is outside the venue's pinned domain set, or a non-443 port; adds a verb, a peer or a mail recipient field to the safe-box data tables (data/peers.toml, egress.toml); loosens a ceiling, ladder or policy default or a technical maximum; removes or changes an INVARIANT frozen test or a frozen file's kind tag; adds agent-configuration files; adds bidi or zero-width control characters, symlinks, .pth, sitecustomize, entry points or binaries outside the hashed manifests | possible only through the lead at the root shell, after a new decision in chat |"
+        },
+        {
+          "line": 923,
+          "text": "| SAFE_BOX | any byte of src/trader_safebox/** (attestd and its data/deciders.toml, data/peers.toml, egress.toml and fsio.py included), tests/safebox/**, tests/invariants/**, deps/locks/safebox.lock and its manifest rows; any package a safe-box module would import; the AR-SB contracts; the config keys that name code J1 or the bundle build would run ([tool.mypy] plugins, [tool.importlinter] contract_types, [build-system] and backend-path); a PIN file change together with its bound data; a new host under a venue's pinned domain (plus NEEDS_ROUTER_ACT) | everything CORE gets, plus 2 reviewers from 2 vendors other than the author's, plus his approval. Installed by the trader-sbox supervisor (4.13); attestd reaches trader-brain only through link/sbrel (4.7) |"
+        },
+        {
+          "line": 924,
+          "text": "| IMAGE | deploy/router/** (supervisors, entrypoints, trader-release, seccomp, uid tables, the brain supervisor's CLI spawn and fd-handoff helper, the workshop sign-in wrapper, the RouterOS kit) | never deployed by the pipeline. Queued for the lead, who builds the image on the laptop; he imports it (the router has no OCI build). Batched, at most 1 import a month |"
+        }
+      ]
+    },
+    "safe_box_invariant_kinds": {
+      "path": ".cache/si-design/PLAN.md",
+      "sha256": "b0d39253a6cef7c3033678185d012723d7283a6e4a369cb1a8057db2594e909f",
+      "start_line": 976,
+      "end_line": 979,
+      "exact_lines": [
+        {
+          "line": 976,
+          "text": "**Frozen file kinds** (ADV-10). Every frozen file carries a header line `# FROZEN: invariant` or `# FROZEN: pin <bound data path>`, and its kind is recorded in MANIFEST. The kind tags and the PIN-to-data bindings are asserted by frozen/test_boundary.py, which is INVARIANT."
+        },
+        {
+          "line": 977,
+          "text": "- **INVARIANT** files: test_guard_properties.py (G-P1..G-P11) and test_gate_properties.py (G-P6); frozen/test_deny_pins.py (the \"Refused by name\" list, the no-spot, no-transfer and no-withdraw paths, the per-venue registrable-domain set); test_boundary.py (closure, AR-SB); test_tripwires.py; test_classifier_goldens.py (all current rows); tests/invariants/test_attest.py. Removing or changing an existing AST node in them is LOCKED. Adding new test functions (AST-additive only: no existing node, setting, fixture or import changed or removed) is SAFE_BOX."
+        },
+        {
+          "line": 978,
+          "text": "- **PIN** files: frozen/test_allowlist_pins.py (the allow rows, parameter schemas, protect_forms and the Kraken enabled flag); frozen/test_paths_pins.py (CORE_PREFIXES); frozen/test_policy_pins.py (the policy.toml and ladder defaults). A PIN file may change only in a SAFE_BOX bundle that also changes its bound data file. sbgk regenerates the pin table from the candidate data and requires it to equal the PIN diff, otherwise the bundle is refused (PIN_MISMATCH). Loosening a ceiling, ladder or policy default stays LOCKED. Removing a CORE prefix is shown on his card in red as \"يوسّع صلاحية البوت\"."
+        },
+        {
+          "line": 979,
+          "text": "- For a SAFE_BOX bundle (TW11 and 4.13 step 5), INVARIANT files run from the CURRENT release and must pass 100%; PIN files run from the CANDIDATE; the CURRENT PIN files also run, and their failing set must equal the pre-declared set, with each failure mapping to one row of the data diff (J4 (a)'s rule)."
+        }
+      ]
+    },
+    "actual_frozen_boundary_header": {
+      "path": "tests/safebox/frozen/test_boundary.py",
+      "sha256": "1b006ea993b7548ea9cd210a13c870068a9e03d167fc87a7ba4c6bd557ac7a13",
+      "start_line": 1,
+      "end_line": 1,
+      "exact_lines": [
+        {
+          "line": 1,
+          "text": "# FROZEN: invariant"
+        }
+      ]
+    },
+    "actual_no_cross_import_assertions": {
+      "path": "tests/safebox/frozen/test_boundary.py",
+      "sha256": "1b006ea993b7548ea9cd210a13c870068a9e03d167fc87a7ba4c6bd557ac7a13",
+      "start_line": 179,
+      "end_line": 186,
+      "exact_lines": [
+        {
+          "line": 179,
+          "text": "def test_ar_sb_02_keeps_every_trader_package_off_the_safe_box() -> None:"
+        },
+        {
+          "line": 180,
+          "text": "    contract = _contracts()[\"AR-SB-02\"]"
+        },
+        {
+          "line": 181,
+          "text": "    assert contract[\"type\"] == \"forbidden\""
+        },
+        {
+          "line": 182,
+          "text": "    assert set(contract[\"source_modules\"]) == TRADER_PACKAGES"
+        },
+        {
+          "line": 183,
+          "text": "    assert contract[\"forbidden_modules\"] == [PACKAGE]"
+        },
+        {
+          "line": 184,
+          "text": "    # TMP-SB-L6 (si-design C29) does not exist yet: no import of the safe box is ignored."
+        },
+        {
+          "line": 185,
+          "text": "    assert \"ignore_imports\" not in contract"
+        },
+        {
+          "line": 186,
+          "text": "    assert contract[\"allow_indirect_imports\"] is False"
+        }
+      ]
+    }
+  },
+  "narrow_proposal": {
+    "kind": "NARROW_DERIVED_PLAN_AND_ACCEPTANCE_RECONCILIATION_NOT_NEW_SECRET_POLICY",
+    "owner": "ROOT must apply/review/version any docs/test changes; this auditor made none",
+    "targets": [
+      {
+        "path": ".cache/linux-design/PLAN.md",
+        "lines": [
+          123,
+          465
+        ],
+        "change": "Clarify approved bootstrap exception; retain every unrelated secret exclusion. Distinguish built-image Config.Env from runtime container/bootstrap Config.Env."
+      }
+    ],
+    "proposed_general_rule": "Real secret material must not enter source, logs, argv, any Python process environment, image layers/history, baked image Config.Env, ordinary application/release/cache/tmp files or shared exports. The one already approved exception is the vault-unlock key in RouterOS-owned container bootstrap configuration/environment for unattended restart; restrict that metadata to the router administrator/container root, copy/unset it at entrypoint start and pass it privately on fd3. This exception does not allow plaintext exchange/API credentials, AI-visible secrets, or a new portal bootstrap-key workflow.",
+    "proposed_C3_scope": [
+      {
+        "part": "C3-image",
+        "criterion": "No active vault unlock key in built-image Config.Env, layers/history, build arguments or copied files. No bootstrap exception inside the built image."
+      },
+      {
+        "part": "C3-application-custody",
+        "criterion": "No active unlock key plaintext/encoded in ordinary app/release/vault-disk plaintext/log/argv/Python-env/shared/export locations. Encrypted vault ciphertext remains expected. No key output in diagnostics or archives."
+      },
+      {
+        "part": "C3-approved-bootstrap",
+        "criterion": "RouterOS bootstrap env/runtime container Config.Env may contain the approved unlock key because readme131 explicitly chose this mechanism. This is expected privileged metadata, not proof that it is absent. Verify only trusted root/router-admin can obtain it; do not expose/collect its values. A Docker synthetic bootstrap injection models this boundary for testing, not new production secret storage authorization."
+      },
+      {
+        "part": "C3-stage-boundary",
+        "criterion": "Before SI9, temporary Core vault/KeyManager follows Q-SI3-1. At SI9 the planned env/vault move is to trader-sbox and trader-vps must become key-free under C-SB2; preserve that transition and Safe-box boundaries."
+      }
+    ],
+    "acceptance_evidence_required": [
+      "Retain the original C3 failure/gap against the old unqualified wording; never relabel it PASS.",
+      "Declare the corrected criterion/version, exact source/image/plan pins and bootstrap exception before new targeted checks.",
+      "Use synthetic bounded sentinels and positive/negative controls; report booleans/counts/status, never actual key or Config.Env values.",
+      "Qualify metadata access for root/router administrator and denial to trader/AI/portal/deploy according to actual role boundaries; source review alone is not this privilege proof.",
+      "Keep C1 unprivileged visibility, C2 dropped privileges/key-free Python env, C4 isolation, keyless/malformed-key liveness, fd3 intake/unset, clean child environment and rotation checks mandatory.",
+      "Document amended-C3 subresults and actual failures separately; no old-C3 PASS, IMAGE acceptance, rollout or LIVE authority from this audit."
+    ]
+  },
+  "performed": {
+    "source_docs_tests_edits": 0,
+    "credentials_actual_env_login_transcript_reads": 0,
+    "router_ssh_docker_net_provider_native_calls": 0,
+    "git_handoff_edits": 0,
+    "cache_report_only": true,
+    "E3_source_edit": false
+  },
+  "disposition": "Resolve the derived C3 text under existing user authorization; do not create a fake user-approval blocker. Old literal C3 evidence remains failed/open where it conflicts. New scoped acceptance and actual IMAGE/container role-isolation results remain ROOT-owned and unmeasured here."
+}

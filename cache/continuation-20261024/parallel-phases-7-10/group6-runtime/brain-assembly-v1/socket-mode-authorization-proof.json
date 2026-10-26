@@ -1,0 +1,43 @@
+{
+  "action": "Source-only implementation of new planned brain.sock listener, not chmod of any live socket or directory",
+  "primary_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\PLAN.md",
+  "primary_sha256": "aa2ee196077e709b47f66204c9895ed04afdc0b187ea4dc201a803cd1d4fa853",
+  "exact_existing_authorization": {
+    "142-154": [
+      "142: ---------------------------------------------------------------------------------------------------",
+      "143: ",
+      "144: ## 3. DECISION: WHERE THE BRAIN RUNS",
+      "145: ",
+      "146: ### 3.1 Topology",
+      "147: ",
+      "148: **trader-vps (unchanged accounts: trader 1000, core 1001, portal 1002, deploy 1003).**",
+      "149: - core gets a SECOND listener at `/run/trader-brain/brain.sock`:",
+      "150:   - mode 0666; identity is SO_PEERCRED;",
+      "151:   - the folder is a mount of `nvme1/link/brain`, owned by core with mode 0711, set by the vps entrypoint on every start.",
+      "152: - core accepts peer uids 1101-1109 only, mapped to their provider, and AT MOST ONE live connection per uid.",
+      "153: - A second connection from the same uid, or any other uid (including 0, 1000 and 1002), is refused and recorded as SECURITY_EVENT PEER_REFUSED.",
+      "154: - The trial CLIs under /home/trader are signed out and removed before vault setup R4 (open question Q12)."
+    ],
+    "1565-1569": [
+      "1565: - **Brain AMENDMENT 6 (2026-10-16, SAFE BOX and SI).**",
+      "1566:   - B6: runners (now brn-<id>, uids 1131-1139) send call.run to attestd (uid 1120, safe-box code) on /run/brain/attestd.sock; they no longer spawn decision CLIs or send attest frames. attestd runs each CLI through the supervisor's root spawn helper as ai-<id>, hashes the bytes it wrote and read, and sends the attest frame for FINAL, RISK, BULL, BEAR, ARMING, DRILL_CONSENT and CODE_REVIEW results to /run/trader-attest/attest.sock.",
+      "1567:   - B5: trader_domain.brain_specs becomes a pinned SUBSET copy of trader_safebox/attestd/data/deciders.toml.",
+      "1568:   - B10: the supervisor brain table gains attestd, the per-call spawn helper and the uids brn-<id> 1131-1139 and 1120; brain.sock peers become 1131-1139, one connection per uid; the link/sbrel mount (read-only) and its SF-1 statement check against the approval key pinned at first use in /data/brain/trust/approval.pin, with the repin wrapper `trader-brain trust-repin` (si-design 4.8; PC2-09); the CallSpawner and SlotPool limits (ai.max_concurrent_calls 3, the 1,536 MiB process-group RSS cap, the outer timeout, the 4 MiB / 64 KiB output caps) move to attestd's deciders.toml and the root helper (PC2-19); the run dir has <run>/in root:ai-<id> 0750 and <run>/tmp, <run>/cwd ai-<id> 0700, and Codex runs without -o; sign-in (pty_signin) runs as ai-<id> only through a supervisor-spawned process with a frozen argv, and the runner sees only the PTY relay. Egress also blocks the Kraken hosts.",
+      "1569:   - B4: the account homes /home/ai/<id> are writable only by ai-<id>."
+    ],
+    "980-989": [
+      "980: **Contracts:**",
+      "981: - AR-B-10-AGENT: source trader.agent; forbidden: the EXISTING modules among trader.adapters, trader.admin, trader.config, trader.execution, trader.marketdata, trader.risk, trader.store, trader.sys, trader.tools, trader.learn, plus trader_harness, cryptography, socket, ssl, httpx2, websockets, subprocess, multiprocessing, pty; allow_indirect_imports false.",
+      "982:   - Whether import-linter refuses unknown module names is UNVERIFIED, so the engineer lists only modules that exist.",
+      "983:   - One violating fixture.",
+      "984:   - The NOT_YET_ENFORCED \"AI-facing packages\" row is narrowed to tools and learn.",
+      "985: - EARLY_BRAIN_PACKAGES += \"trader.agent.brain\". Zero new grant rows: the socket code stays in L8's server.py.",
+      "986: ",
+      "987: **Tests:**",
+      "988: - peer refusal for uids 0, 1000, 1002, a second connection from 1101, and an unmapped 65534;",
+      "989: - frame caps; the unsolicited result;"
+    ]
+  },
+  "safety": "The mode0666 is the documented connection permission on a NEW isolated core-owned brain.sock in parent0711; it does not grant application identity. Actual SO_PEERCRED brn1131..1139 is checked before HELLO bytes, exact pinned HELLO/provider/oneconnection enforced. Existing core.sock0660 public listener remains unchanged. No socket is created/run by this source-edit action; runtime/gates/deployment not authorized by static source.",
+  "rejection": "Auto-review rejected source edit because socket0666 was considered persistent weakening without specific authorization; no edit executed; no workaround or indirect apply performed."
+}

@@ -147,9 +147,17 @@ def test_same_canonical_hash_does_not_turn_decimal_text_into_native_quantity() -
     assert type(native_text) is str
     assert own.approval.verdict_hash == original_hash
     object.__setattr__(candidate, "approved_quantity", native_text)
-    assert candidate.verdict_hash == original_hash
-    with pytest.raises(ValueError, match=r"E2_|validation error"):
-        replace(own, verdict=candidate)
+
+    def require_refusal_before_a_second_serialization() -> None:
+        assert candidate.verdict_hash == original_hash
+        assert len(emitted) == 1
+        assert "field_name='approved_quantity'" in str(emitted[0].message)
+        with pytest.raises(ValueError, match=r"E2_|validation error"):
+            replace(own, verdict=candidate)
+        assert len(emitted) == 1, "native refusal must precede invalid-value serialization"
+
+    with pytest.warns(UserWarning, match="Pydantic serializer warnings:") as emitted:
+        require_refusal_before_a_second_serialization()
 
 
 @pytest.mark.parametrize("boundary", ["record", "decision", "step"])

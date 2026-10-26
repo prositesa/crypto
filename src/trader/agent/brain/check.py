@@ -40,7 +40,9 @@ def _native[Model: BaseModel](value: Model, kind: type[Model]) -> Model:
     if type(value) is not kind:
         raise ValueError("invalid native brain data")
     try:
-        return kind.model_validate_json(value.model_dump_json(warnings="error"))
+        return kind.model_validate(
+            value.model_dump(mode="python", round_trip=True, warnings="error")
+        )
     except (ValidationError, PydanticSerializationError, ValueError, TypeError, ArithmeticError):
         raise ValueError("invalid native brain data") from None
 

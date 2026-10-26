@@ -26,7 +26,8 @@ from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.providers_state import provider_state_digest
 from trader.agent.brain.runtime import BrainRuntime, RuntimeRefusedError
 from trader.config.brain_keys import AI_EARLY_CADENCE_S, MODEL_KEYS
-from trader.config.keys import PROVIDER_ENABLED_KEYS
+from trader.config.keys import PROVIDER_ENABLED_KEYS, default_registry
+from trader.config.registry import Registry
 from trader.config.settings import Settings, build_settings
 from trader.sys.service import app, brain, server
 from trader.sys.service import brain_admin as admin
@@ -644,3 +645,36 @@ def test_disable_after_real_synthetic_loopback_probe_prevents_next_dispatch_with
                 await runtime.close()
 
     asyncio.run(run())
+
+
+def test_settings_owner_reuses_one_actual_registry_without_skipping_value_validation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    factory = default_registry
+    constructions = []
+
+    def actual_registry() -> Registry:
+        native = factory()
+        constructions.append(native)
+        return native
+
+    monkeypatch.setattr(admin, "default_registry", actual_registry)
+    with owners(tmp_path) as (base, _clock, journal, _runtime, files, controller):
+        # Public snapshot + one SettingsFile owner; no substituted validators.
+        assert len(constructions) == 2
+        assert type(status(controller)) is aw.AdminState
+        assert type(controller.handle(request(files))) is aw.AdminState
+        assert type(status(controller)) is aw.AdminState
+        bad = controller.handle(
+            request(files, changes=(aw.SettingChange(key="ai.early.cadence_s", value=True),))
+        )
+        assert type(bad) is aw.AdminRefused
+        assert bad.code == "SETTINGS_REFUSED"
+        assert len(rows(journal)) == 1
+        assert len(constructions) == 2
+        # Separate public snapshots remain fresh even though their native keys agree.
+        policy, _models = admin.snapshot(base)
+        assert policy.configured_cadence_s == 900
+        assert len(constructions) == 3
+        assert constructions[-1] is not constructions[0]
+        assert constructions[1] is not constructions[0]

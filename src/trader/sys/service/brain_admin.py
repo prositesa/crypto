@@ -45,7 +45,7 @@ from trader_domain.canonical_json import canonical_bytes, canonical_sha256
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from trader.config.registry import Key
+    from trader.config.registry import Key, Registry
 
 _DIRECTORY = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
 _READ = os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC
@@ -93,23 +93,35 @@ class _Document(BaseModel):
         return values
 
 
-def _value[T](settings: Settings, key: Key[T]) -> T:
+def _value[T](settings: Settings, key: Key[T], *, registry: Registry | None = None) -> T:
+    selected = default_registry() if registry is None else registry
     value = settings.get(key)
-    # Reuse actual registry strict validation even for a mutated internal snapshot.
-    return cast("T", default_registry().parse_value(key, json.dumps(value)))
+    # Every read still enters the actual registry's strict native value validator.
+    return cast("T", selected.parse_value(key, json.dumps(value)))
 
 
 def snapshot(settings: Settings) -> tuple[BrainSettings, dict[tuple[ProviderId, str], str]]:
+    """A fresh validated code registry per public snapshot, not per value."""
+    return _snapshot(settings, registry=default_registry())
+
+
+def _snapshot(
+    settings: Settings, *, registry: Registry
+) -> tuple[BrainSettings, dict[tuple[ProviderId, str], str]]:
     if type(settings) is not Settings:
         raise RuntimeRefusedError("NATIVE_SETTINGS_REQUIRED")
     budgets = []
     for provider in MIN_GAP_KEYS:
         caps = [
-            _value(settings, CALL_CAP_KEYS[(provider, period)])
+            _value(settings, CALL_CAP_KEYS[provider, period], registry=registry)
             for period in ("max_calls_hour", "max_calls_5h", "max_calls_day")
         ]
-        week_key = CALL_CAP_KEYS[(provider, "max_calls_week")]
-        week = None if settings.get_optional(week_key) is None else _value(settings, week_key)
+        week_key = CALL_CAP_KEYS[provider, "max_calls_week"]
+        week = (
+            None
+            if settings.get_optional(week_key) is None
+            else _value(settings, week_key, registry=registry)
+        )
         hour, five_hours, day = caps
         budgets.append(
             ProviderBudget(
@@ -118,34 +130,40 @@ def snapshot(settings: Settings) -> tuple[BrainSettings, dict[tuple[ProviderId, 
                 five_hours,
                 day,
                 week,
-                _value(settings, MIN_GAP_KEYS[provider]),
-                _value(settings, RAMP_KEYS[provider]),
-                _value(settings, PARALLEL_KEYS[provider]),
+                _value(settings, MIN_GAP_KEYS[provider], registry=registry),
+                _value(settings, RAMP_KEYS[provider], registry=registry),
+                _value(settings, PARALLEL_KEYS[provider], registry=registry),
             )
         )
     enabled = frozenset(
-        provider
-        for provider, key in zip(ProviderId, PROVIDER_ENABLED_KEYS, strict=True)
-        if _value(settings, key)
+        (
+            provider
+            for provider, key in zip(ProviderId, PROVIDER_ENABLED_KEYS, strict=True)
+            if _value(settings, key, registry=registry)
+        )
     )
     if not enabled <= frozenset(MIN_GAP_KEYS):
         raise RuntimeRefusedError("PROVIDER_BUDGET_UNAVAILABLE")
     models = {
-        (provider, role): _value(settings, key)
+        (provider, role): _value(settings, key, registry=registry)
         for (provider, role), key in MODEL_KEYS.items()
         if settings.get_optional(key) is not None
     }
-    return BrainSettings(
-        tuple(budgets),
-        enabled,
-        _value(settings, AI_MAX_CONCURRENT_CALLS),
-        _value(settings, AI_EARLY_CADENCE_S),
-        5 * 1000,
-    ), models
+    return (
+        BrainSettings(
+            tuple(budgets),
+            enabled,
+            _value(settings, AI_MAX_CONCURRENT_CALLS, registry=registry),
+            _value(settings, AI_EARLY_CADENCE_S, registry=registry),
+            5 * 1000,
+        ),
+        models,
+    )
 
 
-def _overrides(values: tuple[aw.SettingChange, ...]) -> dict[str, aw.SettingValue]:
-    registry = default_registry()
+def _overrides(
+    values: tuple[aw.SettingChange, ...], *, registry: Registry
+) -> dict[str, aw.SettingValue]:
     result: dict[str, aw.SettingValue] = {}
     for row in values:
         key = _ALLOWED.get(row.key)
@@ -168,17 +186,19 @@ def _overrides(values: tuple[aw.SettingChange, ...]) -> dict[str, aw.SettingValu
     return result
 
 
-def _merged(base: Settings, values: tuple[aw.SettingChange, ...]) -> Settings:
+def _merged(
+    base: Settings, values: tuple[aw.SettingChange, ...], *, registry: Registry
+) -> Settings:
     if type(base) is not Settings:
         raise SettingsRefusedError
     current = dict(base.values)
-    for name, value in _overrides(values).items():
+    for name, value in _overrides(values, registry=registry).items():
         if value is None:
             current.pop(name, None)
         else:
             current[name] = value
     result = Settings(base.bootstrap, MappingProxyType(current), base.versions)
-    snapshot(result)  # actual registered strict validators, no full-config write path
+    _snapshot(result, registry=registry)  # same actual native validators for every value
     return result
 
 
@@ -186,9 +206,10 @@ def _rows(values: dict[str, aw.SettingValue]) -> tuple[aw.SettingChange, ...]:
     return tuple(aw.SettingChange(key=name, value=values[name]) for name in sorted(values))
 
 
-def _effective(base: Settings, values: tuple[aw.SettingChange, ...]) -> dict[str, aw.SettingValue]:
-    merged = _merged(base, values)
-    registry = default_registry()
+def _effective(
+    base: Settings, values: tuple[aw.SettingChange, ...], *, registry: Registry
+) -> dict[str, aw.SettingValue]:
+    merged = _merged(base, values, registry=registry)
     result: dict[str, aw.SettingValue] = {}
     for name, key in _ALLOWED.items():
         value = merged.get_optional(key)
@@ -214,10 +235,10 @@ def _require(*, condition: bool) -> None:
         raise SettingsRefusedError
 
 
-def _load_document(body: bytes) -> _Document:
+def _load_document(body: bytes, *, registry: Registry) -> _Document:
     document = _Document.model_validate_json(body, strict=True)
     _require(condition=canonical_bytes(document.model_dump(mode="python")) == body)
-    _overrides(document.values)
+    _overrides(document.values, registry=registry)
     return document
 
 
@@ -246,6 +267,9 @@ class SettingsFile:
             or not directory.is_absolute()
         ):
             raise SettingsRefusedError
+        # Code-key schemas are immutable for this owner. Build/validate them once;
+        # still parse every value on every transaction. No process-global cache.
+        self._registry = default_registry()
         self._path = directory
         self._journal = journal
         self._base = Settings(
@@ -253,7 +277,7 @@ class SettingsFile:
             MappingProxyType(dict(base.values)),
             MappingProxyType(dict(base.versions)),
         )
-        self._base_digest = canonical_sha256(_effective(self._base, ()))
+        self._base_digest = canonical_sha256(self.effective_values(()))
         self._fd: int | None = None
         self._broken = False
         self._sequence = 0
@@ -266,7 +290,7 @@ class SettingsFile:
             fcntl.flock(self._fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
             body, identity = self._read()
             if body is not None:
-                self.document = _load_document(body)
+                self.document = _load_document(body, registry=self._registry)
             self._body, self._identity = body, identity
             self.check()
             _sync(self._fd)
@@ -284,7 +308,7 @@ class SettingsFile:
 
     @property
     def digest(self) -> str:
-        return canonical_sha256(_effective(self._base, self.values))
+        return canonical_sha256(self.effective_values(self.values))
 
     @property
     def generation(self) -> int:
@@ -293,6 +317,25 @@ class SettingsFile:
     @property
     def record_hash(self) -> str:
         return GENESIS_HASH if self.document is None else self.document.record_hash
+
+    def effective_values(self, values: tuple[aw.SettingChange, ...]) -> dict[str, aw.SettingValue]:
+        return _effective(self._base, values, registry=self._registry)
+
+    def preview(
+        self, values: tuple[aw.SettingChange, ...]
+    ) -> tuple[BrainSettings, dict[tuple[ProviderId, str], str]]:
+        return _snapshot(
+            _merged(self._base, values, registry=self._registry), registry=self._registry
+        )
+
+    def validate_values(self, values: tuple[aw.SettingChange, ...]) -> None:
+        _overrides(values, registry=self._registry)
+
+    def validate_base(self, base: Settings) -> None:
+        _require(
+            condition=canonical_sha256(_effective(base, (), registry=self._registry))
+            == self._base_digest
+        )
 
     def _parent(self) -> int:
         fd = self._fd
@@ -377,7 +420,7 @@ class SettingsFile:
         body = canonical_bytes(document.model_dump(mode="python"))
         if len(body) > _MAX_BYTES:
             raise SettingsRefusedError
-        _overrides(values)
+        self.validate_values(values)
         self._sequence += 1
         name = f".settings.{os.getpid()}.{self._sequence}"
         opened: int | None = None
@@ -424,12 +467,10 @@ class BrainAdmin:
     def __init__(self, base: Settings, runtime: BrainRuntime, files: SettingsFile) -> None:
         if type(runtime) is not BrainRuntime or type(files) is not SettingsFile:
             raise SettingsRefusedError
-        self._base, self._runtime, self._files = base, runtime, files
-        if canonical_sha256(_effective(base, ())) != files.base_digest:
-            raise SettingsRefusedError
+        self._runtime, self._files = runtime, files
+        files.validate_base(base)
         files.check()
-        restored = _merged(base, files.values)
-        runtime.configure(*snapshot(restored))
+        runtime.configure(*files.preview(files.values))
 
     def _state(self, request_id: str, *, applied: bool = False) -> aw.AdminState:
         self._files.check()
@@ -441,7 +482,7 @@ class BrainAdmin:
             generation=self._files.generation,
             settings_sha256=self._files.digest,
             journal_hash=self._files.record_hash,
-            values=_rows(_effective(self._base, self._files.values)),
+            values=_rows(self._files.effective_values(self._files.values)),
             dispatch_capability="UNVERIFIED",
         )
 
@@ -472,7 +513,7 @@ class BrainAdmin:
                     raise SettingsRefusedError
                 current[row.key] = row.value
         values = _rows(current)
-        _overrides(values)
+        self._files.validate_values(values)
         return values
 
     def _write_request(self, native: aw.AdminWrite) -> aw.AdminReply:
@@ -482,11 +523,10 @@ class BrainAdmin:
         if native.if_settings_sha256 != self._files.digest:
             return self._refused(native.request_id, "STALE_SETTINGS")
         values = self._changes(native)
-        after = canonical_sha256(_effective(self._base, values))
+        after = canonical_sha256(self._files.effective_values(values))
         if after == self._files.digest:
             return self._state(native.request_id)
-        merged = _merged(self._base, values)
-        policy, models = snapshot(merged)
+        policy, models = self._files.preview(values)
         self._runtime.check_configuration(policy, models)
         record = BrainAdminRecord(
             at_utc_ns=self._runtime.clock.now_utc_ns(),

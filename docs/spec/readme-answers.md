@@ -1121,3 +1121,8 @@ The user instructed: «ابدا مرحله 7 و 8 و 9 و 10 بالتوازي».
 ## 2026-10-26 — Validate changed dependency inputs before integration gates
 
 The user supplied an explicit AGENTS rule: unchanged test/function AST is not unchanged behaviour when package, grant, documentation or configuration inputs changed. Qualify the actual dependency inputs after a merge and run affected architecture checks before an expensive authoritative gate. Preserve failed or interrupted runs; focused passes never upgrade a RED whole gate to GREEN. This changes verification ordering, not product limits or phase acceptance.
+
+
+## 2026-10-26 — Router actions wait for explicit home-network confirmation
+
+The user reaffirmed that the laptop is still away from the home router and asked to defer router work until he says he is connected there. Defer actual router connections, inventory, transfers, deployment and on-router runtime checks. Continue programming and local Linux/Docker verification in parallel; an emulated ARM test on the laptop is not an on-router test. Preserve queued deployment evidence and the existing sync watcher/locks. No LIVE or provider-call permission changes.

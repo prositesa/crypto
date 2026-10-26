@@ -18,6 +18,7 @@ from trader.agent.brain.budget import BudgetRefusedError, CallBudget
 from trader.agent.brain.check import OutputCheck
 from trader.agent.brain.journal import BrainJournal, JournalBrokenError
 from trader.agent.brain.providers_state import ProviderBook
+from trader.agent.brain.routing import ForecastRoute
 from trader.agent.brain.settings import BrainSettings
 from trader_domain.brain_catalog import LOCAL_ROLES, UID_OF, ProviderId, Role
 from trader_domain.brain_outputs import Abstain, Parsed
@@ -161,6 +162,46 @@ class BrainRuntime:
     @property
     def available(self) -> bool:
         return not self._closed and not self._broken and not self.journal.broken
+
+    def forecast_routes(self) -> tuple[ForecastRoute, ...]:
+        """Current candidates from this owner, never a caller-provided READY flag.
+
+        These are not admission receipts. The original submit/prepare/budget path
+        rechecks session/account/model/charter/canary before its durable debit.
+        Unknown plan staysNone and is never used to seat FINAL here.
+        """
+        if not self.available or self._charter is None:
+            return ()
+        self.book.rebuild()
+        routes: dict[ProviderId, ForecastRoute] = {}
+        for provider in sorted(self.settings.enabled, key=lambda p: p.value):
+            session, report = self._sessions.get(provider), self._reports.get(provider)
+            model, spec = self._models.get((provider, "forecaster")), self._specs.get(provider)
+            if session is None or report is None or model is None or spec is None:
+                continue
+            native = ProviderStatusReport.model_validate({name: getattr(report, name) for name in ProviderStatusReport.model_fields}, strict=True)
+            if native.account_id is None or not native.installed or not native.version_ok or not native.signed_in or not model_accepted(spec, model):
+                continue
+            if (provider, native.account_id, model) not in self._canaries:
+                continue
+            try:
+                self._eligible_state(provider, native.account_id)
+                activation, generation = self._activation(provider, native.account_id)
+                limits = self.budget.view(provider)
+                cadence = limits.effective_cadence_s
+                if cadence is None:
+                    continue
+                previous = [entry.record.at_utc_ns for entry in self.journal.replay() if isinstance(entry.record, AiDispatchRecord) and entry.record.provider_id is provider and entry.record.role is Role.FORECASTER and entry.record.purpose is CallPurpose.DECISION]
+                if previous and self.clock.now_utc_ns() < max(previous) + cadence * NS_PER_S:
+                    continue
+                routes[provider] = ForecastRoute(provider, native.account_id, model, activation, generation, cadence)
+            except (RuntimeRefusedError, BudgetRefusedError, ValueError):
+                continue
+        # This pureB4 boolean is computed from the owned facts above, not accepted
+        # from a frame, port parameter or substitute attestation.
+        states = {provider: SeatState(ready=provider in routes) for provider in self.settings.enabled}
+        order = RoleRouting().chain(Role.FORECASTER, states)
+        return tuple(routes[provider] for provider in order)
 
     def check_configuration(
         self, settings: BrainSettings, models: Mapping[tuple[ProviderId, str], str]

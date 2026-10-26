@@ -33,7 +33,7 @@ from trader_domain.brain_records import (
     GENESIS_HASH,
     MAX_LINE_BYTES,
     RECORD_MODELS,
-    BrainRecord,
+    JournalRecord,
     ChainError,
     CheckpointRecord,
     DayAnchorRecord,
@@ -89,9 +89,9 @@ def _name_day(name: str) -> int:
     return (value - _EPOCH_DAY).days
 
 
-def _native_record(record: object) -> BrainRecord:
+def _native_record(record: object) -> JournalRecord:
     """Revalidate native B0 records even when an unsafe model constructor was used."""
-    if not isinstance(record, BrainRecord) or type(record) is not RECORD_MODELS.get(record.kind):
+    if not isinstance(record, JournalRecord) or type(record) is not RECORD_MODELS.get(record.kind):
         raise ValueError("a native brain journal record is required")
     try:
         return read_entry(JournalEntry.seal(GENESIS_HASH, record).line()).record
@@ -157,7 +157,7 @@ class BrainJournal:
         self._healthy()
         return tuple(self._entries)
 
-    def append(self, record: BrainRecord) -> JournalEntry:
+    def append(self, record: JournalRecord) -> JournalEntry:
         """Durably append one strict application record before its downstream effect.
 
         DAY_ANCHOR/CHECKPOINT are journal-owned. Invalid caller inputs produce no
@@ -367,7 +367,7 @@ class BrainJournal:
             raise JournalBrokenError
         return self._file_fd
 
-    def _append(self, record: BrainRecord) -> JournalEntry:
+    def _append(self, record: JournalRecord) -> JournalEntry:
         entry = read_entry(JournalEntry.seal(self.tip, record).line())
         body = entry.line() + b"\n"
         fd = self._held_file()

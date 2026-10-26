@@ -9,7 +9,7 @@ no weekly budget per PLAN497, not unknown vendor quota. Models have no default.
 from types import MappingProxyType
 from typing import Annotated, Final
 
-from pydantic import Field
+from pydantic import Field, StrictInt, StrictStr, StringConstraints
 
 from trader.config.registry import AnyKey, Key, unset, with_default
 from trader.config.vocab import KeyClass
@@ -112,6 +112,41 @@ MODEL_KEYS: Final = MappingProxyType(
 )
 AI_EARLY_ENABLED: Final = _boolean("ai.early.enabled", default=False)
 AI_EARLY_CADENCE_S: Final = _integer("ai.early.cadence_s", 900, 300, 86400)
+# PLAN5.4/B8: code defaults only; symbols are admitted against the actual Hub
+# before any forecast. Static configuration never claims exchangeInfo presence.
+_EARLY_SYMBOL = Annotated[StrictStr, StringConstraints(pattern=r"^[A-Z0-9]{2,32}$")]
+
+
+def _early_symbols(value: object) -> str | None:
+    if type(value) is not tuple or len(set(value)) != len(value):
+        return "early symbols must be distinct"
+    return None
+
+
+def _early_horizons(value: object) -> str | None:
+    if type(value) is not tuple or value != tuple(sorted(set(value))) or not set(value) <= {900, 3600, 14400}:
+        return "early horizons must be a sorted distinct declared subset"
+    return None
+
+
+AI_EARLY_SYMBOLS: Final = Key[tuple[str, ...]](
+    name="ai.early.symbols", cls=KeyClass.H,
+    annotation=Annotated[tuple[_EARLY_SYMBOL, ...], Field(min_length=1, max_length=8)],
+    type_name="tuple[str]", default=with_default(("BTCUSDT", "ETHUSDT", "XAUUSDT")),
+    source="brain PLAN467/B8; actual exchangeInfo membership required by runtime pack owner",
+    check=_early_symbols,
+)
+AI_EARLY_CYCLE_OFFSET_S: Final = _integer("ai.early.cycle_offset_s", 20, 5, 120)
+AI_EARLY_FORECAST_DEADLINE_S: Final = _integer("ai.early.forecast_deadline_s", 300, 120, 600)
+AI_EARLY_HORIZONS_S: Final = Key[tuple[int, ...]](
+    name="ai.early.horizons_s", cls=KeyClass.H,
+    annotation=Annotated[tuple[StrictInt, ...], Field(min_length=1, max_length=3)],
+    type_name="tuple[int]", default=with_default((3600, 14400)),
+    source="brain PLAN470/B8; horizon900 requires a later authoritative output capability",
+    check=_early_horizons,
+)
+
+
 AI_MAX_CONCURRENT_CALLS: Final = _integer("ai.max_concurrent_calls", 3, 1, 6)
 AI_JOURNAL_PACK_RETENTION_DAYS: Final = _integer("ai.journal.pack_retention_days", 365, 30, 3650)
 PACK_BAR_KEYS: Final = MappingProxyType(
@@ -134,6 +169,10 @@ BRAIN_KEYS: Final[tuple[AnyKey, ...]] = (
     *MODEL_KEYS.values(),
     AI_EARLY_ENABLED,
     AI_EARLY_CADENCE_S,
+    AI_EARLY_SYMBOLS,
+    AI_EARLY_CYCLE_OFFSET_S,
+    AI_EARLY_FORECAST_DEADLINE_S,
+    AI_EARLY_HORIZONS_S,
     AI_MAX_CONCURRENT_CALLS,
     AI_JOURNAL_PACK_RETENTION_DAYS,
     *PACK_BAR_KEYS.values(),

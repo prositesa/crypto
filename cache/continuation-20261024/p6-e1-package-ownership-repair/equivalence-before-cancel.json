@@ -1,0 +1,13 @@
+{
+  "P13_gate_source": "9aa307ff7fdd650eeafe94dfa17e6b17ee1a2c88",
+  "P13_result": "RED37040PASS+1FAILeachA_B rawd33e606c",
+  "same_failed_test_and_scope_inputs": {
+    "tests/architecture/test_tripwires.py": "ee98f7242b976ac723ca634c0d6d5677cf73eff0d90a7078a422a9546226a752",
+    "tests/architecture/rules/scope.py": "866e9c310e848a382e9302ce1099e6f71649c004976fd4e705625e74e48ca475",
+    "tests/architecture/rules/scope_brain.py": "b0e55d76f11823016c773c7f560c3ccb06bf7d41c3bdf9ca9584ae1ca1ac780a",
+    "src/trader/execution/__init__.py": "fef83cb6bada2b01959dd090cd0e0a1571e4a7520e8fd433d237524f1fff84a9"
+  },
+  "all_package_init_paths_hashes_equal": true,
+  "SF1_gate_source": "ca9772c32222e1f55d589410f5a1ea0286d6d775",
+  "reason": "Stale P6 test asserts global trader.execution closed after accepted Phase5 already owns/opens it. Correct named brain-only ownership check; no product/grant/scanner relaxation. SF1 inherited exact same failing predicate and inputs; stop only own obsolete SF1 gate after saving artifacts, accepted counts0; next coherent corrected gate required."
+}

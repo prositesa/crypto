@@ -120,7 +120,7 @@ WHAT MUST NOT CHANGE (every task):
   - EARLY_PORTAL_PACKAGES and EARLY_PORTAL_GRANTS: SCOPE-NET rows only.
 - **The read-only rule.**
 - **M§56 conditions.** The AI never receives secrets; withdrawals stay disabled.
-- **No secret anywhere:** not in the tree, logs, argv, the environment of any Python process, image layers or Config.Env.
+- **No secret in application/build outputs:** none in tree, logs, argv, Python child environments, image layers or immutable image.Config.Env. The exact user-approved root/admin bootstrap exception is specified in the C3 reconciliation below; it is not an exception for exchange/provider secrets.
 
 2. TASKS (sequential; each leaves GATE green before the next)
 
@@ -462,7 +462,7 @@ Behaviour:
 Container checks:
 - C1: key not visible to trader (env; /proc/1/environ denied; scan of every trader-readable /proc/*/environ and cmdline).
 - C2: core runs as uid 1001 with NoNewPrivs 1, CapBnd 0 and CapEff 0, and has no key in its environ or cmdline.
-- C3: the key is never on disk, in Config.Env or in the image history (text, base64, base64url and hex forms).
+- C3 (current scoped criterion, reconciliation 2026-10-26): C3-IMMUTABLE/C3-DATA prohibit the key on application/container disk, immutable image.Config.Env, build inputs/logs/layers/history and release artifacts (text, base64, base64url and hex). C3-RUNTIME-SCOPED permits only the already approved root/admin-owned bootstrap current/NEXT fields in runtime container configuration and original root PID1 metadata; C1/C2 independently prove lower-trust access denial. Original global Config.Env absence was not met and remains historical, never relabelled PASS.
 - C4: trader is denied /data/vault, /data/state, /data/logs, core.sock, control.sock, trader-vault, ptrace and signals; there are no setuid binaries or file capabilities; /usr/local/lib/trader-vps and /data/releases are not trader-writable.
 - C5: no key, a malformed key and a wrong key keep the container and sshd up, give the right state and log line, and the restart loop is calm.
 - C6: kill -9 during vault writes, 50 times.
@@ -849,3 +849,21 @@ Counts: unchanged (NOT WEB-VERIFIABLE 9, VERIFIED 9; total 18).
   - Plan text it changes: none; the lane D entry :827 carries no quote and its plan impact stands. Only the evidence file LX-16-openssl-cli-in-slim-base.md changed.
 
 **REJECTED:** none for this plan (the rejected P17-08 finding concerns the P17 plan).
+
+
+========================================================================
+2026-10-26 C3 RECONCILIATION OF EXISTING USER BOOTSTRAP DECISION
+========================================================================
+Source: readme-answers Linux port approvals2026-10-15 (automatic unlock via RouterOS container environment), RULES-PRECEDENCE, independently audited498dbeba andproposalb6422cd1. This records existing authorization; no new user security decision is claimed. Original contradictory plan bytes are preserved in image-integration-v1/c3-authorized-reconciliation/linux-plan-before.md. No old C3 result becomes PASS.
+
+- Automatic unlock follows readme-answers Linux port approvals2026-10-15: the master tvk1/current and optionalNEXT live only in trusted RouterOS-owned bootstrap configuration and runtime container bootstrap metadata, not in the program vault plaintext/configuration, application childenvironment, build inputs or artifacts. This narrowly scoped bootstrap source remains root/RouterOS/runtime-administrator readable and is not protected against that administrator.
+
+- C3 image/build/data condition: no masterkey or its text/base64/base64url/hex forms in immutable image Config.Env/layers/history/build arguments/logs/context, exported release artifacts, container writablefilesystem or mounted application/home/data/backups/logs. RouterOS own persistent configuration is the explicit user-approved trust anchor, outside the claimed encrypted-disk-only theft boundary; exports/backups/supout/read-policy exposure can reveal it and require redaction/access controls/rotation, never an assertion it is nonexistent.
+
+- C3 runtime condition: the exact2bootstrapvariable names may be present only in trusted runtime container configuration and original rootPID1 environment as required by adopted automatic bootstrap/rootwrapper design. No allowance for plaintext exchange API/privatekeys, providercredentials, arbitrary secretvariables, logs, childargv, Python childenvironment or AI-readable/proc/filesystem paths. Presence is reported without values; contents are never copied into evidence.
+
+- C1/C2 and nativeUID/proc/ptrace/capability denials remain independently required; topunset/env-i/FIFO do not establish those controls by themselves. C3 original global Config.Env absence was not met and its prior bytes/results remain preserved; new source-labelled acceptance is measured only after this precise amendment.
+
+- Q-SI3-1/A3 interim LinuxFileVault/KeyManager remains unchanged untilSI9. Do not use safe-box import/LOCKED peerexception to fix bootstrap. SI9 must migrate this threat-scope statement to the secret-owningrole and reconcile its own cleanexec/process checks; migration is not completed here.
+
+Current acceptance rows: C3-IMMUTABLE, C3-RUNTIME-SCOPED, C3-DATA, C1-C2-ACTUAL, FD-NATIVE, RESTART-ROTATION and ADMIN-RISK. Report synthetic-fixture booleans/digests only. The user approved the bootstrap location, not a claim that administrator exposure is absent. An administrator can access that trusted configuration; document this as an architectural consequence, not a fabricated extra user acknowledgment. Actual UID/proc/capability and image evidence are still required. Frozen SafeBox boundary/LOCKED assertions and vault environment tripwires stay unchanged.

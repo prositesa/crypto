@@ -1126,3 +1126,8 @@ The user supplied an explicit AGENTS rule: unchanged test/function AST is not un
 ## 2026-10-26 — Router actions wait for explicit home-network confirmation
 
 The user reaffirmed that the laptop is still away from the home router and asked to defer router work until he says he is connected there. Defer actual router connections, inventory, transfers, deployment and on-router runtime checks. Continue programming and local Linux/Docker verification in parallel; an emulated ARM test on the laptop is not an on-router test. Preserve queued deployment evidence and the existing sync watcher/locks. No LIVE or provider-call permission changes.
+
+
+## 2026-10-26 - Home-router return confirmed; resume ready work
+
+The user explicitly reported being connected to the home router and directed continuing project closure and all pending work. This lifts the preceding off-home deferral for router connectivity, inventory, synchronization and ready deployment. Continue code branches in parallel. Actual Windows SSH now returns Linux/aarch64. Deploy only reviewed, gate-qualified manifest entries through sync_state.py deploy, with its tests/self-check/rollback. Do not promote unfinished PR23, E3 or L9, propagate the refused cache deletions, break sync locks, or infer LIVE/paid-provider permission.

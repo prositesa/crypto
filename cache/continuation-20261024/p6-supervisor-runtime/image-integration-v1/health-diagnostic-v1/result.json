@@ -1,0 +1,43 @@
+{
+  "scope": "DIAGNOSTIC_ONLY for prior c145 no-key health78; no qualification/retest-upgrade",
+  "image": "sha256:8928d10e6be2aba1a6bf3f23bd0a007ca7035e1149882bf96118b25a94039fb9",
+  "name": "td-l9-diag-75e384d3f523",
+  "probe_exit": 0,
+  "probe": {
+    "kernel_loaded": true,
+    "liveness_exception": {
+      "type": "ImageError",
+      "reason": "IMAGE supervisor not alive"
+    },
+    "identity": {
+      "pid": 348,
+      "start_ticks": 75923
+    },
+    "status": {
+      "schema": 1,
+      "ts_mono_ns": 763563754202,
+      "clock_timeout": false,
+      "stopping": false,
+      "services": {
+        "sshd": {
+          "state": "RUNNING",
+          "pid": 390,
+          "retry_at_mono_ns": 0
+        }
+      }
+    },
+    "mono_ns": 768420937758,
+    "supervisor_proc": [
+      "S",
+      1,
+      75921
+    ],
+    "ssh_proc": [
+      "S",
+      348,
+      76356
+    ]
+  },
+  "log_sha256": "6321589b9c59258120a876f3c093ef1a9e7c8f5fb0ac992ae3a81dce0426fc27",
+  "owned_cleanup_exit": 0
+}

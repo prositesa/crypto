@@ -1,0 +1,47 @@
+{
+  "before": "6073232c33b1b093ad07a9fee13a5d94b7b6ede967f0be443d052e47c0f62213",
+  "after": "a7d381c251fbf398fad6355fc439672642e8eea518a52ca104624d191c52bd8b",
+  "only_two_encoding_literals_changed": true,
+  "all_fixture_strings_ascii_bytes_identical_utf8": true,
+  "first_architecture": "1228PASS+1ENC3FAIL dcdbed0715f1c19f91dd44db15085711904d48d92af46c74a793f2cf0eabd8d3",
+  "production_image_context_changed": false,
+  "records": [
+    {
+      "argv": [
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-supervisor-runtime\\CRYPTO\\tests\\unit\\deploy\\test_entrypoint_static.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--no-cache",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-supervisor-runtime\\CRYPTO\\tests\\unit\\deploy\\test_entrypoint_static.py"
+      ],
+      "exit": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "-m",
+        "mypy",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-supervisor-runtime\\image-integration-v1\\encoding-test-repair\\mypy",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-supervisor-runtime\\CRYPTO\\tests\\unit\\deploy\\test_entrypoint_static.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 1 source file\n",
+      "stderr": ""
+    }
+  ]
+}

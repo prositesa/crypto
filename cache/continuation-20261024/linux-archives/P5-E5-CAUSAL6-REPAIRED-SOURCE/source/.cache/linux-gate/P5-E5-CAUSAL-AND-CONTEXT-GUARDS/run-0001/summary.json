@@ -1,0 +1,39 @@
+{
+ "label": "P5-E5-CAUSAL-AND-CONTEXT-GUARDS",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-26T23:08:41.687742+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 122252,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 20.2,
+   "tail": "{\"files\": 1478, \"directories\": 150, \"skipped\": 0}",
+   "files": 1478,
+   "directories": 150,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 48.5,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 37
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

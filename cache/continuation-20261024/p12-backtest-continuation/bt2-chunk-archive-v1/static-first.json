@@ -1,0 +1,59 @@
+[
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "check",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p12-backtest-continuation\\bt2-chunk-archive-v1\\ruff-cache",
+      "src/trader_domain/bar_chunk.py",
+      "tests/unit/lab/test_chunk_codec.py",
+      "src/trader/adapters/binance/archive_paths.py",
+      "src/trader/adapters/binance/parse_archive.py",
+      "tests/unit/binance/test_parse_archive.py",
+      "tests/unit/binance/__init__.py"
+    ],
+    "exit": 1,
+    "stdout": "magic-value-comparison: Magic value used in comparison, consider replacing `12` with a constant variable\n  --> src\\trader\\adapters\\binance\\archive_paths.py:84:60\n   |\n82 |         if self.frequency is ArchiveFrequency.DAILY:\n83 |             return start, start + DAY_MS\n84 |         year = self.period.year + int(self.period.month == 12)\n   |                                                            ^^\n85 |         month = self.period.month % 12 + 1\n86 |         end = (date(year, month, 1) - _EPOCH).days * DAY_MS\n   |\n\nmagic-value-comparison: Magic value used in comparison, consider replacing `8` with a constant variable\n   --> src\\trader\\adapters\\binance\\archive_paths.py:117:58\n    |\n115 |     try:\n116 |         kind = ArchiveKind(parts[4])\n117 |         timeframe = Timeframe(parts[6]) if len(parts) == 8 else None\n    |                                                          ^\n118 |         checksum = parts[-1].endswith(\".CHECKSUM\")\n119 |         filename = parts[-1].removesuffix(\".CHECKSUM\")\n    |\n\nraise-within-try: Abstract `raise` to an inner function\n   --> src\\trader\\adapters\\binance\\archive_paths.py:121:13\n    |\n119 |         filename = parts[-1].removesuffix(\".CHECKSUM\")\n120 |         if not filename.endswith(\".zip\"):\n121 |             raise ValueError(\"archive suffix must be .zip or .zip.CHECKSUM\")\n    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n122 |         prefix = f\"{parts[5]}-{timeframe.value if timeframe is not None else kind.value}-\"\n123 |         text = filename.removeprefix(prefix).removesuffix(\".zip\")\n    |\n\nraise-within-try: Abstract `raise` to an inner function\n   --> src\\trader\\adapters\\binance\\archive_paths.py:125:13\n    |\n123 |         text = filename.removeprefix(prefix).removesuffix(\".zip\")\n124 |         if not filename.startswith(prefix) or _DATE.fullmatch(text) is None:\n125 |             raise ValueError(\"archive filename must bind its symbol, dataset and calendar period\")\n    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n126 |         frequency = ArchiveFrequency(parts[3])\n127 |         if (frequency is ArchiveFrequency.DAILY) != (len(text) == len(\"2000-01-01\")):\n    |\n\nraise-within-try: Abstract `raise` to an inner function\n   --> src\\trader\\adapters\\binance\\archive_paths.py:128:13\n    |\n126 |         frequency = ArchiveFrequency(parts[3])\n127 |         if (frequency is ArchiveFrequency.DAILY) != (len(text) == len(\"2000-01-01\")):\n128 |             raise ValueError(\"archive calendar precision must match its frequency\")\n    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n129 |         period = date.fromisoformat(text if frequency is ArchiveFrequency.DAILY else text + \"-01\")\n130 |         parsed = ArchivePath(\n    |\n\nerror-suffix-on-exception-name: Exception name `UnsupportedArchiveLayout` should be named with an Error suffix\n  --> src\\trader\\adapters\\binance\\parse_archive.py:84:7\n   |\n84 | class UnsupportedArchiveLayout(ValueError):\n   |       ^^^^^^^^^^^^^^^^^^^^^^^^\n85 |     \"\"\"Actual raw archive header/units are not yet a supported explicit contract.\"\"\"\n   |\n\nprivate-member-access: Private member accessed: `_header`\n   --> src\\trader_domain\\bar_chunk.py:177:18\n    |\n175 |     def canonical_bytes(self) -> bytes:\n176 |         checked = type(self).model_validate(self)\n177 |         header = checked._header().canonical_bytes()\n    |                  ^^^^^^^^^^^^^^^\n178 |         if len(header) > MAX_HEADER_BYTES:\n179 |             raise ValueError(\"chunk header exceeds its allocation bound\")\n    |\n\nprivate-member-access: Private member accessed: `_row`\n   --> src\\trader_domain\\bar_chunk.py:180:22\n    |\n178 |         if len(header) > MAX_HEADER_BYTES:\n179 |             raise ValueError(\"chunk header exceeds its allocation bound\")\n180 |         rows = tuple(checked._row(bar) for bar in checked.bars)\n    |                      ^^^^^^^^^^^^\n181 |         if any(not MIN_INT64 <= item <= MAX_INT64 for row in rows for item in row):\n182 |             raise ValueError(\"chunk integer exceeds signed int64\")\n    |\n\nline-too-long: Line too long (104 > 100)\n   --> tests\\unit\\binance\\test_parse_archive.py:156:101\n    |\n154 |         ArchiveKind.KLINES, CM_KLINE_HEADER, \"primary COIN-M example, synthetic header\"\n155 |     )\n156 |     row = \"1591258320000,9640.7,9642.4,9640.6,9642.0,206,1591258379999,2.13660389,48,119,1.23424865,0\\n\"\n    |                                                                                                     ^^^^\n157 |     events = parse_archive_csv(\n158 |         (\",\".join(CM_KLINE_HEADER) + \"\\n\" + row).encode(),\n    |\n\npytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw\n   --> tests\\unit\\lab\\test_chunk_codec.py:122:46\n    |\n120 |     tiny = ChunkSpec.model_validate(_spec().model_copy(update={\"price_scale\": Decimal(\"1e-30\")}))\n121 |     for spec in (off, tiny):\n122 |         with pytest.raises(ValueError, match=\"scale|int64\"):\n    |                                              ^^^^^^^^^^^^^\n123 |             BarChunk(spec=spec, bars=(_bar(0),)).canonical_bytes()\n    |\nhelp: Use a raw string or `re.escape()` to make the intention explicit\n\npytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw\n   --> tests\\unit\\lab\\test_chunk_codec.py:137:42\n    |\n135 | )\n136 | def test_malformed_declared_sizes_reject_before_allocating_rows(raw: bytes) -> None:\n137 |     with pytest.raises(ValueError, match=\"chunk|format\"):\n    |                                          ^^^^^^^^^^^^^^\n138 |         BarChunk.from_bytes(raw)\n    |\nhelp: Use a raw string or `re.escape()` to make the intention explicit\n\npytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw\n   --> tests\\unit\\lab\\test_chunk_codec.py:146:46\n    |\n144 |     struct.pack_into(\"<I\", wrong_columns, 12, len(COLUMN_NAMES) - 1)\n145 |     for data in (raw[:-1], raw + b\"trailing\", bytes(wrong_columns)):\n146 |         with pytest.raises(ValueError, match=\"size|columns\"):\n    |                                              ^^^^^^^^^^^^^^\n147 |             BarChunk.from_bytes(data)\n    |\nhelp: Use a raw string or `re.escape()` to make the intention explicit\n\nFound 12 errors.\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p12-backtest-continuation\\bt2-chunk-archive-v1\\ruff-cache",
+      "src/trader_domain/bar_chunk.py",
+      "tests/unit/lab/test_chunk_codec.py",
+      "src/trader/adapters/binance/archive_paths.py",
+      "src/trader/adapters/binance/parse_archive.py",
+      "tests/unit/binance/test_parse_archive.py",
+      "tests/unit/binance/__init__.py"
+    ],
+    "exit": 0,
+    "stdout": "6 files already formatted\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "mypy",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p12-backtest-continuation\\bt2-chunk-archive-v1\\mypy-cache",
+      "src/trader_domain/bar_chunk.py",
+      "tests/unit/lab/test_chunk_codec.py",
+      "src/trader/adapters/binance/archive_paths.py",
+      "src/trader/adapters/binance/parse_archive.py",
+      "tests/unit/binance/test_parse_archive.py",
+      "tests/unit/binance/__init__.py"
+    ],
+    "exit": 0,
+    "stdout": "Success: no issues found in 6 source files\n",
+    "stderr": ""
+  }
+]

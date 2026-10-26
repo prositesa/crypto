@@ -1,0 +1,62 @@
+{
+  "header": {
+    "format_version": 1,
+    "spec": {
+      "key": {
+        "segment": "USD_M",
+        "symbol": "BTCUSDT"
+      },
+      "family": "CRYPTO_PERPETUAL",
+      "epoch_id": "epoch-1",
+      "timeframe": "1m",
+      "kind": "TRADE",
+      "source": "REST",
+      "price_scale": "0.01",
+      "quantity_scale": "0.001",
+      "quote_scale": "0.001"
+    },
+    "day_blocks": [
+      {
+        "day_start_ms": 0,
+        "first_row": 0,
+        "row_count": 2
+      }
+    ],
+    "gaps": [
+      {
+        "start_ms": 60000,
+        "end_ms": 120000
+      }
+    ]
+  },
+  "rows_int64": [
+    [
+      0,
+      59999,
+      10000,
+      10200,
+      9900,
+      10100,
+      2000,
+      201000,
+      3,
+      1000,
+      100000
+    ],
+    [
+      120000,
+      179999,
+      10000,
+      10200,
+      9900,
+      10100,
+      2000,
+      201000,
+      3,
+      1000,
+      100000
+    ]
+  ],
+  "digest_uncompressed": "e09284ff1f0f30951b6b833c50bdcd57bdebcf8d4d641420ad03a1c67077f1f3",
+  "method": "stdlib literal JSON+struct+hashlib only; no product imports"
+}

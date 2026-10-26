@@ -1,0 +1,59 @@
+[
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "check",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p12-backtest-continuation\\bt2-chunk-archive-v1\\ruff-cache",
+      "src/trader_domain/bar_chunk.py",
+      "tests/unit/lab/test_chunk_codec.py",
+      "src/trader/adapters/binance/archive_paths.py",
+      "src/trader/adapters/binance/parse_archive.py",
+      "tests/unit/binance/test_parse_archive.py",
+      "tests/unit/binance/__init__.py"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p12-backtest-continuation\\bt2-chunk-archive-v1\\ruff-cache",
+      "src/trader_domain/bar_chunk.py",
+      "tests/unit/lab/test_chunk_codec.py",
+      "src/trader/adapters/binance/archive_paths.py",
+      "src/trader/adapters/binance/parse_archive.py",
+      "tests/unit/binance/test_parse_archive.py",
+      "tests/unit/binance/__init__.py"
+    ],
+    "exit": 0,
+    "stdout": "6 files already formatted\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "mypy",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p12-backtest-continuation\\bt2-chunk-archive-v1\\mypy-cache",
+      "src/trader_domain/bar_chunk.py",
+      "tests/unit/lab/test_chunk_codec.py",
+      "src/trader/adapters/binance/archive_paths.py",
+      "src/trader/adapters/binance/parse_archive.py",
+      "tests/unit/binance/test_parse_archive.py",
+      "tests/unit/binance/__init__.py"
+    ],
+    "exit": 0,
+    "stdout": "Success: no issues found in 6 source files\n",
+    "stderr": ""
+  }
+]

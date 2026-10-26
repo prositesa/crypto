@@ -1,0 +1,11 @@
+{
+  "parent_source": "cf48be8b28e4587e236d36a022c4101109c4a225",
+  "same_owned_paths": {
+    "src/trader/admin/audit/replay.py": "7f2682db87c07d84132fda02f7e3810a5e610d7758d8f37cbcce824776263a0f",
+    "src/trader/execution/ejournal.py": "fe33b86e0c39e1134c0afd97535c6319b6082bb493fb88aa1741379b55f875c9",
+    "tests/unit/execution/test_ej_replay.py": "039078782eb1791f73f2d260fde2a1cb61451bda124fbba1e0497f5014d160ec"
+  },
+  "scope": "Actual SQL-verified STATE/MERGED final line and private readonly archive; explicit crash-resume and retention. No new enum/v1 row changes, no entry-gate authority. Preserve original source bytes and never delete unknown/foreign file.",
+  "root_approved_interpretation": "STATE payload MERGED consistent with SC9.2 closed v1 kind enum",
+  "torn_tail": "Current pure replay accepts/drops nondurable tail; physical archival must preserve raw original and count it, never silently rewrite a valid row. Any unresolved trim/marker coupling stays refusal/debt, no full E5 claim."
+}

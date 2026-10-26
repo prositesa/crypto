@@ -1,0 +1,16 @@
+Core owns a durable Brain dispatch pipeline inside the existing Linux service: queue, provider budgets, session/account/model binding, consume-once results, and a separate kernel-checked brain listener. Dispatch is fsynced before transport; uncertain delivery keeps its debit/slot. Brain failures remain isolated from public MarketHub health.
+
+The same production composition builds evidence packs from actual MarketHub facts and the owner's exchange clock, then publishes canonical, hash-checked private pack files before returning them. It also now binds private `brain.*` configuration to the existing `core.sock`: native portal UID1002, registered HUMAN-only settings, durable BRAIN_ADMIN before the0600 settings file and runtime effect, exact journal/base/hash recovery, and explicit refusal on uncertainty. In-flight configuration currently refuses rather than rewriting an open call context. Account/sign-in/enable/CLI capabilities still report unavailable where their owners are absent.
+
+The new listener uses0660/native brainrun with parent0710 and the fixed runner SO_PEERCRED allowlist. Existing core.sock permissions, health schemas, provider caps, v1 runner wire and17-record journal prefix are preserved. req2 capability is explicitly refused. A test-first wall-clock repair uses the existing20ms/100ppm relative progress policy without changing quota/risk values or resetting anchors during settings changes.
+
+Validation is scoped to each immutable packet; overlapping cohorts are not summed:
+
+- B7 dispatch:77qualified =76retained +1fresh test-exception repair on fd07839b7/1482/archive250a5199. Original failure preserved.
+- B8 builder:39qualified =35retained +4fresh native fixture repairs on2028abe20/1485/archive4e4dec6f. Product code unchanged by the fixture repair.
+- Private pack persistence:28PASS on220028d73/1487/archive534b2b4b.
+- Required actual exchange-clock facade:34PASS onb8ef28ff9/1487/archivecf91aba5.
+- Forward wall-step repair:18PASS on5fa9f071d/1487/archive122273ff; original2genuineFAIL c9b300b5 retained. This qualifies an in-process guard, not cross-restart/vendor time authority.
+- New C5 administration: Ruff/format/mypy9files GREEN, sourceafbd82929/1491/archived8e99bfa frozen. First NEW/affected Linux run is in progress; no native pass claimed yet. Old22owned files and all other existing function bodies remain pinned; changed producer/input consumers are explicitly qualified.
+
+This PR remains DRAFT. Integrated batch review, authoritative whole-phase gates, actual SAFE BOX charter/authority service, release tree pins, IMAGE brainrun provisioning, remaining administration/account flows, cycle/routing/opportunity composition, OP17 review schema integration and release remain open. Unit peer/factory substitutions prove mechanics only. No vendor inference, sign-in, credential reads, LIVE action or deployment occurred.

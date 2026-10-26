@@ -1,0 +1,45 @@
+{
+  "status": "SOURCE_FROZEN_NATIVE_PENDING",
+  "base_head": "11858fe53768cc7fa08bd9cf2026d2c3a08889ca",
+  "claim": "ef429a8ac",
+  "changed_old": [
+    "src/trader/agent/brain/budget.py",
+    "src/trader/agent/brain/runtime.py",
+    "src/trader/sys/service/app.py",
+    "src/trader/sys/service/brain.py",
+    "src/trader/sys/service/server.py"
+  ],
+  "new_files": [
+    "src/trader_domain/brain_adminwire.py",
+    "src/trader/sys/service/brain_admin.py",
+    "tests/unit/brain/test_adminwire.py",
+    "tests/unit/brain/test_admin.py"
+  ],
+  "owned_pins_sha256": "4597093987b7d30de70e87ccbb00bd5979445c40ab6d845cc30edb56f2aca04c",
+  "source_proof_sha256": "33c5546ea02e1e4c7f27b0428a0f1e4d2e2540494f11c963d25d2352dff49f36",
+  "static_sha256": "81b11183e21b360512982c72e2e3c064e721833e6a0675d6d81cffaef546bc34",
+  "selectors": [
+    "tests/unit/brain/test_adminwire.py",
+    "tests/unit/brain/test_admin.py",
+    "tests/unit/service/test_server.py::test_authorized_unit_seam_reads_only_actual_public_native_values",
+    "tests/unit/service/test_server.py::test_malformed_authorized_request_gets_a_fixed_refusal",
+    "tests/unit/service/test_server.py::test_stream_disconnect_and_server_cancellation_release_real_feed_tasks",
+    "tests/unit/service/test_server.py::test_refused_peer_never_reads_a_body_or_calls_health_or_market",
+    "tests/unit/service/test_app.py::test_brain_component_lifetime_failure_isolated_from_actual_l8_ports",
+    "tests/unit/service/test_app.py::test_brain_factory_snapshot_uses_registered_caps_and_explicit_models",
+    "tests/unit/service/test_app.py::test_brain_factory_refuses_missing_native_group_without_journal_creation",
+    "tests/unit/service/test_app.py::test_locked_vault_keeps_public_hub_and_honest_health_alive",
+    "tests/unit/brain/test_pack_store.py::test_production_factory_binds_single_real_pack_owner_and_releases_on_failure",
+    "tests/unit/brain/test_runtime.py::test_real_dispatch_completion_and_duplicate_result_consume_once",
+    "tests/unit/brain/test_runtime.py::test_probe_then_decision_reuses_outputcheck_parser_and_journals_semantic_result",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+    "tests/architecture/test_tripwires.py::test_no_float_in_a_money_field",
+    "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+    "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract"
+  ],
+  "native_runs": 0,
+  "no_provider_or_router_calls": true,
+  "fullphase": "OPEN"
+}

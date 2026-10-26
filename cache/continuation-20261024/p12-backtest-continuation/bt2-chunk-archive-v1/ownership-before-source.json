@@ -4,10 +4,12 @@
     "tests/unit/lab/test_chunk_codec.py",
     "src/trader/adapters/binance/archive_paths.py",
     "src/trader/adapters/binance/parse_archive.py",
-    "tests/unit/binance/test_parse_archive.py"
+    "tests/unit/binance/test_parse_archive.py",
+    "tests/unit/binance/__init__.py"
   ],
   "root_approval": "ROOT2026-10-27archive3 +existingL0replaykernel grant",
   "all_absent_before": true,
   "scope": "public offline archive paths/decoding+purecodec; noHTTP/network/SQL/credentials/grants/config",
-  "plan": "existingP12PLAN BT2:804-826; actualpubliccaptureheaders beforeparser"
+  "plan": "existingP12PLAN BT2:804-826; actualpubliccaptureheaders beforeparser",
+  "marker_claim": "ownHANDOFF committed beforewrite; Rootexplicitapproval2026-10-27"
 }

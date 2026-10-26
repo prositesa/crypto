@@ -1,0 +1,62 @@
+[
+  {
+    "command": [
+      "ruff",
+      "check",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\parallel-phases-7-10\\group6-runtime\\admin-settings-v1\\ruff-cache",
+      "src/trader_domain/brain_adminwire.py",
+      "src/trader/sys/service/brain_admin.py",
+      "src/trader/sys/service/brain.py",
+      "src/trader/sys/service/server.py",
+      "src/trader/sys/service/app.py",
+      "src/trader/agent/brain/runtime.py",
+      "src/trader/agent/brain/budget.py",
+      "tests/unit/brain/test_adminwire.py",
+      "tests/unit/brain/test_admin.py"
+    ],
+    "exit": 1,
+    "stdout": "useless-import-alias: Import alias does not rename original package\n  --> src\\trader\\sys\\service\\brain.py:25:44\n   |\n23 | from trader.marketdata.session import MarketHub\n24 | from trader.sys.service.brain_admin import BrainAdmin, SettingsFile, _value\n25 | from trader.sys.service.brain_admin import snapshot as snapshot\n   |                                            ^^^^^^^^^^^^^^^^^^^^\n26 | from trader.sys.service.brain_market import HubFacts\n27 | from trader.sys.service.brain_packs import PackStore\n   |\nhelp: Remove import alias\n\nFound 1 error.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "ruff",
+      "format",
+      "--check",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\parallel-phases-7-10\\group6-runtime\\admin-settings-v1\\ruff-cache",
+      "src/trader_domain/brain_adminwire.py",
+      "src/trader/sys/service/brain_admin.py",
+      "src/trader/sys/service/brain.py",
+      "src/trader/sys/service/server.py",
+      "src/trader/sys/service/app.py",
+      "src/trader/agent/brain/runtime.py",
+      "src/trader/agent/brain/budget.py",
+      "tests/unit/brain/test_adminwire.py",
+      "tests/unit/brain/test_admin.py"
+    ],
+    "exit": 0,
+    "stdout": "9 files already formatted\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "mypy",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\parallel-phases-7-10\\group6-runtime\\admin-settings-v1\\mypy-cache",
+      "src/trader_domain/brain_adminwire.py",
+      "src/trader/sys/service/brain_admin.py",
+      "src/trader/sys/service/brain.py",
+      "src/trader/sys/service/server.py",
+      "src/trader/sys/service/app.py",
+      "src/trader/agent/brain/runtime.py",
+      "src/trader/agent/brain/budget.py",
+      "tests/unit/brain/test_adminwire.py",
+      "tests/unit/brain/test_admin.py"
+    ],
+    "exit": 0,
+    "stdout": "Success: no issues found in 9 source files\n",
+    "stderr": ""
+  }
+]

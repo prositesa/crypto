@@ -3601,7 +3601,7 @@ class _BufferJoin:
         self.notes: list[StreamJoinNote] = []
         self.confirmed_fills: list[VenueFill] = []
         self.reducer_effects: list[StreamReducerEffects] = []
-        self.usable: set[tuple[VenueScope, InstrumentKey, str]] = set()
+        self.usable: set[tuple[OrderStore, VenueScope, InstrumentKey, str]] = set()
 
     def note(
         self,
@@ -3656,7 +3656,7 @@ class _BufferJoin:
             )
             pending, incident = _order_stream_pending(updated, effects)
             if not pending:
-                self.usable.add(key)
+                self.usable.add((OrderStore.ORDER, *key))
             self.note(
                 StreamJoinCode.NATIVE_UNRESOLVED if pending else StreamJoinCode.REST_APPLIED,
                 None,
@@ -3707,7 +3707,7 @@ class _BufferJoin:
             )
             pending, incident = _algo_stream_pending(updated, effects)
             if not pending:
-                self.usable.add(key)
+                self.usable.add((OrderStore.ALGO, *key))
             self.note(
                 StreamJoinCode.NATIVE_UNRESOLVED if pending else StreamJoinCode.REST_APPLIED,
                 None,
@@ -3771,7 +3771,10 @@ def _event_after_base(
             StreamJoinCode.NATIVE_UNRESOLVED if issue is None else issue, buffered, read.client_id
         )
         return False
-    if (base.record.scope, base.record.key, base.record.client_id) not in join.usable:
+    # A valid query admits only its own native store, even when both stores
+    # contain the same scope/key/client id. CID role text does not supply this fact.
+    store = OrderStore.ORDER if isinstance(base, OrderStreamSnapshot) else OrderStore.ALGO
+    if (store, base.record.scope, base.record.key, base.record.client_id) not in join.usable:
         join.note(StreamJoinCode.NATIVE_UNRESOLVED, buffered, read.client_id)
         return False
     if base.cut is None:

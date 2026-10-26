@@ -64,7 +64,11 @@
       "tests/unit/service/test_selfcheck.py",
       "tests/integration/service/test_lifecycle.py"
     ],
-    "e2_integrated_review_IPC_R1": "PHASE2 produceronly src/trader/sys/service/server.py on ec1f; test0d81 and old54cases held; explicitowned AF_UNIXbind/sock=; deterministichandoff/ownednameFDcleanup. ROOTnativefollowup."
+    "e2_integrated_review_IPC_R1": "PHASE2 produceronly src/trader/sys/service/server.py on ec1f; test0d81 and old54cases held; explicitowned AF_UNIXbind/sock=; deterministichandoff/ownednameFDcleanup. ROOTnativefollowup.",
+    "e2_genuine_peers": "CACHEONLY p6-core-service/genuine-peer-witness: actualCoreUID1001/clientUID0,1002,1003 and denied1000,1001,1134 packet preparation; Rootnativeonly",
+    "e1_contract_stream_integration": [
+      "tests/integration/service/test_market_loopback.py"
+    ]
   },
   "security": "Linux own COREvault state-only/public MarketHub/read-only health/market IPC0,1002,1003; no Signer, no ExecEngine, no fake RootPolicy or providerready; real production signedpolicy/brain listener remain separate",
   "no_code_written_yet": true,

@@ -1,0 +1,247 @@
+{
+  "status": "HOLD_3_BOUNDED_SOURCE_FINDINGS_ACTUAL_CONTROLS_PENDING",
+  "reviewer": "phase8_gemini independent read-only review; no authorship of OWN2, no source edit/native/Docker/network/provider/router/Git/HANDOFF",
+  "source_pins": {
+    "scripts/container_checks.py": "cfcb5a48a40ae50b3c23c197d2d8a5b741a1b118b3c3b64a2db7f6820740a898",
+    "tests/unit/deploy/test_container_checks.py": "1c692e44eface99576826bc924f00c173ce290a43a4b89278f94daaf40f8fdb3"
+  },
+  "ready_sha256": "a9c17d910807510f9c7b822de7c5a3dd0e4a380489b428c85b198d51dc9d439a",
+  "protected18": [
+    {
+      "path": "deploy/router/Dockerfile",
+      "expected": "eb179a95b11cd2dc915945dddbd316d0ea22c95006947951899ebee88c113096",
+      "actual": "eb179a95b11cd2dc915945dddbd316d0ea22c95006947951899ebee88c113096",
+      "match": true
+    },
+    {
+      "path": "deploy/router/.dockerignore",
+      "expected": "41c971fd3478424198a36cf4df4e37105f8eb3b54d0e84d324ce1e878860a174",
+      "actual": "41c971fd3478424198a36cf4df4e37105f8eb3b54d0e84d324ce1e878860a174",
+      "match": true
+    },
+    {
+      "path": "deploy/router/entrypoint.sh",
+      "expected": "03cec8c26bfdeaf579195743c6d1e7b71657f3b63f3ccb143671a9b0df20f977",
+      "actual": "03cec8c26bfdeaf579195743c6d1e7b71657f3b63f3ccb143671a9b0df20f977",
+      "match": true
+    },
+    {
+      "path": "deploy/router/sshd_config",
+      "expected": "74227a44821d7eaa6816e9f3337bba0594ff308b989458612ac3502d558c1e5e",
+      "actual": "74227a44821d7eaa6816e9f3337bba0594ff308b989458612ac3502d558c1e5e",
+      "match": true
+    },
+    {
+      "path": "deploy/router/profile.sh",
+      "expected": "28b72b630f920a8135fc38a89fa40c6fb5cab311177a21943faf9bacc99dd5d0",
+      "actual": "28b72b630f920a8135fc38a89fa40c6fb5cab311177a21943faf9bacc99dd5d0",
+      "match": true
+    },
+    {
+      "path": "deploy/router/README.md",
+      "expected": "68e85eb91b84f81a22adc024c9f544d7e8dca85b1bbf619c87ee1b0fe21da3aa",
+      "actual": "68e85eb91b84f81a22adc024c9f544d7e8dca85b1bbf619c87ee1b0fe21da3aa",
+      "match": true
+    },
+    {
+      "path": "deploy/router/wrappers.sh",
+      "expected": "b2a85c9252e60ecdb987957a205138b7cd49095d442de787617e3ea2e48b70fd",
+      "actual": "b2a85c9252e60ecdb987957a205138b7cd49095d442de787617e3ea2e48b70fd",
+      "match": true
+    },
+    {
+      "path": "deploy/router/health.sh",
+      "expected": "20d708ba091ea15a1d27ade9047cf93cdd39df1a32f0ea55d88c4ebad9cd5083",
+      "actual": "20d708ba091ea15a1d27ade9047cf93cdd39df1a32f0ea55d88c4ebad9cd5083",
+      "match": true
+    },
+    {
+      "path": "deploy/router/bootstrap.toml",
+      "expected": "c985a4c977ffeee37e98a5f729e5e9ef359c75936bf41406738bfcb00cb95fa9",
+      "actual": "c985a4c977ffeee37e98a5f729e5e9ef359c75936bf41406738bfcb00cb95fa9",
+      "match": true
+    },
+    {
+      "path": "deploy/router/supervisor_image.py",
+      "expected": "8dcd3014201fa6d865065229ccd295fdea4b959824dd75708d1680817734371e",
+      "actual": "8dcd3014201fa6d865065229ccd295fdea4b959824dd75708d1680817734371e",
+      "match": true
+    },
+    {
+      "path": "deploy/router/supervisor.py",
+      "expected": "fdf77801b3884f7811c84b06c3bcc2ca27df72918c3c69e508eaa905c2bc9ef4",
+      "actual": "fdf77801b3884f7811c84b06c3bcc2ca27df72918c3c69e508eaa905c2bc9ef4",
+      "match": true
+    },
+    {
+      "path": "tests/unit/deploy/test_supervisor.py",
+      "expected": "aec6dd2055a359477ee237e2bdecd9c99869d9d829923f3c3856a46b86149bf6",
+      "actual": "aec6dd2055a359477ee237e2bdecd9c99869d9d829923f3c3856a46b86149bf6",
+      "match": true
+    },
+    {
+      "path": "src/trader/config/bootstrap.py",
+      "expected": "61c0a90c960778abbd80bfb5fc7e729c9c9dd2f74487927db13d6020f36133e8",
+      "actual": "61c0a90c960778abbd80bfb5fc7e729c9c9dd2f74487927db13d6020f36133e8",
+      "match": true
+    },
+    {
+      "path": "src/trader/admin/ctl/virtual_account.py",
+      "expected": "7a0f6703801da32f82982b68ec092c97e14c67bca2493783a03179556dbb021e",
+      "actual": "7a0f6703801da32f82982b68ec092c97e14c67bca2493783a03179556dbb021e",
+      "match": true
+    },
+    {
+      "path": "tests/unit/config/test_bootstrap.py",
+      "expected": "5e393847c39fd1021c8f51bf1664c2e66eba92820af84aefecf5992aac50c6f6",
+      "actual": "5e393847c39fd1021c8f51bf1664c2e66eba92820af84aefecf5992aac50c6f6",
+      "match": true
+    },
+    {
+      "path": "tests/unit/ctl/test_virtual_account_wiring.py",
+      "expected": "7bf0ea407c877977af5a3c6d4d7d23ab306ec8f0dd389f5d1f271f390c395b50",
+      "actual": "7bf0ea407c877977af5a3c6d4d7d23ab306ec8f0dd389f5d1f271f390c395b50",
+      "match": true
+    },
+    {
+      "path": "pyproject.toml",
+      "expected": "fd336fa77e0d008be3752045ba96c9758c4ba71c7f51abd774e6771afbc18cf9",
+      "actual": "fd336fa77e0d008be3752045ba96c9758c4ba71c7f51abd774e6771afbc18cf9",
+      "match": true
+    },
+    {
+      "path": "scripts/linux_gate.py",
+      "expected": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e",
+      "actual": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e",
+      "match": true
+    }
+  ],
+  "plan": {
+    "path": "canonical .cache/linux-design/PLAN.md",
+    "actual_sha256": "fa17aaee82b35abbc6921c78c6050648e93726933929f000f504f07c0e1f1378",
+    "lines": "855-869 adopted C3;872-914 later L10 engineering append",
+    "retained_C3_plan_prefix": {
+      "bytes": 79729,
+      "sha256": "dbd385f9bca94447f3a4d687b5f0a8112fc6b9534eefd393e7b356d4f31bd167",
+      "after_is_L10_append_only": true
+    }
+  },
+  "findings": [
+    {
+      "id": "CC-P2-LAYER-METADATA-BLIND-SPOT",
+      "priority": 2,
+      "file": "scripts/container_checks.py",
+      "lines": [
+        670,
+        674,
+        675,
+        676,
+        688,
+        695
+      ],
+      "title": "Layer scan can report clean while credential forms remain in link/PAX metadata",
+      "source_evidence": "_layer_digest validates the selected image diffID but hashes only. _scan_layers scans entry.name and regular-file contents; it never scans linkname, PAX/xattr headers or all decoded tar bytes. _scan_archive then sets no_key_in_image=True when these limited probes are clean.",
+      "literal_native_candidate": "Extend existing archive_fixture shape with a harmless nonempty regular file plus a symlink entry whose linkname is the synthetic KEYS[0] (or encoded form), with config diff_ids computed over exact valid layer and matching selected config image SHA. A PAX key/value carrying the canary is a second metadata witness. Expected C3_IMAGE not PASS; source predicts complete=True/config_bound=True/no_key_in_image=True because the harmless file makes scanned>0 and metadata is ignored. No product/native execution by reviewer.",
+      "minimal_repair": "Scan the complete decoded layer byte stream (headers plus data) with the same bounded cross-chunk canary matcher while computing/verifying diffID, or explicitly reject/unqualify every unscanned layer metadata form. Preserve digest binding and raw/gzip support; ZSTD stays UNQUALIFIED. Do not whitelist credential-bearing metadata.",
+      "test_gap": "Existing tests321-329 scan regular payload only;581-598 proves tampered diffID rejection. Neither covers valid-diffID link/PAX metadata exposure.",
+      "basis": "Current C3 amendment PLAN861 excludes master forms from immutable image layers/history, with no metadata exception."
+    },
+    {
+      "id": "CC-P2-LOG-TAIL-FALSE-CLEAN",
+      "priority": 2,
+      "file": "scripts/container_checks.py",
+      "lines": [
+        1356,
+        1357,
+        1358,
+        1360,
+        1363,
+        1365
+      ],
+      "title": "Last10000 log lines cannot prove all container logs are clean",
+      "source_evidence": "_logs fetches container logs with --tail10000, scans that truncated view and stderr, then sets logs_clean and complete from the filesystem probe alone. The omitted log prefix has no completeness receipt, so C3_DATA can PASS after an earlier canary exposure is pushed outside the tail.",
+      "literal_native_candidate": "Supply a deterministic log fixture with synthetic KEYS[0] in line1 followed by >10000 harmless lines and a complete clean root probe. A transport fixture implementing Docker tail semantics returns the clean tail. Expected full log evidence not PASS (FAIL when leak is read, UNQUALIFIED when completeness cannot be obtained); source predicts C3_DATA logs_clean=True/PASS. Keep stderr and exact command selection in the witness. No actual run by reviewer.",
+      "minimal_repair": "Read/scan complete owned-container stdout and stderr under existing finite byte/time bounds. If a bound truncates the stream or Docker cannot attest full retrieval, emit UNQUALIFIED and never logs_clean=True as a complete check. Do not enlarge acceptance by declaring the tail complete.",
+      "test_gap": "Unit module lacks a _logs truncation/completeness witness; error receipt redaction test183-201 does not cover omitted server log records.",
+      "basis": "Current C3 amendment PLAN861/863 excludes logs without a tail exception. Per-run early startup is in this runner's measured lifetime."
+    },
+    {
+      "id": "CC-P2-MISSING-INSPECT-NEGATIVES",
+      "priority": 2,
+      "file": "scripts/container_checks.py",
+      "lines": [
+        1004,
+        1015,
+        1016,
+        1017,
+        1018,
+        1019
+      ],
+      "title": "Absent Docker metadata is treated as known absence of mounts/ports/capability additions",
+      "source_evidence": "_isolated_container requires HostConfig to be a dict and Privileged is False, but uses not host.get(...) for Binds/PortBindings/PublishAllPorts/CapAdd. Missing keys therefore satisfy all negative isolation predicates. A matching image/network plus host={Privileged:False} and Mounts=[] is accepted although the omitted capability/port/bind facts are unknown.",
+      "literal_native_candidate": "Start from existing test_namespace_profile docs with internal exact owned peers/image/network. Delete each of Binds, PortBindings, PublishAllPorts, CapAdd (one at a time; optionally all). Expected ISOLATION UNQUALIFIED, never PASS; current source predicts PASS. Also exercise malformed native types rather than relying on falsiness. No Docker/native execution by reviewer.",
+      "minimal_repair": "Require presence and appropriate native value types for every inspected negative fact, or propagate an explicit unknown/complete=False result. Keep known empty/null Docker representations distinct from missing metadata; do not synthesize False with truthiness.",
+      "test_gap": "Existing namespace mutations469-515 set forbidden values; no missing-field negative fact case exists.",
+      "basis": "Task/current runner contract says unknown metadata is UNQUALIFIED, never false PASS; judge completeness must follow observed facts."
+    }
+  ],
+  "closed_source_checks": [
+    {
+      "area": "Resource creation and cleanup",
+      "result": "Resource names are exact closed per-run random suffixes; native IDs and two labels are verified after create and before reverse cleanup. Failed-create recovery admits only exact fresh labelled name. No prune, user-container lookup, host mount/port or Docker socket mount. Network removal refuses attached peers. rm uses verified exact names after ID/label inspection; this is within the explicit trusted-local-Docker/admin scope, not protection against an intervening administrator."
+    },
+    {
+      "area": "Internal network and same image",
+      "result": "Both new containers use immutable caller imageID/pullnever/arm64 and the owned internal bridge; exact peers/image/network/no binds/published ports/privileged/cap additions are inspected. Missing inspect negatives are the finding above; normal known forbidden values do not PASS."
+    },
+    {
+      "area": "SSH fixture and credential custody",
+      "result": "Private ed25519 fixture key is generated only inside same-image client /run/control tmpfs. Host reads public keys only. Host key is pinned from owned server; BatchMode/StrictHostKeyChecking/UserKnownHostsFile/finite connect timeout used. UID1000 probe is actual SSH and receives fingerprints only, not master canary. No Docker exec --env reinjection is used to establish its clean environment."
+    },
+    {
+      "area": "Root/role probes versus unit fixtures",
+      "result": "Actual root reads original PID1 bootstrap to hash-compare canaries; group probes use native setpriv init-groups/nnp/capsdrop and env-i to observe UID1001/1002/1003 fixture constraints. These are explicitly fixture observations, not actual Core/service C2. Unit FakeDocker/booleans are transport contracts and do not count as UID/kernel proof."
+    },
+    {
+      "area": "Source/build/image binding",
+      "result": "Manifest pins exact10 current build-context paths and provided artifact hashes; imageID immutable; actual image inspect architecture and config digest/diffIDs must agree. Baked9 filesystem files hash-match current source. Manifest/source/artifact hashes rechecked after observations. Root8d health source is pinned; old8928 image cannot qualify that new source because baked supervisor_image hash differs. Dockerfile/context provenance still requires ROOT actual build evidence."
+    },
+    {
+      "area": "C3 scope and formats",
+      "result": "Only current/NEXT trusted bootstrap Env equality is allowed; duplicates/other secret-containing env fail. Image inspect/config/regular layer content, source context and supplied artifact bytes are scanned for text/raw/base64/base64url/hex canary variants. Unsupported ZSTD/layout, missing BUILD_LOG, bad digest/type/limits remain unqualified; link/PAX and log prefix blind spots are mandatory findings above. Release bundle/L10 acceptance is explicitly not measured by this runner; raw supplied artifact scan is not a substitute for L10 archive acceptance."
+    },
+    {
+      "area": "C4 missing resources and future phases",
+      "result": "Missing core.sock cannot become a successful permission denial: socket probe distinguishes PermissionError from absence/refusal, and root c4_paths_present gates completeness. Default Core/release HELD remains fullC4 UNQUALIFIED. REAL_CORE_C2/C5/C6/C7/L10/FULL_L9 and phase_complete remain excluded/false."
+    },
+    {
+      "area": "Independent health",
+      "result": "Health PASS requires actual installed command exit0. Persistent78 reaches FAIL; unavailable/command-not-found becomes UNQUALIFIED. No source constant or grace accepts78; HEALTH case remains independent in aggregate."
+    },
+    {
+      "area": "Report/errors/redaction",
+      "result": "Native bool exact sets, duplicate JSON rejection, immutable image/manifest/source fields and closed report shape enforced. Raw stdout/stderr/env/argv/private keys never persist into result; command receipts include only exit and stderr SHA. Probe exceptions return incomplete fixed output. Public CLI image/label/context are closed before key generation. No credential file read is added by the runner."
+    }
+  ],
+  "probe_syntax_and_pins": {
+    "ROOT_PROBE": {
+      "sha256": "88a4d3d564c886eff64c3f40f77914e6d300536eb14c98b0bc687cdb1a6b7cfe",
+      "syntax_only": true
+    },
+    "SSH_PROBE": {
+      "sha256": "69e63f7d891df93d0d923871814479fb50c5f3b318e60f837f51b17e54ec1dfd",
+      "syntax_only": true
+    },
+    "GROUP_PROBE": {
+      "sha256": "fccc98ab7689a577d6d3f4a79b3d627a5ac754acfca3d078b25f3acd4ec9f381",
+      "syntax_only": true
+    }
+  },
+  "native_qualification": {
+    "author_native_runs": 0,
+    "reviewer_native_runs": 0,
+    "root_first73": "Pending per task; reviewer did not execute/import product or consume authoritative verdict. Unit success would not close these absent adversarial witnesses or establish actual IMAGE controls.",
+    "actual_control": "ROOT new8d-bound build and canary control pending; old8928 smoke RED/health provenance is retained, not upgraded."
+  },
+  "disposition": "HOLD3 source findings. Author should add focused negative witnesses under explicit claim and preserve first73 evidence; ROOT owns actual failing baseline/minimal repair/recheck and fresh image control. Reuse closed source checks on unchanged pins. No full L9/C1-C7/phase acceptance or deployment from this review."
+}

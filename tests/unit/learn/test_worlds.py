@@ -4,6 +4,8 @@ import os
 from decimal import Decimal, localcontext
 from itertools import islice
 
+import pytest
+
 from tests.unit.learn.support.worlds import clustered, gaussian, null_x
 from trader_domain.learn_seq import CusumState, EbEProcess
 from trader_domain.learn_stats import LEARN_CTX, design_effect, n_eff
@@ -76,3 +78,26 @@ def test_siegmund_arl_gaussian_world_with_required_repetitions() -> None:
     tolerance = D("0.07") if _REPS == 4000 else D("0.20")
     assert censored == 0
     assert abs(D(total) / D(_REPS) - 600) / 600 <= tolerance
+
+
+@pytest.mark.parametrize(("bad_mean", "tag"), [(D("-0.05"), "slow"), (D("-0.5"), "fast")])
+def test_off_detectors_have_required_gaussian_arl(bad_mean: Decimal, tag: str) -> None:
+    prototype = CusumState.register(
+        mu_ref=D("0.1"), mu_bad=bad_mean, sigma_ref=D("1.3"), arl0=D(2000)
+    )
+    total = 0
+    censored = 0
+    for repetition in range(_REPS):
+        state = prototype
+        stream = gaussian(827, trial=f"arl-off-{tag}-{repetition}", mean=D("0.1"), sd=D("1.3"))
+        for count, value in enumerate(islice(stream, 40_000), 1):
+            state = state.update(value)
+            if state.alarm:
+                total += count
+                break
+        else:
+            censored += 1
+            total += 40_000
+    tolerance = D("0.07") if _REPS == 4000 else D("0.20")
+    assert censored == 0
+    assert abs(D(total) / D(_REPS) - 2000) / 2000 <= tolerance

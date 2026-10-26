@@ -1,0 +1,1209 @@
+{
+  "actual_market_data_proven": false,
+  "cases": [
+    {
+      "cleanup_signals": [],
+      "client": {
+        "connect_complete": true,
+        "denial": null,
+        "event": "CLIENT_ADMISSION_OBSERVATION",
+        "identity": {
+          "drop_syscalls": [
+            "setgroups([1200])",
+            "setgid(0)",
+            "setuid(0)"
+          ],
+          "gid": 0,
+          "groups": [
+            1200
+          ],
+          "pgid": 16,
+          "pid": 16,
+          "pidns": 4026532459,
+          "ppid": 14,
+          "proc": {
+            "CapAmb": "0000000000000000",
+            "CapEff": "00000000a80425fb",
+            "CapInh": "0000000000000000",
+            "CapPrm": "00000000a80425fb",
+            "Gid": "0\t0\t0\t0",
+            "Groups": "1200",
+            "State": "R (running)",
+            "Uid": "0\t0\t0\t0"
+          },
+          "sid": 16,
+          "uid": 0
+        },
+        "native_health_reply_decoded": true,
+        "offered_frame_bytes": 54,
+        "offered_frame_sha256": "51c17cf07e93c34e326a50179d1d09de9b613dc0fb83984d93bbbbe2ecc8ed3d",
+        "owned_fd_extras_after_close": {},
+        "response_bytes": 323,
+        "response_sha256": "d4990e8c3e27e0324e896ac40248a4ca5225973355cf35b66647642d7dc6b245",
+        "sendall_complete": true,
+        "server_peer": [
+          15,
+          1001,
+          1001
+        ],
+        "wire_origin": {
+          "path": "/work/src/trader_domain/health_wire.py",
+          "sha256": "19e64c151ec9fbf221ed4fcbdeb987c8d2c9e74736200b37c0397409a76e3924"
+        }
+      },
+      "client_kernel_queued": {
+        "CapAmb": "0000000000000000",
+        "CapEff": "00000000a80425fb",
+        "CapInh": "0000000000000000",
+        "CapPrm": "00000000a80425fb",
+        "Gid": "0\t0\t0\t0",
+        "Groups": "1200",
+        "State": "S (sleeping)",
+        "Uid": "0\t0\t0\t0"
+      },
+      "core": {
+        "active_clients_after_close": 0,
+        "body_read_call_events": {
+          "read": 0,
+          "readexactly": 3,
+          "readline": 0,
+          "readuntil": 0
+        },
+        "event": "CORE_ADMISSION_OBSERVATION",
+        "identity": {
+          "drop_syscalls": [
+            "setgroups([1200])",
+            "setgid(1001)",
+            "setuid(1001)"
+          ],
+          "gid": 1001,
+          "groups": [
+            1200
+          ],
+          "pgid": 15,
+          "pid": 15,
+          "pidns": 4026532459,
+          "ppid": 14,
+          "proc": {
+            "CapAmb": "0000000000000000",
+            "CapEff": "0000000000000000",
+            "CapInh": "0000000000000000",
+            "CapPrm": "0000000000000000",
+            "Gid": "1001\t1001\t1001\t1001",
+            "Groups": "1200",
+            "State": "R (running)",
+            "Uid": "1001\t1001\t1001\t1001"
+          },
+          "sid": 15,
+          "uid": 1001
+        },
+        "observer_bytecode_sha256": "172557e945aa4b308d05200cbeefe0c63be59a5726fa09145f87d08c81cceaa8",
+        "observer_source_sha256": "b0694ecfa6efc01dd85e802ac4dc923068f0bd567c43782b4eaf88b1f0aba557",
+        "origins": {
+          "server": {
+            "path": "/work/src/trader/sys/service/server.py",
+            "sha256": "4a654f84cea9dac839f4d3360f01fc6300904ce22f2614ee6b1b65eee9b58adc"
+          },
+          "synthetic": {
+            "path": "/work/tests/unit/service/test_server.py",
+            "sha256": "0d81aa2f33ee18d64d2c110a477b187a0d7d936253dd90b6f2a9fa639a6c9319"
+          },
+          "wire": {
+            "path": "/work/src/trader_domain/health_wire.py",
+            "sha256": "19e64c151ec9fbf221ed4fcbdeb987c8d2c9e74736200b37c0397409a76e3924"
+          }
+        },
+        "owned_fd_extras_after_close": {},
+        "peer": [
+          16,
+          0,
+          0
+        ],
+        "profile_installed": true,
+        "profiled_code_sources": {
+          "peer_source_sha256": "4a654f84cea9dac839f4d3360f01fc6300904ce22f2614ee6b1b65eee9b58adc",
+          "reader": {
+            "path": "/usr/local/lib/python3.14/asyncio/streams.py",
+            "sha256": "8e36342dc19e253705f76fb164dc3abe5f26d82afbedb792477c0d530ceb62a6"
+          }
+        },
+        "provider_calls": {
+          "health_callback": 1,
+          "hub_health": 1,
+          "hub_view": 0
+        },
+        "socket_absent_after_close": true,
+        "synthetic_public_hub_only": true
+      },
+      "core_kernel_ready": {
+        "CapAmb": "0000000000000000",
+        "CapEff": "0000000000000000",
+        "CapInh": "0000000000000000",
+        "CapPrm": "0000000000000000",
+        "Gid": "1001\t1001\t1001\t1001",
+        "Groups": "1200",
+        "State": "S (sleeping)",
+        "Uid": "1001\t1001\t1001\t1001"
+      },
+      "core_stopped_before_send": {
+        "CapAmb": "0000000000000000",
+        "CapEff": "0000000000000000",
+        "CapInh": "0000000000000000",
+        "CapPrm": "0000000000000000",
+        "Gid": "1001\t1001\t1001\t1001",
+        "Groups": "1200",
+        "State": "T (stopped)",
+        "Uid": "1001\t1001\t1001\t1001"
+      },
+      "exit_codes": {
+        "client": 0,
+        "core": 0
+      },
+      "owned_sessions_gone": true,
+      "raw": [
+        {
+          "captured_bytes": 1709,
+          "name": "0-core.stdout",
+          "sha256": "756cb4d0711b4eb9342a412f3a040875f0c9a9ecfe906ac3665e92cb9212cea0",
+          "size": 1709,
+          "truncated": false
+        },
+        {
+          "captured_bytes": 0,
+          "name": "0-core.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size": 0,
+          "truncated": false
+        },
+        {
+          "captured_bytes": 988,
+          "name": "0-client.stdout",
+          "sha256": "8711946a312fcb77c17e821e938fa643e9c87f87ad74faf7b2c291e3d5f877fd",
+          "size": 988,
+          "truncated": false
+        },
+        {
+          "captured_bytes": 0,
+          "name": "0-client.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size": 0,
+          "truncated": false
+        }
+      ],
+      "scheduling_signals": [
+        "SIGSTOP",
+        "SIGCONT"
+      ],
+      "uid": 0
+    },
+    {
+      "cleanup_signals": [],
+      "client": {
+        "connect_complete": true,
+        "denial": null,
+        "event": "CLIENT_ADMISSION_OBSERVATION",
+        "identity": {
+          "drop_syscalls": [
+            "setgroups([1200])",
+            "setgid(1002)",
+            "setuid(1002)"
+          ],
+          "gid": 1002,
+          "groups": [
+            1200
+          ],
+          "pgid": 18,
+          "pid": 18,
+          "pidns": 4026532459,
+          "ppid": 14,
+          "proc": {
+            "CapAmb": "0000000000000000",
+            "CapEff": "0000000000000000",
+            "CapInh": "0000000000000000",
+            "CapPrm": "0000000000000000",
+            "Gid": "1002\t1002\t1002\t1002",
+            "Groups": "1200",
+            "State": "R (running)",
+            "Uid": "1002\t1002\t1002\t1002"
+          },
+          "sid": 18,
+          "uid": 1002
+        },
+        "native_health_reply_decoded": true,
+        "offered_frame_bytes": 54,
+        "offered_frame_sha256": "51c17cf07e93c34e326a50179d1d09de9b613dc0fb83984d93bbbbe2ecc8ed3d",
+        "owned_fd_extras_after_close": {},
+        "response_bytes": 323,
+        "response_sha256": "d4990e8c3e27e0324e896ac40248a4ca5225973355cf35b66647642d7dc6b245",
+        "sendall_complete": true,
+        "server_peer": [
+          17,
+          1001,
+          1001
+        ],
+        "wire_origin": {
+          "path": "/work/src/trader_domain/health_wire.py",
+          "sha256": "19e64c151ec9fbf221ed4fcbdeb987c8d2c9e74736200b37c0397409a76e3924"
+        }
+      },
+      "client_kernel_queued": {
+        "CapAmb": "0000000000000000",
+        "CapEff": "0000000000000000",
+        "CapInh": "0000000000000000",
+        "CapPrm": "0000000000000000",
+        "Gid": "1002\t1002\t1002\t1002",
+        "Groups": "1200",
+        "State": "S (sleeping)",
+        "Uid": "1002\t1002\t1002\t1002"
+      },
+      "core": {
+        "active_clients_after_close": 0,
+        "body_read_call_events": {
+          "read": 0,
+          "readexactly": 3,
+          "readline": 0,
+          "readuntil": 0
+        },
+        "event": "CORE_ADMISSION_OBSERVATION",
+        "identity": {
+          "drop_syscalls": [
+            "setgroups([1200])",
+            "setgid(1001)",
+            "setuid(1001)"
+          ],
+          "gid": 1001,
+          "groups": [
+            1200
+          ],
+          "pgid": 17,
+          "pid": 17,
+          "pidns": 4026532459,
+          "ppid": 14,
+          "proc": {
+            "CapAmb": "0000000000000000",
+            "CapEff": "0000000000000000",
+            "CapInh": "0000000000000000",
+            "CapPrm": "0000000000000000",
+            "Gid": "1001\t1001\t1001\t1001",
+            "Groups": "1200",
+            "State": "R (running)",
+            "Uid": "1001\t1001\t1001\t1001"
+          },
+          "sid": 17,
+          "uid": 1001
+        },
+        "observer_bytecode_sha256": "172557e945aa4b308d05200cbeefe0c63be59a5726fa09145f87d08c81cceaa8",
+        "observer_source_sha256": "b0694ecfa6efc01dd85e802ac4dc923068f0bd567c43782b4eaf88b1f0aba557",
+        "origins": {
+          "server": {
+            "path": "/work/src/trader/sys/service/server.py",
+            "sha256": "4a654f84cea9dac839f4d3360f01fc6300904ce22f2614ee6b1b65eee9b58adc"
+          },
+          "synthetic": {
+            "path": "/work/tests/unit/service/test_server.py",
+            "sha256": "0d81aa2f33ee18d64d2c110a477b187a0d7d936253dd90b6f2a9fa639a6c9319"
+          },
+          "wire": {
+            "path": "/work/src/trader_domain/health_wire.py",
+            "sha256": "19e64c151ec9fbf221ed4fcbdeb987c8d2c9e74736200b37c0397409a76e3924"
+          }
+        },
+        "owned_fd_extras_after_close": {},
+        "peer": [
+          18,
+          1002,
+          1002
+        ],
+        "profile_installed": true,
+        "profiled_code_sources": {
+          "peer_source_sha256": "4a654f84cea9dac839f4d3360f01fc6300904ce22f2614ee6b1b65eee9b58adc",
+          "reader": {
+            "path": "/usr/local/lib/python3.14/asyncio/streams.py",
+            "sha256": "8e36342dc19e253705f76fb164dc3abe5f26d82afbedb792477c0d530ceb62a6"
+          }
+        },
+        "provider_calls": {
+          "health_callback": 1,
+          "hub_health": 1,
+          "hub_view": 0
+        },
+        "socket_absent_after_close": true,
+        "synthetic_public_hub_only": true
+      },
+      "core_kernel_ready": {
+        "CapAmb": "0000000000000000",
+        "CapEff": "0000000000000000",
+        "CapInh": "0000000000000000",
+        "CapPrm": "0000000000000000",
+        "Gid": "1001\t1001\t1001\t1001",
+        "Groups": "1200",
+        "State": "S (sleeping)",
+        "Uid": "1001\t1001\t1001\t1001"
+      },
+      "core_stopped_before_send": {
+        "CapAmb": "0000000000000000",
+        "CapEff": "0000000000000000",
+        "CapInh": "0000000000000000",
+        "CapPrm": "0000000000000000",
+        "Gid": "1001\t1001\t1001\t1001",
+        "Groups": "1200",
+        "State": "T (stopped)",
+        "Uid": "1001\t1001\t1001\t1001"
+      },
+      "exit_codes": {
+        "client": 0,
+        "core": 0
+      },
+      "owned_sessions_gone": true,
+      "raw": [
+        {
+          "captured_bytes": 1715,
+          "name": "1-core.stdout",
+          "sha256": "c7e091addbb3d4fbd885fc29c7d0600e7333f945d95ea111d40d776692cb4094",
+          "size": 1715,
+          "truncated": false
+        },
+        {
+          "captured_bytes": 0,
+          "name": "1-core.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size": 0,
+          "truncated": false
+        },
+        {
+          "captured_bytes": 1024,
+          "name": "1-client.stdout",
+          "sha256": "b2db2d0643781d14f24d9d909feaf7209e55d892c88f266c0848c65b95b9e3c6",
+          "size": 1024,
+          "truncated": false
+        },
+        {
+          "captured_bytes": 0,
+          "name": "1-client.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size": 0,
+          "truncated": false
+        }
+      ],
+      "scheduling_signals": [
+        "SIGSTOP",
+        "SIGCONT"
+      ],
+      "uid": 1002
+    },
+    {
+      "cleanup_signals": [],
+      "client": {
+        "connect_complete": true,
+        "denial": null,
+        "event": "CLIENT_ADMISSION_OBSERVATION",
+        "identity": {
+          "drop_syscalls": [
+            "setgroups([1200])",
+            "setgid(1003)",
+            "setuid(1003)"
+          ],
+          "gid": 1003,
+          "groups": [
+            1200
+          ],
+          "pgid": 20,
+          "pid": 20,
+          "pidns": 4026532459,
+          "ppid": 14,
+          "proc": {
+            "CapAmb": "0000000000000000",
+            "CapEff": "0000000000000000",
+            "CapInh": "0000000000000000",
+            "CapPrm": "0000000000000000",
+            "Gid": "1003\t1003\t1003\t1003",
+            "Groups": "1200",
+            "State": "R (running)",
+            "Uid": "1003\t1003\t1003\t1003"
+          },
+          "sid": 20,
+          "uid": 1003
+        },
+        "native_health_reply_decoded": true,
+        "offered_frame_bytes": 54,
+        "offered_frame_sha256": "51c17cf07e93c34e326a50179d1d09de9b613dc0fb83984d93bbbbe2ecc8ed3d",
+        "owned_fd_extras_after_close": {},
+        "response_bytes": 323,
+        "response_sha256": "d4990e8c3e27e0324e896ac40248a4ca5225973355cf35b66647642d7dc6b245",
+        "sendall_complete": true,
+        "server_peer": [
+          19,
+          1001,
+          1001
+        ],
+        "wire_origin": {
+          "path": "/work/src/trader_domain/health_wire.py",
+          "sha256": "19e64c151ec9fbf221ed4fcbdeb987c8d2c9e74736200b37c0397409a76e3924"
+        }
+      },
+      "client_kernel_queued": {
+        "CapAmb": "0000000000000000",
+        "CapEff": "0000000000000000",
+        "CapInh": "0000000000000000",
+        "CapPrm": "0000000000000000",
+        "Gid": "1003\t1003\t1003\t1003",
+        "Groups": "1200",
+        "State": "S (sleeping)",
+        "Uid": "1003\t1003\t1003\t1003"
+      },
+      "core": {
+        "active_clients_after_close": 0,
+        "body_read_call_events": {
+          "read": 0,
+          "readexactly": 3,
+          "readline": 0,
+          "readuntil": 0
+        },
+        "event": "CORE_ADMISSION_OBSERVATION",
+        "identity": {
+          "drop_syscalls": [
+            "setgroups([1200])",
+            "setgid(1001)",
+            "setuid(1001)"
+          ],
+          "gid": 1001,
+          "groups": [
+            1200
+          ],
+          "pgid": 19,
+          "pid": 19,
+          "pidns": 4026532459,
+          "ppid": 14,
+          "proc": {
+            "CapAmb": "0000000000000000",
+            "CapEff": "0000000000000000",
+            "CapInh": "0000000000000000",
+            "CapPrm": "0000000000000000",
+            "Gid": "1001\t1001\t1001\t1001",
+            "Groups": "1200",
+            "State": "R (running)",
+            "Uid": "1001\t1001\t1001\t1001"
+          },
+          "sid": 19,
+          "uid": 1001
+        },
+        "observer_bytecode_sha256": "172557e945aa4b308d05200cbeefe0c63be59a5726fa09145f87d08c81cceaa8",
+        "observer_source_sha256": "b0694ecfa6efc01dd85e802ac4dc923068f0bd567c43782b4eaf88b1f0aba557",
+        "origins": {
+          "server": {
+            "path": "/work/src/trader/sys/service/server.py",
+            "sha256": "4a654f84cea9dac839f4d3360f01fc6300904ce22f2614ee6b1b65eee9b58adc"
+          },
+          "synthetic": {
+            "path": "/work/tests/unit/service/test_server.py",
+            "sha256": "0d81aa2f33ee18d64d2c110a477b187a0d7d936253dd90b6f2a9fa639a6c9319"
+          },
+          "wire": {
+            "path": "/work/src/trader_domain/health_wire.py",
+            "sha256": "19e64c151ec9fbf221ed4fcbdeb987c8d2c9e74736200b37c0397409a76e3924"
+          }
+        },
+        "owned_fd_extras_after_close": {},
+        "peer": [
+          20,
+          1003,
+          1003
+        ],
+        "profile_installed": true,
+        "profiled_code_sources": {
+          "peer_source_sha256": "4a654f84cea9dac839f4d3360f01fc6300904ce22f2614ee6b1b65eee9b58adc",
+          "reader": {
+            "path": "/usr/local/lib/python3.14/asyncio/streams.py",
+            "sha256": "8e36342dc19e253705f76fb164dc3abe5f26d82afbedb792477c0d530ceb62a6"
+          }
+        },
+        "provider_calls": {
+          "health_callback": 1,
+          "hub_health": 1,
+          "hub_view": 0
+        },
+        "socket_absent_after_close": true,
+        "synthetic_public_hub_only": true
+      },
+      "core_kernel_ready": {
+        "CapAmb": "0000000000000000",
+        "CapEff": "0000000000000000",
+        "CapInh": "0000000000000000",
+        "CapPrm": "0000000000000000",
+        "Gid": "1001\t1001\t1001\t1001",
+        "Groups": "1200",
+        "State": "S (sleeping)",
+        "Uid": "1001\t1001\t1001\t1001"
+      },
+      "core_stopped_before_send": {
+        "CapAmb": "0000000000000000",
+        "CapEff": "0000000000000000",
+        "CapInh": "0000000000000000",
+        "CapPrm": "0000000000000000",
+        "Gid": "1001\t1001\t1001\t1001",
+        "Groups": "1200",
+        "State": "T (stopped)",
+        "Uid": "1001\t1001\t1001\t1001"
+      },
+      "exit_codes": {
+        "client": 0,
+        "core": 0
+      },
+      "owned_sessions_gone": true,
+      "raw": [
+        {
+          "captured_bytes": 1715,
+          "name": "2-core.stdout",
+          "sha256": "08f85a52941ff783dd8d88cfa98e2012d86a4753d24de62335c8259a37bf7c53",
+          "size": 1715,
+          "truncated": false
+        },
+        {
+          "captured_bytes": 0,
+          "name": "2-core.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size": 0,
+          "truncated": false
+        },
+        {
+          "captured_bytes": 1024,
+          "name": "2-client.stdout",
+          "sha256": "c6ffef1318e4b0554582936c115c6746096e0072c1b9fa075ca0960f9459d81c",
+          "size": 1024,
+          "truncated": false
+        },
+        {
+          "captured_bytes": 0,
+          "name": "2-client.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size": 0,
+          "truncated": false
+        }
+      ],
+      "scheduling_signals": [
+        "SIGSTOP",
+        "SIGCONT"
+      ],
+      "uid": 1003
+    },
+    {
+      "cleanup_signals": [],
+      "client": {
+        "connect_complete": true,
+        "denial": "ECONNRESET",
+        "event": "CLIENT_ADMISSION_OBSERVATION",
+        "identity": {
+          "drop_syscalls": [
+            "setgroups([1200])",
+            "setgid(1000)",
+            "setuid(1000)"
+          ],
+          "gid": 1000,
+          "groups": [
+            1200
+          ],
+          "pgid": 22,
+          "pid": 22,
+          "pidns": 4026532459,
+          "ppid": 14,
+          "proc": {
+            "CapAmb": "0000000000000000",
+            "CapEff": "0000000000000000",
+            "CapInh": "0000000000000000",
+            "CapPrm": "0000000000000000",
+            "Gid": "1000\t1000\t1000\t1000",
+            "Groups": "1200",
+            "State": "R (running)",
+            "Uid": "1000\t1000\t1000\t1000"
+          },
+          "sid": 22,
+          "uid": 1000
+        },
+        "native_health_reply_decoded": false,
+        "offered_frame_bytes": 54,
+        "offered_frame_sha256": "51c17cf07e93c34e326a50179d1d09de9b613dc0fb83984d93bbbbe2ecc8ed3d",
+        "owned_fd_extras_after_close": {},
+        "response_bytes": 0,
+        "response_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sendall_complete": true,
+        "server_peer": [
+          21,
+          1001,
+          1001
+        ],
+        "wire_origin": {
+          "path": "/work/src/trader_domain/health_wire.py",
+          "sha256": "19e64c151ec9fbf221ed4fcbdeb987c8d2c9e74736200b37c0397409a76e3924"
+        }
+      },
+      "client_kernel_queued": {
+        "CapAmb": "0000000000000000",
+        "CapEff": "0000000000000000",
+        "CapInh": "0000000000000000",
+        "CapPrm": "0000000000000000",
+        "Gid": "1000\t1000\t1000\t1000",
+        "Groups": "1200",
+        "State": "S (sleeping)",
+        "Uid": "1000\t1000\t1000\t1000"
+      },
+      "core": {
+        "active_clients_after_close": 0,
+        "body_read_call_events": {
+          "read": 0,
+          "readexactly": 0,
+          "readline": 0,
+          "readuntil": 0
+        },
+        "event": "CORE_ADMISSION_OBSERVATION",
+        "identity": {
+          "drop_syscalls": [
+            "setgroups([1200])",
+            "setgid(1001)",
+            "setuid(1001)"
+          ],
+          "gid": 1001,
+          "groups": [
+            1200
+          ],
+          "pgid": 21,
+          "pid": 21,
+          "pidns": 4026532459,
+          "ppid": 14,
+          "proc": {
+            "CapAmb": "0000000000000000",
+            "CapEff": "0000000000000000",
+            "CapInh": "0000000000000000",
+            "CapPrm": "0000000000000000",
+            "Gid": "1001\t1001\t1001\t1001",
+            "Groups": "1200",
+            "State": "R (running)",
+            "Uid": "1001\t1001\t1001\t1001"
+          },
+          "sid": 21,
+          "uid": 1001
+        },
+        "observer_bytecode_sha256": "172557e945aa4b308d05200cbeefe0c63be59a5726fa09145f87d08c81cceaa8",
+        "observer_source_sha256": "b0694ecfa6efc01dd85e802ac4dc923068f0bd567c43782b4eaf88b1f0aba557",
+        "origins": {
+          "server": {
+            "path": "/work/src/trader/sys/service/server.py",
+            "sha256": "4a654f84cea9dac839f4d3360f01fc6300904ce22f2614ee6b1b65eee9b58adc"
+          },
+          "synthetic": {
+            "path": "/work/tests/unit/service/test_server.py",
+            "sha256": "0d81aa2f33ee18d64d2c110a477b187a0d7d936253dd90b6f2a9fa639a6c9319"
+          },
+          "wire": {
+            "path": "/work/src/trader_domain/health_wire.py",
+            "sha256": "19e64c151ec9fbf221ed4fcbdeb987c8d2c9e74736200b37c0397409a76e3924"
+          }
+        },
+        "owned_fd_extras_after_close": {},
+        "peer": [
+          22,
+          1000,
+          1000
+        ],
+        "profile_installed": true,
+        "profiled_code_sources": {
+          "peer_source_sha256": "4a654f84cea9dac839f4d3360f01fc6300904ce22f2614ee6b1b65eee9b58adc",
+          "reader": {
+            "path": "/usr/local/lib/python3.14/asyncio/streams.py",
+            "sha256": "8e36342dc19e253705f76fb164dc3abe5f26d82afbedb792477c0d530ceb62a6"
+          }
+        },
+        "provider_calls": {
+          "health_callback": 0,
+          "hub_health": 0,
+          "hub_view": 0
+        },
+        "socket_absent_after_close": true,
+        "synthetic_public_hub_only": true
+      },
+      "core_kernel_ready": {
+        "CapAmb": "0000000000000000",
+        "CapEff": "0000000000000000",
+        "CapInh": "0000000000000000",
+        "CapPrm": "0000000000000000",
+        "Gid": "1001\t1001\t1001\t1001",
+        "Groups": "1200",
+        "State": "S (sleeping)",
+        "Uid": "1001\t1001\t1001\t1001"
+      },
+      "core_stopped_before_send": {
+        "CapAmb": "0000000000000000",
+        "CapEff": "0000000000000000",
+        "CapInh": "0000000000000000",
+        "CapPrm": "0000000000000000",
+        "Gid": "1001\t1001\t1001\t1001",
+        "Groups": "1200",
+        "State": "T (stopped)",
+        "Uid": "1001\t1001\t1001\t1001"
+      },
+      "exit_codes": {
+        "client": 0,
+        "core": 0
+      },
+      "owned_sessions_gone": true,
+      "raw": [
+        {
+          "captured_bytes": 1715,
+          "name": "3-core.stdout",
+          "sha256": "ea49020e14070b08b2530f2d2217338fdea75b8aeea26b88f21150443871413d",
+          "size": 1715,
+          "truncated": false
+        },
+        {
+          "captured_bytes": 0,
+          "name": "3-core.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size": 0,
+          "truncated": false
+        },
+        {
+          "captured_bytes": 1031,
+          "name": "3-client.stdout",
+          "sha256": "b2e3291130cf32b1c0a3481e323acd9fa41628dd7cb0f40f6af12d20b7537ac0",
+          "size": 1031,
+          "truncated": false
+        },
+        {
+          "captured_bytes": 0,
+          "name": "3-client.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size": 0,
+          "truncated": false
+        }
+      ],
+      "scheduling_signals": [
+        "SIGSTOP",
+        "SIGCONT"
+      ],
+      "uid": 1000
+    },
+    {
+      "cleanup_signals": [],
+      "client": {
+        "connect_complete": true,
+        "denial": "ECONNRESET",
+        "event": "CLIENT_ADMISSION_OBSERVATION",
+        "identity": {
+          "drop_syscalls": [
+            "setgroups([1200])",
+            "setgid(1001)",
+            "setuid(1001)"
+          ],
+          "gid": 1001,
+          "groups": [
+            1200
+          ],
+          "pgid": 24,
+          "pid": 24,
+          "pidns": 4026532459,
+          "ppid": 14,
+          "proc": {
+            "CapAmb": "0000000000000000",
+            "CapEff": "0000000000000000",
+            "CapInh": "0000000000000000",
+            "CapPrm": "0000000000000000",
+            "Gid": "1001\t1001\t1001\t1001",
+            "Groups": "1200",
+            "State": "R (running)",
+            "Uid": "1001\t1001\t1001\t1001"
+          },
+          "sid": 24,
+          "uid": 1001
+        },
+        "native_health_reply_decoded": false,
+        "offered_frame_bytes": 54,
+        "offered_frame_sha256": "51c17cf07e93c34e326a50179d1d09de9b613dc0fb83984d93bbbbe2ecc8ed3d",
+        "owned_fd_extras_after_close": {},
+        "response_bytes": 0,
+        "response_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sendall_complete": true,
+        "server_peer": [
+          23,
+          1001,
+          1001
+        ],
+        "wire_origin": {
+          "path": "/work/src/trader_domain/health_wire.py",
+          "sha256": "19e64c151ec9fbf221ed4fcbdeb987c8d2c9e74736200b37c0397409a76e3924"
+        }
+      },
+      "client_kernel_queued": {
+        "CapAmb": "0000000000000000",
+        "CapEff": "0000000000000000",
+        "CapInh": "0000000000000000",
+        "CapPrm": "0000000000000000",
+        "Gid": "1001\t1001\t1001\t1001",
+        "Groups": "1200",
+        "State": "S (sleeping)",
+        "Uid": "1001\t1001\t1001\t1001"
+      },
+      "core": {
+        "active_clients_after_close": 0,
+        "body_read_call_events": {
+          "read": 0,
+          "readexactly": 0,
+          "readline": 0,
+          "readuntil": 0
+        },
+        "event": "CORE_ADMISSION_OBSERVATION",
+        "identity": {
+          "drop_syscalls": [
+            "setgroups([1200])",
+            "setgid(1001)",
+            "setuid(1001)"
+          ],
+          "gid": 1001,
+          "groups": [
+            1200
+          ],
+          "pgid": 23,
+          "pid": 23,
+          "pidns": 4026532459,
+          "ppid": 14,
+          "proc": {
+            "CapAmb": "0000000000000000",
+            "CapEff": "0000000000000000",
+            "CapInh": "0000000000000000",
+            "CapPrm": "0000000000000000",
+            "Gid": "1001\t1001\t1001\t1001",
+            "Groups": "1200",
+            "State": "R (running)",
+            "Uid": "1001\t1001\t1001\t1001"
+          },
+          "sid": 23,
+          "uid": 1001
+        },
+        "observer_bytecode_sha256": "172557e945aa4b308d05200cbeefe0c63be59a5726fa09145f87d08c81cceaa8",
+        "observer_source_sha256": "b0694ecfa6efc01dd85e802ac4dc923068f0bd567c43782b4eaf88b1f0aba557",
+        "origins": {
+          "server": {
+            "path": "/work/src/trader/sys/service/server.py",
+            "sha256": "4a654f84cea9dac839f4d3360f01fc6300904ce22f2614ee6b1b65eee9b58adc"
+          },
+          "synthetic": {
+            "path": "/work/tests/unit/service/test_server.py",
+            "sha256": "0d81aa2f33ee18d64d2c110a477b187a0d7d936253dd90b6f2a9fa639a6c9319"
+          },
+          "wire": {
+            "path": "/work/src/trader_domain/health_wire.py",
+            "sha256": "19e64c151ec9fbf221ed4fcbdeb987c8d2c9e74736200b37c0397409a76e3924"
+          }
+        },
+        "owned_fd_extras_after_close": {},
+        "peer": [
+          24,
+          1001,
+          1001
+        ],
+        "profile_installed": true,
+        "profiled_code_sources": {
+          "peer_source_sha256": "4a654f84cea9dac839f4d3360f01fc6300904ce22f2614ee6b1b65eee9b58adc",
+          "reader": {
+            "path": "/usr/local/lib/python3.14/asyncio/streams.py",
+            "sha256": "8e36342dc19e253705f76fb164dc3abe5f26d82afbedb792477c0d530ceb62a6"
+          }
+        },
+        "provider_calls": {
+          "health_callback": 0,
+          "hub_health": 0,
+          "hub_view": 0
+        },
+        "socket_absent_after_close": true,
+        "synthetic_public_hub_only": true
+      },
+      "core_kernel_ready": {
+        "CapAmb": "0000000000000000",
+        "CapEff": "0000000000000000",
+        "CapInh": "0000000000000000",
+        "CapPrm": "0000000000000000",
+        "Gid": "1001\t1001\t1001\t1001",
+        "Groups": "1200",
+        "State": "S (sleeping)",
+        "Uid": "1001\t1001\t1001\t1001"
+      },
+      "core_stopped_before_send": {
+        "CapAmb": "0000000000000000",
+        "CapEff": "0000000000000000",
+        "CapInh": "0000000000000000",
+        "CapPrm": "0000000000000000",
+        "Gid": "1001\t1001\t1001\t1001",
+        "Groups": "1200",
+        "State": "T (stopped)",
+        "Uid": "1001\t1001\t1001\t1001"
+      },
+      "exit_codes": {
+        "client": 0,
+        "core": 0
+      },
+      "owned_sessions_gone": true,
+      "raw": [
+        {
+          "captured_bytes": 1715,
+          "name": "4-core.stdout",
+          "sha256": "ab3b748d6ddd322fe0f67469c7b09ec7e171f91897d1ca331dad149c2a6d0d99",
+          "size": 1715,
+          "truncated": false
+        },
+        {
+          "captured_bytes": 0,
+          "name": "4-core.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size": 0,
+          "truncated": false
+        },
+        {
+          "captured_bytes": 1031,
+          "name": "4-client.stdout",
+          "sha256": "fe4944b16a7b3b8422753fd5e35ec4c7e760a12597b5638095b600db193ac6ff",
+          "size": 1031,
+          "truncated": false
+        },
+        {
+          "captured_bytes": 0,
+          "name": "4-client.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size": 0,
+          "truncated": false
+        }
+      ],
+      "scheduling_signals": [
+        "SIGSTOP",
+        "SIGCONT"
+      ],
+      "uid": 1001
+    },
+    {
+      "cleanup_signals": [],
+      "client": {
+        "connect_complete": true,
+        "denial": "ECONNRESET",
+        "event": "CLIENT_ADMISSION_OBSERVATION",
+        "identity": {
+          "drop_syscalls": [
+            "setgroups([1200])",
+            "setgid(1134)",
+            "setuid(1134)"
+          ],
+          "gid": 1134,
+          "groups": [
+            1200
+          ],
+          "pgid": 26,
+          "pid": 26,
+          "pidns": 4026532459,
+          "ppid": 14,
+          "proc": {
+            "CapAmb": "0000000000000000",
+            "CapEff": "0000000000000000",
+            "CapInh": "0000000000000000",
+            "CapPrm": "0000000000000000",
+            "Gid": "1134\t1134\t1134\t1134",
+            "Groups": "1200",
+            "State": "R (running)",
+            "Uid": "1134\t1134\t1134\t1134"
+          },
+          "sid": 26,
+          "uid": 1134
+        },
+        "native_health_reply_decoded": false,
+        "offered_frame_bytes": 54,
+        "offered_frame_sha256": "51c17cf07e93c34e326a50179d1d09de9b613dc0fb83984d93bbbbe2ecc8ed3d",
+        "owned_fd_extras_after_close": {},
+        "response_bytes": 0,
+        "response_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "sendall_complete": true,
+        "server_peer": [
+          25,
+          1001,
+          1001
+        ],
+        "wire_origin": {
+          "path": "/work/src/trader_domain/health_wire.py",
+          "sha256": "19e64c151ec9fbf221ed4fcbdeb987c8d2c9e74736200b37c0397409a76e3924"
+        }
+      },
+      "client_kernel_queued": {
+        "CapAmb": "0000000000000000",
+        "CapEff": "0000000000000000",
+        "CapInh": "0000000000000000",
+        "CapPrm": "0000000000000000",
+        "Gid": "1134\t1134\t1134\t1134",
+        "Groups": "1200",
+        "State": "S (sleeping)",
+        "Uid": "1134\t1134\t1134\t1134"
+      },
+      "core": {
+        "active_clients_after_close": 0,
+        "body_read_call_events": {
+          "read": 0,
+          "readexactly": 0,
+          "readline": 0,
+          "readuntil": 0
+        },
+        "event": "CORE_ADMISSION_OBSERVATION",
+        "identity": {
+          "drop_syscalls": [
+            "setgroups([1200])",
+            "setgid(1001)",
+            "setuid(1001)"
+          ],
+          "gid": 1001,
+          "groups": [
+            1200
+          ],
+          "pgid": 25,
+          "pid": 25,
+          "pidns": 4026532459,
+          "ppid": 14,
+          "proc": {
+            "CapAmb": "0000000000000000",
+            "CapEff": "0000000000000000",
+            "CapInh": "0000000000000000",
+            "CapPrm": "0000000000000000",
+            "Gid": "1001\t1001\t1001\t1001",
+            "Groups": "1200",
+            "State": "R (running)",
+            "Uid": "1001\t1001\t1001\t1001"
+          },
+          "sid": 25,
+          "uid": 1001
+        },
+        "observer_bytecode_sha256": "172557e945aa4b308d05200cbeefe0c63be59a5726fa09145f87d08c81cceaa8",
+        "observer_source_sha256": "b0694ecfa6efc01dd85e802ac4dc923068f0bd567c43782b4eaf88b1f0aba557",
+        "origins": {
+          "server": {
+            "path": "/work/src/trader/sys/service/server.py",
+            "sha256": "4a654f84cea9dac839f4d3360f01fc6300904ce22f2614ee6b1b65eee9b58adc"
+          },
+          "synthetic": {
+            "path": "/work/tests/unit/service/test_server.py",
+            "sha256": "0d81aa2f33ee18d64d2c110a477b187a0d7d936253dd90b6f2a9fa639a6c9319"
+          },
+          "wire": {
+            "path": "/work/src/trader_domain/health_wire.py",
+            "sha256": "19e64c151ec9fbf221ed4fcbdeb987c8d2c9e74736200b37c0397409a76e3924"
+          }
+        },
+        "owned_fd_extras_after_close": {},
+        "peer": [
+          26,
+          1134,
+          1134
+        ],
+        "profile_installed": true,
+        "profiled_code_sources": {
+          "peer_source_sha256": "4a654f84cea9dac839f4d3360f01fc6300904ce22f2614ee6b1b65eee9b58adc",
+          "reader": {
+            "path": "/usr/local/lib/python3.14/asyncio/streams.py",
+            "sha256": "8e36342dc19e253705f76fb164dc3abe5f26d82afbedb792477c0d530ceb62a6"
+          }
+        },
+        "provider_calls": {
+          "health_callback": 0,
+          "hub_health": 0,
+          "hub_view": 0
+        },
+        "socket_absent_after_close": true,
+        "synthetic_public_hub_only": true
+      },
+      "core_kernel_ready": {
+        "CapAmb": "0000000000000000",
+        "CapEff": "0000000000000000",
+        "CapInh": "0000000000000000",
+        "CapPrm": "0000000000000000",
+        "Gid": "1001\t1001\t1001\t1001",
+        "Groups": "1200",
+        "State": "S (sleeping)",
+        "Uid": "1001\t1001\t1001\t1001"
+      },
+      "core_stopped_before_send": {
+        "CapAmb": "0000000000000000",
+        "CapEff": "0000000000000000",
+        "CapInh": "0000000000000000",
+        "CapPrm": "0000000000000000",
+        "Gid": "1001\t1001\t1001\t1001",
+        "Groups": "1200",
+        "State": "T (stopped)",
+        "Uid": "1001\t1001\t1001\t1001"
+      },
+      "exit_codes": {
+        "client": 0,
+        "core": 0
+      },
+      "owned_sessions_gone": true,
+      "raw": [
+        {
+          "captured_bytes": 1715,
+          "name": "5-core.stdout",
+          "sha256": "38098664aa893d0bd827502ff18a38caf78d941d05b527084665a5528d1bd3bc",
+          "size": 1715,
+          "truncated": false
+        },
+        {
+          "captured_bytes": 0,
+          "name": "5-core.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size": 0,
+          "truncated": false
+        },
+        {
+          "captured_bytes": 1031,
+          "name": "5-client.stdout",
+          "sha256": "4901201306b853c19c0932d02697bcaa5007f5dd0ce35a80f7bd9e184c05c469",
+          "size": 1031,
+          "truncated": false
+        },
+        {
+          "captured_bytes": 0,
+          "name": "5-client.stderr",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "size": 0,
+          "truncated": false
+        }
+      ],
+      "scheduling_signals": [
+        "SIGSTOP",
+        "SIGCONT"
+      ],
+      "uid": 1134
+    }
+  ],
+  "client_uids": [
+    0,
+    1002,
+    1003,
+    1000,
+    1001,
+    1134
+  ],
+  "controller_owned_fd_extras": {},
+  "controller_pid": 14,
+  "controller_pidns": 4026532459,
+  "controller_uid": 0,
+  "core_uid": 1001,
+  "environment": {
+    "HOME": "/home/tester",
+    "LANG": "C.UTF-8",
+    "LC_ALL": null,
+    "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+    "PYTHONUTF8": "1",
+    "TZ": "UTC"
+  },
+  "fixture_sha256": "b0694ecfa6efc01dd85e802ac4dc923068f0bd567c43782b4eaf88b1f0aba557",
+  "flags": {
+    "dont_write_bytecode": true,
+    "isolated": 1,
+    "utf8_mode": 0
+  },
+  "forced_cleanup_signals": [],
+  "production_L8_phase6_or_router_accepted": false,
+  "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+  "python_executable": "/opt/venv/bin/python",
+  "same_pid_namespace_only": true,
+  "socket_gid": 1200,
+  "status": "L8_GENUINE_PEER_MATRIX_PASS"
+}

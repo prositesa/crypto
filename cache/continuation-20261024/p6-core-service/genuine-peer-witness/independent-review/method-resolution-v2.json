@@ -1,0 +1,59 @@
+{
+  "schema": "L8-genuine-peer-SAME-method-review-resolution-v2",
+  "status": "METHOD_REVIEW_CLOSED0_NATIVE_PACKET_NOT_RUN",
+  "reviewer": "e1_contract_spotcheck independent of E2 packet author",
+  "extends_original_review_sha256": "845e4bae67f59843e5efbcf72033c227f30af9afe3b9e9210fcf4a736f70e827",
+  "original_v1_byteexact_verified": {
+    "source-ready.json": "3e5d99b4816d5d24fb17e0b452248ea0c29f75dde889a5ee25ceb1313f5f5893",
+    "peer_fixture.py": "70afe95039a1bb271fbbea06d693b1ccab2ad3ae743d00e6a515cdbd46b1754a",
+    "run_peer_packet.py": "b555f53364b5258f5316f975379351bac91b4565065bfef65f4f1db31a5683e2",
+    "plan.json": "eeb4e2f5688c48520eec17ed59758761e14f8031ad250c524e5543e5dca94ced"
+  },
+  "authoritative_v2_pins": {
+    "source-ready.json": "9c437fd6b16451bf8723b7a93fd1af6f0f377bc39ff22d8850c1a33434ca95d9",
+    "peer_fixture.py": "b0694ecfa6efc01dd85e802ac4dc923068f0bd567c43782b4eaf88b1f0aba557",
+    "run_peer_packet.py": "d28b169f8d2739beadc3a7a4338f29b8f40e5e71296bbea5a16e2321357b1445",
+    "plan.json": "9402fa8331176feb3fd90cb837e99d362b0326b40ebd2b9b24b892883d611c9e",
+    "proof.json": "37a697d498d5307ff54bc79aad7b77615b5cd0d61346aeebf6ddeea056a8be3b"
+  },
+  "finding": {
+    "id": "L8-PEER-METHOD-R1",
+    "status": "SOURCE_METHOD_CLOSED",
+    "resolution": "First per-case finally action resumes ownedCorePID with SIGCONT before anyclient cleanup/wait. Only ProcessLookupError is suppressed locally; otherresume errors are recorded. Bothchild cleanup attempts run independently evenwhenclient cleanup raises. Original primary BaseException re-raised withtypedcleanupnote; absentprimary, cleanup error group propagates nonzero. No failedcleanup canreachmatrixPASS.",
+    "peer_fixture_lines": "v2 actual finally520+",
+    "no_native_failure_witness_required_for_method_delta": true
+  },
+  "independent_preservation": {
+    "original_main_protocol_try_body_AST_exact": true,
+    "all_identity_kernel_barrier_frame_profile_oracles_rest_AST_exact": true,
+    "original_raw_FD_and_endpoint_capture_cleanup_body_AST_exact_under_guard": true,
+    "whole_fixture_AST_inverse_exact": true,
+    "launcher_full_AST_inverse_exact_except_CACHE_depth2": true,
+    "v2_CACHE_samecanonical_continuation_root": true,
+    "plan_only_fixture_SHA_changed": true,
+    "all1452source_manifest_ZIP_roles_UIDs_resources_image_resolution_gate_locks_env_strict_parser_oracles_unchanged": true
+  },
+  "static_author_receipt": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/continuation-20261024/p6-core-service/genuine-peer-witness/v2/static.json",
+    "sha256": "abbcc297a28bd4f3494b56ef04d11a931d239a2d7de3a472fe54b1caaad3612b",
+    "not_reexecuted": true
+  },
+  "source_archive": {
+    "head": "e9b835d200b845d41d2a6a6bd507745ddcf16115",
+    "files": 1452,
+    "manifest_sha256": "ecbc5777df75efb9bd5a7fd45f87fad4f0bc71d9e7b1946bafe2bb34f18ad30a",
+    "ZIP_sha256": "00cfaa4506bef008ef87168bac8704b1f1da182efea140cf323c297bb9f910f2",
+    "server4a65_wire19e6_and_synthetic_test0d81_scope_unchanged": true
+  },
+  "findings": [],
+  "authoritative_dispatch": "ROOT may use v2/run_peer_packet.py with --reviewed-ready9c437fd6... afteritsownexactsource/image/releasechecks; acceptedonlyactual6roles/12freshchildren/allzeroexits/no forcedcleanup/FDprivateinventories/samebytes andstrictnativeparser. This review gives no nativePASS.",
+  "limits": {
+    "actual_native_Docker_UID_product_test_runs_by_reviewer": 0,
+    "actual_image_ID": "UNKNOWN_UNTIL_ROOT_DISPATCH",
+    "method_only_not_actual_peer_matrix_acceptance": true,
+    "source_product_Git_docs_edits": 0,
+    "synthetic_public_Hub_only": true,
+    "recorded_MarketHub_Core1001_fullservice_RootPolicy_provider_crossNS_fullL8_Phase6_router_paid_LIVE_acceptance": false
+  },
+  "next": "ROOT-only complete source-bound v2 packet once; preserveanyactualfailure/partial/timeout withoutPASScredit. Do notrerunv1 oroldmatrix/cohorts."
+}

@@ -1,0 +1,754 @@
+{
+  "bytecode_after_tests": [],
+  "bytecode_before_imports": [],
+  "collected_nodeids": [
+    "tests/unit/execution/test_plan.py::test_post_only_is_never_coerced_to_gtd[GTC]",
+    "tests/unit/execution/test_plan.py::test_post_only_is_never_coerced_to_gtd[GTX]"
+  ],
+  "configured": true,
+  "cwd": "/work",
+  "effective_test_settings": {},
+  "executable": "/opt/venv/bin/python",
+  "failures": [],
+  "finished": true,
+  "hash_seed": "1",
+  "ignore_environment": 0,
+  "integrity_errors": [],
+  "machine": "x86_64",
+  "module_origins": {
+    "scripts": {
+      "path": "/work/scripts/__init__.py",
+      "sha256": "b708347552eaa646de67072dc9a3eaf1a09eb0e7c0126f6df12729bc02fcca67"
+    },
+    "scripts.linux_gate": {
+      "path": "/work/scripts/linux_gate.py",
+      "sha256": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e"
+    },
+    "tests": {
+      "path": "/work/tests/__init__.py",
+      "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48"
+    },
+    "tests.conftest": {
+      "path": "/work/tests/conftest.py",
+      "sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f"
+    },
+    "tests.unit": {
+      "path": "/work/tests/unit/__init__.py",
+      "sha256": "d85fdd55a40ec70780469255dea64976c6f2d02a77b1db9db22b48680f73834a"
+    },
+    "tests.unit.adapters": {
+      "path": "/work/tests/unit/adapters/__init__.py",
+      "sha256": "f4f74d97c61835cc022dbb42591dfd62240326e3a4251c03d0a505a90f424cdc"
+    },
+    "tests.unit.adapters.binance": {
+      "path": "/work/tests/unit/adapters/binance/__init__.py",
+      "sha256": "ce21227e9160ffc4818e5e043e57ff1a0de8aa3b19a6158d81744d8c1c538b61"
+    },
+    "tests.unit.adapters.binance.test_parse_instrument_risk": {
+      "path": "/work/tests/unit/adapters/binance/test_parse_instrument_risk.py",
+      "sha256": "adcb1cdc5ee8f31f265a6f0037af094772c141de6fbbbb6bbe78ebba49d10271"
+    },
+    "tests.unit.binance_market": {
+      "path": "/work/tests/unit/binance_market/__init__.py",
+      "sha256": "d5290ef1ea3149a944b0cee87ba927dcd0c6cc28ee1e3fb24ce5c412ed876717"
+    },
+    "tests.unit.binance_market.rest_support": {
+      "path": "/work/tests/unit/binance_market/rest_support.py",
+      "sha256": "ccb6199d5c46ae6bb31f91dd8706ac9eabd5bcf21996c6db7191bac3f6cd19c7"
+    },
+    "tests.unit.binance_read": {
+      "path": "/work/tests/unit/binance_read/__init__.py",
+      "sha256": "ae81936e33b92c9d6ffaa9d4c5d5aa6661c69ebeb9c0ac70efe35860c5276bf8"
+    },
+    "tests.unit.binance_read.fake_exchange": {
+      "path": "/work/tests/unit/binance_read/fake_exchange.py",
+      "sha256": "97f61ebf3aff11b9e582c69151ece5ab9f8dc9f0b80b6001e028aa5d765fa62d"
+    },
+    "tests.unit.binance_read.fixtures": {
+      "path": "/work/tests/unit/binance_read/fixtures.py",
+      "sha256": "e814fd4a90e20c0daacada555146b25492f5264c8fbfd9f3f8a64527f97eeb15"
+    },
+    "tests.unit.binance_read.rig": {
+      "path": "/work/tests/unit/binance_read/rig.py",
+      "sha256": "7fa581d6eb3458685b7edcc6525f8ce33a8fbcbaa0e5c8ff344d2ebc94bf0530"
+    },
+    "tests.unit.binance_read.scripted": {
+      "path": "/work/tests/unit/binance_read/scripted.py",
+      "sha256": "63a327a8a829a013cd7941a71c50c6f836492547c629d64e177873c9537bf2b8"
+    },
+    "tests.unit.domain": {
+      "path": "/work/tests/unit/domain/__init__.py",
+      "sha256": "8dd40069e07d295bf582cea02ca9de997953c55b6e7c44d338da8689985dbfbc"
+    },
+    "tests.unit.domain.market_support": {
+      "path": "/work/tests/unit/domain/market_support.py",
+      "sha256": "db3c8369434803491d93db75c6a14d30c5ca415e05b88656e09644c2dfcb4894"
+    },
+    "tests.unit.domain.quality_support": {
+      "path": "/work/tests/unit/domain/quality_support.py",
+      "sha256": "d74143da082b98b3b88df5127d63cf89a354bbd70b5dfc7ea8a34f31148f60c8"
+    },
+    "tests.unit.execution": {
+      "path": "/work/tests/unit/execution/__init__.py",
+      "sha256": "2ea7d6c751784e0fe1b03c643100330022fbd2c8340e8122bf83defff6770582"
+    },
+    "tests.unit.execution.test_algo_table": {
+      "path": "/work/tests/unit/execution/test_algo_table.py",
+      "sha256": "6b6fe36aead105919a5f5effa0c6c99ced33da5560b3421243e334c1430f1f89"
+    },
+    "tests.unit.execution.test_order_table": {
+      "path": "/work/tests/unit/execution/test_order_table.py",
+      "sha256": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380"
+    },
+    "tests.unit.execution.test_plan": {
+      "path": "/work/tests/unit/execution/test_plan.py",
+      "sha256": "cea549e508d5967202d47d37e116f92f91c9a61ce9e5bb54eede6b1fe934a616"
+    },
+    "tests.unit.execution.test_trade_table": {
+      "path": "/work/tests/unit/execution/test_trade_table.py",
+      "sha256": "71a7f4254ad954a9366fda4ee2a066de6f975d74dc27fd8397ec79aa83cbbda9"
+    },
+    "tests.unit.execution.test_user_events": {
+      "path": "/work/tests/unit/execution/test_user_events.py",
+      "sha256": "ceabcfd53418e59a5ffc692a4346fad73718e1e63a1485ce920d08692af2d71a"
+    },
+    "tests.unit.risk": {
+      "path": "/work/tests/unit/risk/__init__.py",
+      "sha256": "d4482ef202a92fca2cb9656cfacf84ead3aa5a71368756377203b165126c658d"
+    },
+    "tests.unit.risk.input_support": {
+      "path": "/work/tests/unit/risk/input_support.py",
+      "sha256": "75a9f859ae62d2bc36c042dc88927995a718c2730fa61eb9dcf21a9f46842aea"
+    },
+    "tests.unit.risk.support": {
+      "path": "/work/tests/unit/risk/support.py",
+      "sha256": "800b5569c5a036165bb9c28d8e079f2f2cafcc10265681ed6847898a59321751"
+    },
+    "trader": {
+      "path": "/work/src/trader/__init__.py",
+      "sha256": "56ce153960e967d0814a32f1d1a758a4fe64eb56a13384cc80799686dcf21559"
+    },
+    "trader.adapters": {
+      "path": "/work/src/trader/adapters/__init__.py",
+      "sha256": "3535701bcf0d0e9391ce4128c4c64daeeb08742ec255dc4bc9588d9a89eea477"
+    },
+    "trader.adapters.base": {
+      "path": "/work/src/trader/adapters/base/__init__.py",
+      "sha256": "19390ac6658b5a3ea0fd74ec781a98a65cc39b01bbf49570d471d6d78c29e088"
+    },
+    "trader.adapters.base.capabilities": {
+      "path": "/work/src/trader/adapters/base/capabilities.py",
+      "sha256": "153ad9d1e154711d030d9b3b7a18a126b70ab45603331147e2b00ce046586755"
+    },
+    "trader.adapters.base.interface": {
+      "path": "/work/src/trader/adapters/base/interface.py",
+      "sha256": "8fffc66438f1c6684c66499536e5cd9896c7c0a03f62017ba6a9deebff996c5f"
+    },
+    "trader.adapters.base.readonly": {
+      "path": "/work/src/trader/adapters/base/readonly.py",
+      "sha256": "e077c6b0eda4f46d959cfbdae7139b2cf3903fae1c94fe622503749021866c6a"
+    },
+    "trader.adapters.base.transport": {
+      "path": "/work/src/trader/adapters/base/transport/__init__.py",
+      "sha256": "7e47928db0d4c053aaeaa3738485b24318ae5522901682545a8f5c290b77b677"
+    },
+    "trader.adapters.base.transport.common": {
+      "path": "/work/src/trader/adapters/base/transport/common.py",
+      "sha256": "4ac96c4baa15a21648b01f39e568ee07a82e36df4e617235d93128b311688b1f"
+    },
+    "trader.adapters.base.transport.constants": {
+      "path": "/work/src/trader/adapters/base/transport/constants.py",
+      "sha256": "d5523fc3bb4f924f7aead84462d78b2e260f8d8af463e22e049cb896aa0530c2"
+    },
+    "trader.adapters.base.transport.encoding": {
+      "path": "/work/src/trader/adapters/base/transport/encoding.py",
+      "sha256": "02875f920be767ab1dd6a3134b0ce5c46471217f68da2e78feacfd32dc8edfe6"
+    },
+    "trader.adapters.base.transport.factory": {
+      "path": "/work/src/trader/adapters/base/transport/factory.py",
+      "sha256": "992bb721fcdf22994cd3769fd18e96cde8e430d3de99fe2423a0ccd89ca019a7"
+    },
+    "trader.adapters.base.transport.faults": {
+      "path": "/work/src/trader/adapters/base/transport/faults.py",
+      "sha256": "eb2b76dc465e81a0281913d704ca236e1f384da85454599851b28211a44242b9"
+    },
+    "trader.adapters.base.transport.model": {
+      "path": "/work/src/trader/adapters/base/transport/model.py",
+      "sha256": "a4e8fb0c18e52211d457f16732429b03c098100804d51836a063347b75aed46e"
+    },
+    "trader.adapters.base.transport.protocol": {
+      "path": "/work/src/trader/adapters/base/transport/protocol.py",
+      "sha256": "d6f749f9122634e2401280cef8d10deeb9a7abd0dceb43c29643c55965a40293"
+    },
+    "trader.adapters.base.transport.ratelimit": {
+      "path": "/work/src/trader/adapters/base/transport/ratelimit.py",
+      "sha256": "9a2ca3f4142e0a05e559ad6dbf5a0f4f98ac28e9fbf2571f5fcceb8e27893731"
+    },
+    "trader.adapters.base.transport.scrub": {
+      "path": "/work/src/trader/adapters/base/transport/scrub.py",
+      "sha256": "55530f52cf84ea86a43a3561611ffb44c8a757bd8d22bfd89424a8f6dfded6bf"
+    },
+    "trader.adapters.base.transport.secret": {
+      "path": "/work/src/trader/adapters/base/transport/secret.py",
+      "sha256": "7fdf43a58764e627967616d82b0dc0243dac97e5ca3a34712e0e1e0abf991570"
+    },
+    "trader.adapters.base.transport.signing": {
+      "path": "/work/src/trader/adapters/base/transport/signing.py",
+      "sha256": "667d838832f53dd23607dc37c6c4a440d80547ae52e2928519bf35e9fca51ad5"
+    },
+    "trader.adapters.base.transport.stdlib_transport": {
+      "path": "/work/src/trader/adapters/base/transport/stdlib_transport.py",
+      "sha256": "8c9db3df0ef956a35ae4af9e0bb06856d40aff3d5b2e4ffb83de477eff4ada9d"
+    },
+    "trader.adapters.base.transport.stream_model": {
+      "path": "/work/src/trader/adapters/base/transport/stream_model.py",
+      "sha256": "7107f8bcfe202844a281c99287fedf9119391405a1435bbd2d24711afbec3607"
+    },
+    "trader.adapters.base.transport.tls": {
+      "path": "/work/src/trader/adapters/base/transport/tls.py",
+      "sha256": "1db8c9f6dd0081a38df207001dc4ef4d0a4c4d48611eea928d20579a2aeaf599"
+    },
+    "trader.adapters.base.transport.wire": {
+      "path": "/work/src/trader/adapters/base/transport/wire.py",
+      "sha256": "00a27ec4c806c95eb8d15dd864778f68f45e93576265f465c5140750499461f6"
+    },
+    "trader.adapters.binance": {
+      "path": "/work/src/trader/adapters/binance/__init__.py",
+      "sha256": "8c2164a471cbf0c655c4bae4d334b8929312871430845fb07da54bfc72165251"
+    },
+    "trader.adapters.binance.adapter": {
+      "path": "/work/src/trader/adapters/binance/adapter.py",
+      "sha256": "bcf2189c55e3ceae34711653d0599d78e7f3c1d48c0af7ac8f722e56d58a16d3"
+    },
+    "trader.adapters.binance.budget": {
+      "path": "/work/src/trader/adapters/binance/budget.py",
+      "sha256": "fa6773b0d5305a6834f6ec080871bcb4fffac68e4983ccd4fc8f9c369478c864"
+    },
+    "trader.adapters.binance.client": {
+      "path": "/work/src/trader/adapters/binance/client.py",
+      "sha256": "29515876e06f31025a10e1c086578fca9d4406f1e46317c77d6043f968227ecf"
+    },
+    "trader.adapters.binance.endpoints": {
+      "path": "/work/src/trader/adapters/binance/endpoints.py",
+      "sha256": "c3084b341489e79a79b0a96df594b538bda533dff3c41e4ce2f0f21d460a70b1"
+    },
+    "trader.adapters.binance.market_client": {
+      "path": "/work/src/trader/adapters/binance/market_client.py",
+      "sha256": "1b635d452aa17cb8a0ae04c19bed3b5867fb7af0e47768c25cf678e7dba4b7ed"
+    },
+    "trader.adapters.binance.market_endpoints": {
+      "path": "/work/src/trader/adapters/binance/market_endpoints.py",
+      "sha256": "e612b9164a8121b0c7023ed0f2002371c7dddeb9a72d36664a8778c76e4c582c"
+    },
+    "trader.adapters.binance.models": {
+      "path": "/work/src/trader/adapters/binance/models.py",
+      "sha256": "245b7a269816420eea76576a019f81619f99349cfb02cc5a26afa254240310be"
+    },
+    "trader.adapters.binance.parse_account": {
+      "path": "/work/src/trader/adapters/binance/parse_account.py",
+      "sha256": "432f65a953703c3a99840de09cc9aec3e6f6cbda23a3a2d84cee8fd54611a7fd"
+    },
+    "trader.adapters.binance.parse_coin_m": {
+      "path": "/work/src/trader/adapters/binance/parse_coin_m.py",
+      "sha256": "7bef9d52fe1a74b369c8eef7adae7e78f89f81f14261622db74f7937d26d1557"
+    },
+    "trader.adapters.binance.parse_instrument_risk": {
+      "path": "/work/src/trader/adapters/binance/parse_instrument_risk.py",
+      "sha256": "995fddbbb5f807e17bfb461b71de30c9c7969e3eb6280e2dd70dfd9429cb68c6"
+    },
+    "trader.adapters.binance.parse_market": {
+      "path": "/work/src/trader/adapters/binance/parse_market.py",
+      "sha256": "6ed7259e9867388e5b9172c83ca533b1e8527622519ce144e4bc05513272a987"
+    },
+    "trader.adapters.binance.parse_market_rest": {
+      "path": "/work/src/trader/adapters/binance/parse_market_rest.py",
+      "sha256": "0561c549535f73b1ce2ccd83f439fdeb68f0f404c7074f4e9737e53279a01bb2"
+    },
+    "trader.adapters.binance.parse_orders": {
+      "path": "/work/src/trader/adapters/binance/parse_orders.py",
+      "sha256": "23d9141b3570e52f8d47ec9d4e11f07030349f471d52661e20ec94b4b46db52f"
+    },
+    "trader.adapters.binance.parsing": {
+      "path": "/work/src/trader/adapters/binance/parsing.py",
+      "sha256": "cca7814bf41bc11c8cb6a48ad297249f7220309712bcb1b538f960d5e80003c1"
+    },
+    "trader.adapters.binance.settings": {
+      "path": "/work/src/trader/adapters/binance/settings.py",
+      "sha256": "e7ab7645d70fa5609f813780704f5a8ae2baa537c88d4956ccc7048bda9b5432"
+    },
+    "trader.admin": {
+      "path": "/work/src/trader/admin/__init__.py",
+      "sha256": "1f3fb8464f71d2c18956f54cbd808388fc7e7ebde74ef39e3d4386b2c3234f5a"
+    },
+    "trader.admin.ctl": {
+      "path": "/work/src/trader/admin/ctl/__init__.py",
+      "sha256": "1419716ee776356c724dcee0e03ecb76ca1499aaff119a4a496771b8ddfdd714"
+    },
+    "trader.admin.ctl.clock_service": {
+      "path": "/work/src/trader/admin/ctl/clock_service.py",
+      "sha256": "4e3f9a9256818e8796e7d9ce18d06ccecc3c5295282934b6627dad7695354e57"
+    },
+    "trader.config": {
+      "path": "/work/src/trader/config/__init__.py",
+      "sha256": "5becaf7537f44121ec44e01d499330f75968c95b6a1bf0a90f5b09de3bb63187"
+    },
+    "trader.config.bootstrap": {
+      "path": "/work/src/trader/config/bootstrap.py",
+      "sha256": "93a888c9f2585a8b5afb1e1725c4c28c19b4e3742cd56a605db7e02206d75eea"
+    },
+    "trader.config.consistency": {
+      "path": "/work/src/trader/config/consistency.py",
+      "sha256": "42dc907724b0992baf1d2148d365bdd55e95cc81a146105ac0948dd90a8913ae"
+    },
+    "trader.config.errors": {
+      "path": "/work/src/trader/config/errors.py",
+      "sha256": "00ea2b0a94c07ed1402f800d34ff6dfbdcf14c4f6cfd1bfdf608a8ced60d12c4"
+    },
+    "trader.config.keys": {
+      "path": "/work/src/trader/config/keys.py",
+      "sha256": "60d82cd1472bde91751cc8a1310286cfe878a91a7b5dbeb63fd86991d951f85d"
+    },
+    "trader.config.posture": {
+      "path": "/work/src/trader/config/posture.py",
+      "sha256": "baa36c6d14246d7bd7da7d2215009028408a35bea003e2a4621a63d6fa9a6286"
+    },
+    "trader.config.registry": {
+      "path": "/work/src/trader/config/registry.py",
+      "sha256": "dae6ff2a67cd51a52fb2a78159bd0ca0420ac9565e196d5e3eb78115d255e838"
+    },
+    "trader.config.rows": {
+      "path": "/work/src/trader/config/rows.py",
+      "sha256": "23ba7b637dd7aae16dce47a1b44ac3ac4e32a3c132227dad2aa75419e764b25b"
+    },
+    "trader.config.secret_scan": {
+      "path": "/work/src/trader/config/secret_scan.py",
+      "sha256": "4349f01e4eb533c8c8638f1c76830387d7c603c3785db8ea4dd92dbc9f654134"
+    },
+    "trader.config.settings": {
+      "path": "/work/src/trader/config/settings.py",
+      "sha256": "ac97430864bc334b22387a365083dc9db964c43103aa1af2b37856f55c0d6163"
+    },
+    "trader.config.vocab": {
+      "path": "/work/src/trader/config/vocab.py",
+      "sha256": "206dd72f8adec1b910e5d8e2ecb7fe34b0d1382f1b33da841025769485013876"
+    },
+    "trader.marketdata": {
+      "path": "/work/src/trader/marketdata/__init__.py",
+      "sha256": "8c792b4cb4c56718e1850178f72497dfb36454b0788f5e8885ac6d7da4254077"
+    },
+    "trader.marketdata.clock_sync": {
+      "path": "/work/src/trader/marketdata/clock_sync.py",
+      "sha256": "2cee7bd169a37a67f71cf76ae228aadbfc8a89205430909d5a8c85e31d5d996c"
+    },
+    "trader.marketdata.loopmon": {
+      "path": "/work/src/trader/marketdata/loopmon.py",
+      "sha256": "ba567d75a5149bafb0ed8e8438f4920ffb2a514c5d087ef6ceefc98ae560de20"
+    },
+    "trader.marketdata.restmeter": {
+      "path": "/work/src/trader/marketdata/restmeter.py",
+      "sha256": "10832d09867e36d1453b477284fc972bd6e5767832a80721af28373fd43810d6"
+    },
+    "trader.risk": {
+      "path": "/work/src/trader/risk/__init__.py",
+      "sha256": "ccaad7c3a25f4d6b77622a83132261abaaa180187a724d5288cff314604631c1"
+    },
+    "trader.risk.cash": {
+      "path": "/work/src/trader/risk/cash.py",
+      "sha256": "54938e7677840ee3af5576e8f1bed89e946af6c32070fe7be3d710bbf73461e2"
+    },
+    "trader.risk.clock_source": {
+      "path": "/work/src/trader/risk/clock_source.py",
+      "sha256": "6227d5f69469058a603e7a517325f9fd2da8841f668466848c775382d41b3ec4"
+    },
+    "trader.risk.market_source": {
+      "path": "/work/src/trader/risk/market_source.py",
+      "sha256": "1efbf77070e2b1d80aacd2375ced8061f153ba3b6cb6336428628a90ee7272ef"
+    },
+    "trader.risk.memory_store": {
+      "path": "/work/src/trader/risk/memory_store.py",
+      "sha256": "c8d6b2ded40cabea9c3586de2948f85ec21b307c5b058de0686f5bb923b30976"
+    },
+    "trader.risk.paper_config": {
+      "path": "/work/src/trader/risk/paper_config.py",
+      "sha256": "15b94bea74b9f4ec0d05a5d90031eefe72e0f70490e8d782e978c7ed27646461"
+    },
+    "trader.risk.reservations": {
+      "path": "/work/src/trader/risk/reservations.py",
+      "sha256": "32d9e2f8bc851d3495a8a9f166bbaae2a802900563e4874c3e869b55d99eefe7"
+    },
+    "trader.risk.virtual_account": {
+      "path": "/work/src/trader/risk/virtual_account.py",
+      "sha256": "d139c2eb6aa651e00e8994a902c23a9312e831c29f73126a640e1c29e65d2251"
+    },
+    "trader_domain": {
+      "path": "/work/src/trader_domain/__init__.py",
+      "sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06"
+    },
+    "trader_domain.brain_catalog": {
+      "path": "/work/src/trader_domain/brain_catalog.py",
+      "sha256": "7c7a8caf90547b31ff9ff72fef54d6eef10d1b725c06a4984676042aac32a96e"
+    },
+    "trader_domain.candles": {
+      "path": "/work/src/trader_domain/candles.py",
+      "sha256": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6"
+    },
+    "trader_domain.canonical_json": {
+      "path": "/work/src/trader_domain/canonical_json.py",
+      "sha256": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9"
+    },
+    "trader_domain.clock": {
+      "path": "/work/src/trader_domain/clock.py",
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+    },
+    "trader_domain.clock_plan": {
+      "path": "/work/src/trader_domain/clock_plan.py",
+      "sha256": "684ceb15f48f52726df701d2b6c8418c7a32ddbcc9e95ea59a786eb7a347659e"
+    },
+    "trader_domain.clock_service": {
+      "path": "/work/src/trader_domain/clock_service.py",
+      "sha256": "0fdfc54c104e5c7560636420c52ec8f4302a1f831e37a7939a4188dfa411f81f"
+    },
+    "trader_domain.contract_family": {
+      "path": "/work/src/trader_domain/contract_family.py",
+      "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631"
+    },
+    "trader_domain.exchange_models": {
+      "path": "/work/src/trader_domain/exchange_models.py",
+      "sha256": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe"
+    },
+    "trader_domain.exec_ids": {
+      "path": "/work/src/trader_domain/exec_ids.py",
+      "sha256": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945"
+    },
+    "trader_domain.exec_machine": {
+      "path": "/work/src/trader_domain/exec_machine.py",
+      "sha256": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06"
+    },
+    "trader_domain.exec_plan": {
+      "path": "/work/src/trader_domain/exec_plan.py",
+      "sha256": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e"
+    },
+    "trader_domain.funding_history": {
+      "path": "/work/src/trader_domain/funding_history.py",
+      "sha256": "86bafb45aceaed70e3a843e315244a4d8b9b82b26b88f527baee51e2af8416b0"
+    },
+    "trader_domain.guard_wire": {
+      "path": "/work/src/trader_domain/guard_wire.py",
+      "sha256": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654"
+    },
+    "trader_domain.key_help_links": {
+      "path": "/work/src/trader_domain/key_help_links.py",
+      "sha256": "b511b1beae650276b26044611f4e9d49cbda4b5b9fb3b67fdc3b7d020640ecaf"
+    },
+    "trader_domain.key_model": {
+      "path": "/work/src/trader_domain/key_model.py",
+      "sha256": "d42dd1b55839c7a866183ed8a4739c6c3f987011df6d1de0dd7531e59ecc6454"
+    },
+    "trader_domain.market_models": {
+      "path": "/work/src/trader_domain/market_models.py",
+      "sha256": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8"
+    },
+    "trader_domain.market_ports": {
+      "path": "/work/src/trader_domain/market_ports.py",
+      "sha256": "9e9c233a9936a3b08f0c6c44c512353f96c3b9defe6fd06309dfb4be18dcf1a0"
+    },
+    "trader_domain.market_quality": {
+      "path": "/work/src/trader_domain/market_quality.py",
+      "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97"
+    },
+    "trader_domain.market_source": {
+      "path": "/work/src/trader_domain/market_source.py",
+      "sha256": "347589cf82e35a2c18e75064168a4afdb95fc3d571329e1966d0963376111c6b"
+    },
+    "trader_domain.order_book": {
+      "path": "/work/src/trader_domain/order_book.py",
+      "sha256": "bf0eb6e1287f69fb50f77bde6d65cad7e478c8972916f0b55dca0d58234941db"
+    },
+    "trader_domain.outcomes": {
+      "path": "/work/src/trader_domain/outcomes.py",
+      "sha256": "4d891f64acda2d171994a9b00ee34ca43abf4c5be95617c88db7c8c6b5580985"
+    },
+    "trader_domain.paper_config": {
+      "path": "/work/src/trader_domain/paper_config.py",
+      "sha256": "fb14301836ac729dfcd60b1acf05f04fc5b52af7c6295d53181b79244f166456"
+    },
+    "trader_domain.quality_publication": {
+      "path": "/work/src/trader_domain/quality_publication.py",
+      "sha256": "388ac3fc474ba047cdeb9a13c8212d1922c0de72c4dd87bb145722b2435a9ff7"
+    },
+    "trader_domain.risk_aggregate": {
+      "path": "/work/src/trader_domain/risk_aggregate.py",
+      "sha256": "d0b4f5758da46e2dab2af71577ac19f4655cc997c2fc6e0fbd872abd4a99a262"
+    },
+    "trader_domain.risk_book": {
+      "path": "/work/src/trader_domain/risk_book.py",
+      "sha256": "16d5b5b74fba505ff2a6a0085448e1989964cc805ffd2e89f70ebba7d95bdea1"
+    },
+    "trader_domain.risk_ceilings": {
+      "path": "/work/src/trader_domain/risk_ceilings.py",
+      "sha256": "ccbf797a1f0fe0dfd28faf793eb31542624344f0039234fa53989fc83c413253"
+    },
+    "trader_domain.risk_codes": {
+      "path": "/work/src/trader_domain/risk_codes.py",
+      "sha256": "0d8cd710af0148e2caa97f0eadf5556fc89aef1cea53dd0fcee7c6e9a89c8c4d"
+    },
+    "trader_domain.risk_evaluate": {
+      "path": "/work/src/trader_domain/risk_evaluate.py",
+      "sha256": "4824da6faadc3beaa6b566c9a16aa9770919f262ef80c88c37fd25f2c344f55d"
+    },
+    "trader_domain.risk_inputs": {
+      "path": "/work/src/trader_domain/risk_inputs.py",
+      "sha256": "18fef05a79c89d6336079af7cdce2fd05cb6d8e85a34fe99d990175a3fa73462"
+    },
+    "trader_domain.risk_intent": {
+      "path": "/work/src/trader_domain/risk_intent.py",
+      "sha256": "87d4b45aca4eb146862d68f0215765928eab08409c04300e64a50c9eb08a6693"
+    },
+    "trader_domain.risk_limits": {
+      "path": "/work/src/trader_domain/risk_limits.py",
+      "sha256": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b"
+    },
+    "trader_domain.risk_money": {
+      "path": "/work/src/trader_domain/risk_money.py",
+      "sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7"
+    },
+    "trader_domain.risk_ports": {
+      "path": "/work/src/trader_domain/risk_ports.py",
+      "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95"
+    },
+    "trader_domain.risk_records": {
+      "path": "/work/src/trader_domain/risk_records.py",
+      "sha256": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3"
+    },
+    "trader_domain.risk_replay": {
+      "path": "/work/src/trader_domain/risk_replay.py",
+      "sha256": "a2af76d7961a6df8453754814ce3c4702bc7548cfdd9e9c911346f1502a323aa"
+    },
+    "trader_domain.risk_reservations": {
+      "path": "/work/src/trader_domain/risk_reservations.py",
+      "sha256": "caf64bd7d89523d322c04ab76a2a95206eca53114fd69f02a466eaa4a8dc6d89"
+    },
+    "trader_domain.risk_sizing": {
+      "path": "/work/src/trader_domain/risk_sizing.py",
+      "sha256": "d0d7ada9c4297d80572b1277d64d1a5af49c2dc7ec10ed966f55ff889913f5bd"
+    },
+    "trader_domain.risk_state": {
+      "path": "/work/src/trader_domain/risk_state.py",
+      "sha256": "af8e7566578d0de446fd0186ae50306081988026bbb8b744654a26f55c320c4f"
+    },
+    "trader_domain.risk_stats": {
+      "path": "/work/src/trader_domain/risk_stats.py",
+      "sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6"
+    },
+    "trader_domain.risk_verdict": {
+      "path": "/work/src/trader_domain/risk_verdict.py",
+      "sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1"
+    },
+    "trader_domain.risk_verify": {
+      "path": "/work/src/trader_domain/risk_verify.py",
+      "sha256": "7aa4e623384d8f6f94acaca9688c84fd37a7dba6a451956ba87020a379686741"
+    },
+    "trader_domain.settlement": {
+      "path": "/work/src/trader_domain/settlement.py",
+      "sha256": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a"
+    },
+    "trader_domain.stream_seam": {
+      "path": "/work/src/trader_domain/stream_seam.py",
+      "sha256": "73c3b37e8a2e6b9d19be3ff381868e2fd52a3793cade4e30a54ced74a9728769"
+    },
+    "trader_domain.user_events": {
+      "path": "/work/src/trader_domain/user_events.py",
+      "sha256": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f"
+    },
+    "trader_domain.venue_liquidation": {
+      "path": "/work/src/trader_domain/venue_liquidation.py",
+      "sha256": "192ccc5e07915e8acbc781caa54e17ba00299f4273fb05eb9bc03304f27c7f1f"
+    },
+    "trader_domain.venue_models": {
+      "path": "/work/src/trader_domain/venue_models.py",
+      "sha256": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985"
+    },
+    "trader_domain.venue_state": {
+      "path": "/work/src/trader_domain/venue_state.py",
+      "sha256": "d29cea7d4d2272d69d9b4845d544ee71b93bd23cb3ba3bd5ae767e4ccd03e645"
+    },
+    "trader_domain.venue_status": {
+      "path": "/work/src/trader_domain/venue_status.py",
+      "sha256": "d48f175de8faf3a45d4284bd8af7d66a94d0cca1b88342947569f1384e4cb02f"
+    },
+    "trader_domain.venues": {
+      "path": "/work/src/trader_domain/venues.py",
+      "sha256": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff"
+    },
+    "trader_domain.virtual_account": {
+      "path": "/work/src/trader_domain/virtual_account.py",
+      "sha256": "cbde6500e3091a7a7a3180b10dd4393dc77831251b27ed52ce502e9a63ee0268"
+    }
+  },
+  "module_origins_before": {
+    "scripts": {
+      "path": "/work/scripts/__init__.py",
+      "sha256": "b708347552eaa646de67072dc9a3eaf1a09eb0e7c0126f6df12729bc02fcca67"
+    },
+    "scripts.linux_gate": {
+      "path": "/work/scripts/linux_gate.py",
+      "sha256": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e"
+    },
+    "tests": {
+      "path": "/work/tests/__init__.py",
+      "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48"
+    },
+    "tests.conftest": {
+      "path": "/work/tests/conftest.py",
+      "sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f"
+    },
+    "trader_domain": {
+      "path": "/work/src/trader_domain/__init__.py",
+      "sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06"
+    },
+    "trader_domain.candles": {
+      "path": "/work/src/trader_domain/candles.py",
+      "sha256": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6"
+    },
+    "trader_domain.canonical_json": {
+      "path": "/work/src/trader_domain/canonical_json.py",
+      "sha256": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9"
+    },
+    "trader_domain.clock": {
+      "path": "/work/src/trader_domain/clock.py",
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+    },
+    "trader_domain.contract_family": {
+      "path": "/work/src/trader_domain/contract_family.py",
+      "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631"
+    },
+    "trader_domain.exchange_models": {
+      "path": "/work/src/trader_domain/exchange_models.py",
+      "sha256": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe"
+    },
+    "trader_domain.exec_ids": {
+      "path": "/work/src/trader_domain/exec_ids.py",
+      "sha256": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945"
+    },
+    "trader_domain.exec_machine": {
+      "path": "/work/src/trader_domain/exec_machine.py",
+      "sha256": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06"
+    },
+    "trader_domain.exec_plan": {
+      "path": "/work/src/trader_domain/exec_plan.py",
+      "sha256": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e"
+    },
+    "trader_domain.guard_wire": {
+      "path": "/work/src/trader_domain/guard_wire.py",
+      "sha256": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654"
+    },
+    "trader_domain.market_models": {
+      "path": "/work/src/trader_domain/market_models.py",
+      "sha256": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8"
+    },
+    "trader_domain.market_quality": {
+      "path": "/work/src/trader_domain/market_quality.py",
+      "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97"
+    },
+    "trader_domain.order_book": {
+      "path": "/work/src/trader_domain/order_book.py",
+      "sha256": "bf0eb6e1287f69fb50f77bde6d65cad7e478c8972916f0b55dca0d58234941db"
+    },
+    "trader_domain.outcomes": {
+      "path": "/work/src/trader_domain/outcomes.py",
+      "sha256": "4d891f64acda2d171994a9b00ee34ca43abf4c5be95617c88db7c8c6b5580985"
+    },
+    "trader_domain.risk_book": {
+      "path": "/work/src/trader_domain/risk_book.py",
+      "sha256": "16d5b5b74fba505ff2a6a0085448e1989964cc805ffd2e89f70ebba7d95bdea1"
+    },
+    "trader_domain.risk_codes": {
+      "path": "/work/src/trader_domain/risk_codes.py",
+      "sha256": "0d8cd710af0148e2caa97f0eadf5556fc89aef1cea53dd0fcee7c6e9a89c8c4d"
+    },
+    "trader_domain.risk_inputs": {
+      "path": "/work/src/trader_domain/risk_inputs.py",
+      "sha256": "18fef05a79c89d6336079af7cdce2fd05cb6d8e85a34fe99d990175a3fa73462"
+    },
+    "trader_domain.risk_intent": {
+      "path": "/work/src/trader_domain/risk_intent.py",
+      "sha256": "87d4b45aca4eb146862d68f0215765928eab08409c04300e64a50c9eb08a6693"
+    },
+    "trader_domain.risk_limits": {
+      "path": "/work/src/trader_domain/risk_limits.py",
+      "sha256": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b"
+    },
+    "trader_domain.risk_money": {
+      "path": "/work/src/trader_domain/risk_money.py",
+      "sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7"
+    },
+    "trader_domain.risk_records": {
+      "path": "/work/src/trader_domain/risk_records.py",
+      "sha256": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3"
+    },
+    "trader_domain.risk_stats": {
+      "path": "/work/src/trader_domain/risk_stats.py",
+      "sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6"
+    },
+    "trader_domain.risk_verdict": {
+      "path": "/work/src/trader_domain/risk_verdict.py",
+      "sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1"
+    },
+    "trader_domain.settlement": {
+      "path": "/work/src/trader_domain/settlement.py",
+      "sha256": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a"
+    },
+    "trader_domain.stream_seam": {
+      "path": "/work/src/trader_domain/stream_seam.py",
+      "sha256": "73c3b37e8a2e6b9d19be3ff381868e2fd52a3793cade4e30a54ced74a9728769"
+    },
+    "trader_domain.user_events": {
+      "path": "/work/src/trader_domain/user_events.py",
+      "sha256": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f"
+    },
+    "trader_domain.venue_liquidation": {
+      "path": "/work/src/trader_domain/venue_liquidation.py",
+      "sha256": "192ccc5e07915e8acbc781caa54e17ba00299f4273fb05eb9bc03304f27c7f1f"
+    },
+    "trader_domain.venue_models": {
+      "path": "/work/src/trader_domain/venue_models.py",
+      "sha256": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985"
+    },
+    "trader_domain.venues": {
+      "path": "/work/src/trader_domain/venues.py",
+      "sha256": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff"
+    }
+  },
+  "parent_pid": 7,
+  "pid": 19,
+  "platform": "linux",
+  "profile": {
+    "database_is_none": true,
+    "deadline_is_none": true,
+    "derandomize": true,
+    "max_examples": 500,
+    "name": "gate"
+  },
+  "pytest_exit": 0,
+  "python": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]",
+  "schema": "h4-child-proof-v1",
+  "source_target": {
+    "kind": "python_module",
+    "path": "src/trader_domain/exec_plan.py",
+    "sha256": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e"
+  },
+  "target_after": {
+    "kind": "python_module",
+    "module": "trader_domain.exec_plan",
+    "path": "/work/src/trader_domain/exec_plan.py",
+    "sha256": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e"
+  },
+  "target_before": {
+    "kind": "python_module",
+    "module": "trader_domain.exec_plan",
+    "path": "/work/src/trader_domain/exec_plan.py",
+    "sha256": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e"
+  },
+  "utf8_mode": 1,
+  "version": "3.14.8"
+}

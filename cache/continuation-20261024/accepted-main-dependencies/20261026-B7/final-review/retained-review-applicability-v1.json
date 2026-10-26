@@ -1,0 +1,42 @@
+{
+  "status": "RETAINED_B7_SOURCE_NATIVE_REVIEWS_APPLICABLE_NO_REPLAY",
+  "gate_source": "dd628238bb16fa095a4047edccf758b5ab3f4972",
+  "protected_source_pins": {
+    "pyproject.toml": "3b41da6f2300511de712b2e2f074854f67b65e69f4d37472fc3b6ba86435f711",
+    "src/trader/agent/brain/__init__.py": "a05cc289cf15cbd9eb809d026f08d5427d4ad58b4284690126ccfa945d42bcbf",
+    "src/trader/agent/brain/journal.py": "f7fdcf16ef3877afd17817023dd3f7d4b2afc90dca0014d4c02b905835de4cfc",
+    "tests/architecture/rules/contracts.py": "e774bf41fb30ae4cefd9bcf7127ccd8b2ee491fae547d1ab06086f8704e723ff",
+    "tests/architecture/rules/scope_brain.py": "6964e07b6486f9269cece1ec8c9e2e1ecd8bd9264eccec94958cbc1f0f37c938",
+    "tests/architecture/test_import_contracts.py": "8492cc29b82d472f921c396ed580ccb5583358bae6e8c4d8ed4d109134578f0a",
+    "tests/architecture/test_tripwires.py": "5cae53874b105c73280fd2f5d73566783b527da3461377d66bef6b0ab5f4c09c",
+    "tests/unit/brain/test_journal.py": "c766e418eed1901549de4f511eecfce9ad86e86c60dccf5f45ccf1e790269276",
+    "tests/unit/brain/test_prep_grok.py": "ebc184306c4f6687e5ae16f74f3034c64e7236750aa9eb0fe2e4ab7426e9a741",
+    "src/trader/agent/brain/providers_state.py": "3cd736be68b8f265ecd18443ca07272882f1e9ea183da54fcb1a3396dda45234",
+    "tests/unit/brain/test_provider_book.py": "a22e3fd8e9e2bdf2ca7fa904f0d8ead14c0d8fec630b22cf1120c2eb917ed7b2",
+    "src/trader_domain/brain_records.py": "17d0314b03bf8a93e4ea6152ad8dacbe64dc72a0f6ee23e0bd24a1fd04be355b",
+    "src/trader_domain/brain_catalog.py": "7c7a8caf90547b31ff9ff72fef54d6eef10d1b725c06a4984676042aac32a96e",
+    "src/trader_domain/brain_ids.py": "44d7ac801f00623f650e61aa66e483989a4e69cfd4d3b1a46185617e8503ccb5",
+    "src/trader_domain/canonical_json.py": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9",
+    "src/trader_domain/brain_identity.py": "8a019e5333ef2245ebc4eba28b69ba1bcc90449c559d4a22d1d0f6ed51e3ef8a",
+    "src/trader_domain/brain_wire.py": "5c128a457dbe77106df1c72ade443838147e1816bfbe91b2b59028b530119855",
+    "src/trader_harness/supervisor/link.py": "1f9d89c4e4887eef06389583bebfaade58d7d275cb92393f257302a61b0e12e8",
+    "tests/unit/brain/test_link_client.py": "17c30a858e8c2461d2bd589e81cb9f0770164b3661733c358514308d71fa17df"
+  },
+  "source_proof": {
+    "all_old9_plusNEW2_and6native_context_andB6shared_inputs_match_gate": true,
+    "all_prior_source_and_actual59_and26_reviews_reused_not_recounted": true,
+    "actual29import_contracts_and0unused_source_gate_verified_in_gate_evidence": true
+  },
+  "reviews": {
+    "p6-b7-journal/integrated-review/source-review.json": "857f9eb55867a579f3946a97dab99f4b95be87153efc250f51b7e5febebd13b4",
+    "p6-b7-journal/integrated-review/contract-resolution.json": "269d448e1d53755f526c78c14d6e841a9e1175b9d661b6d4396ba1b3d6caabaf",
+    "p6-b7-journal/integrated-review/native-resolution.json": "9e261bbb8c0194d03379f98afabcb72b31ac7f66525b1cdddff73e24aa01f589",
+    "p6-b7-journal/provider-book/integrated-review/source-review-v1.json": "c335eaabe41e4fa12109f2b1f5147789d06a9137f86cd45feb8abe894f578a85",
+    "p6-b7-journal/provider-book/integrated-review/native-closure-v1.json": "61919d8ed4fe0ba7083f59acd1c1b63d5e4a8c3db2c0e7252b00872a55208c7d"
+  },
+  "limits": [
+    "Exact gate source accepted; final currentPR22 head still to qualify after ROOT ordinary integrates actually mergedPR21.",
+    "No fullB7/Phase6/production readiness/liveprovider/state authority/crossnamespace/deployment claims; production complete state_digest still belongs to composition."
+  ],
+  "reviewer_tests_Git_Docker_source_mutations": 0
+}

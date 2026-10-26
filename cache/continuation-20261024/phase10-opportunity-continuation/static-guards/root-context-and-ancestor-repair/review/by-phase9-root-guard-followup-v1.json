@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "reviewer": "phase9_ensemble",
+  "created_utc": "2026-10-26T12:40:00.411667+00:00",
+  "role": "independent review of ROOT-authored follow-up delta only; retained baseline was authored by this reviewer",
+  "disposition": "HOLD_UNBOUND_TARGET_ANCESTOR_STILL_DROPPED",
+  "source_pins_at_followup_read": {
+    "tests/architecture/rules/plans_static.py": "92be5fa4bc08cd91f07a84afe27ea6e6641ed875a61dac504e1bb3a5da752439",
+    "tests/architecture/test_plans_static.py": "930aa8f0cf9997fdb84f2d6370c35228d690994ef09c844fdcf6b946566355b5"
+  },
+  "before_source_pins": {
+    "tests/architecture/rules/plans_static.py": "0c35bfcdc42dbb96d45ca2423489e195ae4d9a7ec181abc49e6ab88035ef707a",
+    "tests/architecture/test_plans_static.py": "9f065dda8084e07bea1c5450a47eccd116c898cdc53fcdbca3e96235d1c5faae"
+  },
+  "ready_sha256_at_read": "4dc584552bebbb15a0ed0417f837c2b288cd2fc2dcee1e5b2284c48f79bd33ae",
+  "ready_before_sha256": "24776beaa54932beb22543425eaaba7456a12248f371d5bb948aadef77271b8a",
+  "original_review": {
+    "path": "review/by-phase9-root-guard.json",
+    "sha256": "2e21cc2ded8a8ac0c2a544da505b1ed8e2427ad8c863506f074ca0bfacd55da7",
+    "preserved": true
+  },
+  "review_method": "Read only the frozen unified diff and parse/hash its test AST. No scanner/fixture/native execution, and no source mutations. Consequences below are static control-flow inferences.",
+  "native_runs": 0,
+  "source_writes": false,
+  "guard_execution": false,
+  "retention": {
+    "previous_test_functions": 43,
+    "all_previous_test_function_ast_exact": true,
+    "new_test_functions": 2,
+    "new_parameter_cases": 10,
+    "new_function_names": [
+      "test_target_chains_and_every_unpack_binding_keep_their_own_units",
+      "test_exact_dimensionless_subscript_and_unpack_bindings_remain_licensed"
+    ]
+  },
+  "bounded_unchanged_scope": [
+    "TRADE_INTENT_HOMES",
+    "MONEY_TOKENS",
+    "exact helper licenses and raw dimensional field pins",
+    "Callable semantic handling",
+    "all pre-follow-up test functions"
+  ],
+  "original_finding_resolutions": [
+    {
+      "id": "P10-ROOT-GUARD-001",
+      "resolution": "RESOLVED_IN_STATIC_SOURCE_DIFF_NATIVE_PENDING",
+      "proof": "_target_names now recursively preserves financial Name/Subscript/Attribute ancestors and _float_findings uses it for AnnAssign. Five negative target-chain cases and two nonfinancial positive target-chain cases were added. Direct and nested financial targets in the original report now yield a financial owner."
+    },
+    {
+      "id": "P10-ROOT-GUARD-002",
+      "resolution": "RESOLVED_IN_STATIC_SOURCE_DIFF_NATIVE_PENDING",
+      "proof": "_float_owner now retains the complete first nonempty nearest owner group rather than owners[:1]. Both unpack orders with new_alpha are negative fixtures and all-known dimensionless unpacking has a positive fixture. The full group is also used for chained assignment."
+    }
+  ],
+  "findings": [
+    {
+      "id": "P10-ROOT-GUARD-003",
+      "priority": 1,
+      "rule": "PLN3",
+      "state": "OPEN_REPORTED_TO_ROOT",
+      "title": "Unbound intermediate subscript targets disappear while retaining the final licensed field",
+      "path": "tests/architecture/rules/plans_static.py",
+      "line": 452,
+      "examples": [
+        "data[key]['r_5s'] = 1.0",
+        "data[key]['r_5s']: float = 1.0",
+        "data[key].r_5s = 1.0"
+      ],
+      "cause": "For data[key], _target_names returns unbound assignment target. The new outer Subscript/Attribute recursion filters all parent names with _dimensional_owner, which discards that unbound sentinel; only final r_5s remains. The unknown intermediate key may identify price or another dimensional container.",
+      "actual_static_inference": "The final r_5s receives a dimensionless license without the required unbound refusal, in both literal-value and annotation routes. Not an executed guard result.",
+      "expected": "An unbound intermediate target must remain refused even when a deeper target uses a recognized dimensionless feature name.",
+      "minimum_repair": "Preserve unbound target markers as well as financial ancestors through Subscript/Attribute recursion. Add nested dynamic target fixtures for assignment and annotation, keeping the direct known-feature target positive. Do not broaden helper or unknown-name licenses.",
+      "example_syntax_valid_under_python314": true
+    }
+  ],
+  "acceptance_limits": [
+    "Original findings remain preserved and individually resolved only for the frozen follow-up diff.",
+    "No whole-tree/OP0/phase acceptance, native result, READY, trading authority, or activation claimed.",
+    "A further ready/source identity is required to close the new unbound-ancestor finding."
+  ]
+}

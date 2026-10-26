@@ -1,0 +1,35 @@
+{
+  "head": "d91221130434f7ce676316f9c7da74e4b068b59a",
+  "pins": 1335,
+  "zip_sha256": "37089dfd44d0384956a57972f0bf8881463a8bd5e7afcecb0fb33e9e1c06c1ac",
+  "nodes": [
+    "tests/unit/execution/test_oms_properties.py::test_op1_normal_order_terminal_monotone_and_absence_rules",
+    "tests/unit/execution/test_oms_properties.py::test_op1_literal_q_over_r_over_s_and_unknown_status_laws",
+    "tests/unit/execution/test_oms_properties.py::test_op1_trade_alarm_can_only_be_discharged_by_verified_cover_or_emergency",
+    "tests/unit/execution/test_oms_properties.py::test_op2_approved_payload_immutable_and_one_tx1_dispatch"
+  ],
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E2-F3-ENTRY-BOUNDARY-REPAIRED-SOURCE\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-E2-REQUIRED-OP1-OP2-THOROUGH",
+    "--",
+    "--hypothesis-profile=thorough",
+    "--hypothesis-show-statistics",
+    "tests/unit/execution/test_oms_properties.py::test_op1_normal_order_terminal_monotone_and_absence_rules",
+    "tests/unit/execution/test_oms_properties.py::test_op1_literal_q_over_r_over_s_and_unknown_status_laws",
+    "tests/unit/execution/test_oms_properties.py::test_op1_trade_alarm_can_only_be_discharged_by_verified_cover_or_emergency",
+    "tests/unit/execution/test_oms_properties.py::test_op2_approved_payload_immutable_and_one_tx1_dispatch"
+  ],
+  "gate_sha256": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e",
+  "conftest_sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+  "profile": "thorough",
+  "database": "None per pinned conftest",
+  "scope": "Required current-source OP1/OP2 trials only; no OP4 or whole gate replay",
+  "autoretry": false,
+  "actual_worktree_identity_claim": false
+}

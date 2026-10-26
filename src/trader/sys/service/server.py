@@ -210,26 +210,47 @@ class CoreServer:
         if self._server is not None or self._closing:
             raise RuntimeError("server already started or closed")
         await self._prepare_path()
-        # Python's default automatic unlink is disabled; cleanup checks our actual inode.
-        server = await asyncio.start_unix_server(
-            self._accept,
-            path=self._path,
-            limit=MAX_FRAME_BYTES + FRAME_HEADER_BYTES,
-            start_serving=False,
-            cleanup_socket=False,
-        )
-        self._server = server
+        if self._closing:
+            raise RuntimeError("server closed while preparing the endpoint")
+        # bind() atomically refuses any arrival. asyncio path= would unlink it first.
+        owned: socket.socket | None = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
         try:
+            owned.bind(str(self._path))
+            self._capture_endpoint()
             self._configure_endpoint()
-            await server.start_serving()
+            listener = await asyncio.start_unix_server(
+                self._accept,
+                sock=owned,
+                limit=MAX_FRAME_BYTES + FRAME_HEADER_BYTES,
+                start_serving=False,
+                cleanup_socket=False,
+            )
+            self._server = listener
+            owned = None  # asyncio now owns the same socket object/descriptor.
+            await listener.start_serving()
         except BaseException:
-            await self.close()
+            try:
+                if owned is not None:
+                    owned.close()
+            finally:
+                await self.close()
             raise
+
+    def _capture_endpoint(self) -> None:
+        # A socket FD's kernel inode is distinct from its filesystem pathname inode.
+        # This path is captured only after our successful bind in the checked owned parent.
+        info = self._path.lstat()
+        if not stat.S_ISSOCK(info.st_mode) or info.st_uid != os.geteuid():
+            raise ValueError("bound endpoint identity changed")
+        self._inode = (info.st_dev, info.st_ino)
 
     def _configure_endpoint(self) -> None:
         info = self._path.lstat()
-        self._inode = (info.st_dev, info.st_ino)
-        if not stat.S_ISSOCK(info.st_mode) or info.st_uid != os.geteuid():
+        if (
+            (info.st_dev, info.st_ino) != self._inode
+            or not stat.S_ISSOCK(info.st_mode)
+            or info.st_uid != os.geteuid()
+        ):
             raise ValueError("bound endpoint identity changed")
         os.chown(self._path, -1, self._gid, follow_symlinks=False)
         self._path.chmod(SOCKET_MODE, follow_symlinks=False)
@@ -237,6 +258,7 @@ class CoreServer:
         if (
             (info.st_dev, info.st_ino) != self._inode
             or not stat.S_ISSOCK(info.st_mode)
+            or info.st_uid != os.geteuid()
             or stat.S_IMODE(info.st_mode) != SOCKET_MODE
             or info.st_gid != self._gid
         ):
@@ -258,30 +280,40 @@ class CoreServer:
     async def _close_owned(self) -> None:
         self._closing = True
         listener = self._server
-        if listener is not None:
-            listener.close()
-            self._server = None
-        tasks = tuple(self._tasks)
-        for task in tasks:
-            task.cancel()
-        if tasks:
-            await asyncio.gather(*tasks, return_exceptions=True)
-        if self._writers:
-            await asyncio.gather(*(_close_writer(writer) for writer in tuple(self._writers)))
-        self._writers.clear()
-        # In Python 3.14 wait_closed also waits for active transports: stop those first.
-        if listener is not None:
-            async with asyncio.timeout(CLOSE_TIMEOUT_S):
-                await listener.wait_closed()
-        if self._inode is not None:
-            try:
-                info = self._path.lstat()
-            except FileNotFoundError:
-                pass
-            else:
-                if (info.st_dev, info.st_ino) == self._inode and stat.S_ISSOCK(info.st_mode):
-                    self._path.unlink()
-            self._inode = None
+        self._server = None
+        try:
+            if listener is not None:
+                listener.close()
+            tasks = tuple(self._tasks)
+            for task in tasks:
+                task.cancel()
+            if tasks:
+                await asyncio.gather(*tasks, return_exceptions=True)
+            if self._writers:
+                await asyncio.gather(*(_close_writer(writer) for writer in tuple(self._writers)))
+            self._writers.clear()
+            # Python 3.14 wait_closed also waits for transports: stop those first.
+            if listener is not None:
+                async with asyncio.timeout(CLOSE_TIMEOUT_S):
+                    await listener.wait_closed()
+        finally:
+            self._unlink_endpoint()
+
+    def _unlink_endpoint(self) -> None:
+        if self._inode is None:
+            return
+        try:
+            info = self._path.lstat()
+        except FileNotFoundError:
+            pass
+        else:
+            if (
+                (info.st_dev, info.st_ino) == self._inode
+                and stat.S_ISSOCK(info.st_mode)
+                and info.st_uid == os.geteuid()
+            ):
+                self._path.unlink()
+        self._inode = None
 
     async def _send(self, writer: asyncio.StreamWriter, reply: CoreReply) -> None:
         data = encode_reply(reply)

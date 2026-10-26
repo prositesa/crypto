@@ -5,6 +5,7 @@ numbers follow the primary Binance public-data README. Funding/metrics/depth sta
 """
 
 import hashlib
+from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 from typing import Any
@@ -29,8 +30,9 @@ from trader.adapters.binance.parse_archive import (
 )
 from trader.adapters.binance.parsing import ParseFailure
 from trader_domain.clock import NS_PER_MS, NS_PER_S
-from trader_domain.contract_family import ContractFamily
+from trader_domain.contract_family import ContractFamily, ContractVenue
 from trader_domain.replay_events import AggTradePrint, AvailabilityPolicy, BarClosed
+from trader_domain.venues import InstrumentKey
 
 NON_ASCII_SYMBOL = "\u5e01\u5b89\u4eba\u751fUSDT"
 BASE = "data/futures/um/monthly/klines/BTCUSDT/1m/BTCUSDT-1m-1970-01.zip"
@@ -286,3 +288,9 @@ def test_wrong_segment_header_cannot_relabel_coin_volume_as_usd() -> None:
             epoch_id="epoch-1",
             policy=AvailabilityPolicy(see_ns=0),
         )
+
+
+def test_direct_native_identity_rejects_reserved_hive_partition_marker() -> None:
+    key = InstrumentKey(ContractVenue.USD_M, "__HIVE_DEFAULT_PARTITION__")
+    with pytest.raises(ValueError, match="partition marker"):
+        replace(parse_archive_path(BASE), key=key)

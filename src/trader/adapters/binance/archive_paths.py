@@ -57,6 +57,8 @@ class ArchivePath:
             raise TypeError("archive path requires native key and dataset kind")
         require_binance_segment(self.key.segment)
         object.__setattr__(self, "key", InstrumentKey(self.key.segment, self.key.symbol))
+        if self.key.symbol == "__HIVE_DEFAULT_PARTITION__":
+            raise ValueError("archive partition marker is not an instrument symbol")
         if (
             type(self.frequency) is not ArchiveFrequency
             or type(self.period) is not date

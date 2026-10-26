@@ -1,0 +1,62 @@
+{
+  "source": "4ed304b7414e6b47edf96b7598b402fec08c1b22",
+  "archive_sha256": "484c2ec1d39f5b1f82c4844f2e53631d19f1f475081e0126fc26c5d15b738e5f",
+  "log_sha256": "f43a145234ec9c7b2cf99a356062fe95b461bba36bdf869a2346042c43058b6c",
+  "python": "3.14.8",
+  "source_unchanged": true,
+  "new_failed": 6,
+  "passed": 0,
+  "failures": [
+    {
+      "id": "tests/unit/deploy/test_bundle.py::test_zip_member_payload_reads_must_have_an_actual_bound[0]",
+      "kind": "failed",
+      "fingerprint": "22bcfcc3a2653a68f8f63613a42e88d6ad2d0238bd63a884459446c80ba0799b",
+      "lines": [
+        "E       AssertionError: unbounded ZIP member payload read",
+        "E       assert 0 <= -1"
+      ]
+    },
+    {
+      "id": "tests/unit/deploy/test_bundle.py::test_zip_member_payload_reads_must_have_an_actual_bound[8]",
+      "kind": "failed",
+      "fingerprint": "22bcfcc3a2653a68f8f63613a42e88d6ad2d0238bd63a884459446c80ba0799b",
+      "lines": [
+        "E       AssertionError: unbounded ZIP member payload read",
+        "E       assert 0 <= -1"
+      ]
+    },
+    {
+      "id": "tests/unit/deploy/test_bundle.py::test_small_deflate_cannot_hide_actual_payload_behind_a_one_byte_declaration",
+      "kind": "failed",
+      "fingerprint": "c26a4ceee8b86c5d34a03838bc5560d4eecc2de9dbb7d0dfb6ed54f5554eb426",
+      "lines": [
+        "E       Failed: DID NOT RAISE BundleError"
+      ]
+    },
+    {
+      "id": "tests/unit/deploy/test_bundle.py::test_project_backend_path_override_is_refused_before_any_backend_execution",
+      "kind": "failed",
+      "fingerprint": "c26a4ceee8b86c5d34a03838bc5560d4eecc2de9dbb7d0dfb6ed54f5554eb426",
+      "lines": [
+        "E       Failed: DID NOT RAISE BundleError"
+      ]
+    },
+    {
+      "id": "tests/unit/deploy/test_bundle.py::test_project_direct_requirement_must_be_present_at_its_version_in_lock[missing]",
+      "kind": "failed",
+      "fingerprint": "c26a4ceee8b86c5d34a03838bc5560d4eecc2de9dbb7d0dfb6ed54f5554eb426",
+      "lines": [
+        "E       Failed: DID NOT RAISE BundleError"
+      ]
+    },
+    {
+      "id": "tests/unit/deploy/test_bundle.py::test_project_direct_requirement_must_be_present_at_its_version_in_lock[wrong-version]",
+      "kind": "failed",
+      "fingerprint": "c26a4ceee8b86c5d34a03838bc5560d4eecc2de9dbb7d0dfb6ed54f5554eb426",
+      "lines": [
+        "E       Failed: DID NOT RAISE BundleError"
+      ]
+    }
+  ],
+  "next": "Minimal production repair, preserve test payloads and assertions; run only failed and concretely affected scope."
+}

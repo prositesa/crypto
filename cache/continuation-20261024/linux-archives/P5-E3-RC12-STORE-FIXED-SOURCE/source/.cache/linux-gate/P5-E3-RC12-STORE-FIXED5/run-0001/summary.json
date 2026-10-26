@@ -1,0 +1,39 @@
+{
+ "label": "P5-E3-RC12-STORE-FIXED5",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-26T20:00:19.726056+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 96696,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 11.8,
+   "tail": "{\"files\": 1439, \"directories\": 147, \"skipped\": 0}",
+   "files": 1439,
+   "directories": 147,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 3.3,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 5
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

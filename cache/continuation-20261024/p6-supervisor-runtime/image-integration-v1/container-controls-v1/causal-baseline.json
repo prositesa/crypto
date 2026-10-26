@@ -1,0 +1,270 @@
+{
+  "source": "4ed304b7414e6b47edf96b7598b402fec08c1b22",
+  "archive_sha256": "484c2ec1d39f5b1f82c4844f2e53631d19f1f475081e0126fc26c5d15b738e5f",
+  "log_sha256": "f43a145234ec9c7b2cf99a356062fe95b461bba36bdf869a2346042c43058b6c",
+  "python": "3.14.8",
+  "source_unchanged": true,
+  "new_failed": 24,
+  "passed": 80,
+  "failures": [
+    {
+      "id": "tests/unit/deploy/test_container_checks.py::test_valid_diff_id_cannot_hide_canary_in_layer_metadata[symlink]",
+      "kind": "failed",
+      "fingerprint": "565c38c37320a74bd3f091b66a0bba6bf709a25fdc354552c3cc4faaa57fdf35",
+      "lines": [
+        "E       assert True is False"
+      ]
+    },
+    {
+      "id": "tests/unit/deploy/test_container_checks.py::test_valid_diff_id_cannot_hide_canary_in_layer_metadata[pax]",
+      "kind": "failed",
+      "fingerprint": "565c38c37320a74bd3f091b66a0bba6bf709a25fdc354552c3cc4faaa57fdf35",
+      "lines": [
+        "E       assert True is False"
+      ]
+    },
+    {
+      "id": "tests/unit/deploy/test_container_checks.py::test_log_tail_cannot_certify_complete_clean_history",
+      "kind": "failed",
+      "fingerprint": "e4cbf6463ce5134a3b19d198f9c36fc2862ba03b452c12e2e3c7bbc5b06e0204",
+      "lines": [
+        "E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>",
+        "E            +  where <Outcome.PASS: 'PASS'> = Case(name='C3_DATA', outcome=<Outcome.PASS: 'PASS'>, facts={'data_complete': True, 'keys_match': True, 'no_key_on_data': True, 'logs_clean': True}).outcome",
+        "E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS",
+        "E            +    where <enum 'Outcome'> = checks.Outcome"
+      ]
+    },
+    {
+      "id": "tests/unit/deploy/test_container_checks.py::test_missing_host_config_negative_is_not_observed_isolation[Binds]",
+      "kind": "failed",
+      "fingerprint": "3aa52b69a4407e8665f4fb5d479f5f37bb674ec277a63e3115150d5b2242bfda",
+      "lines": [
+        "E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>",
+        "E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome",
+        "E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS",
+        "E            +    where <enum 'Outcome'> = checks.Outcome"
+      ]
+    },
+    {
+      "id": "tests/unit/deploy/test_container_checks.py::test_missing_host_config_negative_is_not_observed_isolation[PortBindings]",
+      "kind": "failed",
+      "fingerprint": "3aa52b69a4407e8665f4fb5d479f5f37bb674ec277a63e3115150d5b2242bfda",
+      "lines": [
+        "E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>",
+        "E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome",
+        "E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS",
+        "E            +    where <enum 'Outcome'> = checks.Outcome"
+      ]
+    },
+    {
+      "id": "tests/unit/deploy/test_container_checks.py::test_missing_host_config_negative_is_not_observed_isolation[PublishAllPorts]",
+      "kind": "failed",
+      "fingerprint": "3aa52b69a4407e8665f4fb5d479f5f37bb674ec277a63e3115150d5b2242bfda",
+      "lines": [
+        "E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>",
+        "E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome",
+        "E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS",
+        "E            +    where <enum 'Outcome'> = checks.Outcome"
+      ]
+    },
+    {
+      "id": "tests/unit/deploy/test_container_checks.py::test_missing_host_config_negative_is_not_observed_isolation[CapAdd]",
+      "kind": "failed",
+      "fingerprint": "3aa52b69a4407e8665f4fb5d479f5f37bb674ec277a63e3115150d5b2242bfda",
+      "lines": [
+        "E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>",
+        "E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome",
+        "E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS",
+        "E            +    where <enum 'Outcome'> = checks.Outcome"
+      ]
+    },
+    {
+      "id": "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[Binds-False]",
+      "kind": "failed",
+      "fingerprint": "3aa52b69a4407e8665f4fb5d479f5f37bb674ec277a63e3115150d5b2242bfda",
+      "lines": [
+        "E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>",
+        "E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome",
+        "E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS",
+        "E            +    where <enum 'Outcome'> = checks.Outcome"
+      ]
+    },
+    {
+      "id": "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[Binds-0]",
+      "kind": "failed",
+      "fingerprint": "3aa52b69a4407e8665f4fb5d479f5f37bb674ec277a63e3115150d5b2242bfda",
+      "lines": [
+        "E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>",
+        "E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome",
+        "E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS",
+        "E            +    where <enum 'Outcome'> = checks.Outcome"
+      ]
+    },
+    {
+      "id": "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[Binds-]",
+      "kind": "failed",
+      "fingerprint": "3aa52b69a4407e8665f4fb5d479f5f37bb674ec277a63e3115150d5b2242bfda",
+      "lines": [
+        "E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>",
+        "E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome",
+        "E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS",
+        "E            +    where <enum 'Outcome'> = checks.Outcome"
+      ]
+    },
+    {
+      "id": "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[Binds-value3]",
+      "kind": "failed",
+      "fingerprint": "3aa52b69a4407e8665f4fb5d479f5f37bb674ec277a63e3115150d5b2242bfda",
+      "lines": [
+        "E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>",
+        "E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome",
+        "E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS",
+        "E            +    where <enum 'Outcome'> = checks.Outcome"
+      ]
+    },
+    {
+      "id": "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[PortBindings-False]",
+      "kind": "failed",
+      "fingerprint": "3aa52b69a4407e8665f4fb5d479f5f37bb674ec277a63e3115150d5b2242bfda",
+      "lines": [
+        "E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>",
+        "E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome",
+        "E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS",
+        "E            +    where <enum 'Outcome'> = checks.Outcome"
+      ]
+    },
+    {
+      "id": "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[PortBindings-0]",
+      "kind": "failed",
+      "fingerprint": "3aa52b69a4407e8665f4fb5d479f5f37bb674ec277a63e3115150d5b2242bfda",
+      "lines": [
+        "E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>",
+        "E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome",
+        "E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS",
+        "E            +    where <enum 'Outcome'> = checks.Outcome"
+      ]
+    },
+    {
+      "id": "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[PortBindings-]",
+      "kind": "failed",
+      "fingerprint": "3aa52b69a4407e8665f4fb5d479f5f37bb674ec277a63e3115150d5b2242bfda",
+      "lines": [
+        "E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>",
+        "E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome",
+        "E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS",
+        "E            +    where <enum 'Outcome'> = checks.Outcome"
+      ]
+    },
+    {
+      "id": "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[PortBindings-value7]",
+      "kind": "failed",
+      "fingerprint": "3aa52b69a4407e8665f4fb5d479f5f37bb674ec277a63e3115150d5b2242bfda",
+      "lines": [
+        "E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>",
+        "E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome",
+        "E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS",
+        "E            +    where <enum 'Outcome'> = checks.Outcome"
+      ]
+    },
+    {
+      "id": "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[PublishAllPorts-None]",
+      "kind": "failed",
+      "fingerprint": "3aa52b69a4407e8665f4fb5d479f5f37bb674ec277a63e3115150d5b2242bfda",
+      "lines": [
+        "E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>",
+        "E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome",
+        "E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS",
+        "E            +    where <enum 'Outcome'> = checks.Outcome"
+      ]
+    },
+    {
+      "id": "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[PublishAllPorts-0]",
+      "kind": "failed",
+      "fingerprint": "3aa52b69a4407e8665f4fb5d479f5f37bb674ec277a63e3115150d5b2242bfda",
+      "lines": [
+        "E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>",
+        "E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome",
+        "E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS",
+        "E            +    where <enum 'Outcome'> = checks.Outcome"
+      ]
+    },
+    {
+      "id": "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[PublishAllPorts-]",
+      "kind": "failed",
+      "fingerprint": "3aa52b69a4407e8665f4fb5d479f5f37bb674ec277a63e3115150d5b2242bfda",
+      "lines": [
+        "E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>",
+        "E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome",
+        "E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS",
+        "E            +    where <enum 'Outcome'> = checks.Outcome"
+      ]
+    },
+    {
+      "id": "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[PublishAllPorts-value11]",
+      "kind": "failed",
+      "fingerprint": "3aa52b69a4407e8665f4fb5d479f5f37bb674ec277a63e3115150d5b2242bfda",
+      "lines": [
+        "E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>",
+        "E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome",
+        "E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS",
+        "E            +    where <enum 'Outcome'> = checks.Outcome"
+      ]
+    },
+    {
+      "id": "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[PublishAllPorts-value12]",
+      "kind": "failed",
+      "fingerprint": "3aa52b69a4407e8665f4fb5d479f5f37bb674ec277a63e3115150d5b2242bfda",
+      "lines": [
+        "E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>",
+        "E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome",
+        "E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS",
+        "E            +    where <enum 'Outcome'> = checks.Outcome"
+      ]
+    },
+    {
+      "id": "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[CapAdd-False]",
+      "kind": "failed",
+      "fingerprint": "3aa52b69a4407e8665f4fb5d479f5f37bb674ec277a63e3115150d5b2242bfda",
+      "lines": [
+        "E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>",
+        "E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome",
+        "E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS",
+        "E            +    where <enum 'Outcome'> = checks.Outcome"
+      ]
+    },
+    {
+      "id": "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[CapAdd-0]",
+      "kind": "failed",
+      "fingerprint": "3aa52b69a4407e8665f4fb5d479f5f37bb674ec277a63e3115150d5b2242bfda",
+      "lines": [
+        "E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>",
+        "E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome",
+        "E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS",
+        "E            +    where <enum 'Outcome'> = checks.Outcome"
+      ]
+    },
+    {
+      "id": "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[CapAdd-]",
+      "kind": "failed",
+      "fingerprint": "3aa52b69a4407e8665f4fb5d479f5f37bb674ec277a63e3115150d5b2242bfda",
+      "lines": [
+        "E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>",
+        "E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome",
+        "E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS",
+        "E            +    where <enum 'Outcome'> = checks.Outcome"
+      ]
+    },
+    {
+      "id": "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation[CapAdd-value16]",
+      "kind": "failed",
+      "fingerprint": "3aa52b69a4407e8665f4fb5d479f5f37bb674ec277a63e3115150d5b2242bfda",
+      "lines": [
+        "E           AssertionError: assert <Outcome.PASS: 'PASS'> is not <Outcome.PASS: 'PASS'>",
+        "E            +  where <Outcome.PASS: 'PASS'> = Case(name='ISOLATION', outcome=<Outcome.PASS: 'PASS'>, facts={'internal_bridge': True, 'only_owned_peers': True, 'containers_isolated': True}).outcome",
+        "E            +  and   <Outcome.PASS: 'PASS'> = <enum 'Outcome'>.PASS",
+        "E            +    where <enum 'Outcome'> = checks.Outcome"
+      ]
+    }
+  ],
+  "next": "Minimal production repair, preserve test payloads and assertions; run only failed and concretely affected scope."
+}

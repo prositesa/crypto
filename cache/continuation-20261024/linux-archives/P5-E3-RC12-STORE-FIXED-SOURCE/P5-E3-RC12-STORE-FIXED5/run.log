@@ -1,0 +1,8 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/recon/test_compare.py::test_rc12_rejected_order_baseline_cannot_borrow_algo_store_admission tests/unit/recon/test_compare.py::test_rc12_rejected_algo_baseline_cannot_borrow_order_store_admission tests/unit/recon/test_compare.py::test_rc12_applies_later_order_and_preserves_rest_and_native_effects tests/unit/recon/test_compare.py::test_rc12_algo_uses_native_reducer_without_fabricated_exchange_time tests/unit/recon/test_compare.py::test_rc12_failed_native_query_binding_cannot_supply_a_stream_baseline
+.....                                                                    [100%]
+5 passed in 1.20s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T20:00:19.726056+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 96696, "steps": {"snapshot": {"exit": 0, "seconds": 11.8, "tail": "{\"files\": 1439, \"directories\": 147, \"skipped\": 0}", "files": 1439, "directories": 147, "skipped": 0}, "install": {"exit": 0, "seconds": 3.2, "tail": ""}, "pytest-B": {"exit": 0, "seconds": 3.3, "tail": "", "report": {"exit_status": 0, "outcomes": {"passed": 5}, "deselected": 0, "failures": [], "skips": {}}}}}
+GREEN P5-E3-RC12-STORE-FIXED5: pytest-B

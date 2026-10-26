@@ -1,0 +1,191 @@
+{
+  "reviewer": "/root/phase9_ensemble",
+  "status": "HOLD_3_P2_SOURCE_FINDINGS_NATIVE_44_AND_DOUBLEBUILD_PACK_PENDING",
+  "scope": "Independent review only of child-authored L10 OWN4. No review of reviewer-authored container_checks.py/test_container_checks.py as independent evidence. No source/native/Git/Handoff/metadata/router/provider/network actions.",
+  "ROOT_reported_commit": "5bd36d4c676b3dff6c37095a72ae7d5a384acff8",
+  "commit_limit": "ROOT reported Git identity; reviewer did not run Git. Actualfour bytes independently match readyb403 below.",
+  "ready_sha256": "b40364f62158ca723ce69731be1bc2bbefacc5457225ae940393f88a76f18eca",
+  "source_pins": {
+    "deploy/router/release_manifest.py": "570c04425b31f9178d23a012f0840d8a650acd9afbb5331a2d8fe2deda199fa7",
+    "scripts/deploy/__init__.py": "892eddaa42539ae499ab91404b3048b823b2a1a1262fbd6ea768072b1c51ad85",
+    "scripts/deploy/build_bundle.py": "2d040de4625a95de2729ec746f08be765503388271846c30219214cce32b49ed",
+    "tests/unit/deploy/test_bundle.py": "101aa96c600226689d16f7e5cabdc5b204d3a90ada46a4e21cb7f10b2a8024a3"
+  },
+  "normative": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-design\\PLAN.md",
+    "sha256": "fa17aaee82b35abbc6921c78c6050648e93726933929f000f504f07c0e1f1378",
+    "L10_lines": [
+      482,
+      502
+    ],
+    "accepted_engineering_sha256": "9285ddfb7dcbe0565dcb984e69ffac8d2a12d49afcd969c26602f64249418b40",
+    "root_append": "ExistingPLAN engineeringcontract accepted9285; newerplanhash afterappend is currentnormativeinput, olderdbd inauthorproof is historical."
+  },
+  "findings": [
+    {
+      "id": "L10-P9-01",
+      "priority": "P2",
+      "status": "OPEN_SOURCE_RESOURCE_BOUND_BYPASS_NATIVE_WITNESS_PENDING",
+      "title": "Unbounded ZipFile.read can inflate far beyond declared ZIP budgets before truncation/CRC",
+      "paths": [
+        {
+          "path": "deploy/router/release_manifest.py",
+          "lines": [
+            459,
+            485
+          ]
+        }
+      ],
+      "source_callgraph": [
+        "wheel_contents checks sum(ZipInfo.file_size)<=MAX_WHEEL_UNPACKED and each declared file_size<=MAX_MEMBER",
+        "wheel_contents then calls archive.read(row) with no size/read budget",
+        "CPython ZipFile.read delegates to ZipExtFile.read() defaultn=-1; local3.14source1086-1092 invokes _read1(MAX_N=(1<<31)-1)",
+        "localZipExtFile._read1:1179-1195 decompresses with n before slicing data to declared self._left; declaredfile_size is not pre-inflation memory budget"
+      ],
+      "minimal_source_witness": "A small DEFLATE stream with highly compressible payload bigger than MAX_MEMBER/MAX_WHEEL_UNPACKED can advertise tiny uncompressed file_size. The complete wheel stays below MAX_MEMBER compressed bytes and passes the declaredsum check. Decompressor can allocate its large actualinflation before slicing/CRC/RECORD later accepts or refuses. A forgedprefix CRC/RECORD can also be made consistent with the truncated prefix; no huge archive was constructed or executed here.",
+      "impact": "The advertised bound before payload reads is not established for adversarial compressed wheel data. Refusal after decompression does not prevent receiver/build process memory or CPU pressure. This is a resource-validation flaw, not proof of runtimecodeexecution/authorityescape or an observednativeOOM.",
+      "existing_fixture_gap": "test_wheel_record_and_unsafe_inner_entries...:358-364 forges a large central declaredsize, which current guard catches. It does not test small declaredsize with larger actualDEFLATE inflation or observe bounded decoder requests.",
+      "minimal_fix": "Keep existing format/bounds. Use bounded streaming/decoding per member with an actual inflation budget, and reject inconsistent size/end-of-stream/trailing encodeddata rather than archive.read unbounded or merely checking len after allocation. Do not raise MAX_MEMBER/MAX_WHEEL_UNPACKED or delegate the safety bound to declared metadata.",
+      "meaningful_native_witness": "Use only a small synthetic DEFLATE fixture and a reduced test budget or a decoder-request spy to prove the old unbounded max_length path safely; avoid a real multiGiB bomb. Preserve existing44. Require refusal/actualboundedinflation for forgedsmallsize and validordinarySTORED/DEFLATED wheel controls. Exacttarget3.14.8 behavior remains ROOTnativequalification.",
+      "primary_source_evidence": [
+        {
+          "path": "C:\\Python314\\Lib\\zipfile\\__init__.py",
+          "lines": [
+            1080,
+            1092
+          ]
+        },
+        {
+          "path": "C:\\Python314\\Lib\\zipfile\\__init__.py",
+          "lines": [
+            1162,
+            1195
+          ]
+        }
+      ]
+    },
+    {
+      "id": "L10-P9-02",
+      "priority": "P2",
+      "status": "OPEN_SOURCE_BACKEND_BINDING_GAP_NATIVE_WITNESS_PENDING",
+      "title": "backend-path can select an in-snapshot backend despite installed setuptools version check",
+      "paths": [
+        {
+          "path": "scripts/deploy/build_bundle.py",
+          "lines": [
+            206,
+            222
+          ]
+        },
+        {
+          "path": "scripts/deploy/build_bundle.py",
+          "lines": [
+            382,
+            446
+          ]
+        }
+      ],
+      "source_callgraph": [
+        "project_of checks build-backend exactly setuptools.build_meta and one setuptools==pin",
+        "project_of ignores build-system.backend-path",
+        "offline_project_wheel checks installed importlib.metadata.version(setuptools), stages every supplied snapshotfile, then pip wheel uses that pyproject",
+        "pip localprimarysource reads backend-path; pyproject_hooks prepends a backend-path finder before importing backend module"
+      ],
+      "minimal_source_witness": "Keep build-backend=\"setuptools.build_meta\" and requires=[\"setuptools==84.0.0\"], add backend-path=[\"custom_backend\"] plus snapshot custom_backend/setuptools/__init__.py and build_meta.py. Sourcepath rules permit these ordinary inventoried files. installedversion check remains84.0.0, while standardfrontend resolves the backend from snapshotcustom_backend.",
+      "impact": "The required backendpin does not bind the code used for the build. Currentactualpyproject has no backend-path, so this is the acceptedinput-boundary counterexample, not an observedcurrentbuild substitution. Root still owns offlinekeylesscontainer isolation and sourceprovenance; no permission/authorityescape is claimed.",
+      "minimal_fix": "Fail closed on a nonempty or unrecognized backend-path in project_of under the existing pinnedinstalled-setuptools contract; do not add an in-tree backend allowance. Keep cleanenv/noindex/noisolation flags and existingsourcebytes qualification.",
+      "meaningful_native_witness": "A new puredata fixture passing modifiedpyproject through project_of must refuse before any backend can execute; baselineordinary84.0.0 pyproject remainsaccepted. No localmaliciousbackend execution needed.",
+      "primary_source_evidence": [
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\pip\\_internal\\pyproject.py",
+          "lines": [
+            105,
+            123
+          ]
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\pip\\_vendor\\pyproject_hooks\\_in_process\\_in_process.py",
+          "lines": [
+            58,
+            75
+          ]
+        },
+        {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\pip\\_vendor\\pyproject_hooks\\_impl.py",
+          "lines": [
+            379,
+            383
+          ]
+        }
+      ]
+    },
+    {
+      "id": "L10-P9-03",
+      "priority": "P2",
+      "status": "OPEN_SOURCE_DIRECT_DEPENDENCY_CLOSURE_GAP_NATIVE_WITNESS_PENDING",
+      "title": "Exact lock-to-wheel equality does not prove direct project requirements are in that lock",
+      "paths": [
+        {
+          "path": "scripts/deploy/build_bundle.py",
+          "lines": [
+            323,
+            374
+          ]
+        },
+        {
+          "path": "deploy/router/release_manifest.py",
+          "lines": [
+            663,
+            685
+          ]
+        }
+      ],
+      "accepted_contract": "engineering9285 / latestexistingPLAN L10append: allrequiredwheels included forfreshvenv; exactonewheelperlockedname/version. No invented installedinventory/omission.",
+      "source_callgraph": [
+        "qualify_project returns exactsourceprojectmetadata/Requires-Dist and sourcepackagebytes",
+        "pack_bundle checks providedlock == snapshotrequirements.lock and keeps returnedmetadata for name/version/source comparison only",
+        "validate_bundle inspects projectname/version and then checks dependencywheels equal only the rows present in parse_lock; projectRequires-Dist/Project.requirements are not compared against those rows"
+      ],
+      "minimal_source_witness": "Start from existing inputs() with dep-a and dep-b required. Remove dep-b row from snapshotrequirements.lock and dep-b wheel from wheelhouse; recompute snapshot identity/spec source binding, retaining sourcepyproject and projectwheel Requires-Dist dep-b==1.0. All current source/lockbyte equality checks and observed==set(locked) conditions hold with dep-a only, so the bundle can pass while missing its directrequireddep-b.",
+      "impact": "A source/lock mismatch can survive this pack/validate boundary; a fresh --no-deps installation is missing a declared directrequirement. Existing repository lockgates/actualpipcheck remain important externalcontrols, and contenthash/callercommitlabel is not a substitute for them. This does not establish a READY or authenticatedsource claim.",
+      "minimal_fix": "Reuse existing parse_lock and the already parsed exact Project.requirements to compare directrequestedname/version pins with locked rows, covering the selectedfullruntime/extra contract. Do not implement a new resolver or infer dependencies from installedenvironment. Transitiveclosure remains existing lockgeneration/gates/actualofflinequalification.",
+      "meaningful_native_witness": "Add the small omitteddirectdep-b fixture above and wrongversion variant, keeping all44originalcases. It must refuse even though snapshot/manifest/wheelhashes are internally consistent. Currentactual36runtime lock/pins remainunchanged."
+    }
+  ],
+  "reviewed_positive_boundaries": [
+    "Strictmanifestrequiredkeys/formatplainint/nativebooldirty/commitshape/treehash/explicitfixedepoch+UTC/boundedimageversion/explicitcoredatabase+market ranges; no actualinstalledDBschema inference.",
+    "FlatASCIIUSTARregularfile-only parsing checks checksum/flags/linkname/prefix/owner/mode, rejects duplicate/nonzero padding/trailer/shortdata, validates cap before slicingmember; no extraction or installpath.",
+    "Strictgeneratedlockgrammar two options/exactpins/hashsets/duplicates; dependencywheelset exact name/version/hash from lock, none omitted from whateverlock was supplied and no extra dependencywheel accepted. Directprojectclosure gap separatelyreported.",
+    "Wheel filenameABI/platform/tags/METADATANameVersion/WHEELversion/purelib/RECORDmembership+hashes validated. Unicode/traversal/absolute/backslash/colon paths, encryptedmembers, symlinks/specialtypes/duplicates refused. ZIPdeclaredsizes verified before reads, but actualinflate safety gap remainsfinding01.",
+    "Projectqualification compares pyproject name/version/Pythonclauses/extras/requirements/entrypoints and every trader/trader_* sourcepackagebyte/resource to wheelcontent exactly; prebuiltbytes cannot silentlysubstitutepackage/source orinvententries.",
+    "Snapshotdirectory is explicitinventory only; canonicalparents/leafnofollow+nonblock/fstatregular/nlink1/inode/bound-before-read/hash checks. Callercommit/archive labels are not authenticatedprovenance; optional archive_sha256 is not independentlyverified bythismodule.",
+    "Offlinebuild is callerLinuxCPython314, exactinstalledbackendversioncheck, freshsource/home staging, fixedsource/directorymtimes, cleanexplicitEnv/PIP_CONFIG_FILE=/dev/null/noindex/nodeps/nobuildisolation/no-cache, closedstdio and300stimeout. Backend-path gap reported; --no-index is not an OSnetwork sandbox, which the callerowns.",
+    "For fixedsource/wheelbytes/epoch, packer sortsfiles/JSON/wheels, fixes uid/gid/mode/mtime/ownerfields, prechecks tarpaddedsize and validates emittedbytes. This proves source-leveldeterministicpacklogic, not measuredtwoofflinewheelbuilds or twoactualcompletepacks.",
+    "No installer, extraction, activation/current-pointer switch, serviceproducer, signingattestation, READY/tradingauthority, or claimedSchemaInventory is present. Existinggates/release/deploy obligations are not replaced."
+  ],
+  "explicit_limits": [
+    "No productfunction or test was imported/executed. All counterexamples are formal sourcecallgraphs, not qualifiednativefailures.",
+    "LocalC:/Python314 zipfile source is primaryimplementationevidence for finding01; exactLinux3.14.8 witness is still ROOTpending. No largezipbomb or unsafe backend executed.",
+    "Localinstalledpip/pyproject_hooks source is primarymechanism evidence for finding02; no package was installed, imported, updated or contacted.",
+    "Contentchecks establish suppliedbyteconsistency only. Git/sourceauthority, ABIbinaryoperability, currentDBschemas, completeofflineexecution, installerhealth and releaseactivation require separatequalifiedproducers/gates.",
+    "First44nativecases pending atreview; existingtests do not witness03 orbackend-path orsmall-declared/large-inflation. Passing44alone would notclose the newfindings.",
+    "All prior independent reviews of unchangedkernel/IMAGE/root4 reusedoutside this scope; no selfreview credit claimed for containercontrolsOWN2."
+  ],
+  "primary_local_source_pins": {
+    "C:\\Python314\\Lib\\zipfile\\__init__.py": "645f16217b1ca64fc4b0a27467ec0f8f0032091053fed2ffd39e4c9cd2678599",
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\pip\\_internal\\pyproject.py": "27eb135aa0be5dfb0a420cfd9b56f2a4c5993c722db121f320dfcd59e2119a13",
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\pip\\_vendor\\pyproject_hooks\\_in_process\\_in_process.py": "a9c5cc866c7ffcc209ab5d201875b7980e1397c772f18cc731c7309cda0a970d",
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Lib\\site-packages\\pip\\_vendor\\pyproject_hooks\\_impl.py": "8d8fab6b19e6c91c81e7baee022b6b25153311ec6e021193a6033282ac7aed9e"
+  },
+  "analysis_interpreter": "3.14.6 (tags/v3.14.6:c63aec6, Jun 10 2026, 10:26:10) [MSC v.1944 64 bit (AMD64)]",
+  "actions": {
+    "source_edits": 0,
+    "native_product_imports_tests_Docker": 0,
+    "Git_Handoff_docs": 0,
+    "network_router_provider_credentials": 0,
+    "writes": [
+      "l10-bundle-v1/review/independent-source-review.json"
+    ]
+  },
+  "ROOT_next": "Preservefrozen570c/2d040/101aa baseline and native44. Recordthreefindings, author narrowlyscoped TESTONLY witnesses beforeproductionrepair/native as ROOT directs; no wholeL10acceptance or inventedREADY. Actualofflinetwo-build/two-pack stillrequired."
+}

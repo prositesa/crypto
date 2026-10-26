@@ -611,6 +611,16 @@ RUNTIME_DB_WAL_AUTOCHECKPOINT_PAGES: Final = int_key(
     le=SQLITE_INT_MAX,
     source="research/runtime.md 9.2, DB-03 (SQLite default)",
 )
+# L8 promotes this existing runtime key; its explicit five-second heartbeat supersedes
+# the older deferred DEPLOYMENT_DESKTOP ten-second proposal. No watchdog/restart key moves.
+RUNTIME_HEARTBEAT_INTERVAL_S: Final = int_key(
+    "runtime.heartbeat.interval_s",
+    default=5,
+    ge=1,
+    source=".cache/linux-design/PLAN.md L8:407 (heartbeat every 5 s; existing key promoted)",
+)
+LINUX_SERVICE_KEYS: Final = (RUNTIME_HEARTBEAT_INTERVAL_S,)
+
 # The harness (the AI command-line tools) runs under its own Linux account on the router, never as
 # root and never as an account of the program: core holds the vault key, portal serves the web
 # page, deploy installs releases (Linux port plan, section 0: trader 1000, core 1001, portal 1002,
@@ -2454,6 +2464,7 @@ REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *AGGREGATE_LAYER_KEYS,
     VENUE_KRAKEN_WS_PING_S,
     *SETTLEMENT_KEYS,
+    *LINUX_SERVICE_KEYS,
 )
 
 

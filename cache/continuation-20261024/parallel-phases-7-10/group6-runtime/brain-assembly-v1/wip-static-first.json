@@ -1,0 +1,43 @@
+[
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "check",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\parallel-phases-7-10\\group6-runtime\\brain-assembly-v1\\ruff-cache",
+      "src/trader/agent/brain/settings.py",
+      "src/trader/agent/brain/budget.py",
+      "src/trader/agent/brain/runtime.py",
+      "src/trader/config/brain_keys.py",
+      "src/trader/config/keys.py",
+      "src/trader_domain/brain_records.py",
+      "tests/unit/config/test_properties.py",
+      "--output-format",
+      "concise"
+    ],
+    "exit": 1,
+    "stdout": "src\\trader\\agent\\brain\\budget.py:33:7: error-suffix-on-exception-name: Exception name `BudgetRefused` should be named with an Error suffix\nsrc\\trader\\agent\\brain\\budget.py:96:19: magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable\nsrc\\trader\\agent\\brain\\budget.py:207:9: complex-structure: `reserve` is too complex (14 > 12)\nsrc\\trader\\agent\\brain\\budget.py:207:9: too-many-branches: Too many branches (13 > 12)\nsrc\\trader\\agent\\brain\\runtime.py:13:29: typing-only-standard-library-import: Move standard library import `collections.abc.Callable` into a type-checking block\nsrc\\trader\\agent\\brain\\runtime.py:13:39: typing-only-standard-library-import: Move standard library import `collections.abc.Mapping` into a type-checking block\nsrc\\trader\\agent\\brain\\runtime.py:24:38: typing-only-first-party-import: Move application import `trader_domain.brain_pack.EvidencePack` into a type-checking block\nsrc\\trader\\agent\\brain\\runtime.py:59:7: error-suffix-on-exception-name: Exception name `RuntimeRefused` should be named with an Error suffix\nsrc\\trader\\agent\\brain\\runtime.py:270:9: complex-structure: `_prepare` is too complex (14 > 12)\nsrc\\trader\\agent\\brain\\runtime.py:270:9: too-many-branches: Too many branches (13 > 12)\nsrc\\trader\\agent\\brain\\runtime.py:497:16: parenthesize-chained-operators: [*] Parenthesize `a and b` expressions when chaining `and` and `or` together, to make the precedence clear\nsrc\\trader\\agent\\brain\\runtime.py:636:26: magic-value-comparison: Magic value used in comparison, consider replacing `3` with a constant variable\nsrc\\trader\\config\\brain_keys.py:55:25: boolean-type-hint-positional-argument: Boolean-typed positional argument in function definition\nsrc\\trader\\config\\brain_keys.py:90:44: boolean-positional-value-in-call: Boolean positional value in function call\nsrc\\trader\\config\\brain_keys.py:103:101: line-too-long: Line too long (125 > 100)\nsrc\\trader\\config\\brain_keys.py:109:56: boolean-positional-value-in-call: Boolean positional value in function call\nsrc\\trader_domain\\brain_records.py:504:16: parenthesize-chained-operators: [*] Parenthesize `a and b` expressions when chaining `and` and `or` together, to make the precedence clear\nFound 17 errors.\n[*] 2 fixable with the `--fix` option (3 hidden fixes can be enabled with the `--unsafe-fixes` option).\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "mypy",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\parallel-phases-7-10\\group6-runtime\\brain-assembly-v1\\mypy-cache",
+      "src/trader/agent/brain/settings.py",
+      "src/trader/agent/brain/budget.py",
+      "src/trader/agent/brain/runtime.py",
+      "src/trader/config/brain_keys.py",
+      "src/trader/config/keys.py",
+      "src/trader_domain/brain_records.py",
+      "tests/unit/config/test_properties.py"
+    ],
+    "exit": 1,
+    "stdout": "src\\trader\\agent\\brain\\settings.py:38: error: Left operand of \"or\" is always false  [redundant-expr]\nsrc\\trader\\agent\\brain\\budget.py:197: error: Too many arguments for \"BudgetView\"  [call-arg]\nFound 2 errors in 2 files (checked 7 source files)\n",
+    "stderr": ""
+  }
+]

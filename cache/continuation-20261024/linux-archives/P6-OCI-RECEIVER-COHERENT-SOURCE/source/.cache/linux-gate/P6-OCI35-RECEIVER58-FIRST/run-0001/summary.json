@@ -1,0 +1,53 @@
+{
+ "label": "P6-OCI35-RECEIVER58-FIRST",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/deploy/test_release_tool.py::test_failed_stage_open_does_not_poison_subsequent_install"
+ ],
+ "started_utc": "2026-10-26T21:29:35.550768+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 66644,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 14.1,
+   "tail": "{\"files\": 1490, \"directories\": 154, \"skipped\": 0}",
+   "files": 1490,
+   "directories": 154,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 8.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 92
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/deploy/test_release_tool.py::test_failed_stage_open_does_not_poison_subsequent_install",
+      "kind": "failed",
+      "fingerprint": "9c028df81bb89d6fc09a0b6844ea8ce4fa5e3d7bc033b7a788023ff8ef252a08",
+      "lines": [
+       "E       AssertionError: failed stage creation left an inventory-poisoning orphan",
+       "E       assert None is not None"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

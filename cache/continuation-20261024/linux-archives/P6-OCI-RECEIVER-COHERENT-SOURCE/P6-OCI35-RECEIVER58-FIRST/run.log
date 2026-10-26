@@ -1,0 +1,50 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_container_checks.py::test_bound_oci_root_identity_is_not_confused_with_child_config tests/unit/deploy/test_container_checks.py::test_oci_c3_covers_bound_metadata_attestation_and_compressed_bytes tests/unit/deploy/test_container_checks.py::test_oci_graph_unknown_tampered_or_ambiguous_identity_is_unqualified tests/unit/deploy/test_container_checks.py::test_legacy_config_identity_cannot_certify_unbound_extra_archive_metadata tests/unit/deploy/test_container_checks.py::test_actual_image_measurement_binds_inspected_root_descriptor_and_rootfs tests/unit/deploy/test_container_checks.py::test_layer_scan_detects_encoded_master_forms_without_extracting tests/unit/deploy/test_container_checks.py::test_archive_config_digest_must_match_selected_image tests/unit/deploy/test_container_checks.py::test_layer_tampering_cannot_keep_selected_image_config_identity tests/unit/deploy/test_container_checks.py::test_valid_diff_id_cannot_hide_canary_in_layer_metadata tests/unit/deploy/test_release_tool.py
+........................................................................ [ 77%]
+....................F                                                    [100%]
+=================================== FAILURES ===================================
+__________ test_failed_stage_open_does_not_poison_subsequent_install ___________
+
+root = <deploy.router.trader_release.Directory object at 0x719212d2e430>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x719212a17bd0>
+
+    def test_failed_stage_open_does_not_poison_subsequent_install(
+        root: release.Directory, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        original = release.Directory.child
+        failed = False
+    
+        def fail_once(
+            directory: release.Directory, name: str, *, group: int | None = None
+        ) -> release.Directory:
+            nonlocal failed
+            if directory is root and name.startswith("stage-") and not failed:
+                failed = True
+                raise OSError(errno.EMFILE, "synthetic stage-open failure")
+            return original(directory, name, group=group)
+    
+        monkeypatch.setattr(release.Directory, "child", fail_once)
+        receiver = release.Receiver(root, UnitCommands(), None, None)
+        data = bundle()
+        with pytest.raises(OSError, match="synthetic stage-open failure"):
+            receiver.install(data)
+        monkeypatch.setattr(release.Directory, "child", original)
+        observed = None
+        try:
+            observed = receiver.install(data)
+        except OSError:
+            pass
+>       assert observed is not None, "failed stage creation left an inventory-poisoning orphan"
+E       AssertionError: failed stage creation left an inventory-poisoning orphan
+E       assert None is not None
+
+tests/unit/deploy/test_release_tool.py:460: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_release_tool.py::test_failed_stage_open_does_not_poison_subsequent_install
+1 failed, 92 passed in 5.95s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T21:29:35.550768+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 66644, "steps": {"snapshot": {"exit": 0, "seconds": 14.1, "tail": "{\"files\": 1490, \"directories\": 154, \"skipped\": 0}", "files": 1490, "directories": 154, "skipped": 0}, "install": {"exit": 0, "seconds": 3.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 8.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 92}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_release_tool.py::test_failed_stage_open_does_not_poison_subsequent_install", "kind": "failed", "fingerprint": "9c028df81bb89d6fc09a0b6844ea8ce4fa5e3d7bc033b7a788023ff8ef252a08", "lines": ["E       AssertionError: failed stage creation left an inventory-poisoning orphan", "E       assert None is not None"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/deploy/test_release_tool.py::test_failed_stage_open_does_not_poison_subsequent_install
+RED P6-OCI35-RECEIVER58-FIRST: pytest-B: 2 finding(s)

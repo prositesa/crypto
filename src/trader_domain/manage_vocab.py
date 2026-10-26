@@ -60,7 +60,7 @@ from itertools import pairwise
 from types import MappingProxyType
 from typing import Final
 
-from trader_domain.exchange_models import PositionDirection
+from trader_domain.exchange_models import PositionDirection, to_decimal
 from trader_domain.risk_intent import MAX_TAKE_PROFITS, IntentAction
 
 # ---------------------------------------------------------------------------------------------
@@ -289,6 +289,8 @@ class HoldNote(StrEnum):
     """The chandelier stop lies through or too near the mark: the old stop stays."""
     AUTO_REDUCE_OFF = "AUTO_REDUCE_OFF"
     """A cluster reduction was asked while ``auto_reduce`` is false (PM-7, Q7)."""
+    FUNDING_UNKNOWN = "FUNDING_UNKNOWN"
+    """Continuous PM-6 lacks complete current publication or cumulative cost facts."""
 
 
 class ReviewOutcome(StrEnum):
@@ -623,6 +625,68 @@ class FundingFacts:
             raise ValueError("the following funding time is after the funding time")
 
 
+class FundingModel(StrEnum):
+    """KR 4.5 funding models; selected from instrument data, not listing venue."""
+
+    DISCRETE = "DISCRETE"
+    CONTINUOUS_HOURLY = "CONTINUOUS_HOURLY"
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ContinuousFundingFacts:
+    """Normalized current hourly publication and adverse trade cost, in USD.
+
+    The producer sums adverse account-log funding since entry and supplies the
+    adverse unrealised funding cost separately. Credits never erase adverse
+    cost. Rates are RELATIVE (never absolute USD fundingRate), capped by the
+    instrument's own observed minimum/maximum. This DTO authenticates no feed.
+    A missing read stays None; zero is an explicit observed value. The market
+    producer resolves documented wire omission/fallback semantics before here.
+    """
+
+    adverse_paid_since_entry_usd: Decimal | None
+    adverse_unrealised_usd: Decimal | None
+    relative_rate: Decimal | None
+    relative_rate_prediction: Decimal | None
+    min_relative_rate: Decimal | None
+    max_relative_rate: Decimal | None
+    published_ns: int | None
+    next_publication_ns: int | None
+
+    def __post_init__(self) -> None:
+        for name in (
+            "adverse_paid_since_entry_usd",
+            "adverse_unrealised_usd",
+            "relative_rate",
+            "relative_rate_prediction",
+            "min_relative_rate",
+            "max_relative_rate",
+        ):
+            value = getattr(self, name)
+            if value is not None:
+                to_decimal(_decimal(value, name))
+        for name in ("adverse_paid_since_entry_usd", "adverse_unrealised_usd"):
+            value = getattr(self, name)
+            if value is not None:
+                _not_negative(value, name)
+        for name in ("published_ns", "next_publication_ns"):
+            value = getattr(self, name)
+            if value is not None:
+                _integer(value, 0, name)
+        if (
+            self.min_relative_rate is not None
+            and self.max_relative_rate is not None
+            and self.min_relative_rate > self.max_relative_rate
+        ):
+            raise ValueError("instrument relative funding minimum exceeds maximum")
+        if (
+            self.published_ns is not None
+            and self.next_publication_ns is not None
+            and self.published_ns >= self.next_publication_ns
+        ):
+            raise ValueError("next funding publication must follow this publication")
+
+
 @dataclass(frozen=True, slots=True, kw_only=True)
 class LiquidationFacts:
     """PM-1 input until the P4 binding: the position's liquidation price and the P4 buffer (a
@@ -656,7 +720,7 @@ class ManageFacts:
     cost_rt: Decimal
     bar_closed: bool
     invalidation: tuple[InvalidationReading, ...]
-    funding: FundingFacts | None
+    funding: FundingFacts | ContinuousFundingFacts | None
     session_close_ns: int | None
     session_close_weekend: bool
     btc_shock_down: bool
@@ -687,8 +751,10 @@ class ManageFacts:
             raise TypeError("the invalidation readings are a tuple")
         for reading in self.invalidation:
             _member(reading, InvalidationReading, "an invalidation reading")
-        if self.funding is not None:
-            _member(self.funding, FundingFacts, "the funding facts")
+        if self.funding is not None and not isinstance(
+            self.funding, FundingFacts | ContinuousFundingFacts
+        ):
+            raise TypeError("the funding facts have a native discrete or continuous model")
         _optional_time(self.session_close_ns, "the session close")
         _integer(self.cluster_longs, 0, "the cluster longs")
         if self.cluster_reduce is not None:

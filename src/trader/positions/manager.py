@@ -23,7 +23,7 @@ from typing import Protocol
 from pydantic import BaseModel, TypeAdapter
 from pydantic_core import PydanticSerializationError
 
-from trader_domain.contract_family import ContractVenue, decimal_text
+from trader_domain.contract_family import decimal_text
 from trader_domain.exchange_models import DECIMAL_MAX_DIGITS
 from trader_domain.manage_eval import (
     after_reduce,
@@ -37,7 +37,10 @@ from trader_domain.manage_eval import (
 )
 from trader_domain.manage_vocab import (
     INTENT_ACTION_OF,
+    ContinuousFundingFacts,
     ExitProfile,
+    FundingFacts,
+    FundingModel,
     ManageAction,
     ManageDecision,
     ManageFacts,
@@ -215,11 +218,14 @@ class ManagedTrade:
     trade_ref: str
     entry: TradeIntent
     profile: ExitProfile
+    funding_model: FundingModel
     filters: ManageFilters
     fill_ns: int
     entry_client_id: str | None = None
 
     def __post_init__(self) -> None:
+        if type(self.funding_model) is not FundingModel:
+            raise TypeError("native observed FundingModel required")
         entry = _checked_intent(self.entry)
         object.__setattr__(self, "profile", _fresh_profile(self.profile))
         object.__setattr__(self, "filters", replace(self.filters))
@@ -594,12 +600,31 @@ class PositionManager:
                 raise ValueError("regressed exchange clock or future market facts")
             if event.expected_state_ver != record.state.state_ver:
                 raise ValueError("a management event belongs to an old position version")
-            if (
-                record.trade.entry.venue is ContractVenue.KRAKEN_PF
-                and event.facts.funding is not None
-            ):
-                raise ValueError("continuous hourly funding requires the KR PM6 facts kernel")
-            facts = replace(event.facts, now_ns=now, bar_closed=event.kind is EventKind.CLOSED_BAR)
+            funding = event.facts.funding
+            model = record.trade.funding_model
+            expected = FundingFacts if model is FundingModel.DISCRETE else ContinuousFundingFacts
+            if funding is not None and type(funding) is not expected:
+                raise ValueError("continuous hourly/discrete facts mismatch observed funding model")
+            if model is FundingModel.CONTINUOUS_HOURLY:
+                if event.kind is not EventKind.FUNDING:
+                    funding = None
+                elif funding is None:
+                    funding = ContinuousFundingFacts(
+                        adverse_paid_since_entry_usd=None,
+                        adverse_unrealised_usd=None,
+                        relative_rate=None,
+                        relative_rate_prediction=None,
+                        min_relative_rate=None,
+                        max_relative_rate=None,
+                        published_ns=None,
+                        next_publication_ns=None,
+                    )
+            facts = replace(
+                event.facts,
+                now_ns=now,
+                bar_closed=event.kind is EventKind.CLOSED_BAR,
+                funding=funding,
+            )
             with localcontext(Context(prec=4 * DECIMAL_MAX_DIGITS, traps=[Inexact])):
                 state = observe_mark(record.state, record.trade.profile, mark=facts.mark, at_ns=now)
                 availability = event.availability

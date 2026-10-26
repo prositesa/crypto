@@ -113,6 +113,7 @@ from trader_domain.manage_vocab import (
     REASON_CATEGORY,
     STYLE_OF,
     ClusterMember,
+    ContinuousFundingFacts,
     EvidenceKind,
     ExitCategory,
     ExitProfile,
@@ -483,12 +484,54 @@ def funding_payment(side: PositionDirection, rate: Decimal, notional: Fraction) 
     return side_sign(side) * Fraction(rate) * notional
 
 
+def continuous_funding_close_due(
+    profile: ExitProfile, state: ManageState, facts: ManageFacts, filters: ManageFilters
+) -> Truth:
+    """KR 4.5 / P10 amendment 4: cumulative adverse cost plus next hourly cost.
+
+    Complete normalized current-publication facts are required. Missing costs,
+    rates, caps or times are UNKNOWN, never an observed zero. The hard fraction
+    alone applies; the discrete pre-funding window and short-hold rule do not.
+    """
+    funding = facts.funding
+    if not isinstance(funding, ContinuousFundingFacts):
+        return Truth.UNKNOWN
+    paid, unrealised = funding.adverse_paid_since_entry_usd, funding.adverse_unrealised_usd
+    rate, predicted = funding.relative_rate, funding.relative_rate_prediction
+    low, high = funding.min_relative_rate, funding.max_relative_rate
+    published, next_publication = funding.published_ns, funding.next_publication_ns
+    if (
+        paid is None
+        or unrealised is None
+        or rate is None
+        or predicted is None
+        or low is None
+        or high is None
+        or published is None
+        or next_publication is None
+    ):
+        return Truth.UNKNOWN
+    if not published <= facts.now_ns < next_publication:
+        return Truth.UNKNOWN
+    sign = side_sign(profile.side)
+    current = min(Fraction(high), max(Fraction(low), Fraction(rate)))
+    prediction = min(Fraction(high), max(Fraction(low), Fraction(predicted)))
+    adverse_next = max(_ZERO, sign * current, sign * prediction)
+    held = Fraction(state.quantity)
+    notional = notional_usd(filters, held, Fraction(facts.mark))
+    total = Fraction(paid) + Fraction(unrealised) + adverse_next * notional
+    budget = risk_usd(profile, filters, held)
+    return Truth.TRUE if total >= Fraction(profile.funding.hard_fraction) * budget else Truth.FALSE
+
+
 def funding_close_due(
     profile: ExitProfile, state: ManageState, facts: ManageFacts, filters: ManageFilters
 ) -> bool:
     """PM-6: inside ``[T_f - tau_f, T_f)``, ``F >= phi_hard R_usd``, or ``F >= phi R_usd`` with the
     hard deadline before the funding after ``T_f``."""
     funding = facts.funding
+    if isinstance(funding, ContinuousFundingFacts):
+        return continuous_funding_close_due(profile, state, facts, filters) is Truth.TRUE
     if funding is None:
         return False
     policy = profile.funding
@@ -1002,6 +1045,11 @@ def decide_manage(
     _liquidation_rule(ctx, candidates, notes)
     _invalidation_rule(ctx, candidates, notes)
     _time_rules(ctx, candidates)
+    if (
+        isinstance(facts.funding, ContinuousFundingFacts)
+        and continuous_funding_close_due(profile, state, facts, filters) is Truth.UNKNOWN
+    ):
+        notes.add(HoldNote.FUNDING_UNKNOWN)
     requested = _cluster_rules(ctx, candidates, notes)
     _protection_rules(ctx, candidates, notes)
     return _assemble(

@@ -226,7 +226,7 @@ P11_POSITIONS_FORBIDDEN = frozenset(
         "httpx2",
         "requests",
         "urllib",
-        "http.client",
+        "http",
         "websockets",
         "subprocess",
         "multiprocessing",

@@ -1,0 +1,121 @@
+{
+ "label": "P17-PORTAL-VIEW-B",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/domain/test_portal_view.py::test_inverse_matches_fraction_sign_symmetry_and_rounding_bound",
+  "failed: tests/unit/domain/test_portal_view.py::test_fmt_signed_fixed_point_and_half_even[12.345-2-+12.35]",
+  "failed: tests/unit/domain/test_portal_view.py::test_fmt_signed_fixed_point_and_half_even[-12.345-2--12.35]",
+  "failed: tests/unit/domain/test_portal_view.py::test_fmt_signed_fixed_point_and_half_even[0.0001-3-+0.000]"
+ ],
+ "started_utc": "2026-10-26T20:02:02.867692+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 65760,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 13.5,
+   "tail": "{\"files\": 1474, \"directories\": 153, \"skipped\": 0}",
+   "files": 1474,
+   "directories": 153,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 4,
+     "passed": 49
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/domain/test_portal_view.py::test_inverse_matches_fraction_sign_symmetry_and_rounding_bound",
+      "kind": "failed",
+      "fingerprint": "2c0178029dd8350456a6c8942f0817064830086a21bdc70f8a2695bdc490956f",
+      "lines": [
+       "E       AssertionError: assert Decimal('-6.6666666666666666666666666666666666666666666666666666666666666666666666666666667E-7') == -Decimal('6.6666666666666666666666666666666666666666666666666666666666666666666666666666667E-7')",
+       "E        +  where Decimal('-6.6666666666666666666666666666666666666666666666666666666666666666666666666666667E-7') = upnl_inverse(-Decimal('0.000001'), Decimal('0.000001'), Decimal('0.000001'), Decimal('0.000003'))",
+       "E       Failing test case: test_inverse_matches_fraction_sign_symmetry_and_rounding_bound(",
+       "E           contracts=int_to_decimal(1),",
+       "E           contract_size=int_to_decimal(1),",
+       "E           entry=int_to_decimal(1),",
+       "E           mark=int_to_decimal(3),",
+       "E       )"
+      ]
+     },
+     {
+      "id": "tests/unit/domain/test_portal_view.py::test_fmt_signed_fixed_point_and_half_even[12.345-2-+12.35]",
+      "kind": "failed",
+      "fingerprint": "21aa742ee71d8cbc1c4ce1bf8c70fe62776f5a3e0c461e1a4b55aafa6bb13dc5",
+      "lines": [
+       "E       AssertionError: assert FormattedNumber(text='+12.34', isolate=True) == FormattedNumber(text='+12.35', isolate=True)",
+       "E",
+       "E         Matching attributes:",
+       "E         ['isolate']",
+       "E         Differing attributes:",
+       "E         ['text']",
+       "E",
+       "E         Drill down into differing attribute text:",
+       "E           text: '+12.34' != '+12.35'",
+       "E           - +12.35",
+       "E           ?      ^",
+       "E           + +12.34",
+       "E           ?      ^"
+      ]
+     },
+     {
+      "id": "tests/unit/domain/test_portal_view.py::test_fmt_signed_fixed_point_and_half_even[-12.345-2--12.35]",
+      "kind": "failed",
+      "fingerprint": "2c0c86d55f518536d166fe5f30de8e8caf4cf71477aad145d65cc8d7c786bd0a",
+      "lines": [
+       "E       AssertionError: assert FormattedNumber(text='-12.34', isolate=True) == FormattedNumber(text='-12.35', isolate=True)",
+       "E",
+       "E         Matching attributes:",
+       "E         ['isolate']",
+       "E         Differing attributes:",
+       "E         ['text']",
+       "E",
+       "E         Drill down into differing attribute text:",
+       "E           text: '-12.34' != '-12.35'",
+       "E           - -12.35",
+       "E           ?      ^",
+       "E           + -12.34",
+       "E           ?      ^"
+      ]
+     },
+     {
+      "id": "tests/unit/domain/test_portal_view.py::test_fmt_signed_fixed_point_and_half_even[0.0001-3-+0.000]",
+      "kind": "failed",
+      "fingerprint": "e43e767ec08a708b6cba287a241024e4a8659915b45a0fc3e67b3db5a9305707",
+      "lines": [
+       "E       AssertionError: assert FormattedNumber(text='0.000', isolate=True) == FormattedNumber(text='+0.000', isolate=True)",
+       "E",
+       "E         Matching attributes:",
+       "E         ['isolate']",
+       "E         Differing attributes:",
+       "E         ['text']",
+       "E",
+       "E         Drill down into differing attribute text:",
+       "E           text: '0.000' != '+0.000'",
+       "E           - +0.000",
+       "E           ? -",
+       "E           + 0.000"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

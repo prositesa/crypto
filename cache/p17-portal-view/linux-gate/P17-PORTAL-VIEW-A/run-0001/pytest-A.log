@@ -1,0 +1,164 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/domain/test_portal_view.py
+..F..................................FF......F.......                    [100%]
+=================================== FAILURES ===================================
+________ test_inverse_matches_fraction_sign_symmetry_and_rounding_bound ________
+
+    @given(
+>       contracts=SIGNED_DECIMALS,
+                   ^^^
+        contract_size=POSITIVE_DECIMALS,
+        entry=POSITIVE_DECIMALS,
+        mark=POSITIVE_DECIMALS,
+    )
+
+tests/unit/domain/test_portal_view.py:57: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+contracts = Decimal('0.000001'), contract_size = Decimal('0.000001')
+entry = Decimal('0.000001'), mark = Decimal('0.000003')
+
+    @given(
+        contracts=SIGNED_DECIMALS,
+        contract_size=POSITIVE_DECIMALS,
+        entry=POSITIVE_DECIMALS,
+        mark=POSITIVE_DECIMALS,
+    )
+    def test_inverse_matches_fraction_sign_symmetry_and_rounding_bound(
+        contracts: Decimal, contract_size: Decimal, entry: Decimal, mark: Decimal
+    ) -> None:
+        expected = (
+            Fraction(contracts)
+            * Fraction(contract_size)
+            * (1 / Fraction(entry) - 1 / Fraction(mark))
+        )
+        actual = upnl_inverse(contracts, contract_size, entry, mark)
+        error = abs(Fraction(actual) - expected)
+        assert error <= max(Fraction(1), abs(expected)) / Fraction(10**70)
+>       assert upnl_inverse(-contracts, contract_size, entry, mark) == -actual
+E       AssertionError: assert Decimal('-6.6666666666666666666666666666666666666666666666666666666666666666666666666666667E-7') == -Decimal('6.6666666666666666666666666666666666666666666666666666666666666666666666666666667E-7')
+E        +  where Decimal('-6.6666666666666666666666666666666666666666666666666666666666666666666666666666667E-7') = upnl_inverse(-Decimal('0.000001'), Decimal('0.000001'), Decimal('0.000001'), Decimal('0.000003'))
+E       Failing test case: test_inverse_matches_fraction_sign_symmetry_and_rounding_bound(
+E           contracts=int_to_decimal(1),
+E           contract_size=int_to_decimal(1),
+E           entry=int_to_decimal(1),
+E           mark=int_to_decimal(3),
+E       )
+
+tests/unit/domain/test_portal_view.py:73: AssertionError
+__________ test_fmt_signed_fixed_point_and_half_even[12.345-2-+12.35] __________
+
+value = '12.345', places = 2, expected = '+12.35'
+
+    @pytest.mark.parametrize(
+        ("value", "places", "expected"),
+        [
+            ("12.345", 2, "+12.35"),
+            ("-12.345", 2, "-12.35"),
+            ("0", 2, "0.00"),
+            ("-0", 2, "0.00"),
+            ("-0.001", 2, "0.00"),
+            ("1.25", 1, "+1.2"),
+            ("1.35", 1, "+1.4"),
+            ("2", 0, "+2"),
+            ("0.0001", 3, "+0.000"),
+        ],
+    )
+    def test_fmt_signed_fixed_point_and_half_even(value: str, places: int, expected: str) -> None:
+        formatted = fmt_signed(D(value), places)
+>       assert formatted == FormattedNumber(text=expected, isolate=True)
+E       AssertionError: assert FormattedNumber(text='+12.34', isolate=True) == FormattedNumber(text='+12.35', isolate=True)
+E         
+E         Matching attributes:
+E         ['isolate']
+E         Differing attributes:
+E         ['text']
+E         
+E         Drill down into differing attribute text:
+E           text: '+12.34' != '+12.35'
+E           - +12.35
+E           ?      ^
+E           + +12.34
+E           ?      ^
+
+tests/unit/domain/test_portal_view.py:192: AssertionError
+_________ test_fmt_signed_fixed_point_and_half_even[-12.345-2--12.35] __________
+
+value = '-12.345', places = 2, expected = '-12.35'
+
+    @pytest.mark.parametrize(
+        ("value", "places", "expected"),
+        [
+            ("12.345", 2, "+12.35"),
+            ("-12.345", 2, "-12.35"),
+            ("0", 2, "0.00"),
+            ("-0", 2, "0.00"),
+            ("-0.001", 2, "0.00"),
+            ("1.25", 1, "+1.2"),
+            ("1.35", 1, "+1.4"),
+            ("2", 0, "+2"),
+            ("0.0001", 3, "+0.000"),
+        ],
+    )
+    def test_fmt_signed_fixed_point_and_half_even(value: str, places: int, expected: str) -> None:
+        formatted = fmt_signed(D(value), places)
+>       assert formatted == FormattedNumber(text=expected, isolate=True)
+E       AssertionError: assert FormattedNumber(text='-12.34', isolate=True) == FormattedNumber(text='-12.35', isolate=True)
+E         
+E         Matching attributes:
+E         ['isolate']
+E         Differing attributes:
+E         ['text']
+E         
+E         Drill down into differing attribute text:
+E           text: '-12.34' != '-12.35'
+E           - -12.35
+E           ?      ^
+E           + -12.34
+E           ?      ^
+
+tests/unit/domain/test_portal_view.py:192: AssertionError
+__________ test_fmt_signed_fixed_point_and_half_even[0.0001-3-+0.000] __________
+
+value = '0.0001', places = 3, expected = '+0.000'
+
+    @pytest.mark.parametrize(
+        ("value", "places", "expected"),
+        [
+            ("12.345", 2, "+12.35"),
+            ("-12.345", 2, "-12.35"),
+            ("0", 2, "0.00"),
+            ("-0", 2, "0.00"),
+            ("-0.001", 2, "0.00"),
+            ("1.25", 1, "+1.2"),
+            ("1.35", 1, "+1.4"),
+            ("2", 0, "+2"),
+            ("0.0001", 3, "+0.000"),
+        ],
+    )
+    def test_fmt_signed_fixed_point_and_half_even(value: str, places: int, expected: str) -> None:
+        formatted = fmt_signed(D(value), places)
+>       assert formatted == FormattedNumber(text=expected, isolate=True)
+E       AssertionError: assert FormattedNumber(text='0.000', isolate=True) == FormattedNumber(text='+0.000', isolate=True)
+E         
+E         Matching attributes:
+E         ['isolate']
+E         Differing attributes:
+E         ['text']
+E         
+E         Drill down into differing attribute text:
+E           text: '0.000' != '+0.000'
+E           - +0.000
+E           ? -
+E           + 0.000
+
+tests/unit/domain/test_portal_view.py:192: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/domain/test_portal_view.py::test_inverse_matches_fraction_sign_symmetry_and_rounding_bound
+FAILED tests/unit/domain/test_portal_view.py::test_fmt_signed_fixed_point_and_half_even[12.345-2-+12.35]
+FAILED tests/unit/domain/test_portal_view.py::test_fmt_signed_fixed_point_and_half_even[-12.345-2--12.35]
+FAILED tests/unit/domain/test_portal_view.py::test_fmt_signed_fixed_point_and_half_even[0.0001-3-+0.000]
+4 failed, 49 passed in 0.60s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T20:01:24.949330+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 65020, "steps": {"snapshot": {"exit": 0, "seconds": 30.5, "tail": "{\"files\": 1474, \"directories\": 153, \"skipped\": 0}", "files": 1474, "directories": 153, "skipped": 0}, "install": {"exit": 0, "seconds": 3.3, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 2.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 49}, "deselected": 0, "failures": [{"id": "tests/unit/domain/test_portal_view.py::test_inverse_matches_fraction_sign_symmetry_and_rounding_bound", "kind": "failed", "fingerprint": "2c0178029dd8350456a6c8942f0817064830086a21bdc70f8a2695bdc490956f", "lines": ["E       AssertionError: assert Decimal('-6.6666666666666666666666666666666666666666666666666666666666666666666666666666667E-7') == -Decimal('6.6666666666666666666666666666666666666666666666666666666666666666666666666666667E-7')", "E        +  where Decimal('-6.6666666666666666666666666666666666666666666666666666666666666666666666666666667E-7') = upnl_inverse(-Decimal('0.000001'), Decimal('0.000001'), Decimal('0.000001'), Decimal('0.000003'))", "E       Failing test case: test_inverse_matches_fraction_sign_symmetry_and_rounding_bound(", "E           contracts=int_to_decimal(1),", "E           contract_size=int_to_decimal(1),", "E           entry=int_to_decimal(1),", "E           mark=int_to_decimal(3),", "E       )"]}, {"id": "tests/unit/domain/test_portal_view.py::test_fmt_signed_fixed_point_and_half_even[12.345-2-+12.35]", "kind": "failed", "fingerprint": "21aa742ee71d8cbc1c4ce1bf8c70fe62776f5a3e0c461e1a4b55aafa6bb13dc5", "lines": ["E       AssertionError: assert FormattedNumber(text='+12.34', isolate=True) == FormattedNumber(text='+12.35', isolate=True)", "E", "E         Matching attributes:", "E         ['isolate']", "E         Differing attributes:", "E         ['text']", "E", "E         Drill down into differing attribute text:", "E           text: '+12.34' != '+12.35'", "E           - +12.35", "E           ?      ^", "E           + +12.34", "E           ?      ^"]}, {"id": "tests/unit/domain/test_portal_view.py::test_fmt_signed_fixed_point_and_half_even[-12.345-2--12.35]", "kind": "failed", "fingerprint": "2c0c86d55f518536d166fe5f30de8e8caf4cf71477aad145d65cc8d7c786bd0a", "lines": ["E       AssertionError: assert FormattedNumber(text='-12.34', isolate=True) == FormattedNumber(text='-12.35', isolate=True)", "E", "E         Matching attributes:", "E         ['isolate']", "E         Differing attributes:", "E         ['text']", "E", "E         Drill down into differing attribute text:", "E           text: '-12.34' != '-12.35'", "E           - -12.35", "E           ?      ^", "E           + -12.34", "E           ?      ^"]}, {"id": "tests/unit/domain/test_portal_view.py::test_fmt_signed_fixed_point_and_half_even[0.0001-3-+0.000]", "kind": "failed", "fingerprint": "e43e767ec08a708b6cba287a241024e4a8659915b45a0fc3e67b3db5a9305707", "lines": ["E       AssertionError: assert FormattedNumber(text='0.000', isolate=True) == FormattedNumber(text='+0.000', isolate=True)", "E", "E         Matching attributes:", "E         ['isolate']", "E         Differing attributes:", "E         ['text']", "E", "E         Drill down into differing attribute text:", "E           text: '0.000' != '+0.000'", "E           - +0.000", "E           ? -", "E           + 0.000"]}], "skips": {}}}}}

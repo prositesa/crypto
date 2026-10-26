@@ -1,0 +1,362 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== ruff-check: ruff check .
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> src/trader_domain/portal_view.py:17:1
+   |
+15 |   """
+16 |
+17 | / from dataclasses import dataclass
+18 | | from decimal import Context, Decimal, ROUND_HALF_EVEN
+19 | | from enum import StrEnum
+20 | | from fractions import Fraction
+21 | | from typing import Final, Literal, Self
+   | |_______________________________________^
+22 |
+23 |   CALCULATION_PRECISION: Final = 80
+   |
+help: Organize imports
+   |
+17 | from dataclasses import dataclass
+   - from decimal import Context, Decimal, ROUND_HALF_EVEN
+18 + from decimal import ROUND_HALF_EVEN, Context, Decimal
+19 | from enum import StrEnum
+   |
+
+line-too-long: Line too long (102 > 100)
+   --> src/trader_domain/portal_view.py:178:101
+    |
+176 |         threshold = _integer(stale_ms, "stale_ms", minimum=1)
+177 |         age = now - source
+178 |         return cls(as_of_ms=source, age_ms=age, stale_ms=threshold, status=_status_of(age, threshold))
+    |                                                                                                     ^^
+179 |
+180 |     @property
+    |
+
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests/unit/domain/test_portal_view.py:105:24
+    |
+103 | )
+104 | def test_invalid_financial_domains_are_refused(function: Any, arguments: tuple[Any, ...]) -> None:
+105 |     with pytest.raises(ValueError):
+    |                        ^^^^^^^^^^
+106 |         function(*arguments)
+    |
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+   --> tests/unit/domain/test_portal_view.py:114:18
+    |
+112 | )
+113 | def test_binary_or_non_finite_money_is_refused(bad: object) -> None:
+114 |     value = cast(Any, bad)
+    |                  ^^^
+115 |     with pytest.raises(ValueError):
+116 |         upnl_linear(value, D("100"), D("125"))
+    |
+help: Add quotes
+    |
+113 | def test_binary_or_non_finite_money_is_refused(bad: object) -> None:
+    -     value = cast(Any, bad)
+114 +     value = cast("Any", bad)
+115 |     with pytest.raises(ValueError):
+    |
+
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests/unit/domain/test_portal_view.py:115:24
+    |
+113 | def test_binary_or_non_finite_money_is_refused(bad: object) -> None:
+114 |     value = cast(Any, bad)
+115 |     with pytest.raises(ValueError):
+    |                        ^^^^^^^^^^
+116 |         upnl_linear(value, D("100"), D("125"))
+    |
+
+set-attr-with-constant: [*] Do not call `setattr` with a constant attribute value. It is not any safer than normal property access.
+   --> tests/unit/domain/test_portal_view.py:125:9
+    |
+123 |     assert received.net == D("100")
+124 |     with pytest.raises(FrozenInstanceError):
+125 |         setattr(paid, "gross", D(0))
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Replace `setattr` with assignment
+    |
+124 |     with pytest.raises(FrozenInstanceError):
+    -         setattr(paid, "gross", D(0))
+125 +         paid.gross = D(0)
+126 |
+    |
+
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests/unit/domain/test_portal_view.py:132:24
+    |
+130 |     values = {"gross": D("1"), "commission": D(0), "funding": D(0), "slippage": D(0)}
+131 |     values[field] = D("-0.01")
+132 |     with pytest.raises(ValueError):
+    |                        ^^^^^^^^^^
+133 |         NetPnl(**cast(Any, values))
+    |
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+   --> tests/unit/domain/test_portal_view.py:133:23
+    |
+131 |     values[field] = D("-0.01")
+132 |     with pytest.raises(ValueError):
+133 |         NetPnl(**cast(Any, values))
+    |                       ^^^
+help: Add quotes
+    |
+132 |     with pytest.raises(ValueError):
+    -         NetPnl(**cast(Any, values))
+133 +         NetPnl(**cast("Any", values))
+134 |
+    |
+
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests/unit/domain/test_portal_view.py:137:24
+    |
+136 | def test_net_pnl_refuses_non_native_values() -> None:
+137 |     with pytest.raises(ValueError):
+    |                        ^^^^^^^^^^
+138 |         NetPnl(gross=cast(Any, 1.0), commission=D(0), funding=D(0), slippage=D(0))
+    |
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+   --> tests/unit/domain/test_portal_view.py:138:27
+    |
+136 | def test_net_pnl_refuses_non_native_values() -> None:
+137 |     with pytest.raises(ValueError):
+138 |         NetPnl(gross=cast(Any, 1.0), commission=D(0), funding=D(0), slippage=D(0))
+    |                           ^^^
+help: Add quotes
+    |
+137 |     with pytest.raises(ValueError):
+    -         NetPnl(gross=cast(Any, 1.0), commission=D(0), funding=D(0), slippage=D(0))
+138 +         NetPnl(gross=cast("Any", 1.0), commission=D(0), funding=D(0), slippage=D(0))
+139 |
+    |
+
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests/unit/domain/test_portal_view.py:152:24
+    |
+150 | @pytest.mark.parametrize("bad", [-1, 1.0, True, "1", None])
+151 | def test_trading_day_refuses_invalid_timestamps(bad: object) -> None:
+152 |     with pytest.raises(ValueError):
+    |                        ^^^^^^^^^^
+153 |         trading_day_bounds(cast(Any, bad))
+    |
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+   --> tests/unit/domain/test_portal_view.py:153:33
+    |
+151 | def test_trading_day_refuses_invalid_timestamps(bad: object) -> None:
+152 |     with pytest.raises(ValueError):
+153 |         trading_day_bounds(cast(Any, bad))
+    |                                 ^^^
+help: Add quotes
+    |
+152 |     with pytest.raises(ValueError):
+    -         trading_day_bounds(cast(Any, bad))
+153 +         trading_day_bounds(cast("Any", bad))
+154 |
+    |
+
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests/unit/domain/test_portal_view.py:166:24
+    |
+165 | def test_age_record_cannot_claim_a_contradictory_status() -> None:
+166 |     with pytest.raises(ValueError):
+    |                        ^^^^^^^^^^
+167 |         AgeState(as_of_ms=1_000, age_ms=-1, stale_ms=1_000, status=AgeStatus.FRESH)
+    |
+
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests/unit/domain/test_portal_view.py:172:24
+    |
+170 | @pytest.mark.parametrize("bad", [0, -1, 1.0, True, None])
+171 | def test_age_refuses_invalid_stale_threshold(bad: object) -> None:
+172 |     with pytest.raises(ValueError):
+    |                        ^^^^^^^^^^
+173 |         AgeState.of(1_000, 1_001, cast(Any, bad))
+    |
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+   --> tests/unit/domain/test_portal_view.py:173:40
+    |
+171 | def test_age_refuses_invalid_stale_threshold(bad: object) -> None:
+172 |     with pytest.raises(ValueError):
+173 |         AgeState.of(1_000, 1_001, cast(Any, bad))
+    |                                        ^^^
+help: Add quotes
+    |
+172 |     with pytest.raises(ValueError):
+    -         AgeState.of(1_000, 1_001, cast(Any, bad))
+173 +         AgeState.of(1_000, 1_001, cast("Any", bad))
+174 |
+    |
+
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests/unit/domain/test_portal_view.py:197:24
+    |
+195 | @pytest.mark.parametrize("bad", [-1, 1.0, True, "2", None])
+196 | def test_fmt_signed_refuses_invalid_places(bad: object) -> None:
+197 |     with pytest.raises(ValueError):
+    |                        ^^^^^^^^^^
+198 |         fmt_signed(D("1"), cast(Any, bad))
+    |
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+   --> tests/unit/domain/test_portal_view.py:198:33
+    |
+196 | def test_fmt_signed_refuses_invalid_places(bad: object) -> None:
+197 |     with pytest.raises(ValueError):
+198 |         fmt_signed(D("1"), cast(Any, bad))
+    |                                 ^^^
+help: Add quotes
+    |
+197 |     with pytest.raises(ValueError):
+    -         fmt_signed(D("1"), cast(Any, bad))
+198 +         fmt_signed(D("1"), cast("Any", bad))
+199 |
+    |
+
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests/unit/domain/test_portal_view.py:202:24
+    |
+201 | def test_formatted_number_requires_printable_ascii_and_isolation() -> None:
+202 |     with pytest.raises(ValueError):
+    |                        ^^^^^^^^^^
+203 |         FormattedNumber(text="١")
+204 |     with pytest.raises(ValueError):
+    |
+
+ambiguous-unicode-character-string: String contains ambiguous `١` (ARABIC-INDIC DIGIT ONE). Did you mean `l` (LATIN SMALL LETTER L)?
+   --> tests/unit/domain/test_portal_view.py:203:31
+    |
+201 | def test_formatted_number_requires_printable_ascii_and_isolation() -> None:
+202 |     with pytest.raises(ValueError):
+203 |         FormattedNumber(text="١")
+    |                               ^
+204 |     with pytest.raises(ValueError):
+205 |         FormattedNumber(text="1", isolate=cast(Any, False))
+    |
+
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests/unit/domain/test_portal_view.py:204:24
+    |
+202 |     with pytest.raises(ValueError):
+203 |         FormattedNumber(text="١")
+204 |     with pytest.raises(ValueError):
+    |                        ^^^^^^^^^^
+205 |         FormattedNumber(text="1", isolate=cast(Any, False))
+    |
+
+runtime-cast-value: [*] Add quotes to type expression in `typing.cast()`
+   --> tests/unit/domain/test_portal_view.py:205:48
+    |
+203 |         FormattedNumber(text="١")
+204 |     with pytest.raises(ValueError):
+205 |         FormattedNumber(text="1", isolate=cast(Any, False))
+    |                                                ^^^
+help: Add quotes
+    |
+204 |     with pytest.raises(ValueError):
+    -         FormattedNumber(text="1", isolate=cast(Any, False))
+205 +         FormattedNumber(text="1", isolate=cast("Any", False))
+206 |
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests/unit/domain/test_portal_view.py:205:53
+    |
+203 |         FormattedNumber(text="١")
+204 |     with pytest.raises(ValueError):
+205 |         FormattedNumber(text="1", isolate=cast(Any, False))
+    |                                                     ^^^^^
+
+Found 22 errors.
+[*] 9 fixable with the `--fix` option.
+===== ruff-format: ruff format --check .
+unformatted: File would be reformatted
+   --> src/trader_domain/portal_view.py:178:20
+    |
+177 |         age = now - source
+    -         return cls(as_of_ms=source, age_ms=age, stale_ms=threshold, status=_status_of(age, threshold))
+178 +         return cls(
+179 +             as_of_ms=source, age_ms=age, stale_ms=threshold, status=_status_of(age, threshold)
+180 +         )
+181 |
+    |
+
+unformatted: File would be reformatted
+  --> tests/unit/domain/test_portal_view.py:66:28
+   |
+65 |     expected = (
+   -         Fraction(contracts)
+   -         * Fraction(contract_size)
+   -         * (1 / Fraction(entry) - 1 / Fraction(mark))
+66 +         Fraction(contracts) * Fraction(contract_size) * (1 / Fraction(entry) - 1 / Fraction(mark))
+67 |     )
+   |
+
+2 files would be reformatted, 1093 files already formatted
+===== mypy: mypy --strict
+src/trader_domain/portal_view.py:223: error: Argument 1 to "abs" has incompatible type "Literal['n', 'N', 'F'] | int"; expected "SupportsAbs[int]"  [arg-type]
+Found 1 error in 1 file (checked 1070 source files)
+===== lint-imports: lint-imports --cache-dir .cache/import-linter-linux
+
+╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐
+╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │
+ ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗
+ ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝
+╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║
+╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝
+  └──▶║║                    ▲ 
+      ╚╝────────────────────┘
+
+
+---------
+Contracts
+---------
+
+Analyzed 437 files, 3611 dependencies.
+--------------------------------------
+
+AR-R-01: satellite processes never import the process core KEPT
+AR-R-01: satellite processes do not import each other KEPT
+AR-D-01: trader_domain (L0) imports no other project package KEPT
+SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+AR-R-01: engines never import adapters KEPT
+AR-R-01: SQL lives in the store package only KEPT
+AR-B-01: credential backends stay within the admin package KEPT
+AR-D-01: core sub-packages form no import cycle KEPT
+AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+AR-D-06: only the transport package speaks WebSocket KEPT
+AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+AR-P-04: the risk engine imports no other core package and no satellite KEPT
+AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT
+AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT
+AR-MV: the four venue adapters do not import each other KEPT
+AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT
+AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT
+AR-SB-01: the safe box imports no trader package KEPT
+AR-SB-02: no trader package imports the safe box KEPT
+AR-SB-03: outside the safe box nothing signs, seals or mails KEPT
+AR-B-01: cipher and KDF primitives stay in admin KEPT
+AR-P-05: dispatch and emergency never reach durable services or engines KEPT
+AR-P-05: protection and reconciliation never call the risk engine KEPT
+AR-P-05: only the service composes the private Binance faces KEPT
+AR-P-05: simulation and paper never reach Binance or a database KEPT
+AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT
+AR-B-10: the Core brain stays within its declared import boundary KEPT
+AR-P-10: intelligence imports only its own package and L0 ports KEPT
+AR-P-10: plans import only their own package and L0 ports KEPT
+AR-P-10: only the service composes intelligence and plans KEPT
+
+Contracts: 32 kept, 0 broken.
+===== lock-verify: python -I scripts/lock.py verify
+lock files: OK
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T20:04:53.249114+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 156120, "steps": {"snapshot": {"exit": 0, "seconds": 10.3, "tail": "{\"files\": 1474, \"directories\": 153, \"skipped\": 0}", "files": 1474, "directories": 153, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "ruff-check": {"exit": 1, "seconds": 0.3, "tail": "    |                               ^\n204 |     with pytest.raises(ValueError):\n205 |         FormattedNumber(text=\"1\", isolate=cast(Any, False))\n    |\n\npytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception\n   --> tests/unit/domain/test_portal_view.py:204:24\n    |\n202 |     with pytest.raises(ValueError):\n203 |         FormattedNumber(text=\"\u0661\")\n204 |     with pytest.raises(ValueError):\n    |                        ^^^^^^^^^^\n205 |         FormattedNumber(text=\"1\", isolate=cast(Any, False))\n    |\n\nruntime-cast-value: [*] Add quotes to type expression in `typing.cast()`\n   --> tests/unit/domain/test_portal_view.py:205:48\n    |\n203 |         FormattedNumber(text=\"\u0661\")\n204 |     with pytest.raises(ValueError):\n205 |         FormattedNumber(text=\"1\", isolate=cast(Any, False))\n    |                                                ^^^\nhelp: Add quotes\n    |\n204 |     with pytest.raises(ValueError):\n    -         FormattedNumber(text=\"1\", isolate=cast(Any, False))\n205 +         FormattedNumber(text=\"1\", isolate=cast(\"Any\", False))\n206 |\n    |\n\nboolean-positional-value-in-call: Boolean positional value in function call\n   --> tests/unit/domain/test_portal_view.py:205:53\n    |\n203 |         FormattedNumber(text=\"\u0661\")\n204 |     with pytest.raises(ValueError):\n205 |         FormattedNumber(text=\"1\", isolate=cast(Any, False))\n    |                                                     ^^^^^\n\nFound 22 errors.\n[*] 9 fixable with the `--fix` option."}, "ruff-format": {"exit": 1, "seconds": 0.1, "tail": "unformatted: File would be reformatted\n   --> src/trader_domain/portal_view.py:178:20\n    |\n177 |         age = now - source\n    -         return cls(as_of_ms=source, age_ms=age, stale_ms=threshold, status=_status_of(age, threshold))\n178 +         return cls(\n179 +             as_of_ms=source, age_ms=age, stale_ms=threshold, status=_status_of(age, threshold)\n180 +         )\n181 |\n    |\n\nunformatted: File would be reformatted\n  --> tests/unit/domain/test_portal_view.py:66:28\n   |\n65 |     expected = (\n   -         Fraction(contracts)\n   -         * Fraction(contract_size)\n   -         * (1 / Fraction(entry) - 1 / Fraction(mark))\n66 +         Fraction(contracts) * Fraction(contract_size) * (1 / Fraction(entry) - 1 / Fraction(mark))\n67 |     )\n   |\n\n2 files would be reformatted, 1093 files already formatted"}, "mypy": {"exit": 1, "seconds": 2.3, "tail": "src/trader_domain/portal_view.py:223: error: Argument 1 to \"abs\" has incompatible type \"Literal['n', 'N', 'F'] | int\"; expected \"SupportsAbs[int]\"  [arg-type]\nFound 1 error in 1 file (checked 1070 source files)", "errors": [{"file": "src/trader_domain/portal_view.py", "line": 223, "code": "arg-type", "message": "Argument 1 to \"abs\" has incompatible type \"Literal['n', 'N', 'F'] | int\"; expected \"SupportsAbs[int]\""}]}, "lint-imports": {"exit": 0, "seconds": 2.2, "tail": "Contracts\n---------\n\nAnalyzed 437 files, 3611 dependencies.\n--------------------------------------\n\nAR-R-01: satellite processes never import the process core KEPT\nAR-R-01: satellite processes do not import each other KEPT\nAR-D-01: trader_domain (L0) imports no other project package KEPT\nSW-4: shim, harness, lab and the shared domain never import a database library KEPT\nAR-B-01: satellite processes and the shared domain hold no credentials KEPT\nAR-R-01: engines never import adapters KEPT\nAR-R-01: SQL lives in the store package only KEPT\nAR-B-01: credential backends stay within the admin package KEPT\nAR-D-01: core sub-packages form no import cycle KEPT\nAR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\nAR-D-08: market data imports L0 ports, never adapters, admin or config KEPT\nAR-D-06: only the transport package speaks WebSocket KEPT\nAR-T-03: keyring is not used anywhere (CRED-04) KEPT\nAR-P-04: the risk engine imports no other core package and no satellite KEPT\nAR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\nAR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\nAR-MV: the four venue adapters do not import each other KEPT\nAR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT\nAR-D-06: the Kraken adapter does not speak WebSocket itself KEPT\nAR-SB-01: the safe box imports no trader package KEPT\nAR-SB-02: no trader package imports the safe box KEPT\nAR-SB-03: outside the safe box nothing signs, seals or mails KEPT\nAR-B-01: cipher and KDF primitives stay in admin KEPT\nAR-P-05: dispatch and emergency never reach durable services or engines KEPT\nAR-P-05: protection and reconciliation never call the risk engine KEPT\nAR-P-05: only the service composes the private Binance faces KEPT\nAR-P-05: simulation and paper never reach Binance or a database KEPT\nAR-P-05: AI-facing code ends at an intent and never reaches execution KEPT\nAR-B-10: the Core brain stays within its declared import boundary KEPT\nAR-P-10: intelligence imports only its own package and L0 ports KEPT\nAR-P-10: plans import only their own package and L0 ports KEPT\nAR-P-10: only the service composes intelligence and plans KEPT\n\nContracts: 32 kept, 0 broken."}, "lock-verify": {"exit": 0, "seconds": 0.6, "tail": "lock files: OK"}}}

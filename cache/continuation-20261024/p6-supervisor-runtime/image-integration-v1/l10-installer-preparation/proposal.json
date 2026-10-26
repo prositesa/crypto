@@ -1,0 +1,218 @@
+{
+  "status": "SOURCE_BOUND_IMPLEMENTATION_PROPOSAL_ONLY_NO_CLAIM_OR_SOURCE_EDIT",
+  "basis": {
+    "inventory_sha256": "da554bb2f5151a99faaecabaeb87ed6c6d0d01ab5ee7f9b923f499f038e4a842",
+    "plan": "L10linuxPLAN482-502 +accepted engineering872-914",
+    "reuse": "Reuse current release_manifest.validate_bundle/check_compatibility, build_bundle qualification/pack/offline build, L8selfcheck and native guard, existing Core service/health wire, L9 native supervisor/core_service/wrapper APIs. No parallel validators/vault design/READY token."
+  },
+  "smallest_next_packet": {
+    "worker_source": [
+      "NEW deploy/router/trader_release.py",
+      "NEW tests/unit/deploy/test_release_tool.py"
+    ],
+    "scope": "Implement real stdlib release receiver and candidate transaction: boundedstdin, existing strict bundle validator/compatibility call, safe owned staging/offline install/compile, exact metadata-selfcheck port invocation, atomic publish only on actual selfcheck PASS, status/list/have and typed activation/rollback decision data. CLI refuses missing privileged/fact owner; unit ports do not become runtime authority. This is a meaningful source continuation while ROOT integrates native seams.",
+    "not_a_claim": "No file owned or edited by this proposal. ROOT must publish exact disjoint claim before implementation.",
+    "actual_install_boundary": "Under deployUID1003, artifact staging/venv build are real. Native selfcheck requires a root broker to execute the exact verified candidate selfcheck as coreUID1001 with no key FD. If broker/facts unavailable or selfcheck REFUSED, retain/delete only owned staging according to receipt and do not publish installed/current. A successful artifact stage may be recorded as STAGED, never INSTALLED or READY."
+  },
+  "installer_transaction": [
+    {
+      "step": 1,
+      "action": "Parse SSH_ORIGINAL_COMMAND with closed grammar: status/list/have<sha>/install/activate<version>/rollback/prune--keepN/logs/backup/pair; implement only actually supported verbs and fixed refusal for remaining ones. No shell evaluation, caller path/argv/UID/config override or secret-bearing argument. Native deploy UID and roots fixed by IMAGE ownership. Existing ForceCommand remains Root controlled until integration."
+    },
+    {
+      "step": 2,
+      "action": "Acquire a single owned no-follow release transaction lock; inspect /data/releases and /data/inbox plus ancestors/modes/native owners. Read stdin under existing MAX_BUNDLE and validate entire immutable bytes with existing validate_bundle; do not tar.extractall. Reuse flat safe names/hash bounds/lock-to-wheel match, including repaired metadata requirements/target checks."
+    },
+    {
+      "step": 3,
+      "action": "Obtain actual receiver image version/ABI/glibc and application schema facts from explicit trusted owner. Invoke check_compatibility. Missing schema/image/target facts is UNKNOWN/HOLD, not schema0 or default current version. Existing Core/store has no schema-version producer yet. Artifact-only validation can be tested independently of this hold."
+    },
+    {
+      "step": 4,
+      "action": "Write validated members with exclusive/no-follow file descriptors inside owned unique staging under releases (same filesystem for atomic rename), fsync before commit. Retain exact manifest/bundle hash and source identity. Refuse existing version with differing bytes; do not overwrite or rebase. Current source version0.0.0.dev0 is actual metadata, not proof it is installed. Core must be able to traverse only the verified candidate for metadata selfcheck, while trader cannot write it."
+    },
+    {
+      "step": 5,
+      "action": "Create candidate venv from actual local cp314 interpreter and install complete approved wheelhouse offline with no-index/only-binary/require-hashes/no-deps. Existing lock excludes project wheel, so build an ephemeral installer requirements input containing unchanged dependency lock lines plus exact project_name==version and manifest project hash. Install both under one hash-enforced call; never a second unhashed project-wheel install. No pip upgrade/network/build fallback."
+    },
+    {
+      "step": 6,
+      "action": "Byte-compile installed packages with candidate interpreter. Invoke actual trader.sys.service.selfcheck --bootstrap /etc/trader/bootstrap.toml through native root-owned coreUID1001 execution, clean fixed env/no key FD, fixed timeout and sanitized closed result. The child must be actual installed candidate code; fake callback PASS is unit-only data. Empty vault yields actual REFUSED and no publication."
+    },
+    {
+      "step": 7,
+      "action": "After exact PASS, verify unchanged ownership/identity/hashes and commit candidate directory with same-filesystem atomic rename plus directory fsync. Expose installed receipt distinct from active pointer. Prove Python imports/sys.prefix work after rename; stdlib venv console scripts are not generally relocatable. Current project has no console scripts and actual runtime uses venv/bin/python -m, so do not rely on staging shebang executables or claim generic relocatability."
+    }
+  ],
+  "proposed_runtime_command_templates_not_executed": [
+    {
+      "step": "venv",
+      "argv": [
+        "/usr/local/bin/python3",
+        "-I",
+        "-m",
+        "venv",
+        "--copies",
+        "<owned-stage>/venv"
+      ],
+      "meaning": "Actual local image interpreter; verify target first; no bootstrapping from host Windows Python."
+    },
+    {
+      "step": "install",
+      "argv": [
+        "<stage>/venv/bin/python",
+        "-I",
+        "-m",
+        "pip",
+        "--isolated",
+        "install",
+        "--no-index",
+        "--only-binary=:all:",
+        "--require-hashes",
+        "--no-deps",
+        "--no-cache-dir",
+        "--find-links",
+        "<stage>/packages",
+        "-r",
+        "<stage>/install.requirements"
+      ],
+      "meaning": "Hash-bound exact project+runtime wheels. Explicit clean env; no external index/config-derived upgrade. Generated requirements are metadata from validated manifest/lock, not a product configuration file."
+    },
+    {
+      "step": "compile",
+      "argv": [
+        "<stage>/venv/bin/python",
+        "-I",
+        "-m",
+        "compileall",
+        "-q",
+        "<stage>/venv/lib/python3.14/site-packages"
+      ],
+      "meaning": "Actual byte compilation; closed error/digest receipts only."
+    },
+    {
+      "step": "selfcheck",
+      "argv": [
+        "<candidate>/venv/bin/python",
+        "-I",
+        "-B",
+        "-m",
+        "trader.sys.service.selfcheck",
+        "--bootstrap",
+        "/etc/trader/bootstrap.toml"
+      ],
+      "meaning": "Native UID1001 via root broker, never direct deployUID1003. No FD3."
+    }
+  ],
+  "fresh_bootstrap_and_initialization": {
+    "order": [
+      "Validate and stage actual release artifact first; no dummy vault file.",
+      "Existing native vault init may initialize a genuinely missing vault only through the separate explicitly trusted ROOT wrapper flow using delivered FD3 and coreUID1001. Reuse FileVault.create; no implicit key generation, fake primary, --replace or account mutation in install.",
+      "Root may use existing execute_wrapper API on a verified candidate with canonical safe ownership before current exists; current CLI has no such validated-candidate producer. This seam must be implemented/qualified explicitly to break first-install/current-selection circularity.",
+      "Rerun real metadata selfcheck after genuine initialization. Publish only after exact pass. LOCKED/KEY_MISSING/wrong-key/runtimepreflight remain their actual values; selfcheck metadata success never authenticates them."
+    ],
+    "permission_fact": "A file owned1003 cannot masquerade as /data/vault/vault.tv1 owned1001. Running selfcheck as root also fails the actual owner equality. UID1001 is required.",
+    "no_decision_change": "This separates existing operations; it neither loosens selfcheck nor authorizes reading real keys during this audit. Root decides the exact already-authorized runtime integration and records source claims; no routine human policy question is introduced."
+  },
+  "activation_minimum": [
+    {
+      "item": "Precondition facts",
+      "action": "Require an installed candidate with bound manifest/hash, actual compatibility/schema observations and actual current live_authorized=False from its owning runtime context. Do not substitute Settings.start_posture False for a live observation; in this read-only phase absence of a LIVE producer must be explicitly source-bound by ROOT, not caller-supplied true/trusted flags. Existing CoreHealth lacks this field."
+    },
+    {
+      "item": "Bootstrap current sentinel",
+      "action": "bootstrap.release.current=0.0.0.dev0 is schema data, not an installed selection. Never infer current/previous from it. Root validates real current/previous symlink identities strictly within releases."
+    },
+    {
+      "item": "Refresh seam",
+      "action": "Atomic current/previous pointer change alone plus current kernel restart is insufficient: Runtime.spec.argv/cwd still name the old resolved release and default IMAGE has onlySSH. ROOT must add one narrow validated selection/declaration refresh path, with no arbitrary argv. It must revalidate selected candidate, build core_service using actual immutable path, deliver registry watchdog/clock build facts, then request restart. This is a ROOT-owned L9/image coupling, not a worker edit now."
+    },
+    {
+      "item": "Health",
+      "action": "Pre-activation IMAGE liveness and post-launch native Core health are separate from artifact/selfcheck. Query existing framed health wire and bind actual selected release process/generation; current health has no release/bundle identity, so obtain that from trusted launch owner. Fresh timestamps/known service/store/vault/preflight states must be reported verbatim; no metadata-only READY or normalization of LOCKED/UNVERIFIED. Missing health/identity/facts refuses activation. No undeclared portal command is fabricated."
+    },
+    {
+      "item": "Deadline/rollback",
+      "action": "Use existing injected native clock/budgets, wait <=120s for actual activation health. On failure restore exact prior validated pointer and refresh/restart that prior declaration. Without previous release, stop failed candidate and leave explicit NO_ACTIVE_RELEASE/HELD. No invented rollback success."
+    },
+    {
+      "item": "Crash policy",
+      "action": "Three actual crashes in10minutes requires a native exit event/counter source; L9 restart policy is different (10/hour plus exit78 five-minute retry) and status has no crash history. Add a narrow ROOT launch/exit event seam or bound status extension; never infer missed crashes from sparse PID polling or change L9 restart constants. Keep configuration exits consistent with source policy."
+    },
+    {
+      "item": "Schema rollback",
+      "action": "Recheck actual current schema versions against previous manifest ranges before rollback; absent semantic version source remains UNKNOWN, never0. Do not read/migrate database from standalone stdlib installer; reuse future Store-owned metadata source."
+    }
+  ],
+  "ownership_table_proposed_not_claimed": [
+    {
+      "paths": [
+        "deploy/router/trader_release.py",
+        "tests/unit/deploy/test_release_tool.py"
+      ],
+      "owner": "Future disjoint L10 installer worker after ROOT claim",
+      "purpose": "Receiver/staging/install transactions, controlled ports, closed CLI, activation/rollback decision logic; no automatic enablement."
+    },
+    {
+      "paths": [
+        "src/trader_ctl/release_probe.py",
+        "tests/unit/ctl/test_release_probe.py"
+      ],
+      "owner": "Optional next disjoint L10 public-health client owner",
+      "purpose": "Thin actual core.sock framed client reusing trader_domain.health_wire only. No import of trader core from satellite; no second wire codec. Needed if ROOT chooses candidate-side probe rather than equivalent existing owner composition."
+    },
+    {
+      "paths": [
+        "deploy/router/supervisor_image.py",
+        "deploy/router/supervisor.py",
+        "deploy/router/Dockerfile",
+        "deploy/router/entrypoint.sh"
+      ],
+      "owner": "ROOT ONLY; held now; targeted future coupling claim",
+      "purpose": "Trusted release/candidate root broker, selected-release refresh, factual native selfcheck/launch/exit custody, copy/install root-owned stdlib release modules. No L9 source change authorized by this proposal."
+    },
+    {
+      "paths": [
+        "pyproject.toml"
+      ],
+      "owner": "ROOT ONLY metadata if actual wheel needs inclusion",
+      "purpose": "Exact existing non-Python package-data retention. Candidate patterns trader_safebox:data/*.toml,data/*.json,data/allowlist/*.json; trader_safebox.si:data/*.toml; trader_safebox.attestd:data/*.toml. Keep each resource byte/manifest/FROZEN assertion unchanged; native wheel qualification required."
+    },
+    {
+      "paths": [
+        "scripts/linux_gate.py",
+        "scripts/deploy/deploy_bundle.py"
+      ],
+      "owner": "ROOT orchestration or separately claimed client owner",
+      "purpose": "Later bundle/deploy public CLI integration, safe SSH argv/deploy read-only key mount, source-bound container install/activation/rollback checks. Not worker-owned now."
+    },
+    {
+      "paths": [
+        "src/trader_dash/<future actual host module>"
+      ],
+      "owner": "Separate explicit ROOT-coordinated runtime host claim, path not yet chosen",
+      "purpose": "Current portal runtime missing. Do not edit Kimi src/trader_domain/portal_view.py or its tests; no P17 takeover or fake FastAPI app."
+    }
+  ],
+  "tests_separated": {
+    "artifact_install": [
+      "Bounded stdin, current exact repaired validator reuse; bad hash/ABI/image_min/unknownschema; flat names/symlinks/hardlinks/races/owned cleanup/version collision; offline argv exact required flags/projecthash lock line; source/artifact tamper; failures before commit leave current untouched; fsync/rename transaction; post-rename interpreter/import path proof. Unit command ports remain transport fixtures."
+    ],
+    "selfcheck": [
+      "Use actual module in separate Linux native container under UID1001 on synthetic isolated directories. Absent real primary =>REFUSED1; safe opaque metadata fixture=>PASS metadata only; symlink/hardlink/wrongUID/mode/bootstrap refused; FDoption rejected. Prove no content/key read. Never modify current selfcheck tests/assertions to accept fresh absence."
+    ],
+    "runtime": [
+      "Actual real Core via native supervisor and installed candidate: measured fresh public health plus selected PID/release generation; correct FD3/clean env; all vault grades and preflightUNVERIFIED retained; no new trading readiness. UID1000 denials and portal/deploy peers are distinct from fixture callbacks.",
+      "Atomic activation/automatic rollback/no previous/three-crash-window/schema-incompatible rollback using real root-owned producer and original plan controls; no actual activation until that integration exists.",
+      "Actual portal listener/TLS remains separate missing scope. Current root image health0 proves supervisorSSH only and cannot substitute for Core or portal acceptance."
+    ]
+  },
+  "unmet_l10_rows": [
+    "Current corrected bundle source firstaffected/native12 and actual offline two-build/two-pack identity are ROOT-owned pending; this audit does not upgrade them.",
+    "Actual receiver/installer/source claim and root service/fact integration absent.",
+    "Actual schema/currentLIVE/release-process/crash-window producers absent; no default facts.",
+    "Portal listener/entrypoint absent; optional resources package-data actualwheel inclusion unmeasured.",
+    "status/list/have/prune/logs/backup/pair/client/linux_gate integration/authoritative gates/installactivate rollback controls/full L10/phase acceptance remain open until implemented and measured."
+  ],
+  "actions": "Read-only source facts and canonical cache proposal only. No native/build/product import/credential read/source/docs/Git/HANDOFF/deploy."
+}

@@ -231,10 +231,10 @@ def test_actual_dash_auth_fallback_with_synthetic_owner_mode_facts(
     if kind == "dir":
         target.mkdir()
     else:
-        target.write_text("public-key-fixture", encoding="ascii")
+        target.write_text("public-key-fixture", encoding="utf-8")
     target.chmod(mode)
     uid_map = tmp_path / "uid-map"
-    uid_map.write_text(mapping, encoding="ascii")
+    uid_map.write_text(mapping, encoding="utf-8")
     entry = source("entrypoint.sh")
     # Only this target's stat UID/mode are declared fixture facts. GID labels
     # the group-write cases; the production helper reads UID/mode, not GID.

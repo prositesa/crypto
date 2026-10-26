@@ -1,0 +1,23 @@
+{
+  "task": "B7",
+  "expected_remote_head": "a21e9727eb82df722ac02b4607372a9413091389",
+  "tested_head": "dd628238bb16fa095a4047edccf758b5ab3f4972",
+  "all1426_tested_paths_present": true,
+  "only_changed_paths": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/readme-answers.md"
+  ],
+  "all_other1423_bytes_exact": true,
+  "runtime_tests_metadata_config_locks_and_gate_bytes_exact": true,
+  "actual_docs_sha256": {
+    "AGENTS.md": "ee8382b1c0af9a6cd1764e47bab2af31cd8b6561e4a74b03b7d64e08964866bd",
+    "docs/HANDOFF.md": "3b95de2d23ea85de658d5135bad33a5bbfb2281bbc4db1be7996c7cf39974b07",
+    "docs/spec/readme-answers.md": "29d01f8865e2b0f53d2b30e1f806f4657b459c19f0213f22f14052395577d84e"
+  },
+  "actual_PR21_included_by_remote_ancestry": "8a0e631d1b24523e764eba6dfff7af42aad856b5",
+  "reviewed_docs": "AGENTS and readme are exact approved PR21 docs; only test authoring and away-router operational decision. HANDOFF fullgate counts/dependency source/phaseOPEN truth checked, with stale pendingPR21 wording reported toROOT for final documentation update.",
+  "retained_review19paths_gate_applicability_receipt": "retained-review-applicability-v1.json",
+  "ROOT_qualification_sha256": "5017f854519412416bce33ae1f35a3ca8efa82c32d37b3fb445a13f9cff08d14",
+  "no_new_gate_native_Git_or_source_edits": true
+}

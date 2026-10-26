@@ -89,6 +89,7 @@ async def exercise(helper,socket_dir,observations):
     expected_code=helper._assert_captured_top.__code__
     caller_codes={helper._first_top.__code__:'HUB_FIRST',helper._positive.__code__:'SOCKET_SNAPSHOT',helper._stream_top.__code__:'SOCKET_STREAM'}
     snapshot_calls=0
+    observer_errors=[]
     def observe(frame,event,arg):
         nonlocal snapshot_calls
         if event!='return'or frame.f_code is not expected_code:return
@@ -98,11 +99,15 @@ async def exercise(helper,socket_dir,observations):
         if phase=='SOCKET_SNAPSHOT':
             snapshot_calls+=1
             if snapshot_calls==2:phase='SOCKET_SNAPSHOT_IMMUTABLE'
-        top=frame.f_locals['top'];second=frame.f_locals['second']
-        observations.append({'phase':phase,'second':second,'symbol':top.symbol,'source':top.source.value,
-             'update_id':top.update_id,'event_ms':top.event_ms,'tx_ms':top.tx_ms,
-             'bid':str(top.bid),'ask':str(top.ask),'bid_qty':str(top.bid_qty),'ask_qty':str(top.ask_qty),
-             'venue_tag':top.venue_tag})
+        try:
+            top=frame.f_locals['top'];second=frame.f_locals['second']
+            observations.append({'phase':phase,'second':second,'symbol':top.symbol,'source':top.source.value,
+                 'update_id':top.update_id,'event_ms':top.event_ms,'tx_ms':top.tx_ms,
+                 'bid':str(top.bid),'ask':str(top.ask),'bid_qty':str(top.bid_qty),'ask_qty':str(top.ask_qty),
+                 'venue_tag':top.venue_tag})
+        except BaseException as error:
+            # Observation must not replace the helper's first assertion/operation failure.
+            observer_errors.append(type(error).__name__)
     old_profile=sys.getprofile()
     if old_profile is not None:raise Infra('unexpected pre-existing profiler')
     loop.set_exception_handler(error_handler);sys.setprofile(observe)
@@ -115,11 +120,13 @@ async def exercise(helper,socket_dir,observations):
         extra_tasks=[task.get_name()for task in asyncio.all_tasks()if task not in baseline_tasks and task is not current and not task.done()]
         assert extra_tasks==[]
         assert loop_errors==[]
+        assert observer_errors==[]
         after=fds();extra_fds={fd:target for fd,target in after.items()if baseline_fds.get(fd)!=target}
         assert extra_fds=={},('ownedFD leak',extra_fds)
         assert not (socket_dir/'core.sock').exists()
         return {'uid_before':initial_uid,'uid_after':os.geteuid(),'helper_calls':1,
                 'extra_pending_tasks':extra_tasks,'extra_owned_fds':extra_fds,'loop_errors':loop_errors,
+                'observer_errors':observer_errors,
                 'socket_absent':True,'passive_profile_installed':True,
                 'observer_bytecode_sha256':hashlib.sha256(observe.__code__.co_code).hexdigest()}
     finally:

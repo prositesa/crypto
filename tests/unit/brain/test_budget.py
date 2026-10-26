@@ -302,3 +302,23 @@ def test_wall_forward_without_monotonic_progress_cannot_reopen_budget_or_live_sl
             budget.reserve(debit(clock, 1))
         assert caught.value.reason is BrainReason.STALE_RESPONSE
         assert len([e for e in journal.replay() if type(e.record) is AiDispatchRecord]) == 1
+
+
+@pytest.mark.parametrize("elapsed_s", [0, 3600])
+def test_existing_clock_allowance_equality_holds_but_repeated_small_steps_do_not_reset_anchor(
+    tmp_path: Path, elapsed_s: int
+) -> None:
+    clock = ManualClock(old.AT_NS)
+    with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+        enabled(journal, clock)
+        budget = CallBudget(journal, clock, policy())
+        assert budget.view(P).hour == 0
+        clock.advance_ns(elapsed_s * NS_PER_S)
+        # Literal existing clock.py policy:20ms noise +100ppm elapsed drift.
+        clock.step_utc_ns(20000000 + elapsed_s * 100000)
+        assert budget.view(P).hour == 0
+        clock.step_utc_ns(1)
+        with pytest.raises(BudgetRefusedError) as caught:
+            budget.view(P)
+        assert caught.value.reason is BrainReason.STALE_RESPONSE
+        assert not any(type(e.record) is AiDispatchRecord for e in journal.replay())

@@ -23,7 +23,14 @@ from trader_domain.brain_records import (
     read_entry,
 )
 from trader_domain.brain_wire import BrainReason, CallPurpose
-from trader_domain.clock import NS_PER_S, SECONDS_PER_DAY, Clock
+from trader_domain.clock import (
+    DEFAULT_DRIFT_BOUND_PPM,
+    NS_PER_S,
+    PPM_DIVISOR,
+    SECONDS_PER_DAY,
+    WALL_CLOCK_ALLOWANCE_NS,
+    Clock,
+)
 
 _HOUR_NS = 3600 * NS_PER_S
 _DAY_NS = SECONDS_PER_DAY * NS_PER_S
@@ -115,6 +122,8 @@ class CallBudget:
         )
         self._last_mono: int | None = None
         self._last_utc: int | None = None
+        self._anchor_mono: int | None = None
+        self._anchor_utc: int | None = None
 
     def _now(self) -> int:
         utc, mono = _time(self._clock.now_utc_ns()), _time(self._clock.monotonic_ns())
@@ -122,6 +131,19 @@ class CallBudget:
             mono < self._last_mono or self._last_utc is None or utc < self._last_utc
         ):
             raise BudgetRefusedError(BrainReason.STALE_RESPONSE)
+        if self._anchor_mono is None:
+            self._anchor_mono, self._anchor_utc = mono, utc
+        elif self._anchor_utc is None:
+            raise BudgetRefusedError(BrainReason.STALE_RESPONSE)
+        elapsed = mono - self._anchor_mono
+        if (
+            abs((utc - self._anchor_utc) - elapsed)
+            > WALL_CLOCK_ALLOWANCE_NS + elapsed * DEFAULT_DRIFT_BOUND_PPM // PPM_DIVISOR
+        ):
+            raise BudgetRefusedError(BrainReason.STALE_RESPONSE)
+        # Existing clock.py _sample_cause/_offset_allowance_ns progress rule;
+        # this is a local stability guard, not a fabricated offset observation.
+        # Keep the original anchor so many small wall steps cannot launder it.
         self._last_utc, self._last_mono = utc, mono
         return utc
 

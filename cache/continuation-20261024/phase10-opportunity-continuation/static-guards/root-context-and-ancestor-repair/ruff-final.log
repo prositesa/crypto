@@ -1,0 +1,17 @@
+suppressible-exception: Use `contextlib.suppress(SyntaxError)` instead of `try`-`except`-`pass`
+   --> tests\architecture\rules\plans_static.py:356:9
+    |
+354 |               names.append(name)
+355 |       elif isinstance(annotation, ast.Constant) and isinstance(annotation.value, str):
+356 | /         try:
+357 | |             names.extend(_annotation_names(ast.parse(annotation.value, mode="eval").body, resolver))
+358 | |         except SyntaxError:
+359 | |             pass
+    | |________________^
+360 |       elif isinstance(annotation, ast.BinOp) and isinstance(annotation.op, ast.BitOr):
+361 |           names.extend(_annotation_names(annotation.left, resolver))
+    |
+help: Replace `try`-`except`-`pass` with `with contextlib.suppress(SyntaxError): ...`
+
+Found 1 error.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

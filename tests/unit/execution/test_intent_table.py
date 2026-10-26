@@ -11,13 +11,13 @@ from tests.unit.execution import test_trade_table as trades
 from tests.unit.execution.test_plan import approval, dispatch, facts
 from tests.unit.risk.support import make_verdict
 from trader_domain import exec_machine as m
-from trader_domain.exchange_models import OrderStatus
-from trader_domain.guard_wire import GateOrigin
+from trader_domain.exchange_models import OrderStatus, Side
+from trader_domain.guard_wire import GateEffect, GateOrigin
 from trader_domain.outcomes import classify_read_outcome
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_intent import IntentEffect
 from trader_domain.risk_verdict import ApprovedOrderIntent, VerdictDecision
-from trader_domain.venue_models import OrderRequest, VenueResult
+from trader_domain.venue_models import AlgoRequest, OrderRequest, VenueResult
 
 
 def received() -> m.IntentRecord:
@@ -139,7 +139,18 @@ def test_unknown_primary_keeps_intent_dispatched_and_reservation_frozen() -> Non
     own = approved()
     sent, _ = m.intent_step(own, tx(own))
     assert sent.request is not None
-    primary = normal.order(m.OrderState.UNKNOWN, client_id=sent.request.client_id)
+    primary = normal.order(
+        m.OrderState.UNKNOWN,
+        client_id=sent.request.client_id,
+        scope=sent.scope,
+        key=sent.key,
+        family=sent.family,
+        pre_dispatch_position=normal.position(sent.scope, key=sent.key, family=sent.family),
+        sent_mono_ns=trades.NOW - 2,
+        sent_exchange_ms=0,
+        acceptance_horizon_mono_ns=trades.NOW - 1,
+        quantity=approval().quantity,
+    )
     result, effects = m.intent_step(
         sent, m.IntentOrderEvidence(primary, None, approval().stop, None)
     )
@@ -152,7 +163,18 @@ def test_positive_fill_cannot_complete_without_verified_protection_query() -> No
     sent, _ = m.intent_step(own, tx(own))
     assert sent.request is not None
     primary = normal.order(
-        m.OrderState.FILLED, client_id=sent.request.client_id, last_source=m.EvidenceSource.QUERY
+        m.OrderState.FILLED,
+        client_id=sent.request.client_id,
+        last_source=m.EvidenceSource.QUERY,
+        scope=sent.scope,
+        key=sent.key,
+        family=sent.family,
+        pre_dispatch_position=normal.position(sent.scope, key=sent.key, family=sent.family),
+        sent_mono_ns=trades.NOW - 2,
+        sent_exchange_ms=0,
+        acceptance_horizon_mono_ns=trades.NOW - 1,
+        quantity=approval().quantity,
+        cumulative_quantity=approval().quantity,
     )
     result, effects = m.intent_step(
         sent, m.IntentOrderEvidence(primary, None, approval().stop, None)
@@ -166,7 +188,18 @@ def test_zero_fill_failed_primary_is_failed_not_completed(state: m.OrderState) -
     own = approved()
     sent, _ = m.intent_step(own, tx(own))
     assert sent.request is not None
-    primary = normal.order(state, client_id=sent.request.client_id)
+    primary = normal.order(
+        state,
+        client_id=sent.request.client_id,
+        scope=sent.scope,
+        key=sent.key,
+        family=sent.family,
+        pre_dispatch_position=normal.position(sent.scope, key=sent.key, family=sent.family),
+        sent_mono_ns=trades.NOW - 2,
+        sent_exchange_ms=0,
+        acceptance_horizon_mono_ns=trades.NOW - 1,
+        quantity=approval().quantity,
+    )
     failed, _ = m.intent_step(sent, m.IntentOrderEvidence(primary, None, approval().stop, None))
     assert failed.state is m.IntentState.FAILED
 
@@ -187,6 +220,13 @@ def test_completed_requires_matching_terminal_query_and_current_verified_cover()
         order_id="native-primary",
         last_source=m.EvidenceSource.QUERY,
         last_observed_mono_ns=trades.NOW,
+        scope=sent.scope,
+        key=sent.key,
+        family=sent.family,
+        pre_dispatch_position=normal.position(sent.scope, key=sent.key, family=sent.family),
+        sent_mono_ns=trades.NOW - 2,
+        sent_exchange_ms=0,
+        acceptance_horizon_mono_ns=trades.NOW - 1,
     )
     native_query = normal.snapshot(primary, OrderStatus.FILLED, quantity, order_id="native-primary")
     accepted = classify_read_outcome(http_status=200)
@@ -211,7 +251,15 @@ def test_completed_requires_matching_terminal_query_and_current_verified_cover()
     assert native_algo is not None
     assert native_algo.snapshot is not None
     stop = type(native_algo.snapshot).model_validate(
-        native_algo.snapshot.model_copy(update={"trigger_price": sent.approval.stop.trigger_price}),
+        native_algo.snapshot.model_copy(
+            update={
+                "scope": sent.scope,
+                "key": sent.key,
+                "family": sent.family,
+                "client_id": "stpP00" + "0" * 26,
+                "trigger_price": sent.approval.stop.trigger_price,
+            }
+        ),
         strict=True,
     )
     now = trades.NOW + 2
@@ -252,3 +300,55 @@ def test_completed_requires_matching_terminal_query_and_current_verified_cover()
     stale = replace(proof, position=replace(proof.position, observed_mono_ns=trades.NOW))
     with pytest.raises(ValueError, match="E2_STALE_PROTECTION_READ"):
         m.intent_step(sent, m.IntentOrderEvidence(primary, stale, sent.approval.stop, query))
+
+
+@pytest.mark.parametrize("shape", ["opening", "reduce_only", "whole_position"])
+def test_reducing_verdict_authorizes_only_native_safety_algo(shape: str) -> None:
+    own = received()
+    verdict = make_verdict(
+        effect=IntentEffect.RISK_REDUCING,
+        approved_quantity=None,
+        approved_notional_usd=None,
+        approved_notional_fraction=None,
+        effective_leverage=None,
+        margin_type=None,
+        margin_asset=None,
+        max_loss_fraction=None,
+        worst_case_loss_r=None,
+        risk_reward_net=None,
+        liq_price_estimate=None,
+        liq_distance_fraction=None,
+        liq_required_fraction=None,
+        cvar_contribution_fraction=None,
+        valid_until_utc_ns=None,
+        reservation_id=None,
+    )
+    ready, _ = m.intent_step(own, m.IntentDecisionEvidence(own.created_utc_ns, verdict, None))
+    native = dispatch().protection.stop
+    assert native.envelope is not None
+    request = AlgoRequest.model_validate(
+        native.model_copy(
+            update={
+                "envelope": replace(native.envelope, effect=GateEffect.RISK_REDUCING),
+                "side": Side.BUY if shape == "opening" else Side.SELL,
+                "quantity": None if shape == "whole_position" else Decimal(1),
+                "reduce_only": shape == "reduce_only",
+                "close_position": shape == "whole_position",
+            }
+        ),
+        strict=True,
+    )
+    changed, effects = m.intent_step(
+        ready,
+        m.IntentDispatchEvidence(
+            own.created_utc_ns + 1, own.created_utc_ns + 1, 5_000_000_000, verdict, request
+        ),
+    )
+    if shape == "opening":
+        assert changed.state is m.IntentState.REJECTED
+        assert effects == (m.IntentEffectKind.RELEASE_RESERVATION,)
+        assert changed.dispatch_keys == ()
+    else:
+        assert changed.state is m.IntentState.DISPATCHED
+        assert effects == (m.IntentEffectKind.DISPATCH_RECORDED,)
+        assert changed.request == request

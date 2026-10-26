@@ -285,7 +285,7 @@ def test_system_intent_binds_existing_native_ids_and_never_mints_risk_approval()
                 "reduce_only": True,
                 "stp": StpMode.EXPIRE_MAKER,
                 "client_id": client_id(
-                    dispatch_key, ClientIdRole.EMG, BookLetter.LIVE, key.venue, 0
+                    dispatch_key, ClientIdRole.EMG, BookLetter.PAPER, key.venue, 0
                 ),
                 "envelope": replace(
                     ordinary.envelope, origin=GateOrigin.SYSTEM, effect=GateEffect.RISK_REDUCING
@@ -379,7 +379,13 @@ def protection_context() -> tuple[plan.ProtectionContext, tuple[VenueFill, ...],
         event_time_ms=1,
         ownership=Ownership.OWN,
     )
-    return context, (fill,), inputs.capabilities
+    return (
+        context,
+        (fill,),
+        VenueCapabilities.model_validate(
+            inputs.capabilities.model_copy(update={"scope": own.scope}), strict=True
+        ),
+    )
 
 
 def test_protection_plan_uses_actual_position_and_unique_owned_fills() -> None:
@@ -415,3 +421,35 @@ def test_stale_or_unbound_position_cannot_make_a_protection_plan() -> None:
         ),
         plan.Refusal,
     )
+
+
+@pytest.mark.parametrize("side", [Side.BUY, Side.SELL])
+@pytest.mark.parametrize("tif", [TimeInForce.GTX, TimeInForce.GTC])
+def test_resting_entry_can_wait_inside_the_opposite_quote(side: Side, tif: TimeInForce) -> None:
+    original = approval()
+    assert original.entry_price is not None
+    assert original.provenance is not None
+    trigger = original.stop.trigger_price if side is Side.BUY else D(84_000)
+    native = ApprovedOrderIntent.model_validate(
+        original.model_copy(
+            update={
+                "side": side,
+                "time_in_force": tif,
+                "stop": original.stop.model_copy(update={"trigger_price": trigger}),
+                "provenance": original.provenance.model_copy(update={"declared_stop": trigger}),
+            }
+        )
+    ).sealed()
+    inputs = replace(
+        facts(native),
+        best_opposite=original.entry_price + D("0.1")
+        if side is Side.BUY
+        else original.entry_price - D("0.1"),
+        liquidation_price=D(80_000) if side is Side.BUY else D(90_000),
+    )
+    result = plan.plan_dispatch(native, make_spec(), inputs)
+    assert isinstance(result, plan.DispatchPlan)
+    assert result.request.side is side
+    assert result.request.price == original.entry_price
+    assert result.request.tif is (Tif.GTX if tif is TimeInForce.GTX else Tif.GTD)
+    assert result.request.quantity == native.quantity

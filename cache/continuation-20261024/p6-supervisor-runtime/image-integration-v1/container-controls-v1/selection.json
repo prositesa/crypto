@@ -1,0 +1,127 @@
+{
+  "selectors": [
+    "tests/unit/deploy/test_container_checks.py"
+  ],
+  "test_functions": 23,
+  "static_candidate_rows": 73,
+  "functions": [
+    {
+      "selector": "tests/unit/deploy/test_container_checks.py::test_unknown_or_spoofed_factsets_never_pass",
+      "static_candidate_rows": 6,
+      "ast_sha256": "054d8e386b5ce11fa68ecb5204aed8c3dfc448cc889ff195510714704db91a05"
+    },
+    {
+      "selector": "tests/unit/deploy/test_container_checks.py::test_complete_false_and_observed_failure_are_distinct",
+      "static_candidate_rows": 1,
+      "ast_sha256": "0bb2bc5bad05ad6ba830d1b1741a218adc8f7772f72b193975e0f151ad8c7d7e"
+    },
+    {
+      "selector": "tests/unit/deploy/test_container_checks.py::test_malformed_json_has_closed_non_echoing_error",
+      "static_candidate_rows": 4,
+      "ast_sha256": "66718cc1ae495cb9675b31c541c7da444702bf6946da35045891b5ff2d3ca7c9"
+    },
+    {
+      "selector": "tests/unit/deploy/test_container_checks.py::test_runtime_bootstrap_exception_is_narrow_and_duplicates_refused",
+      "static_candidate_rows": 1,
+      "ast_sha256": "7529457d10f67dd2b1e840a68272661f1d42368c11dfdd7ad6a898b3e4945254"
+    },
+    {
+      "selector": "tests/unit/deploy/test_container_checks.py::test_runtime_metadata_uses_native_types_and_exact_image",
+      "static_candidate_rows": 2,
+      "ast_sha256": "01241f2672e2708503d90153e84ef194dbbe1a1a4c0d261b3cfa741d75938fa1"
+    },
+    {
+      "selector": "tests/unit/deploy/test_container_checks.py::test_cleanup_ownership_rejects_foreign_and_malformed_evidence",
+      "static_candidate_rows": 6,
+      "ast_sha256": "5f797b0d3af38815f9f58536074799086785587f1d7e2395f689262cdd4842da"
+    },
+    {
+      "selector": "tests/unit/deploy/test_container_checks.py::test_cleanup_uses_exact_reverse_creation_order_and_refuses_occupied_network",
+      "static_candidate_rows": 1,
+      "ast_sha256": "7382a7b5f527bb869e056025a7100366a996e3bb7126d8adc9285ba5fe42b2a5"
+    },
+    {
+      "selector": "tests/unit/deploy/test_container_checks.py::test_resource_names_cannot_be_docker_options_or_broad_cleanup_targets",
+      "static_candidate_rows": 3,
+      "ast_sha256": "3ead16511b6e8c11e70245f3ea99213a3cadada69e94ef4e2d07b55c20f910ea"
+    },
+    {
+      "selector": "tests/unit/deploy/test_container_checks.py::test_docker_error_receipts_never_persist_stdout_stderr_or_arguments",
+      "static_candidate_rows": 1,
+      "ast_sha256": "548b9c91ac1ed010eab5eccc7813aef14f0e6fe39a7370be812aaf8486c4e720"
+    },
+    {
+      "selector": "tests/unit/deploy/test_container_checks.py::test_manifest_detects_changed_source_and_changed_build_artifact",
+      "static_candidate_rows": 1,
+      "ast_sha256": "da0b85890abaf3ae7c2a07adb29aa2f5886bde6a76a2e6546d33e01f107baf9e"
+    },
+    {
+      "selector": "tests/unit/deploy/test_container_checks.py::test_artifact_paths_cannot_escape_or_alias",
+      "static_candidate_rows": 7,
+      "ast_sha256": "611a8f94a0731b8d0edccf23339f19ba28e179afb36ec0b56683050c2539d958"
+    },
+    {
+      "selector": "tests/unit/deploy/test_container_checks.py::test_manifest_link_and_hardlink_refusal",
+      "static_candidate_rows": 1,
+      "ast_sha256": "dc95875fcf2c9349a0784de9fcb6c356978137614570e21e5b45ba7cf589ad00"
+    },
+    {
+      "selector": "tests/unit/deploy/test_container_checks.py::test_layer_scan_detects_encoded_master_forms_without_extracting",
+      "static_candidate_rows": 4,
+      "ast_sha256": "c671de01f14018e1f2e31f0af050d343efcba4626fe517c9152d7f6b42dbb444"
+    },
+    {
+      "selector": "tests/unit/deploy/test_container_checks.py::test_archive_config_digest_must_match_selected_image",
+      "static_candidate_rows": 1,
+      "ast_sha256": "a361940c2edd60f7456931a5ad10dffdc709f94f90b3de3271ca3316f12455f4"
+    },
+    {
+      "selector": "tests/unit/deploy/test_container_checks.py::test_scan_handles_cross_chunk_secret_and_expired_budget",
+      "static_candidate_rows": 1,
+      "ast_sha256": "a68b0732f1d1fa3b53ef534d4377e67fd27794afec9994dbcebfde967ada7d0e"
+    },
+    {
+      "selector": "tests/unit/deploy/test_container_checks.py::test_report_schema_accepts_only_complete_scoped_claims",
+      "static_candidate_rows": 1,
+      "ast_sha256": "db5f87df405c40f22bcee90b1a5ae46cef121d77bdc46e601c09595a44394268"
+    },
+    {
+      "selector": "tests/unit/deploy/test_container_checks.py::test_forged_reports_and_payload_smuggling_are_rejected",
+      "static_candidate_rows": 11,
+      "ast_sha256": "52960422272536d2caf129eaf4e61b60776aea3a47200b4dc25f18750b3ae306"
+    },
+    {
+      "selector": "tests/unit/deploy/test_container_checks.py::test_liveness_refusal_never_disappears_behind_other_control_passes",
+      "static_candidate_rows": 3,
+      "ast_sha256": "edd6cb0890fb7a69e327d9b99e58bc4b8055cc1d8b12db28ed13d614998081cb"
+    },
+    {
+      "selector": "tests/unit/deploy/test_container_checks.py::test_embedded_probes_parse_and_lower_uid_program_has_no_master_input",
+      "static_candidate_rows": 1,
+      "ast_sha256": "743cb7ef84ef40cd0178929ded0ab6ed242ba57bd7629dfb7a176ab3a34beb08"
+    },
+    {
+      "selector": "tests/unit/deploy/test_container_checks.py::test_namespace_profile_refuses_widened_or_foreign_resources",
+      "static_candidate_rows": 8,
+      "ast_sha256": "b5a7584dac8964a98299504c7e85a302a762c0b71f05f3cbae4600434c1c6592"
+    },
+    {
+      "selector": "tests/unit/deploy/test_container_checks.py::test_control_context_is_local_ipc_only",
+      "static_candidate_rows": 6,
+      "ast_sha256": "6b6015eedd7d1da184ad1937c82139a7a755d8f0b31630f6b6b7aa7336088033"
+    },
+    {
+      "selector": "tests/unit/deploy/test_container_checks.py::test_create_uses_kind_specific_cli_and_immediately_owns_exact_identity",
+      "static_candidate_rows": 2,
+      "ast_sha256": "b511ea0eba4b2e292925b9aa258078ea51d16b95e34521f7569f8a343cae5c38"
+    },
+    {
+      "selector": "tests/unit/deploy/test_container_checks.py::test_layer_tampering_cannot_keep_selected_image_config_identity",
+      "static_candidate_rows": 1,
+      "ast_sha256": "94aafc02cf583eef2dc6a81af456f742493d0ea6589d79ed529983f60468fbef"
+    }
+  ],
+  "collection_executed": false,
+  "native_by_worker": 0,
+  "root_first": "First NEW unit file only on exact frozen source, then independent source review and one owned synthetic actualIMAGE control run after ROOT final image/manifest. No old37/45/39/14 replay."
+}

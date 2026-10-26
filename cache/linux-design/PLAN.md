@@ -867,3 +867,48 @@ Source: readme-answers Linux port approvals2026-10-15 (automatic unlock via Rout
 - Q-SI3-1/A3 interim LinuxFileVault/KeyManager remains unchanged untilSI9. Do not use safe-box import/LOCKED peerexception to fix bootstrap. SI9 must migrate this threat-scope statement to the secret-owningrole and reconcile its own cleanexec/process checks; migration is not completed here.
 
 Current acceptance rows: C3-IMMUTABLE, C3-RUNTIME-SCOPED, C3-DATA, C1-C2-ACTUAL, FD-NATIVE, RESTART-ROTATION and ADMIN-RISK. Report synthetic-fixture booleans/digests only. The user approved the bootstrap location, not a claim that administrator exposure is absent. An administrator can access that trusted configuration; document this as an architectural consequence, not a fabricated extra user acknowledgment. Actual UID/proc/capability and image evidence are still required. Frozen SafeBox boundary/LOCKED assertions and vault environment tripwires stay unchanged.
+
+
+L10 ENGINEERING CONTRACT V1 ACCEPTED BY ROOT 2026-10-26
+The following are implementation choices within existing L10, not new user policy, activation or test acceptance. Archive/source/build identity, target ABI, image minimum and schema ranges stay explicit; no installed inventory or database version is invented. Native44, actual offline double-build/pack, independent review, installer/activation and authoritative gates remain open.
+{
+  "normative": "canonical .cache/linux-design/PLAN.md:482-502",
+  "scope": "Only manifest/archive validation + deterministic prebuilt packer + nonexecuted offlinebuild CLI/function; no installer/activation/COPY/service producer/attestation",
+  "format": 1,
+  "manifest_fields": [
+    "format",
+    "project_name",
+    "version",
+    "source{commit,dirty,tree_sha256}",
+    "source_date_epoch",
+    "built_utc",
+    "target{python,platform}",
+    "lock{name,sha256,size}",
+    "project{name,sha256,size}",
+    "wheels[{name,sha256,size}]",
+    "image_min",
+    "schemas{core.db:{min,max},market.db:{min,max}}"
+  ],
+  "no_defaults": "Targetglibcbaseline, sourceidentity/epoch, image_min andschema ranges requiredexplicitinputs. No current DBversion fabricated. Current actualpyproject trader-desktop0.0.0.dev0 andno project.scripts are statically authoritative for wheelqualification.",
+  "bounds": {
+    "bundle_bytes": 536870912,
+    "member_bytes": 134217728,
+    "archive_members": 256,
+    "manifest_bytes": 65536,
+    "lock_bytes": 1048576,
+    "flat_name_ASCII_bytes": 100,
+    "wheel_members": 20000,
+    "wheel_unpacked_bytes": 268435456,
+    "source_files": 10000,
+    "source_bytes": 268435456,
+    "epoch_range_UTC": [
+      "1980-01-01",
+      "2100-01-01"
+    ]
+  },
+  "tar": "Strict uncompressed USTAR flatregularfiles only; no prefix/link/PAX/GNU/sparse/duplicates/traversal;512byte blocks, zero padding/trailer. Producer sortedentries, uid/gid0, emptyowner names,0644, explicitfixedepoch.",
+  "target": "cp314 plus explicitmanylinux_2_<baseline>_aarch64. Actual locktargetglibc2.41 and36runtimeaarch64/anywheel filenames max100bytes observed. Purepy3-none-anyproject allowed. WheelABI cp314/cp314 orcp3N<=14/abi3 orpy3/none; onlyany orcompatibleaarch64manylinux tags, no host-derived target.",
+  "lock_to_wheels": "Exact hashpinnedgeneratedlock subset; target-only wheelhouse exactoneperlockedname/version, no extras. Allrequiredwheels included for freshvenv; no invented installedinventory/omission.",
+  "source_wheel_boundary": "Prebuiltprojectwheel requires actualpyprojectmetadata and exactsourcepackagebytes. Completeofflinebuild usesprovidedverifiedsnapshot, callerLinuxsys.executable -I -m pip wheel --no-index --no-deps --no-build-isolation, cleanenv/SOURCE_DATE_EPOCH/fixedsnapshotmtime; author neverexecutes. ROOTownsGit/archive/Linuxcontainer/networknone/doublebuild/native. No build claim from packaging prebuiltbytes.",
+  "auth_limits": "Manifest hashes/content identity do not authenticate producer, establish releaseauthority/READY or activate services. Compatibility needs explicitcallerimage/schema facts."
+}

@@ -1,0 +1,35 @@
+{
+  "status": "NET_DETAIL_NORMALIZATION_SOURCE_CORRECTED_STATIC_GREEN_GLOBAL_NATIVE_PENDING",
+  "review_origin": "e1_contract_spotcheck independent nonconfig review",
+  "before": {
+    "tests/architecture/rules/scope.py": "195a7a4c6ce8e0cc1e55c370feb5c720cc341ecdc6230bde3a947a00310a3b03",
+    "tests/architecture/test_tripwires.py": "9bda2aabb059fc100bde8766675a6e9d57f3061f53e5bcbbaf46b8fdf9444946"
+  },
+  "after": {
+    "tests/architecture/rules/scope.py": "131ac6b8df0baa4d3f976ee085ff58dde414ca3973fd0eaec8f4c16460e9caa0",
+    "tests/architecture/test_tripwires.py": "1573e52fe6d242afb666f375f48c7ccb9d01bbafeb8ffb4beedb1a6c87f7fbc7"
+  },
+  "only_delta": "2 normalized call detailstrings in exactgrant rows and literaltest; scanner emits attributeorname, notqualifiedasyncio",
+  "scanner_rule_or_capability_change": false,
+  "static": {
+    "ruff": {
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format": {
+      "exit": 0,
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    }
+  },
+  "R1_native_baseline": {
+    "source": "c89dec67639c3884f3b0e1d2508893f44a81d8b3",
+    "files": 1452,
+    "raw": "d76848d4b0dff13511749bf27fcd34d5f7714d7338567a25f8fae8fc5bfeff7d",
+    "actual": "1 CALL failed/DID NOT RAISE OSError,0error/skip/deselected0",
+    "session": 61233,
+    "source_unchanged": true
+  },
+  "native_scope_replayed": false
+}

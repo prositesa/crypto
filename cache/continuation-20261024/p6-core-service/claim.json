@@ -64,7 +64,7 @@
       "tests/unit/service/test_selfcheck.py",
       "tests/integration/service/test_lifecycle.py"
     ],
-    "e2_integrated_review_IPC_R1": "TESTONLY append1kernelrace regression tests/unit/service/test_server.py; ROOTnativebaseline then explicitproducerrepair release server.py; no other delivered source modifications"
+    "e2_integrated_review_IPC_R1": "PHASE2 produceronly src/trader/sys/service/server.py on ec1f; test0d81 and old54cases held; explicitowned AF_UNIXbind/sock=; deterministichandoff/ownednameFDcleanup. ROOTnativefollowup."
   },
   "security": "Linux own COREvault state-only/public MarketHub/read-only health/market IPC0,1002,1003; no Signer, no ExecEngine, no fake RootPolicy or providerready; real production signedpolicy/brain listener remain separate",
   "no_code_written_yet": true,

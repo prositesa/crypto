@@ -1,0 +1,63 @@
+{
+  "format": 1,
+  "source_sha256": {
+    "src/trader_harness/providers/claude/__init__.py": "e3afbbc25961950559000ce6de5e8454cd8ac29777c4df54b8dbf54aa8b9c312",
+    "src/trader_harness/providers/claude/prep.py": "077a046c1056d2213c4a6fc330ea8181fd3adaca974b0b302411958eaf70194f",
+    "tests/unit/brain/test_prep_claude.py": "9e519f331a0ee3fa26721447f4870ca851fdb687938c1cdd6fbd90487e755c39"
+  },
+  "source_unchanged_by_checks": true,
+  "checks": {
+    "ruff": {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "src/trader_harness/providers/claude/__init__.py",
+        "src/trader_harness/providers/claude/prep.py",
+        "tests/unit/brain/test_prep_claude.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\.codex\\worktrees\\p7-claude-provider\\CRYPTO",
+      "exit_code": 1,
+      "output_sha256": "9ec9f27645c3b19ce9085fa0047a69ce104867716da43b18e25a2a31496a9eb9"
+    },
+    "format": {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--no-cache",
+        "src/trader_harness/providers/claude/__init__.py",
+        "src/trader_harness/providers/claude/prep.py",
+        "tests/unit/brain/test_prep_claude.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\.codex\\worktrees\\p7-claude-provider\\CRYPTO",
+      "exit_code": 0,
+      "output_sha256": "eee76f865de5a9f2456950f710ae5d5f9b5bd0ea02aa54f614c5eed6642a0bfd"
+    },
+    "mypy": {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--strict",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase7-claude-continuation\\mypy-cache",
+        "src/trader_harness/providers/claude/__init__.py",
+        "src/trader_harness/providers/claude/prep.py",
+        "tests/unit/brain/test_prep_claude.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\.codex\\worktrees\\p7-claude-provider\\CRYPTO",
+      "exit_code": 0,
+      "output_sha256": "8228fcc5ce46d42d01caf3cd941f4e9c5f2bcc372bb5b147a2f0572d2dd675a8"
+    }
+  },
+  "native_or_pytest_runs": 0,
+  "status": "RED"
+}

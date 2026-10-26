@@ -1,0 +1,105 @@
+{
+  "kind": "static inventory; no test collection or execution",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\p8-gemini-provider\\CRYPTO",
+  "declared_claim_head": "4865af77ef2eb288b94e4eaa1244fac7722ccb83",
+  "paths": [
+    {
+      "path": "src/trader_harness/providers/gemini/__init__.py",
+      "sha256": "f04c8700616dadf5dc665225f040be7a3ae1e80c39c08dfbd39a1cf9d7eb9ce8",
+      "bytes": 402,
+      "lines": 9
+    },
+    {
+      "path": "src/trader_harness/providers/gemini/prep.py",
+      "sha256": "1e6b90d0197546031bf3c743dea025ea7b7940d7e44c1ce768964990e076d0d9",
+      "bytes": 5386,
+      "lines": 153
+    },
+    {
+      "path": "tests/unit/brain/test_prep_gemini.py",
+      "sha256": "a12b5bda79f2aa02d9cf4aa417b23a6ad1346454fac009c9e5c2b8984e34c2a9",
+      "bytes": 10748,
+      "lines": 293
+    }
+  ],
+  "source_ast": {
+    "parse": "PASS",
+    "forbidden_operations": []
+  },
+  "test_ast": {
+    "reserved_request_parameter": [],
+    "functions": [
+      {
+        "function": "test_declared_google_path_and_controls",
+        "estimated_cases": 1
+      },
+      {
+        "function": "test_directory_observations_refuse_unproven_privacy",
+        "estimated_cases": 8
+      },
+      {
+        "function": "test_directory_permissions_are_exact",
+        "estimated_cases": 9
+      },
+      {
+        "function": "test_oauth_observations_refuse_unproven_privacy",
+        "estimated_cases": 9
+      },
+      {
+        "function": "test_oauth_permissions_refuse_broad_and_special_modes",
+        "estimated_cases": 9
+      },
+      {
+        "function": "test_disabled_auto_update_is_explicit",
+        "estimated_cases": 4
+      },
+      {
+        "function": "test_invalid_identity_refuses_before_filesystem",
+        "estimated_cases": 2
+      },
+      {
+        "function": "test_parent_environment_cannot_supply_the_required_switch",
+        "estimated_cases": 1
+      },
+      {
+        "function": "test_exact_three_lstats_never_open_content",
+        "estimated_cases": 2
+      },
+      {
+        "function": "test_each_refused_parent_stops_before_any_child",
+        "estimated_cases": 6
+      },
+      {
+        "function": "test_unreadable_metadata_is_refused_without_diagnostic_echo",
+        "estimated_cases": 4
+      },
+      {
+        "function": "test_lstat_wrapper_preserves_kind_mode_owner",
+        "estimated_cases": 4
+      },
+      {
+        "function": "test_settings_merge_preserves_unrelated_values_and_does_not_mutate_input",
+        "estimated_cases": 1
+      },
+      {
+        "function": "test_missing_settings_are_completed_without_io",
+        "estimated_cases": 1
+      },
+      {
+        "function": "test_settings_must_contain_the_exact_declared_scalar",
+        "estimated_cases": 11
+      },
+      {
+        "function": "test_each_required_setting_must_exist",
+        "estimated_cases": 3
+      },
+      {
+        "function": "test_settings_merge_refuses_non_text_keys_without_echo",
+        "estimated_cases": 1
+      }
+    ],
+    "estimated_cases": 76
+  },
+  "native_tests_executed": 0,
+  "provider_calls": 0
+}

@@ -1,0 +1,10 @@
+too-many-return-statements: Too many return statements (7 > 6)
+  --> src\trader_harness\providers\claude\prep.py:76:5
+   |
+76 | def ancestor_refusal(view: EntryView, *, uid: int) -> str | None:
+   |     ^^^^^^^^^^^^^^^^
+77 |     """Ancestors must be directories owned by root or the declared account owner."""
+78 |     if not view.exists:
+   |
+
+Found 1 error.

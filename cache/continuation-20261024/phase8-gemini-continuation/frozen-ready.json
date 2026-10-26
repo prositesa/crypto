@@ -1,0 +1,136 @@
+{
+  "status": "SOURCE_READY_FOR_ROOT_METADATA_AND_NATIVE_QUALIFICATION",
+  "owner": "Codex phase8_gemini / ROOT; win-naji",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\p8-gemini-provider\\CRYPTO",
+  "branch_from_root_release": "codex/p8-gemini-provider",
+  "claim_head_from_root_release": "4865af77ef2eb288b94e4eaa1244fac7722ccb83",
+  "scope": "Only the three listed Gemini source/test files changed by this worker; no Git/docs/common metadata operations.",
+  "paths": [
+    {
+      "path": "src/trader_harness/providers/gemini/__init__.py",
+      "sha256": "f04c8700616dadf5dc665225f040be7a3ae1e80c39c08dfbd39a1cf9d7eb9ce8",
+      "bytes": 402,
+      "lines": 9
+    },
+    {
+      "path": "src/trader_harness/providers/gemini/prep.py",
+      "sha256": "1e6b90d0197546031bf3c743dea025ea7b7940d7e44c1ce768964990e076d0d9",
+      "bytes": 5386,
+      "lines": 153
+    },
+    {
+      "path": "tests/unit/brain/test_prep_gemini.py",
+      "sha256": "a12b5bda79f2aa02d9cf4aa417b23a6ad1346454fac009c9e5c2b8984e34c2a9",
+      "bytes": 10748,
+      "lines": 293
+    }
+  ],
+  "tools": [
+    {
+      "tool": "ruff",
+      "exit_code": 0,
+      "stdout": "ruff 0.16.10\n",
+      "stderr": ""
+    },
+    {
+      "tool": "mypy",
+      "exit_code": 0,
+      "stdout": "mypy 2.4.0 (compiled: yes)\r\n",
+      "stderr": ""
+    }
+  ],
+  "static_results": {
+    "ruff": [
+      {
+        "check": "ruff-check",
+        "argv": [
+          "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+          "-I",
+          "-m",
+          "ruff",
+          "check",
+          "--no-cache",
+          "--output-format",
+          "concise",
+          "src/trader_harness/providers/gemini/__init__.py",
+          "src/trader_harness/providers/gemini/prep.py",
+          "tests/unit/brain/test_prep_gemini.py"
+        ],
+        "cwd": "C:\\Users\\NSDAA\\.codex\\worktrees\\p8-gemini-provider\\CRYPTO",
+        "exit_code": 0,
+        "stdout": "All checks passed!\n",
+        "stderr": ""
+      },
+      {
+        "check": "ruff-format-check",
+        "argv": [
+          "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+          "-I",
+          "-m",
+          "ruff",
+          "format",
+          "--no-cache",
+          "--check",
+          "src/trader_harness/providers/gemini/__init__.py",
+          "src/trader_harness/providers/gemini/prep.py",
+          "tests/unit/brain/test_prep_gemini.py"
+        ],
+        "cwd": "C:\\Users\\NSDAA\\.codex\\worktrees\\p8-gemini-provider\\CRYPTO",
+        "exit_code": 0,
+        "stdout": "3 files already formatted\n",
+        "stderr": ""
+      }
+    ],
+    "mypy": {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-I",
+        "-m",
+        "mypy",
+        "--config-file",
+        "pyproject.toml",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase8-gemini-continuation\\mypy-cache",
+        "--no-incremental",
+        "src/trader_harness/providers/gemini/__init__.py",
+        "src/trader_harness/providers/gemini/prep.py",
+        "tests/unit/brain/test_prep_gemini.py"
+      ],
+      "cwd": "C:\\Users\\NSDAA\\.codex\\worktrees\\p8-gemini-provider\\CRYPTO",
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 3 source files\r\n",
+      "stderr": ""
+    },
+    "ast_inventory": "ast-and-source-pins.json"
+  },
+  "estimated_cases_not_execution": 76,
+  "native_tests_executed": 0,
+  "provider_calls": 0,
+  "existing_shared_source_hashes": {
+    "src/trader_domain/brain_specs.py": "4ab96215ffdf05c0fe8f51e1c647bdf5aa295f27b55ba1bef7a37577d8535ce9",
+    "src/trader_domain/brain_cli.py": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118",
+    "src/trader_harness/supervisor/runner.py": "8b4bde5d36ceba42b4ce5af6344cbcde9a579e3616032908e2bddf1aed0c427f",
+    "src/trader_harness/supervisor/link.py": "1f9d89c4e4887eef06389583bebfaade58d7d275cb92393f257302a61b0e12e8",
+    "src/trader_safebox/attestd/data/deciders.toml": "c7cbf963025510fc72314275c960d308eff6743dd907d62c132b5849b63e3c61",
+    "tests/unit/brain/test_specs.py": "107fa9839e4dcc92a88b3ad9a8083cc370a15eb3c0a3919c227a8f609f7c5d81",
+    "tests/unit/brain/test_cli_parsers.py": "147ecc33270b6035e1252bddbdbc593865d735d38c7da5c388d0eac0e7c008e9",
+    "tests/unit/brain/test_fixture_conformance.py": "37d14990a3a6032b15f78d74c0dc6bbe4e7b0ce331bb9d18c2477bc086fa4120"
+  },
+  "behavior": [
+    "Three metadata-only lstat observations; refuse missing, symlink, wrong kind, mode or unknown/mismatched owner.",
+    "Explicit child environment requires AGY_CLI_DISABLE_AUTO_UPDATE=1 before metadata access.",
+    "Pure merge preserves unrelated settings and overrides only enableTelemetry=false, toolPermission=strict, useG1Credits=false.",
+    "Pure validator requires exact bool/string scalars; no credential or settings content I/O or filesystem writer."
+  ],
+  "held": [
+    "ROOT-owned package census and affected common metadata need integration.",
+    "No native pytest collection or execution by worker; AST estimate76 is not a pass count.",
+    "One independent integrated review and required authoritative gates remain.",
+    "Privileged settings application, race-free actual home access, production execution factory and actual tool isolation remain separate work.",
+    "AGY_SPEC tree_sha256=None/status_argv=None and release profile empty tree pin stay held; no invented subscription, status, honored settings or runtime readiness."
+  ],
+  "retained_first_results": [
+    "format.json: direct formatter write denied; stdin formatter/direct exact-source write succeeded.",
+    "static-first-result.json: original raw-regex lint diagnostic preserved; only the regex literal became raw."
+  ]
+}

@@ -27,7 +27,7 @@ from trader_domain.brain_pack import (
 )
 from trader_domain.brain_targets import HOUR_MS, frozen_targets_of
 from trader_domain.candles import Candle, Timeframe
-from trader_domain.clock import ManualClock
+from trader_domain.clock import ClockOffsetUnavailableError, ManualClock
 from trader_domain.contract_family import ContractFamily, SessionGroup
 from trader_domain.market_models import SessionState, SessionType, SymbolSnapshot
 from trader_domain.market_quality import DataState, SymbolVerdict
@@ -202,7 +202,8 @@ def test_policy_rejects_bool_out_of_range_and_missing_timeframe(counts: tuple[in
 
 
 def test_privileged_bridge_uses_actual_hub_and_unknown_feed_is_not_green(tmp_path: Path) -> None:
-    hub = make_hub().hub
+    rig = make_hub()
+    hub = rig.hub
     facts = HubFacts(hub)
     assert facts.snapshot("BTCUSDT") is None
     assert not facts.verdict("BTCUSDT").gate_open
@@ -221,13 +222,15 @@ def test_privileged_bridge_uses_actual_hub_and_unknown_feed_is_not_green(tmp_pat
             journal,
             Log(),
         )
-        service.bind_market(hub, PackPolicy(COUNTS))
+        service.bind_market(hub, PackPolicy(COUNTS), rig.parts.clock_service.exchange_time)
         assert service.pack_builder is not None
+        with pytest.raises(ClockOffsetUnavailableError):
+            service.build_current_pack(("BTCUSDT",))
         result = service.pack_builder.build(CUT, ("BTCUSDT",))
         assert result.pack is None
         assert runtime.budget.view(runtime.settings.budgets[0].provider_id).hour == 0
         with pytest.raises(RuntimeError, match="ALREADY_BOUND"):
-            service.bind_market(hub, PackPolicy(COUNTS))
+            service.bind_market(hub, PackPolicy(COUNTS), rig.parts.clock_service.exchange_time)
 
         async def stop(given: BrainService) -> None:
             await given.close()
@@ -235,4 +238,31 @@ def test_privileged_bridge_uses_actual_hub_and_unknown_feed_is_not_green(tmp_pat
 
         asyncio.run(stop(service))
         with pytest.raises(RuntimeError, match="CLOSED"):
-            service.bind_market(hub, PackPolicy(COUNTS))
+            service.bind_market(hub, PackPolicy(COUNTS), rig.parts.clock_service.exchange_time)
+
+
+@pytest.mark.parametrize("reading", [True, -1, 2**63])
+def test_current_pack_rejects_forged_exchange_time_before_a_pack_owner(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, reading: int
+) -> None:
+    rig = make_hub()
+    facade = rig.parts.clock_service.exchange_time
+    monkeypatch.setattr(type(facade), "corrected_utc_ns", lambda _self: reading)
+    clock = ManualClock(CUT * 1000000)
+
+    class Log:
+        def emit(self, event: str, **fields: str | int | None) -> None:
+            pass
+
+    with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+        runtime = owner(journal, clock)
+        service = BrainService(
+            runtime,
+            BrainServer(runtime, path=tmp_path / "brain.sock", socket_gid=0),
+            journal,
+            Log(),
+        )
+        service.bind_market(rig.hub, PackPolicy(COUNTS), facade)
+        with pytest.raises(RuntimeError, match="EXCHANGE_CLOCK_READING_REFUSED"):
+            service.build_current_pack(("BTCUSDT",))
+        asyncio.run(service.close())

@@ -1,4 +1,4 @@
-"""The scope table of the early brain (.cache/brain-design/PLAN.md, tasks B6 and B13).
+"""The scope table of the early brain (.cache/brain-design/PLAN.md, tasks B6, B7 and B13).
 
 The early brain connects the official AI provider CLIs under the user's amendment of M§4 and
 M§80 (docs/spec/RULES-PRECEDENCE.md, 2026-10-15). It uses the mechanism of
@@ -13,7 +13,8 @@ package. The AMENDMENT 6/B6 attestd link owns two SCOPE-NET rows below; B6 brain
 two separate named rows:
 each fixed AF_UNIX endpoint checks the kernel peer identity before sending text. The spawner
 remains held; no SCOPE-PROC row or restricted grant is added. No task may add a row it does not
-name.
+name. B7 opens only the Core brain subpackage for its journal; all socket ownership stays
+in the service, so B7 adds no grant row.
 """
 
 from tests.architecture.rules.scope import Grant
@@ -23,13 +24,14 @@ BRAIN_PLAN = ".cache/brain-design/PLAN.md"
 
 EARLY_BRAIN_PACKAGES = frozenset(
     {
+        "trader.agent.brain",
         "trader_harness.providers.chatgpt",
         "trader_harness.providers.grok",
         "trader_harness.supervisor",
     }
 )
 """The packages whose docstring names the brain plan and that may therefore hold code (the plan,
-task B6: its typed core opens supervisor only; B13 owns the ChatGPT and Grok rows)."""
+task B6 opens supervisor, B7 opens only trader.agent.brain; B13 owns the provider rows)."""
 
 EARLY_BRAIN_GRANTS: tuple[Grant, ...] = (
     Grant(

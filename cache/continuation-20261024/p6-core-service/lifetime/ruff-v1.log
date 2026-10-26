@@ -1,0 +1,535 @@
+[
+  {
+    "cell": null,
+    "code": "TRY301",
+    "end_location": {
+      "column": 95,
+      "row": 177
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-core-service\\src\\trader\\sys\\service\\app.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 177
+    },
+    "message": "Abstract `raise` to an inner function",
+    "name": "raise-within-try",
+    "noqa_row": 177,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/raise-within-try"
+  },
+  {
+    "cell": null,
+    "code": "PLR2004",
+    "end_location": {
+      "column": 27,
+      "row": 381
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-core-service\\src\\trader\\sys\\service\\app.py",
+    "fix": null,
+    "location": {
+      "column": 26,
+      "row": 381
+    },
+    "message": "Magic value used in comparison, consider replacing `2` with a constant variable",
+    "name": "magic-value-comparison",
+    "noqa_row": 381,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/magic-value-comparison"
+  },
+  {
+    "cell": null,
+    "code": "TRY301",
+    "end_location": {
+      "column": 68,
+      "row": 411
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-core-service\\src\\trader\\sys\\service\\app.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 411
+    },
+    "message": "Abstract `raise` to an inner function",
+    "name": "raise-within-try",
+    "noqa_row": 411,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/raise-within-try"
+  },
+  {
+    "cell": null,
+    "code": "PLR2004",
+    "end_location": {
+      "column": 65,
+      "row": 26
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-core-service\\src\\trader\\sys\\service\\selfcheck.py",
+    "fix": null,
+    "location": {
+      "column": 60,
+      "row": 26
+    },
+    "message": "Magic value used in comparison, consider replacing `0o700` with a constant variable",
+    "name": "magic-value-comparison",
+    "noqa_row": 26,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/magic-value-comparison"
+  },
+  {
+    "cell": null,
+    "code": "PLR2004",
+    "end_location": {
+      "column": 51,
+      "row": 32
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-core-service\\src\\trader\\sys\\service\\selfcheck.py",
+    "fix": null,
+    "location": {
+      "column": 46,
+      "row": 32
+    },
+    "message": "Magic value used in comparison, consider replacing `0o600` with a constant variable",
+    "name": "magic-value-comparison",
+    "noqa_row": 32,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/magic-value-comparison"
+  },
+  {
+    "cell": null,
+    "code": "TRY301",
+    "end_location": {
+      "column": 68,
+      "row": 69
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-core-service\\src\\trader\\sys\\service\\selfcheck.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 69
+    },
+    "message": "Abstract `raise` to an inner function",
+    "name": "raise-within-try",
+    "noqa_row": 69,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/raise-within-try"
+  },
+  {
+    "cell": null,
+    "code": "TRY300",
+    "end_location": {
+      "column": 32,
+      "row": 74
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-core-service\\src\\trader\\sys\\service\\selfcheck.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 74
+    },
+    "message": "Consider moving this statement to an `else` block",
+    "name": "try-consider-else",
+    "noqa_row": 74,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/try-consider-else"
+  },
+  {
+    "cell": null,
+    "code": "F401",
+    "end_location": {
+      "column": 10,
+      "row": 9
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-core-service\\tests\\integration\\service\\test_lifecycle.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 10
+          },
+          "location": {
+            "column": 1,
+            "row": 9
+          }
+        }
+      ],
+      "message": "Remove unused import: `os`"
+    },
+    "location": {
+      "column": 8,
+      "row": 9
+    },
+    "message": "`os` imported but unused",
+    "name": "unused-import",
+    "noqa_row": 9,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-import"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 87,
+      "row": 70
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-core-service\\tests\\integration\\service\\test_lifecycle.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "        assert first.service_state == \"RUNNING\"\n        assert first.vault_state == \"KEY_MISSING\"\n",
+          "end_location": {
+            "column": 1,
+            "row": 71
+          },
+          "location": {
+            "column": 1,
+            "row": 70
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 9,
+      "row": 70
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 70,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "TC001",
+    "end_location": {
+      "column": 48,
+      "row": 20
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-core-service\\tests\\unit\\service\\test_app.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "from typing import cast, TYPE_CHECKING",
+          "end_location": {
+            "column": 24,
+            "row": 12
+          },
+          "location": {
+            "column": 1,
+            "row": 12
+          }
+        },
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 21
+          },
+          "location": {
+            "column": 1,
+            "row": 20
+          }
+        },
+        {
+          "content": "\nif TYPE_CHECKING:\n    from trader.marketdata.session import MarketHub\n",
+          "end_location": {
+            "column": 1,
+            "row": 28
+          },
+          "location": {
+            "column": 1,
+            "row": 28
+          }
+        }
+      ],
+      "message": "Move into type-checking block"
+    },
+    "location": {
+      "column": 39,
+      "row": 20
+    },
+    "message": "Move application import `trader.marketdata.session.MarketHub` into a type-checking block",
+    "name": "typing-only-first-party-import",
+    "noqa_row": 20,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/typing-only-first-party-import"
+  },
+  {
+    "cell": null,
+    "code": "TC001",
+    "end_location": {
+      "column": 50,
+      "row": 26
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-core-service\\tests\\unit\\service\\test_app.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "from typing import cast, TYPE_CHECKING",
+          "end_location": {
+            "column": 24,
+            "row": 12
+          },
+          "location": {
+            "column": 1,
+            "row": 12
+          }
+        },
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 27
+          },
+          "location": {
+            "column": 1,
+            "row": 26
+          }
+        },
+        {
+          "content": "\nif TYPE_CHECKING:\n    from trader_domain.market_ports import MarketRest, Waiter\n",
+          "end_location": {
+            "column": 1,
+            "row": 28
+          },
+          "location": {
+            "column": 1,
+            "row": 28
+          }
+        }
+      ],
+      "message": "Move into type-checking block"
+    },
+    "location": {
+      "column": 40,
+      "row": 26
+    },
+    "message": "Move application import `trader_domain.market_ports.MarketRest` into a type-checking block",
+    "name": "typing-only-first-party-import",
+    "noqa_row": 26,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/typing-only-first-party-import"
+  },
+  {
+    "cell": null,
+    "code": "TC001",
+    "end_location": {
+      "column": 58,
+      "row": 26
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-core-service\\tests\\unit\\service\\test_app.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "from typing import cast, TYPE_CHECKING",
+          "end_location": {
+            "column": 24,
+            "row": 12
+          },
+          "location": {
+            "column": 1,
+            "row": 12
+          }
+        },
+        {
+          "content": "",
+          "end_location": {
+            "column": 1,
+            "row": 27
+          },
+          "location": {
+            "column": 1,
+            "row": 26
+          }
+        },
+        {
+          "content": "\nif TYPE_CHECKING:\n    from trader_domain.market_ports import MarketRest, Waiter\n",
+          "end_location": {
+            "column": 1,
+            "row": 28
+          },
+          "location": {
+            "column": 1,
+            "row": 28
+          }
+        }
+      ],
+      "message": "Move into type-checking block"
+    },
+    "location": {
+      "column": 52,
+      "row": 26
+    },
+    "message": "Move application import `trader_domain.market_ports.Waiter` into a type-checking block",
+    "name": "typing-only-first-party-import",
+    "noqa_row": 26,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/typing-only-first-party-import"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 63,
+      "row": 198
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-core-service\\tests\\unit\\service\\test_app.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    assert store.waited is True\n    assert store.database is not None\n",
+          "end_location": {
+            "column": 1,
+            "row": 199
+          },
+          "location": {
+            "column": 1,
+            "row": 198
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 5,
+      "row": 198
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 198,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 76,
+      "row": 228
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-core-service\\tests\\unit\\service\\test_app.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "        assert stat.S_IMODE(after.st_mode) == 0o600\n        assert after.st_nlink == 1\n",
+          "end_location": {
+            "column": 1,
+            "row": 229
+          },
+          "location": {
+            "column": 1,
+            "row": 228
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 9,
+      "row": 228
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 228,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT011",
+    "end_location": {
+      "column": 35,
+      "row": 318
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-core-service\\tests\\unit\\service\\test_app.py",
+    "fix": null,
+    "location": {
+      "column": 28,
+      "row": 318
+    },
+    "message": "`pytest.raises(OSError)` is too broad, set the `match` parameter or use a more specific exception",
+    "name": "pytest-raises-too-broad",
+    "noqa_row": 318,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-raises-too-broad"
+  },
+  {
+    "cell": null,
+    "code": "F841",
+    "end_location": {
+      "column": 13,
+      "row": 328
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-core-service\\tests\\unit\\service\\test_app.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "",
+          "end_location": {
+            "column": 16,
+            "row": 328
+          },
+          "location": {
+            "column": 5,
+            "row": 328
+          }
+        }
+      ],
+      "message": "Remove assignment to unused variable `settings`"
+    },
+    "location": {
+      "column": 5,
+      "row": 328
+    },
+    "message": "Local variable `settings` is assigned to but never used",
+    "name": "unused-variable",
+    "noqa_row": 328,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-variable"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 75,
+      "row": 334
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-core-service\\tests\\unit\\service\\test_app.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    assert \"TEMPORARY_REFUSAL\" in output\n    assert \"PRIVATE-ERROR\" not in output\n",
+          "end_location": {
+            "column": 1,
+            "row": 335
+          },
+          "location": {
+            "column": 1,
+            "row": 334
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 5,
+      "row": 334
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 334,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  }
+]

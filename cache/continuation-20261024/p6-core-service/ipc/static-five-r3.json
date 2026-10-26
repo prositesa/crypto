@@ -1,0 +1,28 @@
+{
+  "ruff_fix": {
+    "exit": 1,
+    "stdout": "line-too-long: Line too long (116 > 100)\n   --> tests\\unit\\service\\test_server.py:499:101\n    |\n498 | @pytest.mark.parametrize(\"basename\", [\"public-market.sock\", \"status\", \"brain.sock\"])\n499 | def test_explicit_nondefault_socket_basename_and_nested_parent_are_supported(tmp_path: Path, basename: str) -> None:\n    |                                                                                                     ^^^^^^^^^^^^^^^^\n500 |     async def case() -> None:\n501 |         parent = tmp_path / \"public\" / \"local\"\n    |\n\nline-too-long: Line too long (103 > 100)\n   --> tests\\unit\\service\\test_server.py:511:101\n    |\n509 |             assert stat.S_IMODE(path.lstat().st_mode) == 0o660\n510 |             # The name grants no identity; the same policy still refuses a core or brain UID.\n511 |             assert server.peer_allowed(server.PeerIdentity(7, 1001, 1), server.CORE_PEER_UIDS) is False\n    |                                                                                                     ^^^\n512 |             assert server.peer_allowed(server.PeerIdentity(7, 1134, 1), server.CORE_PEER_UIDS) is False\n513 |         finally:\n    |\n\nline-too-long: Line too long (103 > 100)\n   --> tests\\unit\\service\\test_server.py:512:101\n    |\n510 |             # The name grants no identity; the same policy still refuses a core or brain UID.\n511 |             assert server.peer_allowed(server.PeerIdentity(7, 1001, 1), server.CORE_PEER_UIDS) is False\n512 |             assert server.peer_allowed(server.PeerIdentity(7, 1134, 1), server.CORE_PEER_UIDS) is False\n    |                                                                                                     ^^^\n513 |         finally:\n514 |             await service.close()\n    |\n\nFound 6 errors (3 fixed, 3 remaining).\n",
+    "stderr": ""
+  },
+  "format": {
+    "exit": 0,
+    "stdout": "1 file reformatted, 4 files left unchanged\n",
+    "stderr": ""
+  },
+  "ruff_check": {
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  "format_check": {
+    "exit": 0,
+    "stdout": "5 files already formatted\n",
+    "stderr": ""
+  },
+  "mypy": {
+    "exit": 0,
+    "stdout": "Success: no issues found in 5 source files\n",
+    "stderr": ""
+  },
+  "syntax_compile_without_execution": "PASS5"
+}

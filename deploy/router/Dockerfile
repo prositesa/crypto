@@ -53,12 +53,36 @@ RUN set -eux; \
     install -d -m 0755 -o root -g root /etc/ssh/authorized_keys /run/sshd; \
     install -d -m 0750 -o trader -g trader /data
 
+# L9 identities: core also needs coresock to chgrp its actual native core.sock.
+RUN set -eux; \
+    chown 0:0 /data; chmod 0755 /data; \
+    groupadd --gid 1001 core; groupadd --gid 1002 portal; groupadd --gid 1003 deploy; \
+    groupadd --gid 1004 coresock; groupadd --gid 1005 supctl; \
+    useradd --uid 1001 --gid 1001 --create-home --shell /usr/sbin/nologin core; \
+    useradd --uid 1002 --gid 1002 --create-home --shell /usr/sbin/nologin portal; \
+    useradd --uid 1003 --gid 1003 --create-home --shell /bin/sh deploy; \
+    usermod --password '*' core; usermod --password '*' portal; usermod --password '*' deploy; \
+    usermod --append --groups coresock core; usermod --append --groups coresock portal; \
+    usermod --append --groups coresock,supctl deploy; \
+    install -d -m 0755 -o root -g root /usr/local/lib/trader-vps /etc/trader; \
+    install -d -m 0700 -o core -g core /home/core; \
+    install -d -m 0700 -o portal -g portal /home/portal; \
+    install -d -m 0700 -o deploy -g deploy /home/deploy
+
+COPY --chmod=0644 supervisor.py supervisor_image.py /usr/local/lib/trader-vps/
+COPY --chmod=0644 bootstrap.toml /etc/trader/bootstrap.toml
+COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-vault
+COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-ctl
+COPY --chmod=0755 health.sh /usr/local/bin/trader-vps-health
+# L10 ForceCommand is explicitly held; no arbitrary deploy shell/activation.
+COPY --chmod=0755 supervisor_image.py /usr/local/sbin/trader-release
+
 COPY --chmod=0644 sshd_config /etc/ssh/sshd_config
 COPY --chmod=0644 profile.sh /etc/profile.d/trader-vps.sh
 COPY --chmod=0755 entrypoint.sh /usr/local/sbin/trader-vps-entrypoint
 
 LABEL org.opencontainers.image.title="trader-vps" \
-      org.opencontainers.image.version="0.1.2" \
+      org.opencontainers.image.version="0.2.0" \
       org.opencontainers.image.description="Private SSH box (Debian 13, Python 3.14, Node.js) for the MikroTik router" \
       org.opencontainers.image.base.name="docker.io/library/python:3.14-slim-trixie" \
       org.opencontainers.image.base.digest="sha256:7f47c8ffd4e70e88f7326b68e7df95109597ef66023a1052b7d1ec18390d2604"
@@ -69,6 +93,8 @@ EXPOSE 22
 #   /data          the program's data (empty until the program is deployed)
 #   /etc/ssh/keys  the SSH host key, so the fingerprint never changes on an image update
 VOLUME ["/home/trader", "/data", "/etc/ssh/keys"]
+
+HEALTHCHECK --interval=10s --timeout=5s --retries=3 CMD ["/usr/local/bin/trader-vps-health"]
 
 STOPSIGNAL SIGTERM
 # The entrypoint is PID 1: RouterOS sends SIGKILL at once to a PID 1 that does not catch the

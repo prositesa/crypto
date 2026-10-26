@@ -1,0 +1,205 @@
+# Standalone deploy tests use the existing namespace convention.
+# ruff: noqa: INP001
+"""L9 IMAGE static contracts plus bounded synthetic dash fd3 transport only."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import shlex
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[3]
+DEPLOY = ROOT / "deploy/router"
+BASE_DIGEST = "sha256:7f47c8ffd4e70e88f7326b68e7df95109597ef66023a1052b7d1ec18390d2604"
+
+
+def source(name: str) -> str:
+    return (DEPLOY / name).read_text(encoding="utf-8")
+
+
+def function(text: str, name: str) -> str:
+    lines = text.splitlines(keepends=True)
+    start = next(i for i, line in enumerate(lines) if line.startswith(name + "()"))
+    if lines[start].rstrip().endswith("}"):
+        return lines[start]
+    end = next(i for i in range(start + 1, len(lines)) if lines[i].strip() == "}")
+    return "".join(lines[start : end + 1])
+
+
+def test_preserved_012_security_functions_are_byte_exact() -> None:
+    expected = {
+        "validate_key": "169b98a128322568b9ba95193033ac14ae1ea9e39d89dac808ff3b4715514847",
+        "strict_refusals": "1c6f4a590c8b9cd00d82ee849092bb22ba3bc42ef55bb87d26fe563f174dcbe0",
+        "trader_writable": "3f71be13ed48d4763ed15799cbb1a6c87160801de63875cbf3eec005d4fddb71",
+        "uid_mapped": "54694b2e2373081c62be137970d86aa931de0926d289b5854bc35bfe4ec35625",
+        "others_left": "8a8d1fa2bf89f149a40c6ccd148b67bf06db1a00d6ab98fdf6532b28b7b80269",
+        "now_cs": "2c2916e84e4dc86e45a5ac98642f12355fb9c1307be56ccc20148c4e9bb5fd1b",
+        "path_up": "48d3687352b259a360c3547d77bab30e9e9a1d9662ad2ab1e0b7a1c5086ac7c7",
+    }
+    current = source("entrypoint.sh")
+    for name, digest in expected.items():
+        assert hashlib.sha256(function(current, name).encode()).hexdigest() == digest
+
+
+def test_top_key_copy_unset_and_small_fd3_wire_never_export_or_echo_keys() -> None:
+    text = source("entrypoint.sh")
+    assert text.index("set +x") < text.index("_trader_current=")
+    assert text.index("unset _trader_current _trader_next") < text.index("_trader_current=")
+    assert text.index("unset TRADER_VAULT_KEY TRADER_VAULT_KEY_NEXT") < text.index("set -eu")
+    assert "export _trader" not in text
+    assert (
+        "3<<VAULT_PAYLOAD &\ncurrent=${_trader_current}\nnext=${_trader_next}\nVAULT_PAYLOAD"
+        in text
+    )
+    assert 'if [ "${#candidate}" -gt 55 ]; then candidate=invalid-key; fi' in text
+    assert "env --default-signal=INT,QUIT -i" in text
+    assert text.index("SUPERVISOR_PID=$!") < text.rindex("unset _trader_current _trader_next")
+    assert "printf '%s\\n' \"$_trader_current\"" not in text
+
+
+def test_pid1_first_supervisor_then_retained_35_plus8_fallback() -> None:
+    text = source("entrypoint.sh")
+    assert "SUPERVISOR_GRACE=35" in text
+    assert "STOP_GRACE=8" in text
+    assert "exec /usr/local/bin/python" not in text
+    assert "trap 'on_stop TERM' TERM" in text
+    assert "trap 'on_stop INT' INT" in text
+    assert "trap 'on_stop QUIT' QUIT" in text
+    stop = function(text, "on_stop")
+    assert stop.index('kill -s TERM "$SUPERVISOR_PID"') < stop.index("signal_all TERM")
+    assert 'if wait "$SUPERVISOR_PID"' in text
+    assert "supervisor_deadline=$((NOW + SUPERVISOR_GRACE * 100))" in text
+    assert text.index("supervisor_deadline=") < text.rindex("deadline=$((NOW + STOP_GRACE * 100))")
+    assert "signal_all KILL" in text
+    assert "for uid in 1001 1002 1003" in function(text, "signal_all")
+
+
+def test_image_identities_groups_directory_modes_and_closed_build_context() -> None:
+    docker = source("Dockerfile")
+    assert "FROM python:3.14-slim-trixie@" + BASE_DIGEST in docker
+    for uid, name in ((1001, "core"), (1002, "portal"), (1003, "deploy")):
+        assert f"useradd --uid {uid} --gid {uid} --create-home" in docker
+        assert f"groupadd --gid {uid} {name}" in docker
+        assert "usermod --password '*' " + name in docker
+    assert "groupadd --gid 1004 coresock" in docker
+    assert "groupadd --gid 1005 supctl" in docker
+    assert "usermod --append --groups coresock core" in docker
+    assert "usermod --append --groups coresock,supctl deploy" in docker
+    assert (
+        "systemd-standalone-sysusers openssh-server tini nodejs npm ca-certificates tzdata"
+        in docker
+    )
+    assert "find / -xdev -perm /6000 -type f -exec chmod a-s {} +" in docker
+    assert 'ENTRYPOINT ["/usr/local/sbin/trader-vps-entrypoint"]' in docker
+    ignore = source(".dockerignore").splitlines()
+    assert "*" in ignore
+    allowed = {line[1:] for line in ignore if line.startswith("!")}
+    assert allowed == {
+        "entrypoint.sh",
+        "sshd_config",
+        "profile.sh",
+        "supervisor.py",
+        "supervisor_image.py",
+        "wrappers.sh",
+        "health.sh",
+        "bootstrap.toml",
+    }
+    assert (
+        hashlib.sha256((DEPLOY / "profile.sh").read_bytes()).hexdigest()
+        == "28b72b630f920a8135fc38a89fa40c6fb5cab311177a21943faf9bacc99dd5d0"
+    )
+
+
+def test_ssh_deploy_forcecommand_preserves_every_012_hardening_directive() -> None:
+    text = source("sshd_config")
+    assert "AllowUsers trader deploy\n" in text
+    assert "Match User deploy\n    ForceCommand /usr/local/sbin/trader-release\n" in text
+    for directive in (
+        "PermitRootLogin no",
+        "PasswordAuthentication no",
+        "KbdInteractiveAuthentication no",
+        "StrictModes yes",
+        "PermitUserEnvironment no",
+        "PermitUserRC no",
+        "DisableForwarding yes",
+        "AllowTcpForwarding no",
+        "AllowAgentForwarding no",
+        "PermitTunnel no",
+        "AuthenticationMethods publickey",
+        "UsePAM no",
+    ):
+        assert directive in text
+    assert "PermitTTY no" in text
+    assert "useradd" not in source("entrypoint.sh")
+
+
+@pytest.mark.parametrize(
+    ("current", "next_key", "expected"),
+    [
+        ("", "", b"current=\nnext=\n"),
+        ("tvk1." + "A" * 43 + "." + "B" * 6, "", None),
+        ("not-a-key\nextra", "x" * 56, b"current=invalid-key\nnext=invalid-key\n"),
+    ],
+)
+def test_synthetic_actual_dash_fd3_is_fifo_and_child_env_is_clean(
+    current: str,
+    next_key: str,
+    expected: bytes | None,
+) -> None:
+    entry = source("entrypoint.sh")
+    top = entry[: entry.index("# trader-vps entrypoint")]
+    begin = entry.index("for key_slot in current next; do")
+    sanitize = entry[begin : entry.index("unset candidate", begin) + len("unset candidate")]
+    first = entry.index("current=${_trader_current}\n")
+    payload = entry[first : entry.index("VAULT_PAYLOAD\n", first) + len("VAULT_PAYLOAD\n")]
+    program = """
+import hashlib, json, os, stat
+data = bytearray()
+while True:
+    part = os.read(3, 1024)
+    if not part:
+        break
+    data.extend(part)
+print(json.dumps({'digest': hashlib.sha256(data).hexdigest(),
+                  'fifo': stat.S_ISFIFO(os.fstat(3).st_mode),
+                  'key_env': [k for k in os.environ if k.startswith('TRADER_VAULT_KEY')]}))
+"""
+
+    script = (
+        top
+        + "\nNL='\n'\nCR=$(printf '\\r')\n"
+        + sanitize
+        + "\n"
+        + "env -i PATH=/usr/local/bin:/usr/bin:/bin LANG=C.UTF-8 "
+        + shlex.quote(sys.executable)
+        + " -I -c "
+        + shlex.quote(program)
+        + " 3<<VAULT_PAYLOAD\n"
+        + payload
+    )
+    result = subprocess.run(
+        ["/bin/dash", "-c", script],
+        capture_output=True,
+        timeout=5,
+        check=False,
+        env={
+            "PATH": "/usr/local/bin:/usr/bin:/bin",
+            "TRADER_VAULT_KEY": current,
+            "TRADER_VAULT_KEY_NEXT": next_key,
+            "_trader_current": "synthetic-inherited-export",
+        },
+    )
+    assert result.returncode == 0, result.stderr.decode("utf-8", errors="replace")
+    expected = expected if expected is not None else ("current=" + current + "\nnext=\n").encode()
+    assert json.loads(result.stdout) == {
+        "digest": hashlib.sha256(expected).hexdigest(),
+        "fifo": True,
+        "key_env": [],
+    }
+    if current:
+        assert current.encode() not in result.stdout

@@ -86,7 +86,7 @@ ENUM_NAME: Final = "ContractVenue"
 GUARD: Final = "require_binance_segment"
 _MARKET_ENDPOINTS = "src/trader/adapters/binance/market_endpoints.py"
 _RESTMETER = "src/trader/marketdata/restmeter.py"
-_FACTS = "src/trader/sys/marketcheck/facts.py"
+_FACTS = "src/trader/admin/ctl/marketcheck/facts.py"
 _RISK_INPUTS = "src/trader_domain/risk_inputs.py"
 _RISK_VERIFY = "src/trader_domain/risk_verify.py"
 _OUTCOMES = "src/trader_domain/outcomes.py"
@@ -117,7 +117,7 @@ GUARDED_BRANCHES: Final = frozenset(
         ("src/trader/admin/ctl/market_render_observe.py", "_depth_lines"),
         (_RESTMETER, "MeteredRest.fetch_book_tickers"),
         (_RESTMETER, "MeteredRest.fetch_mark_prices"),
-        ("src/trader/sys/marketcheck/checks_listing.py", "check_listing_cross"),
+        ("src/trader/admin/ctl/marketcheck/checks_listing.py", "check_listing_cross"),
         (_FACTS, "MarketFacts.listing_of"),
         (_FACTS, "MarketFacts.book_of"),
         ("src/trader_domain/market_models.py", "stream_host_for"),
@@ -1235,7 +1235,7 @@ def test_e1_write_registration_preserves_all_fifteen_original_guarded_sites() ->
         ("src/trader/admin/ctl/market_render_observe.py", "_depth_lines"),
         (_RESTMETER, "MeteredRest.fetch_book_tickers"),
         (_RESTMETER, "MeteredRest.fetch_mark_prices"),
-        ("src/trader/sys/marketcheck/checks_listing.py", "check_listing_cross"),
+        ("src/trader/admin/ctl/marketcheck/checks_listing.py", "check_listing_cross"),
         (_FACTS, "MarketFacts.listing_of"),
         (_FACTS, "MarketFacts.book_of"),
         ("src/trader_domain/market_models.py", "stream_host_for"),

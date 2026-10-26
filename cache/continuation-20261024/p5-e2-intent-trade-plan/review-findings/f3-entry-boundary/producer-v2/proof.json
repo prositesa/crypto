@@ -1,0 +1,69 @@
+{
+  "status": "F3_RESIDUAL_SOURCE_REPAIRED_STATIC_GREEN_NATIVE_RECHECK_PENDING",
+  "tree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+  "changed_path_only": "src/trader_domain/exec_machine.py",
+  "all_OWN6_source_sha256": {
+    "src/trader_domain/exec_machine.py": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+    "src/trader_domain/exec_plan.py": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e",
+    "tests/unit/execution/test_plan.py": "cea549e508d5967202d47d37e116f92f91c9a61ce9e5bb54eede6b1fe934a616",
+    "tests/unit/execution/test_trade_table.py": "71a7f4254ad954a9366fda4ee2a066de6f975d74dc27fd8397ec79aa83cbbda9",
+    "tests/unit/execution/test_oms_properties.py": "c55bdd2275f068b891c23319edb5695a427d84ac2142e2e0f4fe365a2bc57421",
+    "tests/unit/execution/test_intent_table.py": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40"
+  },
+  "actual_causal_baseline": {
+    "source": "c47a5014fd69f96510697e5cd973b80bbac1e759",
+    "all_manifest_pins": 1335,
+    "ZIP_sha256": "6d45f44d20c75424cceecbcea64cfc500f693de0006a0f9619c46e3f684c7d87",
+    "raw_sha256": "d6d7de2c3fa584a06393c34a9e5444fc3d4905db44d84f1f4af8a58bbb84e21e",
+    "outcomes_verified_by_read": {
+      "failed": 3,
+      "passed": 4
+    },
+    "actual_failures": [
+      {
+        "id": "tests/unit/execution/test_intent_table.py::test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval[uncapped_market]",
+        "kind": "failed"
+      },
+      {
+        "id": "tests/unit/execution/test_intent_table.py::test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval[worse_buy_limit]",
+        "kind": "failed"
+      },
+      {
+        "id": "tests/unit/execution/test_intent_table.py::test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval[worse_sell_limit]",
+        "kind": "failed"
+      }
+    ],
+    "baseline_not_repeated": true
+  },
+  "implemented_binding": [
+    "Native risk-increasing entry request must remain capped LIMIT with native sealed priced LIMIT approval and one-sided BUY ceiling/SELL floor; no unpriced approval/cap invented.",
+    "Every GateEnvelope origin/effect/provenance/authority/settings/citation field must equal the native sealed approval source; no change to original approval payload.",
+    "Exact IOC/FOK/GTX retained; GTC maps to GTD only USD_M through total five-native-segment policy, not binary fallback. COIN_M resting refused; unsupported foreign GTD refused.",
+    "GTD must exceed the explicit dispatch observed UTC by600seconds; original approval expiry still checked by existing _intent_expired before dispatch. No clock read/default/TTL simulation added."
+  ],
+  "preserved": {
+    "all_three_tests_whole_bytes": true,
+    "property_current_c55_whole_bytes": true,
+    "exec_plan_da453_whole_bytes": true,
+    "old14finding_witnesses_and_new7_baseline_assertions": true,
+    "old133_globals_old87defs": true
+  },
+  "held_five_pins": {
+    "src/trader_domain/exec_plan.py": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e",
+    "tests/unit/execution/test_plan.py": "cea549e508d5967202d47d37e116f92f91c9a61ce9e5bb54eede6b1fe934a616",
+    "tests/unit/execution/test_trade_table.py": "71a7f4254ad954a9366fda4ee2a066de6f975d74dc27fd8397ec79aa83cbbda9",
+    "tests/unit/execution/test_oms_properties.py": "c55bdd2275f068b891c23319edb5695a427d84ac2142e2e0f4fe365a2bc57421",
+    "tests/unit/execution/test_intent_table.py": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40"
+  },
+  "plan_erratum_sha256": "a9c50fe22a9f55fe841e54f64d4f2a4faedc81abe603ea8d7899e0a939f983ab",
+  "V1_plan_1037_unchanged": true,
+  "V2_header_correction_sha256": "70911af3cfb4781bdee363b2d501995eae43f974f518f4ebe0a230cc5af3e675",
+  "V2_header_scope": "Corrected historical pre-producer baseline7/sourcec47 metadata for future evidence interpretation; actual postrepair selection pins are separately frozen in producer-v2/native-plan.json. No replay or run identity upgrade.",
+  "namespace_proof_sha256": "93a1763bb607f3c12d7c4a768a940164a2361bd5ad2c53e17e04c88c687c28a6",
+  "static_sha256": "adbd1c4f608e519d0f53104dc007b6f1c0ec5f355fa3cb027828f311c966f535",
+  "static": "Ruff/mypy/format GREEN2 (producer+affectedintenttest), syntaxPASS2; no pytest/native/product imports",
+  "patch_sha256": "0d8d12a0d3ddcca4b8f3929f924748cd4629eff3a8b09d4a844e1e4d69a8b4eb",
+  "author_native_tests_productimports_git_docs": 0,
+  "F3_review_closure": "PENDING same E2 integrated reviewer delta; no author CLOSED assertion",
+  "remaining_acceptance": "ROOT native affected intent file including7 alreadyselected nodes deduplicated, then required properties/timing/causal campaign/final review and authoritative E2 gate; no full E2/phase acceptance."
+}

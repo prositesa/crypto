@@ -1,0 +1,30 @@
+{
+  "status": "PASS_STATIC_SOURCE_PRESERVATION",
+  "old133_binding_semantics_and_multiplicity_exact": true,
+  "old87_function_class_ASTs_exact": true,
+  "old_module_docstring_exact": true,
+  "no_old_name_shadowing_or_new_duplicate_bindings": true,
+  "original_baseline6ac_sha256": "6ac25580f94d9649a4c1b1445e8f43d348018b7b0c4196e2262437f9ff312a68",
+  "current_exec_sha256": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+  "new_native_imports": "GateEffect; OrderKind; TimeInForce; Tif; exact existing native objects, no old imports rebound",
+  "total_five_segment_resting_TIF_policy": {
+    "USD_M": [
+      "GTD",
+      "GTX"
+    ],
+    "COIN_M": [],
+    "BYBIT_LINEAR": [
+      "GTX"
+    ],
+    "OKX_SWAP": [
+      "GTX"
+    ],
+    "KRAKEN_PF": [
+      "GTX"
+    ]
+  },
+  "only_USD_M_has_GTD": true,
+  "new_helper_direct_binary_segment_branches": [],
+  "VEN_tripwire_execution": false,
+  "qualification": "Static shape only; no scanner waiver, architecture native result, or whole-gate acceptance. Prior normal predicate canonicalization retains original qualification."
+}

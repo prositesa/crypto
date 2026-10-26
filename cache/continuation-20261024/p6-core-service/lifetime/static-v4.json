@@ -1,0 +1,67 @@
+[
+  {
+    "name": "format",
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "src/trader/sys/service/__main__.py",
+      "src/trader/sys/service/app.py",
+      "src/trader/sys/service/selfcheck.py",
+      "tests/unit/service/test_app.py",
+      "tests/unit/service/test_selfcheck.py",
+      "tests/integration/service/test_lifecycle.py"
+    ],
+    "exit_code": 0,
+    "output": "6 files left unchanged\n"
+  },
+  {
+    "name": "ruff",
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "src/trader/sys/service/__main__.py",
+      "src/trader/sys/service/app.py",
+      "src/trader/sys/service/selfcheck.py",
+      "tests/unit/service/test_app.py",
+      "tests/unit/service/test_selfcheck.py",
+      "tests/integration/service/test_lifecycle.py"
+    ],
+    "exit_code": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "name": "formatcheck",
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "src/trader/sys/service/__main__.py",
+      "src/trader/sys/service/app.py",
+      "src/trader/sys/service/selfcheck.py",
+      "tests/unit/service/test_app.py",
+      "tests/unit/service/test_selfcheck.py",
+      "tests/integration/service/test_lifecycle.py"
+    ],
+    "exit_code": 0,
+    "output": "6 files already formatted\n"
+  },
+  {
+    "name": "mypy",
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-m",
+      "mypy",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-core-service\\lifetime\\mypy-cache",
+      "src/trader/sys/service/__main__.py",
+      "src/trader/sys/service/app.py",
+      "src/trader/sys/service/selfcheck.py",
+      "tests/unit/service/test_app.py",
+      "tests/unit/service/test_selfcheck.py",
+      "tests/integration/service/test_lifecycle.py"
+    ],
+    "exit_code": 0,
+    "output": "Success: no issues found in 6 source files\n"
+  }
+]

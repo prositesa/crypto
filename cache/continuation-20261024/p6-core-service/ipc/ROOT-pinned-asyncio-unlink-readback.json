@@ -1,0 +1,22 @@
+{
+  "purpose": "Read actualpinnedstdlib, no project or test execution/mount/credentials",
+  "argv": [
+    "docker",
+    "run",
+    "--rm",
+    "--read-only",
+    "--network=none",
+    "--cpus=0.5",
+    "--memory=128m",
+    "--entrypoint",
+    "/opt/venv/bin/python",
+    "trader-linux-test:c4c2f8cdce5c",
+    "-I",
+    "-B",
+    "-c",
+    "from pathlib import Path; import sys,hashlib,asyncio.unix_events as u; p=Path(u.__file__); t=p.read_text(); i=t.index('async def create_unix_server'); print(sys.version); print(hashlib.sha256(p.read_bytes()).hexdigest()); print(t[i:i+2500])"
+  ],
+  "exit": 0,
+  "stdout": "3.14.8 (main, Oct  6 2026, 01:59:23) [GCC 14.2.0]\n760967defab5b28d611c46d7dbd51fd734679837a87a0673837ca5bdff8b1a41\nasync def create_unix_server(\n            self, protocol_factory, path=None, *,\n            sock=None, backlog=100, ssl=None,\n            ssl_handshake_timeout=None,\n            ssl_shutdown_timeout=None,\n            start_serving=True, cleanup_socket=True):\n        if isinstance(ssl, bool):\n            raise TypeError('ssl argument must be an SSLContext or None')\n\n        if ssl_handshake_timeout is not None and not ssl:\n            raise ValueError(\n                'ssl_handshake_timeout is only meaningful with ssl')\n\n        if ssl_shutdown_timeout is not None and not ssl:\n            raise ValueError(\n                'ssl_shutdown_timeout is only meaningful with ssl')\n\n        if path is not None:\n            if sock is not None:\n                raise ValueError(\n                    'path and sock can not be specified at the same time')\n\n            path = os.fspath(path)\n            sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)\n\n            # Check for abstract socket. `str` and `bytes` paths are supported.\n            if path[0] not in (0, '\\x00'):\n                try:\n                    if stat.S_ISSOCK(os.stat(path).st_mode):\n                        os.remove(path)\n                except FileNotFoundError:\n                    pass\n                except OSError as err:\n                    # Directory may have permissions only to create socket.\n                    logger.error('Unable to check or remove stale UNIX socket '\n                                 '%r: %r', path, err)\n\n            try:\n                sock.bind(path)\n            except OSError as exc:\n                sock.close()\n                if exc.errno == errno.EADDRINUSE:\n                    # Let's improve the error message by adding\n                    # with what exact address it occurs.\n                    msg = f'Address {path!r} is already in use'\n                    raise OSError(errno.EADDRINUSE, msg) from None\n                else:\n                    raise\n            except:\n                sock.close()\n                raise\n        else:\n            if sock is None:\n                raise ValueError(\n                    'path was not specified, and no sock specified')\n\n            if (sock.family != socket.AF_UNIX or\n                    sock.type != socket.SOCK_STREAM):\n                raise ValueError(\n                    f'A UNIX Domain Stream Socket was expected, got {sock!r}')\n\n        if cleanup_socket:\n            path = sock.getsockname()\n            # Ch\n",
+  "stderr": ""
+}

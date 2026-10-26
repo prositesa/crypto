@@ -18,9 +18,9 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Final
 
+from trader.admin.ctl.marketcheck import CheckPlan
+from trader.admin.ctl.marketcheck.runner import MAX_WINDOW_S
 from trader.admin.ctl.render import MAX_ROWS
-from trader.sys.marketcheck import CheckPlan
-from trader.sys.marketcheck.runner import MAX_WINDOW_S
 from trader_domain.candles import PAGE_LIMIT, HistoryScope, Timeframe, parse_timeframe
 from trader_domain.contract_family import ContractFamily
 from trader_domain.exchange_models import SYMBOL_MAX_LENGTH

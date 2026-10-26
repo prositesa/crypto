@@ -1,0 +1,145 @@
+{
+  "ROOT_ready": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-e1-package-ownership-repair\\ROOT-source-ready.json",
+    "sha256": "fdbbc61091ac349ea21f493ba72969a1d9c3342225eb6400a59dfd7fa4022968"
+  },
+  "ZIP": "3ce4c97364b70a60f38121d4029df42816be64ab6b0af41bd2a1bb0205ea87ec",
+  "all_saved_pins": 1417,
+  "context_semantics": {
+    "global_agent_protection": "Unchanged _may_hold_code326-328 checks registeredownerprefixes; unchanged test_packages_that_a_later_phase_owns_are_empty838-843 rejects code in all unownedpackages. No ownerprefix covers trader.agent. PHASE5 eight-package equality409-423 and exactEARLY_BRAIN three-name pin in test_prep_grok prevent accidentalbroaderopens.",
+    "literal_owner_sets": {
+      "EARLY_BRAIN_PACKAGES": [
+        "trader_harness.providers.chatgpt",
+        "trader_harness.providers.grok",
+        "trader_harness.supervisor"
+      ],
+      "KR_PACKAGES": [
+        "trader.adapters.kraken"
+      ],
+      "MV_PACKAGES": [
+        "trader.adapters.bybit",
+        "trader.adapters.okx"
+      ],
+      "PHASE_2_PACKAGES": [
+        "trader.adapters.base",
+        "trader.adapters.binance",
+        "trader.admin.ctl",
+        "trader.admin.vault",
+        "trader.sys.preflight"
+      ],
+      "PHASE_3_PACKAGES": [
+        "trader.marketdata",
+        "trader.sys.marketcheck"
+      ],
+      "PHASE_4_PACKAGES": [
+        "trader.risk"
+      ],
+      "PHASE_5_PACKAGES": [
+        "trader.adapters.paper",
+        "trader.adapters.sim",
+        "trader.admin.api",
+        "trader.admin.audit",
+        "trader.bus",
+        "trader.execution",
+        "trader.recon",
+        "trader.sys.control"
+      ],
+      "SB_PACKAGES": [
+        "trader_safebox"
+      ],
+      "STEP_1B_PACKAGES": [
+        "trader.config",
+        "trader.store",
+        "trader_domain"
+      ]
+    },
+    "new_predicates": "ExplicitPhase5 ownership ofexecution, earlyBrain disjointfromexecution/agent, and supervisoropen; original packageexistence/docdate/plan checks retained.",
+    "no_package_capability_widening": true,
+    "reason_old_assertion_wrong": "AcceptedPhase5 already opens trader.execution in CODE_PACKAGES. An earlyBrain owner test incorrectly asserted the globalpackage mustremainclosed. Prior ASTidentity qualification didnot account for changed importedpackage context.",
+    "resolved_CODE_PACKAGES_count": 26,
+    "static_global_results": {
+      "agent": false,
+      "agent_child": false,
+      "execution": true,
+      "supervisor": true
+    },
+    "unchanged_eight_phase5_grant_identitypins": true,
+    "unchanged_empty_earlyBrain_restricted_pin_and_namednetworkgrants": true
+  },
+  "correction": {
+    "actual_three_branch_metadata_hashes": {
+      "B6": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-b6-link\\tests\\architecture\\test_tripwires.py",
+        "sha256": "264d1d2edd76085b3940aaae84317ceaa6b50802dfc00b92e2a496c141c8457f"
+      },
+      "PR13": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p6-chatgpt\\tests\\architecture\\test_tripwires.py",
+        "sha256": "264d1d2edd76085b3940aaae84317ceaa6b50802dfc00b92e2a496c141c8457f"
+      },
+      "SF1": {
+        "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-sf1-read\\CRYPTO\\tests\\architecture\\test_tripwires.py",
+        "sha256": "264d1d2edd76085b3940aaae84317ceaa6b50802dfc00b92e2a496c141c8457f"
+      }
+    },
+    "new_sha256": "264d1d2edd76085b3940aaae84317ceaa6b50802dfc00b92e2a496c141c8457f",
+    "old_sha256": "ee98f7242b976ac723ca634c0d6d5677cf73eff0d90a7078a422a9546226a752",
+    "only_changed_definition": "test_the_early_brain_packages_are_new_exist_and_name_the_plan",
+    "path": "tests/architecture/test_tripwires.py",
+    "product_src_all_exact_to9aa": true,
+    "source_registry_grant_scanner_package_inputs_changed": false,
+    "whole_module_AST_inverse_exact_after_that_definition_restore": true
+  },
+  "current_architecture_preflight": {
+    "actual_failure": "Publicdryrun riskcheck returnedRISK.INSTRUMENT_UNMAPPED/result_code1. Thisis not proofcredentialsloaded. Ownershiptest no longer appearsin failures.",
+    "causal_attribution": "Not attributed to ownershipcorrection: productbytes areidentical9aa/cd796; separate read-only diagnosis required.",
+    "deselected": 0,
+    "failed": 1,
+    "passed": 1061,
+    "raw_sha256": "fc442a0e5b827c823b002344e3624d7ba969462af0293caef864997320216dc2",
+    "result_sha256": "b1a6e2ee7ab4eb4b7c38a9532cd7f403146e0edae418aeadfb8a87c0594b6ff9",
+    "skipped": 0,
+    "sole_failure": "tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter",
+    "source": "cd7969c8d223cf103c8fdb9036901e738084c2d4",
+    "status": "RED",
+    "strict_next_fullgates_blocked_until_resolved": true
+  },
+  "failed_and_canceled_dispositions": {
+    "SF1_canceled": "ca977 inheritedexactfailedfunction+scopeinputs+allpackageinitmaps; saved2exactownA/B containerlabels only, exit143/noacceptedpartialcounts/rawprefix4ec48 retained. It is CANCELED, neverGREEN.",
+    "independent_cancellation_equivalence": {
+      "all_saved_pkg_init_paths_hashes_equal": true,
+      "four_named_failed_inputfiles_exact": true,
+      "saved_proof_sha256": "920b32421492b2fa7e4e7ec56cd9ebd3d2ff4e87636949e74613afae289729de",
+      "target_record_sha256": "d50696274462d7ec5d3e3f697699994ea23727d4c0bac11beed88a1f8b81d539"
+    },
+    "old_PR13_fullgate_ROOT_report": "9aa/source1417 RED37040PASS+1ownershipFAILeachA/B/0errorSkip rawprefixd33e606c; retainedRED, no reconstructedGREEN."
+  },
+  "findings": [],
+  "full_PR13_PR19_B6_or_Phase6_accepted": false,
+  "prior_review_qualification_correction": {
+    "acknowledgement": "This reviewer missed the new CODE_PACKAGES context when earlier qualifying unchanged functionASTs. Functionidentity alone doesnotprove samebehavior afterdependencymerge. The actual strictgate correctlyexposed the gap.",
+    "contextual_architecture_coherence_assumption_superseded": true,
+    "prior_source_comparisons_remain_valid": true,
+    "required_procedure": "When mergedmetadata behavior references imported package/grant/init inputs, bind/evaluate those inputs and owners, then actualarchitecturepreflight on finalhead, then newstrictfullgates. Neverpromote focusedproof or unchangedAST to wholegateGREEN."
+  },
+  "required_next": [
+    "Diagnose/repair new coldpublicRiskCheck preflightfailure usingactualsource/evidence, no blindrerun or metadata/limit relaxation",
+    "Afteraffectedverification and fullarchitecturepreflightGREEN runNEWstrictauthoritativewholegates on the correctedcoherentPR13/SF1/B6 heads as required",
+    "Verifyactualexpectedhead merges/dependencyorder; do not sumprior37040+focusedpasses or acceptcanceledcounts"
+  ],
+  "retained_component_evidence": "S09/client a195B6 and a870SF1 kernel/source reviews remain source-qualified for unchanged componentcode; no replayordinary36/native5/S09_19+ONEUID/old7_107. They do not overcome REDpreflight or replace wholePRgates.",
+  "reviewer": "e1_guard_final_review independent of ROOT correction",
+  "reviewer_actions": {
+    "new_inventory": 0,
+    "passed_cohort_replay": 0,
+    "product_imports": 0,
+    "source_docs_Git": 0,
+    "spawn": 0,
+    "tests_native": 0,
+    "writes": "Only this independent cache review"
+  },
+  "schema": "p6-same-PR13-SF1-B6-package-owner-context-review-v1",
+  "source": "cd7969c8d223cf103c8fdb9036901e738084c2d4",
+  "source_review_closed_for_this_correction": true,
+  "status": "OWNERSHIP_METADATA_SOURCE_CLOSED_ZERO_FINDINGS_NEW_PREFLIGHT_RED_REMAINS_BLOCKING",
+  "utc": "2026-10-26T00:21:20.917696+00:00"
+}

@@ -1,0 +1,21 @@
+# E2 eight-fault campaign preparation (ROOT only, deferred)
+
+No archive, final payload catalogue, image or native result is bound here. The cold five candidates and append-three source are reference inputs only. They are never transplanted as whole modules over OWN6 intent/trade additions. The five plus the eventual GTX / APPROVED / duplicate-dispatch faults must be independently bound to the final coherent committed source.
+
+The unchanged four-file scratch-only driver is byte-identical to the qualified E1 engine. E1 row data, results and kill credit are not reused. Its baseline / actual on-disk producer mutation / restored recheck lifecycle, canonical backups and recovery journal, fresh pytest child, exact assertion classifier and all runtime controls remain unchanged. Baselines can be grouped only by the original exact selector/source settings policy. There is no full gate per mutant and no automatic retry.
+
+ROOT final catalogue schema: `e2-final-eight-source-bound-catalogue-v1`, exact source_head/source_manifest_sha256/source_archive_sha256, and mutations in adopted ROOT current_minimum order. Every row uses unchanged h4-pack-v1 fields plus source_scope/source_scope_AST_sha256/candidate_mutant_sha256/oracle_bindings. Each oracle binding contains selector/file_sha256/function_AST_sha256. The source declaration is a uniquely qualified function/class or exact assignment; only a declaration assignment uses application.scope=null and its independently pinned whole-module exact anchor. The AST inverse must recover the entire original module, so unrelated new intent/trade code survives.
+
+Only src/trader_domain/exec_machine.py and src/trader_domain/exec_plan.py are producer targets. Every row is READY/python_module/recheck_restored=true; eight unique complete payloads and exact adopted IDs are mandatory. Original opaque IDs remain UNKNOWN; these are the adopted explicit contract faults, not historical aliases.
+
+After OWN6 freeze and the integrated source/oracle catalogue review, ROOT fills ROOT-release-template.json with the actual accepted E0 receipt, final independent catalogue review, canonical archive, image and adoption pins. A template is never authority. Prepare command:
+
+    C:/Python314/python.exe -I -X utf8 build_campaign.py prepare ROOT_ARCHIVE FRESH_LABEL --catalogue FINAL_CATALOGUE --catalogue-sha256 SHA --image-id sha256:IMAGE --root-release ROOT_RELEASE --root-release-sha256 SHA
+
+Preparation validates all final source/test/function/candidate hashes and complete archive inventory, then invokes only the unchanged driver's static host prepare. It writes an exclusive fresh assembly catalogue, exact final-catalogue bytes, bundle and ROOT-launch-plan.json. It does not invoke Docker or a native trial. ROOT subsequently reviews/releases that exact bundle and executes its generated command; no extra settings or test arguments are introduced.
+
+Native policy remains the existing uid1000, Linux/Python3.14.8, immutable local image/no pull/networknone, locked offline install, 4GiB, six-slot gate, per-test300s/pack7200s and default gate profile500. Per-test settings actually declared by existing oracles remain unchanged and must match baseline/mutant/restored; a property's own example count is not relabelled500.
+
+The read-only saved-results auditor takes the exact assembly plus pinned bundle/results/host-result and a fresh output path. It reuses the prior strict checks for three fresh PIDs per row, identical collected node IDs/XML identities/effective settings, actual source/module origins, native runtime/UTF8/hashseed, original/complete mutant/imported target pins, lock/image/resources, each recovery backup and full source/private restore. Only actual designated CALL AssertionError or the exact pytest.fail class recorded by the unchanged child can be a candidate. Import/setup/collection/type/runtime/timeout/errors/skips/survivors/unrelated assertions receive zero acceptance. Raw labels are never rewritten. Even eight raw candidates retain accepted_kill_credit=0 until manual primary-cause review and ROOT acceptance.
+
+The current ROOT-reported append4 PASS (e088/sourcea572/all1331/ZIPe1bd) is retained bounded evidence, not an execution by this preparer. Old E1/property/normal124/OP4 cohorts are not scheduled or credited. Full E2/Phase5/source final gate acceptance remains OPEN.

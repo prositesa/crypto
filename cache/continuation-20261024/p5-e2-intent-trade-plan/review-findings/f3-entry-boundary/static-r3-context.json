@@ -1,0 +1,33 @@
+{
+  "imports_context_fix_command": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+    "check",
+    "--no-cache",
+    "--config",
+    "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\pyproject.toml",
+    "--fix",
+    "--select",
+    "I,F401",
+    "--stdin-filename",
+    "tests/unit/execution/test_intent_table.py",
+    "-"
+  ],
+  "imports_stderr": "Found 1 error (1 fixed, 0 remaining).\n",
+  "ruff": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/execution/test_intent_table.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  "mypy_r1_semantic_AST_qualification": "unchanged import sources/member/aliases; whitespace-only corrected for actual project context; actual-path mypy follows after authorized test apply",
+  "proposal_context_r2_ruff_exit": 0
+}

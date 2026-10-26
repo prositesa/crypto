@@ -1,0 +1,36 @@
+{
+  "reason": "Cache-path r1 Ruff rules treated candidate test as production and lacked parent package markers; preserve original result. Recheck identical bytes through actual project --stdin-filename mapping, with no rule disables or config changes.",
+  "r1_mypy_qualified": "static-r1.json mypy exit0 for both unchanged cache files; no repeat",
+  "test": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/execution/test_intent_table.py",
+      "-"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+    "exit": 1,
+    "stdout": "unsorted-imports: [*] Import block is un-sorted or un-formatted\n  --> tests\\unit\\execution\\test_intent_table.py:3:1\n   |\n 1 |   \"\"\"Literal intent table guards on native approval/verdict/request records.\"\"\"\n 2 |\n 3 | / from dataclasses import replace\n 4 | | from decimal import Decimal\n 5 | |\n 6 | | import pytest\n 7 | | from tests.unit.execution import test_algo_table as algo\n 8 | | from tests.unit.execution import test_order_table as normal\n 9 | | from tests.unit.execution import test_trade_table as trades\n10 | | from tests.unit.execution.test_plan import approval, dispatch, facts\n11 | | from tests.unit.risk.input_support import make_spec\n12 | | from tests.unit.risk.support import make_verdict\n13 | |\n14 | | from trader_domain import exec_machine as m\n15 | | from trader_domain import exec_plan as plan\n16 | | from trader_domain.exchange_models import OrderStatus, Side\n17 | | from trader_domain.guard_wire import GateEffect, GateOrigin\n18 | | from trader_domain.outcomes import classify_read_outcome\n19 | | from trader_domain.risk_codes import RiskCode\n20 | | from trader_domain.risk_intent import IntentEffect, OrderKind, TimeInForce\n21 | | from trader_domain.risk_verdict import ApprovedOrderIntent, VerdictDecision\n22 | | from trader_domain.venue_models import AlgoRequest, OrderRequest, Tif, VenueResult\n   | |__________________________________________________________________________________^\nhelp: Organize imports\n   |\n6  | import pytest\n7  +\n8  | from tests.unit.execution import test_algo_table as algo\n--------------------------------------------------------------------------------\n13 | from tests.unit.risk.support import make_verdict\n   -\n14 | from trader_domain import exec_machine as m\n   |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n",
+    "stderr": ""
+  },
+  "proposal": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\pyproject.toml",
+      "--stdin-filename",
+      "src/trader_domain/exec_machine.py",
+      "-"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  }
+}

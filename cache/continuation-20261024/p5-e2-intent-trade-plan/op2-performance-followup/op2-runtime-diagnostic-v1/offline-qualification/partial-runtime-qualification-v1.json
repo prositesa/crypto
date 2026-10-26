@@ -1,0 +1,457 @@
+{
+  "schema": "e2-op2-profile-offline-partial-qualification-v1",
+  "reviewer": "/root/linux_final_review/e1_contract_spotcheck",
+  "disposition": "ORIGINAL_DIAGNOSTIC_REFUSED_PRESERVED_BOUNDED_RUNTIME_HOTSPOTS_QUALIFIED",
+  "source": "269904b03317fcb43a9abdea336fa03fca8595e3",
+  "original_statuses": {
+    "host": "DIAGNOSTIC_REFUSED",
+    "native": "DIAGNOSTIC_REFUSED",
+    "child": "DIAGNOSTIC_REFUSED",
+    "host_container_exit": 3,
+    "child_exit": 3,
+    "pytest_exit": 0
+  },
+  "pins": {
+    "host-result.json": "27c7aae1e4308494cb4dd9b0600f9d739c57e43cb4527f0359f2b4f268945528",
+    "native-result.json": "1a18537d1aa889b6af55cddabc1913569bc8ae249f55b4c5b9504dc78c91f07e",
+    "child-result.json": "f21326c8366fe7726d7b8e236eaa2638bf14519ab22ff0ce3cc1212b0eb6a45b",
+    "op2.prof": "46415790e9f20935e22e728acee21ff7362dee12833877d2923a5458ce01c3cf",
+    "profile-functions.json": "05523486c969693ba6a190ca3930b0520e1170972fac8ae089d0601327c608cf",
+    "pytest-gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+    "pytest.xml": "b027ccf7d4152aaf1e46b2c4027828cb6aba88d81bc94469a624bdd977a4d7ee",
+    "child.stdout.log": "126271cbb100dab27d4d7c1f1c9d460462a2aba35578432e5c7ad86338573eb1",
+    "child.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "container.log": "b5f0dc4fdb3234d2f7a6663ce978e7c1437674e9fdc7aa33fa1488b4a643b3c7"
+  },
+  "verified_offline": {
+    "validation_errors": [],
+    "marshal_dict_rows": 6133,
+    "export_rows_exact_to_marshal_metrics_and_callers": 6133,
+    "local_module_origin_records_bound": 38,
+    "source_maps_before_after_and_cold_private_exact_to_manifest": 1432,
+    "native_result_file_hash_matches_host_marker": true,
+    "nested_child_native_host_copies_exact": true,
+    "image_source_harness_bundle_release_unchanged": true,
+    "native_childs": 1,
+    "cold_child_pid": 8,
+    "parent_pid": 7,
+    "real_uid": 1000,
+    "same_profile": "native dev100/derandomizeFalse/databaseDirectoryBasedExampleDatabase/no deadline",
+    "one_collected_selector": "tests/unit/execution/test_oms_properties.py::test_op2_approved_payload_immutable_and_one_tx1_dispatch",
+    "setup_call_teardown_passed": true,
+    "official_pytest_report": "1PASS/0failerrorSkipDeselect",
+    "JUnit": "1case/0failure/0error/0skip",
+    "native_Hypothesis_stats": [
+      {
+        "failing": 0,
+        "invalid": 0,
+        "phase": "generate",
+        "valid": 100
+      }
+    ],
+    "full_private_exact": false,
+    "full_private_disclosed_Hypothesis_only_changes": 31,
+    "nonHypothesis_private_changes": 0
+  },
+  "counter_limitation": {
+    "authored_guard": "This reviewers initial driver required the flat pstats key OP2callcount==100. That guard is not a reliable codeobject-specific body counter for Hypothesis generated wrappers and refused this run. Do not rewrite rawoutputs or retroactively upgrade the diagnostic status.",
+    "observed_flat_key": [
+      {
+        "callers": [
+          {
+            "counts_and_seconds": [
+              1,
+              1,
+              3.5790000000000004e-06,
+              0.019007707000000002
+            ],
+            "file": "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py",
+            "function": "run",
+            "line": 1055
+          }
+        ],
+        "cumulative_seconds_profiled": 0.019007707000000002,
+        "file": "/work/tests/unit/execution/test_oms_properties.py",
+        "function": "test_op2_approved_payload_immutable_and_one_tx1_dispatch",
+        "line": 339,
+        "primitive_calls": 1,
+        "self_seconds_profiled": 3.5790000000000004e-06,
+        "total_calls": 1
+      }
+    ],
+    "independent_saved_callee_evidence": "Rawmarshal and exportedtable both show approved320=100 andtx341=100, allcaller edges from(/work/tests/unit/execution/test_oms_properties.py,339,OP2name). Frozen originalbody contains one unconditioned call to each helper per example. Nativeofficialstatistics independently reports100valid/0failing/0invalid, onecollected/threepassedphases.",
+    "inference_limit": "This supports the100valid originaltest executions and bounded downstreamcallcost observations. Original cProfile.getstats codeobject identities were not persisted; exact codeobject-specific OP2bodycount cannot be read from the overwritten flatentry. No relabelled bodycounter100 or acceptance based on relaxing the guard.",
+    "host_algorithm_source": {
+      "python": "3.14.6 Windows host ONLY, not native3.14.8 identity proof",
+      "path": "C:/Python314/Lib/cProfile.py",
+      "sha256": "63a48cb9d5cebca597aa26d604cd42f40450b8c1939651a1e0a6db7abad63a8a",
+      "label_lines": "125-129: (co_filename,co_firstlineno,co_name)",
+      "snapshot_lines": "57-90: self.stats[func]=... overwrites a prior equaltriple; per-codeobject callers are separately built byid(entry.code). No merge of duplicateflat function entries."
+    },
+    "host_same_version_Hypothesis_source": {
+      "version": "6.168.5 matching native metadata, sourcefile identity not asserted for native",
+      "reflection_sha256": "3b309fc47284d3c58b729e9c7bdadfcf27e33e2bb4dd6ed198a7502be0acf5a1",
+      "core_sha256": "acd334b5f4d4430574328e06cb7ee36a1a9d659ede55a88c51ef1901cd23e9eb",
+      "source_logic": "core2046-2047 combines impersonate(test) with define_function_signature(test.__name__,...), reflection509-530 replacesco_filename/co_firstlineno. Together with actualnativewrapperlabel/calleredges, collision is a supported explanation, not a claim we read native3.14.8 stdlib."
+    }
+  },
+  "observed_hotspots": [
+    {
+      "callers": [
+        {
+          "counts_and_seconds": [
+            684,
+            684,
+            0.0017140990000000002,
+            1.2584275630000001
+          ],
+          "file": "/work/tests/unit/execution/test_oms_properties.py",
+          "function": "test_op2_approved_payload_immutable_and_one_tx1_dispatch",
+          "line": 339
+        }
+      ],
+      "cumulative_seconds_profiled": 1.2584275630000001,
+      "file": "/work/src/trader_domain/exec_machine.py",
+      "function": "intent_step",
+      "line": 2196,
+      "primitive_calls": 684,
+      "self_seconds_profiled": 0.0017140990000000002,
+      "total_calls": 684
+    },
+    {
+      "callers": [
+        {
+          "counts_and_seconds": [
+            885,
+            885,
+            0.006736482,
+            1.1995746710000001
+          ],
+          "file": "/work/src/trader_domain/exec_machine.py",
+          "function": "__post_init__",
+          "line": 1861
+        }
+      ],
+      "cumulative_seconds_profiled": 1.1995746710000001,
+      "file": "/work/src/trader_domain/exec_machine.py",
+      "function": "_copy_verdict",
+      "line": 1887,
+      "primitive_calls": 885,
+      "self_seconds_profiled": 0.006736482,
+      "total_calls": 885
+    },
+    {
+      "callers": [
+        {
+          "counts_and_seconds": [
+            100,
+            100,
+            0.000619287,
+            0.079227025
+          ],
+          "file": "/work/src/trader_domain/exec_machine.py",
+          "function": "_intent_request_authorized",
+          "line": 2095
+        },
+        {
+          "counts_and_seconds": [
+            885,
+            885,
+            0.005652347,
+            0.7020492490000001
+          ],
+          "file": "/work/src/trader_domain/exec_machine.py",
+          "function": "_copy_verdict",
+          "line": 1887
+        }
+      ],
+      "cumulative_seconds_profiled": 0.7812762740000001,
+      "file": "/work/src/trader_domain/risk_verdict.py",
+      "function": "verify",
+      "line": 498,
+      "primitive_calls": 985,
+      "self_seconds_profiled": 0.006271634000000001,
+      "total_calls": 985
+    },
+    {
+      "callers": [
+        {
+          "counts_and_seconds": [
+            2,
+            2,
+            9.764e-06,
+            0.00019347
+          ],
+          "file": "/work/tests/unit/execution/oms_property_inputs.py",
+          "function": "<module>",
+          "line": 1
+        },
+        {
+          "counts_and_seconds": [
+            1087,
+            1087,
+            0.0015850850000000002,
+            0.442258074
+          ],
+          "file": "/work/src/trader_domain/risk_verdict.py",
+          "function": "computed_hash",
+          "line": 487
+        },
+        {
+          "counts_and_seconds": [
+            886,
+            886,
+            0.0011775470000000001,
+            0.300796571
+          ],
+          "file": "/work/src/trader_domain/risk_verdict.py",
+          "function": "verdict_hash",
+          "line": 297
+        },
+        {
+          "counts_and_seconds": [
+            2,
+            2,
+            9.274000000000001e-06,
+            0.0019802630000000003
+          ],
+          "file": "/work/src/trader_domain/risk_records.py",
+          "function": "limit_values_hash",
+          "line": 435
+        }
+      ],
+      "cumulative_seconds_profiled": 0.7452283780000001,
+      "file": "/work/src/trader_domain/risk_records.py",
+      "function": "content_hash",
+      "line": 148,
+      "primitive_calls": 1977,
+      "self_seconds_profiled": 0.00278167,
+      "total_calls": 1977
+    },
+    {
+      "callers": [
+        {
+          "counts_and_seconds": [
+            102,
+            102,
+            0.000301948,
+            0.059665734000000005
+          ],
+          "file": "/work/src/trader_domain/risk_verdict.py",
+          "function": "sealed",
+          "line": 494
+        },
+        {
+          "counts_and_seconds": [
+            985,
+            985,
+            0.003142656,
+            0.588494857
+          ],
+          "file": "/work/src/trader_domain/risk_verdict.py",
+          "function": "verify",
+          "line": 498
+        }
+      ],
+      "cumulative_seconds_profiled": 0.648160591,
+      "file": "/work/src/trader_domain/risk_verdict.py",
+      "function": "computed_hash",
+      "line": 487,
+      "primitive_calls": 1087,
+      "self_seconds_profiled": 0.0034446040000000004,
+      "total_calls": 1087
+    },
+    {
+      "callers": [
+        {
+          "counts_and_seconds": [
+            21043,
+            19058,
+            0.026790435,
+            0.066569457
+          ],
+          "file": "/work/src/trader_domain/risk_records.py",
+          "function": "plain",
+          "line": 87
+        },
+        {
+          "counts_and_seconds": [
+            147706,
+            105740,
+            0.188617848,
+            0.41006892500000003
+          ],
+          "file": "/work/src/trader_domain/risk_records.py",
+          "function": "_plain_object",
+          "line": 113
+        },
+        {
+          "counts_and_seconds": [
+            1977,
+            1977,
+            0.004504106,
+            0.208644707
+          ],
+          "file": "/work/src/trader_domain/risk_records.py",
+          "function": "content_hash",
+          "line": 148
+        },
+        {
+          "counts_and_seconds": [
+            1973,
+            1973,
+            0.007273745000000001,
+            0.331418989
+          ],
+          "file": "/work/src/trader_domain/risk_records.py",
+          "function": "plain_object",
+          "line": 122
+        }
+      ],
+      "cumulative_seconds_profiled": 0.540063696,
+      "file": "/work/src/trader_domain/risk_records.py",
+      "function": "plain",
+      "line": 87,
+      "primitive_calls": 3950,
+      "self_seconds_profiled": 0.227186134,
+      "total_calls": 172699
+    },
+    {
+      "callers": [
+        {
+          "counts_and_seconds": [
+            885,
+            885,
+            0.002205322,
+            0.46231908800000004
+          ],
+          "file": "/work/src/trader_domain/exec_machine.py",
+          "function": "_copy_verdict",
+          "line": 1887
+        },
+        {
+          "counts_and_seconds": [
+            1,
+            1,
+            7.388e-06,
+            0.0007598030000000001
+          ],
+          "file": "/work/tests/unit/execution/oms_property_inputs.py",
+          "function": "_approval_base",
+          "line": 187
+        }
+      ],
+      "cumulative_seconds_profiled": 0.46307889100000005,
+      "file": "/work/src/trader_domain/risk_verdict.py",
+      "function": "verdict_hash",
+      "line": 297,
+      "primitive_calls": 886,
+      "self_seconds_profiled": 0.00221271,
+      "total_calls": 886
+    },
+    {
+      "callers": [
+        {
+          "counts_and_seconds": [
+            75926,
+            52900,
+            0.108180358,
+            0.360476306
+          ],
+          "file": "/work/src/trader_domain/canonical_json.py",
+          "function": "_plain",
+          "line": 115
+        },
+        {
+          "counts_and_seconds": [
+            1980,
+            1980,
+            0.049024548,
+            0.455138074
+          ],
+          "file": "/work/src/trader_domain/canonical_json.py",
+          "function": "canonical_bytes",
+          "line": 135
+        }
+      ],
+      "cumulative_seconds_profiled": 0.455138074,
+      "file": "/work/src/trader_domain/canonical_json.py",
+      "function": "_plain",
+      "line": 115,
+      "primitive_calls": 1980,
+      "self_seconds_profiled": 0.157204906,
+      "total_calls": 77906
+    },
+    {
+      "callers": [
+        {
+          "counts_and_seconds": [
+            100,
+            100,
+            0.0019866600000000003,
+            0.202408952
+          ],
+          "file": "/work/tests/unit/execution/test_oms_properties.py",
+          "function": "test_op2_approved_payload_immutable_and_one_tx1_dispatch",
+          "line": 339
+        }
+      ],
+      "cumulative_seconds_profiled": 0.202408952,
+      "file": "/work/tests/unit/execution/oms_property_inputs.py",
+      "function": "approved",
+      "line": 320,
+      "primitive_calls": 100,
+      "self_seconds_profiled": 0.0019866600000000003,
+      "total_calls": 100
+    },
+    {
+      "callers": [
+        {
+          "counts_and_seconds": [
+            100,
+            100,
+            0.00062719,
+            0.029256159
+          ],
+          "file": "/work/tests/unit/execution/test_oms_properties.py",
+          "function": "test_op2_approved_payload_immutable_and_one_tx1_dispatch",
+          "line": 339
+        }
+      ],
+      "cumulative_seconds_profiled": 0.029256159,
+      "file": "/work/tests/unit/execution/oms_property_inputs.py",
+      "function": "tx",
+      "line": 341,
+      "primitive_calls": 100,
+      "self_seconds_profiled": 0.00062719,
+      "total_calls": 100
+    }
+  ],
+  "timing_units_and_limits": {
+    "one_selected_pytest_summary_profiled_seconds": 4.81,
+    "actual_profiled_setup_seconds": 0.001532979999865347,
+    "actual_profiled_CALL_seconds": 1.8222507499999665,
+    "actual_profiled_teardown_seconds": 0.0003674139998111059,
+    "whole_profiled_invocation_including_importpytest_ns": 7166072689,
+    "not_equal_quantities": true,
+    "nested_cumulative_times_must_not_be_added": true,
+    "original_unprofiled_wholePfile_2_07_RED_unchanged": true,
+    "strict1_5_acceptance": false
+  },
+  "analysis": [
+    "Largest named downstream path is IntentRecord.__post_init__ ->_copy_verdict885calls/1.199574671profiled cumulative seconds, which contains approval.verify and identity/hashbinding; methodselftime0.006736482 is small. This is validation/binding work, not evidence that copy/checks may be skipped.",
+    "Approval.verify985calls/0.781276274s andcomputed_hash1087calls/0.648160591s are nested underthatpath anddispatchchecks; they overlap rather than add. RequiredPydantic/model/hash/tamper checks remain productcontracts.",
+    "Computed_hash invokes plain_object1087times andcontent_hash1087times. Sourcecontent_hash148->plain repeats traversal after plain_object already produced a plain tree. This is concrete repeatedwork, consistent with the separately reviewed HASHONLY equivalence subset. It is not a measured unprofiled speedup.",
+    "Flatstats aggregates plain calls from approvalhash and verdict_hash: content_hash->plain has0.208644707profiled cumulative seconds acrossall1977content_hash calls. That is an overinclusive ceiling on the removed recursiveplain work, not the attributable approval-only saving; requiredcanonical_sha256/encoderwork remains. No valid subtraction from2.07 or prediction of1.5 follows.",
+    "Approvedfixture100calls/0.202408952s andtx100calls/0.029256159s are observed but overlap their nestedrecordvalidation; originalfixturedata/validators must remain. No newsource/profiler retry is needed to obtain this partialanalysis."
+  ],
+  "future_source": "ROOT announced HASHONLYsubset; this receipt neither applies it nor approves new unpinned source. Named source/hashoutput equivalence and affectednative validation are required when newSHA arrives.",
+  "actions": {
+    "offline_JSON_XML_marshal_source_reads": true,
+    "new_runtime_or_pytest_or_Docker": 0,
+    "raw_or_driver_rewrite": 0,
+    "product_source_Git_docs_edits": 0
+  },
+  "acceptance": false,
+  "new_property_10k_mutation_gate_or_phase_credit": 0
+}

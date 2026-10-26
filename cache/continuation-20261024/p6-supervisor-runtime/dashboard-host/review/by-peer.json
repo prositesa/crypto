@@ -1,0 +1,162 @@
+{
+  "reviewer": "/root/phase8_gemini/e2_nested_review; independent of ROOT OWN4 author",
+  "observed_utc": "2026-10-26T15:15:24.524588+00:00",
+  "disposition": "CLOSED0_SOURCE_REVIEW",
+  "findings": [],
+  "scope": "Independent incremental source-only L9 dashboard host schema and native-bootstrap-copy review; not portal listener/TLS/image/runtime/whole-phase acceptance.",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-supervisor-runtime\\CRYPTO",
+  "declared_head": "d2af9299a091c2ea275f78b7d146f51993a4b787",
+  "head_git_not_invoked": true,
+  "pins": {
+    "src/trader/config/bootstrap.py": "61c0a90c960778abbd80bfb5fc7e729c9c9dd2f74487927db13d6020f36133e8",
+    "src/trader/admin/ctl/virtual_account.py": "7a0f6703801da32f82982b68ec092c97e14c67bca2493783a03179556dbb021e",
+    "tests/unit/config/test_bootstrap.py": "5e393847c39fd1021c8f51bf1664c2e66eba92820af84aefecf5992aac50c6f6",
+    "tests/unit/ctl/test_virtual_account_wiring.py": "7bf0ea407c877977af5a3c6d4d7d23ab306ec8f0dd389f5d1f271f390c395b50"
+  },
+  "before_pins": {
+    "src/trader/config/bootstrap.py": "f03f48186bfc4b3ef1819fd684773961c32699a929d8cbfefa7715e8239870ad",
+    "src/trader/admin/ctl/virtual_account.py": "d05cd1b913922e8d3618f3c5c1af0f57fe2e4a8a1df816ce1761f5ca6a20f1f1",
+    "tests/unit/config/test_bootstrap.py": "b852e41428b4add8d1fa3fb085d24ef039594ef404fb10796b2a63214b8616a5",
+    "tests/unit/ctl/test_virtual_account_wiring.py": "5f2178a1b467bd0d775b0d1ab4ce4dc6e7b4bab02a1a152089f01c8cdd90aaec"
+  },
+  "all_ready_final_before_and_source_proof_pins_verified": true,
+  "evidence_pins": {
+    "ready.json": "eaf95be668f40fd7dfe885a723f5b625bed2fda2b2fe8f363ec9d56f6cdec627",
+    "source-proof.json": "7457fcf21742bb479e5df6a946fbba8b0d2438b5e2ae93fc292a081ebfd268f1",
+    "selectors.json": "6614e1aaad5067ed5afaecff8c5edcdc77fc7bc4aa7c1e2ec1ac206ca8c42026",
+    "final-pins.json": "3222ff694dfe4a0036fad0b66267fc0fda9d2ef8915333e53a35a7bc42381389",
+    "before-pins.json": "dae65c8d64ccd77c0ba5cd3ee2b9a57e64871bf1c14d3cdff941a377b8ddd314"
+  },
+  "source_analysis": [
+    {
+      "paths": [
+        "src/trader/config/bootstrap.py:195",
+        "src/trader/config/bootstrap.py:209",
+        "src/trader/config/bootstrap.py:225",
+        "src/trader/config/bootstrap.py:567"
+      ],
+      "result": "Host is strict str and exact whitelist 127.0.0.1/172.31.0.2 with unchanged legacy default. No wildcard/DNS/foreign/host-port/coercion path added. Actual parser retains bounded TOML scan, strict JSON validation, unknown-key checks and cross-section rules. No listener, request, network grant or runtime readiness introduced."
+    },
+    {
+      "paths": [
+        "src/trader/admin/ctl/virtual_account.py:255",
+        "src/trader/admin/ctl/virtual_account.py:274",
+        "src/trader/admin/ctl/virtual_account.py:303"
+      ],
+      "result": "Exact model kind and complete original storage checks run before serialization. New numeric condition is explicitly parenthesized: dashboard.port or service. Dashboard.host takes the existing exact-str branch; int/bool/bytes/container/str-subclass fail before real parser. Corrupt/missing/extra/private dashboard storage is rejected instead of repaired by host default."
+    },
+    {
+      "paths": [
+        "src/trader/admin/ctl/virtual_account.py:311",
+        "src/trader/admin/ctl/virtual_account.py:2094",
+        "src/trader/admin/ctl/virtual_account.py:2687",
+        "tests/unit/ctl/test_virtual_account_wiring.py:488"
+      ],
+      "result": "Real parse_bootstrap constructs fresh nested models from newly serialized native scalar data. No borrowed DashboardSection survives. Host str is immutable, later original dashboard mutation cannot change copied dashboard. Copy and settings validation complete before _materialize/bundle/probe; no awaits intervene in copy."
+    },
+    {
+      "paths": [
+        "tests/unit/config/test_bootstrap.py:972",
+        "tests/unit/config/test_bootstrap.py:985",
+        "tests/unit/config/test_bootstrap.py:1006",
+        "tests/unit/ctl/test_virtual_account_wiring.py:538",
+        "tests/unit/ctl/test_virtual_account_wiring.py:565"
+      ],
+      "result": "31 declared new cases cover both hosts and books, legacy default, forbidden endpoint spellings, parser wrong types, exact native string/subclass rejection, isolation and missing/extra/private storage. Native tests observe original copy/constructor code via profiler and require no bundle/request/clock trace on rejection. No monkeypatch or donated readiness replaces product code."
+    },
+    {
+      "paths": [
+        "src/trader/config/bootstrap.py",
+        "src/trader/admin/ctl/virtual_account.py",
+        "tests/unit/config/test_bootstrap.py:79",
+        "tests/unit/config/test_bootstrap.py:165",
+        "tests/unit/ctl/test_virtual_account_wiring.py"
+      ],
+      "result": "Independent before/after AST and unified diff inspection confirmed all old functions retained. Only old product function changed is one _copy_bootstrap predicate. Only old test changes are dashboard schema adds host and now-unknown dashboard key fixture changes host to bind_address. All old wiring test ASTs unchanged; no removed assertions, threshold changes or broad skip/grant."
+    }
+  ],
+  "ast_comparison": {
+    "src/trader/config/bootstrap.py": {
+      "all_old_functions_retained": true,
+      "old_function_count": 23,
+      "changed_old_functions": [],
+      "new_functions": [
+        "_dashboard_host"
+      ],
+      "old_assertions": 0,
+      "current_assertions": 0,
+      "new_test_case_counts": {}
+    },
+    "src/trader/admin/ctl/virtual_account.py": {
+      "all_old_functions_retained": true,
+      "old_function_count": 45,
+      "changed_old_functions": [
+        "_copy_bootstrap"
+      ],
+      "new_functions": [],
+      "old_assertions": 0,
+      "current_assertions": 0,
+      "new_test_case_counts": {}
+    },
+    "tests/unit/config/test_bootstrap.py": {
+      "all_old_functions_retained": true,
+      "old_function_count": 92,
+      "changed_old_functions": [
+        "test_the_schema_holds_paths_port_ipc_kind_and_release_and_nothing_else",
+        "test_an_extra_key_in_a_known_table_is_unknown"
+      ],
+      "new_functions": [
+        "test_linux_dashboard_host_is_a_declared_local_endpoint",
+        "test_legacy_dashboard_without_host_keeps_its_loopback_endpoint",
+        "test_dashboard_host_never_expands_to_a_wildcard_or_foreign_endpoint",
+        "test_dashboard_host_refuses_coercion_before_start"
+      ],
+      "old_assertions": 131,
+      "current_assertions": 139,
+      "new_test_case_counts": {
+        "test_linux_dashboard_host_is_a_declared_local_endpoint": 2,
+        "test_legacy_dashboard_without_host_keeps_its_loopback_endpoint": 1,
+        "test_dashboard_host_never_expands_to_a_wildcard_or_foreign_endpoint": 9,
+        "test_dashboard_host_refuses_coercion_before_start": 4
+      }
+    },
+    "tests/unit/ctl/test_virtual_account_wiring.py": {
+      "all_old_functions_retained": true,
+      "old_function_count": 21,
+      "changed_old_functions": [],
+      "new_functions": [
+        "test_native_dashboard_host_reaches_the_actual_factory_as_an_isolated_copy",
+        "test_native_dashboard_host_tampering_fails_before_any_probe",
+        "test_native_dashboard_host_never_repairs_a_corrupt_original_section"
+      ],
+      "old_assertions": 95,
+      "current_assertions": 114,
+      "new_test_case_counts": {
+        "test_native_dashboard_host_reaches_the_actual_factory_as_an_isolated_copy": 4,
+        "test_native_dashboard_host_tampering_fails_before_any_probe": 8,
+        "test_native_dashboard_host_never_repairs_a_corrupt_original_section": 3
+      }
+    }
+  },
+  "new_literal_cases": 31,
+  "root_native_result": {
+    "status": "ROOT_REPORTED_39_PASS",
+    "received_evidence_sha256": "ba271c0bdea672309f03c07b856f8d5d42ef42f994775e846934ae123d6d846c",
+    "source_head": "d2af9299a091c2ea275f78b7d146f51993a4b787",
+    "archive_files": 1471,
+    "zip_prefix": "e1bc",
+    "qualifier": "ROOT reported first Linux39 with zero failures/errors/skips/deselections and held pins. Reviewer did not run native or independently consume run logs."
+  },
+  "reviewer_actions": {
+    "product_imports": 0,
+    "source_edits": 0,
+    "tests_native_or_pytest_runs": 0,
+    "git_commands": 0,
+    "handoff_docs_edits": 0,
+    "network_router_or_credentials": 0,
+    "writes": [
+      "canonical cache dashboard-host/review/by-peer.json only"
+    ]
+  },
+  "remaining": "ROOT retains authoritative run/result integration, integrated batch/phase acceptance and all Git/HANDOFF duties. This source disposition grants no listener, deploy, LIVE or phase completion."
+}

@@ -1,0 +1,88 @@
+{
+  "status": "INDEPENDENT_CACHED_ARM_CONTROL_SOURCE_REVIEW_CLOSED_ZERO_ACTIONABLE_FINDINGS",
+  "reviewer": "/root/integration_input_review",
+  "utc": "2026-10-26T14:41:30.295985+00:00",
+  "ready_sha256": "f634452b6416d1f43bc09a49679aad9b9773611609fabc8de1a188886ceff906",
+  "control_manifest_sha256": "04eae7608051ba5cfa8fed2a0bc1fcabf50ebca9586b2a2d45c2405eb1f3583c",
+  "control_pins": {
+    "common.py": "ebe83f0e4473ea1e13a6d673cbc42af66f82dc8f7fc8f240e4cc923d59f7fa6b",
+    "inner.py": "86a3f09ce51b4db0e94a3561bc44ef87712cac9e716574e3db53dac97e4732fe",
+    "run_arm_expanded.py": "8003b3f67fb218f9b5f51aefaa1b08d22cb07bc6163f53d54af4b6608c8f5307"
+  },
+  "source_head": "58fe764d0f197240113217bdd74c5b38dc5a63df",
+  "source_files": 1471,
+  "source_manifest_sha256": "d4d5af6157719456b310d3fc21e52085e7c9ea313cf799bf864f6df888887888",
+  "source_zip_sha256": "6e28f88504b36988e2ab022f291740543de60abb1f9dee480ad5c7c04a5467f4",
+  "official_gate_sha256": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e",
+  "selectors_sha256": "e1d9f6e2c66a992b4175f4cdeeeefceba5a9c044ca26079f29b0f00b4270d7f3",
+  "selected_files": [
+    "tests/unit/scaffold/test_lock.py",
+    "tests/unit/store/test_volume.py",
+    "tests/unit/store/test_database_names.py",
+    "tests/unit/store/test_database_aliases.py",
+    "tests/unit/store/test_writer_lock.py",
+    "tests/unit/store/test_fault_kill.py",
+    "tests/unit/transport/test_wire_and_tls.py",
+    "tests/contract/stream/test_ws_transport_live.py",
+    "tests/unit/risk/test_risk_math_golden.py",
+    "tests/unit/risk/test_risk_math_properties.py",
+    "tests/unit/risk/test_determinism.py",
+    "tests/safebox/test_guard_rules.py",
+    "tests/safebox/frozen/test_guard_properties.py",
+    "tests/unit/vault/test_linux_vault_vectors.py",
+    "tests/unit/vault/test_file_vault_io.py",
+    "tests/unit/vault/test_linux_cli.py",
+    "tests/unit/transport/test_signing_rsa.py",
+    "tests/unit/vault/test_process_guard.py",
+    "tests/unit/scanner/test_scan_features.py",
+    "tests/unit/scanner/test_surge.py",
+    "tests/unit/scanner/test_scan_rank.py",
+    "tests/unit/scanner/test_scanner_goldens.py",
+    "tests/unit/brain/test_prep_claude.py",
+    "tests/unit/brain/test_prep_gemini.py",
+    "tests/unit/brain/test_output_check.py",
+    "tests/unit/brain/test_prompts.py",
+    "tests/unit/brain/test_catalog.py"
+  ],
+  "mandatory_original18_retained": true,
+  "new_affected9_exact": true,
+  "official_setup_steps7_retained": [
+    "snapshot",
+    "install",
+    "pip-check",
+    "vp08-runtime",
+    "vp08-dev",
+    "ruff-src",
+    "pytest-spot"
+  ],
+  "findings": [],
+  "checks": [
+    {
+      "area": "Host/container loading and APIs",
+      "result": "Held gate contains only stdlib imports at top-level and no host invocation when loaded with non-main ModuleType. load() sets __file__ and registers module in sys.modules before compile/exec, so dataclass registration works without product-path/Windows import side effects. Actual ContainerSpec/Mount/_InnerRun/run_container/_infra_problems/single_findings/runner_tag signatures match calls."
+    },
+    {
+      "area": "Official ARM parity",
+      "result": "All original18files are compared by identity to held ARM64_SPOT_TESTS, plus9fixed source-affected full files, no selector flag injection. Same offline snapshot/install, pip-check, runtime+dev VP08, Ruffsrc, B-leg sanitized environment and official recorder/pytest-spot. Old mandatory setup action ordering retained. Exactly one run_container call, same5400s timeout; ContainerSpec defaults networkFalse/user1000:1000/4g/pullnever. No builds/pulls/CPUflags or gate attribute monkeypatch."
+    },
+    {
+      "area": "Fail-closed result judgment",
+      "result": "Missing result/timedout/container nonzero, malformed or missing step/report, all official single_findings diagnostics, architecture/Python mismatch, unqualified skip/deselect/xfail/xpass/error/collect, XML missingcase/file/foreignmodule/count mismatch and before/after pin failure all prevent componentGREEN. run.prepare false or inner early exception cannot qualify because host requires all mandatory/qualification steps with integer0 and report/XML."
+    },
+    {
+      "area": "Identity and membership",
+      "result": "Host pins ZIP members, actual source and controller before/after, input manifest/selectors/request, officialimageID/tag/architecture. Inner pins ROcontrols/source/input and copied work before/after, snapshotfiles1471/skipped0. Only generated root.cache extras are ignored in strict source membership; official.cache pruning is checked and copied manifest1471 required. Control and input bind mounts are readonly; scratch remains separate; no source/controller write in producttree."
+    },
+    {
+      "area": "Qualification scope",
+      "result": "This is explicitly an expanded affected ARM component check composed from held official APIs, with official_cli_arm64_verdictFalse and component_onlyTrue. It must not be reported as an unchanged official arm64 CLI invocation or wholephase acceptance. Read-only control review is not native evidence. Root must consume terminal output, all27file coverage, exactsource and afterpins before reportingGREEN."
+    }
+  ],
+  "residual_boundaries": [
+    "I did not run/build/import product or execute control/common/gate modules. AST parsing and file/hash/JSON reads only.",
+    "Container machinery and actualemulation/runtime remain ROOT validation responsibility; this review does not predict a nativePASS.",
+    "No new review of source components/owntestliteral here; final batchsource reportdce5e and separate ownpatch disposition remain independent requirements.",
+    "Authoritative amd64 fullgate61429 is separate and UNKNOWN until ROOT terminal consumption."
+  ],
+  "reviewer_native_Docker_build_provider_router_or_source_Git_HANDOFF_actions": 0
+}

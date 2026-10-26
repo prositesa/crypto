@@ -1,0 +1,83 @@
+{
+ "label": "P6-L8-CONFIG-FIRST",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/config/test_service_keys.py::test_invalid_or_foreign_peer_uids_never_enter_core_policy[[\"1002\"]-WRONG_TYPE]",
+  "failed: tests/unit/config/test_service_keys.py::test_invalid_or_foreign_peer_uids_never_enter_core_policy[[1002.0]-WRONG_TYPE]"
+ ],
+ "started_utc": "2026-10-26T05:27:31.266346+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 98052,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 7.0,
+   "tail": "{\"files\": 1452, \"directories\": 151, \"skipped\": 0}",
+   "files": 1452,
+   "directories": 151,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 21.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 573
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/config/test_service_keys.py::test_invalid_or_foreign_peer_uids_never_enter_core_policy[[\"1002\"]-WRONG_TYPE]",
+      "kind": "failed",
+      "fingerprint": "8256e6af7ff84f940557d26db6134e5fa02e0983046dbd39192ef6d2bc760e73",
+      "lines": [
+       "E       AssertionError: assert frozenset({<IssueKind.INVALID_VALUE: 'INVALID_VALUE'>, <IssueKind.WRONG_TYPE: 'WRONG_TYPE'>}) == {<IssueKind.WRONG_TYPE: 'WRONG_TYPE'>}",
+       "E",
+       "E         Extra items in the left set:",
+       "E         <IssueKind.INVALID_VALUE: 'INVALID_VALUE'>",
+       "E",
+       "E         Full diff:",
+       "E         - {",
+       "E         + frozenset({",
+       "E         +     <IssueKind.INVALID_VALUE: 'INVALID_VALUE'>,",
+       "E               <IssueKind.WRONG_TYPE: 'WRONG_TYPE'>,",
+       "E         - }",
+       "E         + })"
+      ]
+     },
+     {
+      "id": "tests/unit/config/test_service_keys.py::test_invalid_or_foreign_peer_uids_never_enter_core_policy[[1002.0]-WRONG_TYPE]",
+      "kind": "failed",
+      "fingerprint": "8256e6af7ff84f940557d26db6134e5fa02e0983046dbd39192ef6d2bc760e73",
+      "lines": [
+       "E       AssertionError: assert frozenset({<IssueKind.INVALID_VALUE: 'INVALID_VALUE'>, <IssueKind.WRONG_TYPE: 'WRONG_TYPE'>}) == {<IssueKind.WRONG_TYPE: 'WRONG_TYPE'>}",
+       "E",
+       "E         Extra items in the left set:",
+       "E         <IssueKind.INVALID_VALUE: 'INVALID_VALUE'>",
+       "E",
+       "E         Full diff:",
+       "E         - {",
+       "E         + frozenset({",
+       "E         +     <IssueKind.INVALID_VALUE: 'INVALID_VALUE'>,",
+       "E               <IssueKind.WRONG_TYPE: 'WRONG_TYPE'>,",
+       "E         - }",
+       "E         + })"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,102 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/config/test_bootstrap.py tests/unit/config/test_deferred_keys.py tests/unit/config/test_service_keys.py tests/unit/config/test_defaults.py::test_every_registered_default_is_covered_by_a_decision_row tests/unit/config/test_defaults.py::test_other_defaults tests/unit/config/test_export_and_scan.py::test_the_committed_example_equals_the_rendering_of_the_registry tests/unit/config/test_export_and_scan.py::test_the_example_is_valid_toml_and_holds_one_entry_per_default tests/unit/config/test_export_and_scan.py::test_the_example_values_equal_the_settings_defaults
+........................................................................ [ 12%]
+........................................................................ [ 25%]
+........................................................................ [ 37%]
+........................................................................ [ 50%]
+........................................................................ [ 62%]
+........................................................................ [ 75%]
+........................................................................ [ 87%]
+...........................FF..........................................  [100%]
+=================================== FAILURES ===================================
+_ test_invalid_or_foreign_peer_uids_never_enter_core_policy[["1002"]-WRONG_TYPE] _
+
+literal = '["1002"]', kind = <IssueKind.WRONG_TYPE: 'WRONG_TYPE'>
+
+    @pytest.mark.parametrize(
+        ("literal", "kind"),
+        [
+            ("[]", IssueKind.INVALID_VALUE),
+            ("[1002,1002]", IssueKind.INVALID_VALUE),
+            ("[1000]", IssueKind.INVALID_VALUE),
+            ("[1001]", IssueKind.INVALID_VALUE),
+            ("[1120]", IssueKind.INVALID_VALUE),
+            ("[1130]", IssueKind.INVALID_VALUE),
+            ("[1134]", IssueKind.INVALID_VALUE),
+            ("[0,1000]", IssueKind.INVALID_VALUE),
+            ("[-1]", IssueKind.INVALID_VALUE),
+            ("[0,true]", IssueKind.WRONG_TYPE),
+            ('["1002"]', IssueKind.WRONG_TYPE),
+            ("[1002.0]", IssueKind.WRONG_TYPE),
+            ("0", IssueKind.WRONG_TYPE),
+            ("true", IssueKind.WRONG_TYPE),
+        ],
+    )
+    def test_invalid_or_foreign_peer_uids_never_enter_core_policy(
+        literal: str, kind: IssueKind
+    ) -> None:
+        error = _refused(_ipc_text(f"allowed_peer_uids = {literal}\n"))
+>       assert error.kinds == {kind}
+E       AssertionError: assert frozenset({<IssueKind.INVALID_VALUE: 'INVALID_VALUE'>, <IssueKind.WRONG_TYPE: 'WRONG_TYPE'>}) == {<IssueKind.WRONG_TYPE: 'WRONG_TYPE'>}
+E         
+E         Extra items in the left set:
+E         <IssueKind.INVALID_VALUE: 'INVALID_VALUE'>
+E         
+E         Full diff:
+E         - {
+E         + frozenset({
+E         +     <IssueKind.INVALID_VALUE: 'INVALID_VALUE'>,
+E               <IssueKind.WRONG_TYPE: 'WRONG_TYPE'>,
+E         - }
+E         + })
+
+tests/unit/config/test_service_keys.py:127: AssertionError
+_ test_invalid_or_foreign_peer_uids_never_enter_core_policy[[1002.0]-WRONG_TYPE] _
+
+literal = '[1002.0]', kind = <IssueKind.WRONG_TYPE: 'WRONG_TYPE'>
+
+    @pytest.mark.parametrize(
+        ("literal", "kind"),
+        [
+            ("[]", IssueKind.INVALID_VALUE),
+            ("[1002,1002]", IssueKind.INVALID_VALUE),
+            ("[1000]", IssueKind.INVALID_VALUE),
+            ("[1001]", IssueKind.INVALID_VALUE),
+            ("[1120]", IssueKind.INVALID_VALUE),
+            ("[1130]", IssueKind.INVALID_VALUE),
+            ("[1134]", IssueKind.INVALID_VALUE),
+            ("[0,1000]", IssueKind.INVALID_VALUE),
+            ("[-1]", IssueKind.INVALID_VALUE),
+            ("[0,true]", IssueKind.WRONG_TYPE),
+            ('["1002"]', IssueKind.WRONG_TYPE),
+            ("[1002.0]", IssueKind.WRONG_TYPE),
+            ("0", IssueKind.WRONG_TYPE),
+            ("true", IssueKind.WRONG_TYPE),
+        ],
+    )
+    def test_invalid_or_foreign_peer_uids_never_enter_core_policy(
+        literal: str, kind: IssueKind
+    ) -> None:
+        error = _refused(_ipc_text(f"allowed_peer_uids = {literal}\n"))
+>       assert error.kinds == {kind}
+E       AssertionError: assert frozenset({<IssueKind.INVALID_VALUE: 'INVALID_VALUE'>, <IssueKind.WRONG_TYPE: 'WRONG_TYPE'>}) == {<IssueKind.WRONG_TYPE: 'WRONG_TYPE'>}
+E         
+E         Extra items in the left set:
+E         <IssueKind.INVALID_VALUE: 'INVALID_VALUE'>
+E         
+E         Full diff:
+E         - {
+E         + frozenset({
+E         +     <IssueKind.INVALID_VALUE: 'INVALID_VALUE'>,
+E               <IssueKind.WRONG_TYPE: 'WRONG_TYPE'>,
+E         - }
+E         + })
+
+tests/unit/config/test_service_keys.py:127: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/config/test_service_keys.py::test_invalid_or_foreign_peer_uids_never_enter_core_policy[["1002"]-WRONG_TYPE]
+FAILED tests/unit/config/test_service_keys.py::test_invalid_or_foreign_peer_uids_never_enter_core_policy[[1002.0]-WRONG_TYPE]
+2 failed, 573 passed in 19.70s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T05:27:31.266346+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 98052, "steps": {"snapshot": {"exit": 0, "seconds": 7.0, "tail": "{\"files\": 1452, \"directories\": 151, \"skipped\": 0}", "files": 1452, "directories": 151, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 21.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 573}, "deselected": 0, "failures": [{"id": "tests/unit/config/test_service_keys.py::test_invalid_or_foreign_peer_uids_never_enter_core_policy[[\"1002\"]-WRONG_TYPE]", "kind": "failed", "fingerprint": "8256e6af7ff84f940557d26db6134e5fa02e0983046dbd39192ef6d2bc760e73", "lines": ["E       AssertionError: assert frozenset({<IssueKind.INVALID_VALUE: 'INVALID_VALUE'>, <IssueKind.WRONG_TYPE: 'WRONG_TYPE'>}) == {<IssueKind.WRONG_TYPE: 'WRONG_TYPE'>}", "E", "E         Extra items in the left set:", "E         <IssueKind.INVALID_VALUE: 'INVALID_VALUE'>", "E", "E         Full diff:", "E         - {", "E         + frozenset({", "E         +     <IssueKind.INVALID_VALUE: 'INVALID_VALUE'>,", "E               <IssueKind.WRONG_TYPE: 'WRONG_TYPE'>,", "E         - }", "E         + })"]}, {"id": "tests/unit/config/test_service_keys.py::test_invalid_or_foreign_peer_uids_never_enter_core_policy[[1002.0]-WRONG_TYPE]", "kind": "failed", "fingerprint": "8256e6af7ff84f940557d26db6134e5fa02e0983046dbd39192ef6d2bc760e73", "lines": ["E       AssertionError: assert frozenset({<IssueKind.INVALID_VALUE: 'INVALID_VALUE'>, <IssueKind.WRONG_TYPE: 'WRONG_TYPE'>}) == {<IssueKind.WRONG_TYPE: 'WRONG_TYPE'>}", "E", "E         Extra items in the left set:", "E         <IssueKind.INVALID_VALUE: 'INVALID_VALUE'>", "E", "E         Full diff:", "E         - {", "E         + frozenset({", "E         +     <IssueKind.INVALID_VALUE: 'INVALID_VALUE'>,", "E               <IssueKind.WRONG_TYPE: 'WRONG_TYPE'>,", "E         - }", "E         + })"]}], "skips": {}}}}}

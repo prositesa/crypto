@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Protocol, cast
 
 from trader.agent.brain.journal import BrainJournal
+from trader.agent.brain.pack import PackBuilder, PackPolicy
 from trader.agent.brain.providers_state import provider_state_digest
 from trader.agent.brain.runtime import BrainRuntime, RuntimeRefusedError
 from trader.agent.brain.settings import BrainSettings, ProviderBudget
@@ -25,12 +26,15 @@ from trader.config.brain_keys import (
     CALL_CAP_KEYS,
     MIN_GAP_KEYS,
     MODEL_KEYS,
+    PACK_BAR_KEYS,
     PARALLEL_KEYS,
     RAMP_KEYS,
 )
 from trader.config.keys import PROVIDER_ENABLED_KEYS, default_registry
 from trader.config.secret_scan import looks_like_secret
 from trader.config.settings import Settings
+from trader.marketdata.session import MarketHub
+from trader.sys.service.brain_market import HubFacts
 from trader.sys.service.server import BRAIN_PARENT_MODE, REQUEST_TIMEOUT_S, BrainServer
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_specs import SPECS
@@ -169,6 +173,15 @@ class BrainService:
         self.runtime, self.server = runtime, server
         self._journal, self._log = journal, log
         self._closed = False
+        self.pack_builder: PackBuilder | None = None
+
+    def bind_market(self, hub: object, policy: PackPolicy) -> None:
+        if self.pack_builder is not None or self._closed:
+            raise RuntimeRefusedError("MARKET_ALREADY_BOUND_OR_CLOSED")
+        # Native type check belongs to privileged composition, not a caller True.
+        if type(hub) is not MarketHub:
+            raise RuntimeRefusedError("NATIVE_MARKET_HUB_REQUIRED")
+        self.pack_builder = PackBuilder(HubFacts(hub), policy)
 
     async def start(self) -> None:
         try:
@@ -183,6 +196,7 @@ class BrainService:
         if self._closed:
             return
         self._closed = True
+        self.pack_builder = None
         try:
             await self.runtime.close()
         finally:
@@ -206,3 +220,9 @@ def production_brain(settings: Settings, clock: Clock, log: BrainLog) -> BrainSe
     except BaseException:
         journal.close()
         raise
+
+
+def bind_market(service: BrainService, settings: Settings, hub: object) -> None:
+    service.bind_market(
+        hub, PackPolicy(tuple(_value(settings, key) for key in PACK_BAR_KEYS.values()))
+    )

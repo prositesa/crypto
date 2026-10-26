@@ -4,9 +4,16 @@ import pytest
 
 from tests.unit.config.support import HUMAN, row, valid_bootstrap
 from trader.config import ConfigError, build_settings, default_registry
-from trader.config.brain_keys import AI_EARLY_ENABLED, BRAIN_KEYS, CALL_CAP_KEYS, MODEL_KEYS
+from trader.config.brain_keys import (
+    AI_EARLY_ENABLED,
+    BRAIN_KEYS,
+    CALL_CAP_KEYS,
+    MODEL_KEYS,
+    PACK_BAR_KEYS,
+)
 from trader.config.vocab import AiReach, KeyClass
 from trader_domain.brain_catalog import ProviderId
+from trader_domain.candles import Timeframe
 
 CAPS = {
     ProviderId.CLAUDE_CLI: (12, 45, 150, 1050),
@@ -75,3 +82,27 @@ def test_model_is_explicit_human_row_not_an_automatic_slug() -> None:
     key = MODEL_KEYS[(ProviderId.CLAUDE_CLI, "forecaster")]
     settings = build_settings(valid_bootstrap(), [row(key, '"claude-sonnet-4-5"', actor=HUMAN)])
     assert settings.get(key) == "claude-sonnet-4-5"
+
+
+@pytest.mark.parametrize(
+    ("timeframe", "expected"),
+    [
+        (Timeframe.M5, 24),
+        (Timeframe.M15, 32),
+        (Timeframe.H1, 48),
+        (Timeframe.H4, 30),
+        (Timeframe.D1, 30),
+    ],
+)
+def test_pack_bar_counts_are_the_published_bounded_human_defaults(
+    timeframe: Timeframe, expected: int
+) -> None:
+    key = PACK_BAR_KEYS[timeframe]
+    registry = default_registry()
+    assert build_settings(valid_bootstrap(), ()).get(key) == expected
+    assert registry.parse_value(key, "0") == 0
+    assert registry.parse_value(key, "200") == 200
+    with pytest.raises(ConfigError):
+        registry.parse_value(key, "201")
+    with pytest.raises(ConfigError):
+        registry.parse_value(key, "true")

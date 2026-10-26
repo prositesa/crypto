@@ -23,6 +23,7 @@ from trader_domain.exchange_models import (
     OrderType,
     Side,
     TimeInForce,
+    WorkingType,
 )
 from trader_domain.exec_ids import Ownership
 from trader_domain.outcomes import ClassifiedOutcome, OutcomeClass
@@ -1150,7 +1151,7 @@ def stop_fields_row(
         "quantity": D(1),
         "trigger_price": D(90),
         "limit_price": None,
-        "working_type": vm.WorkingType.MARK_PRICE,
+        "working_type": WorkingType.MARK_PRICE,
         "reduce_only": True,
         "close_position": False,
         "tif": TimeInForce.GTC,

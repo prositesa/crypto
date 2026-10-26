@@ -1,0 +1,125 @@
+{
+  "status": "HOLD_2_SOURCE_FINDINGS_BASELINES_PENDING",
+  "reviewer": "/root/phase9_ensemble",
+  "source_mutations": 0,
+  "native_runs": 0,
+  "before_pins": {
+    "scripts/container_checks.py": "bb725099d4e2f55b0f00b3ca54ff366e0dd0a87f165631af0b4cfedfc5cd276f",
+    "tests/unit/deploy/test_container_checks.py": "d339714c56bc3b47186fbe6cb291c019bcf150fa7ffe99aa93ecce6582bc3e1d",
+    "deploy/router/trader_release.py": "187d705025777f29ad2c2ba751a6720a94f4967e98a5288a839a49801b956e4d",
+    "tests/unit/deploy/test_release_tool.py": "42bff1e4dc38943814730c666f6fd08e575be964d3c0d4575e9edaefa92ad97c",
+    "deploy/router/release_manifest.py": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb",
+    "scripts/deploy/build_bundle.py": "53c923551c07b6023d519de8b6ccfc033a08b04f8fcc1963570fe7c41a9d0c6d",
+    "pyproject.toml": "7d56fd6e3875517ec25f3d4ecd2035c6dc5a5053d25dcdb1dd17fcf960707a35",
+    "deploy/router/supervisor.py": "fdf77801b3884f7811c84b06c3bcc2ca27df72918c3c69e508eaa905c2bc9ef4",
+    "deploy/router/supervisor_image.py": "8dcd3014201fa6d865065229ccd295fdea4b959824dd75708d1680817734371e",
+    "deploy/router/Dockerfile": "eb179a95b11cd2dc915945dddbd316d0ea22c95006947951899ebee88c113096"
+  },
+  "after_pins": {
+    "scripts/container_checks.py": "bb725099d4e2f55b0f00b3ca54ff366e0dd0a87f165631af0b4cfedfc5cd276f",
+    "tests/unit/deploy/test_container_checks.py": "d339714c56bc3b47186fbe6cb291c019bcf150fa7ffe99aa93ecce6582bc3e1d",
+    "deploy/router/trader_release.py": "187d705025777f29ad2c2ba751a6720a94f4967e98a5288a839a49801b956e4d",
+    "tests/unit/deploy/test_release_tool.py": "42bff1e4dc38943814730c666f6fd08e575be964d3c0d4575e9edaefa92ad97c",
+    "deploy/router/release_manifest.py": "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb",
+    "scripts/deploy/build_bundle.py": "53c923551c07b6023d519de8b6ccfc033a08b04f8fcc1963570fe7c41a9d0c6d",
+    "pyproject.toml": "7d56fd6e3875517ec25f3d4ecd2035c6dc5a5053d25dcdb1dd17fcf960707a35",
+    "deploy/router/supervisor.py": "fdf77801b3884f7811c84b06c3bcc2ca27df72918c3c69e508eaa905c2bc9ef4",
+    "deploy/router/supervisor_image.py": "8dcd3014201fa6d865065229ccd295fdea4b959824dd75708d1680817734371e",
+    "deploy/router/Dockerfile": "eb179a95b11cd2dc915945dddbd316d0ea22c95006947951899ebee88c113096"
+  },
+  "held": true,
+  "source_commit_note": "fbdf8016bd37ed877b16309a873f1d48a6517fe7 is receiver source COMMIT; actual file SHA187d7050, matching ROOT proof.",
+  "authorship_limits": "Reviewer authored initial receiver and earlier C1 control baseline; does not independently clear own baseline. Independent scope: phase8 new OCI graph + four changed consumers, ROOT Directory.create only. Reuse existing phase8 receiver/child controls reviews for baseline.",
+  "proof_sha256": "8ce39693f2fc0c71d5fedf5761b43f96fdc7f2f700a6ca393d901d9d118f8686",
+  "findings": [
+    {
+      "id": "OCI-PEER-01",
+      "priority": "P2",
+      "status": "SOURCE_FINDING_NATIVE_WITNESS_PENDING",
+      "file": "scripts/container_checks.py",
+      "lines": [
+        846,
+        866,
+        946,
+        949
+      ],
+      "title": "Attestation subject inline data is accepted without binding it to the referenced runtime blob",
+      "cause": "_descriptor permits data but returns only mediaType/digest/size. _attestation compares that stripped subject to runtime and never calls graph.bind/inline validation for subject.data. All other actual bound inline descriptors pass _inline_descriptor.",
+      "witness": {
+        "reuse": "existing tests/unit/deploy/test_container_checks.py oci_index_fixture/oci_archive_fixture; innocent layer and valid graph hashes",
+        "delta": "Intercept oci_document only for artifactType=OCI_ATTESTATION; set subject.data to %%% or valid base64 of wrong innocent bytes BEFORE blob hashing. All other values/bytes and inspected RootFS remain valid; helper recomputes attestation/root descriptors and image ID so no stale/unbound extra blobs.",
+        "expected": "ControlError IMAGE_DESCRIPTOR_BINDING/IMAGE_METADATA_UNQUALIFIED before config_bound/complete success",
+        "current_source_path": "_descriptor strips the data key, equality passes; no later consumer reads it; scan has no secret and seen graph equals archive files. This is a source prediction, not an executed FAIL.",
+        "executed": false
+      },
+      "minimal_repair": "Verify subject via the same graph.bind/inline validator after exact runtime core descriptor comparison, or reject unsupported subject.data explicitly; preserve all digest/size/media/platform/native scanning checks.",
+      "independence": "Current OCI graph authored phase8; reviewer authored earlier control baseline but not this new graph/delta. Unchanged baseline checks reuse existing independent review/native evidence."
+    },
+    {
+      "id": "RECEIVER-PEER-02",
+      "priority": "P2",
+      "status": "SOURCE_FINDING_NATIVE_WITNESS_PENDING",
+      "file": "deploy/router/trader_release.py",
+      "lines": [
+        299,
+        303,
+        304,
+        305,
+        562,
+        567,
+        484,
+        558
+      ],
+      "title": "First stat after mkdir can still leave an inventory-poisoning orphan outside the new cleanup guard",
+      "cause": "ROOT Directory.create calls os.mkdir then os.stat before entering try. A one-shot EIO/OSError on that first stat leaves stage-* with no receipt. _stage has not obtained candidate, so its cleanup does not run; later _records/_find opens this stage and _record fails on absent receipt.",
+      "witness": {
+        "reuse": "existing native root and bundle fixtures; no running services",
+        "delta": "Inject exactly one os.stat failure for the freshly created root stage-* name with dir_fd=root.fd and follow_symlinks=False. Preserve all other stat/chown/open calls, then remove injection and perform a second receiver.install of the same valid bundle.",
+        "expected": "Failure must not silently produce INSTALLED, and safe subsequent staging/recovery must work without deleting a foreign/replaced identity. Current second install source-predicts failure on missing receipt.",
+        "executed": false
+      },
+      "repair_constraints": [
+        "Never remove unknown/foreign directory without captured stable identity.",
+        "Do not broadly skip malformed or installed receipts and never convert missing facts into installation.",
+        "Use explicit owned-parent/flock recovery protocol with identity evidence, bounded retry where justified, or distinguish known incomplete staging from accepted version inventory.",
+        "Preserve stage-open/chown cleanup and replacement-retention witnesses."
+      ],
+      "independence": "Reviewer authored original receiver. Independent qualification here applies ONLY to ROOT Directory.create delta; complete receiver baseline retains phase8 original independent review. Broader initial receiver findings require another independent reviewer."
+    }
+  ],
+  "reused_native": {
+    "actual_image_report": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-supervisor-runtime\\image-integration-v1\\container-controls-v1\\actual-0331-oci-fixed\\observations\\result.json",
+      "sha256": "a834d9850a59f3a16bcc218c4de889d14cab425765c8fe0b7d2be12e14f558cd",
+      "outcome": "UNQUALIFIED",
+      "case_outcomes": {
+        "C1": "PASS",
+        "C3_ARTIFACTS": "PASS",
+        "C3_DATA": "PASS",
+        "C3_IMAGE": "PASS",
+        "C3_RUNTIME": "PASS",
+        "C4": "UNQUALIFIED",
+        "C4_ROLES": "PASS",
+        "CLEANUP": "PASS",
+        "HEALTH": "PASS",
+        "ISOLATION": "PASS",
+        "SOURCE_IMAGE": "PASS"
+      }
+    },
+    "root_declared": "OCI35PASS23dc, receiver original57PASS+orphanFAIL23dc then affected11PASSab4129; retained, never replayed/relabelled by reviewer"
+  },
+  "qualified_source_strengths": [
+    "Requested immutable OCI root -> exact single ARM runtime -> exact config/diffIDs/layers and actual inspect Descriptor/RootFS binding; unknown/unbound archive entries refuse.",
+    "Every referenced layer raw hash/size and decoded diffID, normalized JSON metadata and raw/decoded canary scan remain; optional attestation is content binding, not signature/source provenance proof.",
+    "Receiver still validates accepted manifest/archive/lock/wheel resources, exact offline one-hash install argv and copied interpreter; broker/native facts absent => STAGED/HOLD.",
+    "ROOT new cleanup checks captured inode/type and only rmdir of just-created empty directory; replacement retention and directory fsync retained.",
+    "No activation/current symlink/live false/schema0 defaults or selfcheck UID authentication invented."
+  ],
+  "limitations": [
+    "Findings are source-established paths with proposed new causal witnesses, not native failures or measured regressions yet.",
+    "No claim to full independent review of initial receiver or old controls authored by reviewer.",
+    "No full L9/C1-C7/L10/phase readiness; actual C4 ptrace remains UNQUALIFIED; original global C3 flag remains false.",
+    "External identity/config/private-path TOCTOU and future trusted native broker/ForceCommand activation remain explicit existing integration boundaries."
+  ],
+  "next": "ROOT claim TESTONLY new witness paths before mutation, first new witnesses only; E4 critical repair takes priority now."
+}

@@ -1,0 +1,45 @@
+{
+  "baseline": {
+    "source": "2bbaff346fe0ba4371b02679b3f2d8c3552dcc56",
+    "all_files": 1469,
+    "zip_sha256": "0b37574ea44eda9da9eb9337e942d0d81218f1c8909c29acb0caaf8e6d082278",
+    "outcomes": {
+      "passed": 59,
+      "failed": 6
+    },
+    "raw_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E4-DURABLE-STORE-FIRST-SOURCE\\P5-E4-STORE-FIRST-NEW-DB-CONTRACT\\run.log",
+    "raw_sha256": "a033df3622637513355b74791144cf15df0ad310a49b4884d4cf49e42f2aadb2"
+  },
+  "before": {
+    "src/trader/store/repos/native.py": "7d8a91cb04e21af1651c46eaeb6068a0e73acf190cd04794b2e91063ab2f4484",
+    "src/trader/store/repos/execution.py": "9ff33abff3867430d3c864a99c7bc7e1eabafbd8d6ced77165de22af41e663b0",
+    "src/trader/store/repos/base.py": "8d865586164ce7b2a0c8532896754a4707b923972f48360414c30c6e98e88352",
+    "tests/unit/store/test_e4_repositories.py": "b15c205e101d2042e1bfb19e3e509ee602cb4278b11cb31c3666420998ed4604",
+    "tests/unit/store/test_e4_risk.py": "76a0dfc6100bf8d8c2e02fb51a4f98143ae8a21a4fefddcfddf0801b01612085",
+    "tests/unit/store/test_e4_tx1.py": "cfaa1020d28dfbf9e4f8891bcd4fc753edd77a93a67d8b5ba321f813fb7293c5"
+  },
+  "causes": [
+    {
+      "cases": 1,
+      "kind": "TEST_ORACLE",
+      "cause": "ReadOnlyViolationError is the established reader refusal, not the writer StatementRefusedError. Keep DELETE refusal assertion, query_only=1 and exact SQL unchanged."
+    },
+    {
+      "cases": 1,
+      "kind": "TEST_ORACLE",
+      "cause": "Native original quantity Decimal 0.030 is exact Fraction 3/100. Retained denominator100 is correct; old expected1 is wrong. Keep numeric fixture and source untouched; assert exact numerator3/denominator100."
+    },
+    {
+      "cases": 3,
+      "kind": "SOURCE",
+      "cause": "TradeIntent public wire-only Decimal-string BeforeValidator rejects valid already-native Decimal model output during generic Python mapping revalidation. Need strict native shape/envelope check before deriving public wire encoding and reusing parse_intent_json; never serialize malformed native types into valid wire inputs."
+    },
+    {
+      "cases": 1,
+      "kind": "SOURCE",
+      "cause": "load_row SELECT occurs before database home check. PaperOrderRow into core queries absent table and raises OperationalError instead of closed home refusal. Move fixed class/table home validation before query; no schema or policy weakening."
+    }
+  ],
+  "deferred_concern": "tx1 duplicate receipt currently returns caller pre-dispatch ledger; reported separately to ROOT, not silently included in repair scope.",
+  "sql_eol": "ROOT LF normalization qualified separately, no semantic DDL change; do not restore old CRLF."
+}

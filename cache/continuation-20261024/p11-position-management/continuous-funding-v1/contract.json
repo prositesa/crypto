@@ -1,0 +1,37 @@
+{
+  "claim_before_writes": [
+    "7aa979e86",
+    "8a8723565",
+    "695156ac1"
+  ],
+  "normative": "canonical .cache/kr-design/PLAN.md:453-461,2347-2353; P10 OP15 PM6",
+  "type_discriminator": "FundingModel DISCRETE/CONTINUOUS_HOURLY and distinct frozen ContinuousFundingFacts, never ContractVenue branching",
+  "continuous_normalized_fields": [
+    "adverse_paid_since_entry_usd",
+    "adverse_unrealised_usd",
+    "relative_rate",
+    "relative_rate_prediction",
+    "min_relative_rate",
+    "max_relative_rate",
+    "published_ns",
+    "next_publication_ns"
+  ],
+  "missing": "each optional member remains None/UNKNOWN; no implicit zero. Native Decimal only, public to_decimal bounds before Fraction",
+  "formula": "F=adverse_paid+adverse_unrealised+max(0,side*clamp(relative_rate),side*clamp(relative_prediction))*existing notional_usd; compare >= existing hard_fraction*existing risk_usd; no discrete window/soft phi test",
+  "producer_seam": "normalized adverse costs and actual relative rates/caps/publication times require real E2/market producer; no raw HTTP/authentication claim",
+  "runtime": "ManagedTrade requires explicit FundingModel; EventKind.FUNDING carries continuous publication variant; type mismatch rejects before journal; other model remains unchanged",
+  "protected_before": {
+    "src/trader_domain/manage_vocab.py": "9b081d51e0d87a3c0873acc166c1d9ff47e32bcbefdf707887244d8df81f7b24",
+    "src/trader_domain/manage_eval.py": "6f47bfa1832420a8c664a76689c07d9e0e88147618b129b94adcd91838949377",
+    "src/trader/positions/manager.py": "3ea192c23a8a0e24b3c1dfe4c06479b1913edbcf5d0281d2fbcfbb4d8513cb04",
+    "tests/unit/position/test_manager_runtime.py": "fbfaa5036c55d1319058d994044e86e4a10986fb081230cb65b9fbc3e2c6a273"
+  },
+  "golden_test_pins": {
+    "tests/unit/position/oracle.py": "b3f36c046c8e025efe77e9a97088a4757a997b2f6dc340604231c2d5748f1b22",
+    "tests/unit/position/support.py": "49414fa55fd1681a94f89a9e01c3f1faf171dc0e5258c7844e2db03c3815579a",
+    "tests/unit/position/test_manage_eval.py": "2570b09c8585bb5003e5fc559dd2180632497619847996dc0ee636504be0a433",
+    "tests/unit/position/test_manage_vocab.py": "3e01d570d3149768d01141d8f87c5217e6ce19e680fde1897180bebe24a2ac7d",
+    "tests/unit/position/test_position_properties.py": "e03e53cf8e9e7dfaa97ed32295315b0b665d25b2b4ffb007d0297f5d2e33c851",
+    "tests/unit/position/__init__.py": "ed7888e04cbe999540aee1919bbe69351383ec11cb896b63202e89990cc4fb47"
+  }
+}

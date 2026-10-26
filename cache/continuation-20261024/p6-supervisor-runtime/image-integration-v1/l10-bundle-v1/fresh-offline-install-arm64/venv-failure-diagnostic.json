@@ -1,0 +1,86 @@
+{
+  "exit": 0,
+  "observation": {
+    "uid": 1000,
+    "noexec": false,
+    "error_type": "PermissionError",
+    "errno": 13,
+    "filename": "/scratch/installed/bin/python3.14",
+    "frames": [
+      {
+        "function": "<module>",
+        "line": 4,
+        "file": "<string>"
+      },
+      {
+        "function": "create",
+        "line": 82,
+        "file": "/usr/local/lib/python3.14/venv/__init__.py"
+      },
+      {
+        "function": "_setup_pip",
+        "line": 458,
+        "file": "/usr/local/lib/python3.14/venv/__init__.py"
+      },
+      {
+        "function": "_call_new_python",
+        "line": 454,
+        "file": "/usr/local/lib/python3.14/venv/__init__.py"
+      },
+      {
+        "function": "check_output",
+        "line": 473,
+        "file": "/usr/local/lib/python3.14/subprocess.py"
+      },
+      {
+        "function": "run",
+        "line": 555,
+        "file": "/usr/local/lib/python3.14/subprocess.py"
+      },
+      {
+        "function": "__init__",
+        "line": 1039,
+        "file": "/usr/local/lib/python3.14/subprocess.py"
+      },
+      {
+        "function": "_execute_child",
+        "line": 1990,
+        "file": "/usr/local/lib/python3.14/subprocess.py"
+      }
+    ],
+    "files": [
+      {
+        "name": "\ud835\udf0bthon",
+        "mode": "0o755",
+        "uid": 1000,
+        "gid": 1000,
+        "link": false,
+        "executable": false
+      },
+      {
+        "name": "python3",
+        "mode": "0o755",
+        "uid": 1000,
+        "gid": 1000,
+        "link": false,
+        "executable": false
+      },
+      {
+        "name": "python",
+        "mode": "0o755",
+        "uid": 1000,
+        "gid": 1000,
+        "link": false,
+        "executable": false
+      },
+      {
+        "name": "python3.14",
+        "mode": "0o755",
+        "uid": 1000,
+        "gid": 1000,
+        "link": false,
+        "executable": false
+      }
+    ]
+  }
+}

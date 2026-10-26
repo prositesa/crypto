@@ -1,0 +1,56 @@
+[
+  {
+    "id": "OCI-PEER-01",
+    "priority": "P2",
+    "status": "SOURCE_FINDING_NATIVE_WITNESS_PENDING",
+    "file": "scripts/container_checks.py",
+    "lines": [
+      846,
+      866,
+      946,
+      949
+    ],
+    "title": "Attestation subject inline data is accepted without binding it to the referenced runtime blob",
+    "cause": "_descriptor permits data but returns only mediaType/digest/size. _attestation compares that stripped subject to runtime and never calls graph.bind/inline validation for subject.data. All other actual bound inline descriptors pass _inline_descriptor.",
+    "witness": {
+      "reuse": "existing tests/unit/deploy/test_container_checks.py oci_index_fixture/oci_archive_fixture; innocent layer and valid graph hashes",
+      "delta": "Intercept oci_document only for artifactType=OCI_ATTESTATION; set subject.data to %%% or valid base64 of wrong innocent bytes BEFORE blob hashing. All other values/bytes and inspected RootFS remain valid; helper recomputes attestation/root descriptors and image ID so no stale/unbound extra blobs.",
+      "expected": "ControlError IMAGE_DESCRIPTOR_BINDING/IMAGE_METADATA_UNQUALIFIED before config_bound/complete success",
+      "current_source_path": "_descriptor strips the data key, equality passes; no later consumer reads it; scan has no secret and seen graph equals archive files. This is a source prediction, not an executed FAIL.",
+      "executed": false
+    },
+    "minimal_repair": "Verify subject via the same graph.bind/inline validator after exact runtime core descriptor comparison, or reject unsupported subject.data explicitly; preserve all digest/size/media/platform/native scanning checks.",
+    "independence": "Current OCI graph authored phase8; reviewer authored earlier control baseline but not this new graph/delta. Unchanged baseline checks reuse existing independent review/native evidence."
+  },
+  {
+    "id": "RECEIVER-PEER-02",
+    "priority": "P2",
+    "status": "SOURCE_FINDING_NATIVE_WITNESS_PENDING",
+    "file": "deploy/router/trader_release.py",
+    "lines": [
+      299,
+      303,
+      304,
+      305,
+      562,
+      567,
+      484,
+      558
+    ],
+    "title": "First stat after mkdir can still leave an inventory-poisoning orphan outside the new cleanup guard",
+    "cause": "ROOT Directory.create calls os.mkdir then os.stat before entering try. A one-shot EIO/OSError on that first stat leaves stage-* with no receipt. _stage has not obtained candidate, so its cleanup does not run; later _records/_find opens this stage and _record fails on absent receipt.",
+    "witness": {
+      "reuse": "existing native root and bundle fixtures; no running services",
+      "delta": "Inject exactly one os.stat failure for the freshly created root stage-* name with dir_fd=root.fd and follow_symlinks=False. Preserve all other stat/chown/open calls, then remove injection and perform a second receiver.install of the same valid bundle.",
+      "expected": "Failure must not silently produce INSTALLED, and safe subsequent staging/recovery must work without deleting a foreign/replaced identity. Current second install source-predicts failure on missing receipt.",
+      "executed": false
+    },
+    "repair_constraints": [
+      "Never remove unknown/foreign directory without captured stable identity.",
+      "Do not broadly skip malformed or installed receipts and never convert missing facts into installation.",
+      "Use explicit owned-parent/flock recovery protocol with identity evidence, bounded retry where justified, or distinguish known incomplete staging from accepted version inventory.",
+      "Preserve stage-open/chown cleanup and replacement-retention witnesses."
+    ],
+    "independence": "Reviewer authored original receiver. Independent qualification here applies ONLY to ROOT Directory.create delta; complete receiver baseline retains phase8 original independent review. Broader initial receiver findings require another independent reviewer."
+  }
+]

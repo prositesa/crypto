@@ -7,7 +7,7 @@
  ],
  "branch": "main",
  "busy_reason": "",
- "commit": "e0deaa30b25ff82917f5345335be2d8f104d6b35",
+ "commit": "992839939015fad923c42a8fb050700a7165d1b1",
  "conflicts": [],
  "dirty": false,
  "format": 1,
@@ -8231,19 +8231,9 @@
    "reason": "possible secret (private key)"
   },
   {
-   "bytes": 0,
-   "path": "cache/continuation-20261024/linux-archives/GROUP11-POSITION-METADATA-AFFECTED-SOURCE/GROUP11-POSITION-METADATA-AFFECTED/run.log",
-   "reason": "ChangedWhileReadingError"
-  },
-  {
    "bytes": 8477018,
    "path": "cache/continuation-20261024/linux-archives/GROUP11-POSITION-METADATA-AFFECTED-SOURCE/source.zip",
    "reason": "excluded suffix"
-  },
-  {
-   "bytes": 0,
-   "path": "cache/continuation-20261024/linux-archives/GROUP11-POSITION-METADATA-AFFECTED-SOURCE/source/.cache/linux-gate/GROUP11-POSITION-METADATA-AFFECTED/run-0001/pytest-B.log",
-   "reason": "ChangedWhileReadingError"
   },
   {
    "bytes": 7258,
@@ -44354,6 +44344,11 @@
    "bytes": 1572864,
    "path": "cache/continuation-20261024/parallel-phases-7-10/group6-runtime/brain-assembly-v1/mypy-cache/3.13/cache.9.db",
    "reason": "excluded suffix"
+  },
+  {
+   "bytes": 17758,
+   "path": "cache/continuation-20261024/parallel-phases-7-10/group6-runtime/pack-builder-v1/before/tests/unit/service/test_app.py",
+   "reason": "possible secret (private key)"
   },
   {
    "bytes": 1257472,
@@ -82033,12 +82028,15 @@
  ],
  "wip_refs": [
   "sync-wip/win-naji/codex/p11-position-management",
+  "sync-wip/win-naji/codex/p9-ensemble",
+  "sync-wip/win-naji/kimi/p19-resume-model",
+  "sync-wip/win-naji/kimi/p20-release-model",
   "sync-wip/win-naji/project-status-remaining-dd262f"
  ],
  "worktrees": [
   {
    "branch": "main",
-   "commit": "e0deaa30b25ff82917f5345335be2d8f104d6b35",
+   "commit": "992839939015fad923c42a8fb050700a7165d1b1",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO"
   },
@@ -82056,7 +82054,7 @@
   },
   {
    "branch": "codex/p11-position-management",
-   "commit": "695156ac19f8b3723080a2827d4bd12ca5fa18d4",
+   "commit": "b420c340d3712d2d339a979460443558ea63d9a4",
    "dirty": true,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\p11-position-management\\CRYPTO"
   },
@@ -82068,7 +82066,7 @@
   },
   {
    "branch": "codex/p6-supervisor-runtime",
-   "commit": "dad248321ee21ea0da5d419e97d9315cdc9aaeb9",
+   "commit": "b01d748801b798e81003ea2b2ca13dc84c9904b0",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-supervisor-runtime\\CRYPTO"
   },
@@ -82086,8 +82084,8 @@
   },
   {
    "branch": "codex/p9-ensemble",
-   "commit": "ed07209bcb0c19b95e39505abb6e68e014b3a127",
-   "dirty": false,
+   "commit": "98c71b8af8b1a16609856e720c3e8680d0b33a7b",
+   "dirty": true,
    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\p9-ensemble\\CRYPTO"
   },
   {
@@ -82146,8 +82144,8 @@
   },
   {
    "branch": "codex/p5-e2-order-state",
-   "commit": "2bbaff346fe0ba4371b02679b3f2d8c3552dcc56",
-   "dirty": false,
+   "commit": "547ac8168f0f634ff6ae74bfe347e262c28fd40d",
+   "dirty": true,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state"
   },
   {
@@ -82199,10 +82197,22 @@
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p19-outage-model"
   },
   {
+   "branch": "kimi/p19-resume-model",
+   "commit": "496f74074851faac11f64e363a99b6088575d9f0",
+   "dirty": true,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p19-resume-model"
+  },
+  {
    "branch": "kimi/p20-first-run-wizard",
    "commit": "87d3b4415c1a3dac5619ab7494778216c058dd84",
    "dirty": false,
    "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p20-first-run-wizard"
+  },
+  {
+   "branch": "kimi/p20-release-model",
+   "commit": "496f74074851faac11f64e363a99b6088575d9f0",
+   "dirty": true,
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\kimi-p20-release-model"
   },
   {
    "branch": "kimi/p6-chatgpt-provider",

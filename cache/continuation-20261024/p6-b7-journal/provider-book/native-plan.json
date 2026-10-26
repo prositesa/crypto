@@ -1,0 +1,18 @@
+{
+  "status": "PREPARED_NOT_EXECUTED",
+  "selectors": [
+    "tests/unit/brain/test_provider_book.py"
+  ],
+  "source_case_count_only": 23,
+  "native": 0,
+  "source_sha256": {
+    "src/trader/agent/brain/providers_state.py": "3cd736be68b8f265ecd18443ca07272882f1e9ea183da54fcb1a3396dda45234",
+    "tests/unit/brain/test_provider_book.py": "a22e3fd8e9e2bdf2ca7fa904f0d8ead14c0d8fec630b22cf1120c2eb917ed7b2"
+  },
+  "old_cohorts_do_not_replay": [
+    "old Journal/contract59",
+    "B0 models/record/identity tests",
+    "B6 UID/S09 cohorts"
+  ],
+  "meaningful_contract": "Real native Journal append/checkpoint/reopen, literal digest, semantic hash-valid wrong-state history, atomic refusal, idempotence/no added journal rows, exact None/account separation, closed/broken owner refusal and DTO/verified flag rejection. Any fixture/setup/error/skip/timeout must be reported honestly, not as PASS."
+}

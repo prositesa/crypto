@@ -1,0 +1,89 @@
+{
+  "status": "NEW2_SOURCE_READY_STATIC3_GREEN_NATIVE0",
+  "tree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-b7-journal",
+  "claim_sha256": "dca68b721b7c69db98ee3000ba5f2d35158f94c7f12e52d796a9e76fdf985440",
+  "proposal_sha256": "30f11208257e3ff6f67a4fadb90c3a74230dc3d95607d08241828c91ddc10208",
+  "paths": [
+    "src/trader/agent/brain/providers_state.py",
+    "tests/unit/brain/test_provider_book.py"
+  ],
+  "sha256": {
+    "src/trader/agent/brain/providers_state.py": "3cd736be68b8f265ecd18443ca07272882f1e9ea183da54fcb1a3396dda45234",
+    "tests/unit/brain/test_provider_book.py": "a22e3fd8e9e2bdf2ca7fa904f0d8ead14c0d8fec630b22cf1120c2eb917ed7b2"
+  },
+  "new_preimages_absent_per_claim": true,
+  "frozen9_before_after": {
+    "src/trader/agent/brain/__init__.py": "a05cc289cf15cbd9eb809d026f08d5427d4ad58b4284690126ccfa945d42bcbf",
+    "src/trader/agent/brain/journal.py": "f7fdcf16ef3877afd17817023dd3f7d4b2afc90dca0014d4c02b905835de4cfc",
+    "tests/unit/brain/test_journal.py": "c766e418eed1901549de4f511eecfce9ad86e86c60dccf5f45ccf1e790269276",
+    "pyproject.toml": "3b41da6f2300511de712b2e2f074854f67b65e69f4d37472fc3b6ba86435f711",
+    "tests/architecture/rules/contracts.py": "e774bf41fb30ae4cefd9bcf7127ccd8b2ee491fae547d1ab06086f8704e723ff",
+    "tests/architecture/test_import_contracts.py": "8492cc29b82d472f921c396ed580ccb5583358bae6e8c4d8ed4d109134578f0a",
+    "tests/architecture/rules/scope_brain.py": "6964e07b6486f9269cece1ec8c9e2e1ecd8bd9264eccec94958cbc1f0f37c938",
+    "tests/architecture/test_tripwires.py": "5cae53874b105c73280fd2f5d73566783b527da3461377d66bef6b0ab5f4c09c",
+    "tests/unit/brain/test_prep_grok.py": "ebc184306c4f6687e5ae16f74f3034c64e7236750aa9eb0fe2e4ab7426e9a741"
+  },
+  "all_frozen9_byteexact": true,
+  "afterimages": "after/",
+  "patch_sha256": "188bafd938709227bda603a260ce272fcab14fcd4afefa85f0eae99848c8a1cd",
+  "static_result_sha256": "d35c81abbc8d57c516b8b32dc8fd84e975ee9584b3fd8f1ed115eedff07aab40",
+  "initial_static_failures_preserved": [
+    "static-r1: two test-style diagnostics, native0",
+    "static-r2: type-only import placement, native0"
+  ],
+  "public_ProviderBook_methods": [
+    "rebuild",
+    "state_record",
+    "history",
+    "snapshot"
+  ],
+  "source_imports": [
+    "collections.abc",
+    "types",
+    "pydantic",
+    "trader.agent.brain.journal",
+    "trader_domain.brain_catalog",
+    "trader_domain.brain_ids",
+    "trader_domain.brain_records",
+    "trader_domain.canonical_json"
+  ],
+  "new_models_registries_schema_hash_envelopes": 0,
+  "behavior": [
+    "Only exact actual BrainJournal owner construction; reads BrainJournal.replay via native class method, no fake-journal Protocol or caller verified flag",
+    "Revalidates all native canonical records and hash links with existing verify_chain; accepts no unchecked mapping as journal input",
+    "Each(provider,account) first transition requires previous=None; subsequent previous equals preceding accepted native state; no new transition matrix",
+    "History is immutable tuples of frozen existing ProviderStateRecord; latest snapshot sorted by provider value then account, None kept distinct",
+    "Rebuild creates projection locally and publishes one MappingProxyType only after full validation. Same prefix appends zero records. Failed rebuild preserves the old published map but latches all getters so no stale success is returned",
+    "Closure or broken actual journal refuses state_record/history/snapshot/rebuild; no prefix fallback or byte repair",
+    "provider_state_digest uses existing canonical_sha256 over deterministic sorted last native record bodies; only provider-state part of later complete B7 derived tables",
+    "Public recorded state never grants inference readiness, account activation, auth, identity collection or live transition authority"
+  ],
+  "literal_oracles": {
+    "empty_native_row_list_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "single_explicit_native_OK_row_sha256": "f46c4bdb61c307d529b47f7fc8a9102b136f89483fcc34804a52f6c07b80c319",
+    "construction": "Independent explicit B0 field map using stdlib canonical-spelled JSON/SHA256 at authoring; no product imports or implementation-generated expected projection"
+  },
+  "source_only_test_functions": 12,
+  "source_only_cases": 23,
+  "tests": {
+    "test_real_empty_journal_has_no_guessed_account_or_state_and_literal_digest": 1,
+    "test_actual_append_checkpoint_reopen_rebuilds_exact_native_rows_and_literal_state": 1,
+    "test_provider_account_and_provider_level_none_are_distinct_native_keys": 1,
+    "test_rebuild_is_idempotent_without_writes_and_publishes_one_added_transition": 1,
+    "test_wrong_previous_refuses_whole_rebuild_without_partial_publication_or_raw_repair": 1,
+    "test_missing_or_repeated_initial_context_is_not_inferred_or_silently_skipped": 2,
+    "test_unrelated_native_records_change_neither_provider_table_nor_state_digest": 1,
+    "test_only_actual_journal_owner_can_construct_book_not_dto_or_verified_flag": 6,
+    "test_closed_actual_journal_refuses_every_view_instead_of_serving_stale_state": 4,
+    "test_frozen_native_history_is_not_mutable_by_the_consumer": 1,
+    "test_broken_actual_journal_prevents_provider_views_even_with_an_old_valid_snapshot": 1,
+    "test_digest_refuses_non_native_or_invalid_chain_instead_of_hashing_an_unchecked_mapping": 3
+  },
+  "native_pytest_product_imports_git_docs_router_provider_calls": 0,
+  "remaining": [
+    "ROOT source/bounded review and same-commit HANDOFF checkpoint",
+    "Exact frozen new2 Linux native unit run, no replay of59/B0/UID/S09 cohorts",
+    "Actual L8/release/source/canary/ProviderBook live transition producer, C5 canonical account snapshot/identity lifetime, BrainAdmin activation/C13/budgets and full B7/phase acceptance remain OPEN"
+  ],
+  "full_ProviderBook_B7_P6_accepted": false
+}

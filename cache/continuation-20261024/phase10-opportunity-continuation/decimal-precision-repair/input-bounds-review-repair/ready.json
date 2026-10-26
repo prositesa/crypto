@@ -1,0 +1,80 @@
+{
+  "status": "FROZEN_SOURCE_READY_FOR_PHASE7_INDEPENDENT_REVIEW_AND_ROOT_NATIVE",
+  "owner": "/root/phase8_gemini",
+  "claim_p10": "d7fcef33c",
+  "claim_canonical": "aeb03f3ee",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\p10-opportunity\\CRYPTO",
+  "finding_addressed": "P10-DECIMAL-P7-001; phase7review0851",
+  "previous_frozen_ready_sha256": "5ccc352cfa36e67fdb77c8cadb27fea50572ed733fbf7d2b561e47b20ea8a1b8",
+  "review_sha256": "0851d40ecfd5e3efadeb2fc6c4965e9208e465f44451659ebcd6b60c37db1ade",
+  "owned2": [
+    {
+      "path": "src/trader_domain/scan_features.py",
+      "before_sha256": "9738ca32b24943d0f15af92e9a44be91074f9072d5e20611bf2426aaf5ba128e",
+      "after_sha256": "d975b8b392de72f496ff9394d1a30b5a8dd4ac369b8dcd783d1a5d167887f40c",
+      "frozen_source_sha256": "d975b8b392de72f496ff9394d1a30b5a8dd4ac369b8dcd783d1a5d167887f40c"
+    },
+    {
+      "path": "tests/unit/scanner/test_scan_features.py",
+      "before_sha256": "0d6b5b4f3e8d4d58371b10f4edf62bd10b9e4eee431c3c6b911f153561a39e5d",
+      "after_sha256": "781f27226644d30d5ffd6885c4758567ab676ecc6561dad4f7f19a1701b73cf5",
+      "frozen_source_sha256": "781f27226644d30d5ffd6885c4758567ab676ecc6561dad4f7f19a1701b73cf5"
+    }
+  ],
+  "static_results": {
+    "ruff": {
+      "status": "PASS2",
+      "evidence": "ruff-current.json",
+      "sha256": "f5a22b69fa966696ce4a941a4f3d1fc79247b5581a02c0ed6256d20f4c57d44e",
+      "exact_final_source_pins": true
+    },
+    "format": {
+      "status": "PASS2",
+      "evidence": "format-current.json",
+      "sha256": "87ab6942f223dd05acff78cbdfc43848673cb901937818019035e8447e5fa771",
+      "exact_final_source_pins": true
+    },
+    "mypy": {
+      "status": "PASS2",
+      "evidence": "mypy-ready.json",
+      "sha256": "e4a239d698f175561622c26cd515fe5bf583c3c4d0fd0ddde02dbf638bf3bfdd",
+      "qualification": "Production source exact final bytes. Test final formatting joins one boolean condition; type/AST exact to mypy input, proved independently.",
+      "format_qualification_evidence": "format-final-proof.json",
+      "format_qualification_sha256": "cb212927fea20cb845d9f3a343fca4be2df284e67fe1fe19915cf479a4bc0a81"
+    }
+  },
+  "retained_initial_mypy_failure": "mypy-initial.json: test used unexported scan_module.Fraction; fixed by independent imported Fraction; no product export/settings workaround.",
+  "inverse_controls": {
+    "path": "inverse-controls.json",
+    "sha256": "0815ffc6862d03b85e914ee3c565c8c1971ac4a6d27147f1dc7c036610f4171f",
+    "source_inverse_ast_exact": true,
+    "test_inverse_ast_exact": true,
+    "other7_plus_protected10_byte_exact": true
+  },
+  "boundary_proof": {
+    "path": "source-boundary-proof.json",
+    "sha256": "535b448b88d153b19877e6d1f12b96c75ef4058860047a68589d5acf51a449f8"
+  },
+  "new_declared_cases": 41,
+  "new_cases_status": "DECLARED_SOURCE_ONLY_NOT_RUN",
+  "owned2_patch_sha256": "c502d2e1ac900b080b8c3fa5c730f92e51c737367d60e452bd60ef69c0b58ccc",
+  "old_native_evidence": {
+    "status": "ROOT-reported153PASS",
+    "run": "12a90383",
+    "source": "1cfb3a9ea",
+    "qualification": "Historical previous source only; not credited to repaired source."
+  },
+  "this_worker_native_pytest_product_runs": 0,
+  "remaining": [
+    "phase7 independent source review",
+    "ROOT meaningful affected native checks and authoritative acceptance on actual repaired source",
+    "ROOT Git/HANDOFF/shared coordination"
+  ],
+  "unchanged_scope": [
+    "other7OWN9",
+    "protected10 golden/raw/reference bytes",
+    "all preexisting test functions/assertions/parameter decorators",
+    "thresholds/tolerances/constants/derived math",
+    "no guard source/test edits"
+  ]
+}

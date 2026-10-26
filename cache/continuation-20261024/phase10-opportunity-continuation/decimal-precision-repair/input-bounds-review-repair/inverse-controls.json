@@ -1,0 +1,278 @@
+{
+  "source_pins": {
+    "src/trader_domain/scan_features.py": "d975b8b392de72f496ff9394d1a30b5a8dd4ac369b8dcd783d1a5d167887f40c",
+    "tests/unit/scanner/test_scan_features.py": "781f27226644d30d5ffd6885c4758567ab676ecc6561dad4f7f19a1701b73cf5"
+  },
+  "source_inverse_ast_exact": true,
+  "source_inverse_operations": [
+    "remove only new _source_exact helper",
+    "remove only new to_decimal import",
+    "map 26 raw call validator names back to _exact",
+    "restore coinm pre-change expression; new version validates both operands before any Fraction"
+  ],
+  "test_inverse_ast_exact": true,
+  "test_inverse_operations": [
+    "remove4newtests+1newguardhelper+RAW_BOUND_CASES",
+    "remove4addedimportbindings"
+  ],
+  "old_test_functions_and_helpers_ast_exact": 54,
+  "old_test_scopes_ast_exact": 42,
+  "old_test_assertions_ast_exact": 168,
+  "current_test_assertions": 174,
+  "unchanged_source_functions": [
+    "_whole",
+    "_finite",
+    "_signed",
+    "_exact",
+    "_symbol",
+    "scan_log",
+    "_ratio_float",
+    "_amount_decimal",
+    "_log_ratio",
+    "ewma_decay",
+    "_median",
+    "ScanFeatureParams.__post_init__",
+    "KlineFeatures.bar_close_ms",
+    "SymbolScan.__init__",
+    "SymbolScan.symbol",
+    "SymbolScan.incomplete_bars",
+    "SymbolScan.last_event_ms",
+    "SymbolScan._slot",
+    "SymbolScan._leave",
+    "SymbolScan._advance",
+    "SymbolScan._claim",
+    "SymbolScan._resync_windows",
+    "SymbolScan._record",
+    "SymbolScan._reference",
+    "SymbolScan._finish_bar",
+    "SymbolScan._close_forming",
+    "SymbolScan.push",
+    "SymbolScan._seed",
+    "SymbolScan._baseline_for",
+    "SymbolScan._sigma_for",
+    "SymbolScan._bar_return",
+    "SymbolScan._return",
+    "SymbolScan.features",
+    "TickerScan.__init__",
+    "TickerScan.features",
+    "_keep_per_minute",
+    "_reference_value",
+    "MarkScan.__init__",
+    "MarkScan.features",
+    "BookTickerProxy.__init__",
+    "BookTickerProxy.spread",
+    "ForcedFlowScan.__init__",
+    "ForcedFlowScan.flow",
+    "OpenInterestScan.__init__",
+    "OpenInterestScan.change",
+    "_ratio_decimal",
+    "_taker",
+    "book_imbalance",
+    "_window",
+    "OrderFlowImbalance.__init__",
+    "OrderFlowImbalance.value",
+    "TradeFlowImbalance.__init__",
+    "TradeFlowImbalance.value",
+    "ImpactCoefficient.__init__",
+    "ImpactCoefficient._point",
+    "ImpactCoefficient._at",
+    "ImpactCoefficient.value",
+    "Vpin.__init__",
+    "Vpin.value",
+    "AbsorptionParams.__post_init__",
+    "FootprintAbsorption.__init__",
+    "FootprintAbsorption._judge",
+    "FootprintAbsorption.flag",
+    "market_breadth",
+    "ScanRow.symbol",
+    "merge_features",
+    "scan_rows",
+    "scan_snapshot",
+    "scan_decimal",
+    "_optional",
+    "_bound",
+    "_direction",
+    "surge_test",
+    "_share",
+    "scan_shares"
+  ],
+  "changed_source_functions_raw_boundary_only": [
+    "KlinePush.__post_init__",
+    "KlineFeatures.__post_init__",
+    "SymbolScan.closed_bar",
+    "coinm_quote_volume",
+    "TickerFeatures.__post_init__",
+    "TickerScan.update",
+    "MarkScan.update",
+    "BookTickerProxy.update",
+    "ForcedFlowScan.update",
+    "OpenInterestScan.update",
+    "_levels",
+    "OrderFlowImbalance.update",
+    "TradeFlowImbalance.update",
+    "ImpactCoefficient.trade",
+    "ImpactCoefficient.mid",
+    "Vpin.update",
+    "FootprintAbsorption.update",
+    "scan_price"
+  ],
+  "derived_and_finite_sign_helpers_ast_exact": [
+    "_exact",
+    "_amount_decimal",
+    "_ratio_float",
+    "_log_ratio",
+    "_median",
+    "_ratio_decimal",
+    "scan_log",
+    "ewma_decay"
+  ],
+  "raw_boundary_calls": 26,
+  "existing_parameter_finite_sign_contract_unchanged": [
+    "half_distance_bps",
+    "multiple",
+    "bucket_volume"
+  ],
+  "protected_other7_plus_original10": [
+    {
+      "path": "src/trader_domain/surge.py",
+      "sha256": "c4d8751144cc3578f7dba0f1638153276b3317ab43776a7c4bb45ff4867398ff",
+      "kind": "Other7OWN9",
+      "current_sha256": "c4d8751144cc3578f7dba0f1638153276b3317ab43776a7c4bb45ff4867398ff",
+      "byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/support.py",
+      "sha256": "167baecba0d2041589768d1a1b81bc544058c47e7034f6077b7866b5cd37403f",
+      "kind": "Other7OWN9",
+      "current_sha256": "167baecba0d2041589768d1a1b81bc544058c47e7034f6077b7866b5cd37403f",
+      "byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/test_surge.py",
+      "sha256": "4829f017e8a67ab29db50ee4d18200265f6289f873c48e8eef076c4302db215b",
+      "kind": "Other7OWN9",
+      "current_sha256": "4829f017e8a67ab29db50ee4d18200265f6289f873c48e8eef076c4302db215b",
+      "byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/test_scan_rank.py",
+      "sha256": "dea59bfb393cf2c4b4b15dd96f77c16f27a22bfac4f538bf68bdd78dd6a051da",
+      "kind": "Other7OWN9",
+      "current_sha256": "dea59bfb393cf2c4b4b15dd96f77c16f27a22bfac4f538bf68bdd78dd6a051da",
+      "byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/test_scanner_canaries.py",
+      "sha256": "911ea59301058bfad5dba0d6f4278987ad2c9d5fede68522d191b23222ea432d",
+      "kind": "Other7OWN9",
+      "current_sha256": "911ea59301058bfad5dba0d6f4278987ad2c9d5fede68522d191b23222ea432d",
+      "byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/runs.py",
+      "sha256": "d7aaadb73e3bf87c6e07a685b362f801658229d086ecca1b3ac1e498eaab1f6e",
+      "kind": "Other7OWN9",
+      "current_sha256": "d7aaadb73e3bf87c6e07a685b362f801658229d086ecca1b3ac1e498eaab1f6e",
+      "byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/oracles/goldens.py",
+      "sha256": "c9842449a34afb7693d89baf9b84574cec4ffa1b1c637011c04145988a2e19d2",
+      "kind": "Other7OWN9",
+      "current_sha256": "c9842449a34afb7693d89baf9b84574cec4ffa1b1c637011c04145988a2e19d2",
+      "byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/oracles/scan_reference.py",
+      "sha256": "644e4c7f8a83e04ba5b563e9f11d77fb475ecfeb44d7fb7766dd0089c3a35998",
+      "kind": "Originalprotected10",
+      "current_sha256": "644e4c7f8a83e04ba5b563e9f11d77fb475ecfeb44d7fb7766dd0089c3a35998",
+      "byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/test_scanner_goldens.py",
+      "sha256": "069722b1d1d8524b28570ca9e23b6e07ad2b310e21d3a7b42499afd3311bcd4f",
+      "kind": "Originalprotected10",
+      "current_sha256": "069722b1d1d8524b28570ca9e23b6e07ad2b310e21d3a7b42499afd3311bcd4f",
+      "byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/data/btc_fx3_expected.json",
+      "sha256": "9e700244e417f4ced21dd00f272b9ad0ce66665e18f30d93a72397def0f58a1d",
+      "kind": "Originalprotected10",
+      "current_sha256": "9e700244e417f4ced21dd00f272b9ad0ce66665e18f30d93a72397def0f58a1d",
+      "byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/data/btc_fx4_expected.json",
+      "sha256": "09ddbd63abadc17ecb3dc3e34ff43945cbeb283872c044d2b80b4d5f5669308b",
+      "kind": "Originalprotected10",
+      "current_sha256": "09ddbd63abadc17ecb3dc3e34ff43945cbeb283872c044d2b80b4d5f5669308b",
+      "byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/data/regime_fx4_expected.json",
+      "sha256": "7378efc7f4dadfe684f6acb101003274a093bd42260d69d5abe7803c0db7eb78",
+      "kind": "Originalprotected10",
+      "current_sha256": "7378efc7f4dadfe684f6acb101003274a093bd42260d69d5abe7803c0db7eb78",
+      "byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/data/regime_fx6_expected.json",
+      "sha256": "adf876af99643ace0b225891616dcbb3e54ac9f494b7fb51ae81797153dae700",
+      "kind": "Originalprotected10",
+      "current_sha256": "adf876af99643ace0b225891616dcbb3e54ac9f494b7fb51ae81797153dae700",
+      "byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/data/surge_fx3_expected.json",
+      "sha256": "0d1ad8250c958a15487f173e53f10c6f0080fd6656f828fd4adc1488f3274f92",
+      "kind": "Originalprotected10",
+      "current_sha256": "0d1ad8250c958a15487f173e53f10c6f0080fd6656f828fd4adc1488f3274f92",
+      "byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/data/surge_fx4_expected.json",
+      "sha256": "3d675a71e20c8d38b29fe7fdff19d64c3e29bcba25b3d12e0c2825f0a71ef5c5",
+      "kind": "Originalprotected10",
+      "current_sha256": "3d675a71e20c8d38b29fe7fdff19d64c3e29bcba25b3d12e0c2825f0a71ef5c5",
+      "byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/data/fx1_scan.json.gz",
+      "sha256": "c36c6838aa44ddb7895b0d897a19d45c0ad06a9e88d750d60197ec541b157894",
+      "kind": "Originalprotected10",
+      "current_sha256": "c36c6838aa44ddb7895b0d897a19d45c0ad06a9e88d750d60197ec541b157894",
+      "byte_exact": true
+    },
+    {
+      "path": "tests/unit/scanner/data/fx4_crash.json.gz",
+      "sha256": "44a3926caffb7e4d4fbc91d1ff316da064f12c309efb50981d1c0d6c3344c4ce",
+      "kind": "Originalprotected10",
+      "current_sha256": "44a3926caffb7e4d4fbc91d1ff316da064f12c309efb50981d1c0d6c3344c4ce",
+      "byte_exact": true
+    }
+  ],
+  "source_dependencies": [
+    {
+      "path": "src/trader_domain/exchange_models.py",
+      "sha256": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe",
+      "prior_review_pin_exact": true
+    },
+    {
+      "path": "src/trader_domain/candles.py",
+      "sha256": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6",
+      "prior_review_pin_exact": true
+    },
+    {
+      "path": "src/trader/adapters/binance/parse_stream.py",
+      "sha256": "a157d5bc20632050b8ebb176a556507ba15f209002951b72e4c1dd68a8799c9a",
+      "prior_review_pin_exact": false
+    }
+  ],
+  "shared_source_bounds": {
+    "DECIMAL_MAX_DIGITS": 40,
+    "DECIMAL_MAX_EXPONENT": 30
+  },
+  "native_pytest_product_executions": 0
+}

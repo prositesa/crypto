@@ -1,0 +1,21 @@
+{
+  "source_pins": {
+    "src/trader_domain/scan_features.py": "d975b8b392de72f496ff9394d1a30b5a8dd4ac369b8dcd783d1a5d167887f40c",
+    "tests/unit/scanner/test_scan_features.py": "781f27226644d30d5ffd6885c4758567ab676ecc6561dad4f7f19a1701b73cf5"
+  },
+  "raw_validation_order": "_exact verifies finite Decimal and original nonnegative/positive contract; reused to_decimal checks existing representation envelope; only then can raw value reach Fraction.",
+  "no_new_representation_definition": "No normalize(), conversion to str/int, sign/zero exception, float admission or new financial ceiling. Existing exchange_models constants and Candle predicate reused as source facts.",
+  "nonzero_growth_bound_source_inference": "For coefficient length d<=40 and adjusted exponent a in[-30,30], stored exponent=a-d+1 is in[-69,30]. Any accepted raw Decimal converts to a rational with at most a 40-digit coefficient and bounded powers of10; compact huge exponents are refused before Fraction. This is a representation bound, not a monetary policy.",
+  "zero_semantics": "Existing adjusted() semantics retained, including encoded exponent on zero. Accepted0E+/-30 and rejected0E+/-1000000000 are explicit witnesses.",
+  "derived_values": "Outputs of exact sums/products are not new raw exchange fields. _amount_decimal and all ratio helpers AST exact. Added product1E60 and aggregate1.8E31 witnesses preserve derived growth.",
+  "parameter_semantics": "Existing bucket_volume, half_distance_bps and multiple are configuration parameters, not raw exchange payloads. Their old finite/sign validation and all formulas remain unchanged; this repair does not invent parameter financial limits.",
+  "negative_test_allocation_safety": "New guarded Fraction replacement independently checks finite/40digits/absadjusted30 before calling original Fraction. It does not rely on the production normalizer, so loosening or bypassing that normalizer fails the witness before any huge rational allocation.",
+  "witnesses_declared_not_run": {
+    "raw_api_cases": 26,
+    "oversized_encoded_values": 8,
+    "inclusive_boundaries": 6,
+    "derived_output": 1,
+    "total": 41
+  },
+  "native_pytest_product_executions": 0
+}

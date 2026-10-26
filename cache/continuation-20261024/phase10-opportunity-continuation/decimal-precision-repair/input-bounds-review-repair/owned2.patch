@@ -1,0 +1,401 @@
+--- before/src/trader_domain/scan_features.py
++++ after/src/trader_domain/scan_features.py
+@@ -105,7 +105,7 @@
+ from types import MappingProxyType
+ from typing import Final
+ 
+-from trader_domain.exchange_models import Side
++from trader_domain.exchange_models import Side, to_decimal
+ from trader_domain.scan_vocab import FeatureState, SurgeKind, ValueLabel
+ 
+ # ---------------------------------------------------------------------------------------------
+@@ -214,6 +214,21 @@
+     return value
+ 
+ 
++def _source_exact(value: object, name: str, *, positive: bool = False) -> Decimal:
++    """A raw market number within the existing normalized exchange envelope.
++
++    Keep _exact's Decimal-only and sign contract. to_decimal supplies the shared
++    40-coefficient-digit / absolute-adjusted-exponent30 representation bounds;
++    no rounding, normalization, int/string admission or zero exception is added.
++    Derived exact sums/products are not rechecked as new exchange inputs.
++    """
++    number = _exact(value, name, positive=positive)
++    try:
++        return to_decimal(number)
++    except ValueError:
++        raise ValueError(f"{name} is outside normalized decimal bounds") from None
++
++
+ def _symbol(value: object) -> str:
+     if not isinstance(value, str) or not value or value != value.strip():
+         raise ValueError("symbol must be a non-empty string")
+@@ -319,9 +334,9 @@
+         _whole(self.event_ms, "event_ms")
+         _whole(self.open_ms, "open_ms")
+         _whole(self.trades, "trades")
+-        _exact(self.close, "close", positive=True)
+-        _exact(self.quote_volume, "quote_volume")
+-        _exact(self.taker_buy_quote, "taker_buy_quote")
++        _source_exact(self.close, "close", positive=True)
++        _source_exact(self.quote_volume, "quote_volume")
++        _source_exact(self.taker_buy_quote, "taker_buy_quote")
+         if type(self.closed) is not bool:
+             raise ValueError("closed must be a bool")
+         if self.open_ms % MINUTE_MS != 0:
+@@ -382,7 +397,7 @@
+     label: ValueLabel = ValueLabel.SCAN_GRADE
+ 
+     def __post_init__(self) -> None:
+-        _exact(self.close, "close", positive=True)
++        _source_exact(self.close, "close", positive=True)
+ 
+     @property
+     def bar_close_ms(self) -> int:
+@@ -659,8 +674,8 @@
+             ValueError: a value is not finite or the open time is not on a minute.
+         """
+         _whole(open_ms, "open_ms")
+-        _exact(close, "close", positive=True)
+-        _exact(quote_volume, "quote_volume")
++        _source_exact(close, "close", positive=True)
++        _source_exact(quote_volume, "quote_volume")
+         if open_ms % MINUTE_MS != 0:
+             raise ValueError("open_ms is not on a minute boundary")
+         if self._bars and open_ms <= self._bars[-1].open_ms:
+@@ -782,10 +797,9 @@
+     Raises:
+         ValueError: a value is not a finite Decimal, or the contract size is not above zero.
+     """
+-    return _amount_decimal(
+-        Fraction(_exact(volume_contracts, "volume_contracts"))
+-        * Fraction(_exact(contract_size, "contract_size", positive=True))
+-    )
++    volume = _source_exact(volume_contracts, "volume_contracts")
++    size = _source_exact(contract_size, "contract_size", positive=True)
++    return _amount_decimal(Fraction(volume) * Fraction(size))
+ 
+ 
+ @dataclass(frozen=True, slots=True, kw_only=True)
+@@ -797,7 +811,7 @@
+     trades_per_s: float | None
+ 
+     def __post_init__(self) -> None:
+-        _exact(self.quote_volume_24h, "quote_volume_24h")
++        _source_exact(self.quote_volume_24h, "quote_volume_24h")
+ 
+ 
+ class TickerScan:
+@@ -822,7 +836,7 @@
+             ValueError: a value is out of range.
+         """
+         moment = _whole(event_ms, "event_ms")
+-        volume = _exact(quote_volume_24h, "quote_volume_24h")
++        volume = _source_exact(quote_volume_24h, "quote_volume_24h")
+         trade_id = _whole(last_trade_id, "last_trade_id")
+         if moment <= self._event_ms:
+             return False
+@@ -896,8 +910,8 @@
+             ValueError: a value is out of range.
+         """
+         moment = _whole(event_ms, "event_ms")
+-        level = _exact(p, "p", positive=True)
+-        index = _exact(i, "i")
++        level = _source_exact(p, "p", positive=True)
++        index = _source_exact(i, "i")
+         rate = _signed(r, "r")
+         funding_at = _whole(next_funding_ms, "next_funding_ms")
+         if moment <= self._event_ms:
+@@ -964,8 +978,8 @@
+             ValueError: a value is out of range.
+         """
+         moment = _whole(event_ms, "event_ms")
+-        best_bid = _exact(b, "b", positive=True)
+-        best_ask = _exact(a, "a", positive=True)
++        best_bid = _source_exact(b, "b", positive=True)
++        best_ask = _source_exact(a, "a", positive=True)
+         if moment <= self._event_ms or best_ask < best_bid:
+             return False
+         self._event_ms = moment
+@@ -1024,7 +1038,7 @@
+         """
+         moment = _whole(event_ms, "event_ms")
+         side = _taker(order_side)
+-        volume = _exact(quote_volume, "quote_volume")
++        volume = _source_exact(quote_volume, "quote_volume")
+         if self._prints and moment < self._prints[-1][0]:
+             return False
+         horizon = moment - FORCED_FLOW_WINDOWS_S[-1] * SECOND_MS
+@@ -1090,7 +1104,7 @@
+             ValueError: a value is out of range.
+         """
+         moment = _whole(as_of_ms, "as_of_ms")
+-        value = _exact(open_interest, "open_interest")
++        value = _source_exact(open_interest, "open_interest")
+         if self._ring and moment <= self._ring[-1][0]:
+             return False
+         _keep_per_minute(self._ring, moment, value)
+@@ -1146,8 +1160,8 @@
+ ) -> list[tuple[Fraction, Fraction]]:
+     kept: list[tuple[Fraction, Fraction]] = []
+     for price, qty in levels:
+-        level = Fraction(_exact(price, "price", positive=True))
+-        amount = Fraction(_exact(qty, "qty"))
++        level = Fraction(_source_exact(price, "price", positive=True))
++        amount = Fraction(_source_exact(qty, "qty"))
+         if kept and (level >= kept[-1][0] if descending else level <= kept[-1][0]):
+             raise ValueError("levels must be best first and strictly ordered")
+         if price not in flagged:
+@@ -1225,7 +1239,7 @@
+         moment = _whole(event_ms, "event_ms")
+         if self._events and moment < self._events[-1][0]:
+             raise ValueError("events must arrive in E order")
+-        bid, bid_qty, ask, ask_qty = (Fraction(_exact(value, "top value")) for value in top)
++        bid, bid_qty, ask, ask_qty = (Fraction(_source_exact(value, "top value")) for value in top)
+         previous = self._previous
+         self._previous = (bid, bid_qty, ask, ask_qty)
+         while self._events and self._events[0][0] <= moment - self._window_ms:
+@@ -1275,7 +1289,7 @@
+                 older than the previous one.
+         """
+         moment = _whole(event_ms, "event_ms")
+-        amount = Fraction(_exact(qty, "qty"))
++        amount = Fraction(_source_exact(qty, "qty"))
+         side = _taker(taker_side)
+         if self._trades and moment < self._trades[-1][0]:
+             raise ValueError("trades must arrive in E order")
+@@ -1354,7 +1368,7 @@
+             ValueError: a value is out of range, the side is not BUY or SELL, or the trade is in
+                 an earlier second than the newest event.
+         """
+-        amount = Fraction(_exact(quote_qty, "quote_qty"))
++        amount = Fraction(_source_exact(quote_qty, "quote_qty"))
+         side = _taker(taker_side)
+         current = self._at(_whole(event_ms, "event_ms") // SECOND_MS)
+         current.flow += amount if side is Side.BUY else -amount
+@@ -1366,7 +1380,7 @@
+             ValueError: the mid is not a finite Decimal above zero, or it is in an earlier second
+                 than the newest event.
+         """
+-        level = Fraction(_exact(mid, "mid", positive=True))
++        level = Fraction(_source_exact(mid, "mid", positive=True))
+         self._at(_whole(event_ms, "event_ms") // SECOND_MS).mid = level
+ 
+     def value(self, now_ms: int) -> Decimal | None:
+@@ -1418,7 +1432,7 @@
+         Raises:
+             ValueError: the quantity is not a finite Decimal or the side is not BUY or SELL.
+         """
+-        remaining = Fraction(_exact(qty, "qty"))
++        remaining = Fraction(_source_exact(qty, "qty"))
+         side = _taker(taker_side)
+         while remaining > 0:
+             room = self._bucket_volume - self._current_buy - self._current_sell
+@@ -1515,8 +1529,8 @@
+                 an earlier window than the newest one.
+         """
+         index = _whole(event_ms, "event_ms") // (self._params.window_s * SECOND_MS)
+-        level = Fraction(_exact(trade_price, "trade_price", positive=True))
+-        amount = Fraction(_exact(qty, "qty"))
++        level = Fraction(_source_exact(trade_price, "trade_price", positive=True))
++        amount = Fraction(_source_exact(qty, "qty"))
+         side = _taker(taker_side)
+         window = self._window
+         if window is not None and index < window.index:
+@@ -1702,7 +1716,7 @@
+     Raises:
+         ValueError: ``value`` is not a finite Decimal above zero.
+     """
+-    return _exact(value, "value", positive=True)
++    return _source_exact(value, "value", positive=True)
+ 
+ 
+ def _optional(value: float | None) -> Decimal | None:
+--- before/tests/unit/scanner/test_scan_features.py
++++ after/tests/unit/scanner/test_scan_features.py
+@@ -4,6 +4,7 @@
+ reference, breadth and the carried rows."""
+ 
+ import math
++from collections.abc import Callable
+ from dataclasses import replace
+ from decimal import ROUND_HALF_EVEN, Context, Decimal, localcontext
+ from fractions import Fraction
+@@ -14,6 +15,7 @@
+ from tests.unit.scanner.oracles import flow_reference as flow
+ from tests.unit.scanner.oracles.scan_reference import RefFeatures, RefPush, ScanReference
+ from tests.unit.scanner.support import bar_pushes, calm_bars, fx1, shape_pushes
++from trader_domain import scan_features as scan_module
+ from trader_domain.exchange_models import Side
+ from trader_domain.scan_features import (
+     LN2,
+@@ -31,6 +33,7 @@
+     PushOutcome,
+     ScanFeatureParams,
+     SymbolScan,
++    TickerFeatures,
+     TickerScan,
+     TradeFlowImbalance,
+     Vpin,
+@@ -40,6 +43,7 @@
+     market_breadth,
+     merge_features,
+     scan_log,
++    scan_price,
+     scan_rows,
+     scan_snapshot,
+ )
+@@ -965,3 +969,152 @@
+         value = scan.flow(T0 + 1)
+     assert value.forced_sell_quote_10s == Decimal("10000000000000000.000000001")
+     assert value.forced_sell_quote_60s == Decimal("10000000000000000.000000001")
++
++
++# The shared exchange/Candle envelope applies to raw values, not derived totals.
++RAW_BOUND_CASES: Final[tuple[tuple[str, Callable[[Decimal], object]], ...]] = (
++    ("push_close", lambda value: push((T0, T0), value, Decimal(1))),
++    ("push_quote", lambda value: push((T0, T0), Decimal(1), value)),
++    ("push_taker", lambda value: push((T0, T0), Decimal(1), Decimal(1), taker=value)),
++    ("feature_close", lambda value: replace(_row("ALTUSDT", T0, 0.0), close=value)),
++    ("closed_bar_close", lambda value: SymbolScan("ALTUSDT").closed_bar(T0, value, Decimal(1))),
++    ("closed_bar_quote", lambda value: SymbolScan("ALTUSDT").closed_bar(T0, Decimal(1), value)),
++    ("contract_count", lambda value: coinm_quote_volume(value, Decimal(1))),
++    ("contract_size", lambda value: coinm_quote_volume(Decimal(1), value)),
++    (
++        "ticker_feature_quote",
++        lambda value: TickerFeatures(as_of_ms=T0, quote_volume_24h=value, trades_per_s=None),
++    ),
++    ("ticker_quote", lambda value: TickerScan().update(T0, value, 1)),
++    ("mark_price", lambda value: MarkScan().update(T0, value, Decimal(1), 0.0, T0)),
++    ("index_price", lambda value: MarkScan().update(T0, Decimal(1), value, 0.0, T0)),
++    ("best_bid", lambda value: BookTickerProxy().update(T0, value, Decimal(2))),
++    ("best_ask", lambda value: BookTickerProxy().update(T0, Decimal(1), value)),
++    ("forced_quote", lambda value: ForcedFlowScan().update(T0, Side.SELL, value)),
++    ("open_interest", lambda value: OpenInterestScan().update(T0, value)),
++    (
++        "book_price",
++        lambda value: book_imbalance(
++            [(value, Decimal(1))], [(Decimal(2), Decimal(1))], half_distance_bps=Decimal(5)
++        ),
++    ),
++    (
++        "book_qty",
++        lambda value: book_imbalance(
++            [(Decimal(1), value)], [(Decimal(2), Decimal(1))], half_distance_bps=Decimal(5)
++        ),
++    ),
++    (
++        "top_value",
++        lambda value: OrderFlowImbalance(1000).update(
++            T0, (value, Decimal(1), Decimal(2), Decimal(1))
++        ),
++    ),
++    ("trade_flow_qty", lambda value: TradeFlowImbalance(1000).update(T0, value, Side.BUY)),
++    ("impact_quote", lambda value: ImpactCoefficient(10).trade(T0, value, Side.BUY)),
++    ("impact_mid", lambda value: ImpactCoefficient(10).mid(T0, value)),
++    ("vpin_trade_qty", lambda value: Vpin(Decimal(1), 1).update(value, Side.BUY)),
++    (
++        "footprint_price",
++        lambda value: FootprintAbsorption(
++            AbsorptionParams(window_s=1, baseline_windows=1, multiple=Decimal(2))
++        ).update(T0, value, Decimal(1), Side.BUY),
++    ),
++    (
++        "footprint_qty",
++        lambda value: FootprintAbsorption(
++            AbsorptionParams(window_s=1, baseline_windows=1, multiple=Decimal(2))
++        ).update(T0, Decimal(1), value, Side.BUY),
++    ),
++    ("scan_price", scan_price),
++)
++
++
++def guard_unbounded_fraction_conversion(monkeypatch: pytest.MonkeyPatch) -> None:
++    """Bounded values/zero setup may convert; an oversized Decimal must never do so."""
++    original = Fraction
++
++    def guarded(value: int | Decimal | Fraction = 0) -> Fraction:
++        # Independently spell the existing envelope so a broken/loosened source
++        # normalizer can never make this negative fixture allocate a huge integer.
++        if isinstance(value, Decimal) and (
++            not value.is_finite() or len(value.as_tuple().digits) > 40 or abs(value.adjusted()) > 30
++        ):
++            pytest.fail("an unbounded source Decimal reached Fraction conversion")
++        return original(value)
++
++    monkeypatch.setattr(scan_module, "Fraction", guarded)
++
++
++@pytest.mark.parametrize(
++    "make", [case[1] for case in RAW_BOUND_CASES], ids=[case[0] for case in RAW_BOUND_CASES]
++)
++def test_every_raw_market_entry_refuses_before_unbounded_fraction(
++    monkeypatch: pytest.MonkeyPatch, make: Callable[[Decimal], object]
++) -> None:
++    guard_unbounded_fraction_conversion(monkeypatch)
++    with pytest.raises(ValueError, match="normalized decimal bounds"):
++        make(Decimal("1E31"))
++
++
++@pytest.mark.parametrize(
++    "value",
++    [
++        Decimal("1." + "2" * 40),
++        Decimal("1E31"),
++        Decimal("1E-31"),
++        Decimal("1." + "2" * 10_000),
++        Decimal("1E1000000000"),
++        Decimal("1E-1000000000"),
++        Decimal("0E1000000000"),
++        Decimal("0E-1000000000"),
++    ],
++    ids=[
++        "digits41",
++        "exp31",
++        "exp_minus31",
++        "digits10001",
++        "huge_exp",
++        "huge_negative_exp",
++        "huge_zero_exp",
++        "huge_zero_negative_exp",
++    ],
++)
++def test_oversized_coefficients_and_compact_exponents_never_expand_to_fractions(
++    monkeypatch: pytest.MonkeyPatch, value: Decimal
++) -> None:
++    guard_unbounded_fraction_conversion(monkeypatch)
++    with pytest.raises(ValueError, match="normalized decimal bounds"):
++        coinm_quote_volume(value, Decimal(1))
++
++
++@pytest.mark.parametrize(
++    ("value", "positive"),
++    [
++        (Decimal(0), False),
++        (Decimal("0E30"), False),
++        (Decimal("0E-30"), False),
++        (Decimal("1." + "2" * 39), True),
++        (Decimal("1E30"), True),
++        (Decimal("1E-30"), True),
++    ],
++    ids=["zero", "zero_exp30", "zero_exp_minus30", "digits40", "exp30", "exp_minus30"],
++)
++def test_existing_source_bounds_are_inclusive_and_do_not_round(
++    value: Decimal, positive: bool
++) -> None:
++    close = value if positive else Decimal(1)
++    item = push((T0, T0), close, value)
++    assert item.quote_volume.as_tuple() == value.as_tuple()
++    assert item.close.as_tuple() == close.as_tuple()
++    scan = SymbolScan("ALTUSDT")
++    assert scan.push(item) is PushOutcome.ACCEPTED
++    assert features_of(scan).close == close
++
++
++def test_derived_exact_amounts_are_not_reclassified_as_new_raw_inputs() -> None:
++    assert coinm_quote_volume(Decimal("1E30"), Decimal("1E30")) == Decimal("1E60")
++    scan = ForcedFlowScan()
++    scan.update(T0, Side.SELL, Decimal("9E30"))
++    scan.update(T0 + 1, Side.SELL, Decimal("9E30"))
++    assert scan.flow(T0 + 1).forced_sell_quote_10s == Decimal("1.8E31")

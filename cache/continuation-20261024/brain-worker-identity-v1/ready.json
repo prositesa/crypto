@@ -1,0 +1,53 @@
+{
+  "status": "FROZEN_OWN2_STATIC_GREEN_FIRST_NEW_NATIVE_AND_BATCH_REVIEW_PENDING_NOT_ACTIVATED",
+  "claim": "ca179932de0e424db31145eefa3bcc703726bb29",
+  "main_claim": "daef136b9",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\p9-ensemble\\CRYPTO",
+  "owner": "phase9_ensemble",
+  "owned_paths": [
+    "src/trader_domain/brain_work.py",
+    "tests/unit/brain/test_work.py"
+  ],
+  "source_pins": {
+    "src/trader_domain/brain_work.py": "6e0967e1a7ac61e2a01f09bfe00201c4a34ff7d7f629e6f623243c9bd140136b",
+    "tests/unit/brain/test_work.py": "eaee242d111f3007ba71b7b46504f3c6877899e8b9e90ddeb7daa18460516e43"
+  },
+  "canonical_plan_sha256": "aa2ee196077e709b47f66204c9895ed04afdc0b187ea4dc201a803cd1d4fa853",
+  "source_lines": 299,
+  "test_lines": 403,
+  "test_functions": 21,
+  "candidate_rows_static_only": 66,
+  "actual_static": {
+    "ruff": "GREEN actual OWN2 same WT config",
+    "format": "GREEN actual OWN2 check; stdin fallback write due direct Ruff ACL refusal",
+    "mypy": "GREEN actual OWN2; canonical cache only"
+  },
+  "native_runs": 0,
+  "pytest_or_collection_runs": 0,
+  "product_import_execution": 0,
+  "git_docs_handoff_changes_by_worker": 0,
+  "runtime_provider_router_docker_calls": 0,
+  "accepted_protected_inputs_held": 15,
+  "v1_changed": false,
+  "identity_namespaces": [
+    "wrk1_ contract v1",
+    "req2_ dispatch v2"
+  ],
+  "activation": "NONE; semantic identity is not execution capability/authenticated receipt/quorum/authority",
+  "root_next": [
+    "Review/freeze this exact source and native first tests/unit/brain/test_work.py",
+    "Carry bounded source integrated-review debt plus coherent architecture/package inputs into ROOT acceptance work",
+    "Wire/journal v2 negotiation and trusted declaration/scheduler/budget/delivery consumers remain separately OPEN"
+  ],
+  "artifacts": {
+    "before-protections.json": "f5d45834f5d05619e8fa3571b944f2cf8ad6f6b1f96723ec4d536636e301a906",
+    "source-proof.json": "2e22b17400e32f04403700fda665c4827d1426e2ba0fb7a1ad3a1fcdfa49401f",
+    "selection.json": "8076242ba3b67c1b40997544278f157ac96110c77ddbbcfdb8618ea36e507b9b",
+    "couplings-and-unmet.json": "83ee6b2af30a133135d64307a5758c14d219b310fcdb5519a3f6c18ecf181060",
+    "independent-golden-data.json": "4482be1ea8e537ec84a39a8c0ccb7a82866904afa7cd51910b99a435b7766fea",
+    "static-raw-results.json": "676c7f982ed81bcf67fb3ab528877cbc122b80f939d4542d161459e6efaf4669",
+    "ruff-format-qualified.txt": "afa20b27dacc9bf0aba3c1d265964c21e04ab42f6e39e2dd4769718ceded003a",
+    "mypy-qualified.txt": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+    "format-stdin-write.json": "b8f212c656b5e8b93d29c9d62ade234408f613ee40814e5f77928dfd5b467b65"
+  }
+}

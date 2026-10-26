@@ -1,0 +1,92 @@
+{
+  "source_pins": {
+    "src/trader_domain/brain_work.py": "6e0967e1a7ac61e2a01f09bfe00201c4a34ff7d7f629e6f623243c9bd140136b",
+    "tests/unit/brain/test_work.py": "eaee242d111f3007ba71b7b46504f3c6877899e8b9e90ddeb7daa18460516e43"
+  },
+  "protected_held": {
+    "src/trader_domain/brain_ids.py": {
+      "before": "44d7ac801f00623f650e61aa66e483989a4e69cfd4d3b1a46185617e8503ccb5",
+      "after": "44d7ac801f00623f650e61aa66e483989a4e69cfd4d3b1a46185617e8503ccb5"
+    },
+    "src/trader_domain/brain_records.py": {
+      "before": "17d0314b03bf8a93e4ea6152ad8dacbe64dc72a0f6ee23e0bd24a1fd04be355b",
+      "after": "17d0314b03bf8a93e4ea6152ad8dacbe64dc72a0f6ee23e0bd24a1fd04be355b"
+    },
+    "src/trader_domain/brain_catalog.py": {
+      "before": "7c7a8caf90547b31ff9ff72fef54d6eef10d1b725c06a4984676042aac32a96e",
+      "after": "7c7a8caf90547b31ff9ff72fef54d6eef10d1b725c06a4984676042aac32a96e"
+    },
+    "src/trader_domain/brain_wire.py": {
+      "before": "5c128a457dbe77106df1c72ade443838147e1816bfbe91b2b59028b530119855",
+      "after": "5c128a457dbe77106df1c72ade443838147e1816bfbe91b2b59028b530119855"
+    },
+    "src/trader_domain/brain_identity.py": {
+      "before": "8a019e5333ef2245ebc4eba28b69ba1bcc90449c559d4a22d1d0f6ed51e3ef8a",
+      "after": "8a019e5333ef2245ebc4eba28b69ba1bcc90449c559d4a22d1d0f6ed51e3ef8a"
+    },
+    "src/trader_domain/brain_context.py": {
+      "before": "e2c231d866113e03e0abab1b3c6520bb2ff8cb83abd5073171145903d781d8af",
+      "after": "e2c231d866113e03e0abab1b3c6520bb2ff8cb83abd5073171145903d781d8af"
+    },
+    "src/trader/agent/brain/prompts.py": {
+      "before": "83399c917e84ccbf21366881022a78cadb55dca752b7d69adf0f990fec6c0cf7",
+      "after": "83399c917e84ccbf21366881022a78cadb55dca752b7d69adf0f990fec6c0cf7"
+    },
+    "src/trader/agent/brain/check.py": {
+      "before": "2e229bd475fb54f3ccde6b7c6a709f8445bf8f7c619d0c875f43ab1d574cb7f5",
+      "after": "2e229bd475fb54f3ccde6b7c6a709f8445bf8f7c619d0c875f43ab1d574cb7f5"
+    },
+    "src/trader/agent/brain/providers_state.py": {
+      "before": "3cd736be68b8f265ecd18443ca07272882f1e9ea183da54fcb1a3396dda45234",
+      "after": "3cd736be68b8f265ecd18443ca07272882f1e9ea183da54fcb1a3396dda45234"
+    },
+    "tests/unit/brain/test_ids.py": {
+      "before": "5f58b9a10133d7b39e2575d5e744f125f26d6f27d20e103a5a926f93b2dcc7bd",
+      "after": "5f58b9a10133d7b39e2575d5e744f125f26d6f27d20e103a5a926f93b2dcc7bd"
+    },
+    "tests/unit/brain/test_records.py": {
+      "before": "49d73558cd017d59275d6d158e3fc16cf5cd9d30e962d402a89813ca0ab2c13b",
+      "after": "49d73558cd017d59275d6d158e3fc16cf5cd9d30e962d402a89813ca0ab2c13b"
+    },
+    "tests/unit/brain/test_prompts.py": {
+      "before": "8ab5878484faa549485d5fbec3cb19ea1c61650427196bb6afba24dcbef82349",
+      "after": "8ab5878484faa549485d5fbec3cb19ea1c61650427196bb6afba24dcbef82349"
+    },
+    "tests/unit/brain/test_output_check.py": {
+      "before": "5bf0271a20d225c0977cf01d6aa76f48ec767684eabd6b1ce76a8f19dfdd4799",
+      "after": "5bf0271a20d225c0977cf01d6aa76f48ec767684eabd6b1ce76a8f19dfdd4799"
+    },
+    "pyproject.toml": {
+      "before": "3b41da6f2300511de712b2e2f074854f67b65e69f4d37472fc3b6ba86435f711",
+      "after": "3b41da6f2300511de712b2e2f074854f67b65e69f4d37472fc3b6ba86435f711"
+    },
+    "scripts/linux_gate.py": {
+      "before": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e",
+      "after": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e"
+    }
+  },
+  "protected_count": 15,
+  "all_protected_held": true,
+  "new_paths_before_absent": {
+    "src/trader_domain/brain_work.py": "ABSENT",
+    "tests/unit/brain/test_work.py": "ABSENT"
+  },
+  "imports": [
+    "typing",
+    "pydantic",
+    "trader_domain.brain_catalog",
+    "trader_domain.brain_ids",
+    "trader_domain.brain_wire",
+    "trader_domain.canonical_json",
+    "trader_domain.exchange_models"
+  ],
+  "source_lines": 299,
+  "test_lines": 403,
+  "test_functions": 21,
+  "candidate_rows_static_only": 66,
+  "native_runs": 0,
+  "inverse": "OWN2 were absent before; all fifteen accepted/config/gate protection pins match before; no old source/test assertion replaced",
+  "canonical_cache_only": true,
+  "worktree_cache_created": false,
+  "golden_method": "Independent stdlib canonical mapping SHA256/Crockford data generation, no product imports/execution; literals in new test"
+}

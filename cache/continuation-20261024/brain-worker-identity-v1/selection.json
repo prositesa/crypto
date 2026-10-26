@@ -1,0 +1,125 @@
+{
+  "source_pins": {
+    "src/trader_domain/brain_work.py": "6e0967e1a7ac61e2a01f09bfe00201c4a34ff7d7f629e6f623243c9bd140136b",
+    "tests/unit/brain/test_work.py": "eaee242d111f3007ba71b7b46504f3c6877899e8b9e90ddeb7daa18460516e43"
+  },
+  "selectors": [
+    "tests/unit/brain/test_work.py"
+  ],
+  "functions": [
+    {
+      "selector": "tests/unit/brain/test_work.py::test_same_role_provider_workers_have_distinct_ids_without_attempt_abuse",
+      "candidate_rows": 1,
+      "ast_sha256": "8fafd0c84a0fc86fe1a8f175174703a482f2a67179cbbae580fc8618b4ad7f92"
+    },
+    {
+      "selector": "tests/unit/brain/test_work.py::test_canonical_identity_inputs_and_new_namespaces_preserve_v1",
+      "candidate_rows": 1,
+      "ast_sha256": "f965214c9966320efbe909ddfe3435e40026cc15b5552684c080d1782f21b0a7"
+    },
+    {
+      "selector": "tests/unit/brain/test_work.py::test_each_scope_dimension_changes_work_and_dispatch_identity",
+      "candidate_rows": 9,
+      "ast_sha256": "8df887be7199562288ef04fd9d9b288cfef4043686ed2608e8097a8296ac487b"
+    },
+    {
+      "selector": "tests/unit/brain/test_work.py::test_each_per_call_dimension_changes_dispatch_identity",
+      "candidate_rows": 4,
+      "ast_sha256": "aa7e9b6dc51ad0416bc07690d46e7a6f9a14698debf03d06cc2657d738aa652d"
+    },
+    {
+      "selector": "tests/unit/brain/test_work.py::test_parent_role_and_episode_change_identity",
+      "candidate_rows": 1,
+      "ast_sha256": "46cd75fa5b64d59e78066ae0eb79035cb93cb7036f81aea60b73cd094cf5e5e0"
+    },
+    {
+      "selector": "tests/unit/brain/test_work.py::test_tree_order_digest_and_membership_are_deterministic",
+      "candidate_rows": 1,
+      "ast_sha256": "61bb7be883410dd02b14b66879054bd8bf9fc280f7698398e85c15c3c98208a2"
+    },
+    {
+      "selector": "tests/unit/brain/test_work.py::test_missing_parent_and_duplicate_declaration_are_refused",
+      "candidate_rows": 2,
+      "ast_sha256": "bcc5efa92adfafdb93bc93600948e0a08623c86d7fb8d5a903ff435f04680267"
+    },
+    {
+      "selector": "tests/unit/brain/test_work.py::test_multiple_roots_and_nonroot_coordinator_are_refused",
+      "candidate_rows": 1,
+      "ast_sha256": "0ef99ff7f790731457f9b1e09e695e81399a34741a6a0e4cac61343153b238d3"
+    },
+    {
+      "selector": "tests/unit/brain/test_work.py::test_hash_collision_is_refused_not_silently_deduplicated",
+      "candidate_rows": 1,
+      "ast_sha256": "cb2ecdf915e59264c1dfffc967b3536e6955a4609dab22213462d2fc253ec2e4"
+    },
+    {
+      "selector": "tests/unit/brain/test_work.py::test_parent_cycle_guard_bites_even_if_id_check_is_faulted",
+      "candidate_rows": 1,
+      "ast_sha256": "a85fa65047abe5b2d1e914fe723b1614840c69bca5940f8615aa9b74b168e2ba"
+    },
+    {
+      "selector": "tests/unit/brain/test_work.py::test_invalid_native_scope_and_cross_field_bindings",
+      "candidate_rows": 19,
+      "ast_sha256": "e6b8f2e591cc6798894124828c0a87672d07de2e617b243c2bed28b2f176874f"
+    },
+    {
+      "selector": "tests/unit/brain/test_work.py::test_invalid_dispatch_version_round_attempt_or_types",
+      "candidate_rows": 10,
+      "ast_sha256": "a0f8018ac95656bf38383150baa1fe333789cf9000bd11f22056f62f611f7a5e"
+    },
+    {
+      "selector": "tests/unit/brain/test_work.py::test_discussion_role_and_round_require_matching_episode",
+      "candidate_rows": 1,
+      "ast_sha256": "620d124aa74ea689d2973b651c8525739cf2b84610cf2c8474d80f0ade191ada"
+    },
+    {
+      "selector": "tests/unit/brain/test_work.py::test_changed_declaration_cannot_reuse_work_id",
+      "candidate_rows": 4,
+      "ast_sha256": "56fb526431fe59cd25863b26b48c0b5c0b868b4c9b01feb3ca43ed344952bfd9"
+    },
+    {
+      "selector": "tests/unit/brain/test_work.py::test_changed_request_cannot_reuse_dispatch_id",
+      "candidate_rows": 1,
+      "ast_sha256": "9ac031543987c37df63c3d271b118b4d813eeb5f7985dcab1a009132eb23e3a3"
+    },
+    {
+      "selector": "tests/unit/brain/test_work.py::test_unchecked_model_envelopes_are_refused",
+      "candidate_rows": 4,
+      "ast_sha256": "74df9b17a05b3ebbf1f721f0459fe2fe32687bddf1048ed5fd07fb8982dc6e76"
+    },
+    {
+      "selector": "tests/unit/brain/test_work.py::test_nested_unchecked_fields_are_revalidated_before_hashing",
+      "candidate_rows": 1,
+      "ast_sha256": "df10947e9dbf7d5a97cd79a2807461dcad4f82237d5fc683ba04ac91943c27b1"
+    },
+    {
+      "selector": "tests/unit/brain/test_work.py::test_exact_native_model_and_primitive_kinds_are_required",
+      "candidate_rows": 1,
+      "ast_sha256": "5afbecd89ff440e1c06c9a5717163111594d2962d2014a8153b268831627fbcf"
+    },
+    {
+      "selector": "tests/unit/brain/test_work.py::test_owned_snapshots_are_fresh_and_immutable",
+      "candidate_rows": 1,
+      "ast_sha256": "088261713be7522cde4617face9b3f2f998309602d02bf97913ab9a9ce72a28c"
+    },
+    {
+      "selector": "tests/unit/brain/test_work.py::test_no_vote_budget_authority_or_runtime_fields_can_be_smuggled",
+      "candidate_rows": 1,
+      "ast_sha256": "cbd8891a0d9c7dbbdc6b8d4c2ef9b277bc5719e91eeee1d631f2d90f248894db"
+    },
+    {
+      "selector": "tests/unit/brain/test_work.py::test_independently_derived_golden_id_and_declaration_digest",
+      "candidate_rows": 1,
+      "ast_sha256": "14cfcbbdbc50fcf039a869a3d48638456c5c60e81fa28808c79eb2bc3072719f"
+    }
+  ],
+  "test_functions": 21,
+  "candidate_rows_static_only": 66,
+  "collection_executed": false,
+  "native_runs": 0,
+  "affected_existing_v1_selectors_for_root_input_qualification": [
+    "tests/unit/brain/test_ids.py",
+    "tests/unit/brain/test_records.py"
+  ],
+  "reason": "first NEW pure identity unit module; existing v1 files pinned unchanged, root decides coherent dependency/gate scope; no prior NEW native pass exists"
+}

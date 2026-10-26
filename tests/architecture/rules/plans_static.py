@@ -99,7 +99,27 @@ DIMENSIONLESS_FEATURES: Final = frozenset(
 Raw close, quote volume, contract size and open interest are not dimensionless;
 the current tree is allowed to reveal debt rather than silently rename them.
 """
+# Source-bound unit audit: these are coefficients, rates, relative changes or normalized shares.
+# Exact scopes prevent another class from borrowing a generic ring/value binding.
+_DIMENSIONAL_FIELDS: Final = frozenset(
+    {
+        "close",
+        "quote_volume",
+        "taker_buy_quote",
+        "quote_volume_24h",
+        "contract_size",
+        "open_interest",
+        "p",
+        "i",
+    }
+)
 _FLOAT_HELPERS: Final = {
+    "": frozenset({"_LOG_SERIES"}),
+    "_ratio_float": frozenset({"value", "return"}),
+    "MarkScan.__init__": frozenset({"_ring"}),
+    "MarkScan.update": frozenset({"r"}),
+    "MarkScan.features": frozenset({"basis"}),
+    "OpenInterestScan.change": frozenset({"changes"}),
     "_finite": frozenset({"return"}),
     "_signed": frozenset({"return"}),
     "scan_log": frozenset({"value", "return", "mantissa", "series", "s", "s2"}),
@@ -111,7 +131,7 @@ _FLOAT_HELPERS: Final = {
     "scan_decimal": frozenset({"value"}),
     "_optional": frozenset({"value"}),
     "_direction": frozenset({"value"}),
-    "_share": frozenset({"value"}),
+    "_share": frozenset({"value", "bottom", "top", "return"}),
 }
 FORBIDDEN_IMPORTS: Final = (
     NETWORK_MODULES
@@ -312,19 +332,38 @@ def _qualified(node: ast.expr, resolver: Resolver, aliases: dict[str, str]) -> s
     return raw
 
 
+def _wrapped_annotation_names(annotation: ast.Subscript, resolver: Resolver) -> list[str]:
+    wrapper = resolver.qualified(annotation.value)
+    arguments = (
+        list(annotation.slice.elts)
+        if isinstance(annotation.slice, ast.Tuple)
+        else [annotation.slice]
+    )
+    if wrapper in {"typing.Callable", "collections.abc.Callable"}:
+        return _annotation_names(arguments[-1], resolver)
+    if wrapper == "typing.Annotated":
+        return _annotation_names(arguments[0], resolver)
+    if wrapper in {"typing.Optional", "typing.Union", "type", "builtins.type", "typing.Type"}:
+        return [name for argument in arguments for name in _annotation_names(argument, resolver)]
+    return []
+
+
 def _annotation_names(annotation: ast.AST, resolver: Resolver) -> list[str]:
-    names = []
-    for node in ast.walk(annotation):
-        if isinstance(node, ast.Name | ast.Attribute):
-            name = resolver.qualified(node)
-            if name is not None:
-                names.append(name)
-        elif isinstance(node, ast.Constant) and isinstance(node.value, str):
-            try:
-                inner = ast.parse(node.value, mode="eval").body
-            except SyntaxError:
-                continue
-            names.extend(_annotation_names(inner, resolver))
+    names: list[str] = []
+    if isinstance(annotation, ast.Name | ast.Attribute):
+        name = resolver.qualified(annotation)
+        if name is not None:
+            names.append(name)
+    elif isinstance(annotation, ast.Constant) and isinstance(annotation.value, str):
+        try:
+            names.extend(_annotation_names(ast.parse(annotation.value, mode="eval").body, resolver))
+        except SyntaxError:
+            return []
+    elif isinstance(annotation, ast.BinOp) and isinstance(annotation.op, ast.BitOr):
+        names.extend(_annotation_names(annotation.left, resolver))
+        names.extend(_annotation_names(annotation.right, resolver))
+    elif isinstance(annotation, ast.Subscript):
+        names.extend(_wrapped_annotation_names(annotation, resolver))
     return names
 
 
@@ -396,11 +435,44 @@ def _target_name(node: ast.expr) -> str | None:
         return node.id
     if isinstance(node, ast.Attribute):
         return node.attr
+    if isinstance(node, ast.Subscript):
+        if isinstance(node.slice, ast.Constant) and isinstance(node.slice.value, str):
+            return node.slice.value
+        return _target_name(node.value)
     return None
 
 
+def _target_names(node: ast.expr) -> list[str]:
+    if isinstance(node, ast.Tuple | ast.List):
+        return [name for element in node.elts for name in _target_names(element)]
+    if isinstance(node, ast.Starred):
+        return _target_names(node.value)
+    if isinstance(node, ast.Attribute):
+        parents = [
+            name
+            for name in _target_names(node.value)
+            if _dimensional_owner(name) or name.startswith("unbound ")
+        ]
+        return [*parents, node.attr]
+    if isinstance(node, ast.Subscript):
+        parents = [
+            name
+            for name in _target_names(node.value)
+            if _dimensional_owner(name) or name.startswith("unbound ")
+        ]
+        if isinstance(node.slice, ast.Constant) and isinstance(node.slice.value, str):
+            return [*parents, node.slice.value]
+        return [*parents, "unbound assignment target"]
+    name = _target_name(node)
+    return [] if name is None else [name]
+
+
+def _dimensional_owner(name: str) -> bool:
+    return is_money_name(name) or name in _DIMENSIONAL_FIELDS
+
+
 def _float_allowed(label: str, name: str, scope: str) -> bool:
-    if label not in FLOAT_FILES or is_money_name(name):
+    if label not in FLOAT_FILES or _dimensional_owner(name):
         return False
     if name in DIMENSIONLESS_FEATURES:
         return True
@@ -469,28 +541,51 @@ def _dictionary_owner(container: ast.Dict, child: ast.AST) -> list[str]:
     return ["unbound dictionary key"]
 
 
+def _owner_step(node: ast.AST, child: ast.AST) -> tuple[list[str], bool]:
+    names: list[str] = []
+    stop = False
+    if isinstance(node, ast.Dict):
+        names = _dictionary_owner(node, child)
+    elif isinstance(node, ast.DictComp):
+        names = ["unbound dictionary comprehension"]
+    elif isinstance(node, ast.Assign | ast.AnnAssign | ast.AugAssign):
+        targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+        names = [name for target in targets for name in _target_names(target)]
+        stop = True
+    elif isinstance(node, ast.keyword):
+        names = ["unbound keyword"] if node.arg is None else [node.arg]
+    elif isinstance(node, ast.Return):
+        names, stop = ["return"], True
+    elif isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
+        stop = True
+    elif (
+        isinstance(node, ast.Call)
+        and child in node.args
+        and isinstance(node.func, ast.Attribute)
+        and node.func.attr in {"append", "appendleft", "extend"}
+    ):
+        names, stop = _target_names(node.func.value), True
+    return names, stop
+
+
 def _float_owner(node: ast.AST, parents: dict[ast.AST, ast.AST]) -> list[str]:
+    """Retain every financial container before granting the nearest feature binding."""
+    owners: list[str] = []
+    nearest: list[str] = []
     child = node
-    current = parents.get(child)
-    while current is not None:
-        if isinstance(current, ast.Dict | ast.DictComp):
-            return (
-                _dictionary_owner(current, child)
-                if isinstance(current, ast.Dict)
-                else ["unbound dictionary comprehension"]
-            )
-        if isinstance(current, ast.Assign | ast.AnnAssign | ast.AugAssign):
-            targets = current.targets if isinstance(current, ast.Assign) else [current.target]
-            return [name for target in targets if (name := _target_name(target)) is not None]
-        if isinstance(current, ast.keyword):
-            return [] if current.arg is None else [current.arg]
-        if isinstance(current, ast.Return):
-            return ["return"]
-        if isinstance(current, ast.FunctionDef | ast.AsyncFunctionDef):
-            return []
+    while (current := parents.get(child)) is not None:
+        names, stop = _owner_step(current, child)
+        if not nearest and names:
+            nearest = names
+        owners.extend(names)
+        if stop:
+            break
         child = current
-        current = parents.get(current)
-    return []
+    money = [name for name in owners if _dimensional_owner(name)]
+    if money:
+        return list(dict.fromkeys(money))
+    unbound = [name for name in owners if name.startswith("unbound ")]
+    return unbound or nearest
 
 
 def _float_findings(
@@ -511,8 +606,7 @@ def _float_findings(
         elif isinstance(node, ast.AnnAssign) and _has_float(
             node.annotation, resolver, aliases, float_types
         ):
-            name = _target_name(node.target)
-            names = [] if name is None else [name]
+            names = _target_names(node.target)
         elif (
             isinstance(node, ast.arg)
             and node.annotation is not None

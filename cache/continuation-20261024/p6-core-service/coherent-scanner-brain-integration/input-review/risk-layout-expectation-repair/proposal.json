@@ -1,0 +1,33 @@
+{
+  "status": "READ_ONLY_MINIMAL_REPAIR_PROPOSAL_NOT_APPLIED",
+  "utc": "2026-10-26T14:24:07.585563+00:00",
+  "source_path": "tests/architecture/test_import_contracts.py",
+  "current_head": "16cdafd39d13f38b073c9900d77b1d86fa61cc02",
+  "before_sha256": "b513b5d41345bb06271089bb6e13f6a23340ed85dfe70dd57d6081e6fe7158fa",
+  "proposed_sha256": "d5e232eda8933ae4dd062c01acf9bfddaac0631979b8e9264ab995a2aa9c05f5",
+  "native_failure_raw_sha256": "95ff9ed12ca1707cff26bf9466d0dddc03180e10d265e889ba1f1bd784a02d11",
+  "observed_native": "102PASS+1FAIL; exactmissing RHS trader.plans; no wholegate acceptance",
+  "cause": "New AR-P04 risk forbidden set correctly includes pure Phase10 trader.plans. Independent scaffold EXPECTED_PACKAGES old first-level core roster remains13 and is missing the new explicit home. Contract scope is stronger; changing its ban would be a regression.",
+  "minimal_delta": {
+    "before": "assert spec.options[\"forbidden_modules\"] == frozenset(core | satellites)",
+    "after": "assert spec.options[\"forbidden_modules\"] == frozenset(core | satellites | {\"trader.plans\"})",
+    "literal": "trader.plans",
+    "core_layout_count_13_retained": true,
+    "no_expected_derivation_from_contract_or_CORE_PACKAGES": true,
+    "assert_equality_and_source_module_and_indirect_false_preserved": true,
+    "old_module_counts": {
+      "functions": 55,
+      "assertions": 152
+    },
+    "new_module_counts": {
+      "functions": 55,
+      "assertions": 152
+    },
+    "inverse_entire_module_bytes_exact": true,
+    "inverse_entire_module_AST_exact": true,
+    "new_cases": 0,
+    "source_edits_applied": 0
+  },
+  "protected": "No pyproject/ContractSpec/scope/grant/fixture/product/HANDOFF/Git mutation. All old other assertions byteexact in proposed module. Source still unchanged.",
+  "ready_for": "ROOT claim + apply ONEexpectedliteraladdition, static checks, ONEfailed selector native. The102passed scope remains source-bound retained evidence. Final authoritative gate still pending."
+}

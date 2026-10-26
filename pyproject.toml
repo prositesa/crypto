@@ -98,6 +98,16 @@ include = ["trader", "trader.*", "trader_*"]
 
 [tool.setuptools.package-data]
 "*" = ["py.typed"]
+"trader_safebox" = [
+  "attestd/data/deciders.toml",
+  "data/MANIFEST.toml",
+  "data/allowlist/kraken.json",
+  "data/ceilings.default.json",
+  "data/egress.toml",
+  "data/ladders.json",
+  "data/peers.toml",
+  "si/data/paths.toml",
+]
 
 # ---------------------------------------------------------------------------
 # ruff

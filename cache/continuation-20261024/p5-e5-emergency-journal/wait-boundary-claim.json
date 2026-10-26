@@ -1,0 +1,22 @@
+{
+  "source_before": "32d6e7aabe1b56d752c612d91b7a46d2c63d08f8",
+  "owned_additions": [
+    "src/trader/store/writer_thread.py",
+    "src/trader/store/journal_db.py"
+  ],
+  "pins": {
+    "src/trader/store/writer_thread.py": "0ae1ab3189177c7475354afd66253f97d36e33b96766ef70fa5c44dc19d2a545",
+    "src/trader/store/journal_db.py": "cc5451284345d9c3b07be55c725cd53bbed38f3052416f7ce77b61a0fbb61247"
+  },
+  "reason": "EX-16 bounds caller wait independently of SQLite busy timeout; single existing writer future may commit late; no cancellation or NOT_SENT inference",
+  "sync_consumed": {
+    "session": 11817,
+    "exit": 0,
+    "main": "fbc4d05c",
+    "state_up": 63,
+    "down": 0,
+    "conflicts": 0,
+    "refused_deletions": 7706,
+    "no_allow_deletions": true
+  }
+}

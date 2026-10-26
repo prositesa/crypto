@@ -1,0 +1,61 @@
+{
+ "label": "GROUP6-B7-WALL-STEP-BASELINE",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/brain/test_budget.py::test_wall_forward_without_monotonic_progress_cannot_reopen_budget_or_live_slot[11-12]",
+  "failed: tests/unit/brain/test_budget.py::test_wall_forward_without_monotonic_progress_cannot_reopen_budget_or_live_slot[3601-1]"
+ ],
+ "started_utc": "2026-10-26T22:43:29.791592+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 79424,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 14.1,
+   "tail": "{\"files\": 1487, \"directories\": 153, \"skipped\": 0}",
+   "files": 1487,
+   "directories": 153,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_budget.py::test_wall_forward_without_monotonic_progress_cannot_reopen_budget_or_live_slot[11-12]",
+      "kind": "failed",
+      "fingerprint": "728191d78098ececb09f7d80a1f9c959014c4469a927d1ab95de2f577e1ff9f8",
+      "lines": [
+       "E           Failed: DID NOT RAISE BudgetRefusedError"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_budget.py::test_wall_forward_without_monotonic_progress_cannot_reopen_budget_or_live_slot[3601-1]",
+      "kind": "failed",
+      "fingerprint": "728191d78098ececb09f7d80a1f9c959014c4469a927d1ab95de2f577e1ff9f8",
+      "lines": [
+       "E           Failed: DID NOT RAISE BudgetRefusedError"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

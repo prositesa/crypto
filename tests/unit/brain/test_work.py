@@ -232,8 +232,18 @@ def test_parent_cycle_guard_bites_even_if_id_check_is_faulted(
         return b if definition.parent_work_id == a else a
 
     monkeypatch.setattr(brain_work, "work_id_of", faulted_id)
-    one = worker(parent=b, specialty="one")
-    two = worker(parent=a, specialty="two")
+    definitions = (
+        WorkDefinitionV1(v=1, scope=scope(), parent_work_id=b, role=Role.SCREENER, specialty="one"),
+        WorkDefinitionV1(v=1, scope=scope(), parent_work_id=a, role=Role.SCREENER, specialty="two"),
+    )
+    # The module validator and native fixture construction must use the same
+    # injected id function, not the helper's original imported work_id_of alias.
+    one, two = (
+        WorkItemV1(v=1, work_id=faulted_id(definition), definition=definition)
+        for definition in definitions
+    )
+    assert one.work_id == a
+    assert two.work_id == b
     with pytest.raises(ValueError, match="parent cycle"):
         graph(root, one, two)
 

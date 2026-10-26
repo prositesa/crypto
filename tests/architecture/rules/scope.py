@@ -817,6 +817,13 @@ RUNTIME_GRANTS: tuple[Grant, ...] = (
     Grant(
         "src/trader/sys/service/server.py",
         "SCOPE-NET",
+        "calls asyncio.open_unix_connection",
+        ".cache/linux-design/PLAN.md L8; Linux-only runtime decision",
+        "No-body liveness probe before recovery of an owned stale local Core socket",
+    ),
+    Grant(
+        "src/trader/sys/service/server.py",
+        "SCOPE-NET",
         "calls asyncio.start_unix_server",
         ".cache/linux-design/PLAN.md L8; Linux-only runtime decision",
         "Read-only health and market Unix listener for allowed kernel peer UIDs",

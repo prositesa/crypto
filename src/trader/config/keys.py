@@ -427,6 +427,8 @@ def target_name_key(name: str) -> AnyKey:
 # One row per ``ProviderId`` (a missing row fails at import). Gemini (``agy_cli``) may be enabled
 # since the user's amendment of M§4 and M§80 (2026-10-15, spec/RULES-PRECEDENCE.md): RD-Q-24 and
 # DEP-04 are superseded, and its terms status is shown in the portal, not used as a gate.
+# The B13 Grok adapter permits a HUMAN enable row; its default remains false. Account readiness
+# is checked separately by the runner, not inferred from an enabled configuration row.
 _PROVIDER_ENABLE_CHECKS: Final = MappingProxyType(
     {
         ProviderId.CLAUDE_CLI: None,
@@ -436,7 +438,7 @@ _PROVIDER_ENABLE_CHECKS: Final = MappingProxyType(
         ProviderId.GEMINI_API: _never_true(_API_RESERVED),
         ProviderId.ANTHROPIC_API: _never_true(_API_RESERVED),
         ProviderId.OPENAI_API: _never_true(_API_RESERVED),
-        ProviderId.GROK_CLI: _never_true(_ADAPTER_IN_B13),
+        ProviderId.GROK_CLI: None,
         ProviderId.COPILOT_CLI: _never_true(_ADAPTER_IN_B13),
         ProviderId.KIMI_CLI: _never_true(_ADAPTER_IN_B14),
         ProviderId.VIBE_CLI: _never_true(_USER_DECISION_B15),

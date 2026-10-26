@@ -8,7 +8,15 @@ module and sends core only the result: an answer text (still to be validated by
 * ``parse_claude_stream`` reads Claude Code's ``stream-json`` events: the init event (tools, MCP
   servers, model, API key source, CLI version), tool calls, ``rate_limit_event``,
   ``system/api_retry``, and the one ``result`` event (``structured_output``, ``is_error``,
-  usage, ``total_cost_usd``). ``parse_agy_envelope`` reads agy's single JSON envelope. Both give a
+  usage, ``total_cost_usd``). ``parse_agy_envelope`` reads agy's single JSON envelope.
+  ``parse_codex_stream`` reads Codex's ``exec --json`` lines (brain plan B13): the item events
+  are the lockdown surface (only agent_message, reasoning and error items may appear; any other
+  item type, known or not, is recorded as a tool use), and the last completed ``agent_message``
+  text of the one ``turn.completed``/``turn.failed`` final event is the schema answer. The codex
+  stream is not captured end to end yet (O2 cases 2/3): the parsers fail closed on anything
+  outside that documented item model. ``parse_grok_envelope`` reads the one captured Grok
+  envelope, taking its answer only from ``structuredOutput`` and keeping no cost estimate.
+  All four give a
   ``StreamParse``. Every line is strict JSON: numbers with a fraction are ``Decimal`` (never a
   float), ``NaN`` and a duplicate key are refused, nesting is judged before parsing. The answer
   is ONLY ``structured_output``: the ``result`` or ``response`` text is never parsed for an answer
@@ -21,7 +29,10 @@ module and sends core only the result: an answer text (still to be validated by
   true), ``structured_output`` is an object and the lockdown holds (mutations M01 to M04).
 * ``parse_claude_auth_status`` reads ``claude auth status``: only ``authMethod`` ``claude.ai`` is
   accepted; an API key, a key helper, an OAuth token or a third-party provider is
-  AUTH_METHOD_REFUSED (mutation M27).
+  AUTH_METHOD_REFUSED (mutation M27). ``parse_codex_login_status`` reads ``codex login status``:
+  signed in iff an anchored line is exactly "Logged in using ChatGPT" (O2 case1, CAPTURED); the
+  signed-out text is not captured (O2 case 1b), so anything else is CLI_ERROR, never a guessed
+  NOT_SIGNED_IN.
 * ``parse_reset`` reads "resets 3:45pm" (the next 15:45 UTC: the child runs with TZ=UTC) and
   "resets Mon 12:00am"; what it cannot read is ``None`` and the caller backs off from 30 minutes,
   doubling up to 6 hours (``quota_backoff_s``).
@@ -30,10 +41,11 @@ module and sends core only the result: an answer text (still to be validated by
   refused, mutation M61), the device code, the paste prompt, a password prompt (refused by the
   runner, mutation M68) and token-shaped text.
 
-Owner document: the brain plan of 2026-10-15, task B5 (CLI output parsers), section 5.2
+Owner document: the brain plan of 2026-10-15, task B5 (CLI output parsers) and task B13 (the
+    ChatGPT provider), section 5.2
     (invocation and lockdown), C13 and C24 (QUOTA, no retry), C17 (sign-in in a PTY), section 6
     (fail closed), mutations M01 to M04, M27, M31, M61, M68; the O2 captures of 2026-10-15
-    (``.cache/brain-design/captures/{claude,agy}``, CAPTURED); code.claude.com/docs/en/errors
+    (``.cache/brain-design/captures/{claude,agy,codex}``, CAPTURED); code.claude.com/docs/en/errors
     (DOC, the texts of ``brain_specs.CLAUDE_ERROR_TEXTS``).
 Filled in: the early brain (brain plan task B5, 2026-10-15), Stage A.
 
@@ -658,6 +670,219 @@ def parse_agy_envelope(text: str) -> StreamParse:
     return reading.frozen()
 
 
+# --- codex JSONL events ---------------------------------------------------------------------------
+
+_CODEX_ITEM_EVENTS: Final = frozenset({"item.started", "item.updated", "item.completed"})
+_CODEX_OK_ITEMS: Final = frozenset({"agent_message", "reasoning", "error"})
+"""The only item types a locked-down codex call may show (brain plan B13, the O2 kit verdicts: a
+run whose output shows a tool call is always a failure); command_execution, file_change,
+mcp_tool_call and web_search are named breaches, and any OTHER type fails closed the same way."""
+_CODEX_COMPLETED: Final = "turn.completed"
+_CODEX_FAILED: Final = "turn.failed"
+_NOT_JSON: Final = "not_json"
+
+
+def _codex_usage(event: Mapping[str, object]) -> CallUsage:
+    """Tokens of the turn (the ``turn.completed`` usage object; the field names are the kit's,
+    UNVERIFIED until O2 case 2 captures one)."""
+    usage = _mapping(event, "usage") or {}
+    return CallUsage(
+        input_tokens=_count(usage, "input_tokens"),
+        cached_input_tokens=_count(usage, "cached_input_tokens"),
+        output_tokens=_count(usage, "output_tokens"),
+        reasoning_tokens=_count(usage, "reasoning_output_tokens"),
+        cost_usd_estimate=None,
+    )
+
+
+def _on_codex_item(reading: _Reading, item: object) -> None:
+    """One ``item.*`` event: the lockdown surface of a codex call (brain plan B13).
+
+    An item whose ``type`` is not agent_message, reasoning or error — or an item event without a
+    readable type — is recorded as a tool use, so ``lockdown_fault`` breaches the call whether the
+    item merely started or completed (the runner's live watch sees the same lines)."""
+    mapping = item if isinstance(item, dict) else {}
+    item_type = _text(mapping, "type")
+    if item_type not in _CODEX_OK_ITEMS:
+        reading.tool_uses.append(_name(item_type))
+    elif item_type == "error":
+        reading.failure_text = _failure_text(reading.failure_text, _text(mapping, "message"))
+
+
+def _on_codex_event(reading: _Reading, event: Mapping[str, object], line: int) -> str | None:
+    """Fold one codex event into the reading; the answer candidate it carries, if any."""
+    kind = event.get("type")
+    candidate: str | None = None
+    if not isinstance(kind, str):
+        reading.refuse(ParseFault.BAD_EVENT, line)
+    elif kind in _CODEX_ITEM_EVENTS:
+        item = event.get("item")
+        _on_codex_item(reading, item)
+        is_answer = (
+            kind == "item.completed"
+            and isinstance(item, dict)
+            and _text(item, "type") == "agent_message"
+        )
+        if is_answer and isinstance(item, dict):
+            candidate = _text(item, "text")
+    elif kind == "error":
+        reading.failure_text = _failure_text(reading.failure_text, _text(event, "message"))
+    elif kind in (_CODEX_COMPLETED, _CODEX_FAILED):
+        reading.finals += 1
+        if reading.finals > 1:
+            reading.refuse(ParseFault.TWO_FINALS, line)
+        else:
+            reading.final_subtype = "completed" if kind == _CODEX_COMPLETED else "failed"
+            reading.final_ok = kind == _CODEX_COMPLETED
+            if not reading.final_ok:
+                # O2 case2 (2026-10-24, CAPTURED): turn.failed carries ``error`` as an OBJECT
+                # with a ``message`` text; tolerate a bare text too (never seen).
+                error = _mapping(event, "error") or {}
+                reading.failure_text = _failure_text(
+                    reading.failure_text,
+                    _text(error, "message"),
+                    _text(event, "error"),
+                    _text(event, "message"),
+                )
+            reading.usage = _codex_usage(event)
+    return candidate  # an unknown event type is skipped (the stream grows new kinds)
+
+
+def _take_codex_answer(reading: _Reading, text: str) -> None:
+    """The last completed ``agent_message`` text: with ``--output-schema`` it IS the answer object
+    (UNVERIFIED until O2 cases 2/3 capture one), so it must strict-parse as one JSON object;
+    anything else fails closed (``structured_fault``), never a guess from free text."""
+    try:
+        answer = _strict_object(strip_terminal(text))
+    except _StrictJsonError as error:
+        reading.structured_fault = (
+            _NOT_OBJECT if error.fault is ParseFault.NOT_OBJECT else _NOT_JSON
+        )
+        return
+    compact = _json_text(answer)
+    if len(compact) > MAX_OUTPUT_JSON_BYTES:
+        reading.structured_fault = _TOO_LARGE
+        return
+    reading.structured_output_json = compact
+
+
+def parse_codex_stream(lines: Iterable[str]) -> StreamParse:
+    """Read Codex's ``exec --json`` output: one strict JSON event per line (brain plan B13).
+
+    The one final event is ``turn.completed`` (success) or ``turn.failed``; a second final is
+    TWO_FINALS and none is NO_FINAL. The answer candidate is the LAST completed agent_message
+    text (``-o`` writes the same message to its file for the runner). Item events are watched on
+    sight for the lockdown. No end-to-end call is captured yet (O2 cases 2/3), so everything
+    outside this documented item model is refused.
+    """
+    reading = _Reading(ProviderId.CODEX_CLI)
+    answer: str | None = None
+    size = 0
+    seen = False
+    for number, raw in enumerate(lines, start=1):
+        size += len(raw) + 1
+        if size > MAX_STDOUT_CHARS:
+            reading.refuse(ParseFault.TOO_LARGE, number)
+            break
+        line = raw.strip()
+        if not line:
+            continue
+        seen = True
+        try:
+            event = _strict_object(line)
+        except _StrictJsonError as error:
+            reading.refuse(error.fault, number)
+            break
+        candidate = _on_codex_event(reading, event, number)
+        if candidate is not None:
+            answer = candidate
+        if reading.fault is not None:
+            break
+    if answer is not None:
+        _take_codex_answer(reading, answer)
+    if not seen:
+        reading.refuse(ParseFault.EMPTY, None)
+    elif reading.finals == 0:
+        reading.refuse(ParseFault.NO_FINAL, None)
+    return reading.frozen()
+
+
+# --- grok JSON envelope ---------------------------------------------------------------------------
+
+_GROK_END_TURN: Final = "end_turn"
+"""The one success stopReason seen (O2 grok 02/02b/02c, CAPTURED).
+Anything else is not an answer.
+"""
+
+
+def _grok_usage(envelope: Mapping[str, object]) -> CallUsage:
+    """Tokens of the call (O2 grok 02, CAPTURED key names); ``total_cost_usd`` is never kept (the
+    corpus forbids captured cost figures, and the value is an estimate)."""
+    usage = _mapping(envelope, "usage") or {}
+    return CallUsage(
+        input_tokens=_count(usage, "input_tokens"),
+        cached_input_tokens=_count(usage, "cache_read_input_tokens"),
+        output_tokens=_count(usage, "output_tokens"),
+        reasoning_tokens=_count(usage, "reasoning_tokens"),
+        cost_usd_estimate=None,
+    )
+
+
+def _on_grok_envelope(reading: _Reading, envelope: Mapping[str, object]) -> None:
+    """The one grok envelope: the answer is ONLY the ``structuredOutput`` object; ``text`` is the
+    same answer as a string and ``thought`` a reasoning summary — neither is ever parsed for an
+    answer (O2 grok 02 key list, finding 3)."""
+    stop = _text(envelope, "stopReason")
+    reading.finals = 1
+    reading.final_subtype = stop
+    reading.final_ok = stop == _GROK_END_TURN
+    if not reading.final_ok:
+        reading.failure_text = _failure_text(_text(envelope, "error"))
+    if "structuredOutput" in envelope:
+        structured = envelope["structuredOutput"]
+        if not isinstance(structured, dict):
+            reading.structured_fault = _NOT_OBJECT
+        else:
+            compact = _json_text(structured)
+            if len(compact) > MAX_OUTPUT_JSON_BYTES:
+                reading.structured_fault = _TOO_LARGE
+            else:
+                reading.structured_output_json = compact
+    reading.num_turns = _count(envelope, "num_turns")
+    reading.usage = _grok_usage(envelope)
+    models = _mapping(envelope, "modelUsage") or {}
+    # The captured envelope attributes one model. Never pick an arbitrary first model
+    # when a different shape makes the identity ambiguous.
+    if len(models) > 1:
+        reading.refuse(ParseFault.BAD_EVENT, 1)
+    elif models:
+        reading.model_reported = _name(next(iter(models)))
+
+
+def parse_grok_envelope(text: str) -> StreamParse:
+    """Read Grok Build's ``--output-format json``: exactly one strict JSON object (O2 grok 02,
+    CAPTURED pretty-printed; a second object is TWO_FINALS). An unsatisfiable schema never
+    reaches here: grok hangs (O2 03b), and the runner's outer timeout is the answer (ABSTAIN).
+    """
+    reading = _Reading(ProviderId.GROK_CLI)
+    body = text.strip()
+    if not body:
+        reading.refuse(ParseFault.EMPTY, None)
+    elif len(text) > MAX_STDOUT_CHARS:
+        reading.refuse(ParseFault.TOO_LARGE, None)
+    else:
+        try:
+            envelope, rest = _first_object(body)
+        except _StrictJsonError as error:
+            reading.refuse(error.fault, 1)
+        else:
+            if rest.strip():
+                reading.refuse(_agy_rest_fault(rest.strip()), None)
+            else:
+                _on_grok_envelope(reading, envelope)
+    return reading.frozen()
+
+
 def parse_stdout(provider: ProviderId, text: str) -> StreamParse:
     """The parse of one call's standard output, by the provider's ``output_kind``.
 
@@ -667,6 +892,10 @@ def parse_stdout(provider: ProviderId, text: str) -> StreamParse:
     spec = spec_of(provider)
     if spec.output_kind is OutputKind.CLAUDE_STREAM_JSON:
         return parse_claude_stream(text.splitlines())
+    if spec.output_kind is OutputKind.CODEX_JSONL:
+        return parse_codex_stream(text.splitlines())
+    if spec.output_kind is OutputKind.GROK_JSON_ENVELOPE:
+        return parse_grok_envelope(text)
     return parse_agy_envelope(text)
 
 
@@ -751,6 +980,95 @@ def parse_claude_auth_status(text: str) -> AuthStatus:
     )
 
 
+_CODEX_SIGNED_IN: Final = "Logged in using ChatGPT"
+"""O2 case1 (CAPTURED, codex-cli 0.162.1): the signed-in line of ``codex login status``."""
+_CODEX_SIGNED_OUT: Final = "Not logged in"
+"""O2 case1b (CAPTURED 2026-10-24): the signed-out line (stderr, exit 1, empty CODEX_HOME)."""
+_CODEX_AUTH_METHOD: Final = "chatgpt"
+"""The account kind that line proves: a ChatGPT subscription sign-in, never an API key."""
+
+
+def parse_codex_login_status(text: str) -> AuthStatus:
+    """Read ``codex login status`` (O2 CAPTURED: the line is on standard error, standard out
+    stays empty; exit 0 signed in, exit 1 signed out; the runner hands this function the status
+    command's standard error).
+
+    Signed in with ChatGPT (case1): no reason. Signed out (case1b, 2026-10-24): NOT_SIGNED_IN.
+    Any other text is UNKNOWN with CLI_ERROR, never a guess. NOTE (O2, 2026-10-24): this probe
+    reported signed-in on the very day a call died on a revoked token — it reads the local
+    sign-in file, not the server; the L2 canary and the anchored call texts are the backstop.
+    The account's e-mail and the plan are never read.
+    """
+    lines = _anchored_lines(text)
+    if any(line == _CODEX_SIGNED_IN for line in lines):
+        return AuthStatus(
+            signed_in=True,
+            auth_method=_CODEX_AUTH_METHOD,
+            api_provider=None,
+            plan=None,
+            reason=None,
+        )
+    if any(line == _CODEX_SIGNED_OUT for line in lines):
+        return AuthStatus(
+            signed_in=False,
+            auth_method=None,
+            api_provider=None,
+            plan=None,
+            reason=BrainReason.NOT_SIGNED_IN,
+        )
+    return AuthStatus(
+        signed_in=None,
+        auth_method=None,
+        api_provider=None,
+        plan=None,
+        reason=BrainReason.CLI_ERROR,
+    )
+
+
+_GROK_SIGNED_IN: Final = "You are logged in with grok.com."
+"""O2 grok 01 (CAPTURED, grok 1.0.52): the signed-in line of ``grok models``."""
+_GROK_SIGNED_OUT: Final = "You are not authenticated."
+"""O2 grok s11 (CAPTURED 2026-10-24): the signed-out line of ``grok models`` (exit 0 both ways:
+the TEXT carries the state)."""
+_GROK_AUTH_METHOD: Final = "grok.com"
+"""The account kind the signed-in line proves: a grok.com account sign-in, never an API key."""
+
+
+def parse_grok_models_status(text: str) -> AuthStatus:
+    """Read ``grok models`` (O2 CAPTURED 01 and s11): the state is in the TEXT on standard out
+    and the exit code is 0 in both. Signed in with grok.com: no reason. 'You are not
+    authenticated.': NOT_SIGNED_IN. Any other text is UNKNOWN with CLI_ERROR, never a guess (the
+    binary's 'No cached credentials found' string is UNVERIFIED output and is not used). Two
+    conflicting state lines are UNKNOWN too. The account and the model list are never read.
+    """
+    lines = _anchored_lines(text)
+    signed_in = _GROK_SIGNED_IN in lines
+    signed_out = _GROK_SIGNED_OUT in lines
+    if signed_in and not signed_out:
+        return AuthStatus(
+            signed_in=True,
+            auth_method=_GROK_AUTH_METHOD,
+            api_provider=None,
+            plan=None,
+            reason=None,
+        )
+    if signed_out and not signed_in:
+        return AuthStatus(
+            signed_in=False,
+            auth_method=None,
+            api_provider=None,
+            plan=None,
+            reason=BrainReason.NOT_SIGNED_IN,
+        )
+    return AuthStatus(
+        signed_in=None,
+        auth_method=None,
+        api_provider=None,
+        plan=None,
+        reason=BrainReason.CLI_ERROR,
+    )
+
+
 def parse_status(provider: ProviderId, text: str) -> AuthStatus:
     """The status probe of ``provider``; a provider without a status command is UNKNOWN.
 
@@ -760,6 +1078,10 @@ def parse_status(provider: ProviderId, text: str) -> AuthStatus:
     spec = spec_of(provider)
     if spec.status_parser is StatusParser.CLAUDE_AUTH_STATUS_JSON:
         return parse_claude_auth_status(text)
+    if spec.status_parser is StatusParser.CODEX_LOGIN_STATUS:
+        return parse_codex_login_status(text)
+    if spec.status_parser is StatusParser.GROK_MODELS_STATUS:
+        return parse_grok_models_status(text)
     return _UNKNOWN_STATUS
 
 
@@ -1285,3 +1607,24 @@ def extract_login(text: str, spec: ProviderSpec) -> LoginView:
         token_shaped=_token_shaped(rest),
         success=_starts_line(success, lines),
     )
+
+
+def classify_attestd_tool_fault(
+    provider: ProviderId, fault_code: str, *, now_utc: datetime
+) -> Classification:
+    """Normalize a deny-only local IPC fault after the caller authenticated it.
+
+    This pure L0 function authenticates no socket and invents no vendor tool name,
+    version, answer or execution time. The fixed marker is internal provenance;
+    the existing classifier's lockdown priority owns the resulting reason.
+    """
+    if (
+        type(provider) is not ProviderId
+        or provider is not ProviderId.GROK_CLI
+        or type(fault_code) is not str
+        or fault_code != "TOOL_EVENT"
+    ):
+        raise ValueError("unsupported attestd tool fault")
+    reading = _Reading(provider)
+    reading.tool_uses.append("attestd_tool_event")
+    return classify(provider, None, None, "", "", reading.frozen(), now_utc=now_utc)

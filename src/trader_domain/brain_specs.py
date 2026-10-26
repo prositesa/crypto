@@ -2,10 +2,10 @@
 
 "With which exact binary, arguments and environment is a provider's CLI run, how does its answer
 come back, and what may its sign-in screen show?" One frozen ``ProviderSpec`` per provider holds
-the answer as data. The runner in the trader-brain container (task B6) builds every command line
-and every child environment from it; core never sends a command line (brain plan section 5.2).
-``SPECS`` holds Claude and Gemini now (brain plan wave 1, readme row "start with Claude and
-Gemini"); tasks B13 to B15 add one row per provider.
+the answer as data. Brain AMENDMENT 6 makes the execution fields a pinned SUBSET mirror of
+SAFE_BOX's deciders.toml: attestd owns the actual command, environment and output pipes. This L0
+module neither imports nor reads SAFE_BOX. Core and runners never supply execution overrides.
+``SPECS`` holds Claude, Gemini, ChatGPT and Grok; tasks B14 and B15 add later provider rows.
 
 What a spec pins, and the evidence for it (CAPTURED: the redacted O2 transcripts of 2026-10-15,
 ``.cache/brain-design/captures/<provider>/``; DOC: a vendor page the plan cites; UNVERIFIED: not
@@ -32,7 +32,8 @@ seen yet, listed in ``ProviderSpec.unverified`` and settled by the login transcr
   stands for and its evidence. A text that is in no table is CLI_ERROR, never a guessed QUOTA or
   sign-in (brain plan B5, "evidence order").
 
-Owner document: the brain plan of 2026-10-15, task B5 (provider specs), section 5.2 (invocation,
+Owner document: the brain plan of 2026-10-15, task B5 (provider specs) and task B13 (the ChatGPT
+    provider), section 5.2 (invocation,
     forbidden environment, lockdown), section 3.1 (paths), C14 (no sandbox flag), C16 (Claude
     2.1.292), C17 (``claude auth login`` in a PTY, never ``setup-token``), C21 (local roles), and
     its O2 capture kit (section 3.5); readme-answers rows "AI tool downloads approved" and "No API
@@ -62,6 +63,18 @@ BIN_ROOT: Final = "/data/bin"
 """Brain plan 3.1: the pinned official CLIs live under ``/data/bin/<id>/<version>/``."""
 BIN_DIR_TEMPLATE: Final = "/data/bin/{provider}/{version}/bin"
 """The directory of a pinned CLI's executables; also the first entry of the child's PATH."""
+DECIDERS_PROFILE_SHA256: Final = "c7cbf963025510fc72314275c960d308eff6743dd907d62c132b5849b63e3c61"
+"""AMENDMENT 6: literal byte pin of attestd/data/deciders.toml, checked by boundary tests.
+
+This is static provenance, never a release signature or an accepted CLI tree hash.
+"""
+DECIDERS_SUBSET_SHA256: Final = "70c2f09de2a2cffadc893487580b8176322d4689b5cadc03732109a47c3bb88b"
+"""Pin of the four-provider execution projection: binary, version, tree_sha256, argv, env,
+prompt_via, system_via and model_pattern. The canonical bytes are compact sorted ASCII JSON
+``{format: 1, profiles: {provider: fields}}`` plus one LF; an unknown tree stays None.
+Status, sign-in and parser evidence remain B5 metadata. UID, resource and custody authority
+stay exclusively in SAFE_BOX/IMAGE and are not copied into this subset.
+"""
 MAX_ARG_BYTES: Final = 131_071
 """Linux MAX_ARG_STRLEN with 4 KiB pages is 32 pages = 131072 bytes including the final NUL: the
 longest single argument (a prompt passed in the argument vector). Larger pages allow more; the
@@ -119,12 +132,26 @@ class OutputKind(StrEnum):
     """One JSON event per line; the last ``result`` event carries ``structured_output``."""
     AGY_JSON_ENVELOPE = "AGY_JSON_ENVELOPE"
     """One JSON object: ``status``, ``response``, ``structured_output``, ``usage``, ``error``."""
+    CODEX_JSONL = "CODEX_JSONL"
+    """Codex ``exec --json``: one JSON event per line; the last completed ``agent_message`` item
+    of a completed turn carries the schema answer as its text (brain plan B13; the item model of
+    the O2 kit: only agent_message, reasoning and error items may appear in a call)."""
+    GROK_JSON_ENVELOPE = "GROK_JSON_ENVELOPE"
+    """One JSON object (O2 grok 02, CAPTURED: it may be pretty-printed): ``text`` (the answer as
+    a JSON string, never read for the answer), ``structuredOutput`` (the parsed answer object),
+    ``stopReason``, ``usage``, ``num_turns``, ``modelUsage``; stderr is empty on success."""
 
 
 class StatusParser(StrEnum):
     """How the CLI's status command is read (the L1 probe)."""
 
     CLAUDE_AUTH_STATUS_JSON = "CLAUDE_AUTH_STATUS_JSON"
+    CODEX_LOGIN_STATUS = "CODEX_LOGIN_STATUS"
+    """``codex login status``: the status line is on standard error, standard out stays empty;
+    exit 0 signed in, exit 1 signed out (O2 case1 and case1b, both CAPTURED)."""
+    GROK_MODELS_STATUS = "GROK_MODELS_STATUS"
+    """``grok models``: the state is in the TEXT while the exit code is 0 in both (O2 grok 01
+    signed in, 2026-10-24 s11 signed out, both CAPTURED)."""
     NONE = "NONE"
     """No status command is documented: the canary call (L2) is the only check."""
 
@@ -180,8 +207,11 @@ class ProviderSpec:
     schema_mode: SchemaMode
     env_required: tuple[tuple[str, str], ...]
     """The provider's own child environment, after ``BASE_ENV``; values may hold ``{name}``."""
-    autoupdate_env: tuple[str, str]
-    """The name and value that switch the CLI's self-update off (also in ``env_required``)."""
+    autoupdate_env: tuple[str, str] | None
+    """The name and value that switch the CLI's self-update off (also in ``env_required``), or
+    ``None`` when the CLI has no environment switch: codex's update check is switched off in the
+    argument vector instead (O2 case4, CAPTURED: ``-c check_for_update_on_startup=false``), and
+    its pinned musl binary does not self-update (ai-tools plan, the codex install correction)."""
     status_argv: tuple[str, ...] | None
     status_parser: StatusParser
     login_argv: tuple[str, ...]
@@ -577,10 +607,275 @@ AGY_SPEC: Final = ProviderSpec(
 04-invalid-flag, s10-signed-out; plain pipes work, no PTY needed)."""
 
 
-SPECS: Final[Mapping[ProviderId, ProviderSpec]] = MappingProxyType(
-    {ProviderId.CLAUDE_CLI: CLAUDE_SPEC, ProviderId.AGY_CLI: AGY_SPEC}
+# --- ChatGPT (codex_cli) --------------------------------------------------------------------------
+
+_O2_CODEX: Final = "CAPTURED .cache/brain-design/captures/codex"
+_O2_GROK: Final = "CAPTURED .cache/brain-design/captures/grok"
+
+CODEX_VERSION_PIN: Final = "0.162.1"
+"""Brain plan section 4 (Codex rust-v0.162.1); O2 case5: ``codex-cli 0.162.1`` (CAPTURED)."""
+
+CODEX_ARGV: Final[tuple[str, ...]] = (
+    "exec",
+    "-",
+    "--json",
+    "--ephemeral",
+    "--skip-git-repo-check",
+    "--sandbox",
+    "read-only",
+    "-c",
+    "features.shell_tool=false",
+    "-c",
+    "features.unified_exec=false",
+    "-c",
+    "web_search=disabled",
+    "-c",
+    "check_for_update_on_startup=false",
+    "-m",
+    "{model}",
+    "--output-schema",
+    "{schema_file}",
 )
-"""The providers the runner can call now (brain plan wave 1); B13 to B15 add one row each."""
+"""The production exec flag set of O2 case4 (CAPTURED: 0.162.1 accepts every one of these flags,
+and rejects an unknown one with exit 2 before any file is opened); ``exec -`` reads the prompt
+from standard input. Brain plan C14: the sandbox is read-only and is never widened. O2 README
+finding 2: ``-c features.unified_exec=false`` does not take effect in 0.162.1 and other
+tool-bearing features stay on, so the JSONL item-type lockdown is the real guard; the capture
+author's ``--disable``/``--ignore-user-config`` suggestions stay OUT of the argv until a capture
+of the pinned binary proves them. AMENDMENT 6/PC2-19 removes the captured -o/{last_file} pair:
+attestd reads the final JSONL message from its own pipe, never a provider-writable answer file."""
+
+CODEX_ERROR_TEXTS: Final[tuple[ErrorText, ...]] = (
+    ErrorText(
+        r"unexpected argument",
+        BrainReason.CLI_ERROR,
+        Provenance.CAPTURED,
+        _O2_CODEX + "/case4-exec-invalid-flag.txt (stderr; exit 2, empty stdout; the leading "
+        "'error:' prefix is stripped before matching)",
+    ),
+    ErrorText(
+        r"workspace routing discovery unauthorized \(401\)",
+        BrainReason.NOT_SIGNED_IN,
+        Provenance.CAPTURED,
+        _O2_CODEX + "/case2-exec-success.txt (2026-10-24: the stored token was revoked; the"
+        " turn.failed message and the error events, while stderr logged token_revoked and 'Your"
+        " session has ended. Please log in again.'). The same day's `login status` still printed"
+        " signed-in: the probe alone cannot see a revoked token, so this row is what stops a"
+        " dead-token call being misread",
+    ),
+)
+"""The captured usage error (case4) and the captured dead-token text (case2 of 2026-10-24). No
+codex quota or throttle text is captured, so any of them is CLI_ERROR, never a guessed QUOTA
+(the plan's evidence order)."""
+
+_NEVER_MATCH: Final = r"(?!)"
+"""A pattern that matches nothing: the fail-closed value of a field whose shape no capture shows."""
+
+CODEX_SPEC: Final = ProviderSpec(
+    provider=ProviderId.CODEX_CLI,
+    binary_name="codex",
+    version_pin=CODEX_VERSION_PIN,
+    version_argv=("--version",),
+    version_regex=r"codex-cli (\d+\.\d+\.\d+)",
+    tree_sha256=None,
+    argv_template=CODEX_ARGV,
+    prompt_via=PromptVia.STDIN,
+    system_via=SystemVia.PROMPT,
+    prompt_max_bytes=MAX_USER_TEXT_BYTES,
+    io_mode=IoMode.PIPE,
+    output_kind=OutputKind.CODEX_JSONL,
+    schema_mode=SchemaMode.NATIVE,
+    env_required=(("CODEX_HOME", "{home}/.codex"),),
+    autoupdate_env=None,
+    status_argv=("login", "status"),
+    status_parser=StatusParser.CODEX_LOGIN_STATUS,
+    login_argv=("login", "--device-auth"),
+    login_kind=LoginKind.DEVICE_CODE,
+    login_url_hosts=frozenset(),
+    code_regex=_NEVER_MATCH,
+    menu_keys=(),
+    paste_prompts=(),
+    sign_in_prompts=(),
+    success_detector=None,
+    logout_argv=None,
+    logout_menu_key=None,
+    model_regex=r"gpt-[a-z0-9][a-z0-9.-]{0,62}",
+    lockdown_tools=frozenset(),
+    lockdown_init_required=False,
+    error_texts=CODEX_ERROR_TEXTS,
+    unverified=(
+        (
+            "the JSONL event and item shapes of a SUCCESSFUL call: not captured (O2 case 2 of"
+            " 2026-10-24 reached only the dead-token failure shape, which IS captured; the"
+            " success and schema shapes wait for the user's re-login, then cases 2/3 rerun)."
+            " The parser fails closed on anything outside the kit's documented item model (B13)"
+        ),
+        (
+            "login_url_hosts: the device-auth screen and its URL host (the plan names the"
+            " expected host, B13) are not captured; the empty set refuses every sign-in URL"
+            " until the transcript exists (B13)"
+        ),
+        (
+            "code_regex: the shape of the one-time code 'codex login --device-auth' prints is"
+            " not captured, so no code is ever extracted from a sign-in screen (B13)"
+        ),
+        "the sign-out command (logout_argv, logout_menu_key): not captured (B13)",
+        (
+            "quota and throttle texts: not captured; they classify as CLI_ERROR until O2 sees"
+            " them (the account's token was revoked before any quota could show, O2 2026-10-24)"
+        ),
+        (
+            "the schema enforcement of --output-schema: not captured (O2 case 3 settles it);"
+            " core validates the answer against the schema in any case (B2)"
+        ),
+        (
+            "the read-only sandbox start and the musl segfault of issue #14474 in the container:"
+            " the binary starts and streams under the wrapper (O2 case 2, 2026-10-24), but no"
+            " tool execution under the sandbox is captured yet (brain plan C14;"
+            " SANDBOX_UNAVAILABLE keeps the provider disabled if it cannot start)"
+        ),
+        "tree_sha256: pinned by the release channel (B10)",
+    ),
+)
+"""ChatGPT via the Codex CLI 0.162.1 (brain plan wave 2.1, task B13; O2 CAPTURED 2026-10-15:
+version, ``login status`` signed in, invalid-flag rejection; O2 CAPTURED 2026-10-24: signed-out
+status ``Not logged in``/exit 1, and a call dying on the revoked token). The prompt is piped on
+stdin."""
+
+
+# --- Grok (grok_cli) ------------------------------------------------------------------------------
+
+GROK_VERSION_PIN: Final = "1.0.52"
+"""Brain plan section 4 (Grok Build 1.0.52); O2 grok 05 captured
+``grok 1.0.52 (0920c8169e27)``."""
+
+GROK_ARGV: Final[tuple[str, ...]] = (
+    "--no-auto-update",
+    "--cwd",
+    "{cwd}",
+    "-p",
+    "{prompt}",
+    "--output-format",
+    "json",
+    "--json-schema",
+    "{schema_json}",
+    "-m",
+    "{model}",
+    "--max-turns",
+    "1",
+    "--disable-web-search",
+    "--no-subagents",
+    "--no-plan",
+    "--tools",
+    "todo_write",
+    "--disallowed-tools",
+    "run_terminal_cmd,grep,read_file,search_replace,list_dir,web_search,web_fetch,todo_write,task,Agent",
+)
+"""O2 finding 7's recommended B13 argv, derived from the captured strict call 02c.
+
+The capture also passed the inactive ``write_file`` denylist entry and a capture-only
+``--debug-file``; the recommendation omits both. This tuple is not a verbatim captured argv.
+``--tools todo_write`` restricts the tool set to one tool and the denylist then removes it
+(the 2c debug log: todo_write "recognized but not enabled"). Never ``--sandbox`` (C14; kernel
+namespaces are unavailable in the container). Finding 12's hidden flags (``--storage-mode``
+and friends) stay UNVERIFIED and unused until captured."""
+
+GROK_ERROR_TEXTS: Final[tuple[ErrorText, ...]] = (
+    ErrorText(
+        r"unexpected argument",
+        BrainReason.CLI_ERROR,
+        Provenance.CAPTURED,
+        _O2_GROK + "/04-invalid-flag.txt (stderr; exit 2, empty stdout; the leading 'error:'"
+        " prefix is stripped before matching)",
+    ),
+    ErrorText(
+        r"invalid value",
+        BrainReason.CLI_ERROR,
+        Provenance.CAPTURED,
+        _O2_GROK + "/04b-invalid-value.txt (stderr; exit 2)",
+    ),
+)
+"""The captured clap argument errors (O2 grok 04/04b). No grok quota, throttle or signed-out CALL
+text is captured, so any of them is CLI_ERROR, never a guessed reason
+(the plan's evidence order)."""
+
+GROK_SPEC: Final = ProviderSpec(
+    provider=ProviderId.GROK_CLI,
+    binary_name="grok",
+    version_pin=GROK_VERSION_PIN,
+    version_argv=("--version",),
+    version_regex=r"grok (\d+\.\d+\.\d+) \([0-9a-f]+\)",
+    tree_sha256=None,
+    argv_template=GROK_ARGV,
+    prompt_via=PromptVia.ARGV,
+    system_via=SystemVia.PROMPT,
+    prompt_max_bytes=MAX_ARG_BYTES,
+    io_mode=IoMode.PIPE,
+    output_kind=OutputKind.GROK_JSON_ENVELOPE,
+    schema_mode=SchemaMode.NATIVE,
+    env_required=(("GROK_DISABLE_AUTOUPDATER", "1"), ("GROK_MEMORY", "0")),
+    autoupdate_env=("GROK_DISABLE_AUTOUPDATER", "1"),
+    status_argv=("models",),
+    status_parser=StatusParser.GROK_MODELS_STATUS,
+    login_argv=("login", "--device-auth"),
+    login_kind=LoginKind.DEVICE_CODE,
+    login_url_hosts=frozenset(),
+    code_regex=_NEVER_MATCH,
+    menu_keys=(),
+    paste_prompts=(),
+    sign_in_prompts=(),
+    success_detector=None,
+    logout_argv=None,
+    logout_menu_key=None,
+    model_regex=r"grok-[a-z0-9][a-z0-9.-]{0,62}",
+    lockdown_tools=frozenset(),
+    lockdown_init_required=False,
+    error_texts=GROK_ERROR_TEXTS,
+    unverified=(
+        (
+            "the failure shapes of the json envelope (quota, overload, refusal texts and any"
+            " failure stopReason): not captured; they classify as CLI_ERROR until O2 sees them"
+            " (B13)"
+        ),
+        (
+            "tool-event visibility: the json envelope carries no tool field (O2 finding 7), so"
+            " the lockdown rests on the pinned argv denylist until a streaming-json capture shows"
+            " a tool event (B13)"
+        ),
+        (
+            "login_url_hosts and code_regex: the device-auth screen of 'grok login"
+            " --device-auth' is not captured; the empty host set refuses every sign-in URL and"
+            " no code is extracted (B13)"
+        ),
+        "the sign-out command (logout_argv, logout_menu_key): not captured (B13)",
+        (
+            "the signed-out text of a CALL: not captured; the status command's signed-out text"
+            " 'You are not authenticated.' IS captured (O2 2026-10-24, s11); the binary's"
+            " 'No cached credentials found' string stays unused (UNVERIFIED in the O2 README)"
+            " (B13)"
+        ),
+        (
+            "model_regex: the account's model list held only grok-4.7 (O2 finding 1); other"
+            " grok-* ids are admitted by the grammar but unproven (B12)"
+        ),
+        "tree_sha256: pinned by the release channel (B10)",
+    ),
+)
+"""Grok Build 1.0.52 (brain plan wave 2.2, task B13; O2 CAPTURED 2026-10-15: status, success
+envelope, schema conflict and the unsatisfiable hang, both argument errors, version; O2 CAPTURED
+2026-10-24: the signed-out status text). The prompt travels in the argument vector."""
+
+
+SPECS: Final[Mapping[ProviderId, ProviderSpec]] = MappingProxyType(
+    {
+        ProviderId.CLAUDE_CLI: CLAUDE_SPEC,
+        ProviderId.AGY_CLI: AGY_SPEC,
+        ProviderId.CODEX_CLI: CODEX_SPEC,
+        ProviderId.GROK_CLI: GROK_SPEC,
+    }
+)
+"""The providers the runner can call now (brain plan wave 1, plus ChatGPT and Grok of wave 2 by
+task B13); B14 and B15 add one row each."""
 
 
 def spec_of(provider: ProviderId) -> ProviderSpec:

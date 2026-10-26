@@ -1,0 +1,111 @@
+{
+  "format": 1,
+  "owner": "ROOT Codex01a16a93/win-naji; phase9_ensemble exact guard OWN2 repair",
+  "source_claim_as_released": "ff5a3ecc4/canonicalacfdea454",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\p10-opportunity\\CRYPTO",
+  "state": "FROZEN_STATIC_GREEN_REVIEW_AND_NATIVE_PENDING",
+  "files": [
+    {
+      "path": "tests/architecture/rules/plans_static.py",
+      "sha256": "aed5d335d5de2709e4ab3e1abd5ce89ab28bb9923c9c07fe547928ef63f3c2cd",
+      "bytes": 26981,
+      "frozen_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase10-opportunity-continuation\\static-guards\\review-repair-v2\\frozen-ready\\tests\\architecture\\rules\\plans_static.py",
+      "lf_only": true
+    },
+    {
+      "path": "tests/architecture/test_plans_static.py",
+      "sha256": "64c3812c06e165d8410b33debeb634e7ca3be7bbf4f958ac5307a7f857f92b95",
+      "bytes": 14570,
+      "frozen_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase10-opportunity-continuation\\static-guards\\review-repair-v2\\frozen-ready\\tests\\architecture\\test_plans_static.py",
+      "lf_only": true
+    }
+  ],
+  "original_independent_review_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase10-opportunity-continuation\\integrated-review\\by-phase7-guards.json",
+  "original_independent_review_sha256": "3c0840d92b43601126b8a6d57bcab712f603d54e9e765654064c304be84059b3",
+  "source_proof_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase10-opportunity-continuation\\static-guards\\review-repair-v2\\inverse-old-source-and-tests.json",
+  "source_proof_sha256": "3346e1ca9d5cb32c26d706ec306355c37d375a44c41ff7681e28a18126eda32a",
+  "repairs": [
+    {
+      "finding": "P10-GUARD-001",
+      "implementation": "Fixed-point float-bearing TypeAlias and ordinary-alias graph is used on each original annotation; no dimensionless permission is inherited from the alias name.",
+      "new_cases": "PEP695 direct/chained/nested aliases assert the actual monetary annotation line; exact Decimal aliases and the existing named dimensionless feature alias remain positive."
+    },
+    {
+      "finding": "P10-GUARD-002",
+      "implementation": "Nested literal dictionary field owns its value before an outer feature/helper; dynamic dictionary keys/comprehensions are unbound rather than granted the outer permission.",
+      "new_cases": "Both price and quote_volume keys, nested dict/list and helper cases refuse; the existing explicit dimensionless coefficient tuple stays positive."
+    },
+    {
+      "finding": "P10-GUARD-003",
+      "implementation": "Initialized AnnAssign members enter the same enum sequence/prefix/value/uniqueness and five-action predicates. Bare annotations without values remain absent.",
+      "new_cases": "Original five members plus annotated ADD/LOOSEN_STOP specifically produce PLN9 without relying on PLN8; changed/duplicate values produce PLN8; valid annotated members and reviewed append-only other-enum extension remain positive."
+    }
+  ],
+  "original_findings_not_self_closed": true,
+  "static_results": {
+    "ruff": 0,
+    "format_check": 0,
+    "mypy": 0
+  },
+  "logs": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase10-opportunity-continuation\\static-guards\\review-repair-v2\\ruff-initial.log",
+      "sha256": "908e7724fdeb97c0303ecf3736f4109a02ed2fc12582bc2e2ed10a7f087b9750"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase10-opportunity-continuation\\static-guards\\review-repair-v2\\format-initial.log",
+      "sha256": "97d85b4b6c185a05396e2d09a3c304ff0f7cc77f8b7b7bb7989ec6cd875b3898"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase10-opportunity-continuation\\static-guards\\review-repair-v2\\mypy-initial.log",
+      "sha256": "d85e4a3ea0ec859624d59d1bcea9ff96ad78f99da421aaf4773b5b42e3223928"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase10-opportunity-continuation\\static-guards\\review-repair-v2\\ruff-final.log",
+      "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase10-opportunity-continuation\\static-guards\\review-repair-v2\\format-final.log",
+      "sha256": "97d85b4b6c185a05396e2d09a3c304ff0f7cc77f8b7b7bb7989ec6cd875b3898"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase10-opportunity-continuation\\static-guards\\review-repair-v2\\mypy-final.log",
+      "sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase10-opportunity-continuation\\static-guards\\review-repair-v2\\inverse-old-tests-proof-initial.json",
+      "sha256": "5c5a471f37c43a971266bca433b5cb590d583fe5f46c383d02749e87998ff5a6"
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase10-opportunity-continuation\\static-guards\\review-repair-v2\\format-proof-final.json",
+      "sha256": "fcbcd2bac0dd9ec28e3629b455ee3bca5a86d84343ce60b8bafe79ea43a5ecbe"
+    }
+  ],
+  "new_declared_cases_not_run_credit": 23,
+  "suggested_new_selectors": [
+    "tests/architecture/test_plans_static.py::test_pep695_aliases_do_not_hide_the_unit_bearing_annotation",
+    "tests/architecture/test_plans_static.py::test_pep695_alias_of_an_exact_dimensionless_feature_stays_dimensionless",
+    "tests/architecture/test_plans_static.py::test_pep695_decimal_alias_chain_is_not_a_float",
+    "tests/architecture/test_plans_static.py::test_allowed_outer_feature_does_not_own_nested_money_fields",
+    "tests/architecture/test_plans_static.py::test_nested_containers_cannot_inherit_feature_or_helper_permission",
+    "tests/architecture/test_plans_static.py::test_existing_dimensionless_coefficient_container_remains_accepted",
+    "tests/architecture/test_plans_static.py::test_annotated_extra_management_member_fails_its_own_no_increase_rule",
+    "tests/architecture/test_plans_static.py::test_annotated_enum_values_still_obey_pins_and_unique_values",
+    "tests/architecture/test_plans_static.py::test_plain_annotation_without_value_does_not_create_a_management_member",
+    "tests/architecture/test_plans_static.py::test_initialized_annotated_existing_management_members_keep_the_same_pins",
+    "tests/architecture/test_plans_static.py::test_reviewed_annotated_extension_of_another_enum_stays_append_only"
+  ],
+  "suggested_affected_old_selectors": [
+    "tests/architecture/test_plans_static.py::test_money_float_forms_and_aliases_are_refused",
+    "tests/architecture/test_plans_static.py::test_only_explicit_dimensionless_feature_names_may_hold_floats",
+    "tests/architecture/test_plans_static.py::test_documented_float_math_support_is_scoped_to_its_helper",
+    "tests/architecture/test_plans_static.py::test_scan_file_is_not_a_blanket_float_exemption",
+    "tests/architecture/test_plans_static.py::test_enum_pin_deletion_change_and_reordering_all_bite",
+    "tests/architecture/test_plans_static.py::test_append_only_enum_extension_is_allowed_after_the_pinned_prefix",
+    "tests/architecture/test_plans_static.py::test_management_has_no_risk_increasing_action"
+  ],
+  "prior_baseline": "ROOT original113GREEN db5b retained boundedly; no replay, no whole OP0 claim",
+  "native_pytest_product_provider_calls": 0,
+  "other_source_git_docs_metadata8_Decimal9_MONEY_TOKENS_changes": 0,
+  "next": "ROOT first native NEW + narrowly affected fixtures on its committed exact archive, then independent phase7 recheck of this repair. No actual-tree/full OP0 GREEN inferred; Decimal ratio helper changes need their own source-bound proof and targeted fixture before any allow-list expansion."
+}

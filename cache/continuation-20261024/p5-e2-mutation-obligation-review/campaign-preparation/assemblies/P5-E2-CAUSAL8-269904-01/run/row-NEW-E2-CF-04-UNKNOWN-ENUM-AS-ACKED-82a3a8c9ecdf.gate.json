@@ -1,0 +1,21 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 3
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/execution/test_order_table.py::test_o15_unknown_native_enum_is_unknown_not_success",
+   "kind": "failed",
+   "fingerprint": "eb57b14b5a4df0312ed4e0a46aa3891ae7dee0b990eb66b04f48871b9d3aa493",
+   "lines": [
+    "E       AssertionError: assert <OrderState.ACKED: 'ACKED'> is <OrderState.UNKNOWN: 'UNKNOWN'>",
+    "E        +  where <OrderState.ACKED: 'ACKED'> = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, client_id='entL0000000000000000000000000000', quantity=Decimal('10'), sett",
+    "E        +  and   <OrderState.UNKNOWN: 'UNKNOWN'> = S.UNKNOWN"
+   ]
+  }
+ ],
+ "skips": {}
+}

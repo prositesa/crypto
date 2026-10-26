@@ -1,0 +1,41 @@
+F..                                                                      [100%]
+=================================== FAILURES ===================================
+______ test_fresh_native_partial_query_cannot_lower_cumulative_two_to_one ______
+
+    def test_fresh_native_partial_query_cannot_lower_cumulative_two_to_one() -> None:
+        own = order()
+        confirmed, first_effects = machine.apply_evidence(
+            own,
+            native(
+                own,
+                OrderStatus.PARTIALLY_FILLED,
+                D(2),
+                source=R.QUERY,
+                observed=NOW,
+                exchange_ms=EXCHANGE_MS,
+            ),
+        )
+        assert confirmed.state is S.PARTIALLY_FILLED
+        assert confirmed.cumulative_quantity == D(2)
+        assert machine.OrderEffect(E.PROTECT_FILL, D(2)) in first_effects
+        changed, effects = machine.apply_evidence(
+            confirmed,
+            native(
+                confirmed,
+                OrderStatus.PARTIALLY_FILLED,
+                D(1),
+                source=R.QUERY,
+                observed=NOW + 1,
+                exchange_ms=EXCHANGE_MS + 1,
+            ),
+        )
+        assert changed.state is S.PARTIALLY_FILLED
+>       assert changed.cumulative_quantity == D(2)
+E       AssertionError: assert Decimal('1') == Decimal('2')
+E        +  where Decimal('1') = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, client_id='entL0000000000000000000000000000', quantity=Decimal('10'), settle_window_ns=1000000000, fills_cursor='cursor-before-dispatch', pre_dispatch_position=VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=None, mark_price=None, liquidation_price=None, leverage=None, margin_type=<MarginType.ISOLATED: 'ISOLATED'>, margin_asset='USDT', unrealized_pnl=None, update_time_ms=None), state=<OrderState.PARTIALLY_FILLED: 'PARTIALLY_FILLED'>, cumulative_quantity=Decimal('1'), order_id='order-001', pending_op=<PendingOp.NONE: 'NONE'>, sent_mono_ns=10000000000, sent_exchange_ms=1000, acceptance_horizon_mono_ns=11000000000, last_source=<EvidenceSource.QUERY: 'Q'>, last_exchange_ms=1100, last_observed_mono_ns=12000000001, verification_due_mono_ns=None, expiry_reason_raw=None).cumulative_quantity
+E        +  and   Decimal('2') = D(2)
+
+tests/unit/execution/test_order_table.py:1094: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_order_table.py::test_fresh_native_partial_query_cannot_lower_cumulative_two_to_one
+1 failed, 2 passed in 0.21s

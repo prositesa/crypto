@@ -1,0 +1,44 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload",
+   "kind": "failed",
+   "fingerprint": "de60e98d25c9c94f1aaed51f4c9c4b7e20e1faf7f5527950ee205622ba01681b",
+   "lines": [
+    "E       AssertionError: assert IntentRecord(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, origin=<GateOrigin.MANUAL: 'MANUAL'>, created",
+    "E",
+    "E         Matching attributes:",
+    "E         ['intent_id',",
+    "E          'scope',",
+    "E          'key',",
+    "E          'family',",
+    "E          'origin',",
+    "E          'created_utc_ns',",
+    "E          'ttl_ns',",
+    "E          'state',",
+    "E          'verdict',",
+    "E          'dispatch_keys',",
+    "E          'request',",
+    "E          'protected_quantity']",
+    "E         Differing attributes:",
+    "E         ['approval']",
+    "E",
+    "E         Drill down into differing attribute approval:",
+    "E           approval: ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='b73007f378b9d9d8f750faa0cd97db45c3bcc44eaf0d2f711924a1c3d8dfdbfa', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, side=<Side.BUY: 'BUY'>, quantity=Decimal('0.001'), quantity_step=Decimal('0.001'), o",
+    "E",
+    "E           Full diff:",
+    "E           - ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='b73007f378b9d9d8f750faa0cd97db45c3bcc44eaf0d2f711924a1c3d8dfdbfa', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, side=<Side.BUY: 'BUY'>, quantity=Decimal('0.030'), quantity_step=Decimal('0.001'), order_kin",
+    "E           ?                                                                                                                                                                                                                                                                                                                                                    ^^                                             ",
+    "E           + ApprovedOrderIntent(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', verdict_hash='b73007f378b9d9d8f750faa0cd97db45c3bcc44eaf0d2f711924a1c3d8dfdbfa', book=<RiskBook.PAPER: 'PAPER'>, symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, side=<Side.BUY: 'BUY'>, quantity=Decimal('0.001'), quantity_step=Decimal('0.001'), order_kin",
+    "E           ?                                                                                                                                                                                                                                                                                                                                                    ^^                                             "
+   ]
+  }
+ ],
+ "skips": {}
+}

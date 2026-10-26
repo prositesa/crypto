@@ -1,0 +1,82 @@
+FF.                                                                      [100%]
+=================================== FAILURES ===================================
+_ test_native_zero_fill_terminal_is_not_reopened_by_new_zero_fill[CANCELED-CANCELED] _
+
+status = <OrderStatus.CANCELED: 'CANCELED'>, expected_terminal = 'CANCELED'
+
+    @pytest.mark.parametrize(
+        ("status", "expected_terminal"),
+        [(OrderStatus.CANCELED, "CANCELED"), (OrderStatus.EXPIRED, "EXPIRED")],
+    )
+    def test_native_zero_fill_terminal_is_not_reopened_by_new_zero_fill(
+        status: OrderStatus, expected_terminal: str
+    ) -> None:
+        own = order()
+        terminal, _ = machine.apply_evidence(
+            own,
+            native(own, status, D(0), source=R.QUERY, observed=NOW, exchange_ms=EXCHANGE_MS),
+        )
+        assert terminal.state is not None
+        assert terminal.state.value == expected_terminal
+        assert terminal.cumulative_quantity == D(0)
+        changed, effects = machine.apply_evidence(
+            terminal,
+            native(
+                terminal,
+                OrderStatus.NEW,
+                D(0),
+                source=R.QUERY,
+                observed=NOW + 1,
+                exchange_ms=EXCHANGE_MS + 1,
+            ),
+        )
+        assert changed.state is not None
+>       assert changed.state.value == expected_terminal
+E       AssertionError: assert 'ACKED' == 'CANCELED'
+E         
+E         - CANCELED
+E         + ACKED
+
+tests/unit/execution/test_order_table.py:1060: AssertionError
+_ test_native_zero_fill_terminal_is_not_reopened_by_new_zero_fill[EXPIRED-EXPIRED] _
+
+status = <OrderStatus.EXPIRED: 'EXPIRED'>, expected_terminal = 'EXPIRED'
+
+    @pytest.mark.parametrize(
+        ("status", "expected_terminal"),
+        [(OrderStatus.CANCELED, "CANCELED"), (OrderStatus.EXPIRED, "EXPIRED")],
+    )
+    def test_native_zero_fill_terminal_is_not_reopened_by_new_zero_fill(
+        status: OrderStatus, expected_terminal: str
+    ) -> None:
+        own = order()
+        terminal, _ = machine.apply_evidence(
+            own,
+            native(own, status, D(0), source=R.QUERY, observed=NOW, exchange_ms=EXCHANGE_MS),
+        )
+        assert terminal.state is not None
+        assert terminal.state.value == expected_terminal
+        assert terminal.cumulative_quantity == D(0)
+        changed, effects = machine.apply_evidence(
+            terminal,
+            native(
+                terminal,
+                OrderStatus.NEW,
+                D(0),
+                source=R.QUERY,
+                observed=NOW + 1,
+                exchange_ms=EXCHANGE_MS + 1,
+            ),
+        )
+        assert changed.state is not None
+>       assert changed.state.value == expected_terminal
+E       AssertionError: assert 'ACKED' == 'EXPIRED'
+E         
+E         - EXPIRED
+E         + ACKED
+
+tests/unit/execution/test_order_table.py:1060: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_order_table.py::test_native_zero_fill_terminal_is_not_reopened_by_new_zero_fill[CANCELED-CANCELED]
+FAILED tests/unit/execution/test_order_table.py::test_native_zero_fill_terminal_is_not_reopened_by_new_zero_fill[EXPIRED-EXPIRED]
+2 failed, 1 passed in 0.23s

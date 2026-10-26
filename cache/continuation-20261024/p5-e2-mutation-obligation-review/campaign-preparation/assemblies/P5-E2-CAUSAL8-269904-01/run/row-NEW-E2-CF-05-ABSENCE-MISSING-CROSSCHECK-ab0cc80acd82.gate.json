@@ -1,0 +1,20 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/execution/test_order_table.py::test_matching_own_all_orders_row_refutes_an_otherwise_complete_absence",
+   "kind": "failed",
+   "fingerprint": "872e0e9ade7e8067ea379fdbbe53613b41c2d2fade04d2eca30a7373554beeba",
+   "lines": [
+    "E       AssertionError: assert <OrderState.ABSENT: 'ABSENT'> is <OrderState.UNKNOWN: 'UNKNOWN'>",
+    "E        +  where <OrderState.ABSENT: 'ABSENT'> = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, client_id='entL0000000000000000000000000000', quantity=Decimal('10'), se",
+    "E        +  and   <OrderState.UNKNOWN: 'UNKNOWN'> = S.UNKNOWN"
+   ]
+  }
+ ],
+ "skips": {}
+}

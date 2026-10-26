@@ -1,0 +1,21 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 2
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/execution/test_order_table.py::test_fresh_native_partial_query_cannot_lower_cumulative_two_to_one",
+   "kind": "failed",
+   "fingerprint": "30447051aed158721bf84bb6f6be6e43e08c6910009527a1111de6c21838ef6d",
+   "lines": [
+    "E       AssertionError: assert Decimal('1') == Decimal('2')",
+    "E        +  where Decimal('1') = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, client_id='entL0000000000000000000000000000', quantity=Decimal('10'), settle_window_ns=10",
+    "E        +  and   Decimal('2') = D(2)"
+   ]
+  }
+ ],
+ "skips": {}
+}

@@ -1,0 +1,33 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 2,
+  "passed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/execution/test_order_table.py::test_native_zero_fill_terminal_is_not_reopened_by_new_zero_fill[CANCELED-CANCELED]",
+   "kind": "failed",
+   "fingerprint": "ea91a5b89986ee94183118082b5e73bbc549a85a667f7291f3e178e6c951aea2",
+   "lines": [
+    "E       AssertionError: assert 'ACKED' == 'CANCELED'",
+    "E",
+    "E         - CANCELED",
+    "E         + ACKED"
+   ]
+  },
+  {
+   "id": "tests/unit/execution/test_order_table.py::test_native_zero_fill_terminal_is_not_reopened_by_new_zero_fill[EXPIRED-EXPIRED]",
+   "kind": "failed",
+   "fingerprint": "381f28382f2e852ef9e27f280cf2ff83b464e4a60e53cf4ac0e5bc439edb4db6",
+   "lines": [
+    "E       AssertionError: assert 'ACKED' == 'EXPIRED'",
+    "E",
+    "E         - EXPIRED",
+    "E         + ACKED"
+   ]
+  }
+ ],
+ "skips": {}
+}

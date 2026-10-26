@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="2" time="0.890" timestamp="2026-10-26T06:18:38.460151+00:00" hostname="12cc5962b751"><testcase classname="tests.unit.execution.test_intent_table" name="test_approved_and_dispatched_never_accept_a_revised_payload" time="0.006" /><testcase classname="tests.unit.execution.test_intent_table" name="test_received_approval_is_native_and_dispatched_once_after_tx1" time="0.009"><failure message="AssertionError: assert (&lt;IntentEffectKind.DISPATCH_RECORDED: 'DISPATCH_RECORDED'&gt;,) == (&lt;RiskCode.DUPLICATE_INTENT: 'RISK.DUPLICATE_INTENT'&gt;,)&#10;  &#10;  At index 0 diff: &lt;IntentEffectKind.DISPATCH_RECORDED: 'DISPATCH_RECORDED'&gt; != &lt;RiskCode.DUPLICATE_INTENT: 'RISK.DUPLICATE_INTENT'&gt;&#10;  &#10;  Full diff:&#10;    (&#10;  -     &lt;RiskCode.DUPLICATE_INTENT: 'RISK.DUPLICATE_INTENT'&gt;,&#10;  +     &lt;IntentEffectKind.DISPATCH_RECORDED: 'DISPATCH_RECORDED'&gt;,&#10;    )">def test_received_approval_is_native_and_dispatched_once_after_tx1() -&gt; None:
+        own = approved()
+        assert own.approval is not None
+        before = own.approval.model_dump()
+        sent, effects = m.intent_step(own, tx(own))
+        assert sent.state is m.IntentState.DISPATCHED
+        assert effects == (m.IntentEffectKind.DISPATCH_RECORDED,)
+        assert sent.approval is not None
+        assert sent.approval.model_dump() == before
+        assert len(sent.dispatch_keys) == 1
+        duplicate, effects = m.intent_step(sent, tx(own))
+        assert duplicate == sent
+&gt;       assert effects == (RiskCode.DUPLICATE_INTENT,)
+E       AssertionError: assert (&lt;IntentEffectKind.DISPATCH_RECORDED: 'DISPATCH_RECORDED'&gt;,) == (&lt;RiskCode.DUPLICATE_INTENT: 'RISK.DUPLICATE_INTENT'&gt;,)
+E         
+E         At index 0 diff: &lt;IntentEffectKind.DISPATCH_RECORDED: 'DISPATCH_RECORDED'&gt; != &lt;RiskCode.DUPLICATE_INTENT: 'RISK.DUPLICATE_INTENT'&gt;
+E         
+E         Full diff:
+E           (
+E         -     &lt;RiskCode.DUPLICATE_INTENT: 'RISK.DUPLICATE_INTENT'&gt;,
+E         +     &lt;IntentEffectKind.DISPATCH_RECORDED: 'DISPATCH_RECORDED'&gt;,
+E           )
+
+tests/unit/execution/test_intent_table.py:77: AssertionError</failure></testcase></testsuite></testsuites>

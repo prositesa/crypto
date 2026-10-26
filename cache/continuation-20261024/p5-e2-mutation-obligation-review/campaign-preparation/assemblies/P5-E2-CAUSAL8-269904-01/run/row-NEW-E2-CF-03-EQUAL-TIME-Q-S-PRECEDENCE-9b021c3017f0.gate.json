@@ -1,0 +1,41 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 3,
+  "passed": 3
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/execution/test_order_table.py::test_q_r_s_priority_applies_at_equal_native_order_time[Q-R]",
+   "kind": "failed",
+   "fingerprint": "ff5194e1c10a6771147098d48bc5d832b5673dead257f58fe5575baec1e0d757",
+   "lines": [
+    "E       AssertionError: assert <OrderState.CANCELED: 'CANCELED'> is <OrderState.ACKED: 'ACKED'>",
+    "E        +  where <OrderState.CANCELED: 'CANCELED'> = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, client_id='entL0000000000000000000000000000', quantity=Decimal('10')",
+    "E        +  and   <OrderState.ACKED: 'ACKED'> = S.ACKED"
+   ]
+  },
+  {
+   "id": "tests/unit/execution/test_order_table.py::test_q_r_s_priority_applies_at_equal_native_order_time[Q-S]",
+   "kind": "failed",
+   "fingerprint": "3dc797115176cace1417d89ef2785b6ea1654e03ec7100179ab959ad22541342",
+   "lines": [
+    "E       AssertionError: assert <OrderState.CANCELED: 'CANCELED'> is <OrderState.ACKED: 'ACKED'>",
+    "E        +  where <OrderState.CANCELED: 'CANCELED'> = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, client_id='entL0000000000000000000000000000', quantity=Decimal('10')",
+    "E        +  and   <OrderState.ACKED: 'ACKED'> = S.ACKED"
+   ]
+  },
+  {
+   "id": "tests/unit/execution/test_order_table.py::test_q_r_s_priority_applies_at_equal_native_order_time[R-S]",
+   "kind": "failed",
+   "fingerprint": "3dc797115176cace1417d89ef2785b6ea1654e03ec7100179ab959ad22541342",
+   "lines": [
+    "E       AssertionError: assert <OrderState.CANCELED: 'CANCELED'> is <OrderState.ACKED: 'ACKED'>",
+    "E        +  where <OrderState.CANCELED: 'CANCELED'> = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, client_id='entL0000000000000000000000000000', quantity=Decimal('10')",
+    "E        +  and   <OrderState.ACKED: 'ACKED'> = S.ACKED"
+   ]
+  }
+ ],
+ "skips": {}
+}

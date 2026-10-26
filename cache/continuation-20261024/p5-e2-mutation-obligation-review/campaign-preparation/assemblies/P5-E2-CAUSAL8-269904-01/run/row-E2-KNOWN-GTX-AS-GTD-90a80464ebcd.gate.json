@@ -1,0 +1,22 @@
+{
+ "exit_status": 1,
+ "outcomes": {
+  "failed": 1,
+  "passed": 1
+ },
+ "deselected": 0,
+ "failures": [
+  {
+   "id": "tests/unit/execution/test_plan.py::test_post_only_is_never_coerced_to_gtd[GTX]",
+   "kind": "failed",
+   "fingerprint": "18a884d366d730b87cf6ebf2e5594d5753ff4000924b142a8aefe9c014a5cf92",
+   "lines": [
+    "E           AssertionError: assert <TimeInForce.GTD: 'GTD'> is <TimeInForce.GTX: 'GTX'>",
+    "E            +  where <TimeInForce.GTD: 'GTD'> = OrderRequest(scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0",
+    "E            +    where OrderRequest(scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PRIMARY: 'PRIMARY'>, attempt=0, slice=0), envelope=GateEnvelope(",
+    "E            +  and   <TimeInForce.GTX: 'GTX'> = Tif.GTX"
+   ]
+  }
+ ],
+ "skips": {}
+}

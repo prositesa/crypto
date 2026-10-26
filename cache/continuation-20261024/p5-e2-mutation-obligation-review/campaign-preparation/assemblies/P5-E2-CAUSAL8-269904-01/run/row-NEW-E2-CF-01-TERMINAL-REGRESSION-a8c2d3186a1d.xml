@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="3" time="0.187" timestamp="2026-10-26T06:18:06.815353+00:00" hostname="12cc5962b751"><testcase classname="tests.unit.execution.test_order_table" name="test_native_zero_fill_terminal_is_not_reopened_by_new_zero_fill[CANCELED-CANCELED]" time="0.002"><failure message="AssertionError: assert 'ACKED' == 'CANCELED'&#10;  &#10;  - CANCELED&#10;  + ACKED">status = &lt;OrderStatus.CANCELED: 'CANCELED'&gt;, expected_terminal = 'CANCELED'
+
+    @pytest.mark.parametrize(
+        ("status", "expected_terminal"),
+        [(OrderStatus.CANCELED, "CANCELED"), (OrderStatus.EXPIRED, "EXPIRED")],
+    )
+    def test_native_zero_fill_terminal_is_not_reopened_by_new_zero_fill(
+        status: OrderStatus, expected_terminal: str
+    ) -&gt; None:
+        own = order()
+        terminal, _ = machine.apply_evidence(
+            own,
+            native(own, status, D(0), source=R.QUERY, observed=NOW, exchange_ms=EXCHANGE_MS),
+        )
+        assert terminal.state is not None
+        assert terminal.state.value == expected_terminal
+        assert terminal.cumulative_quantity == D(0)
+        changed, effects = machine.apply_evidence(
+            terminal,
+            native(
+                terminal,
+                OrderStatus.NEW,
+                D(0),
+                source=R.QUERY,
+                observed=NOW + 1,
+                exchange_ms=EXCHANGE_MS + 1,
+            ),
+        )
+        assert changed.state is not None
+&gt;       assert changed.state.value == expected_terminal
+E       AssertionError: assert 'ACKED' == 'CANCELED'
+E         
+E         - CANCELED
+E         + ACKED
+
+tests/unit/execution/test_order_table.py:1060: AssertionError</failure></testcase><testcase classname="tests.unit.execution.test_order_table" name="test_native_zero_fill_terminal_is_not_reopened_by_new_zero_fill[EXPIRED-EXPIRED]" time="0.001"><failure message="AssertionError: assert 'ACKED' == 'EXPIRED'&#10;  &#10;  - EXPIRED&#10;  + ACKED">status = &lt;OrderStatus.EXPIRED: 'EXPIRED'&gt;, expected_terminal = 'EXPIRED'
+
+    @pytest.mark.parametrize(
+        ("status", "expected_terminal"),
+        [(OrderStatus.CANCELED, "CANCELED"), (OrderStatus.EXPIRED, "EXPIRED")],
+    )
+    def test_native_zero_fill_terminal_is_not_reopened_by_new_zero_fill(
+        status: OrderStatus, expected_terminal: str
+    ) -&gt; None:
+        own = order()
+        terminal, _ = machine.apply_evidence(
+            own,
+            native(own, status, D(0), source=R.QUERY, observed=NOW, exchange_ms=EXCHANGE_MS),
+        )
+        assert terminal.state is not None
+        assert terminal.state.value == expected_terminal
+        assert terminal.cumulative_quantity == D(0)
+        changed, effects = machine.apply_evidence(
+            terminal,
+            native(
+                terminal,
+                OrderStatus.NEW,
+                D(0),
+                source=R.QUERY,
+                observed=NOW + 1,
+                exchange_ms=EXCHANGE_MS + 1,
+            ),
+        )
+        assert changed.state is not None
+&gt;       assert changed.state.value == expected_terminal
+E       AssertionError: assert 'ACKED' == 'EXPIRED'
+E         
+E         - EXPIRED
+E         + ACKED
+
+tests/unit/execution/test_order_table.py:1060: AssertionError</failure></testcase><testcase classname="tests.unit.execution.test_order_table" name="test_o18_late_absent_order_is_adopted_protected_and_incident_marked" time="0.001" /></testsuite></testsuites>

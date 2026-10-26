@@ -1,0 +1,70 @@
+...FFF                                                                   [100%]
+=================================== FAILURES ===================================
+_________ test_q_r_s_priority_applies_at_equal_native_order_time[Q-R] __________
+
+strong = <EvidenceSource.QUERY: 'Q'>, weak = <EvidenceSource.REST: 'R'>
+
+    @pytest.mark.parametrize(
+        ("strong", "weak"), [(R.QUERY, R.REST), (R.QUERY, R.STREAM), (R.REST, R.STREAM)]
+    )
+    def test_q_r_s_priority_applies_at_equal_native_order_time(
+        strong: machine.EvidenceSource, weak: machine.EvidenceSource
+    ) -> None:
+        own = order()
+        stronger, _ = machine.apply_evidence(own, native(own, source=strong))
+        changed, _ = machine.apply_evidence(
+            stronger, native(stronger, OrderStatus.CANCELED, D(0), source=weak)
+        )
+>       assert changed.state is S.ACKED
+E       AssertionError: assert <OrderState.CANCELED: 'CANCELED'> is <OrderState.ACKED: 'ACKED'>
+E        +  where <OrderState.CANCELED: 'CANCELED'> = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, client_id='entL0000000000000000000000000000', quantity=Decimal('10'), settle_window_ns=1000000000, fills_cursor='cursor-before-dispatch', pre_dispatch_position=VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=None, mark_price=None, liquidation_price=None, leverage=None, margin_type=<MarginType.ISOLATED: 'ISOLATED'>, margin_asset='USDT', unrealized_pnl=None, update_time_ms=None), state=<OrderState.CANCELED: 'CANCELED'>, cumulative_quantity=Decimal('0'), order_id='order-001', pending_op=<PendingOp.NONE: 'NONE'>, sent_mono_ns=10000000000, sent_exchange_ms=1000, acceptance_horizon_mono_ns=11000000000, last_source=<EvidenceSource.REST: 'R'>, last_exchange_ms=1100, last_observed_mono_ns=12000000000, verification_due_mono_ns=None, expiry_reason_raw=None).state
+E        +  and   <OrderState.ACKED: 'ACKED'> = S.ACKED
+
+tests/unit/execution/test_order_table.py:541: AssertionError
+_________ test_q_r_s_priority_applies_at_equal_native_order_time[Q-S] __________
+
+strong = <EvidenceSource.QUERY: 'Q'>, weak = <EvidenceSource.STREAM: 'S'>
+
+    @pytest.mark.parametrize(
+        ("strong", "weak"), [(R.QUERY, R.REST), (R.QUERY, R.STREAM), (R.REST, R.STREAM)]
+    )
+    def test_q_r_s_priority_applies_at_equal_native_order_time(
+        strong: machine.EvidenceSource, weak: machine.EvidenceSource
+    ) -> None:
+        own = order()
+        stronger, _ = machine.apply_evidence(own, native(own, source=strong))
+        changed, _ = machine.apply_evidence(
+            stronger, native(stronger, OrderStatus.CANCELED, D(0), source=weak)
+        )
+>       assert changed.state is S.ACKED
+E       AssertionError: assert <OrderState.CANCELED: 'CANCELED'> is <OrderState.ACKED: 'ACKED'>
+E        +  where <OrderState.CANCELED: 'CANCELED'> = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, client_id='entL0000000000000000000000000000', quantity=Decimal('10'), settle_window_ns=1000000000, fills_cursor='cursor-before-dispatch', pre_dispatch_position=VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=None, mark_price=None, liquidation_price=None, leverage=None, margin_type=<MarginType.ISOLATED: 'ISOLATED'>, margin_asset='USDT', unrealized_pnl=None, update_time_ms=None), state=<OrderState.CANCELED: 'CANCELED'>, cumulative_quantity=Decimal('0'), order_id='order-001', pending_op=<PendingOp.NONE: 'NONE'>, sent_mono_ns=10000000000, sent_exchange_ms=1000, acceptance_horizon_mono_ns=11000000000, last_source=<EvidenceSource.STREAM: 'S'>, last_exchange_ms=1100, last_observed_mono_ns=12000000000, verification_due_mono_ns=13000000000, expiry_reason_raw=None).state
+E        +  and   <OrderState.ACKED: 'ACKED'> = S.ACKED
+
+tests/unit/execution/test_order_table.py:541: AssertionError
+_________ test_q_r_s_priority_applies_at_equal_native_order_time[R-S] __________
+
+strong = <EvidenceSource.REST: 'R'>, weak = <EvidenceSource.STREAM: 'S'>
+
+    @pytest.mark.parametrize(
+        ("strong", "weak"), [(R.QUERY, R.REST), (R.QUERY, R.STREAM), (R.REST, R.STREAM)]
+    )
+    def test_q_r_s_priority_applies_at_equal_native_order_time(
+        strong: machine.EvidenceSource, weak: machine.EvidenceSource
+    ) -> None:
+        own = order()
+        stronger, _ = machine.apply_evidence(own, native(own, source=strong))
+        changed, _ = machine.apply_evidence(
+            stronger, native(stronger, OrderStatus.CANCELED, D(0), source=weak)
+        )
+>       assert changed.state is S.ACKED
+E       AssertionError: assert <OrderState.CANCELED: 'CANCELED'> is <OrderState.ACKED: 'ACKED'>
+E        +  where <OrderState.CANCELED: 'CANCELED'> = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, client_id='entL0000000000000000000000000000', quantity=Decimal('10'), settle_window_ns=1000000000, fills_cursor='cursor-before-dispatch', pre_dispatch_position=VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=None, mark_price=None, liquidation_price=None, leverage=None, margin_type=<MarginType.ISOLATED: 'ISOLATED'>, margin_asset='USDT', unrealized_pnl=None, update_time_ms=None), state=<OrderState.CANCELED: 'CANCELED'>, cumulative_quantity=Decimal('0'), order_id='order-001', pending_op=<PendingOp.NONE: 'NONE'>, sent_mono_ns=10000000000, sent_exchange_ms=1000, acceptance_horizon_mono_ns=11000000000, last_source=<EvidenceSource.STREAM: 'S'>, last_exchange_ms=1100, last_observed_mono_ns=12000000000, verification_due_mono_ns=13000000000, expiry_reason_raw=None).state
+E        +  and   <OrderState.ACKED: 'ACKED'> = S.ACKED
+
+tests/unit/execution/test_order_table.py:541: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_order_table.py::test_q_r_s_priority_applies_at_equal_native_order_time[Q-R]
+FAILED tests/unit/execution/test_order_table.py::test_q_r_s_priority_applies_at_equal_native_order_time[Q-S]
+FAILED tests/unit/execution/test_order_table.py::test_q_r_s_priority_applies_at_equal_native_order_time[R-S]
+3 failed, 3 passed in 0.24s

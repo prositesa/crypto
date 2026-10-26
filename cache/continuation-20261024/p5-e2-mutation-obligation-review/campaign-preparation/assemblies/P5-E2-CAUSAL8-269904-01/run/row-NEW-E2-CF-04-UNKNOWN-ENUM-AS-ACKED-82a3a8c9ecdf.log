@@ -1,0 +1,16 @@
+F...                                                                     [100%]
+=================================== FAILURES ===================================
+_____________ test_o15_unknown_native_enum_is_unknown_not_success ______________
+
+    def test_o15_unknown_native_enum_is_unknown_not_success() -> None:
+        own = order(S.ACKED)
+        changed, effects = machine.apply_evidence(own, native(own, OrderStatus.UNKNOWN, D(0)))
+>       assert changed.state is S.UNKNOWN
+E       AssertionError: assert <OrderState.ACKED: 'ACKED'> is <OrderState.UNKNOWN: 'UNKNOWN'>
+E        +  where <OrderState.ACKED: 'ACKED'> = OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, client_id='entL0000000000000000000000000000', quantity=Decimal('10'), settle_window_ns=1000000000, fills_cursor='cursor-before-dispatch', pre_dispatch_position=VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=None, mark_price=None, liquidation_price=None, leverage=None, margin_type=<MarginType.ISOLATED: 'ISOLATED'>, margin_asset='USDT', unrealized_pnl=None, update_time_ms=None), state=<OrderState.ACKED: 'ACKED'>, cumulative_quantity=Decimal('0'), order_id='order-001', pending_op=<PendingOp.NONE: 'NONE'>, sent_mono_ns=10000000000, sent_exchange_ms=1000, acceptance_horizon_mono_ns=11000000000, last_source=<EvidenceSource.QUERY: 'Q'>, last_exchange_ms=1100, last_observed_mono_ns=12000000000, verification_due_mono_ns=None, expiry_reason_raw=None).state
+E        +  and   <OrderState.UNKNOWN: 'UNKNOWN'> = S.UNKNOWN
+
+tests/unit/execution/test_order_table.py:445: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_order_table.py::test_o15_unknown_native_enum_is_unknown_not_success
+1 failed, 3 passed in 0.20s

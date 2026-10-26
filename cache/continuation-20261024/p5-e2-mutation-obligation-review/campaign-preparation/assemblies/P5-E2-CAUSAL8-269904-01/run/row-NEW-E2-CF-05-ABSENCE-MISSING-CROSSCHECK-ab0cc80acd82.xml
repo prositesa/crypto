@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="0.181" timestamp="2026-10-26T06:18:26.918436+00:00" hostname="12cc5962b751"><testcase classname="tests.unit.execution.test_order_table" name="test_matching_own_all_orders_row_refutes_an_otherwise_complete_absence" time="0.002"><failure message="AssertionError: assert &lt;OrderState.ABSENT: 'ABSENT'&gt; is &lt;OrderState.UNKNOWN: 'UNKNOWN'&gt;&#10; +  where &lt;OrderState.ABSENT: 'ABSENT'&gt; = OrderRecord(scope=VenueScope(book=&lt;RiskBook.LIVE: 'LIVE'&gt;, venue_id=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;), key=InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT'), family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;, client_id='entL0000000000000000000000000000', quantity=Decimal('10'), settle_window_ns=1000000000, fills_cursor='cursor-before-dispatch', pre_dispatch_position=VenuePosition(scope=VenueScope(book=&lt;RiskBook.LIVE: 'LIVE'&gt;, venue_id=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;), key=InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT'), family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;, signed_quantity=Decimal('0'), qty_unit=&lt;QuantityUnit.BASE: 'BASE'&gt;, entry_price=None, mark_price=None, liquidation_price=None, leverage=None, margin_type=&lt;MarginType.ISOLATED: 'ISOLATED'&gt;, margin_asset='USDT', unrealized_pnl=None, update_time_ms=None), state=&lt;OrderState.ABSENT: 'ABSENT'&gt;, cumulative_quantity=Decimal('0'), order_id=None, pending_op=&lt;PendingOp.NONE: 'NONE'&gt;, sent_mono_ns=10000000000, sent_exchange_ms=1000, acceptance_horizon_mono_ns=11000000000, last_source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None).state&#10; +  and   &lt;OrderState.UNKNOWN: 'UNKNOWN'&gt; = S.UNKNOWN">def test_matching_own_all_orders_row_refutes_an_otherwise_complete_absence() -&gt; None:
+        own = order(S.UNKNOWN)
+        facts = absence(own)
+        absent, _ = machine.apply_evidence(own, facts)
+        assert absent.state is S.ABSENT
+        matched = VenueOrder.model_validate(snapshot(own), strict=True)
+        assert matched.client_id == own.client_id
+        assert matched.order_id == ORDER_ID
+        assert matched.ownership is Ownership.OWN
+        present = replace(
+            facts.all_orders,
+            result=VenueResult(classify_read_outcome(http_status=200), (matched,)),
+        )
+        with_order = replace(facts, all_orders=present)
+        # All other native read/context facts are byte-for-byte values from the same bundle.
+        assert replace(with_order, all_orders=facts.all_orders) == facts
+        changed, effects = machine.apply_evidence(own, with_order)
+&gt;       assert changed.state is S.UNKNOWN
+E       AssertionError: assert &lt;OrderState.ABSENT: 'ABSENT'&gt; is &lt;OrderState.UNKNOWN: 'UNKNOWN'&gt;
+E        +  where &lt;OrderState.ABSENT: 'ABSENT'&gt; = OrderRecord(scope=VenueScope(book=&lt;RiskBook.LIVE: 'LIVE'&gt;, venue_id=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;), key=InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT'), family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;, client_id='entL0000000000000000000000000000', quantity=Decimal('10'), settle_window_ns=1000000000, fills_cursor='cursor-before-dispatch', pre_dispatch_position=VenuePosition(scope=VenueScope(book=&lt;RiskBook.LIVE: 'LIVE'&gt;, venue_id=&lt;VenueId.BINANCE: 'BINANCE'&gt;, segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;), key=InstrumentKey(segment=&lt;ContractVenue.USD_M: 'USD_M'&gt;, symbol='BTCUSDT'), family=&lt;ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'&gt;, signed_quantity=Decimal('0'), qty_unit=&lt;QuantityUnit.BASE: 'BASE'&gt;, entry_price=None, mark_price=None, liquidation_price=None, leverage=None, margin_type=&lt;MarginType.ISOLATED: 'ISOLATED'&gt;, margin_asset='USDT', unrealized_pnl=None, update_time_ms=None), state=&lt;OrderState.ABSENT: 'ABSENT'&gt;, cumulative_quantity=Decimal('0'), order_id=None, pending_op=&lt;PendingOp.NONE: 'NONE'&gt;, sent_mono_ns=10000000000, sent_exchange_ms=1000, acceptance_horizon_mono_ns=11000000000, last_source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None).state
+E        +  and   &lt;OrderState.UNKNOWN: 'UNKNOWN'&gt; = S.UNKNOWN
+
+tests/unit/execution/test_order_table.py:1116: AssertionError</failure></testcase></testsuite></testsuites>

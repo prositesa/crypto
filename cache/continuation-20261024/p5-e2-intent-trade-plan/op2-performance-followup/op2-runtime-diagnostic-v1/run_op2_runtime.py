@@ -10,7 +10,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
-BUNDLE_SHA = "47f2f2a05c28ccd599cd857b6096f5dc9e3242822982586da20308582e7836e5"
+BUNDLE_SHA = "2f6e92fef485b49f1540e70ceba8fce5d7b4461998443da04672149b9b538c85"
 
 
 def sha(path):
@@ -87,7 +87,7 @@ def main():
         "acceptance": False,
     }
     if any(release.get(k) != v for k, v in expected.items()):
-        raise ValueError("ROOT release does not match this import-only packet")
+        raise ValueError("ROOT release does not match this OP2 runtime diagnostic packet")
     if (
         sha(archive / "manifest.json") != bundle["manifest_sha256"]
         or sha(archive / "source.zip") != bundle["ZIP_sha256"]

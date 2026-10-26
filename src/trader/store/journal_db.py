@@ -77,23 +77,19 @@ class DbJournal:
     def __init__(self, owner: WriterThread, *, timeout_ms: int) -> None:
         if owner.schema.database_name != "core.db":
             raise ValueError("DbJournal owns the core dispatch metadata ledger")
-        if (
-            type(timeout_ms) is not int
-            or timeout_ms <= 0
-            or owner.settings.busy_timeout_ms > timeout_ms
-        ):
-            raise ValueError("DbJournal requires an explicit writer timeout within its budget")
-        self.owner, self.clock = owner, owner.clock
+        if type(timeout_ms) is not int or timeout_ms <= 0:
+            raise ValueError("DbJournal requires an explicit positive caller wait budget")
+        self.owner, self.clock, self.timeout_ms = owner, owner.clock, timeout_ms
 
     def _io[T](self, operation: Callable[[WriterConnection], T]) -> T:
         try:
-            return self.owner.call(operation)
+            return self.owner.call(operation, wait_timeout_ms=self.timeout_ms)
         except sqlite3.IntegrityError as error:
             code = getattr(error, "sqlite_errorcode", None)
             if code in {sqlite3.SQLITE_CONSTRAINT_UNIQUE, sqlite3.SQLITE_CONSTRAINT_PRIMARYKEY}:
                 raise JournalConflictError("DB_UNIQUE_CONFLICT") from None
             raise SinkFailureError("DB_CONSTRAINT_FAILED") from None
-        except (sqlite3.Error, StoreError, MigrationError, WriterClosedError, OSError):
+        except (sqlite3.Error, StoreError, MigrationError, WriterClosedError, OSError, TimeoutError):
             raise SinkFailureError("DB_WRITE_FAILED") from None
 
     def _row(self, record: DispatchRecord) -> DispatchRow:

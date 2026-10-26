@@ -69,12 +69,21 @@ class WriterThread:
         require_full(self._writer)
         return operation(self._writer)
 
-    def call[T](self, operation: Callable[[WriterConnection], T]) -> T:
+    def call[T](
+        self, operation: Callable[[WriterConnection], T], *, wait_timeout_ms: int | None = None
+    ) -> T:
         if self._closed:
             raise WriterClosedError("WRITER_CLOSED")
+        if wait_timeout_ms is not None and (type(wait_timeout_ms) is not int or wait_timeout_ms <= 0):
+            raise ValueError("native positive writer wait bound required")
         if threading.get_ident() == self._owner:
+            if wait_timeout_ms is not None:
+                raise WriterClosedError("BOUNDED_WRITER_CANNOT_WAIT_ON_ITSELF")
             return self._work(operation)
-        return self._executor.submit(self._work, operation).result()
+        # Timeout bounds this caller only. Do not cancel: EX-16/CP-J1 allow a late
+        # atomic commit which recovery must merge with the emergency key.
+        future = self._executor.submit(self._work, operation)
+        return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
 
     async def run[T](self, operation: Callable[[WriterConnection], T]) -> T:
         if self._closed:

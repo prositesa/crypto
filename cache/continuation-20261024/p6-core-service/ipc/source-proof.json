@@ -1,0 +1,203 @@
+{
+  "schema": "L8-public-IPC-source-five-proof-v1",
+  "status": "SOURCE_FIVE_STATIC_GREEN_NATIVE_UNRUN_INDEPENDENT_INTEGRATED_REVIEW_OPEN",
+  "owner": "e1_guard_final_review; ROOT owns docs/Git/native/config/app/metadata",
+  "utc": "2026-10-26T04:27:51.665936+00:00",
+  "tree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-core-service",
+  "primary": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-design\\PLAN.md",
+    "sha256": "e6e503bad214e0a9ef69984a7ab83d5e0b631719f5b97d20308ca73fd033ddd1",
+    "lines": "L8 388-423 and AMEND6; public channel distinct from future Brain composition"
+  },
+  "before": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-core-service\\ipc\\before.json",
+    "sha256": "9493b23a74963923bbe8dee47d8473d1aaac61d43168e2cb233960d3b3c0f818",
+    "all_five_new": true
+  },
+  "pins": {
+    "src/trader_domain/health_wire.py": "19e64c151ec9fbf221ed4fcbdeb987c8d2c9e74736200b37c0397409a76e3924",
+    "src/trader/sys/service/server.py": "ec1f7c4ddf8ef131748641708613bb7069710d76c2dc2e887c4a56ab22f27d8f",
+    "tests/unit/service/test_health_wire.py": "3b25c4bd42b38b3023effa0f1e1fa249da2bdce5bc808bae645fa6bae0cc7459",
+    "tests/unit/service/test_server.py": "e8a9d9aefe24a6a1d60565166421cdf5a2417231c9c912e286d0ee5ab6eb5a39",
+    "tests/integration/service/test_socket_linux.py": "9116f0277f3fc3d01ad6568eb61abde2e93c54769d4028f9cb3a39f1696e063f"
+  },
+  "static": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-core-service\\ipc\\static-five-r3.json",
+    "sha256": "81b6fb4fc5fc0ced7ae5d3d79b97dc20701dde2720a06bf0af18f5da0e66820b",
+    "final_ruff_check_format_check_mypy5_syntax_GREEN": true,
+    "initial_fix_pass_exit1_historical": "Only formatting/import residuals; final subsequent Ruff/format check0 on the saved current files. Original static-first/r1/r2 retained, not relabeled."
+  },
+  "wire_model_AST_bindings": {
+    "WireError": {
+      "line": 45,
+      "AST_sha256": "f0c088785fe36cdf0d5c94e6e27bd88af31e405d80a9e77c31f01f3f99857f1d"
+    },
+    "_Wire": {
+      "line": 49,
+      "AST_sha256": "88a9959db9e20ee97fca41f8fb752bb8bd792c5658453c28f4bdc770eed7073d"
+    },
+    "CoreHealth": {
+      "line": 62,
+      "AST_sha256": "f911ebe7fd4908387f72f054c78d7099084f81f97836cec66cac281699ef4cad"
+    },
+    "HealthRequest": {
+      "line": 73,
+      "AST_sha256": "c4ebc8ed9bb9be30dec597e10964e871ff579af8b609bfa4de6f24096254f84a"
+    },
+    "_SymbolsRequest": {
+      "line": 79,
+      "AST_sha256": "9f3d8f5c053e861ad2155136170884a63609f917f3f2d926d99ae4a4c03af047"
+    },
+    "SnapshotRequest": {
+      "line": 91,
+      "AST_sha256": "92eb97e3fbcc0de3c77ce8a462ba6a143a75e50fe0808b30c79a8dc67d0e9684"
+    },
+    "SubscribeRequest": {
+      "line": 95,
+      "AST_sha256": "5ca30b5468d1c428f0c6a18781d19c70f85644a856a55d34d83b29f7a4ef3420"
+    },
+    "MarketHealth": {
+      "line": 99,
+      "AST_sha256": "5f2337f996f0f1e25b886f0b3a4ca2f37a39c755fbfea025aa4561f89683dc49"
+    },
+    "MarketRow": {
+      "line": 109,
+      "AST_sha256": "11513832abe56a802101d91b31830ea8590a00fe0345687be80de241423b62fe"
+    },
+    "HealthReply": {
+      "line": 123,
+      "AST_sha256": "bd414a49759a372282de2807f72bca8531c2f14dbc5ef56e6cb49acad062bea2"
+    },
+    "SnapshotReply": {
+      "line": 131,
+      "AST_sha256": "30a726fbb4b72e009893d4172fe4104685fa56f7f17dee892057f89f57ccf88e"
+    },
+    "Subscribed": {
+      "line": 145,
+      "AST_sha256": "e5c966c980ac8aedcb209ed4f35aa767975d61a04276286c305e728c936e595e"
+    },
+    "MarketUpdate": {
+      "line": 151,
+      "AST_sha256": "17f139151d0474fdf1af2870a896f396f0cb144acf587b8d69e115f211dc10d9"
+    },
+    "ErrorReply": {
+      "line": 171,
+      "AST_sha256": "7f89d341667a47ea1b79d96e54194365e4ca4bedfab7d923261e25cfeb2a2989"
+    }
+  },
+  "protocol_contract": {
+    "version": 1,
+    "header_bytes": 4,
+    "max_payload_bytes": 262144,
+    "max_symbols": 64,
+    "verbs": [
+      "health",
+      "market.snapshot",
+      "market.subscribe"
+    ],
+    "codec": "Strict frozen extra-forbid Pydantic, exact native integer version, canonical shared JSON duplicate/float/depth checks, native domain market snapshots/verdicts preserved, re-encode inverse requires exact bytes. No unknown/missing/donated authority fields or permissive model_copy.",
+    "request_lifecycle": "One request per connection; subscribe gets one ack then bounded counted updates. Request-id is bounded; filters explicit unique symbols; stream second input/EOF closes its subscription.",
+    "reply_health": "Only actual composition state codes and public aggregate HubHealth counters; no vault entries/keys, provider/account identity or readiness.",
+    "public_API": "CoreHealth(ts_utc_ns,ts_mono_ns,service_state,store_state,vault_state,preflight_state). CoreServer(hub,health,*,path,socket_gid,allowed_uids=CORE_PEER_UIDS); async start/close; path/active_clients properties. PublicMarketHub matches actual MarketHub.view/health/subscribe_events only."
+  },
+  "server_security": {
+    "actual_peer": "socket.SO_PEERCRED exact3i -> positive pid/nonnegative native uid/gid; check nonempty configured subset0/1002/1003 before readexactly/header/body/hub/health. UID1000/1001/113x never allowed.",
+    "filesystem": "Trusted caller supplies canonical path under validated run_dir. Name itself grants nothing. Verify real/no-symlink ancestor chain, owned parent not group/other writable, only trusted current/root ancestor owners; root sticky /tmp permitted. No mkdir. Exact0660 and explicit group after bind; inode-owned unlink only.",
+    "stale": "Existing file/foreign socket never removed; existing live local socket probed with no body and refused. Only actual ECONNREFUSED plus same owned socket inode and rechecked parent allows stale unlink. Process_guard is required first in ROOT composition.",
+    "shutdown": "Stop listener acceptance, cancel/await owned client tasks and feed getters, close/abort writers concurrently with bounds, then wait_closed (which waits active transports in Python3.14), then unlink only matching owned inode. Serialized idempotent close.",
+    "bounds": {
+      "active_clients": 64,
+      "per_feed_queue": 256,
+      "read_timeout_s": 5,
+      "write_timeout_s": 5,
+      "writer_close_timeout_s": 1,
+      "listener_wait_timeout_s": 1
+    },
+    "no_hub_mutation_or_trading": "No watch/unwatch, REST fetch, credential/signing/store/exec/provider/RootPolicy operation. Callback only public view/health/subscription data; hub lifetime stays ROOT-owned."
+  },
+  "expected_named_NET_rows_for_ROOT": [
+    {
+      "path": "src/trader/sys/service/server.py",
+      "rule": "SCOPE-NET",
+      "detail": "imports socket"
+    },
+    {
+      "path": "src/trader/sys/service/server.py",
+      "rule": "SCOPE-NET",
+      "detail": "calls open_unix_connection"
+    },
+    {
+      "path": "src/trader/sys/service/server.py",
+      "rule": "SCOPE-NET",
+      "detail": "calls start_unix_server"
+    }
+  ],
+  "tests": {
+    "tests/unit/service/test_health_wire.py": {
+      "functions": 10,
+      "source_parameter_cases_not_collected_or_run": 27,
+      "names": [
+        "test_the_public_verb_list_is_exact_and_contains_no_write_path",
+        "test_request_round_trip_retains_the_exact_native_type",
+        "test_version_is_an_integer_one_with_no_bool_or_coercion",
+        "test_untrusted_requests_refuse_unknown_duplicate_missing_or_noncanonical_fields",
+        "test_symbol_filters_are_nonempty_unique_bounded_and_have_no_spaces",
+        "test_size_is_rejected_from_the_header_without_a_body",
+        "test_health_round_trip_preserves_locked_vault_and_unverified_store",
+        "test_snapshot_round_trip_retains_native_records_decimals_and_closed_verdicts",
+        "test_native_model_copy_cannot_smuggle_invalid_version_past_encoder",
+        "test_health_schema_refuses_secret_extra_fields_and_boolean_clocks"
+      ]
+    },
+    "tests/unit/service/test_server.py": {
+      "functions": 13,
+      "source_parameter_cases_not_collected_or_run": 24,
+      "names": [
+        "test_only_the_exact_three_public_roles_can_pass_the_peer_seam",
+        "test_configuration_cannot_widen_the_public_peer_allowset",
+        "test_refused_peer_never_reads_a_body_or_calls_health_or_market",
+        "test_owned_socket_has_exact_mode_group_and_lifecycle",
+        "test_start_preserves_existing_file_and_close_preserves_replaced_inode",
+        "test_unsafe_socket_parent_is_refused_without_creating_an_endpoint",
+        "test_authorized_unit_seam_reads_only_actual_public_native_values",
+        "test_malformed_authorized_request_gets_a_fixed_refusal",
+        "test_stream_disconnect_and_server_cancellation_release_real_feed_tasks",
+        "test_start_preserves_a_live_listener_and_recovers_only_its_owned_stale_socket",
+        "test_idle_partial_header_is_bounded_and_shutdown_releases_it",
+        "test_subscription_reports_actual_bounded_feed_loss_and_refuses_second_request",
+        "test_explicit_nondefault_socket_basename_and_nested_parent_are_supported"
+      ]
+    },
+    "tests/integration/service/test_socket_linux.py": {
+      "functions": 3,
+      "source_parameter_cases_not_collected_or_run": 3,
+      "names": [
+        "test_socketpair_observes_real_kernel_pid_uid_and_gid",
+        "test_actual_kernel_uid_controls_health_before_any_request_body",
+        "test_phase3_recorded_frames_reach_the_actual_local_socket_client"
+      ]
+    }
+  },
+  "verification_limits": {
+    "new_native_or_pytest_runs": 0,
+    "unit_seam_positive_not_real_allowed_UID_acceptance": true,
+    "ordinary_Linux_UID1000_must_run_actual_refusal_branch": "Integration socketpair checks actual kernel pid/uid/gid. Real listener integration has no authpatch/skip; actual UID decides. Default UID1000 branch proves no body/no provider reads, not a positive authenticated result.",
+    "ROOT_required_real_allowed_UID_positive": "Run exact frozen integration source under actual allowed0/1002/1003 with genuine peer credentials; separate source-bound packet needed before claiming positive. Root-core1001->portal1002 composition remains distinct proof.",
+    "recorded_scope": "Actual Phase3 recorded decoder/MarketHub running over existing recorded in-process transport -> real AF_UNIX client. This is not live venue TCP/WS traffic or Router deployment. Positive socket data is asserted only when actual process UID is allowed.",
+    "full_L8_or_Phase6_acceptance": false,
+    "independent_review": "OPEN: own source/static proof is not independent integrated batch closure."
+  },
+  "next": "ROOT freeze coherent source with own config/app/metadata and disjoint diagnostics relocation; source-qualified integrated review +FIRST new unit/integration/realUID packet +required authoritative gates. Do not infer productionRootPolicy/brain handshake/provider readiness or L8 acceptance from these files.",
+  "actions": {
+    "only_tracked_files_written": [
+      "src/trader_domain/health_wire.py",
+      "src/trader/sys/service/server.py",
+      "tests/unit/service/test_health_wire.py",
+      "tests/unit/service/test_server.py",
+      "tests/integration/service/test_socket_linux.py"
+    ],
+    "tracked_Git_docs_mutations": 0,
+    "native_Docker_pytest_provider_network_calls": 0,
+    "extra_test_init_files": "ROOT owns/created both; not edited by this agent"
+  }
+}

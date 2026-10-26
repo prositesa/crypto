@@ -1,0 +1,41 @@
+{
+  "schema": "L8-public-IPC-source-five-ready-v1",
+  "status": "FROZEN_SOURCE_STATIC_GREEN_READY_FOR_ROOT_NATIVE_AND_INTEGRATED_REVIEW",
+  "tree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-core-service",
+  "pins": {
+    "src/trader_domain/health_wire.py": "19e64c151ec9fbf221ed4fcbdeb987c8d2c9e74736200b37c0397409a76e3924",
+    "src/trader/sys/service/server.py": "ec1f7c4ddf8ef131748641708613bb7069710d76c2dc2e887c4a56ab22f27d8f",
+    "tests/unit/service/test_health_wire.py": "3b25c4bd42b38b3023effa0f1e1fa249da2bdce5bc808bae645fa6bae0cc7459",
+    "tests/unit/service/test_server.py": "e8a9d9aefe24a6a1d60565166421cdf5a2417231c9c912e286d0ee5ab6eb5a39",
+    "tests/integration/service/test_socket_linux.py": "9116f0277f3fc3d01ad6568eb61abde2e93c54769d4028f9cb3a39f1696e063f"
+  },
+  "proof_sha256": "90d262e3b800f19504df47129d09af2ec5b6ff753110abf97797f65f0580f63e",
+  "static_sha256": "81b6fb4fc5fc0ced7ae5d3d79b97dc20701dde2720a06bf0af18f5da0e66820b",
+  "test_source_cases": {
+    "tests/unit/service/test_health_wire.py": 27,
+    "tests/unit/service/test_server.py": 24,
+    "tests/integration/service/test_socket_linux.py": 3
+  },
+  "NET_grants_needed": [
+    {
+      "path": "src/trader/sys/service/server.py",
+      "rule": "SCOPE-NET",
+      "detail": "imports socket"
+    },
+    {
+      "path": "src/trader/sys/service/server.py",
+      "rule": "SCOPE-NET",
+      "detail": "calls open_unix_connection"
+    },
+    {
+      "path": "src/trader/sys/service/server.py",
+      "rule": "SCOPE-NET",
+      "detail": "calls start_unix_server"
+    }
+  ],
+  "actual_native_runs": 0,
+  "independent_review_closed": false,
+  "full_L8_or_Phase6_accepted": false,
+  "source_concurrency_ended_for_author": true,
+  "next_owner": "ROOT commits/freezes coherent source and releases actual native checks; author will only change these5 again upon explicit concrete failure or review finding."
+}

@@ -1,0 +1,63 @@
+{
+ "label": "P6-L9-COHERENT-ARCH-FIRST",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8"
+ ],
+ "started_utc": "2026-10-26T18:46:27.130089+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 139044,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 15.0,
+   "tail": "{\"files\": 1482, \"directories\": 153, \"skipped\": 0}",
+   "files": 1482,
+   "directories": 153,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 202.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1228
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+      "kind": "failed",
+      "fingerprint": "74b650e435f503d7b9461bafaab4f3b1a110256584a0fcd6d8a775287ea42ff8",
+      "lines": [
+       "E       assert [\"tests/unit/deploy/test_entrypoint_static.py:N [ENC-3] .write_text(): encoding 'ascii'\", \"tests/unit/deploy/test_entrypoint_static.py:N [ENC-3] .write_text(): encoding 'ascii'\"] == []",
+       "E",
+       "E         Left contains 2 more items, first extra item: \"tests/unit/deploy/test_entrypoint_static.py:N [ENC-3] .write_text(): encoding 'ascii'\"",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     'tests/unit/deploy/test_entrypoint_static.py:N [ENC-3] .write_text(): '",
+       "E         +     \"encoding 'ascii'\",",
+       "E         +     'tests/unit/deploy/test_entrypoint_static.py:N [ENC-3] .write_text(): '",
+       "E         +     \"encoding 'ascii'\",",
+       "E         + ]"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

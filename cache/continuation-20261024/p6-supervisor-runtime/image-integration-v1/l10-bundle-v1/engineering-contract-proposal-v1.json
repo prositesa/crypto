@@ -1,0 +1,44 @@
+{
+  "status": "ENGINEERING_CONTRACT_PROPOSAL_V1_ROOT_WILL_APPEND_EXISTING_L10_PLAN",
+  "owner": "/root/phase8_gemini/e2_nested_review",
+  "normative": "canonical .cache/linux-design/PLAN.md:482-502",
+  "scope": "Only manifest/archive validation + deterministic prebuilt packer + nonexecuted offlinebuild CLI/function; no installer/activation/COPY/service producer/attestation",
+  "format": 1,
+  "manifest_fields": [
+    "format",
+    "project_name",
+    "version",
+    "source{commit,dirty,tree_sha256}",
+    "source_date_epoch",
+    "built_utc",
+    "target{python,platform}",
+    "lock{name,sha256,size}",
+    "project{name,sha256,size}",
+    "wheels[{name,sha256,size}]",
+    "image_min",
+    "schemas{core.db:{min,max},market.db:{min,max}}"
+  ],
+  "no_defaults": "Targetglibcbaseline, sourceidentity/epoch, image_min andschema ranges requiredexplicitinputs. No current DBversion fabricated. Current actualpyproject trader-desktop0.0.0.dev0 andno project.scripts are statically authoritative for wheelqualification.",
+  "bounds": {
+    "bundle_bytes": 536870912,
+    "member_bytes": 134217728,
+    "archive_members": 256,
+    "manifest_bytes": 65536,
+    "lock_bytes": 1048576,
+    "flat_name_ASCII_bytes": 100,
+    "wheel_members": 20000,
+    "wheel_unpacked_bytes": 268435456,
+    "source_files": 10000,
+    "source_bytes": 268435456,
+    "epoch_range_UTC": [
+      "1980-01-01",
+      "2100-01-01"
+    ]
+  },
+  "tar": "Strict uncompressed USTAR flatregularfiles only; no prefix/link/PAX/GNU/sparse/duplicates/traversal;512byte blocks, zero padding/trailer. Producer sortedentries, uid/gid0, emptyowner names,0644, explicitfixedepoch.",
+  "target": "cp314 plus explicitmanylinux_2_<baseline>_aarch64. Actual locktargetglibc2.41 and36runtimeaarch64/anywheel filenames max100bytes observed. Purepy3-none-anyproject allowed. WheelABI cp314/cp314 orcp3N<=14/abi3 orpy3/none; onlyany orcompatibleaarch64manylinux tags, no host-derived target.",
+  "lock_to_wheels": "Exact hashpinnedgeneratedlock subset; target-only wheelhouse exactoneperlockedname/version, no extras. Allrequiredwheels included for freshvenv; no invented installedinventory/omission.",
+  "source_wheel_boundary": "Prebuiltprojectwheel requires actualpyprojectmetadata and exactsourcepackagebytes. Completeofflinebuild usesprovidedverifiedsnapshot, callerLinuxsys.executable -I -m pip wheel --no-index --no-deps --no-build-isolation, cleanenv/SOURCE_DATE_EPOCH/fixedsnapshotmtime; author neverexecutes. ROOTownsGit/archive/Linuxcontainer/networknone/doublebuild/native. No build claim from packaging prebuiltbytes.",
+  "actual_package_data_caution": "Current pyproject explicitly lists py.typed only. Qualifier will require actual sourcepackage payloads, so missing source TOML/data in a real wheel fails closed rather than claim runtimeREADY; any necessary packaging metadata repair needs separate ROOTclaim/evidence.",
+  "auth_limits": "Manifest hashes/content identity do not authenticate producer, establish releaseauthority/READY or activate services. Compatibility needs explicitcallerimage/schema facts."
+}

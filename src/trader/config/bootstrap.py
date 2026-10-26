@@ -172,6 +172,25 @@ Directory = Annotated[
     AfterValidator(check_not_in_harness_home),
 ]
 
+_CORE_PEER_UIDS: Final = frozenset({0, 1002, 1003})
+
+
+def _core_peer_uids(value: tuple[int, ...]) -> tuple[int, ...]:
+    if not value or len(set(value)) != len(value) or not set(value) <= _CORE_PEER_UIDS:
+        raise ValueError("core peers must be a nonempty unique subset of 0, 1002 and 1003")
+    return value
+
+
+# The after-validator owns nonempty/unique/allowed semantics after strict item parsing.
+# Generic min_length also emits too_short when every supplied item fails int_type;
+# retain truthful minItems metadata without adding a derived empty-list error.
+CorePeerUids = Annotated[
+    tuple[Annotated[int, Field(strict=True)], ...],
+    Field(json_schema_extra={"minItems": 1}),
+    AfterValidator(_core_peer_uids),
+]
+
+
 _SECTION = ConfigDict(strict=True, extra="forbid", frozen=True)
 
 
@@ -197,13 +216,30 @@ class DashboardSection(BaseModel):
 class IpcSection(BaseModel):
     """``[ipc]``: the kind of the local control channel (SECURITY.md SC-D01).
 
-    ``unix_socket``: the socket ``run_dir/core.sock`` (``BootstrapConfig.ipc_socket_path``);
+    Optional ``socket_path`` is an absolute canonical file below actual ``run_dir``; its
+    default is ``run_dir/core.sock`` (``BootstrapConfig.ipc_socket_path``). Optional
+    ``allowed_peer_uids`` defaults to ``(0, 1002, 1003)`` and accepts only a nonempty unique
+    subset of those root/portal/deploy identities (L8). Text checks never follow symlinks.
     ``loopback_tcp``: a token-protected TCP port on 127.0.0.1.
     """
 
     model_config = _SECTION
 
     kind: IpcKind
+    socket_path: Directory | None = None
+    allowed_peer_uids: CorePeerUids = (0, 1002, 1003)
+
+
+class ServiceSection(BaseModel):
+    """Optional ``[service]``: ``shutdown_timeout_s`` is a strict integer in 1..20, default20.
+
+    Absence keeps the legacy four-table bootstrap valid; the model is always available and
+    frozen. This startup timeout is not a mutable market, risk or live-trading setting.
+    """
+
+    model_config = _SECTION
+
+    shutdown_timeout_s: Annotated[int, Field(strict=True, gt=0, le=20)] = 20
 
 
 class ReleaseSection(BaseModel):
@@ -223,15 +259,18 @@ class BootstrapConfig(BaseModel):
     dashboard: DashboardSection
     ipc: IpcSection
     release: ReleaseSection
+    service: ServiceSection = Field(default_factory=ServiceSection)
 
     def data_path(self) -> Path:
         """``paths.data_dir`` as a ``Path``."""
         return Path(self.paths.data_dir)
 
     def ipc_socket_path(self) -> Path | None:
-        """``run_dir/core.sock`` when ``[ipc] kind`` is ``unix_socket``; None for loopback TCP."""
+        """The validated Unix endpoint, defaulting to ``run_dir/core.sock``; None for TCP."""
         if self.ipc.kind is not IpcKind.UNIX_SOCKET:
             return None
+        if self.ipc.socket_path is not None:
+            return Path(self.ipc.socket_path)
         return Path(self.paths.run_dir) / IPC_SOCKET_NAME
 
 
@@ -257,23 +296,51 @@ def _overlaps(config: BootstrapConfig) -> list[ConfigIssue]:
     return issues
 
 
+def _socket_context(config: BootstrapConfig) -> list[ConfigIssue]:
+    socket = config.ipc.socket_path
+    if socket is None:
+        return []
+    if config.ipc.kind is not IpcKind.UNIX_SOCKET:
+        return [
+            ConfigIssue(
+                IssueKind.CONTRADICTION,
+                "ipc.socket_path",
+                "an explicit socket_path belongs only to unix_socket IPC",
+            )
+        ]
+    if socket == config.paths.run_dir or not is_within(socket, config.paths.run_dir):
+        return [
+            ConfigIssue(
+                IssueKind.CONTRADICTION,
+                "ipc.socket_path",
+                "the Unix socket file must be below the actual paths.run_dir",
+            )
+        ]
+    return []
+
+
 def _socket_fits(config: BootstrapConfig) -> list[ConfigIssue]:
-    """With a Unix socket, ``run_dir/core.sock`` and its NUL fit ``sun_path`` (unix(7))."""
-    socket = config.ipc_socket_path()
-    if socket is None or len(_utf8(str(socket))) < SUN_PATH_MAX:
+    """The explicit or default Unix endpoint and its NUL fit ``sun_path`` (unix(7))."""
+    if config.ipc.kind is not IpcKind.UNIX_SOCKET:
+        return []
+    socket = config.ipc.socket_path
+    field = "ipc.socket_path" if socket is not None else "paths.run_dir"
+    text = (
+        socket if socket is not None else str(PurePosixPath(config.paths.run_dir) / IPC_SOCKET_NAME)
+    )
+    if len(_utf8(text)) < SUN_PATH_MAX:
         return []
     return [
         ConfigIssue(
             IssueKind.CONTRADICTION,
-            "paths.run_dir",
-            f"with [ipc] kind unix_socket the socket run_dir/{IPC_SOCKET_NAME} must fit the "
-            f"{SUN_PATH_MAX} bytes of sun_path with its NUL (unix(7)); choose a shorter run_dir",
+            field,
+            f"the Unix socket path and its NUL must fit {SUN_PATH_MAX} bytes of sun_path (unix(7))",
         )
     ]
 
 
 def _cross_checks(config: BootstrapConfig) -> list[ConfigIssue]:
-    return _overlaps(config) + _socket_fits(config)
+    return _overlaps(config) + _socket_context(config) + _socket_fits(config)
 
 
 def directories_within(config: BootstrapConfig, root: object) -> list[ConfigIssue]:

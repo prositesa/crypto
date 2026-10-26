@@ -212,7 +212,6 @@ DEFERRED_KEYS: Final[tuple[DeferredKey, ...]] = (
         ("runtime.autostart.enabled", True),
         ("runtime.restart.interval_s", 60),
         ("runtime.restart.count", 3),
-        ("runtime.heartbeat.interval_s", 10),
         ("runtime.heartbeat.alert_after_s", 120),
         ("runtime.power.gap_detect_s", 30),
         ("runtime.backup.interval_h", 6),

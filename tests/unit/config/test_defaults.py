@@ -288,6 +288,7 @@ def test_every_registered_default_is_covered_by_a_decision_row() -> None:
     covered |= set(KR1_DEFAULTS)  # Kraken task KR1: typed in from the accepted plan
     covered |= {  # operational numbers of other documents, checked in test_other_defaults
         k.RUNTIME_DB_BUSY_TIMEOUT_MS.name,
+        k.RUNTIME_HEARTBEAT_INTERVAL_S.name,
         k.RUNTIME_DB_WAL_AUTOCHECKPOINT_PAGES.name,
         k.RUNTIME_HARNESS_IDENTITY.name,
         k.RUNTIME_HARNESS_ROOT.name,
@@ -301,6 +302,7 @@ def test_every_registered_default_is_covered_by_a_decision_row() -> None:
 
 def test_other_defaults(settings: Settings) -> None:
     assert settings.values["runtime.db.busy_timeout_ms"] == 5000  # runtime.md 9.2
+    assert settings.values["runtime.heartbeat.interval_s"] == 5  # Linux L8, default cadence
     assert settings.values["runtime.db.wal_autocheckpoint_pages"] == 1000  # runtime.md 9.2, DB-03
     # Linux port plan, section 0: the AI tools run as trader (uid 1000) with home /home/trader.
     assert settings.values["runtime.harness.identity"] == "trader"

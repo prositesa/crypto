@@ -44,6 +44,7 @@ from trader.config.bootstrap import (
     IpcSection,
     PathsSection,
     ReleaseSection,
+    ServiceSection,
     check_directory,
     is_within,
     parse_local_port_range,
@@ -77,10 +78,11 @@ def test_a_valid_file_is_parsed() -> None:
 
 def test_the_schema_holds_paths_port_ipc_kind_and_release_and_nothing_else() -> None:
     """DP section 6: no secret, no key, no limit, no trading setting."""
-    assert set(BootstrapConfig.model_fields) == {"paths", "dashboard", "ipc", "release"}
+    assert set(BootstrapConfig.model_fields) == {"paths", "dashboard", "ipc", "release", "service"}
     assert set(PathsSection.model_fields) == {"data_dir", "backups_dir", "logs_dir", "run_dir"}
     assert set(DashboardSection.model_fields) == {"port"}
-    assert set(IpcSection.model_fields) == {"kind"}
+    assert set(IpcSection.model_fields) == {"kind", "socket_path", "allowed_peer_uids"}
+    assert set(ServiceSection.model_fields) == {"shutdown_timeout_s"}
     assert set(ReleaseSection.model_fields) == {"current"}
 
 
@@ -921,13 +923,20 @@ def example_keys() -> dict[str, set[str]]:
 
 
 def test_the_example_file_names_exactly_the_keys_of_the_schema() -> None:
+    """The legacy example is exact for required fields; L8 optional additions stay pinned."""
     expected = {
         "paths": set(PathsSection.model_fields),
         "dashboard": set(DashboardSection.model_fields),
-        "ipc": set(IpcSection.model_fields),
+        "ipc": set(IpcSection.model_fields) - {"socket_path", "allowed_peer_uids"},
         "release": set(ReleaseSection.model_fields),
     }
     assert example_keys() == expected
+    assert set(IpcSection.model_fields) - example_keys()["ipc"] == {
+        "socket_path",
+        "allowed_peer_uids",
+    }
+    assert set(ServiceSection.model_fields) == {"shutdown_timeout_s"}
+    assert not BootstrapConfig.model_fields["service"].is_required()
 
 
 def test_the_example_file_as_shipped_is_not_a_valid_configuration() -> None:

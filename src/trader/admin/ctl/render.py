@@ -28,9 +28,7 @@ from typing import Final
 from trader.adapters.base.interface import ReadDiagnostics
 from trader.adapters.binance.budget import BAN_MAXIMUM_S, BAN_MINIMUM_S, THROTTLE_DEFAULT_S
 from trader.admin.ctl.exit_codes import EXIT_OK, EXIT_UNVERIFIED, exit_code_for
-from trader.admin.ctl.wiring import ReadKeyInfo
-from trader.config.keys import SEC_EXCHANGE_KEY_MODEL
-from trader.sys.preflight.checks import (
+from trader.admin.ctl.preflight.checks import (
     ANSWER_KEY_MODEL,
     UTC_TEXT_FORMAT,
     figures_text,
@@ -41,15 +39,17 @@ from trader.sys.preflight.checks import (
     recovery_text,
     unknown_value_texts,
 )
-from trader.sys.preflight.facts import ExchangeFacts, PublicFacts, ReadFailure
-from trader.sys.preflight.model import (
+from trader.admin.ctl.preflight.facts import ExchangeFacts, PublicFacts, ReadFailure
+from trader.admin.ctl.preflight.model import (
     CheckResult,
     CheckStatus,
     NotVerified,
     PreflightReport,
     ProbeAnswer,
 )
-from trader.sys.preflight.runner import PublicRun, StatusRun
+from trader.admin.ctl.preflight.runner import PublicRun, StatusRun
+from trader.admin.ctl.wiring import ReadKeyInfo
+from trader.config.keys import SEC_EXCHANGE_KEY_MODEL
 from trader_domain.clock import NS_PER_MS, NS_PER_S, OffsetEstimate, utc_datetime_from_ns
 from trader_domain.exchange_models import (
     AccountConfig,

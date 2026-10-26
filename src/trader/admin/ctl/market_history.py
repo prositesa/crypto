@@ -54,6 +54,9 @@ from trader.admin.ctl.market_render_history import (
     reading_lines,
 )
 from trader.admin.ctl.market_wiring import MarketRuntime
+from trader.admin.ctl.marketcheck import CheckPlan
+from trader.admin.ctl.marketcheck.facts import RestRead
+from trader.admin.ctl.marketcheck.runner import RestReader, observe_hub
 from trader.admin.ctl.output import LineSink
 from trader.admin.ctl.render import finish
 from trader.marketdata.candle_store import CandleSettings, CandleStore, ExchangeNow
@@ -65,9 +68,6 @@ from trader.marketdata.history import (
     tier_of,
 )
 from trader.marketdata.universe import ReferenceRole, reference_symbols
-from trader.sys.marketcheck import CheckPlan
-from trader.sys.marketcheck.facts import RestRead
-from trader.sys.marketcheck.runner import RestReader, observe_hub
 from trader_domain.candles import (
     PAGE_LIMIT,
     SCOPE_TIMEFRAMES,

@@ -12,6 +12,7 @@ import re
 import sys
 import zipfile
 from pathlib import Path, PurePosixPath
+from decimal import Decimal
 
 HERE=Path(__file__).resolve().parent
 CACHE=HERE.parents[2]
@@ -109,7 +110,17 @@ def witness(log,plan,native):
     if control['socket_absent']is not True or control['passive_profile_installed']is not True:
         raise Infra('runtime socket/observer proof absent')
     if value['outer_extra_owned_fds']or value['error_logs']:raise Infra('outer FD/error log proof differs')
-    if value['native_observations']!=plan['expected_observations']:raise Infra('actual snapshot/stream/immutable oracle differs')
+    observed=value['native_observations'];expected=plan['expected_observations']
+    if len(observed)!=len(expected):raise Infra('body oracle count differs')
+    for actual,wanted in zip(observed,expected,strict=True):
+        if set(actual)!=set(wanted):raise Infra('body oracle field set differs')
+        for key,wanted_value in wanted.items():
+            if key in {'bid','ask','bid_qty','ask_qty'}:
+                if not isinstance(actual[key],str)or Decimal(actual[key])!=Decimal(wanted_value):
+                    raise Infra('actual native Decimal value differs')
+            elif actual[key]!=wanted_value:raise Infra('actual snapshot/stream oracle differs')
+    if {k:v for k,v in observed[1].items()if k!='phase'}!={k:v for k,v in observed[3].items()if k!='phase'}:
+        raise Infra('first snapshot changed after subscribed update')
     if value['helper_log']!={'actual_uid':0,'unix_positive_proven':True,'captured_frames_sent_over_tcp':2,'timestamps_unchanged':[1791619656426,1791619661438]}:
         raise Infra('actual SAME-helper log differs')
     if value['recording_file_sha256_before']!=plan['recording_sha256']or value['recording_file_sha256_after']!=plan['recording_sha256']:

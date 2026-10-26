@@ -1,0 +1,139 @@
+{
+  "owner": "ROOT",
+  "source": "269904b03317fcb43a9abdea336fa03fca8595e3",
+  "status": "ACTUAL8_CAUSAL_OBLIGATIONS_ACCEPTED_ON_THIS_SOURCE",
+  "audit_sha256": "46edd84e4d0b10261b421d588d90e62f15c53ef69dd7ddb9ec6805f405c7f5d3",
+  "results_sha256": "2dd583bd7a1bc1cc4c6f49aad867e2929ac3f2fe5f600ad2820f02709b73c271",
+  "host_result_sha256": "5347b2feab741a4019fc3d1a8d86d1acf2e0fa31b413ce6a72859823fb7ac1dc",
+  "rows": [
+    {
+      "id": "E2-KNOWN-GTX-AS-GTD",
+      "accepted_known_or_NEW_causal_obligation": true,
+      "cause": "Actual native GTX plan returns valid GTD request; tif identity assertion135 fails, not refusal/type/setup.",
+      "actual_failed_nodes": [
+        "tests/unit/execution/test_plan.py::test_post_only_is_never_coerced_to_gtd[GTX]"
+      ],
+      "fresh_baseline_mutant_restored_pids": [
+        19,
+        45,
+        48
+      ],
+      "whole_private_restore_and_freshGREEN": true
+    },
+    {
+      "id": "NEW-E2-CF-01-TERMINAL-REGRESSION",
+      "accepted_known_or_NEW_causal_obligation": true,
+      "cause": "Both actual CANCELED and EXPIRED zero-fill states reopen ACKED; terminal-state assertion1060 fails before effects check.",
+      "actual_failed_nodes": [
+        "tests/unit/execution/test_order_table.py::test_native_zero_fill_terminal_is_not_reopened_by_new_zero_fill[CANCELED-CANCELED]",
+        "tests/unit/execution/test_order_table.py::test_native_zero_fill_terminal_is_not_reopened_by_new_zero_fill[EXPIRED-EXPIRED]"
+      ],
+      "fresh_baseline_mutant_restored_pids": [
+        22,
+        51,
+        55
+      ],
+      "whole_private_restore_and_freshGREEN": true
+    },
+    {
+      "id": "NEW-E2-CF-02-CUMULATIVE-DECREASE",
+      "accepted_known_or_NEW_causal_obligation": true,
+      "cause": "Actual cumulative fill decreases2to1; native quantity assertion1094 fails; increasing-fill control survives.",
+      "actual_failed_nodes": [
+        "tests/unit/execution/test_order_table.py::test_fresh_native_partial_query_cannot_lower_cumulative_two_to_one"
+      ],
+      "fresh_baseline_mutant_restored_pids": [
+        41,
+        59,
+        63
+      ],
+      "whole_private_restore_and_freshGREEN": true
+    },
+    {
+      "id": "NEW-E2-CF-03-EQUAL-TIME-Q-S-PRECEDENCE",
+      "accepted_known_or_NEW_causal_obligation": true,
+      "cause": "Actual Q-S row fails541 CANCELED vs ACKED at equal native time; Q-R and R-S also fail same assertion.",
+      "actual_failed_nodes": [
+        "tests/unit/execution/test_order_table.py::test_q_r_s_priority_applies_at_equal_native_order_time[Q-R]",
+        "tests/unit/execution/test_order_table.py::test_q_r_s_priority_applies_at_equal_native_order_time[Q-S]",
+        "tests/unit/execution/test_order_table.py::test_q_r_s_priority_applies_at_equal_native_order_time[R-S]"
+      ],
+      "fresh_baseline_mutant_restored_pids": [
+        29,
+        67,
+        74
+      ],
+      "whole_private_restore_and_freshGREEN": true
+    },
+    {
+      "id": "NEW-E2-CF-04-UNKNOWN-ENUM-AS-ACKED",
+      "accepted_known_or_NEW_causal_obligation": true,
+      "cause": "Actual native UNKNOWN incorrectlyACKED; state assertion445 fails.",
+      "actual_failed_nodes": [
+        "tests/unit/execution/test_order_table.py::test_o15_unknown_native_enum_is_unknown_not_success"
+      ],
+      "fresh_baseline_mutant_restored_pids": [
+        36,
+        81,
+        86
+      ],
+      "whole_private_restore_and_freshGREEN": true
+    },
+    {
+      "id": "NEW-E2-CF-05-ABSENCE-MISSING-CROSSCHECK",
+      "accepted_known_or_NEW_causal_obligation": true,
+      "cause": "Actual matched own order in complete allOrders facts incorrectlyABSENT; state assertion1116 UNKNOWN fails.",
+      "actual_failed_nodes": [
+        "tests/unit/execution/test_order_table.py::test_matching_own_all_orders_row_refutes_an_otherwise_complete_absence"
+      ],
+      "fresh_baseline_mutant_restored_pids": [
+        17,
+        91,
+        93
+      ],
+      "whole_private_restore_and_freshGREEN": true
+    },
+    {
+      "id": "NEW-E2-CF-06-APPROVED-BODY-REWRITE",
+      "accepted_known_or_NEW_causal_obligation": true,
+      "cause": "Actual first late APPROVED replay input resealed quantity0.001 atstep0.001 changes frozen body; assertion86 changed==own fails. No legal state-changing transition or actual0.031 observed claim.",
+      "actual_failed_nodes": [
+        "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload"
+      ],
+      "fresh_baseline_mutant_restored_pids": [
+        26,
+        95,
+        98
+      ],
+      "whole_private_restore_and_freshGREEN": true
+    },
+    {
+      "id": "NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION",
+      "accepted_known_or_NEW_causal_obligation": true,
+      "cause": "Actual duplicate full DispatchKey re-emits pure DISPATCH_RECORDED instead of DUPLICATE_INTENT at77. No transport/LIVE send claim.",
+      "actual_failed_nodes": [
+        "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1"
+      ],
+      "fresh_baseline_mutant_restored_pids": [
+        26,
+        101,
+        104
+      ],
+      "whole_private_restore_and_freshGREEN": true
+    }
+  ],
+  "accepted_causal_obligations": 8,
+  "historical_original7IDs_UNKNOWN": [
+    "M5-10",
+    "M5-18",
+    "M5-22",
+    "M5-23",
+    "M5-24",
+    "M5-25",
+    "M5-34"
+  ],
+  "historical_alias_or_credit": 0,
+  "new_trials_by_this_review": 0,
+  "independent_actual_batch_review": "pending",
+  "full_E2_or_Phase5_acceptance": false
+}

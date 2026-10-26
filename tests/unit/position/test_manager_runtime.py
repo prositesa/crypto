@@ -38,10 +38,12 @@ from trader.positions.manager import (
     PositionManager,
 )
 from trader_domain.clock import NS_PER_S
-from trader_domain.contract_family import ContractVenue
 from trader_domain.manage_vocab import (
+    ContinuousFundingFacts,
     EvidenceKind,
     ExitCategory,
+    FundingModel,
+    HoldNote,
     ManageAction,
     ReviewDirective,
     ReviewOutcome,
@@ -188,6 +190,7 @@ def _trade() -> ManagedTrade:
         trade_ref=TRADE_ID,
         entry=entry,
         profile=make_profile(trail=TrailSpec(exchange_trail=False)),
+        funding_model=FundingModel.DISCRETE,
         filters=make_filters(),
         fill_ns=FILL_NS,
         entry_client_id=CLIENT_ORDER_ID,
@@ -690,16 +693,11 @@ def test_clock_regression_and_future_facts_never_dispatch() -> None:
     asyncio.run(scenario())
 
 
-def test_kraken_discrete_funding_facts_are_not_misapplied_to_continuous_model() -> None:
+def test_continuous_model_rejects_discrete_facts_without_venue_branching() -> None:
     async def scenario() -> None:
         manager, clock, _, execution, _ = _runtime()
         trade = _trade()
-        trade = replace(
-            trade,
-            entry=trade.entry.model_copy(
-                update={"venue": ContractVenue.KRAKEN_PF, "symbol": "PF_XBTUSD"}
-            ),
-        )
+        trade = replace(trade, funding_model=FundingModel.CONTINUOUS_HOURLY)
         await manager.open(trade)
         event = _event()
         with pytest.raises(ValueError, match="continuous hourly"):
@@ -922,5 +920,62 @@ def test_corrupted_native_risk_enum_cannot_be_coerced_before_execution(
             await manager.handle(_event())
         assert not execution.calls
         assert manager.snapshot(TRADE_ID).pending[0].state is DispatchState.PREPARED
+
+    asyncio.run(scenario())
+
+
+def test_continuous_funding_publication_dispatches_close_through_real_management_ports() -> None:
+    async def scenario() -> None:
+        manager, clock, _, execution, _ = _runtime()
+        await manager.open(replace(_trade(), funding_model=FundingModel.CONTINUOUS_HOURLY))
+        publication = ContinuousFundingFacts(
+            adverse_paid_since_entry_usd=D("4.9"),
+            adverse_unrealised_usd=D(0),
+            relative_rate=D("0.0001"),
+            relative_rate_prediction=D("0.0001"),
+            min_relative_rate=D("-0.005"),
+            max_relative_rate=D("0.005"),
+            published_ns=clock.now,
+            next_publication_ns=clock.now + HOUR_NS,
+        )
+        event = _event(kind=EventKind.FUNDING, mark="100")
+        result = await manager.handle(
+            replace(event, facts=replace(event.facts, funding=publication))
+        )
+        assert result.decision is not None
+        assert result.decision.steps[0].reason.value == "FUNDING_AVOIDANCE"
+        assert execution.calls[0].intent.action is IntentAction.CLOSE
+        assert execution.calls[0].source == "SYSTEM"
+        assert execution.calls[0].step.quantity == D(10)
+        assert not result.closed
+
+    asyncio.run(scenario())
+
+
+def test_missing_continuous_publication_is_unknown_and_other_triggers_do_not_replay_it() -> None:
+    async def scenario() -> None:
+        manager, clock, _, execution, _ = _runtime()
+        await manager.open(replace(_trade(), funding_model=FundingModel.CONTINUOUS_HOURLY))
+        result = await manager.handle(_event(kind=EventKind.FUNDING, mark="100"))
+        assert result.decision is not None
+        assert HoldNote.FUNDING_UNKNOWN in result.decision.notes
+        assert not execution.calls
+        publication = ContinuousFundingFacts(
+            adverse_paid_since_entry_usd=D(10),
+            adverse_unrealised_usd=D(0),
+            relative_rate=D("0.0001"),
+            relative_rate_prediction=D("0.0001"),
+            min_relative_rate=D("-0.005"),
+            max_relative_rate=D("0.005"),
+            published_ns=clock.now,
+            next_publication_ns=clock.now + HOUR_NS,
+        )
+        event = _event(sequence=1, kind=EventKind.MARK, mark="100")
+        result = await manager.handle(
+            replace(event, facts=replace(event.facts, funding=publication))
+        )
+        assert result.decision is not None
+        assert ManageAction.CLOSE not in result.decision.action_set()
+        assert not execution.calls
 
     asyncio.run(scenario())

@@ -1,0 +1,27 @@
+{
+  "status": "FROZEN_OWN2_STATIC_GREEN_FIRST_NATIVE_PENDING",
+  "source": {
+    "deploy/router/supervisor.py": {
+      "sha256": "490ceaa0b980315e94156e589143a01acd10b1cd30b781640c2ae261210f3a30",
+      "bytes": 41484,
+      "lines": 1087
+    },
+    "tests/unit/deploy/test_supervisor.py": {
+      "sha256": "75c4f429960a9a85b56abd479c064ede4a7f30cb5ec24ff8f2563d659ec65bc8",
+      "bytes": 27542,
+      "lines": 730
+    }
+  },
+  "source_proof_sha256": "bd0f90e65ff4b034b228953aab8c0ed31f5b75ec8bf3f024f7304a923ca21ef5",
+  "selection_sha256": "a8748ed24b900b7d1f1bacca546c99dd5b29de22dd1d1233471ca3fd042cfb61",
+  "api_integration_sha256": "a85e0b001848a273c8fb14ce42b7b9307a3e5e55dffd39c6310d449e733efd85",
+  "coverage_sha256": "b9161170c4725500ae6391d44fb7889e1e767035bfeda467b7651f8e1be6a2d5",
+  "ROOT_parallel_dependency_receipt_sha256": "e8ced9ac60d2505fb5aa21b63f9c29610297aefc794387737d35986fad1b0e8e",
+  "native_runs_by_author": 0,
+  "static_test_rows_not_collection": 42,
+  "next": "ROOT reviews packet, commits/freezes OWN2 with exact actualRoot4/doc inputs, runs first tests/unit/deploy/test_supervisor.py on official Linux UID1000, retains first raw outcome. No source/image/gate readiness upgrade from staticchecks",
+  "unmet": "IMAGE/shell/release/portal/registry delivery/C1-C7/kernel and fullgates/integratedreview/deployment remainOPEN",
+  "full_L9": "OPEN",
+  "Phase6": "OPEN",
+  "router": "All realrouter actions deferred until explicit user home-return"
+}

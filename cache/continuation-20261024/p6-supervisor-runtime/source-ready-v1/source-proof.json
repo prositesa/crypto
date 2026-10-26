@@ -1,0 +1,101 @@
+{
+  "status": "OWN2_FROZEN_STATIC_GREEN_ACTUAL_PARALLEL_INPUTS_QUALIFIED_NATIVE_PENDING",
+  "worker": "phase9_ensemble",
+  "managed_tree": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-supervisor-runtime\\CRYPTO",
+  "branch": "codex/p6-supervisor-runtime",
+  "ROOT_claim_start": "03b7005d4ecf175a5cba3aaf4dd1434d839e3270",
+  "ROOT_claim_main": "7af968bde",
+  "ROOT_sync_release": "36663 actual main7af968bd/up9/down0/conflicts0/WIP2/backup4",
+  "ROOT_current_head_receipt": "974545a37 HANDOFF-only afterRoot4",
+  "dependencyPR23": "UNMERGED; fullphase/dependency debt not waived",
+  "baseline": {
+    "head": "58fe764d0f197240113217bdd74c5b38dc5a63df",
+    "file_count": 1471,
+    "manifest_sha256": "d4d5af6157719456b310d3fc21e52085e7c9ea313cf799bf864f6df888887888",
+    "archive_sha256": "6e28f88504b36988e2ab022f291740543de60abb1f9dee480ad5c7c04a5467f4"
+  },
+  "owned_files": {
+    "deploy/router/supervisor.py": {
+      "sha256": "490ceaa0b980315e94156e589143a01acd10b1cd30b781640c2ae261210f3a30",
+      "bytes": 41484,
+      "lines": 1087
+    },
+    "tests/unit/deploy/test_supervisor.py": {
+      "sha256": "75c4f429960a9a85b56abd479c064ede4a7f30cb5ec24ff8f2563d659ec65bc8",
+      "bytes": 27542,
+      "lines": 730
+    }
+  },
+  "NEW_files_absent_from_baseline_manifest": [
+    "deploy/router/supervisor.py",
+    "tests/unit/deploy/test_supervisor.py"
+  ],
+  "frozen_bytes_match_current": true,
+  "tracked_input_comparison": {
+    "path": "complete-dependency-compare.json",
+    "sha256": "f5fc9e02f89e41a23b888e666d8b5510f7f1ffb385cea3c9af12f4eaf6dfe1c5",
+    "unchanged_vs58fe": 1465,
+    "qualified_ROOT_OWN4": 4,
+    "declared_docs_exceptions": [
+      "docs/HANDOFF.md",
+      "docs/spec/readme-answers.md"
+    ],
+    "unexplained_changes": 0,
+    "other_product_config_grant_lock_gate_inputs_held": true,
+    "Root4_receipt_sha256": "e8ced9ac60d2505fb5aa21b63f9c29610297aefc794387737d35986fad1b0e8e"
+  },
+  "stdlib_import_AST": [
+    "__future__",
+    "base64",
+    "ctypes",
+    "fcntl",
+    "json",
+    "math",
+    "os",
+    "random",
+    "re",
+    "resource",
+    "selectors",
+    "signal",
+    "socket",
+    "stat",
+    "struct",
+    "time",
+    "collections",
+    "contextlib",
+    "dataclasses",
+    "enum",
+    "pathlib",
+    "typing",
+    "collections.abc"
+  ],
+  "no_env_reads_in_source_AST": true,
+  "syntax_parse_and_compile_only_no_import_or_execution": true,
+  "worktree_cache_exists": false,
+  "static": {
+    "ruff-qualified.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-supervisor-runtime\\static-v1\\ruff-qualified.txt",
+      "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+    },
+    "format-qualified.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-supervisor-runtime\\static-v1\\format-qualified.txt",
+      "sha256": "97d85b4b6c185a05396e2d09a3c304ff0f7cc77f8b7b7bb7989ec6cd875b3898"
+    },
+    "mypy-qualified.txt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-supervisor-runtime\\static-v1\\mypy-qualified.txt",
+      "sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2"
+    }
+  },
+  "author_native_runs": 0,
+  "original_static_refusals_preserved": [
+    "ruff-initial.txt",
+    "mypy-final.txt",
+    "ruff-final-fix.txt"
+  ],
+  "format_note": "Direct Ruff writes hit Windows ACL AccessDenied. Actual-WT source/config path was formatted via stdin then exact Python file write. Final actual-file Ruff/format-check/mypy allGREEN",
+  "companions": {
+    "selection.json": "a8748ed24b900b7d1f1bacca546c99dd5b29de22dd1d1233471ca3fd042cfb61",
+    "api-integration.json": "a85e0b001848a273c8fb14ce42b7b9307a3e5e55dffd39c6310d449e733efd85",
+    "contract-coverage.json": "b9161170c4725500ae6391d44fb7889e1e767035bfeda467b7651f8e1be6a2d5"
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "status": "PREPARED_NOT_COLLECTED_OR_EXECUTED",
+  "selectors": [
+    "tests/unit/deploy/test_supervisor.py"
+  ],
+  "static_function_count": 27,
+  "static_rows_not_native_collection": 42,
+  "functions": [
+    {
+      "name": "test_restart_backoff_cap_jitter_and_crash_loop",
+      "static_rows": 1
+    },
+    {
+      "name": "test_restart_reset_ten_minutes_and_expire_one_hour",
+      "static_rows": 1
+    },
+    {
+      "name": "test_restart_refuses_invalid_jitter",
+      "static_rows": 4
+    },
+    {
+      "name": "test_restart_refuses_monotonic_regression",
+      "static_rows": 1
+    },
+    {
+      "name": "test_clock_gate_build_mark_stability_and_timeout",
+      "static_rows": 1
+    },
+    {
+      "name": "test_clock_gate_step_back_and_slow_offset_drift_reset_window",
+      "static_rows": 1
+    },
+    {
+      "name": "test_fixed_environment_and_exact_drop_privileges_command",
+      "static_rows": 1
+    },
+    {
+      "name": "test_service_refuses_invalid_supplementary_groups",
+      "static_rows": 3
+    },
+    {
+      "name": "test_fifo_custody_fresh_pipes_and_wipe",
+      "static_rows": 1
+    },
+    {
+      "name": "test_payload_limit_and_opaque_malformed_delivery",
+      "static_rows": 1
+    },
+    {
+      "name": "test_secure_directory_atomic_mode_and_refusals",
+      "static_rows": 1
+    },
+    {
+      "name": "test_heartbeat_native_integer_freshness_and_process_generation",
+      "static_rows": 1
+    },
+    {
+      "name": "test_watchdog_does_not_keep_extending_kill_deadline",
+      "static_rows": 1
+    },
+    {
+      "name": "test_stop_order_and_budgets_are_idempotent",
+      "static_rows": 1
+    },
+    {
+      "name": "test_status_clock_mark_and_clock_gate_use_actual_supplied_inputs",
+      "static_rows": 1
+    },
+    {
+      "name": "test_log_scrubs_key_representations_filters_and_rate_limits",
+      "static_rows": 1
+    },
+    {
+      "name": "test_log_rotation_retains_eight_total_files",
+      "static_rows": 1
+    },
+    {
+      "name": "test_log_records_do_not_split_secret_tokens_or_join_restarts",
+      "static_rows": 1
+    },
+    {
+      "name": "test_control_authorizes_exact_peer_uid_not_group",
+      "static_rows": 4
+    },
+    {
+      "name": "test_control_real_peer_credentials_are_kernel_values",
+      "static_rows": 1
+    },
+    {
+      "name": "test_harden_and_service_launch_refuse_nonroot_before_side_effects",
+      "static_rows": 1
+    },
+    {
+      "name": "test_real_child_has_only_fixed_environment_fd3_fifo_and_no_extra_fds",
+      "static_rows": 1
+    },
+    {
+      "name": "test_real_child_without_key_has_no_fd3_and_exec_failure_is_closed",
+      "static_rows": 1
+    },
+    {
+      "name": "test_declared_core_requires_watchdog_delivery_and_persisted_mark_is_floor",
+      "static_rows": 1
+    },
+    {
+      "name": "test_raw_key_crossing_newlines_and_single_byte_chunks_is_never_logged",
+      "static_rows": 1
+    },
+    {
+      "name": "test_control_actual_socket_closed_verbs_and_frames",
+      "static_rows": 8
+    },
+    {
+      "name": "test_real_exited_child_is_reaped_once_and_applies_exit78_policy",
+      "static_rows": 1
+    }
+  ],
+  "official_first_native_uid": 1000,
+  "meaningful_real_offline_controls": [
+    "Fresh FIFO pipes; fd3 ownership metadata; parent closure; synthetic payload digest only",
+    "Real child fixed environment, fd3/no-key absence, setsid, extra-FD closure, RLIMIT_CORE0",
+    "Fixed exec-failure127 without traceback",
+    "Real waitid WNOWAIT plus waitpid reaping exactly once and exit78 policy",
+    "Real Unix socket dispatch/framing and actual SO_PEERCRED observation"
+  ],
+  "not_claimed": "No privileged IMAGE UID/cap/proc/C1-C7/stop timing or native pass by author"
+}

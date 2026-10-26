@@ -1,0 +1,46 @@
+{
+  "status": "Atomic private status.json every5s: process metadata only; RUNNING denotes child lifetime, no health/READY/auth/trading verdict",
+  "activation": [
+    "Future IMAGE caller uses take_root_key(3) before other key handling; root/dumpable0/corelimit0/subreaper then FIFO custody/closure",
+    "IMAGE creates canonical SafeDirectory handles: run/logs uid0, state and heartbeat uid1001. Supervisor does not create or repair the layout",
+    "Provide trusted ServiceSpec declarations, sshd first; core_service is exact guarded L8 command. Portal argv and current-release declaration are future trusted inputs, never socket fields",
+    "Supply release built_utc epoch ns and explicit positive watchdog_poll_s. No registry key/default name has been invented",
+    "Construct LogSink(log_directory,keys,stdout), Supervisor(...), listen(actual_supctl_gid), serve(), close(); caller closes its SafeDirectory handles"
+  ],
+  "core_command": "release/venv/bin/python -I -B -m trader.sys.service --bootstrap PATH --vault-key-fd 3",
+  "fixed_env": [
+    "PATH",
+    "LANG=C.UTF-8",
+    "TZ=UTC",
+    "PYTHONUTF8=1",
+    "HOME"
+  ],
+  "privileges": "setpriv uid/gid1001 or1002; explicit numeric --groups or --clear-groups; no-new-privs; bounding/inheritable/ambient caps all removed; prlimit core0/nproc",
+  "supplementary_group_handoff": "IMAGE must supply actual coresock membership needed by native Core socket ownership. No assumed GID or ambient root supplementary group",
+  "control": {
+    "path": "explicit run_dir/control.sock",
+    "peers_uids": [
+      0,
+      1003
+    ],
+    "mode": "0660 root:supctl",
+    "frames": [
+      "{\"verb\":\"status\"} LF",
+      "{\"verb\":\"restart\",\"service\":\"sshd|core|portal\"} LF"
+    ],
+    "unsupported": "No argv/env/release/config/trading/auth/proof verbs",
+    "bounds": "1024bytes, closed fields, duplicate-key refusal,1s read timeout"
+  },
+  "explicit_implementation_choices_for_peer_review": {
+    "clock_offset_tolerance_ns": 1000000000,
+    "clock_semantics": "30s against one stable offset anchor; backwards step resets; timeout600 flagged",
+    "host_clock": "Two explicit NativeClock noqa TID251 sites because this stdlib IMAGE tool cannot import trader_domain; ROOT reviews metadata integration separately",
+    "jitter": "Random fraction[0,1], delay base*(1+jitter)/2, min1/max300; source injectable for deterministic tests",
+    "unexpected_exit_count": "All unexpected exits including78 count in1h; >10 overrides78 to15min; requested control restarts are not crashes",
+    "logs": "8 total files=current+7 archives,16MiB each, private0600;20stdout lines/min/service",
+    "watchdog": "Strictly older than60s; equality fresh. Missing/invalid/future/pre-generation/native-bool/string stamps are stale after startup grace. Polling supplied explicitly",
+    "shutdown": "TERM portal/core25s then descendants including detached sessions3s thenKILL; subreaper, pidfd identities, held-zombie process-group kill thenwaitpid"
+  },
+  "standalone_cli": "Nonzero refusal until IMAGE/release integration; no silent no-op launch",
+  "limitations": "Owned bytearray wipe does not guarantee erasure of Python temporaries, scrubber immutable copies or kernel pipe memory. Known key forms are scrubbed, no inference of arbitrary unknown transformations"
+}

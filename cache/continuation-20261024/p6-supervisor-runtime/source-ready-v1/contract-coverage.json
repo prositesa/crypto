@@ -1,0 +1,91 @@
+{
+  "status": "SOURCE_IMPLEMENTED_TESTS_PREPARED_NATIVE0_FULL_L9_OPEN",
+  "plan": ".cache/linux-design/PLAN.md429-480",
+  "implemented_rows": {
+    "services/fixedenv/uid-gid/groups/caps/limits": "ServiceSpec/core_service/_fork_exec/_child_exec/Supervisor.start; actual kernel UID/caps qualification pending",
+    "fresh Core fd3": "take_root_key/harden_root/KeyPayload; opaque L6 payload forwarded to native parser, never env/argv/disk",
+    "backoff1..300/jitter/reset10min/crash>10perhour15min/78fiveMin": "RestartPolicy/_reap/_exited",
+    "watchdog60 TERM/KILL/restart": "heartbeat_fresh/_watchdog/_terminate/tick; registry delivery explicitly OPEN",
+    "clock maxbuild/persist mark minute/stable30/timeout10minflag": "ClockGate/tick/NativeClock",
+    "TERM25+3/KILL/reaping": "stop/_stop_tick/_reap/_abort/serve/_descendants/_signal_descendants",
+    "logs16MiBx8/stripCRcontrols/warning+state20permin": "LogSink/mask_chunk/_feed_log/_drain; known raw key bytes masked before line splitting even across chunks/LF",
+    "root/deploy control/status5s": "peer_allowed/listen/_control_request/status/tick"
+  },
+  "every_unimplemented_or_unqualified_row": [
+    {
+      "row": "users1001/1002/1003/coresock/supctl",
+      "owner": "ROOT IMAGE",
+      "status": "OPEN; no account/group/Dockerfile edits"
+    },
+    {
+      "row": "/data ownership/modes",
+      "owner": "ROOT IMAGE",
+      "status": "OPEN; verifies supplied paths, never repairs IMAGE layout"
+    },
+    {
+      "row": "shell topcopy+unset TRADER_VAULT_KEY/_NEXT; DEPLOY_KEY validation",
+      "owner": "ROOT shell",
+      "status": "OPEN; no entrypoint edit, credentials/file reads"
+    },
+    {
+      "row": "PID1 dash fd3 handoff/TERM35/fallback0.1.2",
+      "owner": "ROOT shell",
+      "status": "OPEN; retained PID1/StrictModes/SSH untouched"
+    },
+    {
+      "row": "current-release service declaration/buildtime ABI/actual portal entry",
+      "owner": "ROOT L10/IMAGE",
+      "status": "OPEN; absent exact schema/portal entrypoint not invented"
+    },
+    {
+      "row": "watchdog registry literal name/default/delivery",
+      "owner": "ROOT config/design",
+      "status": "OPEN original prepared gap; positive poll input is not a new registry key"
+    },
+    {
+      "row": "dashboard.host schema/copy",
+      "owner": "ROOT OWN4",
+      "status": "QUALIFIED_PARALLEL_DEPENDENCY; actual4pins held; ROOT39PASS and independent e7fb reported, not rerun"
+    },
+    {
+      "row": "portal TLS P256 SAN172.31.0.2/fingerprint",
+      "owner": "ROOT portal/IMAGE",
+      "status": "OPEN outside OWN2"
+    },
+    {
+      "row": "wrappers root-only/proc1 env/setpriv/fd3",
+      "owner": "ROOT shell",
+      "status": "OPEN outside OWN2; no /proc1/environ read"
+    },
+    {
+      "row": "health.sh liveness only",
+      "owner": "ROOT shell",
+      "status": "OPEN no script/readiness fabricated"
+    },
+    {
+      "row": "image0.2.0 install/build/packages/Node+AI readiness",
+      "owner": "ROOT IMAGE/gate",
+      "status": "OPEN 0.1.2 image source held"
+    },
+    {
+      "row": "C1-C7/proc/UID/key leak/missing-malformed-wrongkey/kill50/rotation/_NEXT",
+      "owner": "ROOT first native and IMAGE arm64",
+      "status": "OPEN; no native/container runs by author"
+    },
+    {
+      "row": "actual PID1 catches/signals/budget/orphans/sshd isolation/log filter",
+      "owner": "ROOT IMAGE native",
+      "status": "OPEN source and tests prepared only"
+    },
+    {
+      "row": "gates(a)(b)(c)/independent integrated review/PR23 dependency merge/release/deploy",
+      "owner": "ROOT",
+      "status": "OPEN wholeL9/Phase6; all router activity deferred until explicit home return"
+    }
+  ],
+  "author_native_runs": 0,
+  "docker_calls": 0,
+  "provider_calls": 0,
+  "router_calls": 0,
+  "Git_calls": 0
+}

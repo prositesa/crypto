@@ -244,6 +244,7 @@ def test_prepare_before_risk_and_submit_ack_does_not_move_actual_stop() -> None:
         assert len(risk.calls) == len(execution.calls) == 1
         command = execution.calls[0]
         assert command.source == "SYSTEM"
+        assert command.parent_decision_id == _trade().entry.decision_id
         assert command.step.stop == D("100.27")
         assert command.intent.action is IntentAction.MOVE_PROTECTION
         assert command.intent.authority_ref is None
@@ -853,8 +854,8 @@ def test_corrupted_native_entry_is_not_rescued_by_official_json_serialization(fi
         else:
             original = getattr(trade.entry, field)
             object.__setattr__(trade.entry, field, original.value)
-        # Capture diagnostics as ordinary runtime warnings; rejecting a malformed
-        # native object must not depend on pytest's warnings-as-errors policy.
+        # The required rejection is a native type/schema error, rather than
+        # a diagnostic warning promoted to an exception by pytest.
         with (
             warnings.catch_warnings(record=True),
             pytest.raises((TypeError, ValueError), match=r"native|corrupt|decimal string"),
@@ -895,5 +896,31 @@ def test_corrupted_native_event_revalidates_nested_values_before_commit(field: s
         assert journal.rows[TRADE_ID] == before
         assert not risk.calls
         assert not execution.calls
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("field", ["decision", "effect"])
+def test_corrupted_native_risk_enum_cannot_be_coerced_before_execution(
+    field: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        manager, _, risk, execution, _ = _runtime()
+        await manager.open(_trade())
+        original = risk.evaluate
+
+        async def corrupted(intent: TradeIntent) -> GateAnswer:
+            answer = await original(intent)
+            object.__setattr__(answer.verdict, field, getattr(answer.verdict, field).value)
+            return answer
+
+        monkeypatch.setattr(risk, "evaluate", corrupted)
+        with (
+            warnings.catch_warnings(record=True),
+            pytest.raises((TypeError, ValueError), match="native"),
+        ):
+            await manager.handle(_event())
+        assert not execution.calls
+        assert manager.snapshot(TRADE_ID).pending[0].state is DispatchState.PREPARED
 
     asyncio.run(scenario())

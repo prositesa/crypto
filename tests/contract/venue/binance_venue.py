@@ -20,6 +20,7 @@ from tests.contract.venue.wire_facts import (
     Clock,
     ModelRefusalError,
     RequestLog,
+    ScriptFill,
     Switches,
     SymbolRules,
     SyntheticSettings,
@@ -28,6 +29,7 @@ from tests.contract.venue.wire_facts import (
     encoded,
     json_bytes,
     number,
+    rule_number,
     text,
 )
 
@@ -52,6 +54,15 @@ class Order:
     modify_id: int | None = None
     queue_revision: int = 0
     algo_id: int | None = None
+    stp: str = "NONE"
+    contract_size: Fraction = Fraction(1)
+
+    def average(self) -> Fraction:
+        if not self.executed:
+            return Fraction(0)
+        if self.segment == "dapi":
+            return self.executed * self.contract_size / self.quote
+        return self.quote / self.executed
 
     def body(self, *, place: bool = False) -> dict[str, object]:
         result: dict[str, object] = {
@@ -72,14 +83,8 @@ class Order:
             "time": self.created_ms,
         }
         if not place:
-            result.update(
-                {
-                    "avgPrice": text(self.quote / self.executed, 8)
-                    if self.executed
-                    else "0.00000000",
-                    "cumQuote": text(self.quote, 8),
-                }
-            )
+            result["avgPrice"] = text(self.average(), 8)
+            result["cumBase" if self.segment == "dapi" else "cumQuote"] = text(self.quote, 8)
         if self.modify_id is not None:
             result["modifyId"] = self.modify_id
         return result
@@ -109,6 +114,7 @@ class Algo:
     status: str = "NEW"
     child_id: int | None = None
     trigger_ms: int = 0
+    activated: bool = False
 
     def body(self) -> dict[str, object]:
         return {
@@ -182,6 +188,7 @@ class FakeBinance:
         self.history: dict[int, list[dict[str, object]]] = {}
         self.fills: list[dict[str, object]] = []
         self.commissions: dict[int, Fraction] = {}
+        self.fill_schedule: dict[str, tuple[ScriptFill, ...]] = {}
         self._requests: deque[tuple[int, int, int]] = deque()
         self._order_id = self._algo_id = self._trade_id = self._listen_id = 0
         self.listenkeys: dict[str, tuple[str, int]] = {}
@@ -438,7 +445,9 @@ class FakeBinance:
         self, request: WireRequest, p: dict[str, str], fault: Fault | None
     ) -> tuple[object, bool]:
         pieces = request.path.split("/")
-        if len(pieces) < 4 or pieces[1] not in {"fapi", "dapi"}:
+        if (len(pieces) != 4 or pieces[1] not in {"fapi", "dapi"}
+                or pieces[2] not in {"v1", "v2", "v3"}
+                or (pieces[2] != "v1" and pieces[-1] != "positionRisk")):
             raise ModelRefusalError(-1100, "Unknown synthetic route")
         segment, leaf = pieces[1], pieces[-1]
         if leaf == "time" and request.method == "GET":
@@ -515,7 +524,16 @@ class FakeBinance:
         self, segment: str, method: str, p: dict[str, str], fault: Fault | None
     ) -> tuple[object, bool]:
         if method == "POST":
-            return self._place(segment, p).body(place=True), True
+            response = p.get("newOrderRespType", "ACK")
+            if response not in {"ACK", "RESULT"}:
+                raise ModelRefusalError(-1100, "Unsupported response type")
+            if p.get("type") == "MARKET" and response == "RESULT" and p.get("newClientOrderId") not in self.fill_schedule:
+                raise ModelRefusalError(-1000, "Synthetic RESULT market needs an explicit fill schedule")
+            order = self._place(segment, p)
+            self._script_placement(order)
+            if response == "ACK":
+                return {"orderId": order.identity, "clientOrderId": order.client_id}, True
+            return order.body(place=True), True
         order = self._find_order(segment, p)
         if method == "GET":
             if fault is not None and fault.kind is FaultKind.QUERY_LAG:
@@ -566,7 +584,7 @@ class FakeBinance:
             raise ModelRefusalError(-1116, "Invalid order type or side")
         if rule.row.get("status") != "TRADING":
             raise ModelRefusalError(-5024, "Symbol not trading")
-        cid = self._cid(self._required(p, "newClientOrderId"))
+        cid = self._cid(p.get("newClientOrderId", f"SYNTHETIC_AUTO_{self._order_id + 1}"))
         if any(
             item.segment == segment
             and item.symbol == symbol
@@ -598,6 +616,9 @@ class FakeBinance:
             and ((side == "BUY" and price >= mark) or (side == "SELL" and price <= mark))
         ):
             raise ModelRefusalError(-5022, "Post Only order will be rejected")
+        stp = p.get("selfTradePreventionMode", "EXPIRE_MAKER")
+        if stp not in {"NONE", "EXPIRE_TAKER", "EXPIRE_MAKER", "EXPIRE_BOTH"}:
+            raise ModelRefusalError(-1100, "Unsupported self trade prevention mode")
         now = self._time()[0]
         self._order_id += 1
         order = Order(
@@ -614,6 +635,8 @@ class FakeBinance:
             now,
             now,
             algo_id=algo_id,
+            stp=stp,
+            contract_size=rule_number(rule.row["contractSize"]) if segment == "dapi" else Fraction(1),
         )
         self.orders[order.identity] = order
         self._remember(order)
@@ -709,23 +732,33 @@ class FakeBinance:
             return
         qty = clamped
         order.executed += qty
-        order.quote += qty * px
+        order.quote += qty * order.contract_size / px if order.segment == "dapi" else qty * px
         order.updated_ms = self._time()[0]
         order.status = "FILLED" if order.executed == order.quantity else "PARTIALLY_FILLED"
         if order.kind == "MARKET" and order.status != "FILLED" and final_market:
             order.status = self.switches.partial_market_final_status
         new_position = position + direction * qty
         old_entry = self.entries.get(key)
+        realized: Fraction | None = Fraction(0)
+        if position * direction < 0:
+            closing = min(abs(position), qty)
+            if old_entry is None:
+                realized = None
+            elif order.segment == "dapi":
+                realized = closing * order.contract_size * (1 / old_entry - 1 / px) * (1 if position > 0 else -1)
+            else:
+                realized = closing * (px - old_entry) * (1 if position > 0 else -1)
         if new_position == 0:
             self.entries[key] = Fraction(0)
         elif position == 0 or position * new_position < 0:
             self.entries[key] = px
         elif position * direction > 0:
-            self.entries[key] = (
-                (abs(position) * old_entry + qty * px) / abs(new_position)
-                if old_entry is not None
-                else None
-            )
+            if old_entry is None:
+                self.entries[key] = None
+            elif order.segment == "dapi":
+                self.entries[key] = abs(new_position) / (abs(position) / old_entry + qty / px)
+            else:
+                self.entries[key] = (abs(position) * old_entry + qty * px) / abs(new_position)
         self.positions[key] = new_position
         self._trade_id += 1
         self.fills.append(
@@ -736,6 +769,7 @@ class FakeBinance:
                 "symbol": order.symbol,
                 "qty": text(qty, 8),
                 "price": text(px, 8),
+                "realizedPnl": None if realized is None else text(realized, 8),
                 "commission": commission,
                 "commissionAsset": commission_asset,
                 "time": order.updated_ms,
@@ -750,7 +784,7 @@ class FakeBinance:
                 event_commission = text(self.commissions[identity], 8)
         self._remember(order)
         self._order_event(
-            order, "TRADE", qty, px, commission=event_commission, commission_asset=commission_asset
+            order, "TRADE", qty, px, commission=event_commission, commission_asset=commission_asset, realized=realized
         )
         if order.algo_id is not None and order.status not in OPEN_STATUSES:
             algo = self.algos[order.algo_id]
@@ -767,6 +801,7 @@ class FakeBinance:
         *,
         commission: str | None = None,
         commission_asset: str | None = None,
+        realized: Fraction | None = Fraction(0),
     ) -> None:
         self.events[order.segment].append(
             {
@@ -781,7 +816,7 @@ class FakeBinance:
                     "f": order.tif,
                     "q": text(order.quantity, 8),
                     "p": text(order.price, 8),
-                    "ap": text(order.quote / order.executed, 8) if order.executed else "0",
+                    "ap": text(order.average(), 8),
                     "sp": "0",
                     "x": execution,
                     "X": order.status,
@@ -801,8 +836,8 @@ class FakeBinance:
                     "ot": order.kind,
                     "ps": "BOTH",
                     "cp": False,
-                    "rp": "0",
-                    "V": "NONE",
+                    "rp": None if realized is None else text(realized, 8),
+                    "V": order.stp,
                     "pm": "NONE",
                     "gtd": 0,
                     **({"M": order.modify_id} if order.modify_id is not None else {}),
@@ -877,7 +912,8 @@ class FakeBinance:
             self.listenkeys[key] = segment, mono
             return {"listenKey": key}
         key = self._required(p, "listenKey")
-        if key not in self.listenkeys or self.listenkeys[key][0] != segment:
+        if (key not in self.listenkeys or self.listenkeys[key][0] != segment
+                or mono - self.listenkeys[key][1] >= 3_600_000_000_000):
             raise ModelRefusalError(-1125, "This listenKey does not exist")
         if method == "PUT":
             self.listenkeys[key] = segment, mono
@@ -964,7 +1000,7 @@ class FakeBinance:
         side = self._required(p, "side")
         if kind not in CONDITIONAL or side not in {"BUY", "SELL"}:
             raise ModelRefusalError(-1116, "Invalid conditional type or side")
-        cid = self._cid(self._required(p, "clientAlgoId"))
+        cid = self._cid(p.get("clientAlgoId", f"SYNTHETIC_ALGO_{self._algo_id + 1}"))
         if any(
             algo.segment == segment
             and algo.symbol == symbol
@@ -1002,8 +1038,11 @@ class FakeBinance:
             if stop
             else (latest <= trigger if side == "BUY" else latest >= trigger)
         )
+        if kind == "TRAILING_STOP_MARKET" and "activatePrice" in p and (
+                (side == "BUY" and activation >= latest) or (side == "SELL" and activation <= latest)):
+            raise ModelRefusalError(self.switches.immediate_trigger_error, "Order would immediately trigger")
         if kind != "TRAILING_STOP_MARKET" and trigger and immediate:
-            raise ModelRefusalError(-2021, "Order would immediately trigger")
+            raise ModelRefusalError(self.switches.immediate_trigger_error, "Order would immediately trigger")
         if not self.switches.two_stops_coexist and any(
             algo.segment == segment
             and algo.symbol == symbol
@@ -1054,6 +1093,10 @@ class FakeBinance:
                     if algo.side == "BUY"
                     else algo.extreme >= algo.activation
                 )
+                if active and not algo.activated:
+                    algo.activated = True
+                    algo.updated_ms = self._time()[0]
+                    self._algo_event(algo)
                 reached = active and (
                     latest >= algo.extreme * (1 + algo.callback_rate / 100)
                     if algo.side == "BUY"
@@ -1102,6 +1145,7 @@ class FakeBinance:
             "newClientOrderId": cid,
             "reduceOnly": "true" if algo.reduce_only or algo.close_position else "false",
             "timeInForce": algo.tif,
+            "selfTradePreventionMode": "NONE",
         }
         if params["type"] == "LIMIT":
             params["price"] = text(algo.price, 8)
@@ -1147,7 +1191,7 @@ class FakeBinance:
                     "tt": algo.trigger_ms,
                     "gtd": 0,
                     "rm": "",
-                    "ia": algo.kind != "TRAILING_STOP_MARKET",
+                    "ia": algo.activated if algo.kind == "TRAILING_STOP_MARKET" else True,
                 },
             }
         )
@@ -1198,10 +1242,10 @@ class FakeBinance:
                             "s": symbol,
                             "pa": "0",
                             "ep": "0",
-                            "cr": "0",
+                            "cr": None,
                             "up": "0",
                             "mt": "isolated",
-                            "iw": "0",
+                            "iw": None,
                             "ps": "BOTH",
                             "bep": "0",
                         }
@@ -1221,3 +1265,55 @@ class FakeBinance:
                 ):
                     self._cancel(order)
         self.external_close(segment, symbol, reason="EXTERNAL_CLOSE")
+
+    def self_trade(self, taker_id: int, maker_id: int) -> None:
+        """Explicit same-owner match script; normal fills never invent a counterparty."""
+        taker, maker = self.orders[taker_id], self.orders[maker_id]
+        if (taker is maker or taker.segment != maker.segment or taker.symbol != maker.symbol
+                or taker.side == maker.side or taker.status not in OPEN_STATUSES
+                or maker.status not in OPEN_STATUSES):
+            raise ValueError("synthetic opposing open orders required")
+        if taker.tif not in {"IOC", "GTC", "GTD"}:
+            return
+        affected = []
+        if taker.stp in {"EXPIRE_TAKER", "EXPIRE_BOTH"}:
+            affected.append(taker)
+        if taker.stp in {"EXPIRE_MAKER", "EXPIRE_BOTH"}:
+            affected.append(maker)
+        for order in affected:
+            order.status = "EXPIRED_IN_MATCH"
+            order.updated_ms = self._time()[0]
+            self._remember(order)
+            self._order_event(order, "TRADE_PREVENTION", Fraction(0), Fraction(0))
+
+    def account_event(self, segment: str, payload: dict[str, object]) -> None:
+        """Explicit scripted wire facts, including deliberately missing fields; no wallet guess."""
+        if segment not in self.events or type(payload) is not dict:
+            raise ValueError("native synthetic account payload required")
+        now = self._time()[0]
+        self.events[segment].append({"e": "ACCOUNT_UPDATE", "E": now, "T": now, "a": copy.deepcopy(payload)})
+
+    def schedule_fills(self, client_id: str, fills: tuple[ScriptFill, ...]) -> None:
+        self._cid(client_id)
+        if type(fills) is not tuple or any(type(fill) is not ScriptFill for fill in fills):
+            raise ValueError("native immutable fill schedule required")
+        for fill in fills:
+            fill.__post_init__()
+        self.fill_schedule[client_id] = fills
+
+    def _script_placement(self, order: Order) -> None:
+        scripted = self.fill_schedule.pop(order.client_id, ())
+        total = sum((number(fill.quantity) for fill in scripted), Fraction(0))
+        if total > order.quantity:
+            raise ValueError("synthetic fill schedule exceeds order quantity")
+        if order.tif == "FOK" and total != order.quantity:
+            scripted = ()
+        for index, fill in enumerate(scripted):
+            self.fill(order.identity, fill.quantity, fill.price, commission=fill.commission,
+                      commission_asset=fill.commission_asset,
+                      final_market=order.kind == "MARKET" and index == len(scripted) - 1)
+        if order.tif in {"IOC", "FOK"} and order.status in OPEN_STATUSES:
+            order.status = "EXPIRED"
+            order.updated_ms = self._time()[0]
+            self._remember(order)
+            self._order_event(order, "EXPIRED", Fraction(0), Fraction(0))

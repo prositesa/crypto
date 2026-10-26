@@ -7,8 +7,10 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from decimal import Decimal
 from fractions import Fraction
-from typing import Literal, Protocol, cast
+from typing import Literal, cast
 from urllib.parse import quote
+
+from trader_domain.clock import Clock
 
 CID = re.compile(r"[.A-Z:/a-z0-9_-]{1,36}")
 DECIMAL = re.compile(r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?")
@@ -17,10 +19,6 @@ CONDITIONAL = frozenset(
     {"STOP", "STOP_MARKET", "TAKE_PROFIT", "TAKE_PROFIT_MARKET", "TRAILING_STOP_MARKET"}
 )
 
-
-class Clock(Protocol):
-    def now_utc_ns(self) -> int: ...
-    def monotonic_ns(self) -> int: ...
 
 
 def number(value: str) -> Fraction:
@@ -61,6 +59,7 @@ def json_bytes(value: object) -> bytes:
 class Switches:
     """All RV choices explicit; this profile is not verified exchange behaviour."""
 
+    immediate_trigger_error: Literal[-2021, -4142]
     coinm_conditional_route: Literal["ALGO", "ORDER"]
     closeposition_rule: Literal["DOC_OMIT_QTY_REDUCE", "ERROR_ZERO_QTY_REDUCE_TRUE"]
     openorders_includes_algo: bool
@@ -75,6 +74,8 @@ class Switches:
     conditional_requires_limit_price: bool
 
     def __post_init__(self) -> None:
+        if type(self.immediate_trigger_error) is not int or self.immediate_trigger_error not in {-2021, -4142}:
+            raise ValueError("closed immediate-trigger error fixture required")
         for name in (
             "openorders_includes_algo",
             "two_stops_coexist",
@@ -269,3 +270,20 @@ class SymbolRules:
             and quantity * price < rule_number(notional["notional"])
         ):
             raise ModelRefusalError(-4164, "Order's notional must be no smaller than the minimum")
+
+
+@dataclass(frozen=True, slots=True)
+class ScriptFill:
+    """Explicit synthetic execution/fee facts; unknown commission stays unknown."""
+    quantity: str
+    price: str
+    commission: str | None
+    commission_asset: str | None
+
+    def __post_init__(self) -> None:
+        if number(self.quantity) <= 0 or number(self.price) <= 0:
+            raise ValueError("positive synthetic fill required")
+        if self.commission is not None:
+            number(self.commission)
+        if self.commission_asset is not None and (type(self.commission_asset) is not str or not self.commission_asset):
+            raise ValueError("native commission asset required")

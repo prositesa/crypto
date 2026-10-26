@@ -105,7 +105,7 @@ from fractions import Fraction
 from types import MappingProxyType
 from typing import Final
 
-from trader_domain.exchange_models import Side
+from trader_domain.exchange_models import Side, to_decimal
 from trader_domain.scan_vocab import FeatureState, SurgeKind, ValueLabel
 
 # ---------------------------------------------------------------------------------------------
@@ -214,6 +214,21 @@ def _exact(value: object, name: str, *, positive: bool = False) -> Decimal:
     return value
 
 
+def _source_exact(value: object, name: str, *, positive: bool = False) -> Decimal:
+    """A raw market number within the existing normalized exchange envelope.
+
+    Keep _exact's Decimal-only and sign contract. to_decimal supplies the shared
+    40-coefficient-digit / absolute-adjusted-exponent30 representation bounds;
+    no rounding, normalization, int/string admission or zero exception is added.
+    Derived exact sums/products are not rechecked as new exchange inputs.
+    """
+    number = _exact(value, name, positive=positive)
+    try:
+        return to_decimal(number)
+    except ValueError:
+        raise ValueError(f"{name} is outside normalized decimal bounds") from None
+
+
 def _symbol(value: object) -> str:
     if not isinstance(value, str) or not value or value != value.strip():
         raise ValueError("symbol must be a non-empty string")
@@ -319,9 +334,9 @@ class KlinePush:
         _whole(self.event_ms, "event_ms")
         _whole(self.open_ms, "open_ms")
         _whole(self.trades, "trades")
-        _exact(self.close, "close", positive=True)
-        _exact(self.quote_volume, "quote_volume")
-        _exact(self.taker_buy_quote, "taker_buy_quote")
+        _source_exact(self.close, "close", positive=True)
+        _source_exact(self.quote_volume, "quote_volume")
+        _source_exact(self.taker_buy_quote, "taker_buy_quote")
         if type(self.closed) is not bool:
             raise ValueError("closed must be a bool")
         if self.open_ms % MINUTE_MS != 0:
@@ -382,7 +397,7 @@ class KlineFeatures:
     label: ValueLabel = ValueLabel.SCAN_GRADE
 
     def __post_init__(self) -> None:
-        _exact(self.close, "close", positive=True)
+        _source_exact(self.close, "close", positive=True)
 
     @property
     def bar_close_ms(self) -> int:
@@ -659,8 +674,8 @@ class SymbolScan:
             ValueError: a value is not finite or the open time is not on a minute.
         """
         _whole(open_ms, "open_ms")
-        _exact(close, "close", positive=True)
-        _exact(quote_volume, "quote_volume")
+        _source_exact(close, "close", positive=True)
+        _source_exact(quote_volume, "quote_volume")
         if open_ms % MINUTE_MS != 0:
             raise ValueError("open_ms is not on a minute boundary")
         if self._bars and open_ms <= self._bars[-1].open_ms:
@@ -782,10 +797,9 @@ def coinm_quote_volume(volume_contracts: Decimal, contract_size: Decimal) -> Dec
     Raises:
         ValueError: a value is not a finite Decimal, or the contract size is not above zero.
     """
-    return _amount_decimal(
-        Fraction(_exact(volume_contracts, "volume_contracts"))
-        * Fraction(_exact(contract_size, "contract_size", positive=True))
-    )
+    volume = _source_exact(volume_contracts, "volume_contracts")
+    size = _source_exact(contract_size, "contract_size", positive=True)
+    return _amount_decimal(Fraction(volume) * Fraction(size))
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -797,7 +811,7 @@ class TickerFeatures:
     trades_per_s: float | None
 
     def __post_init__(self) -> None:
-        _exact(self.quote_volume_24h, "quote_volume_24h")
+        _source_exact(self.quote_volume_24h, "quote_volume_24h")
 
 
 class TickerScan:
@@ -822,7 +836,7 @@ class TickerScan:
             ValueError: a value is out of range.
         """
         moment = _whole(event_ms, "event_ms")
-        volume = _exact(quote_volume_24h, "quote_volume_24h")
+        volume = _source_exact(quote_volume_24h, "quote_volume_24h")
         trade_id = _whole(last_trade_id, "last_trade_id")
         if moment <= self._event_ms:
             return False
@@ -896,8 +910,8 @@ class MarkScan:
             ValueError: a value is out of range.
         """
         moment = _whole(event_ms, "event_ms")
-        level = _exact(p, "p", positive=True)
-        index = _exact(i, "i")
+        level = _source_exact(p, "p", positive=True)
+        index = _source_exact(i, "i")
         rate = _signed(r, "r")
         funding_at = _whole(next_funding_ms, "next_funding_ms")
         if moment <= self._event_ms:
@@ -964,8 +978,8 @@ class BookTickerProxy:
             ValueError: a value is out of range.
         """
         moment = _whole(event_ms, "event_ms")
-        best_bid = _exact(b, "b", positive=True)
-        best_ask = _exact(a, "a", positive=True)
+        best_bid = _source_exact(b, "b", positive=True)
+        best_ask = _source_exact(a, "a", positive=True)
         if moment <= self._event_ms or best_ask < best_bid:
             return False
         self._event_ms = moment
@@ -1024,7 +1038,7 @@ class ForcedFlowScan:
         """
         moment = _whole(event_ms, "event_ms")
         side = _taker(order_side)
-        volume = _exact(quote_volume, "quote_volume")
+        volume = _source_exact(quote_volume, "quote_volume")
         if self._prints and moment < self._prints[-1][0]:
             return False
         horizon = moment - FORCED_FLOW_WINDOWS_S[-1] * SECOND_MS
@@ -1090,7 +1104,7 @@ class OpenInterestScan:
             ValueError: a value is out of range.
         """
         moment = _whole(as_of_ms, "as_of_ms")
-        value = _exact(open_interest, "open_interest")
+        value = _source_exact(open_interest, "open_interest")
         if self._ring and moment <= self._ring[-1][0]:
             return False
         _keep_per_minute(self._ring, moment, value)
@@ -1146,8 +1160,8 @@ def _levels(
 ) -> list[tuple[Fraction, Fraction]]:
     kept: list[tuple[Fraction, Fraction]] = []
     for price, qty in levels:
-        level = Fraction(_exact(price, "price", positive=True))
-        amount = Fraction(_exact(qty, "qty"))
+        level = Fraction(_source_exact(price, "price", positive=True))
+        amount = Fraction(_source_exact(qty, "qty"))
         if kept and (level >= kept[-1][0] if descending else level <= kept[-1][0]):
             raise ValueError("levels must be best first and strictly ordered")
         if price not in flagged:
@@ -1225,7 +1239,7 @@ class OrderFlowImbalance:
         moment = _whole(event_ms, "event_ms")
         if self._events and moment < self._events[-1][0]:
             raise ValueError("events must arrive in E order")
-        bid, bid_qty, ask, ask_qty = (Fraction(_exact(value, "top value")) for value in top)
+        bid, bid_qty, ask, ask_qty = (Fraction(_source_exact(value, "top value")) for value in top)
         previous = self._previous
         self._previous = (bid, bid_qty, ask, ask_qty)
         while self._events and self._events[0][0] <= moment - self._window_ms:
@@ -1275,7 +1289,7 @@ class TradeFlowImbalance:
                 older than the previous one.
         """
         moment = _whole(event_ms, "event_ms")
-        amount = Fraction(_exact(qty, "qty"))
+        amount = Fraction(_source_exact(qty, "qty"))
         side = _taker(taker_side)
         if self._trades and moment < self._trades[-1][0]:
             raise ValueError("trades must arrive in E order")
@@ -1354,7 +1368,7 @@ class ImpactCoefficient:
             ValueError: a value is out of range, the side is not BUY or SELL, or the trade is in
                 an earlier second than the newest event.
         """
-        amount = Fraction(_exact(quote_qty, "quote_qty"))
+        amount = Fraction(_source_exact(quote_qty, "quote_qty"))
         side = _taker(taker_side)
         current = self._at(_whole(event_ms, "event_ms") // SECOND_MS)
         current.flow += amount if side is Side.BUY else -amount
@@ -1366,7 +1380,7 @@ class ImpactCoefficient:
             ValueError: the mid is not a finite Decimal above zero, or it is in an earlier second
                 than the newest event.
         """
-        level = Fraction(_exact(mid, "mid", positive=True))
+        level = Fraction(_source_exact(mid, "mid", positive=True))
         self._at(_whole(event_ms, "event_ms") // SECOND_MS).mid = level
 
     def value(self, now_ms: int) -> Decimal | None:
@@ -1418,7 +1432,7 @@ class Vpin:
         Raises:
             ValueError: the quantity is not a finite Decimal or the side is not BUY or SELL.
         """
-        remaining = Fraction(_exact(qty, "qty"))
+        remaining = Fraction(_source_exact(qty, "qty"))
         side = _taker(taker_side)
         while remaining > 0:
             room = self._bucket_volume - self._current_buy - self._current_sell
@@ -1515,8 +1529,8 @@ class FootprintAbsorption:
                 an earlier window than the newest one.
         """
         index = _whole(event_ms, "event_ms") // (self._params.window_s * SECOND_MS)
-        level = Fraction(_exact(trade_price, "trade_price", positive=True))
-        amount = Fraction(_exact(qty, "qty"))
+        level = Fraction(_source_exact(trade_price, "trade_price", positive=True))
+        amount = Fraction(_source_exact(qty, "qty"))
         side = _taker(taker_side)
         window = self._window
         if window is not None and index < window.index:
@@ -1702,7 +1716,7 @@ def scan_price(value: Decimal) -> Decimal:
     Raises:
         ValueError: ``value`` is not a finite Decimal above zero.
     """
-    return _exact(value, "value", positive=True)
+    return _source_exact(value, "value", positive=True)
 
 
 def _optional(value: float | None) -> Decimal | None:

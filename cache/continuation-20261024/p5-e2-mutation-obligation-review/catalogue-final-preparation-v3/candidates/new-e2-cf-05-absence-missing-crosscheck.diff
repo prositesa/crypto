@@ -1,0 +1,12 @@
+--- a/src/trader_domain/exec_machine.py
++++ b/src/trader_domain/exec_machine.py
+@@ -845,9 +845,8 @@
+     if open_rows is None or all_rows is None or trade_rows is None or position_row is None:
+         return False
+     return (
+         _clear_orders(order, open_rows)
+-        and _clear_orders(order, all_rows)
+         and _clear_trades(order, trade_rows)
+         and _position_unchanged(order, position_row)
+     )
+ 

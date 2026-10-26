@@ -1,0 +1,13 @@
+--- a/src/trader_domain/exec_plan.py
++++ b/src/trader_domain/exec_plan.py
+@@ -300,9 +300,9 @@
+             raise ValueError("E2_RESTING_ENTRY_REFUSED")
+         if tif is TimeInForce.GTX:
+             if facts.capabilities.post_only_tif is not Tif.GTX:
+                 raise ValueError("E2_UNVERIFIED_POST_ONLY")
+-            return Tif.GTX, None, facts.now_mono_ns + facts.gtx_ttl_s * _NS
++            return Tif.GTD, (facts.now_utc_ns // _NS + facts.gtd_s) * 1000, None
+         if not facts.capabilities.gtd:
+             raise ValueError("E2_UNSUPPORTED_GTD")
+         return Tif.GTD, (facts.now_utc_ns // _NS + facts.gtd_s) * 1000, None
+     if tif is TimeInForce.IOC:

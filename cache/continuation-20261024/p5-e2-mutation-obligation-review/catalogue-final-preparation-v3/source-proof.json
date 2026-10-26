@@ -1,0 +1,282 @@
+{
+  "CF01_03_06_07_qualifications_retained": true,
+  "ZIP_sha256": "a754a8c85a01472f693d3be6a605001b455747403ebe559364f4a99ab5bcdcac",
+  "all1432_actual_source_bytes_and_ZIP_members_verified": true,
+  "all8_full_candidate_hashes_semantics_retained": true,
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E2-L0-JSON-OP2-SOURCE",
+  "candidates": [
+    {
+      "base_sha256": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e",
+      "candidate_bytes": 28077,
+      "candidate_scope_AST": "32534d0465f67e628f39d071e927a0113ee3162dc0d5c40c78f1a421b6173555",
+      "candidate_sha256": "e8fbb2640f68bb79976428f25d4ad5721d1ece7a1fd6d41711802d07facb215b",
+      "complete_historical_candidate_byteexact": true,
+      "designated_assertion": {
+        "file": "tests/unit/execution/test_plan.py",
+        "line": 135,
+        "manual_source_cause_review_required": true,
+        "statement": "result.request.tif is Tif.GTX"
+      },
+      "id": "E2-KNOWN-GTX-AS-GTD",
+      "offset": 10228,
+      "oracle_bindings": [
+        {
+          "file_sha256": "cea549e508d5967202d47d37e116f92f91c9a61ce9e5bb54eede6b1fe934a616",
+          "function_AST_sha256": "49b8f3a47698cb595a43e00c9a8512e1aeef8eacc485f6145f59790d2b25c370",
+          "selector": "tests/unit/execution/test_plan.py::test_post_only_is_never_coerced_to_gtd"
+        }
+      ],
+      "scope_AST": "30f3288329e388ef73cdd458572138f0c05472eb5fc0ae560ece667b443770de",
+      "semantic_row_exact_except_cache_paths": true,
+      "whole_byte_inverse_exact": true,
+      "whole_other_AST_inverse_exact": true
+    },
+    {
+      "base_sha256": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+      "candidate_bytes": 116273,
+      "candidate_scope_AST": "3d4e8dca16e5e66193aa4adbb0c7d8d41e141337ace325a52f25f2cb208a2a76",
+      "candidate_sha256": "6dccad97fb79962fb19b5967560d7eb433c5a3d1bbea023c6e2b12fd255ec6b7",
+      "complete_historical_candidate_byteexact": true,
+      "designated_assertion": {
+        "file": "tests/unit/execution/test_order_table.py",
+        "line": 1060,
+        "manual_source_cause_review_required": true,
+        "statement": "changed.state.value == expected_terminal"
+      },
+      "id": "NEW-E2-CF-01-TERMINAL-REGRESSION",
+      "offset": 20390,
+      "oracle_bindings": [
+        {
+          "file_sha256": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380",
+          "function_AST_sha256": "496853ba2448babb38ef19ba431efefad36bf1045c2671fe149a8c104624b546",
+          "selector": "tests/unit/execution/test_order_table.py::test_native_zero_fill_terminal_is_not_reopened_by_new_zero_fill"
+        },
+        {
+          "file_sha256": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380",
+          "function_AST_sha256": "e3b9cdb6f22aa9e325b3c777a54ffa2cc3cfd3766abb657825f39d5a78e8896a",
+          "selector": "tests/unit/execution/test_order_table.py::test_o18_late_absent_order_is_adopted_protected_and_incident_marked"
+        }
+      ],
+      "scope_AST": "5a005a2d47d332ab2c63b05b0a11145f25f49cadbc7d5dbc61926827ac84ee25",
+      "semantic_row_exact_except_cache_paths": true,
+      "whole_byte_inverse_exact": true,
+      "whole_other_AST_inverse_exact": true
+    },
+    {
+      "base_sha256": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+      "candidate_bytes": 116129,
+      "candidate_scope_AST": "db8a516fd9b2d53ad1d46288b9dde76615615afe9b5b03742da6dc6a8dbde889",
+      "candidate_sha256": "d550be2af68bb6e87c3594f30f05d9147787ea91d04efa142ac8b5afb4fdfdaf",
+      "complete_historical_candidate_byteexact": true,
+      "designated_assertion": {
+        "file": "tests/unit/execution/test_order_table.py",
+        "line": 1094,
+        "manual_source_cause_review_required": true,
+        "statement": "changed.cumulative_quantity == D(2)"
+      },
+      "id": "NEW-E2-CF-02-CUMULATIVE-DECREASE",
+      "offset": 18062,
+      "oracle_bindings": [
+        {
+          "file_sha256": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380",
+          "function_AST_sha256": "9b5ee909fd5e35259dc4fb34312a70e19a4bfb3d0d01c9716406df5168a0b492",
+          "selector": "tests/unit/execution/test_order_table.py::test_fresh_native_partial_query_cannot_lower_cumulative_two_to_one"
+        },
+        {
+          "file_sha256": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380",
+          "function_AST_sha256": "9a814ff5d51306f9eb13d1a3311d70432c4ae6740ad1298adcb5534b4b375bfd",
+          "selector": "tests/unit/execution/test_order_table.py::test_o5_o6_fills_are_cumulative_and_protection_uses_only_the_new_delta"
+        }
+      ],
+      "scope_AST": "2e9061b18e538d36ee1e465eb7498593fb26ee8262e017d1c434ac8281f279b8",
+      "semantic_row_exact_except_cache_paths": true,
+      "whole_byte_inverse_exact": true,
+      "whole_other_AST_inverse_exact": true
+    },
+    {
+      "base_sha256": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+      "candidate_bytes": 116128,
+      "candidate_scope_AST": "4c1e2c8d9d24262456eeb70d93862660a856789e443418b274246c45a3054b3a",
+      "candidate_sha256": "a3b1a2a9bb5724f12177e92028286d7d32a4d37caeb8ce0a96e3db518ceec991",
+      "complete_historical_candidate_byteexact": true,
+      "designated_assertion": {
+        "file": "tests/unit/execution/test_order_table.py",
+        "line": 541,
+        "manual_source_cause_review_required": true,
+        "statement": "changed.state is S.ACKED"
+      },
+      "id": "NEW-E2-CF-03-EQUAL-TIME-Q-S-PRECEDENCE",
+      "offset": 18608,
+      "oracle_bindings": [
+        {
+          "file_sha256": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380",
+          "function_AST_sha256": "72fb7bce2aac46faeb1db5c758b5a78dd5225e1ea0bdd6ed43c8d11fa1985568",
+          "selector": "tests/unit/execution/test_order_table.py::test_q_r_s_priority_applies_at_equal_native_order_time"
+        },
+        {
+          "file_sha256": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380",
+          "function_AST_sha256": "18eac8bc1256d372c41034b2761c19fbe36d9d1839764b1cc4f65ab89fb455ea",
+          "selector": "tests/unit/execution/test_order_table.py::test_o4_native_new_acknowledges_but_does_not_fill"
+        }
+      ],
+      "scope_AST": "92861f68266b4d15fdba06ed5b274debe78f45436e75705bd194cb0055db91c3",
+      "semantic_row_exact_except_cache_paths": true,
+      "whole_byte_inverse_exact": true,
+      "whole_other_AST_inverse_exact": true
+    },
+    {
+      "base_sha256": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+      "candidate_bytes": 116126,
+      "candidate_scope_AST": "3844eb65d1b4da6cd0dfa768d9375bfa97975a0ac2cb1e9f5e3e98cd1f895876",
+      "candidate_sha256": "f28161ba7757816846cddc4f0d7f1cdfb1d57fd19ff9e866bf90d8f8f8914085",
+      "complete_historical_candidate_byteexact": true,
+      "designated_assertion": {
+        "file": "tests/unit/execution/test_order_table.py",
+        "line": 445,
+        "manual_source_cause_review_required": true,
+        "statement": "changed.state is S.UNKNOWN"
+      },
+      "id": "NEW-E2-CF-04-UNKNOWN-ENUM-AS-ACKED",
+      "offset": 16937,
+      "oracle_bindings": [
+        {
+          "file_sha256": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380",
+          "function_AST_sha256": "e252de1acd8dea4d9ca64fa6d72e0c14a31cea81db0ec8906ec5bb47a88cd9c0",
+          "selector": "tests/unit/execution/test_order_table.py::test_o15_unknown_native_enum_is_unknown_not_success"
+        },
+        {
+          "file_sha256": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380",
+          "function_AST_sha256": "18eac8bc1256d372c41034b2761c19fbe36d9d1839764b1cc4f65ab89fb455ea",
+          "selector": "tests/unit/execution/test_order_table.py::test_o4_native_new_acknowledges_but_does_not_fill"
+        }
+      ],
+      "scope_AST": "4307abe3dadf1bdddcb1291ca546589e8bd7491150672e357e5af5649406c044",
+      "semantic_row_exact_except_cache_paths": true,
+      "whole_byte_inverse_exact": true,
+      "whole_other_AST_inverse_exact": true
+    },
+    {
+      "base_sha256": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+      "candidate_bytes": 116085,
+      "candidate_scope_AST": "8c1db6ba4a383263f5200c21a63652e419cd75f1d38410a38258b2ac5b0ba639",
+      "candidate_sha256": "f67d44a542ed1cf68660d2973ad8486fbe18d45b14e5a337ea44851c5b5264ed",
+      "complete_historical_candidate_byteexact": true,
+      "designated_assertion": {
+        "file": "tests/unit/execution/test_order_table.py",
+        "line": 1116,
+        "manual_source_cause_review_required": true,
+        "statement": "changed.state is S.UNKNOWN"
+      },
+      "id": "NEW-E2-CF-05-ABSENCE-MISSING-CROSSCHECK",
+      "offset": 32289,
+      "oracle_bindings": [
+        {
+          "file_sha256": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380",
+          "function_AST_sha256": "b47e9b697d503473d5fd4f0cef699898068629c54bbdf77b61980f9fc240c894",
+          "selector": "tests/unit/execution/test_order_table.py::test_matching_own_all_orders_row_refutes_an_otherwise_complete_absence"
+        }
+      ],
+      "scope_AST": "24442407a88d59a950a5f0892ed6c31a8af35520cbcf1a0fbd61e063a14bd5c4",
+      "semantic_row_exact_except_cache_paths": true,
+      "whole_byte_inverse_exact": true,
+      "whole_other_AST_inverse_exact": true
+    },
+    {
+      "base_sha256": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+      "candidate_bytes": 116152,
+      "candidate_scope_AST": "ed3558d0836f70e23704505f9cab5b15f9afb235fb0cbc473ee8d2a8a4cbd1a7",
+      "candidate_sha256": "02b9f175dcb2eb69c212c5fbbef02e83b07dd72f8b6996983926a61f7cb9d34b",
+      "complete_historical_candidate_byteexact": true,
+      "designated_assertion": {
+        "file": "tests/unit/execution/test_intent_table.py",
+        "line": 86,
+        "manual_source_cause_review_required": true,
+        "statement": "changed == own"
+      },
+      "id": "NEW-E2-CF-06-APPROVED-BODY-REWRITE",
+      "offset": 85019,
+      "oracle_bindings": [
+        {
+          "file_sha256": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40",
+          "function_AST_sha256": "ad16e41c9487239e631eee426670928193a221d6e2f6da82ce9a29f653332ea4",
+          "selector": "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload"
+        },
+        {
+          "file_sha256": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40",
+          "function_AST_sha256": "4ffab749cd0c125a925e089d2c9f860a0efc799963ac200614fde8f9e3e88f8e",
+          "selector": "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1"
+        }
+      ],
+      "scope_AST": "3322900c1aeb72fb65f6bef1cc97851c4e5d8093e96ef55b873e298756de0ed3",
+      "semantic_row_exact_except_cache_paths": true,
+      "whole_byte_inverse_exact": true,
+      "whole_other_AST_inverse_exact": true
+    },
+    {
+      "base_sha256": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+      "candidate_bytes": 116283,
+      "candidate_scope_AST": "bd40de10fa11cce576de9291351a46bf605281cafdfd89d54907c47ef81ab263",
+      "candidate_sha256": "f5bc9c6898f4bbe9c9beeb6c67013d138fe71a5c72e16378dee88003fdd03724",
+      "complete_historical_candidate_byteexact": true,
+      "designated_assertion": {
+        "file": "tests/unit/execution/test_intent_table.py",
+        "line": 77,
+        "manual_source_cause_review_required": true,
+        "statement": "effects == (RiskCode.DUPLICATE_INTENT,)"
+      },
+      "id": "NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION",
+      "offset": 82419,
+      "oracle_bindings": [
+        {
+          "file_sha256": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40",
+          "function_AST_sha256": "4ffab749cd0c125a925e089d2c9f860a0efc799963ac200614fde8f9e3e88f8e",
+          "selector": "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1"
+        },
+        {
+          "file_sha256": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40",
+          "function_AST_sha256": "ad16e41c9487239e631eee426670928193a221d6e2f6da82ce9a29f653332ea4",
+          "selector": "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload"
+        }
+      ],
+      "scope_AST": "c09d401e5e74f14aa4a89463d20fdefe40dc0273a40d774583db236f3d5b9541",
+      "semantic_row_exact_except_cache_paths": true,
+      "whole_byte_inverse_exact": true,
+      "whole_other_AST_inverse_exact": true
+    }
+  ],
+  "catalogue_sha256": "fd2f45134ae3802ad6ea28425989292e5687d77c912579d734f1eaf1e478343c",
+  "closure_sha256": "e195a61b1c8787861a336f94d56d3923e802018766c1f221d71a566eeff3715b",
+  "commands_sha256": "6251f99095740c98e97cd8225599f6f9a9ec02762f8a7a6666b55ee9abbd3263",
+  "first_two_preparation_stops": "Before output directory creation/native/helpers/source edits: over-strict namespace assertions included ROOT ongoing gate logs in official .cache. Corrected to source gate explicit PRUNED_DIRECTORIES; all1432 source hashes and ZIP had already passed. Cache retained unchanged; no trial/retry/kill credit.",
+  "full_E2_phase_acceptance": false,
+  "helper_qualification_sha256": "825788b240849adc10098da0a2a06292c25342f0f944090409016fce5dc62b69",
+  "historical_ROOT_source_review_sha256": "f6a913dbfa5f20d78b6242360227e03505ec524009f363bb93d24dac20c43b70",
+  "historical_catalogue_sha256": "a2411b2c3e3c223d741c660f7b1e70186075c7280e4032ef449554299aa9ceba",
+  "kill_credit": 0,
+  "manifest_sha256": "55e5d3380823727f967991235c9dc77ceac3dbc48796c9dcfd5f156236cb1499",
+  "official_pruned_generated_cache_names_observed_only": [
+    ".cache/linux-gate/P5-E2-L0-JSON-EQUALITY/run-0001/pytest-B.log",
+    ".cache/linux-gate/P5-E2-L0-JSON-EQUALITY/run-0001/summary.json",
+    ".cache/linux-gate/P5-E2-L0-JSON-OP2-THOROUGH/run-0001/pytest-B.log",
+    ".cache/linux-gate/P5-E2-L0-JSON-OP2-THOROUGH/run-0001/summary.json"
+  ],
+  "official_source_namespace_exact_manifest": true,
+  "old8_normal_helper_AST_exact": true,
+  "original7_M5_ids_still_UNKNOWN": [
+    "M5-10",
+    "M5-18",
+    "M5-22",
+    "M5-23",
+    "M5-24",
+    "M5-25",
+    "M5-34"
+  ],
+  "pending_sha256": "d4632b2a49c4943c78e63ed0ac6b33b58f20a40c1c3de558217622a8f87a02e5",
+  "pruned_cache_read_or_mutation": false,
+  "self_independent_approval": false,
+  "source_Git_docs_native_pytest_productimports_router_account_paidcalls": 0,
+  "source_head": "269904b03317fcb43a9abdea336fa03fca8595e3",
+  "status": "ALL8_ACTUAL269904_REBOUND_SOURCE_COMPLETE_ROOT_REVIEW_AUTHORITY_NATIVE_PENDING",
+  "template_sha256": "e7ce1de07673365657d2bc8681a95773d70178eed146f2015a00408b252f922f",
+  "utc": "2026-10-26T05:54:13.398651+00:00"
+}

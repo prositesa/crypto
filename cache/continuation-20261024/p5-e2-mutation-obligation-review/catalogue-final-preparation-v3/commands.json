@@ -1,0 +1,40 @@
+{
+  "ROOT_release_future": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\catalogue-final-preparation-v3\\ROOT-release.json",
+  "assembly": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\campaign-preparation\\assemblies\\P5-E2-CAUSAL8-269904-01",
+  "audit_saved_results_only_after_terminal_native_powershell": "& 'C:/Python314/python.exe' -I -X utf8 'C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\campaign-preparation\\audit_saved_results.py' --assembly 'C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\campaign-preparation\\assemblies\\P5-E2-CAUSAL8-269904-01' --bundle-sha256 ((Get-FileHash -LiteralPath 'C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\campaign-preparation\\assemblies\\P5-E2-CAUSAL8-269904-01\\bundle\\bundle.json' -Algorithm SHA256).Hash.ToLowerInvariant()) --results-sha256 ((Get-FileHash -LiteralPath 'C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\campaign-preparation\\assemblies\\P5-E2-CAUSAL8-269904-01\\run\\results.json' -Algorithm SHA256).Hash.ToLowerInvariant()) --host-result-sha256 ((Get-FileHash -LiteralPath 'C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\campaign-preparation\\assemblies\\P5-E2-CAUSAL8-269904-01\\run\\host-result.json' -Algorithm SHA256).Hash.ToLowerInvariant()) --out 'C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\campaign-preparation\\audits\\P5-E2-CAUSAL8-269904-01-strict-first.json'",
+  "executions_here": 0,
+  "fresh_current_image_receipt_required": true,
+  "fresh_label": "P5-E2-CAUSAL8-269904-01",
+  "helper_pins": {
+    "audit_saved_results.py": "e710594b466fc24b1a626113506c30ab2e0632f00d1df99d581bec2879507706",
+    "build_campaign.py": "0efbfda23eb91a07b45f21ecd9418d1e9c90872ede3531f30432bee4267daf0c",
+    "driver/common.py": "a4eabcfbd09510aebae55f46da2efa5ea4a547524ac5aec674819635263cc321",
+    "driver/fresh_pytest.py": "6e9f956f83090d5bd69edf108e2c56636e52b232a3d92094dde7a26b6e4c196d",
+    "driver/host.py": "9ad6e9332c1f36430c0f8c0634621902664e44f5e87c3bfd7bca9864bd7a5f43",
+    "driver/inner.py": "23b12e2af35e3a62b986f5107574a2e121a304e59a088b1a48ac9c211a99f4b0",
+    "input-pins.json": "9e733b9321f37e266dc8a9f4b3f4fe1008a1c0cca816c3c6d6d644288bac60dc",
+    "inputs/ROOT-adoption.json": "e533a2cfff7929eb360f2b5e93929f226e7896e61c855ea4a418f35af6c9fe78",
+    "inputs/append3-source-ready-reference.json": "d2ea80f78b377a15724ddd8338f64a591794a4f3fe6b91c0a1187271b6007261",
+    "inputs/catalogue-cold5-reference.json": "959232ccd58d9134b3883e95867403bb765726bf20e4fbe9e283e18c45c55890",
+    "inputs/cold-independent-review.json": "2436b356fa10708354ce43bebdc583eaad317bea0eabd3a5548cae5c79a54369",
+    "inputs/requirements-adopted-v2.json": "bddb4a5716204c3371282935f2b6bc20587d7ea76c7ed81a2fc9298b27e6c30e"
+  },
+  "native_ROOT_only_after_separate_launch_release_powershell": "$causalLaunch = Get-Content -Raw -LiteralPath 'C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\campaign-preparation\\assemblies\\P5-E2-CAUSAL8-269904-01\\ROOT-launch-plan.json' | ConvertFrom-Json; $causalArgs = @($causalLaunch.command_array | Select-Object -Skip 1); & ($causalLaunch.command_array[0]) @causalArgs",
+  "prepare_static_only_powershell": "& 'C:/Python314/python.exe' -I -X utf8 'C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\campaign-preparation\\build_campaign.py' prepare 'C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E2-L0-JSON-OP2-SOURCE' 'P5-E2-CAUSAL8-269904-01' --catalogue 'C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\catalogue-final-preparation-v3\\catalogue-final8.json' --catalogue-sha256 'fd2f45134ae3802ad6ea28425989292e5687d77c912579d734f1eaf1e478343c' --image-id 'sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba' --root-release 'C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\catalogue-final-preparation-v3\\ROOT-release.json' --root-release-sha256 ((Get-FileHash -LiteralPath 'C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\catalogue-final-preparation-v3\\ROOT-release.json' -Algorithm SHA256).Hash.ToLowerInvariant())",
+  "runtime_policy": {
+    "Hypothesis_profile": "gate",
+    "cause": "Only actual designated CALL AssertionError/exact pytest.fail; setup/import/collection/type/runtime/timeout/skips/unrelatedfail/survivor0acceptance. CF03 actual QUERY>STREAM failure required.",
+    "default_profile_max_examples": 500,
+    "effective_oracle_settings": "Original unchanged per-test settings; actual baseline/mutant/restored collected XML/nodeIDs/settings equal,3 distinct fresh PIDs per row.",
+    "memory": "4g",
+    "network": "none",
+    "no_old_cohort_replay": "No oldE1/normal124/OP4/fullgate/requiredproperties run or credit.",
+    "pack_timeout_s": 7200,
+    "per_test_timeout_s": 300,
+    "pull": "never",
+    "restore": "Complete actual private /work producer fault, original backup+journal, byteexact original+wholeprivate restore then fresh GREEN identicalsettings per fault.",
+    "slots": 6,
+    "user": "1000:1000"
+  },
+  "status": "READY_COMMANDS_PENDING_ROOT_AUTHORITY_NOT_EXECUTED"
+}

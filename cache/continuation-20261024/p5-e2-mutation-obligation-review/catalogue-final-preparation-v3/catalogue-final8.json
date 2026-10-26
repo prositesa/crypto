@@ -1,0 +1,625 @@
+{
+  "ROOT_review_qualifications": [
+    "CF06 is late valid IntentDecisionEvidence on an already APPROVED native record; frozen-body witness, not a claimed legal APPROVED->DISPATCHED payload rewrite.",
+    "CF07 repeats DISPATCH_RECORDED intent-table effect for identical request/full DispatchKey. No actual send claim; ROOT must qualify authorization-effect semantics before release.",
+    "CF03 actual failed native cases must include QUERY>STREAM; full3-param function selected without guessed collected parameter IDs.",
+    "CF01 direct complete-adoption payload reaches ACKED,z0 and first terminal-state assert. Old9592 remains historical, not disproven or relabelled."
+  ],
+  "accepted_kill_credit": 0,
+  "adopted_requirements_sha256": "bddb4a5716204c3371282935f2b6bc20587d7ea76c7ed81a2fc9298b27e6c30e",
+  "adoption_sha256": "e533a2cfff7929eb360f2b5e93929f226e7896e61c855ea4a418f35af6c9fe78",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E2-L0-JSON-OP2-SOURCE",
+  "full_E2_or_Phase5_accepted": false,
+  "historical_opaque_ids_recovered_or_aliased": false,
+  "historical_original_ID_disposition": {
+    "M5-10": {
+      "definition": null,
+      "kill_credit": 0,
+      "oracle": null,
+      "status": "UNKNOWN_NO_DEFINITION_IN_ALLOWED_PRIMARY_OR_EXISTING_E1_EVIDENCE",
+      "target": null
+    },
+    "M5-18": {
+      "definition": null,
+      "kill_credit": 0,
+      "oracle": null,
+      "status": "UNKNOWN_NO_DEFINITION_IN_ALLOWED_PRIMARY_OR_EXISTING_E1_EVIDENCE",
+      "target": null
+    },
+    "M5-22": {
+      "definition": null,
+      "kill_credit": 0,
+      "oracle": null,
+      "status": "UNKNOWN_NO_DEFINITION_IN_ALLOWED_PRIMARY_OR_EXISTING_E1_EVIDENCE",
+      "target": null
+    },
+    "M5-23": {
+      "definition": null,
+      "kill_credit": 0,
+      "oracle": null,
+      "status": "UNKNOWN_NO_DEFINITION_IN_ALLOWED_PRIMARY_OR_EXISTING_E1_EVIDENCE",
+      "target": null
+    },
+    "M5-24": {
+      "definition": null,
+      "kill_credit": 0,
+      "oracle": null,
+      "status": "UNKNOWN_NO_DEFINITION_IN_ALLOWED_PRIMARY_OR_EXISTING_E1_EVIDENCE",
+      "target": null
+    },
+    "M5-25": {
+      "definition": null,
+      "kill_credit": 0,
+      "oracle": null,
+      "status": "UNKNOWN_NO_DEFINITION_IN_ALLOWED_PRIMARY_OR_EXISTING_E1_EVIDENCE",
+      "target": null
+    },
+    "M5-34": {
+      "definition": null,
+      "kill_credit": 0,
+      "oracle": null,
+      "status": "UNKNOWN_NO_DEFINITION_IN_ALLOWED_PRIMARY_OR_EXISTING_E1_EVIDENCE",
+      "target": null
+    }
+  },
+  "independent_catalogue_review_closed": false,
+  "mutations": [
+    {
+      "accepted_or_released": false,
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "            return Tif.GTD, (facts.now_utc_ns // _NS + facts.gtd_s) * 1000, None\n",
+        "old": "            return Tif.GTX, None, facts.now_mono_ns + facts.gtx_ttl_s * _NS\n",
+        "scope": "_entry_tif"
+      },
+      "base_sha256": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e",
+      "candidate_file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\catalogue-final-preparation-v3\\candidates\\e2-known-gtx-as-gtd.py",
+      "candidate_mutant_sha256": "e8fbb2640f68bb79976428f25d4ad5721d1ece7a1fd6d41711802d07facb215b",
+      "candidate_patch": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\catalogue-final-preparation-v3\\candidates\\e2-known-gtx-as-gtd.diff",
+      "candidate_patch_sha256": "5b75c654aca5079964b297548233442fac4d193fba742eaae5f3ab0f19776c58",
+      "description": "A supported GTX resting entry is silently emitted as GTD instead of retaining GTX with explicit Guard TTL.",
+      "designated_assertion": {
+        "file": "tests/unit/execution/test_plan.py",
+        "line": 135,
+        "manual_source_cause_review_required": true,
+        "statement": "result.request.tif is Tif.GTX"
+      },
+      "disposition": "Explicit ROOT-adopted requirement; final-source candidate only. No alias to original UNKNOWN IDs; no source/native acceptance until independent ROOT review and actual causal trial.",
+      "expected_assertion": {
+        "any_message_contains": [
+          "GTX"
+        ]
+      },
+      "id": "E2-KNOWN-GTX-AS-GTD",
+      "kill_credit": 0,
+      "native_runs": 0,
+      "oracle_bindings": [
+        {
+          "file_sha256": "cea549e508d5967202d47d37e116f92f91c9a61ce9e5bb54eede6b1fe934a616",
+          "function_AST_sha256": "49b8f3a47698cb595a43e00c9a8512e1aeef8eacc485f6145f59790d2b25c370",
+          "selector": "tests/unit/execution/test_plan.py::test_post_only_is_never_coerced_to_gtd"
+        }
+      ],
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\requirements-proposal-v2.json",
+        "id": "E2-KNOWN-GTX-AS-GTD",
+        "row_index": 0,
+        "sha256": "bddb4a5716204c3371282935f2b6bc20587d7ea76c7ed81a2fc9298b27e6c30e",
+        "task": "P5-E2"
+      },
+      "path": "src/trader_domain/exec_plan.py",
+      "primary_nodes": [
+        "tests/unit/execution/test_plan.py::test_post_only_is_never_coerced_to_gtd"
+      ],
+      "recheck_restored": true,
+      "requirement": "Actual existing plan output must independently assert GTX remainsGTX and its TTL/cancel obligation; include separate GTC-to-GTD positive if that path applies. Do not count COIN-M route rejection or a fixture/setup error as the GTX-mapping kill.",
+      "source_qualified_expected_causality_not_observed": "Supported USD-M GTX fixture: post_only_tif GTX, gtd true, gtd_s900, noncrossing quote. Mutant produces native-valid GTD/goodTillDate/no cancel due. Assert135 rejects TIF coercion; same function GTC branch is positive GTD/>600s control. No COIN-M/setup refusal counts.",
+      "source_scope": "_entry_tif",
+      "source_scope_AST_sha256": "30f3288329e388ef73cdd458572138f0c05472eb5fc0ae560ece667b443770de",
+      "status": "READY",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/execution/test_plan.py::test_post_only_is_never_coerced_to_gtd"
+      ]
+    },
+    {
+      "accepted_or_released": false,
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "    if order.state in {OrderState.CANCELED, OrderState.EXPIRED}:\n        return _remember(order, evidence, native, candidate, quantity), effects\n    if order.state not in TERMINAL:\n        return None\n",
+        "old": "    if order.state not in TERMINAL:\n        return None\n",
+        "scope": "_terminal_step"
+      },
+      "base_sha256": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+      "candidate_file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\catalogue-final-preparation-v3\\candidates\\new-e2-cf-01-terminal-regression.py",
+      "candidate_mutant_sha256": "6dccad97fb79962fb19b5967560d7eb433c5a3d1bbea023c6e2b12fd255ec6b7",
+      "candidate_patch": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\catalogue-final-preparation-v3\\candidates\\new-e2-cf-01-terminal-regression.diff",
+      "candidate_patch_sha256": "1fb4d22d5432a74da4d7224aed60837b9475a5e64a318b2154f66a80bcf50d90",
+      "description": "Matching later native NEW evidence with cumulative0 regresses a previously CANCELED or EXPIRED normal order whose cumulative quantity is also0.",
+      "designated_assertion": {
+        "file": "tests/unit/execution/test_order_table.py",
+        "line": 1060,
+        "manual_source_cause_review_required": true,
+        "statement": "changed.state.value == expected_terminal"
+      },
+      "disposition": "Explicit ROOT-adopted requirement; final-source candidate only. No alias to original UNKNOWN IDs; no source/native acceptance until independent ROOT review and actual causal trial.",
+      "expected_assertion": {
+        "any_message_contains": [
+          "ACKED"
+        ]
+      },
+      "id": "NEW-E2-CF-01-TERMINAL-REGRESSION",
+      "kill_credit": 0,
+      "native_runs": 0,
+      "oracle_bindings": [
+        {
+          "file_sha256": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380",
+          "function_AST_sha256": "496853ba2448babb38ef19ba431efefad36bf1045c2671fe149a8c104624b546",
+          "selector": "tests/unit/execution/test_order_table.py::test_native_zero_fill_terminal_is_not_reopened_by_new_zero_fill"
+        },
+        {
+          "file_sha256": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380",
+          "function_AST_sha256": "e3b9cdb6f22aa9e325b3c777a54ffa2cc3cfd3766abb657825f39d5a78e8896a",
+          "selector": "tests/unit/execution/test_order_table.py::test_o18_late_absent_order_is_adopted_protected_and_incident_marked"
+        }
+      ],
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\requirements-proposal-v2.json",
+        "id": "NEW-E2-CF-01-TERMINAL-REGRESSION",
+        "row_index": 1,
+        "sha256": "bddb4a5716204c3371282935f2b6bc20587d7ea76c7ed81a2fc9298b27e6c30e",
+        "task": "P5-E2"
+      },
+      "path": "src/trader_domain/exec_machine.py",
+      "primary_nodes": [
+        "tests/unit/execution/test_order_table.py::test_native_zero_fill_terminal_is_not_reopened_by_new_zero_fill"
+      ],
+      "recheck_restored": true,
+      "requirement": "Use a valid actual native zero-fill CANCELED or EXPIRED order, followed by a matching newer native NEW/zero-fill observation. Both native quantities/original quantities/identity/time fields must be valid and the mutated ACKED,z0 record must satisfy the unchanged OrderRecord invariant. Assert the original terminal state is retained (and contradiction handling as applicable). Preserve the documented ABSENT late-adoption exception. A FILLED-to-NEW payload that yields only a state/z ValueError is invalid for designated kill credit; never relax the constructor invariant.",
+      "source_qualified_expected_causality_not_observed": "Newer matching native QUERY NEW,z0 after CANCELED/EXPIRED,z0 is adopted directly through unchanged _remember as ACKED,z0, valid under unchanged OrderRecord. Assert1060 rejects terminal-state regression before any INCIDENT check. ABSENT late adoption and FILLED/REJECTED retention remain unchanged.",
+      "source_scope": "_terminal_step",
+      "source_scope_AST_sha256": "5a005a2d47d332ab2c63b05b0a11145f25f49cadbc7d5dbc61926827ac84ee25",
+      "status": "READY",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/execution/test_order_table.py::test_native_zero_fill_terminal_is_not_reopened_by_new_zero_fill",
+        "tests/unit/execution/test_order_table.py::test_o18_late_absent_order_is_adopted_protected_and_incident_marked"
+      ]
+    },
+    {
+      "accepted_or_released": false,
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "    if native.quantity is not None and native.quantity != quantity:\n",
+        "old": "    if native.quantity is not None and native.quantity > quantity:\n",
+        "scope": "_fills"
+      },
+      "base_sha256": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+      "candidate_file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\catalogue-final-preparation-v3\\candidates\\new-e2-cf-02-cumulative-decrease.py",
+      "candidate_mutant_sha256": "d550be2af68bb6e87c3594f30f05d9147787ea91d04efa142ac8b5afb4fdfdaf",
+      "candidate_patch": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\catalogue-final-preparation-v3\\candidates\\new-e2-cf-02-cumulative-decrease.diff",
+      "candidate_patch_sha256": "2defd0a383117e0eef73281819bfd93f80da95a30657bc2975eb1e024895afa9",
+      "description": "A later native observation overwrites confirmed cumulative quantity2 with lower1.",
+      "designated_assertion": {
+        "file": "tests/unit/execution/test_order_table.py",
+        "line": 1094,
+        "manual_source_cause_review_required": true,
+        "statement": "changed.cumulative_quantity == D(2)"
+      },
+      "disposition": "Explicit ROOT-adopted requirement; final-source candidate only. No alias to original UNKNOWN IDs; no source/native acceptance until independent ROOT review and actual causal trial.",
+      "expected_assertion": {
+        "any_message_contains": [
+          "cumulative_quantity",
+          "Decimal('1')"
+        ]
+      },
+      "id": "NEW-E2-CF-02-CUMULATIVE-DECREASE",
+      "kill_credit": 0,
+      "native_runs": 0,
+      "oracle_bindings": [
+        {
+          "file_sha256": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380",
+          "function_AST_sha256": "9b5ee909fd5e35259dc4fb34312a70e19a4bfb3d0d01c9716406df5168a0b492",
+          "selector": "tests/unit/execution/test_order_table.py::test_fresh_native_partial_query_cannot_lower_cumulative_two_to_one"
+        },
+        {
+          "file_sha256": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380",
+          "function_AST_sha256": "9a814ff5d51306f9eb13d1a3311d70432c4ae6740ad1298adcb5534b4b375bfd",
+          "selector": "tests/unit/execution/test_order_table.py::test_o5_o6_fills_are_cumulative_and_protection_uses_only_the_new_delta"
+        }
+      ],
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\requirements-proposal-v2.json",
+        "id": "NEW-E2-CF-02-CUMULATIVE-DECREASE",
+        "row_index": 2,
+        "sha256": "bddb4a5716204c3371282935f2b6bc20587d7ea76c7ed81a2fc9298b27e6c30e",
+        "task": "P5-E2"
+      },
+      "path": "src/trader_domain/exec_machine.py",
+      "primary_nodes": [
+        "tests/unit/execution/test_order_table.py::test_fresh_native_partial_query_cannot_lower_cumulative_two_to_one"
+      ],
+      "recheck_restored": true,
+      "requirement": "Independent Decimal literals prove retained z and no negative/new duplicated fill/protection delta. Keep source clock/status/identity valid so intended monotonicity assertion is the cause.",
+      "source_qualified_expected_causality_not_observed": "Native QUERY PARTIAL2 then fresh QUERY PARTIAL1 remains within settle. Mutated _fills chooses1 and negative PROTECT_FILL data; existing conflict path retains PARTIAL with quantity1, constructor-valid. First state check passes; retained quantity==2 assertion fails directly. Existing2->3 positive delta control remains selected.",
+      "source_scope": "_fills",
+      "source_scope_AST_sha256": "2e9061b18e538d36ee1e465eb7498593fb26ee8262e017d1c434ac8281f279b8",
+      "status": "READY",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/execution/test_order_table.py::test_fresh_native_partial_query_cannot_lower_cumulative_two_to_one",
+        "tests/unit/execution/test_order_table.py::test_o5_o6_fills_are_cumulative_and_protection_uses_only_the_new_delta"
+      ]
+    },
+    {
+      "accepted_or_released": false,
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "            return _PRIORITY[evidence.source] > _PRIORITY[order.last_source]\n",
+        "old": "            return _PRIORITY[evidence.source] < _PRIORITY[order.last_source]\n",
+        "scope": "_older"
+      },
+      "base_sha256": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+      "candidate_file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\catalogue-final-preparation-v3\\candidates\\new-e2-cf-03-equal-time-q-s-precedence.py",
+      "candidate_mutant_sha256": "a3b1a2a9bb5724f12177e92028286d7d32a4d37caeb8ce0a96e3db518ceec991",
+      "candidate_patch": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\catalogue-final-preparation-v3\\candidates\\new-e2-cf-03-equal-time-q-s-precedence.diff",
+      "candidate_patch_sha256": "79c8f4b4514df9585dba7d5cda892805248b496f0d0feba4542a0f29c30fd45f",
+      "description": "At equal actual native exchange time, lower-priority STREAM contradicts and supersedes the already accepted QUERY state.",
+      "designated_assertion": {
+        "file": "tests/unit/execution/test_order_table.py",
+        "line": 541,
+        "manual_source_cause_review_required": true,
+        "statement": "changed.state is S.ACKED"
+      },
+      "disposition": "Explicit ROOT-adopted requirement; final-source candidate only. No alias to original UNKNOWN IDs; no source/native acceptance until independent ROOT review and actual causal trial.",
+      "expected_assertion": {
+        "any_message_contains": [
+          "ACKED"
+        ]
+      },
+      "id": "NEW-E2-CF-03-EQUAL-TIME-Q-S-PRECEDENCE",
+      "kill_credit": 0,
+      "native_runs": 0,
+      "oracle_bindings": [
+        {
+          "file_sha256": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380",
+          "function_AST_sha256": "72fb7bce2aac46faeb1db5c758b5a78dd5225e1ea0bdd6ed43c8d11fa1985568",
+          "selector": "tests/unit/execution/test_order_table.py::test_q_r_s_priority_applies_at_equal_native_order_time"
+        },
+        {
+          "file_sha256": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380",
+          "function_AST_sha256": "18eac8bc1256d372c41034b2761c19fbe36d9d1839764b1cc4f65ab89fb455ea",
+          "selector": "tests/unit/execution/test_order_table.py::test_o4_native_new_acknowledges_but_does_not_fill"
+        }
+      ],
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\requirements-proposal-v2.json",
+        "id": "NEW-E2-CF-03-EQUAL-TIME-Q-S-PRECEDENCE",
+        "row_index": 3,
+        "sha256": "bddb4a5716204c3371282935f2b6bc20587d7ea76c7ed81a2fc9298b27e6c30e",
+        "task": "P5-E2"
+      },
+      "path": "src/trader_domain/exec_machine.py",
+      "primary_nodes": [
+        "tests/unit/execution/test_order_table.py::test_q_r_s_priority_applies_at_equal_native_order_time"
+      ],
+      "recheck_restored": true,
+      "requirement": "Real native Q andS payloads with same native time and valid identity; compare explicit expectedQ state/source. No receiver/native cross-clock substitution or changed source-priority constant in oracle.",
+      "source_qualified_expected_causality_not_observed": "Frozen equal-time native pairs include actual QUERY>STREAM with valid identity/time. Comparator inversion stops holding weaker STREAM CANCELED,z0; no quantity/PARTIAL conflict applies, so unchanged _remember adopts CANCELED,z0 and ACKED assertion541 fails. Manual cause audit must include Q>S, without guessed collected parameter IDs.",
+      "source_scope": "_older",
+      "source_scope_AST_sha256": "92861f68266b4d15fdba06ed5b274debe78f45436e75705bd194cb0055db91c3",
+      "status": "READY",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/execution/test_order_table.py::test_q_r_s_priority_applies_at_equal_native_order_time",
+        "tests/unit/execution/test_order_table.py::test_o4_native_new_acknowledges_but_does_not_fill"
+      ]
+    },
+    {
+      "accepted_or_released": false,
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "    OrderStatus.UNKNOWN: OrderState.ACKED,\n",
+        "old": "    OrderStatus.UNKNOWN: OrderState.UNKNOWN,\n",
+        "scope": null
+      },
+      "base_sha256": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+      "candidate_file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\catalogue-final-preparation-v3\\candidates\\new-e2-cf-04-unknown-enum-as-acked.py",
+      "candidate_mutant_sha256": "f28161ba7757816846cddc4f0d7f1cdfb1d57fd19ff9e866bf90d8f8f8914085",
+      "candidate_patch": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\catalogue-final-preparation-v3\\candidates\\new-e2-cf-04-unknown-enum-as-acked.diff",
+      "candidate_patch_sha256": "0a2e3237c532200f34d264281cb508d5d365ebc9969750d4c13adec8768f6039",
+      "description": "An actual unknown native enum is adopted as ACKED/normal accepted state instead of UNKNOWN.",
+      "designated_assertion": {
+        "file": "tests/unit/execution/test_order_table.py",
+        "line": 445,
+        "manual_source_cause_review_required": true,
+        "statement": "changed.state is S.UNKNOWN"
+      },
+      "disposition": "Explicit ROOT-adopted requirement; final-source candidate only. No alias to original UNKNOWN IDs; no source/native acceptance until independent ROOT review and actual causal trial.",
+      "expected_assertion": {
+        "any_message_contains": [
+          "UNKNOWN"
+        ]
+      },
+      "id": "NEW-E2-CF-04-UNKNOWN-ENUM-AS-ACKED",
+      "kill_credit": 0,
+      "native_runs": 0,
+      "oracle_bindings": [
+        {
+          "file_sha256": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380",
+          "function_AST_sha256": "e252de1acd8dea4d9ca64fa6d72e0c14a31cea81db0ec8906ec5bb47a88cd9c0",
+          "selector": "tests/unit/execution/test_order_table.py::test_o15_unknown_native_enum_is_unknown_not_success"
+        },
+        {
+          "file_sha256": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380",
+          "function_AST_sha256": "18eac8bc1256d372c41034b2761c19fbe36d9d1839764b1cc4f65ab89fb455ea",
+          "selector": "tests/unit/execution/test_order_table.py::test_o4_native_new_acknowledges_but_does_not_fill"
+        }
+      ],
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\requirements-proposal-v2.json",
+        "id": "NEW-E2-CF-04-UNKNOWN-ENUM-AS-ACKED",
+        "row_index": 4,
+        "sha256": "bddb4a5716204c3371282935f2b6bc20587d7ea76c7ed81a2fc9298b27e6c30e",
+        "task": "P5-E2"
+      },
+      "path": "src/trader_domain/exec_machine.py",
+      "primary_nodes": [
+        "tests/unit/execution/test_order_table.py::test_o15_unknown_native_enum_is_unknown_not_success"
+      ],
+      "recheck_restored": true,
+      "requirement": "Use supported Unknown(raw) representation and valid surrounding native payload. Reject via explicit UNKNOWN/freeze/retained obligation output, not decoder/type failure.",
+      "source_qualified_expected_causality_not_observed": "Actual native UNKNOWN maps to ACKED,z0; unchanged record constructor accepts it. Independent UNKNOWN assertion fails before freeze-effect check. Native known NEW acknowledgement control remains selected.",
+      "source_scope": "_STATE_OF",
+      "source_scope_AST_sha256": "4307abe3dadf1bdddcb1291ca546589e8bd7491150672e357e5af5649406c044",
+      "status": "READY",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/execution/test_order_table.py::test_o15_unknown_native_enum_is_unknown_not_success",
+        "tests/unit/execution/test_order_table.py::test_o4_native_new_acknowledges_but_does_not_fill"
+      ]
+    },
+    {
+      "accepted_or_released": false,
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "",
+        "old": "        and _clear_orders(order, all_rows)\n",
+        "scope": "_absence_reads"
+      },
+      "base_sha256": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+      "candidate_file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\catalogue-final-preparation-v3\\candidates\\new-e2-cf-05-absence-missing-crosscheck.py",
+      "candidate_mutant_sha256": "f67d44a542ed1cf68660d2973ad8486fbe18d45b14e5a337ea44851c5b5264ed",
+      "candidate_patch": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\catalogue-final-preparation-v3\\candidates\\new-e2-cf-05-absence-missing-crosscheck.diff",
+      "candidate_patch_sha256": "0ee3e080b7ca460363da706b7bf5a7637df66d83c1b3d43abeb3cd4b320370b7",
+      "description": "UNKNOWN becomes ABSENT despite a required allOrders cross-check still containing the same native client/order identity.",
+      "designated_assertion": {
+        "file": "tests/unit/execution/test_order_table.py",
+        "line": 1116,
+        "manual_source_cause_review_required": true,
+        "statement": "changed.state is S.UNKNOWN"
+      },
+      "disposition": "Explicit ROOT-adopted requirement; final-source candidate only. No alias to original UNKNOWN IDs; no source/native acceptance until independent ROOT review and actual causal trial.",
+      "expected_assertion": {
+        "any_message_contains": [
+          "UNKNOWN",
+          "ABSENT"
+        ]
+      },
+      "id": "NEW-E2-CF-05-ABSENCE-MISSING-CROSSCHECK",
+      "kill_credit": 0,
+      "native_runs": 0,
+      "oracle_bindings": [
+        {
+          "file_sha256": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380",
+          "function_AST_sha256": "b47e9b697d503473d5fd4f0cef699898068629c54bbdf77b61980f9fc240c894",
+          "selector": "tests/unit/execution/test_order_table.py::test_matching_own_all_orders_row_refutes_an_otherwise_complete_absence"
+        }
+      ],
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\requirements-proposal-v2.json",
+        "id": "NEW-E2-CF-05-ABSENCE-MISSING-CROSSCHECK",
+        "row_index": 5,
+        "sha256": "bddb4a5716204c3371282935f2b6bc20587d7ea76c7ed81a2fc9298b27e6c30e",
+        "task": "P5-E2"
+      },
+      "path": "src/trader_domain/exec_machine.py",
+      "primary_nodes": [
+        "tests/unit/execution/test_order_table.py::test_matching_own_all_orders_row_refutes_an_otherwise_complete_absence"
+      ],
+      "recheck_restored": true,
+      "requirement": "Actual native absence bundle satisfies the other requirements and deliberately fails only this required cross-check. Assert UNKNOWN/obligation retained. A separate valid all-facts bundle remains capable of ABSENT; never manufacture a flatverified boolean.",
+      "source_qualified_expected_causality_not_observed": "Literal first proves all-facts native absence gives ABSENT, then changes only all_orders to a strict own VenueOrder with same client/order identity. Removing only allOrders content check leaves all other read/trust/position checks intact and yields valid ABSENT,z0; UNKNOWN assertion rejects exact missing crosscheck.",
+      "source_scope": "_absence_reads",
+      "source_scope_AST_sha256": "24442407a88d59a950a5f0892ed6c31a8af35520cbcf1a0fbd61e063a14bd5c4",
+      "status": "READY",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/execution/test_order_table.py::test_matching_own_all_orders_row_refutes_an_otherwise_complete_absence"
+      ]
+    },
+    {
+      "accepted_or_released": false,
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "    if record.state not in {IntentState.RECEIVED, IntentState.APPROVED}:\n",
+        "old": "    if record.state is not IntentState.RECEIVED:\n",
+        "scope": "_intent_decision"
+      },
+      "base_sha256": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+      "candidate_file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\catalogue-final-preparation-v3\\candidates\\new-e2-cf-06-approved-body-rewrite.py",
+      "candidate_mutant_sha256": "02b9f175dcb2eb69c212c5fbbef02e83b07dd72f8b6996983926a61f7cb9d34b",
+      "candidate_patch": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\catalogue-final-preparation-v3\\candidates\\new-e2-cf-06-approved-body-rewrite.diff",
+      "candidate_patch_sha256": "883ad87deec2c8795e6905569fb79532f724e3c313ba276cf4df694adc558a23",
+      "description": "A permitted intent transition rewrites the already APPROVED immutable payload, such as approved quantity, from a later supplied body.",
+      "designated_assertion": {
+        "file": "tests/unit/execution/test_intent_table.py",
+        "line": 86,
+        "manual_source_cause_review_required": true,
+        "statement": "changed == own"
+      },
+      "disposition": "Explicit ROOT-adopted requirement; final-source candidate only. No alias to original UNKNOWN IDs; no source/native acceptance until independent ROOT review and actual causal trial.",
+      "expected_assertion": {
+        "any_message_contains": [
+          "approval"
+        ]
+      },
+      "id": "NEW-E2-CF-06-APPROVED-BODY-REWRITE",
+      "kill_credit": 0,
+      "native_runs": 0,
+      "oracle_bindings": [
+        {
+          "file_sha256": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40",
+          "function_AST_sha256": "ad16e41c9487239e631eee426670928193a221d6e2f6da82ce9a29f653332ea4",
+          "selector": "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload"
+        },
+        {
+          "file_sha256": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40",
+          "function_AST_sha256": "4ffab749cd0c125a925e089d2c9f860a0efc799963ac200614fde8f9e3e88f8e",
+          "selector": "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1"
+        }
+      ],
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\requirements-proposal-v2.json",
+        "id": "NEW-E2-CF-06-APPROVED-BODY-REWRITE",
+        "row_index": 6,
+        "sha256": "bddb4a5716204c3371282935f2b6bc20587d7ea76c7ed81a2fc9298b27e6c30e",
+        "task": "P5-E2"
+      },
+      "path": "src/trader_domain/exec_machine.py",
+      "primary_nodes": [
+        "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload"
+      ],
+      "recheck_restored": true,
+      "requirement": "Actual immutable approved object/body and an otherwise legal transition. Compare original canonical payload/hash or explicit approved fields; non-applicable transition/type refusal alone is not a designated kill.",
+      "source_qualified_expected_causality_not_observed": "Already APPROVED record receives later native decision body resealed at quantity0.001. Existing fixtures have step0.001, no take profits and close-position stop; same verdict hash/id/book/key/family, native valid. Widening only RECEIVED guard to APPROVED installs revised body; changed==own assertion86 rejects it. This is late valid decision/no-op input on APPROVED, not a claimed APPROVED->DISPATCHED body transition. ROOT must qualify against adopted immutability law.",
+      "source_scope": "_intent_decision",
+      "source_scope_AST_sha256": "3322900c1aeb72fb65f6bef1cc97851c4e5d8093e96ef55b873e298756de0ed3",
+      "status": "READY",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload",
+        "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1"
+      ]
+    },
+    {
+      "accepted_or_released": false,
+      "application": {
+        "expected_matches": 1,
+        "kind": "scoped_replace",
+        "new": "        if record.state is IntentState.DISPATCHED and record.request == evidence.request:\n            return record, (IntentEffectKind.DISPATCH_RECORDED,)\n        if record.state is IntentState.DISPATCHED or record.state in _INTENT_TERMINAL:\n            return record, (RiskCode.DUPLICATE_INTENT,)\n",
+        "old": "        if record.state is IntentState.DISPATCHED or record.state in _INTENT_TERMINAL:\n            return record, (RiskCode.DUPLICATE_INTENT,)\n",
+        "scope": "_intent_dispatch"
+      },
+      "base_sha256": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+      "candidate_file": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\catalogue-final-preparation-v3\\candidates\\new-e2-cf-07-duplicate-dispatch-authorization.py",
+      "candidate_mutant_sha256": "f5bc9c6898f4bbe9c9beeb6c67013d138fe71a5c72e16378dee88003fdd03724",
+      "candidate_patch": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\catalogue-final-preparation-v3\\candidates\\new-e2-cf-07-duplicate-dispatch-authorization.diff",
+      "candidate_patch_sha256": "d3412ae317b7c01a6761f4dcf9758c38a4529922ab1fb7e99690c2e417c568f4",
+      "description": "A second non-idempotent dispatch authorization/send effect is admitted for the exact same native DispatchKey, including its slice and attempt.",
+      "designated_assertion": {
+        "file": "tests/unit/execution/test_intent_table.py",
+        "line": 77,
+        "manual_source_cause_review_required": true,
+        "statement": "effects == (RiskCode.DUPLICATE_INTENT,)"
+      },
+      "disposition": "Explicit ROOT-adopted requirement; final-source candidate only. No alias to original UNKNOWN IDs; no source/native acceptance until independent ROOT review and actual causal trial.",
+      "expected_assertion": {
+        "any_message_contains": [
+          "DUPLICATE_INTENT",
+          "DISPATCH_RECORDED"
+        ]
+      },
+      "id": "NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION",
+      "kill_credit": 0,
+      "native_runs": 0,
+      "oracle_bindings": [
+        {
+          "file_sha256": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40",
+          "function_AST_sha256": "4ffab749cd0c125a925e089d2c9f860a0efc799963ac200614fde8f9e3e88f8e",
+          "selector": "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1"
+        },
+        {
+          "file_sha256": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40",
+          "function_AST_sha256": "ad16e41c9487239e631eee426670928193a221d6e2f6da82ce9a29f653332ea4",
+          "selector": "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload"
+        }
+      ],
+      "origin": {
+        "catalogue": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\requirements-proposal-v2.json",
+        "id": "NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION",
+        "row_index": 7,
+        "sha256": "bddb4a5716204c3371282935f2b6bc20587d7ea76c7ed81a2fc9298b27e6c30e",
+        "task": "P5-E2"
+      },
+      "path": "src/trader_domain/exec_machine.py",
+      "primary_nodes": [
+        "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1"
+      ],
+      "recheck_restored": true,
+      "requirement": "Use exact same native key and valid state path. Assert at most one authorization/dispatch effect. Idempotent record readback/repeated reservation returning the same prior immutable record is not this fault.",
+      "source_qualified_expected_causality_not_observed": "First tx1 evidence records one full DispatchKey PRIMARY/attempt0/slice0 and emits DISPATCH_RECORDED. Repeating identical request/key emits a second non-idempotent DISPATCH_RECORDED via faulty branch, while valid record is unchanged. Duplicate==sent still holds; effect==DUPLICATE_INTENT assertion77 rejects it. Pure table effect only, not an observed network send; ROOT must qualify authorization-effect meaning.",
+      "source_scope": "_intent_dispatch",
+      "source_scope_AST_sha256": "c09d401e5e74f14aa4a89463d20fdefe40dc0273a40d774583db236f3d5b9541",
+      "status": "READY",
+      "target_kind": "python_module",
+      "tests": [
+        "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1",
+        "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload"
+      ]
+    }
+  ],
+  "native_execution_authorized": false,
+  "native_runs": 0,
+  "old8_normal_oracle_helpers_AST_qualified": {
+    "absence": "6fb02a27336ac37e64850524e827853ba9076c622633f9557543e794e0648070",
+    "kinds": "1e663582cc84dd85b0eccb3e91989bd14a778a48e053c46d9df3e26138828bb0",
+    "native": "a88dbc6d023f94d2b223c4269e1e534b4b12feb713362fe61b0c9bdfa49dd304",
+    "order": "854467f5f2180ba72704d04e92c04483d8eed86fe951cf2f2f55b6fef5c3a7c5",
+    "position": "09e28ac4ae019d930c4b12c0e9608d0e96ee10089aa6306759476d1006b86dfb",
+    "scope": "5ec3b3fa3dedc07736c168cef94d9d92b8d0d0af5a5789e4492ccf1649460842",
+    "snapshot": "b9cbad57e3d3342262e54a99d47feea29e676df0594df73fba084e382906967e",
+    "stream_event": "3aa886879bad753aa265373a9e4a7c39b24dc55f2d84fa2399fe92bf2be0d5f3"
+  },
+  "schema": "e2-final-eight-source-bound-catalogue-v1",
+  "source_archive_sha256": "a754a8c85a01472f693d3be6a605001b455747403ebe559364f4a99ab5bcdcac",
+  "source_file_count": 1432,
+  "source_head": "269904b03317fcb43a9abdea336fa03fca8595e3",
+  "source_manifest_sha256": "55e5d3380823727f967991235c9dc77ceac3dbc48796c9dcfd5f156236cb1499",
+  "source_qualification_only": true,
+  "source_rebinding": {
+    "all8_complete_candidates_and_semantics_retained": true,
+    "current_rebind_independent_ROOT_review": "PENDING; no self-approval by preparer",
+    "import_closure_sha256": "e195a61b1c8787861a336f94d56d3923e802018766c1f221d71a566eeff3715b",
+    "old_ROOT_closed_source_review": {
+      "native_release": false,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-mutation-obligation-review\\catalogue-final-preparation-v2\\ROOT-independent-catalogue-source-review.json",
+      "sha256": "f6a913dbfa5f20d78b6242360227e03505ec524009f363bb93d24dac20c43b70"
+    },
+    "old_catalogue_sha256": "a2411b2c3e3c223d741c660f7b1e70186075c7280e4032ef449554299aa9ceba"
+  },
+  "support_source_sha256": {
+    "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46",
+    "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+    "scripts/linux-runner.Dockerfile": "23fd6428b283d635ec0d2557a2231a0419b03d392de72be14613f2bec2161edf",
+    "scripts/linux_gate.py": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e",
+    "src/trader_domain/exec_ids.py": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945",
+    "src/trader_domain/exec_machine.py": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+    "src/trader_domain/exec_plan.py": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e",
+    "src/trader_domain/outcomes.py": "4d891f64acda2d171994a9b00ee34ca43abf4c5be95617c88db7c8c6b5580985",
+    "src/trader_domain/risk_verdict.py": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+    "src/trader_domain/user_events.py": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f",
+    "src/trader_domain/venue_models.py": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985",
+    "tests/unit/execution/test_intent_table.py": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40",
+    "tests/unit/execution/test_order_table.py": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380",
+    "tests/unit/execution/test_plan.py": "cea549e508d5967202d47d37e116f92f91c9a61ce9e5bb54eede6b1fe934a616",
+    "tests/unit/risk/support.py": "800b5569c5a036165bb9c28d8e079f2f2cafcc10265681ed6847898a59321751"
+  }
+}

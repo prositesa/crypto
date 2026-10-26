@@ -1,0 +1,13 @@
+--- a/src/trader_domain/exec_machine.py
++++ b/src/trader_domain/exec_machine.py
+@@ -478,9 +478,9 @@
+     OrderStatus.CANCELED: OrderState.CANCELED,
+     OrderStatus.EXPIRED: OrderState.EXPIRED,
+     OrderStatus.EXPIRED_IN_MATCH: OrderState.EXPIRED,
+     OrderStatus.REJECTED: OrderState.REJECTED,
+-    OrderStatus.UNKNOWN: OrderState.UNKNOWN,
++    OrderStatus.UNKNOWN: OrderState.ACKED,
+ }
+ 
+ 
+ def _candidate(order: OrderRecord, native: _Native) -> OrderState:

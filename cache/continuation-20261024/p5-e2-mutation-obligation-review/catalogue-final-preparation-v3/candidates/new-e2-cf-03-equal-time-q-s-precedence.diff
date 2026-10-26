@@ -1,0 +1,13 @@
+--- a/src/trader_domain/exec_machine.py
++++ b/src/trader_domain/exec_machine.py
+@@ -518,9 +518,9 @@
+     if previous is not None and incoming is not None:
+         if incoming != previous:
+             return incoming < previous
+         if order.last_source in _PRIORITY:
+-            return _PRIORITY[evidence.source] < _PRIORITY[order.last_source]
++            return _PRIORITY[evidence.source] > _PRIORITY[order.last_source]
+     return False
+ 
+ 
+ def _conflict(order: OrderRecord, candidate: OrderState, native: _Native) -> bool:

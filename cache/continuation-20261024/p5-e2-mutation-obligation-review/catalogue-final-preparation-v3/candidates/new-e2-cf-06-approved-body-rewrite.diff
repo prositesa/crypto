@@ -1,0 +1,13 @@
+--- a/src/trader_domain/exec_machine.py
++++ b/src/trader_domain/exec_machine.py
+@@ -2174,9 +2174,9 @@
+ 
+ def _intent_decision(
+     record: IntentRecord, evidence: IntentDecisionEvidence
+ ) -> tuple[IntentRecord, tuple[IntentEffectKind | RiskCode, ...]]:
+-    if record.state is not IntentState.RECEIVED:
++    if record.state not in {IntentState.RECEIVED, IntentState.APPROVED}:
+         return record, (RiskCode.DUPLICATE_INTENT,)
+     if _intent_expired(record, evidence.observed_utc_ns):
+         return replace(record, state=IntentState.EXPIRED), (IntentEffectKind.RELEASE_RESERVATION,)
+     verdict = RiskVerdict.model_validate(evidence.verdict, strict=True)

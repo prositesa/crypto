@@ -226,17 +226,17 @@ def test_owned_socket_has_exact_mode_group_and_lifecycle(tmp_path: Path) -> None
 def test_start_preserves_existing_file_and_close_preserves_replaced_inode(tmp_path: Path) -> None:
     async def case() -> None:
         path = tmp_path / "core.sock"
-        path.write_text("held")
+        path.write_text("held", encoding="utf-8")
         service = server.CoreServer(FakePublicHub(), health, path=path, socket_gid=os.getgid())
         with pytest.raises(FileExistsError):
             await service.start()
-        assert path.read_text() == "held"
+        assert path.read_text(encoding="utf-8") == "held"
         path.unlink()
         await service.start()
         path.unlink()
-        path.write_text("replacement")
+        path.write_text("replacement", encoding="utf-8")
         await service.close()
-        assert path.read_text() == "replacement"
+        assert path.read_text(encoding="utf-8") == "replacement"
 
     asyncio.run(case())
 

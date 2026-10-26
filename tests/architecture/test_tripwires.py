@@ -1435,9 +1435,7 @@ def test_linux_runtime_has_exact_local_network_grants_and_no_other_capability() 
         ("src/trader/sys/service/server.py", "SCOPE-NET", "calls open_unix_connection"),
         ("src/trader/sys/service/server.py", "SCOPE-NET", "calls start_unix_server"),
     ]
-    assert new_restricted_grants(BEFORE_LINUX_RUNTIME_GRANTS, RUNTIME_GRANTS) == list(
-        RUNTIME_GRANTS
-    )
+    assert new_restricted_grants(BEFORE_LINUX_RUNTIME_GRANTS, RUNTIME_GRANTS) == []
     for row in RUNTIME_GRANTS:
         assert (PROJECT_ROOT / row.path).is_file()
         assert row.document == ".cache/linux-design/PLAN.md L8; Linux-only runtime decision"

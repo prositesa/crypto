@@ -1,0 +1,38 @@
+{
+  "state": "SOURCE_STATIC_GREEN_NATIVE_PENDING",
+  "owned_pins": {
+    "tests/architecture/rules/plans_static.py": "0c35bfcdc42dbb96d45ca2423489e195ae4d9a7ec181abc49e6ab88035ef707a",
+    "tests/architecture/test_plans_static.py": "9f065dda8084e07bea1c5450a47eccd116c898cdc53fcdbca3e96235d1c5faae"
+  },
+  "static_results": [
+    {
+      "tool": "ruff",
+      "exit": 0
+    },
+    {
+      "tool": "format",
+      "exit": 0
+    },
+    {
+      "tool": "mypy",
+      "exit": 0
+    }
+  ],
+  "legacy_trade_intent_homes_unchanged": true,
+  "production_risk_inputs_unchanged": true,
+  "new_bindings": "exactscan_features scopes only: _LOG_SERIES coefficients, _ratio_float post-cancellation outputs, MarkScan funding-rate ring/r and normalized basis, OpenInterestScan relative changes, _share unitless ramp; no unbound float grant",
+  "unit_source_ast_pins": {
+    "_ratio_float": "2878c80f924e7954287c1f4ac9add24f12023c1a2b8aff4fd4fb99c3e81b3c2b",
+    "_share": "65c75b519f2547f567234eee95be3a91785afc24c02ade195027da9f1aa6bb9e",
+    "MarkScan.__init__": "1dd7b58198df2f3002cca757327f0af7597c2d06af9dfec1d34423dda8f335e9",
+    "MarkScan.update": "f9c52e6226fb25178aad2fb7172f8d871df4b1093642fe28e6b23987b357d362",
+    "MarkScan.features": "6f0e26921f979682ab3781b38f01e163cd68ce7fdf9769593542af9fd945e238",
+    "OpenInterestScan.change": "464ddd1e28cf12638534421893524ad9a25ca13cf66d0befe8322f1a475c4838"
+  },
+  "raw_dimensional_fields_always_refused": true,
+  "financial_ancestor_retained": "Includes source-bound raw close/quote/contract-size/OI and MarkScan p/i as well as MONEY_TOKENS; dynamic dictionary containers never inherit an inner allowed feature.",
+  "callable_input_type_not_constructor_but_return_factory_still_guarded": true,
+  "original_red": "1cfb/53PASS+1actualtreeFAIL911bf15f; peer002R46abe9fd",
+  "native_pending": true,
+  "source_unit_pin_qualification": "Unit AST pins recorded before separate raw-input bound repair; input validation strengthening must be qualified when combined source freezes, no claim new source already tested."
+}

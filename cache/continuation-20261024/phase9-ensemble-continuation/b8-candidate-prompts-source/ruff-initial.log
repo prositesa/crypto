@@ -1,0 +1,37 @@
+set-attr-with-constant: [*] Do not call `setattr` with a constant attribute value. It is not any safer than normal property access.
+   --> tests\unit\brain\test_prompts.py:171:9
+    |
+169 |     candidate = candidate_prompt_for(role)
+170 |     with pytest.raises(FrozenInstanceError):
+171 |         setattr(candidate, "text", "replacement")
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+172 |     with pytest.raises(FrozenInstanceError):
+173 |         setattr(candidate.card_source, "revision", 999)
+    |
+help: Replace `setattr` with assignment
+    |
+170 |     with pytest.raises(FrozenInstanceError):
+    -         setattr(candidate, "text", "replacement")
+171 +         candidate.text = "replacement"
+172 |     with pytest.raises(FrozenInstanceError):
+    |
+
+set-attr-with-constant: [*] Do not call `setattr` with a constant attribute value. It is not any safer than normal property access.
+   --> tests\unit\brain\test_prompts.py:173:9
+    |
+171 |         setattr(candidate, "text", "replacement")
+172 |     with pytest.raises(FrozenInstanceError):
+173 |         setattr(candidate.card_source, "revision", 999)
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+174 |     assert candidate.state == "UNMEASURED_NOT_ACTIVATED"
+    |
+help: Replace `setattr` with assignment
+    |
+172 |     with pytest.raises(FrozenInstanceError):
+    -         setattr(candidate.card_source, "revision", 999)
+173 +         candidate.card_source.revision = 999
+174 |     assert candidate.state == "UNMEASURED_NOT_ACTIVATED"
+    |
+
+Found 2 errors.
+[*] 2 fixable with the `--fix` option.

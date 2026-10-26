@@ -1,0 +1,6 @@
+tests\unit\brain\test_prompts.py:163: error: No overload variant of "setitem" matches argument types "Mapping[Role, CandidateRolePrompt]", "Role", "CandidateRolePrompt"  [call-overload]
+tests\unit\brain\test_prompts.py:163: note: Possible overload variants:
+tests\unit\brain\test_prompts.py:163: note:     def [_T] setitem(MutableSequence[_T], int, _T, /) -> None
+tests\unit\brain\test_prompts.py:163: note:     def [_T] setitem(MutableSequence[_T], slice[int | None, int | None, int | None], Sequence[_T], /) -> None
+tests\unit\brain\test_prompts.py:163: note:     def [_K, _V] setitem(MutableMapping[_K, _V], _K, _V, /) -> None
+Found 1 error in 1 file (checked 2 source files)

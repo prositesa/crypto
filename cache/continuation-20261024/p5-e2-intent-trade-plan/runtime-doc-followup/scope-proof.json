@@ -1,0 +1,152 @@
+{
+  "Git": 0,
+  "actual_docs_changes": 0,
+  "actual_file": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\docs\\EXECUTION.md",
+  "authority": {
+    "current_PR18": {
+      "accepted_merge": "adffa3d8",
+      "current_line": 22,
+      "implementation_not_router_deployment": true,
+      "path": "docs/HANDOFF.md",
+      "sha256": "c429af8ba6da647e6462cc3e4e4c778af4260a4ff9c7adf397b81fe0da4be46a"
+    },
+    "email": {
+      "lines": [
+        512,
+        524
+      ],
+      "path": "docs/spec/readme-answers.md",
+      "sha256": "e79d6cb08bc4f1c175cbef130842a971482a5d013f442ccff4698dbd2d560bac"
+    },
+    "linux": {
+      "lines": [
+        45,
+        49
+      ],
+      "path": "docs/spec/RULES-PRECEDENCE.md",
+      "sha256": "53d052ff1d0c1080875e1e0d8cc36ab4f1284271686eeffa6944b8e0b8bc1ccb"
+    },
+    "notification_owner": {
+      "FN12_safe_box_sender_OPEN_not_implemented_by_this_patch": true,
+      "lines": [
+        1163,
+        1934
+      ],
+      "path": ".cache/p17-design/PLAN.md",
+      "sha256": "f7c955999bd0f0b8aa02c14183516e4cf3cc91f051c30b7b368c5c03cd102639"
+    }
+  },
+  "canonical_file": "C:\\Users\\NSDAA\\CRYPTO\\docs\\EXECUTION.md",
+  "changes": [
+    {
+      "after": "The Linux CORE vault/CLI integration and retirement of the Windows runtime backend were accepted and merged in PR18 (adffa3d8); that legacy dependency is closed. This does not claim router deployment or completion of later runtime phases; current deployment and phase status remain in HANDOFF.",
+      "authority": "docs/HANDOFF.md current Now:22 and board PR18/L6/L7 rows; accepted PR18 adffa3d8",
+      "before": "The actual legacy CLI vault dependency is tracked as OPEN in HANDOFF until the Linux replacement passes.",
+      "reason": "Replace superseded current legacy-OPEN status only."
+    },
+    {
+      "after": "**Current notification requirement (user amendment, 2026-10-21):** product alerts are governed by the mandatory e-mail requirement, superseding the former RD-Q-44 PC-only restriction. The existing Phase 17 FN12 / safe-box notification path remains OPEN; this document claims neither a working sender nor confirmed delivery. Queueing, provider acceptance and confirmed delivery are different states. A stopped or offline router cannot send its own notice; the independent external heartbeat/outage path still needs configuration and verification. See [the recorded e-mail decision](spec/readme-answers.md#2026-10-21--e-mail-alerts-are-mandatory).\n\n> **Historical notification answer, superseded by the later e-mail amendment:**\n> **USER DEPARTURE 2026-10-09 (RD-Q-44) - notification reach.** The user accepted that there are no off-PC alerts. Every \"alert\", \"notify\", `Notify`, \"WARN notification\" and \"the user is alerted\" in this document means a notification that reaches the user only at the PC. Nothing tells a user who is away from the PC that `core` stopped, that a protection gap exists, that the dead-core sweep ran or that the system halted; silence is never evidence of health. The GO LIVE package prints this line.",
+      "authority": "docs/spec/readme-answers.md:512-524 (mandatory e-mail, no current delivery claim); .cache/p17-design/PLAN.md:1163 and1934 (FN12/safe-box sender)",
+      "before": "**USER DEPARTURE 2026-10-09 (RD-Q-44) - notification reach.** The user accepted that there are no off-PC alerts. Every \"alert\", \"notify\", `Notify`, \"WARN notification\" and \"the user is alerted\" in this document means a notification that reaches the user only at the PC. Nothing tells a user who is away from the PC that `core` stopped, that a protection gap exists, that the dead-core sweep ran or that the system halted; silence is never evidence of health. The GO LIVE package prints this line.",
+      "reason": "Keep the original dated answer verbatim as an explicitly superseded quotation; state current required-but-unimplemented notification reach."
+    },
+    {
+      "after": "a resting entry can fill while the Linux product runtime is unavailable, and then no stop exists until that runtime resumes protect-first recovery",
+      "authority": "docs/spec/RULES-PRECEDENCE.md:45-49; docs/spec/readme-answers.md Linux amendment",
+      "before": "a resting entry can fill while the Linux product runtime is down, asleep, logged off or offline, and then no stop exists until the PC is back",
+      "reason": "EX-34 runtime availability wording only; resting-order, cancel, TIF/default and stop policies unchanged."
+    },
+    {
+      "after": "the first missed management cycle raises a Linux product alert under the mandatory e-mail requirement above (Phase 17 FN12 remains OPEN)",
+      "authority": "docs/spec/readme-answers.md:512-524 (mandatory e-mail, no current delivery claim); .cache/p17-design/PLAN.md:1163 and1934 (FN12/safe-box sender)",
+      "before": "the first missed management cycle raises a local alert (RD-Q-44: on the PC only)",
+      "reason": "AI_NONE alert reach only; retain HOLD_PROTECTED/default/FLATTEN_AFTER policies."
+    },
+    {
+      "after": "a core/container crash, router power loss or restart, or network loss between the fill and the accepted stop",
+      "authority": "docs/spec/RULES-PRECEDENCE.md:45-49; docs/spec/readme-answers.md Linux amendment",
+      "before": "a crash, sleep, lid close, logoff, Windows restart or network loss between the fill and the accepted stop",
+      "reason": "EX-60 availability examples changed to the actual runtime; same mandatory stop/deadline/window rules."
+    },
+    {
+      "after": "It needs the Linux product runtime and venue connectivity, so it supplements the exchange order, never replaces it.",
+      "authority": "docs/spec/RULES-PRECEDENCE.md:45-49; docs/spec/readme-answers.md Linux amendment",
+      "before": "It needs the PC, so it supplements the exchange order, never replaces it.",
+      "reason": "Backstop placement only; no change to trigger, close role or protection precedence."
+    },
+    {
+      "after": "the historical RD-Q-44 restriction (\"no message leaves the PC to tell the user\") is superseded by the mandatory e-mail requirement above.**",
+      "authority": "docs/spec/readme-answers.md:512-524 (mandatory e-mail, no current delivery claim); .cache/p17-design/PLAN.md:1163 and1934 (FN12/safe-box sender)",
+      "before": "and no message leaves the PC to tell the user.**",
+      "reason": "9.5 current notification clause superseded; retain the original phrase as historical quotation."
+    },
+    {
+      "after": "and alert reach follows the current mandatory e-mail requirement above; the RD-Q-44 PC-only restriction is superseded.",
+      "authority": "docs/spec/readme-answers.md:512-524 (mandatory e-mail, no current delivery claim); .cache/p17-design/PLAN.md:1163 and1934 (FN12/safe-box sender)",
+      "before": "and no message leaves the PC to tell the user (RD-Q-44).",
+      "reason": "9.6 register notification qualification only; W1-W6/OPEN/armed-stop rules unchanged."
+    },
+    {
+      "after": "component `ExecEngine`, `core`, Linux router/container runtime; failure: core/container crash, router power loss or restart, or network outage between entry fill and accepted stop (EX 9.6 W2 to W5); detection: missed heartbeat (the stopped/offline runtime cannot send its own alert; independent outage notification remains Phase 17 work);",
+      "authority": "docs/spec/RULES-PRECEDENCE.md:45-49; docs/spec/readme-answers.md Linux amendment; docs/spec/readme-answers.md:512-524 (mandatory e-mail, no current delivery claim); .cache/p17-design/PLAN.md:1163 and1934 (FN12/safe-box sender)",
+      "before": "component `ExecEngine`, `core`, PC; failure: crash, sleep, logoff or outage between entry fill and accepted stop (EX 9.6 W2 to W5); detection: missed heartbeat (none on a stopped PC);",
+      "reason": "Failure-mode host/examples only; local heartbeat limitation stays honest."
+    },
+    {
+      "after": "no local software cover exists while the Linux product runtime is unavailable.",
+      "authority": "docs/spec/RULES-PRECEDENCE.md:45-49; docs/spec/readme-answers.md Linux amendment",
+      "before": "no cover exists while the Linux product runtime is down, asleep or logged off.",
+      "reason": "Failure-mode availability language; exchange-side protection is still distinct."
+    },
+    {
+      "after": "It cannot help while the Linux product runtime is unavailable (W3). **Current notification requirement:** a sweep raises a Linux product alert subject to mandatory e-mail; Phase 17 FN12 remains OPEN. The former RD-Q-44 PC-only restriction is historical.",
+      "authority": "docs/spec/RULES-PRECEDENCE.md:45-49; docs/spec/readme-answers.md Linux amendment; docs/spec/readme-answers.md:512-524 (mandatory e-mail, no current delivery claim); .cache/p17-design/PLAN.md:1163 and1934 (FN12/safe-box sender)",
+      "before": "It cannot help while the Linux product runtime is down, asleep or logged off (W3). **USER DEPARTURE 2026-10-09 (RD-Q-44): a sweep that runs raises a local notification only; a user away from the PC is not told.**",
+      "reason": "EX-66 placement/alert reach only; sweep trigger, grace, retry/backoff/interval, authority and effects untouched."
+    },
+    {
+      "after": "Submit, ack, event and cancel delays must be sampled from round trips on the target Linux runtime; existing laptop samples are historical and are not router calibration; a cancel in flight can lose the race to a fill",
+      "authority": "docs/spec/RULES-PRECEDENCE.md:45-49; docs/spec/readme-answers.md Linux amendment",
+      "before": "Submit, ack, event and cancel delays sampled from round trips measured on this PC; a cancel in flight can lose the race to a fill",
+      "reason": "Paper calibration host language only; no measured values or new performance claim."
+    },
+    {
+      "after": "latency must be measured on the target Linux runtime (laptop samples are historical); fees read from the account; no seed for the rest; marked UNCALIBRATED",
+      "authority": "docs/spec/RULES-PRECEDENCE.md:45-49; docs/spec/readme-answers.md Linux amendment",
+      "before": "latency measured on this PC; fees read from the account; no seed for the rest; marked UNCALIBRATED",
+      "reason": "Configuration description preserves values/keys/UNCALIBRATED; no timing/default change."
+    },
+    {
+      "after": "Historical desktop wording used Task Scheduler; under the Linux amendment, while positions are open, should the Linux service supervisor keep restarting `core` after `runtime.restart.count` (capped backoff, protect-first at every start)?",
+      "authority": "docs/spec/RULES-PRECEDENCE.md:45-49; docs/spec/readme-answers.md Linux amendment",
+      "before": "While positions are open, should Task Scheduler keep restarting `core` after `runtime.restart.count` (capped backoff, protect-first at every start)?",
+      "reason": "Qualify platform label in Q-EX-06; original answer and restart/protect-first policy unchanged."
+    },
+    {
+      "after": "## Amendments 2026-10-09 (historical record)\n\nThe dated answers and review notes below preserve their original historical wording. The RD-Q-44 PC-only notification restriction is superseded by the mandatory e-mail decision above. References here to a PC, lid close, logoff or desktop keep-awake describe the former runtime target, not a dependency of the Linux product. These records do not establish Linux implementation, router deployment or e-mail delivery.\n",
+      "authority": "docs/spec/RULES-PRECEDENCE.md:45-49; docs/spec/readme-answers.md Linux amendment; docs/spec/readme-answers.md:512-524 (mandatory e-mail, no current delivery claim); .cache/p17-design/PLAN.md:1163 and1934 (FN12/safe-box sender)",
+      "before": "## Amendments 2026-10-09\n",
+      "reason": "Mark dated RD-Q-44/local-only/desktop claims as history without deleting or rewriting the dated table/answers."
+    }
+  ],
+  "native": 0,
+  "phase_acceptance": false,
+  "preimage_sha256": "5e3831a350b967da3ad2ebf76467be3f406d1c82b05ac99ff71aff0812b07295",
+  "preservation": {
+    "EX_RV_08_NTFS_FlushFileBuffers_VHD_historical_row_byteexact": true,
+    "TIF_NTC_stop_and_authority_tokens_ordered_exact": true,
+    "actual_docs_unchanged": true,
+    "all_code_fences_exact": true,
+    "all_inline_code_tokens_ordered_exact": true,
+    "entire_original_2026_10_09_amendment_body_byteexact": true,
+    "no_enums_keys_defaults_numeric_limits_or_financial_rules_changed": true,
+    "no_new_product_policy_or_implementation_claim": true,
+    "original_RD_Q_44_paragraph_verbatim_superseded_quote": true
+  },
+  "proposed_sha256": "a52871177500ec5dc4f6210fba415c9516caa16bc31eb3c0f277a6cd5e917d2b",
+  "replacement_count": 15,
+  "schema": "p5-e2-runtime-doc-followup-scope-v1",
+  "source_changes": 0,
+  "status": "CACHE_ONLY_DOC_PROPOSAL_ROOT_APPLIES",
+  "tests": 0
+}

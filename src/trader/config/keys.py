@@ -56,6 +56,7 @@ from typing import Annotated, Final, Literal
 from pydantic import BeforeValidator, Field
 
 from trader.config.bootstrap import HARNESS_ACCOUNT, HARNESS_HOME, check_directory
+from trader.config.brain_keys import BRAIN_KEYS
 from trader.config.registry import (
     AnyKey,
     Key,
@@ -117,7 +118,7 @@ MAX_TEXT_CHARS: Final = 256
 # --- phase gate (ARCHITECTURE.md AR-P-00, AR-P-01, AR-D-04; RD-Q-03) -------------------------
 # GO LIVE and live writes stay refused until phase_gate holds passed rows for phases 1..19.
 LIVE_LOCK_PHASE: Final = 19
-# M§84: twenty phases. A user cannot make the lock stricter than the roadmap is long.
+# Mآ§84: twenty phases. A user cannot make the lock stricter than the roadmap is long.
 PHASE_COUNT: Final = 20
 # AR-P-01 exit names, then the three every phase needs (AR-P-00).
 #
@@ -423,7 +424,7 @@ def target_name_key(name: str) -> AnyKey:
 
 # --- providers and AI outage ----------------------------------------------------------------
 # One row per ``ProviderId`` (a missing row fails at import). Gemini (``agy_cli``) may be enabled
-# since the user's amendment of M§4 and M§80 (2026-10-15, spec/RULES-PRECEDENCE.md): RD-Q-24 and
+# since the user's amendment of Mآ§4 and Mآ§80 (2026-10-15, spec/RULES-PRECEDENCE.md): RD-Q-24 and
 # DEP-04 are superseded, and its terms status is shown in the portal, not used as a gate.
 # The B13 Grok adapter permits a HUMAN enable row; its default remains false. Account readiness
 # is checked separately by the runner, not inferred from an enabled configuration row.
@@ -1270,12 +1271,12 @@ PHASE_3_HISTORY_KEYS: Final[tuple[AnyKey, ...]] = (
 )
 
 # --- the risk engine (Phase 4, AR-P-04, task R1) --------------------------------------------------
-# The hard limits are the user's (master prompt M§10, M§25, M§38; RULES-PRECEDENCE void row 1 and
+# The hard limits are the user's (master prompt Mآ§10, Mآ§25, Mآ§38; RULES-PRECEDENCE void row 1 and
 # resolved item 2): ``risk.limits.*`` is class H with AI reach NEVER and no governance tool, and the
 # loader accepts its rows from a HUMAN actor only (``trader.config.settings``, plan decision D-23).
 # The user delegated the STARTING numbers to the assistant; they are the proposed defaults of
 # section 5 of the Phase 4 plan (2026-10-15), every one labelled as below and valid for BACKTEST,
-# SIMULATION and PAPER only: real money uses a limit set only after the user's M§77 LIVE TRADING
+# SIMULATION and PAPER only: real money uses a limit set only after the user's Mآ§77 LIVE TRADING
 # CONFIRMATION binds its hash. The hard limits are decimals compared exactly in the clip chain (plan
 # decision D-21); the ranges below are technical only (plan task R1): the user owns the values.
 # The engine (L0, ``trader_domain``) holds no default of its own: it receives these values from the
@@ -2465,6 +2466,7 @@ REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     VENUE_KRAKEN_WS_PING_S,
     *SETTLEMENT_KEYS,
     *LINUX_SERVICE_KEYS,
+    *BRAIN_KEYS,
 )
 
 

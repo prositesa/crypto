@@ -29,6 +29,7 @@ from trader.config.keys import (
 )
 from trader.config.settings import Settings, load_settings
 from trader.store import DatabaseSettings, SqliteGradeRecord, Store, core_database_settings
+from trader.sys.service.brain import BrainFactory, production_brain
 from trader.sys.service.server import CoreServer, PublicMarketHub
 from trader_domain.clock import Clock, SystemClock
 from trader_domain.health_wire import CoreHealth
@@ -161,6 +162,7 @@ class ServicePorts:
     socket_gid: int
     log: JsonLog
     server_factory: ServerFactory = CoreServer
+    brain_factory: BrainFactory | None = None
 
 
 def production_ports(settings: Settings, descriptor: KeyDescriptor, log: JsonLog) -> ServicePorts:
@@ -173,6 +175,7 @@ def production_ports(settings: Settings, descriptor: KeyDescriptor, log: JsonLog
         vault=NativeVault(clock, descriptor, log),
         socket_gid=grp.getgrnam("coresock").gr_gid,
         log=log,
+        brain_factory=production_brain,
     )
 
 
@@ -317,6 +320,18 @@ async def _pulse(
             continue
 
 
+async def _start_brain(settings: Settings, ports: ServicePorts, owned: AsyncExitStack) -> None:
+    if ports.brain_factory is None:
+        return
+    try:
+        brain = ports.brain_factory(settings, ports.clock, ports.log)
+        owned.push_async_callback(brain.close)
+        await brain.start()
+    except (OSError, ValueError, RuntimeError):
+        # B7 failure is isolated: preserve actual MarketHub/Core/vault state.
+        ports.log.emit("brain", state="REFUSED", reason="OWNER_OR_CONTEXT_UNAVAILABLE")
+
+
 async def run_service(
     settings: Settings,
     ports: ServicePorts,
@@ -371,6 +386,7 @@ async def run_service(
         )
         owned.push_async_callback(server.close)
         await server.start()
+        await _start_brain(settings, ports, owned)
         heartbeat = Heartbeat(Path(settings.bootstrap.paths.run_dir))
         owned.callback(heartbeat.close)
         health.service_state = "RUNNING"

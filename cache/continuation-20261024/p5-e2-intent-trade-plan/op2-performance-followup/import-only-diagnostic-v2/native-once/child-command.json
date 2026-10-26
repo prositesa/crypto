@@ -1,0 +1,27 @@
+{
+  "argv": [
+    "/opt/venv/bin/python",
+    "-B",
+    "-X",
+    "utf8",
+    "-X",
+    "importtime",
+    "/harness/child.py",
+    "/evidence/child-request.json"
+  ],
+  "environment": {
+    "HOME": "/home/tester",
+    "HYPOTHESIS_PROFILE": "dev",
+    "LANG": "C.UTF-8",
+    "LC_ALL": "C",
+    "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTHONHASHSEED": "1",
+    "PYTHONUTF8": "1",
+    "TZ": "UTC"
+  },
+  "offline_install": false,
+  "pytest_entry": false,
+  "subprocess_count_expected": 1,
+  "sys_path_is_exact_local_source_not_editable_metadata": true
+}

@@ -1,0 +1,55 @@
+{
+  "schema": "e2-import-only-v2-independent-method-review-v1",
+  "reviewer": "/root/linux_final_review/e1_contract_spotcheck",
+  "disposition": "METHOD_CLOSED_ZERO_FINDINGS_READY_FOR_ROOT_ONCE_IMPORT_DIAGNOSTIC",
+  "findings": [],
+  "bindings": {
+    "source-ready.json": "fced4284c346eb1e2dc72dc68de3323187c6538b4be6fe760bfa9668b4e03b57",
+    "bundle.json": "f9c25d9e7627ed96c892148293b2e84d40f75a88c686cb4ffa688ae7184e01e9",
+    "run_import_only_v1.py": "5bdbb18bcfe2e27fd60534dcc93e2df3a193e9da657ed40dabf6fa5b914378e4",
+    "inner.py": "b5b3458dbea86eb025a243143de30020d6b91eb4e11aca1ecf79b2d5d52f8ed0",
+    "child.py": "7505748d3c95fb7b6bb4ae7ad541fccd7f15901cf72260b3223bb15727ba2bce",
+    "source-manifest.json": "55e5d3380823727f967991235c9dc77ceac3dbc48796c9dcfd5f156236cb1499",
+    "native-plan.json": "51bdaa59a19c79a889306ca647ea64b830d479ad1377a99b84eba73b478b8ece",
+    "ROOT-release-template.json": "f4bf7eba09250d267d308dbf02b252f0277e41ec377ea09112503e9f10a0909f",
+    "source-proof.json": "541a80950114bea7e57a29d7bfdc00fa8a629335f2f9ecde87401799f7c1b9c6"
+  },
+  "source": {
+    "head": "269904b03317fcb43a9abdea336fa03fca8595e3",
+    "files": 1432,
+    "zip": "a754a8c85a01472f693d3be6a605001b455747403ebe559364f4a99ab5bcdcac",
+    "manifest": "55e5d3380823727f967991235c9dc77ceac3dbc48796c9dcfd5f156236cb1499",
+    "Pfile_sha256": "a0f46c548f4ead19bfdb2ececce9707797369aadaa299f249ada2873b524d991",
+    "conftest_sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+    "official_gate_sha256": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e",
+    "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "image_key": "c4c2f8cdce5c"
+  },
+  "reviewed_method": [
+    "Read full host130/inner96/child174 lines plus sourceconftest andPfileAST. This is a diagnostic method review, not independent re-review of product/property portions earlier authored by this reviewer.",
+    "Mandatory exactlocal ROOT release receipt hash binds source/manifestZIP/bundle/host/image/diagnosticonly/onechild/nopytest authority before execution. Newnative-once directory reserves sole run and refuses reuse; no autoretry or warmup.",
+    "Host checks full1432 actualsource/officialgate and exactexisting immutableimageID+architecture/key before/after. Fixed official4g/6slots/7200s/user1000/networknone/pullnever; no newCPU flags. SourceRO,harnessRO,evidenceRW,anonymousscratch; no credentials/router/privileged mounts in declared container spec.",
+    "Native inner snapshots to coldprivate/work, binds image/source locks, no editable/pip/pytest setup command. It launches onefresh native child with -B/-Xutf8/-Ximporttime and exactlocal sys.path. No clearing sys.modules; conftest/domain/Pfile cold assertions.",
+    "Actual immutable conftest43 defines dev100, no deadline, random, DirectoryBasedExampleDatabase under.cache/hypothesis; child imports original tests.conftest and compares effective literal profile. No profile/example/seed threshold changes.",
+    "Only importedPfile window is cProfile-enabled; setup/conftest importtime is separately recorded. Standard Cprofiler is passive; no function monkeypatch/testcollection/ConjectureRunner/property/draw invocation in driver. Seven exactPfile property names match actual source definitions.",
+    "Observed zero checks mean no named property bodies and no listed pytest entry/collection/runtest, Conjecture run/draw or strategyexample/do_draw functions during the profiled import. They do not mean zero decorator/strategy construction or zero arbitrarysetup activity; imports/declarations are explicitly allowed. SourceAST and fullcProfile/importtime evidence remain required at actual review.",
+    "Child catches original failure and finally disables/dumps profiler, captures stats/origins/PIDs/runtimeversions and fullprivate beforeafter. NonHypothesis privatewrites/sourcechanges/bytecode/forbiddenactivity refuse. Hypothesis cache additions are disclosed via full_private_changes and cannot be relabelled fullprivateexact.",
+    "Native complete marker binds actual native-result.json SHA and source/onechild; host requires exact marker/filehash/status, containerexit0/no timeout, image/sourceZIP/manifest/harness/bundle postintegrity. Missing/partial/failed driver outputs do not grant completion. Native-result embeds child evidence; raw logs retain firstfailures."
+  ],
+  "native_actions_by_review": 0,
+  "status_before_native": "ROOT_FIRST_ONCE_IMPORT_DIAGNOSTIC_PENDING",
+  "timing_acceptance": false,
+  "property_or_collection_execution_authorized": false,
+  "existing_2_07s_RED_preserved": true,
+  "limits": [
+    "cProfile and importtime perturb timings; no subtracting from2.07 or proving strict1.5 acceptance.",
+    "No property-runtime cost measurement, no new property/10k credit, no E2 or phase acceptance.",
+    "The code prevents/diagnoses ordinary failures; if inventory or finalwrite itself raises, partial raw evidence remains refused rather than a complete diagnostic."
+  ],
+  "required_actual_review": [
+    "one real child PID/uid1000/Python3.14.8, same1432source+image+locks+profiledev100",
+    "actual profiled import return and zero named property/forbidden trial draw/collection counts, with full function table and raw importtime",
+    "native-result JSON hash matches real compact marker, outer/native/childexit0, source/image/payload postchecks true",
+    "full privatecachechanges disclosed honestly; no timingGREEN/threshold claim"
+  ]
+}

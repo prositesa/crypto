@@ -1126,3 +1126,29 @@ The user supplied an explicit AGENTS rule: unchanged test/function AST is not un
 ## 2026-10-26 — Router actions wait for explicit home-network confirmation
 
 The user reaffirmed that the laptop is still away from the home router and asked to defer router work until he says he is connected there. Defer actual router connections, inventory, transfers, deployment and on-router runtime checks. Continue programming and local Linux/Docker verification in parallel; an emulated ARM test on the laptop is not an on-router test. Preserve queued deployment evidence and the existing sync watcher/locks. No LIVE or provider-call permission changes.
+
+
+## 2026-10-26 - Home-router return confirmed; resume ready work
+
+The user explicitly reported being connected to the home router and directed continuing project closure and all pending work. This lifts the preceding off-home deferral for router connectivity, inventory, synchronization and ready deployment. Continue code branches in parallel. Actual Windows SSH now returns Linux/aarch64. Deploy only reviewed, gate-qualified manifest entries through sync_state.py deploy, with its tests/self-check/rollback. Do not promote unfinished PR23, E3 or L9, propagate the refused cache deletions, break sync locks, or infer LIVE/paid-provider permission.
+
+
+## 2026-10-26 - Specialists under each brain; traceable decisions and honest results
+
+The user supplied two trading-bot videos and an article and directed us to build a stronger system with many specialist agents under each connected brain while continuing the whole project. The first video marks trade-level detail illustrative; the second shows trader copying. Their figures are self-reported, not independently verified profit evidence.
+
+Implement this through the existing brain plan: Core-owned bounded worker graphs, explicit parent/context/work identity, existing seven canonical roles, closed judgment, sourced facts with UNKNOWN for missing evidence, finite WATCH, and a full decision/risk/order/fill/cost/exit audit join. Same-family children add no votes, diversity or effective sample size. Calls queue within existing account limits and native CLI isolation. Execution and logging remain deterministic services.
+
+Show actual provider/account/coordinator/worker states and financial provenance. Keep PREDICT/hypothetical, PAPER and LIVE distinct. Separate cashflows, fees, funding, slippage and missing conversion evidence from trading performance. Match calibration to a prospectively defined target: p(BUY) or stated confidence is not p(net profit). Preserve current B3 direction/barrier targets and risk authority.
+
+Do not adopt Jev, copy-trading/DeFi routes, example thresholds, per-order APPROVE workflow or any profit promise. Existing product scope, SafeBox ceilings, one human GO LIVE confirmation and phase gates remain binding. Existing .cache/brain-design/PLAN.md amended in place as BR-REF-20261026-1 through7. Implementation and acceptance remain open.
+
+
+### 2026-10-26 clarification: each brain owns its team and the desk runs continuously
+
+The user reaffirmed that EACH connected eligible brain has its own specialist agents and asked about repeated daily trading like the supplied videos. The required outcome is the full autonomous research, monitoring, independent challenge, decision, prepared plan, coded risk/execution, position/exit management and outcome-learning cycle, with a common operational screen. Identity data and logs alone do not satisfy it. This continues the existing 24/7 and conditional-plan/fast-layer decisions above; it does not authorize new venue/product scope, risk ceilings, a forced daily trade quota or a claim of video-level throughput/profit. Open-position capacity is distinct from trades per day. Measure end-to-end decision and execution latency, sustained throughput, quota saturation, slippage and net costs on the actual router before claiming a supported rate.
+
+
+### 2026-10-26 implementation reconciliation of the existing automatic-unlock approval
+
+No new user decision: the Linux port approvals2026-10-15 row already selects RouterOS container environment as the automatic vault-master bootstrap source. The derived Linux-plan global Config.Env prohibition contradicted that chosen source. ROOT reconciled the existing plan and precedence notes to distinguish trusted runtime bootstrap metadata from prohibited baked-image/application/log/child-environment secrets, after independent audits b6422cd1/498dbeba. Actual root/admin visibility and denial to other roles still need native evidence; old C3 is not relabelled PASS. This changes no SafeBox LOCKED/boundary assertion or vault backend, grants no AI access and does not authorize LIVE or paid calls.

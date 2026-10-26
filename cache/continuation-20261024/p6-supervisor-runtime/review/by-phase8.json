@@ -1,0 +1,141 @@
+{
+  "status": "INDEPENDENT_REVIEW_OPEN_FINDINGS",
+  "reviewer": "/root/phase8_gemini",
+  "review_scope": "Only frozen L9 supervisor OWN2; not own E3 or ROOT OWN4",
+  "source_context": {
+    "commit_reported_by_root": "631bca31d79b4884f2cedb7e878372f3ec516e26",
+    "source_snapshot_reported_by_root": "1473/ZIPcbc00df3a50e46a9c79c1b167b0cfc5bd287644be6767d23f38e386639bf4889",
+    "ready_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-supervisor-runtime\\review-repair-exit78-v2\\ready.json",
+    "ready_sha256": "b46ac7381cdaa8f9949de4aade3eaf3fc1cfe2b4829fca40c19768a4c6d91656",
+    "pins": {
+      "deploy/router/supervisor.py": {
+        "sha256": "4c1d5f144ac7156005ddb7572301f57f4a8cd2b9c326919d696e1843d4d96504",
+        "bytes": 41494,
+        "lines": 1087,
+        "ast_sha256": "bd6070fbb9baa69a605ea364225a0a73910314ff6a1cbd94d2786a15176e0a55"
+      },
+      "tests/unit/deploy/test_supervisor.py": {
+        "sha256": "84ab2cb25b398c5dbccb7df53f251d0e0439f849de034928744388b3181087c4",
+        "bytes": 28217,
+        "lines": 746,
+        "ast_sha256": "71c2c6682ecd070f162e2c3ff61c9009e1c3f5426e7fa6553901a8c8764277cd"
+      }
+    },
+    "primary_plan": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-design\\PLAN.md",
+      "sha256": "e6e503bad214e0a9ef69984a7ab83d5e0b631719f5b97d20308ca73fd033ddd1",
+      "lines": "425-470 L9, specifically435-438,444-456,463-470"
+    },
+    "qualified_ROOT4": {
+      "src/trader/config/bootstrap.py": {
+        "expected": "61c0a90c960778abbd80bfb5fc7e729c9c9dd2f74487927db13d6020f36133e8",
+        "actual": "61c0a90c960778abbd80bfb5fc7e729c9c9dd2f74487927db13d6020f36133e8",
+        "matches": true,
+        "review_scope": "dependency qualification only; ROOT-authored OWN4/peer e7fb review not repeated"
+      },
+      "src/trader/admin/ctl/virtual_account.py": {
+        "expected": "7a0f6703801da32f82982b68ec092c97e14c67bca2493783a03179556dbb021e",
+        "actual": "7a0f6703801da32f82982b68ec092c97e14c67bca2493783a03179556dbb021e",
+        "matches": true,
+        "review_scope": "dependency qualification only; ROOT-authored OWN4/peer e7fb review not repeated"
+      },
+      "tests/unit/config/test_bootstrap.py": {
+        "expected": "5e393847c39fd1021c8f51bf1664c2e66eba92820af84aefecf5992aac50c6f6",
+        "actual": "5e393847c39fd1021c8f51bf1664c2e66eba92820af84aefecf5992aac50c6f6",
+        "matches": true,
+        "review_scope": "dependency qualification only; ROOT-authored OWN4/peer e7fb review not repeated"
+      },
+      "tests/unit/ctl/test_virtual_account_wiring.py": {
+        "expected": "7bf0ea407c877977af5a3c6d4d7d23ab306ec8f0dd389f5d1f271f390c395b50",
+        "actual": "7bf0ea407c877977af5a3c6d4d7d23ab306ec8f0dd389f5d1f271f390c395b50",
+        "matches": true,
+        "review_scope": "dependency qualification only; ROOT-authored OWN4/peer e7fb review not repeated"
+      }
+    }
+  },
+  "findings": [
+    {
+      "id": "L9-P8-01",
+      "priority": "P2",
+      "kind": "test-oracle",
+      "path": "tests/unit/deploy/test_supervisor.py",
+      "line": 117,
+      "title": "EXIT78 history assertion contradicts the repaired configuration semantics",
+      "source_evidence": [
+        "supervisor.py:128-129 returns CONFIGURATION before crash deque pruning/appending",
+        "test resets at600, adds ordinary crashes601..610, retaining11 history entries; exit78 at4210 returns without changing that history",
+        "test:117 still asserts one crash, which was the old configuration-counts-as-crash behavior"
+      ],
+      "impact": "The first43-case module cannot be fully GREEN on the frozen source/test pair. This is derived from source, not an executed test claim.",
+      "minimal_repair": "Keep exit78 every5min semantics. Make the named one-hour expiration scenario an ordinary crash and keep its expiration assertion, while the dedicated repeated-exit78 regression owns configuration history expectations. Do not count configuration exits merely to satisfy this stale oracle."
+    },
+    {
+      "id": "L9-P8-02",
+      "priority": "P2",
+      "kind": "test-oracle",
+      "path": "tests/unit/deploy/test_supervisor.py",
+      "line": 720,
+      "title": "First real exit78 still expects one normal failure",
+      "source_evidence": [
+        "row.policy starts with failures=0 in Runtime",
+        "real child exits78; _exited routes to RestartPolicy.exited",
+        "EXIT78 branch returns without failures+=1; the next reap finds no child and leaves failures=0",
+        "test:720 still requires failures==1"
+      ],
+      "impact": "The real child/reaping witness has a stale normal-crash assertion even though its exit78 state and305s retry oracle are correct.",
+      "minimal_repair": "Assert zero normal failures and unchanged crash history for this first configuration exit, preserving the real reaping/FD/log/deadline assertions."
+    },
+    {
+      "id": "L9-P8-03",
+      "priority": "P2",
+      "kind": "source-correctness",
+      "path": "deploy/router/supervisor.py",
+      "line": 167,
+      "title": "Healthy uptime is mislabeled as a clock-gate timeout after ten minutes",
+      "source_evidence": [
+        "ClockGate.ready marks timed_out=True whenever monotonic uptime from began_ns reaches600s, without checking whether the stability gate already opened",
+        "healthy trace: floor1000NS/began0; ready(1000NS,0) false; ready(1030NS,30NS) true; ready(1600NS,600NS) sets timed_outTrue",
+        "Supervisor.tick calls gate.ready continually; status exposes timed_out as clock_timeout"
+      ],
+      "impact": "Every healthy long-running supervisor eventually publishes a false clock timeout. Current healthy gate tests end before600s, so they do not cover this path.",
+      "minimal_repair": "Track/derive an actual unsatisfied startup wait before marking timeout, keeping genuine ten-minute fallback flagged. Add a healthy stable clock >600s regression and retain backwards-step/offset drift/true timeout cases."
+    },
+    {
+      "id": "L9-P8-04",
+      "priority": "P2",
+      "kind": "source-race-source-derived-not-executed",
+      "path": "deploy/router/supervisor.py",
+      "line": 404,
+      "title": "A Core-owned file replacement can block the root heartbeat reader before validation",
+      "source_evidence": [
+        "SafeDirectory.read checks target regular/type/owner/mode before opening by pathname",
+        "the subsequent os.open is blocking O_RDONLY without O_NONBLOCK; O_NOFOLLOW only addresses symlinks",
+        "L9 plan436-438 assigns /data/state to core0700; serve1030-1031 explicitly requires state/heartbeat uidCORE_UID",
+        "Core can replace its regular heartbeat file with a FIFO between target stat and open; open waits for a writer before fstat/current/target validation is reached",
+        "heartbeat_fresh is called synchronously inside watchdog/tick, so a blocked open stops supervision/reaping/status/restart progress"
+      ],
+      "impact": "A process isolated as Core can stall its root watchdog via a filesystem race. This is a source-derived interleaving, not a native reproduction or IMAGE acceptance claim.",
+      "minimal_repair": "Open untrusted-owner read paths nonblocking/no-follow, validate the opened FD itself as a regular single-link file with exact owner/mode and matching current inode, then perform the bounded read. Add a controlled swap regression that never hangs and returns a closed refusal."
+    }
+  ],
+  "reviewed_boundaries": {
+    "fd3": "Parent safe-duplicates>=10, key pipe perCore launch, parent closes originals, child explicit0/1/2/3 remap and closes >3, no fd3 for other services; real UID1000 mechanics witnesses are not production UID/cap proof.",
+    "closed_env": "ServiceSpec.environment returns closed PATH/LANG/TZ/PYTHONUTF8/HOME and execve uses it; actual setpriv/prlimit command is IMAGE trusted input only.",
+    "reaping_stop": "subreaper setup; waitid WNOWAIT holds zombie leader before group kill, waitpid reaps leaders/orphans; stop sends portal/core TERM before descendant TERM at25s and KILL3s later. Full IMAGE stop budgets remain unaccepted.",
+    "restart": "Code78 precedence now matches literal5min config retry; normal1..300s jitter,10min uptime reset, >10 crashes/hour=>15min retry. Two old test expectations remain inconsistent as listed.",
+    "heartbeat": "native strict integer ts_mono_ns, >=process started, <=now and <=60s age; unknown/malformed read is stale. Blocking file-open race remains finding.",
+    "logs": "Known text/base64/base64url/hex/raw key masking occurs before complete-record split; secret-prefix tails retained across chunks, overlong records discarded, restart clears partial state; eight total files,20warning/transition stdout lines per minute per service.",
+    "control": "SO_PEERCRED exact root/deploy UID, not supplied group; bounded newline JSON closed verbs/duplicate key rejection; runtime method production permission/image integration not proven.",
+    "clock_noqas": "Exactly two TID251 site suppressions in NativeClock wall_ns/mono_ns, standalone stdlib IMAGE boundary. INP001 standalone namespace convention, not blanket clock/production waiver.",
+    "main": "__main__ refuses IMAGE/release integration; no service activation by CLI."
+  },
+  "checks": {
+    "source_or_test_edits": 0,
+    "git_or_handoff_edits": 0,
+    "native_or_pytest_or_docker_or_router_calls": 0,
+    "test_functions_static": 28,
+    "assertions_static": 122,
+    "native_run75112": "RUNNING as reported by ROOT; result not inspected or claimed"
+  },
+  "disposition": "Do not close integrated independent review until the four findings are resolved with pinned source/tests and affected native evidence. No per-slice review block invented; ROOT owns sequencing. L9/Phase6/C1-C7/UID/caps/image/registry/release/deployment remain OPEN."
+}

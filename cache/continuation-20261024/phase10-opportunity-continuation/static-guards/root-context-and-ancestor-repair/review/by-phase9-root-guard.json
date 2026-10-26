@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "reviewer": "phase9_ensemble",
+  "role": "independent review of ROOT-authored delta only; reviewer authored the retained pre-delta baseline",
+  "created_utc": "2026-10-26T12:38:25.271192+00:00",
+  "disposition": "HOLD_TWO_STATIC_BYPASSES_ACKNOWLEDGED_BY_ROOT",
+  "scope": [
+    "tests/architecture/rules/plans_static.py",
+    "tests/architecture/test_plans_static.py"
+  ],
+  "read_only_source_review": true,
+  "native_runs": 0,
+  "guard_or_fixture_execution": false,
+  "source_writes": false,
+  "git_or_handoff_operations": false,
+  "source_pins_at_initial_review": {
+    "tests/architecture/rules/plans_static.py": "0c35bfcdc42dbb96d45ca2423489e195ae4d9a7ec181abc49e6ab88035ef707a",
+    "tests/architecture/test_plans_static.py": "9f065dda8084e07bea1c5450a47eccd116c898cdc53fcdbca3e96235d1c5faae"
+  },
+  "before_pins": {
+    "tests/architecture/rules/plans_static.py": "aed5d335d5de2709e4ab3e1abd5ce89ab28bb9923c9c07fe547928ef63f3c2cd",
+    "tests/architecture/test_plans_static.py": "64c3812c06e165d8410b33debeb634e7ca3be7bbf4f958ac5307a7f857f92b95"
+  },
+  "input_artifacts": {
+    "ready.json": "24776beaa54932beb22543425eaaba7456a12248f371d5bb948aadef77271b8a",
+    "old-test-ast-proof.json": "647786cac9720ae8069a1eaf157727a7af707921d560aabdca7d0f211422f517"
+  },
+  "identity_caveat": "Initial review pins matched ready exactly. ROOT began an explicitly acknowledged follow-up repair after receiving the two findings; the evolving worktree is not represented as still matching these original pins. A future ready must bind the repair separately.",
+  "method": "Read the pinned delta, parse/hash source and test AST, inspect the actual Decimal helper unit paths. Findings are static control-flow inferences with syntactically valid examples, not executed guard results.",
+  "old_test_preservation": {
+    "old_top_level_functions": 38,
+    "all_old_function_ast_exact": true,
+    "new_top_level_functions": 5,
+    "independently_recomputed": true
+  },
+  "verified_bounded_observations": [
+    "TRADE_INTENT_HOMES unchanged; no constructor-home expansion.",
+    "MONEY_TOKENS global was not changed; source-bound raw dimensional fields close/quote/contract-size/OI/p/i are rejected before feature or helper licenses.",
+    "Callable inputs are no longer mistaken for the callable return type. Callable return factories, type[TradeIntent], Optional/Union/Annotated and forward annotations retain their explicit semantic traversal; old fixtures are retained.",
+    "New math licenses are limited to exact scan_features module/function/class scopes, with no unbound float grant. Wrong file and renamed-class fixture assertions retained.",
+    "_LOG_SERIES is a coefficient sequence; _ratio_float converts a dimensionless Fraction ratio after unit cancellation; MarkScan funding rates/basis and OI relative changes are dimensionless; _share receives dimensionless ramps at the reviewed production call sites.",
+    "The nested dictionary financial ancestry repair works for the new direct/nested literal dictionary fixtures, but target-chain ancestry remains incomplete in the reviewed pin.",
+    "No source, native, credential, provider, router, deployment, authority, readiness or inference action was performed by this review."
+  ],
+  "unit_source_read": {
+    "path": "src/trader_domain/scan_features.py",
+    "sha256_at_read": "d975b8b392de72f496ff9394d1a30b5a8dd4ac369b8dcd783d1a5d167887f40c",
+    "matching_ready_function_ast_pins": [
+      "_ratio_float",
+      "_share",
+      "MarkScan.__init__",
+      "MarkScan.features",
+      "OpenInterestScan.change"
+    ],
+    "changed_function": "MarkScan.update",
+    "changed_function_ast_sha256": "efb14c6c3603a5d91b4338d2a0cb2a1b5318c07c9ff90d81411e10fd276e3034",
+    "changed_function_observation": "The separately owned raw-bound input repair uses _source_exact(p, positive=True) and _source_exact(i). Its r funding-rate path remains _signed(r). This is an observed current input, not acceptance of the other worker source or a claim of native qualification.",
+    "whole_tree_or_combined_acceptance": false
+  },
+  "findings": [
+    {
+      "id": "P10-ROOT-GUARD-001",
+      "priority": 1,
+      "rule": "PLN3",
+      "state": "OPEN_ACKNOWLEDGED_REPAIR_PENDING",
+      "title": "Financial assignment ancestors disappear behind the last feature target",
+      "anchors": [
+        "original _target_name Subscript branch returns the final literal key only",
+        "original _owner_step stops at Assign/AnnAssign/AugAssign",
+        "original _float_owner grants the nearest feature owner"
+      ],
+      "examples": [
+        "data['price']['r_5s'] = 1.0",
+        "price['r_5s'] = 1.0",
+        "data['price'].r_5s = 1.0",
+        "price.r_5s: float = 1.0"
+      ],
+      "cause": "The target is summarized as r_5s and the price owner in the Name/Subscript/Attribute chain is lost. Ancestor collection outside the Assign cannot recover that target AST, so the allowed dimensionless name can hide a dimensional financial owner.",
+      "expected": "PLN3 refuses each financial target chain, including AnnAssign and Attribute ancestors.",
+      "actual_static_inference": "No PLN3 refusal from the float-owner path in source 0c35bfcd; not a runtime claim.",
+      "minimum_repair": "Retain every financial target ancestor through Name/Subscript/Attribute while retaining the nearest feature group. Add negative source fixtures plus positive nonfinancial subscript targets; no arbitrary unbound grant.",
+      "examples_syntax_valid_under_python314": true
+    },
+    {
+      "id": "P10-ROOT-GUARD-002",
+      "priority": 2,
+      "rule": "PLN3",
+      "state": "OPEN_ACKNOWLEDGED_REPAIR_PENDING",
+      "title": "Only the first owner of a multiple-target group is qualified",
+      "anchors": [
+        "original _target_names collects tuple/list elements",
+        "original _float_owner returns unbound or owners[:1]"
+      ],
+      "examples": [
+        "r_5s, new_alpha = 1.0, 2.0",
+        "r_5s = new_alpha = 1.0"
+      ],
+      "cause": "All assignment target names are collected but only the first is returned for licensing. A first allowed feature masks another unlicensed float owner in the same nearest binding group.",
+      "expected": "PLN3 rejects unlicensed new_alpha while retaining positive assignments whose entire relevant owner group is dimensionless.",
+      "actual_static_inference": "No PLN3 refusal for these examples through the float-owner path in source 0c35bfcd; not a runtime claim.",
+      "minimum_repair": "Qualify the complete nearest owner group or preserve per-value ownership. Keep dynamic/unbound targets refused; do not license unknown float names.",
+      "examples_syntax_valid_under_python314": true
+    }
+  ],
+  "root_disposition": "ROOT explicitly acknowledged both causes, requested this HOLD report on 0c35/9f06, and owns a new target-chain/nearest-owner-group repair. Review that new ready as a separate delta; preserve these findings and resolution.",
+  "acceptance_limits": [
+    "No execution/native evidence supplied by this review.",
+    "No whole OP0, whole phase, merge, readiness or authority acceptance.",
+    "Original RED and prior peer findings remain preserved in their original artifacts."
+  ]
+}

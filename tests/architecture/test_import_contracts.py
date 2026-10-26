@@ -634,7 +634,7 @@ def test_the_risk_contract_forbids_every_other_core_package_of_the_layout() -> N
     satellites = {"trader_harness", "trader_shim", "trader_ctl", "trader_dash", "trader_lab"}
     assert len(core) == 13
     spec = next(spec for spec in CONTRACTS if spec.contract_id == "AR-P-04-RISK")
-    assert spec.options["forbidden_modules"] == frozenset(core | satellites)
+    assert spec.options["forbidden_modules"] == frozenset(core | satellites | {"trader.plans"})
     assert spec.options["source_modules"] == frozenset({RISK_PACKAGE})
     assert spec.scalars["allow_indirect_imports"] is False
 

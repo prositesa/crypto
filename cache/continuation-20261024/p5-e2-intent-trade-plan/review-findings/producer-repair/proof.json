@@ -1,0 +1,94 @@
+{
+  "status": "BATCHED_F1_F5_SOURCE_REPAIRED_STATIC_GREEN_NATIVE_RECHECK_PENDING",
+  "tree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+  "all_OWN6_current_sha256": {
+    "src/trader_domain/exec_machine.py": "af33498c62617bf1d14346d07c2c1a9fd8b5f1e9e996ebb5ac0f8704bccf94d1",
+    "src/trader_domain/exec_plan.py": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e",
+    "tests/unit/execution/test_plan.py": "cea549e508d5967202d47d37e116f92f91c9a61ce9e5bb54eede6b1fe934a616",
+    "tests/unit/execution/test_intent_table.py": "cae432d4e1d415cc111addfb452225add4a080158c08be444d6a602fb1d95442",
+    "tests/unit/execution/test_trade_table.py": "71a7f4254ad954a9366fda4ee2a066de6f975d74dc27fd8397ec79aa83cbbda9",
+    "tests/unit/execution/test_oms_properties.py": "c55bdd2275f068b891c23319edb5695a427d84ac2142e2e0f4fe365a2bc57421"
+  },
+  "changed_paths": [
+    "src/trader_domain/exec_machine.py",
+    "src/trader_domain/exec_plan.py",
+    "tests/unit/execution/test_plan.py"
+  ],
+  "original_test_only_ready_sha256": "e8d9301e6690d7284b98c1be81513685e3941533c019980d47702271d4ab76fb",
+  "actual_baseline": {
+    "source": "7c4db23cf",
+    "all_files": 1335,
+    "zip_prefix": "2502bc1f",
+    "raw_sha256": "622fe921e0d8bf38f58bcd0aae15d2e428c06d7c88f0d8dbc7381a6581d792c3",
+    "verified_actual_outcomes": {
+      "failed": 11,
+      "passed": 10
+    },
+    "qualification": "All11 actual product-call assertion failures across F1-F5; corrected original7 and3positive controls passed. Original201PASS+7invalid-inputFAIL retained separately, never product causal credit."
+  },
+  "fixes": {
+    "F1": "Deduplicate revalidated native algos by actual algo_id and non-null client_id before cover. Exact consistent repeats count once; contradictions return UNKNOWN via failed query join. Two distinct native stops retain real summed cover.",
+    "F2": "Protection join checks signed direction against immutable TradeRecord.entry_side before accepting cover; opposite joined position becomes UNKNOWN/VERIFY. Protection planner independently requires nonflat matching direction and owned native fills with matching entry side.",
+    "F3": "Every non-SYSTEM origin binds recheck effect/management kind. Risk-reducing verdict permits only native Cancel/reduce-only/whole-position safety requests. Risk-increasing dispatch requires sealed matching approval kind: entry approval only bounded same-side nonreducing normal request; protection approval only its native opposite-side exact STOP or approved TP shape/quantity. SYSTEM retains exact original safety request.",
+    "F4": "Opposite-quote executability applies only to MARKET/capped IOC/FOK. Resting GTC/GTD may wait; native GTX must be strictly noncrossing for BUY/SELL and refuses equality/crossing without changing approved price/payload/caps.",
+    "F5": "UNKNOWN reads/direction joins/flat-uncertain fallback and UNCERTAIN commands invalidate current verification. Every adjustment branch invalidates current proof. The original protection deadline remains exact; fresh successful native join is still required to clear alarm."
+  },
+  "affected_existing_functions": {
+    "src/trader_domain/exec_machine.py": {
+      "_intent_dispatch": 2031,
+      "_protection_snapshots": 2189,
+      "_trade_flat": 2620,
+      "_trade_reconcile": 2682,
+      "_trade_adjust": 2760,
+      "_trade_command": 2819
+    },
+    "src/trader_domain/exec_plan.py": {
+      "_dispatch_price": 437,
+      "_build_protection": 579
+    },
+    "tests/unit/execution/test_plan.py": {
+      "test_post_only_is_never_coerced_to_gtd": 127
+    }
+  },
+  "new_functions": {
+    "src/trader_domain/exec_machine.py": {
+      "_approved_protection_request": 1978,
+      "_intent_request_authorized": 2006,
+      "_unique_protection_algos": 2171
+    },
+    "src/trader_domain/exec_plan.py": {
+      "_entry_quote_matches": 423
+    },
+    "tests/unit/execution/test_plan.py": {
+      "test_post_only_refuses_equal_and_crossing_opposite_quote": 463
+    }
+  },
+  "held_native14_witnesses": {
+    "test_intent_entire_byte_exact": true,
+    "test_trade_entire_byte_exact": true,
+    "test_plan_existing_functions_exact_except_explicit_GTX_input": true,
+    "all_existing_test_plan_assertions_AST_exact": true,
+    "old_test_plan_asserts_including_finding_witnesses": 73
+  },
+  "approved_GTX_fixture_change": "Only test_post_only_is_never_coerced_to_gtd GTX inputs move best_opposite one native tick above BUY price; all assertions AST exact and GTC facts unchanged. Previous equality quote crosses and would truthfully refuse after F4 repair.",
+  "new_GTX_repair_controls": {
+    "function": "test_post_only_refuses_equal_and_crossing_opposite_quote",
+    "source_cases": 4,
+    "BUY_SELL_and_equality_crossing": true,
+    "baseline_or_mutation_credit": false
+  },
+  "namespace_proof_sha256": "4f75a0f069f484f857b0527dad55c3d05a9771d85235060db8ee436fb3ee4536",
+  "protected_disjoint_pins": {
+    "src/trader_domain/exec_journal.py": "bad48502e7b8f837ac770eb4a235630a91adb45883c5a2f44ef325b97c218dd0",
+    "tests/unit/execution/test_order_table.py": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380",
+    "tests/unit/execution/test_algo_table.py": "6b6fe36aead105919a5f5effa0c6c99ced33da5560b3421243e334c1430f1f89",
+    "src/trader_domain/user_events.py": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f",
+    "tests/unit/execution/test_user_events.py": "ceabcfd53418e59a5ffc692a4346fad73718e1e63a1485ce920d08692af2d71a"
+  },
+  "static_r1_sha256": "205df013625c9a1220483e91813ce6546556c8e6374fab011ca97fc3169b4b1f",
+  "static_result": "Ruff/mypy/format GREEN6 actual project context and syntax without execution PASS6; no test/native/product imports",
+  "patch_sha256": "c02bd6bbc953dcafca640059673de41983f190ce274bfb13344f5e1dbf080712",
+  "source_or_test_invariants_relaxed": false,
+  "author_pytest_native_productimports_git_docs": 0,
+  "acceptance": "PENDING ROOT native affected new3 unit files, required4thorough10k, whole changedP-filedev timing, adopted8causal campaign, independent integrated final delta, authoritative E2gate/verifiedmerge; no E2/phase acceptance claim."
+}

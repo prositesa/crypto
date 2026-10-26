@@ -1,0 +1,138 @@
+{
+  "selectors": [
+    {
+      "selector": "tests/unit/recon/test_compare.py::test_rc12_applies_later_order_and_preserves_rest_and_native_effects",
+      "case_candidates": 1,
+      "hypothesis_property": false
+    },
+    {
+      "selector": "tests/unit/recon/test_compare.py::test_rc12_e_at_or_before_its_read_cut_supersedes_even_later_t",
+      "case_candidates": 2,
+      "hypothesis_property": false
+    },
+    {
+      "selector": "tests/unit/recon/test_compare.py::test_rc12_e_inclusion_does_not_rewrite_e2_native_transaction_priority",
+      "case_candidates": 1,
+      "hypothesis_property": false
+    },
+    {
+      "selector": "tests/unit/recon/test_compare.py::test_rc12_missing_owner_context_is_unknown_and_event_is_retained",
+      "case_candidates": 5,
+      "hypothesis_property": false
+    },
+    {
+      "selector": "tests/unit/recon/test_compare.py::test_rc12_foreign_stream_context_never_crosses_snapshot_binding",
+      "case_candidates": 4,
+      "hypothesis_property": false
+    },
+    {
+      "selector": "tests/unit/recon/test_compare.py::test_rc12_no_query_cut_can_be_replaced_by_later_packet_completion",
+      "case_candidates": 1,
+      "hypothesis_property": false
+    },
+    {
+      "selector": "tests/unit/recon/test_compare.py::test_rc12_stale_or_incoherent_sources_do_not_apply",
+      "case_candidates": 4,
+      "hypothesis_property": false
+    },
+    {
+      "selector": "tests/unit/recon/test_compare.py::test_rc12_missing_e_never_falls_back_to_t_or_receive_time",
+      "case_candidates": 1,
+      "hypothesis_property": false
+    },
+    {
+      "selector": "tests/unit/recon/test_compare.py::test_rc12_duplicate_financial_identity_does_not_credit_quantity_twice",
+      "case_candidates": 1,
+      "hypothesis_property": false
+    },
+    {
+      "selector": "tests/unit/recon/test_compare.py::test_rc12_conflicting_same_identity_is_retained_without_arbitrary_winner",
+      "case_candidates": 1,
+      "hypothesis_property": false
+    },
+    {
+      "selector": "tests/unit/recon/test_compare.py::test_rc12_terminal_rest_state_never_regresses_on_later_conflicting_stream",
+      "case_candidates": 1,
+      "hypothesis_property": false
+    },
+    {
+      "selector": "tests/unit/recon/test_compare.py::test_rc12_partial_and_lifecycle_events_are_preserved_without_full_projection",
+      "case_candidates": 6,
+      "hypothesis_property": false
+    },
+    {
+      "selector": "tests/unit/recon/test_compare.py::test_rc12_fills_rest_commission_remains_authoritative_not_stream_fee",
+      "case_candidates": 1,
+      "hypothesis_property": false
+    },
+    {
+      "selector": "tests/unit/recon/test_compare.py::test_rc12_algo_uses_native_reducer_without_fabricated_exchange_time",
+      "case_candidates": 1,
+      "hypothesis_property": false
+    },
+    {
+      "selector": "tests/unit/recon/test_compare.py::test_rc12_failed_native_query_binding_cannot_supply_a_stream_baseline",
+      "case_candidates": 1,
+      "hypothesis_property": false
+    },
+    {
+      "selector": "tests/unit/recon/test_compare.py::test_rc12_public_boundary_revalidates_mutated_nested_native_models_and_isolates",
+      "case_candidates": 1,
+      "hypothesis_property": false
+    },
+    {
+      "selector": "tests/unit/recon/test_compare.py::test_rc12_unrecognized_native_model_is_rejected_and_empty_unknown_context_is_unknown",
+      "case_candidates": 1,
+      "hypothesis_property": false
+    },
+    {
+      "selector": "tests/unit/recon/test_compare.py::test_rc12_cross_type_order_uses_e_even_when_transaction_and_receiver_reverse",
+      "case_candidates": 1,
+      "hypothesis_property": false
+    },
+    {
+      "selector": "tests/unit/recon/test_compare.py::test_rc12_partial_account_fields_are_not_invented_as_complete_position",
+      "case_candidates": 1,
+      "hypothesis_property": false
+    },
+    {
+      "selector": "tests/unit/recon/test_compare.py::test_rc12_unavailable_rest_facts_are_not_zero_or_authoritative_fees",
+      "case_candidates": 3,
+      "hypothesis_property": false
+    },
+    {
+      "selector": "tests/unit/recon/test_compare.py::test_rc12_malformed_epoch_kind_and_forged_cut_are_revalidated_on_entry",
+      "case_candidates": 1,
+      "hypothesis_property": false
+    },
+    {
+      "selector": "tests/unit/recon/test_compare.py::test_rc12_overlapping_rest_fill_reads_never_double_count_or_choose_conflicting_fees",
+      "case_candidates": 2,
+      "hypothesis_property": false
+    },
+    {
+      "selector": "tests/unit/recon/test_reconcile_properties.py::test_rc12_cut_matches_integer_e_oracle_independent_of_t",
+      "case_candidates": 1,
+      "hypothesis_property": true
+    },
+    {
+      "selector": "tests/unit/recon/test_reconcile_properties.py::test_rc12_permutation_is_deterministic_with_out_of_order_receiver_and_t",
+      "case_candidates": 1,
+      "hypothesis_property": true
+    },
+    {
+      "selector": "tests/unit/recon/test_reconcile_properties.py::test_rc12_repeated_delivery_has_one_financial_credit",
+      "case_candidates": 1,
+      "hypothesis_property": true
+    },
+    {
+      "selector": "tests/unit/recon/test_reconcile_properties.py::test_rc12_information_loss_cannot_apply_stream_or_claim_resolution",
+      "case_candidates": 1,
+      "hypothesis_property": true
+    }
+  ],
+  "new_test_functions": 26,
+  "new_collection_case_candidates": 45,
+  "hypothesis_properties": 4,
+  "old_suites_not_requested": true
+}

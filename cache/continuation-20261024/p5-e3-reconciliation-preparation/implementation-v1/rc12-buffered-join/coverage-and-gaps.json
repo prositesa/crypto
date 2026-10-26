@@ -1,0 +1,81 @@
+{
+  "named_scope": "RC12 buffered native ORDER/ALGO by-ID snapshot join kernel with REST fills kept separate from provisional stream fields; bounded pure source only, not whole RC12/runtime acceptance.",
+  "source_locations": {
+    "StreamEpoch": 3234,
+    "SnapshotCut": 3250,
+    "BufferedEvent": 3276,
+    "OrderStreamSnapshot": 3302,
+    "AlgoStreamSnapshot": 3322,
+    "FillStreamSnapshot": 3413,
+    "BufferedStreamInput": 3430,
+    "StreamReducerEffects": 3378,
+    "BufferedStreamJoin": 3388,
+    "_event_identity": 3494,
+    "_event_order": 3535,
+    "_cut_problem": 3462,
+    "_event_problem": 3547,
+    "_order_stream_pending": 3568,
+    "_algo_stream_pending": 3578,
+    "_BufferJoin": 3594,
+    "_event_after_base": 3758,
+    "join_buffered_stream": 3904
+  },
+  "coverage": [
+    "Explicit native scope+boot+generation+buffer-start wrappers represent supplied owner facts only, no trusted boolean, credentials or authentication proof.",
+    "One measured query Clock envelope ties cut to that query receipt. Buffer must begin before request. Missing cut/epoch/generation remains UNKNOWN and every buffered native event is retained with reason.",
+    "E alone controls E<=r REST supersession and cross-type sorting. Equality is superseded. T and receiver priority within existing E2 native reducers are preserved; independent literal comparison uses direct E2 result/effects.",
+    "Native order/algo by-ID query is validated with actual E2 binding before stream may use it. Bad/unavailable/unknown query cannot become a baseline. Each supplied read has its own cut; no packet completion substituted.",
+    "Dedupe uses documented x/X/z/t/M identity plus native binding/epoch. Receiver redelivery does not repeat credit; conflicting same-identity facts are retained as incident UNKNOWN with no arbitrary winner.",
+    "Native effects are returned as unexecuted data, including VERIFY_ORDER; applied quantity does not imply resolved reconciliation. Native terminal contradiction remains terminal plus incident.",
+    "Scoped measured receive-age limits are injected as nonzero native ints. Stale/future receipt, late buffer-start, other generation/boot/book/segment never applies. This is captured receive-age, not proof of exchange latency or clock synchronization.",
+    "All eight currently normalized UserEvent variants remain accounted for. Account/config/trade-lite partials require reads; margin call/listen-key-expiry/stream lifecycle requires full resync. No full VenuePosition/AccountState/confirmed fill is fabricated from partial events.",
+    "Confirmed fills and commissions come only from complete native REST reads with their own valid cuts. Overlapping REST fills dedupe native scope/key/order/trade identity; conflicting fees remain unresolved. Stream fee remains provisional.",
+    "Fresh mapping/native strict validation isolates nested models again on public entry; malformed native kinds/forged Clock values fail closed. Unknown model kind raises instead of silently dropping it to a healthy result.",
+    "Four new properties cover integer E oracle independent of T; permutation under reversed receiver/T; repeated financial delivery; information-loss non-application."
+  ],
+  "effective_inputs": [
+    {
+      "path": "tests/unit/execution/test_order_table.py",
+      "sha256": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380"
+    },
+    {
+      "path": "tests/unit/execution/test_algo_table.py",
+      "sha256": "6b6fe36aead105919a5f5effa0c6c99ced33da5560b3421243e334c1430f1f89"
+    },
+    {
+      "path": "tests/unit/execution/test_venue_models.py",
+      "sha256": "ef6baa424060e81a40787b15cd106fa4c80c00fe39bb9ceaf51837742bfbd35e"
+    },
+    {
+      "path": "tests/unit/execution/test_user_events.py",
+      "sha256": "ceabcfd53418e59a5ffc692a4346fad73718e1e63a1485ce920d08692af2d71a"
+    },
+    {
+      "path": "tests/unit/venues/test_venue_keys.py",
+      "sha256": "8fd0f475ab3013376ab99e9cd724d698b1f1c9f4e205829950b22929bf44aef7"
+    },
+    {
+      "path": "src/trader_domain/canonical_json.py",
+      "sha256": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9"
+    },
+    {
+      "path": "src/trader_domain/contract_family.py",
+      "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631"
+    },
+    {
+      "path": "src/trader_domain/exchange_models.py",
+      "sha256": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe"
+    }
+  ],
+  "retained_evidence": "ROOT UNKNOWN repair17PASS raw5ca0c1d3... and P06/P08first22PASS162bc... plus earlier accepted scopes retained. No old suite replay by author; new RC12 native has not run.",
+  "unmet": [
+    "FIRST45 native cases and independent integrated review are pending ROOT. Static GREEN alone is not phase or RC12 acceptance.",
+    "Actual runtime producer of per-query corrected UTC cut, buffering epoch/generation and clock/source-age policy, stream transport/authentication and durable capture is not built by this pure model.",
+    "Full account/config/position/balance projection needs an owner seam with fields absent from current partial UserEvent contracts. Native AccountEvent lacks family/unit/mark/liquidation/leverage and must not invent them.",
+    "Full REST resync scheduling, lifecycle/reconnect consumption, stable-read acceptance, durable storage/repair execution and actual account routing remain E13/IMAGE/runtime work.",
+    "Unrecognized raw wire frames are outside currently typed UserEvent input; this kernel rejects unknown model kinds and does not grant healthy readiness. Actual decoder retention/recovery must be qualified upstream.",
+    "This API does not replace existing compare/recon_report, activate a runtime consumer, grant LIVE/Risk authorization, perform IO or claim release readiness. Other E3 rows remain separately OPEN."
+  ],
+  "native_runs_by_owner": 0,
+  "disposition": "SOURCE_FROZEN_FIRST_NEW_NATIVE_PENDING"
+}

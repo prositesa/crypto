@@ -1,0 +1,16 @@
+deploy\router\release_manifest.py:20:29: typing-only-standard-library-import: Move standard library import `collections.abc.Mapping` into a type-checking block
+deploy\router\release_manifest.py:23:27: typing-only-standard-library-import: Move standard library import `email.message.Message` into a type-checking block
+scripts\deploy\build_bundle.py:23:29: typing-only-standard-library-import: Move standard library import `collections.abc.Mapping` into a type-checking block
+scripts\deploy\build_bundle.py:23:38: typing-only-standard-library-import: Move standard library import `collections.abc.Sequence` into a type-checking block
+scripts\deploy\build_bundle.py:25:27: typing-only-standard-library-import: Move standard library import `email.message.Message` into a type-checking block
+scripts\deploy\build_bundle.py:34:51: unused-noqa: [*] Unused `noqa` directive (unused: `E402`)
+scripts\deploy\build_bundle.py:127:5: collapsible-if: Use a single `if` statement instead of nested `if` statements
+tests\unit\deploy\test_bundle.py:5:1: unsorted-imports: [*] Import block is un-sorted or un-formatted
+tests\unit\deploy\test_bundle.py:69:45: static-join-to-f-string: Consider `f"{python}-{abi}-{platform}"` instead of string join
+tests\unit\deploy\test_bundle.py:149:13: redefined-loop-name: `for` loop variable `content` overwritten by assignment target
+tests\unit\deploy\test_bundle.py:320:13: redefined-loop-name: `for` loop variable `content` overwritten by assignment target
+tests\unit\deploy\test_bundle.py:389:101: line-too-long: Line too long (119 > 100)
+tests\unit\deploy\test_bundle.py:397:62: boolean-positional-value-in-call: Boolean positional value in function call
+tests\unit\deploy\test_bundle.py:432:101: line-too-long: Line too long (105 > 100)
+Found 14 errors.
+[*] 2 fixable with the `--fix` option (6 hidden fixes can be enabled with the `--unsafe-fixes` option).

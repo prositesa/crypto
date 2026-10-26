@@ -1,0 +1,1038 @@
+implicit-namespace-package: File `deploy\router\release_manifest.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> deploy\router\release_manifest.py:1:1
+
+typing-only-standard-library-import: Move standard library import `collections.abc.Mapping` into a type-checking block
+  --> deploy\router\release_manifest.py:19:29
+   |
+17 | import stat
+18 | import zipfile
+19 | from collections.abc import Mapping
+   |                             ^^^^^^^
+20 | from dataclasses import dataclass
+21 | from datetime import UTC, datetime
+   |
+help: Move into type-checking block
+
+typing-only-standard-library-import: Move standard library import `email.message.Message` into a type-checking block
+  --> deploy\router\release_manifest.py:22:27
+   |
+20 | from dataclasses import dataclass
+21 | from datetime import UTC, datetime
+22 | from email.message import Message
+   |                           ^^^^^^^
+23 | from email.parser import BytesParser
+24 | from typing import Final, cast
+   |
+help: Move into type-checking block
+
+line-too-long: Line too long (106 > 100)
+   --> deploy\router\release_manifest.py:102:101
+    |
+100 | def image_version(value: object) -> tuple[int, int, int]:
+101 |     text = _text(value)
+102 |     if re.fullmatch(r"(?:0|[1-9][0-9]{0,4})\.(?:0|[1-9][0-9]{0,4})\.(?:0|[1-9][0-9]{0,4})", text) is None:
+    |                                                                                                     ^^^^^^
+103 |         raise BundleError("bundle image version refused")
+104 |     major, minor, patch = (int(part) for part in text.split("."))
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> deploy\router\release_manifest.py:201:101
+    |
+199 |         integer(self.source_date_epoch, MIN_EPOCH, MAX_EPOCH)
+200 |         image_version(self.image_min)
+201 |         if type(self.schemas) is not tuple or any(type(row) is not SchemaRange for row in self.schemas):
+    |                                                                                                     ^^^^
+202 |             raise BundleError("bundle schemas required")
+203 |         if len(self.schemas) != len(SCHEMAS) or {row.name for row in self.schemas} != SCHEMAS:
+    |
+
+line-too-long: Line too long (121 > 100)
+   --> deploy\router\release_manifest.py:239:101
+    |
+237 |             "project_name": spec.project_name,
+238 |             "version": spec.version,
+239 |             "source": {"commit": spec.source.commit, "dirty": spec.source.dirty, "tree_sha256": spec.source.tree_sha256},
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^
+240 |             "source_date_epoch": spec.source_date_epoch,
+241 |             "built_utc": spec.built_utc,
+    |
+
+line-too-long: Line too long (125 > 100)
+   --> deploy\router\release_manifest.py:251:101
+    |
+250 |     def to_bytes(self) -> bytes:
+251 |         return (json.dumps(self.document(), ensure_ascii=True, sort_keys=True, separators=(",", ":")) + "\n").encode("ascii")
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+
+line-too-long: Line too long (110 > 100)
+   --> deploy\router\release_manifest.py:256:101
+    |
+254 | def _artifact(value: object) -> Artifact:
+255 |     fields = _fields(value, {"name", "sha256", "size"})
+256 |     return Artifact(flat_name(fields["name"]), _sha(fields["sha256"]), integer(fields["size"], 1, MAX_MEMBER))
+    |                                                                                                     ^^^^^^^^^^
+
+line-too-long: Line too long (109 > 100)
+   --> deploy\router\release_manifest.py:263:101
+    |
+261 |         raise BundleError("bundle JSON size refused")
+262 |     try:
+263 |         value: object = json.loads(data.decode("utf-8"), object_pairs_hook=_pairs, parse_constant=_nonfinite)
+    |                                                                                                     ^^^^^^^^^
+264 |     except (UnicodeError, ValueError, RecursionError):
+265 |         raise BundleError("bundle JSON refused") from None
+    |
+
+line-too-long: Line too long (173 > 100)
+   --> deploy\router\release_manifest.py:273:101
+    |
+271 | …
+272 | …
+273 | …ce", "source_date_epoch", "built_utc", "target", "lock", "project", "wheels", "image_min", "schemas"})
+    |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+274 | …
+275 | …
+    |
+
+line-too-long: Line too long (112 > 100)
+   --> deploy\router\release_manifest.py:282:101
+    |
+280 |     for name, raw in sorted(schemas.items()):
+281 |         row = _fields(raw, {"min", "max"})
+282 |         ranges.append(SchemaRange(name, integer(row["min"], 0, MAX_SCHEMA), integer(row["max"], 0, MAX_SCHEMA)))
+    |                                                                                                     ^^^^^^^^^^^^
+283 |     commit = None if source["commit"] is None else _text(source["commit"])
+284 |     if type(source["dirty"]) is not bool:
+    |
+
+line-too-long: Line too long (312 > 100)
+   --> deploy\router\release_manifest.py:286:101
+    |
+284 | …
+285 | …
+286 | …commit, source["dirty"], _sha(source["tree_sha256"])), integer(fields["source_date_epoch"], MIN_EPOCH, MAX_EPOCH), Target(_text(target["python"]), _text(target["platform"])), _text(fields["image_min"]), tuple(ranges))
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+287 | …
+288 | …
+    |
+
+redefined-loop-name: `for` loop variable `line` overwritten by assignment target
+   --> deploy\router\release_manifest.py:316:9
+    |
+314 |     pending = ""
+315 |     for line in lines:
+316 |         line = line.strip()
+    |         ^^^^
+317 |         if not line or line.startswith("#"):
+318 |             continue
+    |
+
+line-too-long: Line too long (132 > 100)
+   --> deploy\router\release_manifest.py:334:101
+    |
+332 |         name, version = tokens[0].split("==")
+333 |         name, version = canonical_name(name), release_version(version)
+334 |         hashes = frozenset(_sha(token.removeprefix("--hash=sha256:")) for token in tokens[1:] if token.startswith("--hash=sha256:"))
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+335 |         if not hashes or len(hashes) != len(tokens) - 1 or name in rows:
+336 |             raise BundleError("bundle lock hashes or duplicate refused")
+    |
+
+line-too-long: Line too long (204 > 100)
+   --> deploy\router\release_manifest.py:361:101
+    |
+359 | …
+360 | …
+361 | …thon.split(".")), frozenset(abi.split(".")), frozenset(platform.split(".")), parts[0] + "-" + parts[1] + ".dist-info")
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+line-too-long: Line too long (120 > 100)
+   --> deploy\router\release_manifest.py:368:101
+    |
+366 |     if info.abi_tags == {"abi3"}:
+367 |         matches = [_ABI_MINOR.fullmatch(tag) for tag in info.python_tags]
+368 |         abi_ok = bool(matches) and all(m is not None and _MIN_ABI_MINOR <= int(m[1]) <= _MAX_ABI_MINOR for m in matches)
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^
+369 |     if info.abi_tags == {"none"}:
+370 |         abi_ok = "py3" in info.python_tags and all(tag in {"py2", "py3"} for tag in info.python_tags)
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> deploy\router\release_manifest.py:370:101
+    |
+368 |         abi_ok = bool(matches) and all(m is not None and _MIN_ABI_MINOR <= int(m[1]) <= _MAX_ABI_MINOR for m in matches)
+369 |     if info.abi_tags == {"none"}:
+370 |         abi_ok = "py3" in info.python_tags and all(tag in {"py2", "py3"} for tag in info.python_tags)
+    |                                                                                                     ^
+371 |     if not abi_ok:
+372 |         raise BundleError("bundle wheel ABI refused")
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `127` with a constant variable
+   --> deploy\router\release_manifest.py:389:76
+    |
+387 |         raise BundleError("bundle wheel path refused")
+388 |     parts = name.removesuffix("/").split("/")
+389 |     if any(not part or part in {".", ".."} or any(not ord(" ") <= ord(c) < 127 for c in part) for part in parts):
+    |                                                                            ^^^
+390 |         raise BundleError("bundle wheel path refused")
+391 |     return name
+    |
+
+line-too-long: Line too long (113 > 100)
+   --> deploy\router\release_manifest.py:389:101
+    |
+387 |         raise BundleError("bundle wheel path refused")
+388 |     parts = name.removesuffix("/").split("/")
+389 |     if any(not part or part in {".", ".."} or any(not ord(" ") <= ord(c) < 127 for c in part) for part in parts):
+    |                                                                                                     ^^^^^^^^^^^^^
+390 |         raise BundleError("bundle wheel path refused")
+391 |     return name
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> deploy\router\release_manifest.py:402:101
+    |
+400 |         with zipfile.ZipFile(io.BytesIO(data)) as archive:
+401 |             infos = archive.infolist()
+402 |             if len(infos) > MAX_WHEEL_FILES or sum(row.file_size for row in infos) > MAX_WHEEL_UNPACKED:
+    |                                                                                                     ^^^^
+403 |                 raise BundleError("bundle wheel expansion refused")
+404 |             seen: set[str] = set()
+    |
+
+line-too-long: Line too long (117 > 100)
+   --> deploy\router\release_manifest.py:411:101
+    |
+409 |                     raise BundleError("bundle wheel link or duplicate refused")
+410 |                 seen.add(name)
+411 |                 if row.file_size > MAX_MEMBER or row.compress_type not in {zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED}:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^
+412 |                     raise BundleError("bundle wheel member refused")
+413 |                 if not row.is_dir():
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `3` with a constant variable
+   --> deploy\router\release_manifest.py:428:20
+    |
+427 | def _record_row(row: list[str], path: str, content: bytes, record: str) -> None:
+428 |     if len(row) != 3:
+    |                    ^
+429 |         raise BundleError("bundle wheel RECORD row refused")
+430 |     if path == record:
+    |
+
+line-too-long: Line too long (114 > 100)
+   --> deploy\router\release_manifest.py:434:101
+    |
+432 |             raise BundleError("bundle wheel RECORD self hash refused")
+433 |         return
+434 |     expected = "sha256=" + base64.urlsafe_b64encode(hashlib.sha256(content).digest()).rstrip(b"=").decode("ascii")
+    |                                                                                                     ^^^^^^^^^^^^^^
+435 |     if row[1] != expected or row[2] != str(len(content)):
+436 |         raise BundleError("bundle wheel RECORD hash refused")
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> deploy\router\release_manifest.py:461:101
+    |
+459 |     _compatible_wheel(info, target)
+460 |     contents = wheel_contents(data)
+461 |     directories = {path.split("/")[0] for path in contents if path.split("/")[0].endswith(".dist-info")}
+    |                                                                                                     ^^^^
+462 |     if directories != {info.dist_info}:
+463 |         raise BundleError("bundle wheel distribution directories refused")
+    |
+
+line-too-long: Line too long (124 > 100)
+   --> deploy\router\release_manifest.py:471:101
+    |
+469 |         raise BundleError("bundle wheel metadata size refused")
+470 |     metadata = BytesParser().parsebytes(contents[metadata_name])
+471 |     if canonical_name(one_header(metadata, "Name")) != info.distribution or one_header(metadata, "Version") != info.version:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^
+472 |         raise BundleError("bundle wheel metadata identity refused")
+473 |     wheel = BytesParser().parsebytes(contents[wheel_file])
+    |
+
+line-too-long: Line too long (116 > 100)
+   --> deploy\router\release_manifest.py:474:101
+    |
+472 |         raise BundleError("bundle wheel metadata identity refused")
+473 |     wheel = BytesParser().parsebytes(contents[wheel_file])
+474 |     if one_header(wheel, "Wheel-Version") != "1.0" or one_header(wheel, "Root-Is-Purelib") not in {"true", "false"}:
+    |                                                                                                     ^^^^^^^^^^^^^^^^
+475 |         raise BundleError("bundle wheel format refused")
+476 |     expected = {"-".join(tags) for tags in itertools.product(info.python_tags, info.abi_tags, info.platform_tags)}
+    |
+
+line-too-long: Line too long (114 > 100)
+   --> deploy\router\release_manifest.py:476:101
+    |
+474 |     if one_header(wheel, "Wheel-Version") != "1.0" or one_header(wheel, "Root-Is-Purelib") not in {"true", "false"}:
+475 |         raise BundleError("bundle wheel format refused")
+476 |     expected = {"-".join(tags) for tags in itertools.product(info.python_tags, info.abi_tags, info.platform_tags)}
+    |                                                                                                     ^^^^^^^^^^^^^^
+477 |     tags: list[str] = wheel.get_all("Tag", [])
+478 |     if len(tags) != len(set(tags)) or set(tags) != expected:
+    |
+
+line-too-long: Line too long (118 > 100)
+   --> deploy\router\release_manifest.py:499:101
+    |
+497 |     if header[156:157] != b"0" or any(header[157:257]) or any(header[345:512]):
+498 |         raise BundleError("bundle regular flat tar member required")
+499 |     if any(header[265:329]) or _octal(header[108:116]) or _octal(header[116:124]) or _octal(header[100:108]) != _MODE:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^
+500 |         raise BundleError("bundle tar ownership or mode refused")
+501 |     raw_name, separator, padding = header[:100].partition(b"\0")
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> deploy\router\release_manifest.py:524:101
+    |
+522 |             return files, mtimes
+523 |         name, size, mtime = _tar_header(header)
+524 |         cap = MAX_MANIFEST if name == MANIFEST_NAME else MAX_LOCK if name == LOCK_NAME else MAX_MEMBER
+    |                                                                                                     ^^
+525 |         if name in files or len(files) >= MAX_MEMBERS or not 0 < size <= cap:
+526 |             raise BundleError("bundle tar member size or duplicate refused")
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> deploy\router\release_manifest.py:538:101
+    |
+538 | def check_compatibility(manifest: Manifest, image: str, target: Target, schemas: Mapping[str, int]) -> None:
+    |                                                                                                     ^^^^^^^^
+539 |     if image_version(image) < image_version(manifest.spec.image_min):
+540 |         raise BundleError("bundle requires a newer image")
+    |
+
+line-too-long: Line too long (109 > 100)
+   --> deploy\router\release_manifest.py:541:101
+    |
+539 |     if image_version(image) < image_version(manifest.spec.image_min):
+540 |         raise BundleError("bundle requires a newer image")
+541 |     if target.python != manifest.spec.target.python or target.glibc_minor < manifest.spec.target.glibc_minor:
+    |                                                                                                     ^^^^^^^^^
+542 |         raise BundleError("bundle target compatibility refused")
+543 |     if set(schemas) != SCHEMAS:
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> deploy\router\release_manifest.py:567:101
+    |
+565 |         if len(content) != artifact.size or digest(content) != artifact.sha256:
+566 |             raise BundleError("bundle artifact hash refused")
+567 |     project = inspect_wheel(manifest.project.name, files[manifest.project.name], manifest.spec.target)
+    |                                                                                                     ^^
+568 |     if (project.distribution, project.version) != (manifest.spec.project_name, manifest.spec.version):
+569 |         raise BundleError("bundle project identity refused")
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> deploy\router\release_manifest.py:568:101
+    |
+566 |             raise BundleError("bundle artifact hash refused")
+567 |     project = inspect_wheel(manifest.project.name, files[manifest.project.name], manifest.spec.target)
+568 |     if (project.distribution, project.version) != (manifest.spec.project_name, manifest.spec.version):
+    |                                                                                                     ^^
+569 |         raise BundleError("bundle project identity refused")
+570 |     locked = {row.name: row for row in parse_lock(files[LOCK_NAME])}
+    |
+
+line-too-long: Line too long (126 > 100)
+   --> deploy\router\release_manifest.py:575:101
+    |
+573 |         wheel = inspect_wheel(artifact.name, files[artifact.name], manifest.spec.target)
+574 |         pin = locked.get(wheel.distribution)
+575 |         if pin is None or pin.version != wheel.version or artifact.sha256 not in pin.hashes or wheel.distribution in observed:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+576 |             raise BundleError("bundle lock to wheel binding refused")
+577 |         observed.add(wheel.distribution)
+    |
+
+typing-only-standard-library-import: Move standard library import `collections.abc.Mapping` into a type-checking block
+  --> scripts\deploy\build_bundle.py:23:29
+   |
+21 | import tempfile
+22 | import tomllib
+23 | from collections.abc import Mapping, Sequence
+   |                             ^^^^^^^
+24 | from dataclasses import dataclass
+25 | from email.message import Message
+   |
+help: Move into type-checking block
+
+typing-only-standard-library-import: Move standard library import `collections.abc.Sequence` into a type-checking block
+  --> scripts\deploy\build_bundle.py:23:38
+   |
+21 | import tempfile
+22 | import tomllib
+23 | from collections.abc import Mapping, Sequence
+   |                                      ^^^^^^^^
+24 | from dataclasses import dataclass
+25 | from email.message import Message
+   |
+help: Move into type-checking block
+
+typing-only-standard-library-import: Move standard library import `email.message.Message` into a type-checking block
+  --> scripts\deploy\build_bundle.py:25:27
+   |
+23 | from collections.abc import Mapping, Sequence
+24 | from dataclasses import dataclass
+25 | from email.message import Message
+   |                           ^^^^^^^
+26 | from email.parser import BytesParser
+27 | from pathlib import Path
+   |
+help: Move into type-checking block
+
+unused-noqa: [*] Unused `noqa` directive (unused: `E402`)
+  --> scripts\deploy\build_bundle.py:34:51
+   |
+32 |     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+33 |
+34 | from deploy.router import release_manifest as rm  # noqa: E402 -- Fixed direct-tool bootstrap.
+   |                                                   ^^^^^^^^^^^^
+35 |
+36 | MAX_SOURCE_FILES: Final = 10_000
+   |
+help: Remove unused `noqa` directive
+   |
+33 |
+   - from deploy.router import release_manifest as rm  # noqa: E402 -- Fixed direct-tool bootstrap.
+34 + from deploy.router import release_manifest as rm
+35 |
+   |
+
+line-too-long: Line too long (124 > 100)
+  --> scripts\deploy\build_bundle.py:41:101
+   |
+39 | _SOURCE_DENIED: Final = frozenset({".git", ".cache", ".venv", "_wf", "__pycache__", ".env"})
+40 | _PIN: Final = re.compile(r"([A-Za-z0-9_.-]+)==([0-9][A-Za-z0-9.!+_]*)")
+41 | _DIST: Final = re.compile(r"([A-Za-z0-9_.-]+)==([0-9][A-Za-z0-9.!+_]*)(?:\s*;\s*extra\s*==\s*[\"']([A-Za-z0-9_.-]+)[\"'])?")
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+  --> scripts\deploy\build_bundle.py:75:54
+   |
+73 |         if type(self.identity) is not rm.SourceIdentity or type(self.files) is not tuple:
+74 |             raise rm.BundleError("bundle snapshot type refused")
+75 |         if any(type(row) is not tuple or len(row) != 2 for row in self.files):
+   |                                                      ^
+76 |             raise rm.BundleError("bundle snapshot rows refused")
+77 |         names = [row[0] for row in self.files]
+   |
+
+collapsible-if: Use a single `if` statement instead of nested `if` statements
+   --> scripts\deploy\build_bundle.py:124:5
+    |
+122 |       _canonical_directory(directory)
+123 |       value: object = rm.json_object(_regular(inventory, rm.MAX_LOCK), rm.MAX_LOCK)
+124 | /     if type(value) is not dict or set(value) != {"head", "files"}:
+125 | |         # Official frozen inventories additionally carry their archive SHA.
+126 | |         if type(value) is not dict or set(value) != {"head", "files", "archive_sha256"}:
+    | |________________________________________________________________________________________^
+127 |               raise rm.BundleError("bundle snapshot inventory refused")
+128 |       fields = cast("dict[str, object]", value)
+    |
+help: Combine `if` statements using `and`
+
+line-too-long: Line too long (112 > 100)
+   --> scripts\deploy\build_bundle.py:188:101
+    |
+186 | def _python_clauses(text: str) -> frozenset[str]:
+187 |     clauses = frozenset(part.strip() for part in text.split(","))
+188 |     if not clauses or any(re.fullmatch(r"(?:>=|<=|==|!=|>|<|~=)[0-9][0-9.*]*", row) is None for row in clauses):
+    |                                                                                                     ^^^^^^^^^^^^
+189 |         raise rm.BundleError("bundle project Python constraint refused")
+190 |     return clauses
+    |
+
+line-too-long: Line too long (150 > 100)
+   --> scripts\deploy\build_bundle.py:221:101
+    |
+219 | …y point group")
+220 | …
+221 | …ue)) for name, value in _object(rows).items()))) for group, rows in sorted(groups.items()))
+    |                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+222 | …rm.release_version(project.get("version")), _python_clauses(_string(project.get("requires-python"))), frozenset(requirements), froze…
+    |
+
+line-too-long: Line too long (258 > 100)
+   --> scripts\deploy\build_bundle.py:222:101
+    |
+220 | …
+221 | …).items()))) for group, rows in sorted(groups.items()))
+222 | …ion")), _python_clauses(_string(project.get("requires-python"))), frozenset(requirements), frozenset(rm.canonical_name(name) for name in extras), entries, pins[0])
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+line-too-long: Line too long (115 > 100)
+   --> scripts\deploy\build_bundle.py:239:101
+    |
+239 | def _entries(contents: Mapping[str, bytes], directory: str) -> tuple[tuple[str, tuple[tuple[str, str], ...]], ...]:
+    |                                                                                                     ^^^^^^^^^^^^^^^
+240 |     data = contents.get(directory + "/entry_points.txt")
+241 |     if data is None:
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> scripts\deploy\build_bundle.py:248:101
+    |
+246 |     if parser.defaults():
+247 |         raise rm.BundleError("bundle entry point defaults refused")
+248 |     return tuple((group, tuple(sorted(parser[group].items()))) for group in sorted(parser.sections()))
+    |                                                                                                     ^^
+
+line-too-long: Line too long (126 > 100)
+   --> scripts\deploy\build_bundle.py:265:101
+    |
+263 |     if frozenset(rm.canonical_name(extra) for extra in extras) != project.extras:
+264 |         raise rm.BundleError("bundle wheel extras differ from source")
+265 |     if _metadata_requirements(metadata) != project.requirements or _entries(contents, info.dist_info) != project.entry_points:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+266 |         raise rm.BundleError("bundle wheel requirements or entries differ from source")
+267 |     packages = {}
+    |
+
+line-too-long: Line too long (113 > 100)
+   --> scripts\deploy\build_bundle.py:274:101
+    |
+272 |             if top == "trader" or top.startswith("trader_"):
+273 |                 packages[package] = content
+274 |     observed = {path: content for path, content in contents.items() if not path.startswith(info.dist_info + "/")}
+    |                                                                                                     ^^^^^^^^^^^^^
+275 |     if not packages or observed != packages:
+276 |         raise rm.BundleError("bundle wheel package bytes differ from snapshot")
+    |
+
+line-too-long: Line too long (137 > 100)
+   --> scripts\deploy\build_bundle.py:284:101
+    |
+284 | …hot, project: tuple[str, bytes], lock: bytes, wheels: Mapping[str, bytes]) -> bytes:
+    |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+285 | …project[1], spec.target)
+286 | …ntity) != (spec.project_name, spec.version, spec.source):
+    |
+
+line-too-long: Line too long (110 > 100)
+   --> scripts\deploy\build_bundle.py:286:101
+    |
+284 | def pack_bundle(spec: rm.ReleaseSpec, snapshot: Snapshot, project: tuple[str, bytes], lock: bytes, wheels: Mapping[str, bytes]) -> by…
+285 |     metadata = qualify_project(snapshot, project[0], project[1], spec.target)
+286 |     if (metadata.name, metadata.version, snapshot.identity) != (spec.project_name, spec.version, spec.source):
+    |                                                                                                     ^^^^^^^^^^
+287 |         raise rm.BundleError("bundle source specification refused")
+288 |     dependencies = tuple(_artifact(name, data) for name, data in sorted(wheels.items()))
+    |
+
+line-too-long: Line too long (112 > 100)
+   --> scripts\deploy\build_bundle.py:289:101
+    |
+287 |         raise rm.BundleError("bundle source specification refused")
+288 |     dependencies = tuple(_artifact(name, data) for name, data in sorted(wheels.items()))
+289 |     manifest = rm.Manifest(spec, _artifact(rm.LOCK_NAME, lock), _artifact(project[0], project[1]), dependencies)
+    |                                                                                                     ^^^^^^^^^^^^
+290 |     files = {rm.MANIFEST_NAME: manifest.to_bytes(), rm.LOCK_NAME: lock, project[0]: project[1], **wheels}
+291 |     if len(files) != len(wheels) + 3:
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> scripts\deploy\build_bundle.py:290:101
+    |
+288 |     dependencies = tuple(_artifact(name, data) for name, data in sorted(wheels.items()))
+289 |     manifest = rm.Manifest(spec, _artifact(rm.LOCK_NAME, lock), _artifact(project[0], project[1]), dependencies)
+290 |     files = {rm.MANIFEST_NAME: manifest.to_bytes(), rm.LOCK_NAME: lock, project[0]: project[1], **wheels}
+    |                                                                                                     ^^^^^
+291 |     if len(files) != len(wheels) + 3:
+292 |         raise rm.BundleError("bundle artifact collision refused")
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> scripts\deploy\build_bundle.py:317:101
+    |
+315 |     _canonical_directory(output.parent)
+316 |     output.mkdir(mode=0o700)
+317 |     with tempfile.TemporaryDirectory(prefix="trader-release-build-", dir=output.parent) as temporary:
+    |                                                                                                     ^
+318 |         stage = Path(temporary) / "source"
+319 |         stage.mkdir(mode=0o700)
+    |
+
+line-too-long: Line too long (320 > 100)
+   --> scripts\deploy\build_bundle.py:331:101
+    |
+329 | …
+330 | …
+331 | …porary, "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8", "TZ": "UTC", "PYTHONUTF8": "1", "PYTHONHASHSEED": "0", "SOURCE_DATE_EPOCH": str(epoch), "PIP_CONFIG_FILE": os.devnull, "PIP_NO_INDEX": "1", "PIP_DISABLE_PIP_VERSION_CHECK": "1"}
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+332 | …-build-isolation", "--no-cache-dir", "--wheel-dir", str(output), str(stage))
+333 | …stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=MAX_BUILD_SECONDS, check=False)
+    |
+
+line-too-long: Line too long (171 > 100)
+   --> scripts\deploy\build_bundle.py:332:101
+    |
+330 | …
+331 | … str(home), "TMPDIR": temporary, "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8", "TZ": "UTC", "PYTHONUTF8": "1", "PYTHONHASHSEED": "0", "SOU…
+332 | …ndex", "--no-deps", "--no-build-isolation", "--no-cache-dir", "--wheel-dir", str(output), str(stage))
+    |                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+333 | …tdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=MAX_BUILD_SECONDS, check=False)
+334 | …
+    |
+
+line-too-long: Line too long (188 > 100)
+   --> scripts\deploy\build_bundle.py:333:101
+    |
+331 | …e), "TMPDIR": temporary, "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8", "TZ": "UTC", "PYTHONUTF8": "1", "PYTHONHASHSEED": "0", "SOURCE_DATE…
+332 | …--no-deps", "--no-build-isolation", "--no-cache-dir", "--wheel-dir", str(output), str(stage))
+333 | …process.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=MAX_BUILD_SECONDS, check=False)
+    |                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+334 | …
+335 | …
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> scripts\deploy\build_bundle.py:347:101
+    |
+345 |     _canonical_directory(path.parent)
+346 |     rm.flat_name(path.name)
+347 |     descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC, 0o600)
+    |                                                                                                     ^^^^^^
+348 |     with os.fdopen(descriptor, "wb") as handle:
+349 |         handle.write(data)
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> scripts\deploy\build_bundle.py:384:101
+    |
+382 | …     target = rm.Target("cp314", args.target_platform)
+383 | …     if args.verb == "build":
+384 | …         wheel = offline_project_wheel(snapshot, target, args.output_directory, args.source_date_epoch)
+    |                                                                                                   ^^^^^^
+385 | …         result = {"wheel": wheel.name, "sha256": rm.digest(_regular(wheel, rm.MAX_MEMBER)), "tree_sha256": snapshot.identity.tree_s…
+386 | …     else:
+    |
+
+line-too-long: Line too long (141 > 100)
+   --> scripts\deploy\build_bundle.py:385:101
+    |
+383 | …
+384 | …get, args.output_directory, args.source_date_epoch)
+385 | ….digest(_regular(wheel, rm.MAX_MEMBER)), "tree_sha256": snapshot.identity.tree_sha256}
+    |                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+386 | …
+387 | …
+    |
+
+line-too-long: Line too long (281 > 100)
+   --> scripts\deploy\build_bundle.py:388:101
+    |
+386 | …
+387 | …
+388 | …_date_epoch, target, args.image_min, (rm.SchemaRange("core.db", args.core_schema_min, args.core_schema_max), rm.SchemaRange("market.db", args.market_schema_min, args.market_schema_max)))
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+389 | …
+390 | …r())}
+    |
+
+line-too-long: Line too long (160 > 100)
+   --> scripts\deploy\build_bundle.py:391:101
+    |
+389 | …
+390 | …n sorted(args.wheelhouse.iterdir())}
+391 | …el.name, _regular(args.project_wheel, rm.MAX_MEMBER)), _regular(args.lock, rm.MAX_LOCK), wheels)
+    |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+392 | …
+393 | …igest(data), "tree_sha256": snapshot.identity.tree_sha256}
+    |
+
+line-too-long: Line too long (122 > 100)
+   --> scripts\deploy\build_bundle.py:393:101
+    |
+391 |             data = pack_bundle(spec, snapshot, (args.project_wheel.name, _regular(args.project_wheel, rm.MAX_MEMBER)), _regular(args.…
+392 |             _write_exclusive(args.output, data)
+393 |             result = {"bundle": args.output.name, "sha256": rm.digest(data), "tree_sha256": snapshot.identity.tree_sha256}
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^
+394 |         print(json.dumps(result, sort_keys=True))
+395 |     except (OSError, ValueError, subprocess.SubprocessError, importlib.metadata.PackageNotFoundError):
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> scripts\deploy\build_bundle.py:395:101
+    |
+393 |             result = {"bundle": args.output.name, "sha256": rm.digest(data), "tree_sha256": snapshot.identity.tree_sha256}
+394 |         print(json.dumps(result, sort_keys=True))
+395 |     except (OSError, ValueError, subprocess.SubprocessError, importlib.metadata.PackageNotFoundError):
+    |                                                                                                     ^^
+396 |         print("bundle operation refused", file=sys.stderr)
+397 |         return 78
+    |
+
+unsorted-imports: [*] Import block is un-sorted or un-formatted
+  --> tests\unit\deploy\test_bundle.py:5:1
+   |
+ 3 |   """L10 synthetic bytes and real temporary files; no install, Docker, Git or provider calls."""
+ 4 |
+ 5 | / from __future__ import annotations
+ 6 | |
+ 7 | | import base64
+ 8 | | import copy
+ 9 | | import csv
+10 | | import hashlib
+11 | | import io
+12 | | import json
+13 | | import stat
+14 | | import struct
+15 | | import subprocess
+16 | | import tarfile
+17 | | import zipfile
+18 | | from dataclasses import replace
+19 | | from pathlib import Path
+20 | | from typing import Any, cast
+21 | |
+22 | | import pytest
+23 | |
+24 | | from deploy.router import release_manifest as rm
+25 | | from scripts.deploy import build_bundle as build
+26 | | from tests.conftest import PROJECT_ROOT
+   | |_______________________________________^
+27 |
+28 |   EPOCH = 1767225600
+   |
+help: Organize imports
+   |
+22 | import pytest
+   -
+23 | from deploy.router import release_manifest as rm
+   |
+
+line-too-long: Line too long (109 > 100)
+  --> tests\unit\deploy\test_bundle.py:48:101
+   |
+46 |     parts = name.removesuffix(".whl").split("-")
+47 |     directory = parts[0] + "-" + parts[1] + ".dist-info"
+48 |     metadata = "Metadata-Version: 2.4\nName: " + parts[0].replace("_", "-") + "\nVersion: " + parts[1] + "\n"
+   |                                                                                                     ^^^^^^^^^
+49 |     if project:
+50 |         metadata += "Requires-Python: <3.15,>=3.14\nRequires-Dist: dep-a==1.0\nRequires-Dist: dep-b==1.0\n"
+   |
+
+line-too-long: Line too long (107 > 100)
+  --> tests\unit\deploy\test_bundle.py:50:101
+   |
+48 |     metadata = "Metadata-Version: 2.4\nName: " + parts[0].replace("_", "-") + "\nVersion: " + parts[1] + "\n"
+49 |     if project:
+50 |         metadata += "Requires-Python: <3.15,>=3.14\nRequires-Dist: dep-a==1.0\nRequires-Dist: dep-b==1.0\n"
+   |                                                                                                     ^^^^^^^
+51 |     metadata += "\n"
+52 |     wheel_metadata = "Wheel-Version: 1.0\nGenerator: synthetic-unit-fixture\nRoot-Is-Purelib: true\n"
+   |
+
+line-too-long: Line too long (101 > 100)
+  --> tests\unit\deploy\test_bundle.py:52:101
+   |
+50 |         metadata += "Requires-Python: <3.15,>=3.14\nRequires-Dist: dep-a==1.0\nRequires-Dist: dep-b==1.0\n"
+51 |     metadata += "\n"
+52 |     wheel_metadata = "Wheel-Version: 1.0\nGenerator: synthetic-unit-fixture\nRoot-Is-Purelib: true\n"
+   |                                                                                                     ^
+53 |     for python in parts[-3].split("."):
+54 |         for abi in parts[-2].split("."):
+   |
+
+static-join-to-f-string: Consider `f"{python}-{abi}-{platform}"` instead of string join
+  --> tests\unit\deploy\test_bundle.py:56:45
+   |
+54 |         for abi in parts[-2].split("."):
+55 |             for platform in parts[-1].split("."):
+56 |                 wheel_metadata += "Tag: " + "-".join((python, abi, platform)) + "\n"
+   |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+57 |     files = dict(payload or {})
+58 |     files[directory + "/METADATA"] = metadata.encode()
+   |
+help: Replace with `f"{python}-{abi}-{platform}"`
+
+line-too-long: Line too long (121 > 100)
+  --> tests\unit\deploy\test_bundle.py:80:101
+   |
+78 |     snapshot = build.snapshot_of(files, "a" * 40, dirty=False)
+79 |     project = wheel(PROJECT_NAME, payload={"trader/example.py": SOURCE}, project=True)
+80 |     dependencies = {name + "-1.0-py3-none-any.whl": wheel(name + "-1.0-py3-none-any.whl") for name in ("dep_a", "dep_b")}
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^
+81 |     lines = ["--only-binary=:all:", "--require-hashes"]
+82 |     for name, content in dependencies.items():
+   |
+
+line-too-long: Line too long (104 > 100)
+  --> tests\unit\deploy\test_bundle.py:83:101
+   |
+81 |     lines = ["--only-binary=:all:", "--require-hashes"]
+82 |     for name, content in dependencies.items():
+83 |         lines.append(name.split("-")[0].replace("_", "-") + "==1.0 --hash=sha256:" + rm.digest(content))
+   |                                                                                                     ^^^^
+84 |     lock = ("\n".join(lines) + "\n").encode()
+85 |     spec = rm.ReleaseSpec("trader-desktop", "0.0.0.dev0", snapshot.identity, EPOCH, TARGET, "0.2.0", (rm.SchemaRange("core.db", 0, 2),…
+   |
+
+line-too-long: Line too long (170 > 100)
+  --> tests\unit\deploy\test_bundle.py:85:101
+   |
+83 | …hash=sha256:" + rm.digest(content))
+84 | …
+85 | …entity, EPOCH, TARGET, "0.2.0", (rm.SchemaRange("core.db", 0, 2), rm.SchemaRange("market.db", 0, 3)))
+   |                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+86 | …s
+   |
+
+redefined-loop-name: `for` loop variable `content` overwritten by assignment target
+   --> tests\unit\deploy\test_bundle.py:123:13
+    |
+121 |         if info.name == "manifest.json":
+122 |             info.size = len(data)
+123 |             content = data
+    |             ^^^^^^^
+124 |         updated.append((info, content))
+125 |     return tar(updated)
+    |
+
+line-too-long: Line too long (113 > 100)
+   --> tests\unit\deploy\test_bundle.py:132:101
+    |
+130 |     second_snapshot = build.snapshot_of(dict(reversed(snapshot.files)), "a" * 40, dirty=False)
+131 |     first = build.pack_bundle(spec, snapshot, project, lock, dependencies)
+132 |     second = build.pack_bundle(spec, second_snapshot, project, lock, dict(reversed(tuple(dependencies.items()))))
+    |                                                                                                     ^^^^^^^^^^^^^
+133 |     assert first == second
+134 |     assert hashlib.sha256(first).digest() == hashlib.sha256(second).digest()
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\unit\deploy\test_bundle.py:140:101
+    |
+138 |     rows = members(first)
+139 |     assert [info.name for info, _ in rows] == sorted(info.name for info, _ in rows)
+140 |     assert all((info.uid, info.gid, info.mode, info.mtime) == (0, 0, 0o644, EPOCH) for info, _ in rows)
+    |                                                                                                     ^^^
+141 |     assert not any(word in checked.document() for word in ("READY", "services", "activate", "attestation"))
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> tests\unit\deploy\test_bundle.py:141:101
+    |
+139 |     assert [info.name for info, _ in rows] == sorted(info.name for info, _ in rows)
+140 |     assert all((info.uid, info.gid, info.mode, info.mtime) == (0, 0, 0o644, EPOCH) for info, _ in rows)
+141 |     assert not any(word in checked.document() for word in ("READY", "services", "activate", "attestation"))
+    |                                                                                                     ^^^^^^^
+
+line-too-long: Line too long (114 > 100)
+   --> tests\unit\deploy\test_bundle.py:144:101
+    |
+144 | @pytest.mark.parametrize("name", ["../escape", "/absolute", "nested/file", "back\\slash", ".", "..", "bad\nname"])
+    |                                                                                                     ^^^^^^^^^^^^^^
+145 | def test_archive_refuses_nonflat_names_without_extracting(name: str) -> None:
+146 |     rows = members(bundle())
+    |
+
+line-too-long: Line too long (120 > 100)
+   --> tests\unit\deploy\test_bundle.py:152:101
+    |
+152 | @pytest.mark.parametrize("kind", [tarfile.SYMTYPE, tarfile.LNKTYPE, tarfile.DIRTYPE, tarfile.CHRTYPE, tarfile.FIFOTYPE])
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^
+153 | def test_archive_refuses_links_and_special_members(kind: bytes) -> None:
+154 |     rows = members(bundle())
+    |
+
+line-too-long: Line too long (118 > 100)
+   --> tests\unit\deploy\test_bundle.py:179:101
+    |
+179 | def test_declared_member_and_whole_archive_caps_fail_before_large_allocation(monkeypatch: pytest.MonkeyPatch) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^
+180 |     info = tarfile.TarInfo("oversized.whl")
+181 |     info.size, info.mode, info.mtime = rm.MAX_MEMBER + 1, 0o644, EPOCH
+    |
+
+line-too-long: Line too long (159 > 100)
+   --> tests\unit\deploy\test_bundle.py:191:101
+    |
+191 | …time", "missing-schema", "reverse-schema", "dirty-commit", "ABI", "target-arch", "wheel-hash"])
+    |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+192 | …r) -> None:
+193 | …
+    |
+
+line-too-long: Line too long (303 > 100)
+   --> tests\unit\deploy\test_bundle.py:227:101
+    |
+225 | …
+226 | …
+227 | … rm.Target("cp314", "manylinux_2_17_aarch64"), {"core.db": 1, "market.db": 1}), ("0.2.0", TARGET, {"core.db": 3, "market.db": 1}), ("0.2.0", TARGET, {"core.db": True, "market.db": 1}), ("0.2.0", TARGET, {})):
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+228 | …
+229 | …
+    |
+
+line-too-long: Line too long (252 > 100)
+   --> tests\unit\deploy\test_bundle.py:232:101
+    |
+232 | …_2_17_aarch64", "cp314-cp314-manylinux_2_17_x86_64", "cp314-cp314-linux_aarch64", "cp314-cp314-musllinux_1_2_aarch64", "cp314-cp314-manylinux_2_42_aarch64"])
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+233 | …
+234 | …
+    |
+
+line-too-long: Line too long (173 > 100)
+   --> tests\unit\deploy\test_bundle.py:241:101
+    |
+239 | …manifest_hash() -> None:
+240 | …
+241 | …ies.values()))}, {**dependencies, "extra-1.0-py3-none-any.whl": wheel("extra-1.0-py3-none-any.whl")}):
+    |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+242 | …
+243 | …
+    |
+
+redefined-loop-name: `for` loop variable `content` overwritten by assignment target
+   --> tests\unit\deploy\test_bundle.py:249:13
+    |
+247 |     for info, content in rows:
+248 |         if info.name == target["name"]:
+249 |             content = wheel(info.name, payload={"additional.txt": b"different locked bytes"})
+    |             ^^^^^^^
+250 |             target["sha256"], target["size"], info.size = rm.digest(content), len(content), len(content)
+251 |         updated.append((info, content))
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> tests\unit\deploy\test_bundle.py:250:101
+    |
+248 |         if info.name == target["name"]:
+249 |             content = wheel(info.name, payload={"additional.txt": b"different locked bytes"})
+250 |             target["sha256"], target["size"], info.size = rm.digest(content), len(content), len(content)
+    |                                                                                                     ^^^^
+251 |         updated.append((info, content))
+252 |     with pytest.raises(rm.BundleError):
+    |
+
+line-too-long: Line too long (243 > 100)
+   --> tests\unit\deploy\test_bundle.py:256:101
+    |
+256 | …hashes\n-r other.lock\n", b"--only-binary=:all:\n--require-hashes\ndep>=1\n", b"--only-binary=:all:\n--require-hashes\ndep==1 --hash=sha256:bad\n"])
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+257 | …
+258 | …
+    |
+
+line-too-long: Line too long (160 > 100)
+   --> tests\unit\deploy\test_bundle.py:285:101
+    |
+283 | …
+284 | …
+285 | …ROJECT_NAME, payload={"trader/example.py": b"wrong source"}, project=True)), lock, dependencies)
+    |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+286 | …), "src/trader/data/settings.toml": b"enabled = false\n"}, "a" * 40, dirty=False)
+287 | …
+    |
+
+line-too-long: Line too long (145 > 100)
+   --> tests\unit\deploy\test_bundle.py:286:101
+    |
+284 | …
+285 | …wheel(PROJECT_NAME, payload={"trader/example.py": b"wrong source"}, project=True)), lock, dependencies)
+286 | …t.files), "src/trader/data/settings.toml": b"enabled = false\n"}, "a" * 40, dirty=False)
+    |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+287 | …
+288 | …, TARGET)
+    |
+
+line-too-long: Line too long (195 > 100)
+   --> tests\unit\deploy\test_bundle.py:289:101
+    |
+287 | …
+288 | …
+289 | …esktop-0.0.0.dev0.dist-info/entry_points.txt": b"[console_scripts]\nmade_up = trader.fake:main\n"}, project=True)
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+290 | …
+291 | …
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\unit\deploy\test_bundle.py:293:76
+    |
+291 |         build.qualify_project(snapshot, PROJECT_NAME, injected, TARGET)
+292 |     with pytest.raises(rm.BundleError):
+293 |         build.pack_bundle(replace(spec, source=rm.SourceIdentity("b" * 40, False, snapshot.identity.tree_sha256)), snapshot, project,…
+    |                                                                            ^^^^^
+
+line-too-long: Line too long (153 > 100)
+   --> tests\unit\deploy\test_bundle.py:293:101
+    |
+291 | …d, TARGET)
+292 | …
+293 | …ity("b" * 40, False, snapshot.identity.tree_sha256)), snapshot, project, lock, dependencies)
+    |                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+line-too-long: Line too long (125 > 100)
+   --> tests\unit\deploy\test_bundle.py:302:101
+    |
+300 |     payload.write_bytes(PYPROJECT)
+301 |     inventory = tmp_path / "inventory.json"
+302 |     inventory.write_text(json.dumps({"head": "a" * 40, "files": {"pyproject.toml": rm.digest(PYPROJECT)}}), encoding="utf-8")
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+303 |     held = build.snapshot_from_directory(source, inventory, dirty=False)
+304 |     assert dict(held.files)["pyproject.toml"] == PYPROJECT
+    |
+
+line-too-long: Line too long (109 > 100)
+   --> tests\unit\deploy\test_bundle.py:320:101
+    |
+320 | def test_actual_project_metadata_and_actual_locked_arm_names_are_used_without_invented_entrypoints() -> None:
+    |                                                                                                     ^^^^^^^^^
+321 |     project = build.project_of(build.snapshot_of({"pyproject.toml": (PROJECT_ROOT / "pyproject.toml").read_bytes()}, "a" * 40, dirty=…
+322 |     assert project.name == "trader-desktop"
+    |
+
+line-too-long: Line too long (140 > 100)
+   --> tests\unit\deploy\test_bundle.py:321:101
+    |
+320 | …_names_are_used_without_invented_entrypoints() -> None:
+321 | …roject.toml": (PROJECT_ROOT / "pyproject.toml").read_bytes()}, "a" * 40, dirty=False))
+    |                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+322 | …
+323 | …
+    |
+
+line-too-long: Line too long (111 > 100)
+   --> tests\unit\deploy\test_bundle.py:329:101
+    |
+327 |     target = rm.Target("cp314", "manylinux_2_" + baseline[1] + "_aarch64")
+328 |     actual_lock = rm.parse_lock((PROJECT_ROOT / "requirements.lock").read_bytes())
+329 |     assert {pin.name for pin in actual_lock} == {row["name"] for row in manifest["locks"]["requirements.lock"]}
+    |                                                                                                     ^^^^^^^^^^^
+330 |     for row in manifest["locks"]["requirements.lock"]:
+331 |         for item in row["wheels"]:
+    |
+
+line-too-long: Line too long (142 > 100)
+   --> tests\unit\deploy\test_bundle.py:336:101
+    |
+336 | …apshot_and_clean_fixed_inputs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    |                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+337 | …
+338 | …
+    |
+
+line-too-long: Line too long (113 > 100)
+   --> tests\unit\deploy\test_bundle.py:357:101
+    |
+355 |     command = captured["command"]
+356 |     assert command[:5] == (build.sys.executable, "-I", "-m", "pip", "wheel")
+357 |     assert all(flag in command for flag in ("--no-index", "--no-deps", "--no-build-isolation", "--no-cache-dir"))
+    |                                                                                                     ^^^^^^^^^^^^^
+358 |     environment = captured["env"]
+359 |     assert "TRADER_VAULT_KEY" not in environment
+    |
+
+Found 96 errors.
+[*] 2 fixable with the `--fix` option (6 hidden fixes can be enabled with the `--unsafe-fixes` option).

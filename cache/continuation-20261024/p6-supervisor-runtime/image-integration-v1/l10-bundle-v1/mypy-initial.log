@@ -1,0 +1,10 @@
+scripts\deploy\build_bundle.py:244: error: Cannot assign to a method  [method-assign]
+scripts\deploy\build_bundle.py:244: error: Incompatible types in assignment (expression has type "type[str]", variable has type "Callable[[str], str]")  [assignment]
+scripts\deploy\build_bundle.py:310: error: Statement is unreachable  [unreachable]
+tests\unit\deploy\test_bundle.py:173: error: Incompatible types in assignment (expression has type "bytearray", variable has type "bytes")  [assignment]
+tests\unit\deploy\test_bundle.py:174: error: Unsupported target for indexed assignment ("bytes")  [index]
+tests\unit\deploy\test_bundle.py:340: error: Module "scripts.deploy.build_bundle" does not explicitly export attribute "importlib"  [attr-defined]
+tests\unit\deploy\test_bundle.py:352: error: Module "scripts.deploy.build_bundle" does not explicitly export attribute "subprocess"  [attr-defined]
+tests\unit\deploy\test_bundle.py:356: error: Module "scripts.deploy.build_bundle" does not explicitly export attribute "sys"  [attr-defined]
+tests\unit\deploy\test_bundle.py:362: error: Module "scripts.deploy.build_bundle" does not explicitly export attribute "os"  [attr-defined]
+Found 9 errors in 2 files (checked 4 source files)

@@ -1,0 +1,116 @@
+{
+  "source": "d91221130434f7ce676316f9c7da74e4b068b59a",
+  "catalogue_sha256": "a2411b2c3e3c223d741c660f7b1e70186075c7280e4032ef449554299aa9ceba",
+  "checks": [
+    {
+      "id": "E2-KNOWN-GTX-AS-GTD",
+      "fullcandidate": "e8fbb2640f68bb79976428f25d4ad5721d1ece7a1fd6d41711802d07facb215b",
+      "scope_AST_and_exact_inverse": true,
+      "all_native_oracle_file_and_AST_bindings": true,
+      "designated_assertion": {
+        "file": "tests/unit/execution/test_plan.py",
+        "line": 135,
+        "manual_source_cause_review_required": true,
+        "statement": "result.request.tif is Tif.GTX"
+      }
+    },
+    {
+      "id": "NEW-E2-CF-01-TERMINAL-REGRESSION",
+      "fullcandidate": "6dccad97fb79962fb19b5967560d7eb433c5a3d1bbea023c6e2b12fd255ec6b7",
+      "scope_AST_and_exact_inverse": true,
+      "all_native_oracle_file_and_AST_bindings": true,
+      "designated_assertion": {
+        "file": "tests/unit/execution/test_order_table.py",
+        "line": 1060,
+        "manual_source_cause_review_required": true,
+        "statement": "changed.state.value == expected_terminal"
+      }
+    },
+    {
+      "id": "NEW-E2-CF-02-CUMULATIVE-DECREASE",
+      "fullcandidate": "d550be2af68bb6e87c3594f30f05d9147787ea91d04efa142ac8b5afb4fdfdaf",
+      "scope_AST_and_exact_inverse": true,
+      "all_native_oracle_file_and_AST_bindings": true,
+      "designated_assertion": {
+        "file": "tests/unit/execution/test_order_table.py",
+        "line": 1094,
+        "manual_source_cause_review_required": true,
+        "statement": "changed.cumulative_quantity == D(2)"
+      }
+    },
+    {
+      "id": "NEW-E2-CF-03-EQUAL-TIME-Q-S-PRECEDENCE",
+      "fullcandidate": "a3b1a2a9bb5724f12177e92028286d7d32a4d37caeb8ce0a96e3db518ceec991",
+      "scope_AST_and_exact_inverse": true,
+      "all_native_oracle_file_and_AST_bindings": true,
+      "designated_assertion": {
+        "file": "tests/unit/execution/test_order_table.py",
+        "line": 541,
+        "manual_source_cause_review_required": true,
+        "statement": "changed.state is S.ACKED"
+      }
+    },
+    {
+      "id": "NEW-E2-CF-04-UNKNOWN-ENUM-AS-ACKED",
+      "fullcandidate": "f28161ba7757816846cddc4f0d7f1cdfb1d57fd19ff9e866bf90d8f8f8914085",
+      "scope_AST_and_exact_inverse": true,
+      "all_native_oracle_file_and_AST_bindings": true,
+      "designated_assertion": {
+        "file": "tests/unit/execution/test_order_table.py",
+        "line": 445,
+        "manual_source_cause_review_required": true,
+        "statement": "changed.state is S.UNKNOWN"
+      }
+    },
+    {
+      "id": "NEW-E2-CF-05-ABSENCE-MISSING-CROSSCHECK",
+      "fullcandidate": "f67d44a542ed1cf68660d2973ad8486fbe18d45b14e5a337ea44851c5b5264ed",
+      "scope_AST_and_exact_inverse": true,
+      "all_native_oracle_file_and_AST_bindings": true,
+      "designated_assertion": {
+        "file": "tests/unit/execution/test_order_table.py",
+        "line": 1116,
+        "manual_source_cause_review_required": true,
+        "statement": "changed.state is S.UNKNOWN"
+      }
+    },
+    {
+      "id": "NEW-E2-CF-06-APPROVED-BODY-REWRITE",
+      "fullcandidate": "02b9f175dcb2eb69c212c5fbbef02e83b07dd72f8b6996983926a61f7cb9d34b",
+      "scope_AST_and_exact_inverse": true,
+      "all_native_oracle_file_and_AST_bindings": true,
+      "designated_assertion": {
+        "file": "tests/unit/execution/test_intent_table.py",
+        "line": 86,
+        "manual_source_cause_review_required": true,
+        "statement": "changed == own"
+      }
+    },
+    {
+      "id": "NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION",
+      "fullcandidate": "f5bc9c6898f4bbe9c9beeb6c67013d138fe71a5c72e16378dee88003fdd03724",
+      "scope_AST_and_exact_inverse": true,
+      "all_native_oracle_file_and_AST_bindings": true,
+      "designated_assertion": {
+        "file": "tests/unit/execution/test_intent_table.py",
+        "line": 77,
+        "manual_source_cause_review_required": true,
+        "statement": "effects == (RiskCode.DUPLICATE_INTENT,)"
+      }
+    }
+  ],
+  "CF06_qualification": "Late native decision is a valid replay/no-op input to APPROVED; complete mutant improperly adopts revised approval. This independently tests frozen APPROVED body; no claim of legal state-changing APPROVED->DISPATCHED rewrite.",
+  "CF07_qualification": "Re-emitted DISPATCH_RECORDED for identical full DispatchKey is a duplicate pure table authorization effect; no network/transport send observed or claimed.",
+  "source_review_closed": true,
+  "native_release": false,
+  "kill_credit": 0,
+  "original_IDs_still_UNKNOWN": [
+    "M5-10",
+    "M5-18",
+    "M5-22",
+    "M5-23",
+    "M5-24",
+    "M5-25",
+    "M5-34"
+  ]
+}

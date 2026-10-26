@@ -1,0 +1,584 @@
+{
+  "schema": "corrected-PR13-PR19-independent-final-evidence-v1",
+  "utc": "2026-10-26T02:46:41.486832+00:00",
+  "reviewer": "e1_guard_final_review independent of ROOT author/integrator/native release",
+  "gates": {
+    "PR13": {
+      "source_head": "55e0db87979e30a59252aa2a8c27acc14fd906dc",
+      "source_files": 1417,
+      "manifest": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-COLD-RISK-UNMODIFIED-RECHECK-SOURCE\\manifest.json",
+        "sha256": "2d372382816fa577470fbaedcf0c9451b7f4b97e78eb3de4e70e972200f58afe"
+      },
+      "ZIP": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-COLD-RISK-UNMODIFIED-RECHECK-SOURCE\\source.zip",
+        "sha256": "ad292cc26c8666585424be08a2c220d827673cbe14e3ff141b9523c5baa44923"
+      },
+      "all_saved_paths_actual_hashes_and_ZIP_names_contents_exact": true,
+      "terminal_wrapper": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-COLD-RISK-UNMODIFIED-RECHECK-SOURCE\\gate-P6-S09-OWNERSHIP-CORRECTED-FINAL-result.json",
+        "sha256": "4a39c705d6a3c26015ef921c5819f5c9bc02c8d478aec4c22d32b5474781657a"
+      },
+      "terminal_raw": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-COLD-RISK-UNMODIFIED-RECHECK-SOURCE\\gate-P6-S09-OWNERSHIP-CORRECTED-FINAL.log",
+        "sha256": "c01656fa7b6ebdba16cdc0ea0de826044b38d7d6761d167e117b376ac573faa4"
+      },
+      "process": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-COLD-RISK-UNMODIFIED-RECHECK-SOURCE\\gate-P6-S09-OWNERSHIP-CORRECTED-FINAL-process.json",
+        "sha256": "0f78ef9e6cddbe6e6fc43a86217208fa4a37bcdad3031238173e442f68ab6827"
+      },
+      "summary": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-COLD-RISK-UNMODIFIED-RECHECK-SOURCE\\source\\.cache\\linux-gate\\P6-S09-OWNERSHIP-CORRECTED-FINAL\\run-0001\\summary.json",
+        "sha256": "8c7dc69b603d741404ba7206b97da316beb96cdd156d48019c77bfd5b0b99aa7",
+        "data": {
+          "label": "P6-S09-OWNERSHIP-CORRECTED-FINAL",
+          "run": "run-0001",
+          "head": "unknown",
+          "image": {
+            "tag": "trader-linux-test:c4c2f8cdce5c",
+            "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+          },
+          "locks": {
+            "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+            "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+          },
+          "policy": {
+            "mode": "strict",
+            "allowed_nonwindows_skips": []
+          },
+          "containers": {
+            "tools": {
+              "started_utc": "2026-10-26T01:10:23.933980+00:00",
+              "machine": "x86_64",
+              "python": "3.14.8",
+              "max_rss_kib": 168296,
+              "durations": {
+                "snapshot": 12.3,
+                "install": 3.0,
+                "ruff-check": 0.3,
+                "ruff-format": 0.1,
+                "mypy": 1.9,
+                "lint-imports": 1.5,
+                "lock-verify": 0.3
+              }
+            },
+            "pytest-A": {
+              "started_utc": "2026-10-26T01:10:24.256092+00:00",
+              "machine": "x86_64",
+              "python": "3.14.8",
+              "max_rss_kib": 1045400,
+              "durations": {
+                "snapshot": 14.7,
+                "install": 2.9,
+                "pytest-A": 4498.8
+              }
+            },
+            "pytest-B": {
+              "started_utc": "2026-10-26T01:10:23.532866+00:00",
+              "machine": "x86_64",
+              "python": "3.14.8",
+              "max_rss_kib": 1045656,
+              "durations": {
+                "snapshot": 12.6,
+                "install": 3.1,
+                "pytest-B": 4507.7
+              }
+            }
+          },
+          "counts": {
+            "pytest-A": {
+              "passed": 37041
+            },
+            "pytest-B": {
+              "passed": 37041
+            }
+          },
+          "verdict": "GREEN",
+          "findings": [],
+          "notes": []
+        }
+      },
+      "observed_results": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-COLD-RISK-UNMODIFIED-RECHECK-SOURCE\\source\\.cache\\linux-gate\\P6-S09-OWNERSHIP-CORRECTED-FINAL\\run-0001\\observed-results.json",
+        "sha256": "4f68f09a733a5101987ef4e6cf415e471af2d6bb4549f67982502c2bcbc2e72e"
+      },
+      "failures": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-COLD-RISK-UNMODIFIED-RECHECK-SOURCE\\source\\.cache\\linux-gate\\P6-S09-OWNERSHIP-CORRECTED-FINAL\\run-0001\\failures.json",
+        "sha256": "b0b9d431874c7eeffd363eb24649b2bcba9c5f470c73810cf3760992eb9eaa5b"
+      },
+      "native_logs": {
+        "tools.log": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-COLD-RISK-UNMODIFIED-RECHECK-SOURCE\\source\\.cache\\linux-gate\\P6-S09-OWNERSHIP-CORRECTED-FINAL\\run-0001\\tools.log",
+          "sha256": "78e1bd2459ac61d88d8670bba4002693faa4463bc44c4319986875b8ade49469",
+          "native_result": {
+            "started_utc": "2026-10-26T01:10:23.933980+00:00",
+            "machine": "x86_64",
+            "python": "3.14.8",
+            "max_rss_kib": 168296,
+            "steps": {
+              "snapshot": {
+                "exit": 0,
+                "seconds": 12.3,
+                "tail": "{\"files\": 1417, \"directories\": 146, \"skipped\": 0}",
+                "files": 1417,
+                "directories": 146,
+                "skipped": 0
+              },
+              "install": {
+                "exit": 0,
+                "seconds": 3.0,
+                "tail": ""
+              },
+              "ruff-check": {
+                "exit": 0,
+                "seconds": 0.3,
+                "tail": "All checks passed!"
+              },
+              "ruff-format": {
+                "exit": 0,
+                "seconds": 0.1,
+                "tail": "1039 files already formatted"
+              },
+              "mypy": {
+                "exit": 0,
+                "seconds": 1.9,
+                "tail": "Success: no issues found in 1014 source files",
+                "errors": []
+              },
+              "lint-imports": {
+                "exit": 0,
+                "seconds": 1.5,
+                "tail": "      ╚╝────────────────────┘\n\n\n---------\nContracts\n---------\n\nAnalyzed 400 files, 3304 dependencies.\n--------------------------------------\n\nAR-R-01: satellite processes never import the process core KEPT\nAR-R-01: satellite processes do not import each other KEPT\nAR-D-01: trader_domain (L0) imports no other project package KEPT\nSW-4: shim, harness, lab and the shared domain never import a database library KEPT\nAR-B-01: satellite processes and the shared domain hold no credentials KEPT\nAR-R-01: engines never import adapters KEPT\nAR-R-01: SQL lives in the store package only KEPT\nAR-B-01: credential backends stay within the admin package KEPT\nAR-D-01: core sub-packages form no import cycle KEPT\nAR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\nAR-D-08: market data imports L0 ports, never adapters, admin or config KEPT\nAR-D-06: only the transport package speaks WebSocket KEPT\nAR-T-03: keyring is not used anywhere (CRED-04) KEPT\nAR-P-04: the risk engine imports no other core package and no satellite KEPT\nAR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\nAR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\nAR-MV: the four venue adapters do not import each other KEPT\nAR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT\nAR-D-06: the Kraken adapter does not speak WebSocket itself KEPT\nAR-SB-01: the safe box imports no trader package KEPT\nAR-SB-02: no trader package imports the safe box KEPT\nAR-SB-03: outside the safe box nothing signs, seals or mails KEPT\nAR-B-01: cipher and KDF primitives stay in admin KEPT\nAR-P-05: dispatch and emergency never reach durable services or engines KEPT\nAR-P-05: protection and reconciliation never call the risk engine KEPT\nAR-P-05: only the service composes the private Binance faces KEPT\nAR-P-05: simulation and paper never reach Binance or a database KEPT\nAR-P-05: AI-facing code ends at an intent and never reaches execution KEPT\n\nContracts: 28 kept, 0 broken."
+              },
+              "lock-verify": {
+                "exit": 0,
+                "seconds": 0.3,
+                "tail": "lock files: OK"
+              }
+            }
+          }
+        },
+        "pytest-A.log": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-COLD-RISK-UNMODIFIED-RECHECK-SOURCE\\source\\.cache\\linux-gate\\P6-S09-OWNERSHIP-CORRECTED-FINAL\\run-0001\\pytest-A.log",
+          "sha256": "9871c9d486b7c22c5042ea741a95cc8e9ff47a7a4c4831e3f9cfcb3258f8d445",
+          "native_result": {
+            "started_utc": "2026-10-26T01:10:24.256092+00:00",
+            "machine": "x86_64",
+            "python": "3.14.8",
+            "max_rss_kib": 1045400,
+            "steps": {
+              "snapshot": {
+                "exit": 0,
+                "seconds": 14.7,
+                "tail": "{\"files\": 1417, \"directories\": 146, \"skipped\": 0}",
+                "files": 1417,
+                "directories": 146,
+                "skipped": 0
+              },
+              "install": {
+                "exit": 0,
+                "seconds": 2.9,
+                "tail": ""
+              },
+              "pytest-A": {
+                "exit": 0,
+                "seconds": 4498.8,
+                "tail": "",
+                "report": {
+                  "exit_status": 0,
+                  "outcomes": {
+                    "passed": 37041
+                  },
+                  "deselected": 0,
+                  "failures": [],
+                  "skips": {}
+                }
+              }
+            }
+          }
+        },
+        "pytest-B.log": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-COLD-RISK-UNMODIFIED-RECHECK-SOURCE\\source\\.cache\\linux-gate\\P6-S09-OWNERSHIP-CORRECTED-FINAL\\run-0001\\pytest-B.log",
+          "sha256": "8963ff8f02c3a4bf54a5a8bc8f86a38a10514ad39d088351ba234365db7764e3",
+          "native_result": {
+            "started_utc": "2026-10-26T01:10:23.532866+00:00",
+            "machine": "x86_64",
+            "python": "3.14.8",
+            "max_rss_kib": 1045656,
+            "steps": {
+              "snapshot": {
+                "exit": 0,
+                "seconds": 12.6,
+                "tail": "{\"files\": 1417, \"directories\": 146, \"skipped\": 0}",
+                "files": 1417,
+                "directories": 146,
+                "skipped": 0
+              },
+              "install": {
+                "exit": 0,
+                "seconds": 3.1,
+                "tail": ""
+              },
+              "pytest-B": {
+                "exit": 0,
+                "seconds": 4507.7,
+                "tail": "",
+                "report": {
+                  "exit_status": 0,
+                  "outcomes": {
+                    "passed": 37041
+                  },
+                  "deselected": 0,
+                  "failures": [],
+                  "skips": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "strict_whole_PR_gate_GREEN": true,
+      "internal_summary_head_unknown": "Archive has no .git; external process/result/manifest and all source content hashes bind exact committed source, not an inferred live HEAD."
+    },
+    "PR19": {
+      "source_head": "40c671dc7e910a99b47483ccab18f5aecd3ef8a7",
+      "source_files": 1419,
+      "manifest": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-SF1-OWNERSHIP-CORRECTED-SOURCE\\manifest.json",
+        "sha256": "d60f8643409808a6a4f93a882b1570ad857b41c0e444204f027b8efecfc75edd"
+      },
+      "ZIP": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-SF1-OWNERSHIP-CORRECTED-SOURCE\\source.zip",
+        "sha256": "2312c770f2a37890ab4f447ff02ca60465d143da308bc6a4a162ed5c98b03798"
+      },
+      "all_saved_paths_actual_hashes_and_ZIP_names_contents_exact": true,
+      "terminal_wrapper": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-SF1-OWNERSHIP-CORRECTED-SOURCE\\gate-P6-SF1-OWNERSHIP-CORRECTED-FINAL-result.json",
+        "sha256": "c2099c60c9abceec5081ccf7780901ac0c328b3e82c8ba06ec80700dd768d0db"
+      },
+      "terminal_raw": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-SF1-OWNERSHIP-CORRECTED-SOURCE\\gate-P6-SF1-OWNERSHIP-CORRECTED-FINAL.log",
+        "sha256": "0a0e4887e30f1e20718df9ed6eda4298f2f7d7db7644552fd26ec94b1b86d41e"
+      },
+      "process": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-SF1-OWNERSHIP-CORRECTED-SOURCE\\gate-P6-SF1-OWNERSHIP-CORRECTED-FINAL-process.json",
+        "sha256": "8f61702eee44766ddd43f01f810d645ad69ec2ee88f454a96dac49072bf91f0f"
+      },
+      "summary": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-SF1-OWNERSHIP-CORRECTED-SOURCE\\source\\.cache\\linux-gate\\P6-SF1-OWNERSHIP-CORRECTED-FINAL\\run-0001\\summary.json",
+        "sha256": "ea34e16ac4340f7d82f525044c6f295649baa2510895a72e6cdc4fc3cf5e96fc",
+        "data": {
+          "label": "P6-SF1-OWNERSHIP-CORRECTED-FINAL",
+          "run": "run-0001",
+          "head": "unknown",
+          "image": {
+            "tag": "trader-linux-test:c4c2f8cdce5c",
+            "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+          },
+          "locks": {
+            "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+            "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+          },
+          "policy": {
+            "mode": "strict",
+            "allowed_nonwindows_skips": []
+          },
+          "containers": {
+            "tools": {
+              "started_utc": "2026-10-26T01:14:38.116833+00:00",
+              "machine": "x86_64",
+              "python": "3.14.8",
+              "max_rss_kib": 117344,
+              "durations": {
+                "snapshot": 12.3,
+                "install": 3.7,
+                "ruff-check": 0.3,
+                "ruff-format": 0.2,
+                "mypy": 1.0,
+                "lint-imports": 2.0,
+                "lock-verify": 0.4
+              }
+            },
+            "pytest-B": {
+              "started_utc": "2026-10-26T01:14:38.817170+00:00",
+              "machine": "x86_64",
+              "python": "3.14.8",
+              "max_rss_kib": 1047612,
+              "durations": {
+                "snapshot": 11.8,
+                "install": 4.0,
+                "pytest-B": 4475.6
+              }
+            },
+            "pytest-A": {
+              "started_utc": "2026-10-26T01:14:39.151484+00:00",
+              "machine": "x86_64",
+              "python": "3.14.8",
+              "max_rss_kib": 1047448,
+              "durations": {
+                "snapshot": 13.3,
+                "install": 3.9,
+                "pytest-A": 4477.8
+              }
+            }
+          },
+          "counts": {
+            "pytest-B": {
+              "passed": 37133
+            },
+            "pytest-A": {
+              "passed": 37133
+            }
+          },
+          "verdict": "GREEN",
+          "findings": [],
+          "notes": []
+        }
+      },
+      "observed_results": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-SF1-OWNERSHIP-CORRECTED-SOURCE\\source\\.cache\\linux-gate\\P6-SF1-OWNERSHIP-CORRECTED-FINAL\\run-0001\\observed-results.json",
+        "sha256": "68893f9bb18134cca56b889721e23da3e6d4a567d925218630a533c2e7707dea"
+      },
+      "failures": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-SF1-OWNERSHIP-CORRECTED-SOURCE\\source\\.cache\\linux-gate\\P6-SF1-OWNERSHIP-CORRECTED-FINAL\\run-0001\\failures.json",
+        "sha256": "273087c769a167702ad259becee2c817d5b44d5c0f46476cf015adafd462f949"
+      },
+      "native_logs": {
+        "tools.log": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-SF1-OWNERSHIP-CORRECTED-SOURCE\\source\\.cache\\linux-gate\\P6-SF1-OWNERSHIP-CORRECTED-FINAL\\run-0001\\tools.log",
+          "sha256": "c48e590938bae9eadfe80b351dc6861bedcd882b06a0709126047f2cb3f0006d",
+          "native_result": {
+            "started_utc": "2026-10-26T01:14:38.116833+00:00",
+            "machine": "x86_64",
+            "python": "3.14.8",
+            "max_rss_kib": 117344,
+            "steps": {
+              "snapshot": {
+                "exit": 0,
+                "seconds": 12.3,
+                "tail": "{\"files\": 1419, \"directories\": 146, \"skipped\": 0}",
+                "files": 1419,
+                "directories": 146,
+                "skipped": 0
+              },
+              "install": {
+                "exit": 0,
+                "seconds": 3.7,
+                "tail": ""
+              },
+              "ruff-check": {
+                "exit": 0,
+                "seconds": 0.3,
+                "tail": "All checks passed!"
+              },
+              "ruff-format": {
+                "exit": 0,
+                "seconds": 0.2,
+                "tail": "1041 files already formatted"
+              },
+              "mypy": {
+                "exit": 0,
+                "seconds": 1.0,
+                "tail": "Success: no issues found in 1016 source files",
+                "errors": []
+              },
+              "lint-imports": {
+                "exit": 0,
+                "seconds": 2.0,
+                "tail": "      ╚╝────────────────────┘\n\n\n---------\nContracts\n---------\n\nAnalyzed 401 files, 3312 dependencies.\n--------------------------------------\n\nAR-R-01: satellite processes never import the process core KEPT\nAR-R-01: satellite processes do not import each other KEPT\nAR-D-01: trader_domain (L0) imports no other project package KEPT\nSW-4: shim, harness, lab and the shared domain never import a database library KEPT\nAR-B-01: satellite processes and the shared domain hold no credentials KEPT\nAR-R-01: engines never import adapters KEPT\nAR-R-01: SQL lives in the store package only KEPT\nAR-B-01: credential backends stay within the admin package KEPT\nAR-D-01: core sub-packages form no import cycle KEPT\nAR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\nAR-D-08: market data imports L0 ports, never adapters, admin or config KEPT\nAR-D-06: only the transport package speaks WebSocket KEPT\nAR-T-03: keyring is not used anywhere (CRED-04) KEPT\nAR-P-04: the risk engine imports no other core package and no satellite KEPT\nAR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\nAR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\nAR-MV: the four venue adapters do not import each other KEPT\nAR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT\nAR-D-06: the Kraken adapter does not speak WebSocket itself KEPT\nAR-SB-01: the safe box imports no trader package KEPT\nAR-SB-02: no trader package imports the safe box KEPT\nAR-SB-03: outside the safe box nothing signs, seals or mails KEPT\nAR-B-01: cipher and KDF primitives stay in admin KEPT\nAR-P-05: dispatch and emergency never reach durable services or engines KEPT\nAR-P-05: protection and reconciliation never call the risk engine KEPT\nAR-P-05: only the service composes the private Binance faces KEPT\nAR-P-05: simulation and paper never reach Binance or a database KEPT\nAR-P-05: AI-facing code ends at an intent and never reaches execution KEPT\n\nContracts: 28 kept, 0 broken."
+              },
+              "lock-verify": {
+                "exit": 0,
+                "seconds": 0.4,
+                "tail": "lock files: OK"
+              }
+            }
+          }
+        },
+        "pytest-A.log": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-SF1-OWNERSHIP-CORRECTED-SOURCE\\source\\.cache\\linux-gate\\P6-SF1-OWNERSHIP-CORRECTED-FINAL\\run-0001\\pytest-A.log",
+          "sha256": "2de74e9135beffb457f4715c524e9349f2f5e63724fc62f61bb7ba443d0d4de9",
+          "native_result": {
+            "started_utc": "2026-10-26T01:14:39.151484+00:00",
+            "machine": "x86_64",
+            "python": "3.14.8",
+            "max_rss_kib": 1047448,
+            "steps": {
+              "snapshot": {
+                "exit": 0,
+                "seconds": 13.3,
+                "tail": "{\"files\": 1419, \"directories\": 146, \"skipped\": 0}",
+                "files": 1419,
+                "directories": 146,
+                "skipped": 0
+              },
+              "install": {
+                "exit": 0,
+                "seconds": 3.9,
+                "tail": ""
+              },
+              "pytest-A": {
+                "exit": 0,
+                "seconds": 4477.8,
+                "tail": "",
+                "report": {
+                  "exit_status": 0,
+                  "outcomes": {
+                    "passed": 37133
+                  },
+                  "deselected": 0,
+                  "failures": [],
+                  "skips": {}
+                }
+              }
+            }
+          }
+        },
+        "pytest-B.log": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-SF1-OWNERSHIP-CORRECTED-SOURCE\\source\\.cache\\linux-gate\\P6-SF1-OWNERSHIP-CORRECTED-FINAL\\run-0001\\pytest-B.log",
+          "sha256": "b5d62ccbf7e876886cfd3dd96a6f26402d6725e20305df635772d713c75ce4bf",
+          "native_result": {
+            "started_utc": "2026-10-26T01:14:38.817170+00:00",
+            "machine": "x86_64",
+            "python": "3.14.8",
+            "max_rss_kib": 1047612,
+            "steps": {
+              "snapshot": {
+                "exit": 0,
+                "seconds": 11.8,
+                "tail": "{\"files\": 1419, \"directories\": 146, \"skipped\": 0}",
+                "files": 1419,
+                "directories": 146,
+                "skipped": 0
+              },
+              "install": {
+                "exit": 0,
+                "seconds": 4.0,
+                "tail": ""
+              },
+              "pytest-B": {
+                "exit": 0,
+                "seconds": 4475.6,
+                "tail": "",
+                "report": {
+                  "exit_status": 0,
+                  "outcomes": {
+                    "passed": 37133
+                  },
+                  "deselected": 0,
+                  "failures": [],
+                  "skips": {}
+                }
+              }
+            }
+          }
+        }
+      },
+      "strict_whole_PR_gate_GREEN": true,
+      "internal_summary_head_unknown": "Archive has no .git; external process/result/manifest and all source content hashes bind exact committed source, not an inferred live HEAD."
+    }
+  },
+  "retained_closed_reviews": {
+    "S09_resolved_source": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-grok-s09-final-review\\resolution.json",
+      "sha256": "3067c3c299f6b76defa28f114324c1fb245506dda7f00ea99dca6c5d32c7fddb"
+    },
+    "S09_native19_plus_ONE_UID": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-grok-s09-final-review\\native-review.json",
+      "sha256": "ff88951963a3aef0df55eb1b4c49e5af126908e6aa4c95de39df6e8dd0744f57"
+    },
+    "PR13_integrated_source": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-grok-s09-final-review\\integrated-source-qualification.json",
+      "sha256": "6a8545a10a82561e190875b2b7ea7eb7b81f8facbf581e6ec5c35177677a4887"
+    },
+    "corrected_ownership": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-e1-package-ownership-repair\\independent-review.json",
+      "sha256": "f25ffcf2c09180d02a94c4c874c787237f3d52ed7df343ec23a88e7f228ba582"
+    },
+    "SF1_kernel": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-sf1-final-integrated-review\\resolution.json",
+      "sha256": "a870ad70fba03bad49e7bc38e129ea49adbd3b6957fc37041269d8844714e41d"
+    },
+    "SF1_dependency_union": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-sf1-final-integrated-review\\dependency-resolution.json",
+      "sha256": "9a8601b8c7b2fe05acd2b867e4bc8f2cb12da296b6b48edb4921b4ec2d95d0c3"
+    },
+    "cold_cause_UNKNOWN": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-e1-package-ownership-repair\\cold-risk-diagnosis-resolution.json",
+      "sha256": "e3015b7d9424f906cafcdc5f6d93b644c7fa3d429669e7e0fb209527b884443c"
+    }
+  },
+  "source_lineage": {
+    "PR13": {
+      "previous_coherent_archive": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-TRACKED-S09-COHERENT-SOURCE\\manifest.json",
+        "sha256": "3d2beef82cd9069345c4fb4aaaf5641bce7a72eaaf53c73db2e72b5889756d68"
+      },
+      "changes_only": [
+        "AGENTS.md",
+        "docs/HANDOFF.md",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "all_product_fixtures_mapping_clock_limits_and_other_inputs_exact": true,
+      "changed_architecture_function_bound_to_closed_f25_review_and_new_actual_full_gate": true
+    },
+    "PR19": {
+      "previous_coherent_archive": {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-SF1-PR13-COHERENT-SOURCE\\manifest.json",
+        "sha256": "79bd3da04828588edb404fb8d3f4f89d3a46213e277922a97faf201042a5ed25"
+      },
+      "changes_only": [
+        "AGENTS.md",
+        "docs/HANDOFF.md",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "all_product_fixtures_mapping_clock_limits_and_other_inputs_exact": true,
+      "changed_architecture_function_bound_to_closed_f25_review_and_new_actual_full_gate": true
+    }
+  },
+  "SF1_union": {
+    "PR13_54_rows_whole_semantic_exact_plus_closed_SF1_two_only": true,
+    "all56_paths_content_hashes_match_actual_archive_and_saved_manifest": true,
+    "all_kinds_four_lockrows_format_exact": true,
+    "PR13_manifest": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-COLD-RISK-UNMODIFIED-RECHECK-SOURCE\\source\\src\\trader_safebox\\data\\MANIFEST.toml",
+      "sha256": "a694efcaf9dc34cae2514656bb66e6b57968fe504295fef7e267c8312eb9d120"
+    },
+    "PR19_manifest": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-SF1-OWNERSHIP-CORRECTED-SOURCE\\source\\src\\trader_safebox\\data\\MANIFEST.toml",
+      "sha256": "8a0b2f4241ea899ab37025c86ed38b2757d07243da7624fa740607abeb00c9c5"
+    },
+    "existing_9a86_qualification_reused": true
+  },
+  "PR13_final_HEAD": {
+    "head": "5f2213c5f3d4d5ddc877cf9198874f67509a33ee",
+    "ROOT_committed_HEAD_and_names_receipt": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-corrected-gates-final-acceptance\\pr13-main-doc-convergence\\result.json",
+      "sha256": "ce707e4b7e820b5f2872c44d9042bf1319e4e9afcba1aa4d40222fe249c29c9f"
+    },
+    "independent_actual_tree_gate_known_path_hashes": {
+      "files": 1417,
+      "byteexact": 1416,
+      "different_only": [
+        "docs/HANDOFF.md"
+      ],
+      "AGENTS_exact": true,
+      "HANDOFF_SHA_now": "b8788504cfff8e66bd6e2ab8cbf85ef6f7e20770ba4ed89af654d0f9afb708fb"
+    },
+    "three_original_conflict_stages": {
+      "stage3\\docs\\HANDOFF.md": "b8788504cfff8e66bd6e2ab8cbf85ef6f7e20770ba4ed89af654d0f9afb708fb",
+      "stage2\\docs\\HANDOFF.md": "75f6017676822b8265cf96104286e0b0ce0d17f8bd5b1b5c71ad8e0ba3c4c2ec",
+      "stage1\\docs\\HANDOFF.md": "e87eed001e0478f3d605b3f2a65d8208726579c18b21fb2b7f6e6b300b6e99bc"
+    },
+    "HANDOFF_not_runtime_or_test_input": "Targeted tests/gate references are explanatory comments/docstrings only; final narrative convergence does not change source/test/config/package/grant/clock/fixture/lock inputs."
+  },
+  "historical_preserved": "Original S09 whole RED; d33 ownership RED; fc442 cold preflight RED and UNKNOWN cause; instrumented/unmodified focused nonreproductions are not repairs; canceled SF1 exit143 is not GREEN. Actual new complete gates accepted on their own logs, never sum overlapping old counts.",
+  "preparation_only_incident": "An initial in-memory evidence validator rejected Python -m pytest as marker -m before writing anything. Corrected by inspecting only arguments AFTER -m pytest. No native/source/test change.",
+  "reviewer_actions": {
+    "tests_native_Docker_product_imports": 0,
+    "source_docs_Git_mutations": 0,
+    "cohort_replays": 0,
+    "campaign_or_kill_credit": 0,
+    "writes": "Only assigned final-acceptance cache reports"
+  }
+}

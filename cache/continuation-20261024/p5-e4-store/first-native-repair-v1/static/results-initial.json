@@ -1,0 +1,49 @@
+{
+  "ruff": {
+    "exit_code": 1,
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "tests\\unit\\store\\test_e4_repositories.py",
+      "tests\\unit\\store\\test_e4_risk.py",
+      "tests\\unit\\store\\test_e4_tx1.py",
+      "src\\trader\\store\\repos\\base.py",
+      "src\\trader\\store\\repos\\execution.py",
+      "src\\trader\\store\\repos\\native.py"
+    ],
+    "output": "complex-structure: `write` is too complex (13 > 12)\n   --> src\\trader\\store\\repos\\execution.py:261:13\n    |\n259 |             raise ValueError(\"reservation identity required\")\n260 |\n261 |         def write(writer: WriterConnection) -> Tx1Receipt:\n    |             ^^^^^\n262 |             with writer.transaction():\n263 |                 old = load_row(writer, TradeIntentRow, (intent.intent_id,), self.owner.clock)\n    |\n\ncomplex-structure: `_intent_field` is too complex (14 > 12)\n  --> src\\trader\\store\\repos\\native.py:57:5\n   |\n57 | def _intent_field(value: object, annotation: object, depth: int) -> object:\n   |     ^^^^^^^^^^^^^\n58 |     \"\"\"Check native output kinds BEFORE deriving the asymmetric intent wire input.\n   |\n\ntoo-many-return-statements: Too many return statements (8 > 6)\n  --> src\\trader\\store\\repos\\native.py:57:5\n   |\n57 | def _intent_field(value: object, annotation: object, depth: int) -> object:\n   |     ^^^^^^^^^^^^^\n58 |     \"\"\"Check native output kinds BEFORE deriving the asymmetric intent wire input.\n   |\n\ntoo-many-branches: Too many branches (13 > 12)\n  --> src\\trader\\store\\repos\\native.py:57:5\n   |\n57 | def _intent_field(value: object, annotation: object, depth: int) -> object:\n   |     ^^^^^^^^^^^^^\n58 |     \"\"\"Check native output kinds BEFORE deriving the asymmetric intent wire input.\n   |\n\nmagic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable\n  --> src\\trader\\store\\repos\\native.py:77:58\n   |\n75 |         return _intent_field(value, choices[0], depth + 1)\n76 |     if origin is tuple:\n77 |         if type(value) is not tuple or len(arguments) != 2 or arguments[1] is not Ellipsis:\n   |                                                          ^\n78 |             raise ValueError(\"repository intent native tuple refused\")\n79 |         return [_intent_field(item, arguments[0], depth + 1) for item in value]\n   |\n\nFound 5 errors.\n"
+  },
+  "format": {
+    "exit_code": 0,
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "--no-cache",
+      "--check",
+      "tests\\unit\\store\\test_e4_repositories.py",
+      "tests\\unit\\store\\test_e4_risk.py",
+      "tests\\unit\\store\\test_e4_tx1.py",
+      "src\\trader\\store\\repos\\base.py",
+      "src\\trader\\store\\repos\\execution.py",
+      "src\\trader\\store\\repos\\native.py"
+    ],
+    "output": "6 files already formatted\n"
+  },
+  "mypy": {
+    "exit_code": 0,
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+      "--no-incremental",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e4-store\\first-native-repair-v1\\static\\mypy",
+      "tests\\unit\\store\\test_e4_repositories.py",
+      "tests\\unit\\store\\test_e4_risk.py",
+      "tests\\unit\\store\\test_e4_tx1.py",
+      "src\\trader\\store\\repos\\base.py",
+      "src\\trader\\store\\repos\\execution.py",
+      "src\\trader\\store\\repos\\native.py"
+    ],
+    "output": "Success: no issues found in 6 source files\n"
+  }
+}

@@ -1,0 +1,47 @@
+complex-structure: `write` is too complex (13 > 12)
+   --> src\trader\store\repos\execution.py:261:13
+    |
+259 |             raise ValueError("reservation identity required")
+260 |
+261 |         def write(writer: WriterConnection) -> Tx1Receipt:
+    |             ^^^^^
+262 |             with writer.transaction():
+263 |                 old = load_row(writer, TradeIntentRow, (intent.intent_id,), self.owner.clock)
+    |
+
+complex-structure: `_intent_field` is too complex (14 > 12)
+  --> src\trader\store\repos\native.py:57:5
+   |
+57 | def _intent_field(value: object, annotation: object, depth: int) -> object:
+   |     ^^^^^^^^^^^^^
+58 |     """Check native output kinds BEFORE deriving the asymmetric intent wire input.
+   |
+
+too-many-return-statements: Too many return statements (8 > 6)
+  --> src\trader\store\repos\native.py:57:5
+   |
+57 | def _intent_field(value: object, annotation: object, depth: int) -> object:
+   |     ^^^^^^^^^^^^^
+58 |     """Check native output kinds BEFORE deriving the asymmetric intent wire input.
+   |
+
+too-many-branches: Too many branches (13 > 12)
+  --> src\trader\store\repos\native.py:57:5
+   |
+57 | def _intent_field(value: object, annotation: object, depth: int) -> object:
+   |     ^^^^^^^^^^^^^
+58 |     """Check native output kinds BEFORE deriving the asymmetric intent wire input.
+   |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+  --> src\trader\store\repos\native.py:77:58
+   |
+75 |         return _intent_field(value, choices[0], depth + 1)
+76 |     if origin is tuple:
+77 |         if type(value) is not tuple or len(arguments) != 2 or arguments[1] is not Ellipsis:
+   |                                                          ^
+78 |             raise ValueError("repository intent native tuple refused")
+79 |         return [_intent_field(item, arguments[0], depth + 1) for item in value]
+   |
+
+Found 5 errors.

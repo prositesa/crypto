@@ -1,0 +1,59 @@
+[
+  {
+    "command": [
+      "ruff",
+      "check",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\parallel-phases-7-10\\group6-runtime\\pack-builder-v1\\ruff-cache",
+      "src/trader/agent/brain/pack.py",
+      "src/trader/sys/service/brain_market.py",
+      "src/trader/sys/service/brain.py",
+      "src/trader/sys/service/app.py",
+      "src/trader/config/brain_keys.py",
+      "tests/unit/brain/test_pack_builder.py",
+      "tests/unit/config/test_brain_keys.py",
+      "tests/unit/config/test_properties.py"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "ruff",
+      "format",
+      "--check",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\parallel-phases-7-10\\group6-runtime\\pack-builder-v1\\ruff-cache",
+      "src/trader/agent/brain/pack.py",
+      "src/trader/sys/service/brain_market.py",
+      "src/trader/sys/service/brain.py",
+      "src/trader/sys/service/app.py",
+      "src/trader/config/brain_keys.py",
+      "tests/unit/brain/test_pack_builder.py",
+      "tests/unit/config/test_brain_keys.py",
+      "tests/unit/config/test_properties.py"
+    ],
+    "exit": 0,
+    "stdout": "8 files already formatted\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "mypy",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\parallel-phases-7-10\\group6-runtime\\pack-builder-v1\\mypy-cache",
+      "src/trader/agent/brain/pack.py",
+      "src/trader/sys/service/brain_market.py",
+      "src/trader/sys/service/brain.py",
+      "src/trader/sys/service/app.py",
+      "src/trader/config/brain_keys.py",
+      "tests/unit/brain/test_pack_builder.py",
+      "tests/unit/config/test_brain_keys.py",
+      "tests/unit/config/test_properties.py"
+    ],
+    "exit": 1,
+    "stdout": "tests\\unit\\brain\\test_pack_builder.py:233: error: Statement is unreachable  [unreachable]\nFound 1 error in 1 file (checked 8 source files)\n",
+    "stderr": ""
+  }
+]

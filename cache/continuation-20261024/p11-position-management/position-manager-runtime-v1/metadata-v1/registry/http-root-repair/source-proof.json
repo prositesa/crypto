@@ -1,0 +1,11 @@
+{
+  "baseline": "b420c340d3712d2d339a979460443558ea63d9a4",
+  "raw": "34262b69aaf03ef861e2ffe875c5061a3b9f52a1e4e0065cc173578d5016d4ad",
+  "actual_outcomes": {
+    "passed": 145,
+    "failed": 90
+  },
+  "cause": "Import Linter rejects external dotted forbidden module http.client; real-tree/fixtures stop before verdicts",
+  "repair": "new P11 contract bans http ROOT, matching existing HTTP_LIBRARIES pattern; stronger coverage, no ignored imports or old policy relaxation",
+  "native_pending": true
+}

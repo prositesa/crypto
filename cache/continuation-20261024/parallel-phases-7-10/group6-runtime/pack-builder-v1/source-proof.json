@@ -1,0 +1,138 @@
+{
+  "status": "STATIC_GREEN_NATIVE_PENDING",
+  "baseline": {
+    "head": "98c71b8af8b1a16609856e720c3e8680d0b33a7b",
+    "before": {
+      "src/trader/sys/service/app.py": "dbc93d6ed2a02f3c3d6f14243e48f7e196b944fa82cd154d1c152b6b743f2a3e",
+      "src/trader/sys/service/brain.py": "93a4289ce09786c5897bf0c46dde7f3563c96bf9d5f8960bf8515dc16291e55d",
+      "src/trader/config/brain_keys.py": "ae4eb46eb09f89cfee72e120857ac8e58b850c8984b1a0beba8419b7201ad075",
+      "tests/unit/config/test_brain_keys.py": "b48ebd87b283450c8cd652465c9b9500f601b365071b5e922b0540ef01e07c50",
+      "tests/unit/config/test_properties.py": "238fed245060186c8f2b6ab5eb7cb8e8ac815b229d5304cbb9eed935f0b66507",
+      "tests/unit/service/test_app.py": "f65df6e1f00d4380d924f0c763717048e445c0adb71f4c6579d30dc889e76063"
+    },
+    "B7qualified": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\parallel-phases-7-10\\group6-runtime\\brain-assembly-v1\\native-qualified.json"
+  },
+  "owned_pins": {
+    "src/trader/agent/brain/pack.py": "05a2e2fb3191d18786a0a9f9afeb514d8b1158cf7e95d297da0c8dd090968d96",
+    "src/trader/sys/service/brain_market.py": "9cfa0a03acb8c06481166f07f423d8cc571a568038fb41ac5cb42b26e04a5e52",
+    "src/trader/sys/service/brain.py": "d01b0b128bc7368cf7b21925dd1605ada4e010f72f2a5c6834517a87043b7bbc",
+    "src/trader/sys/service/app.py": "9fdc2d902ec9133555d84052091c51544634ad67b093ef935f58e78d0047bf77",
+    "src/trader/config/brain_keys.py": "cc82e145ef0795c75f559b4917037afc4ad887e3c8f517210e5dc4b6ae97f71d",
+    "tests/unit/brain/test_pack_builder.py": "a5f62b0ddd19fb3a0b37bc9a721f2aa3a37cabdcb2d7d193cb34aba0c9805fa8",
+    "tests/unit/config/test_brain_keys.py": "c88aa2cadb8afd32f5791ec535780f103fb6951437e901325ffe7181d32986a1",
+    "tests/unit/config/test_properties.py": "de1fb5cd6e43e0c07169312a654fb781c734e94d13b358eef0982ed92e2c31b7"
+  },
+  "inverse": [
+    {
+      "path": "tests/unit/config/test_brain_keys.py",
+      "before": "b48ebd87b283450c8cd652465c9b9500f601b365071b5e922b0540ef01e07c50",
+      "after": "c88aa2cadb8afd32f5791ec535780f103fb6951437e901325ffe7181d32986a1",
+      "old_definitions": 6,
+      "qualified_changes": [],
+      "old_assertions_held": true
+    },
+    {
+      "path": "tests/unit/config/test_properties.py",
+      "before": "238fed245060186c8f2b6ab5eb7cb8e8ac815b229d5304cbb9eed935f0b66507",
+      "after": "de1fb5cd6e43e0c07169312a654fb781c734e94d13b358eef0982ed92e2c31b7",
+      "old_definitions": 21,
+      "qualified_changes": [],
+      "old_assertions_held": true
+    },
+    {
+      "path": "tests/unit/service/test_app.py",
+      "before": "f65df6e1f00d4380d924f0c763717048e445c0adb71f4c6579d30dc889e76063",
+      "after": "f65df6e1f00d4380d924f0c763717048e445c0adb71f4c6579d30dc889e76063",
+      "old_definitions": 22,
+      "qualified_changes": [],
+      "old_assertions_held": true
+    },
+    {
+      "path": "src/trader/config/brain_keys.py",
+      "before": "ae4eb46eb09f89cfee72e120857ac8e58b850c8984b1a0beba8419b7201ad075",
+      "after": "cc82e145ef0795c75f559b4917037afc4ad887e3c8f517210e5dc4b6ae97f71d",
+      "old_definitions": 2,
+      "qualified_changes": [],
+      "old_assertions_held": true
+    },
+    {
+      "path": "src/trader/sys/service/app.py",
+      "before": "dbc93d6ed2a02f3c3d6f14243e48f7e196b944fa82cd154d1c152b6b743f2a3e",
+      "after": "9fdc2d902ec9133555d84052091c51544634ad67b093ef935f58e78d0047bf77",
+      "old_definitions": 19,
+      "qualified_changes": [
+        "_start_brain",
+        "run_service"
+      ],
+      "old_assertions_held": true
+    },
+    {
+      "path": "src/trader/sys/service/brain.py",
+      "before": "93a4289ce09786c5897bf0c46dde7f3563c96bf9d5f8960bf8515dc16291e55d",
+      "after": "d01b0b128bc7368cf7b21925dd1605ada4e010f72f2a5c6834517a87043b7bbc",
+      "old_definitions": 9,
+      "qualified_changes": [
+        "BrainService"
+      ],
+      "old_assertions_held": true
+    }
+  ],
+  "priorB7_held": {
+    "src/trader/agent/brain/budget.py": "867fc9fc32ac57b81680eb4ef77938173586f7422ac2bba722fb44eab6478ecc",
+    "src/trader/agent/brain/runtime.py": "20bd223268f2efa6474d1727a51e28ae3bc630411692c7adec160f24a51d6f72",
+    "src/trader/agent/brain/settings.py": "5990fc78d3d08429aefe4b6bd5ba6485b2cf923ef1661c0dd2c85ce75a43f39c",
+    "src/trader/sys/service/server.py": "c873dcdd475ac3ea699973022d3dbf51933ce4d9b46dff25e822202209ab4a10",
+    "src/trader_domain/brain_records.py": "2d33d5f3b6e805c2849c27b57f2729e8153d3a65ec0a33aa04b21df4e04983ff",
+    "src/trader/config/keys.py": "9a2d5f0994305b8dc2fef5563cc548ce3cafd7e6573df31bfa69974858e089a5",
+    "tests/unit/brain/test_budget.py": "c3bfd1baa596a6684990d8a3573e4a6a3015bb280d2c999b6a3c996259b7ba9f",
+    "tests/unit/brain/test_runtime.py": "641b54720c2a146e06cb1c3c0f4361455ba31f987ba55858e28c1b3128f1e949",
+    "tests/unit/brain/test_link_server.py": "57edde6b3cac872c8dbc9f0be12d28808e75fb8427f3bd0d05a4f7852660ab14",
+    "tests/unit/brain/record_builders.py": "86531efa23dca493e1d6c5f65462058341575cca72eb4cc50dc027ad27e2502e",
+    "tests/unit/brain/test_records.py": "22630172eee48100dffaa5de25e927b16979e04914ab31ee92ae138c9ce52092",
+    "tests/unit/service/test_app.py": "f65df6e1f00d4380d924f0c763717048e445c0adb71f4c6579d30dc889e76063"
+  },
+  "input_pins": {
+    "src/trader_domain/brain_pack.py": "134ce826b0d79f2e228fbdea227ab2bc8ecf7e926a7ce00bd02d2169c1690d92",
+    "src/trader_domain/brain_targets.py": "cba0fb2eff339a586f8ec28b2e046086014851d222bb2458aa7a6894b73719bc",
+    "src/trader_domain/market_models.py": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8",
+    "src/trader_domain/market_quality.py": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97",
+    "src/trader/marketdata/session.py": "f87f445fcddc70dfc9942331f98b09f8e6414d38c5a042f19091fc0cedb6efaf",
+    "src/trader/marketdata/candle_store.py": "59be6eb6c80096650a6886a260807dab5684111e58768deb108e31898df383fe",
+    "src/trader_domain/brain_wire.py": "5c128a457dbe77106df1c72ade443838147e1816bfbe91b2b59028b530119855",
+    "src/trader_domain/brain_work.py": "6e0967e1a7ac61e2a01f09bfe00201c4a34ff7d7f629e6f623243c9bd140136b",
+    "pyproject.toml": "fd336fa77e0d008be3752045ba96c9758c4ba71c7f51abd774e6771afbc18cf9"
+  },
+  "old_key_and_type_table_prefixes_exact": true,
+  "reserved_request_params": [],
+  "effective_input_qualification": [
+    "PackBuilder uses L0MarketFacts; fresh ContractRecord/nested dataclass validators before bounded Decimal arithmetic; B3 frozen_targets_of reused unchanged.",
+    "Actual production BrainService type receives native MarketHub through L8 composition; fake ports are not promoted, actual missing feed remains skip. No source Boolean is native authority.",
+    "HubFacts filters native closed store before truncating; visible forming/future candle values never enter closed series; snapshot/market gate still have native-owner provenance obligation.",
+    "Five registered HUMAN bar counts widen registry inputs: literal type row appended; all-key AI access and namespace/type checks selected anew.",
+    "BrainService init/bind/close lifecycle owns PackBuilder; only _start_brain/run_service consumer changed. Three fake-port lifetime cases plus actual factory/snapshot selected anew.",
+    "No old B3/statistical test or B7 queue/debit cohort replay, source/model APIs byte-held."
+  ],
+  "unmet": [
+    "Pack bytes are produced but content-addressed durable pack store is not yet bound.",
+    "Cycle/routing/pool/labels/scores/admin/readiness runtime still open.",
+    "SAFE BOX charter.get/authority.register belongs to ROOT SI6 owner; production decision refusal unchanged.",
+    "No provider activation, release pin, SIGNED source, READY, call, deployment or full phase acceptance."
+  ],
+  "selectors": [
+    "tests/unit/brain/test_pack_builder.py",
+    "tests/unit/config/test_brain_keys.py::test_pack_bar_counts_are_the_published_bounded_human_defaults",
+    "tests/unit/config/test_brain_keys.py::test_every_new_key_is_class_h_and_ai_never_without_new_namespace",
+    "tests/unit/config/test_properties.py::test_the_type_table_names_exactly_the_registered_keys",
+    "tests/unit/config/test_registry.py::test_an_ai_read_of_every_registered_class_h_key_is_refused",
+    "tests/unit/config/test_registry.py::test_an_ai_write_to_every_registered_class_h_and_c_key_is_refused",
+    "tests/unit/service/test_app.py::test_brain_component_lifetime_failure_isolated_from_actual_l8_ports",
+    "tests/unit/service/test_app.py::test_brain_factory_snapshot_uses_registered_caps_and_explicit_models",
+    "tests/unit/service/test_app.py::test_actual_public_factory_receives_same_settings_and_resolves_real_group",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+    "tests/architecture/test_tripwires.py::test_no_float_in_a_money_field",
+    "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+    "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract"
+  ]
+}

@@ -1,0 +1,59 @@
+[
+  {
+    "command": [
+      "ruff",
+      "check",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\parallel-phases-7-10\\group6-runtime\\pack-builder-v1\\ruff-cache",
+      "src/trader/agent/brain/pack.py",
+      "src/trader/sys/service/brain_market.py",
+      "src/trader/sys/service/brain.py",
+      "src/trader/sys/service/app.py",
+      "src/trader/config/brain_keys.py",
+      "tests/unit/brain/test_pack_builder.py",
+      "tests/unit/config/test_brain_keys.py",
+      "tests/unit/config/test_properties.py"
+    ],
+    "exit": 1,
+    "stdout": "runtime-import-in-type-checking-block: Move import `trader_domain.brain_pack.MarketFacts` out of type-checking block. Import is used for more than type hinting.\n   --> src\\trader\\agent\\brain\\pack.py:44:42\n    |\n 43 | if TYPE_CHECKING:\n 44 |     from trader_domain.brain_pack import MarketFacts\n    |                                          ^^^^^^^^^^^\n 45 |\n 46 | _ARITHMETIC = Context(prec=4 * DECIMAL_MAX_DIGITS)\n    |\n   ::: src\\trader\\agent\\brain\\pack.py:112:12\n    |\n111 | def _candles(\n112 |     facts: MarketFacts, symbol: str, timeframe: Timeframe, count: int, as_of: int\n    |            ----------- Used at runtime here\n113 | ) -> tuple[Candle, ...]:\n114 |     supplied = facts.closed_candles(symbol, timeframe, count, as_of)\n    |\nhelp: Move out of type-checking block\n\nmagic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable\n   --> src\\trader\\agent\\brain\\pack.py:247:24\n    |\n245 |             or any(\n246 |                 type(s) is not str\n247 |                 or not 2 <= len(s) <= 32\n    |                        ^\n248 |                 or not s.isascii()\n249 |                 or not s.isalnum()\n    |\n\nmagic-value-comparison: Magic value used in comparison, consider replacing `32` with a constant variable\n   --> src\\trader\\agent\\brain\\pack.py:247:39\n    |\n245 |             or any(\n246 |                 type(s) is not str\n247 |                 or not 2 <= len(s) <= 32\n    |                                       ^^\n248 |                 or not s.isascii()\n249 |                 or not s.isalnum()\n    |\n\nunnecessary-dict-comprehension-for-iterable: [*] Unnecessary dict comprehension for iterable; use `dict.fromkeys` instead\n  --> tests\\unit\\brain\\test_pack_builder.py:60:21\n   |\n58 |             as_of_mono_ns=0,\n59 |         )\n60 |         self.rows = {tf: () for tf in PACK_TIMEFRAMES}\n   |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n61 |         self.rows[Timeframe.H1] = tuple(hours(alternating_closes(200), end_ms=CUT))\n   |\nhelp: Replace with `dict.fromkeys(iterable)`)\n   |\n59 |         )\n   -         self.rows = {tf: () for tf in PACK_TIMEFRAMES}\n60 +         self.rows = dict.fromkeys(PACK_TIMEFRAMES, ())\n61 |         self.rows[Timeframe.H1] = tuple(hours(alternating_closes(200), end_ms=CUT))\n   |\n\ncollection-literal-concatenation: Consider iterable unpacking instead of concatenation\n   --> tests\\unit\\brain\\test_pack_builder.py:104:32\n    |\n102 |       facts.rows[Timeframe.H1] += (future,)\n103 |       first = built(facts)\n104 |       facts.rows[Timeframe.H1] = facts.rows[Timeframe.H1][:-1] + (\n    |  ________________________________^\n105 | |         replace(future, high=Decimal(\"99999\")),\n106 | |     )\n    | |_____^\n107 |       assert pack_bytes(built(facts)) == pack_bytes(first)\n108 |       facts.rows[Timeframe.H1] = facts.rows[Timeframe.H1][:-1] + (replace(future, closed=False),)\n    |\nhelp: Replace with iterable unpacking\n\nverbose-decimal-constructor: [*] Verbose expression in `Decimal` constructor\n   --> tests\\unit\\brain\\test_pack_builder.py:105:38\n    |\n103 |     first = built(facts)\n104 |     facts.rows[Timeframe.H1] = facts.rows[Timeframe.H1][:-1] + (\n105 |         replace(future, high=Decimal(\"99999\")),\n    |                                      ^^^^^^^\n106 |     )\n107 |     assert pack_bytes(built(facts)) == pack_bytes(first)\n    |\nhelp: Replace with `99999`\n    |\n104 |     facts.rows[Timeframe.H1] = facts.rows[Timeframe.H1][:-1] + (\n    -         replace(future, high=Decimal(\"99999\")),\n105 +         replace(future, high=Decimal(99999)),\n106 |     )\n    |\n\ncollection-literal-concatenation: Consider iterable unpacking instead of concatenation\n   --> tests\\unit\\brain\\test_pack_builder.py:108:32\n    |\n106 |     )\n107 |     assert pack_bytes(built(facts)) == pack_bytes(first)\n108 |     facts.rows[Timeframe.H1] = facts.rows[Timeframe.H1][:-1] + (replace(future, closed=False),)\n    |                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n109 |     assert pack_bytes(built(facts)) == pack_bytes(first)\n110 |     assert first.symbols[0].bars[2].end_ms == CUT\n    |\nhelp: Replace with iterable unpacking\n\nundefined-name: Undefined name `PACK_BAR_KEYS`\n  --> tests\\unit\\config\\test_brain_keys.py:94:11\n   |\n92 |     timeframe: Timeframe, expected: int\n93 | ) -> None:\n94 |     key = PACK_BAR_KEYS[timeframe]\n   |           ^^^^^^^^^^^^^\n95 |     registry = default_registry()\n96 |     assert build_settings(valid_bootstrap(), ()).get(key) == expected\n   |\n\nFound 8 errors.\n[*] 2 fixable with the `--fix` option (3 hidden fixes can be enabled with the `--unsafe-fixes` option).\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "ruff",
+      "format",
+      "--check",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\parallel-phases-7-10\\group6-runtime\\pack-builder-v1\\ruff-cache",
+      "src/trader/agent/brain/pack.py",
+      "src/trader/sys/service/brain_market.py",
+      "src/trader/sys/service/brain.py",
+      "src/trader/sys/service/app.py",
+      "src/trader/config/brain_keys.py",
+      "tests/unit/brain/test_pack_builder.py",
+      "tests/unit/config/test_brain_keys.py",
+      "tests/unit/config/test_properties.py"
+    ],
+    "exit": 0,
+    "stdout": "8 files already formatted\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "mypy",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\parallel-phases-7-10\\group6-runtime\\pack-builder-v1\\mypy-cache",
+      "src/trader/agent/brain/pack.py",
+      "src/trader/sys/service/brain_market.py",
+      "src/trader/sys/service/brain.py",
+      "src/trader/sys/service/app.py",
+      "src/trader/config/brain_keys.py",
+      "tests/unit/brain/test_pack_builder.py",
+      "tests/unit/config/test_brain_keys.py",
+      "tests/unit/config/test_properties.py"
+    ],
+    "exit": 1,
+    "stdout": "src\\trader\\agent\\brain\\pack.py:117: error: Need type annotation for \"kept\" (hint: \"kept: list[<type>] = ...\")  [var-annotated]\ntests\\unit\\config\\test_brain_keys.py:94: error: Name \"PACK_BAR_KEYS\" is not defined  [name-defined]\ntests\\unit\\brain\\test_pack_builder.py:61: error: Incompatible types in assignment (expression has type \"tuple[Candle, ...]\", target has type \"tuple[()]\")  [assignment]\ntests\\unit\\brain\\test_pack_builder.py:102: error: Incompatible types in assignment (expression has type \"tuple[Candle]\", target has type \"tuple[()]\")  [assignment]\ntests\\unit\\brain\\test_pack_builder.py:104: error: Incompatible types in assignment (expression has type \"tuple[Candle]\", target has type \"tuple[()]\")  [assignment]\ntests\\unit\\brain\\test_pack_builder.py:108: error: Incompatible types in assignment (expression has type \"tuple[Candle]\", target has type \"tuple[()]\")  [assignment]\ntests\\unit\\brain\\test_pack_builder.py:154: error: Incompatible types in assignment (expression has type \"tuple[Any]\", target has type \"tuple[()]\")  [assignment]\ntests\\unit\\brain\\test_pack_builder.py:154: error: Tuple index out of range  [misc]\ntests\\unit\\brain\\test_pack_builder.py:218: error: Argument 4 to \"BrainService\" has incompatible type \"Log\"; expected \"BrainLog\"  [arg-type]\ntests\\unit\\brain\\test_pack_builder.py:218: note: Following member(s) of \"Log\" have conflicts:\ntests\\unit\\brain\\test_pack_builder.py:218: note:     Expected:\ntests\\unit\\brain\\test_pack_builder.py:218: note:         def emit(self, event: str, **fields: str | int | None) -> None\ntests\\unit\\brain\\test_pack_builder.py:218: note:     Got:\ntests\\unit\\brain\\test_pack_builder.py:218: note:         def emit(self, _event: str, **_fields: str | int | None) -> None\nFound 9 errors in 3 files (checked 8 source files)\n",
+    "stderr": ""
+  }
+]

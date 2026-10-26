@@ -1,0 +1,13 @@
+{
+  "before": "f0c6ee27c24e9f7bc8b8c986326ed1c00e96dbcaabeabfdf1173b4ae5e726a02",
+  "after": "96c1b8d2915eb9894e559a55633b8053c166dc959a9733cfebad69d22cb97b93",
+  "only_changed_function": [
+    "test_tls_configuration_uses_p256_ip_san_atomic_pair_and_fingerprint_only"
+  ],
+  "inverse_whole_file_exact": true,
+  "other12_owned_pins_held": true,
+  "actual_first_source": "f2f026601402153823996e541b41abbf530aae33",
+  "first_outcome": "36PASS+1literal-oracleFAIL",
+  "raw_sha256": "10e28242ad3fa9b58f76fb90bc73cf3aa1f5bd9c77d8ab756dfd3f557f56438d",
+  "reason": "Path.rename invokes atomic same-filesystem rename as required; source retained unchanged; the test expected a different spelling."
+}

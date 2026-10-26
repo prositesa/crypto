@@ -1742,3 +1742,78 @@ Source: docs/spec/readme-answers.md section "2026-10-23 — DeepSeek removed com
 - B14: Kimi is approved by the user with the terms risk accepted; the terms finding no longer gates it; the
   adapter, parser, fixtures and connect page are built in B14 and enabled by his switch.
 
+
+
+========================================================================
+BRAIN AMENDMENT 2026-10-26: SPECIALISTS PER BRAIN AND AUDITABLE JUDGMENT
+========================================================================
+Status: implementation obligations, NOT activation, test pass or phase closure.
+Source: user videos/article and readme-answers, 2026-10-26. Reuse existing B1/B3/B4/B6-B11/B17/P5/P10/P17 tasks; no second plan. Reference results are self-reported/illustrative, not verified profit.
+
+BR-REF-20261026-1 (EXISTING brain PLAN B7/B8/B9 +Amendment3)
+Each eligible provider may host a Core-coordinated logical work graph: provider/account/context_generation, coordinator_work_id, worker_work_id, parent_work_id, canonicalRole, specialty data tag, cycle/episode/pack/context hashes, purpose, deadline, queue state, request/result refs, quota reservation/debit/release and token/latency trace. Core allocates and admits all work; vendor agents never spawn it. The graph is not a provider-native subagent/project or new Role enum.
+
+BR-REF-20261026-2 (EXISTING brain B1/B7 schemas andB6/B8 scheduler tasks)
+Existing request_id_of(scope,role,provider,attempt,round) and AiCallRecord validation have no worker discriminator. Design a versioned append-only work/dispatch identity and journal binding before multiple same-role/provider children can call. Preserve v1 IDs/bytes and old fixtures; never encode worker identity by abusing repair attempt, duplicate cycle IDs, provider identities or overriding consume-once/authority checks.
+
+BR-REF-20261026-3 (EXISTING brain B4/B6/B8/B9)
+Worker counts/specialty names are bounded by a predeclared Core DAG and existing human-owned budgets. Many logical roles queue under max_parallel1 per account; no numeric worker/default cap is ratified by this reference. Reuse family eligibility, fallback limits, deadline priority, one-voting-unit aggregation and existing quorum. Children of the same provider/family add evidence, never extra votes or synthetic diversity.
+
+BR-REF-20261026-4 (EXISTING B2/B8/B9 andP10 OP9/OP10)
+Treat SCOUT/FILTER as SCREENER plus deterministic scanner, ANALYST as FORECASTER/BULL/BEAR, JUDGE as FINAL with independent RISK/PORTFOLIO inputs. EXECUTOR and LOGGER remain deterministic ExecEngine/journal services, not AI authorities. Four closed question slots may be added through versioned schemas; unsupported organic/late/exit-risk facts are UNKNOWN. Missing answer blocks admission; WATCH has finite recheck/deadline/budget and requires new data. Do not import DeFi/rug/copy-wallet scope or author numeric settings.
+
+BR-REF-20261026-5 (EXISTING B3/B8/B9/B11 andAmendment3 SelfReview(c)(d))
+Clarify that confidence_pct/data adequacy and p(action BUY) are not probabilities of net profit or direction. Probability calibration is matched to the frozen target and time/cost/fill definition. Current B3 remains price-path direction/barrier scoring and consumes no trade PnL/loss streak. A separate proposed net-profit-event evaluation target must be prospectively versioned with explicit entry/fill/exit horizon, fees, funding, spread/slippage, currency conversion and NOT_FILLED/VOID rules; it is not fed into B3 weights or risk limits merely from this article. SelfReview cannot relabel confidence buckets as calibrated hit rates without the target join. Actual PnL stays a separate financial ledger.
+
+BR-REF-20261026-6 (EXISTING P10 OP14/LE4/B3/B9)
+Log all admissible leads including PASS/NO_TRADE/WATCH and quota/data/risk rejections before outcomes. Generate code-labelled shadow outcomes from the frozen policy/target and distinguish HYPOTHETICAL/ESTIMATE from executed results. Weekly review is a presentation cadence using existing delayed-label/walk-forward governance, not a new automatic weight/limit change or a reason to replace B8 daily snapshot policy.
+
+BR-REF-20261026-7 (EXISTING B7/B8/B11/B17, P5E13 andP17FN8/FN9)
+Audit IDs must link source snapshots/coverage, work DAG, requests/prompts/pack/target versions, FINAL/quorum/veto, native RiskGate verdict/limits/account/reservation, plan/arming, intent/client/order/algo IDs, fills, fee/funding/slippage/conversion/cashflow/exit receipts and actual mode. Missing producer fields remain UNKNOWN. EARLY is displayed as PREDICT with no order authority; PAPER/LIVE require actual book/execution evidence. Every equity/PnL display needs this join; illustrative detail never fills missing rows.
+
+Acceptance additions, qualify within the corresponding existing task:
+
+Facts-only specialist dossier and missing-data handling
+- Poisoned news/peer text cannot change closed decisions or invoke tools
+- Omitted/incomplete inputs remain UNKNOWN/INSUFFICIENT_DATA and trigger zero entry calls
+- Wrong account/context/model/pack/deadline receipts rejected; authenticated delivery remains separate mandatory consumer
+
+Many specialists under EACH eligible provider
+- 100logical workers never exceed one running call per account or current caps
+- Different worker specializations cannot collide on request IDs or consume another context generation answer
+- Exhausted quotas yield logged skips/expiry; no account rotation or hidden vendor subagents
+- Model-suggested recursion cannot create work outside a bounded Core DAG
+
+Coordinator judgment without fake quorum
+- Adding/removing duplicate same-family specialist answers never raises quorum/diversity/vote weight
+- FINAL+RISK+at least one BULL/BEAR still required, with existing separation rules
+- RISK blocking objection cannot be outvoted by many children
+- Local-only eligibility is retained; unready provider children cannot run
+
+Closed judge questions and deterministic admission/WATCH
+- Four closed questions: activity organic/late/exit_risk/action; unsupported evidence => UNKNOWN, not a rug fact or external wallet guess
+- No final answer or failed mandatory question => no entry/PlanIntake call
+- WATCH ends at a fixed data-version/time/deadline/budget bound; restart cannot reset a watch into infinite calls
+- Judgment output cannot set quantity/stage, sign, change gates or bypass RiskEngine/ExecEngine
+
+Forecast calibration with correctly matched truth labels
+- p(BUY action), self-rated confidence/data adequacy, p(UP), p(TP-before-stop) and p(defined net-profit event) are different quantities
+- Only a predeclared target/horizon/reference/fill/cost version may match a code-produced label; changed target opens a distinct version/cohort
+- Organic/late/exit-risk assessments without an objective label protocol remain UNMEASURED rather than calibrated from PnL
+- Retain pending/VOID/ambiguous/never-filled and rejected-lead shadow records; no winner-only selection or retrospective target change
+- Use paired held-out candidate cohorts, leakage checks and family/cycle clustering; extra correlated workers do not multiply n_eff
+
+Complete decision-to-money audit trail
+- Replay every displayed number to immutable source/decision/risk/intent/order/fill/fee/funding/cashflow/exit identities or show UNKNOWN
+- Duplicates/out-of-order fills/commission corrections do not double count; missing commission/conversion is not zero
+- Deposits/withdrawals/valuation changes are separate from trading PnL; equity is cashflow-adjusted where comparisons require it
+- PREDICT and rejected-lead hypothetical results never enter real or PAPER PnL/balance/gates
+- Show actual mode, coverage, source age and reconciled status; screenshots/equity curves alone are not trading evidence
+
+Portal hierarchy, specialist debate and comparative views
+- Provider->account/context->coordinator->workers->calls tree shows queued/skipped/expired distinctly from running/completed
+- No fake ACTIVE/PASSED or trade details from illustrative references; unknown values are explicit
+- textContent/escaping, CSRF/origin/host/auth controls, no secret/sign-in codes/emails in generic journals/prompts/SSE
+- PREDICT/PAPER/LIVE tabs derive from actual provenance; early hypothetical mode does not display a simulated account balance
+
+Existing B3 targets/weights, RiskEngine/SafeBox authority, budgets, provider/account isolation, GO LIVE consent and required gates remain binding. Runtime workers/judge/dossier and portal remain OPEN. Backend kernels/candidate cards alone do not implement them. Continue current P5/P6 work alongside independent claimed work.

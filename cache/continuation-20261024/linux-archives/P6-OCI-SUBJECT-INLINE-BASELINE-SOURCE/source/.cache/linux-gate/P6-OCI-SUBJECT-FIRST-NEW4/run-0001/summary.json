@@ -1,0 +1,70 @@
+{
+ "label": "P6-OCI-SUBJECT-FIRST-NEW4",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/deploy/test_container_checks.py::test_oci_attestation_subject_inline_must_match_runtime_blob[%%%]",
+  "failed: tests/unit/deploy/test_container_checks.py::test_oci_attestation_subject_inline_must_match_runtime_blob[bm90LXRoZS1ydW50aW1lLWJsb2I=]",
+  "failed: tests/unit/deploy/test_container_checks.py::test_oci_attestation_subject_inline_must_match_runtime_blob[None]"
+ ],
+ "started_utc": "2026-10-26T22:39:19.007312+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 65840,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 15.3,
+   "tail": "{\"files\": 1490, \"directories\": 154, \"skipped\": 0}",
+   "files": 1490,
+   "directories": 154,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 1.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3,
+     "passed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/deploy/test_container_checks.py::test_oci_attestation_subject_inline_must_match_runtime_blob[%%%]",
+      "kind": "failed",
+      "fingerprint": "bcf65b2d425de2b43af1674dae79139e046c09aff7a084bc0c2a8af460191c2b",
+      "lines": [
+       "E       Failed: DID NOT RAISE ControlError"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_container_checks.py::test_oci_attestation_subject_inline_must_match_runtime_blob[bm90LXRoZS1ydW50aW1lLWJsb2I=]",
+      "kind": "failed",
+      "fingerprint": "bcf65b2d425de2b43af1674dae79139e046c09aff7a084bc0c2a8af460191c2b",
+      "lines": [
+       "E       Failed: DID NOT RAISE ControlError"
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_container_checks.py::test_oci_attestation_subject_inline_must_match_runtime_blob[None]",
+      "kind": "failed",
+      "fingerprint": "bcf65b2d425de2b43af1674dae79139e046c09aff7a084bc0c2a8af460191c2b",
+      "lines": [
+       "E       Failed: DID NOT RAISE ControlError"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

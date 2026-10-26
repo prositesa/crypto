@@ -1,0 +1,21 @@
+{
+  "head": "815b795eddb2e28f873a1e068b1a56fa9b1415e3",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-OCI-SUBJECT-INLINE-FIXED-SOURCE\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-OCI-SUBJECT-FIRST-FIXED9",
+    "--",
+    "tests/unit/deploy/test_container_checks.py::test_oci_attestation_subject_inline_must_match_runtime_blob",
+    "tests/unit/deploy/test_container_checks.py::test_oci_attestation_subject_bound_inline_data_remains_valid",
+    "tests/unit/deploy/test_container_checks.py::test_bound_oci_root_identity_is_not_confused_with_child_config[index]",
+    "tests/unit/deploy/test_container_checks.py::test_oci_c3_covers_bound_metadata_attestation_and_compressed_bytes[attestation]",
+    "tests/unit/deploy/test_container_checks.py::test_oci_graph_unknown_tampered_or_ambiguous_identity_is_unqualified[attestation_subject]",
+    "tests/unit/deploy/test_container_checks.py::test_oci_graph_unknown_tampered_or_ambiguous_identity_is_unqualified[statement_subject]",
+    "tests/unit/deploy/test_container_checks.py::test_oci_graph_unknown_tampered_or_ambiguous_identity_is_unqualified[unknown_attestation]"
+  ]
+}

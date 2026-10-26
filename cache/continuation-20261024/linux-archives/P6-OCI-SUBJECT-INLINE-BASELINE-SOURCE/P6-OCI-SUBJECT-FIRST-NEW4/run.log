@@ -1,0 +1,95 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_container_checks.py::test_oci_attestation_subject_inline_must_match_runtime_blob tests/unit/deploy/test_container_checks.py::test_oci_attestation_subject_bound_inline_data_remains_valid
+FFF.                                                                     [100%]
+=================================== FAILURES ===================================
+_______ test_oci_attestation_subject_inline_must_match_runtime_blob[%%%] _______
+
+tmp_path = PosixPath('/scratch/basetemp/test_oci_attestation_subject_i0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x762e2fabcfc0>
+inline_data = '%%%'
+
+    @pytest.mark.parametrize("inline_data", ["%%%", "bm90LXRoZS1ydW50aW1lLWJsb2I=", None])
+    def test_oci_attestation_subject_inline_must_match_runtime_blob(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, inline_data: object
+    ) -> None:
+        original = oci_document
+    
+        def with_unbound_subject(blobs: dict[str, bytes], value: object, media: str) -> dict[str, Any]:
+            if isinstance(value, dict) and value.get("artifactType") == OCI_ATTESTATION:
+                value = copy.deepcopy(value)
+                value["subject"]["data"] = inline_data
+            return original(blobs, value, media)
+    
+        monkeypatch.setitem(globals(), "oci_document", with_unbound_subject)
+        path = tmp_path / "inline-unbound.tar"
+        image, _inspection = oci_archive_fixture(path)
+>       with pytest.raises(checks.ControlError, match="IMAGE_DESCRIPTOR_BINDING"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ControlError
+
+tests/unit/deploy/test_container_checks.py:1127: Failed
+_ test_oci_attestation_subject_inline_must_match_runtime_blob[bm90LXRoZS1ydW50aW1lLWJsb2I=] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_oci_attestation_subject_i1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x762e2fe53ce0>
+inline_data = 'bm90LXRoZS1ydW50aW1lLWJsb2I='
+
+    @pytest.mark.parametrize("inline_data", ["%%%", "bm90LXRoZS1ydW50aW1lLWJsb2I=", None])
+    def test_oci_attestation_subject_inline_must_match_runtime_blob(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, inline_data: object
+    ) -> None:
+        original = oci_document
+    
+        def with_unbound_subject(blobs: dict[str, bytes], value: object, media: str) -> dict[str, Any]:
+            if isinstance(value, dict) and value.get("artifactType") == OCI_ATTESTATION:
+                value = copy.deepcopy(value)
+                value["subject"]["data"] = inline_data
+            return original(blobs, value, media)
+    
+        monkeypatch.setitem(globals(), "oci_document", with_unbound_subject)
+        path = tmp_path / "inline-unbound.tar"
+        image, _inspection = oci_archive_fixture(path)
+>       with pytest.raises(checks.ControlError, match="IMAGE_DESCRIPTOR_BINDING"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ControlError
+
+tests/unit/deploy/test_container_checks.py:1127: Failed
+______ test_oci_attestation_subject_inline_must_match_runtime_blob[None] _______
+
+tmp_path = PosixPath('/scratch/basetemp/test_oci_attestation_subject_i2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x762e2fb9da30>
+inline_data = None
+
+    @pytest.mark.parametrize("inline_data", ["%%%", "bm90LXRoZS1ydW50aW1lLWJsb2I=", None])
+    def test_oci_attestation_subject_inline_must_match_runtime_blob(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, inline_data: object
+    ) -> None:
+        original = oci_document
+    
+        def with_unbound_subject(blobs: dict[str, bytes], value: object, media: str) -> dict[str, Any]:
+            if isinstance(value, dict) and value.get("artifactType") == OCI_ATTESTATION:
+                value = copy.deepcopy(value)
+                value["subject"]["data"] = inline_data
+            return original(blobs, value, media)
+    
+        monkeypatch.setitem(globals(), "oci_document", with_unbound_subject)
+        path = tmp_path / "inline-unbound.tar"
+        image, _inspection = oci_archive_fixture(path)
+>       with pytest.raises(checks.ControlError, match="IMAGE_DESCRIPTOR_BINDING"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ControlError
+
+tests/unit/deploy/test_container_checks.py:1127: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_container_checks.py::test_oci_attestation_subject_inline_must_match_runtime_blob[%%%]
+FAILED tests/unit/deploy/test_container_checks.py::test_oci_attestation_subject_inline_must_match_runtime_blob[bm90LXRoZS1ydW50aW1lLWJsb2I=]
+FAILED tests/unit/deploy/test_container_checks.py::test_oci_attestation_subject_inline_must_match_runtime_blob[None]
+3 failed, 1 passed in 0.22s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T22:39:19.007312+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 65840, "steps": {"snapshot": {"exit": 0, "seconds": 15.3, "tail": "{\"files\": 1490, \"directories\": 154, \"skipped\": 0}", "files": 1490, "directories": 154, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 3, "passed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_container_checks.py::test_oci_attestation_subject_inline_must_match_runtime_blob[%%%]", "kind": "failed", "fingerprint": "bcf65b2d425de2b43af1674dae79139e046c09aff7a084bc0c2a8af460191c2b", "lines": ["E       Failed: DID NOT RAISE ControlError"]}, {"id": "tests/unit/deploy/test_container_checks.py::test_oci_attestation_subject_inline_must_match_runtime_blob[bm90LXRoZS1ydW50aW1lLWJsb2I=]", "kind": "failed", "fingerprint": "bcf65b2d425de2b43af1674dae79139e046c09aff7a084bc0c2a8af460191c2b", "lines": ["E       Failed: DID NOT RAISE ControlError"]}, {"id": "tests/unit/deploy/test_container_checks.py::test_oci_attestation_subject_inline_must_match_runtime_blob[None]", "kind": "failed", "fingerprint": "bcf65b2d425de2b43af1674dae79139e046c09aff7a084bc0c2a8af460191c2b", "lines": ["E       Failed: DID NOT RAISE ControlError"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/deploy/test_container_checks.py::test_oci_attestation_subject_inline_must_match_runtime_blob[%%%]
+  - failed: tests/unit/deploy/test_container_checks.py::test_oci_attestation_subject_inline_must_match_runtime_blob[bm90LXRoZS1ydW50aW1lLWJsb2I=]
+  - failed: tests/unit/deploy/test_container_checks.py::test_oci_attestation_subject_inline_must_match_runtime_blob[None]
+RED P6-OCI-SUBJECT-FIRST-NEW4: pytest-B: 4 finding(s)

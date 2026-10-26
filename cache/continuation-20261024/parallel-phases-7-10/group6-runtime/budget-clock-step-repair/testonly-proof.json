@@ -1,0 +1,16 @@
+{
+  "status": "TESTONLY_BASELINE_PENDING",
+  "old_whole_module_ast_exact_without_new_function": true,
+  "old_helpers_effective_payloads_scope_asserts_held": true,
+  "new_cases": 2,
+  "production_before": {
+    "src/trader/agent/brain/budget.py": "867fc9fc32ac57b81680eb4ef77938173586f7422ac2bba722fb44eab6478ecc",
+    "src/trader/agent/brain/runtime.py": "20bd223268f2efa6474d1727a51e28ae3bc630411692c7adec160f24a51d6f72",
+    "src/trader/agent/brain/settings.py": "5990fc78d3d08429aefe4b6bd5ba6485b2cf923ef1661c0dd2c85ce75a43f39c"
+  },
+  "test_after_sha256": "db001bdcfc36a6b9073b735c0733235ad348f785850c626783feefe8560af0ed",
+  "selectors": [
+    "tests/unit/brain/test_budget.py::test_wall_forward_without_monotonic_progress_cannot_reopen_budget_or_live_slot"
+  ],
+  "intended_contract": "A wall UTC step without any monotonic progress cannot expire a genuinely live ten-second uncertain slot or reopen the one-hour provider cap. It must fail closed, not fabricate elapsed time. No live/user budget changed."
+}

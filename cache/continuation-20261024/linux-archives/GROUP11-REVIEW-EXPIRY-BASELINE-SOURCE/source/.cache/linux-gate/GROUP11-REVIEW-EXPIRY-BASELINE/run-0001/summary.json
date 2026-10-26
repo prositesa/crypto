@@ -1,0 +1,52 @@
+{
+ "label": "GROUP11-REVIEW-EXPIRY-BASELINE",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/position/test_review_due.py::test_notice_uses_existing_effective_expiry_deadline_instead_of_later_state_deadline"
+ ],
+ "started_utc": "2026-10-26T22:41:45.163729+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 89364,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 15.5,
+   "tail": "{\"files\": 1477, \"directories\": 154, \"skipped\": 0}",
+   "files": 1477,
+   "directories": 154,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/position/test_review_due.py::test_notice_uses_existing_effective_expiry_deadline_instead_of_later_state_deadline",
+      "kind": "failed",
+      "fingerprint": "96b4444a9461a6a904be7c4edb3fd6173a90923ad5a9d8d4df835929d49dc736",
+      "lines": [
+       "E       assert None is not None"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

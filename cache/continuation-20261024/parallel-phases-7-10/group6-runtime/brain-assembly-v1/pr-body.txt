@@ -15,3 +15,8 @@ B8 focused verification qualifies39 cases (35 retained +4 fresh after correcting
 Content-addressed pack persistence is now wired into the same production BrainService. `build_pack` publishes a pack only after the canonical file and directory are fsynced. The held private directory FD/flock, inode/owner/mode/link-count/size/JSON/content-hash checks refuse foreign or changed objects; existing files are never overwritten. Uncertain publication latches the owner and keeps evidence.
 
 Actual immutable Linux source220028d737b747eeebdfe7a345af6c75f7045cc7/1487 files/archive534b2b4b passed28 cases (21 new +1 affected B8 lifetime +6 architecture). Static3-file Ruff/format/mypy passed. Factory UID/group substitutions in unit tests are not proof of production IMAGE provisioning. Retention/power-loss acceptance, admin/settings, cycles/routing and SI6/B10 dependencies remain open.
+
+
+The existing BinanceClockBundle now exports its exact read-only exchange-time facade as a required MarketRuntime field. The same object reaches BrainService; `build_current_pack` uses corrected UTC from that owner, validates a native integer and converts nanoseconds to milliseconds. UNKNOWN fails explicitly. All five constructor updates preserve previous keyword values, policies and assertions; unit FakeWiring refuses clock reads.
+
+Actual immutable Linux sourceb8ef28ff9eace2bdb8b5108b04c8c8adf11978a7/1487 files/archivecf91aba5 passed34 new/affected cases, with static9-file checks green. Next is a test-first qualification of the separately identified B7 forward-wall-step budget observation; it is not yet a confirmed native failure. No whole phase acceptance or release is claimed.

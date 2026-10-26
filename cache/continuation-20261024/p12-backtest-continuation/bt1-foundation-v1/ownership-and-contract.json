@@ -1,0 +1,38 @@
+{
+  "source_new_only": [
+    "src/trader_domain/lab_vocab.py",
+    "src/trader_domain/replay_events.py",
+    "src/trader_domain/data_manifest.py",
+    "src/trader_domain/lab_rng.py",
+    "src/trader_domain/lab_records.py",
+    "src/trader_domain/lab_spec.py",
+    "tests/unit/lab/__init__.py",
+    "tests/unit/lab/test_lab_vocab.py",
+    "tests/unit/lab/test_replay_events.py",
+    "tests/unit/lab/test_data_manifest.py",
+    "tests/unit/lab/test_lab_rng.py",
+    "tests/unit/lab/test_lab_records.py",
+    "tests/unit/lab/test_lab_spec.py"
+  ],
+  "worktree": "C:/Users/NSDAA/.codex/worktrees/p11-position-management/CRYPTO",
+  "branch": "codex/p11-position-management",
+  "owner": "e2_nested_review/win-naji",
+  "normative": [
+    "canonical .cache/p12-design/PLAN.md BT1/4.2/4.7/S6/S8",
+    "canonical .cache/kr-design/PLAN.md P12 amendment3:2369-2402",
+    "later LIVE-first/SI shadow updates retained; no new paper waiting gate"
+  ],
+  "shared_vocab": "lab_vocab engineering decomposition approved Root L0 route; no duplicate rule grammar or kernel",
+  "RNG_primary": {
+    "url": "https://prng.di.unimi.it/splitmix.c",
+    "redirected_from": "https://prng.di.unimi.it/splitmix64.c",
+    "observed_date": "2026-10-27",
+    "author": "Sebastiano Vigna, 2015 public-domain implementation"
+  },
+  "interface_notes": [
+    "actual InstrumentKey/ContractFamily/Candle primitives only; no invented product enum or venue branch",
+    "availability times are data, no host clock/IO/numpy/random",
+    "all strict canonical records carry explicit model/data/limit/code/seed/book/hypothetical labels; no fabricated source or authority",
+    "BT1 beforeBT2; no provider/dataset download/real account calls"
+  ]
+}

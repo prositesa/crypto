@@ -1,0 +1,67 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/position/test_review_due.py::test_periodic_cadence_uses_exchange_clock_and_exact_boundary tests/unit/position/test_review_due.py::test_notice_uses_existing_effective_expiry_deadline_instead_of_later_state_deadline
+.F                                                                       [100%]
+=================================== FAILURES ===================================
+_ test_notice_uses_existing_effective_expiry_deadline_instead_of_later_state_deadline _
+
+    def test_notice_uses_existing_effective_expiry_deadline_instead_of_later_state_deadline() -> None:
+        async def scenario() -> None:
+            queue, clock, _, producer, sink = _queue()
+            position = _position(fast=False)
+            expiry = FILL_NS + 2 * HOUR_NS
+            profile = replace(
+                position.profile, time_stop=replace(position.profile.time_stop, expiry_close_ns=expiry)
+            )
+            position = replace(position, profile=profile, state=start_state(profile, fill_ns=FILL_NS))
+            assert position.state.hard_deadline_ns > expiry
+            await queue.observe(position, sequence=0)
+            clock.now = expiry - TIME_STOP_NOTICE_NS - 1
+            assert await queue.run_once(producer, sink) is None
+            clock.now += 1
+            batch = await queue.run_once(producer, sink)
+            assert batch is not None
+            assert batch.purpose is ReviewPurpose.MANAGE
+            assert len(producer.calls) == 1
+    
+>       asyncio.run(scenario())
+
+tests/unit/position/test_review_due.py:538: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def scenario() -> None:
+        queue, clock, _, producer, sink = _queue()
+        position = _position(fast=False)
+        expiry = FILL_NS + 2 * HOUR_NS
+        profile = replace(
+            position.profile, time_stop=replace(position.profile.time_stop, expiry_close_ns=expiry)
+        )
+        position = replace(position, profile=profile, state=start_state(profile, fill_ns=FILL_NS))
+        assert position.state.hard_deadline_ns > expiry
+        await queue.observe(position, sequence=0)
+        clock.now = expiry - TIME_STOP_NOTICE_NS - 1
+        assert await queue.run_once(producer, sink) is None
+        clock.now += 1
+        batch = await queue.run_once(producer, sink)
+>       assert batch is not None
+E       assert None is not None
+
+tests/unit/position/test_review_due.py:534: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/position/test_review_due.py::test_notice_uses_existing_effective_expiry_deadline_instead_of_later_state_deadline
+1 failed, 1 passed in 0.76s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T22:41:45.163729+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 89364, "steps": {"snapshot": {"exit": 0, "seconds": 15.5, "tail": "{\"files\": 1477, \"directories\": 154, \"skipped\": 0}", "files": 1477, "directories": 154, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/position/test_review_due.py::test_notice_uses_existing_effective_expiry_deadline_instead_of_later_state_deadline", "kind": "failed", "fingerprint": "96b4444a9461a6a904be7c4edb3fd6173a90923ad5a9d8d4df835929d49dc736", "lines": ["E       assert None is not None"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/position/test_review_due.py::test_notice_uses_existing_effective_expiry_deadline_instead_of_later_state_deadline
+RED GROUP11-REVIEW-EXPIRY-BASELINE: pytest-B: 2 finding(s)

@@ -1,0 +1,16 @@
+{
+  "head": "29e35c5bdb4e61ca61824914459ba5075db5266e",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\GROUP11-REVIEW-EXPIRY-BASELINE-SOURCE\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "GROUP11-REVIEW-EXPIRY-BASELINE",
+    "--",
+    "tests/unit/position/test_review_due.py::test_periodic_cadence_uses_exchange_clock_and_exact_boundary",
+    "tests/unit/position/test_review_due.py::test_notice_uses_existing_effective_expiry_deadline_instead_of_later_state_deadline"
+  ]
+}

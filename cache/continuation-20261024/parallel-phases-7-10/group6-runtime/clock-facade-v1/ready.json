@@ -1,0 +1,43 @@
+{
+  "head": "b8ef28ff9eace2bdb8b5108b04c8c8adf11978a7",
+  "status": "STATIC_GREEN_NATIVE_PENDING",
+  "owned_pins": {
+    "src/trader/admin/ctl/market_wiring.py": "0d83500922eb2aac520faf128560ae7c4691a5ae1e029c20d789702b8d46ca4f",
+    "src/trader/admin/ctl/market_real_wiring.py": "7da3d5234c2424afe405b9fa729f4f7e554f0a8315ddd9ffdddf5a70cf82e186",
+    "src/trader/sys/service/app.py": "15ec9a69cc5a3aaf6e64751ea247989093b34cd6a8cc852575601a2ffdb88a67",
+    "src/trader/sys/service/brain.py": "404f22516ac224a5e95f4aa07a366922a8c5ff350e151c7f383fee9428891b5e",
+    "tests/unit/ctl/test_market_real_wiring.py": "42b66a4ddd5bb5d38370c8f379d4f9e76377bb46fa1e207f6aff320f5e1156b3",
+    "tests/unit/ctl/market_support.py": "647898e200f7234dde8b00311ecba30441a51a96ad58531a4724936905c09fa5",
+    "tests/unit/ctl/test_market_watch.py": "4eca3fec82b97b268edc3408864a67abecb5ff39cf76058d18fa74b462ab2af1",
+    "tests/unit/service/test_app.py": "1c2f859edb6cd8849c8d82479c6764639eedc808f5f2ee22d462fcfa0f7e0899",
+    "tests/unit/brain/test_pack_builder.py": "0fcb04dc25c5ff8f4724791fc4836f365f5f1dbd0c2d5d9d418b442f4dcf8093"
+  },
+  "proof_sha256": "502c1c55ab1f2dab61d16e7f89f33216db9e7a26e87259daae4029f7ad7ba514",
+  "selectors": [
+    "tests/unit/ctl/test_market_real_wiring.py::test_runtime_exposes_the_same_read_only_owned_exchange_time_without_installing_samples",
+    "tests/unit/brain/test_pack_builder.py::test_current_pack_rejects_forged_exchange_time_before_a_pack_owner",
+    "tests/unit/service/test_app.py::test_fake_runtime_exchange_time_is_explicitly_unavailable",
+    "tests/unit/brain/test_pack_builder.py::test_privileged_bridge_uses_actual_hub_and_unknown_feed_is_not_green",
+    "tests/unit/ctl/test_market_watch.py::test_the_sample_names_the_worst_symbols_first_and_counts_every_state",
+    "tests/unit/ctl/test_market_watch.py::test_the_sample_of_a_healthy_hub_has_no_worst_symbol",
+    "tests/unit/ctl/test_market_commands.py::test_the_universe_reads_five_things_and_leaves_the_hub_stopped",
+    "tests/unit/ctl/test_market_commands.py::test_the_check_starts_the_hub_and_stops_it_and_leaves_nothing_behind",
+    "tests/unit/ctl/test_market_watch.py::test_a_block_is_printed_every_interval_and_none_at_the_end_of_the_window",
+    "tests/unit/service/test_app.py::test_locked_vault_keeps_public_hub_and_honest_health_alive",
+    "tests/unit/service/test_app.py::test_hub_start_failure_closes_runtime_store_and_vault",
+    "tests/unit/service/test_app.py::test_brain_component_lifetime_failure_isolated_from_actual_l8_ports",
+    "tests/unit/service/test_app.py::test_actual_public_factory_receives_same_settings_and_resolves_real_group",
+    "tests/unit/ctl/test_market_real_wiring.py::test_the_runtime_builds_the_hub_without_starting_it_or_sending_anything",
+    "tests/unit/ctl/test_market_real_wiring.py::test_one_pool_pays_for_every_read_and_the_hub_shows_it",
+    "tests/unit/ctl/test_market_real_wiring.py::test_both_transports_are_closed_when_the_block_ends_and_even_when_it_fails",
+    "tests/unit/ctl/test_market_real_wiring.py::test_original_config_clock_policy_wins_valid_read_difference_without_other_rewrites",
+    "tests/unit/brain/test_pack_store.py::test_production_factory_binds_single_real_pack_owner_and_releases_on_failure",
+    "tests/unit/brain/test_pack_store.py::test_service_build_publishes_real_pack_before_return_and_closes_owned_store",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+    "tests/architecture/test_tripwires.py::test_no_float_in_a_money_field",
+    "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+    "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract"
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "previous_ready_sha256": "4f4b3476369d36f814d7eeae1ee08a5744dc73abc7fca6a4b7bccef8c577af50",
+  "ROOT_reported_native": {
+    "session": 70505,
+    "source": "f05c",
+    "files": 1428,
+    "ZIP": "5714cc02",
+    "verdict": "40PASS+1SourceScopeFAIL; no acceptance",
+    "raw_prefix": "ac4fc",
+    "finding": "src/trader_domain/brain_catalog.py:268 SCOPE-URL literal starting https://antigravity.google/docs/faq/; ...",
+    "independently_reexecuted": false
+  },
+  "actual_rule": {
+    "path": "tests/architecture/rules/scope.py",
+    "line": 921,
+    "predicate": "_URL.search(node.value) or _PROVIDER_HOST.search(node.value)",
+    "URL_literal_match": "URL anywhere in literal; a prose prefix alone will still fail.",
+    "existing_docstring_exclusion": "_docstring_ids and _literal_findings skip only genuine first-statement module/class/function docstrings."
+  },
+  "source_usage": "_GEMINI_SOURCE is passed only as TermsRecord.source; no executable network consumer. Existing brain_specs DOC reference data omit scheme. No split/encoding/generatedURL is proposed.",
+  "proposal": "DOC attribution paths in source metadata; exact HTTPS URLs in genuine module documentation, tested as citations.",
+  "protected": {
+    "tests/architecture/rules/scope.py": "866e9c310e848a382e9302ce1099e6f71649c004976fd4e705625e74e48ca475",
+    "tests/architecture/test_tripwires.py": "5cae53874b105c73280fd2f5d73566783b527da3461377d66bef6b0ab5f4c09c",
+    "src/trader_domain/brain_specs.py": "4ab96215ffdf05c0fe8f51e1c647bdf5aa295f27b55ba1bef7a37577d8535ce9",
+    "src/trader_domain/brain_records.py": "17d0314b03bf8a93e4ea6152ad8dacbe64dc72a0f6ee23e0bd24a1fd04be355b",
+    "src/trader_harness/providers/gemini/__init__.py": "f04c8700616dadf5dc665225f040be7a3ae1e80c39c08dfbd39a1cf9d7eb9ce8",
+    "src/trader_harness/providers/gemini/prep.py": "1e6b90d0197546031bf3c743dea025ea7b7940d7e44c1ce768964990e076d0d9",
+    "tests/unit/brain/test_prep_gemini.py": "a12b5bda79f2aa02d9cf4aa417b23a6ad1346454fac009c9e5c2b8984e34c2a9",
+    "src/trader_safebox/attestd/data/deciders.toml": "c7cbf963025510fc72314275c960d308eff6743dd907d62c132b5849b63e3c61"
+  },
+  "worker_native_product_pytest_runs": 0,
+  "source_edits_so_far": 0
+}

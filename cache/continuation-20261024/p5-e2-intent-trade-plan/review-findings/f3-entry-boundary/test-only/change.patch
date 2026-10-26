@@ -1,0 +1,118 @@
+--- a/tests/unit/execution/test_intent_table.py
++++ b/tests/unit/execution/test_intent_table.py
+@@ -9,15 +9,17 @@
+ from tests.unit.execution import test_order_table as normal
+ from tests.unit.execution import test_trade_table as trades
+ from tests.unit.execution.test_plan import approval, dispatch, facts
++from tests.unit.risk.input_support import make_spec
+ from tests.unit.risk.support import make_verdict
+ from trader_domain import exec_machine as m
++from trader_domain import exec_plan as plan
+ from trader_domain.exchange_models import OrderStatus, Side
+ from trader_domain.guard_wire import GateEffect, GateOrigin
+ from trader_domain.outcomes import classify_read_outcome
+ from trader_domain.risk_codes import RiskCode
+-from trader_domain.risk_intent import IntentEffect
++from trader_domain.risk_intent import IntentEffect, OrderKind, TimeInForce
+ from trader_domain.risk_verdict import ApprovedOrderIntent, VerdictDecision
+-from trader_domain.venue_models import AlgoRequest, OrderRequest, VenueResult
++from trader_domain.venue_models import AlgoRequest, OrderRequest, Tif, VenueResult
+ 
+ 
+ def received() -> m.IntentRecord:
+@@ -352,3 +354,95 @@
+         assert changed.state is m.IntentState.DISPATCHED
+         assert effects == (m.IntentEffectKind.DISPATCH_RECORDED,)
+         assert changed.request == request
++
++
++def _native_entry_plan(
++    side: Side, tif: TimeInForce
++) -> tuple[m.IntentRecord, ApprovedOrderIntent, OrderRequest]:
++    original = approval()
++    assert original.entry_price is not None
++    assert original.provenance is not None
++    trigger = original.stop.trigger_price if side is Side.BUY else Decimal(84_000)
++    native = ApprovedOrderIntent.model_validate(
++        original.model_copy(
++            update={
++                "side": side,
++                "time_in_force": tif,
++                "stop": original.stop.model_copy(update={"trigger_price": trigger}),
++                "provenance": original.provenance.model_copy(update={"declared_stop": trigger}),
++            }
++        )
++    ).sealed()
++    inputs = facts(native)
++    if tif is TimeInForce.GTX:
++        inputs = replace(
++            inputs,
++            best_opposite=inputs.best_opposite
++            + (make_spec().tick if side is Side.BUY else -make_spec().tick),
++        )
++    inputs = replace(
++        inputs, liquidation_price=Decimal(80_000) if side is Side.BUY else Decimal(90_000)
++    )
++    actual_plan = plan.plan_dispatch(native, make_spec(), inputs)
++    assert isinstance(actual_plan, plan.DispatchPlan)
++    own = received()
++    ready, _ = m.intent_step(
++        own, m.IntentDecisionEvidence(own.created_utc_ns, make_verdict(), native)
++    )
++    return ready, native, actual_plan.request
++
++
++@pytest.mark.parametrize("attack", ["uncapped_market", "worse_buy_limit", "worse_sell_limit"])
++def test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval(attack: str) -> None:
++    side = Side.SELL if attack == "worse_sell_limit" else Side.BUY
++    own, native, request = _native_entry_plan(side, TimeInForce.IOC)
++    original = native.model_dump()
++    if attack == "uncapped_market":
++        request = OrderRequest.model_validate(
++            request.model_copy(
++                update={
++                    "order_type": OrderKind.MARKET,
++                    "price": None,
++                    "tif": None,
++                    "good_till_date_ms": None,
++                }
++            ),
++            strict=True,
++        )
++    else:
++        assert native.entry_price is not None
++        worse = native.entry_price + (native.price_tick if side is Side.BUY else -native.price_tick)
++        request = OrderRequest.model_validate(
++            request.model_copy(update={"price": worse}), strict=True
++        )
++    changed, effects = m.intent_step(
++        own,
++        replace(
++            tx(own, elapsed_ns=native.valid_until_utc_ns - 1 - own.created_utc_ns), request=request
++        ),
++    )
++    assert native.model_dump() == original
++    assert changed.state is m.IntentState.REJECTED
++    assert effects == (m.IntentEffectKind.RELEASE_RESERVATION,)
++    assert changed.dispatch_keys == ()
++
++
++@pytest.mark.parametrize(
++    "tif", [TimeInForce.IOC, TimeInForce.FOK, TimeInForce.GTC, TimeInForce.GTX]
++)
++def test_native_planner_entry_conversion_remains_authorized(tif: TimeInForce) -> None:
++    own, native, request = _native_entry_plan(Side.BUY, tif)
++    original = native.model_dump()
++    assert request.order_type is OrderKind.LIMIT
++    assert request.tif is (Tif.GTD if tif is TimeInForce.GTC else Tif(tif.value))
++    changed, effects = m.intent_step(
++        own,
++        replace(
++            tx(own, elapsed_ns=native.valid_until_utc_ns - 1 - own.created_utc_ns), request=request
++        ),
++    )
++    assert changed.state is m.IntentState.DISPATCHED
++    assert effects == (m.IntentEffectKind.DISPATCH_RECORDED,)
++    assert changed.request == request
++    assert changed.approval is not None
++    assert changed.approval.model_dump() == original

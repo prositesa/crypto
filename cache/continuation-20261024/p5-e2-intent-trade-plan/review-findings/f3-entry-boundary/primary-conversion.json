@@ -1,0 +1,22 @@
+{
+  "status": "BOUNDED_PRIMARY_CONVERSION_REVIEW",
+  "primary_sha256": {
+    "src/trader_domain/risk_evaluate.py": "4824da6faadc3beaa6b566c9a16aa9770919f262ef80c88c37fd25f2c344f55d",
+    "src/trader_domain/risk_verify.py": "7aa4e623384d8f6f94acaca9688c84fd37a7dba6a451956ba87020a379686741",
+    "src/trader_domain/risk_verdict.py": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+    ".cache/p5-design/PLAN.md": "bf8db966e37f713c26dc41530d2b57e439b3ed56be62328182a0e05ed0ae15ac"
+  },
+  "mapping": [
+    "P5PLAN166-175 C12/C13: COIN_M rests refused; GTC->GTD, GTX remainsGTX with future explicit GuardTTL.",
+    "P5PLAN1154/2271/2306: increasing MARKET must be cappedLIMITIOC; no native uncapped MARKET write.",
+    "risk_evaluate2987-3004/3856-3869: actualP4 normalizes originalMARKET to sealedpricedLIMIT with IOC when originalTIFabsent.",
+    "risk_verdict432-450: legacyMARKET has noentryprice/TIF and cannot carry guardprovenance; canonicalguardapproval must be pricedLIMIT and price==provenance.worst_entry_price.",
+    "risk_verify2051-2062 independently requirespricedLIMIT while checking originalMARKET lot constraints."
+  ],
+  "proposal_scope": "Use actual immutable nativeapproval; never invent cap/quote/verifiedbit. Bind requestLIMIT kind, one-sided approvedprice, every nativeenvelopecitation/effect/origin/settings and exact TIFmapping; GTD>supplied dispatchUTC+600s. Keep explicit original approved payload unchanged.",
+  "limits": [
+    "No GuardTTL execution/production sender is invented in intent table; actualGTX TTL runtime consumer remains later scope.",
+    "Capped originalMARKET positive uses actualP4normalized LIMITIOC canonicalapproval; no fabricated MARKET guardapproval.",
+    "Proposal is not applied; baseline and source review remain OPEN."
+  ]
+}

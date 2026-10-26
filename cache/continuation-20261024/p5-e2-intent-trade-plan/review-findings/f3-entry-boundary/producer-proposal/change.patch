@@ -1,0 +1,130 @@
+--- a/src/trader_domain/exec_machine.py
++++ b/src/trader_domain/exec_machine.py
+@@ -28,11 +28,11 @@
+     Side,
+ )
+ from trader_domain.exec_ids import OWN_CLIENT_ID_RE, DispatchKey, DispatchPurpose, Ownership
+-from trader_domain.guard_wire import GateOrigin
++from trader_domain.guard_wire import GateEffect, GateOrigin
+ from trader_domain.outcomes import OutcomeClass
+ from trader_domain.risk_codes import RiskCode
+ from trader_domain.risk_intent import IntentEffect as RiskIntentEffect
+-from trader_domain.risk_intent import RiskBook
++from trader_domain.risk_intent import OrderKind, RiskBook, TimeInForce
+ from trader_domain.risk_verdict import (
+     ApprovedOrderIntent,
+     ApprovedProtectionIntent,
+@@ -46,6 +46,7 @@
+     AlgoRequest,
+     CancelRequest,
+     OrderRequest,
++    Tif,
+     VenueAlgo,
+     VenueFill,
+     VenueOrder,
+@@ -2003,8 +2004,87 @@
+     )
+ 
+ 
++def _approved_entry_envelope_matches(approval: ApprovedOrderIntent, request: OrderRequest) -> bool:
++    provenance, envelope = approval.provenance, request.envelope
++    if provenance is None or envelope is None:
++        return False
++    return (
++        envelope.origin.value,
++        envelope.effect,
++        envelope.reference_symbol,
++        envelope.authority_ref,
++        None if envelope.authority_kind is None else envelope.authority_kind.value,
++        envelope.declared_stop,
++        envelope.worst_entry_price,
++        envelope.target_leverage,
++        None if envelope.margin_type is None else envelope.margin_type.value,
++        envelope.ceiling_set_sha256,
++        envelope.guard_facts_sha256,
++        envelope.facts_seq,
++        envelope.mark_event_ms,
++        envelope.bracket_sha256,
++    ) == (
++        provenance.origin.value,
++        GateEffect.RISK_INCREASING,
++        provenance.reference_symbol,
++        provenance.authority_ref,
++        None if provenance.authority_kind is None else provenance.authority_kind.value,
++        provenance.declared_stop,
++        provenance.worst_entry_price,
++        approval.target_leverage,
++        approval.target_margin_type.value,
++        provenance.ceiling_set_sha256,
++        provenance.guard_snapshot_sha256,
++        provenance.guard_facts_seq,
++        provenance.mark_event_ms,
++        provenance.bracket_sha256,
++    )
++
++
++def _approved_entry_tif_matches(
++    approval: ApprovedOrderIntent, request: OrderRequest, observed_utc_ns: int
++) -> bool:
++    expected = (
++        {
++            TimeInForce.IOC: Tif.IOC,
++            TimeInForce.FOK: Tif.FOK,
++            TimeInForce.GTC: Tif.GTD,
++            TimeInForce.GTX: Tif.GTX,
++        }.get(approval.time_in_force)
++        if approval.time_in_force is not None
++        else None
++    )
++    if expected is None or request.tif is not expected:
++        return False
++    if expected in {Tif.GTD, Tif.GTX} and approval.venue is ContractVenue.COIN_M:
++        return False
++    return expected is not Tif.GTD or (
++        request.good_till_date_ms is not None
++        and request.good_till_date_ms * 1_000_000 > observed_utc_ns + 600 * NS_PER_SECOND
++    )
++
++
++def _approved_entry_request_matches(
++    approval: ApprovedOrderIntent, request: OrderRequest, observed_utc_ns: int
++) -> bool:
++    if (
++        approval.order_kind is not OrderKind.LIMIT
++        or request.order_type is not OrderKind.LIMIT
++        or approval.entry_price is None
++        or request.price is None
++        or not _approved_entry_tif_matches(approval, request, observed_utc_ns)
++        or not _approved_entry_envelope_matches(approval, request)
++    ):
++        return False
++    return (
++        request.price <= approval.entry_price
++        if approval.side is Side.BUY
++        else request.price >= approval.entry_price
++    )
++
++
+ def _intent_request_authorized(
+-    record: IntentRecord, request: PlannedRequest, recheck: RiskVerdict
++    record: IntentRecord, request: PlannedRequest, recheck: RiskVerdict, observed_utc_ns: int
+ ) -> bool:
+     if recheck.effect is RiskIntentEffect.RISK_REDUCING:
+         return _safety_request(request)
+@@ -2018,6 +2098,7 @@
+             and recheck.management_action is None
+             and not request.reduce_only
+             and request.side is approval.side
++            and _approved_entry_request_matches(approval, request, observed_utc_ns)
+             and recheck.approved_quantity is not None
+             and request.quantity <= min(approval.quantity, recheck.approved_quantity)
+         )
+@@ -2073,7 +2154,7 @@
+             return replace(record, state=IntentState.REJECTED), (
+                 IntentEffectKind.RELEASE_RESERVATION,
+             )
+-        if not _intent_request_authorized(record, request, recheck):
++        if not _intent_request_authorized(record, request, recheck, evidence.observed_utc_ns):
+             return replace(record, state=IntentState.REJECTED), (
+                 IntentEffectKind.RELEASE_RESERVATION,
+             )

@@ -415,7 +415,12 @@ def test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval(attack: st
         request = OrderRequest.model_validate(
             request.model_copy(update={"price": worse}), strict=True
         )
-    changed, effects = m.intent_step(own, replace(tx(own), request=request))
+    changed, effects = m.intent_step(
+        own,
+        replace(
+            tx(own, elapsed_ns=native.valid_until_utc_ns - 1 - own.created_utc_ns), request=request
+        ),
+    )
     assert native.model_dump() == original
     assert changed.state is m.IntentState.REJECTED
     assert effects == (m.IntentEffectKind.RELEASE_RESERVATION,)
@@ -430,7 +435,12 @@ def test_native_planner_entry_conversion_remains_authorized(tif: TimeInForce) ->
     original = native.model_dump()
     assert request.order_type is OrderKind.LIMIT
     assert request.tif is (Tif.GTD if tif is TimeInForce.GTC else Tif(tif.value))
-    changed, effects = m.intent_step(own, replace(tx(own), request=request))
+    changed, effects = m.intent_step(
+        own,
+        replace(
+            tx(own, elapsed_ns=native.valid_until_utc_ns - 1 - own.created_utc_ns), request=request
+        ),
+    )
     assert changed.state is m.IntentState.DISPATCHED
     assert effects == (m.IntentEffectKind.DISPATCH_RECORDED,)
     assert changed.request == request

@@ -151,6 +151,18 @@ P5_FUTURE_MODULES = P5_TRADE_FACE_MODULES | {
 }
 
 
+# B7: the primary list of existing core modules and the named external boundaries.
+# Every internal target exists; missing-source/optional plugins are not used here.
+BRAIN_AGENT_FORBIDDEN = frozenset(
+    {
+        "trader.adapters", "trader.admin", "trader.config", "trader.execution",
+        "trader.marketdata", "trader.risk", "trader.store", "trader.sys", "trader.tools",
+        "trader.learn", "trader_harness", "cryptography", "socket", "ssl", "httpx2",
+        "websockets", "subprocess", "multiprocessing", "pty",
+    }
+)  # fmt: skip
+
+
 @dataclass(frozen=True, slots=True)
 class ContractSpec:
     """One enforced contract."""
@@ -513,6 +525,18 @@ CONTRACTS: tuple[ContractSpec, ...] = (
             ),
         },
         fixture={"trader/tools/leak.py": "import trader.execution\n"},
+        scalars={"allow_indirect_imports": False},
+    ),
+    ContractSpec(
+        contract_id="AR-B-10-AGENT",
+        name="AR-B-10: the Core brain stays within its declared import boundary",
+        kind="forbidden",
+        document=".cache/brain-design/PLAN.md B7; AR-B-10-AGENT",
+        options={
+            "source_modules": frozenset({"trader.agent"}),
+            "forbidden_modules": BRAIN_AGENT_FORBIDDEN,
+        },
+        fixture={"trader/agent/brain/leak.py": "import trader.config\n"},
         scalars={"allow_indirect_imports": False},
     ),
 )

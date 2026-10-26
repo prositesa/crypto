@@ -659,4 +659,19 @@ source_modules = ["trader.tools", "trader.agent", "trader.learn", "trader_dash",
 forbidden_modules = ["trader.execution", "trader.adapters.binance.trade_face"]
 allow_indirect_imports = false
 broken_contract_guidance = "P5 E0 / INV-03: every AI-facing path ends at a typed TradeIntent; it never reaches execution or the private Binance face, including indirect paths."
+# B7 (.cache/brain-design/PLAN.md, AR-B-10): every listed internal package exists now.
+# This is the native forbidden contract, including indirect paths; no optional module waiver.
+[[tool.importlinter.contracts]]
+id = "AR-B-10-AGENT"
+name = "AR-B-10: the Core brain stays within its declared import boundary"
+type = "forbidden"
+source_modules = ["trader.agent"]
+forbidden_modules = [
+    "trader.adapters", "trader.admin", "trader.config", "trader.execution",
+    "trader.marketdata", "trader.risk", "trader.store", "trader.sys", "trader.tools",
+    "trader.learn", "trader_harness", "cryptography", "socket", "ssl", "httpx2",
+    "websockets", "subprocess", "multiprocessing", "pty",
+]
+allow_indirect_imports = false
+broken_contract_guidance = "AR-B-10-AGENT (.cache/brain-design/PLAN.md B7): trader.agent imports no listed core owner, provider harness, cryptography, network or process library, even indirectly. Linux service composition owns sockets and supplies typed L0 inputs; do not add a bypass or optional target."
 # END IMPORT-LINTER CONTRACTS

@@ -1,0 +1,91 @@
+{
+ "label": "P5-E3-UNKNOWN-FIRST-4",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/recon/test_decisions.py::test_p06_missing_current_positions_without_history_is_unknown_not_pending",
+  "failed: tests/unit/recon/test_decisions.py::test_p08_bound_unknown_native_conditional_fact_never_becomes_missing[unknown0]",
+  "failed: tests/unit/recon/test_decisions.py::test_p08_bound_unknown_native_conditional_fact_never_becomes_missing[unknown1]",
+  "failed: tests/unit/recon/test_decisions.py::test_p08_bound_unknown_native_conditional_fact_never_becomes_missing[unknown2]"
+ ],
+ "started_utc": "2026-10-26T18:18:41.978454+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 95732,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 15.5,
+   "tail": "{\"files\": 1439, \"directories\": 147, \"skipped\": 0}",
+   "files": 1439,
+   "directories": 147,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 4
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/recon/test_decisions.py::test_p06_missing_current_positions_without_history_is_unknown_not_pending",
+      "kind": "failed",
+      "fingerprint": "4e607026a6e45c7433b655e8775e3f23e237077d7e047ac67d7daacda8d79bfe",
+      "lines": [
+       "E       AssertionError: assert <OrphanStopState.PENDING_FLAT: 'PENDING_FLAT'> is <OrphanStopState.UNKNOWN: 'UNKNOWN'>",
+       "E        +  where <OrphanStopState.PENDING_FLAT: 'PENDING_FLAT'> = OrphanStopCheck(state=<OrphanStopState.PENDING_FLAT: 'PENDING_FLAT'>, actions=(), retained_ids=()).state",
+       "E        +  and   <OrphanStopState.UNKNOWN: 'UNKNOWN'> = <enum 'OrphanStopState'>.UNKNOWN",
+       "E        +    where <enum 'OrphanStopState'> = recon.OrphanStopState"
+      ]
+     },
+     {
+      "id": "tests/unit/recon/test_decisions.py::test_p08_bound_unknown_native_conditional_fact_never_becomes_missing[unknown0]",
+      "kind": "failed",
+      "fingerprint": "35d452fd131a161be59271de71d5d54008008402b3b0ffd5c6fe9e3a5a36b3e3",
+      "lines": [
+       "E       AssertionError: assert <TakeProfitState.MISSING: 'MISSING_TP'> is <TakeProfitState.UNKNOWN: 'UNKNOWN'>",
+       "E        +  where <TakeProfitState.MISSING: 'MISSING_TP'> = TakeProfitCheck(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), state=<TakeProfitState.MISSING: 'MISSING_TP'>, missing=(TakeProfitPlan(order_type='TAKE_PROFIT_MARKET', trigger_price=Decimal('120'), quantity=Decimal('0.5')),), actions=(RepairAction(kind=<RepairKind.NOTIFY_AI: 'NOTIFY_AI'>, scope=VenueScope(book",
+       "E        +  and   <TakeProfitState.UNKNOWN: 'UNKNOWN'> = <enum 'TakeProfitState'>.UNKNOWN",
+       "E        +    where <enum 'TakeProfitState'> = recon.TakeProfitState"
+      ]
+     },
+     {
+      "id": "tests/unit/recon/test_decisions.py::test_p08_bound_unknown_native_conditional_fact_never_becomes_missing[unknown1]",
+      "kind": "failed",
+      "fingerprint": "35d452fd131a161be59271de71d5d54008008402b3b0ffd5c6fe9e3a5a36b3e3",
+      "lines": [
+       "E       AssertionError: assert <TakeProfitState.MISSING: 'MISSING_TP'> is <TakeProfitState.UNKNOWN: 'UNKNOWN'>",
+       "E        +  where <TakeProfitState.MISSING: 'MISSING_TP'> = TakeProfitCheck(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), state=<TakeProfitState.MISSING: 'MISSING_TP'>, missing=(TakeProfitPlan(order_type='TAKE_PROFIT_MARKET', trigger_price=Decimal('120'), quantity=Decimal('0.5')),), actions=(RepairAction(kind=<RepairKind.NOTIFY_AI: 'NOTIFY_AI'>, scope=VenueScope(book",
+       "E        +  and   <TakeProfitState.UNKNOWN: 'UNKNOWN'> = <enum 'TakeProfitState'>.UNKNOWN",
+       "E        +    where <enum 'TakeProfitState'> = recon.TakeProfitState"
+      ]
+     },
+     {
+      "id": "tests/unit/recon/test_decisions.py::test_p08_bound_unknown_native_conditional_fact_never_becomes_missing[unknown2]",
+      "kind": "failed",
+      "fingerprint": "35d452fd131a161be59271de71d5d54008008402b3b0ffd5c6fe9e3a5a36b3e3",
+      "lines": [
+       "E       AssertionError: assert <TakeProfitState.MISSING: 'MISSING_TP'> is <TakeProfitState.UNKNOWN: 'UNKNOWN'>",
+       "E        +  where <TakeProfitState.MISSING: 'MISSING_TP'> = TakeProfitCheck(key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), state=<TakeProfitState.MISSING: 'MISSING_TP'>, missing=(TakeProfitPlan(order_type='TAKE_PROFIT_MARKET', trigger_price=Decimal('120'), quantity=Decimal('0.5')),), actions=(RepairAction(kind=<RepairKind.NOTIFY_AI: 'NOTIFY_AI'>, scope=VenueScope(book",
+       "E        +  and   <TakeProfitState.UNKNOWN: 'UNKNOWN'> = <enum 'TakeProfitState'>.UNKNOWN",
+       "E        +    where <enum 'TakeProfitState'> = recon.TakeProfitState"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1180,3 +1180,19 @@ Commit small and record actual progress, checks, evidence, remaining work and th
 ## 2026-10-27 — Parallel delivery groups and phase ownership
 
 The user confirms ROOT delivers phases5-16 and Kimi delivers17-20, accepting three parallel ROOT groups:5,6-10,11-16. Close and merge actually completed scopes with their required acceptance/review/source identity; keep full phase completion honest. The requested completion deadline does not waive plan scope, phase gates, secret isolation, verified merges/deployment or LIVE/paid-request gates. Existing shared cache/memory/HANDOFF and disjoint file ownership remain mandatory. Earlier portal-only ownership is expanded to17-20; currently claimed ROOT Linux/runtime foundation files stay owned until a concrete qualified handoff to prevent concurrent edits.
+
+
+## 2026-10-27 — Start Phases 19 and 20 in parallel with 17 and 18
+
+User: «خذ معاك مرحله 19 و 20».
+
+Start Phase 19 crash recovery and Phase 20 router deployment in separately claimed bounded slices alongside Phases 17 and 18. The first Phase 19 files are NEW `src/trader_domain/outage_model.py` and `tests/unit/domain/test_outage_model.py` on `kimi/p19-outage-model`; the first Phase 20 files are NEW `src/trader_domain/wizard_model.py` and `tests/unit/domain/test_wizard_model.py` on `kimi/p20-first-run-wizard`. These are pure typed data contracts, not runtime recovery, provider tests, release activation, router rollout or phase acceptance.
+
+Every meaningful result must update HANDOFF/evidence and sync so work resumes after interruption. Parallel scheduling does not waive full scope, earlier/current gates, independent integrated review, verified merge, required deployment or LIVE/paid-request restrictions.
+
+
+## 2026-10-27 — Autonomous continuation from the measured usage baseline
+
+The user requested autonomous continuation while sleeping, starting the five-hour count at 2026-10-27 00:05:36 +0300. An active goal covers complete Phases 17-20. The first one-shot continuation is `01M5X0HS1G0N97HXDZY504FJGN` at 05:06; its prompt creates the next one-shot five hours after each fire while the goal remains unfinished. Earlier fixed five-hour and hourly jobs were replaced, not duplicated.
+
+Continue from HANDOFF and saved evidence without routine user questions. Actual quota may be read only through an officially accessible `/usage` or Console route; if unavailable, record that limitation instead of inventing a counter or reset. Continue while model calls are accepted and use only product-enabled balances. No purchase, billing enablement, upgrade, LIVE/paid-provider request, real secret access or gate waiver is authorized. Full phase scope, acceptance, independent review, verified merges and required Linux deployment remain the completion contract.

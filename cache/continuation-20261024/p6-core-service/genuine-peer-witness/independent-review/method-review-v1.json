@@ -1,0 +1,96 @@
+{
+  "reviewer": "e1_contract_spotcheck independent of packet author E2; cache-only read-only method review",
+  "scope": "Genuine-peer admission supplemental packet METHOD only before ROOT dispatch. No native/Docker/test/product imports/source/Git edits.",
+  "status": "METHOD_REVIEW_ONE_FAILURE_CLEANUP_FINDING_OPEN_NATIVE0",
+  "authoritative_final_pins": {
+    "source-ready.json": "3e5d99b4816d5d24fb17e0b452248ea0c29f75dde889a5ee25ceb1313f5f5893",
+    "peer_fixture.py": "70afe95039a1bb271fbbea06d693b1ccab2ad3ae743d00e6a515cdbd46b1754a",
+    "run_peer_packet.py": "b555f53364b5258f5316f975379351bac91b4565065bfef65f4f1db31a5683e2",
+    "plan.json": "eeb4e2f5688c48520eec17ed59758761e14f8031ad250c524e5543e5dca94ced",
+    "audit-stage-qualification.json": "05d40b50a08c5c8dc2fa89ba06349ee614035d592863788f688a9c8bb698900c"
+  },
+  "archive_binding": {
+    "head": "e9b835d200b845d41d2a6a6bd507745ddcf16115",
+    "source_files": 1452,
+    "manifest_sha256": "ecbc5777df75efb9bd5a7fd45f87fad4f0bc71d9e7b1946bafe2bb34f18ad30a",
+    "ZIP_sha256": "00cfaa4506bef008ef87168bac8704b1f1da182efea140cf323c297bb9f910f2",
+    "manifest_equals_full_plan": true,
+    "critical3runtime_source_pluslocks_gateDockerfile_actual_hashes_verified": true,
+    "common_sha256": "4820e7754f17d94c82358debd37f1b655877caa7573cfac1bc7b2512a095e32c",
+    "all1452_full_inventory_reuse": "Author offline archive audit43f5870b source/ZIP retained; launcher code requires full actual inventory plus every ZIPmember before native and fullsource/ZIP/authority recheck afterward. Independent review read methods and checked manifest/ZIP/critical source pins; no native/source audit acceptance inferred."
+  },
+  "historical_audit_qualification": {
+    "stage_sha256": "05d40b50a08c5c8dc2fa89ba06349ee614035d592863788f688a9c8bb698900c",
+    "old_offline_archive_audit": "43f5870b9da67f66ce00aeac63cf90222b114f788d230954b06824542babdf09",
+    "old_launcher_a344_is_historical": true,
+    "final_launcher_authority": "b555f53364b5258f5316f975379351bac91b4565065bfef65f4f1db31a5683e2",
+    "final_ready_authority": "3e5d99b4816d5d24fb17e0b452248ea0c29f75dde889a5ee25ceb1313f5f5893",
+    "native_runs": 0
+  },
+  "findings": [
+    {
+      "id": "L8-PEER-METHOD-R1",
+      "priority": 2,
+      "path": "peer_fixture.py",
+      "lines": [
+        517,
+        519
+      ],
+      "source_sha256": "70afe95039a1bb271fbbea06d693b1ccab2ad3ae743d00e6a515cdbd46b1754a",
+      "problem": "A failure after SIGSTOP but before successful SIGCONT enters finally, which calls stop_owned(client) before stop_owned(core). If client termination/reap itself raises (the second bounded wait after SIGKILL can raise), control never reaches the Core stop_owned call; the owned Core remains stopped until outer container cleanup. This does not meet ROOT's explicit failure-path rule to resume Core before cleanup.",
+      "minimum_change": "At entry to this per-case finally, if the owned Core child was created, send SIGCONT to its owned PID/session under ProcessLookupError suppression before any potentially raising client cleanup/wait. Keep existing client/Core cleanup, every exit0/forcedcleanup0 assertion and all scheduling/PID/source/auth oracles unchanged.",
+      "acceptance_impact": "Success-path evidence is otherwise sound and forced-cleanup failures cannot receive PASS. This is a bounded failure-containment fix before first dispatch, not a request to execute failure tests or broaden product policy.",
+      "native_witness_required_for_method_fix": false
+    }
+  ],
+  "reviewed_method_nonfindings": [
+    {
+      "topic": "Native identities",
+      "source": "peer_fixture.py79–100,343–353,631–649",
+      "assessment": "Every fresh subprocess starts its own session; original os.setgroups([1200]), os.setgid(uid), os.setuid(uid) execute before product imports. getresuid/getresgid/groups/PID/PPID/session/PIDns and /proc UID/GID4 fields are checked; nonroot capabilities0. SO_PEERCRED exact3i values bind actual core/client PIDs in both directions."
+    },
+    {
+      "topic": "Six fresh Core/client pairs",
+      "source": "peer_fixture.py418–589; launcher130–239",
+      "assessment": "A new CoreUID1001 and client are created for each role0/1002/1003/1000/1001/1134. Controller requires12distinctPIDs, all12exit0, sessions absent and0forcedcleanup. Group1200 plusparent0750/socket0660 gives every role real filesystem access, avoiding permission-denial confounding."
+    },
+    {
+      "topic": "Queue barrier and equal frames",
+      "source": "peer_fixture.py470–516,256–285; launcher189–207",
+      "assessment": "Core emits listening/socket identity then is actually SIGSTOPped and /proc StateT verified. Each client connects and completes sendall of same valid native HealthRequest before queued readiness. Core SIGCONT occurs only after queued readiness. Actual peer PID/UID/GID, same6framehash and sendall completion are required."
+    },
+    {
+      "topic": "Passive original-code observation",
+      "source": "peer_fixture.py135–160,175–240; launcher194–228",
+      "assessment": "sys.setprofile observes original asyncio.StreamReader method codeobjects, excluding only explicit control reader; native peer_identity return captures pid/uid/gid only. No auth/reader/UID/body API patch or fabricated RootPolicy. Allowed controls sanity-check >=2readexactly calls and1health/1hubhealth; denied roles require all reader/provider calls0 and responsebytes0 (EOF/RST allowed for unread queued data)."
+    },
+    {
+      "topic": "Strict receipt and failure credit",
+      "source": "run_peer_packet.py107–256,409–425",
+      "assessment": "Exactly1terminal marker, exact6roles, sourceorigins, actualUID/PID/group/read/body/provider assertions, childraw hashes/fullcaps, all exit0, unique12PIDs, fullprivatebeforeafter and0cleanup are required. Failure/timeout/nonzero/partial/collection/INFRA cannot become six control PASS; no auto-retry."
+    },
+    {
+      "topic": "Host/container boundaries",
+      "source": "launcher259–397; pinned gate create_args330–344/source_mount347–349; common PrivateTmpfs182–189",
+      "assessment": "Reviewed-ready/fixture/plan/launcher/common/gate/1452manifest/ZIP pinned. Existing official image resolved by actual sha256 ID, no build/pull; networknone, explicitrootcontroller only, no privileged/hostnetwork/hostroot/credential mounts. Source read-only; scratch privatevolume; fixed read-only fixture/plan; output only dedicatedcacheleaf;8MiB private tmpfs. Uses unchanged official4g/6slots/gate timeout/snapshot/offlineinstall/cleanup. ActualimageID remains unknown until ROOT dispatch."
+    },
+    {
+      "topic": "Environment and output ownership",
+      "source": "peer_fixture.py438–456,528–543; launcher431–461",
+      "assessment": "Owned children receive an explicit whitelist PATH/HOME/private/LANG/LC_ALL/TZ/PYTHONUTF8/PYTHONDONTWRITEBYTECODE, isolated-no-bytecode argv; source inv before/after, stdout/stderr logs bounded/captured/hash-bound and truncation rejected. Controller/child FD extras must0; owned endpoint removed; same PID namespace scope explicit."
+    }
+  ],
+  "limits": {
+    "actual_native_Docker_UID_actions_or_tests_by_reviewer": 0,
+    "method_acceptance_pending_one_fix": true,
+    "actual_image_ID": "UNKNOWN until ROOT existing-image resolution",
+    "actual_peer_matrix_pass": false,
+    "synthetic_public_Hub_and_health_fixture": true,
+    "actual_MarketHub_or_recordedmarket_proven": false,
+    "production_Core1001_fullservice_or_RootPolicy_or_providerattestation_proven": false,
+    "crossPIDnamespace_proven": false,
+    "full_L8_Phase6_Router_or_paid_live_acceptance": false,
+    "own_NEW1_and_config_edits": 0
+  },
+  "next": "ROOT apply the bounded finally-entry Core SIGCONT change under its cache ownership, re-pin fixture/plan/ready/launcher as needed and preserve this review and old final bytes. Same method review can close by exact source delta before ROOT-only native dispatch; no actual packet run by reviewer."
+}

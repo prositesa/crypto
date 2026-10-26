@@ -11,11 +11,11 @@ from tests.unit.recon import test_compare as f
 from tests.unit.venues.test_venue_keys import permissions
 from trader_domain import recon_model as recon
 from trader_domain import venue_models as vm
-from trader_domain.contract_family import ContractVenue
-from trader_domain.exchange_models import MarginType, PositionDirection, WorkingType
+from trader_domain.contract_family import ContractFamily, ContractVenue
+from trader_domain.exchange_models import MarginType, PositionDirection, Side, WorkingType
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import HeldPosition
-from trader_domain.venue_keys import KeyVerdict
+from trader_domain.venue_keys import FindingScope, KeyReason, KeyVerdict, finding, unreported
 from trader_domain.venues import VenueId
 
 D = Decimal
@@ -166,14 +166,28 @@ def test_guard_prefix_without_sent_remains_d14() -> None:
 def test_unknown_permissions_do_not_void_live_but_funds_access_does() -> None:
     unknown = replace(
         f.read(),
-        permissions=permissions(venue=VenueId.BINANCE, trade=None, verdict=KeyVerdict.UNKNOWN),
+        permissions=permissions(
+            venue=VenueId.BINANCE,
+            trade=None,
+            verdict=KeyVerdict.UNKNOWN,
+            reasons=(unreported(FindingScope.KEY, "trade"),),
+        ),
     )
     result = recon.compare(f.local(), unknown)
     assert not result.consistent
     assert not result.void_live_authorization
     dangerous = replace(
         f.read(),
-        permissions=permissions(venue=VenueId.BINANCE, withdraw=True, verdict=KeyVerdict.FAIL),
+        permissions=permissions(
+            venue=VenueId.BINANCE,
+            withdraw=True,
+            verdict=KeyVerdict.FAIL,
+            reasons=(
+                finding(
+                    KeyReason.WITHDRAW_ENABLED, KeyVerdict.FAIL, FindingScope.FUNDS, "withdraw"
+                ),
+            ),
+        ),
     )
     result = recon.compare(f.local(), dangerous)
     assert result.halted
@@ -292,8 +306,101 @@ def test_a_guard_sent_on_another_instrument_does_not_exempt_this_order() -> None
 def test_d13_known_trade_denial_never_becomes_matching_permissions() -> None:
     read = replace(
         f.read(),
-        permissions=permissions(venue=VenueId.BINANCE, trade=False, verdict=KeyVerdict.FAIL),
+        permissions=permissions(
+            venue=VenueId.BINANCE,
+            trade=False,
+            verdict=KeyVerdict.FAIL,
+            reasons=(
+                finding(KeyReason.TRADE_NOT_ENABLED, KeyVerdict.FAIL, FindingScope.KEY, "trade"),
+            ),
+        ),
     )
     result = recon.compare(f.local(), read)
     assert not result.consistent
     assert not result.void_live_authorization
+
+
+def test_foreign_position_liquidation_drift_never_proposes_reduction() -> None:
+    """P1: equal cached/actual quantity is not evidence that Core owns exposure."""
+    actual = f.held(signed_quantity=D(1), mark_price=D(100), liquidation_price=D(60))
+    liq = recon.LiquidationFact(native.scope(), f.KEY, D(50), D("0.5"), D("0.5"))
+    read = f.read(
+        segments=(
+            f.packet(positions=f.capture((actual,))),
+            f.packet(scope=native.scope(ContractVenue.COIN_M)),
+        )
+    )
+    foreign = f.local(
+        positions=(actual,), trades=(), journal_clients=frozenset(), liquidation=(liq,)
+    )
+    result = recon.compare(foreign, read)
+    assert any(
+        v.rule is recon.DriftRule.D4 and v.kind is recon.ReconKind.DRIFT for v in result.verdicts
+    )
+    assert not any(a.kind is recon.RepairKind.LIQ_REDUCE for a in result.actions)
+
+    # A real matching active trade remains actionable and its actual stop is verified.
+    active = replace(trade(), filled_quantity=D(1))
+    protective = stop()
+    owned = f.local(
+        positions=(actual,),
+        trades=(active,),
+        liquidation=(liq,),
+        journal_clients=frozenset({f.binding(), f.binding(protective.client_id or "")}),
+        stop_facts=(stop_fact(protective),),
+    )
+    owned_read = replace(
+        read, segments=(replace(read.segments[0], algos=f.capture((protective,))), read.segments[1])
+    )
+    owned_result = recon.compare(owned, owned_read)
+    assert recon.protection_join(owned, owned_read, f.KEY).kind is recon.ProtectionKind.VERIFIED
+    assert any(
+        a.kind is recon.RepairKind.LIQ_REDUCE and a.quantity == D("0.5")
+        for a in owned_result.actions
+    )
+
+
+def test_account_projection_never_attributes_mismatched_active_trade() -> None:
+    """P2: full native scope/key/journal binding still needs family, side and current size."""
+    actual = f.held()
+    read = protected_read()
+    active = replace(trade(), filled_quantity=D(1))
+    mismatches = (
+        replace(active, entry_side=Side.SELL),
+        replace(active, filled_quantity=D(2)),
+        replace(active, family=ContractFamily.QUARTERLY_DELIVERY),
+        replace(active, filled_quantity=D(0)),
+    )
+    for unrelated in mismatches:
+        local = f.local(
+            positions=(actual,), trades=(unrelated,), journal_clients=frozenset({f.binding()})
+        )
+        result = recon.build_account_state(
+            local,
+            read,
+            projection(read, positions=(projection_fact(),)),
+            recon.compare(local, read),
+        )
+        assert result.account is not None
+        assert result.account.positions[0].quantity == D(1)
+        assert result.account.positions[0].isolated_wallet == D(25)
+        assert result.account.positions[0].trade_ref is None
+        assert result.account.positions[0].stop_price is None
+
+    protective = stop()
+    owned_read = protected_read(protective)
+    owned = f.local(
+        positions=(actual,),
+        trades=(active,),
+        journal_clients=frozenset({f.binding(), f.binding(protective.client_id or "")}),
+        stop_facts=(stop_fact(protective),),
+    )
+    result = recon.build_account_state(
+        owned,
+        owned_read,
+        projection(owned_read, positions=(projection_fact(),)),
+        recon.compare(owned, owned_read),
+    )
+    assert result.account is not None
+    assert result.account.positions[0].trade_ref == active.trade_id
+    assert result.account.positions[0].stop_price == D(90)

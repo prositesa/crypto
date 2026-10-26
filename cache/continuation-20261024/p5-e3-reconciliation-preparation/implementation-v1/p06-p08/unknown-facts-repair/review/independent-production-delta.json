@@ -1,0 +1,253 @@
+{
+  "reviewer": "/root/phase8_gemini/e2_nested_review; independent of production/test author",
+  "utc": "2026-10-26T18:28:43.303882+00:00",
+  "status": "SOURCE_DELTA_CLOSED0_TWO_UNKNOWN_FINDINGS_RESOLVED_FIXED17_PENDING_ROOT",
+  "findings": [],
+  "scope": "Only final UNKNOWN propagation delta relative2d40 and newtest-only regressionfixtures8af46. Earlier accepted67 and original22 evidence retained, not re-reviewed/re-executed. FullE3 remainsOPEN.",
+  "pins": {
+    "ready_production": "ba28b6e108d099db0d5a44cf707dd9fe8ddfd1bec6478abd3df0895076a08768",
+    "production_fix_proof": "272d5bc5e1ddfcadd40beb62cf98166cf528027d0527f6844bcdc40284435ce1",
+    "source_before": "2d40d25d6e0dc106ae44f562fcc5b67f947c1eb5ae2b72450a2c050e37657ea1",
+    "source_after": "41e96dc57e5c8b657b7c85f5e4ac70adfafc8dcf685499df318c43bb57dc1bb0",
+    "tests_held": "8af46badce95723924ca26a8dc2c393978555f573fcdcb5ae9819cd65049c247",
+    "testonly_proof": "cbb3dbbfb16e24ce5eef831b673ab58391e2d9b1220f72f5776e2d77fec2943f",
+    "prior_HOLD2_review": "1317d52365ad5886e9444e01a4a7b8ab29ed61dddbdb39dd04624e9ff91b6614",
+    "root_commit_record": {
+      "head": "fc01e463f7eeac2854f37349b1bbe4107750e3fb",
+      "native": "PENDING"
+    },
+    "root_pins_record": {
+      "tests/unit/recon/test_decisions.py": "8af46badce95723924ca26a8dc2c393978555f573fcdcb5ae9819cd65049c247",
+      "src/trader_domain/recon_model.py": "2d40d25d6e0dc106ae44f562fcc5b67f947c1eb5ae2b72450a2c050e37657ea1"
+    }
+  },
+  "resolution": [
+    {
+      "id": "E3-P06-P8-01",
+      "status": "SOURCE_RESOLVED_NATIVE_PENDING_ROOT",
+      "source": "src/trader_domain/recon_model.py",
+      "anchors": {
+        "start": 1605,
+        "end": 1639
+      },
+      "evidence": "Checks every available current/previous requiredpacket, bothstores, positions, boot/order before classifying sample-count shortage. CurrentpositionsNone without history nowreturnsNone ->publicUNKNOWN/noactions. Completeknownfirstflat stillFalse/PENDING; sufficientallflatTrue; knownnonflatFalse. Ambiguousmultiplepositions nowNone, not a fabricatedknownnonflat. Unknownlaterread is not hidden by an earlierknownnonflat. No cancellation added onUNKNOWN."
+    },
+    {
+      "id": "E3-P08-P8-02",
+      "status": "SOURCE_RESOLVED_NATIVE_PENDING_ROOT",
+      "source": "src/trader_domain/recon_model.py",
+      "anchors": {
+        "native_fields_guard_start": 1778,
+        "native_fields_guard_end": 1833,
+        "candidate_start": 1883,
+        "candidate_end": 1898,
+        "observer_start": 1901
+      },
+      "evidence": "Native observedreduce_onlyNone, algoclose_positionNone and nativetypeUNKNOWN returnNone before existingdefinite-mismatchBoolean. KnownFalse/True flags continue into unchangedBoolean, so no knownnegative becomesVERIFIED. KnownTP_MARKETcandidate selection remains asbefore; knownnonTP remains excluded. UNKNOWNtype becomes candidate only with exactscope/key/family/CIDjournal and localnativeTPrequest/currenttrade.entry_client_id relation; then returnsUNKNOWN/noNOTIFY, not a positive match. Foreign/unrelatedUNKNOWN rows stay excluded and cannotfulfil/obscure ownrequiredplan."
+    }
+  ],
+  "semantic_preservation": [
+    "No replacementwriter/INV01/newentrygate/NTC/runtimeIO/authorityflag introduced. P08 remains advisoryNOTIFY data for definite knownmissingTP only.",
+    "Foreignownership and fullnative account/instrument/CIDbindings remain unchanged. _tp_candidate compares nativefacts and does not confer authenticateddelivery/send/admission authority.",
+    "All othermodelimports/classes/validators/fields/functions and historicattribution/liquidation/project/floor/Guard/quarantine/C32void boundaries recover byteexact after reversing only3functions+1helper. EX63armed/preplace staysVOID_NOT_BUILT.",
+    "Original38testfunctions/helpers and theirassertions are ASTexact. New2functions/4literalcases match reportedgenuinebaselinewitnesses; test8af46bytes held through productionfix. No assertions or case inputs repaired after observing failures."
+  ],
+  "independent_identity": {
+    "whole_module_inverse_bytes_and_AST_exact": true,
+    "changed_functions": [
+      "_flat_confirmed",
+      "_tp_level_known",
+      "_observe_take_profits"
+    ],
+    "new_helper": [
+      "_tp_candidate"
+    ],
+    "all_other_top_level_function_AST_exact": 60,
+    "otherOWN5_actualpins_exact": [
+      {
+        "path": "tests/unit/recon/__init__.py",
+        "sha256": "65554370006609c399574bfcbfb79fbddbf78506d05dd165272a380e19506f8f"
+      },
+      {
+        "path": "tests/unit/recon/test_compare.py",
+        "sha256": "ad2443beccc0ba1b3801209ab8395a41d6daa4b2e126ea108d5c7427e3bb5900"
+      },
+      {
+        "path": "tests/unit/recon/test_decisions.py",
+        "sha256": "8af46badce95723924ca26a8dc2c393978555f573fcdcb5ae9819cd65049c247"
+      },
+      {
+        "path": "tests/unit/recon/test_quarantine.py",
+        "sha256": "d57cfbb500dccc15045759e1d751eb76fd01b47570946b1788e4feacb1956f8a"
+      },
+      {
+        "path": "tests/unit/recon/test_reconcile_properties.py",
+        "sha256": "399d06718a486c44ca2f8fd825517d84af037ac5aa2ac392c017b0d46ff642fc"
+      }
+    ],
+    "protected14_actualpins_exact": [
+      {
+        "path": "src/trader_domain/exec_machine.py",
+        "sha256": "5c7e6d3b21256fb575ab081629ddb8b8bd4c85f136124ff7f1262d8dd733ec27"
+      },
+      {
+        "path": "src/trader_domain/exec_plan.py",
+        "sha256": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e"
+      },
+      {
+        "path": "src/trader_domain/venue_models.py",
+        "sha256": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985"
+      },
+      {
+        "path": "src/trader_domain/venue_ports.py",
+        "sha256": "dfa4bcaee343214cdb55a7d5187ef6ec046aea078972cd26079c634372aa9466"
+      },
+      {
+        "path": "src/trader_domain/exec_ids.py",
+        "sha256": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945"
+      },
+      {
+        "path": "src/trader_domain/risk_inputs.py",
+        "sha256": "18fef05a79c89d6336079af7cdce2fd05cb6d8e85a34fe99d990175a3fa73462"
+      },
+      {
+        "path": "src/trader_domain/risk_ports.py",
+        "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95"
+      },
+      {
+        "path": "src/trader_domain/risk_reservations.py",
+        "sha256": "caf64bd7d89523d322c04ab76a2a95206eca53114fd69f02a466eaa4a8dc6d89"
+      },
+      {
+        "path": "src/trader_domain/venue_keys.py",
+        "sha256": "1f465c80a276ba070284b5f9f80a0e906253c471bf03e35ade26545d86d21f26"
+      },
+      {
+        "path": "src/trader_domain/risk_money.py",
+        "sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7"
+      },
+      {
+        "path": "src/trader_domain/risk_codes.py",
+        "sha256": "0d8cd710af0148e2caa97f0eadf5556fc89aef1cea53dd0fcee7c6e9a89c8c4d"
+      },
+      {
+        "path": "src/trader_domain/outcomes.py",
+        "sha256": "4d891f64acda2d171994a9b00ee34ca43abf4c5be95617c88db7c8c6b5580985"
+      },
+      {
+        "path": "src/trader_domain/guard_wire.py",
+        "sha256": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654"
+      },
+      {
+        "path": "src/trader_domain/user_events.py",
+        "sha256": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f"
+      }
+    ],
+    "effective_fixture_actualpins_exact": [
+      {
+        "path": "tests/unit/recon/test_decisions.py",
+        "sha256": "8af46badce95723924ca26a8dc2c393978555f573fcdcb5ae9819cd65049c247"
+      },
+      {
+        "path": "tests/unit/recon/test_compare.py",
+        "sha256": "ad2443beccc0ba1b3801209ab8395a41d6daa4b2e126ea108d5c7427e3bb5900"
+      },
+      {
+        "path": "tests/unit/recon/test_quarantine.py",
+        "sha256": "d57cfbb500dccc15045759e1d751eb76fd01b47570946b1788e4feacb1956f8a"
+      },
+      {
+        "path": "tests/unit/execution/test_algo_table.py",
+        "sha256": "6b6fe36aead105919a5f5effa0c6c99ced33da5560b3421243e334c1430f1f89"
+      },
+      {
+        "path": "tests/unit/execution/test_trade_table.py",
+        "sha256": "71a7f4254ad954a9366fda4ee2a066de6f975d74dc27fd8397ec79aa83cbbda9"
+      },
+      {
+        "path": "tests/unit/execution/test_venue_models.py",
+        "sha256": "ef6baa424060e81a40787b15cd106fa4c80c00fe39bb9ceaf51837742bfbd35e"
+      }
+    ],
+    "frozen_source_and_tests_equal_actualWT": true
+  },
+  "native_and_selection": {
+    "baseline_ROOT_consumed": "fc01/1439/ZIP07a1 NEW4 actual4GENUINEFAIL0PASS rawf47695cb88db8664cd30d5f091e06fbd2686327cbf52239d64531951bcf567e5 retained; reviewer did not rerun or relabel.",
+    "original22": "22PASS162bc0dcd0f983b13a84caca905372a20c4b25d7e6ccc084442f6b4bb7e58995 remains sourcebound historical evidence, not a freshwholebatch.",
+    "first_fixed17": "ROOT firstFIXED17 pending at source review:4new+13actualaffected cases. No outcome inferred from static/source closure.",
+    "effective_inputs_and_counts": [
+      {
+        "selector": "tests/unit/recon/test_decisions.py::test_p06_missing_current_positions_without_history_is_unknown_not_pending",
+        "case_candidates": 1,
+        "effective_input_qualification": "NEW actual baseline FAIL: no previous samples and positionsNone; current unknown must win before shortage",
+        "independent_literal_count": 1
+      },
+      {
+        "selector": "tests/unit/recon/test_decisions.py::test_p08_bound_unknown_native_conditional_fact_never_becomes_missing",
+        "case_candidates": 3,
+        "effective_input_qualification": "NEW actual baseline FAIL: native reduce_onlyNone / close_positionNone / bound native typeUNKNOWN; noNOTIFY",
+        "independent_literal_count": 3
+      },
+      {
+        "selector": "tests/unit/recon/test_decisions.py::test_p06_two_complete_flat_reads_cancel_only_owned_stop_by_native_id",
+        "case_candidates": 1,
+        "effective_input_qualification": "Known complete firstflat stays PENDING, secondflat native ORDER/ALGO by-ID cleanup retained; explicit18/20s data",
+        "independent_literal_count": 1
+      },
+      {
+        "selector": "tests/unit/recon/test_decisions.py::test_p06_unknown_required_read_never_counts_as_flat",
+        "case_candidates": 3,
+        "effective_input_qualification": "Prior/current positions/orders/algos unknown with available history must stay unknown/noactions",
+        "independent_literal_count": 3
+      },
+      {
+        "selector": "tests/unit/recon/test_decisions.py::test_p06_nonflat_sample_resets_consecutive_flat_evidence",
+        "case_candidates": 1,
+        "effective_input_qualification": "Known nonflat latest history must not count stale earlier flat sample",
+        "independent_literal_count": 1
+      },
+      {
+        "selector": "tests/unit/recon/test_decisions.py::test_p08_required_missing_tp_notifies_without_stop_breach_or_new_entry_gate",
+        "case_candidates": 1,
+        "effective_input_qualification": "Known successful empty TP stores remain MISSING_TP/NOTIFY only; valid stop and consistent account unchanged",
+        "independent_literal_count": 1
+      },
+      {
+        "selector": "tests/unit/recon/test_decisions.py::test_p08_exact_current_native_tp_level_is_observed_once",
+        "case_candidates": 1,
+        "effective_input_qualification": "Fully known bound actual native TP still VERIFIED; single store/id covers one level only",
+        "independent_literal_count": 1
+      },
+      {
+        "selector": "tests/unit/recon/test_decisions.py::test_p08_unknown_evidence_never_becomes_missing_or_verified",
+        "case_candidates": 4,
+        "effective_input_qualification": "Existing failedstore/missinglink/unknownstatus/wrongtrade branches remain UNKNOWN",
+        "independent_literal_count": 4
+      },
+      {
+        "selector": "tests/unit/recon/test_decisions.py::test_p08_foreign_tp_cannot_fulfil_current_owned_native_plan",
+        "case_candidates": 1,
+        "effective_input_qualification": "Known foreign TP remains negative; unrelated rows cannot fulfil or obscure required own plan",
+        "independent_literal_count": 1
+      },
+      {
+        "selector": "tests/unit/recon/test_decisions.py::test_p08_normal_tp_needs_actual_missing_conditional_fields",
+        "case_candidates": 1,
+        "effective_input_qualification": "Known normal TP missing actual fields staysUNKNOWN; supplied native fields stillVERIFIED",
+        "independent_literal_count": 1
+      }
+    ],
+    "selection_qualification": "Freshcontrols cover complete/unknown/nonflatreads, knownmissingnotify, knownTPpositive/oneuse, priorunknownstore/link/status/wrongtrade, foreignnegative and normalnativeconditionalfacts. Scope justified by changedinputbehaviour, not unchangedtestAST alone."
+  },
+  "static": "SavedactualWT changedsource1 Ruff/format/mypyGREEN matched; no rerun by reviewer.",
+  "remaining": "ROOT actualfixed17 verdict/result binding and remaining E3case/property/mutation/fullgate/merge/runtime/release/deployment obligations stayOPEN. Source-only closure of1317HOLD2 is not fullE3/Phase5 acceptance.",
+  "actions": {
+    "source_edits": 0,
+    "native_Docker_product_imports": 0,
+    "Git_HANDOFF_memory": 0,
+    "provider_router_external_messages": 0,
+    "writes": [
+      "canonical unknown-facts-repair/review/independent-production-delta.json only"
+    ]
+  }
+}

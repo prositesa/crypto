@@ -1,0 +1,313 @@
+{
+  "ast_expected_new_cases": 112,
+  "ast_os_attributes": [
+    "lstat"
+  ],
+  "final_assertion_count": 26,
+  "format": 1,
+  "frozen_copy_matches_actual_worktree": true,
+  "head": "c2a8b716d1e0cde5c7b8cc3293169258353fc599",
+  "initial_assertions_preserved": 24,
+  "native_collection_or_pass_credit": 0,
+  "owned_source": {
+    "src/trader_harness/providers/claude/__init__.py": "e3afbbc25961950559000ce6de5e8454cd8ac29777c4df54b8dbf54aa8b9c312",
+    "src/trader_harness/providers/claude/prep.py": "759ba4d669aef57d4b4c3bd9eda8792b3cfed7a5af5077ffda575da01b0cafc6",
+    "tests/unit/brain/test_prep_claude.py": "9e519f331a0ee3fa26721447f4870ca851fdb687938c1cdd6fbd90487e755c39"
+  },
+  "planned_cases": [
+    {
+      "ast_expected_cases": 1,
+      "test": "test_reuses_captured_path_and_the_pinned_b5_static_environment"
+    },
+    {
+      "ast_expected_cases": 9,
+      "test": "test_ancestor_kind_and_known_owner"
+    },
+    {
+      "ast_expected_cases": 7,
+      "test": "test_untrusted_writable_or_special_ancestor_is_refused"
+    },
+    {
+      "ast_expected_cases": 8,
+      "test": "test_private_directory_kind_and_known_owner"
+    },
+    {
+      "ast_expected_cases": 9,
+      "test": "test_account_directories_require_exact_private_mode"
+    },
+    {
+      "ast_expected_cases": 9,
+      "test": "test_sign_in_entry_kind_and_known_owner"
+    },
+    {
+      "ast_expected_cases": 9,
+      "test": "test_sign_in_entry_never_accepts_extra_permissions"
+    },
+    {
+      "ast_expected_cases": 8,
+      "test": "test_static_toggle_refuses_before_lstat"
+    },
+    {
+      "ast_expected_cases": 6,
+      "test": "test_environment_must_name_the_explicit_account_home"
+    },
+    {
+      "ast_expected_cases": 7,
+      "test": "test_reuses_forbidden_environment_rule_without_echoing_values"
+    },
+    {
+      "ast_expected_cases": 3,
+      "test": "test_invalid_declared_owner_refuses_before_lstat"
+    },
+    {
+      "ast_expected_cases": 3,
+      "test": "test_relative_root_and_traversal_home_refuse_before_lstat"
+    },
+    {
+      "ast_expected_cases": 1,
+      "test": "test_root_home_refuses_before_lstat"
+    },
+    {
+      "ast_expected_cases": 2,
+      "test": "test_only_lstats_in_trusted_path_order_and_never_opens_or_follows"
+    },
+    {
+      "ast_expected_cases": 14,
+      "test": "test_no_descendant_access_beyond_the_first_refused_entry"
+    },
+    {
+      "ast_expected_cases": 4,
+      "test": "test_unavailable_metadata_refuses_without_echoing_diagnostics"
+    },
+    {
+      "ast_expected_cases": 4,
+      "test": "test_lstat_preserves_entry_kind_mode_and_owner"
+    },
+    {
+      "ast_expected_cases": 7,
+      "test": "test_ancestor_traversal_does_not_assume_unverified_group_membership"
+    },
+    {
+      "ast_expected_cases": 1,
+      "test": "test_nul_home_refuses_before_lstat"
+    }
+  ],
+  "planned_test_functions": 19,
+  "prep_imports": [
+    "os",
+    "stat",
+    "collections.abc",
+    "dataclasses",
+    "pathlib",
+    "typing",
+    "trader_domain.brain_specs"
+  ],
+  "retained": [
+    {
+      "matches_base_blob": true,
+      "path": "src/trader_domain/brain_cli.py",
+      "sha256": "89712c7b69666fb12337461cdfd1081270d3c0a3a0e47aa3cea1081d86907118"
+    },
+    {
+      "matches_base_blob": true,
+      "path": "src/trader_domain/brain_specs.py",
+      "sha256": "4ab96215ffdf05c0fe8f51e1c647bdf5aa295f27b55ba1bef7a37577d8535ce9"
+    },
+    {
+      "matches_base_blob": true,
+      "path": "src/trader_domain/brain_outputs.py",
+      "sha256": "7cc1f81ee33602b6268bc1b43fb060251cc18bd11722d1ad241958601381f759"
+    },
+    {
+      "matches_base_blob": true,
+      "path": "src/trader_domain/brain_wire.py",
+      "sha256": "5c128a457dbe77106df1c72ade443838147e1816bfbe91b2b59028b530119855"
+    },
+    {
+      "matches_base_blob": true,
+      "path": "src/trader_harness/supervisor/runner.py",
+      "sha256": "8b4bde5d36ceba42b4ce5af6344cbcde9a579e3616032908e2bddf1aed0c427f"
+    },
+    {
+      "matches_base_blob": true,
+      "path": "src/trader_harness/supervisor/attest_client.py",
+      "sha256": "c7f16f74601a7085fe59e69dca67aa11d682fa3f1fb7845de355f29f798174c3"
+    },
+    {
+      "matches_base_blob": true,
+      "path": "src/trader_harness/supervisor/link.py",
+      "sha256": "1f9d89c4e4887eef06389583bebfaade58d7d275cb92393f257302a61b0e12e8"
+    },
+    {
+      "matches_base_blob": true,
+      "path": "src/trader_harness/supervisor/env.py",
+      "sha256": "a63af78115ebfa17e335b62be75a2b1826e35253408740826e07f9223c22c316"
+    },
+    {
+      "matches_base_blob": true,
+      "path": "src/trader_harness/providers/chatgpt/prep.py",
+      "sha256": "b8ed8345628fcaf2ee82722b3d3cefc8a27effdcf9b8a99b62ed8a25100b8f82"
+    },
+    {
+      "matches_base_blob": true,
+      "path": "src/trader_harness/providers/grok/prep.py",
+      "sha256": "938dafff9912f9594166b04cf466fd43b800f44e3b483ddd1ef448d958229160"
+    },
+    {
+      "matches_base_blob": true,
+      "path": "src/trader/agent/brain/journal.py",
+      "sha256": "f7fdcf16ef3877afd17817023dd3f7d4b2afc90dca0014d4c02b905835de4cfc"
+    },
+    {
+      "matches_base_blob": true,
+      "path": "src/trader/agent/brain/providers_state.py",
+      "sha256": "3cd736be68b8f265ecd18443ca07272882f1e9ea183da54fcb1a3396dda45234"
+    },
+    {
+      "matches_base_blob": true,
+      "path": "src/trader_safebox/attestd/data/deciders.toml",
+      "sha256": "c7cbf963025510fc72314275c960d308eff6743dd907d62c132b5849b63e3c61"
+    },
+    {
+      "matches_base_blob": true,
+      "path": "tests/fixtures/brain/claude_cli/k01-status-signed-in.json",
+      "sha256": "332863a4a168f4584467175e115d73482b9dda72b537240d59f3ed994932c266"
+    },
+    {
+      "matches_base_blob": true,
+      "path": "tests/fixtures/brain/claude_cli/k02-version.json",
+      "sha256": "1422a532d9ade0f0b520f378784371085958df47ff04213dc349d7a8bc30c548"
+    },
+    {
+      "matches_base_blob": true,
+      "path": "tests/fixtures/brain/claude_cli/s01-schema-valid.json",
+      "sha256": "421394e3a139e1f97bf7496ad78ab1b1b1619af71e7c21caee013643f4fbf02e"
+    },
+    {
+      "matches_base_blob": true,
+      "path": "tests/fixtures/brain/claude_cli/s02-schema-unsatisfiable.json",
+      "sha256": "9f47efc020d6e8f37a76d6db1e9ec2ce83a3f20e5bb31f18d3c6f072ce2572cc"
+    },
+    {
+      "matches_base_blob": true,
+      "path": "tests/fixtures/brain/claude_cli/s03-empty-stdout.json",
+      "sha256": "661733d2538d568af934359fbd5260da5a28b31f7bceb6bf32ab559d17c3db82"
+    },
+    {
+      "matches_base_blob": true,
+      "path": "tests/fixtures/brain/claude_cli/s04-exit-zero-failure.json",
+      "sha256": "0d3c81a2e85d1e8a465d9df02693229094cc9210dad7c78438bd54806444d64f"
+    },
+    {
+      "matches_base_blob": true,
+      "path": "tests/fixtures/brain/claude_cli/s05-nonzero-exit-with-answer.json",
+      "sha256": "4e7c1fe72ea7d903d252466c33205a293479127f44d4e5239cbb9580a8bc17dd"
+    },
+    {
+      "matches_base_blob": true,
+      "path": "tests/fixtures/brain/claude_cli/s06-answer-only-in-text.json",
+      "sha256": "2b0256d2608c3fc63932b41fc26f93878130cb6bbbaab17ec33b992099af1830"
+    },
+    {
+      "matches_base_blob": true,
+      "path": "tests/fixtures/brain/claude_cli/s07-truncated-stream.json",
+      "sha256": "a8a6650b409345b8805034505a74c1763d90f67c7a59be3b658bd3526ed1c5e0"
+    },
+    {
+      "matches_base_blob": true,
+      "path": "tests/fixtures/brain/claude_cli/s08-two-results.json",
+      "sha256": "e857438e5a2572f10e15898f87e5770d390b8bbf377c80e5da0d78d7ecfd2080"
+    },
+    {
+      "matches_base_blob": true,
+      "path": "tests/fixtures/brain/claude_cli/s09-tool-enabled.json",
+      "sha256": "1d27ccfff87fcad4c55697ba785298eacccc5a994778200c274033456a7b31ec"
+    },
+    {
+      "matches_base_blob": true,
+      "path": "tests/fixtures/brain/claude_cli/s10-signed-out-call.json",
+      "sha256": "de9ea7c1a41778ae97124b4d9a1c27c5b0a643c281247f88aa774ead021e5de0"
+    },
+    {
+      "matches_base_blob": true,
+      "path": "tests/fixtures/brain/claude_cli/s11-signed-out-status.json",
+      "sha256": "5b5ac5fbf0fbdcddd0673366f020d9824c538b71236185fe17cdb87660407cc9"
+    },
+    {
+      "matches_base_blob": true,
+      "path": "tests/fixtures/brain/claude_cli/s12-version-mismatch.json",
+      "sha256": "63b97e0b521543dd6244262c32bcaa0f7b664a9775b39f3a20c1ac3781eb4105"
+    },
+    {
+      "matches_base_blob": true,
+      "path": "tests/fixtures/brain/claude_cli/s13-quota-with-reset.json",
+      "sha256": "7955ec4cae983b0831497fadf9dc1129328f8d02d6384e9fe6e3133b87f5c9e9"
+    },
+    {
+      "matches_base_blob": true,
+      "path": "tests/fixtures/brain/claude_cli/s14-quota-no-reset.json",
+      "sha256": "96b1c005befce505978d0fc4312d696973226c248c7f974c3cd5b8ccd2f970cd"
+    },
+    {
+      "matches_base_blob": true,
+      "path": "tests/fixtures/brain/claude_cli/s15-server-throttle.json",
+      "sha256": "836ed244fa8c13cd9d9cc763cd5f3d5681fb5b11518b799469b5d8276ece479e"
+    },
+    {
+      "matches_base_blob": true,
+      "path": "tests/fixtures/brain/claude_cli/s16-model-refused.json",
+      "sha256": "a8eb093944a252048790478b95b4821b5a85f5e16e9b1c3f2e90ac4df7ed1705"
+    },
+    {
+      "matches_base_blob": true,
+      "path": "tests/fixtures/brain/claude_cli/s17-overloaded.json",
+      "sha256": "2435aafb73faaf1af3a0b7c9cef5c83e2992b99344574c3b93ebfc99217a363f"
+    },
+    {
+      "matches_base_blob": true,
+      "path": "tests/fixtures/brain/claude_cli/s18-deadline-stop.json",
+      "sha256": "36113b89530532dbb8b728bad2f215399857734ce825bca9d763e05a2667196b"
+    },
+    {
+      "matches_base_blob": true,
+      "path": "tests/fixtures/brain/claude_cli/s19-cancelled.json",
+      "sha256": "84b89c5e00024959928c86b0ee416f69b6fa176b9770b5365c16f32a9b0c5085"
+    },
+    {
+      "matches_base_blob": true,
+      "path": "tests/fixtures/brain/claude_cli/s20-memory-cap.json",
+      "sha256": "e371bc131790b7b508103b0f54ddc907677fb72d93429db0b2b4ef0f7b42262a"
+    },
+    {
+      "matches_base_blob": true,
+      "path": "tests/fixtures/brain/claude_cli/s21-output-cap.json",
+      "sha256": "5ea240ef5f9b400219900b599a361d52ea65085780b27ddd2262a7bc10fd9dc1"
+    },
+    {
+      "matches_base_blob": true,
+      "path": "tests/fixtures/brain/claude_cli/s22-not-executable.json",
+      "sha256": "b5c2b5027f33e25fc42a8fca089713acef85eba333a91be5ecb8ede682f7bc0e"
+    },
+    {
+      "matches_base_blob": true,
+      "path": "tests/fixtures/brain/claude_cli/s23-crash-signal.json",
+      "sha256": "96abb345a354169d26da0a1f41c0d25fcc001ff8f4d6a400f4079aa0976192a9"
+    },
+    {
+      "matches_base_blob": true,
+      "path": "tests/fixtures/brain/claude_cli/s24-invalid-flag.json",
+      "sha256": "472f07115fed9f1a5aa950bc7e681c554f941abf8c7d530403611204104bfc00"
+    },
+    {
+      "matches_base_blob": true,
+      "path": "tests/fixtures/brain/claude_cli/s25-auth-method-refused.json",
+      "sha256": "3f7fecd1c0f716e231181d3372f85be0dc037c4c12f4ef46195c4e82eb0fcc0a"
+    },
+    {
+      "matches_base_blob": true,
+      "path": "tests/fixtures/brain/claude_cli/s26-unknown-error.json",
+      "sha256": "bf2c20d23ede1542a90170d0b7b62097d1c03998c398d61838b93c1d5fd62596"
+    }
+  ],
+  "retained_count": 41
+}

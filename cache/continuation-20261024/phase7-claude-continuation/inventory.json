@@ -1,0 +1,200 @@
+{
+  "first_missing_packet": [
+    "src/trader_harness/providers/claude/__init__.py",
+    "src/trader_harness/providers/claude/prep.py",
+    "tests/unit/brain/test_prep_claude.py"
+  ],
+  "format": 1,
+  "phase": "M84 Phase7 Claude provider",
+  "plan_mapping": "B5/B6 plus amendments; B13 itself is Codex/Grok/Copilot",
+  "pre_call_contract": [
+    "metadata only via lstat",
+    "absolute nontraversing home",
+    "root-or-account-owned nonwritable traversable ancestor directories",
+    "owned0700 account home/config",
+    "regular owned0600/0400 sign-in entry",
+    "explicit HOME/CLAUDE_CONFIG_DIR",
+    "retained B5 static toggles and forbidden env predicate"
+  ],
+  "remaining_dependencies": [
+    "ROOT-only scope_brain EARLY_BRAIN_PACKAGES Claude row and test_prep_grok exact-set update",
+    "first native test of only the new test_prep_claude.py plus affected ROOT metadata checks",
+    "integrated independent review and whole authoritative gates on exact source before merge",
+    "privileged backend invocation under AMENDMENT6: runners brn1131 must not inspect ai1101 credential home",
+    "actual file custody/race closure, profile/tree release pins, frozen environment/argv and timeout enforcement remain privileged obligations",
+    "production UID/account/context/generation identity and B6/B7/B11/IMAGE release/trust path remain open",
+    "portal official sign-in/account metadata/disable-ack integration, runtime launch and required router release remain open",
+    "no current router writes while away; no LIVE/paid requests/login/credential content access"
+  ],
+  "retained_claude_fixture_count": 28,
+  "retained_fixture_summary": [
+    {
+      "path": "tests/fixtures/brain/claude_cli/k01-status-signed-in.json",
+      "provenance": "CAPTURED",
+      "scenario": "K01",
+      "sha256": "332863a4a168f4584467175e115d73482b9dda72b537240d59f3ed994932c266"
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/k02-version.json",
+      "provenance": "CAPTURED",
+      "scenario": "K02",
+      "sha256": "1422a532d9ade0f0b520f378784371085958df47ff04213dc349d7a8bc30c548"
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s01-schema-valid.json",
+      "provenance": "CAPTURED",
+      "scenario": "S01",
+      "sha256": "421394e3a139e1f97bf7496ad78ab1b1b1619af71e7c21caee013643f4fbf02e"
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s02-schema-unsatisfiable.json",
+      "provenance": "CAPTURED",
+      "scenario": "S02",
+      "sha256": "9f47efc020d6e8f37a76d6db1e9ec2ce83a3f20e5bb31f18d3c6f072ce2572cc"
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s03-empty-stdout.json",
+      "provenance": "SYNTHETIC",
+      "scenario": "S03",
+      "sha256": "661733d2538d568af934359fbd5260da5a28b31f7bceb6bf32ab559d17c3db82"
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s04-exit-zero-failure.json",
+      "provenance": "SYNTHETIC",
+      "scenario": "S04",
+      "sha256": "0d3c81a2e85d1e8a465d9df02693229094cc9210dad7c78438bd54806444d64f"
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s05-nonzero-exit-with-answer.json",
+      "provenance": "SYNTHETIC",
+      "scenario": "S05",
+      "sha256": "4e7c1fe72ea7d903d252466c33205a293479127f44d4e5239cbb9580a8bc17dd"
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s06-answer-only-in-text.json",
+      "provenance": "SYNTHETIC",
+      "scenario": "S06",
+      "sha256": "2b0256d2608c3fc63932b41fc26f93878130cb6bbbaab17ec33b992099af1830"
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s07-truncated-stream.json",
+      "provenance": "SYNTHETIC",
+      "scenario": "S07",
+      "sha256": "a8a6650b409345b8805034505a74c1763d90f67c7a59be3b658bd3526ed1c5e0"
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s08-two-results.json",
+      "provenance": "SYNTHETIC",
+      "scenario": "S08",
+      "sha256": "e857438e5a2572f10e15898f87e5770d390b8bbf377c80e5da0d78d7ecfd2080"
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s09-tool-enabled.json",
+      "provenance": "SYNTHETIC",
+      "scenario": "S09",
+      "sha256": "1d27ccfff87fcad4c55697ba785298eacccc5a994778200c274033456a7b31ec"
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s10-signed-out-call.json",
+      "provenance": "CAPTURED",
+      "scenario": "S10",
+      "sha256": "de9ea7c1a41778ae97124b4d9a1c27c5b0a643c281247f88aa774ead021e5de0"
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s11-signed-out-status.json",
+      "provenance": "CAPTURED",
+      "scenario": "S11",
+      "sha256": "5b5ac5fbf0fbdcddd0673366f020d9824c538b71236185fe17cdb87660407cc9"
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s12-version-mismatch.json",
+      "provenance": "SYNTHETIC",
+      "scenario": "S12",
+      "sha256": "63b97e0b521543dd6244262c32bcaa0f7b664a9775b39f3a20c1ac3781eb4105"
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s13-quota-with-reset.json",
+      "provenance": "SYNTHETIC",
+      "scenario": "S13",
+      "sha256": "7955ec4cae983b0831497fadf9dc1129328f8d02d6384e9fe6e3133b87f5c9e9"
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s14-quota-no-reset.json",
+      "provenance": "SYNTHETIC",
+      "scenario": "S14",
+      "sha256": "96b1c005befce505978d0fc4312d696973226c248c7f974c3cd5b8ccd2f970cd"
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s15-server-throttle.json",
+      "provenance": "SYNTHETIC",
+      "scenario": "S15",
+      "sha256": "836ed244fa8c13cd9d9cc763cd5f3d5681fb5b11518b799469b5d8276ece479e"
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s16-model-refused.json",
+      "provenance": "SYNTHETIC",
+      "scenario": "S16",
+      "sha256": "a8eb093944a252048790478b95b4821b5a85f5e16e9b1c3f2e90ac4df7ed1705"
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s17-overloaded.json",
+      "provenance": "SYNTHETIC",
+      "scenario": "S17",
+      "sha256": "2435aafb73faaf1af3a0b7c9cef5c83e2992b99344574c3b93ebfc99217a363f"
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s18-deadline-stop.json",
+      "provenance": "SYNTHETIC",
+      "scenario": "S18",
+      "sha256": "36113b89530532dbb8b728bad2f215399857734ce825bca9d763e05a2667196b"
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s19-cancelled.json",
+      "provenance": "SYNTHETIC",
+      "scenario": "S19",
+      "sha256": "84b89c5e00024959928c86b0ee416f69b6fa176b9770b5365c16f32a9b0c5085"
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s20-memory-cap.json",
+      "provenance": "SYNTHETIC",
+      "scenario": "S20",
+      "sha256": "e371bc131790b7b508103b0f54ddc907677fb72d93429db0b2b4ef0f7b42262a"
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s21-output-cap.json",
+      "provenance": "SYNTHETIC",
+      "scenario": "S21",
+      "sha256": "5ea240ef5f9b400219900b599a361d52ea65085780b27ddd2262a7bc10fd9dc1"
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s22-not-executable.json",
+      "provenance": "SYNTHETIC",
+      "scenario": "S22",
+      "sha256": "b5c2b5027f33e25fc42a8fca089713acef85eba333a91be5ecb8ede682f7bc0e"
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s23-crash-signal.json",
+      "provenance": "SYNTHETIC",
+      "scenario": "S23",
+      "sha256": "96abb345a354169d26da0a1f41c0d25fcc001ff8f4d6a400f4079aa0976192a9"
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s24-invalid-flag.json",
+      "provenance": "CAPTURED",
+      "scenario": "S24",
+      "sha256": "472f07115fed9f1a5aa950bc7e681c554f941abf8c7d530403611204104bfc00"
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s25-auth-method-refused.json",
+      "provenance": "SYNTHETIC",
+      "scenario": "S25",
+      "sha256": "3f7fecd1c0f716e231181d3372f85be0dc037c4c12f4ef46195c4e82eb0fcc0a"
+    },
+    {
+      "path": "tests/fixtures/brain/claude_cli/s26-unknown-error.json",
+      "provenance": "SYNTHETIC",
+      "scenario": "S26",
+      "sha256": "bf2c20d23ede1542a90170d0b7b62097d1c03998c398d61838b93c1d5fd62596"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+--- a/tests/unit/service/test_server.py
++++ b/tests/unit/service/test_server.py
+@@ -521,3 +521,47 @@
+         assert not path.exists()
+ 
+     asyncio.run(case())
++
++
++def test_live_socket_arriving_after_prepare_is_never_unlinked_by_start(
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    """Real kernel listener arrives after the checked absence; no peer/auth seam is patched."""
++
++    async def case() -> None:
++        path = tmp_path / "core.sock"
++        service = server.CoreServer(FakePublicHub(), health, path=path, socket_gid=os.getgid())
++        prepare = server.CoreServer._prepare_path
++        listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
++        arrived: list[os.stat_result] = []
++
++        async def install_after_check(owner: server.CoreServer) -> None:
++            await prepare(owner)
++            listener.bind(str(path))
++            listener.listen(1)
++            arrived.append(path.lstat())
++
++        monkeypatch.setattr(server.CoreServer, "_prepare_path", install_after_check)
++        try:
++            with pytest.raises(OSError, match=r"in use|exists|live"):
++                await service.start()
++            assert len(arrived) == 1
++            original = arrived[0]
++            current = path.lstat()
++            assert (current.st_dev, current.st_ino) == (original.st_dev, original.st_ino)
++            assert stat.S_ISSOCK(current.st_mode)
++            assert listener.getsockopt(socket.SOL_SOCKET, socket.SO_ACCEPTCONN) == 1
++            await service.close()
++            current = path.lstat()
++            assert (current.st_dev, current.st_ino) == (original.st_dev, original.st_ino)
++        finally:
++            await service.close()
++            listener.close()
++            if arrived and path.exists():
++                current = path.lstat()
++                original = arrived[0]
++                if (current.st_dev, current.st_ino) == (original.st_dev, original.st_ino):
++                    path.unlink()
++
++    asyncio.run(case())

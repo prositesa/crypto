@@ -1,0 +1,13 @@
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\service\test_server.py:547:47
+    |
+545 |         monkeypatch.setattr(server.CoreServer, "_prepare_path", install_after_check)
+546 |         try:
+547 |             with pytest.raises(OSError, match="in use|exists|live"):
+    |                                               ^^^^^^^^^^^^^^^^^^^^
+548 |                 await service.start()
+549 |             assert len(arrived) == 1
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+Found 1 error.

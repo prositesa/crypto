@@ -1,0 +1,18 @@
+{
+  "finding": "L8-IPC-R1",
+  "source_edit": "APPEND1TESTONLY",
+  "old_module_body_nodes_exact": 42,
+  "old_test_functions_exact": 13,
+  "new_test_functions": 1,
+  "producer_held_sha256": "ec1f7c4ddf8ef131748641708613bb7069710d76c2dc2e887c4a56ab22f27d8f",
+  "test_sha256": "0d81aa2f33ee18d64d2c110a477b187a0d7d936253dd90b6f2a9fa639a6c9319",
+  "source_prefix_bytes_exact": true,
+  "test": "Actual original _prepare_path runs, then same UID/GID holds a real listening AF_UNIX socket before start bind. No auth/request patch. Expect OSError/native address-in-use, original socket inode/path remains through failed service close. Finally remove only same owned test inode.",
+  "expected_old_producer": "pytest CALL DID_NOT_RAISE; asyncio path= removes/rebinds arriving live socket",
+  "static_final_sha256": "ae7493050e696dea6417875c49f81d0f632aed3efaa021d5626f7ab692c39fce",
+  "native_runs": 0,
+  "old_source_test_functions": 13,
+  "old_source_parametrized_cases": 24,
+  "all_old24_cases_AST_exact": true,
+  "counter_qualification": "13old top-level test functions expand to24cases; every original modulebody AST node is exact. No pytest collection/native claimed."
+}

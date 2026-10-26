@@ -1,0 +1,47 @@
+[
+  {
+    "name": "format",
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "tests/unit/service/test_server.py"
+    ],
+    "exit_code": 0,
+    "output": "1 file reformatted\n"
+  },
+  {
+    "name": "ruff",
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "tests/unit/service/test_server.py"
+    ],
+    "exit_code": 1,
+    "output": "pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw\n   --> tests\\unit\\service\\test_server.py:547:47\n    |\n545 |         monkeypatch.setattr(server.CoreServer, \"_prepare_path\", install_after_check)\n546 |         try:\n547 |             with pytest.raises(OSError, match=\"in use|exists|live\"):\n    |                                               ^^^^^^^^^^^^^^^^^^^^\n548 |                 await service.start()\n549 |             assert len(arrived) == 1\n    |\nhelp: Use a raw string or `re.escape()` to make the intention explicit\n\nFound 1 error.\n"
+  },
+  {
+    "name": "formatcheck",
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "tests/unit/service/test_server.py"
+    ],
+    "exit_code": 0,
+    "output": "1 file already formatted\n"
+  },
+  {
+    "name": "mypy",
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-m",
+      "mypy",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-core-service\\ipc\\r1-live-bind-race\\test-only\\mypy-cache",
+      "tests/unit/service/test_server.py"
+    ],
+    "exit_code": 0,
+    "output": "Success: no issues found in 1 source file\n"
+  }
+]

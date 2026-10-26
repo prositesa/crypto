@@ -1,0 +1,14 @@
+{
+  "status": "FROZEN_TEST_ONLY_READY_FOR_ROOT_FIRST_BASELINE_NO_PRODUCER_FIX",
+  "finding": "L8-IPC-R1",
+  "path": "tests/unit/service/test_server.py",
+  "sha256": "0d81aa2f33ee18d64d2c110a477b187a0d7d936253dd90b6f2a9fa639a6c9319",
+  "producer_held_sha256": "ec1f7c4ddf8ef131748641708613bb7069710d76c2dc2e887c4a56ab22f27d8f",
+  "proof_sha256": "b808c44e28a28e039a191ef58a380f4caad87ce013580a2e99cbe0269ddf2325",
+  "static_result_sha256": "ae7493050e696dea6417875c49f81d0f632aed3efaa021d5626f7ab692c39fce",
+  "patch_sha256": "bc39f30610b3ee97005e4fc9fb9e56db28432ae362c397cb63454c5a662e4960",
+  "selector": "tests/unit/service/test_server.py::test_live_socket_arriving_after_prepare_is_never_unlinked_by_start",
+  "all_old24_tests_AST_exact": false,
+  "native_runs": 0,
+  "ROOT_next": "Freeze source coherently and run FIRST newselector only; preserve expected pre-repair CALL failure, then explicitly release producer repair."
+}

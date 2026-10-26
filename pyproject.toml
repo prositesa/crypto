@@ -98,6 +98,7 @@ include = ["trader", "trader.*", "trader_*"]
 
 [tool.setuptools.package-data]
 "*" = ["py.typed"]
+"trader.store" = ["migrations/*.sql"]
 
 # ---------------------------------------------------------------------------
 # ruff

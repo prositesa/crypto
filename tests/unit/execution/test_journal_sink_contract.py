@@ -4,14 +4,19 @@ E4/E5 append real sinks to sink_factory and add their own native fsync/crash pro
 Neither this fake nor successful method return is an implementation of that I/O.
 """
 
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import replace
 from decimal import Decimal
+from pathlib import Path
 from typing import Literal
 
 import pytest
 
 from tests.unit.execution.test_journal_model import make_key, make_record
+from trader.store import core_database_settings
+from trader.store.journal_db import DbJournal
+from trader.store.writer_thread import WriterThread
+from trader_domain.clock import ManualClock
 from trader_domain.exec_ids import DispatchKey
 from trader_domain.exec_journal import (
     DispatchRecord,
@@ -73,10 +78,28 @@ class MemoryJournal:
         return frozenset(self.records)
 
 
-@pytest.fixture(params=[MemoryJournal])
-def sink_factory(request: pytest.FixtureRequest) -> Callable[[], JournalSink]:
-    factory: Callable[[], JournalSink] = request.param
-    return factory
+@pytest.fixture(params=[MemoryJournal, "DbJournal"])
+def sink_factory(
+    request: pytest.FixtureRequest, tmp_path: Path
+) -> Iterator[Callable[[], JournalSink]]:
+    owners: list[WriterThread] = []
+
+    def factory() -> JournalSink:
+        if request.param != "DbJournal":
+            return MemoryJournal()
+        directory = tmp_path / str(len(owners))
+        directory.mkdir()
+        owner = WriterThread(
+            core_database_settings(directory, busy_timeout_ms=500), ManualClock(1_000_000_000)
+        )
+        owners.append(owner)
+        return DbJournal(owner, timeout_ms=500)
+
+    try:
+        yield factory
+    finally:
+        for owner in owners:
+            owner.close()
 
 
 def test_sink_reservation_is_key_idempotent_and_load_keys_is_a_detached_fence(

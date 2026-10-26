@@ -1,0 +1,13 @@
+{
+  "tool": "ruff",
+  "command": [
+    "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+    "check",
+    "--no-cache",
+    "tests/unit/execution/test_native_verdict_inputs.py"
+  ],
+  "exit_code": 1,
+  "source_sha256": "8d849e4a9e6b23a8049210e82177a181ee7e49155dbbe2adcc9dfb78f0b176ff",
+  "stdout": "pytest-warns-with-multiple-statements: `pytest.warns()` block should contain a single simple statement\n   --> tests\\unit\\execution\\test_native_verdict_inputs.py:150:5\n    |\n148 |       assert own.approval.verdict_hash == original_hash\n149 |       object.__setattr__(candidate, \"approved_quantity\", native_text)\n150 | /     with pytest.warns(UserWarning, match=\"Pydantic serializer warnings:\") as emitted:\n151 | |         assert candidate.verdict_hash == original_hash\n152 | |         assert len(emitted) == 1\n153 | |         assert \"field_name='approved_quantity'\" in str(emitted[0].message)\n154 | |         with pytest.raises(ValueError, match=r\"E2_|validation error\"):\n155 | |             replace(own, verdict=candidate)\n156 | |         assert len(emitted) == 1, \"native refusal must precede invalid-value serialization\"\n    | |___________________________________________________________________________________________^\n\nFound 1 error.\n",
+  "stderr": ""
+}

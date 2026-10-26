@@ -1,0 +1,15 @@
+pytest-warns-with-multiple-statements: `pytest.warns()` block should contain a single simple statement
+   --> tests\unit\execution\test_native_verdict_inputs.py:150:5
+    |
+148 |       assert own.approval.verdict_hash == original_hash
+149 |       object.__setattr__(candidate, "approved_quantity", native_text)
+150 | /     with pytest.warns(UserWarning, match="Pydantic serializer warnings:") as emitted:
+151 | |         assert candidate.verdict_hash == original_hash
+152 | |         assert len(emitted) == 1
+153 | |         assert "field_name='approved_quantity'" in str(emitted[0].message)
+154 | |         with pytest.raises(ValueError, match=r"E2_|validation error"):
+155 | |             replace(own, verdict=candidate)
+156 | |         assert len(emitted) == 1, "native refusal must precede invalid-value serialization"
+    | |___________________________________________________________________________________________^
+
+Found 1 error.

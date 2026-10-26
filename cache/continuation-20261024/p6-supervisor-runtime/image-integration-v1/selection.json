@@ -1,0 +1,113 @@
+{
+  "status": "ROOT_FIRST_NEW_SCOPE_ONLY_NOT_RUN",
+  "selectors": [
+    "tests/unit/deploy/test_entrypoint_static.py",
+    "tests/unit/deploy/test_wrappers_static.py",
+    "tests/unit/deploy/test_image_supervisor.py"
+  ],
+  "static_test_functions": 23,
+  "static_case_candidates_not_collected": 37,
+  "functions": [
+    {
+      "selector": "tests/unit/deploy/test_entrypoint_static.py::test_preserved_012_security_functions_are_byte_exact",
+      "static_rows": 1
+    },
+    {
+      "selector": "tests/unit/deploy/test_entrypoint_static.py::test_top_key_copy_unset_and_small_fd3_wire_never_export_or_echo_keys",
+      "static_rows": 1
+    },
+    {
+      "selector": "tests/unit/deploy/test_entrypoint_static.py::test_pid1_first_supervisor_then_retained_35_plus8_fallback",
+      "static_rows": 1
+    },
+    {
+      "selector": "tests/unit/deploy/test_entrypoint_static.py::test_image_identities_groups_directory_modes_and_closed_build_context",
+      "static_rows": 1
+    },
+    {
+      "selector": "tests/unit/deploy/test_entrypoint_static.py::test_ssh_deploy_forcecommand_preserves_every_012_hardening_directive",
+      "static_rows": 1
+    },
+    {
+      "selector": "tests/unit/deploy/test_entrypoint_static.py::test_synthetic_actual_dash_fd3_is_fifo_and_child_env_is_clean",
+      "static_rows": 3
+    },
+    {
+      "selector": "tests/unit/deploy/test_wrappers_static.py::test_wrappers_root_only_env_i_and_no_secret_shell_handling",
+      "static_rows": 1
+    },
+    {
+      "selector": "tests/unit/deploy/test_wrappers_static.py::test_health_is_fixed_liveness_only_and_has_no_external_endpoint",
+      "static_rows": 1
+    },
+    {
+      "selector": "tests/unit/deploy/test_wrappers_static.py::test_bootstrap_matches_native_disjoint_paths_and_human_portal_host",
+      "static_rows": 1
+    },
+    {
+      "selector": "tests/unit/deploy/test_wrappers_static.py::test_documentation_keeps_c3_and_unimplemented_runtime_explicit",
+      "static_rows": 1
+    },
+    {
+      "selector": "tests/unit/deploy/test_image_supervisor.py::test_initial_environment_projection_exact_l6_current_next",
+      "static_rows": 1
+    },
+    {
+      "selector": "tests/unit/deploy/test_image_supervisor.py::test_malformed_transport_is_fixed_bounded_and_never_echoes_value",
+      "static_rows": 5
+    },
+    {
+      "selector": "tests/unit/deploy/test_image_supervisor.py::test_trusted_wrapper_api_uses_actual_native_leading_fd_option",
+      "static_rows": 2
+    },
+    {
+      "selector": "tests/unit/deploy/test_image_supervisor.py::test_wrapper_rejects_second_key_fd_and_no_native_routes_are_called",
+      "static_rows": 1
+    },
+    {
+      "selector": "tests/unit/deploy/test_image_supervisor.py::test_cli_wrapper_is_honestly_held_before_credentials_or_release_exec",
+      "static_rows": 2
+    },
+    {
+      "selector": "tests/unit/deploy/test_image_supervisor.py::test_nonroot_is_refused_before_pid1_or_files",
+      "static_rows": 1
+    },
+    {
+      "selector": "tests/unit/deploy/test_image_supervisor.py::test_deploy_forcecommand_is_fixed_hold_without_root_or_argv_echo",
+      "static_rows": 1
+    },
+    {
+      "selector": "tests/unit/deploy/test_image_supervisor.py::test_regular_reader_refuses_symlink_hardlink_mode_and_foreign_owner",
+      "static_rows": 1
+    },
+    {
+      "selector": "tests/unit/deploy/test_image_supervisor.py::test_liveness_requires_fresh_status_real_identity_and_direct_ssh_child",
+      "static_rows": 1
+    },
+    {
+      "selector": "tests/unit/deploy/test_image_supervisor.py::test_liveness_fails_closed_for_partial_or_stale_process_facts",
+      "static_rows": 6
+    },
+    {
+      "selector": "tests/unit/deploy/test_image_supervisor.py::test_tls_subprocess_arguments_are_portal_fixed_env_caps_and_private_umask",
+      "static_rows": 1
+    },
+    {
+      "selector": "tests/unit/deploy/test_image_supervisor.py::test_tls_configuration_uses_p256_ip_san_atomic_pair_and_fingerprint_only",
+      "static_rows": 1
+    },
+    {
+      "selector": "tests/unit/deploy/test_image_supervisor.py::test_public_native_ctl_routes_never_receive_a_vault_key_descriptor",
+      "static_rows": 2
+    }
+  ],
+  "new_meaningful_coverage": [
+    "0.1.2 validator/StrictModes/owners helpers retained; newPID1supervisor35+8 ordering andtopbuiltinkeycopy/unset",
+    "3synthetic actualdash fd3transport cases: empty/55char/currentNEXT andmalformed; childFIFO/digest/cleanenv only, noactualcredentials",
+    "Explicituids/gids/groups/dataownership/closed buildcontext/SSHForceCommand/rootonlywrappers/nativebootstrap metadata",
+    "Pureinitialenvironment projection withduplicates/oversize/CRLF; CLIHOLD beforeanyproc1read orreleaseexec",
+    "Nativeleadingfd3privatewrappers andnokeypublicctlroutes; realregularfilemetadatarefusals",
+    "Syntheticliveness strictPID/mode/freshness/parent/state checks; fixedportalopensslUID/caps/env/umaskcommanddata"
+  ],
+  "not_acceptance": "No existing45kernelcases/39Root4cases/oldimagebuilds re-run. Rootfirstnativeonlynewscope, plus Root-owned affectedarchitecture/config inputqualification asneeded. C1-C7/newimage/privilegedUID/caps/actualproc/TLSgeneration/stopbudget remainpending"
+}

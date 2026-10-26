@@ -76,3 +76,10 @@ provider subscriptions and trading/exchange credentials may be entered and updat
 the project portal. Key rotation still occurs on the exchange website. Local HTTPS, access
 control, existing encrypted-vault protections, official mechanisms, no AI-visible secrets and
 the phase gates remain; no LIVE or paid calls are authorized before their required gates.
+
+
+### Existing automatic-unlock bootstrap decision: implementation reconciliation (2026-10-26)
+
+The explicit Linux port approval in readme-answers (2026-10-15) chooses automatic vault unlock from the router-owned container environment after a power cut. This specific decision was not revoked by the later portal secret-entry amendment. It permits the vault master current/NEXT bootstrap values in trusted RouterOS/runtime-container configuration and original root PID1 metadata; it does not permit plaintext exchange/provider secrets, baked image environment/build artifacts, AI-readable values, child environment/argv or logs. Root/router administrators remain trusted and can access their configuration; that exposure is an architectural consequence, not an additional user acknowledgment invented here.
+
+The conflicting derived Linux-plan C3 phrase that required all runtime Config.Env to be empty is scoped accordingly in the existing plan, with its previous bytes/failures retained. This is not a SafeBox LOCKED/boundary exception, a new vault design or a passing test. Independent native image/UID/proc/capability/access checks remain required. Q-SI3-1/A3 and the separate SI9 migration remain unchanged.

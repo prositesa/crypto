@@ -1,0 +1,61 @@
+{
+ "label": "GROUP11-NATIVE-BOUNDARY-FIXED",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/position/test_manager_runtime.py::test_corrupted_native_event_revalidates_nested_values_before_commit[invalidation_truth]",
+  "failed: tests/unit/position/test_manager_runtime.py::test_corrupted_native_event_revalidates_nested_values_before_commit[review_action]"
+ ],
+ "started_utc": "2026-10-26T21:50:29.882802+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 89876,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 15.6,
+   "tail": "{\"files\": 1474, \"directories\": 154, \"skipped\": 0}",
+   "files": 1474,
+   "directories": 154,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.1,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 21
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/position/test_manager_runtime.py::test_corrupted_native_event_revalidates_nested_values_before_commit[invalidation_truth]",
+      "kind": "failed",
+      "fingerprint": "5c56846a08eb9e63642a50a35aaed74dd305d7bb7b80814a7c4a8f056d559dba",
+      "lines": [
+       "E       Failed: DID NOT RAISE any of (TypeError, ValueError)"
+      ]
+     },
+     {
+      "id": "tests/unit/position/test_manager_runtime.py::test_corrupted_native_event_revalidates_nested_values_before_commit[review_action]",
+      "kind": "failed",
+      "fingerprint": "5c56846a08eb9e63642a50a35aaed74dd305d7bb7b80814a7c4a8f056d559dba",
+      "lines": [
+       "E       Failed: DID NOT RAISE any of (TypeError, ValueError)"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

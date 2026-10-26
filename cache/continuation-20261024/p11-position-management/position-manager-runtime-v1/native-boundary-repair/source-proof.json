@@ -1,0 +1,25 @@
+{
+  "owned_pins": {
+    "src/trader/positions/__init__.py": "8682bdd6394332e1d4c5fe78452792760108e021f86755e97dbcd33b7996c2a2",
+    "src/trader/positions/manager.py": "3ea192c23a8a0e24b3c1dfe4c06479b1913edbcf5d0281d2fbcfbb4d8513cb04",
+    "tests/unit/position/test_manager_runtime.py": "950bf03d7f6699ed6259ee1650d9524f4a8e3f0bc54a02815dbe2d3ca940f029"
+  },
+  "baseline_source": "1b3604689de1fa65cd9566f4dd8a70c5e4a8e911",
+  "baseline_raw": "5eb14be93a6f3c80acccd228eeb1dedb3c433e2ee4886c94df713d3dc41ca5bd",
+  "baseline_outcomes": {
+    "passed": 1,
+    "failed": 6
+  },
+  "baseline_failure_qualification": {
+    "genuine_missing_type_rejection": 2,
+    "unexpected_serializer_UserWarning_instead_of_type_error": 4
+  },
+  "source_changes": [
+    "Public TradeIntent/GateAnswer validation + exact native-type identity, no Enum/string or Decimal/float normalization",
+    "Fresh nested existing L0 dataclass constructors before journal/dispatch",
+    "Explicit parent_decision_id/SYSTEM provenance with same fresh reducing RiskGate path"
+  ],
+  "new_corruption_cases": 9,
+  "no_schema_or_threshold_or_authority_relaxation": true,
+  "native_pending": true
+}

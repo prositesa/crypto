@@ -1,0 +1,17 @@
+{
+  "new_failed_affected": [
+    "tests/unit/position/test_manager_runtime.py::test_corrupted_native_entry_is_not_rescued_by_official_json_serialization",
+    "tests/unit/position/test_manager_runtime.py::test_corrupted_native_event_revalidates_nested_values_before_commit",
+    "tests/unit/position/test_manager_runtime.py::test_corrupted_native_risk_enum_cannot_be_coerced_before_execution",
+    "tests/unit/position/test_manager_runtime.py::test_first_fill_is_journalled_and_profile_frozen_on_reopen",
+    "tests/unit/position/test_manager_runtime.py::test_prepare_before_risk_and_submit_ack_does_not_move_actual_stop",
+    "tests/unit/position/test_manager_runtime.py::test_stop_and_additional_trail_have_distinct_ids_and_independent_effects",
+    "tests/unit/position/test_manager_runtime.py::test_review_reduce_uses_existing_merge_and_partial_fill_progress",
+    "tests/unit/position/test_manager_runtime.py::test_cumulative_partial_close_and_terminal_progress_are_idempotent",
+    "tests/unit/position/test_manager_runtime.py::test_snapshot_and_port_values_do_not_alias_journalled_state",
+    "tests/unit/position/test_manager_runtime.py::test_invalid_adoption_is_refused_by_native_contract",
+    "tests/unit/position/test_manager_runtime.py::test_risk_result_must_bind_actual_intent"
+  ],
+  "cases": 23,
+  "qualification": "NEW9 + concrete fresh-intent/answer/nested-profile/journal/derivedintent/provenance consumers14; no whole legacy47 replay"
+}

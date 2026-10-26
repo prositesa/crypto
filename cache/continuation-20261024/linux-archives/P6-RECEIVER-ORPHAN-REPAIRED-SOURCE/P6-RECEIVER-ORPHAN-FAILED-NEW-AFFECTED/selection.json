@@ -1,0 +1,22 @@
+{
+  "head": "fbdf8016bd37ed877b16309a873f1d48a6517fe7",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-RECEIVER-ORPHAN-REPAIRED-SOURCE\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-RECEIVER-ORPHAN-FAILED-NEW-AFFECTED",
+    "--",
+    "tests/unit/deploy/test_release_tool.py::test_failed_stage_open_does_not_poison_subsequent_install",
+    "tests/unit/deploy/test_release_tool.py::test_failed_stage_chown_does_not_poison_subsequent_install",
+    "tests/unit/deploy/test_release_tool.py::test_failed_create_never_removes_replacement_directory",
+    "tests/unit/deploy/test_release_tool.py::test_unknown_facts_retain_only_verified_artifact_stage_and_no_commands",
+    "tests/unit/deploy/test_release_tool.py::test_synthetic_success_is_one_hash_install_then_compile_and_atomic_record",
+    "tests/unit/deploy/test_release_tool.py::test_command_failure_removes_only_owned_candidate_and_keeps_current",
+    "tests/unit/deploy/test_release_tool.py::test_atomic_publish_failure_cannot_remove_a_competing_directory",
+    "tests/unit/deploy/test_release_tool.py::test_status_list_and_have_are_artifact_facts_not_runtime_readiness"
+  ]
+}

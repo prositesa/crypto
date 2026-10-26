@@ -327,3 +327,97 @@ def test_op1_literal_q_over_r_over_s_and_unknown_status_laws(
     assert {"FREEZE_ENTRY", "KEEP_RESERVATION", "VERIFY_ORDER"} <= {
         effect.kind.value for effect in unknown_effects
     }
+
+
+# E2 intent/trade properties: original full dcc6 bytes above remain unchanged.
+# isort: off
+from tests.unit.execution import test_intent_table as _op2_cases  # noqa: E402
+from tests.unit.execution import test_trade_table as _trade_cases  # noqa: E402
+# isort: on
+
+
+@given(repeats=st.integers(min_value=1, max_value=12), changed_size=st.integers(min_value=1, max_value=10), elapsed_ns=st.integers(min_value=0, max_value=4_000_000_000))
+def test_op2_approved_payload_immutable_and_one_tx1_dispatch(
+    repeats: int, changed_size: int, elapsed_ns: int
+) -> None:
+    current = _op2_cases.approved()
+    assert current.approval is not None
+    original = current.approval.model_dump()
+    original_hash = current.approval.approval_hash
+    evidence = _op2_cases.tx(current, elapsed_ns=elapsed_ns)
+    dispatch_effects = 0
+    for _ in range(repeats):
+        current, effects = _op1_machine.intent_step(current, evidence)
+        dispatch_effects += sum(effect.value == "DISPATCH_RECORDED" for effect in effects)
+        assert current.state.value == "DISPATCHED"
+        assert current.approval is not None
+        assert current.approval.model_dump() == original
+        assert current.approval.approval_hash == original_hash
+        assert len(current.dispatch_keys) == 1
+        assert current.dispatch_keys[0] == evidence.request.dispatch_key
+    assert dispatch_effects == 1
+    assert current.approval is not None
+    assert current.verdict is not None
+    replacement = current.approval.model_copy(
+        update={"quantity": _op1_cases.D(changed_size) * current.approval.quantity_step}
+    ).sealed()
+    late = _op1_machine.IntentDecisionEvidence(current.created_utc_ns, current.verdict, replacement)
+    unchanged, effects = _op1_machine.intent_step(current, late)
+    assert unchanged == current
+    assert [effect.value for effect in effects] == ["RISK.DUPLICATE_INTENT"]
+
+
+@given(
+    actions=st.lists(
+        st.sampled_from(["timer", "unknown", "verify", "ordinary", "emergency"]),
+        min_size=1,
+        max_size=12,
+    )
+)
+def test_op1_trade_alarm_can_only_be_discharged_by_verified_cover_or_emergency(
+    actions: list[str],
+) -> None:
+
+    current = _trade_cases.trade(_op1_machine.TradeState.OPEN_UNPROTECTED)
+    deadline = current.protection_deadline_mono_ns
+    for index, action in enumerate(actions):
+        before = current
+        now = _trade_cases.DEADLINE + index + 1
+        evidence: _op1_machine.TradeEvidence
+        if action == "timer":
+            evidence = _op1_machine.TimerEvidence(now)
+        elif action == "unknown":
+            evidence = _op1_machine.TradeCommandEvidence(
+                _op1_machine.TradeAction.UNCERTAIN, None, now, None
+            )
+        elif action == "verify":
+            evidence = _op1_machine.TradeReconcileEvidence(
+                _trade_cases.proof(current, now=now), None, None
+            )
+        else:
+            kind = (
+                _op1_machine.TradeAction.CLOSE
+                if action == "ordinary"
+                else _op1_machine.TradeAction.EMERGENCY_CLOSE
+            )
+            evidence = _op1_machine.TradeCommandEvidence(
+                kind, _trade_cases.close_request(current), now, None
+            )
+        try:
+            current, effects = _op1_machine.trade_step(before, evidence)
+        except ValueError:
+            # The literal illegal-edge oracle does not read a product transition table.
+            assert action in {"ordinary", "emergency"}
+            assert before.state.value not in {"OPEN_PROTECTED", "OPEN_UNPROTECTED"} or (
+                action == "ordinary" and before.state.value == "OPEN_UNPROTECTED"
+            )
+            continue
+        assert current.protection_deadline_mono_ns == deadline
+        if before.state.value == "OPEN_UNPROTECTED" and current.state.value != "OPEN_UNPROTECTED":
+            assert (
+                (action == "verify" and current.state.value == "OPEN_PROTECTED")
+                or (action == "emergency" and current.state.value == "CLOSING")
+                or (action == "unknown" and current.state.value == "UNKNOWN")
+            )
+        if action == "timer" and before.state.value in {"OPEN_UNPROTECTED", "UNKNOWN"}:
+            assert "EMERGENCY_CLOSE" in {effect.value for effect in effects}

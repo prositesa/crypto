@@ -481,15 +481,30 @@ def _receipt(candidate: Directory, row: dict[str, object], *, initial: bool = Fa
     os.fsync(candidate.fd)
 
 
-def _records(root: Directory) -> Iterator[tuple[str, dict[str, object]]]:
+def _records(
+    root: Directory, *, incomplete: list[str] | None = None
+) -> Iterator[tuple[str, dict[str, object]]]:
     for name in root.names():
-        if _STAGE.fullmatch(name) is None:
+        staging = _STAGE.fullmatch(name) is not None
+        if not staging:
             try:
                 _version(name)
             except rm.BundleError:
                 continue
-        candidate = root.child(name)
+        group = root.group
+        if staging:
+            info = os.stat(name, dir_fd=root.fd, follow_symlinks=False)
+            if info.st_gid in {root.group, os.getegid()}:
+                group = info.st_gid
+        candidate = root.child(name, group=group)
         try:
+            if staging and not candidate.names():
+                candidate.check()
+                if incomplete is not None:
+                    incomplete.append(name)
+                continue
+            if candidate.group != root.group:
+                raise ReleaseError("DIRECTORY_REFUSED")
             yield name, _record(candidate)
         finally:
             candidate.close()
@@ -784,10 +799,16 @@ class Receiver:
 
     def listing(self) -> dict[str, object]:
         with self.root.lock():
+            incomplete: list[str] = []
+            records = [_result(row) for _, row in _records(self.root, incomplete=incomplete)]
             return {
-                "releases": [_result(row) for _, row in _records(self.root)],
+                "releases": records,
                 "active": "UNKNOWN",
                 "runtime": "UNKNOWN",
+                "incomplete_staging": [
+                    {"name": name, "state": "HOLD", "reason": "EMPTY_UNRECEIPTED"}
+                    for name in incomplete
+                ],
             }
 
     def have(self, hashes: tuple[str, ...]) -> dict[str, object]:

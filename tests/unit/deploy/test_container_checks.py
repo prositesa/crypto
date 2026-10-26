@@ -1107,3 +1107,42 @@ def test_actual_image_measurement_binds_inspected_root_descriptor_and_rootfs(
         assert all(words[:1] == ("image",) for words in docker.calls)
     finally:
         docker.timer.cancel()
+
+
+@pytest.mark.parametrize("inline_data", ["%%%", "bm90LXRoZS1ydW50aW1lLWJsb2I=", None])
+def test_oci_attestation_subject_inline_must_match_runtime_blob(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, inline_data: object
+) -> None:
+    original = oci_document
+
+    def with_unbound_subject(blobs: dict[str, bytes], value: object, media: str) -> dict[str, Any]:
+        if isinstance(value, dict) and value.get("artifactType") == OCI_ATTESTATION:
+            value = copy.deepcopy(value)
+            value["subject"]["data"] = inline_data
+        return original(blobs, value, media)
+
+    monkeypatch.setitem(globals(), "oci_document", with_unbound_subject)
+    path = tmp_path / "inline-unbound.tar"
+    image, _inspection = oci_archive_fixture(path)
+    with pytest.raises(checks.ControlError, match="IMAGE_DESCRIPTOR_BINDING"):
+        checks.scan_image_archive(path, image, checks.variants(KEYS))
+
+
+def test_oci_attestation_subject_bound_inline_data_remains_valid(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    original = oci_document
+
+    def with_bound_subject(blobs: dict[str, bytes], value: object, media: str) -> dict[str, Any]:
+        if isinstance(value, dict) and value.get("artifactType") == OCI_ATTESTATION:
+            value = copy.deepcopy(value)
+            subject = value["subject"]
+            raw = blobs["blobs/sha256/" + subject["digest"].removeprefix("sha256:")]
+            subject["data"] = base64.b64encode(raw).decode("ascii")
+        return original(blobs, value, media)
+
+    monkeypatch.setitem(globals(), "oci_document", with_bound_subject)
+    path = tmp_path / "inline-bound.tar"
+    image, _inspection = oci_archive_fixture(path)
+    observed = checks.scan_image_archive(path, image, checks.variants(KEYS))
+    assert observed == {"complete": True, "config_bound": True, "no_key_in_image": True}

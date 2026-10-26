@@ -1,0 +1,18 @@
+{
+  "head": "8c5fa6aab68b1e942d6a4319e744717e0af2fdac",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E3-RC12-CROSS-STORE-BASELINE-SOURCE\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-E3-RC12-CROSS-STORE-FIRST4",
+    "--",
+    "tests/unit/recon/test_compare.py::test_rc12_algo_uses_native_reducer_without_fabricated_exchange_time",
+    "tests/unit/recon/test_compare.py::test_rc12_conflicting_same_identity_is_retained_without_arbitrary_winner",
+    "tests/unit/recon/test_compare.py::test_rc12_rejected_algo_baseline_cannot_borrow_order_store_admission",
+    "tests/unit/recon/test_compare.py::test_rc12_rejected_order_baseline_cannot_borrow_algo_store_admission"
+  ]
+}

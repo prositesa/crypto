@@ -1,0 +1,20 @@
+trader-vps: root powers: CapEff 00000000a80425fb; uid map (inside outside count) 0 0 4294967295; unprivileged ports start at 0
+trader-vps: /data/state: owner and mode set to 1001:1001 700 (were 0:0 755)
+trader-vps: /data/vault: owner and mode set to 1001:1001 700 (were 0:0 755)
+trader-vps: /data/backups: owner and mode set to 1001:1001 700 (were 0:0 755)
+trader-vps: /data/state/core: owner and mode set to 1001:1001 700 (were 0:0 755)
+trader-vps: /data/state/core-logs: owner and mode set to 1001:1001 700 (were 0:0 755)
+trader-vps: /data/logs: owner and mode set to 0:1003 750 (were 0:0 755)
+trader-vps: /data/portal: owner and mode set to 1002:1002 700 (were 0:0 755)
+trader-vps: /data/releases: owner and mode set to 1003:1003 755 (were 0:0 755)
+trader-vps: /data/inbox: owner and mode set to 1003:1003 700 (were 0:0 755)
+trader-vps: /run/trader-core: owner and mode set to 1001:1004 750 (were 0:0 755)
+trader-vps: created a new SSH host key in /etc/ssh/keys (first start on this volume)
+trader-vps: SSH host key fingerprint: 256 SHA256:QHLvPrQZbsx8/8CHyvZGP30v5Ow2M//8lebbOjt1Oss trader-vps (ED25519)
+trader-vps: WARNING: AUTHORIZED_KEY is not set: NOBODY CAN LOG IN over SSH.
+trader-vps: WARNING: Set it to one ssh-ed25519 or ecdsa public key line and restart the container.
+trader-vps: /run/trader-vps: owner and mode set to 0:1005 750 (were 0:0 750)
+trader-vps: starting supervised SSH; Core/portal release declaration remains HELD
+{"event":"image","state":"HELD_RELEASE_DECLARATION_UNAVAILABLE"}
+trader-vps: TLS SHA256 fingerprint 15:54:09:BC:21:91:BA:84:A0:E1:5B:E8:29:E9:6C:18:CD:BE:39:0E:6B:33:36:16:2C:CC:11:DE:75:A4:B4:BA
+supervisor sshd: state RUNNING

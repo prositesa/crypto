@@ -1,0 +1,200 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/recon/test_compare.py::test_rc12_algo_uses_native_reducer_without_fabricated_exchange_time tests/unit/recon/test_compare.py::test_rc12_conflicting_same_identity_is_retained_without_arbitrary_winner tests/unit/recon/test_compare.py::test_rc12_rejected_algo_baseline_cannot_borrow_order_store_admission tests/unit/recon/test_compare.py::test_rc12_rejected_order_baseline_cannot_borrow_algo_store_admission
+..FF                                                                     [100%]
+=================================== FAILURES ===================================
+_____ test_rc12_rejected_algo_baseline_cannot_borrow_order_store_admission _____
+
+    def test_rc12_rejected_algo_baseline_cannot_borrow_order_store_admission() -> None:
+        conditional = algos.record()
+        normal = orders.order(client_id=conditional.client_id)
+        normal_row = own_order(client_id=conditional.client_id)
+        good_order_read = machine.ReadObservation(
+            normal.scope,
+            normal.key,
+            normal.family,
+            normal.client_id,
+            20 * NS,
+            vm.VenueResult(
+                ClassifiedOutcome(OutcomeClass.ACCEPTED, "synthetic:query", 200), normal_row
+            ),
+        )
+        good_order = recon.OrderStreamSnapshot(normal, good_order_read, stream_cut())
+        algo_query = algos.observation(conditional, observed=20 * NS)
+        assert algo_query.result is not None
+        bad_algo_read = machine.ReadObservation(
+            conditional.scope, conditional.key, conditional.family, CID, 20 * NS, algo_query.result
+        )
+        bad_algo = recon.AlgoStreamSnapshot(conditional, bad_algo_read, stream_cut())
+        native_stream = algos.observation(
+            conditional,
+            AlgoStatus.TRIGGERED,
+            source=machine.EvidenceSource.STREAM,
+            observed=21 * NS,
+            child=algos.CHILD_ID,
+        )
+        assert native_stream.event is not None
+        event_values: dict[str, object] = {
+            name: getattr(native_stream.event, name) for name in ue.AlgoEvent.model_fields
+        }
+        event_values["stamp"] = EventStamp(
+            scope=conditional.scope,
+            received_mono_ns=21 * NS,
+            received_utc_ns=2100_000_000,
+            event_time_ms=2001,
+            transaction_time_ms=1990,
+        )
+        event = buffered(ue.AlgoEvent.model_validate(event_values, strict=True))
+        packet = recon.BufferedStreamInput(stream_epoch(), (good_order,), (bad_algo,), (), (event,))
+        result = joined(packet)
+        assert result.unresolved
+>       assert result.algos == (conditional,)
+E       AssertionError: assert (AlgoRecord(request=AlgoRequest(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_00000000000000000000000000', purpose=<DispatchPurpose.PROTECT_STOP: 'PROTECT_STOP'>, attempt=0, slice=0), envelope=None, client_id='stpL0000000000000000000000000000', side=<Side.SELL: 'SELL'>, stp=<StpMode.EXPIRE_MAKER: 'EXPIRE_MAKER'>, resp_type=<RespType.ACK: 'ACK'>, algo_type=<OrderType.STOP_MARKET: 'STOP_MARKET'>, quantity=None, trigger_price=Decimal('90'), limit_price=None, tif=None, good_till_date_ms=None, working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, reduce_only=False, close_position=True, price_protect=False, callback_rate=None, activation_price=None), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, protection_deadline_mono_ns=15000000000, trigger_stall_ns=3000000000, settle_window_ns=1000000000, entry_client_id='entL0011111111111111111111111111', state=<AlgoState.TRIGGERED: 'TRIGGERED'>, algo_id='000-algo', child_order_id='000-engine', pending_op=<PendingOp.NONE: 'NONE'>, sent_mono_ns=9999999999, last_source=<EvidenceSource.STREAM: 'S'>, last_timed_source=None, last_exchange_ms=None, last_observed_mono_ns=21000000000, verification_due_mono_ns=22000000000, triggering_since_mono_ns=None, cancel_read_due_mono_ns=None, expired_observed_mono_ns=None, rejection_reason_raw=None, engine_cumulative_quantity=Decimal('0'), engine_last_source=None, engine_last_exchange_ms=None, engine_last_observed_mono_ns=None, position=None, position_observed_mono_ns=None),) == (AlgoRecord(request=AlgoRequest(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_00000000000000000000000000', purpose=<DispatchPurpose.PROTECT_STOP: 'PROTECT_STOP'>, attempt=0, slice=0), envelope=None, client_id='stpL0000000000000000000000000000', side=<Side.SELL: 'SELL'>, stp=<StpMode.EXPIRE_MAKER: 'EXPIRE_MAKER'>, resp_type=<RespType.ACK: 'ACK'>, algo_type=<OrderType.STOP_MARKET: 'STOP_MARKET'>, quantity=None, trigger_price=Decimal('90'), limit_price=None, tif=None, good_till_date_ms=None, working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, reduce_only=False, close_position=True, price_protect=False, callback_rate=None, activation_price=None), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, protection_deadline_mono_ns=15000000000, trigger_stall_ns=3000000000, settle_window_ns=1000000000, entry_client_id='entL0011111111111111111111111111', state=<AlgoState.SENT: 'SENT'>, algo_id=None, child_order_id=None, pending_op=<PendingOp.NONE: 'NONE'>, sent_mono_ns=9999999999, last_source=None, last_timed_source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, triggering_since_mono_ns=None, cancel_read_due_mono_ns=None, expired_observed_mono_ns=None, rejection_reason_raw=None, engine_cumulative_quantity=Decimal('0'), engine_last_source=None, engine_last_exchange_ms=None, engine_last_observed_mono_ns=None, position=None, position_observed_mono_ns=None),)
+E         
+E         At index 0 diff: AlgoRecord(request=AlgoRequest(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_00000000000000000000000000', purpose=<DispatchPurpose.PROTECT_STOP: 'PROTECT_STOP'>, attempt=0, slice=0), envelope=None, client_id='stpL0000000000000000000000000000', side=<Side.SELL: 'SELL'>, stp=<StpMode.EXPIRE_MAKER: 'EXPIRE_MAKER'>, resp_type=<RespType.ACK: 'ACK'>, algo_type=<OrderType.STOP_MARKET: 'STOP_MARKET'>, quantity=None, trigger_price=Decimal('90'), limit_price=None, tif=None, good_till_date_ms=None, working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, reduce_only=False, close_position=True, price_protect=False, callback_rate=None, activation_price=None), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, protection_deadline_mono_ns=15000000000, trigger_stall_ns=3000000000, settle_window_ns=1000000000, entry_client_id='entL0011111111111111111111111111', state=<AlgoState.TRIGGERED: 'TRIGGERED'>, algo_id='000-algo', child_order_id='000-engine', pending_op=<PendingOp.NONE: 'NONE'>, sent_mono_ns=9999999999, last_source=<EvidenceSource.STREAM: 'S'>, last_timed_source=None, last_exchange_ms=None, last_observed_mono_ns=21000000000, verification_due_mono_ns=22000000000, triggering_since_mono_ns=None, cancel_read_due_mono_ns=None, expired_observed_mono_ns=None, rejection_reason_raw=None, engine_cumulative_quantity=Decimal('0'), engine_last_source=None, engine_last_exchange_ms=None, engine_last_observed_mono_ns=None, position=None, position_observed_mono_ns=None) != AlgoRecord(request=AlgoRequest(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_00000000000000000000000000', purpose=<DispatchPurpose.PROTECT_STOP: 'PROTECT_STOP'>, attempt=0, slice=0), envelope=None, client_id='stpL0000000000000000000000000000', side=<Side.SELL: 'SELL'>, stp=<StpMode.EXPIRE_MAKER: 'EXPIRE_MAKER'>, resp_type=<RespType.ACK: 'ACK'>, algo_type=<OrderType.STOP_MARKET: 'STOP_MARKET'>, quantity=None, trigger_price=Decimal('90'), limit_price=None, tif=None, good_till_date_ms=None, working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, reduce_only=False, close_position=True, price_protect=False, callback_rate=None, activation_price=None), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, protection_deadline_mono_ns=15000000000, trigger_stall_ns=3000000000, settle_window_ns=1000000000, entry_client_id='entL0011111111111111111111111111', state=<AlgoState.SENT: 'SENT'>, algo_id=None, child_order_id=None, pending_op=<PendingOp.NONE: 'NONE'>, sent_mono_ns=9999999999, last_source=None, last_timed_source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, triggering_since_mono_ns=None, cancel_read_due_mono_ns=None, expired_observed_mono_ns=None, rejection_reason_raw=None, engine_cumulative_quantity=Decimal('0'), engine_last_source=None, engine_last_exchange_ms=None, engine_last_observed_mono_ns=None, position=None, position_observed_mono_ns=None)
+E         
+E         Full diff:
+E           (
+E               AlgoRecord(
+E                   request=AlgoRequest(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_00000000000000000000000000', purpose=<DispatchPurpose.PROTECT_STOP: 'PROTECT_STOP'>, attempt=0, slice=0), envelope=None, client_id='stpL0000000000000000000000000000', side=<Side.SELL: 'SELL'>, stp=<StpMode.EXPIRE_MAKER: 'EXPIRE_MAKER'>, resp_type=<RespType.ACK: 'ACK'>, algo_type=<OrderType.STOP_MARKET: 'STOP_MARKET'>, quantity=None, trigger_price=Decimal('90'), limit_price=None, tif=None, good_till_date_ms=None, working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, reduce_only=False, close_position=True, price_protect=False, callback_rate=None, activation_price=None),
+E                   family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>,
+E                   protection_deadline_mono_ns=15000000000,
+E                   trigger_stall_ns=3000000000,
+E                   settle_window_ns=1000000000,
+E                   entry_client_id='entL0011111111111111111111111111',
+E         -         state=<AlgoState.SENT: 'SENT'>,
+E         +         state=<AlgoState.TRIGGERED: 'TRIGGERED'>,
+E         -         algo_id=None,
+E         ?                 ^ ^^
+E         +         algo_id='000-algo',
+E         ?                 ^^^^^^^^ ^
+E         -         child_order_id=None,
+E         ?                        ^^
+E         +         child_order_id='000-engine',
+E         ?                        ^^^^^^^^^  +
+E                   pending_op=<PendingOp.NONE: 'NONE'>,
+E                   sent_mono_ns=9999999999,
+E         -         last_source=None,
+E         +         last_source=<EvidenceSource.STREAM: 'S'>,
+E                   last_timed_source=None,
+E                   last_exchange_ms=None,
+E         -         last_observed_mono_ns=None,
+E         ?                               ^^^^
+E         +         last_observed_mono_ns=21000000000,
+E         ?                               ^^^^^^^^^^^
+E         -         verification_due_mono_ns=None,
+E         ?                                  ^^^^
+E         +         verification_due_mono_ns=22000000000,
+E         ?                                  ^^^^^^^^^^^
+E                   triggering_since_mono_ns=None,
+E                   cancel_read_due_mono_ns=None,
+E                   expired_observed_mono_ns=None,
+E                   rejection_reason_raw=None,
+E                   engine_cumulative_quantity=Decimal('0'),
+E                   engine_last_source=None,
+E                   engine_last_exchange_ms=None,
+E                   engine_last_observed_mono_ns=None,
+E                   position=None,
+E                   position_observed_mono_ns=None,
+E               ),
+E           )
+
+tests/unit/recon/test_compare.py:917: AssertionError
+_____ test_rc12_rejected_order_baseline_cannot_borrow_algo_store_admission _____
+
+    def test_rc12_rejected_order_baseline_cannot_borrow_algo_store_admission() -> None:
+        conditional = algos.record()
+        normal = orders.order(client_id=conditional.client_id)
+        row = own_order(client_id=conditional.client_id)
+        # Native models permit this same own CID in the two separate stores. The
+        # ORDER query itself is rejected by E2 because its read binding is different.
+        bad_order_read = machine.ReadObservation(
+            normal.scope,
+            normal.key,
+            normal.family,
+            CID,
+            20 * NS,
+            vm.VenueResult(ClassifiedOutcome(OutcomeClass.ACCEPTED, "synthetic:query", 200), row),
+        )
+        bad_order = recon.OrderStreamSnapshot(normal, bad_order_read, stream_cut())
+        algo_query = algos.observation(conditional, observed=20 * NS)
+        assert algo_query.result is not None
+        good_algo_read = machine.ReadObservation(
+            conditional.scope,
+            conditional.key,
+            conditional.family,
+            conditional.client_id,
+            20 * NS,
+            algo_query.result,
+        )
+        good_algo = recon.AlgoStreamSnapshot(conditional, good_algo_read, stream_cut())
+        normal_event = stream_order()
+        event_values: dict[str, object] = {
+            name: getattr(normal_event, name) for name in ue.OrderEvent.model_fields
+        }
+        event_values["client_id"] = conditional.client_id
+        event = buffered(ue.OrderEvent.model_validate(event_values, strict=True))
+        packet = recon.BufferedStreamInput(stream_epoch(), (bad_order,), (good_algo,), (), (event,))
+        result = joined(packet)
+        assert result.unresolved
+>       assert result.orders == (normal,)
+E       AssertionError: assert (OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, client_id='stpL0000000000000000000000000000', quantity=Decimal('10'), settle_window_ns=1000000000, fills_cursor='cursor-before-dispatch', pre_dispatch_position=VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=None, mark_price=None, liquidation_price=None, leverage=None, margin_type=<MarginType.ISOLATED: 'ISOLATED'>, margin_asset='USDT', unrealized_pnl=None, update_time_ms=None), state=<OrderState.PARTIALLY_FILLED: 'PARTIALLY_FILLED'>, cumulative_quantity=Decimal('1'), order_id='000123', pending_op=<PendingOp.NONE: 'NONE'>, sent_mono_ns=10000000000, sent_exchange_ms=1000, acceptance_horizon_mono_ns=11000000000, last_source=<EvidenceSource.STREAM: 'S'>, last_exchange_ms=1120, last_observed_mono_ns=21000000000, verification_due_mono_ns=22000000000, expiry_reason_raw='0'),) == (OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, client_id='stpL0000000000000000000000000000', quantity=Decimal('10'), settle_window_ns=1000000000, fills_cursor='cursor-before-dispatch', pre_dispatch_position=VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=None, mark_price=None, liquidation_price=None, leverage=None, margin_type=<MarginType.ISOLATED: 'ISOLATED'>, margin_asset='USDT', unrealized_pnl=None, update_time_ms=None), state=<OrderState.SENT: 'SENT'>, cumulative_quantity=Decimal('0'), order_id=None, pending_op=<PendingOp.NONE: 'NONE'>, sent_mono_ns=10000000000, sent_exchange_ms=1000, acceptance_horizon_mono_ns=11000000000, last_source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None),)
+E         
+E         At index 0 diff: OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, client_id='stpL0000000000000000000000000000', quantity=Decimal('10'), settle_window_ns=1000000000, fills_cursor='cursor-before-dispatch', pre_dispatch_position=VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=None, mark_price=None, liquidation_price=None, leverage=None, margin_type=<MarginType.ISOLATED: 'ISOLATED'>, margin_asset='USDT', unrealized_pnl=None, update_time_ms=None), state=<OrderState.PARTIALLY_FILLED: 'PARTIALLY_FILLED'>, cumulative_quantity=Decimal('1'), order_id='000123', pending_op=<PendingOp.NONE: 'NONE'>, sent_mono_ns=10000000000, sent_exchange_ms=1000, acceptance_horizon_mono_ns=11000000000, last_source=<EvidenceSource.STREAM: 'S'>, last_exchange_ms=1120, last_observed_mono_ns=21000000000, verification_due_mono_ns=22000000000, expiry_reason_raw='0') != OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, client_id='stpL0000000000000000000000000000', quantity=Decimal('10'), settle_window_ns=1000000000, fills_cursor='cursor-before-dispatch', pre_dispatch_position=VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=None, mark_price=None, liquidation_price=None, leverage=None, margin_type=<MarginType.ISOLATED: 'ISOLATED'>, margin_asset='USDT', unrealized_pnl=None, update_time_ms=None), state=<OrderState.SENT: 'SENT'>, cumulative_quantity=Decimal('0'), order_id=None, pending_op=<PendingOp.NONE: 'NONE'>, sent_mono_ns=10000000000, sent_exchange_ms=1000, acceptance_horizon_mono_ns=11000000000, last_source=None, last_exchange_ms=None, last_observed_mono_ns=None, verification_due_mono_ns=None, expiry_reason_raw=None)
+E         
+E         Full diff:
+E           (
+E               OrderRecord(
+E                   scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>),
+E                   key=InstrumentKey(
+E                           segment=<ContractVenue.USD_M: 'USD_M'>,
+E                           symbol='BTCUSDT',
+E                       ),
+E                   family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>,
+E                   client_id='stpL0000000000000000000000000000',
+E                   quantity=Decimal('10'),
+E                   settle_window_ns=1000000000,
+E                   fills_cursor='cursor-before-dispatch',
+E                   pre_dispatch_position=VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=None, mark_price=None, liquidation_price=None, leverage=None, margin_type=<MarginType.ISOLATED: 'ISOLATED'>, margin_asset='USDT', unrealized_pnl=None, update_time_ms=None),
+E         -         state=<OrderState.SENT: 'SENT'>,
+E         +         state=<OrderState.PARTIALLY_FILLED: 'PARTIALLY_FILLED'>,
+E         -         cumulative_quantity=Decimal('0'),
+E         ?                                      ^
+E         +         cumulative_quantity=Decimal('1'),
+E         ?                                      ^
+E         -         order_id=None,
+E         ?                  ^^^^
+E         +         order_id='000123',
+E         ?                  ^^^^^^^^
+E                   pending_op=<PendingOp.NONE: 'NONE'>,
+E                   sent_mono_ns=10000000000,
+E                   sent_exchange_ms=1000,
+E                   acceptance_horizon_mono_ns=11000000000,
+E         -         last_source=None,
+E         +         last_source=<EvidenceSource.STREAM: 'S'>,
+E         -         last_exchange_ms=None,
+E         ?                          ^^^^
+E         +         last_exchange_ms=1120,
+E         ?                          ^^^^
+E         -         last_observed_mono_ns=None,
+E         ?                               ^^^^
+E         +         last_observed_mono_ns=21000000000,
+E         ?                               ^^^^^^^^^^^
+E         -         verification_due_mono_ns=None,
+E         ?                                  ^^^^
+E         +         verification_due_mono_ns=22000000000,
+E         ?                                  ^^^^^^^^^^^
+E         -         expiry_reason_raw=None,
+E         ?                           ^^^^
+E         +         expiry_reason_raw='0',
+E         ?                           ^^^
+E               ),
+E           )
+
+tests/unit/recon/test_compare.py:867: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/recon/test_compare.py::test_rc12_rejected_algo_baseline_cannot_borrow_order_store_admission
+FAILED tests/unit/recon/test_compare.py::test_rc12_rejected_order_baseline_cannot_borrow_algo_store_admission
+2 failed, 2 passed in 1.17s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T19:43:37.385940+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 97164, "steps": {"snapshot": {"exit": 0, "seconds": 17.3, "tail": "{\"files\": 1439, \"directories\": 147, \"skipped\": 0}", "files": 1439, "directories": 147, "skipped": 0}, "install": {"exit": 0, "seconds": 2.5, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/recon/test_compare.py::test_rc12_rejected_algo_baseline_cannot_borrow_order_store_admission", "kind": "failed", "fingerprint": "8752ed1a583298fe5efc9023c1cbf424c5aa7e960f2fbbbe11818e7c3588d8c6", "lines": ["E       AssertionError: assert (AlgoRecord(request=AlgoRequest(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_00000000000000000000000000', purpose=<DispatchPurpose.PROTECT_STOP: 'PROTECT_STOP'>, attempt=0", "E", "E         At index 0 diff: AlgoRecord(request=AlgoRequest(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_00000000000000000000000000', purpose=<DispatchPurpose.PROTECT_STOP: 'PROTECT_STOP'>, attempt=0, sli", "E", "E         Full diff:", "E           (", "E               AlgoRecord(", "E                   request=AlgoRequest(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_00000000000000000000000000', purpose=<DispatchPurpose.PROTECT_STOP: 'PROTECT_STOP'>, attempt=0, slice=0), envelope=No", "E                   family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>,", "E                   protection_deadline_mono_ns=15000000000,", "E                   trigger_stall_ns=3000000000,", "E                   settle_window_ns=1000000000,", "E                   entry_client_id='entL0011111111111111111111111111',", "E         -         state=<AlgoState.SENT: 'SENT'>,", "E         +         state=<AlgoState.TRIGGERED: 'TRIGGERED'>,", "E         -         algo_id=None,", "E         ?                 ^ ^^", "E         +         algo_id='000-algo',", "E         ?                 ^^^^^^^^ ^", "E         -         child_order_id=None,", "E         ?                        ^^", "E         +         child_order_id='000-engine',", "E         ?                        ^^^^^^^^^  +", "E                   pending_op=<PendingOp.NONE: 'NONE'>,", "E                   sent_mono_ns=9999999999,", "E         -         last_source=None,", "E         +         last_source=<EvidenceSource.STREAM: 'S'>,", "E                   last_timed_source=None,", "E                   last_exchange_ms=None,", "E         -         last_observed_mono_ns=None,", "E         ?                               ^^^^", "E         +         last_observed_mono_ns=21000000000,", "E         ?                               ^^^^^^^^^^^", "E         -         verification_due_mono_ns=None,", "E         ?                                  ^^^^", "E         +         verification_due_mono_ns=22000000000,", "E         ?                                  ^^^^^^^^^^^", "E                   triggering_since_mono_ns=None,", "E                   cancel_read_due_mono_ns=None,", "E                   expired_observed_mono_ns=None,", "E                   rejection_reason_raw=None,", "E                   engine_cumulative_quantity=Decimal('0'),", "E                   engine_last_source=None,", "E                   engine_last_exchange_ms=None,", "E                   engine_last_observed_mono_ns=None,", "E                   position=None,", "E                   position_observed_mono_ns=None,", "E               ),", "E           )"]}, {"id": "tests/unit/recon/test_compare.py::test_rc12_rejected_order_baseline_cannot_borrow_algo_store_admission", "kind": "failed", "fingerprint": "b37d10a6f0d610e0175d6873b518f9c7f01a284d423803a3e7dde471a8294222", "lines": ["E       AssertionError: assert (OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, client_id='stpL0000000000000000000000000000', quantity=Decimal('10'), settle_window_ns=100", "E", "E         At index 0 diff: OrderRecord(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, client_id='stpL0000000000000000000000000000', quantity=Decimal('10'), settle_window_ns=10000000", "E", "E         Full diff:", "E           (", "E               OrderRecord(", "E                   scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>),", "E                   key=InstrumentKey(", "E                           segment=<ContractVenue.USD_M: 'USD_M'>,", "E                           symbol='BTCUSDT',", "E                       ),", "E                   family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>,", "E                   client_id='stpL0000000000000000000000000000',", "E                   quantity=Decimal('10'),", "E                   settle_window_ns=1000000000,", "E                   fills_cursor='cursor-before-dispatch',", "E                   pre_dispatch_position=VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_pric", "E         -         state=<OrderState.SENT: 'SENT'>,", "E         +         state=<OrderState.PARTIALLY_FILLED: 'PARTIALLY_FILLED'>,", "E         -         cumulative_quantity=Decimal('0'),", "E         ?                                      ^", "E         +         cumulative_quantity=Decimal('1'),", "E         ?                                      ^", "E         -         order_id=None,", "E         ?                  ^^^^", "E         +         order_id='000123',", "E         ?                  ^^^^^^^^", "E                   pending_op=<PendingOp.NONE: 'NONE'>,", "E                   sent_mono_ns=10000000000,", "E                   sent_exchange_ms=1000,", "E                   acceptance_horizon_mono_ns=11000000000,", "E         -         last_source=None,", "E         +         last_source=<EvidenceSource.STREAM: 'S'>,", "E         -         last_exchange_ms=None,", "E         ?                          ^^^^", "E         +         last_exchange_ms=1120,", "E         ?                          ^^^^", "E         -         last_observed_mono_ns=None,", "E         ?                               ^^^^", "E         +         last_observed_mono_ns=21000000000,", "E         ?                               ^^^^^^^^^^^", "E         -         verification_due_mono_ns=None,", "E         ?                                  ^^^^", "E         +         verification_due_mono_ns=22000000000,", "E         ?                                  ^^^^^^^^^^^", "E         -         expiry_reason_raw=None,", "E         ?                           ^^^^", "E         +         expiry_reason_raw='0',", "E         ?                           ^^^", "E               ),", "E           )"]}], "skips": {}}}}}

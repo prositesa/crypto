@@ -1,0 +1,43 @@
+[
+  {
+    "label": "ruff",
+    "exit": 1,
+    "output": "pytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n   --> tests\\unit\\deploy\\test_bundle.py:581:5\n    |\n579 |     central = data.find(b\"PK\\x01\\x02\")\n580 |     prefix_central = prefix.find(b\"PK\\x01\\x02\")\n581 |     assert data[:4] == b\"PK\\x03\\x04\" and central > 0 and prefix_central > 0\n    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n582 |     prefix_crc = struct.unpack_from(\"<I\", prefix, prefix_central + 16)[0]\n583 |     # Local and central CRC/declared length describe just the prefix. The actual\n    |\nhelp: Break down assertion into multiple parts\n    |\n580 |     prefix_central = prefix.find(b\"PK\\x01\\x02\")\n    -     assert data[:4] == b\"PK\\x03\\x04\" and central > 0 and prefix_central > 0\n581 +     assert data[:4] == b\"PK\\x03\\x04\" and central > 0\n582 +     assert prefix_central > 0\n583 |     prefix_crc = struct.unpack_from(\"<I\", prefix, prefix_central + 16)[0]\n    |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "tests/unit/deploy/test_bundle.py"
+    ]
+  },
+  {
+    "label": "format",
+    "exit": 0,
+    "output": "1 file already formatted\n",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "--no-cache",
+      "tests/unit/deploy/test_bundle.py"
+    ]
+  },
+  {
+    "label": "mypy",
+    "exit": 0,
+    "output": "Success: no issues found in 1 source file\n",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "mypy",
+      "--follow-imports=silent",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-supervisor-runtime\\image-integration-v1\\l10-bundle-v1\\review-counterexamples\\mypy-cache",
+      "tests/unit/deploy/test_bundle.py"
+    ]
+  }
+]

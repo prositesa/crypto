@@ -1,0 +1,21 @@
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\deploy\test_bundle.py:581:5
+    |
+579 |     central = data.find(b"PK\x01\x02")
+580 |     prefix_central = prefix.find(b"PK\x01\x02")
+581 |     assert data[:4] == b"PK\x03\x04" and central > 0 and prefix_central > 0
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+582 |     prefix_crc = struct.unpack_from("<I", prefix, prefix_central + 16)[0]
+583 |     # Local and central CRC/declared length describe just the prefix. The actual
+    |
+help: Break down assertion into multiple parts
+    |
+580 |     prefix_central = prefix.find(b"PK\x01\x02")
+    -     assert data[:4] == b"PK\x03\x04" and central > 0 and prefix_central > 0
+581 +     assert data[:4] == b"PK\x03\x04" and central > 0
+582 +     assert prefix_central > 0
+583 |     prefix_crc = struct.unpack_from("<I", prefix, prefix_central + 16)[0]
+    |
+
+Found 1 error.
+[*] 1 fixable with the `--fix` option.

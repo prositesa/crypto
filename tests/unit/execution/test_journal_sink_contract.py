@@ -4,15 +4,18 @@ E4/E5 append real sinks to sink_factory and add their own native fsync/crash pro
 Neither this fake nor successful method return is an implementation of that I/O.
 """
 
+import sys
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 import pytest
 
+from tests.unit.execution.test_ejournal import physical, private_directory, safety_record
 from tests.unit.execution.test_journal_model import make_key, make_record
+from trader.execution.volatile import VolatileJournal
 from trader.store import core_database_settings
 from trader.store.journal_db import DbJournal
 from trader.store.writer_thread import WriterThread
@@ -28,6 +31,9 @@ from trader_domain.exec_journal import (
     note_payload,
 )
 from trader_domain.exec_machine import LocalAction, LocalEvidence
+
+if TYPE_CHECKING:
+    from trader.execution.ejournal import EmergencyJournal
 
 
 class MemoryJournal:
@@ -78,13 +84,32 @@ class MemoryJournal:
         return frozenset(self.records)
 
 
-@pytest.fixture(params=[MemoryJournal, "DbJournal"])
+@pytest.fixture(params=[MemoryJournal, "DbJournal", "EmergencyJournal", "VolatileJournal"])
 def sink_factory(
-    request: pytest.FixtureRequest, tmp_path: Path
+    request: pytest.FixtureRequest, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> Iterator[Callable[[], JournalSink]]:
     owners: list[WriterThread] = []
+    emergencies: list[EmergencyJournal] = []
+    if request.param in {"EmergencyJournal", "VolatileJournal"}:
+        # Same semantic assertions, with the E5 sink's admissible safety family.
+        # Memory/DB inputs and all seven old test function ASTs remain unchanged.
+        source: JournalSource = "EMERGENCY" if request.param == "EmergencyJournal" else "VOLATILE"
+
+        def make_safety(seed: int = 0, /, **changes: object) -> DispatchRecord:
+            return safety_record(seed, journal_source=source, **changes)
+
+        monkeypatch.setattr(sys.modules[__name__], "make_record", make_safety)
+        monkeypatch.setattr(
+            sys.modules[__name__], "make_key", lambda seed=0: safety_record(seed).key
+        )
 
     def factory() -> JournalSink:
+        if request.param == "EmergencyJournal":
+            result = physical(private_directory(tmp_path, "emergency-" + str(len(emergencies))))
+            emergencies.append(result)
+            return result
+        if request.param == "VolatileJournal":
+            return VolatileJournal()
         if request.param != "DbJournal":
             return MemoryJournal()
         directory = tmp_path / str(len(owners))
@@ -100,6 +125,8 @@ def sink_factory(
     finally:
         for owner in owners:
             owner.close()
+        for emergency in emergencies:
+            emergency.close()
 
 
 def test_sink_reservation_is_key_idempotent_and_load_keys_is_a_detached_fence(

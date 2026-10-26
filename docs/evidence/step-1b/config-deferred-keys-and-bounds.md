@@ -15,6 +15,12 @@ Phase 5 E2 promoted `exec.entry.resting_allowed` (RD-Q-33: true), `exec.entry.gt
 accepted only with WHOLE_POSITION stop cover by the plan; MARKET entry capping is fixed true
 and has no adjustable key.
 
+Phase 5 E5 promotes the existing journal timeout/retry and preallocation/spare/retention
+keys with unchanged proposed defaults 500 ms, 30 seconds, 16 MiB, 1 file and 90 days.
+All five remain class H with AI reach NEVER. A zero spare count is explicit; timeout,
+retry, preallocation and retention remain positive. Registration is no durability,
+archive completion, authority or runtime-readiness proof.
+
 Source: `trader.config.deferred.DEFERRED_KEYS`. The table below is generated from it (`render_markdown_table()`); `test_the_evidence_table_is_the_rendering_of_the_code` fails if the two differ. To regenerate, run `.venv/Scripts/python.exe -c "from trader.config.deferred import render_markdown_table; print(render_markdown_table(), end='')"` and paste the output between the markers.
 
 What the tests (`tests/unit/config/test_deferred_keys.py`) hold true:
@@ -53,11 +59,6 @@ The owner phase is PROPOSED: it is the first phase whose deliverable column in A
 | `deadman.enabled` | 5 | false |  | EX section 13, BX-CFG-14 (the dead-man switch stays off, BX-DC-15) |
 | `deadman.countdown_ms` | 5 | 120000 |  | EX section 13, BX-CFG-14 (the dead-man switch stays off, BX-DC-15) |
 | `deadman.heartbeat_s` | 5 | 30 |  | EX section 13, BX-CFG-14 (the dead-man switch stays off, BX-DC-15) |
-| `exec.journal.db_timeout_ms` | 5 | 500 |  | EX section 13, EX-16 (the timeout stays far below protect.verify_deadline_ms) |
-| `exec.journal.db_retry_s` | 5 | 30 |  | EX section 13, EX-16 (the timeout stays far below protect.verify_deadline_ms) |
-| `exec.ejournal.prealloc_mb` | 5 | 16 |  | EX section 13, EX-15, EX-18 |
-| `exec.ejournal.spare_files` | 5 | 1 |  | EX section 13, EX-15, EX-18 |
-| `exec.ejournal.retain_days` | 5 | 90 |  | EX section 13, EX-15, EX-18 |
 | `protect.preplace.enabled` | 5 | true | RD-Q-29 | EX section 13, EX-63, EX-64; inert: the armed stop cannot be proven without a demo account, so it stays UNPROVEN |
 | `protect.preplace.max_lead_ms` | 5 | 2000 |  | EX section 13, EX-63, EX-64 |
 | `protect.watch.emergency_after_s` | 19 | 120 |  | EX section 13, EX-66 (read by ctl watch) |

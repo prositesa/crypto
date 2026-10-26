@@ -739,6 +739,20 @@ PHASE_5_PACKAGES = frozenset(
 )  # fmt: skip
 PHASE_5_GRANTS: tuple[Grant, ...] = (
     Grant(
+        "src/trader/admin/audit/audit.py",
+        "SCOPE-LATER",
+        "class Audit",
+        _PHASE_5 + " E4; AR-DB-03; per-file durable audit chain",
+        "Exact E4 Audit definition only, no credential, process or trading capability.",
+    ),
+    Grant(
+        "src/trader/execution/ejournal.py",
+        "SCOPE-LATER",
+        "class EmergencyJournal",
+        _PHASE_5 + " E5; EX-15/16; SC9.2; physical emergency journal",
+        "Exact E5 EmergencyJournal definition only, no trading or authority capability.",
+    ),
+    Grant(
         "src/trader_domain/venue_ports.py",
         "SCOPE-TRADE",
         "defines amend_order",
@@ -813,7 +827,7 @@ LINUX_PORT_GRANTS: tuple[Grant, ...] = (
         "SCOPE-CRED",
         "imports cryptography",
         "readme-answers 2026-10-15 'Windows dropped' and 'Linux port approvals'; "
-        "RULES-PRECEDENCE M§56 amendment; ARCHITECTURE AR-P-02",
+        "RULES-PRECEDENCE Mآ§56 amendment; ARCHITECTURE AR-P-02",
         "AES-256-GCM sealing of the encrypted local vault",
     ),
 )

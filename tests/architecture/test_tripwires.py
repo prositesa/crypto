@@ -121,6 +121,8 @@ BEFORE_PHASE_5_GRANTS = ALL_GRANTS
 CODE_PACKAGES |= PHASE_5_PACKAGES
 ALL_GRANTS += PHASE_5_GRANTS
 PINNED_PHASE_5_RESTRICTED: tuple[tuple[str, str, str], ...] = (
+    ("src/trader/admin/audit/audit.py", "SCOPE-LATER", "class Audit"),
+    ("src/trader/execution/ejournal.py", "SCOPE-LATER", "class EmergencyJournal"),
     ("src/trader_domain/exec_journal.py", "SCOPE-STREAM", "literal 'listenkey'"),
     ("src/trader_domain/user_events.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
     ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'ListenKeyExpired'"),
@@ -421,8 +423,12 @@ def test_phase_5_opens_exactly_its_named_homes_and_only_owned_declarations() -> 
         "trader.sys.control",
     } == PHASE_5_PACKAGES
     assert not PHASE_5_PACKAGES & BEFORE_PHASE_5_PACKAGES
-    assert len(PHASE_5_GRANTS) == 9
-    assert {grant.rule for grant in PHASE_5_GRANTS} == {"SCOPE-TRADE", "SCOPE-STREAM"}
+    assert len(PHASE_5_GRANTS) == 11
+    assert {grant.rule for grant in PHASE_5_GRANTS} == {
+        "SCOPE-TRADE",
+        "SCOPE-STREAM",
+        "SCOPE-LATER",
+    }
     assert all(_may_hold_code(name) for name in PHASE_5_PACKAGES)
 
 
@@ -432,6 +438,8 @@ def test_phase_5_grants_are_pinned_by_identity_and_name_their_owner() -> None:
         PINNED_PHASE_5_RESTRICTED
     )
     assert PINNED_PHASE_5_RESTRICTED == (
+        ("src/trader/admin/audit/audit.py", "SCOPE-LATER", "class Audit"),
+        ("src/trader/execution/ejournal.py", "SCOPE-LATER", "class EmergencyJournal"),
         ("src/trader_domain/exec_journal.py", "SCOPE-STREAM", "literal 'listenkey'"),
         ("src/trader_domain/user_events.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
         ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'ListenKeyExpired'"),
@@ -1398,7 +1406,7 @@ def test_linux_port_grants_are_exactly_the_single_literal_file_vault_import() ->
             "imports cryptography",
             (
                 "readme-answers 2026-10-15 'Windows dropped' and 'Linux port approvals'; "
-                "RULES-PRECEDENCE M§56 amendment; ARCHITECTURE AR-P-02"
+                "RULES-PRECEDENCE Mآ§56 amendment; ARCHITECTURE AR-P-02"
             ),
             "AES-256-GCM sealing of the encrypted local vault",
         )
@@ -1643,3 +1651,19 @@ def test_e2_journal_field_name_row_never_grants_credential_use(fault: str) -> No
     assert changed != source or label != "src/trader_domain/exec_journal.py"
     with pytest.raises(AssertionError):
         _assert_e2_journal_denylist_context(changed, label)
+
+
+def test_e4_e5_class_definition_grants_do_not_follow_names_to_other_homes() -> None:
+    grants = tuple(grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-LATER")
+    assert len(grants) == 2
+    for name, owned in (
+        ("Audit", "src/trader/admin/audit/audit.py"),
+        ("EmergencyJournal", "src/trader/execution/ejournal.py"),
+    ):
+        fixture = ast.parse(f"class {name}: pass")
+        own = scan_scope_law(fixture, owned)
+        other = scan_scope_law(fixture, "src/trader/execution/foreign.py")
+        assert _render(apply_grants(own, grants)) == []
+        assert len(other) == 1
+        assert other[0].rule == "SCOPE-LATER"
+        assert apply_grants(other, grants) == other

@@ -77,23 +77,26 @@ class DbJournal:
     def __init__(self, owner: WriterThread, *, timeout_ms: int) -> None:
         if owner.schema.database_name != "core.db":
             raise ValueError("DbJournal owns the core dispatch metadata ledger")
-        if (
-            type(timeout_ms) is not int
-            or timeout_ms <= 0
-            or owner.settings.busy_timeout_ms > timeout_ms
-        ):
-            raise ValueError("DbJournal requires an explicit writer timeout within its budget")
-        self.owner, self.clock = owner, owner.clock
+        if type(timeout_ms) is not int or timeout_ms <= 0:
+            raise ValueError("DbJournal requires an explicit positive caller wait budget")
+        self.owner, self.clock, self.timeout_ms = owner, owner.clock, timeout_ms
 
     def _io[T](self, operation: Callable[[WriterConnection], T]) -> T:
         try:
-            return self.owner.call(operation)
+            return self.owner.call(operation, wait_timeout_ms=self.timeout_ms)
         except sqlite3.IntegrityError as error:
             code = getattr(error, "sqlite_errorcode", None)
             if code in {sqlite3.SQLITE_CONSTRAINT_UNIQUE, sqlite3.SQLITE_CONSTRAINT_PRIMARYKEY}:
                 raise JournalConflictError("DB_UNIQUE_CONFLICT") from None
             raise SinkFailureError("DB_CONSTRAINT_FAILED") from None
-        except (sqlite3.Error, StoreError, MigrationError, WriterClosedError, OSError):
+        except (
+            sqlite3.Error,
+            StoreError,
+            MigrationError,
+            WriterClosedError,
+            OSError,
+            TimeoutError,
+        ):
             raise SinkFailureError("DB_WRITE_FAILED") from None
 
     def _row(self, record: DispatchRecord) -> DispatchRow:
@@ -276,61 +279,72 @@ class DbJournal:
             raise JournalConflictError("DB_DISPATCH_CAS_LOST")
         outbox_pending(writer, self.clock, context, "ORDER_SUBMITTED", payload, audit.sequence)
 
-    def mark_sent(self, key: DispatchKey) -> None:
-        text = key_text(key)
+    def mark_sent_pending(self, writer: WriterConnection, key: DispatchKey) -> None:
+        """Apply only the existing tx2 metadata stage in the caller's FULL transaction.
 
-        def apply(writer: WriterConnection) -> None:
-            with writer.transaction():
-                old = load_row(writer, DispatchRow, (text,), self.clock)
-                if old is None:
-                    raise JournalConflictError("DB_UNRESERVED_KEY")
-                if old.state == "SENT":
-                    return
-                if old.state != "CREATED":
-                    raise JournalConflictError("DB_NOT_SENDABLE")
-                row = DispatchRow.model_validate(
+        Recovery reuses this after auditing an original EJ DISPATCH. No send,
+        signing, ACK or exchange state is manufactured by either caller.
+        """
+        text = key_text(key)
+        old = load_row(writer, DispatchRow, (text,), self.clock)
+        if old is None:
+            raise JournalConflictError("DB_UNRESERVED_KEY")
+        if old.state == "SENT":
+            return
+        if old.state != "CREATED":
+            raise JournalConflictError("DB_NOT_SENDABLE")
+        row = DispatchRow.model_validate(
+            {
+                **vars(old),
+                "state": "SENT",
+                "sent_utc_ns": now(self.clock),
+                "revision": old.revision + 1,
+                "ts_utc_ns": now(self.clock),
+            },
+            strict=True,
+        )
+        self._replace_pending(writer, row, old, "TX2_HANDED_TO_GATE")
+        if old.client_id is not None and old.book is RiskBook.LIVE:
+            order = load_row(writer, OrderRow, (old.client_id,), self.clock)
+            if order is not None:
+                updated = OrderRow.model_validate(
                     {
-                        **vars(old),
+                        **vars(order),
                         "state": "SENT",
-                        "sent_utc_ns": now(self.clock),
-                        "revision": old.revision + 1,
+                        "revision": order.revision + 1,
                         "ts_utc_ns": now(self.clock),
                     },
                     strict=True,
                 )
-                self._replace_pending(writer, row, old, "TX2_HANDED_TO_GATE")
-                if old.client_id is not None and old.book is RiskBook.LIVE:
-                    order = load_row(writer, OrderRow, (old.client_id,), self.clock)
-                    if order is not None:
-                        updated = OrderRow.model_validate(
-                            {
-                                **vars(order),
-                                "state": "SENT",
-                                "revision": order.revision + 1,
-                                "ts_utc_ns": now(self.clock),
-                            },
-                            strict=True,
-                        )
-                        context = AuditContext(old.origin, "execution.db_journal", old.book)
-                        payload = {
-                            "table": "order",
-                            "effect_hash": effect_hash(updated),
-                            "after": plain_object(updated),
-                        }
-                        head = Audit(writer, self.clock).append_pending(
-                            "ORDER_SENT_TO_GATE", payload, context
-                        )
-                        values = sql_values(updated)
-                        values.pop("client_id")
-                        values["audit_seq"] = head.sequence
-                        result = writer.execute(
-                            'UPDATE "order" SET '  # noqa: S608 - identifiers are fixed source constants; values are bound
-                            + ",".join('"' + name + '"=?' for name in values)
-                            + " WHERE client_id=? AND revision=?",
-                            (*values.values(), old.client_id, order.revision),
-                        )
-                        if result.rowcount != 1:
-                            raise JournalConflictError("DB_ORDER_CAS_LOST")
+                context = AuditContext(old.origin, "execution.db_journal", old.book)
+                payload = {
+                    "table": "order",
+                    "effect_hash": effect_hash(updated),
+                    "after": plain_object(updated),
+                }
+                head = Audit(writer, self.clock).append_pending(
+                    "ORDER_SENT_TO_GATE", payload, context
+                )
+                values = sql_values(updated)
+                values.pop("client_id")
+                values["audit_seq"] = head.sequence
+                result = writer.execute(
+                    'UPDATE "order" SET '  # noqa: S608 - identifiers are fixed source constants; values are bound
+                    + ",".join('"' + name + '"=?' for name in values)
+                    + " WHERE client_id=? AND revision=?",
+                    (*values.values(), old.client_id, order.revision),
+                )
+                if result.rowcount != 1:
+                    raise JournalConflictError("DB_ORDER_CAS_LOST")
+
+    def mark_sent(self, key: DispatchKey) -> None:
+        # Validate before submitting even when the writer queue is delayed.
+        key_text(key)
+        checked = DispatchKey(key.intent_id, key.purpose, key.attempt, key.slice)
+
+        def apply(writer: WriterConnection) -> None:
+            with writer.transaction():
+                self.mark_sent_pending(writer, checked)
 
         self._io(apply)
 

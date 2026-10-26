@@ -1,0 +1,23 @@
+{
+  "before": "769e50426b07ffc79c4704f8fd2546a95e558004b499a92fc7b1e42ee7d51209",
+  "after": "2e229bd475fb54f3ccde6b7c6a709f8445bf8f7c619d0c875f43ab1d574cb7f5",
+  "test_sha256": "5bf0271a20d225c0977cf01d6aa76f48ec767684eabd6b1ce76a8f19dfdd4799",
+  "change": "Validate a Python round-trip mapping with native validators before any JSON scalar normalization; bool remains bool so StrictInt rejects it. Exact model type guard and safe error text retained.",
+  "original_failure": "7ff13ef9 37PASS+1FAIL DID NOT RAISE for unchecked deadline bool",
+  "inverse_bytes": true,
+  "static": [
+    {
+      "name": "ruff",
+      "exit": 0
+    },
+    {
+      "name": "format",
+      "exit": 0
+    },
+    {
+      "name": "mypy",
+      "exit": 0
+    }
+  ],
+  "native_pending": true
+}

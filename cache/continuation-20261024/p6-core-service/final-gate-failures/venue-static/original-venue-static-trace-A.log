@@ -1,0 +1,54 @@
+_______ test_every_binary_branch_over_the_segments_is_listed_and_guarded _______
+
+    def test_every_binary_branch_over_the_segments_is_listed_and_guarded() -> None:
+>       assert _render(scan_files(scan_branches, SRC_CODE)) == []
+E       AssertionError: assert ['src/trader/admin/ctl/marketcheck/checks_listing.py:296 [VEN-1] unlisted branch in check_listing_cross', 'src/trader/admin/ctl/marketcheck/facts.py:342 [VEN-1] unlisted branch in MarketFacts.listing_of', 'src/trader/admin/ctl/marketcheck/facts.py:351 [VEN-1] unlisted branch in MarketFacts.book_of'] == []
+E         
+E         Left contains 3 more items, first extra item: 'src/trader/admin/ctl/marketcheck/checks_listing.py:296 [VEN-1] unlisted branch in check_listing_cross'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'src/trader/admin/ctl/marketcheck/checks_listing.py:296 [VEN-1] unlisted '
+E         +     'branch in check_listing_cross',
+E         +     'src/trader/admin/ctl/marketcheck/facts.py:342 [VEN-1] unlisted branch in '
+E         +     'MarketFacts.listing_of',
+E         +     'src/trader/admin/ctl/marketcheck/facts.py:351 [VEN-1] unlisted branch in '
+E         +     'MarketFacts.book_of',
+E         + ]
+
+tests/architecture/test_venue_static.py:1053: AssertionError
+___ test_every_listed_branch_still_exists_so_that_no_row_can_hide_a_new_one ____
+
+    def test_every_listed_branch_still_exists_so_that_no_row_can_hide_a_new_one() -> None:
+        seen: set[tuple[str, str]] = set()
+        for path in SRC_CODE:
+            label = label_of(path)
+            tree = ast.parse(path.read_bytes())
+            seen.update((label, scope) for scope, _, _ in _branches(tree))
+>       assert GUARDED_BRANCHES - seen == set()
+E       AssertionError: assert frozenset({('src/trader/sys/marketcheck/facts.py', 'MarketFacts.book_of'), ('src/trader/sys/marketcheck/facts.py', 'MarketFacts.listing_of'), ('src/trader/sys/marketcheck/checks_listing.py', 'check_listing_cross')}) == set()
+E         
+E         Extra items in the left set:
+E         ('src/trader/sys/marketcheck/facts.py', 'MarketFacts.book_of')
+E         ('src/trader/sys/marketcheck/facts.py', 'MarketFacts.listing_of')
+E         ('src/trader/sys/marketcheck/checks_listing.py', 'check_listing_cross')
+E         
+E         Full diff:
+E         - set()
+E         + frozenset({
+E         +     (
+E         +         'src/trader/sys/marketcheck/checks_listing.py',
+E         +         'check_listing_cross',
+E         +     ),
+E         +     (
+E         +         'src/trader/sys/marketcheck/facts.py',
+E         +         'MarketFacts.book_of',
+E         +     ),
+E         +     (
+E         +         'src/trader/sys/marketcheck/facts.py',
+E         +         'MarketFacts.listing_of',
+E         +     ),
+E         + })
+
+tests/architecture/test_venue_static.py:1342: AssertionError

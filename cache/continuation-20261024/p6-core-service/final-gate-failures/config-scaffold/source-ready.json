@@ -1,0 +1,126 @@
+{
+  "status": "SOURCE_READY_ONE_LITERAL_STATIC_GREEN_NATIVE_PENDING",
+  "owner": "Codex phase8_gemini / ROOT; win-naji",
+  "root_claim_canonical": "ddf09d07",
+  "root_claim_tasktree": "4069c843",
+  "source_root": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-core-service",
+  "source_path": "tests/unit/config/test_properties.py",
+  "source_sha256": "480132fade1e00bd64b2697d17c67644b05c2423e84153d7bb92c0fd00ad248d",
+  "before_sha256": "e90b90706591d8f4cae1ac5abbe25d1c7c37d04b7c607ff20d8a49e2be75f628",
+  "change": "One independent int-type literal for the already promoted runtime.heartbeat.interval_s; all original code/data/assertions preserved by inverseAST.",
+  "assertions_unchanged": 23,
+  "inverse_ast_exact": true,
+  "ruff": {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "--output-format",
+      "concise",
+      "tests/unit/config/test_properties.py"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-core-service",
+    "exit_code": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  "format_check": {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-I",
+      "-m",
+      "ruff",
+      "format",
+      "--no-cache",
+      "--check",
+      "tests/unit/config/test_properties.py"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-core-service",
+    "exit_code": 0,
+    "stdout": "1 file already formatted\n",
+    "stderr": ""
+  },
+  "protected_91df_source": [
+    {
+      "path": "tests/unit/scaffold/test_hypothesis.py",
+      "sha256": "c12727087251d2ff04c1451409307737d2a11f80faac2731afa15b9a816d200a",
+      "exact_91df": true
+    },
+    {
+      "path": "src/trader/config/keys.py",
+      "sha256": "a06af6be1a166c61da6e6d590cc23789868976143f838691d539fa0194c99b3e",
+      "exact_91df": true
+    },
+    {
+      "path": "src/trader/config/deferred.py",
+      "sha256": "1bc770a28ca96d087693d50f9f7023832e6d2b6fb1dba0eee50b96270ffac762",
+      "exact_91df": true
+    }
+  ],
+  "evidence": [
+    {
+      "path": "diagnosis.json",
+      "sha256": "ea0902fdb05a508b7447b8899b926c502bcfce8f6e218bc96a8ce35d1d0a1ad2"
+    },
+    {
+      "path": "failure-fingerprints.json",
+      "sha256": "cc0b4270636ffad2866f27b2a29e251e9910d3c3975553113017d75cbc70f907"
+    },
+    {
+      "path": "inverse-ast.json",
+      "sha256": "2d76380b35f2170503f0a0d7cabe4e63f7a121e9c6fdd1b4ca6c4e966ee2c464"
+    },
+    {
+      "path": "minimal.patch",
+      "sha256": "0f684ea34df6a1ea4a9b360fa5aeec5eb552e513ce9babf58e41e309dfcbc858"
+    },
+    {
+      "path": "ruff-result.json",
+      "sha256": "818bb68d67ca06e6e447dd83a349be4207867ffacdb9daab1b52b000a5ebe3b5"
+    },
+    {
+      "path": "format-result.json",
+      "sha256": "d1317b34cfd7116c82862fccd536fcff01cb925f44b5a9b52eae6d9cce55eb55"
+    },
+    {
+      "path": "trace-A-1.txt",
+      "sha256": "da6115c29c3dfbb85a3cfd6f2254b0e310d8ebee1385ba84832d7480b0c249c2"
+    },
+    {
+      "path": "trace-A-2.txt",
+      "sha256": "cac860cfddd00c44ca7dc46b02ebd863e68573244b5523d4de4b23d269634954"
+    },
+    {
+      "path": "trace-A-3.txt",
+      "sha256": "501df306fe87f12e138d0b6dee4ffd89fa8cac608724b0b6ac92bfb6e9e15f69"
+    },
+    {
+      "path": "trace-A-4.txt",
+      "sha256": "702458227c7691f8bc6bb67b38622a998591c1b472eeaa98598d9e9114ec1954"
+    },
+    {
+      "path": "trace-B-1.txt",
+      "sha256": "66e10354d98ed5e302cc9ebf11678926ef2fc6fc9891aa4ce860fea4238c0756"
+    },
+    {
+      "path": "trace-B-2.txt",
+      "sha256": "cac860cfddd00c44ca7dc46b02ebd863e68573244b5523d4de4b23d269634954"
+    },
+    {
+      "path": "trace-B-3.txt",
+      "sha256": "9acb5f6607effae05a4ac6660bbdb7a2e888a1eb9a4cd64a03c16aaf757ccb4f"
+    },
+    {
+      "path": "trace-B-4.txt",
+      "sha256": "28f5c8854d93cfd097b8873f54f8cd04297a2b78efba1d3330ff12329d1f745a"
+    }
+  ],
+  "saved_gate_status": "RED91df: each leg37408PASS+6FAIL; no upgrade by this repair or static checks.",
+  "causal_diagnosis": "The 4 targetedouterfailures share one missing type-oracle entry. Each seed wrapper contains only the same2configfailures/3284passes; no scaffold source change.",
+  "native_or_pytest_runs": 0,
+  "git_or_docs_operations": 0,
+  "next": "ROOT source review/commit with HANDOFF, affected native qualification, then required final acceptance; remaining2venue-static failures are separate ROOT-owned repair."
+}

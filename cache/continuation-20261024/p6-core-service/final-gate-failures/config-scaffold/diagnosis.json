@@ -1,0 +1,214 @@
+{
+  "status": "DIAGNOSED_SAVED_RED_FOUR_CONFIG_SCAFFOLD_FAILURES_NO_REPLAY",
+  "reviewer": "Codex phase8_gemini / ROOT; win-naji",
+  "source_head": "91df71c96ce7b61ba1c5bce7f3fd6b3aaa5875f5",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-L8-BOOTSTRAP-COPY-REPAIRED-SOURCE",
+  "run": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-L8-BOOTSTRAP-COPY-REPAIRED-SOURCE\\source\\.cache\\linux-gate\\P6-CORE-PUBLIC-SERVICE-FINAL\\run-0001",
+  "authoritative_gate": {
+    "verdict": "RED",
+    "counts": {
+      "pytest-B": {
+        "failed": 6,
+        "passed": 37408
+      },
+      "pytest-A": {
+        "failed": 6,
+        "passed": 37408
+      }
+    },
+    "head_in_inner_summary": "unknown",
+    "head_binding": "Outer manifest and gate-result bind91df; inner summary says unknown and is retained literally."
+  },
+  "evidence_pins": [
+    {
+      "path": "tests/unit/config/test_properties.py",
+      "sha256": "e90b90706591d8f4cae1ac5abbe25d1c7c37d04b7c607ff20d8a49e2be75f628",
+      "matches_91df_manifest": true
+    },
+    {
+      "path": "tests/unit/scaffold/test_hypothesis.py",
+      "sha256": "c12727087251d2ff04c1451409307737d2a11f80faac2731afa15b9a816d200a",
+      "matches_91df_manifest": true
+    },
+    {
+      "path": "src/trader/config/keys.py",
+      "sha256": "a06af6be1a166c61da6e6d590cc23789868976143f838691d539fa0194c99b3e",
+      "matches_91df_manifest": true
+    },
+    {
+      "path": "src/trader/config/deferred.py",
+      "sha256": "1bc770a28ca96d087693d50f9f7023832e6d2b6fb1dba0eee50b96270ffac762",
+      "matches_91df_manifest": true
+    }
+  ],
+  "traces": [
+    {
+      "id": "tests/unit/config/test_properties.py::test_the_type_table_names_exactly_the_registered_keys",
+      "leg": "A",
+      "source_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-L8-BOOTSTRAP-COPY-REPAIRED-SOURCE\\source\\.cache\\linux-gate\\P6-CORE-PUBLIC-SERVICE-FINAL\\run-0001\\pytest-A.log",
+      "source_log_sha256": "1398c193d71fca6420f7fb528cc9a0d8f7d652f6d75a8fcede8790b4fab473c5",
+      "source_start_line": 662,
+      "source_end_line": 925,
+      "trace": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-core-service\\final-gate-failures\\config-scaffold\\trace-A-1.txt",
+      "trace_sha256": "da6115c29c3dfbb85a3cfd6f2254b0e310d8ebee1385ba84832d7480b0c249c2"
+    },
+    {
+      "id": "tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[runtime.heartbeat.interval_s]",
+      "leg": "A",
+      "source_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-L8-BOOTSTRAP-COPY-REPAIRED-SOURCE\\source\\.cache\\linux-gate\\P6-CORE-PUBLIC-SERVICE-FINAL\\run-0001\\pytest-A.log",
+      "source_log_sha256": "1398c193d71fca6420f7fb528cc9a0d8f7d652f6d75a8fcede8790b4fab473c5",
+      "source_start_line": 926,
+      "source_end_line": 938,
+      "trace": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-core-service\\final-gate-failures\\config-scaffold\\trace-A-2.txt",
+      "trace_sha256": "cac860cfddd00c44ca7dc46b02ebd863e68573244b5523d4de4b23d269634954"
+    },
+    {
+      "id": "tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[1]",
+      "leg": "A",
+      "source_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-L8-BOOTSTRAP-COPY-REPAIRED-SOURCE\\source\\.cache\\linux-gate\\P6-CORE-PUBLIC-SERVICE-FINAL\\run-0001\\pytest-A.log",
+      "source_log_sha256": "1398c193d71fca6420f7fb528cc9a0d8f7d652f6d75a8fcede8790b4fab473c5",
+      "source_start_line": 958,
+      "source_end_line": 1065,
+      "trace": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-core-service\\final-gate-failures\\config-scaffold\\trace-A-3.txt",
+      "trace_sha256": "501df306fe87f12e138d0b6dee4ffd89fa8cac608724b0b6ac92bfb6e9e15f69"
+    },
+    {
+      "id": "tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[2]",
+      "leg": "A",
+      "source_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-L8-BOOTSTRAP-COPY-REPAIRED-SOURCE\\source\\.cache\\linux-gate\\P6-CORE-PUBLIC-SERVICE-FINAL\\run-0001\\pytest-A.log",
+      "source_log_sha256": "1398c193d71fca6420f7fb528cc9a0d8f7d652f6d75a8fcede8790b4fab473c5",
+      "source_start_line": 1066,
+      "source_end_line": 1173,
+      "trace": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-core-service\\final-gate-failures\\config-scaffold\\trace-A-4.txt",
+      "trace_sha256": "702458227c7691f8bc6bb67b38622a998591c1b472eeaa98598d9e9114ec1954"
+    },
+    {
+      "id": "tests/unit/config/test_properties.py::test_the_type_table_names_exactly_the_registered_keys",
+      "leg": "B",
+      "source_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-L8-BOOTSTRAP-COPY-REPAIRED-SOURCE\\source\\.cache\\linux-gate\\P6-CORE-PUBLIC-SERVICE-FINAL\\run-0001\\pytest-B.log",
+      "source_log_sha256": "71330894a01d70d5213a5436f145506abafd5f535d7cf89e8d491b244c3feb90",
+      "source_start_line": 663,
+      "source_end_line": 926,
+      "trace": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-core-service\\final-gate-failures\\config-scaffold\\trace-B-1.txt",
+      "trace_sha256": "66e10354d98ed5e302cc9ebf11678926ef2fc6fc9891aa4ce860fea4238c0756"
+    },
+    {
+      "id": "tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[runtime.heartbeat.interval_s]",
+      "leg": "B",
+      "source_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-L8-BOOTSTRAP-COPY-REPAIRED-SOURCE\\source\\.cache\\linux-gate\\P6-CORE-PUBLIC-SERVICE-FINAL\\run-0001\\pytest-B.log",
+      "source_log_sha256": "71330894a01d70d5213a5436f145506abafd5f535d7cf89e8d491b244c3feb90",
+      "source_start_line": 927,
+      "source_end_line": 939,
+      "trace": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-core-service\\final-gate-failures\\config-scaffold\\trace-B-2.txt",
+      "trace_sha256": "cac860cfddd00c44ca7dc46b02ebd863e68573244b5523d4de4b23d269634954"
+    },
+    {
+      "id": "tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[1]",
+      "leg": "B",
+      "source_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-L8-BOOTSTRAP-COPY-REPAIRED-SOURCE\\source\\.cache\\linux-gate\\P6-CORE-PUBLIC-SERVICE-FINAL\\run-0001\\pytest-B.log",
+      "source_log_sha256": "71330894a01d70d5213a5436f145506abafd5f535d7cf89e8d491b244c3feb90",
+      "source_start_line": 959,
+      "source_end_line": 1066,
+      "trace": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-core-service\\final-gate-failures\\config-scaffold\\trace-B-3.txt",
+      "trace_sha256": "9acb5f6607effae05a4ac6660bbdb7a2e888a1eb9a4cd64a03c16aaf757ccb4f"
+    },
+    {
+      "id": "tests/unit/scaffold/test_hypothesis.py::test_every_property_test_passes_under_a_fixed_seed[2]",
+      "leg": "B",
+      "source_log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-L8-BOOTSTRAP-COPY-REPAIRED-SOURCE\\source\\.cache\\linux-gate\\P6-CORE-PUBLIC-SERVICE-FINAL\\run-0001\\pytest-B.log",
+      "source_log_sha256": "71330894a01d70d5213a5436f145506abafd5f535d7cf89e8d491b244c3feb90",
+      "source_start_line": 1067,
+      "source_end_line": 1174,
+      "trace": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-core-service\\final-gate-failures\\config-scaffold\\trace-B-4.txt",
+      "trace_sha256": "28f5c8854d93cfd097b8873f54f8cd04297a2b78efba1d3330ff12329d1f745a"
+    }
+  ],
+  "nested_seeds": [
+    {
+      "leg": "A",
+      "seed": 1,
+      "failed": [
+        "tests/unit/config/test_properties.py::test_the_type_table_names_exactly_the_registered_keys",
+        "tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[runtime.heartbeat.interval_s]"
+      ],
+      "counts": {
+        "failed": 2,
+        "passed": 3284,
+        "seconds": "153.29"
+      },
+      "same_config_failures_only": true,
+      "trace": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-core-service\\final-gate-failures\\config-scaffold\\trace-A-3.txt"
+    },
+    {
+      "leg": "A",
+      "seed": 2,
+      "failed": [
+        "tests/unit/config/test_properties.py::test_the_type_table_names_exactly_the_registered_keys",
+        "tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[runtime.heartbeat.interval_s]"
+      ],
+      "counts": {
+        "failed": 2,
+        "passed": 3284,
+        "seconds": "135.39"
+      },
+      "same_config_failures_only": true,
+      "trace": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-core-service\\final-gate-failures\\config-scaffold\\trace-A-4.txt"
+    },
+    {
+      "leg": "B",
+      "seed": 1,
+      "failed": [
+        "tests/unit/config/test_properties.py::test_the_type_table_names_exactly_the_registered_keys",
+        "tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[runtime.heartbeat.interval_s]"
+      ],
+      "counts": {
+        "failed": 2,
+        "passed": 3284,
+        "seconds": "155.45"
+      },
+      "same_config_failures_only": true,
+      "trace": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-core-service\\final-gate-failures\\config-scaffold\\trace-B-3.txt"
+    },
+    {
+      "leg": "B",
+      "seed": 2,
+      "failed": [
+        "tests/unit/config/test_properties.py::test_the_type_table_names_exactly_the_registered_keys",
+        "tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[runtime.heartbeat.interval_s]"
+      ],
+      "counts": {
+        "failed": 2,
+        "passed": 3284,
+        "seconds": "139.35"
+      },
+      "same_config_failures_only": true,
+      "trace": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-core-service\\final-gate-failures\\config-scaffold\\trace-B-4.txt"
+    }
+  ],
+  "cause": {
+    "classification": "Missed independent test-oracle integration after promoting an existing deferred runtime key.",
+    "product_fact": "RUNTIME_HEARTBEAT_INTERVAL_S is int_key(default=5,ge=1) in keys.py616-622 and LINUX_SERVICE_KEYS is included in ALL_KEYS2467.",
+    "independent_source": ".cache/linux-design/PLAN.md L8:407 explicitly requires heartbeat every5seconds; current key source cites it. config/source-ready.json retains the typed Key[int] promotion decision.",
+    "missing_oracle": "tests/unit/config/test_properties.py _INT_KEYS76 omits runtime.heartbeat.interval_s. EXPECTED_TYPES187-200 builds the independent table from this literal tuple.",
+    "direct_default_failure": "test_the_default_of_every_key_has_the_documented_type291 reaches has_the_documented_type213 and raises KeyError for default5.",
+    "direct_exact_set_failure": "test_the_type_table_names_exactly_the_registered_keys283 finds only runtime.heartbeat.interval_s missing from the independent typed set.",
+    "scaffold": "property_test_files includes whole modules importingHypothesis, including config/test_properties.py and its ordinary tests. run_under_seed starts each selected module with devprofile, fixedseed1or2, bounded600stimeout. All4savednestedruns have exactly the same2configfailures/3284passes and returncode1. The wrappers at149 fail on nonzero; no separate scaffold, seed, timeout or Hypothesis defect is shown."
+  },
+  "minimum_repair": {
+    "source_files": [
+      "tests/unit/config/test_properties.py"
+    ],
+    "change": "Append the literal runtime.heartbeat.interval_s to _INT_KEYS as an independently declared int interval (LinuxL8). Keep all existing literals, assertions, defaults, generators and exact-key-set checks.",
+    "no_changes_needed": [
+      "tests/unit/scaffold/test_hypothesis.py",
+      "src/trader/config/keys.py",
+      "src/trader/config/deferred.py"
+    ],
+    "do_not": "Do not infer type from the registered default, ignore unknown keys, weaken exact-set equality, skip seeded wrappers, modify product heartbeat defaults/limits or upgrade RED toGREEN."
+  },
+  "other_gate_failures": "Two venue-static relocation failures are separate ROOT-owned scope; this diagnosis neither changes nor accepts them.",
+  "next": "ROOT released OWN1 after this diagnosis. Preserve beforebytes/inverseAST and static checks, then ROOT commits/HANDOFF and qualifies affected native scope. Required final authoritative gate remains RED until actual acceptance.",
+  "native_or_pytest_runs": 0,
+  "product_edits": 0,
+  "git_or_handoff_edits": 0
+}

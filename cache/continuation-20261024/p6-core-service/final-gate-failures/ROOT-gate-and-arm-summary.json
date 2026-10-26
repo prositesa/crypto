@@ -1,0 +1,33 @@
+{
+  "source": "91df71c96ce7b61ba1c5bce7f3fd6b3aaa5875f5",
+  "gate": {
+    "head": "91df71c96ce7b61ba1c5bce7f3fd6b3aaa5875f5",
+    "exit": 1,
+    "source_unchanged": true,
+    "log_sha256": "fd2000a61bb862715916def29d8ffbf353364d3efae7a7224b0b625155a8993e"
+  },
+  "arm64": {
+    "head": "91df71c96ce7b61ba1c5bce7f3fd6b3aaa5875f5",
+    "exit": 0,
+    "source_unchanged": true,
+    "log_sha256": "d32fac1ac6186627bfdeda2cb9aa3b76bf79c9451875aa9cd2746a2b207f88e1"
+  },
+  "pytest_each_leg": {
+    "passed": 37408,
+    "failed": 6,
+    "errors": 0,
+    "skipped": 0
+  },
+  "arm64_passed": 1321,
+  "gate_state": "RED",
+  "source_repairs_claimed": {
+    "phase7_claude": [
+      "tests/architecture/test_venue_static.py"
+    ],
+    "phase8_gemini": [
+      "tests/unit/config/test_properties.py"
+    ]
+  },
+  "diagnosis": "stale guarded venue branch paths after ctl relocation; one independent config int type-table literal missing; two scaffold failures relay those same config failures",
+  "next": "disjoint metadata-only repair; preserve all old assertions, source predicates, branch count and failing receipts; run only failed/affected tests before new required final gate; no full L8/phase acceptance"
+}

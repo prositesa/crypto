@@ -1,0 +1,13 @@
+_ test_the_default_of_every_key_has_the_documented_type[runtime.heartbeat.interval_s] _
+
+key = Key(name='runtime.heartbeat.interval_s', cls=<KeyClass.H: 'H'>, annotation=typing.Annotated[int, FieldInfo(annotation=...n/PLAN.md L8:407 (heartbeat every 5 s; existing key promoted)', check=None, restrictable=False, secret_reference=False)
+
+    @pytest.mark.parametrize(
+        "key", [key for key in KEYS if key.default.kind is DefaultKind.VALUE], ids=lambda key: key.name
+    )
+    def test_the_default_of_every_key_has_the_documented_type(key: AnyKey) -> None:
+        """Covers the keys that random JSON seldom gets accepted by (a bool key, an enum key)."""
+>       assert has_the_documented_type(key.name, key.default.value), key.name
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/config/test_properties.py:291: 

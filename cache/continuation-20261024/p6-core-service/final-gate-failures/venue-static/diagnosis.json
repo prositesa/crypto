@@ -1,0 +1,103 @@
+{
+  "actual_sites": [
+    {
+      "branch_line": 296,
+      "branch_operand": "venue",
+      "guard_line": 294,
+      "guard_operand": "venue",
+      "member": "ContractVenue.USD_M",
+      "path": "src/trader/admin/ctl/marketcheck/checks_listing.py",
+      "scope": "check_listing_cross"
+    },
+    {
+      "branch_line": 342,
+      "branch_operand": "venue",
+      "guard_line": 341,
+      "guard_operand": "venue",
+      "member": "ContractVenue.USD_M",
+      "path": "src/trader/admin/ctl/marketcheck/facts.py",
+      "scope": "MarketFacts.listing_of"
+    },
+    {
+      "branch_line": 351,
+      "branch_operand": "venue",
+      "guard_line": 350,
+      "guard_operand": "venue",
+      "member": "ContractVenue.USD_M",
+      "path": "src/trader/admin/ctl/marketcheck/facts.py",
+      "scope": "MarketFacts.book_of"
+    }
+  ],
+  "archive_source_pins": {
+    "src/trader/admin/ctl/marketcheck/checks_listing.py": "6733f3ef590912696b92cccefd0ac37bc0e95e7d3aa745f7140fa7009e375398",
+    "src/trader/admin/ctl/marketcheck/facts.py": "04df12c6f27f1c4c154bcf2d8d0865256624cee69b74ca33068f4dd2e6255830",
+    "src/trader/sys/marketcheck/checks_listing.py": "089dd9c9377ff87f38fb656831603f1b1e5bb67164454a9e34c8e2cba86cd4e1",
+    "src/trader/sys/marketcheck/facts.py": "0180538d08533497462688746fa6f8eb838f49e4332067ff2fed6fff07467ec9",
+    "tests/architecture/rules/sources.py": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d",
+    "tests/architecture/test_venue_static.py": "69771dcd1e084c962fcce0a7b4858ebe8422bb2645fc56ab06e14d4198fa5137"
+  },
+  "cause": "Three implementation sites were relocated to trader.admin.ctl.marketcheck, while GUARDED_BRANCHES and its exact expected mirror retained old trader.sys.marketcheck implementation labels. The old files now only re-export the implementation. The guard has not disappeared.",
+  "census_source": {
+    "assertions": "test every_binary line1053 and every_listed line1342; cardinality16 retained at1086/1244/1343; exact expected row mirror check at1238 relocated.",
+    "branch_discovery": "_branch_nodes lines332-344 and _branches lines347-350 inspect actual module AST with qualified scopes, not compatibility imports.",
+    "facts_constant_line": 89,
+    "guard_check": "_guards lines353-362 and _guarded lines365-369 require the same compared operand on an earlier line in the same qualified scope.",
+    "not_a_generated_file": true,
+    "owner": "tests/architecture/test_venue_static.py; multi-venue MV0 VEN-1",
+    "registry_lines": [
+      108,
+      126
+    ],
+    "registry_predicate": "scan_branches lines519-534 requires the exact (label,scope) row and guard; no scanner or rule changes needed.",
+    "source_discovery": "SRC_CODE=python_files(src) at line190; tests/architecture/rules/sources.py python_files recursively finds sorted src/*.py, pruning caches."
+  },
+  "failed_gate": {
+    "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-L8-BOOTSTRAP-COPY-REPAIRED-SOURCE",
+    "counts": {
+      "pytest-A": {
+        "failed": 6,
+        "passed": 37408
+      },
+      "pytest-B": {
+        "failed": 6,
+        "passed": 37408
+      }
+    },
+    "original_log_sha256": {
+      "failures.json": "bad1bde99d2e3909f4e3c1d5840a927639d08ec0380d1a24de2d56f7ab01b85f",
+      "observed-results.json": "fd242cc4bae22d26fea4794c0d4d0d28197e1129615a6ecaba93642047ec3d53",
+      "pytest-A.log": "1398c193d71fca6420f7fb528cc9a0d8f7d652f6d75a8fcede8790b4fab473c5",
+      "pytest-B.log": "71330894a01d70d5213a5436f145506abafd5f535d7cf89e8d491b244c3feb90",
+      "summary.json": "dbb8f32a70ef87da408a7e62a29f50828bc9ed64b121cb281a1e7cb66f1ad9a7",
+      "tools.log": "e11c0a5a875df82d02c7ba01e3ed953daad3c18d4f9007b07c6b3614cfa541d0"
+    },
+    "run": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-L8-BOOTSTRAP-COPY-REPAIRED-SOURCE\\source\\.cache\\linux-gate\\P6-CORE-PUBLIC-SERVICE-FINAL\\run-0001",
+    "source": "91df71c96ce7b61ba1c5bce7f3fd6b3aaa5875f5",
+    "verdict": "RED"
+  },
+  "failure_relationship": {
+    "first": "VEN-1 reports the three real implementation branches as unlisted.",
+    "legs": "The same logical failures appear in both original A and B logs.",
+    "second": "GUARDED_BRANCHES-seen reports the exact three obsolete compatibility-wrapper labels as absent."
+  },
+  "format": 1,
+  "minimal_repair": {
+    "all_predicates_guards_values_and_order_preserved": true,
+    "changed_lines": [
+      89,
+      120,
+      1238
+    ],
+    "literal_relocations": {
+      "src/trader/sys/marketcheck/checks_listing.py": "src/trader/admin/ctl/marketcheck/checks_listing.py",
+      "src/trader/sys/marketcheck/facts.py": "src/trader/admin/ctl/marketcheck/facts.py"
+    },
+    "owned_paths": [
+      "tests/architecture/test_venue_static.py"
+    ],
+    "site_count_remains": 16
+  },
+  "other_gate_failures": "Four remaining failures per leg (two config type-table failures and their two nested scaffold relays) are outside this OWN1 and remain ROOT/phase8 work.",
+  "status": "DIAGNOSED_AND_MINIMAL_OWN1_REPAIR_STAGED_FOR_ROOT",
+  "verification": "Read-only saved logs and static AST/byte proof only; no pytest/native/scanner execution. ROOT must run the exact failed/affected source-bound checks, then required gate. Whole RED remains RED until those required gates pass."
+}

@@ -1,0 +1,112 @@
+{
+  "gate_label": "P6-CORE-PUBLIC-SERVICE-FINAL",
+  "records": [
+    {
+      "fingerprint": "26a99c7c3a4c12e496d7f68b56875f61a42fe54bb8ddc856b0b04dc0ce9d78f2",
+      "id": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+      "kind": "failed",
+      "leg": "A",
+      "lines": [
+        "E       AssertionError: assert ['src/trader/admin/ctl/marketcheck/checks_listing.py:N [VEN-1] unlisted branch in check_listing_cross', 'src/trader/admin/ctl/marketcheck/facts.py:N [VEN-1] unlisted branch in MarketFacts.listing_of', 'src/trader/admin/ctl/marketcheck/facts.py:N [VEN-1] unlisted branch in MarketFacts.book_of'] == []",
+        "E",
+        "E         Left contains 3 more items, first extra item: 'src/trader/admin/ctl/marketcheck/checks_listing.py:N [VEN-1] unlisted branch in check_listing_cross'",
+        "E",
+        "E         Full diff:",
+        "E         - []",
+        "E         + [",
+        "E         +     'src/trader/admin/ctl/marketcheck/checks_listing.py:N [VEN-1] unlisted '",
+        "E         +     'branch in check_listing_cross',",
+        "E         +     'src/trader/admin/ctl/marketcheck/facts.py:N [VEN-1] unlisted branch in '",
+        "E         +     'MarketFacts.listing_of',",
+        "E         +     'src/trader/admin/ctl/marketcheck/facts.py:N [VEN-1] unlisted branch in '",
+        "E         +     'MarketFacts.book_of',",
+        "E         + ]"
+      ]
+    },
+    {
+      "fingerprint": "26a99c7c3a4c12e496d7f68b56875f61a42fe54bb8ddc856b0b04dc0ce9d78f2",
+      "id": "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+      "kind": "failed",
+      "leg": "B",
+      "lines": [
+        "E       AssertionError: assert ['src/trader/admin/ctl/marketcheck/checks_listing.py:N [VEN-1] unlisted branch in check_listing_cross', 'src/trader/admin/ctl/marketcheck/facts.py:N [VEN-1] unlisted branch in MarketFacts.listing_of', 'src/trader/admin/ctl/marketcheck/facts.py:N [VEN-1] unlisted branch in MarketFacts.book_of'] == []",
+        "E",
+        "E         Left contains 3 more items, first extra item: 'src/trader/admin/ctl/marketcheck/checks_listing.py:N [VEN-1] unlisted branch in check_listing_cross'",
+        "E",
+        "E         Full diff:",
+        "E         - []",
+        "E         + [",
+        "E         +     'src/trader/admin/ctl/marketcheck/checks_listing.py:N [VEN-1] unlisted '",
+        "E         +     'branch in check_listing_cross',",
+        "E         +     'src/trader/admin/ctl/marketcheck/facts.py:N [VEN-1] unlisted branch in '",
+        "E         +     'MarketFacts.listing_of',",
+        "E         +     'src/trader/admin/ctl/marketcheck/facts.py:N [VEN-1] unlisted branch in '",
+        "E         +     'MarketFacts.book_of',",
+        "E         + ]"
+      ]
+    },
+    {
+      "fingerprint": "3231ff63fd3fcb1395b47bd5894b47e651ee8ad0535d69292a59b865728f73ee",
+      "id": "tests/architecture/test_venue_static.py::test_every_listed_branch_still_exists_so_that_no_row_can_hide_a_new_one",
+      "kind": "failed",
+      "leg": "A",
+      "lines": [
+        "E       AssertionError: assert frozenset({('src/trader/sys/marketcheck/facts.py', 'MarketFacts.book_of'), ('src/trader/sys/marketcheck/facts.py', 'MarketFacts.listing_of'), ('src/trader/sys/marketcheck/checks_listing.py', 'check_listing_cross')}) == set()",
+        "E",
+        "E         Extra items in the left set:",
+        "E         ('src/trader/sys/marketcheck/facts.py', 'MarketFacts.book_of')",
+        "E         ('src/trader/sys/marketcheck/facts.py', 'MarketFacts.listing_of')",
+        "E         ('src/trader/sys/marketcheck/checks_listing.py', 'check_listing_cross')",
+        "E",
+        "E         Full diff:",
+        "E         - set()",
+        "E         + frozenset({",
+        "E         +     (",
+        "E         +         'src/trader/sys/marketcheck/checks_listing.py',",
+        "E         +         'check_listing_cross',",
+        "E         +     ),",
+        "E         +     (",
+        "E         +         'src/trader/sys/marketcheck/facts.py',",
+        "E         +         'MarketFacts.book_of',",
+        "E         +     ),",
+        "E         +     (",
+        "E         +         'src/trader/sys/marketcheck/facts.py',",
+        "E         +         'MarketFacts.listing_of',",
+        "E         +     ),",
+        "E         + })"
+      ]
+    },
+    {
+      "fingerprint": "12f3eadbaddf4e21f394d5d9986d338ddcfa97ec0a7bcd49e55a162d7c85e35d",
+      "id": "tests/architecture/test_venue_static.py::test_every_listed_branch_still_exists_so_that_no_row_can_hide_a_new_one",
+      "kind": "failed",
+      "leg": "B",
+      "lines": [
+        "E       AssertionError: assert frozenset({('src/trader/sys/marketcheck/facts.py', 'MarketFacts.listing_of'), ('src/trader/sys/marketcheck/checks_listing.py', 'check_listing_cross'), ('src/trader/sys/marketcheck/facts.py', 'MarketFacts.book_of')}) == set()",
+        "E",
+        "E         Extra items in the left set:",
+        "E         ('src/trader/sys/marketcheck/facts.py', 'MarketFacts.listing_of')",
+        "E         ('src/trader/sys/marketcheck/checks_listing.py', 'check_listing_cross')",
+        "E         ('src/trader/sys/marketcheck/facts.py', 'MarketFacts.book_of')",
+        "E",
+        "E         Full diff:",
+        "E         - set()",
+        "E         + frozenset({",
+        "E         +     (",
+        "E         +         'src/trader/sys/marketcheck/checks_listing.py',",
+        "E         +         'check_listing_cross',",
+        "E         +     ),",
+        "E         +     (",
+        "E         +         'src/trader/sys/marketcheck/facts.py',",
+        "E         +         'MarketFacts.book_of',",
+        "E         +     ),",
+        "E         +     (",
+        "E         +         'src/trader/sys/marketcheck/facts.py',",
+        "E         +         'MarketFacts.listing_of',",
+        "E         +     ),",
+        "E         + })"
+      ]
+    }
+  ],
+  "run": "run-0001"
+}

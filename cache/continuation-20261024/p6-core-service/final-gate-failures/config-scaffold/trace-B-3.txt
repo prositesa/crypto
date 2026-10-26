@@ -1,0 +1,108 @@
+____________ test_every_property_test_passes_under_a_fixed_seed[1] _____________
+
+seed = 1
+tmp_path = PosixPath('/scratch/basetemp/test_every_property_test_passe0')
+
+    @pytest.mark.parametrize("seed", SEEDS)
+    def test_every_property_test_passes_under_a_fixed_seed(seed: int, tmp_path: Path) -> None:
+        files = property_test_files()
+        assert files
+        done = run_under_seed(files, seed, cwd=PROJECT_ROOT, basetemp=tmp_path / "nested")
+>       assert done.returncode == 0, f"seed {seed}:\n{done.stdout[-6000:]}\n{done.stderr[-2000:]}"
+E       AssertionError: seed 1:
+E         ........ [ 17%]
+E         ........................................................................ [ 19%]
+E         ........................................................................ [ 21%]
+E         ........................................................................ [ 24%]
+E         ........................................................................ [ 26%]
+E         ........................................................................ [ 28%]
+E         ........................................................................ [ 30%]
+E         ........................................................................ [ 32%]
+E         ........................................................................ [ 35%]
+E         ........................................................................ [ 37%]
+E         ........................................................................ [ 39%]
+E         ............................F........................................... [ 41%]
+E         ........................................................................ [ 43%]
+E         ........................................................................ [ 46%]
+E         ..........................................................F............. [ 48%]
+E         ........................................................................ [ 50%]
+E         ........................................................................ [ 52%]
+E         ........................................................................ [ 54%]
+E         ........................................................................ [ 56%]
+E         ........................................................................ [ 59%]
+E         ........................................................................ [ 61%]
+E         ........................................................................ [ 63%]
+E         ........................................................................ [ 65%]
+E         ........................................................................ [ 67%]
+E         ........................................................................ [ 70%]
+E         ........................................................................ [ 72%]
+E         ........................................................................ [ 74%]
+E         ........................................................................ [ 76%]
+E         ........................................................................ [ 78%]
+E         ........................................................................ [ 81%]
+E         ........................................................................ [ 83%]
+E         ........................................................................ [ 85%]
+E         ........................................................................ [ 87%]
+E         ........................................................................ [ 89%]
+E         ........................................................................ [ 92%]
+E         ........................................................................ [ 94%]
+E         ........................................................................ [ 96%]
+E         ........................................................................ [ 98%]
+E         ..............................................                           [100%]
+E         =================================== FAILURES ===================================
+E         ____________ test_the_type_table_names_exactly_the_registered_keys _____________
+E         
+E             def test_the_type_table_names_exactly_the_registered_keys() -> None:
+E                 """A key without a typing decision, or a stale row, fails here instead of passing unchecked."""
+E                 typed = {*EXPECTED_TYPES, OFF_OR_POSITIVE_NUMBER_KEY}
+E                 assert len(typed) == len(EXPECTED_TYPES) + 1  # the union key is not also in the table
+E         >       assert typed == {key.name for key in KEYS}
+E         E       AssertionError: assert {'ai.plan_cla...dline_s', ...} == {'ai.plan_cla...dline_s', ...}
+E         E         
+E         E         Extra items in the right set:
+E         E         'runtime.heartbeat.interval_s'
+E         E         Use -v to get more diff
+E         
+E         tests/unit/config/test_properties.py:283: AssertionError
+E         _ test_the_default_of_every_key_has_the_documented_type[runtime.heartbeat.interval_s] _
+E         
+E         key = Key(name='runtime.heartbeat.interval_s', cls=<KeyClass.H: 'H'>, annotation=typing.Annotated[int, FieldInfo(annotation=...n/PLAN.md L8:407 (heartbeat every 5 s; existing key promoted)', check=None, restrictable=False, secret_reference=False)
+E         
+E             @pytest.mark.parametrize(
+E                 "key", [key for key in KEYS if key.default.kind is DefaultKind.VALUE], ids=lambda key: key.name
+E             )
+E             def test_the_default_of_every_key_has_the_documented_type(key: AnyKey) -> None:
+E                 """Covers the keys that random JSON seldom gets accepted by (a bool key, an enum key)."""
+E         >       assert has_the_documented_type(key.name, key.default.value), key.name
+E                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         
+E         tests/unit/config/test_properties.py:291: 
+E         _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+E         
+E         name = 'runtime.heartbeat.interval_s', value = 5
+E         
+E             def has_the_documented_type(name: str, value: object) -> bool:
+E                 """True when ``value`` is the Python type the documents give the key ``name``.
+E             
+E                 ``sec.gov.max_loosen_step_fraction`` is the one union: the string "OFF" or a finite float
+E                 greater than zero. Every other key has exactly one type in ``EXPECTED_TYPES``.
+E                 """
+E                 if name == OFF_OR_POSITIVE_NUMBER_KEY:
+E                     if isinstance(value, str):
+E                         return type(value) is str and value == OFF
+E                     return type(value) is float and math.isfinite(value) and value > 0
+E         >       return type(value) is EXPECTED_TYPES[name]
+E                                       ^^^^^^^^^^^^^^^^^^^^
+E         E       KeyError: 'runtime.heartbeat.interval_s'
+E         
+E         tests/unit/config/test_properties.py:213: KeyError
+E         =========================== short test summary info ============================
+E         FAILED tests/unit/config/test_properties.py::test_the_type_table_names_exactly_the_registered_keys
+E         FAILED tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[runtime.heartbeat.interval_s]
+E         2 failed, 3284 passed in 155.45s (0:02:35)
+E         
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-m', 'pytest', '/work/tests/unit/binance_read/test_budget.py', '/work/tests/unit/binance_read/test_parse_market.py', '/work/tests/unit/binance_read/test_parser_robustness.py', '/work/tests/unit/binance_read/test_warm_clock_probes.py', '/work/tests/unit/boundary/test_scope_kr_rule.py', '/work/tests/unit/boundary/test_scope_mv_rule.py', '/work/tests/unit/brain/test_ensemble_properties.py', '/work/tests/unit/brain/test_output_properties.py', '/work/tests/unit/brain/test_scoring_properties.py', '/work/tests/unit/clock/test_offset_alarm_default.py', '/work/tests/unit/clock/test_offset_estimator.py', '/work/tests/unit/clock/test_offset_snapshot.py', '/work/tests/unit/config/test_bootstrap.py', '/work/tests/unit/config/test_export_and_scan.py', '/work/tests/unit/config/test_posture_and_phase_gate.py', '/work/tests/unit/config/test_properties.py', '/work/tests/unit/config/test_secret_names_and_depth.py', '/work/tests/unit/ctl/test_coin_m_check.py', '/work/tests/unit/ctl/test_margin_type_check.py', '/work/tests/unit/ctl/test_preflight_checks.py', '/work/tests/unit/ctl/test_render.py', '/work/tests/unit/ctl/test_trading_status_check.py', '/work/tests/unit/domain/test_candles_properties.py', '/work/tests/unit/domain/test_contract_segments.py', '/work/tests/unit/domain/test_kraken_ws_book_properties.py', '/work/tests/unit/domain/test_market_quality_properties.py', '/work/tests/unit/domain/test_order_book_properties.py', '/work/tests/unit/domain/test_venues.py', '/work/tests/unit/domain/test_ws_book_properties.py', '/work/tests/unit/exchange_core/test_outcomes.py', '/work/tests/unit/execution/test_oms_properties.py', '/work/tests/unit/position/test_position_properties.py', '/work/tests/unit/risk/test_engine_gate_properties.py', '/work/tests/unit/risk/test_engine_limit_properties.py', '/work/tests/unit/risk/test_risk_math_properties.py', '/work/tests/unit/risk/test_settlement.py', '/work/tests/unit/scanner/test_scanner_properties.py', '/work/tests/unit/store/test_grade.py', '/work/tests/unit/store/test_store_properties.py', '/work/tests/unit/store/test_volume.py', '/work/tests/unit/store/test_writer_lock.py', '/work/tests/unit/stream/test_kraken_dialect.py', '/work/tests/unit/transport/test_encoding.py', '/work/tests/unit/transport/test_ratelimit_headers.py', '/work/tests/unit/transport/test_scrubber.py', '/work/tests/unit/transport/test_secret.py', '/work/tests/unit/trigger/test_trigger_properties.py', '/work/tests/unit/vault/test_names.py', '/work/tests/unit/vault/test_scrub.py', '/work/tests/unit/vault/test_secret.py', '/work/tests/unit/vault/test_vault_states.py', '/work/tests/unit/venues/test_coin_map.py', '-p', 'no:cacheprovider', '-q', '--hypothesis-seed=1', '--basetemp=/scratch/basetemp/test_every_property_test_passe0/nested'], returncode=1, stdout='........................................................................ [  2%]\n........................................................................ [  4%]\n........................................................................ [  6%]\n........................................................................ [  8%]\n........................................................................ [ 10%]\n........................................................................ [ 13%]\n........................................................................ [ 15%]\n........................................................................ [ 17%]\n........................................................................ [ 19%]\n........................................................................ [ 21%]\n........................................................................ [ 24%]\n........................................................................ [ 26%]\n........................................................................ [ 28%]\n........................................................................ [ 30%]\n........................................................................ [ 32%]\n........................................................................ [ 35%]\n........................................................................ [ 37%]\n........................................................................ [ 39%]\n............................F........................................... [ 41%]\n........................................................................ [ 43%]\n........................................................................ [ 46%]\n..........................................................F............. [ 48%]\n........................................................................ [ 50%]\n........................................................................ [ 52%]\n........................................................................ [ 54%]\n........................................................................ [ 56%]\n........................................................................ [ 59%]\n........................................................................ [ 61%]\n........................................................................ [ 63%]\n........................................................................ [ 65%]\n........................................................................ [ 67%]\n........................................................................ [ 70%]\n........................................................................ [ 72%]\n........................................................................ [ 74%]\n........................................................................ [ 76%]\n........................................................................ [ 78%]\n........................................................................ [ 81%]\n........................................................................ [ 83%]\n........................................................................ [ 85%]\n........................................................................ [ 87%]\n........................................................................ [ 89%]\n........................................................................ [ 92%]\n........................................................................ [ 94%]\n........................................................................ [ 96%]\n........................................................................ [ 98%]\n..............................................                           [100%]\n=================================== FAILURES ===================================\n____________ test_the_type_table_names_exactly_the_registered_keys _____________\n\n    def test_the_type_table_names_exactly_the_registered_keys() -> None:\n        """A key without a typing decision, or a stale row, fails here instead of passing unchecked."""\n        typed = {*EXPECTED_TYPES, OFF_OR_POSITIVE_NUMBER_KEY}\n        assert len(typed) == len(EXPECTED_TYPES) + 1  # the union key is not also in the table\n>       assert typed == {key.name for key in KEYS}\nE       AssertionError: assert {\'ai.plan_cla...dline_s\', ...} == {\'ai.plan_cla...dline_s\', ...}\nE         \nE         Extra items in the right set:\nE         \'runtime.heartbeat.interval_s\'\nE         Use -v to get more diff\n\ntests/unit/config/test_properties.py:283: AssertionError\n_ test_the_default_of_every_key_has_the_documented_type[runtime.heartbeat.interval_s] _\n\nkey = Key(name=\'runtime.heartbeat.interval_s\', cls=<KeyClass.H: \'H\'>, annotation=typing.Annotated[int, FieldInfo(annotation=...n/PLAN.md L8:407 (heartbeat every 5 s; existing key promoted)\', check=None, restrictable=False, secret_reference=False)\n\n    @pytest.mark.parametrize(\n        "key", [key for key in KEYS if key.default.kind is DefaultKind.VALUE], ids=lambda key: key.name\n    )\n    def test_the_default_of_every_key_has_the_documented_type(key: AnyKey) -> None:\n        """Covers the keys that random JSON seldom gets accepted by (a bool key, an enum key)."""\n>       assert has_the_documented_type(key.name, key.default.value), key.name\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntests/unit/config/test_properties.py:291: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nname = \'runtime.heartbeat.interval_s\', value = 5\n\n    def has_the_documented_type(name: str, value: object) -> bool:\n        """True when ``value`` is the Python type the documents give the key ``name``.\n    \n        ``sec.gov.max_loosen_step_fraction`` is the one union: the string "OFF" or a finite float\n        greater than zero. Every other key has exactly one type in ``EXPECTED_TYPES``.\n        """\n        if name == OFF_OR_POSITIVE_NUMBER_KEY:\n            if isinstance(value, str):\n                return type(value) is str and value == OFF\n            return type(value) is float and math.isfinite(value) and value > 0\n>       return type(value) is EXPECTED_TYPES[name]\n                              ^^^^^^^^^^^^^^^^^^^^\nE       KeyError: \'runtime.heartbeat.interval_s\'\n\ntests/unit/config/test_properties.py:213: KeyError\n=========================== short test summary info ============================\nFAILED tests/unit/config/test_properties.py::test_the_type_table_names_exactly_the_registered_keys\nFAILED tests/unit/config/test_properties.py::test_the_default_of_every_key_has_the_documented_type[runtime.heartbeat.interval_s]\n2 failed, 3284 passed in 155.45s (0:02:35)\n', stderr='').returncode
+
+tests/unit/scaffold/test_hypothesis.py:149: AssertionError

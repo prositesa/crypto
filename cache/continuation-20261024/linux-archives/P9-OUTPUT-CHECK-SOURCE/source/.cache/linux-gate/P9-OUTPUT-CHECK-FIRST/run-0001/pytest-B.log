@@ -1,0 +1,19 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/brain/test_output_check.py
+...........................F..........                                   [100%]
+=================================== FAILURES ===================================
+________ test_unchecked_request_is_revalidated_before_a_context_is_held ________
+
+    def test_unchecked_request_is_revalidated_before_a_context_is_held() -> None:
+        call = _call().model_copy(update={"deadline_utc_ns": True})
+>       with pytest.raises(ValueError, match="invalid native brain data"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/brain/test_output_check.py:266: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_output_check.py::test_unchecked_request_is_revalidated_before_a_context_is_held
+1 failed, 37 passed in 0.71s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T11:21:30.244043+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 78812, "steps": {"snapshot": {"exit": 0, "seconds": 12.3, "tail": "{\"files\": 1428, \"directories\": 147, \"skipped\": 0}", "files": 1428, "directories": 147, "skipped": 0}, "install": {"exit": 0, "seconds": 3.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.6, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 37}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_output_check.py::test_unchecked_request_is_revalidated_before_a_context_is_held", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}], "skips": {}}}}}

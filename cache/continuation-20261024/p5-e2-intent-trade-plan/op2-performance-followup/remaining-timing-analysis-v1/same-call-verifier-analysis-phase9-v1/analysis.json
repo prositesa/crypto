@@ -1,0 +1,225 @@
+{
+  "schema_version": 1,
+  "analyst": "/root/phase9_ensemble",
+  "created_utc": "2026-10-26T13:00:46.442139+00:00",
+  "status": "SOURCE_ONLY_SAME_CALL_FRICTION_AND_ROUNDTRIP_BOUNDARIES_NO_NEW_SOURCE_RELEASE",
+  "decision": "KEEP_ALL_VERIFY_CALLS; DO_NOT_APPLY_MICRO_DUMP_PROPOSAL; NO_NEW_TIMING_RETRY",
+  "source_head_from_saved_source_bound_reports": "269904b03317fcb43a9abdea336fa03fca8595e3",
+  "git_not_executed": true,
+  "source_pins": {
+    "src/trader_domain/exec_machine.py": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+    "src/trader_domain/risk_verdict.py": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+    "src/trader_domain/risk_records.py": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+    "src/trader_domain/canonical_json.py": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9",
+    "tests/unit/execution/test_oms_properties.py": "a0f46c548f4ead19bfdb2ececce9707797369aadaa299f249ada2873b524d991",
+    "tests/unit/execution/oms_property_inputs.py": "f50f1a4c042a3d922d15a172646dfa2a4a14242bc0dfa52a2a1f8828c6ff7f1a",
+    "tests/unit/execution/test_oms_property_inputs.py": "20231f67a5c9752abde1e2fa018a49b0a8da08a92f0f8e6ba8bb1fc314c915f3",
+    "tests/unit/execution/test_intent_table.py": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40",
+    "tests/unit/risk/test_records.py": "eb3274bb04dde32fde00b4d03a9c684194df87c068eda64a51a318834b85341f"
+  },
+  "reused_evidence_pins": {
+    "op2-runtime-diagnostic-v1/offline-qualification/partial-runtime-qualification-v1.json": "f49166dc86e3734f8c12594f29351c3e48161a6c34e834d3cc3f49af1f016516",
+    "op2-runtime-diagnostic-v1/native-once/profile-functions.json": "05523486c969693ba6a190ca3930b0520e1170972fac8ae089d0601327c608cf",
+    "import-only-diagnostic-v2/analysis/profile-and-input-feasibility-v1.json": "021819d1253b57faa91d39cf97aa6a5927286e832c748bf1a82e300b3a00e63a"
+  },
+  "language_summary": "لا JSON roundtrip إنتاجي في المسار المقروء. تكرار verify موجود داخل نفس الإرسال، لكن callgraph لا يثبت وحده ملكية الموافقة أو تكافؤ حذف فحص. إعادة model_dump المحلية صغيرة ومشروطة؛ ROOT رفض تطبيقها. إعادة فحص حقول RiskVerdict instance غير مثبتة؛ هذا دين صحة مستقل لا نتيجة أداء أو nativeFAIL.",
+  "actions": {
+    "source_imports": 0,
+    "source_changes": 0,
+    "native_pytest_timing_Docker_runs": 0,
+    "Git_HANDOFF_docs_changes": 0,
+    "credential_or_transcript_reads": 0,
+    "cache_analysis_writes_only": true
+  },
+  "retained_timing_limits": {
+    "original_unprofiled_all_seven_properties_seconds": "2.07",
+    "original_strict_lt_seconds": "1.5",
+    "status": "RED_UNCHANGED",
+    "gap_seconds_strictly_greater_than": "0.57",
+    "old_eight_causal_reviews": "retained, not rerun or requalified here",
+    "scope_leaf_exclusive_profiled_us": 66081,
+    "double_plain_all_hash_calls_profiled_overinclusive_ceiling_s": 0.208644707,
+    "no_addition_of_nested_cumulative_times": true,
+    "no_subtraction_from_unprofiled_timing": true,
+    "original_runtime_diagnostic_status": "DIAGNOSTIC_REFUSED preserved; f49166 qualifies only bounded downstream hotspot rows",
+    "property_wrapper_flat_counter_limitation": "No new claim of a codeobject-specific OP2 wrapper count; exact retained qualification still applies.",
+    "no_speedup_gain_threshold_or_phase_acceptance": true
+  },
+  "named_source_callgraph": [
+    {
+      "caller": "intent_step",
+      "line": 2202,
+      "edge": "dataclasses.replace(record) -> IntentRecord.__post_init__ -> _copy_verdict -> approval.verify",
+      "dominates": "all dispatch, time, decision and order branches, including duplicate return"
+    },
+    {
+      "caller": "IntentRecord.__post_init__",
+      "line": 1883,
+      "callee": "self._copy_verdict"
+    },
+    {
+      "caller": "intent_step",
+      "line": 2204,
+      "callee": "_intent_dispatch",
+      "only_named_source_caller": true
+    },
+    {
+      "caller": "_intent_dispatch",
+      "line": 2166,
+      "callee": "_intent_request_authorized",
+      "only_named_source_caller": true
+    },
+    {
+      "caller": "_intent_request_authorized",
+      "line": 2103,
+      "callee": "record.approval.verify"
+    },
+    {
+      "caller": "_intent_dispatch",
+      "line": 2170,
+      "edge": "replace(record, state=DISPATCHED, request=request) -> __post_init__ -> _copy_verdict -> approval.verify",
+      "other_terminal_updates": "rejected/expired replace paths also retain native post-init verification"
+    }
+  ],
+  "callgraph_method_and_limits": "AST parsed src and tests for named calls/imports, plus exact-name reference search; no private-helper import aliases found. This establishes the closed named source path, not a proof about external/dynamic access, callbacks, subclass overrides or concurrent object mutation.",
+  "concrete_repeated_work": {
+    "dispatch_approval_verify": "For the approved risk-increasing dispatch path the same retained approval is verified by input record construction, authorization, and output record construction. Duplicate dispatch still verifies the boundary input once before refusing duplicate.",
+    "profile_edges": {
+      "_copy_verdict": {
+        "calls": 885,
+        "cumulative_profiled_seconds": 1.199574671,
+        "self_profiled_seconds": 0.006736482
+      },
+      "_intent_request_authorized_to_approval_verify": {
+        "calls": 100,
+        "cumulative_profiled_seconds": 0.079227025
+      },
+      "approval_verify_total": {
+        "calls": 985,
+        "cumulative_profiled_seconds": 0.781276274
+      },
+      "approval_computed_hash": {
+        "calls": 1087,
+        "cumulative_profiled_seconds": 0.648160591
+      },
+      "verdict_hash_from_copy_verdict": {
+        "calls": 885,
+        "cumulative_profiled_seconds": 0.462319088
+      },
+      "computed_hash_to_model_dump": {
+        "calls": 1087,
+        "cumulative_profiled_seconds": 0.013988364
+      },
+      "verify_to_model_dump": {
+        "calls": 985,
+        "cumulative_profiled_seconds": 0.011467213
+      }
+    },
+    "distinct_hash_domains": "RiskVerdict.verdict_hash hashes the canonical verdict. ApprovedOrderIntent.computed_hash hashes the approval payload. Neither is a duplicate of the other, and approval.verdict_hash cannot substitute for independently computing the verdict hash.",
+    "no_verify_verdict_symbol": "No production definition named verify_verdict was found. Actual hotspots are ApprovedOrderIntent.verify and RiskVerdict.verdict_hash.",
+    "no_unconditional_same_call_elimination_proven": true
+  },
+  "rejected_authorization_verify_deletion": {
+    "hypothetical_paths": [
+      "src/trader_domain/exec_machine.py::_intent_request_authorized:2103"
+    ],
+    "why_callgraph_alone_insufficient": [
+      "_copy_verdict replaces verdict with model_validate output but never replaces or detaches approval; the caller approval alias survives.",
+      "frozen=True does not establish deep immutability, exclusive ownership, lack of object.__setattr__ tampering, or exact-class/non-overridden methods.",
+      "There is request/recheck validation and other observable work between entry verification and request authorization. A proof must establish no mutation/callback can change the retained approval across that interval.",
+      "Output replace happens after authorization and does not by itself preserve the authorization-time verification boundary.",
+      "A one-line deletion does not preserve arbitrary subclass/method/serializer/stateful or concurrent behaviours. No trusted flag, result cache, or unchecked model_copy may be introduced to hide that missing proof."
+    ],
+    "decision": "DO_NOT_APPLY; retain entry, authorization and result native checks",
+    "performance_claim": null
+  },
+  "rejected_micro_candidate_kept_as_evidence_limit": {
+    "hypothetical_product_scope": [
+      "src/trader_domain/risk_verdict.py::ApprovedOrderIntent.verify/computed_hash helpers only"
+    ],
+    "concept": "One local full Python mapping per verify; a separate top-level mapping projection excludes approval_hash and provenance when None for the identical hash pipeline; the full mapping still enters the same native model_validate. No cross-call cache or unchecked clone.",
+    "would_keep": [
+      "UNSEALED short-circuit",
+      "canonical hash encoder and existing normalization rules",
+      "full fields/types/nested native Pydantic validation",
+      "policy/provenance/alignment checks",
+      "all E2 entry/authorization/result verify call sites"
+    ],
+    "unproven_equivalence_obligations": [
+      "model_dump(exclude=approval_hash) must equal projection of model_dump for all admitted native/subclass/custom serialization inputs, including computed or excluded fields.",
+      "Do not mutate the full validation payload when deleting hash-only fields; nested mapping aliases and read effects require explicit audit.",
+      "Earlier full serialization and snapshot reuse may change warning/error order and concurrent mutation behaviour. Absence of current custom serializers is not unconditional proof.",
+      "Do not broaden accepted primitive types, ignore __pydantic_fields_set__/private/schema changes, or replace full native validation with a hash check."
+    ],
+    "profile_cost_limit": "Only about 11-14ms of instrumented model_dump edge cost is observed; it is not a measured saving, and new mapping/copy overhead is unknown.",
+    "root_disposition": "ROOT explicitly declined both this microproposal and verify deletion; no candidate source/patch has been authored or released."
+  },
+  "targeted_roundtrip_answer": {
+    "production_JSON_roundtrip_present_in_reviewed_path": false,
+    "ApprovedOrderIntent": {
+      "verify_lines": "risk_verdict.py:505-510",
+      "path": "computed_hash uses model_dump(exclude={approval_hash}) at489; verify then uses type(self).model_validate(self.model_dump()) at508. No JSON mode or JSON parser.",
+      "dump_mode": "default Python, no mode=json argument",
+      "field_guards": [
+        "_Time = Annotated[StrictInt, Field(ge=0)] at126; valid_until_utc_ns uses _Time at411.",
+        "LeverageCap is StrictInt with ge/le in risk_limits.py:214.",
+        "ApprovalProvenance.guard_facts_seq/mark_event_ms are StrictInt at367-368.",
+        "StopPlan.close_position is StrictBool at327.",
+        "Positive/NotNegative use ExactDecimal at121-122; risk_records.exact_decimal:177-188 admits Decimal or decimal text only and refuses bool/int/float; attached BeforeValidator at191."
+      ],
+      "important_limit": "verify calls model_validate without a global strict=True, and _Answer is not globally strict. Field-specific strict declarations and ExactDecimal checks apply; ordinary Enum/Literal fields retain their own schema semantics. No blanket claim every forged primitive, nested/private attribute or serializer is rejected.",
+      "current_class_serializers": "No field_serializer/model_serializer or model_dump override exists in risk_verdict.py. This is source inspection, not a native serializer normalization witness."
+    },
+    "ApprovedProtectionIntent": {
+      "verify_lines": "risk_verdict.py:600-607; mapping model_validate at603",
+      "path": "same default-Python model_dump to mapping validation; distinct class and validator retained, not confused with entry approval"
+    },
+    "RiskVerdict": {
+      "copy_path": "exec_machine.py:1889 RiskVerdict.model_validate(self.verdict, strict=True)",
+      "recheck_path": "exec_machine.py:2147 RiskVerdict.model_validate(recheck, strict=True)",
+      "decision_path": "exec_machine.py:2182 RiskVerdict.model_validate(evidence.verdict, strict=True)",
+      "config": "risk_verdict.py:130-131 _Answer config has frozen=True, extra=forbid, allow_inf_nan=False; no revalidate_instances=always",
+      "scope_conclusion": "These are existing-instance validation calls, not Python mapping roundtrips. strict=True is not proof that every field validator is rerun for an existing instance. _consistent:229-247 checks semantic relationships, not the primitive types of every field.",
+      "correctness_debt": "A native source-bound tamper audit is needed before claiming complete primitive revalidation on existing RiskVerdict instances. No exploit, new failing test or acceptance status is claimed from this static observation.",
+      "not_a_performance_fix": "If an authorized repair later introduces strict Python mapping reconstruction, it strengthens a correctness boundary and may add work. Do not sell it as a JSON-to-Python speedup; no such JSON path exists here."
+    },
+    "JSON_uses_outside_this_path": "The test input helper has fresh model_validate_json restoration of saved input strings. It is separate from _copy_verdict/approval.verify and remains unchanged; no fixture rewrite proposed."
+  },
+  "local_library_reference": {
+    "version": "2.13.5, same dependency pin read from pyproject; local source read only, no native-byte identity asserted",
+    "model_dump_default": "canonical .venv/Lib/site-packages/pydantic/main.py:427-444, mode defaults to python at430",
+    "instance_revalidation_default": "_internal/_config.py:293 revalidate_instances=never; config.py:495-529 explains existing instances are not revalidated and this option does not propagate to nested models",
+    "pins": {
+      "main.py": "35b842cfe92ef300e060b40c062ef93afee1cb075cf0b7b0037a1434867c2554",
+      "config.py": "a353faec53162101befd17c6b4a8ac9641f0a38a579bfea37ec478d4ff3cbfbf",
+      "_internal/_config.py": "473cacd49a1f7e7e097331257180eab192d18018079f69585aa0d1e79a0048f0",
+      "version.py": "b8a3b18742e3899919d0a7cb9a5a4f611018fbf369217f228f138b0cd856f26f"
+    }
+  },
+  "future_validation_if_ROOT_claims_correctness_work": [
+    "Separate source identity/ownership first; preserve all schemas, policies, hashes, original failures and accepted old evidence. No source release made by this report.",
+    "Native isolated primitive-tamper checks should distinguish approval Python-mapping verification from RiskVerdict existing-instance handling: bool in StrictInt time/sequence/leverage, int in StrictBool, bool/int/float in Decimal fields, native Enum vs value text, and malformed nested stop/provenance.",
+    "Exercise field sets, private/schema/extra attributes, model_construct/model_copy hand-built shapes, wrong seal, unsealed, valid resealed off-step/invalid provenance, and caller-alias mutation before EACH public intent_step, including duplicate/terminal branches. Expected results must come from declared native contracts, not candidate self-oracles.",
+    "Reuse current test_records sealed/wrong-hash/tampered/malformed cases and intent-table authority/binding/expiry/once-dispatch cases. Add only genuinely new affected cases; no automatic replay of original seven properties, 10k or eight causal trials.",
+    "If new source is actually claimed and qualified, ROOT selects required affected static/native checks and any one later timing acceptance. A new source concern does not turn the preserved 2.07 RED into GREEN or authorize blind timing retries."
+  ],
+  "not_repeated": [
+    "c4d5 three-file proposal/source review f9c",
+    "original timing run",
+    "runtime diagnostic",
+    "original eight causal runs/reviews",
+    "existing input equality checks",
+    "native imports or Pydantic smoke tests"
+  ],
+  "acceptance": {
+    "new_source": false,
+    "gain_measured": false,
+    "strict_1_5_met": false,
+    "whole_phase_or_gate_credit": 0
+  },
+  "delegated_reasoning_crosscheck": {
+    "agent": "verify_reuse_critique",
+    "tools_or_native_used": false,
+    "conclusion": "Agrees dominance is insufficient while approval alias survives; one-dump equivalence remains conditional and is not released."
+  }
+}

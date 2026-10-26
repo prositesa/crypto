@@ -206,15 +206,24 @@ def test_seal_format_version_is_exact_integer_one() -> None:
         RunSeal.model_validate({**seal.model_dump(), "format_version": True})
 
 
-@pytest.mark.parametrize("number", [Decimal("1e5000"), Decimal("1e-5000")])
-def test_huge_derived_decimal_text_rejects_before_format_allocation(number: Decimal) -> None:
-    with pytest.raises(ValidationError, match="allocation bound"):
+@pytest.mark.parametrize(
+    ("number", "reason"),
+    [
+        (Decimal("1e5000"), "finite number"),
+        (Decimal("1e-5000"), "allocation bound"),
+        (Decimal("1." + "2" * 5000), "allocation bound"),
+    ],
+)
+def test_huge_derived_decimal_text_rejects_before_format_allocation(
+    number: Decimal, reason: str
+) -> None:
+    with pytest.raises(ValidationError, match=reason):
         ReportMetric(name="expectancy_r", value=number)
     corrupt: dict[str, Any] = {"name": "expectancy_r", "value": number}
     broken = make_report().model_copy(
         update={"metrics": (ReportMetric.model_construct(**corrupt),)}
     )
-    with pytest.raises(ValidationError, match="allocation bound"):
+    with pytest.raises(ValidationError, match=reason):
         broken.canonical_bytes()
 
 

@@ -48,12 +48,12 @@ def test_changed_source_or_multiplier_or_labels_changes_the_merkle_root() -> Non
     original = make_manifest()
     changed_file = ManifestFile.model_validate({**original.files[0].model_dump(), "sha256": HASH_B})
     changed_epoch = InstrumentEpoch.model_validate(
-        {**make_epoch().model_dump(), "contract_multiplier": Decimal(2)}
+        make_epoch().model_copy(update={"contract_multiplier": Decimal(2)})
     )
     variants = (
-        DataManifest.model_validate({**original.model_dump(), "files": (changed_file,)}),
-        DataManifest.model_validate({**original.model_dump(), "epochs": (changed_epoch,)}),
-        DataManifest.model_validate({**original.model_dump(), "labels": (LabLabel.ESTIMATE,)}),
+        DataManifest.model_validate(original.model_copy(update={"files": (changed_file,)})),
+        DataManifest.model_validate(original.model_copy(update={"epochs": (changed_epoch,)})),
+        DataManifest.model_validate(original.model_copy(update={"labels": (LabLabel.ESTIMATE,)})),
     )
     assert all(item.data_manifest_hash != original.data_manifest_hash for item in variants)
 
@@ -61,21 +61,18 @@ def test_changed_source_or_multiplier_or_labels_changes_the_merkle_root() -> Non
 def test_duplicate_names_unknown_epoch_and_overlapping_epochs_reject() -> None:
     original = make_manifest()
     with pytest.raises(ValidationError, match="distinct supplied"):
-        DataManifest.model_validate({**original.model_dump(), "files": original.files * 2})
+        DataManifest.model_validate(original.model_copy(update={"files": original.files * 2}))
     file = ManifestFile.model_validate({**original.files[0].model_dump(), "epoch_ids": ("absent",)})
     with pytest.raises(ValidationError, match="absent"):
-        DataManifest.model_validate({**original.model_dump(), "files": (file,)})
+        DataManifest.model_validate(original.model_copy(update={"files": (file,)}))
     overlap = InstrumentEpoch.model_validate(
-        {
-            **make_epoch().model_dump(),
-            "epoch_id": "epoch-2",
-            "listed_from_ns": 99,
-            "listed_to_ns": 200,
-        }
+        make_epoch().model_copy(
+            update={"epoch_id": "epoch-2", "listed_from_ns": 99, "listed_to_ns": 200}
+        )
     )
     with pytest.raises(ValidationError, match="overlap"):
         DataManifest.model_validate(
-            {**original.model_dump(), "epochs": (*original.epochs, overlap)}
+            original.model_copy(update={"epochs": (*original.epochs, overlap)})
         )
 
 
@@ -84,7 +81,7 @@ def test_complete_snapshot_cannot_claim_an_inactive_or_missing_known_epoch() -> 
     for changes in ({"timestamp_ns": 100}, {"epoch_ids": ()}):
         snapshot = UniverseRecord.model_validate({**original.universes[0].model_dump(), **changes})
         with pytest.raises(ValidationError, match=r"listed|every known"):
-            DataManifest.model_validate({**original.model_dump(), "universes": (snapshot,)})
+            DataManifest.model_validate(original.model_copy(update={"universes": (snapshot,)}))
 
 
 def test_incomplete_universe_retains_survivorship_risk_label() -> None:
@@ -93,9 +90,11 @@ def test_incomplete_universe_retains_survivorship_risk_label() -> None:
         {**original.universes[0].model_dump(), "complete": False, "epoch_ids": ()}
     )
     with pytest.raises(ValidationError, match="SURVIVORSHIP_RISK"):
-        DataManifest.model_validate({**original.model_dump(), "universes": (snapshot,)})
+        DataManifest.model_validate(original.model_copy(update={"universes": (snapshot,)}))
     labelled = DataManifest.model_validate(
-        {**original.model_dump(), "universes": (snapshot,), "labels": (LabLabel.SURVIVORSHIP_RISK,)}
+        original.model_copy(
+            update={"universes": (snapshot,), "labels": (LabLabel.SURVIVORSHIP_RISK,)}
+        )
     )
     assert labelled.universes[0].complete is False
 

@@ -19,6 +19,10 @@ from tests.architecture.rules.money import scan_money_floats
 from tests.architecture.rules.scope import (
     LINUX_PORT_GRANTS,
     LINUX_RUNTIME_PACKAGES,
+    PHASE_10_GRANTS,
+    PHASE_10_PACKAGES,
+    PHASE_11_GRANTS,
+    PHASE_11_PACKAGES,
     PHASE_2_GRANTS,
     PHASE_2_PACKAGES,
     PHASE_3_GRANTS,
@@ -126,6 +130,11 @@ BEFORE_PHASE_5_PACKAGES = CODE_PACKAGES
 BEFORE_PHASE_5_GRANTS = ALL_GRANTS
 CODE_PACKAGES |= PHASE_5_PACKAGES
 ALL_GRANTS += PHASE_5_GRANTS
+# OP0: packages open, restricted capabilities remain closed.
+BEFORE_PHASE_10_PACKAGES = CODE_PACKAGES
+BEFORE_PHASE_10_GRANTS = ALL_GRANTS
+CODE_PACKAGES |= PHASE_10_PACKAGES | PHASE_11_PACKAGES
+ALL_GRANTS += PHASE_10_GRANTS + PHASE_11_GRANTS
 PINNED_PHASE_5_RESTRICTED: tuple[tuple[str, str, str], ...] = (
     ("src/trader_domain/user_events.py", "SCOPE-STREAM", "identifier ListenKeyExpired"),
     ("src/trader_domain/user_events.py", "SCOPE-STREAM", "literal 'ListenKeyExpired'"),
@@ -1454,3 +1463,29 @@ def test_relocated_marketcheck_keeps_the_phase_3_capability_boundary() -> None:
     )
     assert "trader.admin.ctl.marketcheck" in PHASE_3_PACKAGES
     assert "trader.sys.marketcheck" in PHASE_3_PACKAGES
+
+
+def test_phase_10_opens_exactly_its_pure_packages_and_phase_11_adds_none() -> None:
+    assert PHASE_10_PACKAGES == {"trader.intel", "trader.plans"}
+    assert PHASE_11_PACKAGES == frozenset()
+    assert not PHASE_10_PACKAGES & BEFORE_PHASE_10_PACKAGES
+    assert not PHASE_11_PACKAGES & (BEFORE_PHASE_10_PACKAGES | PHASE_10_PACKAGES)
+    assert set(_packages()) >= PHASE_10_PACKAGES
+    for name in PHASE_10_PACKAGES:
+        source = (_packages()[name] / "__init__.py").read_text(encoding="utf-8")
+        assert names_phase(source, 10), name
+        assert _may_hold_code(name), name
+
+
+def test_phase_10_and_11_add_no_restricted_grants() -> None:
+    assert PHASE_10_GRANTS == PHASE_11_GRANTS == ()
+    assert new_restricted_grants(
+        BEFORE_PHASE_10_GRANTS, PHASE_10_GRANTS + PHASE_11_GRANTS
+    ) == []
+    for grants, owner in ((PHASE_10_GRANTS, "AR-P-10"), (PHASE_11_GRANTS, "AR-P-11")):
+        for grant in grants:
+            assert (PROJECT_ROOT / grant.path).is_file(), grant.path
+            assert owner in grant.document
+            assert grant.rule not in {
+                "SCOPE-TRADE", "SCOPE-CRED", "SCOPE-PROC", "SCOPE-NET", "SCOPE-URL", "SCOPE-STREAM"
+            }

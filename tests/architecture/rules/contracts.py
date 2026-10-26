@@ -51,7 +51,7 @@ WEBSOCKET_LIBRARIES = frozenset(
 CORE_PACKAGES = frozenset(
     {
         "trader.config", "trader.store", "trader.bus", "trader.sys", "trader.marketdata",
-        "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.adapters",
+        "trader.intel", "trader.plans", "trader.risk", "trader.execution", "trader.recon", "trader.adapters",
         "trader.agent", "trader.tools", "trader.learn", "trader.admin",
     }
 )  # fmt: skip
@@ -112,6 +112,7 @@ P5_DISPATCH_FORBIDDEN = frozenset(
         "trader.store", "trader.execution.oms", "trader.bus", "trader.recon", "trader.risk",
         "trader.agent", "trader.tools", "trader.learn", "trader.admin.api", "trader_dash",
         "trader_ctl", "trader_harness", "trader_shim", "trader_lab",
+        "trader.plans", "trader.intel",
     }
 )  # fmt: skip
 P5_TRADE_FACE_MODULES = frozenset(
@@ -136,6 +137,16 @@ P5_TRADE_FACE_SOURCES = (
     "trader.sys.marketcheck.**",
     "trader.sys.control.**",
 }
+# OP0 reuses the explicit Sys frontier. The service alone composes plans and intel;
+# each pure package may import itself, never the other package or another core home.
+P10_ENGINE_PACKAGES = frozenset({"trader.intel", "trader.plans"})
+P10_ROOT_ONLY_SOURCES = (
+    P5_TRADE_FACE_SOURCES
+    - P10_ENGINE_PACKAGES
+    - {f"{name}.**" for name in P10_ENGINE_PACKAGES}
+) | SATELLITES | {f"{name}.**" for name in SATELLITES}
+P10_ENGINE_TARGETS = P10_ENGINE_PACKAGES | {f"{name}.**" for name in P10_ENGINE_PACKAGES}
+
 # control's package itself is absent in E0. Its creation must register the exact parent
 # before holding code: the independent real-tree frontier check fails until then. No
 # seventh optional source or placeholder is introduced to hide that future obligation.
@@ -538,6 +549,42 @@ CONTRACTS: tuple[ContractSpec, ...] = (
         },
         fixture={"trader/agent/brain/leak.py": "import trader.config\n"},
         scalars={"allow_indirect_imports": False},
+    ),
+    ContractSpec(
+        contract_id="AR-P-10-INTEL",
+        name="AR-P-10: intelligence imports only its own package and L0 ports",
+        kind="forbidden",
+        document="ARCHITECTURE AR-P-10; .cache/p10-design/PLAN.md OP0",
+        options={
+            "source_modules": frozenset({"trader.intel"}),
+            "forbidden_modules": (CORE_PACKAGES - {"trader.intel"}) | SATELLITES,
+        },
+        fixture={"trader/intel/leak.py": "import trader.marketdata\n"},
+        scalars={"allow_indirect_imports": False},
+    ),
+    ContractSpec(
+        contract_id="AR-P-10-PLANS",
+        name="AR-P-10: plans import only their own package and L0 ports",
+        kind="forbidden",
+        document="ARCHITECTURE AR-P-10; .cache/p10-design/PLAN.md OP0",
+        options={
+            "source_modules": frozenset({"trader.plans"}),
+            "forbidden_modules": (CORE_PACKAGES - {"trader.plans"}) | SATELLITES,
+        },
+        fixture={"trader/plans/leak.py": "import trader.execution\n"},
+        scalars={"allow_indirect_imports": False},
+    ),
+    ContractSpec(
+        contract_id="AR-P-10-ROOT-ONLY",
+        name="AR-P-10: only the service composes intelligence and plans",
+        kind="forbidden",
+        document="ARCHITECTURE AR-P-10; .cache/p10-design/PLAN.md OP0",
+        options={
+            "source_modules": P10_ROOT_ONLY_SOURCES,
+            "forbidden_modules": P10_ENGINE_TARGETS,
+        },
+        fixture={"trader/agent/leak.py": "import trader.plans\n"},
+        scalars={"allow_indirect_imports": False, "as_packages": False},
     ),
 )
 

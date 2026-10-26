@@ -6,6 +6,8 @@ back from ``trader_domain.brain_catalog``: a renamed value, a dropped register r
 chip fails here.
 """
 
+import hashlib
+import json
 import re
 from collections import Counter
 from collections.abc import Mapping
@@ -44,6 +46,19 @@ from trader_domain.brain_catalog import (
 ALLOWED, UNCLEAR = TermsStatus.ALLOWED, TermsStatus.UNCLEAR
 NOT_ALLOWED, UNAVAILABLE = TermsStatus.NOT_ALLOWED, TermsStatus.UNAVAILABLE
 CHECKED: Final = date(2026, 10, 15)
+# Current official facts were observed on this day; no restriction start date is inferred.
+GEMINI_CHECKED: Final = date(2026, 10, 26)
+GEMINI_SOURCE: Final = (
+    "https://antigravity.google/docs/faq/; "
+    "https://antigravity.google/docs/cli/headless/; "
+    "https://antigravity.google/schemas/v1/settings.json"
+)
+GEMINI_CONSUMER_PLANS: Final = (
+    VendorPlan.GEMINI_FREE,
+    VendorPlan.GEMINI_AI_PLUS,
+    VendorPlan.GEMINI_AI_PRO,
+    VendorPlan.GEMINI_AI_ULTRA,
+)
 
 # GL 2.5 (the Phase 1 values, never renamed) and the four ids of 2026-10-15 that the user's
 # decision of 2026-10-23 kept (DeepSeek removed completely), in definition order.
@@ -98,10 +113,10 @@ SECTION_4: Final[Mapping[tuple[str, str], TermsStatus]] = {
     ("claude_cli", "CLAUDE_PRO"): NOT_ALLOWED,
     ("claude_cli", "CLAUDE_MAX"): NOT_ALLOWED,
     ("claude_cli", "CLAUDE_FREE"): UNAVAILABLE,
-    ("agy_cli", "GEMINI_FREE"): UNCLEAR,
-    ("agy_cli", "GEMINI_AI_PLUS"): UNCLEAR,
-    ("agy_cli", "GEMINI_AI_PRO"): UNCLEAR,
-    ("agy_cli", "GEMINI_AI_ULTRA"): UNCLEAR,
+    ("agy_cli", "GEMINI_FREE"): NOT_ALLOWED,
+    ("agy_cli", "GEMINI_AI_PLUS"): NOT_ALLOWED,
+    ("agy_cli", "GEMINI_AI_PRO"): NOT_ALLOWED,
+    ("agy_cli", "GEMINI_AI_ULTRA"): NOT_ALLOWED,
     ("codex_cli", "CHATGPT_PLUS"): UNCLEAR,
     ("codex_cli", "CHATGPT_PRO"): UNCLEAR,
     ("codex_cli", "CHATGPT_FREE"): UNAVAILABLE,
@@ -359,8 +374,12 @@ def test_every_row_is_one_ascii_line_with_a_source_and_the_check_day(record: Ter
         assert text.isascii()
         assert "\n" not in text
     assert record.reason.strip()
-    assert record.checked_utc == CHECKED
-    if record.provider in API_KEY_PROVIDERS:
+    assert record.checked_utc == (
+        GEMINI_CHECKED if record.provider is ProviderId.AGY_CLI else CHECKED
+    )
+    if record.provider is ProviderId.AGY_CLI:
+        assert record.source == GEMINI_SOURCE
+    elif record.provider in API_KEY_PROVIDERS:
         assert "No API keys for AI" in record.source
     else:
         assert record.source.startswith("research/ai-providers.md")
@@ -371,7 +390,7 @@ def test_the_reasons_that_the_plan_names_are_carried() -> None:
     assert "API key" in _record("vibe_cli", "MISTRAL_FREE").reason
     assert "never FINAL" in _record("copilot_cli", "COPILOT_FREE").reason
     assert "never FINAL" not in _record("copilot_cli", "COPILOT_PRO").reason
-    assert "leaning NOT ALLOWED" in _record("agy_cli", "GEMINI_AI_PRO").reason
+    assert "unsupported on consumer plans" in _record("agy_cli", "GEMINI_AI_PRO").reason
     assert "SCREENER" in _record("ollama", "LOCAL").reason
     assert "2026-11-12" in _record("claude_cli", "CLAUDE_TEAM").reason
 
@@ -406,9 +425,9 @@ def test_the_rows_without_a_provider_id_are_unavailable() -> None:
 
 
 def test_the_register_carries_a_version() -> None:
-    # Version 2: the user's decision of 2026-10-23 removed the DeepSeek row and changed Kimi's.
+    # Version 3 refreshes only Gemini's current vendor-support facts, observed 2026-10-26.
     assert type(TERMS_REGISTER_VERSION) is int
-    assert TERMS_REGISTER_VERSION == 2
+    assert TERMS_REGISTER_VERSION == 3
 
 
 # --- the removed provider (readme-answers 2026-10-23) --------------------------------------------
@@ -613,3 +632,64 @@ def test_the_chip_warns_from_a_recheck_day() -> None:
     plus = _record("codex_cli", "CHATGPT_PLUS")
     assert recheck_due(plus, date(2026, 10, 28)) is False
     assert recheck_due(plus, date(2026, 10, 29)) is True
+
+
+@pytest.mark.parametrize("plan", GEMINI_CONSUMER_PLANS, ids=str)
+def test_gemini_facts_distinguish_official_cli_from_consumer_application_wrapping(
+    plan: VendorPlan,
+) -> None:
+    record = terms_of(ProviderId.AGY_CLI, plan)
+    assert record is not None
+    assert record.status is NOT_ALLOWED
+    assert record.status is not UNAVAILABLE
+    assert record.source == GEMINI_SOURCE
+    assert record.checked_utc == date(2026, 10, 26)
+    assert (
+        "Official Google agy supports account sign-in and direct headless scripts" in record.reason
+    )
+    assert "third-party applications is unsupported on consumer plans" in record.reason
+    assert "Vendor-support fact; user accepts terms risk (2026-10-15)" in record.reason
+    assert "not the restriction's start" in record.recheck_note
+
+
+@pytest.mark.parametrize("plan", GEMINI_CONSUMER_PLANS, ids=str)
+def test_gemini_current_telemetry_note_does_not_qualify_the_pinned_cli(plan: VendorPlan) -> None:
+    record = terms_of(ProviderId.AGY_CLI, plan)
+    assert record is not None
+    assert "Current schema ignores enableTelemetry in settings.json" in record.recheck_note
+    assert "1.3.5 behavior is unverified" in record.recheck_note
+    assert "https://antigravity.google/schemas/v1/settings.json" in record.source
+
+
+def test_gemini_refresh_keeps_all_other_terms_records_and_their_order() -> None:
+    # Independent pre-change snapshot: 23 non-Gemini and 3 no-route records, every field.
+    records = [
+        (
+            record.provider.value,
+            record.plan.value,
+            record.status.value,
+            record.reason,
+            record.source,
+            record.checked_utc.isoformat(),
+            tuple(day.isoformat() for day in record.recheck_on),
+            record.recheck_note,
+        )
+        for record in TERMS_REGISTER
+        if record.provider is not ProviderId.AGY_CLI
+    ]
+    no_route = [
+        (row.name, row.status.value, row.reason, row.source, row.checked_utc.isoformat())
+        for row in NO_ROUTE_PROVIDERS
+    ]
+    encoded = json.dumps((records, no_route), ensure_ascii=True, separators=(",", ":")).encode(
+        "ascii"
+    )
+    assert hashlib.sha256(encoded).hexdigest() == (
+        "b5933d2f9188bb9ff2c60fada3a8b8e5e7ff3c4e7096ee7516f0ae00391c83de"
+    )
+
+
+def test_gemini_freshness_warning_uses_only_its_new_observation_day() -> None:
+    record = _record("agy_cli", "GEMINI_AI_PLUS")
+    assert recheck_due(record, date(2026, 11, 25)) is False  # 30 days after observation
+    assert recheck_due(record, date(2026, 11, 26)) is True  # 31 days after observation

@@ -1,0 +1,12 @@
+{
+  "actual_source": "8239e200ccbe8a25b6d836d663cfecd3540633ae",
+  "baseline": "25PASS17fixtureFAIL, all wrong WorkingType class before engine",
+  "baseline_log_sha256": "92b33c0961ede6acf93089b91f6ef42ada53138088c81220f83f5582a18d6889",
+  "before": "b6a6e519696016f64ed76a6ee14ed382f1f8183b47b9fbcca588ceef1346b79a",
+  "after": "2b335ec92c25f43fd0203b4f5d8d936ccdf88fb83edd8d66d34cf873ddb42eb8",
+  "source_held": "27ecab1f076d6c7e7b901b73511d362f9688014ab9d226bb3350c4b5b2b32a4e",
+  "only_changed_existing_function": "stop_fields_row",
+  "value_and_all_assertions_unchanged": true,
+  "whole_two_literal_inverse_exact": true,
+  "reason": "VenueAlgo annotates exchange_models.WorkingType as ObservedWorkingType; vm.WorkingType is risk_intent.WorkingType request enum, same value but distinct native type. Fix only test fixture constructor, no coercion or validator bypass."
+}

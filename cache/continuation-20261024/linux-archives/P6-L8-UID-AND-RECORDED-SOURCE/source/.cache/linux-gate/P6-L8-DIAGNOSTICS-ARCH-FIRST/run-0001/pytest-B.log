@@ -1,0 +1,1059 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/architecture/test_import_contracts.py tests/architecture/test_tripwires.py tests/unit/boundary/test_scope_rule.py tests/unit/ctl/test_coin_m_check.py tests/unit/ctl/test_exchange_commands.py tests/unit/ctl/test_exit_codes.py tests/unit/ctl/test_key_model_checks.py tests/unit/ctl/test_key_model_report.py tests/unit/ctl/test_listing_check.py tests/unit/ctl/test_margin_type_check.py tests/unit/ctl/test_market_args.py tests/unit/ctl/test_market_args_diagnostics.py tests/unit/ctl/test_market_candles.py tests/unit/ctl/test_market_checks.py tests/unit/ctl/test_market_commands.py tests/unit/ctl/test_market_diagnostics_common.py tests/unit/ctl/test_market_listing_unread.py tests/unit/ctl/test_market_render.py tests/unit/ctl/test_market_render_observe.py tests/unit/ctl/test_market_watch.py tests/unit/ctl/test_preflight_checks.py tests/unit/ctl/test_preflight_gather.py tests/unit/ctl/test_preflight_report.py tests/unit/ctl/test_read_notes.py tests/unit/ctl/test_render.py tests/unit/ctl/test_risk_command.py tests/unit/ctl/test_trading_status_check.py tests/unit/ctl/test_verdict_and_wait.py tests/unit/domain/test_market_quality.py tests/unit/marketcheck/test_checks_data.py tests/unit/marketcheck/test_checks_hub.py tests/unit/marketcheck/test_checks_listing.py tests/unit/marketcheck/test_checks_streams.py tests/unit/marketcheck/test_common.py tests/unit/marketcheck/test_facts.py tests/unit/marketcheck/test_gather.py tests/unit/marketcheck/test_report.py tests/unit/marketcheck/test_runner.py tests/unit/marketcheck/test_runner_observation.py tests/unit/marketcheck/test_static_rules.py tests/unit/venues/test_binance_key_preflight.py tests/unit/venues/test_segment_guards.py
+........................................................................ [  1%]
+........................................................................ [  3%]
+..............................................................F......... [  5%]
+........................................................................ [  7%]
+...............F........................................................ [  9%]
+........................................................................ [ 11%]
+........................................................................ [ 13%]
+........................................................................ [ 15%]
+........................................................................ [ 17%]
+........................................................................ [ 19%]
+........................................................................ [ 21%]
+........................................................................ [ 23%]
+........................................................................ [ 25%]
+........................................................................ [ 27%]
+.................F..........................................F........... [ 29%]
+........................................................................ [ 31%]
+........................................................................ [ 32%]
+........................................................................ [ 34%]
+........................................................................ [ 36%]
+........................................................................ [ 38%]
+........................................................................ [ 40%]
+........................................................................ [ 42%]
+........................................................................ [ 44%]
+........................................................................ [ 46%]
+........................................................................ [ 48%]
+........................................................................ [ 50%]
+........................................................................ [ 52%]
+........................................................................ [ 54%]
+........................................................................ [ 56%]
+........................................................................ [ 58%]
+........................................................................ [ 60%]
+........................................................................ [ 62%]
+........................................................................ [ 63%]
+........................................................................ [ 65%]
+........................................................................ [ 67%]
+........................................................................ [ 69%]
+........................................................................ [ 71%]
+.........................FFFFFFFFFFFFFFF.FFFF........................... [ 73%]
+........................................................................ [ 75%]
+........................................................................ [ 77%]
+........................................................................ [ 79%]
+........................................................................ [ 81%]
+........................................................................ [ 83%]
+........................................................................ [ 85%]
+........................................................................ [ 87%]
+........................................................................ [ 89%]
+........................................................................ [ 91%]
+........................................................................ [ 93%]
+........................................................................ [ 94%]
+........................................................................ [ 96%]
+........................................................................ [ 98%]
+............................................                             [100%]
+=================================== FAILURES ===================================
+__________________ test_every_text_open_and_decode_names_utf8 __________________
+
+    def test_every_text_open_and_decode_names_utf8() -> None:
+>       assert _render(scan_files(scan_encodings, ALL_CODE)) == []
+E       AssertionError: assert ['tests/unit/service/test_server.py:229 [ENC-1] .write_text(): text mode without an explicit encoding', 'tests/unit/service/test_server.py:233 [ENC-1] .read_text(): text mode without an explicit encoding', 'tests/unit/service/test_server.py:237 [ENC-1] .write_text(): text mode without an explicit encoding', 'tests/unit/service/test_server.py:239 [ENC-1] .read_text(): text mode without an explicit encoding'] == []
+E         
+E         Left contains 4 more items, first extra item: 'tests/unit/service/test_server.py:229 [ENC-1] .write_text(): text mode without an explicit encoding'
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     'tests/unit/service/test_server.py:229 [ENC-1] .write_text(): text mode '
+E         +     'without an explicit encoding',
+E         +     'tests/unit/service/test_server.py:233 [ENC-1] .read_text(): text mode '
+E         +     'without an explicit encoding',
+E         +     'tests/unit/service/test_server.py:237 [ENC-1] .write_text(): text mode '
+E         +     'without an explicit encoding',
+E         +     'tests/unit/service/test_server.py:239 [ENC-1] .read_text(): text mode '
+E         +     'without an explicit encoding',
+E         + ]
+
+tests/architecture/test_tripwires.py:195: AssertionError
+__ test_linux_runtime_has_exact_local_network_grants_and_no_other_capability ___
+
+    def test_linux_runtime_has_exact_local_network_grants_and_no_other_capability() -> None:
+        rows = [(row.path, row.rule, row.detail) for row in RUNTIME_GRANTS]
+        assert rows == [
+            ("src/trader/sys/service/server.py", "SCOPE-NET", "imports socket"),
+            ("src/trader/sys/service/server.py", "SCOPE-NET", "calls open_unix_connection"),
+            ("src/trader/sys/service/server.py", "SCOPE-NET", "calls start_unix_server"),
+        ]
+>       assert new_restricted_grants(BEFORE_LINUX_RUNTIME_GRANTS, RUNTIME_GRANTS) == list(
+            RUNTIME_GRANTS
+        )
+E       AssertionError: assert [] == [Grant(path='src/trader/sys/service/server.py', rule='SCOPE-NET', detail='imports socket', document='.cache/linux-design/PLAN.md L8; Linux-only runtime decision', reason='SO_PEERCRED on the local public Core socket; no remote or trading authority'), Grant(path='src/trader/sys/service/server.py', rule='SCOPE-NET', detail='calls open_unix_connection', document='.cache/linux-design/PLAN.md L8; Linux-only runtime decision', reason='No-body liveness probe before recovery of an owned stale local Core socket'), Grant(path='src/trader/sys/service/server.py', rule='SCOPE-NET', detail='calls start_unix_server', document='.cache/linux-design/PLAN.md L8; Linux-only runtime decision', reason='Read-only health and market Unix listener for allowed kernel peer UIDs')]
+E         
+E         Right contains 3 more items, first extra item: Grant(path='src/trader/sys/service/server.py', rule='SCOPE-NET', detail='imports socket', document='.cache/linux-desig...L8; Linux-only runtime decision', reason='SO_PEERCRED on the local public Core socket; no remote or trading authority')
+E         
+E         Full diff:
+E         + []
+E         - [
+E         -     Grant(
+E         -         path='src/trader/sys/service/server.py',
+E         -         rule='SCOPE-NET',
+E         -         detail='imports socket',
+E         -         document='.cache/linux-design/PLAN.md L8; Linux-only runtime decision',
+E         -         reason='SO_PEERCRED on the local public Core socket; no remote or '
+E         -                'trading authority',
+E         -     ),
+E         -     Grant(
+E         -         path='src/trader/sys/service/server.py',
+E         -         rule='SCOPE-NET',
+E         -         detail='calls open_unix_connection',
+E         -         document='.cache/linux-design/PLAN.md L8; Linux-only runtime decision',
+E         -         reason='No-body liveness probe before recovery of an owned stale local '
+E         -                'Core socket',
+E         -     ),
+E         -     Grant(
+E         -         path='src/trader/sys/service/server.py',
+E         -         rule='SCOPE-NET',
+E         -         detail='calls start_unix_server',
+E         -         document='.cache/linux-design/PLAN.md L8; Linux-only runtime decision',
+E         -         reason='Read-only health and market Unix listener for allowed kernel '
+E         -                'peer UIDs',
+E         -     ),
+E         - ]
+
+tests/architecture/test_tripwires.py:1437: AssertionError
+_________ test_the_network_tables_hold_the_names_of_the_phase_3_review _________
+
+    def test_the_network_tables_hold_the_names_of_the_phase_3_review() -> None:
+        """Scope finding F6: the lower doors to the network are named, member by member."""
+        assert {
+            "_socket", "_ssl", "anyio", "sniffio", "wsproto", "trio", "selectors", "asyncio.sslproto",
+            "asyncio.streams",
+        } <= NETWORK_MODULES  # fmt: skip
+        assert {
+            "sock_connect", "sock_sendall", "sock_recv", "sock_recv_into", "sock_accept",
+            "create_unix_connection", "create_unix_server", "open_unix_connection",
+            "start_unix_server", "connect_accepted_socket",
+        } <= NETWORK_CALL_NAMES  # fmt: skip
+        assert frozenset({"ctypes"}) == PHASE_3_BARRED_MODULES
+>       assert PHASE_3_PATH_PREFIXES == ("src/trader/marketdata/", "src/trader/sys/marketcheck/")
+E       AssertionError: assert ('src/trader/marketdata/', 'src/trader/sys/marketcheck/', 'src/trader/admin/ctl/marketcheck/') == ('src/trader/marketdata/', 'src/trader/sys/marketcheck/')
+E         
+E         Left contains one more item: 'src/trader/admin/ctl/marketcheck/'
+E         
+E         Full diff:
+E           (
+E               'src/trader/marketdata/',
+E               'src/trader/sys/marketcheck/',
+E         +     'src/trader/admin/ctl/marketcheck/',
+E           )
+
+tests/unit/boundary/test_scope_rule.py:714: AssertionError
+_________________ test_phase_3_packages_are_the_two_named_ones _________________
+
+    def test_phase_3_packages_are_the_two_named_ones() -> None:
+>       assert sorted(PHASE_3_PACKAGES) == ["trader.marketdata", "trader.sys.marketcheck"]
+E       AssertionError: assert ['trader.admin.ctl.marketcheck', 'trader.marketdata', 'trader.sys.marketcheck'] == ['trader.marketdata', 'trader.sys.marketcheck']
+E         
+E         At index 0 diff: 'trader.admin.ctl.marketcheck' != 'trader.marketdata'
+E         Left contains one more item: 'trader.sys.marketcheck'
+E         
+E         Full diff:
+E           [
+E         +     'trader.admin.ctl.marketcheck',
+E               'trader.marketdata',
+E               'trader.sys.marketcheck',
+E           ]
+
+tests/unit/boundary/test_scope_rule.py:937: AssertionError
+_____ test_r12_check_computes_a_preview_on_one_native_public_graph[PAPER] ______
+
+tmp_path = PosixPath('/scratch/basetemp/test_r12_check_computes_a_prev0')
+book = <RiskBook.PAPER: 'PAPER'>
+
+    @pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION])
+    def test_r12_check_computes_a_preview_on_one_native_public_graph(
+        tmp_path: Path, book: RiskBook
+    ) -> None:
+        from tests.unit.ctl.risk_support import (  # noqa: PLC0415 - command's public fake seam
+            ScenarioRiskWiring,
+            run_risk_check,
+            scenario_intent,
+        )
+    
+        path = tmp_path / "intent.json"
+        path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+        wiring = ScenarioRiskWiring()
+        with _r12_failure_evidence(wiring.results) as evidence:
+            code, stdout, stderr = run_risk_check(
+                wiring,
+                [
+                    "check",
+                    "--intent",
+                    str(path),
+                    "--mode",
+                    book.value,
+                    "--wait-s",
+                    "10",
+                    "--equity",
+                    "10000",
+                ],
+            )
+        if code != EXIT_OK:
+            evidence.emit_failure()
+>       assert code == EXIT_OK, (stdout, stderr, wiring.results, evidence.payload())
+E       AssertionError: ('', 'error: unexpected TypeError; nothing was stored or sent
+E         ', [], {'observation_kind': 'RETAINED_NATIVE_VIEW_NO_PROFILER', 'codes': (), 'original_account_bracket': 'UNAVAILABLE_NOT_RETAINED_NO_NEW_READING', 'timing_qualification': 'Native view retained by one forwarding hook; original cause remains unknown.'})
+E       assert 4 == 0
+
+tests/unit/ctl/test_risk_command.py:1545: AssertionError
+----------------------------- Captured stderr call -----------------------------
+{"r12_failure_evidence":{"codes":[],"observation_kind":"RETAINED_NATIVE_VIEW_NO_PROFILER","original_account_bracket":"UNAVAILABLE_NOT_RETAINED_NO_NEW_READING","timing_qualification":"Native view retained by one forwarding hook; original cause remains unknown."}}
+___ test_r12_check_computes_a_preview_on_one_native_public_graph[SIMULATION] ___
+
+tmp_path = PosixPath('/scratch/basetemp/test_r12_check_computes_a_prev1')
+book = <RiskBook.SIMULATION: 'SIMULATION'>
+
+    @pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION])
+    def test_r12_check_computes_a_preview_on_one_native_public_graph(
+        tmp_path: Path, book: RiskBook
+    ) -> None:
+        from tests.unit.ctl.risk_support import (  # noqa: PLC0415 - command's public fake seam
+            ScenarioRiskWiring,
+            run_risk_check,
+            scenario_intent,
+        )
+    
+        path = tmp_path / "intent.json"
+        path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+        wiring = ScenarioRiskWiring()
+        with _r12_failure_evidence(wiring.results) as evidence:
+            code, stdout, stderr = run_risk_check(
+                wiring,
+                [
+                    "check",
+                    "--intent",
+                    str(path),
+                    "--mode",
+                    book.value,
+                    "--wait-s",
+                    "10",
+                    "--equity",
+                    "10000",
+                ],
+            )
+        if code != EXIT_OK:
+            evidence.emit_failure()
+>       assert code == EXIT_OK, (stdout, stderr, wiring.results, evidence.payload())
+E       AssertionError: ('', 'error: unexpected TypeError; nothing was stored or sent
+E         ', [], {'observation_kind': 'RETAINED_NATIVE_VIEW_NO_PROFILER', 'codes': (), 'original_account_bracket': 'UNAVAILABLE_NOT_RETAINED_NO_NEW_READING', 'timing_qualification': 'Native view retained by one forwarding hook; original cause remains unknown.'})
+E       assert 4 == 0
+
+tests/unit/ctl/test_risk_command.py:1545: AssertionError
+----------------------------- Captured stderr call -----------------------------
+{"r12_failure_evidence":{"codes":[],"observation_kind":"RETAINED_NATIVE_VIEW_NO_PROFILER","original_account_bracket":"UNAVAILABLE_NOT_RETAINED_NO_NEW_READING","timing_qualification":"Native view retained by one forwarding hook; original cause remains unknown."}}
+_ test_r12_catalog_read_recovery_requires_a_fresh_native_publication[1-False-True] _
+
+conflicts = 1, missing = False, approved = True
+
+    @pytest.mark.parametrize(
+        ("conflicts", "missing", "approved"), [(1, False, True), (3, False, False), (0, True, False)]
+    )
+    def test_r12_catalog_read_recovery_requires_a_fresh_native_publication(
+        conflicts: int, missing: bool, approved: bool
+    ) -> None:
+        from tests.unit.ctl.risk_support import ScenarioRiskWiring  # noqa: PLC0415
+        from trader.admin.ctl.risk_wiring import _bootstrap_risk_listings  # noqa: PLC0415
+        from trader.risk.inputs import OwnedInstruments  # noqa: PLC0415
+        from trader_domain.clock import NS_PER_S  # noqa: PLC0415
+        from trader_domain.venues import ContractVenue, InstrumentKey  # noqa: PLC0415
+    
+        wiring = ScenarioRiskWiring(catalog_conflicts=conflicts, missing_risk_symbol=missing)
+    
+        async def check_contract() -> None:
+            async with wiring.catalog_contract() as (resources, runtime, inputs):
+                key = InstrumentKey(ContractVenue.USD_M, "BTCUSDT")
+                repository = runtime.clock_bundle.repository
+                before = repository.read(RiskBook.PAPER)
+                assert before is not None
+                # This is the explicit helper contract's input, not a command deadline override.
+                deadline = resources.clock.monotonic_ns() + 10 * NS_PER_S
+                await wiring.observe_catalog_bootstrap(_bootstrap_risk_listings)(
+                    {key}, deadline, resources, runtime, inputs
+                )
+                assert wiring.http is not None
+                reads = wiring.http.catalog_reads - 2
+                evidence = {
+                    "window": wiring.catalog_window,
+                    "reads": wiring.http.catalog_events,
+                    "publications": wiring.catalog_publications,
+                    "interleavings": wiring.catalog_interleavings,
+                }
+                owned = OwnedInstruments(repository.market_source()).instrument(key)
+                if approved:
+                    assert owned is not None, evidence
+                    assert reads == 2, evidence
+                    assert wiring.catalog_interleavings == [True], evidence
+                else:
+                    assert owned is None, evidence
+                    if missing:
+                        assert reads == 1, evidence
+                        assert wiring.catalog_interleavings == [], evidence
+                    else:
+                        assert reads == 3, evidence
+                        assert wiring.catalog_interleavings == [True] * reads, evidence
+                assert repository.read(RiskBook.PAPER) == before
+                assert before.ledger.items == ()
+                assert repository._capture_root().records == ()
+    
+>       asyncio.run(check_contract())
+
+tests/unit/ctl/test_risk_command.py:1644: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/ctl/test_risk_command.py:1609: in check_contract
+    async with wiring.catalog_contract() as (resources, runtime, inputs):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/ctl/risk_support.py:371: in catalog_contract
+    runtime = await build_virtual_account_runtime(
+src/trader/admin/ctl/virtual_account.py:2678: in build_virtual_account_runtime
+    source = _NativePaperConfiguration(bootstrap, rows, book, static_positions)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/ctl/virtual_account.py:2085: in __init__
+    copied_bootstrap = copy_bootstrap(bootstrap)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+original = BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/data/logs', run_dir...eer_uids=(0, 1002, 1003)), release=ReleaseSection(current='0.0.0.dev0'), service=ServiceSection(shutdown_timeout_s=20))
+
+    def _copy_bootstrap(original: BootstrapConfig) -> BootstrapConfig:
+        """Validate native originals before the actual public bootstrap parser."""
+        raw = _storage(original, BootstrapConfig)
+        sections = (
+            ("paths", PathsSection),
+            ("dashboard", DashboardSection),
+            ("ipc", IpcSection),
+            ("release", ReleaseSection),
+        )
+        lines: list[str] = []
+        for name, kind in sections:
+            section = raw[name]
+            if not isinstance(section, BaseModel):
+                raise TypeError("bootstrap sections must keep their native model types")
+            fields = _storage(section, kind)
+            lines.append(f"[{name}]")
+            for field, value in fields.items():
+                if name == "ipc":
+                    if type(value) is not IpcKind:
+>                       raise TypeError("original IPC kind must remain a native IpcKind")
+E                       TypeError: original IPC kind must remain a native IpcKind
+
+src/trader/admin/ctl/virtual_account.py:292: TypeError
+_ test_r12_catalog_read_recovery_requires_a_fresh_native_publication[3-False-False] _
+
+conflicts = 3, missing = False, approved = False
+
+    @pytest.mark.parametrize(
+        ("conflicts", "missing", "approved"), [(1, False, True), (3, False, False), (0, True, False)]
+    )
+    def test_r12_catalog_read_recovery_requires_a_fresh_native_publication(
+        conflicts: int, missing: bool, approved: bool
+    ) -> None:
+        from tests.unit.ctl.risk_support import ScenarioRiskWiring  # noqa: PLC0415
+        from trader.admin.ctl.risk_wiring import _bootstrap_risk_listings  # noqa: PLC0415
+        from trader.risk.inputs import OwnedInstruments  # noqa: PLC0415
+        from trader_domain.clock import NS_PER_S  # noqa: PLC0415
+        from trader_domain.venues import ContractVenue, InstrumentKey  # noqa: PLC0415
+    
+        wiring = ScenarioRiskWiring(catalog_conflicts=conflicts, missing_risk_symbol=missing)
+    
+        async def check_contract() -> None:
+            async with wiring.catalog_contract() as (resources, runtime, inputs):
+                key = InstrumentKey(ContractVenue.USD_M, "BTCUSDT")
+                repository = runtime.clock_bundle.repository
+                before = repository.read(RiskBook.PAPER)
+                assert before is not None
+                # This is the explicit helper contract's input, not a command deadline override.
+                deadline = resources.clock.monotonic_ns() + 10 * NS_PER_S
+                await wiring.observe_catalog_bootstrap(_bootstrap_risk_listings)(
+                    {key}, deadline, resources, runtime, inputs
+                )
+                assert wiring.http is not None
+                reads = wiring.http.catalog_reads - 2
+                evidence = {
+                    "window": wiring.catalog_window,
+                    "reads": wiring.http.catalog_events,
+                    "publications": wiring.catalog_publications,
+                    "interleavings": wiring.catalog_interleavings,
+                }
+                owned = OwnedInstruments(repository.market_source()).instrument(key)
+                if approved:
+                    assert owned is not None, evidence
+                    assert reads == 2, evidence
+                    assert wiring.catalog_interleavings == [True], evidence
+                else:
+                    assert owned is None, evidence
+                    if missing:
+                        assert reads == 1, evidence
+                        assert wiring.catalog_interleavings == [], evidence
+                    else:
+                        assert reads == 3, evidence
+                        assert wiring.catalog_interleavings == [True] * reads, evidence
+                assert repository.read(RiskBook.PAPER) == before
+                assert before.ledger.items == ()
+                assert repository._capture_root().records == ()
+    
+>       asyncio.run(check_contract())
+
+tests/unit/ctl/test_risk_command.py:1644: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/ctl/test_risk_command.py:1609: in check_contract
+    async with wiring.catalog_contract() as (resources, runtime, inputs):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/ctl/risk_support.py:371: in catalog_contract
+    runtime = await build_virtual_account_runtime(
+src/trader/admin/ctl/virtual_account.py:2678: in build_virtual_account_runtime
+    source = _NativePaperConfiguration(bootstrap, rows, book, static_positions)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/ctl/virtual_account.py:2085: in __init__
+    copied_bootstrap = copy_bootstrap(bootstrap)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+original = BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/data/logs', run_dir...eer_uids=(0, 1002, 1003)), release=ReleaseSection(current='0.0.0.dev0'), service=ServiceSection(shutdown_timeout_s=20))
+
+    def _copy_bootstrap(original: BootstrapConfig) -> BootstrapConfig:
+        """Validate native originals before the actual public bootstrap parser."""
+        raw = _storage(original, BootstrapConfig)
+        sections = (
+            ("paths", PathsSection),
+            ("dashboard", DashboardSection),
+            ("ipc", IpcSection),
+            ("release", ReleaseSection),
+        )
+        lines: list[str] = []
+        for name, kind in sections:
+            section = raw[name]
+            if not isinstance(section, BaseModel):
+                raise TypeError("bootstrap sections must keep their native model types")
+            fields = _storage(section, kind)
+            lines.append(f"[{name}]")
+            for field, value in fields.items():
+                if name == "ipc":
+                    if type(value) is not IpcKind:
+>                       raise TypeError("original IPC kind must remain a native IpcKind")
+E                       TypeError: original IPC kind must remain a native IpcKind
+
+src/trader/admin/ctl/virtual_account.py:292: TypeError
+_ test_r12_catalog_read_recovery_requires_a_fresh_native_publication[0-True-False] _
+
+conflicts = 0, missing = True, approved = False
+
+    @pytest.mark.parametrize(
+        ("conflicts", "missing", "approved"), [(1, False, True), (3, False, False), (0, True, False)]
+    )
+    def test_r12_catalog_read_recovery_requires_a_fresh_native_publication(
+        conflicts: int, missing: bool, approved: bool
+    ) -> None:
+        from tests.unit.ctl.risk_support import ScenarioRiskWiring  # noqa: PLC0415
+        from trader.admin.ctl.risk_wiring import _bootstrap_risk_listings  # noqa: PLC0415
+        from trader.risk.inputs import OwnedInstruments  # noqa: PLC0415
+        from trader_domain.clock import NS_PER_S  # noqa: PLC0415
+        from trader_domain.venues import ContractVenue, InstrumentKey  # noqa: PLC0415
+    
+        wiring = ScenarioRiskWiring(catalog_conflicts=conflicts, missing_risk_symbol=missing)
+    
+        async def check_contract() -> None:
+            async with wiring.catalog_contract() as (resources, runtime, inputs):
+                key = InstrumentKey(ContractVenue.USD_M, "BTCUSDT")
+                repository = runtime.clock_bundle.repository
+                before = repository.read(RiskBook.PAPER)
+                assert before is not None
+                # This is the explicit helper contract's input, not a command deadline override.
+                deadline = resources.clock.monotonic_ns() + 10 * NS_PER_S
+                await wiring.observe_catalog_bootstrap(_bootstrap_risk_listings)(
+                    {key}, deadline, resources, runtime, inputs
+                )
+                assert wiring.http is not None
+                reads = wiring.http.catalog_reads - 2
+                evidence = {
+                    "window": wiring.catalog_window,
+                    "reads": wiring.http.catalog_events,
+                    "publications": wiring.catalog_publications,
+                    "interleavings": wiring.catalog_interleavings,
+                }
+                owned = OwnedInstruments(repository.market_source()).instrument(key)
+                if approved:
+                    assert owned is not None, evidence
+                    assert reads == 2, evidence
+                    assert wiring.catalog_interleavings == [True], evidence
+                else:
+                    assert owned is None, evidence
+                    if missing:
+                        assert reads == 1, evidence
+                        assert wiring.catalog_interleavings == [], evidence
+                    else:
+                        assert reads == 3, evidence
+                        assert wiring.catalog_interleavings == [True] * reads, evidence
+                assert repository.read(RiskBook.PAPER) == before
+                assert before.ledger.items == ()
+                assert repository._capture_root().records == ()
+    
+>       asyncio.run(check_contract())
+
+tests/unit/ctl/test_risk_command.py:1644: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/ctl/test_risk_command.py:1609: in check_contract
+    async with wiring.catalog_contract() as (resources, runtime, inputs):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:214: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+tests/unit/ctl/risk_support.py:371: in catalog_contract
+    runtime = await build_virtual_account_runtime(
+src/trader/admin/ctl/virtual_account.py:2678: in build_virtual_account_runtime
+    source = _NativePaperConfiguration(bootstrap, rows, book, static_positions)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/admin/ctl/virtual_account.py:2085: in __init__
+    copied_bootstrap = copy_bootstrap(bootstrap)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+original = BootstrapConfig(paths=PathsSection(data_dir='/data/state', backups_dir='/data/backups', logs_dir='/data/logs', run_dir...eer_uids=(0, 1002, 1003)), release=ReleaseSection(current='0.0.0.dev0'), service=ServiceSection(shutdown_timeout_s=20))
+
+    def _copy_bootstrap(original: BootstrapConfig) -> BootstrapConfig:
+        """Validate native originals before the actual public bootstrap parser."""
+        raw = _storage(original, BootstrapConfig)
+        sections = (
+            ("paths", PathsSection),
+            ("dashboard", DashboardSection),
+            ("ipc", IpcSection),
+            ("release", ReleaseSection),
+        )
+        lines: list[str] = []
+        for name, kind in sections:
+            section = raw[name]
+            if not isinstance(section, BaseModel):
+                raise TypeError("bootstrap sections must keep their native model types")
+            fields = _storage(section, kind)
+            lines.append(f"[{name}]")
+            for field, value in fields.items():
+                if name == "ipc":
+                    if type(value) is not IpcKind:
+>                       raise TypeError("original IPC kind must remain a native IpcKind")
+E                       TypeError: original IPC kind must remain a native IpcKind
+
+src/trader/admin/ctl/virtual_account.py:292: TypeError
+_ test_r12_full_command_missing_or_conflicted_listing_remains_refused[3-False] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_r12_full_command_missing_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7076246dab30>
+conflicts = 3, missing = False
+
+    @pytest.mark.parametrize(("conflicts", "missing"), [(3, False), (0, True)])
+    def test_r12_full_command_missing_or_conflicted_listing_remains_refused(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, conflicts: int, missing: bool
+    ) -> None:
+        from tests.unit.ctl.risk_support import (  # noqa: PLC0415
+            ScenarioRiskWiring,
+            run_risk_check,
+            scenario_intent,
+        )
+        from trader.admin.ctl import risk_wiring  # noqa: PLC0415
+    
+        path = tmp_path / "intent.json"
+        path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+        wiring = ScenarioRiskWiring(catalog_conflicts=conflicts, missing_risk_symbol=missing)
+        monkeypatch.setattr(
+            risk_wiring,
+            "_bootstrap_risk_listings",
+            wiring.observe_catalog_bootstrap(risk_wiring._bootstrap_risk_listings),
+        )
+        code, _stdout, stderr = run_risk_check(
+            wiring, ["check", "--intent", str(path), "--wait-s", "10"]
+        )
+>       assert stderr == ""
+E       AssertionError: assert 'error: unexpected TypeError; nothing was stored or sent\n' == ''
+E         
+E         + error: unexpected TypeError; nothing was stored or sent
+
+tests/unit/ctl/test_risk_command.py:1673: AssertionError
+_ test_r12_full_command_missing_or_conflicted_listing_remains_refused[0-True] __
+
+tmp_path = PosixPath('/scratch/basetemp/test_r12_full_command_missing_1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7076246da660>
+conflicts = 0, missing = True
+
+    @pytest.mark.parametrize(("conflicts", "missing"), [(3, False), (0, True)])
+    def test_r12_full_command_missing_or_conflicted_listing_remains_refused(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, conflicts: int, missing: bool
+    ) -> None:
+        from tests.unit.ctl.risk_support import (  # noqa: PLC0415
+            ScenarioRiskWiring,
+            run_risk_check,
+            scenario_intent,
+        )
+        from trader.admin.ctl import risk_wiring  # noqa: PLC0415
+    
+        path = tmp_path / "intent.json"
+        path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+        wiring = ScenarioRiskWiring(catalog_conflicts=conflicts, missing_risk_symbol=missing)
+        monkeypatch.setattr(
+            risk_wiring,
+            "_bootstrap_risk_listings",
+            wiring.observe_catalog_bootstrap(risk_wiring._bootstrap_risk_listings),
+        )
+        code, _stdout, stderr = run_risk_check(
+            wiring, ["check", "--intent", str(path), "--wait-s", "10"]
+        )
+>       assert stderr == ""
+E       AssertionError: assert 'error: unexpected TypeError; nothing was stored or sent\n' == ''
+E         
+E         + error: unexpected TypeError; nothing was stored or sent
+
+tests/unit/ctl/test_risk_command.py:1673: AssertionError
+_ test_r12_check_production_projection_keeps_missing_public_observations_unknown _
+
+tmp_path = PosixPath('/scratch/basetemp/test_r12_check_production_proj0')
+
+    def test_r12_check_production_projection_keeps_missing_public_observations_unknown(
+        tmp_path: Path,
+    ) -> None:
+        from tests.unit.ctl.risk_support import (  # noqa: PLC0415
+            ScenarioRiskWiring,
+            run_risk_check,
+            scenario_intent,
+        )
+    
+        path = tmp_path / "intent.json"
+        path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+        wiring = ScenarioRiskWiring(measured=False)
+        code, stdout, stderr = run_risk_check(wiring, ["check", "--intent", str(path), "--wait-s", "1"])
+>       assert stderr == ""
+E       AssertionError: assert 'error: unexpected TypeError; nothing was stored or sent\n' == ''
+E         
+E         + error: unexpected TypeError; nothing was stored or sent
+
+tests/unit/ctl/test_risk_command.py:1714: AssertionError
+_ test_r12_optional_public_read_failure_reaches_the_native_verdict[risk_listing-503] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_r12_optional_public_read_0')
+operation = 'risk_listing', status = 503
+
+    @pytest.mark.parametrize(
+        ("operation", "status"),
+        [
+            ("risk_listing", 503),
+            ("schedule", 503),
+            ("klines", 503),
+            ("depth", 503),
+            ("depth", 429),
+            ("schedule", 200),
+        ],
+    )
+    def test_r12_optional_public_read_failure_reaches_the_native_verdict(
+        tmp_path: Path, operation: str, status: int
+    ) -> None:
+        from tests.unit.ctl.risk_support import (  # noqa: PLC0415
+            ScenarioRiskWiring,
+            run_risk_check,
+            scenario_intent,
+        )
+    
+        path = tmp_path / "intent.json"
+        path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+        wiring = ScenarioRiskWiring(optional_failure=operation, failure_status=status)
+        code, stdout, stderr = run_risk_check(wiring, ["check", "--intent", str(path), "--wait-s", "1"])
+        assert wiring.http is not None
+>       assert operation in wiring.http.failed_operations
+E       AssertionError: assert 'risk_listing' in []
+E        +  where [] = PublicScenarioHttp(clock=<trader_domain.clock.SystemClock object at 0x707624209c20>, requests=[], depth_ids={}, depth_snapshots=[], catalog_boundary=None, catalog_reads=0, catalog_deadline_ns=None, catalog_events=[], missing_risk_symbol=False, optional_failure='risk_listing', failure_status=503, nontrading_symbol=False, failed_operations=[], schedule_boundary=None, clock_invalidated=False, fail_clock_after_invalidation=False, time_requests_after_invalidation=0, closed=True).failed_operations
+E        +    where PublicScenarioHttp(clock=<trader_domain.clock.SystemClock object at 0x707624209c20>, requests=[], depth_ids={}, depth_snapshots=[], catalog_boundary=None, catalog_reads=0, catalog_deadline_ns=None, catalog_events=[], missing_risk_symbol=False, optional_failure='risk_listing', failure_status=503, nontrading_symbol=False, failed_operations=[], schedule_boundary=None, clock_invalidated=False, fail_clock_after_invalidation=False, time_requests_after_invalidation=0, closed=True) = ScenarioRiskWiring(measured=True, catalog_conflicts=0, missing_risk_symbol=False, optional_failure='risk_listing', failure_status=503, nontrading_symbol=False, invalidate_clock_after_schedule=False, fail_clock_after_invalidation=False, clock_invalidated=False, clock_was_unavailable_after_invalidation=False, opened=1, http=PublicScenarioHttp(clock=<trader_domain.clock.SystemClock object at 0x707624209c20>, requests=[], depth_ids={}, depth_snapshots=[], catalog_boundary=None, catalog_reads=0, catalog_deadline_ns=None, catalog_events=[], missing_risk_symbol=False, optional_failure='risk_listing', failure_status=503, nontrading_symbol=False, failed_operations=[], schedule_boundary=None, clock_invalidated=False, fail_clock_after_invalidation=False, time_requests_after_invalidation=0, closed=True), streams=<tests.contract.stream.fakes.FakeStreamTransport object at 0x7076244da850>, runtime=None, hub=None, projections=None, results=[], depth_emissions=[], catalog_interleavings=[], catalog_publications=[], catalog_window={}).http
+
+tests/unit/ctl/test_risk_command.py:1753: AssertionError
+_ test_r12_optional_public_read_failure_reaches_the_native_verdict[schedule-503] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_r12_optional_public_read_1')
+operation = 'schedule', status = 503
+
+    @pytest.mark.parametrize(
+        ("operation", "status"),
+        [
+            ("risk_listing", 503),
+            ("schedule", 503),
+            ("klines", 503),
+            ("depth", 503),
+            ("depth", 429),
+            ("schedule", 200),
+        ],
+    )
+    def test_r12_optional_public_read_failure_reaches_the_native_verdict(
+        tmp_path: Path, operation: str, status: int
+    ) -> None:
+        from tests.unit.ctl.risk_support import (  # noqa: PLC0415
+            ScenarioRiskWiring,
+            run_risk_check,
+            scenario_intent,
+        )
+    
+        path = tmp_path / "intent.json"
+        path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+        wiring = ScenarioRiskWiring(optional_failure=operation, failure_status=status)
+        code, stdout, stderr = run_risk_check(wiring, ["check", "--intent", str(path), "--wait-s", "1"])
+        assert wiring.http is not None
+>       assert operation in wiring.http.failed_operations
+E       AssertionError: assert 'schedule' in []
+E        +  where [] = PublicScenarioHttp(clock=<trader_domain.clock.SystemClock object at 0x70760fa43570>, requests=[], depth_ids={}, depth_snapshots=[], catalog_boundary=None, catalog_reads=0, catalog_deadline_ns=None, catalog_events=[], missing_risk_symbol=False, optional_failure='schedule', failure_status=503, nontrading_symbol=False, failed_operations=[], schedule_boundary=None, clock_invalidated=False, fail_clock_after_invalidation=False, time_requests_after_invalidation=0, closed=True).failed_operations
+E        +    where PublicScenarioHttp(clock=<trader_domain.clock.SystemClock object at 0x70760fa43570>, requests=[], depth_ids={}, depth_snapshots=[], catalog_boundary=None, catalog_reads=0, catalog_deadline_ns=None, catalog_events=[], missing_risk_symbol=False, optional_failure='schedule', failure_status=503, nontrading_symbol=False, failed_operations=[], schedule_boundary=None, clock_invalidated=False, fail_clock_after_invalidation=False, time_requests_after_invalidation=0, closed=True) = ScenarioRiskWiring(measured=True, catalog_conflicts=0, missing_risk_symbol=False, optional_failure='schedule', failure_status=503, nontrading_symbol=False, invalidate_clock_after_schedule=False, fail_clock_after_invalidation=False, clock_invalidated=False, clock_was_unavailable_after_invalidation=False, opened=1, http=PublicScenarioHttp(clock=<trader_domain.clock.SystemClock object at 0x70760fa43570>, requests=[], depth_ids={}, depth_snapshots=[], catalog_boundary=None, catalog_reads=0, catalog_deadline_ns=None, catalog_events=[], missing_risk_symbol=False, optional_failure='schedule', failure_status=503, nontrading_symbol=False, failed_operations=[], schedule_boundary=None, clock_invalidated=False, fail_clock_after_invalidation=False, time_requests_after_invalidation=0, closed=True), streams=<tests.contract.stream.fakes.FakeStreamTransport object at 0x70762488ac50>, runtime=None, hub=None, projections=None, results=[], depth_emissions=[], catalog_interleavings=[], catalog_publications=[], catalog_window={}).http
+
+tests/unit/ctl/test_risk_command.py:1753: AssertionError
+_ test_r12_optional_public_read_failure_reaches_the_native_verdict[klines-503] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_r12_optional_public_read_2')
+operation = 'klines', status = 503
+
+    @pytest.mark.parametrize(
+        ("operation", "status"),
+        [
+            ("risk_listing", 503),
+            ("schedule", 503),
+            ("klines", 503),
+            ("depth", 503),
+            ("depth", 429),
+            ("schedule", 200),
+        ],
+    )
+    def test_r12_optional_public_read_failure_reaches_the_native_verdict(
+        tmp_path: Path, operation: str, status: int
+    ) -> None:
+        from tests.unit.ctl.risk_support import (  # noqa: PLC0415
+            ScenarioRiskWiring,
+            run_risk_check,
+            scenario_intent,
+        )
+    
+        path = tmp_path / "intent.json"
+        path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+        wiring = ScenarioRiskWiring(optional_failure=operation, failure_status=status)
+        code, stdout, stderr = run_risk_check(wiring, ["check", "--intent", str(path), "--wait-s", "1"])
+        assert wiring.http is not None
+>       assert operation in wiring.http.failed_operations
+E       AssertionError: assert 'klines' in []
+E        +  where [] = PublicScenarioHttp(clock=<trader_domain.clock.SystemClock object at 0x70760fa42fd0>, requests=[], depth_ids={}, depth_snapshots=[], catalog_boundary=None, catalog_reads=0, catalog_deadline_ns=None, catalog_events=[], missing_risk_symbol=False, optional_failure='klines', failure_status=503, nontrading_symbol=False, failed_operations=[], schedule_boundary=None, clock_invalidated=False, fail_clock_after_invalidation=False, time_requests_after_invalidation=0, closed=True).failed_operations
+E        +    where PublicScenarioHttp(clock=<trader_domain.clock.SystemClock object at 0x70760fa42fd0>, requests=[], depth_ids={}, depth_snapshots=[], catalog_boundary=None, catalog_reads=0, catalog_deadline_ns=None, catalog_events=[], missing_risk_symbol=False, optional_failure='klines', failure_status=503, nontrading_symbol=False, failed_operations=[], schedule_boundary=None, clock_invalidated=False, fail_clock_after_invalidation=False, time_requests_after_invalidation=0, closed=True) = ScenarioRiskWiring(measured=True, catalog_conflicts=0, missing_risk_symbol=False, optional_failure='klines', failure_status=503, nontrading_symbol=False, invalidate_clock_after_schedule=False, fail_clock_after_invalidation=False, clock_invalidated=False, clock_was_unavailable_after_invalidation=False, opened=1, http=PublicScenarioHttp(clock=<trader_domain.clock.SystemClock object at 0x70760fa42fd0>, requests=[], depth_ids={}, depth_snapshots=[], catalog_boundary=None, catalog_reads=0, catalog_deadline_ns=None, catalog_events=[], missing_risk_symbol=False, optional_failure='klines', failure_status=503, nontrading_symbol=False, failed_operations=[], schedule_boundary=None, clock_invalidated=False, fail_clock_after_invalidation=False, time_requests_after_invalidation=0, closed=True), streams=<tests.contract.stream.fakes.FakeStreamTransport object at 0x7076244d63f0>, runtime=None, hub=None, projections=None, results=[], depth_emissions=[], catalog_interleavings=[], catalog_publications=[], catalog_window={}).http
+
+tests/unit/ctl/test_risk_command.py:1753: AssertionError
+_ test_r12_optional_public_read_failure_reaches_the_native_verdict[depth-503] __
+
+tmp_path = PosixPath('/scratch/basetemp/test_r12_optional_public_read_3')
+operation = 'depth', status = 503
+
+    @pytest.mark.parametrize(
+        ("operation", "status"),
+        [
+            ("risk_listing", 503),
+            ("schedule", 503),
+            ("klines", 503),
+            ("depth", 503),
+            ("depth", 429),
+            ("schedule", 200),
+        ],
+    )
+    def test_r12_optional_public_read_failure_reaches_the_native_verdict(
+        tmp_path: Path, operation: str, status: int
+    ) -> None:
+        from tests.unit.ctl.risk_support import (  # noqa: PLC0415
+            ScenarioRiskWiring,
+            run_risk_check,
+            scenario_intent,
+        )
+    
+        path = tmp_path / "intent.json"
+        path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+        wiring = ScenarioRiskWiring(optional_failure=operation, failure_status=status)
+        code, stdout, stderr = run_risk_check(wiring, ["check", "--intent", str(path), "--wait-s", "1"])
+        assert wiring.http is not None
+>       assert operation in wiring.http.failed_operations
+E       AssertionError: assert 'depth' in []
+E        +  where [] = PublicScenarioHttp(clock=<trader_domain.clock.SystemClock object at 0x70760fa43110>, requests=[], depth_ids={}, depth_snapshots=[], catalog_boundary=None, catalog_reads=0, catalog_deadline_ns=None, catalog_events=[], missing_risk_symbol=False, optional_failure='depth', failure_status=503, nontrading_symbol=False, failed_operations=[], schedule_boundary=None, clock_invalidated=False, fail_clock_after_invalidation=False, time_requests_after_invalidation=0, closed=True).failed_operations
+E        +    where PublicScenarioHttp(clock=<trader_domain.clock.SystemClock object at 0x70760fa43110>, requests=[], depth_ids={}, depth_snapshots=[], catalog_boundary=None, catalog_reads=0, catalog_deadline_ns=None, catalog_events=[], missing_risk_symbol=False, optional_failure='depth', failure_status=503, nontrading_symbol=False, failed_operations=[], schedule_boundary=None, clock_invalidated=False, fail_clock_after_invalidation=False, time_requests_after_invalidation=0, closed=True) = ScenarioRiskWiring(measured=True, catalog_conflicts=0, missing_risk_symbol=False, optional_failure='depth', failure_status=503, nontrading_symbol=False, invalidate_clock_after_schedule=False, fail_clock_after_invalidation=False, clock_invalidated=False, clock_was_unavailable_after_invalidation=False, opened=1, http=PublicScenarioHttp(clock=<trader_domain.clock.SystemClock object at 0x70760fa43110>, requests=[], depth_ids={}, depth_snapshots=[], catalog_boundary=None, catalog_reads=0, catalog_deadline_ns=None, catalog_events=[], missing_risk_symbol=False, optional_failure='depth', failure_status=503, nontrading_symbol=False, failed_operations=[], schedule_boundary=None, clock_invalidated=False, fail_clock_after_invalidation=False, time_requests_after_invalidation=0, closed=True), streams=<tests.contract.stream.fakes.FakeStreamTransport object at 0x7076244d7200>, runtime=None, hub=None, projections=None, results=[], depth_emissions=[], catalog_interleavings=[], catalog_publications=[], catalog_window={}).http
+
+tests/unit/ctl/test_risk_command.py:1753: AssertionError
+_ test_r12_optional_public_read_failure_reaches_the_native_verdict[depth-429] __
+
+tmp_path = PosixPath('/scratch/basetemp/test_r12_optional_public_read_4')
+operation = 'depth', status = 429
+
+    @pytest.mark.parametrize(
+        ("operation", "status"),
+        [
+            ("risk_listing", 503),
+            ("schedule", 503),
+            ("klines", 503),
+            ("depth", 503),
+            ("depth", 429),
+            ("schedule", 200),
+        ],
+    )
+    def test_r12_optional_public_read_failure_reaches_the_native_verdict(
+        tmp_path: Path, operation: str, status: int
+    ) -> None:
+        from tests.unit.ctl.risk_support import (  # noqa: PLC0415
+            ScenarioRiskWiring,
+            run_risk_check,
+            scenario_intent,
+        )
+    
+        path = tmp_path / "intent.json"
+        path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+        wiring = ScenarioRiskWiring(optional_failure=operation, failure_status=status)
+        code, stdout, stderr = run_risk_check(wiring, ["check", "--intent", str(path), "--wait-s", "1"])
+        assert wiring.http is not None
+>       assert operation in wiring.http.failed_operations
+E       AssertionError: assert 'depth' in []
+E        +  where [] = PublicScenarioHttp(clock=<trader_domain.clock.SystemClock object at 0x70760fe17340>, requests=[], depth_ids={}, depth_snapshots=[], catalog_boundary=None, catalog_reads=0, catalog_deadline_ns=None, catalog_events=[], missing_risk_symbol=False, optional_failure='depth', failure_status=429, nontrading_symbol=False, failed_operations=[], schedule_boundary=None, clock_invalidated=False, fail_clock_after_invalidation=False, time_requests_after_invalidation=0, closed=True).failed_operations
+E        +    where PublicScenarioHttp(clock=<trader_domain.clock.SystemClock object at 0x70760fe17340>, requests=[], depth_ids={}, depth_snapshots=[], catalog_boundary=None, catalog_reads=0, catalog_deadline_ns=None, catalog_events=[], missing_risk_symbol=False, optional_failure='depth', failure_status=429, nontrading_symbol=False, failed_operations=[], schedule_boundary=None, clock_invalidated=False, fail_clock_after_invalidation=False, time_requests_after_invalidation=0, closed=True) = ScenarioRiskWiring(measured=True, catalog_conflicts=0, missing_risk_symbol=False, optional_failure='depth', failure_status=429, nontrading_symbol=False, invalidate_clock_after_schedule=False, fail_clock_after_invalidation=False, clock_invalidated=False, clock_was_unavailable_after_invalidation=False, opened=1, http=PublicScenarioHttp(clock=<trader_domain.clock.SystemClock object at 0x70760fe17340>, requests=[], depth_ids={}, depth_snapshots=[], catalog_boundary=None, catalog_reads=0, catalog_deadline_ns=None, catalog_events=[], missing_risk_symbol=False, optional_failure='depth', failure_status=429, nontrading_symbol=False, failed_operations=[], schedule_boundary=None, clock_invalidated=False, fail_clock_after_invalidation=False, time_requests_after_invalidation=0, closed=True), streams=<tests.contract.stream.fakes.FakeStreamTransport object at 0x707624ceb150>, runtime=None, hub=None, projections=None, results=[], depth_emissions=[], catalog_interleavings=[], catalog_publications=[], catalog_window={}).http
+
+tests/unit/ctl/test_risk_command.py:1753: AssertionError
+_ test_r12_optional_public_read_failure_reaches_the_native_verdict[schedule-200] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_r12_optional_public_read_5')
+operation = 'schedule', status = 200
+
+    @pytest.mark.parametrize(
+        ("operation", "status"),
+        [
+            ("risk_listing", 503),
+            ("schedule", 503),
+            ("klines", 503),
+            ("depth", 503),
+            ("depth", 429),
+            ("schedule", 200),
+        ],
+    )
+    def test_r12_optional_public_read_failure_reaches_the_native_verdict(
+        tmp_path: Path, operation: str, status: int
+    ) -> None:
+        from tests.unit.ctl.risk_support import (  # noqa: PLC0415
+            ScenarioRiskWiring,
+            run_risk_check,
+            scenario_intent,
+        )
+    
+        path = tmp_path / "intent.json"
+        path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+        wiring = ScenarioRiskWiring(optional_failure=operation, failure_status=status)
+        code, stdout, stderr = run_risk_check(wiring, ["check", "--intent", str(path), "--wait-s", "1"])
+        assert wiring.http is not None
+>       assert operation in wiring.http.failed_operations
+E       AssertionError: assert 'schedule' in []
+E        +  where [] = PublicScenarioHttp(clock=<trader_domain.clock.SystemClock object at 0x7076252c54f0>, requests=[], depth_ids={}, depth_snapshots=[], catalog_boundary=None, catalog_reads=0, catalog_deadline_ns=None, catalog_events=[], missing_risk_symbol=False, optional_failure='schedule', failure_status=200, nontrading_symbol=False, failed_operations=[], schedule_boundary=None, clock_invalidated=False, fail_clock_after_invalidation=False, time_requests_after_invalidation=0, closed=True).failed_operations
+E        +    where PublicScenarioHttp(clock=<trader_domain.clock.SystemClock object at 0x7076252c54f0>, requests=[], depth_ids={}, depth_snapshots=[], catalog_boundary=None, catalog_reads=0, catalog_deadline_ns=None, catalog_events=[], missing_risk_symbol=False, optional_failure='schedule', failure_status=200, nontrading_symbol=False, failed_operations=[], schedule_boundary=None, clock_invalidated=False, fail_clock_after_invalidation=False, time_requests_after_invalidation=0, closed=True) = ScenarioRiskWiring(measured=True, catalog_conflicts=0, missing_risk_symbol=False, optional_failure='schedule', failure_status=200, nontrading_symbol=False, invalidate_clock_after_schedule=False, fail_clock_after_invalidation=False, clock_invalidated=False, clock_was_unavailable_after_invalidation=False, opened=1, http=PublicScenarioHttp(clock=<trader_domain.clock.SystemClock object at 0x7076252c54f0>, requests=[], depth_ids={}, depth_snapshots=[], catalog_boundary=None, catalog_reads=0, catalog_deadline_ns=None, catalog_events=[], missing_risk_symbol=False, optional_failure='schedule', failure_status=200, nontrading_symbol=False, failed_operations=[], schedule_boundary=None, clock_invalidated=False, fail_clock_after_invalidation=False, time_requests_after_invalidation=0, closed=True), streams=<tests.contract.stream.fakes.FakeStreamTransport object at 0x7076248ca6d0>, runtime=None, hub=None, projections=None, results=[], depth_emissions=[], catalog_interleavings=[], catalog_publications=[], catalog_window={}).http
+
+tests/unit/ctl/test_risk_command.py:1753: AssertionError
+______ test_r12_nontrading_symbol_is_refused_without_requesting_its_depth ______
+
+tmp_path = PosixPath('/scratch/basetemp/test_r12_nontrading_symbol_is_0')
+
+    def test_r12_nontrading_symbol_is_refused_without_requesting_its_depth(tmp_path: Path) -> None:
+        from tests.unit.ctl.risk_support import (  # noqa: PLC0415
+            ScenarioRiskWiring,
+            run_risk_check,
+            scenario_intent,
+        )
+    
+        path = tmp_path / "intent.json"
+        path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+        wiring = ScenarioRiskWiring(nontrading_symbol=True)
+        code, stdout, stderr = run_risk_check(wiring, ["check", "--intent", str(path), "--wait-s", "1"])
+>       assert stderr == "", (code, stdout, stderr)
+E       AssertionError: (4, '', 'error: unexpected TypeError; nothing was stored or sent
+E         ')
+E       assert 'error: unexpected TypeError; nothing was stored or sent\n' == ''
+E         
+E         + error: unexpected TypeError; nothing was stored or sent
+
+tests/unit/ctl/test_risk_command.py:1787: AssertionError
+___ test_r12_required_clock_and_unexpected_errors_remain_not_run[unexpected] ___
+
+tmp_path = PosixPath('/scratch/basetemp/test_r12_required_clock_and_un1')
+operation = 'unexpected'
+
+    @pytest.mark.parametrize("operation", ["clock", "unexpected"])
+    def test_r12_required_clock_and_unexpected_errors_remain_not_run(
+        tmp_path: Path, operation: str
+    ) -> None:
+        from tests.unit.ctl.risk_support import (  # noqa: PLC0415
+            ScenarioRiskWiring,
+            run_risk_check,
+            scenario_intent,
+        )
+    
+        path = tmp_path / "intent.json"
+        path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+        wiring = ScenarioRiskWiring(optional_failure=operation)
+        code, stdout, stderr = run_risk_check(wiring, ["check", "--intent", str(path), "--wait-s", "1"])
+        assert code == EXIT_NOT_RUN
+        assert wiring.results == []
+        assert stdout == ""
+        assert stderr.startswith("error: unexpected ")
+        assert "CANARY-R12-PUBLIC-FAILURE" not in stderr
+        if operation == "unexpected":
+>           assert "unexpected ValueError;" in stderr
+E           AssertionError: assert 'unexpected ValueError;' in 'error: unexpected TypeError; nothing was stored or sent\n'
+
+tests/unit/ctl/test_risk_command.py:1817: AssertionError
+_ test_r12_invalidated_clock_uses_a_fresh_native_probe_before_corrected_time[native-refresh] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_r12_invalidated_clock_use0')
+clock_endpoint_fails = False
+
+    @pytest.mark.parametrize(
+        "clock_endpoint_fails", [False, True], ids=["native-refresh", "unavailable"]
+    )
+    def test_r12_invalidated_clock_uses_a_fresh_native_probe_before_corrected_time(
+        tmp_path: Path, clock_endpoint_fails: bool
+    ) -> None:
+        from tests.unit.ctl.risk_support import (  # noqa: PLC0415
+            ScenarioRiskWiring,
+            run_risk_check,
+            scenario_intent,
+        )
+    
+        path = tmp_path / "intent.json"
+        path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+        wiring = ScenarioRiskWiring(
+            invalidate_clock_after_schedule=True,
+            fail_clock_after_invalidation=clock_endpoint_fails,
+        )
+        code, stdout, stderr = run_risk_check(wiring, ["check", "--intent", str(path), "--wait-s", "1"])
+>       assert wiring.clock_invalidated
+E       assert False
+E        +  where False = ScenarioRiskWiring(measured=True, catalog_conflicts=0, missing_risk_symbol=False, optional_failure=None, failure_status=503, nontrading_symbol=False, invalidate_clock_after_schedule=True, fail_clock_after_invalidation=False, clock_invalidated=False, clock_was_unavailable_after_invalidation=False, opened=1, http=PublicScenarioHttp(clock=<trader_domain.clock.SystemClock object at 0x70760fe172f0>, requests=[], depth_ids={}, depth_snapshots=[], catalog_boundary=None, catalog_reads=0, catalog_deadline_ns=None, catalog_events=[], missing_risk_symbol=False, optional_failure=None, failure_status=503, nontrading_symbol=False, failed_operations=[], schedule_boundary=<bound method ScenarioRiskWiring.invalidate_clock_once of ...>, clock_invalidated=False, fail_clock_after_invalidation=False, time_requests_after_invalidation=0, closed=True), streams=<tests.contract.stream.fakes.FakeStreamTransport object at 0x7076248bfb70>, runtime=None, hub=None, projections=None, results=[], depth_emissions=[], catalog_interleavings=[], catalog_publications=[], catalog_window={}).clock_invalidated
+
+tests/unit/ctl/test_risk_command.py:1839: AssertionError
+_ test_r12_invalidated_clock_uses_a_fresh_native_probe_before_corrected_time[unavailable] _
+
+tmp_path = PosixPath('/scratch/basetemp/test_r12_invalidated_clock_use1')
+clock_endpoint_fails = True
+
+    @pytest.mark.parametrize(
+        "clock_endpoint_fails", [False, True], ids=["native-refresh", "unavailable"]
+    )
+    def test_r12_invalidated_clock_uses_a_fresh_native_probe_before_corrected_time(
+        tmp_path: Path, clock_endpoint_fails: bool
+    ) -> None:
+        from tests.unit.ctl.risk_support import (  # noqa: PLC0415
+            ScenarioRiskWiring,
+            run_risk_check,
+            scenario_intent,
+        )
+    
+        path = tmp_path / "intent.json"
+        path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+        wiring = ScenarioRiskWiring(
+            invalidate_clock_after_schedule=True,
+            fail_clock_after_invalidation=clock_endpoint_fails,
+        )
+        code, stdout, stderr = run_risk_check(wiring, ["check", "--intent", str(path), "--wait-s", "1"])
+>       assert wiring.clock_invalidated
+E       assert False
+E        +  where False = ScenarioRiskWiring(measured=True, catalog_conflicts=0, missing_risk_symbol=False, optional_failure=None, failure_status=503, nontrading_symbol=False, invalidate_clock_after_schedule=True, fail_clock_after_invalidation=True, clock_invalidated=False, clock_was_unavailable_after_invalidation=False, opened=1, http=PublicScenarioHttp(clock=<trader_domain.clock.SystemClock object at 0x7076247f0eb0>, requests=[], depth_ids={}, depth_snapshots=[], catalog_boundary=None, catalog_reads=0, catalog_deadline_ns=None, catalog_events=[], missing_risk_symbol=False, optional_failure=None, failure_status=503, nontrading_symbol=False, failed_operations=[], schedule_boundary=<bound method ScenarioRiskWiring.invalidate_clock_once of ...>, clock_invalidated=False, fail_clock_after_invalidation=True, time_requests_after_invalidation=0, closed=True), streams=<tests.contract.stream.fakes.FakeStreamTransport object at 0x7076248bd390>, runtime=None, hub=None, projections=None, results=[], depth_emissions=[], catalog_interleavings=[], catalog_publications=[], catalog_window={}).clock_invalidated
+
+tests/unit/ctl/test_risk_command.py:1839: AssertionError
+_ test_r12_check_native_calculation_reads_every_position_of_the_explicit_book __
+
+tmp_path = PosixPath('/scratch/basetemp/test_r12_check_native_calculat0')
+
+    def test_r12_check_native_calculation_reads_every_position_of_the_explicit_book(
+        tmp_path: Path,
+    ) -> None:
+        from tests.unit.ctl.risk_support import (  # noqa: PLC0415
+            DATA,
+            MeasuredScenarioInputs,
+            ScenarioRiskWiring,
+            run_risk_check,
+            scenario_intent,
+        )
+    
+        path = tmp_path / "intent.json"
+        path.write_text(scenario_intent().model_dump_json(), encoding="utf-8")
+        wiring = ScenarioRiskWiring()
+        with _r12_failure_evidence(wiring.results) as evidence:
+            code, _stdout, stderr = run_risk_check(
+                wiring,
+                [
+                    "check",
+                    "--intent",
+                    str(path),
+                    "--book",
+                    str(DATA / "book_four_longs.json"),
+                    "--wait-s",
+                    "1",
+                ],
+            )
+>           assert stderr == ""
+E           AssertionError: assert 'error: unexpected TypeError; nothing was stored or sent\n' == ''
+E             
+E             + error: unexpected TypeError; nothing was stored or sent
+
+tests/unit/ctl/test_risk_command.py:1900: AssertionError
+=========================== short test summary info ============================
+FAILED tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8
+FAILED tests/architecture/test_tripwires.py::test_linux_runtime_has_exact_local_network_grants_and_no_other_capability
+FAILED tests/unit/boundary/test_scope_rule.py::test_the_network_tables_hold_the_names_of_the_phase_3_review
+FAILED tests/unit/boundary/test_scope_rule.py::test_phase_3_packages_are_the_two_named_ones
+FAILED tests/unit/ctl/test_risk_command.py::test_r12_check_computes_a_preview_on_one_native_public_graph[PAPER]
+FAILED tests/unit/ctl/test_risk_command.py::test_r12_check_computes_a_preview_on_one_native_public_graph[SIMULATION]
+FAILED tests/unit/ctl/test_risk_command.py::test_r12_catalog_read_recovery_requires_a_fresh_native_publication[1-False-True]
+FAILED tests/unit/ctl/test_risk_command.py::test_r12_catalog_read_recovery_requires_a_fresh_native_publication[3-False-False]
+FAILED tests/unit/ctl/test_risk_command.py::test_r12_catalog_read_recovery_requires_a_fresh_native_publication[0-True-False]
+FAILED tests/unit/ctl/test_risk_command.py::test_r12_full_command_missing_or_conflicted_listing_remains_refused[3-False]
+FAILED tests/unit/ctl/test_risk_command.py::test_r12_full_command_missing_or_conflicted_listing_remains_refused[0-True]
+FAILED tests/unit/ctl/test_risk_command.py::test_r12_check_production_projection_keeps_missing_public_observations_unknown
+FAILED tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[risk_listing-503]
+FAILED tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[schedule-503]
+FAILED tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[klines-503]
+FAILED tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[depth-503]
+FAILED tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[depth-429]
+FAILED tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[schedule-200]
+FAILED tests/unit/ctl/test_risk_command.py::test_r12_nontrading_symbol_is_refused_without_requesting_its_depth
+FAILED tests/unit/ctl/test_risk_command.py::test_r12_required_clock_and_unexpected_errors_remain_not_run[unexpected]
+FAILED tests/unit/ctl/test_risk_command.py::test_r12_invalidated_clock_uses_a_fresh_native_probe_before_corrected_time[native-refresh]
+FAILED tests/unit/ctl/test_risk_command.py::test_r12_invalidated_clock_uses_a_fresh_native_probe_before_corrected_time[unavailable]
+FAILED tests/unit/ctl/test_risk_command.py::test_r12_check_native_calculation_reads_every_position_of_the_explicit_book
+23 failed, 3693 passed in 209.97s (0:03:29)
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T06:22:25.374362+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 204848, "steps": {"snapshot": {"exit": 0, "seconds": 14.5, "tail": "{\"files\": 1453, \"directories\": 151, \"skipped\": 0}", "files": 1453, "directories": 151, "skipped": 0}, "install": {"exit": 0, "seconds": 2.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 211.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 23, "passed": 3693}, "deselected": 0, "failures": [{"id": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8", "kind": "failed", "fingerprint": "f2220a667168e77def295a504f7ba3c6e0e8b9eaf6ecc4222034fa00c8c31982", "lines": ["E       AssertionError: assert ['tests/unit/service/test_server.py:N [ENC-1] .write_text(): text mode without an explicit encoding', 'tests/unit/service/test_server.py:N [ENC-1] .read_text(): text mode without an explicit encoding', 'tests/unit/service/test_server.py:N [ENC-1] .write_text(): text mode without an explicit encoding', 'tests/unit/service/test_server.py:N [ENC-1] .read_text(): text mo", "E", "E         Left contains 4 more items, first extra item: 'tests/unit/service/test_server.py:N [ENC-1] .write_text(): text mode without an explicit encoding'", "E", "E         Full diff:", "E         - []", "E         + [", "E         +     'tests/unit/service/test_server.py:N [ENC-1] .write_text(): text mode '", "E         +     'without an explicit encoding',", "E         +     'tests/unit/service/test_server.py:N [ENC-1] .read_text(): text mode '", "E         +     'without an explicit encoding',", "E         +     'tests/unit/service/test_server.py:N [ENC-1] .write_text(): text mode '", "E         +     'without an explicit encoding',", "E         +     'tests/unit/service/test_server.py:N [ENC-1] .read_text(): text mode '", "E         +     'without an explicit encoding',", "E         + ]"]}, {"id": "tests/architecture/test_tripwires.py::test_linux_runtime_has_exact_local_network_grants_and_no_other_capability", "kind": "failed", "fingerprint": "373c0ab73b17ac4fd99ae5697e0fe3936feb59b9796d9a393b378cbc73995146", "lines": ["E       AssertionError: assert [] == [Grant(path='src/trader/sys/service/server.py', rule='SCOPE-NET', detail='imports socket', document='.cache/linux-design/PLAN.md L8; Linux-only runtime decision', reason='SO_PEERCRED on the local public Core socket; no remote or trading authority'), Grant(path='src/trader/sys/service/server.py', rule='SCOPE-NET', detail='calls open_unix_connection', document='.", "E", "E         Right contains 3 more items, first extra item: Grant(path='src/trader/sys/service/server.py', rule='SCOPE-NET', detail='imports socket', document='.cache/linux-desig...L8; Linux-only runtime decision', reason='SO_PEERCRED on the local public Core socket; no remote or trading authority')", "E", "E         Full diff:", "E         + []", "E         - [", "E         -     Grant(", "E         -         path='src/trader/sys/service/server.py',", "E         -         rule='SCOPE-NET',", "E         -         detail='imports socket',", "E         -         document='.cache/linux-design/PLAN.md L8; Linux-only runtime decision',", "E         -         reason='SO_PEERCRED on the local public Core socket; no remote or '", "E         -                'trading authority',", "E         -     ),", "E         -     Grant(", "E         -         path='src/trader/sys/service/server.py',", "E         -         rule='SCOPE-NET',", "E         -         detail='calls open_unix_connection',", "E         -         document='.cache/linux-design/PLAN.md L8; Linux-only runtime decision',", "E         -         reason='No-body liveness probe before recovery of an owned stale local '", "E         -                'Core socket',", "E         -     ),", "E         -     Grant(", "E         -         path='src/trader/sys/service/server.py',", "E         -         rule='SCOPE-NET',", "E         -         detail='calls start_unix_server',", "E         -         document='.cache/linux-design/PLAN.md L8; Linux-only runtime decision',", "E         -         reason='Read-only health and market Unix listener for allowed kernel '", "E         -                'peer UIDs',", "E         -     ),", "E         - ]"]}, {"id": "tests/unit/boundary/test_scope_rule.py::test_the_network_tables_hold_the_names_of_the_phase_3_review", "kind": "failed", "fingerprint": "ba309dbc564ae8d65aed5bd812d6d912cb18ba868ce0e71e6108e234065b6be6", "lines": ["E       AssertionError: assert ('src/trader/marketdata/', 'src/trader/sys/marketcheck/', 'src/trader/admin/ctl/marketcheck/') == ('src/trader/marketdata/', 'src/trader/sys/marketcheck/')", "E", "E         Left contains one more item: 'src/trader/admin/ctl/marketcheck/'", "E", "E         Full diff:", "E           (", "E               'src/trader/marketdata/',", "E               'src/trader/sys/marketcheck/',", "E         +     'src/trader/admin/ctl/marketcheck/',", "E           )"]}, {"id": "tests/unit/boundary/test_scope_rule.py::test_phase_3_packages_are_the_two_named_ones", "kind": "failed", "fingerprint": "a0198d8ae1aadb538bc89c4d79f9aaa5f74e3dbddb5fd7947a0b68560fe05fac", "lines": ["E       AssertionError: assert ['trader.admin.ctl.marketcheck', 'trader.marketdata', 'trader.sys.marketcheck'] == ['trader.marketdata', 'trader.sys.marketcheck']", "E", "E         At index 0 diff: 'trader.admin.ctl.marketcheck' != 'trader.marketdata'", "E         Left contains one more item: 'trader.sys.marketcheck'", "E", "E         Full diff:", "E           [", "E         +     'trader.admin.ctl.marketcheck',", "E               'trader.marketdata',", "E               'trader.sys.marketcheck',", "E           ]"]}, {"id": "tests/unit/ctl/test_risk_command.py::test_r12_check_computes_a_preview_on_one_native_public_graph[PAPER]", "kind": "failed", "fingerprint": "d090ae0b2edabcd066d22676f0bdd56bf97d486193eadebd49439a58bab30966", "lines": ["E       AssertionError: ('', 'error: unexpected TypeError; nothing was stored or sent", "E         ', [], {'observation_kind': 'RETAINED_NATIVE_VIEW_NO_PROFILER', 'codes': (), 'original_account_bracket': 'UNAVAILABLE_NOT_RETAINED_NO_NEW_READING', 'timing_qualification': 'Native view retained by one forwarding hook; original cause remains unknown.'})", "E       assert 4 == 0"]}, {"id": "tests/unit/ctl/test_risk_command.py::test_r12_check_computes_a_preview_on_one_native_public_graph[SIMULATION]", "kind": "failed", "fingerprint": "d090ae0b2edabcd066d22676f0bdd56bf97d486193eadebd49439a58bab30966", "lines": ["E       AssertionError: ('', 'error: unexpected TypeError; nothing was stored or sent", "E         ', [], {'observation_kind': 'RETAINED_NATIVE_VIEW_NO_PROFILER', 'codes': (), 'original_account_bracket': 'UNAVAILABLE_NOT_RETAINED_NO_NEW_READING', 'timing_qualification': 'Native view retained by one forwarding hook; original cause remains unknown.'})", "E       assert 4 == 0"]}, {"id": "tests/unit/ctl/test_risk_command.py::test_r12_catalog_read_recovery_requires_a_fresh_native_publication[1-False-True]", "kind": "failed", "fingerprint": "61ea098e575d2f8a9947816b89dde963b7cf0ccba583a190e0a1b97ac8cbf17f", "lines": ["E                       TypeError: original IPC kind must remain a native IpcKind"]}, {"id": "tests/unit/ctl/test_risk_command.py::test_r12_catalog_read_recovery_requires_a_fresh_native_publication[3-False-False]", "kind": "failed", "fingerprint": "61ea098e575d2f8a9947816b89dde963b7cf0ccba583a190e0a1b97ac8cbf17f", "lines": ["E                       TypeError: original IPC kind must remain a native IpcKind"]}, {"id": "tests/unit/ctl/test_risk_command.py::test_r12_catalog_read_recovery_requires_a_fresh_native_publication[0-True-False]", "kind": "failed", "fingerprint": "61ea098e575d2f8a9947816b89dde963b7cf0ccba583a190e0a1b97ac8cbf17f", "lines": ["E                       TypeError: original IPC kind must remain a native IpcKind"]}, {"id": "tests/unit/ctl/test_risk_command.py::test_r12_full_command_missing_or_conflicted_listing_remains_refused[3-False]", "kind": "failed", "fingerprint": "8276caa1d7d25141d7d641e65a50ca2bf96db2479e97e210c9767a5e3a4ec97f", "lines": ["E       AssertionError: assert 'error: unexpected TypeError; nothing was stored or sent\\n' == ''", "E", "E         + error: unexpected TypeError; nothing was stored or sent"]}, {"id": "tests/unit/ctl/test_risk_command.py::test_r12_full_command_missing_or_conflicted_listing_remains_refused[0-True]", "kind": "failed", "fingerprint": "8276caa1d7d25141d7d641e65a50ca2bf96db2479e97e210c9767a5e3a4ec97f", "lines": ["E       AssertionError: assert 'error: unexpected TypeError; nothing was stored or sent\\n' == ''", "E", "E         + error: unexpected TypeError; nothing was stored or sent"]}, {"id": "tests/unit/ctl/test_risk_command.py::test_r12_check_production_projection_keeps_missing_public_observations_unknown", "kind": "failed", "fingerprint": "8276caa1d7d25141d7d641e65a50ca2bf96db2479e97e210c9767a5e3a4ec97f", "lines": ["E       AssertionError: assert 'error: unexpected TypeError; nothing was stored or sent\\n' == ''", "E", "E         + error: unexpected TypeError; nothing was stored or sent"]}, {"id": "tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[risk_listing-503]", "kind": "failed", "fingerprint": "565b72d21080518ca0eb45709b21b9c30240012ef5229afaf23de9fe7df136c6", "lines": ["E       AssertionError: assert 'risk_listing' in []", "E        +  where [] = PublicScenarioHttp(clock=<trader_domain.clock.SystemClock object at 0x?>, requests=[], depth_ids={}, depth_snapshots=[], catalog_boundary=None, catalog_reads=0, catalog_deadline_ns=None, catalog_events=[], missing_risk_symbol=False, optional_failure='risk_listing', failure_status=503, nontrading_symbol=False, failed_operations=[], schedule_boundary=None, clock_invalidated=Fa", "E        +    where PublicScenarioHttp(clock=<trader_domain.clock.SystemClock object at 0x?>, requests=[], depth_ids={}, depth_snapshots=[], catalog_boundary=None, catalog_reads=0, catalog_deadline_ns=None, catalog_events=[], missing_risk_symbol=False, optional_failure='risk_listing', failure_status=503, nontrading_symbol=False, failed_operations=[], schedule_boundary=None, clock_invalidated=False"]}, {"id": "tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[schedule-503]", "kind": "failed", "fingerprint": "dce3fa10922cb23bcaccdfc869db18c820ebe776f00973127e6917655b89e3f2", "lines": ["E       AssertionError: assert 'schedule' in []", "E        +  where [] = PublicScenarioHttp(clock=<trader_domain.clock.SystemClock object at 0x?>, requests=[], depth_ids={}, depth_snapshots=[], catalog_boundary=None, catalog_reads=0, catalog_deadline_ns=None, catalog_events=[], missing_risk_symbol=False, optional_failure='schedule', failure_status=503, nontrading_symbol=False, failed_operations=[], schedule_boundary=None, clock_invalidated=False,", "E        +    where PublicScenarioHttp(clock=<trader_domain.clock.SystemClock object at 0x?>, requests=[], depth_ids={}, depth_snapshots=[], catalog_boundary=None, catalog_reads=0, catalog_deadline_ns=None, catalog_events=[], missing_risk_symbol=False, optional_failure='schedule', failure_status=503, nontrading_symbol=False, failed_operations=[], schedule_boundary=None, clock_invalidated=False, fa"]}, {"id": "tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[klines-503]", "kind": "failed", "fingerprint": "b9cba6761b232a9dbb070a01aaa1c4af36e668f4a01536bade06547c267f4498", "lines": ["E       AssertionError: assert 'klines' in []", "E        +  where [] = PublicScenarioHttp(clock=<trader_domain.clock.SystemClock object at 0x?>, requests=[], depth_ids={}, depth_snapshots=[], catalog_boundary=None, catalog_reads=0, catalog_deadline_ns=None, catalog_events=[], missing_risk_symbol=False, optional_failure='klines', failure_status=503, nontrading_symbol=False, failed_operations=[], schedule_boundary=None, clock_invalidated=False, f", "E        +    where PublicScenarioHttp(clock=<trader_domain.clock.SystemClock object at 0x?>, requests=[], depth_ids={}, depth_snapshots=[], catalog_boundary=None, catalog_reads=0, catalog_deadline_ns=None, catalog_events=[], missing_risk_symbol=False, optional_failure='klines', failure_status=503, nontrading_symbol=False, failed_operations=[], schedule_boundary=None, clock_invalidated=False, fail"]}, {"id": "tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[depth-503]", "kind": "failed", "fingerprint": "df52a87abc146c57eadba6e2241c9281e20d3acf81e3b9577333ec390ac525b5", "lines": ["E       AssertionError: assert 'depth' in []", "E        +  where [] = PublicScenarioHttp(clock=<trader_domain.clock.SystemClock object at 0x?>, requests=[], depth_ids={}, depth_snapshots=[], catalog_boundary=None, catalog_reads=0, catalog_deadline_ns=None, catalog_events=[], missing_risk_symbol=False, optional_failure='depth', failure_status=503, nontrading_symbol=False, failed_operations=[], schedule_boundary=None, clock_invalidated=False, fa", "E        +    where PublicScenarioHttp(clock=<trader_domain.clock.SystemClock object at 0x?>, requests=[], depth_ids={}, depth_snapshots=[], catalog_boundary=None, catalog_reads=0, catalog_deadline_ns=None, catalog_events=[], missing_risk_symbol=False, optional_failure='depth', failure_status=503, nontrading_symbol=False, failed_operations=[], schedule_boundary=None, clock_invalidated=False, fail_"]}, {"id": "tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[depth-429]", "kind": "failed", "fingerprint": "2c33aa5862c3f4e5b5667ce660300114b15729b69425f0ba88588bc41c0c4bcc", "lines": ["E       AssertionError: assert 'depth' in []", "E        +  where [] = PublicScenarioHttp(clock=<trader_domain.clock.SystemClock object at 0x?>, requests=[], depth_ids={}, depth_snapshots=[], catalog_boundary=None, catalog_reads=0, catalog_deadline_ns=None, catalog_events=[], missing_risk_symbol=False, optional_failure='depth', failure_status=429, nontrading_symbol=False, failed_operations=[], schedule_boundary=None, clock_invalidated=False, fa", "E        +    where PublicScenarioHttp(clock=<trader_domain.clock.SystemClock object at 0x?>, requests=[], depth_ids={}, depth_snapshots=[], catalog_boundary=None, catalog_reads=0, catalog_deadline_ns=None, catalog_events=[], missing_risk_symbol=False, optional_failure='depth', failure_status=429, nontrading_symbol=False, failed_operations=[], schedule_boundary=None, clock_invalidated=False, fail_"]}, {"id": "tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[schedule-200]", "kind": "failed", "fingerprint": "598d0170c48b73ea285e5538454d2c0fea91d10f2b91dd2df2a92adb733a2666", "lines": ["E       AssertionError: assert 'schedule' in []", "E        +  where [] = PublicScenarioHttp(clock=<trader_domain.clock.SystemClock object at 0x?>, requests=[], depth_ids={}, depth_snapshots=[], catalog_boundary=None, catalog_reads=0, catalog_deadline_ns=None, catalog_events=[], missing_risk_symbol=False, optional_failure='schedule', failure_status=200, nontrading_symbol=False, failed_operations=[], schedule_boundary=None, clock_invalidated=False,", "E        +    where PublicScenarioHttp(clock=<trader_domain.clock.SystemClock object at 0x?>, requests=[], depth_ids={}, depth_snapshots=[], catalog_boundary=None, catalog_reads=0, catalog_deadline_ns=None, catalog_events=[], missing_risk_symbol=False, optional_failure='schedule', failure_status=200, nontrading_symbol=False, failed_operations=[], schedule_boundary=None, clock_invalidated=False, fa"]}, {"id": "tests/unit/ctl/test_risk_command.py::test_r12_nontrading_symbol_is_refused_without_requesting_its_depth", "kind": "failed", "fingerprint": "62b717947d0a161c731e2395c1061162a6b02c6f0793ea68a804457c0cb03aa7", "lines": ["E       AssertionError: (4, '', 'error: unexpected TypeError; nothing was stored or sent", "E         ')", "E       assert 'error: unexpected TypeError; nothing was stored or sent\\n' == ''", "E", "E         + error: unexpected TypeError; nothing was stored or sent"]}, {"id": "tests/unit/ctl/test_risk_command.py::test_r12_required_clock_and_unexpected_errors_remain_not_run[unexpected]", "kind": "failed", "fingerprint": "fc74e390e384d6859fb3462f016c2246107277bb2c3c447b61b7a1db68fbd5cc", "lines": ["E           AssertionError: assert 'unexpected ValueError;' in 'error: unexpected TypeError; nothing was stored or sent\\n'"]}, {"id": "tests/unit/ctl/test_risk_command.py::test_r12_invalidated_clock_uses_a_fresh_native_probe_before_corrected_time[native-refresh]", "kind": "failed", "fingerprint": "247d62555a9c223ee9ac4a59192d619472e919d7c54db7bcd4b965002fe2d954", "lines": ["E       assert False", "E        +  where False = ScenarioRiskWiring(measured=True, catalog_conflicts=0, missing_risk_symbol=False, optional_failure=None, failure_status=503, nontrading_symbol=False, invalidate_clock_after_schedule=True, fail_clock_after_invalidation=False, clock_invalidated=False, clock_was_unavailable_after_invalidation=False, opened=1, http=PublicScenarioHttp(clock=<trader_domain.clock.SystemClock obj"]}, {"id": "tests/unit/ctl/test_risk_command.py::test_r12_invalidated_clock_uses_a_fresh_native_probe_before_corrected_time[unavailable]", "kind": "failed", "fingerprint": "a75d2d4dad256c2826fd4532d6466f73fa8c34c6fa3aa235d9ecda2ed9a6b129", "lines": ["E       assert False", "E        +  where False = ScenarioRiskWiring(measured=True, catalog_conflicts=0, missing_risk_symbol=False, optional_failure=None, failure_status=503, nontrading_symbol=False, invalidate_clock_after_schedule=True, fail_clock_after_invalidation=True, clock_invalidated=False, clock_was_unavailable_after_invalidation=False, opened=1, http=PublicScenarioHttp(clock=<trader_domain.clock.SystemClock obje"]}, {"id": "tests/unit/ctl/test_risk_command.py::test_r12_check_native_calculation_reads_every_position_of_the_explicit_book", "kind": "failed", "fingerprint": "4a7e0ed4976f451021dec3b5168c80fee87f5de951dc4f7f4a640ffb9fa03abd", "lines": ["E           AssertionError: assert 'error: unexpected TypeError; nothing was stored or sent\\n' == ''", "E", "E             + error: unexpected TypeError; nothing was stored or sent"]}], "skips": {}}}}}

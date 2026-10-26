@@ -1,0 +1,204 @@
+{
+  "schema": "L8-peer6-independent-actual-native-review-v1",
+  "status": "BOUNDED_GENUINE_PEER_ADMISSION_METHOD_AND_ACTUAL6_CLOSED0",
+  "extends_method_resolution_sha256": "1d07b98597c977bbede7d246dc88b7282ffbd359f3dee6f60143f701760042b3",
+  "result_sha256": "6346f7ec903e2e9e9e8eafeb2ffc5b3353117d8133b970d8ad7a40aef31217a1",
+  "native_witness_sha256": "fd3ccc4eb35628d89d9dc6f75bc23e1e1a1b19878cd0a176bcae5d1dcbef4207",
+  "raw_sha256": "c6b99c8d4c91e9b32094b5d24be74230b9ed0ca4b4c03ea277b65a9444c03914",
+  "source": "e9b835d200b845d41d2a6a6bd507745ddcf16115",
+  "files": 1452,
+  "ZIP_sha256": "00cfaa4506bef008ef87168bac8704b1f1da182efea140cf323c297bb9f910f2",
+  "source_authority_bindings": {
+    "ZIP": "00cfaa4506bef008ef87168bac8704b1f1da182efea140cf323c297bb9f910f2",
+    "common": "4820e7754f17d94c82358debd37f1b655877caa7573cfac1bc7b2512a095e32c",
+    "fixture": "b0694ecfa6efc01dd85e802ac4dc923068f0bd567c43782b4eaf88b1f0aba557",
+    "launcher": "d28b169f8d2739beadc3a7a4338f29b8f40e5e71296bbea5a16e2321357b1445",
+    "manifest": "ecbc5777df75efb9bd5a7fd45f87fad4f0bc71d9e7b1946bafe2bb34f18ad30a",
+    "plan": "9402fa8331176feb3fd90cb837e99d362b0326b40ebd2b9b24b892883d611c9e",
+    "ready": "9c437fd6b16451bf8723b7a93fd1af6f0f377bc39ff22d8850c1a33434ca95d9"
+  },
+  "saved_plan_copy_qualification": {
+    "input_exact_plan_SHA": "9402fa8331176feb3fd90cb837e99d362b0326b40ebd2b9b24b892883d611c9e",
+    "saved_plan_copy_SHA": "c8d14b21fa999d5b80e4eee08956c748abdfb9e5471ae7ca55c620846e73949d",
+    "parsed_objects_equal": true,
+    "different_pretty_sorted_host_bytes_not_confused_with_input_binding": true
+  },
+  "actual_image_ID": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+  "actual_environment": {
+    "python": "3.14.8",
+    "machine": "x86_64",
+    "container_user": "0:0 ownedcontroller thenactualsetuid children",
+    "network": "none",
+    "memory": "4g",
+    "slots": 6,
+    "timeout_s": 7200,
+    "max_rss_kib": 60080
+  },
+  "actual_roles": [
+    {
+      "client_uid": 0,
+      "core_pid": 15,
+      "client_pid": 16,
+      "actual_SO_PEERCRED_both_directions": true,
+      "actual_queued_before_StateT_resumed": true,
+      "reader_events": {
+        "read": 0,
+        "readexactly": 3,
+        "readline": 0,
+        "readuntil": 0
+      },
+      "provider_calls": {
+        "health_callback": 1,
+        "hub_health": 1,
+        "hub_view": 0
+      },
+      "response_bytes": 323,
+      "denial": null,
+      "all_exits0_cleanup0": true
+    },
+    {
+      "client_uid": 1002,
+      "core_pid": 17,
+      "client_pid": 18,
+      "actual_SO_PEERCRED_both_directions": true,
+      "actual_queued_before_StateT_resumed": true,
+      "reader_events": {
+        "read": 0,
+        "readexactly": 3,
+        "readline": 0,
+        "readuntil": 0
+      },
+      "provider_calls": {
+        "health_callback": 1,
+        "hub_health": 1,
+        "hub_view": 0
+      },
+      "response_bytes": 323,
+      "denial": null,
+      "all_exits0_cleanup0": true
+    },
+    {
+      "client_uid": 1003,
+      "core_pid": 19,
+      "client_pid": 20,
+      "actual_SO_PEERCRED_both_directions": true,
+      "actual_queued_before_StateT_resumed": true,
+      "reader_events": {
+        "read": 0,
+        "readexactly": 3,
+        "readline": 0,
+        "readuntil": 0
+      },
+      "provider_calls": {
+        "health_callback": 1,
+        "hub_health": 1,
+        "hub_view": 0
+      },
+      "response_bytes": 323,
+      "denial": null,
+      "all_exits0_cleanup0": true
+    },
+    {
+      "client_uid": 1000,
+      "core_pid": 21,
+      "client_pid": 22,
+      "actual_SO_PEERCRED_both_directions": true,
+      "actual_queued_before_StateT_resumed": true,
+      "reader_events": {
+        "read": 0,
+        "readexactly": 0,
+        "readline": 0,
+        "readuntil": 0
+      },
+      "provider_calls": {
+        "health_callback": 0,
+        "hub_health": 0,
+        "hub_view": 0
+      },
+      "response_bytes": 0,
+      "denial": "ECONNRESET",
+      "all_exits0_cleanup0": true
+    },
+    {
+      "client_uid": 1001,
+      "core_pid": 23,
+      "client_pid": 24,
+      "actual_SO_PEERCRED_both_directions": true,
+      "actual_queued_before_StateT_resumed": true,
+      "reader_events": {
+        "read": 0,
+        "readexactly": 0,
+        "readline": 0,
+        "readuntil": 0
+      },
+      "provider_calls": {
+        "health_callback": 0,
+        "hub_health": 0,
+        "hub_view": 0
+      },
+      "response_bytes": 0,
+      "denial": "ECONNRESET",
+      "all_exits0_cleanup0": true
+    },
+    {
+      "client_uid": 1134,
+      "core_pid": 25,
+      "client_pid": 26,
+      "actual_SO_PEERCRED_both_directions": true,
+      "actual_queued_before_StateT_resumed": true,
+      "reader_events": {
+        "read": 0,
+        "readexactly": 0,
+        "readline": 0,
+        "readuntil": 0
+      },
+      "provider_calls": {
+        "health_callback": 0,
+        "hub_health": 0,
+        "hub_view": 0
+      },
+      "response_bytes": 0,
+      "denial": "ECONNRESET",
+      "all_exits0_cleanup0": true
+    }
+  ],
+  "fresh_pids": [
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26
+  ],
+  "full_raw_map_rehashed_count": 39,
+  "all_childraw_complete_rehashed_and_match_witness": true,
+  "all1452_source_before_after_equals_manifest": true,
+  "full_private_inventory_before_after_equal": true,
+  "private_inventory_files": 1452,
+  "actual_kernel_observer": {
+    "original_asyncio_reader_source_SHA": "8e36342dc19e253705f76fb164dc3abe5f26d82afbedb792477c0d530ceb62a6",
+    "observer_bytecode_SHA_consistent_across6": "172557e945aa4b308d05200cbeefe0c63be59a5726fa09145f87d08c81cceaa8",
+    "peer_identity_source_same4a65": true,
+    "profile_positive3_counts_readexactly3_and_denied3all0": true
+  },
+  "independent_same_valid_frame": {
+    "payload_literal": "{\"request_id\":\"kernel-peer\",\"v\":1,\"verb\":\"health\"}",
+    "frame_bytes": 54,
+    "SHA256": "51c17cf07e93c34e326a50179d1d09de9b613dc0fb83984d93bbbbe2ecc8ed3d",
+    "all6native_offers_match_stdlib_literal_oracle": true
+  },
+  "findings": [],
+  "limits": [
+    "Supplemental native6admission only, notpytest/fullgate. SyntheticpublicHub/health fixture explicit; actualCoreServerUID1001 andrealclient0/1002/1003/1000/1001/1134 inSAMEPIDnamespace.",
+    "NoactualMarketHub/recordedTCPloopback/productionCorelifetime/RootPolicy/providerauthority/crossnamespace/Router/fullL8/Phase6paidLIVE acceptance inferred.",
+    "UID0retainscontainerrootcapabilities bydesign; only nonrootroles claimall4caps0. No hostprivileged or externalnetwork/credentialmount used.",
+    "No source/native replay or tests/productimports/Git/Docker by reviewer."
+  ],
+  "reviewer_native_or_product_execution": 0
+}

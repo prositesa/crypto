@@ -1,0 +1,345 @@
+{
+ "label": "P6-L8-DIAGNOSTICS-ARCH-FIRST",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+  "failed: tests/architecture/test_tripwires.py::test_linux_runtime_has_exact_local_network_grants_and_no_other_capability",
+  "failed: tests/unit/boundary/test_scope_rule.py::test_the_network_tables_hold_the_names_of_the_phase_3_review",
+  "failed: tests/unit/boundary/test_scope_rule.py::test_phase_3_packages_are_the_two_named_ones",
+  "failed: tests/unit/ctl/test_risk_command.py::test_r12_check_computes_a_preview_on_one_native_public_graph[PAPER]",
+  "failed: tests/unit/ctl/test_risk_command.py::test_r12_check_computes_a_preview_on_one_native_public_graph[SIMULATION]",
+  "failed: tests/unit/ctl/test_risk_command.py::test_r12_catalog_read_recovery_requires_a_fresh_native_publication[1-False-True]",
+  "failed: tests/unit/ctl/test_risk_command.py::test_r12_catalog_read_recovery_requires_a_fresh_native_publication[3-False-False]",
+  "failed: tests/unit/ctl/test_risk_command.py::test_r12_catalog_read_recovery_requires_a_fresh_native_publication[0-True-False]",
+  "failed: tests/unit/ctl/test_risk_command.py::test_r12_full_command_missing_or_conflicted_listing_remains_refused[3-False]",
+  "failed: tests/unit/ctl/test_risk_command.py::test_r12_full_command_missing_or_conflicted_listing_remains_refused[0-True]",
+  "failed: tests/unit/ctl/test_risk_command.py::test_r12_check_production_projection_keeps_missing_public_observations_unknown",
+  "failed: tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[risk_listing-503]",
+  "failed: tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[schedule-503]",
+  "failed: tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[klines-503]",
+  "failed: tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[depth-503]",
+  "failed: tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[depth-429]",
+  "failed: tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[schedule-200]",
+  "failed: tests/unit/ctl/test_risk_command.py::test_r12_nontrading_symbol_is_refused_without_requesting_its_depth",
+  "failed: tests/unit/ctl/test_risk_command.py::test_r12_required_clock_and_unexpected_errors_remain_not_run[unexpected]",
+  "failed: tests/unit/ctl/test_risk_command.py::test_r12_invalidated_clock_uses_a_fresh_native_probe_before_corrected_time[native-refresh]",
+  "failed: tests/unit/ctl/test_risk_command.py::test_r12_invalidated_clock_uses_a_fresh_native_probe_before_corrected_time[unavailable]",
+  "failed: tests/unit/ctl/test_risk_command.py::test_r12_check_native_calculation_reads_every_position_of_the_explicit_book"
+ ],
+ "started_utc": "2026-10-26T06:22:25.374362+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 204848,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 14.5,
+   "tail": "{\"files\": 1453, \"directories\": 151, \"skipped\": 0}",
+   "files": 1453,
+   "directories": 151,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 211.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 23,
+     "passed": 3693
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+      "kind": "failed",
+      "fingerprint": "f2220a667168e77def295a504f7ba3c6e0e8b9eaf6ecc4222034fa00c8c31982",
+      "lines": [
+       "E       AssertionError: assert ['tests/unit/service/test_server.py:N [ENC-1] .write_text(): text mode without an explicit encoding', 'tests/unit/service/test_server.py:N [ENC-1] .read_text(): text mode without an explicit encoding', 'tests/unit/service/test_server.py:N [ENC-1] .write_text(): text mode without an explicit encoding', 'tests/unit/service/test_server.py:N [ENC-1] .read_text(): text mo",
+       "E",
+       "E         Left contains 4 more items, first extra item: 'tests/unit/service/test_server.py:N [ENC-1] .write_text(): text mode without an explicit encoding'",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     'tests/unit/service/test_server.py:N [ENC-1] .write_text(): text mode '",
+       "E         +     'without an explicit encoding',",
+       "E         +     'tests/unit/service/test_server.py:N [ENC-1] .read_text(): text mode '",
+       "E         +     'without an explicit encoding',",
+       "E         +     'tests/unit/service/test_server.py:N [ENC-1] .write_text(): text mode '",
+       "E         +     'without an explicit encoding',",
+       "E         +     'tests/unit/service/test_server.py:N [ENC-1] .read_text(): text mode '",
+       "E         +     'without an explicit encoding',",
+       "E         + ]"
+      ]
+     },
+     {
+      "id": "tests/architecture/test_tripwires.py::test_linux_runtime_has_exact_local_network_grants_and_no_other_capability",
+      "kind": "failed",
+      "fingerprint": "373c0ab73b17ac4fd99ae5697e0fe3936feb59b9796d9a393b378cbc73995146",
+      "lines": [
+       "E       AssertionError: assert [] == [Grant(path='src/trader/sys/service/server.py', rule='SCOPE-NET', detail='imports socket', document='.cache/linux-design/PLAN.md L8; Linux-only runtime decision', reason='SO_PEERCRED on the local public Core socket; no remote or trading authority'), Grant(path='src/trader/sys/service/server.py', rule='SCOPE-NET', detail='calls open_unix_connection', document='.",
+       "E",
+       "E         Right contains 3 more items, first extra item: Grant(path='src/trader/sys/service/server.py', rule='SCOPE-NET', detail='imports socket', document='.cache/linux-desig...L8; Linux-only runtime decision', reason='SO_PEERCRED on the local public Core socket; no remote or trading authority')",
+       "E",
+       "E         Full diff:",
+       "E         + []",
+       "E         - [",
+       "E         -     Grant(",
+       "E         -         path='src/trader/sys/service/server.py',",
+       "E         -         rule='SCOPE-NET',",
+       "E         -         detail='imports socket',",
+       "E         -         document='.cache/linux-design/PLAN.md L8; Linux-only runtime decision',",
+       "E         -         reason='SO_PEERCRED on the local public Core socket; no remote or '",
+       "E         -                'trading authority',",
+       "E         -     ),",
+       "E         -     Grant(",
+       "E         -         path='src/trader/sys/service/server.py',",
+       "E         -         rule='SCOPE-NET',",
+       "E         -         detail='calls open_unix_connection',",
+       "E         -         document='.cache/linux-design/PLAN.md L8; Linux-only runtime decision',",
+       "E         -         reason='No-body liveness probe before recovery of an owned stale local '",
+       "E         -                'Core socket',",
+       "E         -     ),",
+       "E         -     Grant(",
+       "E         -         path='src/trader/sys/service/server.py',",
+       "E         -         rule='SCOPE-NET',",
+       "E         -         detail='calls start_unix_server',",
+       "E         -         document='.cache/linux-design/PLAN.md L8; Linux-only runtime decision',",
+       "E         -         reason='Read-only health and market Unix listener for allowed kernel '",
+       "E         -                'peer UIDs',",
+       "E         -     ),",
+       "E         - ]"
+      ]
+     },
+     {
+      "id": "tests/unit/boundary/test_scope_rule.py::test_the_network_tables_hold_the_names_of_the_phase_3_review",
+      "kind": "failed",
+      "fingerprint": "ba309dbc564ae8d65aed5bd812d6d912cb18ba868ce0e71e6108e234065b6be6",
+      "lines": [
+       "E       AssertionError: assert ('src/trader/marketdata/', 'src/trader/sys/marketcheck/', 'src/trader/admin/ctl/marketcheck/') == ('src/trader/marketdata/', 'src/trader/sys/marketcheck/')",
+       "E",
+       "E         Left contains one more item: 'src/trader/admin/ctl/marketcheck/'",
+       "E",
+       "E         Full diff:",
+       "E           (",
+       "E               'src/trader/marketdata/',",
+       "E               'src/trader/sys/marketcheck/',",
+       "E         +     'src/trader/admin/ctl/marketcheck/',",
+       "E           )"
+      ]
+     },
+     {
+      "id": "tests/unit/boundary/test_scope_rule.py::test_phase_3_packages_are_the_two_named_ones",
+      "kind": "failed",
+      "fingerprint": "a0198d8ae1aadb538bc89c4d79f9aaa5f74e3dbddb5fd7947a0b68560fe05fac",
+      "lines": [
+       "E       AssertionError: assert ['trader.admin.ctl.marketcheck', 'trader.marketdata', 'trader.sys.marketcheck'] == ['trader.marketdata', 'trader.sys.marketcheck']",
+       "E",
+       "E         At index 0 diff: 'trader.admin.ctl.marketcheck' != 'trader.marketdata'",
+       "E         Left contains one more item: 'trader.sys.marketcheck'",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E         +     'trader.admin.ctl.marketcheck',",
+       "E               'trader.marketdata',",
+       "E               'trader.sys.marketcheck',",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_risk_command.py::test_r12_check_computes_a_preview_on_one_native_public_graph[PAPER]",
+      "kind": "failed",
+      "fingerprint": "d090ae0b2edabcd066d22676f0bdd56bf97d486193eadebd49439a58bab30966",
+      "lines": [
+       "E       AssertionError: ('', 'error: unexpected TypeError; nothing was stored or sent",
+       "E         ', [], {'observation_kind': 'RETAINED_NATIVE_VIEW_NO_PROFILER', 'codes': (), 'original_account_bracket': 'UNAVAILABLE_NOT_RETAINED_NO_NEW_READING', 'timing_qualification': 'Native view retained by one forwarding hook; original cause remains unknown.'})",
+       "E       assert 4 == 0"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_risk_command.py::test_r12_check_computes_a_preview_on_one_native_public_graph[SIMULATION]",
+      "kind": "failed",
+      "fingerprint": "d090ae0b2edabcd066d22676f0bdd56bf97d486193eadebd49439a58bab30966",
+      "lines": [
+       "E       AssertionError: ('', 'error: unexpected TypeError; nothing was stored or sent",
+       "E         ', [], {'observation_kind': 'RETAINED_NATIVE_VIEW_NO_PROFILER', 'codes': (), 'original_account_bracket': 'UNAVAILABLE_NOT_RETAINED_NO_NEW_READING', 'timing_qualification': 'Native view retained by one forwarding hook; original cause remains unknown.'})",
+       "E       assert 4 == 0"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_risk_command.py::test_r12_catalog_read_recovery_requires_a_fresh_native_publication[1-False-True]",
+      "kind": "failed",
+      "fingerprint": "61ea098e575d2f8a9947816b89dde963b7cf0ccba583a190e0a1b97ac8cbf17f",
+      "lines": [
+       "E                       TypeError: original IPC kind must remain a native IpcKind"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_risk_command.py::test_r12_catalog_read_recovery_requires_a_fresh_native_publication[3-False-False]",
+      "kind": "failed",
+      "fingerprint": "61ea098e575d2f8a9947816b89dde963b7cf0ccba583a190e0a1b97ac8cbf17f",
+      "lines": [
+       "E                       TypeError: original IPC kind must remain a native IpcKind"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_risk_command.py::test_r12_catalog_read_recovery_requires_a_fresh_native_publication[0-True-False]",
+      "kind": "failed",
+      "fingerprint": "61ea098e575d2f8a9947816b89dde963b7cf0ccba583a190e0a1b97ac8cbf17f",
+      "lines": [
+       "E                       TypeError: original IPC kind must remain a native IpcKind"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_risk_command.py::test_r12_full_command_missing_or_conflicted_listing_remains_refused[3-False]",
+      "kind": "failed",
+      "fingerprint": "8276caa1d7d25141d7d641e65a50ca2bf96db2479e97e210c9767a5e3a4ec97f",
+      "lines": [
+       "E       AssertionError: assert 'error: unexpected TypeError; nothing was stored or sent\\n' == ''",
+       "E",
+       "E         + error: unexpected TypeError; nothing was stored or sent"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_risk_command.py::test_r12_full_command_missing_or_conflicted_listing_remains_refused[0-True]",
+      "kind": "failed",
+      "fingerprint": "8276caa1d7d25141d7d641e65a50ca2bf96db2479e97e210c9767a5e3a4ec97f",
+      "lines": [
+       "E       AssertionError: assert 'error: unexpected TypeError; nothing was stored or sent\\n' == ''",
+       "E",
+       "E         + error: unexpected TypeError; nothing was stored or sent"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_risk_command.py::test_r12_check_production_projection_keeps_missing_public_observations_unknown",
+      "kind": "failed",
+      "fingerprint": "8276caa1d7d25141d7d641e65a50ca2bf96db2479e97e210c9767a5e3a4ec97f",
+      "lines": [
+       "E       AssertionError: assert 'error: unexpected TypeError; nothing was stored or sent\\n' == ''",
+       "E",
+       "E         + error: unexpected TypeError; nothing was stored or sent"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[risk_listing-503]",
+      "kind": "failed",
+      "fingerprint": "565b72d21080518ca0eb45709b21b9c30240012ef5229afaf23de9fe7df136c6",
+      "lines": [
+       "E       AssertionError: assert 'risk_listing' in []",
+       "E        +  where [] = PublicScenarioHttp(clock=<trader_domain.clock.SystemClock object at 0x?>, requests=[], depth_ids={}, depth_snapshots=[], catalog_boundary=None, catalog_reads=0, catalog_deadline_ns=None, catalog_events=[], missing_risk_symbol=False, optional_failure='risk_listing', failure_status=503, nontrading_symbol=False, failed_operations=[], schedule_boundary=None, clock_invalidated=Fa",
+       "E        +    where PublicScenarioHttp(clock=<trader_domain.clock.SystemClock object at 0x?>, requests=[], depth_ids={}, depth_snapshots=[], catalog_boundary=None, catalog_reads=0, catalog_deadline_ns=None, catalog_events=[], missing_risk_symbol=False, optional_failure='risk_listing', failure_status=503, nontrading_symbol=False, failed_operations=[], schedule_boundary=None, clock_invalidated=False"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[schedule-503]",
+      "kind": "failed",
+      "fingerprint": "dce3fa10922cb23bcaccdfc869db18c820ebe776f00973127e6917655b89e3f2",
+      "lines": [
+       "E       AssertionError: assert 'schedule' in []",
+       "E        +  where [] = PublicScenarioHttp(clock=<trader_domain.clock.SystemClock object at 0x?>, requests=[], depth_ids={}, depth_snapshots=[], catalog_boundary=None, catalog_reads=0, catalog_deadline_ns=None, catalog_events=[], missing_risk_symbol=False, optional_failure='schedule', failure_status=503, nontrading_symbol=False, failed_operations=[], schedule_boundary=None, clock_invalidated=False,",
+       "E        +    where PublicScenarioHttp(clock=<trader_domain.clock.SystemClock object at 0x?>, requests=[], depth_ids={}, depth_snapshots=[], catalog_boundary=None, catalog_reads=0, catalog_deadline_ns=None, catalog_events=[], missing_risk_symbol=False, optional_failure='schedule', failure_status=503, nontrading_symbol=False, failed_operations=[], schedule_boundary=None, clock_invalidated=False, fa"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[klines-503]",
+      "kind": "failed",
+      "fingerprint": "b9cba6761b232a9dbb070a01aaa1c4af36e668f4a01536bade06547c267f4498",
+      "lines": [
+       "E       AssertionError: assert 'klines' in []",
+       "E        +  where [] = PublicScenarioHttp(clock=<trader_domain.clock.SystemClock object at 0x?>, requests=[], depth_ids={}, depth_snapshots=[], catalog_boundary=None, catalog_reads=0, catalog_deadline_ns=None, catalog_events=[], missing_risk_symbol=False, optional_failure='klines', failure_status=503, nontrading_symbol=False, failed_operations=[], schedule_boundary=None, clock_invalidated=False, f",
+       "E        +    where PublicScenarioHttp(clock=<trader_domain.clock.SystemClock object at 0x?>, requests=[], depth_ids={}, depth_snapshots=[], catalog_boundary=None, catalog_reads=0, catalog_deadline_ns=None, catalog_events=[], missing_risk_symbol=False, optional_failure='klines', failure_status=503, nontrading_symbol=False, failed_operations=[], schedule_boundary=None, clock_invalidated=False, fail"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[depth-503]",
+      "kind": "failed",
+      "fingerprint": "df52a87abc146c57eadba6e2241c9281e20d3acf81e3b9577333ec390ac525b5",
+      "lines": [
+       "E       AssertionError: assert 'depth' in []",
+       "E        +  where [] = PublicScenarioHttp(clock=<trader_domain.clock.SystemClock object at 0x?>, requests=[], depth_ids={}, depth_snapshots=[], catalog_boundary=None, catalog_reads=0, catalog_deadline_ns=None, catalog_events=[], missing_risk_symbol=False, optional_failure='depth', failure_status=503, nontrading_symbol=False, failed_operations=[], schedule_boundary=None, clock_invalidated=False, fa",
+       "E        +    where PublicScenarioHttp(clock=<trader_domain.clock.SystemClock object at 0x?>, requests=[], depth_ids={}, depth_snapshots=[], catalog_boundary=None, catalog_reads=0, catalog_deadline_ns=None, catalog_events=[], missing_risk_symbol=False, optional_failure='depth', failure_status=503, nontrading_symbol=False, failed_operations=[], schedule_boundary=None, clock_invalidated=False, fail_"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[depth-429]",
+      "kind": "failed",
+      "fingerprint": "2c33aa5862c3f4e5b5667ce660300114b15729b69425f0ba88588bc41c0c4bcc",
+      "lines": [
+       "E       AssertionError: assert 'depth' in []",
+       "E        +  where [] = PublicScenarioHttp(clock=<trader_domain.clock.SystemClock object at 0x?>, requests=[], depth_ids={}, depth_snapshots=[], catalog_boundary=None, catalog_reads=0, catalog_deadline_ns=None, catalog_events=[], missing_risk_symbol=False, optional_failure='depth', failure_status=429, nontrading_symbol=False, failed_operations=[], schedule_boundary=None, clock_invalidated=False, fa",
+       "E        +    where PublicScenarioHttp(clock=<trader_domain.clock.SystemClock object at 0x?>, requests=[], depth_ids={}, depth_snapshots=[], catalog_boundary=None, catalog_reads=0, catalog_deadline_ns=None, catalog_events=[], missing_risk_symbol=False, optional_failure='depth', failure_status=429, nontrading_symbol=False, failed_operations=[], schedule_boundary=None, clock_invalidated=False, fail_"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_risk_command.py::test_r12_optional_public_read_failure_reaches_the_native_verdict[schedule-200]",
+      "kind": "failed",
+      "fingerprint": "598d0170c48b73ea285e5538454d2c0fea91d10f2b91dd2df2a92adb733a2666",
+      "lines": [
+       "E       AssertionError: assert 'schedule' in []",
+       "E        +  where [] = PublicScenarioHttp(clock=<trader_domain.clock.SystemClock object at 0x?>, requests=[], depth_ids={}, depth_snapshots=[], catalog_boundary=None, catalog_reads=0, catalog_deadline_ns=None, catalog_events=[], missing_risk_symbol=False, optional_failure='schedule', failure_status=200, nontrading_symbol=False, failed_operations=[], schedule_boundary=None, clock_invalidated=False,",
+       "E        +    where PublicScenarioHttp(clock=<trader_domain.clock.SystemClock object at 0x?>, requests=[], depth_ids={}, depth_snapshots=[], catalog_boundary=None, catalog_reads=0, catalog_deadline_ns=None, catalog_events=[], missing_risk_symbol=False, optional_failure='schedule', failure_status=200, nontrading_symbol=False, failed_operations=[], schedule_boundary=None, clock_invalidated=False, fa"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_risk_command.py::test_r12_nontrading_symbol_is_refused_without_requesting_its_depth",
+      "kind": "failed",
+      "fingerprint": "62b717947d0a161c731e2395c1061162a6b02c6f0793ea68a804457c0cb03aa7",
+      "lines": [
+       "E       AssertionError: (4, '', 'error: unexpected TypeError; nothing was stored or sent",
+       "E         ')",
+       "E       assert 'error: unexpected TypeError; nothing was stored or sent\\n' == ''",
+       "E",
+       "E         + error: unexpected TypeError; nothing was stored or sent"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_risk_command.py::test_r12_required_clock_and_unexpected_errors_remain_not_run[unexpected]",
+      "kind": "failed",
+      "fingerprint": "fc74e390e384d6859fb3462f016c2246107277bb2c3c447b61b7a1db68fbd5cc",
+      "lines": [
+       "E           AssertionError: assert 'unexpected ValueError;' in 'error: unexpected TypeError; nothing was stored or sent\\n'"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_risk_command.py::test_r12_invalidated_clock_uses_a_fresh_native_probe_before_corrected_time[native-refresh]",
+      "kind": "failed",
+      "fingerprint": "247d62555a9c223ee9ac4a59192d619472e919d7c54db7bcd4b965002fe2d954",
+      "lines": [
+       "E       assert False",
+       "E        +  where False = ScenarioRiskWiring(measured=True, catalog_conflicts=0, missing_risk_symbol=False, optional_failure=None, failure_status=503, nontrading_symbol=False, invalidate_clock_after_schedule=True, fail_clock_after_invalidation=False, clock_invalidated=False, clock_was_unavailable_after_invalidation=False, opened=1, http=PublicScenarioHttp(clock=<trader_domain.clock.SystemClock obj"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_risk_command.py::test_r12_invalidated_clock_uses_a_fresh_native_probe_before_corrected_time[unavailable]",
+      "kind": "failed",
+      "fingerprint": "a75d2d4dad256c2826fd4532d6466f73fa8c34c6fa3aa235d9ecda2ed9a6b129",
+      "lines": [
+       "E       assert False",
+       "E        +  where False = ScenarioRiskWiring(measured=True, catalog_conflicts=0, missing_risk_symbol=False, optional_failure=None, failure_status=503, nontrading_symbol=False, invalidate_clock_after_schedule=True, fail_clock_after_invalidation=True, clock_invalidated=False, clock_was_unavailable_after_invalidation=False, opened=1, http=PublicScenarioHttp(clock=<trader_domain.clock.SystemClock obje"
+      ]
+     },
+     {
+      "id": "tests/unit/ctl/test_risk_command.py::test_r12_check_native_calculation_reads_every_position_of_the_explicit_book",
+      "kind": "failed",
+      "fingerprint": "4a7e0ed4976f451021dec3b5168c80fee87f5de951dc4f7f4a640ffb9fa03abd",
+      "lines": [
+       "E           AssertionError: assert 'error: unexpected TypeError; nothing was stored or sent\\n' == ''",
+       "E",
+       "E             + error: unexpected TypeError; nothing was stored or sent"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

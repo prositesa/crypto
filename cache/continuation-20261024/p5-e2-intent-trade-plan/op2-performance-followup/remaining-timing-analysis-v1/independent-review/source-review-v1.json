@@ -1,0 +1,86 @@
+{
+  "schema": "e2-performance-candidate3-independent-source-review-v1",
+  "reviewer": "/root/linux_final_review/e1_contract_spotcheck",
+  "disposition": "SOURCE_PROPOSAL_REVIEW_CLOSED_ZERO_FINDINGS_STATIC_NATIVE_COMPATIBILITY_AND_TIMING_PENDING",
+  "findings": [],
+  "ready_sha256": "c4d5e9536caf0575582951fa1ac554fce3ad234f56db5dddecc21cb15543a34e",
+  "patch_sha256": "87e9d69cea8b361ba004f02fd7b0e9ce2a26d8d864b0d7e980d787de48baa4ab",
+  "reviewed_source": {
+    "head": "269904b03317fcb43a9abdea336fa03fca8595e3",
+    "files": 1432,
+    "zip": "a754a8c85a01472f693d3be6a605001b455747403ebe559364f4a99ab5bcdcac",
+    "manifest": "55e5d3380823727f967991235c9dc77ceac3dbc48796c9dcfd5f156236cb1499"
+  },
+  "candidate_files": [
+    {
+      "path": "src/trader_domain/risk_book.py",
+      "before_sha256": "16d5b5b74fba505ff2a6a0085448e1989964cc805ffd2e89f70ebba7d95bdea1",
+      "candidate_sha256": "c996a9fc1348505b8a5e15ce03394f36df8f16afc24b9776bb3aa2f602b7b6c5"
+    },
+    {
+      "path": "src/trader_domain/risk_scope.py",
+      "before_sha256": null,
+      "candidate_sha256": "cb1bc9bec8dc6f48e77ae63bea69e6df3c141f9f1603deee78afd58266b2cb8d"
+    },
+    {
+      "path": "src/trader_domain/risk_verdict.py",
+      "before_sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+      "candidate_sha256": "d9fdde3a847372db1eebdee66e3116e34a410c85b62a51eea31f297018b663d1"
+    }
+  ],
+  "source_apply_HOLD": true,
+  "code_review": [
+    "Moved ScopeKind class definition AST is exact; VENUE/AGGREGATE values/name/qualname unchanged. risk_book removes olddefinition and reexports leaf as ScopeKind. One enum definition remains; legacy __module__ deliberately names trader_domain.risk_book. This preserves intended sameobject/oldpickle lookup; native sameobject/pickle/schema evidence is pending.",
+    "Every other risk_book declaration/import/global AST is exact after removing only newleafreexport and oldScopeKind definition. Risk_verdict wholeinverseAST is exact after restoring original ScopeKind import at its original position, removing canonical_sha256 import, and restoring oldcomputed_hash method. No other default/validator/verify/sealed/provenance/alignment/field/constructor code changed.",
+    "Old computed_hash=content_hash(plain_object(fields)); content_hash154 delegates canonical_sha256(plain(value)). plain_object first recursively converts all enums/Decimals/models/mappings/tuples to a fresh plainJSONtree and refuses illegaltypes. Reapplying plain to that plain tree is value-idempotent. New canonical_sha256(plain_object(fields)) preserves canonicalencoder nesting/Unicode/decimal/JSON restrictions and exactly the same sha input; no cache/model_construct/unchecked clone/earlyreturn introduced.",
+    "Original optionalprovenance omission and excludingapproval_hash are unchanged, so legacy no-provenance hashes remain in scope. Risk_records content_hash API and centralcanonicalencoder remain untouched.",
+    "Actual importgraph refinement is a static prediction only (37->34); module lookup/pickle may intentionally load risk_book later. No measuredspeedup is asserted by this source review.",
+    "No Pfile/generator/strategies/assertions/dev100/thorough10k/threshold/oldnormalALGOJournal body changes are part of candidate. Ownership should be exact2existing sourcefiles+NEW risk_scope, as listed byminimum_source_paths."
+  ],
+  "metadata_adoption_limits": [
+    "Current proposal is cacheonly and has no source/static/native acceptance. ROOT must publish exact3pathclaim before apply; NEW risk_scope must appear in normal source/manifest/package ownership accounting, with actual scope/hygiene/unused/importlaw checks on coherent candidate. No grant/scanner waiver is required or authorized by this review.",
+    "Actual-path Ruff/format/mypy is pending; no syntax-only result is a functional or whole-gate claim.",
+    "RiskBook enum publicclass identity/schema/pickle compatibility must be exercised on actual adoptedsource outside timedPfile. No extra copy of ScopeKind or replacement importpath is permitted."
+  ],
+  "affected_native_plan": {
+    "existing_native_nodes": [
+      "tests/unit/risk/test_records.py::test_a_sealed_approval_verifies_and_reads_back",
+      "tests/unit/risk/test_records.py::test_a_hand_built_approval_with_a_wrong_hash_is_refused",
+      "tests/unit/risk/test_records.py::test_an_approval_changed_after_sealing_is_refused",
+      "tests/unit/risk/test_one_encoder.py::test_every_risk_golden_is_the_bytes_of_the_one_encoder",
+      "tests/unit/risk/test_one_encoder.py::test_the_risk_path_hashes_a_value_nested_max_nesting_deep",
+      "tests/unit/risk/test_one_encoder.py::test_the_risk_path_refuses_what_the_one_encoder_refuses",
+      "tests/unit/risk/test_one_encoder.py::test_only_the_encoder_writes_sorted_json_or_a_crockford_id",
+      "tests/unit/risk/test_one_encoder.py::test_no_risk_module_writes_json_itself",
+      "tests/unit/risk/test_one_encoder.py::test_the_risk_modules_import_the_one_encoder",
+      "tests/unit/risk/test_book.py::test_a_scope_is_one_venue_or_the_aggregate",
+      "tests/unit/execution/test_oms_property_inputs.py"
+    ],
+    "additional_bounded_compatibility": "Sameobject risk_book.ScopeKind is risk_scope.ScopeKind; legacy module/qualname and values; oldpublicpath pickle roundtrip and used model schema; known approval hash bytes including legacy no-provenance plus unchangedwronghash/changedpayload/resealedoffstep refusals. These are acceptance checks pending ROOT, not evidence generated here.",
+    "property_acceptance": "If adopted/frozen, only affectedOP2thorough10k needs a new source-bound receipt; retain other3 unchanged10k with explicit dependency qualification. One new coldwholePfile7dev100 after sourcechange may judge unchanged strict<1.5. No oldOP4thorough or normal/ALGO/Journal broad replay is requested."
+  },
+  "causal8_reuse_qualification": {
+    "accepted_original_receipt": "6df101bd6661932509a9fb1ca06049b0a6f02beb4e7c34e31137a3c9ed8d427e",
+    "original_source": "269904b03317fcb43a9abdea336fa03fca8595e3",
+    "all8_actual_module_origins_included": {
+      "trader_domain.risk_verdict": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+      "trader_domain.risk_book": "16d5b5b74fba505ff2a6a0085448e1989964cc805ffd2e89f70ebba7d95bdea1"
+    },
+    "changed_closure_members": [
+      "trader_domain.risk_verdict",
+      "trader_domain.risk_book",
+      "NEW trader_domain.risk_scope"
+    ],
+    "automatic_new_source_credit": false,
+    "required_named_qualification": "After coherentadoption, bind allnewsource/manifestZIP/candidate/moduleorigins and target/oracle/nativefixture/namespace pins; preserve original trial evidence/source identity. Qualify exactenumidentity and hash semantic equivalence with affectednativegolden/tamper results before retaining eight causal meanings. Original exec_machine5c4344/exec_planda4531 and designatedoracles must stay byteexact. Original8 can remain old-source evidence; no automatic whole-source proof or blanketreplay on this cacheproposal.",
+    "replay_now": false,
+    "historical_original7IDs": "Remain UNKNOWN/0alias/0recoverycredit."
+  },
+  "review_actions": {
+    "product_imports": 0,
+    "tests_native_Docker": 0,
+    "source_Git_docs_edits": 0
+  },
+  "timing": "2.07 RED under existing strict1.5 persists; cProfile/importtime diagnosis and this sourceequivalence review provide no threshold credit.",
+  "full_E2_or_Phase5_acceptance": false
+}

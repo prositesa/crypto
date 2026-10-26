@@ -1,0 +1,41 @@
+{
+  "contracts": {
+    "existing": "AR-B-10-AGENT allows Core brain's stdlib+L0 imports and forbids other core owners/harness/network/process; existing trader.agent.brain scope row suffices. No new package/grant/contract exception needed.",
+    "forbidden_new_dependencies": [
+      "SAFE_BOX direct import",
+      "provider harness",
+      "config/store access",
+      "network/process libraries"
+    ],
+    "source_dependencies": [
+      "trader_domain.brain_catalog.Role",
+      "stdlib hashing/frozen data"
+    ]
+  },
+  "exact_paths": [
+    "src/trader/agent/brain/prompts.py",
+    "tests/unit/brain/test_prompts.py"
+  ],
+  "first_native_packet": [
+    "Only new test_prompts.py with golden7-role bytes/hashes/UTF8 sizes, immutable registry/exact Role refusals and no-I/O surface.",
+    "Affected existing brain-package/import boundary checks only when actual new imports require them; preserve prior B2/B3/B4/Context/paired-eval results."
+  ],
+  "format": 1,
+  "minimal_behavior": [
+    "Register the exact reviewed common and seven BP2 candidate role strings as frozen versioned data, preserving their original candidate IDs and combined hashes.",
+    "Expose a pure exact-Role lookup/renderer of common + twoLF + role card with native frozen metadata (version/role/text/hash/UTF8 size); no external text, account/config read, clock, dispatch, mutation or activation.",
+    "Treat output only as subordinate role-card text for the existing untrusted system_text channel. Do not prepend/store/pin authoritative charter, create attestation, register authority or mint READY.",
+    "Reuse prepared text verbatim, including PORTFOLIO account=None/NOT_APPLICABLE constraint. Reuse existing B2 role/schema/pack validation; no output schema/enum/parser changes."
+  ],
+  "not_acceptance": [
+    "No provider/paid/model call or fresh old-cohort replay.",
+    "No activation or measured superiority of BP2; paired heldout comparison remains separate.",
+    "No B8 cycle, true SelfReview/BrainProject, privileged charter, authenticated dispatch/consume-once, release or full Phase9 acceptance; required combined authoritative gates/review remain."
+  ],
+  "source_checks": [
+    "Exact frozen reference bytes/hashes and seven-role coverage against existing Role.",
+    "Independent code review plus reuse of completed prose review; no repeated prose rewriting/economicclaim.",
+    "Ruff/format/mypy for new OWN2, source/grant/import scope check as affected only."
+  ],
+  "status": "PROPOSED_DISJOINT_OWN2_SOURCE_HOLD_UNTIL_ROOT_CLAIM"
+}

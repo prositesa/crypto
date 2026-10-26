@@ -1,0 +1,150 @@
+{
+  "absent_actual_modules_or_tests": [
+    "src/trader/agent/brain/prompts.py",
+    "src/trader/agent/brain/role_cards.py",
+    "src/trader/agent/brain/project.py",
+    "src/trader/agent/brain/self_review.py",
+    "tests/unit/brain/test_prompts.py",
+    "tests/unit/brain/test_role_cards.py",
+    "tests/integration/brain/test_cycle_replay.py"
+  ],
+  "authority_pins": {
+    ".cache/brain-design/PLAN.md": "ed391e9041ed8b6478da35196c33839acb5acb5c6c311302b0852dbca7ba8b2b",
+    "docs/spec/RULES-PRECEDENCE.md": "53d052ff1d0c1080875e1e0d8cc36ab4f1284271686eeffa6944b8e0b8bc1ccb",
+    "docs/spec/decision-quality-requirements-2026-10-19.md": "eb784a517a8354d3a74edfa4d30fbf7ad36cef08907e8e5e2ffd61f3444bb46f",
+    "docs/spec/master-prompt.md": "1b97197631665b24bd62efd53eac1ab99544165871b3dead8a54a0ccf2365c87",
+    "docs/spec/readme-answers.md": "dadedfc2cbed6260f27d8d6a80b0db5e3d78fb3edb18ebe5a7fbdc52a1daab6c"
+  },
+  "common_sha256": "5c96737dcda5e6efa3944db1d325444932eaddea28bfba6702050755a18e0b97",
+  "existing_evidence": {
+    "code": "brain_paired_eval.py and its tests exist as pure bounded cohort/evaluation logic; synthetic role-card hashes do not establish real B8 prompt assembly or a measured candidate gain.",
+    "independent_prose_reviews": [
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\quality-uplift-20261022\\role-cards-paired-contract-peer-closure-r11-v1.json",
+        "sha256": "2d4a73b5b0fd9286ec4948989ef7f80d20300885e465171a0417035204ed9962",
+        "status": "CLEAR_REVIEWABLE_CACHE_PROSE_AND_EVALUATION_CONTRACT_ONLY"
+      },
+      {
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\quality-uplift-20261022\\portfolio-role-card-independent-prose-peer-r11-v1.json",
+        "sha256": "11399b51a711ddbf320170227e467ffb234d358950f81761cd7de16ca84a4b11",
+        "status": "CLEAR_CACHE_PROSE_SCHEMA_AND_PROVENANCE_WITH_NONBLOCKING_BOOK_WORDING_NOTE"
+      }
+    ],
+    "no_replay": "Existing source/tests/evidence reused; no tests/provider calls or role-text rewrite performed.",
+    "paired_contract": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\quality-uplift-20261022\\paired-prompt-evaluation-contract.json",
+      "sha256": "2862d8965fd74312a2afbc18d40b95e1666729259a560bbec482bcafc1deffb4",
+      "status": "REVIEWABLE_OFFLINE_EVALUATION_CONTRACT_NOT_A_COMPLETED_BENCHMARK"
+    },
+    "portfolio_overlay_seventh_role": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\quality-uplift-20261022\\portfolio-role-card-bp2-addendum-root-20261022.json",
+      "sha256": "f6439402a12019307b867c432b690deba13b49dbbe226fd1f4ea53bcdfd65a16",
+      "status": "REVIEWABLE_PROSE_ADDITIVE_PORTFOLIO_CARD_NO_ACTUAL_PROMPT_ADOPTION_OR_MEASURED_GAIN"
+    },
+    "prepared_six_cards_and_common": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\brain-design\\quality-uplift-20261022\\role-cards-bp2-quality-candidate.json",
+      "sha256": "b2c7140afd5612ec983a2efad4d819c45804e7d4effcaa7442f9d6d5ff94b92f",
+      "status": "REVIEWABLE_PROMPT_CANDIDATE_NO_MEASURED_QUALITY_GAIN_OR_ACTUAL_ADOPTION"
+    }
+  },
+  "existing_source_pins": {
+    "pyproject.toml": "3b41da6f2300511de712b2e2f074854f67b65e69f4d37472fc3b6ba86435f711",
+    "src/trader/agent/brain/check.py": "2e229bd475fb54f3ccde6b7c6a709f8445bf8f7c619d0c875f43ab1d574cb7f5",
+    "src/trader/agent/brain/journal.py": "f7fdcf16ef3877afd17817023dd3f7d4b2afc90dca0014d4c02b905835de4cfc",
+    "src/trader/agent/brain/providers_state.py": "3cd736be68b8f265ecd18443ca07272882f1e9ea183da54fcb1a3396dda45234",
+    "src/trader_domain/brain_catalog.py": "7c7a8caf90547b31ff9ff72fef54d6eef10d1b725c06a4984676042aac32a96e",
+    "src/trader_domain/brain_context.py": "e2c231d866113e03e0abab1b3c6520bb2ff8cb83abd5073171145903d781d8af",
+    "src/trader_domain/brain_outputs.py": "7cc1f81ee33602b6268bc1b43fb060251cc18bd11722d1ad241958601381f759",
+    "src/trader_domain/brain_pack.py": "134ce826b0d79f2e228fbdea227ab2bc8ecf7e926a7ce00bd02d2169c1690d92",
+    "src/trader_domain/brain_paired_eval.py": "b5985c6b0e43c25eadc3f032bf417df7cd48f750eacb4db864f0d270af77bc5c",
+    "src/trader_safebox/attestd/protocol.py": "4e11c612a1d7f48028befdf3f3445000823ad54ef25eae2f9b9a35193a063a2b",
+    "src/trader_safebox/attestd/server.py": "00dce67c102f8f91704d786f1a9b6c6174fcdb838bf5bd89672ded98c862ef84",
+    "tests/unit/brain/test_brain_context.py": "174ffdc1fb902acdfe9fafa8ea2ee68c9363c37a4785f53c0378f9c5ddf42bdb",
+    "tests/unit/brain/test_pack.py": "88861e084528cbae1d1311251a59aa89ac0c722ea2f5505dafde89ea52df38fb",
+    "tests/unit/brain/test_paired_eval.py": "2c05edd5aab847e898744aab1af7ee243f6c3078ec47aae2b3307a1867bcf7a7"
+  },
+  "format": 1,
+  "precedence_notes": [
+    {
+      "binding": "Brain AMENDMENT6 1578 and actual attestd/protocol.py4-5: request system_text is an untrusted role card, never charter core; future SAFE_BOX backend fetches/places core itself.",
+      "consequence": "Do not copy BRAIN_CHARTER_V1 into Core as an authoritative replacement or claim its delivery/hash journaled. Existing server explicitly leaves charter/backend unimplemented.",
+      "topic": "charter custody"
+    },
+    {
+      "binding": "Rules65/readme641+657: all products on Binance/Bybit/OKX/Kraken built, futures defaults ON, other products OFF unless HUMAN switch.",
+      "consequence": "Reuse product-neutral reviewed role cards; do not silently hard-code obsolete global exclusions or invent DecisionV2/enable a product.",
+      "old_text": "Brain1519 Binance futures-only and1557 three-venue-USDT-only clauses are older scope wording; FV24 explicitly owns the charter/schema version bump.",
+      "topic": "product scope"
+    },
+    {
+      "binding": "readme138 explicitly replaces3000 with10000 USD for DISPLAY ONLY, and165 reaffirms display-only; master27/Rules26 retains original3000 text.",
+      "consequence": "10000 is an explicit later user amendment, not automatically obsolete. Neither benchmark belongs in prompt/pack/decisions/sizing/risk/execution. Reused cards contain no benchmark amount; no value changed by this inventory.",
+      "topic": "daily benchmark"
+    },
+    {
+      "binding": "master10/25/38; Rules11; readme94/139: human hard ceilings, deterministic Risk veto, AI cannot alter limits.",
+      "consequence": "Preserve prepared common text's human ceilings/Risk veto; no self-adjusted hard limit, forced trade, guarantee or numerical risk rule.",
+      "old_text": "readme12/43 AI-owned limits is historical/void under precedence.",
+      "topic": "AI limits"
+    },
+    {
+      "binding": "BP2revision3+PORTFOLIOoverlay are independently reviewed PROSE candidates only, no actual adoption or measuredgain.",
+      "consequence": "Do not label them accepted baseline BP1 or improved performance. Preserve exact candidate version and hashes and maintain offline paired-evaluation obligations.",
+      "topic": "candidate status"
+    }
+  ],
+  "remaining": {
+    "BrainProject_selection_and_persistence": "absent",
+    "SelfReview_producer": "model exists; actual journal-derived builder absent",
+    "actual_charter_get_producer": "absent in inspected SAFE_BOX source",
+    "core_prompts": "absent",
+    "dispatch_context_custody_and_exactbytes": "existing bounded Context primitives do not install B8 pipeline",
+    "journal_charter_link_portal_release": "not established"
+  },
+  "seven_roles": {
+    "BEAR": {
+      "common_plus_twoLF_plus_card_sha256": "9a003109ef82d3463ba2a917a6645415f069b8dab37ebdb81da03cae0382bb08",
+      "role_text_sha256": "dfb39c53c5861616adfc8f2bc07ee6965f5208b47a15f68700efe3788a85f47f",
+      "source_json_pointer": "/role_cards/BEAR",
+      "utf8_bytes": 1879
+    },
+    "BULL": {
+      "common_plus_twoLF_plus_card_sha256": "34060ab7c1da2e296653d31ddeb3a9d650bc97e3f2ac881a3feabcaad8f28669",
+      "role_text_sha256": "99f05fd9311504ba49309dcfb882b9fbf23a723804626b29a827eca1d4c11f40",
+      "source_json_pointer": "/role_cards/BULL",
+      "utf8_bytes": 1697
+    },
+    "FINAL": {
+      "common_plus_twoLF_plus_card_sha256": "46752fbe07996d7bfef0d27c4c68dc45985aec2e06ce20736f230bb91e7b3e40",
+      "role_text_sha256": "5951770c336218459fb8153ecbe232844cb9eb641a5d047d484d6dbd65cd121f",
+      "source_json_pointer": "/role_cards/FINAL",
+      "utf8_bytes": 2386
+    },
+    "FORECASTER": {
+      "common_plus_twoLF_plus_card_sha256": "e07653316b106bc714c109a872e4cd32b1e8766306746d70ad78504dbb24d2f6",
+      "role_text_sha256": "8150e8e3e2d03ba98420ec31e9adaec3f2b86e695d795814e10583b341dd2349",
+      "source_json_pointer": "/role_cards/FORECASTER",
+      "utf8_bytes": 1696
+    },
+    "PORTFOLIO": {
+      "common_plus_twoLF_plus_card_sha256": "c01e6d65b9cb7555eb64249471fc01e0869ac0d7d59616ed272743d09332ffd9",
+      "role_text_sha256": "94ee33319deb3303a789cd94520a300f5468adcc1c14d49a938dbce8c10aaa0a",
+      "source_json_pointer": "/append_role_cards/PORTFOLIO",
+      "utf8_bytes": 2254
+    },
+    "RISK": {
+      "common_plus_twoLF_plus_card_sha256": "e4a1382fba897af11bf908df1e07625fbd115c00c4024c377837cfa4439fd1ba",
+      "role_text_sha256": "8d503b29ef6c20589d17aabe9cce09a4226bb43448e541b16b5f73bfe4a7e7da",
+      "source_json_pointer": "/role_cards/RISK",
+      "utf8_bytes": 1908
+    },
+    "SCREENER": {
+      "common_plus_twoLF_plus_card_sha256": "dcfb023beeb5f56d87ca63a2b334b5d07744a5275b8cc6e582b45ecad54b9940",
+      "role_text_sha256": "f990cce0a8df993ec4bde989f016b41a32c1377e3ef64bdb70e0e2f903431f3c",
+      "source_json_pointer": "/role_cards/SCREENER",
+      "utf8_bytes": 1604
+    }
+  },
+  "status": "READ_ONLY_B8_INVENTORY_READY_NOT_IMPLEMENTED",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\p9-ensemble\\CRYPTO"
+}

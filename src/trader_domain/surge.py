@@ -32,8 +32,8 @@ promotion, first hot frame, send, acknowledgement and first fill, the fill VWAP,
 bps against the detect price and against the E price (positive = worse for the side traded), the
 outcome (OPEN, then TRADED or SKIPPED with its ``MissReason``) and the path marks at +1, +5, +15,
 +60 min and +24 h (filled by OP14). The trading steps (send, acknowledgement, fill) need an OPEN
-outcome: a SKIPPED record never gets a fill. Prices are ``Decimal``: the scan-grade close is
-carried as the shortest decimal text that reads back as the same double (``scan_price``). The
+outcome: a SKIPPED record never gets a fill. Prices are ``Decimal``: the original exact close is
+carried unchanged through ``scan_price``; no binary-float price is reconstructed. The
 feature values are carried as ``Decimal`` quantised to 1E-9. ``surge_id`` is
 ``scan_vocab.surge_id_of`` (symbol, kind, first E).
 

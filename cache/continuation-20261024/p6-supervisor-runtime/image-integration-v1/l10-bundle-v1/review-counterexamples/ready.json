@@ -1,0 +1,29 @@
+{
+  "status": "FROZEN_TESTONLY_COUNTEREXAMPLES_STATIC_GREEN_FIRST_NEW6_PENDING",
+  "claim": "ROOT L9 041f46375/main cb7d8df77",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-supervisor-runtime\\CRYPTO",
+  "owned_only": "tests/unit/deploy/test_bundle.py",
+  "before_sha256": "101aa96c600226689d16f7e5cabdc5b204d3a90ada46a4e21cb7f10b2a8024a3",
+  "after_sha256": "5fa6dc740b57271ca5ac6a4df57d8f198a92e94dd820a45a20dbb99a81fc6abe",
+  "production_HELD": {
+    "deploy/router/release_manifest.py": "570c04425b31f9178d23a012f0840d8a650acd9afbb5331a2d8fe2deda199fa7",
+    "scripts/deploy/build_bundle.py": "2d040de4625a95de2729ec746f08be765503388271846c30219214cce32b49ed",
+    "scripts/deploy/__init__.py": "892eddaa42539ae499ab91404b3048b823b2a1a1262fbd6ea768072b1c51ad85"
+  },
+  "new_test_functions": 4,
+  "new_literal_case_candidates": 6,
+  "static_green": [
+    "ruff",
+    "format",
+    "mypy"
+  ],
+  "evidence": {
+    "test-before.py": "101aa96c600226689d16f7e5cabdc5b204d3a90ada46a4e21cb7f10b2a8024a3",
+    "source-proof.json": "20a8b5119a221ac7ab8e37c16249f2c60831417387db18177614124ffd705295",
+    "selectors.json": "5caa2cab33cfbd2e1183194eff918e02f03c4ea3e94fd7c5e34c49ce39d7600c",
+    "static-final.json": "31f47764b8d5087f7f6ae0e934989e44259d97dce4582e7dec9e2f6fd0f113af",
+    "test-ready.py": "5fa6dc740b57271ca5ac6a4df57d8f198a92e94dd820a45a20dbb99a81fc6abe"
+  },
+  "ROOT_next": "Commit/archive test-only delta; run FIRST NEW6 only on exact Linux3.14.8 while production570c/2d040 remains held, qualify actual intended failures/passes, then release minimal production repair. Preserve old44+1procPASS and HOLD3 review. No native/build or production fix by author.",
+  "no_claim": "No actual allocation/OOM/backend execution/installation/READY, no new scope grant/transitive resolver/metadata or service change."
+}

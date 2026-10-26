@@ -1,0 +1,27 @@
+[
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "check",
+      "--no-cache",
+      "tests/unit/deploy/test_container_checks.py"
+    ],
+    "workdir": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-supervisor-runtime\\CRYPTO",
+    "exit": 1,
+    "stdout": "unused-noqa: [*] Unused `noqa` directive (non-enabled: `SLF001`)\n   --> tests\\unit\\deploy\\test_container_checks.py:695:47\n    |\n693 |     )\n694 |     try:\n695 |         checks._logs(session, server, cases)  # noqa: SLF001 - exact reviewed boundary\n    |                                               ^^^^^^^^^^^^^^\n696 |         assert docker.calls\n697 |         assert cases[\"C3_DATA\"].outcome is not checks.Outcome.PASS\n    |\nhelp: Remove unused `noqa` directive\n    |\n694 |     try:\n    -         checks._logs(session, server, cases)  # noqa: SLF001 - exact reviewed boundary\n695 +         checks._logs(session, server, cases)\n696 |         assert docker.calls\n    |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+      "format",
+      "--check",
+      "--no-cache",
+      "tests/unit/deploy/test_container_checks.py"
+    ],
+    "workdir": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-supervisor-runtime\\CRYPTO",
+    "exit": 0,
+    "stdout": "1 file already formatted\n",
+    "stderr": ""
+  }
+]

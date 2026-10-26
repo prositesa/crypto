@@ -1,0 +1,56 @@
+{
+  "status": "FROZEN_NEW_OWN2_STATIC_GREEN_FIRST_UNIT_REVIEW_AND_ACTUAL_IMAGE_CONTROLS_PENDING",
+  "claim": "L9cf02ced78",
+  "main_claim": "ce027c49c",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\p6-supervisor-runtime\\CRYPTO",
+  "owned_paths": [
+    "scripts/container_checks.py",
+    "tests/unit/deploy/test_container_checks.py"
+  ],
+  "source_pins": {
+    "scripts/container_checks.py": "cfcb5a48a40ae50b3c23c197d2d8a5b741a1b118b3c3b64a2db7f6820740a898",
+    "tests/unit/deploy/test_container_checks.py": "1c692e44eface99576826bc924f00c173ce290a43a4b89278f94daaf40f8fdb3"
+  },
+  "source_lines": 1487,
+  "test_lines": 598,
+  "test_functions": 23,
+  "static_candidate_rows": 73,
+  "actual_static": {
+    "ruff": "GREEN actual2files/currentWTconfig",
+    "format": "GREEN actual2files; stdinwrite workaround only, actualfilecheck passed",
+    "mypy": "GREEN actual2files/currentWTconfig canonicalcache"
+  },
+  "native_pytest_Docker_network_provider_router_by_worker": 0,
+  "effective_pyproject_sha256": "fd336fa77e0d008be3752045ba96c9758c4ba71c7f51abd774e6771afbc18cf9",
+  "ROOT_only_parallel_dependency": {
+    "deploy/router/supervisor_image.py": {
+      "before": "f365829c5734ebccbc4c21cd4e36bfffe682ba51fb92a63102afcc3e9db3c0fb",
+      "after": "8dcd3014201fa6d865065229ccd295fdea4b959824dd75708d1680817734371e"
+    }
+  },
+  "source_image_qualification": "Sourceproofonly. New8dhealthcoupling explicitlyROOTowned; old8928 image mustnotqualify8d. Caller suppliesnewimmutableimageID/buildmanifest. No imagewasbuilt/launched here.",
+  "report_boundaries": [
+    "Realoperations implemented for C1/scopedC3/C4/health/isolation/cleanup",
+    "ActualSSHuid1000, actualsetpriv--init-groups fixtureuid1001/1002/1003; no mockownershipfactspass asC1/C4",
+    "Missingcore.sock/realCoreproducer meansfullC4UNQUALIFIED, RealCoreC2notmeasured",
+    "OriginalglobalC3False/phasecompleteFalse always; C5-C7/L10/fullL9notmeasured",
+    "Unknownfacts/layerencoding/inspection/provenance/timeouts neverPASS; persistenthealth78FAIL"
+  ],
+  "first_unit_selector": "tests/unit/deploy/test_container_checks.py",
+  "ROOT_next": [
+    "Commit/freezeOWN2withcurrentHandoff andfirstNEWunitmodule on exactsource",
+    "Independent source review; retainoriginalIMAGEsmokeRED/healthrepairprovenance",
+    "Fill source-manifest-template withnewlocalimageID+actualbuildlogpinned artifact andrunonefreshlabelledactualcontrol afterRootbuild qualification; imagecontextunchangedexceptROOT8d source",
+    "Do notmarkfullC4/C1-C7/L9/Phase6complete fromthisboundedrunner orunitcounts"
+  ],
+  "proposed_control_command": "C:/Python314/python.exe -I scripts/container_checks.py --image-id sha256:<ROOT_NEW_IMAGE_ID> --label l9-controls-first --source-manifest <canonical_control_input>/source-manifest.json --output <canonical_cache>/container-controls-v1/run-first --context desktop-linux",
+  "artifacts": {
+    "before-protections.json": "1492b0dae6ec93e3712d37cc8ff5bb89054c73f77f5e6dc5bdf65d33f725ad20",
+    "source-proof.json": "af1572e950fbecbcd870f9822fd87e6119c6757e1b5a40223ab4735cb54e4602",
+    "selection.json": "93d46f9df2b03b42759d06a226046cd656d2778912582d863260ffb6278b93ea",
+    "couplings-and-unmet.json": "2cad2279792387d01d18fba2f63d50ce81e34f42bc27c7037173b9c696e078ab",
+    "source-manifest-template.json": "c23e8cd94aab5d2b1704345c7e151df7059a5f76c2292de25b6bf53449a82329",
+    "ruff-format-qualified.json": "eeb37f5edc99bf2f8388436aa64a4d35c9cc7732a94f5f8d7f7e185301db8cf0",
+    "mypy-qualified.json": "0641bbc4398cf072f7e0c8e48402ccd464d738abc9d837f0be24ff7d8087ad81"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "test_file": "tests/unit/deploy/test_bundle.py",
+  "new_test_functions": 4,
+  "new_literal_case_candidates": 6,
+  "selectors": [
+    {
+      "selector": "tests/unit/deploy/test_bundle.py::test_zip_member_payload_reads_must_have_an_actual_bound",
+      "line": 553,
+      "case_candidates": 2,
+      "parameters": [
+        {
+          "names": "compression",
+          "literal_count": 2
+        }
+      ]
+    },
+    {
+      "selector": "tests/unit/deploy/test_bundle.py::test_small_deflate_cannot_hide_actual_payload_behind_a_one_byte_declaration",
+      "line": 574,
+      "case_candidates": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/deploy/test_bundle.py::test_project_backend_path_override_is_refused_before_any_backend_execution",
+      "line": 598,
+      "case_candidates": 1,
+      "parameters": []
+    },
+    {
+      "selector": "tests/unit/deploy/test_bundle.py::test_project_direct_requirement_must_be_present_at_its_version_in_lock",
+      "line": 620,
+      "case_candidates": 2,
+      "parameters": [
+        {
+          "names": "fault",
+          "literal_count": 2
+        }
+      ]
+    }
+  ],
+  "run": "FIRST_NEW_ONLY; do not replay retained44. Preserve all baseline outcomes/traces, including a pass if3.14.8 already rejects underdeclared payload.",
+  "expected_failure_sites": {
+    "bounded_zip": "AssertionError unbounded ZIP member payload read from guard on valid data; no implementation-specific replacement API required.",
+    "underdeclared_deflate": "DID NOT RAISE BundleError if library accepts/truncates the one-byte declaration; version-specific native evidence required.",
+    "backend_path": "DID NOT RAISE BundleError from project_of; no build/backend execution.",
+    "direct_requirements": "DID NOT RAISE BundleError from pack_bundle with otherwise internally consistent source/wheel/lock hashes."
+  }
+}

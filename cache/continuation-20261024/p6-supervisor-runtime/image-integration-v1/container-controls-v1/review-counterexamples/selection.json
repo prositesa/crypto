@@ -1,0 +1,29 @@
+{
+  "first_ROOT_native_selector": [
+    "tests/unit/deploy/test_container_checks.py"
+  ],
+  "reason": "Original73 have never run, so ONE first full104 includes retained73 + new31; no earlier passed scope repeated.",
+  "new_selectors": [
+    "tests/unit/deploy/test_container_checks.py::test_valid_diff_id_cannot_hide_canary_in_layer_metadata",
+    "tests/unit/deploy/test_container_checks.py::test_log_tail_cannot_certify_complete_clean_history",
+    "tests/unit/deploy/test_container_checks.py::test_missing_host_config_negative_is_not_observed_isolation",
+    "tests/unit/deploy/test_container_checks.py::test_falsy_wrong_host_config_types_cannot_attest_isolation",
+    "tests/unit/deploy/test_container_checks.py::test_native_empty_host_config_facts_remain_distinct_from_missing"
+  ],
+  "new_counts": {
+    "test_valid_diff_id_cannot_hide_canary_in_layer_metadata": 2,
+    "test_log_tail_cannot_certify_complete_clean_history": 1,
+    "test_missing_host_config_negative_is_not_observed_isolation": 4,
+    "test_falsy_wrong_host_config_types_cannot_attest_isolation": 17,
+    "test_native_empty_host_config_facts_remain_distinct_from_missing": 7
+  },
+  "original_pending": 73,
+  "new_pending": 31,
+  "total_pending": 104,
+  "author_native": 0,
+  "actual_cumulative_native_candidate_outcomes": null,
+  "not_included": [
+    "prior IMAGE/kernel/dashboard/auth/worker/B8/Core checks already qualified elsewhere",
+    "actual Docker C1/C3/C4 control remains separate after baseline/fix"
+  ]
+}

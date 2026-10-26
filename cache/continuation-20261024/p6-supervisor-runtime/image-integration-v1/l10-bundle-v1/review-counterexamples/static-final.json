@@ -1,0 +1,48 @@
+{
+  "source_before": "5fa6dc740b57271ca5ac6a4df57d8f198a92e94dd820a45a20dbb99a81fc6abe",
+  "source_after": "5fa6dc740b57271ca5ac6a4df57d8f198a92e94dd820a45a20dbb99a81fc6abe",
+  "pins_held": true,
+  "results": [
+    {
+      "label": "ruff",
+      "exit": 0,
+      "output": "All checks passed!\n",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "tests/unit/deploy/test_bundle.py"
+      ]
+    },
+    {
+      "label": "format",
+      "exit": 0,
+      "output": "1 file already formatted\n",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--no-cache",
+        "tests/unit/deploy/test_bundle.py"
+      ]
+    },
+    {
+      "label": "mypy",
+      "exit": 0,
+      "output": "Success: no issues found in 1 source file\n",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-m",
+        "mypy",
+        "--follow-imports=silent",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-supervisor-runtime\\image-integration-v1\\l10-bundle-v1\\review-counterexamples\\mypy-cache",
+        "tests/unit/deploy/test_bundle.py"
+      ]
+    }
+  ]
+}

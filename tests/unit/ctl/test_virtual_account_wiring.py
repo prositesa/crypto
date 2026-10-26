@@ -10,6 +10,7 @@ import inspect
 import sys
 from collections.abc import Iterator
 from decimal import Decimal
+from pathlib import Path
 from typing import Any, Literal
 
 import pytest
@@ -22,6 +23,7 @@ from trader.adapters.binance import BinanceReadSettings
 from trader.adapters.binance.adapter import default_budgets
 from trader.admin.ctl import virtual_account as native
 from trader.admin.ctl.clock_service import BinanceClockBundle
+from trader.config.bootstrap import BootstrapConfig, parse_bootstrap
 from trader.config.errors import ConfigError
 from trader.config.keys import PAPER_STARTING_EQUITY_USD
 from trader.config.rows import ConfigRow
@@ -348,4 +350,133 @@ def test_genesis_failure_preserves_actual_prior_clock_install_without_returning_
     assert len(created[0].repository._capture_root().records) == 1
     assert _owner(created[0]).capture() is None
     assert args["transport"].paths() == [TIME]
+    assert not args["transport"].closed
+
+
+@pytest.mark.parametrize("book", [RiskBook.PAPER, RiskBook.SIMULATION])
+@pytest.mark.parametrize("custom", [False, True])
+def test_native_bootstrap_copy_keeps_ipc_and_service_fields(
+    book: RiskBook,
+    custom: bool,
+    observed_bundles: list[BinanceClockBundle],
+) -> None:
+    """Observe the genuine copy inside the factory, including four-table defaults."""
+    args = _args(book=book)
+    if custom:
+        args["bootstrap"] = parse_bootstrap(
+            '[paths]\n'
+            'data_dir = "/data/state"\n'
+            'backups_dir = "/data/backups"\n'
+            'logs_dir = "/data/logs"\n'
+            'run_dir = "/data/run"\n'
+            '[dashboard]\n'
+            'port = 8765\n'
+            '[ipc]\n'
+            'kind = "unix_socket"\n'
+            'socket_path = "/data/run/public/market.sock"\n'
+            'allowed_peer_uids = [1002, 1003]\n'
+            '[release]\n'
+            'current = "0.0.0.dev0"\n'
+            '[service]\n'
+            'shutdown_timeout_s = 7\n'
+        )
+    original = args["bootstrap"]
+    actual_copy_code = native._copy_bootstrap.__code__
+    copies: list[BootstrapConfig] = []
+    previous = sys.getprofile()
+
+    def observe(frame: Any, event: ProfileEvent, argument: Any) -> None:
+        if event == "return" and frame.f_code is actual_copy_code:
+            if type(argument) is BootstrapConfig:
+                copies.append(argument)
+        if previous is not None:
+            previous(frame, event, argument)
+
+    sys.setprofile(observe)
+    try:
+        result = run(native.build_virtual_account_runtime(**args))
+    finally:
+        sys.setprofile(previous)
+    assert len(copies) == 1
+    copied = copies[0]
+    assert copied == original
+    assert copied is not original
+    assert copied.ipc is not original.ipc
+    assert copied.service is not original.service
+    assert copied.ipc.kind is original.ipc.kind
+    assert copied.ipc.socket_path == ("/data/run/public/market.sock" if custom else None)
+    assert str(copied.ipc_socket_path()) == (
+        "/data/run/public/market.sock" if custom else "/data/run/core.sock"
+    )
+    assert copied.ipc.allowed_peer_uids == ((1002, 1003) if custom else (0, 1002, 1003))
+    assert type(copied.ipc.allowed_peer_uids) is tuple
+    assert all(type(uid) is int for uid in copied.ipc.allowed_peer_uids)
+    assert copied.service.shutdown_timeout_s == (7 if custom else 20)
+    assert type(copied.service.shutdown_timeout_s) is int
+    assert len(observed_bundles) == 1
+    assert result.clock_bundle is observed_bundles[0]
+    assert result.account is result.clock_bundle.repository.virtual_account(book)
+    assert result.genesis.book is book
+    assert args["transport"].paths() == [TIME]
+    assert not args["transport"].closed
+
+
+@pytest.mark.parametrize(
+    ("section", "field", "value"),
+    [
+        ("ipc", "kind", "unix_socket"),
+        ("ipc", "socket_path", Path("/data/run/core.sock")),
+        ("ipc", "socket_path", "/data/escape.sock"),
+        ("ipc", "socket_path", "/data/run/public/../core.sock"),
+        ("ipc", "allowed_peer_uids", [1002]),
+        ("ipc", "allowed_peer_uids", (True,)),
+        ("ipc", "allowed_peer_uids", (1002.0,)),
+        ("ipc", "allowed_peer_uids", ("1002",)),
+        ("ipc", "allowed_peer_uids", (1001,)),
+        ("ipc", "allowed_peer_uids", ()),
+        ("ipc", "allowed_peer_uids", (1002, 1002)),
+        ("service", "shutdown_timeout_s", True),
+        ("service", "shutdown_timeout_s", 1.0),
+        ("service", "shutdown_timeout_s", 0),
+        ("service", "shutdown_timeout_s", 21),
+    ],
+)
+def test_native_bootstrap_new_fields_refuse_original_tampering_before_io(
+    section: str,
+    field: str,
+    value: object,
+    observed_bundles: list[BinanceClockBundle],
+) -> None:
+    args = _args()
+    getattr(args["bootstrap"], section).__dict__[field] = value
+    with pytest.raises((TypeError, ValueError, ConfigError)):
+        run(native.build_virtual_account_runtime(**args))
+    assert observed_bundles == []
+    assert args["transport"].requests == []
+    assert args["clock"].trace == []
+    assert not args["transport"].closed
+
+
+@pytest.mark.parametrize("section", ["ipc", "service"])
+@pytest.mark.parametrize("attack", ["missing", "extra", "private"])
+def test_native_bootstrap_new_sections_keep_exact_original_storage(
+    section: str,
+    attack: str,
+    observed_bundles: list[BinanceClockBundle],
+) -> None:
+    args = _args()
+    original = getattr(args["bootstrap"], section)
+    if attack == "missing":
+        field = "socket_path" if section == "ipc" else "shutdown_timeout_s"
+        del original.__dict__[field]
+        original.__pydantic_fields_set__.discard(field)
+    elif attack == "extra":
+        original.__dict__["invented"] = 1
+    else:
+        object.__setattr__(original, "__pydantic_private__", {"invented": 1})
+    with pytest.raises((TypeError, ValueError, ConfigError)):
+        run(native.build_virtual_account_runtime(**args))
+    assert observed_bundles == []
+    assert args["transport"].requests == []
+    assert args["clock"].trace == []
     assert not args["transport"].closed

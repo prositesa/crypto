@@ -82,7 +82,7 @@ def parse_witness(log,plan,native):
         uid=row['uid'];core=row['core'];client=row['client'];ci=core['identity'];ui=client['identity']
         if ci['uid']!=1001 or ui['uid']!=uid or ci['gid']!=1001 or ui['gid']!=uid:
             raise Infra('actual role identities differ')
-        if ci['groups']!=[1200]or ui['groups']!=[1200]or ci['pidns']!=ui['pidns']:
+        if ci['groups']!=[1200]or ui['groups']!=[1200]or ci['pidns']!=ui['pidns']or ci['pidns']!=value['controller_pidns']:
             raise Infra('actual groups/sameNS differ')
         if core['peer']!=[ui['pid'],uid,uid]or client['server_peer']!=[ci['pid'],1001,1001]:
             raise Infra('kernel SO_PEERCRED does not bind both actual PIDs')
@@ -91,6 +91,11 @@ def parse_witness(log,plan,native):
         for own in (ci,ui):
             if own['uid']and any(int(own['proc'][x],16)!=0for x in ('CapEff','CapPrm','CapInh','CapAmb')):
                 raise Infra('unexpected nonroot capabilities')
+        for source_name,source_path in [('server','src/trader/sys/service/server.py'),('wire','src/trader_domain/health_wire.py'),('synthetic','tests/unit/service/test_server.py')]:
+            if core['origins'][source_name]!={'path':'/work/'+source_path,'sha256':plan['source_files'][source_path]}:
+                raise Infra('actual product/test origin pin differs')
+        if core['active_clients_after_close']!=0or core['socket_absent_after_close']is not True or core['synthetic_public_hub_only']is not True:
+            raise Infra('owned server cleanup/testdata bounds differ')
         if row['exit_codes']!={'core':0,'client':0}or row['cleanup_signals']!=[]or row['owned_sessions_gone']is not True:
             raise Infra('nonzero child/forced/session cleanup')
         if row['scheduling_signals']!=['SIGSTOP','SIGCONT']or not row['core_stopped_before_send']['State'].startswith('T'):
@@ -117,6 +122,10 @@ def parse_witness(log,plan,native):
             if raw['truncated']or raw['size']!=raw['captured_bytes']or path.stat().st_size!=raw['size']or sha(path)!=raw['sha256']:
                 raise Infra('child raw absent/truncated/different')
     if len(set(pids))!=12or len(offered)!=1:raise Infra('fresh12PIDs/same6validframes not proved')
+    if value['controller_uid']!=0or value['controller_owned_fd_extras']!={}or not value['python'].startswith('3.14.8 '):
+        raise Infra('actual controller/runtime/FD cleanup differs')
+    if value['flags']['isolated']!=1or value['flags']['dont_write_bytecode']is not True:
+        raise Infra('isolated/no-bytecode execution absent')
     before=json.loads((native/'private-before.json').read_text(encoding='utf-8'))
     after=json.loads((native/'private-after.json').read_text(encoding='utf-8'))
     state=json.loads((native/'private-inventory-result.json').read_text(encoding='utf-8'))

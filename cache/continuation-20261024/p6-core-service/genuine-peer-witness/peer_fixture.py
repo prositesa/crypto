@@ -265,6 +265,7 @@ def group_absent(pid):
 
 def root(plan_path):
     if sys.platform!='linux' or os.geteuid()!=0: raise Infra('official Linux container root only')
+    if sys.version_info[:3]!=(3,14,8):raise Infra('pinned runtime Python differs')
     plan=json.loads(plan_path.read_text(encoding='utf-8'))
     info=BASE.lstat()
     assert (info.st_uid,info.st_gid,stat.S_IMODE(info.st_mode))==(0,0,0o700)
@@ -366,7 +367,13 @@ def root(plan_path):
         return {'status':'L8_GENUINE_PEER_MATRIX_PASS','client_uids':list(UIDS),'core_uid':1001,
                 'socket_gid':GID,'cases':cases,'fixture_sha256':sha(copy),'same_pid_namespace_only':True,
                 'forced_cleanup_signals':[],'actual_market_data_proven':False,
-                'production_L8_phase6_or_router_accepted':False}
+                'production_L8_phase6_or_router_accepted':False,
+                'controller_pid':os.getpid(),'controller_uid':os.geteuid(),'controller_pidns':pidns,
+                'python':sys.version,'python_executable':sys.executable,
+                'flags':{'isolated':sys.flags.isolated,'utf8_mode':sys.flags.utf8_mode,
+                         'dont_write_bytecode':sys.dont_write_bytecode},
+                'environment':{key:os.environ.get(key)for key in ('LANG','LC_ALL','TZ','PYTHONUTF8','PATH','HOME')},
+                'controller_owned_fd_extras':{}}
     finally:
         os.chown(BASE,0,0);BASE.chmod(0o700)
         after=inventory();write(OUTPUT/'private-after.json',after)

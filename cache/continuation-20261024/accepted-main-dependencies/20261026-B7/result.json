@@ -1,0 +1,30 @@
+{
+  "head": "dd628238bb16fa095a4047edccf758b5ab3f4972",
+  "actual_PR13_merge": "83587ae7da87a87ffcbfe1a2930762dd6b461e36",
+  "actual_PR19_merge": "4d8fa9420db47e6e5c9ad13f1d057971b75acf32",
+  "accepted_main": "6cba3ed5d7bb3d456a696485fd7e3f14aba66cce",
+  "tracked_files": 1426,
+  "all14_own_source_files_byteexact": {
+    "src/trader/agent/brain/__init__.py": "a05cc289cf15cbd9eb809d026f08d5427d4ad58b4284690126ccfa945d42bcbf",
+    "src/trader/agent/brain/journal.py": "f7fdcf16ef3877afd17817023dd3f7d4b2afc90dca0014d4c02b905835de4cfc",
+    "tests/unit/brain/test_journal.py": "c766e418eed1901549de4f511eecfce9ad86e86c60dccf5f45ccf1e790269276",
+    "pyproject.toml": "3b41da6f2300511de712b2e2f074854f67b65e69f4d37472fc3b6ba86435f711",
+    "tests/architecture/rules/contracts.py": "e774bf41fb30ae4cefd9bcf7127ccd8b2ee491fae547d1ab06086f8704e723ff",
+    "tests/architecture/test_import_contracts.py": "8492cc29b82d472f921c396ed580ccb5583358bae6e8c4d8ed4d109134578f0a",
+    "tests/architecture/rules/scope_brain.py": "6964e07b6486f9269cece1ec8c9e2e1ecd8bd9264eccec94958cbc1f0f37c938",
+    "tests/architecture/test_tripwires.py": "5cae53874b105c73280fd2f5d73566783b527da3461377d66bef6b0ab5f4c09c",
+    "tests/unit/brain/test_prep_grok.py": "ebc184306c4f6687e5ae16f74f3034c64e7236750aa9eb0fe2e4ab7426e9a741",
+    "src/trader/agent/brain/providers_state.py": "3cd736be68b8f265ecd18443ca07272882f1e9ea183da54fcb1a3396dda45234",
+    "tests/unit/brain/test_provider_book.py": "a22e3fd8e9e2bdf2ca7fa904f0d8ead14c0d8fec630b22cf1120c2eb917ed7b2",
+    "src/trader_harness/supervisor/link.py": "1f9d89c4e4887eef06389583bebfaade58d7d275cb92393f257302a61b0e12e8",
+    "tests/unit/brain/test_link_client.py": "17c30a858e8c2461d2bd589e81cb9f0770164b3661733c358514308d71fa17df",
+    "src/trader_domain/brain_wire.py": "5c128a457dbe77106df1c72ade443838147e1816bfbe91b2b59028b530119855"
+  },
+  "tripwire_conflict": "ours exact main plus only accepted B7 membership assertion; no implementation change",
+  "conflicts_preserved": [
+    "docs/HANDOFF.md",
+    "tests/architecture/test_tripwires.py"
+  ],
+  "tests_replayed": 0,
+  "next": "changed-input architecture preflight then strict coherent gate"
+}

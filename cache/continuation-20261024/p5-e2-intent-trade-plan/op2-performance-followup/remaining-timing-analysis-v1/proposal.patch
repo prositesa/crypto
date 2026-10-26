@@ -1,0 +1,73 @@
+--- a/src/trader_domain/risk_book.py
++++ b/src/trader_domain/risk_book.py
+@@ -114,6 +114,7 @@
+ from trader_domain.risk_intent import LiveStage, OrderKind, RiskBook
+ from trader_domain.risk_limits import RiskLimitSet
+ from trader_domain.risk_money import MONEY_QUANTUM, assumed_price, cost_to_open, opening_cost
++from trader_domain.risk_scope import ScopeKind as ScopeKind
+ from trader_domain.risk_stats import RATIO_QUANTUM, StressPosition, position_stress_loss
+ from trader_domain.venues import (
+     CoinKey,
+@@ -231,11 +232,6 @@
+ # ---------------------------------------------------------------------------------------------
+ 
+ 
+-class ScopeKind(StrEnum):
+-    """The layer a metric is computed on (P4 AMENDMENT 5)."""
+-
+-    VENUE = "VENUE"
+-    AGGREGATE = "AGGREGATE"
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+--- a/src/trader_domain/risk_verdict.py
++++ b/src/trader_domain/risk_verdict.py
+@@ -44,6 +44,7 @@
+     model_validator,
+ )
+ 
++from trader_domain.canonical_json import canonical_sha256
+ from trader_domain.contract_family import ContractFamily, ContractVenue
+ from trader_domain.exchange_models import (
+     DECIMAL_MAX_DIGITS,
+@@ -53,7 +54,6 @@
+     Side,
+     Symbol,
+ )
+-from trader_domain.risk_book import ScopeKind
+ from trader_domain.risk_codes import CodeKind, RiskCode, catalogue_order, code_kind
+ from trader_domain.risk_intent import (
+     MAX_TAKE_PROFITS,
+@@ -83,6 +83,7 @@
+     content_hash,
+     plain_object,
+ )
++from trader_domain.risk_scope import ScopeKind
+ from trader_domain.venues import InstrumentKey, VenueId, venue_of
+ 
+ _ALIGNMENT: Final = Context(prec=4 * DECIMAL_MAX_DIGITS)
+@@ -489,7 +490,7 @@
+         fields = self.model_dump(exclude={"approval_hash"})
+         if self.provenance is None:
+             del fields["provenance"]
+-        return content_hash(plain_object(fields))
++        return canonical_sha256(plain_object(fields))
+ 
+     def sealed(self) -> Self:
+         """This approval with ``approval_hash`` set to the hash of its content."""
+--- /dev/null
++++ b/src/trader_domain/risk_scope.py
+@@ -0,0 +1,13 @@
++"""ScopeKind leaf vocabulary; the risk_book public import remains a re-export."""
++
++from enum import StrEnum
++
++
++class ScopeKind(StrEnum):
++    """The layer a metric is computed on (P4 AMENDMENT 5)."""
++
++    VENUE = "VENUE"
++    AGGREGATE = "AGGREGATE"
++
++# Keep the historical public import/pickle identity after the definition moves.
++ScopeKind.__module__ = "trader_domain.risk_book"

@@ -1,0 +1,54 @@
+{
+  "ScopeKind_class_definition_AST_exact": "cd447439a1d3020e1d45aba5b0ea5b5aca66588fc0d73e6cba5c65903fabf8b1",
+  "ZIP": "a754a8c85a01472f693d3be6a605001b455747403ebe559364f4a99ab5bcdcac",
+  "all7_function_AST_exact": {
+    "test_cross_book_client_ids_have_distinct_full_ids_and_digest_suffixes": "fdaa540042434b270cb6e35167c376c81dd9f2ab6e119ff109eb9b1a74978c6f",
+    "test_op1_literal_q_over_r_over_s_and_unknown_status_laws": "548e49678fb582de72768815a9ff60d5f58f764645e667285c14f4b6b06e0372",
+    "test_op1_normal_order_terminal_monotone_and_absence_rules": "db17bfa73767be1b544b0cda2f9e165a67499451a59a5058efa1868ad0d505b4",
+    "test_op1_trade_alarm_can_only_be_discharged_by_verified_cover_or_emergency": "74ffe61e90e66c18600914d42c1eb64d341dde4cc388df28a2faa8f1450aa85b",
+    "test_op2_approved_payload_immutable_and_one_tx1_dispatch": "a7590f5bf5c997a1a1659784a2c1952cec58f25ca52403cf6cddb78857624289",
+    "test_op4_native_sent_body_never_turns_parse_uncertainty_into_success": "653d0b5a898b49ba2da36d4c86f37d35660ae5b03b93b8ceb6da4a621d797c93",
+    "test_op4_raw_classifier_is_total_and_success_requires_clean_http_200": "e39e1c84bd559ed9913268004437b3cd5e5451746766ffbbd2ae39d72136555f"
+  },
+  "candidate_pins": {
+    "src/trader_domain/risk_book.py": "c996a9fc1348505b8a5e15ce03394f36df8f16afc24b9776bb3aa2f602b7b6c5",
+    "src/trader_domain/risk_scope.py": "cb1bc9bec8dc6f48e77ae63bea69e6df3c141f9f1603deee78afd58266b2cb8d",
+    "src/trader_domain/risk_verdict.py": "d9fdde3a847372db1eebdee66e3116e34a410c85b62a51eea31f297018b663d1"
+  },
+  "diagnosis_sha256": "5c87d77efae33ffd7ecd8598d7a74e53228e44e82901368a87329225bf1dd4e6",
+  "graph_sha256": "376b14f7720398b9be4d6cdf9769376dd4000eea5c29c6e835a90e4e8ef0e3d6",
+  "hash_change": "canonical_sha256(plain_object(fields)) replaces content_hash(plain_object(fields)) ONLY in ApprovedOrderIntent.computed_hash. All constructors/field/identity/alignment/provenance/verify calls unchanged.",
+  "hash_equivalence_argument": "plain_object first still refuses nonobject/nonplainkey/float/nonfinite/unsupported input and returns plain tree of dict/list/scalars. plain on that returned tree is idempotent. content_hash only adds that redundant plain before the identical canonical_sha256, which still validates nesting/Unicode/Decimal restrictions and canonical byte rules. No hash constant, producer result, expected outcome, custom encoder or verifier cache introduced. Native known-answer/tamper tests remain mandatory.",
+  "independent_input_equality3_file_sha256": "20231f67a5c9752abde1e2fa018a49b0a8da08a92f0f8e6ba8bb1fc314c915f3",
+  "legacy_type_identity": "risk_book re-exports EXACT leaf ScopeKind; leaf retains __module__=trader_domain.risk_book and original class name/qualname/StrEnum values. Actual sameobject/pickle/schema witnesses pending; no duplicate enum class.",
+  "modulegraph_added": [
+    "trader_domain.risk_scope"
+  ],
+  "modulegraph_counts": [
+    37,
+    34
+  ],
+  "modulegraph_removed": [
+    "trader_domain.risk_book",
+    "trader_domain.risk_money",
+    "trader_domain.risk_stats",
+    "trader_domain.venue_liquidation"
+  ],
+  "native_tests_product_imports_sourceapply_Git_docs_router_paidcalls": 0,
+  "old12137prefix_sha256": "dcc696c85c411d47b5b745f7683c86584cbbf3f7915ee9a89022fafd09929a03",
+  "patch_sha256": "87e9d69cea8b361ba004f02fd7b0e9ce2a26d8d864b0d7e980d787de48baa4ab",
+  "performance_gain_measured": false,
+  "property_Pfile_sha256": "a0f46c548f4ead19bfdb2ececce9707797369aadaa299f249ada2873b524d991",
+  "risk_book_all_old_declarations_except_reexported_ScopeKind_AST_exact": true,
+  "risk_verdict_whole_module_inverse_AST_exact_after_restoring_two_imports_and_computed_hash": true,
+  "source_head": "269904b03317fcb43a9abdea336fa03fca8595e3",
+  "source_pins": {
+    "src/trader_domain/risk_book.py": "16d5b5b74fba505ff2a6a0085448e1989964cc805ffd2e89f70ebba7d95bdea1",
+    "src/trader_domain/risk_scope.py": null,
+    "src/trader_domain/risk_verdict.py": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1"
+  },
+  "static_ruff_mypy": "PENDING_ON_CANDIDATE_OR_ACTUAL_PATH_AFTER_ROOT_REVIEW; no relaxed typechecking claimed",
+  "status": "CACHE_ONLY_COHERENT_THREE_SOURCE_PROPOSAL_SYNTAX_STATIC_AST_ONLY_NOT_APPLIED",
+  "strict1_5_current_status": "RED",
+  "syntax_compile_without_execution": true
+}

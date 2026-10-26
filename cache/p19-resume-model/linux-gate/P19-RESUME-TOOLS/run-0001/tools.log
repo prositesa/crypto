@@ -1,0 +1,188 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== ruff-check: ruff check .
+boolean-type-hint-positional-argument: Boolean-typed positional argument in function definition
+   --> src/trader_domain/resume_model.py:135:22
+    |
+135 | def fresh_transition(previous: bool, current: bool) -> bool:
+    |                      ^^^^^^^^
+136 |     """Only a new false→true transition can fire a reloaded plan after S11."""
+137 |     _bool(previous, "previous")
+    |
+
+boolean-type-hint-positional-argument: Boolean-typed positional argument in function definition
+   --> src/trader_domain/resume_model.py:135:38
+    |
+135 | def fresh_transition(previous: bool, current: bool) -> bool:
+    |                                      ^^^^^^^
+136 |     """Only a new false→true transition can fire a reloaded plan after S11."""
+137 |     _bool(previous, "previous")
+    |
+
+line-too-long: Line too long (102 > 100)
+  --> tests/unit/domain/test_resume_model.py:91:101
+   |
+89 |     assert evaluate_arming(121) is ArmingDecision.DISARMED_AFTER_GAP
+90 |     assert evaluate_plan_gap(900, InvalidationState.NOT_CROSSED) is PlanGapDecision.RELOADABLE
+91 |     assert evaluate_plan_gap(901, InvalidationState.NOT_CROSSED) is PlanGapDecision.INVALIDATED_IN_GAP
+   |                                                                                                     ^^
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests/unit/domain/test_resume_model.py:100:29
+    |
+ 99 | def test_only_fresh_false_to_true_transition_fires() -> None:
+100 |     assert fresh_transition(False, True)
+    |                             ^^^^^
+101 |     assert not fresh_transition(True, True)
+102 |     assert not fresh_transition(False, False)
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests/unit/domain/test_resume_model.py:100:36
+    |
+ 99 | def test_only_fresh_false_to_true_transition_fires() -> None:
+100 |     assert fresh_transition(False, True)
+    |                                    ^^^^
+101 |     assert not fresh_transition(True, True)
+102 |     assert not fresh_transition(False, False)
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests/unit/domain/test_resume_model.py:101:33
+    |
+ 99 | def test_only_fresh_false_to_true_transition_fires() -> None:
+100 |     assert fresh_transition(False, True)
+101 |     assert not fresh_transition(True, True)
+    |                                 ^^^^
+102 |     assert not fresh_transition(False, False)
+103 |     assert not fresh_transition(True, False)
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests/unit/domain/test_resume_model.py:101:39
+    |
+ 99 | def test_only_fresh_false_to_true_transition_fires() -> None:
+100 |     assert fresh_transition(False, True)
+101 |     assert not fresh_transition(True, True)
+    |                                       ^^^^
+102 |     assert not fresh_transition(False, False)
+103 |     assert not fresh_transition(True, False)
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests/unit/domain/test_resume_model.py:102:33
+    |
+100 |     assert fresh_transition(False, True)
+101 |     assert not fresh_transition(True, True)
+102 |     assert not fresh_transition(False, False)
+    |                                 ^^^^^
+103 |     assert not fresh_transition(True, False)
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests/unit/domain/test_resume_model.py:102:40
+    |
+100 |     assert fresh_transition(False, True)
+101 |     assert not fresh_transition(True, True)
+102 |     assert not fresh_transition(False, False)
+    |                                        ^^^^^
+103 |     assert not fresh_transition(True, False)
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests/unit/domain/test_resume_model.py:103:33
+    |
+101 |     assert not fresh_transition(True, True)
+102 |     assert not fresh_transition(False, False)
+103 |     assert not fresh_transition(True, False)
+    |                                 ^^^^
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests/unit/domain/test_resume_model.py:103:39
+    |
+101 |     assert not fresh_transition(True, True)
+102 |     assert not fresh_transition(False, False)
+103 |     assert not fresh_transition(True, False)
+    |                                       ^^^^^
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests/unit/domain/test_resume_model.py:112:29
+    |
+110 |         ResumeFacts(clock_usable=1)  # type: ignore[arg-type]
+111 |     with pytest.raises(TypeError, match="native bool"):
+112 |         fresh_transition(0, True)  # type: ignore[arg-type]
+    |                             ^^^^
+
+Found 12 errors.
+===== ruff-format: ruff format --check .
+unformatted: File would be reformatted
+  --> tests/unit/domain/test_resume_model.py:91:12
+   |
+90 |     assert evaluate_plan_gap(900, InvalidationState.NOT_CROSSED) is PlanGapDecision.RELOADABLE
+   -     assert evaluate_plan_gap(901, InvalidationState.NOT_CROSSED) is PlanGapDecision.INVALIDATED_IN_GAP
+91 +     assert (
+92 +         evaluate_plan_gap(901, InvalidationState.NOT_CROSSED) is PlanGapDecision.INVALIDATED_IN_GAP
+93 +     )
+94 |
+   |
+
+1 file would be reformatted, 1094 files already formatted
+===== mypy: mypy --strict
+Success: no issues found in 1070 source files
+===== lint-imports: lint-imports --cache-dir .cache/import-linter-linux
+
+╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐
+╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │
+ ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗
+ ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝
+╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║
+╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝
+  └──▶║║                    ▲ 
+      ╚╝────────────────────┘
+
+
+---------
+Contracts
+---------
+
+Analyzed 437 files, 3609 dependencies.
+--------------------------------------
+
+AR-R-01: satellite processes never import the process core KEPT
+AR-R-01: satellite processes do not import each other KEPT
+AR-D-01: trader_domain (L0) imports no other project package KEPT
+SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+AR-R-01: engines never import adapters KEPT
+AR-R-01: SQL lives in the store package only KEPT
+AR-B-01: credential backends stay within the admin package KEPT
+AR-D-01: core sub-packages form no import cycle KEPT
+AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+AR-D-06: only the transport package speaks WebSocket KEPT
+AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+AR-P-04: the risk engine imports no other core package and no satellite KEPT
+AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT
+AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT
+AR-MV: the four venue adapters do not import each other KEPT
+AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT
+AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT
+AR-SB-01: the safe box imports no trader package KEPT
+AR-SB-02: no trader package imports the safe box KEPT
+AR-SB-03: outside the safe box nothing signs, seals or mails KEPT
+AR-B-01: cipher and KDF primitives stay in admin KEPT
+AR-P-05: dispatch and emergency never reach durable services or engines KEPT
+AR-P-05: protection and reconciliation never call the risk engine KEPT
+AR-P-05: only the service composes the private Binance faces KEPT
+AR-P-05: simulation and paper never reach Binance or a database KEPT
+AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT
+AR-B-10: the Core brain stays within its declared import boundary KEPT
+AR-P-10: intelligence imports only its own package and L0 ports KEPT
+AR-P-10: plans import only their own package and L0 ports KEPT
+AR-P-10: only the service composes intelligence and plans KEPT
+
+Contracts: 32 kept, 0 broken.
+===== lock-verify: python -I scripts/lock.py verify
+lock files: OK
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T22:14:28.532818+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 155568, "steps": {"snapshot": {"exit": 0, "seconds": 44.7, "tail": "{\"files\": 1474, \"directories\": 153, \"skipped\": 0}", "files": 1474, "directories": 153, "skipped": 0}, "install": {"exit": 0, "seconds": 2.4, "tail": ""}, "ruff-check": {"exit": 1, "seconds": 0.2, "tail": "102 |     assert not fresh_transition(False, False)\n    |                                 ^^^^^\n103 |     assert not fresh_transition(True, False)\n    |\n\nboolean-positional-value-in-call: Boolean positional value in function call\n   --> tests/unit/domain/test_resume_model.py:102:40\n    |\n100 |     assert fresh_transition(False, True)\n101 |     assert not fresh_transition(True, True)\n102 |     assert not fresh_transition(False, False)\n    |                                        ^^^^^\n103 |     assert not fresh_transition(True, False)\n    |\n\nboolean-positional-value-in-call: Boolean positional value in function call\n   --> tests/unit/domain/test_resume_model.py:103:33\n    |\n101 |     assert not fresh_transition(True, True)\n102 |     assert not fresh_transition(False, False)\n103 |     assert not fresh_transition(True, False)\n    |                                 ^^^^\n\nboolean-positional-value-in-call: Boolean positional value in function call\n   --> tests/unit/domain/test_resume_model.py:103:39\n    |\n101 |     assert not fresh_transition(True, True)\n102 |     assert not fresh_transition(False, False)\n103 |     assert not fresh_transition(True, False)\n    |                                       ^^^^^\n\nboolean-positional-value-in-call: Boolean positional value in function call\n   --> tests/unit/domain/test_resume_model.py:112:29\n    |\n110 |         ResumeFacts(clock_usable=1)  # type: ignore[arg-type]\n111 |     with pytest.raises(TypeError, match=\"native bool\"):\n112 |         fresh_transition(0, True)  # type: ignore[arg-type]\n    |                             ^^^^\n\nFound 12 errors."}, "ruff-format": {"exit": 1, "seconds": 0.1, "tail": "unformatted: File would be reformatted\n  --> tests/unit/domain/test_resume_model.py:91:12\n   |\n90 |     assert evaluate_plan_gap(900, InvalidationState.NOT_CROSSED) is PlanGapDecision.RELOADABLE\n   -     assert evaluate_plan_gap(901, InvalidationState.NOT_CROSSED) is PlanGapDecision.INVALIDATED_IN_GAP\n91 +     assert (\n92 +         evaluate_plan_gap(901, InvalidationState.NOT_CROSSED) is PlanGapDecision.INVALIDATED_IN_GAP\n93 +     )\n94 |\n   |\n\n1 file would be reformatted, 1094 files already formatted"}, "mypy": {"exit": 0, "seconds": 0.8, "tail": "Success: no issues found in 1070 source files", "errors": []}, "lint-imports": {"exit": 0, "seconds": 1.4, "tail": "Contracts\n---------\n\nAnalyzed 437 files, 3609 dependencies.\n--------------------------------------\n\nAR-R-01: satellite processes never import the process core KEPT\nAR-R-01: satellite processes do not import each other KEPT\nAR-D-01: trader_domain (L0) imports no other project package KEPT\nSW-4: shim, harness, lab and the shared domain never import a database library KEPT\nAR-B-01: satellite processes and the shared domain hold no credentials KEPT\nAR-R-01: engines never import adapters KEPT\nAR-R-01: SQL lives in the store package only KEPT\nAR-B-01: credential backends stay within the admin package KEPT\nAR-D-01: core sub-packages form no import cycle KEPT\nAR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\nAR-D-08: market data imports L0 ports, never adapters, admin or config KEPT\nAR-D-06: only the transport package speaks WebSocket KEPT\nAR-T-03: keyring is not used anywhere (CRED-04) KEPT\nAR-P-04: the risk engine imports no other core package and no satellite KEPT\nAR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\nAR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\nAR-MV: the four venue adapters do not import each other KEPT\nAR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT\nAR-D-06: the Kraken adapter does not speak WebSocket itself KEPT\nAR-SB-01: the safe box imports no trader package KEPT\nAR-SB-02: no trader package imports the safe box KEPT\nAR-SB-03: outside the safe box nothing signs, seals or mails KEPT\nAR-B-01: cipher and KDF primitives stay in admin KEPT\nAR-P-05: dispatch and emergency never reach durable services or engines KEPT\nAR-P-05: protection and reconciliation never call the risk engine KEPT\nAR-P-05: only the service composes the private Binance faces KEPT\nAR-P-05: simulation and paper never reach Binance or a database KEPT\nAR-P-05: AI-facing code ends at an intent and never reaches execution KEPT\nAR-B-10: the Core brain stays within its declared import boundary KEPT\nAR-P-10: intelligence imports only its own package and L0 ports KEPT\nAR-P-10: plans import only their own package and L0 ports KEPT\nAR-P-10: only the service composes intelligence and plans KEPT\n\nContracts: 32 kept, 0 broken."}, "lock-verify": {"exit": 0, "seconds": 0.3, "tail": "lock files: OK"}}}

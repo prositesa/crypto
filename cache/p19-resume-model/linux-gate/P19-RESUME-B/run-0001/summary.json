@@ -1,0 +1,61 @@
+{
+ "label": "P19-RESUME-B",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/domain/test_resume_model.py::test_all_good_facts_resume_without_an_outage_length_rule",
+  "failed: tests/unit/domain/test_resume_model.py::test_human_trip_and_crash_loop_block"
+ ],
+ "started_utc": "2026-10-26T22:05:54.392141+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 62616,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 13.7,
+   "tail": "{\"files\": 1474, \"directories\": 153, \"skipped\": 0}",
+   "files": 1474,
+   "directories": 153,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 1.7,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 15
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/domain/test_resume_model.py::test_all_good_facts_resume_without_an_outage_length_rule",
+      "kind": "failed",
+      "fingerprint": "fcf3ee3ecce0ed9e8ee13207a278e6c8b3088ef160783e5d563296c7325bb7d6",
+      "lines": [
+       "E       AttributeError: 'ResumeFacts' object has no attribute 'allowed'"
+      ]
+     },
+     {
+      "id": "tests/unit/domain/test_resume_model.py::test_human_trip_and_crash_loop_block",
+      "kind": "failed",
+      "fingerprint": "fcf3ee3ecce0ed9e8ee13207a278e6c8b3088ef160783e5d563296c7325bb7d6",
+      "lines": [
+       "E       AttributeError: 'ResumeFacts' object has no attribute 'allowed'"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

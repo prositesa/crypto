@@ -1,0 +1,61 @@
+{
+  "owner": "Codex01a16a93 / phase9_ensemble / win-naji; autonomous SAME PR20",
+  "task": "Existing P5 E5 real safety journal runtime consumer, physical EJ/volatile/config A-B + actual DB replay",
+  "paths": {
+    "src/trader/execution/ejournal.py": {
+      "existed": false
+    },
+    "src/trader/execution/volatile.py": {
+      "existed": false
+    },
+    "src/trader/execution/emergency_config.py": {
+      "existed": false
+    },
+    "src/trader/admin/audit/replay.py": {
+      "existed": false
+    },
+    "tests/unit/execution/test_ejournal.py": {
+      "existed": false
+    },
+    "tests/unit/execution/test_emergency_config.py": {
+      "existed": false
+    },
+    "tests/unit/execution/test_ej_replay.py": {
+      "existed": false
+    },
+    "tests/unit/execution/test_journal_sink_contract.py": {
+      "existed": true,
+      "sha256": "2b1819e394d030c26584d0c427eb72922ee63836a2c922fab5911c5f4c2cf6cd"
+    },
+    "src/trader/config/keys.py": {
+      "existed": true,
+      "sha256": "60d82cd1472bde91751cc8a1310286cfe878a91a7b5dbeb63fd86991d951f85d"
+    },
+    "src/trader/config/deferred.py": {
+      "existed": true,
+      "sha256": "87f6a22cdbcfe7a0de47d1101fb30a6e5750a6cb8c5d1b6cc35f2e0834c6560f"
+    },
+    "tests/unit/config/test_journal_keys.py": {
+      "existed": false
+    },
+    "docs/evidence/step-1b/config-deferred-keys-and-bounds.md": {
+      "existed": true,
+      "sha256": "f3d244dd4d2555fd4989ffc8f2cfe4766eef5a1d04c8a90a1279b7912c45f96c"
+    },
+    "tests/architecture/rules/scope.py": {
+      "existed": true,
+      "sha256": "116043467dcf28719dc8901cf874b6148aa0dfa630d87e79a4f94295cf18db6e"
+    },
+    "tests/architecture/test_tripwires.py": {
+      "existed": true,
+      "sha256": "7a3452da5502da2ede80b70a565f05cae1f17291def99876e5296f580dafa515"
+    }
+  },
+  "limits": [
+    "No Store import in ejournal/volatile; injected accepted JournalSink only",
+    "No entry/AI/conflict fallback; no dispatch token/network/signing/authority activation",
+    "Exact Audit/EmergencyJournal SCOPE-LATER class definitions only; no credential/process/trade grants or changed bans",
+    "Existing five planned journal keys promoted from deferred, class H/AI NEVER; unchanged original numerical defaults",
+    "Root final integrated review/merge/deploy; no standalone memory/cache/new worktree"
+  ]
+}

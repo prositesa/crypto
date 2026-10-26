@@ -1,0 +1,39 @@
+{
+ "label": "P20-RELEASE-ARCH",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-26T22:26:21.261063+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 78636,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 19.2,
+   "tail": "{\"files\": 1474, \"directories\": 153, \"skipped\": 0}",
+   "files": 1474,
+   "directories": 153,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 83.5,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 105
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

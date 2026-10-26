@@ -1,0 +1,84 @@
+{
+  "new_only": [
+    "tests/unit/position/test_review_due.py"
+  ],
+  "functions": [
+    {
+      "nodeid": "tests/unit/position/test_review_due.py::test_fast_first_fill_heads_one_batch_covering_every_open_position_of_the_book",
+      "cases": 1
+    },
+    {
+      "nodeid": "tests/unit/position/test_review_due.py::test_periodic_cadence_uses_exchange_clock_and_exact_boundary",
+      "cases": 1
+    },
+    {
+      "nodeid": "tests/unit/position/test_review_due.py::test_event_dedupe_is_per_position_across_event_kinds_and_exact_at_30_minutes",
+      "cases": 1
+    },
+    {
+      "nodeid": "tests/unit/position/test_review_due.py::test_mfe_crossing_wakes_once_instead_of_every_mark_above_the_threshold",
+      "cases": 1
+    },
+    {
+      "nodeid": "tests/unit/position/test_review_due.py::test_time_stop_notice_wakes_at_fifteen_minutes_and_only_once",
+      "cases": 1
+    },
+    {
+      "nodeid": "tests/unit/position/test_review_due.py::test_fast_book_is_served_before_a_periodic_book_and_quota_never_exceeds_cap",
+      "cases": 1
+    },
+    {
+      "nodeid": "tests/unit/position/test_review_due.py::test_reply_identity_scope_and_captured_version_must_match",
+      "cases": 5
+    },
+    {
+      "nodeid": "tests/unit/position/test_review_due.py::test_late_reply_at_deadline_is_ignored_and_first_miss_is_alerted",
+      "cases": 1
+    },
+    {
+      "nodeid": "tests/unit/position/test_review_due.py::test_code_exit_and_close_progress_continue_while_review_is_waiting",
+      "cases": 1
+    },
+    {
+      "nodeid": "tests/unit/position/test_review_due.py::test_version_changed_while_call_waits_discards_old_pack_position",
+      "cases": 1
+    },
+    {
+      "nodeid": "tests/unit/position/test_review_due.py::test_lost_provider_reply_is_not_retried_after_restart",
+      "cases": 1
+    },
+    {
+      "nodeid": "tests/unit/position/test_review_due.py::test_intake_delivery_recovery_keeps_the_same_id_and_never_repeats_provider_call",
+      "cases": 1
+    },
+    {
+      "nodeid": "tests/unit/position/test_review_due.py::test_journal_failure_prevents_prepare_or_call",
+      "cases": 1
+    },
+    {
+      "nodeid": "tests/unit/position/test_review_due.py::test_first_missed_cycle_alerts_once_until_a_success_then_a_new_outage",
+      "cases": 1
+    },
+    {
+      "nodeid": "tests/unit/position/test_review_due.py::test_unavailable_real_review_schema_refuses_without_a_provider_call",
+      "cases": 1
+    },
+    {
+      "nodeid": "tests/unit/position/test_review_due.py::test_ordered_source_cursor_prevents_duplicate_events_and_reopening_a_closed_trade",
+      "cases": 1
+    },
+    {
+      "nodeid": "tests/unit/position/test_review_due.py::test_snapshot_values_do_not_alias_frozen_queue_or_store_values",
+      "cases": 1
+    },
+    {
+      "nodeid": "tests/unit/position/test_review_due.py::test_clock_regression_rejects_before_call",
+      "cases": 1
+    },
+    {
+      "nodeid": "tests/unit/position/test_review_due.py::test_lab_and_simulation_do_not_enter_the_provider_review_queue",
+      "cases": 2
+    }
+  ],
+  "literal_native_candidates": 24
+}

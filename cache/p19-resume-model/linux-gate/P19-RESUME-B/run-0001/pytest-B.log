@@ -1,0 +1,49 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/domain/test_resume_model.py
+F........F.......                                                        [100%]
+=================================== FAILURES ===================================
+___________ test_all_good_facts_resume_without_an_outage_length_rule ___________
+
+    def test_all_good_facts_resume_without_an_outage_length_rule() -> None:
+        facts = ResumeFacts(
+            reconciliation_clean=True,
+            positions_verified=True,
+            clock_usable=True,
+            quick_check_ok=True,
+            emergency_journal_merged=True,
+            same_limit_set=True,
+            same_account=True,
+            same_key=True,
+            crashes_in_hour=10,
+        )
+        assert evaluate_resume(facts) == ResumeDecision(allowed=True, reasons=(), urgent=False)
+>       assert evaluate_resume(replace(facts, crashes_in_hour=10).allowed)
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ResumeFacts' object has no attribute 'allowed'
+
+tests/unit/domain/test_resume_model.py:36: AttributeError
+_____________________ test_human_trip_and_crash_loop_block _____________________
+
+    def test_human_trip_and_crash_loop_block() -> None:
+        good = ResumeFacts(
+            reconciliation_clean=True,
+            positions_verified=True,
+            clock_usable=True,
+            quick_check_ok=True,
+            emergency_journal_merged=True,
+            same_limit_set=True,
+            same_account=True,
+            same_key=True,
+        )
+>       assert evaluate_resume(replace(good, human_trip_pending=True).allowed) is False
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'ResumeFacts' object has no attribute 'allowed'
+
+tests/unit/domain/test_resume_model.py:81: AttributeError
+=========================== short test summary info ============================
+FAILED tests/unit/domain/test_resume_model.py::test_all_good_facts_resume_without_an_outage_length_rule
+FAILED tests/unit/domain/test_resume_model.py::test_human_trip_and_crash_loop_block
+2 failed, 15 passed in 0.06s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T22:05:54.392141+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 62616, "steps": {"snapshot": {"exit": 0, "seconds": 13.7, "tail": "{\"files\": 1474, \"directories\": 153, \"skipped\": 0}", "files": 1474, "directories": 153, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 15}, "deselected": 0, "failures": [{"id": "tests/unit/domain/test_resume_model.py::test_all_good_facts_resume_without_an_outage_length_rule", "kind": "failed", "fingerprint": "fcf3ee3ecce0ed9e8ee13207a278e6c8b3088ef160783e5d563296c7325bb7d6", "lines": ["E       AttributeError: 'ResumeFacts' object has no attribute 'allowed'"]}, {"id": "tests/unit/domain/test_resume_model.py::test_human_trip_and_crash_loop_block", "kind": "failed", "fingerprint": "fcf3ee3ecce0ed9e8ee13207a278e6c8b3088ef160783e5d563296c7325bb7d6", "lines": ["E       AttributeError: 'ResumeFacts' object has no attribute 'allowed'"]}], "skips": {}}}}}

@@ -1,0 +1,297 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== ruff-check: ruff check .
+error-suffix-on-exception-name: Exception name `ReleaseRefusal` should be named with an Error suffix
+  --> src/trader_domain/release_model.py:67:7
+   |
+67 | class ReleaseRefusal(ValueError):
+   |       ^^^^^^^^^^^^^^
+68 |     def __init__(self, code: ReleaseRefusalCode) -> None:
+69 |         self.code = code
+   |
+
+boolean-type-hint-positional-argument: Boolean-typed positional argument in function definition
+   --> src/trader_domain/release_model.py:167:5
+    |
+165 |     progress: ReleaseProgress,
+166 |     gate: ReleaseGate,
+167 |     passed: bool,
+    |     ^^^^^^
+168 |     previous_schema_supported: bool,
+169 |     crashes_in_10m: int,
+    |
+
+boolean-type-hint-positional-argument: Boolean-typed positional argument in function definition
+   --> src/trader_domain/release_model.py:168:5
+    |
+166 |     gate: ReleaseGate,
+167 |     passed: bool,
+168 |     previous_schema_supported: bool,
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+169 |     crashes_in_10m: int,
+170 | ) -> ReleaseProgress:
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+  --> tests/unit/domain/test_release_model.py:60:47
+   |
+58 |     progress = begin_activation(ReleaseFacts(live_authorized=True, update_hold=True))
+59 |     for gate in ReleaseGate:
+60 |         progress = apply_gate(progress, gate, True, True, 0)
+   |                                               ^^^^
+61 |     assert progress.state is ReleaseState.ACTIVE
+62 |     assert progress.next_gate is None
+   |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+  --> tests/unit/domain/test_release_model.py:60:53
+   |
+58 |     progress = begin_activation(ReleaseFacts(live_authorized=True, update_hold=True))
+59 |     for gate in ReleaseGate:
+60 |         progress = apply_gate(progress, gate, True, True, 0)
+   |                                                     ^^^^
+61 |     assert progress.state is ReleaseState.ACTIVE
+62 |     assert progress.next_gate is None
+   |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+  --> tests/unit/domain/test_release_model.py:70:46
+   |
+68 |     progress = begin_activation(ReleaseFacts())
+69 |     with pytest.raises(ReleaseRefusal, match=ReleaseRefusalCode.GATE_ORDER.value):
+70 |         apply_gate(progress, ReleaseGate.G2, True, True, 0)
+   |                                              ^^^^
+71 |     progress = replace(progress, state=ReleaseState.ACTIVE, next_gate=None)
+72 |     with pytest.raises(ReleaseRefusal, match=ReleaseRefusalCode.ACTIVATION_STATE.value):
+   |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+  --> tests/unit/domain/test_release_model.py:70:52
+   |
+68 |     progress = begin_activation(ReleaseFacts())
+69 |     with pytest.raises(ReleaseRefusal, match=ReleaseRefusalCode.GATE_ORDER.value):
+70 |         apply_gate(progress, ReleaseGate.G2, True, True, 0)
+   |                                                    ^^^^
+71 |     progress = replace(progress, state=ReleaseState.ACTIVE, next_gate=None)
+72 |     with pytest.raises(ReleaseRefusal, match=ReleaseRefusalCode.ACTIVATION_STATE.value):
+   |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+  --> tests/unit/domain/test_release_model.py:73:46
+   |
+71 |     progress = replace(progress, state=ReleaseState.ACTIVE, next_gate=None)
+72 |     with pytest.raises(ReleaseRefusal, match=ReleaseRefusalCode.ACTIVATION_STATE.value):
+73 |         apply_gate(progress, ReleaseGate.G1, True, True, 0)
+   |                                              ^^^^
+
+boolean-positional-value-in-call: Boolean positional value in function call
+  --> tests/unit/domain/test_release_model.py:73:52
+   |
+71 |     progress = replace(progress, state=ReleaseState.ACTIVE, next_gate=None)
+72 |     with pytest.raises(ReleaseRefusal, match=ReleaseRefusalCode.ACTIVATION_STATE.value):
+73 |         apply_gate(progress, ReleaseGate.G1, True, True, 0)
+   |                                                    ^^^^
+
+boolean-positional-value-in-call: Boolean positional value in function call
+  --> tests/unit/domain/test_release_model.py:81:51
+   |
+79 |     for gate in ReleaseGate:
+80 |         if gate is failed_gate:
+81 |             progress = apply_gate(progress, gate, False, True, 0)
+   |                                                   ^^^^^
+82 |             break
+83 |         progress = apply_gate(progress, gate, True, True, 0)
+   |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+  --> tests/unit/domain/test_release_model.py:81:58
+   |
+79 |     for gate in ReleaseGate:
+80 |         if gate is failed_gate:
+81 |             progress = apply_gate(progress, gate, False, True, 0)
+   |                                                          ^^^^
+82 |             break
+83 |         progress = apply_gate(progress, gate, True, True, 0)
+   |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+  --> tests/unit/domain/test_release_model.py:83:47
+   |
+81 |             progress = apply_gate(progress, gate, False, True, 0)
+82 |             break
+83 |         progress = apply_gate(progress, gate, True, True, 0)
+   |                                               ^^^^
+84 |     assert progress.state is ReleaseState.ROLLED_BACK
+85 |     assert progress.next_gate is None
+   |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+  --> tests/unit/domain/test_release_model.py:83:53
+   |
+81 |             progress = apply_gate(progress, gate, False, True, 0)
+82 |             break
+83 |         progress = apply_gate(progress, gate, True, True, 0)
+   |                                                     ^^^^
+84 |     assert progress.state is ReleaseState.ROLLED_BACK
+85 |     assert progress.next_gate is None
+   |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+  --> tests/unit/domain/test_release_model.py:90:53
+   |
+88 | def test_schema_refusal_is_stuck_safe() -> None:
+89 |     progress = begin_activation(ReleaseFacts())
+90 |     progress = apply_gate(progress, ReleaseGate.G1, False, False, 0)
+   |                                                     ^^^^^
+91 |     assert progress.state is ReleaseState.STUCK_SAFE
+   |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+  --> tests/unit/domain/test_release_model.py:90:60
+   |
+88 | def test_schema_refusal_is_stuck_safe() -> None:
+89 |     progress = begin_activation(ReleaseFacts())
+90 |     progress = apply_gate(progress, ReleaseGate.G1, False, False, 0)
+   |                                                            ^^^^^
+91 |     assert progress.state is ReleaseState.STUCK_SAFE
+   |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests/unit/domain/test_release_model.py:99:47
+    |
+ 97 |         if gate is ReleaseGate.G8:
+ 98 |             break
+ 99 |         progress = apply_gate(progress, gate, True, True, 0)
+    |                                               ^^^^
+100 |     rolled = apply_gate(progress, ReleaseGate.G8, True, True, 3)
+101 |     assert rolled.state is ReleaseState.ROLLED_BACK
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests/unit/domain/test_release_model.py:99:53
+    |
+ 97 |         if gate is ReleaseGate.G8:
+ 98 |             break
+ 99 |         progress = apply_gate(progress, gate, True, True, 0)
+    |                                                     ^^^^
+100 |     rolled = apply_gate(progress, ReleaseGate.G8, True, True, 3)
+101 |     assert rolled.state is ReleaseState.ROLLED_BACK
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests/unit/domain/test_release_model.py:100:51
+    |
+ 98 |             break
+ 99 |         progress = apply_gate(progress, gate, True, True, 0)
+100 |     rolled = apply_gate(progress, ReleaseGate.G8, True, True, 3)
+    |                                                   ^^^^
+101 |     assert rolled.state is ReleaseState.ROLLED_BACK
+102 |     active = apply_gate(progress, ReleaseGate.G8, True, True, 2)
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests/unit/domain/test_release_model.py:100:57
+    |
+ 98 |             break
+ 99 |         progress = apply_gate(progress, gate, True, True, 0)
+100 |     rolled = apply_gate(progress, ReleaseGate.G8, True, True, 3)
+    |                                                         ^^^^
+101 |     assert rolled.state is ReleaseState.ROLLED_BACK
+102 |     active = apply_gate(progress, ReleaseGate.G8, True, True, 2)
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests/unit/domain/test_release_model.py:102:51
+    |
+100 |     rolled = apply_gate(progress, ReleaseGate.G8, True, True, 3)
+101 |     assert rolled.state is ReleaseState.ROLLED_BACK
+102 |     active = apply_gate(progress, ReleaseGate.G8, True, True, 2)
+    |                                                   ^^^^
+103 |     assert active.state is ReleaseState.ACTIVE
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests/unit/domain/test_release_model.py:102:57
+    |
+100 |     rolled = apply_gate(progress, ReleaseGate.G8, True, True, 3)
+101 |     assert rolled.state is ReleaseState.ROLLED_BACK
+102 |     active = apply_gate(progress, ReleaseGate.G8, True, True, 2)
+    |                                                         ^^^^
+103 |     assert active.state is ReleaseState.ACTIVE
+    |
+
+Found 21 errors.
+===== ruff-format: ruff format --check .
+unformatted: File would be reformatted
+   --> src/trader_domain/release_model.py:180:17
+    |
+179 |     if not passed or (gate is ReleaseGate.G8 and crashes_in_10m >= CRASH_ROLLBACK_LIMIT):
+    -         state = (
+    -             ReleaseState.ROLLED_BACK
+    -             if previous_schema_supported
+    -             else ReleaseState.STUCK_SAFE
+    -         )
+180 +         state = ReleaseState.ROLLED_BACK if previous_schema_supported else ReleaseState.STUCK_SAFE
+181 |         return replace(progress, state=state, next_gate=None)
+    |
+
+1 file would be reformatted, 1094 files already formatted
+===== mypy: mypy --strict
+Success: no issues found in 1070 source files
+===== lint-imports: lint-imports --cache-dir .cache/import-linter-linux
+
+╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐
+╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │
+ ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗
+ ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝
+╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║
+╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝
+  └──▶║║                    ▲ 
+      ╚╝────────────────────┘
+
+
+---------
+Contracts
+---------
+
+Analyzed 437 files, 3610 dependencies.
+--------------------------------------
+
+AR-R-01: satellite processes never import the process core KEPT
+AR-R-01: satellite processes do not import each other KEPT
+AR-D-01: trader_domain (L0) imports no other project package KEPT
+SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+AR-R-01: engines never import adapters KEPT
+AR-R-01: SQL lives in the store package only KEPT
+AR-B-01: credential backends stay within the admin package KEPT
+AR-D-01: core sub-packages form no import cycle KEPT
+AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+AR-D-06: only the transport package speaks WebSocket KEPT
+AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+AR-P-04: the risk engine imports no other core package and no satellite KEPT
+AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT
+AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT
+AR-MV: the four venue adapters do not import each other KEPT
+AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT
+AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT
+AR-SB-01: the safe box imports no trader package KEPT
+AR-SB-02: no trader package imports the safe box KEPT
+AR-SB-03: outside the safe box nothing signs, seals or mails KEPT
+AR-B-01: cipher and KDF primitives stay in admin KEPT
+AR-P-05: dispatch and emergency never reach durable services or engines KEPT
+AR-P-05: protection and reconciliation never call the risk engine KEPT
+AR-P-05: only the service composes the private Binance faces KEPT
+AR-P-05: simulation and paper never reach Binance or a database KEPT
+AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT
+AR-B-10: the Core brain stays within its declared import boundary KEPT
+AR-P-10: intelligence imports only its own package and L0 ports KEPT
+AR-P-10: plans import only their own package and L0 ports KEPT
+AR-P-10: only the service composes intelligence and plans KEPT
+
+Contracts: 32 kept, 0 broken.
+===== lock-verify: python -I scripts/lock.py verify
+lock files: OK
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T22:09:16.278638+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 159592, "steps": {"snapshot": {"exit": 0, "seconds": 18.7, "tail": "{\"files\": 1474, \"directories\": 153, \"skipped\": 0}", "files": 1474, "directories": 153, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "ruff-check": {"exit": 1, "seconds": 0.2, "tail": " 98 |             break\n 99 |         progress = apply_gate(progress, gate, True, True, 0)\n100 |     rolled = apply_gate(progress, ReleaseGate.G8, True, True, 3)\n    |                                                   ^^^^\n101 |     assert rolled.state is ReleaseState.ROLLED_BACK\n102 |     active = apply_gate(progress, ReleaseGate.G8, True, True, 2)\n    |\n\nboolean-positional-value-in-call: Boolean positional value in function call\n   --> tests/unit/domain/test_release_model.py:100:57\n    |\n 98 |             break\n 99 |         progress = apply_gate(progress, gate, True, True, 0)\n100 |     rolled = apply_gate(progress, ReleaseGate.G8, True, True, 3)\n    |                                                         ^^^^\n101 |     assert rolled.state is ReleaseState.ROLLED_BACK\n102 |     active = apply_gate(progress, ReleaseGate.G8, True, True, 2)\n    |\n\nboolean-positional-value-in-call: Boolean positional value in function call\n   --> tests/unit/domain/test_release_model.py:102:51\n    |\n100 |     rolled = apply_gate(progress, ReleaseGate.G8, True, True, 3)\n101 |     assert rolled.state is ReleaseState.ROLLED_BACK\n102 |     active = apply_gate(progress, ReleaseGate.G8, True, True, 2)\n    |                                                   ^^^^\n103 |     assert active.state is ReleaseState.ACTIVE\n    |\n\nboolean-positional-value-in-call: Boolean positional value in function call\n   --> tests/unit/domain/test_release_model.py:102:57\n    |\n100 |     rolled = apply_gate(progress, ReleaseGate.G8, True, True, 3)\n101 |     assert rolled.state is ReleaseState.ROLLED_BACK\n102 |     active = apply_gate(progress, ReleaseGate.G8, True, True, 2)\n    |                                                         ^^^^\n103 |     assert active.state is ReleaseState.ACTIVE\n    |\n\nFound 21 errors."}, "ruff-format": {"exit": 1, "seconds": 0.1, "tail": "unformatted: File would be reformatted\n   --> src/trader_domain/release_model.py:180:17\n    |\n179 |     if not passed or (gate is ReleaseGate.G8 and crashes_in_10m >= CRASH_ROLLBACK_LIMIT):\n    -         state = (\n    -             ReleaseState.ROLLED_BACK\n    -             if previous_schema_supported\n    -             else ReleaseState.STUCK_SAFE\n    -         )\n180 +         state = ReleaseState.ROLLED_BACK if previous_schema_supported else ReleaseState.STUCK_SAFE\n181 |         return replace(progress, state=state, next_gate=None)\n    |\n\n1 file would be reformatted, 1094 files already formatted"}, "mypy": {"exit": 0, "seconds": 1.0, "tail": "Success: no issues found in 1070 source files", "errors": []}, "lint-imports": {"exit": 0, "seconds": 1.7, "tail": "Contracts\n---------\n\nAnalyzed 437 files, 3610 dependencies.\n--------------------------------------\n\nAR-R-01: satellite processes never import the process core KEPT\nAR-R-01: satellite processes do not import each other KEPT\nAR-D-01: trader_domain (L0) imports no other project package KEPT\nSW-4: shim, harness, lab and the shared domain never import a database library KEPT\nAR-B-01: satellite processes and the shared domain hold no credentials KEPT\nAR-R-01: engines never import adapters KEPT\nAR-R-01: SQL lives in the store package only KEPT\nAR-B-01: credential backends stay within the admin package KEPT\nAR-D-01: core sub-packages form no import cycle KEPT\nAR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\nAR-D-08: market data imports L0 ports, never adapters, admin or config KEPT\nAR-D-06: only the transport package speaks WebSocket KEPT\nAR-T-03: keyring is not used anywhere (CRED-04) KEPT\nAR-P-04: the risk engine imports no other core package and no satellite KEPT\nAR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\nAR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\nAR-MV: the four venue adapters do not import each other KEPT\nAR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT\nAR-D-06: the Kraken adapter does not speak WebSocket itself KEPT\nAR-SB-01: the safe box imports no trader package KEPT\nAR-SB-02: no trader package imports the safe box KEPT\nAR-SB-03: outside the safe box nothing signs, seals or mails KEPT\nAR-B-01: cipher and KDF primitives stay in admin KEPT\nAR-P-05: dispatch and emergency never reach durable services or engines KEPT\nAR-P-05: protection and reconciliation never call the risk engine KEPT\nAR-P-05: only the service composes the private Binance faces KEPT\nAR-P-05: simulation and paper never reach Binance or a database KEPT\nAR-P-05: AI-facing code ends at an intent and never reaches execution KEPT\nAR-B-10: the Core brain stays within its declared import boundary KEPT\nAR-P-10: intelligence imports only its own package and L0 ports KEPT\nAR-P-10: plans import only their own package and L0 ports KEPT\nAR-P-10: only the service composes intelligence and plans KEPT\n\nContracts: 32 kept, 0 broken."}, "lock-verify": {"exit": 0, "seconds": 0.4, "tail": "lock files: OK"}}}

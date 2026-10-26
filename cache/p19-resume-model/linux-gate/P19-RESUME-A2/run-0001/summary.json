@@ -1,0 +1,39 @@
+{
+ "label": "P19-RESUME-A2",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-26T22:08:25.824011+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 61984,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 18.1,
+   "tail": "{\"files\": 1474, \"directories\": 153, \"skipped\": 0}",
+   "files": 1474,
+   "directories": 153,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.0,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 17
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

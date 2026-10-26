@@ -1,0 +1,156 @@
+{
+  "schema": "l8-recorded-positive0-independent-actual-evidence-review-v1",
+  "reviewer": "/root/linux_final_review/e1_contract_spotcheck",
+  "disposition": "ACTUAL_BOUNDED_UID0_WITNESS_ACCEPTED_ZERO_FINDINGS",
+  "findings": [],
+  "review_scope": "Actual execution evidence and reviewed wrapper/launcher method only. Earlier helper47a was authored by this reviewer, so this is not a new independent source review of that helper.",
+  "source": {
+    "head": "d1d68befe251d25566c3e86b5fa5d0e126c7085c",
+    "file_count": 1453,
+    "manifest_sha256": "518c3945d0d9add5bd3aa6c0aded6c7438a38798b36b6fef508be5992aba0e16",
+    "zip_sha256": "08d8559516b05329883ad7b3014fe138e75494d56f5e867c855cde556d996802",
+    "helper_sha256": "47a190f1907a09130ed611dade0a3faf075bbd0343f92233eb90b376a7cb2986"
+  },
+  "pins": {
+    "prior_method_review": "37b4cab22ec25693cb1341a6ee4ea45b561ee2312a57c5fc6803406dec6ce523",
+    "result": "b920c39daa33633b1dcb77a2f841fb79b4cbc4b089409b93dd5f8aadd8531405",
+    "witness": "950d562d3cb2f22bf03a9f1b9c66ad8cf69a8ac9da3be6195546a3fc7c11508e",
+    "raw_log": "4b89b07e54386575b9a47f5c6db8a469c19b3cfff7bc1d6ec0aa1b82748b9f3e",
+    "selection": "bbc9086ab82daf87a909412963459a21585c98bd53c66e47e9524504379e6cee",
+    "raw_outputs": {
+      "native-output\\private-after.json": "2c95b015648d47b70b3cacf7335a78a2873f160e30e5c79d42640a2997505a6c",
+      "native-output\\private-before.json": "2c95b015648d47b70b3cacf7335a78a2873f160e30e5c79d42640a2997505a6c",
+      "native-output\\private-inventory-result.json": "4cbbf09b7fb215457e1030cd3b209fbe1178cc7f766e0247b2adecc5ee84ea6a",
+      "native-output\\witness.json": "5b44f6cc1e7e37b803f60f47b27cccca92248a4854d0ba30aa25583f50764acc",
+      "native-witness.json": "950d562d3cb2f22bf03a9f1b9c66ad8cf69a8ac9da3be6195546a3fc7c11508e",
+      "plan.json": "5eb087ad1646d6443d5c524159a984adc2ca30ee5ea087b18401179a001ef571",
+      "run.log": "4b89b07e54386575b9a47f5c6db8a469c19b3cfff7bc1d6ec0aa1b82748b9f3e",
+      "selection.json": "bbc9086ab82daf87a909412963459a21585c98bd53c66e47e9524504379e6cee",
+      "source-after.json": "ce38debb4ddfe5f5e2be09fd2cc39da95213f23f5ae4d59a5fc088df78c26b67",
+      "source-before.json": "ce38debb4ddfe5f5e2be09fd2cc39da95213f23f5ae4d59a5fc088df78c26b67"
+    },
+    "method_bindings": {
+      "ZIP": "08d8559516b05329883ad7b3014fe138e75494d56f5e867c855cde556d996802",
+      "common": "4820e7754f17d94c82358debd37f1b655877caa7573cfac1bc7b2512a095e32c",
+      "fixture": "6451cd8ccdbf814c0e56aa55ebce54c5e042a6d721631320c68085d0b86080f0",
+      "launcher": "2df2bd17b4d1167134edd95c5bea3fca62d6ec778ba9640dd29270e5c7f6cd00",
+      "manifest": "518c3945d0d9add5bd3aa6c0aded6c7438a38798b36b6fef508be5992aba0e16",
+      "plan": "dda692cfd642fb6279511b27334391f054841247f8cc3cbe8284112a338e900b",
+      "ready": "825968e2b0413aa5450710cfed903e107636bcd9543a485148ccdb4813eb28ff"
+    }
+  },
+  "actual_results": {
+    "outer_exit": 0,
+    "container_exit": 0,
+    "snapshot_install_run_exits": [
+      0,
+      0,
+      0
+    ],
+    "snapshot_files": 1453,
+    "snapshot_skipped": 0,
+    "positive_count": 1,
+    "native_pid": 14,
+    "pid_namespace": 4026532385,
+    "actual_uid_before": 0,
+    "actual_uid_after": 0,
+    "resuid": "Reviewed immutable wrapper asserted actual os.getresuid()==(0,0,0) before and after actual helper, runexit0",
+    "helper_calls": 1,
+    "body_observations": [
+      {
+        "ask": "82784.40",
+        "ask_qty": "4.013",
+        "bid": "82784.30",
+        "bid_qty": "10.565",
+        "event_ms": 1791619656426,
+        "phase": "HUB_FIRST",
+        "second": false,
+        "source": "STREAM",
+        "symbol": "BTCUSDT",
+        "tx_ms": 1791619656426,
+        "update_id": 11781076673682,
+        "venue_tag": 1
+      },
+      {
+        "ask": "82784.4",
+        "ask_qty": "4.013",
+        "bid": "82784.3",
+        "bid_qty": "10.565",
+        "event_ms": 1791619656426,
+        "phase": "SOCKET_SNAPSHOT",
+        "second": false,
+        "source": "STREAM",
+        "symbol": "BTCUSDT",
+        "tx_ms": 1791619656426,
+        "update_id": 11781076673682,
+        "venue_tag": 1
+      },
+      {
+        "ask": "82784.4",
+        "ask_qty": "3.944",
+        "bid": "82784.3",
+        "bid_qty": "10.88",
+        "event_ms": 1791619661438,
+        "phase": "SOCKET_STREAM",
+        "second": true,
+        "source": "STREAM",
+        "symbol": "BTCUSDT",
+        "tx_ms": 1791619661438,
+        "update_id": 11781077016503,
+        "venue_tag": 1
+      },
+      {
+        "ask": "82784.4",
+        "ask_qty": "4.013",
+        "bid": "82784.3",
+        "bid_qty": "10.565",
+        "event_ms": 1791619656426,
+        "phase": "SOCKET_SNAPSHOT_IMMUTABLE",
+        "second": false,
+        "source": "STREAM",
+        "symbol": "BTCUSDT",
+        "tx_ms": 1791619656426,
+        "update_id": 11781076673682,
+        "venue_tag": 1
+      }
+    ],
+    "inner_machine": "x86_64",
+    "inner_python": "3.14.8",
+    "max_rss_kib": 167016,
+    "extra_pending_tasks": [],
+    "extra_owned_fds": {},
+    "outer_extra_owned_fds": {},
+    "loop_errors": [],
+    "observer_errors": [],
+    "error_logs": [],
+    "socket_absent": true,
+    "private_inventory_count": 1453,
+    "private_inventory_before_after_exact": true,
+    "original_observer_bytecode_sha256": "c1866c42d1f85b8d84dd44575b931f37d1002385ebcbb0315e8b7de1c8f7d2f4",
+    "observer_bytecode_independently_recompiled_without_execution_matches": true
+  },
+  "independent_verification": [
+    "All10 raw hashes and all1453 actual source files rehashed; source beforeafter maps exactmanifest, sourceZIP/manifest pins exact, original native witnessfile equals hostcopy and unique rawJSON terminal; exact officialgate result marker equals inner summary.",
+    "Five actual module origins bind frozen helper/recording/CoreServer/nativewiring/session; original fixture/ready/plan/common pins bound. Saved sortedplan bytes are separately rawpinned and parsed object exactly equals reviewed preparationplan.",
+    "Independent gzip read selected exact fstream/public !bookTicker BTCUSDT rows1012/6015ms, updateIDs11781076673682/11781077016503 and nativeE/T1791619656426/1791619661438. All observed values numerically match the publiccapture and four expected observations.",
+    "Decimal serialization drops trailingzeros on wire (82784.30->82784.3,10.880->10.88) as allowed by reviewed numeric equality contract. First socket snapshot and final immutablecopy retain exactly the same representation and fields. No invented scale invariant.",
+    "Initial readback checker used a broader allbookTicker filter and exactstring Decimal comparison; those review assumptions were corrected against actual original link/stream contract. Focused correctfilter/numeric readback errors0; no product/source change or native replay.",
+    "Runtime trueUID0/profile originalcode return observations proves the bounded helperbranch, not a donated peer/readiness bool. Captured log exactly1/2frames/original timestamps; actualCoreHealth origin behavior remains unchanged.",
+    "Actual fullimageb04 beforeafter exact; createargs networknone/user0:0/4g/unchanged6slots/noCPUlimit/pullnever; onlysource+fixture+planRO/narrowoutputRW/anonymousscratch/8MiB0700tmpfs mounts, no privileged/capadd/privatehost credentials mount."
+  ],
+  "recording_integrity": {
+    "file_sha256": "49e48b440eccde529d1c72ebaece4105f505595e21b70c0cae5d5569b8399bb9",
+    "file_before_after_exact": true,
+    "semantic_sha256": "944a9f152804fb9b3339478f8cdcb4610fcf5eceb01ecc2038657aeaebdc4859",
+    "semantic_before_after_exact": true
+  },
+  "acceptance_scope": "One actual UID0 recorded TCP/WS -> nativewiring/MarketHub -> realAF_UNIX snapshot+subscription witness inside one container. OrdinaryUID1000 negative remains separate; genuine Core1001 peer6 remains separate.",
+  "limits": [
+    "No independent source review credit for this reviewers authored helper.",
+    "No freshness/READY/route/account/provider/LIVE/crosscontainer/productionCore1001/router/fullL8/Phase6 acceptance.",
+    "Original October10E/T and two controlledframes only; no originalarrivalspacing claim.",
+    "No test/native/Docker/source/Git actions by reviewer; actual ROOT79633 terminal is reused."
+  ],
+  "review_native_runs": 0,
+  "L8_or_Phase6_accepted": false
+}

@@ -24,69 +24,35 @@ A check id matches ``^[A-Za-z0-9][A-Za-z0-9._-]{1,63}$`` and never contains symb
 of a book check is in its ``observed``; its id carries the position in the watch set).
 """
 
-from trader.sys.marketcheck.checks_data import (
-    book_checks,
-    check_book_top,
-    check_breadth,
-    check_candles,
-    check_mark,
-    check_price,
-    check_pu_chain,
-    check_top_crosscheck,
-)
-from trader.sys.marketcheck.checks_hub import (
-    check_clock,
-    check_counters,
-    check_latency,
-    check_loop_lag,
-    check_ready,
-    check_reconcile,
-    check_reconnects,
-    check_rest_rtt,
-    check_resume,
-    check_watch,
-)
-from trader.sys.marketcheck.checks_listing import (
-    check_listing_cross,
-    check_listing_families,
-    check_listing_parse,
-)
-from trader.sys.marketcheck.checks_streams import (
-    check_stream_control,
-    feed_checks,
-    route_checks,
-)
-from trader.sys.marketcheck.facts import MarketFacts
-from trader.sys.preflight.model import CheckResult
-from trader_domain.contract_family import ContractVenue
+# Static compatibility exports; the implementation lives under trader.admin.ctl.
 
-
-def all_checks(facts: MarketFacts) -> tuple[CheckResult, ...]:
-    """Every check of the market check on ``facts``, in the order of the report."""
-    return (
-        check_ready(facts),
-        check_watch(facts),
-        check_clock(facts),
-        check_listing_parse(facts),
-        check_listing_families(facts),
-        check_listing_cross(facts, ContractVenue.USD_M),
-        check_listing_cross(facts, ContractVenue.COIN_M),
-        *route_checks(facts),
-        check_stream_control(facts),
-        *feed_checks(facts),
-        check_mark(facts),
-        check_book_top(facts),
-        check_price(facts),
-        *book_checks(facts),
-        check_pu_chain(facts),
-        check_top_crosscheck(facts),
-        check_candles(facts),
-        check_latency(facts),
-        check_rest_rtt(facts),
-        check_loop_lag(facts),
-        check_reconnects(facts),
-        check_resume(facts),
-        check_reconcile(facts),
-        check_counters(facts),
-        check_breadth(facts),
-    )
+from trader.admin.ctl.marketcheck.checks import (
+    all_checks as all_checks,
+)
+from trader.sys.marketcheck.checks_data import book_checks as book_checks
+from trader.sys.marketcheck.checks_data import check_book_top as check_book_top
+from trader.sys.marketcheck.checks_data import check_breadth as check_breadth
+from trader.sys.marketcheck.checks_data import check_candles as check_candles
+from trader.sys.marketcheck.checks_data import check_mark as check_mark
+from trader.sys.marketcheck.checks_data import check_price as check_price
+from trader.sys.marketcheck.checks_data import check_pu_chain as check_pu_chain
+from trader.sys.marketcheck.checks_data import check_top_crosscheck as check_top_crosscheck
+from trader.sys.marketcheck.checks_hub import check_clock as check_clock
+from trader.sys.marketcheck.checks_hub import check_counters as check_counters
+from trader.sys.marketcheck.checks_hub import check_latency as check_latency
+from trader.sys.marketcheck.checks_hub import check_loop_lag as check_loop_lag
+from trader.sys.marketcheck.checks_hub import check_ready as check_ready
+from trader.sys.marketcheck.checks_hub import check_reconcile as check_reconcile
+from trader.sys.marketcheck.checks_hub import check_reconnects as check_reconnects
+from trader.sys.marketcheck.checks_hub import check_rest_rtt as check_rest_rtt
+from trader.sys.marketcheck.checks_hub import check_resume as check_resume
+from trader.sys.marketcheck.checks_hub import check_watch as check_watch
+from trader.sys.marketcheck.checks_listing import check_listing_cross as check_listing_cross
+from trader.sys.marketcheck.checks_listing import check_listing_families as check_listing_families
+from trader.sys.marketcheck.checks_listing import check_listing_parse as check_listing_parse
+from trader.sys.marketcheck.checks_streams import check_stream_control as check_stream_control
+from trader.sys.marketcheck.checks_streams import feed_checks as feed_checks
+from trader.sys.marketcheck.checks_streams import route_checks as route_checks
+from trader.sys.marketcheck.facts import MarketFacts as MarketFacts
+from trader.sys.preflight.model import CheckResult as CheckResult
+from trader_domain.contract_family import ContractVenue as ContractVenue

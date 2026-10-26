@@ -22,22 +22,20 @@ The report is the ``PreflightReport`` of Phase 2: PASS, WARN, FAIL, UNKNOWN; UNK
 pass and stops the report like FAIL (exit code 3 in the ctl).
 """
 
-from trader.sys.marketcheck.checks import all_checks
-from trader.sys.marketcheck.facts import (
-    CellKind,
-    ConnectionFacts,
-    MarketFacts,
-    ProbeCell,
-    RestRead,
-    WatchFacts,
-)
-from trader.sys.marketcheck.report import evaluate_market_check
-from trader.sys.marketcheck.runner import (
-    CheckPlan,
-    CheckRuntime,
-    collect_market_facts,
-    run_market_check,
-)
+# Static compatibility exports; the implementation lives under trader.admin.ctl.
+
+from trader.sys.marketcheck.checks import all_checks as all_checks
+from trader.sys.marketcheck.facts import CellKind as CellKind
+from trader.sys.marketcheck.facts import ConnectionFacts as ConnectionFacts
+from trader.sys.marketcheck.facts import MarketFacts as MarketFacts
+from trader.sys.marketcheck.facts import ProbeCell as ProbeCell
+from trader.sys.marketcheck.facts import RestRead as RestRead
+from trader.sys.marketcheck.facts import WatchFacts as WatchFacts
+from trader.sys.marketcheck.report import evaluate_market_check as evaluate_market_check
+from trader.sys.marketcheck.runner import CheckPlan as CheckPlan
+from trader.sys.marketcheck.runner import CheckRuntime as CheckRuntime
+from trader.sys.marketcheck.runner import collect_market_facts as collect_market_facts
+from trader.sys.marketcheck.runner import run_market_check as run_market_check
 
 __all__ = [
     "CellKind",

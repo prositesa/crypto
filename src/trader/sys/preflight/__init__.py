@@ -22,21 +22,22 @@ change the verdict, which is why the verdict is never "the account is ready", on
 passed".
 """
 
-from trader.sys.preflight.facts import (
-    ExchangeFacts,
-    PublicFacts,
-    ReadFailure,
-    StatusOptions,
-)
-from trader.sys.preflight.model import (
-    CheckResult,
-    CheckStatus,
-    NotVerified,
-    PreflightReport,
-    ProbeAnswer,
-    ProbeResult,
-)
-from trader.sys.preflight.runner import PublicRun, StatusRun, run_exchange_status, run_public_probe
+# Static compatibility exports; the implementation lives under trader.admin.ctl.
+
+from trader.sys.preflight.facts import ExchangeFacts as ExchangeFacts
+from trader.sys.preflight.facts import PublicFacts as PublicFacts
+from trader.sys.preflight.facts import ReadFailure as ReadFailure
+from trader.sys.preflight.facts import StatusOptions as StatusOptions
+from trader.sys.preflight.model import CheckResult as CheckResult
+from trader.sys.preflight.model import CheckStatus as CheckStatus
+from trader.sys.preflight.model import NotVerified as NotVerified
+from trader.sys.preflight.model import PreflightReport as PreflightReport
+from trader.sys.preflight.model import ProbeAnswer as ProbeAnswer
+from trader.sys.preflight.model import ProbeResult as ProbeResult
+from trader.sys.preflight.runner import PublicRun as PublicRun
+from trader.sys.preflight.runner import StatusRun as StatusRun
+from trader.sys.preflight.runner import run_exchange_status as run_exchange_status
+from trader.sys.preflight.runner import run_public_probe as run_public_probe
 
 __all__ = [
     "CheckResult",

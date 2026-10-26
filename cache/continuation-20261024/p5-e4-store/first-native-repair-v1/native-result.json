@@ -1,0 +1,52 @@
+{
+  "status": "ACTUAL_AFFECTED15_PASS_COMPONENT_ONLY",
+  "source": "aef87eafe5d23ccd7986ae11a8815cf6d6042d21",
+  "archive_sha256": "0d22b87ad13cae6a971f8727d57fcc9c0a11ace87e2b3c8682b31ec9ea9a2265",
+  "files": 1469,
+  "raw_log_sha256": "c4f2da30744aae192488ec9ae98a6be2abc023375ac76de20a9007fee12f5fe1",
+  "native": {
+    "started_utc": "2026-10-26T22:15:47.175534+00:00",
+    "machine": "x86_64",
+    "python": "3.14.8",
+    "max_rss_kib": 108480,
+    "steps": {
+      "snapshot": {
+        "exit": 0,
+        "seconds": 13.6,
+        "tail": "{\"files\": 1469, \"directories\": 150, \"skipped\": 0}",
+        "files": 1469,
+        "directories": 150,
+        "skipped": 0
+      },
+      "install": {
+        "exit": 0,
+        "seconds": 2.7,
+        "tail": ""
+      },
+      "pytest-B": {
+        "exit": 0,
+        "seconds": 5.1,
+        "tail": "",
+        "report": {
+          "exit_status": 0,
+          "outcomes": {
+            "passed": 15
+          },
+          "deselected": 0,
+          "failures": [],
+          "skips": {}
+        }
+      }
+    }
+  },
+  "all_source_pins_held_after": true,
+  "retained_baseline": "FIRST65 59PASS+6FAIL a033 preserved; actual15 = failed6 fixed +new5 +affected4, not a whole65/70 replay",
+  "scope_open": [
+    "authoritative E4/full P5 gate",
+    "E4 ARM and required mutations",
+    "integrated independent review/merge/deploy",
+    "actual execution consumers E11 and E5/E6 remaining",
+    "market schema UNKNOWN"
+  ],
+  "next": "Continue actual Store-consuming execution path with exact claimed paths before source edits; no per-slice review wait."
+}

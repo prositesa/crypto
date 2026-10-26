@@ -490,19 +490,19 @@ class BrainAdmin:
         current = {row.key: row.value for row in self._files.values}
         if request.verb is AdminVerb.PROVIDER_DISABLE:
             if request.provider_id is None or request.changes:
-                raise SettingsRefusedError
+                raise ValueError("SETTINGS_INPUT_REFUSED")
             key = PROVIDER_ENABLED_KEYS[list(ProviderId).index(request.provider_id)]
             current[key.name] = False
         else:
             if not request.changes:
-                raise SettingsRefusedError
+                raise ValueError("SETTINGS_INPUT_REFUSED")
             if request.verb is AdminVerb.CYCLE_SET:
                 if request.provider_id is not None:
-                    raise SettingsRefusedError
+                    raise ValueError("SETTINGS_INPUT_REFUSED")
                 allowed = {key.name for key in _CYCLE_KEYS}
             else:
                 if request.provider_id is None:
-                    raise SettingsRefusedError
+                    raise ValueError("SETTINGS_INPUT_REFUSED")
                 allowed = {
                     key.name
                     for (provider, _role), key in MODEL_KEYS.items()
@@ -510,10 +510,15 @@ class BrainAdmin:
                 }
             for row in request.changes:
                 if row.key not in allowed:
-                    raise SettingsRefusedError
+                    raise ValueError("SETTINGS_INPUT_REFUSED")
                 current[row.key] = row.value
         values = _rows(current)
-        self._files.validate_values(values)
+        try:
+            self._files.validate_values(values)
+        except SettingsRefusedError:
+            # This validation is pure and precedes any journal/file/runtime effect.
+            # Private file checks elsewhere still latch PENDING_OR_BROKEN.
+            raise ValueError("SETTINGS_INPUT_REFUSED") from None
         return values
 
     def _write_request(self, native: aw.AdminWrite) -> aw.AdminReply:

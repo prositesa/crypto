@@ -678,3 +678,45 @@ def test_settings_owner_reuses_one_actual_registry_without_skipping_value_valida
         assert len(constructions) == 3
         assert constructions[-1] is not constructions[0]
         assert constructions[1] is not constructions[0]
+
+
+@pytest.mark.parametrize(
+    ("verb", "provider", "change"),
+    [
+        (AdminVerb.CYCLE_SET, None, aw.SettingChange(key="risk.limits.fake", value=1)),
+        (AdminVerb.CYCLE_SET, None, aw.SettingChange(key="ai.early.cadence_s", value=None)),
+        (
+            AdminVerb.CYCLE_SET,
+            None,
+            aw.SettingChange(key="provider.claude_cli.enabled", value=True),
+        ),
+        (
+            AdminVerb.ROLES_SET,
+            P,
+            aw.SettingChange(key="provider.agy_cli.models.forecaster", value=old.MODEL),
+        ),
+    ],
+)
+def test_invalid_human_input_cannot_poison_healthy_owner_and_next_valid_write_applies(
+    tmp_path: Path, verb: AdminVerb, provider: ProviderId | None, change: aw.SettingChange
+) -> None:
+    with owners(tmp_path) as (_base, _clock, journal, runtime, files, controller):
+        before = status(controller)
+        assert type(before) is aw.AdminState
+        rejected = controller.handle(
+            request(files, verb=verb, provider=provider, changes=(change,))
+        )
+        assert type(rejected) is aw.AdminRefused
+        assert rejected.code == "SETTINGS_REFUSED"
+        assert runtime.available
+        assert status(controller) == before
+        assert rows(journal) == ()
+        assert not (tmp_path / "settings.json").exists()
+        applied = controller.handle(request(files))
+        assert type(applied) is aw.AdminState
+        assert applied.state == "APPLIED"
+        assert runtime.available
+        assert runtime.settings.configured_cadence_s == 1200
+        assert len(rows(journal)) == 1
+        assert rows(journal)[0].before_sha256 == before.settings_sha256
+        assert rows(journal)[0].after_sha256 == applied.settings_sha256

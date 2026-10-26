@@ -1,0 +1,51 @@
+{
+  "before": {
+    "kimi/p6-chatgpt-provider": "ee98f7242b976ac723ca634c0d6d5677cf73eff0d90a7078a422a9546226a752",
+    "codex/p6-sf1-read": "ee98f7242b976ac723ca634c0d6d5677cf73eff0d90a7078a422a9546226a752",
+    "codex/p6-b6-link": "ee98f7242b976ac723ca634c0d6d5677cf73eff0d90a7078a422a9546226a752"
+  },
+  "after": {
+    "kimi/p6-chatgpt-provider": "264d1d2edd76085b3940aaae84317ceaa6b50802dfc00b92e2a496c141c8457f",
+    "codex/p6-sf1-read": "264d1d2edd76085b3940aaae84317ceaa6b50802dfc00b92e2a496c141c8457f",
+    "codex/p6-b6-link": "264d1d2edd76085b3940aaae84317ceaa6b50802dfc00b92e2a496c141c8457f"
+  },
+  "changed_existing_definitions": 1,
+  "product_registry_grant_scanner_changes": 0,
+  "retained_claim": "Brain owns neither execution nor agent; Phase5 owns execution; all original package/dates/plan checks retained",
+  "actual_full_gate_before": "P13 d33 RED37040PASS+1FAILeach/0skip",
+  "SF1_old_gate": "Manually canceled inherited identical failed predicate, 0acceptedpartialcounts,143noresult/4ec48f8c",
+  "checks": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "exit": 0,
+      "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-e1-package-ownership-repair\\static-0.log",
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "exit": 0,
+      "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-e1-package-ownership-repair\\static-1.log",
+      "sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50"
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--no-incremental",
+        "tests/architecture/test_tripwires.py"
+      ],
+      "exit": 0,
+      "raw": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-e1-package-ownership-repair\\static-2.log",
+      "sha256": "5d4b6d285b77932e3d08212c3b4974d0a803f98ec60408ac6ccf6a063fa6c19e"
+    }
+  ],
+  "remaining": "Fullarchitecturepreflight and strict authoritativefullgates on coherent correctedsource"
+}

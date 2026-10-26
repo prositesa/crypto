@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-10-26T13:17:13.930114+00:00",
+  "owner": "/root/phase9_ensemble",
+  "claim": "E2 84d1346ec / canonical22e0982ed; test-only stage",
+  "status": "TEST_ONLY_STATIC_GREEN_BASELINE_NATIVE_PENDING",
+  "new_test": {
+    "path": "tests/unit/execution/test_native_verdict_inputs.py",
+    "sha256": "2dc0090b81b872b22b7ad895cd870decd96b4c083f652bb2697630948d742e9f",
+    "bytes": 6629,
+    "line_endings": "UTF-8 LF",
+    "native_outcome": "UNKNOWN_NOT_RUN"
+  },
+  "protected_source_and_fixture_pins": {
+    "src/trader_domain/exec_machine.py": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+    "src/trader_domain/risk_verdict.py": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+    "src/trader_domain/risk_records.py": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3",
+    "tests/unit/execution/test_oms_properties.py": "a0f46c548f4ead19bfdb2ececce9707797369aadaa299f249ada2873b524d991",
+    "tests/unit/execution/oms_property_inputs.py": "f50f1a4c042a3d922d15a172646dfa2a4a14242bc0dfa52a2a1f8828c6ff7f1a",
+    "tests/unit/execution/test_oms_property_inputs.py": "20231f67a5c9752abde1e2fa018a49b0a8da08a92f0f8e6ba8bb1fc314c915f3",
+    "tests/unit/execution/test_intent_table.py": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40"
+  },
+  "all_protected_bytes_exact": true,
+  "production_fix_written": false,
+  "new_product_imports_by_agent": 0,
+  "pytest_native_Docker_timing_runs_by_agent": 0,
+  "test_functions": 5,
+  "declared_cases": 34,
+  "native_collected_case_count": "UNKNOWN_NOT_RUN",
+  "selection": [
+    {
+      "selector": "tests/unit/execution/test_native_verdict_inputs.py::test_valid_rejected_native_verdict_still_crosses_each_boundary",
+      "declared_cases": 3,
+      "ast_sha256": "5121883c575916c0785bf52d39906c7e31d16aadcd4cf537f36d49caf43f91b9"
+    },
+    {
+      "selector": "tests/unit/execution/test_native_verdict_inputs.py::test_invalid_native_field_is_not_hidden_by_rejected_state",
+      "declared_cases": 9,
+      "ast_sha256": "f67ff45bd3a836c440e03955dce530d0029954a71f850bf5911e3438d1851877"
+    },
+    {
+      "selector": "tests/unit/execution/test_native_verdict_inputs.py::test_native_verdict_envelope_is_not_silently_normalized",
+      "declared_cases": 18,
+      "ast_sha256": "f4a575a6c01ff18c1b550b16c9d8b63371c834c4df96477d5846e7bd9a76bf01"
+    },
+    {
+      "selector": "tests/unit/execution/test_native_verdict_inputs.py::test_same_canonical_hash_does_not_turn_decimal_text_into_native_quantity",
+      "declared_cases": 1,
+      "ast_sha256": "d61659964380100890cc2bdca46984a09da926a52015351370cbe9f2542181ba"
+    },
+    {
+      "selector": "tests/unit/execution/test_native_verdict_inputs.py::test_verdict_snapshot_does_not_retain_caller_or_nested_model_aliases",
+      "declared_cases": 3,
+      "ast_sha256": "e7ffaae0f8485417c2b1e413677749b45cc414e2c145b88a67f05e48fa2904c3"
+    }
+  ],
+  "coverage": {
+    "three_native_validation_sites": [
+      "IntentRecord._copy_verdict",
+      "_intent_decision",
+      "_intent_dispatch recheck"
+    ],
+    "valid_controls": 3,
+    "invalid_rejected_field_cases": 9,
+    "outer_native_envelope_cases": 18,
+    "same_hash_quantity_text_case": 1,
+    "deep_snapshot_cases": 3,
+    "primitive_faults": [
+      "engine_version int",
+      "malformed inputs_hash",
+      "int in dry_run StrictBool"
+    ],
+    "envelope_faults": [
+      "mapping rather than native model",
+      "RiskVerdict subclass",
+      "unknown __dict__ field",
+      "__pydantic_extra__ payload",
+      "__pydantic_private__ payload",
+      "unknown __pydantic_fields_set__ member"
+    ],
+    "snapshot_details": "Each record/decision/existing-step snapshot must detach the caller RiskVerdict and its nested LimitUse, then preserve model data and verdict hash after caller field/nested mutation.",
+    "canonical_details": "Native original to_record supplies exact canonical quantity text. Original RiskVerdict.verdict_hash and original sealed approval.verdict_hash must match before and after Decimal-to-text corruption; no seal/hash is invented or overwritten.",
+    "fixture_identity": "RECEIVED and rejected data derive from the SAME accepted inputs.approved factory. The RECEIVED helper changes only state/verdict/approval, no policy or numerical defaults. Existing rejection shape is reused from test_intent_table.",
+    "limits": "Envelope cases cover the outer RiskVerdict only; nested schema/extra/private rejection is not proven by these cases. Nested alias isolation is explicitly covered. No whole recursive native audit, performance or phase acceptance claimed."
+  },
+  "static_results": [
+    {
+      "tool": "ruff",
+      "result": "ruff-identity-final.json",
+      "exit_code": 0,
+      "source_sha256": "2dc0090b81b872b22b7ad895cd870decd96b4c083f652bb2697630948d742e9f",
+      "result_sha256": "a0f22d90d41c0bd671cf12e0e22e59b1998aa96952526717f25d605faa603aec"
+    },
+    {
+      "tool": "format",
+      "result": "format-identity-final.json",
+      "exit_code": 0,
+      "source_sha256": "2dc0090b81b872b22b7ad895cd870decd96b4c083f652bb2697630948d742e9f",
+      "result_sha256": "5aaf1fb9a2b840f03e5710790cc4fa2bac792c5bb95d5dd5a591296322e1efb2"
+    },
+    {
+      "tool": "mypy",
+      "result": "mypy-identity-final.json",
+      "exit_code": 0,
+      "source_sha256": "2dc0090b81b872b22b7ad895cd870decd96b4c083f652bb2697630948d742e9f",
+      "result_sha256": "db0799097c75fcf643abba888b8fff7c489457b4768af1ecf785f875bc2d1bd5"
+    }
+  ],
+  "preserved_development_evidence": [
+    "before-first-static/ preserves initial4d7fa tests and ruff/format/mypy-first logs (RED static issues only).",
+    "pre-identity-clarification/ preserves 2a240 tests; ruff/format/mypy-final logs bind that older test content and are historical.",
+    "identity-final logs alone qualify frozen2dc009 tests; independent source-only spotcheck raised fixture-identity ambiguity, resolved by deriving RECEIVED from inputs.approved. No independent integrated acceptance claimed."
+  ],
+  "baseline_plan": {
+    "owner": "ROOT",
+    "selectors": [
+      "tests/unit/execution/test_native_verdict_inputs.py"
+    ],
+    "intended_declared_cases": 34,
+    "only_first_native_authorized_here": true,
+    "outcome": "UNKNOWN",
+    "production_fix_must_wait_for_actual_baseline_verdict": true,
+    "no_timing_retry": true,
+    "no_old_seven_properties_or_eight_causal_campaign_replay": true
+  },
+  "acceptance": {
+    "baseline_failure_proven": false,
+    "whole_gate_or_phase": false,
+    "strict1_5_timing": "old 2.07 RED retained historical; no new result",
+    "old_eight_campaign_proofs": "retained historical before any future source qualification"
+  }
+}

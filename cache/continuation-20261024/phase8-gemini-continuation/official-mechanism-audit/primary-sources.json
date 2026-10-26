@@ -1,0 +1,135 @@
+{
+  "retrieved_date": "2026-10-26",
+  "commits": [
+    {
+      "repo": "google-gemini/gemini-cli",
+      "commit": "cd1b45c2db0a5ea7b7fc3b67c1ba5879601d6005",
+      "date": "2026-10-23T20:43:47Z",
+      "tree": "0608f3a3f6697611903f0b1763e5600022bdf5ab",
+      "url": "https://github.com/google-gemini/gemini-cli/commit/cd1b45c2db0a5ea7b7fc3b67c1ba5879601d6005"
+    },
+    {
+      "repo": "google-antigravity/antigravity-cli",
+      "commit": "bf1e6e6d4a05803d21dbe9af5ffba04d8b4fc0ff",
+      "date": "2026-10-24T02:47:51Z",
+      "tree": "35436ea1025d6c2f4553ff73c81ede5d2146e020",
+      "url": "https://github.com/google-antigravity/antigravity-cli/commit/bf1e6e6d4a05803d21dbe9af5ffba04d8b4fc0ff"
+    }
+  ],
+  "files": [
+    {
+      "repo": "google-gemini/gemini-cli",
+      "path": "README.md",
+      "blob_sha": "97c6ce91bb25d217fa1a096e5ddc97a8190084dc"
+    },
+    {
+      "repo": "google-antigravity/antigravity-cli",
+      "path": "README.md",
+      "blob_sha": "7efc2eb63059621f4429fe00d5828d5c7b2a416a"
+    },
+    {
+      "repo": "google-antigravity/antigravity-cli",
+      "path": "CHANGELOG.md",
+      "blob_sha": "aeb1e6471201a645c1a394a60f8b6b7fb985822b"
+    }
+  ],
+  "agy_public_tree": {
+    "sha": "35436ea1025d6c2f4553ff73c81ede5d2146e020",
+    "truncated": false,
+    "paths": [
+      ".github",
+      ".github/ISSUE_TEMPLATE",
+      ".github/ISSUE_TEMPLATE/bug_report.yml",
+      ".github/ISSUE_TEMPLATE/feature_request.yml",
+      "CHANGELOG.md",
+      "README.md",
+      "agy-cli-demo.gif",
+      "examples",
+      "examples/statusline",
+      "examples/statusline/README.md",
+      "examples/statusline/images",
+      "examples/statusline/images/statusline-default.png",
+      "examples/statusline/images/statusline-review.png",
+      "examples/statusline/images/statusline-tool.png",
+      "examples/statusline/statusline.sh",
+      "examples/title",
+      "examples/title/README.md",
+      "examples/title/images",
+      "examples/title/images/title-idle.png",
+      "examples/title/images/title-review.png",
+      "examples/title/images/title-tool-confirmation.png",
+      "examples/title/title.sh"
+    ],
+    "runtime_source_implementation_present": false
+  },
+  "primary_sources": [
+    {
+      "url": "https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/",
+      "published": "2026-05-19",
+      "checked": "2026-10-26",
+      "fact": "Google announced that Gemini CLI would cease consumer Free/Pro/Ultra requests on18June2026 and move these tiers to official Antigravity CLI. Enterprise access remained available. Do not use stale consumer-auth docs to reverse this."
+    },
+    {
+      "url": "https://github.com/google-gemini/gemini-cli/blob/cd1b45c2db0a5ea7b7fc3b67c1ba5879601d6005/README.md",
+      "checked": "2026-10-26",
+      "source_commit": "cd1b45c2db0a5ea7b7fc3b67c1ba5879601d6005",
+      "fact": "Current pinned official README repeats the completed consumer migration. The old Gemini CLI remains open source; it is not the current route for this consumer subscription."
+    },
+    {
+      "url": "https://github.com/google-antigravity/antigravity-cli/blob/bf1e6e6d4a05803d21dbe9af5ffba04d8b4fc0ff/README.md",
+      "checked": "2026-10-26",
+      "source_commit": "bf1e6e6d4a05803d21dbe9af5ffba04d8b4fc0ff",
+      "fact": "Google's official repository points to Google's installation/docs and Google account sign-in. agy is the vendor CLI, not an independent Gemini wrapper. The public repository tree contains documentation/examples/changelog, not the implementation of the binary."
+    },
+    {
+      "url": "https://antigravity.google/docs/faq/",
+      "checked": "2026-10-26",
+      "version": "LIVE_MUTABLE_DOC; no published commit/date exposed",
+      "fact": "Direct headless scripting/CI is intended. Embedding agy in third-party agents or applications is explicitly unsupported under consumer plans; account rotation is also unsupported. The project service is an application wrapping agy: that mapping is an audit inference. This restates the restriction already recorded in the local catalog reason, not proof that a new restriction began today.",
+      "short_quote": "Wrapping agy inside third-party coding agents or applications",
+      "official_support_for_consumer_application": "NOT_SUPPORTED_BY_CURRENT_FAQ"
+    },
+    {
+      "url": "https://antigravity.google/terms/",
+      "checked": "2026-10-26",
+      "version": "LIVE_MUTABLE_TERMS; no effective date shown",
+      "fact": "Section6 addresses third-party software accessing the service, with suspension/termination mentioned. Current project RULES amendment already accepts vendor terms risk; this audit does not add an enable gate or seek fresh approval."
+    },
+    {
+      "url": "https://antigravity.google/docs/cli/headless/",
+      "checked": "2026-10-26",
+      "version": "LIVE_MUTABLE_DOC; not a1.3.5 runtime qualification",
+      "fact": "Documents account-authenticated headless use, JSON envelopes, JSON-schema output, model/timeout flags and stream-json tool events. Current guidance treats missing tool approval as soft denial and distinguishes a returned SUCCESS from other terminal states. Existing parser's independent structured_output validation must remain; current docs do not override older captured schema-failure evidence."
+    },
+    {
+      "url": "https://antigravity.google/docs/install/",
+      "checked": "2026-10-26",
+      "version": "LIVE_MUTABLE_DOC",
+      "fact": "CLI sign-in uses official Google account flow. The programmatic SDK authentication section separately lists Gemini API key, Vertex/Gemini Enterprise Google Cloud credentials, or local models; it does not document consumer-subscription OAuth for arbitrary Python SDK applications. Broad unified-auth wording is insufficient to invent that route."
+    },
+    {
+      "url": "https://antigravity.google/schemas/v1/settings.json",
+      "checked": "2026-10-26",
+      "version": "LIVE_MUTABLE_SCHEMA; not version-tagged1.3.5",
+      "fact": "enableTelemetry is deprecated, ignored in settings.json and kept with account preferences. toolPermission strict is documented as asking on every tool, including reads; useG1Credits defaultsfalse and enables credit overages iftrue. Extra keys can persist. These data do not prove the prepared1.3.5 binary honors any of them or that a pure merge is applied. No inference that1.3.5 ignored telemetry is made."
+    },
+    {
+      "url": "https://antigravity.google/docs/cli/troubleshooting/",
+      "checked": "2026-10-26",
+      "version": "LIVE_MUTABLE_DOC",
+      "fact": "Documents AGY_CLI_DISABLE_AUTO_UPDATE=true. Existing profile/prep declares1. Neither this page nor the public repository implementation proves how pinned1.3.5 parses1. Retain exact prepared values until version qualification; do not silently alter them."
+    },
+    {
+      "url": "https://antigravity.google/docs/models/",
+      "checked": "2026-10-26",
+      "version": "LIVE_MUTABLE_DOC",
+      "fact": "Distinguishes Free/GoogleAIPlus from Pro and Ultra with per-model entitlements. A preservedGoogleAIPlus sign-in is not proof of Pro/Ultra limits or the configured model. No model/account change was made."
+    },
+    {
+      "url": "https://antigravity.google/docs/sdk/overview/",
+      "checked": "2026-10-26",
+      "version": "LIVE_MUTABLE_DOC",
+      "fact": "Official SDK is intended for applications but quickstart uses Gemini API key; Enterprise route uses Cloud project/location and credentials. This is a supported alternative family, not evidence for existing no-key consumer subscription use. Nothing was installed."
+    }
+  ]
+}

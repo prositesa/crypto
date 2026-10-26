@@ -1,0 +1,37 @@
+{
+  "status": "APPROVED_INCREMENTAL_ARM_COVERAGE_EXPANSION_ZERO_FINDINGS_NOT_RUN",
+  "reviewer": "/root/integration_input_review",
+  "utc": "2026-10-26T14:45:52.753884+00:00",
+  "ready_sha256": "cfce8afaad4d03c03c7afb706ea7d2e1614427717f5905979e44198704ce0c57",
+  "control_manifest_sha256": "88bbe890496d4f7cbc2e88024d0572b38fdcb1c68c9e2fb806e397967c0348a0",
+  "selectors_sha256": "324b87a7d41d9285113971fdfc31fb1487a4259e4dc52b63698d72ee6db8da49",
+  "reused_logic_review_sha256": "c76270056cd1c3ce140e8e64225af59e0c7c8dc938ea29900db9b3333166aa90",
+  "delta_proof_sha256": "5886824acdc291b8667c284879f82b653b6f6afad5d69dc6885891841db898a6",
+  "control_pins": {
+    "common.py": "e4ef5d82700ed35099706b15bbbacb735613b089a53c3d7bc9419ac1f3de6f83",
+    "inner.py": "86a3f09ce51b4db0e94a3561bc44ef87712cac9e716574e3db53dac97e4732fe",
+    "run_arm_expanded.py": "8003b3f67fb218f9b5f51aefaa1b08d22cb07bc6163f53d54af4b6608c8f5307"
+  },
+  "independent_checks": {
+    "inner_and_host_judges_bytes_exact": true,
+    "common_whole_inverse_bytes_and_AST_exact": true,
+    "only_common_changes": "2source-affected test paths added and27->29count/diagnostic/coverage-label, no judgment behavior weakening",
+    "mandatory_old18_identity_and_order_retained": true,
+    "new11_fullfiles_unique29total": true,
+    "six_scanner_paths_bound_to_original_actual153raw": "8e99914e00fa36f399147c2c38ca93b02cecf21a71dcdb84a43a5df8a47cc512",
+    "new_canary_property_source_pins_verified": [
+      {
+        "path": "tests/unit/scanner/test_scanner_canaries.py",
+        "held_final_sha256": "911ea59301058bfad5dba0d6f4278987ad2c9d5fede68522d191b23222ea432d"
+      },
+      {
+        "path": "tests/unit/scanner/test_scanner_properties.py",
+        "held_final_sha256": "119a14edaac4165718cdd3b9e33867e768cab69698f24f9a051cd5f9450fb0f7"
+      }
+    ],
+    "head": "58fe764d0f197240113217bdd74c5b38dc5a63df"
+  },
+  "findings": [],
+  "scope": "Expanded affected ARM component check, not unchanged officialCLIarm64 or phase acceptance. Earlier c762failclosed API/control judgment remains reusable unchanged. Historical153 is justification for additional scope only, not newARMacceptance.",
+  "native_Docker_control_product_import_source_Git_HANDOFF_actions": 0
+}

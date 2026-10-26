@@ -1,0 +1,165 @@
+{
+  "owner": "ROOT",
+  "status": "SOURCE_REVIEW_CLOSED_0_OPEN_NATIVE0",
+  "source": "269904b03317fcb43a9abdea336fa03fca8595e3",
+  "catalogue_sha256": "fd2f45134ae3802ad6ea28425989292e5687d77c912579d734f1eaf1e478343c",
+  "historical_source_review_sha256": "f6a913dbfa5f20d78b6242360227e03505ec524009f363bb93d24dac20c43b70",
+  "rebind_proof_sha256": "d73726ba9dc7142d7e278d1d275491878a39a1b2fe21a1a8f1ea9a9fe897869c",
+  "closure_sha256": "e195a61b1c8787861a336f94d56d3923e802018766c1f221d71a566eeff3715b",
+  "all146closure_actualpins_exact": true,
+  "all8candidate_oracle_scope_inverse_native_compilation_checked": [
+    {
+      "id": "E2-KNOWN-GTX-AS-GTD",
+      "source": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e",
+      "candidate": "e8fbb2640f68bb79976428f25d4ad5721d1ece7a1fd6d41711802d07facb215b",
+      "scope": "_entry_tif",
+      "oracles": [
+        {
+          "selector": "tests/unit/execution/test_plan.py::test_post_only_is_never_coerced_to_gtd",
+          "file_sha256": "cea549e508d5967202d47d37e116f92f91c9a61ce9e5bb54eede6b1fe934a616",
+          "function_AST_sha256": "49b8f3a47698cb595a43e00c9a8512e1aeef8eacc485f6145f59790d2b25c370"
+        }
+      ]
+    },
+    {
+      "id": "NEW-E2-CF-01-TERMINAL-REGRESSION",
+      "source": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+      "candidate": "6dccad97fb79962fb19b5967560d7eb433c5a3d1bbea023c6e2b12fd255ec6b7",
+      "scope": "_terminal_step",
+      "oracles": [
+        {
+          "selector": "tests/unit/execution/test_order_table.py::test_native_zero_fill_terminal_is_not_reopened_by_new_zero_fill",
+          "file_sha256": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380",
+          "function_AST_sha256": "496853ba2448babb38ef19ba431efefad36bf1045c2671fe149a8c104624b546"
+        },
+        {
+          "selector": "tests/unit/execution/test_order_table.py::test_o18_late_absent_order_is_adopted_protected_and_incident_marked",
+          "file_sha256": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380",
+          "function_AST_sha256": "e3b9cdb6f22aa9e325b3c777a54ffa2cc3cfd3766abb657825f39d5a78e8896a"
+        }
+      ]
+    },
+    {
+      "id": "NEW-E2-CF-02-CUMULATIVE-DECREASE",
+      "source": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+      "candidate": "d550be2af68bb6e87c3594f30f05d9147787ea91d04efa142ac8b5afb4fdfdaf",
+      "scope": "_fills",
+      "oracles": [
+        {
+          "selector": "tests/unit/execution/test_order_table.py::test_fresh_native_partial_query_cannot_lower_cumulative_two_to_one",
+          "file_sha256": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380",
+          "function_AST_sha256": "9b5ee909fd5e35259dc4fb34312a70e19a4bfb3d0d01c9716406df5168a0b492"
+        },
+        {
+          "selector": "tests/unit/execution/test_order_table.py::test_o5_o6_fills_are_cumulative_and_protection_uses_only_the_new_delta",
+          "file_sha256": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380",
+          "function_AST_sha256": "9a814ff5d51306f9eb13d1a3311d70432c4ae6740ad1298adcb5534b4b375bfd"
+        }
+      ]
+    },
+    {
+      "id": "NEW-E2-CF-03-EQUAL-TIME-Q-S-PRECEDENCE",
+      "source": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+      "candidate": "a3b1a2a9bb5724f12177e92028286d7d32a4d37caeb8ce0a96e3db518ceec991",
+      "scope": "_older",
+      "oracles": [
+        {
+          "selector": "tests/unit/execution/test_order_table.py::test_q_r_s_priority_applies_at_equal_native_order_time",
+          "file_sha256": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380",
+          "function_AST_sha256": "72fb7bce2aac46faeb1db5c758b5a78dd5225e1ea0bdd6ed43c8d11fa1985568"
+        },
+        {
+          "selector": "tests/unit/execution/test_order_table.py::test_o4_native_new_acknowledges_but_does_not_fill",
+          "file_sha256": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380",
+          "function_AST_sha256": "18eac8bc1256d372c41034b2761c19fbe36d9d1839764b1cc4f65ab89fb455ea"
+        }
+      ]
+    },
+    {
+      "id": "NEW-E2-CF-04-UNKNOWN-ENUM-AS-ACKED",
+      "source": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+      "candidate": "f28161ba7757816846cddc4f0d7f1cdfb1d57fd19ff9e866bf90d8f8f8914085",
+      "scope": "_STATE_OF",
+      "oracles": [
+        {
+          "selector": "tests/unit/execution/test_order_table.py::test_o15_unknown_native_enum_is_unknown_not_success",
+          "file_sha256": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380",
+          "function_AST_sha256": "e252de1acd8dea4d9ca64fa6d72e0c14a31cea81db0ec8906ec5bb47a88cd9c0"
+        },
+        {
+          "selector": "tests/unit/execution/test_order_table.py::test_o4_native_new_acknowledges_but_does_not_fill",
+          "file_sha256": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380",
+          "function_AST_sha256": "18eac8bc1256d372c41034b2761c19fbe36d9d1839764b1cc4f65ab89fb455ea"
+        }
+      ]
+    },
+    {
+      "id": "NEW-E2-CF-05-ABSENCE-MISSING-CROSSCHECK",
+      "source": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+      "candidate": "f67d44a542ed1cf68660d2973ad8486fbe18d45b14e5a337ea44851c5b5264ed",
+      "scope": "_absence_reads",
+      "oracles": [
+        {
+          "selector": "tests/unit/execution/test_order_table.py::test_matching_own_all_orders_row_refutes_an_otherwise_complete_absence",
+          "file_sha256": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380",
+          "function_AST_sha256": "b47e9b697d503473d5fd4f0cef699898068629c54bbdf77b61980f9fc240c894"
+        }
+      ]
+    },
+    {
+      "id": "NEW-E2-CF-06-APPROVED-BODY-REWRITE",
+      "source": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+      "candidate": "02b9f175dcb2eb69c212c5fbbef02e83b07dd72f8b6996983926a61f7cb9d34b",
+      "scope": "_intent_decision",
+      "oracles": [
+        {
+          "selector": "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload",
+          "file_sha256": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40",
+          "function_AST_sha256": "ad16e41c9487239e631eee426670928193a221d6e2f6da82ce9a29f653332ea4"
+        },
+        {
+          "selector": "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1",
+          "file_sha256": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40",
+          "function_AST_sha256": "4ffab749cd0c125a925e089d2c9f860a0efc799963ac200614fde8f9e3e88f8e"
+        }
+      ]
+    },
+    {
+      "id": "NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION",
+      "source": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+      "candidate": "f5bc9c6898f4bbe9c9beeb6c67013d138fe71a5c72e16378dee88003fdd03724",
+      "scope": "_intent_dispatch",
+      "oracles": [
+        {
+          "selector": "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1",
+          "file_sha256": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40",
+          "function_AST_sha256": "4ffab749cd0c125a925e089d2c9f860a0efc799963ac200614fde8f9e3e88f8e"
+        },
+        {
+          "selector": "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload",
+          "file_sha256": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40",
+          "function_AST_sha256": "ad16e41c9487239e631eee426670928193a221d6e2f6da82ce9a29f653332ea4"
+        }
+      ]
+    }
+  ],
+  "CF01_03_06_07_semantics_qualified": [
+    "CF06 is late valid IntentDecisionEvidence on an already APPROVED native record; frozen-body witness, not a claimed legal APPROVED->DISPATCHED payload rewrite.",
+    "CF07 repeats DISPATCH_RECORDED intent-table effect for identical request/full DispatchKey. No actual send claim; ROOT must qualify authorization-effect semantics before release.",
+    "CF03 actual failed native cases must include QUERY>STREAM; full3-param function selected without guessed collected parameter IDs.",
+    "CF01 direct complete-adoption payload reaches ACKED,z0 and first terminal-state assert. Old9592 remains historical, not disproven or relabelled."
+  ],
+  "original7ids_UNKNOWN": [
+    "M5-10",
+    "M5-18",
+    "M5-22",
+    "M5-23",
+    "M5-24",
+    "M5-25",
+    "M5-34"
+  ],
+  "independent_catalogue_review_closed": true,
+  "native_runs": 0,
+  "kill_credit": 0,
+  "wholephase_acceptance": false
+}

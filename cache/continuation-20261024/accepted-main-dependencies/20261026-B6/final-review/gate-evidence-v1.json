@@ -1,0 +1,94 @@
+{
+  "status": "ACTUAL_AUTHORITATIVE_STRICT_GATE_GREEN_NO_REPLAY",
+  "task": "B6",
+  "tested_source": "b2946a7aeebdcc6dd0f9a482f0d8f8d8f4e9a628",
+  "source_files": 1421,
+  "ZIP_sha256": "486dc62e1bd8f67cf48fd01ec063e1b88ddc15911af1c3be0fc9d5bc33729a89",
+  "external_source_binding": "Manifest+ZIP/fullcurrent source hashes and ROOTresult bind gitless innerhead unknown; no fabricated innercommit.",
+  "inner_head": "unknown",
+  "image": {
+    "tag": "trader-linux-test:c4c2f8cdce5c",
+    "id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba"
+  },
+  "locks": {
+    "requirements.lock": "ec4bc709a410eb7d62fd3779f85a9c3cbaae0246374cb531a15d6f5f1bc7fbb9",
+    "requirements-dev.lock": "33182bebdb2df06c289e6d806a95e1340d0b76b96901b54ff1b6f7ae449cfa46"
+  },
+  "policy": {
+    "mode": "strict",
+    "allowed_nonwindows_skips": []
+  },
+  "outer_result": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/continuation-20261024/linux-archives/P6-B6-ACCEPTED-MAIN-SOURCE/gate-P6-B6-ACCEPTED-MAIN-FINAL-result.json",
+    "sha256": "ab13b88fd75ff693fd3a427b18ef96ab0652c27c29d7129ae57b42d53a269055"
+  },
+  "outer_raw": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/continuation-20261024/linux-archives/P6-B6-ACCEPTED-MAIN-SOURCE/gate-P6-B6-ACCEPTED-MAIN-FINAL.log",
+    "sha256": "baedd75faa4281bd12aa79546b1b15760518cce64c590e626f09de5726f26a51"
+  },
+  "summary": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/continuation-20261024/linux-archives/P6-B6-ACCEPTED-MAIN-SOURCE/source/.cache/linux-gate/P6-B6-ACCEPTED-MAIN-FINAL/run-0001/summary.json",
+    "sha256": "92ef46c4f1228dc8299d7e70b6f584b2d473214c511a2ae4db043aeb3d383f8c"
+  },
+  "failures": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/continuation-20261024/linux-archives/P6-B6-ACCEPTED-MAIN-SOURCE/source/.cache/linux-gate/P6-B6-ACCEPTED-MAIN-FINAL/run-0001/failures.json",
+    "sha256": "0d8041432afd35b9a4b9f15cac2e532afc53510574abbe1d5ea0ab0d636e1c3e"
+  },
+  "observed": {
+    "path": "C:/Users/NSDAA/CRYPTO/.cache/continuation-20261024/linux-archives/P6-B6-ACCEPTED-MAIN-SOURCE/source/.cache/linux-gate/P6-B6-ACCEPTED-MAIN-FINAL/run-0001/observed-results.json",
+    "sha256": "bc3f96c514a24f5a43277333e3b17474c041f4eb731e592515852e569a0a4e54"
+  },
+  "legs": {
+    "A": {
+      "actual_report": {
+        "exit_status": 0,
+        "outcomes": {
+          "passed": 37163
+        },
+        "deselected": 0,
+        "failures": [],
+        "skips": {}
+      },
+      "raw": {
+        "path": "C:/Users/NSDAA/CRYPTO/.cache/continuation-20261024/linux-archives/P6-B6-ACCEPTED-MAIN-SOURCE/source/.cache/linux-gate/P6-B6-ACCEPTED-MAIN-FINAL/run-0001/pytest-A.log",
+        "sha256": "2e07b19113a87ee64a66548f56be67d99698f5294388c989ae35132d3fdbfc9c"
+      },
+      "snapshot_files": 1421,
+      "python": "3.14.8",
+      "machine": "x86_64"
+    },
+    "B": {
+      "actual_report": {
+        "exit_status": 0,
+        "outcomes": {
+          "passed": 37163
+        },
+        "deselected": 0,
+        "failures": [],
+        "skips": {}
+      },
+      "raw": {
+        "path": "C:/Users/NSDAA/CRYPTO/.cache/continuation-20261024/linux-archives/P6-B6-ACCEPTED-MAIN-SOURCE/source/.cache/linux-gate/P6-B6-ACCEPTED-MAIN-FINAL/run-0001/pytest-B.log",
+        "sha256": "0748cca7e2c3daa63c16510a41af71a1377b991cad96a43ff693751ca91000cc"
+      },
+      "snapshot_files": 1421,
+      "python": "3.14.8",
+      "machine": "x86_64"
+    }
+  },
+  "tools": {
+    "raw": {
+      "path": "C:/Users/NSDAA/CRYPTO/.cache/continuation-20261024/linux-archives/P6-B6-ACCEPTED-MAIN-SOURCE/source/.cache/linux-gate/P6-B6-ACCEPTED-MAIN-FINAL/run-0001/tools.log",
+      "sha256": "8565e7c02e6eb1193c2964f028c552da04ac0e4627b366fbfdf87a42b9a0c629"
+    },
+    "all_step_exits0": true,
+    "mypy": "Success: no issues found in 1018 source files",
+    "ruff_format": "1043 files already formatted",
+    "contracts": 28,
+    "all_kept_zero_broken": true,
+    "dependency_locks": "OK"
+  },
+  "fullgate_source_unchanged": true,
+  "authoritative_profile_changed_or_ledger_skip_waiver": false,
+  "reviewer_native_or_product_imports_or_Git_commands": 0
+}

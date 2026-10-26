@@ -1,0 +1,470 @@
+"""Pure reconciliation evidence and decisions (Phase 5 E3; RECONCILIATION RC-01..RC-Q06).
+
+Reads are supplied native snapshots, never performed here. A successful empty read
+and an unavailable read are different values. Scoped guard-SENT data is supplied by
+the future actual write.status owner; this model does not authenticate that owner.
+Repair data never grants dispatch, durable custody, a Risk approval or LIVE authority.
+Runtime read scheduling, persistence, signatures and submission belong to E13/IMAGE.
+"""
+
+from dataclasses import dataclass, replace
+from decimal import Context, Decimal, localcontext
+from enum import StrEnum
+from typing import Final
+
+from trader_domain.contract_family import ContractFamily, ContractVenue
+from trader_domain.exec_ids import ClientIdRole, Ownership, classify_client_id
+from trader_domain.exec_machine import ReadObservation
+from trader_domain.outcomes import OutcomeClass
+from trader_domain.risk_codes import RiskCode, catalogue_order
+from trader_domain.risk_intent import IntentEffect, RiskBook
+from trader_domain.venue_models import (
+    VenueAlgo,
+    VenueBalance,
+    VenueConfig,
+    VenueFill,
+    VenueIncome,
+    VenueOrder,
+    VenuePosition,
+    VenueResult,
+    VenueScope,
+)
+from trader_domain.venues import InstrumentKey, VenueId
+
+_NS: Final = 1_000_000_000
+_ARITHMETIC: Final = Context(prec=160)
+_BOOK: Final = {
+    RiskBook.LIVE: "L",
+    RiskBook.PAPER: "P",
+    RiskBook.SIMULATION: "S",
+    RiskBook.BACKTEST: "B",
+}
+_ENTRY_ROLES: Final = frozenset({ClientIdRole.ENT, ClientIdRole.ADD, ClientIdRole.RPL})
+
+
+def _time(value: object) -> int:
+    if type(value) is not int or value < 0:
+        raise ValueError("RECON_TIME")
+    return value
+
+
+def _text(value: object) -> str:
+    if type(value) is not str or not value or value != value.strip() or "\x00" in value:
+        raise ValueError("RECON_TEXT")
+    return value
+
+
+def _number(value: object, *, positive: bool = False) -> Decimal:
+    if type(value) is not Decimal or not value.is_finite():
+        raise ValueError("RECON_DECIMAL")
+    if positive and value <= 0:
+        raise ValueError("RECON_POSITIVE")
+    return value
+
+
+@dataclass(frozen=True, slots=True)
+class ReconPolicy:
+    """Existing proposed defaults; durations are injected monotonic nanoseconds."""
+
+    settle_ns: int = 5 * _NS
+    quarantine_ns: int = 60 * _NS
+    max_resolve_ns: int = 120 * _NS
+    stable_reads_required: int = 2
+    flat_reads_required: int = 2
+    protection_deadline_ns: int = 3 * _NS
+    balance_fraction: Decimal = Decimal("0.0005")
+    balance_min_units: Decimal = Decimal("0.01")
+    liquidation_fraction: Decimal = Decimal("0.005")
+    funding_fraction: Decimal = Decimal("0.000001")
+
+    def __post_init__(self) -> None:
+        for value in (
+            self.settle_ns, self.quarantine_ns, self.max_resolve_ns,
+            self.protection_deadline_ns,
+        ):
+            if _time(value) == 0:
+                raise ValueError("RECON_DURATION")
+        if self.max_resolve_ns < self.quarantine_ns:
+            raise ValueError("RECON_RESOLVE_WINDOW")
+        for value in (self.stable_reads_required, self.flat_reads_required):
+            if type(value) is not int or value < 1:
+                raise ValueError("RECON_READ_COUNT")
+        for value in (
+            self.balance_fraction, self.balance_min_units,
+            self.liquidation_fraction, self.funding_fraction,
+        ):
+            if _number(value) < 0:
+                raise ValueError("RECON_TOLERANCE")
+
+
+@dataclass(frozen=True, slots=True)
+class ClientBinding:
+    """An exact account/instrument/cid binding, not a send or adoption capability."""
+
+    scope: VenueScope
+    key: InstrumentKey
+    client_id: str
+
+    def __post_init__(self) -> None:
+        if type(self.scope) is not VenueScope or type(self.key) is not InstrumentKey:
+            raise ValueError("RECON_BINDING")
+        if self.scope.segment is not self.key.segment:
+            raise ValueError("RECON_BINDING")
+        if classify_client_id(self.client_id) is not Ownership.OWN:
+            raise ValueError("RECON_CLIENT_ID")
+        if self.client_id[3] != _BOOK[self.scope.book]:
+            raise ValueError("RECON_CLIENT_BOOK")
+        object.__setattr__(self, "scope", VenueScope.model_validate(self.scope, strict=True))
+        object.__setattr__(self, "key", InstrumentKey(self.key.segment, self.key.symbol))
+
+    @property
+    def role(self) -> ClientIdRole:
+        return ClientIdRole(self.client_id[:3])
+
+
+@dataclass(frozen=True, slots=True)
+class CapturedRead[T]:
+    """A native completed read and its actual coverage, supplied by the read owner.
+
+    complete=False/None snapshot cannot prove absence. since_exchange_ms/cursor
+    describe the requested history window, not guessed latest exchange state.
+    """
+
+    scope: VenueScope
+    received_mono_ns: int
+    result: VenueResult[T]
+    complete: bool
+    since_exchange_ms: int | None = None
+    cursor: str | None = None
+
+    def __post_init__(self) -> None:
+        if type(self.scope) is not VenueScope or type(self.result) is not VenueResult:
+            raise ValueError("RECON_READ_TYPE")
+        _time(self.received_mono_ns)
+        if type(self.complete) is not bool:
+            raise ValueError("RECON_COVERAGE")
+        if self.since_exchange_ms is not None:
+            _time(self.since_exchange_ms)
+        if self.cursor is not None:
+            _text(self.cursor)
+        copied = VenueResult(
+            self.result.outcome, self.result.snapshot, native_code=self.result.native_code
+        )
+        object.__setattr__(self, "result", copied)
+        object.__setattr__(self, "scope", VenueScope.model_validate(self.scope, strict=True))
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class SegmentReads:
+    scope: VenueScope
+    orders: CapturedRead[tuple[VenueOrder, ...]] | None = None
+    algos: CapturedRead[tuple[VenueAlgo, ...]] | None = None
+    positions: CapturedRead[tuple[VenuePosition, ...]] | None = None
+    fills: CapturedRead[tuple[VenueFill, ...]] | None = None
+    all_orders: CapturedRead[tuple[VenueOrder, ...]] | None = None
+    balances: CapturedRead[tuple[VenueBalance, ...]] | None = None
+    configs: CapturedRead[tuple[VenueConfig, ...]] | None = None
+    income: CapturedRead[tuple[VenueIncome, ...]] | None = None
+    by_id: tuple[ReadObservation[VenueOrder], ...] = ()
+
+    def __post_init__(self) -> None:
+        if type(self.scope) is not VenueScope or type(self.by_id) is not tuple:
+            raise ValueError("RECON_READ_TYPE")
+        object.__setattr__(self, "scope", VenueScope.model_validate(self.scope, strict=True))
+        for name in (
+            "orders", "algos", "positions", "fills", "all_orders",
+            "balances", "configs", "income",
+        ):
+            value = getattr(self, name)
+            if value is not None:
+                if type(value) is not CapturedRead or value.scope != self.scope:
+                    raise ValueError("RECON_SCOPE")
+                object.__setattr__(self, name, replace(value))
+        seen: set[tuple[InstrumentKey, str]] = set()
+        copied = []
+        for observation in self.by_id:
+            if type(observation) is not ReadObservation or observation.scope != self.scope:
+                raise ValueError("RECON_SCOPE")
+            ClientBinding(observation.scope, observation.key, observation.client_id)
+            if type(observation.family) is not ContractFamily or not observation.family.is_known:
+                raise ValueError("RECON_FAMILY")
+            _time(observation.observed_mono_ns)
+            identity = (observation.key, observation.client_id)
+            if identity in seen:
+                raise ValueError("RECON_DUPLICATE_LOOKUP")
+            seen.add(identity)
+            copied.append(replace(observation, result=VenueResult(
+                observation.result.outcome, observation.result.snapshot,
+                native_code=observation.result.native_code,
+            )))
+        object.__setattr__(self, "by_id", tuple(copied))
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ReadSet:
+    """One book/venue read packet; missing listing segments remain missing.
+
+    Guard membership is keyed by full ClientBinding, so the same textual cid on
+    another book/venue/instrument cannot inherit a SENT observation.
+    """
+
+    book: RiskBook
+    venue_id: VenueId
+    boot_id: str
+    started_mono_ns: int
+    observed_mono_ns: int
+    as_of_utc_ns: int
+    full: bool
+    segments: tuple[SegmentReads, ...]
+    sbox_sent_cids: frozenset[ClientBinding]
+
+    def __post_init__(self) -> None:
+        if type(self.book) is not RiskBook or type(self.venue_id) is not VenueId:
+            raise ValueError("RECON_ACCOUNT_SCOPE")
+        _text(self.boot_id)
+        if _time(self.started_mono_ns) > _time(self.observed_mono_ns):
+            raise ValueError("RECON_READ_WINDOW")
+        _time(self.as_of_utc_ns)
+        if type(self.full) is not bool or type(self.segments) is not tuple:
+            raise ValueError("RECON_READ_TYPE")
+        if type(self.sbox_sent_cids) is not frozenset:
+            raise ValueError("RECON_SENT_BINDING")
+        seen: set[ContractVenue] = set()
+        copies = []
+        for segment in self.segments:
+            if type(segment) is not SegmentReads:
+                raise ValueError("RECON_READ_TYPE")
+            scope = segment.scope
+            if (scope.book, scope.venue_id) != (self.book, self.venue_id) or scope.segment in seen:
+                raise ValueError("RECON_ACCOUNT_SCOPE")
+            seen.add(scope.segment)
+            segment = replace(segment)
+            for name in (
+                "orders", "algos", "positions", "fills", "all_orders",
+                "balances", "configs", "income",
+            ):
+                value = getattr(segment, name)
+                if value is not None and not (
+                    self.started_mono_ns <= value.received_mono_ns <= self.observed_mono_ns
+                ):
+                    raise ValueError("RECON_READ_WINDOW")
+            if any(not self.started_mono_ns <= row.observed_mono_ns <= self.observed_mono_ns
+                   for row in segment.by_id):
+                raise ValueError("RECON_READ_WINDOW")
+            copies.append(segment)
+        for binding in self.sbox_sent_cids:
+            if type(binding) is not ClientBinding or (
+                binding.scope.book, binding.scope.venue_id
+            ) != (self.book, self.venue_id):
+                raise ValueError("RECON_SENT_BINDING")
+        object.__setattr__(self, "segments", tuple(copies))
+
+    def segment(self, scope: VenueScope) -> SegmentReads | None:
+        return next((row for row in self.segments if row.scope == scope), None)
+
+
+def _rows[T](read: CapturedRead[tuple[T, ...]] | None, kind: type[T]) -> tuple[T, ...] | None:
+    if read is None or not read.complete or not read.result.outcome.data_trustworthy:
+        return None
+    rows = read.result.snapshot
+    if rows is None:
+        return None
+    if type(rows) is not tuple or any(type(row) is not kind for row in rows):
+        raise ValueError("RECON_SNAPSHOT_TYPE")
+    for row in rows:
+        if getattr(row, "scope", None) != read.scope:
+            raise ValueError("RECON_SCOPE")
+    return rows
+
+
+class QuarantineState(StrEnum):
+    ACTIVE = "ACTIVE"
+    ADOPTED = "ADOPTED"
+    RELEASED = "RELEASED"
+    HALTED = "HALTED"
+
+
+class QuarantineEffect(StrEnum):
+    HOLD = "HOLD"
+    ADOPT_AND_VERIFY = "ADOPT_AND_VERIFY"
+    RELEASE = "RELEASE"
+    HALT = "HALT"
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class Quarantine:
+    """Serializable Q01/Q02/Q06 data; persistence is the future Store owner's act."""
+
+    binding: ClientBinding
+    family: ContractFamily
+    boot_id: str
+    absent_utc_ns: int
+    period_started_mono_ns: int
+    sent_exchange_ms: int
+    pre_signed_quantity: Decimal
+    pre_fill_cursor: str
+    pre_fill_ids: frozenset[str]
+    reservation_quantity: Decimal
+    state: QuarantineState = QuarantineState.ACTIVE
+    stable_observations: tuple[int, ...] = ()
+    last_observed_mono_ns: int | None = None
+
+    def __post_init__(self) -> None:
+        if type(self.binding) is not ClientBinding or type(self.family) is not ContractFamily:
+            raise ValueError("RECON_QUARANTINE_SCOPE")
+        if not self.family.is_known or type(self.state) is not QuarantineState:
+            raise ValueError("RECON_QUARANTINE_TYPE")
+        if self.binding.role not in _ENTRY_ROLES | {ClientIdRole.MAN}:
+            raise ValueError("RECON_QUARANTINE_ENTRY_ONLY")
+        _text(self.boot_id)
+        _text(self.pre_fill_cursor)
+        for value in (self.absent_utc_ns, self.period_started_mono_ns, self.sent_exchange_ms):
+            _time(value)
+        _number(self.pre_signed_quantity)
+        _number(self.reservation_quantity, positive=True)
+        if type(self.pre_fill_ids) is not frozenset:
+            raise ValueError("RECON_FILL_CURSOR")
+        for identity in self.pre_fill_ids:
+            _text(identity)
+        if type(self.stable_observations) is not tuple:
+            raise ValueError("RECON_READ_COUNT")
+        previous = self.period_started_mono_ns - 1
+        for observed in self.stable_observations:
+            if _time(observed) <= previous:
+                raise ValueError("RECON_READ_ORDER")
+            previous = observed
+        if self.last_observed_mono_ns is not None:
+            if _time(self.last_observed_mono_ns) < previous:
+                raise ValueError("RECON_READ_ORDER")
+
+    @property
+    def entry_hold(self) -> bool:
+        return self.state is not QuarantineState.RELEASED
+
+
+def start_quarantine(
+    binding: ClientBinding, family: ContractFamily, *, effect: IntentEffect,
+    boot_id: str, absent_utc_ns: int, absent_mono_ns: int, sent_exchange_ms: int,
+    pre_signed_quantity: Decimal, pre_fill_cursor: str, pre_fill_ids: frozenset[str],
+    reservation_quantity: Decimal,
+) -> Quarantine | None:
+    """Q01 and PLAN N8: a manual role needs its explicit risk-increasing effect."""
+    if type(binding) is not ClientBinding or type(effect) is not IntentEffect:
+        raise ValueError("RECON_QUARANTINE_TYPE")
+    if binding.role not in _ENTRY_ROLES | {ClientIdRole.MAN} or effect is not IntentEffect.RISK_INCREASING:
+        return None
+    return Quarantine(
+        binding=binding, family=family, boot_id=boot_id, absent_utc_ns=absent_utc_ns,
+        period_started_mono_ns=absent_mono_ns, sent_exchange_ms=sent_exchange_ms,
+        pre_signed_quantity=pre_signed_quantity, pre_fill_cursor=pre_fill_cursor,
+        pre_fill_ids=pre_fill_ids, reservation_quantity=reservation_quantity,
+    )
+
+
+def _late_binding(q: Quarantine, packet: SegmentReads) -> bool:
+    binding = q.binding
+    for read, kind in ((packet.orders, VenueOrder), (packet.all_orders, VenueOrder)):
+        rows = _rows(read, kind)
+        if rows is not None and any((r.key, r.client_id) == (binding.key, binding.client_id) for r in rows):
+            return True
+    algos = _rows(packet.algos, VenueAlgo)
+    fills = _rows(packet.fills, VenueFill)
+    if algos is not None and any((r.key, r.client_id) == (binding.key, binding.client_id) for r in algos):
+        return True
+    if fills is not None and any((r.key, r.client_id) == (binding.key, binding.client_id) for r in fills):
+        return True
+    for read in packet.by_id:
+        if (read.key, read.client_id, read.family) != (binding.key, binding.client_id, q.family):
+            continue
+        row = read.result.snapshot
+        if read.result.outcome.data_trustworthy and row is not None:
+            if type(row) is not VenueOrder or (row.scope, row.key, row.client_id, row.family) != (
+                binding.scope, binding.key, binding.client_id, q.family
+            ):
+                raise ValueError("RECON_LOOKUP_BINDING")
+            return True
+    return False
+
+
+def _quarantine_clear(q: Quarantine, packet: SegmentReads) -> bool:
+    orders = _rows(packet.orders, VenueOrder)
+    algos = _rows(packet.algos, VenueAlgo)
+    positions = _rows(packet.positions, VenuePosition)
+    fills = _rows(packet.fills, VenueFill)
+    history = _rows(packet.all_orders, VenueOrder)
+    if any(rows is None for rows in (orders, algos, positions, fills, history)):
+        return False
+    if packet.all_orders is None or packet.fills is None:
+        return False
+    since = packet.all_orders.since_exchange_ms
+    if since is None or since > q.sent_exchange_ms or packet.fills.cursor != q.pre_fill_cursor:
+        return False
+    lookup = next((r for r in packet.by_id if (r.key, r.client_id, r.family) == (
+        q.binding.key, q.binding.client_id, q.family
+    )), None)
+    # This is the already-declared native Binance negative read, not a new venue classifier.
+    # Other negative-read mechanisms stay unproved until their actual L0 contract is supplied.
+    if lookup is None or q.binding.scope.venue_id is not VenueId.BINANCE or not (
+        lookup.result.outcome.outcome_class is OutcomeClass.STATE_CONFLICT
+        and lookup.result.outcome.exchange_code == -2013 and lookup.result.snapshot is None
+    ):
+        return False
+    assert positions is not None and fills is not None
+    actual = [p for p in positions if p.key == q.binding.key]
+    if len(actual) > 1 or any(p.family is not q.family for p in actual):
+        return False
+    quantity = Decimal(0) if not actual else actual[0].signed_quantity
+    return quantity == q.pre_signed_quantity and all(
+        row.trade_id in q.pre_fill_ids for row in fills if row.key == q.binding.key
+    )
+
+
+def quarantine_step(
+    q: Quarantine, read: ReadSet, now_mono_ns: int, policy: ReconPolicy,
+) -> tuple[Quarantine, tuple[QuarantineEffect, ...]]:
+    """Q03/Q04: only a complete latest sample advances stability; no resend is planned."""
+    if type(q) is not Quarantine or type(read) is not ReadSet or type(policy) is not ReconPolicy:
+        raise ValueError("RECON_QUARANTINE_TYPE")
+    if (read.book, read.venue_id, read.boot_id) != (
+        q.binding.scope.book, q.binding.scope.venue_id, q.boot_id
+    ):
+        raise ValueError("RECON_QUARANTINE_SCOPE")
+    if _time(now_mono_ns) < read.observed_mono_ns:
+        raise ValueError("RECON_READ_WINDOW")
+    if q.state is not QuarantineState.ACTIVE:
+        return q, ()
+    if read.started_mono_ns < q.period_started_mono_ns or (
+        q.last_observed_mono_ns is not None and read.observed_mono_ns <= q.last_observed_mono_ns
+    ):
+        raise ValueError("RECON_STALE_QUARANTINE_READ")
+    packet = read.segment(q.binding.scope)
+    if packet is not None and _late_binding(q, packet):
+        return replace(q, state=QuarantineState.ADOPTED, stable_observations=(),
+                       last_observed_mono_ns=read.observed_mono_ns), (QuarantineEffect.ADOPT_AND_VERIFY,)
+    clear = packet is not None and _quarantine_clear(q, packet)
+    stable = (*q.stable_observations, read.observed_mono_ns) if clear else ()
+    elapsed = now_mono_ns - q.period_started_mono_ns
+    if elapsed >= policy.quarantine_ns and len(stable) >= policy.stable_reads_required:
+        return replace(q, state=QuarantineState.RELEASED, stable_observations=stable,
+                       last_observed_mono_ns=read.observed_mono_ns), (QuarantineEffect.RELEASE,)
+    if elapsed >= policy.max_resolve_ns:
+        return replace(q, state=QuarantineState.HALTED, stable_observations=stable,
+                       last_observed_mono_ns=read.observed_mono_ns), (QuarantineEffect.HALT,)
+    return replace(q, stable_observations=stable, last_observed_mono_ns=read.observed_mono_ns), (
+        QuarantineEffect.HOLD,
+    )
+
+
+def restart_quarantine(q: Quarantine, first_full: ReadSet) -> Quarantine:
+    """Q06: a new boot starts the whole configured window again at a real FULL read."""
+    if type(q) is not Quarantine or type(first_full) is not ReadSet or not first_full.full:
+        raise ValueError("RECON_RESTART_FULL_REQUIRED")
+    if (first_full.book, first_full.venue_id) != (
+        q.binding.scope.book, q.binding.scope.venue_id
+    ) or first_full.boot_id == q.boot_id:
+        raise ValueError("RECON_RESTART_SCOPE")
+    if q.state is not QuarantineState.ACTIVE:
+        raise ValueError("RECON_RESTART_ACTIVE_REQUIRED")
+    return replace(q, boot_id=first_full.boot_id,
+                   period_started_mono_ns=first_full.observed_mono_ns,
+                   stable_observations=(), last_observed_mono_ns=None)

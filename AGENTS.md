@@ -15,6 +15,8 @@ every change on GitHub reaches every place, the router stays in step, and nothin
    `docs/spec/RULES-PRECEDENCE.md`: `docs/spec/master-prompt.md` is the sole product
    specification, the user's later answers in `docs/spec/readme-answers.md` amend it, and the
    amendments listed in RULES-PRECEDENCE win over the quoted master-prompt text.
+   For a short Arabic checklist on avoiding coding errors (scope, gates, merge discipline),
+   also read `docs/spec/dev-error-protection.md`. It does not replace this file or M§84/M§85.
 3. Claim your task on the work board in `docs/HANDOFF.md` (your machine name from
    `sync_state.py status`), commit, and sync, BEFORE you start. Never work on a task another
    machine has claimed; ask the user instead.
@@ -226,6 +228,7 @@ and ask for access to the existing source, rather than claiming automatic contin
   cannot reach that agent and answers "Permission denied (publickey)". `sync_state.py` picks the
   Windows build itself. Never remove the passphrase, copy, print or move the private key.
 - Development method (M§84, M§85): a phase or task is done only when its gate is green.
+  Practical Arabic summary of the same discipline: `docs/spec/dev-error-protection.md`.
   The authoritative gate is `C:/Python314/python.exe -I scripts/linux_gate.py gate --label <TASK>`
   on the laptop's Docker. A cloud session has no access to the Debian mirror the gate image
   needs, so it runs the same tools and both pytest legs with the same Python 3.14 and the same

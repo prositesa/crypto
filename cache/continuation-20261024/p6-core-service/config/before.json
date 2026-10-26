@@ -1,0 +1,32 @@
+{
+  "owner": "e1_contract_spotcheck config7",
+  "claim_head": "6579e2d06c32e8675e15980b21759fcc860eb1d0",
+  "actual_snapshot_head": "8717c1b4591927c84c673a58ae695908963917a3",
+  "claim_head_is_ancestor": true,
+  "owned7_bytes_unchanged_during_ROOT_disjoint_commits": true,
+  "owned7": [
+    "src/trader/config/bootstrap.py",
+    "src/trader/config/keys.py",
+    "src/trader/config/deferred.py",
+    "tests/unit/config/test_bootstrap.py",
+    "tests/unit/config/test_deferred_keys.py",
+    "tests/unit/config/test_service_keys.py",
+    "docs/evidence/step-1b/config-deferred-keys-and-bounds.md"
+  ],
+  "before_sha256": {
+    "src/trader/config/bootstrap.py": "93a888c9f2585a8b5afb1e1725c4c28c19b4e3742cd56a605db7e02206d75eea",
+    "src/trader/config/keys.py": "6d6866959fe604bfbd71619d0709a294b97a787fda26f191f257a8e8be6a9f0e",
+    "src/trader/config/deferred.py": "0f5ee50bd35e8d05fc1d65f6f68a21f88185c574d7ca7d56fdf379ae3fc6b540",
+    "tests/unit/config/test_bootstrap.py": "fb90a92fa69fefeb94d0b7c8dba6cc65c2ae0f18410a0a40ffdb69ca24f8c675",
+    "tests/unit/config/test_deferred_keys.py": "a3e4169f3785b17f3e3a9cc2cde4e43d760ae6f5cd7818fc584085d0a37077e4",
+    "tests/unit/config/test_service_keys.py": null,
+    "docs/evidence/step-1b/config-deferred-keys-and-bounds.md": "3860da260e264c0557c18f0175c94d91afe4ad111e90d4cd4bbe8f0ceaea39b4"
+  },
+  "other_active_author_WIP_observed_only": [
+    "?? src/trader/sys/service/",
+    "?? src/trader_domain/health_wire.py"
+  ],
+  "disjoint_ownership": "Other diagnostic/network/service and metadata authors active; no guarantee or mutation of their WIP. Only owned7 byte comparisons belong to this proof.",
+  "root_authority": "canonical6f4974/branch6579claim, sync88378SUCCESS; existingL8heartbeatresolution45a8",
+  "snapshot_note": "First read expected6579, but ROOT committed ebf4 diagnostic then8717 metadata/default claim during analysis; no source edit preceded read-only rebind."
+}

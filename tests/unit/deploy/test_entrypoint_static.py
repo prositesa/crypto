@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import shlex
 import subprocess
 import sys
@@ -225,7 +224,7 @@ print(json.dumps({'digest': hashlib.sha256(data).hexdigest(),
         (0, 0, 0o777, "dir", "0 0 65535\n", False),
     ],
 )
-def test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups(
+def test_actual_dash_auth_fallback_with_synthetic_owner_mode_facts(
     tmp_path: Path, uid: int, gid: int, mode: int, kind: str, mapping: str, *, accepted: bool
 ) -> None:
     target = tmp_path / "element"
@@ -233,13 +232,27 @@ def test_actual_dash_auth_fallback_rejects_runtime_owners_and_writable_groups(
         target.mkdir()
     else:
         target.write_text("public-key-fixture", encoding="ascii")
-    os.chown(target, uid, gid)
     target.chmod(mode)
     uid_map = tmp_path / "uid-map"
     uid_map.write_text(mapping, encoding="ascii")
     entry = source("entrypoint.sh")
+    # Only this target's stat UID/mode are declared fixture facts. GID labels
+    # the group-write cases; the production helper reads UID/mode, not GID.
+    # Filesystem type/link checks and the UID-map parser still run in real dash.
+    stat_fixture = (
+        f"# synthetic owner={uid}:{gid} mode={mode:o}; not actual UID isolation proof\n"
+        "stat() {\n"
+        '    if [ "$#" -eq 3 ] && [ "$1" = -c ] && [ "$2" = "%u %a" ] &&\n'
+        f'        [ "$3" = {shlex.quote(str(target))} ]; then\n'
+        f"        printf '%s\\n' {shlex.quote(f'{uid} {mode:o}')}\n"
+        "    else\n"
+        '        command stat "$@"\n'
+        "    fi\n"
+        "}\n"
+    )
     script = (
         "overflow_uid=65534\n"
+        + stat_fixture
         + function(entry, "fallback_uid_unavailable")
         + function(entry, "auth_fallback_element")
         + "auth_fallback_element "

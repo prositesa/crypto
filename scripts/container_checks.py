@@ -267,6 +267,83 @@ def owned(document: object, resource: Resource, run: str, source: str) -> bool:
     )
 
 
+def _read_log_stream(
+    stream: ByteReader,
+    buffer: bytearray,
+    incomplete: threading.Event,
+    process: subprocess.Popen[bytes],
+) -> None:
+    try:
+        while chunk := stream.read(64 * 1024):
+            if len(buffer) + len(chunk) > MAX_REPLY:
+                incomplete.set()
+                break
+            buffer.extend(chunk)
+    except (OSError, ValueError):
+        incomplete.set()
+    finally:
+        if incomplete.is_set():
+            try:
+                process.kill()
+            except OSError:
+                incomplete.set()
+
+
+def _bounded_log_output(
+    command: tuple[str, ...], timeout: int
+) -> subprocess.CompletedProcess[bytes]:
+    """Read both complete log streams in memory, with finite byte/time limits."""
+    process = subprocess.Popen(
+        command,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        bufsize=0,
+    )
+    stdout, stderr = process.stdout, process.stderr
+    if stdout is None or stderr is None:
+        process.kill()
+        process.wait(timeout=5)
+        raise ControlError("DOCKER_COMMAND_REFUSED")
+    buffers = (bytearray(), bytearray())
+    incomplete = threading.Event()
+
+    def stop() -> None:
+        try:
+            process.kill()
+        except OSError:
+            incomplete.set()
+
+    readers = (
+        threading.Thread(
+            target=_read_log_stream, args=(stdout, buffers[0], incomplete, process), daemon=True
+        ),
+        threading.Thread(
+            target=_read_log_stream, args=(stderr, buffers[1], incomplete, process), daemon=True
+        ),
+    )
+    try:
+        for reader in readers:
+            reader.start()
+        try:
+            code = process.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            incomplete.set()
+            stop()
+            code = process.wait(timeout=5)
+        for reader in readers:
+            reader.join(timeout=1)
+        if incomplete.is_set() or any(reader.is_alive() for reader in readers):
+            raise ControlError("DOCKER_COMMAND_REFUSED")
+        return subprocess.CompletedProcess(command, code, bytes(buffers[0]), bytes(buffers[1]))
+    finally:
+        if process.poll() is None:
+            stop()
+            process.wait(timeout=5)
+        stdout.close()
+        stderr.close()
+
+
 class Docker:
     def __init__(self, context: str = "desktop-linux") -> None:
         self.context = context
@@ -285,13 +362,19 @@ class Docker:
         if self.budget.is_set():
             raise ControlError("RUN_DEADLINE")
         try:
-            result = subprocess.run(
-                ("docker", "--context", self.context, *words),
-                input=payload,
-                capture_output=True,
-                timeout=timeout,
-                check=False,
-            )
+            command = ("docker", "--context", self.context, *words)
+            if words[:2] == ("container", "logs"):
+                if payload is not None:
+                    raise ControlError("DOCKER_COMMAND_REFUSED")
+                result = _bounded_log_output(command, timeout)
+            else:
+                result = subprocess.run(
+                    command,
+                    input=payload,
+                    capture_output=True,
+                    timeout=timeout,
+                    check=False,
+                )
         except (OSError, subprocess.TimeoutExpired):
             raise ControlError("DOCKER_UNAVAILABLE_OR_TIMEOUT") from None
         self.last_exit = result.returncode
@@ -667,8 +750,10 @@ def _scan_layers(
         if header == b"\x28\xb5\x2f\xfd":
             raise ControlError("ZSTD_LAYER_UNQUALIFIED")
         decoded = gzip.GzipFile(fileobj=data) if header[:2] == b"\x1f\x8b" else data
-        if _layer_digest(decoded, deadline) != expected.removeprefix("sha256:"):
+        actual, layer_clean = _layer_digest(decoded, needles, deadline)
+        if actual != expected.removeprefix("sha256:"):
             raise ControlError("LAYER_DIGEST_MISMATCH")
+        clean = clean and layer_clean
         decoded.seek(0)
         with tarfile.open(fileobj=decoded, mode="r|") as layer:
             for entry in layer:
@@ -685,15 +770,23 @@ def _scan_layers(
     return clean, scanned
 
 
-def _layer_digest(stream: ByteReader, deadline: threading.Event) -> str:
+def _layer_digest(
+    stream: ByteReader, needles: tuple[bytes, ...], deadline: threading.Event
+) -> tuple[str, bool]:
     result = hashlib.sha256()
     count = 0
+    clean = True
+    tail = b""
+    # Hash and scan every decoded byte, including link/PAX/xattr and other headers.
+    overlap = max((len(needle) for needle in needles), default=1) - 1
     while chunk := stream.read(1024 * 1024):
         count += len(chunk)
         if count > MAX_SCAN or deadline.is_set():
             raise ControlError("SCAN_LIMIT")
         result.update(chunk)
-    return result.hexdigest()
+        clean = clean and not contains(tail + chunk, needles)
+        tail = (tail + chunk)[-overlap:] if overlap else b""
+    return result.hexdigest(), clean
 
 
 REQUESTED: Final = frozenset(
@@ -997,6 +1090,19 @@ def isolation(
     )
 
 
+def _host_negatives(host: dict[str, object]) -> bool:
+    required = {"Privileged", "Binds", "PortBindings", "PublishAllPorts", "CapAdd"}
+    if not required.issubset(host) or host["Privileged"] is not False:
+        return False
+    if host["PublishAllPorts"] is not False:
+        return False
+    for name, native in (("Binds", list), ("PortBindings", dict), ("CapAdd", list)):
+        value = host[name]
+        if value is not None and (type(value) is not native or value):
+            return False
+    return True
+
+
 def _isolated_container(rows: object, network: Resource, image: str) -> bool:
     if type(rows) is not list or len(rows) != 1 or type(rows[0]) is not dict:
         return False
@@ -1012,11 +1118,7 @@ def _isolated_container(rows: object, network: Resource, image: str) -> bool:
         type(attached) is dict
         and attached.get("NetworkID") == network.identity
         and row.get("Image") == image
-        and host.get("Privileged") is False
-        and not host.get("Binds")
-        and not host.get("PortBindings")
-        and not host.get("PublishAllPorts")
-        and not host.get("CapAdd")
+        and _host_negatives(host)
         and all(
             type(item) is dict
             and type(item.get("Type")) is str
@@ -1150,6 +1252,10 @@ def _launch_fixture(session: RunState) -> tuple[Resource, Resource, Resource, tu
             "linux/arm64",
             "--network",
             network.name,
+            "--log-driver",
+            "json-file",
+            "--log-opt",
+            "mode=blocking",
             "--env",
             "AUTHORIZED_KEY=" + public.decode("ascii"),
             "--env",
@@ -1353,14 +1459,44 @@ def _role_groups(session: RunState, server: Resource, cases: dict[str, Case]) ->
     )
 
 
+def _complete_log_profile(rows: object) -> bool:
+    if type(rows) is not list or len(rows) != 1 or type(rows[0]) is not dict:
+        return False
+    host = rows[0].get("HostConfig")
+    state = rows[0].get("State")
+    logging = host.get("LogConfig") if type(host) is dict else None
+    return (
+        type(state) is dict
+        and state.get("Running") is False
+        and type(logging) is dict
+        and logging.get("Type") == "json-file"
+        and type(logging.get("Config")) is dict
+        and logging["Config"] == {"mode": "blocking"}
+    )
+
+
 def _logs(session: RunState, server: Resource, cases: dict[str, Case]) -> None:
-    logs = session.docker.call(("container", "logs", "--tail", "10000", server.name))
+    # No tail/since filtering: only a complete, nonrotating, blocking log stream qualifies.
+    logs = session.docker.call(("container", "logs", server.name))
     logs_clean = not contains(logs + session.docker.last_stderr, session.needles)
+    try:
+        rows = session.docker.inspect(server)
+        complete = owned(
+            rows, server, session.run_id, session.source_hash
+        ) and _complete_log_profile(rows)
+    except (ControlError, KeyError):
+        complete = False
+    complete = (
+        complete
+        and not session.docker.budget.is_set()
+        and len(logs) <= MAX_REPLY
+        and len(session.docker.last_stderr) <= MAX_REPLY
+    )
     prior = cases["C3_DATA"]
     cases["C3_DATA"] = judge(
         "C3_DATA",
         {
-            "complete": prior.facts.get("data_complete", False),
+            "complete": complete and prior.facts.get("data_complete", False),
             **prior.facts,
             "logs_clean": logs_clean,
         },
@@ -1402,6 +1538,10 @@ def run(image: str, label: str, source_manifest: Path, output: Path, context: st
         cases["HEALTH"] = health(docker, server)
         _observe_fixture(session, server, ssh, cases)
         _role_groups(session, server, cases)
+        # Close the measured log lifetime before retrieval; mutate only our observed identity.
+        if not owned(docker.inspect(server), server, run_id, source_hash):
+            raise ControlError("CREATE_OWNERSHIP")
+        docker.call(("container", "stop", "--time", "45", server.name), timeout=55)
         _logs(session, server, cases)
         # Full source/artifact identity is checked again after observations.
         if manifest(source_manifest, image) != (source_pins, artifacts):

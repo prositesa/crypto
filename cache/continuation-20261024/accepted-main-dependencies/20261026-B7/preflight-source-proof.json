@@ -1,0 +1,169 @@
+{
+  "status": "READONLY_SOURCE_AND_EXACT_NODE_SELECTION_PROOF_NO_TEST_RUN",
+  "task": "B7",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p6-b7-journal",
+  "head": "dd628238bb16fa095a4047edccf758b5ab3f4972",
+  "actual_head_read_verified": true,
+  "tracked_diff_against_HEAD_empty": true,
+  "frozen_archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-B7-ACCEPTED-MAIN-SOURCE",
+  "full_manifest_files": 1426,
+  "full_manifest_sha256": "a90890d63f0bc75886501c5ac3492f2996fcde6f9410c3e9feaab1f9a90921ba",
+  "ZIP_sha256": "d682317f79ba3f9c50e606d7f17980181c1b530eb43ae596b8835f5b7887a88a",
+  "accepted_PR13_merge": "83587ae7da87a87ffcbfe1a2930762dd6b461e36",
+  "accepted_PR19_merge": "4d8fa9420db47e6e5c9ad13f1d057971b75acf32",
+  "merge_receipt_sha256": "b0663d67705feecc22447da164948dff0170c04662c2eb614eb1d4b15596061e",
+  "selected_nodes": [
+    {
+      "nodeid": "tests/architecture/test_tripwires.py::test_the_scans_look_at_real_files",
+      "line": 161,
+      "test_file_sha256": "5cae53874b105c73280fd2f5d73566783b527da3461377d66bef6b0ab5f4c09c",
+      "function_AST_sha256": "74089362e423455c06a9925dfd556ac011a80a3b57b899a03c6b6b35a5d3cc51",
+      "group": "source-discovery",
+      "changed_input_rationale": "The merged SF1 leaf must be included in the actual SRC_CODE scan; unchanged old test AST alone does not prove new file coverage."
+    },
+    {
+      "nodeid": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "line": 208,
+      "test_file_sha256": "5cae53874b105c73280fd2f5d73566783b527da3461377d66bef6b0ab5f4c09c",
+      "function_AST_sha256": "b5c9ff9c0da081c2e1438d98ebcf19ee8f5429eb7ebb269025985f857eb5511a",
+      "group": "global-scope",
+      "changed_input_rationale": "Whole src changed by accepted SF1 and current branch leaves; compare actual findings to complete combined grant tables."
+    },
+    {
+      "nodeid": "tests/architecture/test_tripwires.py::test_every_phase_2_grant_is_used_so_that_none_can_hide_a_later_breach",
+      "line": 220,
+      "test_file_sha256": "5cae53874b105c73280fd2f5d73566783b527da3461377d66bef6b0ab5f4c09c",
+      "function_AST_sha256": "38546758936a58be0ff88b096bf68539189ba13b79103330286957c7fc6a197f",
+      "group": "global-unused-grants",
+      "changed_input_rationale": "The historic name scans all current SRC_CODE against ALL_GRANTS; detects stale or mismatched accepted-main grants."
+    },
+    {
+      "nodeid": "tests/architecture/test_tripwires.py::test_the_safe_box_adds_exactly_its_pinned_restricted_grants",
+      "line": 702,
+      "test_file_sha256": "5cae53874b105c73280fd2f5d73566783b527da3461377d66bef6b0ab5f4c09c",
+      "function_AST_sha256": "da72c1766c1a28296940942ece824b6e47f0d088c2ac16eff7757f37b721eb0c",
+      "group": "safe-box-restricted-pin",
+      "changed_input_rationale": "ROOT requested merged safe-box integration closure: ensure accepted SF1 supplies no unowned restricted grant. Table inputs are separately hashed; no new component credit."
+    },
+    {
+      "nodeid": "tests/architecture/test_tripwires.py::test_the_safe_box_package_is_new_exists_and_names_the_plan",
+      "line": 710,
+      "test_file_sha256": "5cae53874b105c73280fd2f5d73566783b527da3461377d66bef6b0ab5f4c09c",
+      "function_AST_sha256": "21b04eabbd1ac1086c6699bf0450c45cfdaf13c78a35ef116a06e9428194f3bf",
+      "group": "safe-box-package",
+      "changed_input_rationale": "SF1 is a new module in existing trader_safebox, not a new root package; confirm package ownership boundaries remain exact."
+    },
+    {
+      "nodeid": "tests/architecture/test_tripwires.py::test_the_early_brain_grants_name_a_file_that_exists_and_the_plan",
+      "line": 805,
+      "test_file_sha256": "5cae53874b105c73280fd2f5d73566783b527da3461377d66bef6b0ab5f4c09c",
+      "function_AST_sha256": "d9526b5b7ffbc7df0af3d80ef1876a5d25e8c7e12a877d888efe6e2080d6b9bd",
+      "group": "early-brain-grant-paths",
+      "changed_input_rationale": "Bind the four current socket grant paths/document owners against the merged actual tree; does not rerun authenticated UID cohorts."
+    },
+    {
+      "nodeid": "tests/architecture/test_tripwires.py::test_the_early_brain_adds_exactly_its_pinned_restricted_grants",
+      "line": 813,
+      "test_file_sha256": "5cae53874b105c73280fd2f5d73566783b527da3461377d66bef6b0ab5f4c09c",
+      "function_AST_sha256": "874d86612f8d521073b9e5d1eca062ffe5584af1ec4096f2daf93bc05c2ec43a",
+      "group": "early-brain-restricted-pin",
+      "changed_input_rationale": "ROOT requested integration closure over earlier combined grant tables; no proc/restricted grant is donated by main integration."
+    },
+    {
+      "nodeid": "tests/architecture/test_tripwires.py::test_the_early_brain_packages_are_new_exist_and_name_the_plan",
+      "line": 824,
+      "test_file_sha256": "5cae53874b105c73280fd2f5d73566783b527da3461377d66bef6b0ab5f4c09c",
+      "function_AST_sha256": "87b8959924f8e984ac46daf5da95e01d8778edb44e30600d76d6374afced94b2",
+      "group": "early-brain-package",
+      "changed_input_rationale": "Bind actual package/docstring set; B6 has supervisor plus ChatGPT/Grok, B7 additionally opens only trader.agent.brain."
+    },
+    {
+      "nodeid": "tests/architecture/test_tripwires.py::test_packages_that_a_later_phase_owns_are_empty",
+      "line": 839,
+      "test_file_sha256": "5cae53874b105c73280fd2f5d73566783b527da3461377d66bef6b0ab5f4c09c",
+      "function_AST_sha256": "b498e1a3951cb683399c5907c36657699503025df04b591715506c330361f5bd",
+      "group": "later-package-frontier",
+      "changed_input_rationale": "Global package-content scan must recognize allowed safe-box/brain leaves while parent/later homes remain empty."
+    },
+    {
+      "nodeid": "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+      "line": 850,
+      "test_file_sha256": "5cae53874b105c73280fd2f5d73566783b527da3461377d66bef6b0ab5f4c09c",
+      "function_AST_sha256": "b41c2db525d79b1e61c2095487f906a000f7a85c51febac81777dab6b2b4d62a",
+      "group": "global-import-time-source",
+      "changed_input_rationale": "New accepted SF1/new branch leaves change all-src hygiene input; scan actual source, not reused old AST only."
+    },
+    {
+      "nodeid": "tests/unit/brain/test_prep_grok.py::test_scope_adds_only_grok_and_the_exact_local_attestd_link",
+      "line": 203,
+      "test_file_sha256": "ebc184306c4f6687e5ae16f74f3034c64e7236750aa9eb0fe2e4ab7426e9a741",
+      "function_AST_sha256": "efb658f8f3d99bd05b7fd07c207c3582a18c8af5a1580ba7855f89b3e7e047db",
+      "group": "prepGrok-global-scope-contract",
+      "changed_input_rationale": "Exact literal EARLY_BRAIN_PACKAGES and four grant rows depend on branch package boundary; selects no account/filesystem/CLI prep cohort."
+    },
+    {
+      "nodeid": "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+      "line": 164,
+      "test_file_sha256": "8492cc29b82d472f921c396ed580ccb5583358bae6e8c4d8ed4d109134578f0a",
+      "function_AST_sha256": "8f45066aad545baa12b32aac01ed86c9f081e421edf4ed7b0ecac9f89d5e143e",
+      "group": "native-real-import-graph",
+      "changed_input_rationale": "Accepted new SF1 and ProviderBook/current branch leaves change actual graph input even if contract config AST is identical."
+    },
+    {
+      "nodeid": "tests/architecture/test_import_contracts.py::test_the_linter_analysed_the_whole_source_tree",
+      "line": 170,
+      "test_file_sha256": "8492cc29b82d472f921c396ed580ccb5583358bae6e8c4d8ed4d109134578f0a",
+      "function_AST_sha256": "8fed30022219bd2ded9942bde2eb3e7404b2732f88da08e13b7e2e2ee4712742",
+      "group": "native-source-coverage",
+      "changed_input_rationale": "Share the module-scoped real_tree_run with previous selected node; require full actual src file count and positive edges, not empty-linter success."
+    },
+    {
+      "nodeid": "tests/architecture/test_import_contracts.py::test_brain_agent_contract_is_native_and_has_the_exact_primary_import_boundary",
+      "line": 902,
+      "test_file_sha256": "8492cc29b82d472f921c396ed580ccb5583358bae6e8c4d8ed4d109134578f0a",
+      "function_AST_sha256": "6da528574fadda32a1a01a564f03254fcf23c7c0a8e9d1857a0d740c7f773424",
+      "group": "B7-exact-native-contract",
+      "changed_input_rationale": "ProviderBook is src/trader/agent/brain/providers_state.py and must stay within AR-B-10-AGENT including indirect imports; this metadata pin is not the old journal/ProviderBook cohort."
+    }
+  ],
+  "dependency_context_pins_actual_and_archive_equal": {
+    "pyproject.toml": "3b41da6f2300511de712b2e2f074854f67b65e69f4d37472fc3b6ba86435f711",
+    "tests/conftest.py": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+    "tests/architecture/rules/sources.py": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d",
+    "tests/architecture/rules/imports.py": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab",
+    "tests/architecture/rules/scope.py": "866e9c310e848a382e9302ce1099e6f71649c004976fd4e705625e74e48ca475",
+    "tests/architecture/rules/scope_brain.py": "6964e07b6486f9269cece1ec8c9e2e1ecd8bd9264eccec94958cbc1f0f37c938",
+    "tests/architecture/rules/scope_sb.py": "f17ba51f176b27a01d9672a73321324354690ceda59f0fef92bd09a36266527e",
+    "tests/architecture/rules/scope_mv.py": "5afd75604936d840f651de395db510b53ddcd8cab1ecd9adf34543e792f5070d",
+    "tests/architecture/rules/scope_kr.py": "73f05579c9eda057f8bf8034b34c62cc4c00f4f894c3e999851f265e152d144c",
+    "tests/architecture/rules/contracts.py": "e774bf41fb30ae4cefd9bcf7127ccd8b2ee491fae547d1ab06086f8704e723ff",
+    "tests/architecture/test_tripwires.py": "5cae53874b105c73280fd2f5d73566783b527da3461377d66bef6b0ab5f4c09c",
+    "tests/architecture/test_import_contracts.py": "8492cc29b82d472f921c396ed580ccb5583358bae6e8c4d8ed4d109134578f0a",
+    "tests/unit/brain/test_prep_grok.py": "ebc184306c4f6687e5ae16f74f3034c64e7236750aa9eb0fe2e4ab7426e9a741",
+    "src/trader_safebox/__init__.py": "cba52b487eeeb203bee42e007264858c4cff0a49145f61d886c85acf4254eb58",
+    "src/trader_safebox/fsio.py": "8fdecaec4de8eba6573ebb2a96b181f94b9421cdaafea1092970ceb75265cbf4",
+    "src/trader_safebox/data/MANIFEST.toml": "8a0b2f4241ea899ab37025c86ed38b2757d07243da7624fa740607abeb00c9c5",
+    "src/trader_harness/supervisor/__init__.py": "47da79ad004a8298abbc4568736a985c290dabf919eb730452069d12312a03d1",
+    "src/trader_harness/supervisor/link.py": "1f9d89c4e4887eef06389583bebfaade58d7d275cb92393f257302a61b0e12e8",
+    "src/trader_harness/supervisor/attest_client.py": "c7f16f74601a7085fe59e69dca67aa11d682fa3f1fb7845de355f29f798174c3",
+    "src/trader_domain/brain_wire.py": "5c128a457dbe77106df1c72ade443838147e1816bfbe91b2b59028b530119855",
+    "tests/unit/brain/test_link_client.py": "17c30a858e8c2461d2bd589e81cb9f0770164b3661733c358514308d71fa17df",
+    "src/trader/agent/__init__.py": "b3e312001898a795db793d83cab0803f822e098da823d4827835404e48d35256",
+    "src/trader/agent/brain/__init__.py": "a05cc289cf15cbd9eb809d026f08d5427d4ad58b4284690126ccfa945d42bcbf",
+    "src/trader/agent/brain/journal.py": "f7fdcf16ef3877afd17817023dd3f7d4b2afc90dca0014d4c02b905835de4cfc",
+    "src/trader/agent/brain/providers_state.py": "3cd736be68b8f265ecd18443ca07272882f1e9ea183da54fcb1a3396dda45234",
+    "tests/unit/brain/test_journal.py": "c766e418eed1901549de4f511eecfce9ad86e86c60dccf5f45ccf1e790269276",
+    "tests/unit/brain/test_provider_book.py": "a22e3fd8e9e2bdf2ca7fa904f0d8ead14c0d8fec630b22cf1120c2eb917ed7b2"
+  },
+  "actual_early_brain_package_set": [
+    "trader.agent.brain",
+    "trader_harness.providers.chatgpt",
+    "trader_harness.providers.grok",
+    "trader_harness.supervisor"
+  ],
+  "SF1_input": "src/trader_safebox/fsio.py is new leaf in existing safe-box package; no invented root package was found.",
+  "ProviderBook_input": "Actual B7 providers_state.py/new Core brain package/frontier and AR-B-10 included.",
+  "metadata_input_qualification": "New accepted SF1 changes global all-source scan and actual import graph. Some package/grant/TOML literals are unchanged and hashed for source applicability; their selected pins are ROOT requested coherent integration closure, not claims of a new component test obligation or new functional credit.",
+  "author_tests_native_product_imports_source_edits_git_mutations": 0,
+  "retained_cohorts_replayed": false
+}

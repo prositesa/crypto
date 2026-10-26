@@ -1,0 +1,166 @@
+{
+  "schema": "E2-accepted-main-merge-independent-preservation-audit-v1",
+  "reviewer": "e1_guard_final_review independent of ROOT merge",
+  "utc": "2026-10-26T03:46:06.726090+00:00",
+  "status": "BOUNDED_SOURCE_UNION_REVIEW_CLOSED_ZERO_FINDINGS_HANDOFF_RESOLUTION_ROOT_OWNED",
+  "ROOT_merge_inputs": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\accepted-main-dependencies\\20261026-E2\\own-before.json",
+    "sha256": "4fed3bfdab9d38118f8237857dc06eb4ac512a9463f1bf45e0c2e62feb8729f7"
+  },
+  "before_head": "7754f777ba3e4fa79df86a2430a0d6997c484a20",
+  "incoming_accepted_main": "6cba3ed5d7bb3d456a696485fd7e3f14aba66cce",
+  "base": "3500a1b1bfa3a7eb7ab38b76a38ada6d1240c7f9",
+  "actual_tree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+  "all24_before_pins": {
+    "AGENTS.md": "2baa1af6865e741a4d34eab696590663c7d9ef21961fc421a3d5407f005f78bd",
+    "docs/EXECUTION.md": "a52871177500ec5dc4f6210fba415c9516caa16bc31eb3c0f277a6cd5e917d2b",
+    "docs/HANDOFF.md": "7edf3627b17e04c318001f637573ed04f3c2044e95c32bb562fe107ec52146a4",
+    "docs/evidence/step-1b/config-deferred-keys-and-bounds.md": "f3d244dd4d2555fd4989ffc8f2cfe4766eef5a1d04c8a90a1279b7912c45f96c",
+    "src/trader/config/deferred.py": "87f6a22cdbcfe7a0de47d1101fb30a6e5750a6cb8c5d1b6cc35f2e0834c6560f",
+    "src/trader/config/keys.py": "aec8f70ab0db4ca1fedb0fba54f6d98d6303a6c06f9f414d92abb45884322783",
+    "src/trader_domain/exec_journal.py": "bad48502e7b8f837ac770eb4a235630a91adb45883c5a2f44ef325b97c218dd0",
+    "src/trader_domain/exec_machine.py": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+    "src/trader_domain/exec_plan.py": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e",
+    "src/trader_domain/user_events.py": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f",
+    "tests/architecture/rules/scope.py": "116043467dcf28719dc8901cf874b6148aa0dfa630d87e79a4f94295cf18db6e",
+    "tests/architecture/test_tripwires.py": "5aa080522548b704cb5e4ee7d12cf44b281e893175d02674462d3707af618c75",
+    "tests/architecture/test_venue_static.py": "40e86b8f2c7231f3b19449959dde19d361384b47f9f27df97dfc06262d6c1990",
+    "tests/unit/config/test_deferred_keys.py": "31055d692e72d465d85df29808c46c316150dcc61b43a5b18b037a7d5b75c16c",
+    "tests/unit/config/test_execution_keys.py": "8da6a4d3d62d996d719da9bbd7b16fdd513336255cdd76d1190bee8faab3b467",
+    "tests/unit/execution/test_algo_table.py": "6b6fe36aead105919a5f5effa0c6c99ced33da5560b3421243e334c1430f1f89",
+    "tests/unit/execution/test_intent_table.py": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40",
+    "tests/unit/execution/test_journal_model.py": "b9054780bf0aa2e8e18182fb0e74788ae0d7f3b2110422fb5639fdbb995a2bf0",
+    "tests/unit/execution/test_journal_sink_contract.py": "53ba5dd3240055a1c9d2e526f2f139544afffa349fd68287afdd61f718a4b96c",
+    "tests/unit/execution/test_oms_properties.py": "c55bdd2275f068b891c23319edb5695a427d84ac2142e2e0f4fe365a2bc57421",
+    "tests/unit/execution/test_order_table.py": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380",
+    "tests/unit/execution/test_plan.py": "cea549e508d5967202d47d37e116f92f91c9a61ce9e5bb54eede6b1fe934a616",
+    "tests/unit/execution/test_trade_table.py": "71a7f4254ad954a9366fda4ee2a066de6f975d74dc27fd8397ec79aa83cbbda9",
+    "tests/unit/execution/test_user_events.py": "ceabcfd53418e59a5ffc692a4346fad73718e1e63a1485ce920d08692af2d71a"
+  },
+  "actual24_pins": {
+    "AGENTS.md": "3f8eb96dc65168642c73451eadb3d1bb8f6ea52590dacc85e8130a34c3f2c8e2",
+    "docs/EXECUTION.md": "a52871177500ec5dc4f6210fba415c9516caa16bc31eb3c0f277a6cd5e917d2b",
+    "docs/HANDOFF.md": "e81b3d48afaf0c5f16d9acf8c3260be8cbc6fb52e5e8d52b06471dd8bccbc00d",
+    "docs/evidence/step-1b/config-deferred-keys-and-bounds.md": "f3d244dd4d2555fd4989ffc8f2cfe4766eef5a1d04c8a90a1279b7912c45f96c",
+    "src/trader/config/deferred.py": "87f6a22cdbcfe7a0de47d1101fb30a6e5750a6cb8c5d1b6cc35f2e0834c6560f",
+    "src/trader/config/keys.py": "60d82cd1472bde91751cc8a1310286cfe878a91a7b5dbeb63fd86991d951f85d",
+    "src/trader_domain/exec_journal.py": "bad48502e7b8f837ac770eb4a235630a91adb45883c5a2f44ef325b97c218dd0",
+    "src/trader_domain/exec_machine.py": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+    "src/trader_domain/exec_plan.py": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e",
+    "src/trader_domain/user_events.py": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f",
+    "tests/architecture/rules/scope.py": "116043467dcf28719dc8901cf874b6148aa0dfa630d87e79a4f94295cf18db6e",
+    "tests/architecture/test_tripwires.py": "7a3452da5502da2ede80b70a565f05cae1f17291def99876e5296f580dafa515",
+    "tests/architecture/test_venue_static.py": "40e86b8f2c7231f3b19449959dde19d361384b47f9f27df97dfc06262d6c1990",
+    "tests/unit/config/test_deferred_keys.py": "31055d692e72d465d85df29808c46c316150dcc61b43a5b18b037a7d5b75c16c",
+    "tests/unit/config/test_execution_keys.py": "8da6a4d3d62d996d719da9bbd7b16fdd513336255cdd76d1190bee8faab3b467",
+    "tests/unit/execution/test_algo_table.py": "6b6fe36aead105919a5f5effa0c6c99ced33da5560b3421243e334c1430f1f89",
+    "tests/unit/execution/test_intent_table.py": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40",
+    "tests/unit/execution/test_journal_model.py": "b9054780bf0aa2e8e18182fb0e74788ae0d7f3b2110422fb5639fdbb995a2bf0",
+    "tests/unit/execution/test_journal_sink_contract.py": "53ba5dd3240055a1c9d2e526f2f139544afffa349fd68287afdd61f718a4b96c",
+    "tests/unit/execution/test_oms_properties.py": "c55bdd2275f068b891c23319edb5695a427d84ac2142e2e0f4fe365a2bc57421",
+    "tests/unit/execution/test_order_table.py": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380",
+    "tests/unit/execution/test_plan.py": "cea549e508d5967202d47d37e116f92f91c9a61ce9e5bb54eede6b1fe934a616",
+    "tests/unit/execution/test_trade_table.py": "71a7f4254ad954a9366fda4ee2a066de6f975d74dc27fd8397ec79aa83cbbda9",
+    "tests/unit/execution/test_user_events.py": "ceabcfd53418e59a5ffc692a4346fad73718e1e63a1485ce920d08692af2d71a"
+  },
+  "byteexact20_paths": [
+    "docs/EXECUTION.md",
+    "docs/evidence/step-1b/config-deferred-keys-and-bounds.md",
+    "src/trader/config/deferred.py",
+    "src/trader_domain/exec_journal.py",
+    "src/trader_domain/exec_machine.py",
+    "src/trader_domain/exec_plan.py",
+    "src/trader_domain/user_events.py",
+    "tests/architecture/rules/scope.py",
+    "tests/architecture/test_venue_static.py",
+    "tests/unit/config/test_deferred_keys.py",
+    "tests/unit/config/test_execution_keys.py",
+    "tests/unit/execution/test_algo_table.py",
+    "tests/unit/execution/test_intent_table.py",
+    "tests/unit/execution/test_journal_model.py",
+    "tests/unit/execution/test_journal_sink_contract.py",
+    "tests/unit/execution/test_oms_properties.py",
+    "tests/unit/execution/test_order_table.py",
+    "tests/unit/execution/test_plan.py",
+    "tests/unit/execution/test_trade_table.py",
+    "tests/unit/execution/test_user_events.py"
+  ],
+  "four_expected_differences": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "src/trader/config/keys.py",
+    "tests/architecture/test_tripwires.py"
+  ],
+  "keys_qualification": {
+    "source_actual_sha256": "60d82cd1472bde91751cc8a1310286cfe878a91a7b5dbeb63fd86991d951f85d",
+    "inverse_entire_text_to_own_before_exact_after_only_two_comment_lines_and_GROK_CLI_value_restore": true,
+    "accepted_main_PROVIDER_ENABLE_CHECKS_AST_exact": true,
+    "all_functions_classes_AST_exact_to_own_and_main": true,
+    "all_four_entry_keys_PHASE5_tuple_registration_and_PHASE4_inputs_AST_exact_to_own_before": true,
+    "semantic_delta": "Only accepted B13 Grok HUMAN enable checker becomes None; default false/class-H/account readiness and all execution defaults/bounds unchanged. No E2 config key lost."
+  },
+  "tripwires_qualification": {
+    "source_actual_sha256": "7a3452da5502da2ede80b70a565f05cae1f17291def99876e5296f580dafa515",
+    "all_old_E2_top_nodes_entire_module_inverse_AST_exact": true,
+    "all_old_definitions_guards_assertions_AST_exact": true,
+    "only_seven_incoming_top_AST_nodes": [
+      {
+        "kind": "ImportFrom",
+        "name": null,
+        "AST_sha256": "015daa95dbf6d6a5557e3cc52fce9b140c3a01ad239bdad820f13d7e769b96e5"
+      },
+      {
+        "kind": "Assign",
+        "name": null,
+        "AST_sha256": "35004c435dac0d50cdf8bf94aa3639600909a1de08185f8ef9988c49e0ac6eea"
+      },
+      {
+        "kind": "AugAssign",
+        "name": null,
+        "AST_sha256": "db1aeb87246300e5f45c064be320f977dbcfe5a885d4892dbb9ed2b19664cbcb"
+      },
+      {
+        "kind": "AugAssign",
+        "name": null,
+        "AST_sha256": "6d255bacc3be7ab81114ddeb01d9dac65a2059945c84fcaa35dc12cc5d4be42d"
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "test_the_early_brain_grants_name_a_file_that_exists_and_the_plan",
+        "AST_sha256": "d9526b5b7ffbc7df0af3d80ef1876a5d25e8c7e12a877d888efe6e2080d6b9bd"
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "test_the_early_brain_adds_exactly_its_pinned_restricted_grants",
+        "AST_sha256": "874d86612f8d521073b9e5d1eca062ffe5584af1ec4096f2daf93bc05c2ec43a"
+      },
+      {
+        "kind": "FunctionDef",
+        "name": "test_the_early_brain_packages_are_new_exist_and_name_the_plan",
+        "AST_sha256": "76ed9e4eae1b285947ab2af9e230af60f6dcc7e7bb5209aa2ff6e96adaafd262"
+      }
+    ],
+    "all_seven_nodes_AST_exact_to_actual_accepted_main": true,
+    "semantic_union": "Add exact incoming scope_brain import, BEFORE_BRAIN binding, CODE_PACKAGES/ALL_GRANTS additions and three corrected early-Brain guard functions. Preserve E2 ninth refusal-only listenkey row, mandatory recursive immutable denylist guardian/negative8 and old8 grants, Phase5 package ownership and scanner bodies. Incoming brain owns only three harness packages and two existing attestd NET rows; trader.agent remains protected.",
+    "architecture_reverification_required_on_final_coherent_source": true
+  },
+  "docs_preservation": {
+    "EXECUTION_and_config_evidence_exact": true,
+    "AGENTS_exact_to_accepted_main": true,
+    "own_HANDOFF_stage2_byteexact": true,
+    "all_three_original_conflict_stages": {
+      "stage3\\docs\\HANDOFF.md": "294c499ab10453d84b0abd6f20087efe19362f8e09010e0b0166cfcaa158c41e",
+      "stage2\\docs\\HANDOFF.md": "7edf3627b17e04c318001f637573ed04f3c2044e95c32bb562fe107ec52146a4",
+      "stage1\\docs\\HANDOFF.md": "a0a55d598e86e13ebfa75a7b0ac7cebc4ce511a21266862d8bc837731a505798"
+    },
+    "current_HANDOFF_hash_not_claimed_byteexact": "e81b3d48afaf0c5f16d9acf8c3260be8cbc6fb52e5e8d52b06471dd8bccbc00d",
+    "remaining": "ROOT resolves single HANDOFF conflict/current Now/row and commits actual merged source; this read-only audit does not claim Git merge completed."
+  },
+  "findings": [],
+  "full_E2_or_Phase5_gate_or_merge_accepted": false,
+  "reviewer_actions": {
+    "source_Git_docs_mutations": 0,
+    "native_pytest_product_imports": 0,
+    "writes": "Only this cache audit"
+  }
+}

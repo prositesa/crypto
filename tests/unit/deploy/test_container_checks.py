@@ -5,6 +5,7 @@
 import ast
 import base64
 import copy
+import gzip
 import hashlib
 import io
 import json
@@ -802,3 +803,235 @@ def test_native_empty_host_config_facts_remain_distinct_from_missing(
         assert checks.isolation(docker, net, peers, IMAGE).outcome is checks.Outcome.PASS
     finally:
         docker.timer.cancel()
+
+
+# OCI fixtures model the observed Docker-save index -> ARM manifest -> config chain.
+OCI_INDEX = "application/vnd.oci.image.index.v1+json"
+OCI_MANIFEST = "application/vnd.oci.image.manifest.v1+json"
+OCI_CONFIG = "application/vnd.oci.image.config.v1+json"
+OCI_GZIP = "application/vnd.oci.image.layer.v1.tar+gzip"
+OCI_ATTESTATION = "application/vnd.docker.attestation.manifest.v1+json"
+
+
+def oci_blob(blobs: dict[str, bytes], data: bytes, media: str) -> dict[str, Any]:
+    identity = "sha256:" + checks.digest(data)
+    blobs["blobs/sha256/" + identity.removeprefix("sha256:")] = data
+    return {"mediaType": media, "digest": identity, "size": len(data)}
+
+
+def oci_document(blobs: dict[str, bytes], value: object, media: str) -> dict[str, Any]:
+    return oci_blob(blobs, json.dumps(value, separators=(",", ":")).encode(), media)
+
+
+def oci_runtime_fixture(blobs: dict[str, bytes], leak: str, mutation: str) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], bytes]:
+    raw = io.BytesIO()
+    with tarfile.open(fileobj=raw, mode="w") as layer:
+        content = b"innocent layer payload"
+        item = tarfile.TarInfo("fixture")
+        item.size = len(content)
+        layer.addfile(item, io.BytesIO(content))
+    raw_layer = raw.getvalue()
+    compressed = io.BytesIO()
+    with gzip.GzipFile(
+        fileobj=compressed, mode="wb", filename=KEYS[0] if leak == "gzip_header" else "", mtime=0
+    ) as encoder:
+        encoder.write(raw_layer)
+    layer_descriptor = oci_blob(blobs, compressed.getvalue(), OCI_GZIP)
+    if mutation == "layer_size":
+        layer_descriptor["size"] += 1
+    elif mutation == "layer_digest":
+        layer_descriptor["digest"] = "sha256:" + "4" * 64
+    config_descriptor = oci_document(blobs, 
+        {
+            "architecture": "arm64",
+            "os": "linux",
+            "rootfs": {
+                "type": "layers",
+                "diff_ids": [
+                    "sha256:" + ("0" * 64 if mutation == "diff_id" else checks.digest(raw_layer))
+                ],
+            },
+        },
+        OCI_CONFIG,
+    )
+    if mutation == "config_size":
+        config_descriptor["size"] += 1
+    runtime = oci_document(blobs, 
+        {
+            "schemaVersion": 2,
+            "mediaType": OCI_MANIFEST,
+            "config": config_descriptor,
+            "layers": [layer_descriptor],
+        },
+        OCI_MANIFEST,
+    )
+    runtime["platform"] = {"architecture": "arm64", "os": "linux"}
+    if mutation == "platform":
+        runtime["platform"]["architecture"] = "amd64"
+    return runtime, config_descriptor, layer_descriptor, raw_layer
+
+
+def oci_index_fixture(blobs: dict[str, bytes], runtime: dict[str, Any], leak: str, mutation: str) -> dict[str, Any]:
+    statement: dict[str, Any] = {
+        "_type": "https://in-toto.io/Statement/v1",
+        "predicateType": "https://slsa.dev/provenance/v1",
+        "subject": [
+            {
+                "name": "synthetic image",
+                "digest": {"sha256": runtime["digest"].removeprefix("sha256:")},
+            }
+        ],
+        "predicate": {"fixture": KEYS[0] if leak == "attestation" else "innocent provenance"},
+    }
+    if mutation == "statement_subject":
+        statement["subject"][0]["digest"]["sha256"] = "5" * 64
+    statement_descriptor = oci_document(blobs, statement, "application/vnd.in-toto+json")
+    statement_descriptor["annotations"] = {
+        "in-toto.io/predicate-type": "https://slsa.dev/provenance/v1"
+    }
+    if mutation == "unknown_attestation":
+        statement_descriptor["mediaType"] = "application/x-unknown"
+    empty_descriptor = oci_blob(blobs, b"{}", "application/vnd.oci.empty.v1+json")
+    empty_descriptor["data"] = "e30="
+    subject = {k: runtime[k] for k in ("mediaType", "digest", "size")}
+    if mutation == "attestation_subject":
+        subject["digest"] = "sha256:" + "6" * 64
+    attestation = oci_document(blobs, 
+        {
+            "schemaVersion": 2,
+            "mediaType": OCI_MANIFEST,
+            "artifactType": OCI_ATTESTATION,
+            "config": empty_descriptor,
+            "layers": [statement_descriptor],
+            "subject": subject,
+        },
+        OCI_MANIFEST,
+    )
+    attestation["platform"] = {"architecture": "unknown", "os": "unknown"}
+    attestation["annotations"] = {
+        "vnd.docker.reference.digest": runtime["digest"],
+        "vnd.docker.reference.type": "attestation-manifest",
+    }
+    manifests = [runtime, attestation]
+    if mutation == "duplicate_platform":
+        manifests.append(copy.deepcopy(runtime))
+    if mutation == "runtime_size":
+        runtime["size"] += 1
+    if mutation == "runtime_digest":
+        runtime["digest"] = "sha256:" + "7" * 64
+    index: dict[str, Any] = {"schemaVersion": 2, "mediaType": OCI_INDEX, "manifests": manifests}
+    if leak == "index_annotation":
+        index["annotations"] = {"fixture": KEYS[0]}
+    return oci_document(blobs, index, OCI_INDEX)
+
+
+def oci_archive_fixture(
+    path: Path, *, root: str = "index", leak: str = "none", mutation: str = "none"
+) -> tuple[str, dict[str, Any]]:
+    """Small bound graph, compressed layer and optional known BuildKit provenance."""
+    blobs: dict[str, bytes] = {}
+    runtime, config_descriptor, layer_descriptor, raw_layer = oci_runtime_fixture(blobs, leak, mutation)
+    manifest_row = {
+        "Config": "blobs/sha256/" + config_descriptor["digest"].removeprefix("sha256:"),
+        "Layers": ["blobs/sha256/" + layer_descriptor["digest"].removeprefix("sha256:")],
+        "RepoTags": None,
+    }
+    selected = oci_index_fixture(blobs, runtime, leak, mutation) if root == "index" else copy.deepcopy(runtime)
+    assert root in {"index", "manifest"}
+    inspection = {
+        "Id": selected["digest"],
+        "Descriptor": {k: selected[k] for k in ("mediaType", "digest", "size")},
+        "Architecture": "arm64",
+        "Os": "linux",
+        "RootFS": {"Type": "layers", "Layers": ["sha256:" + checks.digest(raw_layer)]},
+    }
+    if mutation == "config_bytes":
+        blobs[manifest_row["Config"]] += b" "
+    if mutation == "compressed_bytes":
+        name = next(name for name, data in blobs.items() if data[:2] == b"\x1f\x8b")
+        blobs[name] += b"tampered compressed bytes"
+    if mutation == "extra_blob":
+        oci_blob(blobs, b"unbound metadata", "application/json")
+    if mutation == "outer_layers":
+        manifest_row["Layers"] = [manifest_row["Config"]]
+    entries = {
+        **blobs,
+        "index.json": json.dumps(
+            {"schemaVersion": 2, "mediaType": OCI_INDEX, "manifests": [selected]},
+            separators=(",", ":"),
+        ).encode(),
+        "oci-layout": b'{"imageLayoutVersion":"1.0.0"}',
+        "manifest.json": json.dumps([manifest_row], separators=(",", ":")).encode(),
+    }
+    with tarfile.open(path, "w") as archive:
+        for name, data in entries.items():
+            item = tarfile.TarInfo(name)
+            item.size = len(data)
+            archive.addfile(item, io.BytesIO(data))
+    return selected["digest"], inspection
+
+
+@pytest.mark.parametrize("root", ["index", "manifest"])
+def test_bound_oci_root_identity_is_not_confused_with_child_config(
+    tmp_path: Path, root: str
+) -> None:
+    path = tmp_path / "image.tar"
+    image, _inspection = oci_archive_fixture(path, root=root)
+    observed = checks.scan_image_archive(path, image, checks.variants(KEYS))
+    assert observed == {"complete": True, "config_bound": True, "no_key_in_image": True}
+    assert not (tmp_path / "fixture").exists()
+
+
+@pytest.mark.parametrize("leak", ["index_annotation", "attestation", "gzip_header"])
+def test_oci_c3_covers_bound_metadata_attestation_and_compressed_bytes(
+    tmp_path: Path, leak: str
+) -> None:
+    path = tmp_path / "image.tar"
+    image, _inspection = oci_archive_fixture(path, leak=leak)
+    observed = checks.scan_image_archive(path, image, checks.variants(KEYS))
+    assert observed["complete"] is True
+    assert observed["config_bound"] is True
+    assert observed["no_key_in_image"] is False
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        "layer_size",
+        "layer_digest",
+        "config_size",
+        "runtime_size",
+        "runtime_digest",
+        "diff_id",
+        "platform",
+        "duplicate_platform",
+        "attestation_subject",
+        "statement_subject",
+        "unknown_attestation",
+        "config_bytes",
+        "compressed_bytes",
+        "extra_blob",
+        "outer_layers",
+    ],
+)
+def test_oci_graph_unknown_tampered_or_ambiguous_identity_is_unqualified(
+    tmp_path: Path, mutation: str
+) -> None:
+    path = tmp_path / "image.tar"
+    image, _inspection = oci_archive_fixture(path, mutation=mutation)
+    with pytest.raises(checks.ControlError):
+        checks.scan_image_archive(path, image, checks.variants(KEYS))
+
+
+@pytest.mark.parametrize("payload", [b"unbound clean metadata", KEYS[0].encode()])
+def test_legacy_config_identity_cannot_certify_unbound_extra_archive_metadata(
+    tmp_path: Path, payload: bytes
+) -> None:
+    path = tmp_path / "image.tar"
+    image = archive_fixture(path, b"innocent")
+    with tarfile.open(path, "a") as archive:
+        item = tarfile.TarInfo("unbound.json")
+        item.size = len(payload)
+        archive.addfile(item, io.BytesIO(payload))
+    with pytest.raises(checks.ControlError):
+        checks.scan_image_archive(path, image, checks.variants(KEYS))

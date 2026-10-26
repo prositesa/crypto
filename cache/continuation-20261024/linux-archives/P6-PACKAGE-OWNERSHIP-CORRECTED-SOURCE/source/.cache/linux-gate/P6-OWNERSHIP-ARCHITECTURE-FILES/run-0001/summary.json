@@ -1,0 +1,59 @@
+{
+ "label": "P6-OWNERSHIP-ARCHITECTURE-FILES",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter"
+ ],
+ "started_utc": "2026-10-26T00:12:06.728093+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 134424,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 16.9,
+   "tail": "{\"files\": 1417, \"directories\": 146, \"skipped\": 0}",
+   "files": 1417,
+   "directories": 146,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 197.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 1061
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/architecture/test_ctl_risk_scope.py::test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter",
+      "kind": "failed",
+      "fingerprint": "1cc9d18d337b8c6518571392a1f612f52e4979a0e9549ecf5603169d38ca53aa",
+      "lines": [
+       "E       AssertionError: Traceback (most recent call last):",
+       "E           File \"<string>\", line N, in <module>",
+       "E             assert result_code==0,(result_code,out,err,wiring.results)",
+       "E                    ^^^^^^^^^^^^^^",
+       "E         AssertionError: (1, 'RISK CHECK (dry run; nothing sent or stored)\\nguard facts: OFFLINE (dry run)\\nbook: PAPER\\ndecision: REJECTED\\ncodes: RISK.INSTRUMENT_UNMAPPED\\nbinding constraint: none\\n  quantity                    unknown\\n  notional USD                unknown\\n  effective leverage          unknown\\n  margin                      unknown\\n  liquidation price estimate  unknown\\n  li",
+       "E",
+       "E       assert 1 == 0",
+       "E        +  where 1 = CompletedProcess(args=['/opt/venv/bin/python', '-I', '-c', \"import json, sys\\nsys.path[:0] = ['/work/src', '/work']\\nresult_code = 0\\nfrom pathlib import Path\\nfrom tempfile import TemporaryDirectory\\nfrom tests.unit.ctl.risk_support import ScenarioRiskWiring,run_risk_check,scenario_intent\\nwith TemporaryDirectory() as directory:\\n    path=Path(directory)/'intent.json'\\n    p"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

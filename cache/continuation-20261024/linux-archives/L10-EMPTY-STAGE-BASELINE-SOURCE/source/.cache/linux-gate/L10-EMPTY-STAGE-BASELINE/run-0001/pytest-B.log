@@ -1,0 +1,70 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/deploy/test_release_tool.py::test_failed_first_stage_stat_preserves_unknown_inode_without_poisoning_next_install tests/unit/deploy/test_release_tool.py::test_unknown_empty_stage_is_explicitly_held_and_never_adopted_or_removed tests/unit/deploy/test_release_tool.py::test_empty_stage_recovery_never_masks_other_unqualified_release_directories
+FF...                                                                    [100%]
+=================================== FAILURES ===================================
+_ test_failed_first_stage_stat_preserves_unknown_inode_without_poisoning_next_install _
+
+root = <deploy.router.trader_release.Directory object at 0x7ee8d76f7770>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7ee8d756d220>
+
+    def test_failed_first_stage_stat_preserves_unknown_inode_without_poisoning_next_install(
+        root: release.Directory, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        original = release.os.stat
+        created: list[tuple[str, tuple[int, int]]] = []
+    
+        def fail_once(path: Any, *args: Any, **kwargs: Any) -> os.stat_result:
+            if (
+                isinstance(path, str)
+                and path.startswith("stage-")
+                and kwargs.get("dir_fd") == root.fd
+                and not created
+            ):
+                observed = original(path, *args, **kwargs)
+                created.append((path, (observed.st_dev, observed.st_ino)))
+                raise OSError(errno.EIO, "synthetic first-stage-stat refusal")
+            return original(path, *args, **kwargs)
+    
+        monkeypatch.setattr(release.os, "stat", fail_once)
+        receiver = release.Receiver(root, UnitCommands(), None, None)
+        data = bundle()
+        with pytest.raises(OSError, match="synthetic first-stage-stat refusal"):
+            receiver.install(data)
+        monkeypatch.setattr(release.os, "stat", original)
+        assert len(created) == 1
+        name, identity = created[0]
+        outcome = None
+        with suppress(OSError):
+            outcome = receiver.install(data)
+>       assert outcome is not None, "unreceipted empty stage poisoned the next artifact install"
+E       AssertionError: unreceipted empty stage poisoned the next artifact install
+E       assert None is not None
+
+tests/unit/deploy/test_release_tool.py:537: AssertionError
+___ test_unknown_empty_stage_is_explicitly_held_and_never_adopted_or_removed ___
+
+root = <deploy.router.trader_release.Directory object at 0x7ee8d77b60d0>
+
+    def test_unknown_empty_stage_is_explicitly_held_and_never_adopted_or_removed(
+        root: release.Directory,
+    ) -> None:
+        name = "stage-" + "f" * 32
+        directory = root.create(name)
+        identity = directory.identity
+        directory.close()
+        receiver = release.Receiver(root, UnitCommands(), None, None)
+        listing = None
+        with suppress(OSError):
+            listing = receiver.listing()
+>       assert listing is not None, "unknown empty stage was mistaken for an accepted release"
+E       AssertionError: unknown empty stage was mistaken for an accepted release
+E       assert None is not None
+
+tests/unit/deploy/test_release_tool.py:558: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/deploy/test_release_tool.py::test_failed_first_stage_stat_preserves_unknown_inode_without_poisoning_next_install
+FAILED tests/unit/deploy/test_release_tool.py::test_unknown_empty_stage_is_explicitly_held_and_never_adopted_or_removed
+2 failed, 3 passed in 0.20s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T23:49:04.001943+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 65148, "steps": {"snapshot": {"exit": 0, "seconds": 17.6, "tail": "{\"files\": 1490, \"directories\": 154, \"skipped\": 0}", "files": 1490, "directories": 154, "skipped": 0}, "install": {"exit": 0, "seconds": 2.3, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 1.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 3}, "deselected": 0, "failures": [{"id": "tests/unit/deploy/test_release_tool.py::test_failed_first_stage_stat_preserves_unknown_inode_without_poisoning_next_install", "kind": "failed", "fingerprint": "bc4de6cc8f1ebeaa271a1ed02810c4419c479111e861c9fb7b8dbfd27c6754d7", "lines": ["E       AssertionError: unreceipted empty stage poisoned the next artifact install", "E       assert None is not None"]}, {"id": "tests/unit/deploy/test_release_tool.py::test_unknown_empty_stage_is_explicitly_held_and_never_adopted_or_removed", "kind": "failed", "fingerprint": "4aee11b11189a09ad1b6ac7a60a6b1080e41cd11745f4a24c1b38078fb67e3e7", "lines": ["E       AssertionError: unknown empty stage was mistaken for an accepted release", "E       assert None is not None"]}], "skips": {}}}}}

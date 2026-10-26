@@ -1,0 +1,39 @@
+{
+ "label": "GROUP14-LE1-FIRST-PROPERTIES",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-26T23:48:11.381747+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 74116,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 19.9,
+   "tail": "{\"files\": 1507, \"directories\": 158, \"skipped\": 0}",
+   "files": 1507,
+   "directories": 158,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 2.5,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 3
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

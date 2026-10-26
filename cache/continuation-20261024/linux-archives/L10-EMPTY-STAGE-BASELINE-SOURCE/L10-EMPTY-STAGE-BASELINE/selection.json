@@ -1,0 +1,17 @@
+{
+  "head": "af2e3df02a5bd068f8a7e4b183b423194f83b43f",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\L10-EMPTY-STAGE-BASELINE-SOURCE\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "L10-EMPTY-STAGE-BASELINE",
+    "--",
+    "tests/unit/deploy/test_release_tool.py::test_failed_first_stage_stat_preserves_unknown_inode_without_poisoning_next_install",
+    "tests/unit/deploy/test_release_tool.py::test_unknown_empty_stage_is_explicitly_held_and_never_adopted_or_removed",
+    "tests/unit/deploy/test_release_tool.py::test_empty_stage_recovery_never_masks_other_unqualified_release_directories"
+  ]
+}

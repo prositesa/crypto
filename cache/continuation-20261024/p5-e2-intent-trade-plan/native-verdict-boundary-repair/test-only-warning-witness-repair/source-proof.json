@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-10-26T13:41:20.253849+00:00",
+  "owner": "/root/phase9_ensemble",
+  "claim": "E2 64c7f9943 / canonical17d1e1e8a; exact-one-function test-only warning witness repair",
+  "status": "TEST_ONLY_ONE_FUNCTION_STATIC_GREEN_ROOT_ONE_NATIVE_BASELINE_PENDING",
+  "owned_source_pins": {
+    "tests/unit/execution/test_native_verdict_inputs.py": "b8d40fc8365bfa36169f2698bf1f2fed5881a0a9c10706ca9a53240a0e0b3db1",
+    "src/trader_domain/exec_machine.py": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06"
+  },
+  "before_test_pin": "2dc0090b81b872b22b7ad895cd870decd96b4c083f652bb2697630948d742e9f",
+  "actual_retained_first_baseline": {
+    "index": "ROOT-first-baseline-index.json",
+    "index_sha256": "593cfdbf882b9ba1cad446b62ddd8134e2205f7fa1bd53a34458450f4e43da98",
+    "source": "c99bb30e94dc1905cca2fa97f32113c098b59186",
+    "raw_sha256": "a083216570e3b815a0483689b5fafe0a23b12a27136f4ffb891d16e4a4583989",
+    "session": "25493 CONSUMED",
+    "results": "29FAIL + 5PASS / 0errorSkip",
+    "qualified_failures": 28,
+    "canonical_hash_witness": "UNQUALIFIED strict UserWarning before reaching intended refusal assertion; never relabelled as native type refusal"
+  },
+  "change": {
+    "only_changed_top_level_function": "test_same_canonical_hash_does_not_turn_decimal_text_into_native_quantity",
+    "function_before_ast_sha256": "d61659964380100890cc2bdca46984a09da926a52015351370cbe9f2542181ba",
+    "function_after_ast_sha256": "286da6e972b7e58ca27e33be3f3c0c45fea9a4cc9acbf8917811d72cb90f9f13",
+    "all_bytes_outside_function_exact": true,
+    "whole_module_inverse_ast_exact": true,
+    "other_declared_cases_preserved": 33,
+    "all_old_assertions_retained_ast_exact": true,
+    "all_imports_helpers_other_tests_unchanged": true,
+    "production_source_changed": false
+  },
+  "warning_semantics": {
+    "local_explicit_recorder": "pytest.warns(UserWarning, match=Pydantic serializer warnings:)",
+    "known_first_warning": "The deliberately corrupted Decimal-to-canonical-text value is serialized only to prove the unchanged canonical verdict hash. Exactly one recorded warning with field_name=approved_quantity must be observed.",
+    "refusal_requirement": "The original real sealed approval binding and unchanged hash assertion remain. replace(own, verdict=candidate) must raise ValueError matching the existing E2/native validation contract.",
+    "must_refuse_before_bad_serialization": "After the required ValueError the recorded warning count must still equal one. A repair that emits another invalid-value serialization warning and then raises will fail; the local recorder does not waive that warning.",
+    "baseline_intent": "On unchanged product source the intended unraised ValueError can be observed without the already-understood warning aborting first. Actual one-test baseline outcome still UNKNOWN until ROOT runs it.",
+    "global_warning_policy_changes": 0,
+    "ignored_warning_or_filter_changes": 0,
+    "new_top_level_helper_or_import": 0,
+    "nested_helper": "One local function groups the witness and refusal to comply with Ruff single-statement warns context; no production or shared helper involved."
+  },
+  "static_results": [
+    {
+      "tool": "ruff",
+      "result": "ruff-final.json",
+      "result_sha256": "c4f3756de30d49e93c29f3bfcce7f8e6e67dcbea638df7304e5694f410a9b42a",
+      "exit_code": 0
+    },
+    {
+      "tool": "format",
+      "result": "format-final.json",
+      "result_sha256": "742f44c34cd53307d2036ddb1db10fdc51de13601e4c1e810e5fc81a2975c4bf",
+      "exit_code": 0
+    },
+    {
+      "tool": "mypy",
+      "result": "mypy-final.json",
+      "result_sha256": "c488cd67cd8e291c929328e762497c0f400538c3c19d2f4da1d021851a5894cb",
+      "exit_code": 0
+    }
+  ],
+  "retained_intermediate_static_logs": "ruff.json records the multi-statement pytest.warns style RED on intermediate8d849; format/mypy there passed. Final-qualified logs are *-final.json on b8d40. Both source stages preserved, no waiver used.",
+  "selection": {
+    "owner": "ROOT",
+    "selector": "tests/unit/execution/test_native_verdict_inputs.py::test_same_canonical_hash_does_not_turn_decimal_text_into_native_quantity",
+    "declared_cases": 1,
+    "other33_not_to_replay": true,
+    "unchanged_product_required_pin": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+    "new_native_baseline_outcome": "UNKNOWN"
+  },
+  "actions": {
+    "native_pytest_Docker_timing": 0,
+    "product_source_edits": 0,
+    "Git_docs_HANDOFF": 0
+  },
+  "acceptance": {
+    "this_repaired_witness_native_qualified": false,
+    "production_fix_authorized_or_written": false,
+    "whole_gate_phase_or_performance_gain": false,
+    "next": "ROOT first native only this repaired test against unchanged production; await actual result before any production fix."
+  }
+}

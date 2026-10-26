@@ -879,7 +879,7 @@ def test_corrupted_native_event_revalidates_nested_values_before_commit(field: s
         elif field == "invalidation_truth":
             invalid = reading(Truth.TRUE, EvidenceKind.DATA)
             event = replace(event, facts=replace(event.facts, invalidation=(invalid,)))
-            object.__setattr__(invalid, "truth", "TRUE")
+            object.__setattr__(event.facts.invalidation[0], "truth", "TRUE")
         else:
             directive = ReviewDirective(
                 action=ManageAction.REDUCE,
@@ -889,7 +889,7 @@ def test_corrupted_native_event_revalidates_nested_values_before_commit(field: s
                 reduce_fraction=D("0.3"),
             )
             event = replace(event, kind=EventKind.REVIEW, review=directive)
-            object.__setattr__(directive, "action", "REDUCE")
+            object.__setattr__(event.review, "action", "REDUCE")
         before = journal.rows[TRADE_ID]
         with pytest.raises((TypeError, ValueError), match=r"native|corrupt|Decimal|Truth|action"):
             await manager.handle(event)

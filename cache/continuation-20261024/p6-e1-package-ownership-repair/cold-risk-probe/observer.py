@@ -99,8 +99,8 @@ def install(output, plan):
         nonlocal calls
         calls += 1
         ordinal = calls
-        entered = {'wall_utc_ns': time.time_ns(), 'monotonic_ns': time.monotonic_ns()}
         try:
+            entered = {'wall_utc_ns': time.time_ns(), 'monotonic_ns': time.monotonic_ns()}
             emit({'event': 'enter', 'ordinal': ordinal, 'original_call_count': 0,
                   'clock_observation': entered, 'source_object_id': id(source),
                   'intent_object_id': id(intent), 'intent': public_intent(intent)})
@@ -169,10 +169,15 @@ def install(output, plan):
         held = market_source.collect_native_stage_a is observer
         if held:
             market_source.collect_native_stage_a = original
+        try:
+            unchanged = digest(target) == plan['source_files']['src/trader/admin/ctl/market_source.py']
+        except BaseException as observation_error:
+            logging_errors.append(type(observation_error).__name__)
+            unchanged = False
         emit({'event': 'restore', 'calls': calls, 'hook_held_until_restore': held,
               'original_alias_restored': market_source.collect_native_stage_a is original,
               'original_public_method_identity': market_source.BinanceMarketSource.collect_stage_a is original_method,
               'original_private_producer_identity': market_source._collect_native_stage_a is private_original,
               'logging_error_classes': logging_errors,
-              'source_file_unchanged': digest(target) == plan['source_files']['src/trader/admin/ctl/market_source.py']})
+              'source_file_unchanged': unchanged})
     return restore

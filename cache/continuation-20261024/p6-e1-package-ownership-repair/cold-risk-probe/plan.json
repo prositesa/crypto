@@ -24,7 +24,7 @@
     "B6",
     "phase"
   ],
-  "observer_sha256": "53ec833d81066e5260e80d27fa612dd4d5976b484fddc009376414bf6f8a1c8b",
+  "observer_sha256": "ed6bca301d22fab659f7dee5b0eede41827d6d09e1e74f609bf40de5317a406d",
   "original_failure_raw_sha256": "fc442a0e5b827c823b002344e3624d7ba969462af0293caef864997320216dc2",
   "original_function_first_line": 1807,
   "original_script": "from pathlib import Path\nfrom tempfile import TemporaryDirectory\nfrom tests.unit.ctl.risk_support import ScenarioRiskWiring,run_risk_check,scenario_intent\nwith TemporaryDirectory() as directory:\n    path=Path(directory)/'intent.json'\n    path.write_text(scenario_intent().model_dump_json(),encoding='utf-8')\n    wiring=ScenarioRiskWiring()\n    result_code,out,err=run_risk_check(wiring,['check','--intent',str(path),'--wait-s','10','--equity','10000'])\n    assert result_code==0,(result_code,out,err,wiring.results)\n    assert wiring.runtime is not None and wiring.hub is not None\n    assert wiring.hub.live_tasks==0 and not wiring.hub.running\n    assert len(wiring.results)==1 and wiring.results[0].verdict.dry_run\n",

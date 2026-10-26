@@ -1,0 +1,30 @@
+{
+  "ROOT_read_full3scripts_before_release": true,
+  "V1_before_any_native_preserved": "961fefe122f518cdf9686936d2980ad596fe677af221bd987f29b6974eb5f4bc",
+  "child_direct_pytest_entry_or_test_call_or_strategy_draw": false,
+  "child_property_call_count_recorded_from_actual_cProfile": true,
+  "host_release_guard_mandatory": true,
+  "instrumented_timings_not_acceptance": true,
+  "native_child_subprocess_calls_in_inner": 1,
+  "native_executed_here": false,
+  "no_added_CPU_flags": true,
+  "official_gate_sha256": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e",
+  "pins": {
+    "ROOT-release-template.json": "f4bf7eba09250d267d308dbf02b252f0277e41ec377ea09112503e9f10a0909f",
+    "bundle.json": "f9c25d9e7627ed96c892148293b2e84d40f75a88c686cb4ffa688ae7184e01e9",
+    "child.py": "7505748d3c95fb7b6bb4ae7ad541fccd7f15901cf72260b3223bb15727ba2bce",
+    "inner.py": "b5b3458dbea86eb025a243143de30020d6b91eb4e11aca1ecf79b2d5d52f8ed0",
+    "native-plan.json": "51bdaa59a19c79a889306ca647ea64b830d479ad1377a99b84eba73b478b8ece",
+    "run_import_only_v1.py": "5bdbb18bcfe2e27fd60534dcc93e2df3a193e9da657ed40dabf6fa5b914378e4",
+    "source-manifest.json": "55e5d3380823727f967991235c9dc77ceac3dbc48796c9dcfd5f156236cb1499"
+  },
+  "self_review_repairs": [
+    "Bound refusal-state inventory before validation; empty profile preserves original refusal instead of masking it.",
+    "Installed metadata failures preserve structured refusal.",
+    "Native marker is compact and binds exact full native-result JSON; host requires actual marker/status/head/one-child and raw native hash equivalence.",
+    "Post-run image inspect failure retained as refused host result; no lost native evidence.",
+    "Host final manifest hash is required alongside source/ZIP/harness/image pins."
+  ],
+  "status": "SOURCE_BOUND_IMPORT_ONLY_V2_READY_ROOT_REVIEW_NATIVE0",
+  "syntax_compile_without_execution": "PASS3"
+}

@@ -109,5 +109,15 @@
   "ROOT_test_package_initializers": [
     "tests/unit/service/__init__.py",
     "tests/integration/service/__init__.py"
-  ]
+  ],
+  "current_bootstrap_copy_repair": {
+    "owner": "e2_integrated_review",
+    "paths": [
+      "src/trader/admin/ctl/virtual_account.py",
+      "tests/unit/ctl/test_virtual_account_wiring.py"
+    ],
+    "reason": "R12actualTypeError beforeHTTP/newIPC/servicefields; ROOT3testmetadatafrozen/native5PASS",
+    "root_owns": "Git/HANDOFF/native/cachecoordination",
+    "other_source": "HOLD"
+  }
 }

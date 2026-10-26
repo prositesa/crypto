@@ -1,0 +1,85 @@
+[
+  {
+    "name": "imports",
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--select",
+      "I",
+      "--fix",
+      "src/trader/sys/service/__main__.py",
+      "src/trader/sys/service/app.py",
+      "src/trader/sys/service/selfcheck.py",
+      "tests/unit/service/test_app.py",
+      "tests/unit/service/test_selfcheck.py",
+      "tests/integration/service/test_lifecycle.py"
+    ],
+    "exit_code": 0,
+    "output": "All checks passed!\n"
+  },
+  {
+    "name": "format",
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "src/trader/sys/service/__main__.py",
+      "src/trader/sys/service/app.py",
+      "src/trader/sys/service/selfcheck.py",
+      "tests/unit/service/test_app.py",
+      "tests/unit/service/test_selfcheck.py",
+      "tests/integration/service/test_lifecycle.py"
+    ],
+    "exit_code": 0,
+    "output": "2 files reformatted, 4 files left unchanged\n"
+  },
+  {
+    "name": "ruff",
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "src/trader/sys/service/__main__.py",
+      "src/trader/sys/service/app.py",
+      "src/trader/sys/service/selfcheck.py",
+      "tests/unit/service/test_app.py",
+      "tests/unit/service/test_selfcheck.py",
+      "tests/integration/service/test_lifecycle.py"
+    ],
+    "exit_code": 1,
+    "output": "redefined-loop-name: `for` loop variable `value` overwritten by assignment target\n  --> src\\trader\\sys\\service\\app.py:97:21\n   |\n95 |             if isinstance(value, str):\n96 |                 if self._mask is not None:\n97 |                     value = self._mask(value)\n   |                     ^^^^^\n98 |                 value = self._scrubber.scrub(value)\n99 |             record[name] = value\n   |\n\nredefined-loop-name: `for` loop variable `value` overwritten by assignment target\n   --> src\\trader\\sys\\service\\app.py:98:17\n    |\n 96 |                 if self._mask is not None:\n 97 |                     value = self._mask(value)\n 98 |                 value = self._scrubber.scrub(value)\n    |                 ^^^^^\n 99 |             record[name] = value\n100 |         line = json.dumps(record, ensure_ascii=True, separators=(\",\", \":\"))\n    |\n\nFound 2 errors.\n"
+  },
+  {
+    "name": "formatcheck",
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "src/trader/sys/service/__main__.py",
+      "src/trader/sys/service/app.py",
+      "src/trader/sys/service/selfcheck.py",
+      "tests/unit/service/test_app.py",
+      "tests/unit/service/test_selfcheck.py",
+      "tests/integration/service/test_lifecycle.py"
+    ],
+    "exit_code": 0,
+    "output": "6 files already formatted\n"
+  },
+  {
+    "name": "mypy",
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-m",
+      "mypy",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-core-service\\lifetime\\mypy-cache",
+      "src/trader/sys/service/__main__.py",
+      "src/trader/sys/service/app.py",
+      "src/trader/sys/service/selfcheck.py",
+      "tests/unit/service/test_app.py",
+      "tests/unit/service/test_selfcheck.py",
+      "tests/integration/service/test_lifecycle.py"
+    ],
+    "exit_code": 0,
+    "output": "Success: no issues found in 6 source files\n"
+  }
+]

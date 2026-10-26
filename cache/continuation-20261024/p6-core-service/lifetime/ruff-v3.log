@@ -1,0 +1,23 @@
+redefined-loop-name: `for` loop variable `value` overwritten by assignment target
+  --> src\trader\sys\service\app.py:97:21
+   |
+95 |             if isinstance(value, str):
+96 |                 if self._mask is not None:
+97 |                     value = self._mask(value)
+   |                     ^^^^^
+98 |                 value = self._scrubber.scrub(value)
+99 |             record[name] = value
+   |
+
+redefined-loop-name: `for` loop variable `value` overwritten by assignment target
+   --> src\trader\sys\service\app.py:98:17
+    |
+ 96 |                 if self._mask is not None:
+ 97 |                     value = self._mask(value)
+ 98 |                 value = self._scrubber.scrub(value)
+    |                 ^^^^^
+ 99 |             record[name] = value
+100 |         line = json.dumps(record, ensure_ascii=True, separators=(",", ":"))
+    |
+
+Found 2 errors.

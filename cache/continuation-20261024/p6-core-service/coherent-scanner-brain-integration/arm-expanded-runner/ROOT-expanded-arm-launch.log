@@ -1,0 +1,299 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pip-check: /opt/venv/bin/python -m pip check
+No broken requirements found.
+===== vp08-runtime: /opt/venv/bin/python -I scripts/vp08_import_check.py
+{
+  "python": "3.14.8",
+  "implementation": "CPython",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-aarch64-with-glibc2.41",
+  "executable": "/opt/venv/bin/python",
+  "sqlite_library_version": "3.46.1",
+  "all_ok": true,
+  "results": [
+    {
+      "module": "pydantic",
+      "distribution": "pydantic",
+      "ok": true,
+      "version": "2.13.5"
+    },
+    {
+      "module": "pydantic_core",
+      "distribution": "pydantic-core",
+      "ok": true,
+      "version": "2.46.5"
+    },
+    {
+      "module": "sqlalchemy",
+      "distribution": "SQLAlchemy",
+      "ok": true,
+      "version": "2.1.3"
+    },
+    {
+      "module": "sqlalchemy.engine",
+      "distribution": "SQLAlchemy",
+      "ok": true,
+      "version": "2.1.3"
+    },
+    {
+      "module": "alembic",
+      "distribution": "alembic",
+      "ok": true,
+      "version": "1.20.0"
+    },
+    {
+      "module": "alembic.config",
+      "distribution": "alembic",
+      "ok": true,
+      "version": "1.20.0"
+    },
+    {
+      "module": "alembic.operations",
+      "distribution": "alembic",
+      "ok": true,
+      "version": "1.20.0"
+    },
+    {
+      "module": "fastapi",
+      "distribution": "fastapi",
+      "ok": true,
+      "version": "0.142.2"
+    },
+    {
+      "module": "starlette",
+      "distribution": "starlette",
+      "ok": true,
+      "version": "1.7.0"
+    },
+    {
+      "module": "uvicorn",
+      "distribution": "uvicorn",
+      "ok": true,
+      "version": "0.54.0"
+    },
+    {
+      "module": "websockets",
+      "distribution": "websockets",
+      "ok": true,
+      "version": "17.2"
+    },
+    {
+      "module": "httpx2",
+      "distribution": "httpx2",
+      "ok": true,
+      "version": "2.13.1"
+    },
+    {
+      "module": "mcp",
+      "distribution": "mcp",
+      "ok": true,
+      "version": "2.3.0"
+    },
+    {
+      "module": "cryptography",
+      "distribution": "cryptography",
+      "ok": true,
+      "version": "50.0.2"
+    },
+    {
+      "module": "cryptography.hazmat.primitives.asymmetric.ed25519",
+      "distribution": "cryptography",
+      "ok": true,
+      "version": "50.0.2"
+    },
+    {
+      "module": "cryptography.hazmat.primitives.asymmetric.rsa",
+      "distribution": "cryptography",
+      "ok": true,
+      "version": "50.0.2"
+    },
+    {
+      "module": "numpy",
+      "distribution": "numpy",
+      "ok": true,
+      "version": "2.5.3"
+    }
+  ]
+}
+===== vp08-dev: /opt/venv/bin/python -I scripts/vp08_import_check.py --dev
+{
+  "python": "3.14.8",
+  "implementation": "CPython",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-aarch64-with-glibc2.41",
+  "executable": "/opt/venv/bin/python",
+  "sqlite_library_version": "3.46.1",
+  "all_ok": true,
+  "results": [
+    {
+      "module": "pydantic",
+      "distribution": "pydantic",
+      "ok": true,
+      "version": "2.13.5"
+    },
+    {
+      "module": "pydantic_core",
+      "distribution": "pydantic-core",
+      "ok": true,
+      "version": "2.46.5"
+    },
+    {
+      "module": "sqlalchemy",
+      "distribution": "SQLAlchemy",
+      "ok": true,
+      "version": "2.1.3"
+    },
+    {
+      "module": "sqlalchemy.engine",
+      "distribution": "SQLAlchemy",
+      "ok": true,
+      "version": "2.1.3"
+    },
+    {
+      "module": "alembic",
+      "distribution": "alembic",
+      "ok": true,
+      "version": "1.20.0"
+    },
+    {
+      "module": "alembic.config",
+      "distribution": "alembic",
+      "ok": true,
+      "version": "1.20.0"
+    },
+    {
+      "module": "alembic.operations",
+      "distribution": "alembic",
+      "ok": true,
+      "version": "1.20.0"
+    },
+    {
+      "module": "fastapi",
+      "distribution": "fastapi",
+      "ok": true,
+      "version": "0.142.2"
+    },
+    {
+      "module": "starlette",
+      "distribution": "starlette",
+      "ok": true,
+      "version": "1.7.0"
+    },
+    {
+      "module": "uvicorn",
+      "distribution": "uvicorn",
+      "ok": true,
+      "version": "0.54.0"
+    },
+    {
+      "module": "websockets",
+      "distribution": "websockets",
+      "ok": true,
+      "version": "17.2"
+    },
+    {
+      "module": "httpx2",
+      "distribution": "httpx2",
+      "ok": true,
+      "version": "2.13.1"
+    },
+    {
+      "module": "mcp",
+      "distribution": "mcp",
+      "ok": true,
+      "version": "2.3.0"
+    },
+    {
+      "module": "cryptography",
+      "distribution": "cryptography",
+      "ok": true,
+      "version": "50.0.2"
+    },
+    {
+      "module": "cryptography.hazmat.primitives.asymmetric.ed25519",
+      "distribution": "cryptography",
+      "ok": true,
+      "version": "50.0.2"
+    },
+    {
+      "module": "cryptography.hazmat.primitives.asymmetric.rsa",
+      "distribution": "cryptography",
+      "ok": true,
+      "version": "50.0.2"
+    },
+    {
+      "module": "numpy",
+      "distribution": "numpy",
+      "ok": true,
+      "version": "2.5.3"
+    },
+    {
+      "module": "pytest",
+      "distribution": "pytest",
+      "ok": true,
+      "version": "9.1.1"
+    },
+    {
+      "module": "hypothesis",
+      "distribution": "hypothesis",
+      "ok": true,
+      "version": "6.168.5"
+    },
+    {
+      "module": "coverage",
+      "distribution": "coverage",
+      "ok": true,
+      "version": "7.16.2"
+    },
+    {
+      "module": "pytest_cov",
+      "distribution": "pytest-cov",
+      "ok": true,
+      "version": "7.1.0"
+    },
+    {
+      "module": "mypy.version",
+      "distribution": "mypy",
+      "ok": true,
+      "version": "2.4.0"
+    },
+    {
+      "module": "importlinter",
+      "distribution": "import-linter",
+      "ok": true,
+      "version": "2.15"
+    },
+    {
+      "module": "grimp",
+      "distribution": "grimp",
+      "ok": true,
+      "version": "3.17"
+    },
+    {
+      "module": "setuptools",
+      "distribution": "setuptools",
+      "ok": true,
+      "version": "84.0.0"
+    }
+  ]
+}
+===== ruff-src: ruff check --no-cache src
+All checks passed!
+===== pytest-spot: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-spot.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/scaffold/test_lock.py tests/unit/store/test_volume.py tests/unit/store/test_database_names.py tests/unit/store/test_database_aliases.py tests/unit/store/test_writer_lock.py tests/unit/store/test_fault_kill.py tests/unit/transport/test_wire_and_tls.py tests/contract/stream/test_ws_transport_live.py tests/unit/risk/test_risk_math_golden.py tests/unit/risk/test_risk_math_properties.py tests/unit/risk/test_determinism.py tests/safebox/test_guard_rules.py tests/safebox/frozen/test_guard_properties.py tests/unit/vault/test_linux_vault_vectors.py tests/unit/vault/test_file_vault_io.py tests/unit/vault/test_linux_cli.py tests/unit/transport/test_signing_rsa.py tests/unit/vault/test_process_guard.py tests/unit/scanner/test_scan_features.py tests/unit/scanner/test_surge.py tests/unit/scanner/test_scan_rank.py tests/unit/scanner/test_scanner_canaries.py tests/unit/scanner/test_scanner_goldens.py tests/unit/scanner/test_scanner_properties.py tests/unit/brain/test_prep_claude.py tests/unit/brain/test_prep_gemini.py tests/unit/brain/test_output_check.py tests/unit/brain/test_prompts.py tests/unit/brain/test_catalog.py --junitxml=/scratch/expanded-arm.xml
+........................................................................ [  3%]
+........................................................................ [  7%]
+........................................................................ [ 11%]
+........................................................................ [ 15%]
+........................................................................ [ 19%]
+........................................................................ [ 22%]
+........................................................................ [ 26%]
+........................................................................ [ 30%]
+........................................................................ [ 34%]
+........................................................................ [ 38%]
+........................................................................ [ 42%]
+........................................................................ [ 45%]
+........................................................................ [ 49%]
+........................................................................ [ 53%]
+........................................................................ [ 57%]
+........................................................................ [ 61%]
+........................................................................ [ 65%]
+........................................................................ [ 68%]

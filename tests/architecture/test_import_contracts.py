@@ -668,6 +668,7 @@ def test_the_primitive_contract_has_exact_scope_and_a_supported_registered_plugi
         "trader.sys",
         "trader.marketdata",
         "trader.intel",
+        "trader.plans",
         "trader.risk",
         "trader.execution",
         "trader.recon",

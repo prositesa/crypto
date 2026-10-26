@@ -1,0 +1,55 @@
+{
+  "ROOT_reported_append4": {
+    "ZIP_prefix": "e1bd",
+    "archive_files": 1331,
+    "not_new_proof_by_author": true,
+    "passed": 4,
+    "raw_prefix": "e088",
+    "source_prefix": "a572"
+  },
+  "adopted_ids": [
+    "E2-KNOWN-GTX-AS-GTD",
+    "NEW-E2-CF-01-TERMINAL-REGRESSION",
+    "NEW-E2-CF-02-CUMULATIVE-DECREASE",
+    "NEW-E2-CF-03-EQUAL-TIME-Q-S-PRECEDENCE",
+    "NEW-E2-CF-04-UNKNOWN-ENUM-AS-ACKED",
+    "NEW-E2-CF-05-ABSENCE-MISSING-CROSSCHECK",
+    "NEW-E2-CF-06-APPROVED-BODY-REWRITE",
+    "NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION"
+  ],
+  "allowed_targets": [
+    "src/trader_domain/exec_machine.py",
+    "src/trader_domain/exec_plan.py"
+  ],
+  "append3_reference_sha256": "d2ea80f78b377a15724ddd8338f64a591794a4f3fe6b91c0a1187271b6007261",
+  "archive": null,
+  "final8_payloads": null,
+  "final_catalogue_sha256": null,
+  "independent_cold_review_sha256": "2436b356fa10708354ce43bebdc583eaad317bea0eabd3a5548cae5c79a54369",
+  "kill_credit": 0,
+  "known5_cold_reference_sha256": "959232ccd58d9134b3883e95867403bb765726bf20e4fbe9e283e18c45c55890",
+  "native": 0,
+  "new_GTX_APPROVED_duplicate_payloads_invented": false,
+  "required_final_fields_per_row": [
+    "id",
+    "origin",
+    "description",
+    "requirement",
+    "disposition",
+    "path",
+    "base_sha256",
+    "application{kind,scope,old,new,expected_matches:1}",
+    "target_kind:python_module",
+    "status:READY",
+    "source_scope",
+    "source_scope_AST_sha256",
+    "candidate_mutant_sha256",
+    "tests",
+    "primary_nodes",
+    "oracle_bindings[{selector,file_sha256,function_AST_sha256}]",
+    "expected_assertion{any_message_contains}",
+    "recheck_restored:true"
+  ],
+  "source_head": null,
+  "status": "WAIT_COHERENT_OWN6_FREEZE_INDEPENDENT_FINAL_CATALOGUE_ROOT_RELEASE"
+}

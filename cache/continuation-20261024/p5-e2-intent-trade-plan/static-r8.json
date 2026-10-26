@@ -1,0 +1,98 @@
+{
+  "imports": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--fix",
+      "--select",
+      "I,F401",
+      "src/trader_domain/exec_machine.py",
+      "src/trader_domain/exec_plan.py",
+      "tests/unit/execution/test_intent_table.py",
+      "tests/unit/execution/test_trade_table.py",
+      "tests/unit/execution/test_plan.py"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  "format_apply": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--no-cache",
+      "src/trader_domain/exec_machine.py",
+      "src/trader_domain/exec_plan.py",
+      "tests/unit/execution/test_intent_table.py",
+      "tests/unit/execution/test_trade_table.py",
+      "tests/unit/execution/test_plan.py",
+      "tests/unit/execution/test_oms_properties.py"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+    "exit": 0,
+    "stdout": "2 files reformatted, 4 files left unchanged\n",
+    "stderr": ""
+  },
+  "ruff": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "src/trader_domain/exec_machine.py",
+      "src/trader_domain/exec_plan.py",
+      "tests/unit/execution/test_intent_table.py",
+      "tests/unit/execution/test_trade_table.py",
+      "tests/unit/execution/test_plan.py",
+      "tests/unit/execution/test_oms_properties.py"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+    "exit": 1,
+    "stdout": "assert: Use of `assert` detected\n    --> src\\trader_domain\\exec_machine.py:2598:9\n     |\n2596 |         if not _trade_close_matches(record, close):\n2597 |             return updated, (TradeEffectKind.VERIFY,)\n2598 |         assert close is not None\n     |         ^^^^^^\n2599 |         if close.status not in {OrderStatus.CANCELED, OrderStatus.EXPIRED}:\n2600 |             return updated, (TradeEffectKind.VERIFY,)\n     |\n\nundefined-name: Undefined name `elapsed_ns`\n   --> tests\\unit\\execution\\test_oms_properties.py:351:50\n    |\n349 |     original = current.approval.model_dump()\n350 |     original_hash = current.approval.approval_hash\n351 |     evidence = _op2_cases.tx(current, elapsed_ns=elapsed_ns)\n    |                                                  ^^^^^^^^^^\n352 |     dispatch_effects = 0\n353 |     for _ in range(repeats):\n    |\n\nline-too-long: Line too long (101 > 100)\n   --> tests\\unit\\execution\\test_trade_table.py:327:101\n    |\n327 | def test_triggered_stop_child_is_confirmed_by_native_order_id_even_with_an_unrelated_client_id() -> (\n    |                                                                                                     ^\n328 |     None\n329 | ):\n    |\n\nFound 3 errors.\n",
+    "stderr": ""
+  },
+  "mypy": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-X",
+      "utf8",
+      "-m",
+      "mypy",
+      "--no-incremental",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\mypy-cache",
+      "src/trader_domain/exec_machine.py",
+      "src/trader_domain/exec_plan.py",
+      "tests/unit/execution/test_intent_table.py",
+      "tests/unit/execution/test_trade_table.py",
+      "tests/unit/execution/test_plan.py",
+      "tests/unit/execution/test_oms_properties.py"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+    "exit": 1,
+    "stdout": "tests\\unit\\execution\\test_oms_properties.py:351: error: Name \"elapsed_ns\" is not defined  [name-defined]\nFound 1 error in 1 file (checked 6 source files)\n",
+    "stderr": ""
+  },
+  "format": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--no-cache",
+      "--check",
+      "src/trader_domain/exec_machine.py",
+      "src/trader_domain/exec_plan.py",
+      "tests/unit/execution/test_intent_table.py",
+      "tests/unit/execution/test_trade_table.py",
+      "tests/unit/execution/test_plan.py",
+      "tests/unit/execution/test_oms_properties.py"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+    "exit": 0,
+    "stdout": "6 files already formatted\n",
+    "stderr": ""
+  },
+  "syntax_compile_without_execution": "PASS6",
+  "pytest_native_productimports": 0
+}

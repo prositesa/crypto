@@ -1,0 +1,21 @@
+{
+  "event_command": [
+    "docker",
+    "events",
+    "--since",
+    "2026-10-26T01:48:00Z",
+    "--until",
+    "2026-10-26T01:53:00Z",
+    "--filter",
+    "type=container",
+    "--filter",
+    "label=trader.linux-gate.label=P5-E2-REQUIRED-OP1-OP2-THOROUGH",
+    "--format",
+    "{{json .}}"
+  ],
+  "exit": 0,
+  "raw_sha256": "4db8c90e53f802dd656679107bba168b424c2a55e7b63eefabfcc2a0ae73f5eb",
+  "current_inspect_only_not_past_execution_proof": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba 2026-10-15T05:48:04.43358191Z",
+  "current_inspect_exit": 0,
+  "scope": "Historical daemon metadata read only; no image build/tag change/native test replay"
+}

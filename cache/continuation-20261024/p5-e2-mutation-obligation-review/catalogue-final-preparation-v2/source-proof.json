@@ -1,0 +1,272 @@
+{
+  "CF01_reasoning_correction": "Earlier speculation that old bypass could fail only INCIDENT was incorrect: _conflict is quantity-decrease/PARTIAL->ACKED, not arbitrary state difference. ROOT accepted explicit direct-adoption V2; no defect/native outcome is attributed to9592.",
+  "all1335_source_hashes_verified": true,
+  "catalogue_sha256": "a2411b2c3e3c223d741c660f7b1e70186075c7280e4032ef449554299aa9ceba",
+  "eight_distinct_full_producer_candidates": true,
+  "full_candidates": [
+    {
+      "base": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e",
+      "candidate": "e8fbb2640f68bb79976428f25d4ad5721d1ece7a1fd6d41711802d07facb215b",
+      "candidate_file_bytes": 28077,
+      "candidate_syntax_compile_only": true,
+      "designated_assertion": {
+        "file": "tests/unit/execution/test_plan.py",
+        "line": 135,
+        "manual_source_cause_review_required": true,
+        "statement": "result.request.tif is Tif.GTX"
+      },
+      "id": "E2-KNOWN-GTX-AS-GTD",
+      "oracle_bindings": [
+        {
+          "file_sha256": "cea549e508d5967202d47d37e116f92f91c9a61ce9e5bb54eede6b1fe934a616",
+          "function_AST_sha256": "49b8f3a47698cb595a43e00c9a8512e1aeef8eacc485f6145f59790d2b25c370",
+          "selector": "tests/unit/execution/test_plan.py::test_post_only_is_never_coerced_to_gtd"
+        }
+      ],
+      "replacement_character_offset": 10228,
+      "scope": "_entry_tif",
+      "scope_AST_after": "32534d0465f67e628f39d071e927a0113ee3162dc0d5c40c78f1a421b6173555",
+      "scope_AST_before": "30f3288329e388ef73cdd458572138f0c05472eb5fc0ae560ece667b443770de",
+      "whole_bytes_restored_by_pinned_replacement_span": true,
+      "whole_other_AST_exact_by_inverse": true
+    },
+    {
+      "base": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+      "candidate": "6dccad97fb79962fb19b5967560d7eb433c5a3d1bbea023c6e2b12fd255ec6b7",
+      "candidate_file_bytes": 116273,
+      "candidate_syntax_compile_only": true,
+      "designated_assertion": {
+        "file": "tests/unit/execution/test_order_table.py",
+        "line": 1060,
+        "manual_source_cause_review_required": true,
+        "statement": "changed.state.value == expected_terminal"
+      },
+      "id": "NEW-E2-CF-01-TERMINAL-REGRESSION",
+      "oracle_bindings": [
+        {
+          "file_sha256": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380",
+          "function_AST_sha256": "496853ba2448babb38ef19ba431efefad36bf1045c2671fe149a8c104624b546",
+          "selector": "tests/unit/execution/test_order_table.py::test_native_zero_fill_terminal_is_not_reopened_by_new_zero_fill"
+        },
+        {
+          "file_sha256": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380",
+          "function_AST_sha256": "e3b9cdb6f22aa9e325b3c777a54ffa2cc3cfd3766abb657825f39d5a78e8896a",
+          "selector": "tests/unit/execution/test_order_table.py::test_o18_late_absent_order_is_adopted_protected_and_incident_marked"
+        }
+      ],
+      "replacement_character_offset": 20390,
+      "scope": "_terminal_step",
+      "scope_AST_after": "3d4e8dca16e5e66193aa4adbb0c7d8d41e141337ace325a52f25f2cb208a2a76",
+      "scope_AST_before": "5a005a2d47d332ab2c63b05b0a11145f25f49cadbc7d5dbc61926827ac84ee25",
+      "whole_bytes_restored_by_pinned_replacement_span": true,
+      "whole_other_AST_exact_by_inverse": true
+    },
+    {
+      "base": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+      "candidate": "d550be2af68bb6e87c3594f30f05d9147787ea91d04efa142ac8b5afb4fdfdaf",
+      "candidate_file_bytes": 116129,
+      "candidate_syntax_compile_only": true,
+      "designated_assertion": {
+        "file": "tests/unit/execution/test_order_table.py",
+        "line": 1094,
+        "manual_source_cause_review_required": true,
+        "statement": "changed.cumulative_quantity == D(2)"
+      },
+      "id": "NEW-E2-CF-02-CUMULATIVE-DECREASE",
+      "oracle_bindings": [
+        {
+          "file_sha256": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380",
+          "function_AST_sha256": "9b5ee909fd5e35259dc4fb34312a70e19a4bfb3d0d01c9716406df5168a0b492",
+          "selector": "tests/unit/execution/test_order_table.py::test_fresh_native_partial_query_cannot_lower_cumulative_two_to_one"
+        },
+        {
+          "file_sha256": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380",
+          "function_AST_sha256": "9a814ff5d51306f9eb13d1a3311d70432c4ae6740ad1298adcb5534b4b375bfd",
+          "selector": "tests/unit/execution/test_order_table.py::test_o5_o6_fills_are_cumulative_and_protection_uses_only_the_new_delta"
+        }
+      ],
+      "replacement_character_offset": 18062,
+      "scope": "_fills",
+      "scope_AST_after": "db8a516fd9b2d53ad1d46288b9dde76615615afe9b5b03742da6dc6a8dbde889",
+      "scope_AST_before": "2e9061b18e538d36ee1e465eb7498593fb26ee8262e017d1c434ac8281f279b8",
+      "whole_bytes_restored_by_pinned_replacement_span": true,
+      "whole_other_AST_exact_by_inverse": true
+    },
+    {
+      "base": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+      "candidate": "a3b1a2a9bb5724f12177e92028286d7d32a4d37caeb8ce0a96e3db518ceec991",
+      "candidate_file_bytes": 116128,
+      "candidate_syntax_compile_only": true,
+      "designated_assertion": {
+        "file": "tests/unit/execution/test_order_table.py",
+        "line": 541,
+        "manual_source_cause_review_required": true,
+        "statement": "changed.state is S.ACKED"
+      },
+      "id": "NEW-E2-CF-03-EQUAL-TIME-Q-S-PRECEDENCE",
+      "oracle_bindings": [
+        {
+          "file_sha256": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380",
+          "function_AST_sha256": "72fb7bce2aac46faeb1db5c758b5a78dd5225e1ea0bdd6ed43c8d11fa1985568",
+          "selector": "tests/unit/execution/test_order_table.py::test_q_r_s_priority_applies_at_equal_native_order_time"
+        },
+        {
+          "file_sha256": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380",
+          "function_AST_sha256": "18eac8bc1256d372c41034b2761c19fbe36d9d1839764b1cc4f65ab89fb455ea",
+          "selector": "tests/unit/execution/test_order_table.py::test_o4_native_new_acknowledges_but_does_not_fill"
+        }
+      ],
+      "replacement_character_offset": 18608,
+      "scope": "_older",
+      "scope_AST_after": "4c1e2c8d9d24262456eeb70d93862660a856789e443418b274246c45a3054b3a",
+      "scope_AST_before": "92861f68266b4d15fdba06ed5b274debe78f45436e75705bd194cb0055db91c3",
+      "whole_bytes_restored_by_pinned_replacement_span": true,
+      "whole_other_AST_exact_by_inverse": true
+    },
+    {
+      "base": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+      "candidate": "f28161ba7757816846cddc4f0d7f1cdfb1d57fd19ff9e866bf90d8f8f8914085",
+      "candidate_file_bytes": 116126,
+      "candidate_syntax_compile_only": true,
+      "designated_assertion": {
+        "file": "tests/unit/execution/test_order_table.py",
+        "line": 445,
+        "manual_source_cause_review_required": true,
+        "statement": "changed.state is S.UNKNOWN"
+      },
+      "id": "NEW-E2-CF-04-UNKNOWN-ENUM-AS-ACKED",
+      "oracle_bindings": [
+        {
+          "file_sha256": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380",
+          "function_AST_sha256": "e252de1acd8dea4d9ca64fa6d72e0c14a31cea81db0ec8906ec5bb47a88cd9c0",
+          "selector": "tests/unit/execution/test_order_table.py::test_o15_unknown_native_enum_is_unknown_not_success"
+        },
+        {
+          "file_sha256": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380",
+          "function_AST_sha256": "18eac8bc1256d372c41034b2761c19fbe36d9d1839764b1cc4f65ab89fb455ea",
+          "selector": "tests/unit/execution/test_order_table.py::test_o4_native_new_acknowledges_but_does_not_fill"
+        }
+      ],
+      "replacement_character_offset": 16937,
+      "scope": "_STATE_OF",
+      "scope_AST_after": "3844eb65d1b4da6cd0dfa768d9375bfa97975a0ac2cb1e9f5e3e98cd1f895876",
+      "scope_AST_before": "4307abe3dadf1bdddcb1291ca546589e8bd7491150672e357e5af5649406c044",
+      "whole_bytes_restored_by_pinned_replacement_span": true,
+      "whole_other_AST_exact_by_inverse": true
+    },
+    {
+      "base": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+      "candidate": "f67d44a542ed1cf68660d2973ad8486fbe18d45b14e5a337ea44851c5b5264ed",
+      "candidate_file_bytes": 116085,
+      "candidate_syntax_compile_only": true,
+      "designated_assertion": {
+        "file": "tests/unit/execution/test_order_table.py",
+        "line": 1116,
+        "manual_source_cause_review_required": true,
+        "statement": "changed.state is S.UNKNOWN"
+      },
+      "id": "NEW-E2-CF-05-ABSENCE-MISSING-CROSSCHECK",
+      "oracle_bindings": [
+        {
+          "file_sha256": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380",
+          "function_AST_sha256": "b47e9b697d503473d5fd4f0cef699898068629c54bbdf77b61980f9fc240c894",
+          "selector": "tests/unit/execution/test_order_table.py::test_matching_own_all_orders_row_refutes_an_otherwise_complete_absence"
+        }
+      ],
+      "replacement_character_offset": 32289,
+      "scope": "_absence_reads",
+      "scope_AST_after": "8c1db6ba4a383263f5200c21a63652e419cd75f1d38410a38258b2ac5b0ba639",
+      "scope_AST_before": "24442407a88d59a950a5f0892ed6c31a8af35520cbcf1a0fbd61e063a14bd5c4",
+      "whole_bytes_restored_by_pinned_replacement_span": true,
+      "whole_other_AST_exact_by_inverse": true
+    },
+    {
+      "base": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+      "candidate": "02b9f175dcb2eb69c212c5fbbef02e83b07dd72f8b6996983926a61f7cb9d34b",
+      "candidate_file_bytes": 116152,
+      "candidate_syntax_compile_only": true,
+      "designated_assertion": {
+        "file": "tests/unit/execution/test_intent_table.py",
+        "line": 86,
+        "manual_source_cause_review_required": true,
+        "statement": "changed == own"
+      },
+      "id": "NEW-E2-CF-06-APPROVED-BODY-REWRITE",
+      "oracle_bindings": [
+        {
+          "file_sha256": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40",
+          "function_AST_sha256": "ad16e41c9487239e631eee426670928193a221d6e2f6da82ce9a29f653332ea4",
+          "selector": "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload"
+        },
+        {
+          "file_sha256": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40",
+          "function_AST_sha256": "4ffab749cd0c125a925e089d2c9f860a0efc799963ac200614fde8f9e3e88f8e",
+          "selector": "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1"
+        }
+      ],
+      "replacement_character_offset": 85019,
+      "scope": "_intent_decision",
+      "scope_AST_after": "ed3558d0836f70e23704505f9cab5b15f9afb235fb0cbc473ee8d2a8a4cbd1a7",
+      "scope_AST_before": "3322900c1aeb72fb65f6bef1cc97851c4e5d8093e96ef55b873e298756de0ed3",
+      "whole_bytes_restored_by_pinned_replacement_span": true,
+      "whole_other_AST_exact_by_inverse": true
+    },
+    {
+      "base": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+      "candidate": "f5bc9c6898f4bbe9c9beeb6c67013d138fe71a5c72e16378dee88003fdd03724",
+      "candidate_file_bytes": 116283,
+      "candidate_syntax_compile_only": true,
+      "designated_assertion": {
+        "file": "tests/unit/execution/test_intent_table.py",
+        "line": 77,
+        "manual_source_cause_review_required": true,
+        "statement": "effects == (RiskCode.DUPLICATE_INTENT,)"
+      },
+      "id": "NEW-E2-CF-07-DUPLICATE-DISPATCH-AUTHORIZATION",
+      "oracle_bindings": [
+        {
+          "file_sha256": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40",
+          "function_AST_sha256": "4ffab749cd0c125a925e089d2c9f860a0efc799963ac200614fde8f9e3e88f8e",
+          "selector": "tests/unit/execution/test_intent_table.py::test_received_approval_is_native_and_dispatched_once_after_tx1"
+        },
+        {
+          "file_sha256": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40",
+          "function_AST_sha256": "ad16e41c9487239e631eee426670928193a221d6e2f6da82ce9a29f653332ea4",
+          "selector": "tests/unit/execution/test_intent_table.py::test_approved_and_dispatched_never_accept_a_revised_payload"
+        }
+      ],
+      "replacement_character_offset": 82419,
+      "scope": "_intent_dispatch",
+      "scope_AST_after": "bd40de10fa11cce576de9291351a46bf605281cafdfd89d54907c47ef81ab263",
+      "scope_AST_before": "c09d401e5e74f14aa4a89463d20fdefe40dc0273a40d774583db236f3d5b9541",
+      "whole_bytes_restored_by_pinned_replacement_span": true,
+      "whole_other_AST_exact_by_inverse": true
+    }
+  ],
+  "kill_credit": 0,
+  "native_product_imports_Git_docs_tests_runs": 0,
+  "old8_normal_oracle_helpers_AST_qualified": {
+    "absence": "6fb02a27336ac37e64850524e827853ba9076c622633f9557543e794e0648070",
+    "kinds": "1e663582cc84dd85b0eccb3e91989bd14a778a48e053c46d9df3e26138828bb0",
+    "native": "a88dbc6d023f94d2b223c4269e1e534b4b12feb713362fe61b0c9bdfa49dd304",
+    "order": "854467f5f2180ba72704d04e92c04483d8eed86fe951cf2f2f55b6fef5c3a7c5",
+    "position": "09e28ac4ae019d930c4b12c0e9608d0e96ee10089aa6306759476d1006b86dfb",
+    "scope": "5ec3b3fa3dedc07736c168cef94d9d92b8d0d0af5a5789e4492ccf1649460842",
+    "snapshot": "b9cbad57e3d3342262e54a99d47feea29e676df0594df73fba084e382906967e",
+    "stream_event": "3aa886879bad753aa265373a9e4a7c39b24dc55f2d84fa2399fe92bf2be0d5f3"
+  },
+  "old_cold5_9592_immutable": true,
+  "preparation_attempt1": "Static inverse check for deletion used empty-string count and stopped before final outputs; five identical partial cache candidates preserved/verified. Fixed span-based data inverse only; source/native edits or runs0.",
+  "remaining": [
+    "ROOT full8 independent source/oracle/cause review",
+    "Actual final-source functional baseline and rebind if source changes",
+    "ROOT accepted E0/image/source/review release and unchanged campaign prepare",
+    "Only then targeted actual causal trials and manual cause audit"
+  ],
+  "schema": 1,
+  "source_archive_sha256": "37089dfd44d0384956a57972f0bf8881463a8bd5e7afcecb0fb33e9e1c06c1ac",
+  "source_files_touched": 0,
+  "source_head": "d91221130434f7ce676316f9c7da74e4b068b59a",
+  "source_manifest_sha256": "b1adf993aec5445ba1b054e7183fad26ea6f756640ad55b4b0d6c2648fd78bee",
+  "status": "FINAL8_SOURCE_PREPARED_ROOT_INDEPENDENT_REVIEW_PENDING"
+}

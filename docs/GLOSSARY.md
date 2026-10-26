@@ -519,7 +519,7 @@ In Phase 10/11 terminology, an Engine is deterministic code; a Manager is an AI 
 | `TriggerEngine` | core | Single conditional-plan entry fire path through PlanIntake and the Risk Engine (OP11) | P10 PLAN |
 | `PlanBook` | core | Persists AI-authored conditional plans and their lifecycle (OP11) | P10 PLAN |
 | `ArmingBook` | core | Holds expiring brain-issued arming sheets; default DISARMED (OP11) | P10 PLAN |
-| `FastLane` | core | Coordinates fast rules under valid arming and budgets; never dispatches an entry itself (OP14) | P10 PLAN |
+| `FastLane` | core | Coordinates fast rules under valid arming and budgets; never dispatches an entry itself (OP13) | P10 PLAN |
 | `ExitEngine` | core | Deterministic, risk-reducing management and exit evaluation (OP16) | P10 PLAN |
 | `ReviewDue` | core | Schedules bounded position-management reviews without manufacturing authority (OP17) | P10 PLAN |
 | `Scheduler` | core | Episode Scheduler: wake planner, cycle plans, priority queue | AI_AGENT |
@@ -1097,8 +1097,8 @@ ULID = 26 characters of Crockford base32 (10 for a millisecond timestamp taken f
 |---|---|---|---|
 | `event_id` | `evt_` + ULID | no | |
 | `opportunity_id` | `opp_` + first 26 characters of Crockford base32 of SHA-256 of canonical `{v:1, symbol, setup_id, timeframe, trigger_open_time_ms}` | yes | same trigger gives the same id |
-| `plan_id` | `pln_` + 26 Crockford characters of the canonical plan SHA-256 | yes | OP2 / plan_vocab owns the exact canonical inputs |
-| `surge_id`, `shortlist_id` | `srg_`, `shl_` + 26 Crockford characters of the canonical payload SHA-256 | yes | OP4 / scan_vocab owns the exact canonical inputs |
+| `plan_id` | `pln_` + 26 Crockford characters of the canonical plan SHA-256 | yes | OP6 / plan_vocab owns the exact canonical inputs |
+| `surge_id`, `shortlist_id` | `srg_`, `shl_` + 26 Crockford characters of the canonical payload SHA-256 | yes | OP7 / scan_vocab owns the exact canonical inputs |
 | arming id | `arm_` (brain vocabulary) | content-addressed | OP10; not a second plan-id namespace |
 | `cycle_id`, `episode_id`, `session_id` | `cyc_`, `epi_`, `ses_` + ULID | no | one `session_id` per Form T episode |
 | `request_id`, `response_id` | `req_`, `rsp_` + ULID | no | `AIRequest`, `AIResponse` |

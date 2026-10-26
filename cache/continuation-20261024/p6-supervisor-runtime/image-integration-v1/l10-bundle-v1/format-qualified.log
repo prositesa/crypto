@@ -1,0 +1,3443 @@
+unformatted: File would be reformatted
+   --> deploy\router\release_manifest.py:1:21
+    |
+    - # ruff: noqa: INP001
+    - """L10 v1 content validation: no extraction, installation or release authority.
+    -
+    - Owner: canonical .cache/linux-design/PLAN.md L10 and its bounded bundle amendment.
+    - This standalone IMAGE helper uses only the standard library. Hashes bind bytes,
+    - not an authenticated producer, an installed schema or executable readiness.
+    - """
+    -
+    - from __future__ import annotations
+    -
+    - import base64
+    - import csv
+    - import hashlib
+    - import io
+    - import itertools
+    - import json
+    - import re
+    - import stat
+    - import zipfile
+    - from dataclasses import dataclass
+    - from datetime import UTC, datetime
+    - from email.parser import BytesParser
+    - from typing import TYPE_CHECKING, Final, cast
+    -
+    - if TYPE_CHECKING:
+    -     from collections.abc import Mapping
+    -     from email.message import Message
+    -
+    - FORMAT: Final = 1
+    - BLOCK: Final = 512
+    - MAX_BUNDLE: Final = 512 * 1024 * 1024
+    - MAX_MEMBER: Final = 128 * 1024 * 1024
+    - MAX_MEMBERS: Final = 256
+    - MAX_MANIFEST: Final = 64 * 1024
+    - MAX_LOCK: Final = 1024 * 1024
+    - MAX_NAME: Final = 100
+    - MAX_WHEEL_FILES: Final = 20_000
+    - MAX_WHEEL_UNPACKED: Final = 256 * 1024 * 1024
+    - MAX_ZIP_NAME: Final = 1024
+    - MAX_METADATA: Final = 1024 * 1024
+    - MIN_EPOCH: Final = 315532800  # ZIP timestamps start at 1980-01-01 UTC.
+    - MAX_EPOCH: Final = 4102444800  # Engineering bound: 2100-01-01 UTC.
+    - MAX_SCHEMA: Final = 2**31 - 1
+    - SCHEMAS: Final = frozenset({"core.db", "market.db"})
+    - MANIFEST_NAME: Final = "manifest.json"
+    - LOCK_NAME: Final = "requirements.lock"
+    - _SHA: Final = re.compile(r"[0-9a-f]{64}")
+    - _COMMIT: Final = re.compile(r"[0-9a-f]{40}")
+    - _NAME: Final = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.+!-]{0,99}")
+    - _PACKAGE: Final = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*")
+    - _VERSION: Final = re.compile(r"[0-9][A-Za-z0-9.!+_]*")
+    - _PLATFORM: Final = re.compile(r"manylinux_2_([0-9]{1,2})_aarch64")
+    - _MIN_GLIBC: Final = 17
+    - _MAX_GLIBC: Final = 41  # Existing lock target, Linux PLAN L1; never inferred from host.
+    - _ABI_MINOR: Final = re.compile(r"cp3([0-9]{1,2})")
+    - _MIN_ABI_MINOR: Final = 2
+    - _MAX_ABI_MINOR: Final = 14
+    - _WHEEL_PARTS: Final = frozenset({5, 6})
+    - _MODE: Final = 0o644
+    - _RECORD_COLUMNS: Final = 3
+    -
+    -
+    - class BundleError(ValueError):
+    -     """Closed diagnostics never echo an archive, pathname, key or subprocess output."""
+    -
+    -
+    - def digest(data: bytes) -> str:
+    -     return hashlib.sha256(data).hexdigest()
+    -
+    -
+    - def _text(value: object) -> str:
+    -     if type(value) is not str:
+    -         raise BundleError("bundle text required")
+    -     return value
+    -
+    -
+    - def integer(value: object, minimum: int, maximum: int) -> int:
+    -     if type(value) is not int or not minimum <= value <= maximum:
+    -         raise BundleError("bundle integer refused")
+    -     return value
+    -
+    -
+    - def flat_name(value: object) -> str:
+    -     value = _text(value)
+    -     if _NAME.fullmatch(value) is None or value in {".", ".."}:
+    -         raise BundleError("bundle flat name refused")
+    -     return value
+    -
+    -
+    - def canonical_name(value: object) -> str:
+    -     text = _text(value)
+    -     if _PACKAGE.fullmatch(text) is None:
+    -         raise BundleError("bundle package name refused")
+    -     return re.sub(r"[-_.]+", "-", text).lower()
+    -
+    -
+    - def release_version(value: object) -> str:
+    -     text = _text(value)
+    -     if len(text) > MAX_NAME or _VERSION.fullmatch(text) is None:
+    -         raise BundleError("bundle version refused")
+    -     return text
+    -
+    -
+    - def image_version(value: object) -> tuple[int, int, int]:
+    -     text = _text(value)
+    -     if (
+    -         re.fullmatch(r"(?:0|[1-9][0-9]{0,4})\.(?:0|[1-9][0-9]{0,4})\.(?:0|[1-9][0-9]{0,4})", text)
+    -         is None
+    -     ):
+    -         raise BundleError("bundle image version refused")
+    -     major, minor, patch = (int(part) for part in text.split("."))
+    -     return major, minor, patch
+    -
+    -
+    - def _fields(value: object, expected: set[str]) -> dict[str, object]:
+    -     if type(value) is not dict or set(value) != expected:
+    -         raise BundleError("bundle fields refused")
+    -     if any(type(key) is not str for key in value):
+    -         raise BundleError("bundle field names refused")
+    -     return cast("dict[str, object]", value)
+    -
+    -
+    - def _pairs(items: list[tuple[str, object]]) -> dict[str, object]:
+    -     result: dict[str, object] = {}
+    -     for key, value in items:
+    -         if key in result:
+    -             raise BundleError("bundle duplicate JSON field refused")
+    -         result[key] = value
+    -     return result
+    -
+    -
+    - def _nonfinite(_value: str) -> object:
+    -     raise BundleError("bundle nonfinite JSON refused")
+    -
+    -
+    - def _sha(value: object) -> str:
+    -     text = _text(value)
+    -     if _SHA.fullmatch(text) is None:
+    -         raise BundleError("bundle digest refused")
+    -     return text
+    -
+    -
+    - @dataclass(frozen=True, slots=True)
+    - class SourceIdentity:
+    -     commit: str | None
+    -     dirty: bool
+    -     tree_sha256: str
+    -
+    -     def __post_init__(self) -> None:
+    -         if type(self.dirty) is not bool:
+    -             raise BundleError("bundle source identity refused")
+    -         if self.dirty:
+    -             if self.commit is not None:
+    -                 raise BundleError("dirty snapshot cannot claim a clean commit")
+    -         elif type(self.commit) is not str or _COMMIT.fullmatch(self.commit) is None:
+    -             raise BundleError("bundle source commit refused")
+    -         _sha(self.tree_sha256)
+    -
+    -
+    - @dataclass(frozen=True, slots=True)
+    - class Target:
+    -     python: str
+    -     platform: str
+    -
+    -     def __post_init__(self) -> None:
+    -         if self.python != "cp314" or type(self.python) is not str:
+    -             raise BundleError("bundle Python ABI refused")
+    -         match = _PLATFORM.fullmatch(_text(self.platform))
+    -         if match is None or not _MIN_GLIBC <= int(match[1]) <= _MAX_GLIBC:
+    -             raise BundleError("bundle target baseline refused")
+    -
+    -     @property
+    -     def glibc_minor(self) -> int:
+    -         return int(self.platform.split("_")[2])
+    -
+    -
+    - @dataclass(frozen=True, slots=True)
+    - class SchemaRange:
+    -     name: str
+    -     minimum: int
+    -     maximum: int
+    -
+    -     def __post_init__(self) -> None:
+    -         if type(self.name) is not str or self.name not in SCHEMAS:
+    -             raise BundleError("bundle schema name refused")
+    -         integer(self.minimum, 0, MAX_SCHEMA)
+    -         integer(self.maximum, self.minimum, MAX_SCHEMA)
+    -
+    -
+    - @dataclass(frozen=True, slots=True)
+    - class ReleaseSpec:
+    -     project_name: str
+    -     version: str
+    -     source: SourceIdentity
+    -     source_date_epoch: int
+    -     target: Target
+    -     image_min: str
+    -     schemas: tuple[SchemaRange, ...]
+    -
+    -     def __post_init__(self) -> None:
+    -         if canonical_name(self.project_name) != self.project_name:
+    -             raise BundleError("bundle project name must be canonical")
+    -         release_version(self.version)
+    -         if type(self.source) is not SourceIdentity or type(self.target) is not Target:
+    -             raise BundleError("bundle source or target type refused")
+    -         integer(self.source_date_epoch, MIN_EPOCH, MAX_EPOCH)
+    -         image_version(self.image_min)
+    -         if type(self.schemas) is not tuple or any(
+    -             type(row) is not SchemaRange for row in self.schemas
+    -         ):
+    -             raise BundleError("bundle schemas required")
+    -         if len(self.schemas) != len(SCHEMAS) or {row.name for row in self.schemas} != SCHEMAS:
+    -             raise BundleError("bundle schemas required")
+    -
+    -     @property
+    -     def built_utc(self) -> str:
+    -         return datetime.fromtimestamp(self.source_date_epoch, UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    -
+    -
+    - @dataclass(frozen=True, slots=True)
+    - class Artifact:
+    -     name: str
+    -     sha256: str
+    -     size: int
+    -
+    -     def __post_init__(self) -> None:
+    -         flat_name(self.name)
+    -         _sha(self.sha256)
+    -         integer(self.size, 1, MAX_MEMBER)
+    -
+    -     def document(self) -> dict[str, object]:
+    -         return {"name": self.name, "sha256": self.sha256, "size": self.size}
+    -
+    -
+    - @dataclass(frozen=True, slots=True)
+    - class Manifest:
+    -     spec: ReleaseSpec
+    -     lock: Artifact
+    -     project: Artifact
+    -     wheels: tuple[Artifact, ...]
+    -
+    -     def document(self) -> dict[str, object]:
+    -         spec = self.spec
+    -         return {
+    -             "format": FORMAT,
+    -             "project_name": spec.project_name,
+    -             "version": spec.version,
+    -             "source": {
+    -                 "commit": spec.source.commit,
+    -                 "dirty": spec.source.dirty,
+    -                 "tree_sha256": spec.source.tree_sha256,
+    -             },
+    -             "source_date_epoch": spec.source_date_epoch,
+    -             "built_utc": spec.built_utc,
+    -             "target": {"python": spec.target.python, "platform": spec.target.platform},
+    -             "lock": self.lock.document(),
+    -             "project": self.project.document(),
+    -             "wheels": [row.document() for row in self.wheels],
+    -             "image_min": spec.image_min,
+    -             "schemas": {row.name: {"min": row.minimum, "max": row.maximum} for row in spec.schemas},
+    -         }
+    -
+    -     def to_bytes(self) -> bytes:
+    -         return (
+    -             json.dumps(self.document(), ensure_ascii=True, sort_keys=True, separators=(",", ":"))
+    -             + "\n"
+    -         ).encode("ascii")
+    -
+    -
+    - def _artifact(value: object) -> Artifact:
+    -     fields = _fields(value, {"name", "sha256", "size"})
+    -     return Artifact(
+    -         flat_name(fields["name"]), _sha(fields["sha256"]), integer(fields["size"], 1, MAX_MEMBER)
+    -     )
+    -
+    -
+    - def json_object(data: bytes, maximum: int) -> dict[str, object]:
+    -     if type(data) is not bytes or not 0 < len(data) <= maximum:
+    -         raise BundleError("bundle JSON size refused")
+    -     try:
+    -         value: object = json.loads(
+    -             data.decode("utf-8"), object_pairs_hook=_pairs, parse_constant=_nonfinite
+    -         )
+    -     except (UnicodeError, ValueError, RecursionError):
+    -         raise BundleError("bundle JSON refused") from None
+    -     if type(value) is not dict or any(type(key) is not str for key in value):
+    -         raise BundleError("bundle JSON object required")
+    -     return cast("dict[str, object]", value)
+    -
+    -
+    - def parse_manifest(data: bytes) -> Manifest:
+    -     value = json_object(data, MAX_MANIFEST)
+    -     fields = _fields(
+    -         value,
+    -         {
+    -             "format",
+    -             "project_name",
+    -             "version",
+    -             "source",
+    -             "source_date_epoch",
+    -             "built_utc",
+    -             "target",
+    -             "lock",
+    -             "project",
+    -             "wheels",
+    -             "image_min",
+    -             "schemas",
+    -         },
+    -     )
+    -     if type(fields["format"]) is not int or fields["format"] != FORMAT:
+    -         raise BundleError("bundle format refused")
+    -     source = _fields(fields["source"], {"commit", "dirty", "tree_sha256"})
+    -     target = _fields(fields["target"], {"python", "platform"})
+    -     schemas = _fields(fields["schemas"], set(SCHEMAS))
+    -     ranges = []
+    -     for name, raw in sorted(schemas.items()):
+    -         row = _fields(raw, {"min", "max"})
+    -         ranges.append(
+    -             SchemaRange(
+    -                 name, integer(row["min"], 0, MAX_SCHEMA), integer(row["max"], 0, MAX_SCHEMA)
+    -             )
+    -         )
+    -     commit = None if source["commit"] is None else _text(source["commit"])
+    -     if type(source["dirty"]) is not bool:
+    -         raise BundleError("bundle dirty flag refused")
+    -     spec = ReleaseSpec(
+    -         _text(fields["project_name"]),
+    -         _text(fields["version"]),
+    -         SourceIdentity(commit, source["dirty"], _sha(source["tree_sha256"])),
+    -         integer(fields["source_date_epoch"], MIN_EPOCH, MAX_EPOCH),
+    -         Target(_text(target["python"]), _text(target["platform"])),
+    -         _text(fields["image_min"]),
+    -         tuple(ranges),
+    -     )
+    -     if fields["built_utc"] != spec.built_utc:
+    -         raise BundleError("bundle build time refused")
+    -     if type(fields["wheels"]) is not list or not fields["wheels"]:
+    -         raise BundleError("bundle dependency wheels required")
+    -     wheels = tuple(_artifact(row) for row in fields["wheels"])
+    -     if [row.name for row in wheels] != sorted({row.name for row in wheels}):
+    -         raise BundleError("bundle wheel ordering or duplicate refused")
+    -     return Manifest(spec, _artifact(fields["lock"]), _artifact(fields["project"]), wheels)
+    -
+    -
+    - @dataclass(frozen=True, slots=True)
+    - class LockedRequirement:
+    -     name: str
+    -     version: str
+    -     hashes: frozenset[str]
+    -
+    -
+    - def parse_lock(data: bytes) -> tuple[LockedRequirement, ...]:
+    -     """Read the existing generated hash-pinned grammar; no URLs, markers or includes."""
+    -     if type(data) is not bytes or not 0 < len(data) <= MAX_LOCK:
+    -         raise BundleError("bundle lock size refused")
+    -     try:
+    -         lines = data.decode("utf-8").splitlines()
+    -     except UnicodeError:
+    -         raise BundleError("bundle lock text refused") from None
+    -     rows: dict[str, LockedRequirement] = {}
+    -     options: set[str] = set()
+    -     pending = ""
+    -     for raw_line in lines:
+    -         line = raw_line.strip()
+    -         if not line or line.startswith("#"):
+    -             continue
+    -         continued = line.endswith("\\")
+    -         pending += " " + (line[:-1] if continued else line)
+    -         if continued:
+    -             continue
+    -         tokens = pending.split()
+    -         pending = ""
+    -         if len(tokens) == 1 and tokens[0] in {"--only-binary=:all:", "--require-hashes"}:
+    -             if tokens[0] in options:
+    -                 raise BundleError("bundle duplicate lock option")
+    -             options.add(tokens[0])
+    -             continue
+    -         if not tokens or tokens[0].count("==") != 1:
+    -             raise BundleError("bundle lock pin refused")
+    -         name, version = tokens[0].split("==")
+    -         name, version = canonical_name(name), release_version(version)
+    -         hashes = frozenset(
+    -             _sha(token.removeprefix("--hash=sha256:"))
+    -             for token in tokens[1:]
+    -             if token.startswith("--hash=sha256:")
+    -         )
+    -         if not hashes or len(hashes) != len(tokens) - 1 or name in rows:
+    -             raise BundleError("bundle lock hashes or duplicate refused")
+    -         rows[name] = LockedRequirement(name, version, hashes)
+    -     if pending or options != {"--only-binary=:all:", "--require-hashes"} or not rows:
+    -         raise BundleError("bundle complete wheel lock required")
+    -     return tuple(rows[name] for name in sorted(rows))
+    -
+    -
+    - @dataclass(frozen=True, slots=True)
+    - class WheelInfo:
+    -     distribution: str
+    -     version: str
+    -     python_tags: frozenset[str]
+    -     abi_tags: frozenset[str]
+    -     platform_tags: frozenset[str]
+    -     dist_info: str
+    -
+    -
+    - def wheel_name(name: str) -> WheelInfo:
+    -     flat_name(name)
+    -     parts = name.removesuffix(".whl").split("-")
+    -     if not name.endswith(".whl") or len(parts) not in _WHEEL_PARTS:
+    -         raise BundleError("bundle wheel name refused")
+    -     if len(parts) == max(_WHEEL_PARTS) and re.fullmatch(r"[0-9][A-Za-z0-9_]*", parts[2]) is None:
+    -         raise BundleError("bundle wheel build tag refused")
+    -     python, abi, platform = parts[-3:]
+    -     return WheelInfo(
+    -         canonical_name(parts[0]),
+    -         release_version(parts[1]),
+    -         frozenset(python.split(".")),
+    -         frozenset(abi.split(".")),
+    -         frozenset(platform.split(".")),
+    -         parts[0] + "-" + parts[1] + ".dist-info",
+    -     )
+    -
+    -
+    - def _compatible_wheel(info: WheelInfo, target: Target) -> None:
+    -     abi_ok = info.abi_tags == {"cp314"} and info.python_tags == {"cp314"}
+    -     if info.abi_tags == {"abi3"}:
+    -         matches = [_ABI_MINOR.fullmatch(tag) for tag in info.python_tags]
+    -         abi_ok = bool(matches) and all(
+    -             m is not None and _MIN_ABI_MINOR <= int(m[1]) <= _MAX_ABI_MINOR for m in matches
+    -         )
+    -     if info.abi_tags == {"none"}:
+    -         abi_ok = "py3" in info.python_tags and all(
+    -             tag in {"py2", "py3"} for tag in info.python_tags
+    -         )
+    -     if not abi_ok:
+    -         raise BundleError("bundle wheel ABI refused")
+    -     if info.platform_tags == {"any"}:
+    -         if info.abi_tags != {"none"}:
+    -             raise BundleError("bundle universal wheel ABI refused")
+    -         return
+    -     for tag in info.platform_tags:
+    -         if tag == "manylinux2014_aarch64":
+    -             continue
+    -         match = _PLATFORM.fullmatch(tag)
+    -         if match is None or not _MIN_GLIBC <= int(match[1]) <= target.glibc_minor:
+    -             raise BundleError("bundle wheel platform refused")
+    -
+    -
+    - def zip_path(name: str) -> str:
+    -     if not name or len(name) > MAX_ZIP_NAME or not name.isascii() or "\\" in name or ":" in name:
+    -         raise BundleError("bundle wheel path refused")
+    -     parts = name.removesuffix("/").split("/")
+    -     if any(
+    -         not part or part in {".", ".."} or any(not c.isprintable() for c in part) for part in parts
+    -     ):
+    -         raise BundleError("bundle wheel path refused")
+    -     return name
+    -
+    -
+    - def wheel_contents(data: bytes) -> dict[str, bytes]:
+    -     """Bound all ZIP members before reading; never extract or import wheel contents."""
+    -     if type(data) is not bytes or not 0 < len(data) <= MAX_MEMBER:
+    -         raise BundleError("bundle wheel size refused")
+    -     contents: dict[str, bytes] = {}
+    -     try:
+    -         with zipfile.ZipFile(io.BytesIO(data)) as archive:
+    -             infos = archive.infolist()
+    -             if (
+    -                 len(infos) > MAX_WHEEL_FILES
+    -                 or sum(row.file_size for row in infos) > MAX_WHEEL_UNPACKED
+    -             ):
+    -                 raise BundleError("bundle wheel expansion refused")
+    -             seen: set[str] = set()
+    -             for row in infos:
+    -                 name = zip_path(row.filename)
+    -                 mode = stat.S_IFMT(row.external_attr >> 16)
+    -                 if name in seen or row.flag_bits & 1 or mode not in {0, stat.S_IFREG, stat.S_IFDIR}:
+    -                     raise BundleError("bundle wheel link or duplicate refused")
+    -                 seen.add(name)
+    -                 if row.file_size > MAX_MEMBER or row.compress_type not in {
+    -                     zipfile.ZIP_STORED,
+    -                     zipfile.ZIP_DEFLATED,
+    -                 }:
+    -                     raise BundleError("bundle wheel member refused")
+    -                 if not row.is_dir():
+    -                     contents[name] = archive.read(row)
+    -     except (OSError, ValueError, zipfile.BadZipFile, RuntimeError, EOFError):
+    -         raise BundleError("bundle wheel ZIP refused") from None
+    -     return contents
+    -
+    -
+    - def one_header(message: Message, name: str) -> str:
+    -     values: list[str] = message.get_all(name, [])
+    -     if len(values) != 1 or type(values[0]) is not str:
+    -         raise BundleError("bundle wheel metadata field refused")
+    -     return values[0]
+    -
+    -
+    - def _record_row(row: list[str], path: str, content: bytes, record: str) -> None:
+    -     if len(row) != _RECORD_COLUMNS:
+    -         raise BundleError("bundle wheel RECORD row refused")
+    -     if path == record:
+    -         if row[1:] != ["", ""]:
+    -             raise BundleError("bundle wheel RECORD self hash refused")
+    -         return
+    -     expected = "sha256=" + base64.urlsafe_b64encode(hashlib.sha256(content).digest()).rstrip(
+    -         b"="
+    -     ).decode("ascii")
+    -     if row[1] != expected or row[2] != str(len(content)):
+    -         raise BundleError("bundle wheel RECORD hash refused")
+    -
+    -
+    - def _wheel_record(contents: Mapping[str, bytes], directory: str) -> None:
+    -     record = directory + "/RECORD"
+    -     if record not in contents or len(contents[record]) > MAX_METADATA:
+    -         raise BundleError("bundle wheel RECORD absent or oversized")
+    -     try:
+    -         rows = list(csv.reader(io.StringIO(contents[record].decode("utf-8")), strict=True))
+    -     except (UnicodeError, csv.Error):
+    -         raise BundleError("bundle wheel RECORD refused") from None
+    -     seen: set[str] = set()
+    -     for row in rows:
+    -         if not row or row[0] not in contents or row[0] in seen:
+    -             raise BundleError("bundle wheel RECORD membership refused")
+    -         seen.add(row[0])
+    -         _record_row(row, row[0], contents[row[0]], record)
+    -     if seen != set(contents):
+    -         raise BundleError("bundle wheel RECORD incomplete")
+    -
+    -
+    - def inspect_wheel(name: str, data: bytes, target: Target) -> WheelInfo:
+    -     info = wheel_name(name)
+    -     _compatible_wheel(info, target)
+    -     contents = wheel_contents(data)
+    -     directories = {
+    -         path.split("/")[0] for path in contents if path.split("/")[0].endswith(".dist-info")
+    -     }
+    -     if directories != {info.dist_info}:
+    -         raise BundleError("bundle wheel distribution directories refused")
+    -     _wheel_record(contents, info.dist_info)
+    -     metadata_name, wheel_file = info.dist_info + "/METADATA", info.dist_info + "/WHEEL"
+    -     if metadata_name not in contents or wheel_file not in contents:
+    -         raise BundleError("bundle wheel metadata absent")
+    -     if max(len(contents[metadata_name]), len(contents[wheel_file])) > MAX_METADATA:
+    -         raise BundleError("bundle wheel metadata size refused")
+    -     metadata = BytesParser().parsebytes(contents[metadata_name])
+    -     if (
+    -         canonical_name(one_header(metadata, "Name")) != info.distribution
+    -         or one_header(metadata, "Version") != info.version
+    -     ):
+    -         raise BundleError("bundle wheel metadata identity refused")
+    -     wheel = BytesParser().parsebytes(contents[wheel_file])
+    -     if one_header(wheel, "Wheel-Version") != "1.0" or one_header(wheel, "Root-Is-Purelib") not in {
+    -         "true",
+    -         "false",
+    -     }:
+    -         raise BundleError("bundle wheel format refused")
+    -     expected = {
+    -         "-".join(tags)
+    -         for tags in itertools.product(info.python_tags, info.abi_tags, info.platform_tags)
+    -     }
+    -     tags: list[str] = wheel.get_all("Tag", [])
+    -     if len(tags) != len(set(tags)) or set(tags) != expected:
+    -         raise BundleError("bundle wheel metadata tags refused")
+    -     return info
+    -
+    -
+    - def _octal(field: bytes) -> int:
+    -     text = field.strip(b" \0")
+    -     if not text:
+    -         return 0
+    -     if re.fullmatch(rb"[0-7]+", text) is None:
+    -         raise BundleError("bundle tar numeric field refused")
+    -     return int(text, 8)
+    -
+    -
+    - def _tar_header(header: bytes) -> tuple[str, int, int]:
+    -     if header[257:265] != b"ustar\x00" + b"00":
+    -         raise BundleError("bundle USTAR header required")
+    -     if _octal(header[148:156]) != sum(header[:148]) + sum(b" " * 8) + sum(header[156:]):
+    -         raise BundleError("bundle tar checksum refused")
+    -     if header[156:157] != b"0" or any(header[157:257]) or any(header[345:512]):
+    -         raise BundleError("bundle regular flat tar member required")
+    -     if (
+    -         any(header[265:329])
+    -         or _octal(header[108:116])
+    -         or _octal(header[116:124])
+    -         or _octal(header[100:108]) != _MODE
+    -     ):
+    -         raise BundleError("bundle tar ownership or mode refused")
+    -     raw_name, separator, padding = header[:100].partition(b"\0")
+    -     if separator and any(padding):
+    -         raise BundleError("bundle tar name padding refused")
+    -     try:
+    -         name = flat_name(raw_name.decode("ascii"))
+    -     except UnicodeError:
+    -         raise BundleError("bundle tar name refused") from None
+    -     return name, _octal(header[124:136]), _octal(header[136:148])
+    -
+    -
+    - def _tar_files(data: bytes) -> tuple[dict[str, bytes], set[int]]:
+    -     if type(data) is not bytes or not 2 * BLOCK <= len(data) <= MAX_BUNDLE or len(data) % BLOCK:
+    -         raise BundleError("bundle tar size refused")
+    -     files: dict[str, bytes] = {}
+    -     mtimes: set[int] = set()
+    -     position = 0
+    -     while position + BLOCK <= len(data):
+    -         header = data[position : position + BLOCK]
+    -         if not any(header):
+    -             if len(data) - position < 2 * BLOCK or any(data[position:]):
+    -                 raise BundleError("bundle tar trailer refused")
+    -             return files, mtimes
+    -         name, size, mtime = _tar_header(header)
+    -         cap = (
+    -             MAX_MANIFEST if name == MANIFEST_NAME else MAX_LOCK if name == LOCK_NAME else MAX_MEMBER
+    -         )
+    -         if name in files or len(files) >= MAX_MEMBERS or not 0 < size <= cap:
+    -             raise BundleError("bundle tar member size or duplicate refused")
+    -         begin = position + BLOCK
+    -         end = begin + size
+    -         padded = end + (-size % BLOCK)
+    -         if padded > len(data) or any(data[end:padded]):
+    -             raise BundleError("bundle truncated tar member refused")
+    -         files[name] = data[begin:end]
+    -         mtimes.add(mtime)
+    -         position = padded
+    -     raise BundleError("bundle tar trailer absent")
+    -
+    -
+    - def check_compatibility(
+    -     manifest: Manifest, image: str, target: Target, schemas: Mapping[str, int]
+    - ) -> None:
+    -     if image_version(image) < image_version(manifest.spec.image_min):
+    -         raise BundleError("bundle requires a newer image")
+    -     if (
+    -         target.python != manifest.spec.target.python
+    -         or target.glibc_minor < manifest.spec.target.glibc_minor
+    -     ):
+    -         raise BundleError("bundle target compatibility refused")
+    -     if set(schemas) != SCHEMAS:
+    -         raise BundleError("bundle observed schemas required")
+    -     for row in manifest.spec.schemas:
+    -         current = integer(schemas[row.name], 0, MAX_SCHEMA)
+    -         if not row.minimum <= current <= row.maximum:
+    -             raise BundleError("bundle schema compatibility refused")
+    -
+    -
+    - def validate_bundle(data: bytes) -> Manifest:
+    -     """Validate bytes only. Receiver compatibility needs explicit check_compatibility inputs."""
+    -     files, mtimes = _tar_files(data)
+    -     if MANIFEST_NAME not in files:
+    -         raise BundleError("bundle manifest absent")
+    -     manifest = parse_manifest(files[MANIFEST_NAME])
+    -     if manifest.lock.name != LOCK_NAME or mtimes != {manifest.spec.source_date_epoch}:
+    -         raise BundleError("bundle lock name or mtime refused")
+    -     artifacts = (manifest.lock, manifest.project, *manifest.wheels)
+    -     names = [row.name for row in artifacts]
+    -     if len(set(names)) != len(names) or set(files) != {MANIFEST_NAME, *names}:
+    -         raise BundleError("bundle artifact membership refused")
+    -     for artifact in artifacts:
+    -         content = files[artifact.name]
+    -         if len(content) != artifact.size or digest(content) != artifact.sha256:
+    -             raise BundleError("bundle artifact hash refused")
+    -     project = inspect_wheel(
+    -         manifest.project.name, files[manifest.project.name], manifest.spec.target
+    -     )
+    -     if (project.distribution, project.version) != (
+    -         manifest.spec.project_name,
+    -         manifest.spec.version,
+    -     ):
+    -         raise BundleError("bundle project identity refused")
+    -     locked = {row.name: row for row in parse_lock(files[LOCK_NAME])}
+    -     observed: set[str] = set()
+    -     for artifact in manifest.wheels:
+    -         wheel = inspect_wheel(artifact.name, files[artifact.name], manifest.spec.target)
+    -         pin = locked.get(wheel.distribution)
+    -         if (
+    -             pin is None
+    -             or pin.version != wheel.version
+    -             or artifact.sha256 not in pin.hashes
+    -             or wheel.distribution in observed
+    -         ):
+    -             raise BundleError("bundle lock to wheel binding refused")
+    -         observed.add(wheel.distribution)
+    -     if observed != set(locked) or manifest.spec.project_name in observed:
+    -         raise BundleError("bundle complete locked wheel set required")
+    -     return manifest
+1   + # ruff: noqa: INP001
+2   + """L10 v1 content validation: no extraction, installation or release authority.
+3   +
+4   + Owner: canonical .cache/linux-design/PLAN.md L10 and its bounded bundle amendment.
+5   + This standalone IMAGE helper uses only the standard library. Hashes bind bytes,
+6   + not an authenticated producer, an installed schema or executable readiness.
+7   + """
+8   +
+9   + from __future__ import annotations
+10  +
+11  + import base64
+12  + import csv
+13  + import hashlib
+14  + import io
+15  + import itertools
+16  + import json
+17  + import re
+18  + import stat
+19  + import zipfile
+20  + from dataclasses import dataclass
+21  + from datetime import UTC, datetime
+22  + from email.parser import BytesParser
+23  + from typing import TYPE_CHECKING, Final, cast
+24  +
+25  + if TYPE_CHECKING:
+26  +     from collections.abc import Mapping
+27  +     from email.message import Message
+28  +
+29  + FORMAT: Final = 1
+30  + BLOCK: Final = 512
+31  + MAX_BUNDLE: Final = 512 * 1024 * 1024
+32  + MAX_MEMBER: Final = 128 * 1024 * 1024
+33  + MAX_MEMBERS: Final = 256
+34  + MAX_MANIFEST: Final = 64 * 1024
+35  + MAX_LOCK: Final = 1024 * 1024
+36  + MAX_NAME: Final = 100
+37  + MAX_WHEEL_FILES: Final = 20_000
+38  + MAX_WHEEL_UNPACKED: Final = 256 * 1024 * 1024
+39  + MAX_ZIP_NAME: Final = 1024
+40  + MAX_METADATA: Final = 1024 * 1024
+41  + MIN_EPOCH: Final = 315532800  # ZIP timestamps start at 1980-01-01 UTC.
+42  + MAX_EPOCH: Final = 4102444800  # Engineering bound: 2100-01-01 UTC.
+43  + MAX_SCHEMA: Final = 2**31 - 1
+44  + SCHEMAS: Final = frozenset({"core.db", "market.db"})
+45  + MANIFEST_NAME: Final = "manifest.json"
+46  + LOCK_NAME: Final = "requirements.lock"
+47  + _SHA: Final = re.compile(r"[0-9a-f]{64}")
+48  + _COMMIT: Final = re.compile(r"[0-9a-f]{40}")
+49  + _NAME: Final = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.+!-]{0,99}")
+50  + _PACKAGE: Final = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*")
+51  + _VERSION: Final = re.compile(r"[0-9][A-Za-z0-9.!+_]*")
+52  + _PLATFORM: Final = re.compile(r"manylinux_2_([0-9]{1,2})_aarch64")
+53  + _MIN_GLIBC: Final = 17
+54  + _MAX_GLIBC: Final = 41  # Existing lock target, Linux PLAN L1; never inferred from host.
+55  + _ABI_MINOR: Final = re.compile(r"cp3([0-9]{1,2})")
+56  + _MIN_ABI_MINOR: Final = 2
+57  + _MAX_ABI_MINOR: Final = 14
+58  + _WHEEL_PARTS: Final = frozenset({5, 6})
+59  + _MODE: Final = 0o644
+60  + _RECORD_COLUMNS: Final = 3
+61  +
+62  +
+63  + class BundleError(ValueError):
+64  +     """Closed diagnostics never echo an archive, pathname, key or subprocess output."""
+65  +
+66  +
+67  + def digest(data: bytes) -> str:
+68  +     return hashlib.sha256(data).hexdigest()
+69  +
+70  +
+71  + def _text(value: object) -> str:
+72  +     if type(value) is not str:
+73  +         raise BundleError("bundle text required")
+74  +     return value
+75  +
+76  +
+77  + def integer(value: object, minimum: int, maximum: int) -> int:
+78  +     if type(value) is not int or not minimum <= value <= maximum:
+79  +         raise BundleError("bundle integer refused")
+80  +     return value
+81  +
+82  +
+83  + def flat_name(value: object) -> str:
+84  +     value = _text(value)
+85  +     if _NAME.fullmatch(value) is None or value in {".", ".."}:
+86  +         raise BundleError("bundle flat name refused")
+87  +     return value
+88  +
+89  +
+90  + def canonical_name(value: object) -> str:
+91  +     text = _text(value)
+92  +     if _PACKAGE.fullmatch(text) is None:
+93  +         raise BundleError("bundle package name refused")
+94  +     return re.sub(r"[-_.]+", "-", text).lower()
+95  +
+96  +
+97  + def release_version(value: object) -> str:
+98  +     text = _text(value)
+99  +     if len(text) > MAX_NAME or _VERSION.fullmatch(text) is None:
+100 +         raise BundleError("bundle version refused")
+101 +     return text
+102 +
+103 +
+104 + def image_version(value: object) -> tuple[int, int, int]:
+105 +     text = _text(value)
+106 +     if (
+107 +         re.fullmatch(r"(?:0|[1-9][0-9]{0,4})\.(?:0|[1-9][0-9]{0,4})\.(?:0|[1-9][0-9]{0,4})", text)
+108 +         is None
+109 +     ):
+110 +         raise BundleError("bundle image version refused")
+111 +     major, minor, patch = (int(part) for part in text.split("."))
+112 +     return major, minor, patch
+113 +
+114 +
+115 + def _fields(value: object, expected: set[str]) -> dict[str, object]:
+116 +     if type(value) is not dict or set(value) != expected:
+117 +         raise BundleError("bundle fields refused")
+118 +     if any(type(key) is not str for key in value):
+119 +         raise BundleError("bundle field names refused")
+120 +     return cast("dict[str, object]", value)
+121 +
+122 +
+123 + def _pairs(items: list[tuple[str, object]]) -> dict[str, object]:
+124 +     result: dict[str, object] = {}
+125 +     for key, value in items:
+126 +         if key in result:
+127 +             raise BundleError("bundle duplicate JSON field refused")
+128 +         result[key] = value
+129 +     return result
+130 +
+131 +
+132 + def _nonfinite(_value: str) -> object:
+133 +     raise BundleError("bundle nonfinite JSON refused")
+134 +
+135 +
+136 + def _sha(value: object) -> str:
+137 +     text = _text(value)
+138 +     if _SHA.fullmatch(text) is None:
+139 +         raise BundleError("bundle digest refused")
+140 +     return text
+141 +
+142 +
+143 + @dataclass(frozen=True, slots=True)
+144 + class SourceIdentity:
+145 +     commit: str | None
+146 +     dirty: bool
+147 +     tree_sha256: str
+148 +
+149 +     def __post_init__(self) -> None:
+150 +         if type(self.dirty) is not bool:
+151 +             raise BundleError("bundle source identity refused")
+152 +         if self.dirty:
+153 +             if self.commit is not None:
+154 +                 raise BundleError("dirty snapshot cannot claim a clean commit")
+155 +         elif type(self.commit) is not str or _COMMIT.fullmatch(self.commit) is None:
+156 +             raise BundleError("bundle source commit refused")
+157 +         _sha(self.tree_sha256)
+158 +
+159 +
+160 + @dataclass(frozen=True, slots=True)
+161 + class Target:
+162 +     python: str
+163 +     platform: str
+164 +
+165 +     def __post_init__(self) -> None:
+166 +         if self.python != "cp314" or type(self.python) is not str:
+167 +             raise BundleError("bundle Python ABI refused")
+168 +         match = _PLATFORM.fullmatch(_text(self.platform))
+169 +         if match is None or not _MIN_GLIBC <= int(match[1]) <= _MAX_GLIBC:
+170 +             raise BundleError("bundle target baseline refused")
+171 +
+172 +     @property
+173 +     def glibc_minor(self) -> int:
+174 +         return int(self.platform.split("_")[2])
+175 +
+176 +
+177 + @dataclass(frozen=True, slots=True)
+178 + class SchemaRange:
+179 +     name: str
+180 +     minimum: int
+181 +     maximum: int
+182 +
+183 +     def __post_init__(self) -> None:
+184 +         if type(self.name) is not str or self.name not in SCHEMAS:
+185 +             raise BundleError("bundle schema name refused")
+186 +         integer(self.minimum, 0, MAX_SCHEMA)
+187 +         integer(self.maximum, self.minimum, MAX_SCHEMA)
+188 +
+189 +
+190 + @dataclass(frozen=True, slots=True)
+191 + class ReleaseSpec:
+192 +     project_name: str
+193 +     version: str
+194 +     source: SourceIdentity
+195 +     source_date_epoch: int
+196 +     target: Target
+197 +     image_min: str
+198 +     schemas: tuple[SchemaRange, ...]
+199 +
+200 +     def __post_init__(self) -> None:
+201 +         if canonical_name(self.project_name) != self.project_name:
+202 +             raise BundleError("bundle project name must be canonical")
+203 +         release_version(self.version)
+204 +         if type(self.source) is not SourceIdentity or type(self.target) is not Target:
+205 +             raise BundleError("bundle source or target type refused")
+206 +         integer(self.source_date_epoch, MIN_EPOCH, MAX_EPOCH)
+207 +         image_version(self.image_min)
+208 +         if type(self.schemas) is not tuple or any(
+209 +             type(row) is not SchemaRange for row in self.schemas
+210 +         ):
+211 +             raise BundleError("bundle schemas required")
+212 +         if len(self.schemas) != len(SCHEMAS) or {row.name for row in self.schemas} != SCHEMAS:
+213 +             raise BundleError("bundle schemas required")
+214 +
+215 +     @property
+216 +     def built_utc(self) -> str:
+217 +         return datetime.fromtimestamp(self.source_date_epoch, UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+218 +
+219 +
+220 + @dataclass(frozen=True, slots=True)
+221 + class Artifact:
+222 +     name: str
+223 +     sha256: str
+224 +     size: int
+225 +
+226 +     def __post_init__(self) -> None:
+227 +         flat_name(self.name)
+228 +         _sha(self.sha256)
+229 +         integer(self.size, 1, MAX_MEMBER)
+230 +
+231 +     def document(self) -> dict[str, object]:
+232 +         return {"name": self.name, "sha256": self.sha256, "size": self.size}
+233 +
+234 +
+235 + @dataclass(frozen=True, slots=True)
+236 + class Manifest:
+237 +     spec: ReleaseSpec
+238 +     lock: Artifact
+239 +     project: Artifact
+240 +     wheels: tuple[Artifact, ...]
+241 +
+242 +     def document(self) -> dict[str, object]:
+243 +         spec = self.spec
+244 +         return {
+245 +             "format": FORMAT,
+246 +             "project_name": spec.project_name,
+247 +             "version": spec.version,
+248 +             "source": {
+249 +                 "commit": spec.source.commit,
+250 +                 "dirty": spec.source.dirty,
+251 +                 "tree_sha256": spec.source.tree_sha256,
+252 +             },
+253 +             "source_date_epoch": spec.source_date_epoch,
+254 +             "built_utc": spec.built_utc,
+255 +             "target": {"python": spec.target.python, "platform": spec.target.platform},
+256 +             "lock": self.lock.document(),
+257 +             "project": self.project.document(),
+258 +             "wheels": [row.document() for row in self.wheels],
+259 +             "image_min": spec.image_min,
+260 +             "schemas": {row.name: {"min": row.minimum, "max": row.maximum} for row in spec.schemas},
+261 +         }
+262 +
+263 +     def to_bytes(self) -> bytes:
+264 +         return (
+265 +             json.dumps(self.document(), ensure_ascii=True, sort_keys=True, separators=(",", ":"))
+266 +             + "\n"
+267 +         ).encode("ascii")
+268 +
+269 +
+270 + def _artifact(value: object) -> Artifact:
+271 +     fields = _fields(value, {"name", "sha256", "size"})
+272 +     return Artifact(
+273 +         flat_name(fields["name"]), _sha(fields["sha256"]), integer(fields["size"], 1, MAX_MEMBER)
+274 +     )
+275 +
+276 +
+277 + def json_object(data: bytes, maximum: int) -> dict[str, object]:
+278 +     if type(data) is not bytes or not 0 < len(data) <= maximum:
+279 +         raise BundleError("bundle JSON size refused")
+280 +     try:
+281 +         value: object = json.loads(
+282 +             data.decode("utf-8"), object_pairs_hook=_pairs, parse_constant=_nonfinite
+283 +         )
+284 +     except (UnicodeError, ValueError, RecursionError):
+285 +         raise BundleError("bundle JSON refused") from None
+286 +     if type(value) is not dict or any(type(key) is not str for key in value):
+287 +         raise BundleError("bundle JSON object required")
+288 +     return cast("dict[str, object]", value)
+289 +
+290 +
+291 + def parse_manifest(data: bytes) -> Manifest:
+292 +     value = json_object(data, MAX_MANIFEST)
+293 +     fields = _fields(
+294 +         value,
+295 +         {
+296 +             "format",
+297 +             "project_name",
+298 +             "version",
+299 +             "source",
+300 +             "source_date_epoch",
+301 +             "built_utc",
+302 +             "target",
+303 +             "lock",
+304 +             "project",
+305 +             "wheels",
+306 +             "image_min",
+307 +             "schemas",
+308 +         },
+309 +     )
+310 +     if type(fields["format"]) is not int or fields["format"] != FORMAT:
+311 +         raise BundleError("bundle format refused")
+312 +     source = _fields(fields["source"], {"commit", "dirty", "tree_sha256"})
+313 +     target = _fields(fields["target"], {"python", "platform"})
+314 +     schemas = _fields(fields["schemas"], set(SCHEMAS))
+315 +     ranges = []
+316 +     for name, raw in sorted(schemas.items()):
+317 +         row = _fields(raw, {"min", "max"})
+318 +         ranges.append(
+319 +             SchemaRange(
+320 +                 name, integer(row["min"], 0, MAX_SCHEMA), integer(row["max"], 0, MAX_SCHEMA)
+321 +             )
+322 +         )
+323 +     commit = None if source["commit"] is None else _text(source["commit"])
+324 +     if type(source["dirty"]) is not bool:
+325 +         raise BundleError("bundle dirty flag refused")
+326 +     spec = ReleaseSpec(
+327 +         _text(fields["project_name"]),
+328 +         _text(fields["version"]),
+329 +         SourceIdentity(commit, source["dirty"], _sha(source["tree_sha256"])),
+330 +         integer(fields["source_date_epoch"], MIN_EPOCH, MAX_EPOCH),
+331 +         Target(_text(target["python"]), _text(target["platform"])),
+332 +         _text(fields["image_min"]),
+333 +         tuple(ranges),
+334 +     )
+335 +     if fields["built_utc"] != spec.built_utc:
+336 +         raise BundleError("bundle build time refused")
+337 +     if type(fields["wheels"]) is not list or not fields["wheels"]:
+338 +         raise BundleError("bundle dependency wheels required")
+339 +     wheels = tuple(_artifact(row) for row in fields["wheels"])
+340 +     if [row.name for row in wheels] != sorted({row.name for row in wheels}):
+341 +         raise BundleError("bundle wheel ordering or duplicate refused")
+342 +     return Manifest(spec, _artifact(fields["lock"]), _artifact(fields["project"]), wheels)
+343 +
+344 +
+345 + @dataclass(frozen=True, slots=True)
+346 + class LockedRequirement:
+347 +     name: str
+348 +     version: str
+349 +     hashes: frozenset[str]
+350 +
+351 +
+352 + def parse_lock(data: bytes) -> tuple[LockedRequirement, ...]:
+353 +     """Read the existing generated hash-pinned grammar; no URLs, markers or includes."""
+354 +     if type(data) is not bytes or not 0 < len(data) <= MAX_LOCK:
+355 +         raise BundleError("bundle lock size refused")
+356 +     try:
+357 +         lines = data.decode("utf-8").splitlines()
+358 +     except UnicodeError:
+359 +         raise BundleError("bundle lock text refused") from None
+360 +     rows: dict[str, LockedRequirement] = {}
+361 +     options: set[str] = set()
+362 +     pending = ""
+363 +     for raw_line in lines:
+364 +         line = raw_line.strip()
+365 +         if not line or line.startswith("#"):
+366 +             continue
+367 +         continued = line.endswith("\\")
+368 +         pending += " " + (line[:-1] if continued else line)
+369 +         if continued:
+370 +             continue
+371 +         tokens = pending.split()
+372 +         pending = ""
+373 +         if len(tokens) == 1 and tokens[0] in {"--only-binary=:all:", "--require-hashes"}:
+374 +             if tokens[0] in options:
+375 +                 raise BundleError("bundle duplicate lock option")
+376 +             options.add(tokens[0])
+377 +             continue
+378 +         if not tokens or tokens[0].count("==") != 1:
+379 +             raise BundleError("bundle lock pin refused")
+380 +         name, version = tokens[0].split("==")
+381 +         name, version = canonical_name(name), release_version(version)
+382 +         hashes = frozenset(
+383 +             _sha(token.removeprefix("--hash=sha256:"))
+384 +             for token in tokens[1:]
+385 +             if token.startswith("--hash=sha256:")
+386 +         )
+387 +         if not hashes or len(hashes) != len(tokens) - 1 or name in rows:
+388 +             raise BundleError("bundle lock hashes or duplicate refused")
+389 +         rows[name] = LockedRequirement(name, version, hashes)
+390 +     if pending or options != {"--only-binary=:all:", "--require-hashes"} or not rows:
+391 +         raise BundleError("bundle complete wheel lock required")
+392 +     return tuple(rows[name] for name in sorted(rows))
+393 +
+394 +
+395 + @dataclass(frozen=True, slots=True)
+396 + class WheelInfo:
+397 +     distribution: str
+398 +     version: str
+399 +     python_tags: frozenset[str]
+400 +     abi_tags: frozenset[str]
+401 +     platform_tags: frozenset[str]
+402 +     dist_info: str
+403 +
+404 +
+405 + def wheel_name(name: str) -> WheelInfo:
+406 +     flat_name(name)
+407 +     parts = name.removesuffix(".whl").split("-")
+408 +     if not name.endswith(".whl") or len(parts) not in _WHEEL_PARTS:
+409 +         raise BundleError("bundle wheel name refused")
+410 +     if len(parts) == max(_WHEEL_PARTS) and re.fullmatch(r"[0-9][A-Za-z0-9_]*", parts[2]) is None:
+411 +         raise BundleError("bundle wheel build tag refused")
+412 +     python, abi, platform = parts[-3:]
+413 +     return WheelInfo(
+414 +         canonical_name(parts[0]),
+415 +         release_version(parts[1]),
+416 +         frozenset(python.split(".")),
+417 +         frozenset(abi.split(".")),
+418 +         frozenset(platform.split(".")),
+419 +         parts[0] + "-" + parts[1] + ".dist-info",
+420 +     )
+421 +
+422 +
+423 + def _compatible_wheel(info: WheelInfo, target: Target) -> None:
+424 +     abi_ok = info.abi_tags == {"cp314"} and info.python_tags == {"cp314"}
+425 +     if info.abi_tags == {"abi3"}:
+426 +         matches = [_ABI_MINOR.fullmatch(tag) for tag in info.python_tags]
+427 +         abi_ok = bool(matches) and all(
+428 +             m is not None and _MIN_ABI_MINOR <= int(m[1]) <= _MAX_ABI_MINOR for m in matches
+429 +         )
+430 +     if info.abi_tags == {"none"}:
+431 +         abi_ok = "py3" in info.python_tags and all(
+432 +             tag in {"py2", "py3"} for tag in info.python_tags
+433 +         )
+434 +     if not abi_ok:
+435 +         raise BundleError("bundle wheel ABI refused")
+436 +     if info.platform_tags == {"any"}:
+437 +         if info.abi_tags != {"none"}:
+438 +             raise BundleError("bundle universal wheel ABI refused")
+439 +         return
+440 +     for tag in info.platform_tags:
+441 +         if tag == "manylinux2014_aarch64":
+442 +             continue
+443 +         match = _PLATFORM.fullmatch(tag)
+444 +         if match is None or not _MIN_GLIBC <= int(match[1]) <= target.glibc_minor:
+445 +             raise BundleError("bundle wheel platform refused")
+446 +
+447 +
+448 + def zip_path(name: str) -> str:
+449 +     if not name or len(name) > MAX_ZIP_NAME or not name.isascii() or "\\" in name or ":" in name:
+450 +         raise BundleError("bundle wheel path refused")
+451 +     parts = name.removesuffix("/").split("/")
+452 +     if any(
+453 +         not part or part in {".", ".."} or any(not c.isprintable() for c in part) for part in parts
+454 +     ):
+455 +         raise BundleError("bundle wheel path refused")
+456 +     return name
+457 +
+458 +
+459 + def wheel_contents(data: bytes) -> dict[str, bytes]:
+460 +     """Bound all ZIP members before reading; never extract or import wheel contents."""
+461 +     if type(data) is not bytes or not 0 < len(data) <= MAX_MEMBER:
+462 +         raise BundleError("bundle wheel size refused")
+463 +     contents: dict[str, bytes] = {}
+464 +     try:
+465 +         with zipfile.ZipFile(io.BytesIO(data)) as archive:
+466 +             infos = archive.infolist()
+467 +             if (
+468 +                 len(infos) > MAX_WHEEL_FILES
+469 +                 or sum(row.file_size for row in infos) > MAX_WHEEL_UNPACKED
+470 +             ):
+471 +                 raise BundleError("bundle wheel expansion refused")
+472 +             seen: set[str] = set()
+473 +             for row in infos:
+474 +                 name = zip_path(row.filename)
+475 +                 mode = stat.S_IFMT(row.external_attr >> 16)
+476 +                 if name in seen or row.flag_bits & 1 or mode not in {0, stat.S_IFREG, stat.S_IFDIR}:
+477 +                     raise BundleError("bundle wheel link or duplicate refused")
+478 +                 seen.add(name)
+479 +                 if row.file_size > MAX_MEMBER or row.compress_type not in {
+480 +                     zipfile.ZIP_STORED,
+481 +                     zipfile.ZIP_DEFLATED,
+482 +                 }:
+483 +                     raise BundleError("bundle wheel member refused")
+484 +                 if not row.is_dir():
+485 +                     contents[name] = archive.read(row)
+486 +     except (OSError, ValueError, zipfile.BadZipFile, RuntimeError, EOFError):
+487 +         raise BundleError("bundle wheel ZIP refused") from None
+488 +     return contents
+489 +
+490 +
+491 + def one_header(message: Message, name: str) -> str:
+492 +     values: list[str] = message.get_all(name, [])
+493 +     if len(values) != 1 or type(values[0]) is not str:
+494 +         raise BundleError("bundle wheel metadata field refused")
+495 +     return values[0]
+496 +
+497 +
+498 + def _record_row(row: list[str], path: str, content: bytes, record: str) -> None:
+499 +     if len(row) != _RECORD_COLUMNS:
+500 +         raise BundleError("bundle wheel RECORD row refused")
+501 +     if path == record:
+502 +         if row[1:] != ["", ""]:
+503 +             raise BundleError("bundle wheel RECORD self hash refused")
+504 +         return
+505 +     expected = "sha256=" + base64.urlsafe_b64encode(hashlib.sha256(content).digest()).rstrip(
+506 +         b"="
+507 +     ).decode("ascii")
+508 +     if row[1] != expected or row[2] != str(len(content)):
+509 +         raise BundleError("bundle wheel RECORD hash refused")
+510 +
+511 +
+512 + def _wheel_record(contents: Mapping[str, bytes], directory: str) -> None:
+513 +     record = directory + "/RECORD"
+514 +     if record not in contents or len(contents[record]) > MAX_METADATA:
+515 +         raise BundleError("bundle wheel RECORD absent or oversized")
+516 +     try:
+517 +         rows = list(csv.reader(io.StringIO(contents[record].decode("utf-8")), strict=True))
+518 +     except (UnicodeError, csv.Error):
+519 +         raise BundleError("bundle wheel RECORD refused") from None
+520 +     seen: set[str] = set()
+521 +     for row in rows:
+522 +         if not row or row[0] not in contents or row[0] in seen:
+523 +             raise BundleError("bundle wheel RECORD membership refused")
+524 +         seen.add(row[0])
+525 +         _record_row(row, row[0], contents[row[0]], record)
+526 +     if seen != set(contents):
+527 +         raise BundleError("bundle wheel RECORD incomplete")
+528 +
+529 +
+530 + def inspect_wheel(name: str, data: bytes, target: Target) -> WheelInfo:
+531 +     info = wheel_name(name)
+532 +     _compatible_wheel(info, target)
+533 +     contents = wheel_contents(data)
+534 +     directories = {
+535 +         path.split("/")[0] for path in contents if path.split("/")[0].endswith(".dist-info")
+536 +     }
+537 +     if directories != {info.dist_info}:
+538 +         raise BundleError("bundle wheel distribution directories refused")
+539 +     _wheel_record(contents, info.dist_info)
+540 +     metadata_name, wheel_file = info.dist_info + "/METADATA", info.dist_info + "/WHEEL"
+541 +     if metadata_name not in contents or wheel_file not in contents:
+542 +         raise BundleError("bundle wheel metadata absent")
+543 +     if max(len(contents[metadata_name]), len(contents[wheel_file])) > MAX_METADATA:
+544 +         raise BundleError("bundle wheel metadata size refused")
+545 +     metadata = BytesParser().parsebytes(contents[metadata_name])
+546 +     if (
+547 +         canonical_name(one_header(metadata, "Name")) != info.distribution
+548 +         or one_header(metadata, "Version") != info.version
+549 +     ):
+550 +         raise BundleError("bundle wheel metadata identity refused")
+551 +     wheel = BytesParser().parsebytes(contents[wheel_file])
+552 +     if one_header(wheel, "Wheel-Version") != "1.0" or one_header(wheel, "Root-Is-Purelib") not in {
+553 +         "true",
+554 +         "false",
+555 +     }:
+556 +         raise BundleError("bundle wheel format refused")
+557 +     expected = {
+558 +         "-".join(tags)
+559 +         for tags in itertools.product(info.python_tags, info.abi_tags, info.platform_tags)
+560 +     }
+561 +     tags: list[str] = wheel.get_all("Tag", [])
+562 +     if len(tags) != len(set(tags)) or set(tags) != expected:
+563 +         raise BundleError("bundle wheel metadata tags refused")
+564 +     return info
+565 +
+566 +
+567 + def _octal(field: bytes) -> int:
+568 +     text = field.strip(b" \0")
+569 +     if not text:
+570 +         return 0
+571 +     if re.fullmatch(rb"[0-7]+", text) is None:
+572 +         raise BundleError("bundle tar numeric field refused")
+573 +     return int(text, 8)
+574 +
+575 +
+576 + def _tar_header(header: bytes) -> tuple[str, int, int]:
+577 +     if header[257:265] != b"ustar\x00" + b"00":
+578 +         raise BundleError("bundle USTAR header required")
+579 +     if _octal(header[148:156]) != sum(header[:148]) + sum(b" " * 8) + sum(header[156:]):
+580 +         raise BundleError("bundle tar checksum refused")
+581 +     if header[156:157] != b"0" or any(header[157:257]) or any(header[345:512]):
+582 +         raise BundleError("bundle regular flat tar member required")
+583 +     if (
+584 +         any(header[265:329])
+585 +         or _octal(header[108:116])
+586 +         or _octal(header[116:124])
+587 +         or _octal(header[100:108]) != _MODE
+588 +     ):
+589 +         raise BundleError("bundle tar ownership or mode refused")
+590 +     raw_name, separator, padding = header[:100].partition(b"\0")
+591 +     if separator and any(padding):
+592 +         raise BundleError("bundle tar name padding refused")
+593 +     try:
+594 +         name = flat_name(raw_name.decode("ascii"))
+595 +     except UnicodeError:
+596 +         raise BundleError("bundle tar name refused") from None
+597 +     return name, _octal(header[124:136]), _octal(header[136:148])
+598 +
+599 +
+600 + def _tar_files(data: bytes) -> tuple[dict[str, bytes], set[int]]:
+601 +     if type(data) is not bytes or not 2 * BLOCK <= len(data) <= MAX_BUNDLE or len(data) % BLOCK:
+602 +         raise BundleError("bundle tar size refused")
+603 +     files: dict[str, bytes] = {}
+604 +     mtimes: set[int] = set()
+605 +     position = 0
+606 +     while position + BLOCK <= len(data):
+607 +         header = data[position : position + BLOCK]
+608 +         if not any(header):
+609 +             if len(data) - position < 2 * BLOCK or any(data[position:]):
+610 +                 raise BundleError("bundle tar trailer refused")
+611 +             return files, mtimes
+612 +         name, size, mtime = _tar_header(header)
+613 +         cap = (
+614 +             MAX_MANIFEST if name == MANIFEST_NAME else MAX_LOCK if name == LOCK_NAME else MAX_MEMBER
+615 +         )
+616 +         if name in files or len(files) >= MAX_MEMBERS or not 0 < size <= cap:
+617 +             raise BundleError("bundle tar member size or duplicate refused")
+618 +         begin = position + BLOCK
+619 +         end = begin + size
+620 +         padded = end + (-size % BLOCK)
+621 +         if padded > len(data) or any(data[end:padded]):
+622 +             raise BundleError("bundle truncated tar member refused")
+623 +         files[name] = data[begin:end]
+624 +         mtimes.add(mtime)
+625 +         position = padded
+626 +     raise BundleError("bundle tar trailer absent")
+627 +
+628 +
+629 + def check_compatibility(
+630 +     manifest: Manifest, image: str, target: Target, schemas: Mapping[str, int]
+631 + ) -> None:
+632 +     if image_version(image) < image_version(manifest.spec.image_min):
+633 +         raise BundleError("bundle requires a newer image")
+634 +     if (
+635 +         target.python != manifest.spec.target.python
+636 +         or target.glibc_minor < manifest.spec.target.glibc_minor
+637 +     ):
+638 +         raise BundleError("bundle target compatibility refused")
+639 +     if set(schemas) != SCHEMAS:
+640 +         raise BundleError("bundle observed schemas required")
+641 +     for row in manifest.spec.schemas:
+642 +         current = integer(schemas[row.name], 0, MAX_SCHEMA)
+643 +         if not row.minimum <= current <= row.maximum:
+644 +             raise BundleError("bundle schema compatibility refused")
+645 +
+646 +
+647 + def validate_bundle(data: bytes) -> Manifest:
+648 +     """Validate bytes only. Receiver compatibility needs explicit check_compatibility inputs."""
+649 +     files, mtimes = _tar_files(data)
+650 +     if MANIFEST_NAME not in files:
+651 +         raise BundleError("bundle manifest absent")
+652 +     manifest = parse_manifest(files[MANIFEST_NAME])
+653 +     if manifest.lock.name != LOCK_NAME or mtimes != {manifest.spec.source_date_epoch}:
+654 +         raise BundleError("bundle lock name or mtime refused")
+655 +     artifacts = (manifest.lock, manifest.project, *manifest.wheels)
+656 +     names = [row.name for row in artifacts]
+657 +     if len(set(names)) != len(names) or set(files) != {MANIFEST_NAME, *names}:
+658 +         raise BundleError("bundle artifact membership refused")
+659 +     for artifact in artifacts:
+660 +         content = files[artifact.name]
+661 +         if len(content) != artifact.size or digest(content) != artifact.sha256:
+662 +             raise BundleError("bundle artifact hash refused")
+663 +     project = inspect_wheel(
+664 +         manifest.project.name, files[manifest.project.name], manifest.spec.target
+665 +     )
+666 +     if (project.distribution, project.version) != (
+667 +         manifest.spec.project_name,
+668 +         manifest.spec.version,
+669 +     ):
+670 +         raise BundleError("bundle project identity refused")
+671 +     locked = {row.name: row for row in parse_lock(files[LOCK_NAME])}
+672 +     observed: set[str] = set()
+673 +     for artifact in manifest.wheels:
+674 +         wheel = inspect_wheel(artifact.name, files[artifact.name], manifest.spec.target)
+675 +         pin = locked.get(wheel.distribution)
+676 +         if (
+677 +             pin is None
+678 +             or pin.version != wheel.version
+679 +             or artifact.sha256 not in pin.hashes
+680 +             or wheel.distribution in observed
+681 +         ):
+682 +             raise BundleError("bundle lock to wheel binding refused")
+683 +         observed.add(wheel.distribution)
+684 +     if observed != set(locked) or manifest.spec.project_name in observed:
+685 +         raise BundleError("bundle complete locked wheel set required")
+686 +     return manifest
+    |
+
+unformatted: File would be reformatted
+ --> scripts\deploy\__init__.py:1:82
+  |
+  - """L10 deterministic release tooling; no installation or activation authority."""
+1 + """L10 deterministic release tooling; no installation or activation authority."""
+  |
+
+unformatted: File would be reformatted
+   --> scripts\deploy\build_bundle.py:1:89
+    |
+    - """L10 verified-snapshot wheel build and deterministic bundle pack, with no deploy verb.
+    -
+    - The caller owns the frozen Git archive identity and the offline Linux container.
+    - The build function must run inside that container; this tool does not create one
+    - or claim its network/capability isolation. A pack of prebuilt bytes is not a build.
+    - """
+    -
+    - from __future__ import annotations
+    -
+    - import argparse
+    - import configparser
+    - import importlib.metadata
+    - import io
+    - import json
+    - import os
+    - import re
+    - import stat
+    - import subprocess
+    - import sys
+    - import tarfile
+    - import tempfile
+    - import tomllib
+    - from dataclasses import dataclass
+    - from email.parser import BytesParser
+    - from pathlib import Path
+    - from typing import TYPE_CHECKING, Final, cast
+    -
+    - if TYPE_CHECKING:
+    -     from collections.abc import Mapping, Sequence
+    -     from email.message import Message
+    -
+    - # Direct isolated CLI execution still loads this repository's fixed sibling helper.
+    - if __package__ in {None, ""}:
+    -     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    -
+    - from deploy.router import release_manifest as rm
+    -
+    - MAX_SOURCE_FILES: Final = 10_000
+    - MAX_SOURCE_BYTES: Final = 256 * 1024 * 1024
+    - MAX_BUILD_SECONDS: Final = 300
+    - _PAIR_SIZE: Final = 2
+    - _SOURCE_DENIED: Final = frozenset({".git", ".cache", ".venv", "_wf", "__pycache__", ".env"})
+    - _PIN: Final = re.compile(r"([A-Za-z0-9_.-]+)==([0-9][A-Za-z0-9.!+_]*)")
+    - _DIST: Final = re.compile(
+    -     r"([A-Za-z0-9_.-]+)==([0-9][A-Za-z0-9.!+_]*)(?:\s*;\s*extra\s*==\s*[\"']([A-Za-z0-9_.-]+)[\"'])?"
+    - )
+    -
+    -
+    - def _source_path(name: str) -> str:
+    -     rm.zip_path(name)
+    -     if name.endswith("/") or any(part in _SOURCE_DENIED for part in name.split("/")):
+    -         raise rm.BundleError("bundle snapshot path refused")
+    -     return name
+    -
+    -
+    - def tree_digest(files: Mapping[str, bytes]) -> str:
+    -     records = []
+    -     total = 0
+    -     if not files or len(files) > MAX_SOURCE_FILES:
+    -         raise rm.BundleError("bundle snapshot member count refused")
+    -     for name, content in sorted(files.items()):
+    -         _source_path(name)
+    -         if type(content) is not bytes:
+    -             raise rm.BundleError("bundle snapshot bytes required")
+    -         total += len(content)
+    -         if total > MAX_SOURCE_BYTES:
+    -             raise rm.BundleError("bundle snapshot size refused")
+    -         records.append(name + "\0" + rm.digest(content))
+    -     return rm.digest(("trader-snapshot-v1\n" + "\n".join(records) + "\n").encode("ascii"))
+    -
+    -
+    - @dataclass(frozen=True, slots=True)
+    - class Snapshot:
+    -     identity: rm.SourceIdentity
+    -     files: tuple[tuple[str, bytes], ...]
+    -
+    -     def __post_init__(self) -> None:
+    -         if type(self.identity) is not rm.SourceIdentity or type(self.files) is not tuple:
+    -             raise rm.BundleError("bundle snapshot type refused")
+    -         if any(type(row) is not tuple or len(row) != _PAIR_SIZE for row in self.files):
+    -             raise rm.BundleError("bundle snapshot rows refused")
+    -         names = [row[0] for row in self.files]
+    -         if names != sorted(set(names)):
+    -             raise rm.BundleError("bundle snapshot duplicate or ordering refused")
+    -         if tree_digest(dict(self.files)) != self.identity.tree_sha256:
+    -             raise rm.BundleError("bundle snapshot digest refused")
+    -
+    -
+    - def snapshot_of(files: Mapping[str, bytes], commit: str | None, *, dirty: bool) -> Snapshot:
+    -     held = dict(files)
+    -     identity = rm.SourceIdentity(commit, dirty, tree_digest(held))
+    -     return Snapshot(identity, tuple(sorted(held.items())))
+    -
+    -
+    - def _regular(path: Path, maximum: int) -> bytes:
+    -     descriptor = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC)
+    -     try:
+    -         info, current = os.fstat(descriptor), path.lstat()
+    -         if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > maximum:
+    -             raise rm.BundleError("bundle input file refused")
+    -         if (info.st_dev, info.st_ino) != (current.st_dev, current.st_ino):
+    -             raise rm.BundleError("bundle input identity refused")
+    -         chunks: list[bytes] = []
+    -         count = 0
+    -         while count <= maximum:
+    -             part = os.read(descriptor, min(1024 * 1024, maximum + 1 - count))
+    -             if not part:
+    -                 break
+    -             chunks.append(part)
+    -             count += len(part)
+    -         if count != info.st_size:
+    -             raise rm.BundleError("bundle input changed or exceeded bound")
+    -         return b"".join(chunks)
+    -     finally:
+    -         os.close(descriptor)
+    -
+    -
+    - def _canonical_directory(path: Path) -> None:
+    -     if not path.is_absolute() or path.resolve(strict=True) != path:
+    -         raise rm.BundleError("bundle canonical directory required")
+    -     if not stat.S_ISDIR(path.lstat().st_mode):
+    -         raise rm.BundleError("bundle directory refused")
+    -
+    -
+    - def snapshot_from_directory(directory: Path, inventory: Path, *, dirty: bool) -> Snapshot:
+    -     """Only explicitly inventoried frozen files are read; never scan a home/worktree."""
+    -     _canonical_directory(directory)
+    -     value: object = rm.json_object(_regular(inventory, rm.MAX_LOCK), rm.MAX_LOCK)
+    -     # Official frozen inventories may additionally carry their archive SHA.
+    -     if type(value) is not dict or set(value) not in (
+    -         {"head", "files"},
+    -         {"head", "files", "archive_sha256"},
+    -     ):
+    -         raise rm.BundleError("bundle snapshot inventory refused")
+    -     fields = cast("dict[str, object]", value)
+    -     if type(fields["files"]) is not dict:
+    -         raise rm.BundleError("bundle snapshot inventory files required")
+    -     pins = cast("dict[str, object]", fields["files"])
+    -     files: dict[str, bytes] = {}
+    -     for name, expected in sorted(pins.items()):
+    -         _source_path(name)
+    -         path = directory
+    -         for part in name.split("/")[:-1]:
+    -             path /= part
+    -             if not stat.S_ISDIR(path.lstat().st_mode) or path.is_symlink():
+    -                 raise rm.BundleError("bundle snapshot parent refused")
+    -         content = _regular(directory / name, rm.MAX_MEMBER)
+    -         if rm.digest(content) != expected:
+    -             raise rm.BundleError("bundle snapshot pin refused")
+    -         files[name] = content
+    -     commit = None if dirty else fields["head"]
+    -     if commit is not None and type(commit) is not str:
+    -         raise rm.BundleError("bundle snapshot commit refused")
+    -     return snapshot_of(files, commit, dirty=dirty)
+    -
+    -
+    - def _object(value: object) -> dict[str, object]:
+    -     if type(value) is not dict or any(type(key) is not str for key in value):
+    -         raise rm.BundleError("bundle project object required")
+    -     return cast("dict[str, object]", value)
+    -
+    -
+    - def _string(value: object) -> str:
+    -     if type(value) is not str:
+    -         raise rm.BundleError("bundle project text required")
+    -     return value
+    -
+    -
+    - def _strings(value: object) -> tuple[str, ...]:
+    -     if type(value) is not list or any(type(item) is not str for item in value):
+    -         raise rm.BundleError("bundle project text list required")
+    -     return tuple(cast("list[str]", value))
+    -
+    -
+    - @dataclass(frozen=True, slots=True)
+    - class Project:
+    -     name: str
+    -     version: str
+    -     requires_python: frozenset[str]
+    -     requirements: frozenset[tuple[str, str, str | None]]
+    -     extras: frozenset[str]
+    -     entry_points: tuple[tuple[str, tuple[tuple[str, str], ...]], ...]
+    -     backend_pin: str
+    -
+    -
+    - def _requirement(text: str, extra: str | None = None) -> tuple[str, str, str | None]:
+    -     match = _PIN.fullmatch(text)
+    -     if match is None:
+    -         raise rm.BundleError("bundle project exact dependency required")
+    -     return rm.canonical_name(match[1]), rm.release_version(match[2]), extra
+    -
+    -
+    - def _python_clauses(text: str) -> frozenset[str]:
+    -     clauses = frozenset(part.strip() for part in text.split(","))
+    -     if not clauses or any(
+    -         re.fullmatch(r"(?:>=|<=|==|!=|>|<|~=)[0-9][0-9.*]*", row) is None for row in clauses
+    -     ):
+    -         raise rm.BundleError("bundle project Python constraint refused")
+    -     return clauses
+    -
+    -
+    - def project_of(snapshot: Snapshot) -> Project:
+    -     files = dict(snapshot.files)
+    -     if "pyproject.toml" not in files:
+    -         raise rm.BundleError("bundle project metadata absent")
+    -     if len(files["pyproject.toml"]) > rm.MAX_LOCK:
+    -         raise rm.BundleError("bundle source project metadata oversized")
+    -     try:
+    -         config = tomllib.loads(files["pyproject.toml"].decode("utf-8"))
+    -     except (UnicodeError, ValueError, RecursionError):
+    -         raise rm.BundleError("bundle source project metadata refused") from None
+    -     project, build = _object(config.get("project")), _object(config.get("build-system"))
+    -     if build.get("build-backend") != "setuptools.build_meta":
+    -         raise rm.BundleError("bundle build backend refused")
+    -     pins = _strings(build.get("requires"))
+    -     if len(pins) != 1 or not pins[0].startswith("setuptools=="):
+    -         raise rm.BundleError("bundle exact backend pin required")
+    -     _requirement(pins[0])
+    -     requirements = {_requirement(row) for row in _strings(project.get("dependencies", []))}
+    -     extras = _object(project.get("optional-dependencies", {}))
+    -     for extra, rows in extras.items():
+    -         canonical = rm.canonical_name(extra)
+    -         requirements.update(_requirement(row, canonical) for row in _strings(rows))
+    -     groups = _object(project.get("entry-points", {}))
+    -     for key, group in (("scripts", "console_scripts"), ("gui-scripts", "gui_scripts")):
+    -         if key in project:
+    -             if group in groups:
+    -                 raise rm.BundleError("bundle duplicate entry point group")
+    -             groups[group] = project[key]
+    -     entries = tuple(
+    -         (group, tuple(sorted((name, _string(value)) for name, value in _object(rows).items())))
+    -         for group, rows in sorted(groups.items())
+    -     )
+    -     return Project(
+    -         rm.canonical_name(project.get("name")),
+    -         rm.release_version(project.get("version")),
+    -         _python_clauses(_string(project.get("requires-python"))),
+    -         frozenset(requirements),
+    -         frozenset(rm.canonical_name(name) for name in extras),
+    -         entries,
+    -         pins[0],
+    -     )
+    -
+    -
+    - def _metadata_requirements(message: Message) -> frozenset[tuple[str, str, str | None]]:
+    -     rows: list[str] = message.get_all("Requires-Dist", [])
+    -     result = set()
+    -     for row in rows:
+    -         match = _DIST.fullmatch(row)
+    -         if match is None:
+    -             raise rm.BundleError("bundle wheel dependency metadata refused")
+    -         extra = None if match[3] is None else rm.canonical_name(match[3])
+    -         result.add((rm.canonical_name(match[1]), rm.release_version(match[2]), extra))
+    -     if len(rows) != len(result):
+    -         raise rm.BundleError("bundle duplicate wheel dependency metadata")
+    -     return frozenset(result)
+    -
+    -
+    - class _EntryParser(configparser.ConfigParser):
+    -     def optionxform(self, optionstr: str) -> str:
+    -         return optionstr
+    -
+    -
+    - def _entries(
+    -     contents: Mapping[str, bytes], directory: str
+    - ) -> tuple[tuple[str, tuple[tuple[str, str], ...]], ...]:
+    -     data = contents.get(directory + "/entry_points.txt")
+    -     if data is None:
+    -         return ()
+    -     parser = _EntryParser(interpolation=None, strict=True)
+    -     parser.read_string(data.decode("utf-8"))
+    -     if parser.defaults():
+    -         raise rm.BundleError("bundle entry point defaults refused")
+    -     return tuple(
+    -         (group, tuple(sorted(parser[group].items()))) for group in sorted(parser.sections())
+    -     )
+    -
+    -
+    - def qualify_project(snapshot: Snapshot, name: str, data: bytes, target: rm.Target) -> Project:
+    -     """Bind metadata and every source package byte; a missing resource fails closed."""
+    -     snapshot = Snapshot(snapshot.identity, snapshot.files)
+    -     project = project_of(snapshot)
+    -     info = rm.inspect_wheel(name, data, target)
+    -     if (info.distribution, info.version) != (project.name, project.version):
+    -         raise rm.BundleError("bundle wheel does not match source project")
+    -     contents = rm.wheel_contents(data)
+    -     metadata = BytesParser().parsebytes(contents[info.dist_info + "/METADATA"])
+    -     if _python_clauses(rm.one_header(metadata, "Requires-Python")) != project.requires_python:
+    -         raise rm.BundleError("bundle wheel Python metadata differs from source")
+    -     extras: list[str] = metadata.get_all("Provides-Extra", [])
+    -     if frozenset(rm.canonical_name(extra) for extra in extras) != project.extras:
+    -         raise rm.BundleError("bundle wheel extras differ from source")
+    -     if (
+    -         _metadata_requirements(metadata) != project.requirements
+    -         or _entries(contents, info.dist_info) != project.entry_points
+    -     ):
+    -         raise rm.BundleError("bundle wheel requirements or entries differ from source")
+    -     packages = {}
+    -     for path, content in snapshot.files:
+    -         if path.startswith("src/"):
+    -             package = path.removeprefix("src/")
+    -             top = package.split("/")[0]
+    -             if top == "trader" or top.startswith("trader_"):
+    -                 packages[package] = content
+    -     observed = {
+    -         path: content
+    -         for path, content in contents.items()
+    -         if not path.startswith(info.dist_info + "/")
+    -     }
+    -     if not packages or observed != packages:
+    -         raise rm.BundleError("bundle wheel package bytes differ from snapshot")
+    -     return project
+    -
+    -
+    - def _artifact(name: str, data: bytes) -> rm.Artifact:
+    -     return rm.Artifact(name, rm.digest(data), len(data))
+    -
+    -
+    - def pack_bundle(
+    -     spec: rm.ReleaseSpec,
+    -     snapshot: Snapshot,
+    -     project: tuple[str, bytes],
+    -     lock: bytes,
+    -     wheels: Mapping[str, bytes],
+    - ) -> bytes:
+    -     metadata = qualify_project(snapshot, project[0], project[1], spec.target)
+    -     if (metadata.name, metadata.version, snapshot.identity) != (
+    -         spec.project_name,
+    -         spec.version,
+    -         spec.source,
+    -     ):
+    -         raise rm.BundleError("bundle source specification refused")
+    -     dependencies = tuple(_artifact(name, data) for name, data in sorted(wheels.items()))
+    -     manifest = rm.Manifest(
+    -         spec, _artifact(rm.LOCK_NAME, lock), _artifact(project[0], project[1]), dependencies
+    -     )
+    -     files = {
+    -         rm.MANIFEST_NAME: manifest.to_bytes(),
+    -         rm.LOCK_NAME: lock,
+    -         project[0]: project[1],
+    -         **wheels,
+    -     }
+    -     if len(files) != len(wheels) + 3:
+    -         raise rm.BundleError("bundle artifact collision refused")
+    -     stream = io.BytesIO()
+    -     with tarfile.open(fileobj=stream, mode="w", format=tarfile.USTAR_FORMAT) as archive:
+    -         for name, content in sorted(files.items()):
+    -             rm.flat_name(name)
+    -             info = tarfile.TarInfo(name)
+    -             info.size, info.mode, info.uid, info.gid = len(content), 0o644, 0, 0
+    -             info.mtime, info.uname, info.gname = spec.source_date_epoch, "", ""
+    -             archive.addfile(info, io.BytesIO(content))
+    -     result = stream.getvalue()
+    -     rm.validate_bundle(result)
+    -     return result
+    -
+    -
+    - def _build_runtime(platform_name: str, cache_tag: str | None, abi_flags: str) -> None:
+    -     if platform_name != "linux" or cache_tag != "cpython-314" or abi_flags:
+    -         raise rm.BundleError("bundle CPython314 Linux build required")
+    -
+    -
+    - def offline_project_wheel(snapshot: Snapshot, target: rm.Target, output: Path, epoch: int) -> Path:
+    -     """Build in caller's offline Linux container. This function does not launch Docker."""
+    -     _build_runtime(sys.platform, sys.implementation.cache_tag, sys.abiflags)
+    -     rm.integer(epoch, rm.MIN_EPOCH, rm.MAX_EPOCH)
+    -     snapshot = Snapshot(snapshot.identity, snapshot.files)
+    -     project = project_of(snapshot)
+    -     if importlib.metadata.version("setuptools") != project.backend_pin.split("==")[1]:
+    -         raise rm.BundleError("bundle installed backend differs from source pin")
+    -     _canonical_directory(output.parent)
+    -     output.mkdir(mode=0o700)
+    -     with tempfile.TemporaryDirectory(
+    -         prefix="trader-release-build-", dir=output.parent
+    -     ) as temporary:
+    -         stage = Path(temporary) / "source"
+    -         stage.mkdir(mode=0o700)
+    -         home = Path(temporary) / "home"
+    -         home.mkdir(mode=0o700)
+    -         for name, content in snapshot.files:
+    -             path = stage / name
+    -             path.parent.mkdir(parents=True, exist_ok=True)
+    -             path.write_bytes(content)
+    -             path.chmod(0o644)
+    -             os.utime(path, (epoch, epoch), follow_symlinks=False)
+    -         for directory in sorted((p for p in stage.rglob("*") if p.is_dir()), reverse=True):
+    -             os.utime(directory, (epoch, epoch), follow_symlinks=False)
+    -         os.utime(stage, (epoch, epoch), follow_symlinks=False)
+    -         environment = {
+    -             "PATH": "/usr/local/bin:/usr/bin:/bin",
+    -             "HOME": str(home),
+    -             "TMPDIR": temporary,
+    -             "LANG": "C.UTF-8",
+    -             "LC_ALL": "C.UTF-8",
+    -             "TZ": "UTC",
+    -             "PYTHONUTF8": "1",
+    -             "PYTHONHASHSEED": "0",
+    -             "SOURCE_DATE_EPOCH": str(epoch),
+    -             "PIP_CONFIG_FILE": os.devnull,
+    -             "PIP_NO_INDEX": "1",
+    -             "PIP_DISABLE_PIP_VERSION_CHECK": "1",
+    -         }
+    -         command = (
+    -             sys.executable,
+    -             "-I",
+    -             "-m",
+    -             "pip",
+    -             "wheel",
+    -             "--no-index",
+    -             "--no-deps",
+    -             "--no-build-isolation",
+    -             "--no-cache-dir",
+    -             "--wheel-dir",
+    -             str(output),
+    -             str(stage),
+    -         )
+    -         result = subprocess.run(
+    -             command,
+    -             cwd=stage,
+    -             env=environment,
+    -             stdin=subprocess.DEVNULL,
+    -             stdout=subprocess.DEVNULL,
+    -             stderr=subprocess.DEVNULL,
+    -             timeout=MAX_BUILD_SECONDS,
+    -             check=False,
+    -         )
+    -         if result.returncode:
+    -             raise rm.BundleError("bundle offline wheel build failed")
+    -     produced = tuple(output.iterdir())
+    -     if len(produced) != 1 or produced[0].suffix != ".whl":
+    -         raise rm.BundleError("bundle exactly one project wheel required")
+    -     data = _regular(produced[0], rm.MAX_MEMBER)
+    -     qualify_project(snapshot, produced[0].name, data, target)
+    -     return produced[0]
+    -
+    -
+    - def _write_exclusive(path: Path, data: bytes) -> None:
+    -     _canonical_directory(path.parent)
+    -     rm.flat_name(path.name)
+    -     descriptor = os.open(
+    -         path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC, 0o600
+    -     )
+    -     with os.fdopen(descriptor, "wb") as handle:
+    -         handle.write(data)
+    -         handle.flush()
+    -         os.fsync(handle.fileno())
+    -
+    -
+    - def _arguments(arguments: Sequence[str]) -> argparse.Namespace:
+    -     parser = argparse.ArgumentParser(description=__doc__)
+    -     commands = parser.add_subparsers(dest="verb", required=True)
+    -     for verb in ("build", "pack"):
+    -         child = commands.add_parser(verb)
+    -         child.add_argument("--source-dir", type=Path, required=True)
+    -         child.add_argument("--source-manifest", type=Path, required=True)
+    -         child.add_argument("--dirty", action="store_true")
+    -         child.add_argument("--source-date-epoch", type=int, required=True)
+    -         child.add_argument("--target-platform", required=True)
+    -         if verb == "build":
+    -             child.add_argument("--output-directory", type=Path, required=True)
+    -             continue
+    -         child.add_argument("--project-wheel", type=Path, required=True)
+    -         child.add_argument("--wheelhouse", type=Path, required=True)
+    -         child.add_argument("--lock", type=Path, required=True)
+    -         child.add_argument("--output", type=Path, required=True)
+    -         child.add_argument("--image-min", required=True)
+    -         for database in ("core", "market"):
+    -             child.add_argument("--" + database + "-schema-min", type=int, required=True)
+    -             child.add_argument("--" + database + "-schema-max", type=int, required=True)
+    -     return parser.parse_args(arguments)
+    -
+    -
+    - def main(arguments: Sequence[str] | None = None) -> int:
+    -     args = _arguments(sys.argv[1:] if arguments is None else arguments)
+    -     try:
+    -         snapshot = snapshot_from_directory(args.source_dir, args.source_manifest, dirty=args.dirty)
+    -         target = rm.Target("cp314", args.target_platform)
+    -         if args.verb == "build":
+    -             wheel = offline_project_wheel(
+    -                 snapshot, target, args.output_directory, args.source_date_epoch
+    -             )
+    -             result = {
+    -                 "wheel": wheel.name,
+    -                 "sha256": rm.digest(_regular(wheel, rm.MAX_MEMBER)),
+    -                 "tree_sha256": snapshot.identity.tree_sha256,
+    -             }
+    -         else:
+    -             project = project_of(snapshot)
+    -             spec = rm.ReleaseSpec(
+    -                 project.name,
+    -                 project.version,
+    -                 snapshot.identity,
+    -                 args.source_date_epoch,
+    -                 target,
+    -                 args.image_min,
+    -                 (
+    -                     rm.SchemaRange("core.db", args.core_schema_min, args.core_schema_max),
+    -                     rm.SchemaRange("market.db", args.market_schema_min, args.market_schema_max),
+    -                 ),
+    -             )
+    -             _canonical_directory(args.wheelhouse)
+    -             wheels = {p.name: _regular(p, rm.MAX_MEMBER) for p in sorted(args.wheelhouse.iterdir())}
+    -             data = pack_bundle(
+    -                 spec,
+    -                 snapshot,
+    -                 (args.project_wheel.name, _regular(args.project_wheel, rm.MAX_MEMBER)),
+    -                 _regular(args.lock, rm.MAX_LOCK),
+    -                 wheels,
+    -             )
+    -             _write_exclusive(args.output, data)
+    -             result = {
+    -                 "bundle": args.output.name,
+    -                 "sha256": rm.digest(data),
+    -                 "tree_sha256": snapshot.identity.tree_sha256,
+    -             }
+    -         print(json.dumps(result, sort_keys=True))
+    -     except (
+    -         OSError,
+    -         ValueError,
+    -         subprocess.SubprocessError,
+    -         importlib.metadata.PackageNotFoundError,
+    -     ):
+    -         print("bundle operation refused", file=sys.stderr)
+    -         return 78
+    -     return 0
+    -
+    -
+    - if __name__ == "__main__":
+    -     raise SystemExit(main())
+1   + """L10 verified-snapshot wheel build and deterministic bundle pack, with no deploy verb.
+2   +
+3   + The caller owns the frozen Git archive identity and the offline Linux container.
+4   + The build function must run inside that container; this tool does not create one
+5   + or claim its network/capability isolation. A pack of prebuilt bytes is not a build.
+6   + """
+7   +
+8   + from __future__ import annotations
+9   +
+10  + import argparse
+11  + import configparser
+12  + import importlib.metadata
+13  + import io
+14  + import json
+15  + import os
+16  + import re
+17  + import stat
+18  + import subprocess
+19  + import sys
+20  + import tarfile
+21  + import tempfile
+22  + import tomllib
+23  + from dataclasses import dataclass
+24  + from email.parser import BytesParser
+25  + from pathlib import Path
+26  + from typing import TYPE_CHECKING, Final, cast
+27  +
+28  + if TYPE_CHECKING:
+29  +     from collections.abc import Mapping, Sequence
+30  +     from email.message import Message
+31  +
+32  + # Direct isolated CLI execution still loads this repository's fixed sibling helper.
+33  + if __package__ in {None, ""}:
+34  +     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+35  +
+36  + from deploy.router import release_manifest as rm
+37  +
+38  + MAX_SOURCE_FILES: Final = 10_000
+39  + MAX_SOURCE_BYTES: Final = 256 * 1024 * 1024
+40  + MAX_BUILD_SECONDS: Final = 300
+41  + _PAIR_SIZE: Final = 2
+42  + _SOURCE_DENIED: Final = frozenset({".git", ".cache", ".venv", "_wf", "__pycache__", ".env"})
+43  + _PIN: Final = re.compile(r"([A-Za-z0-9_.-]+)==([0-9][A-Za-z0-9.!+_]*)")
+44  + _DIST: Final = re.compile(
+45  +     r"([A-Za-z0-9_.-]+)==([0-9][A-Za-z0-9.!+_]*)(?:\s*;\s*extra\s*==\s*[\"']([A-Za-z0-9_.-]+)[\"'])?"
+46  + )
+47  +
+48  +
+49  + def _source_path(name: str) -> str:
+50  +     rm.zip_path(name)
+51  +     if name.endswith("/") or any(part in _SOURCE_DENIED for part in name.split("/")):
+52  +         raise rm.BundleError("bundle snapshot path refused")
+53  +     return name
+54  +
+55  +
+56  + def tree_digest(files: Mapping[str, bytes]) -> str:
+57  +     records = []
+58  +     total = 0
+59  +     if not files or len(files) > MAX_SOURCE_FILES:
+60  +         raise rm.BundleError("bundle snapshot member count refused")
+61  +     for name, content in sorted(files.items()):
+62  +         _source_path(name)
+63  +         if type(content) is not bytes:
+64  +             raise rm.BundleError("bundle snapshot bytes required")
+65  +         total += len(content)
+66  +         if total > MAX_SOURCE_BYTES:
+67  +             raise rm.BundleError("bundle snapshot size refused")
+68  +         records.append(name + "\0" + rm.digest(content))
+69  +     return rm.digest(("trader-snapshot-v1\n" + "\n".join(records) + "\n").encode("ascii"))
+70  +
+71  +
+72  + @dataclass(frozen=True, slots=True)
+73  + class Snapshot:
+74  +     identity: rm.SourceIdentity
+75  +     files: tuple[tuple[str, bytes], ...]
+76  +
+77  +     def __post_init__(self) -> None:
+78  +         if type(self.identity) is not rm.SourceIdentity or type(self.files) is not tuple:
+79  +             raise rm.BundleError("bundle snapshot type refused")
+80  +         if any(type(row) is not tuple or len(row) != _PAIR_SIZE for row in self.files):
+81  +             raise rm.BundleError("bundle snapshot rows refused")
+82  +         names = [row[0] for row in self.files]
+83  +         if names != sorted(set(names)):
+84  +             raise rm.BundleError("bundle snapshot duplicate or ordering refused")
+85  +         if tree_digest(dict(self.files)) != self.identity.tree_sha256:
+86  +             raise rm.BundleError("bundle snapshot digest refused")
+87  +
+88  +
+89  + def snapshot_of(files: Mapping[str, bytes], commit: str | None, *, dirty: bool) -> Snapshot:
+90  +     held = dict(files)
+91  +     identity = rm.SourceIdentity(commit, dirty, tree_digest(held))
+92  +     return Snapshot(identity, tuple(sorted(held.items())))
+93  +
+94  +
+95  + def _regular(path: Path, maximum: int) -> bytes:
+96  +     descriptor = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC)
+97  +     try:
+98  +         info, current = os.fstat(descriptor), path.lstat()
+99  +         if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > maximum:
+100 +             raise rm.BundleError("bundle input file refused")
+101 +         if (info.st_dev, info.st_ino) != (current.st_dev, current.st_ino):
+102 +             raise rm.BundleError("bundle input identity refused")
+103 +         chunks: list[bytes] = []
+104 +         count = 0
+105 +         while count <= maximum:
+106 +             part = os.read(descriptor, min(1024 * 1024, maximum + 1 - count))
+107 +             if not part:
+108 +                 break
+109 +             chunks.append(part)
+110 +             count += len(part)
+111 +         if count != info.st_size:
+112 +             raise rm.BundleError("bundle input changed or exceeded bound")
+113 +         return b"".join(chunks)
+114 +     finally:
+115 +         os.close(descriptor)
+116 +
+117 +
+118 + def _canonical_directory(path: Path) -> None:
+119 +     if not path.is_absolute() or path.resolve(strict=True) != path:
+120 +         raise rm.BundleError("bundle canonical directory required")
+121 +     if not stat.S_ISDIR(path.lstat().st_mode):
+122 +         raise rm.BundleError("bundle directory refused")
+123 +
+124 +
+125 + def snapshot_from_directory(directory: Path, inventory: Path, *, dirty: bool) -> Snapshot:
+126 +     """Only explicitly inventoried frozen files are read; never scan a home/worktree."""
+127 +     _canonical_directory(directory)
+128 +     value: object = rm.json_object(_regular(inventory, rm.MAX_LOCK), rm.MAX_LOCK)
+129 +     # Official frozen inventories may additionally carry their archive SHA.
+130 +     if type(value) is not dict or set(value) not in (
+131 +         {"head", "files"},
+132 +         {"head", "files", "archive_sha256"},
+133 +     ):
+134 +         raise rm.BundleError("bundle snapshot inventory refused")
+135 +     fields = cast("dict[str, object]", value)
+136 +     if type(fields["files"]) is not dict:
+137 +         raise rm.BundleError("bundle snapshot inventory files required")
+138 +     pins = cast("dict[str, object]", fields["files"])
+139 +     files: dict[str, bytes] = {}
+140 +     for name, expected in sorted(pins.items()):
+141 +         _source_path(name)
+142 +         path = directory
+143 +         for part in name.split("/")[:-1]:
+144 +             path /= part
+145 +             if not stat.S_ISDIR(path.lstat().st_mode) or path.is_symlink():
+146 +                 raise rm.BundleError("bundle snapshot parent refused")
+147 +         content = _regular(directory / name, rm.MAX_MEMBER)
+148 +         if rm.digest(content) != expected:
+149 +             raise rm.BundleError("bundle snapshot pin refused")
+150 +         files[name] = content
+151 +     commit = None if dirty else fields["head"]
+152 +     if commit is not None and type(commit) is not str:
+153 +         raise rm.BundleError("bundle snapshot commit refused")
+154 +     return snapshot_of(files, commit, dirty=dirty)
+155 +
+156 +
+157 + def _object(value: object) -> dict[str, object]:
+158 +     if type(value) is not dict or any(type(key) is not str for key in value):
+159 +         raise rm.BundleError("bundle project object required")
+160 +     return cast("dict[str, object]", value)
+161 +
+162 +
+163 + def _string(value: object) -> str:
+164 +     if type(value) is not str:
+165 +         raise rm.BundleError("bundle project text required")
+166 +     return value
+167 +
+168 +
+169 + def _strings(value: object) -> tuple[str, ...]:
+170 +     if type(value) is not list or any(type(item) is not str for item in value):
+171 +         raise rm.BundleError("bundle project text list required")
+172 +     return tuple(cast("list[str]", value))
+173 +
+174 +
+175 + @dataclass(frozen=True, slots=True)
+176 + class Project:
+177 +     name: str
+178 +     version: str
+179 +     requires_python: frozenset[str]
+180 +     requirements: frozenset[tuple[str, str, str | None]]
+181 +     extras: frozenset[str]
+182 +     entry_points: tuple[tuple[str, tuple[tuple[str, str], ...]], ...]
+183 +     backend_pin: str
+184 +
+185 +
+186 + def _requirement(text: str, extra: str | None = None) -> tuple[str, str, str | None]:
+187 +     match = _PIN.fullmatch(text)
+188 +     if match is None:
+189 +         raise rm.BundleError("bundle project exact dependency required")
+190 +     return rm.canonical_name(match[1]), rm.release_version(match[2]), extra
+191 +
+192 +
+193 + def _python_clauses(text: str) -> frozenset[str]:
+194 +     clauses = frozenset(part.strip() for part in text.split(","))
+195 +     if not clauses or any(
+196 +         re.fullmatch(r"(?:>=|<=|==|!=|>|<|~=)[0-9][0-9.*]*", row) is None for row in clauses
+197 +     ):
+198 +         raise rm.BundleError("bundle project Python constraint refused")
+199 +     return clauses
+200 +
+201 +
+202 + def project_of(snapshot: Snapshot) -> Project:
+203 +     files = dict(snapshot.files)
+204 +     if "pyproject.toml" not in files:
+205 +         raise rm.BundleError("bundle project metadata absent")
+206 +     if len(files["pyproject.toml"]) > rm.MAX_LOCK:
+207 +         raise rm.BundleError("bundle source project metadata oversized")
+208 +     try:
+209 +         config = tomllib.loads(files["pyproject.toml"].decode("utf-8"))
+210 +     except (UnicodeError, ValueError, RecursionError):
+211 +         raise rm.BundleError("bundle source project metadata refused") from None
+212 +     project, build = _object(config.get("project")), _object(config.get("build-system"))
+213 +     if build.get("build-backend") != "setuptools.build_meta":
+214 +         raise rm.BundleError("bundle build backend refused")
+215 +     pins = _strings(build.get("requires"))
+216 +     if len(pins) != 1 or not pins[0].startswith("setuptools=="):
+217 +         raise rm.BundleError("bundle exact backend pin required")
+218 +     _requirement(pins[0])
+219 +     requirements = {_requirement(row) for row in _strings(project.get("dependencies", []))}
+220 +     extras = _object(project.get("optional-dependencies", {}))
+221 +     for extra, rows in extras.items():
+222 +         canonical = rm.canonical_name(extra)
+223 +         requirements.update(_requirement(row, canonical) for row in _strings(rows))
+224 +     groups = _object(project.get("entry-points", {}))
+225 +     for key, group in (("scripts", "console_scripts"), ("gui-scripts", "gui_scripts")):
+226 +         if key in project:
+227 +             if group in groups:
+228 +                 raise rm.BundleError("bundle duplicate entry point group")
+229 +             groups[group] = project[key]
+230 +     entries = tuple(
+231 +         (group, tuple(sorted((name, _string(value)) for name, value in _object(rows).items())))
+232 +         for group, rows in sorted(groups.items())
+233 +     )
+234 +     return Project(
+235 +         rm.canonical_name(project.get("name")),
+236 +         rm.release_version(project.get("version")),
+237 +         _python_clauses(_string(project.get("requires-python"))),
+238 +         frozenset(requirements),
+239 +         frozenset(rm.canonical_name(name) for name in extras),
+240 +         entries,
+241 +         pins[0],
+242 +     )
+243 +
+244 +
+245 + def _metadata_requirements(message: Message) -> frozenset[tuple[str, str, str | None]]:
+246 +     rows: list[str] = message.get_all("Requires-Dist", [])
+247 +     result = set()
+248 +     for row in rows:
+249 +         match = _DIST.fullmatch(row)
+250 +         if match is None:
+251 +             raise rm.BundleError("bundle wheel dependency metadata refused")
+252 +         extra = None if match[3] is None else rm.canonical_name(match[3])
+253 +         result.add((rm.canonical_name(match[1]), rm.release_version(match[2]), extra))
+254 +     if len(rows) != len(result):
+255 +         raise rm.BundleError("bundle duplicate wheel dependency metadata")
+256 +     return frozenset(result)
+257 +
+258 +
+259 + class _EntryParser(configparser.ConfigParser):
+260 +     def optionxform(self, optionstr: str) -> str:
+261 +         return optionstr
+262 +
+263 +
+264 + def _entries(
+265 +     contents: Mapping[str, bytes], directory: str
+266 + ) -> tuple[tuple[str, tuple[tuple[str, str], ...]], ...]:
+267 +     data = contents.get(directory + "/entry_points.txt")
+268 +     if data is None:
+269 +         return ()
+270 +     parser = _EntryParser(interpolation=None, strict=True)
+271 +     parser.read_string(data.decode("utf-8"))
+272 +     if parser.defaults():
+273 +         raise rm.BundleError("bundle entry point defaults refused")
+274 +     return tuple(
+275 +         (group, tuple(sorted(parser[group].items()))) for group in sorted(parser.sections())
+276 +     )
+277 +
+278 +
+279 + def qualify_project(snapshot: Snapshot, name: str, data: bytes, target: rm.Target) -> Project:
+280 +     """Bind metadata and every source package byte; a missing resource fails closed."""
+281 +     snapshot = Snapshot(snapshot.identity, snapshot.files)
+282 +     project = project_of(snapshot)
+283 +     info = rm.inspect_wheel(name, data, target)
+284 +     if (info.distribution, info.version) != (project.name, project.version):
+285 +         raise rm.BundleError("bundle wheel does not match source project")
+286 +     contents = rm.wheel_contents(data)
+287 +     metadata = BytesParser().parsebytes(contents[info.dist_info + "/METADATA"])
+288 +     if _python_clauses(rm.one_header(metadata, "Requires-Python")) != project.requires_python:
+289 +         raise rm.BundleError("bundle wheel Python metadata differs from source")
+290 +     extras: list[str] = metadata.get_all("Provides-Extra", [])
+291 +     if frozenset(rm.canonical_name(extra) for extra in extras) != project.extras:
+292 +         raise rm.BundleError("bundle wheel extras differ from source")
+293 +     if (
+294 +         _metadata_requirements(metadata) != project.requirements
+295 +         or _entries(contents, info.dist_info) != project.entry_points
+296 +     ):
+297 +         raise rm.BundleError("bundle wheel requirements or entries differ from source")
+298 +     packages = {}
+299 +     for path, content in snapshot.files:
+300 +         if path.startswith("src/"):
+301 +             package = path.removeprefix("src/")
+302 +             top = package.split("/")[0]
+303 +             if top == "trader" or top.startswith("trader_"):
+304 +                 packages[package] = content
+305 +     observed = {
+306 +         path: content
+307 +         for path, content in contents.items()
+308 +         if not path.startswith(info.dist_info + "/")
+309 +     }
+310 +     if not packages or observed != packages:
+311 +         raise rm.BundleError("bundle wheel package bytes differ from snapshot")
+312 +     return project
+313 +
+314 +
+315 + def _artifact(name: str, data: bytes) -> rm.Artifact:
+316 +     return rm.Artifact(name, rm.digest(data), len(data))
+317 +
+318 +
+319 + def pack_bundle(
+320 +     spec: rm.ReleaseSpec,
+321 +     snapshot: Snapshot,
+322 +     project: tuple[str, bytes],
+323 +     lock: bytes,
+324 +     wheels: Mapping[str, bytes],
+325 + ) -> bytes:
+326 +     metadata = qualify_project(snapshot, project[0], project[1], spec.target)
+327 +     if (metadata.name, metadata.version, snapshot.identity) != (
+328 +         spec.project_name,
+329 +         spec.version,
+330 +         spec.source,
+331 +     ):
+332 +         raise rm.BundleError("bundle source specification refused")
+333 +     dependencies = tuple(_artifact(name, data) for name, data in sorted(wheels.items()))
+334 +     manifest = rm.Manifest(
+335 +         spec, _artifact(rm.LOCK_NAME, lock), _artifact(project[0], project[1]), dependencies
+336 +     )
+337 +     files = {
+338 +         rm.MANIFEST_NAME: manifest.to_bytes(),
+339 +         rm.LOCK_NAME: lock,
+340 +         project[0]: project[1],
+341 +         **wheels,
+342 +     }
+343 +     if len(files) != len(wheels) + 3:
+344 +         raise rm.BundleError("bundle artifact collision refused")
+345 +     stream = io.BytesIO()
+346 +     with tarfile.open(fileobj=stream, mode="w", format=tarfile.USTAR_FORMAT) as archive:
+347 +         for name, content in sorted(files.items()):
+348 +             rm.flat_name(name)
+349 +             info = tarfile.TarInfo(name)
+350 +             info.size, info.mode, info.uid, info.gid = len(content), 0o644, 0, 0
+351 +             info.mtime, info.uname, info.gname = spec.source_date_epoch, "", ""
+352 +             archive.addfile(info, io.BytesIO(content))
+353 +     result = stream.getvalue()
+354 +     rm.validate_bundle(result)
+355 +     return result
+356 +
+357 +
+358 + def _build_runtime(platform_name: str, cache_tag: str | None, abi_flags: str) -> None:
+359 +     if platform_name != "linux" or cache_tag != "cpython-314" or abi_flags:
+360 +         raise rm.BundleError("bundle CPython314 Linux build required")
+361 +
+362 +
+363 + def offline_project_wheel(snapshot: Snapshot, target: rm.Target, output: Path, epoch: int) -> Path:
+364 +     """Build in caller's offline Linux container. This function does not launch Docker."""
+365 +     _build_runtime(sys.platform, sys.implementation.cache_tag, sys.abiflags)
+366 +     rm.integer(epoch, rm.MIN_EPOCH, rm.MAX_EPOCH)
+367 +     snapshot = Snapshot(snapshot.identity, snapshot.files)
+368 +     project = project_of(snapshot)
+369 +     if importlib.metadata.version("setuptools") != project.backend_pin.split("==")[1]:
+370 +         raise rm.BundleError("bundle installed backend differs from source pin")
+371 +     _canonical_directory(output.parent)
+372 +     output.mkdir(mode=0o700)
+373 +     with tempfile.TemporaryDirectory(
+374 +         prefix="trader-release-build-", dir=output.parent
+375 +     ) as temporary:
+376 +         stage = Path(temporary) / "source"
+377 +         stage.mkdir(mode=0o700)
+378 +         home = Path(temporary) / "home"
+379 +         home.mkdir(mode=0o700)
+380 +         for name, content in snapshot.files:
+381 +             path = stage / name
+382 +             path.parent.mkdir(parents=True, exist_ok=True)
+383 +             path.write_bytes(content)
+384 +             path.chmod(0o644)
+385 +             os.utime(path, (epoch, epoch), follow_symlinks=False)
+386 +         for directory in sorted((p for p in stage.rglob("*") if p.is_dir()), reverse=True):
+387 +             os.utime(directory, (epoch, epoch), follow_symlinks=False)
+388 +         os.utime(stage, (epoch, epoch), follow_symlinks=False)
+389 +         environment = {
+390 +             "PATH": "/usr/local/bin:/usr/bin:/bin",
+391 +             "HOME": str(home),
+392 +             "TMPDIR": temporary,
+393 +             "LANG": "C.UTF-8",
+394 +             "LC_ALL": "C.UTF-8",
+395 +             "TZ": "UTC",
+396 +             "PYTHONUTF8": "1",
+397 +             "PYTHONHASHSEED": "0",
+398 +             "SOURCE_DATE_EPOCH": str(epoch),
+399 +             "PIP_CONFIG_FILE": os.devnull,
+400 +             "PIP_NO_INDEX": "1",
+401 +             "PIP_DISABLE_PIP_VERSION_CHECK": "1",
+402 +         }
+403 +         command = (
+404 +             sys.executable,
+405 +             "-I",
+406 +             "-m",
+407 +             "pip",
+408 +             "wheel",
+409 +             "--no-index",
+410 +             "--no-deps",
+411 +             "--no-build-isolation",
+412 +             "--no-cache-dir",
+413 +             "--wheel-dir",
+414 +             str(output),
+415 +             str(stage),
+416 +         )
+417 +         result = subprocess.run(
+418 +             command,
+419 +             cwd=stage,
+420 +             env=environment,
+421 +             stdin=subprocess.DEVNULL,
+422 +             stdout=subprocess.DEVNULL,
+423 +             stderr=subprocess.DEVNULL,
+424 +             timeout=MAX_BUILD_SECONDS,
+425 +             check=False,
+426 +         )
+427 +         if result.returncode:
+428 +             raise rm.BundleError("bundle offline wheel build failed")
+429 +     produced = tuple(output.iterdir())
+430 +     if len(produced) != 1 or produced[0].suffix != ".whl":
+431 +         raise rm.BundleError("bundle exactly one project wheel required")
+432 +     data = _regular(produced[0], rm.MAX_MEMBER)
+433 +     qualify_project(snapshot, produced[0].name, data, target)
+434 +     return produced[0]
+435 +
+436 +
+437 + def _write_exclusive(path: Path, data: bytes) -> None:
+438 +     _canonical_directory(path.parent)
+439 +     rm.flat_name(path.name)
+440 +     descriptor = os.open(
+441 +         path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC, 0o600
+442 +     )
+443 +     with os.fdopen(descriptor, "wb") as handle:
+444 +         handle.write(data)
+445 +         handle.flush()
+446 +         os.fsync(handle.fileno())
+447 +
+448 +
+449 + def _arguments(arguments: Sequence[str]) -> argparse.Namespace:
+450 +     parser = argparse.ArgumentParser(description=__doc__)
+451 +     commands = parser.add_subparsers(dest="verb", required=True)
+452 +     for verb in ("build", "pack"):
+453 +         child = commands.add_parser(verb)
+454 +         child.add_argument("--source-dir", type=Path, required=True)
+455 +         child.add_argument("--source-manifest", type=Path, required=True)
+456 +         child.add_argument("--dirty", action="store_true")
+457 +         child.add_argument("--source-date-epoch", type=int, required=True)
+458 +         child.add_argument("--target-platform", required=True)
+459 +         if verb == "build":
+460 +             child.add_argument("--output-directory", type=Path, required=True)
+461 +             continue
+462 +         child.add_argument("--project-wheel", type=Path, required=True)
+463 +         child.add_argument("--wheelhouse", type=Path, required=True)
+464 +         child.add_argument("--lock", type=Path, required=True)
+465 +         child.add_argument("--output", type=Path, required=True)
+466 +         child.add_argument("--image-min", required=True)
+467 +         for database in ("core", "market"):
+468 +             child.add_argument("--" + database + "-schema-min", type=int, required=True)
+469 +             child.add_argument("--" + database + "-schema-max", type=int, required=True)
+470 +     return parser.parse_args(arguments)
+471 +
+472 +
+473 + def main(arguments: Sequence[str] | None = None) -> int:
+474 +     args = _arguments(sys.argv[1:] if arguments is None else arguments)
+475 +     try:
+476 +         snapshot = snapshot_from_directory(args.source_dir, args.source_manifest, dirty=args.dirty)
+477 +         target = rm.Target("cp314", args.target_platform)
+478 +         if args.verb == "build":
+479 +             wheel = offline_project_wheel(
+480 +                 snapshot, target, args.output_directory, args.source_date_epoch
+481 +             )
+482 +             result = {
+483 +                 "wheel": wheel.name,
+484 +                 "sha256": rm.digest(_regular(wheel, rm.MAX_MEMBER)),
+485 +                 "tree_sha256": snapshot.identity.tree_sha256,
+486 +             }
+487 +         else:
+488 +             project = project_of(snapshot)
+489 +             spec = rm.ReleaseSpec(
+490 +                 project.name,
+491 +                 project.version,
+492 +                 snapshot.identity,
+493 +                 args.source_date_epoch,
+494 +                 target,
+495 +                 args.image_min,
+496 +                 (
+497 +                     rm.SchemaRange("core.db", args.core_schema_min, args.core_schema_max),
+498 +                     rm.SchemaRange("market.db", args.market_schema_min, args.market_schema_max),
+499 +                 ),
+500 +             )
+501 +             _canonical_directory(args.wheelhouse)
+502 +             wheels = {p.name: _regular(p, rm.MAX_MEMBER) for p in sorted(args.wheelhouse.iterdir())}
+503 +             data = pack_bundle(
+504 +                 spec,
+505 +                 snapshot,
+506 +                 (args.project_wheel.name, _regular(args.project_wheel, rm.MAX_MEMBER)),
+507 +                 _regular(args.lock, rm.MAX_LOCK),
+508 +                 wheels,
+509 +             )
+510 +             _write_exclusive(args.output, data)
+511 +             result = {
+512 +                 "bundle": args.output.name,
+513 +                 "sha256": rm.digest(data),
+514 +                 "tree_sha256": snapshot.identity.tree_sha256,
+515 +             }
+516 +         print(json.dumps(result, sort_keys=True))
+517 +     except (
+518 +         OSError,
+519 +         ValueError,
+520 +         subprocess.SubprocessError,
+521 +         importlib.metadata.PackageNotFoundError,
+522 +     ):
+523 +         print("bundle operation refused", file=sys.stderr)
+524 +         return 78
+525 +     return 0
+526 +
+527 +
+528 + if __name__ == "__main__":
+529 +     raise SystemExit(main())
+    |
+
+unformatted: File would be reformatted
+   --> tests\unit\deploy\test_bundle.py:1:65
+    |
+    - # Standalone deploy tests use the existing namespace convention.
+    - # ruff: noqa: INP001
+    - """L10 synthetic bytes and real temporary files; no install, Docker, Git or provider calls."""
+    -
+    - from __future__ import annotations
+    -
+    - import base64
+    - import copy
+    - import csv
+    - import hashlib
+    - import importlib.metadata
+    - import io
+    - import json
+    - import os
+    - import stat
+    - import struct
+    - import subprocess
+    - import sys
+    - import tarfile
+    - import zipfile
+    - from dataclasses import replace
+    - from pathlib import Path
+    - from typing import Any, cast
+    -
+    - import pytest
+    - from deploy.router import release_manifest as rm
+    - from scripts.deploy import build_bundle as build
+    - from tests.conftest import PROJECT_ROOT
+    -
+    - EPOCH = 1767225600
+    - PROJECT_NAME = "trader_desktop-0.0.0.dev0-py3-none-any.whl"
+    - TARGET = rm.Target("cp314", "manylinux_2_41_aarch64")
+    - SOURCE = b'VALUE = "synthetic-package-byte"\n'
+    - PYPROJECT = b"""[build-system]
+    - requires = ["setuptools==84.0.0"]
+    - build-backend = "setuptools.build_meta"
+    - [project]
+    - name = "trader-desktop"
+    - version = "0.0.0.dev0"
+    - requires-python = ">=3.14,<3.15"
+    - dependencies = ["dep-a==1.0", "dep-b==1.0"]
+    - """
+    -
+    - type Inputs = tuple[rm.ReleaseSpec, build.Snapshot, tuple[str, bytes], bytes, dict[str, bytes]]
+    -
+    -
+    - def wheel(name: str, *, payload: dict[str, bytes] | None = None, project: bool = False) -> bytes:
+    -     parts = name.removesuffix(".whl").split("-")
+    -     directory = parts[0] + "-" + parts[1] + ".dist-info"
+    -     metadata = (
+    -         "Metadata-Version: 2.4\nName: "
+    -         + parts[0].replace("_", "-")
+    -         + "\nVersion: "
+    -         + parts[1]
+    -         + "\n"
+    -     )
+    -     if project:
+    -         metadata += (
+    -             "Requires-Python: <3.15,>=3.14\nRequires-Dist: dep-a==1.0\nRequires-Dist: dep-b==1.0\n"
+    -         )
+    -     metadata += "\n"
+    -     wheel_metadata = (
+    -         "Wheel-Version: 1.0\nGenerator: synthetic-unit-fixture\nRoot-Is-Purelib: true\n"
+    -     )
+    -     for python in parts[-3].split("."):
+    -         for abi in parts[-2].split("."):
+    -             for platform in parts[-1].split("."):
+    -                 wheel_metadata += f"Tag: {python}-{abi}-{platform}\n"
+    -     files = dict(payload or {})
+    -     files[directory + "/METADATA"] = metadata.encode()
+    -     files[directory + "/WHEEL"] = wheel_metadata.encode()
+    -     record = io.StringIO(newline="")
+    -     writer = csv.writer(record, lineterminator="\n")
+    -     for path, content in sorted(files.items()):
+    -         hashed = base64.urlsafe_b64encode(hashlib.sha256(content).digest()).rstrip(b"=").decode()
+    -         writer.writerow((path, "sha256=" + hashed, str(len(content))))
+    -     writer.writerow((directory + "/RECORD", "", ""))
+    -     files[directory + "/RECORD"] = record.getvalue().encode()
+    -     stream = io.BytesIO()
+    -     with zipfile.ZipFile(stream, "w") as archive:
+    -         for path, content in sorted(files.items()):
+    -             info = zipfile.ZipInfo(path, (2026, 1, 1, 0, 0, 0))
+    -             info.external_attr = (stat.S_IFREG | 0o644) << 16
+    -             archive.writestr(info, content)
+    -     return stream.getvalue()
+    -
+    -
+    - def inputs() -> Inputs:
+    -     files = {"pyproject.toml": PYPROJECT, "src/trader/example.py": SOURCE}
+    -     snapshot = build.snapshot_of(files, "a" * 40, dirty=False)
+    -     project = wheel(PROJECT_NAME, payload={"trader/example.py": SOURCE}, project=True)
+    -     dependencies = {
+    -         name + "-1.0-py3-none-any.whl": wheel(name + "-1.0-py3-none-any.whl")
+    -         for name in ("dep_a", "dep_b")
+    -     }
+    -     lines = ["--only-binary=:all:", "--require-hashes"]
+    -     for name, content in dependencies.items():
+    -         lines.append(
+    -             name.split("-")[0].replace("_", "-") + "==1.0 --hash=sha256:" + rm.digest(content)
+    -         )
+    -     lock = ("\n".join(lines) + "\n").encode()
+    -     spec = rm.ReleaseSpec(
+    -         "trader-desktop",
+    -         "0.0.0.dev0",
+    -         snapshot.identity,
+    -         EPOCH,
+    -         TARGET,
+    -         "0.2.0",
+    -         (rm.SchemaRange("core.db", 0, 2), rm.SchemaRange("market.db", 0, 3)),
+    -     )
+    -     return spec, snapshot, (PROJECT_NAME, project), lock, dependencies
+    -
+    -
+    - def bundle() -> bytes:
+    -     return build.pack_bundle(*inputs())
+    -
+    -
+    - def members(data: bytes) -> list[tuple[tarfile.TarInfo, bytes]]:
+    -     result = []
+    -     with tarfile.open(fileobj=io.BytesIO(data), mode="r:") as archive:
+    -         for info in archive.getmembers():
+    -             handle = archive.extractfile(info)
+    -             assert handle is not None
+    -             result.append((copy.copy(info), handle.read()))
+    -     return result
+    -
+    -
+    - def tar(rows: list[tuple[tarfile.TarInfo, bytes]]) -> bytes:
+    -     stream = io.BytesIO()
+    -     with tarfile.open(fileobj=stream, mode="w", format=tarfile.USTAR_FORMAT) as archive:
+    -         for info, content in rows:
+    -             archive.addfile(info, io.BytesIO(content))
+    -     return stream.getvalue()
+    -
+    -
+    - def document_rows(data: bytes) -> tuple[list[tuple[tarfile.TarInfo, bytes]], dict[str, Any]]:
+    -     rows = members(data)
+    -     document = json.loads(next(content for info, content in rows if info.name == "manifest.json"))
+    -     return rows, cast("dict[str, Any]", document)
+    -
+    -
+    - def replace_document(rows: list[tuple[tarfile.TarInfo, bytes]], document: dict[str, Any]) -> bytes:
+    -     data = json.dumps(document, sort_keys=True, separators=(",", ":")).encode()
+    -     updated = []
+    -     for info, content in rows:
+    -         replacement = content
+    -         if info.name == "manifest.json":
+    -             info.size = len(data)
+    -             replacement = data
+    -         updated.append((info, replacement))
+    -     return tar(updated)
+    -
+    -
+    - def test_two_packs_are_identical_with_reordered_snapshot_and_wheelhouse() -> None:
+    -     spec, snapshot, project, lock, dependencies = inputs()
+    -     second_snapshot = build.snapshot_of(dict(reversed(snapshot.files)), "a" * 40, dirty=False)
+    -     first = build.pack_bundle(spec, snapshot, project, lock, dependencies)
+    -     second = build.pack_bundle(
+    -         spec, second_snapshot, project, lock, dict(reversed(tuple(dependencies.items())))
+    -     )
+    -     assert first == second
+    -     assert hashlib.sha256(first).digest() == hashlib.sha256(second).digest()
+    -     checked = rm.validate_bundle(first)
+    -     assert checked.spec.source.tree_sha256 == snapshot.identity.tree_sha256
+    -     assert checked.spec.built_utc == "2026-01-01T00:00:00Z"
+    -     rows = members(first)
+    -     assert [info.name for info, _ in rows] == sorted(info.name for info, _ in rows)
+    -     assert all(
+    -         (info.uid, info.gid, info.mode, info.mtime) == (0, 0, 0o644, EPOCH) for info, _ in rows
+    -     )
+    -     assert not any(
+    -         word in checked.document() for word in ("READY", "services", "activate", "attestation")
+    -     )
+    -
+    -
+    - @pytest.mark.parametrize(
+    -     "name", ["../escape", "/absolute", "nested/file", "back\\slash", ".", "..", "bad\nname"]
+    - )
+    - def test_archive_refuses_nonflat_names_without_extracting(name: str) -> None:
+    -     rows = members(bundle())
+    -     rows[0][0].name = name
+    -     with pytest.raises(rm.BundleError):
+    -         rm.validate_bundle(tar(rows))
+    -
+    -
+    - @pytest.mark.parametrize(
+    -     "kind", [tarfile.SYMTYPE, tarfile.LNKTYPE, tarfile.DIRTYPE, tarfile.CHRTYPE, tarfile.FIFOTYPE]
+    - )
+    - def test_archive_refuses_links_and_special_members(kind: bytes) -> None:
+    -     rows = members(bundle())
+    -     info = rows[0][0]
+    -     info.type, info.linkname, info.size = kind, "manifest.json", 0
+    -     with pytest.raises(rm.BundleError):
+    -         rm.validate_bundle(tar(rows))
+    -
+    -
+    - def test_duplicate_extra_truncated_compressed_and_bad_checksum_archives_are_refused() -> None:
+    -     original = bundle()
+    -     rows = members(original)
+    -     with pytest.raises(rm.BundleError):
+    -         rm.validate_bundle(tar([*rows, rows[0]]))
+    -     extra = tarfile.TarInfo("unexpected.txt")
+    -     extra.mode, extra.mtime, extra.size = 0o644, EPOCH, 1
+    -     with pytest.raises(rm.BundleError):
+    -         rm.validate_bundle(tar([*rows, (extra, b"x")]))
+    -     for broken in (original[:-1], original[:512], b"\x1f\x8b" + original):
+    -         with pytest.raises(rm.BundleError):
+    -             rm.validate_bundle(broken)
+    -     corrupt = bytearray(original)
+    -     corrupt[0] ^= 1
+    -     with pytest.raises(rm.BundleError):
+    -         rm.validate_bundle(bytes(corrupt))
+    -
+    -
+    - def test_declared_member_and_whole_archive_caps_fail_before_large_allocation(
+    -     monkeypatch: pytest.MonkeyPatch,
+    - ) -> None:
+    -     info = tarfile.TarInfo("oversized.whl")
+    -     info.size, info.mode, info.mtime = rm.MAX_MEMBER + 1, 0o644, EPOCH
+    -     forged = info.tobuf(format=tarfile.USTAR_FORMAT) + bytes(1024)
+    -     with pytest.raises(rm.BundleError):
+    -         rm.validate_bundle(forged)
+    -     data = bundle()
+    -     monkeypatch.setattr(rm, "MAX_BUNDLE", len(data) - 1)
+    -     with pytest.raises(rm.BundleError):
+    -         rm.validate_bundle(data)
+    -
+    -
+    - @pytest.mark.parametrize(
+    -     "fault",
+    -     [
+    -         "format-bool",
+    -         "extra",
+    -         "bad-time",
+    -         "missing-schema",
+    -         "reverse-schema",
+    -         "dirty-commit",
+    -         "ABI",
+    -         "target-arch",
+    -         "wheel-hash",
+    -     ],
+    - )
+    - def test_manifest_refuses_inconsistent_required_fields(fault: str) -> None:
+    -     rows, document = document_rows(bundle())
+    -     if fault == "format-bool":
+    -         document["format"] = True
+    -     elif fault == "extra":
+    -         document["READY"] = True
+    -     elif fault == "bad-time":
+    -         document["built_utc"] = "2025-01-01T00:00:00Z"
+    -     elif fault == "missing-schema":
+    -         del document["schemas"]["core.db"]
+    -     elif fault == "reverse-schema":
+    -         document["schemas"]["core.db"] = {"min": 3, "max": 2}
+    -     elif fault == "dirty-commit":
+    -         document["source"]["dirty"] = True
+    -     elif fault == "ABI":
+    -         document["target"]["python"] = "cp315"
+    -     elif fault == "target-arch":
+    -         document["target"]["platform"] = "manylinux_2_41_x86_64"
+    -     else:
+    -         document["wheels"][0]["sha256"] = "0" * 64
+    -     with pytest.raises(rm.BundleError):
+    -         rm.validate_bundle(replace_document(rows, document))
+    -
+    -
+    - def test_json_duplicates_nonfinite_and_oversize_are_refused() -> None:
+    -     manifest = rm.validate_bundle(bundle()).to_bytes()
+    -     duplicate = manifest.replace(b'{"', b'{"format":1,"', 1)
+    -     for data in (duplicate, b'{"format":NaN}', b" " * (rm.MAX_MANIFEST + 1)):
+    -         with pytest.raises(rm.BundleError):
+    -             rm.parse_manifest(data)
+    -
+    -
+    - def test_receiver_image_and_schema_compatibility_require_actual_explicit_inputs() -> None:
+    -     checked = rm.validate_bundle(bundle())
+    -     rm.check_compatibility(checked, "0.2.0", TARGET, {"core.db": 2, "market.db": 3})
+    -     for image, target, schemas in (
+    -         ("0.1.2", TARGET, {"core.db": 1, "market.db": 1}),
+    -         ("0.2.0", rm.Target("cp314", "manylinux_2_17_aarch64"), {"core.db": 1, "market.db": 1}),
+    -         ("0.2.0", TARGET, {"core.db": 3, "market.db": 1}),
+    -         ("0.2.0", TARGET, {"core.db": True, "market.db": 1}),
+    -         ("0.2.0", TARGET, {}),
+    -     ):
+    -         with pytest.raises(rm.BundleError):
+    -             rm.check_compatibility(checked, image, target, schemas)
+    -
+    -
+    - @pytest.mark.parametrize(
+    -     "tags",
+    -     [
+    -         "cp315-cp315-manylinux_2_17_aarch64",
+    -         "cp314-cp314t-manylinux_2_17_aarch64",
+    -         "cp314-cp314-manylinux_2_17_x86_64",
+    -         "cp314-cp314-linux_aarch64",
+    -         "cp314-cp314-musllinux_1_2_aarch64",
+    -         "cp314-cp314-manylinux_2_42_aarch64",
+    -     ],
+    - )
+    - def test_foreign_or_unsupported_wheel_abi_is_refused(tags: str) -> None:
+    -     name = "dep-1.0-" + tags + ".whl"
+    -     with pytest.raises(rm.BundleError):
+    -         rm.inspect_wheel(name, wheel(name), TARGET)
+    -
+    -
+    - def test_lock_to_wheel_exact_membership_and_hash_cannot_be_bypassed_by_manifest_hash() -> None:
+    -     spec, snapshot, project, lock, dependencies = inputs()
+    -     for modified in (
+    -         {},
+    -         {next(iter(dependencies)): next(iter(dependencies.values()))},
+    -         {**dependencies, "extra-1.0-py3-none-any.whl": wheel("extra-1.0-py3-none-any.whl")},
+    -     ):
+    -         with pytest.raises(rm.BundleError):
+    -             build.pack_bundle(spec, snapshot, project, lock, modified)
+    -     rows, document = document_rows(bundle())
+    -     target = document["wheels"][0]
+    -     updated = []
+    -     for info, content in rows:
+    -         replacement = content
+    -         if info.name == target["name"]:
+    -             replacement = wheel(info.name, payload={"additional.txt": b"different locked bytes"})
+    -             target["sha256"], target["size"], info.size = (
+    -                 rm.digest(replacement),
+    -                 len(replacement),
+    -                 len(replacement),
+    -             )
+    -         updated.append((info, replacement))
+    -     with pytest.raises(rm.BundleError):
+    -         rm.validate_bundle(replace_document(updated, document))
+    -
+    -
+    - @pytest.mark.parametrize(
+    -     "bad",
+    -     [
+    -         b"--require-hashes\n-e .\n",
+    -         b"--only-binary=:all:\n--require-hashes\n-r other.lock\n",
+    -         b"--only-binary=:all:\n--require-hashes\ndep>=1\n",
+    -         b"--only-binary=:all:\n--require-hashes\ndep==1 --hash=sha256:bad\n",
+    -     ],
+    - )
+    - def test_lock_refuses_unpinned_includes_urls_or_bad_hashes(bad: bytes) -> None:
+    -     with pytest.raises(rm.BundleError):
+    -         rm.parse_lock(bad)
+    -
+    -
+    - def test_wheel_record_and_unsafe_inner_entries_are_checked_without_extraction() -> None:
+    -     name = "dep-1.0-py3-none-any.whl"
+    -     for path in ("../escape.py", "/absolute.py", "bad\\path.py"):
+    -         with pytest.raises(rm.BundleError):
+    -             rm.inspect_wheel(name, wheel(name, payload={path: b"synthetic"}), TARGET)
+    -     data = wheel(name, payload={"dep.py": b"safe"})
+    -     stream = io.BytesIO()
+    -     with zipfile.ZipFile(io.BytesIO(data)) as original, zipfile.ZipFile(stream, "w") as changed:
+    -         for info in original.infolist():
+    -             content = original.read(info)
+    -             changed.writestr(info, b"tampered" if info.filename == "dep.py" else content)
+    -     with pytest.raises(rm.BundleError):
+    -         rm.inspect_wheel(name, stream.getvalue(), TARGET)
+    -     bomb = bytearray(data)
+    -     offset = bomb.index(b"PK\x01\x02")
+    -     struct.pack_into("<I", bomb, offset + 24, rm.MAX_WHEEL_UNPACKED + 1)
+    -     with pytest.raises(rm.BundleError):
+    -         rm.inspect_wheel(name, bytes(bomb), TARGET)
+    -
+    -
+    - def test_prebuilt_project_wheel_needs_real_source_package_bytes_metadata_and_entries() -> None:
+    -     spec, snapshot, project, lock, dependencies = inputs()
+    -     with pytest.raises(rm.BundleError):
+    -         build.pack_bundle(
+    -             spec,
+    -             snapshot,
+    -             (
+    -                 PROJECT_NAME,
+    -                 wheel(PROJECT_NAME, payload={"trader/example.py": b"wrong source"}, project=True),
+    -             ),
+    -             lock,
+    -             dependencies,
+    -         )
+    -     resource_snapshot = build.snapshot_of(
+    -         {**dict(snapshot.files), "src/trader/data/settings.toml": b"enabled = false\n"},
+    -         "a" * 40,
+    -         dirty=False,
+    -     )
+    -     with pytest.raises(rm.BundleError):
+    -         build.qualify_project(resource_snapshot, *project, TARGET)
+    -     injected = wheel(
+    -         PROJECT_NAME,
+    -         payload={
+    -             "trader/example.py": SOURCE,
+    -             "trader_desktop-0.0.0.dev0.dist-info/entry_points.txt": b"[console_scripts]\n"
+    -             b"made_up = trader.fake:main\n",
+    -         },
+    -         project=True,
+    -     )
+    -     with pytest.raises(rm.BundleError):
+    -         build.qualify_project(snapshot, PROJECT_NAME, injected, TARGET)
+    -     with pytest.raises(rm.BundleError):
+    -         build.pack_bundle(
+    -             replace(
+    -                 spec,
+    -                 source=rm.SourceIdentity(
+    -                     commit="b" * 40, dirty=False, tree_sha256=snapshot.identity.tree_sha256
+    -                 ),
+    -             ),
+    -             snapshot,
+    -             project,
+    -             lock,
+    -             dependencies,
+    -         )
+    -
+    -
+    - def test_snapshot_inputs_refuse_symlink_hardlink_and_changed_pin(tmp_path: Path) -> None:
+    -     source = tmp_path / "snapshot"
+    -     source.mkdir()
+    -     payload = source / "pyproject.toml"
+    -     payload.write_bytes(PYPROJECT)
+    -     inventory = tmp_path / "inventory.json"
+    -     inventory.write_text(
+    -         json.dumps({"head": "a" * 40, "files": {"pyproject.toml": rm.digest(PYPROJECT)}}),
+    -         encoding="utf-8",
+    -     )
+    -     held = build.snapshot_from_directory(source, inventory, dirty=False)
+    -     assert dict(held.files)["pyproject.toml"] == PYPROJECT
+    -     payload.write_bytes(b"changed")
+    -     with pytest.raises(rm.BundleError):
+    -         build.snapshot_from_directory(source, inventory, dirty=False)
+    -     payload.unlink()
+    -     outside = tmp_path / "other"
+    -     outside.write_bytes(PYPROJECT)
+    -     payload.symlink_to(outside)
+    -     with pytest.raises((rm.BundleError, OSError)):
+    -         build.snapshot_from_directory(source, inventory, dirty=False)
+    -     payload.unlink()
+    -     payload.hardlink_to(outside)
+    -     with pytest.raises(rm.BundleError):
+    -         build.snapshot_from_directory(source, inventory, dirty=False)
+    -
+    -
+    - def test_actual_metadata_and_locked_arm_names_have_no_invented_entrypoints() -> None:
+    -     project = build.project_of(
+    -         build.snapshot_of(
+    -             {"pyproject.toml": (PROJECT_ROOT / "pyproject.toml").read_bytes()},
+    -             "a" * 40,
+    -             dirty=False,
+    -         )
+    -     )
+    -     assert project.name == "trader-desktop"
+    -     assert project.version == "0.0.0.dev0"
+    -     assert project.entry_points == ()
+    -     manifest = json.loads((PROJECT_ROOT / "deps/lock-manifest.json").read_text(encoding="utf-8"))
+    -     baseline = manifest["targets"]["aarch64"]["glibc"].split(".")
+    -     target = rm.Target("cp314", "manylinux_2_" + baseline[1] + "_aarch64")
+    -     actual_lock = rm.parse_lock((PROJECT_ROOT / "requirements.lock").read_bytes())
+    -     assert {pin.name for pin in actual_lock} == {
+    -         row["name"] for row in manifest["locks"]["requirements.lock"]
+    -     }
+    -     for row in manifest["locks"]["requirements.lock"]:
+    -         for item in row["wheels"]:
+    -             if item["arch"] in {"any", "aarch64"}:
+    -                 rm._compatible_wheel(rm.wheel_name(item["wheel"]), target)
+    -
+    -
+    - def test_offline_build_boundary_passes_only_verified_snapshot_and_clean_fixed_inputs(
+    -     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    - ) -> None:
+    -     _, snapshot, project, _, _ = inputs()
+    -     captured: dict[str, Any] = {}
+    -     monkeypatch.setenv("TRADER_VAULT_KEY", "synthetic-not-a-key")
+    -     monkeypatch.setattr(importlib.metadata, "version", lambda _name: "84.0.0")
+    -
+    -     def run(command: tuple[str, ...], **kwargs: Any) -> subprocess.CompletedProcess[bytes]:
+    -         captured.update(kwargs)
+    -         captured["command"] = command
+    -         stage = cast("Path", kwargs["cwd"])
+    -         assert (stage / "src/trader/example.py").read_bytes() == SOURCE
+    -         assert int((stage / "src/trader/example.py").stat().st_mtime) == EPOCH
+    -         output = Path(command[command.index("--wheel-dir") + 1])
+    -         (output / project[0]).write_bytes(project[1])
+    -         return subprocess.CompletedProcess(command, 0)
+    -
+    -     monkeypatch.setattr(subprocess, "run", run)
+    -     result = build.offline_project_wheel(snapshot, TARGET, tmp_path / "wheel-output", EPOCH)
+    -     assert result.read_bytes() == project[1]
+    -     command = captured["command"]
+    -     assert command[:5] == (sys.executable, "-I", "-m", "pip", "wheel")
+    -     assert all(
+    -         flag in command
+    -         for flag in ("--no-index", "--no-deps", "--no-build-isolation", "--no-cache-dir")
+    -     )
+    -     environment = captured["env"]
+    -     assert "TRADER_VAULT_KEY" not in environment
+    -     assert "PYTHONPATH" not in environment
+    -     assert environment["SOURCE_DATE_EPOCH"] == str(EPOCH)
+    -     assert environment["PIP_CONFIG_FILE"] == os.devnull
+    -     assert captured["stdin"] == captured["stdout"] == captured["stderr"] == subprocess.DEVNULL
+1   + # Standalone deploy tests use the existing namespace convention.
+2   + # ruff: noqa: INP001
+3   + """L10 synthetic bytes and real temporary files; no install, Docker, Git or provider calls."""
+4   +
+5   + from __future__ import annotations
+6   +
+7   + import base64
+8   + import copy
+9   + import csv
+10  + import hashlib
+11  + import importlib.metadata
+12  + import io
+13  + import json
+14  + import os
+15  + import stat
+16  + import struct
+17  + import subprocess
+18  + import sys
+19  + import tarfile
+20  + import zipfile
+21  + from dataclasses import replace
+22  + from pathlib import Path
+23  + from typing import Any, cast
+24  +
+25  + import pytest
+26  + from deploy.router import release_manifest as rm
+27  + from scripts.deploy import build_bundle as build
+28  + from tests.conftest import PROJECT_ROOT
+29  +
+30  + EPOCH = 1767225600
+31  + PROJECT_NAME = "trader_desktop-0.0.0.dev0-py3-none-any.whl"
+32  + TARGET = rm.Target("cp314", "manylinux_2_41_aarch64")
+33  + SOURCE = b'VALUE = "synthetic-package-byte"\n'
+34  + PYPROJECT = b"""[build-system]
+35  + requires = ["setuptools==84.0.0"]
+36  + build-backend = "setuptools.build_meta"
+37  + [project]
+38  + name = "trader-desktop"
+39  + version = "0.0.0.dev0"
+40  + requires-python = ">=3.14,<3.15"
+41  + dependencies = ["dep-a==1.0", "dep-b==1.0"]
+42  + """
+43  +
+44  + type Inputs = tuple[rm.ReleaseSpec, build.Snapshot, tuple[str, bytes], bytes, dict[str, bytes]]
+45  +
+46  +
+47  + def wheel(name: str, *, payload: dict[str, bytes] | None = None, project: bool = False) -> bytes:
+48  +     parts = name.removesuffix(".whl").split("-")
+49  +     directory = parts[0] + "-" + parts[1] + ".dist-info"
+50  +     metadata = (
+51  +         "Metadata-Version: 2.4\nName: "
+52  +         + parts[0].replace("_", "-")
+53  +         + "\nVersion: "
+54  +         + parts[1]
+55  +         + "\n"
+56  +     )
+57  +     if project:
+58  +         metadata += (
+59  +             "Requires-Python: <3.15,>=3.14\nRequires-Dist: dep-a==1.0\nRequires-Dist: dep-b==1.0\n"
+60  +         )
+61  +     metadata += "\n"
+62  +     wheel_metadata = (
+63  +         "Wheel-Version: 1.0\nGenerator: synthetic-unit-fixture\nRoot-Is-Purelib: true\n"
+64  +     )
+65  +     for python in parts[-3].split("."):
+66  +         for abi in parts[-2].split("."):
+67  +             for platform in parts[-1].split("."):
+68  +                 wheel_metadata += f"Tag: {python}-{abi}-{platform}\n"
+69  +     files = dict(payload or {})
+70  +     files[directory + "/METADATA"] = metadata.encode()
+71  +     files[directory + "/WHEEL"] = wheel_metadata.encode()
+72  +     record = io.StringIO(newline="")
+73  +     writer = csv.writer(record, lineterminator="\n")
+74  +     for path, content in sorted(files.items()):
+75  +         hashed = base64.urlsafe_b64encode(hashlib.sha256(content).digest()).rstrip(b"=").decode()
+76  +         writer.writerow((path, "sha256=" + hashed, str(len(content))))
+77  +     writer.writerow((directory + "/RECORD", "", ""))
+78  +     files[directory + "/RECORD"] = record.getvalue().encode()
+79  +     stream = io.BytesIO()
+80  +     with zipfile.ZipFile(stream, "w") as archive:
+81  +         for path, content in sorted(files.items()):
+82  +             info = zipfile.ZipInfo(path, (2026, 1, 1, 0, 0, 0))
+83  +             info.external_attr = (stat.S_IFREG | 0o644) << 16
+84  +             archive.writestr(info, content)
+85  +     return stream.getvalue()
+86  +
+87  +
+88  + def inputs() -> Inputs:
+89  +     files = {"pyproject.toml": PYPROJECT, "src/trader/example.py": SOURCE}
+90  +     snapshot = build.snapshot_of(files, "a" * 40, dirty=False)
+91  +     project = wheel(PROJECT_NAME, payload={"trader/example.py": SOURCE}, project=True)
+92  +     dependencies = {
+93  +         name + "-1.0-py3-none-any.whl": wheel(name + "-1.0-py3-none-any.whl")
+94  +         for name in ("dep_a", "dep_b")
+95  +     }
+96  +     lines = ["--only-binary=:all:", "--require-hashes"]
+97  +     for name, content in dependencies.items():
+98  +         lines.append(
+99  +             name.split("-")[0].replace("_", "-") + "==1.0 --hash=sha256:" + rm.digest(content)
+100 +         )
+101 +     lock = ("\n".join(lines) + "\n").encode()
+102 +     spec = rm.ReleaseSpec(
+103 +         "trader-desktop",
+104 +         "0.0.0.dev0",
+105 +         snapshot.identity,
+106 +         EPOCH,
+107 +         TARGET,
+108 +         "0.2.0",
+109 +         (rm.SchemaRange("core.db", 0, 2), rm.SchemaRange("market.db", 0, 3)),
+110 +     )
+111 +     return spec, snapshot, (PROJECT_NAME, project), lock, dependencies
+112 +
+113 +
+114 + def bundle() -> bytes:
+115 +     return build.pack_bundle(*inputs())
+116 +
+117 +
+118 + def members(data: bytes) -> list[tuple[tarfile.TarInfo, bytes]]:
+119 +     result = []
+120 +     with tarfile.open(fileobj=io.BytesIO(data), mode="r:") as archive:
+121 +         for info in archive.getmembers():
+122 +             handle = archive.extractfile(info)
+123 +             assert handle is not None
+124 +             result.append((copy.copy(info), handle.read()))
+125 +     return result
+126 +
+127 +
+128 + def tar(rows: list[tuple[tarfile.TarInfo, bytes]]) -> bytes:
+129 +     stream = io.BytesIO()
+130 +     with tarfile.open(fileobj=stream, mode="w", format=tarfile.USTAR_FORMAT) as archive:
+131 +         for info, content in rows:
+132 +             archive.addfile(info, io.BytesIO(content))
+133 +     return stream.getvalue()
+134 +
+135 +
+136 + def document_rows(data: bytes) -> tuple[list[tuple[tarfile.TarInfo, bytes]], dict[str, Any]]:
+137 +     rows = members(data)
+138 +     document = json.loads(next(content for info, content in rows if info.name == "manifest.json"))
+139 +     return rows, cast("dict[str, Any]", document)
+140 +
+141 +
+142 + def replace_document(rows: list[tuple[tarfile.TarInfo, bytes]], document: dict[str, Any]) -> bytes:
+143 +     data = json.dumps(document, sort_keys=True, separators=(",", ":")).encode()
+144 +     updated = []
+145 +     for info, content in rows:
+146 +         replacement = content
+147 +         if info.name == "manifest.json":
+148 +             info.size = len(data)
+149 +             replacement = data
+150 +         updated.append((info, replacement))
+151 +     return tar(updated)
+152 +
+153 +
+154 + def test_two_packs_are_identical_with_reordered_snapshot_and_wheelhouse() -> None:
+155 +     spec, snapshot, project, lock, dependencies = inputs()
+156 +     second_snapshot = build.snapshot_of(dict(reversed(snapshot.files)), "a" * 40, dirty=False)
+157 +     first = build.pack_bundle(spec, snapshot, project, lock, dependencies)
+158 +     second = build.pack_bundle(
+159 +         spec, second_snapshot, project, lock, dict(reversed(tuple(dependencies.items())))
+160 +     )
+161 +     assert first == second
+162 +     assert hashlib.sha256(first).digest() == hashlib.sha256(second).digest()
+163 +     checked = rm.validate_bundle(first)
+164 +     assert checked.spec.source.tree_sha256 == snapshot.identity.tree_sha256
+165 +     assert checked.spec.built_utc == "2026-01-01T00:00:00Z"
+166 +     rows = members(first)
+167 +     assert [info.name for info, _ in rows] == sorted(info.name for info, _ in rows)
+168 +     assert all(
+169 +         (info.uid, info.gid, info.mode, info.mtime) == (0, 0, 0o644, EPOCH) for info, _ in rows
+170 +     )
+171 +     assert not any(
+172 +         word in checked.document() for word in ("READY", "services", "activate", "attestation")
+173 +     )
+174 +
+175 +
+176 + @pytest.mark.parametrize(
+177 +     "name", ["../escape", "/absolute", "nested/file", "back\\slash", ".", "..", "bad\nname"]
+178 + )
+179 + def test_archive_refuses_nonflat_names_without_extracting(name: str) -> None:
+180 +     rows = members(bundle())
+181 +     rows[0][0].name = name
+182 +     with pytest.raises(rm.BundleError):
+183 +         rm.validate_bundle(tar(rows))
+184 +
+185 +
+186 + @pytest.mark.parametrize(
+187 +     "kind", [tarfile.SYMTYPE, tarfile.LNKTYPE, tarfile.DIRTYPE, tarfile.CHRTYPE, tarfile.FIFOTYPE]
+188 + )
+189 + def test_archive_refuses_links_and_special_members(kind: bytes) -> None:
+190 +     rows = members(bundle())
+191 +     info = rows[0][0]
+192 +     info.type, info.linkname, info.size = kind, "manifest.json", 0
+193 +     with pytest.raises(rm.BundleError):
+194 +         rm.validate_bundle(tar(rows))
+195 +
+196 +
+197 + def test_duplicate_extra_truncated_compressed_and_bad_checksum_archives_are_refused() -> None:
+198 +     original = bundle()
+199 +     rows = members(original)
+200 +     with pytest.raises(rm.BundleError):
+201 +         rm.validate_bundle(tar([*rows, rows[0]]))
+202 +     extra = tarfile.TarInfo("unexpected.txt")
+203 +     extra.mode, extra.mtime, extra.size = 0o644, EPOCH, 1
+204 +     with pytest.raises(rm.BundleError):
+205 +         rm.validate_bundle(tar([*rows, (extra, b"x")]))
+206 +     for broken in (original[:-1], original[:512], b"\x1f\x8b" + original):
+207 +         with pytest.raises(rm.BundleError):
+208 +             rm.validate_bundle(broken)
+209 +     corrupt = bytearray(original)
+210 +     corrupt[0] ^= 1
+211 +     with pytest.raises(rm.BundleError):
+212 +         rm.validate_bundle(bytes(corrupt))
+213 +
+214 +
+215 + def test_declared_member_and_whole_archive_caps_fail_before_large_allocation(
+216 +     monkeypatch: pytest.MonkeyPatch,
+217 + ) -> None:
+218 +     info = tarfile.TarInfo("oversized.whl")
+219 +     info.size, info.mode, info.mtime = rm.MAX_MEMBER + 1, 0o644, EPOCH
+220 +     forged = info.tobuf(format=tarfile.USTAR_FORMAT) + bytes(1024)
+221 +     with pytest.raises(rm.BundleError):
+222 +         rm.validate_bundle(forged)
+223 +     data = bundle()
+224 +     monkeypatch.setattr(rm, "MAX_BUNDLE", len(data) - 1)
+225 +     with pytest.raises(rm.BundleError):
+226 +         rm.validate_bundle(data)
+227 +
+228 +
+229 + @pytest.mark.parametrize(
+230 +     "fault",
+231 +     [
+232 +         "format-bool",
+233 +         "extra",
+234 +         "bad-time",
+235 +         "missing-schema",
+236 +         "reverse-schema",
+237 +         "dirty-commit",
+238 +         "ABI",
+239 +         "target-arch",
+240 +         "wheel-hash",
+241 +     ],
+242 + )
+243 + def test_manifest_refuses_inconsistent_required_fields(fault: str) -> None:
+244 +     rows, document = document_rows(bundle())
+245 +     if fault == "format-bool":
+246 +         document["format"] = True
+247 +     elif fault == "extra":
+248 +         document["READY"] = True
+249 +     elif fault == "bad-time":
+250 +         document["built_utc"] = "2025-01-01T00:00:00Z"
+251 +     elif fault == "missing-schema":
+252 +         del document["schemas"]["core.db"]
+253 +     elif fault == "reverse-schema":
+254 +         document["schemas"]["core.db"] = {"min": 3, "max": 2}
+255 +     elif fault == "dirty-commit":
+256 +         document["source"]["dirty"] = True
+257 +     elif fault == "ABI":
+258 +         document["target"]["python"] = "cp315"
+259 +     elif fault == "target-arch":
+260 +         document["target"]["platform"] = "manylinux_2_41_x86_64"
+261 +     else:
+262 +         document["wheels"][0]["sha256"] = "0" * 64
+263 +     with pytest.raises(rm.BundleError):
+264 +         rm.validate_bundle(replace_document(rows, document))
+265 +
+266 +
+267 + def test_json_duplicates_nonfinite_and_oversize_are_refused() -> None:
+268 +     manifest = rm.validate_bundle(bundle()).to_bytes()
+269 +     duplicate = manifest.replace(b'{"', b'{"format":1,"', 1)
+270 +     for data in (duplicate, b'{"format":NaN}', b" " * (rm.MAX_MANIFEST + 1)):
+271 +         with pytest.raises(rm.BundleError):
+272 +             rm.parse_manifest(data)
+273 +
+274 +
+275 + def test_receiver_image_and_schema_compatibility_require_actual_explicit_inputs() -> None:
+276 +     checked = rm.validate_bundle(bundle())
+277 +     rm.check_compatibility(checked, "0.2.0", TARGET, {"core.db": 2, "market.db": 3})
+278 +     for image, target, schemas in (
+279 +         ("0.1.2", TARGET, {"core.db": 1, "market.db": 1}),
+280 +         ("0.2.0", rm.Target("cp314", "manylinux_2_17_aarch64"), {"core.db": 1, "market.db": 1}),
+281 +         ("0.2.0", TARGET, {"core.db": 3, "market.db": 1}),
+282 +         ("0.2.0", TARGET, {"core.db": True, "market.db": 1}),
+283 +         ("0.2.0", TARGET, {}),
+284 +     ):
+285 +         with pytest.raises(rm.BundleError):
+286 +             rm.check_compatibility(checked, image, target, schemas)
+287 +
+288 +
+289 + @pytest.mark.parametrize(
+290 +     "tags",
+291 +     [
+292 +         "cp315-cp315-manylinux_2_17_aarch64",
+293 +         "cp314-cp314t-manylinux_2_17_aarch64",
+294 +         "cp314-cp314-manylinux_2_17_x86_64",
+295 +         "cp314-cp314-linux_aarch64",
+296 +         "cp314-cp314-musllinux_1_2_aarch64",
+297 +         "cp314-cp314-manylinux_2_42_aarch64",
+298 +     ],
+299 + )
+300 + def test_foreign_or_unsupported_wheel_abi_is_refused(tags: str) -> None:
+301 +     name = "dep-1.0-" + tags + ".whl"
+302 +     with pytest.raises(rm.BundleError):
+303 +         rm.inspect_wheel(name, wheel(name), TARGET)
+304 +
+305 +
+306 + def test_lock_to_wheel_exact_membership_and_hash_cannot_be_bypassed_by_manifest_hash() -> None:
+307 +     spec, snapshot, project, lock, dependencies = inputs()
+308 +     for modified in (
+309 +         {},
+310 +         {next(iter(dependencies)): next(iter(dependencies.values()))},
+311 +         {**dependencies, "extra-1.0-py3-none-any.whl": wheel("extra-1.0-py3-none-any.whl")},
+312 +     ):
+313 +         with pytest.raises(rm.BundleError):
+314 +             build.pack_bundle(spec, snapshot, project, lock, modified)
+315 +     rows, document = document_rows(bundle())
+316 +     target = document["wheels"][0]
+317 +     updated = []
+318 +     for info, content in rows:
+319 +         replacement = content
+320 +         if info.name == target["name"]:
+321 +             replacement = wheel(info.name, payload={"additional.txt": b"different locked bytes"})
+322 +             target["sha256"], target["size"], info.size = (
+323 +                 rm.digest(replacement),
+324 +                 len(replacement),
+325 +                 len(replacement),
+326 +             )
+327 +         updated.append((info, replacement))
+328 +     with pytest.raises(rm.BundleError):
+329 +         rm.validate_bundle(replace_document(updated, document))
+330 +
+331 +
+332 + @pytest.mark.parametrize(
+333 +     "bad",
+334 +     [
+335 +         b"--require-hashes\n-e .\n",
+336 +         b"--only-binary=:all:\n--require-hashes\n-r other.lock\n",
+337 +         b"--only-binary=:all:\n--require-hashes\ndep>=1\n",
+338 +         b"--only-binary=:all:\n--require-hashes\ndep==1 --hash=sha256:bad\n",
+339 +     ],
+340 + )
+341 + def test_lock_refuses_unpinned_includes_urls_or_bad_hashes(bad: bytes) -> None:
+342 +     with pytest.raises(rm.BundleError):
+343 +         rm.parse_lock(bad)
+344 +
+345 +
+346 + def test_wheel_record_and_unsafe_inner_entries_are_checked_without_extraction() -> None:
+347 +     name = "dep-1.0-py3-none-any.whl"
+348 +     for path in ("../escape.py", "/absolute.py", "bad\\path.py"):
+349 +         with pytest.raises(rm.BundleError):
+350 +             rm.inspect_wheel(name, wheel(name, payload={path: b"synthetic"}), TARGET)
+351 +     data = wheel(name, payload={"dep.py": b"safe"})
+352 +     stream = io.BytesIO()
+353 +     with zipfile.ZipFile(io.BytesIO(data)) as original, zipfile.ZipFile(stream, "w") as changed:
+354 +         for info in original.infolist():
+355 +             content = original.read(info)
+356 +             changed.writestr(info, b"tampered" if info.filename == "dep.py" else content)
+357 +     with pytest.raises(rm.BundleError):
+358 +         rm.inspect_wheel(name, stream.getvalue(), TARGET)
+359 +     bomb = bytearray(data)
+360 +     offset = bomb.index(b"PK\x01\x02")
+361 +     struct.pack_into("<I", bomb, offset + 24, rm.MAX_WHEEL_UNPACKED + 1)
+362 +     with pytest.raises(rm.BundleError):
+363 +         rm.inspect_wheel(name, bytes(bomb), TARGET)
+364 +
+365 +
+366 + def test_prebuilt_project_wheel_needs_real_source_package_bytes_metadata_and_entries() -> None:
+367 +     spec, snapshot, project, lock, dependencies = inputs()
+368 +     with pytest.raises(rm.BundleError):
+369 +         build.pack_bundle(
+370 +             spec,
+371 +             snapshot,
+372 +             (
+373 +                 PROJECT_NAME,
+374 +                 wheel(PROJECT_NAME, payload={"trader/example.py": b"wrong source"}, project=True),
+375 +             ),
+376 +             lock,
+377 +             dependencies,
+378 +         )
+379 +     resource_snapshot = build.snapshot_of(
+380 +         {**dict(snapshot.files), "src/trader/data/settings.toml": b"enabled = false\n"},
+381 +         "a" * 40,
+382 +         dirty=False,
+383 +     )
+384 +     with pytest.raises(rm.BundleError):
+385 +         build.qualify_project(resource_snapshot, *project, TARGET)
+386 +     injected = wheel(
+387 +         PROJECT_NAME,
+388 +         payload={
+389 +             "trader/example.py": SOURCE,
+390 +             "trader_desktop-0.0.0.dev0.dist-info/entry_points.txt": b"[console_scripts]\n"
+391 +             b"made_up = trader.fake:main\n",
+392 +         },
+393 +         project=True,
+394 +     )
+395 +     with pytest.raises(rm.BundleError):
+396 +         build.qualify_project(snapshot, PROJECT_NAME, injected, TARGET)
+397 +     with pytest.raises(rm.BundleError):
+398 +         build.pack_bundle(
+399 +             replace(
+400 +                 spec,
+401 +                 source=rm.SourceIdentity(
+402 +                     commit="b" * 40, dirty=False, tree_sha256=snapshot.identity.tree_sha256
+403 +                 ),
+404 +             ),
+405 +             snapshot,
+406 +             project,
+407 +             lock,
+408 +             dependencies,
+409 +         )
+410 +
+411 +
+412 + def test_snapshot_inputs_refuse_symlink_hardlink_and_changed_pin(tmp_path: Path) -> None:
+413 +     source = tmp_path / "snapshot"
+414 +     source.mkdir()
+415 +     payload = source / "pyproject.toml"
+416 +     payload.write_bytes(PYPROJECT)
+417 +     inventory = tmp_path / "inventory.json"
+418 +     inventory.write_text(
+419 +         json.dumps({"head": "a" * 40, "files": {"pyproject.toml": rm.digest(PYPROJECT)}}),
+420 +         encoding="utf-8",
+421 +     )
+422 +     held = build.snapshot_from_directory(source, inventory, dirty=False)
+423 +     assert dict(held.files)["pyproject.toml"] == PYPROJECT
+424 +     payload.write_bytes(b"changed")
+425 +     with pytest.raises(rm.BundleError):
+426 +         build.snapshot_from_directory(source, inventory, dirty=False)
+427 +     payload.unlink()
+428 +     outside = tmp_path / "other"
+429 +     outside.write_bytes(PYPROJECT)
+430 +     payload.symlink_to(outside)
+431 +     with pytest.raises((rm.BundleError, OSError)):
+432 +         build.snapshot_from_directory(source, inventory, dirty=False)
+433 +     payload.unlink()
+434 +     payload.hardlink_to(outside)
+435 +     with pytest.raises(rm.BundleError):
+436 +         build.snapshot_from_directory(source, inventory, dirty=False)
+437 +
+438 +
+439 + def test_actual_metadata_and_locked_arm_names_have_no_invented_entrypoints() -> None:
+440 +     project = build.project_of(
+441 +         build.snapshot_of(
+442 +             {"pyproject.toml": (PROJECT_ROOT / "pyproject.toml").read_bytes()},
+443 +             "a" * 40,
+444 +             dirty=False,
+445 +         )
+446 +     )
+447 +     assert project.name == "trader-desktop"
+448 +     assert project.version == "0.0.0.dev0"
+449 +     assert project.entry_points == ()
+450 +     manifest = json.loads((PROJECT_ROOT / "deps/lock-manifest.json").read_text(encoding="utf-8"))
+451 +     baseline = manifest["targets"]["aarch64"]["glibc"].split(".")
+452 +     target = rm.Target("cp314", "manylinux_2_" + baseline[1] + "_aarch64")
+453 +     actual_lock = rm.parse_lock((PROJECT_ROOT / "requirements.lock").read_bytes())
+454 +     assert {pin.name for pin in actual_lock} == {
+455 +         row["name"] for row in manifest["locks"]["requirements.lock"]
+456 +     }
+457 +     for row in manifest["locks"]["requirements.lock"]:
+458 +         for item in row["wheels"]:
+459 +             if item["arch"] in {"any", "aarch64"}:
+460 +                 rm._compatible_wheel(rm.wheel_name(item["wheel"]), target)
+461 +
+462 +
+463 + def test_offline_build_boundary_passes_only_verified_snapshot_and_clean_fixed_inputs(
+464 +     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+465 + ) -> None:
+466 +     _, snapshot, project, _, _ = inputs()
+467 +     captured: dict[str, Any] = {}
+468 +     monkeypatch.setenv("TRADER_VAULT_KEY", "synthetic-not-a-key")
+469 +     monkeypatch.setattr(importlib.metadata, "version", lambda _name: "84.0.0")
+470 +
+471 +     def run(command: tuple[str, ...], **kwargs: Any) -> subprocess.CompletedProcess[bytes]:
+472 +         captured.update(kwargs)
+473 +         captured["command"] = command
+474 +         stage = cast("Path", kwargs["cwd"])
+475 +         assert (stage / "src/trader/example.py").read_bytes() == SOURCE
+476 +         assert int((stage / "src/trader/example.py").stat().st_mtime) == EPOCH
+477 +         output = Path(command[command.index("--wheel-dir") + 1])
+478 +         (output / project[0]).write_bytes(project[1])
+479 +         return subprocess.CompletedProcess(command, 0)
+480 +
+481 +     monkeypatch.setattr(subprocess, "run", run)
+482 +     result = build.offline_project_wheel(snapshot, TARGET, tmp_path / "wheel-output", EPOCH)
+483 +     assert result.read_bytes() == project[1]
+484 +     command = captured["command"]
+485 +     assert command[:5] == (sys.executable, "-I", "-m", "pip", "wheel")
+486 +     assert all(
+487 +         flag in command
+488 +         for flag in ("--no-index", "--no-deps", "--no-build-isolation", "--no-cache-dir")
+489 +     )
+490 +     environment = captured["env"]
+491 +     assert "TRADER_VAULT_KEY" not in environment
+492 +     assert "PYTHONPATH" not in environment
+493 +     assert environment["SOURCE_DATE_EPOCH"] == str(EPOCH)
+494 +     assert environment["PIP_CONFIG_FILE"] == os.devnull
+495 +     assert captured["stdin"] == captured["stdout"] == captured["stderr"] == subprocess.DEVNULL
+    |
+
+4 files would be reformatted

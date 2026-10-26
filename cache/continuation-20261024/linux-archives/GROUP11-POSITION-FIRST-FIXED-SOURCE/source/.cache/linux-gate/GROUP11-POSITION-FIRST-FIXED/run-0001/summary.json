@@ -1,0 +1,164 @@
+{
+ "label": "GROUP11-POSITION-FIRST-FIXED",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/position/test_manager_runtime.py::test_prepare_before_risk_and_submit_ack_does_not_move_actual_stop",
+  "failed: tests/unit/position/test_manager_runtime.py::test_confirmed_stop_commits_then_rate_limit_and_state_version_apply",
+  "failed: tests/unit/position/test_manager_runtime.py::test_duplicate_event_and_pending_action_never_resubmit",
+  "failed: tests/unit/position/test_manager_runtime.py::test_rejected_risk_result_is_journalled_without_dispatch",
+  "failed: tests/unit/position/test_manager_runtime.py::test_lost_response_recovery_queries_status_without_guessing_not_sent",
+  "failed: tests/unit/position/test_manager_runtime.py::test_only_proven_not_sent_allows_same_id_retry_after_crash",
+  "failed: tests/unit/position/test_manager_runtime.py::test_ack_cannot_later_be_treated_as_never_sent",
+  "failed: tests/unit/position/test_manager_runtime.py::test_only_closed_bar_enables_chandelier_fixed_stop_remains",
+  "failed: tests/unit/position/test_manager_runtime.py::test_invalid_adoption_is_refused_by_native_contract[manual]",
+  "failed: tests/unit/position/test_manager_runtime.py::test_invalid_adoption_is_refused_by_native_contract[direction]",
+  "failed: tests/unit/position/test_manager_runtime.py::test_concurrent_duplicate_deliveries_have_one_durable_dispatch"
+ ],
+ "started_utc": "2026-10-26T21:37:09.678956+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 92912,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 13.6,
+   "tail": "{\"files\": 1474, \"directories\": 154, \"skipped\": 0}",
+   "files": 1474,
+   "directories": 154,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.2,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 11,
+     "passed": 32
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/position/test_manager_runtime.py::test_prepare_before_risk_and_submit_ack_does_not_move_actual_stop",
+      "kind": "failed",
+      "fingerprint": "6f8804a063c78b7124802d724697e01c1078a178aca141ceabc1e97135a75174",
+      "lines": [
+       "E       AssertionError: assert 2 == 1",
+       "E        +  where 2 = len([ManagementRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.MOVE_PROTECTION: 'MOVE_PROT",
+       "E        +    where [ManagementRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.MOVE_PROTECTION: 'MOVE_PROTECTION"
+      ]
+     },
+     {
+      "id": "tests/unit/position/test_manager_runtime.py::test_confirmed_stop_commits_then_rate_limit_and_state_version_apply",
+      "kind": "failed",
+      "fingerprint": "ead7cab870e58a81db62dd0b02a75a37e950c942480f8648f40a10d6e6baa0c1",
+      "lines": [
+       "E       assert False",
+       "E        +  where False = all(<generator object test_confirmed_stop_commits_then_rate_limit_and_state_version_apply.<locals>.scenario.<locals>.<genexpr> at 0x?>)"
+      ]
+     },
+     {
+      "id": "tests/unit/position/test_manager_runtime.py::test_duplicate_event_and_pending_action_never_resubmit",
+      "kind": "failed",
+      "fingerprint": "e3a70fac42cebb804b25a8cfb110653c021d53a2b412b84f10191b7201e167b8",
+      "lines": [
+       "E       AssertionError: assert 3 == 1",
+       "E        +  where 3 = len([TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.MOVE_PROTECTION: 'MOVE_PROTECTION'>, trade_ref='trd_",
+       "E        +    where [TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.MOVE_PROTECTION: 'MOVE_PROTECTION'>, trade_ref='trd_01JA00"
+      ]
+     },
+     {
+      "id": "tests/unit/position/test_manager_runtime.py::test_rejected_risk_result_is_journalled_without_dispatch",
+      "kind": "failed",
+      "fingerprint": "47eaf4a20495787c991ddc0afe8226952441903a7be95c97fa39e4f25a0a00fd",
+      "lines": [
+       "E       StopIteration",
+       "E               RuntimeError: coroutine raised StopIteration"
+      ]
+     },
+     {
+      "id": "tests/unit/position/test_manager_runtime.py::test_lost_response_recovery_queries_status_without_guessing_not_sent",
+      "kind": "failed",
+      "fingerprint": "e649acd7dbb4d483c7759ced35d88f6ea534b3c769ba051c89be11e823909999",
+      "lines": [
+       "E       AssertionError: assert ['ti_AQ8RDVDN5QJA4TBSWKVPSVCPS0', 'ti_AQ8RDVDN5QJA4TBSWKVPSVCPS0'] == ['ti_AQ8RDVDN5QJA4TBSWKVPSVCPS0']",
+       "E",
+       "E         Left contains one more item: 'ti_AQ8RDVDN5QJA4TBSWKVPSVCPS0'",
+       "E",
+       "E         Full diff:",
+       "E           [",
+       "E               'ti_AQ8RDVDN5QJA4TBSWKVPSVCPS0',",
+       "E         +     'ti_AQ8RDVDN5QJA4TBSWKVPSVCPS0',",
+       "E           ]"
+      ]
+     },
+     {
+      "id": "tests/unit/position/test_manager_runtime.py::test_only_proven_not_sent_allows_same_id_retry_after_crash",
+      "kind": "failed",
+      "fingerprint": "5b665e75824a5997610543140f5df4c251737ecdfb40e95a8df7b0e85d5081e3",
+      "lines": [
+       "E       StopIteration",
+       "E                       RuntimeError: coroutine raised StopIteration"
+      ]
+     },
+     {
+      "id": "tests/unit/position/test_manager_runtime.py::test_ack_cannot_later_be_treated_as_never_sent",
+      "kind": "failed",
+      "fingerprint": "6f8804a063c78b7124802d724697e01c1078a178aca141ceabc1e97135a75174",
+      "lines": [
+       "E       AssertionError: assert 2 == 1",
+       "E        +  where 2 = len([ManagementRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.MOVE_PROTECTION: 'MOVE_PROT",
+       "E        +    where [ManagementRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.MOVE_PROTECTION: 'MOVE_PROTECTION"
+      ]
+     },
+     {
+      "id": "tests/unit/position/test_manager_runtime.py::test_only_closed_bar_enables_chandelier_fixed_stop_remains",
+      "kind": "failed",
+      "fingerprint": "673b34e6e8694d053db98e131594d70becebe5459bb1d6e4e57f568e0623fba4",
+      "lines": [
+       "E       assert 0 == 1",
+       "E        +  where 0 = len([])"
+      ]
+     },
+     {
+      "id": "tests/unit/position/test_manager_runtime.py::test_invalid_adoption_is_refused_by_native_contract[manual]",
+      "kind": "failed",
+      "fingerprint": "82e980a46d706d8a6c91c94170e3ddbb8d27073da1d04c107269b3c28997f214",
+      "lines": [
+       "E       UserWarning: Pydantic serializer warnings:",
+       "E         PydanticSerializationUnexpectedValue(Expected `enum` - serialized value may not be as expected [field_name='origin', input_value='MANUAL', input_type=str])"
+      ]
+     },
+     {
+      "id": "tests/unit/position/test_manager_runtime.py::test_invalid_adoption_is_refused_by_native_contract[direction]",
+      "kind": "failed",
+      "fingerprint": "c602257d2cd41db015c74f249ef0add8c3a332d8c8c06b8d31ec61355740b382",
+      "lines": [
+       "E       UserWarning: Pydantic serializer warnings:",
+       "E         PydanticSerializationUnexpectedValue(Expected `enum` - serialized value may not be as expected [field_name='action', input_value='ENTER_SHORT', input_type=str])"
+      ]
+     },
+     {
+      "id": "tests/unit/position/test_manager_runtime.py::test_concurrent_duplicate_deliveries_have_one_durable_dispatch",
+      "kind": "failed",
+      "fingerprint": "4c688f1da3ffe4206cabf4b33ca8fb5e32888d55e4ed5756a0e51fc3ee80c152",
+      "lines": [
+       "E       AssertionError: assert 2 == 1",
+       "E        +  where 2 = len([TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.MOVE_PROTECTION: 'MOVE_PROTECTION'>, trade_ref='trd_",
+       "E        +    where [TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.MOVE_PROTECTION: 'MOVE_PROTECTION'>, trade_ref='trd_01JA00"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

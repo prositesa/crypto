@@ -1,0 +1,775 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/position/test_manager_runtime.py::test_first_fill_is_journalled_and_profile_frozen_on_reopen tests/unit/position/test_manager_runtime.py::test_prepare_before_risk_and_submit_ack_does_not_move_actual_stop tests/unit/position/test_manager_runtime.py::test_confirmed_stop_commits_then_rate_limit_and_state_version_apply tests/unit/position/test_manager_runtime.py::test_duplicate_event_and_pending_action_never_resubmit tests/unit/position/test_manager_runtime.py::test_journal_failure_prevents_risk_and_execution_calls tests/unit/position/test_manager_runtime.py::test_risk_result_must_bind_actual_intent tests/unit/position/test_manager_runtime.py::test_rejected_risk_result_is_journalled_without_dispatch tests/unit/position/test_manager_runtime.py::test_lost_response_recovery_queries_status_without_guessing_not_sent tests/unit/position/test_manager_runtime.py::test_only_proven_not_sent_allows_same_id_retry_after_crash tests/unit/position/test_manager_runtime.py::test_ack_cannot_later_be_treated_as_never_sent tests/unit/position/test_manager_runtime.py::test_exchange_clock_deadline_fires_on_tick_and_pending_close_is_unique tests/unit/position/test_manager_runtime.py::test_cumulative_partial_close_and_terminal_progress_are_idempotent tests/unit/position/test_manager_runtime.py::test_malformed_execution_progress_leaves_committed_state_unchanged tests/unit/position/test_manager_runtime.py::test_guard_owned_symbol_has_no_manager_dispatch tests/unit/position/test_manager_runtime.py::test_protection_failure_stands_down_for_guard_even_if_event_says_active tests/unit/position/test_manager_runtime.py::test_only_closed_bar_enables_chandelier_fixed_stop_remains tests/unit/position/test_manager_runtime.py::test_stale_review_is_recorded_and_code_deadline_still_closes tests/unit/position/test_manager_runtime.py::test_data_invalidation_closes_and_sample_invalidation_cannot_close tests/unit/position/test_manager_runtime.py::test_external_tp_fill_resizes_cover_and_duplicate_delivery_is_ignored tests/unit/position/test_manager_runtime.py::test_only_shorter_deadline_and_event_current_version_are_accepted tests/unit/position/test_manager_runtime.py::test_snapshot_and_port_values_do_not_alias_journalled_state tests/unit/position/test_manager_runtime.py::test_invalid_adoption_is_refused_by_native_contract tests/unit/position/test_manager_runtime.py::test_future_first_fill_is_refused_before_journal_or_dispatch tests/unit/position/test_manager_runtime.py::test_clock_regression_and_future_facts_never_dispatch tests/unit/position/test_manager_runtime.py::test_kraken_discrete_funding_facts_are_not_misapplied_to_continuous_model tests/unit/position/test_manager_runtime.py::test_concurrent_duplicate_deliveries_have_one_durable_dispatch tests/unit/position/test_manager_runtime.py::test_review_reduce_uses_existing_merge_and_partial_fill_progress tests/unit/position/test_manager_runtime.py::test_live_stopped_persists_wind_down_and_code_exit_does_not_wait_for_brains tests/unit/position/test_manager_runtime.py::test_external_fill_preserves_more_than_context_precision_of_quantity
+.FFF.....FFFF.............F.....FF.....F...                              [100%]
+=================================== FAILURES ===================================
+______ test_prepare_before_risk_and_submit_ack_does_not_move_actual_stop _______
+
+    def test_prepare_before_risk_and_submit_ack_does_not_move_actual_stop() -> None:
+        async def scenario() -> None:
+            manager, _, risk, execution, journal = _runtime()
+            await manager.open(_trade())
+            result = await manager.handle(_event())
+            assert result.state.stop == D(98)
+            assert result.decision is not None
+            assert result.decision.stop_after == D("100.27")
+            assert len(risk.calls) == len(execution.calls) == 1
+            command = execution.calls[0]
+            assert command.source == "SYSTEM"
+            assert command.step.stop == D("100.27")
+            assert command.intent.action is IntentAction.MOVE_PROTECTION
+            assert command.intent.authority_ref is None
+            assert command.intent.authority_kind is None
+            assert command.intent.decision_id == _trade().entry.decision_id
+            assert journal.writes[1].pending[0].state is DispatchState.PREPARED
+            assert result.pending[0].state is DispatchState.ACKNOWLEDGED
+    
+>       asyncio.run(scenario())
+
+tests/unit/position/test_manager_runtime.py:253: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def scenario() -> None:
+        manager, _, risk, execution, journal = _runtime()
+        await manager.open(_trade())
+        result = await manager.handle(_event())
+        assert result.state.stop == D(98)
+        assert result.decision is not None
+        assert result.decision.stop_after == D("100.27")
+>       assert len(risk.calls) == len(execution.calls) == 1
+E       AssertionError: assert 2 == 1
+E        +  where 2 = len([ManagementRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.MOVE_PROTECTION: 'MOVE_PROTECTION'>, trade_ref='trd_01JA0000000000000000000000', target_ref='NONE', trigger_ref='event:0', leg=0, order_kind=None, entry_price=None, time_in_force=None, sizing=None, reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('100.27'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>), take_profits=(), trailing=None), invalidation_price=None, timeframe=<Timeframe.H1: '1h'>, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2.0'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref=None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1760003600000000000), state_ver=0, step=ManageStep(action=<ManageAction.TIGHTEN_STOP: 'TIGHTEN_STOP'>, reason=<ManageReason.BREAK_EVEN: 'BREAK_EVEN'>, category=None, style=<ExitStyle.STOP_MARKET: 'STOP_MARKET'>, stop=Decimal('100.27'), quantity=Decimal('10.000'), activate_price=None, callback_rate=None), event_ref='event:0', created_ns=1760003600000000000, source='SYSTEM'), ManagementRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.MOVE_PROTECTION: 'MOVE_PROTECTION'>, trade_ref='trd_01JA0000000000000000000000', target_ref='NONE', trigger_ref='event:0', leg=0, order_kind=None, entry_price=None, time_in_force=None, sizing=None, reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('100.27'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>), take_profits=(), trailing=None), invalidation_price=None, timeframe=<Timeframe.H1: '1h'>, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2.0'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref=None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1760003600000000000), state_ver=0, step=ManageStep(action=<ManageAction.TIGHTEN_STOP: 'TIGHTEN_STOP'>, reason=<ManageReason.BREAK_EVEN: 'BREAK_EVEN'>, category=None, style=<ExitStyle.STOP_MARKET: 'STOP_MARKET'>, stop=Decimal('100.27'), quantity=Decimal('10.000'), activate_price=None, callback_rate=None), event_ref='event:0', created_ns=1760003600000000000, source='SYSTEM')])
+E        +    where [ManagementRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.MOVE_PROTECTION: 'MOVE_PROTECTION'>, trade_ref='trd_01JA0000000000000000000000', target_ref='NONE', trigger_ref='event:0', leg=0, order_kind=None, entry_price=None, time_in_force=None, sizing=None, reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('100.27'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>), take_profits=(), trailing=None), invalidation_price=None, timeframe=<Timeframe.H1: '1h'>, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2.0'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref=None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1760003600000000000), state_ver=0, step=ManageStep(action=<ManageAction.TIGHTEN_STOP: 'TIGHTEN_STOP'>, reason=<ManageReason.BREAK_EVEN: 'BREAK_EVEN'>, category=None, style=<ExitStyle.STOP_MARKET: 'STOP_MARKET'>, stop=Decimal('100.27'), quantity=Decimal('10.000'), activate_price=None, callback_rate=None), event_ref='event:0', created_ns=1760003600000000000, source='SYSTEM'), ManagementRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.MOVE_PROTECTION: 'MOVE_PROTECTION'>, trade_ref='trd_01JA0000000000000000000000', target_ref='NONE', trigger_ref='event:0', leg=0, order_kind=None, entry_price=None, time_in_force=None, sizing=None, reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('100.27'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>), take_profits=(), trailing=None), invalidation_price=None, timeframe=<Timeframe.H1: '1h'>, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2.0'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref=None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1760003600000000000), state_ver=0, step=ManageStep(action=<ManageAction.TIGHTEN_STOP: 'TIGHTEN_STOP'>, reason=<ManageReason.BREAK_EVEN: 'BREAK_EVEN'>, category=None, style=<ExitStyle.STOP_MARKET: 'STOP_MARKET'>, stop=Decimal('100.27'), quantity=Decimal('10.000'), activate_price=None, callback_rate=None), event_ref='event:0', created_ns=1760003600000000000, source='SYSTEM')] = <tests.unit.position.test_manager_runtime._Execution object at 0x7abef130c550>.calls
+
+tests/unit/position/test_manager_runtime.py:242: AssertionError
+_____ test_confirmed_stop_commits_then_rate_limit_and_state_version_apply ______
+
+    def test_confirmed_stop_commits_then_rate_limit_and_state_version_apply() -> None:
+        async def scenario() -> None:
+            manager, clock, _, execution, _ = _runtime()
+            await manager.open(_trade())
+            await manager.handle(_event())
+            command = execution.calls[0]
+            result = await manager.progress(
+                TRADE_ID,
+                ExecutionProgress(
+                    intent_id=command.intent.intent_id,
+                    sequence=1,
+                    state=DispatchState.COMPLETED,
+                    confirmed_stop=D("100.27"),
+                ),
+            )
+            assert result.state.stop == D("100.27")
+            assert result.state.state_ver == 1
+            assert not result.pending
+            clock.now += NS_PER_S
+            result = await manager.handle(
+                _event(sequence=1, kind=EventKind.CLOSED_BAR, mark="106", version=1)
+            )
+            assert all(c.step.action is not ManageAction.TIGHTEN_STOP for c in execution.calls[1:])
+            assert result.trade.profile.stop == D(98)
+            assert result.state.stop == D("100.27")
+    
+>       asyncio.run(scenario())
+
+tests/unit/position/test_manager_runtime.py:282: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def scenario() -> None:
+        manager, clock, _, execution, _ = _runtime()
+        await manager.open(_trade())
+        await manager.handle(_event())
+        command = execution.calls[0]
+        result = await manager.progress(
+            TRADE_ID,
+            ExecutionProgress(
+                intent_id=command.intent.intent_id,
+                sequence=1,
+                state=DispatchState.COMPLETED,
+                confirmed_stop=D("100.27"),
+            ),
+        )
+        assert result.state.stop == D("100.27")
+        assert result.state.state_ver == 1
+        assert not result.pending
+        clock.now += NS_PER_S
+        result = await manager.handle(
+            _event(sequence=1, kind=EventKind.CLOSED_BAR, mark="106", version=1)
+        )
+>       assert all(c.step.action is not ManageAction.TIGHTEN_STOP for c in execution.calls[1:])
+E       assert False
+E        +  where False = all(<generator object test_confirmed_stop_commits_then_rate_limit_and_state_version_apply.<locals>.scenario.<locals>.<genexpr> at 0x7abef0a493c0>)
+
+tests/unit/position/test_manager_runtime.py:278: AssertionError
+____________ test_duplicate_event_and_pending_action_never_resubmit ____________
+
+    def test_duplicate_event_and_pending_action_never_resubmit() -> None:
+        async def scenario() -> None:
+            manager, _, risk, execution, journal = _runtime()
+            await manager.open(_trade())
+            first = await manager.handle(_event())
+            assert await manager.handle(_event()) == first
+            await manager.handle(_event(sequence=1))
+            assert len(execution.calls) == len(risk.calls) == 1
+            assert journal.rows[TRADE_ID].event_sequence == 1
+    
+>       asyncio.run(scenario())
+
+tests/unit/position/test_manager_runtime.py:295: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def scenario() -> None:
+        manager, _, risk, execution, journal = _runtime()
+        await manager.open(_trade())
+        first = await manager.handle(_event())
+        assert await manager.handle(_event()) == first
+        await manager.handle(_event(sequence=1))
+>       assert len(execution.calls) == len(risk.calls) == 1
+E       AssertionError: assert 3 == 1
+E        +  where 3 = len([TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.MOVE_PROTECTION: 'MOVE_PROTECTION'>, trade_ref='trd_01JA0000000000000000000000', target_ref='NONE', trigger_ref='event:0', leg=0, order_kind=None, entry_price=None, time_in_force=None, sizing=None, reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('100.27'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>), take_profits=(), trailing=None), invalidation_price=None, timeframe=<Timeframe.H1: '1h'>, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2.0'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref=None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1760003600000000000), TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.MOVE_PROTECTION: 'MOVE_PROTECTION'>, trade_ref='trd_01JA0000000000000000000000', target_ref='NONE', trigger_ref='event:0', leg=0, order_kind=None, entry_price=None, time_in_force=None, sizing=None, reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('100.27'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>), take_profits=(), trailing=None), invalidation_price=None, timeframe=<Timeframe.H1: '1h'>, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2.0'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref=None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1760003600000000000), TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.MOVE_PROTECTION: 'MOVE_PROTECTION'>, trade_ref='trd_01JA0000000000000000000000', target_ref='NONE', trigger_ref='event:1', leg=0, order_kind=None, entry_price=None, time_in_force=None, sizing=None, reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('98'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>), take_profits=(), trailing=TrailingSpec(activation_price=Decimal('103'), callback_rate=Decimal('0.044'))), invalidation_price=None, timeframe=<Timeframe.H1: '1h'>, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2.0'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref=None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1760003600000000000)])
+E        +    where [TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.MOVE_PROTECTION: 'MOVE_PROTECTION'>, trade_ref='trd_01JA0000000000000000000000', target_ref='NONE', trigger_ref='event:0', leg=0, order_kind=None, entry_price=None, time_in_force=None, sizing=None, reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('100.27'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>), take_profits=(), trailing=None), invalidation_price=None, timeframe=<Timeframe.H1: '1h'>, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2.0'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref=None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1760003600000000000), TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.MOVE_PROTECTION: 'MOVE_PROTECTION'>, trade_ref='trd_01JA0000000000000000000000', target_ref='NONE', trigger_ref='event:0', leg=0, order_kind=None, entry_price=None, time_in_force=None, sizing=None, reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('100.27'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>), take_profits=(), trailing=None), invalidation_price=None, timeframe=<Timeframe.H1: '1h'>, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2.0'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref=None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1760003600000000000), TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.MOVE_PROTECTION: 'MOVE_PROTECTION'>, trade_ref='trd_01JA0000000000000000000000', target_ref='NONE', trigger_ref='event:1', leg=0, order_kind=None, entry_price=None, time_in_force=None, sizing=None, reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('98'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>), take_profits=(), trailing=TrailingSpec(activation_price=Decimal('103'), callback_rate=Decimal('0.044'))), invalidation_price=None, timeframe=<Timeframe.H1: '1h'>, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2.0'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref=None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1760003600000000000)] = <tests.unit.position.test_manager_runtime._Risk object at 0x7abef132cfc0>.calls
+
+tests/unit/position/test_manager_runtime.py:292: AssertionError
+___________ test_rejected_risk_result_is_journalled_without_dispatch ___________
+
+self = <trader.positions.manager.PositionManager object at 0x7abef129b050>
+record = ManagementRecord(trade=ManagedTrade(trade_ref='trd_01JA0000000000000000000000', entry=TradeIntent(book=<RiskBook.PAPER...alse, availability=<ExecutionAvailability.ACTIVE: 'ACTIVE'>, last_stop_move_ns=None, last_clock_ns=1760003600000000000)
+intent_id = 'ti_AQ8RDVDN5QJA4TBSWKVPSVCPS0'
+
+    async def _submit(self, record: ManagementRecord, intent_id: str) -> ManagementRecord:
+>       pending = next(p for p in record.pending if p.command.intent.intent_id == intent_id)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       StopIteration
+
+src/trader/positions/manager.py:545: StopIteration
+
+The above exception was the direct cause of the following exception:
+
+    def test_rejected_risk_result_is_journalled_without_dispatch() -> None:
+        async def scenario() -> None:
+            manager, _, risk, execution, _ = _runtime()
+            risk.reject = True
+            await manager.open(_trade())
+            result = await manager.handle(_event())
+            assert not execution.calls
+            assert not result.pending
+            assert result.completed_ids == (risk.calls[0].intent_id,)
+            assert result.state.stop == D(98)
+    
+>       asyncio.run(scenario())
+
+tests/unit/position/test_manager_runtime.py:339: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/position/test_manager_runtime.py:333: in scenario
+    result = await manager.handle(_event())
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.positions.manager.PositionManager object at 0x7abef129b050>
+event = ManagementEvent(trade_ref='trd_01JA0000000000000000000000', sequence=0, event_ref='event:0', kind=<EventKind.MARK: 'MA...educe=None, liquidation=None, entry_working=False), availability=<ExecutionAvailability.ACTIVE: 'ACTIVE'>, review=None)
+
+    async def handle(self, event: ManagementEvent) -> ManagementRecord:
+        """Evaluate code plus an optional review, persist, then dispatch through P5."""
+        event = deepcopy(replace(event))
+        async with self._lock(event.trade_ref):
+            record = self._load(event.trade_ref)
+            if event.sequence <= record.event_sequence or record.closed:
+                return deepcopy(record)
+            now = self._clock.corrected_utc_ns()
+            _whole(now, "exchange time")
+            if now < record.last_clock_ns or event.facts.now_ns > now:
+                raise ValueError("regressed exchange clock or future market facts")
+            if event.expected_state_ver != record.state.state_ver:
+                raise ValueError("a management event belongs to an old position version")
+            if (
+                record.trade.entry.venue is ContractVenue.KRAKEN_PF
+                and event.facts.funding is not None
+            ):
+                raise ValueError("continuous hourly funding requires the KR PM6 facts kernel")
+            facts = replace(event.facts, now_ns=now, bar_closed=event.kind is EventKind.CLOSED_BAR)
+            with localcontext(Context(prec=4 * DECIMAL_MAX_DIGITS, traps=[Inexact])):
+                state = observe_mark(record.state, record.trade.profile, mark=facts.mark, at_ns=now)
+                availability = event.availability
+                if event.kind in {EventKind.PROTECTION_MISSING, EventKind.STOP_TRIGGERED}:
+                    availability = ExecutionAvailability.EMERGENCY
+                decision = None
+                commands: list[PendingAction] = []
+                if availability is ExecutionAvailability.ACTIVE:
+                    decision = manage_merge(
+                        decide_manage(record.trade.profile, state, facts, record.trade.filters),
+                        event.review,
+                        profile=record.trade.profile,
+                        state=state,
+                        facts=facts,
+                        filters=record.trade.filters,
+                    )
+                    commands = self._prepare(record, state, event, decision, now)
+            record = self._save(
+                record,
+                replace(
+                    record,
+                    state=state,
+                    event_sequence=event.sequence,
+                    event_ref=event.event_ref,
+                    decision=decision,
+                    pending=(*record.pending, *commands),
+                    availability=availability,
+                    wind_down=record.wind_down or event.kind is EventKind.LIVE_STOPPED,
+                    last_clock_ns=now,
+                ),
+            )
+            for pending in commands:
+>               record = await self._submit(record, pending.command.intent.intent_id)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               RuntimeError: coroutine raised StopIteration
+
+src/trader/positions/manager.py:506: RuntimeError
+_____ test_lost_response_recovery_queries_status_without_guessing_not_sent _____
+
+    def test_lost_response_recovery_queries_status_without_guessing_not_sent() -> None:
+        async def scenario() -> None:
+            manager, clock, risk, execution, journal = _runtime()
+            await manager.open(_trade())
+            execution.lost = True
+            with pytest.raises(OSError, match="lost response"):
+                await manager.handle(_event())
+            intent_id = execution.calls[0].intent.intent_id
+            recovered = PositionManager(
+                clock=clock,
+                risk=risk,
+                execution=execution,
+                journal=journal,
+                stop_interval_ns=INTERVAL_NS,
+            )
+            result = await recovered.recover(TRADE_ID)
+            assert execution.queries == [intent_id]
+            assert len(execution.calls) == 1
+            assert result.pending[0].state is DispatchState.UNKNOWN
+            execution.reply = ExecutionProgress(
+                intent_id=intent_id,
+                sequence=2,
+                state=DispatchState.COMPLETED,
+                confirmed_stop=D("100.27"),
+            )
+            result = await recovered.recover(TRADE_ID)
+            assert result.state.stop == D("100.27")
+            assert not result.pending
+            assert len(execution.calls) == 1
+    
+>       asyncio.run(scenario())
+
+tests/unit/position/test_manager_runtime.py:372: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def scenario() -> None:
+        manager, clock, risk, execution, journal = _runtime()
+        await manager.open(_trade())
+        execution.lost = True
+        with pytest.raises(OSError, match="lost response"):
+            await manager.handle(_event())
+        intent_id = execution.calls[0].intent.intent_id
+        recovered = PositionManager(
+            clock=clock,
+            risk=risk,
+            execution=execution,
+            journal=journal,
+            stop_interval_ns=INTERVAL_NS,
+        )
+        result = await recovered.recover(TRADE_ID)
+>       assert execution.queries == [intent_id]
+E       AssertionError: assert ['ti_AQ8RDVDN5QJA4TBSWKVPSVCPS0', 'ti_AQ8RDVDN5QJA4TBSWKVPSVCPS0'] == ['ti_AQ8RDVDN5QJA4TBSWKVPSVCPS0']
+E         
+E         Left contains one more item: 'ti_AQ8RDVDN5QJA4TBSWKVPSVCPS0'
+E         
+E         Full diff:
+E           [
+E               'ti_AQ8RDVDN5QJA4TBSWKVPSVCPS0',
+E         +     'ti_AQ8RDVDN5QJA4TBSWKVPSVCPS0',
+E           ]
+
+tests/unit/position/test_manager_runtime.py:358: AssertionError
+__________ test_only_proven_not_sent_allows_same_id_retry_after_crash __________
+
+self = <trader.positions.manager.PositionManager object at 0x7abef12a4210>
+record = ManagementRecord(trade=ManagedTrade(trade_ref='trd_01JA0000000000000000000000', entry=TradeIntent(book=<RiskBook.PAPER...alse, availability=<ExecutionAvailability.ACTIVE: 'ACTIVE'>, last_stop_move_ns=None, last_clock_ns=1760003600000000000)
+intent_id = 'ti_AQ8RDVDN5QJA4TBSWKVPSVCPS0'
+
+    async def _submit(self, record: ManagementRecord, intent_id: str) -> ManagementRecord:
+>       pending = next(p for p in record.pending if p.command.intent.intent_id == intent_id)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       StopIteration
+
+src/trader/positions/manager.py:545: StopIteration
+
+The above exception was the direct cause of the following exception:
+
+    def test_only_proven_not_sent_allows_same_id_retry_after_crash() -> None:
+        async def scenario() -> None:
+            manager, _, _, execution, _ = _runtime()
+            await manager.open(_trade())
+            execution.lost = True
+            with pytest.raises(OSError, match="lost response"):
+                await manager.handle(_event())
+            intent_id = execution.calls[0].intent.intent_id
+            execution.lost = False
+            execution.reply = ExecutionProgress(
+                intent_id=intent_id, sequence=1, state=DispatchState.NOT_SENT
+            )
+            result = await manager.recover(TRADE_ID)
+            assert execution.queries == [intent_id]
+            assert [c.intent.intent_id for c in execution.calls] == [intent_id, intent_id]
+            assert not result.pending
+    
+>       asyncio.run(scenario())
+
+tests/unit/position/test_manager_runtime.py:392: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/position/test_manager_runtime.py:387: in scenario
+    result = await manager.recover(TRADE_ID)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <trader.positions.manager.PositionManager object at 0x7abef12a4210>
+trade_ref = 'trd_01JA0000000000000000000000'
+
+    async def recover(self, trade_ref: str) -> ManagementRecord:
+        """Read status first; only proven NOT_SENT permits same-id idempotent retry."""
+        async with self._lock(trade_ref):
+            record = self._load(trade_ref)
+            for old in tuple(record.pending):
+                intent_id = old.command.intent.intent_id
+                progress = await self._execution.status(intent_id)
+                if progress.intent_id != intent_id:
+                    raise ValueError("status answered a different intent")
+                if progress.state is DispatchState.NOT_SENT:
+                    if (
+                        old.state is DispatchState.ACKNOWLEDGED
+                        or old.cumulative_filled
+                        or progress.cumulative_filled
+                        or progress.confirmed_stop is not None
+                        or progress.confirmed_trail
+                    ):
+                        raise ValueError("NOT_SENT contradicts observed effects")
+                    if old.command.state_ver != record.state.state_ver or record.closed:
+                        record = self._apply(record, progress)
+                    elif record.availability is ExecutionAvailability.ACTIVE:
+>                       record = await self._submit(record, intent_id)
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E                       RuntimeError: coroutine raised StopIteration
+
+src/trader/positions/manager.py:697: RuntimeError
+________________ test_ack_cannot_later_be_treated_as_never_sent ________________
+
+    def test_ack_cannot_later_be_treated_as_never_sent() -> None:
+        async def scenario() -> None:
+            manager, _, _, execution, _ = _runtime()
+            await manager.open(_trade())
+            await manager.handle(_event())
+            execution.reply = ExecutionProgress(
+                intent_id=execution.calls[0].intent.intent_id, sequence=1, state=DispatchState.NOT_SENT
+            )
+            with pytest.raises(ValueError, match="contradicts"):
+                await manager.recover(TRADE_ID)
+            assert len(execution.calls) == 1
+    
+>       asyncio.run(scenario())
+
+tests/unit/position/test_manager_runtime.py:407: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def scenario() -> None:
+        manager, _, _, execution, _ = _runtime()
+        await manager.open(_trade())
+        await manager.handle(_event())
+        execution.reply = ExecutionProgress(
+            intent_id=execution.calls[0].intent.intent_id, sequence=1, state=DispatchState.NOT_SENT
+        )
+        with pytest.raises(ValueError, match="contradicts"):
+            await manager.recover(TRADE_ID)
+>       assert len(execution.calls) == 1
+E       AssertionError: assert 2 == 1
+E        +  where 2 = len([ManagementRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.MOVE_PROTECTION: 'MOVE_PROTECTION'>, trade_ref='trd_01JA0000000000000000000000', target_ref='NONE', trigger_ref='event:0', leg=0, order_kind=None, entry_price=None, time_in_force=None, sizing=None, reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('100.27'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>), take_profits=(), trailing=None), invalidation_price=None, timeframe=<Timeframe.H1: '1h'>, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2.0'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref=None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1760003600000000000), state_ver=0, step=ManageStep(action=<ManageAction.TIGHTEN_STOP: 'TIGHTEN_STOP'>, reason=<ManageReason.BREAK_EVEN: 'BREAK_EVEN'>, category=None, style=<ExitStyle.STOP_MARKET: 'STOP_MARKET'>, stop=Decimal('100.27'), quantity=Decimal('10.000'), activate_price=None, callback_rate=None), event_ref='event:0', created_ns=1760003600000000000, source='SYSTEM'), ManagementRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.MOVE_PROTECTION: 'MOVE_PROTECTION'>, trade_ref='trd_01JA0000000000000000000000', target_ref='NONE', trigger_ref='event:0', leg=0, order_kind=None, entry_price=None, time_in_force=None, sizing=None, reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('100.27'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>), take_profits=(), trailing=None), invalidation_price=None, timeframe=<Timeframe.H1: '1h'>, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2.0'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref=None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1760003600000000000), state_ver=0, step=ManageStep(action=<ManageAction.TIGHTEN_STOP: 'TIGHTEN_STOP'>, reason=<ManageReason.BREAK_EVEN: 'BREAK_EVEN'>, category=None, style=<ExitStyle.STOP_MARKET: 'STOP_MARKET'>, stop=Decimal('100.27'), quantity=Decimal('10.000'), activate_price=None, callback_rate=None), event_ref='event:0', created_ns=1760003600000000000, source='SYSTEM')])
+E        +    where [ManagementRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.MOVE_PROTECTION: 'MOVE_PROTECTION'>, trade_ref='trd_01JA0000000000000000000000', target_ref='NONE', trigger_ref='event:0', leg=0, order_kind=None, entry_price=None, time_in_force=None, sizing=None, reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('100.27'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>), take_profits=(), trailing=None), invalidation_price=None, timeframe=<Timeframe.H1: '1h'>, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2.0'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref=None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1760003600000000000), state_ver=0, step=ManageStep(action=<ManageAction.TIGHTEN_STOP: 'TIGHTEN_STOP'>, reason=<ManageReason.BREAK_EVEN: 'BREAK_EVEN'>, category=None, style=<ExitStyle.STOP_MARKET: 'STOP_MARKET'>, stop=Decimal('100.27'), quantity=Decimal('10.000'), activate_price=None, callback_rate=None), event_ref='event:0', created_ns=1760003600000000000, source='SYSTEM'), ManagementRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.MOVE_PROTECTION: 'MOVE_PROTECTION'>, trade_ref='trd_01JA0000000000000000000000', target_ref='NONE', trigger_ref='event:0', leg=0, order_kind=None, entry_price=None, time_in_force=None, sizing=None, reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('100.27'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>), take_profits=(), trailing=None), invalidation_price=None, timeframe=<Timeframe.H1: '1h'>, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2.0'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref=None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1760003600000000000), state_ver=0, step=ManageStep(action=<ManageAction.TIGHTEN_STOP: 'TIGHTEN_STOP'>, reason=<ManageReason.BREAK_EVEN: 'BREAK_EVEN'>, category=None, style=<ExitStyle.STOP_MARKET: 'STOP_MARKET'>, stop=Decimal('100.27'), quantity=Decimal('10.000'), activate_price=None, callback_rate=None), event_ref='event:0', created_ns=1760003600000000000, source='SYSTEM')] = <tests.unit.position.test_manager_runtime._Execution object at 0x7abef12bb850>.calls
+
+tests/unit/position/test_manager_runtime.py:405: AssertionError
+__________ test_only_closed_bar_enables_chandelier_fixed_stop_remains __________
+
+    def test_only_closed_bar_enables_chandelier_fixed_stop_remains() -> None:
+        async def scenario() -> None:
+            manager, _, _, execution, _ = _runtime()
+            await manager.open(_trade())
+            await manager.handle(_event(mark="106"))
+            moves = [c for c in execution.calls if c.step.action is ManageAction.TIGHTEN_STOP]
+            assert moves[0].step.stop == D("100.27")
+            # Independent trade/run: the same facts on a closed-bar trigger yield the OP15 chandelier.
+            other, _, _, other_execution, _ = _runtime()
+            await other.open(_trade())
+            await other.handle(_event(kind=EventKind.CLOSED_BAR, mark="106"))
+            moves = [c for c in other_execution.calls if c.step.action is ManageAction.TIGHTEN_STOP]
+            assert moves[0].step.stop == D("101.50")
+            trails = [c for c in other_execution.calls if c.step.action is ManageAction.ADD_TRAIL]
+            assert len(trails) == 1
+            assert trails[0].intent.protection is not None
+            assert trails[0].intent.protection.stop is not None
+            assert trails[0].intent.protection.stop.trigger_price == D(98)
+            assert other.snapshot(TRADE_ID).state.stop == D(98)
+    
+>       asyncio.run(scenario())
+
+tests/unit/position/test_manager_runtime.py:547: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def scenario() -> None:
+        manager, _, _, execution, _ = _runtime()
+        await manager.open(_trade())
+        await manager.handle(_event(mark="106"))
+        moves = [c for c in execution.calls if c.step.action is ManageAction.TIGHTEN_STOP]
+        assert moves[0].step.stop == D("100.27")
+        # Independent trade/run: the same facts on a closed-bar trigger yield the OP15 chandelier.
+        other, _, _, other_execution, _ = _runtime()
+        await other.open(_trade())
+        await other.handle(_event(kind=EventKind.CLOSED_BAR, mark="106"))
+        moves = [c for c in other_execution.calls if c.step.action is ManageAction.TIGHTEN_STOP]
+        assert moves[0].step.stop == D("101.50")
+        trails = [c for c in other_execution.calls if c.step.action is ManageAction.ADD_TRAIL]
+>       assert len(trails) == 1
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+tests/unit/position/test_manager_runtime.py:541: AssertionError
+_________ test_invalid_adoption_is_refused_by_native_contract[manual] __________
+
+case = 'manual'
+
+    @pytest.mark.parametrize("case", ["manual", "direction", "stop", "bad_trade"])
+    def test_invalid_adoption_is_refused_by_native_contract(case: str) -> None:
+        trade = _trade()
+        with pytest.raises(ValueError, match=r"manual|directions|risk stop|actual trade"):
+>           _invalid_trade(trade, case)
+
+tests/unit/position/test_manager_runtime.py:647: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/position/test_manager_runtime.py:652: in _invalid_trade
+    return replace(trade, entry=trade.entry.model_copy(update={"origin": "MANUAL"}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:9: in __init__
+    ???
+src/trader/positions/manager.py:140: in __post_init__
+    entry = TradeIntent.model_validate(self.entry.model_dump(mode="json"))
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin='MANUAL', strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id=...s=(), families=(), excluded_symbols=(), sides=(<PositionDirection.LONG: 'LONG'>,)), created_utc_ns=1759999999999999999)
+mode = 'json', include = None, exclude = None, context = None, by_alias = None
+exclude_unset = False, exclude_defaults = False, exclude_none = False
+exclude_computed_fields = False, round_trip = False, warnings = True
+fallback = None, serialize_as_any = False, polymorphic_serialization = None
+
+    def model_dump(
+        self,
+        *,
+        mode: Literal['json', 'python'] | str = 'python',
+        include: IncEx | None = None,
+        exclude: IncEx | None = None,
+        context: Any | None = None,
+        by_alias: bool | None = None,
+        exclude_unset: bool = False,
+        exclude_defaults: bool = False,
+        exclude_none: bool = False,
+        exclude_computed_fields: bool = False,
+        round_trip: bool = False,
+        warnings: bool | Literal['none', 'warn', 'error'] = True,
+        fallback: Callable[[Any], Any] | None = None,
+        serialize_as_any: bool = False,
+        polymorphic_serialization: bool | None = None,
+    ) -> dict[str, Any]:
+        """!!! abstract "Usage Documentation"
+            [`model_dump`](../concepts/serialization.md#python-mode)
+    
+        Generate a dictionary representation of the model, optionally specifying which fields to include or exclude.
+    
+        Args:
+            mode: The mode in which `to_python` should run.
+                If mode is 'json', the output will only contain JSON serializable types.
+                If mode is 'python', the output may contain non-JSON-serializable Python objects.
+            include: A set of fields to include in the output.
+            exclude: A set of fields to exclude from the output.
+            context: Additional context to pass to the serializer.
+            by_alias: Whether to use the field's alias in the dictionary key if defined.
+            exclude_unset: Whether to exclude fields that have not been explicitly set.
+            exclude_defaults: Whether to exclude fields that are set to their default value.
+            exclude_none: Whether to exclude fields that have a value of `None`.
+            exclude_computed_fields: Whether to exclude computed fields.
+                While this can be useful for round-tripping, it is usually recommended to use the dedicated
+                `round_trip` parameter instead.
+            round_trip: If True, dumped values should be valid as input for non-idempotent types such as Json[T].
+            warnings: How to handle serialization errors. False/"none" ignores them, True/"warn" logs errors,
+                "error" raises a [`PydanticSerializationError`][pydantic_core.PydanticSerializationError].
+            fallback: A function to call when an unknown value is encountered. If not provided,
+                a [`PydanticSerializationError`][pydantic_core.PydanticSerializationError] error is raised.
+            serialize_as_any: Whether to serialize fields with duck-typing serialization behavior.
+            polymorphic_serialization: Whether to use model and dataclass polymorphic serialization for this call.
+    
+        Returns:
+            A dictionary representation of the model.
+        """
+>       return self.__pydantic_serializer__.to_python(
+            self,
+            mode=mode,
+            by_alias=by_alias,
+            include=include,
+            exclude=exclude,
+            context=context,
+            exclude_unset=exclude_unset,
+            exclude_defaults=exclude_defaults,
+            exclude_none=exclude_none,
+            exclude_computed_fields=exclude_computed_fields,
+            round_trip=round_trip,
+            warnings=warnings,
+            fallback=fallback,
+            serialize_as_any=serialize_as_any,
+            polymorphic_serialization=polymorphic_serialization,
+        )
+E       UserWarning: Pydantic serializer warnings:
+E         PydanticSerializationUnexpectedValue(Expected `enum` - serialized value may not be as expected [field_name='origin', input_value='MANUAL', input_type=str])
+
+/opt/venv/lib/python3.14/site-packages/pydantic/main.py:475: UserWarning
+________ test_invalid_adoption_is_refused_by_native_contract[direction] ________
+
+case = 'direction'
+
+    @pytest.mark.parametrize("case", ["manual", "direction", "stop", "bad_trade"])
+    def test_invalid_adoption_is_refused_by_native_contract(case: str) -> None:
+        trade = _trade()
+        with pytest.raises(ValueError, match=r"manual|directions|risk stop|actual trade"):
+>           _invalid_trade(trade, case)
+
+tests/unit/position/test_manager_runtime.py:647: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/position/test_manager_runtime.py:654: in _invalid_trade
+    return replace(trade, entry=trade.entry.model_copy(update={"action": "ENTER_SHORT"}))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:9: in __init__
+    ???
+src/trader/positions/manager.py:140: in __post_init__
+    entry = TradeIntent.model_validate(self.entry.model_dump(mode="json"))
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22...s=(), families=(), excluded_symbols=(), sides=(<PositionDirection.LONG: 'LONG'>,)), created_utc_ns=1759999999999999999)
+mode = 'json', include = None, exclude = None, context = None, by_alias = None
+exclude_unset = False, exclude_defaults = False, exclude_none = False
+exclude_computed_fields = False, round_trip = False, warnings = True
+fallback = None, serialize_as_any = False, polymorphic_serialization = None
+
+    def model_dump(
+        self,
+        *,
+        mode: Literal['json', 'python'] | str = 'python',
+        include: IncEx | None = None,
+        exclude: IncEx | None = None,
+        context: Any | None = None,
+        by_alias: bool | None = None,
+        exclude_unset: bool = False,
+        exclude_defaults: bool = False,
+        exclude_none: bool = False,
+        exclude_computed_fields: bool = False,
+        round_trip: bool = False,
+        warnings: bool | Literal['none', 'warn', 'error'] = True,
+        fallback: Callable[[Any], Any] | None = None,
+        serialize_as_any: bool = False,
+        polymorphic_serialization: bool | None = None,
+    ) -> dict[str, Any]:
+        """!!! abstract "Usage Documentation"
+            [`model_dump`](../concepts/serialization.md#python-mode)
+    
+        Generate a dictionary representation of the model, optionally specifying which fields to include or exclude.
+    
+        Args:
+            mode: The mode in which `to_python` should run.
+                If mode is 'json', the output will only contain JSON serializable types.
+                If mode is 'python', the output may contain non-JSON-serializable Python objects.
+            include: A set of fields to include in the output.
+            exclude: A set of fields to exclude from the output.
+            context: Additional context to pass to the serializer.
+            by_alias: Whether to use the field's alias in the dictionary key if defined.
+            exclude_unset: Whether to exclude fields that have not been explicitly set.
+            exclude_defaults: Whether to exclude fields that are set to their default value.
+            exclude_none: Whether to exclude fields that have a value of `None`.
+            exclude_computed_fields: Whether to exclude computed fields.
+                While this can be useful for round-tripping, it is usually recommended to use the dedicated
+                `round_trip` parameter instead.
+            round_trip: If True, dumped values should be valid as input for non-idempotent types such as Json[T].
+            warnings: How to handle serialization errors. False/"none" ignores them, True/"warn" logs errors,
+                "error" raises a [`PydanticSerializationError`][pydantic_core.PydanticSerializationError].
+            fallback: A function to call when an unknown value is encountered. If not provided,
+                a [`PydanticSerializationError`][pydantic_core.PydanticSerializationError] error is raised.
+            serialize_as_any: Whether to serialize fields with duck-typing serialization behavior.
+            polymorphic_serialization: Whether to use model and dataclass polymorphic serialization for this call.
+    
+        Returns:
+            A dictionary representation of the model.
+        """
+>       return self.__pydantic_serializer__.to_python(
+            self,
+            mode=mode,
+            by_alias=by_alias,
+            include=include,
+            exclude=exclude,
+            context=context,
+            exclude_unset=exclude_unset,
+            exclude_defaults=exclude_defaults,
+            exclude_none=exclude_none,
+            exclude_computed_fields=exclude_computed_fields,
+            round_trip=round_trip,
+            warnings=warnings,
+            fallback=fallback,
+            serialize_as_any=serialize_as_any,
+            polymorphic_serialization=polymorphic_serialization,
+        )
+E       UserWarning: Pydantic serializer warnings:
+E         PydanticSerializationUnexpectedValue(Expected `enum` - serialized value may not be as expected [field_name='action', input_value='ENTER_SHORT', input_type=str])
+
+/opt/venv/lib/python3.14/site-packages/pydantic/main.py:475: UserWarning
+________ test_concurrent_duplicate_deliveries_have_one_durable_dispatch ________
+
+    def test_concurrent_duplicate_deliveries_have_one_durable_dispatch() -> None:
+        async def scenario() -> None:
+            manager, _, risk, execution, _ = _runtime()
+            await manager.open(_trade())
+            first, second = await asyncio.gather(manager.handle(_event()), manager.handle(_event()))
+            assert first == second
+            assert len(risk.calls) == 1
+            assert len(execution.calls) == 1
+    
+>       asyncio.run(scenario())
+
+tests/unit/position/test_manager_runtime.py:726: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def scenario() -> None:
+        manager, _, risk, execution, _ = _runtime()
+        await manager.open(_trade())
+        first, second = await asyncio.gather(manager.handle(_event()), manager.handle(_event()))
+        assert first == second
+>       assert len(risk.calls) == 1
+E       AssertionError: assert 2 == 1
+E        +  where 2 = len([TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.MOVE_PROTECTION: 'MOVE_PROTECTION'>, trade_ref='trd_01JA0000000000000000000000', target_ref='NONE', trigger_ref='event:0', leg=0, order_kind=None, entry_price=None, time_in_force=None, sizing=None, reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('100.27'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>), take_profits=(), trailing=None), invalidation_price=None, timeframe=<Timeframe.H1: '1h'>, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2.0'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref=None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1760003600000000000), TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.MOVE_PROTECTION: 'MOVE_PROTECTION'>, trade_ref='trd_01JA0000000000000000000000', target_ref='NONE', trigger_ref='event:0', leg=0, order_kind=None, entry_price=None, time_in_force=None, sizing=None, reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('100.27'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>), take_profits=(), trailing=None), invalidation_price=None, timeframe=<Timeframe.H1: '1h'>, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2.0'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref=None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1760003600000000000)])
+E        +    where [TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.MOVE_PROTECTION: 'MOVE_PROTECTION'>, trade_ref='trd_01JA0000000000000000000000', target_ref='NONE', trigger_ref='event:0', leg=0, order_kind=None, entry_price=None, time_in_force=None, sizing=None, reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('100.27'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>), take_profits=(), trailing=None), invalidation_price=None, timeframe=<Timeframe.H1: '1h'>, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2.0'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref=None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1760003600000000000), TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.MOVE_PROTECTION: 'MOVE_PROTECTION'>, trade_ref='trd_01JA0000000000000000000000', target_ref='NONE', trigger_ref='event:0', leg=0, order_kind=None, entry_price=None, time_in_force=None, sizing=None, reduce_fraction=None, leverage_request=None, margin_type_pref=None, protection=ProtectionSpec(stop=StopSpec(trigger_price=Decimal('100.27'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>), take_profits=(), trailing=None), invalidation_price=None, timeframe=<Timeframe.H1: '1h'>, raw_confidence=Decimal('0.6'), risk_reward=Decimal('2.0'), expected_value_r=Decimal('0.3'), evidence_refs=('snp_01JC0000000000000000000000',), authority_ref=None, authority_kind=None, authority_valid_until_utc_ns=None, authority_scope=None, created_utc_ns=1760003600000000000)] = <tests.unit.position.test_manager_runtime._Risk object at 0x7abef09377e0>.calls
+
+tests/unit/position/test_manager_runtime.py:723: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/position/test_manager_runtime.py::test_prepare_before_risk_and_submit_ack_does_not_move_actual_stop
+FAILED tests/unit/position/test_manager_runtime.py::test_confirmed_stop_commits_then_rate_limit_and_state_version_apply
+FAILED tests/unit/position/test_manager_runtime.py::test_duplicate_event_and_pending_action_never_resubmit
+FAILED tests/unit/position/test_manager_runtime.py::test_rejected_risk_result_is_journalled_without_dispatch
+FAILED tests/unit/position/test_manager_runtime.py::test_lost_response_recovery_queries_status_without_guessing_not_sent
+FAILED tests/unit/position/test_manager_runtime.py::test_only_proven_not_sent_allows_same_id_retry_after_crash
+FAILED tests/unit/position/test_manager_runtime.py::test_ack_cannot_later_be_treated_as_never_sent
+FAILED tests/unit/position/test_manager_runtime.py::test_only_closed_bar_enables_chandelier_fixed_stop_remains
+FAILED tests/unit/position/test_manager_runtime.py::test_invalid_adoption_is_refused_by_native_contract[manual]
+FAILED tests/unit/position/test_manager_runtime.py::test_invalid_adoption_is_refused_by_native_contract[direction]
+FAILED tests/unit/position/test_manager_runtime.py::test_concurrent_duplicate_deliveries_have_one_durable_dispatch
+11 failed, 32 passed in 1.78s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T21:37:09.678956+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 92912, "steps": {"snapshot": {"exit": 0, "seconds": 13.6, "tail": "{\"files\": 1474, \"directories\": 154, \"skipped\": 0}", "files": 1474, "directories": 154, "skipped": 0}, "install": {"exit": 0, "seconds": 3.2, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 11, "passed": 32}, "deselected": 0, "failures": [{"id": "tests/unit/position/test_manager_runtime.py::test_prepare_before_risk_and_submit_ack_does_not_move_actual_stop", "kind": "failed", "fingerprint": "6f8804a063c78b7124802d724697e01c1078a178aca141ceabc1e97135a75174", "lines": ["E       AssertionError: assert 2 == 1", "E        +  where 2 = len([ManagementRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.MOVE_PROTECTION: 'MOVE_PROT", "E        +    where [ManagementRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.MOVE_PROTECTION: 'MOVE_PROTECTION"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_confirmed_stop_commits_then_rate_limit_and_state_version_apply", "kind": "failed", "fingerprint": "ead7cab870e58a81db62dd0b02a75a37e950c942480f8648f40a10d6e6baa0c1", "lines": ["E       assert False", "E        +  where False = all(<generator object test_confirmed_stop_commits_then_rate_limit_and_state_version_apply.<locals>.scenario.<locals>.<genexpr> at 0x?>)"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_duplicate_event_and_pending_action_never_resubmit", "kind": "failed", "fingerprint": "e3a70fac42cebb804b25a8cfb110653c021d53a2b412b84f10191b7201e167b8", "lines": ["E       AssertionError: assert 3 == 1", "E        +  where 3 = len([TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.MOVE_PROTECTION: 'MOVE_PROTECTION'>, trade_ref='trd_", "E        +    where [TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.MOVE_PROTECTION: 'MOVE_PROTECTION'>, trade_ref='trd_01JA00"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_rejected_risk_result_is_journalled_without_dispatch", "kind": "failed", "fingerprint": "47eaf4a20495787c991ddc0afe8226952441903a7be95c97fa39e4f25a0a00fd", "lines": ["E       StopIteration", "E               RuntimeError: coroutine raised StopIteration"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_lost_response_recovery_queries_status_without_guessing_not_sent", "kind": "failed", "fingerprint": "e649acd7dbb4d483c7759ced35d88f6ea534b3c769ba051c89be11e823909999", "lines": ["E       AssertionError: assert ['ti_AQ8RDVDN5QJA4TBSWKVPSVCPS0', 'ti_AQ8RDVDN5QJA4TBSWKVPSVCPS0'] == ['ti_AQ8RDVDN5QJA4TBSWKVPSVCPS0']", "E", "E         Left contains one more item: 'ti_AQ8RDVDN5QJA4TBSWKVPSVCPS0'", "E", "E         Full diff:", "E           [", "E               'ti_AQ8RDVDN5QJA4TBSWKVPSVCPS0',", "E         +     'ti_AQ8RDVDN5QJA4TBSWKVPSVCPS0',", "E           ]"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_only_proven_not_sent_allows_same_id_retry_after_crash", "kind": "failed", "fingerprint": "5b665e75824a5997610543140f5df4c251737ecdfb40e95a8df7b0e85d5081e3", "lines": ["E       StopIteration", "E                       RuntimeError: coroutine raised StopIteration"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_ack_cannot_later_be_treated_as_never_sent", "kind": "failed", "fingerprint": "6f8804a063c78b7124802d724697e01c1078a178aca141ceabc1e97135a75174", "lines": ["E       AssertionError: assert 2 == 1", "E        +  where 2 = len([ManagementRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.MOVE_PROTECTION: 'MOVE_PROT", "E        +    where [ManagementRequest(intent=TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.MOVE_PROTECTION: 'MOVE_PROTECTION"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_only_closed_bar_enables_chandelier_fixed_stop_remains", "kind": "failed", "fingerprint": "673b34e6e8694d053db98e131594d70becebe5459bb1d6e4e57f568e0623fba4", "lines": ["E       assert 0 == 1", "E        +  where 0 = len([])"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_invalid_adoption_is_refused_by_native_contract[manual]", "kind": "failed", "fingerprint": "82e980a46d706d8a6c91c94170e3ddbb8d27073da1d04c107269b3c28997f214", "lines": ["E       UserWarning: Pydantic serializer warnings:", "E         PydanticSerializationUnexpectedValue(Expected `enum` - serialized value may not be as expected [field_name='origin', input_value='MANUAL', input_type=str])"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_invalid_adoption_is_refused_by_native_contract[direction]", "kind": "failed", "fingerprint": "c602257d2cd41db015c74f249ef0add8c3a332d8c8c06b8d31ec61355740b382", "lines": ["E       UserWarning: Pydantic serializer warnings:", "E         PydanticSerializationUnexpectedValue(Expected `enum` - serialized value may not be as expected [field_name='action', input_value='ENTER_SHORT', input_type=str])"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_concurrent_duplicate_deliveries_have_one_durable_dispatch", "kind": "failed", "fingerprint": "4c688f1da3ffe4206cabf4b33ca8fb5e32888d55e4ed5756a0e51fc3ee80c152", "lines": ["E       AssertionError: assert 2 == 1", "E        +  where 2 = len([TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.MOVE_PROTECTION: 'MOVE_PROTECTION'>, trade_ref='trd_", "E        +    where [TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec_01JA0000000000000000000000', opportunity_id='opp_01JC0000000000000000000000', venue=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT', reference_symbol='BTCUSDT', action=<IntentAction.MOVE_PROTECTION: 'MOVE_PROTECTION'>, trade_ref='trd_01JA00"]}], "skips": {}}}}}

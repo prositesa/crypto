@@ -300,8 +300,19 @@ class Directory:
         rm.flat_name(name)
         self.check()
         os.mkdir(name, 0o750, dir_fd=self.fd)
-        os.chown(name, self.owner, self.group, dir_fd=self.fd, follow_symlinks=False)
-        return self.child(name)
+        created = os.stat(name, dir_fd=self.fd, follow_symlinks=False)
+        try:
+            os.chown(name, self.owner, self.group, dir_fd=self.fd, follow_symlinks=False)
+            return self.child(name)
+        except BaseException:
+            self.check()
+            current = os.stat(name, dir_fd=self.fd, follow_symlinks=False)
+            if not stat.S_ISDIR(current.st_mode) or _identity(current) != _identity(created):
+                raise ReleaseError("CLEANUP_IDENTITY_REFUSED") from None
+            # Only the directory just created here; rmdir refuses any added contents.
+            os.rmdir(name, dir_fd=self.fd)
+            os.fsync(self.fd)
+            raise
 
     def write(self, name: str, data: bytes, *, mode: int = 0o640) -> None:
         rm.flat_name(name)

@@ -459,3 +459,48 @@ def test_failed_stage_open_does_not_poison_subsequent_install(
         pass
     assert observed is not None, "failed stage creation left an inventory-poisoning orphan"
     assert observed["state"] == "STAGED"
+
+
+def test_failed_stage_chown_does_not_poison_subsequent_install(
+    root: release.Directory, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    original = release.os.chown
+    failed = False
+
+    def fail_once(path: object, uid: int, gid: int, **kwargs: object) -> None:
+        nonlocal failed
+        if isinstance(path, str) and path.startswith("stage-") and not failed:
+            failed = True
+            raise OSError(errno.EPERM, "synthetic stage-chown failure")
+        original(path, uid, gid, **kwargs)
+
+    monkeypatch.setattr(release.os, "chown", fail_once)
+    receiver = release.Receiver(root, UnitCommands(), None, None)
+    data = bundle()
+    with pytest.raises(OSError, match="synthetic stage-chown failure"):
+        receiver.install(data)
+    monkeypatch.setattr(release.os, "chown", original)
+    assert receiver.install(data)["state"] == "STAGED"
+
+
+def test_failed_create_never_removes_replacement_directory(
+    root: release.Directory, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    original = release.Directory.child
+    name = "stage-owned-creation"
+
+    def replace_then_fail(
+        directory: release.Directory, child_name: str, *, group: int | None = None
+    ) -> release.Directory:
+        if directory is root and child_name == name:
+            release.os.rename(name, "retained-original", src_dir_fd=root.fd, dst_dir_fd=root.fd)
+            release.os.mkdir(name, 0o750, dir_fd=root.fd)
+            (root.path / name / "foreign-marker").write_bytes(b"retained")
+            raise OSError(errno.EMFILE, "synthetic replacement")
+        return original(directory, child_name, group=group)
+
+    monkeypatch.setattr(release.Directory, "child", replace_then_fail)
+    with pytest.raises(release.ReleaseError, match="CLEANUP_IDENTITY_REFUSED"):
+        root.create(name)
+    assert (root.path / name / "foreign-marker").read_bytes() == b"retained"
+    assert (root.path / "retained-original").is_dir()

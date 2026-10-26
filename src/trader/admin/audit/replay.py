@@ -384,36 +384,42 @@ class JournalArchive:
 
     def _audit_once(self, action: str, identity: str, payload: dict[str, object]) -> _Prepared:
         def write(writer: WriterConnection) -> _Prepared:
-            audit = Audit(writer, self.owner.clock)
-            audit.verify()
-            rows = writer.query(
-                "SELECT seq,row_hash,ts_utc_ns,payload_json FROM audit_log "
-                "WHERE action=? AND input_ref=?",
-                (action, identity),
-            )
-            if rows:
-                if (
-                    len(rows) != 1
-                    or type(rows[0][3]) is not str
-                    or plain_object(loads_strict(rows[0][3].encode("ascii")))
-                    != plain_object(payload)
-                ):
-                    raise SinkFailureError("ARCHIVE_AUDIT_CONFLICT")
-                sequence, row_hash, timestamp = rows[0][:3]
-                if (
-                    type(sequence) is not int
-                    or type(row_hash) is not str
-                    or type(timestamp) is not int
-                ):
+            with writer.transaction():
+                audit = Audit(writer, self.owner.clock)
+                audit.verify()
+                rows = writer.query(
+                    "SELECT seq,row_hash,ts_utc_ns,payload_json FROM audit_log "
+                    "WHERE action=? AND input_ref=?",
+                    (action, identity),
+                )
+                if rows:
+                    if (
+                        len(rows) != 1
+                        or type(rows[0][3]) is not str
+                        or plain_object(loads_strict(rows[0][3].encode("ascii")))
+                        != plain_object(payload)
+                    ):
+                        raise SinkFailureError("ARCHIVE_AUDIT_CONFLICT")
+                    sequence, row_hash, timestamp = rows[0][:3]
+                    if (
+                        type(sequence) is not int
+                        or type(row_hash) is not str
+                        or type(timestamp) is not int
+                    ):
+                        raise SinkFailureError("ARCHIVE_AUDIT_KIND_REFUSED")
+                    return _Prepared(sequence, row_hash, timestamp)
+                head = audit.append_pending(
+                    action,
+                    payload,
+                    AuditContext("SYSTEM", "execution.ej_archive"),
+                    input_ref=identity,
+                )
+                row = writer.query("SELECT ts_utc_ns FROM audit_log WHERE seq=?", (head.sequence,))[
+                    0
+                ][0]
+                if type(row) is not int:
                     raise SinkFailureError("ARCHIVE_AUDIT_KIND_REFUSED")
-                return _Prepared(sequence, row_hash, timestamp)
-            head = audit.append(action, payload, AuditContext("SYSTEM", "execution.ej_archive"))
-            row = writer.query("SELECT ts_utc_ns FROM audit_log WHERE seq=?", (head.sequence,))[0][
-                0
-            ]
-            if type(row) is not int:
-                raise SinkFailureError("ARCHIVE_AUDIT_KIND_REFUSED")
-            return _Prepared(head.sequence, head.row_hash, row)
+                return _Prepared(head.sequence, head.row_hash, row)
 
         return self.owner.call(write)
 

@@ -607,3 +607,46 @@ def test_physical_writer_leaves_bounded_space_for_real_merged_line_after_record_
         assert json.loads(checked.rows[-1].payload)["state"] == "MERGED"
     finally:
         archiver.close()
+
+
+def test_archive_operation_identity_is_persisted_in_real_audit_input_reference(
+    tmp_path: Path, owner: WriterThread
+) -> None:
+    source(tmp_path)
+    directory = tmp_path / "emergency"
+    tear_source(directory)
+    first = archive(directory, owner)
+    try:
+        first.finish("boot-one.ejl")
+        rows = owner.call(
+            lambda writer: writer.query(
+                "SELECT action,input_ref FROM audit_log WHERE action IN "
+                "('EJ_TORN_CAPTURE','EJ_ARCHIVE_PREPARE','EJ_ARCHIVED') ORDER BY seq"
+            )
+        )
+        assert [row[0] for row in rows] == ["EJ_TORN_CAPTURE", "EJ_ARCHIVE_PREPARE", "EJ_ARCHIVED"]
+        refs = [row[1] for row in rows]
+        assert all(type(value) is str and len(value) == 64 for value in refs)
+        assert len(set(refs)) == 1
+        before = owner.call(lambda writer: Audit(writer, owner.clock).verify())
+        first.finish("boot-one.ejl")
+        assert owner.call(lambda writer: Audit(writer, owner.clock).verify()) == before
+    finally:
+        first.close()
+    cast("ManualClock", owner.clock).advance_ns(2 * DAY_NS)
+    later = archive(directory, owner, boot="boot-three")
+    try:
+        assert later.prune() == ("boot-one.merged.ejl",)
+        after = owner.call(lambda writer: Audit(writer, owner.clock).verify())
+        assert later.prune() == ()
+        assert owner.call(lambda writer: Audit(writer, owner.clock).verify()) == after
+        rows = owner.call(
+            lambda writer: writer.query(
+                "SELECT input_ref FROM audit_log WHERE action IN "
+                "('EJ_ARCHIVE_PRUNE_PREPARE','EJ_ARCHIVE_PRUNED') ORDER BY seq"
+            )
+        )
+        assert len(rows) == 2
+        assert all(row[0] == refs[0] for row in rows)
+    finally:
+        later.close()

@@ -171,6 +171,8 @@ def main():
         n for n in ast.parse((source / PFILE).read_bytes()).body
         if isinstance(n, ast.FunctionDef) and n.name.startswith("test_")
     ]
+    if not tests:
+        raise ValueError("whole P-file has no test functions; no run released")
     for test in tests:
         if any(isinstance(d, ast.Call) and isinstance(d.func, ast.Attribute)
                and d.func.attr == "parametrize" for d in test.decorator_list):
@@ -228,7 +230,7 @@ def main():
     expected = len(tests)
     report_ok = bool(report and report.get("exit_status") == 0
                      and report.get("outcomes") == {"passed": expected}
-                     and report.get("deselected") == 0 and not report.get("failures")
+                     and report.get("deselected") == 0 and report.get("failures") == []
                      and report.get("skips") == {})
     gate_ok = bool(gate_summary and gate_summary.get("verdict") == "GREEN"
                    and gate_summary.get("findings") == [] and native
@@ -265,3 +267,4 @@ def main():
 
 if __name__ == "__main__":
     raise SystemExit(main())
+

@@ -1,0 +1,53 @@
+{
+  "result": {
+    "head": "5c3011bb88702910a0503b6c7601eb89bf69a035",
+    "exit": 1,
+    "source_unchanged": true,
+    "log_sha256": "ea93193d982655db7b78d2be998339571e9c4fb7e0bcf2ff7e459f5ffc98ef49"
+  },
+  "report": {
+    "exit_status": 1,
+    "outcomes": {
+      "failed": 4,
+      "passed": 45
+    },
+    "deselected": 0,
+    "failures": [
+      {
+        "id": "tests/unit/learn/test_seq.py::test_one_observation_cannot_cross_cusum_even_for_fir_or_extreme_native_decimal[value0]",
+        "kind": "failed",
+        "fingerprint": "514ec59fa6eec62e2a3145fd042db26509fe7ee125222f0766d5f8fa587af386",
+        "lines": [
+          "E           decimal.Overflow: [<class 'decimal.Overflow'>]"
+        ]
+      },
+      {
+        "id": "tests/unit/learn/test_seq.py::test_one_observation_cannot_cross_cusum_even_for_fir_or_extreme_native_decimal[value1]",
+        "kind": "failed",
+        "fingerprint": "514ec59fa6eec62e2a3145fd042db26509fe7ee125222f0766d5f8fa587af386",
+        "lines": [
+          "E           decimal.Overflow: [<class 'decimal.Overflow'>]"
+        ]
+      },
+      {
+        "id": "tests/unit/learn/test_seq.py::test_impossible_native_cusum_state_is_rejected_instead_of_becoming_an_alarm",
+        "kind": "failed",
+        "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+        "lines": [
+          "E       Failed: DID NOT RAISE ValueError"
+        ]
+      },
+      {
+        "id": "tests/unit/learn/test_seq.py::test_impossible_zero_observation_eb_state_cannot_inject_winning_evidence",
+        "kind": "failed",
+        "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+        "lines": [
+          "E       Failed: DID NOT RAISE ValueError"
+        ]
+      }
+    ],
+    "skips": {}
+  },
+  "machine": "x86_64",
+  "python": "3.14.8"
+}

@@ -1,0 +1,12 @@
+tests\contract\venue\wire_facts.py:123: error: Left operand of "or" is always false  [redundant-expr]
+tests\contract\venue\fixtures.py:38: error: Argument 2 to "replace" of "Switches" has incompatible type "**dict[str, object]"; expected "Literal['ALGO', 'ORDER']"  [arg-type]
+tests\contract\venue\fixtures.py:38: error: Argument 2 to "replace" of "Switches" has incompatible type "**dict[str, object]"; expected "Literal['DOC_OMIT_QTY_REDUCE', 'ERROR_ZERO_QTY_REDUCE_TRUE']"  [arg-type]
+tests\contract\venue\fixtures.py:38: error: Argument 2 to "replace" of "Switches" has incompatible type "**dict[str, object]"; expected "bool"  [arg-type]
+tests\contract\venue\fixtures.py:38: error: Argument 2 to "replace" of "Switches" has incompatible type "**dict[str, object]"; expected "Literal['PARTIALLY_FILLED', 'EXPIRED']"  [arg-type]
+tests\contract\venue\fixtures.py:38: error: Argument 2 to "replace" of "Switches" has incompatible type "**dict[str, object]"; expected "Literal['PER_FILL', 'CUMULATIVE']"  [arg-type]
+tests\contract\venue\fixtures.py:38: error: Argument 2 to "replace" of "Switches" has incompatible type "**dict[str, object]"; expected "Literal['KEEP_ALGO', 'SYNTHETIC_CHILD']"  [arg-type]
+tests\contract\venue\fixtures.py:131: error: Argument 4 to "request" has incompatible type "**dict[str, str]"; expected "bool"  [arg-type]
+tests\contract\venue\fixtures.py:131: error: Argument 4 to "request" has incompatible type "**dict[str, str]"; expected "int"  [arg-type]
+tests\contract\venue\fixtures.py:148: error: Argument 4 to "request" has incompatible type "**dict[str, str]"; expected "bool"  [arg-type]
+tests\contract\venue\fixtures.py:148: error: Argument 4 to "request" has incompatible type "**dict[str, str]"; expected "int"  [arg-type]
+Found 11 errors in 2 files (checked 5 source files)

@@ -1,0 +1,94 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/learn/test_vocab.py tests/unit/learn/test_stats.py tests/unit/learn/test_seq.py tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract
+..........................FF..F...F..............                        [100%]
+=================================== FAILURES ===================================
+_ test_one_observation_cannot_cross_cusum_even_for_fir_or_extreme_native_decimal[value0] _
+
+value = Decimal('-1E+1000000')
+
+    @pytest.mark.parametrize("value", [D("-1e1000000"), D("1e1000000"), D(-100), D(100)])
+    def test_one_observation_cannot_cross_cusum_even_for_fir_or_extreme_native_decimal(
+        value: Decimal,
+    ) -> None:
+        for fir in (False, True):
+>           state = _cusum(fir=fir).update(value)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/learn/test_seq.py:47: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = CusumState(reference_mean=Decimal('0.1'), sigma_ref=Decimal('1.3'), k=Decimal('0.05769230769230769230769230769230769'), h=Decimal('15.611367902217'), upper=False, score=Decimal('0'), observations=0)
+value = Decimal('-1E+1000000')
+
+    def update(self, value: Decimal) -> "CusumState":
+        value = native_decimal(value)
+        _integer(self.observations + 1)
+        with localcontext(LEARN_CTX):
+            standardized = (
+>               (value - self.reference_mean) if self.upper else (self.reference_mean - value)
+                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            ) / self.sigma_ref
+E           decimal.Overflow: [<class 'decimal.Overflow'>]
+
+src/trader_domain/learn_seq.py:139: Overflow
+_ test_one_observation_cannot_cross_cusum_even_for_fir_or_extreme_native_decimal[value1] _
+
+value = Decimal('1E+1000000')
+
+    @pytest.mark.parametrize("value", [D("-1e1000000"), D("1e1000000"), D(-100), D(100)])
+    def test_one_observation_cannot_cross_cusum_even_for_fir_or_extreme_native_decimal(
+        value: Decimal,
+    ) -> None:
+        for fir in (False, True):
+>           state = _cusum(fir=fir).update(value)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/learn/test_seq.py:47: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = CusumState(reference_mean=Decimal('0.1'), sigma_ref=Decimal('1.3'), k=Decimal('0.05769230769230769230769230769230769'), h=Decimal('15.611367902217'), upper=False, score=Decimal('0'), observations=0)
+value = Decimal('1E+1000000')
+
+    def update(self, value: Decimal) -> "CusumState":
+        value = native_decimal(value)
+        _integer(self.observations + 1)
+        with localcontext(LEARN_CTX):
+            standardized = (
+>               (value - self.reference_mean) if self.upper else (self.reference_mean - value)
+                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            ) / self.sigma_ref
+E           decimal.Overflow: [<class 'decimal.Overflow'>]
+
+src/trader_domain/learn_seq.py:139: Overflow
+_ test_impossible_native_cusum_state_is_rejected_instead_of_becoming_an_alarm __
+
+    def test_impossible_native_cusum_state_is_rejected_instead_of_becoming_an_alarm() -> None:
+        state = _cusum()
+>       with pytest.raises(ValueError, match="state"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/learn/test_seq.py:54: Failed
+___ test_impossible_zero_observation_eb_state_cannot_inject_winning_evidence ___
+
+    def test_impossible_zero_observation_eb_state_cannot_inject_winning_evidence() -> None:
+>       with pytest.raises(ValueError, match="state"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/unit/learn/test_seq.py:106: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/learn/test_seq.py::test_one_observation_cannot_cross_cusum_even_for_fir_or_extreme_native_decimal[value0]
+FAILED tests/unit/learn/test_seq.py::test_one_observation_cannot_cross_cusum_even_for_fir_or_extreme_native_decimal[value1]
+FAILED tests/unit/learn/test_seq.py::test_impossible_native_cusum_state_is_rejected_instead_of_becoming_an_alarm
+FAILED tests/unit/learn/test_seq.py::test_impossible_zero_observation_eb_state_cannot_inject_winning_evidence
+4 failed, 45 passed in 20.74s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T23:41:05.179263+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 95220, "steps": {"snapshot": {"exit": 0, "seconds": 14.8, "tail": "{\"files\": 1507, \"directories\": 158, \"skipped\": 0}", "files": 1507, "directories": 158, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 22.5, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 4, "passed": 45}, "deselected": 0, "failures": [{"id": "tests/unit/learn/test_seq.py::test_one_observation_cannot_cross_cusum_even_for_fir_or_extreme_native_decimal[value0]", "kind": "failed", "fingerprint": "514ec59fa6eec62e2a3145fd042db26509fe7ee125222f0766d5f8fa587af386", "lines": ["E           decimal.Overflow: [<class 'decimal.Overflow'>]"]}, {"id": "tests/unit/learn/test_seq.py::test_one_observation_cannot_cross_cusum_even_for_fir_or_extreme_native_decimal[value1]", "kind": "failed", "fingerprint": "514ec59fa6eec62e2a3145fd042db26509fe7ee125222f0766d5f8fa587af386", "lines": ["E           decimal.Overflow: [<class 'decimal.Overflow'>]"]}, {"id": "tests/unit/learn/test_seq.py::test_impossible_native_cusum_state_is_rejected_instead_of_becoming_an_alarm", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}, {"id": "tests/unit/learn/test_seq.py::test_impossible_zero_observation_eb_state_cannot_inject_winning_evidence", "kind": "failed", "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114", "lines": ["E       Failed: DID NOT RAISE ValueError"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/learn/test_seq.py::test_one_observation_cannot_cross_cusum_even_for_fir_or_extreme_native_decimal[value0]
+  - failed: tests/unit/learn/test_seq.py::test_one_observation_cannot_cross_cusum_even_for_fir_or_extreme_native_decimal[value1]
+  - failed: tests/unit/learn/test_seq.py::test_impossible_native_cusum_state_is_rejected_instead_of_becoming_an_alarm
+  - failed: tests/unit/learn/test_seq.py::test_impossible_zero_observation_eb_state_cannot_inject_winning_evidence
+RED GROUP14-LE1-FIRST-A: pytest-B: 5 finding(s)

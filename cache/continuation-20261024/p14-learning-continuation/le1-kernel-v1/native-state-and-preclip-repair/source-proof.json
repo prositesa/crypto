@@ -1,0 +1,47 @@
+{
+  "baseline": {
+    "head": "5c3011bb88702910a0503b6c7601eb89bf69a035",
+    "exit": 1,
+    "source_unchanged": true,
+    "log_sha256": "ea93193d982655db7b78d2be998339571e9c4fb7e0bcf2ff7e459f5ffc98ef49"
+  },
+  "baseline_outcomes": {
+    "failed": 4,
+    "passed": 45
+  },
+  "changed3methods": [
+    [
+      "CusumState",
+      "__post_init__"
+    ],
+    [
+      "CusumState",
+      "update"
+    ],
+    [
+      "EbEProcess",
+      "__post_init__"
+    ]
+  ],
+  "wholemodule_inverse_AST_exact": true,
+  "other10paths_held": {
+    "src/trader_domain/learn_vocab.py": "0394ae4b75493d1154c178ce95d9ff09473fcf71de55847d510624f207424e87",
+    "src/trader_domain/learn_stats.py": "c3c3b7320a0065d9323152a405cc7a6c62f68149d17fca91ec20e5336a5adc48",
+    "tests/unit/learn/__init__.py": "de277c41afe0309d06c1c2ccd67f3d2876441d2e8064f0245fdcf31aeefb38ef",
+    "tests/unit/learn/test_vocab.py": "e6450f964939ebe889efdea71efe0b3efa4126785cd73ee9f251dfe7352f97fb",
+    "tests/unit/learn/test_stats.py": "2406bfc5ca6ee99fb4fdbd66d53fdc628c26f5be61ce624f31709a860444418e",
+    "tests/unit/learn/test_seq.py": "f02dc3e61cb2b23775d44ef025fc847355a8bdb0de0af1c8da5dd83938ef1301",
+    "tests/unit/learn/test_learn_properties_stats.py": "3ec924f59d5ae7fefbcd48ab5d6d5eb3f18788f45224048d3cec49b42c55ff92",
+    "tests/unit/learn/test_worlds.py": "d99814d1a73f87d813073ea3e8ddf19e492bef30b5525486b9247aadd520fd98",
+    "tests/unit/learn/support/__init__.py": "f689621bae0ac10e8e91db32c98c867d0e615b4d4c90814afce40bdc2c5e41b3",
+    "tests/unit/learn/support/worlds.py": "1c029ba1875765fcb5c37c854390e499de7072c3302f71e94da0f01cc8559501",
+    "pyproject.toml": "1b3f6a4e1b34cb7608f5ada1d61d48ec1575385d2a2d3b6dc4ac7aa024a69a5a"
+  },
+  "tests_all_byte_held": true,
+  "fix": "clip finite observation against reference +/- h*sigma/2 BEFORE subtract/divide; initial/math-consistency bounds for CUSUM/EB; no changed threshold/formula/lambda/variance-update/eLOND/diagnostic/enum/policy",
+  "bound_qualification": "necessary arithmetic consistency only, NOT authentic history/provenance/resume/authority; source production re-derivation still external",
+  "rounding_tolerance": "at most N*outputquantum for accumulated context rounding; no widening statistical gates",
+  "firstfixed10": "failed4 +affectedCUSUMstream1 +EBprimarygolden/adaptivelambda/largeevidence3 +hashseed2",
+  "before": "efa115bbb04417073ac3714bb4d4807e0a351ad45b3e3191aa5e07b67b5c6ec0",
+  "after": "66c294d8323fd6cbba257310db40a23453f484b30e45b0735ac0b8d04821f9d2"
+}

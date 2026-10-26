@@ -1,0 +1,79 @@
+{
+ "label": "GROUP14-LE1-FIRST-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/learn/test_seq.py::test_one_observation_cannot_cross_cusum_even_for_fir_or_extreme_native_decimal[value0]",
+  "failed: tests/unit/learn/test_seq.py::test_one_observation_cannot_cross_cusum_even_for_fir_or_extreme_native_decimal[value1]",
+  "failed: tests/unit/learn/test_seq.py::test_impossible_native_cusum_state_is_rejected_instead_of_becoming_an_alarm",
+  "failed: tests/unit/learn/test_seq.py::test_impossible_zero_observation_eb_state_cannot_inject_winning_evidence"
+ ],
+ "started_utc": "2026-10-26T23:41:05.179263+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 95220,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 14.8,
+   "tail": "{\"files\": 1507, \"directories\": 158, \"skipped\": 0}",
+   "files": 1507,
+   "directories": 158,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.8,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 22.5,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 4,
+     "passed": 45
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/learn/test_seq.py::test_one_observation_cannot_cross_cusum_even_for_fir_or_extreme_native_decimal[value0]",
+      "kind": "failed",
+      "fingerprint": "514ec59fa6eec62e2a3145fd042db26509fe7ee125222f0766d5f8fa587af386",
+      "lines": [
+       "E           decimal.Overflow: [<class 'decimal.Overflow'>]"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_seq.py::test_one_observation_cannot_cross_cusum_even_for_fir_or_extreme_native_decimal[value1]",
+      "kind": "failed",
+      "fingerprint": "514ec59fa6eec62e2a3145fd042db26509fe7ee125222f0766d5f8fa587af386",
+      "lines": [
+       "E           decimal.Overflow: [<class 'decimal.Overflow'>]"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_seq.py::test_impossible_native_cusum_state_is_rejected_instead_of_becoming_an_alarm",
+      "kind": "failed",
+      "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+      "lines": [
+       "E       Failed: DID NOT RAISE ValueError"
+      ]
+     },
+     {
+      "id": "tests/unit/learn/test_seq.py::test_impossible_zero_observation_eb_state_cannot_inject_winning_evidence",
+      "kind": "failed",
+      "fingerprint": "a1de82b8de26c43de7540fc4cf18032fb3c216bc0d4bd0e2824b89e79ff71114",
+      "lines": [
+       "E       Failed: DID NOT RAISE ValueError"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,3242 @@
+line-too-long: Line too long (106 > 100)
+  --> tests\contract\venue\binance_venue.py:63:101
+   |
+61 |             "updateTime":self.updated_ms,"time":self.created_ms}
+62 |         if not place:
+63 |             result.update({"avgPrice":text(self.quote/self.executed,8) if self.executed else "0.00000000",
+   |                                                                                                     ^^^^^^
+64 |                 "cumQuote":text(self.quote,8)})
+65 |         if self.modify_id is not None: result["modifyId"]=self.modify_id
+   |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+  --> tests\contract\venue\binance_venue.py:65:38
+   |
+63 |             result.update({"avgPrice":text(self.quote/self.executed,8) if self.executed else "0.00000000",
+64 |                 "cumQuote":text(self.quote,8)})
+65 |         if self.modify_id is not None: result["modifyId"]=self.modify_id
+   |                                      ^
+66 |         return result
+   |
+
+too-many-arguments: Too many arguments in function definition (12 > 7)
+   --> tests\contract\venue\binance_venue.py:106:9
+    |
+105 | class FakeBinance:
+106 |     def __init__(self, clock: Clock, *, switches: Switches, rules: tuple[SymbolRules,...],
+    |         ^^^^^^^^
+107 |                  wallet: str, signature_key: bytes, api_key: str, require_signatures: bool,
+108 |                  initial_leverage: int, bracket_notional: str,
+    |
+
+line-too-long: Line too long (109 > 100)
+   --> tests\contract\venue\binance_venue.py:110:101
+    |
+108 |                  initial_leverage: int, bracket_notional: str,
+109 |                  ip_limit: int, order_limit_10s: int, order_limit_1m: int) -> None:
+110 |         if type(switches) is not Switches or not rules or any(type(row) is not SymbolRules for row in rules):
+    |                                                                                                     ^^^^^^^^^
+111 |             raise ValueError("explicit native synthetic world facts required")
+112 |         switches.__post_init__()
+    |
+
+line-too-long: Line too long (148 > 100)
+   --> tests\contract\venue\binance_venue.py:113:101
+    |
+111 | â€¦rld facts required")
+112 | â€¦
+113 | â€¦re_key or type(api_key) is not str or not api_key or type(require_signatures) is not bool:
+    |                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+114 | â€¦ure required")
+115 | â€¦t_10s,order_limit_1m):
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:116:50
+    |
+114 |             raise ValueError("explicit synthetic auth fixture required")
+115 |         for count in (initial_leverage,ip_limit,order_limit_10s,order_limit_1m):
+116 |             if type(count) is not int or count<=0:raise ValueError("native fixture bounds required")
+    |                                                  ^
+117 |         self.clock,self.switches=clock,switches
+118 |         self.rules={(row.segment,row.symbol):row for row in rules}
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:119:39
+    |
+117 |         self.clock,self.switches=clock,switches
+118 |         self.rules={(row.segment,row.symbol):row for row in rules}
+119 |         if len(self.rules)!=len(rules):raise ValueError("duplicate captured symbol")
+    |                                       ^
+120 |         self.wallet=number(wallet);self.bracket_notional=number(bracket_notional)
+121 |         self._signature_key,self._api_key=signature_key,api_key
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:120:35
+    |
+118 |         self.rules={(row.segment,row.symbol):row for row in rules}
+119 |         if len(self.rules)!=len(rules):raise ValueError("duplicate captured symbol")
+120 |         self.wallet=number(wallet);self.bracket_notional=number(bracket_notional)
+    |                                   ^
+121 |         self._signature_key,self._api_key=signature_key,api_key
+122 |         self.require_signatures=require_signatures
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:125:40
+    |
+123 |         self.initial_leverage=initial_leverage
+124 |         self.ip_limit,self.order_limit_10s,self.order_limit_1m=ip_limit,order_limit_10s,order_limit_1m
+125 |         self.orders: dict[int,Order]={};self.algos: dict[int,Algo]={}
+    |                                        ^
+126 |         self.positions: dict[tuple[str,str],Fraction]={}
+127 |         self.entries: dict[tuple[str,str],Fraction | None]={}
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:130:52
+    |
+128 |         self.leverages: dict[tuple[str,str],int]={}
+129 |         self.margin: dict[tuple[str,str],str]={}
+130 |         self.mark: dict[tuple[str,str],Fraction]={};self.contract: dict[tuple[str,str],Fraction]={}
+    |                                                    ^
+131 |         self.log: list[RequestLog]=[]
+132 |         self.faults=FaultSchedule()
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> tests\contract\venue\binance_venue.py:146:101
+    |
+145 |     def __repr__(self) -> str:
+146 |         return f"FakeBinance(symbols={len(self.rules)},orders={len(self.orders)},algos={len(self.algos)})"
+    |                                                                                                     ^^^^^^
+147 |
+148 |     def _time(self) -> tuple[int,int]:
+    |
+
+line-too-long: Line too long (110 > 100)
+   --> tests\contract\venue\binance_venue.py:159:101
+    |
+157 |         self.mark[segment,symbol],self.contract[segment,symbol]=number(mark),number(contract)
+158 |
+159 |     def seed_position(self,segment: str,symbol: str,quantity: str, *, entry_price: str | None = None) -> None:
+    |                                                                                                     ^^^^^^^^^^
+160 |         self._rule(segment,symbol)
+161 |         self.positions[segment,symbol]=number(quantity)
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:165:46
+    |
+164 |     def _rule(self,segment: str,symbol: str) -> SymbolRules:
+165 |         if (segment,symbol) not in self.rules:raise ModelRefusal(-1121,"Invalid symbol")
+    |                                              ^
+166 |         return self.rules[segment,symbol]
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:174:32
+    |
+172 |     @staticmethod
+173 |     def _required(params: dict[str,str],name: str) -> str:
+174 |         if not params.get(name):raise ModelRefusal(-1102,"Mandatory parameter missing")
+    |                                ^
+175 |         return params[name]
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:180:41
+    |
+178 |     def _flag(params: dict[str,str],name: str) -> bool:
+179 |         value=params.get(name,"false")
+180 |         if value not in {"true","false"}:raise ModelRefusal(-1100,"Illegal boolean text")
+    |                                         ^
+181 |         return value=="true"
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:185:43
+    |
+183 |     @staticmethod
+184 |     def _number(params: dict[str,str],name: str,*,optional: bool = False) -> Fraction:
+185 |         if name not in params and optional:return Fraction(0)
+    |                                           ^
+186 |         raw=FakeBinance._required(params,name)
+187 |         try:value=number(raw)
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:187:12
+    |
+185 |         if name not in params and optional:return Fraction(0)
+186 |         raw=FakeBinance._required(params,name)
+187 |         try:value=number(raw)
+    |            ^
+188 |         except ValueError:raise ModelRefusal(-1111,"Precision or number format invalid") from None
+189 |         if value<0:raise ModelRefusal(-4003,"Quantity or price less than zero")
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:188:26
+    |
+186 |         raw=FakeBinance._required(params,name)
+187 |         try:value=number(raw)
+188 |         except ValueError:raise ModelRefusal(-1111,"Precision or number format invalid") from None
+    |                          ^
+189 |         if value<0:raise ModelRefusal(-4003,"Quantity or price less than zero")
+190 |         return value
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:189:19
+    |
+187 |         try:value=number(raw)
+188 |         except ValueError:raise ModelRefusal(-1111,"Precision or number format invalid") from None
+189 |         if value<0:raise ModelRefusal(-4003,"Quantity or price less than zero")
+    |                   ^
+190 |         return value
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:194:21
+    |
+192 |     @staticmethod
+193 |     def _cid(value: str) -> str:
+194 |         if not value:raise ModelRefusal(-1118,"Empty new client order id")
+    |                     ^
+195 |         if len(value)>36:raise ModelRefusal(-4015,"Client order id length should not be more than 36 chars")
+196 |         if CID.fullmatch(value) is None:raise ModelRefusal(-1100,"Illegal client id")
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:195:25
+    |
+193 |     def _cid(value: str) -> str:
+194 |         if not value:raise ModelRefusal(-1118,"Empty new client order id")
+195 |         if len(value)>36:raise ModelRefusal(-4015,"Client order id length should not be more than 36 chars")
+    |                         ^
+196 |         if CID.fullmatch(value) is None:raise ModelRefusal(-1100,"Illegal client id")
+197 |         return value
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> tests\contract\venue\binance_venue.py:195:101
+    |
+193 |     def _cid(value: str) -> str:
+194 |         if not value:raise ModelRefusal(-1118,"Empty new client order id")
+195 |         if len(value)>36:raise ModelRefusal(-4015,"Client order id length should not be more than 36 chars")
+    |                                                                                                     ^^^^^^^^
+196 |         if CID.fullmatch(value) is None:raise ModelRefusal(-1100,"Illegal client id")
+197 |         return value
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:196:40
+    |
+194 |         if not value:raise ModelRefusal(-1118,"Empty new client order id")
+195 |         if len(value)>36:raise ModelRefusal(-4015,"Client order id length should not be more than 36 chars")
+196 |         if CID.fullmatch(value) is None:raise ModelRefusal(-1100,"Illegal client id")
+    |                                        ^
+197 |         return value
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:200:32
+    |
+199 |     def _auth(self,request: WireRequest,params: dict[str,str]) -> None:
+200 |         if not self.permissions:raise ModelRefusal(-2015,"Permissions changed")
+    |                                ^
+201 |         if not self.require_signatures:return
+202 |         if request.header("X-MBX-APIKEY")!=self._api_key:raise ModelRefusal(-2015,"Invalid API-key or permissions")
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:201:39
+    |
+199 |     def _auth(self,request: WireRequest,params: dict[str,str]) -> None:
+200 |         if not self.permissions:raise ModelRefusal(-2015,"Permissions changed")
+201 |         if not self.require_signatures:return
+    |                                       ^
+202 |         if request.header("X-MBX-APIKEY")!=self._api_key:raise ModelRefusal(-2015,"Invalid API-key or permissions")
+203 |         if request.path.endswith("/listenKey"):return
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:202:57
+    |
+200 |         if not self.permissions:raise ModelRefusal(-2015,"Permissions changed")
+201 |         if not self.require_signatures:return
+202 |         if request.header("X-MBX-APIKEY")!=self._api_key:raise ModelRefusal(-2015,"Invalid API-key or permissions")
+    |                                                         ^
+203 |         if request.path.endswith("/listenKey"):return
+204 |         timestamp=self._required(params,"timestamp")
+    |
+
+line-too-long: Line too long (115 > 100)
+   --> tests\contract\venue\binance_venue.py:202:101
+    |
+200 |         if not self.permissions:raise ModelRefusal(-2015,"Permissions changed")
+201 |         if not self.require_signatures:return
+202 |         if request.header("X-MBX-APIKEY")!=self._api_key:raise ModelRefusal(-2015,"Invalid API-key or permissions")
+    |                                                                                                     ^^^^^^^^^^^^^^^
+203 |         if request.path.endswith("/listenKey"):return
+204 |         timestamp=self._required(params,"timestamp")
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:203:47
+    |
+201 |         if not self.require_signatures:return
+202 |         if request.header("X-MBX-APIKEY")!=self._api_key:raise ModelRefusal(-2015,"Invalid API-key or permissions")
+203 |         if request.path.endswith("/listenKey"):return
+    |                                               ^
+204 |         timestamp=self._required(params,"timestamp")
+205 |         if not timestamp.isascii() or not timestamp.isdigit():raise ModelRefusal(-1021,"Invalid timestamp")
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:205:62
+    |
+203 |         if request.path.endswith("/listenKey"):return
+204 |         timestamp=self._required(params,"timestamp")
+205 |         if not timestamp.isascii() or not timestamp.isdigit():raise ModelRefusal(-1021,"Invalid timestamp")
+    |                                                              ^
+206 |         window=params.get("recvWindow","5000")
+207 |         if not window.isascii() or not window.isdigit():raise ModelRefusal(-1021,"Invalid recvWindow")
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> tests\contract\venue\binance_venue.py:205:101
+    |
+203 |         if request.path.endswith("/listenKey"):return
+204 |         timestamp=self._required(params,"timestamp")
+205 |         if not timestamp.isascii() or not timestamp.isdigit():raise ModelRefusal(-1021,"Invalid timestamp")
+    |                                                                                                     ^^^^^^^
+206 |         window=params.get("recvWindow","5000")
+207 |         if not window.isascii() or not window.isdigit():raise ModelRefusal(-1021,"Invalid recvWindow")
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:207:56
+    |
+205 |         if not timestamp.isascii() or not timestamp.isdigit():raise ModelRefusal(-1021,"Invalid timestamp")
+206 |         window=params.get("recvWindow","5000")
+207 |         if not window.isascii() or not window.isdigit():raise ModelRefusal(-1021,"Invalid recvWindow")
+    |                                                        ^
+208 |         now,_=self._time()
+209 |         if int(timestamp)>now+1000 or now-int(timestamp)>int(window):raise ModelRefusal(-1021,"Timestamp outside recvWindow")
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> tests\contract\venue\binance_venue.py:207:101
+    |
+205 |         if not timestamp.isascii() or not timestamp.isdigit():raise ModelRefusal(-1021,"Invalid timestamp")
+206 |         window=params.get("recvWindow","5000")
+207 |         if not window.isascii() or not window.isdigit():raise ModelRefusal(-1021,"Invalid recvWindow")
+    |                                                                                                     ^^
+208 |         now,_=self._time()
+209 |         if int(timestamp)>now+1000 or now-int(timestamp)>int(window):raise ModelRefusal(-1021,"Timestamp outside recvWindow")
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:209:69
+    |
+207 |         if not window.isascii() or not window.isdigit():raise ModelRefusal(-1021,"Invalid recvWindow")
+208 |         now,_=self._time()
+209 |         if int(timestamp)>now+1000 or now-int(timestamp)>int(window):raise ModelRefusal(-1021,"Timestamp outside recvWindow")
+    |                                                                     ^
+210 |         payload=encoded(tuple((k,v) for k,v in request.params if k!="signature")).encode("utf-8")
+211 |         expected=hmac.new(self._signature_key,payload,hashlib.sha256).hexdigest()
+    |
+
+line-too-long: Line too long (125 > 100)
+   --> tests\contract\venue\binance_venue.py:209:101
+    |
+207 |         if not window.isascii() or not window.isdigit():raise ModelRefusal(-1021,"Invalid recvWindow")
+208 |         now,_=self._time()
+209 |         if int(timestamp)>now+1000 or now-int(timestamp)>int(window):raise ModelRefusal(-1021,"Timestamp outside recvWindow")
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+210 |         payload=encoded(tuple((k,v) for k,v in request.params if k!="signature")).encode("utf-8")
+211 |         expected=hmac.new(self._signature_key,payload,hashlib.sha256).hexdigest()
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:212:72
+    |
+210 |         payload=encoded(tuple((k,v) for k,v in request.params if k!="signature")).encode("utf-8")
+211 |         expected=hmac.new(self._signature_key,payload,hashlib.sha256).hexdigest()
+212 |         if not hmac.compare_digest(params.get("signature",""),expected):raise ModelRefusal(-1022,"Invalid signature")
+    |                                                                        ^
+213 |
+214 |     def _rate(self,request: WireRequest) -> tuple[tuple[str,str],...]:
+    |
+
+line-too-long: Line too long (117 > 100)
+   --> tests\contract\venue\binance_venue.py:212:101
+    |
+210 |         payload=encoded(tuple((k,v) for k,v in request.params if k!="signature")).encode("utf-8")
+211 |         expected=hmac.new(self._signature_key,payload,hashlib.sha256).hexdigest()
+212 |         if not hmac.compare_digest(params.get("signature",""),expected):raise ModelRefusal(-1022,"Invalid signature")
+    |                                                                                                     ^^^^^^^^^^^^^^^^^
+213 |
+214 |     def _rate(self,request: WireRequest) -> tuple[tuple[str,str],...]:
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:216:35
+    |
+214 |     def _rate(self,request: WireRequest) -> tuple[tuple[str,str],...]:
+215 |         _,mono=self._time()
+216 |         if mono<self._ban_until_ns:raise ModelRefusal(-1003,"Synthetic auto-ban")
+    |                                   ^
+217 |         while self._requests and mono-self._requests[0][0]>=60_000_000_000:self._requests.popleft()
+218 |         order=int(request.method in {"POST","PUT"} and request.path.endswith(("/order","/algoOrder")))
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:217:75
+    |
+215 |         _,mono=self._time()
+216 |         if mono<self._ban_until_ns:raise ModelRefusal(-1003,"Synthetic auto-ban")
+217 |         while self._requests and mono-self._requests[0][0]>=60_000_000_000:self._requests.popleft()
+    |                                                                           ^
+218 |         order=int(request.method in {"POST","PUT"} and request.path.endswith(("/order","/algoOrder")))
+219 |         weight=0 if order else 1
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> tests\contract\venue\binance_venue.py:218:101
+    |
+216 |         if mono<self._ban_until_ns:raise ModelRefusal(-1003,"Synthetic auto-ban")
+217 |         while self._requests and mono-self._requests[0][0]>=60_000_000_000:self._requests.popleft()
+218 |         order=int(request.method in {"POST","PUT"} and request.path.endswith(("/order","/algoOrder")))
+    |                                                                                                     ^^
+219 |         weight=0 if order else 1
+220 |         w=sum(row[1] for row in self._requests);one=sum(row[2] for row in self._requests)
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:220:48
+    |
+218 |         order=int(request.method in {"POST","PUT"} and request.path.endswith(("/order","/algoOrder")))
+219 |         weight=0 if order else 1
+220 |         w=sum(row[1] for row in self._requests);one=sum(row[2] for row in self._requests)
+    |                                                ^
+221 |         ten=sum(row[2] for row in self._requests if mono-row[0]<10_000_000_000)
+222 |         if w+weight>self.ip_limit or one+order>self.order_limit_1m or ten+order>self.order_limit_10s:
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\contract\venue\binance_venue.py:222:101
+    |
+220 |         w=sum(row[1] for row in self._requests);one=sum(row[2] for row in self._requests)
+221 |         ten=sum(row[2] for row in self._requests if mono-row[0]<10_000_000_000)
+222 |         if w+weight>self.ip_limit or one+order>self.order_limit_1m or ten+order>self.order_limit_10s:
+    |                                                                                                     ^
+223 |             self._ban_until_ns=mono+60_000_000_000
+224 |             raise ModelRefusal(-1003,"Synthetic rate limit exceeded")
+    |
+
+line-too-long: Line too long (136 > 100)
+   --> tests\contract\venue\binance_venue.py:226:101
+    |
+224 | â€¦ limit exceeded")
+225 | â€¦
+226 | â€¦)),("X-MBX-ORDER-COUNT-1M",str(one+order)),("X-MBX-ORDER-COUNT-10S",str(ten+order)))
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+227 | â€¦
+228 | â€¦ly:
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:229:44
+    |
+228 |     def handle(self,request: WireRequest) -> WireReply:
+229 |         if type(request) is not WireRequest:raise ValueError("native raw test request required")
+    |                                            ^
+230 |         params=self._params(request);fault=self.faults.take(request.method,request.path)
+231 |         cid=params.get("newClientOrderId",params.get("clientAlgoId",params.get("origClientOrderId")))
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:230:37
+    |
+228 |     def handle(self,request: WireRequest) -> WireReply:
+229 |         if type(request) is not WireRequest:raise ValueError("native raw test request required")
+230 |         params=self._params(request);fault=self.faults.take(request.method,request.path)
+    |                                     ^
+231 |         cid=params.get("newClientOrderId",params.get("clientAlgoId",params.get("origClientOrderId")))
+232 |         if fault is not None and fault.kind is FaultKind.CONNECT_FAIL:
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\contract\venue\binance_venue.py:233:82
+    |
+231 |         cid=params.get("newClientOrderId",params.get("clientAlgoId",params.get("origClientOrderId")))
+232 |         if fault is not None and fault.kind is FaultKind.CONNECT_FAIL:
+233 |             self.log.append(RequestLog(request.method,request.path,cid,"CONNECT",False,request.params_hash))
+    |                                                                                  ^^^^^
+234 |             raise WireFault("CONNECT","CONNECT_FAIL")
+235 |         headers: tuple[tuple[str,str],...]=()
+    |
+
+line-too-long: Line too long (124 > 100)
+   --> tests\contract\venue\binance_venue.py:238:101
+    |
+236 |         executed=False
+237 |         try:
+238 |             if request.path.startswith("/sapi/") or any(token in request.path.lower() for token in ("withdraw","transfer")):
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^
+239 |                 response=WireReply(405,json_bytes({"code":-1000,"msg":"Forbidden synthetic route"}),headers)
+240 |             else:
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> tests\contract\venue\binance_venue.py:239:101
+    |
+237 |         try:
+238 |             if request.path.startswith("/sapi/") or any(token in request.path.lower() for token in ("withdraw","transfer")):
+239 |                 response=WireReply(405,json_bytes({"code":-1000,"msg":"Forbidden synthetic route"}),headers)
+    |                                                                                                     ^^^^^^^^
+240 |             else:
+241 |                 if fault is not None and fault.kind is FaultKind.CLOCK_SKEW:self.server_offset_ms+=fault.value
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:241:76
+    |
+239 |                 response=WireReply(405,json_bytes({"code":-1000,"msg":"Forbidden synthetic route"}),headers)
+240 |             else:
+241 |                 if fault is not None and fault.kind is FaultKind.CLOCK_SKEW:self.server_offset_ms+=fault.value
+    |                                                                            ^
+242 |                 refused=self._pre_fault(fault)
+243 |                 if refused is not None:response=WireReply(refused[0],json_bytes(refused[1]),headers)
+    |
+
+line-too-long: Line too long (110 > 100)
+   --> tests\contract\venue\binance_venue.py:241:101
+    |
+239 |                 response=WireReply(405,json_bytes({"code":-1000,"msg":"Forbidden synthetic route"}),headers)
+240 |             else:
+241 |                 if fault is not None and fault.kind is FaultKind.CLOCK_SKEW:self.server_offset_ms+=fault.value
+    |                                                                                                     ^^^^^^^^^^
+242 |                 refused=self._pre_fault(fault)
+243 |                 if refused is not None:response=WireReply(refused[0],json_bytes(refused[1]),headers)
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:243:39
+    |
+241 |                 if fault is not None and fault.kind is FaultKind.CLOCK_SKEW:self.server_offset_ms+=fault.value
+242 |                 refused=self._pre_fault(fault)
+243 |                 if refused is not None:response=WireReply(refused[0],json_bytes(refused[1]),headers)
+    |                                       ^
+244 |                 else:
+245 |                     public=request.path.endswith(("/time","/exchangeInfo"))
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:246:34
+    |
+244 |                 else:
+245 |                     public=request.path.endswith(("/time","/exchangeInfo"))
+246 |                     if not public:self._auth(request,params)
+    |                                  ^
+247 |                     headers=self._rate(request)
+248 |                     body,executed=self._route(request,params,fault)
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:252:33
+    |
+250 |         except ModelRefusal as error:
+251 |             status=400
+252 |             if error.code==-1003:status=429 if "rate limit" in error.message else 418
+    |                                 ^
+253 |             response=WireReply(status,json_bytes({"code":error.code,"msg":error.message}),headers)
+254 |         self.log.append(RequestLog(request.method,request.path,cid,"READ",executed,request.params_hash))
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:258:25
+    |
+257 |     def _pre_fault(self,fault: Fault | None) -> tuple[int,object] | None:
+258 |         if fault is None:return None
+    |                         ^
+259 |         failures={FaultKind.REFUSE_503:(503,{"code":-1000,"msg":"Service Unavailable."}),
+260 |             FaultKind.REFUSE_1008:(503,{"code":-1008,"msg":"Request throttled by system-level protection."}),
+    |
+
+line-too-long: Line too long (109 > 100)
+   --> tests\contract\venue\binance_venue.py:260:101
+    |
+258 |         if fault is None:return None
+259 |         failures={FaultKind.REFUSE_503:(503,{"code":-1000,"msg":"Service Unavailable."}),
+260 |             FaultKind.REFUSE_1008:(503,{"code":-1008,"msg":"Request throttled by system-level protection."}),
+    |                                                                                                     ^^^^^^^^^
+261 |             FaultKind.REFUSE_1001:(500,{"code":-1001,"msg":"Internal error; unable to process your request."}),
+262 |             FaultKind.RATE_429:(429,{"code":-1003,"msg":"Synthetic rate limit"}),
+    |
+
+line-too-long: Line too long (111 > 100)
+   --> tests\contract\venue\binance_venue.py:261:101
+    |
+259 |         failures={FaultKind.REFUSE_503:(503,{"code":-1000,"msg":"Service Unavailable."}),
+260 |             FaultKind.REFUSE_1008:(503,{"code":-1008,"msg":"Request throttled by system-level protection."}),
+261 |             FaultKind.REFUSE_1001:(500,{"code":-1001,"msg":"Internal error; unable to process your request."}),
+    |                                                                                                     ^^^^^^^^^^^
+262 |             FaultKind.RATE_429:(429,{"code":-1003,"msg":"Synthetic rate limit"}),
+263 |             FaultKind.BAN_418:(418,{"code":-1003,"msg":"Synthetic auto-ban"})}
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:264:51
+    |
+262 |             FaultKind.RATE_429:(429,{"code":-1003,"msg":"Synthetic rate limit"}),
+263 |             FaultKind.BAN_418:(418,{"code":-1003,"msg":"Synthetic auto-ban"})}
+264 |         if fault.kind is FaultKind.PERMISSION_FLIP:self.permissions=False;return (401,{"code":-2015,"msg":"Permissions changed"})
+    |                                                   ^
+265 |         if fault.kind is FaultKind.SYMBOL_RESTRICT:return (400,{"code":-5024,"msg":"Symbol not trading"})
+266 |         return failures.get(fault.kind)
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:264:74
+    |
+262 |             FaultKind.RATE_429:(429,{"code":-1003,"msg":"Synthetic rate limit"}),
+263 |             FaultKind.BAN_418:(418,{"code":-1003,"msg":"Synthetic auto-ban"})}
+264 |         if fault.kind is FaultKind.PERMISSION_FLIP:self.permissions=False;return (401,{"code":-2015,"msg":"Permissions changed"})
+    |                                                                          ^
+265 |         if fault.kind is FaultKind.SYMBOL_RESTRICT:return (400,{"code":-5024,"msg":"Symbol not trading"})
+266 |         return failures.get(fault.kind)
+    |
+
+line-too-long: Line too long (129 > 100)
+   --> tests\contract\venue\binance_venue.py:264:101
+    |
+262 |             FaultKind.RATE_429:(429,{"code":-1003,"msg":"Synthetic rate limit"}),
+263 |             FaultKind.BAN_418:(418,{"code":-1003,"msg":"Synthetic auto-ban"})}
+264 |         if fault.kind is FaultKind.PERMISSION_FLIP:self.permissions=False;return (401,{"code":-2015,"msg":"Permissions changed"})
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+265 |         if fault.kind is FaultKind.SYMBOL_RESTRICT:return (400,{"code":-5024,"msg":"Symbol not trading"})
+266 |         return failures.get(fault.kind)
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:265:51
+    |
+263 |             FaultKind.BAN_418:(418,{"code":-1003,"msg":"Synthetic auto-ban"})}
+264 |         if fault.kind is FaultKind.PERMISSION_FLIP:self.permissions=False;return (401,{"code":-2015,"msg":"Permissions changed"})
+265 |         if fault.kind is FaultKind.SYMBOL_RESTRICT:return (400,{"code":-5024,"msg":"Symbol not trading"})
+    |                                                   ^
+266 |         return failures.get(fault.kind)
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\contract\venue\binance_venue.py:265:101
+    |
+263 |             FaultKind.BAN_418:(418,{"code":-1003,"msg":"Synthetic auto-ban"})}
+264 |         if fault.kind is FaultKind.PERMISSION_FLIP:self.permissions=False;return (401,{"code":-2015,"msg":"Permissions changed"})
+265 |         if fault.kind is FaultKind.SYMBOL_RESTRICT:return (400,{"code":-5024,"msg":"Symbol not trading"})
+    |                                                                                                     ^^^^^
+266 |         return failures.get(fault.kind)
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:270:25
+    |
+268 |     @staticmethod
+269 |     def _after_fault(response: WireReply,fault: Fault | None) -> WireReply:
+270 |         if fault is None:return response
+    |                         ^
+271 |         if fault.kind is FaultKind.DROP_RESPONSE:raise WireFault("READ","DROP_RESPONSE")
+272 |         failures={FaultKind.HTTP_503_UNKNOWN:(503,{"code":-1000,"msg":"Unknown error, please check your request or try again later."}â€¦
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:271:49
+    |
+269 |     def _after_fault(response: WireReply,fault: Fault | None) -> WireReply:
+270 |         if fault is None:return response
+271 |         if fault.kind is FaultKind.DROP_RESPONSE:raise WireFault("READ","DROP_RESPONSE")
+    |                                                 ^
+272 |         failures={FaultKind.HTTP_503_UNKNOWN:(503,{"code":-1000,"msg":"Unknown error, please check your request or try again later."}â€¦
+273 |             FaultKind.HTTP_408:(408,{"code":-1007,"msg":"Timeout waiting for response from backend server."}),
+    |
+
+line-too-long: Line too long (135 > 100)
+   --> tests\contract\venue\binance_venue.py:272:101
+    |
+270 | â€¦
+271 | â€¦se WireFault("READ","DROP_RESPONSE")
+272 | â€¦code":-1000,"msg":"Unknown error, please check your request or try again later."}),
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+273 | â€¦sg":"Timeout waiting for response from backend server."}),
+274 | â€¦"msg":"Unexpected response. Execution status unknown."}),
+    |
+
+line-too-long: Line too long (110 > 100)
+   --> tests\contract\venue\binance_venue.py:273:101
+    |
+271 | â€¦     if fault.kind is FaultKind.DROP_RESPONSE:raise WireFault("READ","DROP_RESPONSE")
+272 | â€¦     failures={FaultKind.HTTP_503_UNKNOWN:(503,{"code":-1000,"msg":"Unknown error, please check your request or try again later."}),
+273 | â€¦         FaultKind.HTTP_408:(408,{"code":-1007,"msg":"Timeout waiting for response from backend server."}),
+    |                                                                                                   ^^^^^^^^^^
+274 | â€¦         FaultKind.ERROR_1006:(500,{"code":-1006,"msg":"Unexpected response. Execution status unknown."}),
+275 | â€¦         FaultKind.ERROR_1007:(500,{"code":-1007,"msg":"Timeout waiting for response from backend server. Execution status unknown."â€¦
+    |
+
+line-too-long: Line too long (109 > 100)
+   --> tests\contract\venue\binance_venue.py:274:101
+    |
+272 | â€¦     failures={FaultKind.HTTP_503_UNKNOWN:(503,{"code":-1000,"msg":"Unknown error, please check your request or try again later."}),
+273 | â€¦         FaultKind.HTTP_408:(408,{"code":-1007,"msg":"Timeout waiting for response from backend server."}),
+274 | â€¦         FaultKind.ERROR_1006:(500,{"code":-1006,"msg":"Unexpected response. Execution status unknown."}),
+    |                                                                                                   ^^^^^^^^^
+275 | â€¦         FaultKind.ERROR_1007:(500,{"code":-1007,"msg":"Timeout waiting for response from backend server. Execution status unknown."â€¦
+276 | â€¦     if fault.kind in failures:
+    |
+
+line-too-long: Line too long (138 > 100)
+   --> tests\contract\venue\binance_venue.py:275:101
+    |
+273 | â€¦g":"Timeout waiting for response from backend server."}),
+274 | â€¦msg":"Unexpected response. Execution status unknown."}),
+275 | â€¦msg":"Timeout waiting for response from backend server. Execution status unknown."})}
+    |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+276 | â€¦
+277 | â€¦
+    |
+
+complex-structure: `_route` is too complex (16 > 12)
+   --> tests\contract\venue\binance_venue.py:281:9
+    |
+279 |         return response
+280 |
+281 |     def _route(self,request: WireRequest,p: dict[str,str],fault: Fault | None) -> tuple[object,bool]:
+    |         ^^^^^^
+282 |         pieces=request.path.split("/")
+283 |         if len(pieces)<4 or pieces[1] not in {"fapi","dapi"}:raise ModelRefusal(-1100,"Unknown synthetic route")
+    |
+
+too-many-return-statements: Too many return statements (11 > 6)
+   --> tests\contract\venue\binance_venue.py:281:9
+    |
+279 |         return response
+280 |
+281 |     def _route(self,request: WireRequest,p: dict[str,str],fault: Fault | None) -> tuple[object,bool]:
+    |         ^^^^^^
+282 |         pieces=request.path.split("/")
+283 |         if len(pieces)<4 or pieces[1] not in {"fapi","dapi"}:raise ModelRefusal(-1100,"Unknown synthetic route")
+    |
+
+too-many-branches: Too many branches (15 > 12)
+   --> tests\contract\venue\binance_venue.py:281:9
+    |
+279 |         return response
+280 |
+281 |     def _route(self,request: WireRequest,p: dict[str,str],fault: Fault | None) -> tuple[object,bool]:
+    |         ^^^^^^
+282 |         pieces=request.path.split("/")
+283 |         if len(pieces)<4 or pieces[1] not in {"fapi","dapi"}:raise ModelRefusal(-1100,"Unknown synthetic route")
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\contract\venue\binance_venue.py:281:101
+    |
+279 |         return response
+280 |
+281 |     def _route(self,request: WireRequest,p: dict[str,str],fault: Fault | None) -> tuple[object,bool]:
+    |                                                                                                     ^
+282 |         pieces=request.path.split("/")
+283 |         if len(pieces)<4 or pieces[1] not in {"fapi","dapi"}:raise ModelRefusal(-1100,"Unknown synthetic route")
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:283:61
+    |
+281 |     def _route(self,request: WireRequest,p: dict[str,str],fault: Fault | None) -> tuple[object,bool]:
+282 |         pieces=request.path.split("/")
+283 |         if len(pieces)<4 or pieces[1] not in {"fapi","dapi"}:raise ModelRefusal(-1100,"Unknown synthetic route")
+    |                                                             ^
+284 |         segment,leaf=pieces[1],pieces[-1]
+285 |         if leaf=="time" and request.method=="GET":return {"serverTime":self._time()[0]},False
+    |
+
+line-too-long: Line too long (112 > 100)
+   --> tests\contract\venue\binance_venue.py:283:101
+    |
+281 |     def _route(self,request: WireRequest,p: dict[str,str],fault: Fault | None) -> tuple[object,bool]:
+282 |         pieces=request.path.split("/")
+283 |         if len(pieces)<4 or pieces[1] not in {"fapi","dapi"}:raise ModelRefusal(-1100,"Unknown synthetic route")
+    |                                                                                                     ^^^^^^^^^^^^
+284 |         segment,leaf=pieces[1],pieces[-1]
+285 |         if leaf=="time" and request.method=="GET":return {"serverTime":self._time()[0]},False
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:285:50
+    |
+283 | â€¦     if len(pieces)<4 or pieces[1] not in {"fapi","dapi"}:raise ModelRefusal(-1100,"Unknown synthetic route")
+284 | â€¦     segment,leaf=pieces[1],pieces[-1]
+285 | â€¦     if leaf=="time" and request.method=="GET":return {"serverTime":self._time()[0]},False
+    |                                                ^
+286 | â€¦     if leaf=="exchangeInfo" and request.method=="GET":return {"timezone":"UTC","symbols":[row.row for key,row in sorted(self.rules.â€¦
+287 | â€¦     if leaf=="order":return self._order_route(segment,request.method,p,fault)
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:286:58
+    |
+284 | â€¦     segment,leaf=pieces[1],pieces[-1]
+285 | â€¦     if leaf=="time" and request.method=="GET":return {"serverTime":self._time()[0]},False
+286 | â€¦     if leaf=="exchangeInfo" and request.method=="GET":return {"timezone":"UTC","symbols":[row.row for key,row in sorted(self.rules.â€¦
+    |                                                        ^
+287 | â€¦     if leaf=="order":return self._order_route(segment,request.method,p,fault)
+288 | â€¦     if leaf in {"algoOrder","openAlgoOrders","allAlgoOrders","algoOpenOrders"}:return self._algo_route(segment,leaf,request.method,â€¦
+    |
+
+line-too-long: Line too long (170 > 100)
+   --> tests\contract\venue\binance_venue.py:286:101
+    |
+284 | â€¦
+285 | â€¦":self._time()[0]},False
+286 | â€¦mezone":"UTC","symbols":[row.row for key,row in sorted(self.rules.items()) if key[0]==segment]},False
+    |                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+287 | â€¦hod,p,fault)
+288 | â€¦oOpenOrders"}:return self._algo_route(segment,leaf,request.method,p),request.method!="GET"
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:287:25
+    |
+285 | â€¦     if leaf=="time" and request.method=="GET":return {"serverTime":self._time()[0]},False
+286 | â€¦     if leaf=="exchangeInfo" and request.method=="GET":return {"timezone":"UTC","symbols":[row.row for key,row in sorted(self.rules.â€¦
+287 | â€¦     if leaf=="order":return self._order_route(segment,request.method,p,fault)
+    |                       ^
+288 | â€¦     if leaf in {"algoOrder","openAlgoOrders","allAlgoOrders","algoOpenOrders"}:return self._algo_route(segment,leaf,request.method,â€¦
+289 | â€¦     if leaf=="openOrders" and request.method=="GET":
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:288:83
+    |
+286 | â€¦     if leaf=="exchangeInfo" and request.method=="GET":return {"timezone":"UTC","symbols":[row.row for key,row in sorted(self.rules.â€¦
+287 | â€¦     if leaf=="order":return self._order_route(segment,request.method,p,fault)
+288 | â€¦     if leaf in {"algoOrder","openAlgoOrders","allAlgoOrders","algoOpenOrders"}:return self._algo_route(segment,leaf,request.method,â€¦
+    |                                                                                 ^
+289 | â€¦     if leaf=="openOrders" and request.method=="GET":
+290 | â€¦         rows=[order.body() for order in self.orders.values() if order.segment==segment and order.status in OPEN_STATUSES and ("symbâ€¦
+    |
+
+line-too-long: Line too long (159 > 100)
+   --> tests\contract\venue\binance_venue.py:288:101
+    |
+286 | â€¦ {"timezone":"UTC","symbols":[row.row for key,row in sorted(self.rules.items()) if key[0]==segment]},False
+287 | â€¦t.method,p,fault)
+288 | â€¦,"algoOpenOrders"}:return self._algo_route(segment,leaf,request.method,p),request.method!="GET"
+    |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+289 | â€¦
+290 | â€¦ if order.segment==segment and order.status in OPEN_STATUSES and ("symbol" not in p or order.symbol==p["symbol"])]
+    |
+
+line-too-long: Line too long (178 > 100)
+   --> tests\contract\venue\binance_venue.py:290:101
+    |
+288 | â€¦nOrders"}:return self._algo_route(segment,leaf,request.method,p),request.method!="GET"
+289 | â€¦
+290 | â€¦.segment==segment and order.status in OPEN_STATUSES and ("symbol" not in p or order.symbol==p["symbol"])]
+    |                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+291 | â€¦dy() for algo in self.algos.values() if algo.segment==segment and algo.status=="NEW" and ("symbol" not in p or algo.symbol==p["symboâ€¦
+292 | â€¦
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:291:54
+    |
+289 | â€¦     if leaf=="openOrders" and request.method=="GET":
+290 | â€¦         rows=[order.body() for order in self.orders.values() if order.segment==segment and order.status in OPEN_STATUSES and ("symbâ€¦
+291 | â€¦         if self.switches.openorders_includes_algo:rows.extend(algo.body() for algo in self.algos.values() if algo.segment==segment â€¦
+    |                                                    ^
+292 | â€¦         return rows,False
+293 | â€¦     if leaf=="allOpenOrders" and request.method=="DELETE":
+    |
+
+line-too-long: Line too long (210 > 100)
+   --> tests\contract\venue\binance_venue.py:291:101
+    |
+289 | â€¦
+290 | â€¦t and order.status in OPEN_STATUSES and ("symbol" not in p or order.symbol==p["symbol"])]
+291 | â€¦ self.algos.values() if algo.segment==segment and algo.status=="NEW" and ("symbol" not in p or algo.symbol==p["symbol"]))
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+292 | â€¦
+293 | â€¦
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:296:101
+    |
+294 |             symbol=self._required(p,"symbol")
+295 |             for order in self.orders.values():
+296 |                 if order.segment==segment and order.symbol==symbol and order.status in OPEN_STATUSES:self._cancel(order)
+    |                                                                                                     ^
+297 |             return {"code":200,"msg":"The operation of cancel all open order is done."},True
+298 |         if leaf=="leverage" and request.method=="POST":return self._set_leverage(segment,p),True
+    |
+
+line-too-long: Line too long (120 > 100)
+   --> tests\contract\venue\binance_venue.py:296:101
+    |
+294 |             symbol=self._required(p,"symbol")
+295 |             for order in self.orders.values():
+296 |                 if order.segment==segment and order.symbol==symbol and order.status in OPEN_STATUSES:self._cancel(order)
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^
+297 |             return {"code":200,"msg":"The operation of cancel all open order is done."},True
+298 |         if leaf=="leverage" and request.method=="POST":return self._set_leverage(segment,p),True
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:298:55
+    |
+296 |                 if order.segment==segment and order.symbol==symbol and order.status in OPEN_STATUSES:self._cancel(order)
+297 |             return {"code":200,"msg":"The operation of cancel all open order is done."},True
+298 |         if leaf=="leverage" and request.method=="POST":return self._set_leverage(segment,p),True
+    |                                                       ^
+299 |         if leaf=="marginType" and request.method=="POST":return self._set_margin(segment,p),True
+300 |         if leaf=="listenKey":return self._listen(segment,request.method,p),request.method!="GET"
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:299:57
+    |
+297 | â€¦         return {"code":200,"msg":"The operation of cancel all open order is done."},True
+298 | â€¦     if leaf=="leverage" and request.method=="POST":return self._set_leverage(segment,p),True
+299 | â€¦     if leaf=="marginType" and request.method=="POST":return self._set_margin(segment,p),True
+    |                                                       ^
+300 | â€¦     if leaf=="listenKey":return self._listen(segment,request.method,p),request.method!="GET"
+301 | â€¦     if leaf=="positionRisk" and request.method=="GET":return [self._position(seg,symbol,qty) for (seg,symbol),qty in sorted(self.poâ€¦
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:300:29
+    |
+298 | â€¦     if leaf=="leverage" and request.method=="POST":return self._set_leverage(segment,p),True
+299 | â€¦     if leaf=="marginType" and request.method=="POST":return self._set_margin(segment,p),True
+300 | â€¦     if leaf=="listenKey":return self._listen(segment,request.method,p),request.method!="GET"
+    |                           ^
+301 | â€¦     if leaf=="positionRisk" and request.method=="GET":return [self._position(seg,symbol,qty) for (seg,symbol),qty in sorted(self.poâ€¦
+302 | â€¦     if leaf=="userTrades" and request.method=="GET":return [copy.deepcopy(row) for row in self.fills if row["segment"]==segment andâ€¦
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:301:58
+    |
+299 | â€¦     if leaf=="marginType" and request.method=="POST":return self._set_margin(segment,p),True
+300 | â€¦     if leaf=="listenKey":return self._listen(segment,request.method,p),request.method!="GET"
+301 | â€¦     if leaf=="positionRisk" and request.method=="GET":return [self._position(seg,symbol,qty) for (seg,symbol),qty in sorted(self.poâ€¦
+    |                                                        ^
+302 | â€¦     if leaf=="userTrades" and request.method=="GET":return [copy.deepcopy(row) for row in self.fills if row["segment"]==segment andâ€¦
+303 | â€¦     raise ModelRefusal(-1100,"Unsupported synthetic endpoint")
+    |
+
+line-too-long: Line too long (221 > 100)
+   --> tests\contract\venue\binance_venue.py:301:101
+    |
+299 | â€¦e
+300 | â€¦"
+301 | â€¦) for (seg,symbol),qty in sorted(self.positions.items()) if seg==segment and ("symbol" not in p or symbol==p["symbol"])],False
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+302 | â€¦elf.fills if row["segment"]==segment and row["symbol"]==p.get("symbol")],False
+303 | â€¦
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:302:56
+    |
+300 | â€¦     if leaf=="listenKey":return self._listen(segment,request.method,p),request.method!="GET"
+301 | â€¦     if leaf=="positionRisk" and request.method=="GET":return [self._position(seg,symbol,qty) for (seg,symbol),qty in sorted(self.poâ€¦
+302 | â€¦     if leaf=="userTrades" and request.method=="GET":return [copy.deepcopy(row) for row in self.fills if row["segment"]==segment andâ€¦
+    |                                                      ^
+303 | â€¦     raise ModelRefusal(-1100,"Unsupported synthetic endpoint")
+    |
+
+line-too-long: Line too long (173 > 100)
+   --> tests\contract\venue\binance_venue.py:302:101
+    |
+300 | â€¦,p),request.method!="GET"
+301 | â€¦_position(seg,symbol,qty) for (seg,symbol),qty in sorted(self.positions.items()) if seg==segment and ("symbol" not in p or symbol==pâ€¦
+302 | â€¦epcopy(row) for row in self.fills if row["segment"]==segment and row["symbol"]==p.get("symbol")],False
+    |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+303 | â€¦
+    |
+
+line-too-long: Line too long (111 > 100)
+   --> tests\contract\venue\binance_venue.py:305:101
+    |
+303 |         raise ModelRefusal(-1100,"Unsupported synthetic endpoint")
+304 |
+305 |     def _order_route(self,segment: str,method: str,p: dict[str,str],fault: Fault | None) -> tuple[object,bool]:
+    |                                                                                                     ^^^^^^^^^^^
+306 |         if method=="POST":return self._place(segment,p).body(place=True),True
+307 |         order=self._find_order(segment,p)
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:306:26
+    |
+305 |     def _order_route(self,segment: str,method: str,p: dict[str,str],fault: Fault | None) -> tuple[object,bool]:
+306 |         if method=="POST":return self._place(segment,p).body(place=True),True
+    |                          ^
+307 |         order=self._find_order(segment,p)
+308 |         if method=="GET":
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:311:34
+    |
+309 |             if fault is not None and fault.kind is FaultKind.QUERY_LAG:
+310 |                 history=self.history[order.identity]
+311 |                 if len(history)<2:raise ModelRefusal(-2013,"Order does not exist")
+    |                                  ^
+312 |                 return copy.deepcopy(history[-2]),False
+313 |             return order.body(),False
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:315:49
+    |
+313 |             return order.body(),False
+314 |         if method=="DELETE":
+315 |             if order.status not in OPEN_STATUSES:raise ModelRefusal(-2011,"Unknown order sent")
+    |                                                 ^
+316 |             self._cancel(order)
+317 |             return order.body(place=True),True
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:318:25
+    |
+316 |             self._cancel(order)
+317 |             return order.body(place=True),True
+318 |         if method=="PUT":return self._modify(order,p),True
+    |                         ^
+319 |         raise ModelRefusal(-1100,"Unsupported synthetic method")
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:324:16
+    |
+322 |         symbol=self._required(p,"symbol")
+323 |         if "orderId" in p:
+324 |             try:identity=int(p["orderId"])
+    |                ^
+325 |             except ValueError:raise ModelRefusal(-2013,"Order does not exist") from None
+326 |             order=self.orders.get(identity)
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:325:30
+    |
+323 |         if "orderId" in p:
+324 |             try:identity=int(p["orderId"])
+325 |             except ValueError:raise ModelRefusal(-2013,"Order does not exist") from None
+    |                              ^
+326 |             order=self.orders.get(identity)
+327 |         else:
+    |
+
+line-too-long: Line too long (135 > 100)
+   --> tests\contract\venue\binance_venue.py:329:101
+    |
+327 | â€¦
+328 | â€¦)
+329 | â€¦.values() if item.segment==segment and item.symbol==symbol and item.client_id==cid]
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+330 | â€¦None
+331 | â€¦r order.symbol!=symbol:raise ModelRefusal(-2013,"Order does not exist")
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:331:75
+    |
+329 | â€¦         candidates=[item for item in self.orders.values() if item.segment==segment and item.symbol==symbol and item.client_id==cid]
+330 | â€¦         order=candidates[-1] if candidates else None
+331 | â€¦     if order is None or order.segment!=segment or order.symbol!=symbol:raise ModelRefusal(-2013,"Order does not exist")
+    |                                                                         ^
+332 | â€¦     return order
+    |
+
+line-too-long: Line too long (123 > 100)
+   --> tests\contract\venue\binance_venue.py:331:101
+    |
+329 | â€¦         candidates=[item for item in self.orders.values() if item.segment==segment and item.symbol==symbol and item.client_id==cid]
+330 | â€¦         order=candidates[-1] if candidates else None
+331 | â€¦     if order is None or order.segment!=segment or order.symbol!=symbol:raise ModelRefusal(-2013,"Order does not exist")
+    |                                                                                                   ^^^^^^^^^^^^^^^^^^^^^^^
+332 | â€¦     return order
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:335:42
+    |
+334 |     def _place(self,segment: str,p: dict[str,str],*,algo_id: int | None = None) -> Order:
+335 |         symbol=self._required(p,"symbol");rule=self._rule(segment,symbol)
+    |                                          ^
+336 |         kind=self._required(p,"type");side=self._required(p,"side")
+337 |         if kind in CONDITIONAL and not (segment=="dapi" and self.switches.coinm_conditional_route=="ORDER"):
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:336:38
+    |
+334 |     def _place(self,segment: str,p: dict[str,str],*,algo_id: int | None = None) -> Order:
+335 |         symbol=self._required(p,"symbol");rule=self._rule(segment,symbol)
+336 |         kind=self._required(p,"type");side=self._required(p,"side")
+    |                                      ^
+337 |         if kind in CONDITIONAL and not (segment=="dapi" and self.switches.coinm_conditional_route=="ORDER"):
+338 |             raise ModelRefusal(-4120,"Order type not supported for this endpoint")
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> tests\contract\venue\binance_venue.py:337:101
+    |
+335 | â€¦     symbol=self._required(p,"symbol");rule=self._rule(segment,symbol)
+336 | â€¦     kind=self._required(p,"type");side=self._required(p,"side")
+337 | â€¦     if kind in CONDITIONAL and not (segment=="dapi" and self.switches.coinm_conditional_route=="ORDER"):
+    |                                                                                                   ^^^^^^^^
+338 | â€¦         raise ModelRefusal(-4120,"Order type not supported for this endpoint")
+339 | â€¦     if kind not in {"LIMIT","MARKET"}|CONDITIONAL or side not in {"BUY","SELL"}:raise ModelRefusal(-1116,"Invalid order type or sidâ€¦
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:339:84
+    |
+337 | â€¦     if kind in CONDITIONAL and not (segment=="dapi" and self.switches.coinm_conditional_route=="ORDER"):
+338 | â€¦         raise ModelRefusal(-4120,"Order type not supported for this endpoint")
+339 | â€¦     if kind not in {"LIMIT","MARKET"}|CONDITIONAL or side not in {"BUY","SELL"}:raise ModelRefusal(-1116,"Invalid order type or sidâ€¦
+    |                                                                                  ^
+340 | â€¦     if rule.row.get("status")!="TRADING":raise ModelRefusal(-5024,"Symbol not trading")
+341 | â€¦     cid=self._cid(self._required(p,"newClientOrderId"))
+    |
+
+line-too-long: Line too long (138 > 100)
+   --> tests\contract\venue\binance_venue.py:339:101
+    |
+337 | â€¦i" and self.switches.coinm_conditional_route=="ORDER"):
+338 | â€¦supported for this endpoint")
+339 | â€¦ or side not in {"BUY","SELL"}:raise ModelRefusal(-1116,"Invalid order type or side")
+    |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+340 | â€¦delRefusal(-5024,"Symbol not trading")
+341 | â€¦rId"))
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:340:45
+    |
+338 | â€¦         raise ModelRefusal(-4120,"Order type not supported for this endpoint")
+339 | â€¦     if kind not in {"LIMIT","MARKET"}|CONDITIONAL or side not in {"BUY","SELL"}:raise ModelRefusal(-1116,"Invalid order type or sidâ€¦
+340 | â€¦     if rule.row.get("status")!="TRADING":raise ModelRefusal(-5024,"Symbol not trading")
+    |                                           ^
+341 | â€¦     cid=self._cid(self._required(p,"newClientOrderId"))
+342 | â€¦     if any(item.segment==segment and item.symbol==symbol and item.client_id==cid and (item.status in OPEN_STATUSES or not self.switâ€¦
+    |
+
+line-too-long: Line too long (256 > 100)
+   --> tests\contract\venue\binance_venue.py:342:101
+    |
+340 | â€¦
+341 | â€¦
+342 | â€¦status in OPEN_STATUSES or not self.switches.closed_client_id_reusable) for item in self.orders.values()):raise ModelRefusal(-4116,"clientOrderId is duplicated")
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+343 | â€¦
+344 | â€¦
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:342:201
+    |
+340 | â€¦
+341 | â€¦
+342 | â€¦ches.closed_client_id_reusable) for item in self.orders.values()):raise ModelRefusal(-4116,"clientOrderId is duplicated")
+    |                                                                   ^
+343 | â€¦
+344 | â€¦
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:344:23
+    |
+342 | â€¦     if any(item.segment==segment and item.symbol==symbol and item.client_id==cid and (item.status in OPEN_STATUSES or not self.switâ€¦
+343 | â€¦     quantity=self._number(p,"quantity")
+344 | â€¦     if quantity<=0:raise ModelRefusal(-4003,"Quantity less than or equal to zero")
+    |                     ^
+345 | â€¦     price=self._number(p,"price",optional=kind=="MARKET")
+346 | â€¦     mark=self.mark.get((segment,symbol))
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:347:24
+    |
+345 |         price=self._number(p,"price",optional=kind=="MARKET")
+346 |         mark=self.mark.get((segment,symbol))
+347 |         if mark is None:raise ModelRefusal(-1000,"Synthetic price fact missing")
+    |                        ^
+348 |         valuation=mark if kind=="MARKET" else price
+349 |         reduce=self._flag(p,"reduceOnly")
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:352:57
+    |
+350 |         position=self.positions.get((segment,symbol),Fraction(0))
+351 |         delta=quantity if side=="BUY" else -quantity
+352 |         if reduce and (position==0 or position*delta>=0):raise ModelRefusal(-2022,"ReduceOnly Order is rejected")
+    |                                                         ^
+353 |         rule.check(quantity,valuation,market=kind=="MARKET",reduce=reduce)
+354 |         tif=p.get("timeInForce","GTC")
+    |
+
+line-too-long: Line too long (113 > 100)
+   --> tests\contract\venue\binance_venue.py:352:101
+    |
+350 |         position=self.positions.get((segment,symbol),Fraction(0))
+351 |         delta=quantity if side=="BUY" else -quantity
+352 |         if reduce and (position==0 or position*delta>=0):raise ModelRefusal(-2022,"ReduceOnly Order is rejected")
+    |                                                                                                     ^^^^^^^^^^^^^
+353 |         rule.check(quantity,valuation,market=kind=="MARKET",reduce=reduce)
+354 |         tif=p.get("timeInForce","GTC")
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:355:54
+    |
+353 | â€¦     rule.check(quantity,valuation,market=kind=="MARKET",reduce=reduce)
+354 | â€¦     tif=p.get("timeInForce","GTC")
+355 | â€¦     if tif not in {"GTC","IOC","FOK","GTX","GTD"}:raise ModelRefusal(-1115,"Invalid time in force")
+    |                                                    ^
+356 | â€¦     if kind=="LIMIT" and tif=="GTX" and ((side=="BUY" and price>=mark) or (side=="SELL" and price<=mark)):raise ModelRefusal(-5022,â€¦
+357 | â€¦     now=self._time()[0];self._order_id+=1
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\contract\venue\binance_venue.py:355:101
+    |
+353 | â€¦     rule.check(quantity,valuation,market=kind=="MARKET",reduce=reduce)
+354 | â€¦     tif=p.get("timeInForce","GTC")
+355 | â€¦     if tif not in {"GTC","IOC","FOK","GTX","GTD"}:raise ModelRefusal(-1115,"Invalid time in force")
+    |                                                                                                   ^^^
+356 | â€¦     if kind=="LIMIT" and tif=="GTX" and ((side=="BUY" and price>=mark) or (side=="SELL" and price<=mark)):raise ModelRefusal(-5022,â€¦
+357 | â€¦     now=self._time()[0];self._order_id+=1
+    |
+
+line-too-long: Line too long (170 > 100)
+   --> tests\contract\venue\binance_venue.py:356:101
+    |
+354 | â€¦
+355 | â€¦sal(-1115,"Invalid time in force")
+356 | â€¦mark) or (side=="SELL" and price<=mark)):raise ModelRefusal(-5022,"Post Only order will be rejected")
+    |                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+357 | â€¦
+358 | â€¦uantity,price,reduce,now,now,algo_id=algo_id)
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:356:110
+    |
+354 | â€¦     tif=p.get("timeInForce","GTC")
+355 | â€¦     if tif not in {"GTC","IOC","FOK","GTX","GTD"}:raise ModelRefusal(-1115,"Invalid time in force")
+356 | â€¦     if kind=="LIMIT" and tif=="GTX" and ((side=="BUY" and price>=mark) or (side=="SELL" and price<=mark)):raise ModelRefusal(-5022,â€¦
+    |                                                                                                            ^
+357 | â€¦     now=self._time()[0];self._order_id+=1
+358 | â€¦     order=Order(self._order_id,segment,symbol,cid,side,kind,tif,quantity,price,reduce,now,now,algo_id=algo_id)
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:357:28
+    |
+355 | â€¦     if tif not in {"GTC","IOC","FOK","GTX","GTD"}:raise ModelRefusal(-1115,"Invalid time in force")
+356 | â€¦     if kind=="LIMIT" and tif=="GTX" and ((side=="BUY" and price>=mark) or (side=="SELL" and price<=mark)):raise ModelRefusal(-5022,â€¦
+357 | â€¦     now=self._time()[0];self._order_id+=1
+    |                          ^
+358 | â€¦     order=Order(self._order_id,segment,symbol,cid,side,kind,tif,quantity,price,reduce,now,now,algo_id=algo_id)
+359 | â€¦     self.orders[order.identity]=order;self._remember(order);self._order_event(order,"NEW",Fraction(0),Fraction(0))
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:359:42
+    |
+357 |         now=self._time()[0];self._order_id+=1
+358 |         order=Order(self._order_id,segment,symbol,cid,side,kind,tif,quantity,price,reduce,now,now,algo_id=algo_id)
+359 |         self.orders[order.identity]=order;self._remember(order);self._order_event(order,"NEW",Fraction(0),Fraction(0))
+    |                                          ^
+360 |         return order
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:359:64
+    |
+357 |         now=self._time()[0];self._order_id+=1
+358 |         order=Order(self._order_id,segment,symbol,cid,side,kind,tif,quantity,price,reduce,now,now,algo_id=algo_id)
+359 |         self.orders[order.identity]=order;self._remember(order);self._order_event(order,"NEW",Fraction(0),Fraction(0))
+    |                                                                ^
+360 |         return order
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:366:32
+    |
+365 |     def _cancel(self,order: Order) -> None:
+366 |         order.status="CANCELED";order.updated_ms=self._time()[0]
+    |                                ^
+367 |         self._remember(order);self._order_event(order,"CANCELED",Fraction(0),Fraction(0))
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:367:30
+    |
+365 |     def _cancel(self,order: Order) -> None:
+366 |         order.status="CANCELED";order.updated_ms=self._time()[0]
+367 |         self._remember(order);self._order_event(order,"CANCELED",Fraction(0),Fraction(0))
+    |                              ^
+368 |
+369 |     def _modify(self,order: Order,p: dict[str,str]) -> dict[str,object]:
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:370:31
+    |
+369 |     def _modify(self,order: Order,p: dict[str,str]) -> dict[str,object]:
+370 |         if order.kind!="LIMIT":raise ModelRefusal(-5025,"Only limit orders can be modified")
+    |                               ^
+371 |         if order.status not in OPEN_STATUSES:raise ModelRefusal(-2011,"Unknown order sent")
+372 |         if self._required(p,"side")!=order.side:raise ModelRefusal(-1100,"Side mismatch")
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:371:45
+    |
+369 |     def _modify(self,order: Order,p: dict[str,str]) -> dict[str,object]:
+370 |         if order.kind!="LIMIT":raise ModelRefusal(-5025,"Only limit orders can be modified")
+371 |         if order.status not in OPEN_STATUSES:raise ModelRefusal(-2011,"Unknown order sent")
+    |                                             ^
+372 |         if self._required(p,"side")!=order.side:raise ModelRefusal(-1100,"Side mismatch")
+373 |         quantity,price=self._number(p,"quantity"),self._number(p,"price")
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:372:48
+    |
+370 |         if order.kind!="LIMIT":raise ModelRefusal(-5025,"Only limit orders can be modified")
+371 |         if order.status not in OPEN_STATUSES:raise ModelRefusal(-2011,"Unknown order sent")
+372 |         if self._required(p,"side")!=order.side:raise ModelRefusal(-1100,"Side mismatch")
+    |                                                ^
+373 |         quantity,price=self._number(p,"quantity"),self._number(p,"price")
+374 |         self._rule(order.segment,order.symbol).check(quantity,price,market=False,reduce=order.reduce_only)
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:375:59
+    |
+373 |         quantity,price=self._number(p,"quantity"),self._number(p,"price")
+374 |         self._rule(order.segment,order.symbol).check(quantity,price,market=False,reduce=order.reduce_only)
+375 |         if quantity==order.quantity and price==order.price:raise ModelRefusal(-5027,"No need to modify")
+    |                                                           ^
+376 |         modify=None
+377 |         if "modifyId" in p:
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> tests\contract\venue\binance_venue.py:375:101
+    |
+373 |         quantity,price=self._number(p,"quantity"),self._number(p,"price")
+374 |         self._rule(order.segment,order.symbol).check(quantity,price,market=False,reduce=order.reduce_only)
+375 |         if quantity==order.quantity and price==order.price:raise ModelRefusal(-5027,"No need to modify")
+    |                                                                                                     ^^^^
+376 |         modify=None
+377 |         if "modifyId" in p:
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:378:74
+    |
+376 |         modify=None
+377 |         if "modifyId" in p:
+378 |             if not p["modifyId"].isascii() or not p["modifyId"].isdigit():raise ModelRefusal(-1100,"modifyId must be integer")
+    |                                                                          ^
+379 |             modify=int(p["modifyId"])
+380 |         # Validate all fields before changing truth; rejection preserves the old row.
+    |
+
+line-too-long: Line too long (126 > 100)
+   --> tests\contract\venue\binance_venue.py:378:101
+    |
+376 |         modify=None
+377 |         if "modifyId" in p:
+378 |             if not p["modifyId"].isascii() or not p["modifyId"].isdigit():raise ModelRefusal(-1100,"modifyId must be integer")
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+379 |             modify=int(p["modifyId"])
+380 |         # Validate all fields before changing truth; rejection preserves the old row.
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:381:50
+    |
+379 |             modify=int(p["modifyId"])
+380 |         # Validate all fields before changing truth; rejection preserves the old row.
+381 |         order.quantity,order.price=quantity,price;order.queue_revision+=1
+    |                                                  ^
+382 |         order.modify_id=modify
+383 |         mark=self.mark[order.segment,order.symbol]
+    |
+
+line-too-long: Line too long (159 > 100)
+   --> tests\contract\venue\binance_venue.py:384:101
+    |
+382 | â€¦
+383 | â€¦
+384 | â€¦rder.side=="BUY" and price>=mark) or (order.side=="SELL" and price<=mark))):self._cancel(order)
+    |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+385 | â€¦er);self._order_event(order,"AMENDMENT",Fraction(0),Fraction(0))
+386 | â€¦
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:384:140
+    |
+382 | â€¦
+383 | â€¦
+384 | â€¦="BUY" and price>=mark) or (order.side=="SELL" and price<=mark))):self._cancel(order)
+    |                                                                   ^
+385 | â€¦order_event(order,"AMENDMENT",Fraction(0),Fraction(0))
+386 | â€¦
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:385:13
+    |
+383 | â€¦     mark=self.mark[order.segment,order.symbol]
+384 | â€¦     if quantity<=order.executed or (order.tif=="GTX" and ((order.side=="BUY" and price>=mark) or (order.side=="SELL" and price<=marâ€¦
+385 | â€¦     else:order.updated_ms=self._time()[0];self._remember(order);self._order_event(order,"AMENDMENT",Fraction(0),Fraction(0))
+    |           ^
+386 | â€¦     return order.body(place=True)
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:385:46
+    |
+383 | â€¦     mark=self.mark[order.segment,order.symbol]
+384 | â€¦     if quantity<=order.executed or (order.tif=="GTX" and ((order.side=="BUY" and price>=mark) or (order.side=="SELL" and price<=marâ€¦
+385 | â€¦     else:order.updated_ms=self._time()[0];self._remember(order);self._order_event(order,"AMENDMENT",Fraction(0),Fraction(0))
+    |                                            ^
+386 | â€¦     return order.body(place=True)
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:385:68
+    |
+383 | â€¦     mark=self.mark[order.segment,order.symbol]
+384 | â€¦     if quantity<=order.executed or (order.tif=="GTX" and ((order.side=="BUY" and price>=mark) or (order.side=="SELL" and price<=marâ€¦
+385 | â€¦     else:order.updated_ms=self._time()[0];self._remember(order);self._order_event(order,"AMENDMENT",Fraction(0),Fraction(0))
+    |                                                                  ^
+386 | â€¦     return order.body(place=True)
+    |
+
+complex-structure: `fill` is too complex (13 > 12)
+   --> tests\contract\venue\binance_venue.py:388:9
+    |
+386 |         return order.body(place=True)
+387 |
+388 |     def fill(self,identity: int,quantity: str,price: str,*,commission: str | None,
+    |         ^^^^
+389 |              commission_asset: str | None,final_market: bool = False) -> None:
+390 |         order=self.orders[identity]
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:392:101
+    |
+390 | â€¦     order=self.orders[identity]
+391 | â€¦     qty,px=number(quantity),number(price)
+392 | â€¦     if order.status not in OPEN_STATUSES or qty<=0 or qty>order.quantity-order.executed or px<=0:raise ValueError("invalid scriptedâ€¦
+    |                                                                                                   ^
+393 | â€¦     if commission is not None:number(commission)
+394 | â€¦     if commission_asset is not None and type(commission_asset) is not str:raise ValueError("native commission asset required")
+    |
+
+line-too-long: Line too long (142 > 100)
+   --> tests\contract\venue\binance_venue.py:392:101
+    |
+390 | â€¦
+391 | â€¦
+392 | â€¦or qty>order.quantity-order.executed or px<=0:raise ValueError("invalid scripted fill")
+    |                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+393 | â€¦
+394 | â€¦sion_asset) is not str:raise ValueError("native commission asset required")
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:393:34
+    |
+391 | â€¦     qty,px=number(quantity),number(price)
+392 | â€¦     if order.status not in OPEN_STATUSES or qty<=0 or qty>order.quantity-order.executed or px<=0:raise ValueError("invalid scriptedâ€¦
+393 | â€¦     if commission is not None:number(commission)
+    |                                ^
+394 | â€¦     if commission_asset is not None and type(commission_asset) is not str:raise ValueError("native commission asset required")
+395 | â€¦     key=order.segment,order.symbol;position=self.positions.get(key,Fraction(0))
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:394:78
+    |
+392 | â€¦     if order.status not in OPEN_STATUSES or qty<=0 or qty>order.quantity-order.executed or px<=0:raise ValueError("invalid scriptedâ€¦
+393 | â€¦     if commission is not None:number(commission)
+394 | â€¦     if commission_asset is not None and type(commission_asset) is not str:raise ValueError("native commission asset required")
+    |                                                                            ^
+395 | â€¦     key=order.segment,order.symbol;position=self.positions.get(key,Fraction(0))
+396 | â€¦     direction=1 if order.side=="BUY" else -1
+    |
+
+line-too-long: Line too long (130 > 100)
+   --> tests\contract\venue\binance_venue.py:394:101
+    |
+392 | â€¦     if order.status not in OPEN_STATUSES or qty<=0 or qty>order.quantity-order.executed or px<=0:raise ValueError("invalid scriptedâ€¦
+393 | â€¦     if commission is not None:number(commission)
+394 | â€¦     if commission_asset is not None and type(commission_asset) is not str:raise ValueError("native commission asset required")
+    |                                                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+395 | â€¦     key=order.segment,order.symbol;position=self.positions.get(key,Fraction(0))
+396 | â€¦     direction=1 if order.side=="BUY" else -1
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:395:39
+    |
+393 |         if commission is not None:number(commission)
+394 |         if commission_asset is not None and type(commission_asset) is not str:raise ValueError("native commission asset required")
+395 |         key=order.segment,order.symbol;position=self.positions.get(key,Fraction(0))
+    |                                       ^
+396 |         direction=1 if order.side=="BUY" else -1
+397 |         if order.reduce_only:
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:399:39
+    |
+397 |         if order.reduce_only:
+398 |             if position==0 or position*direction>=0:
+399 |                 order.status="EXPIRED";order.updated_ms=self._time()[0]
+    |                                       ^
+400 |                 self._remember(order);self._order_event(order,"EXPIRED",Fraction(0),Fraction(0))
+401 |                 return
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:400:38
+    |
+398 |             if position==0 or position*direction>=0:
+399 |                 order.status="EXPIRED";order.updated_ms=self._time()[0]
+400 |                 self._remember(order);self._order_event(order,"EXPIRED",Fraction(0),Fraction(0))
+    |                                      ^
+401 |                 return
+402 |             qty=min(qty,abs(position))
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:403:28
+    |
+401 |                 return
+402 |             qty=min(qty,abs(position))
+403 |         order.executed+=qty;order.quote+=qty*px;order.updated_ms=self._time()[0]
+    |                            ^
+404 |         order.status="FILLED" if order.executed==order.quantity else "PARTIALLY_FILLED"
+405 |         if order.kind=="MARKET" and order.status!="FILLED" and final_market:order.status=self.switches.partial_market_final_status
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:403:48
+    |
+401 |                 return
+402 |             qty=min(qty,abs(position))
+403 |         order.executed+=qty;order.quote+=qty*px;order.updated_ms=self._time()[0]
+    |                                                ^
+404 |         order.status="FILLED" if order.executed==order.quantity else "PARTIALLY_FILLED"
+405 |         if order.kind=="MARKET" and order.status!="FILLED" and final_market:order.status=self.switches.partial_market_final_status
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:405:76
+    |
+403 |         order.executed+=qty;order.quote+=qty*px;order.updated_ms=self._time()[0]
+404 |         order.status="FILLED" if order.executed==order.quantity else "PARTIALLY_FILLED"
+405 |         if order.kind=="MARKET" and order.status!="FILLED" and final_market:order.status=self.switches.partial_market_final_status
+    |                                                                            ^
+406 |         new_position=position+direction*qty
+407 |         old_entry=self.entries.get(key)
+    |
+
+line-too-long: Line too long (130 > 100)
+   --> tests\contract\venue\binance_venue.py:405:101
+    |
+403 |         order.executed+=qty;order.quote+=qty*px;order.updated_ms=self._time()[0]
+404 |         order.status="FILLED" if order.executed==order.quantity else "PARTIALLY_FILLED"
+405 |         if order.kind=="MARKET" and order.status!="FILLED" and final_market:order.status=self.switches.partial_market_final_status
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+406 |         new_position=position+direction*qty
+407 |         old_entry=self.entries.get(key)
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:408:27
+    |
+406 | â€¦     new_position=position+direction*qty
+407 | â€¦     old_entry=self.entries.get(key)
+408 | â€¦     if new_position==0:self.entries[key]=Fraction(0)
+    |                         ^
+409 | â€¦     elif position==0 or position*new_position<0:self.entries[key]=px
+410 | â€¦     elif position*direction>0:self.entries[key]=(abs(position)*old_entry+qty*px)/abs(new_position) if old_entry is not None else Noâ€¦
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:409:52
+    |
+407 | â€¦     old_entry=self.entries.get(key)
+408 | â€¦     if new_position==0:self.entries[key]=Fraction(0)
+409 | â€¦     elif position==0 or position*new_position<0:self.entries[key]=px
+    |                                                  ^
+410 | â€¦     elif position*direction>0:self.entries[key]=(abs(position)*old_entry+qty*px)/abs(new_position) if old_entry is not None else Noâ€¦
+411 | â€¦     self.positions[key]=new_position
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:410:34
+    |
+408 | â€¦     if new_position==0:self.entries[key]=Fraction(0)
+409 | â€¦     elif position==0 or position*new_position<0:self.entries[key]=px
+410 | â€¦     elif position*direction>0:self.entries[key]=(abs(position)*old_entry+qty*px)/abs(new_position) if old_entry is not None else Noâ€¦
+    |                                ^
+411 | â€¦     self.positions[key]=new_position
+412 | â€¦     self._trade_id+=1
+    |
+
+line-too-long: Line too long (137 > 100)
+   --> tests\contract\venue\binance_venue.py:410:101
+    |
+408 | â€¦(0)
+409 | â€¦elf.entries[key]=px
+410 | â€¦abs(position)*old_entry+qty*px)/abs(new_position) if old_entry is not None else None
+    |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+411 | â€¦
+412 | â€¦
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:419:66
+    |
+417 |         if commission is not None:
+418 |             self.commissions[identity]=self.commissions.get(identity,Fraction(0))+number(commission)
+419 |             if self.switches.n_commission_semantics=="CUMULATIVE":event_commission=text(self.commissions[identity],8)
+    |                                                                  ^
+420 |         self._remember(order);self._order_event(order,"TRADE",qty,px,commission=event_commission,commission_asset=commission_asset)
+421 |         if order.algo_id is not None and order.status not in OPEN_STATUSES:
+    |
+
+line-too-long: Line too long (117 > 100)
+   --> tests\contract\venue\binance_venue.py:419:101
+    |
+417 |         if commission is not None:
+418 |             self.commissions[identity]=self.commissions.get(identity,Fraction(0))+number(commission)
+419 |             if self.switches.n_commission_semantics=="CUMULATIVE":event_commission=text(self.commissions[identity],8)
+    |                                                                                                     ^^^^^^^^^^^^^^^^^
+420 |         self._remember(order);self._order_event(order,"TRADE",qty,px,commission=event_commission,commission_asset=commission_asset)
+421 |         if order.algo_id is not None and order.status not in OPEN_STATUSES:
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:420:30
+    |
+418 |             self.commissions[identity]=self.commissions.get(identity,Fraction(0))+number(commission)
+419 |             if self.switches.n_commission_semantics=="CUMULATIVE":event_commission=text(self.commissions[identity],8)
+420 |         self._remember(order);self._order_event(order,"TRADE",qty,px,commission=event_commission,commission_asset=commission_asset)
+    |                              ^
+421 |         if order.algo_id is not None and order.status not in OPEN_STATUSES:
+422 |             algo=self.algos[order.algo_id];algo.status="FINISHED";algo.updated_ms=order.updated_ms;self._algo_event(algo)
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:422:43
+    |
+420 |         self._remember(order);self._order_event(order,"TRADE",qty,px,commission=event_commission,commission_asset=commission_asset)
+421 |         if order.algo_id is not None and order.status not in OPEN_STATUSES:
+422 |             algo=self.algos[order.algo_id];algo.status="FINISHED";algo.updated_ms=order.updated_ms;self._algo_event(algo)
+    |                                           ^
+423 |
+424 |     def _order_event(self,order: Order,execution: str,last_qty: Fraction,last_price: Fraction,
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:422:66
+    |
+420 |         self._remember(order);self._order_event(order,"TRADE",qty,px,commission=event_commission,commission_asset=commission_asset)
+421 |         if order.algo_id is not None and order.status not in OPEN_STATUSES:
+422 |             algo=self.algos[order.algo_id];algo.status="FINISHED";algo.updated_ms=order.updated_ms;self._algo_event(algo)
+    |                                                                  ^
+423 |
+424 |     def _order_event(self,order: Order,execution: str,last_qty: Fraction,last_price: Fraction,
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:422:99
+    |
+420 |         self._remember(order);self._order_event(order,"TRADE",qty,px,commission=event_commission,commission_asset=commission_asset)
+421 |         if order.algo_id is not None and order.status not in OPEN_STATUSES:
+422 |             algo=self.algos[order.algo_id];algo.status="FINISHED";algo.updated_ms=order.updated_ms;self._algo_event(algo)
+    |                                                                                                   ^
+423 |
+424 |     def _order_event(self,order: Order,execution: str,last_qty: Fraction,last_price: Fraction,
+    |
+
+line-too-long: Line too long (134 > 100)
+   --> tests\contract\venue\binance_venue.py:428:101
+    |
+426 |         self.events[order.segment].append({"e":"ORDER_TRADE_UPDATE","E":order.updated_ms,"T":order.updated_ms,
+427 |             "o":{"s":order.symbol,"c":order.client_id,"S":order.side,"o":order.kind,"f":order.tif,
+428 |                 "q":text(order.quantity,8),"p":text(order.price,8),"ap":text(order.quote/order.executed,8) if order.executed else "0",
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+429 |                 "sp":"0","x":execution,"X":order.status,"i":order.identity,"l":text(last_qty,8),
+430 |                 "z":text(order.executed,8),"L":text(last_price,8),"n":commission,"N":commission_asset,"T":order.updated_ms,
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> tests\contract\venue\binance_venue.py:431:101
+    |
+429 |                 "sp":"0","x":execution,"X":order.status,"i":order.identity,"l":text(last_qty,8),
+430 |                 "z":text(order.executed,8),"L":text(last_price,8),"n":commission,"N":commission_asset,"T":order.updated_ms,
+431 |                 "t":self._trade_id if last_qty else 0,"b":"0","a":"0","m":False,"R":order.reduce_only,
+    |                                                                                                     ^^
+432 |                 "wt":"CONTRACT_PRICE","ot":order.kind,"ps":"BOTH","cp":False,"rp":"0","V":"NONE","pm":"NONE","gtd":0,
+433 |                 **({"M":order.modify_id} if order.modify_id is not None else {})}})
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:438:29
+    |
+436 |         entry=self.entries.get((segment,symbol))
+437 |         result:dict[str,object]={"symbol":symbol,"positionAmt":text(quantity,8),"positionSide":"BOTH"}
+438 |         if entry is not None:result["entryPrice"]=text(entry,8)
+    |                             ^
+439 |         if (segment,symbol) in self.mark:result["markPrice"]=text(self.mark[segment,symbol],8)
+440 |         return result
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:439:41
+    |
+437 |         result:dict[str,object]={"symbol":symbol,"positionAmt":text(quantity,8),"positionSide":"BOTH"}
+438 |         if entry is not None:result["entryPrice"]=text(entry,8)
+439 |         if (segment,symbol) in self.mark:result["markPrice"]=text(self.mark[segment,symbol],8)
+    |                                         ^
+440 |         return result
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:443:42
+    |
+442 |     def _set_leverage(self,segment: str,p: dict[str,str]) -> dict[str,object]:
+443 |         symbol=self._required(p,"symbol");rule=self._rule(segment,symbol)
+    |                                          ^
+444 |         value=self._required(p,"leverage")
+445 |         if not value.isascii() or not value.isdigit() or not 1<=int(value)<=rule.max_leverage:raise ModelRefusal(-4028,"Leverage is nâ€¦
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:445:94
+    |
+443 | â€¦     symbol=self._required(p,"symbol");rule=self._rule(segment,symbol)
+444 | â€¦     value=self._required(p,"leverage")
+445 | â€¦     if not value.isascii() or not value.isdigit() or not 1<=int(value)<=rule.max_leverage:raise ModelRefusal(-4028,"Leverage is notâ€¦
+    |                                                                                            ^
+446 | â€¦     leverage=int(value);key=segment,symbol
+447 | â€¦     if self.positions.get(key,Fraction(0)) and leverage<self.leverages.get(key,self.initial_leverage):raise ModelRefusal(-4161,"Levâ€¦
+    |
+
+line-too-long: Line too long (143 > 100)
+   --> tests\contract\venue\binance_venue.py:445:101
+    |
+443 | â€¦e(segment,symbol)
+444 | â€¦
+445 | â€¦ not 1<=int(value)<=rule.max_leverage:raise ModelRefusal(-4028,"Leverage is not valid")
+    |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+446 | â€¦
+447 | â€¦age<self.leverages.get(key,self.initial_leverage):raise ModelRefusal(-4161,"Leverage reduction not supported with open isolated posiâ€¦
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:446:28
+    |
+444 | â€¦     value=self._required(p,"leverage")
+445 | â€¦     if not value.isascii() or not value.isdigit() or not 1<=int(value)<=rule.max_leverage:raise ModelRefusal(-4028,"Leverage is notâ€¦
+446 | â€¦     leverage=int(value);key=segment,symbol
+    |                          ^
+447 | â€¦     if self.positions.get(key,Fraction(0)) and leverage<self.leverages.get(key,self.initial_leverage):raise ModelRefusal(-4161,"Levâ€¦
+448 | â€¦     if abs(self.positions.get(key,Fraction(0)))*self.mark.get(key,Fraction(0))>self.bracket_notional:raise ModelRefusal(-2027,"Exceâ€¦
+    |
+
+line-too-long: Line too long (195 > 100)
+   --> tests\contract\venue\binance_venue.py:447:101
+    |
+445 | â€¦ax_leverage:raise ModelRefusal(-4028,"Leverage is not valid")
+446 | â€¦
+447 | â€¦,self.initial_leverage):raise ModelRefusal(-4161,"Leverage reduction not supported with open isolated positions")
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+448 | â€¦>self.bracket_notional:raise ModelRefusal(-2027,"Exceeded the maximum allowable position at current leverage")
+449 | â€¦
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:447:106
+    |
+445 | â€¦     if not value.isascii() or not value.isdigit() or not 1<=int(value)<=rule.max_leverage:raise ModelRefusal(-4028,"Leverage is notâ€¦
+446 | â€¦     leverage=int(value);key=segment,symbol
+447 | â€¦     if self.positions.get(key,Fraction(0)) and leverage<self.leverages.get(key,self.initial_leverage):raise ModelRefusal(-4161,"Levâ€¦
+    |                                                                                                        ^
+448 | â€¦     if abs(self.positions.get(key,Fraction(0)))*self.mark.get(key,Fraction(0))>self.bracket_notional:raise ModelRefusal(-2027,"Exceâ€¦
+449 | â€¦     self.leverages[key]=leverage
+    |
+
+line-too-long: Line too long (192 > 100)
+   --> tests\contract\venue\binance_venue.py:448:101
+    |
+446 | â€¦
+447 | â€¦ey,self.initial_leverage):raise ModelRefusal(-4161,"Leverage reduction not supported with open isolated positions")
+448 | â€¦))>self.bracket_notional:raise ModelRefusal(-2027,"Exceeded the maximum allowable position at current leverage")
+    |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+449 | â€¦
+450 | â€¦.bracket_notional,8)}
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:448:105
+    |
+446 | â€¦     leverage=int(value);key=segment,symbol
+447 | â€¦     if self.positions.get(key,Fraction(0)) and leverage<self.leverages.get(key,self.initial_leverage):raise ModelRefusal(-4161,"Levâ€¦
+448 | â€¦     if abs(self.positions.get(key,Fraction(0)))*self.mark.get(key,Fraction(0))>self.bracket_notional:raise ModelRefusal(-2027,"Exceâ€¦
+    |                                                                                                       ^
+449 | â€¦     self.leverages[key]=leverage
+450 | â€¦     return {"symbol":symbol,"leverage":leverage,"maxNotionalValue":text(self.bracket_notional,8)}
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\contract\venue\binance_venue.py:450:101
+    |
+448 |         if abs(self.positions.get(key,Fraction(0)))*self.mark.get(key,Fraction(0))>self.bracket_notional:raise ModelRefusal(-2027,"Exâ€¦
+449 |         self.leverages[key]=leverage
+450 |         return {"symbol":symbol,"leverage":leverage,"maxNotionalValue":text(self.bracket_notional,8)}
+    |                                                                                                     ^
+451 |
+452 |     def _set_margin(self,segment: str,p: dict[str,str]) -> dict[str,object]:
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:453:42
+    |
+452 |     def _set_margin(self,segment: str,p: dict[str,str]) -> dict[str,object]:
+453 |         symbol=self._required(p,"symbol");self._rule(segment,symbol)
+    |                                          ^
+454 |         if any(order.segment==segment and order.symbol==symbol and order.status in OPEN_STATUSES for order in self.orders.values()):râ€¦
+455 |         if self.positions.get((segment,symbol),Fraction(0)):raise ModelRefusal(-4048,"Margin type cannot be changed if there exists pâ€¦
+    |
+
+line-too-long: Line too long (217 > 100)
+   --> tests\contract\venue\binance_venue.py:454:101
+    |
+452 | â€¦
+453 | â€¦
+454 | â€¦SES for order in self.orders.values()):raise ModelRefusal(-4047,"Margin type cannot be changed if there exists open orders")
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+455 | â€¦type cannot be changed if there exists position")
+456 | â€¦
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:454:132
+    |
+452 | â€¦r,object]:
+453 | â€¦l)
+454 | â€¦ order.status in OPEN_STATUSES for order in self.orders.values()):raise ModelRefusal(-4047,"Margin type cannot be changed if there eâ€¦
+    |                                                                   ^
+455 | â€¦ModelRefusal(-4048,"Margin type cannot be changed if there exists position")
+456 | â€¦
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:455:60
+    |
+453 | â€¦     symbol=self._required(p,"symbol");self._rule(segment,symbol)
+454 | â€¦     if any(order.segment==segment and order.symbol==symbol and order.status in OPEN_STATUSES for order in self.orders.values()):raiâ€¦
+455 | â€¦     if self.positions.get((segment,symbol),Fraction(0)):raise ModelRefusal(-4048,"Margin type cannot be changed if there exists posâ€¦
+    |                                                          ^
+456 | â€¦     value=self._required(p,"marginType")
+457 | â€¦     if value not in {"ISOLATED","CROSSED"}:raise ModelRefusal(-1100,"Invalid margin type")
+    |
+
+line-too-long: Line too long (142 > 100)
+   --> tests\contract\venue\binance_venue.py:455:101
+    |
+453 | â€¦gment,symbol)
+454 | â€¦=symbol and order.status in OPEN_STATUSES for order in self.orders.values()):raise ModelRefusal(-4047,"Margin type cannot be changedâ€¦
+455 | â€¦(0)):raise ModelRefusal(-4048,"Margin type cannot be changed if there exists position")
+    |                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+456 | â€¦
+457 | â€¦delRefusal(-1100,"Invalid margin type")
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:457:47
+    |
+455 | â€¦     if self.positions.get((segment,symbol),Fraction(0)):raise ModelRefusal(-4048,"Margin type cannot be changed if there exists posâ€¦
+456 | â€¦     value=self._required(p,"marginType")
+457 | â€¦     if value not in {"ISOLATED","CROSSED"}:raise ModelRefusal(-1100,"Invalid margin type")
+    |                                             ^
+458 | â€¦     self.margin[segment,symbol]=value
+459 | â€¦     return {"code":200,"msg":"success"}
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:464:31
+    |
+462 |         _,mono=self._time()
+463 |         if method=="POST":
+464 |             self._listen_id+=1;key=f"SYNTHETIC_ONLY_{segment}_{self._listen_id}"
+    |                               ^
+465 |             self.listenkeys[key]=segment,mono
+466 |             return {"listenKey":key}
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:468:74
+    |
+466 |             return {"listenKey":key}
+467 |         key=self._required(p,"listenKey")
+468 |         if key not in self.listenkeys or self.listenkeys[key][0]!=segment:raise ModelRefusal(-1125,"This listenKey does not exist")
+    |                                                                          ^
+469 |         if method=="PUT":self.listenkeys[key]=segment,mono;return {}
+470 |         if method=="DELETE":del self.listenkeys[key];return {}
+    |
+
+line-too-long: Line too long (131 > 100)
+   --> tests\contract\venue\binance_venue.py:468:101
+    |
+466 |             return {"listenKey":key}
+467 |         key=self._required(p,"listenKey")
+468 |         if key not in self.listenkeys or self.listenkeys[key][0]!=segment:raise ModelRefusal(-1125,"This listenKey does not exist")
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+469 |         if method=="PUT":self.listenkeys[key]=segment,mono;return {}
+470 |         if method=="DELETE":del self.listenkeys[key];return {}
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:469:25
+    |
+467 |         key=self._required(p,"listenKey")
+468 |         if key not in self.listenkeys or self.listenkeys[key][0]!=segment:raise ModelRefusal(-1125,"This listenKey does not exist")
+469 |         if method=="PUT":self.listenkeys[key]=segment,mono;return {}
+    |                         ^
+470 |         if method=="DELETE":del self.listenkeys[key];return {}
+471 |         raise ModelRefusal(-1100,"Unsupported synthetic listen-key method")
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:469:59
+    |
+467 |         key=self._required(p,"listenKey")
+468 |         if key not in self.listenkeys or self.listenkeys[key][0]!=segment:raise ModelRefusal(-1125,"This listenKey does not exist")
+469 |         if method=="PUT":self.listenkeys[key]=segment,mono;return {}
+    |                                                           ^
+470 |         if method=="DELETE":del self.listenkeys[key];return {}
+471 |         raise ModelRefusal(-1100,"Unsupported synthetic listen-key method")
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:470:28
+    |
+468 |         if key not in self.listenkeys or self.listenkeys[key][0]!=segment:raise ModelRefusal(-1125,"This listenKey does not exist")
+469 |         if method=="PUT":self.listenkeys[key]=segment,mono;return {}
+470 |         if method=="DELETE":del self.listenkeys[key];return {}
+    |                            ^
+471 |         raise ModelRefusal(-1100,"Unsupported synthetic listen-key method")
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:470:53
+    |
+468 |         if key not in self.listenkeys or self.listenkeys[key][0]!=segment:raise ModelRefusal(-1125,"This listenKey does not exist")
+469 |         if method=="PUT":self.listenkeys[key]=segment,mono;return {}
+470 |         if method=="DELETE":del self.listenkeys[key];return {}
+    |                                                     ^
+471 |         raise ModelRefusal(-1100,"Unsupported synthetic listen-key method")
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:474:48
+    |
+473 |     def _algo_route(self,segment: str,leaf: str,method: str,p: dict[str,str]) -> object:
+474 |         if leaf=="algoOrder" and method=="POST":return self._place_algo(segment,p).body()
+    |                                                ^
+475 |         if leaf in {"openAlgoOrders","allAlgoOrders"} and method=="GET":return [algo.body() for algo in self.algos.values() if algo.sâ€¦
+476 |         if leaf=="algoOpenOrders" and method=="DELETE":
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:475:72
+    |
+473 |     def _algo_route(self,segment: str,leaf: str,method: str,p: dict[str,str]) -> object:
+474 |         if leaf=="algoOrder" and method=="POST":return self._place_algo(segment,p).body()
+475 |         if leaf in {"openAlgoOrders","allAlgoOrders"} and method=="GET":return [algo.body() for algo in self.algos.values() if algo.sâ€¦
+    |                                                                        ^
+476 |         if leaf=="algoOpenOrders" and method=="DELETE":
+477 |             symbol=self._required(p,"symbol")
+    |
+
+line-too-long: Line too long (251 > 100)
+   --> tests\contract\venue\binance_venue.py:475:101
+    |
+473 | â€¦
+474 | â€¦
+475 | â€¦ algo in self.algos.values() if algo.segment==segment and (leaf=="allAlgoOrders" or algo.status=="NEW") and ("symbol" not in p or algo.symbol==p["symbol"])]
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+476 | â€¦
+477 | â€¦
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:479:88
+    |
+477 | â€¦         symbol=self._required(p,"symbol")
+478 | â€¦         for algo in self.algos.values():
+479 | â€¦             if algo.segment==segment and algo.symbol==symbol and algo.status=="NEW":algo.status="CANCELED";algo.updated_ms=self._tiâ€¦
+    |                                                                                      ^
+480 | â€¦         return {"code":200,"msg":"success"}
+481 | â€¦     symbol=self._required(p,"symbol")
+    |
+
+line-too-long: Line too long (165 > 100)
+   --> tests\contract\venue\binance_venue.py:479:101
+    |
+477 | â€¦
+478 | â€¦
+479 | â€¦d algo.status=="NEW":algo.status="CANCELED";algo.updated_ms=self._time()[0];self._algo_event(algo)
+    |                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+480 | â€¦
+481 | â€¦
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:479:111
+    |
+477 | â€¦         symbol=self._required(p,"symbol")
+478 | â€¦         for algo in self.algos.values():
+479 | â€¦             if algo.segment==segment and algo.symbol==symbol and algo.status=="NEW":algo.status="CANCELED";algo.updated_ms=self._tiâ€¦
+    |                                                                                                             ^
+480 | â€¦         return {"code":200,"msg":"success"}
+481 | â€¦     symbol=self._required(p,"symbol")
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:479:143
+    |
+477 | â€¦
+478 | â€¦
+479 | â€¦tus=="NEW":algo.status="CANCELED";algo.updated_ms=self._time()[0];self._algo_event(algo)
+    |                                                                   ^
+480 | â€¦
+481 | â€¦
+    |
+
+line-too-long: Line too long (246 > 100)
+   --> tests\contract\venue\binance_venue.py:482:101
+    |
+480 | â€¦
+481 | â€¦
+482 | â€¦=symbol and (("algoId" in p and str(algo.identity)==p["algoId"]) or ("algoId" not in p and "clientAlgoId" in p and algo.client_id==p["clientAlgoId"]))]
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+483 | â€¦
+484 | â€¦
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:483:23
+    |
+481 | â€¦     symbol=self._required(p,"symbol")
+482 | â€¦     matches=[algo for algo in self.algos.values() if algo.segment==segment and algo.symbol==symbol and (("algoId" in p and str(algoâ€¦
+483 | â€¦     if not matches:raise ModelRefusal(-2013,"Algo order does not exist")
+    |                     ^
+484 | â€¦     algo=matches[-1]
+485 | â€¦     if method=="DELETE":
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:486:34
+    |
+484 |         algo=matches[-1]
+485 |         if method=="DELETE":
+486 |             if algo.status!="NEW":raise ModelRefusal(-2011,"Unknown algo order sent")
+    |                                  ^
+487 |             algo.status="CANCELED";algo.updated_ms=self._time()[0];self._algo_event(algo)
+488 |         elif method!="GET":raise ModelRefusal(-1100,"Algo modification is not supported")
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:487:35
+    |
+485 |         if method=="DELETE":
+486 |             if algo.status!="NEW":raise ModelRefusal(-2011,"Unknown algo order sent")
+487 |             algo.status="CANCELED";algo.updated_ms=self._time()[0];self._algo_event(algo)
+    |                                   ^
+488 |         elif method!="GET":raise ModelRefusal(-1100,"Algo modification is not supported")
+489 |         return algo.body()
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:487:67
+    |
+485 |         if method=="DELETE":
+486 |             if algo.status!="NEW":raise ModelRefusal(-2011,"Unknown algo order sent")
+487 |             algo.status="CANCELED";algo.updated_ms=self._time()[0];self._algo_event(algo)
+    |                                                                   ^
+488 |         elif method!="GET":raise ModelRefusal(-1100,"Algo modification is not supported")
+489 |         return algo.body()
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:488:27
+    |
+486 |             if algo.status!="NEW":raise ModelRefusal(-2011,"Unknown algo order sent")
+487 |             algo.status="CANCELED";algo.updated_ms=self._time()[0];self._algo_event(algo)
+488 |         elif method!="GET":raise ModelRefusal(-1100,"Algo modification is not supported")
+    |                           ^
+489 |         return algo.body()
+    |
+
+complex-structure: `_place_algo` is too complex (14 > 12)
+   --> tests\contract\venue\binance_venue.py:491:9
+    |
+489 |         return algo.body()
+490 |
+491 |     def _place_algo(self,segment: str,p: dict[str,str]) -> Algo:
+    |         ^^^^^^^^^^^
+492 |         symbol=self._required(p,"symbol");self._rule(segment,symbol)
+493 |         if p.get("algoType")!="CONDITIONAL":raise ModelRefusal(-1102,"algoType CONDITIONAL required")
+    |
+
+too-many-branches: Too many branches (13 > 12)
+   --> tests\contract\venue\binance_venue.py:491:9
+    |
+489 |         return algo.body()
+490 |
+491 |     def _place_algo(self,segment: str,p: dict[str,str]) -> Algo:
+    |         ^^^^^^^^^^^
+492 |         symbol=self._required(p,"symbol");self._rule(segment,symbol)
+493 |         if p.get("algoType")!="CONDITIONAL":raise ModelRefusal(-1102,"algoType CONDITIONAL required")
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:492:42
+    |
+491 |     def _place_algo(self,segment: str,p: dict[str,str]) -> Algo:
+492 |         symbol=self._required(p,"symbol");self._rule(segment,symbol)
+    |                                          ^
+493 |         if p.get("algoType")!="CONDITIONAL":raise ModelRefusal(-1102,"algoType CONDITIONAL required")
+494 |         kind=self._required(p,"type");side=self._required(p,"side")
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:493:44
+    |
+491 |     def _place_algo(self,segment: str,p: dict[str,str]) -> Algo:
+492 |         symbol=self._required(p,"symbol");self._rule(segment,symbol)
+493 |         if p.get("algoType")!="CONDITIONAL":raise ModelRefusal(-1102,"algoType CONDITIONAL required")
+    |                                            ^
+494 |         kind=self._required(p,"type");side=self._required(p,"side")
+495 |         if kind not in CONDITIONAL or side not in {"BUY","SELL"}:raise ModelRefusal(-1116,"Invalid conditional type or side")
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\contract\venue\binance_venue.py:493:101
+    |
+491 |     def _place_algo(self,segment: str,p: dict[str,str]) -> Algo:
+492 |         symbol=self._required(p,"symbol");self._rule(segment,symbol)
+493 |         if p.get("algoType")!="CONDITIONAL":raise ModelRefusal(-1102,"algoType CONDITIONAL required")
+    |                                                                                                     ^
+494 |         kind=self._required(p,"type");side=self._required(p,"side")
+495 |         if kind not in CONDITIONAL or side not in {"BUY","SELL"}:raise ModelRefusal(-1116,"Invalid conditional type or side")
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:494:38
+    |
+492 |         symbol=self._required(p,"symbol");self._rule(segment,symbol)
+493 |         if p.get("algoType")!="CONDITIONAL":raise ModelRefusal(-1102,"algoType CONDITIONAL required")
+494 |         kind=self._required(p,"type");side=self._required(p,"side")
+    |                                      ^
+495 |         if kind not in CONDITIONAL or side not in {"BUY","SELL"}:raise ModelRefusal(-1116,"Invalid conditional type or side")
+496 |         cid=self._cid(self._required(p,"clientAlgoId"))
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:495:65
+    |
+493 | â€¦     if p.get("algoType")!="CONDITIONAL":raise ModelRefusal(-1102,"algoType CONDITIONAL required")
+494 | â€¦     kind=self._required(p,"type");side=self._required(p,"side")
+495 | â€¦     if kind not in CONDITIONAL or side not in {"BUY","SELL"}:raise ModelRefusal(-1116,"Invalid conditional type or side")
+    |                                                               ^
+496 | â€¦     cid=self._cid(self._required(p,"clientAlgoId"))
+497 | â€¦     if any(algo.segment==segment and algo.symbol==symbol and algo.client_id==cid and algo.status=="NEW" for algo in self.algos.valuâ€¦
+    |
+
+line-too-long: Line too long (125 > 100)
+   --> tests\contract\venue\binance_venue.py:495:101
+    |
+493 | â€¦     if p.get("algoType")!="CONDITIONAL":raise ModelRefusal(-1102,"algoType CONDITIONAL required")
+494 | â€¦     kind=self._required(p,"type");side=self._required(p,"side")
+495 | â€¦     if kind not in CONDITIONAL or side not in {"BUY","SELL"}:raise ModelRefusal(-1116,"Invalid conditional type or side")
+    |                                                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+496 | â€¦     cid=self._cid(self._required(p,"clientAlgoId"))
+497 | â€¦     if any(algo.segment==segment and algo.symbol==symbol and algo.client_id==cid and algo.status=="NEW" for algo in self.algos.valuâ€¦
+    |
+
+line-too-long: Line too long (195 > 100)
+   --> tests\contract\venue\binance_venue.py:497:101
+    |
+495 | â€¦l(-1116,"Invalid conditional type or side")
+496 | â€¦
+497 | â€¦id and algo.status=="NEW" for algo in self.algos.values()):raise ModelRefusal(-4116,"clientAlgoId is duplicated")
+    |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+498 | â€¦
+499 | â€¦nal_requires_quantity)
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:497:141
+    |
+495 | â€¦lRefusal(-1116,"Invalid conditional type or side")
+496 | â€¦
+497 | â€¦t_id==cid and algo.status=="NEW" for algo in self.algos.values()):raise ModelRefusal(-4116,"clientAlgoId is duplicated")
+    |                                                                   ^
+498 | â€¦")
+499 | â€¦onditional_requires_quantity)
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:498:44
+    |
+496 | â€¦     cid=self._cid(self._required(p,"clientAlgoId"))
+497 | â€¦     if any(algo.segment==segment and algo.symbol==symbol and algo.client_id==cid and algo.status=="NEW" for algo in self.algos.valuâ€¦
+498 | â€¦     close=self._flag(p,"closePosition");reduce=self._flag(p,"reduceOnly")
+    |                                          ^
+499 | â€¦     qty=self._number(p,"quantity",optional=close or not self.switches.conditional_requires_quantity)
+500 | â€¦     if close:
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> tests\contract\venue\binance_venue.py:499:101
+    |
+497 | â€¦     if any(algo.segment==segment and algo.symbol==symbol and algo.client_id==cid and algo.status=="NEW" for algo in self.algos.valuâ€¦
+498 | â€¦     close=self._flag(p,"closePosition");reduce=self._flag(p,"reduceOnly")
+499 | â€¦     qty=self._number(p,"quantity",optional=close or not self.switches.conditional_requires_quantity)
+    |                                                                                                   ^^^^
+500 | â€¦     if close:
+501 | â€¦         if kind not in {"STOP_MARKET","TAKE_PROFIT_MARKET"}:raise ModelRefusal(-4136,"Target strategy invalid for closePosition")
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:501:64
+    |
+499 | â€¦     qty=self._number(p,"quantity",optional=close or not self.switches.conditional_requires_quantity)
+500 | â€¦     if close:
+501 | â€¦         if kind not in {"STOP_MARKET","TAKE_PROFIT_MARKET"}:raise ModelRefusal(-4136,"Target strategy invalid for closePosition")
+    |                                                              ^
+502 | â€¦         if self.switches.closeposition_rule=="DOC_OMIT_QTY_REDUCE" and ("quantity" in p or "reduceOnly" in p):raise ModelRefusal(-4â€¦
+503 | â€¦         if self.switches.closeposition_rule=="ERROR_ZERO_QTY_REDUCE_TRUE" and (qty!=0 or not reduce):raise ModelRefusal(-4138,"Syntâ€¦
+    |
+
+line-too-long: Line too long (133 > 100)
+   --> tests\contract\venue\binance_venue.py:501:101
+    |
+499 | â€¦e or not self.switches.conditional_requires_quantity)
+500 | â€¦
+501 | â€¦FIT_MARKET"}:raise ModelRefusal(-4136,"Target strategy invalid for closePosition")
+    |                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+502 | â€¦OC_OMIT_QTY_REDUCE" and ("quantity" in p or "reduceOnly" in p):raise ModelRefusal(-4137,"Synthetic documented closePosition branch")
+503 | â€¦RROR_ZERO_QTY_REDUCE_TRUE" and (qty!=0 or not reduce):raise ModelRefusal(-4138,"Synthetic error-list closePosition branch")
+    |
+
+line-too-long: Line too long (183 > 100)
+   --> tests\contract\venue\binance_venue.py:502:101
+    |
+500 | â€¦
+501 | â€¦efusal(-4136,"Target strategy invalid for closePosition")
+502 | â€¦"quantity" in p or "reduceOnly" in p):raise ModelRefusal(-4137,"Synthetic documented closePosition branch")
+    |                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+503 | â€¦" and (qty!=0 or not reduce):raise ModelRefusal(-4138,"Synthetic error-list closePosition branch")
+504 | â€¦delRefusal(-1102,"Synthetic required conditional quantity")
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:502:114
+    |
+500 | â€¦     if close:
+501 | â€¦         if kind not in {"STOP_MARKET","TAKE_PROFIT_MARKET"}:raise ModelRefusal(-4136,"Target strategy invalid for closePosition")
+502 | â€¦         if self.switches.closeposition_rule=="DOC_OMIT_QTY_REDUCE" and ("quantity" in p or "reduceOnly" in p):raise ModelRefusal(-4â€¦
+    |                                                                                                                ^
+503 | â€¦         if self.switches.closeposition_rule=="ERROR_ZERO_QTY_REDUCE_TRUE" and (qty!=0 or not reduce):raise ModelRefusal(-4138,"Syntâ€¦
+504 | â€¦     elif self.switches.conditional_requires_quantity and qty<=0:raise ModelRefusal(-1102,"Synthetic required conditional quantity")
+    |
+
+line-too-long: Line too long (174 > 100)
+   --> tests\contract\venue\binance_venue.py:503:101
+    |
+501 | â€¦odelRefusal(-4136,"Target strategy invalid for closePosition")
+502 | â€¦and ("quantity" in p or "reduceOnly" in p):raise ModelRefusal(-4137,"Synthetic documented closePosition branch")
+503 | â€¦_TRUE" and (qty!=0 or not reduce):raise ModelRefusal(-4138,"Synthetic error-list closePosition branch")
+    |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+504 | â€¦se ModelRefusal(-1102,"Synthetic required conditional quantity")
+505 | â€¦
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:503:105
+    |
+501 | â€¦         if kind not in {"STOP_MARKET","TAKE_PROFIT_MARKET"}:raise ModelRefusal(-4136,"Target strategy invalid for closePosition")
+502 | â€¦         if self.switches.closeposition_rule=="DOC_OMIT_QTY_REDUCE" and ("quantity" in p or "reduceOnly" in p):raise ModelRefusal(-4â€¦
+503 | â€¦         if self.switches.closeposition_rule=="ERROR_ZERO_QTY_REDUCE_TRUE" and (qty!=0 or not reduce):raise ModelRefusal(-4138,"Syntâ€¦
+    |                                                                                                       ^
+504 | â€¦     elif self.switches.conditional_requires_quantity and qty<=0:raise ModelRefusal(-1102,"Synthetic required conditional quantity")
+505 | â€¦     working=p.get("workingType","CONTRACT_PRICE")
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:504:68
+    |
+502 | â€¦         if self.switches.closeposition_rule=="DOC_OMIT_QTY_REDUCE" and ("quantity" in p or "reduceOnly" in p):raise ModelRefusal(-4â€¦
+503 | â€¦         if self.switches.closeposition_rule=="ERROR_ZERO_QTY_REDUCE_TRUE" and (qty!=0 or not reduce):raise ModelRefusal(-4138,"Syntâ€¦
+504 | â€¦     elif self.switches.conditional_requires_quantity and qty<=0:raise ModelRefusal(-1102,"Synthetic required conditional quantity")
+    |                                                                  ^
+505 | â€¦     working=p.get("workingType","CONTRACT_PRICE")
+506 | â€¦     if working not in {"MARK_PRICE","CONTRACT_PRICE"}:raise ModelRefusal(-1100,"Invalid workingType")
+    |
+
+line-too-long: Line too long (135 > 100)
+   --> tests\contract\venue\binance_venue.py:504:101
+    |
+502 | â€¦C_OMIT_QTY_REDUCE" and ("quantity" in p or "reduceOnly" in p):raise ModelRefusal(-4137,"Synthetic documented closePosition branch")
+503 | â€¦ROR_ZERO_QTY_REDUCE_TRUE" and (qty!=0 or not reduce):raise ModelRefusal(-4138,"Synthetic error-list closePosition branch")
+504 | â€¦tity and qty<=0:raise ModelRefusal(-1102,"Synthetic required conditional quantity")
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+505 | â€¦)
+506 | â€¦ICE"}:raise ModelRefusal(-1100,"Invalid workingType")
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:506:58
+    |
+504 | â€¦     elif self.switches.conditional_requires_quantity and qty<=0:raise ModelRefusal(-1102,"Synthetic required conditional quantity")
+505 | â€¦     working=p.get("workingType","CONTRACT_PRICE")
+506 | â€¦     if working not in {"MARK_PRICE","CONTRACT_PRICE"}:raise ModelRefusal(-1100,"Invalid workingType")
+    |                                                        ^
+507 | â€¦     latest=(self.mark if working=="MARK_PRICE" else self.contract).get((segment,symbol))
+508 | â€¦     if latest is None:raise ModelRefusal(-1000,"Synthetic price fact missing")
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\contract\venue\binance_venue.py:506:101
+    |
+504 | â€¦     elif self.switches.conditional_requires_quantity and qty<=0:raise ModelRefusal(-1102,"Synthetic required conditional quantity")
+505 | â€¦     working=p.get("workingType","CONTRACT_PRICE")
+506 | â€¦     if working not in {"MARK_PRICE","CONTRACT_PRICE"}:raise ModelRefusal(-1100,"Invalid workingType")
+    |                                                                                                   ^^^^^
+507 | â€¦     latest=(self.mark if working=="MARK_PRICE" else self.contract).get((segment,symbol))
+508 | â€¦     if latest is None:raise ModelRefusal(-1000,"Synthetic price fact missing")
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:508:26
+    |
+506 | â€¦     if working not in {"MARK_PRICE","CONTRACT_PRICE"}:raise ModelRefusal(-1100,"Invalid workingType")
+507 | â€¦     latest=(self.mark if working=="MARK_PRICE" else self.contract).get((segment,symbol))
+508 | â€¦     if latest is None:raise ModelRefusal(-1000,"Synthetic price fact missing")
+    |                        ^
+509 | â€¦     trigger=self._number(p,"triggerPrice",optional=kind=="TRAILING_STOP_MARKET" or not self.switches.conditional_requires_trigger)
+510 | â€¦     limit=self._number(p,"price",optional=kind not in {"STOP","TAKE_PROFIT"} or not self.switches.conditional_requires_limit_price)
+    |
+
+line-too-long: Line too long (134 > 100)
+   --> tests\contract\venue\binance_venue.py:509:101
+    |
+507 | â€¦else self.contract).get((segment,symbol))
+508 | â€¦"Synthetic price fact missing")
+509 | â€¦nal=kind=="TRAILING_STOP_MARKET" or not self.switches.conditional_requires_trigger)
+    |                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+510 | â€¦not in {"STOP","TAKE_PROFIT"} or not self.switches.conditional_requires_limit_price)
+511 | â€¦ptional=True) or latest
+    |
+
+line-too-long: Line too long (135 > 100)
+   --> tests\contract\venue\binance_venue.py:510:101
+    |
+508 | â€¦Synthetic price fact missing")
+509 | â€¦al=kind=="TRAILING_STOP_MARKET" or not self.switches.conditional_requires_trigger)
+510 | â€¦ot in {"STOP","TAKE_PROFIT"} or not self.switches.conditional_requires_limit_price)
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+511 | â€¦tional=True) or latest
+512 | â€¦nal=kind!="TRAILING_STOP_MARKET")
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:513:86
+    |
+511 | â€¦     activation=self._number(p,"activatePrice",optional=True) or latest
+512 | â€¦     callback=self._number(p,"callbackRate",optional=kind!="TRAILING_STOP_MARKET")
+513 | â€¦     if kind=="TRAILING_STOP_MARKET" and not number("0.1")<=callback<=number("10"):raise ModelRefusal(-1100,"Invalid callbackRate")
+    |                                                                                    ^
+514 | â€¦     stop=kind in {"STOP","STOP_MARKET"}
+515 | â€¦     immediate=(latest>=trigger if side=="BUY" else latest<=trigger) if stop else (latest<=trigger if side=="BUY" else latest>=triggâ€¦
+    |
+
+line-too-long: Line too long (134 > 100)
+   --> tests\contract\venue\binance_venue.py:513:101
+    |
+511 | â€¦ptional=True) or latest
+512 | â€¦onal=kind!="TRAILING_STOP_MARKET")
+513 | â€¦ber("0.1")<=callback<=number("10"):raise ModelRefusal(-1100,"Invalid callbackRate")
+    |                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+514 | â€¦
+515 | â€¦lse latest<=trigger) if stop else (latest<=trigger if side=="BUY" else latest>=trigger)
+    |
+
+line-too-long: Line too long (138 > 100)
+   --> tests\contract\venue\binance_venue.py:515:101
+    |
+513 | â€¦r("0.1")<=callback<=number("10"):raise ModelRefusal(-1100,"Invalid callbackRate")
+514 | â€¦
+515 | â€¦e latest<=trigger) if stop else (latest<=trigger if side=="BUY" else latest>=trigger)
+    |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+516 | â€¦nd immediate:raise ModelRefusal(-2021,"Order would immediately trigger")
+517 | â€¦y(algo.segment==segment and algo.symbol==symbol and algo.side==side and algo.status=="NEW" for algo in self.algos.values()):raise Moâ€¦
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:516:66
+    |
+514 | â€¦     stop=kind in {"STOP","STOP_MARKET"}
+515 | â€¦     immediate=(latest>=trigger if side=="BUY" else latest<=trigger) if stop else (latest<=trigger if side=="BUY" else latest>=triggâ€¦
+516 | â€¦     if kind!="TRAILING_STOP_MARKET" and trigger and immediate:raise ModelRefusal(-2021,"Order would immediately trigger")
+    |                                                                ^
+517 | â€¦     if not self.switches.two_stops_coexist and any(algo.segment==segment and algo.symbol==symbol and algo.side==side and algo.statuâ€¦
+518 | â€¦     self._algo_id+=1;now=self._time()[0]
+    |
+
+line-too-long: Line too long (125 > 100)
+   --> tests\contract\venue\binance_venue.py:516:101
+    |
+514 | â€¦     stop=kind in {"STOP","STOP_MARKET"}
+515 | â€¦     immediate=(latest>=trigger if side=="BUY" else latest<=trigger) if stop else (latest<=trigger if side=="BUY" else latest>=triggâ€¦
+516 | â€¦     if kind!="TRAILING_STOP_MARKET" and trigger and immediate:raise ModelRefusal(-2021,"Order would immediately trigger")
+    |                                                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+517 | â€¦     if not self.switches.two_stops_coexist and any(algo.segment==segment and algo.symbol==symbol and algo.side==side and algo.statuâ€¦
+518 | â€¦     self._algo_id+=1;now=self._time()[0]
+    |
+
+line-too-long: Line too long (236 > 100)
+   --> tests\contract\venue\binance_venue.py:517:101
+    |
+515 | â€¦rigger if side=="BUY" else latest>=trigger)
+516 | â€¦er would immediately trigger")
+517 | â€¦ymbol and algo.side==side and algo.status=="NEW" for algo in self.algos.values()):raise ModelRefusal(-4130,"Synthetic one-protection branch")
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+518 | â€¦
+519 | â€¦it,trigger,working,reduce,close,self._flag(p,"priceProtect"),callback,activation,latest,now,now)
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:517:177
+    |
+515 | â€¦"BUY" else latest>=trigger)
+516 | â€¦tely trigger")
+517 | â€¦ide==side and algo.status=="NEW" for algo in self.algos.values()):raise ModelRefusal(-4130,"Synthetic one-protection branch")
+    |                                                                   ^
+518 | â€¦
+519 | â€¦ng,reduce,close,self._flag(p,"priceProtect"),callback,activation,latest,now,now)
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:518:25
+    |
+516 | â€¦     if kind!="TRAILING_STOP_MARKET" and trigger and immediate:raise ModelRefusal(-2021,"Order would immediately trigger")
+517 | â€¦     if not self.switches.two_stops_coexist and any(algo.segment==segment and algo.symbol==symbol and algo.side==side and algo.statuâ€¦
+518 | â€¦     self._algo_id+=1;now=self._time()[0]
+    |                       ^
+519 | â€¦     algo=Algo(self._algo_id,segment,symbol,cid,side,kind,p.get("timeInForce","GTC"),qty,limit,trigger,working,reduce,close,self._flâ€¦
+520 | â€¦     self.algos[algo.identity]=algo;self._algo_event(algo)
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:520:39
+    |
+518 | â€¦     self._algo_id+=1;now=self._time()[0]
+519 | â€¦     algo=Algo(self._algo_id,segment,symbol,cid,side,kind,p.get("timeInForce","GTC"),qty,limit,trigger,working,reduce,close,self._flâ€¦
+520 | â€¦     self.algos[algo.identity]=algo;self._algo_event(algo)
+    |                                     ^
+521 | â€¦     return algo
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:526:82
+    |
+524 |         self.set_prices(segment,symbol,mark=mark,contract=contract)
+525 |         for algo in sorted(self.algos.values(),key=lambda row:row.identity):
+526 |             if algo.segment!=segment or algo.symbol!=symbol or algo.status!="NEW":continue
+    |                                                                                  ^
+527 |             latest=(self.mark if algo.working=="MARK_PRICE" else self.contract)[segment,symbol]
+528 |             if algo.kind=="TRAILING_STOP_MARKET":
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> tests\contract\venue\binance_venue.py:529:101
+    |
+527 | â€¦     latest=(self.mark if algo.working=="MARK_PRICE" else self.contract)[segment,symbol]
+528 | â€¦     if algo.kind=="TRAILING_STOP_MARKET":
+529 | â€¦         algo.extreme=min(algo.extreme,latest) if algo.side=="BUY" else max(algo.extreme,latest)
+    |                                                                                               ^^^
+530 | â€¦         active=algo.extreme<=algo.activation if algo.side=="BUY" else algo.extreme>=algo.activation
+531 | â€¦         reached=active and (latest>=algo.extreme*(1+algo.callback_rate/100) if algo.side=="BUY" else latest<=algo.extreme*(1-algo.câ€¦
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> tests\contract\venue\binance_venue.py:530:101
+    |
+528 | â€¦     if algo.kind=="TRAILING_STOP_MARKET":
+529 | â€¦         algo.extreme=min(algo.extreme,latest) if algo.side=="BUY" else max(algo.extreme,latest)
+530 | â€¦         active=algo.extreme<=algo.activation if algo.side=="BUY" else algo.extreme>=algo.activation
+    |                                                                                               ^^^^^^^
+531 | â€¦         reached=active and (latest>=algo.extreme*(1+algo.callback_rate/100) if algo.side=="BUY" else latest<=algo.extreme*(1-algo.câ€¦
+532 | â€¦     else:
+    |
+
+line-too-long: Line too long (157 > 100)
+   --> tests\contract\venue\binance_venue.py:531:101
+    |
+529 | â€¦ide=="BUY" else max(algo.extreme,latest)
+530 | â€¦de=="BUY" else algo.extreme>=algo.activation
+531 | â€¦o.callback_rate/100) if algo.side=="BUY" else latest<=algo.extreme*(1-algo.callback_rate/100))
+    |                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+532 | â€¦
+533 | â€¦
+    |
+
+line-too-long: Line too long (174 > 100)
+   --> tests\contract\venue\binance_venue.py:534:101
+    |
+532 | â€¦
+533 | â€¦
+534 | â€¦latest<=algo.trigger) if stop else (latest<=algo.trigger if algo.side=="BUY" else latest>=algo.trigger)
+    |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+535 | â€¦
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:535:23
+    |
+533 |                 stop=algo.kind in {"STOP","STOP_MARKET"}
+534 |                 reached=(latest>=algo.trigger if algo.side=="BUY" else latest<=algo.trigger) if stop else (latest<=algo.trigger if alâ€¦
+535 |             if reached:self._activate(algo)
+    |                       ^
+536 |
+537 |     def _activate(self,algo: Algo) -> None:
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:538:37
+    |
+537 |     def _activate(self,algo: Algo) -> None:
+538 |         key=algo.segment,algo.symbol;rule=self._rule(*key)
+    |                                     ^
+539 |         if algo.price_protect:
+540 |             contract=self.contract[key]
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:542:42
+    |
+540 |             contract=self.contract[key]
+541 |             threshold=rule.row.get("triggerProtect")
+542 |             if type(threshold) is not str:raise ValueError("captured triggerProtect missing")
+    |                                          ^
+543 |             if not contract or abs(self.mark[key]-contract)/abs(contract)>number(threshold):return
+544 |         algo.status="TRIGGERING";algo.trigger_ms=self._time()[0];algo.updated_ms=algo.trigger_ms;self._algo_event(algo)
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:543:92
+    |
+541 |             threshold=rule.row.get("triggerProtect")
+542 |             if type(threshold) is not str:raise ValueError("captured triggerProtect missing")
+543 |             if not contract or abs(self.mark[key]-contract)/abs(contract)>number(threshold):return
+    |                                                                                            ^
+544 |         algo.status="TRIGGERING";algo.trigger_ms=self._time()[0];algo.updated_ms=algo.trigger_ms;self._algo_event(algo)
+545 |         fault=self.faults.take("TRIGGER","/synthetic/algo")
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:544:33
+    |
+542 |             if type(threshold) is not str:raise ValueError("captured triggerProtect missing")
+543 |             if not contract or abs(self.mark[key]-contract)/abs(contract)>number(threshold):return
+544 |         algo.status="TRIGGERING";algo.trigger_ms=self._time()[0];algo.updated_ms=algo.trigger_ms;self._algo_event(algo)
+    |                                 ^
+545 |         fault=self.faults.take("TRIGGER","/synthetic/algo")
+546 |         if fault is not None and fault.kind is FaultKind.ALGO_REJECT:algo.status="REJECTED";self._algo_event(algo);return
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:544:65
+    |
+542 |             if type(threshold) is not str:raise ValueError("captured triggerProtect missing")
+543 |             if not contract or abs(self.mark[key]-contract)/abs(contract)>number(threshold):return
+544 |         algo.status="TRIGGERING";algo.trigger_ms=self._time()[0];algo.updated_ms=algo.trigger_ms;self._algo_event(algo)
+    |                                                                 ^
+545 |         fault=self.faults.take("TRIGGER","/synthetic/algo")
+546 |         if fault is not None and fault.kind is FaultKind.ALGO_REJECT:algo.status="REJECTED";self._algo_event(algo);return
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:544:97
+    |
+542 |             if type(threshold) is not str:raise ValueError("captured triggerProtect missing")
+543 |             if not contract or abs(self.mark[key]-contract)/abs(contract)>number(threshold):return
+544 |         algo.status="TRIGGERING";algo.trigger_ms=self._time()[0];algo.updated_ms=algo.trigger_ms;self._algo_event(algo)
+    |                                                                                                 ^
+545 |         fault=self.faults.take("TRIGGER","/synthetic/algo")
+546 |         if fault is not None and fault.kind is FaultKind.ALGO_REJECT:algo.status="REJECTED";self._algo_event(algo);return
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:546:69
+    |
+544 |         algo.status="TRIGGERING";algo.trigger_ms=self._time()[0];algo.updated_ms=algo.trigger_ms;self._algo_event(algo)
+545 |         fault=self.faults.take("TRIGGER","/synthetic/algo")
+546 |         if fault is not None and fault.kind is FaultKind.ALGO_REJECT:algo.status="REJECTED";self._algo_event(algo);return
+    |                                                                     ^
+547 |         qty=abs(self.positions.get(key,Fraction(0))) if algo.close_position else algo.quantity
+548 |         cid=algo.client_id if self.switches.algo_trigger_client_id_form=="KEEP_ALGO" else f"synthetic-child-{algo.identity}"
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:546:92
+    |
+544 |         algo.status="TRIGGERING";algo.trigger_ms=self._time()[0];algo.updated_ms=algo.trigger_ms;self._algo_event(algo)
+545 |         fault=self.faults.take("TRIGGER","/synthetic/algo")
+546 |         if fault is not None and fault.kind is FaultKind.ALGO_REJECT:algo.status="REJECTED";self._algo_event(algo);return
+    |                                                                                            ^
+547 |         qty=abs(self.positions.get(key,Fraction(0))) if algo.close_position else algo.quantity
+548 |         cid=algo.client_id if self.switches.algo_trigger_client_id_form=="KEEP_ALGO" else f"synthetic-child-{algo.identity}"
+    |
+
+line-too-long: Line too long (121 > 100)
+   --> tests\contract\venue\binance_venue.py:546:101
+    |
+544 |         algo.status="TRIGGERING";algo.trigger_ms=self._time()[0];algo.updated_ms=algo.trigger_ms;self._algo_event(algo)
+545 |         fault=self.faults.take("TRIGGER","/synthetic/algo")
+546 |         if fault is not None and fault.kind is FaultKind.ALGO_REJECT:algo.status="REJECTED";self._algo_event(algo);return
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^
+547 |         qty=abs(self.positions.get(key,Fraction(0))) if algo.close_position else algo.quantity
+548 |         cid=algo.client_id if self.switches.algo_trigger_client_id_form=="KEEP_ALGO" else f"synthetic-child-{algo.identity}"
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:546:115
+    |
+544 |         algo.status="TRIGGERING";algo.trigger_ms=self._time()[0];algo.updated_ms=algo.trigger_ms;self._algo_event(algo)
+545 |         fault=self.faults.take("TRIGGER","/synthetic/algo")
+546 |         if fault is not None and fault.kind is FaultKind.ALGO_REJECT:algo.status="REJECTED";self._algo_event(algo);return
+    |                                                                                                                   ^
+547 |         qty=abs(self.positions.get(key,Fraction(0))) if algo.close_position else algo.quantity
+548 |         cid=algo.client_id if self.switches.algo_trigger_client_id_form=="KEEP_ALGO" else f"synthetic-child-{algo.identity}"
+    |
+
+line-too-long: Line too long (124 > 100)
+   --> tests\contract\venue\binance_venue.py:548:101
+    |
+546 | â€¦     if fault is not None and fault.kind is FaultKind.ALGO_REJECT:algo.status="REJECTED";self._algo_event(algo);return
+547 | â€¦     qty=abs(self.positions.get(key,Fraction(0))) if algo.close_position else algo.quantity
+548 | â€¦     cid=algo.client_id if self.switches.algo_trigger_client_id_form=="KEEP_ALGO" else f"synthetic-child-{algo.identity}"
+    |                                                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^
+549 | â€¦     params={"symbol":algo.symbol,"side":algo.side,"type":"MARKET" if algo.kind.endswith("MARKET") else "LIMIT",
+550 | â€¦         "quantity":text(qty,8),"newClientOrderId":cid,"reduceOnly":"true" if algo.reduce_only or algo.close_position else "false","â€¦
+    |
+
+line-too-long: Line too long (115 > 100)
+   --> tests\contract\venue\binance_venue.py:549:101
+    |
+547 | â€¦     qty=abs(self.positions.get(key,Fraction(0))) if algo.close_position else algo.quantity
+548 | â€¦     cid=algo.client_id if self.switches.algo_trigger_client_id_form=="KEEP_ALGO" else f"synthetic-child-{algo.identity}"
+549 | â€¦     params={"symbol":algo.symbol,"side":algo.side,"type":"MARKET" if algo.kind.endswith("MARKET") else "LIMIT",
+    |                                                                                                   ^^^^^^^^^^^^^^^
+550 | â€¦         "quantity":text(qty,8),"newClientOrderId":cid,"reduceOnly":"true" if algo.reduce_only or algo.close_position else "false","â€¦
+551 | â€¦     if params["type"]=="LIMIT":params["price"]=text(algo.price,8)
+    |
+
+line-too-long: Line too long (157 > 100)
+   --> tests\contract\venue\binance_venue.py:550:101
+    |
+548 | â€¦_id_form=="KEEP_ALGO" else f"synthetic-child-{algo.identity}"
+549 | â€¦ARKET" if algo.kind.endswith("MARKET") else "LIMIT",
+550 | â€¦ceOnly":"true" if algo.reduce_only or algo.close_position else "false","timeInForce":algo.tif}
+    |                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+551 | â€¦ice,8)
+552 | â€¦identity)
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:551:35
+    |
+549 | â€¦     params={"symbol":algo.symbol,"side":algo.side,"type":"MARKET" if algo.kind.endswith("MARKET") else "LIMIT",
+550 | â€¦         "quantity":text(qty,8),"newClientOrderId":cid,"reduceOnly":"true" if algo.reduce_only or algo.close_position else "false","â€¦
+551 | â€¦     if params["type"]=="LIMIT":params["price"]=text(algo.price,8)
+    |                                 ^
+552 | â€¦     try:child=self._place(algo.segment,params,algo_id=algo.identity)
+553 | â€¦     except ModelRefusal:algo.status="REJECTED";self._algo_event(algo);return
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:552:12
+    |
+550 | â€¦         "quantity":text(qty,8),"newClientOrderId":cid,"reduceOnly":"true" if algo.reduce_only or algo.close_position else "false","â€¦
+551 | â€¦     if params["type"]=="LIMIT":params["price"]=text(algo.price,8)
+552 | â€¦     try:child=self._place(algo.segment,params,algo_id=algo.identity)
+    |          ^
+553 | â€¦     except ModelRefusal:algo.status="REJECTED";self._algo_event(algo);return
+554 | â€¦     algo.child_id=child.identity;algo.status="TRIGGERED";self._algo_event(algo)
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:553:28
+    |
+551 |         if params["type"]=="LIMIT":params["price"]=text(algo.price,8)
+552 |         try:child=self._place(algo.segment,params,algo_id=algo.identity)
+553 |         except ModelRefusal:algo.status="REJECTED";self._algo_event(algo);return
+    |                            ^
+554 |         algo.child_id=child.identity;algo.status="TRIGGERED";self._algo_event(algo)
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:553:51
+    |
+551 |         if params["type"]=="LIMIT":params["price"]=text(algo.price,8)
+552 |         try:child=self._place(algo.segment,params,algo_id=algo.identity)
+553 |         except ModelRefusal:algo.status="REJECTED";self._algo_event(algo);return
+    |                                                   ^
+554 |         algo.child_id=child.identity;algo.status="TRIGGERED";self._algo_event(algo)
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:553:74
+    |
+551 |         if params["type"]=="LIMIT":params["price"]=text(algo.price,8)
+552 |         try:child=self._place(algo.segment,params,algo_id=algo.identity)
+553 |         except ModelRefusal:algo.status="REJECTED";self._algo_event(algo);return
+    |                                                                          ^
+554 |         algo.child_id=child.identity;algo.status="TRIGGERED";self._algo_event(algo)
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:554:37
+    |
+552 |         try:child=self._place(algo.segment,params,algo_id=algo.identity)
+553 |         except ModelRefusal:algo.status="REJECTED";self._algo_event(algo);return
+554 |         algo.child_id=child.identity;algo.status="TRIGGERED";self._algo_event(algo)
+    |                                     ^
+555 |
+556 |     def _algo_event(self,algo: Algo) -> None:
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:554:61
+    |
+552 |         try:child=self._place(algo.segment,params,algo_id=algo.identity)
+553 |         except ModelRefusal:algo.status="REJECTED";self._algo_event(algo);return
+554 |         algo.child_id=child.identity;algo.status="TRIGGERED";self._algo_event(algo)
+    |                                                             ^
+555 |
+556 |     def _algo_event(self,algo: Algo) -> None:
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> tests\contract\venue\binance_venue.py:560:101
+    |
+558 |             "o":{"caid":algo.client_id,"aid":algo.identity,"at":"CONDITIONAL","o":algo.kind,
+559 |                 "s":algo.symbol,"S":algo.side,"ps":"BOTH","f":algo.tif,"q":text(algo.quantity,8),
+560 |                 "X":algo.status,"ai":"" if algo.child_id is None else algo.child_id,"ap":"0","aq":"0",
+    |                                                                                                     ^^
+561 |                 "act":"MARKET" if algo.kind.endswith("MARKET") else "LIMIT","tp":text(algo.trigger,8),
+562 |                 "p":text(algo.price,8),"V":"NONE","wt":algo.working,"pm":"NONE","cp":algo.close_position,
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> tests\contract\venue\binance_venue.py:561:101
+    |
+559 | â€¦     "s":algo.symbol,"S":algo.side,"ps":"BOTH","f":algo.tif,"q":text(algo.quantity,8),
+560 | â€¦     "X":algo.status,"ai":"" if algo.child_id is None else algo.child_id,"ap":"0","aq":"0",
+561 | â€¦     "act":"MARKET" if algo.kind.endswith("MARKET") else "LIMIT","tp":text(algo.trigger,8),
+    |                                                                                           ^^
+562 | â€¦     "p":text(algo.price,8),"V":"NONE","wt":algo.working,"pm":"NONE","cp":algo.close_position,
+563 | â€¦     "pP":algo.price_protect,"R":algo.reduce_only,"tt":algo.trigger_ms,"gtd":0,"rm":"","ia":algo.kind!="TRAILING_STOP_MARKET"}})
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:567:62
+    |
+565 |     def external_close(self,segment: str,symbol: str,*,reason: str) -> None:
+566 |         self._rule(segment,symbol)
+567 |         if reason not in {"EXTERNAL_CLOSE","LIQUIDATE","ADL"}:raise ValueError("closed synthetic account event required")
+    |                                                              ^
+568 |         old=self.positions.get((segment,symbol),Fraction(0))
+569 |         if old and reason in {"LIQUIDATE","ADL"}:
+    |
+
+line-too-long: Line too long (121 > 100)
+   --> tests\contract\venue\binance_venue.py:567:101
+    |
+565 |     def external_close(self,segment: str,symbol: str,*,reason: str) -> None:
+566 |         self._rule(segment,symbol)
+567 |         if reason not in {"EXTERNAL_CLOSE","LIQUIDATE","ADL"}:raise ValueError("closed synthetic account event required")
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^
+568 |         old=self.positions.get((segment,symbol),Fraction(0))
+569 |         if old and reason in {"LIQUIDATE","ADL"}:
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:570:30
+    |
+568 |         old=self.positions.get((segment,symbol),Fraction(0))
+569 |         if old and reason in {"LIQUIDATE","ADL"}:
+570 |             self._order_id+=1;now=self._time()[0]
+    |                              ^
+571 |             cid=("autoclose-" if reason=="LIQUIDATE" else "adl_autoclose-")+str(self._order_id)
+572 |             order=Order(self._order_id,segment,symbol,cid,"SELL" if old>0 else "BUY","MARKET","GTC",abs(old),Fraction(0),True,now,now)
+    |
+
+line-too-long: Line too long (134 > 100)
+   --> tests\contract\venue\binance_venue.py:572:101
+    |
+570 | â€¦     self._order_id+=1;now=self._time()[0]
+571 | â€¦     cid=("autoclose-" if reason=="LIQUIDATE" else "adl_autoclose-")+str(self._order_id)
+572 | â€¦     order=Order(self._order_id,segment,symbol,cid,"SELL" if old>0 else "BUY","MARKET","GTC",abs(old),Fraction(0),True,now,now)
+    |                                                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+573 | â€¦     order.executed=abs(old);order.status="FILLED"
+574 | â€¦     self.orders[order.identity]=order;self._remember(order);self._order_event(order,"CALCULATED",abs(old),self.mark[segment,symbol])
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\contract\venue\binance_venue.py:572:122
+    |
+570 | â€¦     self._order_id+=1;now=self._time()[0]
+571 | â€¦     cid=("autoclose-" if reason=="LIQUIDATE" else "adl_autoclose-")+str(self._order_id)
+572 | â€¦     order=Order(self._order_id,segment,symbol,cid,"SELL" if old>0 else "BUY","MARKET","GTC",abs(old),Fraction(0),True,now,now)
+    |                                                                                                                    ^^^^
+573 | â€¦     order.executed=abs(old);order.status="FILLED"
+574 | â€¦     self.orders[order.identity]=order;self._remember(order);self._order_event(order,"CALCULATED",abs(old),self.mark[segment,symbol])
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:573:36
+    |
+571 | â€¦         cid=("autoclose-" if reason=="LIQUIDATE" else "adl_autoclose-")+str(self._order_id)
+572 | â€¦         order=Order(self._order_id,segment,symbol,cid,"SELL" if old>0 else "BUY","MARKET","GTC",abs(old),Fraction(0),True,now,now)
+573 | â€¦         order.executed=abs(old);order.status="FILLED"
+    |                                  ^
+574 | â€¦         self.orders[order.identity]=order;self._remember(order);self._order_event(order,"CALCULATED",abs(old),self.mark[segment,symâ€¦
+575 | â€¦     self.positions[segment,symbol]=Fraction(0);self.entries[segment,symbol]=Fraction(0)
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:574:46
+    |
+572 | â€¦         order=Order(self._order_id,segment,symbol,cid,"SELL" if old>0 else "BUY","MARKET","GTC",abs(old),Fraction(0),True,now,now)
+573 | â€¦         order.executed=abs(old);order.status="FILLED"
+574 | â€¦         self.orders[order.identity]=order;self._remember(order);self._order_event(order,"CALCULATED",abs(old),self.mark[segment,symâ€¦
+    |                                            ^
+575 | â€¦     self.positions[segment,symbol]=Fraction(0);self.entries[segment,symbol]=Fraction(0)
+576 | â€¦     now=self._time()[0]
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:574:68
+    |
+572 | â€¦         order=Order(self._order_id,segment,symbol,cid,"SELL" if old>0 else "BUY","MARKET","GTC",abs(old),Fraction(0),True,now,now)
+573 | â€¦         order.executed=abs(old);order.status="FILLED"
+574 | â€¦         self.orders[order.identity]=order;self._remember(order);self._order_event(order,"CALCULATED",abs(old),self.mark[segment,symâ€¦
+    |                                                                  ^
+575 | â€¦     self.positions[segment,symbol]=Fraction(0);self.entries[segment,symbol]=Fraction(0)
+576 | â€¦     now=self._time()[0]
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\contract\venue\binance_venue.py:575:51
+    |
+573 | â€¦         order.executed=abs(old);order.status="FILLED"
+574 | â€¦         self.orders[order.identity]=order;self._remember(order);self._order_event(order,"CALCULATED",abs(old),self.mark[segment,symâ€¦
+575 | â€¦     self.positions[segment,symbol]=Fraction(0);self.entries[segment,symbol]=Fraction(0)
+    |                                                 ^
+576 | â€¦     now=self._time()[0]
+577 | â€¦     self.events[segment].append({"e":"ACCOUNT_UPDATE","E":now,"T":now,
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\binance_venue.py:585:101
+    |
+583 |         if self.switches.delivery_cancels_open_orders:
+584 |             for order in self.orders.values():
+585 |                 if order.segment==segment and order.symbol==symbol and order.status in OPEN_STATUSES:self._cancel(order)
+    |                                                                                                     ^
+586 |         self.external_close(segment,symbol,reason="EXTERNAL_CLOSE")
+    |
+
+line-too-long: Line too long (120 > 100)
+   --> tests\contract\venue\binance_venue.py:585:101
+    |
+583 |         if self.switches.delivery_cancels_open_orders:
+584 |             for order in self.orders.values():
+585 |                 if order.segment==segment and order.symbol==symbol and order.status in OPEN_STATUSES:self._cancel(order)
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^
+586 |         self.external_close(segment,symbol,reason="EXTERNAL_CLOSE")
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+  --> tests\contract\venue\faults.py:61:57
+   |
+59 | â€¦     stream={FaultKind.STREAM_DROP,FaultKind.STREAM_DUP,FaultKind.STREAM_REORDER,FaultKind.STREAM_DELAY,FaultKind.LISTENKEY_EXPIRE,Faâ€¦
+60 | â€¦     for index,fault in enumerate(self.pending):
+61 | â€¦         if fault.kind in stream and method!="STREAM":continue
+   |                                                       ^
+62 | â€¦         if fault.kind is FaultKind.ALGO_REJECT and method!="TRIGGER":continue
+63 | â€¦         if (fault.path is None or fault.path == path) and (fault.method is None or fault.method == method):
+   |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+  --> tests\contract\venue\faults.py:62:73
+   |
+60 |         for index,fault in enumerate(self.pending):
+61 |             if fault.kind in stream and method!="STREAM":continue
+62 |             if fault.kind is FaultKind.ALGO_REJECT and method!="TRIGGER":continue
+   |                                                                         ^
+63 |             if (fault.path is None or fault.path == path) and (fault.method is None or fault.method == method):
+64 |                 return self.pending.pop(index)
+   |
+
+line-too-long: Line too long (111 > 100)
+  --> tests\contract\venue\faults.py:63:101
+   |
+61 |             if fault.kind in stream and method!="STREAM":continue
+62 |             if fault.kind is FaultKind.ALGO_REJECT and method!="TRIGGER":continue
+63 |             if (fault.path is None or fault.path == path) and (fault.method is None or fault.method == method):
+   |                                                                                                     ^^^^^^^^^^^
+64 |                 return self.pending.pop(index)
+65 |         return None
+   |
+
+error-suffix-on-exception-name: Exception name `WireFault` should be named with an Error suffix
+  --> tests\contract\venue\faults.py:68:7
+   |
+68 | class WireFault(RuntimeError):
+   |       ^^^^^^^^^
+69 |     def __init__(self, phase: str, reason: str) -> None:
+70 |         if phase not in {"CONNECT","WRITE","READ"}:
+   |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+  --> tests\contract\venue\fixtures.py:36:31
+   |
+34 |     result=[]
+35 |     for segment,path in PUBLIC_ROWS.items():
+36 |         data=path.read_bytes();body=json.loads(data)
+   |                               ^
+37 |         symbols={"BTCUSDT","ETHUSDT"} if segment=="fapi" else {"BTCUSD_PERP"}
+38 |         for row in body["symbols"]:
+   |
+
+manual-list-comprehension: Use `list.extend` to create a transformed list
+  --> tests\contract\venue\fixtures.py:40:17
+   |
+38 |           for row in body["symbols"]:
+39 |               if row["symbol"] in symbols:
+40 | /                 result.append(SymbolRules(segment,row["symbol"],
+41 | |                     json.dumps(row,sort_keys=True,separators=(",",":"),ensure_ascii=True).encode("utf-8"),
+42 | |                     hashlib.sha256(data).hexdigest(),125))
+   | |__________________________________________________________^
+43 |       if len(result)!=3:raise ValueError("pinned public fixture symbol missing")
+44 |       return tuple(result)
+   |
+help: Replace for loop with list.extend
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+  --> tests\contract\venue\fixtures.py:43:22
+   |
+41 |                     json.dumps(row,sort_keys=True,separators=(",",":"),ensure_ascii=True).encode("utf-8"),
+42 |                     hashlib.sha256(data).hexdigest(),125))
+43 |     if len(result)!=3:raise ValueError("pinned public fixture symbol missing")
+   |                      ^
+44 |     return tuple(result)
+   |
+
+line-too-long: Line too long (114 > 100)
+  --> tests\contract\venue\fixtures.py:48:101
+   |
+47 | def world(*,switches: Switches | None=None,require_signatures: bool=False,
+48 |           ip_limit: int=2400,order_limit_10s: int=300,order_limit_1m: int=1200) -> tuple[FakeBinance,ManualClock]:
+   |                                                                                                     ^^^^^^^^^^^^^^
+49 |     # All balances/brackets/marks are synthetic scenario data, not user defaults,
+50 |     # real account facts or the captured filter file's unknown current prices.
+   |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+  --> tests\contract\venue\fixtures.py:69:47
+   |
+67 |         pairs=(*pairs,("timestamp",str(timestamp_ms)))
+68 |         signature=hmac.new(SYNTHETIC_MAC,encoded(pairs).encode("utf-8"),hashlib.sha256).hexdigest()
+69 |         pairs=(*pairs,("signature",signature));headers=(("X-MBX-APIKEY",SYNTHETIC_API),)
+   |                                               ^
+70 |     return WireRequest(method,f"/{segment}/{version}/{leaf}",pairs,headers)
+   |
+
+line-too-long: Line too long (106 > 100)
+  --> tests\contract\venue\fixtures.py:73:101
+   |
+73 | def order_request(*,client_id: str="fixture-order-one",segment: str="fapi",**changes: str) -> WireRequest:
+   |                                                                                                     ^^^^^^
+74 |     params={"symbol":"BTCUSDT" if segment=="fapi" else "BTCUSD_PERP","side":"BUY",
+75 |         "type":"LIMIT","timeInForce":"GTC","quantity":"0.01" if segment=="fapi" else "1",
+   |
+
+line-too-long: Line too long (104 > 100)
+  --> tests\contract\venue\fixtures.py:81:101
+   |
+81 | def algo_request(*,client_id: str="fixture-algo-one",segment: str="fapi",**changes: str) -> WireRequest:
+   |                                                                                                     ^^^^
+82 |     params={"algoType":"CONDITIONAL","symbol":"BTCUSDT" if segment=="fapi" else "BTCUSD_PERP",
+83 |         "side":"SELL","type":"STOP_MARKET","quantity":"0.01" if segment=="fapi" else "1",
+   |
+
+line-too-long: Line too long (105 > 100)
+  --> tests\contract\venue\wire_facts.py:16:101
+   |
+14 | DECIMAL = re.compile(r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?")
+15 | OPEN_STATUSES = frozenset({"NEW","PARTIALLY_FILLED"})
+16 | CONDITIONAL = frozenset({"STOP","STOP_MARKET","TAKE_PROFIT","TAKE_PROFIT_MARKET","TRAILING_STOP_MARKET"})
+   |                                                                                                     ^^^^^
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+  --> tests\contract\venue\wire_facts.py:31:30
+   |
+30 | def rule_number(value: object) -> Fraction:
+31 |     if type(value) is not str:raise ValueError("captured monetary filter must be native text")
+   |                              ^
+32 |     return number(value)
+   |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+  --> tests\contract\venue\wire_facts.py:41:18
+   |
+39 |     sign="-" if value < 0 else ""
+40 |     scaled=abs(value.numerator)*10**scale//value.denominator
+41 |     if scale == 0: return sign+str(scaled)
+   |                  ^
+42 |     result=str(scaled).rjust(scale+1,"0")
+43 |     return sign+result[:-scale]+"."+result[-scale:]
+   |
+
+line-too-long: Line too long (114 > 100)
+  --> tests\contract\venue\wire_facts.py:51:101
+   |
+50 | def json_bytes(value: object) -> bytes:
+51 |     return json.dumps(value,sort_keys=True,separators=(",",":"),ensure_ascii=True,allow_nan=False).encode("utf-8")
+   |                                                                                                     ^^^^^^^^^^^^^^
+
+line-too-long: Line too long (226 > 100)
+  --> tests\contract\venue\wire_facts.py:71:101
+   |
+70 | â€¦
+71 | â€¦rs","closed_client_id_reusable","conditional_requires_quantity","conditional_requires_trigger","conditional_requires_limit_price"):
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+72 | â€¦ed")
+73 | â€¦_REDUCE","ERROR_ZERO_QTY_REDUCE_TRUE"},"partial_market_final_status":{"PARTIALLY_FILLED","EXPIRED"},"n_commission_semantics":{"PER_FILL"â€¦
+   |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+  --> tests\contract\venue\wire_facts.py:72:52
+   |
+70 |     def __post_init__(self) -> None:
+71 |         for name in ("openorders_includes_algo","two_stops_coexist","delivery_cancels_open_orders","closed_client_id_reusable","conditâ€¦
+72 |             if type(getattr(self,name)) is not bool: raise ValueError("native RV boolean required")
+   |                                                    ^
+73 |         choices={"coinm_conditional_route":{"ALGO","ORDER"},"closeposition_rule":{"DOC_OMIT_QTY_REDUCE","ERROR_ZERO_QTY_REDUCE_TRUE"},â€¦
+74 |         if any(type(getattr(self,name)) is not str or getattr(self,name) not in allowed for name,allowed in choices.items()):
+   |
+
+line-too-long: Line too long (125 > 100)
+  --> tests\contract\venue\wire_facts.py:74:101
+   |
+72 | â€¦         if type(getattr(self,name)) is not bool: raise ValueError("native RV boolean required")
+73 | â€¦     choices={"coinm_conditional_route":{"ALGO","ORDER"},"closeposition_rule":{"DOC_OMIT_QTY_REDUCE","ERROR_ZERO_QTY_REDUCE_TRUE"},"pâ€¦
+74 | â€¦     if any(type(getattr(self,name)) is not str or getattr(self,name) not in allowed for name,allowed in choices.items()):
+   |                                                                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+75 | â€¦         raise ValueError("closed RV fixture choice required")
+   |
+
+line-too-long: Line too long (137 > 100)
+  --> tests\contract\venue\wire_facts.py:89:101
+   |
+87 | â€¦od not in {"GET","POST","PUT","DELETE"}:
+88 | â€¦ required")
+89 | â€¦th.startswith("/") or any(x in self.path for x in ("..",":","?","#","\0","\r","\n")):
+   |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+90 | â€¦equired")
+91 | â€¦
+   |
+
+line-too-long: Line too long (141 > 100)
+  --> tests\contract\venue\wire_facts.py:92:101
+   |
+90 | â€¦uired")
+91 | â€¦
+92 | â€¦) is not tuple or len(row)!=2 or any(type(x) is not str for x in row) for row in rows):
+   |                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+93 | â€¦rs required")
+94 | â€¦): raise ValueError("duplicate wire name refused")
+   |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+  --> tests\contract\venue\wire_facts.py:94:56
+   |
+92 |             if type(rows) is not tuple or any(type(row) is not tuple or len(row)!=2 or any(type(x) is not str for x in row) for row inâ€¦
+93 |                 raise ValueError("native wire text pairs required")
+94 |             if len({row[0] for row in rows})!=len(rows): raise ValueError("duplicate wire name refused")
+   |                                                        ^
+95 |
+96 |     def __repr__(self) -> str:
+   |
+
+line-too-long: Line too long (104 > 100)
+  --> tests\contract\venue\wire_facts.py:94:101
+   |
+92 |             if type(rows) is not tuple or any(type(row) is not tuple or len(row)!=2 or any(type(x) is not str for x in row) for row inâ€¦
+93 |                 raise ValueError("native wire text pairs required")
+94 |             if len({row[0] for row in rows})!=len(rows): raise ValueError("duplicate wire name refused")
+   |                                                                                                     ^^^^
+95 |
+96 |     def __repr__(self) -> str:
+   |
+
+line-too-long: Line too long (114 > 100)
+  --> tests\contract\venue\wire_facts.py:97:101
+   |
+96 |     def __repr__(self) -> str:
+97 |         return f"WireRequest(method={self.method!r},path={self.path!r},names={tuple(k for k,_ in self.params)!r})"
+   |                                                                                                     ^^^^^^^^^^^^^^
+98 |
+99 |     def header(self,name: str) -> str | None:
+   |
+
+line-too-long: Line too long (129 > 100)
+   --> tests\contract\venue\wire_facts.py:104:101
+    |
+102 |     @property
+103 |     def params_hash(self) -> str:
+104 |         return hashlib.sha256(encoded(tuple(sorted((k,v) for k,v in self.params if k!="signature"))).encode("utf-8")).hexdigest()
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error-suffix-on-exception-name: Exception name `ModelRefusal` should be named with an Error suffix
+   --> tests\contract\venue\wire_facts.py:130:7
+    |
+130 | class ModelRefusal(ValueError):
+    |       ^^^^^^^^^^^^
+131 |     def __init__(self,code: int,message: str) -> None:
+132 |         self.code,self.message=code,message
+    |
+
+line-too-long: Line too long (117 > 100)
+   --> tests\contract\venue\wire_facts.py:147:101
+    |
+145 |         if self.segment not in {"fapi","dapi"} or type(self.symbol) is not str:
+146 |             raise ValueError("closed captured symbol binding required")
+147 |         if type(self.captured_row_json) is not bytes or type(self.max_leverage) is not int or self.max_leverage <= 0:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^
+148 |             raise ValueError("native captured rule facts required")
+149 |         if self.row["symbol"]!=self.symbol: raise ValueError("captured symbol mismatch")
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\wire_facts.py:149:43
+    |
+147 |         if type(self.captured_row_json) is not bytes or type(self.max_leverage) is not int or self.max_leverage <= 0:
+148 |             raise ValueError("native captured rule facts required")
+149 |         if self.row["symbol"]!=self.symbol: raise ValueError("captured symbol mismatch")
+    |                                           ^
+150 |
+151 |     @property
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\wire_facts.py:154:33
+    |
+152 |     def row(self) -> dict[str,object]:
+153 |         raw=json.loads(self.captured_row_json)
+154 |         if type(raw) is not dict: raise ValueError("captured rule object required")
+    |                                 ^
+155 |         return raw
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\wire_facts.py:159:34
+    |
+157 |     def filter(self,name: str) -> Mapping[str,object] | None:
+158 |         rows=self.row.get("filters")
+159 |         if type(rows) is not list: raise ValueError("captured filters required")
+    |                                  ^
+160 |         return next((row for row in rows if type(row) is dict and row.get("filterType")==name),None)
+    |
+
+line-too-long: Line too long (146 > 100)
+   --> tests\contract\venue\wire_facts.py:165:101
+    |
+163 | â€¦"LOT_SIZE")
+164 | â€¦
+165 | â€¦ity,"minQty","maxQty","stepSize"),(price_filter,price,"minPrice","maxPrice","tickSize")):
+    |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+166 | â€¦thetic missing captured filter")
+167 | â€¦in (minimum,maximum,step))
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\contract\venue\wire_facts.py:166:27
+    |
+164 | â€¦     price_filter=self.filter("PRICE_FILTER")
+165 | â€¦     for row,value,minimum,maximum,step in ((lot,quantity,"minQty","maxQty","stepSize"),(price_filter,price,"minPrice","maxPrice","tâ€¦
+166 | â€¦         if row is None: raise ModelRefusal(-1013,"synthetic missing captured filter")
+    |                         ^
+167 | â€¦         low,high,tick=(rule_number(row[key]) for key in (minimum,maximum,step))
+168 | â€¦         if (low and value<low) or (high and value>high) or (tick and (value-low)%tick):
+    |
+
+line-too-long: Line too long (125 > 100)
+   --> tests\contract\venue\wire_facts.py:171:101
+    |
+169 |                 raise ModelRefusal(-1013,"Filter failure")
+170 |         notional=self.filter("MIN_NOTIONAL")
+171 |         if not reduce and notional is not None and self.segment=="fapi" and quantity*price<rule_number(notional["notional"]):
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+172 |             raise ModelRefusal(-4164,"Order's notional must be no smaller than the minimum")
+    |
+
+Found 302 errors (1 fixed, 301 remaining).
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

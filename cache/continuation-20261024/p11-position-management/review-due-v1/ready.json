@@ -1,0 +1,39 @@
+{
+  "scope": "P11 OP17 pure durable review queue component only; no ReviewV1/provider or wholephase acceptance",
+  "head": "c477258081950741782de4f8909d7125890e0646",
+  "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\GROUP11-REVIEW-EXPIRY-FIXED-SOURCE",
+  "actual": {
+    "head": "c477258081950741782de4f8909d7125890e0646",
+    "exit": 0,
+    "source_unchanged": true,
+    "log_sha256": "b6af3cf8a9fbb81f7e0551d9574d9fd1888f1be57d89f6ce30071c03eb32cd6d"
+  },
+  "machine": "x86_64",
+  "python": "3.14.8",
+  "fresh5": {
+    "expiry_failed_one_fixed": 1,
+    "affected_old_time_stop": 1,
+    "changed_module_architecture_scope_docowners_actual33kept": 3
+  },
+  "distinct_ReviewDue_cases": 25,
+  "qualification": "original23PASS on2e555 include affected old time-stop; corrected cadencePASS on29e35; NEWexpiryPASS on c477; NOT fresh25",
+  "retained_original_failures": [
+    "a0af85d8 firstfixtureFAIL",
+    "a477cb89 newgenuineexpiryFAIL"
+  ],
+  "source_pins": {
+    "src/trader/plans/review.py": "a4c45de51b50ff3cfc9c8aaf1c8efcaa315f77ef7d4cbf0c26078bf33bab9fc5",
+    "tests/unit/position/test_review_due.py": "7fbe4675ece510ab69c412070365bf5966523a8613743abd4a668d4074a46a47",
+    "src/trader_domain/manage_eval.py": "1daabc129f8e5d744527b330be18b129fb78b0dc37c3d52f911f789a26758807",
+    "src/trader_domain/manage_vocab.py": "f3a4c98b126142671eeed615a8e4a62adf0ceb582ab72a6143d800530e6cd6ee",
+    "src/trader/positions/manager.py": "c98c249a859566a7be25ef7fcb128f6db9a135098b94a5a6bae1a819a5b1c7c4",
+    "pyproject.toml": "1b3f6a4e1b34cb7608f5ada1d61d48ec1575385d2a2d3b6dc4ac7aa024a69a5a"
+  },
+  "strict_producer_capability": "REFUSED: actual ReviewV1 role/schema/MANAGE pack unresolved under group6",
+  "remaining": [
+    "real E2/E4 store/ExecutionPort/ReviewProducer and intake",
+    "actual market/paidcost funding producer",
+    "partial-entry lifecycle wiring",
+    "ARM/wholegate/mutations/integratedreview/dependencymerges/release/fullP11-16"
+  ]
+}

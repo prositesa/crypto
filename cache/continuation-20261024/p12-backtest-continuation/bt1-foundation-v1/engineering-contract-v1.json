@@ -1,0 +1,15 @@
+{
+  "format_version": 1,
+  "raw_normalization": "existing ExactDecimal + exchange_models.to_decimal; derived records use ExactDecimal and risk_records.plain before canonical encoding; no new financial limit",
+  "engineering_choices": {
+    "record_refs": "1..160 Unicode chars",
+    "timestamps_sequences": "nonnegative signed64 range",
+    "seed_counter": "uint64",
+    "event_order": "original available_ns/kind_rank/family/symbol/seq then actual segment.value; duplicates rejected, never input order",
+    "kind_rank": "enumeration order in P12 BT1 replay union, explicit v1",
+    "rng_namespace": "SHA256 canonical [lab-splitmix64-v1,seed,experiment,trial,purpose], first8bytes bigendian; raw mixer matches primary",
+    "wire": "strict frozen revalidated Pydantic; duplicate-key/fractional-number reader loads_strict; existing canonical_bytes and risk_records.plain_object",
+    "no_new_config_keys": true
+  },
+  "required_future": "ARM seals/wholegate/mutations/integratedreview/actualreplayproducer, not accepted by focused BT1"
+}

@@ -20,3 +20,8 @@ Actual immutable Linux source220028d737b747eeebdfe7a345af6c75f7045cc7/1487 files
 The existing BinanceClockBundle now exports its exact read-only exchange-time facade as a required MarketRuntime field. The same object reaches BrainService; `build_current_pack` uses corrected UTC from that owner, validates a native integer and converts nanoseconds to milliseconds. UNKNOWN fails explicitly. All five constructor updates preserve previous keyword values, policies and assertions; unit FakeWiring refuses clock reads.
 
 Actual immutable Linux sourceb8ef28ff9eace2bdb8b5108b04c8c8adf11978a7/1487 files/archivecf91aba5 passed34 new/affected cases, with static9-file checks green. Next is a test-first qualification of the separately identified B7 forward-wall-step budget observation; it is not yet a confirmed native failure. No whole phase acceptance or release is claimed.
+
+
+A test-first B7 repair reproduced two real failures: UTC wall steps with no monotonic progress expired a live slot or reopened an hourly cap. The minimal repair anchors relative UTC/monotonic progress using the existing clock policy's20ms/100ppm bounds. It changes no quota/risk value and preserves all other budget calculations. Two equality/incremental-step controls prevent per-read allowance laundering.
+
+Fixed immutable source5fa9f071dd3f7dde91b4710016f0344e46abf6ee/1487 files/archive122273ff passed18 failed/new/affected cases, raw30ce6c4e; original2FAIL c9b300b5 is preserved. This is an in-process stability guard, not persisted clock attestation or cross-restart/vendor UTC authority. Full runtime qualification remains open.

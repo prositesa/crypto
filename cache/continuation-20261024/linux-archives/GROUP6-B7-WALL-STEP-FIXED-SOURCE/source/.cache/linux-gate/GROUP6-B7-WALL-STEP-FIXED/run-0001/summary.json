@@ -1,0 +1,39 @@
+{
+ "label": "GROUP6-B7-WALL-STEP-FIXED",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-26T22:48:03.266655+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 105696,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 17.5,
+   "tail": "{\"files\": 1487, \"directories\": 153, \"skipped\": 0}",
+   "files": 1487,
+   "directories": 153,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 17.4,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 18
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

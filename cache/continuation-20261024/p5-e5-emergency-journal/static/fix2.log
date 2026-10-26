@@ -1,0 +1,86 @@
+line-too-long: Line too long (118 > 100)
+  --> src\trader\admin\audit\replay.py:54:101
+   |
+52 |     def _existing(writer: WriterConnection) -> tuple[EjReplayRow, ...]:
+53 |         result = []
+54 |         for row in writer.query("SELECT ts_utc_ns,payload_json FROM audit_log WHERE action='EJ_REPLAY' ORDER BY seq"):
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^
+55 |             if type(row[1]) is not str:
+56 |                 raise ValueError("replay audit native text required")
+   |
+
+line-too-long: Line too long (106 > 100)
+  --> src\trader\admin\audit\replay.py:89:101
+   |
+88 |     @staticmethod
+89 |     def _audit_rows(audit: Audit, merged: tuple[EjReplayRow, ...], prior: tuple[EjReplayRow, ...]) -> int:
+   |                                                                                                     ^^^^^^
+90 |         known = {(row.ej_file, row.ej_seq) for row in prior}
+91 |         added = 0
+   |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader\admin\audit\replay.py:98:101
+    |
+ 96 |                 "ej_row_hash": row.ej_row_hash, "original_ts_utc_ns": row.original_ts_utc_ns,
+ 97 |                 "verified": row.verified, "replay": loads_strict(row.payload)}
+ 98 |             audit.append_pending("EJ_REPLAY", payload, AuditContext("SYSTEM", "execution.ej_replay"))
+    |                                                                                                     ^
+ 99 |             added += 1
+100 |         return added
+    |
+
+line-too-long: Line too long (144 > 100)
+   --> src\trader\admin\audit\replay.py:103:101
+    |
+102 | â€¦
+103 | â€¦j_file: str, data: bytes, replay: JournalReplay, *, verified: bool, torn: bool) -> None:
+    |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+104 | â€¦
+105 | â€¦e, file_hash)).encode("ascii")).hexdigest()
+    |
+
+line-too-long: Line too long (113 > 100)
+   --> src\trader\admin\audit\replay.py:106:101
+    |
+104 |         file_hash = hashlib.sha256(data).hexdigest()
+105 |         identity = hashlib.sha256(canonical_json((ej_file, file_hash)).encode("ascii")).hexdigest()
+106 |         if writer.query("SELECT seq FROM audit_log WHERE action='EJ_SOURCE_FENCE' AND input_ref=?", (identity,)):
+    |                                                                                                     ^^^^^^^^^^^^^
+107 |             return
+108 |         payload = {"v": 1, "ej_file": ej_file, "source_sha256": file_hash,
+    |
+
+line-too-long: Line too long (123 > 100)
+   --> src\trader\admin\audit\replay.py:113:101
+    |
+111 |                 for key in sorted(replay.keys, key=key_text)],
+112 |             "readable_client_ids": sorted(replay.client_ids), "problems": replay.problems}
+113 |         audit.append_pending("EJ_SOURCE_FENCE", payload, AuditContext("SYSTEM", "execution.ej_replay"), input_ref=identity)
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^
+114 |
+115 |     def merge(self, ej_file: str, data: bytes) -> ReplayResult:
+    |
+
+line-too-long: Line too long (116 > 100)
+   --> src\trader\admin\audit\replay.py:129:101
+    |
+127 |                 verified = checked.verified and not replay.halted
+128 |                 imported = self._import(writer, replay) if verified else 0
+129 |                 self._fence(writer, audit, ej_file, data, replay, verified=checked.verified, torn=checked.torn_tail)
+    |                                                                                                     ^^^^^^^^^^^^^^^^
+130 |                 resolved = {entry.key for entry in replay.dispatches if entry.record is not None}
+131 |                 unresolved = replay.keys-resolved if verified else replay.keys
+    |
+
+line-too-long: Line too long (114 > 100)
+  --> src\trader\execution\ejournal.py:73:101
+   |
+72 | def copied_key(key: DispatchKey) -> DispatchKey:
+73 |     if type(key) is not DispatchKey or type(key.intent_id) is not str or type(key.purpose) is not DispatchPurpose:
+   |                                                                                                     ^^^^^^^^^^^^^^
+74 |         raise JournalConflictError("JOURNAL_NATIVE_KEY_REQUIRED")
+75 |     return DispatchKey(key.intent_id, key.purpose, key.attempt, key.slice)
+   |
+
+Found 14 errors (6 fixed, 8 remaining).

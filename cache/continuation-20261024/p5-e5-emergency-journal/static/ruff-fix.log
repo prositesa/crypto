@@ -1,0 +1,1833 @@
+typing-only-first-party-import: Move application import `trader_domain.exec_ids.DispatchKey` into a type-checking block
+  --> src\trader\admin\audit\replay.py:19:36
+   |
+17 | from trader.store.repos.models import DispatchRow
+18 | from trader_domain.canonical_json import loads_strict
+19 | from trader_domain.exec_ids import DispatchKey
+   |                                    ^^^^^^^^^^^
+20 | from trader_domain.exec_journal import (
+21 |     DispatchRecord,
+   |
+help: Move into type-checking block
+
+line-too-long: Line too long (118 > 100)
+  --> src\trader\admin\audit\replay.py:53:101
+   |
+51 |     def _existing(writer: WriterConnection) -> tuple[EjReplayRow, ...]:
+52 |         result = []
+53 |         for row in writer.query("SELECT ts_utc_ns,payload_json FROM audit_log WHERE action='EJ_REPLAY' ORDER BY seq"):
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^
+54 |             body = plain_object(loads_strict(str(row[1]).encode("ascii")))
+55 |             payload = plain_object(body["replay"])
+   |
+
+complex-structure: `merge` is too complex (14 > 12)
+  --> src\trader\admin\audit\replay.py:61:9
+   |
+59 |         return tuple(result)
+60 |
+61 |     def merge(self, ej_file: str, data: bytes) -> ReplayResult:
+   |         ^^^^^
+62 |         # The pure owner validates file ID, every complete row and all replay identities.
+63 |         if type(data) is not bytes:
+   |
+
+line-too-long: Line too long (101 > 100)
+  --> src\trader\admin\audit\replay.py:85:101
+   |
+83 |                         continue
+84 |                     payload = {"ej_file": row.ej_file, "ej_seq": row.ej_seq,
+85 |                         "ej_row_hash": row.ej_row_hash, "original_ts_utc_ns": row.original_ts_utc_ns,
+   |                                                                                                     ^
+86 |                         "verified": row.verified, "replay": loads_strict(row.payload)}
+87 |                     audit.append_pending("EJ_REPLAY", payload, AuditContext("SYSTEM", "execution.ej_replay"))
+   |
+
+line-too-long: Line too long (109 > 100)
+  --> src\trader\admin\audit\replay.py:87:101
+   |
+85 |                         "ej_row_hash": row.ej_row_hash, "original_ts_utc_ns": row.original_ts_utc_ns,
+86 |                         "verified": row.verified, "replay": loads_strict(row.payload)}
+87 |                     audit.append_pending("EJ_REPLAY", payload, AuditContext("SYSTEM", "execution.ej_replay"))
+   |                                                                                                     ^^^^^^^^^
+88 |                     added += 1
+89 |                 imported=0
+   |
+
+line-too-long: Line too long (111 > 100)
+   --> src\trader\admin\audit\replay.py:107:101
+    |
+105 |                                 "ts_utc_ns": now(self.owner.clock)}, strict=True)
+106 |                             replace_pending(writer, row, stored, self.owner.clock,
+107 |                                 AuditContext("SYSTEM", "execution.ej_replay", row.book), "EJ_REPLAY_MARK_SENT")
+    |                                                                                                     ^^^^^^^^^^^
+108 |                 file_hash = hashlib.sha256(data).hexdigest()
+109 |                 source_id = hashlib.sha256(canonical_json((ej_file,file_hash)).encode("ascii")).hexdigest()
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> src\trader\admin\audit\replay.py:109:101
+    |
+107 |                                 AuditContext("SYSTEM", "execution.ej_replay", row.book), "EJ_REPLAY_MARK_SENT")
+108 |                 file_hash = hashlib.sha256(data).hexdigest()
+109 |                 source_id = hashlib.sha256(canonical_json((ej_file,file_hash)).encode("ascii")).hexdigest()
+    |                                                                                                     ^^^^^^^
+110 |                 if not writer.query("SELECT seq FROM audit_log WHERE action='EJ_SOURCE_FENCE' AND input_ref=?", (source_id,)):
+111 |                     payload = {"v": 1, "ej_file": ej_file, "source_sha256": file_hash,
+    |
+
+line-too-long: Line too long (126 > 100)
+   --> src\trader\admin\audit\replay.py:110:101
+    |
+108 |                 file_hash = hashlib.sha256(data).hexdigest()
+109 |                 source_id = hashlib.sha256(canonical_json((ej_file,file_hash)).encode("ascii")).hexdigest()
+110 |                 if not writer.query("SELECT seq FROM audit_log WHERE action='EJ_SOURCE_FENCE' AND input_ref=?", (source_id,)):
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+111 |                     payload = {"v": 1, "ej_file": ej_file, "source_sha256": file_hash,
+112 |                         "verified": checked.verified, "torn_tail": checked.torn_tail,
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader\admin\audit\replay.py:115:101
+    |
+113 |                         "readable_keys": [(key.intent_id,key.purpose.value,key.attempt,key.slice)
+114 |                             for key in sorted(replay.keys, key=key_text)],
+115 |                         "readable_client_ids": sorted(replay.client_ids), "problems": replay.problems}
+    |                                                                                                     ^^
+116 |                     audit.append_pending("EJ_SOURCE_FENCE", payload,
+117 |                         AuditContext("SYSTEM", "execution.ej_replay"), input_ref=source_id)
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> src\trader\admin\audit\replay.py:119:101
+    |
+117 |                         AuditContext("SYSTEM", "execution.ej_replay"), input_ref=source_id)
+118 |                 resolved = {entry.key for entry in replay.dispatches if entry.record is not None}
+119 |                 unresolved = replay.keys-resolved if checked.verified and not replay.halted else replay.keys
+    |                                                                                                     ^^^^^^^^
+120 |                 return ReplayResult(added, imported, replay.keys, replay.client_ids,
+121 |                     checked.verified and not replay.halted, checked.torn_tail, frozenset(unresolved))
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader\admin\audit\replay.py:121:101
+    |
+119 |                 unresolved = replay.keys-resolved if checked.verified and not replay.halted else replay.keys
+120 |                 return ReplayResult(added, imported, replay.keys, replay.client_ids,
+121 |                     checked.verified and not replay.halted, checked.torn_tail, frozenset(unresolved))
+    |                                                                                                     ^
+122 |         return self.owner.call(write)
+    |
+
+line-too-long: Line too long (126 > 100)
+    --> src\trader\config\keys.py:2484:101
+     |
+2482 | # E5 promotes existing EX-15/16/18 defaults; values remain H, AI reach NEVER.
+2483 | PHASE_5_JOURNAL_KEYS: Final[tuple[AnyKey, ...]] = (
+2484 |     int_key("exec.journal.db_timeout_ms", default=500, source="EXECUTION EX-16; P5 E5: caller wait, not SQLite busy timeout"),
+     |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2485 |     int_key("exec.journal.db_retry_s", default=30, source="EXECUTION EX-16; P5 E5: sticky degraded safety routing"),
+2486 |     int_key("exec.ejournal.prealloc_mb", default=16, source="EXECUTION EX-15; P5 E5: actual preallocated bytes"),
+     |
+
+line-too-long: Line too long (116 > 100)
+    --> src\trader\config\keys.py:2485:101
+     |
+2483 | PHASE_5_JOURNAL_KEYS: Final[tuple[AnyKey, ...]] = (
+2484 |     int_key("exec.journal.db_timeout_ms", default=500, source="EXECUTION EX-16; P5 E5: caller wait, not SQLite busy timeout"),
+2485 |     int_key("exec.journal.db_retry_s", default=30, source="EXECUTION EX-16; P5 E5: sticky degraded safety routing"),
+     |                                                                                                     ^^^^^^^^^^^^^^^^
+2486 |     int_key("exec.ejournal.prealloc_mb", default=16, source="EXECUTION EX-15; P5 E5: actual preallocated bytes"),
+2487 |     int_key("exec.ejournal.spare_files", default=1, ge=0, source="EXECUTION EX-15; P5 E5: spare files"),
+     |
+
+line-too-long: Line too long (113 > 100)
+    --> src\trader\config\keys.py:2486:101
+     |
+2484 |     int_key("exec.journal.db_timeout_ms", default=500, source="EXECUTION EX-16; P5 E5: caller wait, not SQLite busy timeout"),
+2485 |     int_key("exec.journal.db_retry_s", default=30, source="EXECUTION EX-16; P5 E5: sticky degraded safety routing"),
+2486 |     int_key("exec.ejournal.prealloc_mb", default=16, source="EXECUTION EX-15; P5 E5: actual preallocated bytes"),
+     |                                                                                                     ^^^^^^^^^^^^^
+2487 |     int_key("exec.ejournal.spare_files", default=1, ge=0, source="EXECUTION EX-15; P5 E5: spare files"),
+2488 |     int_key("exec.ejournal.retain_days", default=90, source="EXECUTION EX-18; P5 E5: archive retention"),
+     |
+
+line-too-long: Line too long (104 > 100)
+    --> src\trader\config\keys.py:2487:101
+     |
+2485 |     int_key("exec.journal.db_retry_s", default=30, source="EXECUTION EX-16; P5 E5: sticky degraded safety routing"),
+2486 |     int_key("exec.ejournal.prealloc_mb", default=16, source="EXECUTION EX-15; P5 E5: actual preallocated bytes"),
+2487 |     int_key("exec.ejournal.spare_files", default=1, ge=0, source="EXECUTION EX-15; P5 E5: spare files"),
+     |                                                                                                     ^^^^
+2488 |     int_key("exec.ejournal.retain_days", default=90, source="EXECUTION EX-18; P5 E5: archive retention"),
+2489 | )
+     |
+
+line-too-long: Line too long (105 > 100)
+    --> src\trader\config\keys.py:2488:101
+     |
+2486 |     int_key("exec.ejournal.prealloc_mb", default=16, source="EXECUTION EX-15; P5 E5: actual preallocated bytes"),
+2487 |     int_key("exec.ejournal.spare_files", default=1, ge=0, source="EXECUTION EX-15; P5 E5: spare files"),
+2488 |     int_key("exec.ejournal.retain_days", default=90, source="EXECUTION EX-18; P5 E5: archive retention"),
+     |                                                                                                     ^^^^^
+2489 | )
+     |
+
+typing-only-standard-library-import: Move standard library import `collections.abc.Callable` into a type-checking block
+  --> src\trader\execution\ejournal.py:17:29
+   |
+15 | import stat
+16 | import threading
+17 | from collections.abc import Callable, Iterable
+   |                             ^^^^^^^^
+18 | from dataclasses import replace
+19 | from pathlib import Path
+   |
+help: Move into type-checking block
+
+typing-only-standard-library-import: Move standard library import `collections.abc.Iterable` into a type-checking block
+  --> src\trader\execution\ejournal.py:17:39
+   |
+15 | import stat
+16 | import threading
+17 | from collections.abc import Callable, Iterable
+   |                                       ^^^^^^^^
+18 | from dataclasses import replace
+19 | from pathlib import Path
+   |
+help: Move into type-checking block
+
+typing-only-standard-library-import: Move standard library import `pathlib.Path` into a type-checking block
+  --> src\trader\execution\ejournal.py:19:21
+   |
+17 | from collections.abc import Callable, Iterable
+18 | from dataclasses import replace
+19 | from pathlib import Path
+   |                     ^^^^
+20 | from typing import TYPE_CHECKING
+   |
+help: Move into type-checking block
+
+magic-value-comparison: Magic value used in comparison, consider replacing `160` with a constant variable
+  --> src\trader\execution\ejournal.py:82:57
+   |
+81 | def _name(name: str) -> str:
+82 |     if type(name) is not str or not name or len(name) > 160 or name in {".", ".."} or "/" in name or "\\" in name or "\x00" in name:
+   |                                                         ^^^
+83 |         raise SinkFailureError("JOURNAL_NAME_REFUSED")
+84 |     return name
+   |
+
+line-too-long: Line too long (132 > 100)
+  --> src\trader\execution\ejournal.py:82:101
+   |
+81 | def _name(name: str) -> str:
+82 |     if type(name) is not str or not name or len(name) > 160 or name in {".", ".."} or "/" in name or "\\" in name or "\x00" in name:
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+83 |         raise SinkFailureError("JOURNAL_NAME_REFUSED")
+84 |     return name
+   |
+
+line-too-long: Line too long (110 > 100)
+  --> src\trader\execution\ejournal.py:97:101
+   |
+96 |     def __init__(self, path: Path, owner_uid: int) -> None:
+97 |         if type(owner_uid) is not int or owner_uid < 0 or os.geteuid() != owner_uid or not path.is_absolute():
+   |                                                                                                     ^^^^^^^^^^
+98 |             raise SinkFailureError("JOURNAL_OWNER_REFUSED")
+99 |         descriptor = os.open(path.anchor, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+   |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> src\trader\execution\ejournal.py:103:21
+    |
+101 |             for part in path.parts[1:]:
+102 |                 if part in {".", ".."}:
+103 |                     raise SinkFailureError("JOURNAL_DIRECTORY_REFUSED")
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+104 |                 child = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=descriptor)
+105 |                 os.close(descriptor)
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader\execution\ejournal.py:104:101
+    |
+102 |                 if part in {".", ".."}:
+103 |                     raise SinkFailureError("JOURNAL_DIRECTORY_REFUSED")
+104 |                 child = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=descriptor)
+    |                                                                                                     ^^
+105 |                 os.close(descriptor)
+106 |                 descriptor = child
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `0o700` with a constant variable
+   --> src\trader\execution\ejournal.py:122:83
+    |
+120 |         if (not stat.S_ISDIR(held.st_mode) or (held.st_dev, held.st_ino) != self.identity
+121 |                 or (current.st_dev, current.st_ino) != self.identity
+122 |                 or held.st_uid != self.owner_uid or stat.S_IMODE(held.st_mode) != 0o700):
+    |                                                                                   ^^^^^
+123 |             raise SinkFailureError("JOURNAL_DIRECTORY_REFUSED")
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `0o600` with a constant variable
+   --> src\trader\execution\ejournal.py:141:50
+    |
+139 |         visible = os.stat(_name(name), dir_fd=self.fd, follow_symlinks=False)
+140 |         if (not stat.S_ISREG(info.st_mode) or info.st_uid != self.owner_uid
+141 |                 or stat.S_IMODE(info.st_mode) != 0o600 or info.st_nlink != 1
+    |                                                  ^^^^^
+142 |                 or (info.st_dev, info.st_ino) != (visible.st_dev, visible.st_ino)):
+143 |             raise SinkFailureError("JOURNAL_FILE_REFUSED")
+    |
+
+line-too-long: Line too long (118 > 100)
+   --> src\trader\execution\ejournal.py:167:101
+    |
+165 |     data = os.pread(descriptor, maximum+1, 0)
+166 |     after = os.fstat(descriptor)
+167 |     if (len(data) != before.st_size or len(data) > maximum or (before.st_size, before.st_mtime_ns, before.st_ctime_ns)
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^
+168 |             != (after.st_size, after.st_mtime_ns, after.st_ctime_ns)):
+169 |         raise SinkFailureError("JOURNAL_CHANGED")
+    |
+
+try-consider-else: Consider moving this statement to an `else` block
+   --> src\trader\execution\ejournal.py:209:13
+    |
+207 |             os.fsync(descriptor)
+208 |             os.fsync(self._directory.fd)
+209 |             return descriptor
+    |             ^^^^^^^^^^^^^^^^^
+210 |         except OSError as error:
+211 |             info = os.fstat(descriptor)
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> src\trader\execution\ejournal.py:233:21
+    |
+231 |                 data = _read_file(self._directory, name, descriptor, self.capacity)
+232 |                 if len(data) != self.capacity or any(data):
+233 |                     raise SinkFailureError("JOURNAL_SPARE_REFUSED")
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+234 |                 # link is atomic no-replace. It never overwrites an unexpected active name.
+235 |                 os.link(name, self.file_name, src_dir_fd=self._directory.fd,
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> src\trader\execution\ejournal.py:240:21
+    |
+238 |                 held = os.fstat(descriptor)
+239 |                 if (info.st_dev, info.st_ino) != (held.st_dev, held.st_ino):
+240 |                     raise SinkFailureError("JOURNAL_IDENTITY_CHANGED")
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+241 |                 os.unlink(name, dir_fd=self._directory.fd)
+242 |                 os.fsync(self._directory.fd)
+    |
+
+try-consider-else: Consider moving this statement to an `else` block
+   --> src\trader\execution\ejournal.py:243:17
+    |
+241 |                 os.unlink(name, dir_fd=self._directory.fd)
+242 |                 os.fsync(self._directory.fd)
+243 |                 return descriptor
+    |                 ^^^^^^^^^^^^^^^^^
+244 |             except (OSError, SinkFailureError):
+245 |                 os.close(descriptor)
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> src\trader\execution\ejournal.py:285:101
+    |
+283 |         if replay.halted:
+284 |             raise SinkFailureError("JOURNAL_REPLAY_REQUIRED")
+285 |         self._records = {item.key: item.record for item in replay.dispatches if item.record is not None}
+    |                                                                                                     ^^^^
+286 |         self._sent = {item.key for item in replay.dispatches if item.marked_sent}
+287 |         self._sequence = len(checked.rows)
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> src\trader\execution\ejournal.py:299:101
+    |
+297 |         if type(timestamp) is not int or timestamp < 0:
+298 |             raise SinkFailureError("JOURNAL_CLOCK_REFUSED")
+299 |         row = EjRow.seal(self._sequence+1, timestamp, kind, "CORE", key.intent_id, payload, self._head)
+    |                                                                                                     ^^^
+300 |         encoded = row.encode()+b"\n"
+301 |         if self._end+len(encoded) > self.capacity:
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> src\trader\execution\ejournal.py:309:21
+    |
+307 |                 count = os.pwrite(self._file, encoded[offset:], self._end+offset)
+308 |                 if count <= 0:
+309 |                     raise OSError("journal short write")
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+310 |                 offset += count
+311 |             os.fsync(self._file)
+    |
+
+line-too-long: Line too long (123 > 100)
+   --> src\trader\execution\ejournal.py:329:101
+    |
+327 |                     raise JournalConflictError("JOURNAL_KEY_CONFLICT")
+328 |                 return
+329 |             if record.client_id is not None and any(item.client_id == record.client_id for item in self._records.values()):
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^
+330 |                 raise JournalConflictError("JOURNAL_CLIENT_CONFLICT")
+331 |             self._append(EjKind.INTENT, record.key, record_payload(record))
+    |
+
+suppressible-exception: Use `contextlib.suppress(Exception)` instead of `try`-`except`-`pass`
+   --> src\trader\execution\ejournal.py:403:9
+    |
+401 |           if index == 0:
+402 |               self._db_retry_after = self._time()+self._retry_ns
+403 | /         try:
+404 | |             self._observe("DB_DEGRADED" if index == 0 else "EJ_UNWRITABLE", copied(record))
+405 | |         except Exception:
+406 | |             pass  # Best-effort notification failure cannot disable a safety exit.
+    | |________________^
+407 |
+408 |       def _reserve(self, record: DispatchRecord, start: int) -> tuple[int, DispatchRecord]:
+    |
+help: Replace `try`-`except`-`pass` with `with contextlib.suppress(Exception): ...`
+
+try-except-pass: `try`-`except`-`pass` detected, consider logging the exception
+   --> src\trader\execution\ejournal.py:405:9
+    |
+403 |           try:
+404 |               self._observe("DB_DEGRADED" if index == 0 else "EJ_UNWRITABLE", copied(record))
+405 | /         except Exception:
+406 | |             pass  # Best-effort notification failure cannot disable a safety exit.
+    | |________________^
+407 |
+408 |       def _reserve(self, record: DispatchRecord, start: int) -> tuple[int, DispatchRecord]:
+    |
+
+blind-except: Do not catch blind exception: `Exception`
+   --> src\trader\execution\ejournal.py:405:16
+    |
+403 |         try:
+404 |             self._observe("DB_DEGRADED" if index == 0 else "EJ_UNWRITABLE", copied(record))
+405 |         except Exception:
+    |                ^^^^^^^^^
+406 |             pass  # Best-effort notification failure cannot disable a safety exit.
+    |
+
+suppressible-exception: Use `contextlib.suppress(Exception)` instead of `try`-`except`-`pass`
+   --> src\trader\execution\ejournal.py:420:17
+    |
+418 |                   continue
+419 |               if index:
+420 | /                 try:
+421 | |                     self._observe("AUDIT_EXIT_VIA_JOURNAL" if index == 1 else "VOLATILE_SAFETY_EXIT", copied(routed))
+422 | |                 except Exception:
+423 | |                     pass
+    | |________________________^
+424 |               return index, routed
+425 |           raise SinkFailureError("JOURNAL_CHAIN_UNAVAILABLE")
+    |
+help: Replace `try`-`except`-`pass` with `with contextlib.suppress(Exception): ...`
+
+line-too-long: Line too long (117 > 100)
+   --> src\trader\execution\ejournal.py:421:101
+    |
+419 |             if index:
+420 |                 try:
+421 |                     self._observe("AUDIT_EXIT_VIA_JOURNAL" if index == 1 else "VOLATILE_SAFETY_EXIT", copied(routed))
+    |                                                                                                     ^^^^^^^^^^^^^^^^^
+422 |                 except Exception:
+423 |                     pass
+    |
+
+try-except-pass: `try`-`except`-`pass` detected, consider logging the exception
+   --> src\trader\execution\ejournal.py:422:17
+    |
+420 |                   try:
+421 |                       self._observe("AUDIT_EXIT_VIA_JOURNAL" if index == 1 else "VOLATILE_SAFETY_EXIT", copied(routed))
+422 | /                 except Exception:
+423 | |                     pass
+    | |________________________^
+424 |               return index, routed
+425 |           raise SinkFailureError("JOURNAL_CHAIN_UNAVAILABLE")
+    |
+
+blind-except: Do not catch blind exception: `Exception`
+   --> src\trader\execution\ejournal.py:422:24
+    |
+420 |                 try:
+421 |                     self._observe("AUDIT_EXIT_VIA_JOURNAL" if index == 1 else "VOLATILE_SAFETY_EXIT", copied(routed))
+422 |                 except Exception:
+    |                        ^^^^^^^^^
+423 |                     pass
+424 |             return index, routed
+    |
+
+line-too-long: Line too long (111 > 100)
+   --> src\trader\execution\ejournal.py:435:101
+    |
+433 |                     raise JournalConflictError("JOURNAL_KEY_CONFLICT")
+434 |                 return
+435 |             start = int(safety_record(record) and (self.emergency_open or self._time() < self._db_retry_after))
+    |                                                                                                     ^^^^^^^^^^^
+436 |             self._selected[record.key] = self._reserve(record, start)
+    |
+
+typing-only-standard-library-import: Move standard library import `pathlib.Path` into a type-checking block
+  --> src\trader\execution\emergency_config.py:14:21
+   |
+12 | import threading
+13 | from dataclasses import dataclass
+14 | from pathlib import Path
+   |                     ^^^^
+15 | from typing import TYPE_CHECKING
+   |
+help: Move into type-checking block
+
+complex-structure: `__post_init__` is too complex (17 > 12)
+  --> src\trader\execution\emergency_config.py:53:9
+   |
+51 |     settings: tuple[tuple[str, object], ...]
+52 |
+53 |     def __post_init__(self) -> None:
+   |         ^^^^^^^^^^^^^
+54 |         if type(self.generation) is not int or self.generation < 1 or type(self.ts_utc_ns) is not int or self.ts_utc_ns < 0:
+55 |             raise EmergencyConfigError("CONFIG_NATIVE_COUNTER_REFUSED")
+   |
+
+too-many-branches: Too many branches (16 > 12)
+  --> src\trader\execution\emergency_config.py:53:9
+   |
+51 |     settings: tuple[tuple[str, object], ...]
+52 |
+53 |     def __post_init__(self) -> None:
+   |         ^^^^^^^^^^^^^
+54 |         if type(self.generation) is not int or self.generation < 1 or type(self.ts_utc_ns) is not int or self.ts_utc_ns < 0:
+55 |             raise EmergencyConfigError("CONFIG_NATIVE_COUNTER_REFUSED")
+   |
+
+line-too-long: Line too long (124 > 100)
+  --> src\trader\execution\emergency_config.py:54:101
+   |
+53 |     def __post_init__(self) -> None:
+54 |         if type(self.generation) is not int or self.generation < 1 or type(self.ts_utc_ns) is not int or self.ts_utc_ns < 0:
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^
+55 |             raise EmergencyConfigError("CONFIG_NATIVE_COUNTER_REFUSED")
+56 |         if type(self.boot_id) is not str or BOOT.fullmatch(self.boot_id) is None or ".." in self.boot_id:
+   |
+
+line-too-long: Line too long (105 > 100)
+  --> src\trader\execution\emergency_config.py:56:101
+   |
+54 |         if type(self.generation) is not int or self.generation < 1 or type(self.ts_utc_ns) is not int or self.ts_utc_ns < 0:
+55 |             raise EmergencyConfigError("CONFIG_NATIVE_COUNTER_REFUSED")
+56 |         if type(self.boot_id) is not str or BOOT.fullmatch(self.boot_id) is None or ".." in self.boot_id:
+   |                                                                                                     ^^^^^
+57 |             raise EmergencyConfigError("CONFIG_BOOT_REFUSED")
+58 |         if type(self.venues) is not tuple or not self.venues or type(self.symbols) is not tuple or type(self.settings) is not tuple:
+   |
+
+line-too-long: Line too long (132 > 100)
+  --> src\trader\execution\emergency_config.py:58:101
+   |
+56 |         if type(self.boot_id) is not str or BOOT.fullmatch(self.boot_id) is None or ".." in self.boot_id:
+57 |             raise EmergencyConfigError("CONFIG_BOOT_REFUSED")
+58 |         if type(self.venues) is not tuple or not self.venues or type(self.symbols) is not tuple or type(self.settings) is not tuple:
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+59 |             raise EmergencyConfigError("CONFIG_NATIVE_SHAPE_REFUSED")
+60 |         if any(type(row) is not tuple or len(row) != 2 for row in self.venues):
+   |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+  --> src\trader\execution\emergency_config.py:60:54
+   |
+58 |         if type(self.venues) is not tuple or not self.venues or type(self.symbols) is not tuple or type(self.settings) is not tuple:
+59 |             raise EmergencyConfigError("CONFIG_NATIVE_SHAPE_REFUSED")
+60 |         if any(type(row) is not tuple or len(row) != 2 for row in self.venues):
+   |                                                      ^
+61 |             raise EmergencyConfigError("CONFIG_VENUE_REFUSED")
+62 |         for venue, segment in self.venues:
+   |
+
+line-too-long: Line too long (114 > 100)
+  --> src\trader\execution\emergency_config.py:63:101
+   |
+61 |             raise EmergencyConfigError("CONFIG_VENUE_REFUSED")
+62 |         for venue, segment in self.venues:
+63 |             if type(venue) is not VenueId or type(segment) is not ContractVenue or venue_of(segment) is not venue:
+   |                                                                                                     ^^^^^^^^^^^^^^
+64 |                 raise EmergencyConfigError("CONFIG_VENUE_REFUSED")
+65 |         if len(set(self.venues)) != len(self.venues):
+   |
+
+line-too-long: Line too long (105 > 100)
+  --> src\trader\execution\emergency_config.py:68:101
+   |
+66 |             raise EmergencyConfigError("CONFIG_DUPLICATE_VENUE")
+67 |         for key in self.symbols:
+68 |             if type(key) is not InstrumentKey or (venue_of(key.segment), key.segment) not in self.venues:
+   |                                                                                                     ^^^^^
+69 |                 raise EmergencyConfigError("CONFIG_SYMBOL_REFUSED")
+70 |             InstrumentKey(key.segment, key.symbol)
+   |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+  --> src\trader\execution\emergency_config.py:73:54
+   |
+71 |         if len(set(self.symbols)) != len(self.symbols):
+72 |             raise EmergencyConfigError("CONFIG_DUPLICATE_SYMBOL")
+73 |         if any(type(row) is not tuple or len(row) != 2 or type(row[0]) is not str for row in self.settings):
+   |                                                      ^
+74 |             raise EmergencyConfigError("CONFIG_NATIVE_SETTINGS_REFUSED")
+75 |         values = dict(self.settings)
+   |
+
+line-too-long: Line too long (108 > 100)
+  --> src\trader\execution\emergency_config.py:73:101
+   |
+71 |         if len(set(self.symbols)) != len(self.symbols):
+72 |             raise EmergencyConfigError("CONFIG_DUPLICATE_SYMBOL")
+73 |         if any(type(row) is not tuple or len(row) != 2 or type(row[0]) is not str for row in self.settings):
+   |                                                                                                     ^^^^^^^^
+74 |             raise EmergencyConfigError("CONFIG_NATIVE_SETTINGS_REFUSED")
+75 |         values = dict(self.settings)
+   |
+
+line-too-long: Line too long (109 > 100)
+  --> src\trader\execution\emergency_config.py:91:101
+   |
+89 |         return {"v": 1, "seq": self.generation, "written_utc_ns": self.ts_utc_ns,
+90 |             "boot_id": self.boot_id,
+91 |             "venues": [{"venue_id": venue.value, "segment": segment.value} for venue,segment in self.venues],
+   |                                                                                                     ^^^^^^^^^
+92 |             "symbols": [{"segment": key.segment.value, "symbol": key.symbol} for key in self.symbols],
+93 |             "settings": {name: value.value if type(value) is WorkingType else value for name,value in self.settings}}
+   |
+
+line-too-long: Line too long (102 > 100)
+  --> src\trader\execution\emergency_config.py:92:101
+   |
+90 |             "boot_id": self.boot_id,
+91 |             "venues": [{"venue_id": venue.value, "segment": segment.value} for venue,segment in self.venues],
+92 |             "symbols": [{"segment": key.segment.value, "symbol": key.symbol} for key in self.symbols],
+   |                                                                                                     ^^
+93 |             "settings": {name: value.value if type(value) is WorkingType else value for name,value in self.settings}}
+   |
+
+line-too-long: Line too long (117 > 100)
+  --> src\trader\execution\emergency_config.py:93:101
+   |
+91 |             "venues": [{"venue_id": venue.value, "segment": segment.value} for venue,segment in self.venues],
+92 |             "symbols": [{"segment": key.segment.value, "symbol": key.symbol} for key in self.symbols],
+93 |             "settings": {name: value.value if type(value) is WorkingType else value for name,value in self.settings}}
+   |                                                                                                     ^^^^^^^^^^^^^^^^^
+
+line-too-long: Line too long (108 > 100)
+   --> src\trader\execution\emergency_config.py:100:101
+    |
+ 98 |         raise EmergencyConfigError("CONFIG_NATIVE_SNAPSHOT_REQUIRED")
+ 99 |     body = snapshot.body()
+100 |     envelope = {"payload": body, "sha256": hashlib.sha256(canonical_json(body).encode("ascii")).hexdigest()}
+    |                                                                                                     ^^^^^^^^
+101 |     result = canonical_json(envelope).encode("ascii")+b"\n"
+102 |     if len(result) > MAX_CONFIG:
+    |
+
+complex-structure: `_decode` is too complex (13 > 12)
+   --> src\trader\execution\emergency_config.py:107:5
+    |
+107 | def _decode(data: bytes) -> EmergencySnapshot:
+    |     ^^^^^^^
+108 |     value = loads_strict(data.removesuffix(b"\n"))
+109 |     if type(value) is not dict or set(value) != {"payload", "sha256"}:
+    |
+
+line-too-long: Line too long (169 > 100)
+   --> src\trader\execution\emergency_config.py:112:101
+    |
+110 | â€¦
+111 | â€¦
+112 | â€¦tc_ns", "boot_id", "venues", "symbols", "settings"} or type(body["v"]) is not int or body["v"] != 1:
+    |                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+113 | â€¦
+114 | â€¦() != value["sha256"]:
+    |
+
+line-too-long: Line too long (115 > 100)
+   --> src\trader\execution\emergency_config.py:116:101
+    |
+114 |     if hashlib.sha256(canonical_json(body).encode("ascii")).hexdigest() != value["sha256"]:
+115 |         raise EmergencyConfigError("CONFIG_HASH_REFUSED")
+116 |     if type(body["venues"]) is not list or type(body["symbols"]) is not list or type(body["settings"]) is not dict:
+    |                                                                                                     ^^^^^^^^^^^^^^^
+117 |         raise EmergencyConfigError("CONFIG_SHAPE_REFUSED")
+118 |     venues=[]
+    |
+
+line-too-long: Line too long (143 > 100)
+   --> src\trader\execution\emergency_config.py:120:101
+    |
+118 | â€¦
+119 | â€¦
+120 | â€¦id", "segment"} or type(row["venue_id"]) is not str or type(row["segment"]) is not str:
+    |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+121 | â€¦USED")
+122 | â€¦tVenue(row["segment"])))
+    |
+
+line-too-long: Line too long (139 > 100)
+   --> src\trader\execution\emergency_config.py:125:101
+    |
+123 | â€¦
+124 | â€¦
+125 | â€¦ent", "symbol"} or type(row["segment"]) is not str or type(row["symbol"]) is not str:
+    |                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+126 | â€¦REFUSED")
+127 | â€¦["segment"]), row["symbol"]))
+    |
+
+redefined-loop-name: `for` loop variable `scalar` overwritten by assignment target
+   --> src\trader\execution\emergency_config.py:133:13
+    |
+131 |             if type(scalar) is not str:
+132 |                 raise EmergencyConfigError("CONFIG_NATIVE_SETTING_TYPE_REFUSED")
+133 |             scalar = WorkingType(scalar)
+    |             ^^^^^^
+134 |         settings.append((name, scalar))
+135 |     snapshot = EmergencySnapshot(body["seq"], body["written_utc_ns"], body["boot_id"], tuple(venues), tuple(symbols), tuple(settings))
+    |
+
+line-too-long: Line too long (134 > 100)
+   --> src\trader\execution\emergency_config.py:135:101
+    |
+133 |             scalar = WorkingType(scalar)
+134 |         settings.append((name, scalar))
+135 |     snapshot = EmergencySnapshot(body["seq"], body["written_utc_ns"], body["boot_id"], tuple(venues), tuple(symbols), tuple(settings))
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+136 |     if _encode(snapshot) != data:
+137 |         raise EmergencyConfigError("CONFIG_NONCANONICAL")
+    |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `2` with a constant variable
+   --> src\trader\execution\emergency_config.py:166:31
+    |
+164 | â€¦     if not candidates:
+165 | â€¦         return None
+166 | â€¦     if len(candidates) == 2 and candidates[0][1].generation == candidates[1][1].generation and candidates[0][1] != candidates[1][1]:
+    |                             ^
+167 | â€¦         raise EmergencyConfigError("CONFIG_GENERATION_CONFLICT")
+168 | â€¦     return max(candidates, key=lambda row: row[1].generation)
+    |
+
+line-too-long: Line too long (136 > 100)
+   --> src\trader\execution\emergency_config.py:166:101
+    |
+164 | â€¦
+165 | â€¦
+166 | â€¦.generation == candidates[1][1].generation and candidates[0][1] != candidates[1][1]:
+    |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+167 | â€¦ATION_CONFLICT")
+168 | â€¦].generation)
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> src\trader\execution\emergency_config.py:208:101
+    |
+206 |                 os.fsync(descriptor)
+207 |                 self._directory.file_check(pending, descriptor)
+208 |                 os.replace(pending, target, src_dir_fd=self._directory.fd, dst_dir_fd=self._directory.fd)
+    |                                                                                                     ^^^^^
+209 |                 pending = None
+210 |                 os.fsync(self._directory.fd)
+    |
+
+line-too-long: Line too long (123 > 100)
+  --> src\trader\execution\volatile.py:36:101
+   |
+34 |                     raise JournalConflictError("JOURNAL_KEY_CONFLICT")
+35 |                 return
+36 |             if record.client_id is not None and any(item.client_id == record.client_id for item in self._records.values()):
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^
+37 |                 raise JournalConflictError("JOURNAL_CLIENT_CONFLICT")
+38 |             self._records[record.key] = record
+   |
+
+line-too-long: Line too long (101 > 100)
+  --> src\trader\store\journal_db.py:92:101
+   |
+90 |                 raise JournalConflictError("DB_UNIQUE_CONFLICT") from None
+91 |             raise SinkFailureError("DB_CONSTRAINT_FAILED") from None
+92 |         except (sqlite3.Error, StoreError, MigrationError, WriterClosedError, OSError, TimeoutError):
+   |                                                                                                     ^
+93 |             raise SinkFailureError("DB_WRITE_FAILED") from None
+   |
+
+line-too-long: Line too long (102 > 100)
+  --> src\trader\store\writer_thread.py:77:101
+   |
+75 |         if self._closed:
+76 |             raise WriterClosedError("WRITER_CLOSED")
+77 |         if wait_timeout_ms is not None and (type(wait_timeout_ms) is not int or wait_timeout_ms <= 0):
+   |                                                                                                     ^^
+78 |             raise ValueError("native positive writer wait bound required")
+79 |         if threading.get_ident() == self._owner:
+   |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\architecture\test_tripwires.py:427:101
+    |
+425 |     assert not PHASE_5_PACKAGES & BEFORE_PHASE_5_PACKAGES
+426 |     assert len(PHASE_5_GRANTS) == 11
+427 |     assert {grant.rule for grant in PHASE_5_GRANTS} == {"SCOPE-TRADE", "SCOPE-STREAM", "SCOPE-LATER"}
+    |                                                                                                     ^
+428 |     assert all(_may_hold_code(name) for name in PHASE_5_PACKAGES)
+    |
+
+line-too-long: Line too long (128 > 100)
+    --> tests\architecture\test_tripwires.py:1655:101
+     |
+1653 |     grants = tuple(grant for grant in PHASE_5_GRANTS if grant.rule == "SCOPE-LATER")
+1654 |     assert len(grants) == 2
+1655 |     for name, owned in (("Audit", "src/trader/admin/audit/audit.py"), ("EmergencyJournal", "src/trader/execution/ejournal.py")):
+     |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1656 |         fixture = ast.parse(f"class {name}: pass")
+1657 |         own = scan_scope_law(fixture, owned)
+     |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+  --> tests\unit\config\test_journal_keys.py:30:40
+   |
+28 |         assert rule.ai_reach is AiReach.NEVER
+29 |         assert registry.parse_value(key, str(value)) == value
+30 |         with pytest.raises(ConfigError): registry.check_ai_read(name)
+   |                                        ^
+31 |         with pytest.raises(ConfigError): registry.check_ai_write(name, tool="set_config", role="RISK_GOVERNOR")
+   |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+  --> tests\unit\config\test_journal_keys.py:31:40
+   |
+29 |         assert registry.parse_value(key, str(value)) == value
+30 |         with pytest.raises(ConfigError): registry.check_ai_read(name)
+31 |         with pytest.raises(ConfigError): registry.check_ai_write(name, tool="set_config", role="RISK_GOVERNOR")
+   |                                        ^
+
+line-too-long: Line too long (111 > 100)
+  --> tests\unit\config\test_journal_keys.py:31:101
+   |
+29 |         assert registry.parse_value(key, str(value)) == value
+30 |         with pytest.raises(ConfigError): registry.check_ai_read(name)
+31 |         with pytest.raises(ConfigError): registry.check_ai_write(name, tool="set_config", role="RISK_GOVERNOR")
+   |                                                                                                     ^^^^^^^^^^^
+
+line-too-long: Line too long (102 > 100)
+  --> tests\unit\config\test_journal_keys.py:42:101
+   |
+42 | def test_zero_spares_is_explicitly_valid_but_zero_bytes_timeout_retry_and_retention_are_not() -> None:
+   |                                                                                                     ^^
+43 |     registry = default_registry()
+44 |     for name in EXPECTED:
+   |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+  --> tests\unit\config\test_journal_keys.py:48:44
+   |
+46 |             assert registry.parse_value(registry.resolve(name), "0") == 0
+47 |         else:
+48 |             with pytest.raises(ConfigError): registry.parse_value(registry.resolve(name), "0")
+   |                                            ^
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+  --> tests\unit\execution\test_ej_replay.py:23:32
+   |
+21 | @pytest.fixture
+22 | def owner(tmp_path: Path) -> Iterator[WriterThread]:
+23 |     directory = tmp_path / "db"; directory.mkdir()
+   |                                ^
+24 |     writer = WriterThread(core_database_settings(directory, busy_timeout_ms=500), ManualClock(1_000_000_000))
+25 |     try: yield writer
+   |
+
+line-too-long: Line too long (109 > 100)
+  --> tests\unit\execution\test_ej_replay.py:24:101
+   |
+22 | def owner(tmp_path: Path) -> Iterator[WriterThread]:
+23 |     directory = tmp_path / "db"; directory.mkdir()
+24 |     writer = WriterThread(core_database_settings(directory, busy_timeout_ms=500), ManualClock(1_000_000_000))
+   |                                                                                                     ^^^^^^^^^
+25 |     try: yield writer
+26 |     finally: writer.close()
+   |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+  --> tests\unit\execution\test_ej_replay.py:25:8
+   |
+23 |     directory = tmp_path / "db"; directory.mkdir()
+24 |     writer = WriterThread(core_database_settings(directory, busy_timeout_ms=500), ManualClock(1_000_000_000))
+25 |     try: yield writer
+   |        ^
+26 |     finally: writer.close()
+   |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+  --> tests\unit\execution\test_ej_replay.py:26:12
+   |
+24 |     writer = WriterThread(core_database_settings(directory, busy_timeout_ms=500), ManualClock(1_000_000_000))
+25 |     try: yield writer
+26 |     finally: writer.close()
+   |            ^
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+  --> tests\unit\execution\test_ej_replay.py:33:32
+   |
+31 |     try:
+32 |         record = safety_record()
+33 |         journal.reserve(record); journal.mark_sent(record.key)
+   |                                ^
+34 |         journal.note(record.key, LocalEvidence(LocalAction.TX2_COMMITTED, 1))
+35 |         return journal.read_bytes()
+   |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+  --> tests\unit\execution\test_ej_replay.py:36:12
+   |
+34 |         journal.note(record.key, LocalEvidence(LocalAction.TX2_COMMITTED, 1))
+35 |         return journal.read_bytes()
+36 |     finally: journal.close()
+   |            ^
+
+line-too-long: Line too long (128 > 100)
+  --> tests\unit\execution\test_ej_replay.py:39:101
+   |
+39 | def test_merge_twice_is_idempotent_in_real_sql_and_keeps_original_source_immutable(tmp_path: Path, owner: WriterThread) -> None:
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+40 |     data = source(tmp_path); replay = EmergencyReplay(owner, db_timeout_ms=500)
+41 |     first = replay.merge("boot-one.ejl", data)
+   |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+  --> tests\unit\execution\test_ej_replay.py:40:28
+   |
+39 | def test_merge_twice_is_idempotent_in_real_sql_and_keeps_original_source_immutable(tmp_path: Path, owner: WriterThread) -> None:
+40 |     data = source(tmp_path); replay = EmergencyReplay(owner, db_timeout_ms=500)
+   |                            ^
+41 |     first = replay.merge("boot-one.ejl", data)
+42 |     before = owner.call(lambda writer: Audit(writer, owner.clock).verify())
+   |
+
+line-too-long: Line too long (122 > 100)
+  --> tests\unit\execution\test_ej_replay.py:43:101
+   |
+41 |     first = replay.merge("boot-one.ejl", data)
+42 |     before = owner.call(lambda writer: Audit(writer, owner.clock).verify())
+43 |     outbox_before = owner.call(lambda writer: writer.query("SELECT event_id,payload_json FROM event_outbox ORDER BY seq"))
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^
+44 |     second = replay.merge("boot-one.ejl", data)
+45 |     assert first.verified
+   |
+
+line-too-long: Line too long (130 > 100)
+  --> tests\unit\execution\test_ej_replay.py:51:101
+   |
+49 |     assert second.readable_keys == frozenset({safety_record().key})
+50 |     assert owner.call(lambda writer: Audit(writer, owner.clock).verify()) == before
+51 |     assert owner.call(lambda writer: writer.query("SELECT event_id,payload_json FROM event_outbox ORDER BY seq")) == outbox_before
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+52 |     assert owner.call(lambda writer: writer.query("SELECT state,journal_source FROM dispatch")) == [("SENT", "EMERGENCY")]
+53 |     assert owner.call(lambda writer: writer.query('SELECT state FROM "order"')) == [("CREATED",)]
+   |
+
+line-too-long: Line too long (122 > 100)
+  --> tests\unit\execution\test_ej_replay.py:52:101
+   |
+50 |     assert owner.call(lambda writer: Audit(writer, owner.clock).verify()) == before
+51 |     assert owner.call(lambda writer: writer.query("SELECT event_id,payload_json FROM event_outbox ORDER BY seq")) == outbox_before
+52 |     assert owner.call(lambda writer: writer.query("SELECT state,journal_source FROM dispatch")) == [("SENT", "EMERGENCY")]
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^
+53 |     assert owner.call(lambda writer: writer.query('SELECT state FROM "order"')) == [("CREATED",)]
+54 |     assert ej_chain_verify(data).verified
+   |
+
+line-too-long: Line too long (112 > 100)
+  --> tests\unit\execution\test_ej_replay.py:57:101
+   |
+57 | def test_late_db_commit_coalesces_by_key_with_emergency_sent_stage(tmp_path: Path, owner: WriterThread) -> None:
+   |                                                                                                     ^^^^^^^^^^^^
+58 |     data = source(tmp_path)
+59 |     journal = DbJournal(owner, timeout_ms=500)
+   |
+
+line-too-long: Line too long (115 > 100)
+  --> tests\unit\execution\test_ej_replay.py:65:101
+   |
+63 |     assert result.dispatches_imported == 0
+64 |     assert owner.call(lambda writer: writer.query("SELECT COUNT(*) FROM dispatch")) == [(1,)]
+65 |     assert owner.call(lambda writer: writer.query("SELECT state,journal_source FROM dispatch")) == [("SENT", "DB")]
+   |                                                                                                     ^^^^^^^^^^^^^^^
+
+line-too-long: Line too long (129 > 100)
+  --> tests\unit\execution\test_ej_replay.py:68:101
+   |
+68 | def test_conflicting_late_commit_is_audited_unverified_without_overwriting_dispatch(tmp_path: Path, owner: WriterThread) -> None:
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+69 |     data = source(tmp_path)
+70 |     DbJournal(owner, timeout_ms=500).reserve(replace(safety_record(journal_source="DB"), horizon_local_ns=9_000_000_001))
+   |
+
+line-too-long: Line too long (121 > 100)
+  --> tests\unit\execution\test_ej_replay.py:70:101
+   |
+68 | def test_conflicting_late_commit_is_audited_unverified_without_overwriting_dispatch(tmp_path: Path, owner: WriterThread) -> None:
+69 |     data = source(tmp_path)
+70 |     DbJournal(owner, timeout_ms=500).reserve(replace(safety_record(journal_source="DB"), horizon_local_ns=9_000_000_001))
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^
+71 |     before = owner.call(lambda writer: Audit(writer, owner.clock).verify())
+72 |     # Conflict is data, never overwritten or replayed into an authoritative result.
+   |
+
+line-too-long: Line too long (126 > 100)
+  --> tests\unit\execution\test_ej_replay.py:80:101
+   |
+80 | def test_torn_final_row_is_not_a_chain_break_and_last_durable_mark_sent_survives(tmp_path: Path, owner: WriterThread) -> None:
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+81 |     data = source(tmp_path); meaningful = data[:data.index(b"\0")]
+82 |     torn = meaningful+b'{"ej_seq":4,'
+   |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+  --> tests\unit\execution\test_ej_replay.py:81:28
+   |
+80 | def test_torn_final_row_is_not_a_chain_break_and_last_durable_mark_sent_survives(tmp_path: Path, owner: WriterThread) -> None:
+81 |     data = source(tmp_path); meaningful = data[:data.index(b"\0")]
+   |                            ^
+82 |     torn = meaningful+b'{"ej_seq":4,'
+83 |     result = EmergencyReplay(owner, db_timeout_ms=500).merge("boot-one.ejl", torn)
+   |
+
+line-too-long: Line too long (136 > 100)
+  --> tests\unit\execution\test_ej_replay.py:89:101
+   |
+89 | â€¦without_materializing_a_valid_dispatch(tmp_path: Path, owner: WriterThread) -> None:
+   |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+90 | â€¦x(b"\0")].splitlines()
+91 | â€¦"*64
+   |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+  --> tests\unit\execution\test_ej_replay.py:90:28
+   |
+89 | def test_broken_chain_keeps_every_readable_identity_without_materializing_a_valid_dispatch(tmp_path: Path, owner: WriterThread) -> Nonâ€¦
+90 |     data = source(tmp_path); lines = data[:data.index(b"\0")].splitlines()
+   |                            ^
+91 |     row = json.loads(lines[0]); row["row_hash"] = "0"*64
+92 |     lines[0] = json.dumps(row, sort_keys=True, separators=(",", ":")).encode("utf-8")
+   |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+  --> tests\unit\execution\test_ej_replay.py:91:31
+   |
+89 | def test_broken_chain_keeps_every_readable_identity_without_materializing_a_valid_dispatch(tmp_path: Path, owner: WriterThread) -> Nonâ€¦
+90 |     data = source(tmp_path); lines = data[:data.index(b"\0")].splitlines()
+91 |     row = json.loads(lines[0]); row["row_hash"] = "0"*64
+   |                               ^
+92 |     lines[0] = json.dumps(row, sort_keys=True, separators=(",", ":")).encode("utf-8")
+93 |     broken = b"\n".join(lines)+b"\n"
+   |
+
+line-too-long: Line too long (128 > 100)
+   --> tests\unit\execution\test_ej_replay.py:103:101
+    |
+101 |     assert second.audit_rows_added == 0
+102 |     assert owner.call(lambda writer: Audit(writer, owner.clock).verify()) == head
+103 |     payload = owner.call(lambda writer: writer.query("SELECT payload_json FROM audit_log WHERE action='EJ_SOURCE_FENCE'"))[0][0]
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+104 |     assert isinstance(payload, str)
+105 |     assert safety_record().key.intent_id in payload
+    |
+
+line-too-long: Line too long (124 > 100)
+   --> tests\unit\execution\test_ej_replay.py:109:101
+    |
+109 | def test_malformed_complete_readable_identity_is_fenced_without_inventing_missing_native_facts(owner: WriterThread) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^
+110 |     record = safety_record()
+111 |     torn = ('{"payload":{"key":{"attempt":0,"intent_id":"'+record.key.intent_id+'","purpose":"EXCESS_CLOSE","slice":0},"client_id":"'â€¦
+    |
+
+line-too-long: Line too long (193 > 100)
+   --> tests\unit\execution\test_ej_replay.py:111:101
+    |
+109 | â€¦_native_facts(owner: WriterThread) -> None:
+110 | â€¦
+111 | â€¦","purpose":"EXCESS_CLOSE","slice":0},"client_id":"'+str(record.client_id)+'"},"unclosed":0}\n').encode("utf-8")
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+112 | â€¦ torn)
+113 | â€¦
+    |
+
+line-too-long: Line too long (123 > 100)
+   --> tests\unit\execution\test_ej_replay.py:119:101
+    |
+119 | def test_same_file_sequence_with_different_immutable_bytes_is_not_overwritten(tmp_path: Path, owner: WriterThread) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^
+120 |     data = source(tmp_path); replay = EmergencyReplay(owner, db_timeout_ms=500)
+121 |     replay.merge("boot-one.ejl", data)
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ej_replay.py:120:28
+    |
+119 | def test_same_file_sequence_with_different_immutable_bytes_is_not_overwritten(tmp_path: Path, owner: WriterThread) -> None:
+120 |     data = source(tmp_path); replay = EmergencyReplay(owner, db_timeout_ms=500)
+    |                            ^
+121 |     replay.merge("boot-one.ejl", data)
+122 |     head = owner.call(lambda writer: Audit(writer, owner.clock).verify())
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\execution\test_ej_replay.py:130:12
+    |
+128 |             replay.merge("boot-one.ejl", journal.read_bytes())
+129 |         assert owner.call(lambda writer: Audit(writer, owner.clock).verify()) == head
+130 |     finally: journal.close()
+    |            ^
+
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\execution\test_ej_replay.py:135:24
+    |
+133 | def test_replay_rejects_caller_path_as_source_identity(owner: WriterThread) -> None:
+134 |     before = owner.call(lambda writer: Audit(writer, owner.clock).verify())
+135 |     with pytest.raises(ValueError):
+    |                        ^^^^^^^^^^
+136 |         EmergencyReplay(owner, db_timeout_ms=500).merge("../foreign.ejl", b"")
+137 |     assert owner.call(lambda writer: Audit(writer, owner.clock).verify()) == before
+    |
+
+line-too-long: Line too long (108 > 100)
+  --> tests\unit\execution\test_ejournal.py:42:101
+   |
+40 |     base = ordinary_record(seed)
+41 |     key = DispatchKey(base.key.intent_id, DispatchPurpose.EXCESS_CLOSE, 0, 0)
+42 |     cid = changes.get("client_id", client_id(key, ClientIdRole.XSC, BookLetter.LIVE, base.scope.segment, 0))
+   |                                                                                                     ^^^^^^^^
+43 |     request = json.loads(base.canonical_request)
+44 |     request["client_id"] = cid
+   |
+
+line-too-long: Line too long (131 > 100)
+  --> tests\unit\execution\test_ejournal.py:64:101
+   |
+63 | def physical(directory: Path, boot: str = "boot-one", *, spares: int = 0) -> EmergencyJournal:
+64 |     return EmergencyJournal(directory, boot, ManualClock(1_000_000_000), owner_uid=os.geteuid(), prealloc_mb=1, spare_files=spares)
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+  --> tests\unit\execution\test_ejournal.py:77:34
+   |
+75 |     def reserve(self, rec: DispatchRecord) -> None:
+76 |         self.calls.append("reserve")
+77 |         if self.fail == "reserve": raise SinkFailureError("TEST_RESERVE_FAILED")
+   |                                  ^
+78 |         old = self.records.get(rec.key)
+79 |         if old is not None and old != rec: raise JournalConflictError("TEST_KEY_CONFLICT")
+   |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+  --> tests\unit\execution\test_ejournal.py:79:42
+   |
+77 |         if self.fail == "reserve": raise SinkFailureError("TEST_RESERVE_FAILED")
+78 |         old = self.records.get(rec.key)
+79 |         if old is not None and old != rec: raise JournalConflictError("TEST_KEY_CONFLICT")
+   |                                          ^
+80 |         if any(row.key != rec.key and row.client_id == rec.client_id for row in self.records.values()):
+81 |             raise JournalConflictError("TEST_CLIENT_CONFLICT")
+   |
+
+line-too-long: Line too long (103 > 100)
+  --> tests\unit\execution\test_ejournal.py:80:101
+   |
+78 |         old = self.records.get(rec.key)
+79 |         if old is not None and old != rec: raise JournalConflictError("TEST_KEY_CONFLICT")
+80 |         if any(row.key != rec.key and row.client_id == rec.client_id for row in self.records.values()):
+   |                                                                                                     ^^^
+81 |             raise JournalConflictError("TEST_CLIENT_CONFLICT")
+82 |         self.records[rec.key] = rec
+   |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+  --> tests\unit\execution\test_ejournal.py:85:36
+   |
+84 |     def mark_sent(self, key: DispatchKey) -> None:
+85 |         if self.fail == "mark_sent": raise SinkFailureError("TEST_SENT_FAILED")
+   |                                    ^
+86 |         if key not in self.records: raise JournalConflictError("TEST_UNRESERVED_KEY")
+87 |         self.sent.add(key)
+   |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+  --> tests\unit\execution\test_ejournal.py:86:35
+   |
+84 |     def mark_sent(self, key: DispatchKey) -> None:
+85 |         if self.fail == "mark_sent": raise SinkFailureError("TEST_SENT_FAILED")
+86 |         if key not in self.records: raise JournalConflictError("TEST_UNRESERVED_KEY")
+   |                                   ^
+87 |         self.sent.add(key)
+   |
+
+unused-method-argument: Unused method argument: `evidence`
+  --> tests\unit\execution\test_ejournal.py:89:38
+   |
+87 |         self.sent.add(key)
+88 |
+89 |     def note(self, key: DispatchKey, evidence: object) -> None:
+   |                                      ^^^^^^^^
+90 |         if self.fail == "note": raise SinkFailureError("TEST_NOTE_FAILED")
+91 |         if key not in self.records: raise JournalConflictError("TEST_UNRESERVED_KEY")
+   |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+  --> tests\unit\execution\test_ejournal.py:90:31
+   |
+89 |     def note(self, key: DispatchKey, evidence: object) -> None:
+90 |         if self.fail == "note": raise SinkFailureError("TEST_NOTE_FAILED")
+   |                               ^
+91 |         if key not in self.records: raise JournalConflictError("TEST_UNRESERVED_KEY")
+   |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+  --> tests\unit\execution\test_ejournal.py:91:35
+   |
+89 |     def note(self, key: DispatchKey, evidence: object) -> None:
+90 |         if self.fail == "note": raise SinkFailureError("TEST_NOTE_FAILED")
+91 |         if key not in self.records: raise JournalConflictError("TEST_UNRESERVED_KEY")
+   |                                   ^
+92 |
+93 |     def load_keys(self) -> tuple[DispatchKey, ...]:
+   |
+
+line-too-long: Line too long (145 > 100)
+  --> tests\unit\execution\test_ejournal.py:97:101
+   |
+97 | â€¦ject, clock: ManualClock | None = None, *, emergency_open: bool = False) -> JournalChain:
+   |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+98 | â€¦y), cast("JournalSink", volatile), clock or ManualClock(1_000_000_000), db_retry_s=30, emergency_open=emergency_open, observe=lambda â€¦
+   |
+
+line-too-long: Line too long (209 > 100)
+  --> tests\unit\execution\test_ejournal.py:98:101
+   |
+97 | â€¦= None, *, emergency_open: bool = False) -> JournalChain:
+98 | â€¦), clock or ManualClock(1_000_000_000), db_retry_s=30, emergency_open=emergency_open, observe=lambda event, record: None)
+   |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+unused-lambda-argument: Unused lambda argument: `event`
+  --> tests\unit\execution\test_ejournal.py:98:190
+   |
+97 | â€¦se) -> JournalChain:
+98 | â€¦), db_retry_s=30, emergency_open=emergency_open, observe=lambda event, record: None)
+   |                                                                  ^^^^^
+
+unused-lambda-argument: Unused lambda argument: `record`
+  --> tests\unit\execution\test_ejournal.py:98:197
+   |
+97 | â€¦ournalChain:
+98 | â€¦try_s=30, emergency_open=emergency_open, observe=lambda event, record: None)
+   |                                                                 ^^^^^^
+
+line-too-long: Line too long (133 > 100)
+   --> tests\unit\execution\test_ejournal.py:101:101
+    |
+101 | def test_reserve_and_mark_sent_are_real_fsynced_chain_before_a_send_witness(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+102 |     directory = private_directory(tmp_path)
+103 |     journal = physical(directory)
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ejournal.py:133:28
+    |
+131 |     journal = physical(directory)
+132 |     record = safety_record()
+133 |     journal.reserve(record); journal.mark_sent(record.key)
+    |                            ^
+134 |     before = journal.read_bytes()
+135 |     journal.close()
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ejournal.py:138:33
+    |
+136 |     reopened = physical(directory)
+137 |     try:
+138 |         reopened.reserve(record); reopened.mark_sent(record.key)
+    |                                 ^
+139 |         assert reopened.read_bytes() == before
+140 |         assert tuple(reopened.load_keys()) == (record.key,)
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ejournal.py:150:32
+    |
+148 |     journal = physical(directory)
+149 |     journal.reserve(safety_record())
+150 |     data = journal.read_bytes(); end = data.index(b"\0")
+    |                                ^
+151 |     journal.close()
+152 |     target = directory / "boot-one.ejl"
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ejournal.py:154:25
+    |
+152 |     target = directory / "boot-one.ejl"
+153 |     with target.open("r+b") as stream:
+154 |         stream.seek(end); stream.write(b'{"ej_seq":2,')
+    |                         ^
+155 |     before = target.read_bytes()
+156 |     assert ej_chain_verify(before).torn_tail
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> tests\unit\execution\test_ejournal.py:163:101
+    |
+162 | @pytest.mark.parametrize("kind", ["directory_mode", "file_mode", "symlink", "hardlink", "fifo"])
+163 | def test_unsafe_file_or_directory_refuses_without_following_or_blocking(tmp_path: Path, kind: str) -> None:
+    |                                                                                                     ^^^^^^^
+164 |     directory = private_directory(tmp_path)
+165 |     target = directory / "boot-one.ejl"
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ejournal.py:169:39
+    |
+167 |         directory.chmod(0o755)
+168 |     elif kind == "symlink":
+169 |         outside = tmp_path / "outside"; outside.write_bytes(b"held")
+    |                                       ^
+170 |         target.symlink_to(outside)
+171 |     elif kind == "fifo":
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ejournal.py:174:36
+    |
+172 |         os.mkfifo(target, 0o600)
+173 |     else:
+174 |         target.write_bytes(b"held"); target.chmod(0o644 if kind == "file_mode" else 0o600)
+    |                                    ^
+175 |         if kind == "hardlink":
+176 |             os.link(target, directory / "other")
+    |
+
+line-too-long: Line too long (131 > 100)
+   --> tests\unit\execution\test_ejournal.py:193:101
+    |
+193 | def test_preallocated_spare_is_adopted_when_new_active_allocation_is_full(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+194 |     directory = private_directory(tmp_path)
+195 |     first = physical(directory, spares=1)
+    |
+
+unused-function-argument: Unused function argument: `fd`
+   --> tests\unit\execution\test_ejournal.py:198:14
+    |
+196 |     first.close()
+197 |     spare_inode = (directory / ".spare-0.ejl").stat().st_ino
+198 |     def full(fd: int, offset: int, length: int) -> None:
+    |              ^^
+199 |         raise OSError(errno.ENOSPC, "synthetic allocation full")
+200 |     monkeypatch.setattr(ejournal.os, "posix_fallocate", full)
+    |
+
+unused-function-argument: Unused function argument: `offset`
+   --> tests\unit\execution\test_ejournal.py:198:23
+    |
+196 |     first.close()
+197 |     spare_inode = (directory / ".spare-0.ejl").stat().st_ino
+198 |     def full(fd: int, offset: int, length: int) -> None:
+    |                       ^^^^^^
+199 |         raise OSError(errno.ENOSPC, "synthetic allocation full")
+200 |     monkeypatch.setattr(ejournal.os, "posix_fallocate", full)
+    |
+
+unused-function-argument: Unused function argument: `length`
+   --> tests\unit\execution\test_ejournal.py:198:36
+    |
+196 |     first.close()
+197 |     spare_inode = (directory / ".spare-0.ejl").stat().st_ino
+198 |     def full(fd: int, offset: int, length: int) -> None:
+    |                                    ^^^^^^
+199 |         raise OSError(errno.ENOSPC, "synthetic allocation full")
+200 |     monkeypatch.setattr(ejournal.os, "posix_fallocate", full)
+    |
+
+line-too-long: Line too long (129 > 100)
+   --> tests\unit\execution\test_ejournal.py:211:101
+    |
+211 | def test_fsync_refusal_prevents_mark_sent_but_keeps_readable_key_fenced(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+212 |     journal = physical(private_directory(tmp_path))
+213 |     record = safety_record()
+    |
+
+unused-function-argument: Unused function argument: `fd`
+   --> tests\unit\execution\test_ejournal.py:214:14
+    |
+212 |     journal = physical(private_directory(tmp_path))
+213 |     record = safety_record()
+214 |     def fail(fd: int) -> None:
+    |              ^^
+215 |         raise OSError(errno.EIO, "synthetic fsync failure")
+216 |     monkeypatch.setattr(ejournal.os, "fsync", fail)
+    |
+
+line-too-long: Line too long (125 > 100)
+   --> tests\unit\execution\test_ejournal.py:228:101
+    |
+228 | def test_short_writes_are_completed_before_a_successful_reservation(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+229 |     journal = physical(private_directory(tmp_path))
+230 |     native = os.pwrite
+    |
+
+line-too-long: Line too long (126 > 100)
+   --> tests\unit\execution\test_ejournal.py:244:101
+    |
+244 | @pytest.mark.parametrize("record", [ordinary_record(), safety_record(origin=GateOrigin.AI), safety_record(safety_exit=False)])
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+245 | def test_entries_and_every_ai_action_never_fall_back(record: DispatchRecord) -> None:
+246 |     database = FaultSink("DB"); database.fail = "reserve"
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ejournal.py:246:31
+    |
+244 | @pytest.mark.parametrize("record", [ordinary_record(), safety_record(origin=GateOrigin.AI), safety_record(safety_exit=False)])
+245 | def test_entries_and_every_ai_action_never_fall_back(record: DispatchRecord) -> None:
+246 |     database = FaultSink("DB"); database.fail = "reserve"
+    |                               ^
+247 |     emergency = FaultSink("EMERGENCY"); volatile = VolatileJournal()
+248 |     selected = chain(database, emergency, volatile)
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ejournal.py:247:39
+    |
+245 | def test_entries_and_every_ai_action_never_fall_back(record: DispatchRecord) -> None:
+246 |     database = FaultSink("DB"); database.fail = "reserve"
+247 |     emergency = FaultSink("EMERGENCY"); volatile = VolatileJournal()
+    |                                       ^
+248 |     selected = chain(database, emergency, volatile)
+249 |     with pytest.raises(SinkFailureError):
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ejournal.py:257:31
+    |
+255 | def test_db_reserve_failure_reaches_actual_emergency_fsync(tmp_path: Path) -> None:
+256 |     journal = physical(private_directory(tmp_path))
+257 |     database = FaultSink("DB"); database.fail = "reserve"
+    |                               ^
+258 |     selected = chain(database, journal, VolatileJournal())
+259 |     try:
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ejournal.py:261:33
+    |
+259 |     try:
+260 |         record = safety_record(journal_source="DB")
+261 |         selected.reserve(record); selected.mark_sent(record.key)
+    |                                 ^
+262 |         assert selected.selected_record(record.key).journal_source == "EMERGENCY"
+263 |         assert ej_replay(journal.read_bytes()).dispatches[0].marked_sent
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ejournal.py:274:33
+    |
+272 |     try:
+273 |         record = safety_record(journal_source="DB")
+274 |         selected.reserve(record); database.fail = "mark_sent"
+    |                                 ^
+275 |         selected.mark_sent(record.key)
+276 |         replay = ej_replay(journal.read_bytes(), tuple(database.records.values()))
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ejournal.py:286:31
+    |
+285 | def test_note_migration_retries_mark_sent_failure_before_using_volatile() -> None:
+286 |     database = FaultSink("DB"); emergency = FaultSink("EMERGENCY")
+    |                               ^
+287 |     volatile = VolatileJournal(); selected = chain(database, emergency, volatile)
+288 |     record = safety_record(journal_source="DB")
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ejournal.py:287:33
+    |
+285 | def test_note_migration_retries_mark_sent_failure_before_using_volatile() -> None:
+286 |     database = FaultSink("DB"); emergency = FaultSink("EMERGENCY")
+287 |     volatile = VolatileJournal(); selected = chain(database, emergency, volatile)
+    |                                 ^
+288 |     record = safety_record(journal_source="DB")
+289 |     selected.reserve(record); selected.mark_sent(record.key)
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ejournal.py:289:29
+    |
+287 |     volatile = VolatileJournal(); selected = chain(database, emergency, volatile)
+288 |     record = safety_record(journal_source="DB")
+289 |     selected.reserve(record); selected.mark_sent(record.key)
+    |                             ^
+290 |     database.fail = "note"; emergency.fail = "mark_sent"
+291 |     selected.note(record.key, LocalEvidence(LocalAction.TX2_COMMITTED, 1))
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ejournal.py:290:27
+    |
+288 |     record = safety_record(journal_source="DB")
+289 |     selected.reserve(record); selected.mark_sent(record.key)
+290 |     database.fail = "note"; emergency.fail = "mark_sent"
+    |                           ^
+291 |     selected.note(record.key, LocalEvidence(LocalAction.TX2_COMMITTED, 1))
+292 |     assert selected.selected_record(record.key).journal_source == "VOLATILE"
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ejournal.py:298:31
+    |
+297 | def test_collision_never_turns_into_an_io_fallback() -> None:
+298 |     database = FaultSink("DB"); emergency = FaultSink("EMERGENCY")
+    |                               ^
+299 |     selected = chain(database, emergency, VolatileJournal())
+300 |     selected.reserve(safety_record(journal_source="DB"))
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ejournal.py:308:31
+    |
+306 | def test_sticky_timeout_skips_db_for_safety_only_then_retries_at_exact_deadline() -> None:
+307 |     clock = ManualClock(1_000_000_000)
+308 |     database = FaultSink("DB"); database.fail = "reserve"
+    |                               ^
+309 |     selected = chain(database, FaultSink("EMERGENCY"), VolatileJournal(), clock)
+310 |     selected.reserve(safety_record())
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> tests\unit\execution\test_ejournal.py:332:101
+    |
+331 | @pytest.mark.parametrize("sink_kind", ["physical", "volatile", "chain"])
+332 | def test_native_boolean_key_cannot_alias_an_existing_integer_key(tmp_path: Path, sink_kind: str) -> None:
+    |                                                                                                     ^^^^^
+333 |     journal = physical(private_directory(tmp_path))
+334 |     sink = journal if sink_kind == "physical" else VolatileJournal() if sink_kind == "volatile" else chain(FaultSink("DB"), journal, â€¦
+    |
+
+line-too-long: Line too long (151 > 100)
+   --> tests\unit\execution\test_ejournal.py:334:101
+    |
+332 | â€¦_key(tmp_path: Path, sink_kind: str) -> None:
+333 | â€¦
+334 | â€¦ournal() if sink_kind == "volatile" else chain(FaultSink("DB"), journal, VolatileJournal())
+    |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+335 | â€¦_kind == "volatile" else "EMERGENCY")
+336 | â€¦
+    |
+
+line-too-long: Line too long (112 > 100)
+   --> tests\unit\execution\test_ejournal.py:346:101
+    |
+346 | def test_real_single_writer_queue_timeout_allows_late_db_commit_without_a_second_writer(tmp_path: Path) -> None:
+    |                                                                                                     ^^^^^^^^^^^^
+347 |     directory = tmp_path / "db"; directory.mkdir()
+348 |     owner = WriterThread(core_database_settings(directory, busy_timeout_ms=500), ManualClock(1_000_000_000))
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ejournal.py:347:32
+    |
+346 | def test_real_single_writer_queue_timeout_allows_late_db_commit_without_a_second_writer(tmp_path: Path) -> None:
+347 |     directory = tmp_path / "db"; directory.mkdir()
+    |                                ^
+348 |     owner = WriterThread(core_database_settings(directory, busy_timeout_ms=500), ManualClock(1_000_000_000))
+349 |     started = threading.Event(); release = threading.Event()
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> tests\unit\execution\test_ejournal.py:348:101
+    |
+346 | def test_real_single_writer_queue_timeout_allows_late_db_commit_without_a_second_writer(tmp_path: Path) -> None:
+347 |     directory = tmp_path / "db"; directory.mkdir()
+348 |     owner = WriterThread(core_database_settings(directory, busy_timeout_ms=500), ManualClock(1_000_000_000))
+    |                                                                                                     ^^^^^^^^
+349 |     started = threading.Event(); release = threading.Event()
+350 |     def block(writer: object) -> None:
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ejournal.py:349:32
+    |
+347 |     directory = tmp_path / "db"; directory.mkdir()
+348 |     owner = WriterThread(core_database_settings(directory, busy_timeout_ms=500), ManualClock(1_000_000_000))
+349 |     started = threading.Event(); release = threading.Event()
+    |                                ^
+350 |     def block(writer: object) -> None:
+351 |         started.set()
+    |
+
+unused-function-argument: Unused function argument: `writer`
+   --> tests\unit\execution\test_ejournal.py:350:15
+    |
+348 |     owner = WriterThread(core_database_settings(directory, busy_timeout_ms=500), ManualClock(1_000_000_000))
+349 |     started = threading.Event(); release = threading.Event()
+350 |     def block(writer: object) -> None:
+    |               ^^^^^^
+351 |         started.set()
+352 |         if not release.wait(5):
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ejournal.py:363:26
+    |
+361 |                 journal.reserve(record)
+362 |             assert not blocker.done()
+363 |             release.set(); blocker.result(timeout=5)
+    |                          ^
+364 |             assert owner.call(lambda writer: writer.query("SELECT COUNT(*) FROM dispatch")) == [(1,)]
+365 |             assert tuple(journal.load_keys()) == (record.key,)
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\execution\test_ejournal.py:364:101
+    |
+362 |             assert not blocker.done()
+363 |             release.set(); blocker.result(timeout=5)
+364 |             assert owner.call(lambda writer: writer.query("SELECT COUNT(*) FROM dispatch")) == [(1,)]
+    |                                                                                                     ^
+365 |             assert tuple(journal.load_keys()) == (record.key,)
+366 |         finally:
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ejournal.py:367:26
+    |
+365 |             assert tuple(journal.load_keys()) == (record.key,)
+366 |         finally:
+367 |             release.set(); owner.close()
+    |                          ^
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+  --> tests\unit\execution\test_emergency_config.py:42:31
+   |
+40 |         with pytest.raises(EmergencyConfigError, match="UNAVAILABLE"):
+41 |             store.load()
+42 |         store.save(snapshot()); store.save(snapshot(2))
+   |                               ^
+43 |         assert store.load() == snapshot(2)
+44 |         for target in (directory / "emergency.a.json", directory / "emergency.b.json"):
+   |
+
+line-too-long: Line too long (142 > 100)
+  --> tests\unit\execution\test_emergency_config.py:55:101
+   |
+55 | â€¦shot_and_cleans_only_own_temp(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+   |                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+56 | â€¦
+57 | â€¦(1_000_000_000), owner_uid=os.geteuid())
+   |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+  --> tests\unit\execution\test_emergency_config.py:59:44
+   |
+57 |     store = EmergencyConfigStore(directory, ManualClock(1_000_000_000), owner_uid=os.geteuid())
+58 |     store.save(snapshot())
+59 |     unknown = directory / ".ec-old.pending"; unknown.write_bytes(b"do not remove"); unknown.chmod(0o600)
+   |                                            ^
+60 |     native = os.fsync
+61 |     def fail_file(fd: int) -> None:
+   |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+  --> tests\unit\execution\test_emergency_config.py:59:83
+   |
+57 |     store = EmergencyConfigStore(directory, ManualClock(1_000_000_000), owner_uid=os.geteuid())
+58 |     store.save(snapshot())
+59 |     unknown = directory / ".ec-old.pending"; unknown.write_bytes(b"do not remove"); unknown.chmod(0o600)
+   |                                                                                   ^
+60 |     native = os.fsync
+61 |     def fail_file(fd: int) -> None:
+   |
+
+line-too-long: Line too long (104 > 100)
+  --> tests\unit\execution\test_emergency_config.py:59:101
+   |
+57 |     store = EmergencyConfigStore(directory, ManualClock(1_000_000_000), owner_uid=os.geteuid())
+58 |     store.save(snapshot())
+59 |     unknown = directory / ".ec-old.pending"; unknown.write_bytes(b"do not remove"); unknown.chmod(0o600)
+   |                                                                                                     ^^^^
+60 |     native = os.fsync
+61 |     def fail_file(fd: int) -> None:
+   |
+
+pytest-raises-too-broad: `pytest.raises(OSError)` is too broad, set the `match` parameter or use a more specific exception
+  --> tests\unit\execution\test_emergency_config.py:67:28
+   |
+65 |     monkeypatch.setattr(emergency_config.os, "fsync", fail_file)
+66 |     try:
+67 |         with pytest.raises(OSError):
+   |                            ^^^^^^^
+68 |             store.save(snapshot(2))
+69 |         assert store.load() == snapshot()
+   |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+  --> tests\unit\execution\test_emergency_config.py:80:32
+   |
+78 |     store = EmergencyConfigStore(directory, ManualClock(1_000_000_000), owner_uid=os.geteuid())
+79 |     try:
+80 |         store.save(snapshot(2)); before = (directory / "emergency.a.json").read_bytes()
+   |                                ^
+81 |         store.save(snapshot(2))
+82 |         assert (directory / "emergency.a.json").read_bytes() == before
+   |
+
+line-too-long: Line too long (134 > 100)
+  --> tests\unit\execution\test_emergency_config.py:90:101
+   |
+90 | @pytest.mark.parametrize("change", ["extra", "missing", "bool_integer", "numeric_string", "working_string", "duplicate", "free_text"])
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+91 | def test_snapshot_rejects_unknown_keys_missing_fields_and_silent_native_normalization(change: str) -> None:
+92 |     settings = list(snapshot().settings)
+   |
+
+line-too-long: Line too long (107 > 100)
+  --> tests\unit\execution\test_emergency_config.py:91:101
+   |
+90 | @pytest.mark.parametrize("change", ["extra", "missing", "bool_integer", "numeric_string", "working_string", "duplicate", "free_text"])
+91 | def test_snapshot_rejects_unknown_keys_missing_fields_and_silent_native_normalization(change: str) -> None:
+   |                                                                                                     ^^^^^^^
+92 |     settings = list(snapshot().settings)
+93 |     if change == "extra": settings.append(("sec.target.exchange", "unapproved"))
+   |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+  --> tests\unit\execution\test_emergency_config.py:93:25
+   |
+91 | def test_snapshot_rejects_unknown_keys_missing_fields_and_silent_native_normalization(change: str) -> None:
+92 |     settings = list(snapshot().settings)
+93 |     if change == "extra": settings.append(("sec.target.exchange", "unapproved"))
+   |                         ^
+94 |     elif change == "missing": settings.pop()
+95 |     elif change == "bool_integer": settings[0] = (settings[0][0], True)
+   |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+  --> tests\unit\execution\test_emergency_config.py:94:29
+   |
+92 |     settings = list(snapshot().settings)
+93 |     if change == "extra": settings.append(("sec.target.exchange", "unapproved"))
+94 |     elif change == "missing": settings.pop()
+   |                             ^
+95 |     elif change == "bool_integer": settings[0] = (settings[0][0], True)
+96 |     elif change == "numeric_string": settings[0] = (settings[0][0], "3000")
+   |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+  --> tests\unit\execution\test_emergency_config.py:95:34
+   |
+93 |     if change == "extra": settings.append(("sec.target.exchange", "unapproved"))
+94 |     elif change == "missing": settings.pop()
+95 |     elif change == "bool_integer": settings[0] = (settings[0][0], True)
+   |                                  ^
+96 |     elif change == "numeric_string": settings[0] = (settings[0][0], "3000")
+97 |     elif change == "working_string": settings[5] = (settings[5][0], "MARK_PRICE")
+   |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+  --> tests\unit\execution\test_emergency_config.py:96:36
+   |
+94 |     elif change == "missing": settings.pop()
+95 |     elif change == "bool_integer": settings[0] = (settings[0][0], True)
+96 |     elif change == "numeric_string": settings[0] = (settings[0][0], "3000")
+   |                                    ^
+97 |     elif change == "working_string": settings[5] = (settings[5][0], "MARK_PRICE")
+98 |     elif change == "duplicate": settings.append(settings[0])
+   |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+  --> tests\unit\execution\test_emergency_config.py:97:36
+   |
+95 |     elif change == "bool_integer": settings[0] = (settings[0][0], True)
+96 |     elif change == "numeric_string": settings[0] = (settings[0][0], "3000")
+97 |     elif change == "working_string": settings[5] = (settings[5][0], "MARK_PRICE")
+   |                                    ^
+98 |     elif change == "duplicate": settings.append(settings[0])
+99 |     else: settings[10] = (settings[10][0], "private arbitrary text")
+   |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\execution\test_emergency_config.py:98:31
+    |
+ 96 |     elif change == "numeric_string": settings[0] = (settings[0][0], "3000")
+ 97 |     elif change == "working_string": settings[5] = (settings[5][0], "MARK_PRICE")
+ 98 |     elif change == "duplicate": settings.append(settings[0])
+    |                               ^
+ 99 |     else: settings[10] = (settings[10][0], "private arbitrary text")
+100 |     with pytest.raises(EmergencyConfigError):
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\execution\test_emergency_config.py:99:9
+    |
+ 97 |     elif change == "working_string": settings[5] = (settings[5][0], "MARK_PRICE")
+ 98 |     elif change == "duplicate": settings.append(settings[0])
+ 99 |     else: settings[10] = (settings[10][0], "private arbitrary text")
+    |         ^
+100 |     with pytest.raises(EmergencyConfigError):
+101 |         replace(snapshot(), settings=tuple(settings))
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_emergency_config.py:108:31
+    |
+106 |     store = EmergencyConfigStore(directory, ManualClock(1_000_000_000), owner_uid=os.geteuid())
+107 |     try:
+108 |         store.save(snapshot()); target = directory / "emergency.a.json"
+    |                               ^
+109 |         target.chmod(0o644)
+110 |         with pytest.raises(SinkFailureError):
+    |
+
+typing-only-first-party-import: Move application import `trader.execution.ejournal.EmergencyJournal` into a type-checking block
+  --> tests\unit\execution\test_journal_sink_contract.py:18:39
+   |
+16 | from tests.unit.execution.test_ejournal import physical, private_directory, safety_record
+17 | from tests.unit.execution.test_journal_model import make_key, make_record
+18 | from trader.execution.ejournal import EmergencyJournal
+   |                                       ^^^^^^^^^^^^^^^^
+19 | from trader.execution.volatile import VolatileJournal
+20 | from trader.store import core_database_settings
+   |
+help: Move into type-checking block
+
+line-too-long: Line too long (102 > 100)
+   --> tests\unit\execution\test_journal_sink_contract.py:98:101
+    |
+ 96 |             return safety_record(seed, journal_source=source, **changes)
+ 97 |         monkeypatch.setattr(sys.modules[__name__], "make_record", make_safety)
+ 98 |         monkeypatch.setattr(sys.modules[__name__], "make_key", lambda seed=0: safety_record(seed).key)
+    |                                                                                                     ^^
+ 99 |
+100 |     def factory() -> JournalSink:
+    |
+
+Found 198 errors (23 fixed, 175 remaining).
+No fixes available (7 hidden fixes can be enabled with the `--unsafe-fixes` option).

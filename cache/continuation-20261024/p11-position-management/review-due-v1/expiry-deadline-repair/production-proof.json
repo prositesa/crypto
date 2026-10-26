@@ -1,0 +1,19 @@
+{
+  "baseline": {
+    "head": "29e35c5bdb4e61ca61824914459ba5075db5266e",
+    "exit": 1,
+    "source_unchanged": true,
+    "log_sha256": "a477cb89e9034b1bbe4bec4171794e17156bd010a72af07d996e38e146bb4b53"
+  },
+  "baseline_outcomes": {
+    "passed": 1,
+    "failed": 1
+  },
+  "failure": "earlier expiry deadline ignored; genuine new witness; cadence fixture correction now PASS",
+  "before": "c706175113da76e7cc194d465bba9cb81b9b1b254cc8095288af21e8fde9db7d",
+  "after": "a4c45de51b50ff3cfc9c8aaf1c8efcaa315f77ef7d4cbf0c26078bf33bab9fc5",
+  "inverse_bytes_exact": true,
+  "inverse_AST_exact": true,
+  "fix": "reuse public manage_eval.hard_deadline(profile,state); no new policy or source fields",
+  "retained": "original other23 ReviewDue PASS source-bound; new module architecture scope/real33 graph requires fresh qualification"
+}

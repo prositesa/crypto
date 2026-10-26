@@ -1,0 +1,45 @@
+{
+  "status": "BOUNDED_PROCESS_CLOCK_GUARD_18PASS_NOT_FULL_B7_ACCEPTANCE",
+  "head": "5fa9f071dd3f7dde91b4710016f0344e46abf6ee",
+  "files": 1487,
+  "archive_sha256": "122273ff97a14183a5e2a8239bf3dc8ac862cc65b156736c7d463044d09966c5",
+  "result": {
+    "head": "5fa9f071dd3f7dde91b4710016f0344e46abf6ee",
+    "exit": 0,
+    "source_unchanged": true,
+    "log_sha256": "30ce6c4eba8b6594ef7996bc611c30f10f967a4de50fcd268695cd994b32dd7d"
+  },
+  "actual": {
+    "passed": 18,
+    "failed": 0,
+    "error": 0,
+    "skip": 0,
+    "deselected": 0
+  },
+  "original_baseline": {
+    "status": "ACTUAL_TWO_GENUINE_FAILURES_BEFORE_PRODUCTION_CHANGE",
+    "head": "a85ef4247bd75dba4a4f1c130f4a7a9e00474e58",
+    "files": 1487,
+    "archive_sha256": "aa805442923aa59dd78f0904e5fe470b761535c1a537dac6be08c2fe4620bbda",
+    "result": {
+      "head": "a85ef4247bd75dba4a4f1c130f4a7a9e00474e58",
+      "exit": 1,
+      "source_unchanged": true,
+      "log_sha256": "c9b300b574d57aa62ab7c064063515ea35b832d6c7487a290a36b4dc765d85f2"
+    },
+    "actual": {
+      "failed": 2,
+      "passed": 0,
+      "error": 0,
+      "skip": 0
+    },
+    "failure": "DID NOT RAISE BudgetRefusedError in both intended assertions; wall-step alone admitted a second debit.",
+    "baseline_production_unchanged": {
+      "src/trader/agent/brain/budget.py": "867fc9fc32ac57b81680eb4ef77938173586f7422ac2bba722fb44eab6478ecc",
+      "src/trader/agent/brain/runtime.py": "20bd223268f2efa6474d1727a51e28ae3bc630411692c7adec160f24a51d6f72",
+      "src/trader/agent/brain/settings.py": "5990fc78d3d08429aefe4b6bd5ba6485b2cf923ef1661c0dd2c85ce75a43f39c"
+    }
+  },
+  "qualification": "Failed2 +new boundary2 +causally affected elapsed/window/slot/ramp/reopen/runtime/architecture only; no quota/risk numbers changed.",
+  "remaining": "Guard is in-process relative stability only. Cross-restart clock/source epoch qualification, B7admin/C5, B8cycles/routing, SI6/B10/review/gates remain open."
+}

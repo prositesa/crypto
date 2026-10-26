@@ -1,0 +1,68 @@
+{
+  "schema": "OP2-L0-fixture-followup-source-proof-v1",
+  "status": "CACHEONLY_SOURCE_STATIC_GREEN_NATIVE_EQUALITY_AND_TIMING_UNPROVEN",
+  "utc": "2026-10-26T04:56:06.507630+00:00",
+  "base_archive": {
+    "head": "9a97d622a50861defa4d8571ca065b2377da39c9",
+    "pins": 1432,
+    "manifest_sha256": "d0f74d9e810b60472de3a24350cc2883bed99a540614377ee5aa4a7f990b810a",
+    "ZIP_sha256": "7e36379cc5c3ea7dc254db43e8a802131bf704e5d15d27b83431947bf01b69e0"
+  },
+  "candidate": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\op2-performance-followup\\after\\tests\\unit\\execution\\oms_property_inputs.py",
+    "sha256": "f50f1a4c042a3d922d15a172646dfa2a4a14242bc0dfa52a2a1f8828c6ff7f1a",
+    "only_proposed_tracked_path": "tests/unit/execution/oms_property_inputs.py"
+  },
+  "unchanged": {
+    "whole_Pfile_SHA": "a0f46c548f4ead19bfdb2ececce9707797369aadaa299f249ada2873b524d991",
+    "whole_external_equality_witness_SHA": "20231f67a5c9752abde1e2fa018a49b0a8da08a92f0f8e6ba8bb1fc314c915f3",
+    "old12137prefix_SHA": "dcc696c85c411d47b5b745f7683c86584cbbf3f7915ee9a89022fafd09929a03",
+    "all_seven_function_entire_AST_decorators_strategies_generators_repeats_asserts": {
+      "test_op4_raw_classifier_is_total_and_success_requires_clean_http_200": "e39e1c84bd559ed9913268004437b3cd5e5451746766ffbbd2ae39d72136555f",
+      "test_op4_native_sent_body_never_turns_parse_uncertainty_into_success": "653d0b5a898b49ba2da36d4c86f37d35660ae5b03b93b8ceb6da4a621d797c93",
+      "test_cross_book_client_ids_have_distinct_full_ids_and_digest_suffixes": "fdaa540042434b270cb6e35167c376c81dd9f2ab6e119ff109eb9b1a74978c6f",
+      "test_op1_normal_order_terminal_monotone_and_absence_rules": "db17bfa73767be1b544b0cda2f9e165a67499451a59a5058efa1868ad0d505b4",
+      "test_op1_literal_q_over_r_over_s_and_unknown_status_laws": "548e49678fb582de72768815a9ff60d5f58f764645e667285c14f4b6b06e0372",
+      "test_op2_approved_payload_immutable_and_one_tx1_dispatch": "a7590f5bf5c997a1a1659784a2c1952cec58f25ca52403cf6cddb78857624289",
+      "test_op1_trade_alarm_can_only_be_discharged_by_verified_cover_or_emergency": "74ffe61e90e66c18600914d42c1eb64d341dde4cc388df28a2faa8f1450aa85b"
+    },
+    "changed_property_namespace_bindings": 0,
+    "all_actual_tracked_source_edits": 0
+  },
+  "data_identity": {
+    "trace_sha256": "0aaab11c96a51b9eba07bee067898058e5e62ae60b2a909ca96f1996adfa66d7",
+    "all58_source_snapshot_values_exact_type_and_Decimal_tuple_match": true,
+    "original_family_enum_order_and_values_explicitly_verified": true,
+    "limits_not_runtime_defaults": "Private test-input snapshot only, regenerated/reviewed against actual source registry; no production limit/model change. Independent original-factory witness detects drift; no invented digest or new expected outcome.",
+    "digests": "Native original content_hash/trade_intent_id/RiskLimitSet.content_hash/RiskVerdict.verdict_hash/ApprovedOrderIntent.sealed/verify compute all hashes."
+  },
+  "ownership_validation": {
+    "memoized": "ONLY tuple[str,str,str] of full original native input model JSON. _templates is NOT cached; no native model/dict/list/producer result survives in cache. MappingProxy test input map contains only immutable scalar/enum/tuple data.",
+    "per_example": "ApprovedOrderIntent/RiskVerdict/OrderRequest.model_validate_json(strict=True) build fresh native graphs; actual IntentRecord constructor runs its cross-identity/approval verify/binding checks. Shared strings/ints/enum/Decimal values are immutable; no shared Pydantic __dict__, blanket deepcopy, unchecked setattr/model_construct or no-validation cloning.",
+    "source_schema_basis": "Current native models use frozen field types, enum/Decimal/tuple fields, native dataclasses and full validators; OrderRequest revalidates instances and detaches its GateEnvelope. Strict JSON reconstruction and constructor route still need actual equality3 proof, not inferred PASS from source.",
+    "prototype_calls": "No intent_step/plan_dispatch/riskengine call in fixed input creation; generated transitions remain actual unchanged property calls."
+  },
+  "static": {
+    "sha256": "22dfec7f39a88bae262c5dc6117cd4116fcee5a4217877e874c9eb0f8cbc44fb",
+    "ruff_format_mypy1_syntax_GREEN": true,
+    "context": "immutable9a97, independent of concurrent R1 WIP"
+  },
+  "import_graph": {
+    "sha256": "6eee65edb577e04a7a07d3e96f3ee89a7354ce193de621b01740f4f0e34ed8cf",
+    "before": 60,
+    "candidate": 37,
+    "config_registry_path_removed": true,
+    "measured_savings": null
+  },
+  "performance_limit": {
+    "actual_latest_seconds": "2.12",
+    "strict_primary_seconds_lt": "1.5",
+    "status": "RED_UNCHANGED_UNTIL_ACTUAL_FRESH_MEASUREMENT",
+    "concern": "Six unchanged other property calls total about0.88s; <0.62s remains for OP2 plus all import/framework. Strict native restoration adds validation vs old deepcopy while removing23 static import modules. Outcome cannot be predicted safely; candidate may still miss1.5 and must retain any newRED without blind retry."
+  },
+  "native_plan_sha256": "fe0d85374dde283a47410536c3784848a99292d6d861813649e55842579e3423",
+  "patch_sha256": "fb0eeb960150e1a2c67eed4c5e692e4c4341a544f9f9b23381c1f7a22c2b42ea",
+  "native_pytest_product_imports_router_paidcalls_credentials_Git_docs_sourceapply": 0,
+  "independent_review_and_ROOT_claim_required": true,
+  "full_E2_or_Phase5_accepted": false
+}

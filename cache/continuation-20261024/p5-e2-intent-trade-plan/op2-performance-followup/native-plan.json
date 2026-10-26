@@ -1,0 +1,46 @@
+{
+  "schema": "OP2-L0-fixture-performance-followup-exact-native-plan-v1",
+  "status": "PROPOSED_NATIVE0_NOT_SOURCE_APPLIED_OR_RELEASED",
+  "source_claim_required": [
+    "tests/unit/execution/oms_property_inputs.py"
+  ],
+  "preserve_unchanged": [
+    "tests/unit/execution/test_oms_properties.py",
+    "tests/unit/execution/test_oms_property_inputs.py"
+  ],
+  "source_context": "ROOT final coherent archive after R1 raw-binding repair/source qualification; never copy old5c source over new work. Snapshot9a97 is proposal baseline, not final execution identity.",
+  "order": [
+    {
+      "step": 1,
+      "label": "P5-E2-L0-FIXTURE-EQUALITY-FIRST",
+      "official": "linux_gate.py pytest --leg B --label <fresh> -- tests/unit/execution/test_oms_property_inputs.py",
+      "expected_cases": 3,
+      "reason": "Unchanged external original factories/hash/JSON/native class/freshness witnesses exercise the newly changed data construction + strict JSON restoration. Oldce9b3 is retained, not donated to this new path.",
+      "process": "fresh, not a warmup for later checks"
+    },
+    {
+      "step": 2,
+      "label": "P5-E2-L0-OP2-THOROUGH-FIRST",
+      "selector": "tests/unit/execution/test_oms_properties.py::test_op2_approved_payload_immutable_and_one_tx1_dispatch",
+      "profile": "thorough unchanged",
+      "required_valid_passing": 10000,
+      "required_failing": 0,
+      "required_stop": "settings.max_examples=10000",
+      "native_report": "Exactly1PASS0failure/error/skip/deselected; both raw and fresh official report/summary must agree",
+      "orchestration": "ROOT copies/reviews the already qualified OP2-only runner into a NEW cache version, binds new helper SHA and actual final producer/plan pins after source qualification, preserves old907/d5ab and all reports; exclusive fresh label/out/reservation. Do not execute old pinned runner against a changed helper."
+    },
+    {
+      "step": 3,
+      "label": "P5-E2-L0-WHOLE-PFILE-DEV-FIRST",
+      "official": "Existing reviewed whole-Pfile timing helper on new final archive only",
+      "selector": "tests/unit/execution/test_oms_properties.py",
+      "profile": "dev unchanged100; complete seven properties together",
+      "metric": "Literal whole pytest summary strictly<1.5 seconds, actual7PASS0failure/error/skip/deselected",
+      "settings_seed_warmup_retries": false,
+      "calls_and_imports": "First fixture construction and import path counted; no split/moved tests, warmup, reduced strategy/repeats/examples/asserts or threshold change."
+    }
+  ],
+  "retained": "Old original4.04fe489 and followup2.12/0400ab34 remain RED timing. Original four10k and latestd5ab10k remain original source evidence; no oldOP4thorough or broad normal/Journal/P4 replay. Any changed R1 producer context needs explicit source qualification and affected checks, never AST-only blanket reuse.",
+  "other_required_acceptance": "Independent integrated review, causal obligations, final official gate/merge/phase obligations remain OPEN. No claimed timing success from graph/call estimates.",
+  "resource_rule": "ROOT controls native; no new workers/paid calls/router/login or execution from this proposal."
+}

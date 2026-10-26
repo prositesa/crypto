@@ -1,0 +1,335 @@
+--- a/tests/unit/execution/oms_property_inputs.py
++++ b/tests/unit/execution/oms_property_inputs.py
+@@ -1,26 +1,228 @@
+-"""Fresh OP2 native inputs without importing the unit plan/transport test graph.
+-
+-These are the original deterministic PAPER input facts, never an expected
+-transition oracle. The separate equality witness binds every field/hash to the
+-original factories. Per-example producer calls and generated clocks remain real.
++"""Source-bound fixed OP2 preconditions, with no runtime registry import.
++
++Only ORIGINAL test fixture data are snapshotted here; no program default or
++expected transition is defined. Hashes use the original native L0 functions.
++The unchanged independent factory equality witness must pass before acceptance.
++Only immutable input JSON strings are cached. Each example passes strict native
++validators and the real IntentRecord constructor; no producer outcome is cached.
+ """
+ 
+-from copy import deepcopy
+ from decimal import Decimal
+ from functools import lru_cache
+-
+-from tests.unit.risk.support import make_approval, make_verdict
++from types import MappingProxyType
++
+ from trader_domain import exec_machine as machine
++from trader_domain.clock import NS_PER_S
++from trader_domain.contract_family import ContractFamily, ContractVenue
++from trader_domain.exchange_models import MarginType, Side
+ from trader_domain.exec_ids import BookLetter, ClientIdRole, DispatchKey, DispatchPurpose, client_id
+ from trader_domain.guard_wire import AuthorityKind, GateEffect, GateEnvelope, GateOrigin, MarginMode
+-from trader_domain.risk_intent import IntentOrigin, TimeInForce
+-from trader_domain.risk_verdict import ApprovalProvenance, ApprovedOrderIntent
++from trader_domain.risk_codes import RiskCode
++from trader_domain.risk_intent import (
++    IntentAction,
++    IntentEffect,
++    IntentKey,
++    IntentOrigin,
++    OrderKind,
++    RiskBook,
++    TimeInForce,
++    WorkingType,
++    trade_intent_id,
++)
++from trader_domain.risk_limits import DrawdownAction, LimitSetStatus, RiskLimitSet
++from trader_domain.risk_records import content_hash
++from trader_domain.risk_verdict import (
++    ApprovalProvenance,
++    ApprovedOrderIntent,
++    LimitUse,
++    RiskVerdict,
++    SettingPrecondition,
++    StopPlan,
++    VerdictDecision,
++)
+ from trader_domain.venue_models import OrderRequest, RespType, StpMode, Tif, VenueScope
+ from trader_domain.venues import venue_of
+ 
++CREATED_UTC_NS = 1_791_619_200 * NS_PER_S
++ENGINE_VERSION = "0.4.0"
++ENTRY_PRICE = "82760.00"
++STOP_PRICE = "81518.60"
++HASH_A = content_hash("support a")
++HASH_B = content_hash("support b")
++# Fixed fixture data, not a second runtime source of defaults.
++_P4_FIXTURE_LIMIT_VALUES = MappingProxyType(
++    {
++        "risk.limits.max_risk_per_trade_fraction": Decimal("0.005"),
++        "risk.limits.initial_risk_fraction": Decimal("0.0025"),
++        "risk.limits.probe_risk_fraction": Decimal("0.001"),
++        "risk.limits.kelly_fraction": Decimal("0.25"),
++        "risk.limits.vol_multiplier_floor": Decimal("0.25"),
++        "risk.limits.max_position_notional_fraction": Decimal("0.25"),
++        "risk.limits.max_underlying_notional_fraction": Decimal("0.25"),
++        "risk.limits.max_gross_exposure_fraction": Decimal("1.5"),
++        "risk.limits.max_net_exposure_fraction": Decimal("1.0"),
++        "risk.limits.max_coin_collateral_fraction": Decimal("1.0"),
++        "risk.limits.max_open_risk_fraction": Decimal("0.015"),
++        "risk.limits.max_cluster_risk_fraction": Decimal("0.010"),
++        "risk.limits.max_sector_risk_fraction": Decimal("0.0075"),
++        "risk.limits.allowed_families": (
++            ContractFamily.CRYPTO_PERPETUAL,
++            ContractFamily.QUARTERLY_DELIVERY,
++            ContractFamily.TRADIFI_PERPETUAL,
++            ContractFamily.COIN_M_PERPETUAL,
++            ContractFamily.COIN_M_DELIVERY,
++        ),
++        "risk.limits.max_open_positions": 6,
++        "risk.limits.max_portfolio_cvar_fraction": Decimal("0.04"),
++        "risk.limits.max_stress_loss_fraction": Decimal("0.12"),
++        "risk.limits.max_position_stress_fraction": Decimal("0.03"),
++        "risk.limits.max_margin_fraction": Decimal("0.60"),
++        "risk.limits.family.crypto_perpetual.max_risk_fraction": Decimal("0.015"),
++        "risk.limits.family.quarterly_delivery.max_risk_fraction": Decimal("0.005"),
++        "risk.limits.family.tradifi_perpetual.max_risk_fraction": Decimal("0.0075"),
++        "risk.limits.family.coin_m_perpetual.max_risk_fraction": Decimal("0.0075"),
++        "risk.limits.family.coin_m_delivery.max_risk_fraction": Decimal("0.005"),
++        "risk.limits.family.crypto_perpetual.max_leverage": 5,
++        "risk.limits.family.quarterly_delivery.max_leverage": 5,
++        "risk.limits.family.tradifi_perpetual.max_leverage": 3,
++        "risk.limits.family.coin_m_perpetual.max_leverage": 3,
++        "risk.limits.family.coin_m_delivery.max_leverage": 3,
++        "risk.limits.family.crypto_perpetual.max_spread_bps": Decimal(15),
++        "risk.limits.family.quarterly_delivery.max_spread_bps": Decimal(25),
++        "risk.limits.family.tradifi_perpetual.max_spread_bps": Decimal(30),
++        "risk.limits.family.coin_m_perpetual.max_spread_bps": Decimal(20),
++        "risk.limits.family.coin_m_delivery.max_spread_bps": Decimal(20),
++        "risk.limits.max_leverage": 5,
++        "risk.limits.min_liq_buffer_ratio": Decimal("3.0"),
++        "risk.limits.min_liq_sigma_multiple": Decimal("4.0"),
++        "risk.limits.min_liq_distance_fraction": Decimal("0.08"),
++        "risk.limits.allowed_margin_types": (MarginType.ISOLATED,),
++        "risk.limits.daily_loss_fraction": Decimal("0.02"),
++        "risk.limits.max_drawdown_fraction": Decimal("0.10"),
++        "risk.limits.drawdown_breach_action": DrawdownAction.FLATTEN,
++        "risk.limits.loss_velocity_fraction": Decimal("0.015"),
++        "risk.limits.loss_velocity_window_s": 3600,
++        "risk.limits.max_consecutive_losses": 10,
++        "risk.limits.data_outage_trip_s": 1800,
++        "risk.limits.data_outage_trip_episodes": 6,
++        "risk.limits.ai_invalid_trip_count": 5,
++        "risk.limits.ai_malformed_trip_count": 3,
++        "risk.limits.engine_fault_trip_count": 20,
++        "risk.limits.min_time_to_delivery_s": 172800,
++        "risk.limits.tradfi_closed_session_entries": False,
++        "risk.limits.tradfi_pre_close_cutoff_s": 1800,
++        "risk.limits.controlled_live_capital_fraction": Decimal("0.10"),
++        "risk.limits.min_quote_volume_24h": Decimal(5000000),
++        "risk.limits.max_notional_share_of_volume_24h": Decimal("0.001"),
++        "risk.limits.max_notional_share_of_depth": Decimal("0.10"),
++        "risk.limits.new_listing_cooldown_hours": 72,
++    }
++)
++
++
++def _intent_id() -> str:
++    return trade_intent_id(
++        IntentKey(
++            strategy_version_id="brk_vol@v1.2#9f3a1c22",
++            book=RiskBook.PAPER,
++            venue=ContractVenue.USD_M,
++            symbol="BTCUSDT",
++            action=IntentAction.ENTER_LONG,
++            trade_ref="NEW",
++            target_ref="NONE",
++            trigger_ref="opp_01JC0000000000000000000000",
++            leg=0,
++        )
++    )
++
++
++def _verdict() -> RiskVerdict:
++    limits = RiskLimitSet.from_values(
++        _P4_FIXTURE_LIMIT_VALUES, status=LimitSetStatus.REGISTRY_DEFAULT
++    )
++    fields = {
++        "intent_id": _intent_id(),
++        "book": RiskBook.PAPER,
++        "venue": ContractVenue.USD_M,
++        "effect": IntentEffect.RISK_INCREASING,
++        "decision": VerdictDecision.APPROVED,
++        "reason_codes": (),
++        "binding_constraint": None,
++        "approved_quantity": Decimal("0.030"),
++        "approved_notional_usd": Decimal("2482.8"),
++        "approved_notional_fraction": Decimal("0.24828"),
++        "effective_leverage": 2,
++        "margin_type": MarginType.ISOLATED,
++        "margin_asset": "USDT",
++        "max_loss_fraction": Decimal("0.0038"),
++        "worst_case_loss_r": Decimal("1.02"),
++        "risk_reward_net": None,
++        "liq_price_estimate": Decimal("41793.8"),
++        "liq_distance_fraction": Decimal("0.495"),
++        "liq_required_fraction": Decimal("0.08"),
++        "cvar_contribution_fraction": Decimal("0.004"),
++        "utilization": (
++            LimitUse.model_validate(
++                {
++                    "code": RiskCode.LIMIT_RISK_PER_TRADE,
++                    "used": Decimal("0.0038"),
++                    "limit": limits.max_risk_per_trade_fraction,
++                    "headroom_after": limits.max_risk_per_trade_fraction - Decimal("0.0038"),
++                },
++                strict=True,
++            ),
++        ),
++        "limit_set_hash": limits.content_hash,
++        "limit_set_status": limits.status,
++        "valid_until_utc_ns": CREATED_UTC_NS + 5 * NS_PER_S,
++        "inputs_hash": HASH_A,
++        "derived_hash": HASH_B,
++        "engine_version": ENGINE_VERSION,
++        "dry_run": False,
++        "reservation_id": "rsv-1",
++    }
++    return RiskVerdict.model_validate(fields, strict=True)
++
++
++def _approval_base() -> ApprovedOrderIntent:
++    verdict = _verdict()
++    fields = {
++        "intent_id": verdict.intent_id,
++        "verdict_hash": verdict.verdict_hash,
++        "book": verdict.book,
++        "symbol": "BTCUSDT",
++        "venue": ContractVenue.USD_M,
++        "family": ContractFamily.CRYPTO_PERPETUAL,
++        "side": Side.BUY,
++        "quantity": verdict.approved_quantity,
++        "quantity_step": Decimal("0.001"),
++        "order_kind": OrderKind.LIMIT,
++        "entry_price": Decimal(ENTRY_PRICE),
++        "price_tick": Decimal("0.10"),
++        "time_in_force": TimeInForce.IOC,
++        "stop": StopPlan(
++            order_type="STOP_MARKET",
++            trigger_price=Decimal(STOP_PRICE),
++            working_type=WorkingType.MARK_PRICE,
++            close_position=True,
++            quantity=None,
++        ),
++        "take_profits": (),
++        "reduce_only": False,
++        "target_leverage": verdict.effective_leverage,
++        "target_margin_type": MarginType.ISOLATED,
++        "margin_asset": "USDT",
++        "preconditions": (SettingPrecondition.FLAT_FOR_MARGIN_TYPE_CHANGE,),
++        "limit_set_hash": verdict.limit_set_hash,
++        "inputs_hash": verdict.inputs_hash,
++        "reservation_id": verdict.reservation_id,
++        "valid_until_utc_ns": verdict.valid_until_utc_ns,
++    }
++    return ApprovedOrderIntent.model_validate(fields, strict=True).sealed()
++
+ 
+ def _approval() -> ApprovedOrderIntent:
+-    native = make_approval(time_in_force=TimeInForce.IOC)
++    native = _approval_base()
+     assert native.entry_price is not None
+     provenance = ApprovalProvenance(
+         origin=IntentOrigin.MANUAL,
+@@ -40,12 +242,11 @@
+     ).sealed()
+ 
+ 
+-@lru_cache(maxsize=1)
+ def _templates() -> tuple[machine.IntentRecord, machine.IntentDispatchEvidence]:
+     native = _approval()
+-    verdict = make_verdict()
++    verdict = _verdict()
+     scope = VenueScope(book=native.book, venue_id=venue_of(native.venue), segment=native.venue)
+-    created = native.valid_until_utc_ns - 5_000_000_000
++    created = native.valid_until_utc_ns - 5000000000
+     record = machine.IntentRecord(
+         intent_id=native.intent_id,
+         scope=scope,
+@@ -53,7 +254,7 @@
+         family=native.family,
+         origin=GateOrigin.MANUAL,
+         created_utc_ns=created,
+-        ttl_ns=60_000_000_000,
++        ttl_ns=60000000000,
+         state=machine.IntentState.APPROVED,
+         verdict=verdict,
+         approval=native,
+@@ -82,7 +283,6 @@
+         bracket_sha256=provenance.bracket_sha256,
+     )
+     dispatch_key = DispatchKey(native.intent_id, DispatchPurpose.PRIMARY, 0, 0)
+-    # Original fixture is PAPER; native request validation refuses any mismatch.
+     request = OrderRequest(
+         scope=scope,
+         key=native.key,
+@@ -100,22 +300,50 @@
+         reduce_only=False,
+     )
+     evidence = machine.IntentDispatchEvidence(
+-        created + 1, created + 1, 5_000_000_000, verdict, request
+-    )
+-    return record, evidence
++        created + 1, created + 1, 5000000000, verdict, request
++    )
++    return (record, evidence)
++
++
++@lru_cache(maxsize=1)
++def _payloads() -> tuple[str, str, str]:
++    record, evidence = _templates()
++    assert record.approval is not None
++    assert record.verdict is not None
++    return (
++        record.approval.model_dump_json(),
++        record.verdict.model_dump_json(),
++        evidence.request.model_dump_json(),
++    )
+ 
+ 
+ def approved() -> machine.IntentRecord:
+-    """Fresh exact native copy; no cached producer result or shared mutable input."""
+-    return deepcopy(_templates()[0])
++    approval_json, verdict_json, _ = _payloads()
++    native = ApprovedOrderIntent.model_validate_json(approval_json, strict=True)
++    verdict = RiskVerdict.model_validate_json(verdict_json, strict=True)
++    return machine.IntentRecord(
++        intent_id=native.intent_id,
++        scope=VenueScope(book=native.book, venue_id=venue_of(native.venue), segment=native.venue),
++        key=native.key,
++        family=native.family,
++        origin=GateOrigin.MANUAL,
++        created_utc_ns=native.valid_until_utc_ns - 5_000_000_000,
++        ttl_ns=60_000_000_000,
++        state=machine.IntentState.APPROVED,
++        verdict=verdict,
++        approval=native,
++        dispatch_keys=(),
++        request=None,
++        protected_quantity=Decimal(0),
++    )
+ 
+ 
+ def tx(own: machine.IntentRecord, *, elapsed_ns: int = 1) -> machine.IntentDispatchEvidence:
+-    template = _templates()[1]
++    _, verdict_json, request_json = _payloads()
+     return machine.IntentDispatchEvidence(
+         own.created_utc_ns + elapsed_ns,
+         own.created_utc_ns + elapsed_ns,
+-        template.max_verdict_age_ns,
+-        deepcopy(template.recheck),
+-        deepcopy(template.request),
+-    )
++        5_000_000_000,
++        RiskVerdict.model_validate_json(verdict_json, strict=True),
++        OrderRequest.model_validate_json(request_json, strict=True),
++    )

@@ -3972,3 +3972,260 @@ def join_buffered_stream(
         tuple(joined.confirmed_fills),
         tuple(joined.reducer_effects),
     )
+
+
+
+class HistoryKind(StrEnum):
+    ORDERS = "ORDERS"
+    FILLS = "FILLS"
+    FILLS_ARCHIVE = "FILLS_ARCHIVE"
+
+
+@dataclass(frozen=True, slots=True)
+class CoveredHistory:
+    """Captured native rows plus actual coverage, not merely requested since or query success.
+
+    Bounds are metadata supplied by the read owner after pagination/retention;
+    this pure model neither authenticates that owner nor invents exchange fields.
+    Unknown coverage is None. No runtime producer is activated by this contract.
+    """
+    kind: HistoryKind
+    read: CapturedRead[tuple[VenueOrder, ...]] | CapturedRead[tuple[VenueFill, ...]]
+    cut: SnapshotCut | None
+    coverage_since_ms: int | None
+    coverage_until_ms: int | None
+
+    def __post_init__(self) -> None:
+        if type(self.kind) is not HistoryKind or type(self.read) is not CapturedRead:
+            raise ValueError("RECON_HISTORY_TYPE")
+        object.__setattr__(self, "read", replace(self.read))
+        if self.kind is HistoryKind.ORDERS:
+            _rows(cast("CapturedRead[tuple[VenueOrder, ...]]", self.read), VenueOrder)
+        else:
+            _rows(cast("CapturedRead[tuple[VenueFill, ...]]", self.read), VenueFill)
+        if self.cut is not None:
+            if type(self.cut) is not SnapshotCut:
+                raise ValueError("RECON_QUERY_CUT")
+            object.__setattr__(self, "cut", replace(self.cut))
+        for value in (self.coverage_since_ms, self.coverage_until_ms):
+            if value is not None:
+                _time(value)
+        if (self.coverage_since_ms is not None and self.coverage_until_ms is not None
+            and self.coverage_since_ms > self.coverage_until_ms):
+            raise ValueError("RECON_HISTORY_WINDOW")
+
+
+@dataclass(frozen=True, slots=True)
+class AbsenceHistorySample:
+    epoch: StreamEpoch | None
+    histories: tuple[CoveredHistory, ...]
+
+    def __post_init__(self) -> None:
+        if self.epoch is not None:
+            if type(self.epoch) is not StreamEpoch:
+                raise ValueError("RECON_STREAM_EPOCH")
+            object.__setattr__(self, "epoch", replace(self.epoch))
+        if type(self.histories) is not tuple or any(type(h) is not CoveredHistory for h in self.histories):
+            raise ValueError("RECON_HISTORY_TYPE")
+        histories = tuple(replace(h) for h in self.histories)
+        if len({h.kind for h in histories}) != len(histories):
+            raise ValueError("RECON_DUPLICATE_HISTORY")
+        object.__setattr__(self, "histories", histories)
+
+
+class AbsenceHistoryState(StrEnum):
+    PENDING = "PENDING"
+    UNKNOWN = "UNKNOWN"
+    ORDER_FOUND = "ORDER_FOUND"
+    FILL_FOUND = "FILL_FOUND"
+    HISTORY_CLEAR = "HISTORY_CLEAR"
+
+
+@dataclass(frozen=True, slots=True)
+class AbsenceHistoryAssessment:
+    """History evidence only. HISTORY_CLEAR is NOT the native OMS ABSENT transition.
+
+    Both working stores, by-ID result, unchanged native exposure, quarantine and
+    venue-specific E2 transition remain independent required consumers. A missing
+    producer cannot turn this result into a repaired/authorized account state.
+    """
+    state: AbsenceHistoryState
+    reasons: tuple[str, ...]
+    orders: tuple[VenueOrder, ...] = ()
+    fills: tuple[VenueFill, ...] = ()
+
+
+_OKX_CANCEL_RETENTION_MS: Final = 2 * 60 * 60 * 1000
+
+
+def _history_window_problem(order: OrderRecord, history: CoveredHistory,
+    sample: AbsenceHistorySample, now: int, limits: BufferJoinLimits) -> str | None:
+    issue = _cut_problem(sample.epoch, history.cut, history.read.scope,
+        history.read.received_mono_ns, now, limits)
+    if issue is not None:
+        return issue.value
+    since, until = history.coverage_since_ms, history.coverage_until_ms
+    requested = history.read.since_exchange_ms
+    if order.sent_exchange_ms is None or since is None or until is None or requested is None:
+        return "UNKNOWN_HISTORY_COVERAGE"
+    if (requested > since or since > order.sent_exchange_ms or history.cut is None
+        or until * 1000000 < history.cut.cut_utc_ns):
+        return "HISTORY_DOES_NOT_COVER_DISPATCH_TO_CUT"
+    if history.read.received_mono_ns < max(
+        order.acceptance_horizon_mono_ns or 0,
+        (order.sent_mono_ns or 0) + order.settle_window_ns):
+        return "HISTORY_BEFORE_ACCEPTANCE_CUTOFF"
+    return None
+
+
+def _history_identity(order: OrderRecord, row: VenueOrder | VenueFill) -> bool | None:
+    if (row.scope, row.key) != (order.scope, order.key):
+        return False
+    if row.client_id is not None:
+        return row.client_id == order.client_id
+    if order.order_id is None:
+        return None
+    return row.order_id == order.order_id
+
+
+def _assess_history_sample(order: OrderRecord, sample: AbsenceHistorySample,
+    now: int, limits: BufferJoinLimits) -> AbsenceHistoryAssessment:
+    by_kind = {h.kind: h for h in sample.histories}
+    required = {HistoryKind.ORDERS, HistoryKind.FILLS}
+    if order.scope.venue_id is VenueId.OKX:
+        required.add(HistoryKind.FILLS_ARCHIVE)
+    if not required <= set(by_kind):
+        return AbsenceHistoryAssessment(AbsenceHistoryState.UNKNOWN, ("MISSING_REQUIRED_VENUE_HISTORY",))
+    gaps: list[str] = []
+    matches_orders: list[VenueOrder] = []
+    matches_fills: list[VenueFill] = []
+    for kind in sorted(required):
+        history = by_kind[kind]
+        if history.read.scope != order.scope:
+            gaps.append("HISTORY_ACCOUNT_SCOPE")
+            continue
+        issue = _history_window_problem(order, history, sample, now, limits)
+        # OKX unfilled cancelled orders disappear after2h; the empty order
+        # history then supplies no absence evidence. Both fill sources remain
+        # required and independently covered, never skipped with that history.
+        expired = (kind is HistoryKind.ORDERS and order.scope.venue_id is VenueId.OKX
+            and history.cut is not None and order.sent_exchange_ms is not None
+            and history.cut.cut_utc_ns - order.sent_exchange_ms * 1000000
+                >= _OKX_CANCEL_RETENTION_MS * 1000000)
+        if issue is not None and not expired:
+            gaps.append(issue)
+        rows = (_rows(cast("CapturedRead[tuple[VenueOrder, ...]]", history.read), VenueOrder)
+            if kind is HistoryKind.ORDERS else
+            _rows(cast("CapturedRead[tuple[VenueFill, ...]]", history.read), VenueFill))
+        if rows is None:
+            gaps.append("UNKNOWN_HISTORY_ROWS")
+            continue
+        for row in rows:
+            identity = _history_identity(order, row)
+            if identity is None:
+                gaps.append("UNKNOWN_FILL_OR_ORDER_BINDING")
+            elif identity:
+                if isinstance(row, VenueOrder):
+                    matches_orders.append(row)
+                else:
+                    matches_fills.append(row)
+    if matches_fills:
+        return AbsenceHistoryAssessment(AbsenceHistoryState.FILL_FOUND, (), (), tuple(matches_fills))
+    if matches_orders:
+        return AbsenceHistoryAssessment(AbsenceHistoryState.ORDER_FOUND, (), tuple(matches_orders))
+    if gaps:
+        return AbsenceHistoryAssessment(AbsenceHistoryState.UNKNOWN, tuple(sorted(set(gaps))))
+    return AbsenceHistoryAssessment(AbsenceHistoryState.HISTORY_CLEAR,
+        ("WORKING_STORES_POSITION_BY_ID_AND_NATIVE_E2_TRANSITION_STILL_REQUIRED",))
+
+
+def assess_absence_history(order: OrderRecord, samples: tuple[AbsenceHistorySample, ...],
+    now_mono_ns: int, limits: BufferJoinLimits) -> AbsenceHistoryAssessment:
+    """P5E3/MV18 retention-aware financial-history evidence, without E2/IO authority.
+
+    Two fresh same-epoch observations must cover dispatch through their own
+    corrected cuts. OKX requires both fills and fills-history even when its old
+    unfilled-cancel order history has expired. Unknown/failed/partial coverage
+    is never zero. Existing E2 absence policy is protected, not reimplemented.
+    """
+    if type(order) is not OrderRecord or type(samples) is not tuple or type(limits) is not BufferJoinLimits:
+        raise ValueError("RECON_HISTORY_INPUT")
+    order = ReconLocalState(book=order.scope.book, venue_id=order.scope.venue_id, orders=(order,)).orders[0]
+    _time(now_mono_ns)
+    limits = replace(limits)
+    if any(type(s) is not AbsenceHistorySample for s in samples):
+        raise ValueError("RECON_HISTORY_TYPE")
+    samples = tuple(replace(s) for s in samples)
+    if (order.sent_mono_ns is None or order.acceptance_horizon_mono_ns is None
+        or order.sent_exchange_ms is None):
+        return AbsenceHistoryAssessment(AbsenceHistoryState.UNKNOWN, ("MISSING_NATIVE_DISPATCH_CONTEXT",))
+    cutoff = max(order.acceptance_horizon_mono_ns, order.sent_mono_ns + order.settle_window_ns)
+    if now_mono_ns < cutoff:
+        return AbsenceHistoryAssessment(AbsenceHistoryState.PENDING, ("ACCEPTANCE_CUTOFF_NOT_REACHED",))
+    if len(samples) < _MIN_STABLE_READS:
+        return AbsenceHistoryAssessment(AbsenceHistoryState.UNKNOWN, ("TWO_HISTORY_SAMPLES_REQUIRED",))
+    latest = samples[-_MIN_STABLE_READS:]
+    if (not _epoch_known(latest[0].epoch) or latest[0].epoch != latest[1].epoch
+        or latest[0].epoch is None or latest[0].epoch.scope != order.scope):
+        return AbsenceHistoryAssessment(AbsenceHistoryState.UNKNOWN, ("UNKNOWN_HISTORY_EPOCH",))
+    results = tuple(_assess_history_sample(order, s, now_mono_ns, limits) for s in latest)
+    for result in results:
+        if result.state in {AbsenceHistoryState.ORDER_FOUND, AbsenceHistoryState.FILL_FOUND}:
+            return result
+    if any(result.state is AbsenceHistoryState.UNKNOWN for result in results):
+        return AbsenceHistoryAssessment(AbsenceHistoryState.UNKNOWN,
+            tuple(sorted({reason for result in results for reason in result.reasons})))
+    first = max(h.read.received_mono_ns for h in latest[0].histories)
+    second = min(h.read.received_mono_ns for h in latest[1].histories)
+    if second - first < _NS:
+        return AbsenceHistoryAssessment(AbsenceHistoryState.UNKNOWN, ("HISTORY_SAMPLES_NOT_SEPARATED",))
+    return results[-1]
+
+
+class ProtectiveFieldState(StrEnum):
+    INVALID = "INVALID"
+    UNKNOWN = "UNKNOWN"
+
+
+@dataclass(frozen=True, slots=True)
+class ProtectiveFieldAssessment:
+    """Negative/native-field qualification, never a full VALID_STOP assertion."""
+    state: ProtectiveFieldState
+    reasons: tuple[str, ...]
+
+
+def qualify_protective_fields(row: VenueOrder | VenueAlgo) -> ProtectiveFieldAssessment:
+    """SI4.5/P5: reject known unsafe forms; report uncaptured native fields explicitly.
+
+    Current generic VEN snapshots do not represent per-venue one-way/activation
+    fields. No caller true/verified flag fills that gap, and no SAFE_BOX import
+    crosses L0. Full protective join remains dependent on the native read owner.
+    """
+    if type(row) not in {VenueOrder, VenueAlgo}:
+        raise ValueError("RECON_STOP_NATIVE_TYPE")
+    row = _copy_model(row, type(row))
+    kind = row.algo_type if isinstance(row, VenueAlgo) else row.order_type
+    if kind is AlgoType.UNKNOWN or row.status in {OrderStatus.UNKNOWN, AlgoStatus.UNKNOWN}:
+        return ProtectiveFieldAssessment(ProtectiveFieldState.UNKNOWN, ("UNKNOWN_NATIVE_STOP_KIND_STATUS",))
+    if kind is not AlgoType.STOP_MARKET:
+        return ProtectiveFieldAssessment(ProtectiveFieldState.INVALID, ("NOT_MARKET_STOP_LOSS",))
+    if isinstance(row, VenueAlgo) and row.limit_price is not None:
+        return ProtectiveFieldAssessment(ProtectiveFieldState.INVALID, ("LIMIT_EXECUTION_IS_NOT_PROTECTION",))
+    if row.good_till_date_ms not in {None, 0}:
+        return ProtectiveFieldAssessment(ProtectiveFieldState.INVALID, ("EXPIRING_PROTECTION",))
+    required = {
+        VenueId.BINANCE: ("POSITION_SIDE_BOTH", "NO_ACTIVATION_PRICE", "NO_CALLBACK_RATE", "PRICE_PROTECT_FALSE"),
+        VenueId.BYBIT: ("POSITION_IDX_ZERO", "TRIGGER_DIRECTION", "MARK_TRIGGER", "CLOSE_ON_TRIGGER_OR_FULL_TPSL", "MARKET_STOP_FORM"),
+        VenueId.OKX: ("NET_POSITION_SIDE", "CONDITIONAL_OR_OCO_SL", "SL_ORD_PX_MINUS_ONE", "SL_TRIGGER_TYPE_MARK"),
+        VenueId.KRAKEN: ("ONE_WAY_POSITION", "TRIGGER_SIGNAL_MARK", "NO_LIMIT_PRICE_OFFSET_VALUE_UNIT"),
+    }
+    missing = list(required[row.scope.venue_id])
+    if row.tif is None:
+        missing.append("NATIVE_TIF_GTC")
+    elif row.tif.value != "GTC":
+        return ProtectiveFieldAssessment(ProtectiveFieldState.INVALID, ("NON_GTC_PROTECTION",))
+    if row.reduce_only is None:
+        missing.append("NATIVE_REDUCE_ONLY_OR_WHOLE_COVER")
+    elif not row.reduce_only and (not isinstance(row, VenueAlgo) or row.close_position is not True):
+        return ProtectiveFieldAssessment(ProtectiveFieldState.INVALID, ("NO_ENFORCED_REDUCTION",))
+    return ProtectiveFieldAssessment(ProtectiveFieldState.UNKNOWN, tuple(sorted(missing)))

@@ -51,7 +51,7 @@ def test_the_public_verb_list_is_exact_and_contains_no_write_path() -> None:
 
 
 @pytest.mark.parametrize(
-    "request",
+    "message",
     [
         HealthRequest(v=1, request_id="req-1", verb="health"),
         SnapshotRequest(v=1, request_id="req-2", verb="market.snapshot", symbols=("BTCUSDT",)),
@@ -60,11 +60,11 @@ def test_the_public_verb_list_is_exact_and_contains_no_write_path() -> None:
         ),
     ],
 )
-def test_request_round_trip_retains_the_exact_native_type(request: CoreRequest) -> None:
-    encoded = encode_request(request)
+def test_request_round_trip_retains_the_exact_native_type(message: CoreRequest) -> None:
+    encoded = encode_request(message)
     decoded = decode_request(encoded)
-    assert type(decoded) is type(request)
-    assert decoded == request
+    assert type(decoded) is type(message)
+    assert decoded == message
     assert encode_request(decoded) == encoded
 
 

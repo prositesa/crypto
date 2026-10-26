@@ -1,0 +1,36 @@
+{
+  "status": "FIRST_NEW_MODULE_ONLY_PENDING_ROOT",
+  "selector": [
+    "tests/unit/deploy/test_release_tool.py"
+  ],
+  "test_functions": 19,
+  "candidate_cases": 57,
+  "per_function": {
+    "test_original_command_has_closed_non_shell_grammar": 11,
+    "test_known_grammar_does_not_activate_unsupported_verbs": 10,
+    "test_stdin_limit_bites_before_bundle_parsing": 1,
+    "test_invalid_bundle_cannot_create_any_staging": 3,
+    "test_unknown_facts_retain_only_verified_artifact_stage_and_no_commands": 1,
+    "test_missing_broker_or_actual_live_never_runs_candidate": 2,
+    "test_missing_incompatible_or_wrong_owner_facts_have_no_install_effect": 6,
+    "test_synthetic_success_is_one_hash_install_then_compile_and_atomic_record": 1,
+    "test_prior_stage_can_resume_after_real_composition_becomes_available": 1,
+    "test_spoofed_selfcheck_observations_cannot_publish": 7,
+    "test_refused_selfcheck_preserves_stage_without_publishing": 1,
+    "test_command_failure_removes_only_owned_candidate_and_keeps_current": 4,
+    "test_version_collision_does_not_overwrite_previous_verified_bytes": 1,
+    "test_atomic_publish_failure_cannot_remove_a_competing_directory": 1,
+    "test_staged_artifact_tampering_never_reaches_a_command": 1,
+    "test_status_list_and_have_are_artifact_facts_not_runtime_readiness": 1,
+    "test_owned_file_reader_refuses_links_and_fifo_without_reading": 3,
+    "test_native_command_port_has_clean_environment_closed_fds_and_no_output": 1,
+    "test_cli_unimplemented_runtime_verbs_stay_hold": 1
+  },
+  "reuse": "Imports accepted test_bundle fixtures/pure repaired pack API for valid bytes; does not select or rerun old bundle/C1/kernel/service test cases.",
+  "fixture_boundaries": [
+    "Actual temporary files/descriptors, symlink/hardlink/FIFO/locks and renameat2 on ROOT Linux native",
+    "All command, root fact and CoreUID selfcheck outputs are declared synthetic unit ports, not measured root/Core identity or interpreter executions",
+    "No actual pip/build/selfcheck/service/network/credentials in this module selection"
+  ],
+  "author_native": 0
+}

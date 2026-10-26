@@ -1,0 +1,54 @@
+{
+  "EXTRA_BREAKS_and_NOT_YET_ENFORCED_AST_exact": true,
+  "all11_internal_targets_exist": true,
+  "all_other_TOML_options_plugins_dependencies_exact": true,
+  "all_other_test_AST_exact_after_declared_deltas": true,
+  "allow_indirect_imports": false,
+  "changed_global_expected_ids_only": [
+    "ENFORCED_CONTRACT_IDS"
+  ],
+  "changed_old_definitions": [
+    "test_the_market_data_contracts_close_the_doors_their_first_lists_left_open"
+  ],
+  "contract_author_proof_sha256": "42ffd845f96fa68229e164e0682625876d3784289d2129a71f557c1cecb847cb",
+  "contract_source_ready_sha256": "b4000509a25f50bc933edb77fcf15f9e9f724e4cc66e47f23d176e2cde96d36c",
+  "contracts_whole_inverse_AST_exact": true,
+  "current_contract3_sha256": {
+    "pyproject.toml": "3b41da6f2300511de712b2e2f074854f67b65e69f4d37472fc3b6ba86435f711",
+    "tests/architecture/rules/contracts.py": "e774bf41fb30ae4cefd9bcf7127ccd8b2ee491fae547d1ab06086f8704e723ff",
+    "tests/architecture/test_import_contracts.py": "8492cc29b82d472f921c396ed580ccb5583358bae6e8c4d8ed4d109134578f0a"
+  },
+  "native_forbidden_literal19": [
+    "cryptography",
+    "httpx2",
+    "multiprocessing",
+    "pty",
+    "socket",
+    "ssl",
+    "subprocess",
+    "trader.adapters",
+    "trader.admin",
+    "trader.config",
+    "trader.execution",
+    "trader.learn",
+    "trader.marketdata",
+    "trader.risk",
+    "trader.store",
+    "trader.sys",
+    "trader.tools",
+    "trader_harness",
+    "websockets"
+  ],
+  "native_plan_sha256": "37493e4f23f9121e8eb60a60b0d37844a39b6d69042dbbc7c6918fde3fdb0529",
+  "native_runs_by_reviewer": 0,
+  "native_selected_source_nodes": 15,
+  "new_definitions": [
+    "test_brain_agent_contract_is_native_and_has_the_exact_primary_import_boundary",
+    "test_brain_agent_contract_rejects_a_forbidden_core_import_through_an_indirect_module"
+  ],
+  "old28_ContractSpec_ASTs_exact": true,
+  "old28_TOML_objects_exact": true,
+  "old_Journal_and_metadata_sourcepins_still_exact": true,
+  "schema": 1,
+  "source_module": "trader.agent"
+}

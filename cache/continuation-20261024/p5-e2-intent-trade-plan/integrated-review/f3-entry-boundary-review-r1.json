@@ -1,0 +1,110 @@
+{
+  "schema": "E2-F3-entry-boundary-independent-review-r1",
+  "created_utc": "2026-10-26T01:34:26.422767+00:00",
+  "reviewer": "Codex /root/e2_integrated_review",
+  "status": "TEST_ONLY_SOURCE_CLOSED_PROPOSAL_CHANGES_REQUIRED_F3_OPEN",
+  "actual_test_source_ready_sha256": "dd8ed75f353aade173c147dd73e623dc0b2a7e63d9ee016f151f59de281b346e",
+  "producer_proposal_ready_sha256": "101530498594e528df20cbe9b82367267dc3439ae52bf725f3675ca6f72e8641",
+  "producer_proposal_sha256": "f4c1e49baf0dac64ce580e224de5e7673b158be7827869fcd17994a10d58418f",
+  "primary_mapping_sha256": "d70c57fe04dfa652ead4761b40af463f4e88f3ce983f6487d699e4fbbf129845",
+  "actual_pins": {
+    "tests/unit/execution/test_intent_table.py": {
+      "expected": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40",
+      "actual": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40"
+    },
+    "src/trader_domain/exec_machine.py": {
+      "expected": "af33498c62617bf1d14346d07c2c1a9fd8b5f1e9e996ebb5ac0f8704bccf94d1",
+      "actual": "af33498c62617bf1d14346d07c2c1a9fd8b5f1e9e996ebb5ac0f8704bccf94d1"
+    },
+    "src/trader_domain/exec_plan.py": {
+      "expected": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e",
+      "actual": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e"
+    },
+    "tests/unit/execution/test_plan.py": {
+      "expected": "cea549e508d5967202d47d37e116f92f91c9a61ce9e5bb54eede6b1fe934a616",
+      "actual": "cea549e508d5967202d47d37e116f92f91c9a61ce9e5bb54eede6b1fe934a616"
+    },
+    "tests/unit/execution/test_trade_table.py": {
+      "expected": "71a7f4254ad954a9366fda4ee2a066de6f975d74dc27fd8397ec79aa83cbbda9",
+      "actual": "71a7f4254ad954a9366fda4ee2a066de6f975d74dc27fd8397ec79aa83cbbda9"
+    },
+    "tests/unit/execution/test_oms_properties.py": {
+      "expected": "c55bdd2275f068b891c23319edb5695a427d84ac2142e2e0f4fe365a2bc57421",
+      "actual": "c55bdd2275f068b891c23319edb5695a427d84ac2142e2e0f4fe365a2bc57421"
+    }
+  },
+  "primary_pins": {
+    "src/trader_domain/risk_evaluate.py": {
+      "expected": "4824da6faadc3beaa6b566c9a16aa9770919f262ef80c88c37fd25f2c344f55d",
+      "actual": "4824da6faadc3beaa6b566c9a16aa9770919f262ef80c88c37fd25f2c344f55d"
+    },
+    "src/trader_domain/risk_verify.py": {
+      "expected": "7aa4e623384d8f6f94acaca9688c84fd37a7dba6a451956ba87020a379686741",
+      "actual": "7aa4e623384d8f6f94acaca9688c84fd37a7dba6a451956ba87020a379686741"
+    },
+    "src/trader_domain/risk_verdict.py": {
+      "expected": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1",
+      "actual": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1"
+    },
+    ".cache/p5-design/PLAN.md": {
+      "expected": "bf8db966e37f713c26dc41530d2b57e439b3ed56be62328182a0e05ed0ae15ac",
+      "actual": "bf8db966e37f713c26dc41530d2b57e439b3ed56be62328182a0e05ed0ae15ac"
+    }
+  },
+  "test_preservation": {
+    "all_old_functions_AST_exact": true,
+    "all_old_assert_AST_sequences_exact": true,
+    "old_top_level_def_count": 12,
+    "new_functions": [
+      "_native_entry_plan",
+      "test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval",
+      "test_native_planner_entry_conversion_remains_authorized"
+    ],
+    "source_new_case_counts": {
+      "test_dispatch_rejects_entry_kind_or_price_outside_sealed_approval": 3,
+      "test_native_planner_entry_conversion_remains_authorized": 4
+    },
+    "actual_native_runs_by_reviewer": 0,
+    "old71_replayed": false
+  },
+  "native_fixture_disposition": "CLOSED source only: three negative requests start from actual plan_dispatch then strict native OrderRequest validation; MARKET drops price/TIF/GTD legally, worse BUY/SELL moves one native tick in the wrong direction. Sealed side/stop/provenance/liquidation, approval/verdict identities and dispatch UTC are coherent. Four native planner TIF positives use actual IOC/FOK/GTC->GTD/GTX output, noncrossing GTX input and same valid approval UTC. No fake verifier or sender.",
+  "primary_conversion_disposition": "Confirmed actual P4 risk_evaluate2987-3005 and3856-3869 emits sealed pricedLIMIT and absent original TIF->IOC, including original MARKET; risk_verify2051-2069 independently requiresLIMIT and checks original MARKET lot/cap. Legacy unpriced MARKET cannot carry guard provenance and the proposal refuses it; no invented cap/authority.",
+  "proposal_source_closures": {
+    "kind_price": "The proposal requires actual approval/request LIMIT, nonnull approved/request price and one-sided price no worse than approved. Approved provenance itself binds worst price.",
+    "envelope": "All14 GateEnvelope fields are compared against sealed provenance/settings: origin/effect/reference/authority ref+kind/declaredstop/worstprice/leverage/margintype/ceiling/guardhash/seq/markevent/bracket. No caller-verified authority flag.",
+    "GTD_time": "Checks native goodTillDate strictly beyond supplied dispatch UTC+600s; no wallclock invented.",
+    "GTX_COINM": "GTX retains nativeGTX, COIN_M refuses both resting mappings, IOC/FOK retain themselves. GuardTTL execution remains later runtime scope."
+  },
+  "proposal_namespace": {
+    "old_binding_count": 133,
+    "old133_semantic_binding_and_multiplicity_exact": true,
+    "old_definition_count": 87,
+    "old87_defs_AST_exact": true,
+    "changed_current_existing_handlers": [
+      "_intent_request_authorized",
+      "_intent_dispatch"
+    ],
+    "added_helpers": [
+      "_approved_entry_envelope_matches",
+      "_approved_entry_request_matches",
+      "_approved_entry_tif_matches"
+    ]
+  },
+  "proposal_blocker": {
+    "id": "F3-TIF-R1",
+    "priority": "P1",
+    "file": "producer-proposal/after/src/trader_domain/exec_machine.py",
+    "line": 2044,
+    "title": "GTC-to-GTD mapping escapes the documented USD-M scope",
+    "details": "_approved_entry_tif_matches maps every GTC approval toGTD and excludes onlyCOIN_M. A native BYBIT/OKX/KRAKEN approvalGTC with futureGTD request passes this TIF branch without an adopted venue mapping. P5PlanC13line173 namesUSD_M only; ROOT task explicitly requiresUSD_M-only mapping.",
+    "required": "Refuse expectedGTD unless approval.venue isContractVenue.USD_M, or consume a precise separately adopted venue mapping; do not invent genericGTD. PreserveIOC/FOK, nativeGTX andCOIN_M refusal.",
+    "native_run": false
+  },
+  "source_edits": 0,
+  "Git_docs_edits": 0,
+  "native_product_imports": 0,
+  "producer_proposal_applied": false,
+  "F3_closed": false,
+  "whole_E2_acceptance": false,
+  "next": "ROOT runs frozen actual7 baseline; author fixes proposalTIF scope; independently qualify revised proposal; ROOT release/apply exact producer and run native current regressions before any F3closure. Preserveold71/no replay."
+}

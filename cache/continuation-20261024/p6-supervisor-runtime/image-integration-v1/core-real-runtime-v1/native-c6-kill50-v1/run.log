@@ -1,0 +1,15 @@
+Traceback (most recent call last):
+  File "/evidence/native-c6-kill50-v1/probe.py", line 48, in <module>
+    with Secret(BEFORE) as value:vault.store(NAME,value)
+                                 ~~~~~~~~~~~^^^^^^^^^^^^
+  File "/data/releases/native-core-check/venv/lib/python3.14/site-packages/trader/admin/vault/filevault.py", line 1921, in store
+    _finish_owner(result)
+    ~~~~~~~~~~~~~^^^^^^^^
+  File "/data/releases/native-core-check/venv/lib/python3.14/site-packages/trader/admin/vault/filevault.py", line 1695, in _finish_owner
+    _raise_owner(result.reason)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/data/releases/native-core-check/venv/lib/python3.14/site-packages/trader/admin/vault/filevault.py", line 819, in _raise_owner
+    raise InvalidNameError(
+    ...<2 lines>...
+    )
+trader.admin.vault.errors.InvalidNameError: invalid entry name: use 2 to 41 characters, a-z 0-9 and underscore, starting with a letter

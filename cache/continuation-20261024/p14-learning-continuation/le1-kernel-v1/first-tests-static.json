@@ -1,0 +1,76 @@
+[
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "check",
+      "--output-format",
+      "json",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p14-learning-continuation\\le1-kernel-v1\\ruff-cache",
+      "src/trader_domain/learn_vocab.py",
+      "src/trader_domain/learn_stats.py",
+      "src/trader_domain/learn_seq.py",
+      "tests/unit/learn/__init__.py",
+      "tests/unit/learn/test_vocab.py",
+      "tests/unit/learn/test_stats.py",
+      "tests/unit/learn/test_seq.py",
+      "tests/unit/learn/test_learn_properties_stats.py",
+      "tests/unit/learn/test_worlds.py",
+      "tests/unit/learn/support/__init__.py",
+      "tests/unit/learn/support/worlds.py"
+    ],
+    "exit": 1,
+    "stdout": "[\n  {\n    \"cell\": null,\n    \"code\": \"B008\",\n    \"end_location\": {\n      \"column\": 51,\n      \"row\": 22\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\.codex\\\\worktrees\\\\p11-position-management\\\\CRYPTO\\\\tests\\\\unit\\\\learn\\\\support\\\\worlds.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 47,\n      \"row\": 22\n    },\n    \"message\": \"Do not perform function call `D` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable\",\n    \"name\": \"function-call-in-default-argument\",\n    \"noqa_row\": 22,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/function-call-in-default-argument\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"B008\",\n    \"end_location\": {\n      \"column\": 71,\n      \"row\": 22\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\.codex\\\\worktrees\\\\p11-position-management\\\\CRYPTO\\\\tests\\\\unit\\\\learn\\\\support\\\\worlds.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 67,\n      \"row\": 22\n    },\n    \"message\": \"Do not perform function call `D` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable\",\n    \"name\": \"function-call-in-default-argument\",\n    \"noqa_row\": 22,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/function-call-in-default-argument\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"E501\",\n    \"end_location\": {\n      \"column\": 110,\n      \"row\": 12\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\.codex\\\\worktrees\\\\p11-position-management\\\\CRYPTO\\\\tests\\\\unit\\\\learn\\\\test_seq.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 101,\n      \"row\": 12\n    },\n    \"message\": \"Line too long (109 > 100)\",\n    \"name\": \"line-too-long\",\n    \"noqa_row\": 12,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/line-too-long\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"E501\",\n    \"end_location\": {\n      \"column\": 105,\n      \"row\": 30\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\.codex\\\\worktrees\\\\p11-position-management\\\\CRYPTO\\\\tests\\\\unit\\\\learn\\\\test_seq.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 101,\n      \"row\": 30\n    },\n    \"message\": \"Line too long (104 > 100)\",\n    \"name\": \"line-too-long\",\n    \"noqa_row\": 30,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/line-too-long\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"E501\",\n    \"end_location\": {\n      \"column\": 108,\n      \"row\": 34\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\.codex\\\\worktrees\\\\p11-position-management\\\\CRYPTO\\\\tests\\\\unit\\\\learn\\\\test_seq.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 101,\n      \"row\": 34\n    },\n    \"message\": \"Line too long (107 > 100)\",\n    \"name\": \"line-too-long\",\n    \"noqa_row\": 34,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/line-too-long\"\n  },\n  {\n    \"cell\": null,\n    \"code\": null,\n    \"end_location\": {\n      \"column\": 44,\n      \"row\": 150\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\.codex\\\\worktrees\\\\p11-position-management\\\\CRYPTO\\\\tests\\\\unit\\\\learn\\\\test_seq.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 41,\n      \"row\": 150\n    },\n    \"message\": \"Expected `)`, found float\",\n    \"name\": \"invalid-syntax\",\n    \"noqa_row\": null,\n    \"severity\": \"error\",\n    \"url\": null\n  },\n  {\n    \"cell\": null,\n    \"code\": null,\n    \"end_location\": {\n      \"column\": 50,\n      \"row\": 150\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\.codex\\\\worktrees\\\\p11-position-management\\\\CRYPTO\\\\tests\\\\unit\\\\learn\\\\test_seq.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 44,\n      \"row\": 150\n    },\n    \"message\": \"Simple statements must be separated by newlines or semicolons\",\n    \"name\": \"invalid-syntax\",\n    \"noqa_row\": null,\n    \"severity\": \"error\",\n    \"url\": null\n  },\n  {\n    \"cell\": null,\n    \"code\": null,\n    \"end_location\": {\n      \"column\": 53,\n      \"row\": 150\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\.codex\\\\worktrees\\\\p11-position-management\\\\CRYPTO\\\\tests\\\\unit\\\\learn\\\\test_seq.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 50,\n      \"row\": 150\n    },\n    \"message\": \"Simple statements must be separated by newlines or semicolons\",\n    \"name\": \"invalid-syntax\",\n    \"noqa_row\": null,\n    \"severity\": \"error\",\n    \"url\": null\n  },\n  {\n    \"cell\": null,\n    \"code\": null,\n    \"end_location\": {\n      \"column\": 59,\n      \"row\": 150\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\.codex\\\\worktrees\\\\p11-position-management\\\\CRYPTO\\\\tests\\\\unit\\\\learn\\\\test_seq.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 53,\n      \"row\": 150\n    },\n    \"message\": \"Simple statements must be separated by newlines or semicolons\",\n    \"name\": \"invalid-syntax\",\n    \"noqa_row\": null,\n    \"severity\": \"error\",\n    \"url\": null\n  },\n  {\n    \"cell\": null,\n    \"code\": null,\n    \"end_location\": {\n      \"column\": 61,\n      \"row\": 150\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\.codex\\\\worktrees\\\\p11-position-management\\\\CRYPTO\\\\tests\\\\unit\\\\learn\\\\test_seq.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 59,\n      \"row\": 150\n    },\n    \"message\": \"Simple statements must be separated by newlines or semicolons\",\n    \"name\": \"invalid-syntax\",\n    \"noqa_row\": null,\n    \"severity\": \"error\",\n    \"url\": null\n  },\n  {\n    \"cell\": null,\n    \"code\": null,\n    \"end_location\": {\n      \"column\": 86,\n      \"row\": 150\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\.codex\\\\worktrees\\\\p11-position-management\\\\CRYPTO\\\\tests\\\\unit\\\\learn\\\\test_seq.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 61,\n      \"row\": 150\n    },\n    \"message\": \"Simple statements must be separated by newlines or semicolons\",\n    \"name\": \"invalid-syntax\",\n    \"noqa_row\": null,\n    \"severity\": \"error\",\n    \"url\": null\n  },\n  {\n    \"cell\": null,\n    \"code\": null,\n    \"end_location\": {\n      \"column\": 51,\n      \"row\": 151\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\.codex\\\\worktrees\\\\p11-position-management\\\\CRYPTO\\\\tests\\\\unit\\\\learn\\\\test_seq.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 50,\n      \"row\": 151\n    },\n    \"message\": \"Expected a statement\",\n    \"name\": \"invalid-syntax\",\n    \"noqa_row\": null,\n    \"severity\": \"error\",\n    \"url\": null\n  },\n  {\n    \"cell\": null,\n    \"code\": null,\n    \"end_location\": {\n      \"column\": 1,\n      \"row\": 152\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\.codex\\\\worktrees\\\\p11-position-management\\\\CRYPTO\\\\tests\\\\unit\\\\learn\\\\test_seq.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 51,\n      \"row\": 151\n    },\n    \"message\": \"Expected a statement\",\n    \"name\": \"invalid-syntax\",\n    \"noqa_row\": null,\n    \"severity\": \"error\",\n    \"url\": null\n  }\n]",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p14-learning-continuation\\le1-kernel-v1\\ruff-cache",
+      "src/trader_domain/learn_vocab.py",
+      "src/trader_domain/learn_stats.py",
+      "src/trader_domain/learn_seq.py",
+      "tests/unit/learn/__init__.py",
+      "tests/unit/learn/test_vocab.py",
+      "tests/unit/learn/test_stats.py",
+      "tests/unit/learn/test_seq.py",
+      "tests/unit/learn/test_learn_properties_stats.py",
+      "tests/unit/learn/test_worlds.py",
+      "tests/unit/learn/support/__init__.py",
+      "tests/unit/learn/support/worlds.py"
+    ],
+    "exit": 2,
+    "stdout": "invalid-syntax: Expected `)`, found float\n   --> tests\\unit\\learn\\test_seq.py:150:41\n    |\n148 |           \"from trader_domain.canonical_json import canonical_sha256; \"\n149 |           \"s=EbEProcess(alpha=D('.05')); \"\n150 |           \"exec('for x in (D(0),D(1),D(\".25\"),D(\".75\"),D(\".5\")):\\n s=s.update(x)'); \"\n    |                                         ^^^\n151 |           \"print(canonical_sha256(s.snapshot()))\")\n152 |     run=subprocess.run([sys.executable,\"-I\",\"-c\",code],capture_output=True,text=True,encoding=\"utf-8\",check=True,timeout=10,env={**os\u2026\n    |\n\n10 files already formatted\n",
+    "stderr": ""
+  },
+  {
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "mypy",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p14-learning-continuation\\le1-kernel-v1\\mypy-cache",
+      "src/trader_domain/learn_vocab.py",
+      "src/trader_domain/learn_stats.py",
+      "src/trader_domain/learn_seq.py",
+      "tests/unit/learn/__init__.py",
+      "tests/unit/learn/test_vocab.py",
+      "tests/unit/learn/test_stats.py",
+      "tests/unit/learn/test_seq.py",
+      "tests/unit/learn/test_learn_properties_stats.py",
+      "tests/unit/learn/test_worlds.py",
+      "tests/unit/learn/support/__init__.py",
+      "tests/unit/learn/support/worlds.py"
+    ],
+    "exit": 2,
+    "stdout": "tests\\unit\\learn\\test_seq.py:150: error: Expected `)`, found float  [syntax]\ntests\\unit\\learn\\test_seq.py:150: error: Simple statements must be separated by newlines or semicolons  [syntax]\ntests\\unit\\learn\\test_seq.py:151: error: Expected a statement  [syntax]\nFound 3 errors in 1 file (errors prevented further checking)\n",
+    "stderr": ""
+  }
+]

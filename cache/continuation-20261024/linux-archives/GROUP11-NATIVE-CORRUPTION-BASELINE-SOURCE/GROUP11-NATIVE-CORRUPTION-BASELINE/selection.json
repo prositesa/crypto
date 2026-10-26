@@ -1,0 +1,16 @@
+{
+  "head": "1b3604689de1fa65cd9566f4dd8a70c5e4a8e911",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\GROUP11-NATIVE-CORRUPTION-BASELINE-SOURCE\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "GROUP11-NATIVE-CORRUPTION-BASELINE",
+    "--",
+    "tests/unit/position/test_manager_runtime.py::test_corrupted_native_entry_is_not_rescued_by_official_json_serialization",
+    "tests/unit/position/test_manager_runtime.py::test_corrupted_native_event_revalidates_nested_values_before_commit"
+  ]
+}

@@ -1,0 +1,695 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/position/test_manager_runtime.py::test_corrupted_native_entry_is_not_rescued_by_official_json_serialization tests/unit/position/test_manager_runtime.py::test_corrupted_native_event_revalidates_nested_values_before_commit
+FFFF.FF                                                                  [100%]
+=================================== FAILURES ===================================
+_ test_corrupted_native_entry_is_not_rescued_by_official_json_serialization[origin] _
+
+field = 'origin'
+
+    @pytest.mark.parametrize("field", ["origin", "action", "venue", "stop_float"])
+    def test_corrupted_native_entry_is_not_rescued_by_official_json_serialization(field: str) -> None:
+        async def scenario() -> None:
+            manager, _, risk, execution, journal = _runtime()
+            trade = _trade()
+            if field == "stop_float":
+                assert trade.entry.protection is not None
+                assert trade.entry.protection.stop is not None
+                object.__setattr__(trade.entry.protection.stop, "trigger_price", 98.0)
+            else:
+                original = getattr(trade.entry, field)
+                object.__setattr__(trade.entry, field, original.value)
+            # Capture diagnostics as ordinary runtime warnings; rejecting a malformed
+            # native object must not depend on pytest's warnings-as-errors policy.
+            with (
+                warnings.catch_warnings(record=True),
+                pytest.raises((TypeError, ValueError), match=r"native|corrupt|decimal string"),
+            ):
+                await manager.open(trade)
+            assert not journal.writes
+            assert not risk.calls
+            assert not execution.calls
+    
+>       asyncio.run(scenario())
+
+tests/unit/position/test_manager_runtime.py:867: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/position/test_manager_runtime.py:862: in scenario
+    await manager.open(trade)
+src/trader/positions/manager.py:438: in open
+    trade = deepcopy(replace(trade))
+                     ^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:9: in __init__
+    ???
+src/trader/positions/manager.py:140: in __post_init__
+    entry = TradeIntent.model_validate(self.entry.model_dump(mode="json"))
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin='AI', strategy_version_id='brk_vol@v1.2#9f3a1c22', decision_id='dec...s=(), families=(), excluded_symbols=(), sides=(<PositionDirection.LONG: 'LONG'>,)), created_utc_ns=1759999999999999999)
+mode = 'json', include = None, exclude = None, context = None, by_alias = None
+exclude_unset = False, exclude_defaults = False, exclude_none = False
+exclude_computed_fields = False, round_trip = False, warnings = True
+fallback = None, serialize_as_any = False, polymorphic_serialization = None
+
+    def model_dump(
+        self,
+        *,
+        mode: Literal['json', 'python'] | str = 'python',
+        include: IncEx | None = None,
+        exclude: IncEx | None = None,
+        context: Any | None = None,
+        by_alias: bool | None = None,
+        exclude_unset: bool = False,
+        exclude_defaults: bool = False,
+        exclude_none: bool = False,
+        exclude_computed_fields: bool = False,
+        round_trip: bool = False,
+        warnings: bool | Literal['none', 'warn', 'error'] = True,
+        fallback: Callable[[Any], Any] | None = None,
+        serialize_as_any: bool = False,
+        polymorphic_serialization: bool | None = None,
+    ) -> dict[str, Any]:
+        """!!! abstract "Usage Documentation"
+            [`model_dump`](../concepts/serialization.md#python-mode)
+    
+        Generate a dictionary representation of the model, optionally specifying which fields to include or exclude.
+    
+        Args:
+            mode: The mode in which `to_python` should run.
+                If mode is 'json', the output will only contain JSON serializable types.
+                If mode is 'python', the output may contain non-JSON-serializable Python objects.
+            include: A set of fields to include in the output.
+            exclude: A set of fields to exclude from the output.
+            context: Additional context to pass to the serializer.
+            by_alias: Whether to use the field's alias in the dictionary key if defined.
+            exclude_unset: Whether to exclude fields that have not been explicitly set.
+            exclude_defaults: Whether to exclude fields that are set to their default value.
+            exclude_none: Whether to exclude fields that have a value of `None`.
+            exclude_computed_fields: Whether to exclude computed fields.
+                While this can be useful for round-tripping, it is usually recommended to use the dedicated
+                `round_trip` parameter instead.
+            round_trip: If True, dumped values should be valid as input for non-idempotent types such as Json[T].
+            warnings: How to handle serialization errors. False/"none" ignores them, True/"warn" logs errors,
+                "error" raises a [`PydanticSerializationError`][pydantic_core.PydanticSerializationError].
+            fallback: A function to call when an unknown value is encountered. If not provided,
+                a [`PydanticSerializationError`][pydantic_core.PydanticSerializationError] error is raised.
+            serialize_as_any: Whether to serialize fields with duck-typing serialization behavior.
+            polymorphic_serialization: Whether to use model and dataclass polymorphic serialization for this call.
+    
+        Returns:
+            A dictionary representation of the model.
+        """
+>       return self.__pydantic_serializer__.to_python(
+            self,
+            mode=mode,
+            by_alias=by_alias,
+            include=include,
+            exclude=exclude,
+            context=context,
+            exclude_unset=exclude_unset,
+            exclude_defaults=exclude_defaults,
+            exclude_none=exclude_none,
+            exclude_computed_fields=exclude_computed_fields,
+            round_trip=round_trip,
+            warnings=warnings,
+            fallback=fallback,
+            serialize_as_any=serialize_as_any,
+            polymorphic_serialization=polymorphic_serialization,
+        )
+E       UserWarning: Pydantic serializer warnings:
+E         PydanticSerializationUnexpectedValue(Expected `enum` - serialized value may not be as expected [field_name='origin', input_value='AI', input_type=str])
+
+/opt/venv/lib/python3.14/site-packages/pydantic/main.py:475: UserWarning
+_ test_corrupted_native_entry_is_not_rescued_by_official_json_serialization[action] _
+
+field = 'action'
+
+    @pytest.mark.parametrize("field", ["origin", "action", "venue", "stop_float"])
+    def test_corrupted_native_entry_is_not_rescued_by_official_json_serialization(field: str) -> None:
+        async def scenario() -> None:
+            manager, _, risk, execution, journal = _runtime()
+            trade = _trade()
+            if field == "stop_float":
+                assert trade.entry.protection is not None
+                assert trade.entry.protection.stop is not None
+                object.__setattr__(trade.entry.protection.stop, "trigger_price", 98.0)
+            else:
+                original = getattr(trade.entry, field)
+                object.__setattr__(trade.entry, field, original.value)
+            # Capture diagnostics as ordinary runtime warnings; rejecting a malformed
+            # native object must not depend on pytest's warnings-as-errors policy.
+            with (
+                warnings.catch_warnings(record=True),
+                pytest.raises((TypeError, ValueError), match=r"native|corrupt|decimal string"),
+            ):
+                await manager.open(trade)
+            assert not journal.writes
+            assert not risk.calls
+            assert not execution.calls
+    
+>       asyncio.run(scenario())
+
+tests/unit/position/test_manager_runtime.py:867: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/position/test_manager_runtime.py:862: in scenario
+    await manager.open(trade)
+src/trader/positions/manager.py:438: in open
+    trade = deepcopy(replace(trade))
+                     ^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:9: in __init__
+    ???
+src/trader/positions/manager.py:140: in __post_init__
+    entry = TradeIntent.model_validate(self.entry.model_dump(mode="json"))
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22...s=(), families=(), excluded_symbols=(), sides=(<PositionDirection.LONG: 'LONG'>,)), created_utc_ns=1759999999999999999)
+mode = 'json', include = None, exclude = None, context = None, by_alias = None
+exclude_unset = False, exclude_defaults = False, exclude_none = False
+exclude_computed_fields = False, round_trip = False, warnings = True
+fallback = None, serialize_as_any = False, polymorphic_serialization = None
+
+    def model_dump(
+        self,
+        *,
+        mode: Literal['json', 'python'] | str = 'python',
+        include: IncEx | None = None,
+        exclude: IncEx | None = None,
+        context: Any | None = None,
+        by_alias: bool | None = None,
+        exclude_unset: bool = False,
+        exclude_defaults: bool = False,
+        exclude_none: bool = False,
+        exclude_computed_fields: bool = False,
+        round_trip: bool = False,
+        warnings: bool | Literal['none', 'warn', 'error'] = True,
+        fallback: Callable[[Any], Any] | None = None,
+        serialize_as_any: bool = False,
+        polymorphic_serialization: bool | None = None,
+    ) -> dict[str, Any]:
+        """!!! abstract "Usage Documentation"
+            [`model_dump`](../concepts/serialization.md#python-mode)
+    
+        Generate a dictionary representation of the model, optionally specifying which fields to include or exclude.
+    
+        Args:
+            mode: The mode in which `to_python` should run.
+                If mode is 'json', the output will only contain JSON serializable types.
+                If mode is 'python', the output may contain non-JSON-serializable Python objects.
+            include: A set of fields to include in the output.
+            exclude: A set of fields to exclude from the output.
+            context: Additional context to pass to the serializer.
+            by_alias: Whether to use the field's alias in the dictionary key if defined.
+            exclude_unset: Whether to exclude fields that have not been explicitly set.
+            exclude_defaults: Whether to exclude fields that are set to their default value.
+            exclude_none: Whether to exclude fields that have a value of `None`.
+            exclude_computed_fields: Whether to exclude computed fields.
+                While this can be useful for round-tripping, it is usually recommended to use the dedicated
+                `round_trip` parameter instead.
+            round_trip: If True, dumped values should be valid as input for non-idempotent types such as Json[T].
+            warnings: How to handle serialization errors. False/"none" ignores them, True/"warn" logs errors,
+                "error" raises a [`PydanticSerializationError`][pydantic_core.PydanticSerializationError].
+            fallback: A function to call when an unknown value is encountered. If not provided,
+                a [`PydanticSerializationError`][pydantic_core.PydanticSerializationError] error is raised.
+            serialize_as_any: Whether to serialize fields with duck-typing serialization behavior.
+            polymorphic_serialization: Whether to use model and dataclass polymorphic serialization for this call.
+    
+        Returns:
+            A dictionary representation of the model.
+        """
+>       return self.__pydantic_serializer__.to_python(
+            self,
+            mode=mode,
+            by_alias=by_alias,
+            include=include,
+            exclude=exclude,
+            context=context,
+            exclude_unset=exclude_unset,
+            exclude_defaults=exclude_defaults,
+            exclude_none=exclude_none,
+            exclude_computed_fields=exclude_computed_fields,
+            round_trip=round_trip,
+            warnings=warnings,
+            fallback=fallback,
+            serialize_as_any=serialize_as_any,
+            polymorphic_serialization=polymorphic_serialization,
+        )
+E       UserWarning: Pydantic serializer warnings:
+E         PydanticSerializationUnexpectedValue(Expected `enum` - serialized value may not be as expected [field_name='action', input_value='ENTER_LONG', input_type=str])
+
+/opt/venv/lib/python3.14/site-packages/pydantic/main.py:475: UserWarning
+_ test_corrupted_native_entry_is_not_rescued_by_official_json_serialization[venue] _
+
+field = 'venue'
+
+    @pytest.mark.parametrize("field", ["origin", "action", "venue", "stop_float"])
+    def test_corrupted_native_entry_is_not_rescued_by_official_json_serialization(field: str) -> None:
+        async def scenario() -> None:
+            manager, _, risk, execution, journal = _runtime()
+            trade = _trade()
+            if field == "stop_float":
+                assert trade.entry.protection is not None
+                assert trade.entry.protection.stop is not None
+                object.__setattr__(trade.entry.protection.stop, "trigger_price", 98.0)
+            else:
+                original = getattr(trade.entry, field)
+                object.__setattr__(trade.entry, field, original.value)
+            # Capture diagnostics as ordinary runtime warnings; rejecting a malformed
+            # native object must not depend on pytest's warnings-as-errors policy.
+            with (
+                warnings.catch_warnings(record=True),
+                pytest.raises((TypeError, ValueError), match=r"native|corrupt|decimal string"),
+            ):
+                await manager.open(trade)
+            assert not journal.writes
+            assert not risk.calls
+            assert not execution.calls
+    
+>       asyncio.run(scenario())
+
+tests/unit/position/test_manager_runtime.py:867: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/position/test_manager_runtime.py:862: in scenario
+    await manager.open(trade)
+src/trader/positions/manager.py:438: in open
+    trade = deepcopy(replace(trade))
+                     ^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:9: in __init__
+    ???
+src/trader/positions/manager.py:140: in __post_init__
+    entry = TradeIntent.model_validate(self.entry.model_dump(mode="json"))
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22...s=(), families=(), excluded_symbols=(), sides=(<PositionDirection.LONG: 'LONG'>,)), created_utc_ns=1759999999999999999)
+mode = 'json', include = None, exclude = None, context = None, by_alias = None
+exclude_unset = False, exclude_defaults = False, exclude_none = False
+exclude_computed_fields = False, round_trip = False, warnings = True
+fallback = None, serialize_as_any = False, polymorphic_serialization = None
+
+    def model_dump(
+        self,
+        *,
+        mode: Literal['json', 'python'] | str = 'python',
+        include: IncEx | None = None,
+        exclude: IncEx | None = None,
+        context: Any | None = None,
+        by_alias: bool | None = None,
+        exclude_unset: bool = False,
+        exclude_defaults: bool = False,
+        exclude_none: bool = False,
+        exclude_computed_fields: bool = False,
+        round_trip: bool = False,
+        warnings: bool | Literal['none', 'warn', 'error'] = True,
+        fallback: Callable[[Any], Any] | None = None,
+        serialize_as_any: bool = False,
+        polymorphic_serialization: bool | None = None,
+    ) -> dict[str, Any]:
+        """!!! abstract "Usage Documentation"
+            [`model_dump`](../concepts/serialization.md#python-mode)
+    
+        Generate a dictionary representation of the model, optionally specifying which fields to include or exclude.
+    
+        Args:
+            mode: The mode in which `to_python` should run.
+                If mode is 'json', the output will only contain JSON serializable types.
+                If mode is 'python', the output may contain non-JSON-serializable Python objects.
+            include: A set of fields to include in the output.
+            exclude: A set of fields to exclude from the output.
+            context: Additional context to pass to the serializer.
+            by_alias: Whether to use the field's alias in the dictionary key if defined.
+            exclude_unset: Whether to exclude fields that have not been explicitly set.
+            exclude_defaults: Whether to exclude fields that are set to their default value.
+            exclude_none: Whether to exclude fields that have a value of `None`.
+            exclude_computed_fields: Whether to exclude computed fields.
+                While this can be useful for round-tripping, it is usually recommended to use the dedicated
+                `round_trip` parameter instead.
+            round_trip: If True, dumped values should be valid as input for non-idempotent types such as Json[T].
+            warnings: How to handle serialization errors. False/"none" ignores them, True/"warn" logs errors,
+                "error" raises a [`PydanticSerializationError`][pydantic_core.PydanticSerializationError].
+            fallback: A function to call when an unknown value is encountered. If not provided,
+                a [`PydanticSerializationError`][pydantic_core.PydanticSerializationError] error is raised.
+            serialize_as_any: Whether to serialize fields with duck-typing serialization behavior.
+            polymorphic_serialization: Whether to use model and dataclass polymorphic serialization for this call.
+    
+        Returns:
+            A dictionary representation of the model.
+        """
+>       return self.__pydantic_serializer__.to_python(
+            self,
+            mode=mode,
+            by_alias=by_alias,
+            include=include,
+            exclude=exclude,
+            context=context,
+            exclude_unset=exclude_unset,
+            exclude_defaults=exclude_defaults,
+            exclude_none=exclude_none,
+            exclude_computed_fields=exclude_computed_fields,
+            round_trip=round_trip,
+            warnings=warnings,
+            fallback=fallback,
+            serialize_as_any=serialize_as_any,
+            polymorphic_serialization=polymorphic_serialization,
+        )
+E       UserWarning: Pydantic serializer warnings:
+E         PydanticSerializationUnexpectedValue(Expected `enum` - serialized value may not be as expected [field_name='venue', input_value='USD_M', input_type=str])
+
+/opt/venv/lib/python3.14/site-packages/pydantic/main.py:475: UserWarning
+_ test_corrupted_native_entry_is_not_rescued_by_official_json_serialization[stop_float] _
+
+field = 'stop_float'
+
+    @pytest.mark.parametrize("field", ["origin", "action", "venue", "stop_float"])
+    def test_corrupted_native_entry_is_not_rescued_by_official_json_serialization(field: str) -> None:
+        async def scenario() -> None:
+            manager, _, risk, execution, journal = _runtime()
+            trade = _trade()
+            if field == "stop_float":
+                assert trade.entry.protection is not None
+                assert trade.entry.protection.stop is not None
+                object.__setattr__(trade.entry.protection.stop, "trigger_price", 98.0)
+            else:
+                original = getattr(trade.entry, field)
+                object.__setattr__(trade.entry, field, original.value)
+            # Capture diagnostics as ordinary runtime warnings; rejecting a malformed
+            # native object must not depend on pytest's warnings-as-errors policy.
+            with (
+                warnings.catch_warnings(record=True),
+                pytest.raises((TypeError, ValueError), match=r"native|corrupt|decimal string"),
+            ):
+                await manager.open(trade)
+            assert not journal.writes
+            assert not risk.calls
+            assert not execution.calls
+    
+>       asyncio.run(scenario())
+
+tests/unit/position/test_manager_runtime.py:867: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/position/test_manager_runtime.py:862: in scenario
+    await manager.open(trade)
+src/trader/positions/manager.py:438: in open
+    trade = deepcopy(replace(trade))
+                     ^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:9: in __init__
+    ???
+src/trader/positions/manager.py:140: in __post_init__
+    entry = TradeIntent.model_validate(self.entry.model_dump(mode="json"))
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = TradeIntent(book=<RiskBook.PAPER: 'PAPER'>, origin=<IntentOrigin.AI: 'AI'>, strategy_version_id='brk_vol@v1.2#9f3a1c22...s=(), families=(), excluded_symbols=(), sides=(<PositionDirection.LONG: 'LONG'>,)), created_utc_ns=1759999999999999999)
+mode = 'json', include = None, exclude = None, context = None, by_alias = None
+exclude_unset = False, exclude_defaults = False, exclude_none = False
+exclude_computed_fields = False, round_trip = False, warnings = True
+fallback = None, serialize_as_any = False, polymorphic_serialization = None
+
+    def model_dump(
+        self,
+        *,
+        mode: Literal['json', 'python'] | str = 'python',
+        include: IncEx | None = None,
+        exclude: IncEx | None = None,
+        context: Any | None = None,
+        by_alias: bool | None = None,
+        exclude_unset: bool = False,
+        exclude_defaults: bool = False,
+        exclude_none: bool = False,
+        exclude_computed_fields: bool = False,
+        round_trip: bool = False,
+        warnings: bool | Literal['none', 'warn', 'error'] = True,
+        fallback: Callable[[Any], Any] | None = None,
+        serialize_as_any: bool = False,
+        polymorphic_serialization: bool | None = None,
+    ) -> dict[str, Any]:
+        """!!! abstract "Usage Documentation"
+            [`model_dump`](../concepts/serialization.md#python-mode)
+    
+        Generate a dictionary representation of the model, optionally specifying which fields to include or exclude.
+    
+        Args:
+            mode: The mode in which `to_python` should run.
+                If mode is 'json', the output will only contain JSON serializable types.
+                If mode is 'python', the output may contain non-JSON-serializable Python objects.
+            include: A set of fields to include in the output.
+            exclude: A set of fields to exclude from the output.
+            context: Additional context to pass to the serializer.
+            by_alias: Whether to use the field's alias in the dictionary key if defined.
+            exclude_unset: Whether to exclude fields that have not been explicitly set.
+            exclude_defaults: Whether to exclude fields that are set to their default value.
+            exclude_none: Whether to exclude fields that have a value of `None`.
+            exclude_computed_fields: Whether to exclude computed fields.
+                While this can be useful for round-tripping, it is usually recommended to use the dedicated
+                `round_trip` parameter instead.
+            round_trip: If True, dumped values should be valid as input for non-idempotent types such as Json[T].
+            warnings: How to handle serialization errors. False/"none" ignores them, True/"warn" logs errors,
+                "error" raises a [`PydanticSerializationError`][pydantic_core.PydanticSerializationError].
+            fallback: A function to call when an unknown value is encountered. If not provided,
+                a [`PydanticSerializationError`][pydantic_core.PydanticSerializationError] error is raised.
+            serialize_as_any: Whether to serialize fields with duck-typing serialization behavior.
+            polymorphic_serialization: Whether to use model and dataclass polymorphic serialization for this call.
+    
+        Returns:
+            A dictionary representation of the model.
+        """
+>       return self.__pydantic_serializer__.to_python(
+            self,
+            mode=mode,
+            by_alias=by_alias,
+            include=include,
+            exclude=exclude,
+            context=context,
+            exclude_unset=exclude_unset,
+            exclude_defaults=exclude_defaults,
+            exclude_none=exclude_none,
+            exclude_computed_fields=exclude_computed_fields,
+            round_trip=round_trip,
+            warnings=warnings,
+            fallback=fallback,
+            serialize_as_any=serialize_as_any,
+            polymorphic_serialization=polymorphic_serialization,
+        )
+E       UserWarning: Pydantic serializer warnings:
+E         PydanticSerializationUnexpectedValue(Expected `decimal` - serialized value may not be as expected [field_name='trigger_price', input_value=98.0, input_type=float])
+
+/opt/venv/lib/python3.14/site-packages/pydantic/main.py:475: UserWarning
+_ test_corrupted_native_event_revalidates_nested_values_before_commit[invalidation_truth] _
+
+field = 'invalidation_truth'
+
+    @pytest.mark.parametrize("field", ["mark", "invalidation_truth", "review_action"])
+    def test_corrupted_native_event_revalidates_nested_values_before_commit(field: str) -> None:
+        async def scenario() -> None:
+            manager, _, risk, execution, journal = _runtime()
+            await manager.open(_trade())
+            event = _event()
+            if field == "mark":
+                object.__setattr__(event.facts, "mark", 102.5)
+            elif field == "invalidation_truth":
+                invalid = reading(Truth.TRUE, EvidenceKind.DATA)
+                event = replace(event, facts=replace(event.facts, invalidation=(invalid,)))
+                object.__setattr__(invalid, "truth", "TRUE")
+            else:
+                directive = ReviewDirective(
+                    action=ManageAction.REDUCE,
+                    category=ExitCategory.THESIS_INVALIDATED,
+                    state_ver=0,
+                    stop=None,
+                    reduce_fraction=D("0.3"),
+                )
+                event = replace(event, kind=EventKind.REVIEW, review=directive)
+                object.__setattr__(directive, "action", "REDUCE")
+            before = journal.rows[TRADE_ID]
+            with pytest.raises((TypeError, ValueError), match=r"native|corrupt|Decimal|Truth|action"):
+                await manager.handle(event)
+            assert journal.rows[TRADE_ID] == before
+            assert not risk.calls
+            assert not execution.calls
+    
+>       asyncio.run(scenario())
+
+tests/unit/position/test_manager_runtime.py:899: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def scenario() -> None:
+        manager, _, risk, execution, journal = _runtime()
+        await manager.open(_trade())
+        event = _event()
+        if field == "mark":
+            object.__setattr__(event.facts, "mark", 102.5)
+        elif field == "invalidation_truth":
+            invalid = reading(Truth.TRUE, EvidenceKind.DATA)
+            event = replace(event, facts=replace(event.facts, invalidation=(invalid,)))
+            object.__setattr__(invalid, "truth", "TRUE")
+        else:
+            directive = ReviewDirective(
+                action=ManageAction.REDUCE,
+                category=ExitCategory.THESIS_INVALIDATED,
+                state_ver=0,
+                stop=None,
+                reduce_fraction=D("0.3"),
+            )
+            event = replace(event, kind=EventKind.REVIEW, review=directive)
+            object.__setattr__(directive, "action", "REDUCE")
+        before = journal.rows[TRADE_ID]
+>       with pytest.raises((TypeError, ValueError), match=r"native|corrupt|Decimal|Truth|action"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE any of (TypeError, ValueError)
+
+tests/unit/position/test_manager_runtime.py:893: Failed
+_ test_corrupted_native_event_revalidates_nested_values_before_commit[review_action] _
+
+field = 'review_action'
+
+    @pytest.mark.parametrize("field", ["mark", "invalidation_truth", "review_action"])
+    def test_corrupted_native_event_revalidates_nested_values_before_commit(field: str) -> None:
+        async def scenario() -> None:
+            manager, _, risk, execution, journal = _runtime()
+            await manager.open(_trade())
+            event = _event()
+            if field == "mark":
+                object.__setattr__(event.facts, "mark", 102.5)
+            elif field == "invalidation_truth":
+                invalid = reading(Truth.TRUE, EvidenceKind.DATA)
+                event = replace(event, facts=replace(event.facts, invalidation=(invalid,)))
+                object.__setattr__(invalid, "truth", "TRUE")
+            else:
+                directive = ReviewDirective(
+                    action=ManageAction.REDUCE,
+                    category=ExitCategory.THESIS_INVALIDATED,
+                    state_ver=0,
+                    stop=None,
+                    reduce_fraction=D("0.3"),
+                )
+                event = replace(event, kind=EventKind.REVIEW, review=directive)
+                object.__setattr__(directive, "action", "REDUCE")
+            before = journal.rows[TRADE_ID]
+            with pytest.raises((TypeError, ValueError), match=r"native|corrupt|Decimal|Truth|action"):
+                await manager.handle(event)
+            assert journal.rows[TRADE_ID] == before
+            assert not risk.calls
+            assert not execution.calls
+    
+>       asyncio.run(scenario())
+
+tests/unit/position/test_manager_runtime.py:899: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def scenario() -> None:
+        manager, _, risk, execution, journal = _runtime()
+        await manager.open(_trade())
+        event = _event()
+        if field == "mark":
+            object.__setattr__(event.facts, "mark", 102.5)
+        elif field == "invalidation_truth":
+            invalid = reading(Truth.TRUE, EvidenceKind.DATA)
+            event = replace(event, facts=replace(event.facts, invalidation=(invalid,)))
+            object.__setattr__(invalid, "truth", "TRUE")
+        else:
+            directive = ReviewDirective(
+                action=ManageAction.REDUCE,
+                category=ExitCategory.THESIS_INVALIDATED,
+                state_ver=0,
+                stop=None,
+                reduce_fraction=D("0.3"),
+            )
+            event = replace(event, kind=EventKind.REVIEW, review=directive)
+            object.__setattr__(directive, "action", "REDUCE")
+        before = journal.rows[TRADE_ID]
+>       with pytest.raises((TypeError, ValueError), match=r"native|corrupt|Decimal|Truth|action"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE any of (TypeError, ValueError)
+
+tests/unit/position/test_manager_runtime.py:893: Failed
+=========================== short test summary info ============================
+FAILED tests/unit/position/test_manager_runtime.py::test_corrupted_native_entry_is_not_rescued_by_official_json_serialization[origin]
+FAILED tests/unit/position/test_manager_runtime.py::test_corrupted_native_entry_is_not_rescued_by_official_json_serialization[action]
+FAILED tests/unit/position/test_manager_runtime.py::test_corrupted_native_entry_is_not_rescued_by_official_json_serialization[venue]
+FAILED tests/unit/position/test_manager_runtime.py::test_corrupted_native_entry_is_not_rescued_by_official_json_serialization[stop_float]
+FAILED tests/unit/position/test_manager_runtime.py::test_corrupted_native_event_revalidates_nested_values_before_commit[invalidation_truth]
+FAILED tests/unit/position/test_manager_runtime.py::test_corrupted_native_event_revalidates_nested_values_before_commit[review_action]
+6 failed, 1 passed in 1.17s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T21:44:35.678916+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 95804, "steps": {"snapshot": {"exit": 0, "seconds": 18.1, "tail": "{\"files\": 1474, \"directories\": 154, \"skipped\": 0}", "files": 1474, "directories": 154, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 2.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 6, "passed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/position/test_manager_runtime.py::test_corrupted_native_entry_is_not_rescued_by_official_json_serialization[origin]", "kind": "failed", "fingerprint": "d995a0b41e677fa1bedb16343c3eb42cce1fbeacc672e81eff44b485aa57cef3", "lines": ["E       UserWarning: Pydantic serializer warnings:", "E         PydanticSerializationUnexpectedValue(Expected `enum` - serialized value may not be as expected [field_name='origin', input_value='AI', input_type=str])"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_corrupted_native_entry_is_not_rescued_by_official_json_serialization[action]", "kind": "failed", "fingerprint": "2b4b7090da5562ee98b1d05e9cdbd5a5d166cb23e2f526b676bc27418178bf7f", "lines": ["E       UserWarning: Pydantic serializer warnings:", "E         PydanticSerializationUnexpectedValue(Expected `enum` - serialized value may not be as expected [field_name='action', input_value='ENTER_LONG', input_type=str])"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_corrupted_native_entry_is_not_rescued_by_official_json_serialization[venue]", "kind": "failed", "fingerprint": "f45b9f05c1b2b20fa1a902f614076c19b3de8e944c3f74b253840fb984299241", "lines": ["E       UserWarning: Pydantic serializer warnings:", "E         PydanticSerializationUnexpectedValue(Expected `enum` - serialized value may not be as expected [field_name='venue', input_value='USD_M', input_type=str])"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_corrupted_native_entry_is_not_rescued_by_official_json_serialization[stop_float]", "kind": "failed", "fingerprint": "833a4eea6a42bc56425be28b2b55887eaed8d33dc187e784d6bc965d31ad4c95", "lines": ["E       UserWarning: Pydantic serializer warnings:", "E         PydanticSerializationUnexpectedValue(Expected `decimal` - serialized value may not be as expected [field_name='trigger_price', input_value=98.0, input_type=float])"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_corrupted_native_event_revalidates_nested_values_before_commit[invalidation_truth]", "kind": "failed", "fingerprint": "5c56846a08eb9e63642a50a35aaed74dd305d7bb7b80814a7c4a8f056d559dba", "lines": ["E       Failed: DID NOT RAISE any of (TypeError, ValueError)"]}, {"id": "tests/unit/position/test_manager_runtime.py::test_corrupted_native_event_revalidates_nested_values_before_commit[review_action]", "kind": "failed", "fingerprint": "5c56846a08eb9e63642a50a35aaed74dd305d7bb7b80814a7c4a8f056d559dba", "lines": ["E       Failed: DID NOT RAISE any of (TypeError, ValueError)"]}], "skips": {}}}}}

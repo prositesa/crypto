@@ -420,6 +420,20 @@ def replace_request_side(request: AlgoRequest, side: Side) -> AlgoRequest:
     return AlgoRequest.model_validate(request.model_copy(update={"side": side}), strict=True)
 
 
+def _entry_quote_matches(approved: ApprovedOrderIntent, facts: PlanFacts, price: Decimal) -> bool:
+    crossing = (
+        price >= facts.best_opposite if approved.side is Side.BUY else price <= facts.best_opposite
+    )
+    if approved.time_in_force is TimeInForce.GTX and approved.order_kind is not OrderKind.MARKET:
+        return not crossing
+    if approved.order_kind is OrderKind.MARKET or approved.time_in_force in {
+        TimeInForce.IOC,
+        TimeInForce.FOK,
+    }:
+        return crossing
+    return True
+
+
 def _dispatch_price(
     approved: ApprovedOrderIntent,
     spec: InstrumentRiskSpec,
@@ -449,14 +463,14 @@ def _dispatch_price(
         if approved.entry_price is not None:
             price = min(price, approved.entry_price)
         price = _rounded(price, spec.tick, up=False)
-        if facts.best_opposite > price or price < lower:
+        if price < lower or not _entry_quote_matches(approved, facts, price):
             return Refusal(RiskCode.EXCESSIVE_SLIPPAGE)
     else:
         price = max(cap, lower, worst)
         if approved.entry_price is not None:
             price = max(price, approved.entry_price)
         price = _rounded(price, spec.tick, up=True)
-        if facts.best_opposite < price or price > upper:
+        if price > upper or not _entry_quote_matches(approved, facts, price):
             return Refusal(RiskCode.EXCESSIVE_SLIPPAGE)
     return price
 
@@ -588,6 +602,10 @@ def _build_protection(
         owned.scope,
     ) or (spec.key, spec.family) != (owned.key, owned.family):
         raise ValueError("E2_PROTECTION_BINDING_MISMATCH")
+    if position.signed_quantity == 0 or (
+        (position.signed_quantity > 0) != (owned.entry_side is Side.BUY)
+    ):
+        raise ValueError("E2_PROTECTION_DIRECTION_MISMATCH")
     seen: set[tuple[str, str]] = set()
     quantity = Decimal(0)
     for raw in fills:
@@ -600,6 +618,7 @@ def _build_protection(
                 Ownership.OWN,
             )
             or fill.client_id not in owned.entry_client_ids
+            or fill.side is not owned.entry_side
             or (fill.order_id, fill.trade_id) in seen
         ):
             raise ValueError("E2_INVALID_PROTECTION_FILL")

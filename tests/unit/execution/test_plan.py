@@ -126,7 +126,10 @@ def test_entry_retains_sealed_native_approval_and_builds_bound_envelope() -> Non
 @pytest.mark.parametrize("tif", [TimeInForce.GTC, TimeInForce.GTX])
 def test_post_only_is_never_coerced_to_gtd(tif: TimeInForce) -> None:
     native = approval().model_copy(update={"time_in_force": tif}).sealed()
-    result = plan.plan_dispatch(native, make_spec(), facts(native))
+    inputs = facts(native)
+    if tif is TimeInForce.GTX:
+        inputs = replace(inputs, best_opposite=inputs.best_opposite + make_spec().tick)
+    result = plan.plan_dispatch(native, make_spec(), inputs)
     assert isinstance(result, plan.DispatchPlan)
     if tif is TimeInForce.GTX:
         assert result.request.tif is Tif.GTX
@@ -453,3 +456,33 @@ def test_resting_entry_can_wait_inside_the_opposite_quote(side: Side, tif: TimeI
     assert result.request.price == original.entry_price
     assert result.request.tif is (Tif.GTX if tif is TimeInForce.GTX else Tif.GTD)
     assert result.request.quantity == native.quantity
+
+
+@pytest.mark.parametrize("side", [Side.BUY, Side.SELL])
+@pytest.mark.parametrize("crossing", [False, True], ids=["equal_quote", "crossing_quote"])
+def test_post_only_refuses_equal_and_crossing_opposite_quote(side: Side, crossing: bool) -> None:
+    original = approval()
+    assert original.entry_price is not None
+    assert original.provenance is not None
+    trigger = original.stop.trigger_price if side is Side.BUY else D(84_000)
+    native = ApprovedOrderIntent.model_validate(
+        original.model_copy(
+            update={
+                "side": side,
+                "time_in_force": TimeInForce.GTX,
+                "stop": original.stop.model_copy(update={"trigger_price": trigger}),
+                "provenance": original.provenance.model_copy(update={"declared_stop": trigger}),
+            }
+        )
+    ).sealed()
+    opposite = original.entry_price
+    if crossing:
+        opposite += -make_spec().tick if side is Side.BUY else make_spec().tick
+    inputs = replace(
+        facts(native),
+        best_opposite=opposite,
+        liquidation_price=D(80_000) if side is Side.BUY else D(90_000),
+    )
+    assert plan.plan_dispatch(native, make_spec(), inputs) == plan.Refusal(
+        RiskCode.EXCESSIVE_SLIPPAGE
+    )

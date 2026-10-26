@@ -24,6 +24,7 @@ from trader_domain.exchange_models import (
     DECIMAL_MAX_EXPONENT,
     AlgoStatus,
     OrderStatus,
+    PositionDirection,
     Side,
 )
 from trader_domain.exec_ids import OWN_CLIENT_ID_RE, DispatchKey, DispatchPurpose, Ownership
@@ -1974,6 +1975,59 @@ def _intent_expired(record: IntentRecord, now: int) -> bool:
     )
 
 
+def _approved_protection_request(
+    approval: ApprovedProtectionIntent, request: PlannedRequest
+) -> bool:
+    if not isinstance(request, AlgoRequest) or not _safety_request(request):
+        return False
+    side = Side.SELL if approval.position_side is PositionDirection.LONG else Side.BUY
+    if request.side is not side or request.price_protect:
+        return False
+    if request.algo_type.value == approval.stop.order_type:
+        return (
+            request.trigger_price == approval.stop.trigger_price
+            and request.working_type is approval.stop.working_type
+            and request.close_position is approval.stop.close_position
+            and request.quantity == approval.stop.quantity
+            and request.reduce_only is not approval.stop.close_position
+        )
+    return (
+        request.algo_type.value == "TAKE_PROFIT_MARKET"
+        and request.reduce_only
+        and not request.close_position
+        and request.working_type is approval.stop.working_type
+        and any(
+            request.trigger_price == level.trigger_price and request.quantity == level.quantity
+            for level in approval.take_profits
+        )
+    )
+
+
+def _intent_request_authorized(
+    record: IntentRecord, request: PlannedRequest, recheck: RiskVerdict
+) -> bool:
+    if recheck.effect is RiskIntentEffect.RISK_REDUCING:
+        return _safety_request(request)
+    approval = record.approval
+    if approval is None:
+        return False
+    approval.verify()
+    if isinstance(approval, ApprovedOrderIntent):
+        return (
+            isinstance(request, OrderRequest)
+            and recheck.management_action is None
+            and not request.reduce_only
+            and request.side is approval.side
+            and recheck.approved_quantity is not None
+            and request.quantity <= min(approval.quantity, recheck.approved_quantity)
+        )
+    return (
+        recheck.management_action is approval.action
+        and recheck.approved_quantity == approval.held_quantity
+        and _approved_protection_request(approval, request)
+    )
+
+
 def _intent_dispatch(
     record: IntentRecord, evidence: IntentDispatchEvidence
 ) -> tuple[IntentRecord, tuple[IntentEffectKind | RiskCode, ...]]:
@@ -2012,29 +2066,17 @@ def _intent_dispatch(
             != (record.intent_id, record.scope.book, record.scope.segment)
             or recheck.limit_set_hash != record.verdict.limit_set_hash
             or recheck.inputs_hash != record.verdict.inputs_hash
+            or recheck.effect is not record.verdict.effect
+            or recheck.management_action is not record.verdict.management_action
         )
         if stale or changed or recheck.dry_run or recheck.decision is VerdictDecision.REJECTED:
             return replace(record, state=IntentState.REJECTED), (
                 IntentEffectKind.RELEASE_RESERVATION,
             )
-        if (
-            isinstance(request, OrderRequest)
-            and not request.reduce_only
-            and (recheck.approved_quantity is None or request.quantity > recheck.approved_quantity)
-        ):
+        if not _intent_request_authorized(record, request, recheck):
             return replace(record, state=IntentState.REJECTED), (
                 IntentEffectKind.RELEASE_RESERVATION,
             )
-        approval = record.approval
-        if approval is not None:
-            approval.verify()
-            if type(approval) is ApprovedOrderIntent and (
-                type(request) is not OrderRequest
-                or request.side is not approval.side
-                or request.quantity > approval.quantity
-                or request.reduce_only
-            ):
-                raise ValueError("E2_PLAN_EXCEEDS_APPROVAL")
     return replace(
         record, state=IntentState.DISPATCHED, dispatch_keys=(request.dispatch_key,), request=request
     ), (IntentEffectKind.DISPATCH_RECORDED,)
@@ -2126,6 +2168,24 @@ def _protection_read[T](
     return _result(read.result)
 
 
+def _unique_protection_algos(rows: tuple[VenueAlgo, ...]) -> tuple[VenueAlgo, ...] | None:
+    by_id: dict[str, VenueAlgo] = {}
+    by_client: dict[str, VenueAlgo] = {}
+    unique = []
+    for row in rows:
+        previous = by_id.get(row.algo_id)
+        alias = None if row.client_id is None else by_client.get(row.client_id)
+        if previous is not None or alias is not None:
+            if (previous is not None and previous != row) or (alias is not None and alias != row):
+                return None
+            continue
+        by_id[row.algo_id] = row
+        if row.client_id is not None:
+            by_client[row.client_id] = row
+        unique.append(row)
+    return tuple(unique)
+
+
 def _protection_snapshots(
     evidence: ProtectionEvidence,
     scope: VenueScope,
@@ -2161,7 +2221,10 @@ def _protection_snapshots(
     for row in bound_rows:
         if (row.scope, row.key, row.family) != (scope, key, family):
             raise ValueError("E2_PROTECTION_BINDING_MISMATCH")
-    return position, orders, algos
+    unique_algos = _unique_protection_algos(algos)
+    if unique_algos is None:
+        return None
+    return position, orders, unique_algos
 
 
 def _position_cover(
@@ -2569,7 +2632,9 @@ def _trade_flat(
     )
     if record.state in {TradeState.CLOSING, TradeState.UNKNOWN} or empty_entry:
         return replace(updated, state=TradeState.CLOSED), (TradeEffectKind.TRADE_COMPLETED,)
-    return replace(updated, state=TradeState.UNKNOWN), (TradeEffectKind.VERIFY,)
+    return replace(updated, state=TradeState.UNKNOWN, protection_verified_mono_ns=None), (
+        TradeEffectKind.VERIFY,
+    )
 
 
 def _trade_close_matches(record: TradeRecord, close: VenueOrder | None) -> bool:
@@ -2628,6 +2693,11 @@ def _trade_reconcile(
         record.stop,
         0 if minimum is None else minimum,
     )
+    position = facts.position.result.snapshot
+    if status in {ProtectionReadState.PROTECTED, ProtectionReadState.UNPROTECTED} and (
+        position is None or (position.signed_quantity > 0) != (record.entry_side is Side.BUY)
+    ):
+        status = ProtectionReadState.UNKNOWN
     updated = replace(record, last_reconcile_mono_ns=facts.observed_mono_ns)
     if record.state is TradeState.OPEN_PROTECTED and status is ProtectionReadState.UNPROTECTED:
         rows = facts.algos.result.snapshot
@@ -2650,7 +2720,9 @@ def _trade_reconcile(
                         protection_verified_mono_ns=None,
                     ), (TradeEffectKind.VERIFY,)
     if status is ProtectionReadState.UNKNOWN:
-        return replace(updated, state=TradeState.UNKNOWN), (TradeEffectKind.VERIFY,)
+        return replace(updated, state=TradeState.UNKNOWN, protection_verified_mono_ns=None), (
+            TradeEffectKind.VERIFY,
+        )
     if status is ProtectionReadState.FLAT:
         return _trade_flat(record, updated, evidence)
     if status is ProtectionReadState.PROTECTED:
@@ -2695,14 +2767,19 @@ def _trade_adjust(
             if request.side is not record.entry_side or not request.client_id.startswith("add"):
                 raise ValueError("E2_ADD_BINDING_MISMATCH")
             clients = tuple(dict.fromkeys((*record.entry_client_ids, request.client_id)))
-            return replace(record, state=TradeState.ADJUSTING, entry_client_ids=clients), ()
+            return replace(
+                record,
+                state=TradeState.ADJUSTING,
+                entry_client_ids=clients,
+                protection_verified_mono_ns=None,
+            ), ()
         if request.side is record.entry_side:
             raise ValueError("E2_REDUCE_BINDING_MISMATCH")
-        return replace(record, state=TradeState.ADJUSTING), ()
+        return replace(record, state=TradeState.ADJUSTING, protection_verified_mono_ns=None), ()
     if request.side is record.entry_side or not (request.reduce_only or request.close_position):
         raise ValueError("E2_PROTECTION_COMMAND_MISMATCH")
     if request.algo_type.value != "STOP_MARKET":
-        return replace(record, state=TradeState.ADJUSTING), ()
+        return replace(record, state=TradeState.ADJUSTING, protection_verified_mono_ns=None), ()
     trigger = request.trigger_price
     if trigger is None or request.working_type.value != "MARK_PRICE" or request.price_protect:
         raise ValueError("E2_PROTECTION_COMMAND_MISMATCH")
@@ -2734,7 +2811,9 @@ def _trade_adjust(
         ),
         strict=True,
     )
-    return replace(record, state=TradeState.ADJUSTING, stop=stop), ()
+    return replace(
+        record, state=TradeState.ADJUSTING, stop=stop, protection_verified_mono_ns=None
+    ), ()
 
 
 def _trade_command(
@@ -2744,7 +2823,9 @@ def _trade_command(
     if evidence.action is TradeAction.UNCERTAIN:
         if evidence.request is not None:
             raise ValueError("E2_INVALID_TRADE_COMMAND")
-        return replace(record, state=TradeState.UNKNOWN), (TradeEffectKind.VERIFY,)
+        return replace(record, state=TradeState.UNKNOWN, protection_verified_mono_ns=None), (
+            TradeEffectKind.VERIFY,
+        )
     request = evidence.request
     if not isinstance(request, (OrderRequest, AlgoRequest)) or (request.scope, request.key) != (
         record.scope,

@@ -41,9 +41,6 @@ MAX_BUILD_SECONDS: Final = 300
 _PAIR_SIZE: Final = 2
 _SOURCE_DENIED: Final = frozenset({".git", ".cache", ".venv", "_wf", "__pycache__", ".env"})
 _PIN: Final = re.compile(r"([A-Za-z0-9_.-]+)==([0-9][A-Za-z0-9.!+_]*)")
-_DIST: Final = re.compile(
-    r"([A-Za-z0-9_.-]+)==([0-9][A-Za-z0-9.!+_]*)(?:\s*;\s*extra\s*==\s*[\"']([A-Za-z0-9_.-]+)[\"'])?"
-)
 
 
 def _source_path(name: str) -> str:
@@ -214,6 +211,10 @@ def project_of(snapshot: Snapshot) -> Project:
     except (UnicodeError, ValueError, RecursionError):
         raise rm.BundleError("bundle source project metadata refused") from None
     project, build = _object(config.get("project")), _object(config.get("build-system"))
+    if "backend-path" in build and (
+        type(build["backend-path"]) is not list or build["backend-path"]
+    ):
+        raise rm.BundleError("bundle in-tree build backend refused")
     if build.get("build-backend") != "setuptools.build_meta":
         raise rm.BundleError("bundle build backend refused")
     pins = _strings(build.get("requires"))
@@ -247,17 +248,7 @@ def project_of(snapshot: Snapshot) -> Project:
 
 
 def _metadata_requirements(message: Message) -> frozenset[tuple[str, str, str | None]]:
-    rows: list[str] = message.get_all("Requires-Dist", [])
-    result = set()
-    for row in rows:
-        match = _DIST.fullmatch(row)
-        if match is None:
-            raise rm.BundleError("bundle wheel dependency metadata refused")
-        extra = None if match[3] is None else rm.canonical_name(match[3])
-        result.add((rm.canonical_name(match[1]), rm.release_version(match[2]), extra))
-    if len(rows) != len(result):
-        raise rm.BundleError("bundle duplicate wheel dependency metadata")
-    return frozenset(result)
+    return rm.metadata_requirements(message)
 
 
 class _EntryParser(configparser.ConfigParser):
@@ -342,6 +333,7 @@ def pack_bundle(
         spec.source,
     ):
         raise rm.BundleError("bundle source specification refused")
+    rm.require_runtime_pins(metadata.requirements, rm.parse_lock(lock))
     dependencies = tuple(_artifact(name, data) for name, data in sorted(wheels.items()))
     manifest = rm.Manifest(
         spec, _artifact(rm.LOCK_NAME, lock), _artifact(project[0], project[1]), dependencies

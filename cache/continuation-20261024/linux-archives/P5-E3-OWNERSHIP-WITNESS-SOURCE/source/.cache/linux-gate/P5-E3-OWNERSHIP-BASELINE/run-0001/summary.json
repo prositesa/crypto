@@ -1,0 +1,63 @@
+{
+ "label": "P5-E3-OWNERSHIP-BASELINE",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/recon/test_decisions.py::test_foreign_position_liquidation_drift_never_proposes_reduction",
+  "failed: tests/unit/recon/test_decisions.py::test_account_projection_never_attributes_mismatched_active_trade"
+ ],
+ "started_utc": "2026-10-26T16:40:50.375239+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 94652,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 11.7,
+   "tail": "{\"files\": 1439, \"directories\": 147, \"skipped\": 0}",
+   "files": 1439,
+   "directories": 147,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 2
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/recon/test_decisions.py::test_foreign_position_liquidation_drift_never_proposes_reduction",
+      "kind": "failed",
+      "fingerprint": "b970e892bd4a41bca5be2ab3ef378f488c2ac55ba111ed29022a57726091c61d",
+      "lines": [
+       "E       assert not True",
+       "E        +  where True = any(<generator object test_foreign_position_liquidation_drift_never_proposes_reduction.<locals>.<genexpr> at 0x?>)"
+      ]
+     },
+     {
+      "id": "tests/unit/recon/test_decisions.py::test_account_projection_never_attributes_mismatched_active_trade",
+      "kind": "failed",
+      "fingerprint": "cbae4103edf2fa45c020b61e841fa49c2e05a8d462f2fd695b93f6e44cffe987",
+      "lines": [
+       "E           AssertionError: assert 'trd_00000000000000000000000000' is None",
+       "E            +  where 'trd_00000000000000000000000000' = HeldPosition(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('1'), entry_price=Decimal('100'), liquidation_price=Decimal('50'), margin_type=<MarginType.ISOLATED: 'ISOLATED'>, leverage=2, isolated_wallet=Decimal('25'), margin_asset='USDT', stop_price=None, trade_ref='trd_000"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

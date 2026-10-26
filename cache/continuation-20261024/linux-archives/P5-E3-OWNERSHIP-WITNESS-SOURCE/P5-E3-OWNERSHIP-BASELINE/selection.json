@@ -1,0 +1,18 @@
+{
+  "head": "761d0aa2321e71c4755c92a866ea44380545799c",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P5-E3-OWNERSHIP-WITNESS-SOURCE\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P5-E3-OWNERSHIP-BASELINE",
+    "--",
+    "tests/unit/recon/test_decisions.py::test_unknown_permissions_do_not_void_live_but_funds_access_does",
+    "tests/unit/recon/test_decisions.py::test_d13_known_trade_denial_never_becomes_matching_permissions",
+    "tests/unit/recon/test_decisions.py::test_foreign_position_liquidation_drift_never_proposes_reduction",
+    "tests/unit/recon/test_decisions.py::test_account_projection_never_attributes_mismatched_active_trade"
+  ]
+}

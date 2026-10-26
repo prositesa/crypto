@@ -1,0 +1,70 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/recon/test_decisions.py::test_unknown_permissions_do_not_void_live_but_funds_access_does tests/unit/recon/test_decisions.py::test_d13_known_trade_denial_never_becomes_matching_permissions tests/unit/recon/test_decisions.py::test_foreign_position_liquidation_drift_never_proposes_reduction tests/unit/recon/test_decisions.py::test_account_projection_never_attributes_mismatched_active_trade
+..FF                                                                     [100%]
+=================================== FAILURES ===================================
+_______ test_foreign_position_liquidation_drift_never_proposes_reduction _______
+
+    def test_foreign_position_liquidation_drift_never_proposes_reduction() -> None:
+        """P1: equal cached/actual quantity is not evidence that Core owns exposure."""
+        actual = f.held(signed_quantity=D(1), mark_price=D(100), liquidation_price=D(60))
+        liq = recon.LiquidationFact(native.scope(), f.KEY, D(50), D("0.5"), D("0.5"))
+        read = f.read(
+            segments=(
+                f.packet(positions=f.capture((actual,))),
+                f.packet(scope=native.scope(ContractVenue.COIN_M)),
+            )
+        )
+        foreign = f.local(
+            positions=(actual,), trades=(), journal_clients=frozenset(), liquidation=(liq,)
+        )
+        result = recon.compare(foreign, read)
+        assert any(
+            v.rule is recon.DriftRule.D4 and v.kind is recon.ReconKind.DRIFT for v in result.verdicts
+        )
+>       assert not any(a.kind is recon.RepairKind.LIQ_REDUCE for a in result.actions)
+E       assert not True
+E        +  where True = any(<generator object test_foreign_position_liquidation_drift_never_proposes_reduction.<locals>.<genexpr> at 0x746c47c07b90>)
+
+tests/unit/recon/test_decisions.py:340: AssertionError
+_______ test_account_projection_never_attributes_mismatched_active_trade _______
+
+    def test_account_projection_never_attributes_mismatched_active_trade() -> None:
+        """P2: full native scope/key/journal binding still needs family, side and current size."""
+        actual = f.held()
+        read = protected_read()
+        active = replace(trade(), filled_quantity=D(1))
+        mismatches = (
+            replace(active, entry_side=Side.SELL),
+            replace(active, filled_quantity=D(2)),
+            replace(active, family=ContractFamily.QUARTERLY_DELIVERY),
+            replace(active, filled_quantity=D(0)),
+        )
+        for unrelated in mismatches:
+            local = f.local(
+                positions=(actual,), trades=(unrelated,), journal_clients=frozenset({f.binding()})
+            )
+            result = recon.build_account_state(
+                local,
+                read,
+                projection(read, positions=(projection_fact(),)),
+                recon.compare(local, read),
+            )
+            assert result.account is not None
+            assert result.account.positions[0].quantity == D(1)
+            assert result.account.positions[0].isolated_wallet == D(25)
+>           assert result.account.positions[0].trade_ref is None
+E           AssertionError: assert 'trd_00000000000000000000000000' is None
+E            +  where 'trd_00000000000000000000000000' = HeldPosition(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('1'), entry_price=Decimal('100'), liquidation_price=Decimal('50'), margin_type=<MarginType.ISOLATED: 'ISOLATED'>, leverage=2, isolated_wallet=Decimal('25'), margin_asset='USDT', stop_price=None, trade_ref='trd_00000000000000000000000000').trade_ref
+
+tests/unit/recon/test_decisions.py:387: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/recon/test_decisions.py::test_foreign_position_liquidation_drift_never_proposes_reduction
+FAILED tests/unit/recon/test_decisions.py::test_account_projection_never_attributes_mismatched_active_trade
+2 failed, 2 passed in 1.31s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T16:40:50.375239+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 94652, "steps": {"snapshot": {"exit": 0, "seconds": 11.7, "tail": "{\"files\": 1439, \"directories\": 147, \"skipped\": 0}", "files": 1439, "directories": 147, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 2}, "deselected": 0, "failures": [{"id": "tests/unit/recon/test_decisions.py::test_foreign_position_liquidation_drift_never_proposes_reduction", "kind": "failed", "fingerprint": "b970e892bd4a41bca5be2ab3ef378f488c2ac55ba111ed29022a57726091c61d", "lines": ["E       assert not True", "E        +  where True = any(<generator object test_foreign_position_liquidation_drift_never_proposes_reduction.<locals>.<genexpr> at 0x?>)"]}, {"id": "tests/unit/recon/test_decisions.py::test_account_projection_never_attributes_mismatched_active_trade", "kind": "failed", "fingerprint": "cbae4103edf2fa45c020b61e841fa49c2e05a8d462f2fd695b93f6e44cffe987", "lines": ["E           AssertionError: assert 'trd_00000000000000000000000000' is None", "E            +  where 'trd_00000000000000000000000000' = HeldPosition(symbol='BTCUSDT', venue=<ContractVenue.USD_M: 'USD_M'>, direction=<PositionDirection.LONG: 'LONG'>, quantity=Decimal('1'), entry_price=Decimal('100'), liquidation_price=Decimal('50'), margin_type=<MarginType.ISOLATED: 'ISOLATED'>, leverage=2, isolated_wallet=Decimal('25'), margin_asset='USDT', stop_price=None, trade_ref='trd_000"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/recon/test_decisions.py::test_foreign_position_liquidation_drift_never_proposes_reduction
+  - failed: tests/unit/recon/test_decisions.py::test_account_projection_never_attributes_mismatched_active_trade
+RED P5-E3-OWNERSHIP-BASELINE: pytest-B: 3 finding(s)

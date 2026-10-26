@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "document": ".cache/si-design/PLAN.md task SI1 and section 4.5 (GR-1); 6.A section 2 (his values, proposed defaults, not financial advice); f_v of KRAKEN is read from data/allowlist/kraken.json constants.F_V (one source per venue)",
+  "values": {
+    "RISK_PER_TRADE": "0.10",
+    "DAILY_LOSS": "0.20",
+    "DRAWDOWN_FLATTEN": "0.25",
+    "DRAWDOWN_REST_S": "86400",
+    "TOTAL_LOSS": "0.40",
+    "LEVERAGE": "50",
+    "LIQ_BUFFER_MULT": "3",
+    "FAST_DAILY_LOSS": "0.10",
+    "OPEN_POSITIONS": "10",
+    "MARGIN_MODE": "ISOLATED"
+  },
+  "guard": {
+    "gap_budget": true
+  },
+  "f_v": {
+    "BINANCE": "0.0006",
+    "BYBIT": "0.0006",
+    "OKX": "0.0006"
+  },
+  "slippage_allowance": "0.002",
+  "m_min": "0.005",
+  "band_tol": {
+    "min_bps": "5",
+    "min_ticks": 2
+  }
+}

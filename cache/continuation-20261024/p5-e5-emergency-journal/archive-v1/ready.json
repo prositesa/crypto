@@ -1,0 +1,61 @@
+{
+  "scope": "Archive SOURCE/STATIC only; no native success yet",
+  "pins": {
+    "src/trader/admin/audit/replay.py": "b42effb87bf115295d79bed73777fb3af8602756938c92b4226458f7d70d37a9",
+    "src/trader/execution/ejournal.py": "c4184010c6ae73e1aba82d4665d1c9383d92a17edb2db7c0102f748819b2b9ed",
+    "tests/unit/execution/test_ej_replay.py": "f9f6eb7f39af5578bc15401a7742fd38216c909e41daa5fcfd6f946fe250fd91"
+  },
+  "static": [
+    {
+      "name": "ruff",
+      "exit": 0,
+      "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+    },
+    {
+      "name": "format",
+      "exit": 0,
+      "sha256": "81e0708af79a682467b0ecbd3453a0a33cfcbbe2812201b4d4f405f78ded2976"
+    },
+    {
+      "name": "mypy",
+      "exit": 0,
+      "sha256": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24"
+    }
+  ],
+  "proof_sha256": "b6e3fc8ac38800d4fdcf20dc0b44d52b6ea5765d2b08ab921c0bd72996e28bd2",
+  "candidate_new_functions": 13,
+  "native_runs": 0,
+  "selectors": [
+    "tests/unit/execution/test_ej_replay.py::test_actual_archive_closes_chain_readonly_and_is_idempotent_without_replaying_a_send",
+    "tests/unit/execution/test_ej_replay.py::test_torn_original_is_durable_readonly_before_only_its_incomplete_tail_is_replaced",
+    "tests/unit/execution/test_ej_replay.py::test_capture_fsync_failure_refuses_before_touching_original_tail",
+    "tests/unit/execution/test_ej_replay.py::test_capture_audit_failure_keeps_raw_artifact_and_original_before_marker",
+    "tests/unit/execution/test_ej_replay.py::test_marker_fsync_failure_has_no_archive_receipt_and_resumes_from_real_sql_lineage",
+    "tests/unit/execution/test_ej_replay.py::test_actual_copy_and_archive_publish_interruptions_resume_without_overwriting_foreign_files",
+    "tests/unit/execution/test_ej_replay.py::test_archive_collision_preserves_foreign_target_and_source",
+    "tests/unit/execution/test_ej_replay.py::test_archive_refuses_the_current_boot_without_reading_or_claiming_it_merged",
+    "tests/unit/execution/test_ej_replay.py::test_expired_owned_archives_prune_on_later_run_but_never_unknown_or_current_files",
+    "tests/unit/execution/test_ej_replay.py::test_tampered_or_unexplained_missing_archive_never_becomes_a_pruned_receipt",
+    "tests/unit/execution/test_ej_replay.py::test_empty_boot_files_with_identical_bytes_do_not_collide_in_sql_archive_identity",
+    "tests/unit/execution/test_ej_replay.py::test_archive_resumes_a_fresh_copy_without_removing_an_unknown_pending_name",
+    "tests/unit/execution/test_ej_replay.py::test_physical_writer_leaves_bounded_space_for_real_merged_line_after_record_limit",
+    "tests/unit/execution/test_ejournal.py::test_reserve_and_mark_sent_are_real_fsynced_chain_before_a_send_witness",
+    "tests/unit/execution/test_ejournal.py::test_preallocated_spare_is_adopted_when_new_active_allocation_is_full",
+    "tests/unit/execution/test_ejournal.py::test_short_writes_are_completed_before_a_successful_reservation",
+    "tests/unit/execution/test_ej_replay.py::test_merge_twice_is_idempotent_in_real_sql_and_keeps_original_source_immutable",
+    "tests/unit/execution/test_ej_replay.py::test_torn_final_row_is_not_a_chain_break_and_last_durable_mark_sent_survives",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+    "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+    "tests/architecture/test_tripwires.py::test_no_float_in_a_money_field",
+    "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+    "tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src"
+  ],
+  "not_done": [
+    "first new archive/fault/retention native",
+    "E5 fullRC-C01 capture+settings transaction",
+    "actual Recovery/native query/entry gate and Notify composition",
+    "ARM/mutations/full required gates/integratedreview/merge/deploy/fullphase5"
+  ]
+}

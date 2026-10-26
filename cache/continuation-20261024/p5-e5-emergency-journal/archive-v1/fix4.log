@@ -1,0 +1,99 @@
+line-too-long: Line too long (124 > 100)
+   --> tests\unit\execution\test_ej_replay.py:541:101
+    |
+541 | def test_archive_resumes_a_fresh_copy_without_removing_an_unknown_pending_name(tmp_path: Path, owner: WriterThread) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^
+542 |     source(tmp_path);directory=tmp_path/"emergency";original=tear_source(directory)
+543 |     archiver=archive(directory,owner)
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ej_replay.py:542:21
+    |
+541 | def test_archive_resumes_a_fresh_copy_without_removing_an_unknown_pending_name(tmp_path: Path, owner: WriterThread) -> None:
+542 |     source(tmp_path);directory=tmp_path/"emergency";original=tear_source(directory)
+    |                     ^
+543 |     archiver=archive(directory,owner)
+544 |     unknown=directory/"archive"/(".copy-"+hashlib.sha256(original).hexdigest()[:16]+"-0-1.pending")
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ej_replay.py:542:52
+    |
+541 | def test_archive_resumes_a_fresh_copy_without_removing_an_unknown_pending_name(tmp_path: Path, owner: WriterThread) -> None:
+542 |     source(tmp_path);directory=tmp_path/"emergency";original=tear_source(directory)
+    |                                                    ^
+543 |     archiver=archive(directory,owner)
+544 |     unknown=directory/"archive"/(".copy-"+hashlib.sha256(original).hexdigest()[:16]+"-0-1.pending")
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ej_replay.py:545:50
+    |
+543 |     archiver=archive(directory,owner)
+544 |     unknown=directory/"archive"/(".copy-"+hashlib.sha256(original).hexdigest()[:16]+"-0-1.pending")
+545 |     unknown.write_bytes(b"unknown old operation");unknown.chmod(0o600)
+    |                                                  ^
+546 |     try:
+547 |         receipt=archiver.finish("boot-one.ejl")
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\execution\test_ej_replay.py:551:12
+    |
+549 |         assert (directory/"archive"/receipt.raw_artifact).read_bytes()==original
+550 |         assert unknown.read_bytes()==b"unknown old operation"
+551 |     finally:archiver.close()
+    |            ^
+
+line-too-long: Line too long (131 > 100)
+   --> tests\unit\execution\test_ej_replay.py:554:101
+    |
+554 | def test_physical_writer_leaves_bounded_space_for_real_merged_line_after_record_limit(tmp_path: Path, owner: WriterThread) -> None:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+555 |     directory=private_directory(tmp_path)
+556 |     capacity=1024*1024
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ej_replay.py:565:36
+    |
+563 |     data=row.encode()+b"\n"+bytes(capacity-end)
+564 |     assert len(data)==capacity
+565 |     target=directory/"boot-one.ejl";target.write_bytes(data);target.chmod(0o600)
+    |                                    ^
+566 |     journal=physical(directory)
+567 |     try:
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> tests\unit\execution\test_ej_replay.py:565:61
+    |
+563 |     data=row.encode()+b"\n"+bytes(capacity-end)
+564 |     assert len(data)==capacity
+565 |     target=directory/"boot-one.ejl";target.write_bytes(data);target.chmod(0o600)
+    |                                                             ^
+566 |     journal=physical(directory)
+567 |     try:
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\execution\test_ej_replay.py:571:12
+    |
+569 |             journal.reserve(safety_record())
+570 |         assert journal.read_bytes()==data
+571 |     finally:journal.close()
+    |            ^
+572 |     archiver=archive(directory,owner)
+573 |     try:
+    |
+
+multiple-statements-on-one-line-colon: Multiple statements on one line (colon)
+   --> tests\unit\execution\test_ej_replay.py:579:12
+    |
+577 |         assert len(checked.rows)==2
+578 |         assert json.loads(checked.rows[-1].payload)["state"]=="MERGED"
+579 |     finally:archiver.close()
+    |            ^
+
+Found 11 errors (1 fixed, 10 remaining).

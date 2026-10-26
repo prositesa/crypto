@@ -1,0 +1,58 @@
+{
+  "pins": {
+    "src/trader/admin/audit/replay.py": "b42effb87bf115295d79bed73777fb3af8602756938c92b4226458f7d70d37a9",
+    "src/trader/execution/ejournal.py": "c4184010c6ae73e1aba82d4665d1c9383d92a17edb2db7c0102f748819b2b9ed",
+    "tests/unit/execution/test_ej_replay.py": "f9f6eb7f39af5578bc15401a7742fd38216c909e41daa5fcfd6f946fe250fd91"
+  },
+  "baseline": "cf48be8b28e4587e236d36a022c4101109c4a225",
+  "old_replay_class_AST_exact": true,
+  "all_old_test_and_fixture_functions_AST_exact": true,
+  "new_test_functions": [
+    "test_actual_archive_closes_chain_readonly_and_is_idempotent_without_replaying_a_send",
+    "test_torn_original_is_durable_readonly_before_only_its_incomplete_tail_is_replaced",
+    "test_capture_fsync_failure_refuses_before_touching_original_tail",
+    "test_capture_audit_failure_keeps_raw_artifact_and_original_before_marker",
+    "test_marker_fsync_failure_has_no_archive_receipt_and_resumes_from_real_sql_lineage",
+    "test_actual_copy_and_archive_publish_interruptions_resume_without_overwriting_foreign_files",
+    "test_archive_collision_preserves_foreign_target_and_source",
+    "test_archive_refuses_the_current_boot_without_reading_or_claiming_it_merged",
+    "test_expired_owned_archives_prune_on_later_run_but_never_unknown_or_current_files",
+    "test_tampered_or_unexplained_missing_archive_never_becomes_a_pruned_receipt",
+    "test_empty_boot_files_with_identical_bytes_do_not_collide_in_sql_archive_identity",
+    "test_archive_resumes_a_fresh_copy_without_removing_an_unknown_pending_name",
+    "test_physical_writer_leaves_bounded_space_for_real_merged_line_after_record_limit"
+  ],
+  "original_L0_codec_parser_kind_enum_untouched": true,
+  "all_other_product_files_exact_cf48": true,
+  "engineering_interpretation": {
+    "source": "ROOT approved SC9.2 step2+5 engineering clarification 2026-10-27, not new user decision",
+    "ordered_requirements": [
+      "classify only explicit incomplete nondurable last tail using unchanged public verifier",
+      "copy complete raw preallocated bytes, fsync readonly artifact and parent, then audit capture",
+      "verify/merge actualSQL+audithead beforeSTATEpayloadMERGED",
+      "validprefix bytes/hash/order never change; only incomplete tail may be replaced",
+      "unknown/copy/audit/space/IO/lineage failure refuses, no guessed outcome or gate authority"
+    ],
+    "marker_headroom_bytes": 4096,
+    "headroom_is": "closed-format resource bound not a new config/default; public-physical boundary witness uses independent4096 literal",
+    "trust_limit": "Private actual owner/mode/nofollow/inode plus existing flock excludes cooperative or other-UID writers; hostile Core/root mutation outside that identity boundary is not proven contained"
+  },
+  "static": [
+    {
+      "name": "ruff",
+      "exit": 0,
+      "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0"
+    },
+    {
+      "name": "format",
+      "exit": 0,
+      "sha256": "81e0708af79a682467b0ecbd3453a0a33cfcbbe2812201b4d4f405f78ded2976"
+    },
+    {
+      "name": "mypy",
+      "exit": 0,
+      "sha256": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24"
+    }
+  ],
+  "native_runs": 0
+}

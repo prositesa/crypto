@@ -1,0 +1,74 @@
+{
+  "primary_observed_local_date": "2026-10-27",
+  "paper": {
+    "url": "https://arxiv.org/pdf/2010.09686v7",
+    "version": "2010.09686v7, paperPDF2022-08-29; publishedJRSS-Bdoi10.1093/jrsssb/qkad009",
+    "evidence": "PDFpage10(0-based9),Theorem2,eq13-15; actualtextlines599-689",
+    "formula_match": "predictable lambda from past variance; variance prediction term uses previous mean; regularized variance update uses current mean. Exact sourceplan5.5 matches these positions."
+  },
+  "one_sided_qualification": "Derived for [0,1] streams with conditional mean <=m: nonnegative lambda makes M_t(m) decrease in m; same composite-null monotonicity. Not a guarantee for arbitrary dependent/unconditional-mean streams. Producer assumptions remain unestablished by parsing or hashes.",
+  "elond": {
+    "url": "https://proceedings.mlr.press/v238/xu24a/xu24a.pdf",
+    "evidence": "PDFpage5(0-based4),Theorem1 and level definition; gamma_j=1/(j(j+1)) is project choice",
+    "scope": "dependence across valid e-values; does not make invalid within-stream e-values valid"
+  },
+  "oracle": "stdlib Fraction only; log uses140-term atanh rational series after power2range reduction; no product imports or shared implementation. This vector stays atlambda=.75, adaptation independentlytested later. Outputs rounded1e-12 with90digitDecimalconversion only.",
+  "trace": [
+    {
+      "t": 1,
+      "x": "0",
+      "lambda": "0.750000000000",
+      "mean_after": "0.250000000000",
+      "variance_after": "0.156250000000",
+      "log_e": "-0.534073590280",
+      "penalty": "0.159073590280",
+      "weighted_sum": "0E-12",
+      "weight_sum": "0.750000000000"
+    },
+    {
+      "t": 2,
+      "x": "1",
+      "lambda": "0.750000000000",
+      "mean_after": "0.500000000000",
+      "variance_after": "0.187500000000",
+      "log_e": "-0.516989168410",
+      "penalty": "0.516989168410",
+      "weighted_sum": "0.750000000000",
+      "weight_sum": "1.500000000000"
+    },
+    {
+      "t": 3,
+      "x": "1/4",
+      "lambda": "0.750000000000",
+      "mean_after": "0.437500000000",
+      "variance_after": "0.149414062500",
+      "log_e": "-0.744257565980",
+      "penalty": "0.556757565980",
+      "weighted_sum": "0.937500000000",
+      "weight_sum": "2.250000000000"
+    },
+    {
+      "t": 4,
+      "x": "3/4",
+      "lambda": "0.750000000000",
+      "mean_after": "0.500000000000",
+      "variance_after": "0.132031250000",
+      "log_e": "-0.618895687183",
+      "penalty": "0.618895687183",
+      "weighted_sum": "1.500000000000",
+      "weight_sum": "3.000000000000"
+    },
+    {
+      "t": 5,
+      "x": "1/2",
+      "lambda": "0.750000000000",
+      "mean_after": "0.500000000000",
+      "variance_after": "0.110026041667",
+      "log_e": "-0.618895687183",
+      "penalty": "0.618895687183",
+      "weighted_sum": "1.875000000000",
+      "weight_sum": "3.750000000000"
+    }
+  ],
+  "other_requirements": "LEARN_CTXprec34ROUND_HALF_EVEN; fatal arithmetic traps; quantum1e-12 beforecomparison/hash; unknowninputsnever0; noauthority/configwriter; LE0ClassS ROOTdependencyOPEN"
+}

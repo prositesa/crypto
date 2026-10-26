@@ -1,0 +1,85 @@
+{
+ "label": "L9-WRAPPER-FD3-BASELINE",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/deploy/test_image_supervisor.py::test_wrapper_owned_fifo_survives_native_exec_when_fd3_is_free_or_occupied[False]",
+  "failed: tests/unit/deploy/test_image_supervisor.py::test_wrapper_owned_fifo_survives_native_exec_when_fd3_is_free_or_occupied[True]"
+ ],
+ "started_utc": "2026-10-26T23:25:19.276521+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 67076,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 16.1,
+   "tail": "{\"files\": 1490, \"directories\": 154, \"skipped\": 0}",
+   "files": 1490,
+   "directories": 154,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.1,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/deploy/test_image_supervisor.py::test_wrapper_owned_fifo_survives_native_exec_when_fd3_is_free_or_occupied[False]",
+      "kind": "failed",
+      "fingerprint": "391ddfb92d320e713ef0f28f876869a37c4badc95411ac650364acc0fb79eed2",
+      "lines": [
+       "E       AssertionError: Traceback (most recent call last):",
+       "E           File \"<string>\", line N, in <module>",
+       "E             image.execute_wrapper(k, 'vault', release, ('vault', 'status'))",
+       "E             ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "E           File \"/work/deploy/router/supervisor_image.py\", line N, in execute_wrapper",
+       "E             descriptor = keys.pipe(uid=CORE_UID)",
+       "E           File \"/work/deploy/router/supervisor.py\", line N, in pipe",
+       "E             os.fchown(reader, uid, uid)",
+       "E             ~~~~~~~~~^^^^^^^^^^^^^^^^^^",
+       "E         PermissionError: [Errno 1] Operation not permitted",
+       "E",
+       "E       assert 1 == 0",
+       "E        +  where 1 = CompletedProcess(args=('/opt/venv/bin/python', '-I', '-c', '\\nimport os, sys\\nfrom pathlib import Path\\nfrom types import SimpleNamespace\\nsys.path.insert(0, sys.argv[1])\\nfrom deploy.router import supervisor as kernel\\nfrom deploy.router import supervisor_image as image\\nrelease = Path(sys.argv[2])\\n(release / \\'venv/bin\\').mkdir(parents=True, mode=0o755)\\nif sys.argv[3] == "
+      ]
+     },
+     {
+      "id": "tests/unit/deploy/test_image_supervisor.py::test_wrapper_owned_fifo_survives_native_exec_when_fd3_is_free_or_occupied[True]",
+      "kind": "failed",
+      "fingerprint": "d7320e6086fa11ed9fd18c6198ccadd0cd37319e15e5e99829f695f486f0b1a7",
+      "lines": [
+       "E       AssertionError: Traceback (most recent call last):",
+       "E           File \"<string>\", line N, in <module>",
+       "E             image.execute_wrapper(k, 'vault', release, ('vault', 'status'))",
+       "E             ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+       "E           File \"/work/deploy/router/supervisor_image.py\", line N, in execute_wrapper",
+       "E             descriptor = keys.pipe(uid=CORE_UID)",
+       "E           File \"/work/deploy/router/supervisor.py\", line N, in pipe",
+       "E             os.fchown(reader, uid, uid)",
+       "E             ~~~~~~~~~^^^^^^^^^^^^^^^^^^",
+       "E         PermissionError: [Errno 1] Operation not permitted",
+       "E",
+       "E       assert 1 == 0",
+       "E        +  where 1 = CompletedProcess(args=('/opt/venv/bin/python', '-I', '-c', '\\nimport os, sys\\nfrom pathlib import Path\\nfrom types import SimpleNamespace\\nsys.path.insert(0, sys.argv[1])\\nfrom deploy.router import supervisor as kernel\\nfrom deploy.router import supervisor_image as image\\nrelease = Path(sys.argv[2])\\n(release / \\'venv/bin\\').mkdir(parents=True, mode=0o755)\\nif sys.argv[3] == "
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

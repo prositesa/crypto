@@ -1,0 +1,17 @@
+{
+  "claimed_before_source": [
+    "7aa979e86",
+    "8a8723565"
+  ],
+  "source": [
+    "src/trader/plans/review.py",
+    "tests/unit/position/test_review_due.py"
+  ],
+  "normative": "canonical .cache/p10-design/PLAN.md OP17:2099-2135",
+  "API": "ReviewDue.observe/notice/run_once/drain/acknowledge_alert; injected corrected Clock + CAS/outbox store + prepare/call validated producer + idempotent delivery sink",
+  "source_cursor": "one ordered Core outbox sequence across observe/notice; stale/replayed source events have no effect",
+  "wire": "local ReviewPurpose is budget classification only. No new Role/CallPurpose/schema; real ReviewV1/MANAGE factory/producer remains Root group6 responsibility and capability REFUSED until supported",
+  "binding": "persist batch/actual prepared request+pack+sha+deadline before call; match reply identity, current open trade/version, deadline; never wait before code exits",
+  "budget": "one batch per book covers all current open positions; FAST first, event dedupe30min perposition, configurable interval/maxdaily from actual keys, reserve quota before uncertain calls; no automatic provider retry",
+  "durability": "existing E4 journal adapter required; no database opener, no provider or network implementation"
+}

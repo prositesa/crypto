@@ -1,0 +1,44 @@
+[
+  {
+    "command": [
+      "ruff",
+      "check",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\parallel-phases-7-10\\group6-runtime\\pack-persistence-v1\\ruff-cache",
+      "src/trader/sys/service/brain_packs.py",
+      "src/trader/sys/service/brain.py",
+      "tests/unit/brain/test_pack_store.py"
+    ],
+    "exit": 1,
+    "stdout": "typing-only-standard-library-import: Move standard library import `pathlib.Path` into a type-checking block\n  --> src\\trader\\sys\\service\\brain_packs.py:17:21\n   |\n15 | import stat\n16 | from dataclasses import dataclass\n17 | from pathlib import Path\n   |                     ^^^^\n18 | from typing import TYPE_CHECKING\n   |\nhelp: Move into type-checking block\n\nraise-within-try: Abstract `raise` to an inner function\n  --> src\\trader\\sys\\service\\brain_packs.py:80:17\n   |\n78 |         try:\n79 |             if not directory.is_absolute() or directory.resolve(strict=True) != directory:\n80 |                 raise PackStoreError\n   |                 ^^^^^^^^^^^^^^^^^^^^\n81 |             fd = os.open(directory, _DIRECTORY)\n82 |             self._fd = fd\n   |\n\ncomplex-structure: `put` is too complex (13 > 12)\n   --> src\\trader\\sys\\service\\brain_packs.py:182:9\n    |\n180 |         os.unlink(name, dir_fd=self._fd)\n181 |\n182 |     def put(self, pack: EvidencePack) -> StoredPack:\n    |         ^^^\n183 |         if type(pack) is not EvidencePack:\n184 |             raise PackStoreError\n    |\n\ntoo-many-branches: Too many branches (14 > 12)\n   --> src\\trader\\sys\\service\\brain_packs.py:182:9\n    |\n180 |         os.unlink(name, dir_fd=self._fd)\n181 |\n182 |     def put(self, pack: EvidencePack) -> StoredPack:\n    |         ^^^\n183 |         if type(pack) is not EvidencePack:\n184 |             raise PackStoreError\n    |\n\ntoo-many-statements: Too many statements (61 > 50)\n   --> src\\trader\\sys\\service\\brain_packs.py:182:9\n    |\n180 |         os.unlink(name, dir_fd=self._fd)\n181 |\n182 |     def put(self, pack: EvidencePack) -> StoredPack:\n    |         ^^^\n183 |         if type(pack) is not EvidencePack:\n184 |             raise PackStoreError\n    |\n\nsuppressible-exception: Use `contextlib.suppress(FileExistsError)` instead of `try`-`except`-`pass`\n   --> src\\trader\\sys\\service\\brain_packs.py:226:17\n    |\n224 |                       os.close(descriptor)\n225 |                   self._current()\n226 | /                 try:\n227 | |                     os.link(\n228 | |                         temp,\n229 | |                         name,\n230 | |                         src_dir_fd=directory,\n231 | |                         dst_dir_fd=directory,\n232 | |                         follow_symlinks=False,\n233 | |                     )\n234 | |                 except FileExistsError:\n235 | |                     pass\n    | |________________________^\n236 |                   self._partial(*partial)\n237 |                   partial = None\n    |\nhelp: Replace `try`-`except`-`pass` with `with contextlib.suppress(FileExistsError): ...`\n\nnon-self-return-type: `__enter__` methods in classes like `PackStore` usually return `self` at runtime\n   --> src\\trader\\sys\\service\\brain_packs.py:261:9\n    |\n259 |             os.close(descriptor)\n260 |\n261 |     def __enter__(self) -> PackStore:\n    |         ^^^^^^^^^\n262 |         return self\n    |\nhelp: Use `Self` as return type\n\nunused-import: [*] `trader_domain.brain_pack.EvidencePack` imported but unused\n  --> tests\\unit\\brain\\test_pack_store.py:19:54\n   |\n17 | from trader.sys.service.brain import BrainService\n18 | from trader.sys.service.server import BrainServer\n19 | from trader_domain.brain_pack import MAX_PACK_BYTES, EvidencePack, pack_bytes\n   |                                                      ^^^^^^^^^^^^\n20 | from trader_domain.clock import ManualClock\n   |\nhelp: Remove unused import: `trader_domain.brain_pack.EvidencePack`\n   |\n18 | from trader.sys.service.server import BrainServer\n   - from trader_domain.brain_pack import MAX_PACK_BYTES, EvidencePack, pack_bytes\n19 + from trader_domain.brain_pack import MAX_PACK_BYTES, pack_bytes\n20 | from trader_domain.clock import ManualClock\n   |\n\nFound 8 errors.\n[*] 1 fixable with the `--fix` option (3 hidden fixes can be enabled with the `--unsafe-fixes` option).\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "ruff",
+      "format",
+      "--check",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\parallel-phases-7-10\\group6-runtime\\pack-persistence-v1\\ruff-cache",
+      "src/trader/sys/service/brain_packs.py",
+      "src/trader/sys/service/brain.py",
+      "tests/unit/brain/test_pack_store.py"
+    ],
+    "exit": 0,
+    "stdout": "3 files already formatted\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "mypy",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\parallel-phases-7-10\\group6-runtime\\pack-persistence-v1\\mypy-cache",
+      "src/trader/sys/service/brain_packs.py",
+      "src/trader/sys/service/brain.py",
+      "tests/unit/brain/test_pack_store.py"
+    ],
+    "exit": 1,
+    "stdout": "tests\\unit\\brain\\test_pack_store.py:42: error: Argument 1 to \"pack_bytes\" has incompatible type \"EvidencePack | None\"; expected \"EvidencePack\"  [arg-type]\nFound 1 error in 1 file (checked 3 source files)\n",
+    "stderr": ""
+  }
+]

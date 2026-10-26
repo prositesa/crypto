@@ -1,0 +1,121 @@
+{
+  "status": "STATIC_GREEN_NATIVE_PENDING",
+  "baseline": {
+    "head": "c07c3c9be837649f644d90e5856fdb7d883a6700",
+    "before_sha256": "d01b0b128bc7368cf7b21925dd1605ada4e010f72f2a5c6834517a87043b7bbc",
+    "B8qualified39": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\parallel-phases-7-10\\group6-runtime\\pack-builder-v1\\native-qualified.json",
+    "B7qualified77": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\parallel-phases-7-10\\group6-runtime\\brain-assembly-v1\\native-qualified.json"
+  },
+  "owned_pins": {
+    "src/trader/sys/service/brain_packs.py": "b441a0ca6fa3f24f6a8a7286b1d218a3ea913dcf5e118577471138a1e38c7b98",
+    "src/trader/sys/service/brain.py": "c8b4994297e2dd8055df3f935901e1f37e703a54d94eed6ae05ed7c69308aee8",
+    "tests/unit/brain/test_pack_store.py": "2add2ce8b8e6df5b0f8f192cf526bc32b30b8cccc714631a11fc0c991b274d95"
+  },
+  "held19_prior_paths": {
+    "src/trader/agent/brain/budget.py": "867fc9fc32ac57b81680eb4ef77938173586f7422ac2bba722fb44eab6478ecc",
+    "src/trader/agent/brain/runtime.py": "20bd223268f2efa6474d1727a51e28ae3bc630411692c7adec160f24a51d6f72",
+    "src/trader/agent/brain/settings.py": "5990fc78d3d08429aefe4b6bd5ba6485b2cf923ef1661c0dd2c85ce75a43f39c",
+    "src/trader/sys/service/app.py": "9fdc2d902ec9133555d84052091c51544634ad67b093ef935f58e78d0047bf77",
+    "src/trader/sys/service/server.py": "c873dcdd475ac3ea699973022d3dbf51933ce4d9b46dff25e822202209ab4a10",
+    "src/trader_domain/brain_records.py": "2d33d5f3b6e805c2849c27b57f2729e8153d3a65ec0a33aa04b21df4e04983ff",
+    "src/trader/config/brain_keys.py": "cc82e145ef0795c75f559b4917037afc4ad887e3c8f517210e5dc4b6ae97f71d",
+    "src/trader/config/keys.py": "9a2d5f0994305b8dc2fef5563cc548ce3cafd7e6573df31bfa69974858e089a5",
+    "tests/unit/brain/test_budget.py": "c3bfd1baa596a6684990d8a3573e4a6a3015bb280d2c999b6a3c996259b7ba9f",
+    "tests/unit/brain/test_runtime.py": "641b54720c2a146e06cb1c3c0f4361455ba31f987ba55858e28c1b3128f1e949",
+    "tests/unit/brain/test_link_server.py": "57edde6b3cac872c8dbc9f0be12d28808e75fb8427f3bd0d05a4f7852660ab14",
+    "tests/unit/brain/record_builders.py": "86531efa23dca493e1d6c5f65462058341575cca72eb4cc50dc027ad27e2502e",
+    "tests/unit/brain/test_records.py": "22630172eee48100dffaa5de25e927b16979e04914ab31ee92ae138c9ce52092",
+    "tests/unit/config/test_brain_keys.py": "c88aa2cadb8afd32f5791ec535780f103fb6951437e901325ffe7181d32986a1",
+    "tests/unit/config/test_properties.py": "de1fb5cd6e43e0c07169312a654fb781c734e94d13b358eef0982ed92e2c31b7",
+    "tests/unit/service/test_app.py": "f65df6e1f00d4380d924f0c763717048e445c0adb71f4c6579d30dc889e76063",
+    "src/trader/agent/brain/pack.py": "05a2e2fb3191d18786a0a9f9afeb514d8b1158cf7e95d297da0c8dd090968d96",
+    "src/trader/sys/service/brain_market.py": "9cfa0a03acb8c06481166f07f423d8cc571a568038fb41ac5cb42b26e04a5e52",
+    "tests/unit/brain/test_pack_builder.py": "bb913cf13a42e6730b90a38f53ccd1aed5c427b1bf2d831970954f94de3cc10d"
+  },
+  "whole_module_inverse_outside_changed_defs": {
+    "qualified_changes": [
+      "BrainService",
+      "production_brain"
+    ],
+    "held_definitions": [
+      "BrainFactory",
+      "BrainLog",
+      "BrainServicePort",
+      "_native_group",
+      "_private_child",
+      "_value",
+      "bind_market",
+      "snapshot"
+    ]
+  },
+  "static": [
+    {
+      "command": [
+        "ruff",
+        "check",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\parallel-phases-7-10\\group6-runtime\\pack-persistence-v1\\ruff-cache",
+        "src/trader/sys/service/brain_packs.py",
+        "src/trader/sys/service/brain.py",
+        "tests/unit/brain/test_pack_store.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "ruff",
+        "format",
+        "--check",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\parallel-phases-7-10\\group6-runtime\\pack-persistence-v1\\ruff-cache",
+        "src/trader/sys/service/brain_packs.py",
+        "src/trader/sys/service/brain.py",
+        "tests/unit/brain/test_pack_store.py"
+      ],
+      "exit": 0,
+      "stdout": "3 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "mypy",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\parallel-phases-7-10\\group6-runtime\\pack-persistence-v1\\mypy-cache",
+        "src/trader/sys/service/brain_packs.py",
+        "src/trader/sys/service/brain.py",
+        "tests/unit/brain/test_pack_store.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 3 source files\n",
+      "stderr": ""
+    }
+  ],
+  "pytest_reserved_request": false,
+  "qualification": [
+    "No mutation of B7 runtime/budget/wire/record models or B8 producer/adapter/config. All19 other prior owned files exact.",
+    "BrainService constructor receives actual PackStore only from production factory; build_pack returns a pack only after actual put() file+directoryfsync. Standalone PackBuilder still produces semantic DATA only.",
+    "BrainService and production factory failure/close paths release actual directory flock plus existing journal owner; default packsNone remains explicit capability refusal.",
+    "New tests use native UID/current owner for FD mechanics. Two factory tests explicitly substitute Core UID/group checks; they do not prove IMAGE/CoreUID1001/brainrun readiness.",
+    "Content identity is pack.content_sha256; file SHA separately covers full canonical JSON. Only market-only/self_reviewNone packs are persisted; no account/secret section.",
+    "Existing final objects are read/validated then compared, never replaced or repaired. Private directory descriptor, inode, owner,0600/nlink1/size/canonical JSON/hashes verified; partial cleanup checks own inode.",
+    "Directory fsync uncertainty retains published bytes with no ack and latches owner. Reopen verifies bytes and must sync before a fresh ack; not a disk power-loss acceptance campaign."
+  ],
+  "selectors": [
+    "tests/unit/brain/test_pack_store.py",
+    "tests/unit/brain/test_pack_builder.py::test_privileged_bridge_uses_actual_hub_and_unknown_feed_is_not_green",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+    "tests/architecture/test_tripwires.py::test_no_float_in_a_money_field",
+    "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+    "tests/architecture/test_process_boundaries.py::test_every_import_respects_the_process_boundaries",
+    "tests/architecture/test_import_contracts.py::test_the_real_tree_keeps_every_contract"
+  ],
+  "unmet": [
+    "Retention/partial-file maintenance and full disk/power-loss acceptance remain open.",
+    "Actual exchange-clock cycle/routing/pool/prediction/label/score runtime remains open.",
+    "B7 admin/settings materialization/core.sock brain verbs remain open; SI6 charter/authority and B10 release/IMAGE claims stay REFUSED/unproven.",
+    "No providers/sign-in/paidcalls/router/deploy/fullphaseacceptance."
+  ]
+}

@@ -16,6 +16,7 @@ import pytest
 from tests.conftest import PROJECT_ROOT
 from trader.config import ConfigError, IssueKind, default_registry
 from trader.config.deferred import DEFERRED_KEYS, DeferredKey, render_markdown_table
+from trader.config.keys import RUNTIME_HEARTBEAT_INTERVAL_S
 from trader.config.registry import RESERVED_NAME_RE, DefaultKind
 from trader.config.secret_scan import looks_like_secret
 from trader.config.vocab import AiReach, KeyClass
@@ -315,3 +316,17 @@ def test_the_rendering_has_one_line_per_row() -> None:
     assert len(lines) == len(DEFERRED_KEYS) + 2
     assert lines[0].startswith("| Key | Owner phase | Default")
     assert all(line.startswith("| `") for line in lines[2:])
+
+
+def test_l8_promotes_only_the_heartbeat_interval_and_keeps_other_runtime_rows() -> None:
+    rows = by_name()
+    key = RUNTIME_HEARTBEAT_INTERVAL_S
+    assert key.name == "runtime.heartbeat.interval_s"
+    assert key.name not in rows
+    assert default_registry().resolve(key.name) is key
+    assert key.default.kind is DefaultKind.VALUE
+    assert key.default.value == 5
+    assert rows["runtime.heartbeat.alert_after_s"].default == 120
+    assert rows["runtime.restart.interval_s"].default == 60
+    assert rows["runtime.restart.count"].default == 3
+    assert rows["runtime.power.gap_detect_s"].default == 30

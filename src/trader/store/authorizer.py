@@ -143,6 +143,8 @@ class WriterAuthorizer:
         source: str | None,  # noqa: ARG002 - fixed signature of sqlite3.Connection.set_authorizer
     ) -> int:
         """Return ``SQLITE_DENY`` for the deny-list, ``SQLITE_OK`` for everything else."""
+        if action in {sqlite3.SQLITE_UPDATE, sqlite3.SQLITE_DELETE} and arg1 == "audit_log":
+            return sqlite3.SQLITE_DENY
         if self._store_statement:
             return sqlite3.SQLITE_OK
         if action == sqlite3.SQLITE_DETACH:

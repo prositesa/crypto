@@ -13,6 +13,7 @@ from trader_domain import recon_model as recon
 from trader_domain import venue_models as vm
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exec_ids import Ownership
+from trader_domain.exec_machine import OrderState
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import PoolBalance
 
@@ -189,3 +190,35 @@ def test_rc12_information_loss_cannot_apply_stream_or_claim_resolution(missing: 
     assert after.orders[0].cumulative_quantity == 0
     assert after.events == before.events
     assert all(note.code is not recon.StreamJoinCode.APPLIED for note in after.notes)
+
+
+@given(st.integers(min_value=1, max_value=7_299_000))
+def test_history_coverage_cannot_be_strengthened_by_request_since_only(offset: int) -> None:
+    order = f.history_order()
+    first, second = f.history_pair(order)
+    weaker = tuple(
+        replace(h, coverage_since_ms=1000 + offset)
+        if h.kind is recon.HistoryKind.FILLS_ARCHIVE
+        else h
+        for h in second.histories
+    )
+    result = f.history_assessment(order, (first, replace(second, histories=weaker)))
+    assert result.state is recon.AbsenceHistoryState.UNKNOWN
+    assert order.state is OrderState.UNKNOWN
+
+
+@given(st.integers(min_value=1, max_value=100))
+def test_matching_native_fill_never_becomes_empty_history(quantity: int) -> None:
+    order = f.history_order()
+    first, second = f.history_pair(order)
+    matched = f.fill(
+        scope=order.scope, key=order.key, client_id=order.client_id, quantity=Decimal(quantity)
+    )
+    histories = tuple(
+        f.history_with_fills(h, (matched,)) if h.kind is recon.HistoryKind.FILLS_ARCHIVE else h
+        for h in second.histories
+    )
+    result = f.history_assessment(order, (first, replace(second, histories=histories)))
+    assert result.state is recon.AbsenceHistoryState.FILL_FOUND
+    assert result.fills == (matched,)
+    assert order.cumulative_quantity == 0

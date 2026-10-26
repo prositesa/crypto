@@ -1,0 +1,136 @@
+"""Audit tamper/rollback/append-only and fsynced external per-file anchor evidence."""
+
+import hashlib
+import os
+import sqlite3
+from pathlib import Path
+
+import pytest
+
+from tests.unit.store.e4_support import job, repository
+from trader.admin.audit.anchor import Anchor
+from trader.admin.audit.audit import Audit, AuditContext, AuditIntegrityError
+from trader.store import Store, WriterConnection
+from trader.store.migrate import migrate, paper_database_settings
+from trader.store.writer_thread import WriterThread
+from trader_domain.clock import ManualClock
+from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_records import GENESIS_HASH, canonical_json
+
+
+def test_audit_hash_uses_previous_raw_digest_and_exact_canonical_body(owner: WriterThread) -> None:
+    head = owner.call(
+        lambda writer: Audit(writer, owner.clock).append(
+            "ONE", {"v": "synthetic"}, AuditContext("HUMAN", "test", RiskBook.LIVE)
+        )
+    )
+    body = {
+        "seq": 1,
+        "database_name": "core.db",
+        "book": "LIVE",
+        "ts_utc_ns": owner.clock.now_utc_ns(),
+        "ts_ns": owner.clock.now_utc_ns(),
+        "actor": "HUMAN",
+        "component": "test",
+        "user": None,
+        "ai_provider": None,
+        "ai_model": None,
+        "action": "ONE",
+        "input_ref": None,
+        "decision": None,
+        "risk_result": None,
+        "execution_result": None,
+        "risk_record_hash": None,
+        "payload": {"v": "synthetic"},
+    }
+    assert (
+        head.row_hash
+        == hashlib.sha256(
+            bytes.fromhex(GENESIS_HASH) + canonical_json(body).encode("ascii")
+        ).hexdigest()
+    )
+    assert owner.call(lambda writer: Audit(writer, owner.clock).verify()) == head
+
+
+@pytest.mark.parametrize(
+    "statement", ["UPDATE audit_log SET action='forged'", "DELETE FROM audit_log"]
+)
+def test_audit_triggers_and_authorizer_both_refuse_mutation(
+    owner: WriterThread, statement: str
+) -> None:
+    owner.call(
+        lambda writer: Audit(writer, owner.clock).append("ONE", {}, AuditContext("SYSTEM", "test"))
+    )
+    with pytest.raises(sqlite3.DatabaseError):
+        owner.call(lambda writer: writer.execute(statement))
+    owner.call(lambda writer: writer.execute("DROP TRIGGER audit_log_no_update"))
+    owner.call(lambda writer: writer.execute("DROP TRIGGER audit_log_no_delete"))
+    with pytest.raises(sqlite3.DatabaseError, match="authorized"):
+        owner.call(lambda writer: writer.execute(statement))
+    assert owner.call(lambda writer: Audit(writer, owner.clock).verify().sequence) == 1
+
+
+def test_gap_or_bad_payload_never_verifies(owner: WriterThread) -> None:
+    def corrupt(writer: WriterConnection) -> None:
+        writer.execute("DROP TRIGGER audit_seq_gap")
+        writer.execute(
+            "INSERT INTO audit_log(seq,database_name,ts_utc_ns,ts_ns,actor,component,action,payload_json,payload_hash,prev_hash,row_hash) VALUES(2,'core.db',1,1,'SYSTEM','test','forged','{}',?,?,?)",
+            ("0" * 64, "0" * 64, "1" * 64),
+        )
+
+    owner.call(corrupt)
+    with pytest.raises(AuditIntegrityError):
+        owner.call(lambda writer: Audit(writer, owner.clock).verify())
+
+
+def test_paper_chain_is_separate_and_cannot_name_live(data_dir: Path, clock: ManualClock) -> None:
+    with Store(clock) as store:
+        writer = store.open_writer(paper_database_settings(data_dir, busy_timeout_ms=500))
+        migrate(writer, clock)
+        audit = Audit(writer, clock)
+        assert audit.head().database_name == "paper.db"
+        assert audit.head().sequence == 0
+        with pytest.raises(AuditIntegrityError, match="PAPER"):
+            audit.append("BAD", {}, AuditContext("SYSTEM", "test", RiskBook.LIVE))
+        assert (
+            audit.append("PAPER", {}, AuditContext("SYSTEM", "test", RiskBook.PAPER)).sequence == 1
+        )
+
+
+def test_external_anchor_is_real_fsynced_bytes_bound_to_database_head(
+    owner: WriterThread, tmp_path: Path
+) -> None:
+    directory = tmp_path / "anchors"
+    directory.mkdir(mode=0o700)
+    repository(owner).insert(job(), event_kind="GUARD_JOB_CREATED")
+    receipt = Anchor(owner, directory).save()
+    data = (directory / "core.db.audit-anchor.jsonl").read_bytes()
+    assert receipt.sequence == 1
+    assert receipt.database_name == "core.db"
+    assert hashlib.sha256(data).hexdigest() == receipt.file_sha256
+    assert owner.call(
+        lambda writer: writer.query(
+            "SELECT anchored_seq,anchored_hash,file_sha256 FROM audit_anchor"
+        )
+    ) == [(1, receipt.row_hash, receipt.file_sha256)]
+    assert os.stat(directory / "core.db.audit-anchor.jsonl").st_mode & 0o077 == 0
+
+
+def test_anchor_refuses_symlink_and_partial_file_without_sql_ack(
+    owner: WriterThread, tmp_path: Path
+) -> None:
+    directory = tmp_path / "anchors"
+    directory.mkdir(mode=0o700)
+    victim = tmp_path / "unrelated"
+    victim.write_bytes(b"untouched")
+    path = directory / "core.db.audit-anchor.jsonl"
+    path.symlink_to(victim)
+    with pytest.raises(OSError):
+        Anchor(owner, directory).save()
+    assert victim.read_bytes() == b"untouched"
+    path.unlink()
+    path.write_bytes(b'{"partial":')
+    path.chmod(0o600)
+    with pytest.raises(AuditIntegrityError, match="PARTIAL"):
+        Anchor(owner, directory).save()
+    assert owner.call(lambda writer: writer.query("SELECT COUNT(*) FROM audit_anchor")) == [(0,)]

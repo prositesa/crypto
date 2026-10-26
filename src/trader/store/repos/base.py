@@ -1,0 +1,346 @@
+"""Native typed row operations: audit before effects, one FULL transaction, CAS and outbox."""
+
+from __future__ import annotations
+
+import hashlib
+from decimal import Decimal
+from enum import Enum
+from typing import TYPE_CHECKING, cast
+
+from trader.admin.audit.audit import Audit, AuditContext, AuditIntegrityError, now
+from trader.store.connection import ReaderConnection, Row, SqlValue, WriterConnection
+from trader.store.migrate import require_full
+from trader.store.repos.models import ROW_TABLES, Record
+from trader_domain.canonical_json import canonical_bytes
+from trader_domain.contract_family import ContractFamily, ContractVenue, decimal_text
+from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_records import canonical_json, plain_object
+from trader_domain.venues import VenueId
+
+if TYPE_CHECKING:
+    from trader.store.writer_thread import WriterThread
+    from trader_domain.clock import Clock
+
+
+class RepositoryError(ValueError):
+    """A native row or persisted effect is malformed."""
+
+
+class RepositoryConflictError(RepositoryError):
+    """A content id already names different bytes, or CAS did not own its revision."""
+
+
+def native[R: Record](record: R) -> R:
+    cls = type(record)
+    if cls not in ROW_TABLES or set(vars(record)) != set(cls.model_fields):
+        raise RepositoryError("ROW_KIND_OR_FIELDS_REFUSED")
+    if record.__pydantic_extra__ or record.__pydantic_private__:
+        raise RepositoryError("ROW_EXTRA_OR_PRIVATE_REFUSED")
+    return cls.model_validate({name: vars(record)[name] for name in cls.model_fields}, strict=True)
+
+
+def column_map(cls: type[Record]) -> dict[str, str]:
+    if cls not in ROW_TABLES:
+        raise RepositoryError("ROW_KIND_REFUSED")
+    return {name: field.alias or name for name, field in cls.model_fields.items()}
+
+
+def sql_values(record: Record) -> dict[str, SqlValue]:
+    checked = native(record)
+    result: dict[str, SqlValue] = {}
+    for name, column in column_map(type(checked)).items():
+        value = getattr(checked, name)
+        if type(value) is Decimal:
+            canonical_bytes(value)
+            result[column] = decimal_text(value)
+        elif isinstance(value, Enum):
+            result[column] = str(value.value)
+        elif type(value) is bool:
+            result[column] = int(value)
+        elif value is None or type(value) in {int, str, bytes}:
+            result[column] = value
+        else:
+            raise RepositoryError("ROW_VALUE_REFUSED")
+    return result
+
+
+def effect_hash(record: Record) -> str:
+    return hashlib.sha256(canonical_json(native(record)).encode("ascii")).hexdigest()
+
+
+def effect_key(record: Record) -> str:
+    table, primary, _ = ROW_TABLES[type(record)]
+    values = sql_values(record)
+    return canonical_json((table, tuple(values[name] for name in primary)))
+
+
+def _decode[R: Record](cls: type[R], row: Row) -> tuple[R, int]:
+    names = tuple(cls.model_fields)
+    if len(row) != len(names) + 1 or type(row[-1]) is not int:
+        raise RepositoryError("ROW_SHAPE_CHANGED")
+    values: dict[str, object] = dict(zip(names, row[:-1], strict=True))
+    enums = {
+        "book": RiskBook,
+        "venue_id": VenueId,
+        "scope_venue_id": VenueId,
+        "venue": ContractVenue,
+        "family": ContractFamily,
+    }
+    for name, value in tuple(values.items()):
+        if value is None:
+            continue
+        if name in cls.money_fields:
+            if type(value) is not str:
+                raise RepositoryError("DECIMAL_COLUMN_CHANGED")
+            amount = Decimal(value)
+            canonical_bytes(amount)
+            if decimal_text(amount) != value:
+                raise RepositoryError("DECIMAL_COLUMN_NOT_CANONICAL")
+            values[name] = amount
+        elif name in cls.flag_fields:
+            if type(value) is not int or value not in {0, 1}:
+                raise RepositoryError("FLAG_COLUMN_CHANGED")
+            values[name] = bool(value)
+        elif name in enums:
+            if type(value) is not str:
+                raise RepositoryError("ENUM_COLUMN_CHANGED")
+            values[name] = enums[name](value)
+    return cls.model_validate(values, strict=True), cast("int", row[-1])
+
+
+def load_row[R: Record](
+    handle: WriterConnection | ReaderConnection,
+    cls: type[R],
+    key: tuple[SqlValue, ...],
+    clock: Clock,
+    *,
+    verify_effect: bool = True,
+) -> R | None:
+    table, primary, _ = ROW_TABLES[cls]
+    if len(primary) != len(key):
+        raise RepositoryError("ROW_KEY_REFUSED")
+    columns = tuple(column_map(cls).values())
+    sql = (
+        "SELECT "
+        + ",".join('"' + name + '"' for name in columns)
+        + ',audit_seq FROM "'
+        + table
+        + '" WHERE '
+        + " AND ".join('"' + name + '"=?' for name in primary)
+    )
+    rows = handle.query(sql, key)
+    if not rows:
+        return None
+    if len(rows) != 1:
+        raise RepositoryError("ROW_KEY_NOT_UNIQUE")
+    record, sequence = _decode(cls, rows[0])
+    if verify_effect:
+        payload = Audit(handle, clock).payload(sequence)
+        expected_hash = payload.get("effect_hash") if payload.get("table") == table else None
+        if expected_hash is None and type(payload.get("effects")) is dict:
+            expected_hash = payload["effects"].get(effect_key(record))
+        if expected_hash != effect_hash(record):
+            raise AuditIntegrityError("MATERIALIZED_EFFECT_CHANGED")
+    return record
+
+
+def outbox_pending(
+    writer: WriterConnection,
+    clock: Clock,
+    context: AuditContext,
+    kind: str,
+    payload: object,
+    audit_sequence: int,
+) -> str:
+    if type(kind) is not str or not kind or not kind.replace("_", "").isalnum():
+        raise RepositoryError("OUTBOX_KIND_REFUSED")
+    body = canonical_json(payload)
+    digest = hashlib.sha256(body.encode("ascii")).hexdigest()
+    event_id = hashlib.sha256(
+        canonical_json({"kind": kind, "audit_seq": audit_sequence, "payload_hash": digest}).encode(
+            "ascii"
+        )
+    ).hexdigest()
+    sequence = writer.query("SELECT COALESCE(MAX(seq),0)+1 FROM event_outbox")[0][0]
+    writer.execute(
+        "INSERT INTO event_outbox(seq,event_id,kind,book,venue_id,symbol,ts_utc_ns,payload_json,payload_hash,audit_seq) VALUES(?,?,?,?,?,?,?,?,?,?)",
+        (
+            sequence,
+            event_id,
+            kind,
+            None if context.book is None else context.book.value,
+            None,
+            None,
+            now(clock),
+            body,
+            digest,
+            audit_sequence,
+        ),
+    )
+    return event_id
+
+
+def insert_pending(writer: WriterConnection, record: Record, sequence: int) -> None:
+    validate_home(writer, record)
+    table = ROW_TABLES[type(record)][0]
+    values = sql_values(record)
+    values["audit_seq"] = sequence
+    writer.execute(
+        'INSERT INTO "'
+        + table
+        + '"('
+        + ",".join('"' + name + '"' for name in values)
+        + ") VALUES("
+        + ",".join("?" for _ in values)
+        + ")",
+        tuple(values.values()),
+    )
+
+
+def validate_home(handle: WriterConnection | ReaderConnection, record: Record) -> None:
+    table = ROW_TABLES[type(record)][0]
+    expected = "paper.db" if table.startswith("paper_") else "core.db"
+    if handle.settings.path.name != expected:
+        raise RepositoryError("ROW_DATABASE_HOME_REFUSED")
+
+
+def replace_pending(
+    writer: WriterConnection,
+    record: Record,
+    previous: Record,
+    clock: Clock,
+    context: AuditContext,
+    action: str,
+) -> int:
+    validate_home(writer, record)
+    table, primary, append_only = ROW_TABLES[type(record)]
+    if append_only or type(previous) is not type(record):
+        raise RepositoryError("ROW_UPDATE_KIND_REFUSED")
+    if record.revision != previous.revision + 1:
+        raise RepositoryError("ROW_UPDATE_SUCCESSOR_REFUSED")
+    values = sql_values(record)
+    key = tuple(values[name] for name in primary)
+    payload = {
+        "table": table,
+        "key": key,
+        "after": plain_object(record),
+        "effect_hash": effect_hash(record),
+        "before_hash": effect_hash(previous),
+    }
+    head = Audit(writer, clock).append_pending(action, payload, context)
+    changed = {name: value for name, value in values.items() if name not in primary}
+    changed["audit_seq"] = head.sequence
+    result = writer.execute(
+        'UPDATE "'
+        + table
+        + '" SET '
+        + ",".join('"' + name + '"=?' for name in changed)
+        + " WHERE "
+        + " AND ".join('"' + name + '"=?' for name in primary)
+        + " AND revision=?",
+        (*changed.values(), *key, previous.revision),
+    )
+    if result.rowcount != 1:
+        raise RepositoryConflictError("CAS_LOST")
+    outbox_pending(writer, clock, context, "ORDER_SUBMITTED", payload, head.sequence)
+    return head.sequence
+
+
+class Repository:
+    def __init__(self, owner: WriterThread, context: AuditContext) -> None:
+        self.owner, self.clock, self.context = owner, owner.clock, context
+
+    def get[R: Record](self, cls: type[R], *key: SqlValue) -> R | None:
+        return self.owner.call(lambda writer: load_row(writer, cls, key, self.clock))
+
+    def insert[R: Record](self, proposed: R, *, event_kind: str) -> R:
+        record = native(proposed)
+        table, primary, _ = ROW_TABLES[type(record)]
+        if getattr(record, "book", self.context.book) is not self.context.book:
+            raise RepositoryError("ROW_AUDIT_BOOK_REFUSED")
+        if table in {"risk_state", "risk_limit_set", "risk_check", "risk_event", "scenario_set"}:
+            raise RepositoryError("OWNED_RISK_REPOSITORY_REQUIRED")
+        if table == "config" and record.class_tag == "H" and self.context.actor != "HUMAN":
+            raise RepositoryError("HUMAN_CONFIG_HISTORY_REQUIRED")
+        values = sql_values(record)
+        key = tuple(values[name] for name in primary)
+
+        def apply(writer: WriterConnection) -> R:
+            require_full(writer)
+            with writer.transaction():
+                prior = load_row(writer, type(record), key, self.clock)
+                if prior is not None:
+                    if prior != record:
+                        raise RepositoryConflictError("ROW_CONTENT_CONFLICT")
+                    return prior
+                payload = {
+                    "table": table,
+                    "key": key,
+                    "after": plain_object(record),
+                    "effect_hash": effect_hash(record),
+                }
+                audit = Audit(writer, self.clock).append_pending(
+                    "ROW_INSERT", payload, self.context
+                )
+                insert_pending(writer, record, audit.sequence)
+                outbox_pending(
+                    writer, self.clock, self.context, event_kind, payload, audit.sequence
+                )
+            return record
+
+        return self.owner.call(apply)
+
+    def replace[R: Record](self, proposed: R, *, expected_revision: int, event_kind: str) -> R:
+        record = native(proposed)
+        table, primary, append_only = ROW_TABLES[type(record)]
+        if getattr(record, "book", self.context.book) is not self.context.book:
+            raise RepositoryError("ROW_AUDIT_BOOK_REFUSED")
+        if append_only or table in {"risk_state", "risk_reservation"}:
+            raise RepositoryError("ROW_NOT_MUTABLE_HERE")
+        if type(expected_revision) is not int or expected_revision < 1:
+            raise RepositoryError("CAS_REVISION_REFUSED")
+        if getattr(record, "revision", None) != expected_revision + 1:
+            raise RepositoryError("CAS_SUCCESSOR_REFUSED")
+        values = sql_values(record)
+        key = tuple(values[name] for name in primary)
+
+        def apply(writer: WriterConnection) -> R:
+            require_full(writer)
+            with writer.transaction():
+                validate_home(writer, record)
+                prior = load_row(writer, type(record), key, self.clock)
+                if prior is None:
+                    raise RepositoryConflictError("CAS_ROW_MISSING")
+                if prior == record:
+                    return prior
+                payload = {
+                    "table": table,
+                    "key": key,
+                    "expected_revision": expected_revision,
+                    "before_hash": effect_hash(prior),
+                    "after": plain_object(record),
+                    "effect_hash": effect_hash(record),
+                }
+                audit = Audit(writer, self.clock).append_pending(
+                    "ROW_REPLACE", payload, self.context
+                )
+                changed = {name: value for name, value in values.items() if name not in primary}
+                changed["audit_seq"] = audit.sequence
+                sql = (
+                    'UPDATE "'
+                    + table
+                    + '" SET '
+                    + ",".join('"' + name + '"=?' for name in changed)
+                    + " WHERE "
+                    + " AND ".join('"' + name + '"=?' for name in primary)
+                    + " AND revision=?"
+                )
+                result = writer.execute(sql, (*changed.values(), *key, expected_revision))
+                if result.rowcount != 1:
+                    raise RepositoryConflictError("CAS_LOST")
+                outbox_pending(
+                    writer, self.clock, self.context, event_kind, payload, audit.sequence
+                )
+            return record
+
+        return self.owner.call(apply)

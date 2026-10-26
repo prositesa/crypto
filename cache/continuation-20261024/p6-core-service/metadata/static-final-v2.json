@@ -1,0 +1,48 @@
+{
+  "ruff": {
+    "exit": 0,
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "tests/architecture/rules/scope.py",
+      "tests/architecture/test_tripwires.py",
+      "tests/unit/marketcheck/test_static_rules.py",
+      "src/trader/sys/service/__init__.py"
+    ],
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  "format": {
+    "exit": 0,
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "tests/architecture/rules/scope.py",
+      "tests/architecture/test_tripwires.py",
+      "tests/unit/marketcheck/test_static_rules.py",
+      "src/trader/sys/service/__init__.py"
+    ],
+    "stdout": "4 files already formatted\n",
+    "stderr": ""
+  },
+  "mypy": {
+    "exit": 0,
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-m",
+      "mypy",
+      "--no-incremental",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-core-service\\metadata\\mypy-cache",
+      "tests/architecture/rules/scope.py",
+      "tests/architecture/test_tripwires.py",
+      "tests/unit/marketcheck/test_static_rules.py",
+      "src/trader/sys/service/__init__.py"
+    ],
+    "stdout": "Success: no issues found in 4 source files\n",
+    "stderr": ""
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "ruff": {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "tests/architecture/rules/scope.py",
+      "tests/architecture/test_tripwires.py",
+      "tests/unit/marketcheck/test_static_rules.py",
+      "src/trader/sys/service/__init__.py"
+    ],
+    "exit": 1,
+    "stdout": "yoda-conditions: [*] Yoda condition detected\n    --> tests\\architecture\\test_tripwires.py:1420:12\n     |\n1419 | def test_linux_runtime_opens_only_the_named_service_package() -> None:\n1420 |     assert LINUX_RUNTIME_PACKAGES == frozenset({\"trader.sys.service\"})\n     |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n1421 |     assert not LINUX_RUNTIME_PACKAGES & BEFORE_LINUX_RUNTIME_PACKAGES\n1422 |     assert set(_packages()) >= LINUX_RUNTIME_PACKAGES\n     |\n     |\n1419 | def test_linux_runtime_opens_only_the_named_service_package() -> None:\n     -     assert LINUX_RUNTIME_PACKAGES == frozenset({\"trader.sys.service\"})\n1420 +     assert frozenset({\"trader.sys.service\"}) == LINUX_RUNTIME_PACKAGES\n1421 |     assert not LINUX_RUNTIME_PACKAGES & BEFORE_LINUX_RUNTIME_PACKAGES\n     |\n\nFound 1 error.\n[*] 1 fixable with the `--fix` option.\n",
+    "stderr": ""
+  },
+  "format": {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "tests/architecture/rules/scope.py",
+      "tests/architecture/test_tripwires.py",
+      "tests/unit/marketcheck/test_static_rules.py",
+      "src/trader/sys/service/__init__.py"
+    ],
+    "exit": 1,
+    "stdout": "unformatted: File would be reformatted\n   --> tests\\unit\\marketcheck\\test_static_rules.py:114:16\n    |\n113 |     for name in imported_names(path):\n    -         assert (\n    -             not name.startswith(FORBIDDEN_PREFIXES) or _diagnostic_dependency(name)\n    -         ), f\"{path.stem} imports {name}\"\n114 +         assert not name.startswith(FORBIDDEN_PREFIXES) or _diagnostic_dependency(name), (\n115 +             f\"{path.stem} imports {name}\"\n116 +         )\n117 |         assert name.split(\".\")[0] in ALLOWED_ROOTS, f\"{path.stem} imports {name}\"\n    |\n\n1 file would be reformatted, 3 files already formatted\n",
+    "stderr": ""
+  }
+}

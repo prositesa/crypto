@@ -1,0 +1,79 @@
+{
+  "tests/unit/execution/oms_property_inputs.py": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/execution/oms_property_inputs.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  "tests/unit/execution/test_oms_property_inputs.py": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/execution/test_oms_property_inputs.py",
+      "-"
+    ],
+    "exit": 1,
+    "stdout": "pytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n  --> tests\\unit\\execution\\test_oms_property_inputs.py:18:5\n   |\n16 |     assert type(first) is type(second) is type(reference) is machine.IntentRecord\n17 |     assert first == second == reference\n18 |     assert first is not second and first is not reference\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n19 |     assert isinstance(first.approval, ApprovedOrderIntent)\n20 |     assert isinstance(second.approval, ApprovedOrderIntent)\n   |\nhelp: Break down assertion into multiple parts\n   |\n17 |     assert first == second == reference\n   -     assert first is not second and first is not reference\n18 +     assert first is not second\n19 +     assert first is not reference\n20 |     assert isinstance(first.approval, ApprovedOrderIntent)\n   |\n\npytest-composite-assertion: [*] Assertion should be broken down into multiple parts\n  --> tests\\unit\\execution\\test_oms_property_inputs.py:41:5\n   |\n39 |     assert type(evidence) is type(expected) is machine.IntentDispatchEvidence\n40 |     assert evidence == independent == expected\n41 |     assert evidence is not independent and evidence is not expected\n   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n42 |     assert isinstance(evidence.request, OrderRequest)\n43 |     assert isinstance(independent.request, OrderRequest)\n   |\nhelp: Break down assertion into multiple parts\n   |\n40 |     assert evidence == independent == expected\n   -     assert evidence is not independent and evidence is not expected\n41 +     assert evidence is not independent\n42 +     assert evidence is not expected\n43 |     assert isinstance(evidence.request, OrderRequest)\n   |\n\nFound 2 errors.\n[*] 2 fixable with the `--fix` option.\n",
+    "stderr": ""
+  },
+  "tests/unit/execution/test_oms_properties.py": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "--config",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\pyproject.toml",
+      "--stdin-filename",
+      "tests/unit/execution/test_oms_properties.py",
+      "-"
+    ],
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  "mypy": {
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-X",
+      "utf8",
+      "-m",
+      "mypy",
+      "--config-file",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\pyproject.toml",
+      "--no-incremental",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\op2-performance-proposal\\mypy-cache",
+      "--shadow-file",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\execution\\oms_property_inputs.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\op2-performance-proposal\\after\\tests\\unit\\execution\\oms_property_inputs.py",
+      "--shadow-file",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\execution\\test_oms_property_inputs.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\op2-performance-proposal\\after\\tests\\unit\\execution\\test_oms_property_inputs.py",
+      "--shadow-file",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\execution\\test_oms_properties.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\op2-performance-proposal\\after\\tests\\unit\\execution\\test_oms_properties.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\execution\\oms_property_inputs.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\execution\\test_oms_property_inputs.py",
+      "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\execution\\test_oms_properties.py"
+    ],
+    "exit": 2,
+    "stdout": "Found 1 error in 1 file (errors prevented further checking)\n",
+    "stderr": "tests\\unit\\execution\\oms_property_inputs.py: error: Cannot read file: No such file or directory\n"
+  },
+  "syntax_compile_without_execution": "PASS3",
+  "actual_source_edits_native_product_imports_pytest": 0
+}

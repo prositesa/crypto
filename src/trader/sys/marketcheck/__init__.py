@@ -22,6 +22,8 @@ The report is the ``PreflightReport`` of Phase 2: PASS, WARN, FAIL, UNKNOWN; UNK
 pass and stops the report like FAIL (exit code 3 in the ctl).
 """
 
+# Static compatibility exports; one implementation lives under trader.admin.ctl.
+
 from trader.sys.marketcheck.checks import all_checks
 from trader.sys.marketcheck.facts import (
     CellKind,

@@ -1,0 +1,52 @@
+[
+  {
+    "label": "ruff-hardening",
+    "exit": 0,
+    "output": "All checks passed!\n",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "check",
+      "--no-cache",
+      "deploy/router/release_manifest.py",
+      "scripts/deploy/__init__.py",
+      "scripts/deploy/build_bundle.py",
+      "tests/unit/deploy/test_bundle.py"
+    ]
+  },
+  {
+    "label": "format-hardening",
+    "exit": 0,
+    "output": "4 files already formatted\n",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "ruff",
+      "format",
+      "--check",
+      "--no-cache",
+      "deploy/router/release_manifest.py",
+      "scripts/deploy/__init__.py",
+      "scripts/deploy/build_bundle.py",
+      "tests/unit/deploy/test_bundle.py"
+    ]
+  },
+  {
+    "label": "mypy-hardening",
+    "exit": 1,
+    "output": "scripts\\deploy\\build_bundle.py:458: error: Need type annotation for \"paths\" (hint: \"paths: list[<type>] = ...\")  [var-annotated]\nFound 1 error in 1 file (checked 4 source files)\n",
+    "argv": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+      "-m",
+      "mypy",
+      "--follow-imports=silent",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-supervisor-runtime\\image-integration-v1\\l10-bundle-v1\\mypy-cache",
+      "deploy/router/release_manifest.py",
+      "scripts/deploy/__init__.py",
+      "scripts/deploy/build_bundle.py",
+      "tests/unit/deploy/test_bundle.py"
+    ]
+  }
+]

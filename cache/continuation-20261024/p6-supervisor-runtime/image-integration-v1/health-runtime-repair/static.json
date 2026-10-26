@@ -1,0 +1,46 @@
+{
+  "records": [
+    {
+      "args": [
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "deploy/router/supervisor_image.py",
+        "tests/unit/deploy/test_image_supervisor.py"
+      ],
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--no-cache",
+        "deploy/router/supervisor_image.py",
+        "tests/unit/deploy/test_image_supervisor.py"
+      ],
+      "exit": 0,
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "args": [
+        "-m",
+        "mypy",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-supervisor-runtime\\image-integration-v1\\health-runtime-repair\\mypy",
+        "deploy/router/supervisor_image.py",
+        "tests/unit/deploy/test_image_supervisor.py"
+      ],
+      "exit": 0,
+      "stdout": "Success: no issues found in 2 source files\n",
+      "stderr": ""
+    }
+  ],
+  "format_AST_exact": true,
+  "old_test_before_equals_git_head": true
+}

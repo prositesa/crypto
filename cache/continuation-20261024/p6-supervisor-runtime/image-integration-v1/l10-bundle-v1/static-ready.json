@@ -1,0 +1,99 @@
+{
+  "source_before": {
+    "deploy/router/release_manifest.py": {
+      "sha256": "570c04425b31f9178d23a012f0840d8a650acd9afbb5331a2d8fe2deda199fa7",
+      "bytes": 26174,
+      "lines": 686
+    },
+    "scripts/deploy/__init__.py": {
+      "sha256": "892eddaa42539ae499ab91404b3048b823b2a1a1262fbd6ea768072b1c51ad85",
+      "bytes": 82,
+      "lines": 1
+    },
+    "scripts/deploy/build_bundle.py": {
+      "sha256": "2d040de4625a95de2729ec746f08be765503388271846c30219214cce32b49ed",
+      "bytes": 23001,
+      "lines": 564
+    },
+    "tests/unit/deploy/test_bundle.py": {
+      "sha256": "101aa96c600226689d16f7e5cabdc5b204d3a90ada46a4e21cb7f10b2a8024a3",
+      "bytes": 20945,
+      "lines": 539
+    }
+  },
+  "source_after": {
+    "deploy/router/release_manifest.py": {
+      "sha256": "570c04425b31f9178d23a012f0840d8a650acd9afbb5331a2d8fe2deda199fa7",
+      "bytes": 26174,
+      "lines": 686
+    },
+    "scripts/deploy/__init__.py": {
+      "sha256": "892eddaa42539ae499ab91404b3048b823b2a1a1262fbd6ea768072b1c51ad85",
+      "bytes": 82,
+      "lines": 1
+    },
+    "scripts/deploy/build_bundle.py": {
+      "sha256": "2d040de4625a95de2729ec746f08be765503388271846c30219214cce32b49ed",
+      "bytes": 23001,
+      "lines": 564
+    },
+    "tests/unit/deploy/test_bundle.py": {
+      "sha256": "101aa96c600226689d16f7e5cabdc5b204d3a90ada46a4e21cb7f10b2a8024a3",
+      "bytes": 20945,
+      "lines": 539
+    }
+  },
+  "all_pins_held": true,
+  "results": [
+    {
+      "label": "ruff-ready",
+      "exit": 0,
+      "output": "All checks passed!\n",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-m",
+        "ruff",
+        "check",
+        "--no-cache",
+        "deploy/router/release_manifest.py",
+        "scripts/deploy/__init__.py",
+        "scripts/deploy/build_bundle.py",
+        "tests/unit/deploy/test_bundle.py"
+      ]
+    },
+    {
+      "label": "format-ready",
+      "exit": 0,
+      "output": "4 files already formatted\n",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-m",
+        "ruff",
+        "format",
+        "--check",
+        "--no-cache",
+        "deploy/router/release_manifest.py",
+        "scripts/deploy/__init__.py",
+        "scripts/deploy/build_bundle.py",
+        "tests/unit/deploy/test_bundle.py"
+      ]
+    },
+    {
+      "label": "mypy-ready",
+      "exit": 0,
+      "output": "Success: no issues found in 4 source files\n",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-m",
+        "mypy",
+        "--follow-imports=silent",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-supervisor-runtime\\image-integration-v1\\l10-bundle-v1\\mypy-cache",
+        "deploy/router/release_manifest.py",
+        "scripts/deploy/__init__.py",
+        "scripts/deploy/build_bundle.py",
+        "tests/unit/deploy/test_bundle.py"
+      ]
+    }
+  ]
+}

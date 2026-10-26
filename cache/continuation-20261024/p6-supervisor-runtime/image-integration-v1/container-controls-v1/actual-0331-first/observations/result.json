@@ -1,0 +1,104 @@
+{
+  "v": 1,
+  "scope": "C1_C3_C4_AFFECTED_IMAGE",
+  "outcome": "UNQUALIFIED",
+  "image_id": "sha256:0331d41f0445d02cb6933a39e6603ec4b38418044ed4bbb7cdb97582426ed05e",
+  "source_manifest_sha256": "8a8084c04096e0c0284a8691454ee9105ae2c4bbbc288146f0771035d757972d",
+  "source_pins": {
+    "deploy/router/Dockerfile": "eb179a95b11cd2dc915945dddbd316d0ea22c95006947951899ebee88c113096",
+    "deploy/router/.dockerignore": "41c971fd3478424198a36cf4df4e37105f8eb3b54d0e84d324ce1e878860a174",
+    "deploy/router/entrypoint.sh": "03cec8c26bfdeaf579195743c6d1e7b71657f3b63f3ccb143671a9b0df20f977",
+    "deploy/router/sshd_config": "74227a44821d7eaa6816e9f3337bba0594ff308b989458612ac3502d558c1e5e",
+    "deploy/router/profile.sh": "28b72b630f920a8135fc38a89fa40c6fb5cab311177a21943faf9bacc99dd5d0",
+    "deploy/router/supervisor.py": "fdf77801b3884f7811c84b06c3bcc2ca27df72918c3c69e508eaa905c2bc9ef4",
+    "deploy/router/supervisor_image.py": "8dcd3014201fa6d865065229ccd295fdea4b959824dd75708d1680817734371e",
+    "deploy/router/wrappers.sh": "b2a85c9252e60ecdb987957a205138b7cd49095d442de787617e3ea2e48b70fd",
+    "deploy/router/health.sh": "20d708ba091ea15a1d27ade9047cf93cdd39df1a32f0ea55d88c4ebad9cd5083",
+    "deploy/router/bootstrap.toml": "c985a4c977ffeee37e98a5f729e5e9ef359c75936bf41406738bfcb00cb95fa9"
+  },
+  "cases": [
+    {
+      "name": "C1",
+      "outcome": "UNQUALIFIED",
+      "facts": {}
+    },
+    {
+      "name": "C3_ARTIFACTS",
+      "outcome": "UNQUALIFIED",
+      "facts": {}
+    },
+    {
+      "name": "C3_DATA",
+      "outcome": "UNQUALIFIED",
+      "facts": {}
+    },
+    {
+      "name": "C3_IMAGE",
+      "outcome": "UNQUALIFIED",
+      "facts": {}
+    },
+    {
+      "name": "C3_RUNTIME",
+      "outcome": "UNQUALIFIED",
+      "facts": {}
+    },
+    {
+      "name": "C4",
+      "outcome": "UNQUALIFIED",
+      "facts": {}
+    },
+    {
+      "name": "C4_ROLES",
+      "outcome": "UNQUALIFIED",
+      "facts": {}
+    },
+    {
+      "name": "CLEANUP",
+      "outcome": "PASS",
+      "facts": {
+        "owned_resources_removed": true
+      }
+    },
+    {
+      "name": "HEALTH",
+      "outcome": "UNQUALIFIED",
+      "facts": {}
+    },
+    {
+      "name": "ISOLATION",
+      "outcome": "UNQUALIFIED",
+      "facts": {}
+    },
+    {
+      "name": "SOURCE_IMAGE",
+      "outcome": "UNQUALIFIED",
+      "facts": {}
+    }
+  ],
+  "not_measured": [
+    "REAL_CORE_C2",
+    "C5",
+    "C6",
+    "C7",
+    "L10_RELEASE",
+    "FULL_L9"
+  ],
+  "original_global_C3_satisfied": false,
+  "phase_complete": false,
+  "command_receipts": [
+    {
+      "exit": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "exit": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "exit": 0,
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "failure": "IMAGE_CONFIG_BINDING",
+  "resources": []
+}

@@ -1,0 +1,87 @@
+{
+  "schema": "p17-portal-view-evidence-v1",
+  "branch": "kimi/p17-portal-view",
+  "source_commit": "3aa28b5c03c38cc1363e1c7fd3b4d60cfd40efe1",
+  "owned_files": {
+    "src/trader_domain/portal_view.py": {
+      "git_blob": "674f648d8",
+      "sha256": "75d15348b711a86af7ad28ca262d8373df9db1f7f20df35e10f59b8e852f559b"
+    },
+    "tests/unit/domain/test_portal_view.py": {
+      "git_blob": "cee579207",
+      "sha256": "8d03102ccc4826d0fb829347f17c556d52f7e2a82fc460e27d41822526fa6c06"
+    }
+  },
+  "coordination": {
+    "packet": ".cache/continuation-20261024/portal-coordination-20261026/phase-interfaces.json",
+    "sha256": "acb4d0ba23661bdec243112b056c01f186c3dda38b5136fc143acea21fa79288",
+    "read_and_acknowledged": true,
+    "pr": 26,
+    "pr_comment": "https://github.com/prositesa/crypto/pull/26#issuecomment-6426375766",
+    "handoff_ack": "PENDING_FULL_GATE_SOURCE_STABILITY"
+  },
+  "checks": {
+    "P17-PORTAL-VIEW-A/run-0001": {
+      "verdict": "RED",
+      "passed": 49,
+      "failed": 4,
+      "preserved": true
+    },
+    "P17-PORTAL-VIEW-B/run-0001": {
+      "verdict": "RED",
+      "passed": 49,
+      "failed": 4,
+      "preserved": true
+    },
+    "P17-PORTAL-VIEW-A3/run-0001": {
+      "verdict": "GREEN",
+      "passed": 53,
+      "failed": 0,
+      "errors": 0,
+      "skips": 0,
+      "deselected": 0
+    },
+    "P17-PORTAL-VIEW-B3/run-0001": {
+      "verdict": "GREEN",
+      "passed": 53,
+      "failed": 0,
+      "errors": 0,
+      "skips": 0,
+      "deselected": 0
+    },
+    "P17-PORTAL-ARCH/run-0001": {
+      "verdict": "GREEN",
+      "passed": 327,
+      "failed": 0,
+      "errors": 0,
+      "skips": 0,
+      "deselected": 0
+    },
+    "P17-PORTAL-VIEW-TOOLS3/run-0001": {
+      "verdict": "GREEN",
+      "ruff": "PASS",
+      "format_files": 1095,
+      "mypy_files": 1070,
+      "import_contracts_kept": 32,
+      "lock_verify": "PASS"
+    }
+  },
+  "earlier_tool_red_preserved": [
+    "P17-PORTAL-VIEW-TOOLS/run-0001",
+    "P17-PORTAL-VIEW-TOOLS2/run-0001"
+  ],
+  "full_gate": {
+    "label": "P17-FN0-PORTAL-VIEW",
+    "source_commit": "3aa28b5c03c38cc1363e1c7fd3b4d60cfd40efe1",
+    "status": "RUNNING"
+  },
+  "remaining": [
+    "actual full-gate terminal result and source identity",
+    "HANDOFF coordination ACK after the full gate stops changing source",
+    "ordinary main dependency integration and affected input qualification",
+    "ARM qualification or an explicit owner-approved registration path for the new tests",
+    "one integrated independent batch review",
+    "remaining FN0 catalogue/config/verb schemas and all later portal work"
+  ],
+  "acceptance": "Bounded preparation only; not FN0 or Phase 17 acceptance; no deployment or LIVE/paid authorization."
+}

@@ -1131,3 +1131,14 @@ The user reaffirmed that the laptop is still away from the home router and asked
 ## 2026-10-26 - Home-router return confirmed; resume ready work
 
 The user explicitly reported being connected to the home router and directed continuing project closure and all pending work. This lifts the preceding off-home deferral for router connectivity, inventory, synchronization and ready deployment. Continue code branches in parallel. Actual Windows SSH now returns Linux/aarch64. Deploy only reviewed, gate-qualified manifest entries through sync_state.py deploy, with its tests/self-check/rollback. Do not promote unfinished PR23, E3 or L9, propagate the refused cache deletions, break sync locks, or infer LIVE/paid-provider permission.
+
+
+## 2026-10-26 - Specialists under each brain; traceable decisions and honest results
+
+The user supplied two trading-bot videos and an article and directed us to build a stronger system with many specialist agents under each connected brain while continuing the whole project. The first video marks trade-level detail illustrative; the second shows trader copying. Their figures are self-reported, not independently verified profit evidence.
+
+Implement this through the existing brain plan: Core-owned bounded worker graphs, explicit parent/context/work identity, existing seven canonical roles, closed judgment, sourced facts with UNKNOWN for missing evidence, finite WATCH, and a full decision/risk/order/fill/cost/exit audit join. Same-family children add no votes, diversity or effective sample size. Calls queue within existing account limits and native CLI isolation. Execution and logging remain deterministic services.
+
+Show actual provider/account/coordinator/worker states and financial provenance. Keep PREDICT/hypothetical, PAPER and LIVE distinct. Separate cashflows, fees, funding, slippage and missing conversion evidence from trading performance. Match calibration to a prospectively defined target: p(BUY) or stated confidence is not p(net profit). Preserve current B3 direction/barrier targets and risk authority.
+
+Do not adopt Jev, copy-trading/DeFi routes, example thresholds, per-order APPROVE workflow or any profit promise. Existing product scope, SafeBox ceilings, one human GO LIVE confirmation and phase gates remain binding. Existing .cache/brain-design/PLAN.md amended in place as BR-REF-20261026-1 through7. Implementation and acceptance remain open.

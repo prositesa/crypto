@@ -16,6 +16,8 @@ commit. History stays in git; this file says only what is true now.
 
 ## Now (single current state; 2026-10-26; exact owners on work board)
 
+- **Reference specialist acceptance:** Userreferences examined; existingbrainPLANappend-only BR-REF-20261026-1..7/planSHAaa2ee196077e709b47f66204c9895ed04afdc0b187ea4dc201a803cd1d4fa853/proposalf128ddf4. PerbrainCoreworkers/versionedidentity/familyvoteinvariance/closedjudgment/matchedtargetcalibration/fullfinancialaudit/actualmodeUI obligations, NOTactive/PASSED. ExistingB3/Risk/SafeBox/budgets/isolation held; noexamplethreshold/newprovider/copyscope/profitpromise. ROOTdocs; workeridentity/runtime/portalacceptance next. Agentdispatch now actualfollowup/resumeforcompletedagents, notmessagesassumedrunning.
+
 - **P6 L9 image/wrappers claim:** FIRSTf2f026601/1480/ZIP920086df ACTUAL36PASS+1testliteralFAIL raw10e28242/allpinsheld. ONLYtestoraclecorrected os.rename->Path.rename(actualsource spelling), product13pinsheldexcepttest/proofTLSrename; no acceptancefromstaticstringtest. NEXTfailedONEonly+independentbatchreview. Kernel45/Root39retained; Core/portal/releaseHELD/C3Config.Env/C1-C7/fullIMAGE/L9OPEN.
 - **P6 L9 supervisor runtime claim:** FIX1cfc9f1c/1473/ZIP9ddcf3d6 ACTUALFIRSTtarget11PASS0failerrorSkip/deselected0 raw7e517202edcdaa196a07f7cc6bd20f29aa401b423a4ce2e07425debcc666bbab/allpinsheld; sourcefdf77801/testaec6dd20/ready8bb0/staticGREEN. Independentdelta54cd83fdCLOSED0 reuses51ce/full57otherfuncsheld; fixesexpire78/healthyclock/nonblockingFDfstat and3failedoracles. Qualified45distinct=34retained+11fresh(NOTfresh45); original40+3REDdcde preserved. Root4CLOSED39PASSba27/e7fb. Kernelcomponentboundedcomplete/native notC1-C7actualIMAGEUID/cap/readiness; IMAGEcaller/PID1/TLS/wrappers/health/registry/release/fullL9gates/deployOPEN. UserHOME routerreadyfilesonly.
 - **Canonical / ownership:** C:/Users/NSDAA/CRYPTO ON main is the sole coordination/cache/shared-memory owner. ROOT Codex01a16a93/win-naji owns Git, HANDOFF, existing Claude memory and native releases. Isolated claimed tasktrees only; no alternate memory/cache. UTF8 LF source writes; native preflight requires exact WT/archive bytes. Existing MEMORY.md stale PR4/R11 pointer corrected. Re-read shared files before edits.
@@ -55,6 +57,7 @@ commit. History stays in git; this file says only what is true now.
 
 | Task | Machine | State |
 |---|---|---|
+| Specialist hierarchy and audit acceptance | win-naji; Codex01a16a93 ROOT | Existingplanamendedinplace/proposalf128ddf4; docsrecorded, workeridentity/runtimejudge/UIandqualityacceptanceOPEN; noactivationorprofitclaim. |
 | P6 L9 image, PID1 and wrappers | win-naji; Codex01a16a93 ROOTnative/phase9source | FIRST36PASS+1oracleFAIL10e282; onlyliteraltestcorrection, failedONE next/peerreviewrunning. ActualIMAGE/C3/release/fullL9OPEN. |
 | P6 L9 Linux service supervisor | win-naji; Codex01a16a93 ROOTcoord/phase9source | Kernel1cfc11PASS7e51+34retained=45distinct/peer54cdCLOSED0/staticGREEN. Original40+3RED preserved. Root4closed39. FullIMAGE/C1-C7/gates/deployL9OPEN. |
 | P5 E2 native RiskVerdict boundary validation | win-naji; Codex01a16a93 ROOTnative/phase8review | fe7a/1433/9f72 FIRST59PASSed30 (34regressions+25affected), staticGREEN; source5c7e/ready77111. Independentphase8pending; fullE2OPEN. |

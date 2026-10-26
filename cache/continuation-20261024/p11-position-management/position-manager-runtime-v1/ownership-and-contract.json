@@ -1,0 +1,25 @@
+{
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\p11-position-management\\CRYPTO",
+  "source_owner": [
+    "src/trader/positions/__init__.py",
+    "src/trader/positions/manager.py",
+    "tests/unit/position/test_manager_runtime.py"
+  ],
+  "coordination_owner": "docs/HANDOFF.md on this branch only",
+  "cache_owner": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p11-position-management\\position-manager-runtime-v1",
+  "base": "b0e1d5587e375a3bf0dd36225cb21a184aab92f3",
+  "primitive_inputs": {
+    "src/trader_domain/manage_vocab.py": "9b081d51e0d87a3c0873acc166c1d9ff47e32bcbefdf707887244d8df81f7b24",
+    "src/trader_domain/manage_eval.py": "6f47bfa1832420a8c664a76689c07d9e0e88147618b129b94adcd91838949377",
+    "src/trader_domain/risk_intent.py": "87d4b45aca4eb146862d68f0215765928eab08409c04300e64a50c9eb08a6693",
+    "src/trader_domain/risk_ports.py": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+    "src/trader_domain/clock.py": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0",
+    "pyproject.toml": "fd336fa77e0d008be3752045ba96c9758c4ba71c7f51abd774e6771afbc18cf9"
+  },
+  "open_dependencies": [
+    "P5 E2/E4/execution runtime, durable transactional journal adapter, composition wiring",
+    "AR positions contract/package metadata ROOT owned",
+    "KR continuous hourly PM6 kernel not yet supported by existing discrete ManageFacts",
+    "OP17 validated review producer + source/pack binding and OP18 required integration acceptance"
+  ]
+}

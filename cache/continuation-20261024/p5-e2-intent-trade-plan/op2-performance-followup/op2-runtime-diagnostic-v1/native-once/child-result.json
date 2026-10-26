@@ -1,0 +1,453 @@
+{
+  "OP2_body_calls": 1,
+  "acceptance": false,
+  "actual_cpu_affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+  ],
+  "actual_cpu_count": 20,
+  "actual_module_origins": {
+    "tests": {
+      "path": "/work/tests/__init__.py",
+      "sha256": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48"
+    },
+    "tests.conftest": {
+      "path": "/work/tests/conftest.py",
+      "sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f"
+    },
+    "tests.unit": {
+      "path": "/work/tests/unit/__init__.py",
+      "sha256": "d85fdd55a40ec70780469255dea64976c6f2d02a77b1db9db22b48680f73834a"
+    },
+    "tests.unit.execution": {
+      "path": "/work/tests/unit/execution/__init__.py",
+      "sha256": "2ea7d6c751784e0fe1b03c643100330022fbd2c8340e8122bf83defff6770582"
+    },
+    "tests.unit.execution.oms_property_inputs": {
+      "path": "/work/tests/unit/execution/oms_property_inputs.py",
+      "sha256": "f50f1a4c042a3d922d15a172646dfa2a4a14242bc0dfa52a2a1f8828c6ff7f1a"
+    },
+    "tests.unit.execution.test_algo_table": {
+      "path": "/work/tests/unit/execution/test_algo_table.py",
+      "sha256": "6b6fe36aead105919a5f5effa0c6c99ced33da5560b3421243e334c1430f1f89"
+    },
+    "tests.unit.execution.test_oms_properties": {
+      "path": "/work/tests/unit/execution/test_oms_properties.py",
+      "sha256": "a0f46c548f4ead19bfdb2ececce9707797369aadaa299f249ada2873b524d991"
+    },
+    "tests.unit.execution.test_order_table": {
+      "path": "/work/tests/unit/execution/test_order_table.py",
+      "sha256": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380"
+    },
+    "tests.unit.execution.test_trade_table": {
+      "path": "/work/tests/unit/execution/test_trade_table.py",
+      "sha256": "71a7f4254ad954a9366fda4ee2a066de6f975d74dc27fd8397ec79aa83cbbda9"
+    },
+    "tests.unit.execution.test_user_events": {
+      "path": "/work/tests/unit/execution/test_user_events.py",
+      "sha256": "ceabcfd53418e59a5ffc692a4346fad73718e1e63a1485ce920d08692af2d71a"
+    },
+    "trader_domain": {
+      "path": "/work/src/trader_domain/__init__.py",
+      "sha256": "5543bdc44a8e683fe6b3cb0f5faa910fe082b86855cfc75adff1fe8fca52ad06"
+    },
+    "trader_domain.candles": {
+      "path": "/work/src/trader_domain/candles.py",
+      "sha256": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6"
+    },
+    "trader_domain.canonical_json": {
+      "path": "/work/src/trader_domain/canonical_json.py",
+      "sha256": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9"
+    },
+    "trader_domain.clock": {
+      "path": "/work/src/trader_domain/clock.py",
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+    },
+    "trader_domain.contract_family": {
+      "path": "/work/src/trader_domain/contract_family.py",
+      "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631"
+    },
+    "trader_domain.exchange_models": {
+      "path": "/work/src/trader_domain/exchange_models.py",
+      "sha256": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe"
+    },
+    "trader_domain.exec_ids": {
+      "path": "/work/src/trader_domain/exec_ids.py",
+      "sha256": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945"
+    },
+    "trader_domain.exec_machine": {
+      "path": "/work/src/trader_domain/exec_machine.py",
+      "sha256": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06"
+    },
+    "trader_domain.guard_wire": {
+      "path": "/work/src/trader_domain/guard_wire.py",
+      "sha256": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654"
+    },
+    "trader_domain.market_models": {
+      "path": "/work/src/trader_domain/market_models.py",
+      "sha256": "a08f00620c879fe92c41ba501c749cf39a276318e7d70cd34e514380525d9fe8"
+    },
+    "trader_domain.market_quality": {
+      "path": "/work/src/trader_domain/market_quality.py",
+      "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97"
+    },
+    "trader_domain.order_book": {
+      "path": "/work/src/trader_domain/order_book.py",
+      "sha256": "bf0eb6e1287f69fb50f77bde6d65cad7e478c8972916f0b55dca0d58234941db"
+    },
+    "trader_domain.outcomes": {
+      "path": "/work/src/trader_domain/outcomes.py",
+      "sha256": "4d891f64acda2d171994a9b00ee34ca43abf4c5be95617c88db7c8c6b5580985"
+    },
+    "trader_domain.risk_book": {
+      "path": "/work/src/trader_domain/risk_book.py",
+      "sha256": "16d5b5b74fba505ff2a6a0085448e1989964cc805ffd2e89f70ebba7d95bdea1"
+    },
+    "trader_domain.risk_codes": {
+      "path": "/work/src/trader_domain/risk_codes.py",
+      "sha256": "0d8cd710af0148e2caa97f0eadf5556fc89aef1cea53dd0fcee7c6e9a89c8c4d"
+    },
+    "trader_domain.risk_inputs": {
+      "path": "/work/src/trader_domain/risk_inputs.py",
+      "sha256": "18fef05a79c89d6336079af7cdce2fd05cb6d8e85a34fe99d990175a3fa73462"
+    },
+    "trader_domain.risk_intent": {
+      "path": "/work/src/trader_domain/risk_intent.py",
+      "sha256": "87d4b45aca4eb146862d68f0215765928eab08409c04300e64a50c9eb08a6693"
+    },
+    "trader_domain.risk_limits": {
+      "path": "/work/src/trader_domain/risk_limits.py",
+      "sha256": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b"
+    },
+    "trader_domain.risk_money": {
+      "path": "/work/src/trader_domain/risk_money.py",
+      "sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7"
+    },
+    "trader_domain.risk_records": {
+      "path": "/work/src/trader_domain/risk_records.py",
+      "sha256": "2eb44a6481e89579986d522ef53898974d3841ca1150d71939e1077771e84af3"
+    },
+    "trader_domain.risk_stats": {
+      "path": "/work/src/trader_domain/risk_stats.py",
+      "sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6"
+    },
+    "trader_domain.risk_verdict": {
+      "path": "/work/src/trader_domain/risk_verdict.py",
+      "sha256": "16f377f469ac26d4c3f89034fc95f91c2ae51401b47714bdf434726bad67c2c1"
+    },
+    "trader_domain.settlement": {
+      "path": "/work/src/trader_domain/settlement.py",
+      "sha256": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a"
+    },
+    "trader_domain.stream_seam": {
+      "path": "/work/src/trader_domain/stream_seam.py",
+      "sha256": "73c3b37e8a2e6b9d19be3ff381868e2fd52a3793cade4e30a54ced74a9728769"
+    },
+    "trader_domain.user_events": {
+      "path": "/work/src/trader_domain/user_events.py",
+      "sha256": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f"
+    },
+    "trader_domain.venue_liquidation": {
+      "path": "/work/src/trader_domain/venue_liquidation.py",
+      "sha256": "192ccc5e07915e8acbc781caa54e17ba00299f4273fb05eb9bc03304f27c7f1f"
+    },
+    "trader_domain.venue_models": {
+      "path": "/work/src/trader_domain/venue_models.py",
+      "sha256": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985"
+    },
+    "trader_domain.venues": {
+      "path": "/work/src/trader_domain/venues.py",
+      "sha256": "12031f53c8d6e13fa2001579eb6241df6858e69a62d977a71c54236c1e4a70ff"
+    }
+  },
+  "all_profiled_property_body_calls": [
+    {
+      "callers": [
+        {
+          "counts_and_seconds": [
+            1,
+            1,
+            3.5790000000000004e-06,
+            0.019007707000000002
+          ],
+          "file": "/opt/venv/lib/python3.14/site-packages/hypothesis/core.py",
+          "function": "run",
+          "line": 1055
+        }
+      ],
+      "cumulative_seconds_profiled": 0.019007707000000002,
+      "file": "/work/tests/unit/execution/test_oms_properties.py",
+      "function": "test_op2_approved_payload_immutable_and_one_tx1_dispatch",
+      "line": 339,
+      "primitive_calls": 1,
+      "self_seconds_profiled": 3.5790000000000004e-06,
+      "total_calls": 1
+    }
+  ],
+  "cold_project_modules": [],
+  "error": {
+    "class": "DiagnosticContract",
+    "message": "One original100valid/0fail OP2 call/profile/statistics required"
+  },
+  "full_private_changes": {
+    ".cache/hypothesis/constants/0274082927ba2dcd": {
+      "after": "a249960694cb4fc344fd36a1f663e76ba48a67421ba16d99b8b8c7f01b899cc2",
+      "before": null
+    },
+    ".cache/hypothesis/constants/06e25623aebde221": {
+      "after": "b615f5a0706823454d9189b8c4767e11b982a82c53821427d87e6a943e8e1727",
+      "before": null
+    },
+    ".cache/hypothesis/constants/1e528a3a6fbf3a9c": {
+      "after": "e9d77ee54235bc4e81f36427a1cb0d92d4cc27d742dc4dfb976ad7f6bc394273",
+      "before": null
+    },
+    ".cache/hypothesis/constants/24fdc963a6faa46e": {
+      "after": "3302f2f2e0d62f697ec4b074783f8f4f236a972c04e61949360edb0de884d859",
+      "before": null
+    },
+    ".cache/hypothesis/constants/295abdab0f19d143": {
+      "after": "8d0e6f9e282c5b88ce8728f99a5a7459669d321b3b2f9a200722dfc4fe136d5e",
+      "before": null
+    },
+    ".cache/hypothesis/constants/314f1049a4b61dbd": {
+      "after": "da3a5e109b071cbb28bebfd7ccb70b6781bd329bf85f8f6f59beee8eea6c3d30",
+      "before": null
+    },
+    ".cache/hypothesis/constants/32f5076d3ba161e6": {
+      "after": "613e85a5ed55c83114fd4151e4bc50a5660866bfe8828c6499cb3d7b0c320e55",
+      "before": null
+    },
+    ".cache/hypothesis/constants/34213c97d36e39a2": {
+      "after": "541d0d59d115d9bc4bcaed2c784468d5be036d7da7ada026d960ce7f1febb7f9",
+      "before": null
+    },
+    ".cache/hypothesis/constants/3cddd21f14f55a5e": {
+      "after": "e96ba31dd8257a20137341395802bdad9a20ac122996731c3f3f5d0fdded3169",
+      "before": null
+    },
+    ".cache/hypothesis/constants/40df841d95d9e784": {
+      "after": "d60f0ee771a09ba43d433ab91d49ec0eb5c05d501a0e7c2bace627e28500e4ca",
+      "before": null
+    },
+    ".cache/hypothesis/constants/64301410beeaea9a": {
+      "after": "54533c62c700f2312494892446c40c3d3e9da1105e1d9fe5f1aea61115ca0491",
+      "before": null
+    },
+    ".cache/hypothesis/constants/64ba026a8b2e4ce1": {
+      "after": "6fcccec015457c5b9ecdabc597e618e566a8ad21b336e261c0abdcde245590e0",
+      "before": null
+    },
+    ".cache/hypothesis/constants/6d8a64198da6b8cf": {
+      "after": "4d33313cb897012b485d45b423ca170d072e96426424c6a7b914f61be457a4ca",
+      "before": null
+    },
+    ".cache/hypothesis/constants/793fa5e2ba29b159": {
+      "after": "5cec148894d6f49e7dcee7c12cd8464021c4685ad973369092ff627e7bf6029d",
+      "before": null
+    },
+    ".cache/hypothesis/constants/86313a393885c073": {
+      "after": "6b76c926929dabe9dbc5a232779cff4ed50c048666a88fc61bd2e12e17723c3b",
+      "before": null
+    },
+    ".cache/hypothesis/constants/8d71aabc3245f46e": {
+      "after": "e799b3ce22cb8b6b20c438e8c64f8fb147f46ef76812bc6d5b8b86a57de9ca34",
+      "before": null
+    },
+    ".cache/hypothesis/constants/9ba1c47bba682012": {
+      "after": "491a570f75b4e60fbd30de208cf4b35fcc561e8d3355746e4e5a734c7dc6a9a2",
+      "before": null
+    },
+    ".cache/hypothesis/constants/9f61b80672bd9ed5": {
+      "after": "7f068fdaa9d531586e0c8ae1878a397971df75a798015371a234e9197c82855e",
+      "before": null
+    },
+    ".cache/hypothesis/constants/a355e99404fc261e": {
+      "after": "79160fe38512f0875da098a04fda92027bbb0c5905e9618c3e5a96255a4d6548",
+      "before": null
+    },
+    ".cache/hypothesis/constants/af031a5d73056b2e": {
+      "after": "044c68126b47a22c036206c115d4b06e71f641757bcb1f3e1e4d5999db2d2873",
+      "before": null
+    },
+    ".cache/hypothesis/constants/af0c4ea199cc68b8": {
+      "after": "6a262c51014c98c71768194e52907f6292a39ec12bbc191f21a45eefabedc5da",
+      "before": null
+    },
+    ".cache/hypothesis/constants/b0bc930845f831cf": {
+      "after": "fae0d6458cb39a39ffef714daed284a515c919548f53e4ff55607a04dc524325",
+      "before": null
+    },
+    ".cache/hypothesis/constants/b26593f033b15f5d": {
+      "after": "765130c073b225754135d3ecf6f1d936b16b197434e2fb4006b8b6ad2215125c",
+      "before": null
+    },
+    ".cache/hypothesis/constants/b5bee64acc1573db": {
+      "after": "195cd20ac5b842158a28ec5e9b499b5339c1d187b1621ad8930ad5a7f32a0f2d",
+      "before": null
+    },
+    ".cache/hypothesis/constants/d3a28497425ed256": {
+      "after": "a7ae1366298eb13f7daaa481b61679ee7d4cd8f22b05cfb322f8e01c17ab7de7",
+      "before": null
+    },
+    ".cache/hypothesis/constants/d694daf3bc799e7f": {
+      "after": "e930ad08183ba9c52d645e95ac1b2dff91626c8fd87cb04d0b73169ae0d563b3",
+      "before": null
+    },
+    ".cache/hypothesis/constants/df9dc003c49e658c": {
+      "after": "fcbbf7d35b3fe206ed22ae1c95229b14905801223623f1ca1631163b51c31e9e",
+      "before": null
+    },
+    ".cache/hypothesis/constants/e34990f2c86286e6": {
+      "after": "7b172a8a356e5df082ff57553e30ec1d12f03b5b82b13ed537df4c2dd95d832b",
+      "before": null
+    },
+    ".cache/hypothesis/constants/e5a32e61ea07fa20": {
+      "after": "569c66cd859cf957c6c4a71224e3ff83ea45287058b027c13c6be0a99e50a289",
+      "before": null
+    },
+    ".cache/hypothesis/constants/e5ada6dbe25c6b7d": {
+      "after": "6378730e3edc0b935fb4e6a2c2623bd4cd82787ae4da3e908f68d92c39370e75",
+      "before": null
+    },
+    ".cache/hypothesis/constants/fe4259f655fc3efb": {
+      "after": "a82b65941de528772fbf3ab31f8aa6c088fd13d27d20204438e57fc8ae5f1bec",
+      "before": null
+    }
+  },
+  "full_private_exact": false,
+  "hypothesis_phase_counts": [
+    {
+      "failing": 0,
+      "invalid": 0,
+      "phase": "generate",
+      "valid": 100
+    }
+  ],
+  "no_warmup_or_retry": true,
+  "other_property_body_calls": [],
+  "parent_pid": 7,
+  "pid": 8,
+  "profile_artifacts": {
+    "op2.prof": "46415790e9f20935e22e728acee21ff7362dee12833877d2923a5458ce01c3cf",
+    "profile-functions.json": "05523486c969693ba6a190ca3930b0520e1170972fac8ae089d0601327c608cf"
+  },
+  "profile_scope": "One pytest.main invocation for originalOP2 only; includes import/collection/setup. Public report phase durations and completecaller edges separate attribution, no walltimeacceptance.",
+  "profiled_pytest_elapsed_ns": 7166072689,
+  "proof": {
+    "collected": [
+      "tests/unit/execution/test_oms_properties.py::test_op2_approved_payload_immutable_and_one_tx1_dispatch"
+    ],
+    "configured": true,
+    "exit": 0,
+    "finished": true,
+    "item_settings": {
+      "tests/unit/execution/test_oms_properties.py::test_op2_approved_payload_immutable_and_one_tx1_dispatch": {
+        "deadline": "None",
+        "derandomize": false,
+        "max_examples": 100
+      }
+    },
+    "profile": {
+      "database_type": "DirectoryBasedExampleDatabase",
+      "deadline_is_none": true,
+      "derandomize": false,
+      "max_examples": 100,
+      "name": "dev"
+    },
+    "reports": [
+      {
+        "duration_seconds_profiled": 0.001532979999865347,
+        "failure": null,
+        "nodeid": "tests/unit/execution/test_oms_properties.py::test_op2_approved_payload_immutable_and_one_tx1_dispatch",
+        "outcome": "passed",
+        "when": "setup"
+      },
+      {
+        "duration_seconds_profiled": 1.8222507499999665,
+        "failure": null,
+        "nodeid": "tests/unit/execution/test_oms_properties.py::test_op2_approved_payload_immutable_and_one_tx1_dispatch",
+        "outcome": "passed",
+        "when": "call"
+      },
+      {
+        "duration_seconds_profiled": 0.0003674139998111059,
+        "failure": null,
+        "nodeid": "tests/unit/execution/test_oms_properties.py::test_op2_approved_payload_immutable_and_one_tx1_dispatch",
+        "outcome": "passed",
+        "when": "teardown"
+      }
+    ],
+    "statistics": [
+      {
+        "nodeid": "tests/unit/execution/test_oms_properties.py::test_op2_approved_payload_immutable_and_one_tx1_dispatch",
+        "text": "tests/unit/execution/test_oms_properties.py::test_op2_approved_payload_immutable_and_one_tx1_dispatch:\n\n  - during generate phase (1.82 seconds):\n    - Typical runtimes: ~ 9-26 ms, of which < 1ms in data generation\n    - 100 passing, 0 failing, and 0 invalid test cases\n\n  - Stopped because settings.max_examples=100"
+      }
+    ]
+  },
+  "property_or_timing_credit": 0,
+  "pytest_argv": [
+    "-ra",
+    "--strict-markers",
+    "--strict-config",
+    "--import-mode=importlib",
+    "-m",
+    "not probes and not soak",
+    "tests/unit/execution/test_oms_properties.py::test_op2_approved_payload_immutable_and_one_tx1_dispatch",
+    "--hypothesis-profile=dev",
+    "--hypothesis-show-statistics",
+    "-p",
+    "scripts.linux_gate",
+    "--linux-gate-report",
+    "/evidence/pytest-gate.json",
+    "-p",
+    "no:cacheprovider",
+    "--basetemp=/scratch/op2-profile-basetemp",
+    "--junitxml=/evidence/pytest.xml",
+    "-q",
+    "-o",
+    "verbosity_assertions=2"
+  ],
+  "pytest_artifacts": {
+    "pytest-gate.json": "58820a239da708efdcb33a12cdb5cc038d7a077b222fc1bf20fdfce9d1961a2e",
+    "pytest.xml": "b027ccf7d4152aaf1e46b2c4027828cb6aba88d81bc94469a624bdd977a4d7ee"
+  },
+  "pytest_exit": 0,
+  "runtime": {
+    "hashseed": "1",
+    "ignore_environment": 0,
+    "machine": "x86_64",
+    "platform": "linux",
+    "python": "3.14.8",
+    "uid": 1000,
+    "utf8_mode": 1
+  },
+  "schema": "e2-op2-profile-child-v1",
+  "source_namespace_unchanged": true,
+  "status": "DIAGNOSTIC_REFUSED",
+  "timing_acceptance": false,
+  "versions": {
+    "hypothesis": "6.168.5",
+    "pydantic": "2.13.5",
+    "pydantic-core": "2.46.5",
+    "pytest": "9.1.1"
+  }
+}

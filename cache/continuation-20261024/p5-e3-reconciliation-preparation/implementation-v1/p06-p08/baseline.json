@@ -1,0 +1,32 @@
+{
+  "claim": "d6438fc03/main906c076c3",
+  "source_before": [
+    {
+      "path": "src/trader_domain/recon_model.py",
+      "sha256": "800cfcbba3108124cc94813974d9ab9369b5bd1fdfc2f3c8a9fc2ff51d2b06ec"
+    },
+    {
+      "path": "tests/unit/recon/__init__.py",
+      "sha256": "65554370006609c399574bfcbfb79fbddbf78506d05dd165272a380e19506f8f"
+    },
+    {
+      "path": "tests/unit/recon/test_compare.py",
+      "sha256": "ad2443beccc0ba1b3801209ab8395a41d6daa4b2e126ea108d5c7427e3bb5900"
+    },
+    {
+      "path": "tests/unit/recon/test_decisions.py",
+      "sha256": "200e3194e14e3501380616cb080804c3ab0f6ea0bfb20f775955372868729dcb"
+    },
+    {
+      "path": "tests/unit/recon/test_quarantine.py",
+      "sha256": "d57cfbb500dccc15045759e1d751eb76fd01b47570946b1788e4feacb1956f8a"
+    },
+    {
+      "path": "tests/unit/recon/test_reconcile_properties.py",
+      "sha256": "399d06718a486c44ca2f8fd825517d84af037ac5aa2ac392c017b0d46ff642fc"
+    }
+  ],
+  "accepted": "ROOT actual14PASS ae08e4b7 + indep e2711c4d; qualified67=53retained+14fresh; no replay",
+  "scope": "newly unimplemented RC-P06/P08 only",
+  "normative_conflict_resolution": "ROOT C-32/FT30.void overrides obsolete EX63 armed variant; armed/preplace code NOT_BUILT. Q03 quarantine retention uses native scoped links or unknown conservative retention. P08 notify-only requires explicit scoped native TakeProfitPlan fact."
+}

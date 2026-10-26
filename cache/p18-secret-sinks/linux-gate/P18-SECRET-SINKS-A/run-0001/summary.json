@@ -1,0 +1,52 @@
+{
+ "label": "P18-SECRET-SINKS-A",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-A failed with exit 1",
+  "failed: tests/security/test_secret_sinks.py::test_multiple_canaries_have_ordered_non_overlapping_findings"
+ ],
+ "started_utc": "2026-10-26T20:47:59.838688+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 62048,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 33.6,
+   "tail": "{\"files\": 1475, \"directories\": 154, \"skipped\": 0}",
+   "files": 1475,
+   "directories": 154,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.1,
+   "tail": ""
+  },
+  "pytest-A": {
+   "exit": 1,
+   "seconds": 1.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 31
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/security/test_secret_sinks.py::test_multiple_canaries_have_ordered_non_overlapping_findings",
+      "kind": "failed",
+      "fingerprint": "180419cb20b2cc9e0efb51a6903c73d30e396133364902503006f253e8dd6657",
+      "lines": [
+       "E   ValueError: zip() argument 2 is shorter than argument 1"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

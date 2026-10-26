@@ -1,0 +1,60 @@
+{
+ "label": "P18-SECURITY-AFFECTED",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/architecture/test_tripwires.py::test_packages_that_a_later_phase_owns_are_empty"
+ ],
+ "started_utc": "2026-10-26T20:56:35.663891+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 84588,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 12.3,
+   "tail": "{\"files\": 1475, \"directories\": 154, \"skipped\": 0}",
+   "files": 1475,
+   "directories": 154,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 100.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 185
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/architecture/test_tripwires.py::test_packages_that_a_later_phase_owns_are_empty",
+      "kind": "failed",
+      "fingerprint": "f61ab84ab5fd492d153d3cc2cb99f205d9d6f7724e169577bb3fc537c38b34da",
+      "lines": [
+       "E       AssertionError: assert ['trader/obs/sink_scanner.py:N [SCOPE-EMPTY] module in an empty package'] == []",
+       "E",
+       "E         Left contains one more item: 'trader/obs/sink_scanner.py:N [SCOPE-EMPTY] module in an empty package'",
+       "E",
+       "E         Full diff:",
+       "E         - []",
+       "E         + [",
+       "E         +     'trader/obs/sink_scanner.py:N [SCOPE-EMPTY] module in an empty package',",
+       "E         + ]"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,39 @@
+{
+ "label": "P18-SECRET-SINKS-B2",
+ "head": "unknown",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-10-26T20:50:01.103756+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 62236,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 13.4,
+   "tail": "{\"files\": 1475, \"directories\": 154, \"skipped\": 0}",
+   "files": 1475,
+   "directories": 154,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 2.1,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 32
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {}
+   }
+  }
+ }
+}

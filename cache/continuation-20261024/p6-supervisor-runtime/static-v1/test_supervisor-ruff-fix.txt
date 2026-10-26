@@ -1,0 +1,20 @@
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\deploy\test_supervisor.py:384:101
+    |
+382 |     files = sorted(runtime.logs.directory.path.glob("core.log*"))
+383 |     assert {path.name for path in files} == {"core.log", *(f"core.log.{i}" for i in range(1, 8))}
+384 |     assert (runtime.logs.directory.path / "core.log.7").read_text(encoding="utf-8").startswith("07 ")
+    |                                                                                                     ^
+385 |     assert all(path.stat().st_size <= 32 for path in files)
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\deploy\test_supervisor.py:410:101
+    |
+410 | @pytest.mark.parametrize(("uid", "allowed"), [(0, True), (1003, True), (1000, False), (1002, False)])
+    |                                                                                                     ^
+411 | def test_control_authorizes_exact_peer_uid_not_group(uid: int, *, allowed: bool) -> None:
+412 |     assert sup.peer_allowed(cast("socket.socket", Peer(uid, 1003))) is allowed
+    |
+
+Found 2 errors.

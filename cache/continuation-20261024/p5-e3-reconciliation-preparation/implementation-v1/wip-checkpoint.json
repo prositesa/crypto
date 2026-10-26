@@ -1,21 +1,24 @@
 {
-  "state": "WIP_READ_ENVELOPES_AND_QUARANTINE; NOT_READY",
-  "source": {
-    "path": "src/trader_domain/recon_model.py",
-    "sha256": "3f198ae0af035287583f3e2ba0c487c4b50ade8b1ca32d6fe980ba974d7f3c4e",
-    "lines": 553
-  },
-  "owned_written": [
+  "status": "WIP_NOT_FROZEN",
+  "source_sha256": "0aa0c2ec2a0cd73ed92e75b6e76a2a5b80fcfb559c560b5d08f444a1a38207b2",
+  "lines": 1699,
+  "owned_files_written": [
     "src/trader_domain/recon_model.py",
     "tests/unit/recon/__init__.py"
   ],
+  "native_runs": 0,
   "remaining": [
-    "compare/DriftRule/ReconVerdicts",
-    "protection_join/repair_plan",
-    "Q05/OKX retention/other venue absence contract",
-    "build_account_state/ReconReport",
-    "four test modules inclproperties",
-    "actualstaticchecks/freeze/ROOTnative"
+    "tests four modules",
+    "Ruff/format/mypy",
+    "boundary hardening",
+    "named unimplemented plan rows"
   ],
-  "native_product_runs": 0
+  "unproven": [
+    "OKX absence retention",
+    "RC-P06 armed/quarantine/orphan cancellation",
+    "RC-P08 required TP",
+    "wallet/income flow attribution",
+    "stream E/T join",
+    "mutation identities M5-31/45/46/47"
+  ]
 }

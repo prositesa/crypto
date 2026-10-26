@@ -1,0 +1,2084 @@
+[
+  {
+    "cell": null,
+    "code": "TRY004",
+    "end_location": {
+      "column": 56,
+      "row": 187
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\recon_model.py",
+    "fix": null,
+    "location": {
+      "column": 17,
+      "row": 187
+    },
+    "message": "Prefer `TypeError` exception for invalid type",
+    "name": "type-check-without-type-error",
+    "noqa_row": 187,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/type-check-without-type-error"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 22,
+      "row": 398
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\recon_model.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 398
+    },
+    "message": "`__post_init__` is too complex (16 > 12)",
+    "name": "complex-structure",
+    "noqa_row": 398,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "PLR0912",
+    "end_location": {
+      "column": 22,
+      "row": 398
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\recon_model.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 398
+    },
+    "message": "Too many branches (15 > 12)",
+    "name": "too-many-branches",
+    "noqa_row": 398,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-branches"
+  },
+  {
+    "cell": null,
+    "code": "PLW2901",
+    "end_location": {
+      "column": 20,
+      "row": 425
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\recon_model.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 425
+    },
+    "message": "`for` loop variable `segment` overwritten by assignment target",
+    "name": "redefined-loop-name",
+    "noqa_row": 425,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/redefined-loop-name"
+  },
+  {
+    "cell": null,
+    "code": "SIM102",
+    "end_location": {
+      "column": 61,
+      "row": 538
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\recon_model.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 537
+    },
+    "message": "Use a single `if` statement instead of nested `if` statements",
+    "name": "collapsible-if",
+    "noqa_row": 537,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/collapsible-if"
+  },
+  {
+    "cell": null,
+    "code": "PLR0913",
+    "end_location": {
+      "column": 21,
+      "row": 546
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\recon_model.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 546
+    },
+    "message": "Too many arguments in function definition (11 > 7)",
+    "name": "too-many-arguments",
+    "noqa_row": 546,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-arguments"
+  },
+  {
+    "cell": null,
+    "code": "PLR2004",
+    "end_location": {
+      "column": 61,
+      "row": 649
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\recon_model.py",
+    "fix": null,
+    "location": {
+      "column": 56,
+      "row": 649
+    },
+    "message": "Magic value used in comparison, consider replacing `-2013` with a constant variable",
+    "name": "magic-value-comparison",
+    "noqa_row": 649,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/magic-value-comparison"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 11,
+      "row": 654
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\recon_model.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 654
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 654,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 55,
+      "row": 654
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\recon_model.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    assert positions is not None\n    assert fills is not None\n",
+          "end_location": {
+            "column": 1,
+            "row": 655
+          },
+          "location": {
+            "column": 1,
+            "row": 654
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 5,
+      "row": 654
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 654,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "FBT003",
+    "end_location": {
+      "column": 38,
+      "row": 762
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\recon_model.py",
+    "fix": null,
+    "location": {
+      "column": 33,
+      "row": 762
+    },
+    "message": "Boolean positional value in function call",
+    "name": "boolean-positional-value-in-call",
+    "noqa_row": 762,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/boolean-positional-value-in-call"
+  },
+  {
+    "cell": null,
+    "code": "FBT003",
+    "end_location": {
+      "column": 38,
+      "row": 768
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\recon_model.py",
+    "fix": null,
+    "location": {
+      "column": 33,
+      "row": 768
+    },
+    "message": "Boolean positional value in function call",
+    "name": "boolean-positional-value-in-call",
+    "noqa_row": 768,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/boolean-positional-value-in-call"
+  },
+  {
+    "cell": null,
+    "code": "FBT003",
+    "end_location": {
+      "column": 38,
+      "row": 771
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\recon_model.py",
+    "fix": null,
+    "location": {
+      "column": 33,
+      "row": 771
+    },
+    "message": "Boolean positional value in function call",
+    "name": "boolean-positional-value-in-call",
+    "noqa_row": 771,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/boolean-positional-value-in-call"
+  },
+  {
+    "cell": null,
+    "code": "FBT003",
+    "end_location": {
+      "column": 38,
+      "row": 777
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\recon_model.py",
+    "fix": null,
+    "location": {
+      "column": 33,
+      "row": 777
+    },
+    "message": "Boolean positional value in function call",
+    "name": "boolean-positional-value-in-call",
+    "noqa_row": 777,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/boolean-positional-value-in-call"
+  },
+  {
+    "cell": null,
+    "code": "FBT003",
+    "end_location": {
+      "column": 38,
+      "row": 779
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\recon_model.py",
+    "fix": null,
+    "location": {
+      "column": 33,
+      "row": 779
+    },
+    "message": "Boolean positional value in function call",
+    "name": "boolean-positional-value-in-call",
+    "noqa_row": 779,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/boolean-positional-value-in-call"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 22,
+      "row": 1005
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\recon_model.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 1005
+    },
+    "message": "`__post_init__` is too complex (35 > 12)",
+    "name": "complex-structure",
+    "noqa_row": 1005,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "PLR0912",
+    "end_location": {
+      "column": 22,
+      "row": 1005
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\recon_model.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 1005
+    },
+    "message": "Too many branches (34 > 12)",
+    "name": "too-many-branches",
+    "noqa_row": 1005,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-branches"
+  },
+  {
+    "cell": null,
+    "code": "PLR0915",
+    "end_location": {
+      "column": 22,
+      "row": 1005
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\recon_model.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 1005
+    },
+    "message": "Too many statements (69 > 50)",
+    "name": "too-many-statements",
+    "noqa_row": 1005,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+  },
+  {
+    "cell": null,
+    "code": "PLR2004",
+    "end_location": {
+      "column": 65,
+      "row": 1116
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\recon_model.py",
+    "fix": null,
+    "location": {
+      "column": 64,
+      "row": 1116
+    },
+    "message": "Magic value used in comparison, consider replacing `2` with a constant variable",
+    "name": "magic-value-comparison",
+    "noqa_row": 1116,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/magic-value-comparison"
+  },
+  {
+    "cell": null,
+    "code": "B905",
+    "end_location": {
+      "column": 52,
+      "row": 1131
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\recon_model.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": ", strict=False",
+          "end_location": {
+            "column": 51,
+            "row": 1131
+          },
+          "location": {
+            "column": 51,
+            "row": 1131
+          }
+        }
+      ],
+      "message": "Add explicit value for parameter `strict=`"
+    },
+    "location": {
+      "column": 25,
+      "row": 1131
+    },
+    "message": "`zip()` without an explicit `strict=` parameter",
+    "name": "zip-without-explicit-strict",
+    "noqa_row": 1131,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/zip-without-explicit-strict"
+  },
+  {
+    "cell": null,
+    "code": "RUF007",
+    "end_location": {
+      "column": 28,
+      "row": 1131
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\recon_model.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "import itertools\n",
+          "end_location": {
+            "column": 1,
+            "row": 67
+          },
+          "location": {
+            "column": 1,
+            "row": 67
+          }
+        },
+        {
+          "content": "itertools.pairwise(previous)",
+          "end_location": {
+            "column": 52,
+            "row": 1131
+          },
+          "location": {
+            "column": 25,
+            "row": 1131
+          }
+        }
+      ],
+      "message": "Replace `zip()` with `itertools.pairwise()`"
+    },
+    "location": {
+      "column": 25,
+      "row": 1131
+    },
+    "message": "Prefer `itertools.pairwise()` over `zip()` when iterating over successive pairs",
+    "name": "zip-instead-of-pairwise",
+    "noqa_row": 1131,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/zip-instead-of-pairwise"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 20,
+      "row": 1187
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\recon_model.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 1187
+    },
+    "message": "`protection_join` is too complex (16 > 12)",
+    "name": "complex-structure",
+    "noqa_row": 1187,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "PLR0911",
+    "end_location": {
+      "column": 20,
+      "row": 1187
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\recon_model.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 1187
+    },
+    "message": "Too many return statements (8 > 6)",
+    "name": "too-many-return-statements",
+    "noqa_row": 1187,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-return-statements"
+  },
+  {
+    "cell": null,
+    "code": "PLR0912",
+    "end_location": {
+      "column": 20,
+      "row": 1187
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\recon_model.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 1187
+    },
+    "message": "Too many branches (15 > 12)",
+    "name": "too-many-branches",
+    "noqa_row": 1187,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-branches"
+  },
+  {
+    "cell": null,
+    "code": "PLR0915",
+    "end_location": {
+      "column": 20,
+      "row": 1187
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\recon_model.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 1187
+    },
+    "message": "Too many statements (61 > 50)",
+    "name": "too-many-statements",
+    "noqa_row": 1187,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+  },
+  {
+    "cell": null,
+    "code": "PLR2004",
+    "end_location": {
+      "column": 40,
+      "row": 1353
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\recon_model.py",
+    "fix": null,
+    "location": {
+      "column": 39,
+      "row": 1353
+    },
+    "message": "Magic value used in comparison, consider replacing `2` with a constant variable",
+    "name": "magic-value-comparison",
+    "noqa_row": 1353,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/magic-value-comparison"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 12,
+      "row": 1373
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\recon_model.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 1373
+    },
+    "message": "`compare` is too complex (71 > 12)",
+    "name": "complex-structure",
+    "noqa_row": 1373,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "PLR0912",
+    "end_location": {
+      "column": 12,
+      "row": 1373
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\recon_model.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 1373
+    },
+    "message": "Too many branches (75 > 12)",
+    "name": "too-many-branches",
+    "noqa_row": 1373,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-branches"
+  },
+  {
+    "cell": null,
+    "code": "PLR0915",
+    "end_location": {
+      "column": 12,
+      "row": 1373
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\recon_model.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 1373
+    },
+    "message": "Too many statements (242 > 50)",
+    "name": "too-many-statements",
+    "noqa_row": 1373,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+  },
+  {
+    "cell": null,
+    "code": "B008",
+    "end_location": {
+      "column": 79,
+      "row": 1374
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\recon_model.py",
+    "fix": null,
+    "location": {
+      "column": 66,
+      "row": 1374
+    },
+    "message": "Do not perform function call `ReconPolicy` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable",
+    "name": "function-call-in-default-argument",
+    "noqa_row": 1374,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/function-call-in-default-argument"
+  },
+  {
+    "cell": null,
+    "code": "PLR0913",
+    "end_location": {
+      "column": 13,
+      "row": 1404
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\recon_model.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 1404
+    },
+    "message": "Too many arguments in function definition (8 > 7)",
+    "name": "too-many-arguments",
+    "noqa_row": 1404,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-arguments"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 19,
+      "row": 1594
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\recon_model.py",
+    "fix": null,
+    "location": {
+      "column": 13,
+      "row": 1594
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 1594,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "RUF059",
+    "end_location": {
+      "column": 39,
+      "row": 1595
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\recon_model.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "_effects_algo",
+          "end_location": {
+            "column": 39,
+            "row": 1595
+          },
+          "location": {
+            "column": 27,
+            "row": 1595
+          }
+        }
+      ],
+      "message": "Prefix it with an underscore or any other dummy variable pattern"
+    },
+    "location": {
+      "column": 27,
+      "row": 1595
+    },
+    "message": "Unpacked variable `effects_algo` is never used",
+    "name": "unused-unpacked-variable",
+    "noqa_row": 1595,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unused-unpacked-variable"
+  },
+  {
+    "cell": null,
+    "code": "FURB192",
+    "end_location": {
+      "column": 101,
+      "row": 1891
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\recon_model.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "min(required, key=lambda s: s.value)",
+          "end_location": {
+            "column": 101,
+            "row": 1891
+          },
+          "location": {
+            "column": 59,
+            "row": 1891
+          }
+        }
+      ],
+      "message": "Replace with `min`"
+    },
+    "location": {
+      "column": 59,
+      "row": 1891
+    },
+    "message": "Prefer `min` over `sorted()` to compute the minimum value in a sequence",
+    "name": "sorted-min-max",
+    "noqa_row": 1891,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/sorted-min-max"
+  },
+  {
+    "cell": null,
+    "code": "C901",
+    "end_location": {
+      "column": 24,
+      "row": 2081
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\recon_model.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 2081
+    },
+    "message": "`build_account_state` is too complex (29 > 12)",
+    "name": "complex-structure",
+    "noqa_row": 2081,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/complex-structure"
+  },
+  {
+    "cell": null,
+    "code": "PLR0912",
+    "end_location": {
+      "column": 24,
+      "row": 2081
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\recon_model.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 2081
+    },
+    "message": "Too many branches (29 > 12)",
+    "name": "too-many-branches",
+    "noqa_row": 2081,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-branches"
+  },
+  {
+    "cell": null,
+    "code": "PLR0915",
+    "end_location": {
+      "column": 24,
+      "row": 2081
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\recon_model.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 2081
+    },
+    "message": "Too many statements (97 > 50)",
+    "name": "too-many-statements",
+    "noqa_row": 2081,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/too-many-statements"
+  },
+  {
+    "cell": null,
+    "code": "SIM102",
+    "end_location": {
+      "column": 24,
+      "row": 2279
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\recon_model.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 2273
+    },
+    "message": "Use a single `if` statement instead of nested `if` statements",
+    "name": "collapsible-if",
+    "noqa_row": 2273,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/collapsible-if"
+  },
+  {
+    "cell": null,
+    "code": "S101",
+    "end_location": {
+      "column": 11,
+      "row": 2287
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\src\\trader_domain\\recon_model.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 2287
+    },
+    "message": "Use of `assert` detected",
+    "name": "assert",
+    "noqa_row": 2287,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/assert"
+  },
+  {
+    "cell": null,
+    "code": "FBT003",
+    "end_location": {
+      "column": 13,
+      "row": 39
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\recon\\test_compare.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 39
+    },
+    "message": "Boolean positional value in function call",
+    "name": "boolean-positional-value-in-call",
+    "noqa_row": 39,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/boolean-positional-value-in-call"
+  },
+  {
+    "cell": null,
+    "code": "C408",
+    "end_location": {
+      "column": 6,
+      "row": 58
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\recon\\test_compare.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "{\n        \"scope\": scope,\n        \"orders\": empty,\n        \"algos\": empty,\n        \"positions\": empty,\n        \"fills\": empty,\n        \"all_orders\": empty,\n        \"balances\": empty,\n        \"configs\": empty,\n        \"income\": empty,\n    }",
+          "end_location": {
+            "column": 6,
+            "row": 58
+          },
+          "location": {
+            "column": 33,
+            "row": 48
+          }
+        }
+      ],
+      "message": "Rewrite as a literal"
+    },
+    "location": {
+      "column": 33,
+      "row": 48
+    },
+    "message": "Unnecessary `dict()` call (rewrite as a literal)",
+    "name": "unnecessary-collection-call",
+    "noqa_row": 48,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unnecessary-collection-call"
+  },
+  {
+    "cell": null,
+    "code": "C408",
+    "end_location": {
+      "column": 6,
+      "row": 76
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\recon\\test_compare.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "{\n        \"book\": RiskBook.LIVE,\n        \"venue_id\": VenueId.BINANCE,\n        \"boot_id\": \"boot-a\",\n        \"started_mono_ns\": at - NS,\n        \"observed_mono_ns\": at,\n        \"as_of_utc_ns\": 1_700_000_000_000_000_000 + at,\n        \"full\": True,\n        \"segments\": (packet(at), packet(at, native.scope(ContractVenue.COIN_M))),\n        \"sbox_sent_cids\": frozenset(),\n        \"modes\": AccountModes(one_way=True, single_asset_ok=True, trading_locked=False),\n        \"permissions\": permissions(venue=VenueId.BINANCE),\n    }",
+          "end_location": {
+            "column": 6,
+            "row": 76
+          },
+          "location": {
+            "column": 33,
+            "row": 64
+          }
+        }
+      ],
+      "message": "Rewrite as a literal"
+    },
+    "location": {
+      "column": 33,
+      "row": 64
+    },
+    "message": "Unnecessary `dict()` call (rewrite as a literal)",
+    "name": "unnecessary-collection-call",
+    "noqa_row": 64,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unnecessary-collection-call"
+  },
+  {
+    "cell": null,
+    "code": "C408",
+    "end_location": {
+      "column": 83,
+      "row": 82
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\recon\\test_compare.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "{\"book\": RiskBook.LIVE, \"venue_id\": VenueId.BINANCE}",
+          "end_location": {
+            "column": 83,
+            "row": 82
+          },
+          "location": {
+            "column": 33,
+            "row": 82
+          }
+        }
+      ],
+      "message": "Rewrite as a literal"
+    },
+    "location": {
+      "column": 33,
+      "row": 82
+    },
+    "message": "Unnecessary `dict()` call (rewrite as a literal)",
+    "name": "unnecessary-collection-call",
+    "noqa_row": 82,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unnecessary-collection-call"
+  },
+  {
+    "cell": null,
+    "code": "C408",
+    "end_location": {
+      "column": 6,
+      "row": 100
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\recon\\test_compare.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "{\n        \"family\": FAMILY,\n        \"client_id\": CID,\n        \"side\": Side.BUY,\n        \"order_type\": vm.AlgoType.LIMIT,\n        \"status\": OrderStatus.NEW,\n        \"quantity\": D(10),\n        \"executed_quantity\": D(0),\n        \"price\": D(100),\n        \"reduce_only\": False,\n        \"update_time_ms\": 1100,\n        \"ownership\": Ownership.OWN,\n    }",
+          "end_location": {
+            "column": 6,
+            "row": 100
+          },
+          "location": {
+            "column": 33,
+            "row": 88
+          }
+        }
+      ],
+      "message": "Rewrite as a literal"
+    },
+    "location": {
+      "column": 33,
+      "row": 88
+    },
+    "message": "Unnecessary `dict()` call (rewrite as a literal)",
+    "name": "unnecessary-collection-call",
+    "noqa_row": 88,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unnecessary-collection-call"
+  },
+  {
+    "cell": null,
+    "code": "C408",
+    "end_location": {
+      "column": 6,
+      "row": 114
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\recon\\test_compare.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "{\n        \"family\": FAMILY,\n        \"signed_quantity\": D(1),\n        \"entry_price\": D(100),\n        \"mark_price\": D(110),\n        \"liquidation_price\": D(50),\n        \"leverage\": D(2),\n        \"margin_type\": MarginType.ISOLATED,\n    }",
+          "end_location": {
+            "column": 6,
+            "row": 114
+          },
+          "location": {
+            "column": 33,
+            "row": 106
+          }
+        }
+      ],
+      "message": "Rewrite as a literal"
+    },
+    "location": {
+      "column": 33,
+      "row": 106
+    },
+    "message": "Unnecessary `dict()` call (rewrite as a literal)",
+    "name": "unnecessary-collection-call",
+    "noqa_row": 106,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unnecessary-collection-call"
+  },
+  {
+    "cell": null,
+    "code": "C408",
+    "end_location": {
+      "column": 6,
+      "row": 134
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\recon\\test_compare.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "{\n        \"scope\": native.scope(),\n        \"key\": KEY,\n        \"trade_id\": \"fill-1\",\n        \"order_id\": \"o1\",\n        \"client_id\": CID,\n        \"side\": Side.BUY,\n        \"quantity\": D(1),\n        \"price\": D(100),\n        \"commission\": None,\n        \"commission_asset\": None,\n        \"realized_pnl\": None,\n        \"event_time_ms\": 1100,\n        \"ownership\": Ownership.OWN,\n    }",
+          "end_location": {
+            "column": 6,
+            "row": 134
+          },
+          "location": {
+            "column": 33,
+            "row": 120
+          }
+        }
+      ],
+      "message": "Rewrite as a literal"
+    },
+    "location": {
+      "column": 33,
+      "row": 120
+    },
+    "message": "Unnecessary `dict()` call (rewrite as a literal)",
+    "name": "unnecessary-collection-call",
+    "noqa_row": 120,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unnecessary-collection-call"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 68,
+      "row": 147
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\recon\\test_compare.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    assert not result.halted\n    assert not result.void_live_authorization\n",
+          "end_location": {
+            "column": 1,
+            "row": 148
+          },
+          "location": {
+            "column": 1,
+            "row": 147
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 5,
+      "row": 147
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 147,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 63,
+      "row": 178
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\recon\\test_compare.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    assert not result.consistent\n    assert result.account_entry_hold\n",
+          "end_location": {
+            "column": 1,
+            "row": 179
+          },
+          "location": {
+            "column": 1,
+            "row": 178
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 5,
+      "row": 178
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 178,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 79,
+      "row": 231
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\recon\\test_compare.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    assert p.positions is not None\n    assert p.positions.result.snapshot is not None\n",
+          "end_location": {
+            "column": 1,
+            "row": 232
+          },
+          "location": {
+            "column": 1,
+            "row": 231
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 5,
+      "row": 231
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 231,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT011",
+    "end_location": {
+      "column": 34,
+      "row": 234
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\recon\\test_compare.py",
+    "fix": null,
+    "location": {
+      "column": 24,
+      "row": 234
+    },
+    "message": "`pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception",
+    "name": "pytest-raises-too-broad",
+    "noqa_row": 234,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-raises-too-broad"
+  },
+  {
+    "cell": null,
+    "code": "PT011",
+    "end_location": {
+      "column": 34,
+      "row": 251
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\recon\\test_compare.py",
+    "fix": null,
+    "location": {
+      "column": 24,
+      "row": 251
+    },
+    "message": "`pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception",
+    "name": "pytest-raises-too-broad",
+    "noqa_row": 251,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-raises-too-broad"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 64,
+      "row": 262
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\recon\\test_compare.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    assert not result.consistent\n    assert result.order_updates == ()\n",
+          "end_location": {
+            "column": 1,
+            "row": 263
+          },
+          "location": {
+            "column": 1,
+            "row": 262
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 5,
+      "row": 262
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 262,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "C408",
+    "end_location": {
+      "column": 6,
+      "row": 31
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\recon\\test_decisions.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "{\n        \"family\": f.FAMILY,\n        \"client_id\": cid,\n        \"algo_type\": vm.AlgoType.STOP_MARKET,\n        \"side\": vm.OrderSide.SELL,\n        \"status\": vm.AlgoStatus.NEW,\n        \"trigger_price\": D(90),\n        \"working_type\": vm.ObservedWorkingType.MARK_PRICE,\n        \"quantity\": D(1),\n        \"reduce_only\": True,\n        \"close_position\": False,\n    }",
+          "end_location": {
+            "column": 6,
+            "row": 31
+          },
+          "location": {
+            "column": 33,
+            "row": 20
+          }
+        }
+      ],
+      "message": "Rewrite as a literal"
+    },
+    "location": {
+      "column": 33,
+      "row": 20
+    },
+    "message": "Unnecessary `dict()` call (rewrite as a literal)",
+    "name": "unnecessary-collection-call",
+    "noqa_row": 20,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unnecessary-collection-call"
+  },
+  {
+    "cell": null,
+    "code": "FBT003",
+    "end_location": {
+      "column": 14,
+      "row": 43
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\recon\\test_decisions.py",
+    "fix": null,
+    "location": {
+      "column": 9,
+      "row": 43
+    },
+    "message": "Boolean positional value in function call",
+    "name": "boolean-positional-value-in-call",
+    "noqa_row": 43,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/boolean-positional-value-in-call"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 80,
+      "row": 62
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\recon\\test_decisions.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    assert joined.kind is recon.ProtectionKind.UNKNOWN\n    assert joined.actions == ()\n",
+          "end_location": {
+            "column": 1,
+            "row": 63
+          },
+          "location": {
+            "column": 1,
+            "row": 62
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 5,
+      "row": 62
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 62,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 70,
+      "row": 128
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\recon\\test_decisions.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    assert joined.keep_id == \"guard-stop\"\n    assert joined.stop_price == 95\n",
+          "end_location": {
+            "column": 1,
+            "row": 129
+          },
+          "location": {
+            "column": 1,
+            "row": 128
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 5,
+      "row": 128
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 128,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 68,
+      "row": 133
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\recon\\test_decisions.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    assert not result.halted\n    assert not result.void_live_authorization\n",
+          "end_location": {
+            "column": 1,
+            "row": 134
+          },
+          "location": {
+            "column": 1,
+            "row": 133
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 5,
+      "row": 133
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 133,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 72,
+      "row": 153
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\recon\\test_decisions.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    assert not result.consistent\n    assert not result.void_live_authorization\n",
+          "end_location": {
+            "column": 1,
+            "row": 154
+          },
+          "location": {
+            "column": 1,
+            "row": 153
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 5,
+      "row": 153
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 153,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 60,
+      "row": 159
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\recon\\test_decisions.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    assert result.halted\n    assert result.void_live_authorization\n",
+          "end_location": {
+            "column": 1,
+            "row": 160
+          },
+          "location": {
+            "column": 1,
+            "row": 159
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 5,
+      "row": 159
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 159,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "C408",
+    "end_location": {
+      "column": 6,
+      "row": 194
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\recon\\test_decisions.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "{\n        \"book\": read.book,\n        \"venue_id\": read.venue_id,\n        \"observed_mono_ns\": read.observed_mono_ns,\n        \"as_of_utc_ns\": read.as_of_utc_ns,\n        \"lifetime\": recon.AccountLifetime.EXCHANGE_ACCOUNT,\n        \"lifetime_source\": \"synthetic-exchange-account-owner\",\n        \"pools\": (),\n        \"positions\": (),\n        \"working_entries\": (),\n    }",
+          "end_location": {
+            "column": 6,
+            "row": 194
+          },
+          "location": {
+            "column": 33,
+            "row": 184
+          }
+        }
+      ],
+      "message": "Rewrite as a literal"
+    },
+    "location": {
+      "column": 33,
+      "row": 184
+    },
+    "message": "Unnecessary `dict()` call (rewrite as a literal)",
+    "name": "unnecessary-collection-call",
+    "noqa_row": 184,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unnecessary-collection-call"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 55,
+      "row": 204
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\recon\\test_decisions.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    assert missing.account is None\n    assert missing.missing\n",
+          "end_location": {
+            "column": 1,
+            "row": 205
+          },
+          "location": {
+            "column": 1,
+            "row": 204
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 5,
+      "row": 204
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 204,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 6,
+      "row": 214
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\recon\\test_decisions.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    assert (\n        result.account.positions[0].stop_price is None\n    )\n    assert (\n        result.account.positions[0].trade_ref is None\n    )\n",
+          "end_location": {
+            "column": 1,
+            "row": 215
+          },
+          "location": {
+            "column": 1,
+            "row": 211
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 5,
+      "row": 211
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 211,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 68,
+      "row": 215
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\recon\\test_decisions.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    assert not result.account.reconciled\n    assert result.account.durable\n",
+          "end_location": {
+            "column": 1,
+            "row": 216
+          },
+          "location": {
+            "column": 1,
+            "row": 215
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 5,
+      "row": 215
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 215,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 67,
+      "row": 222
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\recon\\test_decisions.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    assert built.account is not None\n    assert not built.account.durable\n",
+          "end_location": {
+            "column": 1,
+            "row": 223
+          },
+          "location": {
+            "column": 1,
+            "row": 222
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 5,
+      "row": 222
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 222,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT011",
+    "end_location": {
+      "column": 34,
+      "row": 242
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\recon\\test_decisions.py",
+    "fix": null,
+    "location": {
+      "column": 24,
+      "row": 242
+    },
+    "message": "`pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception",
+    "name": "pytest-raises-too-broad",
+    "noqa_row": 242,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-raises-too-broad"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 76,
+      "row": 251
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\recon\\test_decisions.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    assert report.actual_positions is None\n    assert report.actual_orders is None\n",
+          "end_location": {
+            "column": 1,
+            "row": 252
+          },
+          "location": {
+            "column": 1,
+            "row": 251
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 5,
+      "row": 251
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 251,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "C408",
+    "end_location": {
+      "column": 6,
+      "row": 56
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\recon\\test_quarantine.py",
+    "fix": {
+      "applicability": "unsafe",
+      "edits": [
+        {
+          "content": "{\n        \"segments\": (p, f.packet(at, f.native.scope(f.ContractVenue.COIN_M)))\n    }",
+          "end_location": {
+            "column": 6,
+            "row": 56
+          },
+          "location": {
+            "column": 33,
+            "row": 54
+          }
+        }
+      ],
+      "message": "Rewrite as a literal"
+    },
+    "location": {
+      "column": 33,
+      "row": 54
+    },
+    "message": "Unnecessary `dict()` call (rewrite as a literal)",
+    "name": "unnecessary-collection-call",
+    "noqa_row": 54,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/unnecessary-collection-call"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 57,
+      "row": 63
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\recon\\test_quarantine.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    assert q.entry_hold\n    assert q.reservation_quantity == 10\n",
+          "end_location": {
+            "column": 1,
+            "row": 64
+          },
+          "location": {
+            "column": 1,
+            "row": 63
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 5,
+      "row": 63
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 63,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 69,
+      "row": 84
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\recon\\test_quarantine.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    assert q.entry_hold\n    assert effect == (recon.QuarantineEffect.HOLD,)\n",
+          "end_location": {
+            "column": 1,
+            "row": 85
+          },
+          "location": {
+            "column": 1,
+            "row": 84
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 5,
+      "row": 84
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 84,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 56,
+      "row": 99
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\recon\\test_quarantine.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    assert q.entry_hold\n    assert q.stable_observations == ()\n",
+          "end_location": {
+            "column": 1,
+            "row": 100
+          },
+          "location": {
+            "column": 1,
+            "row": 99
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 5,
+      "row": 99
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 99,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 69,
+      "row": 110
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\recon\\test_quarantine.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    assert q.state is recon.QuarantineState.ADOPTED\n    assert q.entry_hold\n",
+          "end_location": {
+            "column": 1,
+            "row": 111
+          },
+          "location": {
+            "column": 1,
+            "row": 110
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 5,
+      "row": 110
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 110,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 6,
+      "row": 125
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\recon\\test_quarantine.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    assert (\n        restarted.absent_utc_ns == q.absent_utc_ns\n    )\n    assert (\n        restarted.pre_fill_cursor == q.pre_fill_cursor\n    )\n",
+          "end_location": {
+            "column": 1,
+            "row": 126
+          },
+          "location": {
+            "column": 1,
+            "row": 122
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 5,
+      "row": 122
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 122,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 68,
+      "row": 135
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\recon\\test_quarantine.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    assert q.state is recon.QuarantineState.HALTED\n    assert q.entry_hold\n",
+          "end_location": {
+            "column": 1,
+            "row": 136
+          },
+          "location": {
+            "column": 1,
+            "row": 135
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 5,
+      "row": 135
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 135,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 85,
+      "row": 136
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\recon\\test_quarantine.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    assert q.reservation_quantity == 10\n    assert effect == (recon.QuarantineEffect.HALT,)\n",
+          "end_location": {
+            "column": 1,
+            "row": 137
+          },
+          "location": {
+            "column": 1,
+            "row": 136
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 5,
+      "row": 136
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 136,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 77,
+      "row": 153
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\recon\\test_quarantine.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    assert not result.entries_allowed\n    assert result.excess_quantity == D(\"0.5\")\n",
+          "end_location": {
+            "column": 1,
+            "row": 154
+          },
+          "location": {
+            "column": 1,
+            "row": 153
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 5,
+      "row": 153
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 153,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 56,
+      "row": 164
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\recon\\test_quarantine.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    assert q.stable_observations == ()\n    assert q.entry_hold\n",
+          "end_location": {
+            "column": 1,
+            "row": 165
+          },
+          "location": {
+            "column": 1,
+            "row": 164
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 5,
+      "row": 164
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 164,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PT018",
+    "end_location": {
+      "column": 76,
+      "row": 20
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\recon\\test_reconcile_properties.py",
+    "fix": {
+      "applicability": "safe",
+      "edits": [
+        {
+          "content": "    assert result.actions == ()\n    assert recon.repair_plan(result).actions == ()\n",
+          "end_location": {
+            "column": 1,
+            "row": 21
+          },
+          "location": {
+            "column": 1,
+            "row": 20
+          }
+        }
+      ],
+      "message": "Break down assertion into multiple parts"
+    },
+    "location": {
+      "column": 5,
+      "row": 20
+    },
+    "message": "Assertion should be broken down into multiple parts",
+    "name": "pytest-composite-assertion",
+    "noqa_row": 20,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/pytest-composite-assertion"
+  },
+  {
+    "cell": null,
+    "code": "PLC0415",
+    "end_location": {
+      "column": 54,
+      "row": 94
+    },
+    "filename": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state\\tests\\unit\\recon\\test_reconcile_properties.py",
+    "fix": null,
+    "location": {
+      "column": 5,
+      "row": 94
+    },
+    "message": "`import` should be at the top-level of a file",
+    "name": "import-outside-top-level",
+    "noqa_row": 94,
+    "severity": "error",
+    "url": "https://docs.astral.sh/ruff/rules/import-outside-top-level"
+  }
+]

@@ -1,0 +1,248 @@
+implicit-namespace-package: File `deploy\router\supervisor.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> deploy\router\supervisor.py:1:1
+
+typing-only-standard-library-import: Move standard library import `collections.abc.Callable` into a type-checking block
+  --> deploy\router\supervisor.py:30:29
+   |
+28 | import time
+29 | from collections import deque
+30 | from collections.abc import Callable, Mapping, Sequence
+   |                             ^^^^^^^^
+31 | from contextlib import suppress
+32 | from dataclasses import dataclass, field
+   |
+help: Move into type-checking block
+
+typing-only-standard-library-import: Move standard library import `collections.abc.Mapping` into a type-checking block
+  --> deploy\router\supervisor.py:30:39
+   |
+28 | import time
+29 | from collections import deque
+30 | from collections.abc import Callable, Mapping, Sequence
+   |                                       ^^^^^^^
+31 | from contextlib import suppress
+32 | from dataclasses import dataclass, field
+   |
+help: Move into type-checking block
+
+typing-only-standard-library-import: Move standard library import `collections.abc.Sequence` into a type-checking block
+  --> deploy\router\supervisor.py:30:48
+   |
+28 | import time
+29 | from collections import deque
+30 | from collections.abc import Callable, Mapping, Sequence
+   |                                                ^^^^^^^^
+31 | from contextlib import suppress
+32 | from dataclasses import dataclass, field
+   |
+help: Move into type-checking block
+
+raise-within-try: Abstract `raise` to an inner function
+   --> deploy\router\supervisor.py:244:17
+    |
+242 |         try:
+243 |             if not stat.S_ISFIFO(os.fstat(descriptor).st_mode):
+244 |                 raise SupervisorError("key input is not a FIFO")
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+245 |             while len(payload) < KEY_LIMIT:
+246 |                 part = os.read(descriptor, KEY_LIMIT - len(payload))
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> deploy\router\supervisor.py:269:21
+    |
+267 |                 count = os.write(writer, view)
+268 |                 if count <= 0:
+269 |                     raise SupervisorError("key pipe write refused")
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+270 |                 view = view[count:]
+271 |         except BaseException:
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> deploy\router\supervisor.py:324:17
+    |
+322 |             info = os.fstat(self.fd)
+323 |             if info.st_uid != uid or info.st_mode & 0o022:
+324 |                 raise SupervisorError("directory ownership refused")
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+325 |             self.identity = info.st_dev, info.st_ino
+326 |             self._sequence = 0
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> deploy\router\supervisor.py:631:101
+    |
+630 | def peer_allowed(connection: socket.socket) -> bool:
+631 |     credentials = connection.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, struct.calcsize("3i"))
+    |                                                                                                     ^
+632 |     _, uid, _ = struct.unpack("3i", credentials)
+633 |     return uid in {0, DEPLOY_UID}
+    |
+
+os-chmod: [*] `os.chmod()` should be replaced by `Path.chmod()`
+   --> deploy\router\supervisor.py:717:13
+    |
+715 |             server.bind(str(path))
+716 |             os.chown(path, 0, group, follow_symlinks=False)
+717 |             os.chmod(path, 0o660, follow_symlinks=False)
+    |             ^^^^^^^^
+718 |             info = path.lstat()
+719 |             self.control_identity = info.st_dev, info.st_ino
+    |
+help: Replace with `Path(...).chmod(...)`
+    |
+716 |             os.chown(path, 0, group, follow_symlinks=False)
+    -             os.chmod(path, 0o660, follow_symlinks=False)
+717 +             Path(path).chmod(0o660, follow_symlinks=False)
+718 |             info = path.lstat()
+    |
+
+bad-file-permissions: `os.chmod` setting a permissive mask `0o660` on file or directory
+   --> deploy\router\supervisor.py:717:28
+    |
+715 |             server.bind(str(path))
+716 |             os.chown(path, 0, group, follow_symlinks=False)
+717 |             os.chmod(path, 0o660, follow_symlinks=False)
+    |                            ^^^^^
+718 |             info = path.lstat()
+719 |             self.control_identity = info.st_dev, info.st_ino
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> deploy\router\supervisor.py:721:32
+    |
+719 |             self.control_identity = info.st_dev, info.st_ino
+720 |             server.listen(8)
+721 |             server.setblocking(False)
+    |                                ^^^^^
+722 |             self.selector.register(server, selectors.EVENT_READ, None)
+723 |             self.control = server
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> deploy\router\supervisor.py:860:21
+    |
+858 |                 request = connection.recv(CONTROL_LIMIT + 1)
+859 |                 if len(request) > CONTROL_LIMIT or not request.endswith(b"\n"):
+860 |                     raise SupervisorError("control frame refused")
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+861 |                 fields = _object(request)
+862 |                 if fields == {"verb": "status"}:
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> deploy\router\supervisor.py:867:25
+    |
+865 |                     name = fields["service"]
+866 |                     if type(name) is not str:
+867 |                         raise SupervisorError("restart target refused")
+    |                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+868 |                     self.request_restart(name, now)
+869 |                     response = {"accepted": True}
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> deploy\router\supervisor.py:871:21
+    |
+869 |                     response = {"accepted": True}
+870 |                 else:
+871 |                     raise SupervisorError("control verb refused")
+    |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+872 |                 connection.sendall(json.dumps(response, separators=(",", ":")).encode() + b"\n")
+873 |             except (OSError, SupervisorError):
+    |
+
+typing-only-standard-library-import: Move standard library import `collections.abc.Iterator` into a type-checking block
+  --> tests\unit\deploy\test_supervisor.py:23:29
+   |
+21 | import struct
+22 | import sys
+23 | from collections.abc import Iterator
+   |                             ^^^^^^^^
+24 | from dataclasses import dataclass
+25 | from pathlib import Path
+   |
+help: Move into type-checking block
+
+typing-only-standard-library-import: Move standard library import `pathlib.Path` into a type-checking block
+  --> tests\unit\deploy\test_supervisor.py:25:21
+   |
+23 | from collections.abc import Iterator
+24 | from dataclasses import dataclass
+25 | from pathlib import Path
+   |                     ^^^^
+26 | from typing import cast
+   |
+help: Move into type-checking block
+
+pytest-raises-too-broad: `pytest.raises(OSError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\deploy\test_supervisor.py:185:24
+    |
+183 |     os.close(writer)
+184 |     keys = sup.KeyPayload.take_fifo(incoming)
+185 |     with pytest.raises(OSError):
+    |                        ^^^^^^^
+186 |         os.fstat(incoming)
+187 |     held = []
+    |
+
+pytest-raises-too-broad: `pytest.raises(OSError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\deploy\test_supervisor.py:210:24
+    |
+208 |     with pytest.raises(sup.SupervisorError, match="FIFO"):
+209 |         sup.KeyPayload.take_fifo(regular)
+210 |     with pytest.raises(OSError):
+    |                        ^^^^^^^
+211 |         os.fstat(regular)
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\deploy\test_supervisor.py:382:101
+    |
+380 |     files = sorted(runtime.logs.directory.path.glob("core.log*"))
+381 |     assert {path.name for path in files} == {"core.log", *(f"core.log.{i}" for i in range(1, 8))}
+382 |     assert (runtime.logs.directory.path / "core.log.7").read_text(encoding="utf-8").startswith("07 ")
+    |                                                                                                     ^
+383 |     assert all(path.stat().st_size <= 32 for path in files)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\deploy\test_supervisor.py:395:5
+    |
+393 |     log = (runtime.logs.directory.path / "core.log").read_text(encoding="utf-8")
+394 |     assert log == "WARNING ***\nWARNING recovered\n"
+395 |     assert not row.pending and not row.dropping_line
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Break down assertion into multiple parts
+    |
+394 |     assert log == "WARNING ***\nWARNING recovered\n"
+    -     assert not row.pending and not row.dropping_line
+395 +     assert not row.pending
+396 +     assert not row.dropping_line
+397 |
+    |
+
+pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`
+   --> tests\unit\deploy\test_supervisor.py:407:26
+    |
+407 | @pytest.mark.parametrize("uid,allowed", [(0, True), (1003, True), (1000, False), (1002, False)])
+    |                          ^^^^^^^^^^^^^
+408 | def test_control_authorizes_exact_peer_uid_not_group(uid: int, *, allowed: bool) -> None:
+409 |     assert sup.peer_allowed(cast("socket.socket", Peer(uid, 1003))) is allowed
+    |
+help: Use a `tuple` for the first argument
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> tests\unit\deploy\test_supervisor.py:484:34
+    |
+482 |     incoming = keys.pipe(uid=os.geteuid())
+483 |     sentinel = fcntl.fcntl(incoming, fcntl.F_DUPFD_CLOEXEC, 50)
+484 |     os.set_inheritable(sentinel, True)
+    |                                  ^^^^
+485 |     program = """
+486 | import hashlib, json, os, resource, stat
+    |
+
+Found 22 errors.
+[*] 2 fixable with the `--fix` option (6 hidden fixes can be enabled with the `--unsafe-fixes` option).

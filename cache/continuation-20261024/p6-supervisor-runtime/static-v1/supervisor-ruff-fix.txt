@@ -1,0 +1,11 @@
+line-too-long: Line too long (101 > 100)
+   --> deploy\router\supervisor.py:635:101
+    |
+634 | def peer_allowed(connection: socket.socket) -> bool:
+635 |     credentials = connection.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, struct.calcsize("3i"))
+    |                                                                                                     ^
+636 |     _, uid, _ = struct.unpack("3i", credentials)
+637 |     return uid in {0, DEPLOY_UID}
+    |
+
+Found 2 errors (1 fixed, 1 remaining).

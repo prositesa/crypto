@@ -1,0 +1,19 @@
+{
+  "selectors": [
+    "tests/unit/config/test_bootstrap.py::test_linux_dashboard_host_is_a_declared_local_endpoint",
+    "tests/unit/config/test_bootstrap.py::test_legacy_dashboard_without_host_keeps_its_loopback_endpoint",
+    "tests/unit/config/test_bootstrap.py::test_dashboard_host_never_expands_to_a_wildcard_or_foreign_endpoint",
+    "tests/unit/config/test_bootstrap.py::test_dashboard_host_refuses_coercion_before_start",
+    "tests/unit/config/test_bootstrap.py::test_the_schema_holds_paths_port_ipc_kind_and_release_and_nothing_else",
+    "tests/unit/config/test_bootstrap.py::test_an_extra_key_in_a_known_table_is_unknown[dashboard-bind_address]",
+    "tests/unit/ctl/test_virtual_account_wiring.py::test_native_dashboard_host_reaches_the_actual_factory_as_an_isolated_copy",
+    "tests/unit/ctl/test_virtual_account_wiring.py::test_native_dashboard_host_tampering_fails_before_any_probe",
+    "tests/unit/ctl/test_virtual_account_wiring.py::test_native_dashboard_host_never_repairs_a_corrupt_original_section",
+    "tests/unit/ctl/test_virtual_account_wiring.py::test_native_bootstrap_copy_keeps_ipc_and_service_fields",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+    "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src"
+  ],
+  "expected_cases": 39,
+  "new": 31,
+  "affected": 8
+}

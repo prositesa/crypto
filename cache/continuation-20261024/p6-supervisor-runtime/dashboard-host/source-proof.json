@@ -1,0 +1,41 @@
+{
+  "owned4": {
+    "src/trader/config/bootstrap.py": {
+      "old_function_count": 23,
+      "old_assertions": 0,
+      "all_old_functions_retained": true,
+      "only_changed_old_functions": [],
+      "new_sha256": "61c0a90c960778abbd80bfb5fc7e729c9c9dd2f74487927db13d6020f36133e8"
+    },
+    "src/trader/admin/ctl/virtual_account.py": {
+      "old_function_count": 45,
+      "old_assertions": 0,
+      "all_old_functions_retained": true,
+      "only_changed_old_functions": [
+        "_copy_bootstrap"
+      ],
+      "new_sha256": "7a0f6703801da32f82982b68ec092c97e14c67bca2493783a03179556dbb021e"
+    },
+    "tests/unit/config/test_bootstrap.py": {
+      "old_function_count": 92,
+      "old_assertions": 131,
+      "all_old_functions_retained": true,
+      "only_changed_old_functions": [
+        "test_the_schema_holds_paths_port_ipc_kind_and_release_and_nothing_else",
+        "test_an_extra_key_in_a_known_table_is_unknown"
+      ],
+      "new_sha256": "5e393847c39fd1021c8f51bf1664c2e66eba92820af84aefecf5992aac50c6f6"
+    },
+    "tests/unit/ctl/test_virtual_account_wiring.py": {
+      "old_function_count": 21,
+      "old_assertions": 95,
+      "all_old_functions_retained": true,
+      "only_changed_old_functions": [],
+      "new_sha256": "7bf0ea407c877977af5a3c6d4d7d23ab306ec8f0dd389f5d1f271f390c395b50"
+    }
+  },
+  "new_declared_cases": 31,
+  "other_inputs": "all source imports/package/grant/configregistry/locks unchanged; consumers DashboardSection andcopy only, read-only rg audit",
+  "no_network_or_listener_opened": true,
+  "production_ready": false
+}

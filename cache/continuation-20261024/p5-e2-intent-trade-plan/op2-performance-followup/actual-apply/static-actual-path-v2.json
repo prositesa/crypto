@@ -1,0 +1,49 @@
+{
+  "ruff": {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--no-cache",
+      "tests/unit/execution/oms_property_inputs.py"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  "format": {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--no-cache",
+      "tests/unit/execution/oms_property_inputs.py"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+    "exit": 0,
+    "stdout": "1 file already formatted\n",
+    "stderr": ""
+  },
+  "mypy": {
+    "argv": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-I",
+      "-X",
+      "utf8",
+      "-m",
+      "mypy",
+      "--no-incremental",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p5-e2-intent-trade-plan\\op2-performance-followup\\actual-apply\\mypy-cache-v2",
+      "tests/unit/execution/oms_property_inputs.py"
+    ],
+    "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\codex-p5-e2-order-state",
+    "exit": 0,
+    "stdout": "Success: no issues found in 1 source file\n",
+    "stderr": ""
+  },
+  "syntax": "PASS_COMPILE_WITHOUT_EXECUTION_OR_PYC",
+  "actual_helper_sha256": "f50f1a4c042a3d922d15a172646dfa2a4a14242bc0dfa52a2a1f8828c6ff7f1a",
+  "native_pytest_product_imports": 0,
+  "supersedes_infrastructure_only": "static-actual-path.json used basePython without installed Ruff/mypy; no source failure and no native"
+}

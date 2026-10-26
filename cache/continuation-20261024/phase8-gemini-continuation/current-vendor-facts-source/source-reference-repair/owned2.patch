@@ -1,0 +1,63 @@
+--- before/src/trader_domain/brain_catalog.py
++++ after/src/trader_domain/brain_catalog.py
+@@ -22,6 +22,11 @@
+ reason, a source, the check date and the re-check dates. The chip is NOT a gate: the provider
+ terms gate AP-40 is void (RULES-PRECEDENCE). Enabling a provider whose status is UNCLEAR or NOT
+ ALLOWED is the user's explicit act, journaled with the status shown at that moment (task B7).
++
++Gemini official citations (observed 2026-10-26; display references, not network endpoints):
++    https://antigravity.google/docs/faq/
++    https://antigravity.google/docs/cli/headless/
++    https://antigravity.google/schemas/v1/settings.json
+ 
+ Pure L0: no I/O, no clock read; ``recheck_due`` takes the day it judges as an argument.
+ """
+@@ -265,9 +270,9 @@
+ )
+ _GEMINI_CHECKED: Final = date(2026, 10, 26)
+ _GEMINI_SOURCE: Final = (
+-    "https://antigravity.google/docs/faq/; "
+-    "https://antigravity.google/docs/cli/headless/; "
+-    "https://antigravity.google/schemas/v1/settings.json"
++    "DOC antigravity.google/docs/faq/; "
++    "antigravity.google/docs/cli/headless/; "
++    "antigravity.google/schemas/v1/settings.json"
+ )
+ # NOT_ALLOWED classifies current vendor support for this consumer application wrapper. The
+ # user's terms-risk decision and the informational, non-gating AP-40 rule above remain in force.
+--- before/tests/unit/brain/test_catalog.py
++++ after/tests/unit/brain/test_catalog.py
+@@ -49,9 +49,9 @@
+ # Current official facts were observed on this day; no restriction start date is inferred.
+ GEMINI_CHECKED: Final = date(2026, 10, 26)
+ GEMINI_SOURCE: Final = (
+-    "https://antigravity.google/docs/faq/; "
+-    "https://antigravity.google/docs/cli/headless/; "
+-    "https://antigravity.google/schemas/v1/settings.json"
++    "DOC antigravity.google/docs/faq/; "
++    "antigravity.google/docs/cli/headless/; "
++    "antigravity.google/schemas/v1/settings.json"
+ )
+ GEMINI_CONSUMER_PLANS: Final = (
+     VendorPlan.GEMINI_FREE,
+@@ -658,7 +658,7 @@
+     assert record is not None
+     assert "Current schema ignores enableTelemetry in settings.json" in record.recheck_note
+     assert "1.3.5 behavior is unverified" in record.recheck_note
+-    assert "https://antigravity.google/schemas/v1/settings.json" in record.source
++    assert "antigravity.google/schemas/v1/settings.json" in record.source
+ 
+ 
+ def test_gemini_refresh_keeps_all_other_terms_records_and_their_order() -> None:
+@@ -693,3 +693,11 @@
+     record = _record("agy_cli", "GEMINI_AI_PLUS")
+     assert recheck_due(record, date(2026, 11, 25)) is False  # 30 days after observation
+     assert recheck_due(record, date(2026, 11, 26)) is True  # 31 days after observation
++
++
++def test_gemini_source_citations_keep_the_three_exact_official_urls() -> None:
++    assert tuple(re.findall(r"https?://[^\s]+", brain_catalog.__doc__ or "")) == (
++        "https://antigravity.google/docs/faq/",
++        "https://antigravity.google/docs/cli/headless/",
++        "https://antigravity.google/schemas/v1/settings.json",
++    )

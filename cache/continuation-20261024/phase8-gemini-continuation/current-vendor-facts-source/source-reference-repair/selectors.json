@@ -1,0 +1,23 @@
+{
+  "ROOT_only_first_affected": [
+    "tests/unit/brain/test_catalog.py::test_gemini_facts_distinguish_official_cli_from_consumer_application_wrapping",
+    "tests/unit/brain/test_catalog.py::test_gemini_current_telemetry_note_does_not_qualify_the_pinned_cli",
+    "tests/unit/brain/test_catalog.py::test_gemini_source_citations_keep_the_three_exact_official_urls",
+    "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src"
+  ],
+  "expected_source_declared_cases": {
+    "context4": 4,
+    "telemetry_source_ref4": 4,
+    "new_docURLs1": 1,
+    "actual_scope1": 1,
+    "total": 10
+  },
+  "qualification": "Not collected or run by worker; three unit selectors resolve4+4+1 plus one architecture source tree test. Generic oldmetadata source-assertion also uses new reference expectation; exact same equality is exercised by explicit context4selector. No other prior40 cases rerun requested.",
+  "previous_failed_scope_selector": "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+  "optional_explicit_generic_metadata_source_cases": [
+    "tests/unit/brain/test_catalog.py::test_every_row_is_one_ascii_line_with_a_source_and_the_check_day[agy_cli-GEMINI_FREE]",
+    "tests/unit/brain/test_catalog.py::test_every_row_is_one_ascii_line_with_a_source_and_the_check_day[agy_cli-GEMINI_AI_PLUS]",
+    "tests/unit/brain/test_catalog.py::test_every_row_is_one_ascii_line_with_a_source_and_the_check_day[agy_cli-GEMINI_AI_PRO]",
+    "tests/unit/brain/test_catalog.py::test_every_row_is_one_ascii_line_with_a_source_and_the_check_day[agy_cli-GEMINI_AI_ULTRA]"
+  ]
+}

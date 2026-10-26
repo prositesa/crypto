@@ -1,0 +1,90 @@
+{
+  "status": "FROZEN_SOURCE_REFERENCE_REPAIR_READY_FOR_ROOT_NATIVE_AND_INTEGRATED_REVIEW",
+  "completed_utc": "2026-10-26T14:02:54.810872+00:00",
+  "owner": "Codex phase8_gemini / ROOT",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\p8-gemini-provider\\CRYPTO",
+  "branch_from_ROOT_release": "codex/p8-gemini-provider",
+  "scope": "Only brain_catalog.py and test_catalog.py; reference presentation fix. No ScopeRule/grant/general URL representation added.",
+  "previous_ready_sha256": "4f4b3476369d36f814d7eeae1ee08a5744dc73abc7fca6a4b7bccef8c577af50",
+  "previous_native": {
+    "session": 70505,
+    "source": "f05c",
+    "files": 1428,
+    "ZIP": "5714cc02",
+    "verdict": "40PASS+1SourceScopeFAIL; no acceptance",
+    "raw_prefix": "ac4fc",
+    "finding": "src/trader_domain/brain_catalog.py:268 SCOPE-URL literal starting https://antigravity.google/docs/faq/; ...",
+    "independently_reexecuted": false
+  },
+  "source2": [
+    {
+      "path": "src/trader_domain/brain_catalog.py",
+      "before_sha256": "2e8c40e0bdedec9ac1ae559e40f33330ed34277b7cd9542abccd679f93f5ef84",
+      "after_sha256": "5ab070cad3576af8d3b78b3dc0c219a4c21b6ca68c914584977f0fce68f4f661",
+      "frozen_sha256": "5ab070cad3576af8d3b78b3dc0c219a4c21b6ca68c914584977f0fce68f4f661"
+    },
+    {
+      "path": "tests/unit/brain/test_catalog.py",
+      "before_sha256": "41094fd48cda35e2d196ed3c5b46d3ebca390ecb52b4ee8feff42a15ed8cc7dc",
+      "after_sha256": "b32245c11d95c6669dc7af4951caa9048a2c41ed245f5fa827e751b094a1b3d4",
+      "frozen_sha256": "b32245c11d95c6669dc7af4951caa9048a2c41ed245f5fa827e751b094a1b3d4"
+    }
+  ],
+  "repair": "Metadata source is DOC attribution with descriptive domain/paths, matching existing brain_specs references. Three exact fullHTTPS URLs remain explicit in genuine module documentation, with one exact-list assertion. No splitting/encoding/getter or reconstructed runtime URL.",
+  "guard_cause": "Guard searches anywhere in non-docstring literals, not only at the start. A plainlabel+https would still fail. Existing genuine documentation exemption is unchanged.",
+  "consumer_proof": "Source construction only: reference string enters TermsRecord.source for display/attribution. Existing consumers do not interpret it as a network request; all consumer code byte-exact. No network operation is added or concealed.",
+  "preservation": {
+    "source_inverse_AST_exact": true,
+    "test_inverse_AST_exact": true,
+    "all_old_parameter_scopes_retained": true,
+    "date_status_terms_risk_telemetry_note_version_nonGemini_and_order_unchanged": true,
+    "protected15_bytes_exact": true,
+    "Gemini_OWN3_spec_env_profile_and_HELD_unchanged": true
+  },
+  "inverse_controls": {
+    "path": "inverse-controls.json",
+    "sha256": "de5f1d030b047fd9154cafe9229916b5b44d72235fb1c68920b1262255a321b4"
+  },
+  "source_proof": {
+    "path": "source-repair-proof.json",
+    "sha256": "2929d778abdf5803b61cb16e9fa9715ba47846b487ba39a2cb2bbcdc8f501239"
+  },
+  "static_results": {
+    "ruff": {
+      "status": "PASS2",
+      "evidence": "ruff-result.json",
+      "sha256": "6ba438970257b9e3b10f007310d22145b24c33cf55b277e224bb6770fe5ee8ef",
+      "exact_final_pins": true
+    },
+    "format": {
+      "status": "PASS2",
+      "evidence": "format-result.json",
+      "sha256": "5da0447f13a62b9d3b917b667c623a6f78ed56133df960dd190ae659cd7a6ba3",
+      "exact_final_pins": true
+    },
+    "mypy": {
+      "status": "PASS2",
+      "evidence": "mypy-result.json",
+      "sha256": "9d18039fd7a7040429df0140628212838e1e04699ac99f83009e89f092721819",
+      "exact_final_pins": true
+    }
+  },
+  "ROOT_native_selectors": {
+    "path": "selectors.json",
+    "sha256": "205c61b80bc8793a7ad814925cffc5fb63df085edf448f22ca8d4ae262f5290b",
+    "expected_first_affected_cases": 10,
+    "breakdown": "context4 + telemetry-source-ref4 + newexactURLdoc1 + actualscope1; retained4-case telemetry scope accounts for difference from rough6 estimate"
+  },
+  "native_or_product_calls_by_worker": 0,
+  "prior_native_acceptance": "40PASS is qualified only for f05c/1428/5714cc02; changed citation assertions need ROOT native. Original40PASS+1ScopeFAIL staysRED and is preserved. This repair is not a GREEN verdict.",
+  "owned_patch": {
+    "path": "owned2.patch",
+    "sha256": "9df48157aca96e95c3b61679e3aad7faaa99859dd271d052d10a13d4589205ba"
+  },
+  "other_actions": "No Git/HANDOFF/docs file, credential read, provider/paid call, SSH/install/deploy, guard/grant mutation or account/model/settings change.",
+  "remaining": [
+    "ROOT affected native selectors including priorfailed SourceScope on coherentactualtree",
+    "independent integrated source review",
+    "ROOT Git/HANDOFF/coherent authoritative gate; fullPhase8 remainsOPEN"
+  ]
+}

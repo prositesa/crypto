@@ -1,0 +1,32 @@
+src\trader\admin\audit\audit.py:45: error: Incompatible types in assignment (expression has type "str | None", variable has type "str")  [assignment]
+src\trader\admin\audit\audit.py:46: error: Left operand of "and" is always true  [redundant-expr]
+src\trader\store\repos\base.py:108: error: Redundant cast to "int"  [redundant-cast]
+src\trader\store\repos\base.py:141: error: Item "str" of "str | int | bool | list[JsonValue] | dict[str, JsonValue] | None" has no attribute "get"  [union-attr]
+src\trader\store\repos\base.py:141: error: Item "int" of "str | int | bool | list[JsonValue] | dict[str, JsonValue] | None" has no attribute "get"  [union-attr]
+src\trader\store\repos\base.py:141: error: Item "bool" of "str | int | bool | list[JsonValue] | dict[str, JsonValue] | None" has no attribute "get"  [union-attr]
+src\trader\store\repos\base.py:141: error: Item "list[JsonValue]" of "str | int | bool | list[JsonValue] | dict[str, JsonValue] | None" has no attribute "get"  [union-attr]
+src\trader\store\repos\base.py:141: error: Item "None" of "str | int | bool | list[JsonValue] | dict[str, JsonValue] | None" has no attribute "get"  [union-attr]
+src\trader\store\repos\base.py:219: error: "Record" has no attribute "revision"  [attr-defined]
+src\trader\store\repos\base.py:241: error: "Record" has no attribute "revision"  [attr-defined]
+src\trader\store\repos\base.py:263: error: "R" has no attribute "class_tag"  [attr-defined]
+tests\unit\store\test_e4_repositories.py:45: error: Value of type "str | int | bool | list[JsonValue] | dict[str, JsonValue] | None" is not indexable  [index]
+tests\unit\store\test_e4_repositories.py:45: error: No overload variant of "__getitem__" of "list" matches argument type "str"  [call-overload]
+tests\unit\store\test_e4_repositories.py:45: note: Possible overload variants:
+tests\unit\store\test_e4_repositories.py:45: note:     def __getitem__(self, SupportsIndex, /) -> JsonValue
+tests\unit\store\test_e4_repositories.py:45: note:     def __getitem__(self, slice[SupportsIndex | None, SupportsIndex | None, SupportsIndex | None], /) -> list[JsonValue]
+tests\unit\store\test_e4_repositories.py:45: error: Invalid index type "str" for "str"; expected type "SupportsIndex | slice[SupportsIndex | None, SupportsIndex | None, SupportsIndex | None]"  [index]
+tests\unit\store\test_e4_repositories.py:85: error: Item "None" of "GuardJobRow | None" has no attribute "state"  [union-attr]
+src\trader\store\repos\reservations.py:66: error: Argument 1 to "fields" has incompatible type "object"; expected "DataclassInstance | type[DataclassInstance]"  [arg-type]
+src\trader\store\repos\reservations.py:77: error: Argument 1 to "fields" has incompatible type "object"; expected "DataclassInstance | type[DataclassInstance]"  [arg-type]
+src\trader\store\repos\risk.py:67: error: Need type annotation for "_ADAPTER"  [var-annotated]
+src\trader\store\repos\risk.py:128: error: Argument 1 to "RiskBook" has incompatible type "str | int | bool | list[JsonValue] | dict[str, JsonValue] | None"; expected "str"  [arg-type]
+src\trader\store\repos\risk.py:132: error: Argument 1 to "VenueId" has incompatible type "str | int | bool | list[JsonValue] | dict[str, JsonValue] | None"; expected "str"  [arg-type]
+src\trader\store\repos\risk.py:143: error: Incompatible types in assignment (expression has type "None", variable has type "RiskVerdict")  [assignment]
+src\trader\store\repos\risk.py:203: error: "Record" has no attribute "scenarios_json"  [attr-defined]
+tests\unit\store\test_e4_risk.py:66: error: Value of type "dict[str, JsonValue] | None" is not indexable  [index]
+tests\unit\store\test_e4_risk.py:104: error: Value of type "dict[str, JsonValue] | None" is not indexable  [index]
+tests\unit\execution\test_journal_sink_contract.py:96: error: Incompatible return value type (got "DbJournal", expected "JournalSink")  [return-value]
+tests\unit\execution\test_journal_sink_contract.py:96: note: Following member(s) of "DbJournal" have conflicts:
+tests\unit\execution\test_journal_sink_contract.py:96: note:     name: expected "Literal['DB', 'EMERGENCY', 'VOLATILE']", got "Literal['DB']"
+src\trader\store\repos\execution.py:271: error: Argument 2 to "mark_dispatched" has incompatible type "str | None"; expected "str"  [arg-type]
+Found 26 errors in 8 files (checked 27 source files)

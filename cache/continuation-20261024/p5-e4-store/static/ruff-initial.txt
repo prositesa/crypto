@@ -1,0 +1,3147 @@
+typing-only-standard-library-import: Move standard library import `pathlib.Path` into a type-checking block
+  --> src\trader\admin\audit\anchor.py:14:21
+   |
+12 | import stat
+13 | from dataclasses import dataclass
+14 | from pathlib import Path
+   |                     ^^^^
+15 | from typing import TYPE_CHECKING
+   |
+help: Move into type-checking block
+
+raise-within-try: Abstract `raise` to an inner function
+  --> src\trader\admin\audit\anchor.py:49:13
+   |
+47 |         info = os.fstat(descriptor)
+48 |         if info.st_uid != os.geteuid() or info.st_mode & 0o022:
+49 |             raise AuditIntegrityError("ANCHOR_DIRECTORY_OWNERSHIP_REFUSED")
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+50 |         return descriptor
+51 |     except BaseException:
+   |
+
+try-consider-else: Consider moving this statement to an `else` block
+  --> src\trader\admin\audit\anchor.py:50:9
+   |
+48 |         if info.st_uid != os.geteuid() or info.st_mode & 0o022:
+49 |             raise AuditIntegrityError("ANCHOR_DIRECTORY_OWNERSHIP_REFUSED")
+50 |         return descriptor
+   |         ^^^^^^^^^^^^^^^^^
+51 |     except BaseException:
+52 |         os.close(descriptor)
+   |
+
+complex-structure: `_append` is too complex (15 > 12)
+  --> src\trader\admin\audit\anchor.py:56:5
+   |
+56 | def _append(directory: Path, database: str, sequence: int, digest: str, timestamp: int, observed_hash: Callable[[int], str | None]) ->…
+   |     ^^^^^^^
+57 |     parent = _directory(directory)
+58 |     name = database+".audit-anchor.jsonl"
+   |
+
+too-many-branches: Too many branches (15 > 12)
+  --> src\trader\admin\audit\anchor.py:56:5
+   |
+56 | def _append(directory: Path, database: str, sequence: int, digest: str, timestamp: int, observed_hash: Callable[[int], str | None]) ->…
+   |     ^^^^^^^
+57 |     parent = _directory(directory)
+58 |     name = database+".audit-anchor.jsonl"
+   |
+
+line-too-long: Line too long (151 > 100)
+  --> src\trader\admin\audit\anchor.py:56:101
+   |
+56 | …digest: str, timestamp: int, observed_hash: Callable[[int], str | None]) -> tuple[str, str]:
+   |                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+57 | …
+58 | …
+   |
+
+line-too-long: Line too long (126 > 100)
+  --> src\trader\admin\audit\anchor.py:61:101
+   |
+59 |     descriptor = None
+60 |     try:
+61 |         descriptor = os.open(name, os.O_RDWR | os.O_APPEND | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600, dir_fd=parent)
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+62 |         info = os.fstat(descriptor)
+63 |         if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_uid != os.geteuid() or info.st_mode & 0o077:
+   |
+
+line-too-long: Line too long (119 > 100)
+  --> src\trader\admin\audit\anchor.py:63:101
+   |
+61 |         descriptor = os.open(name, os.O_RDWR | os.O_APPEND | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600, dir_fd=parent)
+62 |         info = os.fstat(descriptor)
+63 |         if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_uid != os.geteuid() or info.st_mode & 0o077:
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^
+64 |             raise AuditIntegrityError("ANCHOR_FILE_REFUSED")
+65 |         if info.st_size > MAX_ANCHOR_BYTES:
+   |
+
+line-too-long: Line too long (155 > 100)
+  --> src\trader\admin\audit\anchor.py:78:101
+   |
+76 | …ORD")
+77 | …
+78 | …e[:-1] or set(carried) != {"database_name", "sequence", "row_hash", "ts_utc_ns", "prev_hash"}:
+   |                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+79 | …SED")
+80 | …
+   |
+
+line-too-long: Line too long (143 > 100)
+  --> src\trader\admin\audit\anchor.py:81:101
+   |
+79 | …D_REFUSED")
+80 | …
+81 | …carried["prev_hash"] != previous or type(current) is not int or current < last_sequence:
+   |                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+82 | …_REFUSED")
+83 | …rent):
+   |
+
+line-too-long: Line too long (126 > 100)
+   --> src\trader\admin\audit\anchor.py:122:101
+    |
+120 |                 rows = writer.query("SELECT row_hash FROM audit_log WHERE seq=?", (sequence,))
+121 |                 return rows[0][0] if rows and type(rows[0][0]) is str else None
+122 |             name, digest = _append(self.directory, head.database_name, head.sequence, head.row_hash, timestamp, observed_hash)
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+123 |             receipt = AnchorReceipt(head.database_name, head.sequence, head.row_hash, digest)
+124 |             with writer.transaction():
+    |
+
+line-too-long: Line too long (137 > 100)
+   --> src\trader\admin\audit\anchor.py:126:101
+    |
+124 | …
+125 | …ANCHOR", {"database_name": head.database_name,
+126 | …ash": head.row_hash, "file_sha256": digest}, AuditContext("SYSTEM", "audit.anchor"))
+    |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+127 | …hor(anchor_id,database_name,anchored_seq,anchored_hash,file_name,file_sha256,ts_utc_ns,audit_seq) VALUES(?,?,?,?,?,?,?,?)",
+128 | …database": head.database_name, "sequence": head.sequence, "hash": head.row_hash}).encode("ascii")).hexdigest(),
+    |
+
+line-too-long: Line too long (176 > 100)
+   --> src\trader\admin\audit\anchor.py:127:101
+    |
+125 | …_name": head.database_name,
+126 | …, "file_sha256": digest}, AuditContext("SYSTEM", "audit.anchor"))
+127 | …ase_name,anchored_seq,anchored_hash,file_name,file_sha256,ts_utc_ns,audit_seq) VALUES(?,?,?,?,?,?,?,?)",
+    |                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+128 | …abase_name, "sequence": head.sequence, "hash": head.row_hash}).encode("ascii")).hexdigest(),
+129 | …ame, digest, timestamp, logged.sequence))
+    |
+
+line-too-long: Line too long (164 > 100)
+   --> src\trader\admin\audit\anchor.py:128:101
+    |
+126 | …w_hash, "file_sha256": digest}, AuditContext("SYSTEM", "audit.anchor"))
+127 | …,database_name,anchored_seq,anchored_hash,file_name,file_sha256,ts_utc_ns,audit_seq) VALUES(?,?,?,?,?,?,?,?)",
+128 | …ad.database_name, "sequence": head.sequence, "hash": head.row_hash}).encode("ascii")).hexdigest(),
+    |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+129 | …ash, name, digest, timestamp, logged.sequence))
+130 | …
+    |
+
+line-too-long: Line too long (113 > 100)
+   --> src\trader\admin\audit\anchor.py:129:101
+    |
+127 | …             writer.execute("INSERT INTO audit_anchor(anchor_id,database_name,anchored_seq,anchored_hash,file_name,file_sha256,ts_ut…
+128 | …                 (hashlib.sha256(canonical_json({"database": head.database_name, "sequence": head.sequence, "hash": head.row_hash}).…
+129 | …                  head.database_name, head.sequence, head.row_hash, name, digest, timestamp, logged.sequence))
+    |                                                                                                   ^^^^^^^^^^^^^
+130 | …         return receipt
+131 | …     return self.owner.call(write)
+    |
+
+line-too-long: Line too long (216 > 100)
+  --> src\trader\admin\audit\audit.py:23:101
+   |
+22 | …
+23 | …_model,action,input_ref,decision,risk_result,execution_result,payload_json,payload_hash,prev_hash,row_hash,risk_record_hash"
+   |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+too-many-arguments: Too many arguments in function definition (8 > 7)
+  --> src\trader\admin\audit\audit.py:89:9
+   |
+87 |         return AuditHead(self.database_name, seq, digest)
+88 |
+89 |     def append_pending(self, action: str, payload: object, context: AuditContext,
+   |         ^^^^^^^^^^^^^^
+90 |                        *, input_ref: str | None = None, decision: str | None = None,
+91 |                        risk_result: str | None = None, execution_result: str | None = None,
+   |
+help: Consider adding `@typing.override` if changing the function signature would violate the Liskov Substitution Principle
+
+import-outside-top-level: `import` should be at the top-level of a file
+  --> src\trader\admin\audit\audit.py:94:9
+   |
+92 |                        risk_record_hash: str | None = None) -> AuditHead:
+93 |         """Insert before an effect in the caller's unit; this does not claim a commit."""
+94 |         from trader.store.connection import WriterConnection
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+95 |
+96 |         if type(self.handle) is not WriterConnection or type(context) is not AuditContext:
+   |
+
+line-too-long: Line too long (114 > 100)
+   --> src\trader\admin\audit\audit.py:118:101
+    |
+116 |         }
+117 |         payload_text = canonical_json(body["payload"])
+118 |         row_hash = hashlib.sha256(bytes.fromhex(head.row_hash) + canonical_json(body).encode("ascii")).hexdigest()
+    |                                                                                                     ^^^^^^^^^^^^^^
+119 |         self.handle.execute(
+120 |             "INSERT INTO audit_log(" + _FIELDS + ") VALUES(" + ",".join("?" for _ in _FIELDS.split(",")) + ")",
+    |
+
+line-too-long: Line too long (111 > 100)
+   --> src\trader\admin\audit\audit.py:120:101
+    |
+118 |         row_hash = hashlib.sha256(bytes.fromhex(head.row_hash) + canonical_json(body).encode("ascii")).hexdigest()
+119 |         self.handle.execute(
+120 |             "INSERT INTO audit_log(" + _FIELDS + ") VALUES(" + ",".join("?" for _ in _FIELDS.split(",")) + ")",
+    |                                                                                                     ^^^^^^^^^^^
+121 |             (head.sequence + 1, self.database_name, book_value, timestamp, timestamp,
+122 |              context.actor, context.component, context.user, context.ai_provider, context.ai_model,
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader\admin\audit\audit.py:129:9
+    |
+128 |     def append(self, action: str, payload: object, context: AuditContext) -> AuditHead:
+129 |         from trader.store.connection import WriterConnection
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+130 |
+131 |         if type(self.handle) is not WriterConnection:
+    |
+
+unnecessary-assign: Unnecessary assignment to `result` before `return` statement
+   --> src\trader\admin\audit\audit.py:135:16
+    |
+133 |         with self.handle.transaction():
+134 |             result = self.append_pending(action, payload, context)
+135 |         return result
+    |                ^^^^^^
+136 |
+137 |     def verify(self) -> AuditHead:
+    |
+help: Remove unnecessary assignment
+
+hardcoded-sql-expression: Possible SQL injection vector through string-based query construction
+   --> src\trader\admin\audit\audit.py:140:38
+    |
+138 |         expected = AuditHead(self.database_name, 0, GENESIS_HASH)
+139 |         while True:
+140 |             rows = self.handle.query("SELECT " + _FIELDS + " FROM audit_log WHERE seq>? ORDER BY seq LIMIT ?",
+    |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+141 |                                      (expected.sequence, BATCH))
+142 |             if not rows:
+    |
+
+line-too-long: Line too long (110 > 100)
+   --> src\trader\admin\audit\audit.py:140:101
+    |
+138 |         expected = AuditHead(self.database_name, 0, GENESIS_HASH)
+139 |         while True:
+140 |             rows = self.handle.query("SELECT " + _FIELDS + " FROM audit_log WHERE seq>? ORDER BY seq LIMIT ?",
+    |                                                                                                     ^^^^^^^^^^
+141 |                                      (expected.sequence, BATCH))
+142 |             if not rows:
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader\admin\audit\audit.py:146:101
+    |
+144 |             for values in rows:
+145 |                 row = dict(zip(_FIELDS.split(","), values, strict=True))
+146 |                 if row["seq"] != expected.sequence + 1 or row["database_name"] != self.database_name:
+    |                                                                                                     ^
+147 |                     raise AuditIntegrityError("AUDIT_SEQUENCE_OR_DATABASE_CHANGED")
+148 |                 if row["prev_hash"] != expected.row_hash or row["ts_ns"] != row["ts_utc_ns"]:
+    |
+
+line-too-long: Line too long (124 > 100)
+   --> src\trader\admin\audit\audit.py:157:101
+    |
+155 |                     raise AuditIntegrityError("AUDIT_PAYLOAD_CHANGED")
+156 |                 body = _body({**row, "payload": payload})
+157 |                 digest = hashlib.sha256(bytes.fromhex(expected.row_hash) + canonical_json(body).encode("ascii")).hexdigest()
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^
+158 |                 if digest != row["row_hash"]:
+159 |                     raise AuditIntegrityError("AUDIT_ROW_CHANGED")
+    |
+
+too-many-return-statements: Too many return statements (7 > 6)
+   --> src\trader\store\authorizer.py:137:9
+    |
+135 |             self._store_statement = False
+136 |
+137 |     def __call__(
+    |         ^^^^^^^^
+138 |         self,
+139 |         action: int,
+    |
+
+line-too-long: Line too long (114 > 100)
+  --> src\trader\store\journal_db.py:49:101
+   |
+48 | def key_text(key: DispatchKey) -> str:
+49 |     if type(key) is not DispatchKey or type(key.intent_id) is not str or type(key.purpose) is not DispatchPurpose:
+   |                                                                                                     ^^^^^^^^^^^^^^
+50 |         raise JournalConflictError("DB_INVALID_KEY")
+51 |     checked = DispatchKey(key.intent_id, key.purpose, key.attempt, key.slice)
+   |
+
+line-too-long: Line too long (105 > 100)
+  --> src\trader\store\journal_db.py:69:101
+   |
+67 |         if owner.schema.database_name != "core.db":
+68 |             raise ValueError("DbJournal owns the core dispatch metadata ledger")
+69 |         if type(timeout_ms) is not int or timeout_ms <= 0 or owner.settings.busy_timeout_ms > timeout_ms:
+   |                                                                                                     ^^^^^
+70 |             raise ValueError("DbJournal requires an explicit writer timeout within its budget")
+71 |         self.owner, self.clock = owner, owner.clock
+   |
+
+line-too-long: Line too long (103 > 100)
+  --> src\trader\store\journal_db.py:94:101
+   |
+92 |             side=None if record.side is None else record.side.value, qty=record.quantity,
+93 |             reduce_only=record.reduce_only, origin=record.origin.value, trade_id=record.trade_id,
+94 |             safety_exit=record.safety_exit, canonical_request=record.canonical_request.decode("ascii"),
+   |                                                                                                     ^^^
+95 |             request_hash=record.request_hash, sign_ts_ms=record.sign_ts_ms, sign_ts=record.sign_ts_ms,
+96 |             recv_window_ms=record.recv_window_ms, horizon_local_ns=record.horizon_local_ns,
+   |
+
+line-too-long: Line too long (102 > 100)
+  --> src\trader\store\journal_db.py:95:101
+   |
+93 |             reduce_only=record.reduce_only, origin=record.origin.value, trade_id=record.trade_id,
+94 |             safety_exit=record.safety_exit, canonical_request=record.canonical_request.decode("ascii"),
+95 |             request_hash=record.request_hash, sign_ts_ms=record.sign_ts_ms, sign_ts=record.sign_ts_ms,
+   |                                                                                                     ^^
+96 |             recv_window_ms=record.recv_window_ms, horizon_local_ns=record.horizon_local_ns,
+97 |             state="CREATED", outcome_class=None, exchange_id=None, journal_source=record.journal_source,
+   |
+
+line-too-long: Line too long (104 > 100)
+  --> src\trader\store\journal_db.py:97:101
+   |
+95 |             request_hash=record.request_hash, sign_ts_ms=record.sign_ts_ms, sign_ts=record.sign_ts_ms,
+96 |             recv_window_ms=record.recv_window_ms, horizon_local_ns=record.horizon_local_ns,
+97 |             state="CREATED", outcome_class=None, exchange_id=None, journal_source=record.journal_source,
+   |                                                                                                     ^^^^
+98 |             gate_request_sha256=record.gate_request_sha256, tx2_boot_id=record.tx2_boot_id,
+99 |             record_json=canonical_json(record.body()), reserved_utc_ns=timestamp,
+   |
+
+line-too-long: Line too long (125 > 100)
+   --> src\trader\store\journal_db.py:113:101
+    |
+111 |                 raise JournalConflictError("DB_KEY_CONTENT_CONFLICT")
+112 |             return
+113 |         if checked.client_id is not None and writer.query("SELECT dk FROM dispatch WHERE client_id=?", (checked.client_id,)):
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+114 |             raise JournalConflictError("DB_CLIENT_CONTENT_CONFLICT")
+115 |         row = self._row(checked)
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> src\trader\store\journal_db.py:118:101
+    |
+116 |         context = AuditContext(checked.origin.value, "execution.db_journal", checked.scope.book)
+117 |         payload = {"table": "dispatch", "key": key, "phase": "TX1_RESERVED",
+118 |                    "exchange_outcome": None, "after": plain_object(row), "effect_hash": effect_hash(row)}
+    |                                                                                                     ^^^^^
+119 |         audit = Audit(writer, self.clock).append_pending("DISPATCH_RESERVE", payload, context,
+120 |                                                         input_ref=checked.request_hash)
+    |
+
+line-too-long: Line too long (110 > 100)
+   --> src\trader\store\journal_db.py:123:101
+    |
+121 |         insert_pending(writer, row, audit.sequence)
+122 |         outbox_pending(writer, self.clock, context, "ORDER_SUBMITTED", payload, audit.sequence)
+123 |         if checked.client_id is not None and checked.kind is not None and checked.scope.book is RiskBook.LIVE:
+    |                                                                                                     ^^^^^^^^^^
+124 |             order = self.initial_order(checked) if initial_order is None else native(initial_order)
+125 |             if (order.client_id, order.intent_id, order.book, order.venue_id, order.venue, order.symbol) != (
+    |
+
+line-too-long: Line too long (109 > 100)
+   --> src\trader\store\journal_db.py:125:101
+    |
+123 |         if checked.client_id is not None and checked.kind is not None and checked.scope.book is RiskBook.LIVE:
+124 |             order = self.initial_order(checked) if initial_order is None else native(initial_order)
+125 |             if (order.client_id, order.intent_id, order.book, order.venue_id, order.venue, order.symbol) != (
+    |                                                                                                     ^^^^^^^^^
+126 |                 checked.client_id, checked.key.intent_id, checked.scope.book, checked.scope.venue_id,
+127 |                 checked.scope.segment, checked.instrument.symbol,
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader\store\journal_db.py:126:101
+    |
+124 |             order = self.initial_order(checked) if initial_order is None else native(initial_order)
+125 |             if (order.client_id, order.intent_id, order.book, order.venue_id, order.venue, order.symbol) != (
+126 |                 checked.client_id, checked.key.intent_id, checked.scope.book, checked.scope.venue_id,
+    |                                                                                                     ^
+127 |                 checked.scope.segment, checked.instrument.symbol,
+128 |             ):
+    |
+
+line-too-long: Line too long (111 > 100)
+   --> src\trader\store\journal_db.py:130:101
+    |
+128 |             ):
+129 |                 raise JournalConflictError("DB_ORDER_BINDING_CONFLICT")
+130 |             order_payload = {"table": "order", "effect_hash": effect_hash(order), "after": plain_object(order)}
+    |                                                                                                     ^^^^^^^^^^^
+131 |             order_audit = Audit(writer, self.clock).append_pending("ORDER_CREATED", order_payload, context)
+132 |             insert_pending(writer, order, order_audit.sequence)
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> src\trader\store\journal_db.py:131:101
+    |
+129 |                 raise JournalConflictError("DB_ORDER_BINDING_CONFLICT")
+130 |             order_payload = {"table": "order", "effect_hash": effect_hash(order), "after": plain_object(order)}
+131 |             order_audit = Audit(writer, self.clock).append_pending("ORDER_CREATED", order_payload, context)
+    |                                                                                                     ^^^^^^^
+132 |             insert_pending(writer, order, order_audit.sequence)
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader\store\journal_db.py:135:101
+    |
+134 |     def initial_order(self, record: DispatchRecord) -> OrderRow:
+135 |         if record.client_id is None or record.kind is None or record.scope.book is not RiskBook.LIVE:
+    |                                                                                                     ^
+136 |             raise JournalConflictError("DB_NO_LIVE_ORDER_CONTEXT")
+137 |         request = loads_strict(record.canonical_request)
+    |
+
+line-too-long: Line too long (134 > 100)
+   --> src\trader\store\journal_db.py:140:101
+    |
+138 |         params = request.get("params", {}) if type(request) is dict else {}
+139 |         close = params.get("closePosition") if type(params) is dict else None
+140 |         close_position = close if type(close) is bool else ({"true": True, "false": False}.get(close) if type(close) is str else None)
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+141 |         return OrderRow(
+142 |             client_id=str(record.client_id), intent_id=record.key.intent_id, kind=record.kind.value,
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> src\trader\store\journal_db.py:147:101
+    |
+145 |             state="CREATED", pending_op="NONE", cum_qty=Decimal(0), origin=record.origin.value,
+146 |             purpose=record.key.purpose.value, attempt=record.key.attempt, book=record.scope.book,
+147 |             venue_id=record.scope.venue_id, venue=record.scope.segment, symbol=record.instrument.symbol,
+    |                                                                                                     ^^^^
+148 |             family=record.family, journal_source=record.journal_source,
+149 |             revision=1, ts_utc_ns=now(self.clock),
+    |
+
+hardcoded-sql-expression: Possible SQL injection vector through string-based query construction
+   --> src\trader\store\journal_db.py:169:33
+    |
+167 |         values.pop("dk")
+168 |         values["audit_seq"] = audit.sequence
+169 |         result = writer.execute("UPDATE dispatch SET "+",".join('"'+name+'"=?' for name in values)+" WHERE dk=? AND revision=?",
+    |                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+170 |                                 (*values.values(), row.dk, previous.revision))
+171 |         if result.rowcount != 1:
+    |
+
+line-too-long: Line too long (128 > 100)
+   --> src\trader\store\journal_db.py:169:101
+    |
+167 |         values.pop("dk")
+168 |         values["audit_seq"] = audit.sequence
+169 |         result = writer.execute("UPDATE dispatch SET "+",".join('"'+name+'"=?' for name in values)+" WHERE dk=? AND revision=?",
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+170 |                                 (*values.values(), row.dk, previous.revision))
+171 |         if result.rowcount != 1:
+    |
+
+line-too-long: Line too long (111 > 100)
+   --> src\trader\store\journal_db.py:186:101
+    |
+184 |                 if old.state != "CREATED":
+185 |                     raise JournalConflictError("DB_NOT_SENDABLE")
+186 |                 row = DispatchRow.model_validate({**vars(old), "state": "SENT", "sent_utc_ns": now(self.clock),
+    |                                                                                                     ^^^^^^^^^^^
+187 |                                                  "revision": old.revision + 1, "ts_utc_ns": now(self.clock)}, strict=True)
+188 |                 self._replace_pending(writer, row, old, "TX2_HANDED_TO_GATE")
+    |
+
+line-too-long: Line too long (122 > 100)
+   --> src\trader\store\journal_db.py:187:101
+    |
+185 |                     raise JournalConflictError("DB_NOT_SENDABLE")
+186 |                 row = DispatchRow.model_validate({**vars(old), "state": "SENT", "sent_utc_ns": now(self.clock),
+187 |                                                  "revision": old.revision + 1, "ts_utc_ns": now(self.clock)}, strict=True)
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^
+188 |                 self._replace_pending(writer, row, old, "TX2_HANDED_TO_GATE")
+189 |                 if old.client_id is not None and old.book is RiskBook.LIVE:
+    |
+
+line-too-long: Line too long (120 > 100)
+   --> src\trader\store\journal_db.py:192:101
+    |
+190 |                     order = load_row(writer, OrderRow, (old.client_id,), self.clock)
+191 |                     if order is not None:
+192 |                         updated = OrderRow.model_validate({**vars(order), "state": "SENT", "revision": order.revision+1,
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^
+193 |                                                           "ts_utc_ns": now(self.clock)}, strict=True)
+194 |                         context = AuditContext(old.origin, "execution.db_journal", old.book)
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader\store\journal_db.py:193:101
+    |
+191 |                     if order is not None:
+192 |                         updated = OrderRow.model_validate({**vars(order), "state": "SENT", "revision": order.revision+1,
+193 |                                                           "ts_utc_ns": now(self.clock)}, strict=True)
+    |                                                                                                     ^
+194 |                         context = AuditContext(old.origin, "execution.db_journal", old.book)
+195 |                         payload = {"table": "order", "effect_hash": effect_hash(updated), "after": plain_object(updated)}
+    |
+
+line-too-long: Line too long (121 > 100)
+   --> src\trader\store\journal_db.py:195:101
+    |
+193 |                                                           "ts_utc_ns": now(self.clock)}, strict=True)
+194 |                         context = AuditContext(old.origin, "execution.db_journal", old.book)
+195 |                         payload = {"table": "order", "effect_hash": effect_hash(updated), "after": plain_object(updated)}
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^
+196 |                         head = Audit(writer, self.clock).append_pending("ORDER_SENT_TO_GATE", payload, context)
+197 |                         values = sql_values(updated);values.pop("client_id");values["audit_seq"] = head.sequence
+    |
+
+line-too-long: Line too long (111 > 100)
+   --> src\trader\store\journal_db.py:196:101
+    |
+194 | …     context = AuditContext(old.origin, "execution.db_journal", old.book)
+195 | …     payload = {"table": "order", "effect_hash": effect_hash(updated), "after": plain_object(updated)}
+196 | …     head = Audit(writer, self.clock).append_pending("ORDER_SENT_TO_GATE", payload, context)
+    |                                                                                   ^^^^^^^^^^^
+197 | …     values = sql_values(updated);values.pop("client_id");values["audit_seq"] = head.sequence
+198 | …     result = writer.execute('UPDATE "order" SET '+",".join('"'+name+'"=?' for name in values)+" WHERE client_id=? AND revision=?",
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> src\trader\store\journal_db.py:197:53
+    |
+195 | …     payload = {"table": "order", "effect_hash": effect_hash(updated), "after": plain_object(updated)}
+196 | …     head = Audit(writer, self.clock).append_pending("ORDER_SENT_TO_GATE", payload, context)
+197 | …     values = sql_values(updated);values.pop("client_id");values["audit_seq"] = head.sequence
+    |                                   ^
+198 | …     result = writer.execute('UPDATE "order" SET '+",".join('"'+name+'"=?' for name in values)+" WHERE client_id=? AND revision=?",
+199 | …                             (*values.values(), old.client_id, order.revision))
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> src\trader\store\journal_db.py:197:77
+    |
+195 | …     payload = {"table": "order", "effect_hash": effect_hash(updated), "after": plain_object(updated)}
+196 | …     head = Audit(writer, self.clock).append_pending("ORDER_SENT_TO_GATE", payload, context)
+197 | …     values = sql_values(updated);values.pop("client_id");values["audit_seq"] = head.sequence
+    |                                                           ^
+198 | …     result = writer.execute('UPDATE "order" SET '+",".join('"'+name+'"=?' for name in values)+" WHERE client_id=? AND revision=?",
+199 | …                             (*values.values(), old.client_id, order.revision))
+    |
+
+line-too-long: Line too long (112 > 100)
+   --> src\trader\store\journal_db.py:197:101
+    |
+195 | …     payload = {"table": "order", "effect_hash": effect_hash(updated), "after": plain_object(updated)}
+196 | …     head = Audit(writer, self.clock).append_pending("ORDER_SENT_TO_GATE", payload, context)
+197 | …     values = sql_values(updated);values.pop("client_id");values["audit_seq"] = head.sequence
+    |                                                                                   ^^^^^^^^^^^^
+198 | …     result = writer.execute('UPDATE "order" SET '+",".join('"'+name+'"=?' for name in values)+" WHERE client_id=? AND revision=?",
+199 | …                             (*values.values(), old.client_id, order.revision))
+    |
+
+hardcoded-sql-expression: Possible SQL injection vector through string-based query construction
+   --> src\trader\store\journal_db.py:198:49
+    |
+196 | …dit(writer, self.clock).append_pending("ORDER_SENT_TO_GATE", payload, context)
+197 | …sql_values(updated);values.pop("client_id");values["audit_seq"] = head.sequence
+198 | …writer.execute('UPDATE "order" SET '+",".join('"'+name+'"=?' for name in values)+" WHERE client_id=? AND revision=?",
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+199 | …               (*values.values(), old.client_id, order.revision))
+200 | ….rowcount != 1:
+    |
+
+line-too-long: Line too long (150 > 100)
+   --> src\trader\store\journal_db.py:198:101
+    |
+196 | …pend_pending("ORDER_SENT_TO_GATE", payload, context)
+197 | ….pop("client_id");values["audit_seq"] = head.sequence
+198 | …der" SET '+",".join('"'+name+'"=?' for name in values)+" WHERE client_id=? AND revision=?",
+    |                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+199 | …lues(), old.client_id, order.revision))
+200 | …
+    |
+
+line-too-long: Line too long (109 > 100)
+   --> src\trader\store\journal_db.py:222:101
+    |
+220 |                     label = EvidenceSource.TIMER.value
+221 |                 row = OrderEventRow(event_id=event_hash, dispatch_key=text, client_id=old.client_id,
+222 |                                     book=old.book, venue_id=old.venue_id, venue=old.venue, symbol=old.symbol,
+    |                                                                                                     ^^^^^^^^^
+223 |                                     source=label, event_kind=type(evidence).__name__, exchange_T=None,
+224 |                                     evidence_json=encoded.decode("ascii"), evidence_hash=content_hash(loads_strict(encoded)),
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader\store\journal_db.py:223:101
+    |
+221 |                 row = OrderEventRow(event_id=event_hash, dispatch_key=text, client_id=old.client_id,
+222 |                                     book=old.book, venue_id=old.venue_id, venue=old.venue, symbol=old.symbol,
+223 |                                     source=label, event_kind=type(evidence).__name__, exchange_T=None,
+    |                                                                                                     ^^
+224 |                                     evidence_json=encoded.decode("ascii"), evidence_hash=content_hash(loads_strict(encoded)),
+225 |                                     ts_utc_ns=now(self.clock))
+    |
+
+line-too-long: Line too long (125 > 100)
+   --> src\trader\store\journal_db.py:224:101
+    |
+222 |                                     book=old.book, venue_id=old.venue_id, venue=old.venue, symbol=old.symbol,
+223 |                                     source=label, event_kind=type(evidence).__name__, exchange_T=None,
+224 |                                     evidence_json=encoded.decode("ascii"), evidence_hash=content_hash(loads_strict(encoded)),
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+225 |                                     ts_utc_ns=now(self.clock))
+226 |                 context = AuditContext(old.origin, "execution.db_journal", old.book)
+    |
+
+line-too-long: Line too long (111 > 100)
+   --> src\trader\store\journal_db.py:227:101
+    |
+225 |                                     ts_utc_ns=now(self.clock))
+226 |                 context = AuditContext(old.origin, "execution.db_journal", old.book)
+227 |                 payload = {"table": "order_event", "effect_hash": effect_hash(row), "after": plain_object(row)}
+    |                                                                                                     ^^^^^^^^^^^
+228 |                 head = Audit(writer, self.clock).append_pending("DISPATCH_EVIDENCE", payload, context)
+229 |                 insert_pending(writer, row, head.sequence)
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader\store\journal_db.py:228:101
+    |
+226 |                 context = AuditContext(old.origin, "execution.db_journal", old.book)
+227 |                 payload = {"table": "order_event", "effect_hash": effect_hash(row), "after": plain_object(row)}
+228 |                 head = Audit(writer, self.clock).append_pending("DISPATCH_EVIDENCE", payload, context)
+    |                                                                                                     ^^
+229 |                 insert_pending(writer, row, head.sequence)
+230 |                 outbox_pending(writer, self.clock, context, "ORDER_SUBMITTED", payload, head.sequence)
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader\store\journal_db.py:230:101
+    |
+228 |                 head = Audit(writer, self.clock).append_pending("DISPATCH_EVIDENCE", payload, context)
+229 |                 insert_pending(writer, row, head.sequence)
+230 |                 outbox_pending(writer, self.clock, context, "ORDER_SUBMITTED", payload, head.sequence)
+    |                                                                                                     ^^
+231 |         self._io(apply)
+    |
+
+typing-only-standard-library-import: Move standard library import `pathlib.Path` into a type-checking block
+  --> src\trader\store\migrate.py:16:21
+   |
+14 | from enum import StrEnum
+15 | from importlib.resources import files
+16 | from pathlib import Path
+   |                     ^^^^
+17 | from typing import TYPE_CHECKING, Final
+   |
+help: Move into type-checking block
+
+line-too-long: Line too long (122 > 100)
+  --> src\trader\store\migrate.py:28:101
+   |
+26 | FULL_CODE: Final = 2
+27 | _EXPECTED: Final = {"core.db": (1, "0001_core.sql"), "paper.db": (2, "0002_paper.sql")}
+28 | _SQL_OBJECTS: Final = "SELECT type,name,tbl_name,sql FROM sqlite_schema WHERE name NOT LIKE 'sqlite_%' ORDER BY type,name"
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^
+
+complex-structure: `observe_schema` is too complex (13 > 12)
+   --> src\trader\store\migrate.py:98:5
+    |
+ 98 | def observe_schema(handle: WriterConnection | ReaderConnection, clock: Clock) -> SchemaFact | None:
+    |     ^^^^^^^^^^^^^^
+ 99 |     if type(handle) not in {WriterConnection, ReaderConnection}:
+100 |         raise MigrationError("STORE_HANDLE_REQUIRED")
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> src\trader\store\migrate.py:104:101
+    |
+102 |     if kind is None:
+103 |         return None
+104 |     tables = handle.query("SELECT name FROM sqlite_schema WHERE type='table' AND name='schema_migrations'")
+    |                                                                                                     ^^^^^^^
+105 |     if not tables:
+106 |         return None
+    |
+
+line-too-long: Line too long (109 > 100)
+   --> src\trader\store\migrate.py:108:101
+    |
+106 |         return None
+107 |     expected = migration(kind)
+108 |     rows = handle.query("SELECT version,name,checksum,schema_sha256 FROM schema_migrations ORDER BY version")
+    |                                                                                                     ^^^^^^^^^
+109 |     if len(rows) != 1:
+110 |         raise MigrationError("MIGRATION_LEDGER_GAP_OR_NEWER")
+    |
+
+line-too-long: Line too long (114 > 100)
+   --> src\trader\store\migrate.py:161:101
+    |
+159 |             raise MigrationError("MIGRATION_CLOCK_REFUSED")
+160 |         writer.execute(
+161 |             "INSERT INTO schema_migrations(version,name,checksum,schema_sha256,applied_utc_ns) VALUES(?,?,?,?,?)",
+    |                                                                                                     ^^^^^^^^^^^^^^
+162 |             (item.version, item.name, item.checksum, schema_digest(writer), applied),
+163 |         )
+    |
+
+typing-only-first-party-import: Move application import `trader.store.connection.ReaderConnection` into a type-checking block
+  --> src\trader\store\repos\base.py:11:37
+   |
+10 | from trader.admin.audit.audit import Audit, AuditContext, AuditIntegrityError, now
+11 | from trader.store.connection import ReaderConnection, Row, SqlValue, WriterConnection
+   |                                     ^^^^^^^^^^^^^^^^
+12 | from trader.store.migrate import require_full
+13 | from trader.store.repos.models import ROW_TABLES, Record
+   |
+help: Move into type-checking block
+
+typing-only-first-party-import: Move application import `trader.store.connection.Row` into a type-checking block
+  --> src\trader\store\repos\base.py:11:55
+   |
+10 | from trader.admin.audit.audit import Audit, AuditContext, AuditIntegrityError, now
+11 | from trader.store.connection import ReaderConnection, Row, SqlValue, WriterConnection
+   |                                                       ^^^
+12 | from trader.store.migrate import require_full
+13 | from trader.store.repos.models import ROW_TABLES, Record
+   |
+help: Move into type-checking block
+
+typing-only-first-party-import: Move application import `trader.store.connection.SqlValue` into a type-checking block
+  --> src\trader\store\repos\base.py:11:60
+   |
+10 | from trader.admin.audit.audit import Audit, AuditContext, AuditIntegrityError, now
+11 | from trader.store.connection import ReaderConnection, Row, SqlValue, WriterConnection
+   |                                                            ^^^^^^^^
+12 | from trader.store.migrate import require_full
+13 | from trader.store.repos.models import ROW_TABLES, Record
+   |
+help: Move into type-checking block
+
+typing-only-first-party-import: Move application import `trader.store.connection.WriterConnection` into a type-checking block
+  --> src\trader\store\repos\base.py:11:70
+   |
+10 | from trader.admin.audit.audit import Audit, AuditContext, AuditIntegrityError, now
+11 | from trader.store.connection import ReaderConnection, Row, SqlValue, WriterConnection
+   |                                                                      ^^^^^^^^^^^^^^^^
+12 | from trader.store.migrate import require_full
+13 | from trader.store.repos.models import ROW_TABLES, Record
+   |
+help: Move into type-checking block
+
+line-too-long: Line too long (128 > 100)
+  --> src\trader\store\repos\base.py:82:101
+   |
+80 |         raise RepositoryError("ROW_SHAPE_CHANGED")
+81 |     values: dict[str, object] = dict(zip(names, row[:-1], strict=True))
+82 |     enums = {"book": RiskBook, "venue_id": VenueId, "scope_venue_id": VenueId, "venue": ContractVenue, "family": ContractFamily}
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+83 |     for name, value in tuple(values.items()):
+84 |         if value is None:
+   |
+
+line-too-long: Line too long (109 > 100)
+   --> src\trader\store\repos\base.py:105:101
+    |
+105 | def load_row[R: Record](handle: WriterConnection | ReaderConnection, cls: type[R], key: tuple[SqlValue, ...],
+    |                                                                                                     ^^^^^^^^^
+106 |                         clock: Clock, *, verify_effect: bool = True) -> R | None:
+107 |     table, primary, _ = ROW_TABLES[cls]
+    |
+
+hardcoded-sql-expression: Possible SQL injection vector through string-based query construction
+   --> src\trader\store\repos\base.py:111:11
+    |
+109 | …   raise RepositoryError("ROW_KEY_REFUSED")
+110 | …olumns = tuple(column_map(cls).values())
+111 | …ql = "SELECT "+",".join('"'+name+'"' for name in columns)+',audit_seq FROM "'+table+'" WHERE '+ " AND ".join('"'+name+'"=?' for name in primary)
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+112 | …ows = handle.query(sql, key)
+113 | …f not rows:
+    |
+
+line-too-long: Line too long (149 > 100)
+   --> src\trader\store\repos\base.py:111:101
+    |
+109 | …
+110 | …
+111 | …ns)+',audit_seq FROM "'+table+'" WHERE '+ " AND ".join('"'+name+'"=?' for name in primary)
+    |                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+112 | …
+113 | …
+    |
+
+line-too-long: Line too long (160 > 100)
+   --> src\trader\store\repos\base.py:137:101
+    |
+135 | …est}).encode("ascii")).hexdigest()
+136 | …event_outbox")[0][0]
+137 | …ook,venue_id,symbol,ts_utc_ns,payload_json,payload_hash,audit_seq) VALUES(?,?,?,?,?,?,?,?,?,?)",
+    |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+138 | …ok is None else context.book.value,
+139 | …sequence))
+    |
+
+line-too-long: Line too long (158 > 100)
+   --> src\trader\store\repos\base.py:148:101
+    |
+146 | …
+147 | …
+148 | …+'"' for name in values)+") VALUES("+",".join("?" for _ in values)+")", tuple(values.values()))
+    |                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+hardcoded-sql-expression: Possible SQL injection vector through string-based query construction
+   --> src\trader\store\repos\base.py:173:29
+    |
+171 |       changed = {name: value for name, value in values.items() if name not in primary}
+172 |       changed["audit_seq"] = head.sequence
+173 |       result = writer.execute('UPDATE "'+table+'" SET '+",".join('"'+name+'"=?' for name in changed)+
+    |  _____________________________^
+174 | |                             " WHERE "+" AND ".join('"'+name+'"=?' for name in primary)+" AND revision=?",
+    | |________________________________________________________________________________________________________^
+175 |                               (*changed.values(), *key, previous.revision))
+176 |       if result.rowcount != 1:
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> src\trader\store\repos\base.py:174:101
+    |
+172 |     changed["audit_seq"] = head.sequence
+173 |     result = writer.execute('UPDATE "'+table+'" SET '+",".join('"'+name+'"=?' for name in changed)+
+174 |                             " WHERE "+" AND ".join('"'+name+'"=?' for name in primary)+" AND revision=?",
+    |                                                                                                     ^^^^^
+175 |                             (*changed.values(), *key, previous.revision))
+176 |     if result.rowcount != 1:
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader\store\repos\base.py:210:101
+    |
+208 |                 payload = {"table": table, "key": key, "after": plain_object(record),
+209 |                            "effect_hash": effect_hash(record)}
+210 |                 audit = Audit(writer, self.clock).append_pending("ROW_INSERT", payload, self.context)
+    |                                                                                                     ^
+211 |                 insert_pending(writer, record, audit.sequence)
+212 |                 outbox_pending(writer, self.clock, self.context, event_kind, payload, audit.sequence)
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader\store\repos\base.py:212:101
+    |
+210 |                 audit = Audit(writer, self.clock).append_pending("ROW_INSERT", payload, self.context)
+211 |                 insert_pending(writer, record, audit.sequence)
+212 |                 outbox_pending(writer, self.clock, self.context, event_kind, payload, audit.sequence)
+    |                                                                                                     ^
+213 |             return record
+214 |         return self.owner.call(apply)
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader\store\repos\base.py:241:101
+    |
+239 |                            "before_hash": effect_hash(prior), "after": plain_object(record),
+240 |                            "effect_hash": effect_hash(record)}
+241 |                 audit = Audit(writer, self.clock).append_pending("ROW_REPLACE", payload, self.context)
+    |                                                                                                     ^^
+242 |                 changed = {name: value for name, value in values.items() if name not in primary}
+243 |                 changed["audit_seq"] = audit.sequence
+    |
+
+hardcoded-sql-expression: Possible SQL injection vector through string-based query construction
+   --> src\trader\store\repos\base.py:244:23
+    |
+242 | …hanged = {name: value for name, value in values.items() if name not in primary}
+243 | …hanged["audit_seq"] = audit.sequence
+244 | …ql = 'UPDATE "'+table+'" SET '+",".join('"'+name+'"=?' for name in changed)+" WHERE "+ " AND ".join('"'+name+'"=?' for name in primary)+" AND revision=?"
+    |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+245 | …esult = writer.execute(sql, (*changed.values(), *key, expected_revision))
+246 | …f result.rowcount != 1:
+    |
+
+line-too-long: Line too long (170 > 100)
+   --> src\trader\store\repos\base.py:244:101
+    |
+242 | …s() if name not in primary}
+243 | …
+244 | …?' for name in changed)+" WHERE "+ " AND ".join('"'+name+'"=?' for name in primary)+" AND revision=?"
+    |                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+245 | …, expected_revision))
+246 | …
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader\store\repos\base.py:248:101
+    |
+246 |                 if result.rowcount != 1:
+247 |                     raise RepositoryConflictError("CAS_LOST")
+248 |                 outbox_pending(writer, self.clock, self.context, event_kind, payload, audit.sequence)
+    |                                                                                                     ^
+249 |             return record
+250 |         return self.owner.call(apply)
+    |
+
+line-too-long: Line too long (115 > 100)
+  --> src\trader\store\repos\events.py:28:101
+   |
+28 | def read_events(handle: ReaderConnection | WriterConnection, *, after: int, limit: int) -> tuple[OutboxEvent, ...]:
+   |                                                                                                     ^^^^^^^^^^^^^^^
+29 |     if type(after) is not int or after < 0 or type(limit) is not int or not 1 <= limit <= 1000:
+30 |         raise ValueError("outbox read bounds refused")
+   |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `1000` with a constant variable
+  --> src\trader\store\repos\events.py:29:91
+   |
+28 | def read_events(handle: ReaderConnection | WriterConnection, *, after: int, limit: int) -> tuple[OutboxEvent, ...]:
+29 |     if type(after) is not int or after < 0 or type(limit) is not int or not 1 <= limit <= 1000:
+   |                                                                                           ^^^^
+30 |         raise ValueError("outbox read bounds refused")
+31 |     rows = handle.query("SELECT seq,event_id,kind,payload_json,payload_hash,audit_seq FROM event_outbox WHERE seq>? ORDER BY seq LIMIT…
+   |
+
+line-too-long: Line too long (154 > 100)
+  --> src\trader\store\repos\events.py:31:101
+   |
+29 | …not int or not 1 <= limit <= 1000:
+30 | …
+31 | …n,payload_hash,audit_seq FROM event_outbox WHERE seq>? ORDER BY seq LIMIT ?", (after, limit))
+   |                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+32 | …
+33 | …rows:
+   |
+
+line-too-long: Line too long (146 > 100)
+  --> src\trader\store\repos\events.py:34:101
+   |
+32 | …
+33 | … in rows:
+34 | … not str or type(kind) is not str or type(body) is not str or type(audit_seq) is not int:
+   |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+35 | …")
+36 | …ascii")))
+   |
+
+line-too-long: Line too long (105 > 100)
+  --> src\trader\store\repos\events.py:37:101
+   |
+35 | …         raise AuditIntegrityError("OUTBOX_ROW_CHANGED")
+36 | …     payload = plain_object(loads_strict(body.encode("ascii")))
+37 | …     if canonical_json(payload) != body or hashlib.sha256(body.encode("ascii")).hexdigest() != digest:
+   |                                                                                                   ^^^^^
+38 | …         raise AuditIntegrityError("OUTBOX_PAYLOAD_CHANGED")
+39 | …     if hashlib.sha256(canonical_json({"kind": kind, "audit_seq": audit_seq, "payload_hash": digest}).encode("ascii")).hexdigest() !=…
+   |
+
+line-too-long: Line too long (146 > 100)
+  --> src\trader\store\repos\events.py:39:101
+   |
+37 | …256(body.encode("ascii")).hexdigest() != digest:
+38 | …NGED")
+39 | …audit_seq": audit_seq, "payload_hash": digest}).encode("ascii")).hexdigest() != event_id:
+   |                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+40 | …)
+41 | …d, payload, audit_seq))
+   |
+
+line-too-long: Line too long (107 > 100)
+  --> src\trader\store\repos\events.py:54:101
+   |
+52 |     def cursor(self, consumer: str) -> tuple[int, int] | None:
+53 |         def read(writer: WriterConnection) -> tuple[int, int] | None:
+54 |             rows = writer.query("SELECT last_seq,revision FROM event_cursor WHERE consumer=?", (consumer,))
+   |                                                                                                     ^^^^^^^
+55 |             if not rows:
+56 |                 return None
+   |
+
+line-too-long: Line too long (108 > 100)
+  --> src\trader\store\repos\events.py:63:101
+   |
+61 |         return self.owner.call(read)
+62 |
+63 |     def acknowledge(self, consumer: str, *, through: int, expected_revision: int | None) -> tuple[int, int]:
+   |                                                                                                     ^^^^^^^^
+64 |         if type(consumer) is not str or not consumer or len(consumer) > 128:
+65 |             raise ValueError("consumer identity refused")
+   |
+
+magic-value-comparison: Magic value used in comparison, consider replacing `128` with a constant variable
+  --> src\trader\store\repos\events.py:64:73
+   |
+63 |     def acknowledge(self, consumer: str, *, through: int, expected_revision: int | None) -> tuple[int, int]:
+64 |         if type(consumer) is not str or not consumer or len(consumer) > 128:
+   |                                                                         ^^^
+65 |             raise ValueError("consumer identity refused")
+66 |         if type(through) is not int or through < 1 or (expected_revision is not None and (type(expected_revision) is not int or expect…
+   |
+
+line-too-long: Line too long (152 > 100)
+  --> src\trader\store\repos\events.py:66:101
+   |
+64 | …consumer) > 128:
+65 | …
+66 | …ted_revision is not None and (type(expected_revision) is not int or expected_revision < 1)):
+   |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+67 | …
+68 | …t]:
+   |
+
+line-too-long: Line too long (135 > 100)
+  --> src\trader\store\repos\events.py:73:101
+   |
+71 |                 if previous is not None and previous[0] == through:
+72 |                     return previous
+73 |                 if (previous is None and expected_revision is not None) or (previous is not None and previous[1] != expected_revision):
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+74 |                     raise RepositoryConflictError("CURSOR_CAS_LOST")
+75 |                 start = 0 if previous is None else previous[0]
+   |
+
+line-too-long: Line too long (120 > 100)
+  --> src\trader\store\repos\events.py:78:101
+   |
+76 |                 if through <= start:
+77 |                     raise RepositoryConflictError("CURSOR_CANNOT_REGRESS")
+78 |                 count = writer.query("SELECT COUNT(*) FROM event_outbox WHERE seq>? AND seq<=?", (start, through))[0][0]
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^
+79 |                 if count != through-start:
+80 |                     raise RepositoryConflictError("CURSOR_CANNOT_SKIP_MISSING_EVENT")
+   |
+
+line-too-long: Line too long (190 > 100)
+  --> src\trader\store\repos\events.py:82:101
+   |
+80 | …VENT")
+81 | …
+82 | …CK", {"consumer": consumer, "through": through, "revision": revision}, AuditContext("SYSTEM", "outbox.cursor"))
+   |                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+83 | …
+84 | …revision,ts_utc_ns,audit_seq) VALUES(?,?,?,?,?)", (consumer, through, revision, now(self.owner.clock), head.sequence))
+   |
+
+line-too-long: Line too long (197 > 100)
+  --> src\trader\store\repos\events.py:84:101
+   |
+82 | …, {"consumer": consumer, "through": through, "revision": revision}, AuditContext("SYSTEM", "outbox.cursor"))
+83 | …
+84 | …ision,ts_utc_ns,audit_seq) VALUES(?,?,?,?,?)", (consumer, through, revision, now(self.owner.clock), head.sequence))
+   |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+85 | …
+86 | …vision=?,ts_utc_ns=?,audit_seq=? WHERE consumer=? AND revision=?", (through, revision, now(self.owner.clock), head.sequence, consumer…
+   |
+
+line-too-long: Line too long (236 > 100)
+  --> src\trader\store\repos\events.py:86:101
+   |
+84 | …ns,audit_seq) VALUES(?,?,?,?,?)", (consumer, through, revision, now(self.owner.clock), head.sequence))
+85 | …
+86 | …tc_ns=?,audit_seq=? WHERE consumer=? AND revision=?", (through, revision, now(self.owner.clock), head.sequence, consumer, expected_revision))
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+87 | …
+88 | …
+   |
+
+line-too-long: Line too long (119 > 100)
+  --> src\trader\store\repos\execution.py:52:101
+   |
+50 |     intent = model_copy(TradeIntent, intent)
+51 |     values = {name: getattr(intent, name) for name in TradeIntent.model_fields}
+52 |     for name in ("origin", "action", "order_kind", "time_in_force", "margin_type_pref", "timeframe", "authority_kind"):
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^
+53 |         value = values.pop(name)
+54 |         values[name] = None if value is None else value.value
+   |
+
+line-too-long: Line too long (133 > 100)
+  --> src\trader\store\repos\execution.py:82:101
+   |
+80 |     def receive(self, intent: TradeIntent) -> TradeIntentRow:
+81 |         row = intent_row(intent, now(self.owner.clock))
+82 |         return Repository(self.owner, AuditContext(row.origin, "intent.receive", row.book)).insert(row, event_kind="INTENT_RECEIVED")
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+83 |
+84 |     def record_verdict(self, proposed: RiskCheckRecord) -> TradeIntentRow:
+   |
+
+line-too-long: Line too long (109 > 100)
+  --> src\trader\store\repos\execution.py:90:101
+   |
+88 |         verdict = RiskVerdict.from_record(checked.verdict)
+89 |         intent = TradeIntent.model_validate_json(canonical_json(checked.intent), strict=True)
+90 |         if (intent.intent_id, intent.book, intent.venue) != (verdict.intent_id, verdict.book, verdict.venue):
+   |                                                                                                     ^^^^^^^^^
+91 |             raise ValueError("intent/verdict binding refused")
+92 |         def write(writer: WriterConnection) -> TradeIntentRow:
+   |
+
+line-too-long: Line too long (134 > 100)
+  --> src\trader\store\repos\execution.py:97:101
+   |
+95 |                 if old is None or old.content_hash != content_hash(plain_object(intent)):
+96 |                     raise RepositoryConflictError("INTENT_NOT_RECEIVED")
+97 |                 state = "APPROVED" if verdict.decision in {VerdictDecision.APPROVED, VerdictDecision.APPROVED_CLIPPED} else "REJECTED"
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+98 |                 if old.state == state:
+99 |                     rows = writer.query("SELECT record_hash FROM risk_check WHERE check_id=?", (checked.record_hash,))
+   |
+
+line-too-long: Line too long (118 > 100)
+   --> src\trader\store\repos\execution.py:99:101
+    |
+ 97 |                 state = "APPROVED" if verdict.decision in {VerdictDecision.APPROVED, VerdictDecision.APPROVED_CLIPPED} else "REJECTED"
+ 98 |                 if old.state == state:
+ 99 |                     rows = writer.query("SELECT record_hash FROM risk_check WHERE check_id=?", (checked.record_hash,))
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^
+100 |                     if rows:
+101 |                         return old
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader\store\repos\execution.py:108:101
+    |
+106 |                     "revision": old.revision+1, "ts_utc_ns": now(self.owner.clock)}, strict=True)
+107 |                 replace_pending(writer, row, old, self.owner.clock,
+108 |                                 AuditContext("SYSTEM", "intent.verdict", row.book), "INTENT_DECIDED")
+    |                                                                                                     ^
+109 |                 return row
+110 |         return self.owner.call(write)
+    |
+
+complex-structure: `tx1` is too complex (18 > 12)
+   --> src\trader\store\repos\execution.py:112:9
+    |
+110 |         return self.owner.call(write)
+111 |
+112 |     def tx1(self, *, intent: TradeIntent, approval: ApprovedOrderIntent, verdict: RiskVerdict,
+    |         ^^^
+113 |             dispatch: DispatchRecord, ledger: ReservationLedger, event: ReservationEvent) -> Tx1Receipt:
+114 |         intent = model_copy(TradeIntent, intent)
+    |
+
+too-many-statements: Too many statements (55 > 50)
+   --> src\trader\store\repos\execution.py:112:9
+    |
+110 |         return self.owner.call(write)
+111 |
+112 |     def tx1(self, *, intent: TradeIntent, approval: ApprovedOrderIntent, verdict: RiskVerdict,
+    |         ^^^
+113 |             dispatch: DispatchRecord, ledger: ReservationLedger, event: ReservationEvent) -> Tx1Receipt:
+114 |         intent = model_copy(TradeIntent, intent)
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> src\trader\store\repos\execution.py:113:101
+    |
+112 |     def tx1(self, *, intent: TradeIntent, approval: ApprovedOrderIntent, verdict: RiskVerdict,
+113 |             dispatch: DispatchRecord, ledger: ReservationLedger, event: ReservationEvent) -> Tx1Receipt:
+    |                                                                                                     ^^^^
+114 |         intent = model_copy(TradeIntent, intent)
+115 |         approval = model_copy(ApprovedOrderIntent, approval)
+    |
+
+line-too-long: Line too long (150 > 100)
+   --> src\trader\store\repos\execution.py:131:101
+    |
+129 | …approval.limit_set_hash):
+130 | …sed")
+131 | …D, VerdictDecision.APPROVED_CLIPPED} or verdict.dry_run or approval.reservation_id is None:
+    |                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+132 | …uired")
+133 | ….instrument, record.family, record.side,
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader\store\repos\execution.py:135:101
+    |
+133 |         if (record.key.intent_id, record.scope.book, record.instrument, record.family, record.side,
+134 |             record.quantity, record.client_id) != (intent.intent_id, approval.book, approval.key,
+135 |             approval.family, approval.side, approval.quantity, copied_event.binding.client_order_id):
+    |                                                                                                     ^
+136 |             raise ValueError("dispatch approval binding refused")
+137 |         if copied.book is not approval.book or copied_event.binding.key != approval.key:
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> src\trader\store\repos\execution.py:148:77
+    |
+146 |                     if present.record_json != canonical_json(record.body()):
+147 |                         raise RepositoryConflictError("DISPATCH_CONTENT_REFUSED")
+148 |                     return Tx1Receipt(present.dk, intent.intent_id, copied, True)
+    |                                                                             ^^^^
+149 |                 if old.state != "APPROVED":
+150 |                     raise RepositoryConflictError("INTENT_NOT_APPROVED")
+    |
+
+line-too-long: Line too long (116 > 100)
+   --> src\trader\store\repos\execution.py:151:101
+    |
+149 |                 if old.state != "APPROVED":
+150 |                     raise RepositoryConflictError("INTENT_NOT_APPROVED")
+151 |                 checks = writer.query("SELECT check_id FROM risk_check WHERE verdict_id=?", (verdict.verdict_hash,))
+    |                                                                                                     ^^^^^^^^^^^^^^^^
+152 |                 if len(checks) != 1 or load_row(writer, RiskCheckRow, (checks[0][0],), self.owner.clock) is None:
+153 |                     raise RepositoryConflictError("DURABLE_RISK_CHECK_REQUIRED")
+    |
+
+line-too-long: Line too long (113 > 100)
+   --> src\trader\store\repos\execution.py:152:101
+    |
+150 |                     raise RepositoryConflictError("INTENT_NOT_APPROVED")
+151 |                 checks = writer.query("SELECT check_id FROM risk_check WHERE verdict_id=?", (verdict.verdict_hash,))
+152 |                 if len(checks) != 1 or load_row(writer, RiskCheckRow, (checks[0][0],), self.owner.clock) is None:
+    |                                                                                                     ^^^^^^^^^^^^^
+153 |                     raise RepositoryConflictError("DURABLE_RISK_CHECK_REQUIRED")
+154 |                 current = last_snapshot(writer, copied.book)
+    |
+
+line-too-long: Line too long (131 > 100)
+   --> src\trader\store\repos\execution.py:161:101
+    |
+159 |                     raise RepositoryConflictError("APPROVAL_EXPIRED")
+160 |                 expired = expire(copied, timestamp).ledger
+161 |                 item = next((item for item in expired.items if item.spec.original.reservation_id == approval.reservation_id), None)
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+162 |                 if item is None or item.phase is not ReservationPhase.RESERVED or item.spec.original.intent_id != intent.intent_id:
+163 |                     raise RepositoryConflictError("RESERVATION_NOT_RESERVED")
+    |
+
+line-too-long: Line too long (131 > 100)
+   --> src\trader\store\repos\execution.py:162:101
+    |
+160 |                 expired = expire(copied, timestamp).ledger
+161 |                 item = next((item for item in expired.items if item.spec.original.reservation_id == approval.reservation_id), None)
+162 |                 if item is None or item.phase is not ReservationPhase.RESERVED or item.spec.original.intent_id != intent.intent_id:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+163 |                     raise RepositoryConflictError("RESERVATION_NOT_RESERVED")
+164 |                 transition = mark_dispatched(expired, approval.reservation_id, copied_event)
+    |
+
+line-too-long: Line too long (109 > 100)
+   --> src\trader\store\repos\execution.py:175:101
+    |
+173 |                     raise RepositoryConflictError("TX1_REAL_ORDER_REQUIRES_LIVE_BOOK")
+174 |                 initial = self.journal.initial_order(record)
+175 |                 order = type(initial).model_validate({**vars(initial), "margin_asset": approval.margin_asset,
+    |                                                                                                     ^^^^^^^^^
+176 |                     "limit_set_hash": approval.limit_set_hash, "verdict_id": approval.verdict_hash,
+177 |                     "reservation_id": approval.reservation_id, "strategy_version_id": intent.strategy_version_id,
+    |
+
+line-too-long: Line too long (113 > 100)
+   --> src\trader\store\repos\execution.py:177:101
+    |
+175 |                 order = type(initial).model_validate({**vars(initial), "margin_asset": approval.margin_asset,
+176 |                     "limit_set_hash": approval.limit_set_hash, "verdict_id": approval.verdict_hash,
+177 |                     "reservation_id": approval.reservation_id, "strategy_version_id": intent.strategy_version_id,
+    |                                                                                                     ^^^^^^^^^^^^^
+178 |                     "decision_id": intent.decision_id, "price": approval.entry_price,
+179 |                     "order_type": approval.order_kind.value,
+    |
+
+line-too-long: Line too long (114 > 100)
+   --> src\trader\store\repos\execution.py:180:101
+    |
+178 |                     "decision_id": intent.decision_id, "price": approval.entry_price,
+179 |                     "order_type": approval.order_kind.value,
+180 |                     "tif": None if approval.time_in_force is None else approval.time_in_force.value}, strict=True)
+    |                                                                                                     ^^^^^^^^^^^^^^
+181 |                 self.journal.reserve_pending(writer, record, initial_order=order)
+182 |                 return Tx1Receipt(key_text(record.key), intent.intent_id, transition.ledger, False)
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> src\trader\store\repos\execution.py:182:94
+    |
+180 |                     "tif": None if approval.time_in_force is None else approval.time_in_force.value}, strict=True)
+181 |                 self.journal.reserve_pending(writer, record, initial_order=order)
+182 |                 return Tx1Receipt(key_text(record.key), intent.intent_id, transition.ledger, False)
+    |                                                                                              ^^^^^
+183 |         return self.owner.call(write)
+    |
+
+typing-only-standard-library-import: Move standard library import `collections.abc.Mapping` into a type-checking block
+ --> src\trader\store\repos\models.py:5:29
+  |
+3 | from __future__ import annotations
+4 |
+5 | from collections.abc import Mapping
+  |                             ^^^^^^^
+6 | from decimal import Decimal
+7 | from types import MappingProxyType
+  |
+help: Move into type-checking block
+
+collapsible-if: Use a single `if` statement instead of nested `if` statements
+  --> src\trader\store\repos\models.py:50:9
+   |
+48 |       @classmethod
+49 |       def canonical_documents(cls, value: object, info: ValidationInfo) -> object:
+50 | /         if info.field_name and info.field_name.endswith("_json") and value is not None:
+51 | |             if type(value) is not str or canonical_json(loads_strict(value.encode("utf-8"))) != value:
+   | |______________________________________________________________________________________________________^
+52 |                   raise ValueError("repository JSON must use the accepted canonical encoder")
+53 |           return value
+   |
+help: Combine `if` statements using `and`
+
+line-too-long: Line too long (102 > 100)
+  --> src\trader\store\repos\models.py:51:101
+   |
+49 |     def canonical_documents(cls, value: object, info: ValidationInfo) -> object:
+50 |         if info.field_name and info.field_name.endswith("_json") and value is not None:
+51 |             if type(value) is not str or canonical_json(loads_strict(value.encode("utf-8"))) != value:
+   |                                                                                                     ^^
+52 |                 raise ValueError("repository JSON must use the accepted canonical encoder")
+53 |         return value
+   |
+
+line-too-long: Line too long (175 > 100)
+  --> src\trader\store\repos\models.py:58:101
+   |
+57 | …
+58 | …raction", "leverage_request", "invalidation_price", "raw_confidence", "risk_reward", "expected_value_r")
+   |                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+59 | …
+60 | …
+   |
+
+line-too-long: Line too long (122 > 100)
+   --> src\trader\store\repos\models.py:142:101
+    |
+141 | class OrderRow(Record):
+142 |     money_fields: ClassVar[tuple[str, ...]] = ("qty", "price", "trigger", "cum_qty", "avg_price", "terminal_unfilled_qty")
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^
+143 |     flag_fields: ClassVar[tuple[str, ...]] = ("reduce_only", "close_position")
+144 |     client_id: StrictStr
+    |
+
+mixed-case-variable-in-class-scope: Variable `last_exchange_T` in class scope should not be mixedCase
+   --> src\trader\store\repos\models.py:164:5
+    |
+162 |     er: StrictStr | None = None
+163 |     last_source: StrictStr | None = None
+164 |     last_exchange_T: Count | None = None
+    |     ^^^^^^^^^^^^^^^
+165 |     origin: StrictStr
+166 |     purpose: StrictStr
+    |
+
+mixed-case-variable-in-class-scope: Variable `exchange_T` in class scope should not be mixedCase
+   --> src\trader\store\repos\models.py:197:5
+    |
+195 |     source: StrictStr | None = None
+196 |     event_kind: StrictStr
+197 |     exchange_T: Count | None = None
+    |     ^^^^^^^^^^
+198 |     evidence_json: StrictStr
+199 |     evidence_hash: StrictStr
+    |
+
+line-too-long: Line too long (111 > 100)
+   --> src\trader\store\repos\models.py:226:101
+    |
+225 | class ProtectionCheckRow(Record):
+226 |     money_fields: ClassVar[tuple[str, ...]] = ("required_qty", "covered_qty", "declared_stop", "observed_stop")
+    |                                                                                                     ^^^^^^^^^^^
+227 |     flag_fields: ClassVar[tuple[str, ...]] = ("verified",)
+228 |     check_id: StrictStr
+    |
+
+line-too-long: Line too long (140 > 100)
+   --> src\trader\store\repos\models.py:265:101
+    |
+264 | …
+265 | …_qty", "entry_price", "mark_price", "liquidation_price", "leverage", "unrealized_pnl")
+    |                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+266 | …
+267 | …
+    |
+
+line-too-long: Line too long (138 > 100)
+   --> src\trader\store\repos\models.py:288:101
+    |
+287 | …
+288 | …d_qty", "closed_qty", "entry_price", "exit_price", "realized_pnl", "fees", "funding")
+    |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+289 | …
+290 | …
+    |
+
+line-too-long: Line too long (129 > 100)
+   --> src\trader\store\repos\models.py:331:101
+    |
+330 | class AccountSnapshotRow(Record):
+331 |     money_fields: ClassVar[tuple[str, ...]] = ("wallet_balance", "available_balance", "unrealized_pnl", "maker_fee", "taker_fee")
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+332 |     flag_fields: ClassVar[tuple[str, ...]] = ()
+333 |     snapshot_id: StrictStr
+    |
+
+line-too-long: Line too long (139 > 100)
+   --> src\trader\store\repos\models.py:553:101
+    |
+552 | …
+553 | …", "reference_capital", "risk_per_trade", "daily_loss", "drawdown", "fast", "f_cert")
+    |                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+554 | …", "day_latched")
+555 | …
+    |
+
+line-too-long: Line too long (163 > 100)
+   --> src\trader\store\repos\models.py:587:101
+    |
+586 | …
+587 | …_quantity", "retained_quantity", "worst_loss", "notional", "entry_price", "stop_price", "margin")
+    |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+588 | …
+589 | …
+    |
+
+line-too-long: Line too long (122 > 100)
+   --> src\trader\store\repos\models.py:634:101
+    |
+633 | class PaperOrderRow(Record):
+634 |     money_fields: ClassVar[tuple[str, ...]] = ("qty", "price", "trigger", "cum_qty", "avg_price", "terminal_unfilled_qty")
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^
+635 |     flag_fields: ClassVar[tuple[str, ...]] = ("reduce_only", "close_position")
+636 |     client_id: StrictStr
+    |
+
+mixed-case-variable-in-class-scope: Variable `last_exchange_T` in class scope should not be mixedCase
+   --> src\trader\store\repos\models.py:656:5
+    |
+654 |     er: StrictStr | None = None
+655 |     last_source: StrictStr | None = None
+656 |     last_exchange_T: Count | None = None
+    |     ^^^^^^^^^^^^^^^
+657 |     origin: StrictStr
+658 |     purpose: StrictStr
+    |
+
+line-too-long: Line too long (138 > 100)
+   --> src\trader\store\repos\models.py:700:101
+    |
+699 | …
+700 | …d_qty", "closed_qty", "entry_price", "exit_price", "realized_pnl", "fees", "funding")
+    |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+701 | …
+702 | …
+    |
+
+too-many-return-statements: Too many return statements (7 > 6)
+  --> src\trader\store\repos\native.py:18:5
+   |
+18 | def python_tree(value: object, depth: int = 0) -> object:
+   |     ^^^^^^^^^^^
+19 |     if depth > MAX_DEPTH:
+20 |         raise ValueError("repository model nesting refused")
+   |
+
+line-too-long: Line too long (111 > 100)
+  --> src\trader\store\repos\native.py:27:101
+   |
+25 |     if isinstance(value, BaseModel):
+26 |         cls = type(value)
+27 |         if set(vars(value)) != set(cls.model_fields) or value.__pydantic_extra__ or value.__pydantic_private__:
+   |                                                                                                     ^^^^^^^^^^^
+28 |             raise ValueError("repository native fields/extra/private refused")
+29 |         return {name: python_tree(vars(value)[name], depth+1) for name in cls.model_fields}
+   |
+
+non-pep695-generic-function: Generic function `model_copy` should use type parameters
+  --> src\trader\store\repos\native.py:43:5
+   |
+43 | def model_copy(cls: type[M], value: object) -> M:
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+44 |     if type(value) is not cls:
+45 |         raise ValueError("repository native model kind refused")
+   |
+help: Use type parameters
+
+line-too-long: Line too long (102 > 100)
+  --> src\trader\store\repos\portfolio.py:35:101
+   |
+33 |     def fill(self, proposed: VenueFill) -> FillRow:
+34 |         value = model_copy(VenueFill, proposed)
+35 |         row = FillRow(book=value.scope.book, venue_id=value.scope.venue_id, venue=value.scope.segment,
+   |                                                                                                     ^^
+36 |             symbol=value.key.symbol, trade_id=value.trade_id, order_id=value.order_id, client_id=value.client_id,
+37 |             side=value.side.value, qty=value.quantity, price=value.price, commission=value.commission,
+   |
+
+line-too-long: Line too long (113 > 100)
+  --> src\trader\store\repos\portfolio.py:36:101
+   |
+34 |         value = model_copy(VenueFill, proposed)
+35 |         row = FillRow(book=value.scope.book, venue_id=value.scope.venue_id, venue=value.scope.segment,
+36 |             symbol=value.key.symbol, trade_id=value.trade_id, order_id=value.order_id, client_id=value.client_id,
+   |                                                                                                     ^^^^^^^^^^^^^
+37 |             side=value.side.value, qty=value.quantity, price=value.price, commission=value.commission,
+38 |             commission_asset=value.commission_asset, realized_pnl=value.realized_pnl,
+   |
+
+line-too-long: Line too long (102 > 100)
+  --> src\trader\store\repos\portfolio.py:37:101
+   |
+35 |         row = FillRow(book=value.scope.book, venue_id=value.scope.venue_id, venue=value.scope.segment,
+36 |             symbol=value.key.symbol, trade_id=value.trade_id, order_id=value.order_id, client_id=value.client_id,
+37 |             side=value.side.value, qty=value.quantity, price=value.price, commission=value.commission,
+   |                                                                                                     ^^
+38 |             commission_asset=value.commission_asset, realized_pnl=value.realized_pnl,
+39 |             event_time_ms=value.event_time_ms, ownership=value.ownership.value, ts_utc_ns=now(self.owner.clock))
+   |
+
+line-too-long: Line too long (112 > 100)
+  --> src\trader\store\repos\portfolio.py:39:101
+   |
+37 |             side=value.side.value, qty=value.quantity, price=value.price, commission=value.commission,
+38 |             commission_asset=value.commission_asset, realized_pnl=value.realized_pnl,
+39 |             event_time_ms=value.event_time_ms, ownership=value.ownership.value, ts_utc_ns=now(self.owner.clock))
+   |                                                                                                     ^^^^^^^^^^^^
+40 |         return self._repository(row.book).insert(row, event_kind="FILL_RECEIVED")
+   |
+
+line-too-long: Line too long (106 > 100)
+  --> src\trader\store\repos\portfolio.py:44:101
+   |
+42 |     def position(self, proposed: VenuePosition, *, expected_revision: int | None) -> PositionRow:
+43 |         value = model_copy(VenuePosition, proposed)
+44 |         row = PositionRow(book=value.scope.book, venue_id=value.scope.venue_id, venue=value.scope.segment,
+   |                                                                                                     ^^^^^^
+45 |             symbol=value.key.symbol, family=value.family, signed_qty=value.signed_quantity,
+46 |             qty_unit=value.qty_unit.value, entry_price=value.entry_price, mark_price=value.mark_price,
+   |
+
+line-too-long: Line too long (102 > 100)
+  --> src\trader\store\repos\portfolio.py:46:101
+   |
+44 |         row = PositionRow(book=value.scope.book, venue_id=value.scope.venue_id, venue=value.scope.segment,
+45 |             symbol=value.key.symbol, family=value.family, signed_qty=value.signed_quantity,
+46 |             qty_unit=value.qty_unit.value, entry_price=value.entry_price, mark_price=value.mark_price,
+   |                                                                                                     ^^
+47 |             liquidation_price=value.liquidation_price, leverage=None if value.leverage is None else Decimal(value.leverage),
+48 |             margin_type=value.margin_type.value, margin_asset=value.margin_asset, unrealized_pnl=value.unrealized_pnl,
+   |
+
+line-too-long: Line too long (124 > 100)
+  --> src\trader\store\repos\portfolio.py:47:101
+   |
+45 |             symbol=value.key.symbol, family=value.family, signed_qty=value.signed_quantity,
+46 |             qty_unit=value.qty_unit.value, entry_price=value.entry_price, mark_price=value.mark_price,
+47 |             liquidation_price=value.liquidation_price, leverage=None if value.leverage is None else Decimal(value.leverage),
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^
+48 |             margin_type=value.margin_type.value, margin_asset=value.margin_asset, unrealized_pnl=value.unrealized_pnl,
+49 |             update_time_ms=value.update_time_ms, owned_trade_id=None,
+   |
+
+line-too-long: Line too long (118 > 100)
+  --> src\trader\store\repos\portfolio.py:48:101
+   |
+46 |             qty_unit=value.qty_unit.value, entry_price=value.entry_price, mark_price=value.mark_price,
+47 |             liquidation_price=value.liquidation_price, leverage=None if value.leverage is None else Decimal(value.leverage),
+48 |             margin_type=value.margin_type.value, margin_asset=value.margin_asset, unrealized_pnl=value.unrealized_pnl,
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^
+49 |             update_time_ms=value.update_time_ms, owned_trade_id=None,
+50 |             revision=1 if expected_revision is None else expected_revision+1, ts_utc_ns=now(self.owner.clock))
+   |
+
+line-too-long: Line too long (110 > 100)
+  --> src\trader\store\repos\portfolio.py:50:101
+   |
+48 | …         margin_type=value.margin_type.value, margin_asset=value.margin_asset, unrealized_pnl=value.unrealized_pnl,
+49 | …         update_time_ms=value.update_time_ms, owned_trade_id=None,
+50 | …         revision=1 if expected_revision is None else expected_revision+1, ts_utc_ns=now(self.owner.clock))
+   |                                                                                                   ^^^^^^^^^^
+51 | …     repository = self._repository(row.book)
+52 | …     return repository.insert(row, event_kind="POSITION_UPDATED") if expected_revision is None else repository.replace(row, expected_…
+   |
+
+line-too-long: Line too long (194 > 100)
+  --> src\trader\store\repos\portfolio.py:52:101
+   |
+50 | …utc_ns=now(self.owner.clock))
+51 | …
+52 | …revision is None else repository.replace(row, expected_revision=expected_revision, event_kind="POSITION_UPDATED")
+   |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+53 | …
+54 | …
+   |
+
+line-too-long: Line too long (102 > 100)
+  --> src\trader\store\repos\portfolio.py:56:101
+   |
+54 |     def balance(self, proposed: VenueBalance) -> AccountSnapshotRow:
+55 |         value = model_copy(VenueBalance, proposed)
+56 |         row = AccountSnapshotRow(snapshot_id=content_hash(plain_object(value)), book=value.scope.book,
+   |                                                                                                     ^^
+57 |             venue_id=value.scope.venue_id, venue=value.scope.segment, margin_asset=value.asset,
+58 |             wallet_balance=value.wallet_balance, available_balance=value.available_balance,
+   |
+
+line-too-long: Line too long (109 > 100)
+  --> src\trader\store\repos\portfolio.py:65:101
+   |
+63 |     def income(self, proposed: VenueIncome) -> IncomeRow:
+64 |         value = model_copy(VenueIncome, proposed)
+65 |         row = IncomeRow(income_id=content_hash({"scope": value.scope, "transaction_id": value.transaction_id,
+   |                                                                                                     ^^^^^^^^^
+66 |                 "income_type": value.income_type, "asset": value.asset,
+67 |                 "symbol": None if value.key is None else value.key.symbol}),
+   |
+
+line-too-long: Line too long (104 > 100)
+  --> src\trader\store\repos\portfolio.py:69:101
+   |
+67 |                 "symbol": None if value.key is None else value.key.symbol}),
+68 |             book=value.scope.book, venue_id=value.scope.venue_id, venue=value.scope.segment,
+69 |             symbol=None if value.key is None else value.key.symbol, transaction_id=value.transaction_id,
+   |                                                                                                     ^^^^
+70 |             income_type=value.income_type, asset=value.asset, amount=value.amount,
+71 |             event_time_ms=value.event_time_ms, ts_utc_ns=now(self.owner.clock))
+   |
+
+line-too-long: Line too long (101 > 100)
+  --> src\trader\store\repos\reconciliation.py:42:101
+   |
+40 |         row = ReconciliationRunRow(report_id=report.report_id, book=report.book,
+41 |             venue_id=report.venue_id, trigger=report.trigger, scope=report.scope,
+42 |             result=report.result.value, exchange_as_of_utc_ns=report.exchange_corrected_as_of_utc_ns,
+   |                                                                                                     ^
+43 |             ntc_json=canonical_json(report.ntc), instructions_json=canonical_json(body["instructions"]),
+44 |             report_json=canonical_json(body), report_hash=content_hash(body), ts_utc_ns=now(self.owner.clock))
+   |
+
+line-too-long: Line too long (104 > 100)
+  --> src\trader\store\repos\reconciliation.py:43:101
+   |
+41 | …         venue_id=report.venue_id, trigger=report.trigger, scope=report.scope,
+42 | …         result=report.result.value, exchange_as_of_utc_ns=report.exchange_corrected_as_of_utc_ns,
+43 | …         ntc_json=canonical_json(report.ntc), instructions_json=canonical_json(body["instructions"]),
+   |                                                                                                   ^^^^
+44 | …         report_json=canonical_json(body), report_hash=content_hash(body), ts_utc_ns=now(self.owner.clock))
+45 | …     findings = tuple(ReconFindingRow(finding_id=content_hash({"report_id": report.report_id, "index": index, "verdict": asdict(verdi…
+   |
+
+line-too-long: Line too long (110 > 100)
+  --> src\trader\store\repos\reconciliation.py:44:101
+   |
+42 | …         result=report.result.value, exchange_as_of_utc_ns=report.exchange_corrected_as_of_utc_ns,
+43 | …         ntc_json=canonical_json(report.ntc), instructions_json=canonical_json(body["instructions"]),
+44 | …         report_json=canonical_json(body), report_hash=content_hash(body), ts_utc_ns=now(self.owner.clock))
+   |                                                                                                   ^^^^^^^^^^
+45 | …     findings = tuple(ReconFindingRow(finding_id=content_hash({"report_id": report.report_id, "index": index, "verdict": asdict(verdi…
+46 | …         report_id=report.report_id, book=report.book, venue_id=report.venue_id,
+   |
+
+line-too-long: Line too long (142 > 100)
+  --> src\trader\store\repos\reconciliation.py:45:101
+   |
+43 | …ctions_json=canonical_json(body["instructions"]),
+44 | …sh=content_hash(body), ts_utc_ns=now(self.owner.clock))
+45 | …tent_hash({"report_id": report.report_id, "index": index, "verdict": asdict(verdict)}),
+   |                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+46 | …k, venue_id=report.venue_id,
+47 | … verdict.key is None else verdict.key.symbol,
+   |
+
+line-too-long: Line too long (112 > 100)
+  --> src\trader\store\repos\reconciliation.py:60:101
+   |
+58 |                 context = AuditContext("SYSTEM", "reconciliation.report", row.book)
+59 |                 effects = (row, *findings)
+60 |                 payload = {"report": body, "effects": {effect_key(item): effect_hash(item) for item in effects}}
+   |                                                                                                     ^^^^^^^^^^^^
+61 |                 head = Audit(writer, self.owner.clock).append_pending("RECONCILIATION_REPORT", payload, context)
+62 |                 for item in effects:
+   |
+
+line-too-long: Line too long (112 > 100)
+  --> src\trader\store\repos\reconciliation.py:61:101
+   |
+59 |                 effects = (row, *findings)
+60 |                 payload = {"report": body, "effects": {effect_key(item): effect_hash(item) for item in effects}}
+61 |                 head = Audit(writer, self.owner.clock).append_pending("RECONCILIATION_REPORT", payload, context)
+   |                                                                                                     ^^^^^^^^^^^^
+62 |                 for item in effects:
+63 |                     insert_pending(writer, item, head.sequence)
+   |
+
+line-too-long: Line too long (117 > 100)
+  --> src\trader\store\repos\reconciliation.py:64:101
+   |
+62 |                 for item in effects:
+63 |                     insert_pending(writer, item, head.sequence)
+64 |                 outbox_pending(writer, self.owner.clock, context, "RECONCILIATION_COMPLETED", payload, head.sequence)
+   |                                                                                                     ^^^^^^^^^^^^^^^^^
+65 |                 return row
+66 |         return self.owner.call(write)
+   |
+
+line-too-long: Line too long (110 > 100)
+  --> src\trader\store\repos\reservations.py:57:101
+   |
+55 |         return model_copy(ReservationView, value)
+56 |     if type(value) in _DATACLASSES:
+57 |         return type(value)(**{field.name: ledger_copy(getattr(value, field.name)) for field in fields(value)})
+   |                                                                                                     ^^^^^^^^^^
+58 |     if type(value) is tuple:
+59 |         return tuple(ledger_copy(item) for item in value)
+   |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+  --> src\trader\store\repos\reservations.py:79:26
+   |
+77 |     twos = fives = 0
+78 |     while denominator % 2 == 0:
+79 |         denominator //= 2;twos += 1
+   |                          ^
+80 |     while denominator % 5 == 0:
+81 |         denominator //= 5;fives += 1
+   |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+  --> src\trader\store\repos\reservations.py:81:26
+   |
+79 |         denominator //= 2;twos += 1
+80 |     while denominator % 5 == 0:
+81 |         denominator //= 5;fives += 1
+   |                          ^
+82 |     if denominator != 1:
+83 |         return None
+   |
+
+line-too-long: Line too long (111 > 100)
+  --> src\trader\store\repos\reservations.py:91:101
+   |
+91 | def _row(item: ReservationItem, ledger_revision: int, row_revision: int, timestamp: int) -> RiskReservationRow:
+   |                                                                                                     ^^^^^^^^^^^
+92 |     original = item.spec.original
+93 |     filled, retained = item.known_filled_units, item.retained_units
+   |
+
+line-too-long: Line too long (117 > 100)
+   --> src\trader\store\repos\reservations.py:99:101
+    |
+ 97 |         venue_id=original.key.venue, venue=original.venue, symbol=original.symbol,
+ 98 |         client_id=None if item.binding is None else item.binding.client_order_id,
+ 99 |         quantity=original.quantity, filled_quantity=exact_decimal(filled), retained_quantity=exact_decimal(retained),
+    |                                                                                                     ^^^^^^^^^^^^^^^^^
+100 |         worst_loss=None, notional=None, state=item.phase.value, valid_until_utc_ns=original.valid_until_utc_ns,
+101 |         ledger_revision=ledger_revision, entry_price=original.entry_price, stop_price=original.stop_price,
+    |
+
+line-too-long: Line too long (111 > 100)
+   --> src\trader\store\repos\reservations.py:100:101
+    |
+ 98 |         client_id=None if item.binding is None else item.binding.client_order_id,
+ 99 |         quantity=original.quantity, filled_quantity=exact_decimal(filled), retained_quantity=exact_decimal(retained),
+100 |         worst_loss=None, notional=None, state=item.phase.value, valid_until_utc_ns=original.valid_until_utc_ns,
+    |                                                                                                     ^^^^^^^^^^^
+101 |         ledger_revision=ledger_revision, entry_price=original.entry_price, stop_price=original.stop_price,
+102 |         margin=original.margin, margin_asset=original.margin_asset, direction=original.direction.value,
+    |
+
+line-too-long: Line too long (106 > 100)
+   --> src\trader\store\repos\reservations.py:101:101
+    |
+ 99 |         quantity=original.quantity, filled_quantity=exact_decimal(filled), retained_quantity=exact_decimal(retained),
+100 |         worst_loss=None, notional=None, state=item.phase.value, valid_until_utc_ns=original.valid_until_utc_ns,
+101 |         ledger_revision=ledger_revision, entry_price=original.entry_price, stop_price=original.stop_price,
+    |                                                                                                     ^^^^^^
+102 |         margin=original.margin, margin_asset=original.margin_asset, direction=original.direction.value,
+103 |         trade_ref=original.trade_ref, scope_kind=item.spec.scope.kind.value, scope_venue_id=item.spec.scope.venue,
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> src\trader\store\repos\reservations.py:102:101
+    |
+100 |         worst_loss=None, notional=None, state=item.phase.value, valid_until_utc_ns=original.valid_until_utc_ns,
+101 |         ledger_revision=ledger_revision, entry_price=original.entry_price, stop_price=original.stop_price,
+102 |         margin=original.margin, margin_asset=original.margin_asset, direction=original.direction.value,
+    |                                                                                                     ^^^
+103 |         trade_ref=original.trade_ref, scope_kind=item.spec.scope.kind.value, scope_venue_id=item.spec.scope.venue,
+104 |         filled_num=str(filled.numerator), filled_den=str(filled.denominator),
+    |
+
+line-too-long: Line too long (114 > 100)
+   --> src\trader\store\repos\reservations.py:103:101
+    |
+101 |         ledger_revision=ledger_revision, entry_price=original.entry_price, stop_price=original.stop_price,
+102 |         margin=original.margin, margin_asset=original.margin_asset, direction=original.direction.value,
+103 |         trade_ref=original.trade_ref, scope_kind=item.spec.scope.kind.value, scope_venue_id=item.spec.scope.venue,
+    |                                                                                                     ^^^^^^^^^^^^^^
+104 |         filled_num=str(filled.numerator), filled_den=str(filled.denominator),
+105 |         retained_num=str(retained.numerator), retained_den=str(retained.denominator),
+    |
+
+line-too-long: Line too long (147 > 100)
+   --> src\trader\store\repos\reservations.py:112:101
+    |
+111 | …) -> JsonObject | None:
+112 | …g WHERE action='RESERVATION_LEDGER' AND book=? ORDER BY seq DESC LIMIT 1", (book.value,))
+    |                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+113 | …
+114 | …
+    |
+
+complex-structure: `keep_pending` is too complex (13 > 12)
+   --> src\trader\store\repos\reservations.py:118:5
+    |
+118 | def keep_pending(writer: WriterConnection, owner: WriterThread, ledger: ReservationLedger,
+    |     ^^^^^^^^^^^^
+119 |                  expected_revision: int | None) -> None:
+120 |     if type(ledger) is not ReservationLedger:
+    |
+
+too-many-branches: Too many branches (13 > 12)
+   --> src\trader\store\repos\reservations.py:118:5
+    |
+118 | def keep_pending(writer: WriterConnection, owner: WriterThread, ledger: ReservationLedger,
+    |     ^^^^^^^^^^^^
+119 |                  expected_revision: int | None) -> None:
+120 |     if type(ledger) is not ReservationLedger:
+    |
+
+line-too-long: Line too long (109 > 100)
+   --> src\trader\store\repos\reservations.py:132:101
+    |
+130 |     elif previous.get("ledger_revision") != expected_revision:
+131 |         raise RepositoryConflictError("RESERVATION_LEDGER_CAS_LOST")
+132 |     if previous is not None and (type(expected_revision) is not int or ledger.revision <= expected_revision):
+    |                                                                                                     ^^^^^^^^^
+133 |         raise RepositoryConflictError("RESERVATION_LEDGER_SUCCESSOR_REFUSED")
+134 |     held_ids = {str(row[0]) for row in writer.query("SELECT reservation_id FROM risk_reservation WHERE book=?", (ledger.book.value,))}
+    |
+
+line-too-long: Line too long (134 > 100)
+   --> src\trader\store\repos\reservations.py:134:101
+    |
+132 |     if previous is not None and (type(expected_revision) is not int or ledger.revision <= expected_revision):
+133 |         raise RepositoryConflictError("RESERVATION_LEDGER_SUCCESSOR_REFUSED")
+134 |     held_ids = {str(row[0]) for row in writer.query("SELECT reservation_id FROM risk_reservation WHERE book=?", (ledger.book.value,))}
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+135 |     current_ids = {item.spec.original.reservation_id for item in ledger.items}
+136 |     if not held_ids <= current_ids:
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader\store\repos\reservations.py:140:101
+    |
+138 |     rows: list[tuple[RiskReservationRow, RiskReservationRow | None]] = []
+139 |     for item in ledger.items:
+140 |         old = load_row(writer, RiskReservationRow, (item.spec.original.reservation_id,), owner.clock)
+    |                                                                                                     ^
+141 |         if old is not None and old.book is not ledger.book:
+142 |             raise RepositoryConflictError("RESERVATION_BOOK_COLLISION")
+    |
+
+line-too-long: Line too long (111 > 100)
+   --> src\trader\store\repos\reservations.py:143:101
+    |
+141 |         if old is not None and old.book is not ledger.book:
+142 |             raise RepositoryConflictError("RESERVATION_BOOK_COLLISION")
+143 |         rows.append((_row(item, ledger.revision, 1 if old is None else old.revision+1, now(owner.clock)), old))
+    |                                                                                                     ^^^^^^^^^^^
+144 |     context = AuditContext("SYSTEM", "risk.reservations", ledger.book)
+145 |     payload = {"ledger_revision": ledger.revision, "ledger_hash": digest, "ledger": ledger_data(ledger),
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> src\trader\store\repos\reservations.py:145:101
+    |
+143 |         rows.append((_row(item, ledger.revision, 1 if old is None else old.revision+1, now(owner.clock)), old))
+144 |     context = AuditContext("SYSTEM", "risk.reservations", ledger.book)
+145 |     payload = {"ledger_revision": ledger.revision, "ledger_hash": digest, "ledger": ledger_data(ledger),
+    |                                                                                                     ^^^^
+146 |                "effects": {effect_key(row): effect_hash(row) for row,_ in rows}}
+147 |     head = Audit(writer, owner.clock).append_pending("RESERVATION_LEDGER", payload, context)
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> src\trader\store\repos\reservations.py:152:37
+    |
+150 | …         insert_pending(writer, row, head.sequence)
+151 | …     else:
+152 | …         values = sql_values(row);values.pop("reservation_id");values["audit_seq"] = head.sequence
+    |                                   ^
+153 | …         result = writer.execute("UPDATE risk_reservation SET "+",".join('"'+name+'"=?' for name in values)+" WHERE reservation_id=?…
+154 | …                                 (*values.values(), row.reservation_id, old.revision))
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> src\trader\store\repos\reservations.py:152:66
+    |
+150 | …         insert_pending(writer, row, head.sequence)
+151 | …     else:
+152 | …         values = sql_values(row);values.pop("reservation_id");values["audit_seq"] = head.sequence
+    |                                                                ^
+153 | …         result = writer.execute("UPDATE risk_reservation SET "+",".join('"'+name+'"=?' for name in values)+" WHERE reservation_id=?…
+154 | …                                 (*values.values(), row.reservation_id, old.revision))
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader\store\repos\reservations.py:152:101
+    |
+150 | …         insert_pending(writer, row, head.sequence)
+151 | …     else:
+152 | …         values = sql_values(row);values.pop("reservation_id");values["audit_seq"] = head.sequence
+    |                                                                                                   ^
+153 | …         result = writer.execute("UPDATE risk_reservation SET "+",".join('"'+name+'"=?' for name in values)+" WHERE reservation_id=?…
+154 | …                                 (*values.values(), row.reservation_id, old.revision))
+    |
+
+hardcoded-sql-expression: Possible SQL injection vector through string-based query construction
+   --> src\trader\store\repos\reservations.py:153:37
+    |
+151 | …
+152 | …ues(row);values.pop("reservation_id");values["audit_seq"] = head.sequence
+153 | …execute("UPDATE risk_reservation SET "+",".join('"'+name+'"=?' for name in values)+" WHERE reservation_id=? AND revision=?",
+    |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+154 | …        (*values.values(), row.reservation_id, old.revision))
+155 | …nt != 1:
+    |
+
+line-too-long: Line too long (152 > 100)
+   --> src\trader\store\repos\reservations.py:153:101
+    |
+151 | …
+152 | …_id");values["audit_seq"] = head.sequence
+153 | … SET "+",".join('"'+name+'"=?' for name in values)+" WHERE reservation_id=? AND revision=?",
+    |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+154 | …eservation_id, old.revision))
+155 | …
+    |
+
+line-too-long: Line too long (116 > 100)
+  --> src\trader\store\repos\risk.py:63:101
+   |
+61 |           RecordKind.RISK_EVENT: RiskEventRecord, RecordKind.RISK_STATE: RiskStateRecord,
+62 |           RecordKind.SCENARIO_SET: ScenarioSetRecord}
+63 | _ADAPTER = TypeAdapter(RiskCheckRecord | RiskLimitSetRecord | RiskEventRecord | RiskStateRecord | ScenarioSetRecord)
+   |                                                                                                     ^^^^^^^^^^^^^^^^
+
+line-too-long: Line too long (126 > 100)
+  --> src\trader\store\repos\risk.py:75:101
+   |
+74 | def _head(writer: WriterConnection) -> str:
+75 |     rows = writer.query("SELECT risk_record_hash FROM audit_log WHERE risk_record_hash IS NOT NULL ORDER BY seq DESC LIMIT 1")
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+76 |     if not rows:
+77 |         return GENESIS_HASH
+   |
+
+line-too-long: Line too long (109 > 100)
+  --> src\trader\store\repos\risk.py:94:101
+   |
+92 |     return ScenarioSetRow(scenario_set_hash=record.scenario_set_hash,
+93 |                           version=_optional_version(record.scenario_set.get("v")),
+94 |                           scenarios_json=canonical_json(record.scenario_set), record_hash=record.record_hash,
+   |                                                                                                     ^^^^^^^^^
+95 |                           record_json=record.to_json(), ts_utc_ns=record.at_utc_ns)
+   |
+
+line-too-long: Line too long (113 > 100)
+   --> src\trader\store\repos\risk.py:103:101
+    |
+101 |     if type(record) is RiskLimitSetRecord:
+102 |         carried = record.limit_set
+103 |         return RiskLimitSetRow(limit_set_hash=record.limit_set_hash, version=_optional_version(carried.get("v")),
+    |                                                                                                     ^^^^^^^^^^^^^
+104 |                                status=_optional_text(carried.get("status")), label=_optional_text(carried.get("label")),
+105 |                                object_hash=str(carried["object_hash"]), limits_json=canonical_json(carried.get("limits")),
+    |
+
+line-too-long: Line too long (120 > 100)
+   --> src\trader\store\repos\risk.py:104:101
+    |
+102 |         carried = record.limit_set
+103 |         return RiskLimitSetRow(limit_set_hash=record.limit_set_hash, version=_optional_version(carried.get("v")),
+104 |                                status=_optional_text(carried.get("status")), label=_optional_text(carried.get("label")),
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^
+105 |                                object_hash=str(carried["object_hash"]), limits_json=canonical_json(carried.get("limits")),
+106 |                                record_hash=record.record_hash, record_json=record.to_json(), ts_utc_ns=record.at_utc_ns)
+    |
+
+line-too-long: Line too long (122 > 100)
+   --> src\trader\store\repos\risk.py:105:101
+    |
+103 |         return RiskLimitSetRow(limit_set_hash=record.limit_set_hash, version=_optional_version(carried.get("v")),
+104 |                                status=_optional_text(carried.get("status")), label=_optional_text(carried.get("label")),
+105 |                                object_hash=str(carried["object_hash"]), limits_json=canonical_json(carried.get("limits")),
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^
+106 |                                record_hash=record.record_hash, record_json=record.to_json(), ts_utc_ns=record.at_utc_ns)
+107 |     if type(record) is RiskEventRecord:
+    |
+
+line-too-long: Line too long (120 > 100)
+   --> src\trader\store\repos\risk.py:106:101
+    |
+104 |                                status=_optional_text(carried.get("status")), label=_optional_text(carried.get("label")),
+105 |                                object_hash=str(carried["object_hash"]), limits_json=canonical_json(carried.get("limits")),
+106 |                                record_hash=record.record_hash, record_json=record.to_json(), ts_utc_ns=record.at_utc_ns)
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^
+107 |     if type(record) is RiskEventRecord:
+108 |         event = plain_object(record.event)
+    |
+
+line-too-long: Line too long (143 > 100)
+   --> src\trader\store\repos\risk.py:111:101
+    |
+109 | …("book")) is str else None
+110 | … book=book,
+111 | …e_id"]) if type(event.get("venue_id")) is str else None, kind=str(event["event_kind"]),
+    |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+112 | …ent), record_hash=record.record_hash,
+113 | …, ts_utc_ns=record.at_utc_ns)
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader\store\repos\risk.py:122:101
+    |
+120 |             verdict = None
+121 |         return RiskCheckRow(
+122 |             check_id=record.record_hash, verdict_id=None if verdict is None else verdict.verdict_hash,
+    |                                                                                                     ^^
+123 |             intent_id=record.intent_id, book=record.book,
+124 |             venue_id=None if verdict is None else venue_of(verdict.venue), venue=None if verdict is None else verdict.venue,
+    |
+
+line-too-long: Line too long (124 > 100)
+   --> src\trader\store\repos\risk.py:124:101
+    |
+122 |             check_id=record.record_hash, verdict_id=None if verdict is None else verdict.verdict_hash,
+123 |             intent_id=record.intent_id, book=record.book,
+124 |             venue_id=None if verdict is None else venue_of(verdict.venue), venue=None if verdict is None else verdict.venue,
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^
+125 |             symbol=_optional_text(record.intent.get("symbol")), decision=None if verdict is None else verdict.decision.value,
+126 |             effect=None if verdict is None else verdict.effect.value,
+    |
+
+line-too-long: Line too long (125 > 100)
+   --> src\trader\store\repos\risk.py:125:101
+    |
+123 |             intent_id=record.intent_id, book=record.book,
+124 |             venue_id=None if verdict is None else venue_of(verdict.venue), venue=None if verdict is None else verdict.venue,
+125 |             symbol=_optional_text(record.intent.get("symbol")), decision=None if verdict is None else verdict.decision.value,
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^
+126 |             effect=None if verdict is None else verdict.effect.value,
+127 |             inputs_hash=None if verdict is None else verdict.inputs_hash,
+    |
+
+line-too-long: Line too long (122 > 100)
+   --> src\trader\store\repos\risk.py:129:101
+    |
+127 |             inputs_hash=None if verdict is None else verdict.inputs_hash,
+128 |             limit_set_hash=None if verdict is None else verdict.limit_set_hash,
+129 |             limit_set_version=None if verdict is None else _optional_version(getattr(verdict, "limit_set_version", None)),
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^
+130 |             reservation_id=None if verdict is None else verdict.reservation_id,
+131 |             valid_until_utc_ns=None if verdict is None else verdict.valid_until_utc_ns,
+    |
+
+line-too-long: Line too long (101 > 100)
+   --> src\trader\store\repos\risk.py:133:101
+    |
+131 |             valid_until_utc_ns=None if verdict is None else verdict.valid_until_utc_ns,
+132 |             intent_json=canonical_json(record.intent), verdict_json=canonical_json(record.verdict),
+133 |             record_hash=record.record_hash, record_json=record.to_json(), ts_utc_ns=record.at_utc_ns,
+    |                                                                                                     ^
+134 |         )
+135 |     return None
+    |
+
+line-too-long: Line too long (117 > 100)
+   --> src\trader\store\repos\risk.py:141:101
+    |
+139 |                    *, effect: Record | None = None) -> int:
+140 |     record = checked_record(record)
+141 |     existing = writer.query("SELECT seq,payload_json FROM audit_log WHERE risk_record_hash=?", (record.record_hash,))
+    |                                                                                                     ^^^^^^^^^^^^^^^^^
+142 |     if existing:
+143 |         body = plain_object(loads_strict(str(existing[0][1]).encode("ascii")))
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader\store\repos\risk.py:152:9
+    |
+150 |     table = None
+151 |     if projected is not None:
+152 |         from trader.store.repos.models import ROW_TABLES
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+153 |         table, primary, _ = ROW_TABLES[type(projected)]
+154 |         values = sql_values(projected)
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> src\trader\store\repos\risk.py:155:101
+    |
+153 |         table, primary, _ = ROW_TABLES[type(projected)]
+154 |         values = sql_values(projected)
+155 |         prior = load_row(writer, type(projected), tuple(values[name] for name in primary), owner.clock)
+    |                                                                                                     ^^^
+156 |         if prior is not None:
+157 |             if type(projected) is ScenarioSetRow and prior.scenarios_json == projected.scenarios_json:
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader\store\repos\risk.py:157:101
+    |
+155 |         prior = load_row(writer, type(projected), tuple(values[name] for name in primary), owner.clock)
+156 |         if prior is not None:
+157 |             if type(projected) is ScenarioSetRow and prior.scenarios_json == projected.scenarios_json:
+    |                                                                                                     ^^
+158 |                 projected = None
+159 |             elif type(projected) is not RiskStateRow:
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> src\trader\store\repos\risk.py:165:101
+    |
+163 |     payload: dict[str, object] = {"record": plain_object(record)}
+164 |     if projected is not None:
+165 |         payload.update(table=table, effect_hash=effect_hash(projected), after=plain_object(projected))
+    |                                                                                                     ^^
+166 |     head = Audit(writer, owner.clock).append_pending("RISK_RECORD", payload, context,
+167 |                                                    risk_record_hash=record.record_hash)
+    |
+
+blind-except: Do not catch blind exception: `Exception`
+   --> src\trader\store\repos\risk.py:181:16
+    |
+179 |         try:
+180 |             return self.owner.call(_head)
+181 |         except Exception:
+    |                ^^^^^^^^^
+182 |             raise AuditWriteError("DB_RISK_HEAD_UNAVAILABLE") from None
+    |
+
+blind-except: Do not catch blind exception: `Exception`
+   --> src\trader\store\repos\risk.py:191:16
+    |
+189 |         try:
+190 |             self.owner.call(write)
+191 |         except Exception:
+    |                ^^^^^^^^^
+192 |             raise AuditWriteError("DB_RISK_APPEND_FAILED") from None
+    |
+
+line-too-long: Line too long (122 > 100)
+   --> src\trader\store\repos\risk.py:197:101
+    |
+195 |         def read(writer: WriterConnection) -> tuple[ChainedRecord, ...]:
+196 |             result: list[ChainedRecord] = []
+197 |             for row in writer.query("SELECT payload_json FROM audit_log WHERE risk_record_hash IS NOT NULL ORDER BY seq"):
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^
+198 |                 payload = plain_object(loads_strict(str(row[0]).encode("ascii")))
+199 |                 record = _ADAPTER.validate_json(canonical_json(payload["record"]), strict=True)
+    |
+
+line-too-long: Line too long (115 > 100)
+   --> src\trader\store\repos\risk.py:219:101
+    |
+217 |         nav_num=str(ledger.nav.numerator), nav_den=str(ledger.nav.denominator),
+218 |         hwm_nav_num=str(ledger.hwm_nav.numerator), hwm_nav_den=str(ledger.hwm_nav.denominator),
+219 |         hwm_closed_num=str(ledger.hwm_closed_nav.numerator), hwm_closed_den=str(ledger.hwm_closed_nav.denominator),
+    |                                                                                                     ^^^^^^^^^^^^^^^
+220 |         day_latched=state.day.latched, day_key=state.day.day_key,
+221 |         risk_per_trade=state.working.risk_per_trade, daily_loss=state.working.daily_loss,
+    |
+
+line-too-long: Line too long (133 > 100)
+   --> src\trader\store\repos\risk.py:224:101
+    |
+222 |         drawdown=state.working.drawdown, fast=state.working.fast, f_cert=state.working.fast,
+223 |         trips_json=canonical_json(state.trips), consecutive_losses=state.consecutive_losses,
+224 |         state_json=canonical_json(record.state), state_hash=hashlib.sha256(canonical_json(record.state).encode("ascii")).hexdigest(),
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+225 |         record_hash=record.record_hash, record_json=record.to_json(), revision=revision, ts_utc_ns=record.at_utc_ns,
+226 |     )
+    |
+
+line-too-long: Line too long (116 > 100)
+   --> src\trader\store\repos\risk.py:225:101
+    |
+223 |         trips_json=canonical_json(state.trips), consecutive_losses=state.consecutive_losses,
+224 |         state_json=canonical_json(record.state), state_hash=hashlib.sha256(canonical_json(record.state).encode("ascii")).hexdigest(),
+225 |         record_hash=record.record_hash, record_json=record.to_json(), revision=revision, ts_utc_ns=record.at_utc_ns,
+    |                                                                                                     ^^^^^^^^^^^^^^^^
+226 |     )
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader\store\repos\risk.py:234:9
+    |
+233 |     def is_durable(self) -> bool:
+234 |         from trader.store.migrate import require_full
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+235 |         self.owner.call(require_full)
+236 |         return True
+    |
+
+line-too-long: Line too long (133 > 100)
+   --> src\trader\store\repos\risk.py:246:101
+    |
+244 |                 return None
+245 |             record = RiskStateRecord.from_json(row.record_json)
+246 |             if record.book is not book or hashlib.sha256(canonical_json(record.state).encode("ascii")).hexdigest() != row.state_hash:
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+247 |                 raise RiskStoreError("DB_RISK_STATE_CHANGED")
+248 |             return plain_object(record.state)
+    |
+
+blind-except: Do not catch blind exception: `Exception`
+   --> src\trader\store\repos\risk.py:251:16
+    |
+249 |         try:
+250 |             return self.owner.call(read)
+251 |         except Exception:
+    |                ^^^^^^^^^
+252 |             raise RiskStoreError("DB_RISK_STATE_UNREADABLE") from None
+    |
+
+line-too-long: Line too long (142 > 100)
+   --> src\trader\store\repos\risk.py:257:101
+    |
+255 | …
+256 | …)
+257 | …ery("SELECT scope_key FROM risk_state WHERE book=? ORDER BY scope_key", (book.value,)))
+    |                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+258 | …
+259 | …
+    |
+
+import-outside-top-level: `import` should be at the top-level of a file
+   --> src\trader\store\repos\risk.py:266:9
+    |
+264 |             raise RiskStoreError("DB_RISK_EXPLICIT_SCOPE_REQUIRED")
+265 |         text = str(keys[0][0])
+266 |         from trader_domain.venues import VenueId
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+267 |         return self.load_scope(book, RiskScope.of_venue(VenueId(text.split(":",1)[1])))
+    |
+
+line-too-long: Line too long (109 > 100)
+   --> src\trader\store\repos\risk.py:278:101
+    |
+276 |         def write(writer: WriterConnection) -> None:
+277 |             with writer.transaction():
+278 |                 old = load_row(writer, RiskStateRow, (book.value, scope_key(parsed.scope)), self.owner.clock)
+    |                                                                                                     ^^^^^^^^^
+279 |                 if old is not None and old.state_json == canonical_json(data):
+280 |                     return
+    |
+
+line-too-long: Line too long (107 > 100)
+   --> src\trader\store\repos\risk.py:282:101
+    |
+280 |                     return
+281 |                 record = RiskStateRecord(record_kind=RecordKind.RISK_STATE, book=book, state=data,
+282 |                                          prev_hash=_head(writer), at_utc_ns=now(self.owner.clock)).sealed()
+    |                                                                                                     ^^^^^^^
+283 |                 row = state_row(parsed, record, 1 if old is None else old.revision+1)
+284 |                 sequence = append_pending(writer, self.owner, record, effect=row)
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> src\trader\store\repos\risk.py:288:45
+    |
+286 | …         insert_pending(writer, row, sequence)
+287 | …     else:
+288 | …         values = sql_values(row);values.pop("book");values.pop("scope_key");values["audit_seq"] = sequence
+    |                                   ^
+289 | …         result = writer.execute("UPDATE risk_state SET "+",".join('"'+name+'"=?' for name in values)+" WHERE book=? AND scope_key=?…
+290 | …                                 (*values.values(), book.value, row.scope_key, old.revision))
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> src\trader\store\repos\risk.py:288:64
+    |
+286 | …         insert_pending(writer, row, sequence)
+287 | …     else:
+288 | …         values = sql_values(row);values.pop("book");values.pop("scope_key");values["audit_seq"] = sequence
+    |                                                      ^
+289 | …         result = writer.execute("UPDATE risk_state SET "+",".join('"'+name+'"=?' for name in values)+" WHERE book=? AND scope_key=?…
+290 | …                                 (*values.values(), book.value, row.scope_key, old.revision))
+    |
+
+multiple-statements-on-one-line-semicolon: Multiple statements on one line (semicolon)
+   --> src\trader\store\repos\risk.py:288:88
+    |
+286 | …         insert_pending(writer, row, sequence)
+287 | …     else:
+288 | …         values = sql_values(row);values.pop("book");values.pop("scope_key");values["audit_seq"] = sequence
+    |                                                                              ^
+289 | …         result = writer.execute("UPDATE risk_state SET "+",".join('"'+name+'"=?' for name in values)+" WHERE book=? AND scope_key=?…
+290 | …                                 (*values.values(), book.value, row.scope_key, old.revision))
+    |
+
+line-too-long: Line too long (118 > 100)
+   --> src\trader\store\repos\risk.py:288:101
+    |
+286 | …         insert_pending(writer, row, sequence)
+287 | …     else:
+288 | …         values = sql_values(row);values.pop("book");values.pop("scope_key");values["audit_seq"] = sequence
+    |                                                                                           ^^^^^^^^^^^^^^^^^^
+289 | …         result = writer.execute("UPDATE risk_state SET "+",".join('"'+name+'"=?' for name in values)+" WHERE book=? AND scope_key=?…
+290 | …                                 (*values.values(), book.value, row.scope_key, old.revision))
+    |
+
+hardcoded-sql-expression: Possible SQL injection vector through string-based query construction
+   --> src\trader\store\repos\risk.py:289:45
+    |
+287 | …
+288 | …ues(row);values.pop("book");values.pop("scope_key");values["audit_seq"] = sequence
+289 | …execute("UPDATE risk_state SET "+",".join('"'+name+'"=?' for name in values)+" WHERE book=? AND scope_key=? AND revision=?",
+    |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+290 | …        (*values.values(), book.value, row.scope_key, old.revision))
+291 | …nt != 1:
+    |
+
+line-too-long: Line too long (160 > 100)
+   --> src\trader\store\repos\risk.py:289:101
+    |
+287 | …
+288 | …values.pop("scope_key");values["audit_seq"] = sequence
+289 | …ET "+",".join('"'+name+'"=?' for name in values)+" WHERE book=? AND scope_key=? AND revision=?",
+    |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+290 | …ook.value, row.scope_key, old.revision))
+291 | …
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> src\trader\store\repos\risk.py:290:101
+    |
+288 | …     values = sql_values(row);values.pop("book");values.pop("scope_key");values["audit_seq"] = sequence
+289 | …     result = writer.execute("UPDATE risk_state SET "+",".join('"'+name+'"=?' for name in values)+" WHERE book=? AND scope_key=? AND…
+290 | …                             (*values.values(), book.value, row.scope_key, old.revision))
+    |                                                                                       ^^^^
+291 | …     if result.rowcount != 1:
+292 | …         raise RepositoryConflictError("DB_RISK_STATE_CAS_LOST")
+    |
+
+blind-except: Do not catch blind exception: `Exception`
+   --> src\trader\store\repos\risk.py:295:16
+    |
+293 |         try:
+294 |             self.owner.call(write)
+295 |         except Exception:
+    |                ^^^^^^^^^
+296 |             raise RiskStoreError("DB_RISK_SAVE_FAILED") from None
+    |
+
+line-too-long: Line too long (122 > 100)
+   --> src\trader\store\repos\risk.py:300:101
+    |
+298 |     def scenario_set(self, scenario_set_hash: str) -> ScenarioSetRecord | None:
+299 |         try:
+300 |             row = self.owner.call(lambda writer: load_row(writer, ScenarioSetRow, (scenario_set_hash,), self.owner.clock))
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^
+301 |             return None if row is None else ScenarioSetRecord.from_json(row.record_json)
+302 |         except Exception:
+    |
+
+blind-except: Do not catch blind exception: `Exception`
+   --> src\trader\store\repos\risk.py:302:16
+    |
+300 |             row = self.owner.call(lambda writer: load_row(writer, ScenarioSetRow, (scenario_set_hash,), self.owner.clock))
+301 |             return None if row is None else ScenarioSetRecord.from_json(row.record_json)
+302 |         except Exception:
+    |                ^^^^^^^^^
+303 |             raise RiskStoreError("DB_SCENARIO_UNREADABLE") from None
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> src\trader\store\repos\risk.py:312:101
+    |
+310 |             with writer.transaction():
+311 |                 row = _scenario_row(checked)
+312 |                 prior = load_row(writer, ScenarioSetRow, (checked.scenario_set_hash,), self.owner.clock)
+    |                                                                                                     ^^^^
+313 |                 if prior is not None:
+314 |                     if prior.scenarios_json != row.scenarios_json:
+    |
+
+line-too-long: Line too long (112 > 100)
+   --> src\trader\store\repos\risk.py:318:101
+    |
+316 |                     return
+317 |                 context = AuditContext("SYSTEM", "risk.scenario")
+318 |                 payload = {"table": "scenario_set", "effect_hash": effect_hash(row), "after": plain_object(row)}
+    |                                                                                                     ^^^^^^^^^^^^
+319 |                 head = Audit(writer, self.owner.clock).append_pending("SCENARIO_SET_KEEP", payload, context)
+320 |                 insert_pending(writer, row, head.sequence)
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> src\trader\store\repos\risk.py:319:101
+    |
+317 |                 context = AuditContext("SYSTEM", "risk.scenario")
+318 |                 payload = {"table": "scenario_set", "effect_hash": effect_hash(row), "after": plain_object(row)}
+319 |                 head = Audit(writer, self.owner.clock).append_pending("SCENARIO_SET_KEEP", payload, context)
+    |                                                                                                     ^^^^^^^^
+320 |                 insert_pending(writer, row, head.sequence)
+321 |                 outbox_pending(writer, self.owner.clock, context, "RISK_CHECK_REQUESTED", payload, head.sequence)
+    |
+
+line-too-long: Line too long (113 > 100)
+   --> src\trader\store\repos\risk.py:321:101
+    |
+319 |                 head = Audit(writer, self.owner.clock).append_pending("SCENARIO_SET_KEEP", payload, context)
+320 |                 insert_pending(writer, row, head.sequence)
+321 |                 outbox_pending(writer, self.owner.clock, context, "RISK_CHECK_REQUESTED", payload, head.sequence)
+    |                                                                                                     ^^^^^^^^^^^^^
+322 |         try:
+323 |             self.owner.call(write)
+    |
+
+blind-except: Do not catch blind exception: `Exception`
+   --> src\trader\store\repos\risk.py:324:16
+    |
+322 |         try:
+323 |             self.owner.call(write)
+324 |         except Exception:
+    |                ^^^^^^^^^
+325 |             raise RiskStoreError("DB_SCENARIO_SAVE_FAILED") from None
+    |
+
+line-too-long: Line too long (104 > 100)
+  --> tests\unit\execution\test_journal_sink_contract.py:82:101
+   |
+81 | @pytest.fixture(params=[MemoryJournal, "DbJournal"])
+82 | def sink_factory(request: pytest.FixtureRequest, tmp_path: Path) -> Iterator[Callable[[], JournalSink]]:
+   |                                                                                                     ^^^^
+83 |     owners: list[WriterThread] = []
+84 |     def factory() -> JournalSink:
+   |
+
+line-too-long: Line too long (112 > 100)
+  --> tests\unit\execution\test_journal_sink_contract.py:89:101
+   |
+87 |         directory = tmp_path/str(len(owners))
+88 |         directory.mkdir()
+89 |         owner = WriterThread(core_database_settings(directory, busy_timeout_ms=500), ManualClock(1_000_000_000))
+   |                                                                                                     ^^^^^^^^^^^^
+90 |         owners.append(owner)
+91 |         return DbJournal(owner, timeout_ms=500)
+   |
+
+line-too-long: Line too long (101 > 100)
+  --> tests\unit\store\e4_crash_child.py:23:101
+   |
+21 |     timer.start()
+22 |     directory = Path(sys.argv[1])
+23 |     record = DispatchRecord.from_body(loads_strict((directory/"synthetic-record.json").read_bytes()))
+   |                                                                                                     ^
+24 |     owner = WriterThread(core_database_settings(directory, busy_timeout_ms=500), ManualClock(1_000_000_000))
+25 |     journal = DbJournal(owner, timeout_ms=500)
+   |
+
+line-too-long: Line too long (108 > 100)
+  --> tests\unit\store\e4_crash_child.py:24:101
+   |
+22 |     directory = Path(sys.argv[1])
+23 |     record = DispatchRecord.from_body(loads_strict((directory/"synthetic-record.json").read_bytes()))
+24 |     owner = WriterThread(core_database_settings(directory, busy_timeout_ms=500), ManualClock(1_000_000_000))
+   |                                                                                                     ^^^^^^^^
+25 |     journal = DbJournal(owner, timeout_ms=500)
+26 |     journal.reserve(record)
+   |
+
+line-too-long: Line too long (134 > 100)
+  --> tests\unit\store\e4_crash_child.py:32:101
+   |
+30 |             raise ValueError("tx1 witness absent")
+31 |         with writer.transaction():
+32 |             row = DispatchRow.model_validate({**vars(old), "state": "SENT", "revision": 2, "sent_utc_ns": 1_000_000_001}, strict=True)
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+33 |             journal._replace_pending(writer, row, old, "TX2_UNCOMMITTED_WITNESS")
+34 |             sys.stdout.write(f"READY {os.getpid()}\n")
+   |
+
+line-too-long: Line too long (144 > 100)
+  --> tests\unit\store\test_e4_audit.py:22:101
+   |
+21 | …anonical_body(owner: WriterThread) -> None:
+22 | ….clock).append("ONE", {"v": "synthetic"}, AuditContext("HUMAN", "test", RiskBook.LIVE)))
+   |                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+23 | …: "LIVE", "ts_utc_ns": owner.clock.now_utc_ns(), "ts_ns": owner.clock.now_utc_ns(),
+24 | …": None, "ai_provider": None, "ai_model": None,
+   |
+
+line-too-long: Line too long (139 > 100)
+  --> tests\unit\store\test_e4_audit.py:23:101
+   |
+21 | …t_canonical_body(owner: WriterThread) -> None:
+22 | …ner.clock).append("ONE", {"v": "synthetic"}, AuditContext("HUMAN", "test", RiskBook.LIVE)))
+23 | …ok": "LIVE", "ts_utc_ns": owner.clock.now_utc_ns(), "ts_ns": owner.clock.now_utc_ns(),
+   |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+24 | …ser": None, "ai_provider": None, "ai_model": None,
+25 | …sion": None, "risk_result": None,
+   |
+
+line-too-long: Line too long (103 > 100)
+  --> tests\unit\store\test_e4_audit.py:24:101
+   |
+22 |     head = owner.call(lambda writer: Audit(writer, owner.clock).append("ONE", {"v": "synthetic"}, AuditContext("HUMAN", "test", RiskBo…
+23 |     body = {"seq": 1, "database_name": "core.db", "book": "LIVE", "ts_utc_ns": owner.clock.now_utc_ns(), "ts_ns": owner.clock.now_utc_…
+24 |             "actor": "HUMAN", "component": "test", "user": None, "ai_provider": None, "ai_model": None,
+   |                                                                                                     ^^^
+25 |             "action": "ONE", "input_ref": None, "decision": None, "risk_result": None,
+26 |             "execution_result": None, "risk_record_hash": None, "payload": {"v": "synthetic"}}
+   |
+
+line-too-long: Line too long (120 > 100)
+  --> tests\unit\store\test_e4_audit.py:27:101
+   |
+25 |             "action": "ONE", "input_ref": None, "decision": None, "risk_result": None,
+26 |             "execution_result": None, "risk_record_hash": None, "payload": {"v": "synthetic"}}
+27 |     assert head.row_hash == hashlib.sha256(bytes.fromhex(GENESIS_HASH)+canonical_json(body).encode("ascii")).hexdigest()
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^
+28 |     assert owner.call(lambda writer: Audit(writer, owner.clock).verify()) == head
+   |
+
+line-too-long: Line too long (104 > 100)
+  --> tests\unit\store\test_e4_audit.py:31:101
+   |
+31 | @pytest.mark.parametrize("statement", ["UPDATE audit_log SET action='forged'", "DELETE FROM audit_log"])
+   |                                                                                                     ^^^^
+32 | def test_audit_triggers_and_authorizer_both_refuse_mutation(owner: WriterThread, statement: str) -> None:
+33 |     owner.call(lambda writer: Audit(writer, owner.clock).append("ONE", {}, AuditContext("SYSTEM", "test")))
+   |
+
+line-too-long: Line too long (105 > 100)
+  --> tests\unit\store\test_e4_audit.py:32:101
+   |
+31 | @pytest.mark.parametrize("statement", ["UPDATE audit_log SET action='forged'", "DELETE FROM audit_log"])
+32 | def test_audit_triggers_and_authorizer_both_refuse_mutation(owner: WriterThread, statement: str) -> None:
+   |                                                                                                     ^^^^^
+33 |     owner.call(lambda writer: Audit(writer, owner.clock).append("ONE", {}, AuditContext("SYSTEM", "test")))
+34 |     with pytest.raises(sqlite3.DatabaseError):
+   |
+
+line-too-long: Line too long (107 > 100)
+  --> tests\unit\store\test_e4_audit.py:33:101
+   |
+31 | @pytest.mark.parametrize("statement", ["UPDATE audit_log SET action='forged'", "DELETE FROM audit_log"])
+32 | def test_audit_triggers_and_authorizer_both_refuse_mutation(owner: WriterThread, statement: str) -> None:
+33 |     owner.call(lambda writer: Audit(writer, owner.clock).append("ONE", {}, AuditContext("SYSTEM", "test")))
+   |                                                                                                     ^^^^^^^
+34 |     with pytest.raises(sqlite3.DatabaseError):
+35 |         owner.call(lambda writer: writer.execute(statement))
+   |
+
+line-too-long: Line too long (236 > 100)
+  --> tests\unit\store\test_e4_audit.py:46:101
+   |
+44 | …
+45 | …
+46 | …,action,payload_json,payload_hash,prev_hash,row_hash) VALUES(2,'core.db',1,1,'SYSTEM','test','forged','{}',?,?,?)", ("0"*64, "0"*64, "1"*64))
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+47 | …
+48 | …
+   |
+
+line-too-long: Line too long (102 > 100)
+  --> tests\unit\store\test_e4_audit.py:61:101
+   |
+59 |         with pytest.raises(AuditIntegrityError, match="PAPER"):
+60 |             audit.append("BAD", {}, AuditContext("SYSTEM", "test", RiskBook.LIVE))
+61 |         assert audit.append("PAPER", {}, AuditContext("SYSTEM", "test", RiskBook.PAPER)).sequence == 1
+   |                                                                                                     ^^
+
+line-too-long: Line too long (115 > 100)
+  --> tests\unit\store\test_e4_audit.py:64:101
+   |
+64 | def test_external_anchor_is_real_fsynced_bytes_bound_to_database_head(owner: WriterThread, tmp_path: Path) -> None:
+   |                                                                                                     ^^^^^^^^^^^^^^^
+65 |     directory = tmp_path/"anchors"
+66 |     directory.mkdir(mode=0o700)
+   |
+
+line-too-long: Line too long (165 > 100)
+  --> tests\unit\store\test_e4_audit.py:73:101
+   |
+71 | …
+72 | …
+73 | …_seq,anchored_hash,file_sha256 FROM audit_anchor")) == [(1, receipt.row_hash, receipt.file_sha256)]
+   |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+74 | … & 0o077 == 0
+   |
+
+os-stat: `os.stat()` should be replaced by `Path.stat()`, `Path.owner()`, or `Path.group()`
+  --> tests\unit\store\test_e4_audit.py:74:12
+   |
+72 |     assert hashlib.sha256(data).hexdigest() == receipt.file_sha256
+73 |     assert owner.call(lambda writer: writer.query("SELECT anchored_seq,anchored_hash,file_sha256 FROM audit_anchor")) == [(1, receipt.…
+74 |     assert os.stat(directory/"core.db.audit-anchor.jsonl").st_mode & 0o077 == 0
+   |            ^^^^^^^
+help: Replace with `Path(...).stat()`
+
+line-too-long: Line too long (110 > 100)
+  --> tests\unit\store\test_e4_audit.py:77:101
+   |
+77 | def test_anchor_refuses_symlink_and_partial_file_without_sql_ack(owner: WriterThread, tmp_path: Path) -> None:
+   |                                                                                                     ^^^^^^^^^^
+78 |     directory = tmp_path/"anchors"
+79 |     directory.mkdir(mode=0o700)
+   |
+
+pytest-raises-too-broad: `pytest.raises(OSError)` is too broad, set the `match` parameter or use a more specific exception
+  --> tests\unit\store\test_e4_audit.py:84:24
+   |
+82 |     path = directory/"core.db.audit-anchor.jsonl"
+83 |     path.symlink_to(victim)
+84 |     with pytest.raises(OSError):
+   |                        ^^^^^^^
+85 |         Anchor(owner, directory).save()
+86 |     assert victim.read_bytes() == b"untouched"
+   |
+
+line-too-long: Line too long (155 > 100)
+  --> tests\unit\store\test_e4_journal.py:19:101
+   |
+19 | …ted_and_never_replays_send(data_dir: Path, clock: ManualClock, children: list[Child]) -> None:
+   |                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+20 | …
+21 | …son(record.body()), encoding="utf-8")
+   |
+
+line-too-long: Line too long (108 > 100)
+  --> tests\unit\store\test_e4_journal.py:22:101
+   |
+20 |     record = make_record()
+21 |     (data_dir/"synthetic-record.json").write_text(canonical_json(record.body()), encoding="utf-8")
+22 |     child = spawn([sys.executable, "-I", str(Path(__file__).with_name("e4_crash_child.py")), str(data_dir)])
+   |                                                                                                     ^^^^^^^^
+23 |     children.append(child)
+24 |     child.read_ready()
+   |
+
+line-too-long: Line too long (155 > 100)
+  --> tests\unit\store\test_e4_journal.py:29:101
+   |
+27 | …
+28 | …ys()) == (record.key,)
+29 | … state,sent_utc_ns FROM dispatch WHERE dk=?", (key_text(record.key),))) == [("CREATED", None)]
+   |                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+30 | … COUNT(*) FROM audit_log WHERE action='TX2_UNCOMMITTED_WITNESS'")) == [(0,)]
+31 | ….verify().sequence) == 2
+   |
+
+line-too-long: Line too long (137 > 100)
+  --> tests\unit\store\test_e4_journal.py:30:101
+   |
+28 | …).load_keys()) == (record.key,)
+29 | …y("SELECT state,sent_utc_ns FROM dispatch WHERE dk=?", (key_text(record.key),))) == [("CREATED", None)]
+30 | …y("SELECT COUNT(*) FROM audit_log WHERE action='TX2_UNCOMMITTED_WITNESS'")) == [(0,)]
+   |                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+31 | …r, clock).verify().sequence) == 2
+32 | …y("PRAGMA integrity_check")) == [("ok",)]
+   |
+
+line-too-long: Line too long (101 > 100)
+  --> tests\unit\store\test_e4_journal.py:37:101
+   |
+37 | def test_client_collision_has_no_fallback_and_cannot_leave_orphan_audit(owner: WriterThread) -> None:
+   |                                                                                                     ^
+38 |     journal = DbJournal(owner, timeout_ms=500)
+39 |     first = make_record()
+   |
+
+line-too-long: Line too long (108 > 100)
+  --> tests\unit\store\test_e4_migrate.py:13:101
+   |
+12 | CORE_TABLES = {"schema_migrations", "audit_log", "audit_anchor", "event_outbox", "event_cursor",
+13 |     "trade_intent", "dispatch", "order", "order_event", "fill", "protection_check", "guard_job", "position",
+   |                                                                                                     ^^^^^^^^
+14 |     "trade", "trade_leg", "account_snapshot", "income", "quarantine", "exchange_cursor", "reconciliation_run",
+15 |     "recon_finding", "security_event", "system_state_log", "ntc_window", "phase_gate", "live_authorization",
+   |
+
+line-too-long: Line too long (110 > 100)
+  --> tests\unit\store\test_e4_migrate.py:14:101
+   |
+12 | CORE_TABLES = {"schema_migrations", "audit_log", "audit_anchor", "event_outbox", "event_cursor",
+13 |     "trade_intent", "dispatch", "order", "order_event", "fill", "protection_check", "guard_job", "position",
+14 |     "trade", "trade_leg", "account_snapshot", "income", "quarantine", "exchange_cursor", "reconciliation_run",
+   |                                                                                                     ^^^^^^^^^^
+15 |     "recon_finding", "security_event", "system_state_log", "ntc_window", "phase_gate", "live_authorization",
+16 |     "config", "risk_limit_set", "risk_check", "risk_event", "risk_state", "risk_reservation", "scenario_set"}
+   |
+
+line-too-long: Line too long (108 > 100)
+  --> tests\unit\store\test_e4_migrate.py:15:101
+   |
+13 |     "trade_intent", "dispatch", "order", "order_event", "fill", "protection_check", "guard_job", "position",
+14 |     "trade", "trade_leg", "account_snapshot", "income", "quarantine", "exchange_cursor", "reconciliation_run",
+15 |     "recon_finding", "security_event", "system_state_log", "ntc_window", "phase_gate", "live_authorization",
+   |                                                                                                     ^^^^^^^^
+16 |     "config", "risk_limit_set", "risk_check", "risk_event", "risk_state", "risk_reservation", "scenario_set"}
+   |
+
+line-too-long: Line too long (109 > 100)
+  --> tests\unit\store\test_e4_migrate.py:16:101
+   |
+14 |     "trade", "trade_leg", "account_snapshot", "income", "quarantine", "exchange_cursor", "reconciliation_run",
+15 |     "recon_finding", "security_event", "system_state_log", "ntc_window", "phase_gate", "live_authorization",
+16 |     "config", "risk_limit_set", "risk_check", "risk_event", "risk_state", "risk_reservation", "scenario_set"}
+   |                                                                                                     ^^^^^^^^^
+
+line-too-long: Line too long (124 > 100)
+  --> tests\unit\store\test_e4_migrate.py:20:101
+   |
+19 | @pytest.mark.parametrize("database", ["core.db", "paper.db"])
+20 | def test_actual_schema_is_strict_full_checksummed_and_idempotent(data_dir: Path, clock: ManualClock, database: str) -> None:
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^
+21 |     settings = core_database_settings(data_dir) if database == "core.db" else paper_database_settings(data_dir, busy_timeout_ms=500)
+22 |     with Store(clock) as store:
+   |
+
+line-too-long: Line too long (132 > 100)
+  --> tests\unit\store\test_e4_migrate.py:21:101
+   |
+19 | @pytest.mark.parametrize("database", ["core.db", "paper.db"])
+20 | def test_actual_schema_is_strict_full_checksummed_and_idempotent(data_dir: Path, clock: ManualClock, database: str) -> None:
+21 |     settings = core_database_settings(data_dir) if database == "core.db" else paper_database_settings(data_dir, busy_timeout_ms=500)
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 |     with Store(clock) as store:
+23 |         writer = store.open_writer(settings)
+   |
+
+line-too-long: Line too long (111 > 100)
+  --> tests\unit\store\test_e4_migrate.py:30:101
+   |
+28 | …     assert writer.query("PRAGMA foreign_key_check") == []
+29 | …     tables = writer.query("PRAGMA table_list")
+30 | …     actual = {str(row[1]) for row in tables if row[2] == "table" and not str(row[1]).startswith("sqlite_")}
+   |                                                                                                   ^^^^^^^^^^^
+31 | …     assert actual == (CORE_TABLES if database == "core.db" else {"schema_migrations", "audit_log", "audit_anchor", "event_outbox", "…
+32 | …     assert all(row[5] == 1 for row in tables if row[1] in actual)
+   |
+
+line-too-long: Line too long (195 > 100)
+  --> tests\unit\store\test_e4_migrate.py:31:101
+   |
+29 | …
+30 | …row[1]).startswith("sqlite_")}
+31 | …ations", "audit_log", "audit_anchor", "event_outbox", "event_cursor", "paper_order", "paper_fill", "paper_trade"})
+   |                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+32 | …
+33 | …
+   |
+
+line-too-long: Line too long (113 > 100)
+  --> tests\unit\store\test_e4_migrate.py:42:101
+   |
+40 | def test_unknown_market_schema_is_not_assumed_zero(data_dir: Path, clock: ManualClock) -> None:
+41 |     with Store(clock) as store:
+42 |         writer = store.open_writer(DatabaseSettings(path=data_dir/"market.db", synchronous=SynchronousMode.FULL))
+   |                                                                                                     ^^^^^^^^^^^^^
+43 |         assert observe_schema(writer, clock) is None
+44 |         with pytest.raises(MigrationError, match="NO_MIGRATION"):
+   |
+
+line-too-long: Line too long (120 > 100)
+  --> tests\unit\store\test_e4_migrate.py:48:101
+   |
+48 | def test_unversioned_nonempty_database_is_refused_without_touching_old_rows(data_dir: Path, clock: ManualClock) -> None:
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^
+49 |     with Store(clock) as store:
+50 |         writer = store.open_writer(core_database_settings(data_dir))
+   |
+
+line-too-long: Line too long (112 > 100)
+  --> tests\unit\store\test_e4_migrate.py:60:101
+   |
+59 | @pytest.mark.parametrize("corruption", ["newer", "checksum", "missing-trigger"])
+60 | def test_schema_mutation_is_refused_on_observation(data_dir: Path, clock: ManualClock, corruption: str) -> None:
+   |                                                                                                     ^^^^^^^^^^^^
+61 |     with Store(clock) as store:
+62 |         writer = store.open_writer(core_database_settings(data_dir))
+   |
+
+hardcoded-sql-expression: Possible SQL injection vector through string-based query construction
+  --> tests\unit\store\test_e4_migrate.py:68:28
+   |
+66 |         else:
+67 |             writer.execute("DROP TRIGGER schema_migrations_no_update")
+68 |             writer.execute("UPDATE schema_migrations SET "+("version=999" if corruption == "newer" else "checksum='"+"0"*64+"'"))
+   |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+69 |         with pytest.raises(MigrationError):
+70 |             observe_schema(writer, clock)
+   |
+
+line-too-long: Line too long (129 > 100)
+  --> tests\unit\store\test_e4_migrate.py:68:101
+   |
+66 |         else:
+67 |             writer.execute("DROP TRIGGER schema_migrations_no_update")
+68 |             writer.execute("UPDATE schema_migrations SET "+("version=999" if corruption == "newer" else "checksum='"+"0"*64+"'"))
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+69 |         with pytest.raises(MigrationError):
+70 |             observe_schema(writer, clock)
+   |
+
+line-too-long: Line too long (113 > 100)
+  --> tests\unit\store\test_e4_migrate.py:75:101
+   |
+73 | def test_normal_is_refused_for_core_migrations(data_dir: Path, clock: ManualClock) -> None:
+74 |     with Store(clock) as store:
+75 |         writer = store.open_writer(DatabaseSettings(path=data_dir/"core.db", synchronous=SynchronousMode.NORMAL))
+   |                                                                                                     ^^^^^^^^^^^^^
+76 |         with pytest.raises(MigrationError, match="FULL_WRITER"):
+77 |             migrate(writer, clock)
+   |
+
+line-too-long: Line too long (103 > 100)
+  --> tests\unit\store\test_e4_repositories.py:29:101
+   |
+29 | def test_row_audit_and_outbox_commit_together_and_retry_has_no_new_effect(owner: WriterThread) -> None:
+   |                                                                                                     ^^^
+30 |     repo = repository(owner)
+31 |     assert repo.insert(job(), event_kind="GUARD_JOB_CREATED") == job()
+   |
+
+hardcoded-sql-expression: Possible SQL injection vector through string-based query construction
+  --> tests\unit\store\test_e4_repositories.py:32:59
+   |
+30 |     repo = repository(owner)
+31 |     assert repo.insert(job(), event_kind="GUARD_JOB_CREATED") == job()
+32 |     counts = owner.call(lambda writer: tuple(writer.query("SELECT COUNT(*) FROM "+table)[0][0] for table in ("guard_job", "audit_log",…
+   |                                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+33 |     assert counts == (1, 1, 1)
+34 |     assert repo.insert(job(), event_kind="GUARD_JOB_CREATED") == job()
+   |
+
+line-too-long: Line too long (152 > 100)
+  --> tests\unit\store\test_e4_repositories.py:32:101
+   |
+30 | …
+31 | …) == job()
+32 | …ELECT COUNT(*) FROM "+table)[0][0] for table in ("guard_job", "audit_log", "event_outbox")))
+   |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+33 | …
+34 | …) == job()
+   |
+
+line-too-long: Line too long (247 > 100)
+  --> tests\unit\store\test_e4_repositories.py:42:101
+   |
+41 | …
+42 | …ON guard_job WHEN NOT EXISTS(SELECT 1 FROM audit_log WHERE seq=NEW.audit_seq AND action='ROW_INSERT') BEGIN SELECT RAISE(ABORT,'audit was late'); END"))
+   |       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+43 | …
+44 | …",)]
+   |
+
+line-too-long: Line too long (161 > 100)
+  --> tests\unit\store\test_e4_repositories.py:48:101
+   |
+47 | …rThread) -> None:
+48 | …ect_guard BEFORE INSERT ON guard_job BEGIN SELECT RAISE(ABORT,'synthetic effect refusal'); END"))
+   |                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+49 | …effect refusal"):
+50 | …EATED")
+   |
+
+hardcoded-sql-expression: Possible SQL injection vector through string-based query construction
+  --> tests\unit\store\test_e4_repositories.py:51:52
+   |
+49 |     with pytest.raises(sqlite3.IntegrityError, match="synthetic effect refusal"):
+50 |         repository(owner).insert(job(), event_kind="GUARD_JOB_CREATED")
+51 |     assert owner.call(lambda writer: [writer.query("SELECT COUNT(*) FROM "+table)[0][0] for table in ("guard_job", "audit_log", "event…
+   |                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+line-too-long: Line too long (158 > 100)
+  --> tests\unit\store\test_e4_repositories.py:51:101
+   |
+49 | … effect refusal"):
+50 | …REATED")
+51 | …T(*) FROM "+table)[0][0] for table in ("guard_job", "audit_log", "event_outbox")]) == [0, 0, 0]
+   |                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+line-too-long: Line too long (103 > 100)
+  --> tests\unit\store\test_e4_repositories.py:57:101
+   |
+55 |     repo = repository(owner)
+56 |     repo.insert(job(), event_kind="GUARD_JOB_CREATED")
+57 |     repo.replace(job(revision=2, state="RUNNING"), expected_revision=1, event_kind="GUARD_JOB_UPDATED")
+   |                                                                                                     ^^^
+58 |     before = owner.call(lambda writer: Audit(writer, owner.clock).head())
+59 |     with pytest.raises(RepositoryConflictError, match="CAS_LOST"):
+   |
+
+line-too-long: Line too long (109 > 100)
+  --> tests\unit\store\test_e4_repositories.py:60:101
+   |
+58 |     before = owner.call(lambda writer: Audit(writer, owner.clock).head())
+59 |     with pytest.raises(RepositoryConflictError, match="CAS_LOST"):
+60 |         repo.replace(job(revision=2, state="CANCELLED"), expected_revision=1, event_kind="GUARD_JOB_UPDATED")
+   |                                                                                                     ^^^^^^^^^
+61 |     assert repo.get(GuardJobRow, "guard-one").state == "RUNNING"
+62 |     assert owner.call(lambda writer: Audit(writer, owner.clock).verify()) == before
+   |
+
+pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`
+  --> tests\unit\store\test_e4_repositories.py:65:26
+   |
+65 | @pytest.mark.parametrize("field,value", [("revision", True), ("quantity", "1"), ("deadline_utc_ns", False), ("venue_id", "BINANCE")])
+   |                          ^^^^^^^^^^^^^
+66 | def test_unchecked_native_row_is_refused_before_any_effect(owner: WriterThread, field: str, value: object) -> None:
+67 |     malformed = job().model_copy(update={field: value})
+   |
+help: Use a `tuple` for the first argument
+
+line-too-long: Line too long (133 > 100)
+  --> tests\unit\store\test_e4_repositories.py:65:101
+   |
+65 | @pytest.mark.parametrize("field,value", [("revision", True), ("quantity", "1"), ("deadline_utc_ns", False), ("venue_id", "BINANCE")])
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+66 | def test_unchecked_native_row_is_refused_before_any_effect(owner: WriterThread, field: str, value: object) -> None:
+67 |     malformed = job().model_copy(update={field: value})
+   |
+
+line-too-long: Line too long (115 > 100)
+  --> tests\unit\store\test_e4_repositories.py:66:101
+   |
+65 | @pytest.mark.parametrize("field,value", [("revision", True), ("quantity", "1"), ("deadline_utc_ns", False), ("venue_id", "BINANCE")])
+66 | def test_unchecked_native_row_is_refused_before_any_effect(owner: WriterThread, field: str, value: object) -> None:
+   |                                                                                                     ^^^^^^^^^^^^^^^
+67 |     malformed = job().model_copy(update={field: value})
+68 |     with pytest.raises(ValueError):
+   |
+
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+  --> tests\unit\store\test_e4_repositories.py:68:24
+   |
+66 | def test_unchecked_native_row_is_refused_before_any_effect(owner: WriterThread, field: str, value: object) -> None:
+67 |     malformed = job().model_copy(update={field: value})
+68 |     with pytest.raises(ValueError):
+   |                        ^^^^^^^^^^
+69 |         repository(owner).insert(malformed, event_kind="GUARD_JOB_CREATED")
+70 |     assert owner.call(lambda writer: writer.query("SELECT COUNT(*) FROM audit_log")) == [(0,)]
+   |
+
+line-too-long: Line too long (114 > 100)
+  --> tests\unit\store\test_e4_repositories.py:74:101
+   |
+73 | def test_money_text_is_exact_not_binary_float(owner: WriterThread) -> None:
+74 |     row = GuardJobRow.model_validate({**vars(job()), "quantity": Decimal("0.000000000000000000123")}, strict=True)
+   |                                                                                                     ^^^^^^^^^^^^^^
+75 |     repository(owner).insert(row, event_kind="GUARD_JOB_CREATED")
+76 |     assert owner.call(lambda writer: writer.query("SELECT quantity,typeof(quantity) FROM guard_job")) == [("0.000000000000000000123", …
+   |
+
+line-too-long: Line too long (142 > 100)
+  --> tests\unit\store\test_e4_repositories.py:76:101
+   |
+74 | …uantity": Decimal("0.000000000000000000123")}, strict=True)
+75 | …_CREATED")
+76 | …CT quantity,typeof(quantity) FROM guard_job")) == [("0.000000000000000000123", "text")]
+   |                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+line-too-long: Line too long (107 > 100)
+  --> tests\unit\store\test_e4_repositories.py:79:101
+   |
+79 | def test_read_only_repository_uses_real_query_only_handle(owner: WriterThread, clock: ManualClock) -> None:
+   |                                                                                                     ^^^^^^^
+80 |     repository(owner).insert(job(), event_kind="GUARD_JOB_CREATED")
+81 |     with Store(clock) as store:
+   |
+
+line-too-long: Line too long (142 > 100)
+   --> tests\unit\store\test_e4_repositories.py:105:101
+    |
+104 | …tor(owner: WriterThread) -> None:
+105 | …ag="H", value_json='"0.1"', value_hash=content_hash("0.1"), actor="HUMAN", ts_utc_ns=1)
+    |                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+106 | …
+107 | ….insert(row, event_kind="CONFIG_CHANGED")
+    |
+
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+   --> tests\unit\store\test_e4_repositories.py:110:24
+    |
+108 |     human = Repository(owner, AuditContext("HUMAN", "config"))
+109 |     human.insert(row, event_kind="CONFIG_CHANGED")
+110 |     with pytest.raises(ValueError):
+    |                        ^^^^^^^^^^
+111 |         human.replace(row, expected_revision=1, event_kind="CONFIG_CHANGED")
+112 |     assert owner.call(lambda writer: writer.query("SELECT value_json FROM config_current WHERE key='risk.test'")) == [('"0.1"',)]
+    |
+
+line-too-long: Line too long (129 > 100)
+   --> tests\unit\store\test_e4_repositories.py:112:101
+    |
+110 |     with pytest.raises(ValueError):
+111 |         human.replace(row, expected_revision=1, event_kind="CONFIG_CHANGED")
+112 |     assert owner.call(lambda writer: writer.query("SELECT value_json FROM config_current WHERE key='risk.test'")) == [('"0.1"',)]
+    |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+line-too-long: Line too long (107 > 100)
+   --> tests\unit\store\test_e4_repositories.py:122:101
+    |
+121 | @pytest.mark.parametrize("value", ["01", "-01", "1.0", "1e2", "NaN", "-0", "00.1", "1..2", "--1"])
+122 | def test_sql_canonical_money_check_bites_without_python_validator(owner: WriterThread, value: str) -> None:
+    |                                                                                                     ^^^^^^^
+123 |     repository(owner).insert(job(), event_kind="GUARD_JOB_CREATED")
+124 |     with pytest.raises(sqlite3.IntegrityError):
+    |
+
+typing-only-first-party-import: Move application import `trader_domain.risk_ports.AuditSink` into a type-checking block
+  --> tests\unit\store\test_e4_risk.py:17:38
+   |
+15 | from trader_domain.risk_book import RiskScope
+16 | from trader_domain.risk_intent import RiskBook
+17 | from trader_domain.risk_ports import AuditSink, RiskStore
+   |                                      ^^^^^^^^^
+18 | from trader_domain.risk_records import (
+19 |     GENESIS_HASH,
+   |
+help: Move into type-checking block
+
+typing-only-first-party-import: Move application import `trader_domain.risk_ports.RiskStore` into a type-checking block
+  --> tests\unit\store\test_e4_risk.py:17:49
+   |
+15 | from trader_domain.risk_book import RiskScope
+16 | from trader_domain.risk_intent import RiskBook
+17 | from trader_domain.risk_ports import AuditSink, RiskStore
+   |                                                 ^^^^^^^^^
+18 | from trader_domain.risk_records import (
+19 |     GENESIS_HASH,
+   |
+help: Move into type-checking block
+
+line-too-long: Line too long (104 > 100)
+  --> tests\unit\store\test_e4_risk.py:29:101
+   |
+29 | def test_real_risk_audit_sink_keeps_original_p4_seals_and_detached_records(owner: WriterThread) -> None:
+   |                                                                                                     ^^^^
+30 |     sink: AuditSink = RiskAuditSink(owner)
+31 |     record = RiskCheckRecord(record_kind=RecordKind.RISK_CHECK, at_utc_ns=1, prev_hash=GENESIS_HASH, book=RiskBook.LIVE,
+   |
+
+line-too-long: Line too long (120 > 100)
+  --> tests\unit\store\test_e4_risk.py:31:101
+   |
+29 | def test_real_risk_audit_sink_keeps_original_p4_seals_and_detached_records(owner: WriterThread) -> None:
+30 |     sink: AuditSink = RiskAuditSink(owner)
+31 |     record = RiskCheckRecord(record_kind=RecordKind.RISK_CHECK, at_utc_ns=1, prev_hash=GENESIS_HASH, book=RiskBook.LIVE,
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^
+32 |         intent_id="ti_"+"0"*26, intent={}, verdict={}).sealed()
+33 |     assert sink.head_hash() == GENESIS_HASH
+   |
+
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+  --> tests\unit\store\test_e4_risk.py:40:24
+   |
+38 |     assert rows == (record,)
+39 |     assert rows[0] is not record
+40 |     with pytest.raises(ValueError):
+   |                        ^^^^^^^^^^
+41 |         sink.append(record.model_copy(update={"at_utc_ns": True}))
+42 |     assert sink.head_hash() == record.record_hash
+   |
+
+line-too-long: Line too long (119 > 100)
+  --> tests\unit\store\test_e4_risk.py:45:101
+   |
+45 | def test_real_risk_store_roundtrip_keeps_scope_and_exact_rationals_without_live_authority(owner: WriterThread) -> None:
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^
+46 |     store: RiskStore = SqlRiskStore(owner)
+47 |     native = state(durable=True)
+   |
+
+pytest-raises-too-broad: `pytest.raises(ValueError)` is too broad, set the `match` parameter or use a more specific exception
+  --> tests\unit\store\test_e4_risk.py:65:24
+   |
+63 |     store.save(first.book, plain_object(first))
+64 |     store.save(second.book, plain_object(second))
+65 |     with pytest.raises(ValueError):
+   |                        ^^^^^^^^^^
+66 |         store.load(first.book)
+67 |     assert store.load_scope(first.book, first.scope) is not None
+   |
+
+line-too-long: Line too long (103 > 100)
+  --> tests\unit\store\test_e4_risk.py:71:101
+   |
+71 | def test_native_reservation_ledger_is_whole_book_cas_and_keeps_tombstones(owner: WriterThread) -> None:
+   |                                                                                                     ^^^
+72 |     original = make_reservation(book=RiskBook.LIVE)
+73 |     spec = ReservationSpec(original, RiskScope.of_venue(VenueId.BINANCE))
+   |
+
+line-too-long: Line too long (114 > 100)
+  --> tests\unit\store\test_e4_risk.py:80:101
+   |
+78 |     repository.keep(ledger, expected_revision=0)
+79 |     repository.keep(ledger, expected_revision=0)
+80 |     row = owner.call(lambda writer: load_row(writer, RiskReservationRow, (original.reservation_id,), owner.clock))
+   |                                                                                                     ^^^^^^^^^^^^^^
+81 |     assert row is not None
+82 |     assert row.quantity == original.quantity
+   |
+
+pytest-parametrize-names-wrong-type: Wrong type passed to first argument of `pytest.mark.parametrize`; expected `tuple`
+  --> tests\unit\store\test_e4_risk.py:92:26
+   |
+92 | @pytest.mark.parametrize("value,expected", [(Fraction(1, 8), Decimal("0.125")), (Fraction(1, 5), Decimal("0.2")), (Fraction(1, 3), Non…
+   |                          ^^^^^^^^^^^^^^^^
+93 | def test_nonterminating_native_quantity_is_never_rounded_into_money(value: Fraction, expected: Decimal | None) -> None:
+94 |     assert exact_decimal(value) == expected
+   |
+help: Use a `tuple` for the first argument
+
+line-too-long: Line too long (138 > 100)
+  --> tests\unit\store\test_e4_risk.py:92:101
+   |
+92 | …(1, 8), Decimal("0.125")), (Fraction(1, 5), Decimal("0.2")), (Fraction(1, 3), None)])
+   |                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+93 | …ded_into_money(value: Fraction, expected: Decimal | None) -> None:
+94 | …
+   |
+
+line-too-long: Line too long (119 > 100)
+  --> tests\unit\store\test_e4_risk.py:93:101
+   |
+92 | @pytest.mark.parametrize("value,expected", [(Fraction(1, 8), Decimal("0.125")), (Fraction(1, 5), Decimal("0.2")), (Fraction(1, 3), Non…
+93 | def test_nonterminating_native_quantity_is_never_rounded_into_money(value: Fraction, expected: Decimal | None) -> None:
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^
+94 |     assert exact_decimal(value) == expected
+   |
+
+Found 526 errors (229 fixed, 297 remaining).
+No fixes available (14 hidden fixes can be enabled with the `--unsafe-fixes` option).

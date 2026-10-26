@@ -12,7 +12,7 @@ from tests.unit.recon.test_compare import fill, local, read
 from tests.unit.store.e4_support import job, repository
 from tests.unit.store.e4_support import owner as owner  # noqa: PLC0414 - pytest fixture registration
 from trader.admin.audit.audit import Audit, AuditContext, AuditIntegrityError
-from trader.store import StatementRefusedError, Store
+from trader.store import ReadOnlyViolationError, Store
 from trader.store.repos.base import Repository, RepositoryConflictError
 from trader.store.repos.events import Outbox
 from trader.store.repos.models import ConfigRow, GuardJobRow
@@ -135,7 +135,7 @@ def test_read_only_repository_uses_real_query_only_handle(
         reader = store.open_reader(owner.settings)
         assert ReaderRepository(reader, clock).get(GuardJobRow, "guard-one") == job()
         assert reader.query("PRAGMA query_only") == [(1,)]
-        with pytest.raises(StatementRefusedError, match="refused"):
+        with pytest.raises(ReadOnlyViolationError, match="refused"):
             reader.query("DELETE FROM guard_job")
 
 

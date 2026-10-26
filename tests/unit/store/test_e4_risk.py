@@ -99,7 +99,8 @@ def test_native_reservation_ledger_is_whole_book_cas_and_keeps_tombstones(
     assert row.worst_loss is None
     assert row.notional is None
     assert row.filled_num == "0"
-    assert row.retained_den == "1"
+    assert row.retained_num == "3"
+    assert row.retained_den == "100"
     with pytest.raises(RepositoryConflictError):
         repository.keep(empty, expected_revision=ledger.revision)
     assert plain_object(repository.observation(original.book))["ledger_revision"] == ledger.revision

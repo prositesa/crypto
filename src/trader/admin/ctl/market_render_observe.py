@@ -25,9 +25,9 @@ from trader.admin.ctl.market_render import (
     utc_text,
     wrapped,
 )
+from trader.admin.ctl.marketcheck.facts import MarketFacts, WatchFacts
 from trader.admin.ctl.render import INDENT, MAX_ROWS, NOT_READ, finish, safe_text
 from trader.marketdata.book_sync import BookHealth, SyncReason
-from trader.sys.marketcheck.facts import MarketFacts, WatchFacts
 from trader_domain.clock import utc_datetime_from_ns
 from trader_domain.contract_family import ContractRecord, ContractVenue
 from trader_domain.market_quality import DataState, GlobalState, LinkPhase

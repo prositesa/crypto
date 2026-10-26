@@ -58,6 +58,7 @@ from trader.config.bootstrap import (
     IpcSection,
     PathsSection,
     ReleaseSection,
+    ServiceSection,
     parse_bootstrap,
 )
 from trader.config.keys import (
@@ -278,6 +279,7 @@ def _copy_bootstrap(original: BootstrapConfig) -> BootstrapConfig:
         ("dashboard", DashboardSection),
         ("ipc", IpcSection),
         ("release", ReleaseSection),
+        ("service", ServiceSection),
     )
     lines: list[str] = []
     for name, kind in sections:
@@ -287,13 +289,20 @@ def _copy_bootstrap(original: BootstrapConfig) -> BootstrapConfig:
         fields = _storage(section, kind)
         lines.append(f"[{name}]")
         for field, value in fields.items():
-            if name == "ipc":
+            if name == "ipc" and field == "kind":
                 if type(value) is not IpcKind:
                     raise TypeError("original IPC kind must remain a native IpcKind")
-                scalar: str | int = value.value
-            elif name == "dashboard":
+                scalar: str | int | tuple[int, ...] = value.value
+            elif name == "ipc" and field == "allowed_peer_uids":
+                if type(value) is not tuple or any(type(uid) is not int for uid in value):
+                    raise TypeError("original IPC peer UIDs must remain a native integer tuple")
+                scalar = value
+            elif name == "ipc" and field == "socket_path" and value is None:
+                # TOML has no null. Only this optional native field may be absent.
+                continue
+            elif name in ("dashboard", "service"):
                 if type(value) is not int:
-                    raise TypeError("original dashboard port must remain a native integer")
+                    raise TypeError("original bootstrap numbers must remain native integers")
                 scalar = value
             else:
                 if type(value) is not str:

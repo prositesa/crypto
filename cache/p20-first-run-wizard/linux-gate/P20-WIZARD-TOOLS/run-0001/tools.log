@@ -1,0 +1,142 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== ruff-check: ruff check .
+too-many-return-statements: Too many return statements (10 > 6)
+   --> src/trader_domain/wizard_model.py:117:5
+    |
+117 | def _ready(state: WizardState, step: WizardStep) -> bool:
+    |     ^^^^^^
+118 |     if step is WizardStep.VAULT_KEY:
+119 |         return state.vault_ready
+    |
+
+unnecessary-assign: Unnecessary assignment to `state` before `return` statement
+  --> tests/unit/domain/test_wizard_model.py:68:12
+   |
+66 |         gemini=ProviderTestState.CONNECTED,
+67 |     )
+68 |     return state
+   |            ^^^^^
+help: Remove unnecessary assignment
+
+line-too-long: Line too long (107 > 100)
+  --> tests/unit/domain/test_wizard_model.py:81:101
+   |
+79 |     ],
+80 | )
+81 | @pytest.mark.parametrize("step", [WizardStep.TEST_CHATGPT, WizardStep.TEST_CLAUDE, WizardStep.TEST_GEMINI])
+   |                                                                                                     ^^^^^^^
+82 | def test_only_connected_advances_provider_steps(step: WizardStep, blocked: ProviderTestState) -> None:
+83 |     state = _provider_step(step)
+   |
+
+line-too-long: Line too long (102 > 100)
+  --> tests/unit/domain/test_wizard_model.py:82:101
+   |
+80 | )
+81 | @pytest.mark.parametrize("step", [WizardStep.TEST_CHATGPT, WizardStep.TEST_CLAUDE, WizardStep.TEST_GEMINI])
+82 | def test_only_connected_advances_provider_steps(step: WizardStep, blocked: ProviderTestState) -> None:
+   |                                                                                                     ^^
+83 |     state = _provider_step(step)
+84 |     field = {WizardStep.TEST_CHATGPT: "chatgpt", WizardStep.TEST_CLAUDE: "claude", WizardStep.TEST_GEMINI: "gemini"}[step]
+   |
+
+line-too-long: Line too long (122 > 100)
+  --> tests/unit/domain/test_wizard_model.py:84:101
+   |
+82 | def test_only_connected_advances_provider_steps(step: WizardStep, blocked: ProviderTestState) -> None:
+83 |     state = _provider_step(step)
+84 |     field = {WizardStep.TEST_CHATGPT: "chatgpt", WizardStep.TEST_CLAUDE: "claude", WizardStep.TEST_GEMINI: "gemini"}[step]
+   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^
+85 |     state = replace(state, **{field: blocked})
+86 |     assert not state.can_advance()
+   |
+
+Found 5 errors.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).
+===== ruff-format: ruff format --check .
+unformatted: File would be reformatted
+  --> tests/unit/domain/test_wizard_model.py:81:26
+   |
+80 | )
+   - @pytest.mark.parametrize("step", [WizardStep.TEST_CHATGPT, WizardStep.TEST_CLAUDE, WizardStep.TEST_GEMINI])
+   - def test_only_connected_advances_provider_steps(step: WizardStep, blocked: ProviderTestState) -> None:
+81 + @pytest.mark.parametrize(
+82 +     "step", [WizardStep.TEST_CHATGPT, WizardStep.TEST_CLAUDE, WizardStep.TEST_GEMINI]
+83 + )
+84 + def test_only_connected_advances_provider_steps(
+85 +     step: WizardStep, blocked: ProviderTestState
+86 + ) -> None:
+87 |     state = _provider_step(step)
+   -     field = {WizardStep.TEST_CHATGPT: "chatgpt", WizardStep.TEST_CLAUDE: "claude", WizardStep.TEST_GEMINI: "gemini"}[step]
+88 +     field = {
+89 +         WizardStep.TEST_CHATGPT: "chatgpt",
+90 +         WizardStep.TEST_CLAUDE: "claude",
+91 +         WizardStep.TEST_GEMINI: "gemini",
+92 +     }[step]
+93 |     state = replace(state, **{field: blocked})
+   |
+
+1 file would be reformatted, 1094 files already formatted
+===== mypy: mypy --strict
+tests/unit/domain/test_wizard_model.py:85: error: Argument 2 to "replace" of "WizardState" has incompatible type "**dict[str, ProviderTestState]"; expected "WizardStep"  [arg-type]
+tests/unit/domain/test_wizard_model.py:85: error: Argument 2 to "replace" of "WizardState" has incompatible type "**dict[str, ProviderTestState]"; expected "bool"  [arg-type]
+tests/unit/domain/test_wizard_model.py:85: error: Argument 2 to "replace" of "WizardState" has incompatible type "**dict[str, ProviderTestState]"; expected "LocalAIState"  [arg-type]
+Found 3 errors in 1 file (checked 1070 source files)
+===== lint-imports: lint-imports --cache-dir .cache/import-linter-linux
+
+╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐
+╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │
+ ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗
+ ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝
+╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║
+╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝
+  └──▶║║                    ▲ 
+      ╚╝────────────────────┘
+
+
+---------
+Contracts
+---------
+
+Analyzed 437 files, 3608 dependencies.
+--------------------------------------
+
+AR-R-01: satellite processes never import the process core KEPT
+AR-R-01: satellite processes do not import each other KEPT
+AR-D-01: trader_domain (L0) imports no other project package KEPT
+SW-4: shim, harness, lab and the shared domain never import a database library KEPT
+AR-B-01: satellite processes and the shared domain hold no credentials KEPT
+AR-R-01: engines never import adapters KEPT
+AR-R-01: SQL lives in the store package only KEPT
+AR-B-01: credential backends stay within the admin package KEPT
+AR-D-01: core sub-packages form no import cycle KEPT
+AR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT
+AR-D-08: market data imports L0 ports, never adapters, admin or config KEPT
+AR-D-06: only the transport package speaks WebSocket KEPT
+AR-T-03: keyring is not used anywhere (CRED-04) KEPT
+AR-P-04: the risk engine imports no other core package and no satellite KEPT
+AR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT
+AR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT
+AR-MV: the four venue adapters do not import each other KEPT
+AR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT
+AR-D-06: the Kraken adapter does not speak WebSocket itself KEPT
+AR-SB-01: the safe box imports no trader package KEPT
+AR-SB-02: no trader package imports the safe box KEPT
+AR-SB-03: outside the safe box nothing signs, seals or mails KEPT
+AR-B-01: cipher and KDF primitives stay in admin KEPT
+AR-P-05: dispatch and emergency never reach durable services or engines KEPT
+AR-P-05: protection and reconciliation never call the risk engine KEPT
+AR-P-05: only the service composes the private Binance faces KEPT
+AR-P-05: simulation and paper never reach Binance or a database KEPT
+AR-P-05: AI-facing code ends at an intent and never reaches execution KEPT
+AR-B-10: the Core brain stays within its declared import boundary KEPT
+AR-P-10: intelligence imports only its own package and L0 ports KEPT
+AR-P-10: plans import only their own package and L0 ports KEPT
+AR-P-10: only the service composes intelligence and plans KEPT
+
+Contracts: 32 kept, 0 broken.
+===== lock-verify: python -I scripts/lock.py verify
+lock files: OK
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T21:29:07.825990+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 155316, "steps": {"snapshot": {"exit": 0, "seconds": 18.7, "tail": "{\"files\": 1474, \"directories\": 153, \"skipped\": 0}", "files": 1474, "directories": 153, "skipped": 0}, "install": {"exit": 0, "seconds": 3.6, "tail": ""}, "ruff-check": {"exit": 1, "seconds": 0.3, "tail": "67 |     )\n68 |     return state\n   |            ^^^^^\nhelp: Remove unnecessary assignment\n\nline-too-long: Line too long (107 > 100)\n  --> tests/unit/domain/test_wizard_model.py:81:101\n   |\n79 |     ],\n80 | )\n81 | @pytest.mark.parametrize(\"step\", [WizardStep.TEST_CHATGPT, WizardStep.TEST_CLAUDE, WizardStep.TEST_GEMINI])\n   |                                                                                                     ^^^^^^^\n82 | def test_only_connected_advances_provider_steps(step: WizardStep, blocked: ProviderTestState) -> None:\n83 |     state = _provider_step(step)\n   |\n\nline-too-long: Line too long (102 > 100)\n  --> tests/unit/domain/test_wizard_model.py:82:101\n   |\n80 | )\n81 | @pytest.mark.parametrize(\"step\", [WizardStep.TEST_CHATGPT, WizardStep.TEST_CLAUDE, WizardStep.TEST_GEMINI])\n82 | def test_only_connected_advances_provider_steps(step: WizardStep, blocked: ProviderTestState) -> None:\n   |                                                                                                     ^^\n83 |     state = _provider_step(step)\n84 |     field = {WizardStep.TEST_CHATGPT: \"chatgpt\", WizardStep.TEST_CLAUDE: \"claude\", WizardStep.TEST_GEMINI: \"gemini\"}[step]\n   |\n\nline-too-long: Line too long (122 > 100)\n  --> tests/unit/domain/test_wizard_model.py:84:101\n   |\n82 | def test_only_connected_advances_provider_steps(step: WizardStep, blocked: ProviderTestState) -> None:\n83 |     state = _provider_step(step)\n84 |     field = {WizardStep.TEST_CHATGPT: \"chatgpt\", WizardStep.TEST_CLAUDE: \"claude\", WizardStep.TEST_GEMINI: \"gemini\"}[step]\n   |                                                                                                     ^^^^^^^^^^^^^^^^^^^^^^\n85 |     state = replace(state, **{field: blocked})\n86 |     assert not state.can_advance()\n   |\n\nFound 5 errors.\nNo fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option)."}, "ruff-format": {"exit": 1, "seconds": 0.2, "tail": "unformatted: File would be reformatted\n  --> tests/unit/domain/test_wizard_model.py:81:26\n   |\n80 | )\n   - @pytest.mark.parametrize(\"step\", [WizardStep.TEST_CHATGPT, WizardStep.TEST_CLAUDE, WizardStep.TEST_GEMINI])\n   - def test_only_connected_advances_provider_steps(step: WizardStep, blocked: ProviderTestState) -> None:\n81 + @pytest.mark.parametrize(\n82 +     \"step\", [WizardStep.TEST_CHATGPT, WizardStep.TEST_CLAUDE, WizardStep.TEST_GEMINI]\n83 + )\n84 + def test_only_connected_advances_provider_steps(\n85 +     step: WizardStep, blocked: ProviderTestState\n86 + ) -> None:\n87 |     state = _provider_step(step)\n   -     field = {WizardStep.TEST_CHATGPT: \"chatgpt\", WizardStep.TEST_CLAUDE: \"claude\", WizardStep.TEST_GEMINI: \"gemini\"}[step]\n88 +     field = {\n89 +         WizardStep.TEST_CHATGPT: \"chatgpt\",\n90 +         WizardStep.TEST_CLAUDE: \"claude\",\n91 +         WizardStep.TEST_GEMINI: \"gemini\",\n92 +     }[step]\n93 |     state = replace(state, **{field: blocked})\n   |\n\n1 file would be reformatted, 1094 files already formatted"}, "mypy": {"exit": 1, "seconds": 1.2, "tail": "tests/unit/domain/test_wizard_model.py:85: error: Argument 2 to \"replace\" of \"WizardState\" has incompatible type \"**dict[str, ProviderTestState]\"; expected \"WizardStep\"  [arg-type]\ntests/unit/domain/test_wizard_model.py:85: error: Argument 2 to \"replace\" of \"WizardState\" has incompatible type \"**dict[str, ProviderTestState]\"; expected \"bool\"  [arg-type]\ntests/unit/domain/test_wizard_model.py:85: error: Argument 2 to \"replace\" of \"WizardState\" has incompatible type \"**dict[str, ProviderTestState]\"; expected \"LocalAIState\"  [arg-type]\nFound 3 errors in 1 file (checked 1070 source files)", "errors": [{"file": "tests/unit/domain/test_wizard_model.py", "line": 85, "code": "arg-type", "message": "Argument 2 to \"replace\" of \"WizardState\" has incompatible type \"**dict[str, ProviderTestState]\"; expected \"WizardStep\""}, {"file": "tests/unit/domain/test_wizard_model.py", "line": 85, "code": "arg-type", "message": "Argument 2 to \"replace\" of \"WizardState\" has incompatible type \"**dict[str, ProviderTestState]\"; expected \"bool\""}, {"file": "tests/unit/domain/test_wizard_model.py", "line": 85, "code": "arg-type", "message": "Argument 2 to \"replace\" of \"WizardState\" has incompatible type \"**dict[str, ProviderTestState]\"; expected \"LocalAIState\""}]}, "lint-imports": {"exit": 0, "seconds": 1.9, "tail": "Contracts\n---------\n\nAnalyzed 437 files, 3608 dependencies.\n--------------------------------------\n\nAR-R-01: satellite processes never import the process core KEPT\nAR-R-01: satellite processes do not import each other KEPT\nAR-D-01: trader_domain (L0) imports no other project package KEPT\nSW-4: shim, harness, lab and the shared domain never import a database library KEPT\nAR-B-01: satellite processes and the shared domain hold no credentials KEPT\nAR-R-01: engines never import adapters KEPT\nAR-R-01: SQL lives in the store package only KEPT\nAR-B-01: credential backends stay within the admin package KEPT\nAR-D-01: core sub-packages form no import cycle KEPT\nAR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\nAR-D-08: market data imports L0 ports, never adapters, admin or config KEPT\nAR-D-06: only the transport package speaks WebSocket KEPT\nAR-T-03: keyring is not used anywhere (CRED-04) KEPT\nAR-P-04: the risk engine imports no other core package and no satellite KEPT\nAR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\nAR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\nAR-MV: the four venue adapters do not import each other KEPT\nAR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT\nAR-D-06: the Kraken adapter does not speak WebSocket itself KEPT\nAR-SB-01: the safe box imports no trader package KEPT\nAR-SB-02: no trader package imports the safe box KEPT\nAR-SB-03: outside the safe box nothing signs, seals or mails KEPT\nAR-B-01: cipher and KDF primitives stay in admin KEPT\nAR-P-05: dispatch and emergency never reach durable services or engines KEPT\nAR-P-05: protection and reconciliation never call the risk engine KEPT\nAR-P-05: only the service composes the private Binance faces KEPT\nAR-P-05: simulation and paper never reach Binance or a database KEPT\nAR-P-05: AI-facing code ends at an intent and never reaches execution KEPT\nAR-B-10: the Core brain stays within its declared import boundary KEPT\nAR-P-10: intelligence imports only its own package and L0 ports KEPT\nAR-P-10: plans import only their own package and L0 ports KEPT\nAR-P-10: only the service composes intelligence and plans KEPT\n\nContracts: 32 kept, 0 broken."}, "lock-verify": {"exit": 0, "seconds": 0.4, "tail": "lock files: OK"}}}

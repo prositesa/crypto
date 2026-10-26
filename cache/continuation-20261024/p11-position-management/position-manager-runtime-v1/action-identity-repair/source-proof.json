@@ -1,0 +1,14 @@
+{
+  "causal_source": "c2efa9303153fe8f328a8b0c68160710176e8e5d",
+  "causal_raw": "ccbfdda6df278d9d4d3683fb362311a85235127a2e831d94bb7e29127bf05c0b",
+  "baseline_outcomes": {
+    "passed": 32,
+    "failed": 11
+  },
+  "source_delta": "existing IntentKey leg deterministically separates each ManageAction within its state version; no new hash format/authority",
+  "fixture_delta": "explicit exchange_trail=False only for isolated stop fixture; true in full trailing golden and new two-action witness; original test predicates unchanged",
+  "typed_fixture_delta": "native IntentOrigin.MANUAL/IntentAction.ENTER_SHORT instead of unvalidated enum strings",
+  "new_test": "stop + additional trail distinct intent IDs, completing each preserves independent pending effect and fixed stop",
+  "affected_selection": "43 consumers of shared ManagedTrade/profile changed plus NEW1; original pure ExecutionProgress NOT_SENT3 unchanged and retained",
+  "native_pending": true
+}

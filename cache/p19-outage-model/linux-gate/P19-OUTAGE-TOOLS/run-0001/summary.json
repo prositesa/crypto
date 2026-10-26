@@ -1,0 +1,62 @@
+{
+ "label": "P19-OUTAGE-TOOLS",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step ruff-check failed with exit 1",
+  "step ruff-format failed with exit 1",
+  "step mypy failed with exit 1"
+ ],
+ "started_utc": "2026-10-26T21:28:41.084039+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 159544,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 16.2,
+   "tail": "{\"files\": 1474, \"directories\": 153, \"skipped\": 0}",
+   "files": 1474,
+   "directories": 153,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.2,
+   "tail": ""
+  },
+  "ruff-check": {
+   "exit": 1,
+   "seconds": 0.3,
+   "tail": "complex-structure: `__post_init__` is too complex (16 > 12)\n   --> src/trader_domain/outage_model.py:155:9\n    |\n153 |     positions_after: tuple[PositionState, ...] | None = None\n154 |\n155 |     def __post_init__(self) -> None:\n    |         ^^^^^^^^^^^^^\n156 |         if type(self.boot_class) is not BootClass:\n157 |             raise ValueError(\"boot_class must be a BootClass\")\n    |\n\ntoo-many-branches: Too many branches (15 > 12)\n   --> src/trader_domain/outage_model.py:155:9\n    |\n153 |     positions_after: tuple[PositionState, ...] | None = None\n154 |\n155 |     def __post_init__(self) -> None:\n    |         ^^^^^^^^^^^^^\n156 |         if type(self.boot_class) is not BootClass:\n157 |             raise ValueError(\"boot_class must be a BootClass\")\n    |\n\nFound 2 errors."
+  },
+  "ruff-format": {
+   "exit": 1,
+   "seconds": 0.2,
+   "tail": "unformatted: File would be reformatted\n  --> src/trader_domain/outage_model.py:14:30\n   |\n13 |\n   - _BOOT_ID: Final = re.compile(\n   -     r\"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\"\n   - )\n14 + _BOOT_ID: Final = re.compile(r\"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\")\n15 | _SYMBOL: Final = re.compile(r\"[A-Z0-9][A-Z0-9._:/-]{0,63}\")\n   |\n\n1 file would be reformatted, 1094 files already formatted"
+  },
+  "mypy": {
+   "exit": 1,
+   "seconds": 1.1,
+   "tail": "tests/unit/domain/test_outage_model.py:33: error: Argument 1 to \"classify_boot\" has incompatible type \"object\"; expected \"str\"  [arg-type]\nFound 1 error in 1 file (checked 1070 source files)",
+   "errors": [
+    {
+     "file": "tests/unit/domain/test_outage_model.py",
+     "line": 33,
+     "code": "arg-type",
+     "message": "Argument 1 to \"classify_boot\" has incompatible type \"object\"; expected \"str\""
+    }
+   ]
+  },
+  "lint-imports": {
+   "exit": 0,
+   "seconds": 2.0,
+   "tail": "Contracts\n---------\n\nAnalyzed 437 files, 3611 dependencies.\n--------------------------------------\n\nAR-R-01: satellite processes never import the process core KEPT\nAR-R-01: satellite processes do not import each other KEPT\nAR-D-01: trader_domain (L0) imports no other project package KEPT\nSW-4: shim, harness, lab and the shared domain never import a database library KEPT\nAR-B-01: satellite processes and the shared domain hold no credentials KEPT\nAR-R-01: engines never import adapters KEPT\nAR-R-01: SQL lives in the store package only KEPT\nAR-B-01: credential backends stay within the admin package KEPT\nAR-D-01: core sub-packages form no import cycle KEPT\nAR-D-06: the Binance adapter reaches HTTP only through the HttpTransport seam KEPT\nAR-D-08: market data imports L0 ports, never adapters, admin or config KEPT\nAR-D-06: only the transport package speaks WebSocket KEPT\nAR-T-03: keyring is not used anywhere (CRED-04) KEPT\nAR-P-04: the risk engine imports no other core package and no satellite KEPT\nAR-D-06: the Bybit and OKX adapters reach HTTP only through the seam KEPT\nAR-D-06: the Bybit and OKX adapters do not speak WebSocket themselves KEPT\nAR-MV: the four venue adapters do not import each other KEPT\nAR-D-06: the Kraken adapter reaches HTTP only through the seam KEPT\nAR-D-06: the Kraken adapter does not speak WebSocket itself KEPT\nAR-SB-01: the safe box imports no trader package KEPT\nAR-SB-02: no trader package imports the safe box KEPT\nAR-SB-03: outside the safe box nothing signs, seals or mails KEPT\nAR-B-01: cipher and KDF primitives stay in admin KEPT\nAR-P-05: dispatch and emergency never reach durable services or engines KEPT\nAR-P-05: protection and reconciliation never call the risk engine KEPT\nAR-P-05: only the service composes the private Binance faces KEPT\nAR-P-05: simulation and paper never reach Binance or a database KEPT\nAR-P-05: AI-facing code ends at an intent and never reaches execution KEPT\nAR-B-10: the Core brain stays within its declared import boundary KEPT\nAR-P-10: intelligence imports only its own package and L0 ports KEPT\nAR-P-10: plans import only their own package and L0 ports KEPT\nAR-P-10: only the service composes intelligence and plans KEPT\n\nContracts: 32 kept, 0 broken."
+  },
+  "lock-verify": {
+   "exit": 0,
+   "seconds": 0.4,
+   "tail": "lock files: OK"
+  }
+ }
+}

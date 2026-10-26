@@ -1,0 +1,558 @@
+{
+  "format": 1,
+  "reviewer": "phase9_ensemble / ROOT Codex01a16a93 / win-naji",
+  "scope": "Independent integrated-batch part for ROOT eight metadata paths ONLY; excludes reviewer-authored plans_static OWN2 and parallel scanner repair OWN9",
+  "disposition": "APPROVED_BOUNDED_METADATA_SOURCE",
+  "open_findings": [],
+  "original_findings_and_resolutions": [
+    {
+      "id": "P10-META-DOC-01",
+      "priority": 2,
+      "path": "docs/ARCHITECTURE.md",
+      "section": "11.2",
+      "original": "Rewritten K30 paragraph retained AI-authored limits/UD-17 despite M10/M25/M38 and precedence.",
+      "status": "RESOLVED",
+      "resolution": "Current paragraph explicitly assigns hard limits to the human; AI roles propose scoped policy/universe/lessons/strategies; deterministic code gates changes.",
+      "resolved_sha256": "7a7c7ca882ef83e0394fc376ff1a76bdddaa8226cac8872110c13403046ebb58"
+    },
+    {
+      "id": "P10-META-DOC-02",
+      "priority": 2,
+      "path": "docs/GLOSSARY.md",
+      "section": "2.2 and 2.13",
+      "original": "New FastLane, plan id and scan ids pointed to OP14/OP2/OP4 instead of owning OP13/OP6/OP7.",
+      "status": "RESOLVED",
+      "resolution": "All three pointers corrected to the actual PLAN task owners.",
+      "resolved_sha256": "71073277ffa87e857c6f2fc0b872ccb5079d33c8f44cb38de999b7e7f527f4f2"
+    },
+    {
+      "id": "P10-META-DOC-03",
+      "priority": 2,
+      "path": "docs/ARCHITECTURE.md",
+      "section": "AR-P-10",
+      "original": "Phase10 row requested OP0-OP18 although OP14/V10 ends Phase10 and OP15-OP18 are Phase11.",
+      "status": "RESOLVED",
+      "resolution": "Current row requires OP0-OP14/V10 and separately tracks Phase11/shared hardening.",
+      "resolved_sha256": "7a7c7ca882ef83e0394fc376ff1a76bdddaa8226cac8872110c13403046ebb58"
+    }
+  ],
+  "initial_ready_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\phase10-opportunity-continuation\\ROOT-metadata\\ready.json",
+  "initial_ready_sha256": "dbe0fb6fadca309847c948b27fb151ca75aab9ab2bc0b9eb4d047945cf4f0654",
+  "initial_ready_pins": {
+    "tests/architecture/rules/scope.py": "db2f14a2bcccab1b176a8a4c07c3588ad4f5567a534f5cf7c8d5771da989ba1a",
+    "tests/architecture/rules/contracts.py": "c69ccbc8fcb981dd8c10fead7eb33a02135a5454301b17b4d201f18c8f42263d",
+    "tests/architecture/test_tripwires.py": "5a37757161d4b395171cc23d03013df6d850221b8a466c77a4a34e833d83dcf0",
+    "tests/architecture/test_import_contracts.py": "b513b5d41345bb06271089bb6e13f6a23340ed85dfe70dd57d6081e6fe7158fa",
+    "src/trader/plans/__init__.py": "c5cb713fb80534bb30260958e4a5088202a239c723a0871645d9a67bf6212437",
+    "pyproject.toml": "fd336fa77e0d008be3752045ba96c9758c4ba71c7f51abd774e6771afbc18cf9",
+    "docs/GLOSSARY.md": "607da938bb90655bf64a8959d0ef63d32bb07f5a14c85a38c564319056d7cbea",
+    "docs/ARCHITECTURE.md": "e20a9053c917b8478526ded903cc1111863def9bc4dc8910322af9526d386ad0"
+  },
+  "reviewed_current_owned_pins": {
+    "tests/architecture/rules/scope.py": "db2f14a2bcccab1b176a8a4c07c3588ad4f5567a534f5cf7c8d5771da989ba1a",
+    "tests/architecture/rules/contracts.py": "c69ccbc8fcb981dd8c10fead7eb33a02135a5454301b17b4d201f18c8f42263d",
+    "tests/architecture/test_tripwires.py": "5a37757161d4b395171cc23d03013df6d850221b8a466c77a4a34e833d83dcf0",
+    "tests/architecture/test_import_contracts.py": "b513b5d41345bb06271089bb6e13f6a23340ed85dfe70dd57d6081e6fe7158fa",
+    "src/trader/plans/__init__.py": "c5cb713fb80534bb30260958e4a5088202a239c723a0871645d9a67bf6212437",
+    "pyproject.toml": "fd336fa77e0d008be3752045ba96c9758c4ba71c7f51abd774e6771afbc18cf9",
+    "docs/GLOSSARY.md": "71073277ffa87e857c6f2fc0b872ccb5079d33c8f44cb38de999b7e7f527f4f2",
+    "docs/ARCHITECTURE.md": "7a7c7ca882ef83e0394fc376ff1a76bdddaa8226cac8872110c13403046ebb58"
+  },
+  "doc_only_correction_commit_as_reported_by_root_not_git_reverified": "b23b8dfc0",
+  "initial_before_pins": {
+    "tests/architecture/rules/scope.py": "131ac6b8df0baa4d3f976ee085ff58dde414ca3973fd0eaec8f4c16460e9caa0",
+    "tests/architecture/rules/contracts.py": "e774bf41fb30ae4cefd9bcf7127ccd8b2ee491fae547d1ab06086f8704e723ff",
+    "tests/architecture/test_tripwires.py": "a3b77dfcd33e967f2cce58c15308c3e92036a3f45daf9465b30ebdaae9ef703e",
+    "tests/architecture/test_import_contracts.py": "8492cc29b82d472f921c396ed580ccb5583358bae6e8c4d8ed4d109134578f0a",
+    "src/trader/plans/__init__.py": null,
+    "pyproject.toml": "3b41da6f2300511de712b2e2f074854f67b65e69f4d37472fc3b6ba86435f711",
+    "docs/GLOSSARY.md": "11db257f513929714301f73adce8a44c3480f71747e0f32181331141cdd4abdd",
+    "docs/ARCHITECTURE.md": "404d6cafc335da1cbedbf3f7ce24858104b5ba92a44e235c36a4c943f3d1cfb5"
+  },
+  "proof": {
+    "old_contracts": [
+      {
+        "id": "AR-R-01",
+        "preserved_except_exact_required_additions": true,
+        "required_additions": {}
+      },
+      {
+        "id": "AR-R-01-IND",
+        "preserved_except_exact_required_additions": true,
+        "required_additions": {}
+      },
+      {
+        "id": "AR-D-01-L0",
+        "preserved_except_exact_required_additions": true,
+        "required_additions": {}
+      },
+      {
+        "id": "SW-4",
+        "preserved_except_exact_required_additions": true,
+        "required_additions": {}
+      },
+      {
+        "id": "AR-B-01-NOCRED",
+        "preserved_except_exact_required_additions": true,
+        "required_additions": {}
+      },
+      {
+        "id": "AR-R-01-ENG",
+        "preserved_except_exact_required_additions": true,
+        "required_additions": {}
+      },
+      {
+        "id": "AR-R-01-SQL",
+        "preserved_except_exact_required_additions": true,
+        "required_additions": {
+          "source_modules": [
+            "trader.plans"
+          ]
+        }
+      },
+      {
+        "id": "AR-B-01-VAULT",
+        "preserved_except_exact_required_additions": true,
+        "required_additions": {
+          "source_modules": [
+            "trader.plans"
+          ]
+        }
+      },
+      {
+        "id": "AR-D-01-ACYC",
+        "preserved_except_exact_required_additions": true,
+        "required_additions": {}
+      },
+      {
+        "id": "AR-D-06-SEAM",
+        "preserved_except_exact_required_additions": true,
+        "required_additions": {}
+      },
+      {
+        "id": "AR-D-08-MD",
+        "preserved_except_exact_required_additions": true,
+        "required_additions": {
+          "forbidden_modules": [
+            "trader.plans"
+          ]
+        }
+      },
+      {
+        "id": "AR-D-06-WS",
+        "preserved_except_exact_required_additions": true,
+        "required_additions": {}
+      },
+      {
+        "id": "AR-T-NOKEYRING",
+        "preserved_except_exact_required_additions": true,
+        "required_additions": {}
+      },
+      {
+        "id": "AR-P-04-RISK",
+        "preserved_except_exact_required_additions": true,
+        "required_additions": {
+          "forbidden_modules": [
+            "trader.plans"
+          ]
+        }
+      },
+      {
+        "id": "AR-D-06-SEAM-MV",
+        "preserved_except_exact_required_additions": true,
+        "required_additions": {}
+      },
+      {
+        "id": "AR-D-06-WS-MV",
+        "preserved_except_exact_required_additions": true,
+        "required_additions": {}
+      },
+      {
+        "id": "AR-MV-INDEP",
+        "preserved_except_exact_required_additions": true,
+        "required_additions": {}
+      },
+      {
+        "id": "AR-D-06-SEAM-KR",
+        "preserved_except_exact_required_additions": true,
+        "required_additions": {}
+      },
+      {
+        "id": "AR-D-06-WS-KR",
+        "preserved_except_exact_required_additions": true,
+        "required_additions": {}
+      },
+      {
+        "id": "AR-SB-01",
+        "preserved_except_exact_required_additions": true,
+        "required_additions": {}
+      },
+      {
+        "id": "AR-SB-02",
+        "preserved_except_exact_required_additions": true,
+        "required_additions": {}
+      },
+      {
+        "id": "AR-SB-03",
+        "preserved_except_exact_required_additions": true,
+        "required_additions": {
+          "source_modules": [
+            "trader.plans"
+          ]
+        }
+      },
+      {
+        "id": "AR-B-01-VAULT-PRIMITIVES",
+        "preserved_except_exact_required_additions": true,
+        "required_additions": {
+          "source_modules": [
+            "trader.plans"
+          ]
+        }
+      },
+      {
+        "id": "AR-P-05-DISPATCH",
+        "preserved_except_exact_required_additions": true,
+        "required_additions": {
+          "forbidden_modules": [
+            "trader.intel",
+            "trader.plans"
+          ]
+        }
+      },
+      {
+        "id": "AR-P-05-GUARD",
+        "preserved_except_exact_required_additions": true,
+        "required_additions": {}
+      },
+      {
+        "id": "AR-P-05-TRADEFACE",
+        "preserved_except_exact_required_additions": true,
+        "required_additions": {
+          "source_modules": [
+            "trader.plans",
+            "trader.plans.**"
+          ]
+        }
+      },
+      {
+        "id": "AR-P-05-VENUES",
+        "preserved_except_exact_required_additions": true,
+        "required_additions": {}
+      },
+      {
+        "id": "AR-P-05-INV03",
+        "preserved_except_exact_required_additions": true,
+        "required_additions": {}
+      },
+      {
+        "id": "AR-B-10-AGENT",
+        "preserved_except_exact_required_additions": true,
+        "required_additions": {}
+      }
+    ],
+    "old_count": 29,
+    "current_count": 32,
+    "all_old_contractspec_ast_prefix_exact": true,
+    "not_yet_enforced_ast_exact": true,
+    "toml_outside_contracts_semantically_exact": true,
+    "all_old_scope_assignments_except_documented_class_reservations_ast_exact": true,
+    "new_restricted_grants": 0,
+    "plans_init_docstring_only": true,
+    "new_contracts_no_ignored_imports": true,
+    "all32_contracts_no_ignored_imports": true,
+    "native_root_only_as_packages_false_and_indirect_checks": true,
+    "current_non_service_frontier_modules_covered": [
+      "trader",
+      "trader.adapters",
+      "trader.adapters.base",
+      "trader.adapters.base.capabilities",
+      "trader.adapters.base.interface",
+      "trader.adapters.base.readonly",
+      "trader.adapters.base.transport",
+      "trader.adapters.base.transport.common",
+      "trader.adapters.base.transport.constants",
+      "trader.adapters.base.transport.encoding",
+      "trader.adapters.base.transport.factory",
+      "trader.adapters.base.transport.faults",
+      "trader.adapters.base.transport.hmac_key",
+      "trader.adapters.base.transport.httpx2_transport",
+      "trader.adapters.base.transport.model",
+      "trader.adapters.base.transport.protocol",
+      "trader.adapters.base.transport.ratelimit",
+      "trader.adapters.base.transport.request_signer",
+      "trader.adapters.base.transport.scrub",
+      "trader.adapters.base.transport.secret",
+      "trader.adapters.base.transport.signing",
+      "trader.adapters.base.transport.stdlib_transport",
+      "trader.adapters.base.transport.stream_model",
+      "trader.adapters.base.transport.stream_policy",
+      "trader.adapters.base.transport.tls",
+      "trader.adapters.base.transport.wire",
+      "trader.adapters.base.transport.ws_logger",
+      "trader.adapters.base.transport.ws_transport",
+      "trader.adapters.binance",
+      "trader.adapters.binance.adapter",
+      "trader.adapters.binance.budget",
+      "trader.adapters.binance.client",
+      "trader.adapters.binance.endpoints",
+      "trader.adapters.binance.market_client",
+      "trader.adapters.binance.market_endpoints",
+      "trader.adapters.binance.models",
+      "trader.adapters.binance.parse_account",
+      "trader.adapters.binance.parse_coin_m",
+      "trader.adapters.binance.parse_instrument_risk",
+      "trader.adapters.binance.parse_market",
+      "trader.adapters.binance.parse_market_rest",
+      "trader.adapters.binance.parse_orders",
+      "trader.adapters.binance.parse_stream",
+      "trader.adapters.binance.parsing",
+      "trader.adapters.binance.settings",
+      "trader.adapters.binance.stream_names",
+      "trader.adapters.bybit",
+      "trader.adapters.bybit.budget",
+      "trader.adapters.bybit.client",
+      "trader.adapters.bybit.endpoints",
+      "trader.adapters.bybit.market_client",
+      "trader.adapters.bybit.outcomes",
+      "trader.adapters.bybit.parse_instruments",
+      "trader.adapters.bybit.parse_market",
+      "trader.adapters.bybit.parsing",
+      "trader.adapters.bybit.settings",
+      "trader.adapters.bybit.stream_catalog",
+      "trader.adapters.bybit.stream_codec",
+      "trader.adapters.kraken",
+      "trader.adapters.kraken.budget",
+      "trader.adapters.kraken.outcomes",
+      "trader.adapters.okx",
+      "trader.adapters.okx.budget",
+      "trader.adapters.okx.client",
+      "trader.adapters.okx.endpoints",
+      "trader.adapters.okx.market_client",
+      "trader.adapters.okx.outcomes",
+      "trader.adapters.okx.parse_instruments",
+      "trader.adapters.okx.parse_market",
+      "trader.adapters.okx.parsing",
+      "trader.adapters.okx.settings",
+      "trader.adapters.okx.stream_catalog",
+      "trader.adapters.okx.stream_codec",
+      "trader.adapters.paper",
+      "trader.adapters.sim",
+      "trader.admin",
+      "trader.admin.ctl",
+      "trader.admin.ctl.__main__",
+      "trader.admin.ctl.app",
+      "trader.admin.ctl.clock_service",
+      "trader.admin.ctl.entry",
+      "trader.admin.ctl.exchange",
+      "trader.admin.ctl.exit_codes",
+      "trader.admin.ctl.market",
+      "trader.admin.ctl.market_args",
+      "trader.admin.ctl.market_checks",
+      "trader.admin.ctl.market_history",
+      "trader.admin.ctl.market_observe",
+      "trader.admin.ctl.market_plan",
+      "trader.admin.ctl.market_real_wiring",
+      "trader.admin.ctl.market_render",
+      "trader.admin.ctl.market_render_history",
+      "trader.admin.ctl.market_render_observe",
+      "trader.admin.ctl.market_source",
+      "trader.admin.ctl.market_wiring",
+      "trader.admin.ctl.marketcheck",
+      "trader.admin.ctl.marketcheck.checks",
+      "trader.admin.ctl.marketcheck.checks_data",
+      "trader.admin.ctl.marketcheck.checks_hub",
+      "trader.admin.ctl.marketcheck.checks_listing",
+      "trader.admin.ctl.marketcheck.checks_streams",
+      "trader.admin.ctl.marketcheck.common",
+      "trader.admin.ctl.marketcheck.facts",
+      "trader.admin.ctl.marketcheck.gather",
+      "trader.admin.ctl.marketcheck.report",
+      "trader.admin.ctl.marketcheck.runner",
+      "trader.admin.ctl.output",
+      "trader.admin.ctl.preflight",
+      "trader.admin.ctl.preflight.checks",
+      "trader.admin.ctl.preflight.facts",
+      "trader.admin.ctl.preflight.gather",
+      "trader.admin.ctl.preflight.model",
+      "trader.admin.ctl.preflight.report",
+      "trader.admin.ctl.preflight.runner",
+      "trader.admin.ctl.public_settings",
+      "trader.admin.ctl.real_wiring",
+      "trader.admin.ctl.render",
+      "trader.admin.ctl.risk",
+      "trader.admin.ctl.risk_render",
+      "trader.admin.ctl.risk_wiring",
+      "trader.admin.ctl.virtual_account",
+      "trader.admin.ctl.wiring",
+      "trader.admin.vault",
+      "trader.admin.vault.__main__",
+      "trader.admin.vault.commands",
+      "trader.admin.vault.console",
+      "trader.admin.vault.errors",
+      "trader.admin.vault.fileformat",
+      "trader.admin.vault.filevault",
+      "trader.admin.vault.keypairs",
+      "trader.admin.vault.memory",
+      "trader.admin.vault.process_guard",
+      "trader.admin.vault.production",
+      "trader.admin.vault.scrub",
+      "trader.admin.vault.secret",
+      "trader.admin.vault.vault",
+      "trader.admin.vault.vault_commands",
+      "trader.admin.vault.vaultkey",
+      "trader.agent",
+      "trader.agent.brain",
+      "trader.agent.brain.journal",
+      "trader.agent.brain.providers_state",
+      "trader.bus",
+      "trader.config",
+      "trader.config.bootstrap",
+      "trader.config.consistency",
+      "trader.config.deferred",
+      "trader.config.errors",
+      "trader.config.export",
+      "trader.config.keys",
+      "trader.config.phase_gate",
+      "trader.config.posture",
+      "trader.config.registry",
+      "trader.config.rows",
+      "trader.config.secret_scan",
+      "trader.config.settings",
+      "trader.config.vocab",
+      "trader.execution",
+      "trader.learn",
+      "trader.marketdata",
+      "trader.marketdata.book_sync",
+      "trader.marketdata.candle_keeper",
+      "trader.marketdata.candle_series",
+      "trader.marketdata.candle_store",
+      "trader.marketdata.clock_sync",
+      "trader.marketdata.events",
+      "trader.marketdata.feeds",
+      "trader.marketdata.health",
+      "trader.marketdata.history",
+      "trader.marketdata.ingest",
+      "trader.marketdata.link",
+      "trader.marketdata.loopmon",
+      "trader.marketdata.publisher",
+      "trader.marketdata.reconcile",
+      "trader.marketdata.refresh",
+      "trader.marketdata.restmeter",
+      "trader.marketdata.resync",
+      "trader.marketdata.rotation",
+      "trader.marketdata.session",
+      "trader.marketdata.settings",
+      "trader.marketdata.snapshots",
+      "trader.marketdata.state",
+      "trader.marketdata.subscriptions",
+      "trader.marketdata.supervisor",
+      "trader.marketdata.topcheck",
+      "trader.marketdata.universe",
+      "trader.recon",
+      "trader.risk",
+      "trader.risk.cash",
+      "trader.risk.clock_source",
+      "trader.risk.engine",
+      "trader.risk.inputs",
+      "trader.risk.market_source",
+      "trader.risk.memory_store",
+      "trader.risk.paper_config",
+      "trader.risk.paper_guard",
+      "trader.risk.paper_leverage",
+      "trader.risk.portfolio",
+      "trader.risk.reservations",
+      "trader.risk.resume",
+      "trader.risk.settlement",
+      "trader.risk.stage_a",
+      "trader.risk.virtual_account",
+      "trader.store",
+      "trader.store.authorizer",
+      "trader.store.connection",
+      "trader.store.constants",
+      "trader.store.database_file",
+      "trader.store.errors",
+      "trader.store.grade",
+      "trader.store.runtime_facts",
+      "trader.store.settings",
+      "trader.store.store",
+      "trader.store.volume",
+      "trader.store.writer_lock",
+      "trader.sys",
+      "trader.sys.marketcheck",
+      "trader.sys.marketcheck.checks",
+      "trader.sys.marketcheck.checks_data",
+      "trader.sys.marketcheck.checks_hub",
+      "trader.sys.marketcheck.checks_listing",
+      "trader.sys.marketcheck.checks_streams",
+      "trader.sys.marketcheck.common",
+      "trader.sys.marketcheck.facts",
+      "trader.sys.marketcheck.gather",
+      "trader.sys.marketcheck.report",
+      "trader.sys.marketcheck.runner",
+      "trader.sys.preflight",
+      "trader.sys.preflight.checks",
+      "trader.sys.preflight.facts",
+      "trader.sys.preflight.gather",
+      "trader.sys.preflight.model",
+      "trader.sys.preflight.report",
+      "trader.sys.preflight.runner",
+      "trader.tools",
+      "trader_ctl",
+      "trader_dash",
+      "trader_harness",
+      "trader_harness.providers",
+      "trader_harness.providers.chatgpt",
+      "trader_harness.providers.chatgpt.prep",
+      "trader_harness.providers.claude",
+      "trader_harness.providers.gemini",
+      "trader_harness.providers.grok",
+      "trader_harness.providers.grok.prep",
+      "trader_harness.providers.local",
+      "trader_harness.supervisor",
+      "trader_harness.supervisor.attest_client",
+      "trader_harness.supervisor.env",
+      "trader_harness.supervisor.link",
+      "trader_harness.supervisor.runner",
+      "trader_lab",
+      "trader_shim"
+    ],
+    "fixture_rows": [
+      {
+        "contract_id": "AR-P-10-INTEL",
+        "single_fixture": {
+          "trader/intel/leak.py": "import trader.marketdata\n"
+        },
+        "native_bite_executed_by_reviewer": false
+      },
+      {
+        "contract_id": "AR-P-10-PLANS",
+        "single_fixture": {
+          "trader/plans/leak.py": "import trader.execution\n"
+        },
+        "native_bite_executed_by_reviewer": false
+      },
+      {
+        "contract_id": "AR-P-10-ROOT-ONLY",
+        "single_fixture": {
+          "trader/agent/leak.py": "import trader.plans\n"
+        },
+        "native_bite_executed_by_reviewer": false
+      }
+    ]
+  },
+  "review_conclusions": [
+    "Six non-doc metadata files remain exact initial ready pins; the two docs are rebound to reviewed current bytes and all three original findings are retained with resolution.",
+    "The 29 old ContractSpec AST entries, including fixtures/options/scalars, are unchanged. Native TOML old contracts differ only by the eight exact required source/forbidden-list expansions recorded above.",
+    "INTEL and PLANS each forbid every other core home plus all satellites with indirect checks. ROOT-ONLY covers current core/satellite modules except the two engine homes themselves and service composition; as_packages=false plus explicit bare and descendant paths preserves that frontier.",
+    "The existing real-tree frontier test will reject a future non-service Sys module until its exact frontier is recorded; no blanket trader.**/trader.sys.** or ignored import exemption was added.",
+    "Three single violating fixtures are present and the unchanged generic fixture driver demands exactly one broken contract plus all others kept. Actual native bites/whole gates remain a separate ROOT obligation; this review did not execute them.",
+    "OP0 K30, groupB reasons/mappings, event appends and deterministic id namespaces match the plan. No product logic, auth proof, readiness claim, deployment or capability grant is introduced."
+  ],
+  "limits": [
+    "Source review only; no pytest, import-linter child, product/provider/Docker/router execution or Git mutation by reviewer.",
+    "Existing unrelated legacy governance prose outside the rewritten 11.2 paragraph is not endorsed or accepted by this bounded OP0 review.",
+    "Guard OWN2, parallel scanner repair, exact-source native outcomes, integrated full-source gate and verified merge remain separately qualified."
+  ],
+  "source_git_docs_native_mutations_by_reviewer": 0
+}

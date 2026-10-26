@@ -537,3 +537,111 @@ def test_packer_binds_snapshot_lock_and_checks_output_budget_before_tar(
     monkeypatch.setattr(rm, "MAX_BUNDLE", 1024)
     with pytest.raises(rm.BundleError, match="before packing"):
         build.pack_bundle(spec, snapshot, project, lock, dependencies)
+
+
+def _small_zip_payload(payload: bytes, compression: int) -> bytes:
+    stream = io.BytesIO()
+    with zipfile.ZipFile(stream, "w", compression=compression) as archive:
+        info = zipfile.ZipInfo("payload.bin", (2026, 1, 1, 0, 0, 0))
+        info.external_attr = (stat.S_IFREG | 0o644) << 16
+        info.compress_type = compression
+        archive.writestr(info, payload)
+    return stream.getvalue()
+
+
+@pytest.mark.parametrize("compression", [zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED])
+def test_zip_member_payload_reads_must_have_an_actual_bound(
+    compression: int,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    payload = b"small ordinary ZIP control" * 2
+    data = _small_zip_payload(payload, compression)
+    original = zipfile.ZipExtFile.read
+    requests: list[int] = []
+
+    def guarded_read(member: zipfile.ZipExtFile, size: int = -1) -> bytes:
+        requests.append(size)
+        assert 0 <= size <= rm.MAX_MEMBER + 1, "unbounded ZIP member payload read"
+        return original(member, size)
+
+    monkeypatch.setattr(zipfile.ZipExtFile, "read", guarded_read)
+    assert rm.wheel_contents(data) == {"payload.bin": payload}
+    # A direct bounded decoder may avoid ZipExtFile completely; every observed
+    # request must still be bounded. No particular replacement API is required.
+    assert all(0 <= size <= rm.MAX_MEMBER + 1 for size in requests)
+
+
+def test_small_deflate_cannot_hide_actual_payload_behind_a_one_byte_declaration(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    data = bytearray(_small_zip_payload(b"A" * 4096, zipfile.ZIP_DEFLATED))
+    prefix = _small_zip_payload(b"A", zipfile.ZIP_STORED)
+    central = data.find(b"PK\x01\x02")
+    prefix_central = prefix.find(b"PK\x01\x02")
+    assert data[:4] == b"PK\x03\x04"
+    assert central > 0
+    assert prefix_central > 0
+    prefix_crc = struct.unpack_from("<I", prefix, prefix_central + 16)[0]
+    # Local and central CRC/declared length describe just the prefix. The actual
+    # compressed stream and compressed lengths still encode all 4096 bytes.
+    struct.pack_into("<I", data, 14, prefix_crc)
+    struct.pack_into("<I", data, 22, 1)
+    struct.pack_into("<I", data, central + 16, prefix_crc)
+    struct.pack_into("<I", data, central + 24, 1)
+    assert len(data) < 256
+    monkeypatch.setattr(rm, "MAX_MEMBER", 256)
+    monkeypatch.setattr(rm, "MAX_WHEEL_UNPACKED", 512)
+    with pytest.raises(rm.BundleError):
+        rm.wheel_contents(bytes(data))
+
+
+def test_project_backend_path_override_is_refused_before_any_backend_execution() -> None:
+    _, snapshot, _, _, _ = inputs()
+    assert build.project_of(snapshot).backend_pin == "setuptools==84.0.0"
+    replacement = PYPROJECT.replace(
+        b'build-backend = "setuptools.build_meta"\n',
+        b'build-backend = "setuptools.build_meta"\nbackend-path = ["custom_backend"]\n',
+    )
+    assert replacement != PYPROJECT
+    files = {
+        **dict(snapshot.files),
+        "pyproject.toml": replacement,
+        "custom_backend/setuptools/__init__.py": b"",
+        "custom_backend/setuptools/build_meta.py": b'raise RuntimeError("must never execute")\n',
+    }
+    changed = build.snapshot_of(files, "a" * 40, dirty=False)
+    # project_of parses supplied data only; this test never invokes pip/imports
+    # a backend, even when the producer incorrectly accepts its declaration.
+    with pytest.raises(rm.BundleError):
+        build.project_of(changed)
+
+
+@pytest.mark.parametrize("fault", ["missing", "wrong-version"])
+def test_project_direct_requirement_must_be_present_at_its_version_in_lock(fault: str) -> None:
+    spec, snapshot, project, lock, dependencies = inputs()
+    assert build.project_of(snapshot).requirements == frozenset(
+        {("dep-a", "1.0", None), ("dep-b", "1.0", None)}
+    )
+    reduced = (
+        b"\n".join(line for line in lock.splitlines() if not line.startswith(b"dep-b==")) + b"\n"
+    )
+    wheels = {
+        name: content for name, content in dependencies.items() if not name.startswith("dep_b-")
+    }
+    if fault == "wrong-version":
+        name = "dep_b-2.0-py3-none-any.whl"
+        content = wheel(name)
+        wheels[name] = content
+        reduced += b"dep-b==2.0 --hash=sha256:" + rm.digest(content).encode("ascii") + b"\n"
+    changed = build.snapshot_of(
+        {**dict(snapshot.files), rm.LOCK_NAME: reduced},
+        "a" * 40,
+        dirty=False,
+    )
+    assert (
+        build.qualify_project(changed, *project, TARGET).requirements
+        == build.project_of(snapshot).requirements
+    )
+    assert dict(changed.files)[rm.LOCK_NAME] == reduced
+    with pytest.raises(rm.BundleError):
+        build.pack_bundle(replace(spec, source=changed.identity), changed, project, reduced, wheels)

@@ -1,0 +1,686 @@
+{
+  "status": "INDEPENDENT_SOURCE_REVIEW_NO_BLOCKING_FINDINGS_APPROVE_TO_APPLY_WITH_NATIVE_DEBT",
+  "reviewer": "/root/e2_integrated_review; did not author candidate; no source/Git/docs/native edits",
+  "candidate_sha256": "f50f1a4c042a3d922d15a172646dfa2a4a14242bc0dfa52a2a1f8828c6ff7f1a",
+  "ready_sha256": "57c9cf9daaccb0ea4e1a65f5e457e5f1bceb3fc4d4aff5f9f192a1fe06db636e",
+  "pins_checked": {
+    "source-proof.json": "f31013a2f1fe1e1d4926f2bcdb24c5b80ee7391c8308b78bbaf18ce7ce7627c3",
+    "source-trace.json": "0aaab11c96a51b9eba07bee067898058e5e62ae60b2a909ca96f1996adfa66d7",
+    "native-plan.json": "fe0d85374dde283a47410536c3784848a99292d6d861813649e55842579e3423",
+    "import-graph-frozen-source.json": "6eee65edb577e04a7a07d3e96f3ee89a7354ce193de621b01740f4f0e34ed8cf",
+    "static-frozen-source.json": "22dfec7f39a88bae262c5dc6117cd4116fcee5a4217877e874c9eb0f8cbc44fb",
+    "proposal.patch": "fb0eeb960150e1a2c67eed4c5e692e4c4341a544f9f9b23381c1f7a22c2b42ea"
+  },
+  "independent_58_limit_preconditions": {
+    "source_registry_sha256": "60d82cd1472bde91751cc8a1310286cfe878a91a7b5dbeb63fd86991d951f85d",
+    "source_keyset": 58,
+    "snapshot_keyset_exact": true,
+    "strict_value_types_and_Decimal_tuples_exact": true,
+    "family_order_members_values_exact": [
+      "CRYPTO_PERPETUAL",
+      "QUARTERLY_DELIVERY",
+      "TRADIFI_PERPETUAL",
+      "COIN_M_PERPETUAL",
+      "COIN_M_DELIVERY"
+    ],
+    "rows": [
+      {
+        "key": "risk.limits.ai_invalid_trip_count",
+        "type": "int",
+        "exact": true,
+        "value": "5"
+      },
+      {
+        "key": "risk.limits.ai_malformed_trip_count",
+        "type": "int",
+        "exact": true,
+        "value": "3"
+      },
+      {
+        "key": "risk.limits.allowed_families",
+        "type": "tuple",
+        "exact": true,
+        "value": "(EnumRef(owner='ContractFamily', member='CRYPTO_PERPETUAL', value='CRYPTO_PERPETUAL'), EnumRef(owner='ContractFamily', member='QUARTERLY_DELIVERY', value='QUARTERLY_DELIVERY'), EnumRef(owner='ContractFamily', member='TRADIFI_PERPETUAL', value='TRADIFI_PERPETUAL'), EnumRef(owner='ContractFamily', member='COIN_M_PERPETUAL', value='COIN_M_PERPETUAL'), EnumRef(owner='ContractFamily', member='COIN_M_DELIVERY', value='COIN_M_DELIVERY'))"
+      },
+      {
+        "key": "risk.limits.allowed_margin_types",
+        "type": "tuple",
+        "exact": true,
+        "value": "(EnumRef(owner='MarginType', member='ISOLATED', value='ISOLATED'),)"
+      },
+      {
+        "key": "risk.limits.controlled_live_capital_fraction",
+        "type": "Decimal",
+        "exact": true,
+        "value": "Decimal('0.10')"
+      },
+      {
+        "key": "risk.limits.daily_loss_fraction",
+        "type": "Decimal",
+        "exact": true,
+        "value": "Decimal('0.02')"
+      },
+      {
+        "key": "risk.limits.data_outage_trip_episodes",
+        "type": "int",
+        "exact": true,
+        "value": "6"
+      },
+      {
+        "key": "risk.limits.data_outage_trip_s",
+        "type": "int",
+        "exact": true,
+        "value": "1800"
+      },
+      {
+        "key": "risk.limits.drawdown_breach_action",
+        "type": "EnumRef",
+        "exact": true,
+        "value": "EnumRef(owner='DrawdownAction', member='FLATTEN', value='FLATTEN')"
+      },
+      {
+        "key": "risk.limits.engine_fault_trip_count",
+        "type": "int",
+        "exact": true,
+        "value": "20"
+      },
+      {
+        "key": "risk.limits.family.coin_m_delivery.max_leverage",
+        "type": "int",
+        "exact": true,
+        "value": "3"
+      },
+      {
+        "key": "risk.limits.family.coin_m_delivery.max_risk_fraction",
+        "type": "Decimal",
+        "exact": true,
+        "value": "Decimal('0.005')"
+      },
+      {
+        "key": "risk.limits.family.coin_m_delivery.max_spread_bps",
+        "type": "Decimal",
+        "exact": true,
+        "value": "Decimal('20')"
+      },
+      {
+        "key": "risk.limits.family.coin_m_perpetual.max_leverage",
+        "type": "int",
+        "exact": true,
+        "value": "3"
+      },
+      {
+        "key": "risk.limits.family.coin_m_perpetual.max_risk_fraction",
+        "type": "Decimal",
+        "exact": true,
+        "value": "Decimal('0.0075')"
+      },
+      {
+        "key": "risk.limits.family.coin_m_perpetual.max_spread_bps",
+        "type": "Decimal",
+        "exact": true,
+        "value": "Decimal('20')"
+      },
+      {
+        "key": "risk.limits.family.crypto_perpetual.max_leverage",
+        "type": "int",
+        "exact": true,
+        "value": "5"
+      },
+      {
+        "key": "risk.limits.family.crypto_perpetual.max_risk_fraction",
+        "type": "Decimal",
+        "exact": true,
+        "value": "Decimal('0.015')"
+      },
+      {
+        "key": "risk.limits.family.crypto_perpetual.max_spread_bps",
+        "type": "Decimal",
+        "exact": true,
+        "value": "Decimal('15')"
+      },
+      {
+        "key": "risk.limits.family.quarterly_delivery.max_leverage",
+        "type": "int",
+        "exact": true,
+        "value": "5"
+      },
+      {
+        "key": "risk.limits.family.quarterly_delivery.max_risk_fraction",
+        "type": "Decimal",
+        "exact": true,
+        "value": "Decimal('0.005')"
+      },
+      {
+        "key": "risk.limits.family.quarterly_delivery.max_spread_bps",
+        "type": "Decimal",
+        "exact": true,
+        "value": "Decimal('25')"
+      },
+      {
+        "key": "risk.limits.family.tradifi_perpetual.max_leverage",
+        "type": "int",
+        "exact": true,
+        "value": "3"
+      },
+      {
+        "key": "risk.limits.family.tradifi_perpetual.max_risk_fraction",
+        "type": "Decimal",
+        "exact": true,
+        "value": "Decimal('0.0075')"
+      },
+      {
+        "key": "risk.limits.family.tradifi_perpetual.max_spread_bps",
+        "type": "Decimal",
+        "exact": true,
+        "value": "Decimal('30')"
+      },
+      {
+        "key": "risk.limits.initial_risk_fraction",
+        "type": "Decimal",
+        "exact": true,
+        "value": "Decimal('0.0025')"
+      },
+      {
+        "key": "risk.limits.kelly_fraction",
+        "type": "Decimal",
+        "exact": true,
+        "value": "Decimal('0.25')"
+      },
+      {
+        "key": "risk.limits.loss_velocity_fraction",
+        "type": "Decimal",
+        "exact": true,
+        "value": "Decimal('0.015')"
+      },
+      {
+        "key": "risk.limits.loss_velocity_window_s",
+        "type": "int",
+        "exact": true,
+        "value": "3600"
+      },
+      {
+        "key": "risk.limits.max_cluster_risk_fraction",
+        "type": "Decimal",
+        "exact": true,
+        "value": "Decimal('0.010')"
+      },
+      {
+        "key": "risk.limits.max_coin_collateral_fraction",
+        "type": "Decimal",
+        "exact": true,
+        "value": "Decimal('1.0')"
+      },
+      {
+        "key": "risk.limits.max_consecutive_losses",
+        "type": "int",
+        "exact": true,
+        "value": "10"
+      },
+      {
+        "key": "risk.limits.max_drawdown_fraction",
+        "type": "Decimal",
+        "exact": true,
+        "value": "Decimal('0.10')"
+      },
+      {
+        "key": "risk.limits.max_gross_exposure_fraction",
+        "type": "Decimal",
+        "exact": true,
+        "value": "Decimal('1.5')"
+      },
+      {
+        "key": "risk.limits.max_leverage",
+        "type": "int",
+        "exact": true,
+        "value": "5"
+      },
+      {
+        "key": "risk.limits.max_margin_fraction",
+        "type": "Decimal",
+        "exact": true,
+        "value": "Decimal('0.60')"
+      },
+      {
+        "key": "risk.limits.max_net_exposure_fraction",
+        "type": "Decimal",
+        "exact": true,
+        "value": "Decimal('1.0')"
+      },
+      {
+        "key": "risk.limits.max_notional_share_of_depth",
+        "type": "Decimal",
+        "exact": true,
+        "value": "Decimal('0.10')"
+      },
+      {
+        "key": "risk.limits.max_notional_share_of_volume_24h",
+        "type": "Decimal",
+        "exact": true,
+        "value": "Decimal('0.001')"
+      },
+      {
+        "key": "risk.limits.max_open_positions",
+        "type": "int",
+        "exact": true,
+        "value": "6"
+      },
+      {
+        "key": "risk.limits.max_open_risk_fraction",
+        "type": "Decimal",
+        "exact": true,
+        "value": "Decimal('0.015')"
+      },
+      {
+        "key": "risk.limits.max_portfolio_cvar_fraction",
+        "type": "Decimal",
+        "exact": true,
+        "value": "Decimal('0.04')"
+      },
+      {
+        "key": "risk.limits.max_position_notional_fraction",
+        "type": "Decimal",
+        "exact": true,
+        "value": "Decimal('0.25')"
+      },
+      {
+        "key": "risk.limits.max_position_stress_fraction",
+        "type": "Decimal",
+        "exact": true,
+        "value": "Decimal('0.03')"
+      },
+      {
+        "key": "risk.limits.max_risk_per_trade_fraction",
+        "type": "Decimal",
+        "exact": true,
+        "value": "Decimal('0.005')"
+      },
+      {
+        "key": "risk.limits.max_sector_risk_fraction",
+        "type": "Decimal",
+        "exact": true,
+        "value": "Decimal('0.0075')"
+      },
+      {
+        "key": "risk.limits.max_stress_loss_fraction",
+        "type": "Decimal",
+        "exact": true,
+        "value": "Decimal('0.12')"
+      },
+      {
+        "key": "risk.limits.max_underlying_notional_fraction",
+        "type": "Decimal",
+        "exact": true,
+        "value": "Decimal('0.25')"
+      },
+      {
+        "key": "risk.limits.min_liq_buffer_ratio",
+        "type": "Decimal",
+        "exact": true,
+        "value": "Decimal('3.0')"
+      },
+      {
+        "key": "risk.limits.min_liq_distance_fraction",
+        "type": "Decimal",
+        "exact": true,
+        "value": "Decimal('0.08')"
+      },
+      {
+        "key": "risk.limits.min_liq_sigma_multiple",
+        "type": "Decimal",
+        "exact": true,
+        "value": "Decimal('4.0')"
+      },
+      {
+        "key": "risk.limits.min_quote_volume_24h",
+        "type": "Decimal",
+        "exact": true,
+        "value": "Decimal('5000000')"
+      },
+      {
+        "key": "risk.limits.min_time_to_delivery_s",
+        "type": "int",
+        "exact": true,
+        "value": "172800"
+      },
+      {
+        "key": "risk.limits.new_listing_cooldown_hours",
+        "type": "int",
+        "exact": true,
+        "value": "72"
+      },
+      {
+        "key": "risk.limits.probe_risk_fraction",
+        "type": "Decimal",
+        "exact": true,
+        "value": "Decimal('0.001')"
+      },
+      {
+        "key": "risk.limits.tradfi_closed_session_entries",
+        "type": "bool",
+        "exact": true,
+        "value": "False"
+      },
+      {
+        "key": "risk.limits.tradfi_pre_close_cutoff_s",
+        "type": "int",
+        "exact": true,
+        "value": "1800"
+      },
+      {
+        "key": "risk.limits.vol_multiplier_floor",
+        "type": "Decimal",
+        "exact": true,
+        "value": "Decimal('0.25')"
+      }
+    ],
+    "direct_declaration_pins": {
+      "risk.limits.max_risk_per_trade_fraction": {
+        "symbol": "RISK_MAX_RISK_PER_TRADE_FRACTION",
+        "ast_sha256": "3f7ed45c8a39bed71e0b84d74612cd59cd8c9350d07db202cf08c6251596b26f"
+      },
+      "risk.limits.initial_risk_fraction": {
+        "symbol": "RISK_INITIAL_RISK_FRACTION",
+        "ast_sha256": "a0c27054637e6af56cb4307678a7cb2e0f51bf14829d62aefc2f1dcb6e3cf232"
+      },
+      "risk.limits.probe_risk_fraction": {
+        "symbol": "RISK_PROBE_RISK_FRACTION",
+        "ast_sha256": "d4602f71d8e1333449ba52f5997544f730b896b521bf0aafa0508adeb95d21de"
+      },
+      "risk.limits.kelly_fraction": {
+        "symbol": "RISK_KELLY_FRACTION",
+        "ast_sha256": "a9b2f2ec536a99c87f583e5f0c220c8509b287581337873b49ba9c3e832e9a20"
+      },
+      "risk.limits.vol_multiplier_floor": {
+        "symbol": "RISK_VOL_MULTIPLIER_FLOOR",
+        "ast_sha256": "fc7d4db594bd58b1820fe482fa178222cc12a94760372b54fcd1c7ba20219155"
+      },
+      "risk.limits.max_position_notional_fraction": {
+        "symbol": "RISK_MAX_POSITION_NOTIONAL_FRACTION",
+        "ast_sha256": "76dc0a70786c8a9b08e5624f4c2207c8311bed943c949f968c7c8054820faaf5"
+      },
+      "risk.limits.max_underlying_notional_fraction": {
+        "symbol": "RISK_MAX_UNDERLYING_NOTIONAL_FRACTION",
+        "ast_sha256": "a29c4a3243a13679a0353d22e4720ad2269898bd8409391bfe39899d9652bb24"
+      },
+      "risk.limits.max_gross_exposure_fraction": {
+        "symbol": "RISK_MAX_GROSS_EXPOSURE_FRACTION",
+        "ast_sha256": "adb7cdfa294cc2693fbac004b80bea28a2f4555a00a2c01c0303cdfe82e68ef6"
+      },
+      "risk.limits.max_net_exposure_fraction": {
+        "symbol": "RISK_MAX_NET_EXPOSURE_FRACTION",
+        "ast_sha256": "7da02bcac08888ac7182eb53636372312bbb7729d3f9f2fffc9fce57d81f0755"
+      },
+      "risk.limits.max_coin_collateral_fraction": {
+        "symbol": "RISK_MAX_COIN_COLLATERAL_FRACTION",
+        "ast_sha256": "4f450455776a8a45c96408d6dff567b53a63352486887d3e7af3a2b5675fc712"
+      },
+      "risk.limits.max_open_risk_fraction": {
+        "symbol": "RISK_MAX_OPEN_RISK_FRACTION",
+        "ast_sha256": "872b354f6ec42ef4bb9e55a5c323b51764ed714bd534c2ca81d826b96ca99eaa"
+      },
+      "risk.limits.max_cluster_risk_fraction": {
+        "symbol": "RISK_MAX_CLUSTER_RISK_FRACTION",
+        "ast_sha256": "8ef3937927e5d1c9422282d5b0e23fb029de6f3a6f826234acef46c6d246b945"
+      },
+      "risk.limits.max_sector_risk_fraction": {
+        "symbol": "RISK_MAX_SECTOR_RISK_FRACTION",
+        "ast_sha256": "63ef97149040b5b1557e640db6659e8829a97dfbe399d60c5cd4d97b3fbbaeab"
+      },
+      "risk.limits.allowed_families": {
+        "symbol": "RISK_ALLOWED_FAMILIES",
+        "ast_sha256": "14fa410e7f7f97b71ba0cec3a3da64c0aca48991667a2aa9685bcbb3be2ade5b"
+      },
+      "risk.limits.max_open_positions": {
+        "symbol": "RISK_MAX_OPEN_POSITIONS",
+        "ast_sha256": "c2e8938f172012775476aaec32e0c233e125f70d4b7b4fb5779e82b31d6044b5"
+      },
+      "risk.limits.max_portfolio_cvar_fraction": {
+        "symbol": "RISK_MAX_PORTFOLIO_CVAR_FRACTION",
+        "ast_sha256": "cb3737729f4275e7656840b56675746fcdfe9b9fa6d32f7b6eef24ac0e14c6cd"
+      },
+      "risk.limits.max_stress_loss_fraction": {
+        "symbol": "RISK_MAX_STRESS_LOSS_FRACTION",
+        "ast_sha256": "4c0f944d4a5de4ddcc6fd9c58cbcd805608ad4a552a9cc9da068d92902844f85"
+      },
+      "risk.limits.max_position_stress_fraction": {
+        "symbol": "RISK_MAX_POSITION_STRESS_FRACTION",
+        "ast_sha256": "d83a04d7faa84cbb513970560453946ee6b64c9dc6cbfbfda9917cea381327e6"
+      },
+      "risk.limits.max_margin_fraction": {
+        "symbol": "RISK_MAX_MARGIN_FRACTION",
+        "ast_sha256": "a95d3435819e8b152379ec37c00030cb6e3b7b294baad8613b0bde2c5c17edf6"
+      },
+      "risk.limits.max_leverage": {
+        "symbol": "RISK_MAX_LEVERAGE",
+        "ast_sha256": "e41ad4f51dd941b17b714ca6b21aa9bbfae311542ca1cc5048857ac1860cff08"
+      },
+      "risk.limits.min_liq_buffer_ratio": {
+        "symbol": "RISK_MIN_LIQ_BUFFER_RATIO",
+        "ast_sha256": "3cb2af809ac138f6a6a06dbdc1042b05ea984199ffd35c1c14009a24609a484b"
+      },
+      "risk.limits.min_liq_sigma_multiple": {
+        "symbol": "RISK_MIN_LIQ_SIGMA_MULTIPLE",
+        "ast_sha256": "f453f64c1f0ff8f18788f3e2d90640d2b66041052afaa0d9af350e039dbf93e8"
+      },
+      "risk.limits.min_liq_distance_fraction": {
+        "symbol": "RISK_MIN_LIQ_DISTANCE_FRACTION",
+        "ast_sha256": "8298dc3e0499560df53ef339e8ed0ef333e9917e9275ad8c86fbe06b74b96759"
+      },
+      "risk.limits.allowed_margin_types": {
+        "symbol": "RISK_ALLOWED_MARGIN_TYPES",
+        "ast_sha256": "2626a78252fb8fc5e7db5d91bb2298869e0e0c22794c03642c4f79023d461701"
+      },
+      "risk.limits.daily_loss_fraction": {
+        "symbol": "RISK_DAILY_LOSS_FRACTION",
+        "ast_sha256": "4c893da659e61f4888bf0deb2b06c89ccd934146bbfec1acf23f73dcc8be9271"
+      },
+      "risk.limits.max_drawdown_fraction": {
+        "symbol": "RISK_MAX_DRAWDOWN_FRACTION",
+        "ast_sha256": "8334f1ed9e94d2d32b21ebfa7a0fe6931a684517df98dec66c5bf9026e99d7e9"
+      },
+      "risk.limits.drawdown_breach_action": {
+        "symbol": "RISK_DRAWDOWN_BREACH_ACTION",
+        "ast_sha256": "e5e28b4eb13f2d16aa0589f272888e94b835f44b9adcee4fbfb8db127a66c8f6"
+      },
+      "risk.limits.loss_velocity_fraction": {
+        "symbol": "RISK_LOSS_VELOCITY_FRACTION",
+        "ast_sha256": "fd6d021914ea3350341f939f5febaca1b8afbb6f63c72ef6fe5e0603076f1313"
+      },
+      "risk.limits.loss_velocity_window_s": {
+        "symbol": "RISK_LOSS_VELOCITY_WINDOW_S",
+        "ast_sha256": "9473ba398cc04092c3903f3bb24dc96ee77bcac21e4c39bd8ce7074668ebc4f1"
+      },
+      "risk.limits.max_consecutive_losses": {
+        "symbol": "RISK_MAX_CONSECUTIVE_LOSSES",
+        "ast_sha256": "73b17a86c5e0319a4ab8c34876697886644fa06bd975a66e660e69479e79287a"
+      },
+      "risk.limits.data_outage_trip_s": {
+        "symbol": "RISK_DATA_OUTAGE_TRIP_S",
+        "ast_sha256": "3b4206b386e144da6a9dbedc34d52be0bbda366fd685750684359d8cd40bd8ff"
+      },
+      "risk.limits.data_outage_trip_episodes": {
+        "symbol": "RISK_DATA_OUTAGE_TRIP_EPISODES",
+        "ast_sha256": "e36f8af6a8380cf4457ea0009fe3155d73effab311c6ae517c7556e17d3fc0eb"
+      },
+      "risk.limits.ai_invalid_trip_count": {
+        "symbol": "RISK_AI_INVALID_TRIP_COUNT",
+        "ast_sha256": "83df87b99937be55e961881cc5d319731234f2206c016395792d5c6fdc9450ef"
+      },
+      "risk.limits.ai_malformed_trip_count": {
+        "symbol": "RISK_AI_MALFORMED_TRIP_COUNT",
+        "ast_sha256": "915e50c16498bf838e3b4912fc25d733cbd5ae4cd33641baf6203920f1672245"
+      },
+      "risk.limits.engine_fault_trip_count": {
+        "symbol": "RISK_ENGINE_FAULT_TRIP_COUNT",
+        "ast_sha256": "07d1eb6a5c9977c0a3bdaa190ef4e99646b730d5205b3cf29adecc2b9c5673aa"
+      },
+      "risk.limits.min_time_to_delivery_s": {
+        "symbol": "RISK_MIN_TIME_TO_DELIVERY_S",
+        "ast_sha256": "d845fa1b04390603f8e1e899c595bcccec738c8e2c6238acdc832d7db506925f"
+      },
+      "risk.limits.tradfi_closed_session_entries": {
+        "symbol": "RISK_TRADFI_CLOSED_SESSION_ENTRIES",
+        "ast_sha256": "98cec9c246a646ae7ae3d48f21f584d6df41011f9b56322f221b5f6cc56ccda3"
+      },
+      "risk.limits.tradfi_pre_close_cutoff_s": {
+        "symbol": "RISK_TRADFI_PRE_CLOSE_CUTOFF_S",
+        "ast_sha256": "069aa3a98520d993db29d56d6e784d1105e8d657f3641097d047fe5019a80b92"
+      },
+      "risk.limits.controlled_live_capital_fraction": {
+        "symbol": "RISK_CONTROLLED_LIVE_CAPITAL_FRACTION",
+        "ast_sha256": "c175d96c79e7f5adcf247373f08fdc3ee43eb47e527591faef17418b2f92d2e9"
+      },
+      "risk.limits.min_quote_volume_24h": {
+        "symbol": "RISK_MIN_QUOTE_VOLUME_24H",
+        "ast_sha256": "ae5e8f1cd866d8f479bc2daae4309bf8d2e45995ce4015e5dba84a0c4cd2b165"
+      },
+      "risk.limits.max_notional_share_of_volume_24h": {
+        "symbol": "RISK_MAX_NOTIONAL_SHARE_OF_VOLUME_24H",
+        "ast_sha256": "8fec037b43a250c87f59d5a75d822ce25b3c948fc7a492e2b79cc85401b3be1c"
+      },
+      "risk.limits.max_notional_share_of_depth": {
+        "symbol": "RISK_MAX_NOTIONAL_SHARE_OF_DEPTH",
+        "ast_sha256": "40695a328db3ccf8ac1b4b96fec4666e40892cc09f6c16a31900e9d5d5ea8071"
+      },
+      "risk.limits.new_listing_cooldown_hours": {
+        "symbol": "RISK_NEW_LISTING_COOLDOWN_HOURS",
+        "ast_sha256": "b3cea1bbf396d15356df006d87347f0a9a37bde680834cec59e783335bfcc214"
+      }
+    },
+    "not_a_runtime_default_source": "Only private test input data; original support includes additional aggregate/settlement limits ignored by nativeRiskLimitSet; native58keyset and hash route retained."
+  },
+  "native_factory_trace": {
+    "factory_source_pins": {
+      "tests/unit/risk/support.py": "800b5569c5a036165bb9c28d8e079f2f2cafcc10265681ed6847898a59321751",
+      "tests/unit/domain/market_support.py": "db3c8369434803491d93db75c6a14d30c5ca415e05b88656e09644c2dfcb4894",
+      "tests/unit/execution/test_plan.py": "cea549e508d5967202d47d37e116f92f91c9a61ce9e5bb54eede6b1fe934a616",
+      "tests/unit/execution/test_intent_table.py": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40"
+    },
+    "trace_function_AST_exact": {
+      "verdict_fields": true,
+      "approval_fields": true,
+      "make_verdict": true,
+      "make_approval": true,
+      "intent_document": true,
+      "make_intent": true
+    },
+    "target_scope": "Checked original verdict/approval/intent/record inputs and candidate call chain from source. Native equality and strict JSON roundtrip not executed here."
+  },
+  "unchanged_witnesses": {
+    "Pfile": "a0f46c548f4ead19bfdb2ececce9707797369aadaa299f249ada2873b524d991",
+    "external_equality3": "20231f67a5c9752abde1e2fa018a49b0a8da08a92f0f8e6ba8bb1fc314c915f3",
+    "all7_properties_AST": {
+      "test_op4_raw_classifier_is_total_and_success_requires_clean_http_200": "e39e1c84bd559ed9913268004437b3cd5e5451746766ffbbd2ae39d72136555f",
+      "test_op4_native_sent_body_never_turns_parse_uncertainty_into_success": "653d0b5a898b49ba2da36d4c86f37d35660ae5b03b93b8ceb6da4a621d797c93",
+      "test_cross_book_client_ids_have_distinct_full_ids_and_digest_suffixes": "fdaa540042434b270cb6e35167c376c81dd9f2ab6e119ff109eb9b1a74978c6f",
+      "test_op1_normal_order_terminal_monotone_and_absence_rules": "db17bfa73767be1b544b0cda2f9e165a67499451a59a5058efa1868ad0d505b4",
+      "test_op1_literal_q_over_r_over_s_and_unknown_status_laws": "548e49678fb582de72768815a9ff60d5f58f764645e667285c14f4b6b06e0372",
+      "test_op2_approved_payload_immutable_and_one_tx1_dispatch": "a7590f5bf5c997a1a1659784a2c1952cec58f25ca52403cf6cddb78857624289",
+      "test_op1_trade_alarm_can_only_be_discharged_by_verified_cover_or_emergency": "74ffe61e90e66c18600914d42c1eb64d341dde4cc388df28a2faa8f1450aa85b"
+    },
+    "old12137prefix_exact": true
+  },
+  "cache_and_mutation_audit": {
+    "decorated_function_only": [
+      "_payloads"
+    ],
+    "payloads": "_templates constructs validated source inputs once per cache miss; only tuple of3native model_dump_json strings retained; no Pydantic/dataclass/producer result object cached.",
+    "snapshot_deep_immutability": "MappingProxyType values are only Decimal/int/bool/StrEnum/tuple; enum/type source traced above.",
+    "freshness": "Each approved() validates fresh approval/verdict JSON strict=True then calls native IntentRecord; each tx validates fresh verdict/request JSON strict=True. Nested native models are reconstructed, shared payload strings/enums immutable.",
+    "native_validation_calls": {
+      "approved": [
+        [
+          "_payloads",
+          {}
+        ],
+        [
+          "ApprovedOrderIntent.model_validate_json",
+          {
+            "strict": "True"
+          }
+        ],
+        [
+          "RiskVerdict.model_validate_json",
+          {
+            "strict": "True"
+          }
+        ],
+        [
+          "machine.IntentRecord",
+          {
+            "intent_id": "native.intent_id",
+            "scope": "VenueScope(book=native.book, venue_id=venue_of(native.venue), segment=native.venue)",
+            "key": "native.key",
+            "family": "native.family",
+            "origin": "GateOrigin.MANUAL",
+            "created_utc_ns": "native.valid_until_utc_ns - 5000000000",
+            "ttl_ns": "60000000000",
+            "state": "machine.IntentState.APPROVED",
+            "verdict": "verdict",
+            "approval": "native",
+            "dispatch_keys": "()",
+            "request": "None",
+            "protected_quantity": "Decimal(0)"
+          }
+        ],
+        [
+          "VenueScope",
+          {
+            "book": "native.book",
+            "venue_id": "venue_of(native.venue)",
+            "segment": "native.venue"
+          }
+        ],
+        [
+          "Decimal",
+          {}
+        ],
+        [
+          "venue_of",
+          {}
+        ]
+      ],
+      "tx": [
+        [
+          "_payloads",
+          {}
+        ],
+        [
+          "machine.IntentDispatchEvidence",
+          {}
+        ],
+        [
+          "RiskVerdict.model_validate_json",
+          {
+            "strict": "True"
+          }
+        ],
+        [
+          "OrderRequest.model_validate_json",
+          {
+            "strict": "True"
+          }
+        ]
+      ]
+    },
+    "unchanged_model_copy": "Only provenance insertion matches prior _approval helper then nativevalidate/sealed/IntentRecord.verify. _Answer lacks always-revalidation, so no claim model_validate(existinginstance alone validates mutation; per-example JSON restoration is genuinely fresh.",
+    "no_outcome_cache": "No intent_step/plan_dispatch/riskengine calls in helper. RiskVerdict/approval/request are existing deterministic OMS input facts from original factories, not cached expected OMS transition results or invented golden digests.",
+    "hashes": "Native trade_intent_id/content_hash/RiskLimitSet.content_hash/verdict_hash/ApprovedOrderIntent.sealed/verify remain actual source functions; no literal replacement hash oracle."
+  },
+  "findings": [],
+  "adoption_requirements": [
+    "ROOT claims one helper path before application; compare candidate SHAf50f1a4c and preserve Pfile/externalwitness/oldprefix/all7AST. Candidate remains cache-only until ROOT explicitly applies.",
+    "Qualify FINAL coherent target source, including actual nativeL0/riskfactory/registry declarations/import inputs after dependency/R1 merges. Wholefile keys SHA may change for unrelated L8config; independently qualify exact58declarations/nativekeyset, never blanket AST-only behavior reuse.",
+    "First fresh official LinuxB equality3 on unchanged external factory/hash/JSON/nativeclass/freshness witness; failclosed on mismatch. No previously passed equality donated to changed builder.",
+    "Then new correctly source-pinned OP2-only thorough10k runner: literal10000valid/0failing/1PASS and unchangedprofile/settings/strategy/repeats/assertions; preserve d5ab/907/original4x10k as historical proof only.",
+    "Then one cold whole7property dev file via qualified timing helper on same final archive; literal pytestreported total strictly<1.5, 7PASS0failerrorSkip/deselected. No warmup, cherry-picked call durations, retries, changed settings/deadline/profile or optimistic graph inference.",
+    "Preserve old4.04 and2.12/0400 RED timings and V3runner history. If new timingRED, record it; no automatic broad/unchanged replay. Integratedreview/fault/wholegate/merge/phase acceptance obligations remain open."
+  ],
+  "performance_acceptance": {
+    "original2_12_status": "RED_RETAINED",
+    "strict_lt_1_5_proven": false,
+    "import_graph37_vs60": "Source-only top-level bound, not measured runtime/time proof",
+    "new_native_runs": 0
+  },
+  "full_E2_Phase5_accepted": false
+}

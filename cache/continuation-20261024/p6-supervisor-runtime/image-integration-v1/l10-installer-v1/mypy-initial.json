@@ -1,0 +1,15 @@
+[
+  {
+    "command": [
+      "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+      "--no-incremental",
+      "--cache-dir",
+      "C:/Users/NSDAA/CRYPTO/.cache/continuation-20261024/p6-supervisor-runtime/image-integration-v1/l10-installer-v1/mypy-cache-initial",
+      "deploy/router/trader_release.py",
+      "tests/unit/deploy/test_release_tool.py"
+    ],
+    "exit": 1,
+    "stdout": "deploy\\router\\trader_release.py:140: error: Left operand of \"or\" is always false  [redundant-expr]\r\ndeploy\\router\\trader_release.py:145: error: Left operand of \"or\" is always false  [redundant-expr]\r\ndeploy\\router\\trader_release.py:321: error: Call to untyped function (unknown) in typed context  [no-untyped-call]\r\ndeploy\\router\\trader_release.py:329: error: Need type annotation for \"result\" (hint: \"result: list[<type>] = ...\")  [var-annotated]\r\ntests\\unit\\deploy\\test_release_tool.py:89: error: The return type of a generator function should be \"Generator\" or one of its supertypes  [misc]\r\ntests\\unit\\deploy\\test_release_tool.py:370: error: Value of type \"object\" is not indexable  [index]\r\nFound 6 errors in 2 files (checked 2 source files)\r\n",
+    "stderr": ""
+  }
+]

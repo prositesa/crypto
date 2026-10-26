@@ -1,0 +1,581 @@
+# Existing deploy tests use namespace imports without a package initializer.
+# ruff: noqa: INP001
+"""L9 policy and real local process/FD witnesses; no IMAGE/UID/C1-C7 acceptance.
+
+All key material is synthetic. Ordinary pytest runs as the official Linux UID1000.
+Privileged IMAGE integration, account/group permissions and stop timing stay separate.
+"""
+
+from __future__ import annotations
+
+import base64
+import fcntl
+import hashlib
+import io
+import json
+import os
+import select
+import signal
+import socket
+import stat
+import struct
+import sys
+from collections.abc import Iterator
+from dataclasses import dataclass
+from pathlib import Path
+from typing import cast
+
+import pytest
+from deploy.router import supervisor as sup
+
+NS = 1_000_000_000
+SYNTHETIC_RAW = b"Q" * 32
+SYNTHETIC_TEXT = "tvk1." + base64.urlsafe_b64encode(SYNTHETIC_RAW).decode().rstrip("=") + ".AAAAAA"
+PAYLOAD = ("current=" + SYNTHETIC_TEXT + "\nnext=\n").encode()
+
+
+@dataclass
+class Clock:
+    wall: int = 1000 * NS
+    mono: int = 0
+
+    def wall_ns(self) -> int:
+        return self.wall
+
+    def mono_ns(self) -> int:
+        return self.mono
+
+    def advance(self, seconds: int) -> None:
+        self.wall += seconds * NS
+        self.mono += seconds * NS
+
+
+@pytest.fixture
+def runtime(tmp_path: Path) -> Iterator[sup.Supervisor]:
+    directories = []
+    for name in ("run", "logs", "state", "heartbeat"):
+        path = tmp_path / name
+        path.mkdir(mode=0o700)
+        directories.append(sup.SafeDirectory(path, os.geteuid()))
+    run, logs, state, heartbeat = directories
+    keys = sup.KeyPayload(bytearray(PAYLOAD))
+    instance = sup.Supervisor(
+        (
+            sup.ServiceSpec("sshd", ("/usr/sbin/sshd", "-D", "-e"), tmp_path),
+            sup.core_service(tmp_path, tmp_path / "bootstrap.toml", (2345,)),
+            sup.ServiceSpec("portal", ("/fixture/python", "-m", "fixture"), tmp_path, (2345,)),
+        ),
+        clock=Clock(), keys=keys, run=run,
+        logs=sup.LogSink(logs, keys.patterns(), io.StringIO()),
+        state=state, heartbeat=heartbeat, build_utc_ns=1000 * NS,
+        watchdog_poll_s=2, jitter=lambda: 1.0,
+    )
+    try:
+        yield instance
+    finally:
+        # Policy tests install metadata-only children, never live processes.
+        for row in instance.services.values():
+            assert row.child is None or row.child.log_fd == -1
+            row.child = None
+        instance.close()
+        for directory in directories:
+            directory.close()
+
+
+def test_restart_backoff_cap_jitter_and_crash_loop() -> None:
+    policy = sup.RestartPolicy()
+    delays = []
+    for index in range(10):
+        now = index * NS
+        state, deadline = policy.exited(now, now, 75, 1.0)
+        assert state == sup.State.BACKOFF
+        delays.append((deadline - now) // NS)
+    assert delays == [1, 2, 4, 8, 16, 32, 64, 128, 256, 300]
+    state, deadline = policy.exited(10 * NS, 10 * NS, 75, 0.0)
+    assert (state, deadline) == (sup.State.CRASH_LOOP, 910 * NS)
+    jittered = sup.RestartPolicy(failures=3)
+    assert jittered.exited(0, 0, 75, 0.0) == (sup.State.BACKOFF, 4 * NS)
+    assert sup.RestartPolicy().exited(0, 0, 78, 0.0) == (sup.State.CONFIGURATION, 300 * NS)
+
+
+def test_restart_reset_ten_minutes_and_expire_one_hour() -> None:
+    policy = sup.RestartPolicy(failures=8)
+    assert policy.exited(0, 600 * NS, 1, 1.0) == (sup.State.BACKOFF, 601 * NS)
+    assert policy.failures == 1
+    for index in range(9):
+        policy.exited((601 + index) * NS, (601 + index) * NS, 1, 1.0)
+    assert policy.exited(610 * NS, 610 * NS, 78, 1.0)[0] == sup.State.CRASH_LOOP
+    assert policy.exited(4200 * NS, 4200 * NS, 78, 1.0)[0] == sup.State.CONFIGURATION
+    assert len(policy.crashes) == 1
+
+
+@pytest.mark.parametrize("jitter", [-0.01, 1.01, float("nan"), float("inf")])
+def test_restart_refuses_invalid_jitter(jitter: float) -> None:
+    with pytest.raises(sup.SupervisorError, match="timing"):
+        sup.RestartPolicy().exited(0, 0, 75, jitter)
+
+
+def test_restart_refuses_monotonic_regression() -> None:
+    with pytest.raises(sup.SupervisorError, match="timing"):
+        sup.RestartPolicy().exited(NS, 0, 75, 0.5)
+
+
+def test_clock_gate_build_mark_stability_and_timeout() -> None:
+    gate = sup.ClockGate(1005 * NS, 0)
+    assert not gate.ready(1000 * NS, 0)
+    assert not gate.ready(1006 * NS, 6 * NS)
+    assert not gate.ready(1035 * NS, 35 * NS)
+    assert gate.ready(1036 * NS, 36 * NS)
+    assert not gate.timed_out
+    timeout = sup.ClockGate(10_000 * NS, 0)
+    assert not timeout.ready(1000 * NS, 0)
+    assert timeout.ready(1600 * NS, 600 * NS)
+    assert timeout.timed_out
+
+
+def test_clock_gate_step_back_and_slow_offset_drift_reset_window() -> None:
+    gate = sup.ClockGate(0, 0)
+    assert not gate.ready(1000 * NS, 0)
+    assert not gate.ready(1020 * NS, 20 * NS)
+    assert not gate.ready(1010 * NS, 21 * NS)
+    assert not gate.ready(1039 * NS, 50 * NS)
+    assert gate.ready(1040 * NS, 51 * NS)
+    drift = sup.ClockGate(0, 0)
+    assert not drift.ready(1000 * NS, 0)
+    for second in range(1, 31):
+        assert not drift.ready((1000 + second) * NS + second * NS // 2, second * NS)
+    with pytest.raises(sup.SupervisorError, match="regression"):
+        drift.ready(2000 * NS, 29 * NS)
+
+
+def test_fixed_environment_and_exact_drop_privileges_command(tmp_path: Path) -> None:
+    core = sup.core_service(tmp_path, tmp_path / "bootstrap.toml", (1234,))
+    assert core.environment() == {
+        "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "LANG": "C.UTF-8", "TZ": "UTC", "PYTHONUTF8": "1", "HOME": "/home/core",
+    }
+    assert core.command() == (
+        "/usr/bin/setpriv", "--reuid=1001", "--regid=1001", "--groups=1234",
+        "--no-new-privs", "--bounding-set=-all", "--inh-caps=-all",
+        "--ambient-caps=-all", "--", "/usr/bin/prlimit", "--core=0", "--nproc=512",
+        "--", str(tmp_path / "venv/bin/python"), "-I", "-B", "-m", "trader.sys.service",
+        "--bootstrap", str(tmp_path / "bootstrap.toml"), "--vault-key-fd", "3",
+    )
+    portal = sup.ServiceSpec("portal", ("/fixture/python",), tmp_path)
+    assert portal.command()[1:4] == ("--reuid=1002", "--regid=1002", "--clear-groups")
+    assert portal.environment()["HOME"] == "/home/portal"
+    sshd = sup.ServiceSpec("sshd", ("/usr/sbin/sshd", "-D", "-e"), tmp_path)
+    assert sshd.command() == sshd.argv
+    assert sshd.environment()["HOME"] == "/"
+
+
+@pytest.mark.parametrize("groups", [(True,), (-1,), (12, 12)])
+def test_service_refuses_invalid_supplementary_groups(
+    tmp_path: Path, groups: tuple[int, ...]
+) -> None:
+    with pytest.raises(sup.SupervisorError, match="groups"):
+        sup.ServiceSpec("core", ("/fixture/python",), tmp_path, groups)
+
+
+def test_fifo_custody_fresh_pipes_and_wipe(tmp_path: Path) -> None:
+    incoming, writer = os.pipe2(os.O_CLOEXEC)
+    os.write(writer, PAYLOAD)
+    os.close(writer)
+    keys = sup.KeyPayload.take_fifo(incoming)
+    with pytest.raises(OSError):
+        os.fstat(incoming)
+    held = []
+    for _ in range(2):
+        descriptor = keys.pipe(uid=os.geteuid())
+        try:
+            info = os.fstat(descriptor)
+            assert stat.S_ISFIFO(info.st_mode)
+            assert info.st_uid == os.geteuid()
+            assert stat.S_IMODE(info.st_mode) == 0o600
+            assert not os.get_inheritable(descriptor)
+            assert os.read(descriptor, 1024) == PAYLOAD
+            assert os.read(descriptor, 1) == b""
+            held.append((info.st_dev, info.st_ino))
+        finally:
+            os.close(descriptor)
+    assert held[0] != held[1]
+    assert SYNTHETIC_TEXT not in repr(keys)
+    keys.close()
+    assert keys._payload == bytearray()
+    with pytest.raises(sup.SupervisorError, match="closed"):
+        keys.pipe(uid=os.geteuid())
+    regular = os.open(tmp_path / "not-fifo", os.O_CREAT | os.O_RDWR, 0o600)
+    with pytest.raises(sup.SupervisorError, match="FIFO"):
+        sup.KeyPayload.take_fifo(regular)
+    with pytest.raises(OSError):
+        os.fstat(regular)
+
+
+def test_payload_limit_and_opaque_malformed_delivery() -> None:
+    buffer = bytearray(b"x" * 1024)
+    with pytest.raises(sup.SupervisorError, match="limit"):
+        sup.KeyPayload(buffer)
+    assert buffer == bytes(1024)
+    malformed = sup.KeyPayload(bytearray(b"deliberately malformed synthetic data"))
+    try:
+        descriptor = malformed.pipe(uid=os.geteuid())
+        try:
+            assert os.read(descriptor, 1024) == b"deliberately malformed synthetic data"
+        finally:
+            os.close(descriptor)
+    finally:
+        malformed.close()
+
+
+def test_secure_directory_atomic_mode_and_refusals(tmp_path: Path) -> None:
+    path = tmp_path / "owned"
+    path.mkdir(mode=0o700)
+    owned = sup.SafeDirectory(path, os.geteuid())
+    try:
+        owned.write("mark", b"one")
+        inode = (path / "mark").stat().st_ino
+        owned.write("mark", b"two")
+        assert owned.read("mark", 3) == b"two"
+        assert (path / "mark").stat().st_ino != inode
+        assert stat.S_IMODE((path / "mark").stat().st_mode) == 0o600
+        with pytest.raises(sup.SupervisorError, match="limit"):
+            owned.read("mark", 2)
+        (path / "link").symlink_to(path / "mark")
+        with pytest.raises(sup.SupervisorError, match="ownership"):
+            owned.write("link", b"refused")
+        os.link(path / "mark", path / "hardlink")
+        with pytest.raises(sup.SupervisorError, match="ownership"):
+            owned.read("hardlink", 5)
+        with pytest.raises(sup.SupervisorError, match="name"):
+            owned.write("../escape", b"refused")
+        path.chmod(0o770)
+        with pytest.raises(sup.SupervisorError, match="identity"):
+            owned.write("new", b"refused")
+        assert not (path / "new").exists()
+    finally:
+        owned.close()
+
+
+def test_heartbeat_native_integer_freshness_and_process_generation(runtime: sup.Supervisor) -> None:
+    heartbeat = runtime.heartbeat
+    assert heartbeat is not None
+    assert not sup.heartbeat_fresh(heartbeat, 100 * NS, 20 * NS)
+    for payload in (
+        b'{"ts_mono_ns":true}', b'{"ts_mono_ns":"90000000000"}',
+        b'{"ts_mono_ns":90000000000,"ts_mono_ns":90000000000}',
+        b'{"ts_mono_ns":101000000000}', b'{"ts_mono_ns":10000000000}',
+    ):
+        heartbeat.write("core.alive", payload)
+        assert not sup.heartbeat_fresh(heartbeat, 100 * NS, 20 * NS)
+    heartbeat.write("core.alive", b'{"ts_mono_ns":40000000000}')
+    assert sup.heartbeat_fresh(heartbeat, 100 * NS, 20 * NS)
+    assert not sup.heartbeat_fresh(heartbeat, 100 * NS + 1, 20 * NS)
+
+
+def test_watchdog_does_not_keep_extending_kill_deadline(
+    runtime: sup.Supervisor, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: list[tuple[int, int]] = []
+    monkeypatch.setattr(sup, "_signal_group", lambda pid, number: calls.append((pid, number)))
+    row = runtime.services["core"]
+    row.child, row.state, row.started = sup.Child(555, -1), sup.State.RUNNING, 0
+    runtime._watchdog(60 * NS)
+    assert calls == []
+    runtime._watchdog(62 * NS)
+    assert calls == [(555, signal.SIGTERM)]
+    deadline = row.kill_at
+    runtime._watchdog(64 * NS)
+    assert row.kill_at == deadline == 87 * NS
+    assert calls == [(555, signal.SIGTERM)]
+
+
+def test_stop_order_and_budgets_are_idempotent(
+    runtime: sup.Supervisor, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: list[tuple[int, int]] = []
+    descendants: list[int] = []
+    monkeypatch.setattr(sup, "_signal_group", lambda pid, number: calls.append((pid, number)))
+    monkeypatch.setattr(sup, "_signal_descendants", descendants.append)
+    for index, row in enumerate(runtime.services.values(), start=10):
+        row.child = sup.Child(index, -1)
+    runtime.stop(0)
+    runtime.stop(NS)
+    assert calls == [(12, signal.SIGTERM), (11, signal.SIGTERM)]
+    runtime._stop_tick(24 * NS)
+    assert descendants == []
+    runtime._stop_tick(25 * NS)
+    assert descendants == [signal.SIGTERM]
+    runtime._stop_tick(27 * NS)
+    assert descendants == [signal.SIGTERM]
+    runtime._stop_tick(28 * NS)
+    assert descendants == [signal.SIGTERM, signal.SIGKILL]
+    with pytest.raises(sup.SupervisorError, match="target"):
+        runtime.request_restart("core", 30 * NS)
+
+
+def test_status_clock_mark_and_clock_gate_use_actual_supplied_inputs(
+    runtime: sup.Supervisor, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    starts: list[str] = []
+    def start(row: sup.Runtime, now: int) -> None:
+        starts.append(row.spec.name)
+        row.child, row.started, row.state = sup.Child(900, -1), now, sup.State.RUNNING
+    monkeypatch.setattr(runtime, "start", start)
+    monkeypatch.setattr(runtime, "_reap", lambda _now: None)
+    runtime.tick()
+    assert starts == ["sshd"]
+    first = runtime.run_dir.read("status.json", 8192)
+    clock = cast("Clock", runtime.clock)
+    clock.advance(4)
+    runtime.tick()
+    assert runtime.run_dir.read("status.json", 8192) == first
+    clock.advance(1)
+    runtime.tick()
+    assert runtime.run_dir.read("status.json", 8192) != first
+    clock.advance(25)
+    runtime.tick()
+    assert starts == ["sshd", "core", "portal"]
+    assert runtime.state_dir.read("clock.mark", 8192) == b"1000000000000"
+    clock.advance(30)
+    runtime.tick()
+    assert runtime.state_dir.read("clock.mark", 8192) == b"1060000000000"
+    status = json.loads(runtime.run_dir.read("status.json", 8192) or b"")
+    assert status["clock_timeout"] is False
+    assert status["services"]["core"]["state"] == "RUNNING"
+    assert b"current=" not in (runtime.run_dir.read("status.json", 8192) or b"")
+
+
+def test_log_scrubs_key_representations_filters_and_rate_limits(runtime: sup.Supervisor) -> None:
+    sink = runtime.logs
+    patterns = (
+        SYNTHETIC_TEXT, SYNTHETIC_RAW.decode(), SYNTHETIC_RAW.hex(),
+        base64.b64encode(SYNTHETIC_RAW).decode(),
+        base64.urlsafe_b64encode(SYNTHETIC_RAW).decode().rstrip("="),
+    )
+    for value in patterns:
+        sink.emit("core", "WARNING " + value + "\r\x00\x1b", 0)
+    for index in range(30):
+        sink.emit("core", f"WARNING count {index}", 0)
+    sink.emit("portal", "state RUNNING", 0, transition=True)
+    sink.emit("portal", "ordinary informational output", 0)
+    output = cast("io.StringIO", sink.stdout).getvalue()
+    assert len([line for line in output.splitlines() if " core:" in line]) == 20
+    assert "portal: state RUNNING" in output
+    assert "ordinary informational" not in output
+    logged = (sink.directory.path / "core.log").read_text(encoding="utf-8")
+    for value in patterns:
+        assert value not in output
+        assert value not in logged
+    assert not any(character in logged for character in ("\r", "\x00", "\x1b"))
+    sink.emit("core", "ERROR new window", 60 * NS)
+    assert "ERROR new window" in cast("io.StringIO", sink.stdout).getvalue()
+
+
+def test_log_rotation_retains_eight_total_files(
+    runtime: sup.Supervisor, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(sup, "LOG_BYTES", 32)
+    for index in range(15):
+        runtime.logs.emit("core", f"{index:02d} " + "x" * 20, index)
+    files = sorted(runtime.logs.directory.path.glob("core.log*"))
+    assert {path.name for path in files} == {"core.log", *(f"core.log.{i}" for i in range(1, 8))}
+    assert (runtime.logs.directory.path / "core.log.7").read_text(encoding="utf-8").startswith("07 ")
+    assert all(path.stat().st_size <= 32 for path in files)
+
+
+def test_log_records_do_not_split_secret_tokens_or_join_restarts(runtime: sup.Supervisor) -> None:
+    row = runtime.services["core"]
+    split = len(SYNTHETIC_TEXT) // 2
+    runtime._feed_log(row, ("WARNING " + SYNTHETIC_TEXT[:split]).encode(), 0)
+    runtime._feed_log(row, (SYNTHETIC_TEXT[split:] + "\n").encode(), 0)
+    runtime._feed_log(row, b"x" * 9000, 0)
+    runtime._feed_log(row, b"private-tail\nWARNING recovered\n", 0)
+    log = (runtime.logs.directory.path / "core.log").read_text(encoding="utf-8")
+    assert log == "WARNING ***\nWARNING recovered\n"
+    assert not row.pending and not row.dropping_line
+
+
+class Peer:
+    def __init__(self, uid: int, gid: int = 0) -> None:
+        self.uid, self.gid = uid, gid
+
+    def getsockopt(self, level: int, option: int, size: int) -> bytes:
+        assert (level, option, size) == (socket.SOL_SOCKET, socket.SO_PEERCRED, 12)
+        return struct.pack("3i", 123, self.uid, self.gid)
+
+
+@pytest.mark.parametrize("uid,allowed", [(0, True), (1003, True), (1000, False), (1002, False)])
+def test_control_authorizes_exact_peer_uid_not_group(uid: int, *, allowed: bool) -> None:
+    assert sup.peer_allowed(cast("socket.socket", Peer(uid, 1003))) is allowed
+
+
+def test_control_real_peer_credentials_are_kernel_values() -> None:
+    left, right = socket.socketpair()
+    try:
+        assert sup.peer_allowed(left) is (os.geteuid() in {0, 1003})
+    finally:
+        left.close()
+        right.close()
+
+
+def test_harden_and_service_launch_refuse_nonroot_before_side_effects(
+    runtime: sup.Supervisor, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(os, "geteuid", lambda: 1000)
+    with pytest.raises(sup.SupervisorError, match="root"):
+        sup.harden_root()
+    with pytest.raises(sup.SupervisorError, match="root"):
+        runtime.start(runtime.services["core"], 0)
+    with pytest.raises(sup.SupervisorError, match="root"):
+        runtime.listen(1234)
+    assert all(row.child is None for row in runtime.services.values())
+
+
+
+def _collect(child: sup.Child) -> tuple[bytes, int]:
+    output = bytearray()
+    pidfd = os.pidfd_open(child.pid)
+    poller = select.poll()
+    poller.register(pidfd, select.POLLIN)
+    poller.register(child.log_fd, select.POLLIN | select.POLLHUP)
+    reaped = False
+    try:
+        while True:
+            events = poller.poll(5000)
+            assert events, "synthetic child failed to finish in bounded wait"
+            for descriptor, _ in events:
+                if descriptor == child.log_fd:
+                    while True:
+                        try:
+                            part = os.read(child.log_fd, 65536)
+                        except BlockingIOError:
+                            break
+                        if not part:
+                            poller.unregister(child.log_fd)
+                            break
+                        output.extend(part)
+                if descriptor == pidfd:
+                    _, status = os.waitpid(child.pid, 0)
+                    reaped = True
+                    while True:
+                        try:
+                            part = os.read(child.log_fd, 65536)
+                        except BlockingIOError:
+                            break
+                        if not part:
+                            break
+                        output.extend(part)
+                    return bytes(output), os.waitstatus_to_exitcode(status)
+    finally:
+        if not reaped:
+            os.kill(child.pid, signal.SIGKILL)
+            os.waitpid(child.pid, 0)
+        os.close(pidfd)
+        os.close(child.log_fd)
+
+
+def test_real_child_has_only_fixed_environment_fd3_fifo_and_no_extra_fds(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("SUPERVISOR_SYNTHETIC_SECRET", "must-not-be-inherited")
+    keys = sup.KeyPayload(bytearray(PAYLOAD))
+    incoming = keys.pipe(uid=os.geteuid())
+    sentinel = fcntl.fcntl(incoming, fcntl.F_DUPFD_CLOEXEC, 50)
+    os.set_inheritable(sentinel, True)
+    program = """
+import hashlib, json, os, resource, stat
+info = os.fstat(3)
+payload = bytearray()
+while True:
+    part = os.read(3, 1024)
+    if not part:
+        break
+    payload.extend(part)
+os.close(3)
+extras = []
+for name in os.listdir('/proc/self/fd'):
+    fd = int(name)
+    if fd > 2:
+        try:
+            os.fstat(fd)
+        except OSError:
+            continue
+        extras.append(fd)
+print(json.dumps({
+    'digest': hashlib.sha256(payload).hexdigest(),
+    'fifo': stat.S_ISFIFO(info.st_mode), 'pipe_uid': info.st_uid,
+    'mode': stat.S_IMODE(info.st_mode), 'env': dict(os.environ),
+    'extras': extras, 'core_limit': list(resource.getrlimit(resource.RLIMIT_CORE)),
+    'pid': os.getpid(), 'sid': os.getsid(0),
+}))
+payload[:] = bytes(len(payload))
+"""
+    env = sup.ServiceSpec("core", (sys.executable,), tmp_path).environment()
+    try:
+        child = sup._fork_exec((sys.executable, "-I", "-c", program), tmp_path, env, incoming)
+    finally:
+        os.close(incoming)
+        os.close(sentinel)
+        keys.close()
+    output, code = _collect(child)
+    assert code == 0
+    report = json.loads(output)
+    assert report["digest"] == hashlib.sha256(PAYLOAD).hexdigest()
+    assert report["fifo"] is True
+    assert report["pipe_uid"] == os.geteuid()
+    assert report["mode"] == 0o600
+    assert report["env"] == env
+    assert report["extras"] == []
+    assert report["core_limit"] == [0, 0]
+    assert report["sid"] == report["pid"] == child.pid
+    assert SYNTHETIC_TEXT.encode() not in output
+
+
+def test_real_child_without_key_has_no_fd3_and_exec_failure_is_closed(tmp_path: Path) -> None:
+    program = """
+import json, os
+try:
+    os.fstat(3)
+except OSError:
+    exists = False
+else:
+    exists = True
+print(json.dumps({'key_fd_exists': exists}))
+"""
+    env = sup.ServiceSpec("sshd", (sys.executable,), tmp_path).environment()
+    child = sup._fork_exec((sys.executable, "-I", "-c", program), tmp_path, env, None)
+    output, code = _collect(child)
+    assert (json.loads(output), code) == ({"key_fd_exists": False}, 0)
+    failed = sup._fork_exec(("/does-not-exist/synthetic-command",), tmp_path, env, None)
+    assert _collect(failed) == (b"", 127)
+
+
+def test_declared_core_requires_watchdog_delivery_and_persisted_mark_is_floor(
+    runtime: sup.Supervisor,
+) -> None:
+    run, logs, state = runtime.run_dir, runtime.logs, runtime.state_dir
+    state.write("clock.mark", b"5000000000000")
+    parameters = {
+        "clock": runtime.clock, "keys": runtime.keys, "run": run, "logs": logs,
+        "state": state, "heartbeat": runtime.heartbeat, "build_utc_ns": 1000 * NS,
+    }
+    with pytest.raises(sup.SupervisorError, match="watchdog"):
+        sup.Supervisor(
+            [row.spec for row in runtime.services.values()],
+            **parameters, watchdog_poll_s=None,
+        )
+    standalone = sup.Supervisor(
+        [runtime.services["sshd"].spec],
+        **parameters, watchdog_poll_s=None,
+    )
+    try:
+        assert standalone.gate.floor_ns == 5000 * NS
+        assert not standalone.gate.ready(1000 * NS, 0)
+    finally:
+        standalone.close()
+    state.write("clock.mark", b"+1")
+    with pytest.raises(sup.SupervisorError, match="mark"):
+        sup.Supervisor(
+            [runtime.services["sshd"].spec],
+            **parameters, watchdog_poll_s=None,
+        )

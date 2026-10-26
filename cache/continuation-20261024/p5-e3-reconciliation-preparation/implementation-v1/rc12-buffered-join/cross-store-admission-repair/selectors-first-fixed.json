@@ -1,0 +1,11 @@
+{
+  "selectors": [
+    "tests/unit/recon/test_compare.py::test_rc12_rejected_order_baseline_cannot_borrow_algo_store_admission",
+    "tests/unit/recon/test_compare.py::test_rc12_rejected_algo_baseline_cannot_borrow_order_store_admission",
+    "tests/unit/recon/test_compare.py::test_rc12_applies_later_order_and_preserves_rest_and_native_effects",
+    "tests/unit/recon/test_compare.py::test_rc12_algo_uses_native_reducer_without_fabricated_exchange_time",
+    "tests/unit/recon/test_compare.py::test_rc12_failed_native_query_binding_cannot_supply_a_stream_baseline"
+  ],
+  "case_candidates": 5,
+  "rationale": "All fixture helper sources and exact payloads/classes/IDs/scopes/old assertions unchanged. Normal positive proves ORDER admission/consumption; ALGO positive proves ALGO admission/consumption with original native priority/effects. Rejected single ORDER baseline protects fail-closed path without peer. Two actual failed cross-kind witnesses prove both store discriminators and healthy counterpart reachability. No blanket43/property/E2 replay is requested. Retained43 incl4properties only qualify their previous actual source until ROOT fresh affected5 verdict."
+}

@@ -1,0 +1,169 @@
+{
+  "claim": "175debb022/main42616ec3",
+  "changed_file": "src/trader_domain/recon_model.py",
+  "before_sha256": "4832ebde743c2ca88775d131cd1298f374bea05415919e78531a8abe85675a0b",
+  "after_sha256": "ffc1c057e14bff962f96c1a9f0b67d4c22052aeedbb9ee41e7b96a798ca71524",
+  "changed_definitions_only": [
+    "_BufferJoin.__init__",
+    "_BufferJoin.seed_algos",
+    "_BufferJoin.seed_orders",
+    "_event_after_base"
+  ],
+  "all_other_function_AST_exact": 124,
+  "whole_module_inverse_bytes_exact": true,
+  "global_imports_classes_nonchanged_source_bytes_exact_by_inverse": true,
+  "prod_delta": "Admission set key gains native OrderStore. Successful ORDER seed inserts ORDER+binding; successful ALGO seed inserts ALGO+binding. Consumption derives store from the exact validated OrderStreamSnapshot/AlgoStreamSnapshot class, never CID role text. All native reducer calls, timestamp/cut policy/fill logic/strict validation remain unchanged. Overall unresolved still carries no authority.",
+  "other_owned5_HELD": [
+    {
+      "path": "tests/unit/recon/test_compare.py",
+      "sha256": "8e63ff2a12ef70737ff9c125c8249043618259dc7f15fa44811e87a3eb641cb6"
+    },
+    {
+      "path": "tests/unit/recon/test_reconcile_properties.py",
+      "sha256": "457b1a70cf97876ef0a11847a132d7f68c0cfa3b0d1e998d3720c6bf8116aa7c"
+    },
+    {
+      "path": "tests/unit/recon/__init__.py",
+      "sha256": "65554370006609c399574bfcbfb79fbddbf78506d05dd165272a380e19506f8f"
+    },
+    {
+      "path": "tests/unit/recon/test_decisions.py",
+      "sha256": "8af46badce95723924ca26a8dc2c393978555f573fcdcb5ae9819cd65049c247"
+    },
+    {
+      "path": "tests/unit/recon/test_quarantine.py",
+      "sha256": "d57cfbb500dccc15045759e1d751eb76fd01b47570946b1788e4feacb1956f8a"
+    }
+  ],
+  "protected14_HELD": [
+    {
+      "path": "src/trader_domain/exec_machine.py",
+      "sha256": "5c7e6d3b21256fb575ab081629ddb8b8bd4c85f136124ff7f1262d8dd733ec27",
+      "actual_sha256": "5c7e6d3b21256fb575ab081629ddb8b8bd4c85f136124ff7f1262d8dd733ec27",
+      "match": true
+    },
+    {
+      "path": "src/trader_domain/exec_plan.py",
+      "sha256": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e",
+      "actual_sha256": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e",
+      "match": true
+    },
+    {
+      "path": "src/trader_domain/venue_models.py",
+      "sha256": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985",
+      "actual_sha256": "97bae23c6e85dd6c3085a93f1bcb26a2233f6fe40f681d4f7dc417311882e985",
+      "match": true
+    },
+    {
+      "path": "src/trader_domain/venue_ports.py",
+      "sha256": "dfa4bcaee343214cdb55a7d5187ef6ec046aea078972cd26079c634372aa9466",
+      "actual_sha256": "dfa4bcaee343214cdb55a7d5187ef6ec046aea078972cd26079c634372aa9466",
+      "match": true
+    },
+    {
+      "path": "src/trader_domain/exec_ids.py",
+      "sha256": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945",
+      "actual_sha256": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945",
+      "match": true
+    },
+    {
+      "path": "src/trader_domain/risk_inputs.py",
+      "sha256": "18fef05a79c89d6336079af7cdce2fd05cb6d8e85a34fe99d990175a3fa73462",
+      "actual_sha256": "18fef05a79c89d6336079af7cdce2fd05cb6d8e85a34fe99d990175a3fa73462",
+      "match": true
+    },
+    {
+      "path": "src/trader_domain/risk_ports.py",
+      "sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+      "actual_sha256": "fd4fa64428a7ead5bf363df196937dab7edad4b7b0704a9b357537de9bca1b95",
+      "match": true
+    },
+    {
+      "path": "src/trader_domain/risk_reservations.py",
+      "sha256": "caf64bd7d89523d322c04ab76a2a95206eca53114fd69f02a466eaa4a8dc6d89",
+      "actual_sha256": "caf64bd7d89523d322c04ab76a2a95206eca53114fd69f02a466eaa4a8dc6d89",
+      "match": true
+    },
+    {
+      "path": "src/trader_domain/venue_keys.py",
+      "sha256": "1f465c80a276ba070284b5f9f80a0e906253c471bf03e35ade26545d86d21f26",
+      "actual_sha256": "1f465c80a276ba070284b5f9f80a0e906253c471bf03e35ade26545d86d21f26",
+      "match": true
+    },
+    {
+      "path": "src/trader_domain/risk_money.py",
+      "sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+      "actual_sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7",
+      "match": true
+    },
+    {
+      "path": "src/trader_domain/risk_codes.py",
+      "sha256": "0d8cd710af0148e2caa97f0eadf5556fc89aef1cea53dd0fcee7c6e9a89c8c4d",
+      "actual_sha256": "0d8cd710af0148e2caa97f0eadf5556fc89aef1cea53dd0fcee7c6e9a89c8c4d",
+      "match": true
+    },
+    {
+      "path": "src/trader_domain/outcomes.py",
+      "sha256": "4d891f64acda2d171994a9b00ee34ca43abf4c5be95617c88db7c8c6b5580985",
+      "actual_sha256": "4d891f64acda2d171994a9b00ee34ca43abf4c5be95617c88db7c8c6b5580985",
+      "match": true
+    },
+    {
+      "path": "src/trader_domain/guard_wire.py",
+      "sha256": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654",
+      "actual_sha256": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654",
+      "match": true
+    },
+    {
+      "path": "src/trader_domain/user_events.py",
+      "sha256": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f",
+      "actual_sha256": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f",
+      "match": true
+    }
+  ],
+  "effective_fixture_codec_input_pins_HELD": [
+    {
+      "path": "tests/unit/execution/test_order_table.py",
+      "sha256": "8e039e6511fc0ce508cb032f01fa36233484f5f7462d5211d1e026bdb30af380"
+    },
+    {
+      "path": "tests/unit/execution/test_algo_table.py",
+      "sha256": "6b6fe36aead105919a5f5effa0c6c99ced33da5560b3421243e334c1430f1f89"
+    },
+    {
+      "path": "tests/unit/execution/test_venue_models.py",
+      "sha256": "ef6baa424060e81a40787b15cd106fa4c80c00fe39bb9ceaf51837742bfbd35e"
+    },
+    {
+      "path": "tests/unit/execution/test_user_events.py",
+      "sha256": "ceabcfd53418e59a5ffc692a4346fad73718e1e63a1485ce920d08692af2d71a"
+    },
+    {
+      "path": "tests/unit/venues/test_venue_keys.py",
+      "sha256": "8fd0f475ab3013376ab99e9cd724d698b1f1c9f4e205829950b22929bf44aef7"
+    },
+    {
+      "path": "src/trader_domain/canonical_json.py",
+      "sha256": "821594563be4401daeb7af37aa4330a38fab4d652c40e8b0da1c28b4d3ac38e9"
+    },
+    {
+      "path": "src/trader_domain/contract_family.py",
+      "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631"
+    },
+    {
+      "path": "src/trader_domain/exchange_models.py",
+      "sha256": "440ff6013eef32f08274a55e3d96cd96ec80de43069ea73025b9de9fad67aabe"
+    }
+  ],
+  "actual_baseline": "ROOT8c5fa6aab/1439/2924 FIRST4 actual2correctedfixturePASS+2genuinecross-kindrecord/effectFAIL raw0d462c0d9696d240e0cf6ce6329b04b90a28d3d87a8e1a1c8dd3fcfb4265c42b retained, not upgraded before fixednative. Independentd70f causalfindingconfirmed.",
+  "first_fixed_selectors": [
+    "tests/unit/recon/test_compare.py::test_rc12_rejected_order_baseline_cannot_borrow_algo_store_admission",
+    "tests/unit/recon/test_compare.py::test_rc12_rejected_algo_baseline_cannot_borrow_order_store_admission",
+    "tests/unit/recon/test_compare.py::test_rc12_applies_later_order_and_preserves_rest_and_native_effects",
+    "tests/unit/recon/test_compare.py::test_rc12_algo_uses_native_reducer_without_fabricated_exchange_time",
+    "tests/unit/recon/test_compare.py::test_rc12_failed_native_query_binding_cannot_supply_a_stream_baseline"
+  ],
+  "case_candidates": 5,
+  "effective_input_qualification": "All fixture helper sources and exact payloads/classes/IDs/scopes/old assertions unchanged. Normal positive proves ORDER admission/consumption; ALGO positive proves ALGO admission/consumption with original native priority/effects. Rejected single ORDER baseline protects fail-closed path without peer. Two actual failed cross-kind witnesses prove both store discriminators and healthy counterpart reachability. No blanket43/property/E2 replay is requested. Retained43 incl4properties only qualify their previous actual source until ROOT fresh affected5 verdict.",
+  "native_runs_by_author": 0
+}

@@ -1,0 +1,19 @@
+{
+  "head": "4ed304b7414e6b47edf96b7598b402fec08c1b22",
+  "command": [
+    "C:\\Python314\\python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\linux-archives\\P6-CONTROLS-L10-COUNTERS-BASELINE-SOURCE\\source\\scripts\\linux_gate.py",
+    "pytest",
+    "--leg",
+    "B",
+    "--label",
+    "P6-CONTROLS104-L10NEW6-CAUSAL",
+    "--",
+    "tests/unit/deploy/test_container_checks.py",
+    "tests/unit/deploy/test_bundle.py::test_zip_member_payload_reads_must_have_an_actual_bound",
+    "tests/unit/deploy/test_bundle.py::test_small_deflate_cannot_hide_actual_payload_behind_a_one_byte_declaration",
+    "tests/unit/deploy/test_bundle.py::test_project_backend_path_override_is_refused_before_any_backend_execution",
+    "tests/unit/deploy/test_bundle.py::test_project_direct_requirement_must_be_present_at_its_version_in_lock"
+  ]
+}

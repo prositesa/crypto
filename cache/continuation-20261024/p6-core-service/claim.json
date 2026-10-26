@@ -39,7 +39,7 @@
   ],
   "source_ownership": {
     "e2_integrated_review": "Existing18 diagnostics->new18 static implementations +18 old static wrappers +all10actualadminconsumers; ONLY imported target spellings and wrappers, preserve normalized implementation AST; no metadata/Git/docs. tests/unit/marketcheck/test_runner.py ONLY exact monkeypatch target string correction.",
-    "ROOT": "service __init__/__main__/app/selfcheck and lifecycle tests; all architecture tables/metadata/contracts/exact pin migrations; Git/HANDOFF/native. Config/evidence7 delegated exclusively e1_contract_spotcheck",
+    "ROOT": "service/__init__.py; tests/architecture/rules/scope.py,test_tripwires.py,test_import_contracts.py/exact contract metadata; tests/unit/marketcheck/test_static_rules.py corrected actual-owner scan and diagnostics-only frontier; Git/HANDOFF/native/perf coordination. App6 delegated E2 after frozen47 delivery.",
     "e1_guard_final_review": [
       "src/trader_domain/health_wire.py",
       "src/trader/sys/service/server.py",
@@ -55,6 +55,14 @@
       "tests/unit/config/test_deferred_keys.py",
       "tests/unit/config/test_service_keys.py",
       "docs/evidence/step-1b/config-deferred-keys-and-bounds.md"
+    ],
+    "e2_integrated_review_lifetime": [
+      "src/trader/sys/service/__main__.py",
+      "src/trader/sys/service/app.py",
+      "src/trader/sys/service/selfcheck.py",
+      "tests/unit/service/test_app.py",
+      "tests/unit/service/test_selfcheck.py",
+      "tests/integration/service/test_lifecycle.py"
     ]
   },
   "security": "Linux own COREvault state-only/public MarketHub/read-only health/market IPC0,1002,1003; no Signer, no ExecEngine, no fake RootPolicy or providerready; real production signedpolicy/brain listener remain separate",

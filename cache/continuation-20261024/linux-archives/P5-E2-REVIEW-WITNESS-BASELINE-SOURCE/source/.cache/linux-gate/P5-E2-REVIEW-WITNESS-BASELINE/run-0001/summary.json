@@ -1,0 +1,168 @@
+{
+ "label": "P5-E2-REVIEW-WITNESS-BASELINE",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/execution/test_intent_table.py::test_reducing_verdict_authorizes_only_native_safety_algo[opening]",
+  "failed: tests/unit/execution/test_trade_table.py::test_current_protection_uncertainty_rearms_original_deadline[read_503]",
+  "failed: tests/unit/execution/test_trade_table.py::test_current_protection_uncertainty_rearms_original_deadline[uncertain]",
+  "failed: tests/unit/execution/test_trade_table.py::test_current_protection_uncertainty_rearms_original_deadline[move]",
+  "failed: tests/unit/execution/test_trade_table.py::test_opposite_position_cannot_verify_this_trade_direction[BUY]",
+  "failed: tests/unit/execution/test_trade_table.py::test_opposite_position_cannot_verify_this_trade_direction[SELL]",
+  "failed: tests/unit/execution/test_trade_table.py::test_quantity_cover_counts_native_stop_identity_once[duplicate_native_stop]",
+  "failed: tests/unit/execution/test_plan.py::test_resting_entry_can_wait_inside_the_opposite_quote[GTX-BUY]",
+  "failed: tests/unit/execution/test_plan.py::test_resting_entry_can_wait_inside_the_opposite_quote[GTX-SELL]",
+  "failed: tests/unit/execution/test_plan.py::test_resting_entry_can_wait_inside_the_opposite_quote[GTC-BUY]",
+  "failed: tests/unit/execution/test_plan.py::test_resting_entry_can_wait_inside_the_opposite_quote[GTC-SELL]"
+ ],
+ "started_utc": "2026-10-26T00:57:31.799766+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 112544,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 22.6,
+   "tail": "{\"files\": 1335, \"directories\": 139, \"skipped\": 0}",
+   "files": 1335,
+   "directories": 139,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 3.4,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 11,
+     "passed": 10
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/execution/test_intent_table.py::test_reducing_verdict_authorizes_only_native_safety_algo[opening]",
+      "kind": "failed",
+      "fingerprint": "03187becef8693e72dd03c804434c501e1a4c936bfe1c33ef99ee35ef8e13884",
+      "lines": [
+       "E           AssertionError: assert <IntentState.DISPATCHED: 'DISPATCHED'> is <IntentState.REJECTED: 'REJECTED'>",
+       "E            +  where <IntentState.DISPATCHED: 'DISPATCHED'> = IntentRecord(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, origin=<GateO",
+       "E            +  and   <IntentState.REJECTED: 'REJECTED'> = <enum 'IntentState'>.REJECTED",
+       "E            +    where <enum 'IntentState'> = m.IntentState"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_trade_table.py::test_current_protection_uncertainty_rearms_original_deadline[read_503]",
+      "kind": "failed",
+      "fingerprint": "138d15602424ac3a793aaa46c1d98997b461b99d18f217baedc1661bc5bfbb04",
+      "lines": [
+       "E       AssertionError: assert <TradeEffectKind.PROTECTION_MISSING: 'PROTECTION_MISSING'> in ()",
+       "E        +  where <TradeEffectKind.PROTECTION_MISSING: 'PROTECTION_MISSING'> = <enum 'TradeEffectKind'>.PROTECTION_MISSING",
+       "E        +    where <enum 'TradeEffectKind'> = m.TradeEffectKind"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_trade_table.py::test_current_protection_uncertainty_rearms_original_deadline[uncertain]",
+      "kind": "failed",
+      "fingerprint": "138d15602424ac3a793aaa46c1d98997b461b99d18f217baedc1661bc5bfbb04",
+      "lines": [
+       "E       AssertionError: assert <TradeEffectKind.PROTECTION_MISSING: 'PROTECTION_MISSING'> in ()",
+       "E        +  where <TradeEffectKind.PROTECTION_MISSING: 'PROTECTION_MISSING'> = <enum 'TradeEffectKind'>.PROTECTION_MISSING",
+       "E        +    where <enum 'TradeEffectKind'> = m.TradeEffectKind"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_trade_table.py::test_current_protection_uncertainty_rearms_original_deadline[move]",
+      "kind": "failed",
+      "fingerprint": "138d15602424ac3a793aaa46c1d98997b461b99d18f217baedc1661bc5bfbb04",
+      "lines": [
+       "E       AssertionError: assert <TradeEffectKind.PROTECTION_MISSING: 'PROTECTION_MISSING'> in ()",
+       "E        +  where <TradeEffectKind.PROTECTION_MISSING: 'PROTECTION_MISSING'> = <enum 'TradeEffectKind'>.PROTECTION_MISSING",
+       "E        +    where <enum 'TradeEffectKind'> = m.TradeEffectKind"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_trade_table.py::test_opposite_position_cannot_verify_this_trade_direction[BUY]",
+      "kind": "failed",
+      "fingerprint": "760cb7dce86f61d3c20abebab7ebbbb67ede3a98e5b11a108e2c468c096eddfc",
+      "lines": [
+       "E       AssertionError: assert <TradeState.OPEN_PROTECTED: 'OPEN_PROTECTED'> is not <TradeState.OPEN_PROTECTED: 'OPEN_PROTECTED'>",
+       "E        +  where <TradeState.OPEN_PROTECTED: 'OPEN_PROTECTED'> = TradeRecord(trade_id='trd_00000000000000000000000000', scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, state=<TradeS",
+       "E        +  and   <TradeState.OPEN_PROTECTED: 'OPEN_PROTECTED'> = <enum 'TradeState'>.OPEN_PROTECTED",
+       "E        +    where <enum 'TradeState'> = m.TradeState"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_trade_table.py::test_opposite_position_cannot_verify_this_trade_direction[SELL]",
+      "kind": "failed",
+      "fingerprint": "805a1cde20e9e01ff86b9b24c05f5cc4dcf01d46275787e8a03243f95d067f5d",
+      "lines": [
+       "E       AssertionError: assert <TradeState.OPEN_PROTECTED: 'OPEN_PROTECTED'> is not <TradeState.OPEN_PROTECTED: 'OPEN_PROTECTED'>",
+       "E        +  where <TradeState.OPEN_PROTECTED: 'OPEN_PROTECTED'> = TradeRecord(trade_id='trd_00000000000000000000000000', scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, state=<TradeS",
+       "E        +  and   <TradeState.OPEN_PROTECTED: 'OPEN_PROTECTED'> = <enum 'TradeState'>.OPEN_PROTECTED",
+       "E        +    where <enum 'TradeState'> = m.TradeState"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_trade_table.py::test_quantity_cover_counts_native_stop_identity_once[duplicate_native_stop]",
+      "kind": "failed",
+      "fingerprint": "8563c6114c5dae6c13e661704bb279ca5b26e88593cae17c48c97b45945e91f2",
+      "lines": [
+       "E           AssertionError: assert <TradeState.OPEN_PROTECTED: 'OPEN_PROTECTED'> is <TradeState.OPEN_UNPROTECTED: 'OPEN_UNPROTECTED'>",
+       "E            +  where <TradeState.OPEN_PROTECTED: 'OPEN_PROTECTED'> = TradeRecord(trade_id='trd_00000000000000000000000000', scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, state=<Tr",
+       "E            +  and   <TradeState.OPEN_UNPROTECTED: 'OPEN_UNPROTECTED'> = <enum 'TradeState'>.OPEN_UNPROTECTED",
+       "E            +    where <enum 'TradeState'> = m.TradeState"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_plan.py::test_resting_entry_can_wait_inside_the_opposite_quote[GTX-BUY]",
+      "kind": "failed",
+      "fingerprint": "caf800a4d40ae8a6d297c1035d89cb0142c0ac7c862424a267834b85a2ece94d",
+      "lines": [
+       "E       AssertionError: assert False",
+       "E        +  where False = isinstance(Refusal(code=<RiskCode.EXCESSIVE_SLIPPAGE: 'NTC.EXCESSIVE_SLIPPAGE'>), <class 'trader_domain.exec_plan.DispatchPlan'>)",
+       "E        +    where <class 'trader_domain.exec_plan.DispatchPlan'> = plan.DispatchPlan"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_plan.py::test_resting_entry_can_wait_inside_the_opposite_quote[GTX-SELL]",
+      "kind": "failed",
+      "fingerprint": "caf800a4d40ae8a6d297c1035d89cb0142c0ac7c862424a267834b85a2ece94d",
+      "lines": [
+       "E       AssertionError: assert False",
+       "E        +  where False = isinstance(Refusal(code=<RiskCode.EXCESSIVE_SLIPPAGE: 'NTC.EXCESSIVE_SLIPPAGE'>), <class 'trader_domain.exec_plan.DispatchPlan'>)",
+       "E        +    where <class 'trader_domain.exec_plan.DispatchPlan'> = plan.DispatchPlan"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_plan.py::test_resting_entry_can_wait_inside_the_opposite_quote[GTC-BUY]",
+      "kind": "failed",
+      "fingerprint": "caf800a4d40ae8a6d297c1035d89cb0142c0ac7c862424a267834b85a2ece94d",
+      "lines": [
+       "E       AssertionError: assert False",
+       "E        +  where False = isinstance(Refusal(code=<RiskCode.EXCESSIVE_SLIPPAGE: 'NTC.EXCESSIVE_SLIPPAGE'>), <class 'trader_domain.exec_plan.DispatchPlan'>)",
+       "E        +    where <class 'trader_domain.exec_plan.DispatchPlan'> = plan.DispatchPlan"
+      ]
+     },
+     {
+      "id": "tests/unit/execution/test_plan.py::test_resting_entry_can_wait_inside_the_opposite_quote[GTC-SELL]",
+      "kind": "failed",
+      "fingerprint": "caf800a4d40ae8a6d297c1035d89cb0142c0ac7c862424a267834b85a2ece94d",
+      "lines": [
+       "E       AssertionError: assert False",
+       "E        +  where False = isinstance(Refusal(code=<RiskCode.EXCESSIVE_SLIPPAGE: 'NTC.EXCESSIVE_SLIPPAGE'>), <class 'trader_domain.exec_plan.DispatchPlan'>)",
+       "E        +    where <class 'trader_domain.exec_plan.DispatchPlan'> = plan.DispatchPlan"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

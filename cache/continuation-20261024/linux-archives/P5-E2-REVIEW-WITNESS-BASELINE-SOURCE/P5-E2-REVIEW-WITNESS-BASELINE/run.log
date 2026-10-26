@@ -1,0 +1,487 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/execution/test_intent_table.py::test_unknown_primary_keeps_intent_dispatched_and_reservation_frozen tests/unit/execution/test_intent_table.py::test_positive_fill_cannot_complete_without_verified_protection_query tests/unit/execution/test_intent_table.py::test_zero_fill_failed_primary_is_failed_not_completed[REJECTED] tests/unit/execution/test_intent_table.py::test_zero_fill_failed_primary_is_failed_not_completed[ABSENT] tests/unit/execution/test_intent_table.py::test_completed_requires_matching_terminal_query_and_current_verified_cover tests/unit/execution/test_plan.py::test_system_intent_binds_existing_native_ids_and_never_mints_risk_approval tests/unit/execution/test_plan.py::test_protection_plan_uses_actual_position_and_unique_owned_fills tests/unit/execution/test_intent_table.py::test_reducing_verdict_authorizes_only_native_safety_algo tests/unit/execution/test_trade_table.py::test_current_protection_uncertainty_rearms_original_deadline tests/unit/execution/test_trade_table.py::test_opposite_position_cannot_verify_this_trade_direction tests/unit/execution/test_trade_table.py::test_quantity_cover_counts_native_stop_identity_once tests/unit/execution/test_plan.py::test_resting_entry_can_wait_inside_the_opposite_quote
+.......F..FFFFFF.FFFF                                                    [100%]
+=================================== FAILURES ===================================
+______ test_reducing_verdict_authorizes_only_native_safety_algo[opening] _______
+
+shape = 'opening'
+
+    @pytest.mark.parametrize("shape", ["opening", "reduce_only", "whole_position"])
+    def test_reducing_verdict_authorizes_only_native_safety_algo(shape: str) -> None:
+        own = received()
+        verdict = make_verdict(
+            effect=IntentEffect.RISK_REDUCING,
+            approved_quantity=None,
+            approved_notional_usd=None,
+            approved_notional_fraction=None,
+            effective_leverage=None,
+            margin_type=None,
+            margin_asset=None,
+            max_loss_fraction=None,
+            worst_case_loss_r=None,
+            risk_reward_net=None,
+            liq_price_estimate=None,
+            liq_distance_fraction=None,
+            liq_required_fraction=None,
+            cvar_contribution_fraction=None,
+            valid_until_utc_ns=None,
+            reservation_id=None,
+        )
+        ready, _ = m.intent_step(own, m.IntentDecisionEvidence(own.created_utc_ns, verdict, None))
+        native = dispatch().protection.stop
+        assert native.envelope is not None
+        request = AlgoRequest.model_validate(
+            native.model_copy(
+                update={
+                    "envelope": replace(native.envelope, effect=GateEffect.RISK_REDUCING),
+                    "side": Side.BUY if shape == "opening" else Side.SELL,
+                    "quantity": None if shape == "whole_position" else Decimal(1),
+                    "reduce_only": shape == "reduce_only",
+                    "close_position": shape == "whole_position",
+                }
+            ),
+            strict=True,
+        )
+        changed, effects = m.intent_step(
+            ready,
+            m.IntentDispatchEvidence(
+                own.created_utc_ns + 1, own.created_utc_ns + 1, 5_000_000_000, verdict, request
+            ),
+        )
+        if shape == "opening":
+>           assert changed.state is m.IntentState.REJECTED
+E           AssertionError: assert <IntentState.DISPATCHED: 'DISPATCHED'> is <IntentState.REJECTED: 'REJECTED'>
+E            +  where <IntentState.DISPATCHED: 'DISPATCHED'> = IntentRecord(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, origin=<GateOrigin.MANUAL: 'MANUAL'>, created_utc_ns=1791619200000000000, ttl_ns=60000000000, state=<IntentState.DISPATCHED: 'DISPATCHED'>, verdict=RiskVerdict(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.APPROVED: 'APPROVED'>, reason_codes=(), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(LimitUse(code=<RiskCode.LIMIT_RISK_PER_TRADE: 'RISK.LIMIT_RISK_PER_TRADE'>, used=Decimal('0.0038'), limit=Decimal('0.005'), headroom_after=Decimal('0.0012'), binding_scope=None),), limit_set_hash='b389a7b9c45a2c3108c2a80edce9585d1b30f8320709da47f1172238ad03e459', limit_set_status=<LimitSetStatus.REGISTRY_DEFAULT: 'REGISTRY_DEFAULT'>, valid_until_utc_ns=None, inputs_hash='b6207d37cb3c31d10036c0f2305064cde7088b1b713f35db91008c77f1af4463', derived_hash='63e10e66d97cdc900bc4fcc3d0e948297df2eddbec835fd8581f463615454f99', engine_version='0.4.0', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=None), approval=None, dispatch_keys=(DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PROTECT_STOP: 'PROTECT_STOP'>, attempt=0, slice=0),), request=AlgoRequest(scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), dispatch_key=DispatchKey(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', purpose=<DispatchPurpose.PROTECT_STOP: 'PROTECT_STOP'>, attempt=0, slice=0), envelope=GateEnvelope(origin=<GateOrigin.MANUAL: 'MANUAL'>, effect=<GateEffect.RISK_REDUCING: 'RISK_REDUCING'>, reference_symbol='BTC', authority_ref=None, authority_kind=None, declared_stop=Decimal('81518.60'), worst_entry_price=Decimal('82760.00'), target_leverage=2, margin_type=<MarginMode.ISOLATED: 'ISOLATED'>, ceiling_set_sha256='aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', guard_facts_sha256='bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', facts_seq=7, mark_event_ms=123, bracket_sha256='cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc'), client_id='stpP0006NS80VFXXV3X35FMW12EWW2ZM', side=<Side.BUY: 'BUY'>, stp=<StpMode.EXPIRE_MAKER: 'EXPIRE_MAKER'>, resp_type=<RespType.ACK: 'ACK'>, algo_type=<OrderType.STOP_MARKET: 'STOP_MARKET'>, quantity=Decimal('1'), trigger_price=Decimal('81518.60'), limit_price=None, tif=None, good_till_date_ms=None, working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, reduce_only=False, close_position=False, price_protect=False, callback_rate=None, activation_price=None), protected_quantity=Decimal('0')).state
+E            +  and   <IntentState.REJECTED: 'REJECTED'> = <enum 'IntentState'>.REJECTED
+E            +    where <enum 'IntentState'> = m.IntentState
+
+tests/unit/execution/test_intent_table.py:348: AssertionError
+____ test_current_protection_uncertainty_rearms_original_deadline[read_503] ____
+
+change = 'read_503'
+
+    @pytest.mark.parametrize("change", ["read_503", "uncertain", "move"])
+    def test_current_protection_uncertainty_rearms_original_deadline(change: str) -> None:
+        own = trade(m.TradeState.OPEN_UNPROTECTED)
+        verified, _ = m.trade_step(own, m.TradeReconcileEvidence(proof(own), None, None))
+        assert verified.state is m.TradeState.OPEN_PROTECTED
+        assert verified.protection_verified_mono_ns == NOW + 1
+        if change == "read_503":
+            facts = proof(verified, now=NOW + 2)
+            failed = replace(
+                facts,
+                position=replace(
+                    facts.position, result=VenueResult(classify_read_outcome(http_status=503), None)
+                ),
+            )
+            evidence: m.TradeEvidence = m.TradeReconcileEvidence(failed, None, None)
+        elif change == "uncertain":
+            evidence = m.TradeCommandEvidence(m.TradeAction.UNCERTAIN, None, NOW + 2, None)
+        else:
+            native = algo.record().request
+            tighter = type(native).model_validate(
+                native.model_copy(update={"trigger_price": D(95)}), strict=True
+            )
+            evidence = m.TradeCommandEvidence(m.TradeAction.ADJUST, tighter, NOW + 2, None)
+        changed, _ = m.trade_step(verified, evidence)
+        assert changed.protection_deadline_mono_ns == DEADLINE
+        _, effects = m.trade_step(changed, m.TimerEvidence(DEADLINE))
+>       assert m.TradeEffectKind.PROTECTION_MISSING in effects
+E       AssertionError: assert <TradeEffectKind.PROTECTION_MISSING: 'PROTECTION_MISSING'> in ()
+E        +  where <TradeEffectKind.PROTECTION_MISSING: 'PROTECTION_MISSING'> = <enum 'TradeEffectKind'>.PROTECTION_MISSING
+E        +    where <enum 'TradeEffectKind'> = m.TradeEffectKind
+
+tests/unit/execution/test_trade_table.py:453: AssertionError
+___ test_current_protection_uncertainty_rearms_original_deadline[uncertain] ____
+
+change = 'uncertain'
+
+    @pytest.mark.parametrize("change", ["read_503", "uncertain", "move"])
+    def test_current_protection_uncertainty_rearms_original_deadline(change: str) -> None:
+        own = trade(m.TradeState.OPEN_UNPROTECTED)
+        verified, _ = m.trade_step(own, m.TradeReconcileEvidence(proof(own), None, None))
+        assert verified.state is m.TradeState.OPEN_PROTECTED
+        assert verified.protection_verified_mono_ns == NOW + 1
+        if change == "read_503":
+            facts = proof(verified, now=NOW + 2)
+            failed = replace(
+                facts,
+                position=replace(
+                    facts.position, result=VenueResult(classify_read_outcome(http_status=503), None)
+                ),
+            )
+            evidence: m.TradeEvidence = m.TradeReconcileEvidence(failed, None, None)
+        elif change == "uncertain":
+            evidence = m.TradeCommandEvidence(m.TradeAction.UNCERTAIN, None, NOW + 2, None)
+        else:
+            native = algo.record().request
+            tighter = type(native).model_validate(
+                native.model_copy(update={"trigger_price": D(95)}), strict=True
+            )
+            evidence = m.TradeCommandEvidence(m.TradeAction.ADJUST, tighter, NOW + 2, None)
+        changed, _ = m.trade_step(verified, evidence)
+        assert changed.protection_deadline_mono_ns == DEADLINE
+        _, effects = m.trade_step(changed, m.TimerEvidence(DEADLINE))
+>       assert m.TradeEffectKind.PROTECTION_MISSING in effects
+E       AssertionError: assert <TradeEffectKind.PROTECTION_MISSING: 'PROTECTION_MISSING'> in ()
+E        +  where <TradeEffectKind.PROTECTION_MISSING: 'PROTECTION_MISSING'> = <enum 'TradeEffectKind'>.PROTECTION_MISSING
+E        +    where <enum 'TradeEffectKind'> = m.TradeEffectKind
+
+tests/unit/execution/test_trade_table.py:453: AssertionError
+______ test_current_protection_uncertainty_rearms_original_deadline[move] ______
+
+change = 'move'
+
+    @pytest.mark.parametrize("change", ["read_503", "uncertain", "move"])
+    def test_current_protection_uncertainty_rearms_original_deadline(change: str) -> None:
+        own = trade(m.TradeState.OPEN_UNPROTECTED)
+        verified, _ = m.trade_step(own, m.TradeReconcileEvidence(proof(own), None, None))
+        assert verified.state is m.TradeState.OPEN_PROTECTED
+        assert verified.protection_verified_mono_ns == NOW + 1
+        if change == "read_503":
+            facts = proof(verified, now=NOW + 2)
+            failed = replace(
+                facts,
+                position=replace(
+                    facts.position, result=VenueResult(classify_read_outcome(http_status=503), None)
+                ),
+            )
+            evidence: m.TradeEvidence = m.TradeReconcileEvidence(failed, None, None)
+        elif change == "uncertain":
+            evidence = m.TradeCommandEvidence(m.TradeAction.UNCERTAIN, None, NOW + 2, None)
+        else:
+            native = algo.record().request
+            tighter = type(native).model_validate(
+                native.model_copy(update={"trigger_price": D(95)}), strict=True
+            )
+            evidence = m.TradeCommandEvidence(m.TradeAction.ADJUST, tighter, NOW + 2, None)
+        changed, _ = m.trade_step(verified, evidence)
+        assert changed.protection_deadline_mono_ns == DEADLINE
+        _, effects = m.trade_step(changed, m.TimerEvidence(DEADLINE))
+>       assert m.TradeEffectKind.PROTECTION_MISSING in effects
+E       AssertionError: assert <TradeEffectKind.PROTECTION_MISSING: 'PROTECTION_MISSING'> in ()
+E        +  where <TradeEffectKind.PROTECTION_MISSING: 'PROTECTION_MISSING'> = <enum 'TradeEffectKind'>.PROTECTION_MISSING
+E        +    where <enum 'TradeEffectKind'> = m.TradeEffectKind
+
+tests/unit/execution/test_trade_table.py:453: AssertionError
+________ test_opposite_position_cannot_verify_this_trade_direction[BUY] ________
+
+entry_side = <Side.BUY: 'BUY'>
+
+    @pytest.mark.parametrize("entry_side", [Side.BUY, Side.SELL])
+    def test_opposite_position_cannot_verify_this_trade_direction(entry_side: Side) -> None:
+        trigger = D(90) if entry_side is Side.BUY else D(110)
+        own = replace(
+            trade(m.TradeState.OPEN_UNPROTECTED),
+            entry_side=entry_side,
+            stop=trade().stop.model_copy(update={"trigger_price": trigger}),
+        )
+        facts = proof(own)
+        position = facts.position.result.snapshot
+        assert position is not None
+        opposite = type(position).model_validate(
+            position.model_copy(
+                update={
+                    "signed_quantity": D(-2) if entry_side is Side.BUY else D(2),
+                    "mark_price": D(80) if entry_side is Side.BUY else D(120),
+                    "liquidation_price": D(100) if entry_side is Side.BUY else D(80),
+                }
+            ),
+            strict=True,
+        )
+        assert facts.algos.result.snapshot is not None
+        native = facts.algos.result.snapshot[0]
+        stop = type(native).model_validate(
+            native.model_copy(
+                update={
+                    "side": Side.BUY if entry_side is Side.BUY else Side.SELL,
+                    "trigger_price": trigger,
+                }
+            ),
+            strict=True,
+        )
+        observed = replace(
+            facts,
+            ledger_quantity=opposite.signed_quantity,
+            position=replace(
+                facts.position, result=VenueResult(classify_read_outcome(http_status=200), opposite)
+            ),
+            algos=replace(
+                facts.algos, result=VenueResult(classify_read_outcome(http_status=200), (stop,))
+            ),
+        )
+        changed, effects = m.trade_step(own, m.TradeReconcileEvidence(observed, None, None))
+>       assert changed.state is not m.TradeState.OPEN_PROTECTED
+E       AssertionError: assert <TradeState.OPEN_PROTECTED: 'OPEN_PROTECTED'> is not <TradeState.OPEN_PROTECTED: 'OPEN_PROTECTED'>
+E        +  where <TradeState.OPEN_PROTECTED: 'OPEN_PROTECTED'> = TradeRecord(trade_id='trd_00000000000000000000000000', scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, state=<TradeState.OPEN_PROTECTED: 'OPEN_PROTECTED'>, entry_client_id='entL0000000000000000000000000000', entry_client_ids=('entL0000000000000000000000000000',), entry_side=<Side.BUY: 'BUY'>, reference_price=Decimal('100'), stop=StopPlan(order_type='STOP_MARKET', trigger_price=Decimal('90'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, close_position=True, quantity=None), filled_quantity=Decimal('2'), fill_ids=(), first_fill_mono_ns=10000, protection_deadline_mono_ns=20000, protection_verified_mono_ns=10001, last_reconcile_mono_ns=10001, closing_client_id=None, closing_order_id=None, entry_to_stop_window_ns=1, slippage_bps=None, verification_latency_ns=1).state
+E        +  and   <TradeState.OPEN_PROTECTED: 'OPEN_PROTECTED'> = <enum 'TradeState'>.OPEN_PROTECTED
+E        +    where <enum 'TradeState'> = m.TradeState
+
+tests/unit/execution/test_trade_table.py:422: AssertionError
+_______ test_opposite_position_cannot_verify_this_trade_direction[SELL] ________
+
+entry_side = <Side.SELL: 'SELL'>
+
+    @pytest.mark.parametrize("entry_side", [Side.BUY, Side.SELL])
+    def test_opposite_position_cannot_verify_this_trade_direction(entry_side: Side) -> None:
+        trigger = D(90) if entry_side is Side.BUY else D(110)
+        own = replace(
+            trade(m.TradeState.OPEN_UNPROTECTED),
+            entry_side=entry_side,
+            stop=trade().stop.model_copy(update={"trigger_price": trigger}),
+        )
+        facts = proof(own)
+        position = facts.position.result.snapshot
+        assert position is not None
+        opposite = type(position).model_validate(
+            position.model_copy(
+                update={
+                    "signed_quantity": D(-2) if entry_side is Side.BUY else D(2),
+                    "mark_price": D(80) if entry_side is Side.BUY else D(120),
+                    "liquidation_price": D(100) if entry_side is Side.BUY else D(80),
+                }
+            ),
+            strict=True,
+        )
+        assert facts.algos.result.snapshot is not None
+        native = facts.algos.result.snapshot[0]
+        stop = type(native).model_validate(
+            native.model_copy(
+                update={
+                    "side": Side.BUY if entry_side is Side.BUY else Side.SELL,
+                    "trigger_price": trigger,
+                }
+            ),
+            strict=True,
+        )
+        observed = replace(
+            facts,
+            ledger_quantity=opposite.signed_quantity,
+            position=replace(
+                facts.position, result=VenueResult(classify_read_outcome(http_status=200), opposite)
+            ),
+            algos=replace(
+                facts.algos, result=VenueResult(classify_read_outcome(http_status=200), (stop,))
+            ),
+        )
+        changed, effects = m.trade_step(own, m.TradeReconcileEvidence(observed, None, None))
+>       assert changed.state is not m.TradeState.OPEN_PROTECTED
+E       AssertionError: assert <TradeState.OPEN_PROTECTED: 'OPEN_PROTECTED'> is not <TradeState.OPEN_PROTECTED: 'OPEN_PROTECTED'>
+E        +  where <TradeState.OPEN_PROTECTED: 'OPEN_PROTECTED'> = TradeRecord(trade_id='trd_00000000000000000000000000', scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, state=<TradeState.OPEN_PROTECTED: 'OPEN_PROTECTED'>, entry_client_id='entL0000000000000000000000000000', entry_client_ids=('entL0000000000000000000000000000',), entry_side=<Side.SELL: 'SELL'>, reference_price=Decimal('100'), stop=StopPlan(order_type='STOP_MARKET', trigger_price=Decimal('110'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, close_position=True, quantity=None), filled_quantity=Decimal('2'), fill_ids=(), first_fill_mono_ns=10000, protection_deadline_mono_ns=20000, protection_verified_mono_ns=10001, last_reconcile_mono_ns=10001, closing_client_id=None, closing_order_id=None, entry_to_stop_window_ns=1, slippage_bps=None, verification_latency_ns=1).state
+E        +  and   <TradeState.OPEN_PROTECTED: 'OPEN_PROTECTED'> = <enum 'TradeState'>.OPEN_PROTECTED
+E        +    where <enum 'TradeState'> = m.TradeState
+
+tests/unit/execution/test_trade_table.py:422: AssertionError
+_ test_quantity_cover_counts_native_stop_identity_once[duplicate_native_stop] __
+
+distinct = False
+
+    @pytest.mark.parametrize(
+        "distinct", [False, True], ids=["duplicate_native_stop", "two_native_stops"]
+    )
+    def test_quantity_cover_counts_native_stop_identity_once(distinct: bool) -> None:
+        own = trade(m.TradeState.OPEN_UNPROTECTED)
+        facts = proof(own)
+        assert facts.algos.result.snapshot is not None
+        native = facts.algos.result.snapshot[0]
+        first = type(native).model_validate(
+            native.model_copy(update={"quantity": D(1), "reduce_only": True, "close_position": False}),
+            strict=True,
+        )
+        second = (
+            type(native).model_validate(
+                first.model_copy(
+                    update={"algo_id": "second-native-stop", "client_id": "stpL00" + "2" * 26}
+                ),
+                strict=True,
+            )
+            if distinct
+            else first
+        )
+        observed = replace(
+            facts,
+            algos=replace(
+                facts.algos, result=VenueResult(classify_read_outcome(http_status=200), (first, second))
+            ),
+        )
+        changed, effects = m.trade_step(own, m.TradeReconcileEvidence(observed, None, None))
+        if distinct:
+            assert changed.state is m.TradeState.OPEN_PROTECTED
+            assert effects == ()
+        else:
+>           assert changed.state is m.TradeState.OPEN_UNPROTECTED
+E           AssertionError: assert <TradeState.OPEN_PROTECTED: 'OPEN_PROTECTED'> is <TradeState.OPEN_UNPROTECTED: 'OPEN_UNPROTECTED'>
+E            +  where <TradeState.OPEN_PROTECTED: 'OPEN_PROTECTED'> = TradeRecord(trade_id='trd_00000000000000000000000000', scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, state=<TradeState.OPEN_PROTECTED: 'OPEN_PROTECTED'>, entry_client_id='entL0000000000000000000000000000', entry_client_ids=('entL0000000000000000000000000000',), entry_side=<Side.BUY: 'BUY'>, reference_price=Decimal('100'), stop=StopPlan(order_type='STOP_MARKET', trigger_price=Decimal('90'), working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, close_position=True, quantity=None), filled_quantity=Decimal('2'), fill_ids=(), first_fill_mono_ns=10000, protection_deadline_mono_ns=20000, protection_verified_mono_ns=10001, last_reconcile_mono_ns=10001, closing_client_id=None, closing_order_id=None, entry_to_stop_window_ns=1, slippage_bps=None, verification_latency_ns=1).state
+E            +  and   <TradeState.OPEN_UNPROTECTED: 'OPEN_UNPROTECTED'> = <enum 'TradeState'>.OPEN_UNPROTECTED
+E            +    where <enum 'TradeState'> = m.TradeState
+
+tests/unit/execution/test_trade_table.py:374: AssertionError
+________ test_resting_entry_can_wait_inside_the_opposite_quote[GTX-BUY] ________
+
+side = <Side.BUY: 'BUY'>, tif = <TimeInForce.GTX: 'GTX'>
+
+    @pytest.mark.parametrize("side", [Side.BUY, Side.SELL])
+    @pytest.mark.parametrize("tif", [TimeInForce.GTX, TimeInForce.GTC])
+    def test_resting_entry_can_wait_inside_the_opposite_quote(side: Side, tif: TimeInForce) -> None:
+        original = approval()
+        assert original.entry_price is not None
+        assert original.provenance is not None
+        trigger = original.stop.trigger_price if side is Side.BUY else D(84_000)
+        native = ApprovedOrderIntent.model_validate(
+            original.model_copy(
+                update={
+                    "side": side,
+                    "time_in_force": tif,
+                    "stop": original.stop.model_copy(update={"trigger_price": trigger}),
+                    "provenance": original.provenance.model_copy(update={"declared_stop": trigger}),
+                }
+            )
+        ).sealed()
+        inputs = replace(
+            facts(native),
+            best_opposite=original.entry_price + D("0.1")
+            if side is Side.BUY
+            else original.entry_price - D("0.1"),
+            liquidation_price=D(80_000) if side is Side.BUY else D(90_000),
+        )
+        result = plan.plan_dispatch(native, make_spec(), inputs)
+>       assert isinstance(result, plan.DispatchPlan)
+E       AssertionError: assert False
+E        +  where False = isinstance(Refusal(code=<RiskCode.EXCESSIVE_SLIPPAGE: 'NTC.EXCESSIVE_SLIPPAGE'>), <class 'trader_domain.exec_plan.DispatchPlan'>)
+E        +    where <class 'trader_domain.exec_plan.DispatchPlan'> = plan.DispatchPlan
+
+tests/unit/execution/test_plan.py:451: AssertionError
+_______ test_resting_entry_can_wait_inside_the_opposite_quote[GTX-SELL] ________
+
+side = <Side.SELL: 'SELL'>, tif = <TimeInForce.GTX: 'GTX'>
+
+    @pytest.mark.parametrize("side", [Side.BUY, Side.SELL])
+    @pytest.mark.parametrize("tif", [TimeInForce.GTX, TimeInForce.GTC])
+    def test_resting_entry_can_wait_inside_the_opposite_quote(side: Side, tif: TimeInForce) -> None:
+        original = approval()
+        assert original.entry_price is not None
+        assert original.provenance is not None
+        trigger = original.stop.trigger_price if side is Side.BUY else D(84_000)
+        native = ApprovedOrderIntent.model_validate(
+            original.model_copy(
+                update={
+                    "side": side,
+                    "time_in_force": tif,
+                    "stop": original.stop.model_copy(update={"trigger_price": trigger}),
+                    "provenance": original.provenance.model_copy(update={"declared_stop": trigger}),
+                }
+            )
+        ).sealed()
+        inputs = replace(
+            facts(native),
+            best_opposite=original.entry_price + D("0.1")
+            if side is Side.BUY
+            else original.entry_price - D("0.1"),
+            liquidation_price=D(80_000) if side is Side.BUY else D(90_000),
+        )
+        result = plan.plan_dispatch(native, make_spec(), inputs)
+>       assert isinstance(result, plan.DispatchPlan)
+E       AssertionError: assert False
+E        +  where False = isinstance(Refusal(code=<RiskCode.EXCESSIVE_SLIPPAGE: 'NTC.EXCESSIVE_SLIPPAGE'>), <class 'trader_domain.exec_plan.DispatchPlan'>)
+E        +    where <class 'trader_domain.exec_plan.DispatchPlan'> = plan.DispatchPlan
+
+tests/unit/execution/test_plan.py:451: AssertionError
+________ test_resting_entry_can_wait_inside_the_opposite_quote[GTC-BUY] ________
+
+side = <Side.BUY: 'BUY'>, tif = <TimeInForce.GTC: 'GTC'>
+
+    @pytest.mark.parametrize("side", [Side.BUY, Side.SELL])
+    @pytest.mark.parametrize("tif", [TimeInForce.GTX, TimeInForce.GTC])
+    def test_resting_entry_can_wait_inside_the_opposite_quote(side: Side, tif: TimeInForce) -> None:
+        original = approval()
+        assert original.entry_price is not None
+        assert original.provenance is not None
+        trigger = original.stop.trigger_price if side is Side.BUY else D(84_000)
+        native = ApprovedOrderIntent.model_validate(
+            original.model_copy(
+                update={
+                    "side": side,
+                    "time_in_force": tif,
+                    "stop": original.stop.model_copy(update={"trigger_price": trigger}),
+                    "provenance": original.provenance.model_copy(update={"declared_stop": trigger}),
+                }
+            )
+        ).sealed()
+        inputs = replace(
+            facts(native),
+            best_opposite=original.entry_price + D("0.1")
+            if side is Side.BUY
+            else original.entry_price - D("0.1"),
+            liquidation_price=D(80_000) if side is Side.BUY else D(90_000),
+        )
+        result = plan.plan_dispatch(native, make_spec(), inputs)
+>       assert isinstance(result, plan.DispatchPlan)
+E       AssertionError: assert False
+E        +  where False = isinstance(Refusal(code=<RiskCode.EXCESSIVE_SLIPPAGE: 'NTC.EXCESSIVE_SLIPPAGE'>), <class 'trader_domain.exec_plan.DispatchPlan'>)
+E        +    where <class 'trader_domain.exec_plan.DispatchPlan'> = plan.DispatchPlan
+
+tests/unit/execution/test_plan.py:451: AssertionError
+_______ test_resting_entry_can_wait_inside_the_opposite_quote[GTC-SELL] ________
+
+side = <Side.SELL: 'SELL'>, tif = <TimeInForce.GTC: 'GTC'>
+
+    @pytest.mark.parametrize("side", [Side.BUY, Side.SELL])
+    @pytest.mark.parametrize("tif", [TimeInForce.GTX, TimeInForce.GTC])
+    def test_resting_entry_can_wait_inside_the_opposite_quote(side: Side, tif: TimeInForce) -> None:
+        original = approval()
+        assert original.entry_price is not None
+        assert original.provenance is not None
+        trigger = original.stop.trigger_price if side is Side.BUY else D(84_000)
+        native = ApprovedOrderIntent.model_validate(
+            original.model_copy(
+                update={
+                    "side": side,
+                    "time_in_force": tif,
+                    "stop": original.stop.model_copy(update={"trigger_price": trigger}),
+                    "provenance": original.provenance.model_copy(update={"declared_stop": trigger}),
+                }
+            )
+        ).sealed()
+        inputs = replace(
+            facts(native),
+            best_opposite=original.entry_price + D("0.1")
+            if side is Side.BUY
+            else original.entry_price - D("0.1"),
+            liquidation_price=D(80_000) if side is Side.BUY else D(90_000),
+        )
+        result = plan.plan_dispatch(native, make_spec(), inputs)
+>       assert isinstance(result, plan.DispatchPlan)
+E       AssertionError: assert False
+E        +  where False = isinstance(Refusal(code=<RiskCode.EXCESSIVE_SLIPPAGE: 'NTC.EXCESSIVE_SLIPPAGE'>), <class 'trader_domain.exec_plan.DispatchPlan'>)
+E        +    where <class 'trader_domain.exec_plan.DispatchPlan'> = plan.DispatchPlan
+
+tests/unit/execution/test_plan.py:451: AssertionError
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_intent_table.py::test_reducing_verdict_authorizes_only_native_safety_algo[opening]
+FAILED tests/unit/execution/test_trade_table.py::test_current_protection_uncertainty_rearms_original_deadline[read_503]
+FAILED tests/unit/execution/test_trade_table.py::test_current_protection_uncertainty_rearms_original_deadline[uncertain]
+FAILED tests/unit/execution/test_trade_table.py::test_current_protection_uncertainty_rearms_original_deadline[move]
+FAILED tests/unit/execution/test_trade_table.py::test_opposite_position_cannot_verify_this_trade_direction[BUY]
+FAILED tests/unit/execution/test_trade_table.py::test_opposite_position_cannot_verify_this_trade_direction[SELL]
+FAILED tests/unit/execution/test_trade_table.py::test_quantity_cover_counts_native_stop_identity_once[duplicate_native_stop]
+FAILED tests/unit/execution/test_plan.py::test_resting_entry_can_wait_inside_the_opposite_quote[GTX-BUY]
+FAILED tests/unit/execution/test_plan.py::test_resting_entry_can_wait_inside_the_opposite_quote[GTX-SELL]
+FAILED tests/unit/execution/test_plan.py::test_resting_entry_can_wait_inside_the_opposite_quote[GTC-BUY]
+FAILED tests/unit/execution/test_plan.py::test_resting_entry_can_wait_inside_the_opposite_quote[GTC-SELL]
+11 failed, 10 passed in 1.63s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-26T00:57:31.799766+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 112544, "steps": {"snapshot": {"exit": 0, "seconds": 22.6, "tail": "{\"files\": 1335, \"directories\": 139, \"skipped\": 0}", "files": 1335, "directories": 139, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 3.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 11, "passed": 10}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_intent_table.py::test_reducing_verdict_authorizes_only_native_safety_algo[opening]", "kind": "failed", "fingerprint": "03187becef8693e72dd03c804434c501e1a4c936bfe1c33ef99ee35ef8e13884", "lines": ["E           AssertionError: assert <IntentState.DISPATCHED: 'DISPATCHED'> is <IntentState.REJECTED: 'REJECTED'>", "E            +  where <IntentState.DISPATCHED: 'DISPATCHED'> = IntentRecord(intent_id='ti_J02WC314PP7HE3S7PNVZS58E0F', scope=VenueScope(book=<RiskBook.PAPER: 'PAPER'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, origin=<GateO", "E            +  and   <IntentState.REJECTED: 'REJECTED'> = <enum 'IntentState'>.REJECTED", "E            +    where <enum 'IntentState'> = m.IntentState"]}, {"id": "tests/unit/execution/test_trade_table.py::test_current_protection_uncertainty_rearms_original_deadline[read_503]", "kind": "failed", "fingerprint": "138d15602424ac3a793aaa46c1d98997b461b99d18f217baedc1661bc5bfbb04", "lines": ["E       AssertionError: assert <TradeEffectKind.PROTECTION_MISSING: 'PROTECTION_MISSING'> in ()", "E        +  where <TradeEffectKind.PROTECTION_MISSING: 'PROTECTION_MISSING'> = <enum 'TradeEffectKind'>.PROTECTION_MISSING", "E        +    where <enum 'TradeEffectKind'> = m.TradeEffectKind"]}, {"id": "tests/unit/execution/test_trade_table.py::test_current_protection_uncertainty_rearms_original_deadline[uncertain]", "kind": "failed", "fingerprint": "138d15602424ac3a793aaa46c1d98997b461b99d18f217baedc1661bc5bfbb04", "lines": ["E       AssertionError: assert <TradeEffectKind.PROTECTION_MISSING: 'PROTECTION_MISSING'> in ()", "E        +  where <TradeEffectKind.PROTECTION_MISSING: 'PROTECTION_MISSING'> = <enum 'TradeEffectKind'>.PROTECTION_MISSING", "E        +    where <enum 'TradeEffectKind'> = m.TradeEffectKind"]}, {"id": "tests/unit/execution/test_trade_table.py::test_current_protection_uncertainty_rearms_original_deadline[move]", "kind": "failed", "fingerprint": "138d15602424ac3a793aaa46c1d98997b461b99d18f217baedc1661bc5bfbb04", "lines": ["E       AssertionError: assert <TradeEffectKind.PROTECTION_MISSING: 'PROTECTION_MISSING'> in ()", "E        +  where <TradeEffectKind.PROTECTION_MISSING: 'PROTECTION_MISSING'> = <enum 'TradeEffectKind'>.PROTECTION_MISSING", "E        +    where <enum 'TradeEffectKind'> = m.TradeEffectKind"]}, {"id": "tests/unit/execution/test_trade_table.py::test_opposite_position_cannot_verify_this_trade_direction[BUY]", "kind": "failed", "fingerprint": "760cb7dce86f61d3c20abebab7ebbbb67ede3a98e5b11a108e2c468c096eddfc", "lines": ["E       AssertionError: assert <TradeState.OPEN_PROTECTED: 'OPEN_PROTECTED'> is not <TradeState.OPEN_PROTECTED: 'OPEN_PROTECTED'>", "E        +  where <TradeState.OPEN_PROTECTED: 'OPEN_PROTECTED'> = TradeRecord(trade_id='trd_00000000000000000000000000', scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, state=<TradeS", "E        +  and   <TradeState.OPEN_PROTECTED: 'OPEN_PROTECTED'> = <enum 'TradeState'>.OPEN_PROTECTED", "E        +    where <enum 'TradeState'> = m.TradeState"]}, {"id": "tests/unit/execution/test_trade_table.py::test_opposite_position_cannot_verify_this_trade_direction[SELL]", "kind": "failed", "fingerprint": "805a1cde20e9e01ff86b9b24c05f5cc4dcf01d46275787e8a03243f95d067f5d", "lines": ["E       AssertionError: assert <TradeState.OPEN_PROTECTED: 'OPEN_PROTECTED'> is not <TradeState.OPEN_PROTECTED: 'OPEN_PROTECTED'>", "E        +  where <TradeState.OPEN_PROTECTED: 'OPEN_PROTECTED'> = TradeRecord(trade_id='trd_00000000000000000000000000', scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, state=<TradeS", "E        +  and   <TradeState.OPEN_PROTECTED: 'OPEN_PROTECTED'> = <enum 'TradeState'>.OPEN_PROTECTED", "E        +    where <enum 'TradeState'> = m.TradeState"]}, {"id": "tests/unit/execution/test_trade_table.py::test_quantity_cover_counts_native_stop_identity_once[duplicate_native_stop]", "kind": "failed", "fingerprint": "8563c6114c5dae6c13e661704bb279ca5b26e88593cae17c48c97b45945e91f2", "lines": ["E           AssertionError: assert <TradeState.OPEN_PROTECTED: 'OPEN_PROTECTED'> is <TradeState.OPEN_UNPROTECTED: 'OPEN_UNPROTECTED'>", "E            +  where <TradeState.OPEN_PROTECTED: 'OPEN_PROTECTED'> = TradeRecord(trade_id='trd_00000000000000000000000000', scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, state=<Tr", "E            +  and   <TradeState.OPEN_UNPROTECTED: 'OPEN_UNPROTECTED'> = <enum 'TradeState'>.OPEN_UNPROTECTED", "E            +    where <enum 'TradeState'> = m.TradeState"]}, {"id": "tests/unit/execution/test_plan.py::test_resting_entry_can_wait_inside_the_opposite_quote[GTX-BUY]", "kind": "failed", "fingerprint": "caf800a4d40ae8a6d297c1035d89cb0142c0ac7c862424a267834b85a2ece94d", "lines": ["E       AssertionError: assert False", "E        +  where False = isinstance(Refusal(code=<RiskCode.EXCESSIVE_SLIPPAGE: 'NTC.EXCESSIVE_SLIPPAGE'>), <class 'trader_domain.exec_plan.DispatchPlan'>)", "E        +    where <class 'trader_domain.exec_plan.DispatchPlan'> = plan.DispatchPlan"]}, {"id": "tests/unit/execution/test_plan.py::test_resting_entry_can_wait_inside_the_opposite_quote[GTX-SELL]", "kind": "failed", "fingerprint": "caf800a4d40ae8a6d297c1035d89cb0142c0ac7c862424a267834b85a2ece94d", "lines": ["E       AssertionError: assert False", "E        +  where False = isinstance(Refusal(code=<RiskCode.EXCESSIVE_SLIPPAGE: 'NTC.EXCESSIVE_SLIPPAGE'>), <class 'trader_domain.exec_plan.DispatchPlan'>)", "E        +    where <class 'trader_domain.exec_plan.DispatchPlan'> = plan.DispatchPlan"]}, {"id": "tests/unit/execution/test_plan.py::test_resting_entry_can_wait_inside_the_opposite_quote[GTC-BUY]", "kind": "failed", "fingerprint": "caf800a4d40ae8a6d297c1035d89cb0142c0ac7c862424a267834b85a2ece94d", "lines": ["E       AssertionError: assert False", "E        +  where False = isinstance(Refusal(code=<RiskCode.EXCESSIVE_SLIPPAGE: 'NTC.EXCESSIVE_SLIPPAGE'>), <class 'trader_domain.exec_plan.DispatchPlan'>)", "E        +    where <class 'trader_domain.exec_plan.DispatchPlan'> = plan.DispatchPlan"]}, {"id": "tests/unit/execution/test_plan.py::test_resting_entry_can_wait_inside_the_opposite_quote[GTC-SELL]", "kind": "failed", "fingerprint": "caf800a4d40ae8a6d297c1035d89cb0142c0ac7c862424a267834b85a2ece94d", "lines": ["E       AssertionError: assert False", "E        +  where False = isinstance(Refusal(code=<RiskCode.EXCESSIVE_SLIPPAGE: 'NTC.EXCESSIVE_SLIPPAGE'>), <class 'trader_domain.exec_plan.DispatchPlan'>)", "E        +    where <class 'trader_domain.exec_plan.DispatchPlan'> = plan.DispatchPlan"]}], "skips": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/execution/test_intent_table.py::test_reducing_verdict_authorizes_only_native_safety_algo[opening]
+  - failed: tests/unit/execution/test_trade_table.py::test_current_protection_uncertainty_rearms_original_deadline[read_503]
+  - failed: tests/unit/execution/test_trade_table.py::test_current_protection_uncertainty_rearms_original_deadline[uncertain]
+  - failed: tests/unit/execution/test_trade_table.py::test_current_protection_uncertainty_rearms_original_deadline[move]
+  - failed: tests/unit/execution/test_trade_table.py::test_opposite_position_cannot_verify_this_trade_direction[BUY]
+  - failed: tests/unit/execution/test_trade_table.py::test_opposite_position_cannot_verify_this_trade_direction[SELL]
+  - failed: tests/unit/execution/test_trade_table.py::test_quantity_cover_counts_native_stop_identity_once[duplicate_native_stop]
+  - failed: tests/unit/execution/test_plan.py::test_resting_entry_can_wait_inside_the_opposite_quote[GTX-BUY]
+  - failed: tests/unit/execution/test_plan.py::test_resting_entry_can_wait_inside_the_opposite_quote[GTX-SELL]
+  - failed: tests/unit/execution/test_plan.py::test_resting_entry_can_wait_inside_the_opposite_quote[GTC-BUY]
+  - failed: tests/unit/execution/test_plan.py::test_resting_entry_can_wait_inside_the_opposite_quote[GTC-SELL]
+RED P5-E2-REVIEW-WITNESS-BASELINE: pytest-B: 12 finding(s)

@@ -1,0 +1,189 @@
+{
+  "acceptance_from_this_packet": false,
+  "archive_manifest_sha256": "af375bb7eb3ea3616104f608ea7a78183cf0f96d444e6acdfaaecfd09e17ba3f",
+  "archive_zip_sha256": "3ce4c97364b70a60f38121d4029df42816be64ab6b0af41bd2a1bb0205ea87ec",
+  "command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-e1-package-ownership-repair\\cold-risk-probe\\run_probe-v2.py"
+  ],
+  "digest_callsite_audit": {
+    "observer.py": [
+      {
+        "argument": "target",
+        "line": 29
+      },
+      {
+        "argument": "__file__",
+        "line": 157
+      },
+      {
+        "argument": "target",
+        "line": 158
+      },
+      {
+        "argument": "target",
+        "line": 173
+      }
+    ],
+    "probe.py": [
+      {
+        "argument": "__file__",
+        "line": 55
+      },
+      {
+        "argument": "'/cold-risk-probe/observer.py'",
+        "line": 56
+      },
+      {
+        "argument": "PLAN",
+        "line": 136
+      },
+      {
+        "argument": "path",
+        "line": 34
+      },
+      {
+        "argument": "child_path",
+        "line": 95
+      },
+      {
+        "argument": "OUTPUT / name",
+        "line": 140
+      }
+    ],
+    "run_probe-v2.py": [
+      {
+        "argument": "PLAN",
+        "line": 72
+      },
+      {
+        "argument": "manifest_path",
+        "line": 82
+      },
+      {
+        "argument": "PLAN",
+        "line": 100
+      },
+      {
+        "argument": "manifest_path",
+        "line": 100
+      },
+      {
+        "argument": "zip_path",
+        "line": 101
+      },
+      {
+        "argument": "HERE / 'observer.py'",
+        "line": 101
+      },
+      {
+        "argument": "HERE / 'probe.py'",
+        "line": 102
+      },
+      {
+        "argument": "__file__",
+        "line": 102
+      },
+      {
+        "argument": "path",
+        "line": 48
+      },
+      {
+        "argument": "zip_path",
+        "line": 84
+      },
+      {
+        "argument": "zip_path",
+        "line": 84
+      },
+      {
+        "argument": "HERE / f'{name}.py'",
+        "line": 89
+      },
+      {
+        "argument": "out / 'run.log'",
+        "line": 143
+      },
+      {
+        "argument": "witness_path",
+        "line": 163
+      },
+      {
+        "argument": "native / 'hook.jsonl'",
+        "line": 164
+      },
+      {
+        "argument": "native / 'private-before.json'",
+        "line": 165
+      },
+      {
+        "argument": "native / 'private-after.json'",
+        "line": 166
+      },
+      {
+        "argument": "path",
+        "line": 177
+      }
+    ]
+  },
+  "exact_AST_delta": {
+    "host": [
+      "same digest Path normalization",
+      "exclusive output native-once-v2",
+      "only required active-plan SHA binding"
+    ],
+    "host_inverse_AST_exact": true,
+    "probe": [
+      "digest function converts its input through Path(path); all other AST exact"
+    ],
+    "probe_inverse_AST_exact": true
+  },
+  "executed_child_byteexact": true,
+  "files": {
+    "executed-child-preview.py": "880595ef1dd294f219eec214a88be8414a86e86e16f42771090a2aa4a9220b78",
+    "observer.py": "ed6bca301d22fab659f7dee5b0eede41827d6d09e1e74f609bf40de5317a406d",
+    "plan.json": "8c502c80b98ad9bcfdf079ed2cf59aa3aa6a55360e26b6a0f62114c2da29887b",
+    "probe.py": "62b4e65a7618bddb145ab379d23ff868700c02adad3aba4297bd3e651448fa75",
+    "run_probe-v2.py": "8c8391b12bc50b1f146efe22c4a3aefe863732a8b6fff9bdbc940a8676778c31",
+    "source-ready.json": "5006a0e3aee7c34154af959c1b7df031d5ab16caa8b5fc9fc3c8b96c25d6ddb3"
+  },
+  "first_attempt": "INFRA_NATIVE0; run_probe V1 failed at bindings102 before load_gate/container; original native-once unchanged",
+  "first_attempt_receipt_sha256": "a9f7bbaa0d629b3f8b8578ed1d8d258a574a3bd9c94ea510a4350e0b26bbb5f8",
+  "limits_clock_policy_map_inputs_assertions_changes": 0,
+  "native_runs_by_author": 0,
+  "observer_byteexact": true,
+  "old_source_ready_and_V1_copies_byteexact": true,
+  "original_native_failure_and_unknown_diagnosis_unchanged": true,
+  "original_script_sha256": "c0fb1cdd6408bfb813ce53a71629d935e31a3141a65f13f94665a65e720e2ea4",
+  "plan_delta_only": "probe_sha256",
+  "preserved_v1": {
+    "executed-child-preview.py": "880595ef1dd294f219eec214a88be8414a86e86e16f42771090a2aa4a9220b78",
+    "observer.py": "ed6bca301d22fab659f7dee5b0eede41827d6d09e1e74f609bf40de5317a406d",
+    "plan.json": "79d2a9f748c651c9665bbe7c394a43a8baa0f4422180d4a5c1c0d3c9be6a2dc0",
+    "probe.py": "24ca28ab6cb45db0b01370d568f80df5978b2b36c9d452ba2143540bf872683c",
+    "run_probe.py": "976bac85e9004df59f0c1a6e2d85d837dd5168138676811d782d06e3267259a7",
+    "source-ready.json": "5006a0e3aee7c34154af959c1b7df031d5ab16caa8b5fc9fc3c8b96c25d6ddb3"
+  },
+  "profile_unchanged": {
+    "cold_environment": {
+      "HOME": "/home/tester",
+      "LC_ALL": "C",
+      "PATH": "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin",
+      "PYTHONUTF8": "0"
+    },
+    "cold_timeout_s": 60,
+    "gate_sha256": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e",
+    "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "memory": "4g",
+    "network": "none",
+    "slots": 6,
+    "user": "1000:1000"
+  },
+  "root_review_before_execution": true,
+  "schema": 1,
+  "source": "cd7969c8d223cf103c8fdb9036901e738084c2d4",
+  "source_count": 1417,
+  "source_docs_git_native_edits_or_runs": 0,
+  "status": "HOST_AND_PROBE_V2_PREPARED_NOT_EXECUTED"
+}

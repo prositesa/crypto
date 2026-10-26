@@ -1,0 +1,25 @@
+{
+  "actual_precontainer_failure": "digest expects .read_bytes but __file__ is str; exception occurs while bindings is constructed before load_gate, image lookup, ContainerSpec or run_container",
+  "first_attempt_directory_touched_by_repair": false,
+  "first_attempt_immutable": true,
+  "followup_reason": "First attempt failed before gate/container. A corrected V2 launcher is authorized with a new exclusive native-once-v2 evidence path; no overwrite or retry loop.",
+  "native_or_gate_started": false,
+  "native_runs": 0,
+  "observed_first_attempt_children": [
+    "native-output (empty directory)",
+    "source-before.json"
+  ],
+  "root_traceback_reference": "ROOT tool 001f47; AttributeError at V1 run_probe.py102 digest(__file__)",
+  "schema": 1,
+  "source_before_matches_frozen_1417_manifest": true,
+  "source_before_sha256": "1df9f65f60346b0c8e086f60bc23940b91bf46e412d78cfc97b70dfd35c54c27",
+  "status": "INFRA_NATIVE0",
+  "v1_exact_recovery": {
+    "executed-child-preview.py": "880595ef1dd294f219eec214a88be8414a86e86e16f42771090a2aa4a9220b78",
+    "observer.py": "ed6bca301d22fab659f7dee5b0eede41827d6d09e1e74f609bf40de5317a406d",
+    "plan.json": "79d2a9f748c651c9665bbe7c394a43a8baa0f4422180d4a5c1c0d3c9be6a2dc0",
+    "probe.py": "24ca28ab6cb45db0b01370d568f80df5978b2b36c9d452ba2143540bf872683c",
+    "run_probe.py": "976bac85e9004df59f0c1a6e2d85d837dd5168138676811d782d06e3267259a7",
+    "source-ready.json": "5006a0e3aee7c34154af959c1b7df031d5ab16caa8b5fc9fc3c8b96c25d6ddb3"
+  }
+}

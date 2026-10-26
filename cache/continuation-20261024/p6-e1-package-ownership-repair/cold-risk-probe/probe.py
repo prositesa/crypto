@@ -16,7 +16,7 @@ PLAN = Path('/cold-risk-probe/plan.json')
 
 
 def digest(path):
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
 def save(name, value):

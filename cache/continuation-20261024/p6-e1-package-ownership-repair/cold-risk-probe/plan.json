@@ -30,7 +30,7 @@
   "original_script": "from pathlib import Path\nfrom tempfile import TemporaryDirectory\nfrom tests.unit.ctl.risk_support import ScenarioRiskWiring,run_risk_check,scenario_intent\nwith TemporaryDirectory() as directory:\n    path=Path(directory)/'intent.json'\n    path.write_text(scenario_intent().model_dump_json(),encoding='utf-8')\n    wiring=ScenarioRiskWiring()\n    result_code,out,err=run_risk_check(wiring,['check','--intent',str(path),'--wait-s','10','--equity','10000'])\n    assert result_code==0,(result_code,out,err,wiring.results)\n    assert wiring.runtime is not None and wiring.hub is not None\n    assert wiring.hub.live_tasks==0 and not wiring.hub.running\n    assert len(wiring.results)==1 and wiring.results[0].verdict.dry_run\n",
   "original_script_sha256": "c0fb1cdd6408bfb813ce53a71629d935e31a3141a65f13f94665a65e720e2ea4",
   "original_unknown_diagnosis_sha256": "5dcb4e482ea3db9c96bedf3672734337477ef1cb9928ede4cccc1c58eb60756e",
-  "probe_sha256": "24ca28ab6cb45db0b01370d568f80df5978b2b36c9d452ba2143540bf872683c",
+  "probe_sha256": "62b4e65a7618bddb145ab379d23ff868700c02adad3aba4297bd3e651448fa75",
   "schema": "p6-cold-risk-observer-one-v1",
   "source_files": {
     ".claude/settings.json": "55efd1821c003b5e93199400381d78a405bc6e78618e6ae7f5a84787c3278377",

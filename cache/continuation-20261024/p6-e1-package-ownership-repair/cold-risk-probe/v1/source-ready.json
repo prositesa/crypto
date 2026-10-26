@@ -1,0 +1,76 @@
+{
+  "acceptance": {
+    "diagnostic_only": true,
+    "full_phase_acceptance": false,
+    "official_gate": false,
+    "original_fc442_RED_preserved": true,
+    "previous_5dcb_UNKNOWN_preserved": true,
+    "runtimeprobe_acceptance": false
+  },
+  "child_preview_sha256": "880595ef1dd294f219eec214a88be8414a86e86e16f42771090a2aa4a9220b78",
+  "evidence_design": [
+    "full cold source inventory before/after and ZIP/manifest/host/probe/plan pins",
+    "full post-install private inventory before/after including generated files; bytecode-only output disabled",
+    "actual imported source origin/signature/global callsite identity",
+    "enter/exception-original-class-and-reason-or-original-packet/public metadata/restore JSONL",
+    "original stdout/stderr complete in native-output; no frame locals/credential files/env dump",
+    "source-return and exception object identities recorded, no replacement typed facts",
+    "one fixed exclusive native-once path; even INFRA consumes attempt; no autoretry"
+  ],
+  "files": {
+    "executed-child-preview.py": "880595ef1dd294f219eec214a88be8414a86e86e16f42771090a2aa4a9220b78",
+    "observer.py": "ed6bca301d22fab659f7dee5b0eede41827d6d09e1e74f609bf40de5317a406d",
+    "plan.json": "79d2a9f748c651c9665bbe7c394a43a8baa0f4422180d4a5c1c0d3c9be6a2dc0",
+    "probe.py": "24ca28ab6cb45db0b01370d568f80df5978b2b36c9d452ba2143540bf872683c",
+    "run_probe.py": "976bac85e9004df59f0c1a6e2d85d837dd5168138676811d782d06e3267259a7"
+  },
+  "native_runs_by_author": 0,
+  "original_after_import_body_AST_exact": true,
+  "original_cold_test_script_byteexact": true,
+  "original_entrypoint": {
+    "actual_imported_callsite_line": 364,
+    "async": false,
+    "call": "collect_native_stage_a(self, intent)",
+    "file": "src/trader/admin/ctl/market_source.py",
+    "line": 1807,
+    "parameters": [
+      "source",
+      "intent"
+    ]
+  },
+  "original_script_sha256": "c0fb1cdd6408bfb813ce53a71629d935e31a3141a65f13f94665a65e720e2ea4",
+  "passthrough": {
+    "arguments_same_source_and_intent": true,
+    "bare_rethrow": true,
+    "class_method_and_private_producer_never_rebound": true,
+    "observation_errors_do_not_replace_original_producer_result": true,
+    "only_runtime_alias_instrumented": "market_source.collect_native_stage_a; restored in original command finally",
+    "original_call_expressions": 1,
+    "returns_original_packet_name": true
+  },
+  "profile": {
+    "build_pull_paid_API_router_calls": 0,
+    "cold_timeout_s": 60,
+    "default_user": "1000:1000",
+    "image_id": "sha256:b04f04597a1f5fc35beac8ef4b61a2d8080135fdaf3740d476cf50b22d3c70ba",
+    "memory": "4g",
+    "network": "none",
+    "official_gate_sha256": "447923da0a2fc5f306e0e4cd4f0c234fde0e2388acdd77b4f23d36e9e9695f4e",
+    "official_snapshot_offline_editable_install_unchanged": true,
+    "original_leg": "A",
+    "slots": 6
+  },
+  "remaining": "ROOT source/helper review, then authorized ONE cache diagnostic. Its actual observation must decide cause; no acceptance or fixture/clock/limit change has been authorized by this packet.",
+  "root_command": [
+    "C:/Python314/python.exe",
+    "-I",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\continuation-20261024\\p6-e1-package-ownership-repair\\cold-risk-probe\\run_probe.py"
+  ],
+  "root_review_required_before_execution": true,
+  "schema": 1,
+  "source": "cd7969c8d223cf103c8fdb9036901e738084c2d4",
+  "source_count": 1417,
+  "source_manifest_sha256": "af375bb7eb3ea3616104f608ea7a78183cf0f96d444e6acdfaaecfd09e17ba3f",
+  "source_zip_sha256": "3ce4c97364b70a60f38121d4029df42816be64ab6b0af41bd2a1bb0205ea87ec",
+  "status": "PREPARED_NOT_EXECUTED"
+}

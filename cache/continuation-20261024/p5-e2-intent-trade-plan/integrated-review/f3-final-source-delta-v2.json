@@ -1,0 +1,101 @@
+{
+  "schema": "E2-F3-final-source-delta-independent-review-v2",
+  "created_utc": "2026-10-26T01:45:21.234449+00:00",
+  "reviewer": "Codex /root/e2_integrated_review",
+  "status": "SOURCE_DELTA_CLOSED_NATIVE_TERMINAL_PENDING",
+  "ready_sha256": "0cc8d4c4a31676833239797d13b99ac534eba1e4f488c4945e38113d400db7b8",
+  "actual_OWN6_pins": {
+    "src/trader_domain/exec_machine.py": {
+      "expected": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+      "actual": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+      "match": true
+    },
+    "src/trader_domain/exec_plan.py": {
+      "expected": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e",
+      "actual": "da4531462ba388cfb07c981339b5371674bedc266eecffc6995e250144ab649e",
+      "match": true
+    },
+    "tests/unit/execution/test_plan.py": {
+      "expected": "cea549e508d5967202d47d37e116f92f91c9a61ce9e5bb54eede6b1fe934a616",
+      "actual": "cea549e508d5967202d47d37e116f92f91c9a61ce9e5bb54eede6b1fe934a616",
+      "match": true
+    },
+    "tests/unit/execution/test_trade_table.py": {
+      "expected": "71a7f4254ad954a9366fda4ee2a066de6f975d74dc27fd8397ec79aa83cbbda9",
+      "actual": "71a7f4254ad954a9366fda4ee2a066de6f975d74dc27fd8397ec79aa83cbbda9",
+      "match": true
+    },
+    "tests/unit/execution/test_oms_properties.py": {
+      "expected": "c55bdd2275f068b891c23319edb5695a427d84ac2142e2e0f4fe365a2bc57421",
+      "actual": "c55bdd2275f068b891c23319edb5695a427d84ac2142e2e0f4fe365a2bc57421",
+      "match": true
+    },
+    "tests/unit/execution/test_intent_table.py": {
+      "expected": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40",
+      "actual": "c2494b123fc543312c4c678a96fc13857cda2a91d9aa9bd195d175552b0afe40",
+      "match": true
+    }
+  },
+  "reviewed_source_pin": "5c4344154c974ed991bf606c9051d8034b6e81a3e89fc360dd28ee50b4ae1c06",
+  "prior_review_sha256": "0acd8fd3936d7c5692cbd9177b534decaf28cdfd1e7acb3a7a708e025162bf53",
+  "source_delta_from_reviewed_proposal": {
+    "proposal_pin": "f4c1e49baf0dac64ce580e224de5e7673b158be7827869fcd17994a10d58418f",
+    "changed_prior_function_ASTs": [
+      "_approved_entry_tif_matches"
+    ],
+    "additional_top_level_names": [
+      "_ENTRY_RESTING_TIFS"
+    ],
+    "resting_TIF_table": {
+      "USD_M": [
+        "GTD",
+        "GTX"
+      ],
+      "COIN_M": [],
+      "BYBIT_LINEAR": [
+        "GTX"
+      ],
+      "OKX_SWAP": [
+        "GTX"
+      ],
+      "KRAKEN_PF": [
+        "GTX"
+      ]
+    },
+    "all_five_native_segments_covered": true,
+    "table_matches_explicit_adopted_policy": true,
+    "GTD_only_USD_M": true,
+    "COIN_M_resting_refused": true,
+    "binary_segment_fallback": false
+  },
+  "resolution": {
+    "F3_R1_kind_price": "CLOSED source: priced sealedLIMIT approval and nativeLIMIT request required; BUY requestprice<=sealed approvalentryprice, SELL>=sealed approvalentryprice; no invented cap or payload rewrite.",
+    "F3_TIF_R1": "CLOSED source: totalfive-native-segment table restrictsGTD toUSD_M, COIN_M has no restingTIF; unchangedIOC/FOK/GTX mapping. ExplicitGTD deadline remains>dispatchUTC+600s.",
+    "envelope": "Prior reviewed full14field binding applied exactly: origin/effect/authority/citations/settings equal sealed source. Only TIFhelper AST differs from the reviewed proposal.",
+    "scope": "No new grant, price adjustment, runtimeTTL simulation, signing, sender or fakeverified flag."
+  },
+  "preservation": {
+    "old133_binding_origin_statement_multiplicity_exact": true,
+    "old87_def_ASTs_exact": true,
+    "old_module_docstring_exact": true,
+    "other_five_whole_file_pins_exact": true,
+    "old14_and_new7_witness_assertions": "Preserved through held whole-file c249/71a7/cea549 pins from earlier independent source reviews.",
+    "property_whole_c55_exact": true
+  },
+  "ROOT_frozen_run_identity_reported": {
+    "source": "d91221130434f7ce676316f9c7da74e4b068b59a",
+    "manifest_pin_count": 1335,
+    "ZIP_prefix": "37089dfd",
+    "label": "P5-E2-F3-ENTRY-BOUNDARY-REPAIRED-SOURCE",
+    "qualified_here": "OWN6 actual source pins, not independently claiming fullarchive/native acceptance"
+  },
+  "baseline_retained_ROOT_verified": "3CALLAssertionFAIL+4PASS rawd6d7de2c; original71 not replayed here",
+  "native_result": "ROOT affected intentfile currentlyRUNNING session65488; no terminal result supplied to reviewer yet",
+  "native_runs_by_reviewer": 0,
+  "product_imports": 0,
+  "source_Git_docs_changes": 0,
+  "F3_full_native_closure": false,
+  "whole_E2_phase_acceptance": false,
+  "findings": [],
+  "next": "ROOT supplies actual same-source terminal intentfile result. Reviewer then records bounded native closure without inventingPASS/replaying71. Requiredproperties/timing/causalcampaign/gate remain separate."
+}

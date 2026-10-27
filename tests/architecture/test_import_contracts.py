@@ -236,6 +236,14 @@ EXTRA_BREAKS: list[tuple[str, str, str, str]] = [
         "AR-P-05-VENUES",
     ),
     ("P5 agent to execution", "trader/agent/leak.py", "import trader.execution\n", "AR-P-05-INV03"),
+    (
+        "P18 obs to the private trade face",
+        "trader/obs/leak.py",
+        "import trader.adapters.binance.trade_face\n",
+        "AR-P-05-TRADEFACE",
+    ),
+    ("P18 obs to intelligence", "trader/obs/leak.py", "import trader.intel\n", "AR-P-10-ROOT-ONLY"),
+    ("P18 obs to plans", "trader/obs/leak.py", "import trader.plans\n", "AR-P-10-ROOT-ONLY"),
 ]
 
 
@@ -573,7 +581,10 @@ def test_the_market_data_contracts_close_the_doors_their_first_lists_left_open(
     path: str, source: str, contract_id: str, tmp_path: Path
 ) -> None:
     spec = next(spec for spec in CONTRACTS if spec.contract_id == contract_id)
-    run = run_import_linter(build_fixture_project(tmp_path, {path: source}))
+    files = {path: source}
+    if contract_id == "AR-P-05-TRADEFACE":
+        files["trader/adapters/binance/trade_face.py"] = ""
+    run = run_import_linter(build_fixture_project(tmp_path, files))
     expected = {spec.name}
     # B7 adds a second boundary to this exact retained P5 witness only. Every other
     # EXTRA_BREAKS row still requires its original single contract to be broken.

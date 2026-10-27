@@ -1,0 +1,52 @@
+{
+ "label": "P20-RELEASE-INVARIANT-B",
+ "head": "unknown",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/domain/test_release_model.py::test_wrong_gate_and_terminal_state_are_refused"
+ ],
+ "started_utc": "2026-10-27T03:58:31.718922+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 63328,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 16.8,
+   "tail": "{\"files\": 1474, \"directories\": 153, \"skipped\": 0}",
+   "files": 1474,
+   "directories": 153,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 4.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 2.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1,
+     "passed": 23
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/domain/test_release_model.py::test_wrong_gate_and_terminal_state_are_refused",
+      "kind": "failed",
+      "fingerprint": "3b0241fc493f97fef8e16f35ed339f2d40faf53a7db9f265e830eac8ce61276a",
+      "lines": [
+       "E           ValueError: ACTIVE requires complete gate history"
+      ]
+     }
+    ],
+    "skips": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,56 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-A: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-A.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 -q tests/unit/domain/test_release_model.py
+........F...............                                                 [100%]
+=================================== FAILURES ===================================
+________________ test_wrong_gate_and_terminal_state_are_refused ________________
+
+    def test_wrong_gate_and_terminal_state_are_refused() -> None:
+        progress = begin_activation(ReleaseFacts())
+        with pytest.raises(ReleaseRefusalError, match=ReleaseRefusalCode.GATE_ORDER.value):
+            _apply_gate(progress, ReleaseGate.G2)
+>       progress = replace(progress, state=ReleaseState.ACTIVE, next_gate=None)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/domain/test_release_model.py:87: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.14/dataclasses.py:1779: in replace
+    return _replace(obj, **changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/dataclasses.py:1813: in _replace
+    return self.__class__(**changes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+<string>:9: in __init__
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ReleaseProgress(state=<ReleaseState.ACTIVE: 'ACTIVE'>, next_gate=None, update_hold=False, brain_release=False, brain_disarmed=False, history=())
+
+    def __post_init__(self) -> None:
+        if type(self.state) is not ReleaseState:
+            raise TypeError("state must be a ReleaseState")
+        if self.next_gate is not None and type(self.next_gate) is not ReleaseGate:
+            raise TypeError("next_gate must be a ReleaseGate or None")
+        for name in ("update_hold", "brain_release", "brain_disarmed"):
+            _bool(getattr(self, name), name)
+        if any(type(gate) is not ReleaseGate for gate in self.history):
+            raise TypeError("history must contain only ReleaseGate rows")
+        if (
+            self.state not in (ReleaseState.ACTIVATING, ReleaseState.HEALTH_WAIT)
+            and self.next_gate is not None
+        ):
+            raise ValueError("terminal states have no next gate")
+        if self.history != tuple(ReleaseGate)[: len(self.history)]:
+            raise ValueError("history must be an ordered gate prefix")
+        if self.state is ReleaseState.INSTALLED and self.history:
+            raise ValueError("INSTALLED cannot have gate history")
+        if self.state is ReleaseState.ACTIVE and self.history != tuple(ReleaseGate):
+>           raise ValueError("ACTIVE requires complete gate history")
+E           ValueError: ACTIVE requires complete gate history
+
+src/trader_domain/release_model.py:142: ValueError
+=========================== short test summary info ============================
+FAILED tests/unit/domain/test_release_model.py::test_wrong_gate_and_terminal_state_are_refused
+1 failed, 23 passed in 0.20s
+
+LINUX-GATE-RESULT {"started_utc": "2026-10-27T03:59:40.654125+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 61976, "steps": {"snapshot": {"exit": 0, "seconds": 27.2, "tail": "{\"files\": 1474, \"directories\": 153, \"skipped\": 0}", "files": 1474, "directories": 153, "skipped": 0}, "install": {"exit": 0, "seconds": 6.8, "tail": ""}, "pytest-A": {"exit": 1, "seconds": 4.4, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 23}, "deselected": 0, "failures": [{"id": "tests/unit/domain/test_release_model.py::test_wrong_gate_and_terminal_state_are_refused", "kind": "failed", "fingerprint": "3b0241fc493f97fef8e16f35ed339f2d40faf53a7db9f265e830eac8ce61276a", "lines": ["E           ValueError: ACTIVE requires complete gate history"]}], "skips": {}}}}}
